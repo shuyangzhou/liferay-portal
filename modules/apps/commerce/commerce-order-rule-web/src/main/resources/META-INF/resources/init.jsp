@@ -22,6 +22,7 @@ page import="com.liferay.commerce.order.rule.constants.COREntryConstants" %><%@
 page import="com.liferay.commerce.order.rule.entry.type.COREntryType" %><%@
 page import="com.liferay.commerce.order.rule.entry.type.COREntryTypeJSPContributor" %><%@
 page import="com.liferay.commerce.order.rule.exception.COREntryExpirationDateException" %><%@
+page import="com.liferay.commerce.order.rule.exception.DuplicateCOREntryExternalReferenceCodeException" %><%@
 page import="com.liferay.commerce.order.rule.exception.NoSuchCOREntryException" %><%@
 page import="com.liferay.commerce.order.rule.model.COREntry" %><%@
 page import="com.liferay.commerce.order.rule.web.internal.constants.COREntryFDSNames" %><%@

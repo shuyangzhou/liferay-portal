@@ -7,7 +7,6 @@ package com.liferay.commerce.product.asset.categories.web.internal.frontend.tagl
 
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.service.AssetCategoryService;
-import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -63,16 +62,11 @@ public class CategoryCPAttachmentScreenNavigationEntry
 		}
 
 		httpServletRequest.setAttribute(WebKeys.ASSET_CATEGORY, assetCategory);
-		httpServletRequest.setAttribute(
-			"cpAttachmentFileEntryService", cpAttachmentFileEntryService);
 
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse, "/images.jsp",
 			_servletContext);
 	}
-
-	@Reference
-	protected CPAttachmentFileEntryService cpAttachmentFileEntryService;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CategoryCPAttachmentScreenNavigationEntry.class);

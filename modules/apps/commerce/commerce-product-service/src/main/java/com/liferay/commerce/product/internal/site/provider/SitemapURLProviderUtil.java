@@ -5,16 +5,13 @@
 
 package com.liferay.commerce.product.internal.site.provider;
 
-import com.liferay.friendly.url.model.FriendlyURLEntryLocalization;
-import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -24,11 +21,11 @@ import java.util.Map;
 public class SitemapURLProviderUtil {
 
 	protected static Map<Locale, String> getAlternateFriendlyURLs(
-		Map<Locale, String> alternateSiteURLs, List<String> languageIds) {
+		Map<Locale, String> alternateSiteURLs, Collection<String> languageIds) {
 
 		Map<Locale, String> alternateFriendlyURLs = new HashMap<>();
 
-		if (ListUtil.isEmpty(languageIds)) {
+		if (languageIds == null) {
 			return alternateFriendlyURLs;
 		}
 
@@ -42,33 +39,6 @@ public class SitemapURLProviderUtil {
 			}
 
 			alternateFriendlyURLs.put(locale, alternateSiteURL);
-		}
-
-		return alternateFriendlyURLs;
-	}
-
-	protected static Map<Locale, String> getAlternateFriendlyURLs(
-		Map<Locale, String> alternateSiteURLs, long friendlyURLEntryId,
-		FriendlyURLEntryLocalService friendlyURLEntryLocalService) {
-
-		Map<Locale, String> alternateFriendlyURLs = new HashMap<>();
-
-		for (FriendlyURLEntryLocalization friendlyURLEntryLocalization :
-				friendlyURLEntryLocalService.getFriendlyURLEntryLocalizations(
-					friendlyURLEntryId)) {
-
-			String alternateSiteURL = alternateSiteURLs.get(
-				LocaleUtil.fromLanguageId(
-					friendlyURLEntryLocalization.getLanguageId()));
-
-			if (alternateSiteURL == null) {
-				continue;
-			}
-
-			alternateFriendlyURLs.put(
-				LocaleUtil.fromLanguageId(
-					friendlyURLEntryLocalization.getLanguageId()),
-				alternateSiteURL);
 		}
 
 		return alternateFriendlyURLs;

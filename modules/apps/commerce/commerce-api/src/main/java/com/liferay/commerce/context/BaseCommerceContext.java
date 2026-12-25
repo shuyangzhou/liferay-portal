@@ -235,10 +235,7 @@ public class BaseCommerceContext implements CommerceContext {
 	@Override
 	public CommerceOrder getCommerceOrder() {
 		try {
-			_commerceOrder = _commerceOrderService.fetchCommerceOrder(
-				_commerceOrderId);
-
-			return _commerceOrder;
+			return _commerceOrderService.fetchCommerceOrder(_commerceOrderId);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -342,7 +339,6 @@ public class BaseCommerceContext implements CommerceContext {
 	private CommerceCurrency _commerceCurrency;
 	private final String _commerceCurrencyCode;
 	private final CommerceCurrencyLocalService _commerceCurrencyLocalService;
-	private CommerceOrder _commerceOrder;
 	private final long _commerceOrderId;
 	private final CommerceOrderService _commerceOrderService;
 	private final long _companyId;

@@ -5,10 +5,8 @@
 
 package com.liferay.commerce.product.options.web.internal.display.context;
 
-import com.liferay.commerce.frontend.model.HeaderActionModel;
 import com.liferay.commerce.product.model.CPOptionCategory;
 import com.liferay.commerce.product.model.CPSpecificationOption;
-import com.liferay.commerce.product.options.web.internal.portlet.action.helper.ActionHelper;
 import com.liferay.commerce.product.options.web.internal.util.CPOptionsPortletUtil;
 import com.liferay.commerce.product.service.CPOptionCategoryService;
 import com.liferay.commerce.product.service.CPSpecificationOptionService;
@@ -19,7 +17,6 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -34,7 +31,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -44,15 +40,13 @@ public class CPSpecificationOptionDisplayContext
 	extends BaseCPOptionsDisplayContext<CPSpecificationOption> {
 
 	public CPSpecificationOptionDisplayContext(
-			ActionHelper actionHelper, HttpServletRequest httpServletRequest,
-			CPOptionCategoryService cpOptionCategoryService,
-			CPSpecificationOptionService cpSpecificationOptionService,
-			PortletResourcePermission portletResourcePermission)
-		throws PortalException {
+		HttpServletRequest httpServletRequest,
+		CPOptionCategoryService cpOptionCategoryService,
+		CPSpecificationOptionService cpSpecificationOptionService,
+		PortletResourcePermission portletResourcePermission) {
 
 		super(
-			actionHelper, httpServletRequest,
-			CPSpecificationOption.class.getSimpleName(),
+			httpServletRequest, CPSpecificationOption.class.getSimpleName(),
 			portletResourcePermission);
 
 		_cpOptionCategoryService = cpOptionCategoryService;
@@ -136,26 +130,6 @@ public class CPSpecificationOptionDisplayContext
 		).build();
 	}
 
-	public List<HeaderActionModel> getHeaderActionModels() {
-		List<HeaderActionModel> headerActionModels = new ArrayList<>();
-
-		LiferayPortletResponse liferayPortletResponse =
-			cpRequestHelper.getLiferayPortletResponse();
-
-		HeaderActionModel publishHeaderActionModel = new HeaderActionModel(
-			"btn-primary", liferayPortletResponse.getNamespace() + "fm",
-			PortletURLBuilder.createActionURL(
-				liferayPortletResponse
-			).setActionName(
-				"/cp_specification_options/edit_cp_specification_option"
-			).buildString(),
-			liferayPortletResponse.getNamespace() + "publishButton", "publish");
-
-		headerActionModels.add(publishHeaderActionModel);
-
-		return headerActionModels;
-	}
-
 	@Override
 	public PortletURL getPortletURL() throws PortalException {
 		return PortletURLBuilder.create(
@@ -178,9 +152,6 @@ public class CPSpecificationOptionDisplayContext
 			"no-specification-labels-were-found");
 
 		searchContainer.setOrderByCol(getOrderByCol());
-		searchContainer.setOrderByComparator(
-			CPOptionsPortletUtil.getCPSpecificationOptionOrderByComparator(
-				getOrderByCol(), getOrderByType()));
 		searchContainer.setOrderByType(getOrderByType());
 
 		Boolean facetable = null;

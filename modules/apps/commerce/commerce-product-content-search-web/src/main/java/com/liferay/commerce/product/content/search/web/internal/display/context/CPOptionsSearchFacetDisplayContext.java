@@ -31,7 +31,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 
 /**
  * @author Andrea Sbarra
@@ -87,7 +87,7 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 		String name = StringPool.BLANK;
 
 		if (cpOption != null) {
-			name = cpOption.getName(_locale);
+			name = cpOption.getName(_cpRequestHelper.getLocale());
 		}
 
 		return name;
@@ -175,10 +175,10 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 		return _paginationStartParameterName;
 	}
 
-	public List<CPOptionsSearchFacetTermDisplayContext>
-		getTermDisplayContexts() {
+	public List<CPOptionsSearchFacetTermDisplayContext> getTermDisplayContexts(
+		String fieldName) {
 
-		return _cpOptionsSearchFacetTermDisplayContext;
+		return _cpOptionsSearchFacetTermDisplayContexts.get(fieldName);
 	}
 
 	public boolean hasCommerceChannel() throws PortalException {
@@ -238,10 +238,6 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 		_facets = facets;
 	}
 
-	public void setLocale(Locale locale) {
-		_locale = locale;
-	}
-
 	public void setPaginationStartParameterName(
 		String paginationStartParameterName) {
 
@@ -255,26 +251,25 @@ public class CPOptionsSearchFacetDisplayContext implements Serializable {
 	}
 
 	public void setTermDisplayContexts(
-		List<CPOptionsSearchFacetTermDisplayContext>
-			cpOptionsSearchFacetTermDisplayContext) {
+		Map<String, List<CPOptionsSearchFacetTermDisplayContext>>
+			cpOptionsSearchFacetTermDisplayContexts) {
 
-		_cpOptionsSearchFacetTermDisplayContext =
-			cpOptionsSearchFacetTermDisplayContext;
+		_cpOptionsSearchFacetTermDisplayContexts =
+			cpOptionsSearchFacetTermDisplayContexts;
 	}
 
 	private final ConfigurationProvider _configurationProvider;
 	private final CPOptionFacetsPortletInstanceConfiguration
 		_cpOptionFacetsPortletInstanceConfiguration;
 	private CPOptionLocalService _cpOptionLocalService;
-	private List<CPOptionsSearchFacetTermDisplayContext>
-		_cpOptionsSearchFacetTermDisplayContext;
+	private Map<String, List<CPOptionsSearchFacetTermDisplayContext>>
+		_cpOptionsSearchFacetTermDisplayContexts;
 	private final CPRequestHelper _cpRequestHelper;
 	private Long _displayStyleGroupId;
 	private String _displayStyleGroupKey;
 	private List<Facet> _facets;
 	private final GroupLocalService _groupLocalService;
 	private final HttpServletRequest _httpServletRequest;
-	private Locale _locale;
 	private String _paginationStartParameterName;
 	private PortletSharedSearchResponse _portletSharedSearchResponse;
 	private final RenderRequest _renderRequest;

@@ -242,15 +242,12 @@ public class BlogsEntryStagedModelDataHandler
 		long existingCoverImageFileEntryId = 0;
 		long existingSmallImageFileEntryId = 0;
 
-		if (existingEntry != null) {
-			existingCoverImageFileEntryId =
-				existingEntry.getCoverImageFileEntryId();
-			existingSmallImageFileEntryId =
-				existingEntry.getSmallImageFileEntryId();
-		}
+		String externalReferenceCode = null;
 
 		if (portletDataContext.isDataStrategyMirror() &&
 			(existingEntry == null)) {
+
+			externalReferenceCode = entry.getExternalReferenceCode();
 
 			serviceContext.setUuid(entry.getUuid());
 		}
@@ -270,13 +267,18 @@ public class BlogsEntryStagedModelDataHandler
 			}
 
 			importedEntry = _blogsEntryLocalService.addEntry(
-				entry.getExternalReferenceCode(), userId, entry.getTitle(),
+				externalReferenceCode, userId, entry.getTitle(),
 				entry.getSubtitle(), urlTitle, entry.getDescription(),
 				entry.getContent(), entry.getDisplayDate(),
 				entry.isAllowPingbacks(), entry.isAllowTrackbacks(), trackbacks,
 				entry.getCoverImageCaption(), null, null, serviceContext);
 		}
 		else {
+			existingCoverImageFileEntryId =
+				existingEntry.getCoverImageFileEntryId();
+			existingSmallImageFileEntryId =
+				existingEntry.getSmallImageFileEntryId();
+
 			importedEntry = _blogsEntryLocalService.updateEntry(
 				userId, existingEntry.getEntryId(), entry.getTitle(),
 				entry.getSubtitle(), entry.getUrlTitle(),

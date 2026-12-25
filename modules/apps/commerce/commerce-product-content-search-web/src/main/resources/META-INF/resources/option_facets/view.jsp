@@ -61,7 +61,7 @@ CPOptionsSearchFacetDisplayContext cpOptionsSearchFacetDisplayContext = (CPOptio
 								%>'
 								displayStyle='<%= portletPreferences.getValue("displayStyle", "") %>'
 								displayStyleGroupId="<%= cpOptionsSearchFacetDisplayContext.getDisplayStyleGroupId() %>"
-								entries="<%= cpOptionsSearchFacetDisplayContext.getTermDisplayContexts() %>"
+								entries="<%= cpOptionsSearchFacetDisplayContext.getTermDisplayContexts(facet.getFieldName()) %>"
 							>
 
 							<liferay-ui:panel-container

@@ -22,10 +22,6 @@ public class DTOMapperUtil {
 	public static AvailabilityEstimate modelToDTO(
 		CommerceAvailabilityEstimate commerceAvailabilityEstimate) {
 
-		if (commerceAvailabilityEstimate == null) {
-			return new AvailabilityEstimate();
-		}
-
 		return new AvailabilityEstimate() {
 			{
 				setDateCreated(commerceAvailabilityEstimate::getCreateDate);
@@ -45,10 +41,6 @@ public class DTOMapperUtil {
 
 	public static Warehouse modelToDTO(
 		CommerceInventoryWarehouse commerceInventoryWarehouse) {
-
-		if (commerceInventoryWarehouse == null) {
-			return new Warehouse();
-		}
 
 		return new Warehouse() {
 			{
@@ -74,10 +66,6 @@ public class DTOMapperUtil {
 	}
 
 	public static TaxCategory modelToDTO(CPTaxCategory cpTaxCategory) {
-		if (cpTaxCategory == null) {
-			return new TaxCategory();
-		}
-
 		return new TaxCategory() {
 			{
 				setDescription(

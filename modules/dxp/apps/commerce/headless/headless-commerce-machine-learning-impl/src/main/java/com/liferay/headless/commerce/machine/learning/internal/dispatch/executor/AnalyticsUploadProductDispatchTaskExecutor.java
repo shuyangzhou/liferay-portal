@@ -76,7 +76,7 @@ public class AnalyticsUploadProductDispatchTaskExecutor
 			return;
 		}
 
-		Date resourceLastModifiedDate = getLatestSuccessfulDispatchLogEndDate(
+		Date resourceLastModifiedDate = getResourceLastModifiedDate(
 			dispatchTrigger.getDispatchTriggerId());
 
 		analyticsBatchExportImportManager.exportToAnalyticsCloud(

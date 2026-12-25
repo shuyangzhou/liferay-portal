@@ -14,8 +14,6 @@
 		HashMapBuilder.<String, Object>put(
 			"commerceChannelGroupId", commerceChannelGroupId
 		).put(
-			"disabled", disabled
-		).put(
 			"inCompare", inCompare
 		).put(
 			"itemId", cpCatalogEntry.getCPDefinitionId()

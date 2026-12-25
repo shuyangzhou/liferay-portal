@@ -9,6 +9,7 @@
 
 <liferay-ui:error-header />
 
+<liferay-ui:error exception="<%= DuplicateCOREntryExternalReferenceCodeException.class %>" message="please-enter-a-unique-external-reference-code" />
 <liferay-ui:error exception="<%= NoSuchCOREntryException.class %>" message="the-rule-could-not-be-found" />
 
 <liferay-ui:error-principal />

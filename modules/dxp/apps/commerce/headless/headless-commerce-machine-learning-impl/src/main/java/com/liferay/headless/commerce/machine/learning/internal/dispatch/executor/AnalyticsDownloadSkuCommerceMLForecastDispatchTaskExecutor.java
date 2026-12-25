@@ -62,8 +62,7 @@ public class AnalyticsDownloadSkuCommerceMLForecastDispatchTaskExecutor
 			message -> updateDispatchLog(
 				dispatchLog.getDispatchLogId(), dispatchTaskExecutorOutput,
 				message),
-			getLatestSuccessfulDispatchLogEndDate(
-				dispatchTrigger.getDispatchTriggerId()),
+			getResourceLastModifiedDate(dispatchTrigger.getDispatchTriggerId()),
 			SkuForecast.class.getName(), dispatchTrigger.getUserId());
 	}
 

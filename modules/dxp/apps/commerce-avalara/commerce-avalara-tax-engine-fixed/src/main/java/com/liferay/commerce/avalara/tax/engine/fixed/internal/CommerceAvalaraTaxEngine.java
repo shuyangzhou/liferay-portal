@@ -72,24 +72,18 @@ public class CommerceAvalaraTaxEngine implements CommerceTaxEngine {
 	}
 
 	private long _getTangiblePersonalPropertyTaxCategoryId() {
-		if (_tangiblePersonalPropertyTaxCategoryId == 0) {
-			CPTaxCategory cpTaxCategory =
-				_cpTaxCategoryLocalService.
-					fetchCPTaxCategoryByExternalReferenceCode(
-						CommerceAvalaraConstants.
-							CP_TAX_CATEGORY_ERC_TANGIBLE_PERSONAL_PROPERTY,
-						CompanyThreadLocal.getCompanyId());
+		CPTaxCategory cpTaxCategory =
+			_cpTaxCategoryLocalService.
+				fetchCPTaxCategoryByExternalReferenceCode(
+					CommerceAvalaraConstants.
+						CP_TAX_CATEGORY_ERC_TANGIBLE_PERSONAL_PROPERTY,
+					CompanyThreadLocal.getCompanyId());
 
-			if (cpTaxCategory == null) {
-				_tangiblePersonalPropertyTaxCategoryId = 0;
-			}
-			else {
-				_tangiblePersonalPropertyTaxCategoryId =
-					cpTaxCategory.getCPTaxCategoryId();
-			}
+		if (cpTaxCategory == null) {
+			return 0;
 		}
 
-		return _tangiblePersonalPropertyTaxCategoryId;
+		return cpTaxCategory.getCPTaxCategoryId();
 	}
 
 	@Reference(target = "(commerce.tax.engine.key=by-address)")
@@ -100,7 +94,5 @@ public class CommerceAvalaraTaxEngine implements CommerceTaxEngine {
 
 	@Reference
 	private Language _language;
-
-	private long _tangiblePersonalPropertyTaxCategoryId;
 
 }

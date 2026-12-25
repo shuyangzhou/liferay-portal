@@ -11,8 +11,6 @@ import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.helper.CPCompareHelper;
-import com.liferay.commerce.product.helper.CPDefinitionHelper;
-import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalService;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -20,7 +18,6 @@ import com.liferay.commerce.product.url.CPFriendlyURL;
 import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
-import com.liferay.commerce.service.CommerceOrderTypeLocalService;
 import com.liferay.info.item.renderer.InfoItemRendererRegistry;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.module.service.Snapshot;
@@ -42,10 +39,6 @@ public class ServletContextUtil {
 		return _cpContentHelperSnapshot.get();
 	}
 
-	public static CPDefinitionHelper getCPDefinitionHelper() {
-		return _cpDefinitionHelperSnapshot.get();
-	}
-
 	public static CPDefinitionOptionRelLocalService
 		getCPDefinitionOptionRelLocalService() {
 
@@ -54,10 +47,6 @@ public class ServletContextUtil {
 
 	public static CPFriendlyURL getCPFriendlyURL() {
 		return _cpFriendlyURLSnapshot.get();
-	}
-
-	public static CPInstanceHelper getCPInstanceHelper() {
-		return _cpInstanceHelperSnapshot.get();
 	}
 
 	public static CPInstanceUnitOfMeasureLocalService
@@ -98,12 +87,6 @@ public class ServletContextUtil {
 		return _commerceOrderPortletResourcePermissionSnapshot.get();
 	}
 
-	public static CommerceOrderTypeLocalService
-		getCommerceOrderTypeLocalService() {
-
-		return _commerceOrderTypeLocalServiceSnapshot.get();
-	}
-
 	public static ConfigurationProvider getConfigurationProvider() {
 		return _configurationProviderSnapshot.get();
 	}
@@ -139,9 +122,6 @@ public class ServletContextUtil {
 		_commerceOrderPortletResourcePermissionSnapshot = new Snapshot<>(
 			ServletContextUtil.class, PortletResourcePermission.class,
 			"(resource.name=" + CommerceOrderConstants.RESOURCE_NAME + ")");
-	private static final Snapshot<CommerceOrderTypeLocalService>
-		_commerceOrderTypeLocalServiceSnapshot = new Snapshot<>(
-			ServletContextUtil.class, CommerceOrderTypeLocalService.class);
 	private static final Snapshot<ConfigurationProvider>
 		_configurationProviderSnapshot = new Snapshot<>(
 			ServletContextUtil.class, ConfigurationProvider.class);
@@ -149,16 +129,11 @@ public class ServletContextUtil {
 		new Snapshot<>(ServletContextUtil.class, CPCompareHelper.class);
 	private static final Snapshot<CPContentHelper> _cpContentHelperSnapshot =
 		new Snapshot<>(ServletContextUtil.class, CPContentHelper.class);
-	private static final Snapshot<CPDefinitionHelper>
-		_cpDefinitionHelperSnapshot = new Snapshot<>(
-			ServletContextUtil.class, CPDefinitionHelper.class);
 	private static final Snapshot<CPDefinitionOptionRelLocalService>
 		_cpDefinitionOptionRelLocalServiceSnapshot = new Snapshot<>(
 			ServletContextUtil.class, CPDefinitionOptionRelLocalService.class);
 	private static final Snapshot<CPFriendlyURL> _cpFriendlyURLSnapshot =
 		new Snapshot<>(ServletContextUtil.class, CPFriendlyURL.class);
-	private static final Snapshot<CPInstanceHelper> _cpInstanceHelperSnapshot =
-		new Snapshot<>(ServletContextUtil.class, CPInstanceHelper.class);
 	private static final Snapshot<CPInstanceUnitOfMeasureLocalService>
 		_cpInstanceUnitOfMeasureLocalServiceSnapshot = new Snapshot<>(
 			ServletContextUtil.class,

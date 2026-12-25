@@ -84,6 +84,59 @@ public class CommercePriceModifierTest {
 	}
 
 	@Test
+	public void testAbsoluteModifierInPriceListCurrency() throws Exception {
+		frutillaRule.scenario(
+			"The amount of a type absolute price modifier is in the currency " +
+				"of its price list"
+		).given(
+			"A catalog with at least one product and one price list"
+		).and(
+			"A type absolute price modifier targeting the catalog"
+		).when(
+			"The price modifier is applied to a price in another currency"
+		).then(
+			"The amount is converted into the currency of the price"
+		);
+
+		CommerceCatalog commerceCatalog =
+			_commerceCatalogLocalService.addCommerceCatalog(
+				null, RandomTestUtil.randomString(),
+				_commerceCurrency.getCode(), LocaleUtil.US.getDisplayLanguage(),
+				_serviceContext);
+
+		CommercePriceList commercePriceList =
+			CommercePriceListTestUtil.addCommercePriceList(
+				commerceCatalog.getGroupId(), _user, _commerceCurrency, 0.0,
+				_serviceContext);
+
+		CommercePriceModifierTestUtil.addCommercePriceModifier(
+			commerceCatalog.getGroupId(), _user,
+			commercePriceList.getCommercePriceListId(),
+			CommercePriceModifierConstants.TARGET_CATALOG,
+			BigDecimal.valueOf(-10),
+			CommercePriceModifierConstants.MODIFIER_TYPE_FIXED_AMOUNT, true,
+			_serviceContext);
+
+		CommerceCurrency commerceCurrency =
+			CommerceCurrencyTestUtil.addCommerceCurrency(_group.getCompanyId());
+
+		commerceCurrency.setRate(BigDecimal.valueOf(0.9));
+
+		CPInstance cpInstance = CPTestUtil.addCPInstance(
+			commerceCatalog.getGroupId());
+
+		BigDecimal finalPrice =
+			_commercePriceModifierHelper.applyCommercePriceModifier(
+				commercePriceList.getCommercePriceListId(),
+				cpInstance.getCPDefinitionId(),
+				_commerceMoneyFactory.create(
+					commerceCurrency, BigDecimal.valueOf(90)));
+
+		Assert.assertEquals(
+			BigDecimal.valueOf(81), finalPrice.stripTrailingZeros());
+	}
+
+	@Test
 	public void testAbsoluteModifierTargetPricingClass() throws Exception {
 		frutillaRule.scenario(
 			"A type absolute price modifier modifies the price of the items " +
@@ -403,10 +456,7 @@ public class CommercePriceModifierTest {
 				amount.abs()
 			).divide(
 				BigDecimal.valueOf(100), mathContext
-			)
-		).setScale(
-			2, RoundingMode.valueOf(_commerceCurrency.getRoundingMode())
-		);
+			));
 
 		Assert.assertEquals(
 			expectedPrice.stripTrailingZeros(),

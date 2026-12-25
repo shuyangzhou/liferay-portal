@@ -115,7 +115,6 @@ public class CompareCheckboxTag extends IncludeTag {
 
 		_commerceChannelGroupId = 0;
 		_cpCatalogEntry = null;
-		_disabled = false;
 		_inCompare = false;
 		_label = StringPool.BLANK;
 		_pictureURL = null;
@@ -135,8 +134,6 @@ public class CompareCheckboxTag extends IncludeTag {
 		httpServletRequest.setAttribute(
 			"liferay-commerce:compare-checkbox:cpCatalogEntry",
 			_cpCatalogEntry);
-		httpServletRequest.setAttribute(
-			"liferay-commerce:compare-checkbox:disabled", _disabled);
 		httpServletRequest.setAttribute(
 			"liferay-commerce:compare-checkbox:inCompare", _inCompare);
 		httpServletRequest.setAttribute(
@@ -175,7 +172,6 @@ public class CompareCheckboxTag extends IncludeTag {
 
 	private long _commerceChannelGroupId;
 	private CPCatalogEntry _cpCatalogEntry;
-	private boolean _disabled;
 	private boolean _inCompare;
 	private String _label = StringPool.BLANK;
 	private String _pictureURL;

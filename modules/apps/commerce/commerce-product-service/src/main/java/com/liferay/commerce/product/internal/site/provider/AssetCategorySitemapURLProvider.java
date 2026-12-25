@@ -15,23 +15,21 @@ import com.liferay.asset.kernel.service.AssetCategoryService;
 import com.liferay.asset.kernel.service.AssetVocabularyService;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.url.CPFriendlyURL;
-import com.liferay.friendly.url.model.FriendlyURLEntry;
+import com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
-import com.liferay.layout.admin.kernel.model.LayoutTypePortletConstants;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
-import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.LayoutTypeController;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.xml.Element;
@@ -45,6 +43,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -117,42 +116,11 @@ public class AssetCategorySitemapURLProvider implements SitemapURLProvider {
 		Layout layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
 			layoutUuid, layoutSet.getGroupId(), layoutSet.isPrivateLayout());
 
-		if (layout == null) {
+		if ((layout == null) || !_isInclude(layout)) {
 			return;
 		}
 
-		if (SitemapURLProviderUtil.hasPortletId(
-				layout, CPPortletKeys.CP_CATEGORY_CONTENT_WEB)) {
-
-			Group group = layoutSet.getGroup();
-
-			Company company = _companyLocalService.getCompany(
-				group.getCompanyId());
-
-			List<AssetVocabulary> assetVocabularies =
-				_assetVocabularyService.getGroupVocabularies(
-					company.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					null);
-
-			for (AssetVocabulary assetVocabulary : assetVocabularies) {
-				if (assetVocabulary.getVisibilityType() ==
-						AssetVocabularyConstants.VISIBILITY_TYPE_INTERNAL) {
-
-					continue;
-				}
-
-				List<AssetCategory> assetCategories =
-					_assetCategoryService.getVocabularyCategories(
-						assetVocabulary.getVocabularyId(), QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS, null);
-
-				for (AssetCategory assetCategory : assetCategories) {
-					visitLayout(
-						element, layout, assetCategory.getCategoryId(),
-						themeDisplay);
-				}
-			}
-		}
+		_visitAssetCategories(element, layout, themeDisplay);
 	}
 
 	@Override
@@ -177,61 +145,108 @@ public class AssetCategorySitemapURLProvider implements SitemapURLProvider {
 				entry.getKey());
 
 			for (Layout layout : layouts) {
-				if (layout.isSystem() && !layout.isTypeAssetDisplay()) {
+				if (!_isInclude(layout)) {
 					continue;
 				}
 
-				UnicodeProperties typeSettingsUnicodeProperties =
-					layout.getTypeSettingsProperties();
+				_visitAssetCategories(element, layout, themeDisplay);
 
-				boolean sitemapInclude = GetterUtil.getBoolean(
-					typeSettingsUnicodeProperties.getProperty(
-						LayoutTypePortletConstants.SITEMAP_INCLUDE),
-					true);
-
-				if (!sitemapInclude) {
-					continue;
-				}
-
-				visitLayout(element, layout.getUuid(), layoutSet, themeDisplay);
+				return;
 			}
 		}
 	}
 
-	protected void visitLayout(
-			Element element, Layout layout, long assetCategoryId,
-			ThemeDisplay themeDisplay)
-		throws PortalException {
-
+	private boolean _isInclude(Layout layout) {
 		if (layout.isSystem() ||
-			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(layout)) {
+			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(layout) ||
+			!SitemapURLProviderUtil.hasPortletId(
+				layout, CPPortletKeys.CP_CATEGORY_CONTENT_WEB)) {
 
-			return;
+			return false;
 		}
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			layout.getTypeSettingsProperties();
+		return true;
+	}
 
+	private void _visitAssetCategories(
+			Element element, Layout layout, ThemeDisplay themeDisplay)
+		throws PortalException {
+
+		Company company = _companyLocalService.getCompany(
+			layout.getCompanyId());
+
+		List<AssetVocabulary> assetVocabularies =
+			_assetVocabularyService.getGroupVocabularies(
+				company.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				null);
+
+		Set<Locale> availableLocales = _language.getAvailableLocales(
+			layout.getGroupId());
+		long classNameId = _portal.getClassNameId(AssetCategory.class);
 		String currentSiteURL = _portal.getGroupFriendlyURL(
 			layout.getLayoutSet(), themeDisplay, false, false);
-
+		UnicodeProperties typeSettingsUnicodeProperties =
+			layout.getTypeSettingsProperties();
 		String urlSeparator = _cpFriendlyURL.getAssetCategoryURLSeparator(
 			themeDisplay.getCompanyId());
 
-		FriendlyURLEntry friendlyURLEntry =
-			_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
-				_portal.getClassNameId(AssetCategory.class), assetCategoryId);
+		for (AssetVocabulary assetVocabulary : assetVocabularies) {
+			if (assetVocabulary.getVisibilityType() ==
+					AssetVocabularyConstants.VISIBILITY_TYPE_INTERNAL) {
 
-		currentSiteURL = StringBundler.concat(
-			currentSiteURL, urlSeparator, friendlyURLEntry.getUrlTitle());
+				continue;
+			}
+
+			List<AssetCategory> assetCategories =
+				_assetCategoryService.getVocabularyCategories(
+					assetVocabulary.getVocabularyId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null);
+
+			Map<Long, FriendlyURLEntryUrlTitles> friendlyURLEntryUrlTitlesMap =
+				_friendlyURLEntryLocalService.
+					getMainFriendlyURLEntryUrlTitlesMap(
+						classNameId,
+						ListUtil.toLongArray(
+							assetCategories,
+							AssetCategory.CATEGORY_ID_ACCESSOR));
+
+			for (AssetCategory assetCategory : assetCategories) {
+				FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+					friendlyURLEntryUrlTitlesMap.get(
+						assetCategory.getCategoryId());
+
+				if (friendlyURLEntryUrlTitles == null) {
+					continue;
+				}
+
+				_visitAssetCategory(
+					availableLocales, currentSiteURL, element,
+					friendlyURLEntryUrlTitles, layout,
+					assetCategory.getModifiedDate(), themeDisplay,
+					typeSettingsUnicodeProperties, urlSeparator);
+			}
+		}
+	}
+
+	private void _visitAssetCategory(
+			Set<Locale> availableLocales, String currentSiteURL,
+			Element element,
+			FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles, Layout layout,
+			Date modifiedDate, ThemeDisplay themeDisplay,
+			UnicodeProperties typeSettingsUnicodeProperties,
+			String urlSeparator)
+		throws PortalException {
+
+		Map<String, String> languageIdToUrlTitleMap =
+			friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap();
 
 		Map<Locale, String> alternateFriendlyURLs =
 			SitemapURLProviderUtil.getAlternateFriendlyURLs(
 				_portal.getAlternateURLs(
-					currentSiteURL, themeDisplay, layout,
-					_language.getAvailableLocales(layout.getGroupId())),
-				friendlyURLEntry.getFriendlyURLEntryId(),
-				_friendlyURLEntryLocalService);
+					currentSiteURL + urlSeparator +
+						friendlyURLEntryUrlTitles.getUrlTitle(StringPool.BLANK),
+					themeDisplay, layout, availableLocales),
+				languageIdToUrlTitleMap.keySet());
 
 		String categoryFriendlyURL = alternateFriendlyURLs.get(
 			_portal.getLocale(themeDisplay.getRequest()));
@@ -239,8 +254,8 @@ public class AssetCategorySitemapURLProvider implements SitemapURLProvider {
 		for (String alternateFriendlyURL : alternateFriendlyURLs.values()) {
 			_sitemapManager.addURLElement(
 				element, alternateFriendlyURL, typeSettingsUnicodeProperties,
-				layout.getModifiedDate(), categoryFriendlyURL,
-				alternateFriendlyURLs, layout.getGroupId());
+				modifiedDate, categoryFriendlyURL, alternateFriendlyURLs,
+				layout.getGroupId());
 		}
 	}
 

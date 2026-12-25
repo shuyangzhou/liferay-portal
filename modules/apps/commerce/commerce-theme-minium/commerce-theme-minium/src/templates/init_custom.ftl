@@ -7,7 +7,6 @@
 	notification_count = commerceThemeMiniumHttpHelper.getNotificationsCount(themeDisplay)
 	notification_url = commerceThemeMiniumHttpHelper.getNotificationsURL(request)
 	notifications_text = languageUtil.get(locale, "notifications")
-	redirect_url = commerceThemeMiniumHttpHelper.getRedirectURL(request)
 	show_account_selector = getterUtil.getBoolean(theme_settings["show-account-selector"]!)
 	show_mini_cart = getterUtil.getBoolean(theme_settings["show-mini-cart"]!)
 	show_search_bar = getterUtil.getBoolean(theme_settings["show-search-bar"]!)

@@ -10,8 +10,6 @@ import com.liferay.commerce.product.exception.DuplicateCPOptionExternalReference
 import com.liferay.commerce.product.exception.NoSuchCPOptionException;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.service.CPOptionService;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -56,12 +54,7 @@ public class EditCPOptionExternalReferenceCodeMVCActionCommand
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
@@ -79,9 +72,6 @@ public class EditCPOptionExternalReferenceCodeMVCActionCommand
 		_cpOptionService.updateCPOptionExternalReferenceCode(
 			externalReferenceCode, cpOption.getCPOptionId());
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCPOptionExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CPOptionService _cpOptionService;

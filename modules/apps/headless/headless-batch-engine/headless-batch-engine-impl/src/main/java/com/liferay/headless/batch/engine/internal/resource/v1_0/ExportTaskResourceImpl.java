@@ -90,12 +90,7 @@ public class ExportTaskResourceImpl extends BaseExportTaskResourceImpl {
 			String taskItemDelegateName)
 		throws Exception {
 
-		Class<?> clazz = _itemClassRegistry.getItemClass(className);
-
-		if (clazz == null) {
-			throw new IllegalArgumentException(
-				"Unknown class name: " + className);
-		}
+		_itemClassRegistry.getItemClass(className);
 
 		ExecutorService executorService =
 			_portalExecutorManager.getPortalExecutor(

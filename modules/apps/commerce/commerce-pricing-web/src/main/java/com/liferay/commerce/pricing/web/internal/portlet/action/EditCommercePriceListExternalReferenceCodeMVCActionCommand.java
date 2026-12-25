@@ -10,8 +10,6 @@ import com.liferay.commerce.price.list.exception.NoSuchPriceListException;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.service.CommercePriceListService;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -58,12 +56,7 @@ public class EditCommercePriceListExternalReferenceCodeMVCActionCommand
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
@@ -85,9 +78,6 @@ public class EditCommercePriceListExternalReferenceCodeMVCActionCommand
 			commercePriceList, externalReferenceCode,
 			_portal.getCompanyId(actionRequest));
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommercePriceListExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CommercePriceListService _commercePriceListService;

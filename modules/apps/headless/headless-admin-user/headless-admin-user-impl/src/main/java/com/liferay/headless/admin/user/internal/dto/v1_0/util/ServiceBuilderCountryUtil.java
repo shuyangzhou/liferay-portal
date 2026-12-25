@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.model.impl.CountryImpl;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Drew Brokke
@@ -54,6 +55,12 @@ public class ServiceBuilderCountryUtil {
 			List<Country> countries = baseModelSearchResult.getBaseModels();
 
 			if (countries != null) {
+				for (Country curCountry : countries) {
+					if (_hasName(curCountry, addressCountry)) {
+						return curCountry;
+					}
+				}
+
 				return countries.get(0);
 			}
 
@@ -93,6 +100,23 @@ public class ServiceBuilderCountryUtil {
 		}
 
 		return country.getCountryId();
+	}
+
+	private static boolean _hasName(Country country, String name) {
+		if (StringUtil.equalsIgnoreCase(country.getName(), name)) {
+			return true;
+		}
+
+		Map<String, String> languageIdToTitleMap =
+			country.getLanguageIdToTitleMap();
+
+		for (String title : languageIdToTitleMap.values()) {
+			if (StringUtil.equalsIgnoreCase(title, name)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

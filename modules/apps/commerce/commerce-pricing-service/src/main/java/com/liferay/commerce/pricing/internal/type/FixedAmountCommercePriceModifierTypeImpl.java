@@ -34,15 +34,10 @@ public class FixedAmountCommercePriceModifierTypeImpl
 			CommercePriceModifier commercePriceModifier)
 		throws PortalException {
 
-		BigDecimal amount = commercePriceModifier.getModifierAmount();
+		BigDecimal modifiedPrice = originalPrice.add(
+			commercePriceModifier.getModifierAmount());
 
-		BigDecimal modifiedPrice = originalPrice.add(amount);
-
-		if (modifiedPrice.compareTo(BigDecimal.ZERO) < 0) {
-			return amount;
-		}
-
-		return modifiedPrice;
+		return modifiedPrice.max(BigDecimal.ZERO);
 	}
 
 	@Override

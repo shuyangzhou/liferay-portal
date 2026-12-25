@@ -55,7 +55,7 @@ public abstract class BaseAnalyticsDispatchTaskExecutor
 			return null;
 		}
 
-		return latestSuccessfulDispatchLog.getEndDate();
+		return latestSuccessfulDispatchLog.getStartDate();
 	}
 
 	protected void updateDispatchLog(

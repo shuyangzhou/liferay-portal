@@ -21,8 +21,8 @@ public class CommerceAccountEntryValidationConstants {
 	public static final String VALIDATION_MODE_DISABLED = "disabled";
 
 	public static final String[] VALIDATION_MODES = {
-		"allow-all", "allow-successes-only", "allow-technical-failures",
-		"disabled"
+		VALIDATION_MODE_ALLOW_ALL, VALIDATION_MODE_ALLOW_SUCCESSES_ONLY,
+		VALIDATION_MODE_ALLOW_TECHNICAL_FAILURES, VALIDATION_MODE_DISABLED
 	};
 
 }

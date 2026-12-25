@@ -8,6 +8,7 @@ package com.liferay.commerce.order.web.internal.portlet.action;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
+import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.exception.CommerceOrderItemPriceException;
 import com.liferay.commerce.exception.CommerceOrderItemQuantityException;
@@ -203,11 +204,23 @@ public class EditCommerceOrderItemMVCActionCommand
 
 		serviceContext.setAttribute("validateOrder", Boolean.FALSE);
 
-		commerceOrderItem = _commerceOrderItemService.updateCommerceOrderItem(
-			commerceOrderItemId, cpMeasurementUnitId, decimalQuantity,
-			serviceContext);
+		if (commerceOrder.isOpen()) {
+			commerceOrderItem =
+				_commerceOrderItemService.updateCommerceOrderItem(
+					commerceOrderItemId, cpMeasurementUnitId, decimalQuantity,
+					_commerceContextFactory.create(
+						commerceOrder.getCommerceAccountId(),
+						commerceOrder.getGroupId(),
+						commerceOrder.getCommerceCurrencyCode(),
+						commerceOrder.getCommerceOrderId(),
+						commerceOrder.getCompanyId()),
+					serviceContext);
+		}
+		else {
+			_commerceOrderItemService.updateCommerceOrderItem(
+				commerceOrderItemId, cpMeasurementUnitId, decimalQuantity,
+				serviceContext);
 
-		if (!commerceOrder.isOpen()) {
 			commerceOrderItem =
 				_commerceOrderItemService.updateCommerceOrderItemUnitPrice(
 					commerceOrderItemId, decimalQuantity,
@@ -254,6 +267,9 @@ public class EditCommerceOrderItemMVCActionCommand
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
+
+	@Reference
+	private CommerceContextFactory _commerceContextFactory;
 
 	@Reference
 	private CommerceOrderItemQuantityFormatter

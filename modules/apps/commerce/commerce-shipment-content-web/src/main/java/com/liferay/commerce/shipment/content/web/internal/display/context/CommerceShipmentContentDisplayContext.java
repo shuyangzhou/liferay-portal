@@ -98,6 +98,10 @@ public class CommerceShipmentContentDisplayContext {
 			_commerceShippingEngineRegistry.getCommerceShippingEngine(
 				commerceShippingMethod.getEngineKey());
 
+		if (commerceShippingEngine == null) {
+			return StringPool.BLANK;
+		}
+
 		return commerceShippingEngine.getCommerceShippingOptionLabel(
 			commerceShipment.getShippingOptionName(),
 			_commerceShipmentContentRequestHelper.getLocale());

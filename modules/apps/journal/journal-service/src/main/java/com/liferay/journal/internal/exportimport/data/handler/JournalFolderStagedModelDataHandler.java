@@ -219,8 +219,8 @@ public class JournalFolderStagedModelDataHandler
 				null, groupId, parentFolderId, folder.getName(), 2);
 
 			importedFolder = _journalFolderLocalService.addFolder(
-				folder.getExternalReferenceCode(), userId, groupId,
-				parentFolderId, name, folder.getDescription(), serviceContext);
+				null, userId, groupId, parentFolderId, name,
+				folder.getDescription(), serviceContext);
 		}
 
 		importedFolder.setRestrictionType(folder.getRestrictionType());

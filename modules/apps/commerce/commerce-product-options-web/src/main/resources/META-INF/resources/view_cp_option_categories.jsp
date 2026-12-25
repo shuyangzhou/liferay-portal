@@ -32,16 +32,14 @@ renderResponse.setTitle(LanguageUtil.get(request, "specifications"));
 
 <div id="<portlet:namespace />productOptionCategoriesContainer">
 	<div class="closed sidenav-container sidenav-right" id="<portlet:namespace />infoPanelId">
-		<c:if test="<%= cpOptionCategoryDisplayContext.isShowInfoPanel() %>">
-			<liferay-portlet:resourceURL copyCurrentRenderParameters="<%= false %>" id="/cp_specification_options/cp_option_category_info_panel" var="sidebarPanelURL" />
+		<liferay-portlet:resourceURL copyCurrentRenderParameters="<%= false %>" id="/cp_specification_options/cp_option_category_info_panel" var="sidebarPanelURL" />
 
-			<liferay-frontend:sidebar-panel
-				resourceURL="<%= sidebarPanelURL %>"
-				searchContainerId="cpOptionCategories"
-			>
-				<liferay-util:include page="/cp_option_category_info_panel.jsp" servletContext="<%= application %>" />
-			</liferay-frontend:sidebar-panel>
-		</c:if>
+		<liferay-frontend:sidebar-panel
+			resourceURL="<%= sidebarPanelURL %>"
+			searchContainerId="cpOptionCategories"
+		>
+			<liferay-util:include page="/cp_option_category_info_panel.jsp" servletContext="<%= application %>" />
+		</liferay-frontend:sidebar-panel>
 
 		<div class="sidenav-content">
 			<clay:container-fluid>
@@ -50,7 +48,6 @@ renderResponse.setTitle(LanguageUtil.get(request, "specifications"));
 				<aui:form action="<%= editCPOptionCategoryURL %>" method="post" name="fm">
 					<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.DELETE %>" />
 					<aui:input name="redirect" type="hidden" value="<%= portletURL.toString() %>" />
-					<aui:input name="deleteCPOptionCategoryIds" type="hidden" />
 
 					<div class="product-option-categories-container" id="<portlet:namespace />entriesContainer">
 						<liferay-ui:search-container

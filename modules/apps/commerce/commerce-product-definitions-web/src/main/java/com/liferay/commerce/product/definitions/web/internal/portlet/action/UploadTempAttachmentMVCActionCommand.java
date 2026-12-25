@@ -9,7 +9,6 @@ import com.liferay.commerce.product.configuration.AttachmentsConfiguration;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.CPAttachmentFileEntryNameException;
 import com.liferay.commerce.product.exception.CPAttachmentFileEntrySizeException;
-import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.item.selector.ItemSelectorUploadResponseHandler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -187,9 +186,6 @@ public class UploadTempAttachmentMVCActionCommand extends BaseMVCActionCommand {
 					fileName, contentType, inputStream, themeDisplay);
 			}
 		}
-
-		@Reference
-		protected CPDefinitionService cpDefinitionService;
 
 		private FileEntry _addFileEntry(
 				String fileName, String contentType, InputStream inputStream,

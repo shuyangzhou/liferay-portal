@@ -272,35 +272,9 @@ public class CPAssetCategoriesNavigationDisplayContext {
 			return StringPool.BLANK;
 		}
 
-		long classNameId = _portal.getClassNameId(AssetCategory.class);
-
-		FriendlyURLEntry friendlyURLEntry = null;
-
-		try {
-			friendlyURLEntry =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
-					classNameId, categoryId);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			return StringPool.BLANK;
-		}
-
-		String groupFriendlyURL = _portal.getGroupFriendlyURL(
-			themeDisplay.getLayoutSet(), themeDisplay, false, false);
-
-		String languageId = LanguageUtil.getLanguageId(
-			themeDisplay.getLocale());
-
-		String assetCategoryURLSeparator =
-			_cpFriendlyURL.getAssetCategoryURLSeparator(
-				themeDisplay.getCompanyId());
-
-		return groupFriendlyURL + assetCategoryURLSeparator +
-			friendlyURLEntry.getUrlTitle(languageId);
+		return _getFriendlyURL(
+			categoryId, _getFriendlyURLPrefix(themeDisplay),
+			LanguageUtil.getLanguageId(themeDisplay.getLocale()));
 	}
 
 	public String getRootAssetCategoryId() throws PortalException {
@@ -321,12 +295,9 @@ public class CPAssetCategoriesNavigationDisplayContext {
 
 		long categoryId = 0;
 
-		AssetCategory assetCategory = _getParentAssetCategory();
-
-		if (assetCategory == null) {
-			assetCategory = (AssetCategory)_httpServletRequest.getAttribute(
+		AssetCategory assetCategory =
+			(AssetCategory)_httpServletRequest.getAttribute(
 				WebKeys.ASSET_CATEGORY);
-		}
 
 		if (assetCategory != null) {
 			categoryId = assetCategory.getCategoryId();
@@ -344,7 +315,9 @@ public class CPAssetCategoriesNavigationDisplayContext {
 		sb.append("<ul class=\"lfr-asset-category-list\">");
 
 		_buildCategoriesNavigation(
-			assetCategories, categoryId, themeDisplay, sb);
+			assetCategories, categoryId, _getFriendlyURLPrefix(themeDisplay),
+			LanguageUtil.getLanguageId(themeDisplay.getLocale()), themeDisplay,
+			sb);
 
 		sb.append("</ul></div>");
 
@@ -363,6 +336,7 @@ public class CPAssetCategoriesNavigationDisplayContext {
 
 	private void _buildCategoriesNavigation(
 			List<AssetCategory> assetCategories, long categoryId,
+			String friendlyURLPrefix, String languageId,
 			ThemeDisplay themeDisplay, StringBundler sb)
 		throws Exception {
 
@@ -370,10 +344,10 @@ public class CPAssetCategoriesNavigationDisplayContext {
 			List<AssetCategory> childAssetCategories = getChildAssetCategories(
 				assetCategory.getCategoryId());
 
-			String friendlyURL = getFriendlyURL(
-				assetCategory.getCategoryId(), themeDisplay);
-
 			sb.append("<li class=\"tree-node\"><span>");
+
+			String friendlyURL = _getFriendlyURL(
+				assetCategory.getCategoryId(), friendlyURLPrefix, languageId);
 
 			if (categoryId == assetCategory.getCategoryId()) {
 				sb.append("<a class=\"tag-selected\" href=\"");
@@ -398,13 +372,47 @@ public class CPAssetCategoriesNavigationDisplayContext {
 				sb.append("<ul>");
 
 				_buildCategoriesNavigation(
-					childAssetCategories, categoryId, themeDisplay, sb);
+					childAssetCategories, categoryId, friendlyURLPrefix,
+					languageId, themeDisplay, sb);
 
 				sb.append("</ul>");
 			}
 
 			sb.append("</li>");
 		}
+	}
+
+	private String _getFriendlyURL(
+		long categoryId, String friendlyURLPrefix, String languageId) {
+
+		FriendlyURLEntry friendlyURLEntry = null;
+
+		try {
+			friendlyURLEntry =
+				_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
+					_portal.getClassNameId(AssetCategory.class), categoryId);
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+
+			return StringPool.BLANK;
+		}
+
+		return friendlyURLPrefix + friendlyURLEntry.getUrlTitle(languageId);
+	}
+
+	private String _getFriendlyURLPrefix(ThemeDisplay themeDisplay)
+		throws Exception {
+
+		String assetCategoryURLSeparator =
+			_cpFriendlyURL.getAssetCategoryURLSeparator(
+				themeDisplay.getCompanyId());
+		String groupFriendlyURL = _portal.getGroupFriendlyURL(
+			themeDisplay.getLayoutSet(), themeDisplay, false, false);
+
+		return groupFriendlyURL + assetCategoryURLSeparator;
 	}
 
 	private List<AssetCategory> _getParentAssetCategories()
@@ -448,16 +456,6 @@ public class CPAssetCategoriesNavigationDisplayContext {
 
 				return assetCategory;
 			});
-	}
-
-	private AssetCategory _getParentAssetCategory() throws Exception {
-		List<AssetCategory> parentAssetCategories = _getParentAssetCategories();
-
-		if (ListUtil.isEmpty(parentAssetCategories)) {
-			return null;
-		}
-
-		return parentAssetCategories.get(0);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

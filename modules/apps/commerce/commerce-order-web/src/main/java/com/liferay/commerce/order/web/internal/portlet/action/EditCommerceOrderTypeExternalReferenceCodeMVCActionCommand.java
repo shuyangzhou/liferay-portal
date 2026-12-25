@@ -10,10 +10,9 @@ import com.liferay.commerce.exception.DuplicateCommerceOrderTypeExternalReferenc
 import com.liferay.commerce.exception.NoSuchOrderTypeException;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.CommerceOrderTypeService;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 
@@ -60,25 +59,18 @@ public class EditCommerceOrderTypeExternalReferenceCodeMVCActionCommand
 		catch (Exception exception) {
 			if (exception instanceof
 					DuplicateCommerceOrderTypeExternalReferenceCodeException ||
-				exception instanceof NoSuchOrderTypeException) {
+				exception instanceof NoSuchOrderTypeException ||
+				exception instanceof PrincipalException) {
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommerceOrderTypeExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CommerceOrderTypeService _commerceOrderTypeService;

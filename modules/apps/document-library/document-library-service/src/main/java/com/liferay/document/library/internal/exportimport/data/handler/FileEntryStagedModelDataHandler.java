@@ -660,8 +660,7 @@ public class FileEntryStagedModelDataHandler
 			}
 			else {
 				importedFileEntry = _dlAppLocalService.addFileEntry(
-					fileEntry.getExternalReferenceCode(), userId, repositoryId,
-					folderId,
+					null, userId, repositoryId, folderId,
 					DLUtil.getUniqueFileName(
 						portletDataContext.getScopeGroupId(), folderId,
 						fileEntry.getFileName(), false),

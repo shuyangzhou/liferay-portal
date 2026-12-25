@@ -113,6 +113,14 @@ public class ShippingAddressUtil {
 			shippingAddress.getZip(), serviceContext);
 	}
 
+	private static String _getCity(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getCity();
+	}
+
 	private static long _getCountryId(
 		CommerceAddress commerceAddress, Country country,
 		ShippingAddress shippingAddress) {
@@ -138,6 +146,14 @@ public class ShippingAddressUtil {
 		return commerceAddress.getDescription();
 	}
 
+	private static String _getName(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getName();
+	}
+
 	private static String _getPhoneNumber(CommerceAddress commerceAddress) {
 		if (commerceAddress == null) {
 			return null;
@@ -151,20 +167,33 @@ public class ShippingAddressUtil {
 			ShippingAddress shippingAddress)
 		throws Exception {
 
-		if ((country != null) &&
+		long countryId = _getCountryId(
+			commerceAddress, country, shippingAddress);
+
+		if ((countryId > 0) &&
 			Validator.isNotNull(shippingAddress.getRegionISOCode())) {
 
 			Region region = RegionLocalServiceUtil.getRegion(
-				country.getCountryId(), shippingAddress.getRegionISOCode());
+				countryId, shippingAddress.getRegionISOCode());
 
 			return region.getRegionId();
 		}
 
-		if (commerceAddress != null) {
+		if ((commerceAddress != null) &&
+			(commerceAddress.getCountryId() == countryId)) {
+
 			return commerceAddress.getRegionId();
 		}
 
 		return 0;
+	}
+
+	private static String _getStreet1(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getStreet1();
 	}
 
 	private static String _getStreet2(CommerceAddress commerceAddress) {
@@ -217,15 +246,18 @@ public class ShippingAddressUtil {
 			commerceOrder.getCommerceOrderId(),
 			_getCountryId(commerceAddress, country, shippingAddress),
 			_getRegionId(commerceAddress, country, shippingAddress),
-			shippingAddress.getCity(),
+			GetterUtil.get(
+				shippingAddress.getCity(), _getCity(commerceAddress)),
 			GetterUtil.get(
 				shippingAddress.getDescription(),
 				_getDescription(commerceAddress)),
-			shippingAddress.getName(),
+			GetterUtil.get(
+				shippingAddress.getName(), _getName(commerceAddress)),
 			GetterUtil.get(
 				shippingAddress.getPhoneNumber(),
 				_getPhoneNumber(commerceAddress)),
-			shippingAddress.getStreet1(),
+			GetterUtil.get(
+				shippingAddress.getStreet1(), _getStreet1(commerceAddress)),
 			GetterUtil.get(
 				shippingAddress.getStreet2(), _getStreet2(commerceAddress)),
 			GetterUtil.get(

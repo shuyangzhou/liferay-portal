@@ -53,12 +53,11 @@ public class CommerceSpecificationOptionListTypeDefinitionFDSDataProvider
 			_cpSpecificationOptionService.getCPSpecificationOption(
 				specificationId);
 
-		if (ListUtil.isEmpty(cpSpecificationOption.getListTypeDefinitions())) {
-			return Collections.emptyList();
-		}
-
 		return TransformUtil.transform(
-			cpSpecificationOption.getListTypeDefinitions(),
+			ListUtil.subList(
+				cpSpecificationOption.getListTypeDefinitions(),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition()),
 			this::_toListTypeDefinition);
 	}
 

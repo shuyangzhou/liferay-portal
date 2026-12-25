@@ -70,8 +70,7 @@ public class AnalyticsUploadOrderDispatchTaskExecutor
 			message -> updateDispatchLog(
 				dispatchLog.getDispatchLogId(), dispatchTaskExecutorOutput,
 				message),
-			getLatestSuccessfulDispatchLogEndDate(
-				dispatchTrigger.getDispatchTriggerId()),
+			getResourceLastModifiedDate(dispatchTrigger.getDispatchTriggerId()),
 			Order.class.getName(), dispatchTrigger.getUserId());
 	}
 

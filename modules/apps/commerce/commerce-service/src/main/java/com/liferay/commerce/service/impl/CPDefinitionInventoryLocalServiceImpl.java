@@ -251,6 +251,12 @@ public class CPDefinitionInventoryLocalServiceImpl
 				"Maximum order quantity must be greater than 0");
 		}
 
+		if (BigDecimalUtil.lt(maxOrderQuantity, minOrderQuantity)) {
+			throw new CPDefinitionInventoryMaxOrderQuantityException(
+				"Maximum order quantity must not be less than the minimum " +
+					"order quantity");
+		}
+
 		if (BigDecimalUtil.lte(multipleOrderQuantity, BigDecimal.ZERO)) {
 			throw new CPDefinitionInventoryMultipleOrderQuantityException(
 				"Multiple order quantity must be greater than 0");

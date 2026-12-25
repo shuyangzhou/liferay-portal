@@ -26,8 +26,8 @@ public class PlacedCommerceOrderReturnsSystemFDSEntry
 	public String getAdditionalAPIURLParameters(
 		HttpServletRequest httpServletRequest) {
 
-		return "'r_commerceOrderToCommerceReturns_commerceOrderId' eq '" +
-			"{commerceOrderId}'";
+		return "filter='r_commerceOrderToCommerceReturns_commerceOrderId' eq " +
+			"'{commerceOrderId}'";
 	}
 
 	@Override

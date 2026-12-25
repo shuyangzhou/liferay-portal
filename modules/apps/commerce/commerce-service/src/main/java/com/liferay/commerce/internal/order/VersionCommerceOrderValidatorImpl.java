@@ -72,7 +72,7 @@ public class VersionCommerceOrderValidatorImpl
 				(cProduct.getPublishedCPDefinitionId() != 0)) {
 
 				boolean instanceUpdated = _updateInstance(
-					commerceOrderItem, cProduct);
+					commerceOrderItem, cpInstance, cProduct);
 
 				if (instanceUpdated) {
 					return new CommerceOrderValidatorResult(
@@ -94,18 +94,6 @@ public class VersionCommerceOrderValidatorImpl
 		return new CommerceOrderValidatorResult(true);
 	}
 
-	protected void setCPInstanceLocalService(
-		CPInstanceLocalService cpInstanceLocalService) {
-
-		_cpInstanceLocalService = cpInstanceLocalService;
-	}
-
-	protected void setCommerceOrderItemLocalService(
-		CommerceOrderItemLocalService commerceOrderItemLocalService) {
-
-		_commerceOrderItemLocalService = commerceOrderItemLocalService;
-	}
-
 	private String _getLocalizedMessage(Locale locale, String key) {
 		if (locale == null) {
 			return key;
@@ -118,14 +106,16 @@ public class VersionCommerceOrderValidatorImpl
 	}
 
 	private boolean _updateInstance(
-			CommerceOrderItem commerceOrderItem, CProduct cProduct)
+			CommerceOrderItem commerceOrderItem, CPInstance cpInstance,
+			CProduct cProduct)
 		throws PortalException {
 
-		CPInstance cpInstance = _cpInstanceLocalService.getCPInstance(
-			cProduct.getPublishedCPDefinitionId(), commerceOrderItem.getSku());
+		cpInstance = _cpInstanceLocalService.fetchCPInstance(
+			cProduct.getCProductId(), cpInstance.getCPInstanceUuid());
 
 		if (cpInstance != null) {
 			commerceOrderItem.setCPInstanceId(cpInstance.getCPInstanceId());
+			commerceOrderItem.setSku(cpInstance.getSku());
 
 			_commerceOrderItemLocalService.updateCommerceOrderItem(
 				commerceOrderItem);

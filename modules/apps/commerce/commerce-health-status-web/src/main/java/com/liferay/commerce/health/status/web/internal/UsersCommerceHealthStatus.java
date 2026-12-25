@@ -23,7 +23,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -50,10 +49,13 @@ public class UsersCommerceHealthStatus implements CommerceHealthStatus {
 
 			serviceContext.setAttribute("forceReloadPermissions", Boolean.TRUE);
 
-			UserRoleCallable userRoleCallable = new UserRoleCallable(
-				serviceContext);
+			TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> {
+					_commerceRoleHelper.checkCommerceUserRoles(serviceContext);
 
-			TransactionInvokerUtil.invoke(_transactionConfig, userRoleCallable);
+					return null;
+				});
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -116,22 +118,5 @@ public class UsersCommerceHealthStatus implements CommerceHealthStatus {
 
 	@Reference
 	private Language _language;
-
-	private class UserRoleCallable implements Callable<Object> {
-
-		@Override
-		public Object call() throws Exception {
-			_commerceRoleHelper.checkCommerceUserRoles(_serviceContext);
-
-			return null;
-		}
-
-		private UserRoleCallable(ServiceContext serviceContext) {
-			_serviceContext = serviceContext;
-		}
-
-		private final ServiceContext _serviceContext;
-
-	}
 
 }

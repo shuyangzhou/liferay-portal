@@ -10,8 +10,6 @@ import com.liferay.commerce.pricing.exception.DuplicateCommercePricingClassExter
 import com.liferay.commerce.pricing.exception.NoSuchPricingClassException;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -56,12 +54,7 @@ public class EditCommercePricingClassExternalReferenceCodeMVCActionCommand
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
@@ -85,9 +78,6 @@ public class EditCommercePricingClassExternalReferenceCodeMVCActionCommand
 				externalReferenceCode,
 				commercePricingClass.getCommercePricingClassId());
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommercePricingClassExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CommercePricingClassService _commercePricingClassService;

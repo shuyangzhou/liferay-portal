@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -38,16 +36,12 @@ public class PercentageCommercePriceModifierTypeImpl
 
 		BigDecimal modifierAmount = commercePriceModifier.getModifierAmount();
 
-		RoundingMode roundingMode = RoundingMode.valueOf(
-			commerceCurrency.getRoundingMode());
-
 		BigDecimal percentage = BigDecimal.ONE.add(
 			modifierAmount.scaleByPowerOfTen(-2));
 
-		MathContext mathContext = new MathContext(
-			originalPrice.precision(), roundingMode);
+		BigDecimal modifiedPrice = originalPrice.multiply(percentage);
 
-		return originalPrice.multiply(percentage, mathContext);
+		return modifiedPrice.max(BigDecimal.ZERO);
 	}
 
 	@Override

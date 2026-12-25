@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Locale;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -53,12 +52,14 @@ public class AvalaraTaxCodesCommerceHealthStatus
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				httpServletRequest);
 
-			Callable<Object> avalaraTaxCodesCallable =
-				new AvalaraTaxCodesCommerceHealthStatus.AvalaraTaxCodesCallable(
-					serviceContext);
-
 			TransactionInvokerUtil.invoke(
-				_transactionConfig, avalaraTaxCodesCallable);
+				_transactionConfig,
+				() -> {
+					_commerceAvalaraConnectorEngine.addTaxCategories(
+						serviceContext.getUserId());
+
+					return null;
+				});
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -125,28 +126,5 @@ public class AvalaraTaxCodesCommerceHealthStatus
 
 	@Reference
 	private Language _language;
-
-	private class AvalaraTaxCodesCallable implements Callable<Object> {
-
-		@Override
-		public Object call() throws Exception {
-			try {
-				_commerceAvalaraConnectorEngine.addTaxCategories(
-					_serviceContext.getUserId());
-			}
-			catch (Exception exception) {
-				_log.error(exception);
-			}
-
-			return null;
-		}
-
-		private AvalaraTaxCodesCallable(ServiceContext serviceContext) {
-			_serviceContext = serviceContext;
-		}
-
-		private final ServiceContext _serviceContext;
-
-	}
 
 }

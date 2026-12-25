@@ -78,11 +78,7 @@ public class CPOptionCategoryManagementToolbarDisplayContext
 
 	@Override
 	public String getInfoPanelId() {
-		if (_cpOptionCategoryDisplayContext.isShowInfoPanel()) {
-			return "infoPanelId";
-		}
-
-		return null;
+		return "infoPanelId";
 	}
 
 	@Override

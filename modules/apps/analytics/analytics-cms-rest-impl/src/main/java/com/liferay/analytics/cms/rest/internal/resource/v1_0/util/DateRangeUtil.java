@@ -20,16 +20,25 @@ import java.time.temporal.ChronoUnit;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Objects;
 
 /**
  * @author Eudaldo Alonso
  */
 public class DateRangeUtil {
 
-	public static Date getEndDate(String rangeEnd) {
+	public static Date getEndDate(String rangeEnd, Integer rangeKey) {
 		Calendar calendar = Calendar.getInstance();
 
-		calendar.setTime(_parseRangeEnd(rangeEnd));
+		if (Validator.isNotNull(rangeEnd)) {
+			calendar.setTime(_parseRangeEnd(rangeEnd));
+		}
+		else if (_isYesterday(rangeKey)) {
+			calendar.add(Calendar.DAY_OF_MONTH, -1);
+		}
+		else {
+			return null;
+		}
 
 		calendar.set(Calendar.HOUR_OF_DAY, 23);
 		calendar.set(Calendar.MILLISECOND, 59);
@@ -51,12 +60,16 @@ public class DateRangeUtil {
 				_toLocalDate(_parseRangeStart(rangeStart)),
 				_toLocalDate(_parseRangeEnd(rangeEnd)));
 
-			calendar.add(Calendar.DAY_OF_MONTH, -(int)Math.abs(delta));
+			calendar.add(Calendar.DAY_OF_MONTH, -((int)Math.abs(delta) + 1));
+		}
+		else if (_isYesterday(rangeKey)) {
+			calendar.add(Calendar.DAY_OF_MONTH, -2);
 		}
 		else if (rangeKey != null) {
-			_validateRangeKey(rangeKey);
+			Date startDate = getStartDate(null, rangeKey, null);
 
-			calendar.add(Calendar.DAY_OF_MONTH, -(rangeKey * 2));
+			return new Date(
+				(startDate.getTime() * 2) - calendar.getTimeInMillis());
 		}
 		else {
 			return null;
@@ -81,6 +94,12 @@ public class DateRangeUtil {
 		else if (rangeKey != null) {
 			_validateRangeKey(rangeKey);
 
+			if (rangeKey == TimeRange.LAST_24_HOURS.getRangeKey()) {
+				calendar.add(Calendar.HOUR_OF_DAY, -24);
+
+				return calendar.getTime();
+			}
+
 			calendar.add(Calendar.DAY_OF_MONTH, -rangeKey);
 		}
 		else {
@@ -97,6 +116,10 @@ public class DateRangeUtil {
 
 	private static DateFormat _getDateFormat() {
 		return DateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd");
+	}
+
+	private static boolean _isYesterday(Integer rangeKey) {
+		return Objects.equals(rangeKey, TimeRange.YESTERDAY.getRangeKey());
 	}
 
 	private static Date _parseRangeEnd(String rangeEnd) {

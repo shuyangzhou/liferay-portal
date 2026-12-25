@@ -581,7 +581,7 @@ public class CommerceCurrencyLocalServiceImpl
 
 		if (start != QueryUtil.ALL_POS) {
 			searchRequestBuilder.from(start);
-			searchRequestBuilder.size(end);
+			searchRequestBuilder.size(end - start);
 		}
 
 		if (Validator.isNotNull(sort.getFieldName())) {

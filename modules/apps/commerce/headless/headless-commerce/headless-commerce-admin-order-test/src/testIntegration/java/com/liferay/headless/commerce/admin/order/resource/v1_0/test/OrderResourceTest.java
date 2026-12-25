@@ -34,6 +34,7 @@ import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderTypeLocalService;
+import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
@@ -209,7 +210,7 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 				expirationDateConfig.getMinute(), true,
 				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomString(), RandomTestUtil.nextDouble(),
-				RandomTestUtil.randomString(), StringPool.BLANK,
+				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS, StringPool.BLANK,
 				_serviceContext);
 	}
 

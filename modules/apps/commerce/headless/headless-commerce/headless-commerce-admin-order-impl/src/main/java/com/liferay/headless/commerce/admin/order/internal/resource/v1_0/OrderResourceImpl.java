@@ -349,9 +349,7 @@ public class OrderResourceImpl
 			String externalReferenceCode, Order order)
 		throws Exception {
 
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.getCommerceChannel(
-				order.getChannelId());
+		CommerceChannel commerceChannel = _getCommerceChannel(order);
 
 		long billingAddressId = GetterUtil.getLong(order.getBillingAddressId());
 
@@ -615,6 +613,19 @@ public class OrderResourceImpl
 				ActionKeys.UPDATE, commerceOrder.getCommerceOrderId(),
 				contextUriInfo, "patchOrder", getClass())
 		).build();
+	}
+
+	private CommerceChannel _getCommerceChannel(Order order) throws Exception {
+		long channelId = GetterUtil.getLong(order.getChannelId());
+
+		if (channelId > 0) {
+			return _commerceChannelLocalService.getCommerceChannel(channelId);
+		}
+
+		return _commerceChannelLocalService.
+			getCommerceChannelByExternalReferenceCode(
+				order.getChannelExternalReferenceCode(),
+				contextCompany.getCompanyId());
 	}
 
 	private long _getCommerceOrderTypeId(Order order) throws Exception {

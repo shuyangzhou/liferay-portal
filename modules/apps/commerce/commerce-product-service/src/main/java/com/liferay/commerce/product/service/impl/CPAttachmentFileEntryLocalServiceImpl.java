@@ -25,6 +25,7 @@ import com.liferay.commerce.product.util.CPJSONUtil;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -138,8 +139,7 @@ public class CPAttachmentFileEntryLocalServiceImpl
 				fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
 
 				fileEntryId = _getFileEntryId(
-					fileEntry, userId, groupId,
-					_portal.getClassName(classNameId), classPK, serviceContext);
+					fileEntry, userId, groupId, serviceContext);
 			}
 
 			_validate(
@@ -417,6 +417,8 @@ public class CPAttachmentFileEntryLocalServiceImpl
 		FileEntry fileEntry = cpAttachmentFileEntry.fetchFileEntry();
 
 		if ((fileEntry != null) &&
+			(cpAttachmentFileEntry.getClassNameId() ==
+				cpDefinitionClassNameId) &&
 			(fileEntry.getGroupId() == cpAttachmentFileEntry.getGroupId())) {
 
 			List<CPAttachmentFileEntry> cpAttachmentFileEntries =
@@ -784,8 +786,7 @@ public class CPAttachmentFileEntryLocalServiceImpl
 
 			fileEntryId = _getFileEntryId(
 				fileEntry, user.getUserId(), cpAttachmentFileEntry.getGroupId(),
-				cpAttachmentFileEntry.getClassName(),
-				cpAttachmentFileEntry.getClassPK(), serviceContext);
+				serviceContext);
 		}
 
 		_validate(
@@ -949,33 +950,29 @@ public class CPAttachmentFileEntryLocalServiceImpl
 					" commerce product attachment file entries");
 		}
 
-		if ((cpAttachmentFileEntries != null) &&
-			!cpAttachmentFileEntries.isEmpty()) {
+		for (CPAttachmentFileEntry cpAttachmentFileEntry :
+				cpAttachmentFileEntries) {
 
-			for (CPAttachmentFileEntry cpAttachmentFileEntry :
-					cpAttachmentFileEntries) {
+			long userId = _portal.getValidUserId(
+				cpAttachmentFileEntry.getCompanyId(),
+				cpAttachmentFileEntry.getUserId());
 
-				long userId = _portal.getValidUserId(
-					cpAttachmentFileEntry.getCompanyId(),
-					cpAttachmentFileEntry.getUserId());
+			ServiceContext serviceContext = new ServiceContext();
 
-				ServiceContext serviceContext = new ServiceContext();
+			serviceContext.setCommand(Constants.UPDATE);
+			serviceContext.setScopeGroupId(cpAttachmentFileEntry.getGroupId());
 
-				serviceContext.setCommand(Constants.UPDATE);
-				serviceContext.setScopeGroupId(
-					cpAttachmentFileEntry.getGroupId());
-
-				cpAttachmentFileEntryLocalService.updateStatus(
-					userId, cpAttachmentFileEntry.getCPAttachmentFileEntryId(),
-					WorkflowConstants.STATUS_EXPIRED, serviceContext,
-					new HashMap<String, Serializable>());
-			}
+			cpAttachmentFileEntryLocalService.updateStatus(
+				userId, cpAttachmentFileEntry.getCPAttachmentFileEntryId(),
+				WorkflowConstants.STATUS_EXPIRED, serviceContext,
+				new HashMap<String, Serializable>());
 		}
 	}
 
 	private long _getFileEntryId(
-		FileEntry fileEntry, long userId, long groupId, String className,
-		long classPK, ServiceContext serviceContext) {
+			FileEntry fileEntry, long userId, long groupId,
+			ServiceContext serviceContext)
+		throws PortalException {
 
 		boolean tempFile = fileEntry.isRepositoryCapabilityProvided(
 			TemporaryFileEntriesCapability.class);
@@ -984,41 +981,28 @@ public class CPAttachmentFileEntryLocalServiceImpl
 			return fileEntry.getFileEntryId();
 		}
 
-		try {
-			com.liferay.portal.kernel.repository.Repository repository =
-				_repositoryProvider.getRepository(groupId);
+		ServiceContext newServiceContext =
+			(ServiceContext)serviceContext.clone();
 
-			Folder folder =
-				cpAttachmentFileEntryLocalService.getAttachmentsFolder(
-					userId, groupId, className, classPK);
+		newServiceContext.setAddGroupPermissions(true);
+		newServiceContext.setAddGuestPermissions(true);
 
-			String uniqueFileName = PortletFileRepositoryUtil.getUniqueFileName(
-				groupId, folder.getFolderId(), fileEntry.getFileName());
+		com.liferay.portal.kernel.repository.Repository repository =
+			_repositoryProvider.getRepository(groupId);
+		String uniqueFileName = DLUtil.getUniqueFileName(
+			groupId, DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			fileEntry.getFileName(), true);
 
-			ServiceContext newServiceContext =
-				(ServiceContext)serviceContext.clone();
+		FileEntry newFileEntry = _dlAppLocalService.addFileEntry(
+			null, userId, repository.getRepositoryId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, uniqueFileName,
+			MimeTypesUtil.getContentType(uniqueFileName), uniqueFileName, null,
+			null, null, fileEntry.getContentStream(), fileEntry.getSize(), null,
+			null, null, newServiceContext);
 
-			newServiceContext.setAddGroupPermissions(true);
-			newServiceContext.setAddGuestPermissions(true);
+		TempFileEntryUtil.deleteTempFileEntry(fileEntry.getFileEntryId());
 
-			FileEntry newFileEntry = _dlAppLocalService.addFileEntry(
-				null, userId, repository.getRepositoryId(),
-				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, uniqueFileName,
-				MimeTypesUtil.getContentType(uniqueFileName), uniqueFileName,
-				null, null, null, fileEntry.getContentStream(),
-				fileEntry.getSize(), null, null, null, newServiceContext);
-
-			TempFileEntryUtil.deleteTempFileEntry(fileEntry.getFileEntryId());
-
-			return newFileEntry.getFileEntryId();
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return 0;
+		return newFileEntry.getFileEntryId();
 	}
 
 	private GroupByStep _getGroupByStep(

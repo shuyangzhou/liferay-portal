@@ -98,6 +98,8 @@ public class BatchEngineImportTaskExecutorConcurrencyTest {
 
 			},
 			HashMapDictionaryBuilder.<String, Object>put(
+				"batch.engine.entity.class.name", BlogPosting.class.getName()
+			).put(
 				"batch.engine.task.item.delegate.name", _TASK_ITEM_DELEGATE_NAME
 			).build());
 	}

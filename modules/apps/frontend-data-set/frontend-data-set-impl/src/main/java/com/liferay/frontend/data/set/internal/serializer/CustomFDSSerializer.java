@@ -35,6 +35,7 @@ import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -113,7 +114,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 		String fdsName, HttpServletRequest httpServletRequest) {
 
 		ObjectEntry objectEntry = _getObjectEntry(
-			fdsName, _getObjectDefinition(httpServletRequest));
+			fdsName, httpServletRequest,
+			_getObjectDefinition(httpServletRequest));
 
 		if (objectEntry == null) {
 			return false;
@@ -946,7 +948,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 		String externalReferenceCode, HttpServletRequest httpServletRequest) {
 
 		ObjectEntry objectEntry = _getObjectEntry(
-			externalReferenceCode, _getObjectDefinition(httpServletRequest));
+			externalReferenceCode, httpServletRequest,
+			_getObjectDefinition(httpServletRequest));
 
 		if (objectEntry != null) {
 			return objectEntry.getProperties();
@@ -965,13 +968,13 @@ public class CustomFDSSerializer implements FDSSerializer {
 			httpServletRequest);
 
 		ObjectEntry objectEntry = _getObjectEntry(
-			externalReferenceCode, objectDefinition);
+			externalReferenceCode, httpServletRequest, objectDefinition);
 
 		for (String relationshipName : relationshipNames) {
 			objectEntries.addAll(
 				_getRelatedObjectEntries(
-					objectDefinition, objectEntry, predicate,
-					relationshipName));
+					httpServletRequest, objectDefinition, objectEntry,
+					predicate, relationshipName));
 		}
 
 		return objectEntries;
@@ -987,7 +990,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 			relationshipNames);
 
 		ObjectEntry objectEntry = _getObjectEntry(
-			externalReferenceCode, _getObjectDefinition(httpServletRequest));
+			externalReferenceCode, httpServletRequest,
+			_getObjectDefinition(httpServletRequest));
 
 		List<String> externalReferenceCodes = ListUtil.fromString(
 			MapUtil.getString(objectEntry.getProperties(), propertyKey),
@@ -996,6 +1000,27 @@ public class CustomFDSSerializer implements FDSSerializer {
 		objectEntries.sort(new ObjectEntryComparator(externalReferenceCodes));
 
 		return objectEntries;
+	}
+
+	@SuppressWarnings("unchecked")
+	private <T> T _getAttribute(
+			HttpServletRequest httpServletRequest, String name,
+			UnsafeSupplier<T, Exception> unsafeSupplier)
+		throws Exception {
+
+		name = StringBundler.concat(
+			CustomFDSSerializer.class.getName(), StringPool.POUND,
+			LocaleUtil.getMostRelevantLocale(), StringPool.POUND, name);
+
+		T value = (T)httpServletRequest.getAttribute(name);
+
+		if (value == null) {
+			value = unsafeSupplier.get();
+
+			httpServletRequest.setAttribute(name, value);
+		}
+
+		return value;
 	}
 
 	private JSONObject _getDateOrDateTimeJSONObject(
@@ -1171,7 +1196,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 	}
 
 	private ObjectEntry _getObjectEntry(
-		String externalReferenceCode, ObjectDefinition objectDefinition) {
+		String externalReferenceCode, HttpServletRequest httpServletRequest,
+		ObjectDefinition objectDefinition) {
 
 		ObjectEntry objectEntry = null;
 
@@ -1188,9 +1214,11 @@ public class CustomFDSSerializer implements FDSSerializer {
 		ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
 
 		try {
-			objectEntry = defaultObjectEntryManager.getObjectEntry(
-				objectDefinition.getCompanyId(), dtoConverterContext,
-				externalReferenceCode, objectDefinition, null);
+			objectEntry = _getAttribute(
+				httpServletRequest, externalReferenceCode,
+				() -> defaultObjectEntryManager.getObjectEntry(
+					objectDefinition.getCompanyId(), dtoConverterContext,
+					externalReferenceCode, objectDefinition, null));
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -1208,6 +1236,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 	}
 
 	private Collection<ObjectEntry> _getRelatedObjectEntries(
+		HttpServletRequest httpServletRequest,
 		ObjectDefinition objectDefinition, ObjectEntry objectEntry,
 		Predicate<ObjectEntry> predicate, String relationshipName) {
 
@@ -1220,19 +1249,29 @@ public class CustomFDSSerializer implements FDSSerializer {
 		ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
 
 		try {
-			Page<ObjectEntry> relatedObjectEntriesPage =
-				defaultObjectEntryManager.getRelatedObjectEntries(
-					new DefaultDTOConverterContext(
-						false, null, null, null, null,
-						LocaleUtil.getMostRelevantLocale(), null, null),
-					objectEntry.getId(),
-					_objectRelationshipLocalService.getObjectRelationship(
-						objectDefinition.getObjectDefinitionId(),
-						relationshipName),
-					Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+			Collection<ObjectEntry> objectEntries = new ArrayList<>(
+				_getAttribute(
+					httpServletRequest,
+					objectEntry.getExternalReferenceCode() + StringPool.POUND +
+						relationshipName,
+					() -> {
+						Page<ObjectEntry> relatedObjectEntriesPage =
+							defaultObjectEntryManager.getRelatedObjectEntries(
+								new DefaultDTOConverterContext(
+									false, null, null, null, null,
+									LocaleUtil.getMostRelevantLocale(), null,
+									null),
+								objectEntry.getId(),
+								_objectRelationshipLocalService.
+									getObjectRelationship(
+										objectDefinition.
+											getObjectDefinitionId(),
+										relationshipName),
+								Pagination.of(
+									QueryUtil.ALL_POS, QueryUtil.ALL_POS));
 
-			Collection<ObjectEntry> objectEntries =
-				relatedObjectEntriesPage.getItems();
+						return relatedObjectEntriesPage.getItems();
+					}));
 
 			if (predicate != null) {
 				objectEntries.removeIf(

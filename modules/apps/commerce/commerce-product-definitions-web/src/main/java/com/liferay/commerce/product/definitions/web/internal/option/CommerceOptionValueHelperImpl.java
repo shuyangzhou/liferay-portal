@@ -319,9 +319,9 @@ public class CommerceOptionValueHelperImpl
 				new BigDecimal(jsonObject.getString("price")));
 		}
 
-		if (jsonObject.has("quantity")) {
+		if (!jsonObject.isNull("quantity")) {
 			commerceOptionValueBuilder.quantity(
-				BigDecimal.valueOf(jsonObject.getInt("quantity")));
+				new BigDecimal(jsonObject.getString("quantity")));
 		}
 
 		if (jsonObject.has("cpInstanceId")) {

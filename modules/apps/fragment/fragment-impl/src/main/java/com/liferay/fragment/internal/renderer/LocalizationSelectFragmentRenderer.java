@@ -198,11 +198,15 @@ public class LocalizationSelectFragmentRenderer implements FragmentRenderer {
 				).put(
 					"autoTranslationEnabled",
 					() -> {
-						if ((translator != null) && themeDisplay.isSignedIn()) {
-							return true;
+						if ((translator == null) ||
+							!themeDisplay.isSignedIn()) {
+
+							return false;
 						}
 
-						return false;
+						Group group = themeDisplay.getScopeGroup();
+
+						return !translator.isAIAssisted() || group.isCMS();
 					}
 				).put(
 					"defaultLanguageId",

@@ -336,10 +336,11 @@ public class InventoryAnalysisResourceImpl
 				ObjectEntryTable.INSTANCE.createDate.gte(startDate));
 		}
 
-		if (Validator.isNotNull(rangeEnd)) {
+		Date endDate = DateRangeUtil.getEndDate(rangeEnd, rangeKey);
+
+		if (endDate != null) {
 			predicate = predicate.and(
-				ObjectEntryTable.INSTANCE.createDate.lte(
-					DateRangeUtil.getEndDate(rangeEnd)));
+				ObjectEntryTable.INSTANCE.createDate.lte(endDate));
 		}
 
 		if (structureId != null) {

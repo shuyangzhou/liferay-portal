@@ -35,6 +35,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -49,6 +50,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -201,6 +203,12 @@ public class FunctionCaptchaImpl extends SimpleCaptchaImpl {
 						" encountered an error");
 			}
 
+			if (_invalidResponseErrorCodes.containsAll(
+					JSONUtil.toStringSet(jsonArray))) {
+
+				return false;
+			}
+
 			StringBundler sb = new StringBundler((jsonArray.length() * 2) - 1);
 
 			for (int i = 0; i < jsonArray.length(); i++) {
@@ -243,6 +251,12 @@ public class FunctionCaptchaImpl extends SimpleCaptchaImpl {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FunctionCaptchaImpl.class);
+
+	private static final Set<String> _invalidResponseErrorCodes =
+		SetUtil.fromArray(
+			"already-seen-response", "expired-input-response",
+			"invalid-input-response", "missing-input-response",
+			"timeout-or-duplicate");
 
 	@Reference
 	private CETManager _cetManager;

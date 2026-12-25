@@ -55,15 +55,13 @@ public abstract class BaseDispatchTaskExecutor
 		return StringUtil.merge(filterStrings, " or ");
 	}
 
-	protected Date getLatestSuccessfulDispatchLogEndDate(
-		long dispatchTriggerId) {
-
+	protected Date getResourceLastModifiedDate(long dispatchTriggerId) {
 		DispatchLog dispatchLog =
 			dispatchLogLocalService.fetchLatestDispatchLog(
 				dispatchTriggerId, DispatchTaskStatus.SUCCESSFUL);
 
 		if (dispatchLog != null) {
-			return dispatchLog.getEndDate();
+			return dispatchLog.getStartDate();
 		}
 
 		return null;

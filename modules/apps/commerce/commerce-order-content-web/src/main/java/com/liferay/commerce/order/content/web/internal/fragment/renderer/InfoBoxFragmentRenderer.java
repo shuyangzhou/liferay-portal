@@ -590,6 +590,10 @@ public class InfoBoxFragmentRenderer implements FragmentRenderer {
 					_commerceShippingEngineRegistry.getCommerceShippingEngine(
 						commerceShippingMethod.getEngineKey());
 
+				if (commerceShippingEngine == null) {
+					return commerceShippingMethod.getName(locale);
+				}
+
 				return StringBundler.concat(
 					commerceShippingMethod.getName(locale), " - ",
 					commerceShippingEngine.getCommerceShippingOptionLabel(

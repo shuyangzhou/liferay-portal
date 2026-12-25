@@ -115,11 +115,7 @@ public class CPSpecificationOptionManagementToolbarDisplayContext
 
 	@Override
 	public String getInfoPanelId() {
-		if (_cpSpecificationOptionDisplayContext.isShowInfoPanel()) {
-			return "infoPanelId";
-		}
-
-		return null;
+		return "infoPanelId";
 	}
 
 	@Override

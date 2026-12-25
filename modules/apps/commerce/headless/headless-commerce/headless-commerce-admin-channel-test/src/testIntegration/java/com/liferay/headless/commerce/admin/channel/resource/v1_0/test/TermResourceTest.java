@@ -19,6 +19,7 @@ import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOpt
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionQualifier;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionLocalService;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionQualifierLocalService;
+import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
@@ -141,7 +142,7 @@ public class TermResourceTest extends BaseTermResourceTestCase {
 				expirationDateConfig.getMinute(), true,
 				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomString(), RandomTestUtil.nextDouble(),
-				RandomTestUtil.randomString(), StringPool.BLANK,
+				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS, StringPool.BLANK,
 				_serviceContext);
 
 		return _commerceTermEntry;

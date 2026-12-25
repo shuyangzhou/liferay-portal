@@ -9,8 +9,6 @@ import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.DuplicateCommerceCatalogExternalReferenceCodeException;
 import com.liferay.commerce.product.exception.NoSuchCatalogException;
 import com.liferay.commerce.product.service.CommerceCatalogService;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -55,12 +53,7 @@ public class EditCommerceCatalogExternalReferenceCodeMVCActionCommand
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
@@ -78,9 +71,6 @@ public class EditCommerceCatalogExternalReferenceCodeMVCActionCommand
 		_commerceCatalogService.updateCommerceCatalogExternalReferenceCode(
 			externalReferenceCode, commerceCatalogId);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommerceCatalogExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CommerceCatalogService _commerceCatalogService;

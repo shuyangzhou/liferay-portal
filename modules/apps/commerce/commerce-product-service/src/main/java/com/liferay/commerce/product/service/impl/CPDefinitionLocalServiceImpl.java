@@ -2632,9 +2632,8 @@ public class CPDefinitionLocalServiceImpl
 			if (_isVersioningEnabled(cpDefinition.getCompanyId())) {
 				CProduct cProduct = cpDefinition.getCProduct();
 
-				if ((status == WorkflowConstants.STATUS_APPROVED) &&
-					(cpDefinition.getCPDefinitionId() !=
-						cProduct.getPublishedCPDefinitionId())) {
+				if (cpDefinition.getCPDefinitionId() !=
+						cProduct.getPublishedCPDefinitionId()) {
 
 					CPDefinition publishedCPDefinition =
 						cpDefinitionPersistence.fetchByPrimaryKey(
@@ -2645,10 +2644,6 @@ public class CPDefinitionLocalServiceImpl
 
 						cpDefinitionPersistence.update(publishedCPDefinition);
 					}
-
-					_cProductLocalService.updatePublishedCPDefinitionId(
-						cProduct.getCProductId(),
-						cpDefinition.getCPDefinitionId());
 
 					TransactionCallbackUtil.registerCommitCallback(
 						() -> {

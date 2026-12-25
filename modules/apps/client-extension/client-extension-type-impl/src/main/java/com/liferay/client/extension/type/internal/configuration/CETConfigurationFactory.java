@@ -204,20 +204,27 @@ public class CETConfigurationFactory {
 					" and company ", companyId));
 		}
 
-		ClientExtensionEntryRel clientExtensionEntryRel =
-			_clientExtensionEntryRelLocalService.
-				fetchClientExtensionEntryRelByExternalReferenceCode(
-					themeCSSCET.getExternalReferenceCode(), companyId);
+		Layout layout = _getControlPanelLayout(companyId);
 
-		if (clientExtensionEntryRel != null) {
-			return;
+		List<ClientExtensionEntryRel> clientExtensionEntryRels =
+			_clientExtensionEntryRelLocalService.getClientExtensionEntryRels(
+				_portal.getClassNameId(Layout.class), layout.getPlid(),
+				ClientExtensionEntryConstants.TYPE_THEME_CSS);
+
+		for (ClientExtensionEntryRel clientExtensionEntryRel :
+				clientExtensionEntryRels) {
+
+			if (Objects.equals(
+					clientExtensionEntryRel.getCETExternalReferenceCode(),
+					themeCSSCET.getExternalReferenceCode())) {
+
+				return;
+			}
 		}
 
 		Company company = _companyLocalService.getCompany(companyId);
 
 		User guestUser = company.getGuestUser();
-
-		Layout layout = _getControlPanelLayout(companyId);
 
 		_clientExtensionEntryRelLocalService.addClientExtensionEntryRel(
 			guestUser.getUserId(), layout.getGroupId(),

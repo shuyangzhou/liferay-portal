@@ -8,13 +8,10 @@ package com.liferay.commerce.product.options.web.internal.portlet;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.options.web.internal.display.context.CPSpecificationOptionDisplayContext;
-import com.liferay.commerce.product.options.web.internal.portlet.action.helper.ActionHelper;
 import com.liferay.commerce.product.service.CPOptionCategoryService;
 import com.liferay.commerce.product.service.CPSpecificationOptionService;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
-import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -61,28 +58,15 @@ public class CPSpecificationOptionsPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
-		try {
-			CPSpecificationOptionDisplayContext
-				cpSpecificationOptionDisplayContext =
-					new CPSpecificationOptionDisplayContext(
-						_actionHelper,
-						_portal.getHttpServletRequest(renderRequest),
-						_cpOptionCategoryService, _cpSpecificationOptionService,
-						_portletResourcePermission);
-
-			renderRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				cpSpecificationOptionDisplayContext);
-		}
-		catch (PortalException portalException) {
-			SessionErrors.add(renderRequest, portalException.getClass());
-		}
+		renderRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT,
+			new CPSpecificationOptionDisplayContext(
+				_portal.getHttpServletRequest(renderRequest),
+				_cpOptionCategoryService, _cpSpecificationOptionService,
+				_portletResourcePermission));
 
 		super.render(renderRequest, renderResponse);
 	}
-
-	@Reference
-	private ActionHelper _actionHelper;
 
 	@Reference
 	private CPOptionCategoryService _cpOptionCategoryService;

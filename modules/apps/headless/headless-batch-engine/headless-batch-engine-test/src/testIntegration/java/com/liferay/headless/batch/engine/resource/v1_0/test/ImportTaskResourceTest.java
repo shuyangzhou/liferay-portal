@@ -491,6 +491,8 @@ public class ImportTaskResourceTest {
 			_serviceRegistration = bundleContext.registerService(
 				BatchEngineTaskItemDelegate.class, batchEngineTaskItemDelegate,
 				HashMapDictionaryBuilder.<String, Object>put(
+					"batch.engine.entity.class.name", TestEntity.class.getName()
+				).put(
 					"batch.engine.task.item.delegate.name",
 					_TASK_ITEM_DELEGATE_NAME
 				).build());

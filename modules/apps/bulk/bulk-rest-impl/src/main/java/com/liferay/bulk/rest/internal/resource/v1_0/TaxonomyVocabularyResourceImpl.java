@@ -38,11 +38,13 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Localization;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.vulcan.pagination.Page;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -73,18 +75,20 @@ public class TaxonomyVocabularyResourceImpl
 				String search, Filter filter, Sort[] sorts, Object object)
 		throws Exception {
 
+		BulkSelection<?> bulkSelection = _getBulkSelection(
+			blueprintExternalReferenceCode, emptySearch, entryClassNames, scope,
+			search, filter, sorts, object);
+
+		Set<Long> classNameIds = _getClassNameIds(bulkSelection, object);
+
 		Map<AssetVocabulary, List<AssetCategory>> assetCategoriesMap =
-			_getAssetCategoriesMap(
-				_getBulkSelection(
-					blueprintExternalReferenceCode, emptySearch,
-					entryClassNames, scope, search, filter, sorts, object),
-				siteId);
+			_getAssetCategoriesMap(bulkSelection, classNameIds, siteId);
 
 		return Page.of(
 			transform(
 				assetCategoriesMap.entrySet(),
 				entry -> _toTaxonomyVocabulary(
-					entry.getValue(), entry.getKey(), siteId)));
+					entry.getValue(), entry.getKey(), classNameIds, siteId)));
 	}
 
 	private Set<AssetCategory> _getAssetCategories(
@@ -124,7 +128,7 @@ public class TaxonomyVocabularyResourceImpl
 	}
 
 	private Map<AssetVocabulary, List<AssetCategory>> _getAssetCategoriesMap(
-			BulkSelection<?> bulkSelection, Long siteId)
+			BulkSelection<?> bulkSelection, Set<Long> classNameIds, Long siteId)
 		throws Exception {
 
 		Map<AssetVocabulary, List<AssetCategory>> assetCategoriesMap =
@@ -145,7 +149,9 @@ public class TaxonomyVocabularyResourceImpl
 			assetCategories.add(assetCategory);
 		}
 
-		for (AssetVocabulary assetVocabulary : _getAssetVocabularies(siteId)) {
+		for (AssetVocabulary assetVocabulary :
+				_getAssetVocabularies(classNameIds, siteId)) {
+
 			assetCategoriesMap.put(
 				assetVocabulary,
 				assetVocabularyIdAssetCategoriesMap.computeIfAbsent(
@@ -156,7 +162,8 @@ public class TaxonomyVocabularyResourceImpl
 		return assetCategoriesMap;
 	}
 
-	private List<AssetVocabulary> _getAssetVocabularies(Long siteId)
+	private List<AssetVocabulary> _getAssetVocabularies(
+			Set<Long> classNameIds, Long siteId)
 		throws Exception {
 
 		return transform(
@@ -164,8 +171,8 @@ public class TaxonomyVocabularyResourceImpl
 				_siteConnectedGroupGroupProvider.
 					getCurrentAndAncestorSiteAndDepotGroupIds(siteId)),
 			assetVocabulary -> {
-				if (!assetVocabulary.isAssociatedToClassNameId(
-						_getClassNameId())) {
+				if (!_isAssociatedToClassNameIds(
+						assetVocabulary, classNameIds)) {
 
 					return null;
 				}
@@ -255,23 +262,67 @@ public class TaxonomyVocabularyResourceImpl
 		return bulkActionBulkSelectionFactory.create();
 	}
 
-	private long _getClassNameId() {
-		return _classNameLocalService.getClassNameId(
-			DLFileEntry.class.getName());
+	private Set<Long> _getClassNameIds(
+			BulkSelection<?> bulkSelection, Object object)
+		throws Exception {
+
+		Map<String, Object> map = (Map<String, Object>)object;
+
+		if (map.containsKey("documentIds")) {
+			return Collections.singleton(
+				_classNameLocalService.getClassNameId(
+					DLFileEntry.class.getName()));
+		}
+
+		Set<Long> classNameIds = SetUtil.fromArray(
+			AssetCategoryConstants.ALL_CLASS_NAME_ID);
+
+		BulkSelection<AssetEntry> assetEntryBulkSelection =
+			bulkSelection.toAssetEntryBulkSelection();
+
+		assetEntryBulkSelection.forEach(
+			assetEntry -> classNameIds.add(assetEntry.getClassNameId()));
+
+		return classNameIds;
+	}
+
+	private boolean _isAssociatedToClassNameIds(
+		AssetVocabulary assetVocabulary, Set<Long> classNameIds) {
+
+		for (long classNameId : classNameIds) {
+			if (assetVocabulary.isAssociatedToClassNameId(classNameId)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _isRequired(
+		AssetVocabulary assetVocabulary, Set<Long> classNameIds, long siteId) {
+
+		for (long classNameId : classNameIds) {
+			if (assetVocabulary.isRequired(
+					classNameId, AssetCategoryConstants.ALL_CLASS_TYPE_PK,
+					siteId)) {
+
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private TaxonomyVocabulary _toTaxonomyVocabulary(
 		List<AssetCategory> assetCategories, AssetVocabulary assetVocabulary,
-		long siteId) {
+		Set<Long> classNameIds, long siteId) {
 
 		return new TaxonomyVocabulary() {
 			{
 				setMultiValued(assetVocabulary::isMultiValued);
 				setName(assetVocabulary::getName);
 				setRequired(
-					() -> assetVocabulary.isRequired(
-						_getClassNameId(),
-						AssetCategoryConstants.ALL_CLASS_TYPE_PK, siteId));
+					() -> _isRequired(assetVocabulary, classNameIds, siteId));
 				setTaxonomyCategories(
 					() -> transformToArray(
 						assetCategories,

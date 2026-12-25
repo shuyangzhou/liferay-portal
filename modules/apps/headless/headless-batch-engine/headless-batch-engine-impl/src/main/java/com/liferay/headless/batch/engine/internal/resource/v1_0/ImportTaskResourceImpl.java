@@ -489,12 +489,7 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 			String updateStrategy)
 		throws Exception {
 
-		Class<?> clazz = _itemClassRegistry.getItemClass(className);
-
-		if (clazz == null) {
-			throw new IllegalArgumentException(
-				"Unknown class name: " + className);
-		}
+		_itemClassRegistry.getItemClass(className);
 
 		Map<String, Serializable> parameters = ParametersUtil.toParameters(
 			contextUriInfo, _ignoredParameters);

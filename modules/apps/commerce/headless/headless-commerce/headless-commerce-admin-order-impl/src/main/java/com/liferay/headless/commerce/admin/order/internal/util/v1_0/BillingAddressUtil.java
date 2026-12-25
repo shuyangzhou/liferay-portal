@@ -114,6 +114,14 @@ public class BillingAddressUtil {
 			billingAddress.getZip(), serviceContext);
 	}
 
+	private static String _getCity(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getCity();
+	}
+
 	private static long _getCountryId(
 		BillingAddress billingAddress, CommerceAddress commerceAddress,
 		Country country) {
@@ -139,6 +147,14 @@ public class BillingAddressUtil {
 		return commerceAddress.getDescription();
 	}
 
+	private static String _getName(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
+		}
+
+		return commerceAddress.getName();
+	}
+
 	private static String _getPhoneNumber(CommerceAddress commerceAddress) {
 		if (commerceAddress == null) {
 			return null;
@@ -152,22 +168,33 @@ public class BillingAddressUtil {
 			Country country)
 		throws Exception {
 
-		if (Validator.isNull(billingAddress.getRegionISOCode()) &&
-			(commerceAddress != null)) {
+		long countryId = _getCountryId(
+			billingAddress, commerceAddress, country);
+
+		if ((countryId > 0) &&
+			Validator.isNotNull(billingAddress.getRegionISOCode())) {
+
+			Region region = RegionLocalServiceUtil.getRegion(
+				countryId, billingAddress.getRegionISOCode());
+
+			return region.getRegionId();
+		}
+
+		if ((commerceAddress != null) &&
+			(commerceAddress.getCountryId() == countryId)) {
 
 			return commerceAddress.getRegionId();
 		}
 
-		if (Validator.isNull(billingAddress.getRegionISOCode()) ||
-			(country == null)) {
+		return 0;
+	}
 
-			return 0;
+	private static String _getStreet1(CommerceAddress commerceAddress) {
+		if (commerceAddress == null) {
+			return null;
 		}
 
-		Region region = RegionLocalServiceUtil.getRegion(
-			country.getCountryId(), billingAddress.getRegionISOCode());
-
-		return region.getRegionId();
+		return commerceAddress.getStreet1();
 	}
 
 	private static String _getStreet2(CommerceAddress commerceAddress) {
@@ -220,11 +247,13 @@ public class BillingAddressUtil {
 			commerceOrder.getCommerceOrderId(),
 			_getCountryId(billingAddress, commerceAddress, country),
 			_getRegionId(billingAddress, commerceAddress, country),
-			billingAddress.getCity(),
+			GetterUtil.get(billingAddress.getCity(), _getCity(commerceAddress)),
 			GetterUtil.get(
 				billingAddress.getDescription(),
 				_getDescription(commerceAddress)),
-			billingAddress.getName(), billingAddress.getStreet1(),
+			GetterUtil.get(billingAddress.getName(), _getName(commerceAddress)),
+			GetterUtil.get(
+				billingAddress.getStreet1(), _getStreet1(commerceAddress)),
 			GetterUtil.get(
 				billingAddress.getStreet2(), _getStreet2(commerceAddress)),
 			GetterUtil.get(

@@ -6,7 +6,6 @@
 package com.liferay.akismet.internal.scheduler;
 
 import com.liferay.akismet.internal.configuration.AkismetServiceConfiguration;
-import com.liferay.message.boards.exception.NoSuchMessageException;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.petra.function.UnsafeConsumer;
@@ -16,6 +15,7 @@ import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQueryFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -101,12 +101,11 @@ public class DeleteMBSchedulerJobConfiguration
 
 		for (MBMessage mbMessage : mbMessages) {
 			try {
-				_mbMessageLocalService.deleteMBMessage(
-					mbMessage.getMessageId());
+				_mbMessageLocalService.deleteMessage(mbMessage.getMessageId());
 			}
-			catch (NoSuchMessageException noSuchMessageException) {
+			catch (PortalException portalException) {
 				if (_log.isDebugEnabled()) {
-					_log.debug(noSuchMessageException);
+					_log.debug(portalException);
 				}
 			}
 		}
