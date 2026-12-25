@@ -33,16 +33,25 @@ public class PatcherBuildSchedulerJobConfiguration
 	public UnsafeRunnable<Exception> getJobExecutorUnsafeRunnable() {
 		return () -> _companyLocalService.forEachCompanyId(
 			companyId -> {
-				PatcherUtil.processOSBPatcherStatusFiles(
-					companyId,
-					_patcherConfiguration.patcherStatusBuildJenkinsPath());
+				String patcherStatusPath =
+					_patcherConfiguration.patcherStatusPath();
 
 				PatcherUtil.processOSBPatcherStatusFiles(
 					companyId,
-					_patcherConfiguration.patcherStatusBuildJenkinsTestPath());
+					patcherStatusPath +
+						_patcherConfiguration.patcherStatusBuildJenkinsPath());
+
+				String patcherStatusBuildJenkinsTestPath =
+					_patcherConfiguration.patcherStatusBuildJenkinsTestPath();
 
 				PatcherUtil.processOSBPatcherStatusFiles(
-					companyId, _patcherConfiguration.patcherStatusBuildPath());
+					companyId,
+					patcherStatusPath + patcherStatusBuildJenkinsTestPath);
+
+				PatcherUtil.processOSBPatcherStatusFiles(
+					companyId,
+					patcherStatusPath +
+						_patcherConfiguration.patcherStatusBuildPath());
 			});
 	}
 

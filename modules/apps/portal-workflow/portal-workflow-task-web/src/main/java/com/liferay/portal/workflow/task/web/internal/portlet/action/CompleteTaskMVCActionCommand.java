@@ -14,12 +14,15 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandler;
@@ -31,6 +34,7 @@ import com.liferay.portal.kernel.workflow.WorkflowTaskManager;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,11 +56,32 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = MVCActionCommand.class
 )
-public class CompleteTaskMVCActionCommand
-	extends BaseWorkflowTaskMVCActionCommand {
+public class CompleteTaskMVCActionCommand implements MVCActionCommand {
 
 	@Override
-	protected void doProcessAction(
+	public boolean processAction(
+			ActionRequest actionRequest, ActionResponse actionResponse)
+		throws PortletException {
+
+		try {
+			_completeWorkflowTask(actionRequest, actionResponse);
+
+			_setRedirectAttribute(actionRequest);
+
+			return SessionErrors.isEmpty(actionRequest);
+		}
+		catch (PortletException portletException) {
+			throw portletException;
+		}
+		catch (Exception exception) {
+			throw new PortletException(exception);
+		}
+	}
+
+	@Reference
+	protected WorkflowTaskManager workflowTaskManager;
+
+	private void _completeWorkflowTask(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
@@ -124,9 +149,6 @@ public class CompleteTaskMVCActionCommand
 		}
 	}
 
-	@Reference
-	protected WorkflowTaskManager workflowTaskManager;
-
 	private HttpServletRequest _getHttpServletRequest(
 		ActionRequest actionRequest, ActionResponse actionResponse) {
 
@@ -158,6 +180,30 @@ public class CompleteTaskMVCActionCommand
 				companyId, workflowTask.getWorkflowInstanceId());
 
 		return workflowInstance.getWorkflowContext();
+	}
+
+	private void _setRedirectAttribute(ActionRequest actionRequest) {
+		String redirect = ParamUtil.getString(actionRequest, "redirect");
+
+		String closeRedirect = ParamUtil.getString(
+			actionRequest, "closeRedirect");
+
+		if (Validator.isNotNull(closeRedirect)) {
+			redirect = HttpComponentsUtil.setParameter(
+				redirect, "closeRedirect", closeRedirect);
+
+			SessionMessages.add(
+				actionRequest,
+				_portal.getPortletId(actionRequest) +
+					SessionMessages.KEY_SUFFIX_CLOSE_REDIRECT,
+				closeRedirect);
+		}
+
+		redirect = _portal.escapeRedirect(redirect);
+
+		if (Validator.isNotNull(redirect)) {
+			actionRequest.setAttribute(WebKeys.REDIRECT, redirect);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

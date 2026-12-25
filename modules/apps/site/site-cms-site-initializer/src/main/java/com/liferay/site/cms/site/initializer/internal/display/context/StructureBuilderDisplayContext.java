@@ -50,7 +50,7 @@ import com.liferay.site.cms.site.initializer.internal.util.DefaultLanguageLabels
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -319,10 +319,8 @@ public class StructureBuilderDisplayContext {
 		return _jsonFactory.createJSONObject(objectDefinition.toString());
 	}
 
-	private List<ObjectDefinition> _getObjectDefinitions() throws Exception {
-		if (_objectDefinitions != null) {
-			return _objectDefinitions;
-		}
+	private Collection<ObjectDefinition> _getObjectDefinitions()
+		throws Exception {
 
 		ObjectDefinitionResource.Builder builder =
 			_objectDefinitionResourceFactory.create();
@@ -370,21 +368,13 @@ public class StructureBuilderDisplayContext {
 					sb.toString(), Collections.emptyMap()),
 				Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS), null);
 
-		_objectDefinitions = new ArrayList<>(page.getItems());
-
-		return _objectDefinitions;
+		return page.getItems();
 	}
 
 	private JSONObject _getObjectDefinitionsJSONObject() throws Exception {
-		List<ObjectDefinition> objectDefinitions = _getObjectDefinitions();
-
-		if (objectDefinitions == null) {
-			return null;
-		}
-
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
-		for (ObjectDefinition objectDefinition : objectDefinitions) {
+		for (ObjectDefinition objectDefinition : _getObjectDefinitions()) {
 			JSONObject objectDefinitionJSONObject =
 				_getObjectDefinitionJSONObject(objectDefinition);
 
@@ -491,7 +481,6 @@ public class StructureBuilderDisplayContext {
 	private ObjectDefinition _objectDefinition;
 	private final ObjectDefinitionResource.Factory
 		_objectDefinitionResourceFactory;
-	private List<ObjectDefinition> _objectDefinitions;
 	private final ObjectFieldBusinessTypeRegistry
 		_objectFieldBusinessTypeRegistry;
 	private String _objectFolderExternalReferenceCode;

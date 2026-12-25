@@ -24,10 +24,6 @@ export default function propsTransformer({
 						return;
 					}
 
-					const searchContainer = Liferay.SearchContainer.get(
-						`${portletNamespace}blogEntries`
-					);
-
 					postForm(form, {
 						data: {
 							cmd: deleteEntriesCmd,
@@ -35,8 +31,6 @@ export default function propsTransformer({
 								form,
 								`${portletNamespace}allRowIds`
 							),
-							selectAll:
-								searchContainer.select?.get('bulkSelection'),
 						},
 						url: deleteEntriesURL,
 					});

@@ -10,10 +10,7 @@ import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.repository.DispatchFileRepository;
 import com.liferay.dispatch.service.DispatchTriggerLocalService;
 import com.liferay.dispatch.talend.archive.TalendArchiveParserUtil;
-import com.liferay.dispatch.talend.archive.exception.TalendArchiveException;
-import com.liferay.expando.kernel.model.ExpandoTableConstants;
-import com.liferay.expando.kernel.service.ExpandoValueLocalService;
-import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -35,8 +32,6 @@ import jakarta.portlet.ActionResponse;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
-
-import java.util.zip.ZipException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -72,24 +67,46 @@ public class EditDispatchTalendJobArchiveMVCActionCommand
 			File jobArchiveFile = FileUtil.createTempFile(
 				uploadPortletRequest.getFileAsStream("jobArchive"));
 
-			try (FileInputStream fileInputStream = new FileInputStream(
-					jobArchiveFile)) {
+			try {
+				DispatchTrigger dispatchTrigger =
+					_dispatchTriggerLocalService.getDispatchTrigger(
+						dispatchTriggerId);
 
-				_updateDispatchTaskSettings(dispatchTriggerId, fileInputStream);
+				UnicodeProperties dispatchTaskSettingsUnicodeProperties =
+					dispatchTrigger.getDispatchTaskSettingsUnicodeProperties();
 
-				_dispatchFileRepository.addFileEntry(
-					_portal.getUserId(actionRequest), dispatchTriggerId,
-					uploadPortletRequest.getFileName("jobArchive"),
-					uploadPortletRequest.getSize("jobArchive"),
-					uploadPortletRequest.getContentType("jobArchive"),
-					new FileInputStream(jobArchiveFile));
+				try (InputStream inputStream = new FileInputStream(
+						jobArchiveFile)) {
 
-				_expandoValueLocalService.addValue(
-					_portal.getCompanyId(actionRequest),
-					DispatchTrigger.class.getName(),
-					ExpandoTableConstants.DEFAULT_TABLE_NAME, "fileName",
-					dispatchTriggerId,
-					uploadPortletRequest.getFileName("jobArchive"));
+					TalendArchiveParserUtil.updateUnicodeProperties(
+						inputStream, dispatchTaskSettingsUnicodeProperties);
+				}
+
+				try (InputStream inputStream = new FileInputStream(
+						jobArchiveFile)) {
+
+					_dispatchFileRepository.addFileEntry(
+						_portal.getUserId(actionRequest), dispatchTriggerId,
+						uploadPortletRequest.getFileName("jobArchive"),
+						uploadPortletRequest.getSize("jobArchive"),
+						uploadPortletRequest.getContentType("jobArchive"),
+						inputStream);
+				}
+
+				_dispatchTriggerLocalService.updateDispatchTrigger(
+					dispatchTriggerId, dispatchTaskSettingsUnicodeProperties,
+					dispatchTrigger.getName());
+
+				ExpandoBridge expandoBridge =
+					dispatchTrigger.getExpandoBridge();
+
+				if (!expandoBridge.hasAttribute("fileName")) {
+					expandoBridge.addAttribute("fileName", false);
+				}
+
+				expandoBridge.setAttribute(
+					"fileName", uploadPortletRequest.getFileName("jobArchive"),
+					false);
 			}
 			finally {
 				FileUtil.delete(jobArchiveFile);
@@ -98,11 +115,14 @@ public class EditDispatchTalendJobArchiveMVCActionCommand
 		catch (Exception exception) {
 			_log.error(exception);
 
-			if (!_isArchiveException(exception)) {
-				return;
-			}
+			SessionErrors.add(actionRequest, exception.getClass(), exception);
 
-			SessionErrors.add(actionRequest, exception.getClass());
+			Throwable throwable = exception.getCause();
+
+			if (throwable != null) {
+				SessionErrors.add(
+					actionRequest, throwable.getClass(), throwable);
+			}
 
 			sendRedirect(
 				actionRequest, actionResponse,
@@ -124,35 +144,6 @@ public class EditDispatchTalendJobArchiveMVCActionCommand
 		}
 	}
 
-	private boolean _isArchiveException(Exception exception) {
-		if (exception instanceof TalendArchiveException ||
-			exception instanceof ZipException ||
-			(exception.getCause() instanceof ZipException)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private void _updateDispatchTaskSettings(
-			long dispatchTriggerId, InputStream jobArchiveInputStream)
-		throws PortalException {
-
-		DispatchTrigger dispatchTrigger =
-			_dispatchTriggerLocalService.getDispatchTrigger(dispatchTriggerId);
-
-		UnicodeProperties dispatchTaskSettingsUnicodeProperties =
-			dispatchTrigger.getDispatchTaskSettingsUnicodeProperties();
-
-		TalendArchiveParserUtil.updateUnicodeProperties(
-			jobArchiveInputStream, dispatchTaskSettingsUnicodeProperties);
-
-		_dispatchTriggerLocalService.updateDispatchTrigger(
-			dispatchTriggerId, dispatchTaskSettingsUnicodeProperties,
-			dispatchTrigger.getName());
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditDispatchTalendJobArchiveMVCActionCommand.class);
 
@@ -161,9 +152,6 @@ public class EditDispatchTalendJobArchiveMVCActionCommand
 
 	@Reference
 	private DispatchTriggerLocalService _dispatchTriggerLocalService;
-
-	@Reference
-	private ExpandoValueLocalService _expandoValueLocalService;
 
 	@Reference
 	private Portal _portal;

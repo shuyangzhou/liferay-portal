@@ -16,10 +16,14 @@ import org.osgi.service.component.annotations.Component;
  * @author Eudaldo Alonso
  */
 @Component(
-	property = "jakarta.portlet.name=" + AssetPublisherPortletKeys.RECENT_CONTENT,
+	property = {
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.HIGHEST_RATED_ASSETS,
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.RECENT_CONTENT,
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.RELATED_ASSETS
+	},
 	service = PortletManager.class
 )
-public class RecentContentPortletManager implements PortletManager {
+public class AssetPublisherPortletManager implements PortletManager {
 
 	@Override
 	public boolean isVisible(Layout layout) {

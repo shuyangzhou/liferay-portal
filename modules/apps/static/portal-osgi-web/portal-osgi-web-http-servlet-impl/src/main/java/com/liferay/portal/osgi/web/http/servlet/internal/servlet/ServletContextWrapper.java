@@ -30,7 +30,6 @@ import java.io.InputStream;
 import java.net.URL;
 
 import java.util.Collections;
-import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.EventListener;
 import java.util.List;
@@ -169,18 +168,18 @@ public class ServletContextWrapper implements ServletContext {
 			return _bundle.getBundleContext();
 		}
 
-		Dictionary<String, Object> contextAttributes =
-			_servletContextHelperDataContext.getContextAttributes();
+		Map<String, Object> contextAttributesMap =
+			_servletContextHelperDataContext.getContextAttributesMap();
 
-		return contextAttributes.get(name);
+		return contextAttributesMap.get(name);
 	}
 
 	@Override
 	public Enumeration<String> getAttributeNames() {
-		Dictionary<String, Object> contextAttributes =
-			_servletContextHelperDataContext.getContextAttributes();
+		Map<String, Object> contextAttributesMap =
+			_servletContextHelperDataContext.getContextAttributesMap();
 
-		return contextAttributes.keys();
+		return Collections.enumeration(contextAttributesMap.keySet());
 	}
 
 	@Override
@@ -406,10 +405,10 @@ public class ServletContextWrapper implements ServletContext {
 
 	@Override
 	public void removeAttribute(String name) {
-		Dictionary<String, Object> contextAttributes =
-			_servletContextHelperDataContext.getContextAttributes();
+		Map<String, Object> contextAttributesMap =
+			_servletContextHelperDataContext.getContextAttributesMap();
 
-		Object value = contextAttributes.remove(name);
+		Object value = contextAttributesMap.remove(name);
 
 		_fireServletContextAttributeEvent(
 			ServletContextAttributeListener::attributeRemoved, name, value);
@@ -423,10 +422,10 @@ public class ServletContextWrapper implements ServletContext {
 			return;
 		}
 
-		Dictionary<String, Object> contextAttributes =
-			_servletContextHelperDataContext.getContextAttributes();
+		Map<String, Object> contextAttributesMap =
+			_servletContextHelperDataContext.getContextAttributesMap();
 
-		Object oldValue = contextAttributes.put(name, value);
+		Object oldValue = contextAttributesMap.put(name, value);
 
 		if (oldValue == null) {
 			_fireServletContextAttributeEvent(
@@ -435,7 +434,7 @@ public class ServletContextWrapper implements ServletContext {
 		else {
 			_fireServletContextAttributeEvent(
 				ServletContextAttributeListener::attributeReplaced, name,
-				value);
+				oldValue);
 		}
 	}
 

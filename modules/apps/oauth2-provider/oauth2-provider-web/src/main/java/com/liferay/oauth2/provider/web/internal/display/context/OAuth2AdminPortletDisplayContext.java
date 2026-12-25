@@ -11,7 +11,6 @@ import com.liferay.oauth2.provider.constants.ClientProfile;
 import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalServiceUtil;
-import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationService;
 import com.liferay.oauth2.provider.service.OAuth2AuthorizationServiceUtil;
 import com.liferay.petra.string.StringPool;
@@ -43,8 +42,6 @@ public class OAuth2AdminPortletDisplayContext
 
 	public OAuth2AdminPortletDisplayContext(
 		DLURLHelper dlURLHelper,
-		OAuth2ApplicationScopeAliasesLocalService
-			oAuth2ApplicationScopeAliasesLocalService,
 		OAuth2ApplicationService oAuth2ApplicationService,
 		OAuth2ProviderConfiguration oAuth2ProviderConfiguration,
 		PortletRequest portletRequest, ThemeDisplay themeDisplay) {
@@ -53,8 +50,6 @@ public class OAuth2AdminPortletDisplayContext
 			dlURLHelper, oAuth2ApplicationService, portletRequest,
 			themeDisplay);
 
-		this.oAuth2ApplicationScopeAliasesLocalService =
-			oAuth2ApplicationScopeAliasesLocalService;
 		_oAuth2ProviderConfiguration = oAuth2ProviderConfiguration;
 
 		_resourceBundle = ResourceBundleUtil.getBundle(
@@ -180,9 +175,6 @@ public class OAuth2AdminPortletDisplayContext
 
 		return false;
 	}
-
-	protected final OAuth2ApplicationScopeAliasesLocalService
-		oAuth2ApplicationScopeAliasesLocalService;
 
 	private final OAuth2ProviderConfiguration _oAuth2ProviderConfiguration;
 	private final ResourceBundle _resourceBundle;

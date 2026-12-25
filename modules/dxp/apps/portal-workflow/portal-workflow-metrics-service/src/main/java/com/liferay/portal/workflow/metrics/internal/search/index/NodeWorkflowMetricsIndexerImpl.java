@@ -110,36 +110,30 @@ public class NodeWorkflowMetricsIndexerImpl
 
 		super.addDocument(document);
 
-		BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
-
-		if (Objects.equals(document.getString("type"), "TASK")) {
-			bulkDocumentRequest.addBulkableDocumentRequest(
-				new IndexDocumentRequest(
-					_slaTaskResultWorkflowMetricsIndexer.getIndexName(
-						document.getLong("companyId")),
-					_slaTaskResultWorkflowMetricsIndexer.createDefaultDocument(
-						document.getLong("companyId"),
-						document.getLong("nodeId"),
-						document.getLong("processId"),
-						document.getString("name"))));
-			bulkDocumentRequest.addBulkableDocumentRequest(
-				new IndexDocumentRequest(
-					WorkflowMetricsIndexUtil.getIndexName(
-						document.getLong("companyId"), _indexNameBuilder,
-						WorkflowMetricsIndexNameConstants.SUFFIX_TASK),
-					_createWorkflowMetricsTaskDocument(
-						document.getLong("companyId"),
-						document.getLong("processId"),
-						document.getLong("nodeId"), document.getString("name"),
-						document.getString("version"))));
+		if (!Objects.equals(document.getString("type"), "TASK")) {
+			return;
 		}
 
+		BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
+
+		bulkDocumentRequest.addBulkableDocumentRequest(
+			new IndexDocumentRequest(
+				_slaTaskResultWorkflowMetricsIndexer.getIndexName(
+					document.getLong("companyId")),
+				_slaTaskResultWorkflowMetricsIndexer.createDefaultDocument(
+					document.getLong("companyId"), document.getLong("nodeId"),
+					document.getLong("processId"),
+					document.getString("name"))));
 		bulkDocumentRequest.addBulkableDocumentRequest(
 			new IndexDocumentRequest(
 				WorkflowMetricsIndexUtil.getIndexName(
 					document.getLong("companyId"), _indexNameBuilder,
-					WorkflowMetricsIndexNameConstants.SUFFIX_NODE),
-				document));
+					WorkflowMetricsIndexNameConstants.SUFFIX_TASK),
+				_createWorkflowMetricsTaskDocument(
+					document.getLong("companyId"),
+					document.getLong("processId"), document.getLong("nodeId"),
+					document.getString("name"),
+					document.getString("version"))));
 		bulkDocumentRequest.setRefresh(
 			IndexWriterHelperUtil.isIndexCommitImmediately());
 

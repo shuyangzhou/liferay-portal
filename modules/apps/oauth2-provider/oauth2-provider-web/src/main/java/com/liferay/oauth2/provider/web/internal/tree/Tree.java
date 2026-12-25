@@ -7,7 +7,6 @@ package com.liferay.oauth2.provider.web.internal.tree;
 
 import com.liferay.oauth2.provider.web.internal.tree.visitor.TreeVisitor;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -44,10 +43,6 @@ public abstract class Tree<T> {
 		public Node(T value, List<Tree<T>> trees) {
 			_value = value;
 			_trees = trees;
-		}
-
-		public Node(T value, Tree<T>... trees) {
-			this(value, Arrays.asList(trees));
 		}
 
 		@Override

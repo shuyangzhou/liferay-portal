@@ -7,10 +7,8 @@ package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.site.cms.site.initializer.internal.display.context.ViewSpaceMembersSummarySectionDisplayContext;
@@ -38,8 +36,8 @@ public class ViewSpaceMembersSummaryJSPSectionFragmentRenderer
 		throws PortalException {
 
 		return new ViewSpaceMembersSummarySectionDisplayContext(
-			InfoItemUtil.getGroupId(httpServletRequest), _groupLocalService,
-			_groupModelResourcePermission, httpServletRequest, _language,
+			InfoItemUtil.getGroupId(httpServletRequest), groupLocalService,
+			_groupModelResourcePermission, httpServletRequest, language,
 			_userGroupLocalService, _userLocalService);
 	}
 
@@ -53,16 +51,10 @@ public class ViewSpaceMembersSummaryJSPSectionFragmentRenderer
 		return "space-members-summary";
 	}
 
-	@Reference
-	private GroupLocalService _groupLocalService;
-
 	@Reference(
 		target = "(model.class.name=com.liferay.portal.kernel.model.Group)"
 	)
 	private ModelResourcePermission<Group> _groupModelResourcePermission;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private UserGroupLocalService _userGroupLocalService;

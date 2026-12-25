@@ -6,7 +6,6 @@
 package com.liferay.asset.publisher.web.internal.util;
 
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
-import com.liferay.asset.util.AssetEntryQueryProcessor;
 
 import jakarta.portlet.PortletPreferences;
 
@@ -33,9 +32,6 @@ public interface AssetPublisherCustomizer {
 
 	public boolean isSelectionStyleEnabled(
 		HttpServletRequest httpServletRequest);
-
-	public boolean isShowAssetEntryQueryProcessor(
-		AssetEntryQueryProcessor assetEntryQueryProcessor);
 
 	public boolean isShowEnableAddContentButton(
 		HttpServletRequest httpServletRequest);

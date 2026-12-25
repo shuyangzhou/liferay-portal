@@ -11,8 +11,6 @@ import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.site.cms.site.initializer.internal.display.context.ViewSpaceFilesSummarySectionDisplayContext;
 import com.liferay.site.cms.site.initializer.internal.util.InfoItemUtil;
@@ -59,8 +57,8 @@ public class ViewSpaceFilesSummaryJSPSectionFragmentRenderer
 
 		return new ViewSpaceFilesSummarySectionDisplayContext(
 			_depotEntryLocalService, _dlConfiguration,
-			InfoItemUtil.getGroupId(httpServletRequest), _groupLocalService,
-			httpServletRequest, _language, _objectDefinitionService,
+			InfoItemUtil.getGroupId(httpServletRequest), groupLocalService,
+			httpServletRequest, language, _objectDefinitionService,
 			_objectEntryFolderLocalService, _portal,
 			translationInfoItemFieldValuesExporterRegistry);
 	}
@@ -74,12 +72,6 @@ public class ViewSpaceFilesSummaryJSPSectionFragmentRenderer
 	private DepotEntryLocalService _depotEntryLocalService;
 
 	private volatile DLConfiguration _dlConfiguration;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private ObjectDefinitionService _objectDefinitionService;

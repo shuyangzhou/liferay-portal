@@ -137,6 +137,10 @@ public class GetDataMVCResourceCommandTest {
 			"segmentsExperienceId",
 			String.valueOf(segmentsExperience.getSegmentsExperienceId()));
 
+		SegmentsTestUtil.addSegmentsExperiment(
+			_group.getGroupId(), segmentsExperience.getSegmentsExperienceId(),
+			layout.getPlid());
+
 		MockLiferayResourceResponse mockLiferayResourceResponse =
 			new MockLiferayResourceResponse();
 
@@ -161,6 +165,13 @@ public class GetDataMVCResourceCommandTest {
 		Assert.assertEquals(
 			String.valueOf(segmentsExperience.getSegmentsExperienceId()),
 			propsJSONObject.getString("selectedSegmentsExperienceId"));
+
+		JSONObject segmentsExperimentJSONObject = propsJSONObject.getJSONObject(
+			"segmentsExperiment");
+
+		Assert.assertEquals(
+			String.valueOf(segmentsExperience.getSegmentsExperienceId()),
+			segmentsExperimentJSONObject.getString("segmentsExperienceId"));
 	}
 
 	private static Company _company;

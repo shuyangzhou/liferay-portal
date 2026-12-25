@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -33,7 +32,6 @@ import com.liferay.site.cms.site.initializer.internal.display.context.CMSSidebar
 import com.liferay.site.cms.site.initializer.internal.util.CMSSidebarUtil;
 import com.liferay.taglib.servlet.PageContextFactoryUtil;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -41,7 +39,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -84,11 +81,6 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 	@Override
 	public String getIcon() {
 		return "product-menu-open";
-	}
-
-	@Override
-	public String getLabel(Locale locale) {
-		return _language.get(locale, "product-menu");
 	}
 
 	@Override
@@ -170,7 +162,7 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 				PageContextFactoryUtil.create(
 					httpServletRequest, httpServletResponse));
 			componentTag.setProps(cmsSidebarDisplayContext.getProps());
-			componentTag.setServletContext(_servletContext);
+			componentTag.setServletContext(servletContext);
 
 			componentTag.doStartTag();
 
@@ -184,6 +176,11 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 		}
 
 		printWriter.write("</div>");
+	}
+
+	@Override
+	protected String getLabelKey() {
+		return "product-menu";
 	}
 
 	private Map<String, Object> _getConfigurationValuesMap(
@@ -222,15 +219,7 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 	@Reference
 	private JSONFactory _jsonFactory;
 
-	@Reference
-	private Language _language;
-
 	@Reference(target = "(resource.name=" + DepotConstants.RESOURCE_NAME + ")")
 	private PortletResourcePermission _portletResourcePermission;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.site.cms.site.initializer)"
-	)
-	private ServletContext _servletContext;
 
 }

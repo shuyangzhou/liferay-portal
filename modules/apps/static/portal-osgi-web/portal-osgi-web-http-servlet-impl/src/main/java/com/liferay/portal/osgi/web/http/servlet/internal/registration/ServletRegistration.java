@@ -55,8 +55,7 @@ public class ServletRegistration extends EndpointRegistration<ServletDTO> {
 
 	@Override
 	public String match(
-		String extension, Match match, String name, String pathInfo,
-		String servletPath) {
+		String extension, Match match, String name, String servletPath) {
 
 		if ((_errorPageDTO != null) && (name != null)) {
 			for (long errorCode : _errorPageDTO.errorCodes) {
@@ -74,7 +73,7 @@ public class ServletRegistration extends EndpointRegistration<ServletDTO> {
 			}
 		}
 
-		return super.match(extension, match, name, pathInfo, servletPath);
+		return super.match(extension, match, name, servletPath);
 	}
 
 	private final ErrorPageDTO _errorPageDTO;

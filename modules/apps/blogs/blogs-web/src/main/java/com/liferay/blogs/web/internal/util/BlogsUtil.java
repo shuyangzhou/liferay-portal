@@ -18,16 +18,12 @@ import com.liferay.portal.kernel.dao.search.SearchContainerResults;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.FriendlyURLNormalizerUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
@@ -197,36 +193,11 @@ public class BlogsUtil {
 		assetEntryQuery.setOrderByCol1("publishDate");
 		assetEntryQuery.setVisible(Boolean.TRUE);
 
-		int total = AssetEntryServiceUtil.getEntriesCount(assetEntryQuery);
-
-		assetEntryQuery.setEnd(searchContainer.getEnd());
-		assetEntryQuery.setStart(searchContainer.getStart());
-
 		List<AssetEntry> assetEntries = AssetEntryServiceUtil.getEntries(
 			assetEntryQuery);
+		int total = AssetEntryServiceUtil.getEntriesCount(assetEntryQuery);
 
 		return new SearchContainerResults<>(assetEntries, total);
-	}
-
-	public static String getUrlTitle(long entryId, String title) {
-		if (title == null) {
-			return String.valueOf(entryId);
-		}
-
-		title = StringUtil.toLowerCase(title.trim());
-
-		if (Validator.isNull(title) || Validator.isNumber(title) ||
-			title.equals("rss")) {
-
-			title = String.valueOf(entryId);
-		}
-		else {
-			title = FriendlyURLNormalizerUtil.normalizeWithPeriodsAndSlashes(
-				title);
-		}
-
-		return ModelHintsUtil.trimString(
-			BlogsEntry.class.getName(), "urlTitle", title);
 	}
 
 	public static boolean isRSSFeedsEnabled(

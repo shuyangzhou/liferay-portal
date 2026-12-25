@@ -57,11 +57,6 @@ public class TaskStatusSelectionFDSFilter extends BaseSelectionFDSFilter {
 	}
 
 	@Override
-	public boolean isAutocompleteEnabled() {
-		return false;
-	}
-
-	@Override
 	public boolean isMultiple() {
 		return false;
 	}

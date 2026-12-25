@@ -22,6 +22,8 @@ import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.CollatorUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -33,6 +35,8 @@ import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -101,42 +105,42 @@ public class ObjectDefinitionItemSelectorViewDescriptor
 		objectDefinitionSearchContainer.setOrderByCol(_getOrderByCol());
 		objectDefinitionSearchContainer.setOrderByType(_getOrderByType());
 
-		String columnName = objectDefinitionSearchContainer.getOrderByCol();
-
-		if (columnName.equals("modified-date")) {
-			columnName = "modifiedDate";
-		}
-
-		OrderByComparator<ObjectDefinition> orderByComparator =
-			OrderByComparatorFactoryUtil.create(
-				"ObjectDefinition", columnName,
-				Objects.equals(_getOrderByType(), "asc"));
-
 		Predicate predicate = _getPredicate(
 			_objectDefinitionItemSelectorCriterion.
 				getObjectDefinitionSettingName());
 
-		objectDefinitionSearchContainer.setResultsAndTotal(
-			() -> _objectDefinitionLocalService.dslQuery(
-				DSLQueryFactoryUtil.select(
-					ObjectDefinitionTable.INSTANCE
-				).from(
-					ObjectDefinitionTable.INSTANCE
-				).where(
-					predicate
-				).orderBy(
-					ObjectDefinitionTable.INSTANCE, orderByComparator
-				).limit(
-					objectDefinitionSearchContainer.getStart(),
-					objectDefinitionSearchContainer.getEnd()
-				)),
-			_objectDefinitionLocalService.dslQueryCount(
-				DSLQueryFactoryUtil.count(
-				).from(
-					ObjectDefinitionTable.INSTANCE
-				).where(
-					predicate
-				)));
+		if (Objects.equals(_getOrderByCol(), "modified-date")) {
+			OrderByComparator<ObjectDefinition> orderByComparator =
+				OrderByComparatorFactoryUtil.create(
+					"ObjectDefinition", "modifiedDate",
+					Objects.equals(_getOrderByType(), "asc"));
+
+			objectDefinitionSearchContainer.setResultsAndTotal(
+				() -> _objectDefinitionLocalService.dslQuery(
+					DSLQueryFactoryUtil.select(
+						ObjectDefinitionTable.INSTANCE
+					).from(
+						ObjectDefinitionTable.INSTANCE
+					).where(
+						predicate
+					).orderBy(
+						ObjectDefinitionTable.INSTANCE, orderByComparator
+					).limit(
+						objectDefinitionSearchContainer.getStart(),
+						objectDefinitionSearchContainer.getEnd()
+					)),
+				_objectDefinitionLocalService.dslQueryCount(
+					DSLQueryFactoryUtil.count(
+					).from(
+						ObjectDefinitionTable.INSTANCE
+					).where(
+						predicate
+					)));
+		}
+		else {
+			objectDefinitionSearchContainer.setResultsAndTotal(
+				_getObjectDefinitions(predicate));
+		}
 
 		_objectDefinitionSearchContainer = objectDefinitionSearchContainer;
 
@@ -156,6 +160,32 @@ public class ObjectDefinitionItemSelectorViewDescriptor
 	@Override
 	public boolean isShowSearch() {
 		return false;
+	}
+
+	private List<ObjectDefinition> _getObjectDefinitions(Predicate predicate) {
+		Comparator<ObjectDefinition> comparator = Comparator.comparing(
+			objectDefinition -> objectDefinition.getLabel(
+				_themeDisplay.getLocale()),
+			CollatorUtil.getInstance(_themeDisplay.getLocale()));
+
+		if (Objects.equals(_getOrderByType(), "desc")) {
+			comparator = comparator.reversed();
+		}
+
+		List<ObjectDefinition> objectDefinitions =
+			_objectDefinitionLocalService.dslQuery(
+				DSLQueryFactoryUtil.select(
+					ObjectDefinitionTable.INSTANCE
+				).from(
+					ObjectDefinitionTable.INSTANCE
+				).where(
+					predicate
+				).orderBy(
+					ObjectDefinitionTable.INSTANCE.objectDefinitionId.
+						ascending()
+				));
+
+		return ListUtil.sort(objectDefinitions, comparator);
 	}
 
 	private String _getOrderByCol() {

@@ -5,7 +5,6 @@
 
 package com.liferay.site.cms.site.initializer.internal.servlet;
 
-import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.events.EventsProcessorUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -151,30 +150,18 @@ public abstract class BaseCMSServlet extends HttpServlet {
 		}
 	}
 
-	private BooleanClause<Query> _getBooleanClause(
-		UnsafeConsumer<BooleanQuery, Exception> booleanQueryUnsafeConsumer,
-		Filter filter) {
+	private BooleanClause<Query> _getBooleanClause(Filter filter) {
+		BooleanQuery booleanQuery = new BooleanQuery();
 
-		BooleanQuery booleanQuery = new BooleanQuery() {
-			{
-				add(new MatchAllQuery(), BooleanClauseOccur.MUST);
+		booleanQuery.add(new MatchAllQuery(), BooleanClauseOccur.MUST);
 
-				BooleanFilter booleanFilter = new BooleanFilter();
+		BooleanFilter booleanFilter = new BooleanFilter();
 
-				booleanFilter.add(filter, BooleanClauseOccur.MUST);
+		booleanFilter.add(filter, BooleanClauseOccur.MUST);
 
-				setPreBooleanFilter(booleanFilter);
-			}
-		};
+		booleanQuery.setPreBooleanFilter(booleanFilter);
 
-		try {
-			booleanQueryUnsafeConsumer.accept(booleanQuery);
-
-			return new BooleanClause<>(booleanQuery, BooleanClauseOccur.MUST);
-		}
-		catch (Exception exception) {
-			throw new RuntimeException(exception);
-		}
+		return new BooleanClause<>(booleanQuery, BooleanClauseOccur.MUST);
 	}
 
 	private void _populateSearchContext(
@@ -188,12 +175,7 @@ public abstract class BaseCMSServlet extends HttpServlet {
 
 		if (filter != null) {
 			searchContext.setBooleanClauses(
-				new BooleanClause[] {
-					_getBooleanClause(
-						booleanQuery -> {
-						},
-						filter)
-				});
+				new BooleanClause[] {_getBooleanClause(filter)});
 		}
 
 		searchContext.setCompanyId(user.getCompanyId());

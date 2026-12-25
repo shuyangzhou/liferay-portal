@@ -57,10 +57,6 @@ public class TransitionWorkflowMetricsReindexer
 
 		actionableDynamicQuery.setPerformActionMethod(
 			(KaleoTransition kaleoTransition) -> {
-				if (kaleoTransition == null) {
-					return;
-				}
-
 				KaleoDefinitionVersion kaleoDefinitionVersion =
 					_kaleoDefinitionVersionLocalService.
 						fetchKaleoDefinitionVersion(

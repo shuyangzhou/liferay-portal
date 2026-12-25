@@ -5,13 +5,8 @@
 
 package com.liferay.site.cms.site.initializer.internal.struts;
 
-import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -21,13 +16,10 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.site.cms.site.initializer.internal.util.CommentUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -72,8 +64,6 @@ public class GetContentItemCommentStrutsAction implements StrutsAction {
 			return null;
 		}
 
-		JSONArray jsonArray = _jsonFactory.createJSONArray();
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
@@ -82,34 +72,12 @@ public class GetContentItemCommentStrutsAction implements StrutsAction {
 			themeDisplay.getPermissionChecker(), themeDisplay.getCompanyId(),
 			themeDisplay.getScopeGroupId(), className1, classPK);
 
-		List<Comment> rootComments = _commentManager.getRootComments(
-			className1, classPK, WorkflowConstants.STATUS_ANY,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-
-		for (Comment rootComment : rootComments) {
-			JSONObject commentJSONObject = CommentUtil.getCommentJSONObject(
-				rootComment, _discussionPermission, httpServletRequest);
-
-			List<Comment> childComments = _commentManager.getChildComments(
-				rootComment.getCommentId(), WorkflowConstants.STATUS_APPROVED,
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-
-			JSONArray childCommentsJSONArray = _jsonFactory.createJSONArray();
-
-			for (Comment childComment : childComments) {
-				childCommentsJSONArray.put(
-					CommentUtil.getCommentJSONObject(
-						childComment, _discussionPermission,
-						httpServletRequest));
-			}
-
-			commentJSONObject.put("children", childCommentsJSONArray);
-
-			jsonArray.put(commentJSONObject);
-		}
-
 		ServletResponseUtil.write(
-			httpServletResponse, JSONUtil.toString(jsonArray));
+			httpServletResponse,
+			JSONUtil.toString(
+				CommentUtil.getCommentsJSONArray(
+					className1, classPK, _commentManager, _discussionPermission,
+					httpServletRequest)));
 
 		return null;
 	}
@@ -122,8 +90,5 @@ public class GetContentItemCommentStrutsAction implements StrutsAction {
 
 	@Reference
 	private DiscussionPermission _discussionPermission;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 }

@@ -6,7 +6,6 @@
 package com.liferay.site.cms.site.initializer.internal.servlet;
 
 import com.liferay.object.model.ObjectDefinition;
-import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.io.AutoDeleteFileInputStream;
 import com.liferay.petra.io.StreamUtil;
@@ -165,10 +164,7 @@ public class TranslateObjectEntryCMSServlet extends BaseCMSServlet {
 
 			String className = jsonObject.getString("className");
 
-			if (!allowedClassNames.contains(className) ||
-				StringUtil.equalsIgnoreCase(
-					className, ObjectEntryFolder.class.getName())) {
-
+			if (!allowedClassNames.contains(className)) {
 				continue;
 			}
 

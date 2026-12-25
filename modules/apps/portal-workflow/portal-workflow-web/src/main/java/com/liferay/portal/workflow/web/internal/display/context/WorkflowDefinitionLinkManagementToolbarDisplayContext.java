@@ -10,10 +10,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.workflow.constants.WorkflowPortletKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -44,32 +41,6 @@ public class WorkflowDefinitionLinkManagementToolbarDisplayContext
 	}
 
 	@Override
-	public String getOrderByCol() {
-		if (Validator.isNotNull(_orderByCol)) {
-			return _orderByCol;
-		}
-
-		_orderByCol = SearchOrderByUtil.getOrderByCol(
-			httpServletRequest, WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW,
-			"definition-link-order-by-col", "resource");
-
-		return _orderByCol;
-	}
-
-	@Override
-	public String getOrderByType() {
-		if (Validator.isNotNull(_orderByType)) {
-			return _orderByType;
-		}
-
-		_orderByType = SearchOrderByUtil.getOrderByType(
-			httpServletRequest, WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW,
-			"definition-link-order-by-type", "asc");
-
-		return _orderByType;
-	}
-
-	@Override
 	public String getSearchActionURL() {
 		return String.valueOf(getPortletURL());
 	}
@@ -83,8 +54,5 @@ public class WorkflowDefinitionLinkManagementToolbarDisplayContext
 	protected String[] getOrderByKeys() {
 		return new String[] {"resource", "workflow"};
 	}
-
-	private String _orderByCol;
-	private String _orderByType;
 
 }

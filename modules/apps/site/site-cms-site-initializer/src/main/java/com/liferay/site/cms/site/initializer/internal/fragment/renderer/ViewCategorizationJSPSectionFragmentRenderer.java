@@ -7,7 +7,6 @@ package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -17,8 +16,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -33,11 +30,6 @@ public class ViewCategorizationJSPSectionFragmentRenderer
 	@Override
 	public String getCollectionKey() {
 		return "sections";
-	}
-
-	@Override
-	public String getLabel(Locale locale) {
-		return _language.get(locale, "categorization");
 	}
 
 	@Override
@@ -69,8 +61,10 @@ public class ViewCategorizationJSPSectionFragmentRenderer
 		}
 	}
 
-	@Reference
-	private Language _language;
+	@Override
+	protected String getLabelKey() {
+		return "categorization";
+	}
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

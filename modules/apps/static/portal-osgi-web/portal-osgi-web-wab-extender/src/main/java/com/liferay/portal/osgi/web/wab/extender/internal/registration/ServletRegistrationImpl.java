@@ -53,10 +53,6 @@ public class ServletRegistrationImpl implements ServletRegistration.Dynamic {
 		return _jspFile;
 	}
 
-	public int getLoadOnStartup() {
-		return _loadOnStartup;
-	}
-
 	@Override
 	public Collection<String> getMappings() {
 		return _mappings;
@@ -111,7 +107,6 @@ public class ServletRegistrationImpl implements ServletRegistration.Dynamic {
 
 	@Override
 	public void setLoadOnStartup(int loadOnStartup) {
-		_loadOnStartup = loadOnStartup;
 	}
 
 	@Override
@@ -138,7 +133,6 @@ public class ServletRegistrationImpl implements ServletRegistration.Dynamic {
 	private Map<String, String> _initParameters = new HashMap<>();
 	private Servlet _instance;
 	private String _jspFile;
-	private int _loadOnStartup;
 	private final Collection<String> _mappings = new HashSet<>();
 	private String _name;
 

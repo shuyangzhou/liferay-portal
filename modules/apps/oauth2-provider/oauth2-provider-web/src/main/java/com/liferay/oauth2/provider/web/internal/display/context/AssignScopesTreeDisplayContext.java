@@ -14,7 +14,6 @@ import com.liferay.oauth2.provider.scope.liferay.ScopeLocator;
 import com.liferay.oauth2.provider.scope.liferay.spi.ScopeDescriptorLocator;
 import com.liferay.oauth2.provider.scope.spi.scope.descriptor.ScopeDescriptor;
 import com.liferay.oauth2.provider.scope.spi.scope.matcher.ScopeMatcherFactory;
-import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationService;
 import com.liferay.oauth2.provider.service.OAuth2ScopeGrantLocalService;
 import com.liferay.oauth2.provider.web.internal.tree.Tree;
@@ -43,8 +42,6 @@ public class AssignScopesTreeDisplayContext
 
 	public AssignScopesTreeDisplayContext(
 			DLURLHelper dlURLHelper,
-			OAuth2ApplicationScopeAliasesLocalService
-				oAuth2ApplicationScopeAliasesLocalService,
 			OAuth2ApplicationService oAuth2ApplicationService,
 			OAuth2ProviderConfiguration oAuth2ProviderConfiguration,
 			OAuth2ScopeGrantLocalService oAuth2ScopeGrantLocalService,
@@ -55,8 +52,7 @@ public class AssignScopesTreeDisplayContext
 		throws PortalException {
 
 		super(
-			dlURLHelper, oAuth2ApplicationScopeAliasesLocalService,
-			oAuth2ApplicationService, oAuth2ProviderConfiguration,
+			dlURLHelper, oAuth2ApplicationService, oAuth2ProviderConfiguration,
 			portletRequest, themeDisplay);
 
 		_scopeDescriptorLocator = scopeDescriptorLocator;

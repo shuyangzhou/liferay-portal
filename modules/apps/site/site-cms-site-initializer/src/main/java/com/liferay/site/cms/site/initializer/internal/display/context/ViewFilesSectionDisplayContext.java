@@ -10,11 +10,9 @@ import com.liferay.document.library.configuration.DLConfiguration;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporterRegistry;
 
@@ -59,20 +57,6 @@ public class ViewFilesSectionDisplayContext
 		additionalProps.put("galleryViewEnabled", true);
 
 		return additionalProps;
-	}
-
-	@Override
-	public Map<String, Object> getEmptyState() {
-		return HashMapBuilder.<String, Object>put(
-			"description",
-			LanguageUtil.get(
-				httpServletRequest,
-				"click-new-or-drag-and-drop-your-files-here")
-		).put(
-			"image", "/states/cms_empty_state_files.svg"
-		).put(
-			"title", LanguageUtil.get(httpServletRequest, "no-files-yet")
-		).build();
 	}
 
 	@Override

@@ -9,9 +9,6 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionService;
-import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -58,14 +55,15 @@ public class ResetTranslationDisplayPageStrutsAction implements StrutsAction {
 			themeDisplay.getPermissionChecker(), objectDefinitionId,
 			ActionKeys.UPDATE);
 
-		_write(
-			httpServletResponse, _jsonFactory.createJSONObject(),
-			HttpServletResponse.SC_OK);
+		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
+		httpServletResponse.setStatus(HttpServletResponse.SC_OK);
+
+		ServletResponseUtil.write(httpServletResponse, "{}");
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionService.getObjectDefinition(objectDefinitionId);
 
-		if ((objectDefinition == null) || !objectDefinition.isApproved()) {
+		if (!objectDefinition.isApproved()) {
 			return null;
 		}
 
@@ -98,27 +96,12 @@ public class ResetTranslationDisplayPageStrutsAction implements StrutsAction {
 		}
 	}
 
-	private void _write(
-			HttpServletResponse httpServletResponse, JSONObject jsonObject,
-			int status)
-		throws Exception {
-
-		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
-		httpServletResponse.setStatus(status);
-
-		ServletResponseUtil.write(
-			httpServletResponse, JSONUtil.toString(jsonObject));
-	}
-
 	private static final String
 		_TRANSLATION_LAYOUT_PAGE_TEMPLATE_ENTRY_KEY_PREFIX =
 			"LFR_CMS_TRANSLATION_";
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private LayoutPageTemplateEntryLocalService

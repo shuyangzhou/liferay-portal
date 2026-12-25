@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.kernel.workflow.DefaultWorkflowNode;
 import com.liferay.portal.kernel.workflow.WorkflowInstance;
 import com.liferay.portal.kernel.workflow.WorkflowNode;
 import com.liferay.portal.workflow.web.internal.display.context.helper.WorkflowInstanceRequestHelper;
@@ -66,11 +65,8 @@ public abstract class BaseWorkflowInstanceDisplayContext {
 		StringBundler sb = new StringBundler(2 * currentWorkflowNodes.size());
 
 		for (WorkflowNode currentWorkflowNode : currentWorkflowNodes) {
-			DefaultWorkflowNode defaultWorkflowNode =
-				(DefaultWorkflowNode)currentWorkflowNode;
-
 			sb.append(
-				defaultWorkflowNode.getLabel(
+				currentWorkflowNode.getLabel(
 					workflowInstanceRequestHelper.getLocale()));
 
 			sb.append(StringPool.COMMA_AND_SPACE);

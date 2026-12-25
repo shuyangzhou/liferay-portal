@@ -18,9 +18,7 @@ import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
 import com.liferay.asset.publisher.constants.AssetPublisherWebKeys;
 import com.liferay.asset.publisher.util.AssetEntryResult;
 import com.liferay.asset.publisher.util.AssetPublisherHelper;
-import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherSelectionStyleConfigurationUtil;
 import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherWebConfiguration;
-import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.asset.publisher.web.internal.display.context.AssetPublisherDisplayContext;
 import com.liferay.asset.publisher.web.internal.helper.AssetPublisherWebHelper;
 import com.liferay.asset.publisher.web.internal.util.AssetPublisherCustomizerRegistry;
@@ -427,8 +425,9 @@ public class AssetPublisherPortlet extends MVCPortlet {
 	}
 
 	private List<AssetEntry> _getAssetEntries(
-			PortletRequest portletRequest,
-			PortletPreferences portletPreferences)
+			AssetPublisherDisplayContext assetPublisherDisplayContext,
+			PortletPreferences portletPreferences,
+			PortletRequest portletRequest)
 		throws Exception {
 
 		List<AssetEntry> assetEntries = new ArrayList<>();
@@ -437,10 +436,6 @@ public class AssetPublisherPortlet extends MVCPortlet {
 			WebKeys.THEME_DISPLAY);
 
 		SearchContainer<AssetEntry> searchContainer = new SearchContainer();
-
-		AssetPublisherDisplayContext assetPublisherDisplayContext =
-			(AssetPublisherDisplayContext)portletRequest.getAttribute(
-				AssetPublisherWebKeys.ASSET_PUBLISHER_DISPLAY_CONTEXT);
 
 		searchContainer.setDelta(assetPublisherDisplayContext.getRSSDelta());
 
@@ -727,8 +722,7 @@ public class AssetPublisherPortlet extends MVCPortlet {
 		try (OutputStream outputStream =
 				resourceResponse.getPortletOutputStream()) {
 
-			resourceRequest.setAttribute(
-				AssetPublisherWebKeys.ASSET_PUBLISHER_DISPLAY_CONTEXT,
+			AssetPublisherDisplayContext assetPublisherDisplayContext =
 				new AssetPublisherDisplayContext(
 					assetHelper, assetListAssetEntryProvider,
 					assetListEntrySegmentsEntryRelLocalService,
@@ -739,37 +733,27 @@ public class AssetPublisherPortlet extends MVCPortlet {
 					assetPublisherHelper, assetPublisherWebConfiguration,
 					assetPublisherWebHelper, infoItemServiceRegistry,
 					itemSelector, portal, resourceRequest, resourceResponse,
-					resourceRequest.getPreferences(), requestContextMapper,
-					segmentsEntryRetriever));
+					portletPreferences, requestContextMapper,
+					segmentsEntryRetriever);
 
-			portletPreferences = resourceRequest.getPreferences();
-
-			String selectionStyle = portletPreferences.getValue(
-				"selectionStyle",
-				AssetPublisherSelectionStyleConfigurationUtil.
-					defaultSelectionStyle());
-
-			if (!selectionStyle.equals(
-					AssetPublisherSelectionStyleConstants.TYPE_DYNAMIC)) {
-
+			if (!assetPublisherDisplayContext.isSelectionStyleDynamic()) {
 				outputStream.write(new byte[0]);
 
 				return;
 			}
 
-			String rssFeedType = portletPreferences.getValue(
-				"rssFeedType", RSSUtil.FEED_TYPE_DEFAULT);
+			String rssFeedType = assetPublisherDisplayContext.getRSSFeedType();
 
 			String rss = _exportToRSS(
 				resourceRequest, resourceResponse,
-				portletPreferences.getValue("rssName", null),
+				assetPublisherDisplayContext.getRSSName(),
 				RSSUtil.getFeedTypeFormat(rssFeedType),
 				RSSUtil.getFeedTypeVersion(rssFeedType),
-				portletPreferences.getValue(
-					"rssDisplayStyle", RSSUtil.DISPLAY_STYLE_ABSTRACT),
-				portletPreferences.getValue(
-					"assetLinkBehavior", "showFullContent"),
-				_getAssetEntries(resourceRequest, portletPreferences));
+				assetPublisherDisplayContext.getRSSDisplayStyle(),
+				assetPublisherDisplayContext.getAssetLinkBehavior(),
+				_getAssetEntries(
+					assetPublisherDisplayContext, portletPreferences,
+					resourceRequest));
 
 			outputStream.write(rss.getBytes(StandardCharsets.UTF_8));
 		}

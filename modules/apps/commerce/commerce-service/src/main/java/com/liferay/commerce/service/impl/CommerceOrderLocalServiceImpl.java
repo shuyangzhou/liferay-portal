@@ -512,7 +512,7 @@ public class CommerceOrderLocalServiceImpl
 			commerceOrder = commerceOrderLocalService.updateCommerceOrder(
 				externalReferenceCode, commerceOrder.getCommerceOrderId(),
 				billingAddressId, commerceShippingMethodId, shippingAddressId,
-				advanceStatus, commercePaymentMethodKey, null,
+				advanceStatus, commercePaymentMethodKey, name,
 				purchaseOrderNumber, shippingAmount, shippingOptionName,
 				shippingWithTaxAmount, subtotal, subtotalWithTaxAmount,
 				taxAmount, total, commerceOrder.getTotalDiscountAmount(),
@@ -3523,7 +3523,8 @@ public class CommerceOrderLocalServiceImpl
 			}
 
 			commerceOrderLocalService.updateCommerceOrder(
-				null, commerceOrder.getCommerceOrderId(), billingAddressId,
+				commerceOrder.getExternalReferenceCode(),
+				commerceOrder.getCommerceOrderId(), billingAddressId,
 				commerceShippingMethodId, shippingAddressId,
 				commerceOrder.getAdvanceStatus(),
 				commerceOrder.getCommercePaymentMethodKey(), null,

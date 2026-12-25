@@ -12,7 +12,6 @@ import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.learn.LearnMessageUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -68,8 +67,7 @@ public class AddSpaceMembersFragmentRenderer
 			assetLibraryId);
 
 		if (depotEntry != null) {
-			Group group = _groupLocalService.fetchGroup(
-				depotEntry.getGroupId());
+			Group group = groupLocalService.fetchGroup(depotEntry.getGroupId());
 
 			assetLibraryName = group.getDescriptiveName(
 				themeDisplay.getLocale());
@@ -97,8 +95,5 @@ public class AddSpaceMembersFragmentRenderer
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
 
 }

@@ -10,7 +10,6 @@ import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryService;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupService;
@@ -45,7 +44,7 @@ public class ViewSpaceSitesSummaryJSPSectionFragmentRenderer
 		return new ViewSpaceSitesSummarySectionDisplayContext(
 			_depotEntryGroupRelLocalService, _depotEntryModelResourcePermission,
 			_depotEntryService, group.getExternalReferenceCode(), groupId,
-			httpServletRequest, _language);
+			httpServletRequest, language);
 	}
 
 	@Override
@@ -70,8 +69,5 @@ public class ViewSpaceSitesSummaryJSPSectionFragmentRenderer
 
 	@Reference
 	private GroupService _groupService;
-
-	@Reference
-	private Language _language;
 
 }

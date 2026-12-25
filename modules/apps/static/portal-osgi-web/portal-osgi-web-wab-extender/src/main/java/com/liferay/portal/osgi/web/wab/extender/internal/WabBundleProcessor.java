@@ -120,7 +120,7 @@ public class WabBundleProcessor {
 		}
 	}
 
-	public void init(Dictionary<String, Object> properties) throws Exception {
+	public void init() throws Exception {
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
 				_bundleClassLoader)) {
 

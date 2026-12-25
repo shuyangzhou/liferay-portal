@@ -44,24 +44,19 @@ public class EditCategoryDisplayContext {
 	}
 
 	public String getBackURL() throws PortalException {
-		if (getParentCategoryId() == 0) {
-			return HttpComponentsUtil.addParameter(
-				_portal.getLayoutFullURL(
-					_layoutLocalService.getLayoutByFriendlyURL(
-						_themeDisplay.getScopeGroupId(), false,
-						"/categorization/view-categories"),
-					_themeDisplay),
-				"vocabularyId", getVocabularyId());
+		String url = _portal.getLayoutFullURL(
+			_layoutLocalService.getLayoutByFriendlyURL(
+				_themeDisplay.getScopeGroupId(), false,
+				"/categorization/view-categories"),
+			_themeDisplay);
+
+		if (getParentCategoryId() != 0) {
+			url = HttpComponentsUtil.addParameter(
+				url, "categoryId", getParentCategoryId());
 		}
 
-		return HttpComponentsUtil.addParameters(
-			_portal.getLayoutFullURL(
-				_layoutLocalService.getLayoutByFriendlyURL(
-					_themeDisplay.getScopeGroupId(), false,
-					"/categorization/view-categories"),
-				_themeDisplay),
-			"categoryId", getParentCategoryId(), "vocabularyId",
-			getVocabularyId());
+		return HttpComponentsUtil.addParameter(
+			url, "vocabularyId", getVocabularyId());
 	}
 
 	public String getCategoryByCategoryIdAPIURL() {

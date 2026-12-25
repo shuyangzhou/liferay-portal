@@ -8,6 +8,7 @@ package com.liferay.portal.workflow.kaleo.runtime.internal.notification.recipien
 import com.liferay.depot.constants.DepotRolesConstants;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -36,6 +37,7 @@ import com.liferay.portal.workflow.kaleo.runtime.notification.recipient.Notifica
 import com.liferay.portal.workflow.kaleo.runtime.util.validator.GroupAwareRoleValidator;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -149,36 +151,25 @@ public class RoleNotificationRecipientBuilder
 	private List<Long> _getAncestorGroupIds(Group group, Role role)
 		throws Exception {
 
-		List<Long> groupIds = new ArrayList<>();
-
-		for (Group ancestorGroup : group.getAncestors()) {
-			if (!_isValidGroup(group, role)) {
-				continue;
-			}
-
-			groupIds.add(ancestorGroup.getGroupId());
+		if (!_isValidGroup(group, role)) {
+			return Collections.emptyList();
 		}
 
-		return groupIds;
+		return TransformUtil.transform(group.getAncestors(), Group::getGroupId);
 	}
 
 	private List<Long> _getAncestorOrganizationGroupIds(Group group, Role role)
 		throws Exception {
 
-		List<Long> groupIds = new ArrayList<>();
+		if (!_isValidGroup(group, role)) {
+			return Collections.emptyList();
+		}
 
 		Organization organization = organizationLocalService.getOrganization(
 			group.getOrganizationId());
 
-		for (Organization ancestorOrganization : organization.getAncestors()) {
-			if (!_isValidGroup(group, role)) {
-				continue;
-			}
-
-			groupIds.add(ancestorOrganization.getGroupId());
-		}
-
-		return groupIds;
+		return TransformUtil.transform(
+			organization.getAncestors(), Organization::getGroupId);
 	}
 
 	private List<Long> _getGroupIds(long groupId, Role role) throws Exception {

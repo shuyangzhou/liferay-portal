@@ -7,6 +7,7 @@ package com.liferay.commerce.shipment.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.CommerceShipmentItemQuantityException;
+import com.liferay.commerce.exception.CommerceShipmentStatusException;
 import com.liferay.commerce.exception.DuplicateCommerceShipmentItemException;
 import com.liferay.commerce.exception.DuplicateCommerceShipmentItemExternalReferenceCodeException;
 import com.liferay.commerce.exception.NoSuchShipmentException;
@@ -38,6 +39,9 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -83,28 +87,32 @@ public class EditCommerceShipmentItemMVCActionCommand
 			}
 			else if (cmd.equals(Constants.UPDATE)) {
 				try {
-					_updateCommerceShipmentItem(actionRequest);
+					TransactionInvokerUtil.invoke(
+						_transactionConfig,
+						() -> _updateCommerceShipmentItem(actionRequest));
 				}
-				catch (Exception exception) {
-					if (exception instanceof
+				catch (Throwable throwable) {
+					if (throwable instanceof
 							DuplicateCommerceShipmentItemExternalReferenceCodeException ||
-						exception instanceof PrincipalException) {
+						throwable instanceof PrincipalException) {
 
-						SessionErrors.add(actionRequest, exception.getClass());
+						SessionErrors.add(actionRequest, throwable.getClass());
 
 						actionResponse.setRenderParameter(
 							"mvcPath", "/error.jsp");
 					}
-					else if (exception instanceof
+					else if (throwable instanceof
 								CommerceShipmentItemQuantityException ||
-							 exception instanceof
+							 throwable instanceof
+								 CommerceShipmentStatusException ||
+							 throwable instanceof
 								 DuplicateCommerceShipmentItemException ||
-							 exception instanceof NoSuchShipmentException) {
+							 throwable instanceof NoSuchShipmentException) {
 
 						hideDefaultErrorMessage(actionRequest);
 						hideDefaultSuccessMessage(actionRequest);
 
-						SessionErrors.add(actionRequest, exception.getClass());
+						SessionErrors.add(actionRequest, throwable.getClass());
 
 						String redirect = ParamUtil.getString(
 							actionRequest, "redirect");
@@ -112,7 +120,9 @@ public class EditCommerceShipmentItemMVCActionCommand
 						sendRedirect(actionRequest, actionResponse, redirect);
 					}
 					else {
-						_log.error(exception);
+						_log.error(throwable);
+
+						SessionErrors.add(actionRequest, throwable.getClass());
 
 						String redirect = ParamUtil.getString(
 							actionRequest, "redirect");
@@ -238,7 +248,7 @@ public class EditCommerceShipmentItemMVCActionCommand
 
 		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
 
-		CommerceShipmentItem initialCommerceShipmentItem =
+		CommerceShipmentItem unassignedCommerceShipmentItem =
 			_commerceShipmentItemService.fetchCommerceShipmentItem(
 				commerceShipmentId, commerceOrderItemId, 0);
 
@@ -274,16 +284,18 @@ public class EditCommerceShipmentItemMVCActionCommand
 				actionRequest, CommerceShipmentItem.class.getName(),
 				commerceInventoryWarehouseId + "_quantity");
 
-			if ((initialCommerceShipmentItem != null) &&
+			if ((commerceShipmentItem == null) &&
+				(unassignedCommerceShipmentItem != null) &&
 				BigDecimalUtil.gt(quantity, BigDecimal.ZERO)) {
 
 				commerceShipmentItem =
 					_commerceShipmentItemService.updateCommerceShipmentItem(
 						commerceShipmentId,
-						initialCommerceShipmentItem.getCommerceShipmentItemId(),
+						unassignedCommerceShipmentItem.
+							getCommerceShipmentItemId(),
 						commerceInventoryWarehouseId, quantity, true);
 
-				initialCommerceShipmentItem = null;
+				unassignedCommerceShipmentItem = null;
 			}
 			else if ((commerceShipmentItem == null) &&
 					 BigDecimalUtil.gt(quantity, BigDecimal.ZERO)) {
@@ -303,8 +315,10 @@ public class EditCommerceShipmentItemMVCActionCommand
 						commerceShipmentItem.getCommerceShipmentItemId(),
 						commerceInventoryWarehouseId, quantity, true);
 
-				if (BigDecimalUtil.eq(quantity, BigDecimal.ZERO)) {
-					commerceShipmentItem =
+				if ((unassignedCommerceShipmentItem == null) &&
+					BigDecimalUtil.eq(quantity, BigDecimal.ZERO)) {
+
+					unassignedCommerceShipmentItem =
 						_commerceShipmentItemService.updateCommerceShipmentItem(
 							commerceShipmentId,
 							commerceShipmentItem.getCommerceShipmentItemId(), 0,
@@ -325,6 +339,10 @@ public class EditCommerceShipmentItemMVCActionCommand
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditCommerceShipmentItemMVCActionCommand.class);
+
+	private static final TransactionConfig _transactionConfig =
+		TransactionConfig.Factory.create(
+			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;

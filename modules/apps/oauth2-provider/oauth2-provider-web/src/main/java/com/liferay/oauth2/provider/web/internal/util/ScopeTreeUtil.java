@@ -16,8 +16,6 @@ import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -25,14 +23,6 @@ import java.util.Set;
  * @author Marta Medio
  */
 public class ScopeTreeUtil {
-
-	public static Tree.Node<String> getScopeAliasTreeNode(
-		List<String> scopeAliasesList,
-		ScopeMatcherFactory scopeMatcherFactory) {
-
-		return getScopeAliasTreeNode(
-			new HashSet<>(scopeAliasesList), scopeMatcherFactory);
-	}
 
 	public static Tree.Node<String> getScopeAliasTreeNode(
 		Set<String> scopeAliases, ScopeMatcherFactory scopeMatcherFactory) {

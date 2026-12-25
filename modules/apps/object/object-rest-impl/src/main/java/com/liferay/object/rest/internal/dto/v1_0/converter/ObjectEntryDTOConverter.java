@@ -43,7 +43,6 @@ import com.liferay.object.rest.dto.v1_0.SubscribedObjectEntryFolderBrief;
 import com.liferay.object.rest.dto.v1_0.SystemProperties;
 import com.liferay.object.rest.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.object.rest.dto.v1_0.Version;
-import com.liferay.object.rest.dto.v1_0.util.ListEntryUtil;
 import com.liferay.object.rest.internal.dto.v1_0.util.TaxonomyCategoryBriefUtil;
 import com.liferay.object.rest.internal.loader.AssetCategorizationLoader;
 import com.liferay.object.rest.internal.loader.FriendlyURLEntryUrlTitlesLoader;
@@ -195,17 +194,16 @@ public class ObjectEntryDTOConverter
 
 		if (objectEntry.getStatus() == null) {
 			objectEntry.setStatus(
-				() -> {
-					User user = dtoConverterContext.getUser();
-
-					return _toStatus(
-						user.getLocale(), WorkflowConstants.STATUS_APPROVED);
-				});
+				() -> _toStatus(
+					dtoConverterContext.getLocale(),
+					WorkflowConstants.STATUS_APPROVED));
 		}
 
 		List<ObjectField> objectFields =
 			_objectFieldLocalService.getObjectFields(
 				objectDefinition.getObjectDefinitionId());
+
+		Map<String, Object> properties = objectEntry.getProperties();
 
 		for (ObjectField objectField : objectFields) {
 			if (!objectField.compareBusinessType(
@@ -214,19 +212,20 @@ public class ObjectEntryDTOConverter
 				continue;
 			}
 
-			Map<String, Object> properties = objectEntry.getProperties();
+			Object value = properties.get(objectField.getName());
 
-			Map<String, String> map = (Map<String, String>)properties.get(
-				objectField.getName());
+			if (value == null) {
+				continue;
+			}
 
 			properties.put(
 				objectField.getName(),
-				ListEntryUtil.toListEntry(
-					dtoConverterContext, map.get("key"),
-					objectField.getListTypeDefinitionId()));
-
-			objectEntry.setProperties(() -> properties);
+				_getValue(
+					dtoConverterContext, objectDefinition, null, objectField,
+					(Serializable)value));
 		}
+
+		objectEntry.setProperties(() -> properties);
 
 		return objectEntry;
 	}

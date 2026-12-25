@@ -147,6 +147,10 @@ public class BlogsEntryActionDropdownItemsProvider {
 		Group group, String portletId, String className, String uuid) {
 
 		try {
+			if (!_isShowPublishMenuItem(group, portletId)) {
+				return false;
+			}
+
 			StagedModelDataHandler<?> stagedModelDataHandler =
 				StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
 					className);
@@ -170,7 +174,7 @@ public class BlogsEntryActionDropdownItemsProvider {
 				}
 			}
 
-			return _isShowPublishMenuItem(group, portletId);
+			return true;
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

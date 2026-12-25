@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
@@ -31,9 +30,8 @@ import jakarta.portlet.ActionRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -49,9 +47,7 @@ public class ViewHomeWorkflowTasksDisplayContext {
 		_httpServletRequest = httpServletRequest;
 		_jsonFactory = jsonFactory;
 		_objectDefinitionResourceFactory = objectDefinitionResourceFactory;
-
-		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
+		_themeDisplay = themeDisplay;
 	}
 
 	public Map<String, Object> getReactData() throws Exception {
@@ -135,10 +131,8 @@ public class ViewHomeWorkflowTasksDisplayContext {
 		return _jsonFactory.createJSONObject(objectDefinition.toString());
 	}
 
-	private List<ObjectDefinition> _getObjectDefinitions() throws Exception {
-		if (_objectDefinitions != null) {
-			return _objectDefinitions;
-		}
+	private Collection<ObjectDefinition> _getObjectDefinitions()
+		throws Exception {
 
 		ObjectDefinitionResource.Builder builder =
 			_objectDefinitionResourceFactory.create();
@@ -165,21 +159,13 @@ public class ViewHomeWorkflowTasksDisplayContext {
 					Collections.emptyMap()),
 				Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS), null);
 
-		_objectDefinitions = new ArrayList<>(page.getItems());
-
-		return _objectDefinitions;
+		return page.getItems();
 	}
 
 	private JSONArray _getObjectDefinitionsJSONArray() throws Exception {
-		List<ObjectDefinition> objectDefinitions = _getObjectDefinitions();
-
-		if (objectDefinitions == null) {
-			return null;
-		}
-
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
-		for (ObjectDefinition objectDefinition : objectDefinitions) {
+		for (ObjectDefinition objectDefinition : _getObjectDefinitions()) {
 			JSONObject objectDefinitionJSONObject =
 				_getObjectDefinitionJSONObject(objectDefinition);
 
@@ -197,7 +183,6 @@ public class ViewHomeWorkflowTasksDisplayContext {
 	private final JSONFactory _jsonFactory;
 	private final ObjectDefinitionResource.Factory
 		_objectDefinitionResourceFactory;
-	private List<ObjectDefinition> _objectDefinitions;
 	private final ThemeDisplay _themeDisplay;
 
 }

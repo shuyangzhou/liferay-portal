@@ -29,14 +29,14 @@ public class CMSAssetVocabularyServiceWrapper
 	public List<AssetVocabulary> getGroupVocabularies(
 		long[] groupIds, int[] visibilityTypes) {
 
+		List<AssetVocabulary> assetVocabularies = super.getGroupVocabularies(
+			groupIds, visibilityTypes);
+
 		long companyId = CMSAssetVocabularyUtil.getCompanyId(groupIds);
 
 		if (companyId == CompanyConstants.SYSTEM) {
-			return super.getGroupVocabularies(groupIds, visibilityTypes);
+			return assetVocabularies;
 		}
-
-		List<AssetVocabulary> assetVocabularies = super.getGroupVocabularies(
-			groupIds, visibilityTypes);
 
 		List<AssetVocabulary> cmsAssetVocabularies = ListUtil.filter(
 			CMSAssetVocabularyUtil.getCMSAssetVocabularies(groupIds),

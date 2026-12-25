@@ -65,6 +65,19 @@ public class DefaultExportImportBackgroundTaskStatusMessageTranslator
 			"previousPortletsModelAdditionCountersTotal", 0L);
 	}
 
+	protected long getAllModelAdditionCountersTotal(
+		BackgroundTaskStatus backgroundTaskStatus) {
+
+		long allModelAdditionCountersTotal = GetterUtil.getLong(
+			backgroundTaskStatus.getAttribute("allModelAdditionCountersTotal"));
+		long currentModelAdditionCountersTotal = GetterUtil.getLong(
+			backgroundTaskStatus.getAttribute(
+				"currentModelAdditionCountersTotal"));
+
+		return allModelAdditionCountersTotal +
+			currentModelAdditionCountersTotal;
+	}
+
 	protected synchronized void translateLayoutMessage(
 		BackgroundTaskStatus backgroundTaskStatus, Message message) {
 

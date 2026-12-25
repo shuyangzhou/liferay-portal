@@ -15,7 +15,6 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.http.HttpSessionAttributeListener;
-import jakarta.servlet.http.HttpSessionBindingListener;
 import jakarta.servlet.http.HttpSessionListener;
 
 import java.lang.reflect.InvocationHandler;
@@ -77,7 +76,6 @@ public class EventListenerRegistration
 			super.destroy();
 
 			if (_classes.contains(HttpSessionAttributeListener.class) ||
-				_classes.contains(HttpSessionBindingListener.class) ||
 				_classes.contains(HttpSessionListener.class)) {
 
 				Map<String, HttpSessionWrapper> activeSessions =
@@ -119,10 +117,6 @@ public class EventListenerRegistration
 	@Override
 	public EventListener getService() {
 		return _eventListenerProxy;
-	}
-
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override

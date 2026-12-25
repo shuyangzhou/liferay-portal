@@ -32,7 +32,8 @@ import org.osgi.service.component.annotations.Reference;
 		"jakarta.portlet.name=" + BlogsPortletKeys.BLOGS,
 		"jakarta.portlet.name=" + BlogsPortletKeys.BLOGS_ADMIN,
 		"mvc.command.name=/", "mvc.command.name=/blogs/search",
-		"mvc.command.name=/blogs/view"
+		"mvc.command.name=/blogs/view",
+		"mvc.command.name=/blogs/view_not_published_entries"
 	},
 	service = MVCRenderCommand.class
 )

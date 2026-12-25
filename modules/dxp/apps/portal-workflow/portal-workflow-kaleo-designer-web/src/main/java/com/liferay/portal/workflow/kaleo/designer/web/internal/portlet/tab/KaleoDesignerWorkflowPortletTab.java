@@ -63,8 +63,6 @@ public class KaleoDesignerWorkflowPortletTab extends BaseWorkflowPortletTab {
 
 			try {
 				_setKaleoDefinitionVersionRenderRequestAttribute(renderRequest);
-
-				_setKaleoDesignerServletContextRequestAttribute(renderRequest);
 			}
 			catch (Exception exception) {
 				_log.error(exception);
@@ -119,13 +117,6 @@ public class KaleoDesignerWorkflowPortletTab extends BaseWorkflowPortletTab {
 		renderRequest.setAttribute(
 			KaleoDesignerWebKeys.KALEO_DRAFT_DEFINITION,
 			kaleoDefinitionVersion);
-	}
-
-	private void _setKaleoDesignerServletContextRequestAttribute(
-		RenderRequest renderRequest) {
-
-		renderRequest.setAttribute(
-			"portletTabServletContext", getServletContext());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

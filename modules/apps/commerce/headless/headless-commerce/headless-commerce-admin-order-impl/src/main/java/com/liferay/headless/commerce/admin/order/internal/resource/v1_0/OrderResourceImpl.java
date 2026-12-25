@@ -419,6 +419,18 @@ public class OrderResourceImpl
 			_commerceAddressService.getCommerceAddress(shippingAddressId);
 		}
 
+		int orderStatus = CommerceOrderConstants.ORDER_STATUS_PENDING;
+		int paymentStatus = CommerceOrderPaymentConstants.STATUS_PENDING;
+
+		CommerceOrder existingCommerceOrder =
+			_commerceOrderService.fetchCommerceOrderByExternalReferenceCode(
+				externalReferenceCode, contextCompany.getCompanyId());
+
+		if (existingCommerceOrder != null) {
+			orderStatus = existingCommerceOrder.getOrderStatus();
+			paymentStatus = existingCommerceOrder.getPaymentStatus();
+		}
+
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
 			commerceChannel.getGroupId());
 
@@ -429,13 +441,9 @@ public class OrderResourceImpl
 				commerceCurrency.getCode(), _getCommerceOrderTypeId(order),
 				commerceShippingMethodId, shippingAddressId,
 				order.getAdvanceStatus(), order.getPaymentMethod(),
-				GetterUtil.getString(order.getName()),
-				GetterUtil.getInteger(
-					order.getOrderStatus(),
-					CommerceOrderConstants.ORDER_STATUS_PENDING),
-				GetterUtil.getInteger(
-					order.getPaymentStatus(),
-					CommerceOrderPaymentConstants.STATUS_PENDING),
+				order.getName(),
+				GetterUtil.getInteger(order.getOrderStatus(), orderStatus),
+				GetterUtil.getInteger(order.getPaymentStatus(), paymentStatus),
 				order.getPurchaseOrderNumber(), order.getShippingAmount(),
 				order.getShippingOption(), order.getShippingWithTaxAmount(),
 				order.getSubtotal(), order.getSubtotalWithTaxAmount(),

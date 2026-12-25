@@ -69,6 +69,10 @@ public class ChangesetTaglibDisplayContext {
 		Group group, String portletId, String className, String uuid) {
 
 		try {
+			if (!isShowPublishMenuItem(group, portletId)) {
+				return false;
+			}
+
 			StagedModelDataHandler<?> stagedModelDataHandler =
 				StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
 					className);
@@ -92,7 +96,7 @@ public class ChangesetTaglibDisplayContext {
 				}
 			}
 
-			return isShowPublishMenuItem(group, portletId);
+			return true;
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

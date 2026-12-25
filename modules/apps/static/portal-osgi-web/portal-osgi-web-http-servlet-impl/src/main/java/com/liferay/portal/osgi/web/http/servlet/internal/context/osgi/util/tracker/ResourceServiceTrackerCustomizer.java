@@ -40,8 +40,7 @@ import org.osgi.service.http.whiteboard.HttpWhiteboardConstants;
  * @author Dante Wang
  */
 public class ResourceServiceTrackerCustomizer
-	extends BaseServiceTrackerCustomizer
-		<Object, ResourceRegistration, AtomicReference<ResourceRegistration>> {
+	extends BaseServiceTrackerCustomizer<Object, ResourceRegistration> {
 
 	public ResourceServiceTrackerCustomizer(
 		BundleContext bundleContext,
@@ -92,7 +91,8 @@ public class ResourceServiceTrackerCustomizer
 	}
 
 	private ResourceRegistration _addResourceRegistration(
-		ServiceReference<?> serviceReference) {
+			ServiceReference<?> serviceReference)
+		throws ServletException {
 
 		liferayContextController.checkShutdown();
 
@@ -146,22 +146,13 @@ public class ResourceServiceTrackerCustomizer
 					serviceReference.getProperty(Constants.SERVICE_RANKING))),
 			servletContextHelper);
 
-		try {
-			resourceRegistration.init(
-				new ServletConfigImpl(
-					new HashMap<>(),
-					new ServletContextWrapper(
-						bundle, liferayContextController, servletContextHelper,
-						servletContextHelperDataContext),
-					resourceRegistration.getName()));
-		}
-		catch (ServletException servletException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(servletException);
-			}
-
-			return null;
-		}
+		resourceRegistration.init(
+			new ServletConfigImpl(
+				new HashMap<>(),
+				new ServletContextWrapper(
+					bundle, liferayContextController, servletContextHelper,
+					servletContextHelperDataContext),
+				resourceRegistration.getName()));
 
 		Set<EndpointRegistration<?>> endpointRegistrations =
 			liferayContextController.getEndpointRegistrations();

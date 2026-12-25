@@ -49,6 +49,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serializable;
 
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -322,9 +325,23 @@ public class DocumentConversionImpl implements DocumentConversion {
 						inputStream, inputDocumentFormat,
 						unsyncByteArrayOutputStream, outputDocumentFormat);
 
-					FileUtil.write(
-						file, unsyncByteArrayOutputStream.unsafeGetByteArray(),
-						0, unsyncByteArrayOutputStream.size());
+					File tempFile = new File(
+						file.getPath() + StringPool.PERIOD +
+							PortalUUIDUtil.generate());
+
+					try {
+						FileUtil.write(
+							tempFile,
+							unsyncByteArrayOutputStream.unsafeGetByteArray(), 0,
+							unsyncByteArrayOutputStream.size());
+
+						Files.move(
+							tempFile.toPath(), file.toPath(),
+							StandardCopyOption.ATOMIC_MOVE);
+					}
+					finally {
+						FileUtil.delete(tempFile);
+					}
 
 					if (_log.isInfoEnabled()) {
 						_log.info(

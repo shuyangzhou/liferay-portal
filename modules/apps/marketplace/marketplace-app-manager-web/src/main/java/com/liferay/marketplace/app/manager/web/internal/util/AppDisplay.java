@@ -32,8 +32,6 @@ public interface AppDisplay extends Comparable<AppDisplay> {
 
 	public String getDisplayURL(MimeResponse mimeResponse);
 
-	public String getIconURL(HttpServletRequest httpServletRequest);
-
 	public int getState();
 
 	public String getStoreURL(HttpServletRequest httpServletRequest);

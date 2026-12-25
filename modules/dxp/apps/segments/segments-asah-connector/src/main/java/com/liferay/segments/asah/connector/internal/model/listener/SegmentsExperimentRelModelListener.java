@@ -59,10 +59,6 @@ public class SegmentsExperimentRelModelListener
 	public void onAfterRemove(SegmentsExperimentRel segmentsExperimentRel)
 		throws ModelListenerException {
 
-		if (segmentsExperimentRel == null) {
-			return;
-		}
-
 		try {
 			SegmentsExperiment segmentsExperiment =
 				_segmentsExperimentLocalService.fetchSegmentsExperiment(

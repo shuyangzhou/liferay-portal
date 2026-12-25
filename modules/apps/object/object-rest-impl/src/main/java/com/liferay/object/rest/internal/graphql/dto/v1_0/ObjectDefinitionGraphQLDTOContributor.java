@@ -37,7 +37,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.aggregation.Aggregation;
@@ -68,8 +67,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * @author Javier de Arcos
@@ -145,15 +142,11 @@ public class ObjectDefinitionGraphQLDTOContributor
 
 				String objectFieldName = objectField.getName();
 
-				String relationshipIdName =
+				String relationshipName =
 					objectFieldName.split(StringPool.UNDERLINE)[1];
 
 				graphQLDTOProperties.add(
-					GraphQLDTOProperty.of(relationshipIdName, Long.class));
-
-				String relationshipName = StringUtil.replaceLast(
-					relationshipIdName, "Id", "");
-
+					GraphQLDTOProperty.of(relationshipName, Long.class));
 				relationshipGraphQLDTOProperties.add(
 					GraphQLDTOProperty.of(relationshipName, Map.class));
 			}
@@ -207,8 +200,9 @@ public class ObjectDefinitionGraphQLDTOContributor
 			StringUtil.removeSubstring(
 				objectDefinition.getPKObjectFieldName(), "c_"),
 			objectDefinition, objectDefinitionLocalService, objectEntryManager,
-			objectRelationshipLocalService, objectScopeProvider,
-			relationshipGraphQLDTOProperties, objectDefinition.getShortName(),
+			objectFieldLocalService, objectRelationshipLocalService,
+			objectScopeProvider, relationshipGraphQLDTOProperties,
+			objectDefinition.getShortName(),
 			systemObjectDefinitionManagerRegistry, objectDefinition.getName());
 	}
 
@@ -316,12 +310,13 @@ public class ObjectDefinitionGraphQLDTOContributor
 		ObjectEntry objectEntry = defaultObjectEntryManager.getObjectEntry(
 			dtoConverterContext, _cloneObjectDefinition(), id);
 
-		Map<String, Object> properties = objectEntry.getProperties();
+		ObjectRelationship objectRelationship =
+			_objectRelationshipLocalService.
+				getObjectRelationshipByObjectDefinitionId(
+					_objectDefinition.getObjectDefinitionId(),
+					relationshipName);
 
-		String objectRelationshipObjectFieldName =
-			_getObjectRelationshipObjectFieldName(properties, relationshipName);
-
-		if (Validator.isNull(objectRelationshipObjectFieldName)) {
+		if (objectRelationship.getObjectFieldId2() == 0) {
 			Page<ObjectEntry> page =
 				defaultObjectEntryManager.getRelatedObjectEntries(
 					dtoConverterContext, id,
@@ -334,18 +329,15 @@ public class ObjectDefinitionGraphQLDTOContributor
 				page.getItems(), itemObjectEntry -> _toMap(itemObjectEntry));
 		}
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.
-				getObjectRelationshipByObjectDefinitionId(
-					_objectDefinition.getObjectDefinitionId(),
-					relationshipName);
-
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.getObjectDefinition(
 				objectRelationship.getObjectDefinitionId1());
 
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship.getObjectFieldId2());
+
 		long relatedObjectEntryId = MapUtil.getLong(
-			properties, objectRelationshipObjectFieldName);
+			objectEntry.getProperties(), objectField.getName());
 
 		if (objectDefinition.isUnmodifiableSystemObject()) {
 			SystemObjectDefinitionManager systemObjectDefinitionManager =
@@ -361,7 +353,7 @@ public class ObjectDefinitionGraphQLDTOContributor
 		return (T)_toMap(
 			defaultObjectEntryManager.fetchObjectEntry(
 				dtoConverterContext, objectDefinition, relatedObjectEntryId),
-			objectRelationshipObjectFieldName);
+			objectField.getName());
 	}
 
 	@Override
@@ -435,6 +427,7 @@ public class ObjectDefinitionGraphQLDTOContributor
 		ObjectDefinition objectDefinition,
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectEntryManager objectEntryManager,
+		ObjectFieldLocalService objectFieldLocalService,
 		ObjectRelationshipLocalService objectRelationshipLocalService,
 		ObjectScopeProvider objectScopeProvider,
 		List<GraphQLDTOProperty> relationshipGraphQLDTOProperties,
@@ -451,6 +444,7 @@ public class ObjectDefinitionGraphQLDTOContributor
 		_objectDefinition = objectDefinition;
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectEntryManager = objectEntryManager;
+		_objectFieldLocalService = objectFieldLocalService;
 		_objectRelationshipLocalService = objectRelationshipLocalService;
 		_objectScopeProvider = objectScopeProvider;
 		_relationshipGraphQLDTOProperties = relationshipGraphQLDTOProperties;
@@ -462,24 +456,6 @@ public class ObjectDefinitionGraphQLDTOContributor
 
 	private ObjectDefinition _cloneObjectDefinition() {
 		return (ObjectDefinition)_objectDefinition.clone();
-	}
-
-	private String _getObjectRelationshipObjectFieldName(
-		Map<String, Object> properties, String relationshipName) {
-
-		for (Map.Entry<String, Object> entry : properties.entrySet()) {
-			Matcher matcher = _relationshipIdNamePattern.matcher(
-				entry.getKey());
-			String key = entry.getKey();
-
-			if (matcher.matches() && key.contains(relationshipName) &&
-				(entry.getValue() instanceof Long)) {
-
-				return key;
-			}
-		}
-
-		return null;
 	}
 
 	private ExtendedEntity _toExtendedEntity(
@@ -614,8 +590,6 @@ public class ObjectDefinitionGraphQLDTOContributor
 				new ObjectValuePair<>(
 					ObjectEntryResourceImpl.class, "putObjectEntry")
 			).build();
-	private static final Pattern _relationshipIdNamePattern = Pattern.compile(
-		"r_.+_.+Id");
 	private static final Map<String, Class<?>> _typedClasses =
 		HashMapBuilder.<String, Class<?>>put(
 			"BigDecimal", BigDecimal.class
@@ -643,6 +617,7 @@ public class ObjectDefinitionGraphQLDTOContributor
 	private final ObjectDefinition _objectDefinition;
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectEntryManager _objectEntryManager;
+	private final ObjectFieldLocalService _objectFieldLocalService;
 	private final ObjectRelationshipLocalService
 		_objectRelationshipLocalService;
 	private final ObjectScopeProvider _objectScopeProvider;

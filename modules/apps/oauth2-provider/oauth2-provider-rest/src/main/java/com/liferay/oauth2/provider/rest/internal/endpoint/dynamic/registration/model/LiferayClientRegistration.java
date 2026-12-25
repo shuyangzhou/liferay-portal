@@ -7,7 +7,10 @@ package com.liferay.oauth2.provider.rest.internal.endpoint.dynamic.registration.
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+
 import java.util.List;
+import java.util.Map;
 
 import org.apache.cxf.rs.security.oauth2.services.ClientRegistration;
 
@@ -121,7 +124,13 @@ public class LiferayClientRegistration extends ClientRegistration {
 	public void setJwks(Object jwks) {
 		this.jwks = jwks;
 
-		super.setProperty("jwks", jwks);
+		if (jwks instanceof Map<?, ?> map) {
+			super.setProperty(
+				"jwks", String.valueOf(JSONFactoryUtil.createJSONObject(map)));
+		}
+		else {
+			super.setProperty("jwks", jwks);
+		}
 	}
 
 	public void setJwksUri(String jwksUri) {

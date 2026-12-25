@@ -765,6 +765,8 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 		double weight = ParamUtil.getDouble(actionRequest, "weight");
 		double width = ParamUtil.getDouble(actionRequest, "width");
 
+		boolean oldPurchasable = true;
+
 		CPDefinition cpDefinition = _cpDefinitionService.getCPDefinition(
 			cpDefinitionId);
 
@@ -787,6 +789,8 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 				shippingExtraPrice, shipSeparately, taxExempt, weight, width);
 		}
 		else {
+			oldPurchasable = cpConfigurationEntry.isPurchasable();
+
 			_cpConfigurationEntryService.updateCPConfigurationEntry(
 				cpConfigurationEntry.getExternalReferenceCode(),
 				cpConfigurationEntry.getCPConfigurationEntryId(),
@@ -798,12 +802,20 @@ public class EditCPDefinitionMVCActionCommand extends BaseMVCActionCommand {
 				shippingExtraPrice, shipSeparately, taxExempt, weight, width);
 		}
 
+		if (purchasable == oldPurchasable) {
+			return;
+		}
+
 		List<CPInstance> cpInstances =
 			_cpInstanceLocalService.getCPDefinitionInstances(
 				cpDefinitionId, WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
 		for (CPInstance cpInstance : cpInstances) {
+			if (cpInstance.isPurchasable() == purchasable) {
+				continue;
+			}
+
 			cpInstance.setPurchasable(purchasable);
 
 			_cpInstanceLocalService.updateCPInstance(cpInstance);

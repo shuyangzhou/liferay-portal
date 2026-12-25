@@ -30,22 +30,14 @@ public class IGDisplayExportImportPortletPreferencesProcessor
 
 	@Override
 	public List<Capability> getExportCapabilities() {
-		List<Capability> exportCapabilities =
-			_dlExportImportPortletPreferencesProcessor.getExportCapabilities();
-
-		exportCapabilities.add(_igDisplayExportCapability);
-
-		return exportCapabilities;
+		return _dlExportImportPortletPreferencesProcessor.
+			getExportCapabilities();
 	}
 
 	@Override
 	public List<Capability> getImportCapabilities() {
-		List<Capability> importCapabilities =
-			_dlExportImportPortletPreferencesProcessor.getImportCapabilities();
-
-		importCapabilities.add(_igDisplayImportCapability);
-
-		return importCapabilities;
+		return _dlExportImportPortletPreferencesProcessor.
+			getImportCapabilities();
 	}
 
 	@Override
@@ -93,11 +85,5 @@ public class IGDisplayExportImportPortletPreferencesProcessor
 	)
 	private ExportImportPortletPreferencesProcessor
 		_dlExportImportPortletPreferencesProcessor;
-
-	@Reference(target = "(name=IGDisplayExportCapability)")
-	private Capability _igDisplayExportCapability;
-
-	@Reference(target = "(name=IGDisplayImportCapability)")
-	private Capability _igDisplayImportCapability;
 
 }

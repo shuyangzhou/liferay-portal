@@ -134,10 +134,9 @@ public class ExportImportServiceConfigurationModelListener
 		}
 	}
 
-	private String _getMessage(String key, Object... arguments) {
+	private String _getMessage(String key) {
 		try {
-			return ResourceBundleUtil.getString(
-				_getResourceBundle(), key, arguments);
+			return ResourceBundleUtil.getString(_getResourceBundle(), key);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

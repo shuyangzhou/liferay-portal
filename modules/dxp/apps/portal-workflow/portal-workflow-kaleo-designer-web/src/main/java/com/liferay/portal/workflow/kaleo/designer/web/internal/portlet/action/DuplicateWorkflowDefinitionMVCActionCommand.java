@@ -77,8 +77,6 @@ public class DuplicateWorkflowDefinitionMVCActionCommand
 				themeDisplay.getCompanyId(), name);
 
 		setRedirectAttribute(actionRequest, kaleoDefinitionVersion);
-
-		sendRedirect(actionRequest, actionResponse);
 	}
 
 	@Override

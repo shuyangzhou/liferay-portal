@@ -11,7 +11,6 @@ import com.liferay.asset.entry.rel.service.AssetEntryAssetCategoryRelLocalServic
 import com.liferay.asset.entry.rel.util.comparator.AssetEntryAssetCategoryRelAssetCategoryIdComparator;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetCategoryLocalServiceWrapper;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -19,12 +18,10 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageBus;
-import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceWrapper;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 
 import java.util.Collections;
 import java.util.List;
@@ -82,6 +79,25 @@ public class AssetEntryAssetCategoryRelAssetCategoryLocalServiceWrapper
 	}
 
 	@Override
+	public AssetCategory moveCategory(
+			long categoryId, long parentCategoryId, long vocabularyId,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		AssetCategory assetCategory = getCategory(categoryId);
+
+		AssetCategory originalAssetCategory =
+			(AssetCategory)assetCategory.clone();
+
+		AssetCategory movedAssetCategory = super.moveCategory(
+			categoryId, parentCategoryId, vocabularyId, serviceContext);
+
+		_reindexAssetEntries(movedAssetCategory, originalAssetCategory);
+
+		return movedAssetCategory;
+	}
+
+	@Override
 	public AssetCategory updateCategory(
 			String externalReferenceCode, long userId, long categoryId,
 			long parentCategoryId, Map<Locale, String> titleMap,
@@ -89,22 +105,19 @@ public class AssetEntryAssetCategoryRelAssetCategoryLocalServiceWrapper
 			String[] categoryProperties, ServiceContext serviceContext)
 		throws PortalException {
 
-		String name = titleMap.get(LocaleUtil.getSiteDefault());
+		AssetCategory assetCategory = getCategory(categoryId);
 
-		name = ModelHintsUtil.trimString(
-			AssetCategory.class.getName(), "name", name);
+		AssetCategory originalAssetCategory =
+			(AssetCategory)assetCategory.clone();
 
-		AssetCategory category = _assetCategoryLocalService.getCategory(
-			categoryId);
-
-		if (!Objects.equals(category.getName(), name)) {
-			_reindexAssetCategoryAssetEntries(category.getCategoryId());
-		}
-
-		return super.updateCategory(
+		AssetCategory updatedAssetCategory = super.updateCategory(
 			externalReferenceCode, userId, categoryId, parentCategoryId,
 			titleMap, descriptionMap, vocabularyId, categoryProperties,
 			serviceContext);
+
+		_reindexAssetEntries(updatedAssetCategory, originalAssetCategory);
+
+		return updatedAssetCategory;
 	}
 
 	private List<AssetCategory> _getAssetCategoriesByEntryId(
@@ -147,8 +160,29 @@ public class AssetEntryAssetCategoryRelAssetCategoryLocalServiceWrapper
 			});
 	}
 
-	@Reference
-	private AssetCategoryLocalService _assetCategoryLocalService;
+	private void _reindexAssetEntries(
+		AssetCategory assetCategory, AssetCategory originalAssetCategory) {
+
+		if (originalAssetCategory.getVocabularyId() !=
+				assetCategory.getVocabularyId()) {
+
+			for (AssetCategory descendantAssetCategory :
+					getDescendantCategories(assetCategory)) {
+
+				_reindexAssetCategoryAssetEntries(
+					descendantAssetCategory.getCategoryId());
+			}
+		}
+		else if (!Objects.equals(
+					originalAssetCategory.getExternalReferenceCode(),
+					assetCategory.getExternalReferenceCode()) ||
+				 !Objects.equals(
+					 originalAssetCategory.getTitleMap(),
+					 assetCategory.getTitleMap())) {
+
+			_reindexAssetCategoryAssetEntries(assetCategory.getCategoryId());
+		}
+	}
 
 	@Reference
 	private AssetEntryAssetCategoryRelLocalService

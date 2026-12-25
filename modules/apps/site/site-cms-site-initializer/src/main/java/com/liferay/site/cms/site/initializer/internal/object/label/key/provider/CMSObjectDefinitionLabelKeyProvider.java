@@ -7,7 +7,9 @@ package com.liferay.site.cms.site.initializer.internal.object.label.key.provider
 
 import com.liferay.object.label.key.provider.ObjectDefinitionLabelKeyProvider;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -20,39 +22,19 @@ public class CMSObjectDefinitionLabelKeyProvider
 
 	@Override
 	public String getObjectDefinitionLabelKey(String externalReferenceCode) {
-		return CMSObjectDefinitionLabelKey.getLabelKey(externalReferenceCode);
+		return _labelKeys.getOrDefault(externalReferenceCode, StringPool.BLANK);
 	}
 
-	public enum CMSObjectDefinitionLabelKey {
-
-		BASIC_DOCUMENT("L_BASIC_DOCUMENT", "basic-document"),
-		BASIC_WEB_CONTENT("L_BASIC_WEB_CONTENT", "basic-web-content"),
-		BLOG("L_BLOG", "blog"),
-		EXTERNAL_VIDEO("L_EXTERNAL_VIDEO", "external-video"),
-		KNOWLEDGE_BASE("L_KNOWLEDGE_BASE", "knowledge-base");
-
-		public static String getLabelKey(String externalReferenceCode) {
-			for (CMSObjectDefinitionLabelKey value : values()) {
-				if (StringUtil.equals(
-						value._externalReferenceCode, externalReferenceCode)) {
-
-					return value._labelKey;
-				}
-			}
-
-			return StringPool.BLANK;
-		}
-
-		private CMSObjectDefinitionLabelKey(
-			String externalReferenceCode, String labelKey) {
-
-			_externalReferenceCode = externalReferenceCode;
-			_labelKey = labelKey;
-		}
-
-		private final String _externalReferenceCode;
-		private final String _labelKey;
-
-	}
+	private static final Map<String, String> _labelKeys = HashMapBuilder.put(
+		"L_BASIC_DOCUMENT", "basic-document"
+	).put(
+		"L_BASIC_WEB_CONTENT", "basic-web-content"
+	).put(
+		"L_BLOG", "blog"
+	).put(
+		"L_EXTERNAL_VIDEO", "external-video"
+	).put(
+		"L_KNOWLEDGE_BASE", "knowledge-base"
+	).build();
 
 }

@@ -39,7 +39,7 @@ public class WorkflowMetricsIndexUtil {
 			companyId, indexNameBuilder,
 			workflowMetricsIndex.getIndexNameSuffix());
 
-		if (_hasIndex(indexName, searchEngineAdapter)) {
+		if (hasIndex(indexName, searchEngineAdapter)) {
 			return;
 		}
 
@@ -54,7 +54,7 @@ public class WorkflowMetricsIndexUtil {
 			searchEngineAdapter.execute(createIndexRequest);
 		}
 		catch (RuntimeException runtimeException) {
-			if (!_hasIndex(indexName, searchEngineAdapter)) {
+			if (!hasIndex(indexName, searchEngineAdapter)) {
 				throw runtimeException;
 			}
 		}
@@ -81,6 +81,18 @@ public class WorkflowMetricsIndexUtil {
 		return indexNameBuilder.getIndexName(companyId) + indexNameSuffix;
 	}
 
+	public static boolean hasIndex(
+		String indexName, SearchEngineAdapter searchEngineAdapter) {
+
+		IndicesExistsIndexRequest indicesExistsIndexRequest =
+			new IndicesExistsIndexRequest(indexName);
+
+		IndicesExistsIndexResponse indicesExistsIndexResponse =
+			searchEngineAdapter.execute(indicesExistsIndexRequest);
+
+		return indicesExistsIndexResponse.isExists();
+	}
+
 	public static void removeIndex(
 		long companyId, IndexNameBuilder indexNameBuilder,
 		SearchCapabilities searchCapabilities,
@@ -95,7 +107,7 @@ public class WorkflowMetricsIndexUtil {
 			companyId, indexNameBuilder,
 			workflowMetricsIndex.getIndexNameSuffix());
 
-		if (!_hasIndex(indexName, searchEngineAdapter)) {
+		if (!hasIndex(indexName, searchEngineAdapter)) {
 			return;
 		}
 
@@ -124,18 +136,6 @@ public class WorkflowMetricsIndexUtil {
 		return WorkflowMetricsIndex.valueOf(
 			StringUtil.replace(
 				indexEntityName, CharPool.DASH, CharPool.UNDERLINE));
-	}
-
-	private static boolean _hasIndex(
-		String indexName, SearchEngineAdapter searchEngineAdapter) {
-
-		IndicesExistsIndexRequest indicesExistsIndexRequest =
-			new IndicesExistsIndexRequest(indexName);
-
-		IndicesExistsIndexResponse indicesExistsIndexResponse =
-			searchEngineAdapter.execute(indicesExistsIndexRequest);
-
-		return indicesExistsIndexResponse.isExists();
 	}
 
 	private static String _readJSON(String fileName) {

@@ -51,8 +51,6 @@ public class ViewAllSectionDisplayContext extends BaseSectionDisplayContext {
 			httpServletRequest, language, objectDefinitionService, portal,
 			translationInfoItemFieldValuesExporterRegistry);
 
-		_httpServletRequest = httpServletRequest;
-
 		_viewAllSectionFDSCreationMenu = viewAllSectionFDSCreationMenu;
 		_viewAllSectionFDSItemsActions = viewAllSectionFDSItemsActions;
 		_viewAllSectionSystemFDSEntry = viewAllSectionSystemFDSEntry;
@@ -99,12 +97,6 @@ public class ViewAllSectionDisplayContext extends BaseSectionDisplayContext {
 	}
 
 	@Override
-	public List<DropdownItem> getCreationMenuDropdownItems() {
-		throw new UnsupportedOperationException(
-			"ViewAllSectionCreationMenu must calculate this");
-	}
-
-	@Override
 	public Map<String, Object> getEmptyState() {
 		return HashMapBuilder.<String, Object>put(
 			"description",
@@ -138,7 +130,6 @@ public class ViewAllSectionDisplayContext extends BaseSectionDisplayContext {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ViewAllSectionDisplayContext.class);
 
-	private final HttpServletRequest _httpServletRequest;
 	private final FDSCreationMenu _viewAllSectionFDSCreationMenu;
 	private final FDSItemsActions _viewAllSectionFDSItemsActions;
 	private final SystemFDSEntry _viewAllSectionSystemFDSEntry;

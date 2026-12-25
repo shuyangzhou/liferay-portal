@@ -83,13 +83,6 @@ public class UnpublishDefinitionPortletConfigurationIcon
 		KaleoDefinition kaleoDefinition = getKaleoDefinition(portletRequest);
 
 		if ((kaleoDefinition != null) && kaleoDefinition.isActive()) {
-			KaleoDefinitionVersion kaleoDefinitionVersion =
-				getKaleoDefinitionVersion(portletRequest);
-
-			if (kaleoDefinitionVersion == null) {
-				return false;
-			}
-
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)portletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
@@ -97,7 +90,8 @@ public class UnpublishDefinitionPortletConfigurationIcon
 			try {
 				if (KaleoDefinitionVersionPermission.contains(
 						themeDisplay.getPermissionChecker(),
-						kaleoDefinitionVersion, ActionKeys.UPDATE)) {
+						getKaleoDefinitionVersion(portletRequest),
+						ActionKeys.UPDATE)) {
 
 					return true;
 				}

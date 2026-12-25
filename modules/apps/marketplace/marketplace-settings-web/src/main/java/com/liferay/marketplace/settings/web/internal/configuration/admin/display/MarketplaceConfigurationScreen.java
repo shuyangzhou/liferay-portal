@@ -6,8 +6,17 @@
 package com.liferay.marketplace.settings.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
+import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
+import com.liferay.portal.kernel.language.LanguageUtil;
 
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -17,8 +26,12 @@ import org.osgi.service.component.annotations.Reference;
  * @author Keven Leone
  */
 @Component(service = ConfigurationScreen.class)
-public class MarketplaceConfigurationScreen
-	extends BaseMarketplaceConfigurationScreen {
+public class MarketplaceConfigurationScreen implements ConfigurationScreen {
+
+	@Override
+	public String getCategoryKey() {
+		return "marketplace";
+	}
 
 	@Override
 	public String getKey() {
@@ -26,13 +39,35 @@ public class MarketplaceConfigurationScreen
 	}
 
 	@Override
-	protected String getJspPath() {
-		return "/view.jsp";
+	public String getName(Locale locale) {
+		return LanguageUtil.get(locale, getKey());
 	}
 
 	@Override
-	protected ServletContext getServletContext() {
-		return _servletContext;
+	public String getScope() {
+		return ExtendedObjectClassDefinition.Scope.COMPANY.getValue();
+	}
+
+	@Override
+	public boolean isVisible() {
+		return true;
+	}
+
+	@Override
+	public void render(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse)
+		throws IOException {
+
+		try {
+			RequestDispatcher requestDispatcher =
+				_servletContext.getRequestDispatcher("/view.jsp");
+
+			requestDispatcher.include(httpServletRequest, httpServletResponse);
+		}
+		catch (Exception exception) {
+			throw new IOException("Unable to render /view.jsp", exception);
+		}
 	}
 
 	@Reference(

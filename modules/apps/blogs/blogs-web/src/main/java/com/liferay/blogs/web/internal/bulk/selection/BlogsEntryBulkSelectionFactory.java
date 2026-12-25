@@ -35,16 +35,6 @@ public class BlogsEntryBulkSelectionFactory
 	public BulkSelection<BlogsEntry> create(
 		Map<String, String[]> parameterMap) {
 
-		boolean selectAll = MapUtil.getBoolean(parameterMap, "selectAll");
-
-		if (selectAll) {
-			long groupId = MapUtil.getLong(parameterMap, "groupId");
-
-			return new GroupBlogsEntryBulkSelection(
-				groupId, parameterMap, _blogsEntryService,
-				_assetEntryLocalService);
-		}
-
 		long entryId = MapUtil.getLong(parameterMap, "entryId");
 
 		if (entryId > 0) {

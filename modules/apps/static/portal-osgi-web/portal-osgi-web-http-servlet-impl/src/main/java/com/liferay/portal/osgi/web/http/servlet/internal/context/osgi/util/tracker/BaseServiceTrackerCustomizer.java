@@ -23,8 +23,8 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
  * @author Dante Wang
  */
 public abstract class BaseServiceTrackerCustomizer
-	<S, R extends Registration<?, ?>, T extends AtomicReference<R>>
-		implements ServiceTrackerCustomizer<S, T> {
+	<S, R extends Registration<?, ?>>
+		implements ServiceTrackerCustomizer<S, AtomicReference<R>> {
 
 	public BaseServiceTrackerCustomizer(
 		BundleContext bundleContext,
@@ -42,11 +42,13 @@ public abstract class BaseServiceTrackerCustomizer
 
 	@Override
 	public void modifiedService(
-		ServiceReference<S> serviceReference, T registrationAtomicReference) {
+		ServiceReference<S> serviceReference,
+		AtomicReference<R> registrationAtomicReference) {
 
 		removedService(serviceReference, registrationAtomicReference);
 
-		T newRegistrationAtomicReference = addingService(serviceReference);
+		AtomicReference<R> newRegistrationAtomicReference = addingService(
+			serviceReference);
 
 		if (newRegistrationAtomicReference == null) {
 			registrationAtomicReference.set(null);
@@ -59,7 +61,8 @@ public abstract class BaseServiceTrackerCustomizer
 
 	@Override
 	public void removedService(
-		ServiceReference<S> serviceReference, T registrationAtomicReference) {
+		ServiceReference<S> serviceReference,
+		AtomicReference<R> registrationAtomicReference) {
 
 		Registration<?, ?> registration = registrationAtomicReference.get();
 

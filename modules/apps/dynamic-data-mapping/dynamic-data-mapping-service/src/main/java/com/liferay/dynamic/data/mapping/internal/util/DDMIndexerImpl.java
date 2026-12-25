@@ -1050,17 +1050,13 @@ public class DDMIndexerImpl implements DDMIndexer {
 					ddmFormFieldLocale, sb, ddmFormFieldValue.getValue());
 			}
 			catch (Exception exception) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
-				}
-
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						StringBundler.concat(
-							"Unable to index ", ddmFormField.getName(),
-							" because it was deleted from the dynamic data ",
-							"mapping structure ID",
-							ddmStructure.getStructureId()));
+							"Unable to index field ", ddmFormField.getName(),
+							" of dynamic data mapping structure ",
+							ddmStructure.getStructureId()),
+						exception);
 				}
 			}
 

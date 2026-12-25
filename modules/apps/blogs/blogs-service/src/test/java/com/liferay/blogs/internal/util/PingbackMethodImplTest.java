@@ -16,6 +16,8 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.portlet.FriendlyURLMapper;
+import com.liferay.portal.kernel.portlet.PortletProvider;
+import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -27,6 +29,7 @@ import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.InetAddressUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.xmlrpc.XmlRpcConstants;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.xmlrpc.Fault;
@@ -69,23 +72,25 @@ public class PingbackMethodImplTest {
 	public static void setUpClass() {
 		_inetAddressUtilMockedStatic = Mockito.mockStatic(
 			InetAddressUtil.class);
+		_portletProviderUtilMockedStatic = Mockito.mockStatic(
+			PortletProviderUtil.class);
 	}
 
 	@AfterClass
 	public static void tearDownClass() {
 		_inetAddressUtilMockedStatic.close();
+		_portletProviderUtilMockedStatic.close();
 	}
 
 	@Before
 	public void setUp() throws Exception {
 		_setUpBlogsEntryLocalService();
 		_setUpHttp();
-		_setUpInetAddressLookup();
+		_setUpInetAddressUtil();
 		_setUpLanguageUtil();
-		_setUpPingbackProperties();
 		_setUpPortalUtil();
-		_setUpPortletIdLookup();
 		_setUpPortletLocalService();
+		_setUpPortletProviderUtil();
 		_setUpUserLocalService();
 		_setUpXmlRpcUtil();
 
@@ -131,13 +136,12 @@ public class PingbackMethodImplTest {
 	public void testAddPingbackWhenPortalPropertyDisablesPingbacks()
 		throws Exception {
 
-		Mockito.doReturn(
-			false
-		).when(
-			_pingbackProperties
-		).isPingbackEnabled();
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					PropsValues.class, "BLOGS_PINGBACK_ENABLED", false)) {
 
-		execute();
+			execute();
+		}
 
 		_verifyFault(
 			XmlRpcConstants.REQUESTED_METHOD_NOT_FOUND,
@@ -306,16 +310,15 @@ public class PingbackMethodImplTest {
 
 	@Test
 	public void testGetExcerpt() throws Exception {
-		Mockito.doReturn(
-			4
-		).when(
-			_pingbackProperties
-		).getLinkbackExcerptLength();
-
 		_whenHttpURLToString(
 			"<body><a href='http://" + _TARGET_URI + "'>12345</a></body>");
 
-		execute();
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					PropsValues.class, "BLOGS_LINKBACK_EXCERPT_LENGTH", 4)) {
+
+			execute();
+		}
 
 		_verifyExcerpt("1...");
 	}
@@ -334,17 +337,16 @@ public class PingbackMethodImplTest {
 
 	@Test
 	public void testGetExcerptWhenAnchorHasTwoParents() throws Exception {
-		Mockito.doReturn(
-			18
-		).when(
-			_pingbackProperties
-		).getLinkbackExcerptLength();
-
 		_whenHttpURLToString(
 			"<body>_____<p>12345<span>67890<a href='http://" + _TARGET_URI +
 				"'>Liferay</a>12345</span>67890</p>_____</body>");
 
-		execute();
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					PropsValues.class, "BLOGS_LINKBACK_EXCERPT_LENGTH", 18)) {
+
+			execute();
+		}
 
 		_verifyExcerpt("1234567890Lifer...");
 	}
@@ -471,10 +473,6 @@ public class PingbackMethodImplTest {
 	private PingbackMethodImpl _getPingbackMethodImpl() {
 		PingbackMethodImpl pingbackMethodImpl = new PingbackMethodImpl();
 
-		pingbackMethodImpl.setInetAddressLookup(_inetAddressLookup);
-		pingbackMethodImpl.setPingbackProperties(_pingbackProperties);
-		pingbackMethodImpl.setPortletIdLookup(_portletIdLookup);
-
 		ReflectionTestUtil.setFieldValue(
 			pingbackMethodImpl, "_blogsEntryLocalService",
 			_blogsEntryLocalService);
@@ -537,7 +535,7 @@ public class PingbackMethodImplTest {
 			Http.class, _http, null);
 	}
 
-	private void _setUpInetAddressLookup() throws Exception {
+	private void _setUpInetAddressUtil() throws Exception {
 		_localAddresses = new InetAddress[] {
 			InetAddress.getByAddress(new byte[] {0, 0, 0, 0}),
 			InetAddress.getByAddress(new byte[] {10, 0, 0, 1}),
@@ -546,27 +544,20 @@ public class PingbackMethodImplTest {
 			InetAddress.getByAddress(new byte[] {(byte)192, (byte)168, 0, 1})
 		};
 
-		InetAddress publicIpAddress = InetAddress.getByAddress(
-			new byte[] {1, 2, 3, 4});
-
 		URI sourceURI = new URI(_SOURCE_URI);
 
-		Mockito.doReturn(
-			publicIpAddress
-		).when(
-			_inetAddressLookup
-		).getInetAddressByName(
-			Mockito.eq(sourceURI.getHost())
+		_inetAddressUtilMockedStatic.when(
+			() -> InetAddressUtil.getInetAddressByName(sourceURI.getHost())
+		).thenReturn(
+			InetAddress.getByAddress(new byte[] {1, 2, 3, 4})
 		);
 
 		for (InetAddress localAddress : _localAddresses) {
-			Mockito.doAnswer(
-				invocation -> InetAddress.getByName(
-					invocation.getArgument(0, String.class))
-			).when(
-				_inetAddressLookup
-			).getInetAddressByName(
-				Mockito.eq(localAddress.getHostAddress())
+			_inetAddressUtilMockedStatic.when(
+				() -> InetAddressUtil.getInetAddressByName(
+					localAddress.getHostAddress())
+			).thenReturn(
+				localAddress
 			);
 		}
 	}
@@ -578,20 +569,6 @@ public class PingbackMethodImplTest {
 		LanguageUtil languageUtil = new LanguageUtil();
 
 		languageUtil.setLanguage(_language);
-	}
-
-	private void _setUpPingbackProperties() {
-		Mockito.doReturn(
-			200
-		).when(
-			_pingbackProperties
-		).getLinkbackExcerptLength();
-
-		Mockito.doReturn(
-			true
-		).when(
-			_pingbackProperties
-		).isPingbackEnabled();
 	}
 
 	private void _setUpPortalUtil() throws Exception {
@@ -620,16 +597,6 @@ public class PingbackMethodImplTest {
 		portalUtil.setPortal(_portal);
 	}
 
-	private void _setUpPortletIdLookup() {
-		Mockito.doReturn(
-			BlogsPortletKeys.BLOGS
-		).when(
-			_portletIdLookup
-		).getPortletId(
-			Mockito.nullable(String.class), Mockito.any()
-		);
-	}
-
 	private void _setUpPortletLocalService() {
 		Portlet portlet = Mockito.mock(Portlet.class);
 
@@ -656,6 +623,15 @@ public class PingbackMethodImplTest {
 				Mockito.anyLong(), Mockito.eq(BlogsPortletKeys.BLOGS))
 		).thenReturn(
 			portlet
+		);
+	}
+
+	private void _setUpPortletProviderUtil() {
+		_portletProviderUtilMockedStatic.when(
+			() -> PortletProviderUtil.getPortletId(
+				BlogsEntry.class.getName(), PortletProvider.Action.VIEW)
+		).thenReturn(
+			BlogsPortletKeys.BLOGS
 		);
 	}
 
@@ -771,6 +747,8 @@ public class PingbackMethodImplTest {
 	private static final BundleContext _bundleContext =
 		SystemBundleUtil.getBundleContext();
 	private static MockedStatic<InetAddressUtil> _inetAddressUtilMockedStatic;
+	private static MockedStatic<PortletProviderUtil>
+		_portletProviderUtilMockedStatic;
 
 	private final BlogsEntry _blogsEntry = Mockito.mock(BlogsEntry.class);
 	private final BlogsEntryLocalService _blogsEntryLocalService = Mockito.mock(
@@ -780,15 +758,9 @@ public class PingbackMethodImplTest {
 	private final FriendlyURLMapper _friendlyURLMapper = Mockito.mock(
 		FriendlyURLMapper.class);
 	private final Http _http = Mockito.mock(Http.class);
-	private final PingbackMethodImpl.InetAddressLookup _inetAddressLookup =
-		Mockito.mock(PingbackMethodImpl.InetAddressLookup.class);
 	private final Language _language = Mockito.mock(Language.class);
 	private InetAddress[] _localAddresses;
-	private final PingbackMethodImpl.PingbackProperties _pingbackProperties =
-		Mockito.mock(PingbackMethodImpl.PingbackProperties.class);
 	private final Portal _portal = Mockito.mock(Portal.class);
-	private final PingbackMethodImpl.PortletIdLookup _portletIdLookup =
-		Mockito.mock(PingbackMethodImpl.PortletIdLookup.class);
 	private final PortletLocalService _portletLocalService = Mockito.mock(
 		PortletLocalService.class);
 	private ServiceRegistration<Http> _serviceRegistration;

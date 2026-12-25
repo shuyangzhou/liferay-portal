@@ -72,7 +72,6 @@ import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.ImageLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -86,7 +85,6 @@ import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
-import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.GroupSubscriptionCheckSubscriptionSender;
@@ -556,16 +554,13 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 
 	@Override
 	public void checkEntries() throws PortalException {
-		Date date = new Date();
-
 		List<BlogsEntry> blogsEntries = blogsEntryPersistence.findByLtD_S(
-			DateUtil.getTomorrowDate(), WorkflowConstants.STATUS_SCHEDULED);
+			new Date(), WorkflowConstants.STATUS_SCHEDULED);
+
+		String portletId = PortletProviderUtil.getPortletId(
+			BlogsEntry.class.getName(), PortletProvider.Action.VIEW);
 
 		for (BlogsEntry blogsEntry : blogsEntries) {
-			if (date.before(blogsEntry.getDisplayDate())) {
-				continue;
-			}
-
 			ServiceContext serviceContext = new ServiceContext();
 
 			serviceContext.setAttribute(
@@ -576,9 +571,6 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 			serviceContext.setAttribute("trackbacks", trackbacks);
 
 			serviceContext.setCommand(Constants.UPDATE);
-
-			String portletId = PortletProviderUtil.getPortletId(
-				BlogsEntry.class.getName(), PortletProvider.Action.VIEW);
 
 			if (Validator.isNotNull(portletId)) {
 				serviceContext.setLayoutFullURL(
@@ -646,10 +638,6 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 		_resourceLocalService.deleteResource(
 			entry.getCompanyId(), BlogsEntry.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL, entry.getEntryId());
-
-		// Image
-
-		_imageLocalService.deleteImage(entry.getSmallImageId());
 
 		// Subscriptions
 
@@ -1202,7 +1190,6 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 		String smallImageURL = entry.getSmallImageURL();
 
 		long deletePreviousSmallImageFileEntryId = 0;
-		long deletePreviousSmallImageId = 0;
 
 		if (smallImageImageSelector != null) {
 			smallImageURL = smallImageImageSelector.getImageURL();
@@ -1218,8 +1205,6 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 
 			deletePreviousSmallImageFileEntryId =
 				entry.getSmallImageFileEntryId();
-
-			deletePreviousSmallImageId = entry.getSmallImageId();
 		}
 
 		_validate(smallImageFileEntryId);
@@ -1270,10 +1255,6 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 		if (deletePreviousSmallImageFileEntryId != 0) {
 			_portletFileRepository.deletePortletFileEntry(
 				deletePreviousSmallImageFileEntryId);
-		}
-
-		if (deletePreviousSmallImageId != 0) {
-			_imageLocalService.deleteImage(deletePreviousSmallImageId);
 		}
 
 		return entry;
@@ -1581,28 +1562,28 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 			return 0;
 		}
 
-		try {
-			BlogsGroupServiceSettings blogsGroupServiceSettings =
-				BlogsGroupServiceSettings.getInstance(groupId);
+		BlogsGroupServiceSettings blogsGroupServiceSettings =
+			BlogsGroupServiceSettings.getInstance(groupId);
 
+		try {
 			imageBytes = _scaleImage(
 				imageBytes, imageSelector.getImageMimeType(),
 				blogsGroupServiceSettings.getSmallImageWidth());
-
-			if (imageBytes == null) {
-				throw new EntrySmallImageScaleException();
-			}
-
-			Folder folder = _addSmallImageFolder(userId, groupId);
-
-			return _addProcessedImageFileEntry(
-				userId, groupId, entryId, folder.getFolderId(),
-				imageSelector.getImageTitle(), imageSelector.getImageMimeType(),
-				imageBytes);
 		}
 		catch (Exception exception) {
 			throw new EntrySmallImageScaleException(exception);
 		}
+
+		if (imageBytes == null) {
+			throw new EntrySmallImageScaleException();
+		}
+
+		Folder folder = _addSmallImageFolder(userId, groupId);
+
+		return _addProcessedImageFileEntry(
+			userId, groupId, entryId, folder.getFolderId(),
+			imageSelector.getImageTitle(), imageSelector.getImageMimeType(),
+			imageBytes);
 	}
 
 	private Folder _addSmallImageFolder(long userId, long groupId)
@@ -2467,9 +2448,6 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 
 	@Reference
 	private Http _http;
-
-	@Reference
-	private ImageLocalService _imageLocalService;
 
 	@Reference
 	private ImageMagick _imageMagick;

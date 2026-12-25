@@ -38,7 +38,7 @@ import jakarta.servlet.jsp.PageContext;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -218,29 +218,27 @@ public class AssetTagsSelectorTag extends IncludeTag {
 	}
 
 	protected List<String> getTagNames() {
-		Set<String> tagNames = new HashSet<>();
+		Set<String> tagNames = new LinkedHashSet<>();
 
-		if (Validator.isNotNull(_className) && (_classPK > 0)) {
-			tagNames.addAll(
-				ListUtil.toList(
-					AssetTagServiceUtil.getTags(_className, _classPK),
-					AssetTag.NAME_ACCESSOR));
-		}
+		String[] curTagsParam = null;
 
 		if (!_ignoreRequestValue) {
 			HttpServletRequest httpServletRequest = getRequest();
 
-			String[] curTagsParam = httpServletRequest.getParameterValues(
-				_hiddenInput);
+			curTagsParam = httpServletRequest.getParameterValues(_hiddenInput);
+		}
 
-			if (curTagsParam != null) {
-				List<String> curTags = new ArrayList<>();
-
-				for (String tags : curTagsParam) {
-					Collections.addAll(curTags, tags.split(StringPool.COMMA));
-				}
-
-				tagNames.addAll(curTags);
+		if (curTagsParam == null) {
+			if (Validator.isNotNull(_className) && (_classPK > 0)) {
+				tagNames.addAll(
+					ListUtil.toList(
+						AssetTagServiceUtil.getTags(_className, _classPK),
+						AssetTag.NAME_ACCESSOR));
+			}
+		}
+		else {
+			for (String tags : curTagsParam) {
+				Collections.addAll(tagNames, tags.split(StringPool.COMMA));
 			}
 		}
 

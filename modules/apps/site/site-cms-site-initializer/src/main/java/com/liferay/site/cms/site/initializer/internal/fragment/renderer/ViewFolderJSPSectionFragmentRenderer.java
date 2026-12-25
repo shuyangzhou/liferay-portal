@@ -16,7 +16,6 @@ import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.sharing.service.SharingEntryLocalService;
 import com.liferay.site.cms.site.initializer.contributor.CMSStructureObjectFolderContributor;
@@ -73,7 +72,7 @@ public class ViewFolderJSPSectionFragmentRenderer
 		return new ViewFolderSectionDisplayContext(
 			_cmsStructureObjectFolderContributors, _depotEntryLocalService,
 			_depotEntryModelResourcePermission, _dlConfiguration,
-			_groupLocalService, httpServletRequest, language,
+			groupLocalService, httpServletRequest, language,
 			_objectDefinitionService, _objectEntryFolderLocalService,
 			_objectEntryFolderModelResourcePermission, _portal,
 			_sharingEntryLocalService,
@@ -102,9 +101,6 @@ public class ViewFolderJSPSectionFragmentRenderer
 		_depotEntryModelResourcePermission;
 
 	private volatile DLConfiguration _dlConfiguration;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private ObjectDefinitionService _objectDefinitionService;

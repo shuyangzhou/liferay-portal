@@ -83,9 +83,12 @@ public class HttpSessionTracker {
 					httpSessionWrapper.getAttributeNames();
 
 				while (enumeration.hasMoreElements()) {
+					String attributeName = enumeration.nextElement();
+
 					HttpSessionBindingEvent httpSessionBindingEvent =
 						new HttpSessionBindingEvent(
-							httpSessionWrapper, enumeration.nextElement());
+							httpSessionWrapper, attributeName,
+							httpSessionWrapper.getAttribute(attributeName));
 
 					for (HttpSessionAttributeListener
 							httpSessionAttributeListener :

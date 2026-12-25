@@ -77,6 +77,7 @@ public class CategorizationBreadcrumbUtil {
 			false, assetCategory.getVocabularyId(), themeDisplay);
 
 		List<AssetCategory> ancestorCategories = assetCategory.getAncestors();
+		String viewCategoriesURL = _getViewCategoriesURL(themeDisplay);
 
 		for (AssetCategory category : ancestorCategories.reversed()) {
 			jsonArray.put(
@@ -85,13 +86,9 @@ public class CategorizationBreadcrumbUtil {
 				).put(
 					"href",
 					HttpComponentsUtil.addParameters(
-						PortalUtil.getLayoutFullURL(
-							LayoutLocalServiceUtil.getLayoutByFriendlyURL(
-								themeDisplay.getScopeGroupId(), false,
-								"/categorization/view-categories"),
-							themeDisplay),
-						"vocabularyId", category.getVocabularyId(),
-						"categoryId", category.getCategoryId())
+						viewCategoriesURL, "vocabularyId",
+						category.getVocabularyId(), "categoryId",
+						category.getCategoryId())
 				).put(
 					"label", category.getTitle(themeDisplay.getLocale())
 				));
@@ -134,16 +131,22 @@ public class CategorizationBreadcrumbUtil {
 					}
 
 					return HttpComponentsUtil.addParameter(
-						PortalUtil.getLayoutFullURL(
-							LayoutLocalServiceUtil.getLayoutByFriendlyURL(
-								themeDisplay.getScopeGroupId(), false,
-								"/categorization/view-categories"),
-							themeDisplay),
-						"vocabularyId", assetVocabularyId);
+						_getViewCategoriesURL(themeDisplay), "vocabularyId",
+						assetVocabularyId);
 				}
 			).put(
 				"label", assetVocabulary.getTitle(themeDisplay.getLocale())
 			));
+	}
+
+	private static String _getViewCategoriesURL(ThemeDisplay themeDisplay)
+		throws PortalException {
+
+		return PortalUtil.getLayoutFullURL(
+			LayoutLocalServiceUtil.getLayoutByFriendlyURL(
+				themeDisplay.getScopeGroupId(), false,
+				"/categorization/view-categories"),
+			themeDisplay);
 	}
 
 }

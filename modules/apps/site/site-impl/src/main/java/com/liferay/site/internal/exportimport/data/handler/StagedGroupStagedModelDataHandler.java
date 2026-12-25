@@ -202,26 +202,7 @@ public class StagedGroupStagedModelDataHandler
 	protected void doImportMissingReference(
 		PortletDataContext portletDataContext, Element referenceElement) {
 
-		Map<Long, Long> groupIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				Group.class);
-
-		long groupId = GetterUtil.getLong(
-			referenceElement.attributeValue("group-id"));
-
-		if ((groupId == 0) || groupIds.containsKey(groupId)) {
-			return;
-		}
-
-		Group existingGroup =
-			StagedGroupStagedModelRepositoryUtil.fetchExistingGroup(
-				portletDataContext, referenceElement);
-
-		if (existingGroup == null) {
-			return;
-		}
-
-		groupIds.put(groupId, existingGroup.getGroupId());
+		validateReference(portletDataContext, referenceElement);
 	}
 
 	@Override

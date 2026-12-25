@@ -38,6 +38,7 @@ import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -75,6 +76,23 @@ public class IPGeocoderImpl implements IPGeocoder {
 		_portalCache =
 			(PortalCache<String, String>)_singleVMPool.getPortalCache(
 				IPGeocoderImpl.class.getName());
+
+		_portalCache.removeAll();
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_databaseReaderDCLSingleton.destroy(
+			databaseReader -> {
+				try {
+					databaseReader.close();
+				}
+				catch (IOException ioException) {
+					_log.error("Unable to close database reader", ioException);
+				}
+
+				FileUtil.delete(_tempFile);
+			});
 	}
 
 	private DatabaseReader _createDatabaseReader() {
@@ -151,14 +169,14 @@ public class IPGeocoderImpl implements IPGeocoder {
 
 		Class<?> clazz = getClass();
 
-		File file = FileUtil.createTempFile(
+		_tempFile = FileUtil.createTempFile(
 			clazz.getResourceAsStream("/com.maxmind.geolite2.country.mmdb"));
 
 		if (_log.isInfoEnabled()) {
-			_log.info("Use temp file " + file);
+			_log.info("Use temp file " + _tempFile);
 		}
 
-		return file;
+		return _tempFile;
 	}
 
 	private String _getIPAddress(HttpServletRequest httpServletRequest) {
@@ -191,5 +209,7 @@ public class IPGeocoderImpl implements IPGeocoder {
 
 	@Reference
 	private SingleVMPool _singleVMPool;
+
+	private File _tempFile;
 
 }

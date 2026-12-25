@@ -78,7 +78,6 @@ import jakarta.portlet.PortletConfig;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
@@ -281,7 +280,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 
 		BulkSelection<BlogsEntry> blogsEntryBulkSelection =
 			_blogsEntryBulkSelectionFactory.create(
-				_getParameterMap(actionRequest));
+				actionRequest.getParameterMap());
 
 		blogsEntryBulkSelection.forEach(
 			blogsEntry -> _deleteEntry(blogsEntry, moveToTrash, trashedModels));
@@ -311,19 +310,6 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 		catch (PortalException portalException) {
 			ReflectionUtil.throwException(portalException);
 		}
-	}
-
-	private Map<String, String[]> _getParameterMap(ActionRequest actionRequest)
-		throws Exception {
-
-		return HashMapBuilder.create(
-			actionRequest.getParameterMap()
-		).put(
-			"groupId",
-			new String[] {
-				String.valueOf(_portal.getScopeGroupId(actionRequest))
-			}
-		).build();
 	}
 
 	private String _getSaveAndContinueRedirect(
@@ -498,6 +484,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 		String coverImageCaption = ParamUtil.getString(
 			actionRequest, "coverImageCaption");
 
+		BlogsEntry entry = null;
 		long oldCoverImageFileEntryId = 0;
 		String oldCoverImageURL = StringPool.BLANK;
 		long oldSmallImageFileEntryId = 0;
@@ -505,7 +492,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 		String oldSmallImageURL = StringPool.BLANK;
 
 		if (entryId != 0) {
-			BlogsEntry entry = _blogsEntryLocalService.getEntry(entryId);
+			entry = _blogsEntryLocalService.getEntry(entryId);
 
 			oldCoverImageFileEntryId = entry.getCoverImageFileEntryId();
 			oldCoverImageURL = entry.getCoverImageURL();
@@ -547,8 +534,6 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 			"updateAutoTags",
 			ParamUtil.getBoolean(actionRequest, "updateAutoTags"));
 
-		BlogsEntry entry = null;
-
 		if (entryId <= 0) {
 
 			// Add entry
@@ -585,8 +570,6 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 
 			serviceContext.setAttribute(
 				"emailEntryUpdatedComment", emailEntryUpdatedComment);
-
-			entry = _blogsEntryLocalService.getEntry(entryId);
 
 			content = _updateContent(entry, content, themeDisplay);
 

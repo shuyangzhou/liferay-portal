@@ -283,8 +283,7 @@ public class LiferayContextController {
 
 			if (Objects.nonNull(
 					curEndpointRegistration.match(
-						extension, match, servletName, pathInfo,
-						servletPath))) {
+						extension, match, servletName, servletPath))) {
 
 				endpointRegistration = curEndpointRegistration;
 

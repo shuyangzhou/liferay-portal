@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -99,7 +98,7 @@ public class SpaceSettingsComponentSectionFragmentRenderer
 
 		long groupId = InfoItemUtil.getGroupId(httpServletRequest);
 
-		Group group = _groupLocalService.getGroup(groupId);
+		Group group = groupLocalService.getGroup(groupId);
 
 		return HashMapBuilder.<String, Object>put(
 			"backURL",
@@ -123,9 +122,6 @@ public class SpaceSettingsComponentSectionFragmentRenderer
 	@Reference(target = "(model.class.name=com.liferay.depot.model.DepotEntry)")
 	private ModelResourcePermission<DepotEntry>
 		_depotEntryModelResourcePermission;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private JSONFactory _jsonFactory;

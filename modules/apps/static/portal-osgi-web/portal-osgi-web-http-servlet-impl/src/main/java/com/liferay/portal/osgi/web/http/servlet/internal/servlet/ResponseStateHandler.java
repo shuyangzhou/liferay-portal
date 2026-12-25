@@ -22,7 +22,6 @@ import jakarta.servlet.ServletRequestListener;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import java.io.IOException;
 
@@ -112,7 +111,7 @@ public class ResponseStateHandler {
 			}
 		}
 		catch (Exception exception) {
-			setException(exception);
+			_exception = exception;
 
 			if (_liferayDispatchTargets.getDispatcherType() !=
 					DispatcherType.REQUEST) {
@@ -144,55 +143,10 @@ public class ResponseStateHandler {
 		}
 	}
 
-	public void setException(Exception exception) {
-		_exception = exception;
-	}
-
-	private void _handleErrors() throws IOException, ServletException {
-		if (_exception != null) {
-			_handleException();
-		}
-		else {
-			_handleResponseCode();
-		}
-	}
-
-	private void _handleException() throws IOException, ServletException {
-		if (!(_httpServletResponse instanceof HttpServletResponseWrapper)) {
-			throw new IllegalStateException(
-				"Response is not an instance of HttpServletResponseWrapper");
-		}
-
-		LiferayHttpServletResponseWrapper liferayHttpServletResponseWrapper =
-			LiferayHttpServletResponseWrapper.find(_httpServletResponse);
-
-		if (liferayHttpServletResponseWrapper == null) {
-			throw new IllegalStateException(
-				"Unable to get LiferayHttpServletResponseWrapper");
-		}
-
-		HttpServletResponse wrappedHttpServletResponse =
-			(HttpServletResponse)
-				liferayHttpServletResponseWrapper.getResponse();
-
-		if (wrappedHttpServletResponse.isCommitted()) {
-			ReflectionUtil.throwException(_exception);
-		}
-
-		LiferayContextController liferayContextController =
-			_liferayDispatchTargets.getContextController();
-
-		Class<? extends Exception> clazz = _exception.getClass();
-
-		String className = clazz.getName();
-
-		LiferayDispatchTargets errorLiferayDispatchTargets =
-			liferayContextController.getDispatchTargets(
-				className, null, null, null, null, null, Match.EXACT);
-
-		if (errorLiferayDispatchTargets == null) {
-			ReflectionUtil.throwException(_exception);
-		}
+	private void _dispatchError(
+			LiferayDispatchTargets errorLiferayDispatchTargets,
+			HttpServletResponse httpServletResponse, String message, int status)
+		throws IOException, ServletException {
 
 		LiferayHttpServletRequestWrapper liferayHttpServletRequestWrapper =
 			LiferayHttpServletRequestWrapper.find(_httpServletRequest);
@@ -205,142 +159,29 @@ public class ResponseStateHandler {
 			HttpServletRequest httpServletRequest =
 				new HttpServletRequestWrapper(_httpServletRequest) {
 
+					@Override
 					public Object getAttribute(String attributeName) {
-						if (getDispatcherType() != DispatcherType.ERROR) {
-							return super.getAttribute(attributeName);
-						}
-
-						if (attributeName.equals(
+						if ((_exception != null) &&
+							attributeName.equals(
 								RequestDispatcher.ERROR_EXCEPTION)) {
 
 							return _exception;
 						}
 
-						if (attributeName.equals(
+						if ((_exception != null) &&
+							attributeName.equals(
 								RequestDispatcher.ERROR_EXCEPTION_TYPE)) {
 
-							return className;
+							Class<? extends Exception> clazz =
+								_exception.getClass();
+
+							return clazz.getName();
 						}
 
 						if (attributeName.equals(
 								RequestDispatcher.ERROR_MESSAGE)) {
 
-							return _exception.getMessage();
-						}
-
-						if (attributeName.equals(
-								RequestDispatcher.ERROR_REQUEST_URI)) {
-
-							return _httpServletRequest.getRequestURI();
-						}
-
-						if (attributeName.equals(
-								RequestDispatcher.ERROR_SERVLET_NAME)) {
-
-							EndpointRegistration<?> endpointRegistration =
-								_liferayDispatchTargets.
-									getServletRegistration();
-
-							return endpointRegistration.getName();
-						}
-
-						if (attributeName.equals(
-								RequestDispatcher.ERROR_STATUS_CODE)) {
-
-							return 500;
-						}
-
-						return super.getAttribute(attributeName);
-					}
-
-					public DispatcherType getDispatcherType() {
-						return DispatcherType.ERROR;
-					}
-
-				};
-
-			HttpServletResponse httpServletResponse =
-				new LiferayHttpServletResponseWrapper(
-					wrappedHttpServletResponse);
-
-			ResponseStateHandler responseStateHandler =
-				new ResponseStateHandler(
-					httpServletRequest, httpServletResponse,
-					errorLiferayDispatchTargets);
-
-			responseStateHandler.processRequest();
-
-			wrappedHttpServletResponse.setStatus(500);
-		}
-		finally {
-			liferayHttpServletRequestWrapper.pop();
-		}
-	}
-
-	private void _handleResponseCode() throws IOException, ServletException {
-		if (!(_httpServletResponse instanceof HttpServletResponseWrapper)) {
-			throw new IllegalStateException(
-				"Response is not an instance of HttpServletResponseWrapper");
-		}
-
-		LiferayHttpServletResponseWrapper liferayHttpServletResponseWrapper =
-			LiferayHttpServletResponseWrapper.find(_httpServletResponse);
-
-		if (liferayHttpServletResponseWrapper == null) {
-			throw new IllegalStateException(
-				"Unable to get LiferayHttpServletResponseWrapper");
-		}
-
-		int status = liferayHttpServletResponseWrapper.getInternalStatus();
-
-		if (status < 400) {
-			return;
-		}
-
-		HttpServletResponse wrappedHttpServletResponse =
-			(HttpServletResponse)
-				liferayHttpServletResponseWrapper.getResponse();
-
-		if (wrappedHttpServletResponse.isCommitted()) {
-			return;
-		}
-
-		LiferayContextController liferayContextController =
-			_liferayDispatchTargets.getContextController();
-
-		LiferayDispatchTargets errorLiferayDispatchTargets =
-			liferayContextController.getDispatchTargets(
-				String.valueOf(status), null, null, null, null, null,
-				Match.EXACT);
-
-		if (errorLiferayDispatchTargets == null) {
-			wrappedHttpServletResponse.sendError(
-				status, liferayHttpServletResponseWrapper.getMessage());
-
-			return;
-		}
-
-		LiferayHttpServletRequestWrapper liferayHttpServletRequestWrapper =
-			LiferayHttpServletRequestWrapper.find(_httpServletRequest);
-
-		try {
-			errorLiferayDispatchTargets.setDispatcherType(DispatcherType.ERROR);
-
-			liferayHttpServletRequestWrapper.push(errorLiferayDispatchTargets);
-
-			HttpServletRequest httpServletRequest =
-				new HttpServletRequestWrapper(_httpServletRequest) {
-
-					public Object getAttribute(String attributeName) {
-						if (getDispatcherType() != DispatcherType.ERROR) {
-							return super.getAttribute(attributeName);
-						}
-
-						if (attributeName.equals(
-								RequestDispatcher.ERROR_MESSAGE)) {
-
-							return liferayHttpServletResponseWrapper.
-								getMessage();
+							return message;
 						}
 
 						if (attributeName.equals(
@@ -368,28 +209,110 @@ public class ResponseStateHandler {
 						return super.getAttribute(attributeName);
 					}
 
+					@Override
 					public DispatcherType getDispatcherType() {
 						return DispatcherType.ERROR;
 					}
 
 				};
 
-			HttpServletResponse httpServletResponse =
-				new LiferayHttpServletResponseWrapper(
-					wrappedHttpServletResponse);
-
 			ResponseStateHandler responseStateHandler =
 				new ResponseStateHandler(
-					httpServletRequest, httpServletResponse,
+					httpServletRequest,
+					new LiferayHttpServletResponseWrapper(httpServletResponse),
 					errorLiferayDispatchTargets);
-
-			wrappedHttpServletResponse.setStatus(status);
 
 			responseStateHandler.processRequest();
 		}
 		finally {
 			liferayHttpServletRequestWrapper.pop();
 		}
+	}
+
+	private void _handleErrors() throws IOException, ServletException {
+		LiferayHttpServletResponseWrapper liferayHttpServletResponseWrapper =
+			LiferayHttpServletResponseWrapper.find(_httpServletResponse);
+
+		if (liferayHttpServletResponseWrapper == null) {
+			throw new IllegalStateException(
+				"Unable to get LiferayHttpServletResponseWrapper");
+		}
+
+		if (_exception != null) {
+			_handleException(
+				(HttpServletResponse)
+					liferayHttpServletResponseWrapper.getResponse());
+		}
+		else {
+			_handleResponseCode(liferayHttpServletResponseWrapper);
+		}
+	}
+
+	private void _handleException(HttpServletResponse httpServletResponse)
+		throws IOException, ServletException {
+
+		if (httpServletResponse.isCommitted()) {
+			ReflectionUtil.throwException(_exception);
+		}
+
+		Class<? extends Exception> clazz = _exception.getClass();
+
+		LiferayContextController liferayContextController =
+			_liferayDispatchTargets.getContextController();
+
+		LiferayDispatchTargets errorLiferayDispatchTargets =
+			liferayContextController.getDispatchTargets(
+				clazz.getName(), null, null, null, null, null, Match.EXACT);
+
+		if (errorLiferayDispatchTargets == null) {
+			ReflectionUtil.throwException(_exception);
+		}
+
+		_dispatchError(
+			errorLiferayDispatchTargets, httpServletResponse,
+			_exception.getMessage(), 500);
+
+		httpServletResponse.setStatus(500);
+	}
+
+	private void _handleResponseCode(
+			LiferayHttpServletResponseWrapper liferayHttpServletResponseWrapper)
+		throws IOException, ServletException {
+
+		int status = liferayHttpServletResponseWrapper.getInternalStatus();
+
+		if (status < 400) {
+			return;
+		}
+
+		HttpServletResponse httpServletResponse =
+			(HttpServletResponse)
+				liferayHttpServletResponseWrapper.getResponse();
+
+		if (httpServletResponse.isCommitted()) {
+			return;
+		}
+
+		LiferayContextController liferayContextController =
+			_liferayDispatchTargets.getContextController();
+
+		LiferayDispatchTargets errorLiferayDispatchTargets =
+			liferayContextController.getDispatchTargets(
+				String.valueOf(status), null, null, null, null, null,
+				Match.EXACT);
+
+		if (errorLiferayDispatchTargets == null) {
+			httpServletResponse.sendError(
+				status, liferayHttpServletResponseWrapper.getMessage());
+
+			return;
+		}
+
+		httpServletResponse.setStatus(status);
+
+		_dispatchError(
+			errorLiferayDispatchTargets, httpServletResponse,
+			liferayHttpServletResponseWrapper.getMessage(), status);
 	}
 
 	private Exception _exception;

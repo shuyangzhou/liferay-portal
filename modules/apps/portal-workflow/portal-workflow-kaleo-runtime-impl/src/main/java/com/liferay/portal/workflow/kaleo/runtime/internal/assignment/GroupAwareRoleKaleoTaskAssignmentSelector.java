@@ -26,6 +26,7 @@ import com.liferay.portal.workflow.kaleo.runtime.util.validator.GroupAwareRoleVa
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import org.osgi.framework.BundleContext;
@@ -125,36 +126,25 @@ public class GroupAwareRoleKaleoTaskAssignmentSelector
 	private List<Long> _getAncestorGroupIds(Group group, Role role)
 		throws PortalException {
 
-		List<Long> groupIds = new ArrayList<>();
-
-		for (Group ancestorGroup : group.getAncestors()) {
-			if (!_isValidAssignment(group, role)) {
-				continue;
-			}
-
-			groupIds.add(ancestorGroup.getGroupId());
+		if (!_isValidAssignment(group, role)) {
+			return Collections.emptyList();
 		}
 
-		return groupIds;
+		return TransformUtil.transform(group.getAncestors(), Group::getGroupId);
 	}
 
 	private List<Long> _getAncestorOrganizationGroupIds(Group group, Role role)
 		throws PortalException {
 
-		List<Long> groupIds = new ArrayList<>();
+		if (!_isValidAssignment(group, role)) {
+			return Collections.emptyList();
+		}
 
 		Organization organization = _organizationLocalService.getOrganization(
 			group.getOrganizationId());
 
-		for (Organization ancestorOrganization : organization.getAncestors()) {
-			if (!_isValidAssignment(group, role)) {
-				continue;
-			}
-
-			groupIds.add(ancestorOrganization.getGroupId());
-		}
-
-		return groupIds;
+		return TransformUtil.transform(
+			organization.getAncestors(), Organization::getGroupId);
 	}
 
 	private boolean _isValidAssignment(Group group, Role role)

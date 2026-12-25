@@ -25,6 +25,24 @@ DispatchTrigger dispatchTrigger = (DispatchTrigger)request.getAttribute(Dispatch
 
 			<aui:model-context bean="<%= dispatchTrigger %>" model="<%= DispatchTrigger.class %>" />
 
+			<liferay-ui:error exception="<%= FileExtensionException.InvalidExtension.class %>">
+
+				<%
+				FileExtensionException.InvalidExtension invalidExtension = (FileExtensionException.InvalidExtension)errorException;
+				%>
+
+				<liferay-ui:message arguments="<%= invalidExtension.getMessage() %>" key="please-enter-a-file-with-a-valid-extension-x" translateArguments="<%= false %>" />
+			</liferay-ui:error>
+
+			<liferay-ui:error exception="<%= FileSizeException.class %>">
+
+				<%
+				FileSizeException fileSizeException = (FileSizeException)errorException;
+				%>
+
+				<liferay-ui:message arguments="<%= LanguageUtil.formatStorageSize(fileSizeException.getMaxSize(), locale) %>" key="please-enter-a-file-with-a-valid-file-size-no-larger-than-x" translateArguments="<%= false %>" />
+			</liferay-ui:error>
+
 			<liferay-ui:error exception="<%= TalendArchiveException.class %>">
 				<liferay-ui:message key="the-file-must-be-a-valid-talend-job-archive" />
 			</liferay-ui:error>

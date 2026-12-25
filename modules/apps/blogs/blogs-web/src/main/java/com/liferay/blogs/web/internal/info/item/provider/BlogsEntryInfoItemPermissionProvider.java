@@ -31,8 +31,14 @@ public class BlogsEntryInfoItemPermissionProvider
 			String actionId)
 		throws InfoItemPermissionException {
 
-		return _hasPermission(
-			permissionChecker, blogsEntry.getEntryId(), actionId);
+		try {
+			return _blogsEntryModelResourcePermission.contains(
+				permissionChecker, blogsEntry, actionId);
+		}
+		catch (PortalException portalException) {
+			throw new InfoItemPermissionException(
+				blogsEntry.getEntryId(), portalException);
+		}
 	}
 
 	@Override
@@ -52,23 +58,14 @@ public class BlogsEntryInfoItemPermissionProvider
 			(ClassPKInfoItemIdentifier)
 				infoItemReference.getInfoItemIdentifier();
 
-		return _hasPermission(
-			permissionChecker, classPKInfoItemIdentifier.getClassPK(),
-			actionId);
-	}
-
-	private boolean _hasPermission(
-			PermissionChecker permissionChecker, long resourcePrimKey,
-			String actionId)
-		throws InfoItemPermissionException {
-
 		try {
 			return _blogsEntryModelResourcePermission.contains(
-				permissionChecker, resourcePrimKey, actionId);
+				permissionChecker, classPKInfoItemIdentifier.getClassPK(),
+				actionId);
 		}
 		catch (PortalException portalException) {
 			throw new InfoItemPermissionException(
-				resourcePrimKey, portalException);
+				classPKInfoItemIdentifier.getClassPK(), portalException);
 		}
 	}
 

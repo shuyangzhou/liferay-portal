@@ -5,7 +5,6 @@
 
 package com.liferay.site.cms.site.initializer.internal.display.context;
 
-import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.configuration.DLConfiguration;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
@@ -18,7 +17,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectDefinitionService;
-import com.liferay.object.service.ObjectEntryFolderLocalServiceUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -83,9 +81,10 @@ public abstract class BaseSectionDisplayContext {
 		themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		objectEntryFolder = _getObjectEntryFolder(
+		objectEntryFolder = SectionDisplayContextUtil.getObjectEntryFolder(
 			themeDisplay.getCompanyId(),
-			httpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM));
+			httpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM),
+			getRootObjectEntryFolderExternalReferenceCode());
 	}
 
 	public String getAPIURL() {
@@ -357,24 +356,6 @@ public abstract class BaseSectionDisplayContext {
 	protected final ObjectEntryFolder objectEntryFolder;
 	protected final Portal portal;
 	protected final ThemeDisplay themeDisplay;
-
-	private ObjectEntryFolder _getObjectEntryFolder(
-		long companyId, Object object) {
-
-		if (object instanceof DepotEntry) {
-			DepotEntry depotEntry = (DepotEntry)object;
-
-			return ObjectEntryFolderLocalServiceUtil.
-				fetchObjectEntryFolderByExternalReferenceCode(
-					getRootObjectEntryFolderExternalReferenceCode(),
-					depotEntry.getGroupId(), companyId);
-		}
-		else if (object instanceof ObjectEntryFolder) {
-			return (ObjectEntryFolder)object;
-		}
-
-		return null;
-	}
 
 	private String _getParentObjectEntryFolderExternalReferenceCode() {
 		if (objectEntryFolder == null) {

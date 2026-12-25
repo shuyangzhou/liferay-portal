@@ -5,7 +5,6 @@
 
 package com.liferay.site.cms.site.initializer.internal.frontend.data.set.filter;
 
-import com.liferay.frontend.data.set.constants.FDSEntityFieldTypes;
 import com.liferay.frontend.data.set.filter.BaseSelectionFDSFilter;
 import com.liferay.frontend.data.set.filter.SelectionFDSFilterItem;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
@@ -26,11 +25,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 public abstract class BaseObjectDefinitionSelectionFDSFilter
 	extends BaseSelectionFDSFilter {
-
-	@Override
-	public String getEntityFieldType() {
-		return FDSEntityFieldTypes.STRING;
-	}
 
 	@Override
 	public String getId() {

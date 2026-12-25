@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -38,7 +37,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 
@@ -133,25 +131,9 @@ public class ContentEditorToolbarComponentSectionFragmentRenderer
 				PortalUtil.getSiteDefaultLocale(objectEntry.getGroupId()))
 		).put(
 			"displayDate",
-			() -> {
-				String restoredDisplayDate =
-					InfoItemUtil.getRestoredInfoFieldValue(
-						httpServletRequest, "ObjectEntry_displayDate");
-
-				if (restoredDisplayDate != null) {
-					return restoredDisplayDate;
-				}
-
-				Date displayDate = objectEntry.getDisplayDate();
-
-				if (displayDate == null) {
-					return null;
-				}
-
-				return DateUtil.getDate(
-					displayDate, "yyyy-MM-dd'T'HH:mm", themeDisplay.getLocale(),
-					themeDisplay.getTimeZone());
-			}
+			() -> InfoItemUtil.getDateValue(
+				objectEntry.getDisplayDate(), httpServletRequest,
+				"ObjectEntry_displayDate", themeDisplay)
 		).put(
 			"externalReferenceCode", objectEntry.getExternalReferenceCode()
 		).put(

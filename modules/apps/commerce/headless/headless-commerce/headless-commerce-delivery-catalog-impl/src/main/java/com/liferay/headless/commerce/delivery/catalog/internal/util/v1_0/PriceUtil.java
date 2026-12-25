@@ -37,7 +37,7 @@ public class PriceUtil {
 				commerceCurrency.getCommerceCurrencyId()) {
 
 			price = price.divide(
-				priceListCommerceCurrency.getRate(),
+				priceListCommerceCurrency.getRate(), _SCALE,
 				RoundingMode.valueOf(
 					priceListCommerceCurrency.getRoundingMode()));
 
@@ -62,19 +62,19 @@ public class PriceUtil {
 			return commerceMoneyFactory.emptyCommerceMoney();
 		}
 
-		BigDecimal pricingQuantityUnitPrice = pricingQuantity.multiply(price);
-
-		pricingQuantityUnitPrice = pricingQuantityUnitPrice.divide(
-			commercePriceEntry.getQuantity(),
-			commerceCurrency.getMaxFractionDigits(),
-			RoundingMode.valueOf(commerceCurrency.getRoundingMode()));
+		BigDecimal pricingQuantityUnitPrice = getConvertedPrice(
+			commerceCurrency, commerceCurrencyLocalService,
+			commercePriceEntry.getCommercePriceList(),
+			pricingQuantity.multiply(price));
 
 		return commerceMoneyFactory.create(
 			commerceCurrency,
-			getConvertedPrice(
-				commerceCurrency, commerceCurrencyLocalService,
-				commercePriceEntry.getCommercePriceList(),
-				pricingQuantityUnitPrice));
+			pricingQuantityUnitPrice.divide(
+				commercePriceEntry.getQuantity(),
+				commerceCurrency.getMaxFractionDigits(),
+				RoundingMode.valueOf(commerceCurrency.getRoundingMode())));
 	}
+
+	private static final int _SCALE = 10;
 
 }

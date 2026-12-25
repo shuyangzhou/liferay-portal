@@ -6,7 +6,6 @@
 package com.liferay.blogs.model.impl;
 
 import com.liferay.document.library.util.DLURLHelperUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -15,7 +14,6 @@ import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.webserver.WebServerServletTokenUtil;
 
 import java.util.Date;
 
@@ -81,12 +79,6 @@ public class BlogsEntryImpl extends BlogsEntryBaseImpl {
 			return fileEntry.getTitle();
 		}
 
-		long smallImageId = getSmallImageId();
-
-		if ((smallImageId != 0) && isSmallImage()) {
-			return StringPool.BLANK;
-		}
-
 		return getCoverImageAlt();
 	}
 
@@ -110,15 +102,6 @@ public class BlogsEntryImpl extends BlogsEntryBaseImpl {
 			return DLURLHelperUtil.getPreviewURL(
 				fileEntry, fileEntry.getFileVersion(), themeDisplay,
 				StringPool.BLANK);
-		}
-
-		long smallImageId = getSmallImageId();
-
-		if ((smallImageId != 0) && isSmallImage()) {
-			return StringBundler.concat(
-				themeDisplay.getPathImage(), "/blogs/entry?img_id=",
-				smallImageId, "&t=",
-				WebServerServletTokenUtil.getToken(smallImageId));
 		}
 
 		return getCoverImageURL(themeDisplay);

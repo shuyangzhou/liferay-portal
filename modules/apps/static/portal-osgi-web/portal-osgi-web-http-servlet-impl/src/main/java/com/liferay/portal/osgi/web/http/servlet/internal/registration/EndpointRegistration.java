@@ -9,8 +9,10 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.osgi.web.http.servlet.internal.HttpServletEndpointController;
 import com.liferay.portal.osgi.web.http.servlet.internal.Match;
+import com.liferay.portal.osgi.web.http.servlet.internal.constants.HttpServletConstants;
 import com.liferay.portal.osgi.web.http.servlet.internal.context.LiferayContextController;
 
 import jakarta.servlet.Servlet;
@@ -32,7 +34,7 @@ import org.osgi.service.http.context.ServletContextHelper;
  * @author Dante Wang
  */
 public abstract class EndpointRegistration<D extends DTO>
-	extends MatchableRegistration<Servlet, D>
+	extends Registration<Servlet, D>
 	implements Comparable<EndpointRegistration<?>> {
 
 	public EndpointRegistration(
@@ -131,8 +133,7 @@ public abstract class EndpointRegistration<D extends DTO>
 	}
 
 	public String match(
-		String extension, Match match, String name, String pathInfo,
-		String servletPath) {
+		String extension, Match match, String name, String servletPath) {
 
 		if (name != null) {
 			if (Objects.equals(getName(), name)) {
@@ -149,7 +150,7 @@ public abstract class EndpointRegistration<D extends DTO>
 		}
 
 		for (String pattern : patterns) {
-			if (doMatch(extension, match, pattern, servletPath)) {
+			if (_isMatch(extension, match, pattern, servletPath)) {
 				return pattern;
 			}
 		}
@@ -184,6 +185,56 @@ public abstract class EndpointRegistration<D extends DTO>
 		}
 
 		return value;
+	}
+
+	private boolean _isMatch(
+			String extension, Match match, String pattern, String servletPath)
+		throws IllegalArgumentException {
+
+		if (match == Match.EXACT) {
+			return pattern.equals(servletPath);
+		}
+
+		if (pattern.indexOf(HttpServletConstants.SLASH_STAR_DOT) == 0) {
+			pattern = pattern.substring(1);
+		}
+
+		if (pattern.charAt(0) == CharPool.SLASH) {
+			if ((match == Match.DEFAULT_SERVLET) && (pattern.length() == 1)) {
+				return true;
+			}
+
+			if ((match == Match.REGEX) &&
+				_isPathWildcardMatch(pattern, servletPath)) {
+
+				return true;
+			}
+		}
+
+		if (match == Match.EXTENSION) {
+			int index = pattern.lastIndexOf(HttpServletConstants.STAR_DOT);
+			String patternPrefix = StringPool.BLANK;
+
+			if (index > 0) {
+				patternPrefix = pattern.substring(0, index - 1);
+			}
+
+			if ((index != -1) && servletPath.equals(patternPrefix)) {
+				return pattern.endsWith(StringPool.PERIOD + extension);
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _isPathWildcardMatch(String pattern, String servletPath) {
+		if (pattern.endsWith(HttpServletConstants.SLASH_STAR) &&
+			(servletPath.length() == (pattern.length() - 2))) {
+
+			return pattern.startsWith(servletPath);
+		}
+
+		return false;
 	}
 
 	private static final String _SIMPLE_NAME =

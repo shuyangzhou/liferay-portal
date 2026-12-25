@@ -130,24 +130,22 @@ public class PatcherBuildUtil {
 		}
 
 		PatcherBuild patcherBuild =
-			PatcherBuildLocalServiceUtil.createPatcherBuild(0);
+			PatcherBuildLocalServiceUtil.createPatcherBuild(
+				CounterLocalServiceUtil.increment());
+
+		patcherBuild.setCompanyId(user.getCompanyId());
+		patcherBuild.setUserId(user.getUserId());
+		patcherBuild.setUserName(user.getFullName());
+
+		addPatcherAccountPatcherBuild(
+			themeDisplay.getUserId(), patcherBuild.getCompanyId(),
+			patcherBuild.getPatcherBuildId(), accountEntryCode);
 
 		PatcherAccount patcherAccount =
-			PatcherAccountLocalServiceUtil.fetchPatcherAccount(
-				accountEntryCode);
-
-		if (patcherAccount == null) {
-			addPatcherAccountPatcherBuild(
-				themeDisplay.getUserId(), patcherBuild.getCompanyId(),
-				patcherBuild.getPatcherBuildId(), accountEntryCode);
-
-			patcherAccount = PatcherAccountLocalServiceUtil.getPatcherAccount(
-				accountEntryCode);
-		}
+			PatcherAccountLocalServiceUtil.getPatcherAccount(accountEntryCode);
 
 		patcherBuild.setPatcherAccountId(patcherAccount.getPatcherAccountId());
 
-		patcherBuild.setPatcherBuildId(CounterLocalServiceUtil.increment());
 		patcherBuild.setPatcherProductVersionId(
 			PatcherProjectVersionUtil.getPatcherProductVersionId(
 				patcherProjectVersionId));
@@ -1257,8 +1255,12 @@ public class PatcherBuildUtil {
 		}
 
 		PatcherBuild childPatcherBuild =
-			PatcherBuildLocalServiceUtil.createPatcherBuild(0);
+			PatcherBuildLocalServiceUtil.createPatcherBuild(
+				CounterLocalServiceUtil.increment());
 
+		childPatcherBuild.setCompanyId(parentPatcherBuild.getCompanyId());
+		childPatcherBuild.setUserId(parentPatcherBuild.getUserId());
+		childPatcherBuild.setUserName(parentPatcherBuild.getUserName());
 		childPatcherBuild.setChildBuild(true);
 		childPatcherBuild.setName(patcherBuildName);
 		childPatcherBuild.setKey(key);
