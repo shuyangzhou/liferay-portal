@@ -1348,7 +1348,7 @@ public class LayoutExportImportTest extends BaseExportImportTestCase {
 		Group stagingGroup = group.getStagingGroup();
 
 		DepotEntry liveDepotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
@@ -1965,7 +1965,7 @@ public class LayoutExportImportTest extends BaseExportImportTestCase {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				serviceContext);
 
 		Repository repository = PortletFileRepositoryUtil.addPortletRepository(

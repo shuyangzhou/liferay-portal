@@ -10,6 +10,7 @@ import React, {useEffect, useRef} from 'react';
 import CategorizationSuggestionService from '../../common/services/CategorizationSuggestionService';
 import {
 	AUTO_CATEGORIZE_AGENT,
+	CATEGORIZE_CONTENT_AGENT,
 	CATEGORIZE_EVENT,
 	COMMIT_EVENT,
 	CategorizationAction,
@@ -18,6 +19,7 @@ import {
 	GENERATE_TAGS_AGENT,
 	REQUEST_CATEGORIZE_EVENT,
 	RequestCategorizePayload,
+	startCategorizeContent,
 } from '../../main_view/info_panel/components/categorizationAgentEvents';
 import ObjectEntryService from '../../main_view/info_panel/services/ObjectEntryService';
 import getEditedContent from '../utils/getEditedContent';
@@ -74,7 +76,32 @@ export default function useAssistantCategorization({
 
 			const fields = categorizationFieldsRef.current;
 
+			const categoryBriefs =
+				fields?.assetCategoryIds.value ??
+				data.taxonomyCategoryBriefs ??
+				[];
+
+			const appliedCategoryIds = categoryBriefs.map(
+				({taxonomyCategoryId}) => taxonomyCategoryId
+			);
+			const classNameId =
+				data.systemProperties?.objectDefinitionBrief?.classNameId ?? -1;
+			const content = editedContent || data.contentRawText || '';
+
 			actions.forEach((action) => {
+				if (action.agent === 'categorize' && !action.targets?.length) {
+					startCategorizeContent({
+						appliedCategoryIds,
+						classNameId,
+						content,
+						count: action.count,
+						id: data.id,
+						spaceId: data.scopeId,
+					});
+
+					return;
+				}
+
 				const agent =
 					action.agent === 'categorize'
 						? AUTO_CATEGORIZE_AGENT
@@ -83,7 +110,7 @@ export default function useAssistantCategorization({
 				const payload: CategorizeEventPayload = {
 					agent,
 					cmsGroupId,
-					content: editedContent || data.contentRawText || '',
+					content,
 					count: action.count,
 					scopeId:
 						agent === AUTO_CATEGORIZE_AGENT
@@ -94,14 +121,8 @@ export default function useAssistantCategorization({
 				};
 
 				if (agent === AUTO_CATEGORIZE_AGENT) {
-					payload.classNameId =
-						data.systemProperties?.objectDefinitionBrief
-							?.classNameId ?? -1;
-					payload.currentCategoryIds = (
-						fields?.assetCategoryIds.value ??
-						data.taxonomyCategoryBriefs ??
-						[]
-					).map((brief) => brief.taxonomyCategoryId);
+					payload.classNameId = classNameId;
+					payload.currentCategoryIds = appliedCategoryIds;
 				}
 				else {
 					payload.currentTagNames = [
@@ -128,7 +149,10 @@ export default function useAssistantCategorization({
 				return;
 			}
 
-			if (agent === AUTO_CATEGORIZE_AGENT) {
+			if (
+				agent === AUTO_CATEGORIZE_AGENT ||
+				agent === CATEGORIZE_CONTENT_AGENT
+			) {
 				const currentBriefs = fields.assetCategoryIds.value;
 
 				const briefs =

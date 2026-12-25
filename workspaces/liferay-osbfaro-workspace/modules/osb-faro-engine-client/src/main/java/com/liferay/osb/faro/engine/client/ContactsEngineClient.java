@@ -433,12 +433,19 @@ public interface ContactsEngineClient {
 	public Map<String, Object> getConnector(
 		FaroProject faroProject, String providerType);
 
+	public List<Map<String, Object>> getConnectorInputOptions(
+		FaroProject faroProject, String dataSourceId, String inputKey,
+		Map<String, String> inputs, String providerType);
+
 	public List<Map<String, Object>> getConnectors(FaroProject faroProject);
 
 	public long getDXPUsersCount(FaroProject faroProject, String id);
 
 	public DataSource getDataSource(FaroProject faroProject, String id)
 		throws FaroEngineClientException;
+
+	public Map<String, Object> getDataSourceAuthorizationURL(
+		FaroProject faroProject, String id, String redirectURI, String state);
 
 	public List<DataSourceEntity> getDataSourceEntities(
 		FaroProject faroProject, String id);
@@ -602,12 +609,12 @@ public interface ContactsEngineClient {
 	public Results<Individual> getIndividuals(
 		FaroProject faroProject, String accountId, List<String> accountTypes,
 		String activityStatus, String campaignId, String channelId,
-		String dataSourceId, List<String> fields, String filterString,
-		boolean includeAnonymousUsers, String individualSegmentId,
-		List<String> individualTypes, String interestName,
-		String notIndividualSegmentId, String query, String rangeEnd,
-		Integer rangeKey, String rangeStart, int cur, int delta,
-		List<OrderByField> orderByFields);
+		List<String> countries, String dataSourceId, List<String> fields,
+		String filterString, boolean includeAnonymousUsers,
+		String individualSegmentId, List<String> individualTypes,
+		String interestName, String notIndividualSegmentId, String query,
+		String rangeEnd, Integer rangeKey, String rangeStart, int cur,
+		int delta, List<OrderByField> orderByFields);
 
 	public Results<Individual> getIndividualsByIndividualSegment(
 		FaroProject faroProject, String individualSegmentsId, String query,
@@ -738,7 +745,13 @@ public interface ContactsEngineClient {
 		Credentials credentials, Event event, Map<String, String> inputs,
 		String name, Provider provider, String status, String url, long userId);
 
+	public void retryDataSourceMarketoActivitiesImport(
+		FaroProject faroProject, String id);
+
 	public void setEngineURL(String engineURL);
+
+	public Map<String, Object> testDataSourceConnection(
+		FaroProject faroProject, String id);
 
 	public AccountLifecycle updateAccountLifecycle(
 		FaroProject faroProject, AccountLifecycle accountLifecycle,
@@ -762,6 +775,9 @@ public interface ContactsEngineClient {
 		Credentials credentials, List<DataSourceEntity> entities, Event event,
 		Map<String, String> inputs, String name, Provider provider,
 		String status, String url, long userId);
+
+	public Map<String, Object> updateDataSourceAuthorizationCode(
+		FaroProject faroProject, String id, String code, String redirectURI);
 
 	public void updateDataSourceEntities(
 		FaroProject faroProject, String id, List<DataSourceEntity> entities);

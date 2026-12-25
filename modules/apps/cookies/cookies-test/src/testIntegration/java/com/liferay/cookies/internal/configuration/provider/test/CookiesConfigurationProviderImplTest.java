@@ -13,23 +13,29 @@ import com.liferay.cookies.configuration.consent.CookiesConsentConfiguration;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.configuration.test.util.GroupConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
  * @author Alvaro Saugar
@@ -45,11 +51,6 @@ public class CookiesConfigurationProviderImplTest {
 	@Before
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		GroupTestUtil.deleteGroup(_group);
 	}
 
 	@Test
@@ -139,6 +140,31 @@ public class CookiesConfigurationProviderImplTest {
 					groupCookiePolicyLink,
 					cookiesConsentConfiguration.cookiePolicyLink());
 			}
+		}
+	}
+
+	@Test
+	public void testGetGroupConfigurationURL() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		String pid = _createSiteExternalReferenceCodeConfiguration(group);
+
+		try {
+			String groupConfigurationURL = _getGroupConfigurationURL(_group);
+
+			Assert.assertFalse(groupConfigurationURL.contains(pid));
+
+			groupConfigurationURL = _getGroupConfigurationURL(group);
+
+			Assert.assertTrue(groupConfigurationURL.contains(pid));
+		}
+		finally {
+			ConfigurationTestUtil.deleteFactoryConfiguration(
+				pid,
+				CookiesPreferenceHandlingConfiguration.class.getName() +
+					".scoped");
+
+			GroupTestUtil.deleteGroup(group);
 		}
 	}
 
@@ -236,9 +262,81 @@ public class CookiesConfigurationProviderImplTest {
 		}
 	}
 
+	@Test
+	public void testIsCookiesPreferenceHandlingConfigurationDefined()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		String pid = _createSiteExternalReferenceCodeConfiguration(group);
+
+		try {
+			Assert.assertFalse(
+				_cookiesConfigurationProvider.
+					isCookiesPreferenceHandlingConfigurationDefined(
+						ExtendedObjectClassDefinition.Scope.GROUP,
+						_group.getGroupId()));
+			Assert.assertTrue(
+				_cookiesConfigurationProvider.
+					isCookiesPreferenceHandlingConfigurationDefined(
+						ExtendedObjectClassDefinition.Scope.GROUP,
+						group.getGroupId()));
+		}
+		finally {
+			ConfigurationTestUtil.deleteFactoryConfiguration(
+				pid,
+				CookiesPreferenceHandlingConfiguration.class.getName() +
+					".scoped");
+
+			GroupTestUtil.deleteGroup(group);
+		}
+	}
+
+	private String _createSiteExternalReferenceCodeConfiguration(Group group)
+		throws Exception {
+
+		return ConfigurationTestUtil.createFactoryConfiguration(
+			CookiesPreferenceHandlingConfiguration.class.getName() + ".scoped",
+			HashMapDictionaryBuilder.<String, Object>put(
+				ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+				group.getCompanyId()
+			).put(
+				"enabled", true
+			).put(
+				"siteExternalReferenceCode", group.getExternalReferenceCode()
+			).build());
+	}
+
+	private String _getGroupConfigurationURL(Group group) throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setCompany(
+			_companyLocalService.getCompany(group.getCompanyId()));
+		themeDisplay.setScopeGroupId(group.getGroupId());
+		themeDisplay.setSiteGroupId(group.getGroupId());
+		themeDisplay.setUser(TestPropsValues.getUser());
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.USER_ID, TestPropsValues.getUserId());
+
+		return HttpComponentsUtil.decodeURL(
+			_cookiesConfigurationProvider.getGroupConfigurationURL(
+				mockHttpServletRequest));
+	}
+
+	@Inject
+	private CompanyLocalService _companyLocalService;
+
 	@Inject
 	private CookiesConfigurationProvider _cookiesConfigurationProvider;
 
+	@DeleteAfterTestRun
 	private Group _group;
 
 }
