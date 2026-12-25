@@ -19,6 +19,8 @@ long commerceChannelId = commercePaymentMethodGroupRelsDisplayContext.getCommerc
 	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 	<aui:input name="commerceChannelId" type="hidden" value="<%= commerceChannelId %>" />
 
+	<liferay-ui:error-principal />
+
 	<frontend-data-set:classic-display
 		contextParams='<%=
 			HashMapBuilder.<String, String>put(

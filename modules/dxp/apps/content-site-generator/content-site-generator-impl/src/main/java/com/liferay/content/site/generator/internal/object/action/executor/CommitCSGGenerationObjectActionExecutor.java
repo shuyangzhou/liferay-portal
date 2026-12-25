@@ -37,7 +37,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import java.io.ByteArrayOutputStream;
@@ -97,42 +96,6 @@ public class CommitCSGGenerationObjectActionExecutor
 			() -> _doExecute(companyId, objectEntryId, userId));
 	}
 
-	private String _awaitCompletion(
-			long batchEngineImportTaskId, String fileName)
-		throws InterruptedException {
-
-		long deadline = System.currentTimeMillis() + (Time.MINUTE * 10);
-
-		while (System.currentTimeMillis() < deadline) {
-			Thread.sleep(Time.SECOND * 2);
-
-			BatchEngineImportTask batchEngineImportTask =
-				_batchEngineImportTaskLocalService.fetchBatchEngineImportTask(
-					batchEngineImportTaskId);
-
-			if (batchEngineImportTask == null) {
-				continue;
-			}
-
-			if (Objects.equals(
-					BatchEngineTaskExecuteStatus.COMPLETED.name(),
-					batchEngineImportTask.getExecuteStatus())) {
-
-				return null;
-			}
-
-			if (Objects.equals(
-					BatchEngineTaskExecuteStatus.FAILED.name(),
-					batchEngineImportTask.getExecuteStatus())) {
-
-				return batchEngineImportTask.getErrorMessage();
-			}
-		}
-
-		return StringBundler.concat(
-			"Item ", fileName, " timed out after ", Time.MINUTE * 10, "ms");
-	}
-
 	private void _doExecute(long companyId, long objectEntryId, long userId) {
 		try {
 			ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
@@ -189,11 +152,13 @@ public class CommitCSGGenerationObjectActionExecutor
 						companyId, GetterUtil.getLong(values.get("batchFile")),
 						fileName, userId);
 
-				String errorMessage = _awaitCompletion(
-					batchEngineImportTask.getBatchEngineImportTaskId(),
-					fileName);
+				String errorMessage = batchEngineImportTask.getErrorMessage();
 
-				if (errorMessage != null) {
+				if (Objects.equals(
+						BatchEngineTaskExecuteStatus.FAILED.name(),
+						batchEngineImportTask.getExecuteStatus()) &&
+					(errorMessage != null)) {
+
 					_objectEntryLocalService.partialUpdateObjectEntry(
 						userId, objectEntryId, objectEntryFolderId,
 						HashMapBuilder.<String, Serializable>put(
@@ -282,7 +247,8 @@ public class CommitCSGGenerationObjectActionExecutor
 
 		_batchEngineImportTaskExecutor.execute(batchEngineImportTask);
 
-		return batchEngineImportTask;
+		return _batchEngineImportTaskLocalService.getBatchEngineImportTask(
+			batchEngineImportTask.getBatchEngineImportTaskId());
 	}
 
 	private Map<String, Serializable> _toSerializableMap(

@@ -37,8 +37,10 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -89,7 +91,7 @@ public class ViewJournalArticleContentDashboardItemAction
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return _getViewURL(themeDisplay.getLocale(), themeDisplay);
+		return getURL(themeDisplay.getLocale());
 	}
 
 	@Override
@@ -98,7 +100,8 @@ public class ViewJournalArticleContentDashboardItemAction
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return _getViewURL(locale, themeDisplay);
+		return _urls.computeIfAbsent(
+			locale, key -> _getViewURL(key, themeDisplay));
 	}
 
 	private Layout _getLayout(
@@ -236,5 +239,6 @@ public class ViewJournalArticleContentDashboardItemAction
 	private final LayoutLocalService _layoutLocalService;
 	private final LayoutSEOLinkManager _layoutSEOLinkManager;
 	private final Portal _portal;
+	private final Map<Locale, String> _urls = new HashMap<>();
 
 }

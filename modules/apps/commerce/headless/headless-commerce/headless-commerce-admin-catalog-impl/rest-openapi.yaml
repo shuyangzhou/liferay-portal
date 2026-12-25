@@ -444,7 +444,7 @@ components:
                     type: integer
                 galleryEnabled:
                     description:
-                        When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on write.
+                        When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on create.
                     example: true
                     type: boolean
                 id:
@@ -456,7 +456,7 @@ components:
                     type: integer
                 neverExpire:
                     description:
-                        When true the attachment never expires and `expirationDate` is ignored. Defaults to false on write.
+                        When true the attachment never expires and `expirationDate` is ignored. Defaults to false on create; on update, defaults to true when neither the request nor the attachment has an `expirationDate`.
                     example: true
                     type: boolean
                 options:
@@ -746,8 +746,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         User who created the catalog. Read-only; embedded through the `creator` nested field.
                     readOnly: true
@@ -906,68 +905,6 @@ components:
                     example: site
                     type: string
             type: object
-        Creator:
-            description:
-                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
-            properties:
-                additionalName:
-                    description:
-                        The user's additional name, which can be used as a middle name. Read-only; taken from the user's middle name.
-                    example: Paul
-                    readOnly: true
-                    type: string
-                contentType:
-                    description:
-                        The type of the referenced content. Read-only; always UserAccount, because the creator is always a user.
-                    example: UserAccount
-                    readOnly: true
-                    type: string
-                externalReferenceCode:
-                    description:
-                        The user's external reference code. Read-only; the batch engine matches the creator by this code on import.
-                    example: AB-34098-789-N
-                    readOnly: true
-                    type: string
-                familyName:
-                    description:
-                        The user's surname (last name).
-                    example: Smith
-                    readOnly: true
-                    type: string
-                givenName:
-                    description:
-                        The user's first name.
-                    example: John
-                    readOnly: true
-                    type: string
-                id:
-                    description:
-                        The user's ID. Read-only; the batch engine falls back to this identifier when the external reference code does not match a user on import.
-                    example: 20132
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    description:
-                        A relative URL to the user's profile image. Read-only; omitted when the user has no portrait.
-                    example: /image/user_portrait?screenName=john.smith
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    description:
-                        The user's full name.
-                    example: John Smith
-                    readOnly: true
-                    type: string
-                profileURL:
-                    description:
-                        A relative URL to the user's profile. Read-only; resolved from the user's personal site.
-                    example: /web/john.smith
-                    format: uri
-                    readOnly: true
-                    type: string
-            type: object
         Currency:
             description:
                 Currency definition specifying the formatting, fraction digits, rounding mode, and exchange rate used by catalogs and channels; supports create, read, update, and delete operations from the catalog admin perspective; every write triggers a reindex.
@@ -983,8 +920,7 @@ components:
                     example: USD
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         User who created the currency. Read-only; embedded through the `creator` nested field.
                     readOnly: true
@@ -1481,8 +1417,7 @@ components:
                     format: int64
                     type: integer
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         User who created the option. Read-only; embedded through the `creator` nested field.
                     readOnly: true
@@ -1821,8 +1756,7 @@ components:
                     format: date-time
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         User who created the product. Read-only; embedded through the `creator` nested field.
                     readOnly: true
@@ -2675,12 +2609,30 @@ components:
             description:
                 Logical grouping of products used by pricing and promotion rules; admin catalog write view; the `products` collection is managed through the product-group-product sub-resource and is reflected in `productsCount`.
             properties:
+                creator:
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the product group. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 customFields:
                     additionalProperties: true
                     description:
-                        Custom field values attached to the product group; read-only.
-                    readOnly: true
+                        Custom field values attached to the product group, written as expando attribute values on create and update.
                     type: object
+                dateCreated:
+                    description:
+                        Creation timestamp in ISO 8601 (UTC). Read only; set when the product group is first persisted. Filterable and sortable via the OData query parameter.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
+                dateModified:
+                    description:
+                        Last modification timestamp in ISO 8601 (UTC). Read only; updated on each save. Filterable and sortable via the OData query parameter.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
                 description:
                     additionalProperties:
                         type: string
@@ -2703,6 +2655,10 @@ components:
                     format: int64
                     minimum: 0
                     type: integer
+                permissions:
+                    items:
+                        type: permission
+                    type: array
                 products:
                     description:
                         Embedded list of memberships included in this group; written through the product-group-product sub-resource.
@@ -3507,8 +3463,7 @@ components:
                     minimum: 0
                     type: number
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         User who created the SKU. Read-only; embedded through the `creator` nested field.
                     readOnly: true
@@ -10857,10 +10812,73 @@ paths:
             summary: Deletes a product in a product group by ID.
             tags:
                 -   ProductGroupProduct
+    /product-group/{productGroupId}/permissions:
+        get:
+            description:
+                Lists the role permissions granted on the product group identified by ID. Requires the PERMISSIONS action on the product group.
+            operationId: getProductGroupPermissionsPage
+            parameters:
+                -   in: path
+                    name: productGroupId
+                    required: true
+                    schema:
+                        description:
+                            Internal numeric identifier of the product group, the same `id` the product group payload carries.
+                        format: int64
+                        type: integer
+                -   in: query
+                    name: fields
+                    schema:
+                        type: string
+                -   in: query
+                    name: restrictFields
+                    schema:
+                        type: string
+                -   in: query
+                    name: roleNames
+                    schema:
+                        type: string
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The role permissions of the product group.
+            summary: Lists the permissions of a product group by ID.
+            tags:
+                -   ProductGroup
+        put:
+            description:
+                Replaces the role permissions granted on the product group identified by ID. Roles missing from the request lose their individual permissions. Requires the PERMISSIONS action on the product group.
+            operationId: putProductGroupPermissionsPage
+            parameters:
+                -   in: path
+                    name: productGroupId
+                    required: true
+                    schema:
+                        description:
+                            Internal numeric identifier of the product group, the same `id` the product group payload carries.
+                        format: int64
+                        type: integer
+            requestBody:
+                content:
+                    application/json: {}
+                    application/xml: {}
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The updated role permissions of the product group.
+            summary: Replaces the permissions of a product group by ID.
+            tags:
+                -   ProductGroup
     /product-groups:
         get:
             description:
-                Returns a page of product groups scoped to the current company. List query support — filterable fields -- title; sortable fields -- title.
+                Returns a page of product groups scoped to the current company. List query support — filterable fields -- dateCreated, dateModified, externalReferenceCode, title; sortable fields -- dateCreated, dateModified, externalReferenceCode, title.
             operationId: getProductGroupsPage
             parameters:
                 -   $ref: "#/components/parameters/filterQueryParam"

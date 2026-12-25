@@ -879,6 +879,15 @@ public class PortalUpgradeProcessRegistryImpl
 		upgradeVersionTreeMap.put(
 			new Version(40, 0, 0),
 			UpgradeProcessFactory.dropTables("SocialActivityAchievement"));
+
+		upgradeVersionTreeMap.put(
+			new Version(40, 1, 0), new MembershipRequestUpgradeProcess());
+
+		upgradeVersionTreeMap.put(
+			new Version(40, 1, 1),
+			UpgradeModulesFactory.create(
+				new String[] {"com.liferay.portal.search.elasticsearch9.impl"},
+				null));
 	}
 
 }

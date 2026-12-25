@@ -13,7 +13,7 @@ import {OPEN_PANEL_VALUE} from '../utils/constants';
 
 // @ts-ignore
 
-import ActionsComponentPropsTransformer from './ActionsComponentPropsTransformer';
+import {selectRow, showSidebar} from './ActionsComponentPropsTransformer';
 
 const handlePanelStateFromSession = ({
 	contentPerformanceDataFetchURL,
@@ -50,7 +50,7 @@ const handlePanelStateFromSession = ({
 		return;
 	}
 
-	ActionsComponentPropsTransformer.showSidebar({
+	showSidebar({
 		View: SidebarPanelInfoView,
 		contentPerformanceDataFetchURL,
 		fetchURL: selectedItemFetchURL,
@@ -58,7 +58,7 @@ const handlePanelStateFromSession = ({
 		singlePageApplicationEnabled,
 	});
 
-	ActionsComponentPropsTransformer.selectRow(namespace, selectedItemRowId);
+	selectRow(namespace, selectedItemRowId);
 };
 
 const handleSessionOnSidebarOpen = ({

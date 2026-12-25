@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.search.index.IndexInformation;
 import com.liferay.portal.search.index.IndexNameBuilder;
@@ -36,6 +37,10 @@ public class SearchIndexPostUpgradeDataCleanupProcess
 
 	@Override
 	public void cleanUp() throws Exception {
+		if (!CompanyThreadLocal.isDefaultCompany()) {
+			return;
+		}
+
 		long[] companyIds = PortalInstancePool.getCompanyIds();
 
 		Arrays.sort(companyIds);

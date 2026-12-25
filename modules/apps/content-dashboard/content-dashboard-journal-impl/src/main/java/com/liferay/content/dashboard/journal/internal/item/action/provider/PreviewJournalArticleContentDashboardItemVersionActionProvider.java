@@ -73,6 +73,10 @@ public class PreviewJournalArticleContentDashboardItemVersionActionProvider
 				return false;
 			}
 
+			if (Validator.isNotNull(journalArticle.getDDMTemplateKey())) {
+				return true;
+			}
+
 			ViewJournalArticleContentDashboardItemAction
 				viewJournalArticleContentDashboardItemAction =
 					new ViewJournalArticleContentDashboardItemAction(
@@ -80,14 +84,8 @@ public class PreviewJournalArticleContentDashboardItemVersionActionProvider
 						_layoutDisplayPageProviderRegistry, _layoutLocalService,
 						_layoutSEOLinkManager, _portal);
 
-			if (Validator.isNull(
-					viewJournalArticleContentDashboardItemAction.getURL()) &&
-				Validator.isNull(journalArticle.getDDMTemplateKey())) {
-
-				return false;
-			}
-
-			return true;
+			return Validator.isNotNull(
+				viewJournalArticleContentDashboardItemAction.getURL());
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);

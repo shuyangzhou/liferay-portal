@@ -543,10 +543,6 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 
 		_putDataLayout(dataDefinition, dataLayout);
 
-		_removeFieldsFromDataLayoutsAndDataListViews(
-			dataDefinitionId,
-			_getRemovedFieldNames(dataDefinition, dataDefinitionId));
-
 		for (long classPK :
 				_deDataDefinitionFieldLinkLocalService.getClassPKS(
 					_portal.getClassNameId(DDMStructure.class),
@@ -575,11 +571,6 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 				existingDDMStructure);
 
 			_putDataLayout(existingDataDefinition, dataLayout);
-
-			_removeFieldsFromDataLayoutsAndDataListViews(
-				existingDataDefinition.getId(),
-				_getRemovedFieldNames(
-					existingDataDefinition, existingDataDefinition.getId()));
 		}
 
 		_deDataDefinitionFieldLinkLocalService.deleteDEDataDefinitionFieldLinks(
@@ -1462,6 +1453,10 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 
 		_validate(dataDefinition, dataDefinitionContentType, ddmForm);
 
+		_removeFieldsFromDataLayoutsAndDataListViews(
+			dataDefinitionId,
+			_getRemovedFieldNames(dataDefinition, dataDefinitionId));
+
 		DDMFormFieldUtil.sortNestedDDMFormFields(ddmForm.getDDMFormFields());
 
 		return _updateDataDefinition(dataDefinition, dataDefinitionId, ddmForm);
@@ -1628,11 +1623,11 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			DataListView dataListView = dataListViewResource.getDataListView(
 				deDataListViewId);
 
+			String[] fieldNames = dataListView.getFieldNames();
+
 			dataListView.setFieldNames(
 				() -> ArrayUtil.filter(
-					JSONUtil.toStringArray(
-						_jsonFactory.createJSONArray(
-							dataListView.getFieldNames())),
+					fieldNames,
 					fieldName -> !ArrayUtil.contains(
 						removedFieldNames, fieldName)));
 

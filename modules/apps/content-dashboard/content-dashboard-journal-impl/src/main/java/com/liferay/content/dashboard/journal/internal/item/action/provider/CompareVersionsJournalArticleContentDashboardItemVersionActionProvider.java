@@ -42,7 +42,16 @@ public class
 			JournalArticle journalArticle,
 			HttpServletRequest httpServletRequest) {
 
-		if (!isShow(journalArticle, httpServletRequest)) {
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		PermissionChecker permissionChecker =
+			themeDisplay.getPermissionChecker();
+
+		if (!permissionChecker.isContentReviewer(
+				journalArticle.getCompanyId(), journalArticle.getGroupId())) {
+
 			return null;
 		}
 
@@ -58,6 +67,10 @@ public class
 			return null;
 		}
 
+		if (journalArticle.getVersion() == latestJournalArticle.getVersion()) {
+			return null;
+		}
+
 		return new CompareVersionsJournalArticleContentDashboardItemVersionAction(
 			httpServletRequest, journalArticle, _language, latestJournalArticle,
 			_portal,
@@ -68,24 +81,15 @@ public class
 	public boolean isShow(
 		JournalArticle journalArticle, HttpServletRequest httpServletRequest) {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
+		ContentDashboardItemVersionAction contentDashboardItemVersionAction =
+			getContentDashboardItemVersionAction(
+				journalArticle, httpServletRequest);
 
-		PermissionChecker permissionChecker =
-			themeDisplay.getPermissionChecker();
-
-		int count = _journalArticleService.getArticlesCountByArticleId(
-			journalArticle.getGroupId(), journalArticle.getArticleId());
-
-		if ((count > 1) &&
-			permissionChecker.isContentReviewer(
-				journalArticle.getCompanyId(), journalArticle.getGroupId())) {
-
-			return true;
+		if (contentDashboardItemVersionAction == null) {
+			return false;
 		}
 
-		return false;
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -38,6 +38,17 @@ public class COREntryWorkflowHandler extends BaseWorkflowHandler<COREntry> {
 	}
 
 	@Override
+	public String getTitle(long classPK, Locale locale) {
+		COREntry corEntry = _corEntryLocalService.fetchCOREntry(classPK);
+
+		if (corEntry == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		return corEntry.getName();
+	}
+
+	@Override
 	public String getType(Locale locale) {
 		return ResourceActionsUtil.getModelResource(locale, getClassName());
 	}

@@ -14,11 +14,13 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -106,6 +108,16 @@ public class EditCommerceWishListMVCActionCommand extends BaseMVCActionCommand {
 		}
 	}
 
+	private String _getRedirect(
+		ActionResponse actionResponse, long commerceWishListId) {
+
+		return PortletURLBuilder.createRenderURL(
+			_portal.getLiferayPortletResponse(actionResponse)
+		).setParameter(
+			"commerceWishListId", commerceWishListId
+		).buildString();
+	}
+
 	private void _saveCommerceWishList(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws PortalException {
@@ -119,9 +131,10 @@ public class EditCommerceWishListMVCActionCommand extends BaseMVCActionCommand {
 			_commerceWishListService.addCommerceWishList(
 				themeDisplay.getScopeGroupId(), name, false);
 
-		actionResponse.setRenderParameter(
-			"commerceWishListId",
-			String.valueOf(commerceWishList.getCommerceWishListId()));
+		actionRequest.setAttribute(
+			WebKeys.REDIRECT,
+			_getRedirect(
+				actionResponse, commerceWishList.getCommerceWishListId()));
 	}
 
 	private void _updateCommerceWishList(ActionRequest actionRequest)
@@ -152,5 +165,8 @@ public class EditCommerceWishListMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 }

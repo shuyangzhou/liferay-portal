@@ -152,22 +152,26 @@ public class CallFunction
 			}
 		}
 
-		try {
-			JSONArray jsonArray = jsonFactory.createJSONArray(
-				String.valueOf(value));
+		String valueString = String.valueOf(value);
 
-			return jsonArray.join(
-				StringPool.COMMA_AND_SPACE
-			).replaceAll(
-				StringPool.QUOTE, StringPool.BLANK
-			);
+		String trimmedValueString = valueString.trim();
+
+		if (!trimmedValueString.startsWith(StringPool.OPEN_BRACKET)) {
+			return valueString;
+		}
+
+		try {
+			JSONArray jsonArray = jsonFactory.createJSONArray(valueString);
+
+			return StringUtil.removeChar(
+				jsonArray.join(StringPool.COMMA_AND_SPACE), CharPool.QUOTE);
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(jsonException);
 			}
 
-			return String.valueOf(value);
+			return valueString;
 		}
 	}
 

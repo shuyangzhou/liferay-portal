@@ -24,7 +24,6 @@ CommerceWishListDisplayContext commerceWishListDisplayContext = (CommerceWishLis
 			<div class="d-inline float-right">
 				<portlet:actionURL name="/commerce_wish_list_content/edit_commerce_wish_list" var="addCommerceWishListActionURL">
 					<portlet:param name="<%= Constants.CMD %>" value="<%= Constants.SAVE %>" />
-					<portlet:param name="redirect" value="<%= currentURL %>" />
 				</portlet:actionURL>
 
 				<clay:link

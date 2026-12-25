@@ -161,7 +161,7 @@ public class DXPFreeTierCKEditorLicenseTest extends BaseLicenseTestCase {
 	private void _testLicenseKey(String licenseKey, boolean useConfigFile)
 		throws Exception {
 
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		_assertCKEditorConfiguration(null, false);
 
@@ -169,9 +169,9 @@ public class DXPFreeTierCKEditorLicenseTest extends BaseLicenseTestCase {
 
 		_assertCKEditorConfiguration(licenseKey, useConfigFile);
 
-		File binaryFile = deployFreeTierPortalLicense(Time.HOUR);
+		deployFreeTierPortalLicense(Time.HOUR);
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		if (licenseKey.equals(_getCKEditorPrivateLicenseKey())) {
 			ConfigurationTestUtil.updateConfiguration(
@@ -196,19 +196,11 @@ public class DXPFreeTierCKEditorLicenseTest extends BaseLicenseTestCase {
 			_assertCKEditorConfiguration(licenseKey, useConfigFile);
 		}
 
-		binaryFile.delete();
-
-		checkLicense(getPortalProductId());
-
-		assertLicensePropertiesNotExisted(getPortalProductId());
-
 		resetLifecycleAction();
-
-		assertPortalLicenseNotRegistered();
 
 		deployEnterprisePortalLicense(Time.HOUR);
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		if (licenseKey.equals(_getCKEditorPrivateLicenseKey())) {
 			_assertCKEditorConfiguration(null, false);

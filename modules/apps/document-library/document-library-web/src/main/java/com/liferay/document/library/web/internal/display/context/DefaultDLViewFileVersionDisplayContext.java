@@ -106,16 +106,21 @@ public class DefaultDLViewFileVersionDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isDownloadActionAvailable,
-						_uiItemsBuilder.createDownloadDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createDownloadDropdownItem())
 					).add(
 						_uiItemsBuilder::isViewOriginalFileActionAvailable,
-						_uiItemsBuilder.createViewOriginalFileDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.
+								createViewOriginalFileDropdownItem())
 					).add(
 						_uiItemsBuilder::isEditActionAvailable,
-						_uiItemsBuilder.createEditDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createEditDropdownItem())
 					).add(
 						_uiItemsBuilder::isEditImageActionAvailable,
-						_uiItemsBuilder.createEditImageDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createEditImageDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -124,30 +129,38 @@ public class DefaultDLViewFileVersionDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isCheckoutActionAvailable,
-						_uiItemsBuilder.createCheckoutDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createCheckoutDropdownItem())
 					).add(
 						_uiItemsBuilder::isCancelCheckoutActionAvailable,
-						_uiItemsBuilder.createCancelCheckoutDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createCancelCheckoutDropdownItem())
 					).add(
 						_uiItemsBuilder::isCheckinActionAvailable,
-						_uiItemsBuilder.createCheckinDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createCheckinDropdownItem())
 					).add(
 						_uiItemsBuilder::isSubscribeActionAvailable,
-						_uiItemsBuilder.createSubscribeDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createSubscribeDropdownItem())
 					).add(
 						_uiItemsBuilder::isUnsubscribeActionAvailable,
-						_uiItemsBuilder.createUnsubscribeDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createUnsubscribeDropdownItem())
 					).add(
 						_uiItemsBuilder::
 							isCollectDigitalSignatureActionAvailable,
-						_uiItemsBuilder.
-							createCollectDigitalSignatureDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.
+								createCollectDigitalSignatureDropdownItem())
 					).add(
 						_uiItemsBuilder::isHistoryActionAvailable,
-						_uiItemsBuilder.createHistoryDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createHistoryDropdownItem())
 					).add(
 						_uiItemsBuilder::isViewUsagesActionAvailable,
-						_uiItemsBuilder.createViewUsagesDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createViewUsagesDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -156,10 +169,12 @@ public class DefaultDLViewFileVersionDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isMoveActionAvailable,
-						_uiItemsBuilder.createMoveDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createMoveDropdownItem())
 					).add(
 						_uiItemsBuilder::isCopyActionAvailable,
-						_uiItemsBuilder.createCopyDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createCopyDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -168,13 +183,16 @@ public class DefaultDLViewFileVersionDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						_uiItemsBuilder::isPermissionsActionAvailable,
-						_uiItemsBuilder.createPermissionsDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createPermissionsDropdownItem())
 					).add(
 						_uiItemsBuilder::isPublishActionAvailable,
-						_uiItemsBuilder.createPublishDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createPublishDropdownItem())
 					).add(
 						_uiItemsBuilder::isDeleteActionAvailable,
-						_uiItemsBuilder.createDeleteDropdownItem()
+						dropdownItem -> dropdownItem.putAll(
+							_uiItemsBuilder.createDeleteDropdownItem())
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}

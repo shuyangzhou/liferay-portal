@@ -193,7 +193,8 @@ public class EditableDocumentFragmentEntryProcessor
 					fragmentEntryProcessorContext.getLocale()));
 
 			String mapperType = configJSONObject.getString(
-				"mapperType", element.attr("type"));
+				"mapperType",
+				EditableFragmentEntryProcessorUtil.getElementType(element));
 
 			if ((localizedJSONObject != null) &&
 				(localizedJSONObject.length() > 0)) {
@@ -202,14 +203,12 @@ public class EditableDocumentFragmentEntryProcessor
 			}
 
 			if (value != null) {
-				editableElementParser.replace(element, value, configJSONObject);
+				editableElementParser.replace(
+					element, value, configJSONObject,
+					fragmentEntryProcessorContext);
 			}
 
 			if (!fragmentEntryProcessorContext.isEditMode()) {
-				if (Validator.isNull(mapperType)) {
-					mapperType = element.attr("data-lfr-editable-type");
-				}
-
 				EditableElementMapper editableElementMapper =
 					_editableElementMapperServiceTrackerMap.getService(
 						mapperType);

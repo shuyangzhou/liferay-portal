@@ -13,9 +13,11 @@ import com.liferay.change.tracking.store.model.CTSContent;
 import com.liferay.change.tracking.store.model.CTSContentTable;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author David Truong
@@ -60,10 +62,12 @@ public class DLPreviewCTSContentDataUpgradeProcess extends UpgradeProcess {
 				)
 			));
 
-		for (CTEntry ctEntry : ctEntries) {
+		Map<Long, List<CTEntry>> ctEntriesMap = MapUtil.toPartitionMap(
+			ctEntries, CTEntry::getCtCollectionId);
+
+		for (Map.Entry<Long, List<CTEntry>> entry : ctEntriesMap.entrySet()) {
 			_ctCollectionLocalService.discardCTEntry(
-				ctEntry.getCtCollectionId(), ctEntry.getModelClassNameId(),
-				ctEntry.getModelClassPK(), true);
+				entry.getKey(), entry.getValue(), true);
 		}
 	}
 

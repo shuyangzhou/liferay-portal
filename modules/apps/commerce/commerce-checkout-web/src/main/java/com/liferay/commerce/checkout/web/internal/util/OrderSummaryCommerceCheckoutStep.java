@@ -49,7 +49,6 @@ import com.liferay.commerce.util.BaseCommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -59,7 +58,9 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -141,6 +142,17 @@ public class OrderSummaryCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 				return;
 			}
 
+			if (throwable instanceof CommerceOrderStatusException) {
+				SessionErrors.add(actionRequest, throwable.getClass());
+
+				SessionMessages.add(
+					actionRequest,
+					_portal.getPortletId(actionRequest) +
+						SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_ERROR_MESSAGE);
+
+				return;
+			}
+
 			throw exception;
 		}
 	}
@@ -178,7 +190,7 @@ public class OrderSummaryCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 				_commerceCheckoutStepHttpHelper.getOrderDetailURL(
 					httpServletRequest, commerceOrder));
 
-			_jspRenderer.renderJSP(
+			RequestDispatcherUtil.include(
 				httpServletRequest, httpServletResponse, "/error.jsp");
 		}
 		else if (Validator.isNotNull(goToConfirmation)) {
@@ -203,7 +215,7 @@ public class OrderSummaryCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 
 			_getAccountEntryValidatorResult(commerceOrder, httpServletRequest);
 
-			_jspRenderer.renderJSP(
+			RequestDispatcherUtil.include(
 				httpServletRequest, httpServletResponse,
 				"/checkout_step/order_summary.jsp");
 		}
@@ -578,9 +590,6 @@ public class OrderSummaryCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private PercentageFormatter _percentageFormatter;

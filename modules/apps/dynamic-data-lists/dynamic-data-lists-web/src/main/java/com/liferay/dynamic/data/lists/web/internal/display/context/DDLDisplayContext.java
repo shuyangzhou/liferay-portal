@@ -277,9 +277,13 @@ public class DDLDisplayContext {
 	}
 
 	public long getFormDDMTemplateId() {
-		return PrefsParamUtil.getLong(
-			_ddlRequestHelper.getPortletPreferences(),
-			_ddlRequestHelper.getRenderRequest(), "formDDMTemplateId");
+		DDMTemplate formDDMTemplate = _fetchFormDDMTemplate();
+
+		if (formDDMTemplate == null) {
+			return 0;
+		}
+
+		return formDDMTemplate.getTemplateId();
 	}
 
 	public List<NavigationItem> getNavigationItems() {
@@ -435,6 +439,10 @@ public class DDLDisplayContext {
 	}
 
 	public SearchContainer<?> getSearchContainer() {
+		if (_recordSetSearchContainer != null) {
+			return _recordSetSearchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -468,7 +476,9 @@ public class DDLDisplayContext {
 				_ddlRequestHelper.getScopeGroupId(), getKeywords(),
 				DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS));
 
-		return recordSetSearch;
+		_recordSetSearchContainer = recordSetSearch;
+
+		return _recordSetSearchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -781,7 +791,9 @@ public class DDLDisplayContext {
 		}
 
 		_formDDMTemplate = _ddmTemplateLocalService.fetchDDMTemplate(
-			getFormDDMTemplateId());
+			PrefsParamUtil.getLong(
+				_ddlRequestHelper.getPortletPreferences(),
+				_ddlRequestHelper.getRenderRequest(), "formDDMTemplateId"));
 
 		return _formDDMTemplate;
 	}
@@ -888,6 +900,7 @@ public class DDLDisplayContext {
 	private String _orderByCol;
 	private String _orderByType;
 	private DDLRecordSet _recordSet;
+	private SearchContainer<?> _recordSetSearchContainer;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
 	private Boolean _showConfigurationIcon;

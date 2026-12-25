@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.SearchContext;
+import com.liferay.portal.kernel.search.TermQuery;
 import com.liferay.portal.kernel.search.WildcardQuery;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -47,6 +48,9 @@ public class CommercePaymentEntryKeywordQueryContributor
 			booleanQuery.add(
 				_getTrailingWildcardQuery(Field.ENTRY_CLASS_PK, keywords),
 				BooleanClauseOccur.SHOULD);
+			booleanQuery.add(
+				new TermQuery("externalReferenceCode", keywords),
+				BooleanClauseOccur.SHOULD);
 		}
 
 		_queryHelper.addSearchTerm(
@@ -55,8 +59,6 @@ public class CommercePaymentEntryKeywordQueryContributor
 			booleanQuery, searchContext, "classPK", false);
 		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, "currencyCode", false);
-		_queryHelper.addSearchTerm(
-			booleanQuery, searchContext, "externalReferenceCode", false);
 		_queryHelper.addSearchTerm(
 			booleanQuery, searchContext, "transactionCode", false);
 	}

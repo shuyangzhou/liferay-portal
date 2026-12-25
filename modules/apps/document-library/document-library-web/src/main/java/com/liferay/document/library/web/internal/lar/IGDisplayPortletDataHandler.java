@@ -64,6 +64,9 @@ public class IGDisplayPortletDataHandler extends BasePortletDataHandler {
 			"selectedRepositoryExternalReferenceCode", StringPool.BLANK);
 		portletPreferences.setValue("showSubfolders", StringPool.BLANK);
 
+		portletPreferences.reset("mimeTypes");
+		portletPreferences.reset("showActions");
+
 		return portletPreferences;
 	}
 

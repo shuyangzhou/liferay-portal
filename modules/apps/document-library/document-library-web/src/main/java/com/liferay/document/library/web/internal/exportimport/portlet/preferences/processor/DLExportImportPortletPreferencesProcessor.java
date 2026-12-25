@@ -161,6 +161,7 @@ public class DLExportImportPortletPreferencesProcessor
 					portletDataContext.getCompanyId());
 
 			if (!_exportImportHelper.isExportPortletData(portletDataContext) ||
+				(selectedGroup == null) ||
 				(selectedGroup.getGroupId() !=
 					portletDataContext.getGroupId())) {
 

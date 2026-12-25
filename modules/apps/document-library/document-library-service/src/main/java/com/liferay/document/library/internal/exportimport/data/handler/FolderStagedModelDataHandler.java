@@ -351,6 +351,13 @@ public class FolderStagedModelDataHandler
 	}
 
 	@Override
+	protected boolean isStagedModelInTrash(Folder folder) {
+		DLFolder dlFolder = (DLFolder)folder.getModel();
+
+		return dlFolder.isInTrash();
+	}
+
+	@Override
 	protected void validateExport(
 			PortletDataContext portletDataContext, Folder folder)
 		throws PortletDataException {

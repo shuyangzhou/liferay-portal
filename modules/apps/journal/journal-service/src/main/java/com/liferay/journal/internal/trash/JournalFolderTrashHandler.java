@@ -7,9 +7,10 @@ package com.liferay.journal.internal.trash;
 
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
-import com.liferay.journal.constants.JournalFolderConstants;
+import com.liferay.journal.exception.FolderNameException;
 import com.liferay.journal.exception.InvalidDDMStructureException;
 import com.liferay.journal.internal.util.JournalUtil;
+import com.liferay.journal.internal.validation.JournalFolderModelValidator;
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalFolderLocalService;
 import com.liferay.journal.util.JournalHelper;
@@ -25,6 +26,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.trash.TrashHandler;
 import com.liferay.portal.kernel.trash.TrashRenderer;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.validation.ModelValidator;
 import com.liferay.trash.TrashHelper;
 import com.liferay.trash.constants.TrashActionKeys;
 import com.liferay.trash.constants.TrashEntryConstants;
@@ -255,7 +257,7 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 		JournalFolder folder = _journalFolderLocalService.getFolder(classPK);
 
 		if (containerModelId == TrashEntryConstants.DEFAULT_CONTAINER_ID) {
-			containerModelId = JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID;
+			containerModelId = folder.getParentFolderId();
 		}
 
 		if (Validator.isNotNull(newName)) {
@@ -287,6 +289,31 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 
 		checkDuplicateEntry(
 			classPK, trashEntryId, containerModelId, originalTitle, newName);
+
+		if (Validator.isNull(newName)) {
+			return;
+		}
+
+		try {
+			JournalFolder folder = _journalFolderLocalService.getFolder(
+				classPK);
+
+			JournalFolderModelValidator journalFolderModelValidator =
+				(JournalFolderModelValidator)_modelValidator;
+
+			journalFolderModelValidator.validateFolder(
+				classPK, folder.getGroupId(), containerModelId, newName);
+		}
+		catch (FolderNameException folderNameException) {
+			RestoreEntryException restoreEntryException =
+				new RestoreEntryException(
+					RestoreEntryException.INVALID_NAME, folderNameException);
+
+			restoreEntryException.setErrorMessage("please-enter-a-valid-name");
+			restoreEntryException.setTrashEntryId(trashEntryId);
+
+			throw restoreEntryException;
+		}
 	}
 
 	protected void checkValidContainer(long classPK, long containerModelId)
@@ -336,6 +363,11 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 
 	@Reference
 	private JournalHelper _journalHelper;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.journal.model.JournalFolder)"
+	)
+	private ModelValidator<JournalFolder> _modelValidator;
 
 	@Reference
 	private TrashHelper _trashHelper;

@@ -135,6 +135,7 @@ public interface CPConfigurationListLocalService
 			CPConfigurationList cpConfigurationList)
 		throws PortalException;
 
+	@Indexable(type = IndexableType.DELETE)
 	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public CPConfigurationList deleteCPConfigurationList(
 			CPConfigurationList cpConfigurationList, boolean force)
@@ -429,4 +430,4 @@ public interface CPConfigurationListLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1645874392
+// LIFERAY-SERVICE-BUILDER-HASH:979720226

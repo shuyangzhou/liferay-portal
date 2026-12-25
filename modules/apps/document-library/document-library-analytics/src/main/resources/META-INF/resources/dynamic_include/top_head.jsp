@@ -102,9 +102,11 @@
 							'[data-analytics-file-entry-id="' + value + '"]'
 						);
 
-						<portlet:namespace />sendDocumentDownloadedAnalyticsEvent(
-							selectedFile
-						);
+						if (selectedFile) {
+							<portlet:namespace />sendDocumentDownloadedAnalyticsEvent(
+								selectedFile
+							);
+						}
 					});
 				}
 			}

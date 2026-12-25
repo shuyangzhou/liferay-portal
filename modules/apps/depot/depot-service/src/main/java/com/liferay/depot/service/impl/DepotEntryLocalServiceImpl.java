@@ -21,9 +21,7 @@ import com.liferay.depot.service.persistence.DepotEntryGroupRelPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
-import com.liferay.portal.kernel.exception.GroupKeyException;
 import com.liferay.portal.kernel.exception.LocaleException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -31,7 +29,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Groups_OrgsTable;
 import com.liferay.portal.kernel.model.Groups_UserGroupsTable;
-import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -110,8 +107,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 
 	@Override
 	public DepotEntry addDepotEntry(
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int type, ServiceContext serviceContext)
+			long userId, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int type,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_validateNameMap(nameMap, LocaleUtil.getDefault());
@@ -130,7 +128,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		Group group = _groupLocalService.addGroup(
 			GetterUtil.getString(
 				serviceContext.getAttribute("groupExternalReferenceCode")),
-			serviceContext.getUserId(), GroupConstants.DEFAULT_PARENT_GROUP_ID,
+			userId, GroupConstants.DEFAULT_PARENT_GROUP_ID,
 			DepotEntry.class.getName(), depotEntry.getDepotEntryId(),
 			GroupConstants.DEFAULT_LIVE_GROUP_ID, nameMap, descriptionMap,
 			GroupConstants.TYPE_DEPOT, null, true,
@@ -138,7 +136,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 			false, true, serviceContext);
 
 		group = _groupLocalService.updateGroup(
-			group.getGroupId(),
+			group,
 			UnicodePropertiesBuilder.create(
 				group.getTypeSettingsProperties(), true
 			).put(
@@ -154,9 +152,9 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		}
 
 		_userLocalService.addGroupUsers(
-			group.getGroupId(), new long[] {serviceContext.getUserId()});
+			group.getGroupId(), new long[] {userId});
 
-		User user = _userLocalService.getUser(serviceContext.getUserId());
+		User user = _userLocalService.getUser(userId);
 
 		if (!user.isGuestUser()) {
 			Role role = _roleLocalService.getRole(
@@ -174,16 +172,17 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		}
 
 		depotEntry.setGroupId(group.getGroupId());
-		depotEntry.setCompanyId(serviceContext.getCompanyId());
-		depotEntry.setUserId(serviceContext.getUserId());
+		depotEntry.setCompanyId(user.getCompanyId());
+		depotEntry.setUserId(userId);
 		depotEntry.setType(type);
 
 		depotEntry = depotEntryPersistence.update(depotEntry);
 
+		depotEntry.setGroup(group);
+
 		_resourceLocalService.addResources(
-			serviceContext.getCompanyId(), 0, serviceContext.getUserId(),
-			DepotEntry.class.getName(), depotEntry.getDepotEntryId(), false,
-			false, false);
+			user.getCompanyId(), 0, userId, DepotEntry.class.getName(),
+			depotEntry.getDepotEntryId(), false, false, false);
 
 		return depotEntry;
 	}
@@ -405,10 +404,6 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		_validateTypeSettingsProperties(
 			depotEntry, typeSettingsUnicodeProperties);
 
-		for (String name : nameMap.values()) {
-			_validateName(name);
-		}
-
 		Group group = _groupLocalService.getGroup(depotEntry.getGroupId());
 
 		UnicodeProperties currentTypeSettingsUnicodeProperties =
@@ -452,8 +447,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 			group.isInheritContent(), group.isActive(), serviceContext);
 
 		_groupLocalService.updateGroup(
-			group.getGroupId(),
-			currentTypeSettingsUnicodeProperties.toString());
+			group, currentTypeSettingsUnicodeProperties.toString());
 
 		return depotEntry;
 	}
@@ -492,19 +486,6 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		}
 
 		return group.isStaged();
-	}
-
-	private void _validateName(String name) throws PortalException {
-		int groupKeyMaxLength = ModelHintsUtil.getMaxLength(
-			Group.class.getName(), "name");
-
-		if (Validator.isNotNull(name) &&
-			(Validator.isNumber(name) || name.contains(StringPool.STAR) ||
-			 name.contains(_ORGANIZATION_NAME_SUFFIX) ||
-			 (name.length() > groupKeyMaxLength))) {
-
-			throw new GroupKeyException();
-		}
 	}
 
 	private void _validateNameMap(
@@ -549,8 +530,6 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 					depotEntry.getGroupId());
 		}
 	}
-
-	private static final String _ORGANIZATION_NAME_SUFFIX = " LFR_ORGANIZATION";
 
 	@Reference
 	private DepotAppCustomizationLocalService

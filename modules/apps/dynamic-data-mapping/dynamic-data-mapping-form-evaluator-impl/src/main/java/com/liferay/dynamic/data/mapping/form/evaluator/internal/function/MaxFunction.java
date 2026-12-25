@@ -7,10 +7,12 @@ package com.liferay.dynamic.data.mapping.form.evaluator.internal.function;
 
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunction;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
 import java.util.Collections;
+import java.util.List;
 
 /**
  * @author Leonardo Barros
@@ -22,13 +24,21 @@ public class MaxFunction
 
 	@Override
 	public BigDecimal apply(Object[] values) {
-		if (values.length == 0) {
+		List<BigDecimal> bigDecimals = TransformUtil.transformToList(
+			values,
+			value -> {
+				if ((value == null) || Validator.isNull(value.toString())) {
+					return null;
+				}
+
+				return new BigDecimal(value.toString());
+			});
+
+		if (bigDecimals.isEmpty()) {
 			return BigDecimal.ZERO;
 		}
 
-		return Collections.max(
-			TransformUtil.transformToList(
-				values, value -> new BigDecimal(value.toString())));
+		return Collections.max(bigDecimals);
 	}
 
 	@Override

@@ -131,6 +131,16 @@ public class DLViewMoreMenuItemsDisplayContext {
 			getPortletURL(), null,
 			LanguageUtil.get(_httpServletRequest, "there-are-no-results"));
 
+		if (_folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+			Folder folder = DLAppServiceUtil.getFolder(_folderId);
+
+			if (!folder.isSupportsMetadata()) {
+				_searchContainer = searchContainer;
+
+				return _searchContainer;
+			}
+		}
+
 		DisplayTerms displayTerms = searchContainer.getSearchTerms();
 
 		ThemeDisplay themeDisplay =
@@ -172,10 +182,6 @@ public class DLViewMoreMenuItemsDisplayContext {
 	private long _getPrimaryFolderId(long folderId) throws PortalException {
 		while (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
 			Folder folder = DLAppServiceUtil.getFolder(folderId);
-
-			if ((folder == null) || !(folder.getModel() instanceof DLFolder)) {
-				continue;
-			}
 
 			DLFolder dlFolder = (DLFolder)folder.getModel();
 

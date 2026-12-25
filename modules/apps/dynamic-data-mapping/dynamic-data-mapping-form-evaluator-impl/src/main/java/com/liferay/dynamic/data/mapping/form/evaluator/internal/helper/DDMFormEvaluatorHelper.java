@@ -389,7 +389,13 @@ public class DDMFormEvaluatorHelper {
 	private <T> T _evaluateExpression(String expression)
 		throws DDMExpressionException {
 
-		DDMExpression<T> ddmExpression = _createExpression(expression);
+		DDMExpression<?> ddmExpression = _ddmExpressions.get(expression);
+
+		if (ddmExpression == null) {
+			ddmExpression = _createExpression(expression);
+
+			_ddmExpressions.put(expression, ddmExpression);
+		}
 
 		return (T)ddmExpression.evaluate();
 	}
@@ -574,11 +580,13 @@ public class DDMFormEvaluatorHelper {
 		String ddmFormFieldName, DDMFormRule ddmFormRule, boolean defaultValue,
 		String functionName) {
 
-		String setBooleanPropertyAction = String.format(
-			"%s('%s', %s)", functionName, ddmFormFieldName, defaultValue);
-
 		for (String action : ddmFormRule.getActions()) {
-			if (Objects.equals(setBooleanPropertyAction, action)) {
+			if ((action != null) && action.startsWith(functionName) &&
+				action.equals(
+					StringBundler.concat(
+						functionName, "('", ddmFormFieldName, "', ",
+						defaultValue, ")"))) {
+
 				return true;
 			}
 		}
@@ -1257,6 +1265,8 @@ public class DDMFormEvaluatorHelper {
 		DDMFormEvaluatorHelper.class);
 
 	private final DDMExpressionFactory _ddmExpressionFactory;
+	private final Map<String, DDMExpression<?>> _ddmExpressions =
+		new HashMap<>();
 	private final DDMForm _ddmForm;
 	private final DDMFormEvaluatorEvaluateRequest
 		_ddmFormEvaluatorEvaluateRequest;

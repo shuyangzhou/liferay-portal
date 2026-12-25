@@ -115,6 +115,10 @@ public class DLViewFileEntryMetadataSetsDisplayContext {
 	}
 
 	public SearchContainer<DDMStructure> getStructureSearch() throws Exception {
+		if (_structureSearchContainer != null) {
+			return _structureSearchContainer;
+		}
+
 		StructureSearch structureSearch = new StructureSearch(
 			_liferayPortletRequest, getPortletURL());
 
@@ -163,7 +167,9 @@ public class DLViewFileEntryMetadataSetsDisplayContext {
 					searchTerms.getStatus()));
 		}
 
-		return structureSearch;
+		_structureSearchContainer = structureSearch;
+
+		return _structureSearchContainer;
 	}
 
 	public boolean isShowAddStructureButton() throws PortalException {
@@ -345,5 +351,6 @@ public class DLViewFileEntryMetadataSetsDisplayContext {
 	private String _orderByCol;
 	private String _orderByType;
 	private final Portal _portal;
+	private SearchContainer<DDMStructure> _structureSearchContainer;
 
 }

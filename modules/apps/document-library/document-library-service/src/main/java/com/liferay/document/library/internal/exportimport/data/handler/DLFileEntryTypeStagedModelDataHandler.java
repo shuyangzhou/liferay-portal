@@ -71,6 +71,15 @@ public class DLFileEntryTypeStagedModelDataHandler
 	}
 
 	@Override
+	public DLFileEntryType fetchStagedModelByExternalReferenceCodeAndGroupId(
+		String externalReferenceCode, long groupId) {
+
+		return _dlFileEntryTypeLocalService.
+			fetchDLFileEntryTypeByExternalReferenceCode(
+				externalReferenceCode, groupId);
+	}
+
+	@Override
 	public DLFileEntryType fetchStagedModelByUuidAndGroupId(
 		String uuid, long groupId) {
 
@@ -272,11 +281,18 @@ public class DLFileEntryTypeStagedModelDataHandler
 			element.attributeValue("preloaded"));
 
 		if (portletDataContext.isDataStrategyMirror()) {
-			DLFileEntryType existingDLFileEntryType =
-				_fetchExistingFileEntryType(
-					fileEntryType.getUuid(),
-					portletDataContext.getScopeGroupId(),
-					fileEntryType.getFileEntryTypeKey(), preloaded);
+			DLFileEntryType existingDLFileEntryType = null;
+
+			if (preloaded) {
+				existingDLFileEntryType =
+					_dlFileEntryTypeLocalService.fetchFileEntryType(
+						portletDataContext.getScopeGroupId(),
+						fileEntryType.getFileEntryTypeKey());
+			}
+			else {
+				existingDLFileEntryType = fetchExistingStagedModel(
+					fileEntryType, portletDataContext.getScopeGroupId());
+			}
 
 			if (existingDLFileEntryType == null) {
 				serviceContext.setUuid(fileEntryType.getUuid());
@@ -286,8 +302,9 @@ public class DLFileEntryTypeStagedModelDataHandler
 
 				importedDLFileEntryType =
 					_dlFileEntryTypeLocalService.addFileEntryType(
-						null, userId, portletDataContext.getScopeGroupId(),
-						dataDefinitionId, fileEntryType.getFileEntryTypeKey(),
+						fileEntryType.getExternalReferenceCode(), userId,
+						portletDataContext.getScopeGroupId(), dataDefinitionId,
+						fileEntryType.getFileEntryTypeKey(),
 						fileEntryType.getNameMap(),
 						fileEntryType.getDescriptionMap(),
 						fileEntryType.getScope(), serviceContext);
