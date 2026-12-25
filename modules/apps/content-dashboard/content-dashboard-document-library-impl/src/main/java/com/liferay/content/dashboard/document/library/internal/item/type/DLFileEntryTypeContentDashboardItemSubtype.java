@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.security.RandomUtil;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -142,12 +141,6 @@ public class DLFileEntryTypeContentDashboardItemSubtype
 
 	@Override
 	public int hashCode() {
-		if (!(_infoItemReference.getInfoItemIdentifier() instanceof
-				ClassNameClassPKInfoItemIdentifier)) {
-
-			return RandomUtil.nextInt(4);
-		}
-
 		ClassNameClassPKInfoItemIdentifier classNameClassPKInfoItemIdentifier =
 			(ClassNameClassPKInfoItemIdentifier)
 				_infoItemReference.getInfoItemIdentifier();

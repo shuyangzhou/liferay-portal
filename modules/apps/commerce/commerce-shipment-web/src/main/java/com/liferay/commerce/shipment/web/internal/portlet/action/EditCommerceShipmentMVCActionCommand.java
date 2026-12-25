@@ -63,9 +63,6 @@ public class EditCommerceShipmentMVCActionCommand extends BaseMVCActionCommand {
 			if (cmd.equals(Constants.DELETE)) {
 				_deleteCommerceShipments(actionRequest);
 			}
-			else if (cmd.equals(Constants.UPDATE)) {
-				_updateCommerceShipment(actionRequest);
-			}
 			else if (cmd.equals("address")) {
 				_updateAddress(actionRequest);
 			}
@@ -198,97 +195,6 @@ public class EditCommerceShipmentMVCActionCommand extends BaseMVCActionCommand {
 		return _commerceShipmentService.updateCarrierDetails(
 			commerceShipmentId, shippingMethod, carrier, trackingNumber,
 			trackingURL);
-	}
-
-	private CommerceShipment _updateCommerceShipment(
-			ActionRequest actionRequest)
-		throws Exception {
-
-		long commerceShipmentId = ParamUtil.getLong(
-			actionRequest, "commerceShipmentId");
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			CommerceShipment.class.getName(), actionRequest);
-
-		CommerceShipment commerceShipment = null;
-
-		if (commerceShipmentId > 0) {
-			String name = ParamUtil.getString(actionRequest, "name");
-			String description = ParamUtil.getString(
-				actionRequest, "description");
-			String street1 = ParamUtil.getString(actionRequest, "street1");
-			String street2 = ParamUtil.getString(actionRequest, "street2");
-			String street3 = ParamUtil.getString(actionRequest, "street3");
-			String city = ParamUtil.getString(actionRequest, "city");
-			String zip = ParamUtil.getString(actionRequest, "zip");
-			long regionId = ParamUtil.getLong(actionRequest, "regionId");
-			long countryId = ParamUtil.getLong(actionRequest, "countryId");
-			String phoneNumber = ParamUtil.getString(
-				actionRequest, "phoneNumber");
-			String carrier = ParamUtil.getString(actionRequest, "carrier");
-			String trackingNumber = ParamUtil.getString(
-				actionRequest, "trackingNumber");
-			int status = ParamUtil.getInteger(actionRequest, "status");
-
-			int shippingDateMonth = ParamUtil.getInteger(
-				actionRequest, "shippingDateMonth");
-			int shippingDateDay = ParamUtil.getInteger(
-				actionRequest, "shippingDateDay");
-			int shippingDateYear = ParamUtil.getInteger(
-				actionRequest, "shippingDateYear");
-			int shippingDateHour = ParamUtil.getInteger(
-				actionRequest, "shippingDateHour");
-			int shippingDateMinute = ParamUtil.getInteger(
-				actionRequest, "shippingDateMinute");
-			int shippingDateAmPm = ParamUtil.getInteger(
-				actionRequest, "shippingDateAmPm");
-
-			if (shippingDateAmPm == Calendar.PM) {
-				shippingDateHour += 12;
-			}
-
-			int expectedDateMonth = ParamUtil.getInteger(
-				actionRequest, "expectedDateMonth");
-			int expectedDateDay = ParamUtil.getInteger(
-				actionRequest, "expectedDateDay");
-			int expectedDateYear = ParamUtil.getInteger(
-				actionRequest, "expectedDateYear");
-			int expectedDateHour = ParamUtil.getInteger(
-				actionRequest, "expectedDateHour");
-			int expectedDateMinute = ParamUtil.getInteger(
-				actionRequest, "expectedDateMinute");
-			int expectedDateAmPm = ParamUtil.getInteger(
-				actionRequest, "expectedDateAmPm");
-
-			if (expectedDateAmPm == Calendar.PM) {
-				expectedDateHour += 12;
-			}
-
-			commerceShipment = _commerceShipmentService.getCommerceShipment(
-				commerceShipmentId);
-
-			commerceShipment = _commerceShipmentService.updateCommerceShipment(
-				commerceShipmentId,
-				commerceShipment.getCommerceShippingMethodId(), carrier,
-				expectedDateMonth, expectedDateDay, expectedDateYear,
-				expectedDateHour, expectedDateMinute, shippingDateMonth,
-				shippingDateDay, shippingDateYear, shippingDateHour,
-				shippingDateMinute, trackingNumber,
-				commerceShipment.getTrackingURL(), status, name, description,
-				street1, street2, street3, city, zip, regionId, countryId,
-				phoneNumber, serviceContext);
-		}
-		else {
-			long commerceOrderId = ParamUtil.getLong(
-				actionRequest, "commerceOrderId");
-
-			if (commerceOrderId > 0) {
-				commerceShipment = _commerceShipmentService.addCommerceShipment(
-					commerceOrderId, serviceContext);
-			}
-		}
-
-		return commerceShipment;
 	}
 
 	private void _updateCustomFields(ActionRequest actionRequest)

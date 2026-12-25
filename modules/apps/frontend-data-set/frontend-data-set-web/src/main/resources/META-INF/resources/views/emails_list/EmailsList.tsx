@@ -50,7 +50,7 @@ function Email({
 					<div className="row">
 						<div className="col">
 							<div className="row">
-								{item.author?.avatarSrc && (
+								{item.author?.avatarUrl && (
 									<div className="col-auto">
 										<ClaySticker
 											className="sticker-user-icon"
@@ -59,7 +59,7 @@ function Email({
 											<div className="sticker-overlay">
 												<img
 													className="sticker-img"
-													src={item.author?.avatarSrc}
+													src={item.author?.avatarUrl}
 												/>
 											</div>
 										</ClaySticker>

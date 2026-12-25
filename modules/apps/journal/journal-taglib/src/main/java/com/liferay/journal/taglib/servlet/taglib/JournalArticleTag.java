@@ -42,7 +42,9 @@ public class JournalArticleTag extends IncludeTag {
 	@Override
 	public int doEndTag() throws JspException {
 		if (!_isShowArticle()) {
-			return SKIP_PAGE;
+			doClearTag();
+
+			return EVAL_PAGE;
 		}
 
 		return super.doEndTag();

@@ -5,13 +5,9 @@
 
 package com.liferay.commerce.warehouse.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.commerce.country.CommerceCountryManager;
-import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.warehouse.web.internal.constants.CommerceInventoryWarehouseScreenNavigationConstants;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationCategory;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.service.CountryService;
-import com.liferay.portal.kernel.service.RegionService;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.Locale;
@@ -54,18 +50,6 @@ public class CommerceInventoryWarehouseDetailsScreenNavigationCategory
 	}
 
 	@Reference
-	protected CommerceChannelService commerceChannelService;
-
-	@Reference
-	protected CommerceCountryManager commerceCountryManager;
-
-	@Reference
-	protected CountryService countryService;
-
-	@Reference
 	protected Language language;
-
-	@Reference
-	protected RegionService regionService;
 
 }

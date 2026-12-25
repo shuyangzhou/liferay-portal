@@ -106,7 +106,7 @@ public class UploadKBArticleAttachmentsMVCActionCommand
 				uploadPortletRequest, "resourcePrimKey");
 
 			KBArticle kbArticle = _kbArticleLocalService.getLatestKBArticle(
-				resourcePrimKey, WorkflowConstants.STATUS_APPROVED);
+				resourcePrimKey, WorkflowConstants.STATUS_ANY);
 
 			_kbArticleModelResourcePermission.check(
 				themeDisplay.getPermissionChecker(), kbArticle,

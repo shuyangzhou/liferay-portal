@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -142,6 +143,25 @@ public class AccountChannelShippingOptionResourceImpl
 			commerceShippingOptionAccountEntryRel =
 				_commerceShippingOptionAccountEntryRelService.
 					getCommerceShippingOptionAccountEntryRel(id);
+
+		if (Validator.isNull(
+				accountChannelShippingOption.
+					getShippingMethodExternalReferenceCode()) &&
+			(accountChannelShippingOption.getShippingMethodId() == null) &&
+			(accountChannelShippingOption.getShippingMethodKey() == null)) {
+
+			accountChannelShippingOption.setShippingMethodKey(
+				commerceShippingOptionAccountEntryRel::
+					getCommerceShippingMethodKey);
+		}
+
+		if ((accountChannelShippingOption.getShippingOptionId() == null) &&
+			(accountChannelShippingOption.getShippingOptionKey() == null)) {
+
+			accountChannelShippingOption.setShippingOptionKey(
+				commerceShippingOptionAccountEntryRel::
+					getCommerceShippingOptionKey);
+		}
 
 		CommerceShippingMethod commerceShippingMethod =
 			_getCommerceShippingMethod(
@@ -386,8 +406,11 @@ public class AccountChannelShippingOptionResourceImpl
 		return Page.of(
 			actions,
 			transform(
-				_commerceShippingOptionAccountEntryRelService.
-					getCommerceShippingOptionAccountEntryRels(accountEntryId),
+				ListUtil.subList(
+					_commerceShippingOptionAccountEntryRelService.
+						getCommerceShippingOptionAccountEntryRels(
+							accountEntryId),
+					pagination.getStartPosition(), pagination.getEndPosition()),
 				commerceShippingOptionAccountEntryRel ->
 					_toAccountChannelShippingOption(
 						commerceShippingOptionAccountEntryRel)),

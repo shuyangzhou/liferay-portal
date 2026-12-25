@@ -6,6 +6,7 @@
 package com.liferay.dynamic.data.mapping.expression.model;
 
 import com.liferay.dynamic.data.mapping.expression.constants.DDMExpressionConstants;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 
@@ -56,16 +57,10 @@ public class FunctionCallExpression extends Expression {
 
 	@Override
 	public String toString() {
-		StringBuffer sb = new StringBuffer();
-
-		sb.append(_functionName);
-		sb.append("(");
-		sb.append(
-			StringUtil.merge(
-				_parameterExpressions, StringPool.COMMA_AND_SPACE));
-		sb.append(")");
-
-		return sb.toString();
+		return StringBundler.concat(
+			_functionName, "(",
+			StringUtil.merge(_parameterExpressions, StringPool.COMMA_AND_SPACE),
+			")");
 	}
 
 	private final String _functionName;

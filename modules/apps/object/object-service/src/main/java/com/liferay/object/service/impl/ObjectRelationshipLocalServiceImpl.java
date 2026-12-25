@@ -1122,6 +1122,8 @@ public class ObjectRelationshipLocalServiceImpl
 				_objectDefinitionSettingLocalService, _objectEntryLocalService,
 				_objectFieldPersistence, objectRelationship,
 				objectRelationshipLocalService, objectRelationshipPersistence);
+
+			_objectEntryPersistence.clearCache();
 		}
 
 		return objectRelationship;

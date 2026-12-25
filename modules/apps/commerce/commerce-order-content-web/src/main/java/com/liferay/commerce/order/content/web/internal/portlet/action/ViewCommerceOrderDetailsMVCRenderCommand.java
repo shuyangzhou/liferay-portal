@@ -59,7 +59,13 @@ public class ViewCommerceOrderDetailsMVCRenderCommand
 			CommerceOrder commerceOrder =
 				commerceOrderContentDisplayContext.getCommerceOrder();
 
-			if ((commerceOrder != null) && commerceOrder.isOpen()) {
+			if (commerceOrder == null) {
+				SessionErrors.add(renderRequest, NoSuchOrderException.class);
+
+				return "/error.jsp";
+			}
+
+			if (commerceOrder.isOpen()) {
 				_commerceOrderHttpHelper.setCurrentCommerceOrder(
 					_portal.getHttpServletRequest(renderRequest),
 					commerceOrder);

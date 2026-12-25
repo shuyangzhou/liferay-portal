@@ -1047,6 +1047,28 @@ public class ProductResourceImpl
 		return cpDefinition;
 	}
 
+	private Map<String, String> _createActionMap(
+		String actionName, CPDefinition cpDefinition, String methodName) {
+
+		Map<String, String> action = addAction(
+			actionName, cpDefinition.getCPDefinitionId(), methodName,
+			_cpDefinitionModelResourcePermission);
+
+		if (action == null) {
+			return null;
+		}
+
+		String href = action.get("href");
+
+		action.put(
+			"href",
+			StringUtil.replace(
+				href, String.valueOf(cpDefinition.getCPDefinitionId()),
+				String.valueOf(cpDefinition.getCProductId())));
+
+		return action;
+	}
+
 	private CommerceCatalog _fetchCommerceCatalog(
 			String catalogExternalReferenceCode, Product product)
 		throws Exception {
@@ -1066,67 +1088,12 @@ public class ProductResourceImpl
 
 		return HashMapBuilder.<String, Map<String, String>>put(
 			"delete",
-			() -> {
-				Map<String, String> action = addAction(
-					"UPDATE", cpDefinition.getCPDefinitionId(), "deleteProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			() -> _createActionMap("UPDATE", cpDefinition, "deleteProduct")
 		).put(
-			"get",
-			() -> {
-				Map<String, String> action = addAction(
-					"VIEW", cpDefinition.getCPDefinitionId(), "getProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			"get", () -> _createActionMap("VIEW", cpDefinition, "getProduct")
 		).put(
 			"update",
-			() -> {
-				Map<String, String> action = addAction(
-					"UPDATE", cpDefinition.getCPDefinitionId(), "patchProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			() -> _createActionMap("UPDATE", cpDefinition, "patchProduct")
 		).build();
 	}
 
@@ -1557,11 +1524,6 @@ public class ProductResourceImpl
 
 		if (productOptions != null) {
 			for (ProductOption productOption : productOptions) {
-				serviceContext.setExpandoBridgeAttributes(
-					_getExpandoBridgeAttributes(
-						CPDefinitionOptionRel.class.getName(),
-						productOption.getCustomFields()));
-
 				CPDefinitionOptionRel cpDefinitionOptionRel =
 					ProductOptionUtil.addOrUpdateCPDefinitionOptionRel(
 						_cpDefinitionOptionRelService, _cpOptionService,

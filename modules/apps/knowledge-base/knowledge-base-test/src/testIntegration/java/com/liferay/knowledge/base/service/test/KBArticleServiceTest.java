@@ -168,6 +168,13 @@ public class KBArticleServiceTest {
 					_group1.getGroupId(),
 					KBFolderConstants.DEFAULT_PARENT_FOLDER_ID));
 		}
+
+		Assert.assertEquals(
+			kbArticle,
+			_kbArticleService.fetchFirstChildKBArticle(
+				_group1.getGroupId(),
+				KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				WorkflowConstants.STATUS_APPROVED));
 	}
 
 	@Test

@@ -22,10 +22,8 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONSerializer;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.AggregateResourceBundle;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -215,12 +213,12 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 			_addDDMExpressionFunctionMetadata(
 				ddmExpressionFunctionMetadatasMap,
 				new DDMExpressionFunctionMetadata(
-					entry.getKey(), label, _TYPE_BOOLEAN,
+					entry.getKey(), label,
 					_getParameterClassNames(parameterCount, _TYPE_NUMBER)));
 			_addDDMExpressionFunctionMetadata(
 				ddmExpressionFunctionMetadatasMap,
 				new DDMExpressionFunctionMetadata(
-					entry.getKey(), label, _TYPE_BOOLEAN,
+					entry.getKey(), label,
 					_getParameterClassNames(parameterCount, _TYPE_TEXT)));
 		}
 	}
@@ -234,12 +232,12 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 			ddmExpressionFunctionMetadatasMap,
 			new DDMExpressionFunctionMetadata(
 				"belongs-to", _language.get(resourceBundle, "belongs-to"),
-				_TYPE_BOOLEAN, new String[] {_TYPE_USER, _TYPE_LIST}));
+				new String[] {_TYPE_USER, _TYPE_LIST}));
 		_addDDMExpressionFunctionMetadata(
 			ddmExpressionFunctionMetadatasMap,
 			new DDMExpressionFunctionMetadata(
 				"equals-to", _language.get(resourceBundle, "is-equal-to"),
-				_TYPE_BOOLEAN, new String[] {_TYPE_BOOLEAN, _TYPE_BOOLEAN}));
+				new String[] {_TYPE_BOOLEAN, _TYPE_BOOLEAN}));
 
 		for (Map.Entry<String, String> entry : _binaryFunctions.entrySet()) {
 			_addDDMExpressionFunctionMetadata(
@@ -247,13 +245,13 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 				new DDMExpressionFunctionMetadata(
 					entry.getKey(),
 					_language.get(resourceBundle, entry.getValue()),
-					_TYPE_BOOLEAN, new String[] {_TYPE_NUMBER, _TYPE_NUMBER}));
+					new String[] {_TYPE_NUMBER, _TYPE_NUMBER}));
 			_addDDMExpressionFunctionMetadata(
 				ddmExpressionFunctionMetadatasMap,
 				new DDMExpressionFunctionMetadata(
 					entry.getKey(),
 					_language.get(resourceBundle, entry.getValue()),
-					_TYPE_BOOLEAN, new String[] {_TYPE_TEXT, _TYPE_TEXT}));
+					new String[] {_TYPE_TEXT, _TYPE_TEXT}));
 		}
 
 		for (Map.Entry<String, String> entry :
@@ -264,7 +262,7 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 				new DDMExpressionFunctionMetadata(
 					entry.getKey(),
 					_language.get(resourceBundle, entry.getValue()),
-					_TYPE_BOOLEAN, new String[] {_TYPE_NUMBER, _TYPE_NUMBER}));
+					new String[] {_TYPE_NUMBER, _TYPE_NUMBER}));
 		}
 
 		for (Map.Entry<String, String> entry :
@@ -275,7 +273,7 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 				new DDMExpressionFunctionMetadata(
 					entry.getKey(),
 					_language.get(resourceBundle, entry.getValue()),
-					_TYPE_BOOLEAN, new String[] {_TYPE_TEXT, _TYPE_TEXT}));
+					new String[] {_TYPE_TEXT, _TYPE_TEXT}));
 		}
 
 		for (Map.Entry<String, String> entry : _unaryFunctions.entrySet()) {
@@ -284,13 +282,13 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 				new DDMExpressionFunctionMetadata(
 					entry.getKey(),
 					_language.get(resourceBundle, entry.getValue()),
-					_TYPE_BOOLEAN, new String[] {_TYPE_NUMBER}));
+					new String[] {_TYPE_NUMBER}));
 			_addDDMExpressionFunctionMetadata(
 				ddmExpressionFunctionMetadatasMap,
 				new DDMExpressionFunctionMetadata(
 					entry.getKey(),
 					_language.get(resourceBundle, entry.getValue()),
-					_TYPE_BOOLEAN, new String[] {_TYPE_TEXT}));
+					new String[] {_TYPE_TEXT}));
 		}
 	}
 
@@ -324,7 +322,8 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 		populateCustomDDMExpressionFunctionsMetadata(
 			ddmExpressionFunctionMetadatasMap, locale);
 		populateDDMExpressionFunctionsMetadata(
-			ddmExpressionFunctionMetadatasMap, _getResourceBundle(locale));
+			ddmExpressionFunctionMetadatasMap,
+			_portal.getResourceBundle(locale));
 
 		return ddmExpressionFunctionMetadatasMap;
 	}
@@ -337,16 +336,6 @@ public class DDMFormBuilderSettingsRetrieverHelperImpl
 		Arrays.fill(parameterClassNames, parameterClassName);
 
 		return parameterClassNames;
-	}
-
-	private ResourceBundle _getResourceBundle(Locale locale) {
-		ResourceBundle portalResourceBundle = _portal.getResourceBundle(locale);
-
-		ResourceBundle portletResourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return new AggregateResourceBundle(
-			portletResourceBundle, portalResourceBundle);
 	}
 
 	private String _getServletContextPath(Servlet servlet) {

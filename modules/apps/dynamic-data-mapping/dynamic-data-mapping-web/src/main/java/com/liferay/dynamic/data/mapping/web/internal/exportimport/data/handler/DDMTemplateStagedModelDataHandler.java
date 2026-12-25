@@ -240,10 +240,7 @@ public class DDMTemplateStagedModelDataHandler
 		String script =
 			_ddmTemplateExportImportContentProcessor.
 				replaceExportContentReferences(
-					portletDataContext, template, template.getScript(),
-					portletDataContext.getBooleanParameter(
-						BaseDDMPortletDataHandler.NAMESPACE,
-						"referenced-content"),
+					portletDataContext, template, template.getScript(), true,
 					false);
 
 		template.setScript(script);

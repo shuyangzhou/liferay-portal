@@ -120,7 +120,8 @@ public class FileExtensionContentDashboardItemFilter
 
 	@Override
 	public List<String> getParameterValues() {
-		return _getFileExtensions(_httpServletRequest);
+		return Arrays.asList(
+			ParamUtil.getStringValues(_httpServletRequest, getParameterName()));
 	}
 
 	@Override
@@ -170,13 +171,6 @@ public class FileExtensionContentDashboardItemFilter
 
 			return StringPool.BLANK;
 		}
-	}
-
-	private List<String> _getFileExtensions(
-		HttpServletRequest httpServletRequest) {
-
-		return Arrays.asList(
-			ParamUtil.getStringValues(httpServletRequest, "fileExtension"));
 	}
 
 	private String _getRedirectURL() {

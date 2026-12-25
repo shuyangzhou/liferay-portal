@@ -100,12 +100,22 @@ public class FragmentCollectionManager {
 				ContentPageEditorPortletKeys.CONTENT_PAGE_EDITOR_PORTLET,
 				"highlightedFragmentEntryKeys", new String[0]));
 
+		List<String> masterDropZoneFragmentEntryKeys = Collections.emptyList();
+
+		if (masterDropZoneLayoutStructureItem != null) {
+			masterDropZoneFragmentEntryKeys =
+				_dropZoneAllowedFragmentEntriesHelper.getFragmentEntryKeys(
+					themeDisplay.getCompanyId(),
+					masterDropZoneLayoutStructureItem,
+					themeDisplay.getScopeGroupId());
+		}
+
 		if (includeSystem) {
 			allFragmentCollectionMapsList =
 				_getSystemFragmentCollectionMapsList(
 					hideInputFragments, highlightedFragmentEntryKeys,
-					httpServletRequest, masterDropZoneLayoutStructureItem,
-					themeDisplay);
+					httpServletRequest, masterDropZoneFragmentEntryKeys,
+					masterDropZoneLayoutStructureItem, themeDisplay);
 		}
 
 		List<FragmentCollection> fragmentCollections =
@@ -132,6 +142,7 @@ public class FragmentCollectionManager {
 						fragmentCollection.getFragmentCollectionId(),
 						WorkflowConstants.STATUS_APPROVED),
 					highlightedFragmentEntryKeys,
+					masterDropZoneFragmentEntryKeys,
 					masterDropZoneLayoutStructureItem, themeDisplay);
 
 			fragmentEntryMapsList.addAll(
@@ -141,6 +152,7 @@ public class FragmentCollectionManager {
 						fragmentCollection.getFragmentCollectionId(),
 						WorkflowConstants.STATUS_APPROVED),
 					highlightedFragmentEntryKeys,
+					masterDropZoneFragmentEntryKeys,
 					masterDropZoneLayoutStructureItem, themeDisplay));
 
 			if (!includeEmpty && ListUtil.isEmpty(fragmentEntryMapsList)) {
@@ -287,6 +299,7 @@ public class FragmentCollectionManager {
 		Map<String, Map<String, Object>> fragmentCollectionMaps,
 		boolean hideInputFragments, Set<String> highlightedFragmentEntryKeys,
 		HttpServletRequest httpServletRequest,
+		List<String> masterDropZoneFragmentEntryKeys,
 		DropZoneLayoutStructureItem masterDropZoneLayoutStructureItem,
 		ThemeDisplay themeDisplay) {
 
@@ -295,9 +308,8 @@ public class FragmentCollectionManager {
 
 			if (!fragmentRenderer.isSelectable(httpServletRequest) ||
 				!_isAllowedFragmentEntryKey(
-					themeDisplay.getCompanyId(), fragmentRenderer.getKey(),
-					masterDropZoneLayoutStructureItem,
-					themeDisplay.getScopeGroupId())) {
+					fragmentRenderer.getKey(), masterDropZoneFragmentEntryKeys,
+					masterDropZoneLayoutStructureItem)) {
 
 				continue;
 			}
@@ -374,6 +386,7 @@ public class FragmentCollectionManager {
 		_getFragmentCollectionContributorMaps(
 			boolean hideInputFragments,
 			Set<String> highlightedFragmentEntryKeys,
+			List<String> masterDropZoneFragmentEntryKeys,
 			DropZoneLayoutStructureItem masterDropZoneLayoutStructureItem,
 			ThemeDisplay themeDisplay) {
 
@@ -409,11 +422,13 @@ public class FragmentCollectionManager {
 				_getFragmentEntryMapsList(
 					hideInputFragments, fragmentEntries,
 					highlightedFragmentEntryKeys,
+					masterDropZoneFragmentEntryKeys,
 					masterDropZoneLayoutStructureItem, themeDisplay);
 
 			fragmentEntryMapsList.addAll(
 				_getFragmentCompositionMapsList(
 					fragmentCompositions, highlightedFragmentEntryKeys,
+					masterDropZoneFragmentEntryKeys,
 					masterDropZoneLayoutStructureItem, themeDisplay));
 
 			if (ListUtil.isEmpty(fragmentEntryMapsList)) {
@@ -442,6 +457,7 @@ public class FragmentCollectionManager {
 	private List<Map<String, Object>> _getFragmentCompositionMapsList(
 		List<FragmentComposition> fragmentCompositions,
 		Set<String> highlightedFragmentEntryKeys,
+		List<String> masterDropZoneFragmentEntryKeys,
 		DropZoneLayoutStructureItem masterDropZoneLayoutStructureItem,
 		ThemeDisplay themeDisplay) {
 
@@ -449,10 +465,9 @@ public class FragmentCollectionManager {
 			fragmentCompositions,
 			fragmentComposition -> {
 				if (!_isAllowedFragmentEntryKey(
-						themeDisplay.getCompanyId(),
 						fragmentComposition.getFragmentCompositionKey(),
-						masterDropZoneLayoutStructureItem,
-						themeDisplay.getScopeGroupId())) {
+						masterDropZoneFragmentEntryKeys,
+						masterDropZoneLayoutStructureItem)) {
 
 					return null;
 				}
@@ -486,6 +501,7 @@ public class FragmentCollectionManager {
 	private List<Map<String, Object>> _getFragmentEntryMapsList(
 		boolean hideInputFragments, List<FragmentEntry> fragmentEntries,
 		Set<String> highlightedFragmentEntryKeys,
+		List<String> masterDropZoneFragmentEntryKeys,
 		DropZoneLayoutStructureItem masterDropZoneLayoutStructureItem,
 		ThemeDisplay themeDisplay) {
 
@@ -493,10 +509,9 @@ public class FragmentCollectionManager {
 			fragmentEntries,
 			fragmentEntry -> {
 				if (!_isAllowedFragmentEntryKey(
-						themeDisplay.getCompanyId(),
 						fragmentEntry.getFragmentEntryKey(),
-						masterDropZoneLayoutStructureItem,
-						themeDisplay.getScopeGroupId()) ||
+						masterDropZoneFragmentEntryKeys,
+						masterDropZoneLayoutStructureItem) ||
 					((fragmentEntry.isTypeInput() ||
 					  Objects.equals(
 						  fragmentEntry.getFragmentEntryKey(),
@@ -631,18 +646,21 @@ public class FragmentCollectionManager {
 	private List<Map<String, Object>> _getSystemFragmentCollectionMapsList(
 		boolean hideInputFragments, Set<String> highlightedFragmentEntryKeys,
 		HttpServletRequest httpServletRequest,
+		List<String> masterDropZoneFragmentEntryKeys,
 		DropZoneLayoutStructureItem masterDropZoneLayoutStructureItem,
 		ThemeDisplay themeDisplay) {
 
 		Map<String, Map<String, Object>> fragmentCollectionMaps =
 			_getFragmentCollectionContributorMaps(
 				hideInputFragments, highlightedFragmentEntryKeys,
+				masterDropZoneFragmentEntryKeys,
 				masterDropZoneLayoutStructureItem, themeDisplay);
 
 		fragmentCollectionMaps = _getDynamicFragmentCollectionMaps(
 			fragmentCollectionMaps, hideInputFragments,
 			highlightedFragmentEntryKeys, httpServletRequest,
-			masterDropZoneLayoutStructureItem, themeDisplay);
+			masterDropZoneFragmentEntryKeys, masterDropZoneLayoutStructureItem,
+			themeDisplay);
 
 		Map<String, List<Map<String, Object>>> layoutElementMapsListMap =
 			getLayoutElementMapsListMap(themeDisplay.getPermissionChecker());
@@ -658,9 +676,8 @@ public class FragmentCollectionManager {
 					"fragmentEntryKey");
 
 				if (!_isAllowedFragmentEntryKey(
-						themeDisplay.getCompanyId(), fragmentEntryKey,
-						masterDropZoneLayoutStructureItem,
-						themeDisplay.getScopeGroupId())) {
+						fragmentEntryKey, masterDropZoneFragmentEntryKeys,
+						masterDropZoneLayoutStructureItem)) {
 
 					continue;
 				}
@@ -732,13 +749,21 @@ public class FragmentCollectionManager {
 	}
 
 	private boolean _isAllowedFragmentEntryKey(
-		long companyId, String fragmentEntryKey,
-		DropZoneLayoutStructureItem masterDropZoneLayoutStructureItem,
-		long scopeGroupId) {
+		String fragmentEntryKey, List<String> masterDropZoneFragmentEntryKeys,
+		DropZoneLayoutStructureItem masterDropZoneLayoutStructureItem) {
 
-		return _dropZoneAllowedFragmentEntriesHelper.isAllowedFragmentEntryKey(
-			companyId, masterDropZoneLayoutStructureItem, fragmentEntryKey,
-			scopeGroupId);
+		if (masterDropZoneLayoutStructureItem == null) {
+			return true;
+		}
+
+		boolean contains = masterDropZoneFragmentEntryKeys.contains(
+			fragmentEntryKey);
+
+		if (masterDropZoneLayoutStructureItem.isAllowNewFragmentEntries()) {
+			return !contains;
+		}
+
+		return contains;
 	}
 
 	private static final String[] _SORTED_FRAGMENT_COLLECTION_KEYS = {

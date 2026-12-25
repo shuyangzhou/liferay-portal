@@ -79,8 +79,11 @@ public class ConfigurationEntryRetrieverImpl
 
 		return new ConfigurationCategoryMenuDisplay(
 			configurationCategoryDisplay,
-			getConfigurationEntries(
-				configurationCategory, languageId, scope, scopePK),
+			_getConfigurationEntries(
+				configurationCategory,
+				_configurationModelRetriever.getConfigurationModels(
+					configurationCategory, languageId, scope, scopePK),
+				scope),
 			scope);
 	}
 
@@ -139,18 +142,6 @@ public class ConfigurationEntryRetrieverImpl
 
 		return _getConfigurationCategorySectionDisplays(
 			categorizedConfigurationModels.keySet(), scope);
-	}
-
-	@Override
-	public Set<ConfigurationEntry> getConfigurationEntries(
-		String configurationCategory, String languageId,
-		ExtendedObjectClassDefinition.Scope scope, Serializable scopePK) {
-
-		return _getConfigurationEntries(
-			configurationCategory,
-			_configurationModelRetriever.getConfigurationModels(
-				configurationCategory, languageId, scope, scopePK),
-			scope);
 	}
 
 	@Override

@@ -17,9 +17,9 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Locale;
@@ -70,7 +70,8 @@ public class DDMStructureModelListener extends BaseModelListener<DDMStructure> {
 							LocaleUtil.getSiteDefault(), false))) {
 
 					recordSet.setName(
-						ddmStructure.getName(LocaleUtil.getSiteDefault()));
+						ddmStructure.getName(LocaleUtil.getSiteDefault()),
+						LocaleUtil.getSiteDefault());
 				}
 
 				Locale siteLocale = null;
@@ -86,11 +87,10 @@ public class DDMStructureModelListener extends BaseModelListener<DDMStructure> {
 
 				ServiceContext serviceContext = new ServiceContext();
 
-				serviceContext.setAddGroupPermissions(true);
-				serviceContext.setAddGuestPermissions(true);
-				serviceContext.setScopeGroupId(recordSet.getGroupId());
 				serviceContext.setUserId(
-					_userLocalService.getGuestUserId(recordSet.getCompanyId()));
+					_portal.getValidUserId(
+						recordSet.getCompanyId(),
+						ddmStructure.getVersionUserId()));
 
 				try {
 					_ddlRecordSetLocalService.updateRecordSet(
@@ -113,6 +113,6 @@ public class DDMStructureModelListener extends BaseModelListener<DDMStructure> {
 	private DDLRecordSetLocalService _ddlRecordSetLocalService;
 
 	@Reference
-	private UserLocalService _userLocalService;
+	private Portal _portal;
 
 }

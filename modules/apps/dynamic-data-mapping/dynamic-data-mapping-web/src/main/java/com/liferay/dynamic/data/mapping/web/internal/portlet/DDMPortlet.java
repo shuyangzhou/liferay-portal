@@ -137,7 +137,6 @@ public class DDMPortlet extends MVCPortlet {
 					 exception instanceof StructureDuplicateElementException ||
 					 exception instanceof StructureNameException ||
 					 exception instanceof TemplateNameException ||
-					 exception instanceof TemplateNameException ||
 					 exception instanceof TemplateScriptException ||
 					 exception instanceof TemplateSmallImageContentException ||
 					 exception instanceof TemplateSmallImageNameException ||
@@ -267,7 +266,7 @@ public class DDMPortlet extends MVCPortlet {
 			long structureClassNameId = portal.getClassNameId(
 				DDMStructure.class);
 
-			if ((structureClassNameId == classNameId) && (classPK > 0)) {
+			if (structureClassNameId == classNameId) {
 				structure = ddmStructureLocalService.getStructure(classPK);
 			}
 

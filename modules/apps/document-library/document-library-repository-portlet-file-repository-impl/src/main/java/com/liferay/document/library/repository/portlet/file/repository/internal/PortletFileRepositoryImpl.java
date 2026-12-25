@@ -217,8 +217,6 @@ public class PortletFileRepositoryImpl implements PortletFileRepository {
 					_repositoryProvider.getLocalRepository(repositoryId);
 
 				try {
-					DLAppHelperThreadLocal.setEnabled(false);
-
 					return localRepository.getFolder(
 						parentFolderId, folderName);
 				}
@@ -853,17 +851,13 @@ public class PortletFileRepositoryImpl implements PortletFileRepository {
 	}
 
 	private boolean _isAttachment(FileEntry fileEntry) {
-		if (!(fileEntry.getModel() instanceof DLFileEntry)) {
-			return false;
+		if ((fileEntry.getModel() instanceof DLFileEntry dlFileEntry) &&
+			(dlFileEntry.getClassNameId() != 0)) {
+
+			return true;
 		}
 
-		DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
-
-		if (dlFileEntry.getClassNameId() == 0) {
-			return false;
-		}
-
-		return true;
+		return false;
 	}
 
 	private <T, E extends Throwable> T _run(

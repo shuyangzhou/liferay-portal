@@ -62,7 +62,7 @@ public class DDLRecordSetFinderImpl
 		int scope, boolean andOperator) {
 
 		String[] names = _customSQL.keywords(name);
-		String[] descriptions = _customSQL.keywords(description, false);
+		String[] descriptions = _customSQL.keywords(description);
 
 		return doCountByC_G_N_D_S(
 			companyId, groupId, names, descriptions, scope, andOperator, true);
@@ -79,7 +79,7 @@ public class DDLRecordSetFinderImpl
 
 		if (Validator.isNotNull(keywords)) {
 			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
+			descriptions = _customSQL.keywords(keywords);
 		}
 		else {
 			andOperator = true;
@@ -97,7 +97,7 @@ public class DDLRecordSetFinderImpl
 		OrderByComparator<DDLRecordSet> orderByComparator) {
 
 		String[] names = _customSQL.keywords(name);
-		String[] descriptions = _customSQL.keywords(description, false);
+		String[] descriptions = _customSQL.keywords(description);
 
 		return filterFindByC_G_N_D_S(
 			companyId, groupId, names, descriptions, scope, andOperator, start,
@@ -126,7 +126,7 @@ public class DDLRecordSetFinderImpl
 
 		if (Validator.isNotNull(keywords)) {
 			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
+			descriptions = _customSQL.keywords(keywords);
 		}
 		else {
 			andOperator = true;
@@ -158,7 +158,7 @@ public class DDLRecordSetFinderImpl
 
 		if (Validator.isNotNull(keywords)) {
 			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
+			descriptions = _customSQL.keywords(keywords);
 		}
 		else {
 			andOperator = true;
@@ -174,7 +174,7 @@ public class DDLRecordSetFinderImpl
 		int scope, boolean andOperator, boolean inlineSQLHelper) {
 
 		names = _customSQL.keywords(names);
-		descriptions = _customSQL.keywords(descriptions, false);
+		descriptions = _customSQL.keywords(descriptions);
 
 		Session session = null;
 
@@ -202,7 +202,7 @@ public class DDLRecordSetFinderImpl
 			sql = _customSQL.replaceKeywords(
 				sql, "LOWER(DDLRecordSet.name)", StringPool.LIKE, false, names);
 			sql = _customSQL.replaceKeywords(
-				sql, "DDLRecordSet.description", StringPool.LIKE, true,
+				sql, "LOWER(DDLRecordSet.description)", StringPool.LIKE, true,
 				descriptions);
 			sql = _customSQL.replaceAndOperator(sql, andOperator);
 
@@ -252,7 +252,7 @@ public class DDLRecordSetFinderImpl
 		boolean inlineSQLHelper) {
 
 		names = _customSQL.keywords(names);
-		descriptions = _customSQL.keywords(descriptions, false);
+		descriptions = _customSQL.keywords(descriptions);
 
 		Session session = null;
 

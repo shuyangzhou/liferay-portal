@@ -19,6 +19,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
 import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
+import com.liferay.layout.util.structure.StyledLayoutStructureItem;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -38,6 +39,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -201,6 +203,96 @@ public abstract class BaseLayoutStructureItemImporter {
 		}
 
 		return map.get("value");
+	}
+
+	protected JSONObject getLocalizedValuesJSONObject(
+		String key, Map<String, Object> propertiesMap) {
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject();
+
+		Map<String, Object> map = (Map<String, Object>)propertiesMap.get(key);
+
+		if (MapUtil.isEmpty(map)) {
+			return jsonObject;
+		}
+
+		Map<String, Object> localizedMap = (Map<String, Object>)map.get(
+			"value_i18n");
+
+		if (localizedMap == null) {
+			return jsonObject;
+		}
+
+		for (Map.Entry<String, Object> entry : localizedMap.entrySet()) {
+			jsonObject.put(entry.getKey(), entry.getValue());
+		}
+
+		return jsonObject;
+	}
+
+	protected void importCSS(
+		Map<String, Object> definitionMap,
+		StyledLayoutStructureItem styledLayoutStructureItem) {
+
+		if (definitionMap.get("cssClasses") instanceof List<?> cssClasses) {
+			styledLayoutStructureItem.setCssClasses(
+				new HashSet<>((List<String>)cssClasses));
+		}
+
+		Object customCSS = definitionMap.get("customCSS");
+
+		if (customCSS != null) {
+			styledLayoutStructureItem.setCustomCSS(String.valueOf(customCSS));
+		}
+
+		if (definitionMap.get("customCSSViewports") instanceof
+				List<?> customCSSViewports) {
+
+			for (Map<String, Object> customCSSViewport :
+					(List<Map<String, Object>>)customCSSViewports) {
+
+				styledLayoutStructureItem.setCustomCSSViewport(
+					(String)customCSSViewport.get("id"),
+					(String)customCSSViewport.get("customCSS"));
+			}
+		}
+	}
+
+	protected void importFragmentStyle(
+			Map<String, Object> definitionMap,
+			LayoutStructureItemImporterContext
+				layoutStructureItemImporterContext,
+			StyledLayoutStructureItem styledLayoutStructureItem)
+		throws Exception {
+
+		Map<String, Object> fragmentStyleMap =
+			(Map<String, Object>)definitionMap.get("fragmentStyle");
+
+		if (fragmentStyleMap != null) {
+			styledLayoutStructureItem.updateItemConfig(
+				JSONUtil.put(
+					"styles",
+					toStylesJSONObject(
+						layoutStructureItemImporterContext, fragmentStyleMap)));
+		}
+	}
+
+	protected void importFragmentViewports(
+		Map<String, Object> definitionMap,
+		StyledLayoutStructureItem styledLayoutStructureItem) {
+
+		if (definitionMap.get("fragmentViewports") instanceof
+				List<?> fragmentViewports) {
+
+			for (Map<String, Object> fragmentViewport :
+					(List<Map<String, Object>>)fragmentViewports) {
+
+				styledLayoutStructureItem.updateItemConfig(
+					JSONUtil.put(
+						(String)fragmentViewport.get("id"),
+						toFragmentViewportStylesJSONObject(fragmentViewport)));
+			}
+		}
 	}
 
 	protected void processMapping(

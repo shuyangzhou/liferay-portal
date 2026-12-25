@@ -11,20 +11,15 @@ import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateService;
-import com.liferay.portal.kernel.portlet.LiferayPortletURL;
-import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletRequest;
 
 import java.util.Locale;
 import java.util.Map;
@@ -52,35 +47,6 @@ public class CopyStructureMVCActionCommand extends BaseDDMMVCActionCommand {
 		DDMStructure structure = _copyStructure(actionRequest);
 
 		setRedirectAttribute(actionRequest, structure);
-	}
-
-	@Override
-	protected String getSaveAndContinueRedirect(
-			ActionRequest actionRequest, DDMStructure structure,
-			String redirect)
-		throws Exception {
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		LiferayPortletURL portletURL = PortletURLFactoryUtil.create(
-			actionRequest, themeDisplay.getPpid(), PortletRequest.RENDER_PHASE);
-
-		portletURL.setParameter("mvcPath", "/copy_structure");
-		portletURL.setParameter(
-			"classNameId",
-			String.valueOf(_portal.getClassNameId(DDMStructure.class)), false);
-		portletURL.setParameter(
-			"classPK", String.valueOf(structure.getStructureId()), false);
-		portletURL.setParameter(
-			"copyFormTemplates",
-			ParamUtil.getString(actionRequest, "copyFormTemplates"), false);
-		portletURL.setParameter(
-			"copyDisplayTemplates",
-			ParamUtil.getString(actionRequest, "copyDisplayTemplates"), false);
-		portletURL.setWindowState(actionRequest.getWindowState());
-
-		return portletURL.toString();
 	}
 
 	private DDMStructure _copyStructure(ActionRequest actionRequest)

@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.search.ParseException;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import java.util.Date;
 import java.util.List;
@@ -174,15 +173,15 @@ public class SkuCommerceMLForecastManagerImpl
 			_commerceMLForecastScope.getLabel(),
 			commerceMLForecastPeriod.getLabel(),
 			commerceMLForecastTarget.getLabel(),
-			getStartDate(actualDate, commerceMLForecastPeriod, historyLength),
-			getEndDate(actualDate, commerceMLForecastPeriod, forecastLength));
+			getStartDate(actualDate, historyLength),
+			getEndDate(actualDate, forecastLength));
 
 		BooleanFilter preBooleanFilter = booleanQuery.getPreBooleanFilter();
 
 		preBooleanFilter.add(
 			new TermsFilter(CommerceMLForecastField.SKU) {
 				{
-					addValues(ArrayUtil.toStringArray(sku));
+					addValues(sku);
 				}
 			},
 			BooleanClauseOccur.MUST);

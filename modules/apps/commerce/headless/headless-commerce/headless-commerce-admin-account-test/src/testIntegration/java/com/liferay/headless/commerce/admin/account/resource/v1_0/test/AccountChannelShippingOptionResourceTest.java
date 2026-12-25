@@ -32,7 +32,6 @@ import java.util.HashMap;
 
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -72,25 +71,6 @@ public class AccountChannelShippingOptionResourceTest
 				RandomTestUtil.randomLocaleStringMap(), true,
 				RandomTestUtil.randomString(), null,
 				RandomTestUtil.nextDouble(), null);
-	}
-
-	@Ignore
-	@Override
-	@Test
-	public void testGetAccountByExternalReferenceCodeAccountChannelShippingOptionPageWithPagination()
-		throws Exception {
-
-		super.
-			testGetAccountByExternalReferenceCodeAccountChannelShippingOptionPageWithPagination();
-	}
-
-	@Ignore
-	@Override
-	@Test
-	public void testGetAccountIdAccountChannelShippingOptionPageWithPagination()
-		throws Exception {
-
-		super.testGetAccountIdAccountChannelShippingOptionPageWithPagination();
 	}
 
 	@Override

@@ -14,10 +14,8 @@ import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.internal.util.JournalUtil;
 import com.liferay.journal.model.JournalArticle;
-import com.liferay.journal.model.JournalArticleResource;
 import com.liferay.journal.model.JournalArticleTable;
 import com.liferay.journal.service.JournalArticleLocalService;
-import com.liferay.journal.service.JournalArticleResourceLocalService;
 import com.liferay.journal.service.JournalArticleService;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -29,6 +27,7 @@ import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -60,6 +59,7 @@ import com.liferay.site.provider.SitemapURLProvider;
 import com.liferay.site.provider.helper.SitemapURLProviderHelper;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -277,10 +277,7 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 				}
 				else {
 					resourcePrimKeys.addAll(
-						TransformUtil.transform(
-							_journalArticleResourceLocalService.
-								getArticleResources(groupId),
-							JournalArticleResource::getResourcePrimKey));
+						_getResourcePrimKeys(groupId, layoutPageTemplateEntry));
 				}
 			}
 		}
@@ -350,6 +347,30 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 		}
 
 		return FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE;
+	}
+
+	private List<Long> _getResourcePrimKeys(
+		long groupId, LayoutPageTemplateEntry layoutPageTemplateEntry) {
+
+		long ddmStructureId = LayoutPageTemplateEntryUtil.getClassTypeId(
+			layoutPageTemplateEntry.getClassNameId(),
+			layoutPageTemplateEntry.getClassTypeKey(), groupId);
+
+		if (ddmStructureId <= 0) {
+			return Collections.emptyList();
+		}
+
+		return TransformUtil.transform(
+			_journalArticleLocalService.getArticlesByStructureId(
+				groupId, ddmStructureId, WorkflowConstants.STATUS_APPROVED,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+			journalArticle -> {
+				if (Validator.isNotNull(journalArticle.getLayoutUuid())) {
+					return null;
+				}
+
+				return journalArticle.getResourcePrimKey();
+			});
 	}
 
 	private void _visitArticle(
@@ -511,10 +532,6 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 	)
 	private ModelResourcePermission<JournalArticle>
 		_journalArticleModelResourcePermission;
-
-	@Reference
-	private JournalArticleResourceLocalService
-		_journalArticleResourceLocalService;
 
 	@Reference
 	private JournalArticleService _journalArticleService;

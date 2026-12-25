@@ -53,7 +53,8 @@ public class UserModelListener extends BaseModelListener<User> {
 			List<Attribute> attributes = getModifiedAttributes(
 				originalUser, user);
 
-			if (attributes.removeIf(
+			if (user.isAgreedToTermsOfUse() &&
+				attributes.removeIf(
 					attribute -> Objects.equals(
 						attribute.getName(), "agreedToTermsOfUse"))) {
 

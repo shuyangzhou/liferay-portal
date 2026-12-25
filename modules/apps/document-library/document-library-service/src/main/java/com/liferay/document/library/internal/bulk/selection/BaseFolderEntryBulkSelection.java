@@ -28,8 +28,9 @@ public abstract class BaseFolderEntryBulkSelection<T extends RepositoryModel<T>>
 
 		super(folderId, parameterMap);
 
-		_repositoryId = repositoryId;
-		_folderId = folderId;
+		this.repositoryId = repositoryId;
+		this.folderId = folderId;
+
 		_repositoryProvider = repositoryProvider;
 	}
 
@@ -39,7 +40,7 @@ public abstract class BaseFolderEntryBulkSelection<T extends RepositoryModel<T>>
 		throws PortalException {
 
 		DocumentRepository documentRepository =
-			_repositoryProvider.getLocalRepository(_repositoryId);
+			_repositoryProvider.getLocalRepository(repositoryId);
 
 		if (!documentRepository.isCapabilityProvided(
 				BulkOperationCapability.class)) {
@@ -53,7 +54,7 @@ public abstract class BaseFolderEntryBulkSelection<T extends RepositoryModel<T>>
 		BulkOperationCapability.Filter<Long> bulkFilter =
 			new BulkOperationCapability.Filter<>(
 				BulkOperationCapability.Field.FolderId.class,
-				BulkOperationCapability.Operator.EQ, _folderId);
+				BulkOperationCapability.Operator.EQ, folderId);
 
 		bulkOperationCapability.execute(
 			bulkFilter, getRepositoryModelOperation(unsafeConsumer));
@@ -62,8 +63,9 @@ public abstract class BaseFolderEntryBulkSelection<T extends RepositoryModel<T>>
 	protected abstract <E extends PortalException> RepositoryModelOperation
 		getRepositoryModelOperation(UnsafeConsumer<? super T, E> action);
 
-	private final long _folderId;
-	private final long _repositoryId;
+	protected final long folderId;
+	protected final long repositoryId;
+
 	private final RepositoryProvider _repositoryProvider;
 
 }

@@ -44,6 +44,7 @@ import com.liferay.portal.kernel.settings.ModifiableSettings;
 import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -437,14 +438,10 @@ public class EditCommerceChannelMVCActionCommand
 		}
 
 		if (existingFileEntry == null) {
-			String fileName = newFileEntry.getFileName();
-
-			int extensionIndex = fileName.indexOf(newFileEntry.getExtension());
-
 			String formattedFileName = StringBundler.concat(
-				fileName.substring(0, extensionIndex - 1), StringPool.UNDERLINE,
-				System.currentTimeMillis(), StringPool.PERIOD,
-				newFileEntry.getExtension());
+				FileUtil.stripExtension(newFileEntry.getFileName()),
+				StringPool.UNDERLINE, System.currentTimeMillis(),
+				StringPool.PERIOD, newFileEntry.getExtension());
 
 			_dlAppLocalService.addFileEntry(
 				"ORDER_PRINT_TEMPLATE", commerceChannel.getUserId(),

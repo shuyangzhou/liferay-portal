@@ -256,16 +256,10 @@ public class CallFunction
 
 		Map<String, String> parameters = new HashMap<>();
 
-		String[] innerExpressions = StringUtil.split(
-			expression, CharPool.SEMICOLON);
+		for (String innerExpression :
+				StringUtil.split(expression, CharPool.SEMICOLON)) {
 
-		if (innerExpressions.length == 0) {
-			_extractDDMFormFieldValue(expression, parameters);
-		}
-		else {
-			for (String innerExpression : innerExpressions) {
-				_extractDDMFormFieldValue(innerExpression, parameters);
-			}
+			_extractDDMFormFieldValue(innerExpression, parameters);
 		}
 
 		return parameters;

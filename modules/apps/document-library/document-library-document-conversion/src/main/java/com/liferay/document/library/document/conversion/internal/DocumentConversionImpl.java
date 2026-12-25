@@ -249,13 +249,8 @@ public class DocumentConversionImpl implements DocumentConversion {
 			return true;
 		}
 
-		try {
-			if (isEnabled() && isConvertBeforeCompare(extension)) {
-				return true;
-			}
-		}
-		catch (Exception exception) {
-			_log.error(exception);
+		if (isEnabled() && isConvertBeforeCompare(extension)) {
+			return true;
 		}
 
 		return false;

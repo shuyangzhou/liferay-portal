@@ -189,7 +189,7 @@ public class LayoutsExporterImpl implements LayoutsExporter {
 					_layoutPageTemplateCollectionService.
 						fetchLayoutPageTemplateCollection(
 							layoutPageTemplateCollectionId)),
-			_getPageDefinitionDTOConverter(), StringPool.BLANK, zipWriter);
+			pageDefinitionDTOConverter, StringPool.BLANK, zipWriter);
 
 		return zipWriter.getFile();
 	}
@@ -212,6 +212,35 @@ public class LayoutsExporterImpl implements LayoutsExporter {
 		}
 
 		return zipWriter.getFile();
+	}
+
+	private void _addPageDefinitionAndThumbnailEntries(
+			DTOConverter<LayoutStructure, PageDefinition>
+				pageDefinitionDTOConverter,
+			String path, long plid, long previewFileEntryId,
+			ZipWriter zipWriter)
+		throws Exception {
+
+		Layout layout = _layoutLocalService.fetchLayout(plid);
+
+		if (layout != null) {
+			LayoutStructure layoutStructure = _getLayoutStructure(layout);
+
+			PageDefinition pageDefinition = pageDefinitionDTOConverter.toDTO(
+				_getDTOConverterContext(layout, layoutStructure),
+				layoutStructure);
+
+			zipWriter.addEntry(
+				path + "/page-definition.json", pageDefinition.toString());
+		}
+
+		FileEntry previewFileEntry = _getPreviewFileEntry(previewFileEntryId);
+
+		if (previewFileEntry != null) {
+			zipWriter.addEntry(
+				path + "/thumbnail." + previewFileEntry.getExtension(),
+				previewFileEntry.getContentStream());
+		}
 	}
 
 	private void _exportLayoutPageTemplateCollections(
@@ -401,30 +430,10 @@ public class LayoutsExporterImpl implements LayoutsExporter {
 					FILE_NAME_DISPLAY_PAGE_TEMPLATE,
 			displayPageTemplate.toString());
 
-		Layout layout = _layoutLocalService.fetchLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		if (layout != null) {
-			LayoutStructure layoutStructure = _getLayoutStructure(layout);
-
-			PageDefinition pageDefinition = pageDefinitionDTOConverter.toDTO(
-				_getDTOConverterContext(layout, layoutStructure),
-				layoutStructure);
-
-			zipWriter.addEntry(
-				displayPagePath + "/page-definition.json",
-				pageDefinition.toString());
-		}
-
-		FileEntry previewFileEntry = _getPreviewFileEntry(
-			layoutPageTemplateEntry.getPreviewFileEntryId());
-
-		if (previewFileEntry != null) {
-			zipWriter.addEntry(
-				displayPagePath + "/thumbnail." +
-					previewFileEntry.getExtension(),
-				previewFileEntry.getContentStream());
-		}
+		_addPageDefinitionAndThumbnailEntries(
+			pageDefinitionDTOConverter, displayPagePath,
+			layoutPageTemplateEntry.getPlid(),
+			layoutPageTemplateEntry.getPreviewFileEntryId(), zipWriter);
 	}
 
 	private void _populateLayoutUtilityPageEntriesZipWriter(
@@ -446,30 +455,10 @@ public class LayoutsExporterImpl implements LayoutsExporter {
 			layoutUtilityPageEntryPath + "/utility-page.json",
 			utilityPageTemplate.toString());
 
-		Layout layout = _layoutLocalService.fetchLayout(
-			layoutUtilityPageEntry.getPlid());
-
-		if (layout != null) {
-			LayoutStructure layoutStructure = _getLayoutStructure(layout);
-
-			PageDefinition pageDefinition = pageDefinitionDTOConverter.toDTO(
-				_getDTOConverterContext(layout, layoutStructure),
-				layoutStructure);
-
-			zipWriter.addEntry(
-				layoutUtilityPageEntryPath + "/page-definition.json",
-				pageDefinition.toString());
-		}
-
-		FileEntry previewFileEntry = _getPreviewFileEntry(
-			layoutUtilityPageEntry.getPreviewFileEntryId());
-
-		if (previewFileEntry != null) {
-			zipWriter.addEntry(
-				layoutUtilityPageEntryPath + "/thumbnail." +
-					previewFileEntry.getExtension(),
-				previewFileEntry.getContentStream());
-		}
+		_addPageDefinitionAndThumbnailEntries(
+			pageDefinitionDTOConverter, layoutUtilityPageEntryPath,
+			layoutUtilityPageEntry.getPlid(),
+			layoutUtilityPageEntry.getPreviewFileEntryId(), zipWriter);
 	}
 
 	private void _populateMasterLayoutsZipWriter(
@@ -491,30 +480,10 @@ public class LayoutsExporterImpl implements LayoutsExporter {
 				LayoutPageTemplateExportImportConstants.FILE_NAME_MASTER_PAGE,
 			masterPage.toString());
 
-		Layout layout = _layoutLocalService.fetchLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		if (layout != null) {
-			LayoutStructure layoutStructure = _getLayoutStructure(layout);
-
-			PageDefinition pageDefinition = pageDefinitionDTOConverter.toDTO(
-				_getDTOConverterContext(layout, layoutStructure),
-				layoutStructure);
-
-			zipWriter.addEntry(
-				masterLayoutPath + "/page-definition.json",
-				pageDefinition.toString());
-		}
-
-		FileEntry previewFileEntry = _getPreviewFileEntry(
-			layoutPageTemplateEntry.getPreviewFileEntryId());
-
-		if (previewFileEntry != null) {
-			zipWriter.addEntry(
-				masterLayoutPath + "/thumbnail." +
-					previewFileEntry.getExtension(),
-				previewFileEntry.getContentStream());
-		}
+		_addPageDefinitionAndThumbnailEntries(
+			pageDefinitionDTOConverter, masterLayoutPath,
+			layoutPageTemplateEntry.getPlid(),
+			layoutPageTemplateEntry.getPreviewFileEntryId(), zipWriter);
 	}
 
 	private void _populatePageTemplatesZipWriter(
@@ -558,30 +527,10 @@ public class LayoutsExporterImpl implements LayoutsExporter {
 				LayoutPageTemplateExportImportConstants.FILE_NAME_PAGE_TEMPLATE,
 			pageTemplate.toString());
 
-		Layout layout = _layoutLocalService.fetchLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		if (layout != null) {
-			LayoutStructure layoutStructure = _getLayoutStructure(layout);
-
-			PageDefinition pageDefinition = pageDefinitionDTOConverter.toDTO(
-				_getDTOConverterContext(layout, layoutStructure),
-				layoutStructure);
-
-			zipWriter.addEntry(
-				layoutPageTemplateEntryPath + "/page-definition.json",
-				pageDefinition.toString());
-		}
-
-		FileEntry previewFileEntry = _getPreviewFileEntry(
-			layoutPageTemplateEntry.getPreviewFileEntryId());
-
-		if (previewFileEntry != null) {
-			zipWriter.addEntry(
-				layoutPageTemplateEntryPath + "/thumbnail." +
-					previewFileEntry.getExtension(),
-				previewFileEntry.getContentStream());
-		}
+		_addPageDefinitionAndThumbnailEntries(
+			pageDefinitionDTOConverter, layoutPageTemplateEntryPath,
+			layoutPageTemplateEntry.getPlid(),
+			layoutPageTemplateEntry.getPreviewFileEntryId(), zipWriter);
 	}
 
 	private DisplayPageTemplate _toDisplayPageTemplate(

@@ -6,7 +6,6 @@
 package com.liferay.dynamic.data.mapping.form.web.internal.display.context;
 
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldOptionsFactory;
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderer;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderingContext;
@@ -756,8 +755,8 @@ public class DDMFormDisplayContextTest {
 		DDMFormSuccessPageSettings ddmFormSuccessPageSettings = Mockito.mock(
 			DDMFormSuccessPageSettings.class);
 
-		String enValue = RandomTestUtil.randomString();
-		String ptValue = RandomTestUtil.randomString();
+		String enValue = RandomTestUtil.randomString() + "&";
+		String ptValue = RandomTestUtil.randomString() + "&";
 
 		LocalizedValue localizedValue =
 			DDMFormValuesTestUtil.createLocalizedValue(
@@ -1086,9 +1085,7 @@ public class DDMFormDisplayContextTest {
 		throws PortalException {
 
 		return new DDMFormDisplayContext(
-			_ddmFormFieldOptionsFactory,
-			Mockito.mock(DDMFormFieldTypeServicesRegistry.class),
-			_ddmFormInstanceLocalService,
+			_ddmFormFieldOptionsFactory, _ddmFormInstanceLocalService,
 			Mockito.mock(DDMFormInstanceRecordService.class),
 			_ddmFormInstanceRecordVersionLocalService, _ddmFormInstanceService,
 			_mockDDMFormInstanceVersionLocalService(),

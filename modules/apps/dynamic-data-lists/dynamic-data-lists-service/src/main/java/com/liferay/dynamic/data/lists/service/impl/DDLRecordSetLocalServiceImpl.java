@@ -661,7 +661,8 @@ public class DDLRecordSetLocalServiceImpl
 		long ddmStructureVersionId = _getDDMStructureVersionId(ddmStructureId);
 
 		if (updateVersion) {
-			_updateRecordSetVersion(ddmStructureVersionId, user, recordSet);
+			_updateRecordSetVersion(
+				ddmStructureVersionId, user, recordSet, latestRecordSetVersion);
 		}
 		else {
 			_addRecordSetVersion(
@@ -693,12 +694,8 @@ public class DDLRecordSetLocalServiceImpl
 	}
 
 	private void _updateRecordSetVersion(
-			long ddmStructureVersionId, User user, DDLRecordSet recordSet)
-		throws PortalException {
-
-		DDLRecordSetVersion recordSetVersion =
-			_ddlRecordSetVersionLocalService.getLatestRecordSetVersion(
-				recordSet.getRecordSetId());
+		long ddmStructureVersionId, User user, DDLRecordSet recordSet,
+		DDLRecordSetVersion recordSetVersion) {
 
 		recordSetVersion.setUserId(recordSet.getUserId());
 		recordSetVersion.setUserName(recordSet.getUserName());

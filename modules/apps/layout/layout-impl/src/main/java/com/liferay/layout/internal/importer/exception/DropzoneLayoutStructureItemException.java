@@ -11,22 +11,4 @@ import com.liferay.portal.kernel.exception.PortalException;
  * @author Jürgen Kappler
  */
 public class DropzoneLayoutStructureItemException extends PortalException {
-
-	public DropzoneLayoutStructureItemException() {
-	}
-
-	public DropzoneLayoutStructureItemException(String msg) {
-		super(msg);
-	}
-
-	public DropzoneLayoutStructureItemException(
-		String msg, Throwable throwable) {
-
-		super(msg, throwable);
-	}
-
-	public DropzoneLayoutStructureItemException(Throwable throwable) {
-		super(throwable);
-	}
-
 }

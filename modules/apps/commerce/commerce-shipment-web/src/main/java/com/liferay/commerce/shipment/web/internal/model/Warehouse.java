@@ -14,21 +14,16 @@ public class Warehouse {
 
 	public Warehouse(
 		long warehouseId, WarehouseItem warehouseItem, BigDecimal available,
-		String distance, String name) {
+		String name) {
 
 		_warehouseId = warehouseId;
 		_warehouseItem = warehouseItem;
 		_available = available;
-		_distance = distance;
 		_name = name;
 	}
 
 	public BigDecimal getAvailable() {
 		return _available;
-	}
-
-	public String getDistance() {
-		return _distance;
 	}
 
 	public String getName() {
@@ -44,7 +39,6 @@ public class Warehouse {
 	}
 
 	private final BigDecimal _available;
-	private final String _distance;
 	private final String _name;
 	private final long _warehouseId;
 	private final WarehouseItem _warehouseItem;

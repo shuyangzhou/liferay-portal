@@ -231,9 +231,8 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 	public KBArticle fetchFirstChildKBArticle(
 		long groupId, long parentResourcePrimKey, int status) {
 
-		List<KBArticle> kbArticles = kbArticlePersistence.filterFindByG_P_L_S(
-			groupId, parentResourcePrimKey, true,
-			WorkflowConstants.STATUS_APPROVED, 0, 1,
+		List<KBArticle> kbArticles = getKBArticles(
+			groupId, parentResourcePrimKey, status, 0, 1,
 			KBArticlePriorityComparator.getInstance(true));
 
 		if (kbArticles.isEmpty()) {

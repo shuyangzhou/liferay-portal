@@ -23,13 +23,7 @@ public class TemplateSearchTerms extends TemplateDisplayTerms {
 	}
 
 	public int getStatus() {
-		return _status;
+		return WorkflowConstants.STATUS_ANY;
 	}
-
-	public void setStatus(int status) {
-		_status = status;
-	}
-
-	private int _status = WorkflowConstants.STATUS_ANY;
 
 }

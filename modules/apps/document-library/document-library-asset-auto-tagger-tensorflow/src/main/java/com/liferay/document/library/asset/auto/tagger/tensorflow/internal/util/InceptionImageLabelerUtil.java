@@ -54,26 +54,20 @@ public class InceptionImageLabelerUtil {
 			return;
 		}
 
-		try {
-			_imageLabelerGraph = new Graph();
+		_imageLabelerGraph = new Graph();
 
-			_imageLabelerGraph.importGraphDef(graphBytes);
+		_imageLabelerGraph.importGraphDef(graphBytes);
 
-			_imageNormalizerGraph = _buildGraph(
-				(graphBuilder, input) -> graphBuilder.div(
-					graphBuilder.sub(
-						graphBuilder.resizeBilinear(
-							graphBuilder.expandDims(
-								input, graphBuilder.constant("make_batch", 0)),
-							graphBuilder.constant(
-								"size", new int[] {224, 224})),
-						graphBuilder.constant("mean", 117F)),
-					graphBuilder.constant("scale", 1F)),
-				Float.class);
-		}
-		catch (Exception exception) {
-			throw exception;
-		}
+		_imageNormalizerGraph = _buildGraph(
+			(graphBuilder, input) -> graphBuilder.div(
+				graphBuilder.sub(
+					graphBuilder.resizeBilinear(
+						graphBuilder.expandDims(
+							input, graphBuilder.constant("make_batch", 0)),
+						graphBuilder.constant("size", new int[] {224, 224})),
+					graphBuilder.constant("mean", 117F)),
+				graphBuilder.constant("scale", 1F)),
+			Float.class);
 	}
 
 	private static <I, O> Graph _buildGraph(

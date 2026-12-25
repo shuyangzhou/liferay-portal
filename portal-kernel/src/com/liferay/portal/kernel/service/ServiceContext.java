@@ -92,6 +92,8 @@ public class ServiceContext implements Cloneable, Serializable {
 		serviceContext.setCompanyId(getCompanyId());
 		serviceContext.setCreateDate(getCreateDate());
 		serviceContext.setCurrentURL(getCurrentURL());
+		serviceContext.setDeriveDefaultPermissions(
+			isDeriveDefaultPermissions());
 		serviceContext.setExpandoBridgeAttributes(getExpandoBridgeAttributes());
 		serviceContext.setFailOnPortalException(isFailOnPortalException());
 
@@ -121,6 +123,7 @@ public class ServiceContext implements Cloneable, Serializable {
 		}
 
 		serviceContext.setPortalURL(getPortalURL());
+		serviceContext.setPortletId(_portletId);
 		serviceContext.setPortletPreferencesIds(_portletPreferencesIds);
 		serviceContext.setRemoteAddr(getRemoteAddr());
 		serviceContext.setRemoteHost(getRemoteHost());
@@ -128,13 +131,14 @@ public class ServiceContext implements Cloneable, Serializable {
 		serviceContext.setScopeGroupId(getScopeGroupId());
 		serviceContext.setSignedIn(isSignedIn());
 		serviceContext.setStrictAdd(isStrictAdd());
+		serviceContext.setTimeZone(getTimeZone());
 
 		if (_userDisplayURL != null) {
 			serviceContext.setUserDisplayURL(_userDisplayURL);
 		}
 
 		serviceContext.setUserId(getUserId());
-		serviceContext.setUuid(getUuid());
+		serviceContext.setUuid(_uuid);
 		serviceContext.setWorkflowAction(getWorkflowAction());
 
 		return serviceContext;

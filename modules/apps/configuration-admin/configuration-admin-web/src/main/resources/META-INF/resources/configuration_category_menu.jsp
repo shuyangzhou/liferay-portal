@@ -12,12 +12,10 @@ ConfigurationEntry configurationEntry = (ConfigurationEntry)request.getAttribute
 
 ConfigurationCategoryMenuDisplay configurationCategoryMenuDisplay = (ConfigurationCategoryMenuDisplay)request.getAttribute(ConfigurationAdminWebKeys.CONFIGURATION_CATEGORY_MENU_DISPLAY);
 
-for (ConfigurationScopeDisplay configurationScopeDisplay : configurationCategoryMenuDisplay.getConfigurationScopeDisplays()) {
-	if (configurationScopeDisplay.isEmpty()) {
-		continue;
-	}
+ConfigurationScopeDisplay configurationScopeDisplay = configurationCategoryMenuDisplay.getConfigurationScopeDisplay();
 %>
 
+<c:if test="<%= !configurationScopeDisplay.isEmpty() %>">
 	<div class="c-ml-3 c-my-2 h6 text-uppercase">
 		<liferay-ui:message key='<%= "scope." + configurationScopeDisplay.getScope() %>' />
 	</div>
@@ -27,7 +25,4 @@ for (ConfigurationScopeDisplay configurationScopeDisplay : configurationCategory
 			verticalNavItems="<%= configurationCategoryMenuDisplay.getVerticalNavItemList(configurationEntry, configurationScopeDisplay, renderRequest, renderResponse) %>"
 		/>
 	</div>
-
-<%
-}
-%>
+</c:if>

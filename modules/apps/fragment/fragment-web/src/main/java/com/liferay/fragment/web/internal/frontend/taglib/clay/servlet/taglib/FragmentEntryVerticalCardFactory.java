@@ -29,11 +29,18 @@ public class FragmentEntryVerticalCardFactory {
 		FragmentComposition fragmentComposition, RenderRequest renderRequest,
 		RenderResponse renderResponse, RowChecker rowChecker, String type) {
 
-		if (!Objects.equals(type, FragmentTypeConstants.BASIC_FRAGMENT_TYPE)) {
+		if (Objects.equals(type, FragmentTypeConstants.BASIC_FRAGMENT_TYPE)) {
+			return new BasicFragmentCompositionVerticalCard(
+				fragmentComposition, renderRequest, renderResponse, rowChecker);
+		}
+
+		if (!Objects.equals(
+				type, FragmentTypeConstants.INHERITED_FRAGMENT_TYPE)) {
+
 			return null;
 		}
 
-		return new BasicFragmentCompositionVerticalCard(
+		return new InheritedFragmentCompositionVerticalCard(
 			fragmentComposition, renderRequest, renderResponse, rowChecker);
 	}
 

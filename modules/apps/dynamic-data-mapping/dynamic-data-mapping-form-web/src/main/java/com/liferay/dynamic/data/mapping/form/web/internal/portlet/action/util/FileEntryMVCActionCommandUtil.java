@@ -9,6 +9,9 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.constants.DDMFormConstants;
 import com.liferay.dynamic.data.mapping.util.DDMFormUtil;
+import com.liferay.object.exception.ObjectEntryValuesException;
+import com.liferay.object.model.ObjectFieldSetting;
+import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -16,6 +19,8 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -67,6 +72,26 @@ public class FileEntryMVCActionCommandUtil {
 		}
 
 		TempFileEntryUtil.deleteTempFileEntry(dlFileEntry.getFileEntryId());
+	}
+
+	public static void validateAttachmentObjectField(
+			String fileName, long objectFieldId,
+			ObjectFieldSettingLocalService objectFieldSettingLocalService)
+		throws PortalException {
+
+		ObjectFieldSetting objectFieldSetting =
+			objectFieldSettingLocalService.fetchObjectFieldSetting(
+				objectFieldId, "acceptedFileExtensions");
+
+		String value = objectFieldSetting.getValue();
+
+		if (!ArrayUtil.contains(
+				value.split("\\s*,\\s*"), FileUtil.getExtension(fileName),
+				true)) {
+
+			throw new ObjectEntryValuesException.InvalidFileExtension(
+				FileUtil.getExtension(fileName), fileName);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

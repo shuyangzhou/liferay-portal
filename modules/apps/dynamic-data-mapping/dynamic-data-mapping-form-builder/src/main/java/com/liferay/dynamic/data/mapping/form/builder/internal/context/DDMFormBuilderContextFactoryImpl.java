@@ -11,7 +11,6 @@ import com.liferay.dynamic.data.mapping.form.builder.context.DDMFormBuilderConte
 import com.liferay.dynamic.data.mapping.form.builder.internal.context.helper.DDMFormBuilderContextFactoryHelper;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormTemplateContextFactory;
-import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
 import com.liferay.portal.kernel.json.JSONFactory;
 
 import org.osgi.service.component.annotations.Component;
@@ -37,7 +36,6 @@ public class DDMFormBuilderContextFactoryImpl
 				ddmFormBuilderContextRequest.getHttpServletRequest(),
 				ddmFormBuilderContextRequest.getHttpServletResponse(),
 				_jsonFactory, ddmFormBuilderContextRequest.getLocale(),
-				_npmResolver,
 				ddmFormBuilderContextRequest.getProperty("portletNamespace"),
 				ddmFormBuilderContextRequest.getReadOnly());
 
@@ -58,8 +56,5 @@ public class DDMFormBuilderContextFactoryImpl
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private NPMResolver _npmResolver;
 
 }

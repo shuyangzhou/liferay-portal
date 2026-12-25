@@ -8,8 +8,6 @@ package com.liferay.dynamic.data.mapping.form.evaluator.internal.function;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunction;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.Objects;
-
 /**
  * @author Mahmoud Azzam
  */
@@ -20,19 +18,16 @@ public class IsValidURLSeparatorFunction
 
 	@Override
 	public Boolean apply(Object parameter) {
-		if (Objects.equals(parameter.toString(), "-") ||
-			Objects.equals(parameter.toString(), "~") ||
-			Objects.equals(parameter.toString(), "b") ||
-			Objects.equals(parameter.toString(), "d") ||
-			Objects.equals(parameter.toString(), "w")) {
+		String separator = parameter.toString();
+
+		if (separator.equals("-") || separator.equals("b") ||
+			separator.equals("d") || separator.equals("w") ||
+			separator.equals("~")) {
 
 			return Boolean.FALSE;
 		}
 
-		for (char c :
-				parameter.toString(
-				).toCharArray()) {
-
+		for (char c : separator.toCharArray()) {
 			if (!Validator.isAscii(c)) {
 				return Boolean.FALSE;
 			}

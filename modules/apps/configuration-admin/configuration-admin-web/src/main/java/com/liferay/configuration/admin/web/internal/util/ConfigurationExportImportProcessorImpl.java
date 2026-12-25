@@ -136,19 +136,9 @@ public class ConfigurationExportImportProcessorImpl
 	private Group _getGroup(String portableIdentifier) throws PortalException {
 		String[] parts = StringUtil.split(portableIdentifier, _SEPARATOR);
 
-		String webId = parts[0];
+		Company company = _companyLocalService.getCompanyByWebId(parts[0]);
 
-		long companyId = GetterUtil.getLong(
-			_getInternalIdentifier(
-				ExtendedObjectClassDefinition.Scope.COMPANY, webId));
-
-		if (companyId == 0L) {
-			return null;
-		}
-
-		String groupKey = parts[1];
-
-		return _groupLocalService.getGroup(companyId, groupKey);
+		return _groupLocalService.getGroup(company.getCompanyId(), parts[1]);
 	}
 
 	private Serializable _getInternalIdentifier(
@@ -168,10 +158,6 @@ public class ConfigurationExportImportProcessorImpl
 		}
 
 		Group group = _getGroup((String)portableIdentifier);
-
-		if (group == null) {
-			return null;
-		}
 
 		return group.getGroupId();
 	}

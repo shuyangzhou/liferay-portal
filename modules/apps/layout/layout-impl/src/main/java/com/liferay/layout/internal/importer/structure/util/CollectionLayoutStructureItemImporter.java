@@ -161,20 +161,8 @@ public class CollectionLayoutStructureItemImporter
 		collectionStyledLayoutStructureItem.setTemplateKey(
 			(String)definitionMap.get("templateKey"));
 
-		if (definitionMap.get("fragmentViewports") instanceof
-				List<?> fragmentViewports) {
-
-			for (Map<String, Object> fragmentViewport :
-					(List<Map<String, Object>>)fragmentViewports) {
-
-				JSONObject jsonObject = JSONUtil.put(
-					(String)fragmentViewport.get("id"),
-					toFragmentViewportStylesJSONObject(fragmentViewport));
-
-				collectionStyledLayoutStructureItem.updateItemConfig(
-					jsonObject);
-			}
-		}
+		importFragmentViewports(
+			definitionMap, collectionStyledLayoutStructureItem);
 
 		Map<String, Object> formLayout = (Map<String, Object>)definitionMap.get(
 			"layout");

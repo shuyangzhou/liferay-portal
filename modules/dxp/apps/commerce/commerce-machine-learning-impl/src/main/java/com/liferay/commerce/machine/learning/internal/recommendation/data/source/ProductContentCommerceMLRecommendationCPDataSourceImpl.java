@@ -45,8 +45,7 @@ public class ProductContentCommerceMLRecommendationCPDataSourceImpl
 
 	@Override
 	public String getLabel(Locale locale) {
-		return _language.get(
-			getResourceBundle(locale), "product-content-based-recommendations");
+		return _language.get(locale, "product-content-based-recommendations");
 	}
 
 	@Override

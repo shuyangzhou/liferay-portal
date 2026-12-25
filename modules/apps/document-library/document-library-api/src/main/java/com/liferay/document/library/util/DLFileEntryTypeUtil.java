@@ -33,8 +33,7 @@ public class DLFileEntryTypeUtil {
 
 		// See LPS-104152
 
-		if (ListUtil.isEmpty(ddmStructures) ||
-			!ListUtil.exists(
+		if (!ListUtil.exists(
 				ddmStructures,
 				ddmStructure ->
 					ddmStructure.getStructureId() ==
@@ -57,17 +56,8 @@ public class DLFileEntryTypeUtil {
 
 		return TransformUtil.transform(
 			ddmStructureLinks,
-			ddmStructureLink -> {
-				DDMStructure ddmStructure =
-					DDMStructureLocalServiceUtil.fetchStructure(
-						ddmStructureLink.getStructureId());
-
-				if (ddmStructure != null) {
-					return ddmStructure;
-				}
-
-				return null;
-			});
+			ddmStructureLink -> DDMStructureLocalServiceUtil.fetchStructure(
+				ddmStructureLink.getStructureId()));
 	}
 
 }

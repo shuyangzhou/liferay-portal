@@ -13,7 +13,6 @@ import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -36,10 +35,8 @@ public class GetListTypeEntriesFunction
 	public static final String NAME = "getListTypeEntries";
 
 	public GetListTypeEntriesFunction(
-		JSONFactory jsonFactory,
 		ListTypeEntryLocalService listTypeEntryLocalService) {
 
-		_jsonFactory = jsonFactory;
 		_listTypeEntryLocalService = listTypeEntryLocalService;
 	}
 
@@ -117,7 +114,6 @@ public class GetListTypeEntriesFunction
 	}
 
 	private DDMExpressionParameterAccessor _ddmExpressionParameterAccessor;
-	private final JSONFactory _jsonFactory;
 	private final ListTypeEntryLocalService _listTypeEntryLocalService;
 
 }

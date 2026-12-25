@@ -26,7 +26,6 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.util.DDMFormFactory;
 import com.liferay.dynamic.data.mapping.util.DDMFormLayoutFactory;
 import com.liferay.frontend.js.loader.modules.extender.esm.ESImportUtil;
-import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -68,8 +67,7 @@ public class DDMFormBuilderContextFactoryHelper {
 		DDMFormTemplateContextFactory ddmFormTemplateContextFactory,
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse, JSONFactory jsonFactory,
-		Locale locale, NPMResolver npmResolver, String portletNamespace,
-		boolean readOnly) {
+		Locale locale, String portletNamespace, boolean readOnly) {
 
 		_ddmStructure = ddmStructure;
 		_ddmStructureVersion = ddmStructureVersion;
@@ -79,27 +77,26 @@ public class DDMFormBuilderContextFactoryHelper {
 		_httpServletResponse = httpServletResponse;
 		_jsonFactory = jsonFactory;
 		_locale = locale;
-		_npmResolver = npmResolver;
 		_portletNamespace = portletNamespace;
 		_readOnly = readOnly;
 	}
 
 	public Map<String, Object> create() {
-		if (_ddmStructure != null) {
-			Map<String, Object> context = _createFormContext(_ddmStructure);
+		try {
+			if (_ddmStructure != null) {
+				return _doCreateFormContext(
+					_ddmStructure.getDDMForm(),
+					_ddmStructure.getDDMFormLayout());
+			}
 
-			if (context != null) {
-				return context;
+			if (_ddmStructureVersion != null) {
+				return _doCreateFormContext(
+					_ddmStructureVersion.getDDMForm(),
+					_ddmStructureVersion.getDDMFormLayout());
 			}
 		}
-
-		if (_ddmStructureVersion != null) {
-			Map<String, Object> context = _createFormContext(
-				_ddmStructureVersion);
-
-			if (context != null) {
-				return context;
-			}
+		catch (PortalException portalException) {
+			_log.error("Unable to create form context", portalException);
 		}
 
 		return _createEmptyStateContext();
@@ -303,30 +300,6 @@ public class DDMFormBuilderContextFactoryHelper {
 		return ddmFormTemplateContext;
 	}
 
-	private Map<String, Object> _createFormContext(DDMStructure ddmStructure) {
-		try {
-			return _doCreateFormContext(ddmStructure);
-		}
-		catch (PortalException portalException) {
-			_log.error("Unable to create form context", portalException);
-		}
-
-		return _createEmptyStateContext();
-	}
-
-	private Map<String, Object> _createFormContext(
-		DDMStructureVersion ddmStructureVersion) {
-
-		try {
-			return _doCreateFormContext(ddmStructureVersion);
-		}
-		catch (PortalException portalException) {
-			_log.error("Unable to create form context", portalException);
-		}
-
-		return _createEmptyStateContext();
-	}
-
 	private JSONArray _createOptions(
 		DDMFormFieldOptions ddmFormFieldOptions, Locale locale) {
 
@@ -385,22 +358,6 @@ public class DDMFormBuilderContextFactoryHelper {
 				).build();
 			}
 		).build();
-	}
-
-	private Map<String, Object> _doCreateFormContext(DDMStructure ddmStructure)
-		throws PortalException {
-
-		return _doCreateFormContext(
-			ddmStructure.getDDMForm(), ddmStructure.getDDMFormLayout());
-	}
-
-	private Map<String, Object> _doCreateFormContext(
-			DDMStructureVersion ddmStructureVersion)
-		throws PortalException {
-
-		return _doCreateFormContext(
-			ddmStructureVersion.getDDMForm(),
-			ddmStructureVersion.getDDMFormLayout());
 	}
 
 	private Map<String, Object> _getSidebarPanels() {
@@ -494,7 +451,6 @@ public class DDMFormBuilderContextFactoryHelper {
 	private final HttpServletResponse _httpServletResponse;
 	private final JSONFactory _jsonFactory;
 	private final Locale _locale;
-	private final NPMResolver _npmResolver;
 	private final String _portletNamespace;
 	private final boolean _readOnly;
 

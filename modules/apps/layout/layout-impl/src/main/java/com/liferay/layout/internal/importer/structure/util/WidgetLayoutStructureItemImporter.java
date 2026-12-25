@@ -20,7 +20,7 @@ import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortletIdException;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -69,8 +68,15 @@ public class WidgetLayoutStructureItemImporter
 			PageElement pageElement, Set<String> warningMessages)
 		throws Exception {
 
+		Map<String, Object> definitionMap = getDefinitionMap(
+			pageElement.getDefinition());
+
+		if (definitionMap == null) {
+			return null;
+		}
+
 		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(
-			layoutStructureItemImporterContext.getLayout(), pageElement,
+			definitionMap, layoutStructureItemImporterContext.getLayout(),
 			layoutStructureItemImporterContext.getSegmentsExperienceId(),
 			warningMessages);
 
@@ -86,62 +92,14 @@ public class WidgetLayoutStructureItemImporter
 					layoutStructureItemImporterContext.getParentItemId(),
 					layoutStructureItemImporterContext.getPosition());
 
-		Map<String, Object> definitionMap = getDefinitionMap(
-			pageElement.getDefinition());
+		importCSS(definitionMap, fragmentStyledLayoutStructureItem);
 
-		if (definitionMap == null) {
-			return fragmentStyledLayoutStructureItem;
-		}
+		importFragmentStyle(
+			definitionMap, layoutStructureItemImporterContext,
+			fragmentStyledLayoutStructureItem);
 
-		if (definitionMap.get("cssClasses") instanceof List<?> cssClasses) {
-			fragmentStyledLayoutStructureItem.setCssClasses(
-				new HashSet<>((List<String>)cssClasses));
-		}
-
-		Object customCSS = definitionMap.get("customCSS");
-
-		if (customCSS != null) {
-			fragmentStyledLayoutStructureItem.setCustomCSS(
-				String.valueOf(customCSS));
-		}
-
-		if (definitionMap.get("customCSSViewports") instanceof
-				List<?> customCSSViewports) {
-
-			for (Map<String, Object> customCSSViewport :
-					(List<Map<String, Object>>)customCSSViewports) {
-
-				fragmentStyledLayoutStructureItem.setCustomCSSViewport(
-					(String)customCSSViewport.get("id"),
-					(String)customCSSViewport.get("customCSS"));
-			}
-		}
-
-		Map<String, Object> fragmentStyleMap =
-			(Map<String, Object>)definitionMap.get("fragmentStyle");
-
-		if (fragmentStyleMap != null) {
-			JSONObject jsonObject = JSONUtil.put(
-				"styles",
-				toStylesJSONObject(
-					layoutStructureItemImporterContext, fragmentStyleMap));
-
-			fragmentStyledLayoutStructureItem.updateItemConfig(jsonObject);
-		}
-
-		if (definitionMap.get("fragmentViewports") instanceof
-				List<?> fragmentViewports) {
-
-			for (Map<String, Object> fragmentViewport :
-					(List<Map<String, Object>>)fragmentViewports) {
-
-				JSONObject jsonObject = JSONUtil.put(
-					(String)fragmentViewport.get("id"),
-					toFragmentViewportStylesJSONObject(fragmentViewport));
-
-				fragmentStyledLayoutStructureItem.updateItemConfig(jsonObject);
-			}
-		}
+		importFragmentViewports(
+			definitionMap, fragmentStyledLayoutStructureItem);
 
 		String name = GetterUtil.getString(definitionMap.get("name"), null);
 
@@ -158,16 +116,9 @@ public class WidgetLayoutStructureItemImporter
 	}
 
 	private FragmentEntryLink _addFragmentEntryLink(
-			Layout layout, PageElement pageElement, long segmentsExperienceId,
-			Set<String> warningMessages)
+			Map<String, Object> definitionMap, Layout layout,
+			long segmentsExperienceId, Set<String> warningMessages)
 		throws Exception {
-
-		Map<String, Object> definitionMap = getDefinitionMap(
-			pageElement.getDefinition());
-
-		if (definitionMap == null) {
-			return null;
-		}
 
 		Map<String, Object> widgetInstance =
 			(Map<String, Object>)definitionMap.get("widgetInstance");
@@ -185,7 +136,16 @@ public class WidgetLayoutStructureItemImporter
 		Portlet portlet = _portletLocalService.fetchPortletById(
 			layout.getCompanyId(), widgetName);
 
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
 		if (portlet == null) {
+			warningMessages.add(
+				LanguageUtil.format(
+					serviceContext.getLocale(),
+					"widget-with-name-x-was-ignored-because-it-does-not-exist",
+					widgetName));
+
 			return null;
 		}
 
@@ -224,9 +184,6 @@ public class WidgetLayoutStructureItemImporter
 			layout.getPlid(),
 			PortletIdCodec.encode(widgetName, widgetInstanceId),
 			warningMessages, widgetPermissionsMaps);
-
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
 
 		return _fragmentEntryLinkLocalService.addFragmentEntryLink(
 			null, serviceContext.getUserId(), layout.getGroupId(), null, null,

@@ -57,6 +57,7 @@ public class DiffVersionComparatorTag extends IncludeTag {
 		sourceURL.setParameter("sourceVersion", diffVersionString);
 
 		if (Validator.isNotNull(_languageId)) {
+			sourceURL.setParameter("languageId", _languageId);
 			targetURL.setParameter("languageId", _languageId);
 		}
 

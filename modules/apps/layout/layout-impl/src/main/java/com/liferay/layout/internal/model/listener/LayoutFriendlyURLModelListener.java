@@ -92,9 +92,7 @@ public class LayoutFriendlyURLModelListener
 			throw new ModelListenerException(portalException);
 		}
 		finally {
-			if (serviceContext != null) {
-				serviceContext.setUuid(uuid);
-			}
+			serviceContext.setUuid(uuid);
 		}
 	}
 

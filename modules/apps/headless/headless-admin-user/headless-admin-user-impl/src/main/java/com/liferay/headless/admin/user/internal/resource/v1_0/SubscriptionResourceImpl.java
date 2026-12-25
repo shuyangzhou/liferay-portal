@@ -10,11 +10,14 @@ import com.liferay.headless.admin.user.resource.v1_0.SubscriptionResource;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.subscription.service.SubscriptionLocalService;
+
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -51,11 +54,17 @@ public class SubscriptionResourceImpl extends BaseSubscriptionResourceImpl {
 		long userId = contextUser.getUserId();
 
 		if (contentType != null) {
+			List<com.liferay.subscription.model.Subscription> subscriptions =
+				_subscriptionLocalService.getUserSubscriptions(
+					userId, _getDTOClassName(contentType));
+
 			return Page.of(
 				transform(
-					_subscriptionLocalService.getUserSubscriptions(
-						userId, _getDTOClassName(contentType)),
-					this::_toSubscription));
+					ListUtil.subList(
+						subscriptions, pagination.getStartPosition(),
+						pagination.getEndPosition()),
+					this::_toSubscription),
+				pagination, subscriptions.size());
 		}
 
 		return Page.of(

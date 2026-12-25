@@ -46,7 +46,7 @@ public class DDMUserPersonalFolderItemSelectorViewDisplayContext {
 			ddmUserPersonalFolderItemSelectorCriterion,
 		DDMUserPersonalFolderItemSelectorView
 			ddmUserPersonalFolderItemSelectorView,
-		PortletURL portletURL, boolean search) {
+		PortletURL portletURL) {
 
 		_httpServletRequest = httpServletRequest;
 		_itemSelectedEventName = itemSelectedEventName;
@@ -57,26 +57,6 @@ public class DDMUserPersonalFolderItemSelectorViewDisplayContext {
 		_ddmUserPersonalFolderItemSelectorView =
 			ddmUserPersonalFolderItemSelectorView;
 		_portletURL = portletURL;
-		_search = search;
-	}
-
-	public PortletURL getEditImageURL(
-		LiferayPortletResponse liferayPortletResponse) {
-
-		return PortletURLBuilder.createActionURL(
-			liferayPortletResponse, DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM
-		).setActionName(
-			"/dynamic_data_mapping_form/upload_ddm_user_personal_folder"
-		).setParameter(
-			"folderId",
-			_ddmUserPersonalFolderItemSelectorCriterion.getFolderId()
-		).setParameter(
-			"objectFieldId",
-			_ddmUserPersonalFolderItemSelectorCriterion.getObjectFieldId()
-		).setParameter(
-			"repositoryId",
-			_ddmUserPersonalFolderItemSelectorCriterion.getRepositoryId()
-		).buildPortletURL();
 	}
 
 	public long getFolderId() {
@@ -166,10 +146,6 @@ public class DDMUserPersonalFolderItemSelectorViewDisplayContext {
 		).buildPortletURL();
 	}
 
-	public boolean isSearch() {
-		return _search;
-	}
-
 	private OrderByComparator<FileEntry> _getOrderByComparator() {
 		return DLUtil.getRepositoryModelOrderByComparator(
 			RepositoryEntryBrowserTagUtil.getOrderByCol(_httpServletRequest),
@@ -185,6 +161,5 @@ public class DDMUserPersonalFolderItemSelectorViewDisplayContext {
 	private final ItemSelectorReturnTypeResolverHandler
 		_itemSelectorReturnTypeResolverHandler;
 	private final PortletURL _portletURL;
-	private final boolean _search;
 
 }

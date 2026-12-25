@@ -5,7 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.form.web.internal.portlet.action;
 
-import com.liferay.dynamic.data.mapping.form.web.internal.portlet.action.helper.SaveFormInstanceMVCCommandHelper;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
@@ -52,7 +51,6 @@ public class CopyFormInstanceFormInstanceMVCActionCommandTest {
 
 	@BeforeClass
 	public static void setUpClass() {
-		_setUpCopyFormInstanceMVCActionCommand();
 		setUpLanguageUtil();
 		_setUpPortalUtil();
 		_setUpResourceBundleUtil();
@@ -170,11 +168,6 @@ public class CopyFormInstanceFormInstanceMVCActionCommandTest {
 		}
 
 		return ddmFormValues;
-	}
-
-	private static void _setUpCopyFormInstanceMVCActionCommand() {
-		_copyFormInstanceMVCActionCommand.saveFormInstanceMVCCommandHelper =
-			Mockito.mock(SaveFormInstanceMVCCommandHelper.class);
 	}
 
 	private static void _setUpPortalUtil() {

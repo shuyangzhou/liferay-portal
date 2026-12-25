@@ -15,19 +15,11 @@ public class DDMFieldsCounter extends HashMap<Object, Integer> {
 
 	@Override
 	public Integer get(Object key) {
-		if (!containsKey(key)) {
-			put(key, 0);
-		}
-
-		return super.get(key);
+		return getOrDefault(key, 0);
 	}
 
 	public int incrementKey(Object key) {
-		int value = get(key);
-
-		put(key, ++value);
-
-		return value;
+		return merge(key, 1, Integer::sum);
 	}
 
 }

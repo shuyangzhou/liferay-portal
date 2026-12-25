@@ -7,7 +7,6 @@ package com.liferay.commerce.term.web.internal.portlet.action;
 
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.term.constants.CommerceTermEntryPortletKeys;
-import com.liferay.commerce.term.exception.DuplicateCommerceTermEntryRelException;
 import com.liferay.commerce.term.service.CommerceTermEntryRelService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -49,22 +48,9 @@ public class EditCommerceTermEntryQualifiersMVCActionCommand
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof DuplicateCommerceTermEntryRelException) {
-				SessionErrors.add(actionRequest, exception.getClass());
+			SessionErrors.add(actionRequest, exception.getClass());
 
-				hideDefaultErrorMessage(actionRequest);
-				hideDefaultSuccessMessage(actionRequest);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
-			}
-			else {
-				SessionErrors.add(actionRequest, exception.getClass());
-
-				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
-			}
+			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 		}
 	}
 

@@ -163,8 +163,10 @@ public class ViewJournalArticleContentDashboardItemAction
 			return StringPool.BLANK;
 		}
 
-		Layout layout = _getLayout(
-			_getLayoutDisplayPageObjectProvider(_journalArticle));
+		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
+			_getLayoutDisplayPageObjectProvider(_journalArticle);
+
+		Layout layout = _getLayout(layoutDisplayPageObjectProvider);
 
 		if (layout == null) {
 			return StringPool.BLANK;
@@ -183,7 +185,7 @@ public class ViewJournalArticleContentDashboardItemAction
 
 		httpServletRequest.setAttribute(
 			LayoutDisplayPageWebKeys.LAYOUT_DISPLAY_PAGE_OBJECT_PROVIDER,
-			_getLayoutDisplayPageObjectProvider(_journalArticle));
+			layoutDisplayPageObjectProvider);
 
 		try {
 			url = _getLocalizedURL(

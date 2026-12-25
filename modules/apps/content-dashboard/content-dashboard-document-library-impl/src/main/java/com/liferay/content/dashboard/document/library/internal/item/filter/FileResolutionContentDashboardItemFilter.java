@@ -73,10 +73,6 @@ public class FileResolutionContentDashboardItemFilter
 
 		TermsFilter termsFilter = new TermsFilter("resolution");
 
-		if (ListUtil.isEmpty(parameterValues)) {
-			return termsFilter;
-		}
-
 		ContentDashboardConstants.Resolution resolution =
 			ContentDashboardConstants.Resolution.parse(parameterValues.get(0));
 

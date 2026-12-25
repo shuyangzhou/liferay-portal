@@ -20,7 +20,6 @@ import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFieldLocalService;
-import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -87,9 +86,6 @@ public class FileEntryContentDashboardItemFactory
 			getContentDashboardItemSubtypeFactory(
 				DLFileEntryType.class.getName());
 	}
-
-	@Reference
-	protected InfoItemServiceRegistry infoItemServiceRegistry;
 
 	private FileVersion _getLatestApprovedFileVersion(FileEntry fileEntry) {
 		List<FileVersion> approvedFileVersions = fileEntry.getFileVersions(

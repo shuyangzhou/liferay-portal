@@ -50,10 +50,15 @@ public class DefaultLayoutConverter implements LayoutConverter {
 
 	@Override
 	public LayoutConversionResult convert(Layout layout, Locale locale) {
-		String[] conversionWarningMessages = _getConversionWarningMessages(
-			layout, locale);
+		Document layoutTemplateDocument = _getLayoutTemplateDocument(layout);
 
-		if (!_isLayoutTemplateParseable(layout)) {
+		boolean layoutTemplateParseable = _isLayoutTemplateParseable(
+			layoutTemplateDocument);
+
+		String[] conversionWarningMessages = _getConversionWarningMessages(
+			layout, layoutTemplateParseable, locale);
+
+		if (!layoutTemplateParseable) {
 			return LayoutConversionResult.of(
 				LayoutData.of(
 					layout,
@@ -64,8 +69,6 @@ public class DefaultLayoutConverter implements LayoutConverter {
 
 		List<UnsafeConsumer<LayoutRow, Exception>> rowUnsafeConsumers =
 			new ArrayList<>();
-
-		Document layoutTemplateDocument = _getLayoutTemplateDocument(layout);
 
 		for (Element rowElement :
 				layoutTemplateDocument.select(".portlet-layout.row")) {
@@ -122,7 +125,7 @@ public class DefaultLayoutConverter implements LayoutConverter {
 	}
 
 	private String[] _getConversionWarningMessages(
-		Layout layout, Locale locale) {
+		Layout layout, boolean layoutTemplateParseable, Locale locale) {
 
 		List<String> conversionWarningMessages = new ArrayList<>();
 
@@ -151,7 +154,7 @@ public class DefaultLayoutConverter implements LayoutConverter {
 							"the-conversion-draft-is-published"));
 		}
 
-		if (_isLayoutTemplateParseable(layout) &&
+		if (layoutTemplateParseable &&
 			!ArrayUtil.contains(
 				_layoutConverterConfiguration.verifiedLayoutTemplateIds(),
 				typeSettingsUnicodeProperties.getProperty(
@@ -165,7 +168,7 @@ public class DefaultLayoutConverter implements LayoutConverter {
 							"conversion-draft-before-publishing-it"));
 		}
 
-		if (!_isLayoutTemplateParseable(layout)) {
+		if (!layoutTemplateParseable) {
 			conversionWarningMessages.add(
 				_language.get(
 					locale,
@@ -200,8 +203,8 @@ public class DefaultLayoutConverter implements LayoutConverter {
 		return document;
 	}
 
-	private boolean _isLayoutTemplateParseable(Layout layout) {
-		Document layoutTemplateDocument = _getLayoutTemplateDocument(layout);
+	private boolean _isLayoutTemplateParseable(
+		Document layoutTemplateDocument) {
 
 		if (layoutTemplateDocument == null) {
 			return false;

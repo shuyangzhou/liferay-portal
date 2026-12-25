@@ -38,14 +38,6 @@ public class DeleteFragmentCompositionsAndFragmentEntriesMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long[] deleteFragmentCompositionIds = ParamUtil.getLongValues(
-			actionRequest, "rowIdsFragmentComposition");
-
-		for (long fragmentCompositionId : deleteFragmentCompositionIds) {
-			_fragmentCompositionService.deleteFragmentComposition(
-				fragmentCompositionId);
-		}
-
 		long[] deleteFragmentEntryIds = ParamUtil.getLongValues(
 			actionRequest, "rowIdsFragmentEntry");
 
@@ -59,6 +51,16 @@ public class DeleteFragmentCompositionsAndFragmentEntriesMVCActionCommand
 			hideDefaultErrorMessage(actionRequest);
 
 			sendRedirect(actionRequest, actionResponse);
+
+			return;
+		}
+
+		long[] deleteFragmentCompositionIds = ParamUtil.getLongValues(
+			actionRequest, "rowIdsFragmentComposition");
+
+		for (long fragmentCompositionId : deleteFragmentCompositionIds) {
+			_fragmentCompositionService.deleteFragmentComposition(
+				fragmentCompositionId);
 		}
 	}
 

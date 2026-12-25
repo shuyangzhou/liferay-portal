@@ -6,7 +6,6 @@
 package com.liferay.headless.commerce.delivery.catalog.internal.dto.v1_0.converter;
 
 import com.liferay.commerce.product.model.CPDefinitionLink;
-import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.service.CPDefinitionLinkLocalService;
 import com.liferay.headless.commerce.delivery.catalog.dto.v1_0.RelatedProduct;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -42,12 +41,7 @@ public class RelatedProductDTOConverter
 			{
 				setId(cpDefinitionLink::getCPDefinitionLinkId);
 				setPriority(cpDefinitionLink::getPriority);
-				setProductId(
-					() -> {
-						CProduct cProduct = cpDefinitionLink.getCProduct();
-
-						return cProduct.getCProductId();
-					});
+				setProductId(cpDefinitionLink::getCProductId);
 				setType(cpDefinitionLink::getType);
 			}
 		};

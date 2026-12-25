@@ -39,7 +39,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	property = {
-		"dynamic.data.mapping.form.builder.servlet=true",
 		"osgi.http.whiteboard.context.path=/dynamic-data-mapping-form-builder-data-provider-instances",
 		"osgi.http.whiteboard.servlet.name=com.liferay.dynamic.data.mapping.form.builder.internal.servlet.DDMDataProviderInstancesServlet",
 		"osgi.http.whiteboard.servlet.pattern=/dynamic-data-mapping-form-builder-data-provider-instances/*"
@@ -56,12 +55,6 @@ public class DDMDataProviderInstancesServlet extends BaseDDMFormBuilderServlet {
 
 		JSONArray dataProviderInstancesJSONArray =
 			_getDataProviderInstancesJSONArray(httpServletRequest);
-
-		if (dataProviderInstancesJSONArray == null) {
-			httpServletResponse.sendError(HttpServletResponse.SC_BAD_REQUEST);
-
-			return;
-		}
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 		httpServletResponse.setStatus(HttpServletResponse.SC_OK);

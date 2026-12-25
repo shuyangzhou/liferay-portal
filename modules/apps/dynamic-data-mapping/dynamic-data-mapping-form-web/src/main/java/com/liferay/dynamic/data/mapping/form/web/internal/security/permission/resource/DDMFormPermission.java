@@ -6,7 +6,6 @@
 package com.liferay.dynamic.data.mapping.form.web.internal.security.permission.resource;
 
 import com.liferay.dynamic.data.mapping.constants.DDMConstants;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -15,16 +14,6 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
  * @author Rafael Praxedes
  */
 public class DDMFormPermission {
-
-	public static boolean contains(
-		PermissionChecker permissionChecker, Group group, String actionId) {
-
-		PortletResourcePermission portletResourcePermission =
-			_portletResourcePermissionSnapshot.get();
-
-		return portletResourcePermission.contains(
-			permissionChecker, group, actionId);
-	}
 
 	public static boolean contains(
 		PermissionChecker permissionChecker, long groupId, String actionId) {

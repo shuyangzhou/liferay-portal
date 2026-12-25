@@ -8,7 +8,6 @@ package com.liferay.dynamic.data.lists.internal.search.spi.model.result.contribu
 import com.liferay.dynamic.data.lists.constants.DDLRecordSetConstants;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetLocalService;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -16,7 +15,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.search.Document;
-import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
@@ -43,11 +41,7 @@ public class DDLRecordModelSummaryContributor
 
 		Summary summary = new Summary(
 			_getTitle(GetterUtil.getLong(document.get("recordSetId")), locale),
-			document.get(
-				locale,
-				StringBundler.concat(
-					Field.SNIPPET, StringPool.UNDERLINE, Field.DESCRIPTION),
-				Field.DESCRIPTION));
+			document.get(locale, "ddmContent"));
 
 		summary.setMaxContentLength(200);
 

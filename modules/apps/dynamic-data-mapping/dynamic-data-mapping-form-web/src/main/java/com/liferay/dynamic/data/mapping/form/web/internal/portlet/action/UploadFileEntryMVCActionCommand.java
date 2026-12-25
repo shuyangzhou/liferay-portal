@@ -46,7 +46,6 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -166,7 +165,9 @@ public class UploadFileEntryMVCActionCommand extends BaseMVCActionCommand {
 					uploadPortletRequest, "objectFieldId");
 
 				if (objectFieldId > 0) {
-					_validateAttachmentObjectField(fileName, objectFieldId);
+					FileEntryMVCActionCommandUtil.validateAttachmentObjectField(
+						fileName, objectFieldId,
+						_objectFieldSettingLocalService);
 				}
 
 				DDMFormUploadValidator.validateFileExtension(fileName);
@@ -217,25 +218,6 @@ public class UploadFileEntryMVCActionCommand extends BaseMVCActionCommand {
 				new String[0]);
 
 			return fileEntry;
-		}
-
-		private void _validateAttachmentObjectField(
-				String fileName, long objectFieldId)
-			throws PortalException {
-
-			ObjectFieldSetting objectFieldSetting =
-				_objectFieldSettingLocalService.fetchObjectFieldSetting(
-					objectFieldId, "acceptedFileExtensions");
-
-			String value = objectFieldSetting.getValue();
-
-			if (!ArrayUtil.contains(
-					value.split("\\s*,\\s*"), FileUtil.getExtension(fileName),
-					true)) {
-
-				throw new ObjectEntryValuesException.InvalidFileExtension(
-					FileUtil.getExtension(fileName), fileName);
-			}
 		}
 
 	}

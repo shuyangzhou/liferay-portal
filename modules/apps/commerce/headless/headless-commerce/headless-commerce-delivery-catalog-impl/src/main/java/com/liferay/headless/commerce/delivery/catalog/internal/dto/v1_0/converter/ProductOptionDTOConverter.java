@@ -97,11 +97,6 @@ public class ProductOptionDTOConverter
 		for (CPDefinitionOptionValueRel cpDefinitionOptionValueRel :
 				cpDefinitionOptionValueRels) {
 
-			if (cpDefinitionOptionValueRel.getCPDefinitionOptionRelId() == 0) {
-				cpDefinitionOptionValueRel.setCPDefinitionOptionRelId(
-					cpDefinitionOptionRel.getCPDefinitionOptionRelId());
-			}
-
 			DefaultDTOConverterContext defaultDTOConverterContext =
 				new DefaultDTOConverterContext(
 					cpDefinitionOptionValueRel.

@@ -7,7 +7,6 @@ package com.liferay.layout.internal.importer.validator;
 
 import com.liferay.portal.json.validator.JSONValidator;
 import com.liferay.portal.json.validator.JSONValidatorException;
-import com.liferay.portal.kernel.util.Validator;
 
 /**
  * @author Rubén Pulido
@@ -16,10 +15,6 @@ public class MasterPageValidator {
 
 	public static void validateMasterPage(String masterPageJSON)
 		throws JSONValidatorException {
-
-		if (Validator.isNull(masterPageJSON)) {
-			return;
-		}
 
 		_jsonValidator.validate(masterPageJSON);
 	}

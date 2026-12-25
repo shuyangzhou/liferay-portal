@@ -100,27 +100,25 @@ public abstract class BaseSettingsPanelApp extends BasePanelApp {
 			ThemeDisplay themeDisplay)
 		throws PortalException {
 
-		for (ConfigurationScopeDisplay configurationScopeDisplay :
-				configurationCategoryMenuDisplay.
-					getConfigurationScopeDisplays()) {
+		ConfigurationScopeDisplay configurationScopeDisplay =
+			configurationCategoryMenuDisplay.getConfigurationScopeDisplay();
 
-			List<ConfigurationEntry> configurationEntries =
-				configurationScopeDisplay.getConfigurationEntries();
+		List<ConfigurationEntry> configurationEntries =
+			configurationScopeDisplay.getConfigurationEntries();
 
-			if (configurationEntries.size() < 2) {
-				continue;
-			}
-
-			panelAppNavigationItems.addAll(
-				TransformUtil.unsafeTransform(
-					configurationEntries,
-					configurationEntry -> new PanelAppNavigationItem(
-						configurationEntry.getName(LocaleUtil.ENGLISH),
-						_getEditURL(configurationEntry, httpServletRequest),
-						configurationEntry.getName(themeDisplay.getLocale()),
-						configurationCategoryDisplay.getCategoryLabel(
-							themeDisplay.getLocale()))));
+		if (configurationEntries.size() < 2) {
+			return;
 		}
+
+		panelAppNavigationItems.addAll(
+			TransformUtil.unsafeTransform(
+				configurationEntries,
+				configurationEntry -> new PanelAppNavigationItem(
+					configurationEntry.getName(LocaleUtil.ENGLISH),
+					_getEditURL(configurationEntry, httpServletRequest),
+					configurationEntry.getName(themeDisplay.getLocale()),
+					configurationCategoryDisplay.getCategoryLabel(
+						themeDisplay.getLocale()))));
 	}
 
 	private String _getEditURL(

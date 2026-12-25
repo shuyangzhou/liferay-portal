@@ -207,16 +207,8 @@ public class ConditionExpressionVisitor extends ExpressionVisitor<Object> {
 	private List<SPIDDMFormRuleCondition> _visitLogicalExpression(
 		BinaryExpression binaryExpression) {
 
-		Object object1 = doVisit(binaryExpression.getLeftOperandExpression());
-		Object object2 = doVisit(binaryExpression.getRightOperandExpression());
-
-		if (object1 instanceof SPIDDMFormRuleCondition) {
-			_spiDDMFormRuleConditions.push((SPIDDMFormRuleCondition)object1);
-		}
-
-		if (object2 instanceof SPIDDMFormRuleCondition) {
-			_spiDDMFormRuleConditions.push((SPIDDMFormRuleCondition)object2);
-		}
+		doVisit(binaryExpression.getLeftOperandExpression());
+		doVisit(binaryExpression.getRightOperandExpression());
 
 		return _spiDDMFormRuleConditions;
 	}

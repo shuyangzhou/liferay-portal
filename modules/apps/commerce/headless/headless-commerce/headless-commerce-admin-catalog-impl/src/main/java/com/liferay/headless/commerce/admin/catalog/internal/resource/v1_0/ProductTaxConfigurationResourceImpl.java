@@ -129,17 +129,14 @@ public class ProductTaxConfigurationResourceImpl
 				cpDefinitionId, contextAcceptLanguage.getPreferredLocale()));
 	}
 
-	private ProductTaxConfiguration _updateProductTaxConfiguration(
+	private void _updateProductTaxConfiguration(
 			CPDefinition cpDefinition,
 			ProductTaxConfiguration productTaxConfiguration)
 		throws Exception {
 
-		cpDefinition =
-			ProductTaxConfigurationUtil.updateCPDefinitionTaxCategoryInfo(
-				cpDefinition, _cpDefinitionService, _cpTaxCategoryService,
-				productTaxConfiguration);
-
-		return _toProductTaxConfiguration(cpDefinition.getCPDefinitionId());
+		ProductTaxConfigurationUtil.updateCPDefinitionTaxCategoryInfo(
+			cpDefinition, _cpDefinitionService, _cpTaxCategoryService,
+			productTaxConfiguration);
 	}
 
 	@Reference

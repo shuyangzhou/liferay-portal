@@ -14,9 +14,6 @@ import com.liferay.item.selector.PortletItemSelectorView;
 public interface DLItemSelectorView<T extends ItemSelectorCriterion>
 	extends PortletItemSelectorView<T> {
 
-	public static final String DL_ITEM_SELECTOR_VIEW_DISPLAY_CONTEXT =
-		"DL_ITEM_SELECTOR_VIEW_DISPLAY_CONTEXT";
-
 	public String[] getExtensions();
 
 	public String[] getMimeTypes();

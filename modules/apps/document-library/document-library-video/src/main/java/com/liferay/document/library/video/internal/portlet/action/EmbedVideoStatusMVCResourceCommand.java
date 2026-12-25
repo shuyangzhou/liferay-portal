@@ -57,18 +57,17 @@ public class EmbedVideoStatusMVCResourceCommand extends BaseMVCResourceCommand {
 			FileVersion fileVersion = _dlAppService.getFileVersion(
 				ParamUtil.getLong(resourceRequest, "fileVersionId"));
 
-			if (fileVersion != null) {
-				VideoProcessor videoProcessor = (VideoProcessor)_dlProcessor;
-
-				if (_isPreviewFailure(fileVersion)) {
-					return HttpServletResponse.SC_SERVICE_UNAVAILABLE;
-				}
-				else if (!videoProcessor.hasVideo(fileVersion)) {
-					return HttpServletResponse.SC_ACCEPTED;
-				}
-
-				return HttpServletResponse.SC_OK;
+			if (_isPreviewFailure(fileVersion)) {
+				return HttpServletResponse.SC_SERVICE_UNAVAILABLE;
 			}
+
+			VideoProcessor videoProcessor = (VideoProcessor)_dlProcessor;
+
+			if (!videoProcessor.hasVideo(fileVersion)) {
+				return HttpServletResponse.SC_ACCEPTED;
+			}
+
+			return HttpServletResponse.SC_OK;
 		}
 		catch (PrincipalException principalException) {
 			if (_log.isDebugEnabled()) {

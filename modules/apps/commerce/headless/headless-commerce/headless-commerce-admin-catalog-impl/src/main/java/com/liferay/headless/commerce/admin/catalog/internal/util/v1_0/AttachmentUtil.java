@@ -386,7 +386,6 @@ public class AttachmentUtil {
 		ServiceContext cloneServiceContext =
 			(ServiceContext)serviceContext.clone();
 
-		cloneServiceContext.setTimeZone(serviceContext.getTimeZone());
 		cloneServiceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
 
 		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(

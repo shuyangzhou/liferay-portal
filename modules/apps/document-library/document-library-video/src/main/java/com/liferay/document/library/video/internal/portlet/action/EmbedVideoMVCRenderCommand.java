@@ -57,33 +57,31 @@ public class EmbedVideoMVCRenderCommand implements MVCRenderCommand {
 			FileVersion fileVersion = _dlAppService.getFileVersion(
 				ParamUtil.getLong(renderRequest, "fileVersionId"));
 
-			if (fileVersion != null) {
+			renderRequest.setAttribute(
+				FileVersion.class.getName(), fileVersion);
+
+			VideoProcessor videoProcessor = (VideoProcessor)_dlProcessor;
+
+			if (videoProcessor.hasVideo(fileVersion)) {
+				String videoPosterURL = _getVideoPosterURL(
+					fileVersion,
+					(ThemeDisplay)renderRequest.getAttribute(
+						WebKeys.THEME_DISPLAY));
+
 				renderRequest.setAttribute(
-					FileVersion.class.getName(), fileVersion);
+					DLVideoWebKeys.PREVIEW_FILE_URLS,
+					_getPreviewFileURLs(
+						fileVersion, videoPosterURL, renderRequest));
+				renderRequest.setAttribute(
+					DLVideoWebKeys.VIDEO_POSTER_URL, videoPosterURL);
 
-				VideoProcessor videoProcessor = (VideoProcessor)_dlProcessor;
-
-				if (videoProcessor.hasVideo(fileVersion)) {
-					String videoPosterURL = _getVideoPosterURL(
-						fileVersion,
-						(ThemeDisplay)renderRequest.getAttribute(
-							WebKeys.THEME_DISPLAY));
-
-					renderRequest.setAttribute(
-						DLVideoWebKeys.PREVIEW_FILE_URLS,
-						_getPreviewFileURLs(
-							fileVersion, videoPosterURL, renderRequest));
-					renderRequest.setAttribute(
-						DLVideoWebKeys.VIDEO_POSTER_URL, videoPosterURL);
-
-					return "/embed/video.jsp";
-				}
-				else if (_isPreviewFailure(fileVersion)) {
-					return "/embed/error.jsp";
-				}
-
-				return "/embed/generating.jsp";
+				return "/embed/video.jsp";
 			}
+			else if (_isPreviewFailure(fileVersion)) {
+				return "/embed/error.jsp";
+			}
+
+			return "/embed/generating.jsp";
 		}
 		catch (PrincipalException principalException) {
 			if (_log.isDebugEnabled()) {

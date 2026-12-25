@@ -599,6 +599,29 @@ public class ObjectEntryFolderResourceImpl
 		return com.liferay.object.model.ObjectEntryFolder.class.getName();
 	}
 
+	@Override
+	protected void preparePatch(
+		ObjectEntryFolder objectEntryFolder,
+		ObjectEntryFolder existingObjectEntryFolder) {
+
+		String parentObjectEntryFolderExternalReferenceCode =
+			objectEntryFolder.getParentObjectEntryFolderExternalReferenceCode();
+		Long parentObjectEntryFolderId =
+			objectEntryFolder.getParentObjectEntryFolderId();
+
+		if ((parentObjectEntryFolderExternalReferenceCode == null) &&
+			(parentObjectEntryFolderId == null)) {
+
+			return;
+		}
+
+		existingObjectEntryFolder.
+			setParentObjectEntryFolderExternalReferenceCode(
+				() -> parentObjectEntryFolderExternalReferenceCode);
+		existingObjectEntryFolder.setParentObjectEntryFolderId(
+			() -> parentObjectEntryFolderId);
+	}
+
 	private ObjectEntryFolder _addObjectEntryFolder(
 			long groupId, long parentObjectEntryFolderId,
 			ObjectEntryFolder objectEntryFolder)

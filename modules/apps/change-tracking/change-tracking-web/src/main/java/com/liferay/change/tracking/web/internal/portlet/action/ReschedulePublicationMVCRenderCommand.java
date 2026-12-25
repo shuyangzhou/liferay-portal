@@ -53,7 +53,11 @@ public class ReschedulePublicationMVCRenderCommand implements MVCRenderCommand {
 				renderRequest, "ctCollectionId");
 
 			CTCollection ctCollection =
-				_ctCollectionLocalService.getCTCollection(ctCollectionId);
+				_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
+
+			if (ctCollection == null) {
+				return "/publications/view_publications.jsp";
+			}
 
 			_ctCollectionModelResourcePermission.check(
 				themeDisplay.getPermissionChecker(), ctCollection,

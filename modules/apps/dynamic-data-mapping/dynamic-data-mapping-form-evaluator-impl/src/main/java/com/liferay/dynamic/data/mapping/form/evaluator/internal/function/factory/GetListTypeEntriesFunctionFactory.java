@@ -9,7 +9,6 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunction;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunctionFactory;
 import com.liferay.dynamic.data.mapping.form.evaluator.internal.function.GetListTypeEntriesFunction;
 import com.liferay.list.type.service.ListTypeEntryLocalService;
-import com.liferay.portal.kernel.json.JSONFactory;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -26,12 +25,8 @@ public class GetListTypeEntriesFunctionFactory
 
 	@Override
 	public DDMExpressionFunction create() {
-		return new GetListTypeEntriesFunction(
-			_jsonFactory, _listTypeEntryLocalService);
+		return new GetListTypeEntriesFunction(_listTypeEntryLocalService);
 	}
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private ListTypeEntryLocalService _listTypeEntryLocalService;

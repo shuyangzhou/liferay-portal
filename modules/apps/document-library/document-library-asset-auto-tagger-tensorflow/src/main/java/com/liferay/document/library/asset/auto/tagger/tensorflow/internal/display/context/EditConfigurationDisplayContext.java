@@ -39,15 +39,8 @@ public class EditConfigurationDisplayContext {
 	}
 
 	public boolean isTensorFlowImageAssetAutoTagProviderEnabled() {
-		if ((_tensorFlowImageAssetAutoTagProviderCompanyConfiguration !=
-				null) &&
-			_tensorFlowImageAssetAutoTagProviderCompanyConfiguration.
-				enabled()) {
-
-			return true;
-		}
-
-		return false;
+		return _tensorFlowImageAssetAutoTagProviderCompanyConfiguration.
+			enabled();
 	}
 
 	private final TensorFlowDownloadHelper _tensorFlowDownloadHelper;

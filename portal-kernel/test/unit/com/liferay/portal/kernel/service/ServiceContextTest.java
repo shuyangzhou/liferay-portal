@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupWrapper;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import java.util.ArrayList;
@@ -52,6 +53,31 @@ public class ServiceContextTest {
 	@After
 	public void tearDown() {
 		GroupLocalServiceUtil.setService(null);
+	}
+
+	@Test
+	public void testClone() {
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setDeriveDefaultPermissions(true);
+		serviceContext.setPortletId(RandomTestUtil.randomString());
+		serviceContext.setTimeZone(TimeZoneUtil.getTimeZone("Asia/Tokyo"));
+
+		String uuid = RandomTestUtil.randomString();
+
+		serviceContext.setUuid(uuid);
+
+		ServiceContext cloneServiceContext =
+			(ServiceContext)serviceContext.clone();
+
+		Assert.assertTrue(cloneServiceContext.isDeriveDefaultPermissions());
+		Assert.assertEquals(
+			serviceContext.getPortletId(), cloneServiceContext.getPortletId());
+		Assert.assertEquals(
+			serviceContext.getTimeZone(), cloneServiceContext.getTimeZone());
+		Assert.assertEquals(uuid, cloneServiceContext.getUuid());
+
+		Assert.assertEquals(uuid, serviceContext.getUuid());
 	}
 
 	@Test

@@ -376,9 +376,12 @@ public class DDMFormInstanceFieldSettingsValidator {
 					ddmFormFieldTypeSettingsDDMForm.getDefaultLocale());
 
 				if (!invalidDDMFormFields.isEmpty()) {
-					_fieldNamePropertiesMap.put(
-						_getFieldLabel(ddmFormField, availableLocale),
-						invalidDDMFormFields);
+					Set<String> properties =
+						_fieldNamePropertiesMap.computeIfAbsent(
+							_getFieldLabel(ddmFormField, availableLocale),
+							fieldLabel -> new HashSet<>());
+
+					properties.addAll(invalidDDMFormFields);
 
 					break;
 				}

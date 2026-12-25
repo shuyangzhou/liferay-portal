@@ -37,13 +37,13 @@ public class DDLRecordModelSearchConfigurator
 	public String[] getDefaultSelectedFieldNames() {
 		return new String[] {
 			Field.COMPANY_ID, Field.ENTRY_CLASS_NAME, Field.ENTRY_CLASS_PK,
-			Field.UID
+			Field.UID, "recordSetId"
 		};
 	}
 
 	@Override
 	public String[] getDefaultSelectedLocalizedFieldNames() {
-		return new String[] {Field.DESCRIPTION, Field.TITLE};
+		return new String[] {"ddmContent"};
 	}
 
 	@Override

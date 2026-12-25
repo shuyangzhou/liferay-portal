@@ -10,8 +10,11 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetLocalService;
 import com.liferay.dynamic.data.lists.util.comparator.DDLRecordSetNameComparator;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.model.DDMStructureLink;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.dynamic.data.mapping.service.DDMStructureLinkLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
+import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
@@ -90,21 +93,13 @@ public class DDLRecordSetStagedModelRepository
 	public void deleteStagedModels(PortletDataContext portletDataContext)
 		throws PortalException {
 
-		deleteStagedModels(
-			portletDataContext, DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS);
-	}
-
-	public void deleteStagedModels(
-			PortletDataContext portletDataContext, int scope)
-		throws PortalException {
-
 		Set<Long> recordSetDDMStructureIds = new HashSet<>();
 
 		List<DDLRecordSet> ddlRecordSets = _ddlRecordSetLocalService.search(
 			portletDataContext.getCompanyId(),
-			portletDataContext.getScopeGroupId(), null, scope,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-			DDLRecordSetNameComparator.getInstance(false));
+			portletDataContext.getScopeGroupId(), null,
+			DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS, DDLRecordSetNameComparator.getInstance(false));
 
 		for (DDLRecordSet ddlRecordSet : ddlRecordSets) {
 			DDMStructure ddmStructure =
@@ -120,7 +115,9 @@ public class DDLRecordSetStagedModelRepository
 			_ddlRecordSetLocalService.deleteRecordSet(ddlRecordSet);
 		}
 
-		_deleteDDMStructures(recordSetDDMStructureIds);
+		for (long ddmStructureId : recordSetDDMStructureIds) {
+			_deleteDDMStructure(ddmStructureId);
+		}
 	}
 
 	@Override
@@ -150,13 +147,6 @@ public class DDLRecordSetStagedModelRepository
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
 		PortletDataContext portletDataContext) {
 
-		return getExportActionableDynamicQuery(
-			portletDataContext, DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS);
-	}
-
-	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
-		PortletDataContext portletDataContext, int scope) {
-
 		ExportActionableDynamicQuery exportActionableDynamicQuery =
 			_ddlRecordSetLocalService.getExportActionableDynamicQuery(
 				portletDataContext);
@@ -170,7 +160,9 @@ public class DDLRecordSetStagedModelRepository
 
 				Property scopeProperty = PropertyFactoryUtil.forName("scope");
 
-				dynamicQuery.add(scopeProperty.eq(scope));
+				dynamicQuery.add(
+					scopeProperty.eq(
+						DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS));
 			});
 
 		exportActionableDynamicQuery.setPerformActionMethod(
@@ -183,13 +175,9 @@ public class DDLRecordSetStagedModelRepository
 				StagedModelDataHandlerUtil.exportStagedModel(
 					portletDataContext, ddmStructure);
 
-				if (scope == DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS) {
-					for (DDMTemplate ddmTemplate :
-							ddmStructure.getTemplates()) {
-
-						StagedModelDataHandlerUtil.exportStagedModel(
-							portletDataContext, ddmTemplate);
-					}
+				for (DDMTemplate ddmTemplate : ddmStructure.getTemplates()) {
+					StagedModelDataHandlerUtil.exportStagedModel(
+						portletDataContext, ddmTemplate);
 				}
 			});
 
@@ -224,19 +212,47 @@ public class DDLRecordSetStagedModelRepository
 			ddlRecordSet.getMinDisplayRows(), serviceContext);
 	}
 
-	private void _deleteDDMStructures(Set<Long> ddmStructureIds)
+	private void _deleteDDMStructure(long ddmStructureId)
 		throws PortalException {
 
-		for (Long ddmStructureId : ddmStructureIds) {
-			_ddmStructureLocalService.deleteStructure(ddmStructureId);
+		List<DDMStructure> childDDMStructures =
+			_ddmStructureLocalService.getChildrenStructures(ddmStructureId);
+		List<DDMStructureLink> ddmStructureLinks =
+			_ddmStructureLinkLocalService.getStructureLinks(ddmStructureId);
+
+		if (!childDDMStructures.isEmpty() || !ddmStructureLinks.isEmpty()) {
+			return;
 		}
+
+		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
+			ddmStructureId);
+
+		List<DDMTemplate> ddmTemplates = ddmStructure.getTemplates();
+
+		for (DDMTemplate ddmTemplate : ddmTemplates) {
+			if (ddmTemplate.getGroupId() != ddmStructure.getGroupId()) {
+				return;
+			}
+		}
+
+		for (DDMTemplate ddmTemplate : ddmTemplates) {
+			_ddmTemplateLocalService.deleteTemplate(ddmTemplate);
+		}
+
+		_ddmStructureLocalService.deleteStructure(ddmStructure);
 	}
 
 	@Reference
 	private DDLRecordSetLocalService _ddlRecordSetLocalService;
 
 	@Reference
+	private DDMStructureLinkLocalService _ddmStructureLinkLocalService;
+
+	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;
+
+	@Reference
+	private DDMTemplateLocalService _ddmTemplateLocalService;
 
 	@Reference
 	private StagedModelRepositoryHelper _stagedModelRepositoryHelper;

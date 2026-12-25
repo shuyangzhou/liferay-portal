@@ -38,7 +38,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -249,15 +248,8 @@ public class JournalArticleContentDashboardItem
 				return null;
 			}
 
-			ContentDashboardItemAction contentDashboardItemAction =
-				_toContentDashboardItemAction(
-					contentDashboardItemActionProvider, httpServletRequest);
-
-			if (contentDashboardItemAction == null) {
-				return null;
-			}
-
-			return contentDashboardItemAction;
+			return _toContentDashboardItemAction(
+				contentDashboardItemActionProvider, httpServletRequest);
 		}
 
 		ContentDashboardItemActionProvider
@@ -415,9 +407,8 @@ public class JournalArticleContentDashboardItem
 	public String getViewVersionsURL(HttpServletRequest httpServletRequest) {
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
-				httpServletRequest,
-				GroupLocalServiceUtil.fetchGroup(_journalArticle.getGroupId()),
-				JournalPortletKeys.JOURNAL, 0, 0, PortletRequest.RENDER_PHASE)
+				httpServletRequest, _group, JournalPortletKeys.JOURNAL, 0, 0,
+				PortletRequest.RENDER_PHASE)
 		).setMVCPath(
 			"/view_article_history.jsp"
 		).setBackURL(
@@ -468,15 +459,8 @@ public class JournalArticleContentDashboardItem
 			return null;
 		}
 
-		ContentDashboardItemAction contentDashboardItemAction =
-			_toContentDashboardItemAction(
-				editContentDashboardItemActionProvider, httpServletRequest);
-
-		if (contentDashboardItemAction == null) {
-			return null;
-		}
-
-		return contentDashboardItemAction;
+		return _toContentDashboardItemAction(
+			editContentDashboardItemActionProvider, httpServletRequest);
 	}
 
 	private List<ContentDashboardItemVersionAction>

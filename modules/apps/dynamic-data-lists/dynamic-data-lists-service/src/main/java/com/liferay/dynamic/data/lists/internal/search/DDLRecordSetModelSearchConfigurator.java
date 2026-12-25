@@ -10,7 +10,6 @@ import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetLocalService;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
 import com.liferay.portal.search.indexer.IndexerWriter;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchConfigurator;
@@ -55,18 +54,12 @@ public class DDLRecordSetModelSearchConfigurator
 	protected void activate() {
 		_modelIndexWriterContributor =
 			new DDLRecordSetModelIndexerWriterContributor(
-				new DDLRecordBatchReindexer(
-					_indexerDocumentBuilder, _indexerWriter),
+				new DDLRecordBatchReindexer(_indexerWriter),
 				_ddlRecordSetLocalService);
 	}
 
 	@Reference
 	private DDLRecordSetLocalService _ddlRecordSetLocalService;
-
-	@Reference(
-		target = "(indexer.class.name=com.liferay.dynamic.data.lists.model.DDLRecord)"
-	)
-	private IndexerDocumentBuilder _indexerDocumentBuilder;
 
 	@Reference(
 		target = "(indexer.class.name=com.liferay.dynamic.data.lists.model.DDLRecord)"

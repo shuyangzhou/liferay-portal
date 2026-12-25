@@ -46,10 +46,6 @@ public class IGDisplayContextProvider {
 					_dlTrashHelper, _dlURLHelper, fileShortcut,
 					httpServletRequest, _versioningStrategy);
 
-			if (fileShortcut == null) {
-				return igViewFileVersionDisplayContext;
-			}
-
 			for (IGDisplayContextFactory igDisplayContextFactory :
 					_igDisplayContextFactories) {
 

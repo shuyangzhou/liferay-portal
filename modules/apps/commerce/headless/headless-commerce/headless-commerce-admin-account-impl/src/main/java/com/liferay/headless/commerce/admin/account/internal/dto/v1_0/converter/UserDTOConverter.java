@@ -6,13 +6,11 @@
 package com.liferay.headless.commerce.admin.account.internal.dto.v1_0.converter;
 
 import com.liferay.headless.commerce.admin.account.dto.v1_0.User;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.service.UserService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -49,21 +47,11 @@ public class UserDTOConverter
 				setLastName(user::getLastName);
 				setMale(user::isMale);
 				setMiddleName(user::getMiddleName);
-				setRoles(() -> _getRoles(user));
+				setRoles(
+					() -> TransformUtil.transformToArray(
+						user.getRoles(), Role::getName, String.class));
 			}
 		};
-	}
-
-	private String[] _getRoles(com.liferay.portal.kernel.model.User user) {
-		String[] roleNames = new String[0];
-
-		List<Role> roles = user.getRoles();
-
-		for (Role role : roles) {
-			roleNames = ArrayUtil.append(roleNames, role.getName());
-		}
-
-		return roleNames;
 	}
 
 	@Reference

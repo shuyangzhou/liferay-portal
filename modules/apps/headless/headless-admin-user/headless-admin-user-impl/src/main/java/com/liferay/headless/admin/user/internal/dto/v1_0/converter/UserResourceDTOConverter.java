@@ -569,7 +569,7 @@ public class UserResourceDTOConverter
 			{
 				setDescription(userGroup::getDescription);
 				setExternalReferenceCode(userGroup::getExternalReferenceCode);
-				setId(userGroup::getGroupId);
+				setId(userGroup::getUserGroupId);
 				setName(userGroup::getName);
 			}
 		};

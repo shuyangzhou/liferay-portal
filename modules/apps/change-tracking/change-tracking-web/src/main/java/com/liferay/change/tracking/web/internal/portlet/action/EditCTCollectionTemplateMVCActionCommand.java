@@ -128,7 +128,10 @@ public class EditCTCollectionTemplateMVCActionCommand
 			_portal.copyRequestParameters(actionRequest, actionResponse);
 
 			actionResponse.setRenderParameter(
-				"mvcPath", "/edit_ct_collection_template.jsp");
+				"mvcRenderCommandName",
+				"/change_tracking/edit_ct_collection_template");
+
+			return;
 		}
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");

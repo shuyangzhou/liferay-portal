@@ -9,7 +9,6 @@ import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
-import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
 import com.liferay.portal.search.indexer.IndexerWriter;
 
 /**
@@ -17,11 +16,7 @@ import com.liferay.portal.search.indexer.IndexerWriter;
  */
 public class DDLRecordBatchReindexer {
 
-	public DDLRecordBatchReindexer(
-		IndexerDocumentBuilder indexerDocumentBuilder,
-		IndexerWriter<DDLRecord> indexerWriter) {
-
-		_indexerDocumentBuilder = indexerDocumentBuilder;
+	public DDLRecordBatchReindexer(IndexerWriter<DDLRecord> indexerWriter) {
 		_indexerWriter = indexerWriter;
 	}
 
@@ -37,13 +32,10 @@ public class DDLRecordBatchReindexer {
 				dynamicQuery.add(recordIdProperty.eq(ddlRecordSetId));
 			});
 		indexableActionableDynamicQuery.setCompanyId(companyId);
-		indexableActionableDynamicQuery.setPerformActionMethod(
-			_indexerDocumentBuilder::getDocument);
 
 		indexableActionableDynamicQuery.performActions();
 	}
 
-	private final IndexerDocumentBuilder _indexerDocumentBuilder;
 	private final IndexerWriter<DDLRecord> _indexerWriter;
 
 }

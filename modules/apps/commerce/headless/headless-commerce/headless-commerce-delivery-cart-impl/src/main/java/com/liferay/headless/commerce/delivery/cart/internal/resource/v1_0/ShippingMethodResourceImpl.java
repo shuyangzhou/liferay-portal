@@ -58,25 +58,7 @@ public class ShippingMethodResourceImpl extends BaseShippingMethodResourceImpl {
 					externalReferenceCode);
 		}
 
-		CommerceAddress shippingCommerceAddress =
-			commerceOrder.getShippingAddress();
-
-		if (shippingCommerceAddress == null) {
-			return super.getCartByExternalReferenceCodeShippingMethodsPage(
-				commerceOrder.getExternalReferenceCode());
-		}
-
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-				commerceOrder.getGroupId());
-
-		return Page.of(
-			transform(
-				_commerceShippingMethodLocalService.getCommerceShippingMethods(
-					commerceChannel.getGroupId(),
-					shippingCommerceAddress.getCountryId(), true),
-				shippingMethod -> _toShippingMethod(
-					shippingMethod, commerceChannel, commerceOrder)));
+		return getCartShippingMethodsPage(commerceOrder.getCommerceOrderId());
 	}
 
 	@Override

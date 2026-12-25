@@ -99,13 +99,6 @@ public class DDLRecordStagedModelRepository
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
 		PortletDataContext portletDataContext) {
 
-		return getExportActionableDynamicQuery(
-			portletDataContext, DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS);
-	}
-
-	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
-		PortletDataContext portletDataContext, int scope) {
-
 		ExportActionableDynamicQuery exportActionableDynamicQuery =
 			_ddlRecordLocalService.getExportActionableDynamicQuery(
 				portletDataContext);
@@ -127,7 +120,7 @@ public class DDLRecordStagedModelRepository
 					"recordSetId");
 
 				dynamicQuery.add(
-					recordSetIdProperty.in(_getRecordSetDynamicQuery(scope)));
+					recordSetIdProperty.in(_getRecordSetDynamicQuery()));
 			});
 
 		return exportActionableDynamicQuery;
@@ -153,7 +146,7 @@ public class DDLRecordStagedModelRepository
 		throw new UnsupportedOperationException();
 	}
 
-	private DynamicQuery _getRecordSetDynamicQuery(int scope) {
+	private DynamicQuery _getRecordSetDynamicQuery() {
 		StagedModelDataHandler<?> stagedModelDataHandler =
 			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
 				DDLRecord.class.getName());
@@ -172,7 +165,8 @@ public class DDLRecordStagedModelRepository
 
 		Property scopeProperty = PropertyFactoryUtil.forName("scope");
 
-		recordSetDynamicQuery.add(scopeProperty.eq(scope));
+		recordSetDynamicQuery.add(
+			scopeProperty.eq(DDLRecordSetConstants.SCOPE_DYNAMIC_DATA_LISTS));
 
 		return recordSetDynamicQuery;
 	}

@@ -9010,7 +9010,8 @@ public class DefaultObjectEntryManagerImplTest
 					).build();
 				}
 			});
-		assertEquals(
+
+		ObjectEntry updatedObjectEntry =
 			_defaultObjectEntryManager.partialUpdateObjectEntry(
 				_simpleDTOConverterContext, _objectDefinition4,
 				objectEntry2.getId(),
@@ -9020,17 +9021,23 @@ public class DefaultObjectEntryManagerImplTest
 							ObjectEntryFolderConstants.
 								PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT;
 					}
-				}),
+				});
+
+		assertEquals(
+			updatedObjectEntry,
 			new ObjectEntry() {
 				{
-					objectEntryFolderId =
-						ObjectEntryFolderConstants.
-							PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT;
 					properties = HashMapBuilder.<String, Object>put(
 						"textObjectFieldName", textObjectFieldValue
 					).build();
 				}
 			});
+
+		Assert.assertEquals(
+			Long.valueOf(
+				ObjectEntryFolderConstants.
+					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT),
+			updatedObjectEntry.getObjectEntryFolderId());
 	}
 
 	@Test

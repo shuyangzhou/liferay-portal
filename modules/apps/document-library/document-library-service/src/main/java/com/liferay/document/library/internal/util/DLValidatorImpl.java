@@ -208,10 +208,10 @@ public final class DLValidatorImpl implements DLValidator {
 
 		boolean validFileExtension = false;
 
-		for (String fileExtension : _dlConfiguration.fileExtensions()) {
-			String fileNameExtension = StringUtil.toLowerCase(
-				FileUtil.getExtension(fileName));
+		String fileNameExtension = StringUtil.toLowerCase(
+			FileUtil.getExtension(fileName));
 
+		for (String fileExtension : _dlConfiguration.fileExtensions()) {
 			if (StringPool.STAR.equals(fileExtension) ||
 				StringUtil.equals(
 					fileNameExtension,
@@ -389,28 +389,6 @@ public final class DLValidatorImpl implements DLValidator {
 	protected void activate(Map<String, Object> properties) {
 		_dlConfiguration = ConfigurableUtil.createConfigurable(
 			DLConfiguration.class, properties);
-	}
-
-	protected void setConfigurationProvider(
-		ConfigurationProvider configurationProvider) {
-
-		_configurationProvider = configurationProvider;
-	}
-
-	protected void setDLConfiguration(DLConfiguration dlConfiguration) {
-		_dlConfiguration = dlConfiguration;
-	}
-
-	protected void setGroupLocalService(GroupLocalService groupLocalService) {
-		_groupLocalService = groupLocalService;
-	}
-
-	protected void setUploadServletRequestConfigurationHelper(
-		UploadServletRequestConfigurationProvider
-			uploadServletRequestConfigurationProvider) {
-
-		_uploadServletRequestConfigurationProvider =
-			uploadServletRequestConfigurationProvider;
 	}
 
 	private long _getCompanyId(long groupId) {

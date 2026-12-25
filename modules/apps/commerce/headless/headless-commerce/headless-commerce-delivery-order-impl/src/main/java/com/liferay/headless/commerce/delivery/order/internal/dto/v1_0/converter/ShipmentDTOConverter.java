@@ -52,30 +52,12 @@ public class ShipmentDTOConverter
 					commerceShipment::getExternalReferenceCode);
 				setId(commerceShipment::getCommerceShipmentId);
 				setItemsCount(
-					() -> {
-						Integer itemsCount =
-							(Integer)dtoConverterContext.getAttribute(
-								"itemsCount");
-
-						if (itemsCount == null) {
-							return null;
-						}
-
-						return itemsCount;
-					});
+					() -> (Integer)dtoConverterContext.getAttribute(
+						"itemsCount"));
 				setModifiedDate(commerceShipment::getModifiedDate);
 				setOneLineAddress(
-					() -> {
-						String oneLineAddress =
-							(String)dtoConverterContext.getAttribute(
-								"oneLineAddress");
-
-						if (oneLineAddress == null) {
-							return null;
-						}
-
-						return oneLineAddress;
-					});
+					() -> (String)dtoConverterContext.getAttribute(
+						"oneLineAddress"));
 				setShippingAddressId(commerceShipment::getCommerceAddressId);
 				setShippingDate(commerceShipment::getShippingDate);
 				setShippingMethodId(
