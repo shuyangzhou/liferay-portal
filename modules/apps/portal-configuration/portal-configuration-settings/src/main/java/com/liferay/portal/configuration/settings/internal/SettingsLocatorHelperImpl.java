@@ -273,7 +273,7 @@ public class SettingsLocatorHelperImpl implements SettingsLocatorHelper {
 		ScopedConfigurationManagedServiceFactory
 			scopedConfigurationManagedServiceFactory =
 				_scopedConfigurationManagedServiceFactories.get(
-					configurationPid);
+					_toOCDPid(configurationPid));
 
 		if (scopedConfigurationManagedServiceFactory == null) {
 			return parentSettings;

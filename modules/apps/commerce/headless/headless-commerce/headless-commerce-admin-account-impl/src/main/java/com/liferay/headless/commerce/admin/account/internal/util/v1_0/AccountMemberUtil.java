@@ -19,10 +19,12 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.RoleAssignmentException;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroupRole;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -51,9 +53,9 @@ public class AccountMemberUtil {
 			PermissionThreadLocal.getPermissionChecker(),
 			accountEntry.getAccountEntryId(), AccountActionKeys.ASSIGN_USERS);
 
-		long[] roleIds = TransformUtil.transformToLongArray(
+		long[] roleIds = TransformUtil.unsafeTransformToLongArray(
 			ListUtil.fromArray(accountMember.getAccountRoles()),
-			AccountRole::getRoleId);
+			accountRole -> _getRoleId(accountEntry, accountRole));
 
 		validateAccountRoleIds(accountEntry.getAccountEntryId(), roleIds);
 
@@ -106,9 +108,9 @@ public class AccountMemberUtil {
 			PermissionThreadLocal.getPermissionChecker(),
 			accountEntry.getAccountEntryId(), AccountActionKeys.ASSIGN_USERS);
 
-		long[] roleIds = TransformUtil.transformToLongArray(
+		long[] roleIds = TransformUtil.unsafeTransformToLongArray(
 			ListUtil.fromArray(accountMember.getAccountRoles()),
-			AccountRole::getRoleId);
+			accountRole -> _getRoleId(accountEntry, accountRole));
 
 		validateAccountRoleIds(accountEntry.getAccountEntryId(), roleIds);
 
@@ -143,6 +145,20 @@ public class AccountMemberUtil {
 						" does not belong to account entry ", accountEntryId));
 			}
 		}
+	}
+
+	private static long _getRoleId(
+			AccountEntry accountEntry, AccountRole accountRole)
+		throws PortalException {
+
+		if (accountRole.getRoleId() != null) {
+			return accountRole.getRoleId();
+		}
+
+		Role role = RoleLocalServiceUtil.getRole(
+			accountEntry.getCompanyId(), accountRole.getName());
+
+		return role.getRoleId();
 	}
 
 }

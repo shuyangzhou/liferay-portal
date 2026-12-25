@@ -359,15 +359,15 @@ public class CommerceOrderImpl extends CommerceOrderBaseImpl {
 			}
 
 			if ((percentages != null) && (percentages.length > 1)) {
-				shippingDiscountPercentageLevel1 = percentages[1];
+				shippingDiscountPercentageLevel2 = percentages[1];
 			}
 
 			if ((percentages != null) && (percentages.length > 2)) {
-				shippingDiscountPercentageLevel1 = percentages[2];
+				shippingDiscountPercentageLevel3 = percentages[2];
 			}
 
 			if ((percentages != null) && (percentages.length > 3)) {
-				shippingDiscountPercentageLevel1 = percentages[3];
+				shippingDiscountPercentageLevel4 = percentages[3];
 			}
 		}
 
@@ -401,15 +401,15 @@ public class CommerceOrderImpl extends CommerceOrderBaseImpl {
 			}
 
 			if ((percentages != null) && (percentages.length > 1)) {
-				subtotalDiscountPercentageLevel1 = percentages[1];
+				subtotalDiscountPercentageLevel2 = percentages[1];
 			}
 
 			if ((percentages != null) && (percentages.length > 2)) {
-				subtotalDiscountPercentageLevel1 = percentages[2];
+				subtotalDiscountPercentageLevel3 = percentages[2];
 			}
 
 			if ((percentages != null) && (percentages.length > 3)) {
-				subtotalDiscountPercentageLevel1 = percentages[3];
+				subtotalDiscountPercentageLevel4 = percentages[3];
 			}
 		}
 
@@ -441,15 +441,15 @@ public class CommerceOrderImpl extends CommerceOrderBaseImpl {
 			}
 
 			if ((percentages != null) && (percentages.length > 1)) {
-				totalDiscountPercentageLevel1 = percentages[1];
+				totalDiscountPercentageLevel2 = percentages[1];
 			}
 
 			if ((percentages != null) && (percentages.length > 2)) {
-				totalDiscountPercentageLevel1 = percentages[2];
+				totalDiscountPercentageLevel3 = percentages[2];
 			}
 
 			if ((percentages != null) && (percentages.length > 3)) {
-				totalDiscountPercentageLevel1 = percentages[3];
+				totalDiscountPercentageLevel4 = percentages[3];
 			}
 		}
 

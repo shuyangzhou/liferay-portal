@@ -394,13 +394,7 @@ public class DLURLHelperImpl implements DLURLHelper {
 			return null;
 		}
 
-		String url = dlFileVersionURLProvider.getURL(fileVersion, themeDisplay);
-
-		if (Validator.isNotNull(url)) {
-			return url;
-		}
-
-		return null;
+		return dlFileVersionURLProvider.getURL(fileVersion, themeDisplay);
 	}
 
 	private String _getFriendlyURL(

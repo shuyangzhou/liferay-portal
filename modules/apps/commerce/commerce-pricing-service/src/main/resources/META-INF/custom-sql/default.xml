@@ -13,6 +13,7 @@
 			WHERE
 				(CommercePriceModifier.active_ = [$TRUE$]) AND
 				(CommercePriceModifier.commercePriceListId = ?) AND
+				(CommercePriceModifier.status = ?) AND
 				(
 					(
 						(CommercePriceModifierRel.classPK = ?) AND

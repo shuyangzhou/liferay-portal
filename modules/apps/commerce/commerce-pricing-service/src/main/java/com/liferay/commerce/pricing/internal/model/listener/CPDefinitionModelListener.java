@@ -7,11 +7,13 @@ package com.liferay.commerce.pricing.internal.model.listener;
 
 import com.liferay.commerce.pricing.model.CommercePricingClassCPDefinitionRel;
 import com.liferay.commerce.pricing.service.CommercePricingClassCPDefinitionRelLocalService;
+import com.liferay.commerce.pricing.service.persistence.CommercePriceModifierRelPersistence;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 
 import java.util.List;
 
@@ -37,6 +39,11 @@ public class CPDefinitionModelListener extends BaseModelListener<CPDefinition> {
 	private void _onBeforeRemove(CPDefinition cpDefinition)
 		throws PortalException {
 
+		_commercePriceModifierRelPersistence.removeByCN_CPK(
+			_classNameLocalService.getClassNameId(
+				cpDefinition.getModelClassName()),
+			cpDefinition.getCPDefinitionId());
+
 		List<CommercePricingClassCPDefinitionRel>
 			commercePricingClassCPDefinitionRels =
 				_commercePricingClassCPDefinitionRelLocalService.
@@ -52,6 +59,13 @@ public class CPDefinitionModelListener extends BaseModelListener<CPDefinition> {
 					commercePricingClassCPDefinitionRel);
 		}
 	}
+
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
+
+	@Reference
+	private CommercePriceModifierRelPersistence
+		_commercePriceModifierRelPersistence;
 
 	@Reference
 	private CommercePricingClassCPDefinitionRelLocalService

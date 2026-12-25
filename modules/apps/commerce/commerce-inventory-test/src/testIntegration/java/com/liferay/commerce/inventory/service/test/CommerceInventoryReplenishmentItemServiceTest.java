@@ -37,6 +37,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.math.BigDecimal;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -113,6 +114,15 @@ public class CommerceInventoryReplenishmentItemServiceTest {
 				_commerceInventoryWarehouse.getCommerceInventoryWarehouseId()),
 			_role.getRoleId(), new String[] {ActionKeys.UPDATE});
 
+		CommerceInventoryReplenishmentItem commerceInventoryReplenishmentItem =
+			_commerceInventoryReplenishmentItemLocalService.
+				addCommerceInventoryReplenishmentItem(
+					null, TestPropsValues.getUserId(),
+					_commerceInventoryWarehouse.
+						getCommerceInventoryWarehouseId(),
+					new Date(), BigDecimal.TEN, RandomTestUtil.randomString(),
+					StringPool.BLANK);
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
@@ -121,12 +131,12 @@ public class CommerceInventoryReplenishmentItemServiceTest {
 					_user.getCompanyId(), _cpInstance.getSku(),
 					StringPool.BLANK);
 
-			Assert.assertTrue(
-				ListUtil.isEmpty(
-					_getCommerceInventoryReplenishmentItemsByCommerceInventoryWarehouseId(
-						_commerceInventoryWarehouse.
-							getCommerceInventoryWarehouseId(),
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS)));
+			Assert.assertEquals(
+				Collections.singletonList(commerceInventoryReplenishmentItem),
+				_getCommerceInventoryReplenishmentItemsByCommerceInventoryWarehouseId(
+					_commerceInventoryWarehouse.
+						getCommerceInventoryWarehouseId(),
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
 		}
 	}
 

@@ -14,6 +14,7 @@ import com.liferay.batch.planner.rest.dto.v1_0.Plan;
 import com.liferay.batch.planner.rest.dto.v1_0.Policy;
 import com.liferay.batch.planner.rest.internal.vulcan.batch.engine.util.FieldProviderUtil;
 import com.liferay.batch.planner.rest.resource.v1_0.PlanResource;
+import com.liferay.batch.planner.service.BatchPlannerMappingLocalService;
 import com.liferay.batch.planner.service.BatchPlannerMappingService;
 import com.liferay.batch.planner.service.BatchPlannerPlanService;
 import com.liferay.batch.planner.service.BatchPlannerPolicyService;
@@ -21,6 +22,7 @@ import com.liferay.object.rest.openapi.v1_0.ObjectEntryOpenAPIResourceProvider;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.batch.engine.Field;
 import com.liferay.portal.vulcan.batch.engine.VulcanBatchEngineTaskItemDelegateRegistry;
@@ -85,17 +87,35 @@ public class PlanResourceImpl extends BasePlanResourceImpl {
 	@Override
 	public Plan patchPlan(Long id, Plan plan) throws Exception {
 		BatchPlannerPlan batchPlannerPlan =
-			_batchPlannerPlanService.updateBatchPlannerPlan(
-				id, plan.getExternalType(), plan.getInternalClassName(),
-				plan.getName());
+			_batchPlannerPlanService.getBatchPlannerPlan(id);
+
+		batchPlannerPlan = _batchPlannerPlanService.updateBatchPlannerPlan(
+			id,
+			GetterUtil.getString(
+				plan.getExternalType(), batchPlannerPlan.getExternalType()),
+			GetterUtil.getString(
+				plan.getInternalClassName(),
+				batchPlannerPlan.getInternalClassName()),
+			GetterUtil.getString(plan.getName(), batchPlannerPlan.getName()));
 
 		Mapping[] mappings = plan.getMappings();
 
 		if (mappings != null) {
 			for (Mapping mapping : plan.getMappings()) {
+				BatchPlannerMapping batchPlannerMapping =
+					_batchPlannerMappingLocalService.getBatchPlannerMapping(
+						mapping.getId());
+
 				_batchPlannerMappingService.updateBatchPlannerMapping(
-					mapping.getId(), mapping.getExternalFieldName(),
-					mapping.getExternalFieldType(), mapping.getScript());
+					mapping.getId(),
+					GetterUtil.getString(
+						mapping.getExternalFieldName(),
+						batchPlannerMapping.getExternalFieldName()),
+					GetterUtil.getString(
+						mapping.getExternalFieldType(),
+						batchPlannerMapping.getExternalFieldType()),
+					GetterUtil.getString(
+						mapping.getScript(), batchPlannerMapping.getScript()));
 			}
 		}
 
@@ -115,9 +135,10 @@ public class PlanResourceImpl extends BasePlanResourceImpl {
 	public Plan postPlan(Plan plan) throws Exception {
 		BatchPlannerPlan batchPlannerPlan =
 			_batchPlannerPlanService.addBatchPlannerPlan(
-				plan.getExport(), plan.getExternalType(), plan.getExternalURL(),
-				plan.getInternalClassName(), plan.getName(), 0,
-				plan.getTaskItemDelegateName(), plan.getTemplate());
+				GetterUtil.getBoolean(plan.getExport()), plan.getExternalType(),
+				plan.getExternalURL(), plan.getInternalClassName(),
+				plan.getName(), 0, plan.getTaskItemDelegateName(),
+				GetterUtil.getBoolean(plan.getTemplate()));
 
 		Mapping[] mappings = plan.getMappings();
 
@@ -244,6 +265,9 @@ public class PlanResourceImpl extends BasePlanResourceImpl {
 			}
 		};
 	}
+
+	@Reference
+	private BatchPlannerMappingLocalService _batchPlannerMappingLocalService;
 
 	@Reference
 	private BatchPlannerMappingService _batchPlannerMappingService;

@@ -975,13 +975,6 @@ public class FileEntryStagedModelDataHandler
 			portletDataContext.getReferenceDataElements(
 				fileEntry, AssetDisplayPageEntry.class);
 
-		Map<Long, Long> fileEntryNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				DLFileEntry.class);
-
-		fileEntryNewPrimaryKeys.put(
-			fileEntry.getFileEntryId(), importedFileEntry.getFileEntryId());
-
 		if (ListUtil.isEmpty(assetDisplayPageEntryElements)) {
 			AssetDisplayPageEntry existingAssetDisplayPageEntry =
 				_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
@@ -1047,13 +1040,6 @@ public class FileEntryStagedModelDataHandler
 		List<Element> friendlyURLEntryElements =
 			portletDataContext.getReferenceDataElements(
 				fileEntry, FriendlyURLEntry.class);
-
-		Map<Long, Long> fileEntryNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				FileEntry.class);
-
-		fileEntryNewPrimaryKeys.put(
-			fileEntry.getFileEntryId(), importedFileEntry.getFileEntryId());
 
 		for (Element friendlyURLEntryElement : friendlyURLEntryElements) {
 			String path = friendlyURLEntryElement.attributeValue("path");

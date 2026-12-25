@@ -91,9 +91,7 @@ public class EditCommerceShipmentMVCActionCommand extends BaseMVCActionCommand {
 		catch (Exception exception) {
 			if (exception instanceof CommerceShipmentItemQuantityException ||
 				exception instanceof CommerceShipmentShippingDateException ||
-				exception instanceof CommerceShipmentStatusException ||
-				exception instanceof NoSuchShipmentException ||
-				exception instanceof PrincipalException) {
+				exception instanceof CommerceShipmentStatusException) {
 
 				hideDefaultErrorMessage(actionRequest);
 				hideDefaultSuccessMessage(actionRequest);
@@ -104,6 +102,13 @@ public class EditCommerceShipmentMVCActionCommand extends BaseMVCActionCommand {
 					actionRequest, "redirect");
 
 				sendRedirect(actionRequest, actionResponse, redirect);
+			}
+			else if (exception instanceof NoSuchShipmentException ||
+					 exception instanceof PrincipalException) {
+
+				SessionErrors.add(actionRequest, exception.getClass());
+
+				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
 				throw exception;

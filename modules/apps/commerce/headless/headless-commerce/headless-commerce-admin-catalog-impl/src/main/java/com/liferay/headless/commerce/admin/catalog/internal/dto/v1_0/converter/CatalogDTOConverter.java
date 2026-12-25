@@ -51,7 +51,7 @@ public class CatalogDTOConverter
 		AccountEntry accountEntry = _accountEntryLocalService.fetchAccountEntry(
 			commerceCatalog.getAccountEntryId());
 		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
 				commerceCatalog.getCompanyId(),
 				commerceCatalog.getCommerceCurrencyCode());
 
@@ -82,10 +82,23 @@ public class CatalogDTOConverter
 							_portal,
 							_userLocalService.fetchUser(
 								commerceCatalog.getUserId()))));
-				setCurrencyCode(commerceCurrency::getCode);
+				setCurrencyCode(commerceCatalog::getCommerceCurrencyCode);
 				setCurrencyExternalReferenceCode(
-					commerceCurrency::getExternalReferenceCode);
-				setCurrencyId(commerceCurrency::getCommerceCurrencyId);
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getExternalReferenceCode();
+					});
+				setCurrencyId(
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getCommerceCurrencyId();
+					});
 				setDateCreated(commerceCatalog::getCreateDate);
 				setDateModified(commerceCatalog::getModifiedDate);
 				setDefaultLanguageId(

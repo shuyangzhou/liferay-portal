@@ -154,9 +154,13 @@ public class CommerceShipmentDisplayContext
 			return Collections.emptyList();
 		}
 
-		CommerceAddress commerceAddress =
-			_commerceAddressLocalService.getCommerceAddress(
-				commerceShipment.getCommerceAddressId());
+		CommerceAddress commerceAddress = getShippingAddress();
+
+		if (commerceAddress == null) {
+			return _commerceShippingMethodService.getCommerceShippingMethods(
+				commerceShipment.getGroupId(), true, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
+		}
 
 		return _commerceShippingMethodService.getCommerceShippingMethods(
 			commerceShipment.getGroupId(), commerceAddress.getCountryId(),

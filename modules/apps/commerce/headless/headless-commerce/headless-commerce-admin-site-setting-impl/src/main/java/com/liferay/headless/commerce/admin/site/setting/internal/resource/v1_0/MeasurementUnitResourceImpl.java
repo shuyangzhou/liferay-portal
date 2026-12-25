@@ -215,7 +215,7 @@ public class MeasurementUnitResourceImpl
 						measurementUnit.getKey());
 			}
 
-			throw new Exception(exception.getMessage(), exception.getCause());
+			throw exception;
 		}
 	}
 
@@ -314,14 +314,6 @@ public class MeasurementUnitResourceImpl
 			return GetterUtil.getInteger(measurementUnitType);
 		}
 
-		if (!CPMeasurementUnitConstants.typesMap.containsValue(
-				measurementUnitType)) {
-
-			throw new CPMeasurementUnitTypeException(
-				"Unable to find measurement unit with type " +
-					measurementUnitType);
-		}
-
 		for (Map.Entry<Integer, String> entry :
 				CPMeasurementUnitConstants.typesMap.entrySet()) {
 
@@ -332,7 +324,8 @@ public class MeasurementUnitResourceImpl
 			}
 		}
 
-		return -1;
+		throw new CPMeasurementUnitTypeException(
+			"Unable to find measurement unit with type " + measurementUnitType);
 	}
 
 	private MeasurementUnit _toMeasurementUnit(
@@ -368,6 +361,11 @@ public class MeasurementUnitResourceImpl
 			MeasurementUnit measurementUnit,
 			CPMeasurementUnit cpMeasurementUnit)
 		throws Exception {
+
+		if (measurementUnit.getType() == null) {
+			measurementUnit.setType(
+				() -> String.valueOf(cpMeasurementUnit.getType()));
+		}
 
 		_cpMeasurementUnitService.updateCPMeasurementUnit(
 			GetterUtil.get(

@@ -39,6 +39,7 @@ import com.liferay.portal.vulcan.multipart.MultipartBody;
 
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
 
@@ -212,7 +213,7 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 		return _importFile(
 			BatchEngineTaskOperation.UPDATE, null,
 			multipartBody.getBinaryFile("file"), callbackURL, className, null,
-			null, externalReferenceCode, null, importStrategy,
+			null, externalReferenceCode, _getFieldNameMapping(), importStrategy,
 			taskItemDelegateName, updateStrategy);
 	}
 
@@ -229,8 +230,8 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 			BatchEngineTaskOperation.UPDATE, null,
 			_getBytes(object, contentType), callbackURL, className, null,
 			_getBatchEngineTaskContentType(contentType), null,
-			externalReferenceCode, null, importStrategy, taskItemDelegateName,
-			updateStrategy);
+			externalReferenceCode, _getFieldNameMapping(), importStrategy,
+			taskItemDelegateName, updateStrategy);
 	}
 
 	private static Map<String, Integer> _getItemClassBatchSizeMap() {
@@ -324,6 +325,13 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 
 		return StringUtil.toLowerCase(
 			mediaType.getType() + "/" + mediaType.getSubtype());
+	}
+
+	private String _getFieldNameMapping() {
+		MultivaluedMap<String, String> queryParameters =
+			contextUriInfo.getQueryParameters();
+
+		return queryParameters.getFirst("fieldNameMapping");
 	}
 
 	private int _getImportBatchSize(long companyId) throws Exception {

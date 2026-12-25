@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -69,7 +70,9 @@ public class TermEmailProvider implements EmailProvider {
 					NotificationTermEvaluator.Context.RECIPIENT,
 					notificationContext.getTermValues(), termName);
 
-				if (Objects.equals(termName, termValue)) {
+				if (Validator.isNull(termValue) ||
+					Objects.equals(termName, termValue)) {
+
 					continue;
 				}
 

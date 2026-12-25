@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.repository.model.BaseRepositoryModelOperation;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.repository.model.RepositoryModelOperation;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -30,8 +31,6 @@ public class FolderFolderBulkSelection
 
 		super(repositoryId, folderId, parameterMap, repositoryProvider);
 
-		_repositoryId = repositoryId;
-		_folderId = folderId;
 		_dlAppService = dlAppService;
 	}
 
@@ -44,12 +43,17 @@ public class FolderFolderBulkSelection
 
 	@Override
 	public long getSize() throws PortalException {
-		return _dlAppService.getFoldersCount(_repositoryId, _folderId);
+		return _dlAppService.getFoldersCount(repositoryId, folderId);
 	}
 
 	@Override
 	public BulkSelection<AssetEntry> toAssetEntryBulkSelection() {
 		throw new UnsupportedOperationException("Folder is not an asset");
+	}
+
+	@Override
+	protected List<Folder> getEntries() throws PortalException {
+		return _dlAppService.getFolders(repositoryId, folderId);
 	}
 
 	@Override
@@ -67,7 +71,5 @@ public class FolderFolderBulkSelection
 	}
 
 	private final DLAppService _dlAppService;
-	private final long _folderId;
-	private final long _repositoryId;
 
 }

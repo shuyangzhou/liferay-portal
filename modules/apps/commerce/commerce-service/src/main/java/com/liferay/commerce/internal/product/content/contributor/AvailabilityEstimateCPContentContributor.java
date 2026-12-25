@@ -106,7 +106,7 @@ public class AvailabilityEstimateCPContentContributor
 				stockQuantity,
 				cpDefinitionInventoryEngine.getMinStockQuantity(
 					commerceContext.getCPConfigurationListId(
-						cpDefinitionInventory.getGroupId()),
+						cpInstance.getGroupId()),
 					cpInstance))) {
 
 			available = true;

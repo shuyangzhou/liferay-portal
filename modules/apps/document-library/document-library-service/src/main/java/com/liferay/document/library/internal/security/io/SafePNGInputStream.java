@@ -43,6 +43,31 @@ public class SafePNGInputStream extends InputStream {
 		}
 	}
 
+	@Override
+	public int read(byte[] bytes, int offset, int length) throws IOException {
+		int count = 0;
+
+		while (count < length) {
+			int value = read();
+
+			if (value == -1) {
+				break;
+			}
+
+			bytes[offset + count] = (byte)value;
+
+			count++;
+
+			count += _readContent(bytes, offset + count, length - count);
+		}
+
+		if ((count == 0) && (length > 0)) {
+			return -1;
+		}
+
+		return count;
+	}
+
 	private boolean _isFilteredChunk(int chunkType) {
 		if ((chunkType == _CHUNK_TYPE_ICCP) ||
 			(chunkType == _CHUNK_TYPE_ITXT) ||
@@ -117,6 +142,34 @@ public class SafePNGInputStream extends InputStream {
 		}
 
 		return bytes;
+	}
+
+	private int _readContent(byte[] bytes, int offset, int length)
+		throws IOException {
+
+		if (_index < _bytes.length) {
+			return 0;
+		}
+
+		if (_png) {
+			length = (int)Math.min(length, _remainingChunkLength);
+		}
+
+		try {
+			int count = Math.max(
+				_bufferedInputStream.read(bytes, offset, length), 0);
+
+			if (_png) {
+				_remainingChunkLength -= count;
+			}
+
+			return count;
+		}
+		catch (IOException ioException) {
+			_ioException = ioException;
+
+			throw ioException;
+		}
 	}
 
 	private void _skip(long length) throws IOException {

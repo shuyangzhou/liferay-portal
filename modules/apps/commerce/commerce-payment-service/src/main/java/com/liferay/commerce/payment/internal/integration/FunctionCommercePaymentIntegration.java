@@ -165,7 +165,27 @@ public class FunctionCommercePaymentIntegration
 
 	@Deactivate
 	protected void deactivate() throws PortalException {
+		_deleteCommercePaymentMethodGroupRels(getKey());
+	}
+
+	@Modified
+	protected void modified(Map<String, Object> properties)
+		throws PortalException {
+
 		String key = getKey();
+
+		_functionCommercePaymentIntegrationConfiguration =
+			ConfigurableUtil.createConfigurable(
+				FunctionCommercePaymentIntegrationConfiguration.class,
+				properties);
+
+		if (!Objects.equals(key, getKey())) {
+			_deleteCommercePaymentMethodGroupRels(key);
+		}
+	}
+
+	private void _deleteCommercePaymentMethodGroupRels(String key)
+		throws PortalException {
 
 		if (key == null) {
 			return;
@@ -178,42 +198,6 @@ public class FunctionCommercePaymentIntegration
 
 		for (CommercePaymentMethodGroupRel commercePaymentMethodGroupRel :
 				commercePaymentMethodGroupRels) {
-
-			if (((_companyId != CompanyConstants.SYSTEM) &&
-				 (commercePaymentMethodGroupRel.getCompanyId() !=
-					 _companyId)) ||
-				!Objects.equals(
-					key,
-					commercePaymentMethodGroupRel.getPaymentIntegrationKey())) {
-
-				continue;
-			}
-
-			_commercePaymentMethodGroupRelLocalService.
-				deleteCommercePaymentMethodGroupRel(
-					commercePaymentMethodGroupRel.
-						getCommercePaymentMethodGroupRelId());
-		}
-	}
-
-	@Modified
-	protected void modified(Map<String, Object> properties)
-		throws PortalException {
-
-		_functionCommercePaymentIntegrationConfiguration =
-			ConfigurableUtil.createConfigurable(
-				FunctionCommercePaymentIntegrationConfiguration.class,
-				properties);
-
-		List<CommercePaymentMethodGroupRel> commercePaymentMethodGroupRels =
-			_commercePaymentMethodGroupRelLocalService.
-				getCommercePaymentMethodGroupRels(
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-
-		for (CommercePaymentMethodGroupRel commercePaymentMethodGroupRel :
-				commercePaymentMethodGroupRels) {
-
-			String key = (String)properties.get("key");
 
 			if (((_companyId != CompanyConstants.SYSTEM) &&
 				 (commercePaymentMethodGroupRel.getCompanyId() !=

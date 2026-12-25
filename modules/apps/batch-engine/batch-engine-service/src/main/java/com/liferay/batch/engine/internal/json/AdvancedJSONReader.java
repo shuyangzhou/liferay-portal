@@ -5,121 +5,68 @@
 
 package com.liferay.batch.engine.internal.json;
 
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.liferay.petra.string.CharPool;
-
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-
-import java.util.Arrays;
 
 /**
  * @author Igor Beslic
  */
 public class AdvancedJSONReader<T> {
 
-	public AdvancedJSONReader(InputStream inputStream) {
-		_inputStream = inputStream;
+	public AdvancedJSONReader(InputStream inputStream) throws IOException {
+		_jsonParser = _objectMapper.createParser(inputStream);
+
+		_jsonParser.nextToken();
 	}
 
 	public T getObject(String name, Class<T> clazz) throws IOException {
-		ByteArrayOutputStream byteArrayOutputStream =
-			new ByteArrayOutputStream();
+		_readUntil(JsonToken.START_OBJECT, name);
 
-		transferJSONObject(name, byteArrayOutputStream);
-
-		ObjectMapper objectMapper = new ObjectMapper();
-
-		return objectMapper.readValue(
-			byteArrayOutputStream.toByteArray(), clazz);
+		return _jsonParser.readValueAs(clazz);
 	}
 
 	public boolean hasKey(String name) throws IOException {
-		_readUntil("\"" + name + "\":");
+		while (_jsonParser.nextToken() == JsonToken.FIELD_NAME) {
+			_jsonParser.nextToken();
 
-		if (_inputStream.available() <= 0) {
-			return false;
+			if (name.equals(_jsonParser.currentName())) {
+				return true;
+			}
+
+			_jsonParser.skipChildren();
 		}
 
-		return true;
+		return false;
 	}
 
 	public void transferJSONArray(String name, OutputStream outputStream)
 		throws IOException {
 
-		_readUntil("\"" + name + "\"");
+		_readUntil(JsonToken.START_ARRAY, name);
 
-		_transferBlock(
-			CharPool.OPEN_BRACKET, CharPool.CLOSE_BRACKET, outputStream);
+		try (JsonGenerator jsonGenerator = _objectMapper.createGenerator(
+				outputStream)) {
+
+			jsonGenerator.copyCurrentStructure(_jsonParser);
+		}
 	}
 
-	public void transferJSONObject(String name, OutputStream outputStream)
+	private void _readUntil(JsonToken jsonToken, String name)
 		throws IOException {
 
-		_readUntil("\"" + name + "\"");
-
-		_transferBlock(
-			CharPool.OPEN_CURLY_BRACE, CharPool.CLOSE_CURLY_BRACE,
-			outputStream);
-	}
-
-	private void _readUntil(String expression) throws IOException {
-		byte[] bufferTemplate = expression.getBytes();
-
-		byte[] buffer = new byte[bufferTemplate.length];
-
-		int read = _inputStream.read(buffer);
-
-		while (read > -1) {
-			if (Arrays.equals(bufferTemplate, buffer)) {
-				break;
-			}
-
-			for (int i = 1; i < buffer.length; i++) {
-				buffer[i - 1] = buffer[i];
-			}
-
-			read = _inputStream.read(buffer, buffer.length - 1, 1);
+		if (!hasKey(name) || (_jsonParser.currentToken() != jsonToken)) {
+			throw new IllegalStateException("Unable to find property " + name);
 		}
 	}
 
-	private void _transferBlock(
-			char opener, char closer, OutputStream outputStream)
-		throws IOException {
+	private static final ObjectMapper _objectMapper = new ObjectMapper();
 
-		int read = -1;
-
-		do {
-			read = _inputStream.read();
-
-			if (read == -1) {
-				throw new IllegalStateException(
-					"Unable to find character " + opener);
-			}
-		}
-		while (read != (int)opener);
-
-		int opened = 0;
-
-		do {
-			outputStream.write(read);
-
-			if (read == (int)opener) {
-				opened++;
-			}
-
-			if (read == (int)closer) {
-				opened--;
-			}
-
-			read = _inputStream.read();
-		}
-		while ((opened != 0) && (read > -1));
-	}
-
-	private final InputStream _inputStream;
+	private final JsonParser _jsonParser;
 
 }

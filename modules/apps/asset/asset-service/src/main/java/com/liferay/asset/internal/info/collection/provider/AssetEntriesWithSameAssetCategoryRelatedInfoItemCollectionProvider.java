@@ -642,6 +642,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 			serviceContext.getScopeGroupId(), null, serviceContext.getUserId());
 
 		searchContext.setGroupIds(groupIds);
+		searchContext.setIncludeInternalAssetCategories(true);
 
 		return searchContext;
 	}

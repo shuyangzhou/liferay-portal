@@ -167,18 +167,22 @@ public class BillingAddressCommerceCheckoutStep
 				return false;
 			}
 
+			boolean viewBillingAddressPermission =
+				_hasViewBillingAddressPermission(
+					httpServletRequest, accountEntry);
+
 			if ((defaultBillingCommerceAddressId > 0) &&
 				(defaultBillingCommerceAddressId !=
-					commerceOrder.getBillingAddressId())) {
+					commerceOrder.getBillingAddressId()) &&
+				(!viewBillingAddressPermission ||
+				 (commerceOrder.getBillingAddressId() <= 0))) {
 
 				_commerceOrderService.updateBillingAddress(
 					commerceOrder.getCommerceOrderId(),
 					defaultBillingCommerceAddressId);
 			}
 
-			if (_hasViewBillingAddressPermission(
-					httpServletRequest, accountEntry)) {
-
+			if (viewBillingAddressPermission) {
 				return activeBillingAddressCommerceCheckoutStep;
 			}
 

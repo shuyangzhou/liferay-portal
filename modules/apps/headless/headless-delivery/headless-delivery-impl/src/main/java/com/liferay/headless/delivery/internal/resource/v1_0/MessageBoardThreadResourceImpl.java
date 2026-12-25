@@ -563,7 +563,11 @@ public class MessageBoardThreadResourceImpl
 				contextAcceptLanguage.getPreferredLocale())
 		).build();
 
-		String link = contextHttpServletRequest.getHeader("Link");
+		String link = null;
+
+		if (contextHttpServletRequest != null) {
+			link = contextHttpServletRequest.getHeader("Link");
+		}
 
 		if (link == null) {
 			UriBuilder uriBuilder = UriInfoUtil.getBaseUriBuilder(

@@ -1906,13 +1906,9 @@ public class PortletDataContextImpl implements PortletDataContext {
 
 		// Permissions
 
-		String xml = getZipEntryAsString(
-			ExportImportPathUtil.getSourceRootPath(this) +
-				"/portlet-data-permissions.xml");
-
 		if (!MapUtil.getBoolean(
 				_parameterMap, PortletDataHandlerKeys.PERMISSIONS) ||
-			Validator.isNull(xml)) {
+			!_hasPortletDataPermissions()) {
 
 			serviceContext.setAddGroupPermissions(true);
 			serviceContext.setAddGuestPermissions(true);
@@ -2607,6 +2603,13 @@ public class PortletDataContextImpl implements PortletDataContext {
 		return StringBundler.concat(className, StringPool.POUND, classPK);
 	}
 
+	private boolean _hasPortletDataPermissions() {
+		return _portletDataPermissionsMap.computeIfAbsent(
+			ExportImportPathUtil.getSourceRootPath(this) +
+				"/portlet-data-permissions.xml",
+			path -> Validator.isNotNull(getZipEntryAsString(path)));
+	}
+
 	private void _importWorkflowDefinitionLink(
 			Class<?> clazz, ClassedModel classedModel)
 		throws PortletDataException {
@@ -2615,25 +2618,27 @@ public class PortletDataContextImpl implements PortletDataContext {
 			getImportDataGroupElement(
 				StagedGroupedWorkflowDefinitionLink.class);
 
+		List<Element> elements =
+			stagedGroupedWorkflowDefinitionLinkElements.elements();
+
+		if (elements.isEmpty()) {
+			return;
+		}
+
 		String className = clazz.getName();
+		long newPrimaryKey = GetterUtil.getLong(
+			classedModel.getPrimaryKeyObj());
 
-		Map<Long, Long> primaryKeys = (Map<Long, Long>)getNewPrimaryKeysMap(
-			className);
+		long oldPrimaryKey = _getOldPrimaryKey(
+			(Map<Long, Long>)getNewPrimaryKeysMap(className), newPrimaryKey);
 
-		for (Element stagedGroupedWorkflowDefinitionLinkElement :
-				stagedGroupedWorkflowDefinitionLinkElements.elements()) {
-
+		for (Element stagedGroupedWorkflowDefinitionLinkElement : elements) {
 			String referrerClassName = GetterUtil.getString(
 				stagedGroupedWorkflowDefinitionLinkElement.attributeValue(
 					"referrer-class-name"));
 			long referrerClassPK = GetterUtil.getLong(
 				stagedGroupedWorkflowDefinitionLinkElement.attributeValue(
 					"referrer-class-pk"));
-
-			long newPrimaryKey = GetterUtil.getLong(
-				classedModel.getPrimaryKeyObj());
-
-			long oldPrimaryKey = _getOldPrimaryKey(primaryKeys, newPrimaryKey);
 
 			if (!referrerClassName.equals(className) ||
 				(referrerClassPK != oldPrimaryKey)) {
@@ -2902,6 +2907,8 @@ public class PortletDataContextImpl implements PortletDataContext {
 	private final Map<String, List<KeyValuePair>> _permissionsMap =
 		new HashMap<>();
 	private long _plid;
+	private final Map<String, Boolean> _portletDataPermissionsMap =
+		new HashMap<>();
 	private String _portletId;
 	private final Set<String> _primaryKeys = new HashSet<>();
 	private boolean _privateLayout;

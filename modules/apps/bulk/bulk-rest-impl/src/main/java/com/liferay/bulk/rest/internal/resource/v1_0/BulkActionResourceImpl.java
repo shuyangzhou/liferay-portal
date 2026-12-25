@@ -227,10 +227,18 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 					"\"fetchChildren\" is only supported with a single folder");
 			}
 
-			return _getBulkActionItemPreviewPage(
-				_getObjectEntryFolderBulkActionItems(
-					bulkActionItem.getClassPK()),
-				pagination, search, sorts[0]);
+			Page<BulkActionItem> bulkActionItemPreviewPage =
+				_getBulkActionItemPreviewPage(
+					_getObjectEntryFolderBulkActionItems(
+						bulkActionItem.getClassPK()),
+					pagination, search, sorts[0]);
+
+			return Page.of(
+				ListUtil.subList(
+					ListUtil.fromCollection(
+						bulkActionItemPreviewPage.getItems()),
+					pagination.getStartPosition(), pagination.getEndPosition()),
+				pagination, bulkActionItemPreviewPage.getTotalCount());
 		}
 
 		boolean selectAll = false;

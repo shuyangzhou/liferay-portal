@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.repository.capabilities.BulkOperationCapability
 import com.liferay.portal.kernel.repository.model.RepositoryModel;
 import com.liferay.portal.kernel.repository.model.RepositoryModelOperation;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -28,8 +29,9 @@ public abstract class BaseFolderEntryBulkSelection<T extends RepositoryModel<T>>
 
 		super(folderId, parameterMap);
 
-		_repositoryId = repositoryId;
-		_folderId = folderId;
+		this.repositoryId = repositoryId;
+		this.folderId = folderId;
+
 		_repositoryProvider = repositoryProvider;
 	}
 
@@ -39,10 +41,14 @@ public abstract class BaseFolderEntryBulkSelection<T extends RepositoryModel<T>>
 		throws PortalException {
 
 		DocumentRepository documentRepository =
-			_repositoryProvider.getLocalRepository(_repositoryId);
+			_repositoryProvider.getLocalRepository(repositoryId);
 
 		if (!documentRepository.isCapabilityProvided(
 				BulkOperationCapability.class)) {
+
+			for (T entry : getEntries()) {
+				unsafeConsumer.accept(entry);
+			}
 
 			return;
 		}
@@ -53,17 +59,20 @@ public abstract class BaseFolderEntryBulkSelection<T extends RepositoryModel<T>>
 		BulkOperationCapability.Filter<Long> bulkFilter =
 			new BulkOperationCapability.Filter<>(
 				BulkOperationCapability.Field.FolderId.class,
-				BulkOperationCapability.Operator.EQ, _folderId);
+				BulkOperationCapability.Operator.EQ, folderId);
 
 		bulkOperationCapability.execute(
 			bulkFilter, getRepositoryModelOperation(unsafeConsumer));
 	}
 
+	protected abstract List<T> getEntries() throws PortalException;
+
 	protected abstract <E extends PortalException> RepositoryModelOperation
 		getRepositoryModelOperation(UnsafeConsumer<? super T, E> action);
 
-	private final long _folderId;
-	private final long _repositoryId;
+	protected final long folderId;
+	protected final long repositoryId;
+
 	private final RepositoryProvider _repositoryProvider;
 
 }

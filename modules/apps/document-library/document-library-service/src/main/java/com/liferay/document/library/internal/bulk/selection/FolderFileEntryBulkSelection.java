@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.repository.model.BaseRepositoryModelOperation;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.RepositoryModelOperation;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,8 +36,6 @@ public class FolderFileEntryBulkSelection
 
 		_assetEntryLocalService = assetEntryLocalService;
 		_dlAppService = dlAppService;
-		_folderId = folderId;
-		_repositoryId = repositoryId;
 	}
 
 	@Override
@@ -48,13 +47,18 @@ public class FolderFileEntryBulkSelection
 
 	@Override
 	public long getSize() throws PortalException {
-		return _dlAppService.getFileEntriesCount(_repositoryId, _folderId);
+		return _dlAppService.getFileEntriesCount(repositoryId, folderId);
 	}
 
 	@Override
 	public BulkSelection<AssetEntry> toAssetEntryBulkSelection() {
 		return new FileEntryAssetEntryBulkSelection(
 			_assetEntryLocalService, this);
+	}
+
+	@Override
+	protected List<FileEntry> getEntries() throws PortalException {
+		return _dlAppService.getFileEntries(repositoryId, folderId);
 	}
 
 	@Override
@@ -74,7 +78,5 @@ public class FolderFileEntryBulkSelection
 
 	private final AssetEntryLocalService _assetEntryLocalService;
 	private final DLAppService _dlAppService;
-	private final long _folderId;
-	private final long _repositoryId;
 
 }

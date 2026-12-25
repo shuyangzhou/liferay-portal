@@ -51,6 +51,7 @@ import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalS
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
@@ -61,7 +62,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -1041,14 +1041,18 @@ public class CommerceDiscountLocalServiceImpl
 			boolean neverExpire, ServiceContext serviceContext)
 		throws PortalException {
 
+		CommerceDiscount commerceDiscount =
+			commerceDiscountPersistence.findByPrimaryKey(commerceDiscountId);
+
 		return updateCommerceDiscount(
 			commerceDiscountId, title, target, useCouponCode, couponCode,
-			usePercentage, maximumDiscountAmount, StringPool.BLANK, level1,
-			level2, level3, level4, limitationType, limitationTimes, 0, true,
-			active, displayDateMonth, displayDateDay, displayDateYear,
-			displayDateHour, displayDateMinute, expirationDateMonth,
-			expirationDateDay, expirationDateYear, expirationDateHour,
-			expirationDateMinute, neverExpire, serviceContext);
+			usePercentage, maximumDiscountAmount, commerceDiscount.getLevel(),
+			level1, level2, level3, level4, limitationType, limitationTimes,
+			commerceDiscount.isRulesConjunction(), active, displayDateMonth,
+			displayDateDay, displayDateYear, displayDateHour, displayDateMinute,
+			expirationDateMonth, expirationDateDay, expirationDateYear,
+			expirationDateHour, expirationDateMinute, neverExpire,
+			serviceContext);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -1623,7 +1627,9 @@ public class CommerceDiscountLocalServiceImpl
 	}
 
 	private BigDecimal _getLevel(BigDecimal level, BigDecimal level1) {
-		if ((level1 == null) && LazyReferencingThreadLocal.isEnabled()) {
+		if ((level1 == null) ||
+			((level != null) && (level.compareTo(BigDecimal.ZERO) > 0))) {
+
 			return level;
 		}
 
@@ -1676,10 +1682,13 @@ public class CommerceDiscountLocalServiceImpl
 
 		if (!Validator.isBlank(unitOfMeasureKey)) {
 			andPredicate = andPredicate.and(
-				CommerceDiscountRelTable.INSTANCE.typeSettings.like(
+				DSLFunctionFactoryUtil.castClobText(
+					CommerceDiscountRelTable.INSTANCE.typeSettings
+				).eq(
 					StringBundler.concat(
-						"%unitOfMeasureKey=", unitOfMeasureKey,
-						StringPool.PERCENT)));
+						"unitOfMeasureKey=", unitOfMeasureKey,
+						StringPool.NEW_LINE)
+				));
 		}
 
 		predicate = predicate.or(andPredicate);

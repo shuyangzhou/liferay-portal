@@ -114,6 +114,9 @@ public class BatchPlannerMappingLocalServiceImpl
 			batchPlannerMappingPersistence.findByPrimaryKey(
 				batchPlannerMappingId);
 
+		_validateExternalFieldName(externalFieldName);
+		_validateExternalFieldType(externalFieldType);
+
 		batchPlannerMapping.setExternalFieldName(externalFieldName);
 		batchPlannerMapping.setExternalFieldType(externalFieldType);
 		batchPlannerMapping.setScript(script);

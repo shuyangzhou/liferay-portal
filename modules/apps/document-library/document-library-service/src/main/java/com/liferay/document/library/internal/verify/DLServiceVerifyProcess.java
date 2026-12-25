@@ -178,7 +178,8 @@ public class DLServiceVerifyProcess extends VerifyProcess {
 			for (DLFileEntryMetadata dlFileEntryMetadata :
 					mismatchedCompanyIdDLFileEntryMetadatas) {
 
-				_deleteUnusedDLFileEntryMetadata(dlFileEntryMetadata);
+				_dlFileEntryMetadataLocalService.deleteFileEntryMetadata(
+					dlFileEntryMetadata);
 			}
 
 			List<DLFileEntryMetadata> noStructuresDLFileEntryMetadatas =
@@ -194,7 +195,8 @@ public class DLServiceVerifyProcess extends VerifyProcess {
 			for (DLFileEntryMetadata dlFileEntryMetadata :
 					noStructuresDLFileEntryMetadatas) {
 
-				_deleteUnusedDLFileEntryMetadata(dlFileEntryMetadata);
+				_dlFileEntryMetadataLocalService.deleteFileEntryMetadata(
+					dlFileEntryMetadata);
 			}
 		}
 	}
@@ -313,14 +315,6 @@ public class DLServiceVerifyProcess extends VerifyProcess {
 				_log.debug("Fixed file entries with invalid mime types");
 			}
 		}
-	}
-
-	private void _deleteUnusedDLFileEntryMetadata(
-			DLFileEntryMetadata dlFileEntryMetadata)
-		throws Exception {
-
-		_dlFileEntryMetadataLocalService.deleteFileEntryMetadata(
-			dlFileEntryMetadata);
 	}
 
 	private String _serializeJSONDDMForm(DDMForm ddmForm) {

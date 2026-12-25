@@ -55,13 +55,15 @@ public class CommerceContextFilter extends BaseFilter {
 		throws Exception {
 
 		try {
-			HttpSession httpSession = httpServletRequest.getSession();
+			HttpSession httpSession = httpServletRequest.getSession(false);
 
-			long groupId = GetterUtil.getLong(
-				httpSession.getAttribute(WebKeys.VISITED_GROUP_ID_RECENT));
+			if (httpSession != null) {
+				long groupId = GetterUtil.getLong(
+					httpSession.getAttribute(WebKeys.VISITED_GROUP_ID_RECENT));
 
-			CommerceGroupThreadLocal.set(
-				_groupLocalService.fetchGroup(groupId));
+				CommerceGroupThreadLocal.set(
+					_groupLocalService.fetchGroup(groupId));
+			}
 		}
 		catch (Exception exception) {
 			_log.error(exception);

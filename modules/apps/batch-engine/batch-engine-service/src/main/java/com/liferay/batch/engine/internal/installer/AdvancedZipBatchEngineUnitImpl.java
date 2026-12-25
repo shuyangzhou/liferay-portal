@@ -10,6 +10,7 @@ import com.liferay.batch.engine.unit.BatchEngineUnit;
 import com.liferay.batch.engine.unit.BatchEngineUnitConfiguration;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -76,7 +77,9 @@ public class AdvancedZipBatchEngineUnitImpl implements BatchEngineUnit {
 
 	@Override
 	public boolean isValid() {
-		if (_zipEntry == null) {
+		if ((_zipEntry == null) ||
+			!StringUtil.endsWith(_zipEntry.getName(), ".json")) {
+
 			return false;
 		}
 

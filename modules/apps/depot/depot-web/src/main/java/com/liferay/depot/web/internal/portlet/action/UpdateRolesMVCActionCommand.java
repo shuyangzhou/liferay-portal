@@ -42,6 +42,8 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	property = {
+		"jakarta.portlet.name=" + UsersAdminPortletKeys.MY_ORGANIZATIONS,
+		"jakarta.portlet.name=" + UsersAdminPortletKeys.SERVICE_ACCOUNTS,
 		"jakarta.portlet.name=" + UsersAdminPortletKeys.USERS_ADMIN,
 		"mvc.command.name=/depot/update_roles"
 	},

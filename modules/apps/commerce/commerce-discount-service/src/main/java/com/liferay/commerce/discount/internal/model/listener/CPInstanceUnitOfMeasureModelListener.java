@@ -9,6 +9,7 @@ import com.liferay.commerce.discount.model.CommerceDiscountRel;
 import com.liferay.commerce.discount.service.CommerceDiscountRelLocalService;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
@@ -41,27 +42,12 @@ public class CPInstanceUnitOfMeasureModelListener
 			if ((cpInstanceUnitOfMeasuresCount == 1) &&
 				!LazyReferencingThreadLocal.isEnabled()) {
 
-				List<CommerceDiscountRel> commerceDiscountRels =
+				_updateCommerceDiscountRels(
 					_commerceDiscountRelLocalService.getCommerceDiscountRels(
 						_classNameLocalService.getClassNameId(
 							CPInstance.class.getName()),
-						cpInstanceUnitOfMeasure.getCPInstanceId());
-
-				for (CommerceDiscountRel commerceDiscountRel :
-						commerceDiscountRels) {
-
-					commerceDiscountRel.setTypeSettingsUnicodeProperties(
-						UnicodePropertiesBuilder.create(
-							HashMapBuilder.put(
-								"unitOfMeasureKey",
-								cpInstanceUnitOfMeasure.getKey()
-							).build(),
-							true
-						).build());
-
-					_commerceDiscountRelLocalService.updateCommerceDiscountRel(
-						commerceDiscountRel);
-				}
+						cpInstanceUnitOfMeasure.getCPInstanceId()),
+					cpInstanceUnitOfMeasure.getKey());
 			}
 		}
 		catch (Exception exception) {
@@ -79,10 +65,27 @@ public class CPInstanceUnitOfMeasureModelListener
 					cpInstanceUnitOfMeasure.getCPInstanceId(),
 					cpInstanceUnitOfMeasure.getKey());
 
+			CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
+				cpInstanceUnitOfMeasure.getCPInstanceId());
+
+			if (cpInstance != null) {
+				int cpInstanceUnitOfMeasuresCount =
+					_cpInstanceUnitOfMeasureLocalService.
+						getCPInstanceUnitOfMeasuresCount(
+							cpInstance.getCPInstanceId());
+
+				if (cpInstanceUnitOfMeasuresCount == 0) {
+					_updateCommerceDiscountRels(commerceDiscountRels, null);
+
+					return;
+				}
+			}
+
 			for (CommerceDiscountRel commerceDiscountRel :
 					commerceDiscountRels) {
 
 				_commerceDiscountRelLocalService.deleteCommerceDiscountRel(
+					commerceDiscountRel.getCommerceDiscount(),
 					commerceDiscountRel);
 			}
 		}
@@ -91,11 +94,53 @@ public class CPInstanceUnitOfMeasureModelListener
 		}
 	}
 
+	@Override
+	public void onAfterUpdate(
+			CPInstanceUnitOfMeasure originalCPInstanceUnitOfMeasure,
+			CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure)
+		throws ModelListenerException {
+
+		String unitOfMeasureKey = cpInstanceUnitOfMeasure.getKey();
+
+		if (unitOfMeasureKey.equals(originalCPInstanceUnitOfMeasure.getKey())) {
+			return;
+		}
+
+		_updateCommerceDiscountRels(
+			_commerceDiscountRelLocalService.getCommerceDiscountRels(
+				_classNameLocalService.getClassNameId(
+					CPInstance.class.getName()),
+				cpInstanceUnitOfMeasure.getCPInstanceId(),
+				originalCPInstanceUnitOfMeasure.getKey()),
+			unitOfMeasureKey);
+	}
+
+	private void _updateCommerceDiscountRels(
+		List<CommerceDiscountRel> commerceDiscountRels,
+		String unitOfMeasureKey) {
+
+		for (CommerceDiscountRel commerceDiscountRel : commerceDiscountRels) {
+			commerceDiscountRel.setTypeSettingsUnicodeProperties(
+				UnicodePropertiesBuilder.create(
+					HashMapBuilder.put(
+						"unitOfMeasureKey", unitOfMeasureKey
+					).build(),
+					true
+				).build());
+
+			_commerceDiscountRelLocalService.updateCommerceDiscountRel(
+				commerceDiscountRel);
+		}
+	}
+
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
 
 	@Reference
 	private CommerceDiscountRelLocalService _commerceDiscountRelLocalService;
+
+	@Reference
+	private CPInstanceLocalService _cpInstanceLocalService;
 
 	@Reference
 	private CPInstanceUnitOfMeasureLocalService

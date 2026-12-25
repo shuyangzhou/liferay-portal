@@ -278,18 +278,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 			Object model = resource.getModel();
 
 			if (model instanceof Folder) {
-				Folder folder = (Folder)model;
-
-				if (folder.isRepositoryCapabilityProvided(
-						TrashCapability.class) &&
-					_dlTrashHelper.isTrashEnabled(
-						folder.getGroupId(), folder.getRepositoryId())) {
-
-					_dlTrashService.moveFolderToTrash(folder.getFolderId());
-				}
-				else {
-					_dlAppService.deleteFolder(folder.getFolderId());
-				}
+				_deleteFolder((Folder)model);
 			}
 			else {
 				FileEntry fileEntry = (FileEntry)model;
@@ -300,17 +289,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 					return WebDAVUtil.SC_LOCKED;
 				}
 
-				if (fileEntry.isRepositoryCapabilityProvided(
-						TrashCapability.class) &&
-					_dlTrashHelper.isTrashEnabled(
-						fileEntry.getGroupId(), fileEntry.getRepositoryId())) {
-
-					_dlTrashService.moveFileEntryToTrash(
-						fileEntry.getFileEntryId());
-				}
-				else {
-					_dlAppService.deleteFileEntry(fileEntry.getFileEntryId());
-				}
+				_deleteFileEntry(fileEntry);
 			}
 
 			return HttpServletResponse.SC_NO_CONTENT;
@@ -941,10 +920,8 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 		throws Exception {
 
 		try {
-			Folder folder = _dlAppService.getFolder(
-				groupId, parentFolderId, name);
-
-			_dlAppService.deleteFolder(folder.getFolderId());
+			_deleteFolder(
+				_dlAppService.getFolder(groupId, parentFolderId, name));
 
 			return true;
 		}
@@ -967,8 +944,7 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 							lockUuid));
 				}
 
-				_dlAppService.deleteFileEntryByTitle(
-					groupId, parentFolderId, fileEntry.getTitle());
+				_deleteFileEntry(fileEntry);
 
 				return true;
 			}
@@ -980,6 +956,30 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 		}
 
 		return false;
+	}
+
+	private void _deleteFileEntry(FileEntry fileEntry) throws PortalException {
+		if (fileEntry.isRepositoryCapabilityProvided(TrashCapability.class) &&
+			_dlTrashHelper.isTrashEnabled(
+				fileEntry.getGroupId(), fileEntry.getRepositoryId())) {
+
+			_dlTrashService.moveFileEntryToTrash(fileEntry.getFileEntryId());
+		}
+		else {
+			_dlAppService.deleteFileEntry(fileEntry.getFileEntryId());
+		}
+	}
+
+	private void _deleteFolder(Folder folder) throws PortalException {
+		if (folder.isRepositoryCapabilityProvided(TrashCapability.class) &&
+			_dlTrashHelper.isTrashEnabled(
+				folder.getGroupId(), folder.getRepositoryId())) {
+
+			_dlTrashService.moveFolderToTrash(folder.getFolderId());
+		}
+		else {
+			_dlAppService.deleteFolder(folder.getFolderId());
+		}
 	}
 
 	private String _getContentType(

@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.List;
 
@@ -82,6 +83,7 @@ public class CommercePriceModifierFinderImpl
 			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
 
 			queryPos.add(commercePriceListId);
+			queryPos.add(WorkflowConstants.STATUS_APPROVED);
 			queryPos.add(cpDefinitionId);
 			queryPos.add(_portal.getClassNameId(CPDefinition.class.getName()));
 			queryPos.add(_portal.getClassNameId(AssetCategory.class.getName()));

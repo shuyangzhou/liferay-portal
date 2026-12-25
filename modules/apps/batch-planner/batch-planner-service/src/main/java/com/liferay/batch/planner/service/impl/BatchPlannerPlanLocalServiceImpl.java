@@ -158,6 +158,8 @@ public class BatchPlannerPlanLocalServiceImpl
 				"Batch planner plan is not a template");
 		}
 
+		_validateExternalType(externalType);
+		_validateInternalClassName(internalClassName);
 		_validateName(
 			batchPlannerPlanId, batchPlannerPlan.getCompanyId(), name, true);
 

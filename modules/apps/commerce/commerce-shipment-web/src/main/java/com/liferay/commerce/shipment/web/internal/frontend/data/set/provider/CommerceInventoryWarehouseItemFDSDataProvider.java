@@ -9,7 +9,6 @@ import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.constants.CommerceShipmentFDSNames;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
-import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseLocalService;
 import com.liferay.commerce.model.CommerceOrder;
@@ -230,12 +229,14 @@ public class CommerceInventoryWarehouseItemFDSDataProvider
 
 		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
 
-		return _commerceInventoryWarehouseItemLocalService.
-			getCommerceInventoryWarehouseItemsCount(
-				_portal.getCompanyId(httpServletRequest),
-				commerceOrder.getCommerceAccountId(),
-				commerceOrderItem.getGroupId(), commerceOrderItem.getSku(),
-				commerceOrderItem.getUnitOfMeasureKey());
+		List<CommerceInventoryWarehouse> commerceInventoryWarehouses =
+			_commerceInventoryWarehouseLocalService.
+				getCommerceInventoryWarehouses(
+					_portal.getCompanyId(httpServletRequest),
+					commerceOrder.getCommerceAccountId(),
+					commerceOrderItem.getGroupId(), true);
+
+		return commerceInventoryWarehouses.size();
 	}
 
 	@Reference
@@ -246,10 +247,6 @@ public class CommerceInventoryWarehouseItemFDSDataProvider
 	)
 	private ModelResourcePermission<CommerceChannel>
 		_commerceChannelModelResourcePermission;
-
-	@Reference
-	private CommerceInventoryWarehouseItemLocalService
-		_commerceInventoryWarehouseItemLocalService;
 
 	@Reference
 	private CommerceInventoryWarehouseItemService

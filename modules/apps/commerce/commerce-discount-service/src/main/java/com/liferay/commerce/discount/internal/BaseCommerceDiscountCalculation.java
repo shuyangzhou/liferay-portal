@@ -101,7 +101,7 @@ public abstract class BaseCommerceDiscountCalculation
 				commerceDiscountLocalService.getCommerceDiscount(
 					commerceChannelAccountEntryRel.getClassPK());
 
-			if (commerceDiscount.isActive() &&
+			if (commerceDiscount.isActive() && commerceDiscount.isApproved() &&
 				target.equals(commerceDiscount.getTarget())) {
 
 				return Collections.singletonList(commerceDiscount);

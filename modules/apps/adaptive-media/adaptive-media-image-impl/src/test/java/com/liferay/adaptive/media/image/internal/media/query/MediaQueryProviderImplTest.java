@@ -784,20 +784,12 @@ public class MediaQueryProviderImplTest {
 					return Collections.emptyList();
 				}
 
-				for (AdaptiveMedia<AMProcessor<FileVersion>> adaptiveMedia :
-						adaptiveMedias) {
+				if (Objects.equals(
+						fileEntry.getFileVersion(),
+						amImageQueryBuilderImpl.getFileVersion()) &&
+					(amImageQueryBuilderImpl.getConfigurationUuid() == null)) {
 
-					String configurationUuid = adaptiveMedia.getValue(
-						AMAttribute.getConfigurationUuidAMAttribute());
-
-					if (Objects.equals(
-							fileEntry.getFileVersion(),
-							amImageQueryBuilderImpl.getFileVersion()) &&
-						configurationUuid.equals(
-							amImageQueryBuilderImpl.getConfigurationUuid())) {
-
-						return Collections.singletonList(adaptiveMedia);
-					}
+					return Arrays.asList(adaptiveMedias);
 				}
 
 				return Collections.emptyList();

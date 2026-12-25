@@ -541,6 +541,8 @@ public class MappedProductDTOConverter
 						return unitPrice.doubleValue();
 					});
 				setPriceFormatted(() -> unitPriceCommerceMoney.format(locale));
+				setPriceOnApplication(
+					commerceProductPrice::isPriceOnApplication);
 			}
 		};
 
@@ -551,7 +553,9 @@ public class MappedProductDTOConverter
 
 		if ((unitPromoPrice != null) &&
 			(unitPromoPrice.compareTo(BigDecimal.ZERO) > 0) &&
-			(unitPromoPrice.compareTo(unitPriceCommerceMoney.getPrice()) < 0)) {
+			((unitPromoPrice.compareTo(unitPriceCommerceMoney.getPrice()) <
+				0) ||
+			 unitPriceCommerceMoney.isPriceOnApplication())) {
 
 			price.setPromoPrice(unitPromoPrice::doubleValue);
 			price.setPromoPriceFormatted(
@@ -573,10 +577,12 @@ public class MappedProductDTOConverter
 			price.setDiscountPercentages(
 				() -> _getFormattedDiscountPercentages(
 					discountValue.getPercentages(), locale));
+		}
 
-			CommerceMoney finalPriceCommerceMoney =
-				commerceProductPrice.getFinalPrice();
+		CommerceMoney finalPriceCommerceMoney =
+			commerceProductPrice.getFinalPrice();
 
+		if (finalPriceCommerceMoney.getPrice() != null) {
 			price.setFinalPrice(() -> finalPriceCommerceMoney.format(locale));
 		}
 

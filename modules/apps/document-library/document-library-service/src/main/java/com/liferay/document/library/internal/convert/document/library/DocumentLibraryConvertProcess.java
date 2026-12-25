@@ -88,10 +88,6 @@ public class DocumentLibraryConvertProcess extends BaseConvertProcess {
 		return true;
 	}
 
-	@Override
-	public void validate() {
-	}
-
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = _activationScope.add(

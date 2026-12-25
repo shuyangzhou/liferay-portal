@@ -11,12 +11,14 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.inventory.model.CommerceInventoryBookedQuantity;
 import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
 import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
+import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
+import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.counter.kernel.service.CounterLocalService;
@@ -24,6 +26,7 @@ import com.liferay.object.action.executor.ObjectActionExecutor;
 import com.liferay.object.scope.ObjectDefinitionScoped;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -115,17 +118,18 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 									customerCommerceOrder,
 									commerceCatalogCommerceOrderItems.
 										getValue(),
-									commerceChannels.get(0), roundingMode);
+									commerceChannels.get(0), roundingMode,
+									userId);
+
+								_handleBookedQuantity(commerceOrderId);
 							}
 						}
 					}
-
-					_handleBookedQuantity(commerceOrderId);
 				}
 				else if (numberCatalogByOrderItem > 1) {
 					_createSupplierOrders(
 						customerCommerceOrder,
-						commerceCatalogCommerceOrderItemsMap);
+						commerceCatalogCommerceOrderItemsMap, userId);
 					_handleBookedQuantity(commerceOrderId);
 				}
 
@@ -237,10 +241,28 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 		return newTotalDiscountAmount;
 	}
 
+	private long _copyCommerceAddress(
+			CommerceAddress commerceAddress, long commerceOrderId,
+			ServiceContext serviceContext)
+		throws Exception {
+
+		if (commerceAddress == null) {
+			return 0;
+		}
+
+		commerceAddress = _commerceAddressLocalService.copyCommerceAddress(
+			commerceAddress.getCommerceAddressId(),
+			CommerceOrder.class.getName(), commerceOrderId, serviceContext);
+
+		return commerceAddress.getCommerceAddressId();
+	}
+
 	private void _createSupplierOrder(
-		CommerceOrder customerCommerceOrder,
-		List<CommerceOrderItem> commerceOrderItems,
-		CommerceChannel commerceChannel, RoundingMode roundingMode) {
+			CommerceOrder customerCommerceOrder,
+			List<CommerceOrderItem> commerceOrderItems,
+			CommerceChannel commerceChannel, RoundingMode roundingMode,
+			long userId)
+		throws Exception {
 
 		CommerceOrder supplierCommerceOrder =
 			customerCommerceOrder.cloneWithOriginalValues();
@@ -256,6 +278,20 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 		if (commerceChannel != null) {
 			supplierCommerceOrder.setGroupId(commerceChannel.getGroupId());
 		}
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setScopeGroupId(supplierCommerceOrder.getGroupId());
+		serviceContext.setUserId(userId);
+
+		supplierCommerceOrder.setBillingAddressId(
+			_copyCommerceAddress(
+				customerCommerceOrder.getBillingAddress(), newCommerceOrderId,
+				serviceContext));
+		supplierCommerceOrder.setShippingAddressId(
+			_copyCommerceAddress(
+				customerCommerceOrder.getShippingAddress(), newCommerceOrderId,
+				serviceContext));
 
 		supplierCommerceOrder.setManuallyAdjusted(true);
 		supplierCommerceOrder.setShippingAmount(BigDecimal.ZERO);
@@ -334,7 +370,8 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 	private void _createSupplierOrders(
 			CommerceOrder customerCommerceOrder,
 			Map<CommerceCatalog, List<CommerceOrderItem>>
-				commerceCatalogCommerceOrderItemsMap)
+				commerceCatalogCommerceOrderItemsMap,
+			long userId)
 		throws Exception {
 
 		CommerceCurrency commerceCurrency =
@@ -343,26 +380,29 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 		RoundingMode roundingMode = RoundingMode.valueOf(
 			commerceCurrency.getRoundingMode());
 
-		commerceCatalogCommerceOrderItemsMap.forEach(
-			(commerceCatalog, commerceOrderItems) -> {
-				long accountEntryId = commerceCatalog.getAccountEntryId();
+		for (Map.Entry<CommerceCatalog, List<CommerceOrderItem>> entry :
+				commerceCatalogCommerceOrderItemsMap.entrySet()) {
 
-				CommerceChannel commerceChannel = null;
+			CommerceChannel commerceChannel = null;
 
-				if (accountEntryId > 0) {
-					List<CommerceChannel> commerceChannels =
-						_commerceChannelLocalService.
-							getCommerceChannelsByAccountEntryId(accountEntryId);
+			CommerceCatalog commerceCatalog = entry.getKey();
 
-					if (ListUtil.isNotEmpty(commerceChannels)) {
-						commerceChannel = commerceChannels.get(0);
-					}
+			long accountEntryId = commerceCatalog.getAccountEntryId();
+
+			if (accountEntryId > 0) {
+				List<CommerceChannel> commerceChannels =
+					_commerceChannelLocalService.
+						getCommerceChannelsByAccountEntryId(accountEntryId);
+
+				if (ListUtil.isNotEmpty(commerceChannels)) {
+					commerceChannel = commerceChannels.get(0);
 				}
+			}
 
-				_createSupplierOrder(
-					customerCommerceOrder, commerceOrderItems, commerceChannel,
-					roundingMode);
-			});
+			_createSupplierOrder(
+				customerCommerceOrder, entry.getValue(), commerceChannel,
+				roundingMode, userId);
+		}
 	}
 
 	private Map<CommerceCatalog, List<CommerceOrderItem>>
@@ -436,6 +476,9 @@ public class SplitCommerceOrderByCatalogObjectActionExecutorImpl
 				commerceOrderItem);
 		}
 	}
+
+	@Reference
+	private CommerceAddressLocalService _commerceAddressLocalService;
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;

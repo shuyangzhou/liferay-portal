@@ -51,7 +51,7 @@ public class ChannelDTOConverter
 				(Long)dtoConverterContext.getId());
 
 		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
 				commerceChannel.getCompanyId(),
 				commerceChannel.getCommerceCurrencyCode());
 
@@ -77,10 +77,23 @@ public class ChannelDTOConverter
 							_portal,
 							_userLocalService.fetchUser(
 								commerceChannel.getUserId()))));
-				setCurrencyCode(commerceCurrency::getCode);
+				setCurrencyCode(commerceChannel::getCommerceCurrencyCode);
 				setCurrencyExternalReferenceCode(
-					commerceCurrency::getExternalReferenceCode);
-				setCurrencyId(commerceCurrency::getCommerceCurrencyId);
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getExternalReferenceCode();
+					});
+				setCurrencyId(
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getCommerceCurrencyId();
+					});
 				setDateCreated(commerceChannel::getCreateDate);
 				setDateModified(commerceChannel::getModifiedDate);
 				setExternalReferenceCode(

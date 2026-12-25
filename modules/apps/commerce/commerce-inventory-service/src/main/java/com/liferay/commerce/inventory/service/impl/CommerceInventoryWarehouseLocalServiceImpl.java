@@ -26,6 +26,7 @@ import com.liferay.commerce.product.model.CommerceChannelTable;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -251,49 +252,13 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 				GroupTable.INSTANCE,
 				CommerceChannelTable.INSTANCE.commerceChannelId.eq(
 					GroupTable.INSTANCE.classPK)
-			).leftJoinOn(
-				CommerceInventoryWarehouseRelTable.INSTANCE,
-				CommerceInventoryWarehouseTable.INSTANCE.
-					commerceInventoryWarehouseId.eq(
-						CommerceInventoryWarehouseRelTable.INSTANCE.
-							commerceInventoryWarehouseId)
 			).where(
 				CommerceInventoryWarehouseTable.INSTANCE.companyId.eq(
 					companyId
 				).and(
 					GroupTable.INSTANCE.groupId.eq(groupId)
 				).and(
-					CommerceInventoryWarehouseRelTable.INSTANCE.classPK.eq(
-						accountEntryId
-					).and(
-						CommerceInventoryWarehouseRelTable.INSTANCE.classNameId.
-							eq(
-								_portal.getClassNameId(
-									AccountEntry.class.getName()))
-					).or(
-						() -> {
-							Long[] accountGroupIds = ArrayUtil.toLongArray(
-								_accountGroupLocalService.getAccountGroupIds(
-									accountEntryId));
-
-							if (accountGroupIds.length <= 0) {
-								accountGroupIds = new Long[] {0L};
-							}
-
-							return CommerceInventoryWarehouseRelTable.INSTANCE.
-								classPK.in(
-									accountGroupIds
-								).and(
-									CommerceInventoryWarehouseRelTable.INSTANCE.
-										classNameId.eq(
-											_portal.getClassNameId(
-												AccountGroup.class.getName()))
-								).withParentheses();
-						}
-					).or(
-						CommerceInventoryWarehouseRelTable.INSTANCE.classPK.
-							isNull()
-					).withParentheses()
+					_toAccountEntryPredicate(accountEntryId)
 				).and(
 					CommerceInventoryWarehouseTable.INSTANCE.active.eq(active)
 				)
@@ -328,47 +293,11 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 					commerceInventoryWarehouseId.eq(
 						CommerceInventoryWarehouseTable.INSTANCE.
 							commerceInventoryWarehouseId)
-			).leftJoinOn(
-				CommerceInventoryWarehouseRelTable.INSTANCE,
-				CommerceInventoryWarehouseTable.INSTANCE.
-					commerceInventoryWarehouseId.eq(
-						CommerceInventoryWarehouseRelTable.INSTANCE.
-							commerceInventoryWarehouseId)
 			).where(
 				GroupTable.INSTANCE.groupId.eq(
 					groupId
 				).and(
-					CommerceInventoryWarehouseRelTable.INSTANCE.classPK.eq(
-						accountEntryId
-					).and(
-						CommerceInventoryWarehouseRelTable.INSTANCE.classNameId.
-							eq(
-								_portal.getClassNameId(
-									AccountEntry.class.getName()))
-					).or(
-						() -> {
-							Long[] accountGroupIds = ArrayUtil.toLongArray(
-								_accountGroupLocalService.getAccountGroupIds(
-									accountEntryId));
-
-							if (accountGroupIds.length <= 0) {
-								accountGroupIds = new Long[] {0L};
-							}
-
-							return CommerceInventoryWarehouseRelTable.INSTANCE.
-								classPK.in(
-									accountGroupIds
-								).and(
-									CommerceInventoryWarehouseRelTable.INSTANCE.
-										classNameId.eq(
-											_portal.getClassNameId(
-												AccountGroup.class.getName()))
-								).withParentheses();
-						}
-					).or(
-						CommerceInventoryWarehouseRelTable.INSTANCE.classPK.
-							isNull()
-					).withParentheses()
+					_toAccountEntryPredicate(accountEntryId)
 				).and(
 					CommerceInventoryWarehouseItemTable.INSTANCE.sku.eq(sku)
 				).and(
@@ -657,6 +586,64 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 				CommerceInventoryWarehouse.class);
 
 		return GetterUtil.getInteger(indexer.searchCount(searchContext));
+	}
+
+	private Predicate _toAccountEntryPredicate(long accountEntryId) {
+		long accountEntryClassNameId = _portal.getClassNameId(
+			AccountEntry.class.getName());
+		long accountGroupClassNameId = _portal.getClassNameId(
+			AccountGroup.class.getName());
+
+		return CommerceInventoryWarehouseTable.INSTANCE.
+			commerceInventoryWarehouseId.in(
+				DSLQueryFactoryUtil.select(
+					CommerceInventoryWarehouseRelTable.INSTANCE.
+						commerceInventoryWarehouseId
+				).from(
+					CommerceInventoryWarehouseRelTable.INSTANCE
+				).where(
+					CommerceInventoryWarehouseRelTable.INSTANCE.classPK.eq(
+						accountEntryId
+					).and(
+						CommerceInventoryWarehouseRelTable.INSTANCE.classNameId.
+							eq(accountEntryClassNameId)
+					).or(
+						() -> {
+							Long[] accountGroupIds = ArrayUtil.toLongArray(
+								_accountGroupLocalService.getAccountGroupIds(
+									accountEntryId));
+
+							if (accountGroupIds.length <= 0) {
+								accountGroupIds = new Long[] {0L};
+							}
+
+							return CommerceInventoryWarehouseRelTable.INSTANCE.
+								classPK.in(
+									accountGroupIds
+								).and(
+									CommerceInventoryWarehouseRelTable.INSTANCE.
+										classNameId.eq(accountGroupClassNameId)
+								).withParentheses();
+						}
+					)
+				)
+			).or(
+				CommerceInventoryWarehouseTable.INSTANCE.
+					commerceInventoryWarehouseId.notIn(
+						DSLQueryFactoryUtil.select(
+							CommerceInventoryWarehouseRelTable.INSTANCE.
+								commerceInventoryWarehouseId
+						).from(
+							CommerceInventoryWarehouseRelTable.INSTANCE
+						).where(
+							CommerceInventoryWarehouseRelTable.INSTANCE.
+								classNameId.in(
+									new Long[] {
+										accountEntryClassNameId,
+										accountGroupClassNameId
+									})
+						))
+			).withParentheses();
 	}
 
 	private void _validateActive(

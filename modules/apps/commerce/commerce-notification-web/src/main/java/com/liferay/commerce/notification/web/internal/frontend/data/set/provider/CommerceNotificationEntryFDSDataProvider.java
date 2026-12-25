@@ -9,7 +9,7 @@ import com.liferay.commerce.frontend.model.LabelField;
 import com.liferay.commerce.notification.model.CommerceNotificationQueueEntry;
 import com.liferay.commerce.notification.model.CommerceNotificationTemplate;
 import com.liferay.commerce.notification.service.CommerceNotificationQueueEntryService;
-import com.liferay.commerce.notification.service.CommerceNotificationTemplateService;
+import com.liferay.commerce.notification.service.CommerceNotificationTemplateLocalService;
 import com.liferay.commerce.notification.type.CommerceNotificationType;
 import com.liferay.commerce.notification.type.CommerceNotificationTypeRegistry;
 import com.liferay.commerce.notification.web.internal.constants.CommerceNotificationFDSNames;
@@ -24,6 +24,9 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Sort;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -69,17 +72,20 @@ public class CommerceNotificationEntryFDSDataProvider
 					fdsPagination.getEndPosition(), null),
 			commerceNotificationQueueEntry -> {
 				CommerceNotificationTemplate commerceNotificationTemplate =
-					_commerceNotificationTemplateService.
-						getCommerceNotificationTemplate(
+					_commerceNotificationTemplateLocalService.
+						fetchCommerceNotificationTemplate(
 							commerceNotificationQueueEntry.
 								getCommerceNotificationTemplateId());
 
 				String type = StringPool.BLANK;
 
 				CommerceNotificationType commerceNotificationType =
-					_commerceNotificationTypeRegistry.
-						getCommerceNotificationType(
-							commerceNotificationTemplate.getType());
+					_getCommerceNotificationType(commerceNotificationTemplate);
+
+				if (commerceNotificationType != null) {
+					type = commerceNotificationType.getLabel(
+						themeDisplay.getLocale());
+				}
 
 				if (commerceNotificationType != null) {
 					type = commerceNotificationType.getLabel(
@@ -113,6 +119,22 @@ public class CommerceNotificationEntryFDSDataProvider
 				commerceChannel.getGroupId());
 	}
 
+	private CommerceNotificationType _getCommerceNotificationType(
+			CommerceNotificationTemplate commerceNotificationTemplate)
+		throws PortalException {
+
+		if ((commerceNotificationTemplate == null) ||
+			!_commerceNotificationTemplateModelResourcePermission.contains(
+				PermissionThreadLocal.getPermissionChecker(),
+				commerceNotificationTemplate, ActionKeys.VIEW)) {
+
+			return null;
+		}
+
+		return _commerceNotificationTypeRegistry.getCommerceNotificationType(
+			commerceNotificationTemplate.getType());
+	}
+
 	private LabelField _getSent(
 		CommerceNotificationQueueEntry commerceNotificationQueueEntry,
 		HttpServletRequest httpServletRequest) {
@@ -134,8 +156,14 @@ public class CommerceNotificationEntryFDSDataProvider
 		_commerceNotificationQueueEntryService;
 
 	@Reference
-	private CommerceNotificationTemplateService
-		_commerceNotificationTemplateService;
+	private CommerceNotificationTemplateLocalService
+		_commerceNotificationTemplateLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.commerce.notification.model.CommerceNotificationTemplate)"
+	)
+	private ModelResourcePermission<CommerceNotificationTemplate>
+		_commerceNotificationTemplateModelResourcePermission;
 
 	@Reference
 	private CommerceNotificationTypeRegistry _commerceNotificationTypeRegistry;

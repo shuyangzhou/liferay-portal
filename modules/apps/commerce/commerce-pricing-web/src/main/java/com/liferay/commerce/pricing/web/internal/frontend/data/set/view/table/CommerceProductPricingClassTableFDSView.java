@@ -33,8 +33,10 @@ public class CommerceProductPricingClassTableFDSView extends BaseTableFDSView {
 
 		return fdsTableSchemaBuilder.add(
 			"title", "name",
-			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"actionLink")
+			fdsTableSchemaField -> {
+				fdsTableSchemaField.setActionId("edit");
+				fdsTableSchemaField.setContentRenderer("actionLink");
+			}
 		).add(
 			"numberOfProducts", "number-of-products"
 		).build();

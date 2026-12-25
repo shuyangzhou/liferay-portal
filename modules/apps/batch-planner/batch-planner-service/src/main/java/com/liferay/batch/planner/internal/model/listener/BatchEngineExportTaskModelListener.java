@@ -23,6 +23,8 @@ import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 
+import java.util.Objects;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -57,6 +59,13 @@ public class BatchEngineExportTaskModelListener
 			BatchEngineExportTask originalBatchEngineExportTask,
 			BatchEngineExportTask batchEngineExportTask)
 		throws ModelListenerException {
+
+		if (Objects.equals(
+				originalBatchEngineExportTask.getExecuteStatus(),
+				batchEngineExportTask.getExecuteStatus())) {
+
+			return;
+		}
 
 		BatchPlannerPlan batchPlannerPlan = _updateStatus(
 			batchEngineExportTask);

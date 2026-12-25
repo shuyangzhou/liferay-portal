@@ -31,7 +31,6 @@ import com.liferay.upload.UniqueFileNameProvider;
 
 import java.net.URL;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -243,33 +242,13 @@ public class ProductVirtualSettingsUtil {
 			ServiceContext serviceContext)
 		throws Exception {
 
-		long attachmentFileEntryId = 0;
 		String attachmentURL = _validateURL(productVirtualSettings.getUrl());
 
-		if (Validator.isNull(attachmentURL)) {
-			List<CPDVirtualSettingFileEntry> cpdVirtualSettingFileEntries =
-				cpDefinitionVirtualSetting.getCPDVirtualSettingFileEntries();
-
-			CPDVirtualSettingFileEntry cpdVirtualSettingFileEntry =
-				cpdVirtualSettingFileEntries.get(0);
-
-			if (Validator.isNull(productVirtualSettings.getAttachment())) {
-				attachmentURL = cpdVirtualSettingFileEntry.getUrl();
-			}
-			else {
-				attachmentFileEntryId = FileEntryUtil.getFileEntryId(
-					productVirtualSettings.getAttachment(), attachmentURL,
-					cpDefinition.getGroupId(),
-					cpdVirtualSettingFileEntryService, dlAppService,
-					repositoryLocalService, uniqueFileNameProvider,
-					serviceContext);
-			}
-
-			if (attachmentFileEntryId == 0) {
-				attachmentFileEntryId =
-					cpdVirtualSettingFileEntry.getFileEntryId();
-			}
-		}
+		long attachmentFileEntryId = FileEntryUtil.getFileEntryId(
+			productVirtualSettings.getAttachment(), attachmentURL,
+			cpDefinition.getGroupId(), cpdVirtualSettingFileEntryService,
+			dlAppService, repositoryLocalService, uniqueFileNameProvider,
+			serviceContext);
 
 		Long duration = productVirtualSettings.getDuration();
 

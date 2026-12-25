@@ -63,6 +63,7 @@ public class CommercePricingClassCPDefinitionRelFDSActionProvider
 				commercePricingClassCPDefinitionRel.getCommercePricingClassId(),
 				ActionKeys.UPDATE),
 			dropdownItem -> {
+				dropdownItem.putData("id", "edit");
 				dropdownItem.setHref(
 					_getCPDefinitionEditURL(
 						pricingClassCPDefinitionRel.getCPDefinitionId(),

@@ -70,7 +70,8 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 			rateToSecondary = BigDecimal.ONE;
 		}
 
-		return rateToSecondary.divide(rateToPrimary, 4, RoundingMode.HALF_EVEN);
+		return rateToSecondary.divide(
+			rateToPrimary, 16, RoundingMode.HALF_EVEN);
 	}
 
 	@Activate

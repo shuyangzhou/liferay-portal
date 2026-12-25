@@ -280,12 +280,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
 			cpDefinitionId);
 
-		if (cpDefinition.isIgnoreSKUCombinations()) {
-			_expireApprovedSiblingCPInstances(
-				cpDefinition.getCPDefinitionId(), cpInstance.getCPInstanceId(),
-				serviceContext);
-		}
-		else {
+		if (!cpDefinition.isIgnoreSKUCombinations()) {
 			if (!_cpInstanceOptionValueRelLocalService.
 					hasCPInstanceOptionValueRel(cpInstanceId)) {
 
@@ -293,11 +288,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 					user.getUserId(), cpInstance.getCPInstanceId(),
 					WorkflowConstants.STATUS_INACTIVE);
 			}
-
-			_expireApprovedSiblingMatchingCPInstances(
-				cpDefinitionId,
-				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
-				serviceContext);
 
 			_inactivateNoOptionSiblingCPInstances(
 				cpDefinitionId, serviceContext);
@@ -517,28 +507,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		for (CPInstance cpInstance : cpInstances) {
 			long userId = _portal.getValidUserId(
 				cpInstance.getCompanyId(), cpInstance.getUserId());
-
-			ServiceContext serviceContext = new ServiceContext();
-
-			serviceContext.setCommand(Constants.UPDATE);
-			serviceContext.setScopeGroupId(cpInstance.getGroupId());
-			serviceContext.setUserId(userId);
-			serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
-
-			CPDefinition cpDefinition =
-				_cpDefinitionPersistence.findByPrimaryKey(
-					cpInstance.getCPDefinitionId());
-
-			if (cpDefinition.isIgnoreSKUCombinations()) {
-				_expireApprovedSiblingCPInstances(
-					cpInstance.getCPDefinitionId(),
-					cpInstance.getCPInstanceId(), serviceContext);
-			}
-			else {
-				_expireApprovedSiblingMatchingCPInstances(
-					cpInstance.getCPDefinitionId(),
-					cpInstance.getCPInstanceId(), serviceContext);
-			}
 
 			cpInstanceLocalService.updateStatus(
 				userId, cpInstance.getCPInstanceId(),
@@ -1225,11 +1193,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
 			cpInstance.getCPDefinitionId());
 
-		if (cpDefinition.isIgnoreSKUCombinations()) {
-			_expireApprovedSiblingCPInstances(
-				cpDefinition.getCPDefinitionId(), cpInstanceId, serviceContext);
-		}
-		else {
+		if (!cpDefinition.isIgnoreSKUCombinations()) {
 			if (!_cpInstanceOptionValueRelLocalService.
 					hasCPInstanceOptionValueRel(cpInstanceId)) {
 
@@ -1374,6 +1338,17 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 
 			if ((expirationDate != null) && expirationDate.before(date)) {
 				cpInstance.setExpirationDate(null);
+			}
+
+			if (cpDefinition.isIgnoreSKUCombinations()) {
+				_expireApprovedSiblingCPInstances(
+					userId, cpDefinition.getCPDefinitionId(), cpInstanceId);
+			}
+			else if (cpInstance.getStatus() !=
+						WorkflowConstants.STATUS_APPROVED) {
+
+				_expireApprovedSiblingMatchingCPInstances(
+					userId, cpDefinition.getCPDefinitionId(), cpInstanceId);
 			}
 		}
 
@@ -1694,8 +1669,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 	}
 
 	private void _expireApprovedSiblingCPInstances(
-			long cpDefinitionId, long siblingCPInstanceId,
-			ServiceContext serviceContext)
+			long userId, long cpDefinitionId, long siblingCPInstanceId)
 		throws PortalException {
 
 		List<CPInstance> cpInstances = cpInstancePersistence.findByC_ST(
@@ -1707,14 +1681,13 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			}
 
 			cpInstanceLocalService.updateStatus(
-				serviceContext.getUserId(), cpInstance.getCPInstanceId(),
+				userId, cpInstance.getCPInstanceId(),
 				WorkflowConstants.STATUS_EXPIRED);
 		}
 	}
 
 	private void _expireApprovedSiblingMatchingCPInstances(
-			long cpDefinitionId, long cpInstanceId,
-			ServiceContext serviceContext)
+			long userId, long cpDefinitionId, long cpInstanceId)
 		throws PortalException {
 
 		List<CPInstance> cpInstances = cpInstancePersistence.findByC_ST(
@@ -1734,32 +1707,7 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			}
 
 			cpInstanceLocalService.updateStatus(
-				serviceContext.getUserId(), curCPInstance.getCPInstanceId(),
-				WorkflowConstants.STATUS_EXPIRED);
-		}
-	}
-
-	private void _expireApprovedSiblingMatchingCPInstances(
-			long cpDefinitionId,
-			Map<Long, List<Long>>
-				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		List<CPInstance> cpInstances = cpInstancePersistence.findByC_ST(
-			cpDefinitionId, WorkflowConstants.STATUS_APPROVED);
-
-		for (CPInstance curCPInstance : cpInstances) {
-			if (!_cpInstanceOptionValueRelLocalService.
-					matchesCPInstanceOptionValueRels(
-						curCPInstance.getCPInstanceId(),
-						cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds)) {
-
-				continue;
-			}
-
-			cpInstanceLocalService.updateStatus(
-				serviceContext.getUserId(), curCPInstance.getCPInstanceId(),
+				userId, curCPInstance.getCPInstanceId(),
 				WorkflowConstants.STATUS_EXPIRED);
 		}
 	}

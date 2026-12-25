@@ -84,26 +84,6 @@ public class MoneyOrderCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 	}
 
 	@Override
-	public boolean isVisible(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws Exception {
-
-		CommerceOrder commerceOrder = _getCommerceOrder(httpServletRequest);
-
-		MoneyOrderGroupServiceConfiguration
-			moneyOrderGroupServiceConfiguration =
-				_configurationProvider.getConfiguration(
-					MoneyOrderGroupServiceConfiguration.class,
-					new GroupServiceSettingsLocator(
-						commerceOrder.getGroupId(),
-						MoneyOrderCommercePaymentEngineMethodConstants.
-							SERVICE_NAME));
-
-		return moneyOrderGroupServiceConfiguration.showMessagePage();
-	}
-
-	@Override
 	public void processAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
