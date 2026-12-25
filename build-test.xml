@@ -1704,13 +1704,19 @@ jdbc.default.connectionProperties=oracle.jdbc.ReadTimeout=0;oracle.net.CONNECT_T
 					public String getRepositoryName() {
 						String repositoryName = project.getProperty("env.REPOSITORY_NAME");
 
-						if ((repositoryName != null) && !repositoryName.isEmpty()) {
+						if (!JenkinsResultsParserUtil.isNullOrEmpty(repositoryName)) {
 							return repositoryName;
 						}
 
 						String upstreamBranchName = getUpstreamBranchName();
 
 						if (upstreamBranchName.equals("master")) {
+							String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {upstreamBranchName});
+
+							if (!JenkinsResultsParserUtil.isNullOrEmpty(portalRepositoryName)) {
+								return portalRepositoryName;
+							}
+
 							return "liferay-portal";
 						}
 
@@ -2979,6 +2985,8 @@ sendPasswordCaptchaEnabled=&quot;true&quot;</echo>
 			<if>
 				<equals arg1="${app.server.type}" arg2="jboss" />
 				<then>
+					<mkdir dir="${app.server.dir}/modules/com/liferay/portal/main" />
+
 					<echo file="${liferay.home}/tools/portal-tools-db-upgrade-client/app-server.properties">dir=${app.server.dir}
 extra.lib.dirs=modules/system/layers/base/jakarta/mail,modules/system/layers/base/jakarta/persistence,modules/system/layers/base/jakarta/servlet,modules/system/layers/base/jakarta/transaction
 global.lib.dir=modules/com/liferay/portal/main
@@ -3008,6 +3016,8 @@ server.detector.server.id=weblogic</echo>
 				<elseif>
 					<equals arg1="${app.server.type}" arg2="wildfly" />
 					<then>
+						<mkdir dir="${app.server.dir}/modules/com/liferay/portal/main" />
+
 						<echo file="${liferay.home}/tools/portal-tools-db-upgrade-client/app-server.properties">dir=${app.server.dir}
 extra.lib.dirs=modules/system/layers/base/jakarta/mail,modules/system/layers/base/jakarta/persistence,modules/system/layers/base/jakarta/servlet,modules/system/layers/base/jakarta/transaction
 global.lib.dir=modules/com/liferay/portal/main
@@ -3262,7 +3272,7 @@ tenantId=&quot;${ms.exchange.tenant.id}&quot;</echo>
 
 	<macrodef name="prepare-portal-elasticsearch-osgi-configuration">
 		<sequential>
-			<echo file="${liferay.home}/osgi/configs/com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config">additionalConfigurations="http.host:\ _local_,_site_"${line.separator}logExceptionsOnly=B"false"${line.separator}sidecarShutdownTimeout=L"20000"${line.separator}sidecarHttpPort="AUTO"${line.separator}sidecarJVMOptions=["-Xms256m","-Xmx512m"]</echo>
+			<echo file="${liferay.home}/osgi/configs/com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config">additionalConfigurations="http.host:\ _local_,_site_"${line.separator}logExceptionsOnly=B"false"${line.separator}sidecarShutdownTimeout=L"20000"${line.separator}sidecarHttpPort="AUTO"${line.separator}sidecarJVMOptions=["-Xms256m","-Xmx512m"]</echo>
 		</sequential>
 	</macrodef>
 
@@ -3685,7 +3695,7 @@ include-and-override=${liferay.home}/portal-setup-wizard.properties</echo>
 
 	<macrodef name="prepare-portal-search-cluster-health-timeout-osgi-configuration">
 		<sequential>
-			<echo append="true" file="${liferay.home}/osgi/configs/com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config">${line.separator}clusterHealthTimeout=L"3600000"</echo>
+			<echo append="true" file="${liferay.home}/osgi/configs/com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config">${line.separator}clusterHealthTimeout=L"3600000"</echo>
 
 			<if>
 				<available file="${liferay.home}/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConfiguration.config" />
@@ -4384,6 +4394,15 @@ tell application "Safari" to quit
 			</if>
 
 			<if>
+				<isset property="email.address.6" />
+				<then>
+					<echo append="true" file="${test.ext.properties.file}">
+						email.address.6=${email.address.6}
+					</echo>
+				</then>
+			</if>
+
+			<if>
 				<isset property="email.password.1" />
 				<then>
 					<echo append="true" file="${test.ext.properties.file}">
@@ -4429,109 +4448,10 @@ tell application "Safari" to quit
 			</if>
 
 			<if>
-				<isset property="marketplace.email.address.1" />
+				<isset property="email.password.6" />
 				<then>
 					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.address.1=${marketplace.email.address.1}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.address.2" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.address.2=${marketplace.email.address.2}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.address.3" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.address.3=${marketplace.email.address.3}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.address.4" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.address.4=${marketplace.email.address.4}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.address.5" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.address.5=${marketplace.email.address.5}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.address.6" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.address.6=${marketplace.email.address.6}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.password.1" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.password.1=${marketplace.email.password.1}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.password.2" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.password.2=${marketplace.email.password.2}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.password.3" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.password.3=${marketplace.email.password.3}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.password.4" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.password.4=${marketplace.email.password.4}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.password.5" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.password.5=${marketplace.email.password.5}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.password.6" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.password.6=${marketplace.email.password.6}
+						email.password.6=${email.password.6}
 					</echo>
 				</then>
 			</if>
@@ -6636,6 +6556,12 @@ ${custom.upgrade.properties}</echo>
 						String upstreamBranchName = getUpstreamBranchName();
 
 						if (upstreamBranchName.equals("master")) {
+							String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {upstreamBranchName});
+
+							if (!JenkinsResultsParserUtil.isNullOrEmpty(portalRepositoryName)) {
+								return portalRepositoryName;
+							}
+
 							return "liferay-portal";
 						}
 
@@ -7626,7 +7552,7 @@ log.sanitizer.enabled=false</echo>
 					</then>
 				</elseif>
 				<else>
-					<var name="app.server.tomcat.version" value="10.1.61" />
+					<var name="app.server.tomcat.version" value="10.1.63" />
 				</else>
 			</if>
 
@@ -7727,7 +7653,7 @@ log.sanitizer.enabled=false</echo>
 						<elseif>
 							<contains string="${test.batch.name}" substring="remote-elasticsearch" />
 							<then>
-								<ant antfile="build-test-elasticsearch8.xml" target="start-elasticsearch" />
+								<ant antfile="build-test-elasticsearch9.xml" target="start-elasticsearch" />
 							</then>
 						</elseif>
 					</if>
@@ -7746,7 +7672,7 @@ log.sanitizer.enabled=false</echo>
 								<istrue value="${remote.elasticsearch.enabled}" />
 							</or>
 							<then>
-								<ant antfile="build-test-elasticsearch8.xml" target="start-elasticsearch" />
+								<ant antfile="build-test-elasticsearch9.xml" target="start-elasticsearch" />
 							</then>
 						</elseif>
 					</if>
@@ -7758,7 +7684,7 @@ log.sanitizer.enabled=false</echo>
 			<if>
 				<equals arg1="${delete.sidecar.bundle}" arg2="true" />
 				<then>
-					<delete dir="${liferay.home}/elasticsearch8" failonerror="false" />
+					<delete dir="${liferay.home}/elasticsearch9" failonerror="false" />
 				</then>
 			</if>
 		</sequential>
@@ -9327,7 +9253,33 @@ ${docker.start.error}</fail>
 			<if>
 				<contains string="${suite.search.engine}" substring="opensearch2" />
 				<then>
-					<ant antfile="build-test-opensearch2.xml" target="stop-opensearch" />
+					<get-testcase-property property.name="opensearch.multiple.connections" />
+
+					<if>
+						<isset property="opensearch.multiple.connections" />
+						<then>
+							<property name="opensearch.total.bundles" value="2" />
+
+							<var name="opensearch.bundle.count" value="${opensearch.total.bundles}" />
+
+							<antelope:repeat count="${opensearch.total.bundles}">
+								<ant antfile="build-test-opensearch2.xml" target="stop-opensearch">
+									<property name="opensearch.bundle.number" value="${opensearch.bundle.count}" />
+								</ant>
+
+								<math
+									datatype="int"
+									operand1="${opensearch.bundle.count}"
+									operand2="1"
+									operation="-"
+									result="opensearch.bundle.count"
+								/>
+							</antelope:repeat>
+						</then>
+						<else>
+							<ant antfile="build-test-opensearch2.xml" target="stop-opensearch" />
+						</else>
+					</if>
 				</then>
 				<elseif>
 					<or>
@@ -9351,7 +9303,7 @@ ${docker.start.error}</fail>
 								<var name="elasticsearch.bundle.count" value="${elasticsearch.total.bundles}" />
 
 								<antelope:repeat count="${elasticsearch.total.bundles}">
-									<ant antfile="build-test-elasticsearch8.xml" target="stop-elasticsearch">
+									<ant antfile="build-test-elasticsearch9.xml" target="stop-elasticsearch">
 										<property name="elasticsearch.bundle.number" value="${elasticsearch.bundle.count}" />
 									</ant>
 
@@ -9365,14 +9317,14 @@ ${docker.start.error}</fail>
 								</antelope:repeat>
 							</then>
 							<else>
-								<ant antfile="build-test-elasticsearch8.xml" target="stop-elasticsearch" />
+								<ant antfile="build-test-elasticsearch9.xml" target="stop-elasticsearch" />
 							</else>
 						</if>
 
 						<if>
 							<socket port="5601" server="localhost" />
 							<then>
-								<ant antfile="build-test-elasticsearch8.xml" target="stop-kibana" />
+								<ant antfile="build-test-elasticsearch9.xml" target="stop-kibana" />
 							</then>
 						</if>
 					</then>
@@ -13143,12 +13095,12 @@ ${update.properties}</echo>
 	</Loggers>
 </Configuration>]]></echo>
 
-		<echo file="${liferay.home}/osgi/log4j/com.liferay.portal.search.elasticsearch8.impl-log4j-ext.xml"><![CDATA[<?xml version="1.0"?>
+		<echo file="${liferay.home}/osgi/log4j/com.liferay.portal.search.elasticsearch9.impl-log4j-ext.xml"><![CDATA[<?xml version="1.0"?>
 <Configuration strict="true">
 	<Loggers>
-		<Logger level="ERROR" name="com.liferay.portal.search.elasticsearch8.internal.ElasticsearchSearchEngine" />
-		<Logger level="INFO" name="com.liferay.portal.search.elasticsearch8.internal.index.IndexFactory" />
-		<Logger level="ERROR" name="com.liferay.portal.search.elasticsearch8.internal.sidecar.SidecarManager" />
+		<Logger level="ERROR" name="com.liferay.portal.search.elasticsearch9.internal.ElasticsearchSearchEngine" />
+		<Logger level="INFO" name="com.liferay.portal.search.elasticsearch9.internal.index.IndexFactory" />
+		<Logger level="ERROR" name="com.liferay.portal.search.elasticsearch9.internal.sidecar.SidecarManager" />
 	</Loggers>
 </Configuration>]]></echo>
 
@@ -15186,7 +15138,7 @@ ANT_OPTS=${env.ANT_OPTS}</echo>
 		<if>
 			<equals arg1="${app.server.type}" arg2="weblogic" />
 			<then>
-				<ant antfile="build-test-elasticsearch8.xml" target="get-sidecar-binaries" />
+				<ant antfile="build-test-elasticsearch9.xml" target="get-sidecar-binaries" />
 			</then>
 		</if>
 
@@ -15203,7 +15155,7 @@ ANT_OPTS=${env.ANT_OPTS}</echo>
 			tofile="${test.release.bundle.parent.dir}/bundles-original/data"
 		/>
 
-		<delete dir="${test.release.bundle.parent.dir}/bundles-original/data/elasticsearch8" />
+		<delete dir="${test.release.bundle.parent.dir}/bundles-original/data/elasticsearch9" />
 
 		<delete dir="${test.release.bundle.parent.dir}/bundles" />
 
@@ -15584,7 +15536,7 @@ cluster.link.bind.addr["cluster-link-udp"]=127.0.0.1</echo>
 				<contains string="${portal.version}" substring="u" />
 			</not>
 			<then>
-				<delete dir="${liferay.home}/data/elasticsearch8" />
+				<delete dir="${liferay.home}/data/elasticsearch9" />
 			</then>
 		</if>
 
@@ -17330,7 +17282,7 @@ sendBlacklist=[]
 		<if>
 			<isset property="browser.docker.image" />
 			<then>
-				<echo append="true" file="${liferay.home}/osgi/configs/com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config">${line.separator}additionalConfigurations="http.host:\ _local_,_site_"</echo>
+				<echo append="true" file="${liferay.home}/osgi/configs/com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config">${line.separator}additionalConfigurations="http.host:\ _local_,_site_"</echo>
 			</then>
 		</if>
 

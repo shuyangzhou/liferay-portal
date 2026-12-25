@@ -129,14 +129,26 @@ public interface Rels {
 
 	public static final String CONNECTOR = "connector";
 
+	public static final String CONNECTOR_INPUT_OPTIONS =
+		"connector-input-options";
+
 	public static final String CONNECTORS = "connectors";
 
 	public static final String CSV_INDIVIDUALS = "csv-individuals";
 
 	public static final String DATA_SOURCE = "data-source";
 
+	public static final String DATA_SOURCE_AUTHORIZATION_CODE =
+		"data-source-authorization-code";
+
+	public static final String DATA_SOURCE_AUTHORIZATION_URL =
+		"data-source-authorization-url";
+
 	public static final String DATA_SOURCE_CHANNEL_CONNECTED =
 		"data-sources-connected";
+
+	public static final String DATA_SOURCE_CONNECTION_TESTS =
+		"data-source-connection-tests";
 
 	public static final String DATA_SOURCE_DISCONNECT =
 		"data-source-disconnect";
@@ -149,6 +161,9 @@ public interface Rels {
 	public static final String DATA_SOURCE_FIELDS = "data-source-fields";
 
 	public static final String DATA_SOURCE_INPUTS = "data-source-inputs";
+
+	public static final String DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY =
+		"data-source-marketo-activities-import-retry";
 
 	public static final String DATA_SOURCE_METRICS_ACCOUNTS_COUNT =
 		"data-source-metrics-accounts-count";

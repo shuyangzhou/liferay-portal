@@ -86,7 +86,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -115,7 +114,6 @@ import java.util.Map;
 
 import junit.framework.Assert;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -170,16 +168,6 @@ public class FragmentEntryInputTemplateNodeContextHelperTest {
 				"myText", RandomTestUtil.randomString()
 			).build(),
 			ServiceContextTestUtil.getServiceContext());
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		for (ObjectDefinition objectDefinition : _objectDefinitions) {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				objectDefinition);
-		}
-
-		_objectDefinitionLocalService.deleteObjectDefinition(_objectDefinition);
 	}
 
 	@Test
@@ -568,7 +556,6 @@ public class FragmentEntryInputTemplateNodeContextHelperTest {
 			).build());
 	}
 
-	@FeatureFlag("LPD-70668")
 	@Test
 	public void testToInputTemplateNodeWithLocationInfoFieldType()
 		throws Exception {
@@ -1249,12 +1236,16 @@ public class FragmentEntryInputTemplateNodeContextHelperTest {
 	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
 
 	private final List<ListTypeEntry> _listTypeEntries = new ArrayList<>();
+
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition;
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
+	@DeleteAfterTestRun
 	private final List<ObjectDefinition> _objectDefinitions = new ArrayList<>();
+
 	private ObjectEntry _objectEntry;
 
 	@Inject

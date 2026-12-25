@@ -73,6 +73,7 @@ import com.liferay.saml.runtime.exception.SignatureException;
 import com.liferay.saml.runtime.exception.StatusException;
 import com.liferay.saml.runtime.exception.SubjectException;
 import com.liferay.saml.runtime.servlet.profile.WebSsoProfile;
+import com.liferay.saml.util.SamlIdpSsoSessionKeyUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -1017,7 +1018,9 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 		SamlIdpSsoSession samlIdpSsoSession =
 			_samlIdpSsoSessionLocalService.addSamlIdpSsoSession(
-				samlSsoRequestContext.getSamlSsoSessionId(), serviceContext);
+				SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+					samlSsoRequestContext.getSamlSsoSessionId()),
+				serviceContext);
 
 		MessageContext<?> messageContext =
 			samlSsoRequestContext.getSAMLMessageContext();
@@ -1559,7 +1562,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 		authnStatement.setAuthnInstant(assertion.getIssueInstant());
 		authnStatement.setSessionIndex(
-			samlSsoRequestContext.getSamlSsoSessionId());
+			SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+				samlSsoRequestContext.getSamlSsoSessionId()));
 
 		return authnStatement;
 	}
@@ -1708,7 +1712,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 				_sendFailureResponse(
 					samlProviderConfiguration.
-						authnRequestSigningAllowsDynamicACSURL(),
+						authnRequestSigningAllowsDynamicACSURL() &&
+					samlProviderConfiguration.authnRequestSignatureRequired(),
 					httpServletResponse, samlSsoRequestContext,
 					StatusCode.NO_PASSIVE);
 
@@ -1724,7 +1729,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 			SamlIdpSsoSession samlIdpSsoSession =
 				_samlIdpSsoSessionLocalService.fetchSamlIdpSso(
-					samlSsoSessionId);
+					SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+						samlSsoSessionId));
 
 			if (samlIdpSsoSession != null) {
 				sessionExpired = samlIdpSsoSession.isExpired();
@@ -1769,7 +1775,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 			_sendSuccessResponse(
 				samlProviderConfiguration.
-					authnRequestSigningAllowsDynamicACSURL(),
+					authnRequestSigningAllowsDynamicACSURL() &&
+				samlProviderConfiguration.authnRequestSignatureRequired(),
 				httpServletRequest, httpServletResponse, samlSsoRequestContext);
 
 			HttpSession httpSession = httpServletRequest.getSession(false);
@@ -1887,7 +1894,10 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 		serviceContext.setUserId(user.getUserId());
 
 		SamlSpSession samlSpSession = getSamlSpSession(httpServletRequest);
-		HttpSession httpSession = httpServletRequest.getSession();
+
+		if (samlSpSession != null) {
+			samlSpSessionLocalService.deleteSamlSpSession(samlSpSession);
+		}
 
 		SubjectAssertionContext subjectAssertionContext =
 			inboundMessageContext.getSubcontext(SubjectAssertionContext.class);
@@ -1898,36 +1908,21 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 		AuthnStatement authnStatement = authnStatements.get(0);
 
-		String sessionIndex = authnStatement.getSessionIndex();
+		HttpSession httpSession = httpServletRequest.getSession();
+		String samlSpSessionKey = generateIdentifier(30);
 
-		if (samlSpSession != null) {
-			samlSpSessionLocalService.updateSamlSpSession(
-				samlSpSession.getSamlSpSessionId(),
-				OpenSamlUtil.marshall(assertion), httpSession.getId(),
-				nameID.getFormat(), nameID.getNameQualifier(),
-				nameID.getSPNameQualifier(), nameID.getValue(),
-				issuer.getValue(), samlSpSession.getSamlSpSessionKey(),
-				sessionIndex, serviceContext);
-		}
-		else {
-			String samlSpSessionKey = generateIdentifier(30);
-
-			samlSpSession = samlSpSessionLocalService.addSamlSpSession(
-				OpenSamlUtil.marshall(assertion), httpSession.getId(),
-				nameID.getFormat(), nameID.getNameQualifier(),
-				nameID.getSPNameQualifier(), nameID.getValue(),
-				issuer.getValue(), samlSpSessionKey, sessionIndex,
-				serviceContext);
-		}
+		samlSpSessionLocalService.addSamlSpSession(
+			OpenSamlUtil.marshall(assertion), httpSession.getId(),
+			nameID.getFormat(), nameID.getNameQualifier(),
+			nameID.getSPNameQualifier(), nameID.getValue(), issuer.getValue(),
+			samlSpSessionKey, authnStatement.getSessionIndex(), serviceContext);
 
 		httpSession.setAttribute(
-			SamlWebKeys.SAML_SP_SESSION_KEY,
-			samlSpSession.getSamlSpSessionKey());
+			SamlWebKeys.SAML_SP_SESSION_KEY, samlSpSessionKey);
 
 		addNonpersistentCookie(
 			httpServletRequest, httpServletResponse,
-			SamlWebKeys.SAML_SP_SESSION_KEY,
-			samlSpSession.getSamlSpSessionKey());
+			SamlWebKeys.SAML_SP_SESSION_KEY, samlSpSessionKey);
 
 		httpServletResponse.sendRedirect(
 			_getAuthRedirectURL(httpServletRequest, redirect));
@@ -2285,7 +2280,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 		SamlIdpSsoSession samlIdpSsoSession =
 			_samlIdpSsoSessionLocalService.updateModifiedDate(
-				samlSsoRequestContext.getSamlSsoSessionId());
+				SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+					samlSsoRequestContext.getSamlSsoSessionId()));
 
 		MessageContext<?> messageContext =
 			samlSsoRequestContext.getSAMLMessageContext();
