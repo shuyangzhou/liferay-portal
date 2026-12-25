@@ -5,13 +5,11 @@
 
 package com.liferay.commerce.payment.internal.engine;
 
-import com.liferay.commerce.constants.CommerceOrderConstants;
-import com.liferay.commerce.constants.CommerceOrderPaymentConstants;
 import com.liferay.commerce.constants.CommerceSubscriptionEntryConstants;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceSubscriptionEntry;
-import com.liferay.commerce.order.engine.CommerceOrderEngine;
+import com.liferay.commerce.payment.engine.CommercePaymentEngine;
 import com.liferay.commerce.payment.engine.CommerceSubscriptionEngine;
 import com.liferay.commerce.payment.helper.CommercePaymentHelper;
 import com.liferay.commerce.payment.method.CommercePaymentMethod;
@@ -22,8 +20,6 @@ import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderPaymentLocalService;
 import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -207,28 +203,12 @@ public class CommerceSubscriptionEngineImpl
 			commercePaymentMethod.completeRecurringPayment(
 				commercePaymentRequest);
 
-		commerceOrder =
-			_commerceOrderLocalService.updatePaymentStatusAndTransactionId(
-				commerceOrder.getUserId(), commerceOrderId,
-				commercePaymentResult.getNewPaymentStatus(),
-				GetterUtil.getString(
-					commercePaymentResult.getAuthTransactionId(),
-					commerceOrder.getTransactionId()));
-
-		_commerceOrderPaymentLocalService.addCommerceOrderPayment(
+		_commercePaymentEngine.updateOrderPaymentStatus(
 			commerceOrderId, commercePaymentResult.getNewPaymentStatus(),
+			GetterUtil.getString(
+				commercePaymentResult.getAuthTransactionId(),
+				commerceOrder.getTransactionId()),
 			StringPool.BLANK);
-
-		if (commercePaymentResult.getNewPaymentStatus() ==
-				CommerceOrderPaymentConstants.STATUS_COMPLETED) {
-
-			PermissionChecker permissionChecker =
-				PermissionThreadLocal.getPermissionChecker();
-
-			_commerceOrderEngine.transitionCommerceOrder(
-				commerceOrder, CommerceOrderConstants.ORDER_STATUS_PENDING,
-				permissionChecker.getUserId(), true);
-		}
 
 		return commercePaymentResult;
 	}
@@ -380,13 +360,13 @@ public class CommerceSubscriptionEngineImpl
 	}
 
 	@Reference
-	private CommerceOrderEngine _commerceOrderEngine;
-
-	@Reference
 	private CommerceOrderLocalService _commerceOrderLocalService;
 
 	@Reference
 	private CommerceOrderPaymentLocalService _commerceOrderPaymentLocalService;
+
+	@Reference
+	private CommercePaymentEngine _commercePaymentEngine;
 
 	@Reference
 	private CommercePaymentHelper _commercePaymentHelper;

@@ -12,6 +12,7 @@ import com.google.ical.values.DateValueImpl;
 
 import com.liferay.calendar.recurrence.Recurrence;
 import com.liferay.calendar.recurrence.RecurrenceSerializer;
+import com.liferay.calendar.util.JCalendarUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
@@ -87,7 +88,9 @@ public class RecurrenceSplitterUtil {
 		secondRecurrence.setExceptionJCalendars(new ArrayList<Calendar>());
 
 		for (Calendar exceptionJCalendar : exceptionJCalendars) {
-			if (exceptionJCalendar.before(splitTimeJCalendar)) {
+			if (JCalendarUtil.isLaterDay(
+					splitTimeJCalendar, exceptionJCalendar)) {
+
 				firstRecurrence.addExceptionJCalendar(exceptionJCalendar);
 			}
 			else {

@@ -143,6 +143,21 @@
 			"additionalProperties": false,
 			"description": "The environment's database.",
 			"properties": {
+				"auditLogging": {
+					"additionalProperties": false,
+					"description": "Audit logging of the environment's database.",
+					"properties": {
+						"enabled": {
+							"description": "Whether the database logs the statements it runs. It requires PostgreSQL, where it loads pgAudit and records data definition and write statements, and a deployment on MySQL refuses to render. Turning it on restarts the database instance, and it ingests log volume, so it is off unless an environment asks for it.",
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
+				"deletionProtection": {
+					"description": "Makes the cloud refuse to delete the database, including when the environment is deleted. Set it to false and sync before deleting the environment.",
+					"type": "boolean"
+				},
 				"highAvailability": {
 					"description": "Runs a standby database instance.",
 					"type": "boolean"
@@ -211,10 +226,6 @@
 				}
 			},
 			"type": "object"
-		},
-		"deletionProtection": {
-			"description": "Blocks deleting the environment and its database, document library and backups.",
-			"type": "boolean"
 		},
 		"enabled": {
 			"description": "Renders the environment's infrastructure.",
@@ -292,8 +303,16 @@
 						"additionalProperties": false,
 						"description": "TLS settings for an HTTPS endpoint.",
 						"properties": {
+							"certificateRefs": {
+								"description": "Names of existing TLS Secrets the gateway listener references directly.",
+								"items": {
+									"pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+									"type": "string"
+								},
+								"type": "array"
+							},
 							"externalSecretKeys": {
-								"description": "Keys in the ClusterSecretStore holding the certificates. Required for HTTPS, and not allowed otherwise.",
+								"description": "Keys in the ClusterSecretStore holding the certificates. One of certificateRefs or externalSecretKeys is required for HTTPS, and neither is allowed otherwise.",
 								"items": {
 									"allOf": [
 										{
@@ -318,13 +337,27 @@
 				"then": {
 					"properties": {
 						"tls": {
-							"properties": {
-								"externalSecretKeys": {
-									"minItems": 1
+							"anyOf": [
+								{
+									"properties": {
+										"certificateRefs": {
+											"minItems": 1
+										}
+									},
+									"required": [
+										"certificateRefs"
+									]
+								},
+								{
+									"properties": {
+										"externalSecretKeys": {
+											"minItems": 1
+										}
+									},
+									"required": [
+										"externalSecretKeys"
+									]
 								}
-							},
-							"required": [
-								"externalSecretKeys"
 							]
 						}
 					},
@@ -343,8 +376,17 @@
 						"not": {
 							"properties": {
 								"tls": {
-									"required": [
-										"externalSecretKeys"
+									"anyOf": [
+										{
+											"required": [
+												"certificateRefs"
+											]
+										},
+										{
+											"required": [
+												"externalSecretKeys"
+											]
+										}
 									]
 								}
 							},
@@ -383,8 +425,16 @@
 							"additionalProperties": false,
 							"description": "TLS settings for an HTTPS endpoint.",
 							"properties": {
+								"certificateRefs": {
+									"description": "Names of existing TLS Secrets the gateway listener references directly.",
+									"items": {
+										"pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+										"type": "string"
+									},
+									"type": "array"
+								},
 								"externalSecretKeys": {
-									"description": "Keys in the ClusterSecretStore holding the certificates. Required for HTTPS, and not allowed otherwise.",
+									"description": "Keys in the ClusterSecretStore holding the certificates. One of certificateRefs or externalSecretKeys is required for HTTPS, and neither is allowed otherwise.",
 									"items": {
 										"allOf": [
 											{
@@ -409,13 +459,27 @@
 					"then": {
 						"properties": {
 							"tls": {
-								"properties": {
-									"externalSecretKeys": {
-										"minItems": 1
+								"anyOf": [
+									{
+										"properties": {
+											"certificateRefs": {
+												"minItems": 1
+											}
+										},
+										"required": [
+											"certificateRefs"
+										]
+									},
+									{
+										"properties": {
+											"externalSecretKeys": {
+												"minItems": 1
+											}
+										},
+										"required": [
+											"externalSecretKeys"
+										]
 									}
-								},
-								"required": [
-									"externalSecretKeys"
 								]
 							}
 						},
@@ -528,10 +592,6 @@
 			},
 			"type": "object"
 		},
-		"orphanOnDelete": {
-			"description": "Keeps the cloud resources when the environment is deleted.",
-			"type": "boolean"
-		},
 		"overlayAccess": {
 			"additionalProperties": false,
 			"description": "Access to the deployment's overlay bucket.",
@@ -554,16 +614,12 @@
 					"description": "Tags for the overlay bucket.",
 					"type": "object"
 				},
-				"deletionProtection": {
-					"description": "Blocks deleting the overlay bucket.",
-					"type": "boolean"
-				},
 				"enabled": {
 					"description": "Creates the overlay bucket.",
 					"type": "boolean"
 				},
-				"orphanOnDelete": {
-					"description": "Keeps the overlay bucket when it is deleted from the cluster.",
+				"retainData": {
+					"description": "Keeps the overlay bucket when it is deleted. Set to false to delete it.",
 					"type": "boolean"
 				}
 			},
@@ -586,6 +642,10 @@
 				"integer",
 				"string"
 			]
+		},
+		"retainData": {
+			"description": "Keeps the data of the environment when it is deleted: the document library, backups and keys as they are, and the database as a final backup, or the database server itself on Azure. Set to false to delete everything.",
+			"type": "boolean"
 		},
 		"search": {
 			"additionalProperties": false,

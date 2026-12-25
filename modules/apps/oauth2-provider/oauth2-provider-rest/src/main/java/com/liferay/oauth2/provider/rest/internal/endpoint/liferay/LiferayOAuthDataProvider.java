@@ -13,6 +13,7 @@ import com.liferay.oauth2.provider.constants.OAuth2AuthorizationConstants;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.model.OAuth2ApplicationScopeAliases;
 import com.liferay.oauth2.provider.model.OAuth2Authorization;
+import com.liferay.oauth2.provider.model.OAuth2ScopeGrant;
 import com.liferay.oauth2.provider.redirect.OAuth2RedirectURIInterpolator;
 import com.liferay.oauth2.provider.rest.internal.configuration.OAuth2AuthorizationServerConfiguration;
 import com.liferay.oauth2.provider.rest.internal.endpoint.authorize.configuration.OAuth2AuthorizationFlowConfiguration;
@@ -552,10 +553,7 @@ public class LiferayOAuthDataProvider
 			refreshToken.setScopes(
 				convertScopeToPermissions(
 					refreshToken.getClient(),
-					_oAuth2ApplicationScopeAliasesLocalService.
-						getScopeAliasesList(
-							oAuth2Authorization.
-								getOAuth2ApplicationScopeAliasesId())));
+					_getScopeAliasesList(oAuth2Authorization)));
 			refreshToken.setSubject(
 				_populateUserSubject(
 					oAuth2Authorization.getCompanyId(),
@@ -1146,11 +1144,11 @@ public class LiferayOAuthDataProvider
 			}
 		}
 
-		List<String> audiences = (oldRefreshToken.getAudiences() != null) ?
+		List<String> audiencesList = (oldRefreshToken.getAudiences() != null) ?
 			new ArrayList<>(oldRefreshToken.getAudiences()) : null;
 
 		ServerAccessToken serverAccessToken = _createOpaqueServerAccessToken(
-			audiences, client, oldRefreshToken.getClientCodeVerifier(),
+			audiencesList, client, oldRefreshToken.getClientCodeVerifier(),
 			oldRefreshToken.getGrantCode(), oldRefreshToken.getGrantType(),
 			oldRefreshToken.getNonce(), oldRefreshToken.getExtraProperties(),
 			oAuthPermissions, oldRefreshToken.getResponseType(),
@@ -1263,7 +1261,7 @@ public class LiferayOAuthDataProvider
 	}
 
 	private ServerAccessToken _createOpaqueServerAccessToken(
-		List<String> audiences, Client client, String clientCodeVerifier,
+		List<String> audiencesList, Client client, String clientCodeVerifier,
 		String grantCode, String grantType, String nonce,
 		Map<String, String> properties, List<OAuthPermission> oAuthPermissions,
 		String responseType, UserSubject userSubject) {
@@ -1276,7 +1274,7 @@ public class LiferayOAuthDataProvider
 
 		extraProperties.putAll(properties);
 
-		serverAccessToken.setAudiences(audiences);
+		serverAccessToken.setAudiences(audiencesList);
 		serverAccessToken.setClientCodeVerifier(clientCodeVerifier);
 		serverAccessToken.setGrantCode(grantCode);
 		serverAccessToken.setGrantType(grantType);
@@ -1488,6 +1486,39 @@ public class LiferayOAuthDataProvider
 			httpServletRequest.getRemoteHost();
 	}
 
+	private List<String> _getScopeAliasesList(
+		OAuth2Authorization oAuth2Authorization) {
+
+		Set<String> grantedScopeAliases = new HashSet<>();
+		List<OAuth2ScopeGrant> oAuth2ScopeGrants =
+			_oAuth2ScopeGrantLocalService.
+				getOAuth2AuthorizationOAuth2ScopeGrants(
+					oAuth2Authorization.getOAuth2AuthorizationId());
+		Set<String> ungrantedScopeAliases = new HashSet<>();
+
+		for (OAuth2ScopeGrant oAuth2ScopeGrant :
+				_oAuth2ScopeGrantLocalService.getOAuth2ScopeGrants(
+					oAuth2Authorization.getOAuth2ApplicationScopeAliasesId(),
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			if (oAuth2ScopeGrants.contains(oAuth2ScopeGrant)) {
+				grantedScopeAliases.addAll(
+					oAuth2ScopeGrant.getScopeAliasesList());
+			}
+			else {
+				ungrantedScopeAliases.addAll(
+					oAuth2ScopeGrant.getScopeAliasesList());
+			}
+		}
+
+		return ListUtil.filter(
+			_oAuth2ApplicationScopeAliasesLocalService.getScopeAliasesList(
+				oAuth2Authorization.getOAuth2ApplicationScopeAliasesId()),
+			scopeAlias ->
+				grantedScopeAliases.contains(scopeAlias) &&
+				!ungrantedScopeAliases.contains(scopeAlias));
+	}
+
 	private User _getUser(UserSubject userSubject) throws Exception {
 		Map<String, String> properties = userSubject.getProperties();
 
@@ -1514,8 +1545,8 @@ public class LiferayOAuthDataProvider
 			return _userLocalService.getUserByScreenName(companyId, subject);
 		}
 
-		return _userLocalService.getUser(
-			GetterUtil.getLong(userSubject.getId()));
+		return _userLocalService.getUserById(
+			companyId, GetterUtil.getLong(userSubject.getId()));
 	}
 
 	private void _init() {
@@ -1615,9 +1646,7 @@ public class LiferayOAuthDataProvider
 				oAuth2Authorization.getUserName()));
 
 		List<OAuthPermission> oAuth2Permissions = convertScopeToPermissions(
-			client,
-			_oAuth2ApplicationScopeAliasesLocalService.getScopeAliasesList(
-				oAuth2Authorization.getOAuth2ApplicationScopeAliasesId()));
+			client, _getScopeAliasesList(oAuth2Authorization));
 
 		serverAccessToken.setScopes(oAuth2Permissions);
 

@@ -10,6 +10,7 @@ import com.liferay.commerce.order.CommerceOrderHttpHelper;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.PortletException;
@@ -62,6 +63,8 @@ public class CheckoutRedirectMVCRenderCommand implements MVCRenderCommand {
 				String.valueOf(
 					_commerceOrderHttpHelper.getCommerceCheckoutPortletURL(
 						originalHttpServletRequest)));
+
+			return MVCRenderConstants.MVC_PATH_VALUE_SKIP_DISPATCH;
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

@@ -9,6 +9,7 @@ import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.constants.MBMessageConstants;
 import com.liferay.message.boards.constants.MBThreadConstants;
 import com.liferay.message.boards.exception.LockedThreadException;
+import com.liferay.message.boards.exception.NoSuchCategoryException;
 import com.liferay.message.boards.exception.NoSuchThreadException;
 import com.liferay.message.boards.internal.util.MBUtil;
 import com.liferay.message.boards.model.MBCategory;
@@ -27,6 +28,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.lock.LockManager;
@@ -49,6 +51,7 @@ import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
+import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -70,6 +73,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.function.BiFunction;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -121,9 +125,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(), groupId,
-			categoryId, ActionKeys.ADD_MESSAGE);
+		_checkCategoryPermission(ActionKeys.ADD_MESSAGE, categoryId, groupId);
 
 		if (!ModelResourcePermissionUtil.contains(
 				_categoryModelResourcePermission, getPermissionChecker(),
@@ -282,6 +284,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			long messageId, String fileName, File file, String mimeType)
 		throws PortalException {
 
+		_messageModelResourcePermission.check(
+			getPermissionChecker(), messageId, ActionKeys.UPDATE);
+
 		MBMessage message = mbMessagePersistence.findByPrimaryKey(messageId);
 
 		if (_lockManager.isLocked(
@@ -308,9 +313,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			InputStream inputStream, String mimeType)
 		throws PortalException {
 
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(), groupId,
-			categoryId, ActionKeys.ADD_FILE);
+		_checkCategoryPermission(ActionKeys.ADD_FILE, categoryId, groupId);
 
 		return mbMessageLocalService.addTempAttachment(
 			groupId, getUserId(), folderName, fileName, inputStream, mimeType);
@@ -357,9 +360,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			long groupId, long categoryId, String folderName, String fileName)
 		throws PortalException {
 
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(), groupId,
-			categoryId, ActionKeys.ADD_FILE);
+		_checkCategoryPermission(ActionKeys.ADD_FILE, categoryId, groupId);
 
 		mbMessageLocalService.deleteTempAttachment(
 			groupId, getUserId(), folderName, fileName);
@@ -452,36 +453,18 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			description = category.getDescription();
 		}
 
-		List<MBMessage> messages = new ArrayList<>();
+		ModelResourcePermissionUtil.check(
+			_categoryModelResourcePermission, getPermissionChecker(), groupId,
+			categoryId, ActionKeys.VIEW);
 
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
+		long messagesGroupId = groupId;
+		long messagesCategoryId = categoryId;
 
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getCategoryMessages(
-					groupId, categoryId, status, lastIntervalStart,
-					lastIntervalStart + max, comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> _getCategoryMessages(
+				messagesGroupId, messagesCategoryId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -538,36 +521,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		String name = company.getName();
 		String description = company.getName();
 
-		List<MBMessage> messages = new ArrayList<>();
-
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
-
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getCompanyMessages(
-					companyId, status, lastIntervalStart,
-					lastIntervalStart + max, comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> mbMessageLocalService.getCompanyMessages(
+				companyId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -596,36 +554,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		String description = group.getDescription(
 			LocaleUtil.getMostRelevantLocale());
 
-		List<MBMessage> messages = new ArrayList<>();
-
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
-
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getGroupMessages(
-					groupId, status, lastIntervalStart, lastIntervalStart + max,
-					comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> _getGroupMessages(
+				groupId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -645,36 +578,11 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		String description = group.getDescription(
 			LocaleUtil.getMostRelevantLocale());
 
-		List<MBMessage> messages = new ArrayList<>();
-
-		int lastIntervalStart = 0;
-		boolean listNotExhausted = true;
-		MessageCreateDateComparator comparator =
-			MessageCreateDateComparator.getInstance(false);
-
-		while ((messages.size() < max) && listNotExhausted) {
-			List<MBMessage> messageList =
-				mbMessageLocalService.getGroupMessages(
-					groupId, userId, status, lastIntervalStart,
-					lastIntervalStart + max, comparator);
-
-			lastIntervalStart += max;
-			listNotExhausted = messageList.size() == max;
-
-			for (MBMessage message : messageList) {
-				if (messages.size() >= max) {
-					break;
-				}
-
-				if (!_messageModelResourcePermission.contains(
-						getPermissionChecker(), message, ActionKeys.VIEW)) {
-
-					continue;
-				}
-
-				messages.add(message);
-			}
-		}
+		List<MBMessage> messages = _getRSSMessages(
+			max,
+			(start, end) -> _getGroupMessages(
+				groupId, userId, status, start, end,
+				MessageCreateDateComparator.getInstance(false)));
 
 		return _exportToRSS(
 			name, description, type, version, displayStyle, feedURL, entryURL,
@@ -867,11 +775,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			long messageId, String fileName)
 		throws PortalException {
 
-		MBMessage message = mbMessagePersistence.findByPrimaryKey(messageId);
-
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(),
-			message.getGroupId(), message.getCategoryId(), ActionKeys.ADD_FILE);
+		_messageModelResourcePermission.check(
+			getPermissionChecker(), messageId, ActionKeys.UPDATE);
 
 		mbMessageLocalService.restoreMessageAttachmentFromTrash(
 			getUserId(), messageId, fileName);
@@ -978,6 +883,25 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		return mbMessageLocalService.updateMessage(
 			getGuestOrUserId(), messageId, subject, body, inputStreamOVPs,
 			priority, allowPingbacks, serviceContext);
+	}
+
+	private void _checkCategoryPermission(
+			String actionId, long categoryId, long groupId)
+		throws PortalException {
+
+		if (categoryId != MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
+			MBCategory category = _mbCategoryPersistence.findByPrimaryKey(
+				categoryId);
+
+			if (category.getGroupId() != groupId) {
+				throw new NoSuchCategoryException(
+					"{categoryId=" + categoryId + "}");
+			}
+		}
+
+		ModelResourcePermissionUtil.check(
+			_categoryModelResourcePermission, getPermissionChecker(), groupId,
+			categoryId, actionId);
 	}
 
 	private void _checkPermissionAndRestrictQueryDefinition(
@@ -1114,6 +1038,84 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		syndFeed.setUri(feedURL);
 
 		return _rssExporter.export(syndFeed);
+	}
+
+	private List<MBMessage> _getCategoryMessages(
+		long groupId, long categoryId, int status, int start, int end,
+		OrderByComparator<MBMessage> orderByComparator) {
+
+		if (status == WorkflowConstants.STATUS_ANY) {
+			return mbMessagePersistence.filterFindByG_C(
+				groupId, categoryId, start, end, orderByComparator);
+		}
+
+		return mbMessagePersistence.filterFindByG_C_S(
+			groupId, categoryId, status, start, end, orderByComparator);
+	}
+
+	private List<MBMessage> _getGroupMessages(
+		long groupId, int status, int start, int end,
+		OrderByComparator<MBMessage> orderByComparator) {
+
+		if (status == WorkflowConstants.STATUS_ANY) {
+			return mbMessagePersistence.filterFindByGroupId(
+				groupId, start, end, orderByComparator);
+		}
+
+		return mbMessagePersistence.filterFindByG_S(
+			groupId, status, start, end, orderByComparator);
+	}
+
+	private List<MBMessage> _getGroupMessages(
+		long groupId, long userId, int status, int start, int end,
+		OrderByComparator<MBMessage> orderByComparator) {
+
+		if (status == WorkflowConstants.STATUS_ANY) {
+			return mbMessagePersistence.filterFindByG_U(
+				groupId, userId, start, end, orderByComparator);
+		}
+
+		return mbMessagePersistence.filterFindByG_U_S(
+			groupId, userId, status, start, end, orderByComparator);
+	}
+
+	private List<MBMessage> _getRSSMessages(
+			int max, BiFunction<Integer, Integer, List<MBMessage>> biFunction)
+		throws PortalException {
+
+		List<MBMessage> messages = new ArrayList<>();
+
+		max = Math.min(max, SearchContainer.MAX_DELTA);
+
+		int start = 0;
+
+		while ((messages.size() < max) && (start < SearchContainer.MAX_DELTA)) {
+			int end = Math.min(start + max, SearchContainer.MAX_DELTA);
+
+			List<MBMessage> pageMessages = biFunction.apply(start, end);
+
+			for (MBMessage message : pageMessages) {
+				if (messages.size() >= max) {
+					break;
+				}
+
+				if (!_messageModelResourcePermission.contains(
+						getPermissionChecker(), message, ActionKeys.VIEW)) {
+
+					continue;
+				}
+
+				messages.add(message);
+			}
+
+			if (pageMessages.size() < (end - start)) {
+				break;
+			}
+
+			start = end;
+		}
+
+		return messages;
 	}
 
 	@Reference(

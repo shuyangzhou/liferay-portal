@@ -8,6 +8,7 @@ package com.liferay.client.extension.type.internal;
 import com.liferay.client.extension.constants.ClientExtensionEntryConstants;
 import com.liferay.client.extension.type.GlobalJSCET;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Date;
 import java.util.Properties;
@@ -46,7 +47,13 @@ public class GlobalJSCETImpl extends BaseCETImpl implements GlobalJSCET {
 
 	@Override
 	public String getScriptLocation() {
-		return getString("scriptLocation");
+		String scriptLocation = getString("scriptLocation");
+
+		if (Validator.isNull(scriptLocation)) {
+			return "head";
+		}
+
+		return scriptLocation;
 	}
 
 	@Override

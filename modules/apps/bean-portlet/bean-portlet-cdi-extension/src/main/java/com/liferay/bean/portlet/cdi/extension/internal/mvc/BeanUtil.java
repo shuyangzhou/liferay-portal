@@ -9,6 +9,8 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
+import jakarta.annotation.Priority;
+
 import jakarta.enterprise.inject.spi.Bean;
 import jakarta.enterprise.inject.spi.BeanManager;
 
@@ -82,6 +84,16 @@ public class BeanUtil {
 		}
 
 		return null;
+	}
+
+	public static Priority getPriority(Object beanInstance) {
+		Class<?> clazz = beanInstance.getClass();
+
+		while (clazz.isSynthetic()) {
+			clazz = clazz.getSuperclass();
+		}
+
+		return clazz.getAnnotation(Priority.class);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(BeanUtil.class);

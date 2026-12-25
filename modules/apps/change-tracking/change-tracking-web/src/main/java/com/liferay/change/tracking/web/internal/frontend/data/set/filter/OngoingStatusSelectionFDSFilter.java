@@ -50,6 +50,8 @@ public class OngoingStatusSelectionFDSFilter extends BaseSelectionFDSFilter {
 			new SelectionFDSFilterItem(
 				"in-progress", WorkflowConstants.STATUS_DRAFT),
 			new SelectionFDSFilterItem(
+				"out-of-date", WorkflowConstants.STATUS_EXPIRED),
+			new SelectionFDSFilterItem(
 				"pending-approval", WorkflowConstants.STATUS_INCOMPLETE));
 	}
 

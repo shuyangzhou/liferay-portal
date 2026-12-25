@@ -56,6 +56,8 @@ public class EditCPInstanceUnitOfMeasureMVCRenderCommand
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				cpInstanceUnitOfMeasureDisplayContext);
+
+			_actionHelper.getCPInstanceUnitOfMeasure(renderRequest);
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchCPInstanceUnitOfMeasureException ||

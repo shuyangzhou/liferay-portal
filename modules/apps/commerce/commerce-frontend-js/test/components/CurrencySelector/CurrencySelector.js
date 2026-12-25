@@ -225,6 +225,19 @@ describe('CurrencySelector', () => {
 			});
 		});
 
+		it('shows the first active currency when the current one is not offered', async () => {
+			jest.spyOn(
+				CurrencySelectorUtils,
+				'retrieveCommerceCurrency'
+			).mockImplementation(() => 'EUR');
+
+			const {getByText} = render(<CurrencySelector {...BASE_PROPS} />);
+
+			await waitFor(() => {
+				expect(getByText('$ USD')).toBeInTheDocument();
+			});
+		});
+
 		it('stores as a cookie the default selected currency code if not present', async () => {
 			jest.spyOn(
 				CurrencySelectorUtils,

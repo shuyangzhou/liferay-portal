@@ -129,7 +129,7 @@ public class EditCommerceTierPriceEntryMVCActionCommand
 					actionRequest, commerceTierPriceEntryId);
 
 				if (cmd.equals(Constants.ADD)) {
-					redirect = ParamUtil.getString(actionRequest, redirect);
+					redirect = ParamUtil.getString(actionRequest, "redirect");
 				}
 
 				sendRedirect(actionRequest, actionResponse, redirect);

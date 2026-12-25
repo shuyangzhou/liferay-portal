@@ -11,6 +11,12 @@
 EditClientExtensionEntryDisplayContext<CommerceCheckoutStepCET> editClientExtensionEntryDisplayContext = (EditClientExtensionEntryDisplayContext)renderRequest.getAttribute(ClientExtensionAdminWebKeys.EDIT_CLIENT_EXTENSION_ENTRY_DISPLAY_CONTEXT);
 
 CommerceCheckoutStepCET commerceCheckoutStepCET = editClientExtensionEntryDisplayContext.getCET();
+
+UnicodeProperties typeSettingsUnicodeProperties = UnicodePropertiesBuilder.create(
+	true
+).fastLoad(
+	commerceCheckoutStepCET.getTypeSettings()
+).build();
 %>
 
 <aui:input label="active" name="active" type="checkbox" value="<%= commerceCheckoutStepCET.getActive() %>" />
@@ -19,7 +25,7 @@ CommerceCheckoutStepCET commerceCheckoutStepCET = editClientExtensionEntryDispla
 
 <aui:input label="checkout-step-name" name="checkoutStepName" required="<%= true %>" type="text" value="<%= commerceCheckoutStepCET.getCheckoutStepName() %>" />
 
-<aui:input label="checkout-step-order" name="checkoutStepOrder" required="<%= true %>" type="text" value="<%= commerceCheckoutStepCET.getCheckoutStepOrder() %>" />
+<aui:input label="checkout-step-order" name="checkoutStepOrder" required="<%= true %>" type="text" value='<%= typeSettingsUnicodeProperties.getProperty("checkoutStepOrder") %>' />
 
 <c:if test='<%= FeatureFlagManagerUtil.isEnabled(themeDisplay.getCompanyId(), "LPD-69290") %>'>
 	<aui:input label="continue-after-payment" name="continueAfterPayment" type="checkbox" value="<%= commerceCheckoutStepCET.getContinueAfterPayment() %>" />

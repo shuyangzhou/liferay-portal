@@ -9,6 +9,7 @@
 
 <liferay-ui:error-header />
 
+<liferay-ui:error exception="<%= DuplicateCommercePaymentEntryExternalReferenceCodeException.class %>" message="please-enter-a-unique-external-reference-code" />
 <liferay-ui:error exception="<%= NoSuchPaymentEntryException.class %>" message="the-payment-entry-could-not-be-found" />
 
 <liferay-ui:error-principal />

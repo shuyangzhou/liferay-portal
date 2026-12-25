@@ -300,7 +300,7 @@ public class CommerceDiscountLocalServiceImpl
 		_validate(
 			0, serviceContext.getCompanyId(), title, target, useCouponCode,
 			couponCode, maximumDiscountAmount, level1, level2, level3, level4,
-			limitationType);
+			limitationType, null);
 
 		Date date = new Date();
 
@@ -1075,7 +1075,8 @@ public class CommerceDiscountLocalServiceImpl
 		_validate(
 			commerceDiscountId, serviceContext.getCompanyId(), title, target,
 			useCouponCode, couponCode, maximumDiscountAmount, level1, level2,
-			level3, level4, limitationType);
+			level3, level4, limitationType,
+			commerceDiscount.getLimitationType());
 
 		Date date = new Date();
 
@@ -1162,7 +1163,8 @@ public class CommerceDiscountLocalServiceImpl
 		_validate(
 			commerceDiscountId, serviceContext.getCompanyId(), title, target,
 			useCouponCode, couponCode, maximumDiscountAmount, level1, level2,
-			level3, level4, limitationType);
+			level3, level4, limitationType,
+			commerceDiscount.getLimitationType());
 
 		Date date = new Date();
 
@@ -1733,7 +1735,8 @@ public class CommerceDiscountLocalServiceImpl
 			long commerceDiscountId, long companyId, String title,
 			String target, boolean useCouponCode, String couponCode,
 			BigDecimal maxDiscountAmount, BigDecimal level1, BigDecimal level2,
-			BigDecimal level3, BigDecimal level4, String limitationType)
+			BigDecimal level3, BigDecimal level4, String limitationType,
+			String oldLimitationType)
 		throws PortalException {
 
 		if (Validator.isNull(title)) {
@@ -1766,7 +1769,11 @@ public class CommerceDiscountLocalServiceImpl
 			}
 		}
 
-		if (Validator.isNull(limitationType)) {
+		if (Validator.isNull(limitationType) ||
+			(!ArrayUtil.contains(
+				CommerceDiscountConstants.LIMITATION_TYPES, limitationType) &&
+			 !limitationType.equals(oldLimitationType))) {
+
 			throw new CommerceDiscountLimitationTypeException();
 		}
 

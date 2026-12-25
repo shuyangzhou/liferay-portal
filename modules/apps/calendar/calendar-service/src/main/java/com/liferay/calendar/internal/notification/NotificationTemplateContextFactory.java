@@ -43,6 +43,7 @@ import java.io.Serializable;
 
 import java.text.Format;
 
+import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
@@ -84,11 +85,6 @@ public class NotificationTemplateContextFactory {
 
 		// Attributes
 
-		Format userDateTimeFormat = _getUserDateTimeFormat(
-			calendarBooking, user);
-
-		String userTimezoneDisplayName = _getUserTimezoneDisplayName(user);
-
 		Map<String, Serializable> attributes =
 			HashMapBuilder.<String, Serializable>put(
 				"calendarBookingId", calendarBooking.getCalendarBookingId()
@@ -96,9 +92,8 @@ public class NotificationTemplateContextFactory {
 				"calendarName", calendar.getName(user.getLocale(), true)
 			).put(
 				"endTime",
-				StringBundler.concat(
-					userDateTimeFormat.format(calendarBooking.getEndTime()),
-					StringPool.SPACE, userTimezoneDisplayName)
+				_getUserDateTime(
+					calendarBooking, calendarBooking.getEndTime(), user)
 			).put(
 				"icsFile",
 				() -> {
@@ -150,9 +145,8 @@ public class NotificationTemplateContextFactory {
 				}
 			).put(
 				"startTime",
-				StringBundler.concat(
-					userDateTimeFormat.format(calendarBooking.getStartTime()),
-					StringPool.SPACE, userTimezoneDisplayName)
+				_getUserDateTime(
+					calendarBooking, calendarBooking.getStartTime(), user)
 			).put(
 				"title", calendarBooking.getTitle(user.getLocale(), true)
 			).put(
@@ -192,17 +186,9 @@ public class NotificationTemplateContextFactory {
 			long instanceStartTime = (long)serviceContext.getAttribute(
 				"instanceStartTime");
 
-			Format userDateTimeFormat = _getUserDateTimeFormat(
-				calendarBooking, user);
-
-			String userTimezoneDisplayName = _getUserTimezoneDisplayName(user);
-
-			String instanceStartTimeFormatted =
-				userDateTimeFormat.format(instanceStartTime) +
-					StringPool.SPACE + userTimezoneDisplayName;
-
 			notificationTemplateContext.setAttribute(
-				"instanceStartTime", instanceStartTimeFormatted);
+				"instanceStartTime",
+				_getUserDateTime(calendarBooking, instanceStartTime, user));
 		}
 
 		return notificationTemplateContext;
@@ -298,24 +284,27 @@ public class NotificationTemplateContextFactory {
 		return company.getPortalURL(groupId);
 	}
 
-	private static Format _getUserDateTimeFormat(
-		CalendarBooking calendarBooking, User user) {
+	private static String _getUserDateTime(
+		CalendarBooking calendarBooking, long dateTime, User user) {
 
-		TimeZone userTimeZone = user.getTimeZone();
+		if (calendarBooking.isAllDay()) {
+			Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(
+				user.getLocale(), TimeZone.getTimeZone(StringPool.UTC));
 
-		if ((calendarBooking != null) && calendarBooking.isAllDay()) {
-			userTimeZone = TimeZone.getTimeZone(StringPool.UTC);
+			return dateTimeFormat.format(dateTime);
 		}
 
-		return FastDateFormatFactoryUtil.getDateTime(
-			user.getLocale(), userTimeZone);
-	}
-
-	private static String _getUserTimezoneDisplayName(User user) {
 		TimeZone userTimeZone = user.getTimeZone();
 
-		return userTimeZone.getDisplayName(
-			false, TimeZone.SHORT, user.getLocale());
+		Format userDateTimeFormat = FastDateFormatFactoryUtil.getDateTime(
+			user.getLocale(), userTimeZone);
+
+		String userTimezoneDisplayName = userTimeZone.getDisplayName(
+			userTimeZone.inDaylightTime(new Date(dateTime)), TimeZone.SHORT,
+			user.getLocale());
+
+		return userDateTimeFormat.format(dateTime) + StringPool.SPACE +
+			userTimezoneDisplayName;
 	}
 
 	private static final Snapshot<CalendarBookingLocalService>

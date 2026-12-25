@@ -65,6 +65,8 @@ public class EditCPConfigurationEntryMVCRenderCommand
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				cpConfigurationListDisplayContext);
+
+			cpConfigurationListDisplayContext.getCPConfigurationEntry();
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchCPConfigurationEntryException ||

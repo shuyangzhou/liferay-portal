@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -49,10 +50,23 @@ public class SaveSiteConfigurationMVCActionCommand
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
-		if (!permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			SessionErrors.add(actionRequest, PrincipalException.class);
 
 			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+
+			return;
+		}
+
+		ClickToChatConfiguration clickToChatConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				ClickToChatConfiguration.class, themeDisplay.getCompanyId());
+
+		String siteSettingsStrategy =
+			clickToChatConfiguration.siteSettingsStrategy();
+
+		if (Validator.isNull(siteSettingsStrategy) ||
+			siteSettingsStrategy.equals("always-inherit")) {
 
 			return;
 		}
@@ -80,9 +94,6 @@ public class SaveSiteConfigurationMVCActionCommand
 			).put(
 				"hideInControlPanel",
 				ParamUtil.getBoolean(actionRequest, "hideInControlPanel")
-			).put(
-				"siteSettingsStrategy",
-				ParamUtil.getBoolean(actionRequest, "siteSettingsStrategy")
 			).build());
 	}
 

@@ -17,7 +17,7 @@ import {
 import {isCtrlOrMeta} from '@liferay/layout-js-components-web';
 import classNames from 'classnames';
 import {openToast, useSessionState} from 'frontend-js-components-web';
-import {sessionStorage, sub} from 'frontend-js-web';
+import {escapeHTML, sessionStorage, sub} from 'frontend-js-web';
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 import {flushSync} from 'react-dom';
 
@@ -59,6 +59,7 @@ export default function ContentEditorToolbar({
 	externalReferenceCode,
 	getPreviewDataURL,
 	groupId,
+	hasUpdatePermission = true,
 	hasWorkflow,
 	headerTitle,
 	isNew,
@@ -73,6 +74,7 @@ export default function ContentEditorToolbar({
 	externalReferenceCode?: string;
 	getPreviewDataURL: string;
 	groupId: number;
+	hasUpdatePermission?: boolean;
 	hasWorkflow: boolean;
 	headerTitle: string;
 	isNew: boolean;
@@ -188,6 +190,7 @@ export default function ContentEditorToolbar({
 
 			const handlePublishShortcut = (event: KeyboardEvent) => {
 				if (
+					hasUpdatePermission &&
 					event.altKey &&
 					event.key === 'Enter' &&
 					isCtrlOrMeta(event)
@@ -203,7 +206,7 @@ export default function ContentEditorToolbar({
 			return () =>
 				window.removeEventListener('keydown', handlePublishShortcut);
 		}
-	}, [getForm, handlePublishClick]);
+	}, [getForm, handlePublishClick, hasUpdatePermission]);
 
 	useEffect(() => {
 		const closePreview = () => {
@@ -367,6 +370,7 @@ export default function ContentEditorToolbar({
 			<Toolbar.Item>
 				<ClayButton
 					className="d-md-flex d-none"
+					disabled={!hasUpdatePermission}
 					displayType="secondary"
 					form={formId}
 					name="status"
@@ -381,6 +385,7 @@ export default function ContentEditorToolbar({
 				<ClayButtonWithIcon
 					aria-label={Liferay.Language.get('save-as-draft')}
 					className="d-md-none"
+					disabled={!hasUpdatePermission}
 					displayType="secondary"
 					size="sm"
 					symbol="disk"
@@ -394,6 +399,7 @@ export default function ContentEditorToolbar({
 						aria-labelledby={submitLabelId}
 						data-title={submitTitle}
 						data-title-set-as-html
+						disabled={!hasUpdatePermission}
 						form={formId}
 						onClick={(event) => {
 							handlePublishClick();
@@ -432,6 +438,7 @@ export default function ContentEditorToolbar({
 						trigger={
 							<ClayButtonWithIcon
 								aria-label={optionsTitle}
+								disabled={!hasUpdatePermission}
 								size="sm"
 								symbol="caret-bottom"
 								title={optionsTitle}
@@ -488,7 +495,7 @@ function getSubmitTitle(title: string) {
 
 	return `
 		<span class="d-block">
-			${title}
+			${escapeHTML(title)}
 		</span>
 		<kbd class="c-kbd c-kbd-dark mt-1">
 			<kbd class="c-kbd">${isMac ? '⌘' : 'Ctrl'}</kbd>

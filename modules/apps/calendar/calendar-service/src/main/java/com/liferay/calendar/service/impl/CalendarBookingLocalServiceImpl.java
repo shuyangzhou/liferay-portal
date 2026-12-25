@@ -154,9 +154,7 @@ public class CalendarBookingLocalServiceImpl
 		for (Map.Entry<Locale, String> entry : descriptionMap.entrySet()) {
 			String description = null;
 
-			if (FeatureFlagManagerUtil.isEnabled(
-					calendar.getCompanyId(), "LPD-11235") &&
-				!FeatureFlagManagerUtil.isEnabled(
+			if (!FeatureFlagManagerUtil.isEnabled(
 					calendar.getCompanyId(), "LPD-31212")) {
 
 				description = SanitizerUtil.sanitize(
@@ -1142,9 +1140,7 @@ public class CalendarBookingLocalServiceImpl
 		for (Map.Entry<Locale, String> entry : descriptionMap.entrySet()) {
 			String description = null;
 
-			if (FeatureFlagManagerUtil.isEnabled(
-					calendar.getCompanyId(), "LPD-11235") &&
-				!FeatureFlagManagerUtil.isEnabled(
+			if (!FeatureFlagManagerUtil.isEnabled(
 					calendar.getCompanyId(), "LPD-31212")) {
 
 				description = SanitizerUtil.sanitize(
@@ -2686,12 +2682,21 @@ public class CalendarBookingLocalServiceImpl
 			return;
 		}
 
-		Recurrence recurrenceObj = RecurrenceSerializer.deserialize(
-			recurrence, startTimeJCalendar.getTimeZone());
+		Recurrence recurrenceObj = null;
 
-		if ((recurrenceObj.getUntilJCalendar() != null) &&
-			JCalendarUtil.isLaterDay(
-				startTimeJCalendar, recurrenceObj.getUntilJCalendar())) {
+		try {
+			recurrenceObj = RecurrenceSerializer.deserialize(
+				recurrence, startTimeJCalendar.getTimeZone());
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			throw new CalendarBookingRecurrenceException(
+				illegalArgumentException);
+		}
+
+		if ((recurrenceObj == null) ||
+			((recurrenceObj.getUntilJCalendar() != null) &&
+			 JCalendarUtil.isLaterDay(
+				 startTimeJCalendar, recurrenceObj.getUntilJCalendar()))) {
 
 			throw new CalendarBookingRecurrenceException();
 		}

@@ -28,10 +28,18 @@ public class CTRemoteEntityModel implements EntityModel {
 				"dateModified",
 				locale -> Field.getSortableFieldName(Field.MODIFIED_DATE),
 				locale -> Field.MODIFIED_DATE),
-			new StringEntityField("description", locale -> Field.DESCRIPTION),
+			new StringEntityField(
+				"description",
+				locale -> Field.getSortableFieldName("description_String"),
+				locale -> Field.DESCRIPTION),
 			new StringEntityField("name", locale -> Field.NAME),
-			new StringEntityField("ownerName", locale -> Field.USER_NAME),
-			new StringEntityField("url", locale -> Field.URL));
+			new StringEntityField(
+				"ownerName",
+				locale -> Field.getSortableFieldName("userName_String"),
+				locale -> Field.USER_NAME),
+			new StringEntityField(
+				"url", locale -> Field.getSortableFieldName("url_String"),
+				locale -> Field.URL));
 	}
 
 	@Override

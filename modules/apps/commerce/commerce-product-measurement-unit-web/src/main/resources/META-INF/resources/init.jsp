@@ -16,6 +16,7 @@ taglib uri="http://liferay.com/tld/theme" prefix="liferay-theme" %><%@
 taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 
 <%@ page import="com.liferay.commerce.product.exception.DuplicateCPMeasurementUnitKeyException" %><%@
+page import="com.liferay.commerce.product.exception.NoSuchCPMeasurementUnitException" %><%@
 page import="com.liferay.commerce.product.measurement.unit.web.internal.display.context.CPMeasurementUnitsDisplayContext" %><%@
 page import="com.liferay.commerce.product.measurement.unit.web.internal.display.context.CPMeasurementUnitsManagementToolbarDisplayContext" %><%@
 page import="com.liferay.commerce.product.model.CPMeasurementUnit" %><%@

@@ -72,6 +72,10 @@ public class CommerceOrderTypeDisplayContext {
 	}
 
 	public CommerceOrderType getCommerceOrderType() throws PortalException {
+		if (_commerceOrderType != null) {
+			return _commerceOrderType;
+		}
+
 		long commerceOrderTypeId = ParamUtil.getLong(
 			commerceOrderRequestHelper.getRequest(), "commerceOrderTypeId");
 
@@ -79,8 +83,10 @@ public class CommerceOrderTypeDisplayContext {
 			return null;
 		}
 
-		return _commerceOrderTypeService.fetchCommerceOrderType(
+		_commerceOrderType = _commerceOrderTypeService.fetchCommerceOrderType(
 			commerceOrderTypeId);
+
+		return _commerceOrderType;
 	}
 
 	public List<FDSActionDropdownItem>
@@ -303,6 +309,7 @@ public class CommerceOrderTypeDisplayContext {
 		).buildString();
 	}
 
+	private CommerceOrderType _commerceOrderType;
 	private final ModelResourcePermission<CommerceOrderType>
 		_commerceOrderTypeModelResourcePermission;
 	private final CommerceOrderTypeService _commerceOrderTypeService;

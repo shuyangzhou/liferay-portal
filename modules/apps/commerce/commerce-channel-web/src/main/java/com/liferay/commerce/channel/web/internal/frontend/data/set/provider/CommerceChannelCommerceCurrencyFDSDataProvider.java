@@ -14,10 +14,14 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,14 +47,49 @@ public class CommerceChannelCommerceCurrencyFDSDataProvider
 			HttpServletRequest httpServletRequest, Sort sort)
 		throws PortalException {
 
+		String keywords = fdsKeywords.getKeywords();
+
+		if (Validator.isNull(keywords)) {
+			return _getChannelCurrencies(
+				httpServletRequest, fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition());
+		}
+
+		return ListUtil.subList(
+			_getChannelCurrencies(httpServletRequest, keywords),
+			fdsPagination.getStartPosition(), fdsPagination.getEndPosition());
+	}
+
+	@Override
+	public int getItemsCount(
+			FDSKeywords fdsKeywords, HttpServletRequest httpServletRequest)
+		throws PortalException {
+
+		String keywords = fdsKeywords.getKeywords();
+
+		if (Validator.isNull(keywords)) {
+			return _commerceChannelRelService.
+				getCommerceCurrencyCommerceChannelRelsCount(
+					ParamUtil.getLong(httpServletRequest, "commerceChannelId"),
+					null);
+		}
+
+		List<ChannelCurrency> channelCurrencies = _getChannelCurrencies(
+			httpServletRequest, keywords);
+
+		return channelCurrencies.size();
+	}
+
+	private List<ChannelCurrency> _getChannelCurrencies(
+			HttpServletRequest httpServletRequest, int start, int end)
+		throws PortalException {
+
 		long commerceChannelId = ParamUtil.getLong(
 			httpServletRequest, "commerceChannelId");
 
 		return TransformUtil.transform(
 			_commerceChannelRelService.getCommerceCurrencyCommerceChannelRels(
-				commerceChannelId, fdsKeywords.getKeywords(),
-				fdsPagination.getStartPosition(),
-				fdsPagination.getEndPosition()),
+				commerceChannelId, null, start, end),
 			commerceChannelRel -> {
 				CommerceCurrency commerceCurrency =
 					_commerceCurrencyService.getCommerceCurrency(
@@ -74,17 +113,20 @@ public class CommerceChannelCommerceCurrencyFDSDataProvider
 			});
 	}
 
-	@Override
-	public int getItemsCount(
-			FDSKeywords fdsKeywords, HttpServletRequest httpServletRequest)
+	private List<ChannelCurrency> _getChannelCurrencies(
+			HttpServletRequest httpServletRequest, String keywords)
 		throws PortalException {
 
-		long commerceChannelId = ParamUtil.getLong(
-			httpServletRequest, "commerceChannelId");
+		String lowerCaseKeywords = StringUtil.toLowerCase(keywords);
 
-		return _commerceChannelRelService.
-			getCommerceCurrencyCommerceChannelRelsCount(
-				commerceChannelId, fdsKeywords.getKeywords());
+		return ListUtil.filter(
+			_getChannelCurrencies(
+				httpServletRequest, QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+			channelCurrency -> {
+				String name = StringUtil.toLowerCase(channelCurrency.getName());
+
+				return name.contains(lowerCaseKeywords);
+			});
 	}
 
 	@Reference

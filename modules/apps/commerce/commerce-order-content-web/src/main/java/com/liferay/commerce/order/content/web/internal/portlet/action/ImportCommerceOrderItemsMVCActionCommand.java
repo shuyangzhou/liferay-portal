@@ -88,12 +88,16 @@ public class ImportCommerceOrderItemsMVCActionCommand
 
 		IndexStatusManagerThreadLocal.setIndexReadOnly(true);
 
+		boolean manuallyAdjusted = false;
+
 		try {
 			if (cmd.equals(Constants.IMPORT)) {
 				commerceOrder.setManuallyAdjusted(true);
 
 				commerceOrder = _commerceOrderService.updateCommerceOrder(
 					commerceOrder);
+
+				manuallyAdjusted = true;
 
 				_importRows(
 					actionRequest, commerceOrder, commerceOrderImporterTypeKey,
@@ -106,20 +110,12 @@ public class ImportCommerceOrderItemsMVCActionCommand
 		catch (Exception exception) {
 			if (exception instanceof CommerceOrderImporterTypeException ||
 				exception instanceof NoSuchCPInstanceException ||
+				exception instanceof NoSuchOrderException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(
 					actionRequest, CommerceOrderImporterTypeException.class,
 					commerceOrderImporterTypeKey);
-
-				sendRedirect(
-					actionRequest, actionResponse,
-					_getOrderDetailRedirect(commerceOrderId, actionRequest));
-			}
-			else if (exception instanceof NoSuchOrderException) {
-				SessionErrors.add(actionRequest, exception.getClass());
-
-				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
 				throw exception;
@@ -128,14 +124,16 @@ public class ImportCommerceOrderItemsMVCActionCommand
 		finally {
 			IndexStatusManagerThreadLocal.setIndexReadOnly(indexReadOnly);
 
-			commerceOrder.setManuallyAdjusted(false);
+			if (manuallyAdjusted) {
+				commerceOrder.setManuallyAdjusted(false);
 
-			_commerceOrderService.updateCommerceOrder(commerceOrder);
+				_commerceOrderService.updateCommerceOrder(commerceOrder);
 
-			_commerceOrderService.recalculatePrice(
-				commerceOrderId,
-				(CommerceContext)actionRequest.getAttribute(
-					CommerceWebKeys.COMMERCE_CONTEXT));
+				_commerceOrderService.recalculatePrice(
+					commerceOrderId,
+					(CommerceContext)actionRequest.getAttribute(
+						CommerceWebKeys.COMMERCE_CONTEXT));
+			}
 		}
 
 		hideDefaultErrorMessage(actionRequest);
@@ -211,7 +209,7 @@ public class ImportCommerceOrderItemsMVCActionCommand
 
 			BigDecimal quantity = commerceOrderImporterItem.getQuantity();
 
-			if (BigDecimalUtil.lt(quantity, BigDecimal.ONE)) {
+			if (BigDecimalUtil.lte(quantity, BigDecimal.ZERO)) {
 				counts[1]++;
 
 				continue;

@@ -623,7 +623,10 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 				ddmStructure.getStructureId(), dataDefinition);
 		}
 
-		return postDataDefinitionByContentType(contentType, dataDefinition);
+		dataDefinition.setExternalReferenceCode(() -> externalReferenceCode);
+
+		return postSiteDataDefinitionByContentType(
+			siteId, contentType, dataDefinition);
 	}
 
 	@Override
@@ -1990,7 +1993,9 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 		return DataDefinitionUtil.toDataDefinition(
 			_ddmFormFieldTypeServicesRegistry,
 			_ddmStructureLocalService.updateStructure(
-				dataDefinition.getExternalReferenceCode(),
+				GetterUtil.getString(
+					dataDefinition.getExternalReferenceCode(),
+					ddmStructure.getExternalReferenceCode()),
 				PrincipalThreadLocal.getUserId(), dataDefinitionId,
 				GetterUtil.getLong(
 					dataDefinition.getSiteId(), ddmStructure.getGroupId()),

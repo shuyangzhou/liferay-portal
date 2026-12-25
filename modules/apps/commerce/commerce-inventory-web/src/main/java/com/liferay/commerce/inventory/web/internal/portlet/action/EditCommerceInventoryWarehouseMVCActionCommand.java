@@ -85,6 +85,8 @@ public class EditCommerceInventoryWarehouseMVCActionCommand
 			}
 			else {
 				_log.error(exception);
+
+				SessionErrors.add(actionRequest, exception.getClass());
 			}
 		}
 	}

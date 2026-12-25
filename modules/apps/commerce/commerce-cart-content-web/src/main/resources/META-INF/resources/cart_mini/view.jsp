@@ -207,7 +207,7 @@ request.setAttribute("view.jsp-portletURL", portletURL);
 			/>
 		</liferay-ui:search-container>
 
-		<c:if test="<%= commerceCartContentMiniDisplayContext.getCommerceOrderItemsQuantity() > commerceOrderItemSearchContainer.getDelta() %>">
+		<c:if test="<%= commerceOrderItemSearchContainer.getTotal() > commerceOrderItemSearchContainer.getDelta() %>">
 			<ul class="commerce-order-items-header">
 				<li class="autofit-row">
 					<c:if test="<%= commerceCartContentMiniDisplayContext.hasPermission(ActionKeys.VIEW) %>">

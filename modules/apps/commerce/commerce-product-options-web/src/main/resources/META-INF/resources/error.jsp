@@ -13,5 +13,6 @@
 <liferay-ui:error exception="<%= NoSuchCPOptionCategoryException.class %>" message="the-specification-group-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPOptionException.class %>" message="the-option-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPOptionValueException.class %>" message="the-option-value-could-not-be-found" />
+<liferay-ui:error exception="<%= NoSuchCPSpecificationOptionException.class %>" message="the-specification-could-not-be-found" />
 
 <liferay-ui:error-principal />

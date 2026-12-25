@@ -38,7 +38,8 @@ public class CTProcessModelDocumentContributor
 			ctProcess.getCtCollectionId());
 
 		if (ctCollection != null) {
-			document.addText(Field.DESCRIPTION, ctCollection.getDescription());
+			document.addTextSortable(
+				Field.DESCRIPTION, ctCollection.getDescription());
 			document.addText(Field.NAME, ctCollection.getName());
 		}
 
@@ -47,7 +48,8 @@ public class CTProcessModelDocumentContributor
 				ctProcess.getBackgroundTaskId());
 
 		if (backgroundTask != null) {
-			document.addKeyword(Field.STATUS, backgroundTask.getStatus());
+			document.addNumberSortable(
+				Field.STATUS, backgroundTask.getStatus());
 		}
 
 		document.addKeyword(Field.TYPE, ctProcess.getType());
@@ -56,7 +58,7 @@ public class CTProcessModelDocumentContributor
 
 		if (user != null) {
 			document.addKeyword(Field.USER_ID, user.getUserId());
-			document.addText(Field.USER_NAME, user.getFullName());
+			document.addTextSortable(Field.USER_NAME, user.getFullName());
 		}
 		else {
 			document.addKeyword(Field.USER_ID, ctProcess.getUserId());

@@ -7,18 +7,17 @@ package com.liferay.commerce.tax.engine.remote.internal.frontend.taglib.servlet.
 
 import com.liferay.commerce.tax.engine.remote.internal.RemoteCommerceTaxEngine;
 import com.liferay.commerce.tax.engine.remote.internal.configuration.RemoteCommerceTaxConfiguration;
-import com.liferay.commerce.tax.engine.remote.internal.constants.RemoteCommerceTaxEngineConstants;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
+import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.ParameterMapSettingsLocator;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,11 +40,6 @@ public class RemoteCommerceTaxMethodConfigurationScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceTaxMethod> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceTaxMethod commerceTaxMethod) {
 		if (commerceTaxMethod == null) {
 			return false;
@@ -66,37 +60,38 @@ public class RemoteCommerceTaxMethodConfigurationScreenNavigationEntry
 			RemoteCommerceTaxConfiguration.class.getName(),
 			_getRemoteCommerceTaxConfiguration(httpServletRequest));
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/configuration.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/configuration.jsp",
+			_servletContext);
 	}
 
 	private RemoteCommerceTaxConfiguration _getRemoteCommerceTaxConfiguration(
 		HttpServletRequest httpServletRequest) {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		try {
+			CommerceTaxMethod commerceTaxMethod =
+				_commerceTaxMethodService.getCommerceTaxMethod(
+					ParamUtil.getLong(
+						httpServletRequest, "commerceTaxMethodId"));
+
 			return _configurationProvider.getConfiguration(
 				RemoteCommerceTaxConfiguration.class,
 				new ParameterMapSettingsLocator(
 					httpServletRequest.getParameterMap(),
 					new GroupServiceSettingsLocator(
-						themeDisplay.getScopeGroupId(),
-						RemoteCommerceTaxEngineConstants.SERVICE_NAME)));
+						commerceTaxMethod.getGroupId(),
+						RemoteCommerceTaxConfiguration.class.getName())));
 		}
-		catch (ConfigurationException configurationException) {
-			throw new SystemException(configurationException);
+		catch (PortalException portalException) {
+			throw new SystemException(portalException);
 		}
 	}
 
 	@Reference
-	private ConfigurationProvider _configurationProvider;
+	private CommerceTaxMethodService _commerceTaxMethodService;
 
 	@Reference
-	private JSPRenderer _jspRenderer;
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.tax.engine.remote)"

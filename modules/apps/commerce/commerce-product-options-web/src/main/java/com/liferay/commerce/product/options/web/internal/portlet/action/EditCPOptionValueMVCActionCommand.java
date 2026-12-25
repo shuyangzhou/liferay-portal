@@ -7,15 +7,16 @@ package com.liferay.commerce.product.options.web.internal.portlet.action;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.CPOptionValueKeyException;
+import com.liferay.commerce.product.exception.CPOptionValueNameException;
+import com.liferay.commerce.product.exception.NoSuchCPOptionValueException;
 import com.liferay.commerce.product.model.CPOptionValue;
 import com.liferay.commerce.product.service.CPOptionValueService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -97,7 +98,9 @@ public class EditCPOptionValueMVCActionCommand extends BaseMVCActionCommand {
 				cpOptionValueId, nameMap, priority, key, serviceContext);
 		}
 		catch (Exception exception) {
-			if (exception instanceof CPOptionValueKeyException) {
+			if (exception instanceof CPOptionValueKeyException ||
+				exception instanceof CPOptionValueNameException) {
+
 				hideDefaultErrorMessage(actionRequest);
 
 				SessionErrors.add(actionRequest, exception.getClass());
@@ -105,14 +108,18 @@ public class EditCPOptionValueMVCActionCommand extends BaseMVCActionCommand {
 				actionResponse.setRenderParameter(
 					"mvcRenderCommandName", "/cp_options/edit_cp_option_value");
 			}
+			else if (exception instanceof NoSuchCPOptionValueException ||
+					 exception instanceof PrincipalException) {
+
+				SessionErrors.add(actionRequest, exception.getClass());
+
+				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+			}
 			else {
-				_log.error(exception);
+				throw exception;
 			}
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCPOptionValueMVCActionCommand.class);
 
 	@Reference
 	private CPOptionValueService _cpOptionValueService;

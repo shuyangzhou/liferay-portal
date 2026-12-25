@@ -76,6 +76,8 @@ public class EditCommerceInventoryReplenishmentItemMVCActionCommand
 			}
 			else {
 				_log.error(exception);
+
+				SessionErrors.add(actionRequest, exception.getClass());
 			}
 		}
 	}

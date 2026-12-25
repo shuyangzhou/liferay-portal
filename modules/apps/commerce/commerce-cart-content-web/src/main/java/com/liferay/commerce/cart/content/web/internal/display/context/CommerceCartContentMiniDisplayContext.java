@@ -81,12 +81,9 @@ public class CommerceCartContentMiniDisplayContext
 			commerceCartContentRequestHelper.getRequest());
 	}
 
-	public int getCommerceOrderItemsQuantity() throws PortalException {
-		BigDecimal quantity =
-			_commerceOrderHttpHelper.getCommerceOrderItemsQuantity(
-				commerceCartContentRequestHelper.getRequest());
-
-		return quantity.intValue();
+	public BigDecimal getCommerceOrderItemsQuantity() throws PortalException {
+		return _commerceOrderHttpHelper.getCommerceOrderItemsQuantity(
+			commerceCartContentRequestHelper.getRequest());
 	}
 
 	@Override

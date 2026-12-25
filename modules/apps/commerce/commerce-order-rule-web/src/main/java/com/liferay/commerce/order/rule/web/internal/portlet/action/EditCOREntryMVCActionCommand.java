@@ -7,6 +7,8 @@ package com.liferay.commerce.order.rule.web.internal.portlet.action;
 
 import com.liferay.commerce.order.rule.constants.COREntryConstants;
 import com.liferay.commerce.order.rule.constants.COREntryPortletKeys;
+import com.liferay.commerce.order.rule.exception.COREntryDisplayDateException;
+import com.liferay.commerce.order.rule.exception.COREntryExpirationDateException;
 import com.liferay.commerce.order.rule.exception.NoSuchCOREntryException;
 import com.liferay.commerce.order.rule.model.COREntry;
 import com.liferay.commerce.order.rule.service.COREntryService;
@@ -57,7 +59,7 @@ public class EditCOREntryMVCActionCommand extends BaseMVCActionCommand {
 		try {
 			long corEntryId = ParamUtil.getLong(actionRequest, "corEntryId");
 
-			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
+			if (cmd.equals(Constants.UPDATE)) {
 				boolean active = ParamUtil.getBoolean(actionRequest, "active");
 				String description = ParamUtil.getString(
 					actionRequest, "description");
@@ -106,28 +108,13 @@ public class EditCOREntryMVCActionCommand extends BaseMVCActionCommand {
 					ServiceContextFactory.getInstance(
 						COREntry.class.getName(), actionRequest);
 
-				if (corEntryId <= 0) {
-					_corEntryService.addCOREntry(
-						ParamUtil.getString(
-							actionRequest, "externalReferenceCode"),
-						active, description, displayDateMonth, displayDateDay,
-						displayDateYear, displayDateHour, displayDateMinute,
-						expirationDateMonth, expirationDateDay,
-						expirationDateYear, expirationDateHour,
-						expirationDateMinute, neverExpire, name, priority,
-						ParamUtil.getString(actionRequest, "type"),
-						_getTypeSettings(actionRequest), serviceContext);
-				}
-				else {
-					_corEntryService.updateCOREntry(
-						corEntryId, active, description, displayDateMonth,
-						displayDateDay, displayDateYear, displayDateHour,
-						displayDateMinute, expirationDateMonth,
-						expirationDateDay, expirationDateYear,
-						expirationDateHour, expirationDateMinute, neverExpire,
-						name, priority, _getTypeSettings(actionRequest),
-						serviceContext);
-				}
+				_corEntryService.updateCOREntry(
+					corEntryId, active, description, displayDateMonth,
+					displayDateDay, displayDateYear, displayDateHour,
+					displayDateMinute, expirationDateMonth, expirationDateDay,
+					expirationDateYear, expirationDateHour,
+					expirationDateMinute, neverExpire, name, priority,
+					_getTypeSettings(actionRequest), serviceContext);
 			}
 			else if (cmd.equals("deleteProduct")) {
 				COREntry corEntry = _corEntryService.getCOREntry(corEntryId);
@@ -138,7 +125,19 @@ public class EditCOREntryMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 		catch (Throwable throwable) {
-			if (throwable instanceof NoSuchCOREntryException) {
+			if (throwable instanceof COREntryDisplayDateException ||
+				throwable instanceof COREntryExpirationDateException) {
+
+				hideDefaultErrorMessage(actionRequest);
+
+				SessionErrors.add(actionRequest, throwable.getClass());
+
+				String redirect = ParamUtil.getString(
+					actionRequest, "redirect");
+
+				sendRedirect(actionRequest, actionResponse, redirect);
+			}
+			else if (throwable instanceof NoSuchCOREntryException) {
 				SessionErrors.add(
 					actionRequest, throwable.getClass(), throwable);
 

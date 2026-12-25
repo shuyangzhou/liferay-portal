@@ -424,31 +424,25 @@ public class CommerceNotificationTest {
 		for (CommerceNotificationQueueEntry commerceNotificationQueueEntry :
 				commerceNotificationQueueEntries) {
 
-			Assert.assertTrue(
-				StringUtil.equalsIgnoreCase(
+			String emailAddresses = StringPool.BLANK;
+
+			if (StringUtil.equalsIgnoreCase(
 					commerceNotificationQueueEntry.getTo(),
-					user.getEmailAddress()) ||
-				StringUtil.equalsIgnoreCase(
-					commerceNotificationQueueEntry.getTo(),
-					"automatic1@liferay.com"));
-			Assert.assertTrue(
-				StringUtil.contains(
-					commerceNotificationQueueEntry.getCc(),
-					user.getEmailAddress()) &&
-				StringUtil.contains(
-					commerceNotificationQueueEntry.getCc(),
-					"automatic1@liferay.com") &&
-				!StringUtil.contains(
-					commerceNotificationQueueEntry.getCc(), "111"));
-			Assert.assertTrue(
-				StringUtil.contains(
-					commerceNotificationQueueEntry.getBcc(),
-					user.getEmailAddress()) &&
-				StringUtil.contains(
-					commerceNotificationQueueEntry.getBcc(),
-					"automatic1@liferay.com") &&
-				!StringUtil.contains(
-					commerceNotificationQueueEntry.getBcc(), "111"));
+					"automatic1@liferay.com")) {
+
+				emailAddresses =
+					"automatic1@liferay.com," + user.getEmailAddress();
+			}
+			else {
+				Assert.assertEquals(
+					user.getEmailAddress(),
+					commerceNotificationQueueEntry.getTo());
+			}
+
+			Assert.assertEquals(
+				emailAddresses, commerceNotificationQueueEntry.getBcc());
+			Assert.assertEquals(
+				emailAddresses, commerceNotificationQueueEntry.getCc());
 		}
 	}
 

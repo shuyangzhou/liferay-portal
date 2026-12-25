@@ -45,7 +45,7 @@ public class CPDefinitionModelSearchConfigurator
 
 	@Override
 	public String[] getDefaultSelectedLocalizedFieldNames() {
-		return new String[] {Field.NAME};
+		return new String[] {Field.DESCRIPTION, Field.NAME};
 	}
 
 	@Override

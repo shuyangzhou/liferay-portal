@@ -349,6 +349,9 @@ public class CommercePaymentMethodGroupRelLocalServiceImpl
 			imageFile = null;
 		}
 
+		_validate(
+			nameMap, commercePaymentMethodGroupRel.getPaymentIntegrationKey());
+
 		commercePaymentMethodGroupRel.setNameMap(nameMap);
 		commercePaymentMethodGroupRel.setDescriptionMap(descriptionMap);
 

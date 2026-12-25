@@ -17,6 +17,7 @@ import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.exception.CommerceOrderAccountLimitException;
+import com.liferay.commerce.exception.CommerceOrderStatusException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.helper.CommerceAccountHelper;
@@ -52,7 +53,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -64,7 +64,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Calendar;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -101,7 +100,9 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 					_getOrderDetailRedirect(commerceOrder, actionRequest));
 			}
 			else if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceOrders(actionRequest);
+				_commerceOrderHttpHelper.deleteCommerceOrder(
+					actionRequest,
+					ParamUtil.getLong(actionRequest, "commerceOrderId"));
 
 				String orderDetailURL = ParamUtil.getString(
 					actionRequest, "orderDetailURL");
@@ -426,29 +427,6 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			).buildString());
 	}
 
-	private void _deleteCommerceOrders(ActionRequest actionRequest)
-		throws Exception {
-
-		long[] deleteCommerceOrderIds = null;
-
-		long commerceOrderId = ParamUtil.getLong(
-			actionRequest, "commerceOrderId");
-
-		if (commerceOrderId > 0) {
-			deleteCommerceOrderIds = new long[] {commerceOrderId};
-		}
-		else {
-			deleteCommerceOrderIds = StringUtil.split(
-				ParamUtil.getString(actionRequest, "deleteCommerceOrderIds"),
-				0L);
-		}
-
-		for (long deleteCommerceOrderId : deleteCommerceOrderIds) {
-			_commerceOrderHttpHelper.deleteCommerceOrder(
-				actionRequest, deleteCommerceOrderId);
-		}
-	}
-
 	private void _executeTransition(ActionRequest actionRequest)
 		throws Exception {
 
@@ -476,6 +454,10 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 
 			if (transitionName.equals("submit")) {
 				orderStatus = CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS;
+			}
+
+			if (orderStatus == CommerceOrderConstants.ORDER_STATUS_PENDING) {
+				throw new CommerceOrderStatusException();
 			}
 
 			_commerceOrderEngine.transitionCommerceOrder(
@@ -757,16 +739,6 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, "requestedDeliveryDateDay");
 		int requestedDeliveryDateYear = ParamUtil.getInteger(
 			actionRequest, "requestedDeliveryDateYear");
-		int requestedDeliveryDateHour = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateHour");
-		int requestedDeliveryDateMinute = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateMinute");
-		int requestedDeliveryDateAmPm = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateAmPm");
-
-		if (requestedDeliveryDateAmPm == Calendar.PM) {
-			requestedDeliveryDateHour += 12;
-		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CommerceOrder.class.getName(), actionRequest);
@@ -774,8 +746,7 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 		_commerceOrderService.updateInfo(
 			commerceOrder.getCommerceOrderId(), commerceOrder.getPrintedNote(),
 			requestedDeliveryDateMonth, requestedDeliveryDateDay,
-			requestedDeliveryDateYear, requestedDeliveryDateHour,
-			requestedDeliveryDateMinute, serviceContext);
+			requestedDeliveryDateYear, 0, 0, serviceContext);
 	}
 
 	private void _updateShippingAddress(ActionRequest actionRequest)

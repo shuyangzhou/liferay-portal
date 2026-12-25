@@ -6,6 +6,9 @@
 package com.liferay.commerce.order.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
+import com.liferay.commerce.exception.CommerceOrderTypeDisplayDateException;
+import com.liferay.commerce.exception.CommerceOrderTypeExpirationDateException;
+import com.liferay.commerce.exception.CommerceOrderTypeNameException;
 import com.liferay.commerce.exception.NoSuchOrderTypeException;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.CommerceOrderTypeService;
@@ -128,7 +131,21 @@ public class EditCommerceOrderTypeMVCActionCommand
 			}
 		}
 		catch (Throwable throwable) {
-			if (throwable instanceof NoSuchOrderTypeException) {
+			if (throwable instanceof CommerceOrderTypeDisplayDateException ||
+				throwable instanceof CommerceOrderTypeExpirationDateException ||
+				throwable instanceof CommerceOrderTypeNameException) {
+
+				hideDefaultErrorMessage(actionRequest);
+				hideDefaultSuccessMessage(actionRequest);
+
+				SessionErrors.add(actionRequest, throwable.getClass());
+
+				String redirect = ParamUtil.getString(
+					actionRequest, "redirect");
+
+				sendRedirect(actionRequest, actionResponse, redirect);
+			}
+			else if (throwable instanceof NoSuchOrderTypeException) {
 				SessionErrors.add(
 					actionRequest, throwable.getClass(), throwable);
 

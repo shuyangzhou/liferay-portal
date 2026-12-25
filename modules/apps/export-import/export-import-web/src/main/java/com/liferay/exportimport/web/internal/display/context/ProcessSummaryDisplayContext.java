@@ -35,6 +35,7 @@ import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -104,10 +105,12 @@ public class ProcessSummaryDisplayContext {
 
 		Arrays.sort(selectedLayoutIds);
 
+		Set<Long> layoutIds = new HashSet<>();
+
 		for (long selectedLayoutId : selectedLayoutIds) {
 			_addPageNames(
 				groupId, privateLayout, selectedLayoutIds, selectedLayoutId,
-				pageNames, languageId);
+				layoutIds, pageNames, languageId);
 		}
 
 		return new ArrayList<>(pageNames);
@@ -157,9 +160,12 @@ public class ProcessSummaryDisplayContext {
 
 	private void _addPageNames(
 		long groupId, boolean privateLayout, long[] selectedLayoutIds,
-		long selectedLayoutId, Set<String> pageNames, String languageId) {
+		long selectedLayoutId, Set<Long> layoutIds, Set<String> pageNames,
+		String languageId) {
 
-		if (!ArrayUtil.contains(selectedLayoutIds, selectedLayoutId)) {
+		if (!ArrayUtil.contains(selectedLayoutIds, selectedLayoutId) ||
+			!layoutIds.add(selectedLayoutId)) {
+
 			return;
 		}
 
@@ -183,7 +189,7 @@ public class ProcessSummaryDisplayContext {
 
 				_addPageNames(
 					groupId, privateLayout, selectedLayoutIds,
-					layout.getLayoutId(), pageNames, languageId);
+					layout.getLayoutId(), layoutIds, pageNames, languageId);
 
 				sb.insert(
 					0, layout.getName(languageId) + StringPool.FORWARD_SLASH);
@@ -192,6 +198,8 @@ public class ProcessSummaryDisplayContext {
 				if (_log.isWarnEnabled()) {
 					_log.warn(portalException);
 				}
+
+				break;
 			}
 		}
 

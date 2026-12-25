@@ -8,6 +8,7 @@ package com.liferay.captcha.internal.function.captcha;
 import com.liferay.osgi.util.configuration.ConfigurationFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 
 import java.util.Map;
@@ -41,6 +42,11 @@ public class FunctionCaptchaImplFactory {
 						properties))
 			).putAll(
 				properties
+			).put(
+				"companyId",
+				String.valueOf(
+					ConfigurationFactoryUtil.getCompanyId(
+						_companyLocalService, properties))
 			).remove(
 				Constants.SERVICE_PID
 			).build());
@@ -52,6 +58,9 @@ public class FunctionCaptchaImplFactory {
 			_componentInstance.dispose();
 		}
 	}
+
+	@Reference
+	private CompanyLocalService _companyLocalService;
 
 	@Reference(
 		target = "(component.factory=com.liferay.captcha.internal.function.captcha.FunctionCaptchaImpl)"

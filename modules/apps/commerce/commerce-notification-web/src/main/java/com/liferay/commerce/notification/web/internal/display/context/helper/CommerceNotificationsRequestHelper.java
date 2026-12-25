@@ -6,10 +6,8 @@
 package com.liferay.commerce.notification.web.internal.display.context.helper;
 
 import com.liferay.portal.kernel.display.context.helper.BaseRequestHelper;
-import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * @author Alessio Antonio Rendina
@@ -20,10 +18,6 @@ public class CommerceNotificationsRequestHelper extends BaseRequestHelper {
 		HttpServletRequest httpServletRequest) {
 
 		super(httpServletRequest);
-	}
-
-	public HttpServletResponse getHttpServletResponse() {
-		return PortalUtil.getHttpServletResponse(getLiferayPortletResponse());
 	}
 
 }

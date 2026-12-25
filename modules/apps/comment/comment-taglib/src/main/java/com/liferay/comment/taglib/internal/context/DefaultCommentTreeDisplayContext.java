@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.comment.WorkflowableComment;
 import com.liferay.portal.kernel.comment.display.context.CommentTreeDisplayContext;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -63,7 +62,8 @@ public class DefaultCommentTreeDisplayContext
 	@Override
 	public boolean isActionControlsVisible() throws PortalException {
 		if ((_discussionComment == null) ||
-			_discussionTaglibHelper.isHideControls() || _isStagingGroup()) {
+			_discussionTaglibHelper.isHideControls() ||
+			isLocalOrRemoteStagingGroup()) {
 
 			return false;
 		}
@@ -73,7 +73,7 @@ public class DefaultCommentTreeDisplayContext
 
 	@Override
 	public boolean isDeleteActionControlVisible() throws PortalException {
-		if ((_discussionPermission == null) || _isStagingGroup()) {
+		if ((_discussionPermission == null) || isLocalOrRemoteStagingGroup()) {
 			return false;
 		}
 
@@ -95,7 +95,7 @@ public class DefaultCommentTreeDisplayContext
 
 	@Override
 	public boolean isEditActionControlVisible() throws PortalException {
-		if (!_hasUpdatePermission() || _isStagingGroup()) {
+		if (!_hasUpdatePermission() || isLocalOrRemoteStagingGroup()) {
 			return false;
 		}
 
@@ -104,7 +104,9 @@ public class DefaultCommentTreeDisplayContext
 
 	@Override
 	public boolean isEditControlsVisible() throws PortalException {
-		if (_discussionTaglibHelper.isHideControls() || _isStagingGroup()) {
+		if (_discussionTaglibHelper.isHideControls() ||
+			isLocalOrRemoteStagingGroup()) {
+
 			return false;
 		}
 
@@ -124,7 +126,7 @@ public class DefaultCommentTreeDisplayContext
 
 	@Override
 	public boolean isReplyActionControlVisible() throws PortalException {
-		if ((_discussionPermission == null) || _isStagingGroup()) {
+		if ((_discussionPermission == null) || isLocalOrRemoteStagingGroup()) {
 			return false;
 		}
 
@@ -250,14 +252,6 @@ public class DefaultCommentTreeDisplayContext
 
 		return permissionChecker.isGroupAdmin(
 			_discussionRequestHelper.getScopeGroupId());
-	}
-
-	private boolean _isStagingGroup() {
-		ThemeDisplay themeDisplay = getThemeDisplay();
-
-		Group siteGroup = themeDisplay.getSiteGroup();
-
-		return siteGroup.isStagingGroup();
 	}
 
 	private final DiscussionComment _discussionComment;

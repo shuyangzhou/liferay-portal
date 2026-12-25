@@ -7,6 +7,7 @@ package com.liferay.bean.portlet.spring.extension.internal.mvc;
 
 import jakarta.annotation.PostConstruct;
 
+import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.ext.ParamConverterProvider;
 
 import java.util.ArrayList;
@@ -45,7 +46,8 @@ public class ParamConverterProvidersProducer
 
 		Collections.sort(
 			_paramConverterProviders,
-			new ParamConverterProviderPriorityComparator());
+			Collections.reverseOrder(
+				new ParamConverterProviderPriorityComparator()));
 	}
 
 	@Override
@@ -60,7 +62,7 @@ public class ParamConverterProvidersProducer
 		extends DescendingPriorityComparator<ParamConverterProvider> {
 
 		private ParamConverterProviderPriorityComparator() {
-			super(0);
+			super(Priorities.USER);
 		}
 
 	}

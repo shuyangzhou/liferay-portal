@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
@@ -148,7 +149,11 @@ public class SandboxHelperImpl implements SandboxHelper {
 		}
 
 		CTCollection ctCollection = _ctCollectionLocalService.addCTCollection(
-			null, user.getCompanyId(), user.getUserId(), 0, name, description);
+			null, user.getCompanyId(), user.getUserId(), 0,
+			ModelHintsUtil.trimString(
+				CTCollection.class.getName(), "name", name),
+			ModelHintsUtil.trimString(
+				CTCollection.class.getName(), "description", description));
 
 		if (ctCollectionTemplate != null) {
 			JSONObject jsonObject = ctCollectionTemplate.getJSONObject();

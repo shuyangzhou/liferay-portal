@@ -7,6 +7,7 @@ package com.liferay.commerce.shipment.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.CommerceShipmentItemQuantityException;
+import com.liferay.commerce.exception.CommerceShipmentStatusException;
 import com.liferay.commerce.exception.DuplicateCommerceShipmentItemException;
 import com.liferay.commerce.exception.DuplicateCommerceShipmentItemExternalReferenceCodeException;
 import com.liferay.commerce.exception.NoSuchShipmentException;
@@ -98,6 +99,8 @@ public class EditCommerceShipmentItemMVCActionCommand
 					else if (exception instanceof
 								CommerceShipmentItemQuantityException ||
 							 exception instanceof
+								 CommerceShipmentStatusException ||
+							 exception instanceof
 								 DuplicateCommerceShipmentItemException ||
 							 exception instanceof NoSuchShipmentException) {
 
@@ -113,6 +116,8 @@ public class EditCommerceShipmentItemMVCActionCommand
 					}
 					else {
 						_log.error(exception);
+
+						SessionErrors.add(actionRequest, exception.getClass());
 
 						String redirect = ParamUtil.getString(
 							actionRequest, "redirect");

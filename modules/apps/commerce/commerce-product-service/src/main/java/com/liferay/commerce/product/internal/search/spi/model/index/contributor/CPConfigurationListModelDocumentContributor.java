@@ -8,6 +8,7 @@ package com.liferay.commerce.product.internal.search.spi.model.index.contributor
 import com.liferay.commerce.product.constants.CPField;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CPConfigurationListRel;
+import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannelRel;
 import com.liferay.commerce.product.service.CPConfigurationListRelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
@@ -49,6 +50,15 @@ public class CPConfigurationListModelDocumentContributor
 			document.addKeyword(
 				CPField.EXTERNAL_REFERENCE_CODE,
 				cpConfigurationList.getExternalReferenceCode(), true);
+
+			CommerceCatalog commerceCatalog =
+				cpConfigurationList.fetchCommerceCatalog();
+
+			if (commerceCatalog != null) {
+				document.addNumber(
+					"catalogId", commerceCatalog.getCommerceCatalogId());
+			}
+
 			document.addKeyword(
 				Field.GROUP_ID, cpConfigurationList.getGroupId());
 			document.addText(Field.NAME, cpConfigurationList.getName());

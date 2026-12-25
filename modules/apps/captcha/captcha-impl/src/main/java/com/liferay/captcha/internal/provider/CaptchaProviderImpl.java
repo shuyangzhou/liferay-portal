@@ -7,8 +7,8 @@ package com.liferay.captcha.internal.provider;
 
 import com.liferay.captcha.configuration.CaptchaConfiguration;
 import com.liferay.captcha.provider.CaptchaProvider;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMapFactory;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.captcha.Captcha;
@@ -35,7 +35,8 @@ public class CaptchaProviderImpl implements CaptchaProvider {
 	public Captcha getCaptcha() {
 		CaptchaConfiguration captchaConfiguration = getCaptchaConfiguration();
 
-		return _serviceTrackerMap.getService(
+		return _scopedServiceTrackerMap.getService(
+			CompanyThreadLocal.getCompanyId(),
 			captchaConfiguration.captchaEngine());
 	}
 
@@ -53,9 +54,12 @@ public class CaptchaProviderImpl implements CaptchaProvider {
 	@Override
 	public Map<String, Captcha> getCaptchas() {
 		Map<String, Captcha> captchas = new HashMap<>();
+		long companyId = CompanyThreadLocal.getCompanyId();
 
-		for (String captcha : _serviceTrackerMap.keySet()) {
-			captchas.put(captcha, _serviceTrackerMap.getService(captcha));
+		for (String captcha : _scopedServiceTrackerMap.keySet(companyId)) {
+			captchas.put(
+				captcha,
+				_scopedServiceTrackerMap.getService(companyId, captcha));
 		}
 
 		return Collections.unmodifiableMap(captchas);
@@ -63,18 +67,18 @@ public class CaptchaProviderImpl implements CaptchaProvider {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, Captcha.class, "captcha.engine.impl");
+		_scopedServiceTrackerMap = ScopedServiceTrackerMapFactory.create(
+			bundleContext, Captcha.class, "captcha.engine.impl", () -> null);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerMap.close();
+		_scopedServiceTrackerMap.close();
 	}
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
 
-	private ServiceTrackerMap<String, Captcha> _serviceTrackerMap;
+	private ScopedServiceTrackerMap<Captcha> _scopedServiceTrackerMap;
 
 }

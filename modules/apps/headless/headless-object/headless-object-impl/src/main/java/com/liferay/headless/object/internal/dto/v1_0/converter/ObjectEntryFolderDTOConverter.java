@@ -11,9 +11,11 @@ import com.liferay.headless.object.dto.v1_0.ObjectEntryFolder;
 import com.liferay.headless.object.dto.v1_0.ParentObjectEntryFolderBrief;
 import com.liferay.headless.object.dto.v1_0.Status;
 import com.liferay.headless.object.dto.v1_0.SystemProperties;
+import com.liferay.object.entry.folder.subscription.util.ObjectEntryFolderSubscriptionUtil;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -60,23 +62,52 @@ public class ObjectEntryFolderDTOConverter
 	public ObjectEntryFolder toDTO(DTOConverterContext dtoConverterContext)
 		throws Exception {
 
-		com.liferay.object.model.ObjectEntryFolder objectEntryFolder =
-			_objectEntryFolderLocalService.getObjectEntryFolder(
-				(Long)dtoConverterContext.getId());
+		com.liferay.object.model.ObjectEntryFolder
+			serviceBuilderObjectEntryFolder =
+				_objectEntryFolderLocalService.getObjectEntryFolder(
+					(Long)dtoConverterContext.getId());
 
 		Group group = _groupLocalService.fetchGroup(
-			objectEntryFolder.getGroupId());
-		com.liferay.object.model.ObjectEntryFolder parentObjectEntryFolder =
-			_getParentObjectEntryFolder(objectEntryFolder);
+			serviceBuilderObjectEntryFolder.getGroupId());
+		com.liferay.object.model.ObjectEntryFolder
+			serviceBuilderParentObjectEntryFolder = _getParentObjectEntryFolder(
+				serviceBuilderObjectEntryFolder);
+
+		boolean featureFlagEnabled = FeatureFlagManagerUtil.isEnabled(
+			serviceBuilderObjectEntryFolder.getCompanyId(), "LPD-103654");
+
+		com.liferay.object.model.ObjectEntryFolder
+			serviceBuilderSubscribedAncestorObjectEntryFolder = null;
+
+		if (featureFlagEnabled) {
+			serviceBuilderSubscribedAncestorObjectEntryFolder =
+				ObjectEntryFolderSubscriptionUtil.
+					fetchSubscribedAncestorObjectEntryFolder(
+						serviceBuilderObjectEntryFolder,
+						dtoConverterContext.getUserId());
+		}
+
+		boolean folderSubscribed =
+			featureFlagEnabled &&
+			((serviceBuilderSubscribedAncestorObjectEntryFolder != null) ||
+			 ObjectEntryFolderSubscriptionUtil.isSubscribedToObjectEntryFolder(
+				 serviceBuilderObjectEntryFolder.getCompanyId(),
+				 serviceBuilderObjectEntryFolder.getGroupId(),
+				 serviceBuilderObjectEntryFolder.getObjectEntryFolderId(),
+				 dtoConverterContext.getUserId()));
+
+		com.liferay.object.model.ObjectEntryFolder
+			finalServiceBuilderSubscribedAncestorObjectEntryFolder =
+				serviceBuilderSubscribedAncestorObjectEntryFolder;
 
 		TrashEntry trashEntry = null;
 
-		if (objectEntryFolder.getStatus() ==
+		if (serviceBuilderObjectEntryFolder.getStatus() ==
 				WorkflowConstants.STATUS_IN_TRASH) {
 
 			trashEntry = _trashEntryLocalService.fetchEntry(
 				com.liferay.object.model.ObjectEntryFolder.class.getName(),
-				objectEntryFolder.getObjectEntryFolderId());
+				serviceBuilderObjectEntryFolder.getObjectEntryFolderId());
 		}
 
 		TrashEntry finalTrashEntry = trashEntry;
@@ -88,27 +119,29 @@ public class ObjectEntryFolderDTOConverter
 					() -> CreatorUtil.toCreator(
 						dtoConverterContext, _portal,
 						_userLocalService.fetchUser(
-							objectEntryFolder.getUserId())));
-				setDateCreated(objectEntryFolder::getCreateDate);
-				setDateModified(objectEntryFolder::getModifiedDate);
-				setDescription(objectEntryFolder::getDescription);
+							serviceBuilderObjectEntryFolder.getUserId())));
+				setDateCreated(serviceBuilderObjectEntryFolder::getCreateDate);
+				setDateModified(
+					serviceBuilderObjectEntryFolder::getModifiedDate);
+				setDescription(serviceBuilderObjectEntryFolder::getDescription);
 				setExternalReferenceCode(
-					objectEntryFolder::getExternalReferenceCode);
-				setId(objectEntryFolder::getObjectEntryFolderId);
+					serviceBuilderObjectEntryFolder::getExternalReferenceCode);
+				setId(serviceBuilderObjectEntryFolder::getObjectEntryFolderId);
 				setLabel(
-					() -> objectEntryFolder.getLabel(
+					() -> serviceBuilderObjectEntryFolder.getLabel(
 						dtoConverterContext.getLocale()));
 				setLabel_i18n(
 					() -> LocalizedMapUtil.getLanguageIdMap(
-						objectEntryFolder.getLabelMap()));
+						serviceBuilderObjectEntryFolder.getLabelMap()));
 				setNumberOfObjectEntries(
 					() -> NestedFieldsSupplier.supply(
 						"numberOfObjectEntries",
 						nestedField ->
 							_objectEntryLocalService.
 								getObjectEntryFolderObjectEntriesCount(
-									objectEntryFolder.getGroupId(),
-									objectEntryFolder.
+									serviceBuilderObjectEntryFolder.
+										getGroupId(),
+									serviceBuilderObjectEntryFolder.
 										getObjectEntryFolderId())));
 				setNumberOfObjectEntryFolders(
 					() -> NestedFieldsSupplier.supply(
@@ -116,19 +149,22 @@ public class ObjectEntryFolderDTOConverter
 						nestedField ->
 							_objectEntryFolderLocalService.
 								getObjectEntryFoldersCount(
-									objectEntryFolder.getGroupId(),
-									objectEntryFolder.getCompanyId(),
-									objectEntryFolder.
+									serviceBuilderObjectEntryFolder.
+										getGroupId(),
+									serviceBuilderObjectEntryFolder.
+										getCompanyId(),
+									serviceBuilderObjectEntryFolder.
 										getObjectEntryFolderId())));
 				setParentObjectEntryFolderBrief(
 					() -> NestedFieldsSupplier.supply(
 						"parentObjectEntryFolderBrief",
 						nestedField -> _getParentObjectEntryFolderBrief(
-							dtoConverterContext, parentObjectEntryFolder)));
+							dtoConverterContext,
+							serviceBuilderParentObjectEntryFolder)));
 				setParentObjectEntryFolderExternalReferenceCode(
 					() -> {
-						if (parentObjectEntryFolder != null) {
-							return parentObjectEntryFolder.
+						if (serviceBuilderParentObjectEntryFolder != null) {
+							return serviceBuilderParentObjectEntryFolder.
 								getExternalReferenceCode();
 						}
 
@@ -136,8 +172,8 @@ public class ObjectEntryFolderDTOConverter
 					});
 				setParentObjectEntryFolderId(
 					() -> {
-						if (parentObjectEntryFolder != null) {
-							return parentObjectEntryFolder.
+						if (serviceBuilderParentObjectEntryFolder != null) {
+							return serviceBuilderParentObjectEntryFolder.
 								getObjectEntryFolderId();
 						}
 
@@ -175,12 +211,12 @@ public class ObjectEntryFolderDTOConverter
 						return Scope.ofReference(
 							group.getExternalReferenceCode(), type);
 					});
-				setScopeId(objectEntryFolder::getGroupId);
+				setScopeId(serviceBuilderObjectEntryFolder::getGroupId);
 				setScopeKey(
 					() -> {
 						if (group == null) {
 							return String.valueOf(
-								objectEntryFolder.getGroupId());
+								serviceBuilderObjectEntryFolder.getGroupId());
 						}
 
 						return group.getGroupKey();
@@ -188,18 +224,25 @@ public class ObjectEntryFolderDTOConverter
 				setStatus(
 					() -> new Status() {
 						{
-							setCode(objectEntryFolder::getStatus);
+							setCode(serviceBuilderObjectEntryFolder::getStatus);
 							setLabel(
 								() -> WorkflowConstants.getStatusLabel(
-									objectEntryFolder.getStatus()));
+									serviceBuilderObjectEntryFolder.
+										getStatus()));
 							setLabel_i18n(
 								() -> _language.get(
 									LanguageResources.getResourceBundle(
 										dtoConverterContext.getLocale()),
 									WorkflowConstants.getStatusLabel(
-										objectEntryFolder.getStatus())));
+										serviceBuilderObjectEntryFolder.
+											getStatus())));
 						}
 					});
+				setSubscribed(() -> folderSubscribed);
+				setSubscribedObjectEntryFolderBrief(
+					() -> _getParentObjectEntryFolderBrief(
+						dtoConverterContext,
+						finalServiceBuilderSubscribedAncestorObjectEntryFolder));
 				setSystemProperties(
 					() -> {
 						SharingEntry sharingEntry = NestedFieldsSupplier.supply(
@@ -210,7 +253,7 @@ public class ObjectEntryFolderDTOConverter
 									_classNameLocalService.getClassNameId(
 										com.liferay.object.model.
 											ObjectEntryFolder.class.getName()),
-									objectEntryFolder.
+									serviceBuilderObjectEntryFolder.
 										getObjectEntryFolderId()));
 
 						if (sharingEntry == null) {
@@ -224,19 +267,22 @@ public class ObjectEntryFolderDTOConverter
 							}
 						};
 					});
-				setTitle(objectEntryFolder::getName);
+				setTitle(serviceBuilderObjectEntryFolder::getName);
 			}
 		};
 	}
 
 	private com.liferay.object.model.ObjectEntryFolder
 			_getParentObjectEntryFolder(
-				com.liferay.object.model.ObjectEntryFolder objectEntryFolder)
+				com.liferay.object.model.ObjectEntryFolder
+					serviceBuilderObjectEntryFolder)
 		throws Exception {
 
-		if (objectEntryFolder.getParentObjectEntryFolderId() > 0L) {
+		if (serviceBuilderObjectEntryFolder.getParentObjectEntryFolderId() >
+				0L) {
+
 			return _objectEntryFolderLocalService.getObjectEntryFolder(
-				objectEntryFolder.getParentObjectEntryFolderId());
+				serviceBuilderObjectEntryFolder.getParentObjectEntryFolderId());
 		}
 
 		return null;
@@ -244,24 +290,37 @@ public class ObjectEntryFolderDTOConverter
 
 	private ParentObjectEntryFolderBrief _getParentObjectEntryFolderBrief(
 		DTOConverterContext dtoConverterContext,
-		com.liferay.object.model.ObjectEntryFolder parentObjectEntryFolder) {
+		com.liferay.object.model.ObjectEntryFolder
+			serviceBuilderParentObjectEntryFolder) {
 
-		if (parentObjectEntryFolder == null) {
+		if (serviceBuilderParentObjectEntryFolder == null) {
 			return null;
 		}
 
 		return new ParentObjectEntryFolderBrief() {
 			{
 				setExternalReferenceCode(
-					parentObjectEntryFolder::getExternalReferenceCode);
-				setId(parentObjectEntryFolder::getObjectEntryFolderId);
+					serviceBuilderParentObjectEntryFolder::
+						getExternalReferenceCode);
+				setId(
+					serviceBuilderParentObjectEntryFolder::
+						getObjectEntryFolderId);
 				setLabel(
-					() -> parentObjectEntryFolder.getLabel(
+					() -> serviceBuilderParentObjectEntryFolder.getLabel(
 						dtoConverterContext.getLocale()));
 				setLabel_i18n(
 					() -> LocalizedMapUtil.getLanguageIdMap(
-						parentObjectEntryFolder.getLabelMap()));
-				setTitle(parentObjectEntryFolder::getName);
+						serviceBuilderParentObjectEntryFolder.getLabelMap()));
+				setParentObjectEntryFolderId(
+					() -> {
+						if (serviceBuilderParentObjectEntryFolder.isRoot()) {
+							return null;
+						}
+
+						return serviceBuilderParentObjectEntryFolder.
+							getParentObjectEntryFolderId();
+					});
+				setTitle(serviceBuilderParentObjectEntryFolder::getName);
 			}
 		};
 	}

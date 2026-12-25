@@ -80,12 +80,18 @@ public interface OAuthClientPRLocalMetadataService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientPRLocalMetadata>
-		getCompanyOAuthClientPRLocalMetadata(long companyId);
+			getCompanyOAuthClientPRLocalMetadata(long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientPRLocalMetadata>
-		getCompanyOAuthClientPRLocalMetadata(
-			long companyId, int start, int end);
+			getCompanyOAuthClientPRLocalMetadata(
+				long companyId, int start, int end)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCompanyOAuthClientPRLocalMetadatasCount(long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientPRLocalMetadata getOAuthClientPRLocalMetadata(
@@ -119,11 +125,13 @@ public interface OAuthClientPRLocalMetadataService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-		long userId);
+			long userId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-		long userId, int start, int end);
+			long userId, int start, int end)
+		throws PortalException;
 
 	public OAuthClientPRLocalMetadata updateOAuthClientPRLocalMetadata(
 			long oAuthClientPRLocalMetadataId, String metadataJSON)
@@ -137,4 +145,4 @@ public interface OAuthClientPRLocalMetadataService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:658303997
+// LIFERAY-SERVICE-BUILDER-HASH:439015793

@@ -8,12 +8,9 @@ package com.liferay.commerce.order.content.web.internal.portlet;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.constants.CommerceOrderWebKeys;
 import com.liferay.commerce.constants.CommercePortletKeys;
-import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.frontend.helper.CommerceOrderStepTrackerHelper;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
-import com.liferay.commerce.order.CommerceOrderValidatorRegistry;
-import com.liferay.commerce.order.CommerceOrderValidatorResult;
 import com.liferay.commerce.order.content.web.internal.display.context.CommerceOrderContentDisplayContext;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
 import com.liferay.commerce.order.importer.type.CommerceOrderImporterTypeRegistry;
@@ -28,9 +25,7 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.CommerceOrderTypeService;
-import com.liferay.commerce.term.service.CommerceTermEntryService;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
-import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -46,16 +41,12 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletException;
-import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -106,33 +97,21 @@ public class CommerceOpenOrderContentPortlet extends MVCPortlet {
 						_commerceOrderTypeService,
 						_commercePaymentIntegrationRegistry,
 						_commercePaymentMethodGroupRelLocalService,
-						_commercePaymentMethodRegistry,
-						_commerceTermEntryService, _configurationProvider,
+						_commercePaymentMethodRegistry, _configurationProvider,
 						_dlAppLocalService, _groupLocalService,
 						_portal.getHttpServletRequest(renderRequest),
-						_itemSelector, _modelResourcePermission,
-						_percentageFormatter, _portletResourcePermission);
+						_modelResourcePermission, _percentageFormatter,
+						_portletResourcePermission);
 
-			CommerceOrder commerceOrder = _getCommerceOrder(renderRequest);
+			if ((ParamUtil.getLong(renderRequest, "commerceOrderId") == 0) &&
+				Validator.isNull(
+					ParamUtil.getString(renderRequest, "commerceOrderUuid"))) {
 
-			if (commerceOrder != null) {
-				List<String> errorMessages = new ArrayList<>();
+				HttpServletRequest httpServletRequest =
+					_portal.getHttpServletRequest(renderRequest);
 
-				List<CommerceOrderValidatorResult>
-					commerceOrderValidatorResults =
-						_commerceOrderValidatorRegistry.validate(
-							renderRequest.getLocale(), commerceOrder);
-
-				for (CommerceOrderValidatorResult commerceOrderValidatorResult :
-						commerceOrderValidatorResults) {
-
-					errorMessages.add(
-						commerceOrderValidatorResult.getLocalizedMessage());
-				}
-
-				renderRequest.setAttribute(
-					CommerceWebKeys.COMMERCE_ORDER_ERROR_MESSAGES,
-					errorMessages);
+				httpServletRequest.setAttribute(
+					CommerceOrderWebKeys.MERGE_GUEST_ORDER, Boolean.FALSE);
 			}
 
 			renderRequest.setAttribute(
@@ -144,46 +123,6 @@ public class CommerceOpenOrderContentPortlet extends MVCPortlet {
 		}
 
 		super.render(renderRequest, renderResponse);
-	}
-
-	private CommerceOrder _getCommerceOrder(PortletRequest portletRequest) {
-		String commerceOrderUuid = ParamUtil.getString(
-			portletRequest, "commerceOrderUuid");
-
-		try {
-			if (Validator.isNotNull(commerceOrderUuid)) {
-				long groupId =
-					_commerceChannelLocalService.
-						getCommerceChannelGroupIdBySiteGroupId(
-							_portal.getScopeGroupId(portletRequest));
-
-				return _commerceOrderService.getCommerceOrderByUuidAndGroupId(
-					commerceOrderUuid, groupId);
-			}
-
-			long commerceOrderId = ParamUtil.getLong(
-				portletRequest, "commerceOrderId");
-
-			if (commerceOrderId != 0) {
-				return _commerceOrderService.getCommerceOrder(commerceOrderId);
-			}
-
-			HttpServletRequest httpServletRequest =
-				_portal.getHttpServletRequest(portletRequest);
-
-			httpServletRequest.setAttribute(
-				CommerceOrderWebKeys.MERGE_GUEST_ORDER, Boolean.FALSE);
-
-			return _commerceOrderHttpHelper.getCurrentCommerceOrder(
-				httpServletRequest);
-		}
-		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
-
-			return null;
-		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -224,9 +163,6 @@ public class CommerceOpenOrderContentPortlet extends MVCPortlet {
 	private CommerceOrderTypeService _commerceOrderTypeService;
 
 	@Reference
-	private CommerceOrderValidatorRegistry _commerceOrderValidatorRegistry;
-
-	@Reference
 	private CommercePaymentIntegrationRegistry
 		_commercePaymentIntegrationRegistry;
 
@@ -238,9 +174,6 @@ public class CommerceOpenOrderContentPortlet extends MVCPortlet {
 	private CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
 
 	@Reference
-	private CommerceTermEntryService _commerceTermEntryService;
-
-	@Reference
 	private ConfigurationProvider _configurationProvider;
 
 	@Reference
@@ -248,9 +181,6 @@ public class CommerceOpenOrderContentPortlet extends MVCPortlet {
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private ItemSelector _itemSelector;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"

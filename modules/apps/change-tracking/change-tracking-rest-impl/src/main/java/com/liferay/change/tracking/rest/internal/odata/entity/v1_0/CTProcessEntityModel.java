@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.odata.entity.DateTimeEntityField;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
-import com.liferay.portal.odata.entity.IntegerEntityField;
 import com.liferay.portal.odata.entity.StringEntityField;
 
 import java.util.Map;
@@ -25,10 +24,19 @@ public class CTProcessEntityModel implements EntityModel {
 				"datePublished",
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
 				locale -> Field.CREATE_DATE),
-			new IntegerEntityField("status", locale -> Field.STATUS),
-			new StringEntityField("description", locale -> Field.DESCRIPTION),
+			new EntityField(
+				"status", EntityField.Type.INTEGER,
+				locale -> Field.getSortableFieldName("status_Number"),
+				locale -> Field.STATUS, String::valueOf),
+			new StringEntityField(
+				"description",
+				locale -> Field.getSortableFieldName("description_String"),
+				locale -> Field.DESCRIPTION),
 			new StringEntityField("name", locale -> Field.NAME),
-			new StringEntityField("ownerName", locale -> Field.USER_NAME));
+			new StringEntityField(
+				"ownerName",
+				locale -> Field.getSortableFieldName("userName_String"),
+				locale -> Field.USER_NAME));
 	}
 
 	@Override

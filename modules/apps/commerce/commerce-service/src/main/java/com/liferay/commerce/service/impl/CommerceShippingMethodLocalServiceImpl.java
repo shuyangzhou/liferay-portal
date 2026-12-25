@@ -13,6 +13,7 @@ import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
 import com.liferay.commerce.service.base.CommerceShippingMethodLocalServiceBaseImpl;
+import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
@@ -29,6 +30,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.io.File;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -108,7 +110,13 @@ public class CommerceShippingMethodLocalServiceImpl
 		commerceShippingMethod.setEngineKey(engineKey);
 		commerceShippingMethod.setPriority(priority);
 		commerceShippingMethod.setTrackingURL(trackingURL);
-		commerceShippingMethod.setStatus(WorkflowConstants.STATUS_APPROVED);
+
+		if (_emptyModelManager.isEmptyModel()) {
+			commerceShippingMethod.setStatus(WorkflowConstants.STATUS_EMPTY);
+		}
+		else {
+			commerceShippingMethod.setStatus(WorkflowConstants.STATUS_APPROVED);
+		}
 
 		commerceShippingMethod = commerceShippingMethodPersistence.update(
 			commerceShippingMethod);
@@ -241,6 +249,25 @@ public class CommerceShippingMethodLocalServiceImpl
 	}
 
 	@Override
+	public CommerceShippingMethod getOrAddEmptyCommerceShippingMethod(
+			String externalReferenceCode, long companyId, String engineKey,
+			long groupId, long userId)
+		throws PortalException {
+
+		return _emptyModelManager.getOrAddEmptyModel(
+			CommerceShippingMethod.class, companyId,
+			() -> commerceShippingMethodLocalService.addCommerceShippingMethod(
+				externalReferenceCode, userId, groupId,
+				Collections.singletonMap(
+					LocaleUtil.getSiteDefault(), externalReferenceCode),
+				null, false, engineKey, null, 0, null),
+			externalReferenceCode,
+			this::fetchCommerceShippingMethodByExternalReferenceCode,
+			this::getCommerceShippingMethodByExternalReferenceCode,
+			CommerceShippingMethod.class.getName());
+	}
+
+	@Override
 	public CommerceShippingMethod setActive(
 			long commerceShippingMethodId, boolean active)
 		throws PortalException {
@@ -271,6 +298,8 @@ public class CommerceShippingMethodLocalServiceImpl
 			imageFile = null;
 		}
 
+		_validateName(nameMap);
+
 		commerceShippingMethod.setNameMap(nameMap);
 		commerceShippingMethod.setDescriptionMap(descriptionMap);
 
@@ -281,6 +310,13 @@ public class CommerceShippingMethodLocalServiceImpl
 		commerceShippingMethod.setActive(active);
 		commerceShippingMethod.setPriority(priority);
 		commerceShippingMethod.setTrackingURL(trackingURL);
+		commerceShippingMethod.setStatus(
+			_emptyModelManager.solveEmptyModel(
+				commerceShippingMethod.getExternalReferenceCode(),
+				commerceShippingMethod.getModelClassName(),
+				commerceShippingMethod.getCompanyId(), 0,
+				commerceShippingMethod.getStatus(),
+				() -> WorkflowConstants.STATUS_APPROVED));
 
 		commerceShippingMethod = commerceShippingMethodPersistence.update(
 			commerceShippingMethod);
@@ -300,13 +336,7 @@ public class CommerceShippingMethodLocalServiceImpl
 			long groupId, Map<Locale, String> nameMap, String engineKey)
 		throws PortalException {
 
-		Locale locale = LocaleUtil.getSiteDefault();
-
-		String name = nameMap.get(locale);
-
-		if (Validator.isNull(name)) {
-			throw new CommerceShippingMethodNameException();
-		}
+		_validateName(nameMap);
 
 		if (Validator.isNull(engineKey)) {
 			throw new CommerceShippingMethodEngineKeyException();
@@ -323,9 +353,20 @@ public class CommerceShippingMethodLocalServiceImpl
 		}
 	}
 
+	private void _validateName(Map<Locale, String> nameMap)
+		throws PortalException {
+
+		if (Validator.isNull(nameMap.get(LocaleUtil.getSiteDefault()))) {
+			throw new CommerceShippingMethodNameException();
+		}
+	}
+
 	@Reference
 	private CommerceAddressRestrictionLocalService
 		_commerceAddressRestrictionLocalService;
+
+	@Reference
+	private EmptyModelManager _emptyModelManager;
 
 	@Reference
 	private ImageLocalService _imageLocalService;

@@ -42,6 +42,7 @@ import com.worldline.sips.model.PaymentRequest;
 import com.worldline.sips.model.RedirectionStatusCode;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.net.URL;
 import java.net.URLEncoder;
@@ -159,15 +160,14 @@ public class MercanetCommercePaymentMethod implements CommercePaymentMethod {
 
 		PaymentRequest paymentRequest = new PaymentRequest();
 
-		int normalizedMultiplier = (int)Math.pow(
-			10, commerceCurrency.getMaxFractionDigits());
-
 		BigDecimal orderTotal = commerceOrder.getTotal();
 
-		BigDecimal normalizedOrderTotal = orderTotal.multiply(
-			new BigDecimal(normalizedMultiplier));
+		BigDecimal roundedOrderTotal = orderTotal.setScale(
+			2, RoundingMode.valueOf(commerceCurrency.getRoundingMode()));
 
-		paymentRequest.setAmount(normalizedOrderTotal.intValue());
+		BigDecimal normalizedOrderTotal = roundedOrderTotal.movePointRight(2);
+
+		paymentRequest.setAmount(normalizedOrderTotal.intValueExact());
 
 		URL returnURL = new URL(mercanetCommercePaymentRequest.getReturnUrl());
 

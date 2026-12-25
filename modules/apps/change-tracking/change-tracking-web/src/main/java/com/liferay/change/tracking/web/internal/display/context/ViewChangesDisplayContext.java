@@ -113,6 +113,7 @@ import java.io.Serializable;
 import java.text.Format;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -439,6 +440,7 @@ public class ViewChangesDisplayContext {
 		CTClosure ctClosure = null;
 
 		Map<Long, Set<Long>> classNameIdClassPKsMap = new HashMap<>();
+		Map<Long, Map<Long, CTEntry>> ctEntryMaps = new HashMap<>();
 		Map<ModelInfoKey, ModelInfo> modelInfoMap = new HashMap<>();
 
 		List<CTEntry> ctEntries = _ctEntryLocalService.getCTCollectionCTEntries(
@@ -456,6 +458,11 @@ public class ViewChangesDisplayContext {
 				ctEntry.getModelClassNameId(), key -> new HashSet<>());
 
 			classPKs.add(ctEntry.getModelClassPK());
+
+			Map<Long, CTEntry> ctEntryMap = ctEntryMaps.computeIfAbsent(
+				ctEntry.getModelClassNameId(), key -> new HashMap<>());
+
+			ctEntryMap.put(ctEntry.getModelClassPK(), ctEntry);
 		}
 
 		if ((_modelClassNameId != 0) && (_modelClassPK != 0) &&
@@ -524,8 +531,11 @@ public class ViewChangesDisplayContext {
 			}
 
 			_populateEntryValues(
-				ctEntryDocuments, modelInfoMap, entry.getKey(),
-				entry.getValue(), typeNameCacheMap);
+				ctEntryDocuments,
+				ctEntryMaps.getOrDefault(
+					entry.getKey(), Collections.emptyMap()),
+				modelInfoMap, entry.getKey(), entry.getValue(),
+				typeNameCacheMap);
 		}
 
 		_reactData = HashMapBuilder.<String, Object>put(
@@ -1521,14 +1531,42 @@ public class ViewChangesDisplayContext {
 		return ctDisplayRenderer.getTypeName(locale);
 	}
 
+	private WorkflowInstanceLink _getWorkflowInstanceLink(
+		long classPK, CTCollection ctCollection, CTEntry ctEntry,
+		long groupId) {
+
+		String className = _portal.getClassName(ctEntry.getModelClassNameId());
+
+		if (ctCollection.getStatus() != WorkflowConstants.STATUS_APPROVED) {
+			return _workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
+				ctEntry.getCompanyId(), groupId, className, classPK);
+		}
+
+		for (WorkflowInstanceLink workflowInstanceLink :
+				_workflowInstanceLinkLocalService.getWorkflowInstanceLinks(
+					ctEntry.getCompanyId(), groupId, className, classPK)) {
+
+			CTEntry workflowInstanceLinkCTEntry =
+				_ctEntryLocalService.fetchCTEntry(
+					ctCollection.getCtCollectionId(),
+					_portal.getClassNameId(WorkflowInstanceLink.class),
+					workflowInstanceLink.getWorkflowInstanceLinkId());
+
+			if (workflowInstanceLinkCTEntry != null) {
+				return workflowInstanceLink;
+			}
+		}
+
+		return null;
+	}
+
 	private List<WorkflowTask> _getWorkflowTasks(
-			CTEntry ctEntry, long classPK, long groupId)
+			long classPK, CTCollection ctCollection, CTEntry ctEntry,
+			long groupId)
 		throws WorkflowException {
 
-		WorkflowInstanceLink workflowInstanceLink =
-			_workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
-				ctEntry.getCompanyId(), groupId,
-				_portal.getClassName(ctEntry.getModelClassNameId()), classPK);
+		WorkflowInstanceLink workflowInstanceLink = _getWorkflowInstanceLink(
+			classPK, ctCollection, ctEntry, groupId);
 
 		if (workflowInstanceLink == null) {
 			return null;
@@ -1586,7 +1624,7 @@ public class ViewChangesDisplayContext {
 
 		if (ctCollection.getStatus() == WorkflowConstants.STATUS_APPROVED) {
 			List<WorkflowTask> workflowTasks = _getWorkflowTasks(
-				ctEntry, classPK, groupId);
+				classPK, ctCollection, ctEntry, groupId);
 
 			if (ListUtil.isEmpty(workflowTasks)) {
 				return true;
@@ -1602,26 +1640,17 @@ public class ViewChangesDisplayContext {
 					ctEntry.getCtCollectionId())) {
 
 			return ListUtil.isEmpty(
-				_getWorkflowTasks(ctEntry, classPK, groupId));
+				_getWorkflowTasks(classPK, ctCollection, ctEntry, groupId));
 		}
 	}
 
 	private <T extends BaseModel<T>> void _populateEntryValues(
-			Map<Long, Document> ctEntryDocuments,
+			Map<Long, Document> ctEntryDocuments, Map<Long, CTEntry> ctEntryMap,
 			Map<ModelInfoKey, ModelInfo> modelInfoMap, long modelClassNameId,
 			Set<Long> classPKs, Map<Long, String> typeNameCacheMap)
 		throws Exception {
 
 		Map<Serializable, T> baseModelMap = null;
-
-		Map<Serializable, CTEntry> ctEntryMap = new HashMap<>();
-
-		for (CTEntry ctEntry :
-				_ctEntryLocalService.getCTEntries(
-					_ctCollection.getCtCollectionId(), modelClassNameId)) {
-
-			ctEntryMap.put(ctEntry.getModelClassPK(), ctEntry);
-		}
 
 		for (long classPK : classPKs) {
 			ModelInfo modelInfo = modelInfoMap.get(

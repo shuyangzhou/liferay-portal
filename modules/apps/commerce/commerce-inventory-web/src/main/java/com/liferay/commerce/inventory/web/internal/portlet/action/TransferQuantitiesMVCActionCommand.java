@@ -64,6 +64,8 @@ public class TransferQuantitiesMVCActionCommand extends BaseMVCActionCommand {
 			}
 			else {
 				_log.error(exception);
+
+				SessionErrors.add(actionRequest, exception.getClass());
 			}
 		}
 	}

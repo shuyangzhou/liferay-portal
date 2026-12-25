@@ -25,7 +25,7 @@ renderResponse.setTitle(LanguageUtil.get(request, "edit-comment"));
 </portlet:actionURL>
 
 <aui:form action="<%= editCommerceReturnItemCommentActionURL %>" cssClass="container-fluid container-fluid-max-xl" method="post" name="fm" onSubmit='<%= "event.preventDefault(); " + liferayPortletResponse.getNamespace() + "saveComment();" %>'>
-	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= (comment == null) ? Constants.ADD : Constants.UPDATE %>" />
+	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.UPDATE %>" />
 	<aui:input name="redirect" type="hidden" value="<%= portletDisplay.getURLBack() %>" />
 	<aui:input name="commentId" type="hidden" value="<%= String.valueOf(comment.getCommentId()) %>" />
 

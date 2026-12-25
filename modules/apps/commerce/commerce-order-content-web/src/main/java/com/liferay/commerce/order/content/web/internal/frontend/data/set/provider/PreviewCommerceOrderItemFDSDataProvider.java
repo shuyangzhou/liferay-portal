@@ -16,7 +16,6 @@ import com.liferay.commerce.order.importer.item.CommerceOrderImporterItem;
 import com.liferay.commerce.order.importer.type.CommerceOrderImporterType;
 import com.liferay.commerce.order.importer.type.CommerceOrderImporterTypeRegistry;
 import com.liferay.commerce.price.CommerceOrderItemPrice;
-import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -37,7 +36,6 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.IntegerWrapper;
-import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -54,7 +52,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.StringJoiner;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -137,7 +134,6 @@ public class PreviewCommerceOrderItemFDSDataProvider
 				return new PreviewOrderItem(
 					externalReferenceCode,
 					_getImportStatus(commerceOrderImporterItem, locale),
-					_getCommerceOrderOptions(commerceOrderImporterItem, locale),
 					commerceOrderImporterItem.getName(locale), quantity,
 					commerceOrderImporterItem.getReplacingSKU(),
 					_formatImportDate(
@@ -149,7 +145,6 @@ public class PreviewCommerceOrderItemFDSDataProvider
 					integerWrapper.increment(),
 					commerceOrderImporterItem.getSKU(),
 					_formatFinalPrice(commerceOrderItemPrice, quantity, locale),
-					commerceOrderImporterItem.getUnitOfMeasureKey(),
 					_formatUnitPrice(commerceOrderItemPrice, locale));
 			});
 	}
@@ -277,17 +272,6 @@ public class PreviewCommerceOrderItemFDSDataProvider
 		return StringPool.BLANK;
 	}
 
-	private long _getCommerceOptionValueCPDefinitionId(
-		CommerceOrderImporterItem commerceOrderImporterItem) {
-
-		if (!commerceOrderImporterItem.hasParentCommerceOrderItem()) {
-			return commerceOrderImporterItem.getCPDefinitionId();
-		}
-
-		return commerceOrderImporterItem.
-			getParentCommerceOrderItemCPDefinitionId();
-	}
-
 	private List<CommerceOrderImporterItem> _getCommerceOrderImporterItems(
 		HttpServletRequest httpServletRequest, FDSPagination fdsPagination) {
 
@@ -319,26 +303,6 @@ public class PreviewCommerceOrderItemFDSDataProvider
 		}
 
 		return null;
-	}
-
-	private String _getCommerceOrderOptions(
-			CommerceOrderImporterItem commerceOrderImporterItem, Locale locale)
-		throws PortalException {
-
-		StringJoiner stringJoiner = new StringJoiner(
-			StringPool.COMMA_AND_SPACE);
-
-		List<KeyValuePair> commerceOptionValueKeyValuePairs =
-			_cpInstanceHelper.getKeyValuePairs(
-				_getCommerceOptionValueCPDefinitionId(
-					commerceOrderImporterItem),
-				commerceOrderImporterItem.getJSON(), locale);
-
-		for (KeyValuePair keyValuePair : commerceOptionValueKeyValuePairs) {
-			stringJoiner.add(keyValuePair.getValue());
-		}
-
-		return stringJoiner.toString();
 	}
 
 	private String _getImportStatus(
@@ -374,9 +338,6 @@ public class PreviewCommerceOrderItemFDSDataProvider
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private CPInstanceHelper _cpInstanceHelper;
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;

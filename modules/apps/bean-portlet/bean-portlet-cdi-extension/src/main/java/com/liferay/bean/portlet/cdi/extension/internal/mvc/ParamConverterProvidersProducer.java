@@ -13,6 +13,7 @@ import jakarta.enterprise.inject.spi.BeanManager;
 
 import jakarta.inject.Inject;
 
+import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.ext.ParamConverterProvider;
 
 import java.util.Collections;
@@ -40,7 +41,8 @@ public class ParamConverterProvidersProducer {
 
 		Collections.sort(
 			_paramConverterProviders,
-			new ParamConverterProviderPriorityComparator());
+			Collections.reverseOrder(
+				new ParamConverterProviderPriorityComparator()));
 	}
 
 	@Inject
@@ -52,7 +54,7 @@ public class ParamConverterProvidersProducer {
 		extends BaseDescendingPriorityComparator<ParamConverterProvider> {
 
 		private ParamConverterProviderPriorityComparator() {
-			super(0);
+			super(Priorities.USER);
 		}
 
 	}

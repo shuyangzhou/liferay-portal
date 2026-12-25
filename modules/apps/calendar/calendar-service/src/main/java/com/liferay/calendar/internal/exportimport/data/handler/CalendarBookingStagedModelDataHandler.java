@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.xml.Element;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -271,11 +272,16 @@ public class CalendarBookingStagedModelDataHandler
 						calendarBooking.getSecondReminderType(),
 						serviceContext);
 
-				importedCalendarBooking.setUuid(calendarBooking.getUuid());
+				if (!Objects.equals(
+						importedCalendarBooking.getUuid(),
+						calendarBooking.getUuid())) {
 
-				importedCalendarBooking =
-					_calendarBookingLocalService.updateCalendarBooking(
-						importedCalendarBooking);
+					importedCalendarBooking.setUuid(calendarBooking.getUuid());
+
+					importedCalendarBooking =
+						_calendarBookingLocalService.updateCalendarBooking(
+							importedCalendarBooking);
+				}
 			}
 		}
 		else {

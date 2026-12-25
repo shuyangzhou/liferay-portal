@@ -104,6 +104,12 @@ CPInstance cpInstance = cpInstanceUnitOfMeasureDisplayContext.getCPInstance();
 				<aui:input helpMessage="base-unit-quantity-help" label="base-unit-quantity" name="incrementalOrderQuantity" required="<%= true %>" type="text" value="1">
 					<aui:validator name="min">0</aui:validator>
 					<aui:validator name="number" />
+
+					<aui:validator errorMessage='<%= LanguageUtil.format(request, "please-enter-a-value-greater-than-x", 0) %>' name="custom">
+						function(val) {
+							return /[1-9]/.test(val);
+						}
+					</aui:validator>
 				</aui:input>
 			</div>
 		</div>

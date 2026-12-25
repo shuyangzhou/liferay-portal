@@ -32,7 +32,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-import java.util.List;
+import java.util.Objects;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -131,15 +131,14 @@ public class SVG4EverybodyTopHeadDynamicInclude extends BaseDynamicInclude {
 		_bundleContext = bundleContext;
 	}
 
-	private CET _getCET(
-		long classNameId, long classPK, long companyId,
-		List<ClientExtensionEntryRel> clientExtensionEntryRels) {
-
+	private CET _getCET(long classNameId, long classPK, long companyId) {
 		for (ClientExtensionEntryRel clientExtensionEntryRel :
-				clientExtensionEntryRels) {
+				_clientExtensionEntryRelLocalService.
+					getClientExtensionEntryRels(classNameId, classPK)) {
 
-			if ((clientExtensionEntryRel.getClassNameId() == classNameId) &&
-				(clientExtensionEntryRel.getClassPK() == classPK)) {
+			if (Objects.equals(
+					clientExtensionEntryRel.getType(),
+					ClientExtensionEntryConstants.TYPE_THEME_SPRITEMAP)) {
 
 				return _cetManager.getCET(
 					companyId,
@@ -151,23 +150,18 @@ public class SVG4EverybodyTopHeadDynamicInclude extends BaseDynamicInclude {
 	}
 
 	private ThemeSpritemapCET _getThemeSpritemapCET(Layout layout) {
-		List<ClientExtensionEntryRel> clientExtensionEntryRels =
-			_clientExtensionEntryRelLocalService.getClientExtensionEntryRels(
-				ClientExtensionEntryConstants.TYPE_THEME_SPRITEMAP);
-
-		if (clientExtensionEntryRels.isEmpty()) {
+		if (layout == null) {
 			return null;
 		}
 
 		CET cet = _getCET(
 			_portal.getClassNameId(Layout.class), layout.getPlid(),
-			layout.getCompanyId(), clientExtensionEntryRels);
+			layout.getCompanyId());
 
-		if (cet == null) {
+		if ((cet == null) && (layout.getMasterLayoutPlid() > 0)) {
 			cet = _getCET(
 				_portal.getClassNameId(Layout.class),
-				layout.getMasterLayoutPlid(), layout.getCompanyId(),
-				clientExtensionEntryRels);
+				layout.getMasterLayoutPlid(), layout.getCompanyId());
 		}
 
 		if (cet == null) {
@@ -175,8 +169,7 @@ public class SVG4EverybodyTopHeadDynamicInclude extends BaseDynamicInclude {
 
 			cet = _getCET(
 				_portal.getClassNameId(LayoutSet.class),
-				layoutSet.getLayoutSetId(), layout.getCompanyId(),
-				clientExtensionEntryRels);
+				layoutSet.getLayoutSetId(), layout.getCompanyId());
 		}
 
 		if (cet != null) {

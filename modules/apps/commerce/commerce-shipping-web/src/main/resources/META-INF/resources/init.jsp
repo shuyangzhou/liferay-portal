@@ -17,6 +17,7 @@ taglib uri="http://liferay.com/tld/theme" prefix="liferay-theme" %><%@
 taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 
 <%@ page import="com.liferay.commerce.exception.CommerceShippingMethodNameException" %><%@
+page import="com.liferay.commerce.exception.NoSuchShippingMethodException" %><%@
 page import="com.liferay.commerce.model.CommerceShippingMethod" %><%@
 page import="com.liferay.commerce.shipping.web.internal.constants.CommerceShippingFDSNames" %><%@
 page import="com.liferay.commerce.shipping.web.internal.constants.CommerceShippingScreenNavigationConstants" %><%@

@@ -8,6 +8,7 @@ package com.liferay.commerce.product.definitions.web.internal.portlet.action;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPDefinitionOptionRelDisplayContext;
 import com.liferay.commerce.product.exception.NoSuchCPDefinitionOptionRelException;
+import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.option.CommerceOptionTypeRegistry;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.info.item.InfoItemServiceRegistry;
@@ -55,6 +56,13 @@ public class EditCPDefinitionOptionRelMVCRenderCommand
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				cpDefinitionOptionRelDisplayContext);
+
+			CPDefinitionOptionRel cpDefinitionOptionRel =
+				_actionHelper.getCPDefinitionOptionRel(renderRequest);
+
+			if (cpDefinitionOptionRel == null) {
+				throw new NoSuchCPDefinitionOptionRelException();
+			}
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchCPDefinitionOptionRelException ||

@@ -87,7 +87,7 @@ public class CPInstanceModelDocumentContributor
 						cpInstance.getCPDefinitionId());
 
 			String cpDefinitionDefaultLanguageId =
-				_localization.getDefaultLanguageId(cpDefinition.getName());
+				cpDefinition.getDefaultLanguageId();
 
 			for (String languageId : languageIds) {
 				String name = cpDefinition.getName(languageId);

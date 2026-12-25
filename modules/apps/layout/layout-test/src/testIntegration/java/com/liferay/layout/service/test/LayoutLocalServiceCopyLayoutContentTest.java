@@ -574,7 +574,7 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-110721", "LPD-112200"})
+	@TestInfo({"LPD-110721", "LPD-112200", "LPD-117361"})
 	public void testCopyLayoutContentPreservesLineage() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
@@ -628,6 +628,8 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 			layout,
 			LayoutTestUtil.addLaunchSetDraftLayout(
 				RandomTestUtil.randomLong(), layout));
+
+		_testCopyLayoutContentPreservesImageAltFieldId();
 	}
 
 	@Test
@@ -1121,14 +1123,16 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 
 		layout = _layoutLocalService.copyLayoutContent(draftLayout, layout);
 
-		_assertMasterLayout(
-			designLibraryGroup, layout, masterLayoutPageTemplateEntry,
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntry.getPlid());
 
 		layout = _layoutLocalService.copyLayoutContent(draftLayout, layout);
 
-		_assertMasterLayout(
-			designLibraryGroup, layout, masterLayoutPageTemplateEntry,
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntry.getPlid());
 
 		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
@@ -1142,8 +1146,9 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 
 		layout = _layoutLocalService.copyLayoutContent(draftLayout, layout);
 
-		_assertMasterLayout(
-			designLibraryGroup, layout, masterLayoutPageTemplateEntry, 0);
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
 	}
 
 	@Test
@@ -2040,20 +2045,6 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 			_getLayoutContent(_layoutLocalService.getLayout(plid), locale));
 	}
 
-	private void _assertMasterLayout(
-		Group group, Layout layout,
-		LayoutPageTemplateEntry masterLayoutPageTemplateEntry,
-		long masterLayoutPlid) {
-
-		Assert.assertEquals(
-			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
-			layout.getMasterLayoutPageTemplateEntryERC());
-		Assert.assertEquals(
-			group.getExternalReferenceCode(),
-			layout.getMasterLayoutPageTemplateEntryScopeERC());
-		Assert.assertEquals(masterLayoutPlid, layout.getMasterLayoutPlid());
-	}
-
 	private void _assertPortletPreferences(long count, String portletId) {
 		List<com.liferay.portal.kernel.model.PortletPreferences>
 			portletPreferences =
@@ -2451,6 +2442,53 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 			targetLayout);
 		_assertSegmentsExperience(
 			StringPool.BLANK, segmentsExperience2, targetLayout);
+	}
+
+	private void _testCopyLayoutContentPreservesImageAltFieldId()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		FragmentEntryLink draftFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				JSONUtil.put(
+					FragmentEntryProcessorConstants.
+						KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+					JSONUtil.put(
+						"image-square",
+						JSONUtil.put(
+							"config", JSONUtil.put("altFieldId", "title")))
+				).toString(),
+				draftLayout,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(draftLayout.getPlid()));
+
+		_layoutLocalService.copyLayoutContent(draftLayout, layout);
+
+		FragmentEntryLink fragmentEntryLink =
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				_group.getGroupId(),
+				draftFragmentEntryLink.getExternalReferenceCode(),
+				layout.getPlid());
+
+		JSONObject editableValuesJSONObject =
+			fragmentEntryLink.getEditableValuesJSONObject();
+
+		JSONObject editableFragmentEntryProcessorJSONObject =
+			editableValuesJSONObject.getJSONObject(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
+
+		JSONObject imageSquareJSONObject =
+			editableFragmentEntryProcessorJSONObject.getJSONObject(
+				"image-square");
+
+		JSONObject configJSONObject = imageSquareJSONObject.getJSONObject(
+			"config");
+
+		Assert.assertEquals("title", configJSONObject.getString("altFieldId"));
 	}
 
 	private void _testCopyLayoutContentPreservesLineage(

@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -76,6 +77,18 @@ public class CommerceShippingMethodFDSDataProvider
 				commerceShippingEngine.getDescription(themeDisplay.getLocale());
 			String commerceShippingName = commerceShippingEngine.getName(
 				themeDisplay.getLocale());
+
+			if ((commerceShippingMethod != null) &&
+				Validator.isNotNull(
+					commerceShippingMethod.getName(
+						themeDisplay.getLocale(), false))) {
+
+				commerceShippingDescription =
+					commerceShippingMethod.getDescription(
+						themeDisplay.getLocale());
+				commerceShippingName = commerceShippingMethod.getName(
+					themeDisplay.getLocale());
+			}
 
 			shippingMethods.add(
 				new ShippingMethod(

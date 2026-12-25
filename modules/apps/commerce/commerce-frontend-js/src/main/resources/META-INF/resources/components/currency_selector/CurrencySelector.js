@@ -13,6 +13,13 @@ import {CURRENT_ORDER_UPDATED} from '../../utilities/eventsDefinitions';
 import {confirmCurrencyChange as confirmChangeAndRedirect} from '../../utilities/modals/confirmCurrencyChange';
 import {retrieveCommerceCurrency, storeCommerceCurrency} from './util';
 
+function getCurrency(currencies, currencyCode) {
+	return (
+		currencies.find(({code}) => code === currencyCode) ||
+		currencies.find(({active}) => active)
+	);
+}
+
 function CurrencySelector({
 	commerceChannelId,
 	commerceOrderDetailBaseURL,
@@ -50,8 +57,9 @@ function CurrencySelector({
 				currencyCode: selectedCurrency.code,
 				onCancel: () =>
 					setSelectedCurrency(
-						availableCurrencies.find(
-							({code}) => code === currentCommerceCurrencyCode
+						getCurrency(
+							availableCurrencies,
+							currentCommerceCurrencyCode
 						)
 					),
 				orderDetailURL: commerceOrderDetailBaseURL,
@@ -72,7 +80,11 @@ function CurrencySelector({
 
 	useEffect(() => {
 		if (availableCurrencies === null) {
-			DeliveryCatalogResource.getCurrenciesByChannelId(commerceChannelId)
+			DeliveryCatalogResource.getCurrenciesByChannelId(
+				commerceChannelId,
+				{},
+				{pageSize: -1}
+			)
 				.then(({items: currencies}) => {
 					if (currencies.length) {
 						const currencyCode =
@@ -80,7 +92,7 @@ function CurrencySelector({
 							Liferay.CommerceContext.currency.currencyCode;
 
 						setSelectedCurrency(
-							currencies.find(({code}) => code === currencyCode)
+							getCurrency(currencies, currencyCode)
 						);
 						setAvailableCurrencies(currencies);
 					}
@@ -114,7 +126,7 @@ function CurrencySelector({
 				setActiveOrderId(id);
 
 				setSelectedCurrency(
-					availableCurrencies.find(({code}) => code === currencyCode)
+					getCurrency(availableCurrencies, currencyCode)
 				);
 			}
 		}
@@ -131,7 +143,7 @@ function CurrencySelector({
 		setSelectedCurrency,
 	]);
 
-	return availableCurrencies?.length ? (
+	return availableCurrencies && selectedCurrency ? (
 		<>
 			<DropDown
 				items={availableCurrencies.filter(({active}) => active)}

@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
+import com.liferay.portal.kernel.search.DocumentImpl;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -86,7 +87,7 @@ public class CPDefinitionModelDocumentContributor
 			}
 
 			String cpDefinitionDefaultLanguageId =
-				_localization.getDefaultLanguageId(cpDefinition.getName());
+				cpDefinition.getDefaultLanguageId();
 
 			long classNameId = _classNameLocalService.getClassNameId(
 				CProduct.class);
@@ -527,11 +528,11 @@ public class CPDefinitionModelDocumentContributor
 				document.addKeyword(type, linkedProductIds);
 			}
 
-			_expandoBridgeIndexer.addAttributes(document, cpDefinition);
-
 			for (CPInstance cpInstance : cpDefinition.getCPInstances()) {
-				_expandoBridgeIndexer.addAttributes(document, cpInstance);
+				_addExpandoAttributes(document, cpInstance);
 			}
+
+			_expandoBridgeIndexer.addAttributes(document, cpDefinition);
 
 			if (_log.isDebugEnabled()) {
 				_log.debug(
@@ -546,6 +547,29 @@ public class CPDefinitionModelDocumentContributor
 						cpDefinition,
 					exception);
 			}
+		}
+	}
+
+	private void _addExpandoAttributes(
+		Document document, CPInstance cpInstance) {
+
+		Document cpInstanceDocument = new DocumentImpl();
+
+		_expandoBridgeIndexer.addAttributes(cpInstanceDocument, cpInstance);
+
+		Map<String, Field> fields = cpInstanceDocument.getFields();
+
+		for (Field field : fields.values()) {
+			Field documentField = document.getField(field.getName());
+
+			if ((documentField != null) && !field.isLocalized()) {
+				field.setValues(
+					ArrayUtil.unique(
+						ArrayUtil.append(
+							documentField.getValues(), field.getValues())));
+			}
+
+			document.add(field);
 		}
 	}
 

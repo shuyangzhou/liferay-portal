@@ -43,7 +43,7 @@ if (comment instanceof WorkflowableComment) {
 
 <liferay-ui:header
 	backURL="<%= backURL %>"
-	title='<%= (comment == null) ? "new-message" : "edit-message" %>'
+	title="edit-message"
 />
 
 <clay:container-fluid>
@@ -99,7 +99,7 @@ if (comment instanceof WorkflowableComment) {
 		</c:if>
 
 		<aui:button-row>
-			<c:if test="<%= (comment == null) || !approved %>">
+			<c:if test="<%= !approved %>">
 				<aui:button type="submit" />
 			</c:if>
 
