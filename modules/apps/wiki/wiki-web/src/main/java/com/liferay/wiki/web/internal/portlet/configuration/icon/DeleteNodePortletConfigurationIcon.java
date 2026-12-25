@@ -64,7 +64,9 @@ public class DeleteNodePortletConfigurationIcon
 				"/wiki/edit_node"
 			).setCMD(
 				() -> {
-					if (isTrashEnabled(themeDisplay.getScopeGroupId())) {
+					if (_trashHelper.isTrashEnabled(
+							themeDisplay.getScopeGroup())) {
+
 						return Constants.MOVE_TO_TRASH;
 					}
 
@@ -117,21 +119,6 @@ public class DeleteNodePortletConfigurationIcon
 				if (count > 1) {
 					return true;
 				}
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return false;
-	}
-
-	protected boolean isTrashEnabled(long groupId) {
-		try {
-			if (_trashHelper.isTrashEnabled(groupId)) {
-				return true;
 			}
 		}
 		catch (Exception exception) {

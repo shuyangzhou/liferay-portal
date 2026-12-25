@@ -14,8 +14,6 @@ public class Label {
 
 	public static final String INFO = "info";
 
-	public static final String SECONDARY = "secondary";
-
 	public static final String SUCCESS = "success";
 
 	public static final String WARNING = "warning";

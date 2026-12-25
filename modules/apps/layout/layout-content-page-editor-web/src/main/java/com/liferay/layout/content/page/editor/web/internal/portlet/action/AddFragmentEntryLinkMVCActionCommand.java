@@ -91,7 +91,7 @@ public class AddFragmentEntryLinkMVCActionCommand
 				ParamUtil.getLong(actionRequest, "groupId"), fragmentEntryKey,
 				serviceContext.getLocale());
 
-		if ((fragmentEntry == null) && (fragmentRenderer == null)) {
+		if (fragmentEntry == null) {
 			throw new NoSuchEntryException();
 		}
 

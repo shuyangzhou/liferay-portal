@@ -140,22 +140,20 @@ public class WikiEngineRendererImpl implements WikiEngineRenderer {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_portalCache = _multiVMPool.getPortalCache(
 			WikiPageDisplay.class.getName());
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
 			bundleContext, WikiEngine.class, null,
 			(serviceReference, emitter) -> {
-				WikiEngine wikiEngine = _bundleContext.getService(
+				WikiEngine wikiEngine = bundleContext.getService(
 					serviceReference);
 
 				try {
 					emitter.emit(wikiEngine.getFormat());
 				}
 				finally {
-					_bundleContext.ungetService(serviceReference);
+					bundleContext.ungetService(serviceReference);
 				}
 			},
 			new ServiceTrackerMapListener
@@ -219,8 +217,6 @@ public class WikiEngineRendererImpl implements WikiEngineRenderer {
 			"\\[\\$END_PAGE_TITLE_EDIT\\$\\]");
 	private static final Pattern _viewPageURLPattern = Pattern.compile(
 		"\\[\\$BEGIN_PAGE_TITLE\\$\\](.*?)\\[\\$END_PAGE_TITLE\\$\\]");
-
-	private BundleContext _bundleContext;
 
 	@Reference
 	private MultiVMPool _multiVMPool;

@@ -16,9 +16,6 @@ import java.util.Map;
  */
 public class TokenIntrospection {
 
-	public TokenIntrospection() {
-	}
-
 	public TokenIntrospection(boolean active) {
 		_active = active;
 	}
@@ -75,10 +72,6 @@ public class TokenIntrospection {
 		return _active;
 	}
 
-	public void setActive(boolean active) {
-		_active = active;
-	}
-
 	public void setAud(List<String> aud) {
 		_aud = aud;
 	}
@@ -89,10 +82,6 @@ public class TokenIntrospection {
 
 	public void setExp(Long exp) {
 		_exp = exp;
-	}
-
-	public void setExtensions(Map<String, String> extensions) {
-		_extensions = extensions;
 	}
 
 	public void setIat(Long iat) {
@@ -127,11 +116,11 @@ public class TokenIntrospection {
 		_username = username;
 	}
 
-	private boolean _active;
+	private final boolean _active;
 	private List<String> _aud;
 	private String _clientId;
 	private Long _exp;
-	private Map<String, String> _extensions = new HashMap<>();
+	private final Map<String, String> _extensions = new HashMap<>();
 	private Long _iat;
 	private String _iss;
 	private String _jti;

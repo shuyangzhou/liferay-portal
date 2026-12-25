@@ -37,7 +37,7 @@ public final class GetSharepointObjectByPathOperation extends BaseOperation {
 
 		QueryOptionsList queryOptionsList = new QueryOptionsList(
 			new FolderQueryOption(StringPool.BLANK),
-			new ViewAttributesQueryOption(true));
+			new ViewAttributesQueryOption());
 
 		return getSharepointObject(
 			_getSharepointObjectsByQueryOperation.execute(

@@ -5,8 +5,6 @@
 
 package com.liferay.users.admin.web.internal.liveusers.messaging;
 
-import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.cluster.Address;
 import com.liferay.portal.kernel.cluster.ClusterInvokeThreadLocal;
 import com.liferay.portal.kernel.cluster.ClusterLink;
 import com.liferay.portal.kernel.cluster.Priority;
@@ -35,25 +33,11 @@ public class ClusterBridgeMessageListener extends BaseMessageListener {
 			return;
 		}
 
-		Address address = (Address)message.get("CLUSTER_ADDRESS");
-
-		if (address == null) {
-			if (_log.isInfoEnabled()) {
-				_log.info("Bridging cluster link multicast message " + message);
-			}
-
-			_clusterLink.sendMulticastMessage(message, Priority.LEVEL5);
+		if (_log.isInfoEnabled()) {
+			_log.info("Bridging cluster link multicast message " + message);
 		}
-		else {
-			if (_log.isInfoEnabled()) {
-				_log.info(
-					StringBundler.concat(
-						"Bridging cluster link unicast message ", message,
-						" to ", address));
-			}
 
-			_clusterLink.sendUnicastMessage(address, message, Priority.LEVEL5);
-		}
+		_clusterLink.sendMulticastMessage(message, Priority.LEVEL5);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

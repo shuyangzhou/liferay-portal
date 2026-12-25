@@ -89,7 +89,7 @@ public class ExtendedEntity {
 		}
 	}
 
-	private Field[] _getAllFields() {
+	private List<Field> _getAllFields() {
 		List<Field> fields = new ArrayList<>();
 
 		Class<?> clazz = _entity.getClass();
@@ -100,7 +100,7 @@ public class ExtendedEntity {
 			clazz = clazz.getSuperclass();
 		}
 
-		return fields.toArray(new Field[0]);
+		return fields;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(ExtendedEntity.class);

@@ -7,11 +7,8 @@ package com.liferay.frontend.data.set.internal.filter;
 
 import com.liferay.frontend.data.set.filter.FDSFilter;
 import com.liferay.frontend.data.set.filter.FDSFilterRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
@@ -33,18 +30,16 @@ public class FDSFilterRegistryImpl implements FDSFilterRegistry {
 	}
 
 	public FDSFilterRegistryImpl(
-		ServiceTrackerMap<String, List<ServiceWrapper<FDSFilter>>>
-			serviceTrackerMap) {
+		ServiceTrackerMap<String, List<FDSFilter>> serviceTrackerMap) {
 
 		_serviceTrackerMap = serviceTrackerMap;
 	}
 
 	@Override
 	public List<FDSFilter> getFDSFilters(String fdsName) {
-		List<ServiceWrapper<FDSFilter>> fdsFilterServiceWrappers =
-			_serviceTrackerMap.getService(fdsName);
+		List<FDSFilter> fdsFilters = _serviceTrackerMap.getService(fdsName);
 
-		if (fdsFilterServiceWrappers == null) {
+		if (fdsFilters == null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"No frontend data set filter is associated with " +
@@ -54,16 +49,13 @@ public class FDSFilterRegistryImpl implements FDSFilterRegistry {
 			return Collections.emptyList();
 		}
 
-		return TransformUtil.transform(
-			fdsFilterServiceWrappers, ServiceWrapper::getService);
+		return fdsFilters;
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, FDSFilter.class, "frontend.data.set.name",
-			ServiceTrackerCustomizerFactory.<FDSFilter>serviceWrapper(
-				bundleContext));
+			bundleContext, FDSFilter.class, "frontend.data.set.name");
 	}
 
 	@Deactivate
@@ -74,7 +66,6 @@ public class FDSFilterRegistryImpl implements FDSFilterRegistry {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSFilterRegistryImpl.class);
 
-	private ServiceTrackerMap<String, List<ServiceWrapper<FDSFilter>>>
-		_serviceTrackerMap;
+	private ServiceTrackerMap<String, List<FDSFilter>> _serviceTrackerMap;
 
 }

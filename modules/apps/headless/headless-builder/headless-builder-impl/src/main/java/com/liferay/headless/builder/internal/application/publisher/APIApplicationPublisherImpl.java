@@ -68,17 +68,16 @@ public class APIApplicationPublisherImpl
 				_apiApplicationProvider.getPublishedAPIApplications(
 					companyId)) {
 
-			publish(apiApplication.getBaseURL(), apiApplication.getCompanyId());
+			_checkFeatureFlag(companyId);
+
+			_publish(apiApplication);
 		}
 	}
 
 	@Clusterable
 	@Override
 	public void publish(String baseURL, long companyId) throws Exception {
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPS-178642")) {
-			throw new UnsupportedOperationException(
-				"APIApplicationPublisher not available");
-		}
+		_checkFeatureFlag(companyId);
 
 		APIApplication apiApplication =
 			_apiApplicationProvider.fetchAPIApplication(baseURL, companyId);
@@ -87,62 +86,13 @@ public class APIApplicationPublisherImpl
 			return;
 		}
 
-		_endpointMatchersMap.put(
-			_getEndpointMatcherKey(
-				apiApplication.getBaseURL(), apiApplication.getCompanyId()),
-			new EndpointMatcher(apiApplication.getEndpoints()));
-
-		ServiceRegistration<Application> applicationServiceRegistration =
-			_applicationServiceRegistrationsMap.get(
-				apiApplication.getBaseURL());
-
-		if (applicationServiceRegistration != null) {
-			applicationServiceRegistration.setProperties(
-				_getApplicationProperties(
-					apiApplication.getBaseURL(),
-					_registerCompanyId(apiApplication)));
-
-			return;
-		}
-
-		_serviceRegistrationsMap.put(
-			apiApplication.getBaseURL(),
-			new ArrayList<ServiceRegistration<?>>() {
-				{
-					add(_registerAPIApplication(apiApplication));
-					add(
-						_registerResource(
-							apiApplication, new HashMapDictionary<>(),
-							HeadlessBuilderResourceImpl.class,
-							() -> new HeadlessBuilderResourceImpl(
-								_endpointHelper,
-								companyId -> _endpointMatchersMap.get(
-									_getEndpointMatcherKey(
-										apiApplication.getBaseURL(),
-										companyId)))));
-					add(
-						_registerResource(
-							apiApplication,
-							HashMapDictionaryBuilder.<String, Object>put(
-								"openapi.resource", "true"
-							).put(
-								"openapi.resource.path",
-								HeadlessBuilderConstants.BASE_PATH_SUFFIX +
-									apiApplication.getBaseURL()
-							).build(),
-							OpenAPIResourceImpl.class,
-							() -> new OpenAPIResourceImpl(_openAPIResource)));
-				}
-			});
+		_publish(apiApplication);
 	}
 
 	@Clusterable
 	@Override
 	public void unpublish(String baseURL, long companyId) {
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPS-178642")) {
-			throw new UnsupportedOperationException(
-				"APIApplicationPublisher not available");
-		}
+		_checkFeatureFlag(companyId);
 
 		_endpointMatchersMap.remove(_getEndpointMatcherKey(baseURL, companyId));
 
@@ -196,6 +146,13 @@ public class APIApplicationPublisherImpl
 		_serviceRegistrationsMap.clear();
 	}
 
+	private void _checkFeatureFlag(long companyId) {
+		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPS-178642")) {
+			throw new UnsupportedOperationException(
+				"\"APIApplicationPublisher\" is not available");
+		}
+	}
+
 	private HashMapDictionary<String, Object> _getApplicationProperties(
 		String baseURL, Set<Long> companyIds) {
 
@@ -226,6 +183,56 @@ public class APIApplicationPublisherImpl
 
 	private String _getEndpointMatcherKey(String baseURL, long companyId) {
 		return baseURL + StringPool.POUND + companyId;
+	}
+
+	private void _publish(APIApplication apiApplication) {
+		_endpointMatchersMap.put(
+			_getEndpointMatcherKey(
+				apiApplication.getBaseURL(), apiApplication.getCompanyId()),
+			new EndpointMatcher(apiApplication.getEndpoints()));
+
+		ServiceRegistration<Application> applicationServiceRegistration =
+			_applicationServiceRegistrationsMap.get(
+				apiApplication.getBaseURL());
+
+		if (applicationServiceRegistration != null) {
+			applicationServiceRegistration.setProperties(
+				_getApplicationProperties(
+					apiApplication.getBaseURL(),
+					_registerCompanyId(apiApplication)));
+
+			return;
+		}
+
+		_serviceRegistrationsMap.put(
+			apiApplication.getBaseURL(),
+			new ArrayList<ServiceRegistration<?>>() {
+				{
+					add(_registerAPIApplication(apiApplication));
+					add(
+						_registerResource(
+							apiApplication, new HashMapDictionary<>(),
+							HeadlessBuilderResourceImpl.class,
+							() -> new HeadlessBuilderResourceImpl(
+								_endpointHelper,
+								companyId -> _endpointMatchersMap.get(
+									_getEndpointMatcherKey(
+										apiApplication.getBaseURL(),
+										companyId)))));
+					add(
+						_registerResource(
+							apiApplication,
+							HashMapDictionaryBuilder.<String, Object>put(
+								"openapi.resource", "true"
+							).put(
+								"openapi.resource.path",
+								HeadlessBuilderConstants.BASE_PATH_SUFFIX +
+									apiApplication.getBaseURL()
+							).build(),
+							OpenAPIResourceImpl.class,
+							() -> new OpenAPIResourceImpl(_openAPIResource)));
+				}
+			});
 	}
 
 	private ServiceRegistration<Application> _registerAPIApplication(

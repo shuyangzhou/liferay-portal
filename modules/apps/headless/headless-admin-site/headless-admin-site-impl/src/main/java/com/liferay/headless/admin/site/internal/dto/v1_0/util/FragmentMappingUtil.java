@@ -9,6 +9,7 @@ import com.liferay.headless.admin.site.dto.v1_0.FragmentMappedValue;
 import com.liferay.headless.admin.site.dto.v1_0.FragmentMappedValueItemContextReference;
 import com.liferay.headless.admin.site.dto.v1_0.FragmentMappedValueItemExternalReference;
 import com.liferay.headless.admin.site.dto.v1_0.FragmentMappedValueItemReference;
+import com.liferay.headless.admin.site.dto.v1_0.ItemExternalReference;
 import com.liferay.headless.admin.site.dto.v1_0.Mapping;
 import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemServiceRegistry;
@@ -19,11 +20,9 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
-import com.liferay.portal.vulcan.scope.Scope;
 
 import java.util.Objects;
 
@@ -300,31 +299,6 @@ public class FragmentMappingUtil {
 		return fragmentMappedValueItemExternalReference;
 	}
 
-	private static String _getLayoutExternalReferenceCode(
-		Layout layout, JSONObject layoutJSONObject) {
-
-		if (layout != null) {
-			return layout.getExternalReferenceCode();
-		}
-
-		return layoutJSONObject.getString("externalReferenceCode");
-	}
-
-	private static Scope _getLayoutScope(
-			long companyId, Layout layout, JSONObject layoutJSONObject,
-			long scopeGroupId)
-		throws Exception {
-
-		if (layout != null) {
-			return ItemScopeUtil.getItemScope(
-				layout.getGroupId(), scopeGroupId);
-		}
-
-		return ItemScopeUtil.getItemScope(
-			companyId, layoutJSONObject.getString("scopeExternalReferenceCode"),
-			scopeGroupId);
-	}
-
 	private static String _toItemClassName(JSONObject jsonObject) {
 		String classNameIdString = jsonObject.getString("classNameId");
 
@@ -374,15 +348,11 @@ public class FragmentMappingUtil {
 				long companyId, JSONObject layoutJSONObject, long scopeGroupId)
 		throws Exception {
 
-		Layout layout = LayoutLocalServiceUtil.fetchLayout(
-			layoutJSONObject.getLong("groupId"),
-			layoutJSONObject.getBoolean("privateLayout"),
-			layoutJSONObject.getLong("layoutId"));
+		ItemExternalReference itemExternalReference =
+			LayoutUtil.toLayoutItemExternalReference(
+				companyId, layoutJSONObject, scopeGroupId);
 
-		String externalReferenceCode = _getLayoutExternalReferenceCode(
-			layout, layoutJSONObject);
-
-		if (Validator.isNull(externalReferenceCode)) {
+		if (itemExternalReference == null) {
 			return null;
 		}
 
@@ -391,12 +361,11 @@ public class FragmentMappingUtil {
 				new FragmentMappedValueItemExternalReference();
 
 		fragmentMappedValueItemExternalReference.setClassName(
-			Layout.class::getName);
+			itemExternalReference::getClassName);
 		fragmentMappedValueItemExternalReference.setExternalReferenceCode(
-			() -> externalReferenceCode);
+			itemExternalReference::getExternalReferenceCode);
 		fragmentMappedValueItemExternalReference.setScope(
-			() -> _getLayoutScope(
-				companyId, layout, layoutJSONObject, scopeGroupId));
+			itemExternalReference::getScope);
 		fragmentMappedValueItemExternalReference.setType(
 			() ->
 				FragmentMappedValueItemReference.Type.ITEM_EXTERNAL_REFERENCE);

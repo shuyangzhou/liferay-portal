@@ -205,9 +205,8 @@ public class ProductsSectionDisplayContext {
 			return groupIds;
 		}
 
-		return TransformUtil.transform(
-			ListUtil.fromArray(
-				StringUtil.split(objectDefinitionSetting.getValue())),
+		return TransformUtil.transformToList(
+			StringUtil.split(objectDefinitionSetting.getValue()),
 			groupId -> {
 				if (groupIds.contains(GetterUtil.getLong(groupId))) {
 					return GetterUtil.getLong(groupId);

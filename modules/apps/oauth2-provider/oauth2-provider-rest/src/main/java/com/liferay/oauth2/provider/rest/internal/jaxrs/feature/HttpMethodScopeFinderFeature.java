@@ -38,14 +38,9 @@ public class HttpMethodScopeFinderFeature extends BaseScopeFinderFeature {
 				Class<? extends Annotation> annotationType =
 					annotation.annotationType();
 
-				HttpMethod[] httpMethods = annotationType.getAnnotationsByType(
-					HttpMethod.class);
+				for (HttpMethod httpMethod :
+						annotationType.getAnnotationsByType(HttpMethod.class)) {
 
-				if (httpMethods == null) {
-					continue;
-				}
-
-				for (HttpMethod httpMethod : httpMethods) {
 					scopes.add(httpMethod.value());
 				}
 			}

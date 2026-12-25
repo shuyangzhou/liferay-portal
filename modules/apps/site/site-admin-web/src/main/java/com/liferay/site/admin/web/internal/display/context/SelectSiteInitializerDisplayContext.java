@@ -159,14 +159,8 @@ public class SelectSiteInitializerDisplayContext {
 			TransformUtil.transform(
 				_siteInitializerRegistry.getSiteInitializers(
 					themeDisplay.getCompanyId(), true),
-				siteInitializer -> {
-					if (siteInitializer.isActive(themeDisplay.getCompanyId())) {
-						return new SiteInitializerItem(
-							siteInitializer, themeDisplay.getLocale());
-					}
-
-					return null;
-				}),
+				siteInitializer -> new SiteInitializerItem(
+					siteInitializer, themeDisplay.getLocale())),
 			new SiteInitializerNameComparator(true));
 	}
 

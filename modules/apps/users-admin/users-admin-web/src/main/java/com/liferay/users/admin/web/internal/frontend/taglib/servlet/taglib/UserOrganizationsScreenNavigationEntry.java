@@ -5,16 +5,9 @@
 
 package com.liferay.users.admin.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.admin.kernel.util.PortalMyAccountApplicationType;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.portlet.PortletProvider;
-import com.liferay.portal.kernel.portlet.PortletProviderUtil;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.theme.PortletDisplay;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.users.admin.constants.UserScreenNavigationEntryConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,18 +53,7 @@ public class UserOrganizationsScreenNavigationEntry
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse) {
 
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		String myAccountPortletId = PortletProviderUtil.getPortletId(
-			PortalMyAccountApplicationType.MyAccount.CLASS_NAME,
-			PortletProvider.Action.VIEW);
-
-		return !myAccountPortletId.equals(portletDisplay.getPortletName());
+		return !isMyAccountPortlet();
 	}
 
 	@Override

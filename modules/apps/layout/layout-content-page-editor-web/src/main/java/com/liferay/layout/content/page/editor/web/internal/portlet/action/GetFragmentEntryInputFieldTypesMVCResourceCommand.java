@@ -72,9 +72,7 @@ public class GetFragmentEntryInputFieldTypesMVCResourceCommand
 		JSONArray fieldTypesJSONArray = typeOptionsJSONObject.getJSONArray(
 			"fieldTypes");
 
-		if ((fieldTypesJSONArray == null) ||
-			(fieldTypesJSONArray.length() == 0)) {
-
+		if (fieldTypesJSONArray == null) {
 			JSONPortletResponseUtil.writeJSON(
 				resourceRequest, resourceResponse,
 				_jsonFactory.createJSONArray());

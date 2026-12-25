@@ -111,7 +111,7 @@ public class LayoutStructure {
 		if (!JSONUtil.isEmpty(layoutStructureRulesJSONArray)) {
 			try {
 				layoutStructureRules = JSONUtil.toList(
-					layoutStructureJSONObject.getJSONArray("pageRules"),
+					layoutStructureRulesJSONArray,
 					jsonObject -> {
 						LayoutStructureRule layoutStructureRule =
 							LayoutStructureRule.of(jsonObject);
@@ -782,7 +782,7 @@ public class LayoutStructure {
 
 	public LayoutStructureItem getDropZoneLayoutStructureItem() {
 		for (LayoutStructureItem layoutStructureItem :
-				getLayoutStructureItems()) {
+				_layoutStructureItems.values()) {
 
 			if (layoutStructureItem instanceof DropZoneLayoutStructureItem) {
 				return layoutStructureItem;

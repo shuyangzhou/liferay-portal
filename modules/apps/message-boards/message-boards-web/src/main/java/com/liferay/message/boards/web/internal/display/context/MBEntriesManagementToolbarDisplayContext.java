@@ -26,10 +26,7 @@ import com.liferay.message.boards.web.internal.util.MBUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.PortalPreferences;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -61,18 +58,14 @@ public class MBEntriesManagementToolbarDisplayContext {
 
 	public MBEntriesManagementToolbarDisplayContext(
 		HttpServletRequest httpServletRequest,
-		LiferayPortletRequest liferayPortletRequest,
 		LiferayPortletResponse liferayPortletResponse, PortletURL currentURLObj,
 		TrashHelper trashHelper) {
 
 		_httpServletRequest = httpServletRequest;
-		_liferayPortletRequest = liferayPortletRequest;
 		_liferayPortletResponse = liferayPortletResponse;
 		_currentURLObj = currentURLObj;
 		_trashHelper = trashHelper;
 
-		_portalPreferences = PortletPreferencesFactoryUtil.getPortalPreferences(
-			liferayPortletRequest);
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 	}
@@ -188,13 +181,9 @@ public class MBEntriesManagementToolbarDisplayContext {
 			(MBCategory)_httpServletRequest.getAttribute(
 				WebKeys.MESSAGE_BOARDS_CATEGORY));
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		if (MBCategoryPermission.contains(
-				themeDisplay.getPermissionChecker(),
-				themeDisplay.getScopeGroupId(), categoryId,
+				_themeDisplay.getPermissionChecker(),
+				_themeDisplay.getScopeGroupId(), categoryId,
 				ActionKeys.ADD_CATEGORY)) {
 
 			if (creationMenu == null) {
@@ -215,8 +204,8 @@ public class MBEntriesManagementToolbarDisplayContext {
 		}
 
 		if (MBCategoryPermission.contains(
-				themeDisplay.getPermissionChecker(),
-				themeDisplay.getScopeGroupId(), categoryId,
+				_themeDisplay.getPermissionChecker(),
+				_themeDisplay.getScopeGroupId(), categoryId,
 				ActionKeys.ADD_MESSAGE)) {
 
 			if (creationMenu == null) {
@@ -511,11 +500,9 @@ public class MBEntriesManagementToolbarDisplayContext {
 
 	private final PortletURL _currentURLObj;
 	private final HttpServletRequest _httpServletRequest;
-	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private String _orderByCol;
 	private String _orderByType;
-	private final PortalPreferences _portalPreferences;
 	private final ThemeDisplay _themeDisplay;
 	private final TrashHelper _trashHelper;
 

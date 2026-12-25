@@ -179,10 +179,6 @@ public class FragmentFileInstaller implements FileInstaller {
 
 		Group group = _groupLocalService.getGroup(companyId, groupKey);
 
-		if (group == null) {
-			return null;
-		}
-
 		if (_stagingGroupHelper.isLocalLiveGroup(group) ||
 			_stagingGroupHelper.isRemoteLiveGroup(group)) {
 
@@ -233,10 +229,6 @@ public class FragmentFileInstaller implements FileInstaller {
 		throws Exception {
 
 		User user = _getUser(company, group);
-
-		if (user == null) {
-			throw new Exception();
-		}
 
 		try (AutoCloseable autoCloseable =
 				_layoutServiceContextHelper.getServiceContextAutoCloseable(

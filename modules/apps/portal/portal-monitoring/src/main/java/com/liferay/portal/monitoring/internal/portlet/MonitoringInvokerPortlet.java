@@ -300,10 +300,6 @@ public class MonitoringInvokerPortlet
 		}
 	}
 
-	public void setInvokerPortlet(InvokerPortlet invokerPortlet) {
-		_invokerPortlet = invokerPortlet;
-	}
-
 	@Override
 	public void setPortletFilters() throws PortletException {
 		_invokerPortlet.setPortletFilters();
@@ -375,7 +371,7 @@ public class MonitoringInvokerPortlet
 	private long _actionTimeout;
 	private final DataSampleFactory _dataSampleFactory;
 	private long _headerTimeout;
-	private InvokerPortlet _invokerPortlet;
+	private final InvokerPortlet _invokerPortlet;
 	private final MonitoringConfiguration _monitoringConfiguration;
 	private long _renderTimeout;
 

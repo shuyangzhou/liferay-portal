@@ -126,11 +126,6 @@ public class SourceLocalServiceImpl extends SourceLocalServiceBaseImpl {
 	}
 
 	@Override
-	public Source getSource(long sourceId) throws PortalException {
-		return sourcePersistence.findByPrimaryKey(sourceId);
-	}
-
-	@Override
 	public Source updateSource(
 			long sourceId, Map<Locale, String> nameMap, String driverClassName,
 			String driverUrl, String driverUserName, String driverPassword,

@@ -18,17 +18,13 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.trash.TrashHelper;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
 
@@ -54,11 +50,6 @@ public class GetAttachmentsMVCResourceCommand extends BaseMVCResourceCommand {
 		throws Exception {
 
 		MBMessage message = ActionUtil.getMessage(resourceRequest);
-
-		HttpServletResponse httpServletResponse =
-			_portal.getHttpServletResponse(resourceResponse);
-
-		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
@@ -138,9 +129,6 @@ public class GetAttachmentsMVCResourceCommand extends BaseMVCResourceCommand {
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private TrashHelper _trashHelper;

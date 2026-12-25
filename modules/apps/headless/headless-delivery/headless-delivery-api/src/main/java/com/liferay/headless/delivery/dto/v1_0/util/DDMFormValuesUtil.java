@@ -19,7 +19,6 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.headless.delivery.dto.v1_0.ContentField;
 import com.liferay.journal.service.JournalArticleService;
-import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -40,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * @author Víctor Galán
@@ -98,8 +98,7 @@ public class DDMFormValuesUtil {
 
 	private static List<DDMFormFieldValue> _flattenDDMFormFieldValues(
 		List<DDMFormField> ddmFormFields,
-		UnsafeFunction<DDMFormField, List<DDMFormFieldValue>, Exception>
-			unsafeFunction) {
+		Function<DDMFormField, List<DDMFormFieldValue>> function) {
 
 		if (ListUtil.isEmpty(ddmFormFields)) {
 			return Collections.emptyList();
@@ -108,15 +107,7 @@ public class DDMFormValuesUtil {
 		List<DDMFormFieldValue> ddmFormFieldValues = new ArrayList<>();
 
 		for (DDMFormField ddmFormField : ddmFormFields) {
-			try {
-				ddmFormFieldValues.addAll(unsafeFunction.apply(ddmFormField));
-			}
-			catch (RuntimeException runtimeException) {
-				throw runtimeException;
-			}
-			catch (Exception exception) {
-				throw new RuntimeException(exception);
-			}
+			ddmFormFieldValues.addAll(function.apply(ddmFormField));
 		}
 
 		return ddmFormFieldValues;

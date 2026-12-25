@@ -7,21 +7,12 @@ package com.liferay.frontend.taglib.clay.servlet.taglib;
 
 import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag;
 
-import jakarta.servlet.jsp.JspException;
-
 import java.util.Set;
 
 /**
  * @author Chema Balsas
  */
 public class ContentColTag extends BaseContainerTag {
-
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
 
 	public boolean getExpand() {
 		return _expand;
@@ -61,8 +52,6 @@ public class ContentColTag extends BaseContainerTag {
 
 		return super.processCssClasses(cssClasses);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:content-col:";
 
 	private boolean _expand;
 	private boolean _gutters;

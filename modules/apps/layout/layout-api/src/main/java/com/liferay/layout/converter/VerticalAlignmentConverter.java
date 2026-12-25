@@ -40,10 +40,6 @@ public class VerticalAlignmentConverter {
 	}
 
 	public static String convertToInternalValue(String label) {
-		if (label == null) {
-			return null;
-		}
-
 		return externalToInternalValuesMap.get(label);
 	}
 

@@ -119,7 +119,8 @@ public class LayoutModelListener extends BaseModelListener<Layout> {
 
 		if (ExportImportThreadLocal.isImportInProcess() ||
 			ExportImportThreadLocal.isStagingInProcess() ||
-			_menuItemExists(siteNavigationMenuId, layout)) {
+			(_fetchSiteNavigationMenuItem(layout, siteNavigationMenuId) !=
+				null)) {
 
 			return;
 		}
@@ -144,54 +145,9 @@ public class LayoutModelListener extends BaseModelListener<Layout> {
 		}
 	}
 
-	private long _getParentSiteNavigationMenuItemId(
-		long parentPlid, long siteNavigationMenuItemId) {
+	private SiteNavigationMenuItem _fetchSiteNavigationMenuItem(
+		Layout layout, long siteNavigationMenuId) {
 
-		if (parentPlid == LayoutConstants.DEFAULT_PARENT_LAYOUT_ID) {
-			return 0;
-		}
-
-		Layout parentLayout = _layoutLocalService.fetchLayout(parentPlid);
-
-		List<SiteNavigationMenuItem> siteNavigationMenuItems =
-			_siteNavigationMenuItemLocalService.getSiteNavigationMenuItems(
-				siteNavigationMenuItemId);
-
-		for (SiteNavigationMenuItem siteNavigationMenuItem :
-				siteNavigationMenuItems) {
-
-			UnicodeProperties unicodeProperties =
-				UnicodePropertiesBuilder.fastLoad(
-					siteNavigationMenuItem.getTypeSettings()
-				).build();
-
-			String externalReferenceCode = unicodeProperties.getProperty(
-				"externalReferenceCode");
-
-			if (Objects.equals(
-					parentLayout.getExternalReferenceCode(),
-					externalReferenceCode)) {
-
-				return siteNavigationMenuItem.getSiteNavigationMenuItemId();
-			}
-		}
-
-		return 0;
-	}
-
-	private boolean _isVisible(Layout layout, boolean update) {
-		if (!layout.isTypeContent() && !update) {
-			return true;
-		}
-
-		if (layout.isHidden() || layout.isSystem()) {
-			return false;
-		}
-
-		return layout.isPublished();
-	}
-
-	private boolean _menuItemExists(long siteNavigationMenuId, Layout layout) {
 		List<SiteNavigationMenuItem> siteNavigationMenuItems =
 			_siteNavigationMenuItemLocalService.getSiteNavigationMenuItems(
 				siteNavigationMenuId);
@@ -210,11 +166,42 @@ public class LayoutModelListener extends BaseModelListener<Layout> {
 			if (Objects.equals(
 					layout.getExternalReferenceCode(), externalReferenceCode)) {
 
-				return true;
+				return siteNavigationMenuItem;
 			}
 		}
 
-		return false;
+		return null;
+	}
+
+	private long _getParentSiteNavigationMenuItemId(
+		long parentPlid, long siteNavigationMenuId) {
+
+		if (parentPlid == LayoutConstants.DEFAULT_PARENT_LAYOUT_ID) {
+			return 0;
+		}
+
+		SiteNavigationMenuItem parentSiteNavigationMenuItem =
+			_fetchSiteNavigationMenuItem(
+				_layoutLocalService.fetchLayout(parentPlid),
+				siteNavigationMenuId);
+
+		if (parentSiteNavigationMenuItem == null) {
+			return 0;
+		}
+
+		return parentSiteNavigationMenuItem.getSiteNavigationMenuItemId();
+	}
+
+	private boolean _isVisible(Layout layout, boolean update) {
+		if (!layout.isTypeContent() && !update) {
+			return true;
+		}
+
+		if (layout.isHidden() || layout.isSystem()) {
+			return false;
+		}
+
+		return layout.isPublished();
 	}
 
 	@Reference

@@ -91,7 +91,9 @@ public class LayoutPageTemplateCollectionActionDropdownItem {
 							dropdownItem.putData(
 								"action", "updateLayoutPageTemplateCollection");
 							dropdownItem.putData(
-								"dialogTitle", _getRenameDialogTitle());
+								"dialogTitle",
+								LanguageUtil.get(
+									_httpServletRequest, "edit-folder"));
 							dropdownItem.putData(
 								"layoutPageTemplateCollectionDescription",
 								_layoutPageTemplateCollection.getDescription());
@@ -359,17 +361,6 @@ public class LayoutPageTemplateCollectionActionDropdownItem {
 				_layoutPageTemplateCollection.
 					getLayoutPageTemplateCollectionId()),
 			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
-	}
-
-	private String _getRenameDialogTitle() {
-		if (_layoutPageTemplateCollection.getType() ==
-				LayoutPageTemplateCollectionTypeConstants.BASIC) {
-
-			return LanguageUtil.get(
-				_httpServletRequest, "rename-page-template-set");
-		}
-
-		return LanguageUtil.get(_httpServletRequest, "edit-folder");
 	}
 
 	private String _getUpdateLayoutPageTemplateCollectionURL() {

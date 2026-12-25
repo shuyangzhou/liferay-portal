@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.util.TagResourceBundleUtil;
 
-import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
 
 import java.util.List;
@@ -22,13 +21,6 @@ import java.util.Set;
  * @author Carlos Lancha
  */
 public class TabsTag extends BaseContainerTag {
-
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
 
 	public String getActivation() {
 		return _activation;
@@ -170,8 +162,6 @@ public class TabsTag extends BaseContainerTag {
 
 		return EVAL_BODY_INCLUDE;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:tabs:";
 
 	private String _activation = "manual";
 	private String _displayType;

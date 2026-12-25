@@ -143,19 +143,15 @@ public class SiteNavigationMenuItemServiceImpl
 			siteNavigationMenuItemPersistence.findByERC_G(
 				externalReferenceCode, groupId);
 
-		if (siteNavigationMenuItem != null) {
-			_siteNavigationMenuModelResourcePermission.check(
-				getPermissionChecker(),
-				siteNavigationMenuItem.getSiteNavigationMenuId(),
-				ActionKeys.VIEW);
+		_siteNavigationMenuModelResourcePermission.check(
+			getPermissionChecker(),
+			siteNavigationMenuItem.getSiteNavigationMenuId(), ActionKeys.VIEW);
 
-			if (!_hasPermission(siteNavigationMenuItem)) {
-				throw new PrincipalException.MustHavePermission(
-					getPermissionChecker(),
-					SiteNavigationMenuItem.class.getName(),
-					siteNavigationMenuItem.getSiteNavigationMenuItemId(),
-					ActionKeys.VIEW);
-			}
+		if (!_hasPermission(siteNavigationMenuItem)) {
+			throw new PrincipalException.MustHavePermission(
+				getPermissionChecker(), SiteNavigationMenuItem.class.getName(),
+				siteNavigationMenuItem.getSiteNavigationMenuItemId(),
+				ActionKeys.VIEW);
 		}
 
 		return siteNavigationMenuItem;

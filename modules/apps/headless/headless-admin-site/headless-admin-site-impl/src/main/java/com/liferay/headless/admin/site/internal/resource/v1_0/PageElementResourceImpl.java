@@ -86,7 +86,7 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 
 		LayoutStructure layoutStructure = LayoutStructure.of(
 			layoutPageTemplateStructure.getData(
-				segmentsExperience.getSegmentsExperienceKey()));
+				segmentsExperience.getSegmentsExperienceId()));
 
 		_getLayoutStructureItem(
 			layoutStructure, pageElementExternalReferenceCode);
@@ -124,7 +124,7 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 
 		LayoutStructure layoutStructure = LayoutStructure.of(
 			layoutPageTemplateStructure.getData(
-				segmentsExperience.getSegmentsExperienceKey()));
+				segmentsExperience.getSegmentsExperienceId()));
 
 		LayoutStructureItem layoutStructureItem =
 			_getPageElementLayoutStructureItem(
@@ -173,7 +173,7 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 
 		LayoutStructure layoutStructure = LayoutStructure.of(
 			layoutPageTemplateStructure.getData(
-				segmentsExperience.getSegmentsExperienceKey()));
+				segmentsExperience.getSegmentsExperienceId()));
 
 		LayoutStructureItem layoutStructureItem = _getLayoutStructureItem(
 			layoutStructure, pageElementExternalReferenceCode);

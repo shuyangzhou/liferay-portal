@@ -62,10 +62,6 @@ public class CompanyStatistics
 		return _requestStatistics;
 	}
 
-	public long getStartTime() {
-		return _START_TIME;
-	}
-
 	public long getUptime() {
 		return System.currentTimeMillis() - _START_TIME;
 	}

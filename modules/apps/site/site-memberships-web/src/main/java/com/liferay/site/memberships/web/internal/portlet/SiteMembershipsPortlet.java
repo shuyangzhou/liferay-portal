@@ -454,7 +454,7 @@ public class SiteMembershipsPortlet extends MVCPortlet {
 			filteredUserIds.add(userId);
 		}
 
-		return ArrayUtil.toArray(filteredUserIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(filteredUserIds);
 	}
 
 	private long[] _filterRemoveUserIds(long groupId, long[] userIds) {
@@ -468,7 +468,7 @@ public class SiteMembershipsPortlet extends MVCPortlet {
 			filteredUserIds.add(userId);
 		}
 
-		return ArrayUtil.toArray(filteredUserIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(filteredUserIds);
 	}
 
 	private Group _getGroup(

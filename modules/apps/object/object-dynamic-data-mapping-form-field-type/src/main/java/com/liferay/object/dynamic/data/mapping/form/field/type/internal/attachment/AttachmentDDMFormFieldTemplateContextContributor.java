@@ -16,7 +16,6 @@ import com.liferay.dynamic.data.mapping.util.DDMFormFieldValueUtil;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.criteria.FileEntryItemSelectorReturnType;
 import com.liferay.item.selector.criteria.file.criterion.FileItemSelectorCriterion;
-import com.liferay.object.configuration.ObjectConfiguration;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.dynamic.data.mapping.form.field.type.constants.ObjectDDMFormFieldTypeConstants;
 import com.liferay.object.field.attachment.AttachmentManager;
@@ -28,7 +27,6 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -57,16 +55,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
  */
 @Component(
-	configurationPid = "com.liferay.object.configuration.ObjectConfiguration",
 	property = "ddm.form.field.type.name=" + ObjectDDMFormFieldTypeConstants.ATTACHMENT,
 	service = DDMFormFieldTemplateContextContributor.class
 )
@@ -175,13 +170,6 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 				getLocalizationParameters(
 					ddmFormField, ddmForm.getDefaultLocale())
 		).build();
-	}
-
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_objectConfiguration = ConfigurableUtil.createConfigurable(
-			ObjectConfiguration.class, properties);
 	}
 
 	private Object _getFileEntryProperties(
@@ -417,8 +405,6 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 
 	@Reference
 	private Language _language;
-
-	private volatile ObjectConfiguration _objectConfiguration;
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;

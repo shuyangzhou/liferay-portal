@@ -46,14 +46,9 @@ public class HttpMethodScopeLogic implements ScopeLogic {
 				Class<? extends Annotation> annotationType =
 					annotation.annotationType();
 
-				HttpMethod[] annotationsByType =
-					annotationType.getAnnotationsByType(HttpMethod.class);
+				for (HttpMethod httpMethod :
+						annotationType.getAnnotationsByType(HttpMethod.class)) {
 
-				if (annotationsByType == null) {
-					continue;
-				}
-
-				for (HttpMethod httpMethod : annotationsByType) {
 					return httpMethod.value();
 				}
 			}

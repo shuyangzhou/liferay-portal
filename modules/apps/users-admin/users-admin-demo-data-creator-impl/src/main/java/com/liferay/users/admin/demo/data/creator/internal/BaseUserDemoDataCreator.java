@@ -34,7 +34,6 @@ import java.net.URL;
 import java.text.DateFormat;
 import java.text.ParseException;
 
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -83,7 +82,7 @@ public abstract class BaseUserDemoDataCreator implements UserDemoDataCreator {
 
 			String portraitURL = pictureJSONObject.getString("large");
 
-			portraitBytes = _getBytes(new URL(portraitURL));
+			portraitBytes = URLUtil.toByteArray(new URL(portraitURL));
 		}
 		catch (IOException ioException) {
 			if (_log.isWarnEnabled()) {
@@ -136,13 +135,12 @@ public abstract class BaseUserDemoDataCreator implements UserDemoDataCreator {
 	@Reference
 	protected UserLocalService userLocalService;
 
-	private static List<String> _read(String fileName) {
-		return Arrays.asList(
-			StringUtil.split(
-				StringUtil.read(
-					BaseUserDemoDataCreator.class,
-					"dependencies/" + fileName + ".txt"),
-				CharPool.NEW_LINE));
+	private static String[] _read(String fileName) {
+		return StringUtil.split(
+			StringUtil.read(
+				BaseUserDemoDataCreator.class,
+				"dependencies/" + fileName + ".txt"),
+			CharPool.NEW_LINE);
 	}
 
 	private User _createBasicUser(
@@ -177,7 +175,7 @@ public abstract class BaseUserDemoDataCreator implements UserDemoDataCreator {
 		int birthdayDay = calendar.get(Calendar.DATE);
 		int birthdayYear = calendar.get(Calendar.YEAR);
 
-		String jobTitle = _getRandomElement(_jobTitles);
+		String jobTitle = _getRandomElement(_JOB_TITLES);
 		long[] groupIds = null;
 		long[] organizationIds = null;
 		long[] roleIds = null;
@@ -209,10 +207,6 @@ public abstract class BaseUserDemoDataCreator implements UserDemoDataCreator {
 		}
 
 		return birthDate;
-	}
-
-	private byte[] _getBytes(URL url) throws IOException {
-		return URLUtil.toByteArray(url);
 	}
 
 	private String _getEmailAddress(
@@ -261,17 +255,17 @@ public abstract class BaseUserDemoDataCreator implements UserDemoDataCreator {
 		return new String[] {firstName, lastName};
 	}
 
-	private String _getRandomElement(List<String> list) {
-		return list.get(RandomUtil.nextInt(list.size()));
+	private String _getRandomElement(String[] array) {
+		return array[RandomUtil.nextInt(array.length)];
 	}
+
+	private static final String[] _JOB_TITLES = _read("job_titles");
 
 	private static final String _RANDOM_USER_API =
 		"https://randomuser.me/api?inc=email,gender,dob,picture&noinfo";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseUserDemoDataCreator.class);
-
-	private static final List<String> _jobTitles = _read("job_titles");
 
 	private final List<Long> _userIds = new CopyOnWriteArrayList<>();
 

@@ -55,8 +55,7 @@ public class ExportImportMVCResourceCommand extends BaseMVCResourceCommand {
 				resourceRequest, "/import_portlet_resources.jsp");
 		}
 
-		resourceRequest = ActionUtil.getWrappedResourceRequest(
-			resourceRequest, null);
+		resourceRequest = ActionUtil.getWrappedResourceRequest(resourceRequest);
 
 		portletRequestDispatcher.include(resourceRequest, resourceResponse);
 	}

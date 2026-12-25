@@ -300,26 +300,8 @@ public class LayoutSetPrototypeStagedModelDataHandler
 	}
 
 	private File _exportLayoutSetPrototype(
-			LayoutSetPrototype layoutSetPrototype,
-			ServiceContext serviceContext)
+			LayoutSetPrototype layoutSetPrototype)
 		throws PortalException {
-
-		User user = _userLocalService.fetchUser(serviceContext.getUserId());
-
-		if (user == null) {
-			BackgroundTask backgroundTask =
-				_backgroundTaskManager.fetchBackgroundTask(
-					BackgroundTaskThreadLocal.getBackgroundTaskId());
-
-			if (backgroundTask != null) {
-				user = _userLocalService.getUser(backgroundTask.getUserId());
-			}
-		}
-
-		if (user == null) {
-			user = _userLocalService.getUser(
-				GetterUtil.getLong(PrincipalThreadLocal.getName()));
-		}
 
 		LayoutSet layoutSet = layoutSetPrototype.getLayoutSet();
 
@@ -331,6 +313,8 @@ public class LayoutSetPrototypeStagedModelDataHandler
 		parameterMap.put(
 			PortletDataHandlerKeys.PERFORM_DIRECT_BINARY_IMPORT,
 			new String[] {Boolean.FALSE.toString()});
+
+		User user = _getUser();
 
 		Map<String, Serializable> exportLayoutSettingsMap =
 			ExportImportConfigurationSettingsMapFactoryUtil.
@@ -358,8 +342,7 @@ public class LayoutSetPrototypeStagedModelDataHandler
 		File file = null;
 
 		try {
-			file = _exportLayoutSetPrototype(
-				layoutSetPrototype, new ServiceContext());
+			file = _exportLayoutSetPrototype(layoutSetPrototype);
 
 			try (InputStream inputStream = new FileInputStream(file)) {
 				String layoutSetPrototypeLARPath =
@@ -452,6 +435,19 @@ public class LayoutSetPrototypeStagedModelDataHandler
 		).build();
 	}
 
+	private User _getUser() throws PortalException {
+		BackgroundTask backgroundTask =
+			_backgroundTaskManager.fetchBackgroundTask(
+				BackgroundTaskThreadLocal.getBackgroundTaskId());
+
+		if (backgroundTask != null) {
+			return _userLocalService.getUser(backgroundTask.getUserId());
+		}
+
+		return _userLocalService.getUser(
+			GetterUtil.getLong(PrincipalThreadLocal.getName()));
+	}
+
 	private void _importLayoutPrototypes(
 			PortletDataContext portletDataContext,
 			LayoutSetPrototype layoutSetPrototype)
@@ -486,18 +482,7 @@ public class LayoutSetPrototypeStagedModelDataHandler
 		User user = _userLocalService.fetchUser(serviceContext.getUserId());
 
 		if (user == null) {
-			BackgroundTask backgroundTask =
-				_backgroundTaskManager.fetchBackgroundTask(
-					BackgroundTaskThreadLocal.getBackgroundTaskId());
-
-			if (backgroundTask != null) {
-				user = _userLocalService.getUser(backgroundTask.getUserId());
-			}
-		}
-
-		if (user == null) {
-			user = _userLocalService.getUser(
-				GetterUtil.getLong(PrincipalThreadLocal.getName()));
+			user = _getUser();
 		}
 
 		Map<String, Serializable> importLayoutSettingsMap =

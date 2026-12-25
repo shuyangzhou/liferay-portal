@@ -75,13 +75,6 @@ public class PatcherAccountsManagementToolbarDisplayContext
 	}
 
 	@Override
-	public String getSearchActionURL() {
-		return PortletURLBuilder.create(
-			getPortletURL()
-		).buildString();
-	}
-
-	@Override
 	public String getSortingURL() {
 		return null;
 	}

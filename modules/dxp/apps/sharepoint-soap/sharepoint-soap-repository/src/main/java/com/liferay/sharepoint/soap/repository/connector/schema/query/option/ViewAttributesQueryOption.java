@@ -12,10 +12,6 @@ import com.liferay.portal.kernel.xml.simple.Element;
  */
 public class ViewAttributesQueryOption extends BaseQueryOption {
 
-	public ViewAttributesQueryOption(boolean recursive) {
-		_recursive = recursive;
-	}
-
 	@Override
 	protected String getNodeName() {
 		return "ViewAttributes";
@@ -25,11 +21,7 @@ public class ViewAttributesQueryOption extends BaseQueryOption {
 	protected void populate(Element element) {
 		super.populate(element);
 
-		if (_recursive) {
-			element.addAttribute("Scope", "RecursiveAll");
-		}
+		element.addAttribute("Scope", "RecursiveAll");
 	}
-
-	private final boolean _recursive;
 
 }

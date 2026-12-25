@@ -14,8 +14,6 @@ public class ImageCardTag extends VerticalCardTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		if (getIcon() == null) {
 			setIcon("camera");
 		}
@@ -30,7 +28,5 @@ public class ImageCardTag extends VerticalCardTag {
 	public void setImageCard(ImageCard imageCard) {
 		setCardModel(imageCard);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:imagecard:";
 
 }

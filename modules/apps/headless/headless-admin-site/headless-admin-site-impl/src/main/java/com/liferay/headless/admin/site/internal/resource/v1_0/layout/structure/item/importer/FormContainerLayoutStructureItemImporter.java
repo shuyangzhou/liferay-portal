@@ -79,10 +79,6 @@ public class FormContainerLayoutStructureItemImporter
 			(FormContainerPageElementDefinition)
 				pageElement.getPageElementDefinition();
 
-		if (formContainerPageElementDefinition == null) {
-			return formStyledLayoutStructureItem;
-		}
-
 		JSONObject backgroundImageValueJSONObject =
 			ImageValueUtil.toBackgroundImageValueJSONObject(
 				formContainerPageElementDefinition.getBackgroundImageValue(),

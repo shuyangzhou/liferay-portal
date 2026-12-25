@@ -107,8 +107,7 @@ public class KBArticleItemSelectorView
 			kbArticleItemSelectorViewDisplayContext =
 				new KBArticleItemSelectorViewDisplayContext(
 					(HttpServletRequest)servletRequest,
-					infoItemItemSelectorCriterion, itemSelectedEventName,
-					portletURL, search);
+					infoItemItemSelectorCriterion, portletURL, search);
 
 		servletRequest.setAttribute(
 			KBArticleItemSelectorViewDisplayContext.class.getName(),

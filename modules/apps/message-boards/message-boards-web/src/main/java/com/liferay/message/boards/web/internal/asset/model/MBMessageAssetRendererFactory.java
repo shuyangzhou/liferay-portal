@@ -58,12 +58,10 @@ public class MBMessageAssetRendererFactory
 
 		MBMessageAssetRenderer mbMessageAssetRenderer =
 			new MBMessageAssetRenderer(
-				_discussionPermission, _htmlParser,
-				_mbMessageLocalService.getMessage(classPK),
+				_assetDisplayPageFriendlyURLProvider, _discussionPermission,
+				_htmlParser, _mbMessageLocalService.getMessage(classPK),
 				_messageModelResourcePermission);
 
-		mbMessageAssetRenderer.setAssetDisplayPageFriendlyURLProvider(
-			_assetDisplayPageFriendlyURLProvider);
 		mbMessageAssetRenderer.setAssetRendererType(type);
 
 		return mbMessageAssetRenderer;

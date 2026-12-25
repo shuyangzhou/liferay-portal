@@ -6,7 +6,7 @@
 package com.liferay.layout.seo.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.layout.seo.web.internal.constants.LayoutSEOScreenNavigationEntryConstants;
+import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 
@@ -24,7 +24,7 @@ public class LayoutSEOScreenNavigationEntry
 
 	@Override
 	public String getEntryKey() {
-		return LayoutSEOScreenNavigationEntryConstants.ENTRY_KEY_SEO;
+		return LayoutScreenNavigationEntryConstants.ENTRY_KEY_SEO;
 	}
 
 	@Override

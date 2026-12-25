@@ -435,10 +435,6 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
 		long folderId, long repositoryId, ThemeDisplay themeDisplay) {
 
-		if (_itemSelector == null) {
-			return StringPool.BLANK;
-		}
-
 		long groupId = GetterUtil.getLong(
 			ddmFormFieldRenderingContext.getProperty("groupId"));
 

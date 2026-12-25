@@ -108,13 +108,14 @@ public class MBMessageModelDocumentContributor
 			HttpComponentsUtil.decodePath(mbMessage.getUrlSubject()));
 
 		if (mbMessage.getMessageId() == mbMessage.getRootMessageId()) {
+			List<MBMessage> childMBMessages =
+				_mbMessageLocalService.getChildMessages(
+					mbMessage.getMessageId(),
+					WorkflowConstants.STATUS_APPROVED);
+
 			boolean answered = false;
 
-			for (MBMessage childMBMessage :
-					_mbMessageLocalService.getChildMessages(
-						mbMessage.getMessageId(),
-						WorkflowConstants.STATUS_APPROVED)) {
-
+			for (MBMessage childMBMessage : childMBMessages) {
 				if (childMBMessage.isAnswer()) {
 					answered = true;
 
@@ -123,12 +124,7 @@ public class MBMessageModelDocumentContributor
 			}
 
 			document.addKeyword("answered", answered);
-
-			document.addKeyword(
-				"childMessagesCount",
-				_mbMessageLocalService.getChildMessagesCount(
-					mbMessage.getMessageId(),
-					WorkflowConstants.STATUS_APPROVED));
+			document.addKeyword("childMessagesCount", childMBMessages.size());
 
 			MBThread mbThread = mbThreadLocalService.fetchMBThread(
 				mbMessage.getThreadId());

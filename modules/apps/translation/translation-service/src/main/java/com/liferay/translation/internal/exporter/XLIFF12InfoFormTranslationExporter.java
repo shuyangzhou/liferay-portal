@@ -67,13 +67,11 @@ public class XLIFF12InfoFormTranslationExporter
 		InfoItemIdentifier infoItemIdentifier =
 			infoItemReference.getInfoItemIdentifier();
 
-		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
+		if (!(infoItemIdentifier instanceof
+				ClassPKInfoItemIdentifier classPKInfoItemIdentifier)) {
+
 			return null;
 		}
-
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-			(ClassPKInfoItemIdentifier)
-				infoItemReference.getInfoItemIdentifier();
 
 		String className = StringUtil.replace(
 			infoItemReference.getClassName(), CharPool.POUND,
@@ -172,7 +170,7 @@ public class XLIFF12InfoFormTranslationExporter
 			sb.append((value != null) ? value.toString() : StringPool.BLANK);
 		}
 
-		sourceElement.addCDATA(_getStringValue(sb));
+		sourceElement.addCDATA(sb.toString());
 
 		if (infoFieldValues.size() > 1) {
 			Element segSourceElement = transUnitElement.addElement(

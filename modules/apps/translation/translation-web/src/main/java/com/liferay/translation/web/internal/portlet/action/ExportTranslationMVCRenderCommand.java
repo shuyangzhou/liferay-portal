@@ -69,8 +69,7 @@ public class ExportTranslationMVCRenderCommand implements MVCRenderCommand {
 					translationRequestHelper.getGroupId(),
 					_portal.getHttpServletRequest(renderRequest),
 					_infoItemServiceRegistry,
-					_portal.getLiferayPortletRequest(renderRequest),
-					_portal.getLiferayPortletResponse(renderResponse), models,
+					_portal.getLiferayPortletRequest(renderRequest), models,
 					_getTitle(
 						translationRequestHelper.getModelClassName(),
 						models.get(0), themeDisplay.getLocale(), models.size()),

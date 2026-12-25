@@ -298,13 +298,8 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 			return;
 		}
 
-		ObjectDefinition objectDefinition = objectEntry.getObjectDefinition();
-
-		if ((objectDefinition != null) &&
-			Objects.equals(
-				objectDefinition.getExternalReferenceCode(),
-				PIMObjectDefinitionConstants.
-					EXTERNAL_REFERENCE_CODE_CONNECTOR)) {
+		if ((objectEntry.getObjectDefinition() != null) &&
+			_isPIMConnectorObjectEntry(objectEntry)) {
 
 			PIMConnectorDispatchTriggerUtil.addDispatchTrigger(objectEntry);
 		}
@@ -314,22 +309,13 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 		throws PortalException {
 
 		if (!FeatureFlagManagerUtil.isEnabled(
-				objectEntry.getCompanyId(), "LPD-96666")) {
+				objectEntry.getCompanyId(), "LPD-96666") ||
+			(objectEntry.getObjectDefinition() == null)) {
 
 			return;
 		}
 
-		ObjectDefinition objectDefinition = objectEntry.getObjectDefinition();
-
-		if (objectDefinition == null) {
-			return;
-		}
-
-		if (Objects.equals(
-				objectDefinition.getExternalReferenceCode(),
-				PIMObjectDefinitionConstants.
-					EXTERNAL_REFERENCE_CODE_CONNECTOR)) {
-
+		if (_isPIMConnectorObjectEntry(objectEntry)) {
 			PIMConnectorDispatchTriggerUtil.deleteDispatchTrigger(objectEntry);
 
 			_deletePIMConnectorConfigurationObjectEntry(objectEntry);
@@ -344,22 +330,13 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 		throws PortalException {
 
 		if (!FeatureFlagManagerUtil.isEnabled(
-				objectEntry.getCompanyId(), "LPD-96666")) {
+				objectEntry.getCompanyId(), "LPD-96666") ||
+			(objectEntry.getObjectDefinition() == null)) {
 
 			return;
 		}
 
-		ObjectDefinition objectDefinition = objectEntry.getObjectDefinition();
-
-		if (objectDefinition == null) {
-			return;
-		}
-
-		if (Objects.equals(
-				objectDefinition.getExternalReferenceCode(),
-				PIMObjectDefinitionConstants.
-					EXTERNAL_REFERENCE_CODE_CONNECTOR)) {
-
+		if (_isPIMConnectorObjectEntry(objectEntry)) {
 			PIMConnectorDispatchTriggerUtil.updateDispatchTrigger(objectEntry);
 		}
 		else if (!Objects.equals(

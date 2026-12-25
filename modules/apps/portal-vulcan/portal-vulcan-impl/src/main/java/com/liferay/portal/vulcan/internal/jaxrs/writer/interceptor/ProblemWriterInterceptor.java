@@ -27,13 +27,8 @@ public class ProblemWriterInterceptor implements WriterInterceptor {
 	public void aroundWriteTo(WriterInterceptorContext writerInterceptorContext)
 		throws IOException {
 
-		if (!_log.isDebugEnabled()) {
-			writerInterceptorContext.proceed();
-
-			return;
-		}
-
-		if (Problem.class.isAssignableFrom(
+		if (_log.isDebugEnabled() &&
+			Problem.class.isAssignableFrom(
 				writerInterceptorContext.getType())) {
 
 			Problem problem = (Problem)writerInterceptorContext.getEntity();

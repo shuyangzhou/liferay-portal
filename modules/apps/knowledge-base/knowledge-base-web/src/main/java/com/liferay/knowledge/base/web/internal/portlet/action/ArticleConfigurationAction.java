@@ -49,8 +49,7 @@ public class ArticleConfigurationAction extends DefaultConfigurationAction {
 				httpServletRequest, _itemSelector, _kbArticleService,
 				_portal.getLiferayPortletResponse(
 					(PortletResponse)httpServletRequest.getAttribute(
-						JavaConstants.JAKARTA_PORTLET_RESPONSE)),
-				_portal));
+						JavaConstants.JAKARTA_PORTLET_RESPONSE))));
 
 		super.include(portletConfig, httpServletRequest, httpServletResponse);
 	}

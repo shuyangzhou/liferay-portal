@@ -6,9 +6,12 @@
 package com.liferay.users.admin.web.internal.portlet.action;
 
 import com.liferay.change.tracking.constants.CTConstants;
+import com.liferay.portal.kernel.exception.NoSuchOrganizationException;
 import com.liferay.portal.kernel.portlet.LiferayRenderRequest;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.DynamicServletRequest;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
 
 import jakarta.portlet.PortletException;
@@ -28,8 +31,7 @@ import org.osgi.service.component.annotations.Component;
 	},
 	service = MVCRenderCommand.class
 )
-public class EditOrganizationMVCRenderCommand
-	extends BaseOrganizationMVCRenderCommand {
+public class EditOrganizationMVCRenderCommand implements MVCRenderCommand {
 
 	@Override
 	public String render(
@@ -46,11 +48,21 @@ public class EditOrganizationMVCRenderCommand
 			"ctCollectionId",
 			String.valueOf(CTConstants.CT_COLLECTION_ID_PRODUCTION));
 
-		return super.render(renderRequest, renderResponse);
-	}
+		try {
+			ActionUtil.getOrganization(renderRequest);
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchOrganizationException ||
+				exception instanceof PrincipalException) {
 
-	@Override
-	protected String getPath() {
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
+
 		return "/edit_organization.jsp";
 	}
 

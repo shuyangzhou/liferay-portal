@@ -48,13 +48,15 @@ public class GetLayoutDataMVCResourceCommand extends BaseMVCResourceCommand {
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
+		long segmentsExperienceId = ParamUtil.getLong(
+			resourceRequest, "segmentsExperienceId");
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
 		LayoutStructure layoutStructure =
 			LayoutStructureUtil.getLayoutStructure(
 				themeDisplay.getScopeGroupId(), themeDisplay.getPlid(),
-				ParamUtil.getLong(resourceRequest, "segmentsExperienceId"));
+				segmentsExperienceId);
 
 		JSONObject fragmentEntryLinksJSONObject =
 			_jsonFactory.createJSONObject();
@@ -62,8 +64,7 @@ public class GetLayoutDataMVCResourceCommand extends BaseMVCResourceCommand {
 		List<FragmentEntryLink> fragmentEntryLinks =
 			_fragmentEntryLinkLocalService.
 				getFragmentEntryLinksBySegmentsExperienceId(
-					themeDisplay.getScopeGroupId(),
-					ParamUtil.getLong(resourceRequest, "segmentsExperienceId"),
+					themeDisplay.getScopeGroupId(), segmentsExperienceId,
 					themeDisplay.getPlid());
 
 		for (FragmentEntryLink fragmentEntryLink : fragmentEntryLinks) {

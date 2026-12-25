@@ -27,9 +27,6 @@ public class SharepointConnectionInfo {
 		validate(sitePath, userName, password);
 
 		_serverVersion = serverVersion;
-		_serverProtocol = serverProtocol;
-		_serverAddress = serverAddress;
-		_serverPort = serverPort;
 		_sitePath = sitePath;
 		_libraryName = libraryName;
 		_libraryPath = libraryPath;
@@ -54,14 +51,6 @@ public class SharepointConnectionInfo {
 		return _password;
 	}
 
-	public String getServerAddress() {
-		return _serverAddress;
-	}
-
-	public int getServerPort() {
-		return _serverPort;
-	}
-
 	public SharepointConnection.ServerVersion getServerVersion() {
 		return _serverVersion;
 	}
@@ -75,14 +64,6 @@ public class SharepointConnectionInfo {
 	}
 
 	public String getUserName() {
-		return _userName;
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getUserName}
-	 */
-	@Deprecated
-	public String getUsername() {
 		return _userName;
 	}
 
@@ -119,9 +100,6 @@ public class SharepointConnectionInfo {
 	private final String _libraryName;
 	private final String _libraryPath;
 	private final String _password;
-	private final String _serverAddress;
-	private final int _serverPort;
-	private final String _serverProtocol;
 	private final SharepointConnection.ServerVersion _serverVersion;
 	private final URL _serviceURL;
 	private final String _sitePath;

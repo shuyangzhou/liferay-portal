@@ -21,37 +21,16 @@ public class CSSClasses {
 	public static Builder builder(String... cssClasses) {
 		Builder builder = new Builder();
 
-		builder.add(cssClasses);
+		for (String cssClass : cssClasses) {
+			builder.add(cssClass, true);
+		}
 
 		return builder;
 	}
 
 	public static class Builder {
 
-		public Builder add(String cssClass) {
-			return _add(cssClass, true);
-		}
-
-		public Builder add(String... cssClasses) {
-			for (String cssClass : cssClasses) {
-				_add(cssClass, true);
-			}
-
-			return this;
-		}
-
 		public Builder add(String cssClass, boolean condition) {
-			return _add(cssClass, condition);
-		}
-
-		public String build() {
-			return _build();
-		}
-
-		private Builder() {
-		}
-
-		private Builder _add(String cssClass, boolean condition) {
 			if (condition) {
 				_list.add(cssClass);
 			}
@@ -59,10 +38,13 @@ public class CSSClasses {
 			return this;
 		}
 
-		private String _build() {
+		public String build() {
 			ListUtil.distinct(_list, Comparator.naturalOrder());
 
 			return StringUtil.merge(_list, StringPool.SPACE);
+		}
+
+		private Builder() {
 		}
 
 		private final List<String> _list = new ArrayList<>();

@@ -230,14 +230,10 @@ public class FragmentCollectionFilterCategoryDisplayContext {
 			return _assetCategoryTreeNodeType;
 		}
 
-		_assetCategoryTreeNodeType = StringPool.BLANK;
-
 		JSONObject sourceJSONObject = _getSourceJSONObject();
 
-		if (sourceJSONObject != null) {
-			_assetCategoryTreeNodeType = sourceJSONObject.getString(
-				"categoryTreeNodeType");
-		}
+		_assetCategoryTreeNodeType = sourceJSONObject.getString(
+			"categoryTreeNodeType");
 
 		return _assetCategoryTreeNodeType;
 	}

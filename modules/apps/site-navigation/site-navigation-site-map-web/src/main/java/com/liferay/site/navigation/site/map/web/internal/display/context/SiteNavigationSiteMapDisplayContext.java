@@ -85,17 +85,7 @@ public class SiteNavigationSiteMapDisplayContext {
 			return _displayStyleGroupId;
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_siteNavigationSiteMapPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				_themeDisplay.getCompanyId());
-		}
+		Group group = _getDisplayStyleGroup();
 
 		if (group != null) {
 			_displayStyleGroupId = group.getGroupId();
@@ -112,17 +102,7 @@ public class SiteNavigationSiteMapDisplayContext {
 			return _displayStyleGroupKey;
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_siteNavigationSiteMapPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				_themeDisplay.getCompanyId());
-		}
+		Group group = _getDisplayStyleGroup();
 
 		if (group != null) {
 			_displayStyleGroupKey = group.getGroupKey();
@@ -177,15 +157,11 @@ public class SiteNavigationSiteMapDisplayContext {
 
 		Layout rootLayout = getRootLayout();
 
-		if (Validator.isNotNull(
-				_siteNavigationSiteMapPortletInstanceConfiguration.
-					rootLayoutUuid()) &&
-			(rootLayout != null)) {
-
-			_rootLayoutId = rootLayout.getLayoutId();
+		if (rootLayout == null) {
+			_rootLayoutId = LayoutConstants.DEFAULT_PARENT_LAYOUT_ID;
 		}
 		else {
-			_rootLayoutId = LayoutConstants.DEFAULT_PARENT_LAYOUT_ID;
+			_rootLayoutId = rootLayout.getLayoutId();
 		}
 
 		return _rootLayoutId;
@@ -228,11 +204,7 @@ public class SiteNavigationSiteMapDisplayContext {
 			_siteNavigationSiteMapPortletInstanceConfiguration.
 				includeRootInTree();
 
-		if (Validator.isNull(
-				_siteNavigationSiteMapPortletInstanceConfiguration.
-					rootLayoutUuid()) ||
-			(getRootLayoutId() == LayoutConstants.DEFAULT_PARENT_LAYOUT_ID)) {
-
+		if (getRootLayoutId() == LayoutConstants.DEFAULT_PARENT_LAYOUT_ID) {
 			_includeRootInTree = false;
 		}
 
@@ -358,6 +330,20 @@ public class SiteNavigationSiteMapDisplayContext {
 		}
 
 		sb.append("</ul>");
+	}
+
+	private Group _getDisplayStyleGroup() {
+		String displayStyleGroupExternalReferenceCode =
+			_siteNavigationSiteMapPortletInstanceConfiguration.
+				displayStyleGroupExternalReferenceCode();
+
+		if (Validator.isNull(displayStyleGroupExternalReferenceCode)) {
+			return _themeDisplay.getScopeGroup();
+		}
+
+		return GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
+			displayStyleGroupExternalReferenceCode,
+			_themeDisplay.getCompanyId());
 	}
 
 	private Long _displayStyleGroupId;

@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Locale;
 import java.util.Map;
@@ -36,7 +35,6 @@ public abstract class BaseObjectFieldFilterStrategy
 	public Map<String, Object> parse() throws PortalException {
 		return HashMapBuilder.<String, Object>put(
 			"exclude",
-			Validator.isNotNull(objectViewFilterColumn.getFilterType()) &&
 			ObjectViewFilterColumnConstants.FILTER_TYPE_EXCLUDES.equals(
 				objectViewFilterColumn.getFilterType())
 		).put(

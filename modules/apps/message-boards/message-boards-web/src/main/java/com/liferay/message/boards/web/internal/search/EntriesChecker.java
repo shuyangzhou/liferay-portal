@@ -11,7 +11,6 @@ import com.liferay.message.boards.service.MBCategoryLocalServiceUtil;
 import com.liferay.message.boards.service.MBThreadLocalServiceUtil;
 import com.liferay.message.boards.web.internal.security.permission.MBCategoryPermission;
 import com.liferay.message.boards.web.internal.security.permission.MBMessagePermission;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.RowChecker;
@@ -45,11 +44,6 @@ public class EntriesChecker extends EmptyOnClickRowChecker {
 				WebKeys.THEME_DISPLAY);
 
 		_permissionChecker = themeDisplay.getPermissionChecker();
-	}
-
-	@Override
-	public String getAllRowsCheckBox() {
-		return null;
 	}
 
 	@Override
@@ -122,21 +116,10 @@ public class EntriesChecker extends EmptyOnClickRowChecker {
 			return StringPool.BLANK;
 		}
 
-		String checkBoxRowIds = _getEntryRowIds();
-
 		return getRowCheckBox(
 			httpServletRequest, checked, disabled,
 			_liferayPortletResponse.getNamespace() + RowChecker.ROW_IDS + name,
-			primaryKey, checkBoxRowIds, "'#" + getAllRowIds() + "'",
-			StringPool.BLANK);
-	}
-
-	private String _getEntryRowIds() {
-		return StringBundler.concat(
-			"['", _liferayPortletResponse.getNamespace(), RowChecker.ROW_IDS,
-			MBCategory.class.getSimpleName(), "', '",
-			_liferayPortletResponse.getNamespace(), RowChecker.ROW_IDS,
-			MBThread.class.getSimpleName(), "']");
+			primaryKey, StringPool.BLANK, StringPool.BLANK, StringPool.BLANK);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(EntriesChecker.class);

@@ -158,10 +158,7 @@ public class GraphQLDTOContributorDataFetchingProcessor {
 			return null;
 		}
 
-		AggregationContextProvider aggregationContextProvider =
-			new AggregationContextProvider(_language, _portal);
-
-		return aggregationContextProvider.createContext(
+		return AggregationContextProvider.createAggregation(
 			acceptLanguage, aggregationStrings.toArray(new String[0]),
 			entityModel);
 	}

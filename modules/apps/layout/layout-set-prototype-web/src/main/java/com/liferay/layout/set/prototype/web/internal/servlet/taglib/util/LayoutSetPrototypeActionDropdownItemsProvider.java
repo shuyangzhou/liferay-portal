@@ -85,7 +85,7 @@ public class LayoutSetPrototypeActionDropdownItemsProvider {
 
 						add(_getViewSiteTemplateSyncUnsafeConsumer());
 					}
-					else if (!_layoutSetPrototype.isActive()) {
+					else {
 						add(_getActivateActionUnsafeConsumer());
 					}
 				}

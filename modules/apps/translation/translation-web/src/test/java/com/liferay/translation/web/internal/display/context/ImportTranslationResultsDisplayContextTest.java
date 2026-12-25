@@ -70,8 +70,8 @@ public class ImportTranslationResultsDisplayContextTest {
 				new ImportTranslationResultsDisplayContext(
 					RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
 					RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-					Collections.emptyList(), RandomTestUtil.randomString(),
-					Collections.emptyList(), RandomTestUtil.randomString(),
+					Collections.emptyList(), Collections.emptyList(),
+					RandomTestUtil.randomString(),
 					WorkflowConstants.ACTION_PUBLISH,
 					Mockito.mock(WorkflowDefinitionLinkLocalService.class));
 

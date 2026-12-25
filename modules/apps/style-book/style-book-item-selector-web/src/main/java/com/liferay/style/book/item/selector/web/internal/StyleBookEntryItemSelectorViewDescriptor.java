@@ -57,16 +57,6 @@ public class StyleBookEntryItemSelectorViewDescriptor
 	}
 
 	@Override
-	public String getDefaultDisplayStyle() {
-		return "icon";
-	}
-
-	@Override
-	public String[] getDisplayViews() {
-		return new String[] {"icon"};
-	}
-
-	@Override
 	public ItemDescriptor getItemDescriptor(StyleBookEntry styleBookEntry) {
 		return new StyleBookEntryItemDescriptor(
 			_getSelLayout(), styleBookEntry);
@@ -75,11 +65,6 @@ public class StyleBookEntryItemSelectorViewDescriptor
 	@Override
 	public ItemSelectorReturnType getItemSelectorReturnType() {
 		return new AssetEntryItemSelectorReturnType();
-	}
-
-	@Override
-	public String[] getOrderByKeys() {
-		return new String[] {"name", "create-date"};
 	}
 
 	@Override

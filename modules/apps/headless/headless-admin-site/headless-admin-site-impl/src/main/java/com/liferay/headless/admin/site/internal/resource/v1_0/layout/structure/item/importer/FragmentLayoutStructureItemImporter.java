@@ -134,10 +134,6 @@ public class FragmentLayoutStructureItemImporter
 			}
 		}
 
-		if (fragmentEntryLink == null) {
-			return null;
-		}
-
 		_copyComments(fragmentEntryLink);
 
 		Layout layout = layoutStructureItemImporterContext.getLayout();

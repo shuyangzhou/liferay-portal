@@ -15,7 +15,6 @@ import com.liferay.portal.reports.engine.console.util.comparator.EntryCreateDate
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,21 +22,12 @@ import java.util.List;
  */
 public class EntrySearch extends SearchContainer<Entry> {
 
-	public static final String EMPTY_RESULTS_MESSAGE = "there-are-no-reports";
-
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("definition-name");
-			add("requested-by");
-			add("create-date");
-		}
-	};
-
 	public EntrySearch(PortletRequest portletRequest, PortletURL iteratorURL) {
 		super(
-			portletRequest, new EntryDisplayTerms(portletRequest),
-			new EntrySearchTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
+			portletRequest, new EntryDisplayTerms(portletRequest), null,
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL,
+			List.of("definition-name", "requested-by", "create-date"),
+			"there-are-no-reports");
 
 		EntryDisplayTerms entryDisplayTerms =
 			(EntryDisplayTerms)getDisplayTerms();

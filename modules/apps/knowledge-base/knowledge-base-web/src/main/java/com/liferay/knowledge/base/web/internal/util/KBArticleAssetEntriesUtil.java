@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -114,7 +115,7 @@ public class KBArticleAssetEntriesUtil {
 			filteredTagIds.add(tagId);
 		}
 
-		return StringUtil.split(StringUtil.merge(filteredTagIds), 0L);
+		return ArrayUtil.toLongArray(filteredTagIds);
 	}
 
 	public static long[] getGroupIds(Group companyGroup, KBArticle kbArticle) {

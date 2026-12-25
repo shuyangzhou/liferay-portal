@@ -21,9 +21,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -59,8 +56,6 @@ public class DeleteMasterLayoutMVCActionCommand extends BaseMVCActionCommand {
 				actionRequest, "rowIds");
 		}
 
-		List<Long> deleteLayoutPageTemplateIdsList = new ArrayList<>();
-
 		for (long deleteLayoutPageTemplateEntryId :
 				deleteLayoutPageTemplateEntryIds) {
 
@@ -70,9 +65,6 @@ public class DeleteMasterLayoutMVCActionCommand extends BaseMVCActionCommand {
 
 			if (layoutPageTemplateEntry == null) {
 				SessionErrors.add(actionRequest, PortalException.class);
-
-				deleteLayoutPageTemplateIdsList.add(
-					deleteLayoutPageTemplateEntryId);
 
 				continue;
 			}
@@ -85,9 +77,6 @@ public class DeleteMasterLayoutMVCActionCommand extends BaseMVCActionCommand {
 				SessionErrors.add(
 					actionRequest,
 					RequiredLayoutPageTemplateEntryException.class);
-
-				deleteLayoutPageTemplateIdsList.add(
-					deleteLayoutPageTemplateEntryId);
 
 				continue;
 			}
@@ -102,9 +91,6 @@ public class DeleteMasterLayoutMVCActionCommand extends BaseMVCActionCommand {
 				}
 
 				SessionErrors.add(actionRequest, PortalException.class);
-
-				deleteLayoutPageTemplateIdsList.add(
-					deleteLayoutPageTemplateEntryId);
 			}
 		}
 

@@ -52,10 +52,6 @@ public class FormRelationshipLayoutStructureItemImporter
 				(FormRelationshipPageElementDefinition)
 					pageElement.getPageElementDefinition();
 
-		if (formRelationshipPageElementDefinition == null) {
-			return formRelationshipStyledLayoutStructureItem;
-		}
-
 		JSONObject backgroundImageValueJSONObject =
 			ImageValueUtil.toBackgroundImageValueJSONObject(
 				formRelationshipPageElementDefinition.getBackgroundImageValue(),

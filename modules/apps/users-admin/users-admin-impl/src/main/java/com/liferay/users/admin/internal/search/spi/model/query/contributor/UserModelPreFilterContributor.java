@@ -67,18 +67,10 @@ public class UserModelPreFilterContributor
 		for (Map.Entry<String, Object> entry : params.entrySet()) {
 			Object value = entry.getValue();
 
-			if (value == null) {
+			if ((value == null) ||
+				((value instanceof Object[] values) && (values.length == 0))) {
+
 				continue;
-			}
-
-			Class<?> clazz = value.getClass();
-
-			if (clazz.isArray() && (value instanceof Object[])) {
-				Object[] values = (Object[])value;
-
-				if (values.length == 0) {
-					continue;
-				}
 			}
 
 			_addContextQueryParams(contextBooleanFilter, entry.getKey(), value);
@@ -98,10 +90,6 @@ public class UserModelPreFilterContributor
 			if (value instanceof Long[]) {
 				Long[] values = (Long[])value;
 
-				if (ArrayUtil.isEmpty(values)) {
-					return;
-				}
-
 				TermsFilter userGroupsTermsFilter = new TermsFilter(fieldName);
 
 				userGroupsTermsFilter.addValues(
@@ -117,10 +105,6 @@ public class UserModelPreFilterContributor
 		else if (key.equals("usersOrgs")) {
 			if (value instanceof Long[]) {
 				Long[] values = (Long[])value;
-
-				if (ArrayUtil.isEmpty(values)) {
-					return;
-				}
 
 				String[] organizationIdsStrings = ArrayUtil.toStringArray(
 					values);
@@ -149,10 +133,6 @@ public class UserModelPreFilterContributor
 		else if (key.equals("usersRoles")) {
 			if (value instanceof Long[]) {
 				Long[] values = (Long[])value;
-
-				if (ArrayUtil.isEmpty(values)) {
-					return;
-				}
 
 				contextFilter.add(
 					_createTermsFilter(

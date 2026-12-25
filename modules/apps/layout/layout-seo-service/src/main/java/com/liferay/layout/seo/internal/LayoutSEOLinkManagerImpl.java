@@ -18,8 +18,6 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -191,14 +189,6 @@ public class LayoutSEOLinkManagerImpl implements LayoutSEOLinkManager {
 
 		Map<Locale, String> alternateCanonicalURLs = new HashMap<>();
 
-		try {
-			siteDefaultLocale = _portal.getSiteDefaultLocale(
-				layout.getGroupId());
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
-		}
-
 		String currentCanonicalURL = layoutSEOEntry.getCanonicalURL(
 			siteDefaultLocale);
 
@@ -361,9 +351,6 @@ public class LayoutSEOLinkManagerImpl implements LayoutSEOLinkManager {
 	}
 
 	private static final String _SEPARATOR = " - ";
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		LayoutSEOLinkManagerImpl.class);
 
 	private AlternateURLMapperProvider _alternateURLMapperProvider;
 

@@ -1024,14 +1024,6 @@ public class ContentPageEditorDisplayContext {
 		return getSidebarPanels(_getLayoutType());
 	}
 
-	public boolean isContentLayout() {
-		if (_getLayoutType() == -1) {
-			return true;
-		}
-
-		return false;
-	}
-
 	public boolean isMasterLayout() {
 		if (_getLayoutType() ==
 				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT) {

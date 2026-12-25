@@ -6,16 +6,14 @@
 package com.liferay.headless.admin.site.internal.dto.v1_0.util;
 
 import com.liferay.headless.admin.site.dto.v1_0.FragmentViewport;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -30,43 +28,17 @@ public class FragmentViewportUtil {
 			return null;
 		}
 
-		List<FragmentViewport> fragmentViewports = new ArrayList<>() {
-			{
-				FragmentViewport fragmentViewport = _toFragmentViewport(
-					FragmentViewport.Id.DESKTOP, jsonObject);
+		FragmentViewport[] fragmentViewports = TransformUtil.transform(
+			FragmentViewport.Id.values(),
+			fragmentViewportId -> _toFragmentViewport(
+				fragmentViewportId, jsonObject),
+			FragmentViewport.class);
 
-				if (fragmentViewport != null) {
-					add(fragmentViewport);
-				}
-
-				fragmentViewport = _toFragmentViewport(
-					FragmentViewport.Id.LANDSCAPE_MOBILE, jsonObject);
-
-				if (fragmentViewport != null) {
-					add(fragmentViewport);
-				}
-
-				fragmentViewport = _toFragmentViewport(
-					FragmentViewport.Id.PORTRAIT_MOBILE, jsonObject);
-
-				if (fragmentViewport != null) {
-					add(fragmentViewport);
-				}
-
-				fragmentViewport = _toFragmentViewport(
-					FragmentViewport.Id.TABLET, jsonObject);
-
-				if (fragmentViewport != null) {
-					add(fragmentViewport);
-				}
-			}
-		};
-
-		if (ListUtil.isEmpty(fragmentViewports)) {
+		if (ArrayUtil.isEmpty(fragmentViewports)) {
 			return null;
 		}
 
-		return fragmentViewports.toArray(new FragmentViewport[0]);
+		return fragmentViewports;
 	}
 
 	public static JSONObject toFragmentViewportsJSONObject(

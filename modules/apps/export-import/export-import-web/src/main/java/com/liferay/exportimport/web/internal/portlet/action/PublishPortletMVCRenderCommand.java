@@ -55,8 +55,7 @@ public class PublishPortletMVCRenderCommand implements MVCRenderCommand {
 			renderResponse.setTitle(
 				ActionUtil.getTitle(portlet, renderRequest));
 
-			renderRequest = ActionUtil.getWrappedRenderRequest(
-				renderRequest, null);
+			ActionUtil.getWrappedRenderRequest(renderRequest);
 
 			String portletId = _portal.getPortletId(renderRequest);
 

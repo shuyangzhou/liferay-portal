@@ -9,14 +9,12 @@ import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.layout.admin.web.internal.util.LayoutInfoItemLanguagesProviderUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.translation.info.item.provider.InfoItemLanguagesProvider;
 
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -36,8 +34,7 @@ public class LayoutInfoItemLanguagesProvider
 	public String[] getAvailableLanguageIds(Layout layout)
 		throws PortalException {
 
-		Set<String> availableLanguageIds = new TreeSet<>(
-			Comparator.naturalOrder());
+		Set<String> availableLanguageIds = new TreeSet<>();
 
 		if (layout.isTypeContent()) {
 			Collections.addAll(
@@ -57,7 +54,7 @@ public class LayoutInfoItemLanguagesProvider
 		Set<String> siteAvailableLanguageIds = new HashSet<>();
 
 		for (Locale locale :
-				LanguageUtil.getAvailableLocales(layout.getGroupId())) {
+				_language.getAvailableLocales(layout.getGroupId())) {
 
 			siteAvailableLanguageIds.add(LocaleUtil.toLanguageId(locale));
 		}
@@ -69,7 +66,7 @@ public class LayoutInfoItemLanguagesProvider
 
 	@Override
 	public String getDefaultLanguageId(Layout layout) {
-		return LayoutInfoItemLanguagesProviderUtil.getDefaultLanguageId(layout);
+		return layout.getDefaultLanguageId();
 	}
 
 	@Reference

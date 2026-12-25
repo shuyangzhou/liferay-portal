@@ -51,10 +51,6 @@ public class DefaultReportCompiler implements ReportCompiler {
 		}
 	}
 
-	@Override
-	public void flush() {
-	}
-
 	private final JasperReportsContext _jasperReportsContext;
 
 }

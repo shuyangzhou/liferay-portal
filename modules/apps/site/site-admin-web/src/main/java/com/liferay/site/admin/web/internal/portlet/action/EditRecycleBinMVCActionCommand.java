@@ -88,8 +88,7 @@ public class EditRecycleBinMVCActionCommand
 			if (trashEntriesMaxAgeGroup != trashEntriesMaxAgeCompany) {
 				typeSettingsUnicodeProperties.setProperty(
 					"trashEntriesMaxAge",
-					String.valueOf(
-						GetterUtil.getInteger(trashEntriesMaxAgeGroup)));
+					String.valueOf(trashEntriesMaxAgeGroup));
 			}
 			else {
 				typeSettingsUnicodeProperties.remove("trashEntriesMaxAge");

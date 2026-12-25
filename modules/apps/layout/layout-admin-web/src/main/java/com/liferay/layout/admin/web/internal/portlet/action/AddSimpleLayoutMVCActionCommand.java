@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -27,7 +26,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -150,7 +148,7 @@ public class AddSimpleLayoutMVCActionCommand
 			Layout draftLayout = layout.fetchDraftLayout();
 
 			if (draftLayout != null) {
-				_layoutLocalService.updateLayout(
+				layoutLocalService.updateLayout(
 					groupId, privateLayout, layout.getLayoutId(),
 					draftLayout.getModifiedDate());
 			}
@@ -158,7 +156,7 @@ public class AddSimpleLayoutMVCActionCommand
 			MultiSessionMessages.add(actionRequest, "layoutAdded", layout);
 
 			ActionUtil.addFriendlyURLWarningSessionMessages(
-				_portal.getHttpServletRequest(actionRequest), layout,
+				portal.getHttpServletRequest(actionRequest), layout,
 				_layoutSetPrototypeHelper);
 
 			String redirectURL = getRedirectURL(
@@ -183,9 +181,6 @@ public class AddSimpleLayoutMVCActionCommand
 	}
 
 	@Reference
-	private LayoutLocalService _layoutLocalService;
-
-	@Reference
 	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
 
 	@Reference
@@ -193,8 +188,5 @@ public class AddSimpleLayoutMVCActionCommand
 
 	@Reference
 	private LayoutSetPrototypeHelper _layoutSetPrototypeHelper;
-
-	@Reference
-	private Portal _portal;
 
 }

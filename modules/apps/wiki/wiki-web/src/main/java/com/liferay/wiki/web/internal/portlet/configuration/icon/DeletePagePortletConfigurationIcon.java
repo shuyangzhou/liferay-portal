@@ -68,7 +68,7 @@ public class DeletePagePortletConfigurationIcon
 			).buildPortletURL();
 
 			if (!page.isDraft() &&
-				isTrashEnabled(themeDisplay.getScopeGroupId())) {
+				_trashHelper.isTrashEnabled(themeDisplay.getScopeGroup())) {
 
 				portletURL.setParameter(Constants.CMD, Constants.MOVE_TO_TRASH);
 			}
@@ -118,21 +118,6 @@ public class DeletePagePortletConfigurationIcon
 			return _wikiPageModelResourcePermission.contains(
 				themeDisplay.getPermissionChecker(),
 				ActionUtil.getPage(portletRequest), ActionKeys.DELETE);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return false;
-	}
-
-	protected boolean isTrashEnabled(long groupId) {
-		try {
-			if (_trashHelper.isTrashEnabled(groupId)) {
-				return true;
-			}
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

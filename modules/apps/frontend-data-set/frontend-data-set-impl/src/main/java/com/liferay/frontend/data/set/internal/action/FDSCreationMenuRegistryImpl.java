@@ -7,7 +7,6 @@ package com.liferay.frontend.data.set.internal.action;
 
 import com.liferay.frontend.data.set.action.FDSCreationMenu;
 import com.liferay.frontend.data.set.action.FDSCreationMenuRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
@@ -28,38 +27,29 @@ public class FDSCreationMenuRegistryImpl implements FDSCreationMenuRegistry {
 	}
 
 	public FDSCreationMenuRegistryImpl(
-		ServiceTrackerMap
-			<String,
-			 ServiceTrackerCustomizerFactory.ServiceWrapper<FDSCreationMenu>>
-				serviceTrackerMap) {
+		ServiceTrackerMap<String, FDSCreationMenu> serviceTrackerMap) {
 
 		_serviceTrackerMap = serviceTrackerMap;
 	}
 
 	@Override
 	public FDSCreationMenu getFDSCreationMenu(String fdsName) {
-		ServiceTrackerCustomizerFactory.ServiceWrapper<FDSCreationMenu>
-			serviceWrapper = _serviceTrackerMap.getService(fdsName);
+		FDSCreationMenu fdsCreationMenu = _serviceTrackerMap.getService(
+			fdsName);
 
-		if (serviceWrapper == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No frontend data set creation menu is associated with " +
-						fdsName);
-			}
-
-			return null;
+		if ((fdsCreationMenu == null) && _log.isDebugEnabled()) {
+			_log.debug(
+				"No frontend data set creation menu is associated with " +
+					fdsName);
 		}
 
-		return serviceWrapper.getService();
+		return fdsCreationMenu;
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FDSCreationMenu.class, "frontend.data.set.name",
-			ServiceTrackerCustomizerFactory.<FDSCreationMenu>serviceWrapper(
-				bundleContext));
+			bundleContext, FDSCreationMenu.class, "frontend.data.set.name");
 	}
 
 	@Deactivate
@@ -70,9 +60,6 @@ public class FDSCreationMenuRegistryImpl implements FDSCreationMenuRegistry {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSCreationMenuRegistryImpl.class);
 
-	private ServiceTrackerMap
-		<String,
-		 ServiceTrackerCustomizerFactory.ServiceWrapper<FDSCreationMenu>>
-			_serviceTrackerMap;
+	private ServiceTrackerMap<String, FDSCreationMenu> _serviceTrackerMap;
 
 }

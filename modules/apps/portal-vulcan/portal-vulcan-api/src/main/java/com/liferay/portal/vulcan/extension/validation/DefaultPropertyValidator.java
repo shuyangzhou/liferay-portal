@@ -84,7 +84,7 @@ public class DefaultPropertyValidator implements PropertyValidator {
 
 				Collection<?> collection = (Collection<?>)propertyValue;
 
-				for (Object object : collection.toArray()) {
+				for (Object object : collection) {
 					if (!_isReadable(classes, object)) {
 						valid = false;
 

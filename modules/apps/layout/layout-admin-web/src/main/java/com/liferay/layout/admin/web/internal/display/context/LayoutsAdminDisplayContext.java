@@ -2077,25 +2077,7 @@ public class LayoutsAdminDisplayContext {
 			return false;
 		}
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchLayoutPageTemplateEntryByPlid(layout.getPlid());
-
-		if (layoutPageTemplateEntry == null) {
-			layoutPageTemplateEntry =
-				LayoutPageTemplateEntryLocalServiceUtil.
-					fetchLayoutPageTemplateEntryByPlid(layout.getClassPK());
-		}
-
-		if ((layoutPageTemplateEntry != null) &&
-			Objects.equals(
-				layoutPageTemplateEntry.getType(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT)) {
-
-			return false;
-		}
-
-		return true;
+		return hasEditableMasterLayout();
 	}
 
 	protected List<String> getAvailableActions(Layout layout)

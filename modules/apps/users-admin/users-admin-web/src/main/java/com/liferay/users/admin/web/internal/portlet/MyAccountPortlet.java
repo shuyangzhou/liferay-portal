@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -120,11 +119,10 @@ public class MyAccountPortlet extends MVCPortlet {
 
 			portletDisplay.setShowBackIcon(true);
 			portletDisplay.setURLBack(
-				PortletURLBuilder.create(
+				String.valueOf(
 					_portal.getControlPanelPortletURL(
 						renderRequest, UsersAdminPortletKeys.USERS_ADMIN,
-						PortletRequest.RENDER_PHASE)
-				).buildString());
+						PortletRequest.RENDER_PHASE)));
 		}
 		else {
 			portletDisplay.setShowBackIcon(false);

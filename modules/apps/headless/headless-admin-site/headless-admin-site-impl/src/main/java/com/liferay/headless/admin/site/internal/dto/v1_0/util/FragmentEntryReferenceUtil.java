@@ -67,21 +67,15 @@ public class FragmentEntryReferenceUtil {
 							groupId);
 			}
 
-			String fragmentEntryKey = null;
-
 			if (fragmentEntry == null) {
 				LogUtil.logOptionalReference(
 					FragmentEntry.class.getName(),
 					fragmentItemExternalReference.getExternalReferenceCode(),
 					fragmentItemExternalReference.getScope(), scopeGroupId);
 			}
-			else {
-				fragmentEntryKey = fragmentEntry.getFragmentEntryKey();
-			}
 
 			return new FragmentEntryReference(
 				fragmentItemExternalReference.getExternalReferenceCode(),
-				fragmentEntryKey,
 				ItemScopeUtil.getItemScopeExternalReferenceCode(
 					fragmentItemExternalReference.getScope(), scopeGroupId),
 				null);
@@ -118,7 +112,7 @@ public class FragmentEntryReferenceUtil {
 		}
 
 		return new FragmentEntryReference(
-			null, null, null, defaultFragmentReference.getDefaultFragmentKey());
+			null, null, defaultFragmentReference.getDefaultFragmentKey());
 	}
 
 }

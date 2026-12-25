@@ -71,7 +71,7 @@ public class FragmentLinkUtil {
 			InfoItemServiceRegistry infoItemServiceRegistry, long scopeGroupId)
 		throws PortalException {
 
-		if ((fragmentLink == null) || (fragmentLink.getValue() == null)) {
+		if (fragmentLink == null) {
 			return null;
 		}
 

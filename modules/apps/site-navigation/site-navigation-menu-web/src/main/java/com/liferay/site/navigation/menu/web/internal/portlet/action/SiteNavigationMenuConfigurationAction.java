@@ -9,25 +9,18 @@ import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
-import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portlet.display.template.PortletDisplayTemplate;
 import com.liferay.portlet.display.template.portlet.action.BaseConfigurationAction;
 import com.liferay.site.navigation.constants.SiteNavigationMenuPortletKeys;
 import com.liferay.site.navigation.menu.web.internal.constants.SiteNavigationMenuWebKeys;
 import com.liferay.site.navigation.type.SiteNavigationMenuItemTypeRegistry;
 
 import jakarta.portlet.PortletConfig;
-import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.ReadOnlyException;
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 
 import java.util.Objects;
 
@@ -67,17 +60,6 @@ public class SiteNavigationMenuConfigurationAction
 	}
 
 	@Override
-	protected void doDispatch(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		renderRequest.setAttribute(
-			WebKeys.PORTLET_DISPLAY_TEMPLATE, _portletDisplayTemplate);
-
-		super.doDispatch(renderRequest, renderResponse);
-	}
-
-	@Override
 	protected void postProcess(
 			long companyId, PortletRequest portletRequest,
 			PortletPreferences portletPreferences)
@@ -104,9 +86,6 @@ public class SiteNavigationMenuConfigurationAction
 
 	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference
-	private PortletDisplayTemplate _portletDisplayTemplate;
 
 	@Reference
 	private SiteNavigationMenuItemTypeRegistry

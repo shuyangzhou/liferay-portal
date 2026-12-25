@@ -21,7 +21,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -69,16 +68,14 @@ public class InfoCollectionProviderItemSelectorViewDescriptor
 				"there-are-no-info-collection-providers");
 
 		List<InfoCollectionProvider<?>> filteredInfoCollectionProviders =
-			new ArrayList<>(infoCollectionProviders);
+			infoCollectionProviders;
 
-		String itemType = ParamUtil.getString(httpServletRequest, "itemType");
-
-		if (Validator.isNotNull(itemType)) {
+		if (Validator.isNotNull(getSelectedItemType())) {
 			filteredInfoCollectionProviders = ListUtil.filter(
 				filteredInfoCollectionProviders,
 				infoCollectionProvider -> Objects.equals(
 					infoCollectionProvider.getCollectionItemClassName(),
-					itemType));
+					getSelectedItemType()));
 		}
 
 		String keywords = ParamUtil.getString(httpServletRequest, "keywords");

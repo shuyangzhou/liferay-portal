@@ -21,7 +21,6 @@ import com.liferay.sharepoint.soap.repository.connector.operation.GetInputStream
 import com.liferay.sharepoint.soap.repository.connector.operation.GetSharepointObjectByIdOperation;
 import com.liferay.sharepoint.soap.repository.connector.operation.GetSharepointObjectByPathOperation;
 import com.liferay.sharepoint.soap.repository.connector.operation.GetSharepointObjectsByFolderOperation;
-import com.liferay.sharepoint.soap.repository.connector.operation.GetSharepointObjectsByNameOperation;
 import com.liferay.sharepoint.soap.repository.connector.operation.GetSharepointObjectsByQueryOperation;
 import com.liferay.sharepoint.soap.repository.connector.operation.GetSharepointVersionsOperation;
 import com.liferay.sharepoint.soap.repository.connector.operation.MoveSharepointObjectOperation;
@@ -187,12 +186,6 @@ public class SharepointConnection {
 			query, queryOptionsList);
 	}
 
-	public List<SharepointObject> getSharepointObjects(String name)
-		throws SharepointException {
-
-		return _getSharepointObjectsByNameOperation.execute(name);
-	}
-
 	public List<SharepointObject> getSharepointObjects(
 			String folderPath, ObjectTypeFilter objectTypeFilter)
 		throws SharepointException {
@@ -320,8 +313,6 @@ public class SharepointConnection {
 			GetSharepointObjectByPathOperation.class);
 		_getSharepointObjectsByFolderOperation = _buildOperation(
 			GetSharepointObjectsByFolderOperation.class);
-		_getSharepointObjectsByNameOperation = _buildOperation(
-			GetSharepointObjectsByNameOperation.class);
 		_getSharepointObjectsByQueryOperation = _buildOperation(
 			GetSharepointObjectsByQueryOperation.class);
 		_getSharepointVersionsOperation = _buildOperation(
@@ -435,8 +426,6 @@ public class SharepointConnection {
 		_getSharepointObjectByPathOperation;
 	private GetSharepointObjectsByFolderOperation
 		_getSharepointObjectsByFolderOperation;
-	private GetSharepointObjectsByNameOperation
-		_getSharepointObjectsByNameOperation;
 	private GetSharepointObjectsByQueryOperation
 		_getSharepointObjectsByQueryOperation;
 	private GetSharepointVersionsOperation _getSharepointVersionsOperation;

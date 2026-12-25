@@ -172,7 +172,6 @@ const FragmentEditor = ({
 			setChangesStatus(CHANGES_STATUS.unsaved);
 			debouncedSaveDraft({
 				...code,
-				allowedStatusDraft: allowedStatus.draft,
 				editUrl: urls.edit,
 				fieldTypes,
 				fragmentCollectionId,
@@ -185,7 +184,6 @@ const FragmentEditor = ({
 			});
 		}
 	}, [
-		allowedStatus.draft,
 		code,
 		contentHasChanged,
 		fieldTypes,
@@ -468,7 +466,6 @@ const FragmentEditor = ({
 
 const debouncedSaveDraft = debounce(
 	({
-		allowedStatusDraft,
 		configuration,
 		css,
 		editUrl,
@@ -504,7 +501,6 @@ const debouncedSaveDraft = debounce(
 		);
 		formData.append(`${namespace}jsContent`, createFile('jsContent', js));
 		formData.append(`${namespace}name`, name);
-		formData.append(`${namespace}status`, allowedStatusDraft);
 
 		fetch(editUrl, {
 			body: formData,

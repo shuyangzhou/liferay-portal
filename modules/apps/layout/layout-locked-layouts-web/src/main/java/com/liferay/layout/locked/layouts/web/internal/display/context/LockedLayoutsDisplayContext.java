@@ -37,7 +37,6 @@ import jakarta.portlet.PortletURL;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -158,18 +157,6 @@ public class LockedLayoutsDisplayContext {
 		).build();
 	}
 
-	public LockedLayoutOrder getLockedLayoutOrder() {
-		if (_lockedLayoutOrder != null) {
-			return _lockedLayoutOrder;
-		}
-
-		_lockedLayoutOrder = new LockedLayoutOrder(
-			Objects.equals(getOrderByType(), "desc"), _themeDisplay.getLocale(),
-			LockedLayoutOrder.LockedLayoutOrderType.create(getOrderByCol()));
-
-		return _lockedLayoutOrder;
-	}
-
 	public LockedLayoutType getLockedLayoutType() {
 		if (_lockedLayoutType != null) {
 			return _lockedLayoutType;
@@ -192,7 +179,7 @@ public class LockedLayoutsDisplayContext {
 
 		_orderByCol = ParamUtil.getString(
 			_liferayPortletRequest, "orderByCol",
-			LockedLayoutOrder.LockedLayoutOrderType.LAST_AUTOSAVE.getValue());
+			LockedLayoutOrderType.LAST_AUTOSAVE.getValue());
 
 		return _orderByCol;
 	}
@@ -231,64 +218,19 @@ public class LockedLayoutsDisplayContext {
 		return ListUtil.isNotEmpty(_getLockedLayouts());
 	}
 
-	public static class LockedLayoutOrder {
+	public enum LockedLayoutOrderType {
 
-		public LockedLayoutOrder(
-			boolean ascending, Locale locale,
-			LockedLayoutOrderType lockedLayoutOrderType) {
+		LAST_AUTOSAVE("last-autosave"), NAME("name"), USER("user");
 
-			_ascending = ascending;
-			_locale = locale;
-			_lockedLayoutOrderType = lockedLayoutOrderType;
+		public String getValue() {
+			return _value;
 		}
 
-		public Locale getLocale() {
-			return _locale;
+		private LockedLayoutOrderType(String value) {
+			_value = value;
 		}
 
-		public LockedLayoutOrderType getLockedLayoutOrderType() {
-			return _lockedLayoutOrderType;
-		}
-
-		public boolean isAscending() {
-			return _ascending;
-		}
-
-		public enum LockedLayoutOrderType {
-
-			LAST_AUTOSAVE("last-autosave"), NAME("name"), USER("user");
-
-			public static LockedLayoutOrderType create(String value) {
-				if (Validator.isNull(value)) {
-					return null;
-				}
-
-				for (LockedLayoutOrderType lockedLayoutType :
-						LockedLayoutOrderType.values()) {
-
-					if (Objects.equals(lockedLayoutType.getValue(), value)) {
-						return lockedLayoutType;
-					}
-				}
-
-				return null;
-			}
-
-			public String getValue() {
-				return _value;
-			}
-
-			private LockedLayoutOrderType(String value) {
-				_value = value;
-			}
-
-			private final String _value;
-
-		}
-
-		private final boolean _ascending;
-		private final Locale _locale;
-		private final LockedLayoutOrderType _lockedLayoutOrderType;
+		private final String _value;
 
 	}
 
@@ -365,16 +307,13 @@ public class LockedLayoutsDisplayContext {
 		Comparator<LockedLayout> lockedLayoutComparator = null;
 
 		if (Objects.equals(
-				orderByCol,
-				LockedLayoutOrder.LockedLayoutOrderType.LAST_AUTOSAVE.
-					getValue())) {
+				orderByCol, LockedLayoutOrderType.LAST_AUTOSAVE.getValue())) {
 
 			lockedLayoutComparator = Comparator.comparing(
 				lockedLayout -> lockedLayout.getLastAutoSaveDate());
 		}
 		else if (Objects.equals(
-					orderByCol,
-					LockedLayoutOrder.LockedLayoutOrderType.NAME.getValue())) {
+					orderByCol, LockedLayoutOrderType.NAME.getValue())) {
 
 			lockedLayoutComparator = Comparator.comparing(
 				LockedLayout::getName,
@@ -419,7 +358,6 @@ public class LockedLayoutsDisplayContext {
 	private PortletURL _layoutPageTemplatesPortletURL;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private LockedLayoutOrder _lockedLayoutOrder;
 	private LockedLayoutType _lockedLayoutType;
 	private List<LockedLayout> _lockedLayouts;
 	private String _orderByCol;

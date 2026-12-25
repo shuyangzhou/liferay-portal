@@ -85,16 +85,6 @@ public class ActionUtil {
 		return getGroup(PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
-	public static PortletPreferences getLayoutPortletSetup(
-		PortletRequest portletRequest, Portlet portlet) {
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		return PortletPreferencesFactoryUtil.getLayoutPortletSetup(
-			themeDisplay.getLayout(), portlet.getPortletId());
-	}
-
 	public static Portlet getPortlet(PortletRequest portletRequest)
 		throws Exception {
 
@@ -127,17 +117,9 @@ public class ActionUtil {
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		HttpServletRequest httpServletRequest =
-			PortalUtil.getHttpServletRequest(renderRequest);
-
-		PortletPreferences portletPreferences = getLayoutPortletSetup(
-			renderRequest, portlet);
-
 		String title = PortletConfigurationUtil.getPortletTitle(
 			portlet.getPortletId(),
-			_getPortletSetup(
-				httpServletRequest, renderRequest.getPreferences(),
-				portletPreferences),
+			_getPortletSetup(portlet, renderRequest, themeDisplay),
 			themeDisplay.getLanguageId());
 
 		if (Validator.isNull(title)) {
@@ -152,27 +134,26 @@ public class ActionUtil {
 	}
 
 	public static ActionRequest getWrappedActionRequest(
-			ActionRequest actionRequest, PortletPreferences portletPreferences)
+			ActionRequest actionRequest)
 		throws PortalException {
 
-		portletPreferences = _getPortletPreferences(
+		PortletPreferences portletPreferences = _getPortletPreferences(
 			PortalUtil.getHttpServletRequest(actionRequest),
-			actionRequest.getPreferences(), portletPreferences);
+			actionRequest.getPreferences());
 
 		return new ConfigurationActionRequest(
 			actionRequest, portletPreferences);
 	}
 
 	public static RenderRequest getWrappedRenderRequest(
-			RenderRequest renderRequest, PortletPreferences portletPreferences)
+			RenderRequest renderRequest)
 		throws PortalException {
 
 		HttpServletRequest httpServletRequest =
 			PortalUtil.getHttpServletRequest(renderRequest);
 
-		portletPreferences = _getPortletPreferences(
-			httpServletRequest, renderRequest.getPreferences(),
-			portletPreferences);
+		PortletPreferences portletPreferences = _getPortletPreferences(
+			httpServletRequest, renderRequest.getPreferences());
 
 		renderRequest = new ConfigurationRenderRequest(
 			renderRequest, portletPreferences);
@@ -184,13 +165,12 @@ public class ActionUtil {
 	}
 
 	public static ResourceRequest getWrappedResourceRequest(
-			ResourceRequest resourceRequest,
-			PortletPreferences portletPreferences)
+			ResourceRequest resourceRequest)
 		throws PortalException {
 
-		portletPreferences = _getPortletPreferences(
+		PortletPreferences portletPreferences = _getPortletPreferences(
 			PortalUtil.getHttpServletRequest(resourceRequest),
-			resourceRequest.getPreferences(), portletPreferences);
+			resourceRequest.getPreferences());
 
 		return new ConfigurationResourceRequest(
 			resourceRequest, portletPreferences);
@@ -198,8 +178,7 @@ public class ActionUtil {
 
 	private static PortletPreferences _getPortletPreferences(
 			HttpServletRequest httpServletRequest,
-			PortletPreferences portletConfigPortletPreferences,
-			PortletPreferences portletPreferences)
+			PortletPreferences portletConfigPortletPreferences)
 		throws PortalException {
 
 		String portletResource = ParamUtil.getString(
@@ -209,33 +188,23 @@ public class ActionUtil {
 			return portletConfigPortletPreferences;
 		}
 
-		if (portletPreferences != null) {
-			return portletPreferences;
-		}
-
 		return PortletPreferencesFactoryUtil.getPortletPreferences(
 			httpServletRequest, portletResource);
 	}
 
 	private static PortletPreferences _getPortletSetup(
-			HttpServletRequest httpServletRequest,
-			PortletPreferences portletConfigPortletPreferences,
-			PortletPreferences portletPreferences)
-		throws Exception {
+		Portlet portlet, RenderRequest renderRequest,
+		ThemeDisplay themeDisplay) {
 
 		String portletResource = ParamUtil.getString(
-			httpServletRequest, "portletResource");
+			PortalUtil.getHttpServletRequest(renderRequest), "portletResource");
 
 		if (Validator.isNull(portletResource)) {
-			return portletConfigPortletPreferences;
+			return renderRequest.getPreferences();
 		}
 
-		if (portletPreferences != null) {
-			return portletPreferences;
-		}
-
-		return PortletPreferencesFactoryUtil.getPortletSetup(
-			httpServletRequest, portletResource);
+		return PortletPreferencesFactoryUtil.getLayoutPortletSetup(
+			themeDisplay.getLayout(), portlet.getPortletId());
 	}
 
 }

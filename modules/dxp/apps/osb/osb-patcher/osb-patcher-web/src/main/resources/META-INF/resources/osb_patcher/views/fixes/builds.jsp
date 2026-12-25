@@ -8,7 +8,7 @@
 <%@ include file="/osb_patcher/views/init.jsp" %>
 
 <%
-PatcherFixBuildsDisplayContext patcherFixBuildsDisplayContext = new PatcherFixBuildsDisplayContext(request, patcherConfiguration, renderRequest, renderResponse);
+PatcherFixBuildsDisplayContext patcherFixBuildsDisplayContext = new PatcherFixBuildsDisplayContext(request, patcherConfiguration, renderResponse);
 
 List<PatcherBuild> patcherBuilds = PatcherBuildLocalServiceUtil.getPatcherFixPatcherBuilds(patcherFixBuildsDisplayContext.getPatcherFixId());
 %>

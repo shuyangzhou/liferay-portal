@@ -5,8 +5,6 @@
 
 package com.liferay.frontend.taglib.clay.servlet.taglib.util;
 
-import java.util.List;
-
 /**
  * @author Mikel Lorza
  */
@@ -14,11 +12,6 @@ public class DropdownContextItem extends DropdownItem {
 
 	public DropdownContextItem() {
 		put("type", "contextual");
-	}
-
-	@Override
-	public void setDropdownItems(List<DropdownItem> dropdownItems) {
-		put("items", dropdownItems);
 	}
 
 }

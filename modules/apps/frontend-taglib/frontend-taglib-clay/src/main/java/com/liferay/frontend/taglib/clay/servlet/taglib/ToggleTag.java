@@ -31,13 +31,6 @@ public class ToggleTag extends BaseContainerTag {
 		return super.doEndTag();
 	}
 
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
-
 	public boolean getDisabled() {
 		return _disabled;
 	}
@@ -340,8 +333,6 @@ public class ToggleTag extends BaseContainerTag {
 			checkboxNames.add(_name);
 		}
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:toggle:";
 
 	private boolean _disabled;
 	private String _helpText;

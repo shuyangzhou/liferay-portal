@@ -14,9 +14,7 @@ import jakarta.annotation.Priority;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
-import jakarta.ws.rs.container.ResourceInfo;
 import jakarta.ws.rs.core.Configuration;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Feature;
 import jakarta.ws.rs.core.FeatureContext;
 import jakarta.ws.rs.core.Request;
@@ -89,9 +87,6 @@ public class HttpMethodFeature implements Feature {
 				_bundleContext, _propertyAccessorFunction, _scopeChecker,
 				request.getMethod());
 		}
-
-		@Context
-		private ResourceInfo _resourceInfo;
 
 	}
 

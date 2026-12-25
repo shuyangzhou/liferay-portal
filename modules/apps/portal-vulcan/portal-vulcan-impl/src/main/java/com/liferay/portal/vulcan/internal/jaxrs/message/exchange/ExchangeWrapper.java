@@ -35,10 +35,6 @@ public class ExchangeWrapper extends ExchangeImpl {
 		return _exchange;
 	}
 
-	public Object getResource() {
-		return _resource;
-	}
-
 	private final Exchange _exchange;
 	private final Object _resource;
 

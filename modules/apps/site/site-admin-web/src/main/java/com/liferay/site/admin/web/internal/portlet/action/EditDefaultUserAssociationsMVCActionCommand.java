@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import jakarta.portlet.ActionRequest;
@@ -58,10 +57,12 @@ public class EditDefaultUserAssociationsMVCActionCommand
 
 			typeSettingsUnicodeProperties.setProperty(
 				"defaultSiteRoleIds",
-				StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
+				ActionUtil.getMergedIds(
+					"siteRolesSearchContainerPrimaryKeys", actionRequest));
 			typeSettingsUnicodeProperties.setProperty(
 				"defaultTeamIds",
-				StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
+				ActionUtil.getMergedIds(
+					"teamsSearchContainerPrimaryKeys", actionRequest));
 
 			UnicodeProperties formTypeSettingsUnicodeProperties =
 				PropertiesParamUtil.getProperties(

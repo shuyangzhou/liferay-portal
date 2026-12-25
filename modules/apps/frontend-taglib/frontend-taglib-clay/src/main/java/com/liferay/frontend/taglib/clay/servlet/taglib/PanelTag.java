@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
 
 import java.util.Map;
@@ -22,13 +21,6 @@ import java.util.Set;
  * @author Eduardo Allegrini
  */
 public class PanelTag extends BaseContainerTag {
-
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
 
 	public Boolean getCollapsable() {
 		return _collapsable;

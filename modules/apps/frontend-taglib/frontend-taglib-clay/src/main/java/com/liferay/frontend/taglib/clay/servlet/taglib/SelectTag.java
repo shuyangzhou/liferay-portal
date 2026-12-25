@@ -27,8 +27,6 @@ public class SelectTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		if (Validator.isNotNull(getLabel())) {
 			setDynamicAttribute(StringPool.BLANK, "aria-label", getLabel());
 		}
@@ -229,8 +227,6 @@ public class SelectTag extends BaseContainerTag {
 	@Override
 	protected void writeIdAttribute() {
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:select:";
 
 	private String _containerCssClass;
 	private boolean _disabled;

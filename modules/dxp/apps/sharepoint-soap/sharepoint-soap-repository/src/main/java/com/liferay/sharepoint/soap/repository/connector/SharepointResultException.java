@@ -12,20 +12,6 @@ public class SharepointResultException extends SharepointException {
 
 	public SharepointResultException(String errorCode, String errorText) {
 		super(errorCode + ": " + errorText);
-
-		_errorCode = errorCode;
-		_errorText = errorText;
 	}
-
-	public String getErrorCode() {
-		return _errorCode;
-	}
-
-	public String getErrorText() {
-		return _errorText;
-	}
-
-	private final String _errorCode;
-	private final String _errorText;
 
 }

@@ -454,13 +454,6 @@ public class KeywordResourceImpl
 	}
 
 	@Override
-	protected Long getPermissionCheckerGroupId(Object id) throws Exception {
-		AssetTag assetTag = _assetTagService.getTag((Long)id);
-
-		return assetTag.getGroupId();
-	}
-
-	@Override
 	protected String getPermissionCheckerPortletName(Object id) {
 		return AssetTagsPermission.RESOURCE_NAME;
 	}

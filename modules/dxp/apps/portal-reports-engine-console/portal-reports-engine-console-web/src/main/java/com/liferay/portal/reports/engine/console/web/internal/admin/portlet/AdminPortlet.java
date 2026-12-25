@@ -54,7 +54,6 @@ import org.osgi.service.component.annotations.Reference;
 		"jakarta.portlet.expiration-cache=0",
 		"jakarta.portlet.init-param.config-template=/admin/configuration.jsp",
 		"jakarta.portlet.init-param.copy-request-parameters=true",
-		"jakarta.portlet.init-param.mvc-action-command-package-prefix=com.liferay.portal.reports.engine.console.web.admin.portlet.action",
 		"jakarta.portlet.init-param.view-template=/admin/view.jsp",
 		"jakarta.portlet.name=" + ReportsEngineConsolePortletKeys.REPORTS_ADMIN,
 		"jakarta.portlet.portlet-info.keywords=Reports Admin",

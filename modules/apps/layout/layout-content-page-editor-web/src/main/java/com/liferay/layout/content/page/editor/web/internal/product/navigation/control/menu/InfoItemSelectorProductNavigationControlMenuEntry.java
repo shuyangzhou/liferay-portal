@@ -72,7 +72,7 @@ public class InfoItemSelectorProductNavigationControlMenuEntry
 
 		Layout layout = themeDisplay.getLayout();
 
-		if (layout.isTypeControlPanel() || !layout.isTypeAssetDisplay()) {
+		if (!layout.isTypeAssetDisplay()) {
 			return false;
 		}
 

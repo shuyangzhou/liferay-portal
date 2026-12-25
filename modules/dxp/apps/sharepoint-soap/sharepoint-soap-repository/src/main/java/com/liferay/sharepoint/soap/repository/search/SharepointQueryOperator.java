@@ -10,6 +10,6 @@ package com.liferay.sharepoint.soap.repository.search;
  */
 public enum SharepointQueryOperator {
 
-	EQ, GEQ, GT, LEQ, LIKE, LT, NEQ
+	EQ, LIKE
 
 }

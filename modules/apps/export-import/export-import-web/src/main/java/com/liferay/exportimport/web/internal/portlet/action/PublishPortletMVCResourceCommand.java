@@ -44,8 +44,7 @@ public class PublishPortletMVCResourceCommand extends BaseMVCResourceCommand {
 			getPortletRequestDispatcher(
 				resourceRequest, "/publish_portlet_processes.jsp");
 
-		resourceRequest = ActionUtil.getWrappedResourceRequest(
-			resourceRequest, null);
+		resourceRequest = ActionUtil.getWrappedResourceRequest(resourceRequest);
 
 		portletRequestDispatcher.include(resourceRequest, resourceResponse);
 	}

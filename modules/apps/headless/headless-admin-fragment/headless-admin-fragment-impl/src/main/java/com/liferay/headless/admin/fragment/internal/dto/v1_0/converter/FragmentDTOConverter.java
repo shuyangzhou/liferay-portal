@@ -102,78 +102,9 @@ public class FragmentDTOConverter
 		return false;
 	}
 
-	private BasicFragment _toBasicFragment(
-		FragmentEntry fragmentEntry, List<FragmentVersion> fragmentVersions) {
-
-		UnsafeSupplierValue<FragmentCollection, Exception> unsafeSupplierValue =
-			new UnsafeSupplierValue<>(
-				() -> _fragmentCollectionLocalService.getFragmentCollection(
-					fragmentEntry.getFragmentCollectionId()));
-
-		BasicFragment basicFragment = new BasicFragment() {
+	private FormFragment _toFormFragment(FragmentEntry fragmentEntry) {
+		return new FormFragment() {
 			{
-				setCacheable(fragmentEntry::isCacheable);
-				setCreator(
-					() -> CreatorUtil.toCreator(
-						fragmentEntry.getUserId(),
-						fragmentEntry.getUserName()));
-				setDateCreated(fragmentEntry::getCreateDate);
-				setDateModified(fragmentEntry::getModifiedDate);
-				setExternalReferenceCode(
-					fragmentEntry::getExternalReferenceCode);
-				setFragmentSet(
-					() -> NestedFieldsSupplier.supply(
-						"fragmentSet",
-						fieldName -> _fragmentSetDTOConverter.toDTO(
-							null, unsafeSupplierValue.getValue())));
-				setFragmentSetExternalReferenceCode(
-					() -> {
-						FragmentCollection fragmentCollection =
-							unsafeSupplierValue.getValue();
-
-						return fragmentCollection.getExternalReferenceCode();
-					});
-				setIcon(fragmentEntry::getIcon);
-				setKey(fragmentEntry::getFragmentEntryKey);
-				setMarketplace(fragmentEntry::isMarketplace);
-				setName(fragmentEntry::getName);
-				setReadOnly(fragmentEntry::isReadOnly);
-				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
-						"thumbnailURLReference",
-						fieldName ->
-							ThumbnailURLReferenceUtil.
-								getFileEntryThumbnailURLReference(
-									fragmentEntry.getPreviewFileEntryId())));
-				setType(() -> Fragment.Type.BASIC_FRAGMENT);
-			}
-		};
-
-		basicFragment.setFragmentVersions(
-			() -> fragmentVersions.toArray(new FragmentVersion[0]));
-
-		return basicFragment;
-	}
-
-	private FormFragment _toFormFragment(
-		FragmentEntry fragmentEntry, List<FragmentVersion> fragmentVersions) {
-
-		UnsafeSupplierValue<FragmentCollection, Exception> unsafeSupplierValue =
-			new UnsafeSupplierValue<>(
-				() -> _fragmentCollectionLocalService.getFragmentCollection(
-					fragmentEntry.getFragmentCollectionId()));
-
-		FormFragment formFragment = new FormFragment() {
-			{
-				setCacheable(fragmentEntry::isCacheable);
-				setCreator(
-					() -> CreatorUtil.toCreator(
-						fragmentEntry.getUserId(),
-						fragmentEntry.getUserName()));
-				setDateCreated(fragmentEntry::getCreateDate);
-				setDateModified(fragmentEntry::getModifiedDate);
-				setExternalReferenceCode(
-					fragmentEntry::getExternalReferenceCode);
 				setFieldTypes(
 					() -> {
 						String typeOptions = fragmentEntry.getTypeOptions();
@@ -197,38 +128,57 @@ public class FragmentDTOConverter
 							FieldTypeUtil::toExternalFieldType,
 							FieldType.class);
 					});
-				setFragmentSet(
-					() -> NestedFieldsSupplier.supply(
-						"fragmentSet",
-						fieldName -> _fragmentSetDTOConverter.toDTO(
-							null, unsafeSupplierValue.getValue())));
-				setFragmentSetExternalReferenceCode(
-					() -> {
-						FragmentCollection fragmentCollection =
-							unsafeSupplierValue.getValue();
-
-						return fragmentCollection.getExternalReferenceCode();
-					});
-				setIcon(fragmentEntry::getIcon);
-				setKey(fragmentEntry::getFragmentEntryKey);
-				setMarketplace(fragmentEntry::isMarketplace);
-				setName(fragmentEntry::getName);
-				setReadOnly(fragmentEntry::isReadOnly);
-				setThumbnailURLReference(
-					() -> NestedFieldsSupplier.supply(
-						"thumbnailURLReference",
-						fieldName ->
-							ThumbnailURLReferenceUtil.
-								getFileEntryThumbnailURLReference(
-									fragmentEntry.getPreviewFileEntryId())));
 				setType(() -> Fragment.Type.FORM_FRAGMENT);
 			}
 		};
+	}
 
-		formFragment.setFragmentVersions(
+	private Fragment _toFragment(
+		Fragment fragment, FragmentEntry fragmentEntry,
+		List<FragmentVersion> fragmentVersions) {
+
+		fragment.setCacheable(fragmentEntry::isCacheable);
+		fragment.setCreator(
+			() -> CreatorUtil.toCreator(
+				fragmentEntry.getUserId(), fragmentEntry.getUserName()));
+		fragment.setDateCreated(fragmentEntry::getCreateDate);
+		fragment.setDateModified(fragmentEntry::getModifiedDate);
+		fragment.setExternalReferenceCode(
+			fragmentEntry::getExternalReferenceCode);
+
+		UnsafeSupplierValue<FragmentCollection, Exception> unsafeSupplierValue =
+			new UnsafeSupplierValue<>(
+				() -> _fragmentCollectionLocalService.getFragmentCollection(
+					fragmentEntry.getFragmentCollectionId()));
+
+		fragment.setFragmentSet(
+			() -> NestedFieldsSupplier.supply(
+				"fragmentSet",
+				fieldName -> _fragmentSetDTOConverter.toDTO(
+					null, unsafeSupplierValue.getValue())));
+		fragment.setFragmentSetExternalReferenceCode(
+			() -> {
+				FragmentCollection fragmentCollection =
+					unsafeSupplierValue.getValue();
+
+				return fragmentCollection.getExternalReferenceCode();
+			});
+
+		fragment.setFragmentVersions(
 			() -> fragmentVersions.toArray(new FragmentVersion[0]));
+		fragment.setIcon(fragmentEntry::getIcon);
+		fragment.setKey(fragmentEntry::getFragmentEntryKey);
+		fragment.setMarketplace(fragmentEntry::isMarketplace);
+		fragment.setName(fragmentEntry::getName);
+		fragment.setReadOnly(fragmentEntry::isReadOnly);
+		fragment.setThumbnailURLReference(
+			() -> NestedFieldsSupplier.supply(
+				"thumbnailURLReference",
+				fieldName ->
+					ThumbnailURLReferenceUtil.getFileEntryThumbnailURLReference(
+						fragmentEntry.getPreviewFileEntryId())));
 
-		return formFragment;
+		return fragment;
 	}
 
 	private Fragment _toFragment(FragmentEntry fragmentEntry) throws Exception {
@@ -258,10 +208,18 @@ public class FragmentDTOConverter
 		}
 
 		if (fragmentEntry.isTypeInput()) {
-			return _toFormFragment(fragmentEntry, fragmentVersions);
+			return _toFragment(
+				_toFormFragment(fragmentEntry), fragmentEntry,
+				fragmentVersions);
 		}
 
-		return _toBasicFragment(fragmentEntry, fragmentVersions);
+		return _toFragment(
+			new BasicFragment() {
+				{
+					setType(() -> Fragment.Type.BASIC_FRAGMENT);
+				}
+			},
+			fragmentEntry, fragmentVersions);
 	}
 
 	private FragmentVersion _toFragmentVersion(

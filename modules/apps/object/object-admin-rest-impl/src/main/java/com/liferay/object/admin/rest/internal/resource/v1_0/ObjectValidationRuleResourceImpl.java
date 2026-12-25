@@ -191,8 +191,7 @@ public class ObjectValidationRuleResourceImpl
 				objectValidationRule.getScript(),
 				GetterUtil.getBoolean(objectValidationRule.getSystem()),
 				_toObjectValidationRuleSettings(
-					objectDefinitionId, _objectFieldLocalService,
-					_objectValidationRuleSettingLocalService,
+					objectDefinitionId,
 					objectValidationRule.getObjectValidationRuleSettings())));
 	}
 
@@ -222,8 +221,6 @@ public class ObjectValidationRuleResourceImpl
 				objectValidationRule.getScript(),
 				_toObjectValidationRuleSettings(
 					serviceBuilderObjectValidationRule.getObjectDefinitionId(),
-					_objectFieldLocalService,
-					_objectValidationRuleSettingLocalService,
 					objectValidationRule.getObjectValidationRuleSettings())));
 	}
 
@@ -245,17 +242,15 @@ public class ObjectValidationRuleResourceImpl
 
 	private com.liferay.object.model.ObjectValidationRuleSetting
 			_setObjectValidationRuleSettingProperties(
-				String nameObjectFieldId,
-				ObjectFieldLocalService objectFieldLocalService,
+				String nameObjectFieldId, long objectDefinitionId,
 				ObjectValidationRuleSetting objectValidationRuleSetting,
-				long objectDefinitionId,
 				com.liferay.object.model.ObjectValidationRuleSetting
 					serviceBuilderObjectValidationRuleSetting)
 		throws PortalException {
 
 		serviceBuilderObjectValidationRuleSetting.setName(nameObjectFieldId);
 
-		ObjectField objectField = objectFieldLocalService.getObjectField(
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
 			String.valueOf(objectValidationRuleSetting.getValue()),
 			objectDefinitionId);
 
@@ -309,9 +304,6 @@ public class ObjectValidationRuleResourceImpl
 	private List<com.liferay.object.model.ObjectValidationRuleSetting>
 		_toObjectValidationRuleSettings(
 			long objectDefinitionId,
-			ObjectFieldLocalService objectFieldLocalService,
-			ObjectValidationRuleSettingLocalService
-				objectValidationRuleSettingLocalService,
 			ObjectValidationRuleSetting[] objectValidationRuleSettings) {
 
 		return transformToList(
@@ -319,7 +311,7 @@ public class ObjectValidationRuleResourceImpl
 			objectValidationRuleSetting -> {
 				com.liferay.object.model.ObjectValidationRuleSetting
 					serviceBuilderObjectValidationRuleSetting =
-						objectValidationRuleSettingLocalService.
+						_objectValidationRuleSettingLocalService.
 							createObjectValidationRuleSetting(0L);
 
 				if (StringUtil.equals(
@@ -330,8 +322,7 @@ public class ObjectValidationRuleResourceImpl
 					return _setObjectValidationRuleSettingProperties(
 						ObjectValidationRuleSettingConstants.
 							NAME_COMPOSITE_KEY_OBJECT_FIELD_ID,
-						objectFieldLocalService, objectValidationRuleSetting,
-						objectDefinitionId,
+						objectDefinitionId, objectValidationRuleSetting,
 						serviceBuilderObjectValidationRuleSetting);
 				}
 
@@ -343,8 +334,7 @@ public class ObjectValidationRuleResourceImpl
 					return _setObjectValidationRuleSettingProperties(
 						ObjectValidationRuleSettingConstants.
 							NAME_OUTPUT_OBJECT_FIELD_ID,
-						objectFieldLocalService, objectValidationRuleSetting,
-						objectDefinitionId,
+						objectDefinitionId, objectValidationRuleSetting,
 						serviceBuilderObjectValidationRuleSetting);
 				}
 

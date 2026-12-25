@@ -157,9 +157,6 @@ public class FragmentDisplayContext {
 			dropdownItem -> {
 				dropdownItem.putData("action", "openImportView");
 				dropdownItem.putData(
-					"importURL",
-					(String)fragmentCollectionsViewContext.get("importURL"));
-				dropdownItem.putData(
 					"viewImportURL",
 					(String)fragmentCollectionsViewContext.get(
 						"viewImportURL"));
@@ -303,7 +300,7 @@ public class FragmentDisplayContext {
 			"fragmentEntries" + getFragmentCollectionKey());
 
 		FragmentCollectionContributor fragmentCollectionContributor =
-			_getFragmentCollectionContributor();
+			getFragmentCollectionContributor();
 
 		List<Object> contributedEntries = new ArrayList<>();
 
@@ -409,7 +406,7 @@ public class FragmentDisplayContext {
 	}
 
 	public long getFragmentCollectionId() {
-		if (Validator.isNotNull(_fragmentCollectionId)) {
+		if (_fragmentCollectionId != null) {
 			return _fragmentCollectionId;
 		}
 
@@ -439,7 +436,7 @@ public class FragmentDisplayContext {
 	public String getFragmentCollectionName() throws PortalException {
 		if (isSelectedFragmentCollectionContributor()) {
 			FragmentCollectionContributor fragmentCollectionContributor =
-				_getFragmentCollectionContributor();
+				getFragmentCollectionContributor();
 
 			return fragmentCollectionContributor.getName(
 				_themeDisplay.getLocale());
@@ -501,22 +498,6 @@ public class FragmentDisplayContext {
 
 				return exportFragmentCollectionsURL.toString();
 			}
-		).put(
-			"importURL",
-			() -> PortletURLBuilder.createActionURL(
-				_renderResponse
-			).setActionName(
-				"/fragment/import"
-			).setRedirect(
-				_themeDisplay.getURLCurrent()
-			).setPortletResource(
-				() -> {
-					PortletDisplay portletDisplay =
-						_themeDisplay.getPortletDisplay();
-
-					return portletDisplay.getId();
-				}
-			).buildString()
 		).put(
 			"viewDeleteFragmentCollectionsURL",
 			() -> PortletURLBuilder.createRenderURL(
@@ -984,11 +965,6 @@ public class FragmentDisplayContext {
 			fragmentCollectionContributors.get(0);
 
 		return fragmentCollectionContributor.getFragmentCollectionKey();
-	}
-
-	private FragmentCollectionContributor _getFragmentCollectionContributor() {
-		return _fragmentCollectionContributorRegistry.
-			getFragmentCollectionContributor(getFragmentCollectionKey());
 	}
 
 	private String _getKeywords() {

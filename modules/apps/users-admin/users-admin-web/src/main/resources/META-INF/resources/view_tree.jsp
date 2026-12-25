@@ -106,7 +106,7 @@ if (organization != null) {
 
 				<%
 				portletDisplay.setShowBackIcon(true);
-				portletDisplay.setURLBack(Validator.isNotNull(backURL) ? backURL : UsersAdminPortletURLUtil.createParentOrganizationViewTreeURL(organizationId, renderResponse));
+				portletDisplay.setURLBack(Validator.isNotNull(backURL) ? backURL : UsersAdminPortletURLUtil.createParentOrganizationViewTreeURL(organization, renderResponse));
 				portletDisplay.setURLBackTitle(portletDisplay.getPortletDisplayName());
 
 				renderResponse.setTitle(organization.getName());

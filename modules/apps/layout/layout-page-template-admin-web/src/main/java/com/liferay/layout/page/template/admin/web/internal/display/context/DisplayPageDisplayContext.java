@@ -90,19 +90,19 @@ public class DisplayPageDisplayContext {
 			return _displayPagesSearchContainer;
 		}
 
+		SearchContainer<Object> displayPagesSearchContainer =
+			new SearchContainer<>(
+				_liferayPortletRequest, getPortletURL(), null,
+				"there-are-no-display-page-templates");
+
+		displayPagesSearchContainer.setId(
+			"displayPages" + getLayoutPageTemplateCollectionId());
+		displayPagesSearchContainer.setOrderByCol(getOrderByCol());
+		displayPagesSearchContainer.setOrderByComparator(
+			_getOrderByComparator());
+		displayPagesSearchContainer.setOrderByType(getOrderByType());
+
 		if (isSearch()) {
-			SearchContainer<Object> displayPagesSearchContainer =
-				new SearchContainer<>(
-					_liferayPortletRequest, getPortletURL(), null,
-					"there-are-no-display-page-templates");
-
-			displayPagesSearchContainer.setId(
-				"displayPages" + getLayoutPageTemplateCollectionId());
-			displayPagesSearchContainer.setOrderByCol(getOrderByCol());
-			displayPagesSearchContainer.setOrderByComparator(
-				_getOrderByComparator());
-			displayPagesSearchContainer.setOrderByType(getOrderByType());
-
 			displayPagesSearchContainer.setResultsAndTotal(
 				() ->
 					LayoutPageTemplateEntryServiceUtil.
@@ -120,42 +120,24 @@ public class DisplayPageDisplayContext {
 						_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_ALL, 0, 0,
 						getKeywords(),
 						LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE, -1));
-
-			displayPagesSearchContainer.setRowChecker(
-				new EmptyOnClickRowChecker(_liferayPortletResponse));
-
-			_displayPagesSearchContainer = displayPagesSearchContainer;
-
-			return _displayPagesSearchContainer;
 		}
-
-		SearchContainer<Object> displayPagesSearchContainer =
-			new SearchContainer<>(
-				_liferayPortletRequest, getPortletURL(), null,
-				"there-are-no-display-page-templates");
-
-		displayPagesSearchContainer.setId(
-			"displayPages" + getLayoutPageTemplateCollectionId());
-		displayPagesSearchContainer.setOrderByCol(getOrderByCol());
-		displayPagesSearchContainer.setOrderByComparator(
-			_getOrderByComparator());
-		displayPagesSearchContainer.setOrderByType(getOrderByType());
-
-		displayPagesSearchContainer.setResultsAndTotal(
-			() ->
+		else {
+			displayPagesSearchContainer.setResultsAndTotal(
+				() ->
+					LayoutPageTemplateEntryServiceUtil.
+						getLayoutPageCollectionsAndLayoutPageTemplateEntries(
+							_themeDisplay.getScopeGroupId(),
+							getLayoutPageTemplateCollectionId(),
+							LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
+							displayPagesSearchContainer.getStart(),
+							displayPagesSearchContainer.getEnd(),
+							displayPagesSearchContainer.getOrderByComparator()),
 				LayoutPageTemplateEntryServiceUtil.
-					getLayoutPageCollectionsAndLayoutPageTemplateEntries(
+					getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
 						_themeDisplay.getScopeGroupId(),
 						getLayoutPageTemplateCollectionId(),
-						LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
-						displayPagesSearchContainer.getStart(),
-						displayPagesSearchContainer.getEnd(),
-						displayPagesSearchContainer.getOrderByComparator()),
-			LayoutPageTemplateEntryServiceUtil.
-				getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
-					_themeDisplay.getScopeGroupId(),
-					getLayoutPageTemplateCollectionId(),
-					LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE));
+						LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE));
+		}
 
 		displayPagesSearchContainer.setRowChecker(
 			new EmptyOnClickRowChecker(_liferayPortletResponse));

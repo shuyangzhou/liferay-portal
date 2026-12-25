@@ -357,11 +357,7 @@ public class LayoutActionsDisplayContext {
 	}
 
 	private String _getPreviewLayoutURL(Layout layout) {
-		Layout draftLayout = layout;
-
-		if (!layout.isDraftLayout()) {
-			draftLayout = layout.fetchDraftLayout();
-		}
+		Layout draftLayout = layout.fetchDraftLayout();
 
 		String pagePreviewURL = HttpComponentsUtil.addParameters(
 			_themeDisplay.getPortalURL() + _themeDisplay.getPathMain() +
@@ -399,30 +395,19 @@ public class LayoutActionsDisplayContext {
 			if (segmentsExperience != null) {
 				return segmentsExperience.getSegmentsExperienceId();
 			}
-
-			segmentsExperienceId = -1L;
 		}
 
-		if (segmentsExperienceId == -1) {
-			SegmentsExperienceManager segmentsExperienceManager =
-				new SegmentsExperienceManager(_segmentsExperienceLocalService);
+		SegmentsExperienceManager segmentsExperienceManager =
+			new SegmentsExperienceManager(_segmentsExperienceLocalService);
 
-			segmentsExperienceId =
-				segmentsExperienceManager.getSegmentsExperienceId(
-					_httpServletRequest);
-		}
-
-		return segmentsExperienceId;
+		return segmentsExperienceManager.getSegmentsExperienceId(
+			_httpServletRequest);
 	}
 
 	private String _getViewHistoryLayoutURL(Layout layout)
 		throws PortalException {
 
-		Layout draftLayout = layout;
-
-		if (!layout.isDraftLayout()) {
-			draftLayout = layout.fetchDraftLayout();
-		}
+		Layout draftLayout = layout.fetchDraftLayout();
 
 		return HttpComponentsUtil.addParameters(
 			PortalUtil.getLayoutFullURL(draftLayout, _themeDisplay),

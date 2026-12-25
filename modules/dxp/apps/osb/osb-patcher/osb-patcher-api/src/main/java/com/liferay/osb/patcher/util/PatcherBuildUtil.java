@@ -170,8 +170,6 @@ public class PatcherBuildUtil {
 			patcherBuild, patcherBuild.getKey(),
 			patcherBuild.getSupportTicket());
 
-		patcherBuild.setPatcherBuildId(patcherBuild.getPatcherBuildId());
-
 		patcherBuild = PatcherBuildLocalServiceUtil.updatePatcherBuild(
 			patcherBuild);
 
@@ -1312,9 +1310,6 @@ public class PatcherBuildUtil {
 
 			parentPatcherBuild.setPatcherFixId(0L);
 		}
-
-		parentPatcherBuild.setPatcherBuildId(
-			parentPatcherBuild.getPatcherBuildId());
 
 		PatcherBuildLocalServiceUtil.updatePatcherBuild(parentPatcherBuild);
 	}

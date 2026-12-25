@@ -13,7 +13,7 @@ Organization organization = ActionUtil.getOrganization(renderRequest);
 String backURL = String.valueOf(renderRequest.getAttribute("view.jsp-backURL"));
 
 if (Validator.isNull(backURL)) {
-	backURL = UsersAdminPortletURLUtil.createParentOrganizationViewTreeURL(organization.getOrganizationId(), renderResponse);
+	backURL = UsersAdminPortletURLUtil.createParentOrganizationViewTreeURL(organization, renderResponse);
 }
 %>
 

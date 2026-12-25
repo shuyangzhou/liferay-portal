@@ -25,8 +25,6 @@ public class LinkTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		setContainerElement("a");
 
 		if (Validator.isNotNull(_download)) {
@@ -340,8 +338,6 @@ public class LinkTag extends BaseContainerTag {
 
 		return EVAL_BODY_INCLUDE;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:link:";
 
 	private boolean _block;
 	private boolean _borderless;

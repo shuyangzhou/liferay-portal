@@ -23,10 +23,13 @@ import org.osgi.service.component.annotations.Component;
  * @author Juanjo Fernández
  */
 @Component(
-	property = "frontend.data.set.name=" + FDSSampleFDSNames.MY_USER_TASKS,
+	property = {
+		"frontend.data.set.name=" + FDSSampleFDSNames.MY_ROLES_TASKS,
+		"frontend.data.set.name=" + FDSSampleFDSNames.MY_USER_TASKS
+	},
 	service = FDSItemsActions.class
 )
-public class MyUserTasksFDSItemsActions implements FDSItemsActions {
+public class MyTasksFDSItemsActions implements FDSItemsActions {
 
 	@Override
 	public List<FDSActionDropdownItem> getFDSActionDropdownItems(

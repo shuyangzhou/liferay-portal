@@ -192,9 +192,6 @@ public class MultipartBodyMessageBodyReader
 		MultipartBodyMessageBodyReader.class);
 
 	@Context
-	private ObjectMapper _objectMapper;
-
-	@Context
 	private Providers _providers;
 
 }

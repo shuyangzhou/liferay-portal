@@ -11,22 +11,4 @@ import com.liferay.portal.kernel.exception.PortalException;
  * @author Gabriel Lima
  */
 public class InvalidPropagationTargetGroupsException extends PortalException {
-
-	public InvalidPropagationTargetGroupsException() {
-	}
-
-	public InvalidPropagationTargetGroupsException(String msg) {
-		super(msg);
-	}
-
-	public InvalidPropagationTargetGroupsException(
-		String msg, Throwable throwable) {
-
-		super(msg, throwable);
-	}
-
-	public InvalidPropagationTargetGroupsException(Throwable throwable) {
-		super(throwable);
-	}
-
 }

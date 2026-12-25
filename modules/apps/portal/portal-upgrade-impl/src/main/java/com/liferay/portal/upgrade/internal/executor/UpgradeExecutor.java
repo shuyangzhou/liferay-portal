@@ -88,10 +88,6 @@ public class UpgradeExecutor {
 			Version requiredVersion = Version.parseVersion(
 				headers.get("Liferay-Require-SchemaVersion"));
 
-			if (requiredVersion == null) {
-				return;
-			}
-
 			if (requiredVersion.compareTo(Version.parseVersion(schemaVersion)) >
 					0) {
 

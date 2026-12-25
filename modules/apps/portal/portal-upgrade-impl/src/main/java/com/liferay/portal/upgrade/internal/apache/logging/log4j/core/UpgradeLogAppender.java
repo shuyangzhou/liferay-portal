@@ -144,9 +144,7 @@ public class UpgradeLogAppender implements Appender {
 		if (_started) {
 			_upgradeRecorder.stop();
 
-			if (PropsValues.UPGRADE_REPORT_ENABLED &&
-				!StartupHelperUtil.isDBNew()) {
-
+			if (_upgradeReport != null) {
 				_upgradeReport.generateReport(_upgradeRecorder);
 
 				_upgradeReport = null;

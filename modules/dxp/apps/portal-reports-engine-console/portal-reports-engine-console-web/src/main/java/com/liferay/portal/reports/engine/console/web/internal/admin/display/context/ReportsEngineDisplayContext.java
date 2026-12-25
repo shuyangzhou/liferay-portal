@@ -7,8 +7,6 @@ package com.liferay.portal.reports.engine.console.web.internal.admin.display.con
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.ViewTypeItemList;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanParamUtil;
@@ -52,7 +50,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Date;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -155,21 +152,6 @@ public class ReportsEngineDisplayContext {
 			"asc");
 
 		return _orderByType;
-	}
-
-	public List<DropdownItem> getOrderItemsDropdownItems() {
-		return DropdownItemListBuilder.add(
-			dropdownItem -> {
-				dropdownItem.setActive(
-					Objects.equals(_getOrderByCol(), "create-date"));
-				dropdownItem.setHref(
-					getPortletURL(), "orderByCol", "create-date");
-				dropdownItem.setLabel(
-					LanguageUtil.get(
-						_reportsEngineRequestHelper.getRequest(),
-						"create-date"));
-			}
-		).build();
 	}
 
 	public PortletURL getPortletURL() {

@@ -422,8 +422,7 @@ public class TaxonomyCategoryResourceImpl
 				searchContext.addVulcanAggregation(aggregation);
 				searchContext.setCompanyId(contextCompany.getCompanyId());
 
-				if ((depotEntry != null) &&
-					(depotEntry.getType() != DepotConstants.TYPE_PROJECT) &&
+				if ((depotEntry.getType() != DepotConstants.TYPE_PROJECT) &&
 					(depotEntry.getType() != DepotConstants.TYPE_SPACE)) {
 
 					searchContext.setGroupIds(new long[] {assetLibraryId});
@@ -705,11 +704,6 @@ public class TaxonomyCategoryResourceImpl
 		AssetCategory assetCategory = _getAssetCategory((String)id);
 
 		return assetCategory.getGroupId();
-	}
-
-	@Override
-	protected String getPermissionCheckerPortletName(Object id) {
-		return AssetCategoriesPermission.RESOURCE_NAME;
 	}
 
 	@Override

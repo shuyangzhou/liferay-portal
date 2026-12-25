@@ -9,21 +9,12 @@ import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Validator;
 
-import jakarta.servlet.jsp.JspException;
-
 import java.util.Set;
 
 /**
  * @author Chema Balsas
  */
 public class ContentRowTag extends BaseContainerTag {
-
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
 
 	public String getFloatElements() {
 		return _floatElements;
@@ -99,8 +90,6 @@ public class ContentRowTag extends BaseContainerTag {
 
 		return super.processCssClasses(cssClasses);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:content-row:";
 
 	private String _floatElements;
 	private String _noGutters;

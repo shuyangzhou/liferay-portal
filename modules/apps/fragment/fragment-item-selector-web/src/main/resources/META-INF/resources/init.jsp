@@ -18,7 +18,6 @@ taglib uri="http://liferay.com/tld/util" prefix="liferay-util" %>
 
 <%@ page import="com.liferay.fragment.item.selector.web.internal.display.context.ContributedFragmentEntriesItemSelectorViewManagementToolbarDisplayContext" %><%@
 page import="com.liferay.fragment.item.selector.web.internal.display.context.DefaultFragmentEntriesDisplayContext" %><%@
-page import="com.liferay.fragment.item.selector.web.internal.display.context.FragmentCollectionContributorsItemSelectorViewManagementToolbarDisplayContext" %><%@
 page import="com.liferay.fragment.item.selector.web.internal.display.context.FragmentCollectionsItemSelectorViewManagementToolbarDisplayContext" %><%@
 page import="com.liferay.fragment.item.selector.web.internal.display.context.FragmentEntriesDisplayContext" %><%@
 page import="com.liferay.fragment.item.selector.web.internal.display.context.FragmentEntriesItemSelectorViewManagementToolbarDisplayContext" %><%@

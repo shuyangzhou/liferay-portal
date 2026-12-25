@@ -18,7 +18,6 @@ import com.liferay.knowledge.base.web.internal.configuration.KBDisplayPortletIns
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.portlet.PortalPreferences;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -34,13 +33,12 @@ import java.util.List;
 public class KBNavigationDisplayContext {
 
 	public KBNavigationDisplayContext(
-		PortletRequest portletRequest, PortalPreferences portalPreferences,
+		PortletRequest portletRequest,
 		KBDisplayPortletInstanceConfiguration
 			kbDisplayPortletInstanceConfiguration,
 		KBArticle kbArticle) {
 
 		_portletRequest = portletRequest;
-		_portalPreferences = portalPreferences;
 		_kbDisplayPortletInstanceConfiguration =
 			kbDisplayPortletInstanceConfiguration;
 		_kbArticle = kbArticle;
@@ -139,14 +137,6 @@ public class KBNavigationDisplayContext {
 		}
 
 		return null;
-	}
-
-	public long getParentResourcePrimKey() throws PortalException {
-		if (_kbArticle != null) {
-			return _kbArticle.getParentResourcePrimKey();
-		}
-
-		return getRootResourcePrimKey();
 	}
 
 	public long getRootResourcePrimKey() throws PortalException {
@@ -265,7 +255,6 @@ public class KBNavigationDisplayContext {
 	private final KBDisplayPortletInstanceConfiguration
 		_kbDisplayPortletInstanceConfiguration;
 	private Boolean _leftNavigationVisible;
-	private final PortalPreferences _portalPreferences;
 	private final PortletRequest _portletRequest;
 	private Long _resourceClassNameId;
 	private Long _resourcePrimKey;

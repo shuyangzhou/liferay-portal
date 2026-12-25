@@ -16,9 +16,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.UriInfo;
 
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author Javier Gamarra
@@ -138,23 +136,7 @@ public class VulcanBatchEngineImportTaskResourceImpl
 		MultivaluedMap<String, String> queryParameters =
 			_contextUriInfo.getQueryParameters();
 
-		for (Map.Entry<String, List<String>> entry :
-				queryParameters.entrySet()) {
-
-			if (!Objects.equals(entry.getKey(), queryParameterName)) {
-				continue;
-			}
-
-			List<String> values = entry.getValue();
-
-			if (values.isEmpty()) {
-				continue;
-			}
-
-			return values.get(0);
-		}
-
-		return null;
+		return queryParameters.getFirst(queryParameterName);
 	}
 
 	private String _getTaskItemDelegateName() {

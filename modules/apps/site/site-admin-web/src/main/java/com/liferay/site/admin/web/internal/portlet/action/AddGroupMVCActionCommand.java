@@ -367,10 +367,12 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 
 			typeSettingsUnicodeProperties.setProperty(
 				"defaultSiteRoleIds",
-				StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
+				ActionUtil.getMergedIds(
+					"siteRolesSearchContainerPrimaryKeys", actionRequest));
 			typeSettingsUnicodeProperties.setProperty(
 				"defaultTeamIds",
-				StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
+				ActionUtil.getMergedIds(
+					"teamsSearchContainerPrimaryKeys", actionRequest));
 
 			String[] analyticsTypes = PrefsPropsUtil.getStringArray(
 				themeDisplay.getCompanyId(), PropsKeys.ADMIN_ANALYTICS_TYPES,

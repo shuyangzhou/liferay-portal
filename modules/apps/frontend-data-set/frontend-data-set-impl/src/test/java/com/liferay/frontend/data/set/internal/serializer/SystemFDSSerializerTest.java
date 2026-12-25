@@ -342,13 +342,9 @@ public class SystemFDSSerializerTest extends BaseFDSSerializerTestCase {
 
 		// Client extension filter
 
-		ServiceTrackerMap
-			<String,
-			 List<ServiceTrackerCustomizerFactory.ServiceWrapper<FDSFilter>>>
-				serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-					bundleContext, FDSFilter.class, "frontend.data.set.name",
-					ServiceTrackerCustomizerFactory.<FDSFilter>serviceWrapper(
-						bundleContext));
+		ServiceTrackerMap<String, List<FDSFilter>> serviceTrackerMap =
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, FDSFilter.class, "frontend.data.set.name");
 
 		systemFDSSerializer.fdsFilterRegistry = new FDSFilterRegistryImpl(
 			serviceTrackerMap);

@@ -33,12 +33,7 @@ import org.apache.cxf.message.Message;
 public class AggregationContextProvider
 	implements ContextProvider<Aggregation> {
 
-	public AggregationContextProvider(Language language, Portal portal) {
-		_language = language;
-		_portal = portal;
-	}
-
-	public Aggregation createContext(
+	public static Aggregation createAggregation(
 		AcceptLanguage acceptLanguage, String[] aggregationTermsArray,
 		EntityModel entityModel) {
 
@@ -95,13 +90,18 @@ public class AggregationContextProvider
 		return aggregation;
 	}
 
+	public AggregationContextProvider(Language language, Portal portal) {
+		_language = language;
+		_portal = portal;
+	}
+
 	@Override
 	public Aggregation createContext(Message message) {
 		try {
 			HttpServletRequest httpServletRequest =
 				ContextProviderUtil.getHttpServletRequest(message);
 
-			return createContext(
+			return createAggregation(
 				new AcceptLanguageImpl(httpServletRequest, _language, _portal),
 				ParamUtil.getStringValues(
 					httpServletRequest, "aggregationTerms"),
@@ -112,7 +112,7 @@ public class AggregationContextProvider
 		}
 	}
 
-	private String _getAggregationTermValue(
+	private static String _getAggregationTermValue(
 		AcceptLanguage acceptLanguage, EntityField entityField) {
 
 		String aggregationTermValue = entityField.getFilterableName(

@@ -168,11 +168,7 @@ public class PredicateExpressionVisitorImpl
 		if (propertyExpression instanceof ComplexPropertyExpression) {
 			return _handleComplexPropertyExpression(
 				propertyExpression,
-				new ArrayList<String>() {
-					{
-						add(complexPropertyExpression.getName());
-					}
-				});
+				ListUtil.fromArray(complexPropertyExpression.getName()));
 		}
 
 		if (propertyExpression instanceof PrimitivePropertyExpression) {

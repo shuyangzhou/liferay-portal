@@ -18,8 +18,6 @@ public class LabelItemExpandTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		if (getContainerElement() == null) {
 			setContainerElement("span");
 		}
@@ -34,8 +32,5 @@ public class LabelItemExpandTag extends BaseContainerTag {
 
 		return super.processCssClasses(cssClasses);
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE =
-		"clay:label-item-expand:";
 
 }

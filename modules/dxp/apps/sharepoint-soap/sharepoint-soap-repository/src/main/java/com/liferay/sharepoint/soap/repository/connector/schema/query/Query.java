@@ -17,10 +17,6 @@ public class Query extends BaseNode {
 		_queryClause = queryClause;
 	}
 
-	public QueryClause getQueryClause() {
-		return _queryClause;
-	}
-
 	@Override
 	protected String getNodeName() {
 		return "Query";

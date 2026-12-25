@@ -17,7 +17,7 @@ DefaultFragmentEntriesDisplayContext defaultFragmentEntriesDisplayContext = new 
 	</c:when>
 	<c:otherwise>
 		<clay:management-toolbar
-			managementToolbarDisplayContext="<%= new FragmentCollectionContributorsItemSelectorViewManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, defaultFragmentEntriesDisplayContext.getFragmentCollectionContributorsSearchContainer()) %>"
+			managementToolbarDisplayContext="<%= new FragmentCollectionsItemSelectorViewManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, defaultFragmentEntriesDisplayContext.getFragmentCollectionContributorsSearchContainer()) %>"
 		/>
 
 		<clay:container-fluid

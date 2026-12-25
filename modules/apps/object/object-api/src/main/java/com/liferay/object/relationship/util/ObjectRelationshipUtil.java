@@ -106,39 +106,33 @@ public class ObjectRelationshipUtil {
 		SystemObjectDefinitionManagerRegistry
 			systemObjectDefinitionManagerRegistry) {
 
-		if (!objectDefinition.isUnmodifiableSystemObject()) {
-			Set<String> defaultObjectRelationshipTypes = new HashSet<>(
-				_defaultObjectRelationshipTypes);
+		Set<String> objectRelationshipTypes = _defaultObjectRelationshipTypes;
 
-			if (!FeatureFlagManagerUtil.isEnabled(
-					objectDefinition.getCompanyId(), "LPD-108620")) {
+		if (objectDefinition.isUnmodifiableSystemObject()) {
+			SystemObjectDefinitionManager systemObjectDefinitionManager =
+				systemObjectDefinitionManagerRegistry.
+					getSystemObjectDefinitionManager(
+						objectDefinition.getName());
 
-				defaultObjectRelationshipTypes.remove(
-					ObjectRelationshipConstants.TYPE_ONE_TO_ONE);
+			if (systemObjectDefinitionManager == null) {
+				return Collections.emptySet();
 			}
 
-			return defaultObjectRelationshipTypes;
+			objectRelationshipTypes =
+				systemObjectDefinitionManager.
+					getAllowedObjectRelationshipTypes();
 		}
 
-		SystemObjectDefinitionManager systemObjectDefinitionManager =
-			systemObjectDefinitionManagerRegistry.
-				getSystemObjectDefinitionManager(objectDefinition.getName());
-
-		if (systemObjectDefinitionManager == null) {
-			return Collections.emptySet();
-		}
-
-		Set<String> allowedObjectRelationshipTypes = new HashSet<>(
-			systemObjectDefinitionManager.getAllowedObjectRelationshipTypes());
+		objectRelationshipTypes = new HashSet<>(objectRelationshipTypes);
 
 		if (!FeatureFlagManagerUtil.isEnabled(
 				objectDefinition.getCompanyId(), "LPD-108620")) {
 
-			allowedObjectRelationshipTypes.remove(
+			objectRelationshipTypes.remove(
 				ObjectRelationshipConstants.TYPE_ONE_TO_ONE);
 		}
 
-		return allowedObjectRelationshipTypes;
+		return objectRelationshipTypes;
 	}
 
 	public static Map<String, String> getPKObjectFieldDBColumnNames(

@@ -289,9 +289,10 @@ public class KaleoProcessLocalServiceImpl
 
 		// Dynamic data lists record set
 
-		_updateDDLRecordSet(
+		_ddlRecordSetLocalService.updateRecordSet(
 			kaleoProcess.getDDLRecordSetId(), ddmStructureId, nameMap,
-			descriptionMap, serviceContext);
+			descriptionMap, DDLRecordSetConstants.MIN_DISPLAY_ROWS_DEFAULT,
+			serviceContext);
 
 		return kaleoProcess;
 	}
@@ -375,30 +376,6 @@ public class KaleoProcessLocalServiceImpl
 		}
 
 		return false;
-	}
-
-	/**
-	 * Updates the matching DDL record set's name and description using its
-	 * primary key.
-	 *
-	 * @param  ddlRecordSetId the primary key of the record set
-	 * @param  ddmStructureId the primary key of the record set's DDM structure
-	 * @param  nameMap the record set's locales and localized names
-	 * @param  descriptionMap the record set's locales and localized
-	 *         descriptions
-	 * @param  serviceContext the service context to be applied. This can set
-	 *         the record set modified date.
-	 * @throws PortalException if a portal exception occurred
-	 */
-	private void _updateDDLRecordSet(
-			long ddlRecordSetId, long ddmStructureId,
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		_ddlRecordSetLocalService.updateRecordSet(
-			ddlRecordSetId, ddmStructureId, nameMap, descriptionMap,
-			DDLRecordSetConstants.MIN_DISPLAY_ROWS_DEFAULT, serviceContext);
 	}
 
 	/**

@@ -46,26 +46,6 @@ public class EntryFinderImpl
 		long groupId, String definitionName, String userName, Date createDateGT,
 		Date createDateLT, boolean andOperator) {
 
-		return _countByG_CD_N_SN(
-			groupId, definitionName, userName, createDateGT, createDateLT,
-			andOperator);
-	}
-
-	@Override
-	public List<Entry> filterFindByG_CD_N_SN(
-		long groupId, String definitionName, String userName, Date createDateGT,
-		Date createDateLT, boolean andOperator, int start, int end,
-		OrderByComparator<Entry> orderByComparator) {
-
-		return _findByG_CD_N_SN(
-			groupId, definitionName, userName, createDateGT, createDateLT,
-			andOperator, start, end, orderByComparator);
-	}
-
-	private int _countByG_CD_N_SN(
-		long groupId, String definitionName, String userName, Date createDateGT,
-		Date createDateLT, boolean andOperator) {
-
 		if (Validator.isNull(definitionName) || Validator.isNull(userName)) {
 			andOperator = true;
 		}
@@ -148,7 +128,8 @@ public class EntryFinderImpl
 		}
 	}
 
-	private List<Entry> _findByG_CD_N_SN(
+	@Override
+	public List<Entry> filterFindByG_CD_N_SN(
 		long groupId, String definitionName, String userName, Date createDateGT,
 		Date createDateLT, boolean andOperator, int start, int end,
 		OrderByComparator<Entry> orderByComparator) {

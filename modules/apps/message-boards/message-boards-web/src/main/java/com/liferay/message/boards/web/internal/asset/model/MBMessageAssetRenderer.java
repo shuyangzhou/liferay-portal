@@ -57,10 +57,13 @@ public class MBMessageAssetRenderer
 	extends BaseJSPAssetRenderer<MBMessage> implements TrashRenderer {
 
 	public MBMessageAssetRenderer(
+		AssetDisplayPageFriendlyURLProvider assetDisplayPageFriendlyURLProvider,
 		DiscussionPermission discussionPermission, HtmlParser htmlParser,
 		MBMessage message,
 		ModelResourcePermission<MBMessage> messageModelResourcePermission) {
 
+		_assetDisplayPageFriendlyURLProvider =
+			assetDisplayPageFriendlyURLProvider;
 		_discussionPermission = discussionPermission;
 		_htmlParser = htmlParser;
 		_message = message;
@@ -212,17 +215,15 @@ public class MBMessageAssetRenderer
 			ThemeDisplay themeDisplay, String noSuchEntryRedirect)
 		throws PortalException {
 
-		if (_assetDisplayPageFriendlyURLProvider != null) {
-			String friendlyURL =
-				_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
-					new InfoItemReference(
-						getClassName(),
-						new ClassPKInfoItemIdentifier(getClassPK())),
-					themeDisplay);
+		String friendlyURL =
+			_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
+				new InfoItemReference(
+					getClassName(),
+					new ClassPKInfoItemIdentifier(getClassPK())),
+				themeDisplay);
 
-			if (Validator.isNotNull(friendlyURL)) {
-				return friendlyURL;
-			}
+		if (Validator.isNotNull(friendlyURL)) {
+			return friendlyURL;
 		}
 
 		if (!_hasViewInContextGroupLayout(
@@ -303,14 +304,6 @@ public class MBMessageAssetRenderer
 		return true;
 	}
 
-	public void setAssetDisplayPageFriendlyURLProvider(
-		AssetDisplayPageFriendlyURLProvider
-			assetDisplayPageFriendlyURLProvider) {
-
-		_assetDisplayPageFriendlyURLProvider =
-			assetDisplayPageFriendlyURLProvider;
-	}
-
 	private boolean _hasViewInContextGroupLayout(
 		long groupId, ThemeDisplay themeDisplay) {
 
@@ -346,7 +339,7 @@ public class MBMessageAssetRenderer
 	private static final Log _log = LogFactoryUtil.getLog(
 		MBMessageAssetRenderer.class);
 
-	private AssetDisplayPageFriendlyURLProvider
+	private final AssetDisplayPageFriendlyURLProvider
 		_assetDisplayPageFriendlyURLProvider;
 	private final DiscussionPermission _discussionPermission;
 	private final HtmlParser _htmlParser;

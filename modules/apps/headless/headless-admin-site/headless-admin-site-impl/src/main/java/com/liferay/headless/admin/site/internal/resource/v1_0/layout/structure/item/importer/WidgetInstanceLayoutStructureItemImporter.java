@@ -61,10 +61,6 @@ public class WidgetInstanceLayoutStructureItemImporter
 				(WidgetInstancePageElementDefinition)
 					pageElement.getPageElementDefinition();
 
-		if (widgetInstancePageElementDefinition == null) {
-			return null;
-		}
-
 		WidgetInstance widgetInstance =
 			widgetInstancePageElementDefinition.getWidgetInstance();
 

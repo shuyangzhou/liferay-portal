@@ -193,7 +193,7 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 							key, objectRelationship, paths, relatedSchemaName);
 					}
 
-					if (_addRelatedSchemas && (relatedSchemaName != null)) {
+					if (_addRelatedSchemas) {
 						objectDefinitionSchemaProperties.put(
 							objectRelationship.getName(),
 							_getSchema(objectRelationship, relatedSchemaName));

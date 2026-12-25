@@ -49,7 +49,6 @@ import com.liferay.users.admin.constants.UserScreenNavigationEntryConstants;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
 import com.liferay.users.admin.item.selector.UserOrganizationItemSelectorCriterion;
 import com.liferay.users.admin.web.internal.search.OrganizationUserChecker;
-import com.liferay.users.admin.web.internal.util.comparator.OrganizationUserNameComparator;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
@@ -423,15 +422,6 @@ public class ViewTreeManagementToolbarDisplayContext {
 			ListUtil.fromString("name,type,status"), "no-results-were-found");
 
 		searchContainer.setOrderByCol(getOrderByCol());
-
-		boolean orderByAsc = false;
-
-		if (Objects.equals(getOrderByType(), "asc")) {
-			orderByAsc = true;
-		}
-
-		searchContainer.setOrderByComparator(
-			OrganizationUserNameComparator.getInstance(orderByAsc));
 		searchContainer.setOrderByType(getOrderByType());
 
 		int status = WorkflowConstants.STATUS_ANY;

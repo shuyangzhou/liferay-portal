@@ -93,11 +93,6 @@ public class WikiPageAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return WikiPage.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "wiki";
 	}

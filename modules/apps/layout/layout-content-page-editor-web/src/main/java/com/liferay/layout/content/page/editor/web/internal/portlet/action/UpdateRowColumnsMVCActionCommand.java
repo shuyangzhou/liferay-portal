@@ -7,7 +7,6 @@ package com.liferay.layout.content.page.editor.web.internal.portlet.action;
 
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
 import com.liferay.layout.content.page.editor.web.internal.util.layout.structure.LayoutStructureUtil;
-import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -41,29 +40,19 @@ public class UpdateRowColumnsMVCActionCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		long segmentsExperienceId = ParamUtil.getLong(
-			actionRequest, "segmentsExperienceId");
 		String itemId = ParamUtil.getString(actionRequest, "itemId");
 		int numberOfColumns = ParamUtil.getInteger(
 			actionRequest, "numberOfColumns");
 
-		LayoutStructureUtil.updateLayoutPageTemplateData(
-			themeDisplay.getScopeGroupId(), segmentsExperienceId,
-			themeDisplay.getPlid(),
-			layoutStructure ->
-				layoutStructure.updateRowColumnsLayoutStructureItem(
-					itemId, numberOfColumns));
-
 		return JSONUtil.put(
 			"layoutData",
-			() -> {
-				LayoutStructure layoutStructure =
-					LayoutStructureUtil.getLayoutStructure(
-						themeDisplay.getScopeGroupId(), themeDisplay.getPlid(),
-						segmentsExperienceId);
-
-				return layoutStructure.toJSONObject();
-			});
+			LayoutStructureUtil.updateLayoutPageTemplateData(
+				themeDisplay.getScopeGroupId(),
+				ParamUtil.getLong(actionRequest, "segmentsExperienceId"),
+				themeDisplay.getPlid(),
+				layoutStructure ->
+					layoutStructure.updateRowColumnsLayoutStructureItem(
+						itemId, numberOfColumns)));
 	}
 
 }

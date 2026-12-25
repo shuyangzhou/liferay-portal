@@ -103,17 +103,7 @@ public class DropZoneFragmentEntryLinkListener
 		FragmentEntryLink fragmentEntryLink,
 		FragmentEntryLink originalFragmentEntryLink) {
 
-		try {
-			updateLayoutPageTemplateStructure(
-				fragmentEntryLink, originalFragmentEntryLink);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"Unable to update layout page template structure",
-					exception);
-			}
-		}
+		onCopyFragmentEntryLink(fragmentEntryLink, originalFragmentEntryLink);
 	}
 
 	@Override
@@ -124,16 +114,7 @@ public class DropZoneFragmentEntryLinkListener
 	public void onUpdateFragmentEntryLinkConfigurationValues(
 		FragmentEntryLink fragmentEntryLink) {
 
-		try {
-			updateLayoutPageTemplateStructure(fragmentEntryLink, null);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"Unable to update layout page template structure",
-					exception);
-			}
-		}
+		onAddFragmentEntryLink(fragmentEntryLink);
 	}
 
 	protected void updateLayoutPageTemplateStructure(
@@ -231,18 +212,8 @@ public class DropZoneFragmentEntryLinkListener
 				}
 			}
 
-			try (SafeCloseable safeCloseable =
-					CheckUnlockedLayoutThreadLocal.
-						setCheckUnlockedLayoutWithSafeCloseable(false)) {
-
-				_layoutPageTemplateStructureLocalService.
-					updateLayoutPageTemplateStructureData(
-						fragmentEntryLink.getUserId(),
-						fragmentEntryLink.getGroupId(),
-						fragmentEntryLink.getPlid(),
-						fragmentEntryLink.getSegmentsExperienceId(),
-						layoutStructure.toString());
-			}
+			_updateLayoutPageTemplateStructureData(
+				fragmentEntryLink, layoutStructure);
 
 			return;
 		}
@@ -432,18 +403,8 @@ public class DropZoneFragmentEntryLinkListener
 		}
 
 		if (update) {
-			try (SafeCloseable safeCloseable =
-					CheckUnlockedLayoutThreadLocal.
-						setCheckUnlockedLayoutWithSafeCloseable(false)) {
-
-				_layoutPageTemplateStructureLocalService.
-					updateLayoutPageTemplateStructureData(
-						fragmentEntryLink.getUserId(),
-						fragmentEntryLink.getGroupId(),
-						fragmentEntryLink.getPlid(),
-						fragmentEntryLink.getSegmentsExperienceId(),
-						layoutStructure.toString());
-			}
+			_updateLayoutPageTemplateStructureData(
+				fragmentEntryLink, layoutStructure);
 		}
 	}
 
@@ -653,6 +614,24 @@ public class DropZoneFragmentEntryLinkListener
 		}
 
 		return locales;
+	}
+
+	private void _updateLayoutPageTemplateStructureData(
+			FragmentEntryLink fragmentEntryLink,
+			LayoutStructure layoutStructure)
+		throws PortalException {
+
+		try (SafeCloseable safeCloseable =
+				CheckUnlockedLayoutThreadLocal.
+					setCheckUnlockedLayoutWithSafeCloseable(false)) {
+
+			_layoutPageTemplateStructureLocalService.
+				updateLayoutPageTemplateStructureData(
+					fragmentEntryLink.getUserId(),
+					fragmentEntryLink.getGroupId(), fragmentEntryLink.getPlid(),
+					fragmentEntryLink.getSegmentsExperienceId(),
+					layoutStructure.toString());
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

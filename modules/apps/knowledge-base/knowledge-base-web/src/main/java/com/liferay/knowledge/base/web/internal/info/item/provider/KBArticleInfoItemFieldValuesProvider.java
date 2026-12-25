@@ -7,7 +7,6 @@ package com.liferay.knowledge.base.web.internal.info.item.provider;
 
 import com.liferay.asset.info.item.provider.AssetEntryInfoItemFieldSetProvider;
 import com.liferay.expando.info.item.provider.ExpandoInfoItemFieldSetProvider;
-import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.InfoItemReference;
@@ -73,9 +72,6 @@ public class KBArticleInfoItemFieldValuesProvider
 				new InfoItemReference(
 					KBArticle.class.getName(), kbArticle.getResourcePrimKey())
 			).build();
-		}
-		catch (NoSuchInfoItemException noSuchInfoItemException) {
-			throw new RuntimeException(noSuchInfoItemException);
 		}
 		catch (Exception exception) {
 			throw new RuntimeException(exception);

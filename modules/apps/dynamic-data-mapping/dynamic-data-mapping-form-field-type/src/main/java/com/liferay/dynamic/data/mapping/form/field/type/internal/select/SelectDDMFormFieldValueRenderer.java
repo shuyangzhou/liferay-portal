@@ -5,18 +5,15 @@
 
 package com.liferay.dynamic.data.mapping.form.field.type.internal.select;
 
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueAccessor;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueRenderer;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.util.DDMFormFieldValueUtil;
-import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.util.HtmlUtil;
 
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Renato Rego
@@ -35,11 +32,5 @@ public class SelectDDMFormFieldValueRenderer
 				ddmFormFieldValue, locale,
 				DDMFormFieldValueUtil::isManualDataSourceType));
 	}
-
-	@Reference(
-		target = "(ddm.form.field.type.name=" + DDMFormFieldTypeConstants.SELECT + ")"
-	)
-	protected DDMFormFieldValueAccessor<JSONArray>
-		selectDDMFormFieldValueAccessor;
 
 }

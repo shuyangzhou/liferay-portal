@@ -107,12 +107,12 @@ public class MySitesPortlet extends MVCPortlet {
 		long[] addUserIds = StringUtil.split(
 			ParamUtil.getString(actionRequest, "addUserIds"), 0L);
 
-		addUserIds = _filterAddUserIds(groupId, addUserIds);
+		addUserIds = _filterUserIds(groupId, false, addUserIds);
 
 		long[] removeUserIds = StringUtil.split(
 			ParamUtil.getString(actionRequest, "removeUserIds"), 0L);
 
-		removeUserIds = _filterRemoveUserIds(groupId, removeUserIds);
+		removeUserIds = _filterUserIds(groupId, true, removeUserIds);
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			actionRequest);
@@ -137,36 +137,20 @@ public class MySitesPortlet extends MVCPortlet {
 		return false;
 	}
 
-	private long[] _filterAddUserIds(long groupId, long[] userIds)
-		throws Exception {
+	private long[] _filterUserIds(
+		long groupId, boolean groupUser, long[] userIds) {
 
 		Set<Long> filteredUserIds = new HashSet<>();
 
 		for (long userId : userIds) {
-			if (_userLocalService.hasGroupUser(groupId, userId)) {
+			if (_userLocalService.hasGroupUser(groupId, userId) != groupUser) {
 				continue;
 			}
 
 			filteredUserIds.add(userId);
 		}
 
-		return ArrayUtil.toArray(filteredUserIds.toArray(new Long[0]));
-	}
-
-	private long[] _filterRemoveUserIds(long groupId, long[] userIds)
-		throws Exception {
-
-		Set<Long> filteredUserIds = new HashSet<>();
-
-		for (long userId : userIds) {
-			if (!_userLocalService.hasGroupUser(groupId, userId)) {
-				continue;
-			}
-
-			filteredUserIds.add(userId);
-		}
-
-		return ArrayUtil.toArray(filteredUserIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(filteredUserIds);
 	}
 
 	@Reference

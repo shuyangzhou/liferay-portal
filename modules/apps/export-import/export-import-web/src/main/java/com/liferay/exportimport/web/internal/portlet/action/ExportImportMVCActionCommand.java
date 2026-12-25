@@ -20,7 +20,6 @@ import com.liferay.exportimport.kernel.lar.MissingReferences;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
 import com.liferay.exportimport.kernel.service.ExportImportService;
-import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.exception.LocaleException;
@@ -41,9 +40,7 @@ import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -88,14 +85,14 @@ public class ExportImportMVCActionCommand extends BaseMVCActionCommand {
 			return;
 		}
 
-		actionRequest = ActionUtil.getWrappedActionRequest(actionRequest, null);
+		actionRequest = ActionUtil.getWrappedActionRequest(actionRequest);
 
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 		if (Validator.isNull(cmd)) {
 			SessionMessages.add(
 				actionRequest,
-				_portal.getPortletId(actionRequest) +
+				portal.getPortletId(actionRequest) +
 					SessionMessages.KEY_SUFFIX_FORCE_SEND_REDIRECT);
 
 			hideDefaultSuccessMessage(actionRequest);
@@ -294,14 +291,8 @@ public class ExportImportMVCActionCommand extends BaseMVCActionCommand {
 				actionRequest, actionResponse,
 				JSONUtil.put(
 					"warningMessages",
-					() -> {
-						if (MapUtil.isEmpty(weakMissingReferences)) {
-							return null;
-						}
-
-						return _staging.getWarningMessagesJSONArray(
-							themeDisplay.getLocale(), weakMissingReferences);
-					}));
+					staging.getWarningMessagesJSONArray(
+						themeDisplay.getLocale(), weakMissingReferences)));
 		}
 	}
 
@@ -400,11 +391,5 @@ public class ExportImportMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private Portal _portal;
-
-	@Reference
-	private Staging _staging;
 
 }

@@ -172,7 +172,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 					servletNames.add(_filterMapping.servletName);
 				}
 
-				_addURLPatterns(filterDefinition, _filterMapping.urlPatterns);
+				filterDefinition.setURLPatterns(_filterMapping.urlPatterns);
 			}
 
 			_filterMapping = null;
@@ -291,8 +291,6 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				routes.put(Order.Path.AFTER, afterNames.toArray(new String[0]));
 			}
 
-			_order.setRoutes(routes);
-
 			_webXMLDefinition.setOrder(_order);
 
 			_afterName = null;
@@ -350,7 +348,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				_servletMapping.servletName);
 
 			if (servletDefinition != null) {
-				_addURLPatterns(servletDefinition, _servletMapping.urlPatterns);
+				servletDefinition.setURLPatterns(_servletMapping.urlPatterns);
 			}
 
 			_servletMapping = null;
@@ -563,15 +561,6 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 	}
 
 	private void _addURLPatterns(
-		FilterDefinition filterDefinition, List<String> value) {
-
-		if (ListUtil.isNotEmpty(value)) {
-			_addURLPatterns(
-				filterDefinition, value.toArray(new String[0]), null);
-		}
-	}
-
-	private void _addURLPatterns(
 		FilterDefinition filterDefinition, String[] value,
 		String[] urlPatterns) {
 
@@ -590,15 +579,6 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			for (String urlPattern : urlPatterns) {
 				filterDefinition.addURLPattern(urlPattern);
 			}
-		}
-	}
-
-	private void _addURLPatterns(
-		ServletDefinition servletDefinition, List<String> value) {
-
-		if (ListUtil.isNotEmpty(value)) {
-			_addURLPatterns(
-				servletDefinition, value.toArray(new String[0]), null);
 		}
 	}
 

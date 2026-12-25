@@ -147,11 +147,6 @@ public class MBMessageImpl extends MBMessageBaseImpl {
 			return _attachmentsFolderId;
 		}
 
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-
 		Repository repository =
 			PortletFileRepositoryUtil.fetchPortletRepository(
 				getGroupId(), MBConstants.SERVICE_NAME);

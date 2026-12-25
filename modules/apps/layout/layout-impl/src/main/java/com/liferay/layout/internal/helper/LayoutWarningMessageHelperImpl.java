@@ -380,10 +380,8 @@ public class LayoutWarningMessageHelperImpl
 			defaultLayoutListRetrieverContext.setContextObject(infoItem);
 		}
 
-		if (themeDisplay != null) {
-			defaultLayoutListRetrieverContext.setScopeGroupId(
-				themeDisplay.getScopeGroupId());
-		}
+		defaultLayoutListRetrieverContext.setScopeGroupId(
+			themeDisplay.getScopeGroupId());
 
 		InfoPage<?> infoPage = layoutListRetriever.getInfoPage(
 			listObjectReferenceFactory.getListObjectReference(

@@ -25,35 +25,22 @@ public class LayoutTypeSettingsUtil {
 		UnicodeProperties layoutTypeSettingsUnicodeProperties =
 			layout.getTypeSettingsProperties();
 
-		String type = layout.getType();
-
-		if (type.equals(LayoutConstants.TYPE_PORTLET)) {
-			layoutTypeSettingsUnicodeProperties.putAll(
-				typeSettingsUnicodeProperties);
-
-			boolean layoutCustomizable = GetterUtil.getBoolean(
-				layoutTypeSettingsUnicodeProperties.get(
-					LayoutConstants.CUSTOMIZABLE_LAYOUT));
-
-			if (!layoutCustomizable) {
-				LayoutTypePortlet layoutTypePortlet =
-					(LayoutTypePortlet)layout.getLayoutType();
-
-				layoutTypePortlet.removeCustomization(
-					layoutTypeSettingsUnicodeProperties);
-			}
-
-			return layoutService.updateTypeSettings(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId(),
-				layoutTypeSettingsUnicodeProperties.toString());
-		}
-
 		layoutTypeSettingsUnicodeProperties.putAll(
 			typeSettingsUnicodeProperties);
 
-		layoutTypeSettingsUnicodeProperties.putAll(
-			layout.getTypeSettingsProperties());
+		String type = layout.getType();
+
+		if (type.equals(LayoutConstants.TYPE_PORTLET) &&
+			!GetterUtil.getBoolean(
+				layoutTypeSettingsUnicodeProperties.get(
+					LayoutConstants.CUSTOMIZABLE_LAYOUT))) {
+
+			LayoutTypePortlet layoutTypePortlet =
+				(LayoutTypePortlet)layout.getLayoutType();
+
+			layoutTypePortlet.removeCustomization(
+				layoutTypeSettingsUnicodeProperties);
+		}
 
 		return layoutService.updateTypeSettings(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),

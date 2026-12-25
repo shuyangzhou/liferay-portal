@@ -46,11 +46,6 @@ public class PagesChecker extends EmptyOnClickRowChecker {
 	}
 
 	@Override
-	public String getAllRowsCheckBox() {
-		return null;
-	}
-
-	@Override
 	public String getAllRowsCheckBox(HttpServletRequest httpServletRequest) {
 		return null;
 	}
@@ -97,26 +92,12 @@ public class PagesChecker extends EmptyOnClickRowChecker {
 			return StringPool.BLANK;
 		}
 
-		StringBundler sb = new StringBundler(5);
-
-		sb.append("['");
-		sb.append(_liferayPortletResponse.getNamespace());
-		sb.append(RowChecker.ROW_IDS);
-
-		String name = WikiPage.class.getSimpleName();
-
-		sb.append(name);
-
-		sb.append("']");
-
-		String checkBoxRowIds = sb.toString();
-
 		return getRowCheckBox(
 			httpServletRequest, checked, disabled,
 			StringBundler.concat(
 				_liferayPortletResponse.getNamespace(), RowChecker.ROW_IDS,
-				name, ""),
-			page.getTitle(), checkBoxRowIds, "'#" + getAllRowIds() + "'",
+				WikiPage.class.getSimpleName()),
+			page.getTitle(), StringPool.BLANK, StringPool.BLANK,
 			StringPool.BLANK);
 	}
 

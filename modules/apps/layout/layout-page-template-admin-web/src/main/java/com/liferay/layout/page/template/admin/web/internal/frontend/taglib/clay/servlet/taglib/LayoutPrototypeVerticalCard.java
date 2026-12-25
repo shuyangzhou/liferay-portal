@@ -75,10 +75,6 @@ public class LayoutPrototypeVerticalCard
 
 	@Override
 	public String getHref() {
-		if (_layoutPrototype == null) {
-			return null;
-		}
-
 		try {
 			Group layoutPrototypeGroup = _layoutPrototype.getGroup();
 
@@ -143,10 +139,6 @@ public class LayoutPrototypeVerticalCard
 
 	@Override
 	public String getTitle() {
-		if (_layoutPrototype == null) {
-			return null;
-		}
-
 		return HtmlUtil.escape(
 			_layoutPrototype.getName(_themeDisplay.getLocale()));
 	}

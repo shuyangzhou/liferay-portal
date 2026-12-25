@@ -234,9 +234,7 @@ public class PatcherProjectVersionUtil {
 				PatcherProjectVersionLocalServiceUtil.getPatcherProjectVersion(
 					patcherProjectVersion.getRootPatcherProjectVersionId());
 
-			if (rootPatcherProjectVersion != null) {
-				return rootPatcherProjectVersion.getName();
-			}
+			return rootPatcherProjectVersion.getName();
 		}
 
 		return StringPool.BLANK;

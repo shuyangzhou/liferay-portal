@@ -48,10 +48,6 @@ public class SiteNavigationMenuContextualMenusItemSelectorView
 		return SiteNavigationMenuItemSelectorCriterion.class;
 	}
 
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
 	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
@@ -70,10 +66,8 @@ public class SiteNavigationMenuContextualMenusItemSelectorView
 			PortletURL portletURL, String itemSelectedEventName, boolean search)
 		throws IOException, ServletException {
 
-		ServletContext servletContext = getServletContext();
-
 		RequestDispatcher requestDispatcher =
-			servletContext.getRequestDispatcher(
+			_servletContext.getRequestDispatcher(
 				"/view_site_navigation_menu_contextual_menus.jsp");
 
 		SiteNavigationMenuContextualMenusItemSelectorViewDisplayContext

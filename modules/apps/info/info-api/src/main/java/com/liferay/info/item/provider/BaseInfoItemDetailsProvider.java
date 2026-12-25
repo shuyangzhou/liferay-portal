@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.model.ExternalReferenceCodeModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
-import com.liferay.portal.kernel.util.ScopeUtil;
 
 import java.util.Objects;
 
@@ -93,9 +92,11 @@ public abstract class BaseInfoItemDetailsProvider
 
 	@Override
 	public InfoItemDetails getInfoItemDetails(T model) {
-		return getInfoItemDetails(
-			ScopeUtil.getScopeGroupId(0), ClassPKInfoItemIdentifier.class,
-			model);
+		InfoItemIdentifierFactory<T> infoItemIdentifierFactory =
+			getInfoItemIdentifierFactory();
+
+		return _getInfoItemDetails(
+			infoItemIdentifierFactory.createClassPKInfoItemIdentifier(model));
 	}
 
 	public interface InfoItemIdentifierFactory<T> {

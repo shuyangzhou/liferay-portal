@@ -11,7 +11,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
-import com.liferay.oauth2.provider.rest.internal.endpoint.authorize.message.body.BaseMessageBodyWriter;
 import com.liferay.oauth2.provider.rest.internal.endpoint.dynamic.registration.model.LiferayClientRegistrationResponse;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -49,7 +48,7 @@ import org.osgi.service.component.annotations.Component;
 @Produces("application/json")
 @Provider
 public class LiferayClientRegistrationResponseMessageBodyWriter
-	extends BaseMessageBodyWriter<LiferayClientRegistrationResponse> {
+	implements MessageBodyWriter<LiferayClientRegistrationResponse> {
 
 	@Override
 	public boolean isWriteable(
@@ -94,14 +93,6 @@ public class LiferayClientRegistrationResponseMessageBodyWriter
 		}
 	}
 
-	@Override
-	protected String writeTo(
-		LiferayClientRegistrationResponse clientRegistrationResponse,
-		String authorizeScreenURL) {
-
-		return null;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		LiferayClientRegistrationResponseMessageBodyWriter.class);
 
@@ -113,7 +104,6 @@ public class LiferayClientRegistrationResponseMessageBodyWriter
 					DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 				configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
 				setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
-				setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
 				setSerializationInclusion(JsonInclude.Include.NON_NULL);
 			}
 		};

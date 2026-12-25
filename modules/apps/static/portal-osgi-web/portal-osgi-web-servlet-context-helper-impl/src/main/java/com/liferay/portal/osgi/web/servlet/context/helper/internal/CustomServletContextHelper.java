@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.osgi.web.servlet.context.helper.definition.WebResourceCollectionDefinition;
 
@@ -22,7 +21,6 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.File;
 import java.io.IOException;
 
 import java.net.URL;
@@ -48,10 +46,6 @@ public class CustomServletContextHelper extends ServletContextHelper {
 
 		_bundle = bundle;
 		_webResourceCollectionDefinitions = webResourceCollectionDefinitions;
-
-		_overrideDirName = StringBundler.concat(
-			PropsValues.LIFERAY_HOME, File.separator, "work", File.separator,
-			bundle.getSymbolicName(), StringPool.DASH, bundle.getVersion());
 
 		Class<?> clazz = getClass();
 
@@ -273,7 +267,6 @@ public class CustomServletContextHelper extends ServletContextHelper {
 		CustomServletContextHelper.class);
 
 	private final Bundle _bundle;
-	private final String _overrideDirName;
 	private final String _string;
 	private final List<WebResourceCollectionDefinition>
 		_webResourceCollectionDefinitions;

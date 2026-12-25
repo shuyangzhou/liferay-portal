@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-DynamicActionsFDSDisplayContext dynamicActionsFDSDisplayContext = new DynamicActionsFDSDisplayContext(request);
+DynamicActionsFDSDisplayContext dynamicActionsFDSDisplayContext = new DynamicActionsFDSDisplayContext();
 %>
 
 <div class="row">

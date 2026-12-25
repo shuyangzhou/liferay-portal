@@ -10,7 +10,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
 
 import java.util.List;
@@ -21,13 +20,6 @@ import java.util.Set;
  * @author Carlos Lancha
  */
 public class UserCardTag extends BaseCardTag {
-
-	@Override
-	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
-		return super.doStartTag();
-	}
 
 	@Override
 	public String getIcon() {
@@ -155,7 +147,7 @@ public class UserCardTag extends BaseCardTag {
 	protected String processCssClasses(Set<String> cssClasses) {
 		Boolean selectable = isSelectable();
 
-		if ((selectable == null) || !selectable) {
+		if (!selectable) {
 			cssClasses.add("card");
 		}
 
@@ -256,7 +248,7 @@ public class UserCardTag extends BaseCardTag {
 		String href = getHref();
 		String name = getName();
 
-		if (((disabled == null) || !disabled) && Validator.isNotNull(href)) {
+		if (!disabled && Validator.isNotNull(href)) {
 			jspWriter.write("<a class=\"text-truncate\" href=\"");
 			jspWriter.write(href);
 			jspWriter.write("\">");
@@ -301,8 +293,6 @@ public class UserCardTag extends BaseCardTag {
 
 		return SKIP_BODY;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:user_card:";
 
 	private String _imageAlt;
 	private String _imageSrc;

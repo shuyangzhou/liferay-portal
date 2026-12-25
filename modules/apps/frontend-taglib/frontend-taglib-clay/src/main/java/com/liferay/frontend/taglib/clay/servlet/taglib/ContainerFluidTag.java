@@ -16,8 +16,6 @@ public class ContainerFluidTag extends ContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		setFluid(true);
 
 		if (Validator.isNull(getSize()) && !isFullWidth()) {
@@ -41,8 +39,6 @@ public class ContainerFluidTag extends ContainerTag {
 
 		_fullWidth = false;
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE = "clay:container-fluid:";
 
 	private boolean _fullWidth;
 

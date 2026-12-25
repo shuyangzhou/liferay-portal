@@ -161,10 +161,6 @@ public class KaleoFormsViewRecordsDisplayContext {
 		return orderByComparator;
 	}
 
-	public DDLRecordSet getDDLRecordSet() {
-		return _ddlRecordSet;
-	}
-
 	public List<DDMFormField> getDDMFormFields() throws PortalException {
 		if (_ddmFormFields != null) {
 			return _ddmFormFields;
@@ -445,18 +441,6 @@ public class KaleoFormsViewRecordsDisplayContext {
 
 	protected String getKeywords() {
 		return ParamUtil.getString(_renderRequest, "keywords");
-	}
-
-	protected boolean hasResults() throws Exception {
-		if (getTotalItems() > 0) {
-			return true;
-		}
-
-		return false;
-	}
-
-	protected boolean isSearch() {
-		return Validator.isNotNull(getKeywords());
 	}
 
 	private SearchContext _getSearchContext(

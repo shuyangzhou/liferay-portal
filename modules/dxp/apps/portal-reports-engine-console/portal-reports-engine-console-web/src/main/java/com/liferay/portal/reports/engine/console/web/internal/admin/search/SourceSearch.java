@@ -15,7 +15,6 @@ import com.liferay.portal.reports.engine.console.util.comparator.SourceCreateDat
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,20 +22,11 @@ import java.util.List;
  */
 public class SourceSearch extends SearchContainer<Source> {
 
-	public static final String EMPTY_RESULTS_MESSAGE = "there-are-no-sources";
-
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("source-name");
-			add("create-date");
-		}
-	};
-
 	public SourceSearch(PortletRequest portletRequest, PortletURL iteratorURL) {
 		super(
-			portletRequest, new SourceDisplayTerms(portletRequest),
-			new SourceSearchTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
+			portletRequest, new SourceDisplayTerms(portletRequest), null,
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL,
+			List.of("source-name", "create-date"), "there-are-no-sources");
 
 		SourceDisplayTerms definitionDisplayTerms =
 			(SourceDisplayTerms)getDisplayTerms();

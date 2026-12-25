@@ -130,7 +130,7 @@ public class OrganizationsDisplayContext {
 				"no-organization-was-found-that-is-a-member-of-this-x",
 				StringUtil.toLowerCase(
 					GroupUtil.getGroupTypeLabel(
-						_groupId, themeDisplay.getLocale())),
+						getGroupId(), themeDisplay.getLocale())),
 				false));
 
 		OrganizationSearchTerms searchTerms =

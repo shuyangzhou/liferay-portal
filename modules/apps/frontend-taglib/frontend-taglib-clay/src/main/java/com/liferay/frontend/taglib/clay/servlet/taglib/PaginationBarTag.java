@@ -31,8 +31,6 @@ public class PaginationBarTag extends BaseContainerTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		setAttributeNamespace(_ATTRIBUTE_NAMESPACE);
-
 		if (getPaginationBarDeltas() == null) {
 			setPaginationBarDeltas(
 				Arrays.asList(
@@ -458,9 +456,6 @@ public class PaginationBarTag extends BaseContainerTag {
 
 		jspWriter.write("</li>");
 	}
-
-	private static final String _ATTRIBUTE_NAMESPACE =
-		"clay:management-toolbar:";
 
 	private Integer _activeDelta;
 	private Integer _activePage;

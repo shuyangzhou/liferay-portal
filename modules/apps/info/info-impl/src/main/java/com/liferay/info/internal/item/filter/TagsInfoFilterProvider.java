@@ -7,15 +7,12 @@ package com.liferay.info.internal.item.filter;
 
 import com.liferay.info.filter.InfoFilterProvider;
 import com.liferay.info.filter.TagsInfoFilter;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -36,23 +33,20 @@ public class TagsInfoFilterProvider
 	}
 
 	private String[][] _getAssetTagNames(Map<String, String[]> values) {
-		Set<String[]> assetTagIds = new HashSet<>();
+		return TransformUtil.transformToArray(
+			values.entrySet(),
+			entry -> {
+				if (!StringUtil.startsWith(
+						entry.getKey(),
+						TagsInfoFilter.FILTER_TYPE_NAME +
+							StringPool.UNDERLINE)) {
 
-		for (Map.Entry<String, String[]> entry : values.entrySet()) {
-			if (!StringUtil.startsWith(
-					entry.getKey(),
-					TagsInfoFilter.FILTER_TYPE_NAME + StringPool.UNDERLINE)) {
+					return null;
+				}
 
-				continue;
-			}
-
-			assetTagIds.add(
-				ArrayUtil.filter(
-					GetterUtil.getStringValues(entry.getValue()),
-					tagName -> Objects.nonNull(tagName)));
-		}
-
-		return assetTagIds.toArray(new String[assetTagIds.size()][]);
+				return GetterUtil.getStringValues(entry.getValue());
+			},
+			String[].class);
 	}
 
 }

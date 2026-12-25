@@ -14,12 +14,6 @@ import jakarta.servlet.ServletContext;
  */
 public class ServletContextUtil {
 
-	public static String getContextPath() {
-		ServletContext servletContext = getServletContext();
-
-		return servletContext.getContextPath();
-	}
-
 	public static ServletContext getServletContext() {
 		return _servletContextSnapshot.get();
 	}

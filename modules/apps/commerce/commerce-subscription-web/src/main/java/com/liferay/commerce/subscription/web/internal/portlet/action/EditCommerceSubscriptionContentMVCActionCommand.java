@@ -10,7 +10,6 @@ import com.liferay.commerce.constants.CommerceActionKeys;
 import com.liferay.commerce.constants.CommerceConstants;
 import com.liferay.commerce.constants.CommerceSubscriptionEntryConstants;
 import com.liferay.commerce.exception.CommerceSubscriptionEntrySubscriptionStatusException;
-import com.liferay.commerce.exception.CommerceSubscriptionTypeException;
 import com.liferay.commerce.exception.NoSuchSubscriptionEntryException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -79,8 +78,7 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 		}
 		catch (Exception exception) {
 			if (exception instanceof
-					CommerceSubscriptionEntrySubscriptionStatusException ||
-				exception instanceof CommerceSubscriptionTypeException) {
+					CommerceSubscriptionEntrySubscriptionStatusException) {
 
 				hideDefaultErrorMessage(actionRequest);
 

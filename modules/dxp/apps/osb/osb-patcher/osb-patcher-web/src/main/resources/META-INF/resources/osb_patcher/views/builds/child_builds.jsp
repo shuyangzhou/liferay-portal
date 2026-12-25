@@ -8,7 +8,7 @@
 <%@ include file="/osb_patcher/views/init.jsp" %>
 
 <%
-PatcherChildBuildsDisplayContext patcherChildBuildsDisplayContext = new PatcherChildBuildsDisplayContext(request, renderRequest, renderResponse);
+PatcherChildBuildsDisplayContext patcherChildBuildsDisplayContext = new PatcherChildBuildsDisplayContext(request, renderResponse);
 
 long patcherBuildId = ParamUtil.getLong(request, "patcherBuildId");
 

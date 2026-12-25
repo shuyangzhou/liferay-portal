@@ -77,11 +77,6 @@ public class FullPageApplicationLayoutTypeController
 	}
 
 	@Override
-	public boolean isBrowsable() {
-		return true;
-	}
-
-	@Override
 	public boolean isFirstPageable() {
 		return true;
 	}

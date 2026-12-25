@@ -133,10 +133,6 @@ public class FragmentCollectionContributorItemSelectorViewDescriptor
 	private List<FragmentCollectionContributor>
 		_getFragmentCollectionContributors(boolean orderByAsc) {
 
-		if (_fragmentCollectionContributorRegistry == null) {
-			return Collections.emptyList();
-		}
-
 		List<FragmentCollectionContributor> fragmentCollectionContributors =
 			_fragmentCollectionContributorRegistry.
 				getFragmentCollectionContributors();

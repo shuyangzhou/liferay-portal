@@ -91,7 +91,6 @@ public class ImportTranslationMVCActionCommand extends BaseMVCActionCommand {
 					_segmentsExperienceLocalService);
 			List<Map<String, String>> failureMessages = new LinkedList<>();
 			List<String> successMessages = new ArrayList<>();
-			String fileName = uploadPortletRequest.getFileName("file");
 
 			_processUploadedFiles(
 				actionRequest, uploadPortletRequest,
@@ -125,8 +124,6 @@ public class ImportTranslationMVCActionCommand extends BaseMVCActionCommand {
 				).setParameter(
 					"classPK", translationRequestHelper.getModelClassPK()
 				).setParameter(
-					"fileName", fileName
-				).setParameter(
 					"groupId", translationRequestHelper.getGroupId()
 				).setParameter(
 					"title", title
@@ -149,7 +146,7 @@ public class ImportTranslationMVCActionCommand extends BaseMVCActionCommand {
 					translationRequestHelper.getModelClassPK(),
 					themeDisplay.getCompanyId(),
 					translationRequestHelper.getGroupId(), failureMessages,
-					fileName, successMessages, title, workflowAction,
+					successMessages, title, workflowAction,
 					_workflowDefinitionLinkLocalService));
 		}
 		catch (Exception exception) {

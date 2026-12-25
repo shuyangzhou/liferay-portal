@@ -36,8 +36,6 @@ import javax.tools.StandardLocation;
 public class BundleJavaFileManager
 	extends ForwardingJavaFileManager<JavaFileManager> {
 
-	public static final String OPT_VERBOSE = "-verbose";
-
 	public BundleJavaFileManager(
 		ClassLoader classLoader, JavaFileManager javaFileManager,
 		List<JavaFileObjectResolver> javaFileObjectResolvers) {

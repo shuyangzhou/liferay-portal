@@ -305,13 +305,11 @@ public class XLIFFTranslationSnapshotProvider
 		InfoItemIdentifier infoItemIdentifier =
 			infoItemReference.getInfoItemIdentifier();
 
-		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
+		if (!(infoItemIdentifier instanceof
+				ClassPKInfoItemIdentifier classPKInfoItemIdentifier)) {
+
 			return 0;
 		}
-
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-			(ClassPKInfoItemIdentifier)
-				infoItemReference.getInfoItemIdentifier();
 
 		if (!Objects.equals(
 				infoItemReference.getClassName(), Layout.class.getName())) {
@@ -734,7 +732,9 @@ public class XLIFFTranslationSnapshotProvider
 		InfoItemIdentifier infoItemIdentifier =
 			infoItemReference.getInfoItemIdentifier();
 
-		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
+		if (!(infoItemIdentifier instanceof
+				ClassPKInfoItemIdentifier classPKInfoItemIdentifier)) {
+
 			return;
 		}
 
@@ -747,10 +747,6 @@ public class XLIFFTranslationSnapshotProvider
 		String className = StringUtil.replace(
 			matcher.group(1), CharPool.UNDERLINE, CharPool.POUND);
 		long classPK = GetterUtil.getLong(matcher.group(2));
-
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-			(ClassPKInfoItemIdentifier)
-				infoItemReference.getInfoItemIdentifier();
 
 		if (Objects.equals(className, infoItemReference.getClassName()) &&
 			Objects.equals(classPK, classPKInfoItemIdentifier.getClassPK())) {

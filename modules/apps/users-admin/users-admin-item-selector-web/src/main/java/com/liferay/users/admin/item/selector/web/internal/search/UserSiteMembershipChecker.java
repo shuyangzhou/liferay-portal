@@ -30,17 +30,7 @@ public class UserSiteMembershipChecker extends EmptyOnClickRowChecker {
 
 	@Override
 	public boolean isChecked(Object object) {
-		User user = null;
-
-		if (object instanceof User) {
-			user = (User)object;
-		}
-		else if (object instanceof Object[]) {
-			user = (User)((Object[])object)[0];
-		}
-		else {
-			throw new IllegalArgumentException(object + " is not a user");
-		}
+		User user = (User)object;
 
 		try {
 			return UserLocalServiceUtil.hasGroupUser(

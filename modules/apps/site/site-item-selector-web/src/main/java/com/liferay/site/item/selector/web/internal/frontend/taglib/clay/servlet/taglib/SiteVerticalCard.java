@@ -5,7 +5,6 @@
 
 package com.liferay.site.item.selector.web.internal.frontend.taglib.clay.servlet.taglib;
 
-import com.liferay.frontend.taglib.clay.servlet.taglib.VerticalCard;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -29,7 +28,7 @@ import java.util.List;
 /**
  * @author Eudaldo Alonso
  */
-public class SiteVerticalCard implements VerticalCard {
+public class SiteVerticalCard {
 
 	public SiteVerticalCard(
 		Group group, LiferayPortletRequest liferayPortletRequest) {
@@ -46,27 +45,14 @@ public class SiteVerticalCard implements VerticalCard {
 			WebKeys.THEME_DISPLAY);
 	}
 
-	@Override
-	public String getElementClasses() {
-		return "card-interactive card-interactive-secondary";
-	}
-
-	@Override
 	public String getHref() {
 		return _groupURLProvider.getGroupURL(_group, _liferayPortletRequest);
 	}
 
-	@Override
-	public String getIcon() {
-		return "sites";
-	}
-
-	@Override
 	public String getImageSrc() {
 		return _group.getLogoURL(_themeDisplay, false);
 	}
 
-	@Override
 	public String getSubtitle() {
 		if (_group.isCompany()) {
 			return StringPool.DASH;
@@ -90,7 +76,6 @@ public class SiteVerticalCard implements VerticalCard {
 			_httpServletRequest, "x-child-sites", childSites.size());
 	}
 
-	@Override
 	public String getTitle() {
 		try {
 			return HtmlUtil.escape(
@@ -103,11 +88,6 @@ public class SiteVerticalCard implements VerticalCard {
 		}
 
 		return HtmlUtil.escape(_group.getName(_themeDisplay.getLocale()));
-	}
-
-	@Override
-	public boolean isSelectable() {
-		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

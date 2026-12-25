@@ -32,8 +32,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Future;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.HttpHeaders;
@@ -214,11 +212,6 @@ public class TikaRawMetadataProcessor implements RawMetadataProcessor {
 
 		@Override
 		public Metadata call() throws ProcessException {
-			Logger logger = Logger.getLogger(
-				"org.apache.tika.parsers.PDFParser");
-
-			logger.setLevel(Level.SEVERE);
-
 			try (InputStream inputStream = new FileInputStream(_file)) {
 				return _extractMetadata(inputStream, _parser);
 			}

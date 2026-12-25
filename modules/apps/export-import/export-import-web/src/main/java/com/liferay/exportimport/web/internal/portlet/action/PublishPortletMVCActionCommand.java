@@ -64,7 +64,7 @@ public class PublishPortletMVCActionCommand extends BaseMVCActionCommand {
 			return;
 		}
 
-		actionRequest = ActionUtil.getWrappedActionRequest(actionRequest, null);
+		actionRequest = ActionUtil.getWrappedActionRequest(actionRequest);
 
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 

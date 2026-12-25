@@ -146,68 +146,6 @@ public class MBMailUtil {
 		return definitionTerms;
 	}
 
-	public static Map<String, String> getEmailFromDefinitionTerms(
-		PortletRequest portletRequest) {
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		return LinkedHashMapBuilder.put(
-			"[$COMPANY_ID$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-company-id-associated-with-the-message-board")
-		).put(
-			"[$COMPANY_MX$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-company-mx-associated-with-the-message-board")
-		).put(
-			"[$COMPANY_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-company-name-associated-with-the-message-board")
-		).put(
-			"[$MAILING_LIST_ADDRESS$]",
-			() -> {
-				MailService mailService = _mailServiceSnapshot.get();
-
-				if ((mailService == null) ||
-					!mailService.isPOPServerNotificationsEnabled(
-						themeDisplay.getCompanyId())) {
-
-					return null;
-				}
-
-				return LanguageUtil.get(
-					themeDisplay.getLocale(),
-					"the-email-address-of-the-mailing-list");
-			}
-		).put(
-			"[$MESSAGE_USER_ADDRESS$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-email-address-of-the-user-who-added-the-message")
-		).put(
-			"[$MESSAGE_USER_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(), "the-user-who-added-the-message")
-		).put(
-			"[$PORTLET_NAME$]",
-			() -> {
-				PortletDisplay portletDisplay =
-					themeDisplay.getPortletDisplay();
-
-				return HtmlUtil.escape(portletDisplay.getTitle());
-			}
-		).put(
-			"[$SITE_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-site-name-associated-with-the-message-board")
-		).build();
-	}
-
 	private static final Snapshot<MailService> _mailServiceSnapshot =
 		new Snapshot<>(MBMailUtil.class, MailService.class);
 

@@ -211,11 +211,6 @@ public class WikiPageImpl extends WikiPageBaseImpl {
 			return _attachmentsFolderId;
 		}
 
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-
 		Repository repository =
 			PortletFileRepositoryUtil.fetchPortletRepository(
 				getGroupId(), WikiConstants.SERVICE_NAME);

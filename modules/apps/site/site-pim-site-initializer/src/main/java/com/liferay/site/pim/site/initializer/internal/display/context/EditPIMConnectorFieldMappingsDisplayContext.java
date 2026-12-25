@@ -16,6 +16,7 @@ import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -94,12 +95,9 @@ public class EditPIMConnectorFieldMappingsDisplayContext {
 					return null;
 				}
 
-				List<String> additionalPIMFieldMappingTypes =
+				return JSONFactoryUtil.createJSONArray(
 					pimConnectorChannelField.
-						getAdditionalPIMFieldMappingTypes();
-
-				return JSONUtil.putAll(
-					additionalPIMFieldMappingTypes.toArray());
+						getAdditionalPIMFieldMappingTypes());
 			}
 		).put(
 			"channelFieldLabel",

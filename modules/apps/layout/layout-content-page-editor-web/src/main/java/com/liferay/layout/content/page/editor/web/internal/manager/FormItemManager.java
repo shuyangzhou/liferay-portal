@@ -93,10 +93,9 @@ public class FormItemManager {
 		_addFormStepLayoutStructureItems(
 			addedFragmentEntryLinks, formStepContainerStyledLayoutStructureItem,
 			httpServletRequest, httpServletResponse,
-			layoutStructure.getLayoutStructureItem(childrenItemIds.getLast()),
-			layout, layoutStructure, layoutStructureItemChanges,
-			numberOfSteps - childrenItemIds.size(), segmentsExperienceId,
-			serviceContext);
+			lastFormStepLayoutStructureItem, layout, layoutStructure,
+			layoutStructureItemChanges, numberOfSteps - childrenItemIds.size(),
+			segmentsExperienceId, serviceContext);
 
 		childrenItemIds =
 			formStepContainerStyledLayoutStructureItem.getChildrenItemIds();

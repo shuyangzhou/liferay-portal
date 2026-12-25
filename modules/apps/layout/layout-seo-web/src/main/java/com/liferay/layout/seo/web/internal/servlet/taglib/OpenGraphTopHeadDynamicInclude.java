@@ -27,7 +27,6 @@ import com.liferay.layout.seo.web.internal.configuration.LayoutSEODynamicRenderi
 import com.liferay.layout.seo.web.internal.util.OpenGraphImageProvider;
 import com.liferay.layout.seo.web.internal.util.TitleProviderUtil;
 import com.liferay.layout.utility.page.kernel.LayoutUtilityPageEntryTypeUtil;
-import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -246,7 +245,8 @@ public class OpenGraphTopHeadDynamicInclude extends BaseDynamicInclude {
 						themeDisplay.getLocale());
 				}
 				else {
-					title = _getTitle(httpServletRequest);
+					title = TitleProviderUtil.getTitle(
+						httpServletRequest, _layoutSEOLinkManager);
 				}
 			}
 
@@ -441,16 +441,6 @@ public class OpenGraphTopHeadDynamicInclude extends BaseDynamicInclude {
 			"<meta ", attributeName, "=\"",
 			HtmlUtil.escapeAttribute(attributeValue), "\" content=\"",
 			HtmlUtil.escapeAttribute(content), "\">");
-	}
-
-	private String _getTitle(HttpServletRequest httpServletRequest) {
-		try {
-			return TitleProviderUtil.getTitle(
-				httpServletRequest, _layoutSEOLinkManager);
-		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
-		}
 	}
 
 	@Reference

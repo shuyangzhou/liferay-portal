@@ -986,13 +986,7 @@ public class LayoutLocalServiceWrapper
 			return null;
 		}
 
-		Layout layout = fetchLayout(friendlyURLEntry.getClassPK());
-
-		if (layout != null) {
-			return layout;
-		}
-
-		return null;
+		return fetchLayout(friendlyURLEntry.getClassPK());
 	}
 
 	private FragmentEntryLink _fetchTargetLayoutFragmentEntryLink(
@@ -1295,13 +1289,6 @@ public class LayoutLocalServiceWrapper
 		}
 
 		if (targetLayout.isDraftLayout()) {
-			UnicodeProperties typeSettingsUnicodeProperties =
-				UnicodePropertiesBuilder.create(
-					true
-				).fastLoad(
-					sourceLayout.getTypeSettings()
-				).build();
-
 			return UnicodePropertiesBuilder.create(
 				true
 			).fastLoad(
@@ -1309,14 +1296,6 @@ public class LayoutLocalServiceWrapper
 			).setProperty(
 				LayoutTypeSettingsConstants.KEY_PUBLISHED,
 				Boolean.FALSE.toString()
-			).setProperty(
-				"query-string",
-				typeSettingsUnicodeProperties.getProperty("query-string")
-			).setProperty(
-				"target", typeSettingsUnicodeProperties.getProperty("target")
-			).setProperty(
-				"targetType",
-				typeSettingsUnicodeProperties.getProperty("targetType")
 			).buildString();
 		}
 

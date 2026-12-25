@@ -261,12 +261,6 @@ public class SiteMySitesDisplayContext {
 		return _tabs1;
 	}
 
-	public int getTotalItems() {
-		GroupSearch groupSearch = getGroupSearchContainer();
-
-		return groupSearch.getTotal();
-	}
-
 	private String _displayStyle;
 	private Map<Long, Integer> _groupOrganizationsCounts;
 	private GroupSearch _groupSearch;

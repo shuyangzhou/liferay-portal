@@ -14,7 +14,6 @@ import com.liferay.info.item.provider.InfoItemCategorizationProvider;
 import com.liferay.info.item.provider.InfoItemScopeProvider;
 import com.liferay.layout.util.structure.FormStyledLayoutStructureItem;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -45,7 +44,7 @@ public class TagsInputFragmentRenderer extends BaseInputFragmentRenderer {
 
 	@Override
 	public String getLabel(Locale locale) {
-		return _language.get(locale, "tags");
+		return language.get(locale, "tags");
 	}
 
 	@Override
@@ -135,8 +134,5 @@ public class TagsInputFragmentRenderer extends BaseInputFragmentRenderer {
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Reference
-	private Language _language;
 
 }

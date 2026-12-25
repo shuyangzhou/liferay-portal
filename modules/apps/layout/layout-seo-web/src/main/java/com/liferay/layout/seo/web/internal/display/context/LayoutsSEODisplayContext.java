@@ -41,7 +41,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
@@ -497,10 +496,6 @@ public class LayoutsSEODisplayContext {
 		).put(
 			"titleSuffix", getPageTitleSuffix()
 		).build();
-	}
-
-	public Group getSelGroup() {
-		return _groupDisplayContextHelper.getSelGroup();
 	}
 
 	public Layout getSelLayout() {

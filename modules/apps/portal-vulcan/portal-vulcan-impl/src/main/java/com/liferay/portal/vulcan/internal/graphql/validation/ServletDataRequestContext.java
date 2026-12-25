@@ -28,8 +28,20 @@ public class ServletDataRequestContext implements GraphQLRequestContext {
 		_servletData = servletData;
 
 		_namespace = _getNamespace(servletData);
-		_resourceClass = _getResourceClass(method, mutation, servletData);
-		_resourceMethod = _getResourceMethod(method, mutation, servletData);
+
+		ObjectValuePair<Class<?>, String> resourceMethodObjectValuePair =
+			_getResourceMethodObjectValuePair(method, mutation, servletData);
+
+		if (resourceMethodObjectValuePair == null) {
+			_resourceClass = null;
+			_resourceMethod = null;
+		}
+		else {
+			_resourceClass = resourceMethodObjectValuePair.getKey();
+
+			_resourceMethod = _getResourceMethod(
+				_resourceClass, resourceMethodObjectValuePair.getValue());
+		}
 	}
 
 	@Override
@@ -65,10 +77,6 @@ public class ServletDataRequestContext implements GraphQLRequestContext {
 	private String _getMethodName(Method method) {
 		Class<?> declaringClass = method.getDeclaringClass();
 
-		if (declaringClass == null) {
-			return method.getName();
-		}
-
 		GraphQLTypeExtension graphQLTypeExtension =
 			declaringClass.getAnnotation(GraphQLTypeExtension.class);
 
@@ -92,51 +100,27 @@ public class ServletDataRequestContext implements GraphQLRequestContext {
 			servletData.getGraphQLNamespace());
 	}
 
-	private Class<?> _getResourceClass(
-		Method method, boolean mutation, ServletData servletData) {
-
-		if (servletData == null) {
-			return null;
-		}
-
-		ObjectValuePair<Class<?>, String> resourceMethodObjectValuePair =
-			servletData.getResourceMethodObjectValuePair(
-				_getMethodName(method), mutation);
-
-		if (resourceMethodObjectValuePair == null) {
-			return null;
-		}
-
-		return resourceMethodObjectValuePair.getKey();
-	}
-
 	private Method _getResourceMethod(
-		Method method, boolean mutation, ServletData servletData) {
-
-		if (servletData == null) {
-			return null;
-		}
-
-		ObjectValuePair<Class<?>, String> resourceMethodObjectValuePair =
-			servletData.getResourceMethodObjectValuePair(
-				_getMethodName(method), mutation);
-
-		if (resourceMethodObjectValuePair == null) {
-			return null;
-		}
-
-		Class<?> resourceClass = resourceMethodObjectValuePair.getKey();
+		Class<?> resourceClass, String resourceMethodName) {
 
 		for (Method resourceMethod : resourceClass.getMethods()) {
-			if (Objects.equals(
-					resourceMethod.getName(),
-					resourceMethodObjectValuePair.getValue())) {
-
+			if (Objects.equals(resourceMethod.getName(), resourceMethodName)) {
 				return resourceMethod;
 			}
 		}
 
 		return null;
+	}
+
+	private ObjectValuePair<Class<?>, String> _getResourceMethodObjectValuePair(
+		Method method, boolean mutation, ServletData servletData) {
+
+		if (servletData == null) {
+			return null;
+		}
+
+		return servletData.getResourceMethodObjectValuePair(
+			_getMethodName(method), mutation);
 	}
 
 	private final long _companyId;

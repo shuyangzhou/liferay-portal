@@ -6,7 +6,6 @@
 package com.liferay.site.admin.web.internal.display.context;
 
 import com.liferay.item.selector.ItemSelector;
-import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.model.Role;
@@ -67,8 +66,6 @@ public class MenuAccessConfigurationDisplayContext {
 	}
 
 	public String getRoleItemSelectorURL() throws Exception {
-		List<ItemSelectorCriterion> itemSelectorCriteria = new ArrayList<>();
-
 		RegularRoleItemSelectorCriterion regularRoleItemSelectorCriterion =
 			new RegularRoleItemSelectorCriterion();
 
@@ -104,8 +101,6 @@ public class MenuAccessConfigurationDisplayContext {
 				RoleConstants.OWNER
 			});
 
-		itemSelectorCriteria.add(regularRoleItemSelectorCriterion);
-
 		SiteRoleItemSelectorCriterion siteRoleItemSelectorCriterion =
 			new SiteRoleItemSelectorCriterion();
 
@@ -117,13 +112,11 @@ public class MenuAccessConfigurationDisplayContext {
 				RoleConstants.SITE_ADMINISTRATOR, RoleConstants.SITE_OWNER
 			});
 
-		itemSelectorCriteria.add(siteRoleItemSelectorCriterion);
-
 		return PortletURLBuilder.create(
 			_itemSelector.getItemSelectorURL(
 				RequestBackedPortletURLFactoryUtil.create(_httpServletRequest),
-				getEventName(),
-				itemSelectorCriteria.toArray(new ItemSelectorCriterion[0]))
+				getEventName(), regularRoleItemSelectorCriterion,
+				siteRoleItemSelectorCriterion)
 		).buildString();
 	}
 

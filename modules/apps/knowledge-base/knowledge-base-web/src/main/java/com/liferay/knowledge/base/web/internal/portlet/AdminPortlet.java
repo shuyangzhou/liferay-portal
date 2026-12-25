@@ -13,23 +13,19 @@ import com.liferay.knowledge.base.exception.KBArticleImportException;
 import com.liferay.knowledge.base.exception.KBTemplateContentException;
 import com.liferay.knowledge.base.exception.KBTemplateTitleException;
 import com.liferay.knowledge.base.exception.NoSuchArticleException;
-import com.liferay.knowledge.base.exception.NoSuchCommentException;
 import com.liferay.knowledge.base.exception.NoSuchFolderException;
 import com.liferay.knowledge.base.exception.NoSuchTemplateException;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.model.KBTemplate;
 import com.liferay.knowledge.base.web.internal.constants.KBWebKeys;
-import com.liferay.portal.kernel.exception.NoSuchSubscriptionException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.trash.TrashHelper;
 import com.liferay.trash.util.TrashWebKeys;
 
 import jakarta.portlet.Portlet;
@@ -96,7 +92,7 @@ public class AdminPortlet extends BaseKBPortlet {
 
 		if (resourceID.equals("infoPanel")) {
 			HttpServletRequest httpServletRequest =
-				_portal.getHttpServletRequest(resourceRequest);
+				portal.getHttpServletRequest(resourceRequest);
 
 			try {
 				resourceRequest.setAttribute(
@@ -106,7 +102,7 @@ public class AdminPortlet extends BaseKBPortlet {
 					KBWebKeys.KNOWLEDGE_BASE_KB_FOLDERS,
 					_getKBFolders(httpServletRequest));
 				resourceRequest.setAttribute(
-					TrashWebKeys.TRASH_HELPER, _trashHelper);
+					TrashWebKeys.TRASH_HELPER, trashHelper);
 
 				PortletSession portletSession =
 					resourceRequest.getPortletSession();
@@ -136,15 +132,7 @@ public class AdminPortlet extends BaseKBPortlet {
 		throws IOException, PortletException {
 
 		if (SessionErrors.contains(
-				renderRequest, NoSuchArticleException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchCommentException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchSubscriptionException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchTemplateException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, PrincipalException.getNestedClasses())) {
+				renderRequest, NoSuchTemplateException.class.getName())) {
 
 			include("/admin/common/error.jsp", renderRequest, renderResponse);
 		}
@@ -161,7 +149,7 @@ public class AdminPortlet extends BaseKBPortlet {
 		try {
 			KBArticle kbArticle = null;
 
-			long kbArticleClassNameId = _portal.getClassNameId(
+			long kbArticleClassNameId = portal.getClassNameId(
 				KBArticleConstants.getClassName());
 
 			long resourceClassNameId = ParamUtil.getLong(
@@ -187,7 +175,7 @@ public class AdminPortlet extends BaseKBPortlet {
 			KBArticle parentKBArticle = null;
 			KBFolder parentKBFolder = null;
 
-			long kbFolderClassNameId = _portal.getClassNameId(
+			long kbFolderClassNameId = portal.getClassNameId(
 				KBFolderConstants.getClassName());
 
 			long parentResourceClassNameId = ParamUtil.getLong(
@@ -293,15 +281,9 @@ public class AdminPortlet extends BaseKBPortlet {
 		return kbFolders;
 	}
 
-	@Reference
-	private Portal _portal;
-
 	@Reference(
 		target = "(&(release.bundle.symbolic.name=com.liferay.knowledge.base.web)(&(release.schema.version>=1.2.0)(!(release.schema.version>=2.0.0))))"
 	)
 	private Release _release;
-
-	@Reference
-	private TrashHelper _trashHelper;
 
 }

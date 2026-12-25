@@ -52,21 +52,6 @@ public class SitesDirectoryDisplayContext {
 					WebKeys.THEME_DISPLAY));
 	}
 
-	public List<Group> getBranchGroups() {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		Group group = themeDisplay.getScopeGroup();
-
-		return new ArrayList<Group>() {
-			{
-				add(group);
-				addAll(group.getAncestors());
-			}
-		};
-	}
-
 	public String getDisplayStyle() {
 		if (_displayStyle != null) {
 			return _displayStyle;
@@ -80,27 +65,23 @@ public class SitesDirectoryDisplayContext {
 	}
 
 	public Group getRootGroup() {
-		Group rootGroup = null;
+		List<Group> branchGroups = _getBranchGroups();
 
-		List<Group> branchGroups = getBranchGroups();
-
-		if (Objects.equals(getSites(), _SITES_CHILDREN) &&
-			!branchGroups.isEmpty()) {
-
-			rootGroup = branchGroups.get(0);
+		if (Objects.equals(getSites(), _SITES_CHILDREN)) {
+			return branchGroups.get(0);
 		}
 		else if (Objects.equals(getSites(), _SITES_SIBLINGS) &&
 				 (branchGroups.size() > 1)) {
 
-			rootGroup = branchGroups.get(1);
+			return branchGroups.get(1);
 		}
 		else if (Objects.equals(getSites(), _SITES_PARENT_LEVEL) &&
 				 (branchGroups.size() > 2)) {
 
-			rootGroup = branchGroups.get(2);
+			return branchGroups.get(2);
 		}
 
-		return rootGroup;
+		return null;
 	}
 
 	public SearchContainer<Group> getSearchContainer() {
@@ -173,13 +154,12 @@ public class SitesDirectoryDisplayContext {
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		List<Group> branchGroups = getBranchGroups();
+		List<Group> branchGroups = _getBranchGroups();
 
 		Group group = themeDisplay.getScopeGroup();
 
 		if (Objects.equals(getSites(), _SITES_TOP_LEVEL) ||
-			(Objects.equals(getSites(), _SITES_CHILDREN) &&
-			 !branchGroups.isEmpty()) ||
+			Objects.equals(getSites(), _SITES_CHILDREN) ||
 			(Objects.equals(getSites(), _SITES_SIBLINGS) &&
 			 (branchGroups.size() > 1)) ||
 			(Objects.equals(getSites(), _SITES_SIBLINGS) && group.isRoot()) ||
@@ -194,6 +174,25 @@ public class SitesDirectoryDisplayContext {
 		return true;
 	}
 
+	private List<Group> _getBranchGroups() {
+		if (_branchGroups != null) {
+			return _branchGroups;
+		}
+
+		_branchGroups = new ArrayList<>();
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)_httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		Group group = themeDisplay.getScopeGroup();
+
+		_branchGroups.add(group);
+		_branchGroups.addAll(group.getAncestors());
+
+		return _branchGroups;
+	}
+
 	private static final String _SITES_CHILDREN = "children";
 
 	private static final String _SITES_PARENT_LEVEL = "parent-level";
@@ -202,6 +201,7 @@ public class SitesDirectoryDisplayContext {
 
 	private static final String _SITES_TOP_LEVEL = "top-level";
 
+	private List<Group> _branchGroups;
 	private String _displayStyle;
 	private final HttpServletRequest _httpServletRequest;
 	private final PortletRequest _portletRequest;

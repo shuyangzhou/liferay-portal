@@ -258,13 +258,15 @@ public class TaxonomyCategoryDTOConverter
 						assetCategory.getCategoryId()));
 				setParentTaxonomyCategory(
 					() -> {
-						if (assetCategory.getParentCategory() == null) {
+						AssetCategory parentAssetCategory =
+							assetCategory.getParentCategory();
+
+						if (parentAssetCategory == null) {
 							return null;
 						}
 
 						return _toParentTaxonomyCategory(
-							assetCategory.getParentCategory(),
-							dtoConverterContext);
+							parentAssetCategory, dtoConverterContext);
 					});
 				setParentTaxonomyVocabulary(
 					() -> {

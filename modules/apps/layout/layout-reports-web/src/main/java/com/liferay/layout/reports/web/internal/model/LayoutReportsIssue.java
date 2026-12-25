@@ -5,7 +5,6 @@
 
 package com.liferay.layout.reports.web.internal.model;
 
-import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -51,20 +50,6 @@ public class LayoutReportsIssue {
 		_total = total;
 	}
 
-	@Override
-	public boolean equals(Object object) {
-		LayoutReportsIssue layoutReportsIssue = (LayoutReportsIssue)object;
-
-		if (Objects.equals(layoutReportsIssue._details, _details) &&
-			Objects.equals(layoutReportsIssue._key, _key) &&
-			(layoutReportsIssue._total == _total)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	public List<Detail> getDetails() {
 		return _details;
 	}
@@ -75,13 +60,6 @@ public class LayoutReportsIssue {
 
 	public long getTotal() {
 		return _total;
-	}
-
-	@Override
-	public int hashCode() {
-		int hashCode = HashUtil.hash(0, _key);
-
-		return HashUtil.hash(hashCode, _total);
 	}
 
 	public JSONObject toJSONObject(
@@ -158,30 +136,12 @@ public class LayoutReportsIssue {
 			_total = _calculateTotal();
 		}
 
-		@Override
-		public boolean equals(Object object) {
-			Detail detail = (Detail)object;
-
-			if ((detail._key == _key) && (detail._total == _total)) {
-				return true;
-			}
-
-			return false;
-		}
-
 		public Key getKey() {
 			return _key;
 		}
 
 		public long getTotal() {
 			return _total;
-		}
-
-		@Override
-		public int hashCode() {
-			int hashCode = HashUtil.hash(0, _key);
-
-			return HashUtil.hash(hashCode, _total);
 		}
 
 		public JSONObject toJSONObject(

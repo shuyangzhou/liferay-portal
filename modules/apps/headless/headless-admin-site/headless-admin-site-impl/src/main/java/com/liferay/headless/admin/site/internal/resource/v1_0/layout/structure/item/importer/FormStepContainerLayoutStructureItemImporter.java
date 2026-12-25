@@ -49,10 +49,6 @@ public class FormStepContainerLayoutStructureItemImporter
 				(FormStepContainerPageElementDefinition)
 					pageElement.getPageElementDefinition();
 
-		if (formStepContainerPageElementDefinition == null) {
-			return formStepContainerStyledLayoutStructureItem;
-		}
-
 		JSONObject backgroundImageValueJSONObject =
 			ImageValueUtil.toBackgroundImageValueJSONObject(
 				formStepContainerPageElementDefinition.

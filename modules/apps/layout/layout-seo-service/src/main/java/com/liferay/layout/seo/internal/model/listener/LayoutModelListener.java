@@ -5,7 +5,6 @@
 
 package com.liferay.layout.seo.internal.model.listener;
 
-import com.liferay.layout.seo.exception.NoSuchEntryException;
 import com.liferay.layout.seo.model.LayoutSEOEntry;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
 import com.liferay.portal.kernel.exception.ModelListenerException;
@@ -24,20 +23,13 @@ public class LayoutModelListener extends BaseModelListener<Layout> {
 
 	@Override
 	public void onBeforeRemove(Layout layout) throws ModelListenerException {
-		try {
-			LayoutSEOEntry layoutSEOEntry =
-				_layoutSEOEntryLocalService.fetchLayoutSEOEntry(
-					layout.getGroupId(), layout.isPrivateLayout(),
-					layout.getLayoutId());
+		LayoutSEOEntry layoutSEOEntry =
+			_layoutSEOEntryLocalService.fetchLayoutSEOEntry(
+				layout.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId());
 
-			if (layoutSEOEntry != null) {
-				_layoutSEOEntryLocalService.deleteLayoutSEOEntry(
-					layout.getGroupId(), layout.isPrivateLayout(),
-					layout.getLayoutId());
-			}
-		}
-		catch (NoSuchEntryException noSuchEntryException) {
-			throw new ModelListenerException(noSuchEntryException);
+		if (layoutSEOEntry != null) {
+			_layoutSEOEntryLocalService.deleteLayoutSEOEntry(layoutSEOEntry);
 		}
 	}
 
