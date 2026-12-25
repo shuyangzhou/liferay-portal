@@ -703,6 +703,39 @@ public class FIPSModeValidatorTest {
 	}
 
 	@Test
+	public void testValidateObjectEncryptionAlgorithm() {
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, "AES");
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, "aes");
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, (Object)null);
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, StringPool.BLANK);
+
+		_assertSecurityException(
+			StringBundler.concat(
+				"FIPS mode requires the property \"",
+				PropsKeys.OBJECT_ENCRYPTION_ALGORITHM,
+				"\" to be \"AES\" and encrypted object field values to be ",
+				"reencrypted with AES"),
+			"_validateObjectEncryptionAlgorithm", new Class<?>[] {String.class},
+			"AES/ECB/PKCS5Padding");
+		_assertSecurityException(
+			StringBundler.concat(
+				"FIPS mode requires the property \"",
+				PropsKeys.OBJECT_ENCRYPTION_ALGORITHM,
+				"\" to be \"AES\" and encrypted object field values to be ",
+				"reencrypted with AES"),
+			"_validateObjectEncryptionAlgorithm", new Class<?>[] {String.class},
+			"Blowfish");
+	}
+
+	@Test
 	public void testValidatePassword() {
 		String password = RandomTestUtil.randomString(13);
 
@@ -736,32 +769,23 @@ public class FIPSModeValidatorTest {
 
 	@Test
 	public void testValidatePasswordsEncryptionAlgorithm() {
-		ReflectionTestUtil.invoke(
-			FIPSModeValidator.class, "_validatePasswordsEncryptionAlgorithm",
-			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256/256/1300000");
+		FIPSModeValidator.validatePasswordsEncryptionAlgorithm(
+			"PBKDF2WithHmacSHA256/256/1300000");
 
-		_assertSecurityException(
-			"is not allowed in FIPS mode",
-			"_validatePasswordsEncryptionAlgorithm",
-			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA1/160/1300000");
-		_assertSecurityException(
-			"is not allowed in FIPS mode",
-			"_validatePasswordsEncryptionAlgorithm",
-			new Class<?>[] {String.class}, "bcrypt/10");
-		_assertSecurityException(
-			"iteration count", "_validatePasswordsEncryptionAlgorithm",
-			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256/256/600000");
-		_assertSecurityException(
-			"must include the output length and iteration count",
-			"_validatePasswordsEncryptionAlgorithm",
-			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256");
-		_assertSecurityException(
-			"must include the output length and iteration count",
-			"_validatePasswordsEncryptionAlgorithm",
-			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256/1300000");
-		_assertSecurityException(
-			"output length", "_validatePasswordsEncryptionAlgorithm",
-			new Class<?>[] {String.class}, "PBKDF2WithHmacSHA256/64/1300000");
+		_assertValidatePasswordsEncryptionAlgorithm(
+			"PBKDF2WithHmacSHA1/160/1300000", "is not allowed in FIPS mode");
+		_assertValidatePasswordsEncryptionAlgorithm(
+			"PBKDF2WithHmacSHA256",
+			"must include the output length and iteration count");
+		_assertValidatePasswordsEncryptionAlgorithm(
+			"PBKDF2WithHmacSHA256/1300000",
+			"must include the output length and iteration count");
+		_assertValidatePasswordsEncryptionAlgorithm(
+			"PBKDF2WithHmacSHA256/256/600000", "iteration count");
+		_assertValidatePasswordsEncryptionAlgorithm(
+			"PBKDF2WithHmacSHA256/64/1300000", "output length");
+		_assertValidatePasswordsEncryptionAlgorithm(
+			"bcrypt/10", "is not allowed in FIPS mode");
 	}
 
 	@Test
@@ -882,6 +906,22 @@ public class FIPSModeValidatorTest {
 							"FIPS mode requires the property \"" +
 								PropsKeys.DEFAULT_ADMIN_PASSWORD +
 									"\" to be at least 14 bytes")),
+					_getPortalPropertiesValidationErrorMessages());
+			}
+
+			try (SafeCloseable safeCloseable7 =
+					PropsValuesTestUtil.swapWithSafeCloseable(
+						"OBJECT_ENCRYPTION_ALGORITHM", "Blowfish")) {
+
+				Assert.assertEquals(
+					Arrays.asList(
+						_getValidationErrorMessage(
+							"Encryption Algorithms",
+							StringBundler.concat(
+								"FIPS mode requires the property \"",
+								PropsKeys.OBJECT_ENCRYPTION_ALGORITHM,
+								"\" to be \"AES\" and encrypted object field ",
+								"values to be reencrypted with AES"))),
 					_getPortalPropertiesValidationErrorMessages());
 			}
 
@@ -1187,6 +1227,15 @@ public class FIPSModeValidatorTest {
 			() -> ReflectionTestUtil.invoke(
 				FIPSModeValidator.class, methodName, parameterTypes,
 				parameterValues));
+	}
+
+	private void _assertValidatePasswordsEncryptionAlgorithm(
+		String algorithm, String expectedMessage) {
+
+		FIPSModeTestUtil.assertSecurityException(
+			expectedMessage,
+			() -> FIPSModeValidator.validatePasswordsEncryptionAlgorithm(
+				algorithm));
 	}
 
 	private void _assertValidationErrorMessage(

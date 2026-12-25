@@ -53,7 +53,7 @@ function confirm_teardown {
 
 	echo "This will destroy the ${cluster_type} cluster and the Liferay platform."
 	echo ""
-	echo "Every environment and overlay bucket blocks the teardown until its \"deletionProtection\" is set to false and synced. Do that before continuing."
+	echo "The teardown deletes the data of every environment and overlay bucket, including backups. It stops before changing anything if any of them still has \"retainData\" or \"database.deletionProtection\" set to true."
 	echo ""
 
 	if ! is_confirmed "continue"
@@ -201,6 +201,8 @@ function tear_down {
 	then
 		_connect_to_cluster "$(get_cluster_name "${cluster_terraform_stack}" "${configuration_json_file}")" "${cluster_terraform_stack}"
 
+		_check_teardown_ready
+
 		_uninstall_liferay_platform_base_config_chart
 
 		_delete_persistent_volumes
@@ -225,6 +227,48 @@ function tear_down {
 	run_terraform "${cloud}" "${cluster_terraform_stack}" destroy
 
 	echo "Kubernetes cluster teardown complete."
+}
+
+function _check_teardown_ready {
+	if [[ -z $(kubectl get customresourcedefinitions liferayinfrastructures.liferay.com --ignore-not-found --output name) ]]
+	then
+		return
+	fi
+
+	local objects_json
+
+	objects_json=$(
+		kubectl \
+			get \
+			liferayinfrastructures.liferay.com,liferayoverlays.liferay.com \
+			--all-namespaces \
+			--output json)
+
+	local kept_data_objects
+
+	kept_data_objects=$(jq --raw-output '.items[] | select(.spec.retainData != false or .spec.database.deletionProtection == true) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"' <<< "${objects_json}")
+
+	if [[ -n ${kept_data_objects} ]]
+	then
+		echo "The teardown stopped because these objects would keep or protect their data:" >&2
+		echo "${kept_data_objects}" >&2
+		echo "Set \"retainData\" and \"database.deletionProtection\" to false on each, sync, then run this script again." >&2
+
+		exit 1
+	fi
+
+	local unsynced_objects
+
+	unsynced_objects=$(jq --raw-output '.items[] | select(((.status.conditions // []) | map(select(.type == "Synced"))[0].observedGeneration // 0) < .metadata.generation) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"' <<< "${objects_json}")
+
+	if [[ -n ${unsynced_objects} ]]
+	then
+		echo "The teardown stopped because these objects have not applied their latest settings yet:" >&2
+		echo "${unsynced_objects}" >&2
+		echo "Wait for Crossplane to sync each, then run this script again." >&2
+
+		exit 1
+	fi
 }
 
 function _connect_to_cluster {

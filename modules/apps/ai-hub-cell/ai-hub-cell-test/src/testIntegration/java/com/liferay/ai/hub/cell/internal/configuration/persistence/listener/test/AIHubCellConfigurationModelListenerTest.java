@@ -40,7 +40,6 @@ import com.liferay.portal.kernel.util.TreeMapBuilder;
 import com.liferay.portal.security.service.access.policy.model.SAPEntry;
 import com.liferay.portal.security.service.access.policy.service.SAPEntryLocalService;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -115,7 +114,7 @@ public class AIHubCellConfigurationModelListenerTest {
 				null, 0, null, RandomTestUtil.randomString(), null,
 				Arrays.asList(), false,
 				Arrays.asList(
-					"Liferay.Headless.Delivery.everything.read",
+					"Liferay.Headless.Admin.Workflow.everything.read",
 					"Liferay.Portal.Search.REST.everything.read"),
 				false, new ServiceContext());
 
@@ -158,13 +157,15 @@ public class AIHubCellConfigurationModelListenerTest {
 				"Liferay.Headless.Admin.Fragment.everything",
 				"Liferay.Headless.Admin.Taxonomy.everything.read",
 				"Liferay.Headless.Admin.User.everything.read",
+				"Liferay.Headless.Asset.Library.everything.read",
 				"Liferay.Headless.Batch.Engine.everything",
 				"Liferay.Headless.CMP.everything.read",
+				"Liferay.Headless.Delivery.everything.read",
 				"Liferay.Object.Admin.REST.everything.read",
 				"Liferay.Portal.Search.REST.everything.read",
 				"cmpprojectlink.everything"));
 
-		scopeAliasesList.add("Liferay.Headless.Delivery.everything.read");
+		scopeAliasesList.add("Liferay.Headless.Admin.Workflow.everything.read");
 
 		_assertScopeAliases(scopeAliasesList, oAuth2Application);
 
@@ -188,9 +189,7 @@ public class AIHubCellConfigurationModelListenerTest {
 			oAuth2Application.getOAuth2ApplicationScopeAliasesId());
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-63311"), @FeatureFlag("LPD-65213")}
-	)
+	@FeatureFlag("LPD-65213")
 	@Test
 	public void testOnAfterSaveMCPOAuth2Application() throws Exception {
 		_configurationSaved = true;
@@ -224,12 +223,7 @@ public class AIHubCellConfigurationModelListenerTest {
 			updatedMCPOAuth2Application.getRedirectURIsList());
 	}
 
-	@FeatureFlags(
-		featureFlags = {
-			@FeatureFlag("LPD-63311"),
-			@FeatureFlag(enable = false, value = "LPD-65213")
-		}
-	)
+	@FeatureFlag(enable = false, value = "LPD-65213")
 	@Test
 	public void testOnAfterSaveMCPOAuth2ApplicationWhenFeatureFlagIsDisabled()
 		throws Exception {
@@ -265,8 +259,10 @@ public class AIHubCellConfigurationModelListenerTest {
 				"Liferay.Headless.Admin.Fragment.everything",
 				"Liferay.Headless.Admin.Taxonomy.everything.read",
 				"Liferay.Headless.Admin.User.everything.read",
+				"Liferay.Headless.Asset.Library.everything.read",
 				"Liferay.Headless.Batch.Engine.everything",
 				"Liferay.Headless.CMP.everything.read",
+				"Liferay.Headless.Delivery.everything.read",
 				"Liferay.Object.Admin.REST.everything.read",
 				"Liferay.Portal.Search.REST.everything.read",
 				"cmpprojectlink.everything"));

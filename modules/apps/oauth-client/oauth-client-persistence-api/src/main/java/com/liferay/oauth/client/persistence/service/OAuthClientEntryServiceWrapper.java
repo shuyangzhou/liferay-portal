@@ -90,7 +90,8 @@ public class OAuthClientEntryServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getCompanyOAuthClientEntries(long companyId) {
+				getCompanyOAuthClientEntries(long companyId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientEntryService.getCompanyOAuthClientEntries(companyId);
 	}
@@ -98,10 +99,19 @@ public class OAuthClientEntryServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getCompanyOAuthClientEntries(long companyId, int start, int end) {
+				getCompanyOAuthClientEntries(long companyId, int start, int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientEntryService.getCompanyOAuthClientEntries(
 			companyId, start, end);
+	}
+
+	@Override
+	public int getCompanyOAuthClientEntriesCount(long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _oAuthClientEntryService.getCompanyOAuthClientEntriesCount(
+			companyId);
 	}
 
 	@Override
@@ -138,7 +148,8 @@ public class OAuthClientEntryServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getUserOAuthClientEntries(long userId) {
+				getUserOAuthClientEntries(long userId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientEntryService.getUserOAuthClientEntries(userId);
 	}
@@ -146,7 +157,8 @@ public class OAuthClientEntryServiceWrapper
 	@Override
 	public java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getUserOAuthClientEntries(long userId, int start, int end) {
+				getUserOAuthClientEntries(long userId, int start, int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _oAuthClientEntryService.getUserOAuthClientEntries(
 			userId, start, end);
@@ -184,4 +196,4 @@ public class OAuthClientEntryServiceWrapper
 	private OAuthClientEntryService _oAuthClientEntryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-674359756
+// LIFERAY-SERVICE-BUILDER-HASH:575304588

@@ -99,7 +99,7 @@ public class SegmentsServicePreActionTest {
 		_testProcessLifecycleEvent1();
 		_testProcessLifecycleEvent2();
 		_testProcessLifecycleEventSegmentsExperienceIdsOrder();
-		_testProcessLifecycleEventWithAudienceSegmentsEntry();
+		_testProcessLifecycleEventWithAudiencesEntrySegmentsEntry();
 		_testProcessLifecycleEventWithCachedSegmentsEntryId();
 		_testProcessLifecycleEventWithoutContentLayout();
 		_testProcessLifecycleEventWithoutLayout();
@@ -198,7 +198,8 @@ public class SegmentsServicePreActionTest {
 					UnicodePropertiesBuilder.put(
 						LayoutTypeSettingsConstants.KEY_PUBLISHED, "true"
 					).buildString(),
-					false, false, Collections.emptyMap(), null, serviceContext);
+					false, false, Collections.emptyMap(), null, null,
+					serviceContext);
 
 				mockHttpServletRequest.setAttribute(
 					WebKeys.THEME_DISPLAY, _getThemeDisplay(layout));
@@ -252,7 +253,7 @@ public class SegmentsServicePreActionTest {
 					UnicodePropertiesBuilder.put(
 						LayoutTypeSettingsConstants.KEY_PUBLISHED, "true"
 					).buildString(),
-					false, false, Collections.emptyMap(), null,
+					false, false, Collections.emptyMap(), null, null,
 					ServiceContextTestUtil.getServiceContext(
 						_group.getGroupId(), TestPropsValues.getUserId()));
 
@@ -323,7 +324,7 @@ public class SegmentsServicePreActionTest {
 					UnicodePropertiesBuilder.put(
 						LayoutTypeSettingsConstants.KEY_PUBLISHED, "true"
 					).buildString(),
-					false, false, Collections.emptyMap(), null,
+					false, false, Collections.emptyMap(), null, null,
 					ServiceContextTestUtil.getServiceContext(
 						_group.getGroupId(), TestPropsValues.getUserId()));
 
@@ -388,12 +389,15 @@ public class SegmentsServicePreActionTest {
 		}
 	}
 
-	private void _testProcessLifecycleEventWithAudienceSegmentsEntry()
+	private void _testProcessLifecycleEventWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
-		try (SafeCloseable safeCloseable =
+		try (SafeCloseable safeCloseable1 =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-78863")) {
+					false, "LPD-78863");
+			SafeCloseable safeCloseable2 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-85746", "LPD-86903")) {
 
 			try (CompanyConfigurationTemporarySwapper
 					companyConfigurationTemporarySwapper =
@@ -412,7 +416,7 @@ public class SegmentsServicePreActionTest {
 				SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 					RandomTestUtil.randomString(),
 					RandomTestUtil.randomString(), null, null,
-					SegmentsEntryConstants.SOURCE_AUDIENCE,
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 					ServiceContextTestUtil.getServiceContext(
 						_group.getGroupId()));
 
@@ -502,7 +506,8 @@ public class SegmentsServicePreActionTest {
 					UnicodePropertiesBuilder.put(
 						LayoutTypeSettingsConstants.KEY_PUBLISHED, "true"
 					).buildString(),
-					false, false, Collections.emptyMap(), null, serviceContext);
+					false, false, Collections.emptyMap(), null, null,
+					serviceContext);
 
 				mockHttpServletRequest.setAttribute(
 					WebKeys.THEME_DISPLAY, _getThemeDisplay(layout));
@@ -653,7 +658,8 @@ public class SegmentsServicePreActionTest {
 					UnicodePropertiesBuilder.put(
 						LayoutTypeSettingsConstants.KEY_PUBLISHED, "true"
 					).buildString(),
-					false, false, Collections.emptyMap(), null, serviceContext);
+					false, false, Collections.emptyMap(), null, null,
+					serviceContext);
 
 				mockHttpServletRequest.setAttribute(
 					WebKeys.THEME_DISPLAY, _getThemeDisplay(layout));

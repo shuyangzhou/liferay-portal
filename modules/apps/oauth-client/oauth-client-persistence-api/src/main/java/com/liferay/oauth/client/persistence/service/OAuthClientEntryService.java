@@ -69,11 +69,17 @@ public interface OAuthClientEntryService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientEntry> getCompanyOAuthClientEntries(long companyId);
+	public List<OAuthClientEntry> getCompanyOAuthClientEntries(long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientEntry> getCompanyOAuthClientEntries(
-		long companyId, int start, int end);
+			long companyId, int start, int end)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCompanyOAuthClientEntriesCount(long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientEntry getOAuthClientEntry(
@@ -93,11 +99,13 @@ public interface OAuthClientEntryService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientEntry> getUserOAuthClientEntries(long userId);
+	public List<OAuthClientEntry> getUserOAuthClientEntries(long userId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientEntry> getUserOAuthClientEntries(
-		long userId, int start, int end);
+			long userId, int start, int end)
+		throws PortalException;
 
 	public OAuthClientEntry updateOAuthClientEntry(
 			long oAuthClientEntryId, String authRequestParametersJSON,
@@ -108,4 +116,4 @@ public interface OAuthClientEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1279433219
+// LIFERAY-SERVICE-BUILDER-HASH:1025145424

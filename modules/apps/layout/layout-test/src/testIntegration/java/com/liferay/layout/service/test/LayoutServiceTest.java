@@ -10,7 +10,11 @@ import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.layout.admin.kernel.model.LayoutTypePortletConstants;
+import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
@@ -40,6 +44,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -53,6 +58,8 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -180,7 +187,7 @@ public class LayoutServiceTest {
 					emptyLayout.getPlid(), emptyLayout.getNameMap(),
 					LayoutConstants.TYPE_CONTENT,
 					_portal.getClassNameId(Layout.class), layout.getPlid(),
-					null,
+					null, null,
 					ServiceContextTestUtil.getServiceContext(
 						group, user.getUserId())));
 		}
@@ -224,6 +231,48 @@ public class LayoutServiceTest {
 		}
 	}
 
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-108823")
+	public void testCopyLayoutToAnotherSiteWithDesignLibraryMasterLayout()
+		throws Exception {
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		LayoutTestUtil.assertMasterLayout(
+			_copyLayout(
+				TestPropsValues.getGroupId(),
+				LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+					LayoutTestUtil.addTypeContentLayout(_group),
+					masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+					designLibraryGroup.getExternalReferenceCode())),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+
+		Layout layout = _copyLayout(
+			TestPropsValues.getGroupId(),
+			LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+				LayoutTestUtil.addTypePortletLayout(_group),
+				masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+				designLibraryGroup.getExternalReferenceCode()));
+
+		Assert.assertNull(layout.fetchDraftLayout());
+
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+	}
+
 	@Test(expected = PrincipalException.class)
 	public void testCopyLayoutWithoutPermissions() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
@@ -243,16 +292,7 @@ public class LayoutServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				user)) {
 
-			ServiceContext serviceContext =
-				ServiceContextTestUtil.getServiceContext(
-					_group, TestPropsValues.getUserId());
-
-			serviceContext.setRequest(new MockHttpServletRequest());
-
-			_layoutService.copyLayout(
-				_group.getGroupId(), layout.isPrivateLayout(),
-				RandomTestUtil.randomLocaleStringMap(), false, false, false,
-				layout.getPlid(), serviceContext);
+			_copyLayout(_group.getGroupId(), layout);
 		}
 	}
 
@@ -554,78 +594,11 @@ public class LayoutServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-108338")
-	public void testUpdateTypeSettingsWithPortletCategory() throws Exception {
-		Layout layout = _addTypePortletLayout(
-			RandomTestUtil.randomString(), false, StringPool.BLANK);
-
-		String panelSelectedPortlets =
-			"root--category-collaboration," + FragmentPortletKeys.FRAGMENT;
-
-		layout = _layoutService.updateTypeSettings(
-			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			LayoutTypePortletConstants.PANEL_SELECTED_PORTLETS +
-				StringPool.EQUAL + panelSelectedPortlets);
-
-		Assert.assertEquals(
-			panelSelectedPortlets,
-			layout.getTypeSettingsProperty(
-				LayoutTypePortletConstants.PANEL_SELECTED_PORTLETS));
-	}
-
-	@Test
-	@TestInfo("LPD-106870")
-	public void testUpdateTypeSettingsWithoutPermissions() throws Exception {
-		Layout layout = _addTypePortletLayout(
-			RandomTestUtil.randomString(), false, StringPool.BLANK);
-
-		User user = UserTestUtil.addUser();
-
-		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
-
-		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			layout.getCompanyId(), Layout.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(layout.getPlid()), role.getRoleId(),
-			new String[] {ActionKeys.UPDATE});
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user)) {
-
-			_layoutService.updateTypeSettings(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId(), "layout-template-id=1_column");
-
-			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
-				() -> _layoutService.updateTypeSettings(
-					layout.getGroupId(), layout.isPrivateLayout(),
-					layout.getLayoutId(),
-					"column-1=" + FragmentPortletKeys.FRAGMENT));
-			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
-				() -> _layoutService.updateTypeSettings(
-					layout.getGroupId(), layout.isPrivateLayout(),
-					layout.getLayoutId(),
-					LayoutTypePortletConstants.FULL_PAGE_APPLICATION_PORTLET +
-						StringPool.EQUAL + FragmentPortletKeys.FRAGMENT));
-			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
-				() -> _layoutService.updateTypeSettings(
-					layout.getGroupId(), layout.isPrivateLayout(),
-					layout.getLayoutId(),
-					LayoutTypePortletConstants.PANEL_SELECTED_PORTLETS +
-						StringPool.EQUAL + FragmentPortletKeys.FRAGMENT));
-		}
-
-		Layout updatedLayout = _layoutLocalService.getLayout(layout.getPlid());
-
-		String typeSettings = updatedLayout.getTypeSettings();
-
-		Assert.assertFalse(
-			typeSettings, typeSettings.contains(FragmentPortletKeys.FRAGMENT));
+	@TestInfo({"LPD-106870", "LPD-108338", "LPD-119927"})
+	public void testUpdateTypeSettings() throws Exception {
+		_testUpdateTypeSettingsWithPortletCategory();
+		_testUpdateTypeSettingsWithUpdateLayoutContentPermission();
+		_testUpdateTypeSettingsWithoutPermissions();
 	}
 
 	private Layout _addLayout(long groupId, long classPK) throws Exception {
@@ -634,7 +607,7 @@ public class LayoutServiceTest {
 			_portal.getClassNameId(Layout.class), classPK,
 			RandomTestUtil.randomLocaleStringMap(), null, null, null, null,
 			LayoutConstants.TYPE_CONTENT, StringPool.BLANK, false, true, null,
-			null,
+			null, null,
 			ServiceContextTestUtil.getServiceContext(
 				groupId, TestPropsValues.getUserId()));
 	}
@@ -696,7 +669,7 @@ public class LayoutServiceTest {
 				_friendlyURLNormalizer.normalizeWithEncoding(
 					StringPool.SLASH + name)
 			).build(),
-			null,
+			null, null,
 			ServiceContextTestUtil.getServiceContext(
 				_group, TestPropsValues.getUserId()));
 	}
@@ -774,6 +747,19 @@ public class LayoutServiceTest {
 					"column-" + columnIndex)));
 	}
 
+	private Layout _copyLayout(long groupId, Layout layout) throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				groupId, TestPropsValues.getUserId());
+
+		serviceContext.setRequest(new MockHttpServletRequest());
+
+		return _layoutService.copyLayout(
+			groupId, layout.isPrivateLayout(),
+			RandomTestUtil.randomLocaleStringMap(), false, false, false,
+			layout.getPlid(), serviceContext);
+	}
+
 	private void _publishLayouts(Layout... layouts) throws Exception {
 		for (Layout layout : layouts) {
 			ContentLayoutTestUtil.publishLayout(
@@ -804,6 +790,127 @@ public class LayoutServiceTest {
 
 		_assertPortletIdsInColumn(1, layout.getPlid(), column1PortletIds);
 		_assertPortletIdsInColumn(2, layout.getPlid(), column2PortletIds);
+	}
+
+	private void _testUpdateTypeSettingsWithPortletCategory() throws Exception {
+		Layout layout = _addTypePortletLayout(
+			RandomTestUtil.randomString(), false, StringPool.BLANK);
+
+		String panelSelectedPortlets =
+			"root--category-collaboration," + FragmentPortletKeys.FRAGMENT;
+
+		layout = _layoutService.updateTypeSettings(
+			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			LayoutTypePortletConstants.PANEL_SELECTED_PORTLETS +
+				StringPool.EQUAL + panelSelectedPortlets);
+
+		Assert.assertEquals(
+			panelSelectedPortlets,
+			layout.getTypeSettingsProperty(
+				LayoutTypePortletConstants.PANEL_SELECTED_PORTLETS));
+	}
+
+	private void _testUpdateTypeSettingsWithUpdateLayoutContentPermission()
+		throws Exception {
+
+		Layout layout = _addTypePortletLayout(
+			RandomTestUtil.randomString(), false, StringPool.BLANK);
+
+		User user = UserTestUtil.addUser();
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			layout.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE});
+
+		String key = RandomTestUtil.randomString();
+		String value = RandomTestUtil.randomString();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_layoutService.updateTypeSettings(
+				layout.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId(), key + StringPool.EQUAL + value);
+		}
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			layout.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE_LAYOUT_CONTENT});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _layoutService.updateTypeSettings(
+					layout.getGroupId(), layout.isPrivateLayout(),
+					layout.getLayoutId(),
+					key + StringPool.EQUAL + RandomTestUtil.randomString()));
+		}
+
+		Layout updatedLayout = _layoutLocalService.getLayout(layout.getPlid());
+
+		Assert.assertEquals(value, updatedLayout.getTypeSettingsProperty(key));
+	}
+
+	private void _testUpdateTypeSettingsWithoutPermissions() throws Exception {
+		Layout layout = _addTypePortletLayout(
+			RandomTestUtil.randomString(), false, StringPool.BLANK);
+
+		User user = UserTestUtil.addUser();
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			layout.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_layoutService.updateTypeSettings(
+				layout.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId(), "layout-template-id=1_column");
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _layoutService.updateTypeSettings(
+					layout.getGroupId(), layout.isPrivateLayout(),
+					layout.getLayoutId(),
+					"column-1=" + FragmentPortletKeys.FRAGMENT));
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _layoutService.updateTypeSettings(
+					layout.getGroupId(), layout.isPrivateLayout(),
+					layout.getLayoutId(),
+					LayoutTypePortletConstants.FULL_PAGE_APPLICATION_PORTLET +
+						StringPool.EQUAL + FragmentPortletKeys.FRAGMENT));
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _layoutService.updateTypeSettings(
+					layout.getGroupId(), layout.isPrivateLayout(),
+					layout.getLayoutId(),
+					LayoutTypePortletConstants.PANEL_SELECTED_PORTLETS +
+						StringPool.EQUAL + FragmentPortletKeys.FRAGMENT));
+		}
+
+		Layout updatedLayout = _layoutLocalService.getLayout(layout.getPlid());
+
+		String typeSettings = updatedLayout.getTypeSettings();
+
+		Assert.assertFalse(typeSettings.contains(FragmentPortletKeys.FRAGMENT));
 	}
 
 	private static final String[] _COLUMN_1_PORTLET_NAMES = {

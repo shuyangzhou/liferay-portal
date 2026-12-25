@@ -19,6 +19,14 @@ public class DataSourceEntity {
 		return _entityType;
 	}
 
+	public String getLabel() {
+		return _label;
+	}
+
+	public MarketoActivitiesImport getMarketoActivitiesImport() {
+		return _marketoActivitiesImport;
+	}
+
 	public String getParentEntityType() {
 		return _parentEntityType;
 	}
@@ -39,6 +47,16 @@ public class DataSourceEntity {
 		_entityType = entityType;
 	}
 
+	public void setLabel(String label) {
+		_label = label;
+	}
+
+	public void setMarketoActivitiesImport(
+		MarketoActivitiesImport marketoActivitiesImport) {
+
+		_marketoActivitiesImport = marketoActivitiesImport;
+	}
+
 	public void setParentEntityType(String parentEntityType) {
 		_parentEntityType = parentEntityType;
 	}
@@ -49,6 +67,8 @@ public class DataSourceEntity {
 
 	private boolean _enabled;
 	private String _entityType;
+	private String _label;
+	private MarketoActivitiesImport _marketoActivitiesImport;
 	private String _parentEntityType;
 	private List<String> _requiredEntityTypes;
 
