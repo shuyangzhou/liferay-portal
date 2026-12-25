@@ -10,8 +10,6 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
-import com.liferay.portal.kernel.dao.db.DB;
-import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.IndexMetadata;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -25,7 +23,6 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author Alec Sloan
@@ -107,7 +104,7 @@ public class CommercePriceEntryUpgradeProcess extends UpgradeProcess {
 						indexMetadata.getIndexName(), tableName));
 			}
 
-			if (!_tableHasIndex(tableName, indexMetadata.getIndexName())) {
+			if (!hasIndex(tableName, indexMetadata.getIndexName())) {
 				runSQL(indexMetadata.getCreateSQL(null));
 			}
 			else if (_log.isInfoEnabled()) {
@@ -117,31 +114,6 @@ public class CommercePriceEntryUpgradeProcess extends UpgradeProcess {
 						indexMetadata.getIndexName(), tableName));
 			}
 		}
-	}
-
-	private boolean _tableHasIndex(String tableName, String indexName)
-		throws Exception {
-
-		DB db = DBManagerUtil.getDB();
-
-		try (ResultSet resultSet = db.getIndexResultSet(
-				connection, tableName, false)) {
-
-			while (resultSet.next()) {
-				String curIndexName = resultSet.getString("index_name");
-
-				if (Objects.equals(indexName, curIndexName)) {
-					return true;
-				}
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

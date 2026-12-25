@@ -165,7 +165,7 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 
 		printWriter.write("<link");
 		printWriter.write(
-			ContentSecurityPolicyNonceProviderUtil.getNonce(
+			ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(
 				httpServletRequest));
 		printWriter.write(" data-senna-track=\"permanent\" href=\"");
 
@@ -215,7 +215,7 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 					themeLastModified));
 			printWriter.write(StringPool.QUOTE);
 			printWriter.write(
-				ContentSecurityPolicyNonceProviderUtil.getNonce(
+				ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(
 					httpServletRequest));
 			printWriter.write(" rel=\"stylesheet\" type = \"text/css\" />\n");
 		}

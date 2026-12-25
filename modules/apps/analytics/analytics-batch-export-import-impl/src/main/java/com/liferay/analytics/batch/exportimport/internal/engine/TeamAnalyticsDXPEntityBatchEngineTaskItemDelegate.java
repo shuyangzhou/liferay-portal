@@ -13,6 +13,7 @@ import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
 import com.liferay.batch.engine.pagination.Page;
 import com.liferay.batch.engine.pagination.Pagination;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.dao.orm.OrderFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
@@ -57,13 +58,19 @@ public class TeamAnalyticsDXPEntityBatchEngineTaskItemDelegate
 			contextCompany.getCompanyId(), _teamLocalService.dynamicQuery(),
 			parameters);
 
+		dynamicQuery.addOrder(OrderFactoryUtil.asc("teamId"));
+
 		return Page.of(
 			DTOConverterUtil.toDTOs(
 				_teamLocalService.dynamicQuery(
 					dynamicQuery, pagination.getStartPosition(),
 					pagination.getEndPosition()),
 				_dxpEntityDTOConverter),
-			pagination, _teamLocalService.dynamicQueryCount(dynamicQuery));
+			pagination,
+			_teamLocalService.dynamicQueryCount(
+				buildDynamicQuery(
+					contextCompany.getCompanyId(),
+					_teamLocalService.dynamicQuery(), parameters)));
 	}
 
 	@Reference

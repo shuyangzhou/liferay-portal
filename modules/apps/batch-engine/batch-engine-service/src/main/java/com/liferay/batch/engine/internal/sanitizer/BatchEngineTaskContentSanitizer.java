@@ -448,8 +448,6 @@ public class BatchEngineTaskContentSanitizer {
 			for (Row row : sheet) {
 				Row sanitizedRow = sanitizedSheet.createRow(row.getRowNum());
 
-				int index = 0;
-
 				for (Cell cell : row) {
 					Cell sanitizedCell = sanitizedRow.createCell(
 						cell.getColumnIndex());
@@ -459,10 +457,10 @@ public class BatchEngineTaskContentSanitizer {
 							_passwordFieldNames.contains(
 								_getFieldName(cell.getStringCellValue()))) {
 
-							indexes.add(index);
+							indexes.add(cell.getColumnIndex());
 						}
 					}
-					else if (indexes.contains(index)) {
+					else if (indexes.contains(cell.getColumnIndex())) {
 						String value = _getPasswordFieldValue(
 							_getCellValue(cell));
 
@@ -470,15 +468,11 @@ public class BatchEngineTaskContentSanitizer {
 							sanitizedCell.setCellValue(value);
 						}
 
-						index++;
-
 						continue;
 					}
 
 					_copyCell(
 						cell, cellStyles, sanitizedCell, sanitizedXSSFWorkbook);
-
-					index++;
 				}
 			}
 

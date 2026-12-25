@@ -478,8 +478,10 @@ public class CommerceShipmentLocalServiceImpl
 			street2, street3, city, zip, regionId, countryId, phoneNumber,
 			serviceContext);
 
-		commerceShipment.setCommerceAddressId(
-			commerceAddress.getCommerceAddressId());
+		if (commerceAddress != null) {
+			commerceShipment.setCommerceAddressId(
+				commerceAddress.getCommerceAddressId());
+		}
 
 		return commerceShipmentPersistence.update(commerceShipment);
 	}
@@ -595,8 +597,10 @@ public class CommerceShipmentLocalServiceImpl
 			street3, city, zip, regionId, countryId, phoneNumber,
 			serviceContext);
 
-		commerceShipment.setCommerceAddressId(
-			commerceAddress.getCommerceAddressId());
+		if (commerceAddress != null) {
+			commerceShipment.setCommerceAddressId(
+				commerceAddress.getCommerceAddressId());
+		}
 
 		commerceShipment.setCarrier(carrier);
 		commerceShipment.setTrackingNumber(trackingNumber);
@@ -930,7 +934,15 @@ public class CommerceShipmentLocalServiceImpl
 		CommerceAddress commerceAddress =
 			commerceShipment.fetchCommerceAddress();
 
-		if (Objects.equals(name, commerceAddress.getName()) &&
+		if ((commerceAddress == null) && (countryId == 0) &&
+			Validator.isNull(city) && Validator.isNull(name) &&
+			Validator.isNull(street1) && Validator.isNull(zip)) {
+
+			return null;
+		}
+
+		if ((commerceAddress != null) &&
+			Objects.equals(name, commerceAddress.getName()) &&
 			Objects.equals(description, commerceAddress.getDescription()) &&
 			Objects.equals(street1, commerceAddress.getStreet1()) &&
 			Objects.equals(street2, commerceAddress.getStreet2()) &&
@@ -944,7 +956,8 @@ public class CommerceShipmentLocalServiceImpl
 			return commerceAddress;
 		}
 
-		if (Objects.equals(
+		if ((commerceAddress != null) &&
+			Objects.equals(
 				externalReferenceCode,
 				commerceAddress.getExternalReferenceCode())) {
 

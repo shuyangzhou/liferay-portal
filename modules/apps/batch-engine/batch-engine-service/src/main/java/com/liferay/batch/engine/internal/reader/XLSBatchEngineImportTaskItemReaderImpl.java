@@ -8,7 +8,6 @@ package com.liferay.batch.engine.internal.reader;
 import java.io.IOException;
 import java.io.InputStream;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -47,13 +46,11 @@ public class XLSBatchEngineImportTaskItemReaderImpl
 
 		Row row = _iterator.next();
 
-		List<String> columnNames = new ArrayList<>();
+		_fieldNames = new String[Math.max(row.getLastCellNum(), 0)];
 
 		for (Cell cell : row) {
-			columnNames.add(cell.getStringCellValue());
+			_fieldNames[cell.getColumnIndex()] = cell.getStringCellValue();
 		}
-
-		_fieldNames = columnNames.toArray(new String[0]);
 	}
 
 	@Override
@@ -72,10 +69,8 @@ public class XLSBatchEngineImportTaskItemReaderImpl
 
 		Map<String, Object> fieldNameValueMap = new HashMap<>();
 
-		int index = 0;
-
 		for (Cell cell : row) {
-			String fieldName = _fieldNames[index++];
+			String fieldName = _fieldNames[cell.getColumnIndex()];
 
 			if (fieldName == null) {
 				continue;

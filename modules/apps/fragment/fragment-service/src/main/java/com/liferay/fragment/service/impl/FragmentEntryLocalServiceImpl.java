@@ -859,6 +859,8 @@ public class FragmentEntryLocalServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
+		fragmentEntry = getDraft(fragmentEntry);
+
 		long previousPreviewFileEntryId = fragmentEntry.getPreviewFileEntryId();
 
 		fragmentEntry.setModifiedDate(new Date());
@@ -878,13 +880,12 @@ public class FragmentEntryLocalServiceImpl
 		fragmentEntry.setStatusByUserName(user.getFullName());
 		fragmentEntry.setStatusDate(new Date());
 
-		fragmentEntry = getDraft(fragmentEntry);
-
-		if (!Objects.equals(name, fragmentEntry.getName())) {
-			fragmentEntry.setName(name);
-		}
-
 		if (status != WorkflowConstants.STATUS_APPROVED) {
+			fragmentEntry = fragmentEntryPersistence.update(fragmentEntry);
+
+			_deleteUnusedPreviewFileEntries(
+				fragmentEntry, previousPreviewFileEntryId);
+
 			return fragmentEntry;
 		}
 

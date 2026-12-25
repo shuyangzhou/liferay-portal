@@ -148,7 +148,7 @@ public class AddFormInstanceRecordMVCActionCommand
 				).withDDMFormInstanceId(
 					ParamUtil.getLong(actionRequest, "formInstanceId")
 				).withGroupId(
-					ParamUtil.getLong(actionRequest, "groupId")
+					ddmFormInstance.getGroupId()
 				).withTimeZoneId(
 					_getTimeZoneId(themeDisplay)
 				).withUserId(

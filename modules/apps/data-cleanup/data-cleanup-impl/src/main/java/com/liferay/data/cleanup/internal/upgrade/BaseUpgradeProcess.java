@@ -130,8 +130,9 @@ public abstract class BaseUpgradeProcess extends UpgradeProcess {
 		for (String portletId : portletIds) {
 			runSQL(
 				StringBundler.concat(
-					"delete from PortletPreferences where portletId like '",
-					portletId, "%'"));
+					"delete from PortletPreferences where portletId = '",
+					portletId, "' or portletId like '", portletId,
+					"_INSTANCE_%' or portletId like '", portletId, "_USER_%'"));
 		}
 	}
 

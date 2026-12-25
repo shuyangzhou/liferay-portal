@@ -22,7 +22,6 @@ import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Sort;
@@ -81,8 +80,9 @@ public class CommerceSubscriptionPaymentsFDSDataProvider
 
 		return TransformUtil.transform(
 			_commerceOrderPaymentLocalService.getCommerceOrderPayments(
-				commerceOrderItem.getCommerceOrderId(), QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, null),
+				commerceOrderItem.getCommerceOrderId(),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition(), null),
 			commerceOrderPayment -> {
 				CommerceOrder commerceOrder =
 					commerceOrderItem.getCommerceOrder();

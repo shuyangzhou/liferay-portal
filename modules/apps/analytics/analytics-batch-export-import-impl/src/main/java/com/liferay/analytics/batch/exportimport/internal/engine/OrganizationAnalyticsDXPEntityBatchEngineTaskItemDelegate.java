@@ -89,6 +89,8 @@ public class OrganizationAnalyticsDXPEntityBatchEngineTaskItemDelegate
 			OrganizationTable.INSTANCE
 		).where(
 			buildPredicate(OrganizationTable.INSTANCE, companyId, parameters)
+		).orderBy(
+			OrganizationTable.INSTANCE.organizationId.ascending()
 		).limit(
 			(pagination.getPage() - 1) * pagination.getPageSize(),
 			pagination.getPage() * pagination.getPageSize()

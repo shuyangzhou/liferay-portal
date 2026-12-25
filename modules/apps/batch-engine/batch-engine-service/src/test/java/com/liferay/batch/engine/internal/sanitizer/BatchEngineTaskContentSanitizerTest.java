@@ -380,6 +380,42 @@ public class BatchEngineTaskContentSanitizerTest {
 	}
 
 	@Test
+	public void testSanitizeXLSWithMissingCells() throws Exception {
+		String login = StringUtil.randomString();
+		String password = StringUtil.randomString();
+		UnsyncByteArrayOutputStream unsyncByteArrayOutputStream =
+			new UnsyncByteArrayOutputStream();
+
+		try (XSSFWorkbook xssfWorkbook = new XSSFWorkbook()) {
+			Sheet sheet = xssfWorkbook.createSheet();
+
+			_createRow(sheet, 0, "login", "name", "password");
+			_createRow(sheet, 1, login, StringUtil.randomString(), password);
+
+			Row row = sheet.getRow(1);
+
+			row.removeCell(row.getCell(1));
+
+			xssfWorkbook.write(unsyncByteArrayOutputStream);
+		}
+
+		_assertBatchEngineImportTaskItemReaderResult(
+			List.of(
+				HashMapBuilder.<String, Object>put(
+					"login", login
+				).put(
+					"password", StringUtil.upperCase(password)
+				).build()),
+			new XLSBatchEngineImportTaskItemReaderImpl(
+				Collections.emptyList(),
+				new UnsyncByteArrayInputStream(
+					_sanitize(
+						BatchEngineTaskContentType.XLSX, Collections.emptyMap(),
+						unsyncByteArrayOutputStream.toByteArray(),
+						Collections.emptyMap(), StringUtil::upperCase))));
+	}
+
+	@Test
 	public void testSanitizeXLSWithPasswordFieldValueFunction()
 		throws Exception {
 

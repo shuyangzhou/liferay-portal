@@ -5,11 +5,13 @@
 
 package com.liferay.data.cleanup.internal.upgrade.util;
 
+import com.liferay.layout.admin.kernel.model.LayoutTypePortletConstants;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
+import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 
@@ -81,6 +83,15 @@ public class LayoutTypeSettingsUtil {
 		while (iterator.hasNext()) {
 			Map.Entry<String, String> entry = iterator.next();
 
+			String key = entry.getKey();
+
+			if (!key.equals(
+					LayoutTypePortletConstants.FULL_PAGE_APPLICATION_PORTLET) &&
+				!LayoutTypePortletConstants.hasPortletIds(key)) {
+
+				continue;
+			}
+
 			String value = entry.getValue();
 
 			if (!value.contains(portletId)) {
@@ -89,16 +100,10 @@ public class LayoutTypeSettingsUtil {
 
 			List<String> parts = StringUtil.split(value, CharPool.COMMA);
 
-			if (parts.size() <= 1) {
-				iterator.remove();
-
-				continue;
-			}
-
-			StringBundler sb = new StringBundler((2 * parts.size()) - 2);
+			StringBundler sb = new StringBundler(2 * parts.size());
 
 			for (String part : parts) {
-				if (part.startsWith(portletId)) {
+				if (portletId.equals(PortletIdCodec.decodePortletName(part))) {
 					continue;
 				}
 

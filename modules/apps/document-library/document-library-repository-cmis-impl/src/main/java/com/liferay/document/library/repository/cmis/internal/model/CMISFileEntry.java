@@ -149,7 +149,7 @@ public class CMISFileEntry extends BaseCMISModel implements FileEntry {
 		}
 
 		if (contentStream == null) {
-			return null;
+			return InputStream.nullInputStream();
 		}
 
 		return contentStream.getStream();
@@ -174,7 +174,7 @@ public class CMISFileEntry extends BaseCMISModel implements FileEntry {
 				}
 
 				if (contentStream == null) {
-					return null;
+					return InputStream.nullInputStream();
 				}
 
 				return contentStream.getStream();

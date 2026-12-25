@@ -938,7 +938,8 @@ public class CPDefinitionOptionRelLocalServiceImpl
 		cpDefinitionOptionRel = cpDefinitionOptionRelPersistence.update(
 			cpDefinitionOptionRel);
 
-		_updateCPDefinitionOptionValueRels(cpDefinitionOptionRelId, priceType);
+		_updateCPDefinitionOptionValueRels(
+			cpDefinitionOptionRel.getCPDefinitionOptionRelId(), priceType);
 
 		// Commerce product instances
 

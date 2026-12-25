@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.upload.FileItem;
 import com.liferay.portal.kernel.upload.UploadException;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.vulcan.internal.multipart.MultipartUtil;
 import com.liferay.portal.vulcan.multipart.BinaryFile;
 import com.liferay.portal.vulcan.multipart.MultipartBody;
 
@@ -102,7 +101,7 @@ public class MultipartBodyMessageBodyReader
 
 			if ((parts != null) && !parts.isEmpty()) {
 				for (Part part : parts) {
-					String fileName = MultipartUtil.getFileName(part);
+					String fileName = part.getSubmittedFileName();
 
 					if (fileName == null) {
 						values.put(

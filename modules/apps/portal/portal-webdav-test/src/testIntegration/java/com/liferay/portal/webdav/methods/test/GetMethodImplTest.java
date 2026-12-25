@@ -76,15 +76,15 @@ public class GetMethodImplTest {
 				HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT, null,
 				plainTextHTMLFileEntry, group, true, user);
 
-			FileEntry pdfFileEntry = _addFileEntry(
-				ContentTypes.APPLICATION_PDF, "pdf", group);
+			FileEntry cssFileEntry = _addFileEntry(
+				ContentTypes.TEXT_CSS, "css", group);
 
 			_testProcess(
 				HttpHeaders.CONTENT_DISPOSITION_INLINE,
-				"bytes 0-1/" + pdfFileEntry.getSize(), pdfFileEntry, group,
+				"bytes 0-1/" + cssFileEntry.getSize(), cssFileEntry, group,
 				true, user);
 			_testProcess(
-				HttpHeaders.CONTENT_DISPOSITION_INLINE, null, pdfFileEntry,
+				HttpHeaders.CONTENT_DISPOSITION_INLINE, null, cssFileEntry,
 				group, false, user);
 		}
 		finally {

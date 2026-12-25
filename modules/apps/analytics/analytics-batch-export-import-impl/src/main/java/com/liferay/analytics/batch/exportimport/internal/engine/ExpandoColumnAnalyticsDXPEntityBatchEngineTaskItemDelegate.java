@@ -18,6 +18,7 @@ import com.liferay.expando.kernel.model.ExpandoTableConstants;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.dao.orm.OrderFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
@@ -70,6 +71,8 @@ public class ExpandoColumnAnalyticsDXPEntityBatchEngineTaskItemDelegate
 			return Page.of(Collections.emptyList(), pagination, 0);
 		}
 
+		dynamicQuery.addOrder(OrderFactoryUtil.asc("columnId"));
+
 		return Page.of(
 			DTOConverterUtil.toDTOs(
 				_expandoColumnLocalService.dynamicQuery(
@@ -77,7 +80,8 @@ public class ExpandoColumnAnalyticsDXPEntityBatchEngineTaskItemDelegate
 					pagination.getEndPosition()),
 				_dxpEntityDTOConverter),
 			pagination,
-			_expandoColumnLocalService.dynamicQueryCount(dynamicQuery));
+			_expandoColumnLocalService.dynamicQueryCount(
+				_buildDynamicQuery(contextCompany.getCompanyId(), parameters)));
 	}
 
 	private DynamicQuery _buildDynamicQuery(

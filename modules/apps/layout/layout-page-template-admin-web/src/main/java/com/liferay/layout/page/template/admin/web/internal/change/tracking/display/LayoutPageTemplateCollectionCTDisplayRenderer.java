@@ -11,6 +11,7 @@ import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminP
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.PortletRequest;
@@ -38,7 +39,9 @@ public class LayoutPageTemplateCollectionCTDisplayRenderer
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
 				httpServletRequest,
-				LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES,
+				_groupLocalService.getGroup(
+					layoutPageTemplateCollection.getGroupId()),
+				LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES, 0, 0,
 				PortletRequest.RENDER_PHASE)
 		).setMVCRenderCommandName(
 			"/layout_page_template_admin/edit_layout_page_template_collection"
@@ -61,6 +64,9 @@ public class LayoutPageTemplateCollectionCTDisplayRenderer
 
 		return layoutPageTemplateCollection.getName();
 	}
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Portal _portal;

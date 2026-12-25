@@ -1,11 +1,11 @@
 /**
- * SPDX-FileCopyrightText: (c) 2024 Liferay, Inc. https://liferay.com
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.headless.admin.user.internal.jaxrs.exception.mapper;
+package com.liferay.headless.commerce.admin.catalog.internal.jaxrs.exception.mapper;
 
-import com.liferay.account.exception.DuplicateAccountEntryUserRelException;
+import com.liferay.account.exception.DuplicateAccountGroupRelException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
@@ -14,34 +14,35 @@ import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.Provider;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 /**
- * @author Stefano Motta
+ * @author Shuyang Zhou
  */
 @Component(
 	property = {
 		"osgi.jaxrs.application.select=(osgi.jaxrs.name=Liferay.Headless.Commerce.Admin.Catalog)",
 		"osgi.jaxrs.extension=true",
-		"osgi.jaxrs.name=Liferay.Headless.Commerce.Admin.Catalog.DuplicateAccountEntryUserRelExceptionMapper"
+		"osgi.jaxrs.name=Liferay.Headless.Commerce.Admin.Catalog.DuplicateProductAccountGroupExceptionMapper"
 	},
 	service = ExceptionMapper.class
 )
-public class DuplicateAccountEntryUserRelExceptionMapper
-	extends BaseExceptionMapper<DuplicateAccountEntryUserRelException> {
+@Provider
+public class DuplicateProductAccountGroupExceptionMapper
+	extends BaseExceptionMapper<DuplicateAccountGroupRelException> {
 
 	@Override
 	protected Problem getProblem(
-		DuplicateAccountEntryUserRelException
-			duplicateAccountEntryUserRelException) {
+		DuplicateAccountGroupRelException duplicateAccountGroupRelException) {
 
 		return new Problem(
 			Response.Status.CONFLICT,
 			_language.get(
 				_acceptLanguage.getPreferredLocale(),
-				"the-user-account-relation-already-exists"));
+				"the-account-group-relation-already-exists"));
 	}
 
 	@Context

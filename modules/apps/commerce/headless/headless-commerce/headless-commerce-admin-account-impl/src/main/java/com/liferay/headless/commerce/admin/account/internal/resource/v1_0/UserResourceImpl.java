@@ -29,7 +29,6 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 
 import java.util.Calendar;
-import java.util.Date;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -85,10 +84,9 @@ public class UserResourceImpl extends BaseUserResourceImpl {
 				null, false, serviceContext);
 		}
 		else {
-			Date birthday = invitedUser.getBirthday();
+			Calendar calendar = CalendarFactoryUtil.getCalendar();
 
-			Calendar calendar = CalendarFactoryUtil.getCalendar(
-				birthday.getTime(), invitedUser.getTimeZone());
+			calendar.setTime(invitedUser.getBirthday());
 
 			invitedUser = _userService.updateUser(
 				invitedUser.getUserId(), null, null, null, false,

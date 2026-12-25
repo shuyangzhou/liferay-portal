@@ -13,6 +13,7 @@ import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
 import com.liferay.batch.engine.pagination.Page;
 import com.liferay.batch.engine.pagination.Pagination;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.dao.orm.OrderFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.search.Sort;
@@ -54,13 +55,10 @@ public class GroupAnalyticsDXPEntityBatchEngineTaskItemDelegate
 				0);
 		}
 
-		DynamicQuery dynamicQuery = _groupLocalService.dynamicQuery();
+		DynamicQuery dynamicQuery = _buildDynamicQuery(
+			contextCompany.getCompanyId(), parameters);
 
-		dynamicQuery.add(RestrictionsFactoryUtil.eq("active", true));
-		dynamicQuery.add(RestrictionsFactoryUtil.eq("site", true));
-
-		dynamicQuery = buildDynamicQuery(
-			contextCompany.getCompanyId(), dynamicQuery, parameters);
+		dynamicQuery.addOrder(OrderFactoryUtil.asc("groupId"));
 
 		return Page.of(
 			DTOConverterUtil.toDTOs(
@@ -68,7 +66,20 @@ public class GroupAnalyticsDXPEntityBatchEngineTaskItemDelegate
 					dynamicQuery, pagination.getStartPosition(),
 					pagination.getEndPosition()),
 				_dxpEntityDTOConverter),
-			pagination, _groupLocalService.dynamicQueryCount(dynamicQuery));
+			pagination,
+			_groupLocalService.dynamicQueryCount(
+				_buildDynamicQuery(contextCompany.getCompanyId(), parameters)));
+	}
+
+	private DynamicQuery _buildDynamicQuery(
+		long companyId, Map<String, Serializable> parameters) {
+
+		DynamicQuery dynamicQuery = _groupLocalService.dynamicQuery();
+
+		dynamicQuery.add(RestrictionsFactoryUtil.eq("active", true));
+		dynamicQuery.add(RestrictionsFactoryUtil.eq("site", true));
+
+		return buildDynamicQuery(companyId, dynamicQuery, parameters);
 	}
 
 	@Reference

@@ -63,7 +63,8 @@ public class DLVideoDLPreviewRendererProvider
 				fileVersion.getMimeType(),
 				ContentTypes.
 					APPLICATION_VND_LIFERAY_VIDEO_EXTERNAL_SHORTCUT_HTML) &&
-			!videoProcessor.isVideoSupported(fileVersion.getMimeType())) {
+			((fileVersion.getSize() == 0) ||
+			 !videoProcessor.isVideoSupported(fileVersion.getMimeType()))) {
 
 			return null;
 		}

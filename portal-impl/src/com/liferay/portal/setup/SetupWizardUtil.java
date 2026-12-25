@@ -182,11 +182,14 @@ public class SetupWizardUtil {
 
 		HttpSession httpSession = httpServletRequest.getSession();
 
+		String setupWizardPropertiesString =
+			_getUnicodePropertiesStringWithEmptyValue(unicodeProperties);
+
 		httpSession.setAttribute(
-			WebKeys.SETUP_WIZARD_PROPERTIES, unicodeProperties);
+			WebKeys.SETUP_WIZARD_PROPERTIES, setupWizardPropertiesString);
 		httpSession.setAttribute(
 			WebKeys.SETUP_WIZARD_PROPERTIES_FILE_CREATED,
-			_writePropertiesFile(unicodeProperties));
+			_writePropertiesFile(setupWizardPropertiesString));
 	}
 
 	private static String _getParameter(
@@ -487,12 +490,12 @@ public class SetupWizardUtil {
 	}
 
 	private static boolean _writePropertiesFile(
-		UnicodeProperties unicodeProperties) {
+		String setupWizardPropertiesString) {
 
 		try {
 			FileUtil.write(
 				PropsValues.LIFERAY_HOME, PROPERTIES_FILE_NAME,
-				_getUnicodePropertiesStringWithEmptyValue(unicodeProperties));
+				setupWizardPropertiesString);
 
 			if (FileUtil.exists(
 					PropsValues.LIFERAY_HOME + StringPool.SLASH +

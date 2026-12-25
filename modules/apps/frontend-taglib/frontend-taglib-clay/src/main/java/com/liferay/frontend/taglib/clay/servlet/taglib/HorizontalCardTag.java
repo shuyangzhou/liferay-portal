@@ -226,7 +226,7 @@ public class HorizontalCardTag extends BaseCardTag {
 				linkTag.setLabel(title);
 			}
 
-			linkTag.setTranslated(_isTranslated());
+			linkTag.setTranslated(false);
 
 			linkTag.doTag(pageContext);
 		}

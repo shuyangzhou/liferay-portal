@@ -75,7 +75,8 @@ public class DepotEntrySearchContainerFactory {
 
 		depotEntrySearch.setEmptyResultsMessage(
 			language.get(
-				portletRequest.getLocale(), "no-asset-libraries-were-found"));
+				portletRequest.getLocale(),
+				_getEmptyResultsMessageKey(depotEntryType)));
 		depotEntrySearch.setResultsAndTotal(
 			() -> _getResults(
 				depotEntrySearch, depotEntryService, depotEntryType,
@@ -100,8 +101,7 @@ public class DepotEntrySearchContainerFactory {
 		depotEntrySearch.setEmptyResultsMessage(
 			language.get(
 				portletRequest.getLocale(),
-				(depotEntryType == DepotConstants.TYPE_SPACE) ?
-					"no-spaces-were-found" : "no-asset-libraries-were-found"));
+				_getEmptyResultsMessageKey(depotEntryType)));
 		depotEntrySearch.setResultsAndTotal(
 			() -> depotEntryService.getGroupConnectedDepotEntries(
 				themeDisplay.getScopeGroupId(), depotEntryType,
@@ -128,6 +128,18 @@ public class DepotEntrySearchContainerFactory {
 		return new BooleanClause[] {
 			new BooleanClause<>(booleanQuery, BooleanClauseOccur.MUST)
 		};
+	}
+
+	private static String _getEmptyResultsMessageKey(int depotEntryType) {
+		if (depotEntryType == DepotConstants.TYPE_DESIGN_LIBRARY) {
+			return "no-design-libraries-were-found";
+		}
+
+		if (depotEntryType == DepotConstants.TYPE_SPACE) {
+			return "no-spaces-were-found";
+		}
+
+		return "no-asset-libraries-were-found";
 	}
 
 	private static List<DepotEntry> _getResults(

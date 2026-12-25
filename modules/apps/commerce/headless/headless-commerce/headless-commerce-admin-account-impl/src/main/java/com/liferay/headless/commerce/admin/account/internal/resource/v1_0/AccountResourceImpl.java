@@ -466,9 +466,10 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 		accountEntry.setTaxIdNumber(
 			GetterUtil.getString(
 				account.getTaxId(), accountEntry.getTaxIdNumber()));
-		accountEntry.setStatus(
-			_toAccountEntryStatus(
-				GetterUtil.getBoolean(account.getActive(), true)));
+
+		if (account.getActive() != null) {
+			accountEntry.setStatus(_toAccountEntryStatus(account.getActive()));
+		}
 
 		accountEntry = _accountEntryService.updateAccountEntry(accountEntry);
 

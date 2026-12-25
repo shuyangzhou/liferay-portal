@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -101,8 +102,12 @@ public class CommerceRefundItemFDSDataProvider
 				_classNameLocalService.getClassNameId(
 					CommercePaymentEntry.class),
 				commerceOrderCommercePaymentEntryId,
-				CommercePaymentEntryConstants.TYPE_REFUND, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, new CommercePaymentEntryComparator(true)),
+				CommercePaymentEntryConstants.TYPE_REFUND,
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition(),
+				OrderByComparatorFactoryUtil.create(
+					"CommercePaymentEntry", "paymentStatus", true,
+					"commercePaymentEntryId", true)),
 			commercePaymentEntry -> _toPaymentEntry(
 				commercePaymentEntry, commerceOrder.getCommerceCurrency(),
 				themeDisplay));
