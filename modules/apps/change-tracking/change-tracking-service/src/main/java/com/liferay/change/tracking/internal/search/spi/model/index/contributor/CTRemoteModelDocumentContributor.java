@@ -28,16 +28,16 @@ public class CTRemoteModelDocumentContributor
 	@Override
 	public void contribute(Document document, CTRemote ctRemote) {
 		document.addDate(Field.CREATE_DATE, ctRemote.getCreateDate());
-		document.addText(Field.DESCRIPTION, ctRemote.getDescription());
+		document.addTextSortable(Field.DESCRIPTION, ctRemote.getDescription());
 		document.addDate(Field.MODIFIED_DATE, ctRemote.getModifiedDate());
 		document.addText(Field.NAME, ctRemote.getName());
-		document.addKeyword(Field.URL, ctRemote.getUrl());
+		document.addKeywordSortable(Field.URL, ctRemote.getUrl());
 
 		User user = _userLocalService.fetchUser(ctRemote.getUserId());
 
 		if (user != null) {
 			document.addKeyword(Field.USER_ID, user.getUserId());
-			document.addText(Field.USER_NAME, user.getFullName());
+			document.addTextSortable(Field.USER_NAME, user.getFullName());
 		}
 	}
 

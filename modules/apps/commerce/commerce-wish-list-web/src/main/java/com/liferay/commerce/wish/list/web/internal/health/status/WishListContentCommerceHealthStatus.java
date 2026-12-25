@@ -8,6 +8,7 @@ package com.liferay.commerce.wish.list.web.internal.health.status;
 import com.liferay.commerce.constants.CommerceHealthStatusConstants;
 import com.liferay.commerce.health.status.CommerceHealthStatus;
 import com.liferay.commerce.wish.list.constants.CommerceWishListPortletKeys;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
@@ -68,7 +69,7 @@ public class WishListContentCommerceHealthStatus
 		Layout layout = _layoutService.addLayout(
 			null, groupId, privateLayout,
 			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, "Wish List", "Wish List",
-			null, LayoutConstants.TYPE_PORTLET, true, "/wishlist",
+			null, LayoutConstants.TYPE_PORTLET, true, StringPool.BLANK,
 			serviceContext);
 
 		LayoutTypePortlet layoutTypePortlet =

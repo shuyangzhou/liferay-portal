@@ -72,7 +72,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -946,34 +945,12 @@ public class CTCollectionLocalServiceImpl
 			}
 		}
 
-		for (Map.Entry<Long, CTPersistence<?>> entry :
-				ctPersistences.entrySet()) {
+		CTCollection ctCollection = ctCollectionPersistence.fetchByPrimaryKey(
+			ctCollectionId);
 
-			CTPersistence<?> ctPersistence = entry.getValue();
-
-			DataSource dataSource = ctPersistence.getDataSource();
-
-			try (Connection connection = dataSource.getConnection();
-
-				PreparedStatement preparedStatement =
-					connection.prepareStatement(
-						StringBundler.concat(
-							"select count(*) as count from ",
-							ctPersistence.getTableName(),
-							" where ctCollectionId = ? and status not in (",
-							StringUtil.merge(
-								_getStatuses(
-									ctCollectionId, ctPersistence, entry),
-								StringPool.COMMA),
-							")"))) {
-
-				preparedStatement.setLong(1, ctCollectionId);
-
-				try (ResultSet resultSet = preparedStatement.executeQuery()) {
-					if (resultSet.next() && (resultSet.getLong("count") > 0)) {
-						return true;
-					}
-				}
+		for (CTPersistence<?> ctPersistence : ctPersistences.values()) {
+			if (_hasUnapprovedChanges(ctCollection, ctPersistence)) {
+				return true;
 			}
 		}
 
@@ -1483,40 +1460,54 @@ public class CTCollectionLocalServiceImpl
 		return relatedEntriesMap;
 	}
 
-	private int[] _getStatuses(
-		long ctCollectionId, CTPersistence ctPersistence,
-		Map.Entry<Long, CTPersistence<?>> entry) {
+	private boolean _hasUnapprovedChanges(
+			CTCollection ctCollection, CTPersistence<?> ctPersistence)
+		throws SQLException {
 
-		CTCollection ctCollection = ctCollectionPersistence.fetchByPrimaryKey(
-			ctCollectionId);
+		DataSource dataSource = ctPersistence.getDataSource();
+		Map<String, Integer> tableColumnsMap =
+			ctPersistence.getTableColumnsMap();
 
-		long groupId = 0;
+		try (Connection connection = dataSource.getConnection();
 
-		if (entry instanceof GroupedModel) {
-			GroupedModel groupedModel = (GroupedModel)entry;
+			PreparedStatement preparedStatement = connection.prepareStatement(
+				StringBundler.concat(
+					"select distinct ",
+					tableColumnsMap.containsKey("groupId") ? "groupId" :
+						"0 as groupId",
+					", status from ", ctPersistence.getTableName(),
+					" where ctCollectionId = ? and status not in (",
+					StringUtil.merge(
+						new int[] {
+							WorkflowConstants.STATUS_APPROVED,
+							WorkflowConstants.STATUS_EXPIRED,
+							WorkflowConstants.STATUS_IN_TRASH,
+							WorkflowConstants.STATUS_SCHEDULED
+						},
+						StringPool.COMMA),
+					")"))) {
 
-			groupId = groupedModel.getGroupId();
+			preparedStatement.setLong(1, ctCollection.getCtCollectionId());
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				Class<?> clazz = ctPersistence.getModelClass();
+
+				while (resultSet.next()) {
+					if ((resultSet.getInt("status") !=
+							WorkflowConstants.STATUS_DRAFT) ||
+						_workflowDefinitionLinkLocalService.
+							hasWorkflowDefinitionLink(
+								ctCollection.getCompanyId(),
+								resultSet.getLong("groupId"),
+								clazz.getName())) {
+
+						return true;
+					}
+				}
+			}
 		}
 
-		Class<?> clazz = ctPersistence.getModelClass();
-
-		if (!_workflowDefinitionLinkLocalService.hasWorkflowDefinitionLink(
-				ctCollection.getCompanyId(), groupId, clazz.getName())) {
-
-			return new int[] {
-				WorkflowConstants.STATUS_APPROVED,
-				WorkflowConstants.STATUS_DRAFT,
-				WorkflowConstants.STATUS_EXPIRED,
-				WorkflowConstants.STATUS_IN_TRASH,
-				WorkflowConstants.STATUS_SCHEDULED
-			};
-		}
-
-		return new int[] {
-			WorkflowConstants.STATUS_APPROVED, WorkflowConstants.STATUS_EXPIRED,
-			WorkflowConstants.STATUS_IN_TRASH,
-			WorkflowConstants.STATUS_SCHEDULED
-		};
+		return false;
 	}
 
 	private boolean _isAboveThreshold(int count, int threshold) {

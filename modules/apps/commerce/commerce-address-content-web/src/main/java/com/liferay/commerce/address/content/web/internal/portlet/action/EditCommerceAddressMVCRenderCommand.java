@@ -58,6 +58,12 @@ public class EditCommerceAddressMVCRenderCommand implements MVCRenderCommand {
 				WebKeys.PORTLET_DISPLAY_CONTEXT, commerceAddressDisplayContext);
 
 			_setCommerceAddressRequestAttribute(renderRequest);
+
+			if ((commerceAddressDisplayContext.getAccountEntry() == null) &&
+				(commerceAddressDisplayContext.getCommerceAddress() == null)) {
+
+				return "/view.jsp";
+			}
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchAddressException ||

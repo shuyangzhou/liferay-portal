@@ -215,18 +215,20 @@ public class CTPreviewIndicatorDynamicInclude extends BaseDynamicInclude {
 					_ctCollectionLocalService.fetchCTCollection(
 						ctPreferences.getCtCollectionId());
 
-				data.put(
-					"returnToPublicationDropdownItem",
-					JSONUtil.put(
-						"href", url
-					).put(
-						"label",
-						_language.format(
-							themeDisplay.getLocale(), "work-on-x",
-							originalCTCollection.getName(), false)
-					).put(
-						"symbolLeft", "radio-button"
-					));
+				if (originalCTCollection != null) {
+					data.put(
+						"returnToPublicationDropdownItem",
+						JSONUtil.put(
+							"href", url
+						).put(
+							"label",
+							_language.format(
+								themeDisplay.getLocale(), "work-on-x",
+								originalCTCollection.getName(), false)
+						).put(
+							"symbolLeft", "radio-button"
+						));
+				}
 			}
 			finally {
 				CTCollectionPreviewThreadLocal.setCTCollectionId(

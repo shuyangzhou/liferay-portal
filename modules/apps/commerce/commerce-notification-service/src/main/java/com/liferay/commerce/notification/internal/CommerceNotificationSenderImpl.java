@@ -273,6 +273,9 @@ public class CommerceNotificationSenderImpl
 					commerceNotificationType, commerceNotificationTemplate,
 					fromName, toUser, cc, bcc, subject, body, object);
 			}
+
+			bcc = StringPool.BLANK;
+			cc = StringPool.BLANK;
 		}
 	}
 

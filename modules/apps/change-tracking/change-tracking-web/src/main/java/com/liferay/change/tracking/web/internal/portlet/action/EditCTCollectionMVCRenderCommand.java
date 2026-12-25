@@ -14,6 +14,7 @@ import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTCollectionTemplateLocalService;
 import com.liferay.change.tracking.service.CTRemoteLocalService;
 import com.liferay.change.tracking.web.internal.constants.CTWebKeys;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONSerializer;
@@ -101,7 +102,8 @@ public class EditCTCollectionMVCRenderCommand implements MVCRenderCommand {
 
 		List<CTCollectionTemplate> ctCollectionTemplates =
 			_ctCollectionTemplateLocalService.getCTCollectionTemplates(
-				themeDisplay.getCompanyId(), 0, 100);
+				themeDisplay.getCompanyId(), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS);
 
 		renderRequest.setAttribute(
 			CTWebKeys.CT_COLLECTION_TEMPLATES,

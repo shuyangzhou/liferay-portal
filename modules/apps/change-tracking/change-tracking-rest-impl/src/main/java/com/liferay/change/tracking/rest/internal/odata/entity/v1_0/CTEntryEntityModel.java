@@ -68,7 +68,10 @@ public class CTEntryEntityModel implements EntityModel {
 				"ctCollectionStatusUserName",
 				locale -> Field.getSortableFieldName(
 					"ctCollectionStatusUserName_String")),
-			new StringEntityField("ownerName", locale -> Field.USER_NAME),
+			new StringEntityField(
+				"ownerName",
+				locale -> Field.getSortableFieldName("userName_String"),
+				locale -> Field.USER_NAME),
 			new StringEntityField(
 				"siteName",
 				locale -> Field.getSortableFieldName(

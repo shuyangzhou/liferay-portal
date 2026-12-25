@@ -235,7 +235,7 @@ public class EditDiscussionStrutsAction implements StrutsAction {
 				if ((user == null) ||
 					(user.getStatus() != WorkflowConstants.STATUS_INCOMPLETE)) {
 
-					return 0;
+					throw new PrincipalException();
 				}
 			}
 
@@ -280,7 +280,9 @@ public class EditDiscussionStrutsAction implements StrutsAction {
 				CommentGroupServiceConfiguration.class,
 				themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId());
 
-		if (commentGroupServiceConfiguration.subscribe()) {
+		if (commentGroupServiceConfiguration.subscribe() &&
+			themeDisplay.isSignedIn()) {
+
 			_commentManager.subscribeDiscussion(
 				themeDisplay.getUserId(), themeDisplay.getScopeGroupId(),
 				className, classPK);

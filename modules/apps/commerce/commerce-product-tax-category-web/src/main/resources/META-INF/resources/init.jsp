@@ -20,6 +20,7 @@ taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 <%@ page import="com.liferay.commerce.product.constants.CPActionKeys" %><%@
 page import="com.liferay.commerce.product.exception.CPTaxCategoryNameException" %><%@
 page import="com.liferay.commerce.product.exception.DuplicateCPTaxCategoryException" %><%@
+page import="com.liferay.commerce.product.exception.NoSuchCPTaxCategoryException" %><%@
 page import="com.liferay.commerce.product.model.CPTaxCategory" %><%@
 page import="com.liferay.commerce.product.tax.category.web.internal.display.context.CPTaxCategoryDisplayContext" %><%@
 page import="com.liferay.commerce.product.tax.category.web.internal.display.context.CPTaxCategoryManagementToolbarDisplayContext" %><%@

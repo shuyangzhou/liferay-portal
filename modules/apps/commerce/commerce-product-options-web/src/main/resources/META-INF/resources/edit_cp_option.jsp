@@ -58,6 +58,7 @@ portletDisplay.setURLBack(String.valueOf(renderResponse.createRenderURL()));
 			<aui:model-context bean="<%= cpOption %>" model="<%= CPOption.class %>" />
 
 			<liferay-ui:error exception="<%= CPOptionKeyException.class %>" message="that-key-is-already-being-used" />
+			<liferay-ui:error exception="<%= CPOptionSKUContributorException.class %>" message="please-select-a-valid-type" />
 
 			<aui:fieldset>
 				<aui:input name="name" wrapperCssClass="commerce-product-option-title" />

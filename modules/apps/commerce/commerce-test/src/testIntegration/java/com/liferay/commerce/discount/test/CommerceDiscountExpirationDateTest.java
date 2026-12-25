@@ -49,8 +49,9 @@ public class CommerceDiscountExpirationDateTest {
 				CommerceDiscountConstants.TARGET_PRODUCT_GROUPS, false, null,
 				true, BigDecimal.ONE, CommerceDiscountConstants.LEVEL_L1,
 				BigDecimal.ONE, BigDecimal.ZERO, BigDecimal.ZERO,
-				BigDecimal.ZERO, CommerceDiscountConstants.TYPE_PERCENTAGE, 0,
-				false, true, 1, 1, 2020, 1, 1, 1, 1, 2020, 1, 1, false,
+				BigDecimal.ZERO,
+				CommerceDiscountConstants.LIMITATION_TYPE_UNLIMITED, 0, false,
+				true, 1, 1, 2020, 1, 1, 1, 1, 2020, 1, 1, false,
 				ServiceContextTestUtil.getServiceContext());
 
 		commerceDiscount1.setExpirationDate(RandomTestUtil.nextDate());
@@ -65,8 +66,9 @@ public class CommerceDiscountExpirationDateTest {
 				CommerceDiscountConstants.TARGET_PRODUCT_GROUPS, false, null,
 				true, BigDecimal.ONE, CommerceDiscountConstants.LEVEL_L1,
 				BigDecimal.ONE, BigDecimal.ZERO, BigDecimal.ZERO,
-				BigDecimal.ZERO, CommerceDiscountConstants.TYPE_PERCENTAGE, 0,
-				false, true, 1, 1, 2020, 1, 1, 1, 1, 2020, 1, 1, false,
+				BigDecimal.ZERO,
+				CommerceDiscountConstants.LIMITATION_TYPE_UNLIMITED, 0, false,
+				true, 1, 1, 2020, 1, 1, 1, 1, 2020, 1, 1, false,
 				ServiceContextTestUtil.getServiceContext());
 
 		Calendar calendar = Calendar.getInstance();

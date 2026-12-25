@@ -30,16 +30,17 @@ public class CTCollectionModelDocumentContributor
 	public void contribute(Document document, CTCollection ctCollection) {
 		document.addKeyword(Field.COMPANY_ID, ctCollection.getCompanyId());
 		document.addDate(Field.CREATE_DATE, ctCollection.getCreateDate());
-		document.addText(Field.DESCRIPTION, ctCollection.getDescription());
+		document.addTextSortable(
+			Field.DESCRIPTION, ctCollection.getDescription());
 		document.addDate(Field.MODIFIED_DATE, ctCollection.getModifiedDate());
 		document.addText(Field.NAME, ctCollection.getName());
-		document.addKeyword(Field.STATUS, ctCollection.getStatus());
+		document.addNumberSortable(Field.STATUS, ctCollection.getStatus());
 
 		User user = _userLocalService.fetchUser(ctCollection.getUserId());
 
 		if (user != null) {
 			document.addKeyword(Field.USER_ID, user.getUserId());
-			document.addText(Field.USER_NAME, user.getFullName());
+			document.addTextSortable(Field.USER_NAME, user.getFullName());
 		}
 
 		if (ctCollection.getStatus() == WorkflowConstants.STATUS_SCHEDULED) {

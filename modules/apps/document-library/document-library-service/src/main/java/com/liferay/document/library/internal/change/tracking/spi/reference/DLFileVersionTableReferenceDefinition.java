@@ -17,6 +17,8 @@ import com.liferay.document.library.kernel.model.DLFileVersionTable;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLFolderTable;
 import com.liferay.document.library.kernel.service.persistence.DLFileVersionPersistence;
+import com.liferay.expando.kernel.model.ExpandoRowTable;
+import com.liferay.expando.kernel.model.ExpandoTableTable;
 import com.liferay.friendly.url.model.FriendlyURLEntryTable;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.spi.expression.Scalar;
@@ -178,6 +180,30 @@ public class DLFileVersionTableReferenceDefinition
 				).and(
 					DLFileEntryTable.INSTANCE.fileEntryId.eq(
 						DLFileVersionTable.INSTANCE.fileEntryId)
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				ExpandoRowTable.INSTANCE
+			).innerJoinON(
+				DLFileVersionTable.INSTANCE,
+				DLFileVersionTable.INSTANCE.companyId.eq(
+					ExpandoRowTable.INSTANCE.companyId
+				).and(
+					DLFileVersionTable.INSTANCE.fileVersionId.eq(
+						ExpandoRowTable.INSTANCE.classPK)
+				)
+			).innerJoinON(
+				ExpandoTableTable.INSTANCE,
+				ExpandoTableTable.INSTANCE.tableId.eq(
+					ExpandoRowTable.INSTANCE.tableId)
+			).innerJoinON(
+				ClassNameTable.INSTANCE,
+				ClassNameTable.INSTANCE.classNameId.eq(
+					ExpandoTableTable.INSTANCE.classNameId
+				).and(
+					ClassNameTable.INSTANCE.value.eq(
+						DLFileEntry.class.getName())
 				)
 			)
 		).referenceInnerJoin(

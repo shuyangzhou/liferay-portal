@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.web.internal.portlet.action;
 
 import com.liferay.change.tracking.constants.CTPortletKeys;
+import com.liferay.change.tracking.exception.CTLocalizedException;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTCollectionService;
@@ -20,7 +21,9 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -116,9 +119,20 @@ public class UndoCTCollectionMVCActionCommand extends BaseMVCActionCommand {
 				actionRequest, actionResponse,
 				JSONUtil.put(
 					"errorMessage",
-					_language.get(
-						themeDisplay.getLocale(),
-						"failed-to-revert-publication")));
+					() -> {
+						if (exception instanceof
+								CTLocalizedException ctLocalizedException) {
+
+							return HtmlUtil.escape(
+								ctLocalizedException.formatMessage(
+									_portal.getResourceBundle(
+										themeDisplay.getLocale())));
+						}
+
+						return _language.get(
+							themeDisplay.getLocale(),
+							"failed-to-revert-publication");
+					}));
 		}
 	}
 
@@ -133,5 +147,8 @@ public class UndoCTCollectionMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 }

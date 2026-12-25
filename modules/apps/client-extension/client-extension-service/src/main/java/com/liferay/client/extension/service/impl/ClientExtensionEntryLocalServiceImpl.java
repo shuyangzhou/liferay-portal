@@ -139,6 +139,12 @@ public class ClientExtensionEntryLocalServiceImpl
 				externalReferenceCode, user.getCompanyId());
 
 		if (clientExtensionEntry != null) {
+			String oldType = clientExtensionEntry.getType();
+
+			if (!oldType.equals(type)) {
+				throw new PortalException("Mismatched type: " + type);
+			}
+
 			return updateClientExtensionEntry(
 				userId, clientExtensionEntry.getClientExtensionEntryId(),
 				description, nameMap, properties, sourceCodeURL, typeSettings);

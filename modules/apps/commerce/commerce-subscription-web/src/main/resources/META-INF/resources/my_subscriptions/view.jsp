@@ -11,6 +11,8 @@
 CommerceSubscriptionContentDisplayContext commerceSubscriptionContentDisplayContext = (CommerceSubscriptionContentDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 %>
 
+<liferay-ui:error exception="<%= CommerceSubscriptionEntrySubscriptionStatusException.class %>" message="please-check-subscription-status" />
+
 <c:choose>
 	<c:when test="<%= !commerceSubscriptionContentDisplayContext.hasCommerceChannel() %>">
 		<div class="alert alert-info mx-auto">

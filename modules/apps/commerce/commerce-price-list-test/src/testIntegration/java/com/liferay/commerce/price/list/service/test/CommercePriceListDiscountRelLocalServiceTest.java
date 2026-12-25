@@ -60,8 +60,8 @@ public class CommercePriceListDiscountRelLocalServiceTest {
 			CommerceDiscountConstants.TARGET_PRODUCTS, false, null, true,
 			BigDecimal.ONE, CommerceDiscountConstants.LEVEL_L1, BigDecimal.ONE,
 			BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-			CommerceDiscountConstants.TYPE_PERCENTAGE, 0, false, true, 1, 1,
-			2020, 1, 1, 0, 0, 0, 0, 0, true,
+			CommerceDiscountConstants.LIMITATION_TYPE_UNLIMITED, 0, false, true,
+			1, 1, 2020, 1, 1, 0, 0, 0, 0, 0, true,
 			ServiceContextTestUtil.getServiceContext());
 
 		_group = GroupTestUtil.addGroup();

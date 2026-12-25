@@ -228,10 +228,15 @@ public class CTClosureFactoryImpl implements CTClosureFactory {
 				TableReferenceInfo<?> parentTableReferenceInfo =
 					combinedTableReferenceInfos.get(parentClassNameId);
 
+				List<TableJoinHolder> tableJoinHolders = entry.getValue();
+
+				int maxBatchSize =
+					(_sqlParameterLimit / tableJoinHolders.size()) - 2;
+
 				int i = 0;
 
 				while (i < childPrimaryKeysArray.length) {
-					int batchSize = _sqlParameterLimit;
+					int batchSize = maxBatchSize;
 
 					if ((i + batchSize) > childPrimaryKeysArray.length) {
 						batchSize = childPrimaryKeysArray.length - i;

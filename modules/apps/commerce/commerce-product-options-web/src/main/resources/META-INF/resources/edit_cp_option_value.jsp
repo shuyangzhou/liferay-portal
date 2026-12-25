@@ -40,8 +40,6 @@ if (cpOptionValue != null) {
 		<aui:input name="cpOptionId" type="hidden" value="<%= cpOptionId %>" />
 		<aui:input name="cpOptionValueId" type="hidden" value="<%= cpOptionValueId %>" />
 
-		<liferay-ui:error exception="<%= CPOptionValueKeyException.class %>" message="price-type-cannot-be-changed-for-the-current-option-value-setup" />
-
 		<commerce-ui:panel
 			title='<%= LanguageUtil.get(request, "details") %>'
 		>
@@ -53,6 +51,7 @@ if (cpOptionValue != null) {
 			<aui:model-context bean="<%= cpOptionValue %>" model="<%= CPOptionValue.class %>" />
 
 			<liferay-ui:error exception="<%= CPOptionValueKeyException.class %>" focusField="key" message="that-key-is-already-being-used" />
+			<liferay-ui:error exception="<%= CPOptionValueNameException.class %>" focusField="name" message="please-enter-a-valid-name" />
 
 			<aui:fieldset>
 				<c:choose>

@@ -298,6 +298,8 @@ public class CommerceShippingMethodLocalServiceImpl
 			imageFile = null;
 		}
 
+		_validateName(nameMap);
+
 		commerceShippingMethod.setNameMap(nameMap);
 		commerceShippingMethod.setDescriptionMap(descriptionMap);
 
@@ -334,13 +336,7 @@ public class CommerceShippingMethodLocalServiceImpl
 			long groupId, Map<Locale, String> nameMap, String engineKey)
 		throws PortalException {
 
-		Locale locale = LocaleUtil.getSiteDefault();
-
-		String name = nameMap.get(locale);
-
-		if (Validator.isNull(name)) {
-			throw new CommerceShippingMethodNameException();
-		}
+		_validateName(nameMap);
 
 		if (Validator.isNull(engineKey)) {
 			throw new CommerceShippingMethodEngineKeyException();
@@ -354,6 +350,14 @@ public class CommerceShippingMethodLocalServiceImpl
 				StringBundler.concat(
 					"A commerce shipping method with engine key ", engineKey,
 					" already exists in group ", groupId));
+		}
+	}
+
+	private void _validateName(Map<Locale, String> nameMap)
+		throws PortalException {
+
+		if (Validator.isNull(nameMap.get(LocaleUtil.getSiteDefault()))) {
+			throw new CommerceShippingMethodNameException();
 		}
 	}
 

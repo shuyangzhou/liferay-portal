@@ -6,9 +6,13 @@
 package com.liferay.commerce.payment.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
+import com.liferay.commerce.payment.exception.DuplicateCommercePaymentEntryExternalReferenceCodeException;
+import com.liferay.commerce.payment.exception.NoSuchPaymentEntryException;
 import com.liferay.commerce.payment.service.CommercePaymentEntryService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ActionRequest;
@@ -41,8 +45,17 @@ public class EditCommercePaymentEntryExternalReferenceCodeMVCActionCommand
 		String externalReferenceCode = ParamUtil.getString(
 			actionRequest, "externalReferenceCode");
 
-		_commercePaymentEntryService.updateExternalReferenceCode(
-			commercePaymentEntryId, externalReferenceCode);
+		try {
+			_commercePaymentEntryService.updateExternalReferenceCode(
+				commercePaymentEntryId, externalReferenceCode);
+		}
+		catch (DuplicateCommercePaymentEntryExternalReferenceCodeException |
+			   NoSuchPaymentEntryException | PrincipalException exception) {
+
+			SessionErrors.add(actionRequest, exception.getClass());
+
+			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+		}
 	}
 
 	@Reference

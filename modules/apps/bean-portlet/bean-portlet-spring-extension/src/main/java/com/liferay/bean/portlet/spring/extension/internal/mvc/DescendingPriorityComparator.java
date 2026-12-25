@@ -9,6 +9,8 @@ import jakarta.annotation.Priority;
 
 import java.util.Comparator;
 
+import org.springframework.aop.support.AopUtils;
+
 /**
  * @author Neil Griffin
  */
@@ -24,11 +26,11 @@ public class DescendingPriorityComparator<T> implements Comparator<Object> {
 
 	@Override
 	public int compare(Object object1, Object object2) {
-		Class<?> class1 = object1.getClass();
+		Class<?> class1 = AopUtils.getTargetClass(object1);
 
 		Priority priority1 = class1.getAnnotation(Priority.class);
 
-		Class<?> class2 = object2.getClass();
+		Class<?> class2 = AopUtils.getTargetClass(object2);
 
 		Priority priority2 = class2.getAnnotation(Priority.class);
 
@@ -42,7 +44,7 @@ public class DescendingPriorityComparator<T> implements Comparator<Object> {
 			return Integer.compare(_defaultPriority, priority1.value());
 		}
 
-		return Integer.compare(priority1.value(), priority2.value());
+		return Integer.compare(priority2.value(), priority1.value());
 	}
 
 	private final int _defaultPriority;

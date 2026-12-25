@@ -85,11 +85,6 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 				hideDefaultErrorMessage(actionRequest);
 
 				SessionErrors.add(actionRequest, exception.getClass());
-
-				actionResponse.setRenderParameter(
-					"mvcRenderCommandName",
-					"/commerce_subscription_content_web" +
-						"/edit_commerce_subscription_content");
 			}
 			else if (exception instanceof NoSuchSubscriptionEntryException ||
 					 exception instanceof PrincipalException) {

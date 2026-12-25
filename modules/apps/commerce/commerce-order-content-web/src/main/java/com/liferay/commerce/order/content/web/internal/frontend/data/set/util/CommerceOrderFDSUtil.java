@@ -10,7 +10,6 @@ import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.order.content.web.internal.constants.CommerceOrderFDSNames;
-import com.liferay.commerce.order.content.web.internal.importer.type.CSVCommerceOrderImporterTypeImpl;
 import com.liferay.commerce.order.content.web.internal.importer.type.CommerceOrdersCommerceOrderImporterTypeImpl;
 import com.liferay.commerce.order.content.web.internal.importer.type.CommerceWishListsCommerceOrderImporterTypeImpl;
 import com.liferay.commerce.order.content.web.internal.model.Order;
@@ -58,34 +57,6 @@ import java.util.TimeZone;
  * @author Alessio Antonio Rendina
  */
 public class CommerceOrderFDSUtil {
-
-	public static String getCSVCommerceOrderPreviewURL(
-		long fileEntryId, HttpServletRequest httpServletRequest) {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		return PortletURLBuilder.create(
-			PortletURLFactoryUtil.create(
-				PortalUtil.getOriginalServletRequest(httpServletRequest),
-				portletDisplay.getId(), themeDisplay.getPlid(),
-				PortletRequest.RENDER_PHASE)
-		).setMVCRenderCommandName(
-			"/commerce_open_order_content/view_commerce_order_importer_type"
-		).setParameter(
-			"commerceOrderId",
-			ParamUtil.getLong(httpServletRequest, "commerceOrderId")
-		).setParameter(
-			"commerceOrderImporterTypeKey", CSVCommerceOrderImporterTypeImpl.KEY
-		).setParameter(
-			"fileEntryId", fileEntryId
-		).setWindowState(
-			LiferayWindowState.POP_UP
-		).buildString();
-	}
 
 	public static String getEditOrderURL(
 			long commerceOrderId, HttpServletRequest httpServletRequest)

@@ -50,8 +50,8 @@ public class CommerceNotificationTestUtil {
 
 		return addCommerceNotificationTemplate(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), to, notificationType,
-			serviceContext);
+			RandomTestUtil.randomString() + "@liferay.com", to,
+			notificationType, serviceContext);
 	}
 
 	public static CommerceNotificationTemplate addNotificationTemplate(
@@ -61,8 +61,8 @@ public class CommerceNotificationTestUtil {
 
 		return addCommerceNotificationTemplate(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), to, cc, bcc, notificationType,
-			serviceContext);
+			RandomTestUtil.randomString() + "@liferay.com", to, cc, bcc,
+			notificationType, serviceContext);
 	}
 
 }

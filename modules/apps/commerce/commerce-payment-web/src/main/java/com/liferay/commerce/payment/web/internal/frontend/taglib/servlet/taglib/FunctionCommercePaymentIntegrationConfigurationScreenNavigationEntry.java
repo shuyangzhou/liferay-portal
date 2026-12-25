@@ -6,11 +6,11 @@
 package com.liferay.commerce.payment.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.commerce.payment.constants.CommercePaymentIntegrationConstants;
+import com.liferay.commerce.payment.constants.CommercePaymentScreenNavigationConstants;
 import com.liferay.commerce.payment.integration.CommercePaymentIntegration;
 import com.liferay.commerce.payment.integration.CommercePaymentIntegrationRegistry;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
-import com.liferay.commerce.payment.web.internal.constants.FunctionCommercePaymentIntegrationScreenNavigationConstants;
 import com.liferay.commerce.payment.web.internal.display.context.FunctionCommercePaymentIntegrationConfigurationDisplayContext;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
@@ -45,8 +45,8 @@ public class
 
 	@Override
 	public String getCategoryKey() {
-		return FunctionCommercePaymentIntegrationScreenNavigationConstants.
-			CATEGORY_KEY_FUNCTION_COMMERCE_PAYMENT_INTEGRATION_CONFIGURATION;
+		return CommercePaymentScreenNavigationConstants.
+			CATEGORY_KEY_COMMERCE_PAYMENT_METHOD_CONFIGURATION;
 	}
 
 	@Override
@@ -58,14 +58,14 @@ public class
 	public String getLabel(Locale locale) {
 		return _language.get(
 			locale,
-			FunctionCommercePaymentIntegrationScreenNavigationConstants.
-				CATEGORY_KEY_FUNCTION_COMMERCE_PAYMENT_INTEGRATION_CONFIGURATION);
+			CommercePaymentScreenNavigationConstants.
+				CATEGORY_KEY_COMMERCE_PAYMENT_METHOD_CONFIGURATION);
 	}
 
 	@Override
 	public String getScreenNavigationKey() {
-		return FunctionCommercePaymentIntegrationScreenNavigationConstants.
-			SCREEN_NAVIGATION_KEY_FUNCTION_COMMERCE_PAYMENT_INTEGRATION;
+		return CommercePaymentScreenNavigationConstants.
+			SCREEN_NAVIGATION_KEY_COMMERCE_PAYMENT_METHOD;
 	}
 
 	@Override

@@ -25,13 +25,8 @@ public abstract class BaseDescendingPriorityComparator<T>
 
 	@Override
 	public int compare(Object object1, Object object2) {
-		Class<?> class1 = object1.getClass();
-
-		Priority priority1 = class1.getAnnotation(Priority.class);
-
-		Class<?> class2 = object2.getClass();
-
-		Priority priority2 = class2.getAnnotation(Priority.class);
+		Priority priority1 = BeanUtil.getPriority(object1);
+		Priority priority2 = BeanUtil.getPriority(object2);
 
 		if ((priority1 == null) && (priority2 == null)) {
 			return 0;
@@ -43,7 +38,7 @@ public abstract class BaseDescendingPriorityComparator<T>
 			return Integer.compare(_defaultPriority, priority1.value());
 		}
 
-		return Integer.compare(priority1.value(), priority2.value());
+		return Integer.compare(priority2.value(), priority1.value());
 	}
 
 	private final int _defaultPriority;

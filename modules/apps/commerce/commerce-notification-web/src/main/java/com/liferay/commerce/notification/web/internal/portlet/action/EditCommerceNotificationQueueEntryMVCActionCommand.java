@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -45,7 +44,10 @@ public class EditCommerceNotificationQueueEntryMVCActionCommand
 
 		try {
 			if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceNotificationQueues(actionRequest);
+				_commerceNotificationQueueEntryService.
+					deleteCommerceNotificationQueueEntry(
+						ParamUtil.getLong(
+							actionRequest, "commerceNotificationQueueEntryId"));
 			}
 			else if (cmd.equals("resend")) {
 				_resendCommerceNotificationQueueEntry(actionRequest);
@@ -62,35 +64,6 @@ public class EditCommerceNotificationQueueEntryMVCActionCommand
 			else {
 				throw exception;
 			}
-		}
-	}
-
-	private void _deleteCommerceNotificationQueues(ActionRequest actionRequest)
-		throws PortalException {
-
-		long[] deleteCommerceNotificationQueueEntryIds = null;
-
-		long commerceNotificationQueueEntryId = ParamUtil.getLong(
-			actionRequest, "commerceNotificationQueueEntryId");
-
-		if (commerceNotificationQueueEntryId > 0) {
-			deleteCommerceNotificationQueueEntryIds = new long[] {
-				commerceNotificationQueueEntryId
-			};
-		}
-		else {
-			deleteCommerceNotificationQueueEntryIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest, "deleteCommerceNotificationQueueEntryIds"),
-				0L);
-		}
-
-		for (long deleteCommerceNotificationQueueEntryId :
-				deleteCommerceNotificationQueueEntryIds) {
-
-			_commerceNotificationQueueEntryService.
-				deleteCommerceNotificationQueueEntry(
-					deleteCommerceNotificationQueueEntryId);
 		}
 	}
 

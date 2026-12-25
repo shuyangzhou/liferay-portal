@@ -8,7 +8,9 @@ package com.liferay.comment.web.internal.portlet.action;
 import com.liferay.comment.web.internal.constants.CommentPortletKeys;
 import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -39,6 +41,12 @@ public class EditDiscussionMVCRenderCommand implements MVCRenderCommand {
 		long commentId = ParamUtil.getLong(renderRequest, "commentId");
 
 		Comment comment = _commentManager.fetchComment(commentId);
+
+		if (comment == null) {
+			SessionErrors.add(renderRequest, NoSuchModelException.class);
+
+			return "/error.jsp";
+		}
 
 		renderRequest.setAttribute(WebKeys.COMMENT, comment);
 

@@ -81,11 +81,14 @@ public abstract class BaseDynamicInclude implements DynamicInclude {
 					clientExtensionEntryRel.getTypeSettings()
 				).build();
 
-			if (!Objects.equals(
-					typeSettingsUnicodeProperties.getProperty(
-						"scriptLocation", StringPool.BLANK),
-					getScriptLocation())) {
+			String scriptLocation = typeSettingsUnicodeProperties.getProperty(
+				"scriptLocation");
 
+			if (Validator.isNull(scriptLocation)) {
+				scriptLocation = "bottom";
+			}
+
+			if (!Objects.equals(scriptLocation, getScriptLocation())) {
 				continue;
 			}
 
@@ -141,7 +144,7 @@ public abstract class BaseDynamicInclude implements DynamicInclude {
 	protected JSONFactory jsonFactory;
 
 	private String _toScriptElementAttributes(
-		String scriptElementAttributesJSON) {
+		String loadType, String scriptElementAttributesJSON) {
 
 		StringBuilder stringBuilder = new StringBuilder();
 
@@ -162,7 +165,9 @@ public abstract class BaseDynamicInclude implements DynamicInclude {
 			while (iterator.hasNext()) {
 				String key = iterator.next();
 
-				if (key.equals("async") || key.equals("defer")) {
+				if ((loadType != null) &&
+					(key.equals("async") || key.equals("defer"))) {
+
 					continue;
 				}
 
@@ -220,7 +225,7 @@ public abstract class BaseDynamicInclude implements DynamicInclude {
 		printWriter.print(StringPool.SPACE);
 		printWriter.print(
 			_toScriptElementAttributes(
-				globalJSCET.getScriptElementAttributesJSON()));
+				loadType, globalJSCET.getScriptElementAttributesJSON()));
 		printWriter.print(" src=\"");
 		printWriter.print(globalJSCET.getURL());
 		printWriter.print("\"></script>");

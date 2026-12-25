@@ -18,13 +18,11 @@ public abstract class BaseCommentDisplayContext
 
 	@Override
 	public boolean isReplyButtonVisible() {
-		ThemeDisplay themeDisplay = getThemeDisplay();
-
-		Group group = themeDisplay.getSiteGroup();
-
-		if (group.isStagingGroup() || group.isStagedRemotely()) {
+		if (isLocalOrRemoteStagingGroup()) {
 			return false;
 		}
+
+		ThemeDisplay themeDisplay = getThemeDisplay();
 
 		if (themeDisplay.isSignedIn() ||
 			!SSOUtil.isLoginRedirectRequired(themeDisplay.getCompanyId())) {
@@ -36,5 +34,17 @@ public abstract class BaseCommentDisplayContext
 	}
 
 	protected abstract ThemeDisplay getThemeDisplay();
+
+	protected boolean isLocalOrRemoteStagingGroup() {
+		ThemeDisplay themeDisplay = getThemeDisplay();
+
+		Group siteGroup = themeDisplay.getSiteGroup();
+
+		if (siteGroup.isStagingGroup() || siteGroup.isStagedRemotely()) {
+			return true;
+		}
+
+		return false;
+	}
 
 }

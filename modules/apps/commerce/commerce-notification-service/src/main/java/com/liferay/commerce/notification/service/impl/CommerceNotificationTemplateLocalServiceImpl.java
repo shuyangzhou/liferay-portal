@@ -262,7 +262,7 @@ public class CommerceNotificationTemplateLocalServiceImpl
 			throw new CommerceNotificationTemplateNameException();
 		}
 
-		if (Validator.isNull(from)) {
+		if (!Validator.isEmailAddress(from)) {
 			throw new CommerceNotificationTemplateFromException();
 		}
 

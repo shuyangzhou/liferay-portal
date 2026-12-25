@@ -57,6 +57,9 @@ public class CTStore implements Store {
 		if (CTCollectionThreadLocal.isProductionMode()) {
 			_store.addFile(
 				companyId, repositoryId, fileName, versionLabel, inputStream);
+
+			_ctsContentLocalService.deleteCTSContent(
+				companyId, repositoryId, fileName, versionLabel, _storeType);
 		}
 		else {
 			_ensureCTSContentIsLoaded(
@@ -132,10 +135,10 @@ public class CTStore implements Store {
 		else {
 			_ensureCTSContentIsLoaded(
 				companyId, repositoryId, fileName, versionLabel);
-
-			_ctsContentLocalService.deleteCTSContent(
-				companyId, repositoryId, fileName, versionLabel, _storeType);
 		}
+
+		_ctsContentLocalService.deleteCTSContent(
+			companyId, repositoryId, fileName, versionLabel, _storeType);
 	}
 
 	@Override
@@ -143,6 +146,9 @@ public class CTStore implements Store {
 			long companyId, long repositoryId, String fileName,
 			String versionLabel)
 		throws PortalException {
+
+		versionLabel = _getVersionLabel(
+			companyId, repositoryId, fileName, versionLabel);
 
 		if (!CTCollectionThreadLocal.isProductionMode() &&
 			_isCTSContentLoaded(
@@ -250,6 +256,9 @@ public class CTStore implements Store {
 			long companyId, long repositoryId, String fileName,
 			String versionLabel)
 		throws PortalException {
+
+		versionLabel = _getVersionLabel(
+			companyId, repositoryId, fileName, versionLabel);
 
 		if (!CTCollectionThreadLocal.isProductionMode() &&
 			_isCTSContentLoaded(
@@ -381,6 +390,34 @@ public class CTStore implements Store {
 		}
 
 		return deletedCTSContentIds;
+	}
+
+	private String _getVersionLabel(
+		long companyId, long repositoryId, String fileName,
+		String versionLabel) {
+
+		if (CTCollectionThreadLocal.isProductionMode() ||
+			!versionLabel.isEmpty()) {
+
+			return versionLabel;
+		}
+
+		for (CTSContent ctsContent :
+				_ctsContentLocalService.getCTSContents(
+					companyId, repositoryId, fileName, _storeType)) {
+
+			String version = ctsContent.getVersion();
+
+			if (!versionLabel.isEmpty() &&
+				(DLUtil.compareVersions(version, versionLabel) <= 0)) {
+
+				continue;
+			}
+
+			versionLabel = version;
+		}
+
+		return versionLabel;
 	}
 
 	private boolean _isCTSContentLoaded(

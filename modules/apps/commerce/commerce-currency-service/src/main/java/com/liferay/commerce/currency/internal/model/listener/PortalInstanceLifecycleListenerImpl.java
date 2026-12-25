@@ -11,6 +11,8 @@ import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.model.Company;
 
+import java.util.List;
+
 /**
  * @author Marco Leo
  */
@@ -25,11 +27,11 @@ public class PortalInstanceLifecycleListenerImpl
 
 	@Override
 	public void portalInstanceRegistered(Company company) throws Exception {
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.fetchPrimaryCommerceCurrency(
-				company.getCompanyId());
+		List<CommerceCurrency> commerceCurrencies =
+			_commerceCurrencyLocalService.getCommerceCurrencies(
+				company.getCompanyId(), 0, 1, null);
 
-		if (commerceCurrency != null) {
+		if (!commerceCurrencies.isEmpty()) {
 			return;
 		}
 

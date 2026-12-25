@@ -398,10 +398,7 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 
 			Agreement agreement = new Agreement();
 
-			PayPalCommercePaymentRequest payPalCommercePaymentRequest =
-				(PayPalCommercePaymentRequest)commercePaymentRequest;
-
-			agreement.setToken(payPalCommercePaymentRequest.getTransactionId());
+			agreement.setToken(commercePaymentRequest.getTransactionId());
 
 			CommerceOrder commerceOrder =
 				_commerceOrderLocalService.getCommerceOrder(

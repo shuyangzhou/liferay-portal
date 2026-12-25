@@ -17,6 +17,7 @@ RemoteCommerceTaxConfiguration remoteCommerceTaxConfiguration = (RemoteCommerceT
 
 <aui:form action="<%= editRemoteCommerceTaxConfigurationURL %>" cssClass="container-fluid-1280" method="post" name="fm">
 	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
+	<aui:input name="commerceTaxMethodId" type="hidden" value='<%= ParamUtil.getLong(request, "commerceTaxMethodId") %>' />
 
 	<div class="lfr-form-content">
 		<div class="sheet">

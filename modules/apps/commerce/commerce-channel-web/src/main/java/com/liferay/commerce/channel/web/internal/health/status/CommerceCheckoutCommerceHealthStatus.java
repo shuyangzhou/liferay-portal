@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.List;
 import java.util.Locale;
@@ -61,9 +60,6 @@ public class CommerceCheckoutCommerceHealthStatus
 
 		String name = "Checkout";
 
-		String friendlyURL =
-			StringPool.FORWARD_SLASH + StringUtil.toLowerCase(name);
-
 		boolean privateLayout = true;
 
 		List<Layout> layouts = _layoutService.getLayouts(
@@ -76,7 +72,7 @@ public class CommerceCheckoutCommerceHealthStatus
 		Layout layout = _layoutService.addLayout(
 			null, commerceChannel.getSiteGroupId(), privateLayout,
 			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, name, name, null,
-			LayoutConstants.TYPE_PORTLET, true, friendlyURL,
+			LayoutConstants.TYPE_PORTLET, true, StringPool.BLANK,
 			new ServiceContext());
 
 		LayoutTypePortlet layoutTypePortlet =

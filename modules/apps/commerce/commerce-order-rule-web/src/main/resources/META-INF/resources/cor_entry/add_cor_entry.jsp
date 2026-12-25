@@ -11,8 +11,6 @@
 COREntryDisplayContext corEntryDisplayContext = (COREntryDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 %>
 
-<portlet:actionURL name="/cor_entry/edit_cor_entry" var="editCOREntryActionURL" />
-
 <commerce-ui:modal-content
 	title='<%= LanguageUtil.get(request, "add-order-rule") %>'
 	useNativeSubmit="<%= false %>"

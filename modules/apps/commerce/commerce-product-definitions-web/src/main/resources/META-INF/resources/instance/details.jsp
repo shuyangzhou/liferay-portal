@@ -44,7 +44,7 @@ boolean discontinued = BeanParamUtil.getBoolean(cpInstance, request, "discontinu
 	<liferay-ui:error exception="<%= CPInstancePriceException.class %>" message="please-enter-a-valid-price" />
 	<liferay-ui:error exception="<%= CPInstanceReplacementCPInstanceUuidException.class %>" message="please-enter-a-valid-replacement" />
 	<liferay-ui:error exception="<%= CPInstanceSkuException.class %>" message="please-enter-a-valid-sku" />
-	<liferay-ui:error exception="<%= DuplicateCPInstanceException.class %>" message="there-is-already-one-sku-with-the-external-reference-code" />
+	<liferay-ui:error exception="<%= DuplicateCPInstanceExternalReferenceCodeException.class %>" message="please-enter-a-unique-external-reference-code" />
 
 	<commerce-ui:panel
 		title='<%= LanguageUtil.get(request, "details") %>'

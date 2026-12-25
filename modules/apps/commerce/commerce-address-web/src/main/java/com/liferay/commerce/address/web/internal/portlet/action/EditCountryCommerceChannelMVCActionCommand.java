@@ -8,6 +8,7 @@ package com.liferay.commerce.address.web.internal.portlet.action;
 import com.liferay.commerce.address.web.internal.constants.CommerceAddressPortletKeys;
 import com.liferay.commerce.product.model.CommerceChannelRel;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Country;
@@ -21,11 +22,14 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
@@ -69,30 +73,46 @@ public class EditCountryCommerceChannelMVCActionCommand
 	}
 
 	private void _updateChannels(ActionRequest actionRequest) throws Exception {
-		long countryId = ParamUtil.getLong(actionRequest, "countryId");
-
-		_commerceChannelRelService.deleteCommerceChannelRels(
-			Country.class.getName(), countryId);
-
 		boolean channelFilterEnabled = ParamUtil.getBoolean(
 			actionRequest, "channelFilterEnabled");
 
+		Set<Long> commerceChannelIds = new HashSet<>();
+
 		if (channelFilterEnabled) {
-			long[] commerceChannelIds = StringUtil.split(
-				ParamUtil.getString(actionRequest, "commerceChannelIds"), 0L);
+			commerceChannelIds = SetUtil.fromArray(
+				StringUtil.split(
+					ParamUtil.getString(actionRequest, "commerceChannelIds"),
+					0L));
+		}
 
-			ServiceContext serviceContext = ServiceContextFactory.getInstance(
-				CommerceChannelRel.class.getName(), actionRequest);
+		long countryId = ParamUtil.getLong(actionRequest, "countryId");
 
-			for (long commerceChannelId : commerceChannelIds) {
-				if (commerceChannelId == 0) {
-					continue;
-				}
+		for (CommerceChannelRel commerceChannelRel :
+				_commerceChannelRelService.getCommerceChannelRels(
+					Country.class.getName(), countryId, null, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS)) {
 
-				_commerceChannelRelService.addCommerceChannelRel(
-					Country.class.getName(), countryId, commerceChannelId,
-					serviceContext);
+			if (commerceChannelIds.remove(
+					commerceChannelRel.getCommerceChannelId())) {
+
+				continue;
 			}
+
+			_commerceChannelRelService.deleteCommerceChannelRel(
+				commerceChannelRel.getCommerceChannelRelId());
+		}
+
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			CommerceChannelRel.class.getName(), actionRequest);
+
+		for (long commerceChannelId : commerceChannelIds) {
+			if (commerceChannelId == 0) {
+				continue;
+			}
+
+			_commerceChannelRelService.addCommerceChannelRel(
+				Country.class.getName(), countryId, commerceChannelId,
+				serviceContext);
 		}
 
 		_countryService.updateGroupFilterEnabled(

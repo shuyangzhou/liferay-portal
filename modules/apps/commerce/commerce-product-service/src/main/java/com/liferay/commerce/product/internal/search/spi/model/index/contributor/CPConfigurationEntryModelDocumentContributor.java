@@ -129,9 +129,7 @@ public class CPConfigurationEntryModelDocumentContributor
 						cpDefinition.getCPDefinitionId()));
 				document.addKeyword(
 					Field.NAME,
-					cpDefinition.getName(
-						_localization.getDefaultLanguageId(
-							cpDefinition.getName())),
+					cpDefinition.getName(cpDefinition.getDefaultLanguageId()),
 					true);
 
 				List<String> languageIds =

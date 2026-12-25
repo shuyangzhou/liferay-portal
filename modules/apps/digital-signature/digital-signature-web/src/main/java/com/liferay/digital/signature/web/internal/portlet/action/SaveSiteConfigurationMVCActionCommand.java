@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -54,6 +55,20 @@ public class SaveSiteConfigurationMVCActionCommand
 			SessionErrors.add(actionRequest, PrincipalException.class);
 
 			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+
+			return;
+		}
+
+		DigitalSignatureConfiguration companyDigitalSignatureConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				DigitalSignatureConfiguration.class,
+				themeDisplay.getCompanyId());
+
+		String siteSettingsStrategy =
+			companyDigitalSignatureConfiguration.siteSettingsStrategy();
+
+		if (Validator.isNull(siteSettingsStrategy) ||
+			siteSettingsStrategy.equals("always-inherit")) {
 
 			return;
 		}

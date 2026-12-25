@@ -32,6 +32,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -53,7 +54,6 @@ import com.liferay.portal.kernel.servlet.PortalSessionThreadLocal;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
-import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -287,7 +287,7 @@ public class CommerceMediaServlet extends HttpServlet {
 
 		ServletResponseUtil.sendFile(
 			httpServletRequest, httpServletResponse, fileEntry.getFileName(),
-			_file.getBytes(fileEntry.getContentStream()),
+			fileEntry.getContentStream(), fileEntry.getSize(),
 			fileEntry.getMimeType(), contentDisposition);
 	}
 
@@ -333,11 +333,6 @@ public class CommerceMediaServlet extends HttpServlet {
 								commerceVirtualOrderItemFileEntry.
 									getFileEntryId()),
 						fileEntryId)) {
-
-					_sendError(
-						httpServletResponse, HttpServletResponse.SC_NOT_FOUND,
-						"The commerce virtual order item file entry " +
-							fileEntryId + " does not exist");
 
 					_sendError(
 						httpServletResponse, HttpServletResponse.SC_NOT_FOUND,
@@ -393,9 +388,8 @@ public class CommerceMediaServlet extends HttpServlet {
 
 				ServletResponseUtil.sendFile(
 					httpServletRequest, httpServletResponse,
-					fileEntry.getFileName(),
-					_file.getBytes(fileEntry.getContentStream()),
-					fileEntry.getMimeType(),
+					fileEntry.getFileName(), fileEntry.getContentStream(),
+					fileEntry.getSize(), fileEntry.getMimeType(),
 					HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT);
 
 				_commerceVirtualOrderItemFileEntryLocalService.incrementUsages(
@@ -524,7 +518,16 @@ public class CommerceMediaServlet extends HttpServlet {
 				httpServletResponse);
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			if (portalException instanceof NoSuchModelException ||
+				portalException instanceof PrincipalException) {
+
+				if (_log.isDebugEnabled()) {
+					_log.debug(portalException);
+				}
+			}
+			else {
+				_log.error(portalException);
+			}
 
 			httpServletResponse.sendError(HttpServletResponse.SC_NOT_FOUND);
 		}
@@ -641,9 +644,8 @@ public class CommerceMediaServlet extends HttpServlet {
 
 			ServletResponseUtil.sendFile(
 				httpServletRequest, httpServletResponse,
-				fileEntry.getFileName(),
-				_file.getBytes(fileEntry.getContentStream()),
-				fileEntry.getMimeType(),
+				fileEntry.getFileName(), fileEntry.getContentStream(),
+				fileEntry.getSize(), fileEntry.getMimeType(),
 				HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT);
 		}
 		catch (PortalException portalException) {
@@ -722,9 +724,6 @@ public class CommerceMediaServlet extends HttpServlet {
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
-
-	@Reference
-	private File _file;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"

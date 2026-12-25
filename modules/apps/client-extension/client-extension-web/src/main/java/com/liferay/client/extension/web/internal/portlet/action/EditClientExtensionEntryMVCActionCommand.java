@@ -77,11 +77,13 @@ public class EditClientExtensionEntryMVCActionCommand
 			ClientExtensionEntry clientExtensionEntry =
 				_fetchClientExtensionEntry(actionRequest);
 
-			if (clientExtensionEntry != null) {
-				cet = _cetFactory.create(clientExtensionEntry, false);
+			if ((clientExtensionEntry == null) ||
+				(exception instanceof PortalException)) {
+
+				cet = _cetFactory.create(actionRequest);
 			}
 			else {
-				cet = _cetFactory.create(actionRequest);
+				cet = _cetFactory.create(clientExtensionEntry, false);
 			}
 
 			actionRequest.setAttribute(

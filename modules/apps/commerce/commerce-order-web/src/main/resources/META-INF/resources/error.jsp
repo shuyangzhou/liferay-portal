@@ -15,5 +15,6 @@
 <liferay-ui:error exception="<%= NoSuchObjectEntryException.class %>" message="the-object-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchOrderException.class %>" message="the-order-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchOrderNoteException.class %>" message="the-note-could-not-be-found" />
+<liferay-ui:error key="commentDoesNotExist" message="the-comment-could-not-be-found" />
 
 <liferay-ui:error-principal />

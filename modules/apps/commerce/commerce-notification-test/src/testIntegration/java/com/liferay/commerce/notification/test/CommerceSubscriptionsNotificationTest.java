@@ -137,7 +137,7 @@ public class CommerceSubscriptionsNotificationTest {
 			addCommerceNotificationTemplate(
 				null, _user.getUserId(), _commerceOrder.getGroupId(),
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(),
+				RandomTestUtil.randomString() + "@liferay.com",
 				RandomTestUtil.randomLocaleStringMap(),
 				String.valueOf(_toUser.getUserId()),
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
@@ -190,6 +190,8 @@ public class CommerceSubscriptionsNotificationTest {
 	private void _addCommerceNotificationTemplates() throws Exception {
 		_commerceNotificationTemplateList = new ArrayList<>(4);
 
+		_serviceContext.setScopeGroupId(_commerceChannel.getGroupId());
+
 		for (String commerceSubscriptionNotification :
 				_COMMERCE_SUBSCRIPTION_NOTIFICATIONS) {
 
@@ -210,7 +212,7 @@ public class CommerceSubscriptionsNotificationTest {
 			TransformUtil.transform(
 				CommerceNotificationQueueEntryTestUtil.
 					getCommerceNotificationQueueEntries(
-						_group.getGroupId(), QueryUtil.ALL_POS,
+						_commerceChannel.getGroupId(), QueryUtil.ALL_POS,
 						QueryUtil.ALL_POS, null),
 				commerceNotificationQueueEntry -> {
 					CommerceNotificationTemplate commerceNotificationTemplate =

@@ -108,9 +108,11 @@ CommerceAddressDisplayContext commerceAddressDisplayContext = (CommerceAddressDi
 					</div>
 				</aui:form>
 
-				<aui:button-row>
-					<aui:button cssClass="btn-lg" href="<%= commerceAddressDisplayContext.getAddCommerceAddressURL() %>" name="addAddressButton" value='<%= LanguageUtil.get(request, "add-address") %>' />
-				</aui:button-row>
+				<c:if test="<%= commerceAddressDisplayContext.getAccountEntry() != null %>">
+					<aui:button-row>
+						<aui:button cssClass="btn-lg" href="<%= commerceAddressDisplayContext.getAddCommerceAddressURL() %>" name="addAddressButton" value='<%= LanguageUtil.get(request, "add-address") %>' />
+					</aui:button-row>
+				</c:if>
 			</div>
 		</liferay-ddm:template-renderer>
 	</c:otherwise>

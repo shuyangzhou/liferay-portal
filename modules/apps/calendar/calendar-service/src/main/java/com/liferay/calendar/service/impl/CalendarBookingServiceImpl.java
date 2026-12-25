@@ -315,13 +315,19 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 				WorkflowConstants.STATUS_APPROVED,
 				CalendarBookingWorkflowConstants.STATUS_MAYBE
 			},
-			0, max, null);
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+
+		calendarBookings = ListUtil.sort(
+			calendarBookings,
+			(calendarBooking1, calendarBooking2) -> Long.compare(
+				calendarBooking1.getStartTime(),
+				calendarBooking2.getStartTime()));
 
 		return _exportToRSS(
 			calendar.getName(themeDisplay.getLocale()),
 			calendar.getDescription(themeDisplay.getLocale()), type, version,
 			displayStyle, _portal.getLayoutFullURL(themeDisplay),
-			calendarBookings, themeDisplay);
+			ListUtil.subList(calendarBookings, 0, max), themeDisplay);
 	}
 
 	@Override
@@ -799,6 +805,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 		syndFeed.setEntries(syndEntries);
 
 		Locale locale = themeDisplay.getLocale();
+		String rssTemplate = _getRSSTemplate(displayStyle);
 
 		for (CalendarBooking calendarBooking : calendarBookings) {
 			SyndEntry syndEntry = new SyndEntry();
@@ -809,7 +816,8 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 			syndContent.setType(RSSUtil.ENTRY_TYPE_DEFAULT);
 			syndContent.setValue(
-				_getContent(calendarBooking, displayStyle, themeDisplay));
+				_getContent(
+					calendarBooking, displayStyle, rssTemplate, themeDisplay));
 
 			syndEntry.setDescription(syndContent);
 
@@ -872,6 +880,13 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			calendarBookings,
 			calendarBooking -> {
 				try {
+					if (!_calendarModelResourcePermission.contains(
+							getPermissionChecker(),
+							calendarBooking.getCalendarId(), ActionKeys.VIEW)) {
+
+						return null;
+					}
+
 					return _filterCalendarBooking(calendarBooking);
 				}
 				catch (PortalException portalException) {
@@ -924,7 +939,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 	private String _getContent(
 		CalendarBooking calendarBooking, String displayStyle,
-		ThemeDisplay themeDisplay) {
+		String rssTemplate, ThemeDisplay themeDisplay) {
 
 		if (displayStyle.equals(RSSUtil.DISPLAY_STYLE_ABSTRACT)) {
 			return StringUtil.shorten(
@@ -933,20 +948,6 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 		if (displayStyle.equals(RSSUtil.DISPLAY_STYLE_TITLE)) {
 			return calendarBooking.getTitle(themeDisplay.getLocale());
-		}
-
-		String content = null;
-
-		try {
-			content = StringUtil.read(
-				CalendarServiceConfigurationValues.class.getClassLoader(),
-				CalendarServiceConfigurationValues.CALENDAR_RSS_TEMPLATE);
-		}
-		catch (IOException ioException) {
-			_log.error(
-				"Unable to read the content for " +
-					CalendarServiceConfigurationValues.CALENDAR_RSS_TEMPLATE,
-				ioException);
 		}
 
 		TimeZone timeZone = themeDisplay.getTimeZone();
@@ -959,7 +960,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			themeDisplay.getLocale(), timeZone);
 
 		return StringUtil.replace(
-			content,
+			rssTemplate,
 			new String[] {
 				"[$EVENT_DESCRIPTION$]", "[$EVENT_END_DATE$]",
 				"[$EVENT_LOCATION$]", "[$EVENT_START_DATE$]", "[$EVENT_TITLE$]"
@@ -971,6 +972,28 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 				dateTimeFormat.format(calendarBooking.getStartTime()),
 				calendarBooking.getTitle(themeDisplay.getLocale())
 			});
+	}
+
+	private String _getRSSTemplate(String displayStyle) {
+		if (displayStyle.equals(RSSUtil.DISPLAY_STYLE_ABSTRACT) ||
+			displayStyle.equals(RSSUtil.DISPLAY_STYLE_TITLE)) {
+
+			return null;
+		}
+
+		try {
+			return StringUtil.read(
+				CalendarServiceConfigurationValues.class.getClassLoader(),
+				CalendarServiceConfigurationValues.CALENDAR_RSS_TEMPLATE);
+		}
+		catch (IOException ioException) {
+			_log.error(
+				"Unable to read the content for " +
+					CalendarServiceConfigurationValues.CALENDAR_RSS_TEMPLATE,
+				ioException);
+		}
+
+		return null;
 	}
 
 	private boolean _isPendingInWorkflow(CalendarBooking calendarBooking)

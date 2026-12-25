@@ -195,18 +195,21 @@ public class CommerceAccountDisplayContext {
 			new ArrayList<>();
 
 		for (CommerceShippingMethod commerceShippingMethod :
-				_commerceShippingMethodService.getCommerceShippingMethods(
-					_commerceChannel.getGroupId(), true, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS,
+				ListUtil.sort(
+					_commerceShippingMethodService.getCommerceShippingMethods(
+						_commerceChannel.getGroupId(), true, QueryUtil.ALL_POS,
+						QueryUtil.ALL_POS, null),
 					new CommerceShippingMethodNameComparator(true, locale))) {
 
 			commerceShippingFixedOptions.addAll(
-				_commerceShippingFixedOptionService.
-					getCommerceShippingFixedOptions(
-						commerceShippingMethod.getCommerceShippingMethodId(),
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-						new CommerceShippingFixedOptionNameComparator(
-							true, locale)));
+				ListUtil.sort(
+					_commerceShippingFixedOptionService.
+						getCommerceShippingFixedOptions(
+							commerceShippingMethod.
+								getCommerceShippingMethodId(),
+							QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+					new CommerceShippingFixedOptionNameComparator(
+						true, locale)));
 		}
 
 		return commerceShippingFixedOptions;

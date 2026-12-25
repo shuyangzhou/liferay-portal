@@ -203,7 +203,13 @@ public class EditClientExtensionEntryDisplayContext<T extends CET> {
 				_themeDisplay.getLocale(), _cet.getType());
 		}
 
-		return _cet.getName(_themeDisplay.getLocale());
+		String name = _cet.getName(_themeDisplay.getLocale());
+
+		if (Validator.isNull(name)) {
+			return getTypeLabel();
+		}
+
+		return name;
 	}
 
 	public String getType() {

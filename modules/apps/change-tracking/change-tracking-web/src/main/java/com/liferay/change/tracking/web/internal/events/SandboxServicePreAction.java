@@ -43,7 +43,7 @@ public class SandboxServicePreAction extends Action {
 		try {
 			User user = _portal.getUser(httpServletRequest);
 
-			if ((user == null) ||
+			if ((user == null) || user.isOnDemandUser() ||
 				!_ctSettingsConfigurationHelper.isEnabled(
 					user.getCompanyId()) ||
 				!_ctSettingsConfigurationHelper.isSandboxEnabled(

@@ -41,8 +41,11 @@ public class BulkSelectionSelectionRunnerImpl implements BulkSelectionRunner {
 
 		for (BackgroundTask backgroundTask :
 				_backgroundTaskLocalService.getBackgroundTasks(
-					BulkSelectionBackgroundTaskExecutor.class.getName(),
-					BackgroundTaskConstants.STATUS_IN_PROGRESS)) {
+					new long[] {BackgroundTaskConstants.GROUP_ID_DEFAULT},
+					new String[] {
+						BulkSelectionBackgroundTaskExecutor.class.getName()
+					},
+					false)) {
 
 			if (backgroundTask.getUserId() == userId) {
 				return true;

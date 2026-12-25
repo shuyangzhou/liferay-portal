@@ -29,12 +29,10 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
-import com.liferay.portal.kernel.model.Theme;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
-import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
@@ -84,15 +82,6 @@ public class CommerceGuestCheckoutAuthenticationCommerceHealthStatus
 		String friendlyURL =
 			StringPool.FORWARD_SLASH + StringUtil.toLowerCase(name);
 
-		boolean privateLayout = true;
-
-		List<Layout> layouts = _layoutService.getLayouts(
-			commerceChannel.getSiteGroupId(), true);
-
-		if (layouts.isEmpty()) {
-			privateLayout = false;
-		}
-
 		ServiceContext serviceContext = new ServiceContext();
 
 		serviceContext.setScopeGroupId(commerceChannel.getSiteGroupId());
@@ -103,7 +92,7 @@ public class CommerceGuestCheckoutAuthenticationCommerceHealthStatus
 		serviceContext.setUserId(currentUser.getUserId());
 
 		Layout layout = _layoutService.addLayout(
-			null, commerceChannel.getSiteGroupId(), privateLayout,
+			null, commerceChannel.getSiteGroupId(), false,
 			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, name, name, null,
 			LayoutConstants.TYPE_PORTLET, true, friendlyURL, serviceContext);
 
@@ -114,12 +103,6 @@ public class CommerceGuestCheckoutAuthenticationCommerceHealthStatus
 			"lfr-theme:regular:show-mini-cart", "false");
 
 		layout.setTypeSettingsProperties(typeSettingsUnicodeProperties);
-
-		Theme theme = layout.getTheme();
-
-		_layoutSetLocalService.updateLookAndFeel(
-			serviceContext.getScopeGroupId(), privateLayout, theme.getThemeId(),
-			StringPool.BLANK, StringPool.BLANK);
 
 		LayoutTypePortlet layoutTypePortlet =
 			(LayoutTypePortlet)layout.getLayoutType();
@@ -262,17 +245,8 @@ public class CommerceGuestCheckoutAuthenticationCommerceHealthStatus
 		String friendlyURL =
 			StringPool.FORWARD_SLASH + StringUtil.toLowerCase(name);
 
-		boolean privateLayout = true;
-
-		List<Layout> layouts = _layoutService.getLayouts(
-			commerceChannel.getSiteGroupId(), true);
-
-		if (layouts.isEmpty()) {
-			privateLayout = false;
-		}
-
 		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
-			commerceChannel.getSiteGroupId(), privateLayout, friendlyURL);
+			commerceChannel.getSiteGroupId(), false, friendlyURL);
 
 		if (layout != null) {
 			return true;
@@ -310,9 +284,6 @@ public class CommerceGuestCheckoutAuthenticationCommerceHealthStatus
 
 	@Reference
 	private LayoutService _layoutService;
-
-	@Reference
-	private LayoutSetLocalService _layoutSetLocalService;
 
 	@Reference
 	private Portal _portal;

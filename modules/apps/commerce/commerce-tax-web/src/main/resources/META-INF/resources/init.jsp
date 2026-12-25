@@ -17,6 +17,7 @@ taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 
 <%@ page import="com.liferay.commerce.constants.CommerceTaxScreenNavigationConstants" %><%@
 page import="com.liferay.commerce.tax.exception.CommerceTaxMethodNameException" %><%@
+page import="com.liferay.commerce.tax.exception.NoSuchTaxMethodException" %><%@
 page import="com.liferay.commerce.tax.model.CommerceTaxMethod" %><%@
 page import="com.liferay.commerce.tax.web.internal.display.context.CommerceTaxMethodsDisplayContext" %><%@
 page import="com.liferay.petra.string.StringPool" %><%@

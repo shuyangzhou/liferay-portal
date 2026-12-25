@@ -294,17 +294,8 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		// Add
 
 		if (commercePriceEntryId > 0) {
-			CommercePriceEntry commercePriceEntry =
-				_commercePriceEntryPersistence.findByPrimaryKey(
-					commercePriceEntryId);
-
-			_validateMinQuantity(commercePriceEntry, minQuantity);
-			_validateCommercePriceEntryId(
-				0L, commercePriceEntry.getCommercePriceEntryId(), minQuantity);
-
 			return commerceTierPriceEntryLocalService.addCommerceTierPriceEntry(
-				externalReferenceCode,
-				commercePriceEntry.getCommercePriceEntryId(), price, promoPrice,
+				externalReferenceCode, commercePriceEntryId, price, promoPrice,
 				minQuantity, bulkPricing, discountDiscovery, discountLevel1,
 				discountLevel2, discountLevel3, discountLevel4,
 				displayDateMonth, displayDateDay, displayDateYear,
@@ -318,10 +309,6 @@ public class CommerceTierPriceEntryLocalServiceImpl
 				_commercePriceEntryPersistence.findByERC_C(
 					priceEntryExternalReferenceCode,
 					serviceContext.getCompanyId());
-
-			_validateMinQuantity(commercePriceEntry, minQuantity);
-			_validateCommercePriceEntryId(
-				0L, commercePriceEntry.getCommercePriceEntryId(), minQuantity);
 
 			return commerceTierPriceEntryLocalService.addCommerceTierPriceEntry(
 				externalReferenceCode,

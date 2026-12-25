@@ -9,11 +9,14 @@ import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
 import com.liferay.portal.kernel.model.CompanyTable;
+import com.liferay.portal.kernel.model.GroupTable;
 import com.liferay.portal.kernel.model.LayoutTable;
 import com.liferay.portal.kernel.model.PortletPreferenceValueTable;
 import com.liferay.portal.kernel.model.PortletPreferencesTable;
+import com.liferay.portal.kernel.model.UserTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.portal.kernel.service.persistence.PortletPreferencesPersistence;
+import com.liferay.portal.kernel.util.PortletKeys;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -45,6 +48,30 @@ public class PortletPreferenceTableReferenceDefinition
 			CompanyTable.INSTANCE.companyId
 		).singleColumnReference(
 			PortletPreferencesTable.INSTANCE.plid, LayoutTable.INSTANCE.plid
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				GroupTable.INSTANCE
+			).innerJoinON(
+				PortletPreferencesTable.INSTANCE,
+				PortletPreferencesTable.INSTANCE.ownerId.eq(
+					GroupTable.INSTANCE.groupId
+				).and(
+					PortletPreferencesTable.INSTANCE.ownerType.eq(
+						PortletKeys.PREFS_OWNER_TYPE_GROUP)
+				)
+			)
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				UserTable.INSTANCE
+			).innerJoinON(
+				PortletPreferencesTable.INSTANCE,
+				PortletPreferencesTable.INSTANCE.ownerId.eq(
+					UserTable.INSTANCE.userId
+				).and(
+					PortletPreferencesTable.INSTANCE.ownerType.eq(
+						PortletKeys.PREFS_OWNER_TYPE_USER)
+				)
+			)
 		);
 	}
 

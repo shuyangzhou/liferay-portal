@@ -177,6 +177,8 @@ public class CommercePaymentEntryLocalServiceImpl
 				transactionCode, type);
 		}
 
+		_validatePaymentStatus(paymentStatus);
+
 		commercePaymentEntry =
 			commercePaymentEntryLocalService.addCommercePaymentEntry(
 				userId, classNameId, classPK, commerceChannelId, amount,
@@ -205,8 +207,16 @@ public class CommercePaymentEntryLocalServiceImpl
 		for (CommercePaymentEntry commercePaymentEntry :
 				commercePaymentEntries) {
 
+			commercePaymentEntry =
+				commercePaymentEntryPersistence.fetchByPrimaryKey(
+					commercePaymentEntry.getCommercePaymentEntryId());
+
+			if (commercePaymentEntry == null) {
+				continue;
+			}
+
 			commercePaymentEntryLocalService.deleteCommercePaymentEntry(
-				commercePaymentEntry.getCommercePaymentEntryId());
+				commercePaymentEntry);
 		}
 	}
 
@@ -216,6 +226,21 @@ public class CommercePaymentEntryLocalServiceImpl
 	public CommercePaymentEntry deleteCommercePaymentEntry(
 			CommercePaymentEntry commercePaymentEntry)
 		throws PortalException {
+
+		List<CommercePaymentEntry> refundCommercePaymentEntries =
+			commercePaymentEntryPersistence.findByC_C_C_T(
+				commercePaymentEntry.getCompanyId(),
+				_classNameLocalService.getClassNameId(
+					CommercePaymentEntry.class.getName()),
+				commercePaymentEntry.getCommercePaymentEntryId(),
+				CommercePaymentEntryConstants.TYPE_REFUND);
+
+		for (CommercePaymentEntry refundCommercePaymentEntry :
+				refundCommercePaymentEntries) {
+
+			commercePaymentEntryLocalService.deleteCommercePaymentEntry(
+				refundCommercePaymentEntry);
+		}
 
 		commercePaymentEntryPersistence.remove(commercePaymentEntry);
 
@@ -389,6 +414,8 @@ public class CommercePaymentEntryLocalServiceImpl
 			commercePaymentEntry.getClassNameId(),
 			commercePaymentEntry.getClassPK(), amount, paymentIntegrationType,
 			commercePaymentEntry.getPaymentStatus(), reasonKey, type);
+
+		_validatePaymentStatus(paymentStatus);
 
 		if (commercePaymentEntry.getCommerceChannelId() != commerceChannelId) {
 			_validateCommerceChannelId(
@@ -716,6 +743,17 @@ public class CommercePaymentEntryLocalServiceImpl
 
 				throw new CommercePaymentEntryCommerceChannelIdException();
 			}
+		}
+	}
+
+	private void _validatePaymentStatus(int paymentStatus)
+		throws PortalException {
+
+		if (!ArrayUtil.contains(
+				CommercePaymentEntryConstants.STATUSES, paymentStatus)) {
+
+			throw new CommercePaymentEntryPaymentStatusException(
+				"Invalid payment status " + paymentStatus);
 		}
 	}
 

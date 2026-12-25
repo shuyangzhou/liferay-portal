@@ -88,7 +88,9 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 
 		try {
 			if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceOrders(actionRequest);
+				_commerceOrderHttpHelper.deleteCommerceOrder(
+					actionRequest,
+					ParamUtil.getLong(actionRequest, "commerceOrderId"));
 			}
 			else if (cmd.equals("addBillingAddress")) {
 				_addBillingAddress(actionRequest);
@@ -263,28 +265,6 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 
 		_commerceOrderPortletResourcePermission.check(
 			permissionChecker, commerceOrder.getGroupId(), actionId);
-	}
-
-	private void _deleteCommerceOrders(ActionRequest actionRequest)
-		throws PortalException {
-
-		long[] deleteCommerceOrderIds = null;
-
-		long commerceOrderId = ParamUtil.getLong(
-			actionRequest, "commerceOrderId");
-
-		if (commerceOrderId > 0) {
-			deleteCommerceOrderIds = new long[] {commerceOrderId};
-		}
-		else {
-			deleteCommerceOrderIds = ParamUtil.getLongValues(
-				actionRequest, "id");
-		}
-
-		for (long deleteCommerceOrderId : deleteCommerceOrderIds) {
-			_commerceOrderHttpHelper.deleteCommerceOrder(
-				actionRequest, deleteCommerceOrderId);
-		}
 	}
 
 	private void _executeTransition(

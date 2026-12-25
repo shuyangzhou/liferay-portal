@@ -24,6 +24,16 @@ portletDisplay.setURLBack(String.valueOf(renderResponse.createRenderURL()));
 	title='<%= LanguageUtil.format(request, "edit-x", commerceOrderItem.getSku()) %>'
 >
 	<liferay-ui:error embed="<%= false %>" exception="<%= CommerceShipmentItemQuantityException.class %>" message="please-enter-a-valid-quantity" />
+
+	<liferay-ui:error embed="<%= false %>" exception="<%= CommerceShipmentStatusException.class %>">
+
+		<%
+		CommerceShipment commerceShipment = commerceShipmentItemDisplayContext.getCommerceShipment();
+		%>
+
+		<liferay-ui:message key="shipment-status" />: <liferay-ui:message key="<%= CommerceShipmentConstants.getShipmentStatusLabel(commerceShipment.getStatus()) %>" />
+	</liferay-ui:error>
+
 	<liferay-ui:error embed="<%= false %>" exception="<%= DuplicateCommerceShipmentItemException.class %>" message="please-enter-a-unique-external-reference-code" />
 
 	<aui:form action="<%= editCommerceShipmentItemActionURL %>" method="post" name="fm">

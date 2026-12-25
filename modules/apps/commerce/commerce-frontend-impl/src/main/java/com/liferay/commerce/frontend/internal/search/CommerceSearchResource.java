@@ -43,6 +43,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
+import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.SearchContext;
@@ -58,6 +59,7 @@ import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
+import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -196,17 +198,25 @@ public class CommerceSearchResource {
 			long accountId, ThemeDisplay themeDisplay)
 		throws PortalException {
 
-		PortletURL editURL = PortletProviderUtil.getPortletURL(
-			themeDisplay.getRequest(), AccountEntry.class.getName(),
-			PortletProvider.Action.VIEW);
+		LayoutSet layoutSet = themeDisplay.getLayoutSet();
 
-		if (editURL == null) {
+		Layout layout = _getAccountManagementLayout(
+			themeDisplay.getScopeGroupId(), layoutSet.isPrivateLayout());
+
+		if (layout == null) {
 			return StringPool.BLANK;
 		}
 
-		editURL.setParameter("commerceAccountId", String.valueOf(accountId));
-
-		return editURL.toString();
+		return PortletURLBuilder.create(
+			PortletURLFactoryUtil.create(
+				themeDisplay.getRequest(),
+				AccountPortletKeys.ACCOUNT_ENTRIES_MANAGEMENT, layout,
+				PortletRequest.RENDER_PHASE)
+		).setMVCRenderCommandName(
+			"/account_admin/edit_account_entry"
+		).setParameter(
+			"accountEntryId", accountId
+		).buildString();
 	}
 
 	private String _getCatalogFriendlyURL(ThemeDisplay themeDisplay)

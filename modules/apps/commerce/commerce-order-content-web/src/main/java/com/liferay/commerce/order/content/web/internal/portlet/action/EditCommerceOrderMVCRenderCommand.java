@@ -7,12 +7,16 @@ package com.liferay.commerce.order.content.web.internal.portlet.action;
 
 import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.constants.CommercePortletKeys;
+import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
+import com.liferay.commerce.order.CommerceOrderValidatorRegistry;
+import com.liferay.commerce.order.CommerceOrderValidatorResult;
 import com.liferay.commerce.order.content.web.internal.display.context.CommerceOrderContentDisplayContext;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.portlet.PortletURLFactory;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
@@ -113,6 +117,15 @@ public class EditCommerceOrderMVCRenderCommand implements MVCRenderCommand {
 				return "/pending_commerce_orders/new_view.jsp";
 			}
 
+			if (commerceOrder != null) {
+				renderRequest.setAttribute(
+					CommerceWebKeys.COMMERCE_ORDER_ERROR_MESSAGES,
+					TransformUtil.transform(
+						_commerceOrderValidatorRegistry.validate(
+							renderRequest.getLocale(), commerceOrder),
+						CommerceOrderValidatorResult::getLocalizedMessage));
+			}
+
 			return "/pending_commerce_orders/edit_commerce_order.jsp";
 		}
 		catch (Exception exception) {
@@ -152,6 +165,9 @@ public class EditCommerceOrderMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private CommerceOrderHttpHelper _commerceOrderHttpHelper;
+
+	@Reference
+	private CommerceOrderValidatorRegistry _commerceOrderValidatorRegistry;
 
 	@Reference
 	private Portal _portal;

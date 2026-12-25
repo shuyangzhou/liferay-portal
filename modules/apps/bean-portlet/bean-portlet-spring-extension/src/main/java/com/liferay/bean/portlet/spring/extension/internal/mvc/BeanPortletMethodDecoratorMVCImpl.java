@@ -7,8 +7,10 @@ package com.liferay.bean.portlet.spring.extension.internal.mvc;
 
 import com.liferay.bean.portlet.extension.BeanPortletMethod;
 import com.liferay.bean.portlet.extension.BeanPortletMethodDecorator;
+import com.liferay.bean.portlet.extension.BeanPortletMethodType;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 
 import jakarta.annotation.ManagedBean;
 
@@ -22,6 +24,8 @@ import jakarta.portlet.PortletResponse;
 
 import jakarta.validation.MessageInterpolator;
 import jakarta.validation.Validator;
+import jakarta.validation.executable.ExecutableType;
+import jakarta.validation.executable.ValidateOnExecution;
 
 import jakarta.ws.rs.core.Configuration;
 
@@ -50,16 +54,23 @@ public class BeanPortletMethodDecoratorMVCImpl
 
 		boolean controller = _isController(beanPortletMethod);
 
-		Object eventObject = _getEventObject(beanPortletMethod.getBeanClass());
+		Object eventObject = null;
+
+		if (controller) {
+			eventObject = _getEventObject(beanPortletMethod.getBeanClass());
+		}
 
 		return new ControllerInterceptor(
 			_applicationEventPublisher,
 			new BeanValidationInterceptor(
 				new CsrfValidationInterceptor(
-					beanPortletMethod, _configuration, controller),
-				controller, _messageInterpolator,
-				(MutableBindingResult)_bindingResult, _mvcContext, eventObject,
-				_validator),
+					beanPortletMethod, _configuration,
+					controller &&
+					(beanPortletMethod.getBeanPortletMethodType() !=
+						BeanPortletMethodType.RENDER)),
+				controller && _isValidateOnExecution(beanPortletMethod),
+				_messageInterpolator, (MutableBindingResult)_bindingResult,
+				_mvcContext, eventObject, _validator),
 			controller, eventObject, portletRequest, portletResponse);
 	}
 
@@ -98,6 +109,16 @@ public class BeanPortletMethodDecoratorMVCImpl
 	}
 
 	private boolean _isController(BeanPortletMethod beanPortletMethod) {
+		BeanPortletMethodType beanPortletMethodType =
+			beanPortletMethod.getBeanPortletMethodType();
+
+		if ((beanPortletMethodType != BeanPortletMethodType.ACTION) &&
+			(beanPortletMethodType != BeanPortletMethodType.RENDER) &&
+			(beanPortletMethodType != BeanPortletMethodType.SERVE_RESOURCE)) {
+
+			return false;
+		}
+
 		Method method = beanPortletMethod.getMethod();
 
 		if (method.isAnnotationPresent(Controller.class)) {
@@ -107,6 +128,24 @@ public class BeanPortletMethodDecoratorMVCImpl
 		Class<?> declaringClass = method.getDeclaringClass();
 
 		return declaringClass.isAnnotationPresent(Controller.class);
+	}
+
+	private boolean _isValidateOnExecution(
+		BeanPortletMethod beanPortletMethod) {
+
+		Method method = beanPortletMethod.getMethod();
+
+		ValidateOnExecution validateOnExecution = method.getAnnotation(
+			ValidateOnExecution.class);
+
+		if ((validateOnExecution != null) &&
+			ArrayUtil.contains(
+				validateOnExecution.type(), ExecutableType.NONE)) {
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

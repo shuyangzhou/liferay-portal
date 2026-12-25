@@ -66,7 +66,7 @@ public class CTEntryModelDocumentContributor
 
 		if (user != null) {
 			document.addKeyword(Field.USER_ID, user.getUserId());
-			document.addText(Field.USER_NAME, user.getFullName());
+			document.addTextSortable(Field.USER_NAME, user.getFullName());
 		}
 
 		document.addKeyword("ctCollectionId", ctEntry.getCtCollectionId());

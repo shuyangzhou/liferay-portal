@@ -19,11 +19,15 @@ import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -61,11 +65,10 @@ public class CommerceNotificationTemplateFDSDataProvider
 			_commerceChannelService.getCommerceChannel(commerceChannelId);
 
 		return TransformUtil.transform(
-			_commerceNotificationTemplateService.
-				getCommerceNotificationTemplates(
-					commerceChannel.getGroupId(),
-					fdsPagination.getStartPosition(),
-					fdsPagination.getEndPosition(), null),
+			_getCommerceNotificationTemplates(
+				commerceChannel.getGroupId(), fdsKeywords.getKeywords(),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition()),
 			commerceNotificationTemplate -> new NotificationTemplate(
 				_getEnabled(commerceNotificationTemplate, httpServletRequest),
 				commerceNotificationTemplate.getName(),
@@ -86,8 +89,44 @@ public class CommerceNotificationTemplateFDSDataProvider
 		CommerceChannel commerceChannel =
 			_commerceChannelService.getCommerceChannel(commerceChannelId);
 
-		return _commerceNotificationTemplateService.
-			getCommerceNotificationTemplatesCount(commerceChannel.getGroupId());
+		if (Validator.isNull(fdsKeywords.getKeywords())) {
+			return _commerceNotificationTemplateService.
+				getCommerceNotificationTemplatesCount(
+					commerceChannel.getGroupId());
+		}
+
+		List<CommerceNotificationTemplate> commerceNotificationTemplates =
+			_getCommerceNotificationTemplates(
+				commerceChannel.getGroupId(), fdsKeywords.getKeywords(),
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+		return commerceNotificationTemplates.size();
+	}
+
+	private List<CommerceNotificationTemplate>
+			_getCommerceNotificationTemplates(
+				long groupId, String keywords, int start, int end)
+		throws PortalException {
+
+		if (Validator.isNull(keywords)) {
+			return _commerceNotificationTemplateService.
+				getCommerceNotificationTemplates(groupId, start, end, null);
+		}
+
+		String lowerCaseKeywords = StringUtil.toLowerCase(keywords);
+
+		return ListUtil.subList(
+			ListUtil.filter(
+				_commerceNotificationTemplateService.
+					getCommerceNotificationTemplates(
+						groupId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+				commerceNotificationTemplate -> {
+					String lowerCaseName = StringUtil.toLowerCase(
+						commerceNotificationTemplate.getName());
+
+					return lowerCaseName.contains(lowerCaseKeywords);
+				}),
+			start, end);
 	}
 
 	private LabelField _getEnabled(

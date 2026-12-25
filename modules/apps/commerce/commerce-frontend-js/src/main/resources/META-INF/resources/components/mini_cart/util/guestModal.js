@@ -238,7 +238,7 @@ export function storeAccountInformation({accountName, accountType, userEmail}) {
 
 	cookie.setValue(
 		groupId,
-		`accountEntryName=${accountName}#accountEntryType=${accountType}#userEmailAddress=${userEmail}`
+		`accountEntryName=${encodeURIComponent(accountName)}#accountEntryType=${accountType}#userEmailAddress=${encodeURIComponent(userEmail)}`
 	);
 }
 

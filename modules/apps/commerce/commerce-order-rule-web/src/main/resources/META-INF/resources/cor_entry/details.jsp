@@ -25,7 +25,7 @@ String type = BeanParamUtil.getString(corEntry, renderRequest, "type", COREntry:
 <portlet:actionURL name="/cor_entry/edit_cor_entry" var="editCOREntryActionURL" />
 
 <aui:form action="<%= editCOREntryActionURL %>" cssClass="pt-4" method="post" name="fm">
-	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= (corEntry == null) ? Constants.ADD : Constants.UPDATE %>" />
+	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.UPDATE %>" />
 	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 	<aui:input name="externalReferenceCode" type="hidden" value="<%= corEntry.getExternalReferenceCode() %>" />
 	<aui:input name="corEntryId" type="hidden" value="<%= corEntryId %>" />
@@ -98,6 +98,7 @@ String type = BeanParamUtil.getString(corEntry, renderRequest, "type", COREntry:
 				bodyClasses="flex-fill"
 				title='<%= LanguageUtil.get(request, "schedule[noun]") %>'
 			>
+				<liferay-ui:error exception="<%= COREntryDisplayDateException.class %>" message="please-enter-a-valid-publish-date" />
 				<liferay-ui:error exception="<%= COREntryExpirationDateException.class %>" message="please-select-a-valid-expiration-date" />
 
 				<aui:input formName="fm" label="publish-date" name="displayDate" />

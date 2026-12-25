@@ -53,6 +53,9 @@ public class EditCPDefinitionSpecificationOptionValueMVCRenderCommand
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				cpDefinitionSpecificationOptionValueDisplayContext);
+
+			_actionHelper.getCPDefinitionSpecificationOptionValue(
+				renderRequest);
 		}
 		catch (Exception exception) {
 			if (exception instanceof

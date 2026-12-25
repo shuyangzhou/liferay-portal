@@ -138,7 +138,7 @@ public class FrequentPatternCommerceMLRecommendationManagerImpl
 			Field.UID,
 			String.valueOf(
 				getHash(
-					model.getAntecedentIds(),
+					StringUtil.merge(model.getAntecedentIds()),
 					model.getRecommendedEntryClassPK())));
 
 		return document;

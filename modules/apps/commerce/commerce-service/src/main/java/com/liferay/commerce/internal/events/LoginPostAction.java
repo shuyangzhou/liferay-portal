@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -256,8 +257,8 @@ public class LoginPostAction extends Action {
 
 		for (String keyValue : keyValues) {
 			if (keyValue.startsWith("accountEntryName=")) {
-				accountEntryName = StringUtil.extractLast(
-					keyValue, StringPool.EQUAL);
+				accountEntryName = URLCodec.decodeURL(
+					StringUtil.extractLast(keyValue, StringPool.EQUAL));
 			}
 			else if (keyValue.startsWith("accountEntryType=")) {
 				String value = StringUtil.extractLast(
@@ -271,8 +272,8 @@ public class LoginPostAction extends Action {
 				}
 			}
 			else if (keyValue.startsWith("userEmailAddress=")) {
-				userEmailAddress = StringUtil.extractLast(
-					keyValue, StringPool.EQUAL);
+				userEmailAddress = URLCodec.decodeURL(
+					StringUtil.extractLast(keyValue, StringPool.EQUAL));
 			}
 		}
 

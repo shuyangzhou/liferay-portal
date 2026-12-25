@@ -5,9 +5,12 @@
 
 package com.liferay.client.extension.type.internal.factory;
 
+import com.liferay.client.extension.exception.ClientExtensionEntryTypeSettingsException;
 import com.liferay.client.extension.type.CommerceCheckoutStepCET;
 import com.liferay.client.extension.type.internal.CommerceCheckoutStepCETImpl;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
@@ -84,6 +87,22 @@ public class CommerceCheckoutStepCETImplFactoryImpl
 	public void validate(
 			CommerceCheckoutStepCET newCET, CommerceCheckoutStepCET oldCET)
 		throws PortalException {
+
+		try {
+			newCET.getCheckoutStepOrder();
+		}
+		catch (NumberFormatException numberFormatException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(numberFormatException);
+			}
+
+			throw new ClientExtensionEntryTypeSettingsException(
+				"Checkout step order is not a whole number",
+				"enter-a-whole-number");
+		}
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		CommerceCheckoutStepCETImplFactoryImpl.class);
 
 }

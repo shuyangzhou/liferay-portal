@@ -39,6 +39,8 @@ if ((commerceOrderType != null) && (commerceOrderType.getExpirationDate() != nul
 				collapsible="<%= false %>"
 				title='<%= LanguageUtil.get(request, "details") %>'
 			>
+				<liferay-ui:error exception="<%= CommerceOrderTypeNameException.class %>" message="please-enter-a-valid-name" />
+
 				<div class="row">
 					<div class="col">
 						<aui:input label="name" localized="<%= true %>" name="name" required="<%= true %>" />
@@ -66,6 +68,7 @@ if ((commerceOrderType != null) && (commerceOrderType.getExpirationDate() != nul
 				bodyClasses="flex-fill"
 				title='<%= LanguageUtil.get(request, "schedule[noun]") %>'
 			>
+				<liferay-ui:error exception="<%= CommerceOrderTypeDisplayDateException.class %>" message="please-enter-a-valid-publish-date" />
 				<liferay-ui:error exception="<%= CommerceOrderTypeExpirationDateException.class %>" message="please-select-a-valid-expiration-date" />
 
 				<aui:input formName="fm" label="publish-date" name="displayDate" />

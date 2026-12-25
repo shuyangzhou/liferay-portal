@@ -150,7 +150,7 @@ function getOdataString({
 			entityFieldType === EEntityFieldType.COLLECTION_STRING ||
 			entityFieldType === EEntityFieldType.STRING
 		) {
-			return `'${item.value}'`;
+			return `'${String(item.value).replace(/'/g, "''")}'`;
 		}
 
 		if (entityFieldType === EEntityFieldType.BOOLEAN) {
