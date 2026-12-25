@@ -14,8 +14,6 @@ import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.changeset.model.ChangesetCollection;
 import com.liferay.changeset.service.ChangesetCollectionLocalService;
 import com.liferay.changeset.service.ChangesetEntryLocalService;
-import com.liferay.document.library.kernel.exception.NoSuchFileException;
-import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
@@ -94,11 +92,8 @@ import com.liferay.portal.kernel.util.SubscriptionSender;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.xml.Element;
-import com.liferay.portlet.documentlibrary.lar.FileEntryUtil;
 
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -829,74 +824,6 @@ public class JournalArticleStagedModelDataHandler
 			long ddmStructureId = MapUtil.getLong(
 				ddmStructureIds, article.getDDMStructureId(),
 				article.getDDMStructureId());
-
-			JournalArticle latestArticle =
-				_journalArticleLocalService.fetchLatestArticle(
-					article.getResourcePrimKey());
-
-			if ((latestArticle != null) &&
-				(latestArticle.getId() == article.getId())) {
-
-				List<Element> attachmentElements =
-					portletDataContext.getReferenceDataElements(
-						article, DLFileEntry.class,
-						PortletDataContext.REFERENCE_TYPE_WEAK);
-
-				for (Element attachmentElement : attachmentElements) {
-					String path = attachmentElement.attributeValue("path");
-
-					FileEntry fileEntry =
-						(FileEntry)portletDataContext.getZipEntryAsObject(path);
-
-					InputStream inputStream = null;
-
-					try {
-						String binPath = attachmentElement.attributeValue(
-							"bin-path");
-
-						if (Validator.isNull(binPath) &&
-							portletDataContext.isPerformDirectBinaryImport()) {
-
-							try {
-								inputStream = FileEntryUtil.getContentStream(
-									fileEntry);
-							}
-							catch (NoSuchFileException noSuchFileException) {
-								if (_log.isDebugEnabled()) {
-									_log.debug(
-										"Unable to import attachment for " +
-											"file entry " +
-												fileEntry.getFileEntryId(),
-										noSuchFileException);
-								}
-							}
-						}
-						else {
-							inputStream =
-								portletDataContext.getZipEntryAsInputStream(
-									binPath);
-						}
-
-						if (inputStream == null) {
-							if (_log.isWarnEnabled()) {
-								_log.warn(
-									"Unable to import attachment for file " +
-										"entry " + fileEntry.getFileEntryId());
-							}
-						}
-					}
-					finally {
-						try {
-							inputStream.close();
-						}
-						catch (IOException ioException) {
-							if (_log.isWarnEnabled()) {
-								_log.warn(ioException);
-							}
-						}
-					}
-				}
-			}
 
 			Map<Locale, String> friendlyURLMap = article.getFriendlyURLMap();
 
@@ -1675,10 +1602,18 @@ public class JournalArticleStagedModelDataHandler
 		actionableDynamicQuery.setPerformActionMethod(
 			(ActionableDynamicQuery.PerformActionMethod<UserNotificationEvent>)
 				userNotificationEvent -> {
-					userNotificationEvent.setDelivered(true);
-
 					JSONObject jsonObject = _jsonFactory.createJSONObject(
 						userNotificationEvent.getPayload());
+
+					if ((jsonObject.getLong("classPK") != article.getId()) ||
+						!Objects.equals(
+							jsonObject.getString("className"),
+							JournalArticle.class.getName())) {
+
+						return;
+					}
+
+					userNotificationEvent.setDelivered(true);
 
 					SubscriptionSender subscriptionSender =
 						new SubscriptionSender();

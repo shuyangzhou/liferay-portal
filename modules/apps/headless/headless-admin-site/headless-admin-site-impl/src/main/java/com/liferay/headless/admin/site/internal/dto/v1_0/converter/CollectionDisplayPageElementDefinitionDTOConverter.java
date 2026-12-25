@@ -25,6 +25,7 @@ import com.liferay.layout.converter.VerticalAlignmentConverter;
 import com.liferay.layout.util.CollectionPaginationUtil;
 import com.liferay.layout.util.structure.CollectionStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.collection.EmptyCollectionOptions;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -35,8 +36,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -297,50 +296,14 @@ public class CollectionDisplayPageElementDefinitionDTOConverter
 		CollectionStyledLayoutStructureItem
 			collectionStyledLayoutStructureItem) {
 
-		List<CollectionDisplayViewport> collectionDisplayViewports =
-			new ArrayList<>() {
-				{
-					CollectionDisplayViewport collectionDisplayViewport =
-						_toCollectionDisplayViewport(
-							CollectionDisplayViewport.Id.DESKTOP,
-							collectionStyledLayoutStructureItem.
-								getItemConfigJSONObject());
+		JSONObject itemConfigJSONObject =
+			collectionStyledLayoutStructureItem.getItemConfigJSONObject();
 
-					if (collectionDisplayViewport != null) {
-						add(collectionDisplayViewport);
-					}
-
-					collectionDisplayViewport = _toCollectionDisplayViewport(
-						CollectionDisplayViewport.Id.LANDSCAPE_MOBILE,
-						collectionStyledLayoutStructureItem.
-							getItemConfigJSONObject());
-
-					if (collectionDisplayViewport != null) {
-						add(collectionDisplayViewport);
-					}
-
-					collectionDisplayViewport = _toCollectionDisplayViewport(
-						CollectionDisplayViewport.Id.PORTRAIT_MOBILE,
-						collectionStyledLayoutStructureItem.
-							getItemConfigJSONObject());
-
-					if (collectionDisplayViewport != null) {
-						add(collectionDisplayViewport);
-					}
-
-					collectionDisplayViewport = _toCollectionDisplayViewport(
-						CollectionDisplayViewport.Id.TABLET,
-						collectionStyledLayoutStructureItem.
-							getItemConfigJSONObject());
-
-					if (collectionDisplayViewport != null) {
-						add(collectionDisplayViewport);
-					}
-				}
-			};
-
-		return collectionDisplayViewports.toArray(
-			new CollectionDisplayViewport[0]);
+		return TransformUtil.transform(
+			CollectionDisplayViewport.Id.values(),
+			collectionDisplayViewportId -> _toCollectionDisplayViewport(
+				collectionDisplayViewportId, itemConfigJSONObject),
+			CollectionDisplayViewport.class);
 	}
 
 	private CollectionSettings _toCollectionSettings(

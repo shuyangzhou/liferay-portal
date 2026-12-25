@@ -48,7 +48,9 @@ public class CPDefinitionSearcher extends BaseSearcher {
 			Field.URL);
 
 		setDefaultSelectedLocalizedFieldNames(
-			CPField.SHORT_DESCRIPTION, Field.DESCRIPTION, Field.NAME);
+			CPField.META_DESCRIPTION, CPField.META_KEYWORDS, CPField.META_TITLE,
+			CPField.SHORT_DESCRIPTION, Field.DESCRIPTION, Field.NAME,
+			Field.URL);
 	}
 
 	@Override

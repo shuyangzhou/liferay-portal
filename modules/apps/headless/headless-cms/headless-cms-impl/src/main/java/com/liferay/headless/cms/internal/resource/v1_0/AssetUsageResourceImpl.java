@@ -333,6 +333,10 @@ public class AssetUsageResourceImpl extends BaseAssetUsageResourceImpl {
 			_objectRelationshipLocalService.getObjectRelationships(
 				objectDefinition.getObjectDefinitionId());
 
+		if (objectRelationships.isEmpty()) {
+			return assetUsages;
+		}
+
 		Long[] groupIds = _getGroupIds(_getViewableDepotEntries());
 
 		String languageId = contextUser.getLanguageId();

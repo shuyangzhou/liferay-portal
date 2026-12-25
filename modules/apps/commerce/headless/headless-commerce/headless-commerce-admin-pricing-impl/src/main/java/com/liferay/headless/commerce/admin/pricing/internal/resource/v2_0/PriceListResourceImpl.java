@@ -709,6 +709,21 @@ public class PriceListResourceImpl
 						priceEntry.getSkuExternalReferenceCode(),
 						priceEntry.getUnitOfMeasureKey(), serviceContext);
 
+				Boolean bulkPricing = priceEntry.getBulkPricing();
+
+				if ((bulkPricing != null) &&
+					(bulkPricing != commercePriceEntry.isBulkPricing())) {
+
+					commercePriceEntry =
+						_commercePriceEntryService.updatePricingInfo(
+							commercePriceEntry.getCommercePriceEntryId(),
+							bulkPricing, commercePriceEntry.getPrice(),
+							commercePriceEntry.isPriceOnApplication(),
+							commercePriceEntry.getPromoPrice(),
+							commercePriceEntry.getUnitOfMeasureKey(),
+							serviceContext);
+				}
+
 				TierPrice[] tierPrices = priceEntry.getTierPrices();
 
 				if (tierPrices == null) {

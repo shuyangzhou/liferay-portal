@@ -21,9 +21,7 @@ import com.liferay.depot.service.persistence.DepotEntryGroupRelPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
-import com.liferay.portal.kernel.exception.GroupKeyException;
 import com.liferay.portal.kernel.exception.LocaleException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -31,7 +29,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Groups_OrgsTable;
 import com.liferay.portal.kernel.model.Groups_UserGroupsTable;
-import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -407,10 +404,6 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		_validateTypeSettingsProperties(
 			depotEntry, typeSettingsUnicodeProperties);
 
-		for (String name : nameMap.values()) {
-			_validateName(name);
-		}
-
 		Group group = _groupLocalService.getGroup(depotEntry.getGroupId());
 
 		UnicodeProperties currentTypeSettingsUnicodeProperties =
@@ -495,19 +488,6 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		return group.isStaged();
 	}
 
-	private void _validateName(String name) throws PortalException {
-		int groupKeyMaxLength = ModelHintsUtil.getMaxLength(
-			Group.class.getName(), "name");
-
-		if (Validator.isNotNull(name) &&
-			(Validator.isNumber(name) || name.contains(StringPool.STAR) ||
-			 name.contains(_ORGANIZATION_NAME_SUFFIX) ||
-			 (name.length() > groupKeyMaxLength))) {
-
-			throw new GroupKeyException();
-		}
-	}
-
 	private void _validateNameMap(
 			Map<Locale, String> nameMap, Locale defaultLocale)
 		throws DepotEntryNameException {
@@ -550,8 +530,6 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 					depotEntry.getGroupId());
 		}
 	}
-
-	private static final String _ORGANIZATION_NAME_SUFFIX = " LFR_ORGANIZATION";
 
 	@Reference
 	private DepotAppCustomizationLocalService

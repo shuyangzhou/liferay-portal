@@ -156,10 +156,11 @@ public class JournalArticleModelPreFilterContributor
 				}
 			}
 
-			if (subtypeBooleanFilter.hasClauses()) {
-				booleanFilter.add(
-					subtypeBooleanFilter, BooleanClauseOccur.MUST);
+			if (!subtypeBooleanFilter.hasClauses()) {
+				subtypeBooleanFilter.addTerm("ddmStructureKey", -1);
 			}
+
+			booleanFilter.add(subtypeBooleanFilter, BooleanClauseOccur.MUST);
 		}
 
 		String ddmTemplateKey = (String)searchContext.getAttribute(

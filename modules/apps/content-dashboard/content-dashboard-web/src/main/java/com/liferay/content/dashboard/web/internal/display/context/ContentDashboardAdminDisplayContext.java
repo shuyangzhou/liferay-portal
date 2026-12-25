@@ -437,19 +437,11 @@ public class ContentDashboardAdminDisplayContext {
 		InfoItemReference infoItemReference =
 			contentDashboardItem.getInfoItemReference();
 
-		InfoItemIdentifier infoItemIdentifier =
-			infoItemReference.getInfoItemIdentifier();
-
-		if (!(infoItemIdentifier instanceof
-				ClassNameClassPKInfoItemIdentifier)) {
+		if (!(infoItemReference.getInfoItemIdentifier() instanceof
+				ClassPKInfoItemIdentifier classPKInfoItemIdentifier)) {
 
 			return null;
 		}
-
-		ClassNameClassPKInfoItemIdentifier classNameClassPKInfoItemIdentifier =
-			(ClassNameClassPKInfoItemIdentifier)infoItemIdentifier;
-
-		long classPK = classNameClassPKInfoItemIdentifier.getClassPK();
 
 		ResourceURL resourceURL = _liferayPortletResponse.createResourceURL();
 
@@ -457,7 +449,8 @@ public class ContentDashboardAdminDisplayContext {
 			"backURL", _portal.getCurrentURL(_liferayPortletRequest));
 
 		resourceURL.setParameter("className", infoItemReference.getClassName());
-		resourceURL.setParameter("classPK", String.valueOf(classPK));
+		resourceURL.setParameter(
+			"classPK", String.valueOf(classPKInfoItemIdentifier.getClassPK()));
 
 		resourceURL.setResourceID(
 			"/content_dashboard/get_content_dashboard_item_info");

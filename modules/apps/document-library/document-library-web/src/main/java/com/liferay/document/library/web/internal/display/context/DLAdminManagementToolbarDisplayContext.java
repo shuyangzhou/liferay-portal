@@ -363,6 +363,10 @@ public class DLAdminManagementToolbarDisplayContext
 
 	@Override
 	public List<DropdownItem> getOrderDropdownItems() {
+		if (_dlAdminDisplayContext.isNavigationRecent()) {
+			return null;
+		}
+
 		return _getOrderByDropdownItems();
 	}
 
@@ -380,7 +384,9 @@ public class DLAdminManagementToolbarDisplayContext
 
 	@Override
 	public String getSortingOrder() {
-		if (Objects.equals(getOrderByCol(), "relevance")) {
+		if (_dlAdminDisplayContext.isNavigationRecent() ||
+			Objects.equals(getOrderByCol(), "relevance")) {
+
 			return null;
 		}
 
@@ -389,6 +395,10 @@ public class DLAdminManagementToolbarDisplayContext
 
 	@Override
 	public String getSortingURL() {
+		if (_dlAdminDisplayContext.isNavigationRecent()) {
+			return null;
+		}
+
 		return PortletURLBuilder.create(
 			_getCurrentRenderURL()
 		).setParameter(
@@ -614,16 +624,32 @@ public class DLAdminManagementToolbarDisplayContext
 				assetTagsItemSelectorCriterion));
 	}
 
+	private List<AssetVocabulary> _getAssetVocabularies() {
+		if (_assetVocabularies == null) {
+			_assetVocabularies = _assetVocabularyService.getGroupVocabularies(
+				_getGroupIds());
+		}
+
+		return _assetVocabularies;
+	}
+
 	private String _getAssetVocabularyIds() {
 		Set<AssetVocabulary> assetVocabularies = new TreeSet<>();
 
 		for (DLFileEntryType dlFileEntryType :
 				_dlFileEntryTypeService.getFileEntryTypes(_getGroupIds())) {
 
-			assetVocabularies.addAll(
-				_assetVocabularyService.getGroupsVocabularies(
-					_getGroupIds(), DLFileEntryConstants.getClassName(),
-					dlFileEntryType.getFileEntryTypeId()));
+			for (AssetVocabulary assetVocabulary : _getAssetVocabularies()) {
+				if (!assetVocabulary.isAssociatedToClassNameIdAndClassTypePK(
+						ClassNameLocalServiceUtil.getClassNameId(
+							DLFileEntryConstants.getClassName()),
+						dlFileEntryType.getFileEntryTypeId())) {
+
+					continue;
+				}
+
+				assetVocabularies.add(assetVocabulary);
+			}
 		}
 
 		return StringUtil.merge(
@@ -1013,9 +1039,7 @@ public class DLAdminManagementToolbarDisplayContext
 			return _hasValidAssetVocabularies;
 		}
 
-		for (AssetVocabulary assetVocabulary :
-				_assetVocabularyService.getGroupVocabularies(_getGroupIds())) {
-
+		for (AssetVocabulary assetVocabulary : _getAssetVocabularies()) {
 			if (!assetVocabulary.isAssociatedToClassNameId(
 					ClassNameLocalServiceUtil.getClassNameId(
 						DLFileEntry.class.getName()))) {
@@ -1076,6 +1100,7 @@ public class DLAdminManagementToolbarDisplayContext
 	private static final Log _log = LogFactoryUtil.getLog(
 		DLAdminManagementToolbarDisplayContext.class.getName());
 
+	private List<AssetVocabulary> _assetVocabularies;
 	private final AssetVocabularyService _assetVocabularyService;
 	private final PortletURL _currentURLObj;
 	private final DLAdminDisplayContext _dlAdminDisplayContext;

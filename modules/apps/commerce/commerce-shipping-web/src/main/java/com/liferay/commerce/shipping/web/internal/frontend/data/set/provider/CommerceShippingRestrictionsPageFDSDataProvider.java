@@ -70,7 +70,7 @@ public class CommerceShippingRestrictionsPageFDSDataProvider
 
 		List<CommerceShippingMethod> commerceShippingMethods =
 			_commerceShippingMethodService.getCommerceShippingMethods(
-				commerceChannel.getGroupId(), QueryUtil.ALL_POS,
+				commerceChannel.getGroupId(), true, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS,
 				CommerceShippingMethodPriorityComparator.getInstance(false));
 

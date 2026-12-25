@@ -279,6 +279,7 @@ public class CPConfigurationListLocalServiceImpl
 			cpConfigurationList, false);
 	}
 
+	@Indexable(type = IndexableType.DELETE)
 	@Override
 	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public CPConfigurationList deleteCPConfigurationList(
@@ -681,8 +682,12 @@ public class CPConfigurationListLocalServiceImpl
 			}
 		}
 
-		if (parentCPConfigurationListId > 0) {
-			if (cpConfigurationListId == parentCPConfigurationListId) {
+		Set<Long> cpConfigurationListIds = new HashSet<>();
+
+		cpConfigurationListIds.add(cpConfigurationListId);
+
+		while (parentCPConfigurationListId > 0) {
+			if (!cpConfigurationListIds.add(parentCPConfigurationListId)) {
 				throw new CPConfigurationListParentCPConfigurationListGroupIdException();
 			}
 
@@ -690,11 +695,16 @@ public class CPConfigurationListLocalServiceImpl
 				cpConfigurationListPersistence.fetchByPrimaryKey(
 					parentCPConfigurationListId);
 
-			if ((cpConfigurationList != null) &&
-				(cpConfigurationList.getGroupId() != groupId)) {
+			if (cpConfigurationList == null) {
+				return;
+			}
 
+			if (cpConfigurationList.getGroupId() != groupId) {
 				throw new CPConfigurationListParentCPConfigurationListGroupIdException();
 			}
+
+			parentCPConfigurationListId =
+				cpConfigurationList.getParentCPConfigurationListId();
 		}
 	}
 

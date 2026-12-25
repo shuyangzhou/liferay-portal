@@ -58,8 +58,8 @@ public class EntryFinderImpl
 			return count;
 		}
 
-		int count = _userLocalService.getUsersCount(
-			companyId, WorkflowConstants.STATUS_APPROVED);
+		int count = _userLocalService.searchCount(
+			companyId, null, WorkflowConstants.STATUS_APPROVED, null);
 
 		count += EntryUtil.countByUserId(userId);
 
@@ -109,13 +109,13 @@ public class EntryFinderImpl
 		}
 		else {
 			baseModels.addAll(
-				_userLocalService.getUsers(
-					companyId, WorkflowConstants.STATUS_APPROVED, start, end,
-					UserLastNameComparator.getInstance(true)));
+				_userLocalService.search(
+					companyId, null, WorkflowConstants.STATUS_APPROVED, null,
+					start, end, UserLastNameComparator.getInstance(true)));
 
 			if (baseModels.size() < (end - start)) {
-				int count = _userLocalService.getUsersCount(
-					companyId, WorkflowConstants.STATUS_APPROVED);
+				int count = _userLocalService.searchCount(
+					companyId, null, WorkflowConstants.STATUS_APPROVED, null);
 
 				start -= count;
 				end -= count;

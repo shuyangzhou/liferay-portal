@@ -69,7 +69,6 @@ public interface CPConfigurationListService extends BaseService {
 			boolean neverExpire, ServiceContext serviceContext)
 		throws PortalException;
 
-	@Indexable(type = IndexableType.DELETE)
 	public CPConfigurationList deleteCPConfigurationList(
 			long cpConfigurationListId)
 		throws PortalException;
@@ -127,4 +126,4 @@ public interface CPConfigurationListService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:267531120
+// LIFERAY-SERVICE-BUILDER-HASH:-307398616

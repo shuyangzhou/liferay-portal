@@ -241,9 +241,7 @@ public class IGViewDisplayContext {
 			Folder rootFolder =
 				_dlPortletInstanceSettingsHelper.getRootFolder();
 
-			if ((rootFolder != null) &&
-				(rootFolder.getGroupId() == _themeDisplay.getScopeGroupId())) {
-
+			if (rootFolder != null) {
 				_rootFolderId = rootFolder.getFolderId();
 			}
 		}

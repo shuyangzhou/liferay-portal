@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -220,8 +221,10 @@ public class ShippingMethodResourceImpl extends BaseShippingMethodResourceImpl {
 				setActive(commerceShippingMethod::isActive);
 				setDescription(
 					() -> {
-						if (Validator.isNotNull(
-								commerceShippingMethod.getDescriptionMap())) {
+						if (MapUtil.isNotEmpty(
+								commerceShippingMethod.getDescriptionMap()) ||
+							!commerceShippingEngines.containsKey(
+								commerceShippingMethod.getEngineKey())) {
 
 							return LanguageUtils.getLanguageIdMap(
 								commerceShippingMethod.getDescriptionMap());
@@ -243,8 +246,10 @@ public class ShippingMethodResourceImpl extends BaseShippingMethodResourceImpl {
 				setId(commerceShippingMethod::getCommerceShippingMethodId);
 				setName(
 					() -> {
-						if (Validator.isNotNull(
-								commerceShippingMethod.getNameMap())) {
+						if (MapUtil.isNotEmpty(
+								commerceShippingMethod.getNameMap()) ||
+							!commerceShippingEngines.containsKey(
+								commerceShippingMethod.getEngineKey())) {
 
 							return LanguageUtils.getLanguageIdMap(
 								commerceShippingMethod.getNameMap());

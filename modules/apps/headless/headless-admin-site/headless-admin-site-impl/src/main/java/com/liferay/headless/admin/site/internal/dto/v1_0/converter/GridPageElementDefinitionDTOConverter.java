@@ -15,6 +15,7 @@ import com.liferay.headless.admin.site.internal.dto.v1_0.util.ViewportIdUtil;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.converter.VerticalAlignmentConverter;
 import com.liferay.layout.util.structure.RowStyledLayoutStructureItem;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -23,8 +24,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -174,43 +173,14 @@ public class GridPageElementDefinitionDTOConverter
 	private GridViewport[] _toGridViewports(
 		RowStyledLayoutStructureItem rowStyledLayoutStructureItem) {
 
-		List<GridViewport> gridViewports = new ArrayList<>() {
-			{
-				GridViewport gridViewport = _toGridViewport(
-					GridViewport.Id.DESKTOP,
-					rowStyledLayoutStructureItem.getItemConfigJSONObject());
+		JSONObject itemConfigJSONObject =
+			rowStyledLayoutStructureItem.getItemConfigJSONObject();
 
-				if (gridViewport != null) {
-					add(gridViewport);
-				}
-
-				gridViewport = _toGridViewport(
-					GridViewport.Id.LANDSCAPE_MOBILE,
-					rowStyledLayoutStructureItem.getItemConfigJSONObject());
-
-				if (gridViewport != null) {
-					add(gridViewport);
-				}
-
-				gridViewport = _toGridViewport(
-					GridViewport.Id.PORTRAIT_MOBILE,
-					rowStyledLayoutStructureItem.getItemConfigJSONObject());
-
-				if (gridViewport != null) {
-					add(gridViewport);
-				}
-
-				gridViewport = _toGridViewport(
-					GridViewport.Id.TABLET,
-					rowStyledLayoutStructureItem.getItemConfigJSONObject());
-
-				if (gridViewport != null) {
-					add(gridViewport);
-				}
-			}
-		};
-
-		return gridViewports.toArray(new GridViewport[0]);
+		return TransformUtil.transform(
+			GridViewport.Id.values(),
+			gridViewportId -> _toGridViewport(
+				gridViewportId, itemConfigJSONObject),
+			GridViewport.class);
 	}
 
 	@Reference

@@ -67,7 +67,7 @@ public class UserCookiesBannerConfigurationScreenNavigationEntry
 
 	@Override
 	public boolean isVisible(User user, User selUser) {
-		if ((selUser == null) ||
+		if ((selUser == null) || (selUser.getUserId() != user.getUserId()) ||
 			!_cookiesConfigurationProvider.isCookiesPreferenceHandlingActive(
 				ExtendedObjectClassDefinition.Scope.COMPANY,
 				user.getCompanyId()) ||

@@ -38,11 +38,13 @@ import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.search.filter.RangeTermFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -343,11 +345,17 @@ public class ContentDashboardSearchContextBuilder {
 			return null;
 		}
 
-		DateFormat simpleDateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-			"yyyy-MM-dd");
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)_httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
-		Calendar endDateCalendar = Calendar.getInstance();
-		Calendar startDateCalendar = Calendar.getInstance();
+		DateFormat simpleDateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
+			"yyyy-MM-dd", themeDisplay.getTimeZone());
+
+		Calendar endDateCalendar = Calendar.getInstance(
+			simpleDateFormat.getTimeZone());
+		Calendar startDateCalendar = Calendar.getInstance(
+			simpleDateFormat.getTimeZone());
 
 		try {
 			endDateCalendar.setTime(simpleDateFormat.parse(endDateString));

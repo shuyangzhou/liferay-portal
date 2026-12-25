@@ -110,6 +110,16 @@ public class DepotAssetRendererFactoryWrapper<T>
 			return assetRenderer;
 		}
 
+		DepotEntry depotEntry = _depotEntryLocalService.fetchGroupDepotEntry(
+			groupId);
+
+		if ((depotEntry != null) &&
+			((depotEntry.getType() == DepotConstants.TYPE_PROJECT) ||
+			 (depotEntry.getType() == DepotConstants.TYPE_SPACE))) {
+
+			return assetRenderer;
+		}
+
 		long[] currentAndAncestorSiteAndDepotGroupIds =
 			_siteConnectedGroupGroupProvider.
 				getCurrentAndAncestorSiteAndDepotGroupIds(
@@ -120,9 +130,6 @@ public class DepotAssetRendererFactoryWrapper<T>
 
 			return assetRenderer;
 		}
-
-		DepotEntry depotEntry = _depotEntryLocalService.fetchGroupDepotEntry(
-			groupId);
 
 		if (depotEntry != null) {
 			StagingGroupHelper stagingGroupHelper =
@@ -143,13 +150,6 @@ public class DepotAssetRendererFactoryWrapper<T>
 					return assetRenderer;
 				}
 			}
-		}
-
-		if ((depotEntry != null) &&
-			((depotEntry.getType() == DepotConstants.TYPE_PROJECT) ||
-			 (depotEntry.getType() == DepotConstants.TYPE_SPACE))) {
-
-			return assetRenderer;
 		}
 
 		return null;

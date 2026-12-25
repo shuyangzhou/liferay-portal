@@ -5,16 +5,15 @@
 
 package com.liferay.commerce.shipping.web.internal.portlet.action;
 
-import com.liferay.commerce.exception.NoSuchAddressRestrictionException;
+import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelService;
+import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.util.comparator.CommerceShippingMethodPriorityComparator;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -30,6 +29,7 @@ import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletException;
 
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -63,9 +63,7 @@ public class EditCommerceShippingMethodAddressRestrictionMVCActionCommand
 				_transactionConfig, commerceAddressRestrictionsCallable);
 		}
 		catch (Throwable throwable) {
-			if (throwable instanceof NoSuchAddressRestrictionException ||
-				throwable instanceof PrincipalException) {
-
+			if (throwable instanceof PrincipalException) {
 				hideDefaultErrorMessage(actionRequest);
 				hideDefaultSuccessMessage(actionRequest);
 
@@ -77,7 +75,7 @@ public class EditCommerceShippingMethodAddressRestrictionMVCActionCommand
 				sendRedirect(actionRequest, actionResponse, redirect);
 			}
 			else {
-				_log.error(throwable, throwable);
+				throw new PortletException(throwable);
 			}
 		}
 	}
@@ -97,44 +95,71 @@ public class EditCommerceShippingMethodAddressRestrictionMVCActionCommand
 				QueryUtil.ALL_POS,
 				CommerceShippingMethodPriorityComparator.getInstance(false));
 
+		long[] itemIds = ParamUtil.getLongValues(actionRequest, "itemIds");
+
 		for (CommerceShippingMethod commerceShippingMethod :
 				commerceShippingMethods) {
 
-			_commerceShippingMethodService.deleteCommerceAddressRestrictions(
-				commerceShippingMethod.getCommerceShippingMethodId());
+			long commerceShippingMethodId =
+				commerceShippingMethod.getCommerceShippingMethodId();
+
+			for (CommerceAddressRestriction commerceAddressRestriction :
+					_commerceShippingMethodService.
+						getCommerceAddressRestrictions(
+							commerceShippingMethodId, QueryUtil.ALL_POS,
+							QueryUtil.ALL_POS, null)) {
+
+				long countryId = commerceAddressRestriction.getCountryId();
+
+				if (!ArrayUtil.contains(itemIds, countryId) ||
+					ArrayUtil.contains(
+						ParamUtil.getLongValues(
+							actionRequest, String.valueOf(countryId)),
+						commerceShippingMethodId)) {
+
+					continue;
+				}
+
+				_commerceShippingMethodService.deleteCommerceAddressRestriction(
+					commerceAddressRestriction.
+						getCommerceAddressRestrictionId());
+			}
 		}
 
 		List<Country> commerceCountries = _countryService.getCompanyCountries(
 			_portal.getCompanyId(actionRequest), true);
 
 		for (Country country : commerceCountries) {
-			long[] commercePaymentMethodGroupRelIds = ParamUtil.getLongValues(
+			long[] commerceShippingMethodIds = ParamUtil.getLongValues(
 				actionRequest, String.valueOf(country.getCountryId()));
 
-			if (ArrayUtil.isEmpty(commercePaymentMethodGroupRelIds)) {
+			if (ArrayUtil.isEmpty(commerceShippingMethodIds)) {
 				continue;
 			}
 
-			for (long commercePaymentMethodGroupRelId :
-					commercePaymentMethodGroupRelIds) {
+			for (long commerceShippingMethodId : commerceShippingMethodIds) {
+				if ((commerceShippingMethodId <= 0) ||
+					_commerceAddressRestrictionLocalService.
+						isCommerceShippingMethodRestricted(
+							commerceShippingMethodId, country.getCountryId())) {
 
-				if (commercePaymentMethodGroupRelId <= 0) {
 					continue;
 				}
 
 				_commerceShippingMethodService.addCommerceAddressRestriction(
-					commerceChannel.getGroupId(),
-					commercePaymentMethodGroupRelId, country.getCountryId());
+					commerceChannel.getGroupId(), commerceShippingMethodId,
+					country.getCountryId());
 			}
 		}
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommerceShippingMethodAddressRestrictionMVCActionCommand.class);
-
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
+
+	@Reference
+	private CommerceAddressRestrictionLocalService
+		_commerceAddressRestrictionLocalService;
 
 	@Reference
 	private CommerceChannelService _commerceChannelService;

@@ -34,10 +34,13 @@ public class DepotEntryModelDocumentContributor
 	public void contribute(Document document, DepotEntry depotEntry) {
 		Group group = _groupLocalService.fetchGroup(depotEntry.getGroupId());
 
-		document.addText(Field.DESCRIPTION, group.getDescription());
+		String defaultLanguageId = group.getDefaultLanguageId();
+
+		document.addText(
+			Field.DESCRIPTION, group.getDescription(defaultLanguageId));
 
 		document.addDate(Field.MODIFIED_DATE, depotEntry.getModifiedDate());
-		document.addText(Field.NAME, group.getName());
+		document.addText(Field.NAME, group.getName(defaultLanguageId));
 		document.addKeyword(Field.TYPE, depotEntry.getType());
 
 		for (Locale locale :

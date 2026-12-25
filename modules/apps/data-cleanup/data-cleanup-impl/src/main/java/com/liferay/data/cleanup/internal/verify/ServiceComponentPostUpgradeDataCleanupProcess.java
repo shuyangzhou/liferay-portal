@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ReleaseConstants;
 import com.liferay.portal.kernel.model.ServiceComponent;
 import com.liferay.portal.kernel.module.util.BundleUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ServiceComponentLocalService;
 import com.liferay.portal.kernel.upgrade.data.cleanup.util.DataCleanupLoggingUtil;
 import com.liferay.portal.kernel.util.PropertiesUtil;
@@ -53,6 +54,10 @@ public class ServiceComponentPostUpgradeDataCleanupProcess
 
 	@Override
 	public void cleanUp() throws Exception {
+		if (!CompanyThreadLocal.isDefaultCompany()) {
+			return;
+		}
+
 		DBInspector dbInspector = new DBInspector(_connection);
 
 		Bundle bundle1 = FrameworkUtil.getBundle(

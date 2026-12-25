@@ -39,6 +39,18 @@ public class CommerceOrderTypeWorkflowHandler
 	}
 
 	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CommerceOrderType commerceOrderType =
+			_commerceOrderTypeLocalService.fetchCommerceOrderType(classPK);
+
+		if (commerceOrderType == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		return commerceOrderType.getName(locale);
+	}
+
+	@Override
 	public String getType(Locale locale) {
 		return ResourceActionsUtil.getModelResource(locale, getClassName());
 	}

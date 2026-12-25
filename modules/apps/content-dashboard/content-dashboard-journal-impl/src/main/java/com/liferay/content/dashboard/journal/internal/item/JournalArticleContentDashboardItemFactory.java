@@ -85,7 +85,8 @@ public class JournalArticleContentDashboardItemFactory
 
 		JournalArticle latestApprovedJournalArticle =
 			_journalArticleLocalService.fetchLatestArticle(
-				classPK, WorkflowConstants.STATUS_APPROVED);
+				journalArticle.getResourcePrimKey(),
+				WorkflowConstants.STATUS_APPROVED);
 
 		return new JournalArticleContentDashboardItem(
 			assetEntry.getCategories(), assetEntry.getTags(),
