@@ -50,23 +50,10 @@ public class CalendarResourceFinderImpl
 		long companyId, long[] groupIds, long[] classNameIds, String keywords,
 		boolean active) {
 
-		String[] codes = null;
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			codes = _customSQL.keywords(keywords);
-			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return countByC_G_C_C_N_D_A(
-			companyId, groupIds, classNameIds, codes, names, descriptions,
-			active, andOperator);
+			companyId, groupIds, classNameIds, _customSQL.keywords(keywords),
+			_customSQL.keywords(keywords), _customSQL.keywords(keywords, false),
+			active, Validator.isNull(keywords));
 	}
 
 	@Override
@@ -85,23 +72,9 @@ public class CalendarResourceFinderImpl
 		long companyId, long[] groupIds, long[] classNameIds, String keywords,
 		boolean active) {
 
-		String[] codes = null;
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			codes = _customSQL.keywords(keywords);
-			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return filterCountByC_G_C_C_N_D_A(
-			companyId, groupIds, classNameIds, codes, names, descriptions,
-			active, andOperator);
+			companyId, groupIds, classNameIds, keywords, keywords, keywords,
+			active, Validator.isNull(keywords));
 	}
 
 	@Override
@@ -135,23 +108,9 @@ public class CalendarResourceFinderImpl
 		boolean active, int start, int end,
 		OrderByComparator<CalendarResource> orderByComparator) {
 
-		String[] codes = null;
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			codes = _customSQL.keywords(keywords);
-			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return filterFindByC_G_C_C_N_D_A(
-			companyId, groupIds, classNameIds, codes, names, descriptions,
-			active, andOperator, start, end, orderByComparator);
+			companyId, groupIds, classNameIds, keywords, keywords, keywords,
+			active, Validator.isNull(keywords), start, end, orderByComparator);
 	}
 
 	@Override
@@ -188,23 +147,10 @@ public class CalendarResourceFinderImpl
 		boolean active, int start, int end,
 		OrderByComparator<CalendarResource> orderByComparator) {
 
-		String[] codes = null;
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			codes = _customSQL.keywords(keywords);
-			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return findByC_G_C_C_N_D_A(
-			companyId, groupIds, classNameIds, codes, names, descriptions,
-			active, andOperator, start, end, orderByComparator);
+			companyId, groupIds, classNameIds, _customSQL.keywords(keywords),
+			_customSQL.keywords(keywords), _customSQL.keywords(keywords, false),
+			active, Validator.isNull(keywords), start, end, orderByComparator);
 	}
 
 	@Override

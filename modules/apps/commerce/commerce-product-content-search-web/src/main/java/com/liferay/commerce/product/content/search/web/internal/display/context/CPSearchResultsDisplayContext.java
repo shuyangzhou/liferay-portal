@@ -30,6 +30,8 @@ import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.portlet.DummyPortletURL;
+import com.liferay.portal.kernel.portlet.PortletURLWrapper;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -347,9 +349,9 @@ public class CPSearchResultsDisplayContext {
 	}
 
 	private PortletURL _getPortletURL() {
-		final String urlString = _getURLString();
+		String urlString = _getURLString();
 
-		return new NullPortletURL() {
+		return new PortletURLWrapper(DummyPortletURL.getInstance()) {
 
 			@Override
 			public String toString() {

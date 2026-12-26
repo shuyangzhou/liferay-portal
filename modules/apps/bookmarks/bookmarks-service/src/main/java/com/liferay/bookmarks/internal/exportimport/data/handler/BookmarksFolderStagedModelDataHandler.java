@@ -7,6 +7,7 @@ package com.liferay.bookmarks.internal.exportimport.data.handler;
 
 import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.model.BookmarksFolder;
+import com.liferay.bookmarks.service.BookmarksFolderLocalService;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
@@ -90,11 +91,11 @@ public class BookmarksFolderStagedModelDataHandler
 				portletDataContext, importedFolder);
 		}
 		else {
-			importedFolder.setMvccVersion(existingFolder.getMvccVersion());
-			importedFolder.setFolderId(existingFolder.getFolderId());
-
-			importedFolder = _stagedModelRepository.updateStagedModel(
-				portletDataContext, importedFolder);
+			importedFolder = _bookmarksFolderLocalService.updateFolder(
+				portletDataContext.getUserId(importedFolder.getUserUuid()),
+				existingFolder.getFolderId(), parentFolderId,
+				importedFolder.getName(), importedFolder.getDescription(),
+				portletDataContext.createServiceContext(importedFolder));
 		}
 
 		portletDataContext.importClassedModel(folder, importedFolder);
@@ -106,6 +107,9 @@ public class BookmarksFolderStagedModelDataHandler
 
 		return _stagedModelRepository;
 	}
+
+	@Reference
+	private BookmarksFolderLocalService _bookmarksFolderLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.bookmarks.model.BookmarksFolder)"

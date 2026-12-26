@@ -11,7 +11,6 @@ import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -55,9 +54,7 @@ public class CommerceDiscountPermissionImpl
 			CommerceDiscount commerceDiscount, String actionId)
 		throws PortalException {
 
-		return contains(
-			permissionChecker, commerceDiscount.getCommerceDiscountId(),
-			actionId);
+		return _contains(permissionChecker, commerceDiscount, actionId);
 	}
 
 	@Override
@@ -75,25 +72,6 @@ public class CommerceDiscountPermissionImpl
 		}
 
 		return _contains(permissionChecker, commerceDiscount, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] commerceDiscountIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(commerceDiscountIds)) {
-			return false;
-		}
-
-		for (long commerceDiscountId : commerceDiscountIds) {
-			if (!contains(permissionChecker, commerceDiscountId, actionId)) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

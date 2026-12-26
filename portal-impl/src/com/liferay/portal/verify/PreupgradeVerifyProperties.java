@@ -832,11 +832,6 @@ public class PreupgradeVerifyProperties extends PreupgradeVerifyProcess {
 			"dynamic.data.lists.error.template",
 			"com.liferay.dynamic.data.lists.web"
 		},
-		{
-			"dynamic.data.lists.storage.type",
-			"dynamic.data.lists.storage.type",
-			"com.liferay.dynamic.data.lists.web"
-		},
 
 		// Dynamic Data Mapping
 
@@ -1768,6 +1763,7 @@ public class PreupgradeVerifyProperties extends PreupgradeVerifyProcess {
 		"dl.store.jcr.move.version.labels", "dl.tabs.visible",
 		"dockbar.add.portlets", "dockbar.administrative.links.show.in.pop.up",
 		"dynamic.data.lists.record.set.force.autogenerate.key",
+		"dynamic.data.lists.storage.type",
 		"dynamic.data.lists.template.language.parser[ftl]",
 		"dynamic.data.lists.template.language.parser[vm]",
 		"dynamic.data.lists.template.language.parser[xsl]",

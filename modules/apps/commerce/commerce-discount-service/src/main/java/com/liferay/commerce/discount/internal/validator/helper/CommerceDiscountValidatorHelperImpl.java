@@ -71,31 +71,9 @@ public class CommerceDiscountValidatorHelperImpl
 		throws PortalException {
 
 		List<CommerceDiscountValidatorResult> commerceDiscountValidatorResults =
-			validate(commerceContext, commerceDiscount, types);
+			_validate(commerceContext, commerceDiscount, types);
 
 		return commerceDiscountValidatorResults.isEmpty();
-	}
-
-	@Override
-	public List<CommerceDiscountValidatorResult> validate(
-			CommerceContext commerceContext, CommerceDiscount commerceDiscount,
-			String... types)
-		throws PortalException {
-
-		return TransformUtil.transform(
-			_getCommerceDiscountValidators(types),
-			commerceDiscountValidator -> {
-				CommerceDiscountValidatorResult
-					commerceDiscountValidatorResult =
-						commerceDiscountValidator.validate(
-							commerceContext, commerceDiscount);
-
-				if (!commerceDiscountValidatorResult.isValid()) {
-					return commerceDiscountValidatorResult;
-				}
-
-				return null;
-			});
 	}
 
 	@Activate
@@ -151,6 +129,27 @@ public class CommerceDiscountValidatorHelperImpl
 		}
 
 		return commerceDiscountValidators;
+	}
+
+	private List<CommerceDiscountValidatorResult> _validate(
+			CommerceContext commerceContext, CommerceDiscount commerceDiscount,
+			String... types)
+		throws PortalException {
+
+		return TransformUtil.transform(
+			_getCommerceDiscountValidators(types),
+			commerceDiscountValidator -> {
+				CommerceDiscountValidatorResult
+					commerceDiscountValidatorResult =
+						commerceDiscountValidator.validate(
+							commerceContext, commerceDiscount);
+
+				if (!commerceDiscountValidatorResult.isValid()) {
+					return commerceDiscountValidatorResult;
+				}
+
+				return null;
+			});
 	}
 
 	@Reference

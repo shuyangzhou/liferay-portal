@@ -54,13 +54,6 @@ public interface AssetHelper {
 
 	public BaseSearcher createBaseSearcher(AssetEntryQuery assetEntryQuery);
 
-	public PortletURL getAddPortletURL(
-			LiferayPortletRequest liferayPortletRequest,
-			LiferayPortletResponse liferayPortletResponse, long groupId,
-			String className, long classTypeId, long[] allAssetCategoryIds,
-			String[] allAssetTagNames, String redirect)
-		throws Exception;
-
 	public String getAddURLPopUp(
 		long groupId, long plid, PortletURL addPortletURL,
 		boolean addDisplayPageParameter, Layout layout);
@@ -125,11 +118,6 @@ public interface AssetHelper {
 
 	public long searchCount(
 			SearchContext searchContext, AssetEntryQuery assetEntryQuery)
-		throws Exception;
-
-	public long searchCount(
-			SearchContext searchContext,
-			List<AssetEntryQuery> assetEntryQueries, int start, int end)
 		throws Exception;
 
 }

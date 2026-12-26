@@ -365,7 +365,7 @@ public class EditCommerceChannelMVCActionCommand
 			settings.getModifiableSettings();
 
 		Map<String, String> parameterMap = PropertiesParamUtil.getProperties(
-			actionRequest, "settings--");
+			actionRequest, "accountSettings--");
 
 		for (Map.Entry<String, String> entry : parameterMap.entrySet()) {
 			modifiableSettings.setValue(entry.getKey(), entry.getValue());

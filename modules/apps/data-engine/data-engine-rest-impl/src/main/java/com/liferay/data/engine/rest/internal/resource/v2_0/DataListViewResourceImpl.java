@@ -159,14 +159,14 @@ public class DataListViewResourceImpl extends BaseDataListViewResourceImpl {
 
 	@Override
 	public DataListView getDataListView(Long dataListViewId) throws Exception {
+		DEDataListView deDataListView =
+			_deDataListViewLocalService.getDEDataListView(dataListViewId);
+
 		DataDefinitionPermissionUtil.check(
 			PermissionThreadLocal.getPermissionChecker(),
-			_getDDMStructure(
-				_deDataListViewLocalService.getDEDataListView(dataListViewId)),
-			ActionKeys.VIEW);
+			_getDDMStructure(deDataListView), ActionKeys.VIEW);
 
-		return _toDataListView(
-			_deDataListViewLocalService.getDEDataListView(dataListViewId));
+		return _toDataListView(deDataListView);
 	}
 
 	@Override

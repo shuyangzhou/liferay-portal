@@ -13,7 +13,6 @@ import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
-import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceAddressService;
@@ -53,6 +52,7 @@ public class BillingAddressCheckoutStepDisplayContext
 			accountEntryLocalService, accountEntryModelResourcePermission,
 			accountRoleLocalService, commerceAddressService,
 			commerceChannelAccountEntryRelLocalService,
+			CommerceChannelAccountEntryRelConstants.TYPE_BILLING_ADDRESS,
 			commerceChannelLocalService, httpServletRequest,
 			listTypeLocalService, portletResourcePermission);
 	}
@@ -80,42 +80,6 @@ public class BillingAddressCheckoutStepDisplayContext
 	@Override
 	public String getCommerceCountrySelectionMethodName() {
 		return "get-billing-countries";
-	}
-
-	@Override
-	public long getDefaultCommerceAddressId(long commerceChannelId)
-		throws PortalException {
-
-		long billingAddressId = 0;
-
-		CommerceOrder commerceOrder = getCommerceOrder();
-
-		AccountEntry accountEntry = commerceOrder.getAccountEntry();
-
-		if (accountEntry == null) {
-			return billingAddressId;
-		}
-
-		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-			commerceChannelAccountEntryRelLocalService.
-				fetchCommerceChannelAccountEntryRel(
-					accountEntry.getAccountEntryId(), commerceChannelId,
-					CommerceChannelAccountEntryRelConstants.
-						TYPE_BILLING_ADDRESS);
-
-		if (commerceChannelAccountEntryRel == null) {
-			return billingAddressId;
-		}
-
-		CommerceAddress commerceAddress =
-			commerceAddressService.fetchCommerceAddress(
-				commerceChannelAccountEntryRel.getClassPK());
-
-		if (commerceAddress != null) {
-			billingAddressId = commerceAddress.getCommerceAddressId();
-		}
-
-		return billingAddressId;
 	}
 
 	@Override

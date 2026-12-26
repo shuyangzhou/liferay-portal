@@ -8,32 +8,13 @@ package com.liferay.commerce.product.definitions.web.internal.option;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.option.CommerceOptionType;
-import com.liferay.headless.commerce.delivery.catalog.dto.v1_0.ProductOption;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.theme.PortletDisplay;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.template.react.renderer.ComponentDescriptor;
-import com.liferay.portal.template.react.renderer.ReactRenderer;
-import com.liferay.portal.vulcan.dto.converter.DTOConverter;
-import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
-import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.PrintWriter;
 
 import java.util.Locale;
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -45,7 +26,8 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = CommerceOptionType.class
 )
-public class CheckboxCommerceOptionTypeImpl implements CommerceOptionType {
+public class CheckboxCommerceOptionTypeImpl
+	extends BaseProductOptionCommerceOptionTypeImpl {
 
 	@Override
 	public String getKey() {
@@ -54,7 +36,7 @@ public class CheckboxCommerceOptionTypeImpl implements CommerceOptionType {
 
 	@Override
 	public String getLabel(Locale locale) {
-		return _language.get(locale, "boolean");
+		return language.get(locale, "boolean");
 	}
 
 	@Override
@@ -74,66 +56,8 @@ public class CheckboxCommerceOptionTypeImpl implements CommerceOptionType {
 	}
 
 	@Override
-	public void render(
-			CPDefinitionOptionRel cpDefinitionOptionRel,
-			long defaultCPInstanceId, boolean forceRequired, String json,
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws Exception {
-
-		if (cpDefinitionOptionRel == null) {
-			return;
-		}
-
-		PrintWriter printWriter = httpServletResponse.getWriter();
-
-		printWriter.write("<div>");
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		_reactRenderer.renderReact(
-			new ComponentDescriptor(
-				"{ProductOptionCheckbox} from commerce-frontend-js"),
-			HashMapBuilder.<String, Object>put(
-				"componentId", StringUtil.randomId()
-			).put(
-				"forceRequired", forceRequired
-			).put(
-				"namespace", portletDisplay.getNamespace()
-			).put(
-				"productOption",
-				_productOptionDTOConverter.toDTO(
-					new DefaultDTOConverterContext(
-						_dtoConverterRegistry,
-						cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
-						_portal.getLocale(httpServletRequest), null,
-						_portal.getUser(httpServletRequest)))
-			).build(),
-			httpServletRequest, printWriter);
-
-		printWriter.write("</div>");
+	protected String getModule() {
+		return "{ProductOptionCheckbox} from commerce-frontend-js";
 	}
-
-	@Reference
-	private DTOConverterRegistry _dtoConverterRegistry;
-
-	@Reference
-	private Language _language;
-
-	@Reference
-	private Portal _portal;
-
-	@Reference(
-		target = "(component.name=com.liferay.headless.commerce.delivery.catalog.internal.dto.v1_0.converter.ProductOptionDTOConverter)"
-	)
-	private DTOConverter<CPDefinitionOptionRel, ProductOption>
-		_productOptionDTOConverter;
-
-	@Reference
-	private ReactRenderer _reactRenderer;
 
 }

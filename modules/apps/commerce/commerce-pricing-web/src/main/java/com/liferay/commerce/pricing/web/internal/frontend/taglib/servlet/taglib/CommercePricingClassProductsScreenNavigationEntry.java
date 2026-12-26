@@ -7,7 +7,7 @@ package com.liferay.commerce.pricing.web.internal.frontend.taglib.servlet.taglib
 
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
-import com.liferay.commerce.pricing.web.internal.display.context.CommercePricingClassCPDefinitionDisplayContext;
+import com.liferay.commerce.pricing.web.internal.display.context.CommercePricingClassDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -69,16 +70,12 @@ public class CommercePricingClassProductsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		CommercePricingClassCPDefinitionDisplayContext
-			commercePricingClassCPDefinitionDisplayContext =
-				new CommercePricingClassCPDefinitionDisplayContext(
-					httpServletRequest,
-					_commercePricingClassModelResourcePermission,
-					_commercePricingClassService);
-
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
-			commercePricingClassCPDefinitionDisplayContext);
+			new CommercePricingClassDisplayContext(
+				httpServletRequest,
+				_commercePricingClassModelResourcePermission,
+				_commercePricingClassService, _portal));
 
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
@@ -96,5 +93,8 @@ public class CommercePricingClassProductsScreenNavigationEntry
 
 	@Reference
 	private CommercePricingClassService _commercePricingClassService;
+
+	@Reference
+	private Portal _portal;
 
 }

@@ -19,18 +19,11 @@ import org.osgi.framework.FrameworkUtil;
  */
 public class DataDefinitionContentTypeRegistryUtil {
 
-	public static Long getClassNameId(String contentType) throws Exception {
+	public static long getClassNameId(String contentType) throws Exception {
 		DataDefinitionContentType dataDefinitionContentType =
 			getDataDefinitionContentType(contentType);
 
-		Long id = dataDefinitionContentType.getClassNameId();
-
-		if (id == null) {
-			throw new DataDefinitionValidationException.MustSetValidContentType(
-				contentType);
-		}
-
-		return id;
+		return dataDefinitionContentType.getClassNameId();
 	}
 
 	public static DataDefinitionContentType getDataDefinitionContentType(

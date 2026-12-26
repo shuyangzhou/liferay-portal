@@ -336,7 +336,8 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 			"application/vnd.openxmlformats-officedocument.wordprocessingml." +
 				"document",
 			ContentTypes.APPLICATION_MSWORD, ContentTypes.APPLICATION_PDF,
-			ContentTypes.APPLICATION_TEXT, ContentTypes.TEXT_HTML,
+			ContentTypes.APPLICATION_TEXT, ContentTypes.TEXT,
+			ContentTypes.TEXT_HTML, ContentTypes.TEXT_HTML_UTF8,
 			ContentTypes.TEXT_PLAIN));
 	private static final Set<String> _supportedEntityLanguages = new HashSet<>(
 		Arrays.asList(

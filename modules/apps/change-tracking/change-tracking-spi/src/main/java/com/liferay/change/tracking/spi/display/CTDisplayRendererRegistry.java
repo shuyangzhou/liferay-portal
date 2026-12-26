@@ -15,11 +15,7 @@ import com.liferay.portal.kernel.service.change.tracking.CTService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.io.Serializable;
-
 import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * @author Pei-Jung Lan
@@ -32,10 +28,6 @@ public interface CTDisplayRendererRegistry {
 
 	public <T extends BaseModel<T>> T fetchCTModel(
 		long modelClassNameId, long modelClassPK);
-
-	public <T extends BaseModel<T>> Map<Serializable, T> fetchCTModelMap(
-		long ctCollectionId, CTSQLModeThreadLocal.CTSQLMode ctSQLMode,
-		long modelClassNameId, Set<Long> primaryKeys);
 
 	public <T extends BaseModel<T>> String[] getAvailableLanguageIds(
 		long ctCollectionId, CTSQLModeThreadLocal.CTSQLMode ctSQLMode, T model,

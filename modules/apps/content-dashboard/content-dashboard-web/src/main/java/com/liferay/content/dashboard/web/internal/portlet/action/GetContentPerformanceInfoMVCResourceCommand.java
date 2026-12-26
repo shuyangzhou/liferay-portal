@@ -11,6 +11,7 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.content.dashboard.web.internal.constants.ContentDashboardPortletKeys;
+import com.liferay.depot.constants.DepotPortletKeys;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
@@ -32,7 +33,6 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -94,9 +94,7 @@ public class GetContentPerformanceInfoMVCResourceCommand
 			String className = _getClassName(resourceRequest);
 
 			AssetEntry assetEntry = _assetEntryLocalService.getEntry(
-				className,
-				GetterUtil.getLong(
-					ParamUtil.getLong(resourceRequest, "classPK")));
+				className, ParamUtil.getLong(resourceRequest, "classPK"));
 
 			DepotEntry depotEntry =
 				_depotEntryLocalService.fetchGroupDepotEntry(
@@ -156,14 +154,16 @@ public class GetContentPerformanceInfoMVCResourceCommand
 						if (depotEntry == null) {
 							return PortletURLBuilder.create(
 								_portletURLFactory.create(
-									httpServletRequest, _DEPOT_ADMIN_PORTLET_ID,
+									httpServletRequest,
+									DepotPortletKeys.DEPOT_ADMIN,
 									PortletRequest.RENDER_PHASE)
 							).buildString();
 						}
 
 						return PortletURLBuilder.create(
 							_portletURLFactory.create(
-								httpServletRequest, _DEPOT_ADMIN_PORTLET_ID,
+								httpServletRequest,
+								DepotPortletKeys.DEPOT_ADMIN,
 								PortletRequest.RENDER_PHASE)
 						).setMVCRenderCommandName(
 							"/depot/edit_depot_entry"
@@ -253,9 +253,6 @@ public class GetContentPerformanceInfoMVCResourceCommand
 
 		return false;
 	}
-
-	private static final String _DEPOT_ADMIN_PORTLET_ID =
-		"com_liferay_depot_web_portlet_DepotAdminPortlet";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		GetContentPerformanceInfoMVCResourceCommand.class);

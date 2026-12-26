@@ -69,11 +69,6 @@ public class RelatedAssetPublisherCustomizer
 	}
 
 	@Override
-	public boolean isShowScopeSelector(HttpServletRequest httpServletRequest) {
-		return false;
-	}
-
-	@Override
 	public boolean isShowSubtypeFieldsFilter(
 		HttpServletRequest httpServletRequest) {
 

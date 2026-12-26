@@ -10,7 +10,6 @@ import com.liferay.message.boards.model.MBTreeWalker;
 import com.liferay.message.boards.service.MBMessageLocalServiceUtil;
 import com.liferay.portal.kernel.comment.DiscussionComment;
 import com.liferay.portal.kernel.comment.DiscussionCommentIterator;
-import com.liferay.portal.kernel.comment.WorkflowableComment;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.ratings.kernel.model.RatingsEntry;
 import com.liferay.ratings.kernel.model.RatingsStats;
@@ -23,7 +22,7 @@ import java.util.Map;
  * @author Adolfo Pérez
  */
 public class MBDiscussionCommentImpl
-	extends MBCommentImpl implements DiscussionComment, WorkflowableComment {
+	extends MBCommentImpl implements DiscussionComment {
 
 	public MBDiscussionCommentImpl(
 		MBMessage message, MBTreeWalker treeWalker,
@@ -112,13 +111,6 @@ public class MBDiscussionCommentImpl
 		MBMessage message = getMessage();
 
 		return message.isInTrash();
-	}
-
-	@Override
-	public boolean isRoot() {
-		MBMessage message = getMessage();
-
-		return message.isRoot();
 	}
 
 	private final Map<Long, RatingsEntry> _ratingsEntries;

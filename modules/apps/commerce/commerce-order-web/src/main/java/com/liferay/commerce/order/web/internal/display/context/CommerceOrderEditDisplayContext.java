@@ -9,7 +9,6 @@ import com.liferay.account.constants.AccountEntryValidatorConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.validator.AccountEntryValidatorRegistry;
 import com.liferay.account.validator.AccountEntryValidatorResult;
-import com.liferay.commerce.configuration.CommerceOrderItemDecimalQuantityConfiguration;
 import com.liferay.commerce.constants.CommerceOrderActionKeys;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
@@ -25,7 +24,6 @@ import com.liferay.commerce.notification.model.CommerceNotificationQueueEntry;
 import com.liferay.commerce.notification.service.CommerceNotificationQueueEntryLocalService;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
 import com.liferay.commerce.order.status.CommerceOrderStatus;
-import com.liferay.commerce.order.status.CommerceOrderStatusRegistry;
 import com.liferay.commerce.order.web.internal.constants.CommerceOrderScreenNavigationConstants;
 import com.liferay.commerce.order.web.internal.display.context.helper.CommerceOrderRequestHelper;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
@@ -95,15 +93,12 @@ public class CommerceOrderEditDisplayContext {
 			CommerceNotificationQueueEntryLocalService
 				commerceNotificationQueueEntryLocalService,
 			CommerceOrderEngine commerceOrderEngine,
-			CommerceOrderItemDecimalQuantityConfiguration
-				commerceOrderItemDecimalQuantityConfiguration,
 			CommerceOrderItemQuantityFormatter
 				commerceOrderItemQuantityFormatter,
 			CommerceOrderItemService commerceOrderItemService,
 			CommerceOrderNoteService commerceOrderNoteService,
 			PortletResourcePermission commerceOrderPortletResourcePermission,
 			CommerceOrderService commerceOrderService,
-			CommerceOrderStatusRegistry commerceOrderStatusRegistry,
 			CommerceOrderStepTrackerHelper commerceOrderStepTrackerHelper,
 			CommerceOrderTypeService commerceOrderTypeService,
 			CommercePaymentMethodGroupRelLocalService
@@ -118,16 +113,12 @@ public class CommerceOrderEditDisplayContext {
 		_accountEntryValidatorRegistry = accountEntryValidatorRegistry;
 		_commerceChannelLocalService = commerceChannelLocalService;
 		_commerceOrderEngine = commerceOrderEngine;
-		_commerceOrderItemDecimalQuantityConfiguration =
-			commerceOrderItemDecimalQuantityConfiguration;
 		_commerceOrderItemQuantityFormatter =
 			commerceOrderItemQuantityFormatter;
 		_commerceOrderItemService = commerceOrderItemService;
 		_commerceOrderNoteService = commerceOrderNoteService;
 		_commerceOrderPortletResourcePermission =
 			commerceOrderPortletResourcePermission;
-		_commerceOrderService = commerceOrderService;
-		_commerceOrderStatusRegistry = commerceOrderStatusRegistry;
 		_commerceOrderStepTrackerHelper = commerceOrderStepTrackerHelper;
 		_commerceOrderTypeService = commerceOrderTypeService;
 		_commercePaymentMethodGroupRelLocalService =
@@ -359,17 +350,8 @@ public class CommerceOrderEditDisplayContext {
 			return Collections.emptyList();
 		}
 
-		if (hasModelPermission(
-				_commerceOrder,
-				CommerceOrderActionKeys.
-					MANAGE_COMMERCE_ORDER_RESTRICTED_NOTES)) {
-
-			return _commerceOrderNoteService.getCommerceOrderNotes(
-				commerceOrderId, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-		}
-
 		return _commerceOrderNoteService.getCommerceOrderNotes(
-			commerceOrderId, false);
+			commerceOrderId, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 	}
 
 	public String getCommerceOrderPaymentMethodDescription()
@@ -862,8 +844,6 @@ public class CommerceOrderEditDisplayContext {
 	private final CommerceOrder _commerceOrder;
 	private final CommerceOrderEngine _commerceOrderEngine;
 	private CommerceOrderItem _commerceOrderItem;
-	private final CommerceOrderItemDecimalQuantityConfiguration
-		_commerceOrderItemDecimalQuantityConfiguration;
 	private final CommerceOrderItemQuantityFormatter
 		_commerceOrderItemQuantityFormatter;
 	private final CommerceOrderItemService _commerceOrderItemService;
@@ -871,8 +851,6 @@ public class CommerceOrderEditDisplayContext {
 	private final PortletResourcePermission
 		_commerceOrderPortletResourcePermission;
 	private final CommerceOrderRequestHelper _commerceOrderRequestHelper;
-	private final CommerceOrderService _commerceOrderService;
-	private final CommerceOrderStatusRegistry _commerceOrderStatusRegistry;
 	private final CommerceOrderStepTrackerHelper
 		_commerceOrderStepTrackerHelper;
 	private final CommerceOrderTypeService _commerceOrderTypeService;

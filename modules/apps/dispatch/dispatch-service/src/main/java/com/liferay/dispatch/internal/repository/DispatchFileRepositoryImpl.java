@@ -128,17 +128,6 @@ public class DispatchFileRepositoryImpl implements DispatchFileRepository {
 		}
 	}
 
-	@Override
-	public String fetchFileEntryName(long dispatchTriggerId) {
-		FileEntry fileEntry = fetchFileEntry(dispatchTriggerId);
-
-		if (fileEntry != null) {
-			return fileEntry.getFileName();
-		}
-
-		return null;
-	}
-
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(

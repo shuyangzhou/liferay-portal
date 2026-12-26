@@ -260,7 +260,8 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 
 		SiteNavigationMenuItem siteNavigationMenuItem =
 			_siteNavigationMenuItemService.addSiteNavigationMenuItem(
-				null, siteId, siteNavigationMenuId, parentNavigationMenuId,
+				navigationMenuItem.getExternalReferenceCode(), siteId,
+				siteNavigationMenuId, parentNavigationMenuId,
 				navigationMenuItem.getType(), unicodeProperties.toString(),
 				ServiceContextBuilder.create(
 					siteId, contextHttpServletRequest, null
@@ -291,6 +292,43 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 			_createNavigationMenuItem(
 				navigationMenuItem, parentNavigationMenuId, siteId,
 				siteNavigationMenuId);
+		}
+	}
+
+	private void _deleteStaleSiteNavigationMenuItems(
+			NavigationMenuItem[] navigationMenuItems,
+			long parentSiteNavigationMenuItemId, long siteNavigationMenuId)
+		throws Exception {
+
+		List<SiteNavigationMenuItem> siteNavigationMenuItems = new ArrayList<>(
+			_siteNavigationMenuItemService.getSiteNavigationMenuItems(
+				siteNavigationMenuId, parentSiteNavigationMenuItemId));
+
+		if (navigationMenuItems != null) {
+			for (NavigationMenuItem navigationMenuItem : navigationMenuItems) {
+				Long navigationMenuItemId = _getNavigationMenuItemId(
+					navigationMenuItem, siteNavigationMenuItems);
+
+				if (navigationMenuItemId == null) {
+					continue;
+				}
+
+				_deleteStaleSiteNavigationMenuItems(
+					navigationMenuItem.getNavigationMenuItems(),
+					navigationMenuItemId, siteNavigationMenuId);
+
+				siteNavigationMenuItems.removeIf(
+					siteNavigationMenuItem ->
+						siteNavigationMenuItem.getSiteNavigationMenuItemId() ==
+							navigationMenuItemId);
+			}
+		}
+
+		for (SiteNavigationMenuItem siteNavigationMenuItem :
+				siteNavigationMenuItems) {
+
+			_siteNavigationMenuItemService.deleteSiteNavigationMenuItem(
+				siteNavigationMenuItem.getSiteNavigationMenuItemId(), true);
 		}
 	}
 
@@ -332,12 +370,10 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 	}
 
 	private String _getName(
-			Layout layout, String type, UnicodeProperties unicodeProperties,
-			boolean useCustomName)
+			String defaultLanguageId, Layout layout, String type,
+			UnicodeProperties unicodeProperties, boolean useCustomName)
 		throws JSONException {
 
-		String defaultLanguageId = LocaleUtil.toLanguageId(
-			LocaleUtil.getDefault());
 		String preferredLanguageId =
 			contextAcceptLanguage.getPreferredLanguageId();
 
@@ -378,6 +414,35 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 		}
 
 		return unicodeProperties.getProperty("title");
+	}
+
+	private Long _getNavigationMenuItemId(
+		NavigationMenuItem navigationMenuItem,
+		List<SiteNavigationMenuItem> siteNavigationMenuItems) {
+
+		for (SiteNavigationMenuItem siteNavigationMenuItem :
+				siteNavigationMenuItems) {
+
+			if (Objects.equals(
+					navigationMenuItem.getId(),
+					siteNavigationMenuItem.getSiteNavigationMenuItemId())) {
+
+				return navigationMenuItem.getId();
+			}
+		}
+
+		for (SiteNavigationMenuItem siteNavigationMenuItem :
+				siteNavigationMenuItems) {
+
+			if (Objects.equals(
+					navigationMenuItem.getExternalReferenceCode(),
+					siteNavigationMenuItem.getExternalReferenceCode())) {
+
+				return siteNavigationMenuItem.getSiteNavigationMenuItemId();
+			}
+		}
+
+		return null;
 	}
 
 	private Map<Long, List<SiteNavigationMenuItem>>
@@ -547,9 +612,16 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 						contextAcceptLanguage.getPreferredLocale()));
 				setDateCreated(siteNavigationMenuItem::getCreateDate);
 				setDateModified(siteNavigationMenuItem::getModifiedDate);
+				setExternalReferenceCode(
+					siteNavigationMenuItem::getExternalReferenceCode);
 				setId(siteNavigationMenuItem::getSiteNavigationMenuItemId);
 				setName(
 					() -> _getName(
+						unicodeProperties.getProperty(
+							"defaultLanguageId",
+							LocaleUtil.toLanguageId(
+								_portal.getSiteDefaultLocale(
+									siteNavigationMenuItem.getGroupId()))),
 						layout, navigationMenuItemType, unicodeProperties,
 						getUseCustomName()));
 				setName_i18n(
@@ -561,7 +633,7 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 						Map<Locale, String> localizedNames =
 							_getLocalizedNamesFromProperties(unicodeProperties);
 
-						if ((!useCustomName || localizedNames.isEmpty()) &&
+						if ((!getUseCustomName() || localizedNames.isEmpty()) &&
 							(layout != null)) {
 
 							localizedNames = layout.getNameMap();
@@ -629,6 +701,9 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 			SiteNavigationMenu siteNavigationMenu)
 		throws Exception {
 
+		_deleteStaleSiteNavigationMenuItems(
+			navigationMenu.getNavigationMenuItems(), 0,
+			siteNavigationMenu.getSiteNavigationMenuId());
 		_updateNavigationMenuItems(
 			navigationMenu.getNavigationMenuItems(), 0,
 			siteNavigationMenu.getGroupId(),
@@ -659,13 +734,15 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 			long siteNavigationMenuId)
 		throws Exception {
 
-		List<SiteNavigationMenuItem> siteNavigationMenuItems = new ArrayList<>(
-			_siteNavigationMenuItemService.getSiteNavigationMenuItems(
-				siteNavigationMenuId, parentSiteNavigationMenuItemId));
-
 		if (navigationMenuItems != null) {
+			List<SiteNavigationMenuItem> siteNavigationMenuItems =
+				new ArrayList<>(
+					_siteNavigationMenuItemService.getSiteNavigationMenuItems(
+						siteNavigationMenuId, parentSiteNavigationMenuItemId));
+
 			for (NavigationMenuItem navigationMenuItem : navigationMenuItems) {
-				Long navigationMenuItemId = navigationMenuItem.getId();
+				Long navigationMenuItemId = _getNavigationMenuItemId(
+					navigationMenuItem, siteNavigationMenuItems);
 
 				SiteNavigationMenuItem siteNavigationMenuItem = null;
 
@@ -688,8 +765,9 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 						_siteNavigationMenuItemService.
 							updateSiteNavigationMenuItem(
 								navigationMenuItemId,
-								String.valueOf(
-									navigationMenuItem.getTypeSettings()),
+								UnicodePropertiesBuilder.putAll(
+									navigationMenuItem.getTypeSettings()
+								).buildString(),
 								ServiceContextBuilder.create(
 									siteId, contextHttpServletRequest, null
 								).expandoBridgeAttributes(
@@ -715,13 +793,6 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 						siteId, siteNavigationMenuId);
 				}
 			}
-		}
-
-		for (SiteNavigationMenuItem siteNavigationMenuItem :
-				siteNavigationMenuItems) {
-
-			_siteNavigationMenuItemService.deleteSiteNavigationMenuItem(
-				siteNavigationMenuItem.getSiteNavigationMenuItemId(), true);
 		}
 	}
 

@@ -21,13 +21,11 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.RoleConstants;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.site.exception.InitializationException;
 import com.liferay.site.initializer.SiteInitializer;
 
@@ -119,10 +117,10 @@ public class MiniumFullSiteInitializer implements SiteInitializer {
 
 		long companyId = group.getCompanyId();
 
-		for (DLFileEntry dlFileEntry : dlFileEntries) {
-			Role role = _roleLocalService.getRole(
-				companyId, RoleConstants.SITE_MEMBER);
+		Role role = _roleLocalService.getRole(
+			companyId, RoleConstants.SITE_MEMBER);
 
+		for (DLFileEntry dlFileEntry : dlFileEntries) {
 			_resourcePermissionLocalService.setResourcePermissions(
 				companyId, dlFileEntry.getModelClassName(),
 				ResourceConstants.SCOPE_INDIVIDUAL,
@@ -137,23 +135,17 @@ public class MiniumFullSiteInitializer implements SiteInitializer {
 	}
 
 	private void _importCommerceMLForecasts(long groupId) throws Exception {
-		JSONArray jsonArray = _getJSONArray("forecasts.json");
-
-		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
-
 		_commerceMLForecastImporter.importCommerceMLForecasts(
-			jsonArray, groupId, user.getUserId());
+			_getJSONArray("forecasts.json"), groupId,
+			PrincipalThreadLocal.getUserId());
 	}
 
 	private void _importCommerceMLRecommendations(long groupId)
 		throws Exception {
 
-		JSONArray jsonArray = _getJSONArray("recommendations.json");
-
-		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
-
 		_commerceMLRecommendationImporter.importCommerceMLRecommendations(
-			jsonArray, "MIN", groupId, user.getUserId());
+			_getJSONArray("recommendations.json"), "MIN", groupId,
+			PrincipalThreadLocal.getUserId());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -191,8 +183,5 @@ public class MiniumFullSiteInitializer implements SiteInitializer {
 
 	@Reference(target = "(site.initializer.key=minium-initializer)")
 	private SiteInitializer _siteInitializer;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }

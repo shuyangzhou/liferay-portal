@@ -49,7 +49,7 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 	public <T> NoticeableFuture<T> executeOnMaster(
 		MethodHandler methodHandler) {
 
-		final String masterClusterNodeId = getMasterClusterNodeId(true);
+		final String masterClusterNodeId = getMasterClusterNodeId();
 
 		ClusterRequest clusterRequest = ClusterRequest.createUnicastRequest(
 			methodHandler, masterClusterNodeId);
@@ -98,12 +98,12 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 	}
 
 	@Activate
-	protected synchronized void activate(BundleContext bundleContext) {
+	protected void activate(BundleContext bundleContext) {
 		_serviceRegistration = bundleContext.registerService(
 			ClusterEventListener.class,
 			new ClusterMasterTokenClusterEventListener(), null);
 
-		getMasterClusterNodeId(false);
+		_updateMaster();
 	}
 
 	@Deactivate
@@ -111,7 +111,7 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 		_serviceRegistration.unregister();
 	}
 
-	protected String getMasterClusterNodeId(boolean notify) {
+	protected String getMasterClusterNodeId() {
 		ClusterExecutorImpl clusterExecutorImpl =
 			(ClusterExecutorImpl)_clusterExecutor;
 
@@ -119,25 +119,8 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 
 		ClusterReceiver clusterReceiver = clusterChannel.getClusterReceiver();
 
-		Address coordinatorAddress = clusterReceiver.getCoordinatorAddress();
-
-		String masterClusterNodeId = clusterExecutorImpl.getClusterNodeId(
-			coordinatorAddress);
-
-		boolean master = coordinatorAddress.equals(
-			clusterChannel.getLocalAddress());
-
-		if (master == _master) {
-			return masterClusterNodeId;
-		}
-
-		_master = master;
-
-		if (notify) {
-			notifyMasterTokenTransitionListeners(master);
-		}
-
-		return masterClusterNodeId;
+		return clusterExecutorImpl.getClusterNodeId(
+			clusterReceiver.getCoordinatorAddress());
 	}
 
 	protected void notifyMasterTokenTransitionListeners(
@@ -156,12 +139,35 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 		}
 	}
 
-	protected void setClusterMasterTokenTransitionListeners(
-		Set<ClusterMasterTokenTransitionListener>
-			clusterMasterTokenTransitionListeners) {
+	private void _updateMaster() {
+		synchronized (this) {
+			ClusterExecutorImpl clusterExecutorImpl =
+				(ClusterExecutorImpl)_clusterExecutor;
 
-		_clusterMasterTokenTransitionListeners.addAll(
-			clusterMasterTokenTransitionListeners);
+			ClusterChannel clusterChannel =
+				clusterExecutorImpl.getClusterChannel();
+
+			ClusterReceiver clusterReceiver =
+				clusterChannel.getClusterReceiver();
+
+			Address coordinatorAddress =
+				clusterReceiver.getCoordinatorAddress();
+
+			_master = coordinatorAddress.equals(
+				clusterChannel.getLocalAddress());
+		}
+
+		synchronized (_clusterMasterTokenTransitionListeners) {
+			boolean master = _master;
+
+			if (master == _notifiedMaster) {
+				return;
+			}
+
+			_notifiedMaster = master;
+
+			notifyMasterTokenTransitionListeners(master);
+		}
 	}
 
 	@Reference
@@ -170,6 +176,7 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 	private final Set<ClusterMasterTokenTransitionListener>
 		_clusterMasterTokenTransitionListeners = new CopyOnWriteArraySet<>();
 	private volatile boolean _master;
+	private boolean _notifiedMaster;
 	private ServiceRegistration<ClusterEventListener> _serviceRegistration;
 
 	private class ClusterMasterTokenClusterEventListener
@@ -183,7 +190,7 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 			if (clusterEventType ==
 					ClusterEventType.COORDINATOR_ADDRESS_UPDATE) {
 
-				getMasterClusterNodeId(true);
+				_updateMaster();
 			}
 		}
 

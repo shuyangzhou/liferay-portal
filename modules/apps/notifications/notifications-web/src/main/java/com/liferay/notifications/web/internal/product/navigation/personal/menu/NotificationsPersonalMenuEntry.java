@@ -33,10 +33,6 @@ public class NotificationsPersonalMenuEntry extends BasePersonalMenuEntry {
 
 	@Override
 	public String getIcon(PortletRequest portletRequest) {
-		if (_userNotificationEventLocalService == null) {
-			return StringPool.BLANK;
-		}
-
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 

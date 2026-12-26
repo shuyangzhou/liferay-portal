@@ -202,15 +202,7 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 
 		dataLayoutResource.deleteDataDefinitionDataLayout(dataDefinitionId);
 
-		DataListViewResource.Builder dataListViewResourceBuilder =
-			_dataListViewResourceFactory.create();
-
-		DataListViewResource dataListViewResource =
-			dataListViewResourceBuilder.checkPermissions(
-				false
-			).user(
-				contextUser
-			).build();
+		DataListViewResource dataListViewResource = _getDataListViewResource();
 
 		dataListViewResource.deleteDataDefinitionDataListView(dataDefinitionId);
 
@@ -225,12 +217,6 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 
 			_deDataDefinitionFieldLinkLocalService.
 				deleteDEDataDefinitionFieldLink(deDataDefinitionFieldLink);
-
-			if (deDataDefinitionFieldLink.getClassNameId() !=
-					_portal.getClassNameId(DDMStructure.class)) {
-
-				continue;
-			}
 
 			DataDefinition dataDefinition = _toDataDefinition(
 				_ddmStructureLocalService.getStructure(
@@ -276,10 +262,6 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 					externalReferenceCode);
 		}
 
-		DataDefinitionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
-			ActionKeys.DELETE);
-
 		deleteDataDefinition(ddmStructure.getStructureId());
 	}
 
@@ -287,16 +269,14 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 	public DataDefinition getDataDefinition(Long dataDefinitionId)
 		throws Exception {
 
+		DDMStructure ddmStructure = _ddmStructureLocalService.getDDMStructure(
+			dataDefinitionId);
+
 		DataDefinitionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddmStructureLocalService.getDDMStructure(dataDefinitionId),
+			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
 			ActionKeys.VIEW);
 
-		return DataDefinitionUtil.toDataDefinition(
-			_ddmFormFieldTypeServicesRegistry,
-			_ddmStructureLocalService.getStructure(dataDefinitionId),
-			_ddmStructureLayoutLocalService, _ddmStructureLocalService,
-			contextHttpServletRequest, _spiDDMFormRuleConverter);
+		return _toDataDefinition(ddmStructure);
 	}
 
 	@Override
@@ -375,10 +355,7 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
 			ActionKeys.VIEW);
 
-		return DataDefinitionUtil.toDataDefinition(
-			_ddmFormFieldTypeServicesRegistry, ddmStructure,
-			_ddmStructureLayoutLocalService, _ddmStructureLocalService,
-			contextHttpServletRequest, _spiDDMFormRuleConverter);
+		return _toDataDefinition(ddmStructure);
 	}
 
 	@Override
@@ -397,10 +374,7 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
 			ActionKeys.VIEW);
 
-		return DataDefinitionUtil.toDataDefinition(
-			_ddmFormFieldTypeServicesRegistry, ddmStructure,
-			_ddmStructureLayoutLocalService, _ddmStructureLocalService,
-			contextHttpServletRequest, _spiDDMFormRuleConverter);
+		return _toDataDefinition(ddmStructure);
 	}
 
 	@Override
@@ -497,11 +471,8 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 	public DataDefinition postDataDefinitionCopy(Long dataDefinitionId)
 		throws Exception {
 
-		DataDefinition dataDefinition = DataDefinitionUtil.toDataDefinition(
-			_ddmFormFieldTypeServicesRegistry,
-			_ddmStructureLocalService.getStructure(dataDefinitionId),
-			_ddmStructureLayoutLocalService, _ddmStructureLocalService,
-			contextHttpServletRequest, _spiDDMFormRuleConverter);
+		DataDefinition dataDefinition = _toDataDefinition(
+			_ddmStructureLocalService.getStructure(dataDefinitionId));
 
 		_uniquifyDataDefinitionFields(dataDefinition);
 
@@ -528,13 +499,12 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			Long dataDefinitionId, DataDefinition dataDefinition)
 		throws Exception {
 
-		DataDefinitionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddmStructureLocalService.getDDMStructure(dataDefinitionId),
-			ActionKeys.UPDATE);
-
 		DDMStructure ddmStructure = _ddmStructureLocalService.getDDMStructure(
 			dataDefinitionId);
+
+		DataDefinitionPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
+			ActionKeys.UPDATE);
 
 		DataLayout dataLayout = dataDefinition.getDefaultDataLayout();
 
@@ -562,11 +532,8 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 				continue;
 			}
 
-			DataDefinition existingDataDefinition =
-				DataDefinitionUtil.toDataDefinition(
-					_ddmFormFieldTypeServicesRegistry, existingDDMStructure,
-					_ddmStructureLayoutLocalService, _ddmStructureLocalService,
-					contextHttpServletRequest, _spiDDMFormRuleConverter);
+			DataDefinition existingDataDefinition = _toDataDefinition(
+				existingDDMStructure);
 
 			dataLayout = existingDataDefinition.getDefaultDataLayout();
 
@@ -589,18 +556,12 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			DataDefinitionContentTypeRegistryUtil.getDataDefinitionContentType(
 				ddmStructure.getClassNameId());
 
-		Long id = dataDefinition.getSiteId();
-
-		if (id == null) {
-			id = getPermissionCheckerGroupId(dataDefinitionId);
-		}
-
 		DDMForm ddmForm = DataDefinitionDDMFormUtil.toDDMForm(
 			dataDefinition, _ddmFormFieldTypeServicesRegistry);
 
 		_addDataDefinitionFieldLinks(
 			dataDefinitionContentType.getContentType(), dataDefinitionId,
-			ddmForm.getDDMFormFields(), id);
+			ddmForm.getDDMFormFields(), dataDefinition.getSiteId());
 
 		return dataDefinition;
 	}
@@ -849,6 +810,17 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 		).build();
 	}
 
+	private DataListViewResource _getDataListViewResource() {
+		DataListViewResource.Builder dataListViewResourceBuilder =
+			_dataListViewResourceFactory.create();
+
+		return dataListViewResourceBuilder.checkPermissions(
+			false
+		).user(
+			contextUser
+		).build();
+	}
+
 	private DataRecordCollectionResource _getDataRecordCollectionResource(
 		boolean checkPermission) {
 
@@ -1018,12 +990,8 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 		String[] fieldNames = ArrayUtil.toStringArray(
 			ddmFormFieldsMap.keySet());
 
-		DataDefinition existingDataDefinition =
-			DataDefinitionUtil.toDataDefinition(
-				_ddmFormFieldTypeServicesRegistry,
-				_ddmStructureLocalService.getStructure(dataDefinitionId),
-				_ddmStructureLayoutLocalService, _ddmStructureLocalService,
-				contextHttpServletRequest, _spiDDMFormRuleConverter);
+		DataDefinition existingDataDefinition = _toDataDefinition(
+			_ddmStructureLocalService.getStructure(dataDefinitionId));
 
 		DDMForm existingDDMForm = DataDefinitionDDMFormUtil.toDDMForm(
 			existingDataDefinition, _ddmFormFieldTypeServicesRegistry);
@@ -1614,15 +1582,7 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 			Set<Long> deDataListViewIds, String[] removedFieldNames)
 		throws Exception {
 
-		DataListViewResource.Builder dataListViewResourceBuilder =
-			_dataListViewResourceFactory.create();
-
-		DataListViewResource dataListViewResource =
-			dataListViewResourceBuilder.checkPermissions(
-				false
-			).user(
-				contextUser
-			).build();
+		DataListViewResource dataListViewResource = _getDataListViewResource();
 
 		for (Long deDataListViewId : deDataListViewIds) {
 			DataListView dataListView = dataListViewResource.getDataListView(

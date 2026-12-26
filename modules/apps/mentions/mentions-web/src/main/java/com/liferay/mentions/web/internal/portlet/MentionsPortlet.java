@@ -46,7 +46,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -91,13 +90,13 @@ public class MentionsPortlet extends MVCPortlet {
 			}
 
 			JSONArray jsonArray = _getJSONArray(
-				_getSupplier(
+				themeDisplay,
+				_getUsers(
 					themeDisplay,
 					ParamUtil.getString(resourceRequest, "strategy"),
 					ParamUtil.getString(resourceRequest, "query"),
 					ParamUtil.getString(
-						resourceRequest, "discussionPortletId")),
-				themeDisplay);
+						resourceRequest, "discussionPortletId")));
 
 			HttpServletResponse httpServletResponse =
 				_portal.getHttpServletResponse(resourceResponse);
@@ -123,13 +122,12 @@ public class MentionsPortlet extends MVCPortlet {
 		_serviceTrackerMap.close();
 	}
 
-	private JSONArray _getJSONArray(
-			Supplier<List<User>> usersSupplier, ThemeDisplay themeDisplay)
+	private JSONArray _getJSONArray(ThemeDisplay themeDisplay, List<User> users)
 		throws PortalException {
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
-		for (User user : usersSupplier.get()) {
+		for (User user : users) {
 			if (user.isGuestUser() ||
 				(themeDisplay.getUserId() == user.getUserId())) {
 
@@ -180,7 +178,7 @@ public class MentionsPortlet extends MVCPortlet {
 		return jsonObject;
 	}
 
-	private Supplier<List<User>> _getSupplier(
+	private List<User> _getUsers(
 			ThemeDisplay themeDisplay, String strategyString, String query,
 			String discussionPortletId)
 		throws PortalException {
@@ -197,39 +195,35 @@ public class MentionsPortlet extends MVCPortlet {
 				"No mentions strategy is registered with " + strategy);
 		}
 
-		return () -> {
-			try {
-				return TransformUtil.transform(
-					mentionsStrategy.getUsers(
-						themeDisplay.getCompanyId(),
-						themeDisplay.getSiteGroupId(), themeDisplay.getUserId(),
-						query, jsonObject),
-					user -> {
-						PermissionChecker permissionChecker =
-							PermissionCheckerFactoryUtil.create(user);
+		try {
+			return TransformUtil.transform(
+				mentionsStrategy.getUsers(
+					themeDisplay.getCompanyId(), themeDisplay.getSiteGroupId(),
+					themeDisplay.getUserId(), query, jsonObject),
+				user -> {
+					PermissionChecker permissionChecker =
+						PermissionCheckerFactoryUtil.create(user);
 
-						Layout layout = themeDisplay.getLayout();
+					Layout layout = themeDisplay.getLayout();
 
-						if ((layout != null) &&
-							_layoutPermission.contains(
-								permissionChecker, layout, true,
-								ActionKeys.VIEW) &&
-							PortletPermissionUtil.contains(
-								permissionChecker, layout, discussionPortletId,
-								ActionKeys.VIEW)) {
+					if ((layout != null) &&
+						_layoutPermission.contains(
+							permissionChecker, layout, true, ActionKeys.VIEW) &&
+						PortletPermissionUtil.contains(
+							permissionChecker, layout, discussionPortletId,
+							ActionKeys.VIEW)) {
 
-							return user;
-						}
+						return user;
+					}
 
-						return null;
-					});
-			}
-			catch (PortalException portalException) {
-				_log.error(portalException);
+					return null;
+				});
+		}
+		catch (PortalException portalException) {
+			_log.error(portalException);
 
-				return Collections.emptyList();
-			}
-		};
+			return Collections.emptyList();
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

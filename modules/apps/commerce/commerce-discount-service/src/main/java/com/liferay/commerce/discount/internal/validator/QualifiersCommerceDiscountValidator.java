@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 public class QualifiersCommerceDiscountValidator
 	implements CommerceDiscountValidator {
 
-	public static final String KEY = "qualifiers";
-
 	public QualifiersCommerceDiscountValidator(
 		CommerceDiscountLocalService commerceDiscountLocalService) {
 

@@ -25,12 +25,6 @@ public interface CommerceInventoryEngine {
 			Map<String, String> context)
 		throws PortalException;
 
-	public void decreaseStockQuantity(
-			long userId, long commerceCatalogGroupId,
-			long commerceInventoryWarehouseId, BigDecimal quantity, String sku,
-			String unitOfMeasureKey)
-		throws PortalException;
-
 	public String getAvailabilityStatus(
 		long companyId, long accountEntryId, long commerceCatalogGroupId,
 		long commerceChannelGroupId, BigDecimal minStockQuantity, String sku,

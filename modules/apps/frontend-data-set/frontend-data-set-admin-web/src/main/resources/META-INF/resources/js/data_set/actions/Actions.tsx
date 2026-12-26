@@ -231,7 +231,13 @@ const Actions = ({dataSet, namespace, spritemap}: IDataSetSectionProps) => {
 							headers: DEFAULT_FETCH_HEADERS,
 							method: 'DELETE',
 						})
-							.then(() => {
+							.then((response) => {
+								if (!response.ok) {
+									openDefaultFailureToast();
+
+									return;
+								}
+
 								openDefaultSuccessToast();
 
 								loadActions({activeTab});
@@ -305,7 +311,7 @@ const Actions = ({dataSet, namespace, spritemap}: IDataSetSectionProps) => {
 			body: JSON.stringify({active: !item.active}),
 			headers: DEFAULT_FETCH_HEADERS,
 			method: 'PATCH',
-		});
+		}).finally(() => setToogleActiveDisabled(false));
 
 		if (!response.ok) {
 			openDefaultFailureToast();
@@ -331,8 +337,6 @@ const Actions = ({dataSet, namespace, spritemap}: IDataSetSectionProps) => {
 		else {
 			openDefaultFailureToast();
 		}
-
-		setToogleActiveDisabled(false);
 	};
 
 	useEffect(() => {

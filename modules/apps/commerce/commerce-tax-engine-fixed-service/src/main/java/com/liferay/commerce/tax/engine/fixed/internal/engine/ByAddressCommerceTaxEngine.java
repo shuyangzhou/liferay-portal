@@ -12,6 +12,7 @@ import com.liferay.commerce.tax.CommerceTaxCalculateRequest;
 import com.liferay.commerce.tax.CommerceTaxEngine;
 import com.liferay.commerce.tax.CommerceTaxValue;
 import com.liferay.commerce.tax.engine.fixed.configuration.CommerceTaxByAddressTypeConfiguration;
+import com.liferay.commerce.tax.engine.fixed.internal.util.CommerceTaxValueUtil;
 import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRateAddressRel;
 import com.liferay.commerce.tax.engine.fixed.service.CommerceTaxFixedRateAddressRelLocalService;
 import com.liferay.petra.string.StringPool;
@@ -21,9 +22,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -83,27 +81,11 @@ public class ByAddressCommerceTaxEngine implements CommerceTaxEngine {
 			return null;
 		}
 
-		BigDecimal rate = BigDecimal.valueOf(
-			commerceTaxFixedRateAddressRel.getRate());
-
-		BigDecimal taxValue = rate;
-
-		if (commerceTaxCalculateRequest.isPercentage()) {
-			BigDecimal amount = commerceTaxCalculateRequest.getPrice();
-
-			taxValue = amount.multiply(rate);
-
-			BigDecimal denominator = _ONE_HUNDRED;
-
-			if (commerceTaxCalculateRequest.isIncludeTax()) {
-				denominator = _ONE_HUNDRED.add(rate);
-			}
-
-			taxValue = taxValue.divide(
-				denominator, _SCALE, RoundingMode.HALF_EVEN);
-		}
-
-		return new CommerceTaxValue(KEY, KEY, taxValue);
+		return new CommerceTaxValue(
+			KEY, KEY,
+			CommerceTaxValueUtil.getTaxValue(
+				commerceTaxCalculateRequest,
+				commerceTaxFixedRateAddressRel.getRate()));
 	}
 
 	@Override
@@ -143,10 +125,6 @@ public class ByAddressCommerceTaxEngine implements CommerceTaxEngine {
 			return false;
 		}
 	}
-
-	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);
-
-	private static final int _SCALE = 10;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ByAddressCommerceTaxEngine.class);

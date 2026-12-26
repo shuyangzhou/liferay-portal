@@ -11,9 +11,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFa
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -28,11 +25,6 @@ public class TextExtractorRegistryImpl implements TextExtractorRegistry {
 	@Override
 	public TextExtractor<?> getTextExtractor(String className) {
 		return _serviceTrackerMap.getService(className);
-	}
-
-	@Override
-	public List<TextExtractor<?>> getTextExtractors() {
-		return new ArrayList<>(_serviceTrackerMap.values());
 	}
 
 	@Activate

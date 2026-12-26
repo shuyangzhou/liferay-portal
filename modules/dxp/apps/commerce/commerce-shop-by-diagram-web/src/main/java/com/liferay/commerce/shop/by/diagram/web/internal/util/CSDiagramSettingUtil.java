@@ -10,6 +10,7 @@ import com.liferay.commerce.product.model.CPAttachmentFileEntry;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramSetting;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -21,34 +22,8 @@ import com.liferay.portal.kernel.repository.model.FileVersion;
  */
 public class CSDiagramSettingUtil {
 
-	public static FileVersion getFileVersion(CSDiagramSetting csDiagramSetting)
-		throws Exception {
-
-		FileEntry fileEntry = _fetchFileEntry(csDiagramSetting);
-
-		if (fileEntry != null) {
-			return fileEntry.getFileVersion();
-		}
-
-		return null;
-	}
-
-	public static String getImageURL(
-			CSDiagramSetting csDiagramSetting, DLURLHelper dlURLHelper)
-		throws Exception {
-
-		FileEntry fileEntry = _fetchFileEntry(csDiagramSetting);
-
-		if (fileEntry != null) {
-			return dlURLHelper.getDownloadURL(
-				fileEntry, fileEntry.getFileVersion(), null, StringPool.BLANK);
-		}
-
-		return StringPool.BLANK;
-	}
-
-	private static FileEntry _fetchFileEntry(CSDiagramSetting csDiagramSetting)
-		throws Exception {
+	public static FileEntry fetchFileEntry(CSDiagramSetting csDiagramSetting)
+		throws PortalException {
 
 		if (csDiagramSetting == null) {
 			return null;
@@ -69,6 +44,32 @@ public class CSDiagramSettingUtil {
 
 			return null;
 		}
+	}
+
+	public static FileVersion getFileVersion(CSDiagramSetting csDiagramSetting)
+		throws Exception {
+
+		FileEntry fileEntry = fetchFileEntry(csDiagramSetting);
+
+		if (fileEntry != null) {
+			return fileEntry.getFileVersion();
+		}
+
+		return null;
+	}
+
+	public static String getImageURL(
+			CSDiagramSetting csDiagramSetting, DLURLHelper dlURLHelper)
+		throws Exception {
+
+		FileEntry fileEntry = fetchFileEntry(csDiagramSetting);
+
+		if (fileEntry != null) {
+			return dlURLHelper.getDownloadURL(
+				fileEntry, fileEntry.getFileVersion(), null, StringPool.BLANK);
+		}
+
+		return StringPool.BLANK;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

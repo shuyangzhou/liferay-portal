@@ -5,18 +5,10 @@
 
 package com.liferay.commerce.subscription.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.commerce.constants.CommerceConstants;
 import com.liferay.commerce.model.CommerceSubscriptionEntry;
-import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
-import com.liferay.commerce.product.util.CPSubscriptionTypeJSPContributorRegistry;
-import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
-import com.liferay.commerce.service.CommerceOrderItemLocalService;
-import com.liferay.commerce.service.CommerceSubscriptionEntryService;
-import com.liferay.commerce.subscription.web.internal.display.context.CommerceSubscriptionEntryDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
-import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,46 +36,15 @@ public class CommerceSubscriptionEntryShipmentsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		CommerceSubscriptionEntryDisplayContext
-			commerceSubscriptionEntryDisplayContext =
-				new CommerceSubscriptionEntryDisplayContext(
-					_commerceOrderItemLocalService,
-					_commercePaymentMethodGroupRelLocalService,
-					_commerceSubscriptionEntryService,
-					_cpSubscriptionTypeJSPContributorRegistry,
-					_cpSubscriptionTypeRegistry, httpServletRequest,
-					_portletResourcePermission);
-
 		httpServletRequest.setAttribute(
-			WebKeys.PORTLET_DISPLAY_CONTEXT,
-			commerceSubscriptionEntryDisplayContext);
+			"commerceSubscriptionEntryId",
+			ParamUtil.getLong(
+				httpServletRequest, "commerceSubscriptionEntryId"));
 
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_subscription_entry/shipments.jsp", _servletContext);
 	}
-
-	@Reference
-	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
-
-	@Reference
-	private CommercePaymentMethodGroupRelLocalService
-		_commercePaymentMethodGroupRelLocalService;
-
-	@Reference
-	private CommerceSubscriptionEntryService _commerceSubscriptionEntryService;
-
-	@Reference
-	private CPSubscriptionTypeJSPContributorRegistry
-		_cpSubscriptionTypeJSPContributorRegistry;
-
-	@Reference
-	private CPSubscriptionTypeRegistry _cpSubscriptionTypeRegistry;
-
-	@Reference(
-		target = "(resource.name=" + CommerceConstants.RESOURCE_NAME_COMMERCE_SUBSCRIPTION + ")"
-	)
-	private PortletResourcePermission _portletResourcePermission;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.subscription.web)"

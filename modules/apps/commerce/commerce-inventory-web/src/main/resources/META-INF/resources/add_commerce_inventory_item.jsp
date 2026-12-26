@@ -58,7 +58,7 @@ CommerceInventoryDisplayContext commerceInventoryDisplayContext = (CommerceInven
 				<aui:input min="0" name="quantity" required="<%= true %>" type="text" wrapperCssClass="mb-0">
 					<aui:validator errorMessage='<%= LanguageUtil.format(request, "please-enter-a-value-greater-than-x", 0) %>' name="custom">
 						function(val) {
-							if (Number(val) > 0) {
+							if (Number(val.replace(',', '.')) > 0) {
 								return true;
 							}
 

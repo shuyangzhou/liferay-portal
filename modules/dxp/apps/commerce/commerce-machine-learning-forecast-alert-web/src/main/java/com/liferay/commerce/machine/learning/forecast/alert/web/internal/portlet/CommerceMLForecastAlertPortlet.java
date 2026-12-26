@@ -10,9 +10,7 @@ import com.liferay.commerce.machine.learning.forecast.alert.constants.CommerceML
 import com.liferay.commerce.machine.learning.forecast.alert.service.CommerceMLForecastAlertEntryService;
 import com.liferay.commerce.machine.learning.forecast.alert.web.internal.display.context.CommerceMLForecastAlertEntryListDisplayContext;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
-import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.Portlet;
@@ -58,24 +56,11 @@ public class CommerceMLForecastAlertPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
-		try {
-			CommerceMLForecastAlertEntryListDisplayContext
-				commerceMLForecastAlertEntryListDisplayContext =
-					new CommerceMLForecastAlertEntryListDisplayContext(
-						_commerceMLForecastAlertEntryService,
-						_portletResourcePermission, renderRequest);
-
-			renderRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				commerceMLForecastAlertEntryListDisplayContext);
-		}
-		catch (Exception exception) {
-			if (exception instanceof PrincipalException) {
-				hideDefaultErrorMessage(renderRequest);
-
-				SessionErrors.add(renderRequest, "principalExceptionView");
-			}
-		}
+		renderRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT,
+			new CommerceMLForecastAlertEntryListDisplayContext(
+				_commerceMLForecastAlertEntryService,
+				_portletResourcePermission, renderRequest));
 
 		super.render(renderRequest, renderResponse);
 	}

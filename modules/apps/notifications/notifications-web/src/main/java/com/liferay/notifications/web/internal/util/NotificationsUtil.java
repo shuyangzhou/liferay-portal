@@ -53,13 +53,7 @@ public class NotificationsUtil {
 						userId, _DELIVERY_TYPE, true, actionRequired));
 		}
 		else {
-			boolean readNavigation = false;
-
-			if (navigation.equals("read")) {
-				readNavigation = true;
-			}
-
-			boolean archived = readNavigation;
+			boolean archived = navigation.equals("read");
 
 			searchContainer.setResultsAndTotal(
 				() ->

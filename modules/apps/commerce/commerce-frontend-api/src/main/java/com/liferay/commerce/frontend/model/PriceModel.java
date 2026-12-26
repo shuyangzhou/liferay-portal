@@ -76,10 +76,6 @@ public class PriceModel {
 		_finalPrice = finalPrice;
 	}
 
-	public void setPrice(String price) {
-		_price = price;
-	}
-
 	public void setPromoPrice(String promoPrice) {
 		_promoPrice = promoPrice;
 	}
@@ -88,7 +84,7 @@ public class PriceModel {
 	private String _discountPercentage;
 	private String[] _discountPercentages;
 	private String _finalPrice;
-	private String _price;
+	private final String _price;
 	private String _promoPrice;
 
 }

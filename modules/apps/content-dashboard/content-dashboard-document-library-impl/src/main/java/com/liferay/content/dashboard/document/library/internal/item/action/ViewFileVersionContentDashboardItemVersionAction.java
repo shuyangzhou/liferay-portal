@@ -65,7 +65,7 @@ public class ViewFileVersionContentDashboardItemVersionAction
 		PortletURL portletURL = liferayPortletResponse.createRenderURL();
 
 		return PortletURLBuilder.create(
-			_requestBackedPortletURLFactory.createActionURL(
+			_requestBackedPortletURLFactory.createRenderURL(
 				DLPortletKeys.DOCUMENT_LIBRARY_ADMIN)
 		).setMVCRenderCommandName(
 			"/document_library/view_file_entry"

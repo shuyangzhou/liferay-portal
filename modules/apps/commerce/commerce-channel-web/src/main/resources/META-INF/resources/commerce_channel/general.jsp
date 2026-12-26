@@ -61,7 +61,7 @@ Map<String, String> contextParams = HashMapBuilder.<String, String>put(
 
 				</aui:select>
 
-				<aui:select label="commerce-site-type" name="settings--commerceSiteType--">
+				<aui:select label="commerce-site-type" name="accountSettings--commerceSiteType--">
 
 					<%
 					for (int commerceSiteType : CommerceChannelConstants.SITE_TYPES) {

@@ -10,8 +10,6 @@ import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryService;
 import com.liferay.commerce.product.type.grouped.web.internal.display.context.CPDefinitionGroupedEntriesDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -53,28 +51,16 @@ public class CPDefinitionCPTypeGroupedScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		try {
-			CPDefinitionGroupedEntriesDisplayContext
-				cpDefinitionGroupedEntriesDisplayContext =
-					new CPDefinitionGroupedEntriesDisplayContext(
-						_actionHelper, httpServletRequest,
-						_cpDefinitionGroupedEntryService);
-
-			httpServletRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				cpDefinitionGroupedEntriesDisplayContext);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
+		httpServletRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT,
+			new CPDefinitionGroupedEntriesDisplayContext(
+				_actionHelper, httpServletRequest,
+				_cpDefinitionGroupedEntryService));
 
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/view_cp_definition_grouped_entries.jsp", _setServletContext);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CPDefinitionCPTypeGroupedScreenNavigationEntry.class);
 
 	@Reference
 	private ActionHelper _actionHelper;

@@ -42,12 +42,8 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.io.Serializable;
-
 import java.util.Date;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -107,37 +103,6 @@ public class CTDisplayRendererRegistryImpl
 			CTConstants.CT_COLLECTION_ID_PRODUCTION,
 			CTSQLModeThreadLocal.CTSQLMode.DEFAULT, modelClassNameId,
 			modelClassPK);
-	}
-
-	@Override
-	public <T extends BaseModel<T>> Map<Serializable, T> fetchCTModelMap(
-		long ctCollectionId, CTSQLModeThreadLocal.CTSQLMode ctSQLMode,
-		long modelClassNameId, Set<Long> primaryKeys) {
-
-		ClassName className = _classNameLocalService.fetchClassName(
-			modelClassNameId);
-
-		if (className == null) {
-			return null;
-		}
-
-		CTService<?> ctService = _ctServiceServiceTrackerMap.getService(
-			className.getValue());
-
-		if (ctService == null) {
-			return null;
-		}
-
-		try (SafeCloseable safeCloseable1 =
-				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
-					ctCollectionId);
-			SafeCloseable safeCloseable2 =
-				CTSQLModeThreadLocal.setCTSQLModeWithSafeCloseable(ctSQLMode)) {
-
-			return (Map<Serializable, T>)ctService.updateWithUnsafeFunction(
-				ctPersistence -> ctPersistence.fetchByPrimaryKeys(
-					(Set)primaryKeys));
-		}
 	}
 
 	@Override

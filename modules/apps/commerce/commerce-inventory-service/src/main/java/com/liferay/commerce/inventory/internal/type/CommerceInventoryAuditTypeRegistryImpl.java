@@ -14,10 +14,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
@@ -48,12 +45,6 @@ public class CommerceInventoryAuditTypeRegistryImpl
 		}
 
 		return commerceInventoryAuditType;
-	}
-
-	@Override
-	public List<CommerceInventoryAuditType> getCommerceInventoryAuditTypes() {
-		return Collections.unmodifiableList(
-			ListUtil.fromCollection(_commerceInventoryAuditTypes.values()));
 	}
 
 	@Activate

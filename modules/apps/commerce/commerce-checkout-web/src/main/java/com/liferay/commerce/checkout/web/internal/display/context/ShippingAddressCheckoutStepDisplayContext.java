@@ -13,7 +13,6 @@ import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
-import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceAddressService;
@@ -54,6 +53,7 @@ public class ShippingAddressCheckoutStepDisplayContext
 			accountEntryLocalService, accountEntryModelResourcePermission,
 			accountRoleLocalService, commerceAddressService,
 			commerceChannelAccountEntryRelLocalService,
+			CommerceChannelAccountEntryRelConstants.TYPE_SHIPPING_ADDRESS,
 			commerceChannelLocalService, httpServletRequest,
 			listTypeLocalService, portletResourcePermission);
 	}
@@ -81,42 +81,6 @@ public class ShippingAddressCheckoutStepDisplayContext
 	@Override
 	public String getCommerceCountrySelectionMethodName() {
 		return "get-shipping-countries";
-	}
-
-	@Override
-	public long getDefaultCommerceAddressId(long commerceChannelId)
-		throws PortalException {
-
-		long shippingAddressId = 0;
-
-		CommerceOrder commerceOrder = getCommerceOrder();
-
-		AccountEntry accountEntry = commerceOrder.getAccountEntry();
-
-		if (accountEntry == null) {
-			return shippingAddressId;
-		}
-
-		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-			commerceChannelAccountEntryRelLocalService.
-				fetchCommerceChannelAccountEntryRel(
-					accountEntry.getAccountEntryId(), commerceChannelId,
-					CommerceChannelAccountEntryRelConstants.
-						TYPE_SHIPPING_ADDRESS);
-
-		if (commerceChannelAccountEntryRel == null) {
-			return shippingAddressId;
-		}
-
-		CommerceAddress commerceAddress =
-			commerceAddressService.fetchCommerceAddress(
-				commerceChannelAccountEntryRel.getClassPK());
-
-		if (commerceAddress != null) {
-			shippingAddressId = commerceAddress.getCommerceAddressId();
-		}
-
-		return shippingAddressId;
 	}
 
 	@Override

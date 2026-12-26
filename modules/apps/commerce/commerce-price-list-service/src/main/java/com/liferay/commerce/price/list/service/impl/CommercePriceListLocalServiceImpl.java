@@ -101,6 +101,7 @@ import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import java.io.Serializable;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -722,6 +723,12 @@ public class CommercePriceListLocalServiceImpl
 
 			BigDecimal originalPrice = commercePriceEntry.getPrice();
 
+			CommerceCurrency originalCommerceCurrency =
+				actualCommercePriceList.getCommerceCurrency();
+
+			originalPrice = originalPrice.divide(
+				originalCommerceCurrency.getRate(), MathContext.DECIMAL128);
+
 			BigDecimal lowestPrice = originalPrice;
 
 			if (result[1] != null) {
@@ -748,6 +755,8 @@ public class CommercePriceListLocalServiceImpl
 				CommerceCurrency commerceCurrency =
 					commercePriceList.getCommerceCurrency();
 
+				BigDecimal rate = commerceCurrency.getRate();
+
 				for (CommercePriceModifier commercePriceModifier :
 						_commercePriceModifierLocalService.
 							getQualifiedCommercePriceModifiers(
@@ -760,7 +769,11 @@ public class CommercePriceListLocalServiceImpl
 								commercePriceModifier.getModifierType());
 
 					BigDecimal actualPrice = commercePriceModifierType.evaluate(
-						commerceCurrency, originalPrice, commercePriceModifier);
+						commerceCurrency, originalPrice.multiply(rate),
+						commercePriceModifier);
+
+					actualPrice = actualPrice.divide(
+						rate, MathContext.DECIMAL128);
 
 					if (!BigDecimalUtil.lt(actualPrice, lowestPrice)) {
 						continue;

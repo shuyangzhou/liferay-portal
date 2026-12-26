@@ -13,6 +13,7 @@ import com.liferay.client.extension.type.ThemeCSSCET;
 import com.liferay.client.extension.type.configuration.CETConfiguration;
 import com.liferay.client.extension.type.manager.CETManager;
 import com.liferay.osgi.util.configuration.ConfigurationFactoryUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -34,10 +35,13 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
+import org.osgi.service.component.ComponentConstants;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
@@ -106,7 +110,7 @@ public class CETConfigurationFactory {
 	}
 
 	@Deactivate
-	protected void deactivate() {
+	protected void deactivate(Integer reason) {
 		String externalReferenceCode = _getExternalReferenceCode(_properties);
 
 		if (_log.isInfoEnabled()) {
@@ -119,7 +123,11 @@ public class CETConfigurationFactory {
 				try {
 					_deleteCET(companyId);
 
-					if (_isControlPanelScopedThemeCSSCET()) {
+					if ((reason ==
+							ComponentConstants.
+								DEACTIVATION_REASON_CONFIGURATION_DELETED) &&
+						_isControlPanelScopedThemeCSSCET()) {
+
 						_deleteClientExtensionEntryRels(companyId);
 					}
 				}
@@ -204,37 +212,39 @@ public class CETConfigurationFactory {
 					" and company ", companyId));
 		}
 
-		ClientExtensionEntryRel clientExtensionEntryRel =
-			_clientExtensionEntryRelLocalService.
-				fetchClientExtensionEntryRelByExternalReferenceCode(
-					themeCSSCET.getExternalReferenceCode(), companyId);
-
-		if (clientExtensionEntryRel != null) {
-			return;
-		}
-
-		Company company = _companyLocalService.getCompany(companyId);
-
-		User guestUser = company.getGuestUser();
-
 		Layout layout = _getControlPanelLayout(companyId);
 
-		_clientExtensionEntryRelLocalService.addClientExtensionEntryRel(
-			guestUser.getUserId(), layout.getGroupId(),
-			_portal.getClassNameId(Layout.class), layout.getPlid(),
-			_cet.getExternalReferenceCode(), _cet.getType(), StringPool.BLANK,
-			new ServiceContext());
+		Set<String> externalReferenceCodes = new HashSet<>(
+			TransformUtil.transform(
+				_clientExtensionEntryRelLocalService.
+					getClientExtensionEntryRels(
+						_portal.getClassNameId(Layout.class), layout.getPlid(),
+						ClientExtensionEntryConstants.TYPE_THEME_CSS),
+				ClientExtensionEntryRel::getCETExternalReferenceCode));
 
-		int count =
-			_clientExtensionEntryRelLocalService.
-				getClientExtensionEntryRelsCount(
-					_portal.getClassNameId(Layout.class), layout.getPlid(),
-					ClientExtensionEntryConstants.TYPE_THEME_CSS);
+		if (!externalReferenceCodes.remove(
+				themeCSSCET.getExternalReferenceCode())) {
 
-		if (count > 1) {
-			_log.error(
-				"Only one theme CSS client extension can be applied at a " +
-					"time. To avoid conflicts, none of them will be applied.");
+			Company company = _companyLocalService.getCompany(companyId);
+
+			User guestUser = company.getGuestUser();
+
+			_clientExtensionEntryRelLocalService.addClientExtensionEntryRel(
+				guestUser.getUserId(), layout.getGroupId(),
+				_portal.getClassNameId(Layout.class), layout.getPlid(),
+				_cet.getExternalReferenceCode(), _cet.getType(),
+				StringPool.BLANK, new ServiceContext());
+		}
+
+		for (String externalReferenceCode : externalReferenceCodes) {
+			if (_cetManager.getCET(companyId, externalReferenceCode) != null) {
+				_log.error(
+					"Only one theme CSS client extension can be applied at a " +
+						"time. To avoid conflicts, none of them will be " +
+							"applied.");
+
+				return;
+			}
 		}
 	}
 

@@ -9,6 +9,7 @@ import com.liferay.commerce.exception.CommerceTaxEngineException;
 import com.liferay.commerce.tax.CommerceTaxCalculateRequest;
 import com.liferay.commerce.tax.CommerceTaxEngine;
 import com.liferay.commerce.tax.CommerceTaxValue;
+import com.liferay.commerce.tax.engine.fixed.internal.util.CommerceTaxValueUtil;
 import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRate;
 import com.liferay.commerce.tax.engine.fixed.service.CommerceTaxFixedRateLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -18,7 +19,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -43,8 +43,6 @@ public class FixedCommerceTaxEngine implements CommerceTaxEngine {
 			CommerceTaxCalculateRequest commerceTaxCalculateRequest)
 		throws CommerceTaxEngineException {
 
-		CommerceTaxValue commerceTaxValue = null;
-
 		try {
 			CommerceTaxFixedRate commerceTaxFixedRate =
 				_commerceTaxFixedRateLocalService.fetchCommerceTaxFixedRate(
@@ -55,35 +53,17 @@ public class FixedCommerceTaxEngine implements CommerceTaxEngine {
 				return new CommerceTaxValue(KEY, KEY, BigDecimal.ZERO);
 			}
 
-			BigDecimal rate = BigDecimal.valueOf(
-				commerceTaxFixedRate.getRate());
-
-			BigDecimal taxValue = rate;
-
-			if (commerceTaxCalculateRequest.isPercentage()) {
-				BigDecimal amount = commerceTaxCalculateRequest.getPrice();
-
-				taxValue = amount.multiply(rate);
-
-				BigDecimal denominator = _ONE_HUNDRED;
-
-				if (commerceTaxCalculateRequest.isIncludeTax()) {
-					denominator = _ONE_HUNDRED.add(rate);
-				}
-
-				taxValue = taxValue.divide(
-					denominator, _SCALE, RoundingMode.HALF_EVEN);
-			}
-
-			commerceTaxValue = new CommerceTaxValue(KEY, KEY, taxValue);
+			return new CommerceTaxValue(
+				KEY, KEY,
+				CommerceTaxValueUtil.getTaxValue(
+					commerceTaxCalculateRequest,
+					commerceTaxFixedRate.getRate()));
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
 
 			throw new CommerceTaxEngineException(portalException);
 		}
-
-		return commerceTaxValue;
 	}
 
 	@Override
@@ -106,10 +86,6 @@ public class FixedCommerceTaxEngine implements CommerceTaxEngine {
 		return ResourceBundleUtil.getBundle(
 			"content.Language", locale, getClass());
 	}
-
-	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);
-
-	private static final int _SCALE = 10;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FixedCommerceTaxEngine.class);

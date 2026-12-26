@@ -50,6 +50,7 @@ import java.time.Period;
 import java.time.temporal.TemporalAmount;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -96,6 +97,8 @@ import net.fortuna.ical4j.model.property.Location;
 import net.fortuna.ical4j.model.property.Method;
 import net.fortuna.ical4j.model.property.ProdId;
 import net.fortuna.ical4j.model.property.RRule;
+import net.fortuna.ical4j.model.property.RecurrenceId;
+import net.fortuna.ical4j.model.property.Status;
 import net.fortuna.ical4j.model.property.Summary;
 import net.fortuna.ical4j.model.property.Trigger;
 import net.fortuna.ical4j.model.property.Uid;
@@ -146,7 +149,11 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		net.fortuna.ical4j.model.Calendar iCalCalendar = calendarBuilder.build(
 			unsyncStringReader);
 
-		List<VEvent> vEvents = iCalCalendar.getComponents(Component.VEVENT);
+		List<VEvent> vEvents = new ArrayList<>(
+			iCalCalendar.getComponents(Component.VEVENT));
+
+		vEvents.sort(
+			Comparator.comparing(vEvent -> vEvent.getRecurrenceId() != null));
 
 		for (VEvent vEvent : vEvents) {
 			_importICalEvent(calendarId, vEvent);
@@ -163,6 +170,43 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 	protected void deactivate() {
 		CalendarDataHandlerFactory.unregisterCalendarDataHandler(
 			CalendarDataFormat.ICAL);
+	}
+
+	private void _addExceptionDate(
+			Calendar calendar, CalendarBooking calendarBooking, Date date)
+		throws Exception {
+
+		String exceptionDateString = _getExceptionDateString(
+			calendarBooking.isAllDay(), calendar, date);
+		String recurrence = calendarBooking.getRecurrence();
+
+		if (recurrence.indexOf(CharPool.NEW_LINE) == -1) {
+			recurrence = StringBundler.concat(
+				recurrence, StringPool.NEW_LINE, _EXDATE, exceptionDateString);
+		}
+		else if (ArrayUtil.contains(
+					StringUtil.split(
+						recurrence.substring(
+							recurrence.lastIndexOf(CharPool.COLON) + 1)),
+					exceptionDateString)) {
+
+			return;
+		}
+		else {
+			recurrence = recurrence + StringPool.COMMA + exceptionDateString;
+		}
+
+		CalendarBookingServiceUtil.updateCalendarBooking(
+			calendarBooking.getCalendarBookingId(),
+			calendarBooking.getCalendarId(), calendarBooking.getTitleMap(),
+			calendarBooking.getDescriptionMap(), calendarBooking.getLocation(),
+			calendarBooking.getStartTime(), calendarBooking.getEndTime(),
+			calendarBooking.isAllDay(), recurrence,
+			calendarBooking.getFirstReminder(),
+			calendarBooking.getFirstReminderType(),
+			calendarBooking.getSecondReminder(),
+			calendarBooking.getSecondReminderType(),
+			_createServiceContext(calendar, calendarBooking.getVEventUid()));
 	}
 
 	private void _addHourMinuteFromTimeInMillis(
@@ -195,6 +239,20 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		recur.setUntil(new DateTime(jCalendar.getTimeInMillis()));
 	}
 
+	private ServiceContext _createServiceContext(
+		Calendar calendar, String vEventUid) {
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setAddGroupPermissions(true);
+		serviceContext.setAddGuestPermissions(true);
+		serviceContext.setAttribute("sendNotification", Boolean.FALSE);
+		serviceContext.setAttribute("vEventUid", vEventUid);
+		serviceContext.setScopeGroupId(calendar.getGroupId());
+
+		return serviceContext;
+	}
+
 	private String _getDescription(VEvent vEvent) {
 		Property descriptionProperty = vEvent.getDescription();
 
@@ -203,6 +261,27 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		}
 
 		return descriptionProperty.getValue();
+	}
+
+	private String _getExceptionDateString(
+			boolean allDay, Calendar calendar, Date date)
+		throws Exception {
+
+		if (allDay || !(date instanceof DateTime)) {
+			String dateString = date.toString();
+
+			return dateString.substring(0, 8);
+		}
+
+		date = _toZonedDate(calendar, date);
+
+		java.util.Calendar jCalendar = JCalendarUtil.getJCalendar(
+			date.getTime(), calendar.getTimeZone());
+
+		return String.format(
+			_EXDATE_FORMAT, jCalendar.get(java.util.Calendar.YEAR),
+			jCalendar.get(java.util.Calendar.MONTH) + 1,
+			jCalendar.get(java.util.Calendar.DATE));
 	}
 
 	private TimeZoneRegistry _getTimeZoneRegistry() {
@@ -234,10 +313,45 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		return xAltDescProperty.getValue();
 	}
 
+	private void _importCancelledICalEvent(Calendar calendar, VEvent vEvent)
+		throws Exception {
+
+		RecurrenceId recurrenceId = vEvent.getRecurrenceId();
+		Uid uid = vEvent.getUid();
+
+		if ((recurrenceId == null) || (uid == null)) {
+			return;
+		}
+
+		CalendarBooking calendarBooking =
+			CalendarBookingLocalServiceUtil.fetchCalendarBooking(
+				calendar.getCalendarId(), uid.getValue());
+
+		if ((calendarBooking != null) &&
+			Validator.isNotNull(calendarBooking.getRecurrence())) {
+
+			_addExceptionDate(
+				calendar, calendarBooking, recurrenceId.getDate());
+		}
+	}
+
 	private void _importICalEvent(long calendarId, VEvent vEvent)
 		throws Exception {
 
 		Calendar calendar = CalendarLocalServiceUtil.getCalendar(calendarId);
+
+		// Status
+
+		Status status = vEvent.getStatus();
+
+		if ((status != null) &&
+			StringUtil.equalsIgnoreCase(
+				status.getValue(), Status.VEVENT_CANCELLED.getValue())) {
+
+			_importCancelledICalEvent(calendar, vEvent);
+
+			return;
+		}
 
 		// Title
 
@@ -278,11 +392,11 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 
 		DtStart dtStart = vEvent.getStartDate();
 
-		Date startDate = dtStart.getDate();
+		Date startDate = _toZonedDate(calendar, dtStart.getDate());
 
 		DtEnd dtEnd = vEvent.getEndDate();
 
-		Date endDate = dtEnd.getDate();
+		Date endDate = _toZonedDate(calendar, dtEnd.getDate());
 
 		// All day
 
@@ -324,23 +438,9 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 					ListIterator<Date> listIterator = dateList.listIterator();
 
 					while (listIterator.hasNext()) {
-						Date date = listIterator.next();
-
-						java.util.Calendar jCalendar =
-							JCalendarUtil.getJCalendar(date.getTime());
-
-						int year = jCalendar.get(java.util.Calendar.YEAR);
-						int month = jCalendar.get(java.util.Calendar.MONTH) + 1;
-						int day = jCalendar.get(java.util.Calendar.DATE);
-						int hour = jCalendar.get(
-							java.util.Calendar.HOUR_OF_DAY);
-						int minute = jCalendar.get(java.util.Calendar.MINUTE);
-						int second = jCalendar.get(java.util.Calendar.SECOND);
-
 						sb.append(
-							String.format(
-								_EXDATE_FORMAT, year, month, day, hour, minute,
-								second));
+							_getExceptionDateString(
+								allDay, calendar, listIterator.next()));
 
 						if (!listIterator.hasNext()) {
 							continue;
@@ -481,7 +581,8 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		// Merge calendar booking
 
 		CalendarBooking calendarBooking = null;
-
+		long recurringCalendarBookingId =
+			CalendarBookingConstants.RECURRING_CALENDAR_BOOKING_ID_DEFAULT;
 		String vEventUidValue = null;
 
 		Uid uid = vEvent.getUid();
@@ -492,25 +593,41 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 			calendarBooking =
 				CalendarBookingLocalServiceUtil.fetchCalendarBooking(
 					calendarId, vEventUidValue);
+
+			RecurrenceId recurrenceId = vEvent.getRecurrenceId();
+
+			if (recurrenceId != null) {
+				if ((calendarBooking != null) &&
+					Validator.isNotNull(calendarBooking.getRecurrence())) {
+
+					_addExceptionDate(
+						calendar, calendarBooking, recurrenceId.getDate());
+
+					recurringCalendarBookingId =
+						calendarBooking.getRecurringCalendarBookingId();
+				}
+
+				vEventUidValue =
+					vEventUidValue + StringPool.UNDERLINE +
+						recurrenceId.getValue();
+
+				calendarBooking =
+					CalendarBookingLocalServiceUtil.fetchCalendarBooking(
+						calendarId, vEventUidValue);
+			}
 		}
 
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-		serviceContext.setAttribute("sendNotification", Boolean.FALSE);
-		serviceContext.setAttribute("vEventUid", vEventUidValue);
-		serviceContext.setScopeGroupId(calendar.getGroupId());
+		ServiceContext serviceContext = _createServiceContext(
+			calendar, vEventUidValue);
 
 		if (calendarBooking == null) {
 			CalendarBookingServiceUtil.addCalendarBooking(
 				calendarId, childCalendarIdsArray,
 				CalendarBookingConstants.PARENT_CALENDAR_BOOKING_ID_DEFAULT,
-				CalendarBookingConstants.RECURRING_CALENDAR_BOOKING_ID_DEFAULT,
-				titleMap, descriptionMap, locationString, startDate.getTime(),
-				endDate.getTime(), allDay, recurrence, firstReminder,
-				firstReminderType, secondReminder, secondReminderType,
-				serviceContext);
+				recurringCalendarBookingId, titleMap, descriptionMap,
+				locationString, startDate.getTime(), endDate.getTime(), allDay,
+				recurrence, firstReminder, firstReminderType, secondReminder,
+				secondReminderType, serviceContext);
 		}
 		else {
 			CalendarBookingServiceUtil.updateCalendarBooking(
@@ -932,10 +1049,20 @@ public class CalendarICalDataHandler implements CalendarDataHandler {
 		return null;
 	}
 
-	private static final String _EXDATE =
-		"EXDATE;TZID=\"UTC\";VALUE=DATE-TIME:";
+	private Date _toZonedDate(Calendar calendar, Date date) throws Exception {
+		if (!(date instanceof DateTime dateTime) || dateTime.isUtc() ||
+			(dateTime.getTimeZone() != null)) {
 
-	private static final String _EXDATE_FORMAT = "%04d%02d%02dT%02d%02d%02dZ";
+			return date;
+		}
+
+		return new DateTime(
+			dateTime.toString(), _toICalTimeZone(calendar.getTimeZone()));
+	}
+
+	private static final String _EXDATE = "EXDATE;TZID=\"UTC\";VALUE=DATE:";
+
+	private static final String _EXDATE_FORMAT = "%04d%02d%02d";
 
 	private static final String _RRULE = "RRULE:";
 

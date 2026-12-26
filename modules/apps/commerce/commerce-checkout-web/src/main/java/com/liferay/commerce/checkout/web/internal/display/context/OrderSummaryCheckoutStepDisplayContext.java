@@ -283,9 +283,7 @@ public class OrderSummaryCheckoutStepDisplayContext {
 			commerceCurrency.getMinFractionDigits(), percentage);
 	}
 
-	public String getPaymentMethodName(String paymentMethodKey, Locale locale)
-		throws PortalException {
-
+	public String getPaymentMethodName(String paymentMethodKey, Locale locale) {
 		if (paymentMethodKey.isEmpty() || (locale == null)) {
 			return StringPool.BLANK;
 		}
@@ -294,8 +292,12 @@ public class OrderSummaryCheckoutStepDisplayContext {
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
 			_commercePaymentMethodGroupRelLocalService.
-				getCommercePaymentMethodGroupRel(
+				fetchCommercePaymentMethodGroupRel(
 					commerceOrder.getGroupId(), paymentMethodKey);
+
+		if (commercePaymentMethodGroupRel == null) {
+			return StringPool.BLANK;
+		}
 
 		return commercePaymentMethodGroupRel.getName(locale);
 	}

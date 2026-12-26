@@ -53,7 +53,6 @@ import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 
@@ -179,41 +178,6 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 				groupBooleanFilter, BooleanClauseOccur.MUST);
 		}
 
-		boolean active = GetterUtil.getBoolean(
-			searchContext.getAttribute(FIELD_ACTIVE));
-
-		if (active) {
-			contextBooleanFilter.addRequiredTerm(
-				FIELD_ACTIVE, String.valueOf(active));
-		}
-
-		String targetType = GetterUtil.getString(
-			searchContext.getAttribute("targetType"), null);
-
-		if (Validator.isNotNull(targetType)) {
-			contextBooleanFilter.addRequiredTerm(FIELD_TARGET_TYPE, targetType);
-		}
-
-		String couponCode = GetterUtil.getString(
-			searchContext.getAttribute(FIELD_COUPON_CODE), null);
-
-		if (Validator.isNotNull(couponCode)) {
-			BooleanFilter booleanFilter = new BooleanFilter();
-
-			BooleanFilter booleanFilterCoupon = new BooleanFilter();
-
-			booleanFilterCoupon.addRequiredTerm(FIELD_COUPON_CODE, couponCode);
-			booleanFilterCoupon.addRequiredTerm(
-				FIELD_USE_COUPON_CODE, Boolean.TRUE.toString());
-
-			booleanFilter.add(booleanFilterCoupon);
-
-			booleanFilter.addTerm(
-				FIELD_USE_COUPON_CODE, Boolean.FALSE.toString());
-
-			contextBooleanFilter.add(booleanFilter);
-		}
-
 		long cpDefinitionId = GetterUtil.getLong(
 			searchContext.getAttribute("cpDefinitionId"));
 
@@ -239,17 +203,6 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 		addSearchTerm(searchQuery, searchContext, Field.ENTRY_CLASS_PK, false);
 		addSearchTerm(searchQuery, searchContext, Field.NAME, false);
 		addSearchTerm(searchQuery, searchContext, Field.USER_NAME, false);
-
-		LinkedHashMap<String, Object> params =
-			(LinkedHashMap<String, Object>)searchContext.getAttribute("params");
-
-		if (params != null) {
-			String expandoAttributes = (String)params.get("expandoAttributes");
-
-			if (Validator.isNotNull(expandoAttributes)) {
-				addSearchExpando(searchQuery, searchContext, expandoAttributes);
-			}
-		}
 	}
 
 	@Activate

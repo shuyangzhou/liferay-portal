@@ -12,6 +12,7 @@ import com.liferay.data.engine.rest.dto.v2_0.DataDefinitionField;
 import com.liferay.data.engine.rest.internal.content.type.DataDefinitionContentTypeRegistryUtil;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
+import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLayoutLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
@@ -20,6 +21,9 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author Jeyvison Nascimento
@@ -48,6 +52,8 @@ public class DataDefinitionUtil {
 		throws Exception {
 
 		DDMForm ddmForm = ddmStructure.getDDMForm();
+		Map<String, Map<String, DDMFormField>> settingsDDMFormFieldsMaps =
+			new HashMap<>();
 
 		return new DataDefinition() {
 			{
@@ -64,7 +70,8 @@ public class DataDefinitionUtil {
 							DataDefinitionFieldUtil.toDataDefinitionField(
 								ddmFormField, ddmFormFieldTypeServicesRegistry,
 								ddmStructureLayoutLocalService,
-								ddmStructureLocalService, httpServletRequest),
+								ddmStructureLocalService, httpServletRequest,
+								settingsDDMFormFieldsMaps),
 						DataDefinitionField.class));
 				setDataDefinitionKey(ddmStructure::getStructureKey);
 				setDateCreated(ddmStructure::getCreateDate);

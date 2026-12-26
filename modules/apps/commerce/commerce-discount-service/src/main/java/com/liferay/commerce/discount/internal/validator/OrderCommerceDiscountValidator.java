@@ -24,8 +24,6 @@ import java.util.Objects;
 public class OrderCommerceDiscountValidator
 	implements CommerceDiscountValidator {
 
-	public static final String KEY = "order";
-
 	public OrderCommerceDiscountValidator(
 		CommerceDiscountLocalService commerceDiscountLocalService) {
 

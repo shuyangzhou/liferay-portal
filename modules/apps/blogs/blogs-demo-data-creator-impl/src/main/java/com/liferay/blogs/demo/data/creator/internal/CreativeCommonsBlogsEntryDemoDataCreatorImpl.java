@@ -37,9 +37,9 @@ public class CreativeCommonsBlogsEntryDemoDataCreatorImpl
 
 		int index = _getNextIndex();
 
-		String title = _getRandomTitle(index);
-		String subtitle = _getRandomSubtitle(index);
-		String content = _getRandomContent(index);
+		String content = _read(index, "content");
+		String subtitle = _read(index, "subtitle");
+		String title = _read(index, "title");
 
 		return createBlogsEntry(userId, groupId, title, subtitle, content);
 	}
@@ -62,34 +62,15 @@ public class CreativeCommonsBlogsEntryDemoDataCreatorImpl
 		return _availableIndexes.get(index);
 	}
 
-	private String _getRandomContent(int index) throws IOException {
+	private String _read(int index, String prefix) throws IOException {
 		Class<?> clazz = getClass();
 
-		String titlePath = StringBundler.concat(
-			"com/liferay/blogs/demo/data/creator/internal/dependencies",
-			"/creative/commons/content_", index, ".txt");
-
-		return StringUtil.read(clazz.getClassLoader(), titlePath, false);
-	}
-
-	private String _getRandomSubtitle(int index) throws IOException {
-		Class<?> clazz = getClass();
-
-		String titlePath = StringBundler.concat(
-			"com/liferay/blogs/demo/data/creator/internal/dependencies",
-			"/creative/commons/subtitle_", index, ".txt");
-
-		return StringUtil.read(clazz.getClassLoader(), titlePath, false);
-	}
-
-	private String _getRandomTitle(int index) throws IOException {
-		Class<?> clazz = getClass();
-
-		String titlePath = StringBundler.concat(
-			"com/liferay/blogs/demo/data/creator/internal/dependencies",
-			"/creative/commons/title_", index, ".txt");
-
-		return StringUtil.read(clazz.getClassLoader(), titlePath, false);
+		return StringUtil.read(
+			clazz.getClassLoader(),
+			StringBundler.concat(
+				"com/liferay/blogs/demo/data/creator/internal/dependencies",
+				"/creative/commons/", prefix, "_", index, ".txt"),
+			false);
 	}
 
 	private final AtomicInteger _atomicInteger = new AtomicInteger(0);

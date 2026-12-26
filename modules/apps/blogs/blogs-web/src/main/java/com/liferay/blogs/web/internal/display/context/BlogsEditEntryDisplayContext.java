@@ -52,6 +52,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -193,7 +194,8 @@ public class BlogsEditEntryDisplayContext {
 
 		if (!isCustomAbstract()) {
 			description = StringUtil.shorten(
-				getContent(), PropsValues.BLOGS_PAGE_ABSTRACT_LENGTH);
+				HtmlUtil.stripHtml(getContent()),
+				PropsValues.BLOGS_PAGE_ABSTRACT_LENGTH);
 		}
 
 		_description = description;

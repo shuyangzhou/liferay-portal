@@ -15,7 +15,6 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
-import com.liferay.asset.taglib.internal.info.display.contributor.LayoutDisplayPageProviderRegistryUtil;
 import com.liferay.asset.taglib.internal.item.selector.ItemSelectorUtil;
 import com.liferay.design.library.util.DesignLibraryUtil;
 import com.liferay.info.item.InfoItemReference;
@@ -34,6 +33,7 @@ import com.liferay.portal.kernel.bean.BeanParamUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
@@ -290,8 +290,7 @@ public class SelectAssetDisplayPageDisplayContext {
 		}
 
 		LayoutDisplayPageProviderRegistry layoutDisplayPageProviderRegistry =
-			LayoutDisplayPageProviderRegistryUtil.
-				getLayoutDisplayPageProviderRegistry();
+			_layoutDisplayPageProviderRegistrySnapshot.get();
 
 		LayoutDisplayPageProvider<?> layoutDisplayPageProvider =
 			layoutDisplayPageProviderRegistry.
@@ -343,8 +342,7 @@ public class SelectAssetDisplayPageDisplayContext {
 		try {
 			LayoutDisplayPageProviderRegistry
 				layoutDisplayPageProviderRegistry =
-					LayoutDisplayPageProviderRegistryUtil.
-						getLayoutDisplayPageProviderRegistry();
+					_layoutDisplayPageProviderRegistrySnapshot.get();
 
 			LayoutDisplayPageProvider<?> layoutDisplayPageProvider =
 				layoutDisplayPageProviderRegistry.
@@ -443,6 +441,11 @@ public class SelectAssetDisplayPageDisplayContext {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SelectAssetDisplayPageDisplayContext.class);
+
+	private static final Snapshot<LayoutDisplayPageProviderRegistry>
+		_layoutDisplayPageProviderRegistrySnapshot = new Snapshot<>(
+			SelectAssetDisplayPageDisplayContext.class,
+			LayoutDisplayPageProviderRegistry.class);
 
 	private AssetDisplayPageEntry _assetDisplayPageEntry;
 	private Long _assetDisplayPageId;

@@ -96,7 +96,6 @@
 		"portletName": "com_liferay_journal_content_web_portlet_JournalContentPortlet",
 		"portletPreferences": {
 			"articleId": "SUMMER_SALES",
-			"assetEntryId": "0",
 			"groupId": "0"
 		}
 	},

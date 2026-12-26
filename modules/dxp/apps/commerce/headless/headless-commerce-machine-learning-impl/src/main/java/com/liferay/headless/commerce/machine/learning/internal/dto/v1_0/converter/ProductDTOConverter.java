@@ -15,7 +15,7 @@ import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValue;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
-import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.model.CommerceChannelRel;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
@@ -119,13 +119,7 @@ public class ProductDTOConverter
 							cpDefinition.getModelClassName(),
 							cpDefinition.getCPDefinitionId(), QueryUtil.ALL_POS,
 							QueryUtil.ALL_POS, null),
-						commerceChannelRel -> {
-							CommerceChannel commerceChannel =
-								commerceChannelRel.getCommerceChannel();
-
-							return commerceChannel.getCommerceChannelId();
-						},
-						Long.class));
+						CommerceChannelRel::getCommerceChannelId, Long.class));
 				setProductId(cProduct::getCProductId);
 				setProductOptions(
 					() -> TransformUtil.transformToArray(

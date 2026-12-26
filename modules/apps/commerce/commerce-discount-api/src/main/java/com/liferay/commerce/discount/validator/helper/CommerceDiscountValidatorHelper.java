@@ -7,10 +7,7 @@ package com.liferay.commerce.discount.validator.helper;
 
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.discount.model.CommerceDiscount;
-import com.liferay.commerce.discount.validator.CommerceDiscountValidatorResult;
 import com.liferay.portal.kernel.exception.PortalException;
-
-import java.util.List;
 
 /**
  * @author Riccardo Alberti
@@ -23,11 +20,6 @@ public interface CommerceDiscountValidatorHelper {
 		throws PortalException;
 
 	public boolean isValid(
-			CommerceContext commerceContext, CommerceDiscount commerceDiscount,
-			String... types)
-		throws PortalException;
-
-	public List<CommerceDiscountValidatorResult> validate(
 			CommerceContext commerceContext, CommerceDiscount commerceDiscount,
 			String... types)
 		throws PortalException;

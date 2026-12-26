@@ -34,11 +34,7 @@ public class CPInstanceModelPreFilterContributor
 
 		_filterByCPDefinitionId(booleanFilter, searchContext);
 		_filterByCPDefinitionStatus(booleanFilter, searchContext);
-		_filterByHasChildDefinitions(booleanFilter, searchContext);
-		_filterByOptions(booleanFilter, searchContext);
 		_filterByReplacedCPInstances(booleanFilter, searchContext);
-		_filterByPublished(booleanFilter, searchContext);
-		_filterByPurchasable(booleanFilter, searchContext);
 		_filterByStatus(booleanFilter, searchContext);
 	}
 
@@ -68,62 +64,6 @@ public class CPInstanceModelPreFilterContributor
 		else {
 			booleanFilter.addRequiredTerm(
 				CPField.CP_DEFINITION_STATUS, cpDefinitionStatus);
-		}
-	}
-
-	private void _filterByHasChildDefinitions(
-		BooleanFilter booleanFilter, SearchContext searchContext) {
-
-		boolean published = GetterUtil.getBoolean(
-			searchContext.getAttribute(CPField.HAS_CHILD_CP_DEFINITIONS));
-
-		if (published) {
-			booleanFilter.addRequiredTerm(
-				CPField.HAS_CHILD_CP_DEFINITIONS, true);
-		}
-	}
-
-	private void _filterByOptions(
-		BooleanFilter booleanFilter, SearchContext searchContext) {
-
-		String[] fieldNames = GetterUtil.getStringValues(
-			searchContext.getAttribute("OPTIONS"));
-
-		if (fieldNames.length < 1) {
-			return;
-		}
-
-		for (String fieldName : fieldNames) {
-			String fieldValue = GetterUtil.getString(
-				searchContext.getAttribute(fieldName));
-
-			if (Validator.isNull(fieldValue)) {
-				continue;
-			}
-
-			booleanFilter.addRequiredTerm(fieldName, fieldValue);
-		}
-	}
-
-	private void _filterByPublished(
-		BooleanFilter booleanFilter, SearchContext searchContext) {
-
-		boolean published = GetterUtil.getBoolean(
-			searchContext.getAttribute(CPField.PUBLISHED));
-
-		if (published) {
-			booleanFilter.addRequiredTerm(CPField.PUBLISHED, true);
-		}
-	}
-
-	private void _filterByPurchasable(
-		BooleanFilter booleanFilter, SearchContext searchContext) {
-
-		boolean purchasable = GetterUtil.getBoolean(
-			searchContext.getAttribute(CPField.PURCHASABLE));
-
-		if (purchasable) {
-			booleanFilter.addRequiredTerm(CPField.PURCHASABLE, true);
 		}
 	}
 

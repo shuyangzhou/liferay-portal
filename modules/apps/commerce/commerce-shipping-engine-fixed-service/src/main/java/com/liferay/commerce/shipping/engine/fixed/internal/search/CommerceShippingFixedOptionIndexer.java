@@ -40,10 +40,6 @@ public class CommerceShippingFixedOptionIndexer
 	public static final String CLASS_NAME =
 		CommerceShippingFixedOption.class.getName();
 
-	public CommerceShippingFixedOptionIndexer() {
-		setFilterSearch(true);
-	}
-
 	@Override
 	public String getClassName() {
 		return CLASS_NAME;
@@ -158,21 +154,6 @@ public class CommerceShippingFixedOptionIndexer
 
 		return _commerceShippingFixedOptionLocalService.
 			getIndexableActionableDynamicQuery();
-	}
-
-	@Override
-	protected boolean isUseSearchResultPermissionFilter(
-		SearchContext searchContext) {
-
-		Boolean useSearchResultPermissionFilter =
-			(Boolean)searchContext.getAttribute(
-				"useSearchResultPermissionFilter");
-
-		if (useSearchResultPermissionFilter != null) {
-			return useSearchResultPermissionFilter;
-		}
-
-		return super.isUseSearchResultPermissionFilter(searchContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

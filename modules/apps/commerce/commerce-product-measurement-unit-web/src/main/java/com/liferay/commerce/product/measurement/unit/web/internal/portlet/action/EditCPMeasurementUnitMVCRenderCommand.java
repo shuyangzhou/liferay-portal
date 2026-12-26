@@ -57,20 +57,6 @@ public class EditCPMeasurementUnitMVCRenderCommand implements MVCRenderCommand {
 					renderRequest, CPPortletKeys.CP_MEASUREMENT_UNIT,
 					PortletRequest.RENDER_PHASE)
 			).setParameter(
-				"toolbarItem",
-				() -> {
-					int type = ParamUtil.getInteger(renderRequest, "type");
-
-					if (type == 1) {
-						return "view-all-weight-product-measurement-units";
-					}
-					else if (type == 2) {
-						return "view-all-unit-product-measurement-units";
-					}
-
-					return "view-all-dimension-product-measurement-units";
-				}
-			).setParameter(
 				"type", ParamUtil.getInteger(renderRequest, "type")
 			).buildString());
 	}

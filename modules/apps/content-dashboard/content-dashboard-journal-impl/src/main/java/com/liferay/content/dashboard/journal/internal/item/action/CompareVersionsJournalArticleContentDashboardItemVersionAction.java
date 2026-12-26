@@ -70,7 +70,7 @@ public class CompareVersionsJournalArticleContentDashboardItemVersionAction
 		PortletURL portletURL = liferayPortletResponse.createRenderURL();
 
 		return PortletURLBuilder.create(
-			_requestBackedPortletURLFactory.createActionURL(
+			_requestBackedPortletURLFactory.createRenderURL(
 				JournalPortletKeys.JOURNAL)
 		).setMVCRenderCommandName(
 			"/journal/compare_versions"

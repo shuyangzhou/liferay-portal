@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -53,11 +52,6 @@ public class CPTypeRegistryImpl implements CPTypeRegistry {
 		}
 
 		return cpTypeServiceWrapper.getService();
-	}
-
-	@Override
-	public Set<String> getCPTypeNames() {
-		return _serviceTrackerMap.keySet();
 	}
 
 	@Override

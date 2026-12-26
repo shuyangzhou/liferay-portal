@@ -24,7 +24,6 @@ import com.liferay.commerce.product.type.CPTypeRegistry;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
@@ -206,13 +205,6 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 			}
 
 			portletPreferences.setValues("catalogEntryXml", catalogEntryXmls);
-		}
-
-		try {
-			portletPreferences.store();
-		}
-		catch (IOException ioException) {
-			throw new SystemException(ioException);
 		}
 	}
 

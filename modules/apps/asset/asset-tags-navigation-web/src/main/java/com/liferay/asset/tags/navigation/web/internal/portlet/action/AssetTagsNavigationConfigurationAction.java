@@ -9,23 +9,18 @@ import com.liferay.asset.tags.navigation.constants.AssetTagsNavigationPortletKey
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
 import com.liferay.portal.kernel.portlet.DefaultConfigurationAction;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Eudaldo Alonso
  */
 @Component(
-	property = "jakarta.portlet.name=" + AssetTagsNavigationPortletKeys.ASSET_TAGS_NAVIGATION,
+	property = {
+		"jakarta.portlet.name=" + AssetTagsNavigationPortletKeys.ASSET_TAGS_CLOUD,
+		"jakarta.portlet.name=" + AssetTagsNavigationPortletKeys.ASSET_TAGS_NAVIGATION
+	},
 	service = ConfigurationAction.class
 )
 public class AssetTagsNavigationConfigurationAction
 	extends DefaultConfigurationAction {
-
-	@Override
-	public String getJspPath(HttpServletRequest httpServletRequest) {
-		return "/configuration.jsp";
-	}
-
 }

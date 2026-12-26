@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.staging.StagingGroupHelper;
@@ -365,32 +366,39 @@ public class AssetListEntryStagedModelDataHandler
 				assetListEntry.getAssetEntryType(),
 				DLFileEntry.class.getName())) {
 
-			Map<Long, Long> primaryKeys =
+			return _getNewPrimaryKeys(
+				assetListEntry.getAssetEntrySubtype(),
 				(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-					DLFileEntryType.class);
-
-			long oldPrimaryKey = GetterUtil.getLong(
-				assetListEntry.getAssetEntrySubtype());
-
-			return String.valueOf(
-				MapUtil.getLong(primaryKeys, oldPrimaryKey, oldPrimaryKey));
+					DLFileEntryType.class));
 		}
 		else if (Objects.equals(
 					assetListEntry.getAssetEntryType(),
 					"com.liferay.journal.model.JournalArticle")) {
 
-			Map<Long, Long> primaryKeys =
+			return _getNewPrimaryKeys(
+				assetListEntry.getAssetEntrySubtype(),
 				(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-					"com.liferay.dynamic.data.mapping.model.DDMStructure");
-
-			long oldPrimaryKey = GetterUtil.getLong(
-				assetListEntry.getAssetEntrySubtype());
-
-			return String.valueOf(
-				MapUtil.getLong(primaryKeys, oldPrimaryKey, oldPrimaryKey));
+					"com.liferay.dynamic.data.mapping.model.DDMStructure"));
 		}
 
 		return assetListEntry.getAssetEntrySubtype();
+	}
+
+	private String _getNewPrimaryKeys(
+		String oldPrimaryKeys, Map<Long, Long> primaryKeys) {
+
+		return StringUtil.merge(
+			TransformUtil.transform(
+				StringUtil.split(oldPrimaryKeys),
+				oldPrimaryKeyString -> {
+					long oldPrimaryKey = GetterUtil.getLong(
+						oldPrimaryKeyString);
+
+					return String.valueOf(
+						MapUtil.getLong(
+							primaryKeys, oldPrimaryKey, oldPrimaryKey));
+				},
+				String.class));
 	}
 
 	private void _importAssetEntryListAssetEntryRelElements(

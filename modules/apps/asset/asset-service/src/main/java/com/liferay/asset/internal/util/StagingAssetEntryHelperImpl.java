@@ -110,7 +110,7 @@ public class StagingAssetEntryHelperImpl implements StagingAssetEntryHelper {
 		while (parentGroup != null) {
 			AssetEntry assetEntry = assetEntryMap.get(parentGroup.getGroupId());
 
-			if ((assetEntry != null) && isAssetEntryApplicable(assetEntry)) {
+			if ((assetEntry != null) && _isAssetEntryApplicable(assetEntry)) {
 				return assetEntry;
 			}
 
@@ -141,7 +141,7 @@ public class StagingAssetEntryHelperImpl implements StagingAssetEntryHelper {
 
 		for (AssetEntry assetEntry : companyAssetEntries) {
 			try {
-				if (isAssetEntryApplicable(assetEntry)) {
+				if (_isAssetEntryApplicable(assetEntry)) {
 					return assetEntry;
 				}
 			}
@@ -155,8 +155,7 @@ public class StagingAssetEntryHelperImpl implements StagingAssetEntryHelper {
 		return null;
 	}
 
-	@Override
-	public boolean isAssetEntryApplicable(AssetEntry assetEntry)
+	private boolean _isAssetEntryApplicable(AssetEntry assetEntry)
 		throws PortalException {
 
 		AssetRenderer<? extends StagedModel> assetRenderer = null;

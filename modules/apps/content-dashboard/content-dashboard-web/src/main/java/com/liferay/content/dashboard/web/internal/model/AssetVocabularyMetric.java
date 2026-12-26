@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.util.ListUtil;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author David Arques
@@ -41,37 +40,8 @@ public class AssetVocabularyMetric {
 				Collections.unmodifiableList(assetCategoryMetrics);
 	}
 
-	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof AssetVocabularyMetric)) {
-			return false;
-		}
-
-		AssetVocabularyMetric assetVocabularyMetric =
-			(AssetVocabularyMetric)object;
-
-		if (Objects.equals(
-				_assetCategoryMetrics,
-				assetVocabularyMetric._assetCategoryMetrics) &&
-			Objects.equals(_key, assetVocabularyMetric._key) &&
-			Objects.equals(_name, assetVocabularyMetric._name)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	public List<AssetCategoryMetric> getAssetCategoryMetrics() {
 		return _assetCategoryMetrics;
-	}
-
-	public String getKey() {
-		return _key;
 	}
 
 	public String getName() {
@@ -98,11 +68,6 @@ public class AssetVocabularyMetric {
 		}
 
 		return Collections.singletonList(_name);
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(_assetCategoryMetrics);
 	}
 
 	public JSONArray toJSONArray() {

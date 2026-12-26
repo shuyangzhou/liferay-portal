@@ -6,25 +6,17 @@
 package com.liferay.dynamic.data.lists.internal.util;
 
 import com.liferay.document.library.kernel.service.DLAppLocalService;
-import com.liferay.dynamic.data.lists.constants.DDLRecordConstants;
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
-import com.liferay.dynamic.data.lists.service.DDLRecordLocalService;
-import com.liferay.dynamic.data.lists.service.DDLRecordService;
-import com.liferay.dynamic.data.lists.service.DDLRecordSetLocalService;
 import com.liferay.dynamic.data.lists.util.DDL;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
-import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.dynamic.data.mapping.storage.Field;
-import com.liferay.dynamic.data.mapping.storage.Fields;
-import com.liferay.dynamic.data.mapping.util.DDM;
 import com.liferay.dynamic.data.mapping.util.DDMFormValuesToFieldsConverter;
-import com.liferay.dynamic.data.mapping.util.FieldsToDDMFormValuesConverter;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
@@ -37,9 +29,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.LayoutService;
-import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.ParamUtil;
 
 import java.util.Date;
 import java.util.List;
@@ -202,80 +192,6 @@ public class DDLImpl implements DDL {
 			record -> getRecordJSONObject(record, latestRecordVersion, locale));
 	}
 
-	@Override
-	public DDLRecord updateRecord(
-			long recordId, long recordSetId, boolean mergeFields,
-			boolean checkPermission, ServiceContext serviceContext)
-		throws Exception {
-
-		DDLRecord record = _ddlRecordLocalService.fetchRecord(recordId);
-
-		boolean majorVersion = ParamUtil.getBoolean(
-			serviceContext, "majorVersion");
-
-		DDLRecordSet recordSet = _ddlRecordSetLocalService.getDDLRecordSet(
-			recordSetId);
-
-		DDMStructure ddmStructure = recordSet.getDDMStructure();
-
-		Fields fields = _ddm.getFields(
-			ddmStructure.getStructureId(), serviceContext);
-
-		if (record != null) {
-			if (mergeFields) {
-				DDLRecordVersion recordVersion =
-					record.getLatestRecordVersion();
-
-				DDMFormValues existingDDMFormValues =
-					_ddmStorageEngineManager.getDDMFormValues(
-						recordVersion.getDDMStorageId());
-
-				Fields existingFields = _ddmFormValuesToFieldsConverter.convert(
-					recordSet.getDDMStructure(), existingDDMFormValues);
-
-				fields = _ddm.mergeFields(fields, existingFields);
-			}
-
-			if (checkPermission) {
-				record = _ddlRecordService.updateRecord(
-					recordId, majorVersion,
-					DDLRecordConstants.DISPLAY_INDEX_DEFAULT,
-					_fieldsToDDMFormValuesConverter.convert(
-						recordSet.getDDMStructure(), fields),
-					serviceContext);
-			}
-			else {
-				record = _ddlRecordLocalService.updateRecord(
-					serviceContext.getUserId(), recordId, majorVersion,
-					DDLRecordConstants.DISPLAY_INDEX_DEFAULT,
-					_fieldsToDDMFormValuesConverter.convert(
-						recordSet.getDDMStructure(), fields),
-					serviceContext);
-			}
-		}
-		else {
-			if (checkPermission) {
-				record = _ddlRecordService.addRecord(
-					serviceContext.getScopeGroupId(), recordSetId,
-					DDLRecordConstants.DISPLAY_INDEX_DEFAULT,
-					_fieldsToDDMFormValuesConverter.convert(
-						recordSet.getDDMStructure(), fields),
-					serviceContext);
-			}
-			else {
-				record = _ddlRecordLocalService.addRecord(
-					serviceContext.getUserId(),
-					serviceContext.getScopeGroupId(), recordSetId,
-					DDLRecordConstants.DISPLAY_INDEX_DEFAULT,
-					_fieldsToDDMFormValuesConverter.convert(
-						recordSet.getDDMStructure(), fields),
-					serviceContext);
-			}
-		}
-
-		return record;
-	}
-
 	private String _getDocumentLibraryFieldValue(Object fieldValue) {
 		try {
 			JSONObject fieldValueJSONObject = _jsonFactory.createJSONObject(
@@ -390,18 +306,6 @@ public class DDLImpl implements DDL {
 	private static final Log _log = LogFactoryUtil.getLog(DDLImpl.class);
 
 	@Reference
-	private DDLRecordLocalService _ddlRecordLocalService;
-
-	@Reference
-	private DDLRecordService _ddlRecordService;
-
-	@Reference
-	private DDLRecordSetLocalService _ddlRecordSetLocalService;
-
-	@Reference
-	private DDM _ddm;
-
-	@Reference
 	private DDMFormValuesToFieldsConverter _ddmFormValuesToFieldsConverter;
 
 	@Reference
@@ -409,9 +313,6 @@ public class DDLImpl implements DDL {
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
-
-	@Reference
-	private FieldsToDDMFormValuesConverter _fieldsToDDMFormValuesConverter;
 
 	@Reference
 	private JSONFactory _jsonFactory;

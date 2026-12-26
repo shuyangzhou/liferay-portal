@@ -22,10 +22,6 @@ public class CommerceShippingOptionPriorityComparator
 		_ascending = false;
 	}
 
-	public CommerceShippingOptionPriorityComparator(boolean ascending) {
-		_ascending = ascending;
-	}
-
 	@Override
 	public int compare(
 		CommerceShippingOption commerceShippingOption1,

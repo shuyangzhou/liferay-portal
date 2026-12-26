@@ -119,7 +119,8 @@ public class DataDefinitionFieldUtil {
 			DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
 			DDMStructureLayoutLocalService ddmStructureLayoutLocalService,
 			DDMStructureLocalService ddmStructureLocalService,
-			HttpServletRequest httpServletRequest)
+			HttpServletRequest httpServletRequest,
+			Map<String, Map<String, DDMFormField>> settingsDDMFormFieldsMaps)
 		throws Exception {
 
 		return new DataDefinitionField() {
@@ -130,9 +131,13 @@ public class DataDefinitionFieldUtil {
 						ddmFormField.getProperty("ddmStructureLayoutId"),
 						ddmStructureLayoutLocalService,
 						ddmStructureLocalService, httpServletRequest,
-						SettingsDDMFormFieldsUtil.getSettingsDDMFormFields(
-							ddmFormFieldTypeServicesRegistry,
-							ddmFormField.getType())));
+						settingsDDMFormFieldsMaps.computeIfAbsent(
+							ddmFormField.getType(),
+							type ->
+								SettingsDDMFormFieldsUtil.
+									getSettingsDDMFormFields(
+										ddmFormFieldTypeServicesRegistry,
+										type))));
 				setDefaultValue(
 					() -> LocalizedValueUtil.toLocalizedValuesMap(
 						ddmFormField.getPredefinedValue()));
@@ -153,7 +158,8 @@ public class DataDefinitionFieldUtil {
 						ddmFormField -> toDataDefinitionField(
 							ddmFormField, ddmFormFieldTypeServicesRegistry,
 							ddmStructureLayoutLocalService,
-							ddmStructureLocalService, httpServletRequest),
+							ddmStructureLocalService, httpServletRequest,
+							settingsDDMFormFieldsMaps),
 						DataDefinitionField.class));
 				setReadOnly(ddmFormField::isReadOnly);
 				setRepeatable(ddmFormField::isRepeatable);
@@ -347,7 +353,7 @@ public class DataDefinitionFieldUtil {
 						JSONFactoryUtil.createJSONObject(
 							StringUtil.replace(
 								ddmStructureLayout.getDefinition(),
-								"fieldNames", "fields")),
+								"\"fieldNames\":", "\"fields\":")),
 						"JSONArray/pages", "Object/0", "JSONArray/rows"));
 			}
 			catch (PortalException portalException) {

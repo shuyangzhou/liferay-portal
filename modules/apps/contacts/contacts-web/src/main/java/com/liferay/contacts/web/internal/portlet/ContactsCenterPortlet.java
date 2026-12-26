@@ -18,6 +18,8 @@ import com.liferay.contacts.web.internal.constants.ContactsPortletKeys;
 import com.liferay.contacts.web.internal.util.ContactsUtil;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.dao.orm.CustomSQLParam;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.AddressCityException;
 import com.liferay.portal.kernel.exception.AddressStreetException;
@@ -82,7 +84,6 @@ import com.liferay.portal.kernel.util.comparator.UserLastNameComparator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portlet.usersadmin.util.UsersAdminUtil;
 import com.liferay.social.kernel.exception.NoSuchRelationException;
-import com.liferay.social.kernel.model.SocialRelation;
 import com.liferay.social.kernel.model.SocialRequest;
 import com.liferay.social.kernel.model.SocialRequestConstants;
 import com.liferay.social.kernel.service.SocialRelationLocalService;
@@ -768,6 +769,9 @@ public class ContactsCenterPortlet extends MVCPortlet {
 		announcementsDeliveryLocalService;
 
 	@Reference
+	protected CustomSQL customSQL;
+
+	@Reference
 	protected DLAppService dlAppService;
 
 	@Reference
@@ -926,21 +930,6 @@ public class ContactsCenterPortlet extends MVCPortlet {
 				jsonArray.put(contactJSONObject);
 			}
 		}
-		else if (filterBy.equals(ContactsConstants.FILTER_BY_FOLLOWERS) &&
-				 !portletId.equals(ContactsPortletKeys.MEMBERS)) {
-
-			List<SocialRelation> socialRelations =
-				socialRelationLocalService.getInverseRelations(
-					themeDisplay.getUserId(),
-					SocialRelationConstants.TYPE_UNI_FOLLOWER, start, end);
-
-			for (SocialRelation socialRelation : socialRelations) {
-				jsonArray.put(
-					_getUserJSONObject(
-						portletResponse, themeDisplay,
-						socialRelation.getUserId1()));
-			}
-		}
 		else if (filterBy.equals(
 					ContactsConstants.FILTER_BY_TYPE_MY_CONTACTS) &&
 				 !portletId.equals(ContactsPortletKeys.MEMBERS)) {
@@ -976,6 +965,19 @@ public class ContactsCenterPortlet extends MVCPortlet {
 						group.getClassPK(),
 						(long)SocialRelationConstants.TYPE_BI_CONNECTION
 					});
+			}
+			else if (filterBy.equals(ContactsConstants.FILTER_BY_FOLLOWERS)) {
+				params.put(
+					"inverseSocialRelationType",
+					new CustomSQLParam(
+						customSQL.get(
+							getClass(),
+							"com.liferay.portal.kernel.service.persistence." +
+								"UserFinder.joinByInverseSocialRelationType"),
+						new Long[] {
+							themeDisplay.getUserId(),
+							(long)SocialRelationConstants.TYPE_UNI_FOLLOWER
+						}));
 			}
 			else if (filterBy.startsWith(ContactsConstants.FILTER_BY_TYPE)) {
 				params.put(

@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -241,6 +242,14 @@ public class EditCommerceCurrencyMVCActionCommand extends BaseMVCActionCommand {
 		else {
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				CommerceCurrency.class.getName(), actionRequest);
+
+			if (Validator.isNull(externalReferenceCode)) {
+				commerceCurrency = _commerceCurrencyService.getCommerceCurrency(
+					commerceCurrencyId);
+
+				externalReferenceCode =
+					commerceCurrency.getExternalReferenceCode();
+			}
 
 			commerceCurrency = _commerceCurrencyService.updateCommerceCurrency(
 				externalReferenceCode, commerceCurrencyId, nameMap, symbol,

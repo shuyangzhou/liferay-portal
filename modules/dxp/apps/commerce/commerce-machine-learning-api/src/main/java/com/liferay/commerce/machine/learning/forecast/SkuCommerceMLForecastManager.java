@@ -45,11 +45,6 @@ public interface SkuCommerceMLForecastManager {
 		throws PortalException;
 
 	public long getMonthlyQuantitySkuCommerceMLForecastsCount(
-			long companyId, String sku, Date actualDate, int historyLength,
-			int forecastLength)
-		throws PortalException;
-
-	public long getMonthlyQuantitySkuCommerceMLForecastsCount(
 			long companyId, String[] skus, Date actualDate, int historyLength,
 			int forecastLength)
 		throws PortalException;

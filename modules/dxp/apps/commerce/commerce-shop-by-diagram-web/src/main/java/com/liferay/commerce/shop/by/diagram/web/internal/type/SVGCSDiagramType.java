@@ -17,7 +17,6 @@ import com.liferay.commerce.shop.by.diagram.configuration.CSDiagramSettingImageC
 import com.liferay.commerce.shop.by.diagram.constants.CSDiagramWebKeys;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramSetting;
 import com.liferay.commerce.shop.by.diagram.type.CSDiagramType;
-import com.liferay.commerce.shop.by.diagram.web.internal.constants.CSDiagramFDSNames;
 import com.liferay.commerce.shop.by.diagram.web.internal.util.CSDiagramSettingUtil;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -29,7 +28,6 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -38,7 +36,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -67,10 +64,7 @@ public class SVGCSDiagramType implements CSDiagramType {
 
 	@Override
 	public String getLabel(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return _language.get(resourceBundle, "svg");
+		return _language.get(locale, "svg");
 	}
 
 	@Override
@@ -127,8 +121,6 @@ public class SVGCSDiagramType implements CSDiagramType {
 
 		HashMapBuilder.HashMapWrapper<String, Object> hashMapWrapper =
 			HashMapBuilder.<String, Object>put(
-				"datasetDisplayId", CSDiagramFDSNames.MAPPED_PRODUCTS
-			).put(
 				"diagramId", csDiagramSetting.getCSDiagramSettingId()
 			).put(
 				"imageURL",

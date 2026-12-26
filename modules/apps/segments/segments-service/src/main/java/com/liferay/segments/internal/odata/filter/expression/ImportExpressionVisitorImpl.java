@@ -5,7 +5,6 @@
 
 package com.liferay.segments.internal.odata.filter.expression;
 
-import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -29,7 +28,6 @@ import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizer;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizerRegistry;
-import com.liferay.segments.internal.odata.entity.EntityModelFieldMapperUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -49,9 +47,6 @@ public class ImportExpressionVisitorImpl implements ExpressionVisitor<Object> {
 		_entityModel = entityModel;
 		_segmentsFieldCustomizerRegistry = segmentsFieldCustomizerRegistry;
 
-		_customFieldEntityFields =
-			EntityModelFieldMapperUtil.getCustomFieldEntityFields(entityModel);
-
 		_filterStringSB = new StringBuilder(filterString);
 	}
 
@@ -67,9 +62,6 @@ public class ImportExpressionVisitorImpl implements ExpressionVisitor<Object> {
 
 		if (Objects.equals(EntityField.Type.ID, entityField.getType())) {
 			_importEntityFieldIDReferences(entityField, right);
-		}
-		else if (_customFieldEntityFields.containsKey(entityField.getName())) {
-			_importEntityFieldCustomFieldReferences(entityField);
 		}
 
 		return _filterStringSB.toString();
@@ -163,25 +155,6 @@ public class ImportExpressionVisitorImpl implements ExpressionVisitor<Object> {
 		return _filterStringSB.toString();
 	}
 
-	private void _importEntityFieldCustomFieldReferences(
-		EntityField entityField) {
-
-		long expandoColumnId = EntityModelFieldMapperUtil.getExpandoColumnId(
-			entityField.getName());
-
-		Map<Long, Long> newPrimaryKeysMap =
-			(Map<Long, Long>)_portletDataContext.getNewPrimaryKeysMap(
-				ExpandoColumn.class);
-
-		long newPrimaryKey = MapUtil.getLong(
-			newPrimaryKeysMap, GetterUtil.getLong(expandoColumnId),
-			GetterUtil.getLong(expandoColumnId));
-
-		_replace(
-			_filterStringSB, String.valueOf(expandoColumnId),
-			String.valueOf(newPrimaryKey));
-	}
-
 	private void _importEntityFieldIDReferences(
 		EntityField entityField, Object value) {
 
@@ -211,17 +184,19 @@ public class ImportExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			newPrimaryKeysMap, GetterUtil.getLong(value),
 			GetterUtil.getLong(value));
 
-		_replace(_filterStringSB, (String)value, String.valueOf(newPrimaryKey));
+		_replace("'" + newPrimaryKey + "'", "'" + value + "'");
 	}
 
-	private void _replace(StringBuilder sb, String oldValue, String newValue) {
-		int pos = sb.indexOf(oldValue);
+	private void _replace(String newValue, String oldValue) {
+		int index = _filterStringSB.indexOf(oldValue, _filterStringIndex);
 
-		sb.replace(pos, pos + oldValue.length(), newValue);
+		_filterStringSB.replace(index, index + oldValue.length(), newValue);
+
+		_filterStringIndex = index + newValue.length();
 	}
 
-	private final Map<String, EntityField> _customFieldEntityFields;
 	private final EntityModel _entityModel;
+	private int _filterStringIndex;
 	private final StringBuilder _filterStringSB;
 	private final PortletDataContext _portletDataContext;
 	private final SegmentsFieldCustomizerRegistry

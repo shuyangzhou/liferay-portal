@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -57,7 +58,7 @@ public class DataDefinitionDDMFormUtil {
 			_toDDMFormFields(
 				dataDefinition.getDataDefinitionFields(),
 				ddmFormFieldTypeServicesRegistry,
-				dataDefinition.getDefaultLanguageId()));
+				dataDefinition.getDefaultLanguageId(), new HashMap<>()));
 		ddmForm.setDefaultLocale(
 			LocaleUtil.fromLanguageId(dataDefinition.getDefaultLanguageId()));
 
@@ -173,7 +174,9 @@ public class DataDefinitionDDMFormUtil {
 		Map<String, String> expression = (Map<String, String>)value.get(
 			"expression");
 
-		if (Validator.isNull(MapUtil.getString(expression, "value"))) {
+		if (MapUtil.isEmpty(expression) ||
+			Validator.isNull(MapUtil.getString(expression, "value"))) {
+
 			return null;
 		}
 
@@ -200,7 +203,8 @@ public class DataDefinitionDDMFormUtil {
 	private static DDMFormField _toDDMFormField(
 		DataDefinitionField dataDefinitionField,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
-		String languageId) {
+		String languageId,
+		Map<String, Map<String, DDMFormField>> settingsDDMFormFieldsMaps) {
 
 		DDMFormField ddmFormField = new DDMFormField();
 
@@ -215,7 +219,8 @@ public class DataDefinitionDDMFormUtil {
 		ddmFormField.setNestedDDMFormFields(
 			_toDDMFormFields(
 				dataDefinitionField.getNestedDataDefinitionFields(),
-				ddmFormFieldTypeServicesRegistry, languageId));
+				ddmFormFieldTypeServicesRegistry, languageId,
+				settingsDDMFormFieldsMaps));
 
 		Map<String, Object> defaultValue =
 			dataDefinitionField.getDefaultValue();
@@ -245,9 +250,11 @@ public class DataDefinitionDDMFormUtil {
 
 		if (MapUtil.isNotEmpty(customProperties)) {
 			Map<String, DDMFormField> settingsDDMFormFieldsMap =
-				SettingsDDMFormFieldsUtil.getSettingsDDMFormFields(
-					ddmFormFieldTypeServicesRegistry,
-					dataDefinitionField.getFieldType());
+				settingsDDMFormFieldsMaps.computeIfAbsent(
+					dataDefinitionField.getFieldType(),
+					fieldType ->
+						SettingsDDMFormFieldsUtil.getSettingsDDMFormFields(
+							ddmFormFieldTypeServicesRegistry, fieldType));
 
 			for (Map.Entry<String, Object> entry :
 					customProperties.entrySet()) {
@@ -309,7 +316,8 @@ public class DataDefinitionDDMFormUtil {
 	private static List<DDMFormField> _toDDMFormFields(
 		DataDefinitionField[] dataDefinitionFields,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
-		String languageId) {
+		String languageId,
+		Map<String, Map<String, DDMFormField>> settingsDDMFormFieldsMaps) {
 
 		if (ArrayUtil.isEmpty(dataDefinitionFields)) {
 			return Collections.emptyList();
@@ -319,7 +327,7 @@ public class DataDefinitionDDMFormUtil {
 			dataDefinitionFields,
 			dataDefinitionField -> _toDDMFormField(
 				dataDefinitionField, ddmFormFieldTypeServicesRegistry,
-				languageId));
+				languageId, settingsDDMFormFieldsMaps));
 	}
 
 	private static Set<Locale> _toLocales(String[] languageIds) {

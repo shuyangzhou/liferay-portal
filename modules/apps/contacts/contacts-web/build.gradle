@@ -9,6 +9,7 @@ dependencies {
 	compileOnly project(":apps:contacts:contacts-api")
 	compileOnly project(":apps:frontend-taglib:frontend-taglib")
 	compileOnly project(":apps:frontend-taglib:frontend-taglib-clay")
+	compileOnly project(":apps:portal:portal-dao-orm-custom-sql-api")
 	compileOnly project(":apps:product-navigation:product-navigation-personal-menu-api")
 	compileOnly project(":apps:social:social-activities-taglib")
 	compileOnly project(":apps:static:portal:portal-upgrade-api")

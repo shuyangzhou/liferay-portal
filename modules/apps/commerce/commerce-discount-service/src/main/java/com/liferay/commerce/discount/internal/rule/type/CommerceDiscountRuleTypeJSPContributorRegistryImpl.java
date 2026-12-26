@@ -9,10 +9,6 @@ import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeJSPContri
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeJSPContributorRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.function.transform.TransformUtil;
-
-import java.util.Collections;
-import java.util.List;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -31,16 +27,6 @@ public class CommerceDiscountRuleTypeJSPContributorRegistryImpl
 		getCommerceDiscountRuleTypeJSPContributor(String key) {
 
 		return _serviceTrackerMap.getService(key);
-	}
-
-	@Override
-	public List<CommerceDiscountRuleTypeJSPContributor>
-		getCommerceDiscountRuleTypeJSPContributors() {
-
-		return Collections.unmodifiableList(
-			TransformUtil.transform(
-				_serviceTrackerMap.keySet(),
-				key -> _serviceTrackerMap.getService(key)));
 	}
 
 	@Activate

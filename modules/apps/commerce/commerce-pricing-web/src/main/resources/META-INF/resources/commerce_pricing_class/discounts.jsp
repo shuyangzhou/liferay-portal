@@ -8,11 +8,11 @@
 <%@ include file="/init.jsp" %>
 
 <%
-CommercePricingClassDiscountDisplayContext commercePricingClassDiscountDisplayContext = (CommercePricingClassDiscountDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
+CommercePricingClassDisplayContext commercePricingClassDisplayContext = (CommercePricingClassDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 
-boolean hasPermission = commercePricingClassDiscountDisplayContext.hasPermission();
+boolean hasPermission = commercePricingClassDisplayContext.hasPermission(ActionKeys.VIEW);
 
-CommercePricingClass commercePricingClass = commercePricingClassDiscountDisplayContext.getCommercePricingClass();
+CommercePricingClass commercePricingClass = commercePricingClassDisplayContext.getCommercePricingClass();
 %>
 
 <portlet:actionURL name="/commerce_pricing_classes/edit_commerce_pricing_class" var="editCommercePricingClassActionURL" />

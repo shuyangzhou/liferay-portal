@@ -104,7 +104,9 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLCodec;
@@ -732,10 +734,22 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 			CommerceChannelConfigurationUtil.validateGuestCheckout(
 				commerceOrder.getCommerceOrderId());
 
-			_commerceOrderItemService.deleteCommerceOrderItems(
-				commerceOrder.getCommerceOrderId());
+			List<CartItem> cartItems = ListUtil.fromArray(orderItems);
 
-			for (CartItem cartItem : orderItems) {
+			for (CommerceOrderItem commerceOrderItem :
+					commerceOrder.getCommerceOrderItems()) {
+
+				if (commerceOrderItem.hasParentCommerceOrderItem() ||
+					_removeCartItem(cartItems, commerceOrderItem)) {
+
+					continue;
+				}
+
+				_commerceOrderItemService.deleteCommerceOrderItem(
+					commerceOrderItem.getCommerceOrderItemId());
+			}
+
+			for (CartItem cartItem : cartItems) {
 				_addOrUpdateCommerceOrderItem(
 					cartItem, commerceOrder, commerceContext, serviceContext);
 			}
@@ -1284,6 +1298,44 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		for (CommerceTermEntry commerceTermEntry : paymentCommerceTermEntries) {
 			if (commerceTermEntry.getCommerceTermEntryId() == paymentTermId) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _removeCartItem(
+		List<CartItem> cartItems, CommerceOrderItem commerceOrderItem) {
+
+		for (CartItem cartItem : cartItems) {
+			SkuUnitOfMeasure skuUnitOfMeasure = cartItem.getSkuUnitOfMeasure();
+
+			if (BigDecimalUtil.eq(
+					cartItem.getQuantity(), commerceOrderItem.getQuantity()) &&
+				DateUtil.equals(
+					cartItem.getRequestedDeliveryDate(),
+					commerceOrderItem.getRequestedDeliveryDate()) &&
+				Objects.equals(
+					cartItem.getDeliveryGroupName(),
+					commerceOrderItem.getDeliveryGroupName()) &&
+				Objects.equals(
+					cartItem.getOptions(), commerceOrderItem.getJson()) &&
+				Objects.equals(
+					cartItem.getReplacedSkuId(),
+					commerceOrderItem.getReplacedCPInstanceId()) &&
+				Objects.equals(
+					cartItem.getShippingAddressId(),
+					commerceOrderItem.getShippingAddressId()) &&
+				Objects.equals(
+					cartItem.getSkuId(), commerceOrderItem.getCPInstanceId()) &&
+				Objects.equals(
+					(skuUnitOfMeasure == null) ? StringPool.BLANK :
+						skuUnitOfMeasure.getKey(),
+					commerceOrderItem.getUnitOfMeasureKey())) {
+
+				cartItems.remove(cartItem);
+
 				return true;
 			}
 		}

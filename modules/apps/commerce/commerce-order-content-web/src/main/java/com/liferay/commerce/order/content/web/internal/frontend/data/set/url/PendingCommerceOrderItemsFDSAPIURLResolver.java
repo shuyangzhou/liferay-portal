@@ -5,17 +5,9 @@
 
 package com.liferay.commerce.order.content.web.internal.frontend.data.set.url;
 
-import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.service.CommerceOrderService;
-import com.liferay.commerce.util.CommerceOrderInfoItemUtil;
 import com.liferay.frontend.data.set.url.FDSAPIURLResolver;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.StringUtil;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Gianmarco Brunialti Masera
@@ -25,7 +17,7 @@ import org.osgi.service.component.annotations.Reference;
 	service = FDSAPIURLResolver.class
 )
 public class PendingCommerceOrderItemsFDSAPIURLResolver
-	implements FDSAPIURLResolver {
+	extends BaseCommerceOrderFDSAPIURLResolver {
 
 	@Override
 	public String getSchema() {
@@ -33,26 +25,8 @@ public class PendingCommerceOrderItemsFDSAPIURLResolver
 	}
 
 	@Override
-	public String resolve(
-		String baseURL, HttpServletRequest httpServletRequest) {
-
-		CommerceOrder commerceOrder =
-			CommerceOrderInfoItemUtil.getCommerceOrder(
-				_commerceOrderService, httpServletRequest);
-
-		if (commerceOrder == null) {
-			return StringPool.BLANK;
-		}
-
-		return StringUtil.replace(
-			baseURL, new String[] {"{cartId}", "{externalReferenceCode}"},
-			new String[] {
-				String.valueOf(commerceOrder.getCommerceOrderId()),
-				String.valueOf(commerceOrder.getExternalReferenceCode())
-			});
+	protected String getCommerceOrderIdToken() {
+		return "{cartId}";
 	}
-
-	@Reference
-	private CommerceOrderService _commerceOrderService;
 
 }

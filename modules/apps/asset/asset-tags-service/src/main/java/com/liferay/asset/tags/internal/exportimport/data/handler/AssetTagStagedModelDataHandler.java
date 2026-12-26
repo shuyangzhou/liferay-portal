@@ -78,14 +78,8 @@ public class AssetTagStagedModelDataHandler
 	public AssetTag fetchStagedModelByUuidAndGroupId(
 		String uuid, long groupId) {
 
-		AssetTag assetTag = _assetTagLocalService.fetchAssetTagByUuidAndGroupId(
+		return _assetTagLocalService.fetchAssetTagByUuidAndGroupId(
 			uuid, groupId);
-
-		if (assetTag == null) {
-			return null;
-		}
-
-		return assetTag;
 	}
 
 	@Override

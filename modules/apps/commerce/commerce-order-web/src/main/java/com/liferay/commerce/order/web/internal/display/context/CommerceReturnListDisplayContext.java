@@ -89,7 +89,20 @@ public class CommerceReturnListDisplayContext {
 		).build();
 	}
 
-	public ObjectDefinition getObjectDefinition() {
+	public PortletURL getPortletURL() {
+		LiferayPortletResponse liferayPortletResponse =
+			_commerceReturnRequestHelper.getLiferayPortletResponse();
+
+		PortletURL portletURL = liferayPortletResponse.createRenderURL();
+
+		if (Validator.isNotNull(_keywords)) {
+			portletURL.setParameter("keywords", _keywords);
+		}
+
+		return portletURL;
+	}
+
+	private ObjectDefinition _getObjectDefinition() {
 		if (_objectDefinition != null) {
 			return _objectDefinition;
 		}
@@ -103,25 +116,8 @@ public class CommerceReturnListDisplayContext {
 		return _objectDefinition;
 	}
 
-	public PortletURL getPortletURL() {
-		return getSearchURL();
-	}
-
-	public PortletURL getSearchURL() {
-		LiferayPortletResponse liferayPortletResponse =
-			_commerceReturnRequestHelper.getLiferayPortletResponse();
-
-		PortletURL portletURL = liferayPortletResponse.createRenderURL();
-
-		if (Validator.isNotNull(_keywords)) {
-			portletURL.setParameter("keywords", _keywords);
-		}
-
-		return portletURL;
-	}
-
 	private String _getPermissionsURL() {
-		ObjectDefinition objectDefinition = getObjectDefinition();
+		ObjectDefinition objectDefinition = _getObjectDefinition();
 
 		if (objectDefinition == null) {
 			return null;

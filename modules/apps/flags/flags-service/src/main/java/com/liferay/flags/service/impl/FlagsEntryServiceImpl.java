@@ -95,7 +95,7 @@ public class FlagsEntryServiceImpl extends FlagsEntryServiceBaseImpl {
 
 		_messageBus.sendMessage(DestinationNames.FLAGS, message);
 
-		if (className.equals("com.liferay.message.boards.model.MBMessage")) {
+		if (className.equals(MBMessage.class.getName())) {
 			MBMessage mbMessage = _mbMessageService.getMessage(classPK);
 
 			if (mbMessage.isRoot()) {

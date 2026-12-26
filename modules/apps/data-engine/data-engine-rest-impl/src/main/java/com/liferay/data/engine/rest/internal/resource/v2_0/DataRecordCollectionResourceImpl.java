@@ -28,11 +28,9 @@ import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -69,7 +67,7 @@ public class DataRecordCollectionResourceImpl
 			_ddlRecordSetLocalService.getDDLRecordSet(dataRecordCollectionId),
 			ActionKeys.DELETE);
 
-		_deleteDataRecordCollection(dataRecordCollectionId);
+		_ddlRecordSetLocalService.deleteRecordSet(dataRecordCollectionId);
 	}
 
 	@Override
@@ -77,13 +75,12 @@ public class DataRecordCollectionResourceImpl
 			Long dataDefinitionId)
 		throws Exception {
 
-		DataDefinitionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddmStructureLocalService.getDDMStructure(dataDefinitionId),
-			ActionKeys.VIEW);
-
-		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
+		DDMStructure ddmStructure = _ddmStructureLocalService.getDDMStructure(
 			dataDefinitionId);
+
+		DataDefinitionPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
+			ActionKeys.VIEW);
 
 		return DataRecordCollectionUtil.toDataRecordCollection(
 			_ddlRecordSetLocalService.getRecordSet(
@@ -110,12 +107,14 @@ public class DataRecordCollectionResourceImpl
 			Long dataRecordCollectionId)
 		throws Exception {
 
+		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.getDDLRecordSet(
+			dataRecordCollectionId);
+
 		DataRecordCollectionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddlRecordSetLocalService.getDDLRecordSet(dataRecordCollectionId),
+			PermissionThreadLocal.getPermissionChecker(), ddlRecordSet,
 			ActionKeys.VIEW);
 
-		return _getDataRecordCollection(dataRecordCollectionId);
+		return DataRecordCollectionUtil.toDataRecordCollection(ddlRecordSet);
 	}
 
 	@Override
@@ -128,17 +127,19 @@ public class DataRecordCollectionResourceImpl
 		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.getRecordSet(
 			dataRecordCollectionId);
 
-		String resourceName = _getResourceName(ddlRecordSet);
+		String modelResourceName =
+			DataRecordCollectionPermissionUtil.getModelResourceName(
+				ddlRecordSet);
 
 		List<ResourceAction> resourceActions =
-			resourceActionLocalService.getResourceActions(resourceName);
+			resourceActionLocalService.getResourceActions(modelResourceName);
 
 		for (ResourceAction resourceAction : resourceActions) {
 			PermissionChecker permissionChecker =
 				PermissionThreadLocal.getPermissionChecker();
 
 			if (!permissionChecker.hasPermission(
-					ddlRecordSet.getGroupId(), resourceName,
+					ddlRecordSet.getGroupId(), modelResourceName,
 					dataRecordCollectionId, resourceAction.getActionId())) {
 
 				continue;
@@ -155,8 +156,9 @@ public class DataRecordCollectionResourceImpl
 			Long dataRecordCollectionId, String roleNames)
 		throws Exception {
 
-		DataRecordCollection dataRecordCollection = _getDataRecordCollection(
-			dataRecordCollectionId);
+		DataRecordCollection dataRecordCollection =
+			DataRecordCollectionUtil.toDataRecordCollection(
+				_ddlRecordSetLocalService.getRecordSet(dataRecordCollectionId));
 
 		DataDefinitionPermissionUtil.check(
 			PermissionThreadLocal.getPermissionChecker(),
@@ -188,12 +190,10 @@ public class DataRecordCollectionResourceImpl
 			siteId, dataRecordCollectionKey);
 
 		DataRecordCollectionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddlRecordSetLocalService.getDDLRecordSet(
-				ddlRecordSet.getRecordSetId()),
+			PermissionThreadLocal.getPermissionChecker(), ddlRecordSet,
 			ActionKeys.VIEW);
 
-		return _getSiteDataRecordCollection(dataRecordCollectionKey, siteId);
+		return DataRecordCollectionUtil.toDataRecordCollection(ddlRecordSet);
 	}
 
 	@Override
@@ -252,7 +252,8 @@ public class DataRecordCollectionResourceImpl
 		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.getRecordSet(
 			(long)id);
 
-		return _getResourceName(ddlRecordSet);
+		return DataRecordCollectionPermissionUtil.getModelResourceName(
+			ddlRecordSet);
 	}
 
 	private DataRecordCollection _addDataRecordCollection(
@@ -276,25 +277,13 @@ public class DataRecordCollectionResourceImpl
 			_resourceLocalService.addModelResources(
 				ddmStructure.getCompanyId(), ddmStructure.getGroupId(),
 				PrincipalThreadLocal.getUserId(),
-				_getResourceName(ddlRecordSet), ddlRecordSet.getPrimaryKey(),
+				DataRecordCollectionPermissionUtil.getModelResourceName(
+					ddlRecordSet),
+				ddlRecordSet.getPrimaryKey(),
 				serviceContext.getModelPermissions());
 		}
 
 		return DataRecordCollectionUtil.toDataRecordCollection(ddlRecordSet);
-	}
-
-	private void _deleteDataRecordCollection(Long dataRecordCollectionId)
-		throws Exception {
-
-		_ddlRecordSetLocalService.deleteRecordSet(dataRecordCollectionId);
-	}
-
-	private DataRecordCollection _getDataRecordCollection(
-			long dataRecordCollectionId)
-		throws Exception {
-
-		return DataRecordCollectionUtil.toDataRecordCollection(
-			_ddlRecordSetLocalService.getRecordSet(dataRecordCollectionId));
 	}
 
 	private Page<DataRecordCollection> _getDataRecordCollections(
@@ -343,25 +332,6 @@ public class DataRecordCollectionResourceImpl
 					GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)))));
 	}
 
-	private String _getResourceName(DDLRecordSet ddlRecordSet)
-		throws Exception {
-
-		DDMStructure ddmStructure = ddlRecordSet.getDDMStructure();
-
-		return ResourceActionsUtil.getCompositeModelName(
-			_portal.getClassName(ddmStructure.getClassNameId()),
-			DDLRecordSet.class.getName());
-	}
-
-	private DataRecordCollection _getSiteDataRecordCollection(
-			String dataRecordCollectionKey, long siteId)
-		throws Exception {
-
-		return DataRecordCollectionUtil.toDataRecordCollection(
-			_ddlRecordSetLocalService.getRecordSet(
-				siteId, dataRecordCollectionKey));
-	}
-
 	private boolean _isDataRecordCollectionPermissionCheckingEnabled(
 			DDMStructure ddmStructure)
 		throws Exception {
@@ -402,9 +372,6 @@ public class DataRecordCollectionResourceImpl
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;

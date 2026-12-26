@@ -38,8 +38,6 @@ public class CommerceInventoryConstants {
 
 	public static final String DEFAULT_METHOD_KEY = "default";
 
-	public static final String DEFAULT_WAREHOUSE_NAME = "default";
-
 	public static final String RESOURCE_NAME = "com.liferay.commerce.inventory";
 
 }

@@ -22,7 +22,7 @@ import {ClayButtonWithIcon} from '@clayui/button';
 import {State} from '@liferay/frontend-js-state-web';
 import {useLiferayState} from '@liferay/frontend-js-state-web/react';
 import {openToast} from 'frontend-js-components-web';
-import {fetch, sub} from 'frontend-js-web';
+import {fetch, sub, unescapeHTML} from 'frontend-js-web';
 
 export const EVENT_TRANSLATION_STATUS =
 	'localizationSelect:updateTranslationStatus';
@@ -246,7 +246,7 @@ export function LocalizationSelect({
 		const normalizedFields = Object.fromEntries(
 			Object.entries(response.fields).map(([key, value]) => [
 				key,
-				Liferay.Util.unescapeHTML(value as string),
+				html[key] ? value : unescapeHTML(value as string),
 			])
 		);
 

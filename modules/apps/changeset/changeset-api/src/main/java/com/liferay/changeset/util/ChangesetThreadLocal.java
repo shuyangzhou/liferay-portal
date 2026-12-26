@@ -31,12 +31,6 @@ public class ChangesetThreadLocal {
 		return _exportedChangesetEntryIds.get();
 	}
 
-	public static void setExportedChangesetEntryIds(
-		Set<Long> exportedChangesetEntryIds) {
-
-		_exportedChangesetEntryIds.set(exportedChangesetEntryIds);
-	}
-
 	private static final ThreadLocal<Set<Long>> _exportedChangesetEntryIds =
 		new CentralizedThreadLocal<>(
 			ChangesetThreadLocal.class + "._exportedChangesetEntryIds",

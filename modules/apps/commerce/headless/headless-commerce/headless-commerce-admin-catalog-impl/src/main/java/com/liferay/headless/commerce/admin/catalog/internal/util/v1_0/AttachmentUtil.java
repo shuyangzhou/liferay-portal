@@ -49,6 +49,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.FriendlyURLNormalizerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
@@ -679,7 +680,9 @@ public class AttachmentUtil {
 			jsonArray.put(
 				() -> {
 					CPOption cpOption = cpOptionService.fetchCPOption(
-						companyId, entry.getKey());
+						companyId,
+						FriendlyURLNormalizerUtil.
+							normalizeWithPeriodsAndSlashes(entry.getKey()));
 
 					if (cpOption == null) {
 						throw new NoSuchCPOptionException();

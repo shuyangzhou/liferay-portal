@@ -10,14 +10,11 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.tax.engine.internal.display.context.CommerceTaxCategoryMappingsDisplayContext;
-import com.liferay.commerce.tax.exception.NoSuchTaxCategoryMappingException;
 import com.liferay.commerce.tax.service.CommerceTaxCategoryMappingService;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -72,14 +69,6 @@ public class EditCommerceTaxCategoryMappingMVCRenderCommand
 				_portal.getHttpServletResponse(renderResponse));
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchTaxCategoryMappingException ||
-				exception instanceof PrincipalException) {
-
-				SessionErrors.add(renderRequest, exception.getClass());
-
-				return "/error.jsp";
-			}
-
 			throw new PortletException(exception);
 		}
 

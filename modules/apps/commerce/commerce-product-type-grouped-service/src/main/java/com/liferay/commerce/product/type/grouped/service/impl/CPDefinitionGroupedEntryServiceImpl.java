@@ -93,6 +93,19 @@ public class CPDefinitionGroupedEntryServiceImpl
 		_checkCommerceCatalog(
 			cpDefinitionGroupedEntry.getCPDefinitionId(), ActionKeys.UPDATE);
 
+		if (cpDefinitionLocalService.isVersionable(
+				cpDefinitionGroupedEntry.getCPDefinitionId())) {
+
+			CPDefinition newCPDefinition =
+				cpDefinitionLocalService.copyCPDefinition(
+					cpDefinitionGroupedEntry.getCPDefinitionId());
+
+			cpDefinitionGroupedEntry =
+				cpDefinitionGroupedEntryPersistence.findByC_E(
+					newCPDefinition.getCPDefinitionId(),
+					cpDefinitionGroupedEntry.getEntryCProductId());
+		}
+
 		return cpDefinitionGroupedEntryLocalService.
 			deleteCPDefinitionGroupedEntry(cpDefinitionGroupedEntry);
 	}

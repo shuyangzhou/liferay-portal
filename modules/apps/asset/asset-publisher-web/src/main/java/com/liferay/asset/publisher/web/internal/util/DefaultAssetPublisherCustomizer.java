@@ -116,11 +116,6 @@ public class DefaultAssetPublisherCustomizer
 	}
 
 	@Override
-	public boolean isShowScopeSelector(HttpServletRequest httpServletRequest) {
-		return true;
-	}
-
-	@Override
 	public boolean isShowSubtypeFieldsFilter(
 		HttpServletRequest httpServletRequest) {
 
