@@ -5,9 +5,7 @@
 
 package com.liferay.segments.web.internal.portlet.action;
 
-import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
@@ -51,9 +49,9 @@ public class EditSegmentsEntryMVCRenderCommand implements MVCRenderCommand {
 		renderRequest.setAttribute(
 			EditSegmentsEntryDisplayContext.class.getName(),
 			new EditSegmentsEntryDisplayContext(
-				_companyLocalService, _groupLocalService,
-				_portal.getHttpServletRequest(renderRequest), _itemSelector,
-				renderRequest, renderResponse, _segmentsConfigurationProvider,
+				_groupLocalService,
+				_portal.getHttpServletRequest(renderRequest), renderRequest,
+				renderResponse, _segmentsConfigurationProvider,
 				_segmentsCriteriaContributorRegistry,
 				_segmentsEntryProviderRegistry, _segmentsEntryService));
 
@@ -61,13 +59,7 @@ public class EditSegmentsEntryMVCRenderCommand implements MVCRenderCommand {
 	}
 
 	@Reference
-	private CompanyLocalService _companyLocalService;
-
-	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private ItemSelector _itemSelector;
 
 	@Reference
 	private Portal _portal;

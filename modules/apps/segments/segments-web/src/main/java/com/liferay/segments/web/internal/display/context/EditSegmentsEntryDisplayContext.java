@@ -5,7 +5,6 @@
 
 package com.liferay.segments.web.internal.display.context;
 
-import com.liferay.item.selector.ItemSelector;
 import com.liferay.learn.LearnMessageUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -24,7 +23,6 @@ import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -60,19 +58,16 @@ import java.util.Map;
 public class EditSegmentsEntryDisplayContext {
 
 	public EditSegmentsEntryDisplayContext(
-		CompanyLocalService companyLocalService,
 		GroupLocalService groupLocalService,
-		HttpServletRequest httpServletRequest, ItemSelector itemSelector,
-		RenderRequest renderRequest, RenderResponse renderResponse,
+		HttpServletRequest httpServletRequest, RenderRequest renderRequest,
+		RenderResponse renderResponse,
 		SegmentsConfigurationProvider segmentsConfigurationProvider,
 		SegmentsCriteriaContributorRegistry segmentsCriteriaContributorRegistry,
 		SegmentsEntryProviderRegistry segmentsEntryProviderRegistry,
 		SegmentsEntryService segmentsEntryService) {
 
-		_companyLocalService = companyLocalService;
 		_groupLocalService = groupLocalService;
 		_httpServletRequest = httpServletRequest;
-		_itemSelector = itemSelector;
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
 		_segmentsConfigurationProvider = segmentsConfigurationProvider;
@@ -532,12 +527,10 @@ public class EditSegmentsEntryDisplayContext {
 		EditSegmentsEntryDisplayContext.class);
 
 	private String _backURL;
-	private final CompanyLocalService _companyLocalService;
 	private Map<String, Object> _data;
 	private Long _groupId;
 	private final GroupLocalService _groupLocalService;
 	private final HttpServletRequest _httpServletRequest;
-	private final ItemSelector _itemSelector;
 	private final Locale _locale;
 	private String _redirect;
 	private final RenderRequest _renderRequest;

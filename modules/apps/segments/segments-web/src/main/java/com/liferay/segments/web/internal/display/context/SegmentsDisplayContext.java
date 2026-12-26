@@ -254,6 +254,9 @@ public class SegmentsDisplayContext {
 		searchContainer.setOrderByComparator(_getOrderByComparator());
 		searchContainer.setOrderByType(getOrderByType());
 
+		boolean featureFlagEnabled = FeatureFlagManagerUtil.isEnabled(
+			CompanyConstants.SYSTEM, "LPD-78863");
+
 		if (_isSearch()) {
 			searchContainer.setResultsAndTotal(
 				_segmentsEntryService.searchSegmentsEntries(
@@ -262,67 +265,28 @@ public class SegmentsDisplayContext {
 					new LinkedHashMap<>(), searchContainer.getStart(),
 					searchContainer.getEnd(), _getSort()));
 		}
-		else if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyConstants.SYSTEM, "LPD-78863")) {
+		else {
+			String[] sources = _getSources(featureFlagEnabled);
+			int[] types = {
+				SegmentsEntryConstants.TYPE_BATCH,
+				SegmentsEntryConstants.TYPE_DEFAULT
+			};
 
 			searchContainer.setResultsAndTotal(
 				() -> _segmentsEntryService.getSegmentsEntries(
-					_themeDisplay.getScopeGroupId(),
-					new String[] {
-						SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND
-					},
-					new int[] {
-						SegmentsEntryConstants.TYPE_BATCH,
-						SegmentsEntryConstants.TYPE_DEFAULT
-					},
+					_themeDisplay.getScopeGroupId(), sources, types,
 					searchContainer.getStart(), searchContainer.getEnd(),
 					searchContainer.getOrderByComparator()),
 				_segmentsEntryService.getSegmentsEntriesCount(
-					_themeDisplay.getScopeGroupId(),
-					new String[] {
-						SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND
-					},
-					new int[] {
-						SegmentsEntryConstants.TYPE_BATCH,
-						SegmentsEntryConstants.TYPE_DEFAULT
-					}));
-		}
-		else {
-			searchContainer.setResultsAndTotal(
-				() -> _segmentsEntryService.getSegmentsEntries(
-					_themeDisplay.getScopeGroupId(),
-					new String[] {
-						SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
-						SegmentsEntryConstants.SOURCE_DEFAULT,
-						SegmentsEntryConstants.SOURCE_REFERRED
-					},
-					new int[] {
-						SegmentsEntryConstants.TYPE_BATCH,
-						SegmentsEntryConstants.TYPE_DEFAULT
-					},
-					searchContainer.getStart(), searchContainer.getEnd(),
-					searchContainer.getOrderByComparator()),
-				_segmentsEntryService.getSegmentsEntriesCount(
-					_themeDisplay.getScopeGroupId(),
-					new String[] {
-						SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
-						SegmentsEntryConstants.SOURCE_DEFAULT,
-						SegmentsEntryConstants.SOURCE_REFERRED
-					},
-					new int[] {
-						SegmentsEntryConstants.TYPE_BATCH,
-						SegmentsEntryConstants.TYPE_DEFAULT
-					}));
+					_themeDisplay.getScopeGroupId(), sources, types));
 		}
 
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyConstants.SYSTEM, "LPD-78863")) {
-
-			searchContainer.setRowChecker(null);
-		}
-		else {
+		if (featureFlagEnabled) {
 			searchContainer.setRowChecker(
 				new EmptyOnClickRowChecker(_renderResponse));
+		}
+		else {
+			searchContainer.setRowChecker(null);
 		}
 
 		_searchContainer = searchContainer;
@@ -417,22 +381,8 @@ public class SegmentsDisplayContext {
 			SegmentsEntryConstants.SOURCE_DEFAULT);
 	}
 
-	public int getTotalItems() throws PortalException {
-		SearchContainer<?> searchContainer = getSearchContainer();
-
-		return searchContainer.getTotal();
-	}
-
 	public boolean isAsahEnabled(long companyId) throws Exception {
 		return _analyticsSettingsManager.isAnalyticsEnabled(companyId);
-	}
-
-	public boolean isDisabledManagementBar() throws PortalException {
-		if (_hasResults() || _isSearch()) {
-			return false;
-		}
-
-		return true;
 	}
 
 	public boolean isRoleSegmentationEnabled(long companyId) {
@@ -644,12 +594,16 @@ public class SegmentsDisplayContext {
 		return new Sort(Field.MODIFIED_DATE, Sort.LONG_TYPE, !orderByAsc);
 	}
 
-	private boolean _hasResults() throws PortalException {
-		if (getTotalItems() > 0) {
-			return true;
+	private String[] _getSources(boolean featureFlagEnabled) {
+		if (featureFlagEnabled) {
+			return new String[] {
+				SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
+				SegmentsEntryConstants.SOURCE_DEFAULT,
+				SegmentsEntryConstants.SOURCE_REFERRED
+			};
 		}
 
-		return false;
+		return new String[] {SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND};
 	}
 
 	private boolean _isSearch() {

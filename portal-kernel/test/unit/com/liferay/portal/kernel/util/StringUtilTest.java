@@ -683,6 +683,10 @@ public class StringUtilTest {
 		Assert.assertEquals(
 			"abcdef\u00C1...",
 			StringUtil.shorten("abcdef\u0041\u0301vwxyz", 10));
+		Assert.assertEquals(
+			"\u00E9".repeat(15), StringUtil.shorten("e\u0301".repeat(15), 20));
+		Assert.assertEquals(
+			"\u00E9".repeat(19), StringUtil.shorten("e\u0301".repeat(19), 20));
 	}
 
 	@Test

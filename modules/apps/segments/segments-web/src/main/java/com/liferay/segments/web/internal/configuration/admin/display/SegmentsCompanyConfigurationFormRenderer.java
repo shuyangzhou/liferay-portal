@@ -8,7 +8,6 @@ package com.liferay.segments.web.internal.configuration.admin.display;
 import com.liferay.configuration.admin.display.ConfigurationFormRenderer;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.segments.configuration.SegmentsCompanyConfiguration;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
 import com.liferay.segments.web.internal.display.context.SegmentsCompanyConfigurationDisplayContext;
@@ -65,8 +64,7 @@ public class SegmentsCompanyConfigurationFormRenderer
 			httpServletRequest.setAttribute(
 				SegmentsCompanyConfigurationDisplayContext.class.getName(),
 				new SegmentsCompanyConfigurationDisplayContext(
-					httpServletRequest, _portal,
-					_segmentsConfigurationProvider));
+					httpServletRequest, _segmentsConfigurationProvider));
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}
@@ -75,9 +73,6 @@ public class SegmentsCompanyConfigurationFormRenderer
 				"Unable to render /segments_configuration.jsp", exception);
 		}
 	}
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private SegmentsConfigurationProvider _segmentsConfigurationProvider;

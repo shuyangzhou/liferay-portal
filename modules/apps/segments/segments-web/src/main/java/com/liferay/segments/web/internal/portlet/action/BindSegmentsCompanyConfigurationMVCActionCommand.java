@@ -17,8 +17,6 @@ import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.Objects;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -75,17 +73,12 @@ public class BindSegmentsCompanyConfigurationMVCActionCommand
 		String roleSegmentationEnabledString = ParamUtil.getString(
 			actionRequest, "roleSegmentationEnabled");
 
-		if (Validator.isNotNull(roleSegmentationEnabledString) &&
-			Objects.equals(roleSegmentationEnabledString, "on")) {
-
-			return true;
-		}
-		else if (Validator.isNull(roleSegmentationEnabledString)) {
+		if (Validator.isNull(roleSegmentationEnabledString)) {
 			return _segmentsConfigurationProvider.isRoleSegmentationEnabled(
 				_portal.getCompanyId(actionRequest));
 		}
 
-		return false;
+		return roleSegmentationEnabledString.equals("on");
 	}
 
 	private boolean _isSegmentationEnabled(ActionRequest actionRequest)
@@ -94,17 +87,12 @@ public class BindSegmentsCompanyConfigurationMVCActionCommand
 		String segmentationEnabledString = ParamUtil.getString(
 			actionRequest, "segmentationEnabled");
 
-		if (Validator.isNotNull(segmentationEnabledString) &&
-			Objects.equals(segmentationEnabledString, "on")) {
-
-			return true;
-		}
-		else if (Validator.isNull(segmentationEnabledString)) {
+		if (Validator.isNull(segmentationEnabledString)) {
 			return _segmentsConfigurationProvider.isSegmentationEnabled(
 				_portal.getCompanyId(actionRequest));
 		}
 
-		return false;
+		return segmentationEnabledString.equals("on");
 	}
 
 	@Reference

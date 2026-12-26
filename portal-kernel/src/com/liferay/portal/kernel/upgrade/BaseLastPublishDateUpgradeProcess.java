@@ -122,12 +122,15 @@ public abstract class BaseLastPublishDateUpgradeProcess extends UpgradeProcess {
 						continue;
 					}
 
-					int x = preferences.lastIndexOf(
-						"last-publish-date</name><value>");
+					String prefix = "last-publish-date</name><value>";
+
+					int x = preferences.lastIndexOf(prefix);
 
 					if (x < 0) {
 						break;
 					}
+
+					x += prefix.length();
 
 					int y = preferences.indexOf("</value>", x);
 

@@ -114,8 +114,8 @@ public class DBColumnSizeUpgradeProcess extends UpgradeProcess {
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						StringBundler.concat(
-							"Unable to alter length of column ", splits[0],
-							" for table ", splits[1]),
+							"Unable to alter length of column ", splits[1],
+							" for table ", splits[0]),
 						sqlException);
 				}
 			}

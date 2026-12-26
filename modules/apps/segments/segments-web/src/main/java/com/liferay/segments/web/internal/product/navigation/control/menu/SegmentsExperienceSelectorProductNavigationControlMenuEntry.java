@@ -31,7 +31,6 @@ import com.liferay.product.navigation.control.menu.BaseProductNavigationControlM
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
 import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuCategoryKeys;
 import com.liferay.segments.manager.SegmentsExperienceManager;
-import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.service.SegmentsExperimentLocalService;
 import com.liferay.segments.service.SegmentsExperimentRelLocalService;
@@ -83,7 +82,6 @@ public class SegmentsExperienceSelectorProductNavigationControlMenuEntry
 				segmentsExperienceSelectorDisplayContext =
 					new SegmentsExperienceSelectorDisplayContext(
 						httpServletRequest, _jsonFactory, _language, _portal,
-						_segmentsEntryLocalService,
 						new SegmentsExperienceManager(
 							_segmentsExperienceLocalService),
 						_segmentsExperienceLocalService,
@@ -146,14 +144,6 @@ public class SegmentsExperienceSelectorProductNavigationControlMenuEntry
 			return false;
 		}
 
-		long segmentsExperiencesCount =
-			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
-				themeDisplay.getScopeGroupId(), themeDisplay.getPlid(), true);
-
-		if (segmentsExperiencesCount <= 1) {
-			return false;
-		}
-
 		String className = (String)httpServletRequest.getAttribute(
 			ContentPageEditorWebKeys.CLASS_NAME);
 
@@ -163,8 +153,16 @@ public class SegmentsExperienceSelectorProductNavigationControlMenuEntry
 			return false;
 		}
 
+		long segmentsExperiencesCount =
+			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
+				themeDisplay.getScopeGroupId(), themeDisplay.getPlid(), true);
+
+		if (segmentsExperiencesCount <= 1) {
+			return false;
+		}
+
 		try {
-			if (layout.isSystem() && layout.isTypeContent()) {
+			if (layout.isSystem()) {
 				layout = _layoutLocalService.getLayout(layout.getClassPK());
 			}
 
@@ -209,9 +207,6 @@ public class SegmentsExperienceSelectorProductNavigationControlMenuEntry
 
 	@Reference
 	private ReactRenderer _reactRenderer;
-
-	@Reference
-	private SegmentsEntryLocalService _segmentsEntryLocalService;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
