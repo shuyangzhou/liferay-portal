@@ -14,6 +14,7 @@ import com.liferay.blogs.web.internal.util.BlogsEntryUtil;
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.context.DisplayContext;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -22,6 +23,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.PortletRequest;
 
@@ -116,7 +118,10 @@ public class BlogsEntryCTDisplayRenderer
 		).display(
 			"display-date", blogsEntry.getDisplayDate()
 		).display(
-			"status", blogsEntry.getStatus()
+			"status",
+			() -> _language.get(
+				displayBuilder.getLocale(),
+				WorkflowConstants.getStatusLabel(blogsEntry.getStatus()))
 		).display(
 			"views",
 			() -> {
@@ -137,6 +142,9 @@ public class BlogsEntryCTDisplayRenderer
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private Language _language;
 
 	@Reference
 	private Portal _portal;

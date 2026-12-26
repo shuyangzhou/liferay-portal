@@ -10,17 +10,6 @@ package com.liferay.portal.kernel.portlet;
  */
 public class PortletLayoutListenerException extends RuntimeException {
 
-	public PortletLayoutListenerException() {
-	}
-
-	public PortletLayoutListenerException(String msg) {
-		super(msg);
-	}
-
-	public PortletLayoutListenerException(String msg, Throwable throwable) {
-		super(msg, throwable);
-	}
-
 	public PortletLayoutListenerException(Throwable throwable) {
 		super(throwable);
 	}

@@ -6,13 +6,13 @@
 package com.liferay.dynamic.data.mapping.service.impl;
 
 import com.liferay.dynamic.data.mapping.internal.search.util.DDMSearchUtil;
+import com.liferay.dynamic.data.mapping.internal.util.DDMStructurePredicateUtil;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMStructureTable;
 import com.liferay.dynamic.data.mapping.security.permission.DDMPermissionSupport;
 import com.liferay.dynamic.data.mapping.service.base.DDMStructureServiceBaseImpl;
-import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.expression.Predicate;
@@ -842,71 +842,12 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 		long companyId, long[] groupIds, long classNameId, String keywords) {
 
 		try {
-			Predicate predicate = DDMStructureTable.INSTANCE.companyId.eq(
-				companyId
-			).and(
-				DDMStructureTable.INSTANCE.classNameId.eq(classNameId)
-			).and(
-				DDMStructureTable.INSTANCE.type.eq(0)
-			).and(
+			return DDMStructurePredicateUtil.getPredicate(
+				classNameId, companyId, _customSQL, groupIds, keywords,
 				_inlineSQLHelper.getPermissionWherePredicate(
 					_ddmPermissionSupport.getStructureModelResourceName(
 						classNameId),
-					DDMStructureTable.INSTANCE.structureId, groupIds)
-			);
-
-			Predicate groupIdsPredicate = null;
-
-			for (long groupId : groupIds) {
-				Predicate groupIdPredicate =
-					DDMStructureTable.INSTANCE.groupId.eq(groupId);
-
-				if (groupIdsPredicate == null) {
-					groupIdsPredicate = groupIdPredicate;
-				}
-				else {
-					groupIdsPredicate = groupIdsPredicate.or(groupIdPredicate);
-				}
-			}
-
-			if (groupIdsPredicate != null) {
-				predicate = predicate.and(groupIdsPredicate.withParentheses());
-			}
-
-			Predicate keywordsPredicate = null;
-
-			for (String keyword : _customSQL.keywords(keywords, true)) {
-				if (keyword == null) {
-					continue;
-				}
-
-				Predicate keywordPredicate = DSLFunctionFactoryUtil.lower(
-					DSLFunctionFactoryUtil.castClobText(
-						DDMStructureTable.INSTANCE.name)
-				).like(
-					keyword
-				).or(
-					DSLFunctionFactoryUtil.lower(
-						DSLFunctionFactoryUtil.castClobText(
-							DDMStructureTable.INSTANCE.description)
-					).like(
-						keyword
-					)
-				);
-
-				if (keywordsPredicate == null) {
-					keywordsPredicate = keywordPredicate;
-				}
-				else {
-					keywordsPredicate = keywordsPredicate.or(keywordPredicate);
-				}
-			}
-
-			if (keywordsPredicate != null) {
-				predicate = predicate.and(keywordsPredicate.withParentheses());
-			}
-
-			return predicate;
+					DDMStructureTable.INSTANCE.structureId, groupIds));
 		}
 		catch (PortalException portalException) {
 			throw new SystemException(portalException);

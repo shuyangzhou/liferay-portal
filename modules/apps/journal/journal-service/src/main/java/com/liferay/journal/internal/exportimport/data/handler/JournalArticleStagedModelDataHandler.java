@@ -1184,11 +1184,6 @@ public class JournalArticleStagedModelDataHandler
 					_updateArticleVersions(importedArticle, portletDataContext);
 				}
 
-				if (Validator.isNull(newArticleId)) {
-					articleIds.put(
-						article.getArticleId(), importedArticle.getArticleId());
-				}
-
 				Map<Long, Long> articlePrimaryKeys =
 					(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
 						JournalArticle.class + ".primaryKey");

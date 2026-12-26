@@ -15,7 +15,4 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface LiferayRenderRequest
 	extends LiferayPortletRequest, RenderRequest {
-
-	public boolean isTriggeredByActionURL();
-
 }

@@ -641,27 +641,6 @@ public class PortletPreferencesFactoryImpl
 	}
 
 	@Override
-	public PortletPreferences getPreferences(
-		HttpServletRequest httpServletRequest) {
-
-		PortletRequest portletRequest =
-			(PortletRequest)httpServletRequest.getAttribute(
-				JavaConstants.JAKARTA_PORTLET_REQUEST);
-
-		PortletPreferences portletPreferences = null;
-
-		if (portletRequest != null) {
-			PortletPreferencesWrapper portletPreferencesWrapper =
-				(PortletPreferencesWrapper)portletRequest.getPreferences();
-
-			portletPreferences =
-				portletPreferencesWrapper.getPortletPreferencesImpl();
-		}
-
-		return portletPreferences;
-	}
-
-	@Override
 	public PreferencesValidator getPreferencesValidator(Portlet portlet) {
 		return PortalUtil.getPreferencesValidator(portlet);
 	}

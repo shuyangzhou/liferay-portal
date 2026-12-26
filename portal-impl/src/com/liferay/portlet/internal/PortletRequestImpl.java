@@ -690,8 +690,6 @@ public abstract class PortletRequestImpl implements LiferayPortletRequest {
 				portletFocus = true;
 			}
 			else if (themeDisplay.isLifecycleAction()) {
-				_triggeredByActionURL = true;
-
 				if (Objects.equals(
 						getLifecycle(), PortletRequest.ACTION_PHASE)) {
 
@@ -1052,10 +1050,6 @@ public abstract class PortletRequestImpl implements LiferayPortletRequest {
 		return _httpServletRequest.isSecure();
 	}
 
-	public boolean isTriggeredByActionURL() {
-		return _triggeredByActionURL;
-	}
-
 	@Override
 	public boolean isUserInRole(String role) {
 		if (_remoteUserId <= 0) {
@@ -1300,7 +1294,6 @@ public abstract class PortletRequestImpl implements LiferayPortletRequest {
 	private String _remoteUser;
 	private long _remoteUserId;
 	private RenderParameters _renderParameters;
-	private boolean _triggeredByActionURL;
 	private Principal _userPrincipal;
 	private WindowState _windowState;
 

@@ -7,10 +7,8 @@ package com.liferay.headless.asset.library.internal.resource.v1_0;
 
 import com.liferay.depot.constants.DepotActionKeys;
 import com.liferay.depot.constants.DepotPortletKeys;
-import com.liferay.depot.model.DepotAppCustomization;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryPin;
-import com.liferay.depot.service.DepotAppCustomizationLocalService;
 import com.liferay.depot.service.DepotEntryPinLocalService;
 import com.liferay.depot.service.DepotEntryPinService;
 import com.liferay.depot.service.DepotEntryService;
@@ -76,7 +74,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -124,7 +121,7 @@ public class AssetLibraryResourceImpl
 	public void deleteAssetLibrary(String assetLibraryExternalReferenceCode)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -135,7 +132,7 @@ public class AssetLibraryResourceImpl
 	public void deleteAssetLibraryPin(String assetLibraryExternalReferenceCode)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -254,7 +251,7 @@ public class AssetLibraryResourceImpl
 			String assetLibraryExternalReferenceCode, AssetLibrary assetLibrary)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -319,7 +316,7 @@ public class AssetLibraryResourceImpl
 			String assetLibraryExternalReferenceCode)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -542,9 +539,7 @@ public class AssetLibraryResourceImpl
 
 			DepotEntry updatedDepotEntry = _depotEntryService.updateDepotEntry(
 				depotEntry.getDepotEntryId(), nameMap, descriptionMap,
-				_getDepotAppCustomizationMap(
-					depotEntry.getCompanyId(), externalReferenceCode),
-				assetLibrary.getFriendlyURL(),
+				Collections.emptyMap(), assetLibrary.getFriendlyURL(),
 				UnicodePropertiesBuilder.create(
 					group.getTypeSettingsProperties(), true
 				).putAll(
@@ -618,47 +613,6 @@ public class AssetLibraryResourceImpl
 		}
 
 		return value;
-	}
-
-	private Map<String, Boolean> _getDepotAppCustomizationMap(
-			long companyId, String externalReferenceCode)
-		throws Exception {
-
-		Map<String, Boolean> depotAppCustomizationMap = new HashMap<>();
-
-		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
-			externalReferenceCode, companyId);
-
-		if (group == null) {
-			return depotAppCustomizationMap;
-		}
-
-		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
-			group.getGroupId());
-
-		for (DepotAppCustomization depotAppCustomization :
-				_depotAppCustomizationLocalService.getDepotAppCustomizations(
-					depotEntry.getDepotEntryId())) {
-
-			depotAppCustomizationMap.put(
-				depotAppCustomization.getPortletId(),
-				depotAppCustomization.isEnabled());
-		}
-
-		return depotAppCustomizationMap;
-	}
-
-	private DepotEntry _getGroupDepotEntry(Long assetLibraryId)
-		throws Exception {
-
-		DepotEntry depotEntry = _depotEntryService.fetchGroupDepotEntry(
-			assetLibraryId);
-
-		if (depotEntry != null) {
-			return depotEntry;
-		}
-
-		return _depotEntryService.getDepotEntry(assetLibraryId);
 	}
 
 	private String[] _getGroupExternalReferenceCodes(
@@ -1050,10 +1004,6 @@ public class AssetLibraryResourceImpl
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private DepotAppCustomizationLocalService
-		_depotAppCustomizationLocalService;
 
 	@Reference(target = "(model.class.name=com.liferay.depot.model.DepotEntry)")
 	private ModelResourcePermission<DepotEntry>

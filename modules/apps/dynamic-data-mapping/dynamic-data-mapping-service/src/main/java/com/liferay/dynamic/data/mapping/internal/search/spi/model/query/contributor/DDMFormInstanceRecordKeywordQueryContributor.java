@@ -44,7 +44,6 @@ public class DDMFormInstanceRecordKeywordQueryContributor
 		queryHelper.addSearchTerm(
 			booleanQuery, searchContext, Field.USER_NAME, false);
 
-		_addSearchLocalizedTerm(booleanQuery, Field.TITLE, searchContext);
 		_addSearchLocalizedTerm(booleanQuery, "ddmContent", searchContext);
 	}
 

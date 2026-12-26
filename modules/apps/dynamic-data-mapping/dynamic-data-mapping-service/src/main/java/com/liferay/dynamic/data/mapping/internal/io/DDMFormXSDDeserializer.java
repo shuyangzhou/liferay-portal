@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.internal.io;
 
+import com.liferay.dynamic.data.mapping.internal.io.util.DDMFormDefaultLocaleUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
@@ -61,7 +62,7 @@ public class DDMFormXSDDeserializer implements DDMFormDeserializer {
 			setDDMFormDefaultLocale(document.getRootElement(), ddmForm);
 			setDDMFormFields(document.getRootElement(), ddmForm);
 
-			setDDMFormLocalizedValuesDefaultLocale(ddmForm);
+			DDMFormDefaultLocaleUtil.setLocalizedValuesDefaultLocale(ddmForm);
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -189,46 +190,6 @@ public class DDMFormXSDDeserializer implements DDMFormDeserializer {
 		ddmForm.setDefaultLocale(getDefaultLocale(rootElement));
 	}
 
-	protected void setDDMFormFieldLocalizedValueDefaultLocale(
-		LocalizedValue localizedValue, Locale defaultLocale) {
-
-		if (localizedValue == null) {
-			return;
-		}
-
-		localizedValue.setDefaultLocale(defaultLocale);
-	}
-
-	protected void setDDMFormFieldLocalizedValuesDefaultLocale(
-		DDMFormField ddmFormField, Locale defaultLocale) {
-
-		setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getLabel(), defaultLocale);
-
-		setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getPredefinedValue(), defaultLocale);
-
-		setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getStyle(), defaultLocale);
-
-		setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getTip(), defaultLocale);
-
-		DDMFormFieldOptions ddmFormFieldOptions =
-			ddmFormField.getDDMFormFieldOptions();
-
-		if (ddmFormFieldOptions != null) {
-			ddmFormFieldOptions.setDefaultLocale(defaultLocale);
-		}
-
-		for (DDMFormField nestedDDMFormField :
-				ddmFormField.getNestedDDMFormFields()) {
-
-			setDDMFormFieldLocalizedValuesDefaultLocale(
-				nestedDDMFormField, defaultLocale);
-		}
-	}
-
 	protected void setDDMFormFieldOptions(
 		Element dynamicElementElement, DDMFormField ddmFormField) {
 
@@ -239,13 +200,6 @@ public class DDMFormXSDDeserializer implements DDMFormDeserializer {
 
 	protected void setDDMFormFields(Element rootElement, DDMForm ddmForm) {
 		ddmForm.setDDMFormFields(getDDMFormFields(rootElement));
-	}
-
-	protected void setDDMFormLocalizedValuesDefaultLocale(DDMForm ddmForm) {
-		for (DDMFormField ddmFormField : ddmForm.getDDMFormFields()) {
-			setDDMFormFieldLocalizedValuesDefaultLocale(
-				ddmFormField, ddmForm.getDefaultLocale());
-		}
 	}
 
 	protected void setNestedDDMFormField(

@@ -6815,35 +6815,6 @@ public class PortalImpl implements Portal {
 		return LayoutConstants.DEFAULT_PLID;
 	}
 
-	protected List<Portlet> filterControlPanelPortlets(
-		Set<Portlet> portlets, ThemeDisplay themeDisplay) {
-
-		List<Portlet> filteredPortlets = new ArrayList<>(portlets);
-
-		Iterator<Portlet> iterator = filteredPortlets.iterator();
-
-		while (iterator.hasNext()) {
-			Portlet portlet = iterator.next();
-
-			try {
-				if (!portlet.isActive() || portlet.isInstanceable() ||
-					!PortletPermissionUtil.hasControlPanelAccessPermission(
-						themeDisplay.getPermissionChecker(),
-						themeDisplay.getScopeGroupId(), portlet)) {
-
-					iterator.remove();
-				}
-			}
-			catch (Exception exception) {
-				_log.error(exception);
-
-				iterator.remove();
-			}
-		}
-
-		return filteredPortlets;
-	}
-
 	protected Set<Group> getAncestorSiteGroups(
 		long groupId, boolean checkContentSharingWithChildrenEnabled) {
 
@@ -7096,47 +7067,6 @@ public class PortalImpl implements Portal {
 				" does not have the permission to impersonate ", doAsUserId));
 
 		return 0;
-	}
-
-	protected String getGroupFriendlyURL(
-			LayoutSet layoutSet, ThemeDisplay themeDisplay,
-			boolean canonicalURL)
-		throws PortalException {
-
-		return getGroupFriendlyURL(
-			layoutSet, themeDisplay, canonicalURL, false);
-	}
-
-	protected String[] getGroupPermissions(
-		String[] groupPermissions, String className,
-		String inputPermissionsShowOptions) {
-
-		if ((groupPermissions != null) ||
-			(inputPermissionsShowOptions != null)) {
-
-			return groupPermissions;
-		}
-
-		List<String> groupDefaultActions =
-			ResourceActionsUtil.getModelResourceGroupDefaultActions(className);
-
-		return groupDefaultActions.toArray(new String[0]);
-	}
-
-	protected String[] getGuestPermissions(
-		String[] guestPermissions, String className,
-		String inputPermissionsShowOptions) {
-
-		if ((guestPermissions != null) ||
-			(inputPermissionsShowOptions != null)) {
-
-			return guestPermissions;
-		}
-
-		List<String> guestDefaultActions =
-			ResourceActionsUtil.getModelResourceGuestDefaultActions(className);
-
-		return guestDefaultActions.toArray(new String[0]);
 	}
 
 	protected long getPlidFromPortletId(

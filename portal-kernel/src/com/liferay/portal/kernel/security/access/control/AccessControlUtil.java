@@ -28,10 +28,6 @@ import java.util.Set;
  */
 public class AccessControlUtil {
 
-	public static AccessControl getAccessControl() {
-		return _accessControlSnapshot.get();
-	}
-
 	public static AccessControlContext getAccessControlContext() {
 		return _accessControlContext.get();
 	}

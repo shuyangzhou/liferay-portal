@@ -5,7 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.internal.exportimport.data.handler;
 
-import com.liferay.dynamic.data.mapping.internal.exportimport.staged.model.repository.DDMFormInstanceRecordStagedModelRepositoryUtil;
+import com.liferay.dynamic.data.mapping.exception.NoSuchFormInstanceRecordVersionException;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
@@ -15,8 +15,11 @@ import com.liferay.dynamic.data.mapping.io.DDMFormValuesSerializerSerializeRespo
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
+import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecordVersion;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
+import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordLocalService;
+import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
@@ -26,6 +29,9 @@ import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -33,6 +39,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.xml.Element;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -139,19 +146,16 @@ public class DDMFormInstanceRecordStagedModelDataHandler
 		if ((existingRecord == null) ||
 			!portletDataContext.isDataStrategyMirror()) {
 
-			importedRecord =
-				DDMFormInstanceRecordStagedModelRepositoryUtil.addStagedModel(
-					portletDataContext, importedRecord, ddmFormValues);
+			importedRecord = _addDDMFormInstanceRecord(
+				portletDataContext, importedRecord, ddmFormValues);
 		}
 		else {
 			importedRecord.setMvccVersion(existingRecord.getMvccVersion());
 			importedRecord.setFormInstanceRecordId(
 				existingRecord.getFormInstanceRecordId());
 
-			importedRecord =
-				DDMFormInstanceRecordStagedModelRepositoryUtil.
-					updateStagedModel(
-						portletDataContext, importedRecord, ddmFormValues);
+			importedRecord = _updateDDMFormInstanceRecord(
+				portletDataContext, importedRecord, ddmFormValues);
 		}
 
 		portletDataContext.importClassedModel(record, importedRecord);
@@ -193,6 +197,37 @@ public class DDMFormInstanceRecordStagedModelDataHandler
 
 			throw portletDataException;
 		}
+	}
+
+	private DDMFormInstanceRecord _addDDMFormInstanceRecord(
+			PortletDataContext portletDataContext,
+			DDMFormInstanceRecord ddmFormInstanceRecord,
+			DDMFormValues ddmFormValues)
+		throws Exception {
+
+		ServiceContext serviceContext = portletDataContext.createServiceContext(
+			ddmFormInstanceRecord);
+
+		serviceContext.setAttribute(
+			"ipAddress", ddmFormInstanceRecord.getIpAddress());
+		serviceContext.setAttribute("validateDDMFormValues", Boolean.FALSE);
+
+		if (portletDataContext.isDataStrategyMirror()) {
+			serviceContext.setUuid(ddmFormInstanceRecord.getUuid());
+		}
+
+		DDMFormInstanceRecord importedDDMFormInstanceRecord =
+			_ddmFormInstanceRecordLocalService.addFormInstanceRecord(
+				portletDataContext.getUserId(
+					ddmFormInstanceRecord.getUserUuid()),
+				ddmFormInstanceRecord.getGroupId(),
+				ddmFormInstanceRecord.getFormInstanceId(), ddmFormValues,
+				serviceContext);
+
+		_updateDDMFormInstanceRecordVersions(
+			importedDDMFormInstanceRecord, ddmFormInstanceRecord.getVersion());
+
+		return importedDDMFormInstanceRecord;
 	}
 
 	private void _exportDDMFormValues(
@@ -253,8 +288,81 @@ public class DDMFormInstanceRecordStagedModelDataHandler
 		return ddmFormValuesSerializerSerializeResponse.getContent();
 	}
 
+	private DDMFormInstanceRecord _updateDDMFormInstanceRecord(
+			PortletDataContext portletDataContext,
+			DDMFormInstanceRecord ddmFormInstanceRecord,
+			DDMFormValues ddmFormValues)
+		throws Exception {
+
+		ServiceContext serviceContext = portletDataContext.createServiceContext(
+			ddmFormInstanceRecord);
+
+		serviceContext.setAttribute("validateDDMFormValues", Boolean.FALSE);
+
+		DDMFormInstanceRecord importedDDMFormInstanceRecord =
+			_ddmFormInstanceRecordLocalService.updateFormInstanceRecord(
+				portletDataContext.getUserId(
+					ddmFormInstanceRecord.getUserUuid()),
+				ddmFormInstanceRecord.getFormInstanceRecordId(), false,
+				ddmFormValues, serviceContext);
+
+		_updateDDMFormInstanceRecordVersions(
+			importedDDMFormInstanceRecord, ddmFormInstanceRecord.getVersion());
+
+		return importedDDMFormInstanceRecord;
+	}
+
+	private void _updateDDMFormInstanceRecordVersions(
+			DDMFormInstanceRecord importedDDMFormInstanceRecord, String version)
+		throws Exception {
+
+		if (Objects.equals(
+				importedDDMFormInstanceRecord.getVersion(), version)) {
+
+			return;
+		}
+
+		try {
+			_ddmFormInstanceRecordVersionLocalService.
+				deleteDDMFormInstanceRecordVersion(
+					_ddmFormInstanceRecordVersionLocalService.
+						getFormInstanceRecordVersion(
+							importedDDMFormInstanceRecord.
+								getFormInstanceRecordId(),
+							version));
+		}
+		catch (NoSuchFormInstanceRecordVersionException
+					noSuchFormInstanceRecordVersionException) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchFormInstanceRecordVersionException);
+			}
+		}
+
+		DDMFormInstanceRecordVersion importedDDMFormInstanceRecordVersion =
+			importedDDMFormInstanceRecord.getFormInstanceRecordVersion();
+
+		importedDDMFormInstanceRecordVersion.setVersion(version);
+
+		_ddmFormInstanceRecordVersionLocalService.
+			updateDDMFormInstanceRecordVersion(
+				importedDDMFormInstanceRecordVersion);
+
+		importedDDMFormInstanceRecord.setVersion(version);
+
+		_ddmFormInstanceRecordLocalService.updateDDMFormInstanceRecord(
+			importedDDMFormInstanceRecord);
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		DDMFormInstanceRecordStagedModelDataHandler.class);
+
 	@Reference(service = DDMFormInstanceLocalService.class)
 	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;
+
+	@Reference
+	private DDMFormInstanceRecordLocalService
+		_ddmFormInstanceRecordLocalService;
 
 	@Reference(
 		service = StagedModelRepository.class,
@@ -262,6 +370,10 @@ public class DDMFormInstanceRecordStagedModelDataHandler
 	)
 	private StagedModelRepository<DDMFormInstanceRecord>
 		_ddmFormInstanceRecordStagedModelRepository;
+
+	@Reference
+	private DDMFormInstanceRecordVersionLocalService
+		_ddmFormInstanceRecordVersionLocalService;
 
 	@Reference(
 		service = ExportImportContentProcessor.class,

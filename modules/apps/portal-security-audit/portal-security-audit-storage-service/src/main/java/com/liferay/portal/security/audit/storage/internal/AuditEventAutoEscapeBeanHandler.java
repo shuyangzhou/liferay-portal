@@ -5,17 +5,20 @@
 
 package com.liferay.portal.security.audit.storage.internal;
 
-import com.liferay.portal.kernel.bean.AutoEscapeBeanHandler;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.security.audit.AuditEvent;
 
+import java.io.Serializable;
+
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
 /**
  * @author Tomas Polesovsky
  */
-public class AuditEventAutoEscapeBeanHandler extends AutoEscapeBeanHandler {
+public class AuditEventAutoEscapeBeanHandler
+	implements InvocationHandler, Serializable {
 
 	public static AuditEvent createProxy(
 		com.liferay.portal.security.audit.storage.model.AuditEvent
@@ -43,8 +46,6 @@ public class AuditEventAutoEscapeBeanHandler extends AutoEscapeBeanHandler {
 	public AuditEventAutoEscapeBeanHandler(
 		com.liferay.portal.security.audit.storage.model.AuditEvent
 			auditEventModel) {
-
-		super(auditEventModel);
 
 		_auditEventModel = auditEventModel;
 	}

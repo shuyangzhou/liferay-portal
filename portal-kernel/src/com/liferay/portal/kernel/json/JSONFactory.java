@@ -8,7 +8,6 @@ package com.liferay.portal.kernel.json;
 import com.liferay.portal.kernel.template.TemplateRestricted;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 import org.osgi.annotation.versioning.ProviderType;
@@ -47,12 +46,6 @@ public interface JSONFactory {
 	@TemplateRestricted
 	public JSONSerializer createJSONSerializer();
 
-	public JSONTransformer createJavaScriptNormalizerJSONTransformer(
-		List<String> javaScriptAttributes);
-
-	@TemplateRestricted
-	public Object deserialize(JSONObject jsonObject);
-
 	@TemplateRestricted
 	public Object deserialize(String json);
 
@@ -70,18 +63,10 @@ public interface JSONFactory {
 	public String looseSerialize(Object object);
 
 	@TemplateRestricted
-	public String looseSerialize(
-		Object object, JSONTransformer jsonTransformer, Class<?> clazz);
-
-	@TemplateRestricted
 	public String looseSerialize(Object object, String... includes);
 
 	@TemplateRestricted
 	public String looseSerializeDeep(Object object);
-
-	@TemplateRestricted
-	public String looseSerializeDeep(
-		Object object, JSONTransformer jsonTransformer, Class<?> clazz);
 
 	public JSONObject safeCreateJSONObject(String json);
 

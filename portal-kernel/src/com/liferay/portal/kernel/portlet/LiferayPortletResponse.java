@@ -28,12 +28,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface LiferayPortletResponse extends PortletResponse {
 
-	public void addDateHeader(String name, long date);
-
-	public void addHeader(String name, String value);
-
-	public void addIntHeader(String name, int value);
-
 	public <T extends PortletURL & ActionURL> T createActionURL();
 
 	public ActionURL createActionURL(MimeResponse.Copy copy);
@@ -87,11 +81,7 @@ public interface LiferayPortletResponse extends PortletResponse {
 
 	public Map<String, String[]> getProperties();
 
-	public void setDateHeader(String name, long date);
-
 	public void setHeader(String name, String value);
-
-	public void setIntHeader(String name, int value);
 
 	public void setURLEncoder(URLEncoder urlEncoder);
 

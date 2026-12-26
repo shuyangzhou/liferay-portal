@@ -10,16 +10,8 @@ package com.liferay.portal.kernel.increment;
  */
 public interface Increment<T> {
 
-	public void decrease(T delta);
-
-	public Increment<T> decreaseForNew(T delta);
-
 	public T getValue();
 
-	public void increase(T delta);
-
 	public Increment<T> increaseForNew(T delta);
-
-	public void setValue(T value);
 
 }

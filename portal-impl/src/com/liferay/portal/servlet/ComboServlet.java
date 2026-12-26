@@ -344,24 +344,6 @@ public class ComboServlet extends HttpServlet {
 		ServletResponseUtil.write(httpServletResponse, bytesArray);
 	}
 
-	protected byte[] getResourceContent(
-			RequestDispatcher requestDispatcher,
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, String modulePath,
-			String minifierType)
-		throws Exception {
-
-		FileContentBag fileContentBag = _getFileContentBag(
-			requestDispatcher, httpServletRequest, httpServletResponse,
-			modulePath, minifierType);
-
-		if (fileContentBag == null) {
-			return null;
-		}
-
-		return fileContentBag._fileContent;
-	}
-
 	protected RequestDispatcher getResourceRequestDispatcher(
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse, String modulePath) {

@@ -10,13 +10,6 @@ package com.liferay.portal.kernel.log;
  */
 public class LogSanitizerException extends Exception {
 
-	public LogSanitizerException() {
-	}
-
-	public LogSanitizerException(String message) {
-		super(message);
-	}
-
 	public LogSanitizerException(
 		String message, StackTraceElement[] stackTraceElements,
 		Throwable throwable) {
@@ -24,14 +17,6 @@ public class LogSanitizerException extends Exception {
 		super(message, throwable);
 
 		setStackTrace(stackTraceElements);
-	}
-
-	public LogSanitizerException(String message, Throwable throwable) {
-		super(message, throwable);
-	}
-
-	public LogSanitizerException(Throwable throwable) {
-		super(throwable);
 	}
 
 	@Override

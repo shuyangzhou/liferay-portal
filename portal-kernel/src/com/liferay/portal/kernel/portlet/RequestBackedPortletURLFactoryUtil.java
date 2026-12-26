@@ -104,16 +104,6 @@ public class RequestBackedPortletURLFactoryUtil {
 		}
 
 		@Override
-		public PortletURL createControlPanelActionURL(
-			String portletId, Group group, long refererGroupId,
-			long refererPlid) {
-
-			return createControlPanelPortletURL(
-				portletId, group, refererGroupId, refererPlid,
-				PortletRequest.ACTION_PHASE);
-		}
-
-		@Override
 		public PortletURL createControlPanelPortletURL(
 			String portletId, Group group, long refererGroupId,
 			long refererPlid, String lifecycle) {
@@ -148,16 +138,6 @@ public class RequestBackedPortletURLFactoryUtil {
 			return createControlPanelPortletURL(
 				portletId, group, refererGroupId, refererPlid,
 				PortletRequest.RENDER_PHASE);
-		}
-
-		@Override
-		public PortletURL createControlPanelResourceURL(
-			String portletId, Group group, long refererGroupId,
-			long refererPlid) {
-
-			return createControlPanelPortletURL(
-				portletId, group, refererGroupId, refererPlid,
-				PortletRequest.RESOURCE_PHASE);
 		}
 
 		@Override
@@ -200,16 +180,6 @@ public class RequestBackedPortletURLFactoryUtil {
 		}
 
 		@Override
-		public PortletURL createControlPanelActionURL(
-			String portletId, Group group, long refererGroupId,
-			long refererPlid) {
-
-			return createControlPanelPortletURL(
-				portletId, group, refererGroupId, refererPlid,
-				PortletRequest.ACTION_PHASE);
-		}
-
-		@Override
 		public PortletURL createControlPanelPortletURL(
 			String portletId, Group group, long refererGroupId,
 			long refererPlid, String lifecycle) {
@@ -244,16 +214,6 @@ public class RequestBackedPortletURLFactoryUtil {
 			return createControlPanelPortletURL(
 				portletId, group, refererGroupId, refererPlid,
 				PortletRequest.RENDER_PHASE);
-		}
-
-		@Override
-		public PortletURL createControlPanelResourceURL(
-			String portletId, Group group, long refererGroupId,
-			long refererPlid) {
-
-			return createControlPanelPortletURL(
-				portletId, group, refererGroupId, refererPlid,
-				PortletRequest.RESOURCE_PHASE);
 		}
 
 		@Override

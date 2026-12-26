@@ -28,17 +28,6 @@ public class JournalArticlePermission {
 			permissionChecker, article, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long classPK, String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<JournalArticle> modelResourcePermission =
-			_journalArticleModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, classPK, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<JournalArticle>>
 		_journalArticleModelResourcePermissionSnapshot = new Snapshot<>(
 			JournalArticlePermission.class,

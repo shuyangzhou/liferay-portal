@@ -22,8 +22,6 @@ public interface LiferayRenderResponse
 
 	public boolean getUseDefaultTemplate();
 
-	public void setResourceName(String resourceName);
-
 	public void setUseDefaultTemplate(Boolean useDefaultTemplate);
 
 }

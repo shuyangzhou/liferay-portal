@@ -6,6 +6,7 @@
 package com.liferay.portal.kernel.portlet;
 
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.filter.RenderRequestWrapper;
@@ -25,35 +26,16 @@ import java.util.Set;
  */
 public class DynamicRenderRequest extends RenderRequestWrapper {
 
-	public DynamicRenderRequest(RenderRequest renderRequest) {
-		this(renderRequest, null, true);
-	}
-
-	public DynamicRenderRequest(RenderRequest renderRequest, boolean inherit) {
-		this(renderRequest, null, inherit);
-	}
-
 	public DynamicRenderRequest(
 		RenderRequest renderRequest, Map<String, String[]> params) {
 
-		this(renderRequest, params, true);
-	}
-
-	public DynamicRenderRequest(
-		RenderRequest renderRequest, Map<String, String[]> params,
-		boolean inherit) {
-
 		super(renderRequest);
-
-		_inherit = inherit;
-
-		_params = new HashMap<>();
 
 		if (params != null) {
 			_params.putAll(params);
 		}
 
-		if (_inherit && (renderRequest instanceof DynamicRenderRequest)) {
+		if (renderRequest instanceof DynamicRenderRequest) {
 			DynamicRenderRequest dynamicRenderRequest =
 				(DynamicRenderRequest)renderRequest;
 
@@ -87,7 +69,7 @@ public class DynamicRenderRequest extends RenderRequestWrapper {
 	public String getParameter(String name) {
 		String[] values = _params.get(name);
 
-		if (_inherit && (values == null)) {
+		if (values == null) {
 			return super.getParameter(name);
 		}
 
@@ -100,27 +82,20 @@ public class DynamicRenderRequest extends RenderRequestWrapper {
 
 	@Override
 	public Map<String, String[]> getParameterMap() {
-		Map<String, String[]> map = new HashMap<>();
-
-		if (_inherit) {
-			map.putAll(super.getParameterMap());
-		}
-
-		map.putAll(_params);
-
-		return map;
+		return HashMapBuilder.putAll(
+			super.getParameterMap()
+		).putAll(
+			_params
+		).build();
 	}
 
 	@Override
 	public Enumeration<String> getParameterNames() {
 		Set<String> names = new LinkedHashSet<>();
+		Enumeration<String> enumeration = super.getParameterNames();
 
-		if (_inherit) {
-			Enumeration<String> enumeration = super.getParameterNames();
-
-			while (enumeration.hasMoreElements()) {
-				names.add(enumeration.nextElement());
-			}
+		while (enumeration.hasMoreElements()) {
+			names.add(enumeration.nextElement());
 		}
 
 		names.addAll(_params.keySet());
@@ -132,22 +107,13 @@ public class DynamicRenderRequest extends RenderRequestWrapper {
 	public String[] getParameterValues(String name) {
 		String[] values = _params.get(name);
 
-		if (_inherit && (values == null)) {
+		if (values == null) {
 			return super.getParameterValues(name);
 		}
 
 		return values;
 	}
 
-	public void setParameter(String name, String value) {
-		_params.put(name, new String[] {value});
-	}
-
-	public void setParameterValues(String name, String[] values) {
-		_params.put(name, values);
-	}
-
-	private final boolean _inherit;
-	private final Map<String, String[]> _params;
+	private final Map<String, String[]> _params = new HashMap<>();
 
 }

@@ -22,10 +22,6 @@ public class ClassLoaderResourceManager implements ResourceManager {
 		}
 	}
 
-	public ClassLoader getClassLoader() {
-		return _classLoader;
-	}
-
 	@Override
 	public ResourceRetriever getResourceRetriever(String location) {
 		return new ClassLoaderResourceRetriever(_classLoader, location);

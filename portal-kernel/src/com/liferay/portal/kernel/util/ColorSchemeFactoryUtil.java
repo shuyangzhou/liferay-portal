@@ -127,11 +127,6 @@ public class ColorSchemeFactoryUtil {
 		}
 
 		@Override
-		public boolean getDefaultCs() {
-			return _defaultCs;
-		}
-
-		@Override
 		public String getName() {
 			if (Validator.isNull(_name)) {
 				return _colorSchemeId;

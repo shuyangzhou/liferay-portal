@@ -5,8 +5,6 @@
 
 package com.liferay.commerce.inventory.web.internal.model;
 
-import com.liferay.portal.kernel.util.BigDecimalUtil;
-
 import java.math.BigDecimal;
 
 /**
@@ -27,14 +25,7 @@ public class Warehouse {
 		_reserved = reserved;
 		_quantity = quantity;
 
-		if (BigDecimalUtil.gt(quantity, BigDecimal.ZERO) &&
-			BigDecimalUtil.gte(reserved, BigDecimal.ZERO)) {
-
-			_available = quantity.subtract(reserved);
-		}
-		else {
-			_available = BigDecimal.ZERO;
-		}
+		_available = quantity.subtract(reserved);
 	}
 
 	public BigDecimal getAvailable() {

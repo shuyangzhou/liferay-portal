@@ -14,16 +14,6 @@ public interface SQLQuery extends Query {
 
 	public SQLQuery addScalar(String columnAlias, Type type);
 
-	public SQLQuery addSynchronizedEntityClass(Class<?> entityClass);
-
-	public SQLQuery addSynchronizedEntityClasses(Class<?>... entityClasses);
-
-	public SQLQuery addSynchronizedEntityName(String entityName);
-
-	public SQLQuery addSynchronizedEntityNames(String... entityNames);
-
-	public SQLQuery addSynchronizedQuerySpace(String querySpace);
-
 	public SQLQuery addSynchronizedQuerySpaces(String... querySpaces);
 
 }

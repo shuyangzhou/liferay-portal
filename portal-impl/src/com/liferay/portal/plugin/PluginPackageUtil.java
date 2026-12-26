@@ -335,12 +335,6 @@ public class PluginPackageUtil {
 					GetterUtil.getBoolean(osiApproved.getText()));
 			}
 
-			Attribute url = licenseElement.attribute("url");
-
-			if (url != null) {
-				license.setUrl(url.getText());
-			}
-
 			licenses.add(license);
 		}
 

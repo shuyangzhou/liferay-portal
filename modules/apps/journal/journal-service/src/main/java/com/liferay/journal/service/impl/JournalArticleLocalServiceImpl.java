@@ -175,7 +175,6 @@ import com.liferay.portal.kernel.template.TemplateVariableDefinition;
 import com.liferay.portal.kernel.template.TemplateVariableGroup;
 import com.liferay.portal.kernel.templateparser.TransformerListener;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
@@ -452,11 +451,11 @@ public class JournalArticleLocalServiceImpl
 
 		if (validate) {
 			validate(
-				externalReferenceCode, user.getCompanyId(), groupId,
-				classNameId, articleId, autoArticleId, version, titleMap,
-				content, ddmStructure.getStructureId(), ddmTemplateKey,
-				displayDate, expirationDate, smallImage, smallImageURL,
-				smallImageFile, smallImageBytes, serviceContext);
+				externalReferenceCode, groupId, classNameId, articleId,
+				autoArticleId, version, titleMap, content,
+				ddmStructure.getStructureId(), ddmTemplateKey, displayDate,
+				expirationDate, smallImage, smallImageURL, smallImageFile,
+				smallImageBytes);
 
 			try {
 				validateReferences(
@@ -755,11 +754,10 @@ public class JournalArticleLocalServiceImpl
 			ddmStructureId);
 
 		validate(
-			externalReferenceCode, user.getCompanyId(), groupId, classNameId,
-			articleId, true, 0, titleMap, content,
-			ddmStructure.getStructureId(), ddmTemplateKey, displayDate,
-			expirationDate, smallImage, smallImageURL, smallImageFile,
-			smallImageBytes, serviceContext);
+			externalReferenceCode, groupId, classNameId, articleId, true, 0,
+			titleMap, content, ddmStructure.getStructureId(), ddmTemplateKey,
+			displayDate, expirationDate, smallImage, smallImageURL,
+			smallImageFile, smallImageBytes);
 
 		serviceContext.setAttribute("articleId", articleId);
 
@@ -4271,10 +4269,10 @@ public class JournalArticleLocalServiceImpl
 
 		if (validate) {
 			validate(
-				user.getCompanyId(), groupId, latestArticle.getClassNameId(),
-				titleMap, content, latestArticle.getDDMStructureId(),
-				ddmTemplateKey, displayDate, expirationDate, smallImage,
-				smallImageURL, smallImageFile, smallImageBytes, serviceContext);
+				groupId, latestArticle.getClassNameId(), titleMap, content,
+				latestArticle.getDDMStructureId(), ddmTemplateKey, displayDate,
+				expirationDate, smallImage, smallImageURL, smallImageFile,
+				smallImageBytes);
 
 			try {
 				validateReferences(
@@ -4762,10 +4760,10 @@ public class JournalArticleLocalServiceImpl
 			descriptionMap);
 
 		validate(
-			user.getCompanyId(), groupId, article.getClassNameId(), titleMap,
-			content, article.getDDMStructureId(), ddmTemplateKey, displayDate,
+			groupId, article.getClassNameId(), titleMap, content,
+			article.getDDMStructureId(), ddmTemplateKey, displayDate,
 			expirationDate, smallImage, smallImageURL, smallImageFile,
-			smallImageBytes, serviceContext);
+			smallImageBytes);
 
 		_updateArticleLocalizedFields(
 			article.getCompanyId(), article.getId(), titleMap, descriptionMap);
@@ -5377,7 +5375,8 @@ public class JournalArticleLocalServiceImpl
 			"(jakarta.portlet.name=" + JournalPortletKeys.JOURNAL + ")");
 	}
 
-	protected String addImageFileEntries(JournalArticle article, String value)
+	protected String addImageFileEntries(
+			JournalArticle article, Set<Long> tempFileEntryIds, String value)
 		throws PortalException {
 
 		if (ExportImportThreadLocal.isImportInProcess()) {
@@ -5392,74 +5391,44 @@ public class JournalArticleLocalServiceImpl
 			return value;
 		}
 
-		FileEntry tempFileEntry = null;
+		if (fileEntry.isRepositoryCapabilityProvided(
+				TemporaryFileEntriesCapability.class)) {
 
-		try {
-			boolean tempFile = fileEntry.isRepositoryCapabilityProvided(
-				TemporaryFileEntriesCapability.class);
+			FileEntry tempFileEntry = fileEntry;
+			Folder folder = article.addImagesFolder();
 
-			if (tempFile) {
-				tempFileEntry = fileEntry;
+			fileEntry =
+				_portletFileRepository.
+					fetchPortletFileEntryByExternalReferenceCode(
+						tempFileEntry.getUuid(), folder.getGroupId());
 
-				Folder folder = article.addImagesFolder();
+			if (fileEntry == null) {
+				String fileEntryName = DLUtil.getUniqueFileName(
+					folder.getGroupId(), folder.getFolderId(),
+					tempFileEntry.getFileName(), false);
 
-				FileEntry portletFileEntry =
-					_portletFileRepository.
-						fetchPortletFileEntryByExternalReferenceCode(
-							tempFileEntry.getUuid(), folder.getGroupId());
+				// See LPD-52357
 
-				if (portletFileEntry == null) {
-					String fileEntryName = DLUtil.getUniqueFileName(
-						folder.getGroupId(), folder.getFolderId(),
-						tempFileEntry.getFileName(), false);
-
-					// See LPD-52357
-
-					fileEntry = _portletFileRepository.addPortletFileEntry(
-						tempFileEntry.getUuid(), folder.getGroupId(),
-						tempFileEntry.getUserId(),
-						JournalArticle.class.getName(),
-						article.getResourcePrimKey(),
-						JournalConstants.SERVICE_NAME, folder.getFolderId(),
-						tempFileEntry.getContentStream(), fileEntryName,
-						tempFileEntry.getMimeType(), false);
-				}
-				else {
-					fileEntry = portletFileEntry;
-				}
+				fileEntry = _portletFileRepository.addPortletFileEntry(
+					tempFileEntry.getUuid(), folder.getGroupId(),
+					tempFileEntry.getUserId(), JournalArticle.class.getName(),
+					article.getResourcePrimKey(), JournalConstants.SERVICE_NAME,
+					folder.getFolderId(), tempFileEntry.getContentStream(),
+					fileEntryName, tempFileEntry.getMimeType(), false);
 			}
 
-			String previewURL = _dlURLHelper.getPreviewURL(
-				fileEntry, fileEntry.getFileVersion(), null, StringPool.BLANK,
-				false, true);
-
-			return _toJSON(
-				valueJSONObject.getString("alt"), article, fileEntry,
-				valueJSONObject.getString("height"),
-				valueJSONObject.getString("type"), previewURL,
-				valueJSONObject.getString("width"));
+			tempFileEntryIds.add(tempFileEntry.getFileEntryId());
 		}
-		finally {
-			FileEntry finalTempFileEntry = tempFileEntry;
 
-			TransactionCallbackUtil.registerCommitCallback(
-				() -> {
-					if (finalTempFileEntry != null) {
-						FileEntry persistedFileEntry =
-							_portletFileRepository.fetchPortletFileEntry(
-								finalTempFileEntry.getGroupId(),
-								finalTempFileEntry.getFolderId(),
-								finalTempFileEntry.getFileName());
+		String previewURL = _dlURLHelper.getPreviewURL(
+			fileEntry, fileEntry.getFileVersion(), null, StringPool.BLANK,
+			false, true);
 
-						if (persistedFileEntry != null) {
-							TempFileEntryUtil.deleteTempFileEntry(
-								finalTempFileEntry.getFileEntryId());
-						}
-					}
-
-					return null;
-				});
-		}
+		return _toJSON(
+			valueJSONObject.getString("alt"), article, fileEntry,
+			valueJSONObject.getString("height"),
+			valueJSONObject.getString("type"), previewURL,
+			valueJSONObject.getString("width"));
 	}
 
 	protected String buildArticleURL(
@@ -5807,7 +5776,8 @@ public class JournalArticleLocalServiceImpl
 
 	protected void format(
 			User user, long groupId, JournalArticle article,
-			List<DDMFormFieldValue> ddmFormFieldValues)
+			List<DDMFormFieldValue> ddmFormFieldValues,
+			Set<Long> tempFileEntryIds)
 		throws PortalException {
 
 		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
@@ -5816,7 +5786,8 @@ public class JournalArticleLocalServiceImpl
 
 				format(
 					user, groupId, article,
-					ddmFormFieldValue.getNestedDDMFormFieldValues());
+					ddmFormFieldValue.getNestedDDMFormFieldValues(),
+					tempFileEntryIds);
 			}
 
 			if (Objects.equals(
@@ -5855,7 +5826,8 @@ public class JournalArticleLocalServiceImpl
 							ddmFormFieldValue.getType(),
 							DDMFormFieldTypeConstants.IMAGE)) {
 
-					content = addImageFileEntries(article, content);
+					content = addImageFileEntries(
+						article, tempFileEntryIds, content);
 				}
 				else if (Objects.equals(
 							ddmFormFieldValue.getType(),
@@ -6277,7 +6249,7 @@ public class JournalArticleLocalServiceImpl
 			}
 		}
 
-		DDMStructure ddmStructure = ddmStructureLocalService.fetchStructure(
+		DDMStructure ddmStructure = _ddmStructureLocalService.fetchStructure(
 			article.getDDMStructureId());
 
 		if (ddmStructure != null) {
@@ -6589,7 +6561,15 @@ public class JournalArticleLocalServiceImpl
 			ddmStructure,
 			_journalConverter.getDDMFields(ddmStructure, content));
 
-		format(user, groupId, article, ddmFormValues.getDDMFormFieldValues());
+		Set<Long> tempFileEntryIds = new HashSet<>();
+
+		format(
+			user, groupId, article, ddmFormValues.getDDMFormFieldValues(),
+			tempFileEntryIds);
+
+		for (long tempFileEntryId : tempFileEntryIds) {
+			TempFileEntryUtil.deleteTempFileEntry(tempFileEntryId);
+		}
 
 		updateDDMFields(article, content, ddmFormValues);
 
@@ -6601,7 +6581,7 @@ public class JournalArticleLocalServiceImpl
 			boolean incrementVersion)
 		throws PortalException {
 
-		DDMStructure ddmStructure = ddmStructureLocalService.getStructure(
+		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
 			ddmStructureId);
 
 		DDMTemplate ddmTemplate = ddmTemplateLocalService.fetchTemplate(
@@ -6783,17 +6763,16 @@ public class JournalArticleLocalServiceImpl
 	}
 
 	protected void validate(
-			long companyId, long groupId, long classNameId,
-			Map<Locale, String> titleMap, String content, long ddmStructureId,
-			String ddmTemplateKey, Date displayDate, Date expirationDate,
-			boolean smallImage, String smallImageURL, File smallImageFile,
-			byte[] smallImageBytes, ServiceContext serviceContext)
+			long groupId, long classNameId, Map<Locale, String> titleMap,
+			String content, long ddmStructureId, String ddmTemplateKey,
+			Date displayDate, Date expirationDate, boolean smallImage,
+			String smallImageURL, File smallImageFile, byte[] smallImageBytes)
 		throws PortalException {
 
 		_getModelValidator().validate(
-			companyId, groupId, classNameId, titleMap, content, ddmStructureId,
+			groupId, classNameId, titleMap, content, ddmStructureId,
 			ddmTemplateKey, displayDate, expirationDate, smallImage,
-			smallImageURL, smallImageFile, smallImageBytes, serviceContext);
+			smallImageURL, smallImageFile, smallImageBytes);
 	}
 
 	protected void validate(String articleId) throws PortalException {
@@ -6801,20 +6780,19 @@ public class JournalArticleLocalServiceImpl
 	}
 
 	protected void validate(
-			String externalReferenceCode, long companyId, long groupId,
-			long classNameId, String articleId, boolean autoArticleId,
-			double version, Map<Locale, String> titleMap, String content,
-			long ddmStructureId, String ddmTemplateKey, Date displayDate,
-			Date expirationDate, boolean smallImage, String smallImageURL,
-			File smallImageFile, byte[] smallImageBytes,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, long classNameId,
+			String articleId, boolean autoArticleId, double version,
+			Map<Locale, String> titleMap, String content, long ddmStructureId,
+			String ddmTemplateKey, Date displayDate, Date expirationDate,
+			boolean smallImage, String smallImageURL, File smallImageFile,
+			byte[] smallImageBytes)
 		throws PortalException {
 
 		_getModelValidator().validate(
-			externalReferenceCode, companyId, groupId, classNameId, articleId,
+			externalReferenceCode, groupId, classNameId, articleId,
 			autoArticleId, version, titleMap, content, ddmStructureId,
 			ddmTemplateKey, displayDate, expirationDate, smallImage,
-			smallImageURL, smallImageFile, smallImageBytes, serviceContext);
+			smallImageURL, smallImageFile, smallImageBytes);
 	}
 
 	protected void validateContent(String content) throws PortalException {
@@ -6850,9 +6828,6 @@ public class JournalArticleLocalServiceImpl
 
 	@Reference
 	protected DDMStructureLinkLocalService ddmStructureLinkLocalService;
-
-	@Reference
-	protected DDMStructureLocalService ddmStructureLocalService;
 
 	@Reference
 	protected DDMTemplateLinkLocalService ddmTemplateLinkLocalService;
@@ -7332,7 +7307,7 @@ public class JournalArticleLocalServiceImpl
 	private void _deleteDDMStructurePredefinedValues(long ddmStructureId)
 		throws PortalException {
 
-		DDMStructure ddmStructure = ddmStructureLocalService.fetchStructure(
+		DDMStructure ddmStructure = _ddmStructureLocalService.fetchStructure(
 			ddmStructureId);
 
 		if (ddmStructure == null) {
@@ -7351,7 +7326,7 @@ public class JournalArticleLocalServiceImpl
 		try {
 			serviceContext.setIndexingEnabled(false);
 
-			ddmStructureLocalService.updateStructure(
+			_ddmStructureLocalService.updateStructure(
 				serviceContext.getUserId(), ddmStructure.getStructureId(),
 				ddmForm, ddmStructure.getDDMFormLayout(), serviceContext);
 		}

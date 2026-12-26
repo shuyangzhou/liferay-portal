@@ -43,7 +43,6 @@ import org.osgi.service.component.annotations.Reference;
 		"com.liferay.portlet.use-default-template=true",
 		"jakarta.portlet.display-name=Import",
 		"jakarta.portlet.expiration-cache=0",
-		"jakarta.portlet.init-param.mvc-action-command-package-prefix=com.liferay.exportimport.web.portlet.action",
 		"jakarta.portlet.init-param.mvc-command-names-default-views=/export_import/view_import_layouts",
 		"jakarta.portlet.init-param.template-path=/META-INF/resources/",
 		"jakarta.portlet.init-param.view-template=/import/view_import_layouts.jsp",

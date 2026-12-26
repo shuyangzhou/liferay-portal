@@ -8,7 +8,6 @@ package com.liferay.portlet.asset.service.permission;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
-import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -30,15 +29,6 @@ public class AssetEntryPermission {
 				PortalUtil.getClassName(entry.getClassNameId()),
 				entry.getClassPK(), actionId);
 		}
-	}
-
-	public static void check(
-			PermissionChecker permissionChecker, long entryId, String actionId)
-		throws PortalException {
-
-		check(
-			permissionChecker, AssetEntryLocalServiceUtil.getEntry(entryId),
-			actionId);
 	}
 
 	public static void check(
@@ -72,15 +62,6 @@ public class AssetEntryPermission {
 				permissionChecker, className, entry.getClassPK(), exception,
 				actionId);
 		}
-	}
-
-	public static boolean contains(
-			PermissionChecker permissionChecker, long entryId, String actionId)
-		throws PortalException {
-
-		return contains(
-			permissionChecker, AssetEntryLocalServiceUtil.getEntry(entryId),
-			actionId);
 	}
 
 	public static boolean contains(

@@ -6,7 +6,6 @@
 package com.liferay.portal.kernel.dao.search;
 
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletRequest;
 
@@ -47,18 +46,6 @@ public class DisplayTerms {
 
 	public boolean isAndOperator() {
 		return andOperator;
-	}
-
-	public boolean isSearch() {
-		if (advancedSearch || Validator.isNotNull(keywords)) {
-			return true;
-		}
-
-		return false;
-	}
-
-	public void setAdvancedSearch(boolean advancedSearch) {
-		this.advancedSearch = advancedSearch;
 	}
 
 	protected boolean advancedSearch;

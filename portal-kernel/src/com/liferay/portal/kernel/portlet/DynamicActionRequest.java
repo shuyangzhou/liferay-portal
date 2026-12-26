@@ -6,6 +6,7 @@
 package com.liferay.portal.kernel.portlet;
 
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.filter.ActionRequestWrapper;
@@ -27,56 +28,15 @@ import java.util.Set;
 public class DynamicActionRequest extends ActionRequestWrapper {
 
 	public DynamicActionRequest(ActionRequest actionRequest) {
-		this(actionRequest, null, true);
-	}
-
-	public DynamicActionRequest(ActionRequest actionRequest, boolean inherit) {
-		this(actionRequest, null, inherit);
-	}
-
-	public DynamicActionRequest(
-		ActionRequest actionRequest, Map<String, String[]> params) {
-
-		this(actionRequest, params, true);
-	}
-
-	public DynamicActionRequest(
-		ActionRequest actionRequest, Map<String, String[]> params,
-		boolean inherit) {
-
 		super(actionRequest);
 
-		_inherit = inherit;
-
-		_params = new HashMap<>();
-
-		if (params != null) {
-			_params.putAll(params);
-		}
-
-		if (_inherit && (actionRequest instanceof DynamicActionRequest)) {
+		if (actionRequest instanceof DynamicActionRequest) {
 			DynamicActionRequest dynamicActionRequest =
 				(DynamicActionRequest)actionRequest;
 
 			setRequest(dynamicActionRequest.getRequest());
 
-			params = dynamicActionRequest.getDynamicParameterMap();
-
-			for (Map.Entry<String, String[]> entry : params.entrySet()) {
-				String name = entry.getKey();
-				String[] oldValues = entry.getValue();
-
-				String[] curValues = _params.get(name);
-
-				if (curValues == null) {
-					_params.put(name, oldValues);
-				}
-				else {
-					String[] newValues = ArrayUtil.append(oldValues, curValues);
-
-					_params.put(name, newValues);
-				}
-			}
+			_params.putAll(dynamicActionRequest.getDynamicParameterMap());
 		}
 	}
 
@@ -88,7 +48,7 @@ public class DynamicActionRequest extends ActionRequestWrapper {
 	public String getParameter(String name) {
 		String[] values = _params.get(name);
 
-		if (_inherit && (values == null)) {
+		if (values == null) {
 			return super.getParameter(name);
 		}
 
@@ -101,27 +61,20 @@ public class DynamicActionRequest extends ActionRequestWrapper {
 
 	@Override
 	public Map<String, String[]> getParameterMap() {
-		Map<String, String[]> map = new HashMap<>();
-
-		if (_inherit) {
-			map.putAll(super.getParameterMap());
-		}
-
-		map.putAll(_params);
-
-		return map;
+		return HashMapBuilder.putAll(
+			super.getParameterMap()
+		).putAll(
+			_params
+		).build();
 	}
 
 	@Override
 	public Enumeration<String> getParameterNames() {
 		Set<String> names = new LinkedHashSet<>();
+		Enumeration<String> enumeration = super.getParameterNames();
 
-		if (_inherit) {
-			Enumeration<String> enumeration = super.getParameterNames();
-
-			while (enumeration.hasMoreElements()) {
-				names.add(enumeration.nextElement());
-			}
+		while (enumeration.hasMoreElements()) {
+			names.add(enumeration.nextElement());
 		}
 
 		names.addAll(_params.keySet());
@@ -133,7 +86,7 @@ public class DynamicActionRequest extends ActionRequestWrapper {
 	public String[] getParameterValues(String name) {
 		String[] values = _params.get(name);
 
-		if (_inherit && (values == null)) {
+		if (values == null) {
 			return super.getParameterValues(name);
 		}
 
@@ -144,11 +97,6 @@ public class DynamicActionRequest extends ActionRequestWrapper {
 		_params.put(name, new String[] {value});
 	}
 
-	public void setParameterValues(String name, String[] values) {
-		_params.put(name, values);
-	}
-
-	private final boolean _inherit;
-	private final Map<String, String[]> _params;
+	private final Map<String, String[]> _params = new HashMap<>();
 
 }

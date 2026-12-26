@@ -29,11 +29,6 @@ public class SchedulerEntryImpl implements SchedulerEntry {
 	}
 
 	@Override
-	public String getDescription() {
-		return _description;
-	}
-
-	@Override
 	public String getEventListenerClass() {
 		return _eventListenerClass;
 	}

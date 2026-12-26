@@ -17,17 +17,19 @@ import java.util.Date;
  */
 public class KBObjectsModifiedDateComparator<T> extends OrderByComparator<T> {
 
-	public static final String ORDER_BY_ASC = "modifiedDate ASC, title ASC";
+	public static final String ORDER_BY_ASC =
+		"modifiedDate ASC, title ASC, modelId ASC";
 
-	public static final String ORDER_BY_DESC = "modifiedDate DESC, title ASC";
+	public static final String ORDER_BY_DESC =
+		"modifiedDate DESC, title ASC, modelId ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"modifiedDate", "title"};
 
 	public static final String ORDER_BY_MODEL_ASC =
-		"modelFolder DESC, modifiedDate ASC, title ASC";
+		"modelFolder DESC, modifiedDate ASC, title ASC, modelId ASC";
 
 	public static final String ORDER_BY_MODEL_DESC =
-		"modelFolder DESC, modifiedDate DESC, title ASC";
+		"modelFolder DESC, modifiedDate DESC, title ASC, modelId ASC";
 
 	public KBObjectsModifiedDateComparator() {
 		this(false, false);

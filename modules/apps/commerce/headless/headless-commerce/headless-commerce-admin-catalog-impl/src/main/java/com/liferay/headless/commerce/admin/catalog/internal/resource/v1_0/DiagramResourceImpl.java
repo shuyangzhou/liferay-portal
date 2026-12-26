@@ -104,7 +104,7 @@ public class DiagramResourceImpl extends BaseDiagramResourceImpl {
 		cpDefinition = ProductUtil.fetchCPDefinitionByCProductId(
 			cpDefinition.getCProductId(), _cpDefinitionService);
 
-		DiagramUtil.updateCSDiagramSetting(
+		csDiagramSetting = DiagramUtil.updateCSDiagramSetting(
 			contextCompany.getCompanyId(), _cpAttachmentFileEntryService,
 			_cpDefinitionOptionRelService, _cpDefinitionOptionValueRelService,
 			_cpOptionService, csDiagramSetting, _csDiagramSettingService,
@@ -112,7 +112,7 @@ public class DiagramResourceImpl extends BaseDiagramResourceImpl {
 			contextAcceptLanguage.getPreferredLocale(), _serviceContextHelper,
 			_uniqueFileNameProvider);
 
-		return _toDiagram(diagramId);
+		return _toDiagram(csDiagramSetting.getCSDiagramSettingId());
 	}
 
 	@Override

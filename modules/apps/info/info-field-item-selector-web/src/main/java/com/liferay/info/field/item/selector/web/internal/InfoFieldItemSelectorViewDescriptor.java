@@ -124,20 +124,12 @@ public class InfoFieldItemSelectorViewDescriptor
 			Map<InfoField<?>, InfoFieldSet> infoFieldMap = _getInfoFieldMap();
 
 			for (ResultRow resultRow : resultRows) {
-				InfoField<?> infoField = (InfoField<?>)resultRow.getObject();
-
-				InfoFieldSet infoFieldSet = infoFieldMap.get(infoField);
-
-				List<ResultRow> infoFieldSetResultRows = resultRowsMap.get(
-					infoFieldSet);
-
-				if (infoFieldSetResultRows == null) {
-					infoFieldSetResultRows = new ArrayList<>();
-				}
+				List<ResultRow> infoFieldSetResultRows =
+					resultRowsMap.computeIfAbsent(
+						infoFieldMap.get(resultRow.getObject()),
+						infoFieldSet -> new ArrayList<>());
 
 				infoFieldSetResultRows.add(resultRow);
-
-				resultRowsMap.putIfAbsent(infoFieldSet, infoFieldSetResultRows);
 			}
 
 			return TransformUtil.transform(
@@ -159,20 +151,15 @@ public class InfoFieldItemSelectorViewDescriptor
 		SearchContainer<InfoField<?>> searchContainer = new SearchContainer<>(
 			portletRequest, _portletURL, null, "there-are-no-info-fields");
 
-		InfoItemFormProvider<?> infoItemFormProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFormProvider.class, _itemType);
+		InfoForm infoForm = _getInfoForm();
 
-		if (infoItemFormProvider == null) {
+		if (infoForm == null) {
 			return searchContainer;
 		}
 
 		searchContainer.setRowChecker(
 			new InfoFieldItemSelectorChecker(
 				_renderResponse, _getCheckedUniqueInfoFieldIds()));
-
-		InfoForm infoForm = infoItemFormProvider.getInfoForm(
-			_itemType, _themeDisplay.getScopeGroupId());
 
 		List<InfoField<?>> infoFields = ListUtil.filter(
 			infoForm.getAllInfoFields(), InfoField::isEditable);
@@ -289,25 +276,20 @@ public class InfoFieldItemSelectorViewDescriptor
 	}
 
 	private Map<InfoField<?>, InfoFieldSet> _getInfoFieldMap() {
-		InfoItemFormProvider<?> infoItemFormProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFormProvider.class, _itemType);
-
-		if (infoItemFormProvider == null) {
-			return Collections.emptyMap();
-		}
-
 		InfoForm infoForm = null;
 
 		try {
-			infoForm = infoItemFormProvider.getInfoForm(
-				StringPool.BLANK, _themeDisplay.getScopeGroupId());
+			infoForm = _getInfoForm();
 		}
 		catch (NoSuchFormVariationException noSuchFormVariationException) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(noSuchFormVariationException);
 			}
 
+			return Collections.emptyMap();
+		}
+
+		if (infoForm == null) {
 			return Collections.emptyMap();
 		}
 
@@ -339,6 +321,25 @@ public class InfoFieldItemSelectorViewDescriptor
 		return infoFieldsMap;
 	}
 
+	private InfoForm _getInfoForm() throws NoSuchFormVariationException {
+		if (_infoForm != null) {
+			return _infoForm;
+		}
+
+		InfoItemFormProvider<?> infoItemFormProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFormProvider.class, _itemType);
+
+		if (infoItemFormProvider == null) {
+			return null;
+		}
+
+		_infoForm = infoItemFormProvider.getInfoForm(
+			StringPool.BLANK, _themeDisplay.getScopeGroupId());
+
+		return _infoForm;
+	}
+
 	private static final InfoFieldSet _DEFAULT_INFO_FIELD_SET =
 		InfoFieldSet.builder(
 		).labelInfoLocalizedValue(
@@ -354,6 +355,7 @@ public class InfoFieldItemSelectorViewDescriptor
 	private final FragmentEntryConfigurationParser
 		_fragmentEntryConfigurationParser;
 	private final HttpServletRequest _httpServletRequest;
+	private InfoForm _infoForm;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final String _itemType;
 	private final PortletURL _portletURL;

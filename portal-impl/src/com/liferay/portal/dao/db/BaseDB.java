@@ -639,27 +639,12 @@ public abstract class BaseDB implements DB {
 	}
 
 	@Override
-	public boolean isSupportsAlterColumnName() {
-		return true;
-	}
-
-	@Override
-	public boolean isSupportsAlterColumnType() {
-		return true;
-	}
-
-	@Override
 	public boolean isSupportsDBPartition() {
 		return false;
 	}
 
 	@Override
 	public boolean isSupportsInlineDistinct() {
-		return true;
-	}
-
-	@Override
-	public boolean isSupportsQueryingAfterException() {
 		return true;
 	}
 
@@ -671,11 +656,6 @@ public abstract class BaseDB implements DB {
 	@Override
 	public boolean isSupportsStringCaseSensitiveQuery() {
 		return _supportsStringCaseSensitiveQuery;
-	}
-
-	@Override
-	public boolean isSupportsUpdateWithInnerJoin() {
-		return true;
 	}
 
 	@Override

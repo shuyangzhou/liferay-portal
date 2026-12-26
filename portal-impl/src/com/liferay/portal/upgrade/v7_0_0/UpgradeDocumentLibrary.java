@@ -343,11 +343,6 @@ public class UpgradeDocumentLibrary extends UpgradeProcess {
 		}
 	}
 
-	protected void updateFileVersionFileName(
-			long fileVersionId, String fileName)
-		throws Exception {
-	}
-
 	protected void updateFileVersionFileNames() throws Exception {
 		try (LoggingTimer loggingTimer = new LoggingTimer()) {
 			alterTableAddColumn(

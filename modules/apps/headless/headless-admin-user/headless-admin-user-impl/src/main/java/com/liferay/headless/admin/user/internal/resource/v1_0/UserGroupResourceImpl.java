@@ -182,13 +182,8 @@ public class UserGroupResourceImpl
 			search, pagination,
 			queryConfig -> {
 			},
-			searchContext -> {
-				searchContext.setCompanyId(contextCompany.getCompanyId());
-
-				if (Validator.isNotNull(search)) {
-					searchContext.setKeywords(search);
-				}
-			},
+			searchContext -> searchContext.setCompanyId(
+				contextCompany.getCompanyId()),
 			sorts,
 			document -> _toUserGroup(
 				_userGroupService.getUserGroup(
@@ -311,7 +306,7 @@ public class UserGroupResourceImpl
 			_updateNestedResources(userGroup, serviceBuilderUserGroup));
 	}
 
-	private com.liferay.portal.kernel.model.UserGroup _addGroupRole(
+	private void _addGroupRole(
 			com.liferay.portal.kernel.model.UserGroup serviceBuilderUserGroup,
 			RoleBrief roleBrief)
 		throws Exception {
@@ -319,7 +314,7 @@ public class UserGroupResourceImpl
 		String externalReferenceCode = roleBrief.getExternalReferenceCode();
 
 		if (Validator.isNull(externalReferenceCode)) {
-			return serviceBuilderUserGroup;
+			return;
 		}
 
 		Role role = _roleService.getOrAddEmptyRole(
@@ -330,8 +325,6 @@ public class UserGroupResourceImpl
 		_groupService.addRoleGroups(
 			role.getRoleId(),
 			new long[] {serviceBuilderUserGroup.getGroupId()});
-
-		return serviceBuilderUserGroup;
 	}
 
 	private DTOConverterContext _getDTOConverterContext(long userGroupId) {
@@ -414,8 +407,7 @@ public class UserGroupResourceImpl
 
 		if (ArrayUtil.isNotEmpty(roleBriefs)) {
 			for (RoleBrief roleBrief : roleBriefs) {
-				serviceBuilderUserGroup = _addGroupRole(
-					serviceBuilderUserGroup, roleBrief);
+				_addGroupRole(serviceBuilderUserGroup, roleBrief);
 			}
 		}
 

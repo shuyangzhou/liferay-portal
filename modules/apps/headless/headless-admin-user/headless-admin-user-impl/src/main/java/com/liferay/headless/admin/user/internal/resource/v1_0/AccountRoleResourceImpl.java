@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.search.filter.TermsFilter;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.util.DTOConverterUtil;
@@ -189,13 +188,8 @@ public class AccountRoleResourceImpl extends BaseAccountRoleResourceImpl {
 				keywords, pagination,
 				queryConfig -> {
 				},
-				searchContext -> {
-					searchContext.setCompanyId(contextCompany.getCompanyId());
-
-					if (Validator.isNotNull(keywords)) {
-						searchContext.setKeywords(keywords);
-					}
-				},
+				searchContext -> searchContext.setCompanyId(
+					contextCompany.getCompanyId()),
 				sorts,
 				document -> _toAccountRole(
 					_accountRoleLocalService.getAccountRole(

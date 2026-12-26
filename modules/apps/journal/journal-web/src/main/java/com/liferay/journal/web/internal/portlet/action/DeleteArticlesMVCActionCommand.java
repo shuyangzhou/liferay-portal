@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -93,8 +92,7 @@ public class DeleteArticlesMVCActionCommand extends BaseMVCActionCommand {
 				if (count == 1) {
 					JournalArticle article =
 						_journalArticleService.moveArticleToTrash(
-							themeDisplay.getScopeGroupId(),
-							HtmlUtil.unescape(originalArticleId));
+							themeDisplay.getScopeGroupId(), originalArticleId);
 
 					trashedModels.add(article);
 
@@ -102,8 +100,7 @@ public class DeleteArticlesMVCActionCommand extends BaseMVCActionCommand {
 				}
 			}
 
-			ActionUtil.deleteArticle(
-				actionRequest, HtmlUtil.unescape(deleteArticleId));
+			ActionUtil.deleteArticle(actionRequest, deleteArticleId);
 		}
 
 		if (_hasArticle(actionRequest)) {

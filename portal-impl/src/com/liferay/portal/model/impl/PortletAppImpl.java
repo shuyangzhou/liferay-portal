@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.model.PortletFilter;
 import com.liferay.portal.kernel.model.PortletURLListener;
 import com.liferay.portal.kernel.model.PublicRenderParameter;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.xml.QName;
 
 import jakarta.servlet.ServletContext;
 
@@ -77,14 +76,6 @@ public class PortletAppImpl implements PortletApp {
 	}
 
 	@Override
-	public void addPublicRenderParameter(String identifier, QName qName) {
-		PublicRenderParameter publicRenderParameter =
-			new PublicRenderParameterImpl(identifier, qName, this);
-
-		addPublicRenderParameter(publicRenderParameter);
-	}
-
-	@Override
 	public void addServletURLPatterns(Set<String> servletURLPatterns) {
 		_servletURLPatterns.addAll(servletURLPatterns);
 	}
@@ -122,11 +113,6 @@ public class PortletAppImpl implements PortletApp {
 	@Override
 	public Set<PortletFilter> getPortletFilters() {
 		return _portletFilters;
-	}
-
-	@Override
-	public PortletURLListener getPortletURLListener(String listenerClass) {
-		return _portletURLListenersMap.get(listenerClass);
 	}
 
 	@Override

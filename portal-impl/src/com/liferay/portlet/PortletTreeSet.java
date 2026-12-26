@@ -22,14 +22,6 @@ public class PortletTreeSet extends TreeSet<Portlet> {
 		addAll(collection);
 	}
 
-	public PortletTreeSet(Portlet... portlets) {
-		super(_portletIdComparator);
-
-		for (Portlet portlet : portlets) {
-			add(portlet);
-		}
-	}
-
 	private static final Comparator<Portlet> _portletIdComparator =
 		Comparator.comparing(Portlet::getPortletId);
 

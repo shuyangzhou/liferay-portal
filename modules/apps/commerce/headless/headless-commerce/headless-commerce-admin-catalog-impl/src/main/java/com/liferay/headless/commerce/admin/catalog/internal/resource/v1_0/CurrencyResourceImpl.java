@@ -97,7 +97,8 @@ public class CurrencyResourceImpl
 				contextCompany.getCompanyId()),
 			sorts,
 			document -> _toCurrency(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+				_commerceCurrencyService.getCommerceCurrency(
+					GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)))));
 	}
 
 	@Override
@@ -121,9 +122,7 @@ public class CurrencyResourceImpl
 					externalReferenceCode);
 		}
 
-		return _toCurrency(
-			_commerceCurrencyService.getCommerceCurrency(
-				commerceCurrency.getCommerceCurrencyId()));
+		return _toCurrency(commerceCurrency);
 	}
 
 	@Override
@@ -288,16 +287,7 @@ public class CurrencyResourceImpl
 					contextUser.getUserId())));
 	}
 
-	private Currency _toCurrency(CommerceCurrency commerceCurrency)
-		throws Exception {
-
-		return _toCurrency(commerceCurrency.getCommerceCurrencyId());
-	}
-
-	private Currency _toCurrency(Long commerceCurrencyId) throws Exception {
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyService.getCommerceCurrency(commerceCurrencyId);
-
+	private Currency _toCurrency(CommerceCurrency commerceCurrency) {
 		return new Currency() {
 			{
 				setActive(commerceCurrency::isActive);

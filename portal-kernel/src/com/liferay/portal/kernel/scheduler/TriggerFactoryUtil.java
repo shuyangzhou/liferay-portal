@@ -34,15 +34,6 @@ public class TriggerFactoryUtil {
 			jobName, groupName, null, null, interval, timeUnit);
 	}
 
-	public static Trigger createTrigger(
-		String jobName, String groupName, String cronExpression) {
-
-		TriggerFactory triggerFactory = _triggerFactorySnapshot.get();
-
-		return triggerFactory.createTrigger(
-			jobName, groupName, null, null, cronExpression);
-	}
-
 	private static final Snapshot<TriggerFactory> _triggerFactorySnapshot =
 		new Snapshot<>(TriggerFactoryUtil.class, TriggerFactory.class);
 

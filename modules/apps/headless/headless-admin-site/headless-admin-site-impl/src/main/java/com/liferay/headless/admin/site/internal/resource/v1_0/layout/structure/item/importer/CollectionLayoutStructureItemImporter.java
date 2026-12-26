@@ -297,11 +297,15 @@ public class CollectionLayoutStructureItemImporter
 	}
 
 	private JSONObject _toStylesJSONObject(Boolean hidden) {
-		if ((hidden == null) || !hidden) {
+		if (hidden == null) {
 			return JSONFactoryUtil.createJSONObject();
 		}
 
-		return JSONUtil.put("display", "none");
+		if (hidden) {
+			return JSONUtil.put("display", "none");
+		}
+
+		return JSONUtil.put("display", "block");
 	}
 
 	private JSONObject _toViewportJSONObject(

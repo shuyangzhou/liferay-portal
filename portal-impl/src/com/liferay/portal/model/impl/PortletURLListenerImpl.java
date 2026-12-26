@@ -36,23 +36,8 @@ public class PortletURLListenerImpl implements PortletURLListener {
 		return _portletApp;
 	}
 
-	@Override
-	public void setListenerClass(String listenerClass) {
-		_listenerClass = listenerClass;
-	}
-
-	@Override
-	public void setOrdinal(int ordinal) {
-		_ordinal = ordinal;
-	}
-
-	@Override
-	public void setPortletApp(PortletApp portletApp) {
-		_portletApp = portletApp;
-	}
-
-	private String _listenerClass;
-	private int _ordinal;
-	private PortletApp _portletApp;
+	private final String _listenerClass;
+	private final int _ordinal;
+	private final PortletApp _portletApp;
 
 }

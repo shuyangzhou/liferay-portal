@@ -119,9 +119,7 @@ public class JournalFolderActionDropdownItems {
 						() -> {
 							Group group = _themeDisplay.getScopeGroup();
 
-							if (_isShowPublishFolderAction() &&
-								!group.isLayout()) {
-
+							if (_isShowPublishAction() && !group.isLayout()) {
 								return true;
 							}
 
@@ -194,17 +192,6 @@ public class JournalFolderActionDropdownItems {
 				_themeDisplay.getPermissionChecker(),
 				_themeDisplay.getScopeGroupId(), ActionKeys.PERMISSIONS),
 			_getPermissionsHomeFolderActionUnsafeConsumer()
-		).add(
-			() -> {
-				Group group = _themeDisplay.getScopeGroup();
-
-				if (_isShowPublishFolderAction() && !group.isLayout()) {
-					return true;
-				}
-
-				return false;
-			},
-			_getPublishToLiveFolderActionUnsafeConsumer()
 		).build();
 	}
 
@@ -364,14 +351,7 @@ public class JournalFolderActionDropdownItems {
 				).setBackURL(
 					_getRedirect()
 				).setParameter(
-					"folderId",
-					() -> {
-						if (_folder != null) {
-							return _folder.getFolderId();
-						}
-
-						return null;
-					}
+					"folderId", _folder.getFolderId()
 				).buildString());
 			dropdownItem.setIcon("live");
 			dropdownItem.setLabel(
@@ -422,14 +402,6 @@ public class JournalFolderActionDropdownItems {
 
 			return false;
 		}
-	}
-
-	private boolean _isShowPublishFolderAction() {
-		if (_folder == null) {
-			return false;
-		}
-
-		return _isShowPublishAction();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

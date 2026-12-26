@@ -207,7 +207,7 @@ public class Channel implements Serializable {
 	private Supplier<Creator> _creatorSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "ISO 4217 currency code applied to every monetary amount handled by this channel; required on create and must match a currency configured for the company. On PATCH an unrecognized code is ignored and the channel's current currency is preserved; on PUT the code must resolve to an existing currency or the request fails with 404.",
+		description = "ISO 4217 currency code applied to every monetary amount handled by this channel; required on create and must match a currency configured for the company. On PATCH and PUT the request fails with 404 when the currency cannot be resolved; a PATCH without a currency keeps the channel's current one.",
 		example = "USD"
 	)
 	public String getCurrencyCode() {
@@ -244,7 +244,7 @@ public class Channel implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "ISO 4217 currency code applied to every monetary amount handled by this channel; required on create and must match a currency configured for the company. On PATCH an unrecognized code is ignored and the channel's current currency is preserved; on PUT the code must resolve to an existing currency or the request fails with 404."
+		description = "ISO 4217 currency code applied to every monetary amount handled by this channel; required on create and must match a currency configured for the company. On PATCH and PUT the request fails with 404 when the currency cannot be resolved; a PATCH without a currency keeps the channel's current one."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	@NotEmpty
@@ -1141,4 +1141,4 @@ public class Channel implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-775521204
+// LIFERAY-REST-BUILDER-HASH:-1265660332

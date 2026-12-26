@@ -40,12 +40,6 @@ import org.osgi.framework.BundleContext;
 public class PortletConfigurationIconTracker {
 
 	public static List<PortletConfigurationIcon> getPortletConfigurationIcons(
-		String portletId, PortletRequest portletRequest) {
-
-		return _getPortletConfigurationIcons(portletId, portletRequest, false);
-	}
-
-	public static List<PortletConfigurationIcon> getPortletConfigurationIcons(
 		String portletId, PortletRequest portletRequest,
 		Comparator<?> comparator) {
 

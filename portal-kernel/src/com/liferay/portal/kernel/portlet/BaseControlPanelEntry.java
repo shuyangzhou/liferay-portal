@@ -8,7 +8,6 @@ package com.liferay.portal.kernel.portlet;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -40,20 +39,6 @@ public abstract class BaseControlPanelEntry implements ControlPanelEntry {
 
 		return hasPermissionImplicitlyGranted(
 			permissionChecker, group, portlet);
-	}
-
-	protected long getDefaultPlid(Group group, String category) {
-		long plid = LayoutConstants.DEFAULT_PLID;
-
-		if (category.startsWith(PortletCategoryKeys.SITE_ADMINISTRATION)) {
-			plid = group.getDefaultPublicPlid();
-
-			if (plid == LayoutConstants.DEFAULT_PLID) {
-				plid = group.getDefaultPrivatePlid();
-			}
-		}
-
-		return plid;
 	}
 
 	protected boolean hasAccessPermissionDenied(

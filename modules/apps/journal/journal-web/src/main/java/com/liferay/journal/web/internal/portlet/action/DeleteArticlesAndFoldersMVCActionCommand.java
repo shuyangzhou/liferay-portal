@@ -9,7 +9,6 @@ import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.service.JournalFolderService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ActionRequest;
@@ -47,8 +46,7 @@ public class DeleteArticlesAndFoldersMVCActionCommand
 			actionRequest, "rowIdsJournalArticle");
 
 		for (String deleteArticleId : deleteArticleIds) {
-			ActionUtil.deleteArticle(
-				actionRequest, HtmlUtil.unescape(deleteArticleId));
+			ActionUtil.deleteArticle(actionRequest, deleteArticleId);
 		}
 	}
 

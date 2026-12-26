@@ -38,8 +38,8 @@ public class JournalItemSelectorViewDisplayContext {
 		ItemSelectorReturnTypeResolverHandler
 			itemSelectorReturnTypeResolverHandler,
 		JournalItemSelectorCriterion journalItemSelectorCriterion,
-		JournalItemSelectorView journalItemSelectorView, PortletURL portletURL,
-		boolean search) {
+		JournalItemSelectorView journalItemSelectorView,
+		PortletURL portletURL) {
 
 		_httpServletRequest = httpServletRequest;
 		_itemSelectedEventName = itemSelectedEventName;
@@ -48,7 +48,6 @@ public class JournalItemSelectorViewDisplayContext {
 		_journalItemSelectorCriterion = journalItemSelectorCriterion;
 		_journalItemSelectorView = journalItemSelectorView;
 		_portletURL = portletURL;
-		_search = search;
 	}
 
 	public PortletURL getEditImageURL(
@@ -82,10 +81,6 @@ public class JournalItemSelectorViewDisplayContext {
 	public JournalArticle getJournalArticle() {
 		return JournalArticleLocalServiceUtil.fetchLatestArticle(
 			_journalItemSelectorCriterion.getResourcePrimKey());
-	}
-
-	public JournalItemSelectorCriterion getJournalItemSelectorCriterion() {
-		return _journalItemSelectorCriterion;
 	}
 
 	public String getMimeTypeRestriction() {
@@ -131,10 +126,6 @@ public class JournalItemSelectorViewDisplayContext {
 		).buildPortletURL();
 	}
 
-	public boolean isSearch() {
-		return _search;
-	}
-
 	private String _getSelectedTab() {
 		if (_selectedTab != null) {
 			return _selectedTab;
@@ -152,7 +143,6 @@ public class JournalItemSelectorViewDisplayContext {
 	private final JournalItemSelectorCriterion _journalItemSelectorCriterion;
 	private final JournalItemSelectorView _journalItemSelectorView;
 	private final PortletURL _portletURL;
-	private final boolean _search;
 	private String _selectedTab;
 
 }

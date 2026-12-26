@@ -7,22 +7,17 @@ package com.liferay.info.collection.provider.item.selector.web.internal.item.sel
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.VerticalCard;
 import com.liferay.info.collection.provider.InfoCollectionProvider;
-import com.liferay.info.collection.provider.SingleFormVariationInfoCollectionProvider;
 import com.liferay.info.collection.provider.item.selector.web.internal.frontend.taglib.clay.servlet.taglib.InfoCollectionProviderVerticalCard;
 import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.portal.kernel.dao.search.RowChecker;
-import com.liferay.portal.kernel.json.JSONUtil;
 
 import jakarta.portlet.RenderRequest;
-
-import java.util.Locale;
 
 /**
  * @author Eudaldo Alonso
  */
 public class InfoCollectionProviderItemDescriptor
-	implements ItemSelectorViewDescriptor.ItemDescriptor {
+	extends BaseInfoCollectionProviderItemDescriptor {
 
 	public InfoCollectionProviderItemDescriptor(
 		InfoCollectionProvider<?> infoCollectionProvider,
@@ -34,51 +29,12 @@ public class InfoCollectionProviderItemDescriptor
 	}
 
 	@Override
-	public String getIcon() {
-		return null;
-	}
-
-	@Override
-	public String getImageURL() {
-		return null;
-	}
-
-	@Override
 	public String getPayload() {
-		return JSONUtil.put(
-			"itemSubtype",
-			() -> {
-				if (!(_infoCollectionProvider instanceof
-						SingleFormVariationInfoCollectionProvider)) {
-
-					return null;
-				}
-
-				SingleFormVariationInfoCollectionProvider<?>
-					singleFormVariationInfoCollectionProvider =
-						(SingleFormVariationInfoCollectionProvider<?>)
-							_infoCollectionProvider;
-
-				return singleFormVariationInfoCollectionProvider.
-					getFormVariationKey();
-			}
-		).put(
-			"itemType", _infoCollectionProvider.getCollectionItemClassName()
-		).put(
-			"key", _infoCollectionProvider.getKey()
+		return getPayloadJSONObject(
+			_infoCollectionProvider
 		).put(
 			"title", _label
 		).toString();
-	}
-
-	@Override
-	public String getSubtitle(Locale locale) {
-		return null;
-	}
-
-	@Override
-	public String getTitle(Locale locale) {
-		return null;
 	}
 
 	@Override

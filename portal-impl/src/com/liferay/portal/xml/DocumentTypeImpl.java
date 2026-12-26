@@ -57,10 +57,6 @@ public class DocumentTypeImpl implements DocumentType {
 		return _documentType.getSystemID();
 	}
 
-	public org.dom4j.DocumentType getWrappedDocumentType() {
-		return _documentType;
-	}
-
 	@Override
 	public int hashCode() {
 		if (_documentType == null) {

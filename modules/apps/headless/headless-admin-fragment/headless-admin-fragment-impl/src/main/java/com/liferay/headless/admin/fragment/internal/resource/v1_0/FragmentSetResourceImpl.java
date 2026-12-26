@@ -17,7 +17,7 @@ import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentCollectionService;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
-import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.FragmentSetEntityModel;
+import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.FragmentAdminEntityModel;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.FragmentCollectionActionUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ServiceContextUtil;
 import com.liferay.headless.admin.fragment.internal.util.EnabledUtil;
@@ -431,7 +431,7 @@ public class FragmentSetResourceImpl
 	}
 
 	private static final EntityModel _entityModel =
-		new FragmentSetEntityModel();
+		new FragmentAdminEntityModel();
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;

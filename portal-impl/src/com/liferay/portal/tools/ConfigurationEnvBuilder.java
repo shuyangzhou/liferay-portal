@@ -249,7 +249,6 @@ public class ConfigurationEnvBuilder {
 		protected Number max;
 		protected Number min;
 		protected String name;
-		protected String[] optionLabels;
 		protected Object[] optionValues;
 		protected boolean required = true;
 		protected boolean requiredInput;
@@ -310,7 +309,6 @@ public class ConfigurationEnvBuilder {
 		}
 
 		protected List<AttributeDef> attributeDefs = new ArrayList<>();
-		protected String category;
 		protected String description;
 		protected String extendsInterfaceName;
 		protected boolean hasMetaAnnotation;

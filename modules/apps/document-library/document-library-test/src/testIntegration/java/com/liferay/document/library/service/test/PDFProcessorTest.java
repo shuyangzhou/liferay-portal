@@ -129,13 +129,9 @@ public class PDFProcessorTest {
 		}
 
 		if (_originalGhostscript != null) {
-			Object pdfProcessor = PDFProcessorUtil.getPDFProcessor();
-
 			ReflectionTestUtil.setFieldValue(
-				pdfProcessor, "_ghostscript", _originalGhostscript);
-			ReflectionTestUtil.setFieldValue(
-				pdfProcessor, "_ghostscriptInitialized",
-				_originalGhostscriptInitialized);
+				PDFProcessorUtil.getPDFProcessor(), "_ghostscript",
+				_originalGhostscript);
 		}
 	}
 
@@ -734,10 +730,9 @@ public class PDFProcessorTest {
 
 	protected List<String> registerGhostscript() {
 		List<String> ghostscriptInputHeaders = new CopyOnWriteArrayList<>();
-		Object pdfProcessor = PDFProcessorUtil.getPDFProcessor();
 
 		_originalGhostscript = ReflectionTestUtil.getAndSetFieldValue(
-			pdfProcessor, "_ghostscript",
+			PDFProcessorUtil.getPDFProcessor(), "_ghostscript",
 			new Ghostscript() {
 
 				@Override
@@ -783,9 +778,6 @@ public class PDFProcessorTest {
 				}
 
 			});
-		_originalGhostscriptInitialized =
-			ReflectionTestUtil.getAndSetFieldValue(
-				pdfProcessor, "_ghostscriptInitialized", true);
 
 		return ghostscriptInputHeaders;
 	}
@@ -881,7 +873,6 @@ public class PDFProcessorTest {
 	private ServiceRegistration<MessageListener>
 		_messageListenerServiceRegistration;
 	private Ghostscript _originalGhostscript;
-	private boolean _originalGhostscriptInitialized;
 	private ServiceContext _serviceContext;
 
 }

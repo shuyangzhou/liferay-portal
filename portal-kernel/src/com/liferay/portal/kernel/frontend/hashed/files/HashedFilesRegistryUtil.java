@@ -7,43 +7,12 @@ package com.liferay.portal.kernel.frontend.hashed.files;
 
 import com.liferay.portal.kernel.module.service.Snapshot;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.net.URL;
-
-import java.util.function.BiConsumer;
 
 /**
  * @author Iván Zaera Avellón
  */
 public class HashedFilesRegistryUtil {
-
-	public static void forEachHashedFileURI(
-		BiConsumer<String, String> biConsumer) {
-
-		HashedFilesRegistry hashedFilesRegistry =
-			_hashedFilesRegistrySnapshot.get();
-
-		hashedFilesRegistry.forEachHashedFileURI(biConsumer);
-	}
-
-	public static void forEachServletContextHash(
-		BiConsumer<String, String> biConsumer) {
-
-		HashedFilesRegistry hashedFilesRegistry =
-			_hashedFilesRegistrySnapshot.get();
-
-		hashedFilesRegistry.forEachServletContextHash(biConsumer);
-	}
-
-	public static CachingStrategy getCachingStrategy(
-		HttpServletRequest httpServletRequest) {
-
-		HashedFilesRegistry hashedFilesRegistry =
-			_hashedFilesRegistrySnapshot.get();
-
-		return hashedFilesRegistry.getCachingStrategy(httpServletRequest);
-	}
 
 	public static String getHashedFileURI(String unhashedFileURI) {
 		HashedFilesRegistry hashedFilesRegistry =

@@ -8,7 +8,6 @@ package com.liferay.portal.kernel.json;
 import com.liferay.petra.function.UnsafeSupplier;
 
 import java.io.Externalizable;
-import java.io.Writer;
 
 import java.util.Date;
 import java.util.Iterator;
@@ -94,7 +93,5 @@ public interface JSONObject extends Externalizable, JSONSerializable {
 	public String toString();
 
 	public String toString(int indentFactor) throws JSONException;
-
-	public Writer write(Writer writer) throws JSONException;
 
 }

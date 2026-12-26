@@ -12,17 +12,6 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public class PortletContainerException extends PortalException {
 
-	public PortletContainerException() {
-	}
-
-	public PortletContainerException(String msg) {
-		super(msg);
-	}
-
-	public PortletContainerException(String msg, Throwable throwable) {
-		super(msg, throwable);
-	}
-
 	public PortletContainerException(Throwable throwable) {
 		super(throwable);
 	}

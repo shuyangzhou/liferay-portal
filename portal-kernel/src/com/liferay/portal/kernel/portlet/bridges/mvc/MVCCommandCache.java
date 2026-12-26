@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -28,15 +27,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author Raymond Augé
  */
 public class MVCCommandCache<T extends MVCCommand> {
-
-	public MVCCommandCache(
-		T emptyMVCCommand, String packagePrefix, String portletName,
-		Class<T> mvcCommandClass, String mvcCommandPostFix) {
-
-		this(
-			emptyMVCCommand, packagePrefix, portletName, portletName,
-			mvcCommandClass, mvcCommandPostFix);
-	}
 
 	public MVCCommandCache(
 		T emptyMVCCommand, String packagePrefix, String portletName,
@@ -117,10 +107,6 @@ public class MVCCommandCache<T extends MVCCommand> {
 		}
 	}
 
-	public Set<String> getMVCCommandNames() {
-		return _serviceTrackerMap.keySet();
-	}
-
 	public List<T> getMVCCommands(String key) {
 		List<T> mvcCommands = new ArrayList<>();
 
@@ -138,10 +124,6 @@ public class MVCCommandCache<T extends MVCCommand> {
 		}
 
 		return mvcCommands;
-	}
-
-	public boolean isEmpty() {
-		return _mvcCommandCache.isEmpty();
 	}
 
 	private static final ServiceReferenceMapper<String, MVCCommand>

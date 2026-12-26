@@ -715,10 +715,8 @@ public class DefaultWorkflowEngineImpl
 
 	private Definition _getDefinition(byte[] bytes) throws WorkflowException {
 		try {
-			_workflowModelParser.setValidate(false);
-
 			return _workflowModelParser.parse(
-				new UnsyncByteArrayInputStream(bytes));
+				new UnsyncByteArrayInputStream(bytes), false);
 		}
 		catch (WorkflowDefinitionFileException
 					workflowDefinitionFileException) {
@@ -733,9 +731,6 @@ public class DefaultWorkflowEngineImpl
 		}
 		catch (WorkflowException workflowException) {
 			throw workflowException;
-		}
-		finally {
-			_workflowModelParser.setValidate(true);
 		}
 	}
 

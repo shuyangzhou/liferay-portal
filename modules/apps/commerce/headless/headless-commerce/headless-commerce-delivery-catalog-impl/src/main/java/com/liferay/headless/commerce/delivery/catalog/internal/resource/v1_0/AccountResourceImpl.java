@@ -177,9 +177,8 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 		AccountEntry accountEntry = _accountEntryService.addAccountEntry(
 			account.getExternalReferenceCode(), contextUser.getUserId(), 0,
 			account.getName(), account.getDescription(), _getDomains(account),
-			null, _getLogoBytes(account, null, false), account.getTaxId(),
-			_getType(account), _getStatus(account),
-			_createServiceContext(account));
+			null, _getLogoBytes(account), account.getTaxId(), _getType(account),
+			_getStatus(account), _createServiceContext(account));
 
 		if (accountEntryIds.length > 0) {
 			_commerceChannelAccountEntryRelLocalService.
@@ -249,22 +248,10 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 		return domains;
 	}
 
-	private byte[] _getLogoBytes(
-			Account account, AccountEntry accountEntry,
-			boolean useAccountEntryDefault)
-		throws Exception {
-
+	private byte[] _getLogoBytes(Account account) throws Exception {
 		Long logoId = account.getLogoId();
 
-		if ((accountEntry != null) && (logoId == null) &&
-			useAccountEntryDefault) {
-
-			logoId = accountEntry.getLogoId();
-		}
-
-		if ((logoId == null) || (logoId == 0) ||
-			((accountEntry != null) && (accountEntry.getLogoId() == logoId))) {
-
+		if ((logoId == null) || (logoId == 0)) {
 			return null;
 		}
 
@@ -312,10 +299,6 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 	}
 
 	private Account _toAccount(AccountEntry accountEntry) throws Exception {
-		if (accountEntry == null) {
-			return null;
-		}
-
 		return _accountDTOConverter.toDTO(
 			new DefaultDTOConverterContext(
 				accountEntry.getAccountEntryId(),

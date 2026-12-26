@@ -152,7 +152,16 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 			long cpDefinitionId)
 		throws Exception {
 
+		CPAttachmentFileEntry cpAttachmentFileEntry = null;
 		long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
+
+		if (csDiagramSetting != null) {
+			cpAttachmentFileEntry = csDiagramSetting.getCPAttachmentFileEntry();
+
+			if (cpAttachmentFileEntry.getFileEntryId() == fileEntryId) {
+				return cpAttachmentFileEntry;
+			}
+		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CPAttachmentFileEntry.class.getName(), actionRequest);
@@ -162,7 +171,9 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
 			serviceContext.getTimeZone());
 
-		if (csDiagramSetting == null) {
+		if ((cpAttachmentFileEntry == null) ||
+			(cpAttachmentFileEntry.getClassPK() != cpDefinitionId)) {
+
 			return _cpAttachmentFileEntryService.addCPAttachmentFileEntry(
 				serviceContext.getScopeGroupId(),
 				_portal.getClassNameId(CPDefinition.class), cpDefinitionId,
@@ -178,13 +189,6 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 				expirationCalendar.get(Calendar.MINUTE), true, true,
 				Collections.emptyMap(), null, 0D,
 				CSDiagramSettingsConstants.TYPE_DIAGRAM, serviceContext);
-		}
-
-		CPAttachmentFileEntry cpAttachmentFileEntry =
-			csDiagramSetting.getCPAttachmentFileEntry();
-
-		if (cpAttachmentFileEntry.getFileEntryId() == fileEntryId) {
-			return cpAttachmentFileEntry;
 		}
 
 		return _cpAttachmentFileEntryService.updateCPAttachmentFileEntry(
@@ -217,6 +221,17 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 		CPAttachmentFileEntry cpAttachmentFileEntry =
 			_addOrUpdateCPAttachmentFileEntry(
 				actionRequest, csDiagramSetting, cpDefinitionId);
+
+		if ((csDiagramSetting == null) ||
+			(cpAttachmentFileEntry.getCPAttachmentFileEntryId() !=
+				csDiagramSetting.getCPAttachmentFileEntryId())) {
+
+			cpDefinitionId = cpAttachmentFileEntry.getClassPK();
+
+			csDiagramSetting =
+				_csDiagramSettingService.fetchCSDiagramSettingByCPDefinitionId(
+					cpDefinitionId);
+		}
 
 		String type = ParamUtil.getString(actionRequest, "type");
 

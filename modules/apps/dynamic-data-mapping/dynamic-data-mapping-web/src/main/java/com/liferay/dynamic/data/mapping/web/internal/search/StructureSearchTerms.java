@@ -18,11 +18,8 @@ public class StructureSearchTerms extends StructureDisplayTerms {
 	public StructureSearchTerms(PortletRequest portletRequest) {
 		super(portletRequest);
 
-		description = DAOParamUtil.getString(portletRequest, DESCRIPTION);
-		name = DAOParamUtil.getString(portletRequest, NAME);
 		searchRestriction = DAOParamUtil.getBoolean(
 			portletRequest, SEARCH_RESTRICTION);
-		storageType = DAOParamUtil.getString(portletRequest, STORAGE_TYPE);
 	}
 
 	public int getStatus() {

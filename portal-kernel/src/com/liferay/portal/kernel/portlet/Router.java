@@ -57,10 +57,6 @@ public class Router {
 		return route;
 	}
 
-	public List<Route> getRoutes() {
-		return new ArrayList<>(_routes);
-	}
-
 	/**
 	 * Generates a URL from the parameter map using the available routes.
 	 *

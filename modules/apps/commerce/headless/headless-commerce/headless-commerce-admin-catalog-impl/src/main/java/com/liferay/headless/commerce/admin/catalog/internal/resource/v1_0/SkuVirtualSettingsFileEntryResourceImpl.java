@@ -105,6 +105,10 @@ public class SkuVirtualSettingsFileEntryResourceImpl
 				"skuVirtualSettingsFileEntry",
 				SkuVirtualSettingsFileEntry.class);
 
+		if (skuVirtualSettingsFileEntry == null) {
+			skuVirtualSettingsFileEntry = new SkuVirtualSettingsFileEntry();
+		}
+
 		long fileEntryId = cpdVirtualSettingFileEntry.getFileEntryId();
 
 		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
@@ -146,6 +150,10 @@ public class SkuVirtualSettingsFileEntryResourceImpl
 			multipartBody.getValueAsNullableInstance(
 				"skuVirtualSettingsFileEntry",
 				SkuVirtualSettingsFileEntry.class);
+
+		if (skuVirtualSettingsFileEntry == null) {
+			skuVirtualSettingsFileEntry = new SkuVirtualSettingsFileEntry();
+		}
 
 		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
 

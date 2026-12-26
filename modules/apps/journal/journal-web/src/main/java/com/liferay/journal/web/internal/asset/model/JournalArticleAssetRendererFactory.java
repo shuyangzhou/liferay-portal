@@ -146,6 +146,12 @@ public class JournalArticleAssetRendererFactory
 					articleResource.getGroupId(),
 					articleResource.getArticleId());
 			}
+			else {
+				article = _journalArticleLocalService.fetchLatestArticle(
+					articleResource.getGroupId(),
+					articleResource.getArticleId(),
+					WorkflowConstants.STATUS_ANY);
+			}
 
 			if (article == null) {
 				article = _journalArticleLocalService.fetchLatestArticle(

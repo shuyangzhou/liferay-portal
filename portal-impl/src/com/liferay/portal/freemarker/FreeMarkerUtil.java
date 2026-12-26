@@ -5,7 +5,6 @@
 
 package com.liferay.portal.freemarker;
 
-import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.string.StringPool;
 
 import freemarker.cache.ClassTemplateLoader;
@@ -21,14 +20,6 @@ import java.io.Writer;
  * @author Brian Wing Shun Chan
  */
 public class FreeMarkerUtil {
-
-	public static String process(String name, Object context) throws Exception {
-		UnsyncStringWriter unsyncStringWriter = new UnsyncStringWriter();
-
-		process(name, context, unsyncStringWriter);
-
-		return unsyncStringWriter.toString();
-	}
 
 	public static void process(String name, Object context, Writer writer)
 		throws Exception {

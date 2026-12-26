@@ -77,7 +77,7 @@ public class MappedProductResourceImpl extends BaseMappedProductResourceImpl {
 		}
 
 		CSDiagramEntry csDiagramEntry =
-			_csDiagramEntryService.fetchCSDiagramEntry(
+			_csDiagramEntryService.getCSDiagramEntry(
 				cpDefinition.getCPDefinitionId(), sequence);
 
 		return _toMappedProduct(csDiagramEntry.getCSDiagramEntryId());
@@ -121,7 +121,7 @@ public class MappedProductResourceImpl extends BaseMappedProductResourceImpl {
 		}
 
 		CSDiagramEntry csDiagramEntry =
-			_csDiagramEntryService.fetchCSDiagramEntry(
+			_csDiagramEntryService.getCSDiagramEntry(
 				cpDefinition.getCPDefinitionId(), sequence);
 
 		return _toMappedProduct(csDiagramEntry.getCSDiagramEntryId());

@@ -76,18 +76,6 @@ public class LARTypeException extends PortalException {
 		return _type;
 	}
 
-	public void setActualLARType(String actualLARType) {
-		_actualLARType = actualLARType;
-	}
-
-	public void setExpectedLARTypes(String[] expectedLARTypes) {
-		_expectedLARTypes = expectedLARTypes;
-	}
-
-	public void setType(int type) {
-		_type = type;
-	}
-
 	private String _actualLARType;
 	private String[] _expectedLARTypes;
 	private int _type = TYPE_DEFAULT;

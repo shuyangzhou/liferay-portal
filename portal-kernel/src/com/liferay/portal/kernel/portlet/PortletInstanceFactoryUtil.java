@@ -48,16 +48,6 @@ public class PortletInstanceFactoryUtil {
 		_portletInstanceFactory.destroy(portlet);
 	}
 
-	public static PortletInstanceFactory getPortletInstanceFactory() {
-		return _portletInstanceFactory;
-	}
-
-	public void destroy() {
-
-		// LPS-10473
-
-	}
-
 	public void setPortletInstanceFactory(
 		PortletInstanceFactory portletInstanceFactory) {
 

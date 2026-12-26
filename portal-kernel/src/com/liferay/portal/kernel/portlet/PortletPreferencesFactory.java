@@ -124,9 +124,6 @@ public interface PortletPreferencesFactory {
 		long companyId, long groupId, long ownerId, int ownerType,
 		String portletId, boolean privateLayout);
 
-	public PortletPreferences getPreferences(
-		HttpServletRequest httpServletRequest);
-
 	public PreferencesValidator getPreferencesValidator(Portlet portlet);
 
 	public PortletPreferences getStrictLayoutPortletSetup(

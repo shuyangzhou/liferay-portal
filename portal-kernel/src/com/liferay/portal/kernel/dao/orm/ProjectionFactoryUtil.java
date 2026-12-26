@@ -30,10 +30,6 @@ public class ProjectionFactoryUtil {
 		return _projectionFactory.distinct(projection);
 	}
 
-	public static ProjectionFactory getProjectionFactory() {
-		return _projectionFactory;
-	}
-
 	public static Projection groupProperty(String propertyName) {
 		return _projectionFactory.groupProperty(propertyName);
 	}

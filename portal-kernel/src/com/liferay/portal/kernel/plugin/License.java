@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.plugin;
 
-import com.liferay.portal.kernel.util.Accessor;
-
 import java.io.Serializable;
 
 /**
@@ -14,32 +12,8 @@ import java.io.Serializable;
  */
 public class License implements Serializable {
 
-	public static final Accessor<License, String> NAME_ACCESSOR =
-		new Accessor<License, String>() {
-
-			@Override
-			public String get(License license) {
-				return license.getName();
-			}
-
-			@Override
-			public Class<String> getAttributeClass() {
-				return String.class;
-			}
-
-			@Override
-			public Class<License> getTypeClass() {
-				return License.class;
-			}
-
-		};
-
 	public String getName() {
 		return _name;
-	}
-
-	public String getUrl() {
-		return _url;
 	}
 
 	public boolean isOsiApproved() {
@@ -54,12 +28,7 @@ public class License implements Serializable {
 		_osiApproved = osiApproved;
 	}
 
-	public void setUrl(String url) {
-		_url = url;
-	}
-
 	private String _name;
 	private boolean _osiApproved;
-	private String _url;
 
 }

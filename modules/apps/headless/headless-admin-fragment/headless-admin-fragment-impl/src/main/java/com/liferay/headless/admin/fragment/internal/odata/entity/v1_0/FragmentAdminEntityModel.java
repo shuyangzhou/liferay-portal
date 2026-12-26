@@ -17,9 +17,9 @@ import java.util.Map;
 /**
  * @author Rubén Pulido
  */
-public class ResourceFileEntityModel implements EntityModel {
+public class FragmentAdminEntityModel implements EntityModel {
 
-	public ResourceFileEntityModel() {
+	public FragmentAdminEntityModel() {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
 			new BooleanEntityField("marketplace", locale -> "marketplace"),
 			new DateTimeEntityField(

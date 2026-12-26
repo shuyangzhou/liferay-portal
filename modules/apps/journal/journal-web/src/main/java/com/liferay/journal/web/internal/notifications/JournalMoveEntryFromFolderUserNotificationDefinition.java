@@ -7,9 +7,7 @@ package com.liferay.journal.web.internal.notifications;
 
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
-import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
-import com.liferay.portal.kernel.notifications.UserNotificationDeliveryType;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -28,15 +26,6 @@ public class JournalMoveEntryFromFolderUserNotificationDefinition
 			JournalArticleConstants.NOTIFICATION_TYPE_MOVE_ENTRY_FROM_FOLDER,
 			"receive-a-notification-when-someone-moves-from-folder-web-" +
 				"content-you-are-subscribed-to");
-
-		addUserNotificationDeliveryType(
-			new UserNotificationDeliveryType(
-				"email", UserNotificationDeliveryConstants.TYPE_EMAIL, true,
-				true));
-		addUserNotificationDeliveryType(
-			new UserNotificationDeliveryType(
-				"website", UserNotificationDeliveryConstants.TYPE_WEBSITE, true,
-				true));
 	}
 
 }

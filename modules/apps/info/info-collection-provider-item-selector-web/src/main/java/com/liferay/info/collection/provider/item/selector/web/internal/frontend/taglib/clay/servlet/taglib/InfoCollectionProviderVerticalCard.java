@@ -5,12 +5,6 @@
 
 package com.liferay.info.collection.provider.item.selector.web.internal.frontend.taglib.clay.servlet.taglib;
 
-import com.liferay.frontend.taglib.clay.servlet.taglib.BaseVerticalCard;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder;
-import com.liferay.info.collection.provider.BetaInfoCollectionProvider;
-import com.liferay.info.collection.provider.DeprecatedInfoCollectionProvider;
-import com.liferay.info.collection.provider.FilteredInfoCollectionProvider;
 import com.liferay.info.collection.provider.InfoCollectionProvider;
 import com.liferay.info.collection.provider.SingleFormVariationInfoCollectionProvider;
 import com.liferay.info.item.InfoItemFormVariation;
@@ -18,81 +12,26 @@ import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.RowChecker;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.RenderRequest;
 
-import java.util.List;
-
 /**
  * @author Eudaldo Alonso
  */
-public class InfoCollectionProviderVerticalCard extends BaseVerticalCard {
+public class InfoCollectionProviderVerticalCard
+	extends BaseInfoCollectionProviderVerticalCard {
 
 	public InfoCollectionProviderVerticalCard(
 		InfoCollectionProvider<?> infoCollectionProvider,
 		InfoItemServiceRegistry infoItemServiceRegistry, String label,
 		RenderRequest renderRequest, RowChecker rowChecker) {
 
-		super(null, renderRequest, rowChecker);
+		super(infoCollectionProvider, renderRequest, rowChecker);
 
-		_infoCollectionProvider = infoCollectionProvider;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_label = label;
-	}
-
-	@Override
-	public String getCssClass() {
-		return "card-interactive card-interactive-secondary";
-	}
-
-	@Override
-	public String getIcon() {
-		return "list";
-	}
-
-	@Override
-	public String getInputValue() {
-		return null;
-	}
-
-	@Override
-	public List<LabelItem> getLabels() {
-		if (_infoCollectionProvider instanceof BetaInfoCollectionProvider) {
-			return LabelItemListBuilder.add(
-				labelItem -> {
-					labelItem.setDisplayType("info");
-					labelItem.setLabel(
-						LanguageUtil.get(themeDisplay.getLocale(), "beta"));
-				}
-			).build();
-		}
-
-		if (_infoCollectionProvider instanceof
-				DeprecatedInfoCollectionProvider<?>) {
-
-			return LabelItemListBuilder.add(
-				labelItem -> {
-					labelItem.setDisplayType("warning");
-					labelItem.setLabel(
-						LanguageUtil.get(
-							themeDisplay.getLocale(), "deprecated"));
-				}
-			).build();
-		}
-
-		return super.getLabels();
-	}
-
-	@Override
-	public String getStickerIcon() {
-		if (_infoCollectionProvider instanceof FilteredInfoCollectionProvider) {
-			return "filter";
-		}
-
-		return super.getStickerIcon();
 	}
 
 	@Override
@@ -111,16 +50,11 @@ public class InfoCollectionProviderVerticalCard extends BaseVerticalCard {
 		return _label;
 	}
 
-	@Override
-	public Boolean isFlushHorizontal() {
-		return true;
-	}
-
 	private String _getSubtitle() {
-		String className = _infoCollectionProvider.getCollectionItemClassName();
+		String className = infoCollectionProvider.getCollectionItemClassName();
 
 		if (Validator.isNull(className) ||
-			!(_infoCollectionProvider instanceof
+			!(infoCollectionProvider instanceof
 				SingleFormVariationInfoCollectionProvider)) {
 
 			return StringPool.BLANK;
@@ -137,7 +71,7 @@ public class InfoCollectionProviderVerticalCard extends BaseVerticalCard {
 		SingleFormVariationInfoCollectionProvider<?>
 			singleFormVariationInfoCollectionProvider =
 				(SingleFormVariationInfoCollectionProvider<?>)
-					_infoCollectionProvider;
+					infoCollectionProvider;
 
 		InfoItemFormVariation infoItemFormVariation =
 			infoItemFormVariationsProvider.getInfoItemFormVariation(
@@ -153,7 +87,7 @@ public class InfoCollectionProviderVerticalCard extends BaseVerticalCard {
 	}
 
 	private String _getTitle() {
-		String className = _infoCollectionProvider.getCollectionItemClassName();
+		String className = infoCollectionProvider.getCollectionItemClassName();
 
 		if (Validator.isNull(className)) {
 			return StringPool.BLANK;
@@ -163,7 +97,6 @@ public class InfoCollectionProviderVerticalCard extends BaseVerticalCard {
 			themeDisplay.getLocale(), className);
 	}
 
-	private final InfoCollectionProvider<?> _infoCollectionProvider;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final String _label;
 

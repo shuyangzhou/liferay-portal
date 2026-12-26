@@ -70,25 +70,6 @@ import org.w3c.dom.Element;
  */
 public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
-	@Override
-	public void addDateHeader(String name, long date) {
-		if (Validator.isNull(name)) {
-			throw new IllegalArgumentException();
-		}
-
-		Long[] values = (Long[])_headers.get(name);
-
-		if (values == null) {
-			setDateHeader(name, date);
-		}
-		else {
-			values = ArrayUtil.append(values, date);
-
-			_headers.put(name, values);
-		}
-	}
-
-	@Override
 	public void addHeader(String name, String value) {
 		if (Validator.isNull(name)) {
 			throw new IllegalArgumentException();
@@ -98,24 +79,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		if (values == null) {
 			setHeader(name, value);
-		}
-		else {
-			values = ArrayUtil.append(values, value);
-
-			_headers.put(name, values);
-		}
-	}
-
-	@Override
-	public void addIntHeader(String name, int value) {
-		if (Validator.isNull(name)) {
-			throw new IllegalArgumentException();
-		}
-
-		Integer[] values = (Integer[])_headers.get(name);
-
-		if (values == null) {
-			setIntHeader(name, value);
 		}
 		else {
 			values = ArrayUtil.append(values, value);
@@ -508,20 +471,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 	}
 
 	@Override
-	public void setDateHeader(String name, long date) {
-		if (Validator.isNull(name)) {
-			throw new IllegalArgumentException();
-		}
-
-		if (date <= 0) {
-			_headers.remove(name);
-		}
-		else {
-			_headers.put(name, new Long[] {date});
-		}
-	}
-
-	@Override
 	public void setHeader(String name, String value) {
 		if (Validator.isNull(name)) {
 			throw new IllegalArgumentException();
@@ -532,20 +481,6 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 		}
 		else {
 			_headers.put(name, new String[] {value});
-		}
-	}
-
-	@Override
-	public void setIntHeader(String name, int value) {
-		if (Validator.isNull(name)) {
-			throw new IllegalArgumentException();
-		}
-
-		if (value <= 0) {
-			_headers.remove(name);
-		}
-		else {
-			_headers.put(name, new Integer[] {value});
 		}
 	}
 

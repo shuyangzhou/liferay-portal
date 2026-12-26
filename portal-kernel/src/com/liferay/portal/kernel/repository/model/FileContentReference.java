@@ -5,7 +5,6 @@
 
 package com.liferay.portal.kernel.repository.model;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
 
@@ -13,24 +12,6 @@ import java.io.InputStream;
  * @author Adolfo Pérez
  */
 public class FileContentReference {
-
-	public static FileContentReference fromBytes(
-		long groupId, long fileEntryId, String sourceFileName, String extension,
-		String mimeType, byte[] bytes) {
-
-		return fromInputStream(
-			groupId, fileEntryId, sourceFileName, extension, mimeType,
-			new ByteArrayInputStream(bytes), bytes.length);
-	}
-
-	public static FileContentReference fromBytes(
-		long groupId, String sourceFileName, String extension, String mimeType,
-		byte[] bytes) {
-
-		return fromInputStream(
-			groupId, 0, sourceFileName, extension, mimeType,
-			new ByteArrayInputStream(bytes), bytes.length);
-	}
 
 	public static FileContentReference fromFile(
 		long groupId, long fileEntryId, String sourceFileName, String extension,

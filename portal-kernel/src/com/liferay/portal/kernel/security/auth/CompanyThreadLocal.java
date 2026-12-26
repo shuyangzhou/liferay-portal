@@ -254,17 +254,6 @@ public class CompanyThreadLocal {
 		};
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #setRawCompanyIdWithSafeCloseable(long)}
-	 */
-	@Deprecated
-	public static SafeCloseable setInitializingCompanyIdWithSafeCloseable(
-		long companyId) {
-
-		return setRawCompanyIdWithSafeCloseable(companyId);
-	}
-
 	public static SafeCloseable setInitializingPortalInstanceWithSafeCloseable(
 		boolean initializingPortalInstance) {
 

@@ -234,7 +234,7 @@ public class RoleResourceImpl
 				true, _getActions(roleId), _dtoConverterRegistry, roleId,
 				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
 				contextUser),
-			_roleService.getRole(roleId));
+			role);
 	}
 
 	@Override

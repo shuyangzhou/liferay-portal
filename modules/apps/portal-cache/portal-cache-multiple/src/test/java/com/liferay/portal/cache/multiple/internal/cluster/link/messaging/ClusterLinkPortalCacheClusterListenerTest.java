@@ -241,10 +241,6 @@ public class ClusterLinkPortalCacheClusterListenerTest {
 			}
 
 			@Override
-			public void destroy() {
-			}
-
-			@Override
 			public PortalCache<String, String> fetchPortalCache(
 				String portalCacheName) {
 

@@ -905,10 +905,6 @@ public class DocumentImpl implements Document {
 		_fields.remove(name);
 	}
 
-	public void setFields(Map<String, Field> fields) {
-		_fields = fields;
-	}
-
 	@Override
 	public void setSortableTextFields(String[] sortableTextFields) {
 		_sortableTextFields = SetUtil.fromArray(sortableTextFields);
@@ -1060,14 +1056,6 @@ public class DocumentImpl implements Document {
 			name, typify, String.valueOf(minValue), minValue.getClass());
 	}
 
-	protected void createSortableTextField(String name, String value) {
-		_createSortableTextField(name, false, value);
-	}
-
-	protected void createSortableTextField(String name, String[] values) {
-		_createSortableTextField(name, false, values);
-	}
-
 	protected void setSortableTextFields(Set<String> sortableTextFields) {
 		_sortableTextFields = sortableTextFields;
 	}
@@ -1158,7 +1146,7 @@ public class DocumentImpl implements Document {
 		SetUtil.fromArray(
 			PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS));
 
-	private Map<String, Field> _fields = new HashMap<>();
+	private final Map<String, Field> _fields = new HashMap<>();
 	private Set<String> _sortableTextFields = _defaultSortableTextFields;
 
 }

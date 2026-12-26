@@ -13,27 +13,6 @@ import com.liferay.portal.kernel.module.service.Snapshot;
  */
 public class PortletDataHandlerStatusMessageSenderUtil {
 
-	public static void sendStatusMessage(
-		String messageType, String portletId, ManifestSummary manifestSummary) {
-
-		PortletDataHandlerStatusMessageSender dataHandlerStatusMessageSender =
-			_dataHandlerStatusMessageSenderSnapshot.get();
-
-		dataHandlerStatusMessageSender.sendStatusMessage(
-			messageType, portletId, manifestSummary);
-	}
-
-	public static void sendStatusMessage(
-		String messageType, String[] portletIds,
-		ManifestSummary manifestSummary) {
-
-		PortletDataHandlerStatusMessageSender dataHandlerStatusMessageSender =
-			_dataHandlerStatusMessageSenderSnapshot.get();
-
-		dataHandlerStatusMessageSender.sendStatusMessage(
-			messageType, portletIds, manifestSummary);
-	}
-
 	public static <T extends StagedModel> void sendStatusMessage(
 		String messageType, T stagedModel, ManifestSummary manifestSummary) {
 

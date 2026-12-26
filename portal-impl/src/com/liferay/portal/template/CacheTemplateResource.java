@@ -53,10 +53,6 @@ public class CacheTemplateResource implements TemplateResource {
 			cacheTemplateResource._templateResource);
 	}
 
-	public TemplateResource getInnerTemplateResource() {
-		return _templateResource;
-	}
-
 	@Override
 	public long getLastModified() {
 		return _lastModified;

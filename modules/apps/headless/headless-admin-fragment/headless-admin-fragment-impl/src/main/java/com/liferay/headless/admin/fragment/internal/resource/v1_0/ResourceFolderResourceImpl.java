@@ -19,7 +19,7 @@ import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentCollectionService;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
-import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.ResourceFolderEntityModel;
+import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.FragmentAdminEntityModel;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.FragmentSetUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ResourceFolderUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ServiceContextUtil;
@@ -465,7 +465,7 @@ public class ResourceFolderResourceImpl
 	}
 
 	private static final EntityModel _entityModel =
-		new ResourceFolderEntityModel();
+		new FragmentAdminEntityModel();
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

@@ -7,7 +7,6 @@ package com.liferay.headless.commerce.admin.catalog.internal.dto.v1_0.converter;
 
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.commerce.media.CommerceMediaResolver;
-import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.type.virtual.model.CPDVirtualSettingFileEntry;
 import com.liferay.commerce.product.type.virtual.model.CPDefinitionVirtualSetting;
 import com.liferay.commerce.product.type.virtual.service.CPDVirtualSettingFileEntryLocalService;
@@ -75,7 +74,7 @@ public class SkuVirtualSettingsFileEntryDTOConverter
 
 						return _commerceMediaResolver.
 							getDownloadVirtualProductURL(
-								CPInstance.class.getName(),
+								cpDefinitionVirtualSetting.getClassName(),
 								cpDefinitionVirtualSetting.getClassPK(),
 								AccountConstants.ACCOUNT_ENTRY_ID_ADMIN,
 								fileEntryId);

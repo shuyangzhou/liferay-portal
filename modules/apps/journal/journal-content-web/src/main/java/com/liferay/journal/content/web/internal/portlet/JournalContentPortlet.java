@@ -14,30 +14,22 @@ import com.liferay.journal.constants.JournalWebKeys;
 import com.liferay.journal.content.web.internal.display.context.JournalContentDisplayContext;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalArticleDisplay;
-import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.util.ExportArticleHelper;
 import com.liferay.journal.util.JournalContent;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Release;
-import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PrefsParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.trash.TrashHelper;
 import com.liferay.trash.service.TrashEntryService;
 
@@ -96,34 +88,8 @@ public class JournalContentPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
-		PortletPreferences portletPreferences = renderRequest.getPreferences();
-
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-
-		long articleGroupId = 0;
-
-		String articleGroupExternalReferenceCode = PrefsParamUtil.getString(
-			portletPreferences, renderRequest, "groupExternalReferenceCode");
-
-		if (Validator.isNotNull(articleGroupExternalReferenceCode)) {
-			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
-				articleGroupExternalReferenceCode, themeDisplay.getCompanyId());
-
-			if (group != null) {
-				articleGroupId = group.getGroupId();
-			}
-		}
-
-		if (articleGroupId == 0) {
-			articleGroupId = themeDisplay.getScopeGroupId();
-		}
-
-		String articleExternalReferenceCode = PrefsParamUtil.getString(
-			portletPreferences, renderRequest, "articleExternalReferenceCode");
-
-		JournalArticle article = null;
-		JournalArticleDisplay articleDisplay = null;
 
 		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
 
@@ -132,71 +98,15 @@ public class JournalContentPortlet extends MVCPortlet {
 				JournalContentDisplayContext.getRequestAttributeName(
 					portletDisplay.getId()));
 
-		if (journalContentDisplayContext != null) {
-			try {
-				article = journalContentDisplayContext.getArticle();
-				articleDisplay =
-					journalContentDisplayContext.getArticleDisplay();
-			}
-			catch (PortalException portalException) {
-				_log.error("Unable to get journal article", portalException);
-			}
+		JournalArticle article = null;
+		JournalArticleDisplay articleDisplay = null;
+
+		try {
+			article = journalContentDisplayContext.getArticle();
+			articleDisplay = journalContentDisplayContext.getArticleDisplay();
 		}
-		else if ((articleGroupId > 0) &&
-				 Validator.isNotNull(articleExternalReferenceCode)) {
-
-			String viewMode = ParamUtil.getString(renderRequest, "viewMode");
-			String languageId = _language.getLanguageId(renderRequest);
-			int page = ParamUtil.getInteger(renderRequest, "page", 1);
-
-			article =
-				_journalArticleLocalService.
-					fetchLatestArticleByExternalReferenceCode(
-						articleGroupId, articleExternalReferenceCode,
-						WorkflowConstants.STATUS_APPROVED, false);
-
-			try {
-				if (article == null) {
-					article =
-						_journalArticleLocalService.
-							getLatestArticleByExternalReferenceCode(
-								articleGroupId, articleExternalReferenceCode,
-								WorkflowConstants.STATUS_ANY, false);
-				}
-
-				String ddmTemplateKey = null;
-
-				String ddmTemplateExternalReferenceCode =
-					PrefsParamUtil.getString(
-						portletPreferences, renderRequest,
-						"ddmTemplateExternalReferenceCode");
-
-				DDMTemplate ddmTemplate =
-					_ddmTemplateLocalService.
-						fetchDDMTemplateByExternalReferenceCode(
-							ddmTemplateExternalReferenceCode,
-							article.getGroupId(), true);
-
-				if (ddmTemplate != null) {
-					ddmTemplateKey = ddmTemplate.getTemplateKey();
-				}
-
-				if (Validator.isNull(ddmTemplateKey)) {
-					ddmTemplateKey = article.getDDMTemplateKey();
-				}
-
-				articleDisplay = _journalContent.getDisplay(
-					article, ddmTemplateKey, viewMode, languageId, page,
-					new PortletRequestModel(renderRequest, renderResponse),
-					themeDisplay);
-			}
-			catch (Exception exception) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
-				}
-
-				renderRequest.removeAttribute(WebKeys.JOURNAL_ARTICLE);
-			}
+		catch (PortalException portalException) {
+			_log.error("Unable to get journal article", portalException);
 		}
 
 		if (article != null) {
@@ -229,9 +139,7 @@ public class JournalContentPortlet extends MVCPortlet {
 				_trashHelper);
 		}
 		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
+			throw new PortletException(portalException);
 		}
 
 		super.render(renderRequest, renderResponse);
@@ -325,19 +233,10 @@ public class JournalContentPortlet extends MVCPortlet {
 	private ExportArticleHelper _exportArticleHelper;
 
 	@Reference
-	private GroupLocalService _groupLocalService;
-
-	@Reference
 	private ItemSelector _itemSelector;
 
 	@Reference
-	private JournalArticleLocalService _journalArticleLocalService;
-
-	@Reference
 	private JournalContent _journalContent;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private Portal _portal;

@@ -13,7 +13,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanLocatorException;
 import com.liferay.portal.kernel.bean.ClassLoaderBeanHandler;
 import com.liferay.portal.kernel.bean.PortalBeanLocatorUtil;
-import com.liferay.portal.kernel.bean.PortletBeanLocatorUtil;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.configuration.ConfigurationFactoryUtil;
 import com.liferay.portal.kernel.deploy.auto.AutoDeployListener;
@@ -59,7 +58,6 @@ import com.liferay.portal.kernel.security.membershippolicy.UserGroupMembershipPo
 import com.liferay.portal.kernel.security.pwd.Toolkit;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceWrapper;
-import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.portal.kernel.servlet.DirectServletRegistryUtil;
 import com.liferay.portal.kernel.servlet.FileAvailabilityUtil;
 import com.liferay.portal.kernel.servlet.LiferayFilter;
@@ -306,11 +304,6 @@ public class HookHotDeployListener
 		return portalProperties.containsKey(key);
 	}
 
-	protected void destroyCustomJspBag(
-			String servletContextName, CustomJspBag customJspBag)
-		throws Exception {
-	}
-
 	protected void destroyPortalProperties(
 		String servletContextName, Properties portalProperties) {
 
@@ -504,33 +497,6 @@ public class HookHotDeployListener
 		}
 
 		return locale;
-	}
-
-	protected BasePersistence<?> getPersistence(
-		String servletContextName, String modelName) {
-
-		int pos = modelName.lastIndexOf(CharPool.PERIOD);
-
-		String entityName = modelName.substring(pos + 1);
-
-		pos = modelName.lastIndexOf(".model.");
-
-		String packagePath = modelName.substring(0, pos);
-
-		String beanName = StringBundler.concat(
-			packagePath, ".service.persistence.", entityName, "Persistence");
-
-		try {
-			return (BasePersistence<?>)PortalBeanLocatorUtil.locate(beanName);
-		}
-		catch (BeanLocatorException beanLocatorException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(beanLocatorException);
-			}
-
-			return (BasePersistence<?>)PortletBeanLocatorUtil.locate(
-				servletContextName, beanName);
-		}
 	}
 
 	protected Map<Object, ServiceRegistration<?>> getServiceRegistrations(

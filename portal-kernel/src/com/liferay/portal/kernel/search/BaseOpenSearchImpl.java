@@ -550,13 +550,6 @@ public abstract class BaseOpenSearchImpl implements OpenSearch {
 	}
 
 	protected PortletURL getPortletURL(
-			HttpServletRequest httpServletRequest, String portletId)
-		throws Exception {
-
-		return getPortletURL(httpServletRequest, portletId, 0);
-	}
-
-	protected PortletURL getPortletURL(
 			HttpServletRequest httpServletRequest, String portletId,
 			long scopeGroupId)
 		throws Exception {

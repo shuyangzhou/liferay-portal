@@ -28,7 +28,7 @@ public class FragmentViewportStyleUtil {
 	}
 
 	public static FragmentViewportStyle toFragmentViewportStyle(
-		JSONObject jsonObject) {
+		boolean desktop, JSONObject jsonObject) {
 
 		if (isViewportStyleJSONObjectEmpty(jsonObject)) {
 			return null;
@@ -47,8 +47,14 @@ public class FragmentViewportStyleUtil {
 				setFontWeight(() -> jsonObject.getString("fontWeight", null));
 				setHeight(() -> jsonObject.getString("height", null));
 				setHidden(
-					() -> StringUtil.equals(
-						jsonObject.getString("display"), "none"));
+					() -> {
+						if (!desktop && !jsonObject.has("display")) {
+							return null;
+						}
+
+						return StringUtil.equals(
+							jsonObject.getString("display"), "none");
+					});
 				setMarginBottom(
 					() -> jsonObject.getString("marginBottom", null));
 				setMarginLeft(() -> jsonObject.getString("marginLeft", null));
@@ -92,7 +98,13 @@ public class FragmentViewportStyleUtil {
 		).put(
 			"display",
 			() -> {
-				if (Boolean.TRUE.equals(fragmentViewportStyle.getHidden())) {
+				Boolean hidden = fragmentViewportStyle.getHidden();
+
+				if (hidden == null) {
+					return null;
+				}
+
+				if (hidden) {
 					return "none";
 				}
 

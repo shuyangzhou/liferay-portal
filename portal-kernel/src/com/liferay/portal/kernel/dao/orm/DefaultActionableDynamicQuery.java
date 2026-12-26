@@ -40,21 +40,6 @@ public class DefaultActionableDynamicQuery implements ActionableDynamicQuery {
 	}
 
 	@Override
-	public PerformActionMethod<?> getPerformActionMethod() {
-		return _performActionMethod;
-	}
-
-	@Override
-	public PerformCountMethod getPerformCountMethod() {
-		return _performCountMethod;
-	}
-
-	@Override
-	public boolean isParallel() {
-		return _parallel;
-	}
-
-	@Override
 	public void performActions() throws PortalException {
 		try {
 			long previousPrimaryKey = -1;

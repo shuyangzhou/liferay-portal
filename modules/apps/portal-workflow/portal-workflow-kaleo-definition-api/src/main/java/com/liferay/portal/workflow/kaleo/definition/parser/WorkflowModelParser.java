@@ -29,6 +29,12 @@ public interface WorkflowModelParser {
 		}
 	}
 
+	public default Definition parse(InputStream inputStream, boolean validate)
+		throws WorkflowException {
+
+		throw new UnsupportedOperationException();
+	}
+
 	public default Definition parse(long companyId, InputStream inputStream)
 		throws WorkflowException {
 
@@ -36,6 +42,13 @@ public interface WorkflowModelParser {
 	}
 
 	public default Definition parse(long companyId, String content)
+		throws WorkflowException {
+
+		throw new UnsupportedOperationException();
+	}
+
+	public default Definition parse(
+			long companyId, String content, boolean validate)
 		throws WorkflowException {
 
 		throw new UnsupportedOperationException();

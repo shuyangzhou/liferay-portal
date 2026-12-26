@@ -31,10 +31,6 @@ public class RenderResponseImpl
 		return PortletRequest.RENDER_PHASE;
 	}
 
-	public String getResourceName() {
-		return _resourceName;
-	}
-
 	@Override
 	public String getTitle() {
 		return _title;
@@ -54,11 +50,6 @@ public class RenderResponseImpl
 	@Override
 	public void setNextPossiblePortletModes(
 		Collection<? extends PortletMode> portletModes) {
-	}
-
-	@Override
-	public void setResourceName(String resourceName) {
-		_resourceName = resourceName;
 	}
 
 	@Override
@@ -102,7 +93,6 @@ public class RenderResponseImpl
 		_useDefaultTemplate = useDefaultTemplate;
 	}
 
-	private String _resourceName;
 	private String _title;
 	private Boolean _useDefaultTemplate;
 

@@ -216,7 +216,7 @@ public class PortletIdCodecTest {
 
 		// Test 3
 
-		encodedPortletId = PortletIdCodec.encode(portletName, 1234);
+		encodedPortletId = PortletIdCodec.encode(portletName, 1234, null);
 
 		Assert.assertEquals(
 			portletName, PortletIdCodec.decodePortletName(encodedPortletId));
@@ -259,7 +259,7 @@ public class PortletIdCodecTest {
 
 		// Test 3
 
-		encodedPortletId = PortletIdCodec.encode(portletName, 1234);
+		encodedPortletId = PortletIdCodec.encode(portletName, 1234, null);
 
 		Assert.assertFalse(PortletIdCodec.hasInstanceId(encodedPortletId));
 
@@ -286,7 +286,7 @@ public class PortletIdCodecTest {
 
 		// Test 3
 
-		encodedPortletId = PortletIdCodec.encode(portletName, 1234);
+		encodedPortletId = PortletIdCodec.encode(portletName, 1234, null);
 
 		Assert.assertTrue(PortletIdCodec.hasUserId(encodedPortletId));
 
@@ -337,7 +337,7 @@ public class PortletIdCodecTest {
 
 		// Test 4
 
-		encodedPortletId = PortletIdCodec.encode(portletName, 1234);
+		encodedPortletId = PortletIdCodec.encode(portletName, 1234, null);
 
 		try {
 			PortletIdCodec.validatePortletName(encodedPortletId);

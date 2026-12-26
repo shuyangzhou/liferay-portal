@@ -42,18 +42,6 @@ public class MockLiferayResourceResponse
 	implements LiferayPortletResponse, ResourceResponse {
 
 	@Override
-	public void addDateHeader(String name, long date) {
-	}
-
-	@Override
-	public void addHeader(String name, String value) {
-	}
-
-	@Override
-	public void addIntHeader(String name, int value) {
-	}
-
-	@Override
 	public void addProperty(Cookie cookie) {
 	}
 
@@ -294,15 +282,7 @@ public class MockLiferayResourceResponse
 	}
 
 	@Override
-	public void setDateHeader(String name, long date) {
-	}
-
-	@Override
 	public void setHeader(String name, String value) {
-	}
-
-	@Override
-	public void setIntHeader(String name, int value) {
 	}
 
 	@Override

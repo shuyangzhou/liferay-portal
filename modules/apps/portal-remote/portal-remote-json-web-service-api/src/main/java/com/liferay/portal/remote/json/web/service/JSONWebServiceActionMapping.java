@@ -22,8 +22,6 @@ public interface JSONWebServiceActionMapping {
 
 	public String getContextName();
 
-	public String getContextPath();
-
 	public String getMethod();
 
 	public MethodParameter[] getMethodParameters();

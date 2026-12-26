@@ -99,10 +99,6 @@ public class PortletDataHandlerControl {
 		return _disabled;
 	}
 
-	public void setNamespace(String namespace) {
-		_namespace = namespace;
-	}
-
 	private final String _className;
 	private final boolean _disabled;
 	private final String _label;

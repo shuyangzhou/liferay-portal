@@ -53,10 +53,6 @@ public class RestrictionsFactoryUtil {
 		return _restrictionsFactory.geProperty(propertyName, otherPropertyName);
 	}
 
-	public static RestrictionsFactory getRestrictionsFactory() {
-		return _restrictionsFactory;
-	}
-
 	public static Criterion gt(String propertyName, Object value) {
 		return _restrictionsFactory.gt(propertyName, value);
 	}

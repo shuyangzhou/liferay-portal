@@ -54,8 +54,6 @@ import com.liferay.portal.kernel.model.Image;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ImageLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
@@ -94,11 +92,10 @@ public class JournalArticleModelValidator
 	implements ModelValidator<JournalArticle> {
 
 	public void validate(
-			long companyId, long groupId, long classNameId,
-			Map<Locale, String> titleMap, String content, long ddmStructureId,
-			String ddmTemplateKey, Date displayDate, Date expirationDate,
-			boolean smallImage, String smallImageURL, File smallImageFile,
-			byte[] smallImageBytes, ServiceContext serviceContext)
+			long groupId, long classNameId, Map<Locale, String> titleMap,
+			String content, long ddmStructureId, String ddmTemplateKey,
+			Date displayDate, Date expirationDate, boolean smallImage,
+			String smallImageURL, File smallImageFile, byte[] smallImageBytes)
 		throws PortalException {
 
 		Locale articleDefaultLocale = LocaleUtil.fromLanguageId(
@@ -228,13 +225,12 @@ public class JournalArticleModelValidator
 	}
 
 	public void validate(
-			String externalReferenceCode, long companyId, long groupId,
-			long classNameId, String articleId, boolean autoArticleId,
-			double version, Map<Locale, String> titleMap, String content,
-			long ddmStructureId, String ddmTemplateKey, Date displayDate,
-			Date expirationDate, boolean smallImage, String smallImageURL,
-			File smallImageFile, byte[] smallImageBytes,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, long classNameId,
+			String articleId, boolean autoArticleId, double version,
+			Map<Locale, String> titleMap, String content, long ddmStructureId,
+			String ddmTemplateKey, Date displayDate, Date expirationDate,
+			boolean smallImage, String smallImageURL, File smallImageFile,
+			byte[] smallImageBytes)
 		throws PortalException {
 
 		_validateExternalReferenceCode(externalReferenceCode, groupId);
@@ -256,9 +252,9 @@ public class JournalArticleModelValidator
 		}
 
 		validate(
-			companyId, groupId, classNameId, titleMap, content, ddmStructureId,
+			groupId, classNameId, titleMap, content, ddmStructureId,
 			ddmTemplateKey, displayDate, expirationDate, smallImage,
-			smallImageURL, smallImageFile, smallImageBytes, serviceContext);
+			smallImageURL, smallImageFile, smallImageBytes);
 	}
 
 	public void validateContent(String content) throws PortalException {
@@ -380,23 +376,15 @@ public class JournalArticleModelValidator
 			}
 		}
 
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		if (serviceContext == null) {
-			serviceContext = new ServiceContext();
-		}
-
 		String content = article.getContent();
 
 		try {
 			validate(
-				article.getCompanyId(), article.getGroupId(),
-				article.getClassNameId(), article.getTitleMap(), content,
-				article.getDDMStructureId(), ddmTemplateKey,
-				article.getDisplayDate(), article.getExpirationDate(),
-				smallImage, smallImageURL, smallImageFile, smallImageBytes,
-				serviceContext);
+				article.getGroupId(), article.getClassNameId(),
+				article.getTitleMap(), content, article.getDDMStructureId(),
+				ddmTemplateKey, article.getDisplayDate(),
+				article.getExpirationDate(), smallImage, smallImageURL,
+				smallImageFile, smallImageBytes);
 		}
 		catch (PortalException portalException) {
 			ModelValidationResults.FailureBuilder failureBuilder =

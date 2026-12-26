@@ -7,8 +7,6 @@ package com.liferay.dynamic.data.mapping.internal.util;
 
 import com.liferay.dynamic.data.mapping.constants.DDMTemplateConstants;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.io.DDMFormSerializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormSerializerSerializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormSerializerSerializeResponse;
@@ -17,7 +15,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
@@ -47,9 +44,10 @@ public class DDMFormTemplateSynchonizer {
 		_ddmFormTemplates = ddmFormTemplates;
 	}
 
-	public void synchronize() throws PortalException {
+	public void synchronize() throws Exception {
 		for (DDMTemplate ddmTemplate : getDDMFormTemplates()) {
-			DDMForm templateDDMForm = deserialize(ddmTemplate.getScript());
+			DDMForm templateDDMForm = DDMFormDeserializeUtil.deserialize(
+				_ddmFormDeserializer, ddmTemplate.getScript());
 
 			synchronizeDDMFormFields(
 				_structureDDMForm.getDDMFormFieldsMap(true),
@@ -86,17 +84,6 @@ public class DDMFormTemplateSynchonizer {
 					templateDDMFormField.getNestedDDMFormFields());
 			}
 		}
-	}
-
-	protected DDMForm deserialize(String content) {
-		DDMFormDeserializerDeserializeRequest.Builder builder =
-			DDMFormDeserializerDeserializeRequest.Builder.newBuilder(content);
-
-		DDMFormDeserializerDeserializeResponse
-			ddmFormDeserializerDeserializeResponse =
-				_ddmFormDeserializer.deserialize(builder.build());
-
-		return ddmFormDeserializerDeserializeResponse.getDDMForm();
 	}
 
 	protected DDMFormField getDDMFormField(

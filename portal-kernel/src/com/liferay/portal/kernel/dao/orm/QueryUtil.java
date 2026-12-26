@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.security.RandomUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -104,64 +103,6 @@ public class QueryUtil {
 					break;
 				}
 			}
-		}
-
-		if (unmodifiable) {
-			return Collections.unmodifiableList(list);
-		}
-
-		return list;
-	}
-
-	public static List<?> randomList(
-		Query query, Dialect dialect, int total, int num) {
-
-		return randomList(query, dialect, total, num, true);
-	}
-
-	public static List<?> randomList(
-		Query query, Dialect dialect, int total, int num,
-		boolean unmodifiable) {
-
-		if ((total == 0) || (num == 0)) {
-			return new ArrayList<>();
-		}
-
-		if (num >= total) {
-			return list(query, dialect, ALL_POS, ALL_POS, true);
-		}
-
-		List<Object> list = new ArrayList<>();
-
-		DB db = DBManagerUtil.getDB();
-
-		if (!db.isSupportsScrollableResults()) {
-			if (_log.isWarnEnabled()) {
-				_log.warn("Database does not support scrollable results");
-			}
-
-			return list;
-		}
-
-		ScrollableResults sr = query.scroll();
-
-		int[] scrollIds = RandomUtil.nextInts(total, num);
-
-		for (int scrollId : scrollIds) {
-			if (!sr.scroll(scrollId)) {
-				continue;
-			}
-
-			Object[] array = sr.get();
-
-			if (array.length == 1) {
-				list.add(array[0]);
-			}
-			else {
-				list.add(array);
-			}
-
-			sr.first();
 		}
 
 		if (unmodifiable) {

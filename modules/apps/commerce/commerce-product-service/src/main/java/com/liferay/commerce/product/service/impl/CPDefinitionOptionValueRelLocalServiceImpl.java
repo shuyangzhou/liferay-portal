@@ -445,7 +445,7 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 		long cpDefinitionOptionRelId, String key) {
 
 		return cpDefinitionOptionValueRelPersistence.fetchByC_K(
-			cpDefinitionOptionRelId, key);
+			cpDefinitionOptionRelId, _friendlyURLNormalizer.normalize(key));
 	}
 
 	@Override

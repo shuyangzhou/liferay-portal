@@ -569,12 +569,6 @@ public class PDFPreviewableDLProcessor
 			boolean thumbnail)
 		throws Exception {
 
-		if (!_ghostscriptInitialized) {
-			_ghostscript.reset();
-
-			_ghostscriptInitialized = true;
-		}
-
 		// Generate images
 
 		String tempFileId = DLUtil.getTempFileId(
@@ -1146,8 +1140,6 @@ public class PDFPreviewableDLProcessor
 
 	@Reference
 	private Ghostscript _ghostscript;
-
-	private boolean _ghostscriptInitialized;
 
 	@Reference
 	private ProcessExecutor _processExecutor;

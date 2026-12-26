@@ -172,8 +172,19 @@ public class CategoryResourceImpl extends BaseCategoryResourceImpl {
 		long[] assetCategoryIds = new long[0];
 
 		for (Category category : categories) {
-			AssetCategory assetCategory = _assetCategoryService.fetchCategory(
-				category.getId());
+			AssetCategory assetCategory = null;
+
+			if (category.getId() == null) {
+				assetCategory =
+					_assetCategoryService.
+						getAssetCategoryByExternalReferenceCode(
+							contextCompany.getGroupId(),
+							category.getExternalReferenceCode());
+			}
+			else {
+				assetCategory = _assetCategoryService.fetchCategory(
+					category.getId());
+			}
 
 			if (assetCategory == null) {
 				throw new NoSuchCategoryException(

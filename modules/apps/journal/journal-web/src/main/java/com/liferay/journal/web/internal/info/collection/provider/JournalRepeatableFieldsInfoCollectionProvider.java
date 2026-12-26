@@ -69,16 +69,6 @@ public class JournalRepeatableFieldsInfoCollectionProvider
 						RepeatableFieldsInfoItemFormProvider.class,
 						JournalArticle.class.getName());
 
-			InfoItemFieldValuesProvider<JournalArticle>
-				infoItemFieldValuesProvider =
-					_infoItemServiceRegistry.getFirstInfoItemService(
-						InfoItemFieldValuesProvider.class,
-						JournalArticle.class.getName());
-
-			InfoItemFieldValues infoItemFieldValues =
-				infoItemFieldValuesProvider.getInfoItemFieldValues(
-					(JournalArticle)relatedItem);
-
 			InfoForm infoForm =
 				repeatableFieldsInfoItemFormProvider.
 					getRepeatableFieldsInfoForm(
@@ -102,11 +92,25 @@ public class JournalRepeatableFieldsInfoCollectionProvider
 			else {
 				mainInfoFieldSetEntry = infoForm.getInfoField(fieldNames[0]);
 
+				if (mainInfoFieldSetEntry == null) {
+					return InfoPage.of(Collections.emptyList());
+				}
+
 				infoFieldSetEntries.add(mainInfoFieldSetEntry);
 			}
 
 			Map<String, List<InfoFieldValue<Object>>>
 				infoFieldValuesByInfoFieldId = new HashMap<>();
+
+			InfoItemFieldValuesProvider<JournalArticle>
+				infoItemFieldValuesProvider =
+					_infoItemServiceRegistry.getFirstInfoItemService(
+						InfoItemFieldValuesProvider.class,
+						JournalArticle.class.getName());
+
+			InfoItemFieldValues infoItemFieldValues =
+				infoItemFieldValuesProvider.getInfoItemFieldValues(
+					(JournalArticle)relatedItem);
 
 			int numberOfRepeatableFields = 0;
 

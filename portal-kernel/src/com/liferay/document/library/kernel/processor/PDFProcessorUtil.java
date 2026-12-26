@@ -132,14 +132,4 @@ public class PDFProcessorUtil {
 		return pdfProcessor.isSupported(mimeType);
 	}
 
-	public static void trigger(
-		FileVersion sourceFileVersion, FileVersion destinationFileVersion) {
-
-		PDFProcessor pdfProcessor = getPDFProcessor();
-
-		if (pdfProcessor != null) {
-			pdfProcessor.trigger(sourceFileVersion, destinationFileVersion);
-		}
-	}
-
 }

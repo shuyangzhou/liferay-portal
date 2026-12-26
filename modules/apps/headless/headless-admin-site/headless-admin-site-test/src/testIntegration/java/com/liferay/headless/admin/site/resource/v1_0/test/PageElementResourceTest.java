@@ -1173,7 +1173,6 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 					setCollectionDisplayViewportDefinition(
 						() -> new CollectionDisplayViewportDefinition() {
 							{
-								setHidden(RandomTestUtil.randomBoolean());
 								setNumberOfColumns(
 									RandomTestUtil.randomInt(1, 12));
 							}

@@ -49,7 +49,7 @@ public class AnnouncementsFlagUADAnonymizerTest
 		AnnouncementsFlag announcementsFlag =
 			_announcementsFlagLocalService.addFlag(
 				userId, RandomTestUtil.randomLong(),
-				AnnouncementsFlagConstants.UNREAD);
+				AnnouncementsFlagConstants.READ);
 
 		if (deleteAfterTestRun) {
 			_announcementsFlags.add(announcementsFlag);

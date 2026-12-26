@@ -87,10 +87,6 @@ public class PortletContainerUtil {
 		return Collections.emptyList();
 	}
 
-	public static PortletContainer getPortletContainer() {
-		return _portletContainer;
-	}
-
 	public static void preparePortlet(
 			HttpServletRequest httpServletRequest, Portlet portlet)
 		throws PortletContainerException {

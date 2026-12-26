@@ -68,25 +68,6 @@ public class MBeanRegistryImpl implements MBeanRegistry {
 	}
 
 	@Override
-	public void replace(
-			String objectCacheKey, Object object, ObjectName objectName)
-		throws Exception {
-
-		try {
-			register(objectCacheKey, object, objectName);
-		}
-		catch (InstanceAlreadyExistsException instanceAlreadyExistsException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(instanceAlreadyExistsException);
-			}
-
-			unregister(objectCacheKey, objectName);
-
-			register(objectCacheKey, object, objectName);
-		}
-	}
-
-	@Override
 	public void unregister(
 			String objectNameCacheKey, ObjectName defaultObjectName)
 		throws MBeanRegistrationException {

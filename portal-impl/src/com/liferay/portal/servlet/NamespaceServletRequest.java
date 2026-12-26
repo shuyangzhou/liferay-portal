@@ -135,17 +135,6 @@ public class NamespaceServletRequest extends DynamicServletRequest {
 		}
 	}
 
-	public void setAttribute(
-		String name, Object value, boolean privateRequestAttribute) {
-
-		if (!privateRequestAttribute) {
-			super.setAttribute(name, value);
-		}
-		else {
-			setAttribute(name, value);
-		}
-	}
-
 	@Override
 	protected void injectInto(DynamicServletRequest dynamicServletRequest) {
 		dynamicServletRequest.setRequest(

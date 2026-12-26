@@ -18,9 +18,6 @@ import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
 import com.liferay.segments.service.SegmentsEntryService;
 
-import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.HttpHeaders;
-
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
@@ -100,9 +97,6 @@ public class SegmentResourceImpl extends BaseSegmentResourceImpl {
 	private Segment _toSegment(SegmentsEntry segmentsEntry) throws Exception {
 		return _segmentDTOConverter.toDTO(segmentsEntry);
 	}
-
-	@Context
-	private HttpHeaders _httpHeaders;
 
 	@Reference
 	private RequestContextMapper _requestContextMapper;

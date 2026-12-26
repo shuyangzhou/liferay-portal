@@ -84,7 +84,7 @@ public class DynamicPortalCache<K extends Serializable, V>
 	}
 
 	@Override
-	public void registerPortalCacheListener(
+	public synchronized void registerPortalCacheListener(
 		PortalCacheListener<K, V> portalCacheListener) {
 
 		_portalCache.registerPortalCacheListener(portalCacheListener);
@@ -94,7 +94,7 @@ public class DynamicPortalCache<K extends Serializable, V>
 	}
 
 	@Override
-	public void registerPortalCacheListener(
+	public synchronized void registerPortalCacheListener(
 		PortalCacheListener<K, V> portalCacheListener,
 		PortalCacheListenerScope portalCacheListenerScope) {
 
@@ -116,7 +116,7 @@ public class DynamicPortalCache<K extends Serializable, V>
 	}
 
 	@Override
-	public void unregisterPortalCacheListener(
+	public synchronized void unregisterPortalCacheListener(
 		PortalCacheListener<K, V> portalCacheListener) {
 
 		_portalCache.unregisterPortalCacheListener(portalCacheListener);
@@ -125,13 +125,13 @@ public class DynamicPortalCache<K extends Serializable, V>
 	}
 
 	@Override
-	public void unregisterPortalCacheListeners() {
+	public synchronized void unregisterPortalCacheListeners() {
 		_portalCache.unregisterPortalCacheListeners();
 
 		_portalCacheListeners.clear();
 	}
 
-	protected void setPortalCache(PortalCache<K, V> portalCache) {
+	protected synchronized void setPortalCache(PortalCache<K, V> portalCache) {
 		if (_portalCache == portalCache) {
 			return;
 		}

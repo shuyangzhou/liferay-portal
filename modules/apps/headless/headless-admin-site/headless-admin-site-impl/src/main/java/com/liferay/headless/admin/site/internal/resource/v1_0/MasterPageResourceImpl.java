@@ -8,6 +8,7 @@ package com.liferay.headless.admin.site.internal.resource.v1_0;
 import com.liferay.client.extension.type.manager.CETManager;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.exportimport.constants.ExportImportConstants;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.fragment.processor.FragmentEntryProcessorRegistry;
 import com.liferay.headless.admin.site.dto.v1_0.ContentPageSpecification;
@@ -99,23 +100,9 @@ public class MasterPageResourceImpl
 
 		EnabledUtil.checkDesignLibraryMasterPagesEnabled(contextCompany);
 
-		long groupId = _getDesignLibraryGroupId(
-			designLibraryExternalReferenceCode);
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_getLayoutPageTemplateEntry(
-				masterPageExternalReferenceCode, groupId);
-
-		int masterLayoutsCount = _layoutLocalService.getMasterLayoutsCount(
-			groupId, masterPageExternalReferenceCode);
-
-		if (masterLayoutsCount > 0) {
-			throw new RequiredLayoutPageTemplateEntryException(
-				"The master page is used by one or more pages");
-		}
-
-		_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
-			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+		_deleteMasterPage(
+			_getDesignLibraryGroupId(designLibraryExternalReferenceCode),
+			masterPageExternalReferenceCode);
 	}
 
 	@Override
@@ -124,10 +111,16 @@ public class MasterPageResourceImpl
 			String masterPageExternalReferenceCode)
 		throws Exception {
 
-		_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
-			masterPageExternalReferenceCode,
-			GroupUtil.getStagingAwareGroupId(
-				contextCompany.getCompanyId(), siteExternalReferenceCode));
+		long groupId = GroupUtil.getStagingAwareGroupId(
+			contextCompany.getCompanyId(), siteExternalReferenceCode);
+
+		if (ExportImportThreadLocal.isImportInProcess()) {
+			_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
+				masterPageExternalReferenceCode, groupId);
+		}
+		else {
+			_deleteMasterPage(groupId, masterPageExternalReferenceCode);
+		}
 	}
 
 	@Override
@@ -570,6 +563,27 @@ public class MasterPageResourceImpl
 				ServiceContextUtil.createServiceContext(
 					groupId, contextHttpServletRequest,
 					contextUser.getUserId())));
+	}
+
+	private void _deleteMasterPage(
+			long groupId, String masterPageExternalReferenceCode)
+		throws Exception {
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_getLayoutPageTemplateEntry(
+				masterPageExternalReferenceCode, groupId);
+
+		int masterLayoutsCount = _layoutLocalService.getMasterLayoutsCount(
+			layoutPageTemplateEntry.getGroupId(),
+			layoutPageTemplateEntry.getExternalReferenceCode());
+
+		if (masterLayoutsCount > 0) {
+			throw new RequiredLayoutPageTemplateEntryException(
+				"The master page is used by one or more pages");
+		}
+
+		_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
 	}
 
 	private long _getDesignLibraryGroupId(

@@ -16,7 +16,6 @@ import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMapF
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.pop.MessageListener;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
@@ -152,29 +151,9 @@ public class PortletBagImpl implements PortletBag {
 		return _configurationActionSnapshot.get();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getConfigurationActionInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<ConfigurationAction> getConfigurationActionInstances() {
-		return _getList(ConfigurationAction.class);
-	}
-
 	@Override
 	public ControlPanelEntry getControlPanelEntryInstance() {
 		return _controlPanelEntrySnapshot.get();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getControlPanelEntryInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<ControlPanelEntry> getControlPanelEntryInstances() {
-		return _getList(ControlPanelEntry.class);
 	}
 
 	@Override
@@ -192,29 +171,9 @@ public class PortletBagImpl implements PortletBag {
 		return _openSearchSnapshot.get();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getOpenSearchInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<OpenSearch> getOpenSearchInstances() {
-		return _getList(OpenSearch.class);
-	}
-
 	@Override
 	public PermissionPropagator getPermissionPropagatorInstance() {
 		return _permissionPropagatorSnapshot.get();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getPermissionPropagatorInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<PermissionPropagator> getPermissionPropagatorInstances() {
-		return _getList(PermissionPropagator.class);
 	}
 
 	@Override
@@ -222,33 +181,11 @@ public class PortletBagImpl implements PortletBag {
 		return _messageListenerSnapshot.get();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getPopMessageListenerInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<MessageListener> getPopMessageListenerInstances() {
-		return _getList(MessageListener.class);
-	}
-
 	@Override
 	public PortletConfigurationListener
 		getPortletConfigurationListenerInstance() {
 
 		return _portletConfigurationListenerSnapshot.get();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getPortletConfigurationListenerInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<PortletConfigurationListener>
-		getPortletConfigurationListenerInstances() {
-
-		return _getList(PortletConfigurationListener.class);
 	}
 
 	@Override
@@ -263,16 +200,6 @@ public class PortletBagImpl implements PortletBag {
 		return _defaultPortletDataHandler;
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getPortletDataHandlerInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<PortletDataHandler> getPortletDataHandlerInstances() {
-		return _getList(PortletDataHandler.class);
-	}
-
 	@Override
 	public Portlet getPortletInstance() {
 		return _portletInstance;
@@ -283,16 +210,6 @@ public class PortletBagImpl implements PortletBag {
 		return _portletLayoutListenerSnapshot.get();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getPortletLayoutListenerInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<PortletLayoutListener> getPortletLayoutListenerInstances() {
-		return _getList(PortletLayoutListener.class);
-	}
-
 	@Override
 	public String getPortletName() {
 		return _portletName;
@@ -301,16 +218,6 @@ public class PortletBagImpl implements PortletBag {
 	@Override
 	public PreferencesValidator getPreferencesValidatorInstance() {
 		return _preferencesValidatorSnapshot.get();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getPreferencesValidatorInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<PreferencesValidator> getPreferencesValidatorInstances() {
-		return _getList(PreferencesValidator.class);
 	}
 
 	@Override
@@ -354,18 +261,6 @@ public class PortletBagImpl implements PortletBag {
 		return _socialRequestInterpreterSnapshot.get();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getSocialRequestInterpreterInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<SocialRequestInterpreter>
-		getSocialRequestInterpreterInstances() {
-
-		return _getList(SocialRequestInterpreter.class);
-	}
-
 	@Override
 	public List<StagedModelDataHandler<?>>
 		getStagedModelDataHandlerInstances() {
@@ -378,16 +273,6 @@ public class PortletBagImpl implements PortletBag {
 		return _templateHandlerSnapshot.get();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getTemplateHandlerInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<TemplateHandler> getTemplateHandlerInstances() {
-		return _getList(TemplateHandler.class);
-	}
-
 	@Override
 	public List<TrashHandler> getTrashHandlerInstances() {
 		return _getList(TrashHandler.class);
@@ -396,27 +281,6 @@ public class PortletBagImpl implements PortletBag {
 	@Override
 	public URLEncoder getURLEncoderInstance() {
 		return _urlEncoderSnapshot.get();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getURLEncoderInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<URLEncoder> getURLEncoderInstances() {
-		return _getList(URLEncoder.class);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	@Override
-	public List<UserNotificationDefinition>
-		getUserNotificationDefinitionInstances() {
-
-		return _getList(UserNotificationDefinition.class);
 	}
 
 	@Override
@@ -429,16 +293,6 @@ public class PortletBagImpl implements PortletBag {
 		return _webDAVStorageSnapshot.get();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getWebDAVStorageInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<WebDAVStorage> getWebDAVStorageInstances() {
-		return _getList(WebDAVStorage.class);
-	}
-
 	@Override
 	public List<WorkflowHandler<?>> getWorkflowHandlerInstances() {
 		return _getList(WorkflowHandler.class);
@@ -447,16 +301,6 @@ public class PortletBagImpl implements PortletBag {
 	@Override
 	public Method getXmlRpcMethodInstance() {
 		return _methodSnapshot.get();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #getXmlRpcMethodInstance()}
-	 */
-	@Deprecated
-	@Override
-	public List<Method> getXmlRpcMethodInstances() {
-		return _getList(Method.class);
 	}
 
 	@Override

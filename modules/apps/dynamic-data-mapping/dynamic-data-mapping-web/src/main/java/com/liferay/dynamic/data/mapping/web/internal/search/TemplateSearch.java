@@ -38,14 +38,6 @@ public class TemplateSearch extends SearchContainer<DDMTemplate> {
 			portletRequest, new TemplateDisplayTerms(portletRequest),
 			new TemplateSearchTerms(portletRequest), DEFAULT_CUR_PARAM,
 			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
-
-		TemplateDisplayTerms displayTerms =
-			(TemplateDisplayTerms)getDisplayTerms();
-
-		iteratorURL.setParameter(
-			TemplateDisplayTerms.DESCRIPTION, displayTerms.getDescription());
-		iteratorURL.setParameter(
-			TemplateDisplayTerms.NAME, displayTerms.getName());
 	}
 
 	public TemplateSearch(

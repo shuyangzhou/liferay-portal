@@ -29,8 +29,6 @@ import java.util.Set;
 public class Route {
 
 	public Route(String pattern) {
-		_pattern = pattern;
-
 		_stringParser = StringParser.create(pattern);
 
 		_stringParser.setStringEncoder(_urlEncoder);
@@ -238,10 +236,6 @@ public class Route {
 		return _overriddenParameters;
 	}
 
-	public String getPattern() {
-		return _pattern;
-	}
-
 	/**
 	 * Generates a URL from the parameter map if this route is appropriate.
 	 *
@@ -391,7 +385,6 @@ public class Route {
 	private Set<String> _ignoredParameters;
 	private Map<String, String> _implicitParameters;
 	private Map<String, String> _overriddenParameters;
-	private final String _pattern;
 	private final StringParser _stringParser;
 
 }

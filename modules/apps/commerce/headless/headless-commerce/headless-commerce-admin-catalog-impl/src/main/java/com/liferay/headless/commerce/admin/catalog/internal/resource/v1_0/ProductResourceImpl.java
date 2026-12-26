@@ -152,7 +152,6 @@ import com.liferay.portal.kernel.service.RepositoryLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -1047,6 +1046,28 @@ public class ProductResourceImpl
 		return cpDefinition;
 	}
 
+	private Map<String, String> _createActionMap(
+		String actionName, CPDefinition cpDefinition, String methodName) {
+
+		Map<String, String> action = addAction(
+			actionName, cpDefinition.getCPDefinitionId(), methodName,
+			_cpDefinitionModelResourcePermission);
+
+		if (action == null) {
+			return null;
+		}
+
+		String href = action.get("href");
+
+		action.put(
+			"href",
+			StringUtil.replace(
+				href, String.valueOf(cpDefinition.getCPDefinitionId()),
+				String.valueOf(cpDefinition.getCProductId())));
+
+		return action;
+	}
+
 	private CommerceCatalog _fetchCommerceCatalog(
 			String catalogExternalReferenceCode, Product product)
 		throws Exception {
@@ -1066,67 +1087,12 @@ public class ProductResourceImpl
 
 		return HashMapBuilder.<String, Map<String, String>>put(
 			"delete",
-			() -> {
-				Map<String, String> action = addAction(
-					"UPDATE", cpDefinition.getCPDefinitionId(), "deleteProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			() -> _createActionMap("UPDATE", cpDefinition, "deleteProduct")
 		).put(
-			"get",
-			() -> {
-				Map<String, String> action = addAction(
-					"VIEW", cpDefinition.getCPDefinitionId(), "getProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			"get", () -> _createActionMap("VIEW", cpDefinition, "getProduct")
 		).put(
 			"update",
-			() -> {
-				Map<String, String> action = addAction(
-					"UPDATE", cpDefinition.getCPDefinitionId(), "patchProduct",
-					_cpDefinitionModelResourcePermission);
-
-				if (action == null) {
-					return null;
-				}
-
-				String href = action.get("href");
-
-				action.put(
-					"href",
-					StringUtil.replace(
-						href, String.valueOf(cpDefinition.getCPDefinitionId()),
-						String.valueOf(cpDefinition.getCProductId())));
-
-				return action;
-			}
+			() -> _createActionMap("UPDATE", cpDefinition, "patchProduct")
 		).build();
 	}
 
@@ -1201,7 +1167,8 @@ public class ProductResourceImpl
 			product.getProductConfiguration();
 
 		if (productConfiguration != null) {
-			return _getProductShippingConfiguration(productConfiguration);
+			return ProductConfigurationUtil.getProductShippingConfiguration(
+				productConfiguration);
 		}
 
 		ProductShippingConfiguration productShippingConfiguration =
@@ -1214,19 +1181,6 @@ public class ProductResourceImpl
 		return new ProductShippingConfiguration();
 	}
 
-	private ProductShippingConfiguration _getProductShippingConfiguration(
-		ProductConfiguration productConfiguration) {
-
-		ProductShippingConfiguration productShippingConfiguration =
-			productConfiguration.getProductShippingConfiguration();
-
-		if (productShippingConfiguration == null) {
-			return new ProductShippingConfiguration();
-		}
-
-		return productShippingConfiguration;
-	}
-
 	private ProductTaxConfiguration _getProductTaxConfiguration(
 		Product product) {
 
@@ -1234,7 +1188,8 @@ public class ProductResourceImpl
 			product.getProductConfiguration();
 
 		if (productConfiguration != null) {
-			return _getProductTaxConfiguration(productConfiguration);
+			return ProductConfigurationUtil.getProductTaxConfiguration(
+				productConfiguration);
 		}
 
 		ProductTaxConfiguration productTaxConfiguration =
@@ -1245,19 +1200,6 @@ public class ProductResourceImpl
 		}
 
 		return new ProductTaxConfiguration();
-	}
-
-	private ProductTaxConfiguration _getProductTaxConfiguration(
-		ProductConfiguration productConfiguration) {
-
-		ProductTaxConfiguration productTaxConfiguration =
-			productConfiguration.getProductTaxConfiguration();
-
-		if (productTaxConfiguration == null) {
-			return new ProductTaxConfiguration();
-		}
-
-		return productTaxConfiguration;
 	}
 
 	private Page<Product> _getProductsPage(
@@ -1311,16 +1253,6 @@ public class ProductResourceImpl
 		}
 
 		return _cpDefinitionService.isVersionable(publishedCPDefinition);
-	}
-
-	private boolean _isTaxable(
-		ProductTaxConfiguration productTaxConfiguration) {
-
-		if (productTaxConfiguration.getTaxable() == null) {
-			return true;
-		}
-
-		return productTaxConfiguration.getTaxable();
 	}
 
 	private void _setMainFriendlyURLEntry(
@@ -1399,87 +1331,10 @@ public class ProductResourceImpl
 				cpDefinition.fetchMasterCPConfigurationEntry();
 
 			if (masterCPConfigurationEntry != null) {
-				ProductShippingConfiguration productShippingConfiguration =
-					_getProductShippingConfiguration(productConfiguration);
-
-				ProductTaxConfiguration productTaxConfiguration =
-					_getProductTaxConfiguration(productConfiguration);
-
-				_cpConfigurationEntryService.updateCPConfigurationEntry(
-					GetterUtil.getString(
-						productConfiguration.getExternalReferenceCode(),
-						masterCPConfigurationEntry.getExternalReferenceCode()),
-					masterCPConfigurationEntry.getCPConfigurationEntryId(),
-					GetterUtil.getLong(
-						productTaxConfiguration.getId(),
-						masterCPConfigurationEntry.getCPTaxCategoryId()),
-					ProductConfigurationUtil.getAllowedOrderQuantities(
-						productConfiguration.getAllowedOrderQuantities(),
-						masterCPConfigurationEntry.getAllowedOrderQuantities()),
-					GetterUtil.getBoolean(
-						productConfiguration.getAllowBackOrder(),
-						masterCPConfigurationEntry.isBackOrders()),
-					ProductConfigurationUtil.getCommerceAvailabilityEstimateId(
-						_commerceAvailabilityEstimateService,
-						contextCompany.getCompanyId(),
-						masterCPConfigurationEntry.
-							getCommerceAvailabilityEstimateId(),
-						productConfiguration),
-					GetterUtil.getString(
-						productConfiguration.getInventoryEngine(),
-						masterCPConfigurationEntry.
-							getCPDefinitionInventoryEngine()),
-					GetterUtil.getDouble(
-						productShippingConfiguration.getDepth(),
-						masterCPConfigurationEntry.getDepth()),
-					GetterUtil.getBoolean(
-						productConfiguration.getDisplayAvailability(),
-						masterCPConfigurationEntry.isDisplayAvailability()),
-					GetterUtil.getBoolean(
-						productConfiguration.getDisplayStockQuantity(),
-						masterCPConfigurationEntry.isDisplayStockQuantity()),
-					GetterUtil.getBoolean(
-						productShippingConfiguration.getFreeShipping(),
-						masterCPConfigurationEntry.isFreeShipping()),
-					GetterUtil.getDouble(
-						productShippingConfiguration.getHeight(),
-						masterCPConfigurationEntry.getHeight()),
-					GetterUtil.getString(
-						productConfiguration.getLowStockAction(),
-						masterCPConfigurationEntry.getLowStockActivity()),
-					BigDecimalUtil.get(
-						productConfiguration.getMaxOrderQuantity(),
-						masterCPConfigurationEntry.getMaxOrderQuantity()),
-					BigDecimalUtil.get(
-						productConfiguration.getMinOrderQuantity(),
-						masterCPConfigurationEntry.getMinOrderQuantity()),
-					BigDecimalUtil.get(
-						productConfiguration.getMinStockQuantity(),
-						masterCPConfigurationEntry.getMinStockQuantity()),
-					BigDecimalUtil.get(
-						productConfiguration.getMultipleOrderQuantity(),
-						masterCPConfigurationEntry.getMultipleOrderQuantity()),
-					GetterUtil.getBoolean(
-						productConfiguration.getPurchasable(),
-						masterCPConfigurationEntry.isPurchasable()),
-					GetterUtil.getBoolean(
-						productShippingConfiguration.getShippable(),
-						masterCPConfigurationEntry.isShippable()),
-					GetterUtil.getDouble(
-						productShippingConfiguration.getShippingExtraPrice(),
-						masterCPConfigurationEntry.getShippingExtraPrice()),
-					GetterUtil.getBoolean(
-						productShippingConfiguration.getShippingSeparately(),
-						masterCPConfigurationEntry.isShipSeparately()),
-					GetterUtil.getBoolean(
-						!_isTaxable(productTaxConfiguration),
-						masterCPConfigurationEntry.isTaxExempt()),
-					GetterUtil.getDouble(
-						productShippingConfiguration.getWeight(),
-						masterCPConfigurationEntry.getWeight()),
-					GetterUtil.getDouble(
-						productShippingConfiguration.getWidth(),
-						masterCPConfigurationEntry.getWidth()));
+				ProductConfigurationUtil.updateCPConfigurationEntry(
+					_commerceAvailabilityEstimateService,
+					contextCompany.getCompanyId(), masterCPConfigurationEntry,
+					_cpConfigurationEntryService, productConfiguration);
 			}
 
 			ProductConfigurationUtil.updateCPDefinitionInventory(
@@ -1557,11 +1412,6 @@ public class ProductResourceImpl
 
 		if (productOptions != null) {
 			for (ProductOption productOption : productOptions) {
-				serviceContext.setExpandoBridgeAttributes(
-					_getExpandoBridgeAttributes(
-						CPDefinitionOptionRel.class.getName(),
-						productOption.getCustomFields()));
-
 				CPDefinitionOptionRel cpDefinitionOptionRel =
 					ProductOptionUtil.addOrUpdateCPDefinitionOptionRel(
 						_cpDefinitionOptionRelService, _cpOptionService,

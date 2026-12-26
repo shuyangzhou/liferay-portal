@@ -49,7 +49,7 @@ public class AnnouncementsFlagUADExporterTest
 		AnnouncementsFlag announcementsFlag =
 			_announcementsFlagLocalService.addFlag(
 				userId, RandomTestUtil.randomLong(),
-				AnnouncementsFlagConstants.UNREAD);
+				AnnouncementsFlagConstants.READ);
 
 		_announcementsFlags.add(announcementsFlag);
 

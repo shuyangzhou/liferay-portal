@@ -17,12 +17,6 @@ public interface ActionableDynamicQuery {
 
 	public AddOrderCriteriaMethod getAddOrderCriteriaMethod();
 
-	public PerformActionMethod<?> getPerformActionMethod();
-
-	public PerformCountMethod getPerformCountMethod();
-
-	public boolean isParallel();
-
 	public void performActions() throws PortalException;
 
 	public long performCount() throws PortalException;

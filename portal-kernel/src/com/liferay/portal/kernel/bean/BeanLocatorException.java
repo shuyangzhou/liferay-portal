@@ -10,9 +10,6 @@ package com.liferay.portal.kernel.bean;
  */
 public class BeanLocatorException extends RuntimeException {
 
-	public BeanLocatorException() {
-	}
-
 	public BeanLocatorException(String msg) {
 		super(msg);
 	}

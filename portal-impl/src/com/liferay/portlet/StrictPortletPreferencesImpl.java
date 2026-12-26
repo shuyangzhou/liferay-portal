@@ -16,9 +16,6 @@ import java.util.Map;
 public class StrictPortletPreferencesImpl
 	extends PortletPreferencesImpl implements Cloneable, Serializable {
 
-	public StrictPortletPreferencesImpl() {
-	}
-
 	public StrictPortletPreferencesImpl(
 		long companyId, long ownerId, int ownerType, long plid,
 		String portletId, String xml, Map<String, Preference> preferences) {

@@ -13,9 +13,6 @@ import java.util.List;
  */
 public class SearchContainerResults<R> {
 
-	public SearchContainerResults() {
-	}
-
 	public SearchContainerResults(List<R> results, int total) {
 		_results = results;
 		_total = total;
@@ -29,15 +26,7 @@ public class SearchContainerResults<R> {
 		return _total;
 	}
 
-	public void setResults(List<R> results) {
-		_results = results;
-	}
-
-	public void setTotal(int total) {
-		_total = total;
-	}
-
 	private List<R> _results = new ArrayList<>();
-	private int _total;
+	private final int _total;
 
 }
