@@ -60,28 +60,30 @@ public class DDMFormValuesUtil {
 
 		ddmFormFieldValue.setName(formFieldValue.getName());
 
-		Value value = _VALUE;
-
-		DDMFormField ddmFormField = ddmFormFieldsMap.get(
-			formFieldValue.getName());
-
-		if (ddmFormField != null) {
-			String string = formFieldValue.getValue();
-
-			if ((string != null) && ddmFormField.isLocalizable()) {
-				value = new LocalizedValue(locale) {
-					{
-						addString(locale, string);
-					}
-				};
-			}
-		}
-
-		ddmFormFieldValue.setValue(value);
+		ddmFormFieldValue.setValue(
+			_toValue(
+				ddmFormFieldsMap.get(formFieldValue.getName()), locale,
+				formFieldValue.getValue()));
 
 		return ddmFormFieldValue;
 	}
 
-	private static final Value _VALUE = new UnlocalizedValue((String)null);
+	private static Value _toValue(
+		DDMFormField ddmFormField, Locale locale, String string) {
+
+		if (ddmFormField == null) {
+			return new UnlocalizedValue((String)null);
+		}
+
+		if ((string != null) && ddmFormField.isLocalizable()) {
+			return new LocalizedValue(locale) {
+				{
+					addString(locale, string);
+				}
+			};
+		}
+
+		return new UnlocalizedValue(string);
+	}
 
 }

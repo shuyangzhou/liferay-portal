@@ -33,5 +33,6 @@ CommerceAvalaraTaxRateRelsDisplayContext commerceAvalaraTaxRateRelsDisplayContex
 		namespace="<%= liferayPortletResponse.getNamespace() %>"
 		pageNumber="<%= 1 %>"
 		portletURL="<%= commerceAvalaraTaxRateRelsDisplayContext.getPortletURL() %>"
+		showSearch="<%= false %>"
 	/>
 </aui:form>

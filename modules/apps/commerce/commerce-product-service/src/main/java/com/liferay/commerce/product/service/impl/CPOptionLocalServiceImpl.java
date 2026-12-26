@@ -428,21 +428,16 @@ public class CPOptionLocalServiceImpl extends CPOptionLocalServiceBaseImpl {
 		CPOptionConfiguration cpOptionConfiguration =
 			_getCPOptionConfiguration();
 
-		String[] allowedCommerceOptionTypes =
-			cpOptionConfiguration.allowedCommerceOptionTypes();
+		if (!ArrayUtil.contains(
+				cpOptionConfiguration.allowedCommerceOptionTypes(),
+				commerceOptionTypeKey) ||
+			(skuContributor &&
+			 !ArrayUtil.contains(
+				 CPConstants.PRODUCT_OPTION_SKU_CONTRIBUTOR_FIELD_TYPES,
+				 commerceOptionTypeKey))) {
 
-		if (skuContributor) {
-			allowedCommerceOptionTypes =
-				CPConstants.PRODUCT_OPTION_SKU_CONTRIBUTOR_FIELD_TYPES;
+			throw new CPOptionSKUContributorException();
 		}
-
-		if (ArrayUtil.contains(
-				allowedCommerceOptionTypes, commerceOptionTypeKey)) {
-
-			return;
-		}
-
-		throw new CPOptionSKUContributorException();
 	}
 
 	private static final String[] _SELECTED_FIELD_NAMES = {

@@ -32,16 +32,15 @@ public class ContactOrganizationDTOConverter
 			DTOConverterContext dtoConverterContext, Organization organization)
 		throws Exception {
 
-		ContactOrganizationDTOConverterContext
-			contactOrganizationDTOConverterContext =
-				(ContactOrganizationDTOConverterContext)dtoConverterContext;
+		ContactDTOConverterContext contactDTOConverterContext =
+			(ContactDTOConverterContext)dtoConverterContext;
 
 		return new ContactOrganization() {
 			{
 				setId(organization::getOrganizationId);
 				setName(organization::getName);
 				setSelected(
-					() -> contactOrganizationDTOConverterContext.isSelected(
+					() -> contactDTOConverterContext.isSelected(
 						String.valueOf(organization.getOrganizationId())));
 			}
 		};

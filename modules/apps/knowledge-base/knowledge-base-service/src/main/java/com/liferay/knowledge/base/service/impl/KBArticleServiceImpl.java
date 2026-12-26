@@ -779,7 +779,7 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 			new KBArticleSiblingNavigationHelper(kbArticlePersistence);
 
 		return kbArticleSiblingNavigationHelper.getPreviousAndNextKBArticles(
-			kbArticleId);
+			kbArticle);
 	}
 
 	@Override

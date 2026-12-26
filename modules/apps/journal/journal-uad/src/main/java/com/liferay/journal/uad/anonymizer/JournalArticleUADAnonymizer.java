@@ -20,6 +20,12 @@ public class JournalArticleUADAnonymizer
 
 	@Override
 	protected AssetEntry fetchAssetEntry(JournalArticle journalArticle) {
+		AssetEntry assetEntry = super.fetchAssetEntry(journalArticle);
+
+		if (assetEntry != null) {
+			return assetEntry;
+		}
+
 		return assetEntryLocalService.fetchEntry(
 			JournalArticle.class.getName(),
 			journalArticle.getResourcePrimKey());

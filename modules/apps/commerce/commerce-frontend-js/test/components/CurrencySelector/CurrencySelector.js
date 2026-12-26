@@ -225,6 +225,28 @@ describe('CurrencySelector', () => {
 			});
 		});
 
+		it('shows the current currency when the channel does not offer it', async () => {
+			jest.spyOn(
+				CurrencySelectorUtils,
+				'retrieveCommerceCurrency'
+			).mockImplementation(() => 'EUR');
+
+			const {getByText} = render(
+				<CurrencySelector {...BASE_PROPS} commerceOrderId={123} />
+			);
+
+			await waitFor(() => {
+				expect(getByText('EUR')).toBeInTheDocument();
+			});
+
+			expect(
+				CurrencyChangeModal.confirmCurrencyChange
+			).not.toHaveBeenCalled();
+			expect(
+				CurrencySelectorUtils.storeCommerceCurrency
+			).not.toHaveBeenCalled();
+		});
+
 		it('stores as a cookie the default selected currency code if not present', async () => {
 			jest.spyOn(
 				CurrencySelectorUtils,

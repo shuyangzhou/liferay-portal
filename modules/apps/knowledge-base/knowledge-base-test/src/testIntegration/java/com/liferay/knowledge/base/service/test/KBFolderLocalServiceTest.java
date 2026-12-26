@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.exception.DuplicateKBFolderExternalReferenceCodeException;
+import com.liferay.knowledge.base.exception.DuplicateKBFolderNameException;
 import com.liferay.knowledge.base.exception.InvalidKBFolderNameException;
 import com.liferay.knowledge.base.exception.KBFolderParentException;
 import com.liferay.knowledge.base.exception.NoSuchFolderException;
@@ -741,6 +742,32 @@ public class KBFolderLocalServiceTest {
 	}
 
 	@Test
+	public void testMoveKBFolderToParentKBFolderInHomeKBFolderWithSameName()
+		throws Exception {
+
+		addKBFolder(_kbFolder.getKbFolderId(), "a b");
+		addKBFolder(_kbFolder.getKbFolderId(), "c d");
+
+		KBFolder kbFolder1 = addKBFolder(
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, "a b");
+
+		Assert.assertThrows(
+			DuplicateKBFolderNameException.class,
+			() -> _kbFolderLocalService.moveKBFolder(
+				kbFolder1.getKbFolderId(), _kbFolder.getKbFolderId()));
+
+		KBFolder kbFolder2 = addKBFolder(
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, "c-d");
+
+		Assert.assertEquals("c-d", kbFolder2.getUrlTitle());
+
+		kbFolder2 = _kbFolderLocalService.moveKBFolder(
+			kbFolder2.getKbFolderId(), _kbFolder.getKbFolderId());
+
+		Assert.assertEquals("c-d-1", kbFolder2.getUrlTitle());
+	}
+
+	@Test
 	public void testMoveKBFolderToParentKBFolderInKBFolder() throws Exception {
 		KBFolder kbFolder = addKBFolder(_kbFolder.getKbFolderId());
 		KBFolder parentKBFolder = addKBFolder(_kbFolder.getKbFolderId());
@@ -862,11 +889,17 @@ public class KBFolderLocalServiceTest {
 	protected KBFolder addKBFolder(long parentResourcePrimKey)
 		throws PortalException {
 
+		return addKBFolder(
+			parentResourcePrimKey, RandomTestUtil.randomString());
+	}
+
+	protected KBFolder addKBFolder(long parentResourcePrimKey, String name)
+		throws PortalException {
+
 		return _kbFolderLocalService.addKBFolder(
 			null, _user.getUserId(), _group.getGroupId(),
 			PortalUtil.getClassNameId(KBFolderConstants.getClassName()),
-			parentResourcePrimKey, RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(),
+			parentResourcePrimKey, name, RandomTestUtil.randomString(),
 			ServiceContextTestUtil.getServiceContext(
 				_group, _user.getUserId()));
 	}

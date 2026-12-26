@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-AnalyticsSettingsDisplayContext analyticsSettingsDisplayContext = new AnalyticsSettingsDisplayContext(request, response);
+AnalyticsSettingsDisplayContext analyticsSettingsDisplayContext = new AnalyticsSettingsDisplayContext(request);
 %>
 
 <div>

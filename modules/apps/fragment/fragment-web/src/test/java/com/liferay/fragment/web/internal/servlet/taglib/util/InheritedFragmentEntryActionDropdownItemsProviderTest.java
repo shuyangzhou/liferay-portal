@@ -27,18 +27,40 @@ public class InheritedFragmentEntryActionDropdownItemsProviderTest
 
 	@Test
 	public void testGetActionDropdowns() throws Exception {
+		_testGetActionDropdowns("copy-to", "export");
+
+		Mockito.when(
+			_fragmentEntry.isTypeReact()
+		).thenReturn(
+			true
+		);
+
+		_testGetActionDropdowns("copy-to");
+
+		Mockito.when(
+			_fragmentEntry.isMarketplace()
+		).thenReturn(
+			true
+		);
+
+		_testGetActionDropdowns();
+	}
+
+	private void _testGetActionDropdowns(String... labels) throws Exception {
 		setUpFragmentPermission(true);
 
 		InheritedFragmentEntryActionDropdownItemsProvider
 			inheritedFragmentEntryActionDropdownItemsProvider =
 				new InheritedFragmentEntryActionDropdownItemsProvider(
-					Mockito.mock(FragmentEntry.class), renderRequest,
-					renderResponse);
+					_fragmentEntry, renderRequest, renderResponse);
 
 		assertDropdownItemsInCorrectOrder(
 			inheritedFragmentEntryActionDropdownItemsProvider.
 				getActionDropdownItems(),
-			"copy-to", "export");
+			labels);
 	}
+
+	private final FragmentEntry _fragmentEntry = Mockito.mock(
+		FragmentEntry.class);
 
 }

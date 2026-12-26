@@ -295,7 +295,12 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 			parentKBFolderId = parentKBFolder.getKbFolderId();
 		}
 
-		kbFolder.setParentKBFolderId(parentKBFolderId);
+		if (kbFolder.getParentKBFolderId() != parentKBFolderId) {
+			_validateName(
+				kbFolder.getGroupId(), parentKBFolderId, kbFolder.getName());
+
+			_setParentKBFolderId(kbFolder, parentKBFolderId);
+		}
 
 		kbFolder = kbFolderPersistence.update(kbFolder);
 
@@ -454,8 +459,9 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 			_validateName(kbFolder.getGroupId(), parentResourcePrimKey, name);
 		}
 
+		_setParentKBFolderId(kbFolder, parentResourcePrimKey);
+
 		kbFolder.setModifiedDate(new Date());
-		kbFolder.setParentKBFolderId(parentResourcePrimKey);
 		kbFolder.setName(name);
 		kbFolder.setDescription(description);
 		kbFolder.setExpandoBridgeAttributes(serviceContext);
@@ -635,6 +641,26 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 				indexer.reindex(kbFolder);
 			}
 		}
+	}
+
+	private void _setParentKBFolderId(
+		KBFolder kbFolder, long parentKBFolderId) {
+
+		if (kbFolder.getParentKBFolderId() == parentKBFolderId) {
+			return;
+		}
+
+		KBFolder duplicateKBFolder = kbFolderPersistence.fetchByG_P_UT(
+			kbFolder.getGroupId(), parentKBFolderId, kbFolder.getUrlTitle());
+
+		if (duplicateKBFolder != null) {
+			kbFolder.setUrlTitle(
+				_getUniqueUrlTitle(
+					kbFolder.getGroupId(), parentKBFolderId,
+					kbFolder.getKbFolderId(), kbFolder.getName()));
+		}
+
+		kbFolder.setParentKBFolderId(parentKBFolderId);
 	}
 
 	private void _validateName(long groupId, long parentKBFolderId, String name)

@@ -11,6 +11,7 @@ import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.product.exception.NoSuchChannelException;
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
@@ -123,13 +124,21 @@ public class WishListItemResourceImpl extends BaseWishListItemResourceImpl {
 			Long wishListId, Long accountId, WishListItem wishListItem)
 		throws Exception {
 
-		CPInstance cpInstance = _cpInstanceLocalService.getCPInstance(
-			GetterUtil.getLong(wishListItem.getSkuId()));
-
+		long cProductId = GetterUtil.getLong(wishListItem.getProductId());
+		long cpInstanceId = GetterUtil.getLong(wishListItem.getSkuId());
 		String cpInstanceUuid = StringPool.BLANK;
 
-		if (cpInstance != null) {
+		if (cpInstanceId > 0) {
+			CPInstance cpInstance = _cpInstanceLocalService.getCPInstance(
+				cpInstanceId);
+
 			cpInstanceUuid = cpInstance.getCPInstanceUuid();
+
+			if (cProductId == 0) {
+				CPDefinition cpDefinition = cpInstance.getCPDefinition();
+
+				cProductId = cpDefinition.getCProductId();
+			}
 		}
 
 		CommerceWishList commerceWishList =
@@ -150,8 +159,8 @@ public class WishListItemResourceImpl extends BaseWishListItemResourceImpl {
 
 		CommerceWishListItem commerceWishListItem =
 			_commerceWishListItemService.addOrUpdateCommerceWishListItem(
-				accountId, wishListId, cpInstanceUuid,
-				wishListItem.getProductId(), wishListItem.toString());
+				accountId, wishListId, cpInstanceUuid, cProductId,
+				wishListItem.toString());
 
 		return _toWishListItem(
 			commerceWishListItem,

@@ -6,12 +6,14 @@
 package com.liferay.commerce.product.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.model.CommerceCatalog;
+import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalService;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalService;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
@@ -247,10 +249,18 @@ public class CPDefinitionOptionValueRelServiceTest {
 		CPDefinition cpDefinition = CPTestUtil.addCPDefinition(
 			_commerceCatalog.getGroupId());
 
+		CPOption cpOption = CPTestUtil.addCPOption(
+			_commerceCatalog.getGroupId(), true);
+
 		CPDefinitionOptionRel cpDefinitionOptionRel =
-			CPTestUtil.addCPDefinitionOptionRel(
-				_commerceCatalog.getGroupId(), cpDefinition.getCPDefinitionId(),
-				false, 0);
+			_cpDefinitionOptionRelLocalService.addCPDefinitionOptionRel(
+				null, cpDefinition.getCPDefinitionId(),
+				cpOption.getCPOptionId(),
+				RandomTestUtil.randomLocaleStringMap(),
+				RandomTestUtil.randomLocaleStringMap(),
+				cpOption.getCommerceOptionTypeKey(),
+				RandomTestUtil.randomDouble(), false, false, false, false,
+				CPConstants.PRODUCT_OPTION_PRICE_TYPE_DYNAMIC, _serviceContext);
 
 		CPInstance cpInstance1 = CPTestUtil.addCPInstanceFromCatalog(
 			_commerceCatalog.getGroupId());
@@ -292,6 +302,10 @@ public class CPDefinitionOptionValueRelServiceTest {
 	private CommerceCatalogLocalService _commerceCatalogLocalService;
 
 	private CPDefinitionOptionRel _cpDefinitionOptionRel;
+
+	@Inject
+	private CPDefinitionOptionRelLocalService
+		_cpDefinitionOptionRelLocalService;
 
 	@Inject
 	private CPDefinitionOptionValueRelLocalService

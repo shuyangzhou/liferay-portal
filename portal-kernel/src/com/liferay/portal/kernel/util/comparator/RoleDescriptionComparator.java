@@ -14,10 +14,10 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class RoleDescriptionComparator extends OrderByComparator<Role> {
 
 	public static final String ORDER_BY_ASC =
-		"Role_.description ASC, Role_.name ASC";
+		"CAST_CLOB_TEXT(Role_.description) ASC, Role_.name ASC";
 
 	public static final String ORDER_BY_DESC =
-		"Role_.description DESC, Role_.name DESC";
+		"CAST_CLOB_TEXT(Role_.description) DESC, Role_.name DESC";
 
 	public static final String[] ORDER_BY_FIELDS = {"description", "name"};
 

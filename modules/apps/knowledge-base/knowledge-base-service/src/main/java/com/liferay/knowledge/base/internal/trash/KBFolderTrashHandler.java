@@ -6,6 +6,7 @@
 package com.liferay.knowledge.base.internal.trash;
 
 import com.liferay.knowledge.base.constants.KBActionKeys;
+import com.liferay.knowledge.base.exception.DuplicateKBFolderNameException;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.util.KnowledgeBaseUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -19,6 +20,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.trash.TrashHandler;
 import com.liferay.trash.TrashHelper;
 import com.liferay.trash.constants.TrashActionKeys;
+import com.liferay.trash.exception.RestoreEntryException;
 
 import jakarta.portlet.PortletRequest;
 
@@ -169,8 +171,15 @@ public class KBFolderTrashHandler extends BaseKBTrashHandler {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		kbFolderLocalService.moveKBFolderFromTrash(
-			userId, classPK, containerModelId);
+		try {
+			kbFolderLocalService.moveKBFolderFromTrash(
+				userId, classPK, containerModelId);
+		}
+		catch (DuplicateKBFolderNameException duplicateKBFolderNameException) {
+			throw new RestoreEntryException(
+				RestoreEntryException.DUPLICATE,
+				duplicateKBFolderNameException);
+		}
 	}
 
 	@Override

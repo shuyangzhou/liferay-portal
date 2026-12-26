@@ -48,8 +48,14 @@ public class ReindexStatusResourceImpl extends BaseReindexStatusResourceImpl {
 		return new ReindexStatus() {
 			{
 				setCompletionPercentage(
-					() -> MapUtil.getLong(
-						backgroundTaskStatus.getAttributes(), "percentage"));
+					() -> {
+						if (backgroundTaskStatus == null) {
+							return 0L;
+						}
+
+						return MapUtil.getLong(
+							backgroundTaskStatus.getAttributes(), "percentage");
+					});
 				setKey(
 					() -> MapUtil.getString(
 						backgroundTask.getTaskContextMap(),

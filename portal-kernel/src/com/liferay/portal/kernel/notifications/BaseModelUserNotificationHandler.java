@@ -55,10 +55,8 @@ public abstract class BaseModelUserNotificationHandler
 			return null;
 		}
 
-		AssetRenderer<?> assetRenderer = null;
-
 		try {
-			assetRenderer = assetRendererFactory.getAssetRenderer(classPK);
+			return assetRendererFactory.getAssetRenderer(classPK);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -66,7 +64,7 @@ public abstract class BaseModelUserNotificationHandler
 			}
 		}
 
-		return assetRenderer;
+		return null;
 	}
 
 	@Override

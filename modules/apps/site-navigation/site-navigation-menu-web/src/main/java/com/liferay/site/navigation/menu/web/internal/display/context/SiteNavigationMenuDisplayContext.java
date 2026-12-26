@@ -212,7 +212,7 @@ public class SiteNavigationMenuDisplayContext {
 			return StringPool.BLANK;
 		}
 
-		if (isSiteNavigationMenuSelected()) {
+		if (getSelectSiteNavigationMenuId() > 0) {
 			SiteNavigationMenuItem siteNavigationMenuItem =
 				SiteNavigationMenuItemLocalServiceUtil.
 					fetchSiteNavigationMenuItemByExternalReferenceCode(

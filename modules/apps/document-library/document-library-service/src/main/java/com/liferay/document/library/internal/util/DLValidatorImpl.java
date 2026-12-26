@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.upload.configuration.UploadServletRequestConfigurationProvider;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeFormatter;
@@ -38,7 +39,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
@@ -97,42 +97,25 @@ public final class DLValidatorImpl implements DLValidator {
 			limit,
 			_min(
 				_getGlobalMaxAllowableSize(companyId, groupId),
-				_min(
-					MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
-						mimeType,
-						_dlSizeLimitConfigurationProvider.
-							getSystemMimeTypeSizeLimit()),
-					_min(
-						MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
-							mimeType,
-							_dlSizeLimitConfigurationProvider.
-								getCompanyMimeTypeSizeLimit(companyId)),
-						MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
-							mimeType,
-							_dlSizeLimitConfigurationProvider.
-								getGroupMimeTypeSizeLimit(groupId))))));
+				_getMimeTypeSizeLimit(companyId, groupId, mimeType)));
 	}
 
 	@Override
 	public Map<String, Long> getMimeTypeSizeLimit(long groupId) {
-		Map<String, Long> mimeTypeSizeLimit = new HashMap<>(
-			_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
-				groupId));
+		long companyId = _getCompanyId(groupId);
 
-		Map<String, Long> companyMimeTypeSizeLimit =
+		Map<String, Long> mimeTypeSizeLimit = HashMapBuilder.putAll(
 			_dlSizeLimitConfigurationProvider.getCompanyMimeTypeSizeLimit(
-				_getCompanyId(groupId));
+				companyId)
+		).putAll(
+			_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(groupId)
+		).putAll(
+			_dlSizeLimitConfigurationProvider.getSystemMimeTypeSizeLimit()
+		).build();
 
-		companyMimeTypeSizeLimit.forEach(
-			(key, value) -> mimeTypeSizeLimit.merge(
-				key, value, (value1, value2) -> _min(value1, value2)));
-
-		Map<String, Long> systemMimeTypeSizeLimit =
-			_dlSizeLimitConfigurationProvider.getSystemMimeTypeSizeLimit();
-
-		systemMimeTypeSizeLimit.forEach(
-			(key, value) -> mimeTypeSizeLimit.merge(
-				key, value, (value1, value2) -> _min(value1, value2)));
+		mimeTypeSizeLimit.replaceAll(
+			(mimeType, sizeLimit) -> _getMimeTypeSizeLimit(
+				companyId, groupId, mimeType));
 
 		return mimeTypeSizeLimit;
 	}
@@ -208,10 +191,10 @@ public final class DLValidatorImpl implements DLValidator {
 
 		boolean validFileExtension = false;
 
-		for (String fileExtension : _dlConfiguration.fileExtensions()) {
-			String fileNameExtension = StringUtil.toLowerCase(
-				FileUtil.getExtension(fileName));
+		String fileNameExtension = StringUtil.toLowerCase(
+			FileUtil.getExtension(fileName));
 
+		for (String fileExtension : _dlConfiguration.fileExtensions()) {
 			if (StringPool.STAR.equals(fileExtension) ||
 				StringUtil.equals(
 					fileNameExtension,
@@ -391,28 +374,6 @@ public final class DLValidatorImpl implements DLValidator {
 			DLConfiguration.class, properties);
 	}
 
-	protected void setConfigurationProvider(
-		ConfigurationProvider configurationProvider) {
-
-		_configurationProvider = configurationProvider;
-	}
-
-	protected void setDLConfiguration(DLConfiguration dlConfiguration) {
-		_dlConfiguration = dlConfiguration;
-	}
-
-	protected void setGroupLocalService(GroupLocalService groupLocalService) {
-		_groupLocalService = groupLocalService;
-	}
-
-	protected void setUploadServletRequestConfigurationHelper(
-		UploadServletRequestConfigurationProvider
-			uploadServletRequestConfigurationProvider) {
-
-		_uploadServletRequestConfigurationProvider =
-			uploadServletRequestConfigurationProvider;
-	}
-
 	private long _getCompanyId(long groupId) {
 		Group group = _groupLocalService.fetchGroup(groupId);
 
@@ -432,6 +393,24 @@ public final class DLValidatorImpl implements DLValidator {
 					_dlSizeLimitConfigurationProvider.getCompanyFileMaxSize(
 						companyId),
 					_dlSizeLimitConfigurationProvider.getGroupFileMaxSize(
+						groupId))));
+	}
+
+	private long _getMimeTypeSizeLimit(
+		long companyId, long groupId, String mimeType) {
+
+		return _min(
+			MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+				mimeType,
+				_dlSizeLimitConfigurationProvider.getSystemMimeTypeSizeLimit()),
+			_min(
+				MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+					mimeType,
+					_dlSizeLimitConfigurationProvider.
+						getCompanyMimeTypeSizeLimit(companyId)),
+				MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+					mimeType,
+					_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
 						groupId))));
 	}
 

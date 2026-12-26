@@ -14,7 +14,6 @@ import com.liferay.analytics.settings.rest.internal.client.model.AnalyticsDataSo
 import com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ChannelDTOConverterContext;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.ChannelResource;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Sort;
@@ -25,7 +24,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
-import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
@@ -52,17 +50,15 @@ public class ChannelResourceImpl extends BaseChannelResourceImpl {
 			String keywords, Pagination pagination, Sort[] sorts)
 		throws Exception {
 
-		com.liferay.analytics.settings.rest.internal.client.pagination.Page
-			<AnalyticsChannel> analyticsChannelsPage =
-				_analyticsCloudClient.getAnalyticsChannelsPage(
-					_configurationProvider.getCompanyConfiguration(
-						AnalyticsConfiguration.class,
-						contextCompany.getCompanyId()),
-					keywords, pagination.getPage() - 1,
-					pagination.getPageSize(), sorts);
 		AnalyticsConfiguration analyticsConfiguration =
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId());
+
+		com.liferay.analytics.settings.rest.internal.client.pagination.Page
+			<AnalyticsChannel> analyticsChannelsPage =
+				_analyticsCloudClient.getAnalyticsChannelsPage(
+					analyticsConfiguration, keywords, pagination.getPage() - 1,
+					pagination.getPageSize(), sorts);
 
 		return Page.of(
 			transform(
@@ -95,10 +91,7 @@ public class ChannelResourceImpl extends BaseChannelResourceImpl {
 					channel.getChannelId(),
 					contextAcceptLanguage.getPreferredLocale()),
 				_analyticsCloudClient.updateAnalyticsChannel(
-					channel.getChannelId(),
-					_configurationProvider.getCompanyConfiguration(
-						AnalyticsConfiguration.class,
-						contextUser.getCompanyId()),
+					channel.getChannelId(), analyticsConfiguration,
 					analyticsConfiguration.liferayAnalyticsDataSourceId(),
 					contextAcceptLanguage.getPreferredLocale(),
 					transform(
@@ -127,9 +120,7 @@ public class ChannelResourceImpl extends BaseChannelResourceImpl {
 
 		AnalyticsChannel analyticsChannel =
 			_analyticsCloudClient.updateAnalyticsChannel(
-				channel.getChannelId(),
-				_configurationProvider.getCompanyConfiguration(
-					AnalyticsConfiguration.class, contextUser.getCompanyId()),
+				channel.getChannelId(), analyticsConfiguration,
 				dataSource.getDataSourceId(),
 				contextAcceptLanguage.getPreferredLocale(),
 				transform(
@@ -151,8 +142,8 @@ public class ChannelResourceImpl extends BaseChannelResourceImpl {
 
 		_analyticsCloudClient.updateAnalyticsDataSourceDetails(
 			null,
-			_configurationProvider.getCompanyConfiguration(
-				AnalyticsConfiguration.class, contextCompany.getCompanyId()),
+			_analyticsSettingsManager.getAnalyticsConfiguration(
+				contextCompany.getCompanyId()),
 			null);
 
 		return _channelDTOConverter.toDTO(
@@ -175,19 +166,13 @@ public class ChannelResourceImpl extends BaseChannelResourceImpl {
 				channel.getChannelId(),
 				contextAcceptLanguage.getPreferredLocale()),
 			_analyticsCloudClient.addAnalyticsChannel(
-				_configurationProvider.getCompanyConfiguration(
-					AnalyticsConfiguration.class,
-					contextCompany.getCompanyId()),
-				channel.getName()));
+				analyticsConfiguration, channel.getName()));
 	}
 
 	@Activate
 	protected void activate() {
 		_analyticsCloudClient = new AnalyticsCloudClient(_http);
 	}
-
-	@Reference
-	protected DTOConverterRegistry dtoConverterRegistry;
 
 	private AnalyticsDataSource _getAnalyticsDataSource(
 		long analyticsDataSourceId,
@@ -211,9 +196,6 @@ public class ChannelResourceImpl extends BaseChannelResourceImpl {
 		target = "(component.name=com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ChannelDTOConverter)"
 	)
 	private DTOConverter<AnalyticsChannel, Channel> _channelDTOConverter;
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

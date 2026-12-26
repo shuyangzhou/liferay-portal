@@ -76,23 +76,6 @@ public class UADExportBackgroundTaskManagerUtil {
 		return _translate(backgroundTaskModels);
 	}
 
-	public static int getBackgroundTasksCount(long groupId, long userId) {
-		return (int)BackgroundTaskLocalServiceUtil.dynamicQueryCount(
-			_getDynamicQuery(groupId, userId));
-	}
-
-	public static int getBackgroundTasksCount(
-		long groupId, long userId, int status) {
-
-		DynamicQuery dynamicQuery = _getDynamicQuery(groupId, userId);
-
-		dynamicQuery = dynamicQuery.add(
-			RestrictionsFactoryUtil.eq("status", status));
-
-		return (int)BackgroundTaskLocalServiceUtil.dynamicQueryCount(
-			dynamicQuery);
-	}
-
 	private static BackgroundTask _getBackgroundTask(
 		com.liferay.portal.background.task.model.BackgroundTask
 			backgroundTask) {

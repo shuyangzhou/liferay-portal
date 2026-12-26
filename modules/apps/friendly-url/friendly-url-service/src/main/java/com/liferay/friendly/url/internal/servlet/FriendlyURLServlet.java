@@ -53,7 +53,6 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutFriendlyURLLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -634,11 +633,10 @@ public class FriendlyURLServlet extends HttpServlet {
 
 		String proxyPath = portal.getPathProxy();
 
-		_user = GetterUtil.getBoolean(
-			servletConfig.getInitParameter("servlet.init.user"));
-
 		if (_private) {
-			if (_user) {
+			if (GetterUtil.getBoolean(
+					servletConfig.getInitParameter("servlet.init.user"))) {
+
 				_friendlyURLPathPrefix = portal.getPathFriendlyURLPrivateUser();
 			}
 			else {
@@ -943,9 +941,6 @@ public class FriendlyURLServlet extends HttpServlet {
 
 	@Reference
 	protected LayoutLocalService layoutLocalService;
-
-	@Reference
-	protected LayoutService layoutService;
 
 	@Reference
 	protected LayoutUtilityPageEntryLocalService
@@ -1440,6 +1435,5 @@ public class FriendlyURLServlet extends HttpServlet {
 	private String _friendlyURLPathPrefix;
 	private int _pathInfoOffset;
 	private boolean _private;
-	private boolean _user;
 
 }

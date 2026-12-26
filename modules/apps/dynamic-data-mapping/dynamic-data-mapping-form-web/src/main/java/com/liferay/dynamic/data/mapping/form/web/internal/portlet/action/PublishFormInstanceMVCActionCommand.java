@@ -11,13 +11,10 @@ import com.liferay.dynamic.data.mapping.form.values.query.DDMFormValuesQuery;
 import com.liferay.dynamic.data.mapping.form.values.query.DDMFormValuesQueryFactory;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceSettings;
-import com.liferay.dynamic.data.mapping.model.DDMFormInstanceVersion;
-import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.model.Value;
-import com.liferay.dynamic.data.mapping.service.DDMFormInstanceService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.dynamic.data.mapping.util.DDMFormInstanceFactory;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.model.Role;
@@ -26,10 +23,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -56,47 +50,20 @@ public class PublishFormInstanceMVCActionCommand
 			LiferayPortletURL portletURL)
 		throws Exception {
 
-		DDMFormInstance ddmFormInstance =
-			saveFormInstanceMVCCommandHelper.saveFormInstance(
-				actionRequest, actionResponse, true);
-
-		boolean published = !_isFormInstancePublished(ddmFormInstance);
-
-		_updateFormInstancePermission(
-			actionRequest, ddmFormInstance.getFormInstanceId(), published);
-
 		DDMFormValues settingsDDMFormValues =
-			ddmFormInstance.getSettingsDDMFormValues();
+			saveFormInstanceMVCCommandHelper.getSettingsDDMFormValues(
+				actionRequest);
+
+		boolean published = !_isPublished(settingsDDMFormValues);
 
 		_updatePublishedDDMFormFieldValue(settingsDDMFormValues, published);
 
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			DDMFormInstance.class.getName(), actionRequest);
+		DDMFormInstance ddmFormInstance =
+			saveFormInstanceMVCCommandHelper.saveFormInstance(
+				actionRequest, settingsDDMFormValues, true);
 
-		if (published) {
-			serviceContext.setAttribute(
-				"status", WorkflowConstants.STATUS_APPROVED);
-		}
-		else {
-			DDMFormInstanceVersion latestFormInstanceVersion =
-				ddmFormInstance.getFormInstanceVersion(
-					ddmFormInstance.getVersion());
-
-			serviceContext.setAttribute(
-				"status", latestFormInstanceVersion.getStatus());
-		}
-
-		DDMStructure ddmStructure = ddmFormInstance.getStructure();
-
-		DDMStructureVersion latestDDMStructureVersion =
-			ddmStructure.getLatestStructureVersion();
-
-		ddmFormInstance = _ddmFormInstanceService.updateFormInstance(
-			ddmFormInstance.getFormInstanceId(), ddmFormInstance.getNameMap(),
-			ddmFormInstance.getDescriptionMap(),
-			latestDDMStructureVersion.getDDMForm(),
-			latestDDMStructureVersion.getDDMFormLayout(), settingsDDMFormValues,
-			serviceContext);
+		_updateFormInstancePermission(
+			actionRequest, ddmFormInstance.getFormInstanceId(), published);
 
 		portletURL.setParameter(
 			"formInstanceId",
@@ -105,11 +72,10 @@ public class PublishFormInstanceMVCActionCommand
 		portletURL.setParameter("showPublishAlert", Boolean.TRUE.toString());
 	}
 
-	private boolean _isFormInstancePublished(DDMFormInstance formInstance)
-		throws Exception {
-
+	private boolean _isPublished(DDMFormValues settingsDDMFormValues) {
 		DDMFormInstanceSettings ddmFormInstanceSettings =
-			formInstance.getSettingsModel();
+			DDMFormInstanceFactory.create(
+				DDMFormInstanceSettings.class, settingsDDMFormValues);
 
 		return ddmFormInstanceSettings.published();
 	}
@@ -169,9 +135,6 @@ public class PublishFormInstanceMVCActionCommand
 		value.addString(
 			ddmFormValues.getDefaultLocale(), Boolean.toString(published));
 	}
-
-	@Reference
-	private DDMFormInstanceService _ddmFormInstanceService;
 
 	@Reference
 	private DDMFormValuesQueryFactory _ddmFormValuesQueryFactory;

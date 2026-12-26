@@ -77,7 +77,8 @@ public class CommercePaymentEntryAuditModelPreFilterContributor
 
 		for (String logType : logTypes) {
 			logTypeBooleanFilter.add(
-				new TermFilter("logType", logType), BooleanClauseOccur.SHOULD);
+				new TermFilter("logType.raw", logType),
+				BooleanClauseOccur.SHOULD);
 		}
 
 		logTypeBooleanFilter.add(

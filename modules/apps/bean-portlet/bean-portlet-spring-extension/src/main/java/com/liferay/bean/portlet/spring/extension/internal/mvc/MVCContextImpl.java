@@ -20,16 +20,12 @@ import jakarta.mvc.security.Encoders;
 import jakarta.portlet.PortletContext;
 import jakarta.portlet.PortletRequest;
 
-import jakarta.servlet.http.Cookie;
-
 import jakarta.ws.rs.core.Configuration;
 import jakarta.ws.rs.core.UriBuilder;
 
 import java.net.URI;
 
 import java.util.Collections;
-import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -63,33 +59,10 @@ public class MVCContextImpl implements MvcContext {
 		_csrf = new CsrfImpl(
 			"p_auth", csrfLiferayPortletURL.getParameter("p_auth"));
 
-		Map<String, jakarta.ws.rs.core.Cookie> cookieMap = new HashMap<>();
-
-		Cookie[] cookies = portletRequest.getCookies();
-
-		if (cookies != null) {
-			for (Cookie cookie : cookies) {
-				cookieMap.put(
-					cookie.getName(),
-					new jakarta.ws.rs.core.Cookie(
-						cookie.getName(), cookie.getValue()));
-			}
-		}
-
-		Map<String, String> headerMap = new HashMap<>();
-
-		Enumeration<String> enumeration = portletRequest.getPropertyNames();
-
-		while (enumeration.hasMoreElements()) {
-			String header = enumeration.nextElement();
-
-			headerMap.put(header, portletRequest.getProperty(header));
-		}
-
 		LocaleResolverContext localeResolverContext =
 			new LocaleResolverContextImpl(
 				Collections.list(portletRequest.getLocales()), _configuration,
-				cookieMap, headerMap, new UriInfoImpl());
+				portletRequest, new UriInfoImpl());
 
 		Locale locale = null;
 
@@ -99,6 +72,10 @@ public class MVCContextImpl implements MvcContext {
 			if (locale != null) {
 				break;
 			}
+		}
+
+		if (locale == null) {
+			locale = portletRequest.getLocale();
 		}
 
 		_locale = locale;

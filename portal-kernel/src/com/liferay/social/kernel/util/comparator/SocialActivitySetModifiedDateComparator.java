@@ -36,20 +36,8 @@ public class SocialActivitySetModifiedDateComparator
 	public int compare(
 		SocialActivitySet activitySet1, SocialActivitySet activitySet2) {
 
-		long modifiedDate1 = activitySet1.getModifiedDate();
-		long modifiedDate2 = activitySet2.getModifiedDate();
-
-		int value = 0;
-
-		if (modifiedDate1 == modifiedDate2) {
-			value = 0;
-		}
-		else if (modifiedDate1 < modifiedDate2) {
-			value = -1;
-		}
-		else {
-			value = 1;
-		}
+		int value = Long.compare(
+			activitySet1.getModifiedDate(), activitySet2.getModifiedDate());
 
 		if (_ascending) {
 			return value;

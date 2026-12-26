@@ -75,7 +75,13 @@ public class FormContextUtil {
 	}
 
 	private static String _getString(Map<String, Object> map, String key) {
-		return String.valueOf(map.getOrDefault(key, ""));
+		Object value = map.get(key);
+
+		if (value == null) {
+			return "";
+		}
+
+		return String.valueOf(value);
 	}
 
 	private static FormFieldContext _toFormFieldContext(

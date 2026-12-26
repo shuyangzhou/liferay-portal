@@ -10,7 +10,6 @@ import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetCategoryModel;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
-import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.util.AssetHelper;
 import com.liferay.asset.util.comparator.AssetRendererFactoryTypeNameComparator;
@@ -61,11 +60,9 @@ import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -104,9 +101,10 @@ public class
 
 		try {
 			AssetEntryQuery assetEntryQuery = _getAssetEntryQuery(
-				assetCategories, collectionQuery, _getGroupIds());
+				collectionQuery, _getGroupIds());
 
-			SearchContext searchContext = _getSearchContext(assetEntry);
+			SearchContext searchContext = _getSearchContext(
+				assetCategories, assetEntry);
 
 			Hits hits = _assetHelper.search(
 				searchContext, assetEntryQuery, assetEntryQuery.getStart(),
@@ -151,27 +149,6 @@ public class
 		return AssetEntry.class;
 	}
 
-	private long[] _getAssetCategories(
-		List<AssetCategory> assetEntryAssetCategories) {
-
-		List<AssetCategory> assetCategories = new ArrayList<>();
-		Set<Long> assetVocabularies = new HashSet<>();
-
-		for (AssetCategory assetCategory : assetEntryAssetCategories) {
-			if (!assetVocabularies.contains(assetCategory.getVocabularyId())) {
-				assetCategories.addAll(
-					_assetCategoryLocalService.getVocabularyCategories(
-						assetCategory.getVocabularyId(), QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS, null));
-			}
-
-			assetVocabularies.add(assetCategory.getVocabularyId());
-		}
-
-		return ListUtil.toLongArray(
-			assetCategories, AssetCategoryModel::getCategoryId);
-	}
-
 	private BooleanClause[] _getAssetEntryIdBooleanClause(
 		AssetEntry assetEntry) {
 
@@ -196,13 +173,10 @@ public class
 	}
 
 	private AssetEntryQuery _getAssetEntryQuery(
-		List<AssetCategory> assetEntryAssetCategories,
 		CollectionQuery collectionQuery, long[] groupIds) {
 
 		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
 
-		assetEntryQuery.setAnyCategoryIds(
-			_getAssetCategories(assetEntryAssetCategories));
 		assetEntryQuery.setClassNameIds(_getClassNameIds(collectionQuery));
 		assetEntryQuery.setEnablePermissions(true);
 
@@ -321,7 +295,9 @@ public class
 		return finalStep.build();
 	}
 
-	private SearchContext _getSearchContext(AssetEntry assetEntry) {
+	private SearchContext _getSearchContext(
+		List<AssetCategory> assetCategories, AssetEntry assetEntry) {
+
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
@@ -337,6 +313,9 @@ public class
 			serviceContext.getCompanyId(), null, themeDisplay.getLayout(), null,
 			serviceContext.getScopeGroupId(), null, serviceContext.getUserId());
 
+		searchContext.setAssetVocabularyIds(
+			ListUtil.toLongArray(
+				assetCategories, AssetCategoryModel::getVocabularyId));
 		searchContext.setBooleanClauses(
 			_getAssetEntryIdBooleanClause(assetEntry));
 
@@ -345,9 +324,6 @@ public class
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		AssetEntriesWithAssetCategoriesInTheSameAssetVocabulariesRelatedInfoItemCollectionProvider.class);
-
-	@Reference
-	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	@Reference
 	private AssetHelper _assetHelper;

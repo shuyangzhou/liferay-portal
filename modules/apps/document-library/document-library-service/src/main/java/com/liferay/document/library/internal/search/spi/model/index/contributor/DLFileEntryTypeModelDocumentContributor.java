@@ -11,6 +11,9 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
+import java.util.Locale;
+import java.util.Map;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -32,19 +35,14 @@ public class DLFileEntryTypeModelDocumentContributor
 				dlFileEntryType.getDescriptionMap(),
 				dlFileEntryType.getDefaultLanguageId(),
 				dlFileEntryType.getGroupId()));
-		document.addLocalizedText(
-			Field.NAME,
-			_localization.populateLocalizationMap(
-				dlFileEntryType.getNameMap(),
-				dlFileEntryType.getDefaultLanguageId(),
-				dlFileEntryType.getGroupId()));
-		document.addLocalizedKeyword(
-			"localized_name",
-			_localization.populateLocalizationMap(
-				dlFileEntryType.getNameMap(),
-				dlFileEntryType.getDefaultLanguageId(),
-				dlFileEntryType.getGroupId()),
-			true, true);
+
+		Map<Locale, String> nameMap = _localization.populateLocalizationMap(
+			dlFileEntryType.getNameMap(),
+			dlFileEntryType.getDefaultLanguageId(),
+			dlFileEntryType.getGroupId());
+
+		document.addLocalizedText(Field.NAME, nameMap);
+		document.addLocalizedKeyword("localized_name", nameMap, true, true);
 	}
 
 	@Reference

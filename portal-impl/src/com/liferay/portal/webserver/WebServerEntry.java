@@ -72,34 +72,6 @@ public class WebServerEntry {
 		return _size;
 	}
 
-	public void setCreateDate(Date createDate) {
-		_createDate = createDate;
-	}
-
-	public void setDescription(String description) {
-		_description = description;
-	}
-
-	public void setModifiedDate(Date modifiedDate) {
-		_modifiedDate = modifiedDate;
-	}
-
-	public void setModifiedDateString(String modifiedDateString) {
-		_modifiedDateString = modifiedDateString;
-	}
-
-	public void setName(String name) {
-		_name = name;
-	}
-
-	public void setPath(String path) {
-		_path = path;
-	}
-
-	public void setSize(long size) {
-		_size = size;
-	}
-
 	protected String getPath(String path, String name) {
 		if (name.endsWith(StringPool.SLASH)) {
 			name = HttpComponentsUtil.fixPath(name, false, true);

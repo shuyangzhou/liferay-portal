@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroupGroupRole;
-import com.liferay.portal.kernel.model.UserGroupRole;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -57,8 +56,6 @@ import com.liferay.portal.workflow.kaleo.runtime.ExecutionContext;
 import com.liferay.portal.workflow.kaleo.runtime.KaleoSignaler;
 import com.liferay.portal.workflow.kaleo.runtime.TaskManager;
 import com.liferay.portal.workflow.kaleo.runtime.assignment.AggregateKaleoTaskAssignmentSelector;
-import com.liferay.portal.workflow.kaleo.runtime.assignment.KaleoTaskAssignmentSelector;
-import com.liferay.portal.workflow.kaleo.runtime.assignment.KaleoTaskAssignmentSelectorRegistry;
 import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 import com.liferay.portal.workflow.kaleo.runtime.util.comparator.KaleoTaskInstanceTokenOrderByComparator;
 import com.liferay.portal.workflow.kaleo.service.KaleoTaskAssignmentInstanceLocalService;
@@ -69,9 +66,9 @@ import com.liferay.portal.workflow.kaleo.service.KaleoTaskInstanceTokenService;
 import java.io.Serializable;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -639,31 +636,18 @@ public class WorkflowTaskManagerImpl implements WorkflowTaskManager {
 				return false;
 			}
 
+			Set<User> allowedUsers = new HashSet<>();
 			long assignedUserId = _getAssignedUserId(workflowTaskId);
 
-			ExecutionContext executionContext = _createExecutionContext(
-				kaleoTaskInstanceToken);
+			for (KaleoTaskAssignment kaleoTaskAssignment :
+					_getKaleoTaskAssignments(kaleoTaskInstanceToken)) {
 
-			List<KaleoTaskAssignment> configuredKaleoTaskAssignments =
-				_kaleoTaskAssignmentLocalService.getKaleoTaskAssignments(
-					kaleoTaskInstanceToken.getKaleoTaskId());
+				_populateAllowedUsers(
+					_ACTION_TYPE_ASSIGN, allowedUsers, assignedUserId,
+					kaleoTaskAssignment, kaleoTaskInstanceToken);
 
-			for (KaleoTaskAssignment configuredKaleoTaskAssignment :
-					configuredKaleoTaskAssignments) {
-
-				Collection<KaleoTaskAssignment> calculatedKaleoTaskAssignments =
-					_getKaleoTaskAssignments(
-						configuredKaleoTaskAssignment, executionContext);
-
-				for (KaleoTaskAssignment calculatedKaleoTaskAssignment :
-						calculatedKaleoTaskAssignments) {
-
-					if (_hasAssignableUsers(
-							calculatedKaleoTaskAssignment,
-							kaleoTaskInstanceToken, assignedUserId)) {
-
-						return true;
-					}
+				if (!allowedUsers.isEmpty()) {
+					return true;
 				}
 			}
 
@@ -859,17 +843,33 @@ public class WorkflowTaskManagerImpl implements WorkflowTaskManager {
 		return 0L;
 	}
 
-	private Collection<KaleoTaskAssignment> _getKaleoTaskAssignments(
-			KaleoTaskAssignment kaleoTaskAssignment,
-			ExecutionContext executionContext)
+	private List<KaleoTaskAssignment> _getKaleoTaskAssignments(
+			KaleoTaskInstanceToken kaleoTaskInstanceToken)
 		throws PortalException {
 
-		KaleoTaskAssignmentSelector kaleoTaskAssignmentSelector =
-			_kaleoTaskAssignmentSelectorRegistry.getKaleoTaskAssignmentSelector(
-				kaleoTaskAssignment.getAssigneeClassName());
+		List<KaleoTaskAssignment> kaleoTaskAssignments = new ArrayList<>(
+			_aggregateKaleoTaskAssignmentSelector.getKaleoTaskAssignments(
+				_kaleoTaskAssignmentLocalService.getKaleoTaskAssignments(
+					kaleoTaskInstanceToken.getKaleoTaskId()),
+				_createExecutionContext(kaleoTaskInstanceToken)));
 
-		return kaleoTaskAssignmentSelector.getKaleoTaskAssignments(
-			kaleoTaskAssignment, executionContext);
+		// TODO Temporary workaround for LPS-188796
+
+		for (KaleoTaskAssignmentInstance kaleoTaskAssignmentInstance :
+				kaleoTaskInstanceToken.getKaleoTaskAssignmentInstances()) {
+
+			KaleoTaskAssignment kaleoTaskAssignment =
+				_kaleoTaskAssignmentLocalService.createKaleoTaskAssignment(0L);
+
+			kaleoTaskAssignment.setAssigneeClassName(
+				kaleoTaskAssignmentInstance.getAssigneeClassName());
+			kaleoTaskAssignment.setAssigneeClassPK(
+				kaleoTaskAssignmentInstance.getAssigneeClassPK());
+
+			kaleoTaskAssignments.add(kaleoTaskAssignment);
+		}
+
+		return kaleoTaskAssignments;
 	}
 
 	private List<WorkflowTransition> _getNextWorkflowTransitions(
@@ -938,33 +938,8 @@ public class WorkflowTaskManagerImpl implements WorkflowTaskManager {
 
 			long assignedUserId = _getAssignedUserId(workflowTaskId);
 
-			Collection<KaleoTaskAssignment> kaleoTaskAssignments =
-				_aggregateKaleoTaskAssignmentSelector.getKaleoTaskAssignments(
-					_kaleoTaskAssignmentLocalService.getKaleoTaskAssignments(
-						kaleoTaskInstanceToken.getKaleoTaskId()),
-					_createExecutionContext(kaleoTaskInstanceToken));
-
 			for (KaleoTaskAssignment kaleoTaskAssignment :
-					kaleoTaskAssignments) {
-
-				_populateAllowedUsers(
-					actionType, allowedUsers, assignedUserId,
-					kaleoTaskAssignment, kaleoTaskInstanceToken);
-			}
-
-			// TODO Temporary workaround for LPS-188796
-
-			for (KaleoTaskAssignmentInstance kaleoTaskAssignmentInstance :
-					kaleoTaskInstanceToken.getKaleoTaskAssignmentInstances()) {
-
-				KaleoTaskAssignment kaleoTaskAssignment =
-					_kaleoTaskAssignmentLocalService.createKaleoTaskAssignment(
-						0L);
-
-				kaleoTaskAssignment.setAssigneeClassName(
-					kaleoTaskAssignmentInstance.getAssigneeClassName());
-				kaleoTaskAssignment.setAssigneeClassPK(
-					kaleoTaskAssignmentInstance.getAssigneeClassPK());
+					_getKaleoTaskAssignments(kaleoTaskInstanceToken)) {
 
 				_populateAllowedUsers(
 					actionType, allowedUsers, assignedUserId,
@@ -988,96 +963,6 @@ public class WorkflowTaskManagerImpl implements WorkflowTaskManager {
 			_userGroupRoleLocalService.getUserGroupRolesByGroupAndRole(
 				groupId, roleId),
 			userGroupRole -> userGroupRole.getUser());
-	}
-
-	private boolean _hasAssignableUsers(
-			KaleoTaskAssignment kaleoTaskAssignment,
-			KaleoTaskInstanceToken kaleoTaskInstanceToken, long assignedUserId)
-		throws PortalException {
-
-		String assigneeClassName = kaleoTaskAssignment.getAssigneeClassName();
-		long assigneeClassPK = kaleoTaskAssignment.getAssigneeClassPK();
-
-		if (assigneeClassName.equals(User.class.getName())) {
-			if (assignedUserId == assigneeClassPK) {
-				return false;
-			}
-
-			User user = _userLocalService.fetchUser(assigneeClassPK);
-
-			if ((user != null) && user.isActive()) {
-				return true;
-			}
-
-			return false;
-		}
-
-		Role role = _roleLocalService.getRole(assigneeClassPK);
-
-		if ((role.getType() == RoleConstants.TYPE_ACCOUNT) ||
-			(role.getType() == RoleConstants.TYPE_DEPOT) ||
-			(role.getType() == RoleConstants.TYPE_ORGANIZATION) ||
-			(role.getType() == RoleConstants.TYPE_SITE)) {
-
-			if (Objects.equals(
-					role.getName(), DepotRolesConstants.ASSET_LIBRARY_MEMBER) ||
-				Objects.equals(role.getName(), RoleConstants.SITE_MEMBER)) {
-
-				List<User> users = _userLocalService.getGroupUsers(
-					kaleoTaskInstanceToken.getGroupId(),
-					WorkflowConstants.STATUS_APPROVED, null);
-
-				for (User user : users) {
-					if (user.getUserId() != assignedUserId) {
-						return true;
-					}
-				}
-			}
-
-			List<UserGroupRole> userGroupRoles =
-				_userGroupRoleLocalService.getUserGroupRolesByGroupAndRole(
-					kaleoTaskInstanceToken.getGroupId(), assigneeClassPK);
-
-			for (UserGroupRole userGroupRole : userGroupRoles) {
-				User user = userGroupRole.getUser();
-
-				if (user.isActive() && (user.getUserId() != assignedUserId)) {
-					return true;
-				}
-			}
-
-			List<UserGroupGroupRole> userGroupGroupRoles =
-				_userGroupGroupRoleLocalService.
-					getUserGroupGroupRolesByGroupAndRole(
-						kaleoTaskInstanceToken.getGroupId(), assigneeClassPK);
-
-			for (UserGroupGroupRole userGroupGroupRole : userGroupGroupRoles) {
-				List<User> userGroupUsers = _userLocalService.getUserGroupUsers(
-					userGroupGroupRole.getUserGroupId());
-
-				for (User user : userGroupUsers) {
-					if (user.isActive() &&
-						(user.getUserId() != assignedUserId)) {
-
-						return true;
-					}
-				}
-			}
-		}
-		else {
-			List<User> inheritedRoleUsers =
-				_userLocalService.getInheritedRoleUsers(
-					assigneeClassPK, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					null);
-
-			for (User user : inheritedRoleUsers) {
-				if (user.isActive() && (user.getUserId() != assignedUserId)) {
-					return true;
-				}
-			}
-		}
-
-		return false;
 	}
 
 	private void _populateAllowedUsers(
@@ -1195,14 +1080,15 @@ public class WorkflowTaskManagerImpl implements WorkflowTaskManager {
 			}
 
 			if (actionType == _ACTION_TYPE_ASSIGN) {
-				ListUtil.filter(
+				userGroupGroupRolesUsers = ListUtil.filter(
 					userGroupGroupRolesUsers,
 					user ->
 						user.isActive() &&
 						(user.getUserId() != assignedUserId));
 			}
 			else {
-				ListUtil.filter(userGroupGroupRolesUsers, User::isActive);
+				userGroupGroupRolesUsers = ListUtil.filter(
+					userGroupGroupRolesUsers, User::isActive);
 			}
 
 			allowedUsers.addAll(userGroupGroupRolesUsers);
@@ -1262,10 +1148,6 @@ public class WorkflowTaskManagerImpl implements WorkflowTaskManager {
 
 	@Reference
 	private KaleoTaskAssignmentLocalService _kaleoTaskAssignmentLocalService;
-
-	@Reference
-	private KaleoTaskAssignmentSelectorRegistry
-		_kaleoTaskAssignmentSelectorRegistry;
 
 	@Reference
 	private KaleoTaskInstanceTokenLocalService

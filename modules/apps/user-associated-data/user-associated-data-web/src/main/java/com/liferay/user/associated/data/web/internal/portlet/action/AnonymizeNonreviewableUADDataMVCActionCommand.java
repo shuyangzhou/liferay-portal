@@ -8,17 +8,12 @@ package com.liferay.user.associated.data.web.internal.portlet.action;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
-import com.liferay.user.associated.data.anonymizer.UADAnonymousUserProvider;
 import com.liferay.user.associated.data.constants.UserAssociatedDataPortletKeys;
-import com.liferay.user.associated.data.web.internal.registry.UADRegistry;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.Collection;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Samuel Trong Tran
@@ -38,25 +33,19 @@ public class AnonymizeNonreviewableUADDataMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		Collection<UADAnonymizer<?>> uadAnonymizers =
-			_uadRegistry.getNonreviewableUADAnonymizers();
+		User selectedUser = getSelectedUser(actionRequest);
 
-		for (UADAnonymizer<?> uadAnonymizer : uadAnonymizers) {
-			User selectedUser = getSelectedUser(actionRequest);
+		User anonymousUser = uadAnonymousUserProvider.getAnonymousUser(
+			selectedUser.getCompanyId());
+
+		for (UADAnonymizer<?> uadAnonymizer :
+				uadRegistry.getNonreviewableUADAnonymizers()) {
 
 			uadAnonymizer.autoAnonymizeAll(
-				selectedUser.getUserId(),
-				_uadAnonymousUserProvider.getAnonymousUser(
-					selectedUser.getCompanyId()));
+				selectedUser.getUserId(), anonymousUser);
 		}
 
 		doNonreviewableRedirect(actionRequest, actionResponse);
 	}
-
-	@Reference
-	private UADAnonymousUserProvider _uadAnonymousUserProvider;
-
-	@Reference
-	private UADRegistry _uadRegistry;
 
 }

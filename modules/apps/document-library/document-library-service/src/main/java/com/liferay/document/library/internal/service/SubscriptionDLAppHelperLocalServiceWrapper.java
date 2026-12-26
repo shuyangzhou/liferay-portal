@@ -187,13 +187,11 @@ public class SubscriptionDLAppHelperLocalServiceWrapper
 			commandUpdate = true;
 		}
 
-		if (serviceContext.isCommandAdd() &&
-			dlGroupServiceSettings.isEmailFileEntryAddedEnabled()) {
-		}
-		else if (commandUpdate &&
-				 dlGroupServiceSettings.isEmailFileEntryUpdatedEnabled()) {
-		}
-		else {
+		if ((!serviceContext.isCommandAdd() ||
+			 !dlGroupServiceSettings.isEmailFileEntryAddedEnabled()) &&
+			(!commandUpdate ||
+			 !dlGroupServiceSettings.isEmailFileEntryUpdatedEnabled())) {
+
 			return;
 		}
 

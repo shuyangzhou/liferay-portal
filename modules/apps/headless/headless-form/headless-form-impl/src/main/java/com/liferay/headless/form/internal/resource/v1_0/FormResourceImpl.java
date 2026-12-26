@@ -26,6 +26,8 @@ import com.liferay.portal.vulcan.multipart.MultipartBody;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
+import jakarta.ws.rs.BadRequestException;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ServiceScope;
@@ -95,6 +97,12 @@ public class FormResourceImpl extends BaseFormResourceImpl {
 			Long formId, MultipartBody multipartBody)
 		throws Exception {
 
+		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
+
+		if (binaryFile == null) {
+			throw new BadRequestException("No file found in body");
+		}
+
 		DDMFormInstance ddmFormInstance =
 			_ddmFormInstanceService.getFormInstance(formId);
 
@@ -106,8 +114,6 @@ public class FormResourceImpl extends BaseFormResourceImpl {
 		if (folderId == null) {
 			folderId = 0L;
 		}
-
-		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
 
 		return FormDocumentUtil.toFormDocument(
 			_dlurlHelper,

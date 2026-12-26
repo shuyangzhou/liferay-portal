@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 
 import java.math.BigDecimal;
 
@@ -189,14 +188,7 @@ public class CommerceOptionValueHelperImpl
 			return;
 		}
 
-		JSONArray jsonArray = _jsonFactory.createJSONArray();
-
-		if (JSONUtil.isJSONArray(json)) {
-			jsonArray = _jsonFactory.createJSONArray(json);
-		}
-		else {
-			jsonArray.put(_jsonFactory.createJSONObject(json));
-		}
+		JSONArray jsonArray = CPJSONUtil.toJSONArray(json);
 
 		CommerceOptionValue.Builder commerceOptionValueBuilder =
 			new CommerceOptionValue.Builder();

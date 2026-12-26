@@ -94,11 +94,6 @@ public class UADExportBackgroundTaskExecutor
 	public BackgroundTaskStatusMessageTranslator
 		getBackgroundTaskStatusMessageTranslator() {
 
-		if (_backgroundTaskStatusMessageTranslator == null) {
-			_backgroundTaskStatusMessageTranslator =
-				new UADExportBackgroundTaskStatusMessageTranslator();
-		}
-
 		return _backgroundTaskStatusMessageTranslator;
 	}
 
@@ -236,8 +231,9 @@ public class UADExportBackgroundTaskExecutor
 	private BackgroundTaskStatusMessageSender
 		_backgroundTaskStatusMessageSender;
 
-	private BackgroundTaskStatusMessageTranslator
-		_backgroundTaskStatusMessageTranslator;
+	private final BackgroundTaskStatusMessageTranslator
+		_backgroundTaskStatusMessageTranslator =
+			new UADExportBackgroundTaskStatusMessageTranslator();
 
 	@Reference
 	private UADRegistry _uadRegistry;

@@ -131,6 +131,14 @@ public class ConfigurationHandlerTest {
 	}
 
 	@Test
+	public void testReadPrimitiveArray() throws IOException {
+		Assert.assertArrayEquals(
+			new int[] {1, 2},
+			(int[])ConfigurationHandler.read(
+				"i[\\\r\n  \"1\",\\\r\n  \"2\",\\\r\n  ]"));
+	}
+
+	@Test
 	public void testReadShort() throws IOException {
 		Assert.assertEquals((short)2, ConfigurationHandler.read("S\"2\""));
 		Assert.assertEquals((short)2, ConfigurationHandler.read("s\"2\""));
@@ -295,6 +303,13 @@ public class ConfigurationHandlerTest {
 					}
 
 				}));
+	}
+
+	@Test
+	public void testWritePrimitiveArray() throws IOException {
+		Assert.assertEquals(
+			"b[\\\r\n  \"true\"\\\r\n]",
+			ConfigurationHandler.write(new boolean[] {true}));
 	}
 
 	@Test

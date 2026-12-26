@@ -16,8 +16,7 @@
 			},
 			{
 				"definition": {
-					"fragmentDropZoneId": "1",
-					"name": "task-details-container"
+					"fragmentDropZoneId": "1"
 				},
 				"pageElements": [
 					{

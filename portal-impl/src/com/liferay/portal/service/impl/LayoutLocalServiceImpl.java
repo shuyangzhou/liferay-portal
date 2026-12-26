@@ -1257,14 +1257,8 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			long groupId, boolean privateLayout, ServiceContext serviceContext)
 		throws PortalException {
 
-		// Layouts
-
 		_deleteLayouts(groupId, privateLayout, false, serviceContext);
 		_deleteLayouts(groupId, privateLayout, true, serviceContext);
-
-		// Counter
-
-		counterLocalService.reset(getCounterName(groupId, privateLayout));
 	}
 
 	@Override

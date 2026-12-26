@@ -23,52 +23,20 @@ public enum Weekday {
 	}
 
 	public static Weekday getWeekday(int dayOfTheWeek) {
-		if (dayOfTheWeek == Calendar.SUNDAY) {
-			return SUNDAY;
-		}
-		else if (dayOfTheWeek == Calendar.MONDAY) {
-			return MONDAY;
-		}
-		else if (dayOfTheWeek == Calendar.TUESDAY) {
-			return TUESDAY;
-		}
-		else if (dayOfTheWeek == Calendar.WEDNESDAY) {
-			return WEDNESDAY;
-		}
-		else if (dayOfTheWeek == Calendar.THURSDAY) {
-			return THURSDAY;
-		}
-		else if (dayOfTheWeek == Calendar.FRIDAY) {
-			return FRIDAY;
-		}
-		else if (dayOfTheWeek == Calendar.SATURDAY) {
-			return SATURDAY;
+		for (Weekday weekday : values()) {
+			if (weekday.getCalendarWeekday() == dayOfTheWeek) {
+				return weekday;
+			}
 		}
 
 		throw new IllegalArgumentException("Invalid value " + dayOfTheWeek);
 	}
 
 	public static Weekday parse(String value) {
-		if (Objects.equals(SUNDAY.getValue(), value)) {
-			return SUNDAY;
-		}
-		else if (Objects.equals(MONDAY.getValue(), value)) {
-			return MONDAY;
-		}
-		else if (Objects.equals(TUESDAY.getValue(), value)) {
-			return TUESDAY;
-		}
-		else if (Objects.equals(WEDNESDAY.getValue(), value)) {
-			return WEDNESDAY;
-		}
-		else if (Objects.equals(THURSDAY.getValue(), value)) {
-			return THURSDAY;
-		}
-		else if (Objects.equals(FRIDAY.getValue(), value)) {
-			return FRIDAY;
-		}
-		else if (Objects.equals(SATURDAY.getValue(), value)) {
-			return SATURDAY;
+		for (Weekday weekday : values()) {
+			if (Objects.equals(weekday.getValue(), value)) {
+				return weekday;
+			}
 		}
 
 		throw new IllegalArgumentException("Invalid value " + value);

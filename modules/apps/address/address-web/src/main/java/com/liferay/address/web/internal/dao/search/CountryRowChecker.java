@@ -29,11 +29,10 @@ public class CountryRowChecker extends EmptyOnClickRowChecker {
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
-		if ((country == null) ||
-			(!CountryPermissionUtil.contains(
+		if (!CountryPermissionUtil.contains(
 				permissionChecker, country, ActionKeys.DELETE) &&
-			 !CountryPermissionUtil.contains(
-				 permissionChecker, country, ActionKeys.UPDATE))) {
+			!CountryPermissionUtil.contains(
+				permissionChecker, country, ActionKeys.UPDATE)) {
 
 			return true;
 		}

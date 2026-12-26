@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
-import com.liferay.user.associated.data.anonymizer.UADAnonymousUserProvider;
 import com.liferay.user.associated.data.constants.UserAssociatedDataPortletKeys;
 import com.liferay.user.associated.data.display.UADDisplay;
 import com.liferay.user.associated.data.web.internal.display.UADHierarchyDisplay;
@@ -26,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Noah Sherrill
@@ -48,7 +46,7 @@ public class AnonymizeUADEntitiesMVCActionCommand
 
 		User selectedUser = getSelectedUser(actionRequest);
 
-		User anonymousUser = _uadAnonymousUserProvider.getAnonymousUser(
+		User anonymousUser = uadAnonymousUserProvider.getAnonymousUser(
 			selectedUser.getCompanyId());
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
@@ -129,8 +127,5 @@ public class AnonymizeUADEntitiesMVCActionCommand
 				selectedUserId, anonymousUser);
 		}
 	}
-
-	@Reference
-	private UADAnonymousUserProvider _uadAnonymousUserProvider;
 
 }

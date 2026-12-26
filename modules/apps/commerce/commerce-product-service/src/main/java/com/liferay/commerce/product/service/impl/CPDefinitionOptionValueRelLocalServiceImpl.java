@@ -227,9 +227,11 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 			_validateLinkableCPInstance(cpInstance);
 		}
 
-		_validateLinkedCPDefinitionOptionValueRel(cpDefinitionOptionValueRel);
-		_validatePriceableCPDefinitionOptionValue(
-			cpDefinitionOptionValueRel, cpDefinitionOptionRel.getPriceType());
+		if ((cpInstanceId > 0) && !LazyReferencingThreadLocal.isEnabled()) {
+			_validatePriceableCPDefinitionOptionValue(
+				cpDefinitionOptionValueRel,
+				cpDefinitionOptionRel.getPriceType());
+		}
 
 		cpDefinitionOptionValueRel =
 			cpDefinitionOptionValueRelPersistence.update(
@@ -322,8 +324,6 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 		cpDefinitionOptionValueRel.setExpandoBridgeAttributes(serviceContext);
 
 		_validateLinkedCPDefinitionOptionValueRel(cpDefinitionOptionValueRel);
-		_validatePriceableCPDefinitionOptionValue(
-			cpDefinitionOptionValueRel, cpDefinitionOptionRel.getPriceType());
 
 		cpDefinitionOptionValueRel =
 			cpDefinitionOptionValueRelPersistence.update(
@@ -1335,10 +1335,6 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 			CPDefinitionOptionValueRel cpDefinitionOptionValueRel,
 			String priceType)
 		throws PortalException {
-
-		if (cpDefinitionOptionValueRel.isNew()) {
-			return;
-		}
 
 		if (Validator.isNull(priceType)) {
 			BigDecimal quantity = cpDefinitionOptionValueRel.getQuantity();

@@ -382,14 +382,19 @@ public class CPDefinitionHelperImpl implements CPDefinitionHelper {
 		if (sortField.equals("modifiedDate")) {
 			sortField = Field.MODIFIED_DATE;
 		}
+		else if (sortField.equals(Field.NAME)) {
+			sortField = Field.getSortableFieldName(Field.NAME);
+		}
 
 		return sortField;
 	}
 
 	private Sort _getSort(String orderByType, String sortField) {
+		String orderByCol = _getOrderByCol(sortField);
+
 		return SortFactoryUtil.getSort(
-			CPDefinition.class, _getSortType(sortField),
-			_getOrderByCol(sortField), orderByType);
+			CPDefinition.class, _getSortType(sortField), orderByCol,
+			!Field.isSortableFieldName(orderByCol), orderByType);
 	}
 
 	private int _getSortType(String fieldType) {

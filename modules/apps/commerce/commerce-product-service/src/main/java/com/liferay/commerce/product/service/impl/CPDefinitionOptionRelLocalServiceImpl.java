@@ -67,8 +67,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.io.Serializable;
 
 import java.math.BigDecimal;
@@ -172,11 +170,6 @@ public class CPDefinitionOptionRelLocalServiceImpl
 					cpDefinitionId);
 
 			cpDefinitionId = newCPDefinition.getCPDefinitionId();
-
-			HttpServletRequest httpServletRequest = serviceContext.getRequest();
-
-			httpServletRequest.setAttribute(
-				"versionable#" + cpDefinitionId, Boolean.FALSE);
 		}
 
 		cpDefinitionOptionRel.setExternalReferenceCode(externalReferenceCode);
@@ -273,11 +266,6 @@ public class CPDefinitionOptionRelLocalServiceImpl
 					cpDefinitionId);
 
 			cpDefinitionId = newCPDefinition.getCPDefinitionId();
-
-			HttpServletRequest httpServletRequest = serviceContext.getRequest();
-
-			httpServletRequest.setAttribute(
-				"versionable#" + cpDefinitionId, Boolean.FALSE);
 		}
 
 		cpDefinitionOptionRel.setExternalReferenceCode(externalReferenceCode);
@@ -536,14 +524,7 @@ public class CPDefinitionOptionRelLocalServiceImpl
 			cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds =
 				new LinkedHashMap<>();
 
-		JSONArray jsonArray = _jsonFactory.createJSONArray();
-
-		if (JSONUtil.isJSONArray(json)) {
-			jsonArray = _jsonFactory.createJSONArray(json);
-		}
-		else {
-			jsonArray.put(_jsonFactory.createJSONObject(json));
-		}
+		JSONArray jsonArray = CPJSONUtil.toJSONArray(json);
 
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);
@@ -1184,21 +1165,16 @@ public class CPDefinitionOptionRelLocalServiceImpl
 		CPOptionConfiguration cpOptionConfiguration =
 			_getCPOptionConfiguration();
 
-		String[] allowedCommerceOptionTypes =
-			cpOptionConfiguration.allowedCommerceOptionTypes();
+		if (!ArrayUtil.contains(
+				cpOptionConfiguration.allowedCommerceOptionTypes(),
+				commerceOptionTypeKey) ||
+			(skuContributor &&
+			 !ArrayUtil.contains(
+				 CPConstants.PRODUCT_OPTION_SKU_CONTRIBUTOR_FIELD_TYPES,
+				 commerceOptionTypeKey))) {
 
-		if (skuContributor) {
-			allowedCommerceOptionTypes =
-				CPConstants.PRODUCT_OPTION_SKU_CONTRIBUTOR_FIELD_TYPES;
+			throw new CPDefinitionOptionSKUContributorException();
 		}
-
-		if (ArrayUtil.contains(
-				allowedCommerceOptionTypes, commerceOptionTypeKey)) {
-
-			return;
-		}
-
-		throw new CPDefinitionOptionSKUContributorException();
 	}
 
 	private void _validatePriceType(
@@ -1219,7 +1195,8 @@ public class CPDefinitionOptionRelLocalServiceImpl
 			!priceType.equals(CPConstants.PRODUCT_OPTION_PRICE_TYPE_DYNAMIC)) {
 
 			throw new CPDefinitionOptionRelPriceTypeException(
-				"Price type must be dynamic");
+				"price-type-can-only-be-dynamic-for-externally-defined-" +
+					"product-options");
 		}
 
 		CPDefinitionOptionValueRelLocalService
@@ -1238,7 +1215,8 @@ public class CPDefinitionOptionRelLocalServiceImpl
 			return;
 		}
 
-		throw new CPDefinitionOptionRelPriceTypeException();
+		throw new CPDefinitionOptionRelPriceTypeException(
+			"price-type-cannot-be-changed-for-the-current-option-value-setup");
 	}
 
 	private static final String[] _SELECTED_FIELD_NAMES = {

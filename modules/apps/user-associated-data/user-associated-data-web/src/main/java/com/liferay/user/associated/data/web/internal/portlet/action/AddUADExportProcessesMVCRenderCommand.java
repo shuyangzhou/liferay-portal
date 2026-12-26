@@ -88,18 +88,14 @@ public class AddUADExportProcessesMVCRenderCommand implements MVCRenderCommand {
 	private UADApplicationExportDisplay _getUADApplicationExportDisplay(
 		String applicationKey, long groupId, long userId) {
 
-		List<UADExporter<?>> uadExporters = new ArrayList<>();
-
-		for (UADDisplay<?> uadDisplay :
-				_uadRegistry.getApplicationUADDisplays(applicationKey)) {
-
-			uadExporters.add(
-				_uadRegistry.getUADExporter(uadDisplay.getTypeKey()));
-		}
-
 		int applicationDataCount = 0;
+		List<UADDisplay<?>> uadDisplays =
+			_uadRegistry.getApplicationUADDisplays(applicationKey);
 
-		for (UADExporter<?> uadExporter : uadExporters) {
+		for (UADDisplay<?> uadDisplay : uadDisplays) {
+			UADExporter<?> uadExporter = _uadRegistry.getUADExporter(
+				uadDisplay.getTypeKey());
+
 			try {
 				applicationDataCount += (int)uadExporter.count(userId);
 			}
@@ -109,7 +105,7 @@ public class AddUADExportProcessesMVCRenderCommand implements MVCRenderCommand {
 		}
 
 		return new UADApplicationExportDisplay(
-			applicationKey, applicationDataCount, !uadExporters.isEmpty(),
+			applicationKey, applicationDataCount, !uadDisplays.isEmpty(),
 			_getApplicationLastExportDate(applicationKey, groupId, userId));
 	}
 

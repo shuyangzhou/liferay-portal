@@ -103,63 +103,41 @@ public class CETFactoryImpl implements CETFactory {
 			ClientExtensionEntry clientExtensionEntry, boolean replaceVariables)
 		throws PortalException {
 
-		long companyId = 0;
-		Date createDate = null;
-		String description = StringPool.BLANK;
-		String externalReferenceCode = StringPool.BLANK;
-		Date modifiedDate = null;
-		String name = StringPool.BLANK;
-		Properties properties = null;
-		String sourceCodeURL = StringPool.BLANK;
-		int status = WorkflowConstants.STATUS_APPROVED;
-		UnicodeProperties typeSettingsUnicodeProperties;
+		CETImplFactory cetImplFactory = _getCETImplFactory(
+			clientExtensionEntry.getCompanyId(),
+			clientExtensionEntry.getType());
 
-		if (clientExtensionEntry != null) {
-			companyId = clientExtensionEntry.getCompanyId();
-			createDate = clientExtensionEntry.getCreateDate();
-			description = clientExtensionEntry.getDescription();
-			externalReferenceCode =
-				clientExtensionEntry.getExternalReferenceCode();
-			modifiedDate = clientExtensionEntry.getModifiedDate();
-			name = clientExtensionEntry.getName();
-
-			try {
-				properties = PropertiesUtil.load(
-					clientExtensionEntry.getProperties());
-			}
-			catch (IOException ioException) {
-				ReflectionUtil.throwException(ioException);
-			}
-
-			sourceCodeURL = clientExtensionEntry.getSourceCodeURL();
-			status = clientExtensionEntry.getStatus();
-			typeSettingsUnicodeProperties = UnicodePropertiesBuilder.create(
+		UnicodeProperties typeSettingsUnicodeProperties =
+			UnicodePropertiesBuilder.create(
 				true
 			).fastLoad(
 				clientExtensionEntry.getTypeSettings()
 			).build();
-		}
-		else {
-			typeSettingsUnicodeProperties = UnicodePropertiesBuilder.create(
-				true
-			).build();
-		}
-
-		CETImplFactory cetImplFactory = _getCETImplFactory(
-			companyId, clientExtensionEntry.getType());
 
 		if (replaceVariables) {
 			typeSettingsUnicodeProperties = _replaceVariables(
-				cetImplFactory, modifiedDate, typeSettingsUnicodeProperties);
+				cetImplFactory, clientExtensionEntry.getModifiedDate(),
+				typeSettingsUnicodeProperties);
 		}
 
-		return cetImplFactory.create(
-			StringPool.BLANK, companyId, createDate, description,
-			externalReferenceCode, modifiedDate, name, properties, false,
-			sourceCodeURL, status,
-			transformURLs(
-				StringPool.BLANK, cetImplFactory,
-				typeSettingsUnicodeProperties));
+		try {
+			return cetImplFactory.create(
+				StringPool.BLANK, clientExtensionEntry.getCompanyId(),
+				clientExtensionEntry.getCreateDate(),
+				clientExtensionEntry.getDescription(),
+				clientExtensionEntry.getExternalReferenceCode(),
+				clientExtensionEntry.getModifiedDate(),
+				clientExtensionEntry.getName(),
+				PropertiesUtil.load(clientExtensionEntry.getProperties()),
+				false, clientExtensionEntry.getSourceCodeURL(),
+				clientExtensionEntry.getStatus(),
+				transformURLs(
+					StringPool.BLANK, cetImplFactory,
+					typeSettingsUnicodeProperties));
+		}
+		catch (IOException ioException) {
+			return ReflectionUtil.throwException(ioException);
+		}
 	}
 
 	@Override

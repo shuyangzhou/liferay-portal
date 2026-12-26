@@ -49,7 +49,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.PortletRequest;
-import jakarta.portlet.PortletResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -87,7 +86,7 @@ public class SaveFormInstanceMVCCommandHelper {
 		Map<Locale, String> nameMap = _getLocalizedMap(
 			name, ddmForm.getAvailableLocales(), defaultLocale);
 
-		if (nameMap.isEmpty() || Validator.isNull(nameMap.get(defaultLocale))) {
+		if (Validator.isNull(nameMap.get(defaultLocale))) {
 			nameMap.put(
 				defaultLocale,
 				_language.get(_getResourceBundle(defaultLocale), defaultName));
@@ -96,28 +95,74 @@ public class SaveFormInstanceMVCCommandHelper {
 		return nameMap;
 	}
 
-	public DDMFormInstance saveFormInstance(
-			PortletRequest portletRequest, PortletResponse portletResponse)
+	public DDMFormValues getSettingsDDMFormValues(PortletRequest portletRequest)
 		throws Exception {
 
-		return saveFormInstance(portletRequest, portletResponse, false);
+		String settingsContext = ParamUtil.getString(
+			portletRequest, "serializedSettingsContext");
+
+		return ddmFormTemplateContextToDDMFormValues.deserialize(
+			DDMFormContextDeserializerRequest.with(
+				DDMFormFactory.create(DDMFormInstanceSettings.class),
+				settingsContext));
 	}
 
 	public DDMFormInstance saveFormInstance(
-			PortletRequest portletRequest, PortletResponse portletResponse,
+			PortletRequest portletRequest, boolean validateDDMFormFieldSettings)
+		throws Exception {
+
+		return saveFormInstance(
+			portletRequest, getSettingsDDMFormValues(portletRequest),
+			validateDDMFormFieldSettings);
+	}
+
+	public DDMFormInstance saveFormInstance(
+			PortletRequest portletRequest, DDMFormValues settingsDDMFormValues,
 			boolean validateDDMFormFieldSettings)
 		throws Exception {
+
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			DDMFormInstance.class.getName(), portletRequest);
+
+		String name = ParamUtil.getString(portletRequest, "name");
+		String description = ParamUtil.getString(portletRequest, "description");
+		DDMForm ddmForm = _getDDMForm(portletRequest);
+		DDMFormLayout ddmFormLayout = _getDDMFormLayout(portletRequest);
+
+		Map<Locale, String> nameMap = getNameMap(
+			ddmForm, name, "untitled-form");
+		Map<Locale, String> descriptionMap = _getLocalizedMap(
+			description, ddmForm.getAvailableLocales(),
+			ddmForm.getDefaultLocale());
+
+		if (ParamUtil.getBoolean(portletRequest, "saveAsDraft")) {
+			serviceContext.setAttribute(
+				"status", WorkflowConstants.STATUS_DRAFT);
+		}
+
+		if (validateDDMFormFieldSettings) {
+			formInstanceFieldSettingsValidator.validate(
+				portletRequest, ddmForm);
+		}
+
+		_validateSettingsDDMFormValues(
+			settingsDDMFormValues,
+			_portal.getHttpServletRequest(portletRequest),
+			ddmForm.getDefaultLocale());
 
 		long formInstanceId = ParamUtil.getLong(
 			portletRequest, "formInstanceId");
 
 		if (formInstanceId == 0) {
-			return _addFormInstance(
-				portletRequest, validateDDMFormFieldSettings);
+			return formInstanceService.addFormInstance(
+				ParamUtil.getLong(portletRequest, "groupId"), nameMap,
+				descriptionMap, ddmForm, ddmFormLayout, settingsDDMFormValues,
+				serviceContext);
 		}
 
-		return _updateFormInstance(
-			portletRequest, formInstanceId, validateDDMFormFieldSettings);
+		return formInstanceService.updateFormInstance(
+			formInstanceId, nameMap, descriptionMap, ddmForm, ddmFormLayout,
+			settingsDDMFormValues, serviceContext);
 	}
 
 	@Activate
@@ -126,22 +171,6 @@ public class SaveFormInstanceMVCCommandHelper {
 			new DDMFormInstanceFieldSettingsValidator(
 				_ddmFormEvaluator, _ddmFormFieldTypeServicesRegistry,
 				jsonFactory, _portal);
-	}
-
-	protected DDMFormLayout getDDMFormLayout(PortletRequest portletRequest)
-		throws PortalException {
-
-		try {
-			String serializedFormBuilderContext = ParamUtil.getString(
-				portletRequest, "serializedFormBuilderContext");
-
-			return ddmFormBuilderContextToDDMFormLayout.deserialize(
-				DDMFormContextDeserializerRequest.with(
-					serializedFormBuilderContext));
-		}
-		catch (PortalException portalException) {
-			throw new StructureLayoutException(portalException);
-		}
 	}
 
 	@Reference(
@@ -171,48 +200,6 @@ public class SaveFormInstanceMVCCommandHelper {
 	@Reference
 	protected JSONFactory jsonFactory;
 
-	private DDMFormInstance _addFormInstance(
-			PortletRequest portletRequest, boolean validateFormFieldsSettings)
-		throws Exception {
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			DDMFormInstance.class.getName(), portletRequest);
-
-		long groupId = ParamUtil.getLong(portletRequest, "groupId");
-		String name = ParamUtil.getString(portletRequest, "name");
-		String description = ParamUtil.getString(portletRequest, "description");
-		DDMForm ddmForm = _getDDMForm(portletRequest);
-		DDMFormLayout ddmFormLayout = getDDMFormLayout(portletRequest);
-
-		Map<Locale, String> nameMap = getNameMap(
-			ddmForm, name, "untitled-form");
-		Map<Locale, String> descriptionMap = _getLocalizedMap(
-			description, ddmForm.getAvailableLocales(),
-			ddmForm.getDefaultLocale());
-
-		if (ParamUtil.getBoolean(portletRequest, "saveAsDraft")) {
-			serviceContext.setAttribute(
-				"status", WorkflowConstants.STATUS_DRAFT);
-		}
-
-		if (validateFormFieldsSettings) {
-			formInstanceFieldSettingsValidator.validate(
-				portletRequest, ddmForm);
-		}
-
-		DDMFormValues settingsDDMFormValues = _getSettingsDDMFormValues(
-			portletRequest);
-
-		_validateSettingsDDMFormValues(
-			settingsDDMFormValues,
-			_portal.getHttpServletRequest(portletRequest),
-			ddmForm.getDefaultLocale());
-
-		return formInstanceService.addFormInstance(
-			groupId, nameMap, descriptionMap, ddmForm, ddmFormLayout,
-			settingsDDMFormValues, serviceContext);
-	}
-
 	private DDMForm _getDDMForm(PortletRequest portletRequest)
 		throws Exception {
 
@@ -226,6 +213,22 @@ public class SaveFormInstanceMVCCommandHelper {
 		}
 		catch (PortalException portalException) {
 			throw new StructureDefinitionException(portalException);
+		}
+	}
+
+	private DDMFormLayout _getDDMFormLayout(PortletRequest portletRequest)
+		throws Exception {
+
+		try {
+			String serializedFormBuilderContext = ParamUtil.getString(
+				portletRequest, "serializedFormBuilderContext");
+
+			return ddmFormBuilderContextToDDMFormLayout.deserialize(
+				DDMFormContextDeserializerRequest.with(
+					serializedFormBuilderContext));
+		}
+		catch (PortalException portalException) {
+			throw new StructureLayoutException(portalException);
 		}
 	}
 
@@ -302,19 +305,6 @@ public class SaveFormInstanceMVCCommandHelper {
 			"content.Language", locale, clazz.getClassLoader());
 	}
 
-	private DDMFormValues _getSettingsDDMFormValues(
-			PortletRequest portletRequest)
-		throws Exception {
-
-		String settingsContext = ParamUtil.getString(
-			portletRequest, "serializedSettingsContext");
-
-		return ddmFormTemplateContextToDDMFormValues.deserialize(
-			DDMFormContextDeserializerRequest.with(
-				DDMFormFactory.create(DDMFormInstanceSettings.class),
-				settingsContext));
-	}
-
 	private URI _getURI(String uriString) {
 		try {
 			return new URI(uriString.trim());
@@ -326,48 +316,6 @@ public class SaveFormInstanceMVCCommandHelper {
 
 			return null;
 		}
-	}
-
-	private DDMFormInstance _updateFormInstance(
-			PortletRequest portletRequest, long formInstanceId,
-			boolean validateFormFieldsSettings)
-		throws Exception {
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			DDMFormInstance.class.getName(), portletRequest);
-
-		String name = ParamUtil.getString(portletRequest, "name");
-		String description = ParamUtil.getString(portletRequest, "description");
-		DDMForm ddmForm = _getDDMForm(portletRequest);
-		DDMFormLayout ddmFormLayout = getDDMFormLayout(portletRequest);
-
-		Map<Locale, String> nameMap = getNameMap(
-			ddmForm, name, "untitled-form");
-		Map<Locale, String> descriptionMap = _getLocalizedMap(
-			description, ddmForm.getAvailableLocales(),
-			ddmForm.getDefaultLocale());
-
-		if (ParamUtil.getBoolean(portletRequest, "saveAsDraft")) {
-			serviceContext.setAttribute(
-				"status", WorkflowConstants.ACTION_SAVE_DRAFT);
-		}
-
-		if (validateFormFieldsSettings) {
-			formInstanceFieldSettingsValidator.validate(
-				portletRequest, ddmForm);
-		}
-
-		DDMFormValues settingsDDMFormValues = _getSettingsDDMFormValues(
-			portletRequest);
-
-		_validateSettingsDDMFormValues(
-			settingsDDMFormValues,
-			_portal.getHttpServletRequest(portletRequest),
-			ddmForm.getDefaultLocale());
-
-		return formInstanceService.updateFormInstance(
-			formInstanceId, nameMap, descriptionMap, ddmForm, ddmFormLayout,
-			settingsDDMFormValues, serviceContext);
 	}
 
 	private void _validateExpirationDate(DDMFormValues ddmFormValues)

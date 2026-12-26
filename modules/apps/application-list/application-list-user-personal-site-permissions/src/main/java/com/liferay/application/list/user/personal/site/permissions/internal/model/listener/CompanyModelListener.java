@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.osgi.framework.BundleContext;
@@ -113,39 +114,6 @@ public class CompanyModelListener extends BaseModelListener<Company> {
 		return null;
 	}
 
-	private void _initPermissions(Company company, Portlet portlet) {
-		long companyId = company.getCompanyId();
-
-		Role powerUserRole = _getPowerUserRole(companyId);
-
-		if (powerUserRole == null) {
-			return;
-		}
-
-		Group userPersonalSiteGroup = _getUserPersonalSiteGroup(companyId);
-
-		if (userPersonalSiteGroup == null) {
-			return;
-		}
-
-		try {
-			if (companyId == portlet.getCompanyId()) {
-				_initPermissions(
-					companyId, powerUserRole.getRoleId(),
-					portlet.getRootPortletId(),
-					userPersonalSiteGroup.getGroupId());
-			}
-		}
-		catch (PortalException portalException) {
-			_log.error(
-				StringBundler.concat(
-					"Unable to initialize user personal site permissions for ",
-					"portlet ", portlet.getPortletId(), " in company ",
-					company.getCompanyId()),
-				portalException);
-		}
-	}
-
 	private void _initPermissions(long companyId, List<Portlet> portlets) {
 		Role powerUserRole = _getPowerUserRole(companyId);
 
@@ -223,7 +191,8 @@ public class CompanyModelListener extends BaseModelListener<Company> {
 
 	private void _initPermissions(Portlet portlet) {
 		_companyLocalService.forEachCompany(
-			company -> _initPermissions(company, portlet));
+			company -> _initPermissions(
+				company.getCompanyId(), Collections.singletonList(portlet)));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

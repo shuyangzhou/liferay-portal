@@ -295,7 +295,7 @@ public class SkuDTOConverter implements DTOConverter<CPInstance, Sku> {
 	private CPInstance _checkReplacementCPInstance(CPInstance cpInstance) {
 		if ((cpInstance != null) && cpInstance.isDiscontinued()) {
 			CPInstance replacedCPInstance =
-				_cpInstanceLocalService.fetchCPInstance(
+				_cpInstanceLocalService.fetchCProductInstance(
 					cpInstance.getReplacementCProductId(),
 					cpInstance.getReplacementCPInstanceUuid());
 

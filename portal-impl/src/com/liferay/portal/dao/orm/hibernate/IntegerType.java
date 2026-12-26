@@ -7,6 +7,7 @@ package com.liferay.portal.dao.orm.hibernate;
 
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.io.Serializable;
 
@@ -65,9 +66,10 @@ public class IntegerType implements Serializable, UserType {
 
 	@Override
 	public Object nullSafeGet(
-		ResultSet resultSet, String[] names,
-		SharedSessionContractImplementor sharedSessionContractImplementor,
-		Object owner) {
+			ResultSet resultSet, String[] names,
+			SharedSessionContractImplementor sharedSessionContractImplementor,
+			Object owner)
+		throws SQLException {
 
 		Integer value = null;
 
@@ -79,6 +81,10 @@ public class IntegerType implements Serializable, UserType {
 			if (_log.isDebugEnabled()) {
 				_log.debug(sqlException);
 			}
+
+			value = GetterUtil.getInteger(
+				StandardBasicTypes.STRING.nullSafeGet(
+					resultSet, names[0], sharedSessionContractImplementor));
 		}
 
 		if (value == null) {

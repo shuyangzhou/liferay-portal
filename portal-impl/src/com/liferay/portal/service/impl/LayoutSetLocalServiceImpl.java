@@ -137,6 +137,9 @@ public class LayoutSetLocalServiceImpl extends LayoutSetLocalServiceBaseImpl {
 		}
 		else {
 			layoutSetPersistence.removeByG_P(groupId, privateLayout);
+
+			counterLocalService.reset(
+				LayoutLocalServiceImpl.getCounterName(groupId, privateLayout));
 		}
 
 		// Virtual host

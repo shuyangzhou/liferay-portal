@@ -7,7 +7,6 @@ package com.liferay.layout.internal.importer.validator;
 
 import com.liferay.portal.json.validator.JSONValidator;
 import com.liferay.portal.json.validator.JSONValidatorException;
-import com.liferay.portal.kernel.util.Validator;
 
 /**
  * @author Rubén Pulido
@@ -17,10 +16,6 @@ public class PageTemplateCollectionValidator {
 	public static void validatePageTemplateCollection(
 			String pageTemplateCollectionJSON)
 		throws JSONValidatorException {
-
-		if (Validator.isNull(pageTemplateCollectionJSON)) {
-			return;
-		}
 
 		_jsonValidator.validate(pageTemplateCollectionJSON);
 	}

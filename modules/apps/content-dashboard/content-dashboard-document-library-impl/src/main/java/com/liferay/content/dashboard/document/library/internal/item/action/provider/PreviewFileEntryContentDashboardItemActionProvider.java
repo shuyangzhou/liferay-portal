@@ -32,12 +32,23 @@ public class PreviewFileEntryContentDashboardItemActionProvider
 	public ContentDashboardItemAction getContentDashboardItemAction(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (!isShow(fileEntry, httpServletRequest)) {
+		if (ListUtil.isEmpty(
+				fileEntry.getFileVersions(
+					WorkflowConstants.STATUS_APPROVED, 0, 1))) {
+
 			return null;
 		}
 
-		return new PreviewFileEntryContentDashboardItemAction(
-			_dluRLHelper, fileEntry, httpServletRequest, _language, _portal);
+		ContentDashboardItemAction contentDashboardItemAction =
+			new PreviewFileEntryContentDashboardItemAction(
+				_dluRLHelper, fileEntry, httpServletRequest, _language,
+				_portal);
+
+		if (Validator.isNull(contentDashboardItemAction.getURL())) {
+			return null;
+		}
+
+		return contentDashboardItemAction;
 	}
 
 	@Override
@@ -54,18 +65,14 @@ public class PreviewFileEntryContentDashboardItemActionProvider
 	public boolean isShow(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (ListUtil.isEmpty(
-				fileEntry.getFileVersions(WorkflowConstants.STATUS_APPROVED))) {
+		ContentDashboardItemAction contentDashboardItemAction =
+			getContentDashboardItemAction(fileEntry, httpServletRequest);
 
+		if (contentDashboardItemAction == null) {
 			return false;
 		}
 
-		ContentDashboardItemAction contentDashboardItemAction =
-			new PreviewFileEntryContentDashboardItemAction(
-				_dluRLHelper, fileEntry, httpServletRequest, _language,
-				_portal);
-
-		return Validator.isNotNull(contentDashboardItemAction.getURL());
+		return true;
 	}
 
 	@Reference

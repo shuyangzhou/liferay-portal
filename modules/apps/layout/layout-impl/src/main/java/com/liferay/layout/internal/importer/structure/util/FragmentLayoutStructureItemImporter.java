@@ -76,7 +76,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -138,9 +137,16 @@ public class FragmentLayoutStructureItemImporter
 			PageElement pageElement, Set<String> warningMessages)
 		throws Exception {
 
+		Map<String, Object> definitionMap = getDefinitionMap(
+			pageElement.getDefinition());
+
+		if (definitionMap == null) {
+			return null;
+		}
+
 		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(
-			layoutStructureItemImporterContext.getLayout(),
-			layoutStructureItemImporterContext, pageElement,
+			definitionMap, layoutStructureItemImporterContext.getLayout(),
+			layoutStructureItemImporterContext,
 			layoutStructureItemImporterContext.getPosition(), warningMessages);
 
 		if (fragmentEntryLink == null) {
@@ -155,36 +161,7 @@ public class FragmentLayoutStructureItemImporter
 					layoutStructureItemImporterContext.getParentItemId(),
 					layoutStructureItemImporterContext.getPosition());
 
-		Map<String, Object> definitionMap = getDefinitionMap(
-			pageElement.getDefinition());
-
-		if (definitionMap == null) {
-			return fragmentStyledLayoutStructureItem;
-		}
-
-		if (definitionMap.get("cssClasses") instanceof List<?> cssClasses) {
-			fragmentStyledLayoutStructureItem.setCssClasses(
-				new HashSet<>((List<String>)cssClasses));
-		}
-
-		Object customCSS = definitionMap.get("customCSS");
-
-		if (customCSS != null) {
-			fragmentStyledLayoutStructureItem.setCustomCSS(
-				String.valueOf(customCSS));
-		}
-
-		if (definitionMap.get("customCSSViewports") instanceof
-				List<?> customCSSViewports) {
-
-			for (Map<String, Object> customCSSViewport :
-					(List<Map<String, Object>>)customCSSViewports) {
-
-				fragmentStyledLayoutStructureItem.setCustomCSSViewport(
-					(String)customCSSViewport.get("id"),
-					(String)customCSSViewport.get("customCSS"));
-			}
-		}
+		importCSS(definitionMap, fragmentStyledLayoutStructureItem);
 
 		Map<String, Object> fragmentStyleMap =
 			(Map<String, Object>)definitionMap.get("fragmentStyle");
@@ -232,19 +209,8 @@ public class FragmentLayoutStructureItemImporter
 			fragmentStyledLayoutStructureItem.updateItemConfig(jsonObject);
 		}
 
-		if (definitionMap.get("fragmentViewports") instanceof
-				List<?> fragmentViewports) {
-
-			for (Map<String, Object> fragmentViewport :
-					(List<Map<String, Object>>)fragmentViewports) {
-
-				JSONObject jsonObject = JSONUtil.put(
-					(String)fragmentViewport.get("id"),
-					toFragmentViewportStylesJSONObject(fragmentViewport));
-
-				fragmentStyledLayoutStructureItem.updateItemConfig(jsonObject);
-			}
-		}
+		importFragmentViewports(
+			definitionMap, fragmentStyledLayoutStructureItem);
 
 		Object indexed = definitionMap.get("indexed");
 
@@ -268,18 +234,11 @@ public class FragmentLayoutStructureItemImporter
 	}
 
 	private FragmentEntryLink _addFragmentEntryLink(
-			Layout layout,
+			Map<String, Object> definitionMap, Layout layout,
 			LayoutStructureItemImporterContext
 				layoutStructureItemImporterContext,
-			PageElement pageElement, int position, Set<String> warningMessages)
+			int position, Set<String> warningMessages)
 		throws Exception {
-
-		Map<String, Object> definitionMap = getDefinitionMap(
-			pageElement.getDefinition());
-
-		if (definitionMap == null) {
-			return null;
-		}
 
 		Map<String, Object> fragmentDefinitionMap =
 			(Map<String, Object>)definitionMap.get("fragment");

@@ -5,6 +5,8 @@
 
 package com.liferay.headless.batch.engine.internal.jaxrs.application;
 
+import com.liferay.petra.io.StreamUtil;
+
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
@@ -12,14 +14,13 @@ import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.ext.MessageBodyReader;
 import jakarta.ws.rs.ext.Provider;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
 import java.nio.charset.StandardCharsets;
-
-import java.util.Scanner;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -59,19 +60,10 @@ public class ObjectMessageBodyReader implements MessageBodyReader<Object> {
 			Class clazz, Type type, Annotation[] annotations,
 			MediaType mediaType, MultivaluedMap multivaluedMap,
 			InputStream inputStream)
-		throws WebApplicationException {
+		throws IOException, WebApplicationException {
 
-		String text = null;
-
-		try (Scanner scanner = new Scanner(
-				inputStream, StandardCharsets.UTF_8.name())) {
-
-			scanner.useDelimiter("\\A");
-
-			text = scanner.next();
-		}
-
-		return text;
+		return new String(
+			StreamUtil.toByteArray(inputStream), StandardCharsets.UTF_8);
 	}
 
 }

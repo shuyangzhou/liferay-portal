@@ -5631,17 +5631,17 @@ public class BundleSiteInitializer implements SiteInitializer {
 		).put(
 			addLayoutPageTemplatesR,
 			_dependsOn(
-				addObjectDefinitionsR, addOrUpdateBlogPostingsR,
-				addCPDefinitionsR, addOrUpdateClientExtensionEntriesR,
-				addFragmentEntriesR, addOrUpdateJournalArticlesR,
-				addOrUpdateSXPBlueprintR)
+				addAssetListEntriesR, addObjectDefinitionsR,
+				addOrUpdateBlogPostingsR, addCPDefinitionsR,
+				addOrUpdateClientExtensionEntriesR, addFragmentEntriesR,
+				addOrUpdateJournalArticlesR, addOrUpdateSXPBlueprintR)
 		).put(
 			addLayoutUtilityPageEntriesR,
 			_dependsOn(
-				addObjectDefinitionsR, addOrUpdateBlogPostingsR,
-				addCPDefinitionsR, addOrUpdateClientExtensionEntriesR,
-				addFragmentEntriesR, addOrUpdateJournalArticlesR,
-				addOrUpdateSXPBlueprintR)
+				addAssetListEntriesR, addObjectDefinitionsR,
+				addOrUpdateBlogPostingsR, addCPDefinitionsR,
+				addOrUpdateClientExtensionEntriesR, addFragmentEntriesR,
+				addOrUpdateJournalArticlesR, addOrUpdateSXPBlueprintR)
 		).put(
 			addObjectDefinitionsR,
 			_dependsOn(

@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
-import com.liferay.portal.kernel.search.DocumentHelper;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.ReindexCacheThreadLocal;
 import com.liferay.portal.kernel.search.RelatedEntryIndexer;
@@ -140,15 +139,6 @@ public class DLFileEntryModelDocumentContributor
 
 						relatedEntryIndexer.addRelatedEntryFields(
 							document, new LiferayFileEntry(dlFileEntry));
-
-						DocumentHelper documentHelper = new DocumentHelper(
-							document);
-
-						documentHelper.setAttachmentOwnerKey(
-							_portal.getClassNameId(dlFileEntry.getClassName()),
-							dlFileEntry.getClassPK());
-
-						document.addKeyword(Field.RELATED_ENTRY, true);
 					}
 				}
 			}

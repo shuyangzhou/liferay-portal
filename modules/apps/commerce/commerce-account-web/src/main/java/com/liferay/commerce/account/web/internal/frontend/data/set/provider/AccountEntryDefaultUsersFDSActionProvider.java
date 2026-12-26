@@ -64,7 +64,7 @@ public class AccountEntryDefaultUsersFDSActionProvider
 					_getCommerceChannelAccountEntryRelEditURL(
 						user.getAccountEntryId(),
 						user.getCommerceChannelAccountEntryRelId(),
-						httpServletRequest, user.getType()));
+						httpServletRequest));
 				dropdownItem.setLabel(
 					_language.get(httpServletRequest, Constants.EDIT));
 				dropdownItem.setTarget("modal-lg");
@@ -107,7 +107,7 @@ public class AccountEntryDefaultUsersFDSActionProvider
 
 	private String _getCommerceChannelAccountEntryRelEditURL(
 		long accountEntryId, long commerceChannelAccountEntryRelId,
-		HttpServletRequest httpServletRequest, int type) {
+		HttpServletRequest httpServletRequest) {
 
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
@@ -119,8 +119,6 @@ public class AccountEntryDefaultUsersFDSActionProvider
 			"accountEntryId", accountEntryId
 		).setParameter(
 			"commerceChannelAccountEntryRelId", commerceChannelAccountEntryRelId
-		).setParameter(
-			"type", type
 		).setWindowState(
 			LiferayWindowState.POP_UP
 		).buildString();

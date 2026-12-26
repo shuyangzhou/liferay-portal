@@ -220,10 +220,12 @@ public class CounterFinderImpl implements CacheRegistryItem, CounterFinder {
 
 	@Override
 	public void reset(String name, long size) {
-		CounterRegister counterRegister = createCounterRegister(name, size);
+		synchronized (_counterRegisterMap) {
+			CounterRegister counterRegister = createCounterRegister(name, size);
 
-		_counterRegisterMap.put(
-			DBPartitionUtil.getPartitionKey(name), counterRegister);
+			_counterRegisterMap.put(
+				DBPartitionUtil.getPartitionKey(name), counterRegister);
+		}
 	}
 
 	protected void closeSession(Session session) throws ORMException {
@@ -235,8 +237,6 @@ public class CounterFinderImpl implements CacheRegistryItem, CounterFinder {
 	}
 
 	protected CounterRegister createCounterRegister(String name, long size) {
-		long rangeMin = -1;
-
 		try (Connection connection = getConnection();
 
 			PreparedStatement preparedStatement1 = connection.prepareStatement(
@@ -244,21 +244,23 @@ public class CounterFinderImpl implements CacheRegistryItem, CounterFinder {
 
 			preparedStatement1.setString(1, name);
 
-			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
-				if (!resultSet.next()) {
-					rangeMin = _DEFAULT_CURRENT_ID;
+			if (!_hasCounter(preparedStatement1)) {
+				try (PreparedStatement preparedStatement2 =
+						connection.prepareStatement(_SQL_INSERT)) {
 
-					if (size > rangeMin) {
-						rangeMin = size;
+					preparedStatement2.setString(1, name);
+					preparedStatement2.setLong(
+						2, Math.max(_DEFAULT_CURRENT_ID, size));
+
+					preparedStatement2.executeUpdate();
+				}
+				catch (SQLException sqlException) {
+					if (!_hasCounter(preparedStatement1)) {
+						throw sqlException;
 					}
 
-					try (PreparedStatement preparedStatement2 =
-							connection.prepareStatement(_SQL_INSERT)) {
-
-						preparedStatement2.setString(1, name);
-						preparedStatement2.setLong(2, rangeMin);
-
-						preparedStatement2.executeUpdate();
+					if (_log.isDebugEnabled()) {
+						_log.debug(sqlException);
 					}
 				}
 			}
@@ -422,6 +424,14 @@ public class CounterFinderImpl implements CacheRegistryItem, CounterFinder {
 		}
 
 		return newValue;
+	}
+
+	private boolean _hasCounter(PreparedStatement preparedStatement)
+		throws SQLException {
+
+		try (ResultSet resultSet = preparedStatement.executeQuery()) {
+			return resultSet.next();
+		}
 	}
 
 	private CounterHolder _obtainIncrement(

@@ -163,6 +163,12 @@ public class CFGProperties implements ConfigurationProperties {
 
 			line = sb.toString();
 
+			if (line.isEmpty()) {
+				line = unsyncBufferedReader.readLine();
+
+				continue;
+			}
+
 			Matcher matcher = _configPattern.matcher(line);
 
 			if (matcher.matches()) {
@@ -171,6 +177,11 @@ public class CFGProperties implements ConfigurationProperties {
 			}
 
 			int index = line.indexOf(CharPool.EQUAL);
+
+			if (index == -1) {
+				throw new IllegalArgumentException(
+					"Unable to parse config line: " + line);
+			}
 
 			String key = line.substring(0, index);
 

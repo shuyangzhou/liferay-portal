@@ -55,7 +55,9 @@ public class SessionClickAction implements Action {
 				if (StringUtil.equals(name, "cmd") ||
 					StringUtil.equals(name, "doAsUserId") ||
 					StringUtil.equals(name, "key") ||
-					StringUtil.equals(name, "p_auth")) {
+					StringUtil.equals(name, "p_auth") ||
+					StringUtil.equals(name, "p_l_id") ||
+					StringUtil.equals(name, "useHttpSession")) {
 
 					continue;
 				}

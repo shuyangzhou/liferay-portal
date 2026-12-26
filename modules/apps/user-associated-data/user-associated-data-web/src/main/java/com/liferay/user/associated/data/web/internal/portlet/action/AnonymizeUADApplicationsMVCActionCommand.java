@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
-import com.liferay.user.associated.data.anonymizer.UADAnonymousUserProvider;
 import com.liferay.user.associated.data.constants.UserAssociatedDataPortletKeys;
 import com.liferay.user.associated.data.display.UADDisplay;
 
@@ -20,7 +19,6 @@ import jakarta.portlet.ActionResponse;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Samuel Trong Tran
@@ -42,7 +40,7 @@ public class AnonymizeUADApplicationsMVCActionCommand
 
 		User selectedUser = getSelectedUser(actionRequest);
 
-		User anonymousUser = _uadAnonymousUserProvider.getAnonymousUser(
+		User anonymousUser = uadAnonymousUserProvider.getAnonymousUser(
 			selectedUser.getCompanyId());
 
 		long[] groupIds = ParamUtil.getLongValues(actionRequest, "groupIds");
@@ -71,8 +69,5 @@ public class AnonymizeUADApplicationsMVCActionCommand
 
 		doReviewableRedirect(actionRequest, actionResponse);
 	}
-
-	@Reference
-	private UADAnonymousUserProvider _uadAnonymousUserProvider;
 
 }

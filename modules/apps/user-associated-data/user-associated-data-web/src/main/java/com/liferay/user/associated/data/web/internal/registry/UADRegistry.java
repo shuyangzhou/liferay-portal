@@ -8,6 +8,7 @@ package com.liferay.user.associated.data.web.internal.registry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
 import com.liferay.user.associated.data.component.UADComponent;
 import com.liferay.user.associated.data.display.UADDisplay;
@@ -15,9 +16,9 @@ import com.liferay.user.associated.data.display.UADHierarchyDeclaration;
 import com.liferay.user.associated.data.exporter.UADExporter;
 import com.liferay.user.associated.data.web.internal.display.UADHierarchyDisplay;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -63,10 +64,9 @@ public class UADRegistry {
 	public List<UADAnonymizer<?>> getNonreviewableApplicationUADAnonymizers(
 		String applicationKey) {
 
-		return new ArrayList<>(
-			_getNonreviewableUADAnonymizers(
-				getApplicationUADAnonymizers(applicationKey),
-				getApplicationUADDisplays(applicationKey)));
+		return _getNonreviewableUADAnonymizers(
+			getApplicationUADAnonymizers(applicationKey),
+			getApplicationUADDisplays(applicationKey));
 	}
 
 	public Collection<UADAnonymizer<?>> getNonreviewableUADAnonymizers() {
@@ -155,28 +155,25 @@ public class UADRegistry {
 			});
 	}
 
-	private Collection<UADAnonymizer<?>> _getNonreviewableUADAnonymizers(
+	private List<UADAnonymizer<?>> _getNonreviewableUADAnonymizers(
 		Collection<UADAnonymizer<?>> uadAnonymizers,
 		Collection<UADDisplay<?>> uadDisplayList) {
 
-		List<String> uadDisplayTypeKeys = new ArrayList<>();
+		Set<String> uadDisplayTypeKeys = new HashSet<>();
 
 		for (UADDisplay<?> uadDisplay : uadDisplayList) {
 			uadDisplayTypeKeys.add(uadDisplay.getTypeKey());
 		}
 
-		List<UADAnonymizer<?>> nonreviewableUADAnonymizers = new ArrayList<>(
-			uadAnonymizers);
+		return TransformUtil.transform(
+			uadAnonymizers,
+			uadAnonymizer -> {
+				if (uadDisplayTypeKeys.contains(uadAnonymizer.getTypeKey())) {
+					return null;
+				}
 
-		for (UADAnonymizer<?> uadAnonymizer : uadAnonymizers) {
-			if (!uadDisplayTypeKeys.contains(uadAnonymizer.getTypeKey())) {
-				continue;
-			}
-
-			nonreviewableUADAnonymizers.remove(uadAnonymizer);
-		}
-
-		return nonreviewableUADAnonymizers;
+				return uadAnonymizer;
+			});
 	}
 
 	private <T extends UADComponent> ServiceTrackerMap<String, T>

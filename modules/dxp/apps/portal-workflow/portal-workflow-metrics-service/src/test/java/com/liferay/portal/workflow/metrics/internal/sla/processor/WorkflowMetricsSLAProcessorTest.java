@@ -337,6 +337,72 @@ public class WorkflowMetricsSLAProcessorTest {
 	}
 
 	@Test
+	public void testProcessOnTimeSLAPausedWithParallelTasks() throws Exception {
+		WorkflowMetricsSLADefinitionVersion
+			workflowMetricsSLADefinitionVersion = Mockito.mock(
+				WorkflowMetricsSLADefinitionVersion.class);
+
+		Mockito.when(
+			workflowMetricsSLADefinitionVersion.getDuration()
+		).thenReturn(
+			5000L
+		);
+
+		Mockito.when(
+			workflowMetricsSLADefinitionVersion.getPauseNodeKeys()
+		).thenReturn(
+			"2:enter,3:enter"
+		);
+
+		Mockito.when(
+			workflowMetricsSLADefinitionVersion.getStartNodeKeys()
+		).thenReturn(
+			"1:enter"
+		);
+
+		LocalDateTime nowLocalDateTime = _createLocalDateTime();
+
+		LocalDateTime createLocalDateTime = nowLocalDateTime.minus(
+			10, ChronoUnit.SECONDS);
+
+		_test(
+			null, createLocalDateTime,
+			Arrays.asList(
+				_createDocument(
+					HashMapBuilder.<String, Object>put(
+						"completionDate",
+						_format(nowLocalDateTime.minus(7, ChronoUnit.SECONDS))
+					).put(
+						"createDate", _format(createLocalDateTime)
+					).put(
+						"nodeId", 1
+					).put(
+						"taskId", 1
+					).build()),
+				_createDocument(
+					HashMapBuilder.<String, Object>put(
+						"createDate",
+						_format(nowLocalDateTime.minus(7, ChronoUnit.SECONDS))
+					).put(
+						"nodeId", 2
+					).put(
+						"taskId", 2
+					).build()),
+				_createDocument(
+					HashMapBuilder.<String, Object>put(
+						"createDate",
+						_format(nowLocalDateTime.minus(4, ChronoUnit.SECONDS))
+					).put(
+						"nodeId", 3
+					).put(
+						"taskId", 3
+					).build())),
+			3000, null, nowLocalDateTime, true, 2000, 1,
+			workflowMetricsSLADefinitionVersion,
+			WorkflowMetricsSLAStatus.PAUSED);
+	}
+
+	@Test
 	public void testProcessOnTimeSLAStopped() throws Exception {
 		LocalDateTime nowLocalDateTime = _createLocalDateTime();
 

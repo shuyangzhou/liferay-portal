@@ -120,7 +120,23 @@ public class FilterUtil {
 		public Filter visit(QueryFilter queryFilter) {
 			Query query = queryFilter.getQuery();
 
-			if (query instanceof TermQuery) {
+			if (query instanceof BooleanQuery booleanQuery1) {
+				BooleanQuery booleanQuery2 = new BooleanQuery();
+
+				for (BooleanClause<Query> booleanClause :
+						booleanQuery1.clauses()) {
+
+					QueryFilter clauseQueryFilter = (QueryFilter)visit(
+						new QueryFilter(booleanClause.getClause()));
+
+					booleanQuery2.add(
+						clauseQueryFilter.getQuery(),
+						booleanClause.getBooleanClauseOccur());
+				}
+
+				return new QueryFilter(booleanQuery2);
+			}
+			else if (query instanceof TermQuery) {
 				TermQuery termQuery = (TermQuery)query;
 
 				QueryTerm queryTerm = termQuery.getQueryTerm();

@@ -165,16 +165,6 @@ public class UADHierarchyDisplay {
 			httpServletRequest, uadDisplay.getName(container, locale), null);
 	}
 
-	public long countAll(long userId) {
-		long count = 0;
-
-		for (UADDisplay<?> uadDisplay : _uadDisplays) {
-			count += uadDisplay.count(userId);
-		}
-
-		return count;
-	}
-
 	public String[] getColumnFieldNames() {
 		return ArrayUtil.append(
 			new String[] {"name", "count"},
@@ -455,9 +445,7 @@ public class UADHierarchyDisplay {
 		UADDisplay<?> parentUADDisplay = _uadRegistry.getUADDisplay(
 			parentContainerTypeKey);
 
-		for (UADDisplay<?> containerUADDisplay :
-				_uadHierarchyDeclaration.getContainerUADDisplays()) {
-
+		for (UADDisplay<?> containerUADDisplay : _containerUADDisplays) {
 			searchResults.addAll(
 				_getContainerDisplays(
 					containerUADDisplay, parentUADDisplay, parentContainerId,
@@ -589,8 +577,6 @@ public class UADHierarchyDisplay {
 				containerItemPKs.add(uadDisplay.getPrimaryKey(searchItem));
 			}
 			else {
-				boolean containerItem = false;
-
 				for (UADDisplay<?> containerUADDisplay :
 						_containerUADDisplays) {
 
@@ -599,15 +585,12 @@ public class UADHierarchyDisplay {
 							parentContainerUADDisplay.getTypeClass(),
 							parentContainerId, searchItem);
 
-					if (topLevelContainer == null) {
-						continue;
+					if (topLevelContainer != null) {
+						containerItemPKs.add(
+							uadDisplay.getPrimaryKey(searchItem));
+
+						break;
 					}
-
-					containerItem = true;
-				}
-
-				if (containerItem) {
-					containerItemPKs.add(uadDisplay.getPrimaryKey(searchItem));
 				}
 			}
 		}

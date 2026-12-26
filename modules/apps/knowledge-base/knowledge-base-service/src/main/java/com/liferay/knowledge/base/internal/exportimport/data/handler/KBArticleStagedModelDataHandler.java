@@ -197,8 +197,7 @@ public class KBArticleStagedModelDataHandler
 			KBArticleConstants.getClassName());
 
 		if (kbArticleClassNameId == kbArticle.getParentResourceClassNameId()) {
-			parentResourceClassNameId = _classNameLocalService.getClassNameId(
-				KBArticleConstants.getClassName());
+			parentResourceClassNameId = kbArticleClassNameId;
 			parentResourcePrimKey = MapUtil.getLong(
 				kbArticleResourcePrimKeys, kbArticle.getParentResourcePrimKey(),
 				KBFolderConstants.DEFAULT_PARENT_FOLDER_ID);

@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -52,6 +53,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.IntPredicate;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -475,6 +477,39 @@ public class LayoutStructureRulesHelperImpl
 		return itemIds;
 	}
 
+	private boolean _isComparisonMatch(
+		String fieldType, Object fieldValue, IntPredicate intPredicate,
+		Object value) {
+
+		if (Objects.equals(fieldType, "date") ||
+			Objects.equals(fieldType, "date-time")) {
+
+			LocalDateTime fieldLocalDateTime = _toLocalDateTime(fieldValue);
+			LocalDateTime valueLocalDateTime = _toLocalDateTime(value);
+
+			if ((fieldLocalDateTime == null) || (valueLocalDateTime == null)) {
+				return false;
+			}
+
+			return intPredicate.test(
+				fieldLocalDateTime.compareTo(valueLocalDateTime));
+		}
+
+		if (Objects.equals(fieldType, "number")) {
+			BigDecimal fieldBigDecimal = _toBigDecimal(fieldValue);
+			BigDecimal valueBigDecimal = _toBigDecimal(value);
+
+			if ((fieldBigDecimal == null) || (valueBigDecimal == null)) {
+				return false;
+			}
+
+			return intPredicate.test(
+				fieldBigDecimal.compareTo(valueBigDecimal));
+		}
+
+		return false;
+	}
+
 	private boolean _isConditionActive(
 		JSONObject conditionJSONObject, Map<String, String> fieldTypesMap,
 		Map<String, Object> fieldValuesMap,
@@ -506,14 +541,12 @@ public class LayoutStructureRulesHelperImpl
 				return !_contains(fieldValue, value);
 			}
 
-			String fieldType = fieldTypesMap.get(fieldName);
+			IntPredicate intPredicate = _intPredicates.get(optionsType);
 
-			if (Objects.equals(optionsType, "greater-than")) {
-				return _isGreaterThan(fieldType, fieldValue, value);
-			}
-
-			if (Objects.equals(optionsType, "greater-than-or-equals")) {
-				return _isGreaterThanOrEqual(fieldType, fieldValue, value);
+			if (intPredicate != null) {
+				return _isComparisonMatch(
+					fieldTypesMap.get(fieldName), fieldValue, intPredicate,
+					value);
 			}
 
 			if (Objects.equals(optionsType, "is-empty")) {
@@ -522,14 +555,6 @@ public class LayoutStructureRulesHelperImpl
 
 			if (Objects.equals(optionsType, "is-not-empty")) {
 				return !_isEmpty(fieldValue);
-			}
-
-			if (Objects.equals(optionsType, "less-than")) {
-				return _isLessThan(fieldType, fieldValue, value);
-			}
-
-			if (Objects.equals(optionsType, "less-than-or-equals")) {
-				return _isLessThanOrEqual(fieldType, fieldValue, value);
 			}
 
 			if (Objects.equals(optionsType, "not-equal")) {
@@ -585,142 +610,6 @@ public class LayoutStructureRulesHelperImpl
 		return Objects.equals(fieldValue, value);
 	}
 
-	private boolean _isGreaterThan(
-		String fieldType, Object fieldValue, Object value) {
-
-		if (Objects.equals(fieldType, "date") ||
-			Objects.equals(fieldType, "date-time")) {
-
-			LocalDateTime fieldLocalDateTime = _toLocalDateTime(fieldValue);
-			LocalDateTime valueLocalDateTime = _toLocalDateTime(value);
-
-			if ((fieldLocalDateTime == null) || (valueLocalDateTime == null)) {
-				return false;
-			}
-
-			return fieldLocalDateTime.isAfter(valueLocalDateTime);
-		}
-
-		if (Objects.equals(fieldType, "number")) {
-			BigDecimal fieldBigDecimal = _toBigDecimal(fieldValue);
-			BigDecimal valueBigDecimal = _toBigDecimal(value);
-
-			if ((fieldBigDecimal == null) || (valueBigDecimal == null)) {
-				return false;
-			}
-
-			if (fieldBigDecimal.compareTo(valueBigDecimal) > 0) {
-				return true;
-			}
-
-			return false;
-		}
-
-		return false;
-	}
-
-	private boolean _isGreaterThanOrEqual(
-		String fieldType, Object fieldValue, Object value) {
-
-		if (Objects.equals(fieldType, "date") ||
-			Objects.equals(fieldType, "date-time")) {
-
-			LocalDateTime fieldLocalDateTime = _toLocalDateTime(fieldValue);
-			LocalDateTime valueLocalDateTime = _toLocalDateTime(value);
-
-			if ((fieldLocalDateTime == null) || (valueLocalDateTime == null)) {
-				return false;
-			}
-
-			return !fieldLocalDateTime.isBefore(valueLocalDateTime);
-		}
-
-		if (Objects.equals(fieldType, "number")) {
-			BigDecimal fieldBigDecimal = _toBigDecimal(fieldValue);
-			BigDecimal valueBigDecimal = _toBigDecimal(value);
-
-			if ((fieldBigDecimal == null) || (valueBigDecimal == null)) {
-				return false;
-			}
-
-			if (fieldBigDecimal.compareTo(valueBigDecimal) >= 0) {
-				return true;
-			}
-
-			return false;
-		}
-
-		return false;
-	}
-
-	private boolean _isLessThan(
-		String fieldType, Object fieldValue, Object value) {
-
-		if (Objects.equals(fieldType, "date") ||
-			Objects.equals(fieldType, "date-time")) {
-
-			LocalDateTime fieldLocalDateTime = _toLocalDateTime(fieldValue);
-			LocalDateTime valueLocalDateTime = _toLocalDateTime(value);
-
-			if ((fieldLocalDateTime == null) || (valueLocalDateTime == null)) {
-				return false;
-			}
-
-			return fieldLocalDateTime.isBefore(valueLocalDateTime);
-		}
-
-		if (Objects.equals(fieldType, "number")) {
-			BigDecimal fieldBigDecimal = _toBigDecimal(fieldValue);
-			BigDecimal valueBigDecimal = _toBigDecimal(value);
-
-			if ((fieldBigDecimal == null) || (valueBigDecimal == null)) {
-				return false;
-			}
-
-			if (fieldBigDecimal.compareTo(valueBigDecimal) < 0) {
-				return true;
-			}
-
-			return false;
-		}
-
-		return false;
-	}
-
-	private boolean _isLessThanOrEqual(
-		String fieldType, Object fieldValue, Object value) {
-
-		if (Objects.equals(fieldType, "date") ||
-			Objects.equals(fieldType, "date-time")) {
-
-			LocalDateTime fieldLocalDateTime = _toLocalDateTime(fieldValue);
-			LocalDateTime valueLocalDateTime = _toLocalDateTime(value);
-
-			if ((fieldLocalDateTime == null) || (valueLocalDateTime == null)) {
-				return false;
-			}
-
-			return !fieldLocalDateTime.isAfter(valueLocalDateTime);
-		}
-
-		if (Objects.equals(fieldType, "number")) {
-			BigDecimal fieldBigDecimal = _toBigDecimal(fieldValue);
-			BigDecimal valueBigDecimal = _toBigDecimal(value);
-
-			if ((fieldBigDecimal == null) || (valueBigDecimal == null)) {
-				return false;
-			}
-
-			if (fieldBigDecimal.compareTo(valueBigDecimal) <= 0) {
-				return true;
-			}
-
-			return false;
-		}
-
-		return false;
-	}
-
 	private void _processActions(
 		JSONArray actionsJSONArray, JSONArray jsonArray, boolean negated) {
 
@@ -771,6 +660,17 @@ public class LayoutStructureRulesHelperImpl
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutStructureRulesHelperImpl.class);
+
+	private static final Map<String, IntPredicate> _intPredicates =
+		HashMapBuilder.<String, IntPredicate>put(
+			"greater-than", result -> result > 0
+		).put(
+			"greater-than-or-equals", result -> result >= 0
+		).put(
+			"less-than", result -> result < 0
+		).put(
+			"less-than-or-equals", result -> result <= 0
+		).build();
 
 	@Reference
 	private DDMExpressionFactory _ddmExpressionFactory;

@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceWrapper;
 
-import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 
@@ -70,18 +69,6 @@ public class DataEngineDLFileEntryTypeLocalServiceWrapper
 		_updateDDMStructure(dataDefinitionId);
 
 		return fileEntryType;
-	}
-
-	@Override
-	public DLFileEntryType deleteFileEntryType(DLFileEntryType dlFileEntryType)
-		throws PortalException {
-
-		dlFileEntryType = super.deleteFileEntryType(dlFileEntryType);
-
-		updateDDMStructureLinks(
-			dlFileEntryType.getFileEntryTypeId(), Collections.emptySet());
-
-		return dlFileEntryType;
 	}
 
 	private void _updateDDMStructure(long structureId) {

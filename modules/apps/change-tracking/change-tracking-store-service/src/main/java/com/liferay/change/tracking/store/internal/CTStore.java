@@ -145,7 +145,7 @@ public class CTStore implements Store {
 		throws PortalException {
 
 		if (!CTCollectionThreadLocal.isProductionMode() &&
-			_isCTSContentLoaded(
+			_isCTSContentChanged(
 				companyId, repositoryId, fileName, versionLabel)) {
 
 			CTSContent ctsContent = _ctsContentLocalService.getCTSContent(
@@ -181,6 +181,12 @@ public class CTStore implements Store {
 					_ctsContentLocalService.getCTSContentsByDirectory(
 						companyId, repositoryId, dirName, _storeType)) {
 
+				if (ctsContent.getCtCollectionId() ==
+						CTConstants.CT_COLLECTION_ID_PRODUCTION) {
+
+					continue;
+				}
+
 				mergedFileNames.add(ctsContent.getPath());
 			}
 
@@ -201,6 +207,12 @@ public class CTStore implements Store {
 		for (CTSContent ctsContent :
 				_ctsContentLocalService.getCTSContentsByDirectory(
 					companyId, repositoryId, dirName, _storeType)) {
+
+			if (ctsContent.getCtCollectionId() ==
+					CTConstants.CT_COLLECTION_ID_PRODUCTION) {
+
+				continue;
+			}
 
 			fileVersionsMap.compute(
 				ctsContent.getPath(),
@@ -228,7 +240,7 @@ public class CTStore implements Store {
 					continue;
 				}
 
-				fileVersionsMap.compute(
+				fileVersionsMap.computeIfPresent(
 					ctsContent.getPath(),
 					(fileName, fileVersions) -> {
 						fileVersions.remove(ctsContent.getVersion());
@@ -252,7 +264,7 @@ public class CTStore implements Store {
 		throws PortalException {
 
 		if (!CTCollectionThreadLocal.isProductionMode() &&
-			_isCTSContentLoaded(
+			_isCTSContentChanged(
 				companyId, repositoryId, fileName, versionLabel)) {
 
 			CTSContent ctsContent = _ctsContentLocalService.getCTSContent(
@@ -281,6 +293,12 @@ public class CTStore implements Store {
 		for (CTSContent ctsContent :
 				_ctsContentLocalService.getCTSContents(
 					companyId, repositoryId, fileName, _storeType)) {
+
+			if (ctsContent.getCtCollectionId() ==
+					CTConstants.CT_COLLECTION_ID_PRODUCTION) {
+
+				continue;
+			}
 
 			mergedVersions.add(ctsContent.getVersion());
 		}
@@ -316,25 +334,12 @@ public class CTStore implements Store {
 		long companyId, long repositoryId, String fileName,
 		String versionLabel) {
 
-		if (!CTCollectionThreadLocal.isProductionMode()) {
-			if (_ctsContentLocalService.hasCTSContent(
-					companyId, repositoryId, fileName, versionLabel,
-					_storeType)) {
+		if (!CTCollectionThreadLocal.isProductionMode() &&
+			_isCTSContentChanged(
+				companyId, repositoryId, fileName, versionLabel)) {
 
-				return true;
-			}
-
-			try (SafeCloseable safeCloseable =
-					CTCollectionThreadLocal.
-						setProductionModeWithSafeCloseable()) {
-
-				if (_ctsContentLocalService.hasCTSContent(
-						companyId, repositoryId, fileName, versionLabel,
-						_storeType)) {
-
-					return false;
-				}
-			}
+			return _ctsContentLocalService.hasCTSContent(
+				companyId, repositoryId, fileName, versionLabel, _storeType);
 		}
 
 		return _store.hasFile(companyId, repositoryId, fileName, versionLabel);
@@ -381,6 +386,37 @@ public class CTStore implements Store {
 		}
 
 		return deletedCTSContentIds;
+	}
+
+	private boolean _isCTSContentChanged(
+		long companyId, long repositoryId, String fileName,
+		String versionLabel) {
+
+		for (CTSContent ctsContent :
+				_ctsContentLocalService.getCTSContents(
+					companyId, repositoryId, fileName, _storeType)) {
+
+			if (!versionLabel.isEmpty() &&
+				!versionLabel.equals(ctsContent.getVersion())) {
+
+				continue;
+			}
+
+			if (ctsContent.getCtCollectionId() ==
+					CTConstants.CT_COLLECTION_ID_PRODUCTION) {
+
+				return false;
+			}
+
+			return true;
+		}
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
+
+			return _ctsContentLocalService.hasCTSContent(
+				companyId, repositoryId, fileName, versionLabel, _storeType);
+		}
 	}
 
 	private boolean _isCTSContentLoaded(

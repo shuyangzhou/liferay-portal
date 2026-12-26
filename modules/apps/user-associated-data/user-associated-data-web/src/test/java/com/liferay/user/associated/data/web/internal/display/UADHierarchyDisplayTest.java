@@ -106,12 +106,6 @@ public class UADHierarchyDisplayTest {
 	}
 
 	@Test
-	public void testCountAll() {
-		Assert.assertEquals(11, _uadHierarchyDisplay.countAll(_USER_ID));
-		Assert.assertEquals(8, _uadHierarchyDisplay.countAll(_USER_ID_OTHER));
-	}
-
-	@Test
 	public void testFieldValueCount() throws Exception {
 		List<Object> items = _uadHierarchyDisplay.search(
 			DummyContainer.class.getName(), DummyService.DEFAULT_CONTAINER_ID,

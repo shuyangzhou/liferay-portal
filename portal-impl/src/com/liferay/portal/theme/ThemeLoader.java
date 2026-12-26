@@ -20,9 +20,6 @@ import jakarta.servlet.ServletContext;
 
 import java.io.File;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * @author Brian Wing Shun Chan
  */
@@ -32,66 +29,8 @@ public class ThemeLoader {
 		return _fileStorage;
 	}
 
-	public String getServletContextName() {
-		return _servletContextName;
-	}
-
 	public String getThemesPath() {
 		return _themesPath;
-	}
-
-	public synchronized void loadThemes() {
-		if (_log.isInfoEnabled()) {
-			_log.info("Loading themes in " + _fileStorage);
-		}
-
-		File[] files = _fileStorage.listFiles();
-
-		if (files == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"There are no directories to process for " + _fileStorage);
-			}
-
-			return;
-		}
-
-		for (File directory : files) {
-			if (_log.isDebugEnabled()) {
-				_log.debug("Process directory " + directory);
-			}
-
-			File liferayLookAndFeelXML = new File(
-				directory + "/liferay-look-and-feel.xml");
-
-			if (liferayLookAndFeelXML.exists()) {
-				String lastModifiedKey = liferayLookAndFeelXML.toString();
-
-				Long prevLastModified = _lastModifiedMap.get(lastModifiedKey);
-
-				long lastModified = liferayLookAndFeelXML.lastModified();
-
-				if ((prevLastModified == null) ||
-					(prevLastModified.longValue() < lastModified)) {
-
-					registerTheme(liferayLookAndFeelXML);
-
-					_lastModifiedMap.put(lastModifiedKey, lastModified);
-				}
-				else {
-					if (_log.isDebugEnabled()) {
-						_log.debug(
-							"Do not refresh " + liferayLookAndFeelXML +
-								" because it is has not been modified");
-					}
-				}
-			}
-			else {
-				if (_log.isWarnEnabled()) {
-					_log.warn(liferayLookAndFeelXML + " does not exist");
-				}
-			}
-		}
 	}
 
 	protected ThemeLoader(
@@ -148,10 +87,7 @@ public class ThemeLoader {
 		_fileStorage = fileStorage;
 		_themesPath = themesPath;
 
-		loadThemes();
-	}
-
-	protected void destroy() {
+		_loadThemes();
 	}
 
 	protected void registerTheme(File liferayLookAndFeelXML) {
@@ -173,10 +109,44 @@ public class ThemeLoader {
 		}
 	}
 
+	private void _loadThemes() {
+		if (_log.isInfoEnabled()) {
+			_log.info("Loading themes in " + _fileStorage);
+		}
+
+		File[] files = _fileStorage.listFiles();
+
+		if (files == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"There are no directories to process for " + _fileStorage);
+			}
+
+			return;
+		}
+
+		for (File directory : files) {
+			if (_log.isDebugEnabled()) {
+				_log.debug("Process directory " + directory);
+			}
+
+			File liferayLookAndFeelXML = new File(
+				directory + "/liferay-look-and-feel.xml");
+
+			if (liferayLookAndFeelXML.exists()) {
+				registerTheme(liferayLookAndFeelXML);
+			}
+			else {
+				if (_log.isWarnEnabled()) {
+					_log.warn(liferayLookAndFeelXML + " does not exist");
+				}
+			}
+		}
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(ThemeLoader.class);
 
 	private final File _fileStorage;
-	private final Map<String, Long> _lastModifiedMap = new HashMap<>();
 	private final boolean _loadFromServletContext;
 	private final ServletContext _servletContext;
 	private final String _servletContextName;

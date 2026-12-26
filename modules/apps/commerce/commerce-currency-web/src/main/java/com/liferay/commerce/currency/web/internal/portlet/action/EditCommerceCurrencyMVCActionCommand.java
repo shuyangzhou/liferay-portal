@@ -215,7 +215,8 @@ public class EditCommerceCurrencyMVCActionCommand extends BaseMVCActionCommand {
 
 		Map<Locale, String> nameMap = _localization.getLocalizationMap(
 			actionRequest, "name");
-		String rate = ParamUtil.getString(actionRequest, "rate");
+		BigDecimal rate = (BigDecimal)ParamUtil.getNumber(
+			actionRequest, "rate", BigDecimal.ZERO);
 		Map<Locale, String> formatPatternMap = _localization.getLocalizationMap(
 			actionRequest, "formatPattern");
 
@@ -234,9 +235,9 @@ public class EditCommerceCurrencyMVCActionCommand extends BaseMVCActionCommand {
 			String code = ParamUtil.getString(actionRequest, "code");
 
 			commerceCurrency = _commerceCurrencyService.addCommerceCurrency(
-				externalReferenceCode, code, nameMap, symbol,
-				new BigDecimal(rate), formatPatternMap, maxFractionDigits,
-				minFractionDigits, roundingMode, primary, priority, active);
+				externalReferenceCode, code, nameMap, symbol, rate,
+				formatPatternMap, maxFractionDigits, minFractionDigits,
+				roundingMode, primary, priority, active);
 		}
 		else {
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
@@ -244,9 +245,8 @@ public class EditCommerceCurrencyMVCActionCommand extends BaseMVCActionCommand {
 
 			commerceCurrency = _commerceCurrencyService.updateCommerceCurrency(
 				externalReferenceCode, commerceCurrencyId, nameMap, symbol,
-				new BigDecimal(rate), formatPatternMap, maxFractionDigits,
-				minFractionDigits, roundingMode, primary, priority, active,
-				serviceContext);
+				rate, formatPatternMap, maxFractionDigits, minFractionDigits,
+				roundingMode, primary, priority, active, serviceContext);
 		}
 
 		return commerceCurrency;

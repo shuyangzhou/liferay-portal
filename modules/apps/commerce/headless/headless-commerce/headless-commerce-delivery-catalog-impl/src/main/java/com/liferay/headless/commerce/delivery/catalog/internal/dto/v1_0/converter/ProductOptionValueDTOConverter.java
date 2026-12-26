@@ -51,6 +51,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.TimeZoneUtil;
@@ -102,7 +103,9 @@ public class ProductOptionValueDTOConverter
 			cpDefinitionOptionValueRel.getCProductId(),
 			cpDefinitionOptionValueRel.getCPInstanceUuid());
 
-		BigDecimal priceBigDecimal = cpDefinitionOptionValueRel.getPrice();
+		BigDecimal priceBigDecimal = BigDecimalUtil.stripTrailingZeros(
+			BigDecimalUtil.get(
+				cpDefinitionOptionValueRel.getPrice(), BigDecimal.ZERO));
 
 		CPDefinitionOptionRelConfiguration cpDefinitionOptionRelConfiguration =
 			_configurationProvider.getCompanyConfiguration(
@@ -231,17 +234,23 @@ public class ProductOptionValueDTOConverter
 								dtoConverterContext.getLocale(), parts[6]));
 					});
 				setPreselected(cpDefinitionOptionValueRel::isPreselected);
-				setPrice(
-					() ->
-						(priceBigDecimal == null) ? BigDecimal.ZERO.toString() :
-							priceBigDecimal.toString());
+				setPrice(priceBigDecimal::toPlainString);
 				setPriceType(cpDefinitionOptionRel::getPriceType);
 				setPriority(cpDefinitionOptionValueRel::getPriority);
 				setProductOptionId(
 					cpDefinitionOptionRel::getCPDefinitionOptionRelId);
 				setQuantity(
-					() -> String.valueOf(
-						cpDefinitionOptionValueRel.getQuantity()));
+					() -> {
+						BigDecimal quantityBigDecimal =
+							BigDecimalUtil.stripTrailingZeros(
+								cpDefinitionOptionValueRel.getQuantity());
+
+						if (quantityBigDecimal == null) {
+							return null;
+						}
+
+						return quantityBigDecimal.toPlainString();
+					});
 				setRelativePriceFormatted(
 					() -> {
 						CommerceContext commerceContext =

@@ -27,13 +27,13 @@ import com.liferay.user.associated.data.web.internal.util.UADLanguageUtil;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
-import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -43,10 +43,9 @@ import java.util.Map;
 public class UADExportProcessDisplayContext {
 
 	public UADExportProcessDisplayContext(
-		HttpServletRequest httpServletRequest, RenderResponse renderResponse) {
+		HttpServletRequest httpServletRequest) {
 
 		_httpServletRequest = httpServletRequest;
-		_renderResponse = renderResponse;
 	}
 
 	public int getBackgroundTaskStatus(String status) {
@@ -185,6 +184,8 @@ public class UADExportProcessDisplayContext {
 		searchContainer.setOrderByCol(getOrderByCol());
 		searchContainer.setOrderByType(getOrderByType());
 
+		List<BackgroundTask> backgroundTasks = null;
+
 		String navigation = getNavigation();
 
 		ThemeDisplay themeDisplay =
@@ -196,29 +197,23 @@ public class UADExportProcessDisplayContext {
 		if (navigation.equals("failed") || navigation.equals("in-progress") ||
 			navigation.equals("successful")) {
 
-			int status = getBackgroundTaskStatus(navigation);
-
-			searchContainer.setResultsAndTotal(
-				ListUtil.sort(
-					UADExportBackgroundTaskManagerUtil.getBackgroundTasks(
-						themeDisplay.getScopeGroupId(),
-						selectedUser.getUserId(), status),
-					getComparator(
-						themeDisplay.getLocale(),
-						searchContainer.getOrderByCol(),
-						searchContainer.getOrderByType())));
+			backgroundTasks =
+				UADExportBackgroundTaskManagerUtil.getBackgroundTasks(
+					themeDisplay.getScopeGroupId(), selectedUser.getUserId(),
+					getBackgroundTaskStatus(navigation));
 		}
 		else {
-			searchContainer.setResultsAndTotal(
-				ListUtil.sort(
-					UADExportBackgroundTaskManagerUtil.getBackgroundTasks(
-						themeDisplay.getScopeGroupId(),
-						selectedUser.getUserId()),
-					getComparator(
-						themeDisplay.getLocale(),
-						searchContainer.getOrderByCol(),
-						searchContainer.getOrderByType())));
+			backgroundTasks =
+				UADExportBackgroundTaskManagerUtil.getBackgroundTasks(
+					themeDisplay.getScopeGroupId(), selectedUser.getUserId());
 		}
+
+		searchContainer.setResultsAndTotal(
+			ListUtil.sort(
+				backgroundTasks,
+				getComparator(
+					themeDisplay.getLocale(), searchContainer.getOrderByCol(),
+					searchContainer.getOrderByType())));
 
 		_searchContainer = searchContainer;
 
@@ -229,7 +224,6 @@ public class UADExportProcessDisplayContext {
 	private String _navigation;
 	private String _orderByCol;
 	private String _orderByType;
-	private final RenderResponse _renderResponse;
 	private SearchContainer<BackgroundTask> _searchContainer;
 
 }

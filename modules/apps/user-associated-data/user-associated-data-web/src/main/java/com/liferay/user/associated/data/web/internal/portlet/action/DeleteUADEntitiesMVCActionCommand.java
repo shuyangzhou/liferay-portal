@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
@@ -27,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Noah Sherrill
@@ -63,7 +61,7 @@ public class DeleteUADEntitiesMVCActionCommand extends BaseUADMVCActionCommand {
 
 			redirect = uadHierarchyDisplay.getParentContainerURL(
 				actionRequest,
-				_portal.getLiferayPortletResponse(actionResponse));
+				portal.getLiferayPortletResponse(actionResponse));
 		}
 
 		for (String entityType : getEntityTypes(actionRequest)) {
@@ -175,8 +173,5 @@ public class DeleteUADEntitiesMVCActionCommand extends BaseUADMVCActionCommand {
 					null));
 		}
 	}
-
-	@Reference
-	private Portal _portal;
 
 }

@@ -1009,7 +1009,8 @@ public class SkuResourceImpl
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
 			GetterUtil.get(
 				sku.getNeverExpire(),
-				(cpInstance.getExpirationDate() == null) ? true : false),
+				(cpInstance.getExpirationDate() == null) &&
+				(sku.getExpirationDate() == null)),
 			overrideSubscriptionInfo, subscriptionEnable, subscriptionLength,
 			subscriptionTypeValue, subscriptionTypeSettingsUnicodeProperties,
 			subscriptionMaxSubscriptionCycles, deliverySubscriptionEnable,

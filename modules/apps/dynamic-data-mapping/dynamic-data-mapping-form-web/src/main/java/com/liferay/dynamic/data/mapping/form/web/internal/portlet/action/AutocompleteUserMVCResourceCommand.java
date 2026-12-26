@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -29,7 +28,6 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -67,15 +65,9 @@ public class AutocompleteUserMVCResourceCommand extends BaseMVCResourceCommand {
 				themeDisplay.getUserId());
 		}
 
-		JSONArray usersJSONArray = _getUsersJSONArray(httpServletRequest);
-
-		HttpServletResponse httpServletResponse =
-			_portal.getHttpServletResponse(resourceResponse);
-
-		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
-
 		JSONPortletResponseUtil.writeJSON(
-			resourceRequest, resourceResponse, usersJSONArray);
+			resourceRequest, resourceResponse,
+			_getUsersJSONArray(httpServletRequest, themeDisplay));
 	}
 
 	private List<User> _getUsers(
@@ -95,26 +87,22 @@ public class AutocompleteUserMVCResourceCommand extends BaseMVCResourceCommand {
 
 		User user = themeDisplay.getUser();
 
-		if (ArrayUtil.isEmpty(user.getGroupIds()) &&
-			ArrayUtil.isEmpty(user.getUserGroupIds())) {
+		long[] groupIds = user.getGroupIds();
+		long[] userGroupIds = user.getUserGroupIds();
 
+		if (ArrayUtil.isEmpty(groupIds) && ArrayUtil.isEmpty(userGroupIds)) {
 			return Collections.emptyList();
 		}
 
 		return _userLocalService.searchBySocial(
-			themeDisplay.getCompanyId(), user.getGroupIds(),
-			user.getUserGroupIds(), query, 0, 20,
+			themeDisplay.getCompanyId(), groupIds, userGroupIds, query, 0, 20,
 			UserScreenNameComparator.getInstance(false));
 	}
 
 	private JSONArray _getUsersJSONArray(
-		HttpServletRequest httpServletRequest) {
+		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
 
 		for (User user : _getUsers(httpServletRequest, themeDisplay)) {
 			if (user.isGuestUser() ||

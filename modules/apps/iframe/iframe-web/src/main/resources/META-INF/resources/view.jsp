@@ -104,9 +104,7 @@
 			if (restore) {
 				const restoreHREF = restore.getAttribute('href');
 
-				restoreHREF = restoreHREF.split('#')[0];
-
-				restore.setAttribute('href', restoreHREF + '#' + hash);
+				restore.setAttribute('href', restoreHREF.split('#')[0] + '#' + hash);
 			}
 
 			location.hash = hash;

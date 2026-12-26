@@ -107,7 +107,8 @@ public class UpdateLanguageAction implements Action {
 		String contextPath = httpServletRequest.getContextPath();
 
 		if (Validator.isNotNull(contextPath) &&
-			!contextPath.equals(StringPool.SLASH)) {
+			!contextPath.equals(StringPool.SLASH) &&
+			redirect.startsWith(contextPath)) {
 
 			redirect = redirect.substring(contextPath.length());
 		}

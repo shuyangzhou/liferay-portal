@@ -97,8 +97,12 @@ public class CommerceVirtualOrderItemFileEntryFDSDataProvider
 		throws PortalException {
 
 		if (Validator.isNull(commerceVirtualOrderItemFileEntry.getUrl())) {
-			FileEntry fileEntry = _dlAppService.getFileEntry(
+			FileEntry fileEntry = _dlAppService.fetchFileEntry(
 				commerceVirtualOrderItemFileEntry.getFileEntryId());
+
+			if (fileEntry == null) {
+				return StringPool.BLANK;
+			}
 
 			return DLURLHelperUtil.getDownloadURL(
 				fileEntry, fileEntry.getLatestFileVersion(), null,

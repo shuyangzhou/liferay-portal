@@ -123,7 +123,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang.time.StopWatch;
 
@@ -667,18 +666,6 @@ public class ServicePreAction extends Action {
 		}
 
 		return new LayoutComposite(layout, layouts);
-	}
-
-	private String _getPortalDomain(String portalURL) {
-		String portalDomain = _portalDomains.get(portalURL);
-
-		if (portalDomain == null) {
-			portalDomain = HttpComponentsUtil.getDomain(portalURL);
-
-			_portalDomains.put(portalURL, portalDomain);
-		}
-
-		return portalDomain;
 	}
 
 	private LayoutComposite _getViewableLayoutComposite(
@@ -1512,7 +1499,7 @@ public class ServicePreAction extends Action {
 
 		themeDisplay.setCDNDynamicResourcesHost(dynamicResourcesCDNHost);
 		themeDisplay.setCDNHost(cdnHost);
-		themeDisplay.setPortalDomain(_getPortalDomain(portalURL));
+		themeDisplay.setPortalDomain(HttpComponentsUtil.getDomain(portalURL));
 		themeDisplay.setPortalURL(portalURL);
 		themeDisplay.setRefererPlid(refererPlid);
 		themeDisplay.setSecure(secure);
@@ -2274,9 +2261,6 @@ public class ServicePreAction extends Action {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ServicePreAction.class);
-
-	private static final Map<String, String> _portalDomains =
-		new ConcurrentHashMap<>();
 
 	static {
 		String pathProxy = PortalUtil.getPathProxy();

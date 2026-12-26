@@ -130,7 +130,7 @@ SiteNavigationMenuConfigurationDisplayContext siteNavigationMenuConfigurationDis
 									<%
 									String rootMenuItemName = siteNavigationMenuDisplayContext.getSiteNavigationMenuName();
 
-									if (siteNavigationMenuDisplayContext.isSiteNavigationMenuSelected()) {
+									if (siteNavigationMenuDisplayContext.getSelectSiteNavigationMenuId() > 0) {
 										SiteNavigationMenuItem siteNavigationMenuItem = SiteNavigationMenuItemLocalServiceUtil.fetchSiteNavigationMenuItem(GetterUtil.getLong(siteNavigationMenuDisplayContext.getRootMenuItemId()));
 
 										if (siteNavigationMenuItem != null) {

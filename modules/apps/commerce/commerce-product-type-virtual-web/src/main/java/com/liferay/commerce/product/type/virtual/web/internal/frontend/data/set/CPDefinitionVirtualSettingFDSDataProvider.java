@@ -97,8 +97,12 @@ public class CPDefinitionVirtualSettingFDSDataProvider
 		throws PortalException {
 
 		if (Validator.isNull(cpdVirtualSettingFileEntry.getUrl())) {
-			FileEntry fileEntry = _dlAppService.getFileEntry(
+			FileEntry fileEntry = _dlAppService.fetchFileEntry(
 				cpdVirtualSettingFileEntry.getFileEntryId());
+
+			if (fileEntry == null) {
+				return StringPool.BLANK;
+			}
 
 			return DLURLHelperUtil.getDownloadURL(
 				fileEntry, fileEntry.getLatestFileVersion(), null,

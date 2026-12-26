@@ -36,8 +36,23 @@ renderResponse.setTitle(oldName);
 	<aui:input name="trashEntryId" type="hidden" value="<%= trashEntryId %>" />
 	<aui:input name="duplicateEntryId" type="hidden" value="<%= duplicateEntryId %>" />
 	<aui:input name="oldName" type="hidden" value="<%= oldName %>" />
+	<aui:input name="overridable" type="hidden" value="<%= overridable %>" />
 
-	<liferay-ui:error exception="<%= RestoreEntryException.class %>" message='<%= LanguageUtil.format(request, "an-entry-with-name-x-already-exists", HtmlUtil.escape(oldName)) %>' translateMessage="<%= false %>" />
+	<liferay-ui:error exception="<%= RestoreEntryException.class %>">
+
+		<%
+		RestoreEntryException ree = (RestoreEntryException)errorException;
+		%>
+
+		<c:choose>
+			<c:when test="<%= ree.getType() == RestoreEntryException.INVALID_NAME %>">
+				<liferay-ui:message key="please-enter-a-valid-name" />
+			</c:when>
+			<c:otherwise>
+				<liferay-ui:message arguments="<%= HtmlUtil.escape(oldName) %>" key="an-entry-with-name-x-already-exists" translateArguments="<%= false %>" />
+			</c:otherwise>
+		</c:choose>
+	</liferay-ui:error>
 
 	<liferay-frontend:edit-form-body>
 		<liferay-frontend:fieldset>

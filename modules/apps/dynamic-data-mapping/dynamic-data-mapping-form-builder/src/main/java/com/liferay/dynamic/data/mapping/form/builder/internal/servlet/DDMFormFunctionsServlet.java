@@ -10,12 +10,15 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunctionRegistry
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.Servlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,10 +59,16 @@ public class DDMFormFunctionsServlet extends BaseDDMFormBuilderServlet {
 			ddmExpressionFunctionFactories =
 				_getDDMExpressionFunctionFactories();
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		JSONArray jsonArray = _toJSONArray(
 			ddmExpressionFunctionFactories.entrySet(),
 			LocaleUtil.fromLanguageId(
-				ParamUtil.getString(httpServletRequest, "languageId")));
+				ParamUtil.getString(
+					httpServletRequest, "languageId",
+					themeDisplay.getLanguageId())));
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 		httpServletResponse.setStatus(HttpServletResponse.SC_OK);
@@ -71,24 +80,13 @@ public class DDMFormFunctionsServlet extends BaseDDMFormBuilderServlet {
 		Map.Entry<String, DDMExpressionFunctionFactory> entry,
 		ResourceBundle resourceBundle) {
 
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
-
 		String key = entry.getKey();
 
-		String labelLanguageKey = key + "_function";
-
-		jsonObject.put(
-			"label", _language.get(resourceBundle, labelLanguageKey)
+		return JSONUtil.put(
+			"label", _language.get(resourceBundle, key)
 		).put(
 			"value", key
 		);
-
-		String tooltipLanguageKey = key + "_tooltip";
-
-		jsonObject.put(
-			"tooltip", _language.get(resourceBundle, tooltipLanguageKey));
-
-		return jsonObject;
 	}
 
 	private Map<String, DDMExpressionFunctionFactory>

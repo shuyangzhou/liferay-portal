@@ -13,12 +13,21 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
+import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.index.CreateIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.DeleteIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexResponse;
+import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
+import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
+import com.liferay.portal.search.hits.SearchHit;
+import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.index.IndexNameBuilder;
+import com.liferay.portal.search.sort.Sorts;
+
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * @author Shuyang Zhou
@@ -113,6 +122,42 @@ public class WorkflowMetricsIndexUtil {
 			removeIndex(
 				companyId, indexNameBuilder, searchCapabilities,
 				searchEngineAdapter, workflowMetricsIndex);
+		}
+	}
+
+	public static void search(
+		SearchEngineAdapter searchEngineAdapter,
+		Consumer<SearchHits> searchHitsConsumer,
+		SearchSearchRequest searchSearchRequest, Sorts sorts) {
+
+		searchSearchRequest.addSorts(sorts.field("uid"));
+		searchSearchRequest.setSize(10000);
+		searchSearchRequest.setTrackTotalHits(true);
+
+		while (true) {
+			SearchSearchResponse searchSearchResponse =
+				searchEngineAdapter.execute(searchSearchRequest);
+
+			SearchHits searchHits = searchSearchResponse.getSearchHits();
+
+			List<SearchHit> searchHitsList = searchHits.getSearchHits();
+
+			if (searchHitsList.isEmpty()) {
+				return;
+			}
+
+			searchHitsConsumer.accept(searchHits);
+
+			if (searchHitsList.size() < 10000) {
+				return;
+			}
+
+			SearchHit searchHit = searchHitsList.getLast();
+
+			Document document = searchHit.getDocument();
+
+			searchSearchRequest.setSearchAfter(
+				new Object[] {document.getString("uid")});
 		}
 	}
 

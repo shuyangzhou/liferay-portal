@@ -57,6 +57,7 @@ portletDisplay.setURLBack(backURL);
 		<aui:input name="type" type="hidden" value="<%= CommercePaymentEntryConstants.TYPE_REFUND %>" />
 
 		<liferay-ui:error embed="<%= false %>" exception="<%= CommercePaymentEntryAmountException.class %>" message="please-enter-a-valid-amount" />
+		<liferay-ui:error embed="<%= false %>" exception="<%= CommercePaymentEntryPaymentIntegrationKeyException.class %>" message="the-refund-was-saved-but-no-active-payment-integration-can-process-it" />
 		<liferay-ui:error embed="<%= false %>" exception="<%= CommercePaymentEntryPaymentIntegrationTypeException.class %>" message="the-payment-integration-type-is-invalid" />
 		<liferay-ui:error embed="<%= false %>" exception="<%= CommercePaymentEntryPaymentStatusException.class %>" message="the-payment-status-is-invalid" />
 		<liferay-ui:error embed="<%= false %>" exception="<%= CommercePaymentEntryReasonKeyException.class %>" message="please-select-a-valid-reason" />

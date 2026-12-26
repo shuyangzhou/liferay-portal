@@ -278,17 +278,17 @@ public abstract class BaseWorkflowHandler<T> implements WorkflowHandler<T> {
 
 	@Override
 	public boolean isAssetTypeSearchable() {
-		return _ASSET_TYPE_SEARCHABLE;
+		return true;
 	}
 
 	@Override
 	public boolean isScopeable() {
-		return _SCOPEABLE;
+		return true;
 	}
 
 	@Override
 	public boolean isVisible() {
-		return _VISIBLE;
+		return true;
 	}
 
 	@Override
@@ -322,12 +322,6 @@ public abstract class BaseWorkflowHandler<T> implements WorkflowHandler<T> {
 
 		return defaultValue;
 	}
-
-	private static final boolean _ASSET_TYPE_SEARCHABLE = true;
-
-	private static final boolean _SCOPEABLE = true;
-
-	private static final boolean _VISIBLE = true;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseWorkflowHandler.class);

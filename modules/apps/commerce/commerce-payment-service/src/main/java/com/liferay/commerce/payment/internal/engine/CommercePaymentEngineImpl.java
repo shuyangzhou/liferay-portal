@@ -248,7 +248,22 @@ public class CommercePaymentEngineImpl implements CommercePaymentEngine {
 			_commercePaymentMethodRegistry.getCommercePaymentMethod(
 				commercePaymentMethodKey);
 
-		return commercePaymentMethod.getPaymentType();
+		if (commercePaymentMethod != null) {
+			return commercePaymentMethod.getPaymentType();
+		}
+
+		CommercePaymentIntegration commercePaymentIntegration =
+			_commercePaymentIntegrationRegistry.getCommercePaymentIntegration(
+				commercePaymentMethodKey);
+
+		if (commercePaymentIntegration == null) {
+			throw new CommerceOrderPaymentMethodException(
+				StringBundler.concat(
+					"No payment method with key ", commercePaymentMethodKey,
+					" is available for commerce order ", commerceOrderId));
+		}
+
+		return commercePaymentIntegration.getPaymentIntegrationType();
 	}
 
 	@Override

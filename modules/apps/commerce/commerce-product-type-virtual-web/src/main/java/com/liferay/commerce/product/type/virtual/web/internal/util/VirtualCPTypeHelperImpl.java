@@ -10,11 +10,12 @@ import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.type.virtual.helper.VirtualCPTypeHelper;
 import com.liferay.commerce.product.type.virtual.model.CPDefinitionVirtualSetting;
 import com.liferay.commerce.product.type.virtual.service.CPDefinitionVirtualSettingLocalService;
-import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.util.DLURLHelperUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 
 import org.osgi.service.component.annotations.Component;
@@ -65,8 +66,15 @@ public class VirtualCPTypeHelperImpl implements VirtualCPTypeHelper {
 			return cpDefinitionVirtualSetting.getSampleURL();
 		}
 
-		FileEntry fileEntry = _dlAppService.getFileEntry(
+		FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(
 			cpDefinitionVirtualSetting.getSampleFileEntryId());
+
+		if ((fileEntry == null) ||
+			!fileEntry.containsPermission(
+				themeDisplay.getPermissionChecker(), ActionKeys.VIEW)) {
+
+			return StringPool.BLANK;
+		}
 
 		return DLURLHelperUtil.getDownloadURL(
 			fileEntry, fileEntry.getFileVersion(), themeDisplay,
@@ -78,6 +86,6 @@ public class VirtualCPTypeHelperImpl implements VirtualCPTypeHelper {
 		_cpDefinitionVirtualSettingLocalService;
 
 	@Reference
-	private DLAppService _dlAppService;
+	private DLAppLocalService _dlAppLocalService;
 
 }

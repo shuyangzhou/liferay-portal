@@ -32,7 +32,10 @@ public class PreviewImageFileEntryContentDashboardItemActionProvider
 	public ContentDashboardItemAction getContentDashboardItemAction(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (!isShow(fileEntry, httpServletRequest)) {
+		if (ListUtil.isEmpty(
+				fileEntry.getFileVersions(
+					WorkflowConstants.STATUS_APPROVED, 0, 1))) {
+
 			return null;
 		}
 
@@ -40,8 +43,15 @@ public class PreviewImageFileEntryContentDashboardItemActionProvider
 			_infoItemServiceRegistry.getFirstInfoItemService(
 				InfoItemFieldValuesProvider.class, FileEntry.class.getName());
 
-		return new PreviewImageFileEntryContentDashboardItemAction(
-			fileEntry, infoItemFieldValuesProvider, _language);
+		ContentDashboardItemAction contentDashboardItemAction =
+			new PreviewImageFileEntryContentDashboardItemAction(
+				fileEntry, infoItemFieldValuesProvider, _language);
+
+		if (Validator.isNull(contentDashboardItemAction.getURL())) {
+			return null;
+		}
+
+		return contentDashboardItemAction;
 	}
 
 	@Override
@@ -58,21 +68,14 @@ public class PreviewImageFileEntryContentDashboardItemActionProvider
 	public boolean isShow(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (ListUtil.isEmpty(
-				fileEntry.getFileVersions(WorkflowConstants.STATUS_APPROVED))) {
+		ContentDashboardItemAction contentDashboardItemAction =
+			getContentDashboardItemAction(fileEntry, httpServletRequest);
 
+		if (contentDashboardItemAction == null) {
 			return false;
 		}
 
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, FileEntry.class.getName());
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			new PreviewImageFileEntryContentDashboardItemAction(
-				fileEntry, infoItemFieldValuesProvider, _language);
-
-		return Validator.isNotNull(contentDashboardItemAction.getURL());
+		return true;
 	}
 
 	@Reference

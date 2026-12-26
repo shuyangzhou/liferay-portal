@@ -39,12 +39,10 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
-import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.Theme;
-import com.liferay.portal.kernel.model.ThemeSetting;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.constants.PortletPreferencesFactoryConstants;
@@ -72,7 +70,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TextFormatter;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.model.impl.ThemeSettingImpl;
 
 import jakarta.portlet.PortletPreferences;
 
@@ -224,14 +221,6 @@ public class CPFileImporterImpl implements CPFileImporter {
 			return;
 		}
 
-		LayoutSet layoutSet = _layoutSetLocalService.getLayoutSet(
-			serviceContext.getScopeGroupId(), privateLayout);
-
-		UnicodeProperties typeSettingUnicodeProperties =
-			layoutSet.getSettingsProperties();
-
-		_setThemeSettingProperties(theme, typeSettingUnicodeProperties);
-
 		_layoutSetLocalService.updateLookAndFeel(
 			serviceContext.getScopeGroupId(), privateLayout, themeId,
 			StringPool.BLANK, StringPool.BLANK);
@@ -349,13 +338,8 @@ public class CPFileImporterImpl implements CPFileImporter {
 		int displayDateMonth = displayCalendar.get(Calendar.MONTH);
 		int displayDateDay = displayCalendar.get(Calendar.DAY_OF_MONTH);
 		int displayDateYear = displayCalendar.get(Calendar.YEAR);
-		int displayDateHour = displayCalendar.get(Calendar.HOUR);
+		int displayDateHour = displayCalendar.get(Calendar.HOUR_OF_DAY);
 		int displayDateMinute = displayCalendar.get(Calendar.MINUTE);
-		int displayDateAmPm = displayCalendar.get(Calendar.AM_PM);
-
-		if (displayDateAmPm == Calendar.PM) {
-			displayDateHour += 12;
-		}
 
 		journalArticle = _journalArticleLocalService.addArticle(
 			null, serviceContext.getUserId(), serviceContext.getScopeGroupId(),
@@ -472,26 +456,6 @@ public class CPFileImporterImpl implements CPFileImporter {
 			createLayouts(
 				sublayoutsJSONArray, layout, classLoader, dependenciesFilePath,
 				serviceContext);
-		}
-	}
-
-	private void _deleteThemeSettingsProperties(
-		UnicodeProperties typeSettingsUnicodeProperties, String device) {
-
-		String keyPrefix = ThemeSettingImpl.namespaceProperty(device);
-
-		Set<String> keys = typeSettingsUnicodeProperties.keySet();
-
-		Iterator<String> iterator = keys.iterator();
-
-		while (iterator.hasNext()) {
-			String key = iterator.next();
-
-			if (!key.startsWith(keyPrefix)) {
-				continue;
-			}
-
-			iterator.remove();
 		}
 	}
 
@@ -847,31 +811,6 @@ public class CPFileImporterImpl implements CPFileImporter {
 		portletPreferences.store();
 	}
 
-	private void _setThemeSettingProperties(
-		Theme theme, UnicodeProperties typeSettingUnicodeProperties) {
-
-		String device = "regular";
-
-		_deleteThemeSettingsProperties(typeSettingUnicodeProperties, device);
-
-		Map<String, ThemeSetting> themeSettings =
-			theme.getConfigurableSettings();
-
-		for (Map.Entry<String, ThemeSetting> entry : themeSettings.entrySet()) {
-			ThemeSetting themeSetting = entry.getValue();
-
-			String value = themeSetting.getValue();
-
-			if (value.equals(themeSetting.getValue())) {
-				continue;
-			}
-
-			typeSettingUnicodeProperties.setProperty(
-				ThemeSettingImpl.namespaceProperty(device, entry.getKey()),
-				value);
-		}
-	}
-
 	private void _updateAction(
 			Role role, String resource, String actionId, int scope,
 			ServiceContext serviceContext)
@@ -943,17 +882,7 @@ public class CPFileImporterImpl implements CPFileImporter {
 		while (iterator.hasNext()) {
 			String key = iterator.next();
 
-			Set<String> typeSettingPropertiesKeys =
-				typeSettingsUnicodeProperties.keySet();
-
-			if (typeSettingPropertiesKeys.contains(key)) {
-				typeSettingsUnicodeProperties.replace(
-					key, jsonObject.getString(key));
-			}
-			else {
-				typeSettingsUnicodeProperties.put(
-					key, jsonObject.getString(key));
-			}
+			typeSettingsUnicodeProperties.put(key, jsonObject.getString(key));
 		}
 
 		layout.setTypeSettingsProperties(typeSettingsUnicodeProperties);

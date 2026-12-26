@@ -18,7 +18,7 @@ import java.util.Properties;
 /**
  * @author Brian Wing Shun Chan
  */
-public abstract class BaseCETImpl implements CET, Cloneable {
+public abstract class BaseCETImpl implements CET {
 
 	public BaseCETImpl(
 		String baseURL, long companyId, Date createDate, String description,

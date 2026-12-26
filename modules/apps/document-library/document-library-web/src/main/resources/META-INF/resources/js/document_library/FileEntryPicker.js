@@ -31,7 +31,10 @@ const FileNamePicker = ({
 
 	const onInputChange = ({target}) => {
 		const fileType = target.files[0]?.type;
-		const maxFileTypeSize = Number(maxMimeTypeSize[fileType]);
+		const maxFileTypeSize = Number(
+			maxMimeTypeSize[fileType] ||
+				maxMimeTypeSize[`${fileType?.split('/')[0]}/*`]
+		);
 		let isMaxFileTypeSize = false;
 		let maxSize = Number(initialMaxFileSize);
 

@@ -159,26 +159,18 @@ public class FriendlyURLEntryStagedModelDataHandler
 
 			importedFriendlyURLEntry = _stagedModelRepository.addStagedModel(
 				portletDataContext, importedFriendlyURLEntry);
-
-			boolean mainEntry = GetterUtil.getBoolean(
-				friendlyURLEntryElement.attributeValue("mainEntry"));
-
-			if (mainEntry) {
-				_friendlyURLEntryLocalService.setMainFriendlyURLEntry(
-					importedFriendlyURLEntry);
-			}
 		}
 		else {
 			importedFriendlyURLEntry = _stagedModelRepository.updateStagedModel(
 				portletDataContext, importedFriendlyURLEntry);
+		}
 
-			boolean mainEntry = GetterUtil.getBoolean(
-				friendlyURLEntryElement.attributeValue("mainEntry"));
+		boolean mainEntry = GetterUtil.getBoolean(
+			friendlyURLEntryElement.attributeValue("mainEntry"));
 
-			if (mainEntry) {
-				_friendlyURLEntryLocalService.setMainFriendlyURLEntry(
-					existingFriendlyURLEntry);
-			}
+		if (mainEntry) {
+			_friendlyURLEntryLocalService.setMainFriendlyURLEntry(
+				importedFriendlyURLEntry);
 		}
 
 		_importAssetCategories(

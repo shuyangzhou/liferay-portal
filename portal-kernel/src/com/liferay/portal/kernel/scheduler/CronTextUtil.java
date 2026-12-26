@@ -165,6 +165,30 @@ public class CronTextUtil {
 		return StringUtil.toUpperCase(format.format(calendar));
 	}
 
+	private static String _getDayOfWeekAndPosition(DayAndPosition dayPos) {
+		if (dayPos.getDayPosition() == -1) {
+			return _getDayOfWeek(dayPos) + "L";
+		}
+
+		return _getDayOfWeek(dayPos) + StringPool.POUND +
+			dayPos.getDayPosition();
+	}
+
+	private static String _getDaysOfWeek(DayAndPosition[] byDay) {
+		StringBundler sb = new StringBundler(byDay.length * 2);
+
+		for (DayAndPosition dayPos : byDay) {
+			sb.append(_getDayOfWeek(dayPos));
+			sb.append(StringPool.COMMA);
+		}
+
+		if (sb.index() > 0) {
+			sb.setIndex(sb.index() - 1);
+		}
+
+		return sb.toString();
+	}
+
 	private static String _getIntervalValue(int interval, int period) {
 		if ((interval <= 0) && (period == Recurrence.WEEKLY)) {
 			return StringPool.BLANK;
@@ -188,12 +212,6 @@ public class CronTextUtil {
 		String startDateSecond = String.valueOf(dtStart.get(Calendar.SECOND));
 		String startDateMinute = String.valueOf(dtStart.get(Calendar.MINUTE));
 
-		int startDateHour = dtStart.get(Calendar.HOUR);
-
-		if (dtStart.get(Calendar.AM_PM) == Calendar.PM) {
-			startDateHour += 12;
-		}
-
 		String dayOfMonth = String.valueOf(dtStart.get(Calendar.DAY_OF_MONTH));
 		String month = String.valueOf(dtStart.get(Calendar.MONTH) + 1);
 		String dayOfWeek = String.valueOf(dtStart.get(Calendar.DAY_OF_WEEK));
@@ -210,16 +228,7 @@ public class CronTextUtil {
 
 			if (byDay != null) {
 				dayOfMonth = StringPool.QUESTION;
-
-				dayOfWeek = StringPool.BLANK;
-
-				for (int i = 0; i < byDay.length; i++) {
-					if (i > 0) {
-						dayOfWeek += StringPool.COMMA;
-					}
-
-					dayOfWeek += _getDayOfWeek(byDay[i]);
-				}
+				dayOfWeek = _getDaysOfWeek(byDay);
 			}
 		}
 		else if (frequency == Recurrence.WEEKLY) {
@@ -228,15 +237,7 @@ public class CronTextUtil {
 			year = StringPool.STAR;
 
 			if (byDay != null) {
-				dayOfWeek = StringPool.BLANK;
-
-				for (int i = 0; i < byDay.length; i++) {
-					if (i > 0) {
-						dayOfWeek += StringPool.COMMA;
-					}
-
-					dayOfWeek += _getDayOfWeek(byDay[i]);
-				}
+				dayOfWeek = _getDaysOfWeek(byDay);
 			}
 
 			dayOfWeek += _getIntervalValue(interval, Recurrence.WEEKLY);
@@ -251,15 +252,7 @@ public class CronTextUtil {
 				dayOfMonth = String.valueOf(byMonthDay[0]);
 			}
 			else if ((byDay != null) && (byDay.length == 1)) {
-				String pos = String.valueOf(byDay[0].getDayPosition());
-
-				if (pos.equals("-1")) {
-					dayOfWeek = _getDayOfWeek(byDay[0]) + "L";
-				}
-				else {
-					dayOfWeek =
-						_getDayOfWeek(byDay[0]) + StringPool.POUND + pos;
-				}
+				dayOfWeek = _getDayOfWeekAndPosition(byDay[0]);
 			}
 		}
 		else if (frequency == Recurrence.YEARLY) {
@@ -276,24 +269,16 @@ public class CronTextUtil {
 					dayOfMonth = String.valueOf(byMonthDay[0]);
 				}
 				else if ((byDay != null) && (byDay.length == 1)) {
-					String pos = String.valueOf(byDay[0].getDayPosition());
-
-					if (pos.equals("-1")) {
-						dayOfWeek = _getDayOfWeek(byDay[0]) + "L";
-					}
-					else {
-						dayOfWeek =
-							_getDayOfWeek(byDay[0]) + StringPool.POUND + pos;
-					}
+					dayOfWeek = _getDayOfWeekAndPosition(byDay[0]);
 				}
 			}
 		}
 
 		return StringBundler.concat(
 			startDateSecond, StringPool.SPACE, startDateMinute,
-			StringPool.SPACE, startDateHour, StringPool.SPACE, dayOfMonth,
-			StringPool.SPACE, month, StringPool.SPACE, dayOfWeek,
-			StringPool.SPACE, year);
+			StringPool.SPACE, dtStart.get(Calendar.HOUR_OF_DAY),
+			StringPool.SPACE, dayOfMonth, StringPool.SPACE, month,
+			StringPool.SPACE, dayOfWeek, StringPool.SPACE, year);
 	}
 
 }

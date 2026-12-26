@@ -464,7 +464,9 @@ public class LayoutWarningMessageHelperImpl
 				JSONObject configJSONObject =
 					editableValueJSONObject.getJSONObject("config");
 
-				if (configJSONObject.getBoolean("lazyLoading")) {
+				if ((configJSONObject != null) &&
+					configJSONObject.getBoolean("lazyLoading")) {
+
 					continue;
 				}
 

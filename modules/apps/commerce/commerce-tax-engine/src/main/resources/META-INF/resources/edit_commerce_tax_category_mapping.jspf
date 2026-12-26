@@ -20,6 +20,7 @@ if (commerceTaxCategoryMapping != null) {
 <aui:input name="commerceTaxCategoryMappingId" type="hidden" value="<%= commerceTaxCategoryMappingId %>" />
 <aui:input name="commerceTaxMethodId" type="hidden" value="<%= commerceTaxMethodId %>" />
 
+<liferay-ui:error exception="<%= DuplicateCommerceTaxCategoryMappingExternalReferenceCodeException.class %>" message="the-field-values-are-already-in-use" />
 <liferay-ui:error exception="<%= NoSuchCPTaxCategoryException.class %>" message="the-tax-category-could-not-be-found" />
 
 <div class="row">

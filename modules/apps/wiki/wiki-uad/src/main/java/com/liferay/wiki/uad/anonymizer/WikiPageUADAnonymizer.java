@@ -19,6 +19,12 @@ public class WikiPageUADAnonymizer extends BaseWikiPageUADAnonymizer {
 
 	@Override
 	protected AssetEntry fetchAssetEntry(WikiPage wikiPage) {
+		AssetEntry assetEntry = super.fetchAssetEntry(wikiPage);
+
+		if (assetEntry != null) {
+			return assetEntry;
+		}
+
 		return assetEntryLocalService.fetchEntry(
 			WikiPage.class.getName(), wikiPage.getResourcePrimKey());
 	}

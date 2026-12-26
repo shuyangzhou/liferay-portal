@@ -85,11 +85,9 @@ public class CalendarResourceUtil {
 
 		Map<Locale, String> descriptionMap = new HashMap<>();
 
-		if (serviceContext != null) {
-			serviceContext = (ServiceContext)serviceContext.clone();
+		serviceContext = (ServiceContext)serviceContext.clone();
 
-			serviceContext.setModelPermissions(null);
-		}
+		serviceContext.setModelPermissions(null);
 
 		return CalendarResourceLocalServiceUtil.addCalendarResource(
 			userId, groupId, PortalUtil.getClassNameId(Group.class), groupId,
@@ -135,11 +133,9 @@ public class CalendarResourceUtil {
 
 		Map<Locale, String> descriptionMap = new HashMap<>();
 
-		if (serviceContext != null) {
-			serviceContext = (ServiceContext)serviceContext.clone();
+		serviceContext = (ServiceContext)serviceContext.clone();
 
-			serviceContext.setModelPermissions(null);
-		}
+		serviceContext.setModelPermissions(null);
 
 		return CalendarResourceLocalServiceUtil.addCalendarResource(
 			userId, userGroup.getGroupId(),

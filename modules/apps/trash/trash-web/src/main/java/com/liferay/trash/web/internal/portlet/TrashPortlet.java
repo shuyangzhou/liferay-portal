@@ -320,6 +320,25 @@ public class TrashPortlet extends MVCPortlet {
 				TrashEntryConstants.DEFAULT_CONTAINER_ID, newName);
 		}
 		catch (RestoreEntryException restoreEntryException) {
+			if ((restoreEntryException.getType() !=
+					RestoreEntryException.DUPLICATE) &&
+				(restoreEntryException.getType() !=
+					RestoreEntryException.INVALID_NAME)) {
+
+				throw restoreEntryException;
+			}
+
+			if (restoreEntryException.getType() ==
+					RestoreEntryException.INVALID_NAME) {
+
+				restoreEntryException.setDuplicateEntryId(
+					ParamUtil.getLong(actionRequest, "duplicateEntryId"));
+				restoreEntryException.setOldName(
+					ParamUtil.getString(actionRequest, "oldName"));
+				restoreEntryException.setOverridable(
+					ParamUtil.getBoolean(actionRequest, "overridable"));
+			}
+
 			actionRequest.setAttribute(
 				WebKeys.REDIRECT,
 				PortletURLBuilder.createRenderURL(

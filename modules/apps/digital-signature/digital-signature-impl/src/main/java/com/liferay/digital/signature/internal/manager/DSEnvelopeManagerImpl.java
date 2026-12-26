@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -177,19 +178,19 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 
 		String location = StringBundler.concat(
 			"envelopes?count=", pagination.getPageSize(), "&from_date=",
-			GetterUtil.get(fromDateString, "2000-01-01"),
+			URLCodec.encodeURL(GetterUtil.get(fromDateString, "2000-01-01")),
 			"&folder_types=sentitems&start_position=",
 			pagination.getStartPosition(), "&include=",
 			includeDocuments ? "custom_fields,documents,recipients" :
 				"custom_fields,recipients",
-			"&order=", GetterUtil.get(order, ""));
+			"&order=", URLCodec.encodeURL(GetterUtil.get(order, "")));
 
 		if (!Validator.isBlank(keywords)) {
-			location += "&search_text=" + keywords;
+			location += "&search_text=" + URLCodec.encodeURL(keywords);
 		}
 
 		if (!Validator.isBlank(status)) {
-			location += "&status=" + status;
+			location += "&status=" + URLCodec.encodeURL(status);
 		}
 
 		JSONObject jsonObject = _dsHttp.get(companyId, groupId, location);
@@ -346,9 +347,7 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 		}
 
 		try {
-			return LocalDateTime.parse(
-				localDateTimeString,
-				DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSSX"));
+			return LocalDateTime.parse(localDateTimeString, _dateTimeFormatter);
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -364,6 +363,8 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 	private static final Log _log = LogFactoryUtil.getLog(
 		DSEnvelopeManagerImpl.class);
 
+	private static final DateTimeFormatter _dateTimeFormatter =
+		DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSSX");
 	private static final Pattern _pattern = Pattern.compile(
 		"[0-9a-fA-F]{8}\\-[0-9a-fA-F]{4}" +
 			"\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{12}");

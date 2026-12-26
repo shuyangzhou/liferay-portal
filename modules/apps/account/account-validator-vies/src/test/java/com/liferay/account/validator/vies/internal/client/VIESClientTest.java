@@ -5,8 +5,6 @@
 
 package com.liferay.account.validator.vies.internal.client;
 
-import com.liferay.account.validator.vies.configuration.VIESAccountEntryValidatorConfiguration;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -30,9 +28,6 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
-
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 /**
  * @author Crescenzo Rega
@@ -60,70 +55,45 @@ public class VIESClientTest {
 
 	@Test
 	public void testCheckVatNumber() throws Exception {
-		try (MockedStatic<ConfigurationProviderUtil>
-				configurationProviderUtilMockedStatic = Mockito.mockStatic(
-					ConfigurationProviderUtil.class)) {
+		VIESClient viesClient = new VIESClient();
 
-			VIESAccountEntryValidatorConfiguration
-				viesAccountEntryValidatorConfiguration = Mockito.mock(
-					VIESAccountEntryValidatorConfiguration.class);
+		JSONObject jsonObject = viesClient.checkVatNumber(
+			_getRequestJSONObject(), _VIES_ENDPOINT_URL);
 
-			Mockito.when(
-				viesAccountEntryValidatorConfiguration.viesEndpointURL()
-			).thenReturn(
-				"http://localhost:" + _PORT + "/check-vat-number"
-			);
+		_assertError("IO_ERROR", jsonObject);
 
-			long companyId = RandomTestUtil.randomLong();
+		_startHttpServer(
+			JSONUtil.put(
+				"actionSucceed", false
+			).put(
+				"errorWrappers",
+				JSONUtil.putAll(JSONUtil.put("error", "MS_UNAVAILABLE"))
+			).toString());
 
-			configurationProviderUtilMockedStatic.when(
-				() -> ConfigurationProviderUtil.getCompanyConfiguration(
-					VIESAccountEntryValidatorConfiguration.class, companyId)
-			).thenReturn(
-				viesAccountEntryValidatorConfiguration
-			);
+		jsonObject = viesClient.checkVatNumber(
+			_getRequestJSONObject(), _VIES_ENDPOINT_URL);
 
-			VIESClient viesClient = new VIESClient();
+		_assertError("MS_UNAVAILABLE", jsonObject);
 
-			JSONObject jsonObject = viesClient.checkVatNumber(
-				companyId, _getRequestJSONObject());
+		String countryCode = RandomTestUtil.randomString();
+		String vatNumber = RandomTestUtil.randomString();
 
-			_assertError("IO_ERROR", jsonObject);
+		_startHttpServer(
+			JSONUtil.put(
+				"countryCode", countryCode
+			).put(
+				"valid", true
+			).put(
+				"vatNumber", vatNumber
+			).toString());
 
-			_startHttpServer(
-				JSONUtil.put(
-					"actionSucceed", false
-				).put(
-					"errorWrappers",
-					JSONUtil.putAll(JSONUtil.put("error", "MS_UNAVAILABLE"))
-				).toString());
+		jsonObject = viesClient.checkVatNumber(
+			_getRequestJSONObject(), _VIES_ENDPOINT_URL);
 
-			jsonObject = viesClient.checkVatNumber(
-				companyId, _getRequestJSONObject());
-
-			_assertError("MS_UNAVAILABLE", jsonObject);
-
-			String countryCode = RandomTestUtil.randomString();
-			String vatNumber = RandomTestUtil.randomString();
-
-			_startHttpServer(
-				JSONUtil.put(
-					"countryCode", countryCode
-				).put(
-					"valid", true
-				).put(
-					"vatNumber", vatNumber
-				).toString());
-
-			jsonObject = viesClient.checkVatNumber(
-				companyId, _getRequestJSONObject());
-
-			Assert.assertEquals(
-				countryCode, jsonObject.getString("countryCode"));
-			Assert.assertNull(jsonObject.opt("errorWrappers"));
-			Assert.assertTrue(jsonObject.getBoolean("valid"));
-			Assert.assertEquals(vatNumber, jsonObject.getString("vatNumber"));
-		}
+		Assert.assertEquals(countryCode, jsonObject.getString("countryCode"));
+		Assert.assertNull(jsonObject.opt("errorWrappers"));
+		Assert.assertTrue(jsonObject.getBoolean("valid"));
+		Assert.assertEquals(vatNumber, jsonObject.getString("vatNumber"));
 	}
 
 	private void _assertError(
@@ -175,6 +145,9 @@ public class VIESClientTest {
 	}
 
 	private static final int _PORT = 4251;
+
+	private static final String _VIES_ENDPOINT_URL =
+		"http://localhost:" + _PORT + "/check-vat-number";
 
 	private HttpServer _httpServer;
 

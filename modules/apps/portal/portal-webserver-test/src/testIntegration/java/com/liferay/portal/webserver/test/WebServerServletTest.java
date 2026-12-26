@@ -126,8 +126,7 @@ public class WebServerServletTest {
 
 		Image image = ReflectionTestUtil.invoke(
 			_webServerServlet, "getDefaultImage",
-			new Class<?>[] {HttpServletRequest.class, long.class},
-			mockHttpServletRequest, 0L);
+			new Class<?>[] {HttpServletRequest.class}, mockHttpServletRequest);
 
 		Assert.assertEquals(ImageToolUtil.getDefaultOrganizationLogo(), image);
 	}
@@ -455,9 +454,9 @@ public class WebServerServletTest {
 				_webServerServlet, "sendFile",
 				new Class<?>[] {
 					HttpServletRequest.class, HttpServletResponse.class,
-					User.class, long.class, long.class, String.class
+					long.class, long.class, String.class
 				},
-				mockHttpServletRequest, mockHttpServletResponse, _user,
+				mockHttpServletRequest, mockHttpServletResponse,
 				_group.getGroupId(), folder.getFolderId(), title);
 
 			Assert.fail();
@@ -954,10 +953,10 @@ public class WebServerServletTest {
 		ReflectionTestUtil.invoke(
 			_webServerServlet, "sendFile",
 			new Class<?>[] {
-				HttpServletRequest.class, HttpServletResponse.class, User.class,
-				long.class, long.class, String.class
+				HttpServletRequest.class, HttpServletResponse.class, long.class,
+				long.class, String.class
 			},
-			mockHttpServletRequest, mockHttpServletResponse, user,
+			mockHttpServletRequest, mockHttpServletResponse,
 			_group.getGroupId(), folder.getFolderId(), title);
 
 		return mockHttpServletResponse;

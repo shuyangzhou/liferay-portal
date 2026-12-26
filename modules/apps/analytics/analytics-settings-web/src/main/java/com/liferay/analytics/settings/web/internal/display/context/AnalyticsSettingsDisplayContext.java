@@ -10,18 +10,14 @@ import com.liferay.analytics.settings.web.internal.constants.AnalyticsSettingsWe
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * @author Riccardo Ferrari
  */
-public class AnalyticsSettingsDisplayContext extends BaseDisplayContext {
+public class AnalyticsSettingsDisplayContext {
 
 	public AnalyticsSettingsDisplayContext(
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse) {
-
-		super(httpServletRequest, httpServletResponse);
+		HttpServletRequest httpServletRequest) {
 
 		_analyticsConfiguration =
 			(AnalyticsConfiguration)httpServletRequest.getAttribute(

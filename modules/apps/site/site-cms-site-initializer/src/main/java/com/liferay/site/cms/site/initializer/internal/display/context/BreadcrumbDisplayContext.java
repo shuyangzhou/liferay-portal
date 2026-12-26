@@ -249,7 +249,9 @@ public class BreadcrumbDisplayContext {
 							"href",
 							PermissionsURLTag.doTag(
 								StringPool.BLANK, DepotEntry.class.getName(),
-								group.getName(), group.getGroupId(),
+								group.getDescriptiveName(
+									_themeDisplay.getLocale()),
+								group.getGroupId(),
 								String.valueOf(group.getClassPK()),
 								LiferayWindowState.POP_UP.toString(), null,
 								_httpServletRequest)

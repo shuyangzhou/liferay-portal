@@ -351,8 +351,7 @@ public class WebServerServlet extends HttpServlet {
 
 			String path = _getPath(httpServletRequest);
 
-			String[] pathArray = StringUtil.split(
-				_getPath(httpServletRequest), CharPool.SLASH);
+			String[] pathArray = StringUtil.split(path, CharPool.SLASH);
 
 			if (pathArray.length == 0) {
 				sendGroups(
@@ -506,9 +505,7 @@ public class WebServerServlet extends HttpServlet {
 		}
 	}
 
-	protected Image getDefaultImage(
-		HttpServletRequest httpServletRequest, long imageId) {
-
+	protected Image getDefaultImage(HttpServletRequest httpServletRequest) {
 		String path = GetterUtil.getString(httpServletRequest.getPathInfo());
 
 		if (path.startsWith("/account_logo") ||
@@ -595,7 +592,7 @@ public class WebServerServlet extends HttpServlet {
 				_log.warn("Get a default image for " + imageId);
 			}
 
-			image = getDefaultImage(httpServletRequest, imageId);
+			image = getDefaultImage(httpServletRequest);
 		}
 
 		return image;
@@ -980,8 +977,8 @@ public class WebServerServlet extends HttpServlet {
 				String title = name;
 
 				sendFile(
-					httpServletRequest, httpServletResponse, user, groupId,
-					folderId, URLCodec.decodeURL(title));
+					httpServletRequest, httpServletResponse, groupId, folderId,
+					URLCodec.decodeURL(title));
 
 				return;
 			}
@@ -989,8 +986,8 @@ public class WebServerServlet extends HttpServlet {
 
 		try {
 			sendFile(
-				httpServletRequest, httpServletResponse, user, groupId,
-				folderId, "index.html");
+				httpServletRequest, httpServletResponse, groupId, folderId,
+				"index.html");
 
 			return;
 		}
@@ -1001,8 +998,8 @@ public class WebServerServlet extends HttpServlet {
 
 			try {
 				sendFile(
-					httpServletRequest, httpServletResponse, user, groupId,
-					folderId, "index.htm");
+					httpServletRequest, httpServletResponse, groupId, folderId,
+					"index.htm");
 
 				return;
 			}
@@ -1049,7 +1046,7 @@ public class WebServerServlet extends HttpServlet {
 
 	protected void sendFile(
 			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, User user, long groupId,
+			HttpServletResponse httpServletResponse, long groupId,
 			long folderId, String title)
 		throws Exception {
 

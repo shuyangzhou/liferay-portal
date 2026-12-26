@@ -64,8 +64,7 @@ public class SocialActivityCounterDefinition implements Serializable {
 		SocialActivityCounterDefinition activityCounterDefinition =
 			(SocialActivityCounterDefinition)object;
 
-		if ((activityCounterDefinition != null) &&
-			(_enabled == activityCounterDefinition._enabled) &&
+		if ((_enabled == activityCounterDefinition._enabled) &&
 			(_increment == activityCounterDefinition._increment) &&
 			(_limitEnabled == activityCounterDefinition._limitEnabled) &&
 			(_limitPeriod == activityCounterDefinition._limitPeriod) &&

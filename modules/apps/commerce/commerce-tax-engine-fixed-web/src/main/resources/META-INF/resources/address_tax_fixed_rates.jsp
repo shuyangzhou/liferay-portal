@@ -43,6 +43,7 @@ CommerceTaxFixedRateAddressRelsDisplayContext commerceTaxFixedRateAddressRelsDis
 			dataProviderKey="<%= CommerceTaxRateSettingFDSNames.TAX_RATE_SETTING %>"
 			id="<%= commerceTaxFixedRateAddressRelsDisplayContext.getFDSName() %>"
 			selectedItemsKey="taxRateSettingId"
+			showSearch="<%= false %>"
 		/>
 	</commerce-ui:panel>
 

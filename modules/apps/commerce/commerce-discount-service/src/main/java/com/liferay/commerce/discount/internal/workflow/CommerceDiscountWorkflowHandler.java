@@ -39,6 +39,18 @@ public class CommerceDiscountWorkflowHandler
 	}
 
 	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CommerceDiscount commerceDiscount =
+			_commerceDiscountLocalService.fetchCommerceDiscount(classPK);
+
+		if (commerceDiscount == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		return commerceDiscount.getTitle();
+	}
+
+	@Override
 	public String getType(Locale locale) {
 		return ResourceActionsUtil.getModelResource(locale, getClassName());
 	}
