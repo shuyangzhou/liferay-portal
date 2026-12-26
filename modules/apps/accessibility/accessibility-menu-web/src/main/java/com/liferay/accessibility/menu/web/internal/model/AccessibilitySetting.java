@@ -66,53 +66,13 @@ public class AccessibilitySetting {
 		return _sessionClicksValue;
 	}
 
-	public boolean isEnabled() {
-		if (_sessionClicksValue != null) {
-			return _sessionClicksValue;
-		}
-
-		return _defaultValue;
-	}
-
-	public void setAttributeName(String attributeName) {
-		_attributeName = attributeName;
-	}
-
-	public void setAttributeValue(String attributeValue) {
-		_attributeValue = attributeValue;
-	}
-
-	public void setCssClass(String cssClass) {
-		_cssClass = cssClass;
-	}
-
-	public void setDefaultValue(boolean defaultValue) {
-		_defaultValue = defaultValue;
-	}
-
-	public void setDescription(String description) {
-		_description = description;
-	}
-
-	public void setKey(String key) {
-		_key = key;
-	}
-
-	public void setLabel(String label) {
-		_label = label;
-	}
-
-	public void setSessionClicksValue(Boolean sessionClicksValue) {
-		_sessionClicksValue = sessionClicksValue;
-	}
-
-	private String _attributeName;
-	private String _attributeValue;
-	private String _cssClass;
-	private boolean _defaultValue;
-	private String _description;
-	private String _key;
-	private String _label;
-	private Boolean _sessionClicksValue;
+	private final String _attributeName;
+	private final String _attributeValue;
+	private final String _cssClass;
+	private final boolean _defaultValue;
+	private final String _description;
+	private final String _key;
+	private final String _label;
+	private final Boolean _sessionClicksValue;
 
 }

@@ -18,7 +18,7 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
 import java.text.NumberFormat;
-import java.text.ParseException;
+import java.text.ParsePosition;
 
 import java.util.function.Function;
 
@@ -57,20 +57,23 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
 				}
 
 				if (clazz.equals(Integer.class) || clazz.equals(Integer.TYPE)) {
-					return _getNumber(value, number -> number.intValue());
+					return _getNumber(number -> number.intValue(), true, value);
 				}
 				else if (clazz.equals(Long.class) || clazz.equals(Long.TYPE)) {
-					return _getNumber(value, number -> number.longValue());
+					return _getNumber(
+						number -> number.longValue(), true, value);
 				}
 				else if (clazz.equals(Double.class) ||
 						 clazz.equals(Double.TYPE)) {
 
-					return _getNumber(value, number -> number.doubleValue());
+					return _getNumber(
+						number -> number.doubleValue(), false, value);
 				}
 				else if (clazz.equals(Float.class) ||
 						 clazz.equals(Float.TYPE)) {
 
-					return _getNumber(value, number -> number.floatValue());
+					return _getNumber(
+						number -> number.floatValue(), false, value);
 				}
 				else if (clazz.equals(Boolean.class) ||
 						 clazz.equals(Boolean.TYPE)) {
@@ -98,19 +101,27 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
 			}
 
 			private T _getNumber(
-				String value, Function<Number, ?> getNumberFunction) {
+				Function<Number, ?> getNumberFunction, boolean parseIntegerOnly,
+				String value) {
 
 				NumberFormat numberFormat = NumberFormat.getInstance(
 					_portletRequest.getLocale());
 
-				try {
-					Number number = numberFormat.parse(value);
+				numberFormat.setParseIntegerOnly(parseIntegerOnly);
 
-					return clazz.cast(getNumberFunction.apply(number));
+				ParsePosition parsePosition = new ParsePosition(0);
+				String trimmedValue = value.trim();
+
+				Number number = numberFormat.parse(trimmedValue, parsePosition);
+
+				if ((number == null) ||
+					(parsePosition.getIndex() < trimmedValue.length())) {
+
+					throw new IllegalArgumentException(
+						"Unparseable number: \"" + value + "\"");
 				}
-				catch (ParseException parseException) {
-					throw new IllegalArgumentException(parseException);
-				}
+
+				return clazz.cast(getNumberFunction.apply(number));
 			}
 
 		};

@@ -1185,9 +1185,19 @@ public class WorkflowTaskDisplayContext {
 	private WorkflowInstance _getWorkflowInstance(WorkflowTask workflowTask)
 		throws PortalException {
 
-		return WorkflowInstanceManagerUtil.getWorkflowInstance(
-			_workflowTaskRequestHelper.getCompanyId(),
-			_getWorkflowInstanceId(workflowTask));
+		long workflowInstanceId = _getWorkflowInstanceId(workflowTask);
+
+		WorkflowInstance workflowInstance = _workflowInstances.get(
+			workflowInstanceId);
+
+		if (workflowInstance == null) {
+			workflowInstance = WorkflowInstanceManagerUtil.getWorkflowInstance(
+				_workflowTaskRequestHelper.getCompanyId(), workflowInstanceId);
+
+			_workflowInstances.put(workflowInstanceId, workflowInstance);
+		}
+
+		return workflowInstance;
 	}
 
 	private long _getWorkflowInstanceId(WorkflowTask workflowTask) {
@@ -1295,6 +1305,8 @@ public class WorkflowTaskDisplayContext {
 	private Boolean _showExtraInfo;
 	private final Map<Long, User> _users = new HashMap<>();
 	private final WorkflowComparatorFactory _workflowComparatorFactory;
+	private final Map<Long, WorkflowInstance> _workflowInstances =
+		new HashMap<>();
 	private final WorkflowLogManager _workflowLogManager;
 	private WorkflowModelSearchResult<WorkflowTask> _workflowModelSearchResult;
 	private final WorkflowTaskRequestHelper _workflowTaskRequestHelper;

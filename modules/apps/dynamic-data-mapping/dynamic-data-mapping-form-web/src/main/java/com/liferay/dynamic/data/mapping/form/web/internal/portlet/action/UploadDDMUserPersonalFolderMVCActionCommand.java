@@ -10,6 +10,7 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.util.DLValidator;
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
+import com.liferay.dynamic.data.mapping.form.web.internal.portlet.action.util.FileEntryMVCActionCommandUtil;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.item.selector.ItemSelectorUploadResponseHandler;
 import com.liferay.object.exception.ObjectEntryValuesException;
@@ -34,8 +35,6 @@ import com.liferay.portal.kernel.servlet.ServletResponseConstants;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
-import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -186,7 +185,8 @@ public class UploadDDMUserPersonalFolderMVCActionCommand
 				uploadPortletRequest, "objectFieldId");
 
 			if (objectFieldId > 0) {
-				_validateAttachmentObjectField(fileName, objectFieldId);
+				FileEntryMVCActionCommandUtil.validateAttachmentObjectField(
+					fileName, objectFieldId, _objectFieldSettingLocalService);
 			}
 
 			long repositoryId = ParamUtil.getLong(
@@ -240,25 +240,6 @@ public class UploadDDMUserPersonalFolderMVCActionCommand
 				}
 
 				return false;
-			}
-		}
-
-		private void _validateAttachmentObjectField(
-				String fileName, long objectFieldId)
-			throws PortalException {
-
-			ObjectFieldSetting objectFieldSetting =
-				_objectFieldSettingLocalService.fetchObjectFieldSetting(
-					objectFieldId, "acceptedFileExtensions");
-
-			String value = objectFieldSetting.getValue();
-
-			if (!ArrayUtil.contains(
-					value.split("\\s*,\\s*"), FileUtil.getExtension(fileName),
-					true)) {
-
-				throw new ObjectEntryValuesException.InvalidFileExtension(
-					FileUtil.getExtension(fileName), fileName);
 			}
 		}
 

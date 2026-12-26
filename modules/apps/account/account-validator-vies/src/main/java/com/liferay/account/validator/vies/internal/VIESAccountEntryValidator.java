@@ -130,7 +130,8 @@ public class VIESAccountEntryValidator extends BaseAccountEntryValidator {
 		VIESClient viesClient = new VIESClient();
 
 		JSONObject responseJSONObject = viesClient.checkVatNumber(
-			accountEntry.getCompanyId(), requestJSONObject);
+			requestJSONObject,
+			viesAccountEntryValidatorConfiguration.viesEndpointURL());
 
 		JSONObject additionalPropsJSONObject = _getAdditionalPropsJSONObject(
 			accountEntry, jsonObject

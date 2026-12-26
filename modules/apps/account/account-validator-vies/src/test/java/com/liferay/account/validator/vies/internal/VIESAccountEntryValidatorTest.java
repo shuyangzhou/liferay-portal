@@ -12,7 +12,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.validator.AccountEntryValidatorResult;
 import com.liferay.account.validator.vies.configuration.VIESAccountEntryValidatorConfiguration;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -48,7 +47,6 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
@@ -244,267 +242,248 @@ public class VIESAccountEntryValidatorTest {
 
 	@Test
 	public void testValidate() throws Exception {
-		try (MockedStatic<ConfigurationProviderUtil>
-				configurationProviderUtilMockedStatic = Mockito.mockStatic(
-					ConfigurationProviderUtil.class)) {
+		_mockVIESAccountEntryValidatorConfiguration(
+			new String[] {RandomTestUtil.randomString()}, false);
 
-			_mockVIESAccountEntryValidatorConfiguration(
-				new String[] {RandomTestUtil.randomString()}, false);
+		Assert.assertNull(
+			_validate(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
+				RandomTestUtil.randomString()));
 
-			Assert.assertNull(
-				_validate(
-					RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-					RandomTestUtil.randomString()));
+		_mockVIESAccountEntryValidatorConfiguration(
+			new String[] {RandomTestUtil.randomString()}, true);
 
-			_mockVIESAccountEntryValidatorConfiguration(
-				new String[] {RandomTestUtil.randomString()}, true);
+		Assert.assertNull(
+			_viesAccountEntryValidator.validate(
+				_mockAccountEntry(AccountConstants.ACCOUNT_ENTRY_TYPE_PERSON),
+				JSONUtil.put("billingAddressId", RandomTestUtil.randomLong())));
 
-			Assert.assertNull(
-				_viesAccountEntryValidator.validate(
-					_mockAccountEntry(
-						AccountConstants.ACCOUNT_ENTRY_TYPE_PERSON),
-					JSONUtil.put(
-						"billingAddressId", RandomTestUtil.randomLong())));
+		Mockito.verifyNoInteractions(_addressLocalService);
 
-			Mockito.verifyNoInteractions(_addressLocalService);
+		Assert.assertNull(
+			_validate(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
+				RandomTestUtil.randomString()));
 
-			Assert.assertNull(
-				_validate(
-					RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-					RandomTestUtil.randomString()));
+		long billingAddressId = RandomTestUtil.randomLong();
+		String countryA2 = RandomTestUtil.randomString();
 
-			long billingAddressId = RandomTestUtil.randomLong();
-			String countryA2 = RandomTestUtil.randomString();
+		_mockAddress(
+			billingAddressId, AccountEntry.class.getName(), 0, countryA2);
 
-			_mockAddress(
-				billingAddressId, AccountEntry.class.getName(), 0, countryA2);
+		_mockVIESAccountEntryValidatorConfiguration(
+			new String[] {RandomTestUtil.randomString()}, true);
 
-			_mockVIESAccountEntryValidatorConfiguration(
-				new String[] {RandomTestUtil.randomString()}, true);
-
-			Assert.assertNull(
-				_validate(
-					billingAddressId, RandomTestUtil.randomLong(),
-					RandomTestUtil.randomString()));
-
-			_mockVIESAccountEntryValidatorConfiguration(new String[0], true);
-
-			Assert.assertNull(
-				_validate(
-					billingAddressId, RandomTestUtil.randomLong(),
-					RandomTestUtil.randomString()));
-
-			VIESAccountEntryValidatorConfiguration
-				viesAccountEntryValidatorConfiguration =
-					_mockVIESAccountEntryValidatorConfiguration(
-						new String[] {countryA2}, true);
-
-			Mockito.when(
-				viesAccountEntryValidatorConfiguration.viesEndpointURL()
-			).thenReturn(
-				"http://localhost:" + _PORT + "/check-vat-number"
-			);
-
-			configurationProviderUtilMockedStatic.when(
-				() -> ConfigurationProviderUtil.getCompanyConfiguration(
-					Mockito.eq(VIESAccountEntryValidatorConfiguration.class),
-					Mockito.anyLong())
-			).thenReturn(
-				viesAccountEntryValidatorConfiguration
-			);
-
-			AccountEntryValidatorResult accountEntryValidatorResult = _validate(
-				billingAddressId, RandomTestUtil.randomLong(), null);
-
-			Assert.assertEquals(
-				"the-account-is-missing-a-tax-id",
-				accountEntryValidatorResult.getResultMessage());
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_FAILURE,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertFalse(accountEntryValidatorResult.isValid());
-
-			long invalidBillingAddressId = RandomTestUtil.randomLong();
-
-			_mockAddress(
-				invalidBillingAddressId, AccountEntry.class.getName(),
-				RandomTestUtil.randomLong(), countryA2);
-
-			accountEntryValidatorResult = _validate(
-				invalidBillingAddressId, RandomTestUtil.randomLong(),
-				RandomTestUtil.randomString());
-
-			Assert.assertEquals(
-				"vies-invalid-billing-address-error",
-				accountEntryValidatorResult.getResultMessage());
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_FAILURE,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertFalse(accountEntryValidatorResult.isValid());
-
-			long commerceOrderBillingAddressId = RandomTestUtil.randomLong();
-			long commerceOrderId = RandomTestUtil.randomLong();
-
-			_mockAddress(
-				commerceOrderBillingAddressId,
-				"com.liferay.commerce.model.CommerceOrder", commerceOrderId,
-				countryA2);
-
-			accountEntryValidatorResult = _validate(
-				commerceOrderBillingAddressId, RandomTestUtil.randomLong(),
-				RandomTestUtil.randomLong(), RandomTestUtil.randomString());
-
-			Assert.assertEquals(
-				"vies-invalid-billing-address-error",
-				accountEntryValidatorResult.getResultMessage());
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_FAILURE,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertFalse(accountEntryValidatorResult.isValid());
-
-			String blockedVatNumber = RandomTestUtil.randomString();
-			String invalidInputVatNumber = RandomTestUtil.randomString();
-			String invalidVatNumber = RandomTestUtil.randomString();
-			String unavailableVatNumber = RandomTestUtil.randomString();
-			String unexpectedVatNumber = RandomTestUtil.randomString();
-			String validVatNumber = RandomTestUtil.randomString();
-
-			_startHttpServer(
-				HashMapBuilder.put(
-					blockedVatNumber,
-					JSONUtil.put(
-						"errorWrappers",
-						JSONUtil.putAll(JSONUtil.put("error", "VAT_BLOCKED"))
-					).toString()
-				).put(
-					invalidInputVatNumber,
-					JSONUtil.put(
-						"errorWrappers",
-						JSONUtil.putAll(JSONUtil.put("error", "INVALID_INPUT"))
-					).toString()
-				).put(
-					invalidVatNumber,
-					JSONUtil.put(
-						"valid", false
-					).toString()
-				).put(
-					unavailableVatNumber,
-					JSONUtil.put(
-						"errorWrappers",
-						JSONUtil.putAll(JSONUtil.put("error", "MS_UNAVAILABLE"))
-					).toString()
-				).put(
-					unexpectedVatNumber,
-					JSONUtil.put(
-						"errorWrappers",
-						JSONUtil.putAll(
-							JSONUtil.put(
-								"error", RandomTestUtil.randomString()))
-					).toString()
-				).put(
-					validVatNumber,
-					JSONUtil.put(
-						"valid", true
-					).toString()
-				).build());
-
-			accountEntryValidatorResult = _validate(
+		Assert.assertNull(
+			_validate(
 				billingAddressId, RandomTestUtil.randomLong(),
-				blockedVatNumber);
+				RandomTestUtil.randomString()));
 
-			Assert.assertEquals(
-				"vies-vat-blocked-error",
-				accountEntryValidatorResult.getResultMessage());
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_FAILURE,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertFalse(accountEntryValidatorResult.isValid());
+		_mockVIESAccountEntryValidatorConfiguration(new String[0], true);
 
-			accountEntryValidatorResult = _validate(
+		Assert.assertNull(
+			_validate(
 				billingAddressId, RandomTestUtil.randomLong(),
-				invalidInputVatNumber);
+				RandomTestUtil.randomString()));
 
-			Assert.assertEquals(
-				"vies-invalid-input-error",
-				accountEntryValidatorResult.getResultMessage());
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_FAILURE,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertFalse(accountEntryValidatorResult.isValid());
+		VIESAccountEntryValidatorConfiguration
+			viesAccountEntryValidatorConfiguration =
+				_mockVIESAccountEntryValidatorConfiguration(
+					new String[] {countryA2}, true);
 
-			accountEntryValidatorResult = _validate(
-				billingAddressId, RandomTestUtil.randomLong(),
-				invalidVatNumber);
+		Mockito.when(
+			viesAccountEntryValidatorConfiguration.viesEndpointURL()
+		).thenReturn(
+			"http://localhost:" + _PORT + "/check-vat-number"
+		);
 
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_FAILURE,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertFalse(accountEntryValidatorResult.isValid());
+		AccountEntryValidatorResult accountEntryValidatorResult = _validate(
+			billingAddressId, RandomTestUtil.randomLong(), null);
 
-			accountEntryValidatorResult = _validate(
-				billingAddressId, RandomTestUtil.randomLong(),
-				unavailableVatNumber);
+		Assert.assertEquals(
+			"the-account-is-missing-a-tax-id",
+			accountEntryValidatorResult.getResultMessage());
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_FAILURE,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertFalse(accountEntryValidatorResult.isValid());
 
-			Assert.assertEquals(
-				"vies-unexpected-error",
-				accountEntryValidatorResult.getResultMessage());
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_WARNING,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertTrue(accountEntryValidatorResult.isValid());
+		long invalidBillingAddressId = RandomTestUtil.randomLong();
 
-			accountEntryValidatorResult = _validate(
-				billingAddressId, RandomTestUtil.randomLong(),
-				unexpectedVatNumber);
+		_mockAddress(
+			invalidBillingAddressId, AccountEntry.class.getName(),
+			RandomTestUtil.randomLong(), countryA2);
 
-			Assert.assertEquals(
-				"vies-unexpected-error",
-				accountEntryValidatorResult.getResultMessage());
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_WARNING,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertTrue(accountEntryValidatorResult.isValid());
+		accountEntryValidatorResult = _validate(
+			invalidBillingAddressId, RandomTestUtil.randomLong(),
+			RandomTestUtil.randomString());
 
-			accountEntryValidatorResult = _validate(
-				billingAddressId, RandomTestUtil.randomLong(), validVatNumber);
+		Assert.assertEquals(
+			"vies-invalid-billing-address-error",
+			accountEntryValidatorResult.getResultMessage());
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_FAILURE,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertFalse(accountEntryValidatorResult.isValid());
 
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_SUCCESS,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertTrue(accountEntryValidatorResult.isValid());
+		long commerceOrderBillingAddressId = RandomTestUtil.randomLong();
+		long commerceOrderId = RandomTestUtil.randomLong();
 
-			accountEntryValidatorResult = _validate(
-				commerceOrderBillingAddressId, commerceOrderId,
-				RandomTestUtil.randomLong(), validVatNumber);
+		_mockAddress(
+			commerceOrderBillingAddressId,
+			"com.liferay.commerce.model.CommerceOrder", commerceOrderId,
+			countryA2);
 
-			Assert.assertEquals(
-				AccountEntryValidatorConstants.RESULT_SUCCESS,
-				accountEntryValidatorResult.getResultStatus());
-			Assert.assertTrue(accountEntryValidatorResult.isValid());
+		accountEntryValidatorResult = _validate(
+			commerceOrderBillingAddressId, RandomTestUtil.randomLong(),
+			RandomTestUtil.randomLong(), RandomTestUtil.randomString());
 
-			JSONObject additionalPropsJSONObject =
-				accountEntryValidatorResult.getAdditionalProps();
+		Assert.assertEquals(
+			"vies-invalid-billing-address-error",
+			accountEntryValidatorResult.getResultMessage());
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_FAILURE,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertFalse(accountEntryValidatorResult.isValid());
 
-			Assert.assertEquals(
-				commerceOrderBillingAddressId,
-				additionalPropsJSONObject.getLong("billingAddressId"));
-			Assert.assertEquals(
-				commerceOrderId,
-				additionalPropsJSONObject.getLong("commerceOrderId"));
+		String blockedVatNumber = RandomTestUtil.randomString();
+		String invalidInputVatNumber = RandomTestUtil.randomString();
+		String invalidVatNumber = RandomTestUtil.randomString();
+		String unavailableVatNumber = RandomTestUtil.randomString();
+		String unexpectedVatNumber = RandomTestUtil.randomString();
+		String validVatNumber = RandomTestUtil.randomString();
 
-			JSONObject requestJSONObject =
-				additionalPropsJSONObject.getJSONObject("request");
+		_startHttpServer(
+			HashMapBuilder.put(
+				blockedVatNumber,
+				JSONUtil.put(
+					"errorWrappers",
+					JSONUtil.putAll(JSONUtil.put("error", "VAT_BLOCKED"))
+				).toString()
+			).put(
+				invalidInputVatNumber,
+				JSONUtil.put(
+					"errorWrappers",
+					JSONUtil.putAll(JSONUtil.put("error", "INVALID_INPUT"))
+				).toString()
+			).put(
+				invalidVatNumber,
+				JSONUtil.put(
+					"valid", false
+				).toString()
+			).put(
+				unavailableVatNumber,
+				JSONUtil.put(
+					"errorWrappers",
+					JSONUtil.putAll(JSONUtil.put("error", "MS_UNAVAILABLE"))
+				).toString()
+			).put(
+				unexpectedVatNumber,
+				JSONUtil.put(
+					"errorWrappers",
+					JSONUtil.putAll(
+						JSONUtil.put("error", RandomTestUtil.randomString()))
+				).toString()
+			).put(
+				validVatNumber,
+				JSONUtil.put(
+					"valid", true
+				).toString()
+			).build());
 
-			Assert.assertEquals(
-				countryA2, requestJSONObject.getString("countryCode"));
-			Assert.assertEquals(
-				validVatNumber, requestJSONObject.getString("vatNumber"));
+		accountEntryValidatorResult = _validate(
+			billingAddressId, RandomTestUtil.randomLong(), blockedVatNumber);
 
-			JSONObject responseJSONObject =
-				additionalPropsJSONObject.getJSONObject("response");
+		Assert.assertEquals(
+			"vies-vat-blocked-error",
+			accountEntryValidatorResult.getResultMessage());
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_FAILURE,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertFalse(accountEntryValidatorResult.isValid());
 
-			Assert.assertTrue(responseJSONObject.getBoolean("valid"));
-		}
+		accountEntryValidatorResult = _validate(
+			billingAddressId, RandomTestUtil.randomLong(),
+			invalidInputVatNumber);
+
+		Assert.assertEquals(
+			"vies-invalid-input-error",
+			accountEntryValidatorResult.getResultMessage());
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_FAILURE,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertFalse(accountEntryValidatorResult.isValid());
+
+		accountEntryValidatorResult = _validate(
+			billingAddressId, RandomTestUtil.randomLong(), invalidVatNumber);
+
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_FAILURE,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertFalse(accountEntryValidatorResult.isValid());
+
+		accountEntryValidatorResult = _validate(
+			billingAddressId, RandomTestUtil.randomLong(),
+			unavailableVatNumber);
+
+		Assert.assertEquals(
+			"vies-unexpected-error",
+			accountEntryValidatorResult.getResultMessage());
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_WARNING,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertTrue(accountEntryValidatorResult.isValid());
+
+		accountEntryValidatorResult = _validate(
+			billingAddressId, RandomTestUtil.randomLong(), unexpectedVatNumber);
+
+		Assert.assertEquals(
+			"vies-unexpected-error",
+			accountEntryValidatorResult.getResultMessage());
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_WARNING,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertTrue(accountEntryValidatorResult.isValid());
+
+		accountEntryValidatorResult = _validate(
+			billingAddressId, RandomTestUtil.randomLong(), validVatNumber);
+
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_SUCCESS,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertTrue(accountEntryValidatorResult.isValid());
+
+		accountEntryValidatorResult = _validate(
+			commerceOrderBillingAddressId, commerceOrderId,
+			RandomTestUtil.randomLong(), validVatNumber);
+
+		Assert.assertEquals(
+			AccountEntryValidatorConstants.RESULT_SUCCESS,
+			accountEntryValidatorResult.getResultStatus());
+		Assert.assertTrue(accountEntryValidatorResult.isValid());
+
+		JSONObject additionalPropsJSONObject =
+			accountEntryValidatorResult.getAdditionalProps();
+
+		Assert.assertEquals(
+			commerceOrderBillingAddressId,
+			additionalPropsJSONObject.getLong("billingAddressId"));
+		Assert.assertEquals(
+			commerceOrderId,
+			additionalPropsJSONObject.getLong("commerceOrderId"));
+
+		JSONObject requestJSONObject = additionalPropsJSONObject.getJSONObject(
+			"request");
+
+		Assert.assertEquals(
+			countryA2, requestJSONObject.getString("countryCode"));
+		Assert.assertEquals(
+			validVatNumber, requestJSONObject.getString("vatNumber"));
+
+		JSONObject responseJSONObject = additionalPropsJSONObject.getJSONObject(
+			"response");
+
+		Assert.assertTrue(responseJSONObject.getBoolean("valid"));
 	}
 
 	private AccountEntry _mockAccountEntry(String type) {

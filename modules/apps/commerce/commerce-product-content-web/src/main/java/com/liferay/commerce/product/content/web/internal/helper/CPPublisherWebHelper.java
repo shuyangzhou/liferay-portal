@@ -257,12 +257,12 @@ public class CPPublisherWebHelper {
 		String orderByColumn1 = GetterUtil.getString(
 			portletPreferences.getValue("orderByColumn1", "modifiedDate"));
 
-		cpQuery.setOrderByCol1(orderByColumn1);
+		cpQuery.setOrderByCol1(_getOrderByCol(orderByColumn1));
 
 		String orderByColumn2 = GetterUtil.getString(
 			portletPreferences.getValue("orderByColumn2", "title"));
 
-		cpQuery.setOrderByCol2(orderByColumn2);
+		cpQuery.setOrderByCol2(_getOrderByCol(orderByColumn2));
 
 		cpQuery.setOrderByType1(
 			GetterUtil.getString(
@@ -287,6 +287,14 @@ public class CPPublisherWebHelper {
 		}
 
 		return ArrayUtil.toArray(assetCategoryIdsList.toArray(new Long[0]));
+	}
+
+	private String _getOrderByCol(String orderByColumn) {
+		if (orderByColumn.equals("title")) {
+			return "name";
+		}
+
+		return orderByColumn;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

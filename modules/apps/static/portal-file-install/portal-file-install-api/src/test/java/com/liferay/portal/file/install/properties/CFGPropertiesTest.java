@@ -125,7 +125,7 @@ public class CFGPropertiesTest {
 
 	@Test
 	public void testLoadAndSaveWithBlankLine() throws IOException {
-		String line = "testKey1=testValue1\n\ntestKey2=testValue2";
+		String line = "testKey1=testValue1\n\n \ntestKey2=testValue2";
 
 		CFGProperties cfgProperties = _createCFGProperties(line);
 
@@ -171,6 +171,22 @@ public class CFGPropertiesTest {
 		Assert.assertEquals("ENV_TEST_VALUE", cfgProperties.get("testKey"));
 
 		_assertSave(cfgProperties, line);
+	}
+
+	@Test
+	public void testLoadLineWithoutEqualSign() throws IOException {
+		String line = "testKey1 testValue1";
+
+		try {
+			_createCFGProperties(line);
+
+			Assert.fail();
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			Assert.assertEquals(
+				"Unable to parse config line: " + line,
+				illegalArgumentException.getMessage());
+		}
 	}
 
 	@Test

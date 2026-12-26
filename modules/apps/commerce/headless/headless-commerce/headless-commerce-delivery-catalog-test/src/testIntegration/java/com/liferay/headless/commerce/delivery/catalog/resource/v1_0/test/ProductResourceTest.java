@@ -31,6 +31,7 @@ import com.liferay.headless.commerce.delivery.catalog.client.pagination.Page;
 import com.liferay.headless.commerce.delivery.catalog.client.pagination.Pagination;
 import com.liferay.headless.commerce.delivery.catalog.client.problem.Problem;
 import com.liferay.headless.commerce.delivery.catalog.client.resource.v1_0.ProductResource;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexer;
@@ -56,6 +57,7 @@ import com.liferay.portal.test.rule.Inject;
 import java.math.BigDecimal;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -107,6 +109,7 @@ public class ProductResourceTest extends BaseProductResourceTestCase {
 		_testGetChannelProductsPageWithProductConfiguration();
 		_testGetChannelProductsPageWithSearchByName();
 		_testGetChannelProductsPageWithSearchBySku();
+		_testGetChannelProductsPageWithSortByName();
 	}
 
 	@Override
@@ -265,6 +268,19 @@ public class ProductResourceTest extends BaseProductResourceTestCase {
 					});
 			}
 		};
+	}
+
+	private void _assertNames(
+			List<String> expectedNames, String search, String sortString)
+		throws Exception {
+
+		Page<Product> page = productResource.getChannelProductsPage(
+			_commerceChannel.getCommerceChannelId(), null, search, null,
+			Pagination.of(1, 10), sortString);
+
+		Assert.assertEquals(
+			expectedNames,
+			TransformUtil.transform(page.getItems(), Product::getName));
 	}
 
 	private Product _randomProductWithCustomFields(
@@ -597,6 +613,28 @@ public class ProductResourceTest extends BaseProductResourceTestCase {
 		assertEquals(
 			Collections.singletonList(product1),
 			(List<Product>)page.getItems());
+	}
+
+	private void _testGetChannelProductsPageWithSortByName() throws Exception {
+		Product product1 = randomProduct();
+		String word = RandomTestUtil.randomString();
+
+		product1.setName(word + " aaa");
+
+		_addCPDefinition(product1);
+
+		Product product2 = randomProduct();
+
+		product2.setName(word + " bbb");
+
+		_addCPDefinition(product2);
+
+		_assertNames(
+			Arrays.asList(product1.getName(), product2.getName()), word,
+			"name:asc");
+		_assertNames(
+			Arrays.asList(product2.getName(), product1.getName()), word,
+			"name:desc");
 	}
 
 	@DeleteAfterTestRun

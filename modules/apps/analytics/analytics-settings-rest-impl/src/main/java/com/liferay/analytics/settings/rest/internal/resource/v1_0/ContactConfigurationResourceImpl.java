@@ -10,7 +10,6 @@ import com.liferay.analytics.settings.rest.dto.v1_0.ContactConfiguration;
 import com.liferay.analytics.settings.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.ContactConfigurationResource;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -33,10 +32,6 @@ public class ContactConfigurationResourceImpl
 
 	@Override
 	public ContactConfiguration getContactConfiguration() throws Exception {
-		if (_contactConfiguration != null) {
-			return _contactConfiguration;
-		}
-
 		AnalyticsConfiguration analyticsConfiguration =
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId());
@@ -82,8 +77,8 @@ public class ContactConfigurationResourceImpl
 
 		_analyticsCloudClient.updateAnalyticsDataSourceDetails(
 			accountsSelected,
-			_configurationProvider.getCompanyConfiguration(
-				AnalyticsConfiguration.class, contextCompany.getCompanyId()),
+			_analyticsSettingsManager.getAnalyticsConfiguration(
+				contextCompany.getCompanyId()),
 			contactsSelected);
 
 		_analyticsSettingsManager.updateCompanyConfiguration(
@@ -102,8 +97,6 @@ public class ContactConfigurationResourceImpl
 				"syncedUserGroupIds",
 				contactConfiguration.getSyncedUserGroupIds()
 			).build());
-
-		_contactConfiguration = contactConfiguration;
 	}
 
 	@Activate
@@ -115,11 +108,6 @@ public class ContactConfigurationResourceImpl
 
 	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
-
-	private ContactConfiguration _contactConfiguration;
 
 	@Reference
 	private Http _http;

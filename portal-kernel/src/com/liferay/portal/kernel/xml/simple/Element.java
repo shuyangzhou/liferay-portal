@@ -153,7 +153,7 @@ public class Element {
 	private void _appendChildElement() {
 		Element topElement = _elementStack.getLast();
 
-		while ((topElement != _parentElement) && (topElement != null)) {
+		while (topElement != _parentElement) {
 
 			// Close previous sibling elements
 
@@ -164,18 +164,11 @@ public class Element {
 			topElement = _elementStack.getLast();
 		}
 
-		if (topElement == _parentElement) {
+		// Append current element to its parent
 
-			// Append current element to its parent
+		_closeOpenTag(topElement);
 
-			_closeOpenTag(topElement);
-
-			_openElement(this);
-		}
-		else {
-			throw new IllegalArgumentException(
-				"The parent element does not exist");
-		}
+		_openElement(this);
 	}
 
 	private void _closeElement(Element element) {

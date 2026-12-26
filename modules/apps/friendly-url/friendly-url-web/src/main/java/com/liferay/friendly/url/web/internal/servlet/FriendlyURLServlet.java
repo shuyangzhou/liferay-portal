@@ -18,10 +18,8 @@ import com.liferay.info.item.provider.InfoItemPermissionProvider;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONSerializable;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -50,7 +48,6 @@ import java.io.IOException;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -132,8 +129,7 @@ public class FriendlyURLServlet extends HttpServlet {
 						InfoItemPermissionProvider.class, className);
 
 				if (!infoItemPermissionProvider.hasPermission(
-						_permissionCheckerFactory.create(
-							_portal.getUser(httpServletRequest)),
+						_permissionCheckerFactory.create(user),
 						new InfoItemReference(className, classPK),
 						ActionKeys.VIEW)) {
 
@@ -286,7 +282,7 @@ public class FriendlyURLServlet extends HttpServlet {
 					"current", JSONUtil.put("urlTitle", mainUrlTitle)
 				).put(
 					"history",
-					_getJSONArray(
+					JSONUtil.toJSONArray(
 						ListUtil.filter(
 							friendlyURLEntryLocalizations,
 							friendlyURLEntryLocalization -> !Objects.equals(
@@ -299,16 +295,6 @@ public class FriendlyURLServlet extends HttpServlet {
 		}
 
 		return friendlyURLEntryLocalizationsJSONObject;
-	}
-
-	private <T> JSONArray _getJSONArray(
-		List<T> list, Function<T, JSONSerializable> serialize) {
-
-		JSONArray jsonArray = _jsonFactory.createJSONArray();
-
-		list.forEach(t -> jsonArray.put(serialize.apply(t)));
-
-		return jsonArray;
 	}
 
 	private String _getLanguageId(HttpServletRequest httpServletRequest) {
@@ -340,10 +326,6 @@ public class FriendlyURLServlet extends HttpServlet {
 
 	private JSONObject _serializeFriendlyURLEntryLocalization(
 		FriendlyURLEntryLocalization friendlyEntryLocalization) {
-
-		if (friendlyEntryLocalization == null) {
-			return null;
-		}
 
 		return JSONUtil.put(
 			"friendlyURLEntryId",

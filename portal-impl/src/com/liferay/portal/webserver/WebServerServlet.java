@@ -351,8 +351,7 @@ public class WebServerServlet extends HttpServlet {
 
 			String path = _getPath(httpServletRequest);
 
-			String[] pathArray = StringUtil.split(
-				_getPath(httpServletRequest), CharPool.SLASH);
+			String[] pathArray = StringUtil.split(path, CharPool.SLASH);
 
 			if (pathArray.length == 0) {
 				sendGroups(
@@ -394,6 +393,9 @@ public class WebServerServlet extends HttpServlet {
 
 							return;
 						}
+
+						_setCacheControlHeader(
+							httpServletRequest, httpServletResponse);
 
 						writeImage(
 							image, httpServletRequest, httpServletResponse);
@@ -503,9 +505,7 @@ public class WebServerServlet extends HttpServlet {
 		}
 	}
 
-	protected Image getDefaultImage(
-		HttpServletRequest httpServletRequest, long imageId) {
-
+	protected Image getDefaultImage(HttpServletRequest httpServletRequest) {
 		String path = GetterUtil.getString(httpServletRequest.getPathInfo());
 
 		if (path.startsWith("/account_logo") ||
@@ -574,7 +574,8 @@ public class WebServerServlet extends HttpServlet {
 						DLAppLocalServiceUtil.getFileEntryByUuidAndGroupId(
 							uuid, groupId);
 
-					_checkFileEntry(fileEntry, httpServletRequest);
+					_checkFileEntry(
+						ActionKeys.DOWNLOAD, fileEntry, httpServletRequest);
 
 					image = convertFileEntry(igSmallImage, fileEntry);
 				}
@@ -591,7 +592,7 @@ public class WebServerServlet extends HttpServlet {
 				_log.warn("Get a default image for " + imageId);
 			}
 
-			image = getDefaultImage(httpServletRequest, imageId);
+			image = getDefaultImage(httpServletRequest);
 		}
 
 		return image;
@@ -787,7 +788,7 @@ public class WebServerServlet extends HttpServlet {
 			}
 
 			if (modifiedDate == null) {
-				modifiedDate = PortalUtil.getUptime();
+				modifiedDate = PortalUtil.getUptimeDate();
 			}
 
 			// Round down and remove milliseconds
@@ -976,8 +977,8 @@ public class WebServerServlet extends HttpServlet {
 				String title = name;
 
 				sendFile(
-					httpServletRequest, httpServletResponse, user, groupId,
-					folderId, URLCodec.decodeURL(title));
+					httpServletRequest, httpServletResponse, groupId, folderId,
+					URLCodec.decodeURL(title));
 
 				return;
 			}
@@ -985,8 +986,8 @@ public class WebServerServlet extends HttpServlet {
 
 		try {
 			sendFile(
-				httpServletRequest, httpServletResponse, user, groupId,
-				folderId, "index.html");
+				httpServletRequest, httpServletResponse, groupId, folderId,
+				"index.html");
 
 			return;
 		}
@@ -997,8 +998,8 @@ public class WebServerServlet extends HttpServlet {
 
 			try {
 				sendFile(
-					httpServletRequest, httpServletResponse, user, groupId,
-					folderId, "index.htm");
+					httpServletRequest, httpServletResponse, groupId, folderId,
+					"index.htm");
 
 				return;
 			}
@@ -1045,14 +1046,14 @@ public class WebServerServlet extends HttpServlet {
 
 	protected void sendFile(
 			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, User user, long groupId,
+			HttpServletResponse httpServletResponse, long groupId,
 			long folderId, String title)
 		throws Exception {
 
 		FileEntry fileEntry = DLAppLocalServiceUtil.getFileEntry(
 			groupId, folderId, title);
 
-		_checkFileEntry(fileEntry, httpServletRequest);
+		_checkFileEntry(ActionKeys.DOWNLOAD, fileEntry, httpServletRequest);
 
 		httpServletResponse.setHeader(
 			HttpHeaders.CACHE_CONTROL,
@@ -1111,6 +1112,8 @@ public class WebServerServlet extends HttpServlet {
 
 		if ((ParamUtil.getInteger(httpServletRequest, "height") > 0) ||
 			(ParamUtil.getInteger(httpServletRequest, "width") > 0)) {
+
+			_setCacheControlHeader(fileEntry, httpServletResponse);
 
 			InputStream inputStream = fileVersion.getContentStream(true);
 
@@ -1463,13 +1466,9 @@ public class WebServerServlet extends HttpServlet {
 
 		String fileName = ParamUtil.getString(httpServletRequest, "fileName");
 
-		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
-		String uuid = ParamUtil.getString(httpServletRequest, "uuid");
-
 		String contentDispositionType = null;
 
-		if ((groupId > 0) && Validator.isNotNull(uuid) &&
-			ServletResponseUtil.isBrowserExecutableContentType(
+		if (ServletResponseUtil.isBrowserExecutableContentType(
 				contentType, fileName)) {
 
 			contentDispositionType = HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT;
@@ -1697,6 +1696,15 @@ public class WebServerServlet extends HttpServlet {
 			FileEntry fileEntry, HttpServletRequest httpServletRequest)
 		throws Exception {
 
+		_checkFileEntry(
+			_getActionId(httpServletRequest), fileEntry, httpServletRequest);
+	}
+
+	private void _checkFileEntry(
+			String actionId, FileEntry fileEntry,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
 		if (fileEntry == null) {
 			return;
 		}
@@ -1712,8 +1720,7 @@ public class WebServerServlet extends HttpServlet {
 
 		try {
 			fileEntryModelResourcePermission.check(
-				permissionChecker, fileEntry.getFileEntryId(),
-				_getActionId(httpServletRequest));
+				permissionChecker, fileEntry.getFileEntryId(), actionId);
 		}
 		catch (PortalException portalException) {
 			User user = permissionChecker.getUser();
@@ -1892,6 +1899,12 @@ public class WebServerServlet extends HttpServlet {
 	}
 
 	private String _getActionId(HttpServletRequest httpServletRequest) {
+		if ((ParamUtil.getInteger(httpServletRequest, "height") > 0) ||
+			(ParamUtil.getInteger(httpServletRequest, "width") > 0)) {
+
+			return ActionKeys.DOWNLOAD;
+		}
+
 		boolean audioPreview = ParamUtil.getBoolean(
 			httpServletRequest, "audioPreview");
 		boolean imagePreview = ParamUtil.getBoolean(
@@ -2205,6 +2218,40 @@ public class WebServerServlet extends HttpServlet {
 
 		messageBus.sendMessage(
 			DestinationNames.OBJECT_ENTRY_ATTACHMENT_DOWNLOAD, message);
+	}
+
+	private void _setCacheControlHeader(
+		FileEntry fileEntry, HttpServletResponse httpServletResponse) {
+
+		String cacheControl =
+			FileEntryHttpHeaderCustomizerUtil.getHttpHeaderValue(
+				fileEntry, HttpHeaders.CACHE_CONTROL,
+				HttpHeaders.CACHE_CONTROL_PRIVATE_VALUE);
+
+		if (cacheControl.startsWith(HttpHeaders.CACHE_CONTROL_PRIVATE_VALUE)) {
+			httpServletResponse.setHeader(
+				HttpHeaders.CACHE_CONTROL, cacheControl);
+		}
+	}
+
+	private void _setCacheControlHeader(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse)
+		throws PortalException {
+
+		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+		String uuid = ParamUtil.getString(httpServletRequest, "uuid");
+
+		if (Validator.isNull(uuid) || (groupId <= 0)) {
+			return;
+		}
+
+		FileEntry fileEntry =
+			DLAppLocalServiceUtil.fetchFileEntryByUuidAndGroupId(uuid, groupId);
+
+		if (fileEntry != null) {
+			_setCacheControlHeader(fileEntry, httpServletResponse);
+		}
 	}
 
 	private static final String _PATH_SEPARATOR_FILE_ENTRY =

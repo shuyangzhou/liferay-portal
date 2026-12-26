@@ -10,11 +10,7 @@ import com.liferay.layout.internal.importer.LayoutStructureItemImporterContext;
 import com.liferay.layout.util.structure.FormStepContainerStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -51,57 +47,14 @@ public class FormStepContainerLayoutStructureItemImporter
 			return formStepContainerStyledLayoutStructureItem;
 		}
 
-		if (definitionMap.get("cssClasses") instanceof List<?> cssClasses) {
-			formStepContainerStyledLayoutStructureItem.setCssClasses(
-				new HashSet<>((List<String>)cssClasses));
-		}
+		importCSS(definitionMap, formStepContainerStyledLayoutStructureItem);
 
-		Object customCSS = definitionMap.get("customCSS");
+		importFragmentStyle(
+			definitionMap, layoutStructureItemImporterContext,
+			formStepContainerStyledLayoutStructureItem);
 
-		if (customCSS != null) {
-			formStepContainerStyledLayoutStructureItem.setCustomCSS(
-				String.valueOf(customCSS));
-		}
-
-		if (definitionMap.get("customCSSViewports") instanceof
-				List<?> customCSSViewports) {
-
-			for (Map<String, Object> customCSSViewport :
-					(List<Map<String, Object>>)customCSSViewports) {
-
-				formStepContainerStyledLayoutStructureItem.setCustomCSSViewport(
-					(String)customCSSViewport.get("id"),
-					(String)customCSSViewport.get("customCSS"));
-			}
-		}
-
-		Map<String, Object> fragmentStyleMap =
-			(Map<String, Object>)definitionMap.get("fragmentStyle");
-
-		if (fragmentStyleMap != null) {
-			JSONObject jsonObject = JSONUtil.put(
-				"styles",
-				toStylesJSONObject(
-					layoutStructureItemImporterContext, fragmentStyleMap));
-
-			formStepContainerStyledLayoutStructureItem.updateItemConfig(
-				jsonObject);
-		}
-
-		if (definitionMap.get("fragmentViewports") instanceof
-				List<?> fragmentViewports) {
-
-			for (Map<String, Object> fragmentViewport :
-					(List<Map<String, Object>>)fragmentViewports) {
-
-				JSONObject jsonObject = JSONUtil.put(
-					(String)fragmentViewport.get("id"),
-					toFragmentViewportStylesJSONObject(fragmentViewport));
-
-				formStepContainerStyledLayoutStructureItem.updateItemConfig(
-					jsonObject);
-			}
-		}
+		importFragmentViewports(
+			definitionMap, formStepContainerStyledLayoutStructureItem);
 
 		return formStepContainerStyledLayoutStructureItem;
 	}

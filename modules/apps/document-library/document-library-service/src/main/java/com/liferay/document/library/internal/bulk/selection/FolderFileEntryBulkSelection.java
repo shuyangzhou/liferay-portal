@@ -35,8 +35,6 @@ public class FolderFileEntryBulkSelection
 
 		_assetEntryLocalService = assetEntryLocalService;
 		_dlAppService = dlAppService;
-		_folderId = folderId;
-		_repositoryId = repositoryId;
 	}
 
 	@Override
@@ -48,7 +46,7 @@ public class FolderFileEntryBulkSelection
 
 	@Override
 	public long getSize() throws PortalException {
-		return _dlAppService.getFileEntriesCount(_repositoryId, _folderId);
+		return _dlAppService.getFileEntriesCount(repositoryId, folderId);
 	}
 
 	@Override
@@ -74,7 +72,5 @@ public class FolderFileEntryBulkSelection
 
 	private final AssetEntryLocalService _assetEntryLocalService;
 	private final DLAppService _dlAppService;
-	private final long _folderId;
-	private final long _repositoryId;
 
 }

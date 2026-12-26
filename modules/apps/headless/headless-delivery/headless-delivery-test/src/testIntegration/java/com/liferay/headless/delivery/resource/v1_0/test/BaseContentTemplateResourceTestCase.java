@@ -109,6 +109,7 @@ public abstract class BaseContentTemplateResourceTestCase {
 			testGroup.getCompanyId());
 
 		irrelevantDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
@@ -120,6 +121,7 @@ public abstract class BaseContentTemplateResourceTestCase {
 			});
 		irrelevantDepotEntryGroup = irrelevantDepotEntry.getGroup();
 		testDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
@@ -2514,4 +2516,4 @@ public abstract class BaseContentTemplateResourceTestCase {
 		_contentTemplateResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1777243100
+// LIFERAY-REST-BUILDER-HASH:571019034

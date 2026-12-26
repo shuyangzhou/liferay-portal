@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.permission.CountryPermissionUtil;
@@ -29,8 +28,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -190,20 +187,6 @@ public class RegionsManagementToolbarDisplayContext
 	}
 
 	@Override
-	public PortletURL getPortletURL() {
-		try {
-			return PortletURLUtil.clone(currentURLObj, liferayPortletResponse);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-
-			return liferayPortletResponse.createRenderURL();
-		}
-	}
-
-	@Override
 	public Boolean isShowCreationMenu() {
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
@@ -222,12 +205,6 @@ public class RegionsManagementToolbarDisplayContext
 		}
 
 		return false;
-	}
-
-	@Override
-	protected String getNavigation() {
-		return ParamUtil.getString(
-			liferayPortletRequest, getNavigationParam(), "all");
 	}
 
 	@Override

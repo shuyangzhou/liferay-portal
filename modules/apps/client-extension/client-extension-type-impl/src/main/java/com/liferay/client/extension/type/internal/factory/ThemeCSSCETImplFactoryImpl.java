@@ -72,14 +72,6 @@ public class ThemeCSSCETImplFactoryImpl
 	public void validate(ThemeCSSCET newThemeCSSCET, ThemeCSSCET oldThemeCSSCET)
 		throws PortalException {
 
-		String baseURL = newThemeCSSCET.getBaseURL();
-
-		if (!Validator.isBlank(baseURL) && !Validator.isUrl(baseURL, true)) {
-			throw new ClientExtensionEntryTypeSettingsException(
-				"Invalid base URL: " + baseURL, "base-url-x-is-invalid",
-				baseURL);
-		}
-
 		String clayURL = newThemeCSSCET.getClayURL();
 
 		if (!Validator.isBlank(clayURL) && !Validator.isUrl(clayURL, true)) {

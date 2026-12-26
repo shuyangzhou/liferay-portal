@@ -16,7 +16,6 @@ import com.liferay.dispatch.model.DispatchLog;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.DispatchLogLocalService;
 import com.liferay.dispatch.service.DispatchTriggerLocalService;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -43,10 +42,6 @@ public class RecommendationConfigurationResourceImpl
 	@Override
 	public RecommendationConfiguration getRecommendationConfiguration()
 		throws Exception {
-
-		if (_recommendationConfiguration != null) {
-			return _recommendationConfiguration;
-		}
 
 		AnalyticsConfiguration analyticsConfiguration =
 			_analyticsSettingsManager.getAnalyticsConfiguration(
@@ -88,8 +83,8 @@ public class RecommendationConfigurationResourceImpl
 		throws Exception {
 
 		_analyticsCloudClient.updateAnalyticsDataSourceDetails(
-			_configurationProvider.getCompanyConfiguration(
-				AnalyticsConfiguration.class, contextCompany.getCompanyId()),
+			_analyticsSettingsManager.getAnalyticsConfiguration(
+				contextCompany.getCompanyId()),
 			_isEnabled(
 				recommendationConfiguration.
 					getContentRecommenderMostPopularItems()),
@@ -110,8 +105,6 @@ public class RecommendationConfigurationResourceImpl
 					recommendationConfiguration.
 						getContentRecommenderUserPersonalization())
 			).build());
-
-		_recommendationConfiguration = recommendationConfiguration;
 	}
 
 	@Activate
@@ -168,9 +161,6 @@ public class RecommendationConfigurationResourceImpl
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 	@Reference
-	private ConfigurationProvider _configurationProvider;
-
-	@Reference
 	private DispatchLogLocalService _dispatchLogLocalService;
 
 	@Reference
@@ -178,7 +168,5 @@ public class RecommendationConfigurationResourceImpl
 
 	@Reference
 	private Http _http;
-
-	private RecommendationConfiguration _recommendationConfiguration;
 
 }

@@ -11,6 +11,8 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.BaseWorkflowHandler;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandler;
@@ -36,6 +38,25 @@ public class CommerceTermEntryWorkflowHandler
 	@Override
 	public String getClassName() {
 		return CommerceTermEntry.class.getName();
+	}
+
+	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CommerceTermEntry commerceTermEntry =
+			_commerceTermEntryLocalService.fetchCommerceTermEntry(classPK);
+
+		if (commerceTermEntry == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		String label = commerceTermEntry.getLabel(
+			LocaleUtil.toLanguageId(locale), true);
+
+		if (Validator.isNull(label)) {
+			return commerceTermEntry.getName();
+		}
+
+		return label;
 	}
 
 	@Override

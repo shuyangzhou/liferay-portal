@@ -5,14 +5,12 @@
 
 package com.liferay.analytics.settings.rest.internal.resource.v1_0;
 
-import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.dto.v1_0.DataSourceLiferayAnalyticsURL;
 import com.liferay.analytics.settings.rest.dto.v1_0.DataSourceToken;
 import com.liferay.analytics.settings.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.DataSourceResource;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -38,8 +36,7 @@ public class DataSourceResourceImpl extends BaseDataSourceResourceImpl {
 	public void deleteDataSource() throws Exception {
 		try {
 			_analyticsCloudClient.disconnectAnalyticsDataSource(
-				_configurationProvider.getCompanyConfiguration(
-					AnalyticsConfiguration.class,
+				_analyticsSettingsManager.getAnalyticsConfiguration(
 					contextCompany.getCompanyId()),
 				_companyLocalService.getCompany(contextUser.getCompanyId()));
 		}
@@ -93,9 +90,6 @@ public class DataSourceResourceImpl extends BaseDataSourceResourceImpl {
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private Http _http;

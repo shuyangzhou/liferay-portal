@@ -104,10 +104,6 @@ public class FriendlyURLEntryImpl extends FriendlyURLEntryBaseImpl {
 		Map<String, String> languageIdToUrlTitleMap =
 			getLanguageIdToUrlTitleMap();
 
-		if (languageIdToUrlTitleMap.isEmpty()) {
-			return StringPool.BLANK;
-		}
-
 		Collection<String> urlTitles = languageIdToUrlTitleMap.values();
 
 		Iterator<String> iterator = urlTitles.iterator();

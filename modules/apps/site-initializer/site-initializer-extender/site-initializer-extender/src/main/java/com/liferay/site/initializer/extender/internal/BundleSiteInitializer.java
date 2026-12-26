@@ -2156,6 +2156,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			if (group == null) {
 				depotEntry = _depotEntryLocalService.addDepotEntry(
+					serviceContext.getUserId(),
 					SiteInitializerUtil.toMap(
 						jsonObject.getString("name_i18n")),
 					SiteInitializerUtil.toMap(
@@ -2893,7 +2894,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 				layout.getStyleBookEntryScopeERC(),
 				pageJSONObject.getString("faviconFileEntryERC"),
 				pageJSONObject.getString("faviconFileEntryScopeERC"),
-				layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+				layout.getMasterLayoutPageTemplateEntryERC(),
+				layout.getMasterLayoutPageTemplateEntryScopeERC(),
+				serviceContext);
 
 			_layoutLocalService.updateTypeSettings(
 				layout, unicodeProperties.toString());
@@ -5628,17 +5631,17 @@ public class BundleSiteInitializer implements SiteInitializer {
 		).put(
 			addLayoutPageTemplatesR,
 			_dependsOn(
-				addObjectDefinitionsR, addOrUpdateBlogPostingsR,
-				addCPDefinitionsR, addOrUpdateClientExtensionEntriesR,
-				addFragmentEntriesR, addOrUpdateJournalArticlesR,
-				addOrUpdateSXPBlueprintR)
+				addAssetListEntriesR, addObjectDefinitionsR,
+				addOrUpdateBlogPostingsR, addCPDefinitionsR,
+				addOrUpdateClientExtensionEntriesR, addFragmentEntriesR,
+				addOrUpdateJournalArticlesR, addOrUpdateSXPBlueprintR)
 		).put(
 			addLayoutUtilityPageEntriesR,
 			_dependsOn(
-				addObjectDefinitionsR, addOrUpdateBlogPostingsR,
-				addCPDefinitionsR, addOrUpdateClientExtensionEntriesR,
-				addFragmentEntriesR, addOrUpdateJournalArticlesR,
-				addOrUpdateSXPBlueprintR)
+				addAssetListEntriesR, addObjectDefinitionsR,
+				addOrUpdateBlogPostingsR, addCPDefinitionsR,
+				addOrUpdateClientExtensionEntriesR, addFragmentEntriesR,
+				addOrUpdateJournalArticlesR, addOrUpdateSXPBlueprintR)
 		).put(
 			addObjectDefinitionsR,
 			_dependsOn(
@@ -6407,10 +6410,11 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			if (layoutPageTemplateEntry != null) {
 				draftLayout =
-					_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+					_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 						draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
 						draftLayout.getLayoutId(),
-						layoutPageTemplateEntry.getExternalReferenceCode());
+						layoutPageTemplateEntry.getExternalReferenceCode(),
+						StringPool.BLANK);
 			}
 		}
 
@@ -6431,7 +6435,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 			"siteInitializerKey", getKey());
 
 		_groupLocalService.updateGroup(
-			group.getGroupId(), typeSettingsUnicodeProperties.toString());
+			group, typeSettingsUnicodeProperties.toString());
 	}
 
 	private void _updateLayoutSet(

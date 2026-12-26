@@ -1581,6 +1581,78 @@ public class KBArticleLocalServiceTest {
 			kbArticle.getParentResourcePrimKey());
 	}
 
+	@Test
+	public void testMoveKBArticleToParentKBFolderWithChildKBArticle()
+		throws Exception {
+
+		KBArticle kbArticle = _addKBArticle();
+
+		_kbArticleLocalService.addKBArticle(
+			null, _user.getUserId(), _kbArticleClassNameId,
+			kbArticle.getResourcePrimKey(), StringUtil.randomString(),
+			StringUtil.randomString(), StringUtil.randomString(),
+			StringUtil.randomString(), null, null, new Date(), null, null, null,
+			_serviceContext);
+
+		KBFolder kbFolder = _kbFolderLocalService.addKBFolder(
+			null, _user.getUserId(), _group.getGroupId(), _kbFolderClassNameId,
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			StringUtil.randomString(), StringUtil.randomString(),
+			_serviceContext);
+
+		_kbArticleLocalService.moveKBArticle(
+			_user.getUserId(), kbArticle.getResourcePrimKey(),
+			_kbFolderClassNameId, kbFolder.getKbFolderId(),
+			kbArticle.getPriority());
+
+		List<KBArticle> descendantKBArticles =
+			_kbArticleLocalService.getAllDescendantKBArticles(
+				kbArticle.getResourcePrimKey(), WorkflowConstants.STATUS_ANY,
+				null);
+
+		KBArticle childKBArticle = descendantKBArticles.get(0);
+
+		Assert.assertEquals(
+			kbFolder.getKbFolderId(), childKBArticle.getKbFolderId());
+	}
+
+	@Test
+	public void testMoveKBArticleToParentKBFolderWithSameURLTitle()
+		throws Exception {
+
+		KBFolder kbFolder = _kbFolderLocalService.addKBFolder(
+			null, _user.getUserId(), _group.getGroupId(), _kbFolderClassNameId,
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			StringUtil.randomString(), StringUtil.randomString(),
+			_serviceContext);
+
+		String title = StringUtil.randomString();
+
+		KBArticle kbArticle1 = _kbArticleLocalService.addKBArticle(
+			null, _user.getUserId(), _kbFolderClassNameId,
+			kbFolder.getKbFolderId(), title, null, StringUtil.randomString(),
+			StringUtil.randomString(), null, null, new Date(), null, null, null,
+			_serviceContext);
+		KBArticle kbArticle2 = _kbArticleLocalService.addKBArticle(
+			null, _user.getUserId(), _kbFolderClassNameId,
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, title, null,
+			StringUtil.randomString(), StringUtil.randomString(), null, null,
+			new Date(), null, null, null, _serviceContext);
+
+		Assert.assertEquals(kbArticle1.getUrlTitle(), kbArticle2.getUrlTitle());
+
+		_kbArticleLocalService.moveKBArticle(
+			_user.getUserId(), kbArticle2.getResourcePrimKey(),
+			_kbFolderClassNameId, kbFolder.getKbFolderId(),
+			kbArticle2.getPriority());
+
+		kbArticle2 = _kbArticleLocalService.getLatestKBArticle(
+			kbArticle2.getResourcePrimKey(), WorkflowConstants.STATUS_ANY);
+
+		Assert.assertEquals(
+			kbArticle1.getUrlTitle() + "-1", kbArticle2.getUrlTitle());
+	}
+
 	@FeatureFlag("LPD-11003")
 	@Test
 	public void testMoveKBArticleToTrashKBArticleWithLock()

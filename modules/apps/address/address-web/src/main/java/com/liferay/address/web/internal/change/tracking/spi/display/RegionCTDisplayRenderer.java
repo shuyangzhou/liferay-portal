@@ -9,7 +9,6 @@ import com.liferay.address.web.internal.constants.AddressPortletKeys;
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -65,11 +64,6 @@ public class RegionCTDisplayRenderer extends BaseCTDisplayRenderer<Region> {
 	}
 
 	@Override
-	public String getTypeName(Locale locale) {
-		return _language.get(locale, "region");
-	}
-
-	@Override
 	protected void buildDisplay(DisplayBuilder<Region> displayBuilder)
 		throws PortalException {
 
@@ -85,9 +79,6 @@ public class RegionCTDisplayRenderer extends BaseCTDisplayRenderer<Region> {
 			"active", region.isActive()
 		);
 	}
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private Portal _portal;

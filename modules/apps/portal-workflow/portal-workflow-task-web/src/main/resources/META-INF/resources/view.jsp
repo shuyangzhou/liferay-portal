@@ -140,15 +140,20 @@ else {
 					</c:choose>
 				</c:when>
 				<c:otherwise>
+
+					<%
+					String assetTitle = workflowTaskDisplayContext.getAssetTitle(workflowTask);
+					%>
+
 					<liferay-ui:search-container-column-text
 						cssClass="asset-title"
 						href="<%= rowURL %>"
 						name="asset-title"
 						truncate="<%= true %>"
 					>
-						<span class="lfr-portal-tooltip text-truncate-inline" title="<%= HtmlUtil.escape(workflowTaskDisplayContext.getAssetTitle(workflowTask)) %>">
+						<span class="lfr-portal-tooltip text-truncate-inline" title="<%= HtmlUtil.escape(assetTitle) %>">
 							<span class="text-truncate">
-								<%= HtmlUtil.escape(workflowTaskDisplayContext.getAssetTitle(workflowTask)) %>
+								<%= HtmlUtil.escape(assetTitle) %>
 							</span>
 						</span>
 					</liferay-ui:search-container-column-text>

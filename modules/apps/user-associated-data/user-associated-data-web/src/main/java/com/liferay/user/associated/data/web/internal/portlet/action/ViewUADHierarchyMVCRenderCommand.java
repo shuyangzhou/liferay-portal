@@ -5,6 +5,7 @@
 
 package com.liferay.user.associated.data.web.internal.portlet.action;
 
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -53,8 +54,8 @@ public class ViewUADHierarchyMVCRenderCommand implements MVCRenderCommand {
 			String applicationKey = ParamUtil.getString(
 				renderRequest, "applicationKey");
 
-			UADHierarchyDisplay uadHierarchyDisplay = _getUADHierarchyDisplay(
-				applicationKey);
+			UADHierarchyDisplay uadHierarchyDisplay =
+				_uadRegistry.getUADHierarchyDisplay(applicationKey);
 
 			renderRequest.setAttribute(
 				UADWebKeys.UAD_HIERARCHY_DISPLAY, uadHierarchyDisplay);
@@ -78,10 +79,6 @@ public class ViewUADHierarchyMVCRenderCommand implements MVCRenderCommand {
 		}
 
 		return "/view_uad_hierarchy.jsp";
-	}
-
-	private UADHierarchyDisplay _getUADHierarchyDisplay(String applicationKey) {
-		return _uadRegistry.getUADHierarchyDisplay(applicationKey);
 	}
 
 	private UADInfoPanelDisplay _getUADInfoPanelDisplay(
@@ -110,11 +107,11 @@ public class ViewUADHierarchyMVCRenderCommand implements MVCRenderCommand {
 		String scope = ParamUtil.getString(
 			renderRequest, "scope", UADConstants.SCOPE_PERSONAL_SITE);
 
+		User selectedUser = SelectedUserUtil.getSelectedUser(
+			_portal, renderRequest, _uadAnonymousUserProvider);
+
 		long[] groupIds = GroupUtil.getGroupIds(
-			_groupLocalService,
-			SelectedUserUtil.getSelectedUser(
-				_portal, renderRequest, _uadAnonymousUserProvider),
-			scope);
+			_groupLocalService, selectedUser, scope);
 
 		viewUADEntitiesDisplay.setGroupIds(groupIds);
 
@@ -131,9 +128,7 @@ public class ViewUADHierarchyMVCRenderCommand implements MVCRenderCommand {
 				PortletURLUtil.getCurrent(renderRequest, renderResponse),
 				groupIds, uadDisplay.getTypeKey(),
 				ParamUtil.getLong(renderRequest, "parentContainerId"),
-				SelectedUserUtil.getSelectedUser(
-					_portal, renderRequest, _uadAnonymousUserProvider),
-				uadHierarchyDisplay));
+				selectedUser, uadHierarchyDisplay));
 		viewUADEntitiesDisplay.setTypeKeys(uadHierarchyDisplay.getTypeKeys());
 
 		return viewUADEntitiesDisplay;

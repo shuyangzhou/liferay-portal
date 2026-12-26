@@ -42,11 +42,11 @@ public class ExportApplicationDataMVCActionCommand
 		String[] applicationKeys = StringUtil.split(
 			ParamUtil.getString(actionRequest, "applicationKeys"));
 
-		for (String applicationKey : applicationKeys) {
-			long selUserId = getSelectedUserId(actionRequest);
+		long selectedUserId = getSelectedUserId(actionRequest);
 
+		for (String applicationKey : applicationKeys) {
 			UADExporter.exportApplicationDataInBackground(
-				applicationKey, selUserId, themeDisplay.getScopeGroupId());
+				applicationKey, selectedUserId, themeDisplay.getScopeGroupId());
 		}
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");

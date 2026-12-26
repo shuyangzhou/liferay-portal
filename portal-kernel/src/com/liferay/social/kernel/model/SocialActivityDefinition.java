@@ -64,8 +64,7 @@ public class SocialActivityDefinition implements Serializable {
 		SocialActivityDefinition activityDefinition =
 			(SocialActivityDefinition)object;
 
-		if ((activityDefinition != null) &&
-			Objects.equals(
+		if (Objects.equals(
 				_activityCounterDefinitions,
 				activityDefinition._activityCounterDefinitions) &&
 			Objects.equals(

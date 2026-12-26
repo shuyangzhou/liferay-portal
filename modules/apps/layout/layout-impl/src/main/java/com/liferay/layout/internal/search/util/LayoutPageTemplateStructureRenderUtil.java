@@ -43,10 +43,6 @@ public class LayoutPageTemplateStructureRenderUtil {
 		LayoutPageTemplateStructure layoutPageTemplateStructure, Locale locale,
 		long segmentsExperienceId) {
 
-		if (fragmentRendererController == null) {
-			return StringPool.BLANK;
-		}
-
 		String data = layoutPageTemplateStructure.getData(segmentsExperienceId);
 
 		if (Validator.isNull(data)) {
@@ -80,7 +76,7 @@ public class LayoutPageTemplateStructureRenderUtil {
 					fragmentStyledLayoutStructureItem.getFragmentEntryLinkId());
 
 			if (fragmentEntryLink == null) {
-				return StringPool.BLANK;
+				continue;
 			}
 
 			DefaultFragmentRendererContext fragmentRendererContext =

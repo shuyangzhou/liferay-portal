@@ -61,6 +61,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.DigesterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -80,7 +81,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.awt.image.BufferedImage;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -123,8 +126,7 @@ public class WebServerServletTest {
 
 		Image image = ReflectionTestUtil.invoke(
 			_webServerServlet, "getDefaultImage",
-			new Class<?>[] {HttpServletRequest.class, long.class},
-			mockHttpServletRequest, 0L);
+			new Class<?>[] {HttpServletRequest.class}, mockHttpServletRequest);
 
 		Assert.assertEquals(ImageToolUtil.getDefaultOrganizationLogo(), image);
 	}
@@ -158,6 +160,7 @@ public class WebServerServletTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121103")
 	public void testGetImageWithoutDownloadPermission() throws Exception {
 		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), _group.getGroupId(),
@@ -185,6 +188,14 @@ public class WebServerServletTest {
 		mockHttpServletRequest.setParameter(
 			"groupId", String.valueOf(_group.getGroupId()));
 		mockHttpServletRequest.setParameter("uuid", fileEntry.getUuid());
+
+		Assert.assertNull(
+			ReflectionTestUtil.invoke(
+				_webServerServlet, "getImage",
+				new Class<?>[] {HttpServletRequest.class, boolean.class},
+				mockHttpServletRequest, false));
+
+		mockHttpServletRequest.setParameter("imagePreview", "1");
 
 		Assert.assertNull(
 			ReflectionTestUtil.invoke(
@@ -399,6 +410,7 @@ public class WebServerServletTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121103")
 	public void testSendFileWithoutDownloadPermission() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -432,6 +444,7 @@ public class WebServerServletTest {
 			new MockHttpServletRequest();
 
 		mockHttpServletRequest.setAttribute(WebKeys.USER, _user);
+		mockHttpServletRequest.setParameter("imagePreview", "1");
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
@@ -441,9 +454,9 @@ public class WebServerServletTest {
 				_webServerServlet, "sendFile",
 				new Class<?>[] {
 					HttpServletRequest.class, HttpServletResponse.class,
-					User.class, long.class, long.class, String.class
+					long.class, long.class, String.class
 				},
-				mockHttpServletRequest, mockHttpServletResponse, _user,
+				mockHttpServletRequest, mockHttpServletResponse,
 				_group.getGroupId(), folder.getFolderId(), title);
 
 			Assert.fail();
@@ -499,10 +512,30 @@ public class WebServerServletTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121103")
 	public void testService() throws Exception {
 		_testServiceGroupIdUUID("html", ContentTypes.TEXT_HTML);
 		_testServiceGroupIdUUID("html", ContentTypes.TEXT_PLAIN);
 		_testServiceGroupIdUUID("html", "video/mp4");
+		_testServiceImagePreview(
+			ImageToolUtil.getBytes(
+				new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png"),
+			ContentTypes.IMAGE_PNG, "png",
+			HashMapBuilder.put(
+				"imagePreview", "1"
+			).put(
+				"width", "1"
+			).build());
+		_testServiceImagePreview(
+			TestDataConstants.TEST_BYTE_ARRAY, ContentTypes.TEXT_PLAIN, "txt",
+			Collections.singletonMap("imagePreview", "1"));
+
+		String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" />";
+
+		_testServiceImagePreview(
+			svg.getBytes(), ContentTypes.IMAGE_SVG_XML, "svg",
+			Collections.singletonMap("imagePreview", "1"));
+
 		_testServicePortletFileEntry(ContentTypes.IMAGE_PNG);
 		_testServicePortletFileEntry(ContentTypes.TEXT_HTML);
 		_testServiceWithoutTrailingSlash("/documents");
@@ -510,6 +543,7 @@ public class WebServerServletTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119650")
 	public void testWriteImage() throws Exception {
 		Image image1 = ImageLocalServiceUtil.createImage(0);
 
@@ -518,11 +552,6 @@ public class WebServerServletTest {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
-
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
@@ -544,11 +573,6 @@ public class WebServerServletTest {
 
 		mockHttpServletRequest = new MockHttpServletRequest();
 
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
-
 		mockHttpServletResponse = new MockHttpServletResponse();
 
 		ReflectionTestUtil.invoke(
@@ -568,11 +592,6 @@ public class WebServerServletTest {
 		image3.setTextObj(TestDataConstants.TEST_BYTE_ARRAY);
 
 		mockHttpServletRequest = new MockHttpServletRequest();
-
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
 
 		mockHttpServletResponse = new MockHttpServletResponse();
 
@@ -596,10 +615,6 @@ public class WebServerServletTest {
 
 		mockHttpServletRequest.setParameter(
 			"fileName", RandomTestUtil.randomString() + ".html");
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
 
 		mockHttpServletResponse = new MockHttpServletResponse();
 
@@ -938,10 +953,10 @@ public class WebServerServletTest {
 		ReflectionTestUtil.invoke(
 			_webServerServlet, "sendFile",
 			new Class<?>[] {
-				HttpServletRequest.class, HttpServletResponse.class, User.class,
-				long.class, long.class, String.class
+				HttpServletRequest.class, HttpServletResponse.class, long.class,
+				long.class, String.class
 			},
-			mockHttpServletRequest, mockHttpServletResponse, user,
+			mockHttpServletRequest, mockHttpServletResponse,
 			_group.getGroupId(), folder.getFolderId(), title);
 
 		return mockHttpServletResponse;
@@ -1416,6 +1431,50 @@ public class WebServerServletTest {
 		_testService(
 			StringBundler.concat(
 				"/", fileEntry.getGroupId(), "/", fileEntry.getUuid()));
+	}
+
+	private void _testServiceImagePreview(
+			byte[] bytes, String contentType, String extension,
+			Map<String, String> parameters)
+		throws Exception {
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + StringPool.PERIOD + extension,
+			contentType, bytes, null, null, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setAttribute(WebKeys.USER, _user);
+		mockHttpServletRequest.setParameters(parameters);
+		mockHttpServletRequest.setRequestURI(
+			StringBundler.concat(
+				"/", fileEntry.getGroupId(), "/", fileEntry.getUuid()));
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_webServerServlet.service(
+			mockHttpServletRequest, mockHttpServletResponse);
+
+		Assert.assertArrayEquals(
+			bytes, mockHttpServletResponse.getContentAsByteArray());
+
+		_removeResourcePermission(
+			fileEntry.getFileEntryId(), RoleConstants.GUEST,
+			ActionKeys.DOWNLOAD);
+
+		mockHttpServletResponse = new MockHttpServletResponse();
+
+		_webServerServlet.service(
+			mockHttpServletRequest, mockHttpServletResponse);
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_NOT_FOUND,
+			mockHttpServletResponse.getStatus());
 	}
 
 	private void _testServicePortletFileEntry(String mimeType)

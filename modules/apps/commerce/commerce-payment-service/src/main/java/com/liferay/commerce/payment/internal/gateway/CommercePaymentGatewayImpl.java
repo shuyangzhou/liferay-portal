@@ -16,9 +16,7 @@ import com.liferay.commerce.payment.service.CommercePaymentEntryAuditLocalServic
 import com.liferay.commerce.payment.service.CommercePaymentEntryLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.dao.orm.ORMException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -30,10 +28,10 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
+import com.liferay.portal.kernel.util.ClassUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
-
-import jakarta.persistence.OptimisticLockException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -69,9 +67,21 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 			_commercePaymentEntryLocalService.fetchCommercePaymentEntry(
 				commercePaymentEntry.getCommercePaymentEntryId());
 
-		if (StringUtil.equals(
+		if (BigDecimalUtil.eq(
+				commercePaymentEntry.getAmount(),
+				authorizedCommercePaymentEntry.getAmount()) &&
+			StringUtil.equals(
+				commercePaymentEntry.getCallbackURL(),
+				authorizedCommercePaymentEntry.getCallbackURL()) &&
+			StringUtil.equals(
+				commercePaymentEntry.getCancelURL(),
+				authorizedCommercePaymentEntry.getCancelURL()) &&
+			StringUtil.equals(
 				commercePaymentEntry.getErrorMessages(),
 				authorizedCommercePaymentEntry.getErrorMessages()) &&
+			StringUtil.equals(
+				commercePaymentEntry.getNote(),
+				authorizedCommercePaymentEntry.getNote()) &&
 			StringUtil.equals(
 				commercePaymentEntry.getPayload(),
 				authorizedCommercePaymentEntry.getPayload()) &&
@@ -98,14 +108,14 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getExternalReferenceCode(),
 					commercePaymentEntry.getCommercePaymentEntryId(),
 					commercePaymentEntry.getCommerceChannelId(),
-					commercePaymentEntry.getAmount(),
-					commercePaymentEntry.getCallbackURL(),
-					commercePaymentEntry.getCancelURL(),
+					authorizedCommercePaymentEntry.getAmount(),
+					authorizedCommercePaymentEntry.getCallbackURL(),
+					authorizedCommercePaymentEntry.getCancelURL(),
 					commercePaymentEntry.getCurrencyCode(),
 					authorizedCommercePaymentEntry.getErrorMessages(),
 					commercePaymentEntry.getLanguageId(),
-					commercePaymentEntry.getNote(),
-					commercePaymentEntry.getPayload(),
+					authorizedCommercePaymentEntry.getNote(),
+					authorizedCommercePaymentEntry.getPayload(),
 					commercePaymentEntry.getPaymentIntegrationKey(),
 					commercePaymentEntry.getPaymentIntegrationType(),
 					authorizedCommercePaymentEntry.getPaymentStatus(),
@@ -115,7 +125,13 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getType());
 		}
 		catch (Exception exception) {
-			_logOptimisticLockException(exception);
+			if (!_isStaleStateException(exception)) {
+				throw exception;
+			}
+
+			if (_log.isDebugEnabled()) {
+				_log.debug("Ignore duplicate calls. See LPD-28950.", exception);
+			}
 		}
 
 		CommercePaymentEntryAuditConfiguration
@@ -173,7 +189,7 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 				cancelledCommercePaymentEntry.getErrorMessages(),
 				commercePaymentEntry.getLanguageId(),
 				commercePaymentEntry.getNote(),
-				commercePaymentEntry.getPayload(),
+				cancelledCommercePaymentEntry.getPayload(),
 				commercePaymentEntry.getPaymentIntegrationKey(),
 				commercePaymentEntry.getPaymentIntegrationType(),
 				cancelledCommercePaymentEntry.getPaymentStatus(),
@@ -229,9 +245,21 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 			_commercePaymentEntryLocalService.fetchCommercePaymentEntry(
 				commercePaymentEntry.getCommercePaymentEntryId());
 
-		if (StringUtil.equals(
+		if (BigDecimalUtil.eq(
+				commercePaymentEntry.getAmount(),
+				capturedCommercePaymentEntry.getAmount()) &&
+			StringUtil.equals(
+				commercePaymentEntry.getCallbackURL(),
+				capturedCommercePaymentEntry.getCallbackURL()) &&
+			StringUtil.equals(
+				commercePaymentEntry.getCancelURL(),
+				capturedCommercePaymentEntry.getCancelURL()) &&
+			StringUtil.equals(
 				commercePaymentEntry.getErrorMessages(),
 				capturedCommercePaymentEntry.getErrorMessages()) &&
+			StringUtil.equals(
+				commercePaymentEntry.getNote(),
+				capturedCommercePaymentEntry.getNote()) &&
 			StringUtil.equals(
 				commercePaymentEntry.getPayload(),
 				capturedCommercePaymentEntry.getPayload()) &&
@@ -258,13 +286,13 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getExternalReferenceCode(),
 					commercePaymentEntry.getCommercePaymentEntryId(),
 					commercePaymentEntry.getCommerceChannelId(),
-					commercePaymentEntry.getAmount(),
-					commercePaymentEntry.getCallbackURL(),
-					commercePaymentEntry.getCancelURL(),
+					capturedCommercePaymentEntry.getAmount(),
+					capturedCommercePaymentEntry.getCallbackURL(),
+					capturedCommercePaymentEntry.getCancelURL(),
 					commercePaymentEntry.getCurrencyCode(),
 					capturedCommercePaymentEntry.getErrorMessages(),
 					commercePaymentEntry.getLanguageId(),
-					commercePaymentEntry.getNote(),
+					capturedCommercePaymentEntry.getNote(),
 					capturedCommercePaymentEntry.getPayload(),
 					commercePaymentEntry.getPaymentIntegrationKey(),
 					commercePaymentEntry.getPaymentIntegrationType(),
@@ -275,7 +303,13 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getType());
 		}
 		catch (Exception exception) {
-			_logOptimisticLockException(exception);
+			if (!_isStaleStateException(exception)) {
+				throw exception;
+			}
+
+			if (_log.isDebugEnabled()) {
+				_log.debug("Ignore duplicate calls. See LPD-28950.", exception);
+			}
 		}
 
 		CommercePaymentEntryAuditConfiguration
@@ -343,7 +377,7 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 				refundedCommercePaymentEntry.getErrorMessages(),
 				commercePaymentEntry.getLanguageId(),
 				commercePaymentEntry.getNote(),
-				commercePaymentEntry.getPayload(),
+				refundedCommercePaymentEntry.getPayload(),
 				commercePaymentEntry.getPaymentIntegrationKey(),
 				commercePaymentEntry.getPaymentIntegrationType(),
 				refundedCommercePaymentEntry.getPaymentStatus(),
@@ -428,26 +462,19 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 		return user;
 	}
 
-	private void _logOptimisticLockException(Exception exception) {
-		if (!(exception.getCause() instanceof SystemException)) {
-			return;
+	private boolean _isStaleStateException(Throwable throwable) {
+		while (throwable != null) {
+			if (ClassUtil.isSubclass(
+					throwable.getClass(),
+					"org.hibernate.StaleStateException")) {
+
+				return true;
+			}
+
+			throwable = throwable.getCause();
 		}
 
-		Throwable throwable = exception.getCause();
-
-		if (!(throwable instanceof ORMException)) {
-			return;
-		}
-
-		throwable = throwable.getCause();
-
-		if (!(throwable instanceof OptimisticLockException) ||
-			!_log.isDebugEnabled()) {
-
-			return;
-		}
-
-		_log.debug("Ignore duplicate calls. See LPD-28950.", exception);
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

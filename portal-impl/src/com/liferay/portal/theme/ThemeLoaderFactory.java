@@ -26,8 +26,6 @@ public class ThemeLoaderFactory {
 
 		ServletContextPool.remove(servletContextName);
 
-		themeLoader.destroy();
-
 		return true;
 	}
 
@@ -57,14 +55,6 @@ public class ThemeLoaderFactory {
 			servletContextName, servletContext, xmls);
 
 		_themeLoaders.put(servletContextName, themeLoader);
-	}
-
-	public static void loadThemes() {
-		for (Map.Entry<String, ThemeLoader> entry : _themeLoaders.entrySet()) {
-			ThemeLoader themeLoader = entry.getValue();
-
-			themeLoader.loadThemes();
-		}
 	}
 
 	private static final Map<String, ThemeLoader> _themeLoaders =

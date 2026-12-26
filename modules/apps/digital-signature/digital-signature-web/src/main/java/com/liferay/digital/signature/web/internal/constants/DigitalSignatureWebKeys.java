@@ -31,9 +31,6 @@ public class DigitalSignatureWebKeys {
 	public static final String DIGITAL_SIGNATURE_FILE_ENTRIES =
 		"DIGITAL_SIGNATURE_FILE_ENTRIES";
 
-	public static final String DIGITAL_SIGNATURE_FILE_ENTRY_ID =
-		"DIGITAL_SIGNATURE_FILE_ENTRY_ID";
-
 	public static final String DIGITAL_SIGNATURE_INTEGRATION_KEY =
 		"DIGITAL_SIGNATURE_INTEGRATION_KEY";
 

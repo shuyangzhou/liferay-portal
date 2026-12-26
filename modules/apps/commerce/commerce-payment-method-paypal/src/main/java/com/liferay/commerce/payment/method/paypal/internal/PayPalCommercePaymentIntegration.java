@@ -28,6 +28,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -48,7 +49,6 @@ import com.paypal.core.PayPalEnvironment;
 import com.paypal.core.PayPalHttpClient;
 import com.paypal.http.HttpRequest;
 import com.paypal.http.HttpResponse;
-import com.paypal.http.exceptions.HttpException;
 import com.paypal.orders.AddressPortable;
 import com.paypal.orders.AmountBreakdown;
 import com.paypal.orders.AmountWithBreakdown;
@@ -157,8 +157,7 @@ public class PayPalCommercePaymentIntegration
 			_log.error(ioException);
 
 			commercePaymentEntry.setErrorMessages(
-				_getErrorMessages(
-					new JSONObject(ioException), StringPool.BLANK));
+				_getErrorMessages(ioException, StringPool.BLANK));
 		}
 
 		return commercePaymentEntry;
@@ -636,11 +635,13 @@ public class PayPalCommercePaymentIntegration
 	}
 
 	private String _getErrorMessages(IOException ioException, String prefix) {
-		HttpException httpException = (HttpException)ioException;
+		String message = ioException.getMessage();
 
-		JSONObject jsonObject = new JSONObject(httpException.getMessage());
+		if (JSONUtil.isJSONObject(message)) {
+			return _getErrorMessages(new JSONObject(message), prefix);
+		}
 
-		return _getErrorMessages(jsonObject, prefix);
+		return message;
 	}
 
 	private String _getErrorMessages(JSONObject jsonObject, String prefix) {

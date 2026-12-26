@@ -171,8 +171,7 @@
 																			],
 																			"fragmentStyle": {
 																				"fontSize": "24px",
-																				"fontWeight": "600",
-																				"lineHeight": "20px"
+																				"fontWeight": "600"
 																			},
 																			"indexed": true
 																		},

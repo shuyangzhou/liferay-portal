@@ -429,24 +429,7 @@ public class DocumentImpl implements Document {
 	public void addLocalizedKeyword(
 		String name, Map<Locale, String> values, boolean lowerCase) {
 
-		if ((values == null) || values.isEmpty()) {
-			return;
-		}
-
-		if (lowerCase) {
-			Map<Locale, String> lowerCaseValues = new HashMap<>();
-
-			for (Map.Entry<Locale, String> entry : values.entrySet()) {
-				String value = GetterUtil.getString(entry.getValue());
-
-				lowerCaseValues.put(
-					entry.getKey(), StringUtil.toLowerCase(value));
-			}
-
-			values = lowerCaseValues;
-		}
-
-		createField(name, values);
+		addLocalizedKeyword(name, values, lowerCase, false);
 	}
 
 	@Override

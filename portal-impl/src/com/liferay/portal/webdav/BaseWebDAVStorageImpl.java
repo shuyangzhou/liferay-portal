@@ -6,9 +6,6 @@
 package com.liferay.portal.webdav;
 
 import com.liferay.portal.kernel.lock.Lock;
-import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
-import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.webdav.Resource;
 import com.liferay.portal.kernel.webdav.Status;
 import com.liferay.portal.kernel.webdav.WebDAVException;
@@ -135,16 +132,6 @@ public abstract class BaseWebDAVStorageImpl implements WebDAVStorage {
 		throws WebDAVException {
 
 		return false;
-	}
-
-	protected long getPlid(long groupId) {
-		return LayoutLocalServiceUtil.getDefaultPlid(groupId);
-	}
-
-	protected boolean isAddGroupPermissions(long groupId) throws Exception {
-		Group group = GroupLocalServiceUtil.getGroup(groupId);
-
-		return !group.isUser();
 	}
 
 	private String _rootPath;

@@ -35,7 +35,6 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.UserService;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -103,8 +102,6 @@ public class CommerceAccountDisplayContext {
 			_commerceShippingOptionAccountEntryRelService.
 				fetchCommerceShippingOptionAccountEntryRel(
 					accountEntryId, commerceChannelId);
-
-		_type = ParamUtil.getInteger(httpServletRequest, "type");
 	}
 
 	public CommerceChannelAccountEntryRel fetchCommerceChannelAccountEntryRel()
@@ -258,32 +255,9 @@ public class CommerceAccountDisplayContext {
 	public List<CommerceChannel> getFilteredCommerceChannels()
 		throws PortalException {
 
-		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
-			fetchCommerceChannelAccountEntryRel();
-
-		List<Long> commerceChannelIds = TransformUtil.transform(
-			_commerceChannelAccountEntryRelService.
-				getCommerceChannelAccountEntryRels(
-					_accountEntry.getAccountEntryId(), _type, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, null),
-			commerceChannel -> {
-				if ((commerceChannelAccountEntryRel == null) ||
-					(commerceChannel.getCommerceChannelId() !=
-						commerceChannelAccountEntryRel.
-							getCommerceChannelId())) {
-
-					return commerceChannel.getCommerceChannelId();
-				}
-
-				return null;
-			});
-
-		return ListUtil.filter(
-			_commerceChannelService.getEligibleCommerceChannels(
-				_accountEntry.getAccountEntryId(), null, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS),
-			commerceChannel -> !commerceChannelIds.contains(
-				commerceChannel.getCommerceChannelId()));
+		return _commerceChannelService.getEligibleCommerceChannels(
+			_accountEntry.getAccountEntryId(), null, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS);
 	}
 
 	public String getModalTitle() {
@@ -377,7 +351,6 @@ public class CommerceAccountDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
 	private final Portal _portal;
-	private final int _type;
 	private final UserService _userService;
 
 }

@@ -118,6 +118,14 @@
 		"gtins": {
 			"type": "keyword"
 		},
+		"logType": {
+			"fields": {
+				"raw": {
+					"type": "keyword"
+				}
+			},
+			"type": "text"
+		},
 		"optionsNames": {
 			"type": "keyword"
 		},
@@ -135,6 +143,14 @@
 		},
 		"orderTypeId": {
 			"type": "keyword"
+		},
+		"paymentIntegrationKey": {
+			"fields": {
+				"raw": {
+					"type": "keyword"
+				}
+			},
+			"type": "text"
 		},
 		"paymentStatus": {
 			"type": "integer"

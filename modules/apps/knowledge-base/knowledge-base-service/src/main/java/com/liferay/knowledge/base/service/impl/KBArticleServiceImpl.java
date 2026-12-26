@@ -779,7 +779,7 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 			new KBArticleSiblingNavigationHelper(kbArticlePersistence);
 
 		return kbArticleSiblingNavigationHelper.getPreviousAndNextKBArticles(
-			kbArticleId);
+			kbArticle);
 	}
 
 	@Override
@@ -980,6 +980,20 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 		_adminPortletResourcePermission.check(
 			getPermissionChecker(), groupId,
 			KBActionKeys.UPDATE_KB_ARTICLES_PRIORITIES);
+
+		for (KBArticle kbArticle :
+				kbArticleLocalService.getKBArticles(
+					ArrayUtil.toLongArray(
+						resourcePrimKeyToPriorityMap.keySet()),
+					WorkflowConstants.STATUS_ANY, null)) {
+
+			if (kbArticle.getGroupId() == groupId) {
+				continue;
+			}
+
+			_kbArticleModelResourcePermission.check(
+				getPermissionChecker(), kbArticle, KBActionKeys.UPDATE);
+		}
 
 		kbArticleLocalService.updateKBArticlesPriorities(
 			resourcePrimKeyToPriorityMap);

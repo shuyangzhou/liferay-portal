@@ -67,9 +67,7 @@ public class PanelAppContentHelper {
 		String content = LayoutTemplateLocalServiceUtil.getContent(
 			layoutTemplateId, true, theme.getThemeId());
 
-		if (Validator.isNotNull(velocityTemplateId) &&
-			Validator.isNotNull(content)) {
-
+		if (Validator.isNotNull(content)) {
 			HttpServletRequest httpServletRequest =
 				getOriginalHttpServletRequest(_httpServletRequest);
 

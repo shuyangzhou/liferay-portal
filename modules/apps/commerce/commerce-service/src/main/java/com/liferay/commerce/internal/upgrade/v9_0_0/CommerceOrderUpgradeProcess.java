@@ -34,21 +34,23 @@ public class CommerceOrderUpgradeProcess extends UpgradeProcess {
 
 		List<Integer> commerceShipmentStatuses = new ArrayList<>();
 
-		PreparedStatement preparedStatement = connection.prepareStatement(
-			StringBundler.concat(
-				"select distinct CommerceShipment.status from ",
-				"CommerceShipment left join CommerceShipmentItem on ",
-				"CommerceShipmentItem.commerceShipmentId = ",
-				"CommerceShipment.commerceShipmentId inner join ",
-				"CommerceOrderItem on CommerceOrderItem.commerceOrderItemId = ",
-				"CommerceShipmentItem.commerceOrderItemId where ",
-				"CommerceOrderItem.commerceOrderId = ?"));
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				StringBundler.concat(
+					"select distinct CommerceShipment.status from ",
+					"CommerceShipment left join CommerceShipmentItem on ",
+					"CommerceShipmentItem.commerceShipmentId = ",
+					"CommerceShipment.commerceShipmentId inner join ",
+					"CommerceOrderItem on ",
+					"CommerceOrderItem.commerceOrderItemId = ",
+					"CommerceShipmentItem.commerceOrderItemId where ",
+					"CommerceOrderItem.commerceOrderId = ?"))) {
 
-		preparedStatement.setLong(1, commerceOrderId);
+			preparedStatement.setLong(1, commerceOrderId);
 
-		try (ResultSet resultSet = preparedStatement.executeQuery()) {
-			while (resultSet.next()) {
-				commerceShipmentStatuses.add(resultSet.getInt("status"));
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					commerceShipmentStatuses.add(resultSet.getInt("status"));
+				}
 			}
 		}
 
@@ -59,21 +61,22 @@ public class CommerceOrderUpgradeProcess extends UpgradeProcess {
 			Connection connection, long commerceOrderId)
 		throws Exception {
 
-		PreparedStatement preparedStatement = connection.prepareStatement(
-			"select shippedQuantity, quantity from CommerceOrderItem where " +
-				"commerceOrderId = ?");
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select quantity, shippable, shippedQuantity from " +
+					"CommerceOrderItem where commerceOrderId = ?")) {
 
-		preparedStatement.setLong(1, commerceOrderId);
+			preparedStatement.setLong(1, commerceOrderId);
 
-		try (ResultSet resultSet = preparedStatement.executeQuery()) {
-			while (resultSet.next()) {
-				int quantity = resultSet.getInt("shippedQuantity");
-				int shippedQuantity = resultSet.getInt("quantity");
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					int quantity = resultSet.getInt("quantity");
+					int shippedQuantity = resultSet.getInt("shippedQuantity");
 
-				if ((shippedQuantity < quantity) &&
-					_isShippable(connection, commerceOrderId)) {
+					if (resultSet.getBoolean("shippable") &&
+						(shippedQuantity < quantity)) {
 
-					return false;
+						return false;
+					}
 				}
 			}
 		}
@@ -84,16 +87,17 @@ public class CommerceOrderUpgradeProcess extends UpgradeProcess {
 	private boolean _isShippable(Connection connection, long commerceOrderId)
 		throws Exception {
 
-		PreparedStatement preparedStatement = connection.prepareStatement(
-			"select distinct shippable from CommerceOrderItem where " +
-				"commerceOrderId = ?");
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select distinct shippable from CommerceOrderItem where " +
+					"commerceOrderId = ?")) {
 
-		preparedStatement.setLong(1, commerceOrderId);
+			preparedStatement.setLong(1, commerceOrderId);
 
-		try (ResultSet resultSet = preparedStatement.executeQuery()) {
-			while (resultSet.next()) {
-				if (resultSet.getBoolean("shippable")) {
-					return true;
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					if (resultSet.getBoolean("shippable")) {
+						return true;
+					}
 				}
 			}
 		}

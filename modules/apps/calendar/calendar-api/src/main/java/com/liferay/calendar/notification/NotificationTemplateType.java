@@ -17,23 +17,10 @@ public enum NotificationTemplateType {
 	MOVED_TO_TRASH("moved-to-trash"), REMINDER("reminder"), UPDATE("update");
 
 	public static NotificationTemplateType parse(String value) {
-		if (Objects.equals(DECLINE.getValue(), value)) {
-			return DECLINE;
-		}
-		else if (Objects.equals(INVITE.getValue(), value)) {
-			return INVITE;
-		}
-		else if (Objects.equals(INSTANCE_DELETED.getValue(), value)) {
-			return INSTANCE_DELETED;
-		}
-		else if (Objects.equals(MOVED_TO_TRASH.getValue(), value)) {
-			return MOVED_TO_TRASH;
-		}
-		else if (Objects.equals(REMINDER.getValue(), value)) {
-			return REMINDER;
-		}
-		else if (Objects.equals(UPDATE.getValue(), value)) {
-			return UPDATE;
+		for (NotificationTemplateType notificationTemplateType : values()) {
+			if (Objects.equals(notificationTemplateType.getValue(), value)) {
+				return notificationTemplateType;
+			}
 		}
 
 		throw new IllegalArgumentException("Invalid value " + value);

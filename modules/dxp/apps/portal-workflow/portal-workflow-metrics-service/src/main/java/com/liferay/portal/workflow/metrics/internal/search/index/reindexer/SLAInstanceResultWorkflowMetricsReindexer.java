@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.search.IndexWriterHelperUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
@@ -18,12 +17,11 @@ import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexResponse;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
-import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.hits.SearchHit;
-import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
+import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.search.spi.reindexer.IndexReindexer;
 import com.liferay.portal.workflow.metrics.internal.background.task.WorkflowMetricsSLAProcessBackgroundTaskHelper;
 import com.liferay.portal.workflow.metrics.internal.search.index.SLAInstanceResultWorkflowMetricsIndexer;
@@ -102,39 +100,30 @@ public class SLAInstanceResultWorkflowMetricsReindexer
 
 		searchSearchRequest.setQuery(booleanQuery);
 
-		searchSearchRequest.setSize(10000);
+		WorkflowMetricsIndexUtil.search(
+			_searchEngineAdapter,
+			searchHits -> {
+				BulkDocumentRequest bulkDocumentRequest =
+					new BulkDocumentRequest();
 
-		SearchSearchResponse searchSearchResponse =
-			_searchEngineAdapter.execute(searchSearchRequest);
+				for (SearchHit searchHit : searchHits.getSearchHits()) {
+					Document document = searchHit.getDocument();
 
-		SearchHits searchHits = searchSearchResponse.getSearchHits();
+					bulkDocumentRequest.addBulkableDocumentRequest(
+						new IndexDocumentRequest(
+							_slaInstanceResultWorkflowMetricsIndexer.
+								getIndexName(companyId),
+							_slaInstanceResultWorkflowMetricsIndexer.
+								createDefaultDocument(
+									companyId, document.getLong("processId"))));
+				}
 
-		if (searchHits.getTotalHits() == 0) {
-			return;
-		}
+				bulkDocumentRequest.setRefresh(
+					IndexWriterHelperUtil.isIndexCommitImmediately());
 
-		BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
-
-		for (SearchHit searchHit : searchHits.getSearchHits()) {
-			Document document = searchHit.getDocument();
-
-			bulkDocumentRequest.addBulkableDocumentRequest(
-				new IndexDocumentRequest(
-					_slaInstanceResultWorkflowMetricsIndexer.getIndexName(
-						companyId),
-					_slaInstanceResultWorkflowMetricsIndexer.
-						createDefaultDocument(
-							companyId, document.getLong("processId"))));
-		}
-
-		if (ListUtil.isNotEmpty(
-				bulkDocumentRequest.getBulkableDocumentRequests())) {
-
-			bulkDocumentRequest.setRefresh(
-				IndexWriterHelperUtil.isIndexCommitImmediately());
-
-			_searchEngineAdapter.execute(bulkDocumentRequest);
-		}
+				_searchEngineAdapter.execute(bulkDocumentRequest);
+			},
+			searchSearchRequest, _sorts);
 	}
 
 	private boolean _hasIndex(String indexName) {
@@ -164,5 +153,8 @@ public class SLAInstanceResultWorkflowMetricsReindexer
 	@Reference
 	private SLAInstanceResultWorkflowMetricsIndexer
 		_slaInstanceResultWorkflowMetricsIndexer;
+
+	@Reference
+	private Sorts _sorts;
 
 }

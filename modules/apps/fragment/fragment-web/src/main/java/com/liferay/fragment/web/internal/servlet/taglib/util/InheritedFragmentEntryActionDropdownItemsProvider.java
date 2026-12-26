@@ -46,12 +46,17 @@ public class InheritedFragmentEntryActionDropdownItemsProvider {
 
 	public List<DropdownItem> getActionDropdownItems() throws Exception {
 		return DropdownItemListBuilder.add(
-			() -> FragmentPermission.contains(
-				_themeDisplay.getPermissionChecker(),
-				_themeDisplay.getScopeGroupId(),
-				FragmentActionKeys.MANAGE_FRAGMENT_ENTRIES),
+			() ->
+				FragmentPermission.contains(
+					_themeDisplay.getPermissionChecker(),
+					_themeDisplay.getScopeGroupId(),
+					FragmentActionKeys.MANAGE_FRAGMENT_ENTRIES) &&
+				!_fragmentEntry.isMarketplace(),
 			_getCopyToFragmentEntryActionUnsafeConsumer()
 		).add(
+			() ->
+				!_fragmentEntry.isTypeReact() &&
+				!_fragmentEntry.isMarketplace(),
 			_getExportFragmentEntryActionUnsafeConsumer()
 		).build();
 	}

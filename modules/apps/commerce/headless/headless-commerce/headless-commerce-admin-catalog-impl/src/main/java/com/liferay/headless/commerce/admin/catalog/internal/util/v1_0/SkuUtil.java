@@ -290,7 +290,8 @@ public class SkuUtil {
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			_isNeverExpire(sku.getExpirationDate(), sku.getNeverExpire()),
+			GetterUtil.get(
+				sku.getNeverExpire(), sku.getExpirationDate() == null),
 			overrideSubscriptionInfo, subscriptionEnable, subscriptionLength,
 			subscriptionTypeValue, subscriptionTypeSettingsUnicodeProperties,
 			subscriptionMaxSubscriptionCycles, deliverySubscriptionEnable,
@@ -552,22 +553,6 @@ public class SkuUtil {
 			GetterUtil.get(
 				skuOption.getOptionSkuContributor(),
 				cpOption.isSkuContributor()));
-	}
-
-	private static boolean _isNeverExpire(
-		Date expirationDate, Boolean neverExpire) {
-
-		if (neverExpire != null) {
-			return neverExpire;
-		}
-
-		if (LazyReferencingThreadLocal.isEnabled() &&
-			(expirationDate == null)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private static void _updateCommercePriceEntry(

@@ -874,9 +874,6 @@ public abstract class BaseIndexer<T> implements Indexer<T> {
 				value = GetterUtil.getString(serializable);
 			}
 		}
-		else {
-			value = GetterUtil.getString(serializable);
-		}
 
 		if (Validator.isNotNull(value) &&
 			(searchContext.getFacet(field) != null)) {
@@ -892,16 +889,11 @@ public abstract class BaseIndexer<T> implements Indexer<T> {
 			return null;
 		}
 
-		Query query = null;
-
 		if (searchContext.isAndSearch()) {
-			query = searchQuery.addRequiredTerm(field, value, like);
-		}
-		else {
-			query = searchQuery.addTerm(field, value, like);
+			return searchQuery.addRequiredTerm(field, value, like);
 		}
 
-		return query;
+		return searchQuery.addTerm(field, value, like);
 	}
 
 	protected void addSearchUserId(

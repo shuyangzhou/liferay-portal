@@ -83,21 +83,9 @@ public abstract class BaseUADMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 
-		if (Validator.isNull(mvcRenderCommandName)) {
-			return;
-		}
-
-		LiferayPortletURL liferayPortletURL = PortletURLFactoryUtil.create(
-			actionRequest, UserAssociatedDataPortletKeys.USER_ASSOCIATED_DATA,
-			PortletRequest.RENDER_PHASE);
-
-		liferayPortletURL.setParameter(
-			"p_u_i_d", String.valueOf(selectedUserId));
-		liferayPortletURL.setParameter(
-			"mvcRenderCommandName", mvcRenderCommandName);
-
-		sendRedirect(
-			actionRequest, actionResponse, liferayPortletURL.toString());
+		_sendRedirect(
+			actionRequest, actionResponse, mvcRenderCommandName,
+			selectedUserId);
 	}
 
 	protected void doReviewableRedirect(
@@ -127,21 +115,9 @@ public abstract class BaseUADMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 
-		if (Validator.isNull(mvcRenderCommandName)) {
-			return;
-		}
-
-		LiferayPortletURL liferayPortletURL = PortletURLFactoryUtil.create(
-			actionRequest, UserAssociatedDataPortletKeys.USER_ASSOCIATED_DATA,
-			PortletRequest.RENDER_PHASE);
-
-		liferayPortletURL.setParameter(
-			"p_u_i_d", String.valueOf(selectedUserId));
-		liferayPortletURL.setParameter(
-			"mvcRenderCommandName", mvcRenderCommandName);
-
-		sendRedirect(
-			actionRequest, actionResponse, liferayPortletURL.toString());
+		_sendRedirect(
+			actionRequest, actionResponse, mvcRenderCommandName,
+			selectedUserId);
 	}
 
 	protected String[] getApplicationKeys(ActionRequest actionRequest) {
@@ -268,6 +244,28 @@ public abstract class BaseUADMVCActionCommand extends BaseMVCActionCommand {
 
 		return ParamUtil.getString(
 			actionRequest, "uadRegistryKey__" + entityType);
+	}
+
+	private void _sendRedirect(
+			ActionRequest actionRequest, ActionResponse actionResponse,
+			String mvcRenderCommandName, long selectedUserId)
+		throws Exception {
+
+		if (Validator.isNull(mvcRenderCommandName)) {
+			return;
+		}
+
+		LiferayPortletURL liferayPortletURL = PortletURLFactoryUtil.create(
+			actionRequest, UserAssociatedDataPortletKeys.USER_ASSOCIATED_DATA,
+			PortletRequest.RENDER_PHASE);
+
+		liferayPortletURL.setParameter(
+			"p_u_i_d", String.valueOf(selectedUserId));
+		liferayPortletURL.setParameter(
+			"mvcRenderCommandName", mvcRenderCommandName);
+
+		sendRedirect(
+			actionRequest, actionResponse, liferayPortletURL.toString());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -30,8 +30,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -109,29 +107,7 @@ public class ContainerLayoutStructureItemImporter
 					contentVisibility));
 		}
 
-		if (definitionMap.get("cssClasses") instanceof List<?> cssClasses) {
-			containerStyledLayoutStructureItem.setCssClasses(
-				new HashSet<>((List<String>)cssClasses));
-		}
-
-		Object customCSS = definitionMap.get("customCSS");
-
-		if (customCSS != null) {
-			containerStyledLayoutStructureItem.setCustomCSS(
-				String.valueOf(customCSS));
-		}
-
-		if (definitionMap.get("customCSSViewports") instanceof
-				List<?> customCSSViewports) {
-
-			for (Map<String, Object> customCSSViewport :
-					(List<Map<String, Object>>)customCSSViewports) {
-
-				containerStyledLayoutStructureItem.setCustomCSSViewport(
-					(String)customCSSViewport.get("id"),
-					(String)customCSSViewport.get("customCSS"));
-			}
-		}
+		importCSS(definitionMap, containerStyledLayoutStructureItem);
 
 		Map<String, Object> containerHtmlProperties =
 			(Map<String, Object>)definitionMap.get("htmlProperties");
@@ -349,31 +325,12 @@ public class ContainerLayoutStructureItemImporter
 			containerStyledLayoutStructureItem.setLinkJSONObject(jsonObject);
 		}
 
-		Map<String, Object> fragmentStyleMap =
-			(Map<String, Object>)definitionMap.get("fragmentStyle");
+		importFragmentStyle(
+			definitionMap, layoutStructureItemImporterContext,
+			containerStyledLayoutStructureItem);
 
-		if (fragmentStyleMap != null) {
-			JSONObject jsonObject = JSONUtil.put(
-				"styles",
-				toStylesJSONObject(
-					layoutStructureItemImporterContext, fragmentStyleMap));
-
-			containerStyledLayoutStructureItem.updateItemConfig(jsonObject);
-		}
-
-		if (definitionMap.get("fragmentViewports") instanceof
-				List<?> fragmentViewports) {
-
-			for (Map<String, Object> fragmentViewport :
-					(List<Map<String, Object>>)fragmentViewports) {
-
-				JSONObject jsonObject = JSONUtil.put(
-					(String)fragmentViewport.get("id"),
-					toFragmentViewportStylesJSONObject(fragmentViewport));
-
-				containerStyledLayoutStructureItem.updateItemConfig(jsonObject);
-			}
-		}
+		importFragmentViewports(
+			definitionMap, containerStyledLayoutStructureItem);
 
 		Object indexed = definitionMap.get("indexed");
 

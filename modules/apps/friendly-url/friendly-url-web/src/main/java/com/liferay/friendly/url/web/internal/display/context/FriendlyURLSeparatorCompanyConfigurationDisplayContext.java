@@ -142,17 +142,13 @@ public class FriendlyURLSeparatorCompanyConfigurationDisplayContext {
 		return _jsonFactory.createJSONObject();
 	}
 
-	public String getSampleURL() {
-		return _SAMPLE_URL;
-	}
-
 	public Map<String, Object> getSeparatorFieldsProps() throws Exception {
 		return HashMapBuilder.<String, Object>put(
 			"errors", getErrorsJSONObject()
 		).put(
 			"fields", getConfigurableFriendlyURLSeparatorsJSONArray()
 		).put(
-			"url", getSampleURL()
+			"url", "http://www.sitename.com"
 		).build();
 	}
 
@@ -170,8 +166,6 @@ public class FriendlyURLSeparatorCompanyConfigurationDisplayContext {
 
 		return _jsonFactory.createJSONObject();
 	}
-
-	private static final String _SAMPLE_URL = "http://www.sitename.com";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FriendlyURLSeparatorCompanyConfigurationDisplayContext.class.getName());

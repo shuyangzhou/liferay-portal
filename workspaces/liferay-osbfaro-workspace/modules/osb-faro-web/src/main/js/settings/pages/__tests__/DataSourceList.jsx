@@ -1,15 +1,26 @@
+jest.mock('settings/data-sources/connectors/queries/fetchConnectors', () => ({
+	fetchConnectors: jest.fn(() => Promise.resolve([])),
+}));
+
+jest.mock('shared/api/connector', () => ({
+	...jest.requireActual('shared/api/connector'),
+	fetchWorkspaceFeatures: jest.fn(() => Promise.resolve({})),
+}));
+
 import * as API from 'shared/api';
 import * as data from 'test/data';
 import DataSourceList, {
 	AddDataSourceNav,
+	ConfiguredEntitiesRenderer,
 	DataSourceName,
 	disableRow,
-	StatusRenderer,
-	typeFormatter
+	StatusRenderer
 } from '../DataSourceList';
 import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
 import {DataSourceStates, DataSourceTypes} from 'shared/util/constants';
+import {fetchConnectors} from 'settings/data-sources/connectors/queries/fetchConnectors';
+import {fetchWorkspaceFeatures} from 'shared/api/connector';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {TimeZone} from 'shared/util/records';
@@ -31,32 +42,6 @@ describe('DataSourceList exports', () => {
 			expect(disableRow({state: DataSourceStates.Disconnected})).toBe(
 				false
 			);
-		});
-	});
-
-	describe('typeFormatter', () => {
-		it.each([
-			['.CSV', DataSourceTypes.Csv],
-			['Liferay Portal', DataSourceTypes.Liferay],
-			['Marketo Campaign', DataSourceTypes.MarketoCampaign],
-			['Salesforce', DataSourceTypes.Salesforce]
-		])('renders %s for standalone data sources', (label, providerType) => {
-			expect(typeFormatter(providerType)).toBe(label);
-		});
-
-		it.each([
-			['Demandbase', DataSourceTypes.Demandbase],
-			['HubSpot', DataSourceTypes.Hubspot],
-			['Marketo Event Stream', DataSourceTypes.MarketoEventStream]
-		])(
-			'renders %s for connectors registered in the 3rd-party connector framework',
-			(label, providerType) => {
-				expect(typeFormatter(providerType)).toBe(label);
-			}
-		);
-
-		it('renders an empty string when the providerType is unknown', () => {
-			expect(typeFormatter('NOT_A_REGISTERED_CONNECTOR')).toBe('');
 		});
 	});
 
@@ -209,6 +194,36 @@ describe('DataSourceList exports', () => {
 		});
 	});
 
+	describe('ConfiguredEntitiesRenderer', () => {
+		it('renders the number of configured entities', () => {
+			const {container} = render(
+				<ConfiguredEntitiesRenderer
+					data={{
+						contactsSelected: true,
+						providerType: DataSourceTypes.Liferay,
+						sitesSelected: true,
+						state: DataSourceStates.Ready
+					}}
+				/>
+			);
+
+			expect(container.textContent).toBe('2');
+		});
+
+		it('renders an empty cell when there is no count', () => {
+			const {container} = render(
+				<ConfiguredEntitiesRenderer
+					data={{
+						providerType: DataSourceTypes.Csv,
+						state: DataSourceStates.Ready
+					}}
+				/>
+			);
+
+			expect(container.textContent).toBe('');
+		});
+	});
+
 	describe('DataSourceName', () => {
 		it('renders a link to the data source when not being deleted', () => {
 			const {container, getByText} = render(
@@ -247,7 +262,74 @@ describe('DataSourceList exports', () => {
 	});
 });
 
+const List = () => (
+	<Provider store={mockStore(mockStoreData)}>
+		<WorkspacePage friendlyURL="/data-sources" ldpEnabled>
+			<DataSourceList />
+		</WorkspacePage>
+	</Provider>
+);
+
 describe('DataSourceList', () => {
+	it('renders the renamed columns and the Type of a CSV data source', async () => {
+		API.dataSource.search.mockImplementation(({states = []}) =>
+			Promise.resolve(
+				states.length
+					? {items: [], total: 0}
+					: {items: [data.mockCSVDataSource(1)], total: 1}
+			)
+		);
+
+		render(
+			<Provider store={mockStore()}>
+				<WorkspacePage friendlyURL='/data-sources'>
+					<DataSourceList />
+				</WorkspacePage>
+			</Provider>
+		);
+
+		const headers = await screen.findAllByRole('columnheader');
+
+		[
+			/^name$/i,
+			/^source$/i,
+			/^type$/i,
+			/^connection status$/i,
+			/^configured entities$/i,
+			/^date added$/i
+		].forEach((header, index) => {
+			expect(headers[index]).toHaveTextContent(header);
+		});
+
+		expect(screen.getByText(/^\.csv$/i)).toBeInTheDocument();
+		expect(screen.getByText(/^csv$/i)).toBeInTheDocument();
+	});
+
+	it('uses Liferay Portal in the Source column and Liferay DXP in the Add Data Source menu', async () => {
+		API.dataSource.search.mockImplementation(({states = []}) =>
+			Promise.resolve(
+				states.length
+					? {items: [], total: 0}
+					: {items: [data.mockLiferayDataSource(1)], total: 1}
+			)
+		);
+
+		render(
+			<Provider store={mockStore()}>
+				<WorkspacePage friendlyURL='/data-sources' ldpEnabled>
+					<DataSourceList />
+				</WorkspacePage>
+			</Provider>
+		);
+
+		expect(await screen.findByText(/^liferay portal$/i)).toBeInTheDocument();
+
+		fireEvent.click(screen.getByText(/^add data source$/i));
+
+		expect(screen.getByText(/^liferay dxp$/i)).toBeInTheDocument();
+		expect(screen.getAllByText(/^liferay portal$/i)).toHaveLength(1);
+	});
+
 	it('renders the date added in the workspace time zone', async () => {
 		API.dataSource.search.mockImplementation(({states = []}) =>
 			Promise.resolve(
@@ -280,5 +362,81 @@ describe('DataSourceList', () => {
 		);
 
 		expect(await screen.findByText('Jun 9, 2026')).toBeInTheDocument();
+	});
+
+	it('lists backend connectors by name, except those with their own form', async () => {
+		API.dataSource.search.mockResolvedValue({
+			items: [data.mockCSVDataSource(1)],
+			total: 1,
+		});
+
+		fetchConnectors.mockResolvedValue([
+			{
+				authSchemes: [],
+				fieldSelectionEnabled: true,
+				name: 'Salesforce',
+				providerType: DataSourceTypes.Salesforce,
+			},
+			{
+				authSchemes: [],
+				fieldSelectionEnabled: true,
+				name: 'Zoho CRM',
+				providerType: 'ZOHO_CRM',
+			},
+		]);
+
+		render(
+			<Provider store={mockStore(mockStoreData)}>
+				<WorkspacePage friendlyURL="/data-sources" ldpEnabled>
+					<DataSourceList />
+				</WorkspacePage>
+			</Provider>
+		);
+
+		fireEvent.click(
+			await screen.findByRole('button', {name: /add data source/i})
+		);
+
+		expect(
+			await screen.findByRole('menuitem', {name: 'Zoho CRM'})
+		).toBeInTheDocument();
+		expect(
+			screen.getAllByRole('menuitem', {name: /^salesforce$/i})
+		).toHaveLength(1);
+	});
+
+	describe('Starred Accounts in the Add Data Source menu', () => {
+		beforeEach(() => {
+			API.dataSource.search.mockResolvedValue({
+				items: [data.mockCSVDataSource(1)],
+				total: 1,
+			});
+
+			fetchConnectors.mockResolvedValue([]);
+		});
+
+		afterEach(() => {
+			fetchWorkspaceFeatures.mockReset();
+			fetchWorkspaceFeatures.mockResolvedValue({});
+		});
+
+		it('offers it when the workspace feature is on', async () => {
+			fetchWorkspaceFeatures.mockResolvedValue({
+				starredAccountsEnabled: true,
+			});
+
+			render(<List />);
+
+			fireEvent.click(
+				await screen.findByRole('button', {name: /add data source/i})
+			);
+
+			expect(
+				await screen.findByRole('menuitem', {name: /^starred accounts$/i})
+			).toBeInTheDocument();
+			expect(fetchWorkspaceFeatures).toHaveBeenCalledWith(
+				expect.objectContaining({groupId: '23'})
+			);
+		});
 	});
 });

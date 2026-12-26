@@ -7,7 +7,7 @@ package com.liferay.analytics.settings.rest.internal.resource.v1_0;
 
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.dto.v1_0.ContactUserGroup;
-import com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ContactUserGroupDTOConverterContext;
+import com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ContactDTOConverterContext;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.ContactUserGroupResource;
 import com.liferay.portal.kernel.model.UserGroup;
@@ -57,7 +57,7 @@ public class ContactUserGroupResourceImpl
 			transform(
 				userGroupBaseModelSearchResult.getBaseModels(),
 				userGroup -> _contactUserGroupDTOConverter.toDTO(
-					new ContactUserGroupDTOConverterContext(
+					new ContactDTOConverterContext(
 						userGroup.getUserGroupId(),
 						contextAcceptLanguage.getPreferredLocale(),
 						analyticsConfiguration.syncedUserGroupIds()),

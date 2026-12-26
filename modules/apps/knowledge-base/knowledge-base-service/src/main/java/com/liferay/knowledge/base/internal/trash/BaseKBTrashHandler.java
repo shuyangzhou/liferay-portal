@@ -6,7 +6,6 @@
 package com.liferay.knowledge.base.internal.trash;
 
 import com.liferay.knowledge.base.constants.KBFolderConstants;
-import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.service.KBFolderLocalService;
@@ -54,15 +53,9 @@ public abstract class BaseKBTrashHandler extends BaseTrashHandler {
 			long classPK, long containerModelId, int start, int end)
 		throws PortalException {
 
-		List<KBFolder> kbFolders = kbFolderLocalService.getKBFolders(
-			getGroupId(classPK), containerModelId, start, end);
-
-		List<ContainerModel> containerModels = new ArrayList<>(
-			kbFolders.size());
-
-		containerModels.addAll(kbFolders);
-
-		return containerModels;
+		return new ArrayList<>(
+			kbFolderLocalService.getKBFolders(
+				getGroupId(classPK), containerModelId, start, end));
 	}
 
 	@Override
@@ -154,13 +147,7 @@ public abstract class BaseKBTrashHandler extends BaseTrashHandler {
 				kbFolder.getGroupId(), classPK,
 				WorkflowConstants.STATUS_IN_TRASH, start, end,
 				orderByComparator),
-			object -> {
-				if (object instanceof KBFolder) {
-					return (KBFolder)object;
-				}
-
-				return (KBArticle)object;
-			});
+			object -> (TrashedModel)object);
 	}
 
 	@Override

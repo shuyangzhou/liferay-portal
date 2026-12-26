@@ -5,14 +5,11 @@
 
 package com.liferay.account.validator.vies.internal.client;
 
-import com.liferay.account.validator.vies.configuration.VIESAccountEntryValidatorConfiguration;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 
 import java.nio.charset.StandardCharsets;
 
@@ -31,10 +28,12 @@ import org.apache.http.util.EntityUtils;
  */
 public class VIESClient {
 
-	public JSONObject checkVatNumber(long companyId, JSONObject jsonObject) {
+	public JSONObject checkVatNumber(
+		JSONObject jsonObject, String viesEndpointURL) {
+
 		try (CloseableHttpResponse closeableHttpResponse =
 				_closeableHttpClient.execute(
-					_getHttpPost(companyId, jsonObject))) {
+					_getHttpPost(jsonObject, viesEndpointURL))) {
 
 			if (_log.isTraceEnabled()) {
 				StatusLine statusLine = closeableHttpResponse.getStatusLine();
@@ -64,26 +63,15 @@ public class VIESClient {
 		}
 	}
 
-	private HttpPost _getHttpPost(long companyId, JSONObject jsonObject)
-		throws ConfigurationException {
+	private HttpPost _getHttpPost(
+		JSONObject jsonObject, String viesEndpointURL) {
 
-		VIESAccountEntryValidatorConfiguration
-			viesAccountEntryValidatorConfiguration =
-				ConfigurationProviderUtil.getCompanyConfiguration(
-					VIESAccountEntryValidatorConfiguration.class, companyId);
-
-		HttpPost httpPost = new HttpPost(
-			viesAccountEntryValidatorConfiguration.viesEndpointURL());
+		HttpPost httpPost = new HttpPost(viesEndpointURL);
 
 		httpPost.addHeader("Accept", "application/json");
 		httpPost.setEntity(
 			new StringEntity(
-				JSONUtil.put(
-					"countryCode", jsonObject.getString("countryCode")
-				).put(
-					"vatNumber", jsonObject.getString("vatNumber")
-				).toString(),
-				ContentType.APPLICATION_JSON));
+				jsonObject.toString(), ContentType.APPLICATION_JSON));
 
 		return httpPost;
 	}

@@ -69,7 +69,7 @@ public class CollaboratorDTOConverter
 				setCreator(
 					() -> CreatorUtil.toCreator(
 						dtoConverterContext, _portal,
-						_userLocalService.getUser(sharingEntry.getUserId())));
+						_userLocalService.fetchUser(sharingEntry.getUserId())));
 				setDateExpired(sharingEntry::getExpirationDate);
 				setEmailAddress(
 					() -> {

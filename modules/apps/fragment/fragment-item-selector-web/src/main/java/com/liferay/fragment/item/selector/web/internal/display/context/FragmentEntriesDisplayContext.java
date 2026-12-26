@@ -28,6 +28,8 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
+import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
+import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
@@ -63,13 +65,15 @@ public class FragmentEntriesDisplayContext {
 	public FragmentEntriesDisplayContext(
 		FragmentEntryItemSelectorCriterion fragmentEntryItemSelectorCriterion,
 		long[] groupIds, HttpServletRequest httpServletRequest,
-		LiferayPortletRequest liferayPortletRequest, PortletURL portletURL) {
+		LiferayPortletRequest liferayPortletRequest,
+		LiferayPortletResponse liferayPortletResponse, PortletURL portletURL) {
 
 		_fragmentEntryItemSelectorCriterion =
 			fragmentEntryItemSelectorCriterion;
 		_groupIds = groupIds;
 		_httpServletRequest = httpServletRequest;
 		_liferayPortletRequest = liferayPortletRequest;
+		_liferayPortletResponse = liferayPortletResponse;
 		_portletURL = portletURL;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
@@ -174,7 +178,10 @@ public class FragmentEntriesDisplayContext {
 		}
 
 		SearchContainer<FragmentEntry> searchContainer = new SearchContainer<>(
-			_liferayPortletRequest, _portletURL, null, "no-fragment-was-found");
+			_liferayPortletRequest,
+			PortletURLUtil.getCurrent(
+				_liferayPortletRequest, _liferayPortletResponse),
+			null, "no-fragment-was-found");
 
 		searchContainer.setId("fragments");
 		searchContainer.setOrderByCol(_getOrderByCol());
@@ -409,6 +416,7 @@ public class FragmentEntriesDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private String _keywords;
 	private final LiferayPortletRequest _liferayPortletRequest;
+	private final LiferayPortletResponse _liferayPortletResponse;
 	private String _orderByCol;
 	private String _orderByType;
 	private final PortletURL _portletURL;

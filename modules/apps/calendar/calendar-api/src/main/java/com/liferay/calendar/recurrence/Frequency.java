@@ -15,17 +15,10 @@ public enum Frequency {
 	DAILY("DAILY"), MONTHLY("MONTHLY"), WEEKLY("WEEKLY"), YEARLY("YEARLY");
 
 	public static Frequency parse(String value) {
-		if (Objects.equals(DAILY.getValue(), value)) {
-			return DAILY;
-		}
-		else if (Objects.equals(MONTHLY.getValue(), value)) {
-			return MONTHLY;
-		}
-		else if (Objects.equals(WEEKLY.getValue(), value)) {
-			return WEEKLY;
-		}
-		else if (Objects.equals(YEARLY.getValue(), value)) {
-			return YEARLY;
+		for (Frequency frequency : values()) {
+			if (Objects.equals(frequency.getValue(), value)) {
+				return frequency;
+			}
 		}
 
 		throw new IllegalArgumentException("Invalid value " + value);

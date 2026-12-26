@@ -14,24 +14,29 @@ import com.liferay.portal.kernel.util.GetterUtil;
 public class CalendarServiceConfigurationValues {
 
 	public static final int CALENDAR_COLOR_DEFAULT = Integer.decode(
-		CalendarServiceConfigurationUtil.get("calendar.color.default"));
+		CalendarServiceConfigurationUtil.get(
+			CalendarServiceConfigurationKeys.CALENDAR_COLOR_DEFAULT));
 
 	public static final int CALENDAR_NOTIFICATION_CHECK_INTERVAL =
 		GetterUtil.getInteger(
 			CalendarServiceConfigurationUtil.get(
-				"calendar.notification.check.interval"));
+				CalendarServiceConfigurationKeys.
+					CALENDAR_NOTIFICATION_CHECK_INTERVAL));
 
 	public static final NotificationType CALENDAR_NOTIFICATION_DEFAULT_TYPE =
 		NotificationType.parse(
 			CalendarServiceConfigurationUtil.get(
-				"calendar.notification.default.type"));
+				CalendarServiceConfigurationKeys.
+					CALENDAR_NOTIFICATION_DEFAULT_TYPE));
 
 	public static final boolean CALENDAR_RESOURCE_FORCE_AUTOGENERATE_CODE =
 		GetterUtil.getBoolean(
 			CalendarServiceConfigurationUtil.get(
-				"calendar.resource.force.autogenerate.code"));
+				CalendarServiceConfigurationKeys.
+					CALENDAR_RESOURCE_FORCE_AUTOGENERATE_CODE));
 
 	public static final String CALENDAR_RSS_TEMPLATE = GetterUtil.getString(
-		CalendarServiceConfigurationUtil.get("calendar.rss.template"));
+		CalendarServiceConfigurationUtil.get(
+			CalendarServiceConfigurationKeys.CALENDAR_RSS_TEMPLATE));
 
 }

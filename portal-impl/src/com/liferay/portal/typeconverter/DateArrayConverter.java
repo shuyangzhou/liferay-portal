@@ -34,9 +34,7 @@ public class DateArrayConverter implements TypeConverter<Date[]> {
 			return new Date[] {_dateTypeConverter.convert(value)};
 		}
 
-		Class<?> componentType = type.getComponentType();
-
-		if (componentType.isPrimitive() && (type == long[].class)) {
+		if (type == long[].class) {
 			long[] values = (long[])value;
 
 			Date[] results = new Date[values.length];

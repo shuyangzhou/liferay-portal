@@ -8,7 +8,6 @@ package com.liferay.portal.workflow.metrics.internal.search.index.reindexer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.search.IndexWriterHelperUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
@@ -17,12 +16,11 @@ import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexResponse;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
-import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.hits.SearchHit;
-import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
+import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.search.spi.reindexer.IndexReindexer;
 import com.liferay.portal.workflow.metrics.internal.search.index.SLATaskResultWorkflowMetricsIndexer;
 import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
@@ -94,46 +92,39 @@ public class SLATaskResultWorkflowMetricsReindexer
 
 		searchSearchRequest.setQuery(booleanQuery);
 
-		searchSearchRequest.setSize(10000);
-
-		SearchSearchResponse searchSearchResponse =
-			_searchEngineAdapter.execute(searchSearchRequest);
-
-		SearchHits searchHits = searchSearchResponse.getSearchHits();
-
-		if (searchHits.getTotalHits() == 0) {
-			return;
-		}
-
 		AtomicInteger atomicCounter = new AtomicInteger(0);
 
-		BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
+		WorkflowMetricsIndexUtil.search(
+			_searchEngineAdapter,
+			searchHits -> {
+				BulkDocumentRequest bulkDocumentRequest =
+					new BulkDocumentRequest();
 
-		for (SearchHit searchHit : searchHits.getSearchHits()) {
-			Document document = searchHit.getDocument();
+				for (SearchHit searchHit : searchHits.getSearchHits()) {
+					Document document = searchHit.getDocument();
 
-			bulkDocumentRequest.addBulkableDocumentRequest(
-				new IndexDocumentRequest(
-					_slaTaskResultWorkflowMetricsIndexer.getIndexName(
-						companyId),
-					_slaTaskResultWorkflowMetricsIndexer.createDefaultDocument(
-						companyId, document.getLong("nodeId"),
-						document.getLong("processId"),
-						document.getString("name"))));
+					bulkDocumentRequest.addBulkableDocumentRequest(
+						new IndexDocumentRequest(
+							_slaTaskResultWorkflowMetricsIndexer.getIndexName(
+								companyId),
+							_slaTaskResultWorkflowMetricsIndexer.
+								createDefaultDocument(
+									companyId, document.getLong("nodeId"),
+									document.getLong("processId"),
+									document.getString("name"))));
 
-			_workflowMetricsReindexStatusMessageSender.sendStatusMessage(
-				atomicCounter.incrementAndGet(), searchHits.getTotalHits(),
-				"sla-task-result");
-		}
+					_workflowMetricsReindexStatusMessageSender.
+						sendStatusMessage(
+							atomicCounter.incrementAndGet(),
+							searchHits.getTotalHits(), "sla-task-result");
+				}
 
-		if (ListUtil.isNotEmpty(
-				bulkDocumentRequest.getBulkableDocumentRequests())) {
+				bulkDocumentRequest.setRefresh(
+					IndexWriterHelperUtil.isIndexCommitImmediately());
 
-			bulkDocumentRequest.setRefresh(
-				IndexWriterHelperUtil.isIndexCommitImmediately());
-
-			_searchEngineAdapter.execute(bulkDocumentRequest);
-		}
+				_searchEngineAdapter.execute(bulkDocumentRequest);
+			},
+			searchSearchRequest, _sorts);
 	}
 
 	private boolean _hasIndex(String indexName) {
@@ -158,6 +149,9 @@ public class SLATaskResultWorkflowMetricsReindexer
 	@Reference
 	private SLATaskResultWorkflowMetricsIndexer
 		_slaTaskResultWorkflowMetricsIndexer;
+
+	@Reference
+	private Sorts _sorts;
 
 	@Reference
 	private WorkflowMetricsReindexStatusMessageSender

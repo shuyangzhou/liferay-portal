@@ -265,10 +265,6 @@
 													"id": "tablet"
 												}
 											],
-											"fragmentStyle": {
-												"paddingLeft": "0",
-												"paddingRight": "0"
-											},
 											"size": 8
 										},
 										"pageElements": [

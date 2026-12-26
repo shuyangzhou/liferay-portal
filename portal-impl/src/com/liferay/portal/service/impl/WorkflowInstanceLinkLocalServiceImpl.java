@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.service.persistence.UserPersistence;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.workflow.DefaultWorkflowNode;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandler;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
@@ -169,10 +168,9 @@ public class WorkflowInstanceLinkLocalServiceImpl
 			workflowInstance.getCurrentWorkflowNodes();
 
 		if (ListUtil.isNotEmpty(currentWorkflowNodes)) {
-			DefaultWorkflowNode defaultWorkflowNode =
-				(DefaultWorkflowNode)currentWorkflowNodes.get(0);
+			WorkflowNode currentWorkflowNode = currentWorkflowNodes.get(0);
 
-			return defaultWorkflowNode.getLabel(LocaleUtil.getDefault());
+			return currentWorkflowNode.getLabel(LocaleUtil.getDefault());
 		}
 
 		return StringPool.BLANK;

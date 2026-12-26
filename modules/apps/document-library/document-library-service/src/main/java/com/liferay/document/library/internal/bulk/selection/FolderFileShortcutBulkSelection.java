@@ -31,8 +31,6 @@ public class FolderFileShortcutBulkSelection
 
 		super(repositoryId, folderId, parameterMap, repositoryProvider);
 
-		_repositoryId = repositoryId;
-		_folderId = folderId;
 		_dlAppService = dlAppService;
 	}
 
@@ -47,9 +45,9 @@ public class FolderFileShortcutBulkSelection
 	public long getSize() throws PortalException {
 		int fileEntriesAndFileShortcutsCount =
 			_dlAppService.getFileEntriesAndFileShortcutsCount(
-				_repositoryId, _folderId, WorkflowConstants.STATUS_APPROVED);
+				repositoryId, folderId, WorkflowConstants.STATUS_APPROVED);
 		int fileEntriesCount = _dlAppService.getFileEntriesCount(
-			_repositoryId, _folderId);
+			repositoryId, folderId);
 
 		return fileEntriesAndFileShortcutsCount - fileEntriesCount;
 	}
@@ -76,7 +74,5 @@ public class FolderFileShortcutBulkSelection
 	}
 
 	private final DLAppService _dlAppService;
-	private final long _folderId;
-	private final long _repositoryId;
 
 }

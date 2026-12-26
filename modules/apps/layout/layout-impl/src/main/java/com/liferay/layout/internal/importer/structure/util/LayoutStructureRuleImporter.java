@@ -59,11 +59,7 @@ public class LayoutStructureRuleImporter {
 			).put(
 				"type", pageRuleAction.getType()
 			),
-			exception -> {
-				if (_log.isWarnEnabled()) {
-					_log.warn(exception, exception);
-				}
-			});
+			_log);
 	}
 
 	private static JSONArray _toJSONArray(
@@ -98,11 +94,7 @@ public class LayoutStructureRuleImporter {
 			).put(
 				"type", pageRuleCondition.getType()
 			),
-			exception -> {
-				if (_log.isWarnEnabled()) {
-					_log.warn(exception, exception);
-				}
-			});
+			_log);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

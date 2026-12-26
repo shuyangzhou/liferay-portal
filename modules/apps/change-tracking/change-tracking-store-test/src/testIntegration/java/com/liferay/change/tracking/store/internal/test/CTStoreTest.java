@@ -661,6 +661,24 @@ public class CTStoreTest {
 				_assertMethods(_GET_FILE_NAMES);
 			});
 
+		// CT mode, get from CT published file deleted in production
+
+		_deleteFile("newFile", _VERSION_1);
+
+		_runInCTMode(
+			_ctCollections[1],
+			() -> {
+				_assertCTFileNames(
+					_ROOT, "testDir1/testDir2/newFile",
+					"testDir1/testDir2/testFile1",
+					"testDir1/testDir2/testFile2", "testDir1/testFile3",
+					"testDir3/testFile4", "testFile5");
+
+				_assertMethods(_GET_FILE_NAMES);
+			});
+
+		_addFiles("newFile:v1");
+
 		// CT mode, get from CT added, modified and deleted file
 
 		_runInCTMode(
@@ -702,6 +720,25 @@ public class CTStoreTest {
 					_GET_FILE_VERSIONS, _GET_FILE_VERSIONS, _GET_FILE_VERSIONS,
 					_GET_FILE_VERSIONS, _GET_FILE_VERSIONS);
 			});
+
+		// CT mode, get from CT deleted file deleted in production
+
+		_deleteFile("testDir1/testFile3", _VERSION_1);
+
+		_runInCTMode(
+			_ctCollections[1],
+			() -> {
+				_assertCTFileNames(
+					"testDir1", "testDir1/testDir2/newFile",
+					"testDir1/testDir2/newFile2", "testDir1/testDir2/testFile1",
+					"testDir1/testDir2/testFile2");
+
+				_assertMethods(
+					_GET_FILE_NAMES, _GET_FILE_VERSIONS, _GET_FILE_VERSIONS,
+					_GET_FILE_VERSIONS);
+			});
+
+		_addFiles("testDir1/testFile3:v1");
 
 		_publish(_ctCollections[1]);
 
@@ -806,6 +843,16 @@ public class CTStoreTest {
 		_runInCTMode(
 			_ctCollections[1],
 			() -> _assertCTFileVersions(fileName, _VERSION_1, _VERSION_2));
+
+		// CT mode, get from CT published file deleted in production
+
+		_deleteFile(fileName, _VERSION_2);
+
+		_runInCTMode(
+			_ctCollections[1],
+			() -> _assertCTFileVersions(fileName, _VERSION_1));
+
+		_addFile(fileName, _DATA_2);
 
 		// CT mode, get from CT added, modified and deleted file
 
@@ -1241,10 +1288,51 @@ public class CTStoreTest {
 			() -> {
 				ctFileAssertor.assertFile(fileName, _DATA_1);
 
-				_assertMethods();
+				_assertMethods(readMethod);
 
 				fsFileAssertor.assertFile(fileName, _DATA_1);
 			});
+
+		// CT mode, get from CT published file modified in production
+
+		_addCTFile(fileName, _DATA_3);
+
+		_assertMethods(_ADD_FILE_METHOD);
+		_assertCTSContent(fileName, _DATA_1);
+
+		_runInCTMode(
+			_ctCollections[1],
+			() -> {
+				ctFileAssertor.assertFile(fileName, _DATA_3);
+
+				_assertMethods(readMethod);
+			});
+
+		// CT mode, get from CT published file deleted in production
+
+		_deleteCTFile(fileName);
+
+		_assertMethods(_DELETE_FILE_METHOD);
+		_assertCTSContent(fileName, _DATA_1);
+
+		_runInCTMode(
+			_ctCollections[1],
+			() -> {
+				try {
+					ctFileAssertor.assertFile(fileName, new byte[0]);
+
+					Assert.fail();
+				}
+				catch (NoSuchFileException noSuchFileException) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(noSuchFileException);
+					}
+				}
+
+				_assertMethods(readMethod);
+			});
+
+		_addFile(fileName, _DATA_1);
 
 		// CT mode, get from CT modified file
 

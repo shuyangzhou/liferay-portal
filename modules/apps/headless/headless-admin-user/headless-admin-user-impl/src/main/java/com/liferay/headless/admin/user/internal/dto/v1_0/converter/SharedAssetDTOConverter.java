@@ -136,7 +136,7 @@ public class SharedAssetDTOConverter
 				setCreator(
 					() -> CreatorUtil.toCreator(
 						_portal,
-						_userLocalService.getUser(sharingEntry.getUserId())));
+						_userLocalService.fetchUser(sharingEntry.getUserId())));
 				setDateCreated(sharingEntry::getCreateDate);
 				setDateModified(sharingEntry::getModifiedDate);
 				setExternalReferenceCode(

@@ -12,9 +12,6 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public class VerifyException extends PortalException {
 
-	public VerifyException() {
-	}
-
 	public VerifyException(String msg) {
 		super(msg);
 	}

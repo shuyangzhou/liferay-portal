@@ -30,8 +30,6 @@ public class FolderFolderBulkSelection
 
 		super(repositoryId, folderId, parameterMap, repositoryProvider);
 
-		_repositoryId = repositoryId;
-		_folderId = folderId;
 		_dlAppService = dlAppService;
 	}
 
@@ -44,7 +42,7 @@ public class FolderFolderBulkSelection
 
 	@Override
 	public long getSize() throws PortalException {
-		return _dlAppService.getFoldersCount(_repositoryId, _folderId);
+		return _dlAppService.getFoldersCount(repositoryId, folderId);
 	}
 
 	@Override
@@ -67,7 +65,5 @@ public class FolderFolderBulkSelection
 	}
 
 	private final DLAppService _dlAppService;
-	private final long _folderId;
-	private final long _repositoryId;
 
 }

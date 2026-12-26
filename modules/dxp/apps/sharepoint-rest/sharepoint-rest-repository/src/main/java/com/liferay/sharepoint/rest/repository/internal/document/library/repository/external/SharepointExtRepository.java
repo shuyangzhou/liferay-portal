@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -502,22 +503,20 @@ public class SharepointExtRepository implements ExtRepository {
 			extRepositoryObject.getExtRepositoryModelKey();
 
 		if (extRepositoryModelKey.equals(
-				_rootFolder.getExtRepositoryModelKey())) {
-
-			return null;
-		}
-
-		String parentFolderExtRepositoryModelKey =
-			_getParentFolderExtRepositoryModelKey(extRepositoryModelKey);
-
-		if (Validator.isNull(parentFolderExtRepositoryModelKey) ||
-			parentFolderExtRepositoryModelKey.equals(
-				_rootFolder.getExtRepositoryModelKey())) {
+				_rootFolder.getExtRepositoryModelKey()) ||
+			StringUtil.equalsIgnoreCase(
+				extRepositoryModelKey,
+				HttpComponentsUtil.getPath(_siteAbsoluteURL) +
+					StringPool.SLASH + _libraryPath)) {
 
 			return null;
 		}
 
 		int pos = extRepositoryModelKey.lastIndexOf(CharPool.SLASH);
+
+		if (pos == -1) {
+			return null;
+		}
 
 		String parentFolderPath = extRepositoryModelKey.substring(0, pos);
 
@@ -896,18 +895,6 @@ public class SharepointExtRepository implements ExtRepository {
 		_handleHttpResponseError(httpResponse, url);
 
 		return JSONFactoryUtil.createJSONObject(httpResponse.getBody());
-	}
-
-	private String _getParentFolderExtRepositoryModelKey(
-		String extRepositoryModelKey) {
-
-		int pos = extRepositoryModelKey.lastIndexOf(StringPool.SLASH);
-
-		if (pos == -1) {
-			return null;
-		}
-
-		return extRepositoryModelKey.substring(pos + 1);
 	}
 
 	private void _handleHttpResponseError(

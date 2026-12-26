@@ -338,44 +338,30 @@ public class ExportImportMVCActionCommand extends BaseMVCActionCommand {
 	private void _exportData(ActionRequest actionRequest, Portlet portlet)
 		throws Exception {
 
-		try {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
-			long plid = ParamUtil.getLong(actionRequest, "plid");
-			long groupId = ParamUtil.getLong(actionRequest, "groupId");
-			String fileName = ParamUtil.getString(
-				actionRequest, "exportFileName");
+		long plid = ParamUtil.getLong(actionRequest, "plid");
+		long groupId = ParamUtil.getLong(actionRequest, "groupId");
+		String fileName = ParamUtil.getString(actionRequest, "exportFileName");
 
-			Map<String, Serializable> exportPortletSettingsMap =
-				_exportImportConfigurationSettingsMapFactory.
-					buildExportPortletSettingsMap(
-						themeDisplay.getUserId(), plid, groupId,
-						portlet.getPortletId(), actionRequest.getParameterMap(),
-						themeDisplay.getLocale(), themeDisplay.getTimeZone(),
-						fileName);
+		Map<String, Serializable> exportPortletSettingsMap =
+			_exportImportConfigurationSettingsMapFactory.
+				buildExportPortletSettingsMap(
+					themeDisplay.getUserId(), plid, groupId,
+					portlet.getPortletId(), actionRequest.getParameterMap(),
+					themeDisplay.getLocale(), themeDisplay.getTimeZone(),
+					fileName);
 
-			ExportImportConfiguration exportImportConfiguration =
-				_exportImportConfigurationLocalService.
-					addDraftExportImportConfiguration(
-						themeDisplay.getUserId(),
-						ExportImportConfigurationConstants.TYPE_EXPORT_PORTLET,
-						exportPortletSettingsMap);
+		ExportImportConfiguration exportImportConfiguration =
+			_exportImportConfigurationLocalService.
+				addDraftExportImportConfiguration(
+					themeDisplay.getUserId(),
+					ExportImportConfigurationConstants.TYPE_EXPORT_PORTLET,
+					exportPortletSettingsMap);
 
-			_exportImportService.exportPortletInfoAsFileInBackground(
-				exportImportConfiguration);
-		}
-		catch (Exception exception) {
-			if (exception instanceof LARFileNameException) {
-				throw exception;
-			}
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			SessionErrors.add(actionRequest, exception.getClass(), exception);
-		}
+		_exportImportService.exportPortletInfoAsFileInBackground(
+			exportImportConfiguration);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

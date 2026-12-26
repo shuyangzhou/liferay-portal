@@ -14,13 +14,14 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class UserJobTitleComparator extends OrderByComparator<User> {
 
 	public static final String ORDER_BY_ASC =
-		"jobTitle ASC, lastName ASC, firstName ASC, middleName ASC";
+		"jobTitle ASC, lastName ASC, firstName ASC, middleName ASC, userId ASC";
 
 	public static final String ORDER_BY_DESC =
-		"jobTitle DESC, lastName DESC, firstName DESC, middleName DESC";
+		"jobTitle DESC, lastName DESC, firstName DESC, middleName DESC, " +
+			"userId DESC";
 
 	public static final String[] ORDER_BY_FIELDS = {
-		"jobTitle", "lastName", "firstName", "middleName"
+		"jobTitle", "lastName", "firstName", "middleName", "userId"
 	};
 
 	public static UserJobTitleComparator getInstance(boolean ascending) {
@@ -57,6 +58,10 @@ public class UserJobTitleComparator extends OrderByComparator<User> {
 			String middleName2 = user2.getMiddleName();
 
 			value = middleName1.compareTo(middleName2);
+		}
+
+		if (value == 0) {
+			value = Long.compare(user1.getUserId(), user2.getUserId());
 		}
 
 		if (_ascending) {

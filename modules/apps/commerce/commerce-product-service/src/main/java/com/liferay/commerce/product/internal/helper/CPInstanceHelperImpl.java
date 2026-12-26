@@ -40,6 +40,7 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.util.CPJSONUtil;
 import com.liferay.commerce.product.util.comparator.CPDefinitionOptionValueRelPriorityComparator;
 import com.liferay.commerce.util.CommerceContextThreadLocal;
+import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -93,7 +94,12 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			return null;
 		}
 
-		return _fetchCPInstance(cpDefinitionId, skuOptionJSONArray);
+		return _fetchCPInstance(
+			cpDefinitionId,
+			() ->
+				_cpDefinitionOptionRelLocalService.
+					getCPDefinitionOptionRelCPDefinitionOptionValueRelIds(
+						cpDefinitionId, true, skuOptionJSONArray));
 	}
 
 	@Override
@@ -112,7 +118,12 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			return null;
 		}
 
-		return _fetchCPInstance(cpDefinitionId, serializedFormFieldValues);
+		return _fetchCPInstance(
+			cpDefinitionId,
+			() ->
+				_cpDefinitionOptionRelLocalService.
+					getCPDefinitionOptionRelCPDefinitionOptionValueRelIds(
+						cpDefinitionId, true, serializedFormFieldValues));
 	}
 
 	@Override
@@ -440,24 +451,14 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			return StringPool.BLANK;
 		}
 
-		JSONArray jsonArray = CPJSONUtil.toJSONArray(
-			_cpDefinitionOptionRelLocalService.
-				getCPDefinitionOptionRelKeysCPDefinitionOptionValueRelKeys(
-					cpInstanceId));
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_fetchImageCPAttachmentFileEntry(cpInstance);
 
-		List<CPAttachmentFileEntry> cpAttachmentFileEntries =
-			_cpAttachmentFileEntryLocalService.getCPAttachmentFileEntries(
-				cpInstance.getCPDefinitionId(), null, jsonArray.toString(),
-				CPAttachmentFileEntryConstants.TYPE_IMAGE, 0, 1);
-
-		if (cpAttachmentFileEntries.isEmpty()) {
+		if (cpAttachmentFileEntry == null) {
 			CPDefinition cpDefinition = cpInstance.getCPDefinition();
 
 			return cpDefinition.getDefaultImageThumbnailSrc(commerceAccountId);
 		}
-
-		CPAttachmentFileEntry cpAttachmentFileEntry =
-			cpAttachmentFileEntries.get(0);
 
 		if (!cpAttachmentFileEntry.isCDNEnabled()) {
 			return StringPool.BLANK;
@@ -574,18 +575,11 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			return null;
 		}
 
-		JSONArray jsonArray = CPJSONUtil.toJSONArray(
-			_cpDefinitionOptionRelLocalService.
-				getCPDefinitionOptionRelKeysCPDefinitionOptionValueRelKeys(
-					cpInstanceId));
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_fetchImageCPAttachmentFileEntry(cpInstance);
 
-		List<CPAttachmentFileEntry> cpAttachmentFileEntries =
-			_cpAttachmentFileEntryLocalService.getCPAttachmentFileEntries(
-				cpInstance.getCPDefinitionId(), null, jsonArray.toString(),
-				CPAttachmentFileEntryConstants.TYPE_IMAGE, 0, 1);
-
-		if (cpAttachmentFileEntries.isEmpty()) {
-			CPAttachmentFileEntry cpAttachmentFileEntry =
+		if (cpAttachmentFileEntry == null) {
+			cpAttachmentFileEntry =
 				_cpDefinitionLocalService.getDefaultImageCPAttachmentFileEntry(
 					cpInstance.getCPDefinitionId());
 
@@ -608,9 +602,6 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			return fileEntry.getFileVersion();
 		}
 
-		CPAttachmentFileEntry cpAttachmentFileEntry =
-			cpAttachmentFileEntries.get(0);
-
 		FileEntry fileEntry = cpAttachmentFileEntry.fetchFileEntry();
 
 		if (fileEntry == null) {
@@ -632,24 +623,14 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			return StringPool.BLANK;
 		}
 
-		JSONArray jsonArray = CPJSONUtil.toJSONArray(
-			_cpDefinitionOptionRelLocalService.
-				getCPDefinitionOptionRelKeysCPDefinitionOptionValueRelKeys(
-					cpInstanceId));
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_fetchImageCPAttachmentFileEntry(cpInstance);
 
-		List<CPAttachmentFileEntry> cpAttachmentFileEntries =
-			_cpAttachmentFileEntryLocalService.getCPAttachmentFileEntries(
-				cpInstance.getCPDefinitionId(), null, jsonArray.toString(),
-				CPAttachmentFileEntryConstants.TYPE_IMAGE, 0, 1);
-
-		if (cpAttachmentFileEntries.isEmpty()) {
+		if (cpAttachmentFileEntry == null) {
 			CPDefinition cpDefinition = cpInstance.getCPDefinition();
 
 			return cpDefinition.getDefaultImageThumbnailSrc(commerceAccountId);
 		}
-
-		CPAttachmentFileEntry cpAttachmentFileEntry =
-			cpAttachmentFileEntries.get(0);
 
 		return _commerceMediaResolver.getThumbnailURL(
 			commerceAccountId,
@@ -742,7 +723,9 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 	}
 
 	private CPInstance _fetchCPInstance(
-			long cpDefinitionId, JSONArray skuOptionJSONArray)
+			long cpDefinitionId,
+			UnsafeSupplier<Map<Long, List<Long>>, PortalException>
+				cpDefinitionOptionValueRelIdsUnsafeSupplier)
 		throws PortalException {
 
 		int cpDefinitionOptionRelsCount =
@@ -755,74 +738,7 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 
 		Map<Long, List<Long>>
 			cpDefinitionOptionRelCPDefinitionOptionValueRelIds =
-				_cpDefinitionOptionRelLocalService.
-					getCPDefinitionOptionRelCPDefinitionOptionValueRelIds(
-						cpDefinitionId, true, skuOptionJSONArray);
-
-		if (cpDefinitionOptionRelCPDefinitionOptionValueRelIds.isEmpty() ||
-			(cpDefinitionOptionRelsCount !=
-				cpDefinitionOptionRelCPDefinitionOptionValueRelIds.size())) {
-
-			return null;
-		}
-
-		List<CPInstanceOptionValueRel> cpDefinitionCPInstanceOptionValueRels =
-			_cpInstanceOptionValueRelLocalService.
-				getCPDefinitionCPInstanceOptionValueRels(cpDefinitionId);
-
-		Map<Long, Integer> cpInstanceCPInstanceOptionValueHits =
-			new HashMap<>();
-
-		for (CPInstanceOptionValueRel cpInstanceOptionValueRel :
-				cpDefinitionCPInstanceOptionValueRels) {
-
-			List<Long> cpDefinitionOptionValueIds =
-				cpDefinitionOptionRelCPDefinitionOptionValueRelIds.get(
-					cpInstanceOptionValueRel.getCPDefinitionOptionRelId());
-
-			if ((cpDefinitionOptionValueIds == null) ||
-				!cpDefinitionOptionValueIds.contains(
-					cpInstanceOptionValueRel.
-						getCPDefinitionOptionValueRelId())) {
-
-				continue;
-			}
-
-			cpInstanceCPInstanceOptionValueHits.merge(
-				cpInstanceOptionValueRel.getCPInstanceId(), 1, Integer::sum);
-		}
-
-		if (cpInstanceCPInstanceOptionValueHits.isEmpty()) {
-			return null;
-		}
-
-		long cpInstanceId = _getTopId(cpInstanceCPInstanceOptionValueHits);
-
-		if (cpDefinitionOptionRelsCount !=
-				cpInstanceCPInstanceOptionValueHits.get(cpInstanceId)) {
-
-			return null;
-		}
-
-		return _cpInstanceLocalService.getCPInstance(cpInstanceId);
-	}
-
-	private CPInstance _fetchCPInstance(long cpDefinitionId, String json)
-		throws PortalException {
-
-		int cpDefinitionOptionRelsCount =
-			_cpDefinitionOptionRelLocalService.getCPDefinitionOptionRelsCount(
-				cpDefinitionId, true);
-
-		if (cpDefinitionOptionRelsCount == 0) {
-			return null;
-		}
-
-		Map<Long, List<Long>>
-			cpDefinitionOptionRelCPDefinitionOptionValueRelIds =
-				_cpDefinitionOptionRelLocalService.
-					getCPDefinitionOptionRelCPDefinitionOptionValueRelIds(
-						cpDefinitionId, true, json);
+				cpDefinitionOptionValueRelIdsUnsafeSupplier.get();
 
 		if (cpDefinitionOptionRelCPDefinitionOptionValueRelIds.isEmpty() ||
 			(cpDefinitionOptionRelsCount !=
@@ -895,6 +811,27 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			_cpInstanceLocalService.fetchCProductInstance(
 				cpInstance.getReplacementCProductId(),
 				cpInstance.getReplacementCPInstanceUuid()));
+	}
+
+	private CPAttachmentFileEntry _fetchImageCPAttachmentFileEntry(
+			CPInstance cpInstance)
+		throws Exception {
+
+		JSONArray jsonArray = CPJSONUtil.toJSONArray(
+			_cpDefinitionOptionRelLocalService.
+				getCPDefinitionOptionRelKeysCPDefinitionOptionValueRelKeys(
+					cpInstance.getCPInstanceId()));
+
+		List<CPAttachmentFileEntry> cpAttachmentFileEntries =
+			_cpAttachmentFileEntryLocalService.getCPAttachmentFileEntries(
+				cpInstance.getCPDefinitionId(), null, jsonArray.toString(),
+				CPAttachmentFileEntryConstants.TYPE_IMAGE, 0, 1);
+
+		if (cpAttachmentFileEntries.isEmpty()) {
+			return null;
+		}
+
+		return cpAttachmentFileEntries.get(0);
 	}
 
 	private long _getCPConfigurationListId(

@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
+import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.RequestDispatcher;
@@ -74,6 +75,9 @@ public abstract class BaseFragmentEntryItemSelectorView
 				portal.getLiferayPortletRequest(
 					(PortletRequest)servletRequest.getAttribute(
 						JavaConstants.JAKARTA_PORTLET_REQUEST)),
+				portal.getLiferayPortletResponse(
+					(PortletResponse)servletRequest.getAttribute(
+						JavaConstants.JAKARTA_PORTLET_RESPONSE)),
 				portletURL));
 
 		requestDispatcher.include(servletRequest, servletResponse);

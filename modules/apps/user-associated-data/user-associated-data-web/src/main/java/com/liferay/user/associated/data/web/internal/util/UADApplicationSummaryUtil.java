@@ -24,27 +24,12 @@ import java.util.List;
  */
 public class UADApplicationSummaryUtil {
 
-	public static List<UADAnonymizer<?>> getApplicationUADAnonymizers(
-		String applicationKey, UADRegistry uadRegistry) {
-
-		List<UADAnonymizer<?>> uadAnonymizers = new ArrayList<>();
-
-		for (UADDisplay<?> uadDisplay :
-				uadRegistry.getApplicationUADDisplays(applicationKey)) {
-
-			uadAnonymizers.add(
-				uadRegistry.getUADAnonymizer(uadDisplay.getTypeKey()));
-		}
-
-		return uadAnonymizers;
-	}
-
 	public static String getDefaultUADRegistryKey(
 		String applicationKey, UADRegistry uadRegistry) {
 
 		List<UADDisplay<?>> uadDisplays;
 
-		if (applicationKey.equals("all-applications")) {
+		if (applicationKey.equals(UADConstants.ALL_APPLICATIONS)) {
 			uadDisplays = ListUtil.fromCollection(uadRegistry.getUADDisplays());
 		}
 		else {
@@ -52,10 +37,6 @@ public class UADApplicationSummaryUtil {
 		}
 
 		UADDisplay<?> uadDisplay = uadDisplays.get(0);
-
-		if (uadDisplay == null) {
-			return null;
-		}
 
 		return uadDisplay.getTypeKey();
 	}

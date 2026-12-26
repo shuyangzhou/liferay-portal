@@ -50,10 +50,6 @@ public class DDMUserPersonalFolderItemSelectorView
 		return DDMUserPersonalFolderItemSelectorCriterion.class;
 	}
 
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
 	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
@@ -72,10 +68,8 @@ public class DDMUserPersonalFolderItemSelectorView
 			PortletURL portletURL, String itemSelectedEventName, boolean search)
 		throws IOException, ServletException {
 
-		ServletContext servletContext = getServletContext();
-
 		RequestDispatcher requestDispatcher =
-			servletContext.getRequestDispatcher(
+			_servletContext.getRequestDispatcher(
 				"/item_selector/user_personal_folder.jsp");
 
 		DDMUserPersonalFolderItemSelectorViewDisplayContext
@@ -84,7 +78,7 @@ public class DDMUserPersonalFolderItemSelectorView
 					(HttpServletRequest)servletRequest, itemSelectedEventName,
 					_itemSelectorReturnTypeResolverHandler,
 					ddmUserPersonalFolderItemSelectorCriterion, this,
-					portletURL, search);
+					portletURL);
 
 		servletRequest.setAttribute(
 			DDMUserPersonalFolderItemSelectorViewDisplayContext.class.getName(),

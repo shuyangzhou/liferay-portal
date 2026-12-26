@@ -21,6 +21,7 @@ page import="com.liferay.commerce.product.model.CPTaxCategory" %><%@
 page import="com.liferay.commerce.tax.engine.internal.constants.FunctionCommerceTaxEngineFDSNames" %><%@
 page import="com.liferay.commerce.tax.engine.internal.constants.FunctionCommerceTaxEngineWebKeys" %><%@
 page import="com.liferay.commerce.tax.engine.internal.display.context.CommerceTaxCategoryMappingsDisplayContext" %><%@
+page import="com.liferay.commerce.tax.exception.DuplicateCommerceTaxCategoryMappingExternalReferenceCodeException" %><%@
 page import="com.liferay.commerce.tax.model.CommerceTaxCategoryMapping" %><%@
 page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
 page import="com.liferay.portal.kernel.util.Constants" %><%@

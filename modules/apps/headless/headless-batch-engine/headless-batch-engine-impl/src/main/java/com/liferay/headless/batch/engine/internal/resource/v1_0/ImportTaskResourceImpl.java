@@ -275,6 +275,10 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 		else {
 			String content = (String)object;
 
+			if (content.isEmpty()) {
+				throw new IllegalArgumentException("No content to import");
+			}
+
 			bytes = content.getBytes();
 		}
 
@@ -286,7 +290,7 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 	}
 
 	private Map.Entry<byte[], String> _getContentAndExtensionFromCompressedFile(
-			InputStream inputStream)
+			String compressedFileName, InputStream inputStream)
 		throws Exception {
 
 		byte[] content = StreamUtil.toByteArray(inputStream);
@@ -297,6 +301,11 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 				new UnsyncByteArrayInputStream(content))) {
 
 			ZipEntry zipEntry = zipInputStream.getNextEntry();
+
+			if (zipEntry == null) {
+				throw new IllegalArgumentException(
+					"No file to import in " + compressedFileName);
+			}
 
 			fileName = zipEntry.getName();
 		}
@@ -464,7 +473,7 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 
 		if (StringUtil.endsWith(binaryFile.getFileName(), "zip")) {
 			entry = _getContentAndExtensionFromCompressedFile(
-				binaryFile.getInputStream());
+				binaryFile.getFileName(), binaryFile.getInputStream());
 		}
 		else {
 			entry = _getContentAndExtensionFromUncompressedFile(
@@ -627,6 +636,11 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 
 		for (String fieldNameMapping : fieldNameMappings) {
 			String[] fieldNames = StringUtil.split(fieldNameMapping, '=');
+
+			if (fieldNames.length < 2) {
+				throw new IllegalArgumentException(
+					"Invalid field name mapping: " + fieldNameMapping);
+			}
 
 			fieldNameMappingMap.put(fieldNames[0], fieldNames[1]);
 		}

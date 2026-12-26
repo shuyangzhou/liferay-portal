@@ -45,11 +45,7 @@ public class AddressModelDocumentContributor
 	private String _getRegionName(Address address) {
 		Region region = address.getRegion();
 
-		if (region != null) {
-			return region.getName();
-		}
-
-		return null;
+		return region.getName();
 	}
 
 }

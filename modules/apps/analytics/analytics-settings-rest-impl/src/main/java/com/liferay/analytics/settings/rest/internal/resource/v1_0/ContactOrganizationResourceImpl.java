@@ -7,7 +7,7 @@ package com.liferay.analytics.settings.rest.internal.resource.v1_0;
 
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.dto.v1_0.ContactOrganization;
-import com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ContactOrganizationDTOConverterContext;
+import com.liferay.analytics.settings.rest.internal.dto.v1_0.converter.ContactDTOConverterContext;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.ContactOrganizationResource;
 import com.liferay.portal.kernel.model.Organization;
@@ -59,7 +59,7 @@ public class ContactOrganizationResourceImpl
 			transform(
 				organizationBaseModelSearchResult.getBaseModels(),
 				organization -> _contactOrganizationDTOConverter.toDTO(
-					new ContactOrganizationDTOConverterContext(
+					new ContactDTOConverterContext(
 						organization.getOrganizationId(),
 						contextAcceptLanguage.getPreferredLocale(),
 						analyticsConfiguration.syncedOrganizationIds()),

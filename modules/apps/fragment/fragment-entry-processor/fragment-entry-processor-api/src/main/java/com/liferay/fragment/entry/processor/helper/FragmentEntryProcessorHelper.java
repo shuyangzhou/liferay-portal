@@ -43,6 +43,10 @@ public interface FragmentEntryProcessorHelper {
 
 	public long getFileEntryId(WebImage webImage);
 
+	public String getImageFieldValue(
+			String fieldName, long fileEntryId, Locale locale)
+		throws PortalException;
+
 	public InfoItemReference getImageFieldsInfoItemReference(long fileEntryId);
 
 	public InfoItemFieldMapped getInfoItemFieldMapped(

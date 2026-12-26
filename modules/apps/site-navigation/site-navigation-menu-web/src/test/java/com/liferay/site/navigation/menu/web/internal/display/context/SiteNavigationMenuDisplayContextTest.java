@@ -298,6 +298,7 @@ public class SiteNavigationMenuDisplayContextTest {
 		_setUpHttpServletRequestParameter(
 			"siteNavigationMenuExternalReferenceCode",
 			RandomTestUtil.randomString());
+		_setUpHttpServletRequestParameter("siteNavigationMenuType", "-1");
 
 		Group group = _getGroup();
 
@@ -317,7 +318,7 @@ public class SiteNavigationMenuDisplayContextTest {
 		_setUpSiteNavigationMenuPortletInstanceConfigurationSiteNavigationMenu(
 			RandomTestUtil.randomString(), null);
 		_setUpSiteNavigationMenuPortletInstanceConfigurationSiteNavigationMenuType(
-			-1);
+			SiteNavigationConstants.TYPE_PUBLIC_PAGES_HIERARCHY);
 
 		SiteNavigationMenuDisplayContext siteNavigationMenuDisplayContext =
 			new SiteNavigationMenuDisplayContext(_httpServletRequest);
@@ -331,6 +332,42 @@ public class SiteNavigationMenuDisplayContextTest {
 				SiteNavigationMenuItemLocalServiceUtil.
 					fetchSiteNavigationMenuItemByExternalReferenceCode(
 						rootMenuItemExternalReferenceCode, group.getGroupId()));
+	}
+
+	@Test
+	public void testGetRootMenuItemIdWithPrimaryNavigation()
+		throws ConfigurationException {
+
+		long rootMenuItemId = RandomTestUtil.randomLong();
+
+		_setUpSiteNavigationMenuItemLocalServiceUtil(
+			_group.getGroupId(), rootMenuItemId);
+
+		_setUpSiteNavigationMenuLocalServiceUtil(
+			_group.getGroupId(), RandomTestUtil.randomLong());
+
+		String rootMenuItemExternalReferenceCode =
+			RandomTestUtil.randomString();
+
+		_setUpSiteNavigationMenuPortletInstanceConfigurationRootMenuItem(
+			rootMenuItemExternalReferenceCode, null);
+
+		_setUpSiteNavigationMenuPortletInstanceConfigurationSiteNavigationMenuType(
+			SiteNavigationConstants.TYPE_PRIMARY);
+
+		SiteNavigationMenuDisplayContext siteNavigationMenuDisplayContext =
+			new SiteNavigationMenuDisplayContext(_httpServletRequest);
+
+		Assert.assertEquals(
+			String.valueOf(rootMenuItemId),
+			siteNavigationMenuDisplayContext.getRootMenuItemId());
+
+		_siteNavigationMenuItemLocalServiceUtilMockedStatic.verify(
+			() ->
+				SiteNavigationMenuItemLocalServiceUtil.
+					fetchSiteNavigationMenuItemByExternalReferenceCode(
+						rootMenuItemExternalReferenceCode,
+						_group.getGroupId()));
 	}
 
 	@Test
@@ -609,6 +646,13 @@ public class SiteNavigationMenuDisplayContextTest {
 			siteNavigationMenu.getSiteNavigationMenuId()
 		).thenReturn(
 			siteNavigationMenuId
+		);
+
+		_siteNavigationMenuLocalServiceUtilMockedStatic.when(
+			() -> SiteNavigationMenuLocalServiceUtil.fetchSiteNavigationMenu(
+				Mockito.anyLong(), Mockito.anyInt())
+		).thenReturn(
+			siteNavigationMenu
 		);
 
 		_siteNavigationMenuLocalServiceUtilMockedStatic.when(

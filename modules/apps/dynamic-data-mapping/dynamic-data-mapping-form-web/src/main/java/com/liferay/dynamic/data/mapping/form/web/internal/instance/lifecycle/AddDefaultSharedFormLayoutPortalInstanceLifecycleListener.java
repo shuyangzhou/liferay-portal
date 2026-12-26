@@ -52,8 +52,8 @@ public class AddDefaultSharedFormLayoutPortalInstanceLifecycleListener
 			group.getGroupId(), false, "/shared");
 
 		if (sharedLayout == null) {
-			sharedLayout = _addPublicLayout(
-				company.getCompanyId(), group.getGroupId());
+			sharedLayout = _addLayout(
+				company.getCompanyId(), group.getGroupId(), false);
 		}
 
 		_verifyLayout(sharedLayout);
@@ -62,8 +62,11 @@ public class AddDefaultSharedFormLayoutPortalInstanceLifecycleListener
 			group.getGroupId(), true, "/shared");
 
 		if (privateLayout == null) {
-			privateLayout = _addPrivateLayout(
-				company.getCompanyId(), group.getGroupId());
+			privateLayout = _addLayout(
+				company.getCompanyId(), group.getGroupId(), true);
+
+			_updateUserLayoutViewPermissionPermission(
+				company.getCompanyId(), privateLayout);
 		}
 
 		_verifyLayout(privateLayout);
@@ -82,35 +85,8 @@ public class AddDefaultSharedFormLayoutPortalInstanceLifecycleListener
 			GroupConstants.FORMS_FRIENDLY_URL, false, false, true, null);
 	}
 
-	private Layout _addPrivateLayout(long companyId, long groupId)
-		throws Exception {
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-		serviceContext.setAttribute(
-			"layout.instanceable.allowed", Boolean.TRUE);
-		serviceContext.setAttribute("layoutUpdateable", Boolean.FALSE);
-		serviceContext.setScopeGroupId(groupId);
-
-		long guestUserId = _userLocalService.getGuestUserId(companyId);
-
-		serviceContext.setUserId(guestUserId);
-
-		Layout layout = _layoutLocalService.addLayout(
-			null, guestUserId, groupId, true,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, "Shared",
-			StringPool.BLANK, StringPool.BLANK,
-			DDMFormPortletLayoutTypeConstants.LAYOUT_TYPE, true, "/shared",
-			serviceContext);
-
-		_updateUserLayoutViewPermissionPermission(companyId, layout);
-
-		return layout;
-	}
-
-	private Layout _addPublicLayout(long companyId, long groupId)
+	private Layout _addLayout(
+			long companyId, long groupId, boolean privateLayout)
 		throws Exception {
 
 		ServiceContext serviceContext = new ServiceContext();
@@ -127,7 +103,7 @@ public class AddDefaultSharedFormLayoutPortalInstanceLifecycleListener
 		serviceContext.setUserId(guestUserId);
 
 		return _layoutLocalService.addLayout(
-			null, guestUserId, groupId, false,
+			null, guestUserId, groupId, privateLayout,
 			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, "Shared",
 			StringPool.BLANK, StringPool.BLANK,
 			DDMFormPortletLayoutTypeConstants.LAYOUT_TYPE, true, "/shared",

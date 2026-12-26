@@ -61,7 +61,8 @@ public class InheritedFragmentEntryVerticalCard
 		if (!FragmentPermission.contains(
 				themeDisplay.getPermissionChecker(),
 				themeDisplay.getScopeGroupId(),
-				FragmentActionKeys.MANAGE_FRAGMENT_ENTRIES)) {
+				FragmentActionKeys.MANAGE_FRAGMENT_ENTRIES) ||
+			fragmentEntry.isTypeReact() || fragmentEntry.isMarketplace()) {
 
 			return null;
 		}

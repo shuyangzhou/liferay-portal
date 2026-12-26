@@ -7,7 +7,6 @@ package com.liferay.dynamic.data.mapping.form.web.internal.display.context;
 
 import com.liferay.dynamic.data.mapping.constants.DDMActionKeys;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldOptionsFactory;
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderer;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderingContext;
@@ -116,7 +115,6 @@ public class DDMFormDisplayContext {
 
 	public DDMFormDisplayContext(
 		DDMFormFieldOptionsFactory ddmFormFieldOptionsFactory,
-		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
 		DDMFormInstanceLocalService ddmFormInstanceLocalService,
 		DDMFormInstanceRecordService ddmFormInstanceRecordService,
 		DDMFormInstanceRecordVersionLocalService
@@ -140,7 +138,6 @@ public class DDMFormDisplayContext {
 		WorkflowDefinitionLinkLocalService workflowDefinitionLinkLocalService) {
 
 		_ddmFormFieldOptionsFactory = ddmFormFieldOptionsFactory;
-		_ddmFormFieldTypeServicesRegistry = ddmFormFieldTypeServicesRegistry;
 		_ddmFormInstanceLocalService = ddmFormInstanceLocalService;
 		_ddmFormInstanceRecordService = ddmFormInstanceRecordService;
 		_ddmFormInstanceRecordVersionLocalService =
@@ -307,15 +304,21 @@ public class DDMFormDisplayContext {
 						getLatestFormInstanceRecordVersion()));
 		}
 
-		return _ddmFormRenderer.getDDMFormTemplateContext(
-			ddmForm, getDDMFormLayout(ddmFormInstance),
-			createDDMFormRenderingContext(
-				ddmForm, ddmFormInstance,
+		DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion = null;
+
+		if (!isGuestUser()) {
+			ddmFormInstanceRecordVersion =
 				_ddmFormInstanceRecordVersionLocalService.
 					fetchLatestFormInstanceRecordVersion(
 						_getUserId(), getFormInstanceId(),
 						getFormInstanceVersion(),
-						WorkflowConstants.STATUS_DRAFT)));
+						WorkflowConstants.STATUS_DRAFT);
+		}
+
+		return _ddmFormRenderer.getDDMFormTemplateContext(
+			ddmForm, getDDMFormLayout(ddmFormInstance),
+			createDDMFormRenderingContext(
+				ddmForm, ddmFormInstance, ddmFormInstanceRecordVersion));
 	}
 
 	public DDMFormSuccessPageSettings getDDMFormSuccessPageSettings()
@@ -488,10 +491,6 @@ public class DDMFormDisplayContext {
 	}
 
 	public long getFormInstanceRecordId() {
-		if (_ddmFormInstanceRecordId != 0) {
-			return _ddmFormInstanceRecordId;
-		}
-
 		return PrefsParamUtil.getLong(
 			_renderRequest.getPreferences(), _renderRequest,
 			"formInstanceRecordId");
@@ -1254,13 +1253,10 @@ public class DDMFormDisplayContext {
 	private Boolean _autosaveEnabled;
 	private final String _containerId;
 	private final DDMFormFieldOptionsFactory _ddmFormFieldOptionsFactory;
-	private final DDMFormFieldTypeServicesRegistry
-		_ddmFormFieldTypeServicesRegistry;
 	private DDMFormInstance _ddmFormInstance;
 	private long _ddmFormInstanceId;
 	private final DDMFormInstanceLocalService _ddmFormInstanceLocalService;
 	private DDMFormInstanceRecord _ddmFormInstanceRecord;
-	private long _ddmFormInstanceRecordId;
 	private final DDMFormInstanceRecordService _ddmFormInstanceRecordService;
 	private final DDMFormInstanceRecordVersionLocalService
 		_ddmFormInstanceRecordVersionLocalService;

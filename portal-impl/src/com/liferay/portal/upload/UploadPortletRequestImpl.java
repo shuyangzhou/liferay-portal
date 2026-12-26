@@ -178,17 +178,10 @@ public class UploadPortletRequestImpl
 
 	@Override
 	public Map<String, FileItem[]> getMultipartParameterMap() {
-		if (!(_uploadServletRequest instanceof UploadServletRequestImpl)) {
-			return Collections.emptyMap();
-		}
-
 		Map<String, FileItem[]> map = new HashMap<>();
 
-		UploadServletRequestImpl uploadServletRequestImpl =
-			(UploadServletRequestImpl)_uploadServletRequest;
-
 		Map<String, FileItem[]> multipartParameterMap =
-			uploadServletRequestImpl.getMultipartParameterMap();
+			_uploadServletRequest.getMultipartParameterMap();
 
 		for (Map.Entry<String, FileItem[]> entry :
 				multipartParameterMap.entrySet()) {
@@ -274,17 +267,10 @@ public class UploadPortletRequestImpl
 
 	@Override
 	public Map<String, List<String>> getRegularParameterMap() {
-		if (!(_uploadServletRequest instanceof UploadServletRequestImpl)) {
-			return Collections.emptyMap();
-		}
-
 		Map<String, List<String>> map = new HashMap<>();
 
-		UploadServletRequestImpl uploadServletRequestImpl =
-			(UploadServletRequestImpl)_uploadServletRequest;
-
 		Map<String, List<String>> regularParameterMap =
-			uploadServletRequestImpl.getRegularParameterMap();
+			_uploadServletRequest.getRegularParameterMap();
 
 		for (Map.Entry<String, List<String>> entry :
 				regularParameterMap.entrySet()) {

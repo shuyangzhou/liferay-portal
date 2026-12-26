@@ -79,8 +79,7 @@ public class ViewUADEntitiesDisplay {
 			userOwnedPKs.add(String.valueOf(entity.getPrimaryKey()));
 		}
 
-		return StringUtil.merge(
-			userOwnedPKs.toArray(new String[0]), StringPool.COMMA);
+		return StringUtil.merge(userOwnedPKs, StringPool.COMMA);
 	}
 
 	public boolean isHierarchy() {

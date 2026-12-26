@@ -568,12 +568,6 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 					pageTemplateCollection.getDescription());
 		}
 
-		if (layoutPageTemplateCollection == null) {
-			throw new PortalException(
-				"Invalid layout page template collection ID: " +
-					layoutPageTemplateCollectionId);
-		}
-
 		return layoutPageTemplateCollection;
 	}
 
@@ -1559,6 +1553,8 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 							new String[] {displayPageTemplate.getName()},
 							"x-could-not-be-imported-because-its-page-" +
 								"definition-is-invalid")));
+
+				continue;
 			}
 
 			try {
@@ -1820,7 +1816,7 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 				layoutUtilityPageEntry =
 					_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 						externalReferenceCode, groupId, 0, 0, false, name, type,
-						null, serviceContext);
+						null, null, serviceContext);
 
 				added = true;
 			}

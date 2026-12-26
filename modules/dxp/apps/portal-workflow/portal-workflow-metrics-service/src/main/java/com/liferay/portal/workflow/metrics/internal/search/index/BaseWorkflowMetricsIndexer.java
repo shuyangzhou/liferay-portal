@@ -21,12 +21,11 @@ import com.liferay.portal.search.engine.adapter.document.BulkDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.UpdateDocumentRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
-import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.hits.SearchHit;
-import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
+import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.util.PortalInstances;
 import com.liferay.portal.workflow.metrics.internal.petra.executor.WorkflowMetricsPortalExecutor;
 import com.liferay.portal.workflow.metrics.internal.search.index.util.WorkflowMetricsIndexerUtil;
@@ -156,46 +155,39 @@ public abstract class BaseWorkflowMetricsIndexer {
 			booleanQuery.addFilterQueryClauses(filterQuery));
 
 		searchSearchRequest.setSelectedFieldNames("uid");
-		searchSearchRequest.setSize(10000);
 
-		SearchSearchResponse searchSearchResponse = searchEngineAdapter.execute(
-			searchSearchRequest);
+		WorkflowMetricsIndexUtil.search(
+			searchEngineAdapter,
+			searchHits -> {
+				BulkDocumentRequest bulkDocumentRequest =
+					new BulkDocumentRequest();
 
-		SearchHits searchHits = searchSearchResponse.getSearchHits();
+				for (SearchHit searchHit : searchHits.getSearchHits()) {
+					Document document = searchHit.getDocument();
+					DocumentBuilder documentBuilder =
+						DocumentBuilderFactory.builder();
 
-		if (searchHits.getTotalHits() == 0) {
-			return;
-		}
+					documentBuilder.setString("uid", document.getString("uid"));
 
-		BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
+					fieldsMap.forEach(documentBuilder::setValue);
 
-		for (SearchHit searchHit : searchHits.getSearchHits()) {
-			Document document = searchHit.getDocument();
-			DocumentBuilder documentBuilder = DocumentBuilderFactory.builder();
+					UpdateDocumentRequest updateDocumentRequest =
+						new UpdateDocumentRequest(
+							getIndexName(companyId), document.getString("uid"),
+							documentBuilder.build());
 
-			documentBuilder.setString("uid", document.getString("uid"));
+					updateDocumentRequest.setUpsert(true);
 
-			fieldsMap.forEach(documentBuilder::setValue);
+					bulkDocumentRequest.addBulkableDocumentRequest(
+						updateDocumentRequest);
+				}
 
-			UpdateDocumentRequest updateDocumentRequest =
-				new UpdateDocumentRequest(
-					getIndexName(companyId), document.getString("uid"),
-					documentBuilder.build());
+				bulkDocumentRequest.setRefresh(
+					IndexWriterHelperUtil.isIndexCommitImmediately());
 
-			updateDocumentRequest.setUpsert(true);
-
-			bulkDocumentRequest.addBulkableDocumentRequest(
-				updateDocumentRequest);
-		}
-
-		if (ListUtil.isNotEmpty(
-				bulkDocumentRequest.getBulkableDocumentRequests())) {
-
-			bulkDocumentRequest.setRefresh(
-				IndexWriterHelperUtil.isIndexCommitImmediately());
-
-			searchEngineAdapter.execute(bulkDocumentRequest);
-		}
+				searchEngineAdapter.execute(bulkDocumentRequest);
+			},
+			searchSearchRequest, sorts);
 	}
 
 	@Reference
@@ -203,6 +195,9 @@ public abstract class BaseWorkflowMetricsIndexer {
 
 	@Reference
 	protected SearchEngineAdapter searchEngineAdapter;
+
+	@Reference
+	protected Sorts sorts;
 
 	@Reference
 	protected WorkflowMetricsPortalExecutor workflowMetricsPortalExecutor;

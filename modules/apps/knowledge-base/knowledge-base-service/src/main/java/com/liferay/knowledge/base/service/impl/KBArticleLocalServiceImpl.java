@@ -1178,6 +1178,13 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				kbFolderId = parentKBArticle.getKbFolderId();
 			}
 
+			long oldKBFolderId = kbArticle.getKbFolderId();
+			String urlTitle = kbArticle.getUrlTitle();
+
+			if (oldKBFolderId != kbFolderId) {
+				urlTitle = _getUniqueUrlTitle(kbArticle, kbFolderId);
+			}
+
 			List<KBArticle> kbArticles = getKBArticleVersions(
 				resourcePrimKey, WorkflowConstants.STATUS_ANY,
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
@@ -1188,6 +1195,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 					parentResourceClassNameId);
 				curKBArticle.setParentResourcePrimKey(parentResourcePrimKey);
 				curKBArticle.setKbFolderId(kbFolderId);
+				curKBArticle.setUrlTitle(urlTitle);
 				curKBArticle.setPriority(priority);
 
 				curKBArticle = kbArticlePersistence.update(curKBArticle);
@@ -1195,12 +1203,14 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				_indexKBArticle(curKBArticle);
 			}
 
-			if (kbArticle.getKbFolderId() != kbFolderId) {
+			if (oldKBFolderId != kbFolderId) {
 				List<KBArticle> descendantKBArticles =
 					getAllDescendantKBArticles(
 						resourcePrimKey, WorkflowConstants.STATUS_ANY, null);
 
 				for (KBArticle curKBArticle : descendantKBArticles) {
+					urlTitle = _getUniqueUrlTitle(curKBArticle, kbFolderId);
+
 					List<KBArticle> kbArticleVersions = getKBArticleVersions(
 						curKBArticle.getResourcePrimKey(),
 						WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
@@ -1209,6 +1219,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 
 					for (KBArticle kbArticleVersion : kbArticleVersions) {
 						kbArticleVersion.setKbFolderId(kbFolderId);
+						kbArticleVersion.setUrlTitle(urlTitle);
 
 						kbArticleVersion = kbArticlePersistence.update(
 							kbArticleVersion);
@@ -1847,10 +1858,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			userId, resourcePrimKey, selectedFileName, inputStream,
 			tempFileEntry.getMimeType());
 
-		if (tempFileEntry != null) {
-			TempFileEntryUtil.deleteTempFileEntry(
-				tempFileEntry.getFileEntryId());
-		}
+		TempFileEntryUtil.deleteTempFileEntry(tempFileEntry.getFileEntryId());
 	}
 
 	private void _addKBArticleAttachments(
@@ -2282,12 +2290,6 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				).and(
 					KBArticleTable.INSTANCE.status.eq(
 						WorkflowConstants.STATUS_SCHEDULED)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_DRAFT)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_PENDING)
 				)
 			).orderBy(
 				KBArticleTable.INSTANCE.createDate.ascending()
@@ -2419,7 +2421,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			_getKBGroupServiceConfiguration(groupId);
 
 		if (!kbGroupServiceConfiguration.articleIncrementPriorityEnabled()) {
-			return KBArticleConstants.DEFAULT_VERSION;
+			return KBArticleConstants.DEFAULT_PRIORITY;
 		}
 
 		List<KBArticle> kbArticles = getKBArticles(
@@ -2491,6 +2493,22 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 		}
 
 		return kbGroupServiceConfiguration.emailKBArticleUpdatedSubject();
+	}
+
+	private String _getUniqueUrlTitle(KBArticle kbArticle, long kbFolderId)
+		throws PortalException {
+
+		int count = kbArticlePersistence.countByG_KBFI_UT_NotS(
+			kbArticle.getGroupId(), kbFolderId, kbArticle.getUrlTitle(),
+			WorkflowConstants.STATUS_IN_TRASH);
+
+		if (count == 0) {
+			return kbArticle.getUrlTitle();
+		}
+
+		return _getUniqueUrlTitle(
+			kbArticle.getGroupId(), kbFolderId, kbArticle.getKbArticleId(),
+			kbArticle.getTitle());
 	}
 
 	private String _getUniqueUrlTitle(

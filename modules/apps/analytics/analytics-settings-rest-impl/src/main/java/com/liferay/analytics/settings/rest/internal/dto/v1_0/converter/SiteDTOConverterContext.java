@@ -24,12 +24,8 @@ public class SiteDTOConverterContext extends DefaultDTOConverterContext {
 		_channelNames = channelNames;
 	}
 
-	public String getChannelName(Long analyticsChannelId) {
-		if (analyticsChannelId == null) {
-			return null;
-		}
-
-		return _channelNames.getOrDefault(analyticsChannelId, null);
+	public String getChannelName(long analyticsChannelId) {
+		return _channelNames.get(analyticsChannelId);
 	}
 
 	private final Map<Long, String> _channelNames;

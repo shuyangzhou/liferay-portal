@@ -60,7 +60,8 @@ public class DepotEntryURLUtil {
 		Group group = depotEntry.getGroup();
 
 		return PermissionsURLTag.doTag(
-			StringPool.BLANK, DepotEntry.class.getName(), group.getName(),
+			StringPool.BLANK, DepotEntry.class.getName(),
+			group.getDescriptiveName(liferayPortletRequest.getLocale()),
 			group.getGroupId(), String.valueOf(depotEntry.getDepotEntryId()),
 			LiferayWindowState.POP_UP.toString(), null,
 			liferayPortletRequest.getHttpServletRequest());

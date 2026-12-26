@@ -107,6 +107,14 @@ public class CommercePaymentServlet extends HttpServlet {
 				httpServletRequest, "entryKey");
 
 			if ((entryId == 0) && Validator.isBlank(entryKey)) {
+				redirect = ParamUtil.getString(httpServletRequest, "nextStep");
+
+				URL url = new URL(redirect);
+
+				if (!Objects.equals(portalURL.getHost(), url.getHost())) {
+					throw new ServletException();
+				}
+
 				commerceOrder = _commercePaymentHttpHelper.getCommerceOrder(
 					httpServletRequest);
 
@@ -128,14 +136,6 @@ public class CommercePaymentServlet extends HttpServlet {
 					_commercePaymentHelper.getCommercePaymentIntegration(
 						commerceChannelId,
 						commerceOrder.getCommercePaymentMethodKey());
-
-				redirect = ParamUtil.getString(httpServletRequest, "nextStep");
-
-				URL url = new URL(redirect);
-
-				if (!Objects.equals(portalURL.getHost(), url.getHost())) {
-					throw new ServletException();
-				}
 			}
 			else {
 				commercePaymentEntry =
@@ -210,6 +210,33 @@ public class CommercePaymentServlet extends HttpServlet {
 			catch (PortalException portalException) {
 				_log.error(portalException);
 			}
+		}
+	}
+
+	private void _forwardOrRedirect(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse, URL portalURL,
+			URL redirectURL)
+		throws Exception {
+
+		if (Objects.equals(portalURL.getHost(), redirectURL.getHost())) {
+			Map<String, String> paramsMap = _getQueryMap(
+				redirectURL.getQuery());
+
+			Set<Map.Entry<String, String>> entries = paramsMap.entrySet();
+
+			for (Map.Entry<String, String> param : entries) {
+				httpServletRequest.setAttribute(
+					param.getKey(), param.getValue());
+			}
+
+			RequestDispatcher requestDispatcher =
+				httpServletRequest.getRequestDispatcher(redirectURL.getPath());
+
+			requestDispatcher.forward(httpServletRequest, httpServletResponse);
+		}
+		else {
+			httpServletResponse.sendRedirect(redirectURL.toString());
 		}
 	}
 
@@ -515,29 +542,9 @@ public class CommercePaymentServlet extends HttpServlet {
 				}
 			}
 
-			URL redirectURL = new URL(commercePaymentEntry.getRedirectURL());
-
-			if (Objects.equals(portalURL.getHost(), redirectURL.getHost())) {
-				Map<String, String> paramsMap = _getQueryMap(
-					redirectURL.getQuery());
-
-				Set<Map.Entry<String, String>> entries = paramsMap.entrySet();
-
-				for (Map.Entry<String, String> param : entries) {
-					httpServletRequest.setAttribute(
-						param.getKey(), param.getValue());
-				}
-
-				RequestDispatcher requestDispatcher =
-					httpServletRequest.getRequestDispatcher(
-						redirectURL.getPath());
-
-				requestDispatcher.forward(
-					httpServletRequest, httpServletResponse);
-			}
-			else {
-				httpServletResponse.sendRedirect(redirectURL.toString());
-			}
+			_forwardOrRedirect(
+				httpServletRequest, httpServletResponse, portalURL,
+				new URL(commercePaymentEntry.getRedirectURL()));
 
 			return;
 		}
@@ -594,29 +601,9 @@ public class CommercePaymentServlet extends HttpServlet {
 		if (commercePaymentResult.isSuccess() &&
 			commercePaymentResult.isOnlineRedirect()) {
 
-			URL redirectURL = new URL(commercePaymentResult.getRedirectUrl());
-
-			if (Objects.equals(portalURL.getHost(), redirectURL.getHost())) {
-				Map<String, String> paramsMap = _getQueryMap(
-					redirectURL.getQuery());
-
-				Set<Map.Entry<String, String>> entries = paramsMap.entrySet();
-
-				for (Map.Entry<String, String> param : entries) {
-					httpServletRequest.setAttribute(
-						param.getKey(), param.getValue());
-				}
-
-				RequestDispatcher requestDispatcher =
-					httpServletRequest.getRequestDispatcher(
-						redirectURL.getPath());
-
-				requestDispatcher.forward(
-					httpServletRequest, httpServletResponse);
-			}
-			else {
-				httpServletResponse.sendRedirect(redirectURL.toString());
-			}
+			_forwardOrRedirect(
+				httpServletRequest, httpServletResponse, portalURL,
+				new URL(commercePaymentResult.getRedirectUrl()));
 		}
 
 		// Offline methods, payment complete

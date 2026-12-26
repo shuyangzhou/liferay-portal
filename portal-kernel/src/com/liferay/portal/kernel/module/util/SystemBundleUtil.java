@@ -128,12 +128,7 @@ public class SystemBundleUtil {
 			}
 		}
 		catch (Throwable throwable2) {
-			if (throwable1 == null) {
-				throwable1 = throwable2;
-			}
-			else {
-				throwable1.addSuppressed(throwable2);
-			}
+			throwable1 = throwable2;
 		}
 
 		if (systemBundleProviders.isEmpty()) {

@@ -242,7 +242,7 @@ public class CPDefinitionVirtualSettingDisplayContext
 
 	public FileEntry getFileEntry(long fileEntryId) throws PortalException {
 		if (fileEntryId > 0) {
-			return _dlAppService.getFileEntry(fileEntryId);
+			return _dlAppService.fetchFileEntry(fileEntryId);
 		}
 
 		return null;
@@ -303,13 +303,7 @@ public class CPDefinitionVirtualSettingDisplayContext
 			return null;
 		}
 
-		long fileEntryId = cpDefinitionVirtualSetting.getSampleFileEntryId();
-
-		if (fileEntryId > 0) {
-			return _dlAppService.getFileEntry(fileEntryId);
-		}
-
-		return null;
+		return getFileEntry(cpDefinitionVirtualSetting.getSampleFileEntryId());
 	}
 
 	public String getSampleItemSelctorURL() throws PortalException {

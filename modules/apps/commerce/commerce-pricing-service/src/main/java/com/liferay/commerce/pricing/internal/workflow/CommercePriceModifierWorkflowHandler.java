@@ -39,6 +39,19 @@ public class CommercePriceModifierWorkflowHandler
 	}
 
 	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CommercePriceModifier commercePriceModifier =
+			_commercePriceModifierLocalService.fetchCommercePriceModifier(
+				classPK);
+
+		if (commercePriceModifier == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		return commercePriceModifier.getTitle();
+	}
+
+	@Override
 	public String getType(Locale locale) {
 		return ResourceActionsUtil.getModelResource(locale, getClassName());
 	}

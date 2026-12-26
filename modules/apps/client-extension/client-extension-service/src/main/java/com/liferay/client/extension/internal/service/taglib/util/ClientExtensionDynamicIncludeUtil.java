@@ -10,12 +10,12 @@ import com.liferay.client.extension.service.ClientExtensionEntryRelLocalServiceU
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 
 /**
  * @author Eudaldo Alonso
@@ -25,92 +25,48 @@ public class ClientExtensionDynamicIncludeUtil {
 	public static List<ClientExtensionEntryRel> getClientExtensionEntryRels(
 		Layout layout, String type) {
 
-		List<ClientExtensionEntryRel> clientExtensionEntryRels =
-			new ArrayList<>();
+		Map<String, ClientExtensionEntryRel> clientExtensionEntryRels =
+			new LinkedHashMap<>();
 
 		LayoutSet layoutSet = layout.getLayoutSet();
 
-		List<ClientExtensionEntryRel> layoutSetClientExtensionEntryRels =
-			ClientExtensionEntryRelLocalServiceUtil.getClientExtensionEntryRels(
-				PortalUtil.getClassNameId(LayoutSet.class),
-				layoutSet.getLayoutSetId(), type);
-
-		for (ClientExtensionEntryRel layoutSetClientExtensionEntryRel :
-				layoutSetClientExtensionEntryRels) {
-
-			if (ListUtil.exists(
-					clientExtensionEntryRels,
-					clientExtensionEntryRel -> Objects.equals(
-						layoutSetClientExtensionEntryRel.
-							getCETExternalReferenceCode(),
-						clientExtensionEntryRel.
-							getCETExternalReferenceCode()))) {
-
-				continue;
-			}
-
-			clientExtensionEntryRels.add(layoutSetClientExtensionEntryRel);
-		}
-
-		Layout masterLayout = null;
+		_addClientExtensionEntryRels(
+			LayoutSet.class, layoutSet.getLayoutSetId(),
+			clientExtensionEntryRels, type);
 
 		long masterLayoutPlid = layout.getMasterLayoutPlid();
 
 		if (masterLayoutPlid > 0) {
-			masterLayout = LayoutLocalServiceUtil.fetchLayout(masterLayoutPlid);
-		}
+			Layout masterLayout = LayoutLocalServiceUtil.fetchLayout(
+				masterLayoutPlid);
 
-		if (masterLayout != null) {
-			List<ClientExtensionEntryRel> masterLayoutClientExtensionEntryRels =
-				ClientExtensionEntryRelLocalServiceUtil.
-					getClientExtensionEntryRels(
-						PortalUtil.getClassNameId(Layout.class),
-						masterLayout.getPlid(), type);
-
-			for (ClientExtensionEntryRel masterLayoutClientExtensionEntryRel :
-					masterLayoutClientExtensionEntryRels) {
-
-				if (ListUtil.exists(
-						clientExtensionEntryRels,
-						clientExtensionEntryRel -> Objects.equals(
-							masterLayoutClientExtensionEntryRel.
-								getCETExternalReferenceCode(),
-							clientExtensionEntryRel.
-								getCETExternalReferenceCode()))) {
-
-					continue;
-				}
-
-				clientExtensionEntryRels.add(
-					masterLayoutClientExtensionEntryRel);
+			if (masterLayout != null) {
+				_addClientExtensionEntryRels(
+					Layout.class, masterLayoutPlid, clientExtensionEntryRels,
+					type);
 			}
 		}
 
-		List<ClientExtensionEntryRel> layoutClientExtensionEntryRels =
-			new ArrayList<>(
+		_addClientExtensionEntryRels(
+			Layout.class, layout.getPlid(), clientExtensionEntryRels, type);
+
+		return new ArrayList<>(clientExtensionEntryRels.values());
+	}
+
+	private static void _addClientExtensionEntryRels(
+		Class<?> clazz, long classPK,
+		Map<String, ClientExtensionEntryRel> clientExtensionEntryRels,
+		String type) {
+
+		for (ClientExtensionEntryRel clientExtensionEntryRel :
 				ClientExtensionEntryRelLocalServiceUtil.
 					getClientExtensionEntryRels(
-						PortalUtil.getClassNameId(Layout.class),
-						layout.getPlid(), type));
+						PortalUtil.getClassNameId(clazz), classPK, type)) {
 
-		for (ClientExtensionEntryRel layoutClientExtensionEntryRel :
-				layoutClientExtensionEntryRels) {
-
-			if (ListUtil.exists(
-					clientExtensionEntryRels,
-					clientExtensionEntryRel -> Objects.equals(
-						layoutClientExtensionEntryRel.
-							getCETExternalReferenceCode(),
-						clientExtensionEntryRel.
-							getCETExternalReferenceCode()))) {
-
-				continue;
-			}
-
-			clientExtensionEntryRels.add(layoutClientExtensionEntryRel);
+			clientExtensionEntryRels.putIfAbsent(
+				clientExtensionEntryRel.getCETExternalReferenceCode(),
+				clientExtensionEntryRel);
 		}
-
-		return clientExtensionEntryRels;
 	}
 
 }

@@ -54,16 +54,17 @@ public class CommerceOrderUpgradeProcess extends UpgradeProcess {
 	private String _getShippable(Connection connection, long commerceOrderId)
 		throws Exception {
 
-		PreparedStatement preparedStatement = connection.prepareStatement(
-			"select distinct shippable from CommerceOrderItem where " +
-				"commerceOrderId = ?");
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select distinct shippable from CommerceOrderItem where " +
+					"commerceOrderId = ?")) {
 
-		preparedStatement.setLong(1, commerceOrderId);
+			preparedStatement.setLong(1, commerceOrderId);
 
-		try (ResultSet resultSet = preparedStatement.executeQuery()) {
-			while (resultSet.next()) {
-				if (resultSet.getBoolean("shippable")) {
-					return "[$TRUE$]";
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					if (resultSet.getBoolean("shippable")) {
+						return "[$TRUE$]";
+					}
 				}
 			}
 		}

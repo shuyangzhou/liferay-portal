@@ -16,11 +16,7 @@ public class PayPalCommercePaymentMethodConstants {
 
 	public static final String APPROVE_URL = "approve";
 
-	public static final String AUTHORIZATION_STATE_COMPLETED = "completed";
-
 	public static final String AUTHORIZATION_STATE_CREATED = "created";
-
-	public static final String AUTHORIZATION_STATE_VOIDED = "voided";
 
 	public static final String AUTO_BILLING_AMOUNT_ENABLED = "YES";
 
@@ -40,8 +36,6 @@ public class PayPalCommercePaymentMethodConstants {
 
 	public static final String INTENT_CAPTURE = "CAPTURE";
 
-	public static final String INTENT_SALE = "sale";
-
 	public static final String MODE_LIVE = "live";
 
 	public static final String MODE_SANDBOX = "sandbox";
@@ -53,9 +47,6 @@ public class PayPalCommercePaymentMethodConstants {
 	public static final String OPERATION_REPLACE = "replace";
 
 	public static final String PAYMENT_DEFINITION_REGULAR = "REGULAR";
-
-	public static final String PAYMENT_INTEGRATION_SERVLET_PATH =
-		"commerce-paypal-payment-integration";
 
 	public static final String PAYMENT_METHOD_SERVLET_PATH =
 		"commerce-paypal-payment-method";
@@ -86,10 +77,6 @@ public class PayPalCommercePaymentMethodConstants {
 	public static final String STATE = "state";
 
 	public static final String SUSPENDED = "Suspended";
-
-	public static final String USER_ACTION = "useraction";
-
-	public static final String USER_ACTION_COMMIT = "commit";
 
 	public static final String USER_ACTION_PAY_NOW = "PAY_NOW";
 

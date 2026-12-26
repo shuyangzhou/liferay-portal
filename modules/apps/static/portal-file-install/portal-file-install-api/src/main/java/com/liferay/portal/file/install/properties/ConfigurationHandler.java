@@ -529,19 +529,35 @@ public class ConfigurationHandler {
 		HashMapBuilder.<Class<?>, Integer>put(
 			Boolean.class, _TOKEN_BOOLEAN
 		).put(
+			boolean.class, Character.toLowerCase(_TOKEN_BOOLEAN)
+		).put(
 			Byte.class, _TOKEN_BYTE
+		).put(
+			byte.class, Character.toLowerCase(_TOKEN_BYTE)
+		).put(
+			char.class, Character.toLowerCase(_TOKEN_CHARACTER)
 		).put(
 			Character.class, _TOKEN_CHARACTER
 		).put(
 			Double.class, _TOKEN_DOUBLE
 		).put(
+			double.class, Character.toLowerCase(_TOKEN_DOUBLE)
+		).put(
 			Float.class, _TOKEN_FLOAT
+		).put(
+			float.class, Character.toLowerCase(_TOKEN_FLOAT)
+		).put(
+			int.class, Character.toLowerCase(_TOKEN_INTEGER)
 		).put(
 			Integer.class, _TOKEN_INTEGER
 		).put(
 			Long.class, _TOKEN_LONG
 		).put(
+			long.class, Character.toLowerCase(_TOKEN_LONG)
+		).put(
 			Short.class, _TOKEN_SHORT
+		).put(
+			short.class, Character.toLowerCase(_TOKEN_SHORT)
 		).build();
 
 	static {

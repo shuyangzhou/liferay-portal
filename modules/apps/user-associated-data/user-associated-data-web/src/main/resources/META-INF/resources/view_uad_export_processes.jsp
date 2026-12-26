@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-UADExportProcessDisplayContext uadExportProcessDisplayContext = new UADExportProcessDisplayContext(request, renderResponse);
+UADExportProcessDisplayContext uadExportProcessDisplayContext = new UADExportProcessDisplayContext(request);
 
 UADExportProcessManagementToolbarDisplayContext uadExportProcessManagementToolbarDisplayContext = new UADExportProcessManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, uadExportProcessDisplayContext.getSearchContainer());
 

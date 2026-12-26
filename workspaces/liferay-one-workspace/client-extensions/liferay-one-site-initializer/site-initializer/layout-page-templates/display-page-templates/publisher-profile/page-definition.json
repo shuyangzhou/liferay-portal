@@ -21,7 +21,6 @@
 							},
 							"indexed": true,
 							"layout": {
-								"align": "middle",
 								"contentDisplay": "FlexRow"
 							}
 						},

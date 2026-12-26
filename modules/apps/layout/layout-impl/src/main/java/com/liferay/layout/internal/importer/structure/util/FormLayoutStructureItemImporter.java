@@ -21,7 +21,6 @@ import com.liferay.layout.util.structure.FormStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Layout;
@@ -32,8 +31,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -67,29 +64,7 @@ public class FormLayoutStructureItemImporter
 			return formStyledLayoutStructureItem;
 		}
 
-		if (definitionMap.get("cssClasses") instanceof List<?> cssClasses) {
-			formStyledLayoutStructureItem.setCssClasses(
-				new HashSet<>((List<String>)cssClasses));
-		}
-
-		Object customCSS = definitionMap.get("customCSS");
-
-		if (customCSS != null) {
-			formStyledLayoutStructureItem.setCustomCSS(
-				String.valueOf(customCSS));
-		}
-
-		if (definitionMap.get("customCSSViewports") instanceof
-				List<?> customCSSViewports) {
-
-			for (Map<String, Object> customCSSViewport :
-					(List<Map<String, Object>>)customCSSViewports) {
-
-				formStyledLayoutStructureItem.setCustomCSSViewport(
-					(String)customCSSViewport.get("id"),
-					(String)customCSSViewport.get("customCSS"));
-			}
-		}
+		importCSS(definitionMap, formStyledLayoutStructureItem);
 
 		Map<String, Object> sourceMap = (Map<String, Object>)definitionMap.get(
 			"formConfig");
@@ -161,31 +136,11 @@ public class FormLayoutStructureItemImporter
 			}
 		}
 
-		Map<String, Object> fragmentStyleMap =
-			(Map<String, Object>)definitionMap.get("fragmentStyle");
+		importFragmentStyle(
+			definitionMap, layoutStructureItemImporterContext,
+			formStyledLayoutStructureItem);
 
-		if (fragmentStyleMap != null) {
-			JSONObject jsonObject = JSONUtil.put(
-				"styles",
-				toStylesJSONObject(
-					layoutStructureItemImporterContext, fragmentStyleMap));
-
-			formStyledLayoutStructureItem.updateItemConfig(jsonObject);
-		}
-
-		if (definitionMap.get("fragmentViewports") instanceof
-				List<?> fragmentViewports) {
-
-			for (Map<String, Object> fragmentViewport :
-					(List<Map<String, Object>>)fragmentViewports) {
-
-				JSONObject jsonObject = JSONUtil.put(
-					(String)fragmentViewport.get("id"),
-					toFragmentViewportStylesJSONObject(fragmentViewport));
-
-				formStyledLayoutStructureItem.updateItemConfig(jsonObject);
-			}
-		}
+		importFragmentViewports(definitionMap, formStyledLayoutStructureItem);
 
 		Object indexed = definitionMap.get("indexed");
 
@@ -301,7 +256,7 @@ public class FormLayoutStructureItemImporter
 					return null;
 				}
 
-				return _getLocalizedValuesJSONObject(
+				return getLocalizedValuesJSONObject(
 					"unlocalizedFieldsMessage", localizationConfigResultMap);
 			}
 		).put(
@@ -327,31 +282,6 @@ public class FormLayoutStructureItemImporter
 		);
 	}
 
-	private JSONObject _getLocalizedValuesJSONObject(
-		String key, Map<String, Object> propertiesMap) {
-
-		JSONObject jsonObject = JSONFactoryUtil.createJSONObject();
-
-		Map<String, Object> map = (Map<String, Object>)propertiesMap.get(key);
-
-		if (MapUtil.isEmpty(map)) {
-			return jsonObject;
-		}
-
-		Map<String, Object> localizedMap = (Map<String, Object>)map.get(
-			"value_i18n");
-
-		if (localizedMap == null) {
-			return jsonObject;
-		}
-
-		for (Map.Entry<String, Object> entry : localizedMap.entrySet()) {
-			jsonObject.put(entry.getKey(), entry.getValue());
-		}
-
-		return jsonObject;
-	}
-
 	private JSONObject _getSuccessMessageJSONObject(
 		LayoutStructureItemImporterContext layoutStructureItemImporterContext,
 		Map<String, Object> sourceMap) {
@@ -370,7 +300,7 @@ public class FormLayoutStructureItemImporter
 			JSONObject messageJSONObject = _setNotificationText(
 				JSONUtil.put(
 					"message",
-					_getLocalizedValuesJSONObject(
+					getLocalizedValuesJSONObject(
 						"message", formSuccessSubmissionResultMap)),
 				formSuccessSubmissionResultMap);
 
@@ -415,7 +345,7 @@ public class FormLayoutStructureItemImporter
 				"type", "url"
 			).put(
 				"url",
-				_getLocalizedValuesJSONObject(
+				getLocalizedValuesJSONObject(
 					"url", formSuccessSubmissionResultMap)
 			);
 		}
@@ -431,7 +361,7 @@ public class FormLayoutStructureItemImporter
 			"notificationText",
 			() -> {
 				JSONObject notificationTextJSONObject =
-					_getLocalizedValuesJSONObject(
+					getLocalizedValuesJSONObject(
 						"notificationTextFragmentInlineValue",
 						formSuccessSubmissionResultMap);
 

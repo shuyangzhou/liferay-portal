@@ -11,10 +11,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
-import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery;
-import com.liferay.portal.kernel.dao.orm.Property;
-import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import java.util.List;
@@ -89,20 +86,6 @@ public class DLFileEntryTypeStagedModelRepository
 		ExportActionableDynamicQuery actionableDynamicQuery =
 			_dlFileEntryTypeLocalService.getExportActionableDynamicQuery(
 				portletDataContext);
-
-		ActionableDynamicQuery.AddCriteriaMethod addCriteriaMethod =
-			actionableDynamicQuery.getAddCriteriaMethod();
-
-		actionableDynamicQuery.setAddCriteriaMethod(
-			dynamicQuery -> {
-				addCriteriaMethod.addCriteria(dynamicQuery);
-
-				Property property = PropertyFactoryUtil.forName("groupId");
-
-				dynamicQuery.add(
-					property.in(
-						new Long[] {portletDataContext.getScopeGroupId()}));
-			});
 
 		actionableDynamicQuery.setPerformActionMethod(
 			(DLFileEntryType dlFileEntryType) -> {

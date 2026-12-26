@@ -12,13 +12,12 @@ public class User {
 
 	public User(
 		long accountEntryId, String channelName,
-		long commerceChannelAccountEntryRelId, String name, int type) {
+		long commerceChannelAccountEntryRelId, String name) {
 
 		_accountEntryId = accountEntryId;
 		_channelName = channelName;
 		_commerceChannelAccountEntryRelId = commerceChannelAccountEntryRelId;
 		_name = name;
-		_type = type;
 	}
 
 	public long getAccountEntryId() {
@@ -37,14 +36,9 @@ public class User {
 		return _name;
 	}
 
-	public int getType() {
-		return _type;
-	}
-
 	private final long _accountEntryId;
 	private final String _channelName;
 	private final long _commerceChannelAccountEntryRelId;
 	private final String _name;
-	private final int _type;
 
 }

@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-UADExportProcessDisplayContext uadExportProcessDisplayContext = new UADExportProcessDisplayContext(request, renderResponse);
+UADExportProcessDisplayContext uadExportProcessDisplayContext = new UADExportProcessDisplayContext(request);
 %>
 
 <liferay-ui:search-container

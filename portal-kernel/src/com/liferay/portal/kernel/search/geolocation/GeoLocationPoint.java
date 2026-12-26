@@ -47,13 +47,7 @@ public class GeoLocationPoint {
 
 	@Override
 	public int hashCode() {
-		long value = Double.doubleToLongBits(_latitude);
-
-		int hashCode = (int)(value ^ (value >>> 32));
-
-		value = Double.doubleToLongBits(_longitude);
-
-		return (31 * hashCode) + (int)(value ^ (value >>> 32));
+		return (31 * Double.hashCode(_latitude)) + Double.hashCode(_longitude);
 	}
 
 	private final double _latitude;

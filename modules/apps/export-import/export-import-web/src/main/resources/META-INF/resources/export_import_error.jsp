@@ -19,7 +19,7 @@
 	<liferay-ui:message arguments="<%= lte.getMessage() %>" key="please-import-a-lar-file-of-the-correct-type-x" />
 </liferay-ui:error>
 
-<liferay-ui:error exception="<%= ExportImportMVCActionCommand.class %>" message="an-unexpected-error-occurred-while-importing-your-file" />
+<liferay-ui:error exception="<%= ExportImportMVCActionCommand.class %>" message="an-unexpected-error-occurred" />
 
 <liferay-ui:error exception="<%= LocaleException.class %>">
 

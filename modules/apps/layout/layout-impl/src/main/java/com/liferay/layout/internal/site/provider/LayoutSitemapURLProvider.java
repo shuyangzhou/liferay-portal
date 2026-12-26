@@ -181,8 +181,7 @@ public class LayoutSitemapURLProvider implements SitemapURLProvider {
 				continue;
 			}
 
-			availableLocales.add(
-				LocaleUtil.fromLanguageId(availableLanguageId));
+			availableLocales.add(locale);
 		}
 
 		return availableLocales;

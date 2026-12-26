@@ -63,7 +63,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.util.comparator.PortletConfigurationIconComparator;
 import com.liferay.portal.kernel.xml.QName;
-import com.liferay.portal.theme.PortletDisplayFactory;
 import com.liferay.portlet.ActionRequestFactory;
 import com.liferay.portlet.ActionResponseFactory;
 import com.liferay.portlet.EventRequestFactory;
@@ -812,7 +811,7 @@ public class PortletContainerImpl implements PortletContainer {
 		PortletConfigurationIconMenu.INSTANCE.setComparator(
 			PortletConfigurationIconComparator.INSTANCE);
 
-		PortletDisplay portletDisplayClone = PortletDisplayFactory.create();
+		PortletDisplay portletDisplayClone = new PortletDisplay();
 
 		portletDisplay.copyTo(portletDisplayClone);
 

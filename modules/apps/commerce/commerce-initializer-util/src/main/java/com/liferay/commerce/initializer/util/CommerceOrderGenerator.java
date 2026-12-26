@@ -73,12 +73,12 @@ import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.io.Serializable;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.util.List;
 import java.util.Random;
@@ -264,10 +264,24 @@ public class CommerceOrderGenerator {
 				_cpDefinitionInventoryEngineRegistry.
 					getCPDefinitionInventoryEngine(cpDefinitionInventory);
 
+			List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+				_cpInstanceUnitOfMeasureLocalService.
+					getCPInstanceUnitOfMeasures(
+						cpInstance.getCPInstanceId(), 0, 1, null);
+
+			CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure = null;
+			String unitOfMeasureKey = StringPool.BLANK;
+
+			if (!cpInstanceUnitOfMeasures.isEmpty()) {
+				cpInstanceUnitOfMeasure = cpInstanceUnitOfMeasures.get(0);
+
+				unitOfMeasureKey = cpInstanceUnitOfMeasure.getKey();
+			}
+
 			BigDecimal maxOrderQuantity = _getMaxOrderQuantity(
 				commerceContext.getCPConfigurationListId(
 					cpInstance.getGroupId()),
-				cpInstance, cpDefinitionInventoryEngine);
+				cpInstance, cpDefinitionInventoryEngine, unitOfMeasureKey);
 
 			if (BigDecimalUtil.lt(maxOrderQuantity, BigDecimal.ZERO)) {
 				continue;
@@ -286,21 +300,19 @@ public class CommerceOrderGenerator {
 					continue;
 				}
 
-				List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
-					_cpInstanceUnitOfMeasureLocalService.
-						getCPInstanceUnitOfMeasures(
-							cpInstance.getCompanyId(), cpInstance.getSku());
-
 				BigDecimal quantity = _randomQuantity(
 					minOrderQuantity, maxOrderQuantity,
-					ListUtil.isEmpty(cpInstanceUnitOfMeasures) ? null :
-						cpInstanceUnitOfMeasures.get(0));
+					cpInstanceUnitOfMeasure);
+
+				if (BigDecimalUtil.lte(quantity, BigDecimal.ZERO)) {
+					continue;
+				}
 
 				_commerceOrderItemLocalService.addCommerceOrderItem(
 					commerceOrder.getUserId(),
 					commerceOrder.getCommerceOrderId(),
 					cpInstance.getCPInstanceId(), null, quantity, 0,
-					BigDecimal.ZERO, StringPool.BLANK, commerceContext,
+					BigDecimal.ZERO, unitOfMeasureKey, commerceContext,
 					serviceContext);
 			}
 			catch (Exception exception) {
@@ -449,12 +461,13 @@ public class CommerceOrderGenerator {
 
 	private BigDecimal _getMaxOrderQuantity(
 			long cpConfigurationListId, CPInstance cpInstance,
-			CPDefinitionInventoryEngine cpDefinitionInventoryEngine)
+			CPDefinitionInventoryEngine cpDefinitionInventoryEngine,
+			String unitOfMeasureKey)
 		throws PortalException {
 
 		BigDecimal stockQuantity = _commerceInventoryEngine.getStockQuantity(
 			cpInstance.getCompanyId(), cpInstance.getGroupId(),
-			cpInstance.getSku(), StringPool.BLANK);
+			cpInstance.getSku(), unitOfMeasureKey);
 
 		BigDecimal maxOrderQuantity =
 			cpDefinitionInventoryEngine.getMaxOrderQuantity(
@@ -537,8 +550,20 @@ public class CommerceOrderGenerator {
 		BigDecimal incrementalOrderQuantity =
 			cpInstanceUnitOfMeasure.getIncrementalOrderQuantity();
 
-		return max.min(
-			incrementalOrderQuantity.multiply(BigDecimal.valueOf(randomInt)));
+		BigDecimal maxMultiple = max.divide(
+			incrementalOrderQuantity, 0, RoundingMode.FLOOR);
+		BigDecimal minMultiple = min.divide(
+			incrementalOrderQuantity, 0, RoundingMode.CEILING);
+
+		int range = maxMultiple.intValue() + 1 - minMultiple.intValue();
+
+		if (range <= 0) {
+			return BigDecimal.ZERO;
+		}
+
+		return incrementalOrderQuantity.multiply(
+			BigDecimal.valueOf(
+				Math.floorMod(randomInt, range) + minMultiple.intValue()));
 	}
 
 	private void _setPermissionChecker(Group group) throws Exception {

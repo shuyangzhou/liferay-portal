@@ -70,8 +70,7 @@ public class AccountEntryDefaultUsersDataSetFDSDataProvider
 						httpServletRequest, type),
 					commerceChannelAccountEntryRel.
 						getCommerceChannelAccountEntryRelId(),
-					user.getFullName(),
-					commerceChannelAccountEntryRel.getType());
+					user.getFullName());
 			});
 	}
 

@@ -56,7 +56,7 @@ public class WorkflowMetricsSLAStopwatch {
 			throw new IllegalStateException("Stopwatch is stopped");
 		}
 
-		if (!isEmpty()) {
+		if (isRunning() && !isEmpty()) {
 			WorkflowMetricsSLAProcessor.TaskInterval taskInterval =
 				_taskIntervals.peek();
 
@@ -91,7 +91,7 @@ public class WorkflowMetricsSLAStopwatch {
 			throw new IllegalStateException("Stopwatch is already stopped");
 		}
 
-		if (!isEmpty()) {
+		if (isRunning() && !isEmpty()) {
 			WorkflowMetricsSLAProcessor.TaskInterval taskInterval =
 				_taskIntervals.peek();
 

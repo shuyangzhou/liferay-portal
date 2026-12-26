@@ -59,6 +59,23 @@ public class WikiPageRenameHTMLContentProcessorTest {
 	}
 
 	@Test
+	public void testProcessContentImageWithAttributeBeforeSource() {
+		String content =
+			"This is a test <img alt=\"screenshot\" src=\"wiki/" +
+				"get_page_attachment?p_l_id=1234&title=ORIGINAL_NAME&" +
+					"fileName=image.jpeg\">";
+
+		content = _wikiPageRenameHTMLContentProcessor.processContent(
+			0, "ORIGINAL_NAME", "FINAL_NAME", content);
+
+		Assert.assertEquals(
+			"This is a test <img alt=\"screenshot\" src=\"wiki/" +
+				"get_page_attachment?p_l_id=1234&title=FINAL_NAME&" +
+					"fileName=image.jpeg\">",
+			content);
+	}
+
+	@Test
 	public void testProcessContentImageWithComplexTitle() {
 		String content =
 			"This is a test <img src=\"wiki/get_page_attachment?p_l_id=1234" +
@@ -88,6 +105,23 @@ public class WikiPageRenameHTMLContentProcessorTest {
 		Assert.assertEquals(
 			"This is a test <img src=\"wiki/get_page_attachment?p_l_id=1234" +
 				"&title=%7BFINAL_NAME%7D&fileName=image.jpeg\"/>",
+			content);
+	}
+
+	@Test
+	public void testProcessContentImageWithHostName() {
+		String content =
+			"This is a test <img src=\"https://www.example.org/c/wiki/" +
+				"get_page_attachment?p_l_id=1234&title=ORIGINAL_NAME&" +
+					"fileName=image.jpeg\">";
+
+		content = _wikiPageRenameHTMLContentProcessor.processContent(
+			0, "ORIGINAL_NAME", "FINAL_NAME", content);
+
+		Assert.assertEquals(
+			"This is a test <img src=\"https://www.example.org/c/wiki/" +
+				"get_page_attachment?p_l_id=1234&title=FINAL_NAME&" +
+					"fileName=image.jpeg\">",
 			content);
 	}
 
@@ -202,6 +236,23 @@ public class WikiPageRenameHTMLContentProcessorTest {
 	}
 
 	@Test
+	public void testProcessContentLinkWithAttributeBeforeHref() {
+		String content =
+			"This is a test <a title=\"this\" href=\"wiki/" +
+				"get_page_attachment?p_l_id=1234&title=ORIGINAL_NAME&" +
+					"fileName=image.jpeg\"/>";
+
+		content = _wikiPageRenameHTMLContentProcessor.processContent(
+			0, "ORIGINAL_NAME", "FINAL_NAME", content);
+
+		Assert.assertEquals(
+			"This is a test <a title=\"this\" href=\"wiki/" +
+				"get_page_attachment?p_l_id=1234&title=FINAL_NAME&" +
+					"fileName=image.jpeg\"/>",
+			content);
+	}
+
+	@Test
 	public void testProcessContentLinkWithComplexTitle() {
 		String content =
 			"This is a test <a href=\"wiki/get_page_attachment?p_l_id=1234" +
@@ -231,6 +282,23 @@ public class WikiPageRenameHTMLContentProcessorTest {
 		Assert.assertEquals(
 			"This is a test <a href=\"wiki/get_page_attachment?p_l_id=1234" +
 				"&title=%7BFINAL_NAME%7D&fileName=image.jpeg\"/>",
+			content);
+	}
+
+	@Test
+	public void testProcessContentLinkWithHostName() {
+		String content =
+			"This is a test <a href=\"https://www.example.org/c/wiki/" +
+				"get_page_attachment?p_l_id=1234&title=ORIGINAL_NAME&" +
+					"fileName=image.jpeg\"/>";
+
+		content = _wikiPageRenameHTMLContentProcessor.processContent(
+			0, "ORIGINAL_NAME", "FINAL_NAME", content);
+
+		Assert.assertEquals(
+			"This is a test <a href=\"https://www.example.org/c/wiki/" +
+				"get_page_attachment?p_l_id=1234&title=FINAL_NAME&" +
+					"fileName=image.jpeg\"/>",
 			content);
 	}
 

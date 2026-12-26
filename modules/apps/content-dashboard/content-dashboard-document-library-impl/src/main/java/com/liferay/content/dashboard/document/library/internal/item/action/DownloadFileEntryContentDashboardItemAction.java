@@ -63,6 +63,10 @@ public class DownloadFileEntryContentDashboardItemAction
 			return StringPool.BLANK;
 		}
 
+		if (_url != null) {
+			return _url;
+		}
+
 		InfoItemFieldValues infoItemFieldValues =
 			_infoItemFieldValuesProvider.getInfoItemFieldValues(_fileEntry);
 
@@ -79,7 +83,9 @@ public class DownloadFileEntryContentDashboardItemAction
 			return StringPool.BLANK;
 		}
 
-		return value.toString();
+		_url = value.toString();
+
+		return _url;
 	}
 
 	@Override
@@ -91,5 +97,6 @@ public class DownloadFileEntryContentDashboardItemAction
 	private final InfoItemFieldValuesProvider<FileEntry>
 		_infoItemFieldValuesProvider;
 	private final Language _language;
+	private String _url;
 
 }

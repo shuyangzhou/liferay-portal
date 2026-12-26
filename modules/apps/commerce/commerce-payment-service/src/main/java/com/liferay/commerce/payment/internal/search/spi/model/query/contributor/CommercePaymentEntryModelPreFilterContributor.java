@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.MissingFilter;
 import com.liferay.portal.kernel.search.filter.TermFilter;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchSettings;
 
@@ -101,7 +102,8 @@ public class CommercePaymentEntryModelPreFilterContributor
 
 		for (String currencyCode : currencyCodes) {
 			currencyCodesBooleanFilter.add(
-				new TermFilter("currencyCode", String.valueOf(currencyCode)),
+				new TermFilter(
+					"currencyCode", StringUtil.toLowerCase(currencyCode)),
 				BooleanClauseOccur.SHOULD);
 		}
 
@@ -125,13 +127,13 @@ public class CommercePaymentEntryModelPreFilterContributor
 
 		for (String paymentMethodName : paymentMethodNames) {
 			paymentMethodNamesBooleanFilter.add(
-				new TermFilter(
-					"paymentMethodName", String.valueOf(paymentMethodName)),
+				new TermFilter("paymentIntegrationKey.raw", paymentMethodName),
 				BooleanClauseOccur.SHOULD);
 		}
 
 		paymentMethodNamesBooleanFilter.add(
-			new MissingFilter("paymentMethodName"), BooleanClauseOccur.SHOULD);
+			new MissingFilter("paymentIntegrationKey"),
+			BooleanClauseOccur.SHOULD);
 
 		booleanFilter.add(
 			paymentMethodNamesBooleanFilter, BooleanClauseOccur.MUST);
