@@ -144,10 +144,8 @@ public class CommerceInventoryWarehouseItemFDSDataProvider
 				CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
 					_cpInstanceUnitOfMeasureLocalService.
 						fetchCPInstanceUnitOfMeasure(
-							commerceInventoryWarehouseItem.getCompanyId(),
-							commerceInventoryWarehouseItem.
-								getUnitOfMeasureKey(),
-							commerceInventoryWarehouseItem.getSku());
+							commerceOrderItem.getCPInstanceId(),
+							commerceOrderItem.getUnitOfMeasureKey());
 
 				BigDecimal quantity = BigDecimal.ZERO;
 				BigDecimal commerceInventoryWarehouseItemQuantity =

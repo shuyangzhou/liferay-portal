@@ -147,7 +147,8 @@ public class AddAssetListMVCActionCommand extends BaseMVCActionCommand {
 			return _assetListEntryService.addDynamicAssetListEntry(
 				null, scopeGroupId, title,
 				AssetListTypeSettingsUtil.getTypeSettings(
-					serviceContext.getScopeGroupId(), portletPreferences),
+					_assetPublisherHelper, serviceContext.getScopeGroupId(),
+					portletPreferences),
 				serviceContext);
 		}
 

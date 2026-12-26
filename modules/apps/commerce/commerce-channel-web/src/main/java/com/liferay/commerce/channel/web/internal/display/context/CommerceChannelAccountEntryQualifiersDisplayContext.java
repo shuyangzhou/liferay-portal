@@ -17,11 +17,11 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -86,7 +86,11 @@ public class CommerceChannelAccountEntryQualifiersDisplayContext {
 			getCommerceChannelAccountEntryFDSActionDropdownItems()
 		throws PortalException {
 
-		return getFDSActionTemplates(false);
+		return ListUtil.fromArray(
+			new FDSActionDropdownItem(
+				null, "trash", "remove",
+				LanguageUtil.get(_httpServletRequest, "remove"), "delete",
+				"delete", "headless"));
 	}
 
 	public long getCommerceChannelId() throws PortalException {
@@ -105,25 +109,6 @@ public class CommerceChannelAccountEntryQualifiersDisplayContext {
 				_getCommerceAccountGroupServiceConfiguration();
 
 		return commerceAccountGroupServiceConfiguration.commerceSiteType();
-	}
-
-	protected List<FDSActionDropdownItem> getFDSActionTemplates(
-		boolean sidePanel) {
-
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			null, "trash", "remove",
-			LanguageUtil.get(_httpServletRequest, "remove"), "delete", "delete",
-			"headless");
-
-		if (sidePanel) {
-			fdsActionDropdownItem.setTarget("sidePanel");
-		}
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		return fdsActionDropdownItems;
 	}
 
 	private CommerceAccountGroupServiceConfiguration

@@ -34,11 +34,11 @@ public class AnnouncementsWebUpgradeStepRegistrator
 
 		registry.register("1.0.0", "1.0.1", new DummyUpgradeStep());
 
-		registry.register("1.0.1", "1.0.2", new PermissionUpgradeProcess(true));
+		registry.register("1.0.1", "1.0.2", new PermissionUpgradeProcess());
 
 		// See LPS-69656
 
-		registry.register("1.0.2", "1.0.3", new PermissionUpgradeProcess(true));
+		registry.register("1.0.2", "1.0.3", new PermissionUpgradeProcess());
 
 		registry.register("1.0.3", "1.0.4", new DummyUpgradeStep());
 

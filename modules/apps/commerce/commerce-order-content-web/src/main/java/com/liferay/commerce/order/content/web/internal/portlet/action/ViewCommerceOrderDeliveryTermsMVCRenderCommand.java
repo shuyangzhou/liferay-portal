@@ -25,9 +25,7 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.CommerceOrderTypeService;
-import com.liferay.commerce.term.service.CommerceTermEntryService;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
-import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -78,12 +76,11 @@ public class ViewCommerceOrderDeliveryTermsMVCRenderCommand
 						_commerceOrderTypeService,
 						_commercePaymentIntegrationRegistry,
 						_commercePaymentMethodGroupRelLocalService,
-						_commercePaymentMethodRegistry,
-						_commerceTermEntryService, _configurationProvider,
+						_commercePaymentMethodRegistry, _configurationProvider,
 						_dlAppLocalService, _groupLocalService,
 						_portal.getHttpServletRequest(renderRequest),
-						_itemSelector, _modelResourcePermission,
-						_percentageFormatter, _portletResourcePermission);
+						_modelResourcePermission, _percentageFormatter,
+						_portletResourcePermission);
 
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -150,9 +147,6 @@ public class ViewCommerceOrderDeliveryTermsMVCRenderCommand
 	private CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
 
 	@Reference
-	private CommerceTermEntryService _commerceTermEntryService;
-
-	@Reference
 	private ConfigurationProvider _configurationProvider;
 
 	@Reference
@@ -160,9 +154,6 @@ public class ViewCommerceOrderDeliveryTermsMVCRenderCommand
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private ItemSelector _itemSelector;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"

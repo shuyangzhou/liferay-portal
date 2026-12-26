@@ -134,9 +134,6 @@ public class AddressCommerceCheckoutStepDisplayContext {
 			}
 		}
 
-		actionRequest.setAttribute(
-			CommerceCheckoutWebKeys.COMMERCE_ORDER, commerceOrder);
-
 		return commerceOrder;
 	}
 

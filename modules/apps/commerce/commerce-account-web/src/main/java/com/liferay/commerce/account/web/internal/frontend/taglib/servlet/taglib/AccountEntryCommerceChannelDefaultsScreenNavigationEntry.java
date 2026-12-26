@@ -18,7 +18,6 @@ import com.liferay.commerce.service.CommerceShippingOptionAccountEntryRelService
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
@@ -98,7 +97,7 @@ public class AccountEntryCommerceChannelDefaultsScreenNavigationEntry
 					_commerceShippingFixedOptionService,
 					_commerceShippingMethodService,
 					_commerceShippingOptionAccountEntryRelService,
-					httpServletRequest, _language, _portal, _userService);
+					httpServletRequest, language, _portal, _userService);
 
 			httpServletRequest.setAttribute(
 				CommerceAccountWebKeys.COMMERCE_ACCOUNT_DISPLAY_CONTEXT,
@@ -144,9 +143,6 @@ public class AccountEntryCommerceChannelDefaultsScreenNavigationEntry
 	@Reference
 	private CommerceShippingOptionAccountEntryRelService
 		_commerceShippingOptionAccountEntryRelService;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private Portal _portal;

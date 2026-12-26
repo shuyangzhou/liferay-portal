@@ -89,19 +89,9 @@ public class PlacedOrderAddressResourceImpl
 			throw new NoSuchOrderException();
 		}
 
-		long commerceAddressId = 0;
-
-		CommerceAddress commerceAddress =
-			_commerceAddressService.fetchCommerceAddress(
-				commerceOrder.getBillingAddressId());
-
-		if (commerceAddress != null) {
-			commerceAddressId = commerceAddress.getCommerceAddressId();
-		}
-
 		return _placedOrderAddressDTOConverter.toDTO(
 			new DefaultDTOConverterContext(
-				_dtoConverterRegistry, commerceAddressId,
+				_dtoConverterRegistry, commerceOrder.getBillingAddressId(),
 				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
 				contextUser));
 	}

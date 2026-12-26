@@ -5,6 +5,17 @@
 
 import {fetchParams} from 'commerce-frontend-js';
 
+function getTimeZoneOffset(dateTime) {
+	const timeZoneName = new Intl.DateTimeFormat('en-US', {
+		timeZone: Liferay.ThemeDisplay.getTimeZone(),
+		timeZoneName: 'longOffset',
+	})
+		.formatToParts(new Date(dateTime))
+		.find(({type}) => type === 'timeZoneName').value;
+
+	return timeZoneName.replace('GMT', '') || 'Z';
+}
+
 export default function (context) {
 	const shippableCheckBox = document.getElementById(
 		`${context.namespace}shippable`
@@ -30,7 +41,7 @@ export default function (context) {
 					return null;
 				}
 
-				return [
+				const dateTime = [
 					year,
 					'-',
 					String(Number(month) + 1).padStart(2, 0),
@@ -42,8 +53,12 @@ export default function (context) {
 					String(minute).padStart(2, 0),
 					':',
 					String(second).padStart(2, 0),
-					'Z',
 				].join('');
+
+				const approximateDateTime =
+					dateTime + getTimeZoneOffset(`${dateTime}Z`);
+
+				return dateTime + getTimeZoneOffset(approximateDateTime);
 			};
 
 			const formData = new FormData(form);

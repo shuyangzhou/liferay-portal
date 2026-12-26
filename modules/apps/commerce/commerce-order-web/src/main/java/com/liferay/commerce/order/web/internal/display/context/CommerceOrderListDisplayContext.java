@@ -8,8 +8,6 @@ package com.liferay.commerce.order.web.internal.display.context;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.web.internal.display.context.helper.CommerceOrderRequestHelper;
 import com.liferay.commerce.order.web.internal.search.CommerceOrderDisplayTerms;
-import com.liferay.commerce.order.web.internal.security.permission.resource.CommerceOrderPermission;
-import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.data.set.model.FDSSortItemBuilder;
 import com.liferay.frontend.data.set.model.FDSSortItemList;
@@ -22,7 +20,6 @@ import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
@@ -42,12 +39,7 @@ import java.util.List;
  */
 public class CommerceOrderListDisplayContext {
 
-	public CommerceOrderListDisplayContext(
-		CommerceOrderNoteService commerceOrderNoteService,
-		RenderRequest renderRequest) {
-
-		_commerceOrderNoteService = commerceOrderNoteService;
-
+	public CommerceOrderListDisplayContext(RenderRequest renderRequest) {
 		_commerceOrderRequestHelper = new CommerceOrderRequestHelper(
 			renderRequest);
 
@@ -78,21 +70,6 @@ public class CommerceOrderListDisplayContext {
 				LanguageUtil.get(
 					_commerceOrderRequestHelper.getRequest(), "delete"),
 				"delete", null));
-	}
-
-	public int getCommerceOrderNotesCount(CommerceOrder commerceOrder)
-		throws PortalException {
-
-		if (CommerceOrderPermission.contains(
-				_commerceOrderRequestHelper.getPermissionChecker(),
-				commerceOrder, ActionKeys.UPDATE_DISCUSSION)) {
-
-			return _commerceOrderNoteService.getCommerceOrderNotesCount(
-				commerceOrder.getCommerceOrderId());
-		}
-
-		return _commerceOrderNoteService.getCommerceOrderNotesCount(
-			commerceOrder.getCommerceOrderId(), false);
 	}
 
 	public List<FDSActionDropdownItem> getFDSActionDropdownItems()
@@ -161,7 +138,6 @@ public class CommerceOrderListDisplayContext {
 		return portletURL;
 	}
 
-	private final CommerceOrderNoteService _commerceOrderNoteService;
 	private final CommerceOrderRequestHelper _commerceOrderRequestHelper;
 	private final String _keywords;
 

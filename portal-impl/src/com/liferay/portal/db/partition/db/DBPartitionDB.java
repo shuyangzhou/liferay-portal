@@ -57,19 +57,9 @@ public interface DBPartitionDB {
 		return new ArrayList<>();
 	}
 
-	public default String getCreateTableSQL(
-			Connection connection, String fromPartitionName,
-			String toPartitionName, String tableName)
-		throws SQLException {
-
-		return getCreateTableSQL(
-			connection, fromPartitionName, toPartitionName, tableName,
-			tableName);
-	}
-
 	public String getCreateTableSQL(
 			Connection connection, String fromPartitionName,
-			String toPartitionName, String toTableName, String fromTableName)
+			String toPartitionName, String tableName)
 		throws SQLException;
 
 	public default String getCreateViewSQL(

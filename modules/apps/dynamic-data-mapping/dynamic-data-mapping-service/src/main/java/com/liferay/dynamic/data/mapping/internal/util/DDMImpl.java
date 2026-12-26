@@ -965,11 +965,8 @@ public class DDMImpl implements DDM {
 			(String)serviceContext.getAttribute(
 				fieldNamespace + FIELDS_DISPLAY_NAME));
 
-		List<String> privateFieldNames = ListUtil.fromArray(
-			FIELDS_DISPLAY_NAME);
-
 		if ((fieldsDisplayValues.length == 0) ||
-			privateFieldNames.contains(fieldName)) {
+			FIELDS_DISPLAY_NAME.equals(fieldName)) {
 
 			fieldNames.add(fieldNamespace + fieldName);
 		}

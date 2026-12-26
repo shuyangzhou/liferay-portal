@@ -143,9 +143,9 @@ public class PrimaryKeyUpdaterUtil {
 					}
 				}
 				catch (Exception exception) {
-					String message = new String(
+					String message =
 						"Unable to update database primary key for " +
-							tableName);
+							tableName;
 
 					if (Validator.isNotNull(companyId)) {
 						message += " and company " + companyId;

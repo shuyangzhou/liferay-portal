@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.form.builder.internal.servlet;
 
+import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.dynamic.data.mapping.service.DDMDataProviderInstanceService;
 import com.liferay.dynamic.data.mapping.util.comparator.DataProviderInstanceNameComparator;
@@ -12,7 +13,6 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.staging.StagingGroupHelper;
 
 import jakarta.servlet.Servlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -82,14 +83,11 @@ public class DDMDataProviderInstancesServlet extends BaseDDMFormBuilderServlet {
 
 		Locale locale = LocaleUtil.fromLanguageId(languageId);
 
-		long scopeGroupId = ParamUtil.getLong(
-			httpServletRequest, "scopeGroupId", themeDisplay.getScopeGroupId());
-
-		Group scopeGroup = themeDisplay.getScopeGroup();
-
-		if (scopeGroup.isStagingGroup()) {
-			scopeGroupId = scopeGroup.getLiveGroupId();
-		}
+		long scopeGroupId = _stagingGroupHelper.getStagedPortletGroupId(
+			ParamUtil.getLong(
+				httpServletRequest, "scopeGroupId",
+				themeDisplay.getScopeGroupId()),
+			DDMPortletKeys.DYNAMIC_DATA_MAPPING_DATA_PROVIDER);
 
 		int start = ParamUtil.getInteger(
 			httpServletRequest, "start", QueryUtil.ALL_POS);
@@ -142,5 +140,8 @@ public class DDMDataProviderInstancesServlet extends BaseDDMFormBuilderServlet {
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private StagingGroupHelper _stagingGroupHelper;
 
 }

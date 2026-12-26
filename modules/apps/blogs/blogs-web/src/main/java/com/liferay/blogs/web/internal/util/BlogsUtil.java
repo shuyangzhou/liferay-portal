@@ -197,13 +197,9 @@ public class BlogsUtil {
 		assetEntryQuery.setOrderByCol1("publishDate");
 		assetEntryQuery.setVisible(Boolean.TRUE);
 
-		int total = AssetEntryServiceUtil.getEntriesCount(assetEntryQuery);
-
-		assetEntryQuery.setEnd(searchContainer.getEnd());
-		assetEntryQuery.setStart(searchContainer.getStart());
-
 		List<AssetEntry> assetEntries = AssetEntryServiceUtil.getEntries(
 			assetEntryQuery);
+		int total = AssetEntryServiceUtil.getEntriesCount(assetEntryQuery);
 
 		return new SearchContainerResults<>(assetEntries, total);
 	}

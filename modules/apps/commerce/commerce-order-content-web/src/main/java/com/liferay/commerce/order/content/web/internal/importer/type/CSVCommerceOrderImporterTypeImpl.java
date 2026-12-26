@@ -127,7 +127,7 @@ public class CSVCommerceOrderImporterTypeImpl
 			Object object)
 		throws Exception {
 
-		if ((object == null) || !(object instanceof FileEntry)) {
+		if (!(object instanceof FileEntry)) {
 			throw new CommerceOrderImporterTypeException();
 		}
 
@@ -290,15 +290,8 @@ public class CSVCommerceOrderImporterTypeImpl
 		if (cpInstance == null) {
 			Company company = _companyLocalService.getCompany(companyId);
 
-			if (Validator.isNotNull(sku)) {
-				commerceOrderImporterItemImpl.setNameMap(
-					Collections.singletonMap(company.getLocale(), sku));
-			}
-			else {
-				commerceOrderImporterItemImpl.setNameMap(
-					Collections.singletonMap(
-						company.getLocale(), String.valueOf(sku)));
-			}
+			commerceOrderImporterItemImpl.setNameMap(
+				Collections.singletonMap(company.getLocale(), sku));
 
 			commerceOrderImporterItemImpl.setErrorMessages(
 				new String[] {"the-product-is-no-longer-available"});

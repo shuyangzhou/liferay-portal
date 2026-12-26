@@ -74,17 +74,21 @@ public class TermCommerceCheckoutStepDisplayContext {
 			_commerceShippingMethodLocalService.getCommerceShippingMethod(
 				_commerceOrder.getCommerceShippingMethodId());
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		CommerceShippingEngine commerceShippingEngine =
 			_commerceShippingEngineRegistry.getCommerceShippingEngine(
 				commerceShippingMethod.getEngineKey());
 
+		if (commerceShippingEngine == null) {
+			return Collections.emptyList();
+		}
+
 		CommerceContext commerceContext =
 			(CommerceContext)_httpServletRequest.getAttribute(
 				CommerceWebKeys.COMMERCE_CONTEXT);
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)_httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
 		List<CommerceShippingOption> commerceShippingOptions =
 			commerceShippingEngine.getCommerceShippingOptions(

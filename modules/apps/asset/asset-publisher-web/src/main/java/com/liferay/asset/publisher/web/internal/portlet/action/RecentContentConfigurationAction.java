@@ -15,6 +15,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Eudaldo Alonso
  */
 @Component(
+	configurationPid = "com.liferay.asset.publisher.web.internal.configuration.AssetPublisherWebConfiguration",
 	property = "jakarta.portlet.name=" + AssetPublisherPortletKeys.RECENT_CONTENT,
 	service = ConfigurationAction.class
 )

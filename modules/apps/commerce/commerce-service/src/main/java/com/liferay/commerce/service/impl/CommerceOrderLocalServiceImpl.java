@@ -62,6 +62,7 @@ import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceAddressLocalService;
+import com.liferay.commerce.service.CommerceOrderAttachmentLocalService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteLocalService;
 import com.liferay.commerce.service.CommerceOrderPaymentLocalService;
@@ -672,6 +673,25 @@ public class CommerceOrderLocalServiceImpl
 
 		try {
 			CommerceOrderThreadLocal.setDeleteInProcess(true);
+
+			// Commerce order attachments
+
+			for (CommerceOrderAttachment commerceOrderAttachment :
+					_commerceOrderAttachmentPersistence.findByCommerceOrderId(
+						commerceOrder.getCommerceOrderId())) {
+
+				_commerceOrderAttachmentLocalService.
+					deleteCommerceOrderAttachment(commerceOrderAttachment);
+			}
+
+			LocalRepository localRepository =
+				commerceOrder.getLocalRepository();
+
+			Folder folder = commerceOrder.getFolder(localRepository);
+
+			if (folder != null) {
+				localRepository.deleteFolder(folder.getFolderId());
+			}
 
 			// Commerce order items
 
@@ -2894,9 +2914,13 @@ public class CommerceOrderLocalServiceImpl
 			_commerceTermEntryLocalService.fetchCommerceTermEntry(
 				commerceChannelAccountEntryRel.getClassPK());
 
-		if (commerceChannelAccountEntryRel.isOverrideEligibility() &&
-			(commerceTermEntry != null)) {
+		if ((commerceTermEntry == null) || !commerceTermEntry.isActive() ||
+			!commerceTermEntry.isApproved()) {
 
+			return;
+		}
+
+		if (commerceChannelAccountEntryRel.isOverrideEligibility()) {
 			commerceOrder.setDeliveryCommerceTermEntryId(
 				commerceTermEntry.getCommerceTermEntryId());
 			commerceOrder.setDeliveryCommerceTermEntryDescription(
@@ -2913,9 +2937,7 @@ public class CommerceOrderLocalServiceImpl
 					commerceOrder.getCompanyId(),
 					commerceOrder.getShippingOptionName());
 
-		if ((commerceShippingFixedOption == null) ||
-			(commerceTermEntry == null)) {
-
+		if (commerceShippingFixedOption == null) {
 			return;
 		}
 
@@ -2925,9 +2947,7 @@ public class CommerceOrderLocalServiceImpl
 				commerceOrder.getCommerceOrderTypeId(),
 				commerceShippingFixedOption.getCommerceShippingFixedOptionId());
 
-		if (!commerceTermEntry.isActive() ||
-			!deliveryCommerceTermEntries.contains(commerceTermEntry)) {
-
+		if (!deliveryCommerceTermEntries.contains(commerceTermEntry)) {
 			return;
 		}
 
@@ -3036,9 +3056,13 @@ public class CommerceOrderLocalServiceImpl
 			_commerceTermEntryLocalService.fetchCommerceTermEntry(
 				commerceChannelAccountEntryRel.getClassPK());
 
-		if (commerceChannelAccountEntryRel.isOverrideEligibility() &&
-			(commerceTermEntry != null)) {
+		if ((commerceTermEntry == null) || !commerceTermEntry.isActive() ||
+			!commerceTermEntry.isApproved()) {
 
+			return;
+		}
+
+		if (commerceChannelAccountEntryRel.isOverrideEligibility()) {
 			commerceOrder.setPaymentCommerceTermEntryId(
 				commerceTermEntry.getCommerceTermEntryId());
 			commerceOrder.setPaymentCommerceTermEntryDescription(
@@ -3055,9 +3079,7 @@ public class CommerceOrderLocalServiceImpl
 					commerceOrder.getGroupId(),
 					commerceOrder.getCommercePaymentMethodKey());
 
-		if ((commercePaymentMethodGroupRel == null) ||
-			(commerceTermEntry == null)) {
-
+		if (commercePaymentMethodGroupRel == null) {
 			return;
 		}
 
@@ -3068,9 +3090,7 @@ public class CommerceOrderLocalServiceImpl
 				commercePaymentMethodGroupRel.
 					getCommercePaymentMethodGroupRelId());
 
-		if (!commerceTermEntry.isActive() ||
-			!paymentCommerceTermEntries.contains(commerceTermEntry)) {
-
+		if (!paymentCommerceTermEntries.contains(commerceTermEntry)) {
 			return;
 		}
 
@@ -3167,6 +3187,14 @@ public class CommerceOrderLocalServiceImpl
 
 		for (CommerceShippingMethod commerceShippingMethod :
 				commerceShippingMethods) {
+
+			if (!Objects.equals(
+					commerceShippingMethod.getEngineKey(),
+					commerceShippingOptionAccountEntryRel.
+						getCommerceShippingMethodKey())) {
+
+				continue;
+			}
 
 			CommerceShippingEngine commerceShippingEngine =
 				_commerceShippingEngineRegistry.getCommerceShippingEngine(
@@ -3680,6 +3708,10 @@ public class CommerceOrderLocalServiceImpl
 
 	@Reference
 	private CommerceModelAttributesProvider _commerceModelAttributesProvider;
+
+	@Reference
+	private CommerceOrderAttachmentLocalService
+		_commerceOrderAttachmentLocalService;
 
 	@Reference
 	private CommerceOrderAttachmentPersistence

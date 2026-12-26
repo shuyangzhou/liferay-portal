@@ -12,6 +12,7 @@ import com.liferay.data.engine.model.DEDataDefinitionFieldLink;
 import com.liferay.data.engine.service.DEDataDefinitionFieldLinkLocalService;
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
+import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.io.DDMFormLayoutDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormLayoutDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormLayoutDeserializerDeserializeResponse;
@@ -43,11 +44,15 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -68,6 +73,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -414,7 +421,8 @@ public class DDMStructureStagedModelDataHandler
 					importedStructure.getLatestStructureVersion();
 
 				_ddmStructureLayoutLocalService.addStructureLayout(
-					userId, groupId, structure.getClassNameId(), structureKey,
+					userId, groupId, structure.getClassNameId(),
+					importedStructure.getStructureKey(),
 					structureVersion.getStructureVersionId(), ddmFormLayout,
 					serviceContext);
 			}
@@ -604,7 +612,10 @@ public class DDMStructureStagedModelDataHandler
 		DDMForm ddmForm, DDMStructure ddmStructure,
 		PortletDataContext portletDataContext) {
 
-		for (DDMFormField ddmFormField : ddmForm.getDDMFormFields()) {
+		Map<String, DDMFormField> ddmFormFieldsMap =
+			ddmForm.getDDMFormFieldsMap(true);
+
+		for (DDMFormField ddmFormField : ddmFormFieldsMap.values()) {
 			long referencedDDMStructureId = GetterUtil.getLong(
 				ddmFormField.getProperty("ddmStructureId"));
 
@@ -713,6 +724,39 @@ public class DDMStructureStagedModelDataHandler
 		}
 	}
 
+	private String _getLayoutJSON(long groupId, String json, long sourceId) {
+		try {
+			JSONObject jsonObject = jsonFactory.createJSONObject(json);
+
+			if (jsonObject.getLong("groupId") != sourceId) {
+				return json;
+			}
+
+			Layout layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
+				jsonObject.getString("id"), groupId,
+				jsonObject.getBoolean("privateLayout"));
+
+			if (layout == null) {
+				return json;
+			}
+
+			jsonObject.put(
+				"groupId", groupId
+			).put(
+				"layoutId", layout.getLayoutId()
+			);
+
+			return jsonObject.toString();
+		}
+		catch (JSONException jsonException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(jsonException);
+			}
+
+			return json;
+		}
+	}
+
 	private void _importDDMDataProviderInstances(
 			PortletDataContext portletDataContext, Element structureElement,
 			DDMForm ddmForm)
@@ -741,9 +785,10 @@ public class DDMStructureStagedModelDataHandler
 				Long.valueOf(newDDMDataProviderInstanceId));
 		}
 
-		List<DDMFormField> ddmFormFields = ddmForm.getDDMFormFields();
+		Map<String, DDMFormField> ddmFormFieldsMap =
+			ddmForm.getDDMFormFieldsMap(true);
 
-		for (DDMFormField ddmFormField : ddmFormFields) {
+		for (DDMFormField ddmFormField : ddmFormFieldsMap.values()) {
 			String ddmFormFieldType = ddmFormField.getType();
 
 			if (!ddmFormFieldType.equals(DDMFormFieldType.SELECT) &&
@@ -827,9 +872,10 @@ public class DDMStructureStagedModelDataHandler
 	private void _updateDDMFormFieldsDDMStructureIds(
 		DDMForm ddmForm, Map<Long, Long> structureIds) {
 
-		List<DDMFormField> ddmFormFields = ddmForm.getDDMFormFields();
+		Map<String, DDMFormField> ddmFormFieldsMap =
+			ddmForm.getDDMFormFieldsMap(true);
 
-		for (DDMFormField ddmFormField : ddmFormFields) {
+		for (DDMFormField ddmFormField : ddmFormFieldsMap.values()) {
 			long ddmStructureId = GetterUtil.getLong(
 				ddmFormField.getProperty("ddmStructureId"));
 
@@ -846,22 +892,30 @@ public class DDMStructureStagedModelDataHandler
 	private void _updateDDMFormFieldsPredefinedValues(
 		DDMForm ddmForm, long groupId, long sourceId) {
 
-		for (DDMFormField ddmFormField : ddmForm.getDDMFormFields()) {
+		Map<String, DDMFormField> ddmFormFieldsMap =
+			ddmForm.getDDMFormFieldsMap(true);
+
+		Pattern pattern = Pattern.compile(
+			"(?<=\"groupId\":\\s?\"?|/documents/|groupId=)" + sourceId + "\\b");
+
+		for (DDMFormField ddmFormField : ddmFormFieldsMap.values()) {
 			LocalizedValue localizedValue = ddmFormField.getPredefinedValue();
 
 			Map<Locale, String> values = localizedValue.getValues();
 
 			for (Map.Entry<Locale, String> entry : values.entrySet()) {
-				if (!StringUtil.contains(
-						entry.getValue(), String.valueOf(sourceId))) {
+				if (Objects.equals(
+						ddmFormField.getType(),
+						DDMFormFieldTypeConstants.LINK_TO_LAYOUT)) {
 
-					continue;
+					entry.setValue(
+						_getLayoutJSON(groupId, entry.getValue(), sourceId));
 				}
+				else {
+					Matcher matcher = pattern.matcher(entry.getValue());
 
-				entry.setValue(
-					StringUtil.replace(
-						entry.getValue(), String.valueOf(sourceId),
-						String.valueOf(groupId)));
+					entry.setValue(matcher.replaceAll(String.valueOf(groupId)));
+				}
 			}
 		}
 	}
@@ -903,6 +957,9 @@ public class DDMStructureStagedModelDataHandler
 
 	@Reference(target = "(ddm.form.layout.deserializer.type=json)")
 	private DDMFormLayoutDeserializer _jsonDDMFormLayoutDeserializer;
+
+	@Reference
+	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private Portal _portal;

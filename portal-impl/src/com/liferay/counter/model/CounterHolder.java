@@ -22,10 +22,6 @@ public class CounterHolder {
 		return _counter.addAndGet(delta);
 	}
 
-	public long getCurrentValue() {
-		return _counter.get();
-	}
-
 	public long getRangeMax() {
 		return _rangeMax;
 	}

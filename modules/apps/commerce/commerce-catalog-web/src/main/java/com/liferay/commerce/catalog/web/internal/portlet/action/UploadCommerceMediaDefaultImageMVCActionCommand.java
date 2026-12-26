@@ -142,7 +142,7 @@ public class UploadCommerceMediaDefaultImageMVCActionCommand
 						"message", errorMessage
 					));
 			}
-			else {
+			else if (!jsonObject.has("error")) {
 				throw portalException;
 			}
 

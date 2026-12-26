@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.data.provider.instance.internal;
 
+import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProvider;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProviderRequest;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProviderResponse;
@@ -15,6 +16,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.staging.StagingGroupHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +41,9 @@ public class DDMDataProviderInstancesDataProvider implements DDMDataProvider {
 
 		try {
 			long[] groupIds = portal.getCurrentAndAncestorSiteGroupIds(
-				ddmDataProviderRequest.getGroupId());
+				stagingGroupHelper.getStagedPortletGroupId(
+					ddmDataProviderRequest.getGroupId(),
+					DDMPortletKeys.DYNAMIC_DATA_MAPPING_DATA_PROVIDER));
 
 			List<DDMDataProviderInstance> ddmDataProviderInstances =
 				ddmDataProviderInstanceLocalService.getDataProviderInstances(
@@ -82,6 +86,9 @@ public class DDMDataProviderInstancesDataProvider implements DDMDataProvider {
 
 	@Reference
 	protected Portal portal;
+
+	@Reference
+	protected StagingGroupHelper stagingGroupHelper;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DDMDataProviderInstancesDataProvider.class);

@@ -6,24 +6,9 @@
 package com.liferay.announcements.web.internal.portlet;
 
 import com.liferay.announcements.constants.AnnouncementsPortletKeys;
-import com.liferay.announcements.web.internal.display.context.AnnouncementsDisplayContext;
-import com.liferay.announcements.web.internal.display.context.helper.AnnouncementsRequestHelper;
 import com.liferay.portal.kernel.model.Release;
-import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.segments.SegmentsEntryRetriever;
-import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
-import com.liferay.segments.context.RequestContextMapper;
 
 import jakarta.portlet.Portlet;
-import jakarta.portlet.PortletException;
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
-
-import jakarta.servlet.http.HttpServletRequest;
-
-import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -54,42 +39,11 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = Portlet.class
 )
-public class AnnouncementsPortlet extends MVCPortlet {
-
-	@Override
-	public void render(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
-			renderRequest);
-
-		renderRequest.setAttribute(
-			WebKeys.PORTLET_DISPLAY_CONTEXT,
-			new AnnouncementsDisplayContext(
-				new AnnouncementsRequestHelper(httpServletRequest),
-				httpServletRequest, AnnouncementsPortletKeys.ANNOUNCEMENTS,
-				renderRequest, renderResponse, _requestContextMapper,
-				_segmentsEntryRetriever, _segmentsConfigurationProvider));
-
-		super.render(renderRequest, renderResponse);
-	}
-
-	@Reference
-	private Portal _portal;
+public class AnnouncementsPortlet extends BaseAnnouncementsPortlet {
 
 	@Reference(
 		target = "(&(release.bundle.symbolic.name=com.liferay.announcements.web)(&(release.schema.version>=2.0.0)(!(release.schema.version>=3.0.0))))"
 	)
 	private Release _release;
-
-	@Reference
-	private RequestContextMapper _requestContextMapper;
-
-	@Reference
-	private SegmentsConfigurationProvider _segmentsConfigurationProvider;
-
-	@Reference
-	private SegmentsEntryRetriever _segmentsEntryRetriever;
 
 }

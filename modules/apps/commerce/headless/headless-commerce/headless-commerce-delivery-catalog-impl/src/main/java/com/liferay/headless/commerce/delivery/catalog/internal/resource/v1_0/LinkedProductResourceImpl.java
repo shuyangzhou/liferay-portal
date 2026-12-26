@@ -15,14 +15,19 @@ import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeConstants;
 import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntry;
+import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntryTable;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryLocalService;
 import com.liferay.commerce.shop.by.diagram.constants.CSDiagramCPTypeConstants;
+import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntry;
+import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntryTable;
 import com.liferay.commerce.shop.by.diagram.service.CSDiagramEntryLocalService;
 import com.liferay.headless.commerce.delivery.catalog.dto.v1_0.LinkedProduct;
 import com.liferay.headless.commerce.delivery.catalog.dto.v1_0.Product;
 import com.liferay.headless.commerce.delivery.catalog.internal.dto.v1_0.converter.LinkedProductDTOConverterContext;
 import com.liferay.headless.commerce.delivery.catalog.internal.util.v1_0.AccountUtil;
 import com.liferay.headless.commerce.delivery.catalog.resource.v1_0.LinkedProductResource;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -90,9 +95,7 @@ public class LinkedProductResourceImpl extends BaseLinkedProductResourceImpl {
 						GroupedCPTypeConstants.NAME, contextUriInfo,
 						contextUser))),
 			transform(
-				_csDiagramEntryLocalService.getCProductCSDiagramEntries(
-					productId, pagination.getStartPosition(),
-					pagination.getEndPosition(), null),
+				_getCSDiagramEntries(pagination, productId),
 				csDiagramEntry -> _linkedProductDTOConverter.toDTO(
 					new LinkedProductDTOConverterContext(
 						contextAcceptLanguage.isAcceptAllLanguages(),
@@ -104,7 +107,50 @@ public class LinkedProductResourceImpl extends BaseLinkedProductResourceImpl {
 						CSDiagramCPTypeConstants.NAME, contextUriInfo,
 						contextUser))));
 
-		return Page.of(linkedProducts, pagination, linkedProducts.size());
+		return Page.of(
+			linkedProducts, pagination,
+			_getCPDefinitionGroupedEntriesCount(productId) +
+				_getCSDiagramEntriesCount(productId));
+	}
+
+	private int _getCPDefinitionGroupedEntriesCount(long productId) {
+		return _cpDefinitionGroupedEntryLocalService.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				CPDefinitionGroupedEntryTable.INSTANCE
+			).where(
+				CPDefinitionGroupedEntryTable.INSTANCE.entryCProductId.eq(
+					productId)
+			));
+	}
+
+	private List<CSDiagramEntry> _getCSDiagramEntries(
+			Pagination pagination, long productId)
+		throws Exception {
+
+		int end = pagination.getEndPosition();
+		int start = pagination.getStartPosition();
+
+		if (end != QueryUtil.ALL_POS) {
+			int cpDefinitionGroupedEntriesCount =
+				_getCPDefinitionGroupedEntriesCount(productId);
+
+			end = Math.max(0, end - cpDefinitionGroupedEntriesCount);
+			start = Math.max(0, start - cpDefinitionGroupedEntriesCount);
+		}
+
+		return _csDiagramEntryLocalService.getCProductCSDiagramEntries(
+			productId, start, end, null);
+	}
+
+	private int _getCSDiagramEntriesCount(long productId) {
+		return _csDiagramEntryLocalService.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				CSDiagramEntryTable.INSTANCE
+			).where(
+				CSDiagramEntryTable.INSTANCE.CProductId.eq(productId)
+			));
 	}
 
 	@Reference

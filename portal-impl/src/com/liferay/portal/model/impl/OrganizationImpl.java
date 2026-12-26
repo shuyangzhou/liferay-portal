@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.service.AddressLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
 import com.liferay.portal.kernel.service.PortalPreferencesLocalServiceUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -45,40 +44,6 @@ import java.util.Set;
  * @author Marco Leo
  */
 public class OrganizationImpl extends OrganizationBaseImpl {
-
-	public static String[] getChildrenTypes(String type) {
-		return OrganizationLocalServiceUtil.getChildrenTypes(type);
-	}
-
-	public static String[] getParentTypes(String type) {
-		String[] types = OrganizationLocalServiceUtil.getTypes();
-
-		List<String> parentTypes = new ArrayList<>();
-
-		for (String curType : types) {
-			if (!ArrayUtil.contains(getChildrenTypes(curType), type)) {
-				continue;
-			}
-
-			parentTypes.add(curType);
-		}
-
-		return parentTypes.toArray(new String[0]);
-	}
-
-	public static boolean isParentable(String type) {
-		String[] childrenTypes = getChildrenTypes(type);
-
-		if (childrenTypes.length > 0) {
-			return true;
-		}
-
-		return false;
-	}
-
-	public static boolean isRootable(String type) {
-		return OrganizationLocalServiceUtil.isRootable(type);
-	}
 
 	@Override
 	public Address getAddress() {
@@ -158,7 +123,7 @@ public class OrganizationImpl extends OrganizationBaseImpl {
 
 	@Override
 	public String[] getChildrenTypes() {
-		return getChildrenTypes(getType());
+		return OrganizationLocalServiceUtil.getChildrenTypes(getType());
 	}
 
 	@Override
@@ -255,38 +220,16 @@ public class OrganizationImpl extends OrganizationBaseImpl {
 
 	@Override
 	public int getPrivateLayoutsPageCount() {
-		try {
-			Group group = getGroup();
+		Group group = getGroup();
 
-			if (group == null) {
-				return 0;
-			}
-
-			return group.getPrivateLayoutsPageCount();
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
-
-		return 0;
+		return group.getPrivateLayoutsPageCount();
 	}
 
 	@Override
 	public int getPublicLayoutsPageCount() {
-		try {
-			Group group = getGroup();
+		Group group = getGroup();
 
-			if (group == null) {
-				return 0;
-			}
-
-			return group.getPublicLayoutsPageCount();
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
-
-		return 0;
+		return group.getPublicLayoutsPageCount();
 	}
 
 	@Override
@@ -359,7 +302,13 @@ public class OrganizationImpl extends OrganizationBaseImpl {
 
 	@Override
 	public boolean isParentable() {
-		return isParentable(getType());
+		String[] childrenTypes = getChildrenTypes();
+
+		if (childrenTypes.length > 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Override

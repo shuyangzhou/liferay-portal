@@ -239,15 +239,15 @@ public class WarehouseResourceImpl
 						GetterUtil.get(warehouse.getLatitude(), 0D),
 						GetterUtil.get(warehouse.getLongitude(), 0D),
 						_serviceContextHelper.getServiceContext());
+
+			// Update nested resources
+
+			_updateNestedResources(warehouse, commerceInventoryWarehouse);
 		}
 		else {
 			commerceInventoryWarehouse = _updateWarehouse(
 				commerceInventoryWarehouse, warehouse);
 		}
-
-		// Update nested resources
-
-		_updateNestedResources(warehouse, commerceInventoryWarehouse);
 
 		return _toWarehouse(commerceInventoryWarehouse);
 	}
@@ -409,7 +409,9 @@ public class WarehouseResourceImpl
 		commerceInventoryWarehouse =
 			_commerceInventoryWarehouseService.updateCommerceInventoryWarehouse(
 				commerceInventoryWarehouse.getCommerceInventoryWarehouseId(),
-				LanguageUtils.getLocalizedMap(warehouse.getName()),
+				GetterUtil.getObject(
+					LanguageUtils.getLocalizedMap(warehouse.getName()),
+					commerceInventoryWarehouse::getNameMap),
 				LanguageUtils.getLocalizedMap(warehouse.getDescription()),
 				GetterUtil.get(
 					warehouse.getActive(),

@@ -91,10 +91,11 @@ public class AssetTagsAdminPortletTest {
 
 	@Test
 	public void testEditTagUpdateTag() throws Exception {
-		String name = RandomTestUtil.randomString();
+		String externalReferenceCode = RandomTestUtil.randomString();
 
 		AssetTag assetTag = _assetTagLocalService.addTag(
-			null, TestPropsValues.getUserId(), _group.getGroupId(), name,
+			externalReferenceCode, TestPropsValues.getUserId(),
+			_group.getGroupId(), RandomTestUtil.randomString(),
 			ServiceContextTestUtil.getServiceContext());
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -111,6 +112,8 @@ public class AssetTagsAdminPortletTest {
 
 		assetTag = _assetTagLocalService.getAssetTag(assetTag.getTagId());
 
+		Assert.assertEquals(
+			externalReferenceCode, assetTag.getExternalReferenceCode());
 		Assert.assertEquals(newName, assetTag.getName());
 	}
 

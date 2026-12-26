@@ -287,8 +287,8 @@ public class PaginationBarTag extends BaseContainerTag {
 
 		jspWriter.write("</li>");
 
-		int totalPages = (int)Math.ceil(
-			(double)_totalItems / (double)_activeDelta);
+		int totalPages = Math.max(
+			(int)Math.ceil((double)_totalItems / (double)_activeDelta), 1);
 
 		if (_ellipsisBuffer != 0) {
 			int activeIndex = _activePage - 1;

@@ -75,7 +75,8 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_actionDropdownItems == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getActionDropdownItems();
+			_actionDropdownItems =
+				_managementToolbarDisplayContext.getActionDropdownItems();
 		}
 
 		return _actionDropdownItems;
@@ -89,7 +90,8 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_clearResultsURL == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getClearResultsURL();
+			_clearResultsURL =
+				_managementToolbarDisplayContext.getClearResultsURL();
 		}
 
 		return _clearResultsURL;
@@ -122,7 +124,8 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_filterDropdownItems == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getFilterDropdownItems();
+			_filterDropdownItems =
+				_managementToolbarDisplayContext.getFilterDropdownItems();
 		}
 
 		return _filterDropdownItems;
@@ -132,7 +135,8 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_filterLabelItems == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getFilterLabelItems();
+			_filterLabelItems =
+				_managementToolbarDisplayContext.getFilterLabelItems();
 		}
 
 		return _filterLabelItems;
@@ -197,7 +201,8 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_orderDropdownItems == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getOrderDropdownItems();
+			_orderDropdownItems =
+				_managementToolbarDisplayContext.getOrderDropdownItems();
 		}
 
 		return _orderDropdownItems;
@@ -207,7 +212,8 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_searchActionURL == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getSearchActionURL();
+			_searchActionURL =
+				_managementToolbarDisplayContext.getSearchActionURL();
 		}
 
 		return _searchActionURL;
@@ -317,7 +323,7 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_sortingURL == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getSortingURL();
+			_sortingURL = _managementToolbarDisplayContext.getSortingURL();
 		}
 
 		return _sortingURL;
@@ -327,7 +333,8 @@ public class ManagementToolbarTag extends BaseContainerTag {
 		if ((_viewTypeItems == null) &&
 			(_managementToolbarDisplayContext != null)) {
 
-			return _managementToolbarDisplayContext.getViewTypeItems();
+			_viewTypeItems =
+				_managementToolbarDisplayContext.getViewTypeItems();
 		}
 
 		return _viewTypeItems;
@@ -336,7 +343,9 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	public Boolean isDisabled() {
 		if (_disabled == null) {
 			if (_managementToolbarDisplayContext != null) {
-				return _managementToolbarDisplayContext.isDisabled();
+				_disabled = _managementToolbarDisplayContext.isDisabled();
+
+				return _disabled;
 			}
 
 			return ManagementToolbarDefaults.isDisabled();
@@ -361,7 +370,9 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	public Boolean isSelectable() {
 		if (_selectable == null) {
 			if (_managementToolbarDisplayContext != null) {
-				return _managementToolbarDisplayContext.isSelectable();
+				_selectable = _managementToolbarDisplayContext.isSelectable();
+
+				return _selectable;
 			}
 
 			return ManagementToolbarDefaults.isSelectable();
@@ -373,7 +384,10 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	public Boolean isShowCreationMenu() {
 		if (_showCreationMenu == null) {
 			if (_managementToolbarDisplayContext != null) {
-				return _managementToolbarDisplayContext.isShowCreationMenu();
+				_showCreationMenu =
+					_managementToolbarDisplayContext.isShowCreationMenu();
+
+				return _showCreationMenu;
 			}
 
 			return ManagementToolbarDefaults.isShowCreationMenu(
@@ -386,7 +400,10 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	public Boolean isShowInfoButton() {
 		if (_showInfoButton == null) {
 			if (_managementToolbarDisplayContext != null) {
-				return _managementToolbarDisplayContext.isShowInfoButton();
+				_showInfoButton =
+					_managementToolbarDisplayContext.isShowInfoButton();
+
+				return _showInfoButton;
 			}
 
 			return ManagementToolbarDefaults.isShowInfoButton(getInfoPanelId());
@@ -402,7 +419,9 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	public Boolean isShowSearch() {
 		if (_showSearch == null) {
 			if (_managementToolbarDisplayContext != null) {
-				return _managementToolbarDisplayContext.isShowSearch();
+				_showSearch = _managementToolbarDisplayContext.isShowSearch();
+
+				return _showSearch;
 			}
 
 			return ManagementToolbarDefaults.isShowSearch();
@@ -418,8 +437,10 @@ public class ManagementToolbarTag extends BaseContainerTag {
 	public Boolean isSupportsBulkActions() {
 		if (_supportsBulkActions == null) {
 			if (_managementToolbarDisplayContext != null) {
-				return _managementToolbarDisplayContext.
-					getSupportsBulkActions();
+				_supportsBulkActions =
+					_managementToolbarDisplayContext.getSupportsBulkActions();
+
+				return _supportsBulkActions;
 			}
 
 			return ManagementToolbarDefaults.isSupportsBulkActions();

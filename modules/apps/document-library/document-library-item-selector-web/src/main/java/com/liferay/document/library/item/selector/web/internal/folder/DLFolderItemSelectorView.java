@@ -151,6 +151,7 @@ public class DLFolderItemSelectorView
 					repositoryId = themeDisplay.getScopeGroupId();
 				}
 				else {
+					folder = null;
 					folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 				}
 			}
@@ -160,8 +161,7 @@ public class DLFolderItemSelectorView
 			DLSelectFolderDisplayContext.class.getName(),
 			new DLSelectFolderDisplayContext(
 				itemSelectorCriterion.getBlockedFolderId(), _dlAppService,
-				_fetchFolder(folderId), folderId,
-				_folderModelResourcePermission,
+				folder, folderId, _folderModelResourcePermission,
 				(HttpServletRequest)servletRequest, portletURL, repositoryId,
 				itemSelectorCriterion.getSelectedFolderId(),
 				itemSelectorCriterion.getSelectedRepositoryId(),

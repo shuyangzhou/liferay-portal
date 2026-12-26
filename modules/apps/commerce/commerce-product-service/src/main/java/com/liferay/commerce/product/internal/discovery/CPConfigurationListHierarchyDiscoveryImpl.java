@@ -10,8 +10,9 @@ import com.liferay.commerce.product.discovery.CPConfigurationListDiscovery;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.service.CPConfigurationListLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.DateUtil;
 
+import java.util.Date;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -38,12 +39,21 @@ public class CPConfigurationListHierarchyDiscoveryImpl
 				companyId, groupId, accountEntryId, accountGroupIds,
 				commerceChannelId, commerceOrderTypeId);
 
-		if (ListUtil.isEmpty(cpConfigurationLists)) {
-			return _cpConfigurationListLocalService.
-				getMasterCPConfigurationList(groupId);
+		Date date = new Date();
+
+		for (CPConfigurationList cpConfigurationList : cpConfigurationLists) {
+			int displayDateValue = DateUtil.compareTo(
+				cpConfigurationList.getDisplayDate(), date);
+			int expirationDateValue = DateUtil.compareTo(
+				cpConfigurationList.getExpirationDate(), date);
+
+			if ((displayDateValue <= 0) && (expirationDateValue > 0)) {
+				return cpConfigurationList;
+			}
 		}
 
-		return cpConfigurationLists.get(0);
+		return _cpConfigurationListLocalService.getMasterCPConfigurationList(
+			groupId);
 	}
 
 	@Reference

@@ -305,22 +305,7 @@ public class FriendlyURLEntryLocalServiceImpl
 		long friendlyURLEntryId =
 			friendlyURLEntryLocalization.getFriendlyURLEntryId();
 
-		int count =
-			friendlyURLEntryLocalizationPersistence.countByFriendlyURLEntryId(
-				friendlyURLEntryId);
-
-		if (count == 0) {
-			FriendlyURLEntry friendlyURLEntry =
-				friendlyURLEntryPersistence.fetchByPrimaryKey(
-					friendlyURLEntryId);
-
-			if (friendlyURLEntry == null) {
-				return;
-			}
-
-			friendlyURLEntryLocalService.deleteFriendlyURLEntry(
-				friendlyURLEntryId);
-		}
+		_deleteFriendlyURLEntryWithoutLocalizations(friendlyURLEntryId);
 
 		// Asset
 
@@ -856,6 +841,27 @@ public class FriendlyURLEntryLocalServiceImpl
 			friendlyURLEntry.getFriendlyURLEntryId());
 	}
 
+	private void _deleteFriendlyURLEntryWithoutLocalizations(
+			long friendlyURLEntryId)
+		throws PortalException {
+
+		int count =
+			friendlyURLEntryLocalizationPersistence.countByFriendlyURLEntryId(
+				friendlyURLEntryId);
+
+		if (count > 0) {
+			return;
+		}
+
+		FriendlyURLEntry friendlyURLEntry =
+			friendlyURLEntryPersistence.fetchByPrimaryKey(friendlyURLEntryId);
+
+		if (friendlyURLEntry != null) {
+			friendlyURLEntryLocalService.deleteFriendlyURLEntry(
+				friendlyURLEntry);
+		}
+	}
+
 	private FriendlyURLEntry _fetchFriendlyURLEntry(
 		List<FriendlyURLEntryLocalization> friendlyURLEntryLocalizations) {
 
@@ -999,6 +1005,8 @@ public class FriendlyURLEntryLocalServiceImpl
 			sortedUrlTitleMap.put(languageId, value);
 		}
 
+		sortedUrlTitleMap.putAll(urlTitleMap);
+
 		return sortedUrlTitleMap;
 	}
 
@@ -1055,12 +1063,19 @@ public class FriendlyURLEntryLocalServiceImpl
 						existingFriendlyURLEntryLocalization.getUrlTitle();
 
 					if (existingUrlTitle.equals(oldURLTitle)) {
+						long existingFriendlyURLEntryId =
+							existingFriendlyURLEntryLocalization.
+								getFriendlyURLEntryId();
+
 						existingFriendlyURLEntryLocalization.
 							setFriendlyURLEntryId(
 								friendlyURLEntry.getFriendlyURLEntryId());
 
 						updateFriendlyURLLocalization(
 							existingFriendlyURLEntryLocalization);
+
+						_deleteFriendlyURLEntryWithoutLocalizations(
+							existingFriendlyURLEntryId);
 					}
 				}
 				else if (newFriendlyURLEntry) {

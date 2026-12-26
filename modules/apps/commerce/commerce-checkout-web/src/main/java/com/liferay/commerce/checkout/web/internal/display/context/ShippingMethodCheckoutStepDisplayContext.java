@@ -37,6 +37,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -122,13 +123,17 @@ public class ShippingMethodCheckoutStepDisplayContext {
 			CommerceShippingMethod commerceShippingMethod)
 		throws CommerceShippingEngineException {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		CommerceShippingEngine commerceShippingEngine =
 			_commerceShippingEngineRegistry.getCommerceShippingEngine(
 				commerceShippingMethod.getEngineKey());
+
+		if (commerceShippingEngine == null) {
+			return Collections.emptyList();
+		}
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)_httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
 		return commerceShippingEngine.getEnabledCommerceShippingOptions(
 			_getCommerceContext(), _commerceOrder, themeDisplay.getLocale());
@@ -168,8 +173,7 @@ public class ShippingMethodCheckoutStepDisplayContext {
 			getCommerceShippingOptions(commerceShippingMethod);
 
 		if (!Objects.equals(
-				commerceShippingMethod.getEngineKey(), "by-weight") ||
-			Objects.equals(commerceShippingMethod.getEngineKey(), "fixed")) {
+				commerceShippingMethod.getEngineKey(), "by-weight")) {
 
 			return commerceShippingOptions;
 		}

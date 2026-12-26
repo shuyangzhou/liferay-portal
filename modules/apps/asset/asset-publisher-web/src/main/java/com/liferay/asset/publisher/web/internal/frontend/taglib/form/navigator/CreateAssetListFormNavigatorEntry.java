@@ -46,7 +46,9 @@ public class CreateAssetListFormNavigatorEntry
 			return false;
 		}
 
-		if (isDynamicAssetSelection() || isManualSelection()) {
+		if (isAssetPublisher() &&
+			(isDynamicAssetSelection() || isManualSelection())) {
+
 			return true;
 		}
 

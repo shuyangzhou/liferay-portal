@@ -5,6 +5,7 @@
 
 package com.liferay.bean.portlet.cdi.extension.internal.mvc;
 
+import com.liferay.bean.portlet.cdi.extension.internal.annotated.type.ModifiedAnnotatedType;
 import com.liferay.bean.portlet.cdi.extension.internal.scope.RedirectBeanContext;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
@@ -224,7 +225,9 @@ public class MVCExtension {
 		if (modifiedMethods || modifiedFieldAnnotations) {
 			processAnnotatedType.setAnnotatedType(
 				new ModifiedAnnotatedType<>(
-					annotatedType, annotatedFields, annotatedMethods));
+					annotatedType, annotatedType.getAnnotations(),
+					annotatedFields, annotatedMethods,
+					annotatedType.getTypeClosure()));
 		}
 	}
 

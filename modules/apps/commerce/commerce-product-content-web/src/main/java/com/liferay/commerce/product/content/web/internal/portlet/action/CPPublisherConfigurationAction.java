@@ -183,8 +183,7 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 	}
 
 	private void _addSelection(
-			PortletPreferences portletPreferences, long cpDefinitionId,
-			int productEntryOrder)
+			PortletPreferences portletPreferences, long cpDefinitionId)
 		throws Exception {
 
 		CPDefinition cpDefinition = _cpDefinitionService.fetchCPDefinition(
@@ -197,15 +196,9 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 			CPDefinition.class.getName(), cpDefinition.getCPDefinitionId());
 
 		if (!ArrayUtil.contains(catalogEntryXmls, assetEntryXml)) {
-			if (productEntryOrder > -1) {
-				catalogEntryXmls[productEntryOrder] = assetEntryXml;
-			}
-			else {
-				catalogEntryXmls = ArrayUtil.append(
-					catalogEntryXmls, assetEntryXml);
-			}
-
-			portletPreferences.setValues("catalogEntryXml", catalogEntryXmls);
+			portletPreferences.setValues(
+				"catalogEntryXml",
+				ArrayUtil.append(catalogEntryXmls, assetEntryXml));
 		}
 
 		try {
@@ -225,7 +218,7 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 			portletRequest, "cpDefinitionIds");
 
 		for (long cpDefinitionId : cpDefinitionIds) {
-			_addSelection(portletPreferences, cpDefinitionId, -1);
+			_addSelection(portletPreferences, cpDefinitionId);
 		}
 	}
 

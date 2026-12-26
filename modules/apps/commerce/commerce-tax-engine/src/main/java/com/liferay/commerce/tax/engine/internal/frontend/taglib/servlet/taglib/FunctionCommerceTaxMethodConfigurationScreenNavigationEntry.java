@@ -70,13 +70,10 @@ public class FunctionCommerceTaxMethodConfigurationScreenNavigationEntry
 				commerceTaxMethod.getTypeSettingsUnicodeProperties();
 
 			if (typeSettingsUnicodeProperties.isEmpty()) {
-				String commerceTaxMethodEngineKey = ParamUtil.getString(
-					httpServletRequest, "commerceTaxMethodEngineKey");
-
 				FunctionCommerceTaxEngine functionCommerceTaxEngine =
 					(FunctionCommerceTaxEngine)
 						_commerceTaxEngineRegistry.getCommerceTaxEngine(
-							commerceTaxMethodEngineKey);
+							commerceTaxMethod.getEngineKey());
 
 				httpServletRequest.setAttribute(
 					FunctionCommerceTaxEngineWebKeys.IS_DEFAULT_VALUE,

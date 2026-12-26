@@ -211,7 +211,9 @@ public class CDIBeanPortletExtension implements Extension {
 			!annotations.equals(annotatedType.getAnnotations())) {
 
 			processAnnotatedType.setAnnotatedType(
-				new ModifiedAnnotatedType<>(annotatedType, annotations, types));
+				new ModifiedAnnotatedType<>(
+					annotatedType, annotations, annotatedType.getFields(),
+					annotatedType.getMethods(), types));
 		}
 
 		_discoveredClasses.add(discoveredClass);

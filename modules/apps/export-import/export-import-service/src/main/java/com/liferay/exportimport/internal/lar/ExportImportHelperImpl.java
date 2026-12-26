@@ -16,6 +16,7 @@ import com.liferay.exportimport.internal.data.handler.MissingPortlet;
 import com.liferay.exportimport.internal.util.ManifestXMLFilePathUtil;
 import com.liferay.exportimport.kernel.lar.DataLevel;
 import com.liferay.exportimport.kernel.lar.DefaultConfigurationPortletDataHandler;
+import com.liferay.exportimport.kernel.lar.ExportImportDateUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportGroup;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
@@ -1293,7 +1294,9 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 
 		dynamicQuery.add(typeProperty.eq(SystemEventConstants.TYPE_DELETE));
 
-		addCreateDateProperty(portletDataContext, dynamicQuery);
+		if (ExportImportDateUtil.isRangeDateRange(portletDataContext)) {
+			addCreateDateProperty(portletDataContext, dynamicQuery);
+		}
 	}
 
 	protected ZipWriter getZipWriter(String fileName) {

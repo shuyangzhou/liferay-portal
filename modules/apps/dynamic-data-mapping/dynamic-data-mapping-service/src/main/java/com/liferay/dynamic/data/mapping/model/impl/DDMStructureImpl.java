@@ -49,7 +49,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.BiConsumer;
 
 /**
  * @author Brian Wing Shun Chan
@@ -65,8 +64,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 	public DDMForm createFullHierarchyDDMForm(boolean copy)
 		throws PortalException {
 
-		DDMForm fullHierarchyDDMForm = _getDDMForm(
-			ddmFormUpdateEntityCacheBiConsumer);
+		DDMForm fullHierarchyDDMForm = _getDDMForm();
 
 		DDMStructure parentDDMStructure = getParentDDMStructure();
 
@@ -117,7 +115,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 
 	@Override
 	public String[] getAvailableLanguageIds() {
-		DDMForm ddmForm = _getDDMForm(ddmFormUpdateEntityCacheBiConsumer);
+		DDMForm ddmForm = _getDDMForm();
 
 		Set<Locale> availableLocales = ddmForm.getAvailableLocales();
 
@@ -152,7 +150,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 
 	@Override
 	public DDMForm getDDMForm(boolean copy) {
-		DDMForm ddmForm = _getDDMForm(ddmFormUpdateEntityCacheBiConsumer);
+		DDMForm ddmForm = _getDDMForm();
 
 		if (copy) {
 			ddmForm = new DDMForm(ddmForm);
@@ -207,7 +205,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 	@Override
 	public Map<String, DDMFormField> getDDMFormFieldsMap() {
 		if (_ddmFormFieldsMap == null) {
-			DDMForm ddmForm = _getDDMForm(ddmFormUpdateEntityCacheBiConsumer);
+			DDMForm ddmForm = _getDDMForm();
 
 			_ddmFormFieldsMap = ddmForm.getDDMFormFieldsMap(true);
 
@@ -529,7 +527,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 
 	@Override
 	public boolean hasFieldByFieldReference(String fieldReference) {
-		DDMForm ddmForm = _getDDMForm(ddmFormUpdateEntityCacheBiConsumer);
+		DDMForm ddmForm = _getDDMForm();
 
 		DDMFormField ddmFormField = _fetchDDMFormFieldByFieldReference(
 			ddmForm.getDDMFormFields(), fieldReference);
@@ -634,28 +632,6 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 			getParentStructureId());
 	}
 
-	private DDMFormField _fetchDDMFormField(
-		List<DDMFormField> ddmFormFields, String fieldName) {
-
-		for (DDMFormField ddmFormField : ddmFormFields) {
-			DDMFormField targetDDMFormField = null;
-
-			if (fieldName.equals(ddmFormField.getName())) {
-				targetDDMFormField = ddmFormField;
-			}
-			else {
-				targetDDMFormField = _fetchDDMFormField(
-					ddmFormField.getNestedDDMFormFields(), fieldName);
-			}
-
-			if (targetDDMFormField != null) {
-				return targetDDMFormField;
-			}
-		}
-
-		return null;
-	}
-
 	private DDMFormField _fetchDDMFormFieldByFieldReference(
 		List<DDMFormField> ddmFormFields, String fieldReference) {
 
@@ -678,9 +654,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 		return null;
 	}
 
-	private DDMForm _getDDMForm(
-		BiConsumer<DDMStructure, DDMForm> ddmFormUpdateEntityCacheBiConsumer) {
-
+	private DDMForm _getDDMForm() {
 		if (_ddmForm == null) {
 			DDMFormDeserializerDeserializeRequest.Builder builder =
 				DDMFormDeserializerDeserializeRequest.Builder.newBuilder(
@@ -740,7 +714,7 @@ public class DDMStructureImpl extends DDMStructureBaseImpl {
 	private DDMFormField _getDDMFormFieldByFieldReference(String fieldReference)
 		throws PortalException {
 
-		DDMForm ddmForm = _getDDMForm(ddmFormUpdateEntityCacheBiConsumer);
+		DDMForm ddmForm = _getDDMForm();
 
 		DDMFormField ddmFormField = _fetchDDMFormFieldByFieldReference(
 			ddmForm.getDDMFormFields(), fieldReference);

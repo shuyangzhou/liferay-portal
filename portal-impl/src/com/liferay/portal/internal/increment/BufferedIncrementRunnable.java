@@ -13,8 +13,6 @@ import com.liferay.portal.kernel.increment.Increment;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
-import java.io.Serializable;
-
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -24,7 +22,7 @@ public class BufferedIncrementRunnable implements Runnable {
 
 	public BufferedIncrementRunnable(
 		BufferedIncrementConfiguration bufferedIncrementConfiguration,
-		BatchablePipe<Serializable, Increment<?>> batchablePipe,
+		BatchablePipe<?, Increment<?>> batchablePipe,
 		AtomicInteger queueLengthTracker, Thread dispatchThread) {
 
 		_bufferedIncrementConfiguration = bufferedIncrementConfiguration;
@@ -92,7 +90,7 @@ public class BufferedIncrementRunnable implements Runnable {
 	private static final Log _log = LogFactoryUtil.getLog(
 		BufferedIncrementRunnable.class);
 
-	private final BatchablePipe<Serializable, Increment<?>> _batchablePipe;
+	private final BatchablePipe<?, Increment<?>> _batchablePipe;
 	private final BufferedIncrementConfiguration
 		_bufferedIncrementConfiguration;
 	private final Thread _dispatchThread;

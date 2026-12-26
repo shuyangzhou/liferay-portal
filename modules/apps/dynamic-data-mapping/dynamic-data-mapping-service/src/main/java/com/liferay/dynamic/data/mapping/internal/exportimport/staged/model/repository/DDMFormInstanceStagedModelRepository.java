@@ -8,7 +8,6 @@ package com.liferay.dynamic.data.mapping.internal.exportimport.staged.model.repo
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
-import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.util.comparator.DDMFormInstanceNameComparator;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
@@ -20,9 +19,7 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -84,8 +81,6 @@ public class DDMFormInstanceStagedModelRepository
 	public void deleteStagedModels(PortletDataContext portletDataContext)
 		throws PortalException {
 
-		Set<Long> formInstanceDDMStructureIds = new HashSet<>();
-
 		List<DDMFormInstance> formInstances =
 			_ddmFormInstanceLocalService.search(
 				portletDataContext.getCompanyId(),
@@ -94,12 +89,8 @@ public class DDMFormInstanceStagedModelRepository
 				DDMFormInstanceNameComparator.getInstance(false));
 
 		for (DDMFormInstance formInstance : formInstances) {
-			formInstanceDDMStructureIds.add(formInstance.getStructureId());
-
 			_ddmFormInstanceLocalService.deleteFormInstance(formInstance);
 		}
-
-		_deleteDDMStructures(formInstanceDDMStructureIds);
 	}
 
 	@Override
@@ -180,25 +171,8 @@ public class DDMFormInstanceStagedModelRepository
 			ddmFormInstance.getSettingsDDMFormValues(), serviceContext);
 	}
 
-	private void _deleteDDMStructures(Set<Long> ddmStructureIds)
-		throws PortalException {
-
-		for (Long ddmStructureId : ddmStructureIds) {
-			if (_ddmStructureLocalService.fetchDDMStructure(ddmStructureId) ==
-					null) {
-
-				continue;
-			}
-
-			_ddmStructureLocalService.deleteStructure(ddmStructureId);
-		}
-	}
-
 	@Reference
 	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;
-
-	@Reference
-	private DDMStructureLocalService _ddmStructureLocalService;
 
 	@Reference
 	private StagedModelRepositoryHelper _stagedModelRepositoryHelper;

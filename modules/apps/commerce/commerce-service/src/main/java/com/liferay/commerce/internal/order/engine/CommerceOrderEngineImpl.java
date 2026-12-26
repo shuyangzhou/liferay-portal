@@ -453,6 +453,9 @@ public class CommerceOrderEngineImpl implements CommerceOrderEngine {
 		}
 
 		if (BigDecimalUtil.eq(commerceOrder.getTotal(), BigDecimal.ZERO)) {
+			commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
+				commerceOrder);
+
 			commerceOrder = _commerceOrderLocalService.updatePaymentStatus(
 				userId, commerceOrder.getCommerceOrderId(),
 				CommerceOrderPaymentConstants.STATUS_NOT_REQUIRED);
@@ -565,8 +568,10 @@ public class CommerceOrderEngineImpl implements CommerceOrderEngine {
 			() -> {
 				if ((orderStatus ==
 						CommerceOrderConstants.ORDER_STATUS_PENDING) &&
-					(commerceOrder.getPaymentStatus() ==
-						CommerceOrderPaymentConstants.STATUS_COMPLETED)) {
+					((commerceOrder.getPaymentStatus() ==
+						CommerceOrderPaymentConstants.STATUS_COMPLETED) ||
+					 (commerceOrder.getPaymentStatus() ==
+						 CommerceOrderPaymentConstants.STATUS_NOT_REQUIRED))) {
 
 					CommerceSubscriptionEntryHelperUtil.
 						checkCommerceSubscriptions(commerceOrder);

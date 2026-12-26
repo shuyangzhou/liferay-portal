@@ -251,10 +251,8 @@ public class CompanyImpl extends CompanyBaseImpl {
 
 	@Override
 	public String getPortalURL(long groupId) throws PortalException {
-		int portalServerPort = PortalUtil.getPortalServerPort(false);
-
 		String portalURL = PortalUtil.getPortalURL(
-			getVirtualHostname(), portalServerPort, false);
+			getVirtualHostname(), PortalUtil.getPortalServerPort(false), false);
 
 		if (groupId <= 0) {
 			return portalURL;
@@ -263,26 +261,10 @@ public class CompanyImpl extends CompanyBaseImpl {
 		Group group = GroupLocalServiceUtil.getGroup(groupId);
 
 		if (group.hasPublicLayouts()) {
-			String defaultVirtualHostname =
-				PortalUtil.getDefaultVirtualHostname(
-					false,
-					LayoutSetLocalServiceUtil.getLayoutSet(groupId, false));
-
-			if (Validator.isNotNull(defaultVirtualHostname)) {
-				portalURL = PortalUtil.getPortalURL(
-					defaultVirtualHostname, portalServerPort, false);
-			}
+			return getPortalURL(groupId, false);
 		}
 		else if (group.hasPrivateLayouts()) {
-			String defaultVirtualHostname =
-				PortalUtil.getDefaultVirtualHostname(
-					false,
-					LayoutSetLocalServiceUtil.getLayoutSet(groupId, true));
-
-			if (Validator.isNotNull(defaultVirtualHostname)) {
-				portalURL = PortalUtil.getPortalURL(
-					defaultVirtualHostname, portalServerPort, false);
-			}
+			return getPortalURL(groupId, true);
 		}
 
 		return portalURL;

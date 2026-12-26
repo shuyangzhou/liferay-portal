@@ -20,7 +20,6 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceShippingEngine;
 import com.liferay.commerce.model.CommerceShippingMethod;
-import com.liferay.commerce.order.CommerceOrderHttpHelper;
 import com.liferay.commerce.order.CommerceOrderValidatorRegistry;
 import com.liferay.commerce.order.CommerceOrderValidatorResult;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
@@ -83,7 +82,6 @@ public class OrderSummaryCheckoutStepDisplayContext {
 
 	public OrderSummaryCheckoutStepDisplayContext(
 		CommerceChannelLocalService commerceChannelLocalService,
-		CommerceOrderHttpHelper commerceOrderHttpHelper,
 		CommerceOrderItemQuantityFormatter commerceOrderItemQuantityFormatter,
 		CommerceOrderPriceCalculation commerceOrderPriceCalculation,
 		CommerceOrderValidatorRegistry commerceOrderValidatorRegistry,
@@ -100,7 +98,6 @@ public class OrderSummaryCheckoutStepDisplayContext {
 		PortletResourcePermission portletResourcePermission) {
 
 		_commerceChannelLocalService = commerceChannelLocalService;
-		_commerceOrderHttpHelper = commerceOrderHttpHelper;
 		_commerceOrderItemQuantityFormatter =
 			commerceOrderItemQuantityFormatter;
 		_commerceOrderPriceCalculation = commerceOrderPriceCalculation;
@@ -180,14 +177,6 @@ public class OrderSummaryCheckoutStepDisplayContext {
 		return _commerceOrderItemQuantityFormatter.format(
 			commerceOrderItem, cpInstanceUnitOfMeasure,
 			themeDisplay.getLocale());
-	}
-
-	public int getCommerceOrderItemsQuantity() throws PortalException {
-		BigDecimal quantity =
-			_commerceOrderHttpHelper.getCommerceOrderItemsQuantity(
-				_httpServletRequest);
-
-		return quantity.intValue();
 	}
 
 	public CommerceOrderPrice getCommerceOrderPrice() throws PortalException {
@@ -324,9 +313,17 @@ public class OrderSummaryCheckoutStepDisplayContext {
 		CommerceShippingMethod commerceShippingMethod =
 			commerceOrder.getCommerceShippingMethod();
 
+		if (commerceShippingMethod == null) {
+			return StringPool.BLANK;
+		}
+
 		CommerceShippingEngine commerceShippingEngine =
 			_commerceShippingEngineRegistry.getCommerceShippingEngine(
 				commerceShippingMethod.getEngineKey());
+
+		if (commerceShippingEngine == null) {
+			return StringPool.BLANK;
+		}
 
 		return commerceShippingEngine.getCommerceShippingOptionLabel(
 			commerceOrder.getShippingOptionName(), locale);
@@ -562,7 +559,6 @@ public class OrderSummaryCheckoutStepDisplayContext {
 	private final CommerceContext _commerceContext;
 	private final CommerceOptionValueHelper _commerceOptionValueHelper;
 	private final CommerceOrder _commerceOrder;
-	private final CommerceOrderHttpHelper _commerceOrderHttpHelper;
 	private final CommerceOrderItemQuantityFormatter
 		_commerceOrderItemQuantityFormatter;
 	private final CommerceOrderPriceCalculation _commerceOrderPriceCalculation;

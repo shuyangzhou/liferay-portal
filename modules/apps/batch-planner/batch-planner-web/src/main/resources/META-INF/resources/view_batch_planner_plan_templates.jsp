@@ -66,7 +66,7 @@ BatchPlannerPlanTemplateManagementToolbarDisplayContext batchPlannerPlanTemplate
 
 				<liferay-ui:search-container-column-text
 					name="action"
-					value='<%= LanguageUtil.get(request, batchPlannerPlanTemplateDisplay.isExport() ? "export" : "import") %>'
+					value="<%= LanguageUtil.get(request, batchPlannerPlanTemplateDisplay.getAction()) %>"
 				/>
 
 				<liferay-ui:search-container-column-text

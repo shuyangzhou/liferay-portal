@@ -196,6 +196,12 @@ public class ShippingMethodCommerceCheckoutStep
 			_commerceShippingEngineRegistry.getCommerceShippingEngine(
 				commerceShippingMethod.getEngineKey());
 
+		if (commerceShippingEngine == null) {
+			throw new CommerceOrderShippingMethodException(
+				"Unable to get shipping engine with key " +
+					commerceShippingMethod.getEngineKey());
+		}
+
 		List<CommerceShippingOption> commerceShippingOptions =
 			commerceShippingEngine.getCommerceShippingOptions(
 				commerceContext, commerceOrder, locale);

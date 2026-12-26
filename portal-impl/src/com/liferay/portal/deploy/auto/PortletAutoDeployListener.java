@@ -8,8 +8,6 @@ package com.liferay.portal.deploy.auto;
 import com.liferay.portal.kernel.deploy.auto.AutoDeployException;
 import com.liferay.portal.kernel.deploy.auto.AutoDeployer;
 import com.liferay.portal.kernel.deploy.auto.BaseAutoDeployListener;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.io.File;
 
@@ -23,20 +21,8 @@ import java.io.File;
 public class PortletAutoDeployListener extends BaseAutoDeployListener {
 
 	@Override
-	protected AutoDeployer buildAutoDeployer() throws AutoDeployException {
-		AutoDeployer autoDeployer = new PortletAutoDeployer();
-
-		if (_mvcDeployer) {
-			autoDeployer = new MVCPortletAutoDeployer();
-		}
-
-		if (_log.isDebugEnabled()) {
-			Class<?> clazz = autoDeployer.getClass();
-
-			_log.debug("Using deployer " + clazz.getName());
-		}
-
-		return autoDeployer;
+	protected AutoDeployer buildAutoDeployer() {
+		return new PortletAutoDeployer();
 	}
 
 	@Override
@@ -54,12 +40,8 @@ public class PortletAutoDeployListener extends BaseAutoDeployListener {
 		PluginAutoDeployListenerHelper pluginAutoDeployListenerHelper =
 			new PluginAutoDeployListenerHelper(file);
 
-		if (pluginAutoDeployListenerHelper.isPortletPlugin()) {
-			return true;
-		}
-
-		if (pluginAutoDeployListenerHelper.isMatchingFile("index_mvc.jsp")) {
-			_mvcDeployer = true;
+		if (pluginAutoDeployListenerHelper.isPortletPlugin() ||
+			pluginAutoDeployListenerHelper.isMatchingFile("index_mvc.jsp")) {
 
 			return true;
 		}
@@ -78,10 +60,5 @@ public class PortletAutoDeployListener extends BaseAutoDeployListener {
 
 		return false;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		PortletAutoDeployListener.class);
-
-	private boolean _mvcDeployer;
 
 }

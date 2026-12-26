@@ -113,10 +113,6 @@ public class StagedGroupedWorkflowDefinitionLinkImpl
 			_workflowDefinitionLink.getWorkflowDefinitionLinkId());
 	}
 
-	public WorkflowDefinitionLink getWorkflowDefinitionLink() {
-		return _workflowDefinitionLink;
-	}
-
 	@Override
 	public long getWorkflowDefinitionLinkId() {
 		return _workflowDefinitionLink.getWorkflowDefinitionLinkId();

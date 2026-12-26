@@ -132,44 +132,32 @@ public class ServiceWrapperRegistry {
 
 			Class<T> serviceTypeClass = (Class<T>)method.getReturnType();
 
-			ServiceReference<?> serviceReference =
-				_bundleContext.getServiceReference(serviceTypeClass);
+			ServiceTracker<T, ServiceBag<?>> serviceTracker =
+				new ServiceTracker<T, ServiceBag<?>>(
+					_bundleContext, serviceTypeClass, null) {
 
-			if (serviceReference == null) {
-				ServiceTracker<T, ServiceBag<?>> serviceTracker =
-					new ServiceTracker<T, ServiceBag<?>>(
-						_bundleContext, serviceTypeClass, null) {
+					@Override
+					public ServiceBag<?> addingService(
+						ServiceReference<T> serviceReference) {
 
-						@Override
-						public ServiceBag<?> addingService(
-							ServiceReference<T> serviceReference) {
+						return _createServiceBag(
+							_bundleContext.getService(serviceReference),
+							serviceWrapper, serviceTypeClass, serviceReference);
+					}
 
-							return _createServiceBag(
-								_bundleContext.getService(serviceReference),
-								serviceWrapper, serviceTypeClass,
-								serviceReference);
-						}
+					@Override
+					public void removedService(
+						ServiceReference<T> serviceReference,
+						ServiceBag<?> serviceBag) {
 
-						@Override
-						public void removedService(
-							ServiceReference<T> serviceReference,
-							ServiceBag<?> serviceBag) {
+						serviceBag.replace();
+					}
 
-							serviceBag.replace();
-						}
+				};
 
-					};
+			serviceTracker.open();
 
-				serviceTracker.open();
-
-				return serviceTracker::close;
-			}
-
-			ServiceBag<?> serviceBag = _createServiceBag(
-				_bundleContext.getService(serviceReference), serviceWrapper,
-				serviceTypeClass, serviceReference);
-
-			return serviceBag::replace;
+			return serviceTracker::close;
 		}
 
 	}

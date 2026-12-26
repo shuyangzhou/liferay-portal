@@ -5,7 +5,6 @@
 
 package com.liferay.blogs.web.internal.struts;
 
-import com.liferay.blogs.constants.BlogsPortletKeys;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.blogs.service.BlogsEntryService;
@@ -59,16 +58,7 @@ public class FindEntryStrutsAction extends FindStrutsAction {
 		HttpServletRequest httpServletRequest, String portletId,
 		PortletURL portletURL) {
 
-		String mvcRenderCommandName = null;
-
-		if (portletId.equals(BlogsPortletKeys.BLOGS_ADMIN)) {
-			mvcRenderCommandName = "/blogs_admin/view_entry";
-		}
-		else {
-			mvcRenderCommandName = "/blogs/view_entry";
-		}
-
-		portletURL.setParameter("mvcRenderCommandName", mvcRenderCommandName);
+		portletURL.setParameter("mvcRenderCommandName", "/blogs/view_entry");
 	}
 
 	@Override

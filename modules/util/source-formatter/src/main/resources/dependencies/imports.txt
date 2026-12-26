@@ -847,7 +847,6 @@ com.liferay.portal.security.permission.ResourceActionsUtil=com.liferay.portal.ke
 com.liferay.portal.security.pwd.BasicToolkit=com.liferay.portal.kernel.security.pwd.BasicToolkit
 com.liferay.portal.security.pwd.PasswordEncryptor=com.liferay.portal.kernel.security.pwd.PasswordEncryptor
 com.liferay.portal.security.pwd.Toolkit=com.liferay.portal.kernel.security.pwd.Toolkit
-com.liferay.portal.security.pwd.ToolkitWrapper=com.liferay.portal.kernel.security.pwd.ToolkitWrapper
 com.liferay.portal.security.service.access.policy.model.SAPEntryConstants=com.liferay.portal.security.service.access.policy.constants.SAPEntryConstants
 com.liferay.portal.security.xml.SecureXMLFactoryProvider=com.liferay.portal.kernel.security.xml.SecureXMLFactoryProvider
 com.liferay.portal.security.xml.SecureXMLFactoryProviderUtil=com.liferay.portal.kernel.security.xml.SecureXMLFactoryProviderUtil

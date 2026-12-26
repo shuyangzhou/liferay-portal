@@ -6,10 +6,6 @@
 package com.liferay.blogs.web.internal.helper;
 
 import com.liferay.document.library.kernel.service.DLAppServiceUtil;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.capabilities.TemporaryFileEntriesCapability;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -73,42 +69,10 @@ public class BlogsEntryImageSelectorHelper {
 	}
 
 	public boolean isFileEntryTempFile() {
-		if (_fileEntryTempFile == null) {
-			if ((_imageFileEntryId == 0) ||
-				(_imageFileEntryId == _oldImageFileEntryId)) {
-
-				_fileEntryTempFile = false;
-			}
-			else {
-				try {
-					FileEntry fileEntry =
-						PortletFileRepositoryUtil.getPortletFileEntry(
-							_imageFileEntryId);
-
-					_fileEntryTempFile =
-						fileEntry.isRepositoryCapabilityProvided(
-							TemporaryFileEntriesCapability.class);
-				}
-				catch (PortalException portalException) {
-
-					// LPS-52675
-
-					if (_log.isDebugEnabled()) {
-						_log.debug(portalException);
-					}
-
-					return false;
-				}
-			}
-		}
-
 		return _fileEntryTempFile;
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		BlogsEntryImageSelectorHelper.class);
-
-	private Boolean _fileEntryTempFile;
+	private boolean _fileEntryTempFile;
 	private final String _imageCropRegion;
 	private final long _imageFileEntryId;
 	private final String _imageURL;

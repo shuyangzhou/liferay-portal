@@ -109,34 +109,9 @@ public class BillingAddressCommerceCheckoutStep
 		if (!commerceOrder.isGuestOrder() && (accountEntry != null) &&
 			!accountEntry.isPersonalAccount()) {
 
-			CommerceAddress defaultBillingCommerceAddress = null;
-
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-					commerceOrder.getGroupId());
-
-			CommerceChannelAccountEntryRel
-				billingAddressCommerceChannelAccountEntryRel =
-					_commerceChannelAccountEntryRelLocalService.
-						fetchCommerceChannelAccountEntryRel(
-							accountEntry.getAccountEntryId(),
-							commerceChannel.getCommerceChannelId(),
-							CommerceChannelAccountEntryRelConstants.
-								TYPE_BILLING_ADDRESS);
-
-			if (billingAddressCommerceChannelAccountEntryRel != null) {
-				defaultBillingCommerceAddress =
-					_commerceAddressService.getCommerceAddress(
-						billingAddressCommerceChannelAccountEntryRel.
-							getClassPK());
-			}
-
-			long defaultBillingCommerceAddressId = 0;
-
-			if (defaultBillingCommerceAddress != null) {
-				defaultBillingCommerceAddressId =
-					defaultBillingCommerceAddress.getCommerceAddressId();
-			}
+			long defaultBillingCommerceAddressId =
+				_getDefaultBillingCommerceAddressId(
+					accountEntry, commerceOrder);
 
 			if ((defaultBillingCommerceAddressId <= 0) &&
 				(commerceOrder.getBillingAddressId() <= 0)) {
@@ -236,8 +211,6 @@ public class BillingAddressCommerceCheckoutStep
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		CommerceAddress defaultBillingCommerceAddress = null;
-
 		BillingAddressCheckoutStepDisplayContext
 			billingAddressCheckoutStepDisplayContext =
 				new BillingAddressCheckoutStepDisplayContext(
@@ -253,39 +226,13 @@ public class BillingAddressCommerceCheckoutStep
 
 		AccountEntry accountEntry = commerceOrder.getAccountEntry();
 
-		if (accountEntry != null) {
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-					commerceOrder.getGroupId());
-
-			CommerceChannelAccountEntryRel
-				billingAddressCommerceChannelAccountEntryRel =
-					_commerceChannelAccountEntryRelLocalService.
-						fetchCommerceChannelAccountEntryRel(
-							accountEntry.getAccountEntryId(),
-							commerceChannel.getCommerceChannelId(),
-							CommerceChannelAccountEntryRelConstants.
-								TYPE_BILLING_ADDRESS);
-
-			if (billingAddressCommerceChannelAccountEntryRel != null) {
-				defaultBillingCommerceAddress =
-					_commerceAddressService.getCommerceAddress(
-						billingAddressCommerceChannelAccountEntryRel.
-							getClassPK());
-			}
-		}
-
-		long defaultBillingCommerceAddressId = 0;
-
-		if (defaultBillingCommerceAddress != null) {
-			defaultBillingCommerceAddressId =
-				defaultBillingCommerceAddress.getCommerceAddressId();
-		}
-
 		List<CommerceAddress> accountBillingCommerceAddresses =
 			_commerceAddressService.getBillingCommerceAddresses(
 				accountEntry.getCompanyId(), AccountEntry.class.getName(),
 				accountEntry.getAccountEntryId());
+
+		long defaultBillingCommerceAddressId =
+			_getDefaultBillingCommerceAddressId(accountEntry, commerceOrder);
 
 		if (!commerceOrder.isGuestOrder() &&
 			!accountEntry.isPersonalAccount() &&
@@ -339,44 +286,16 @@ public class BillingAddressCommerceCheckoutStep
 				CommerceCheckoutWebKeys.COMMERCE_ORDER);
 
 		try {
-			CommerceAddress defaultBillingCommerceAddress = null;
-
 			AccountEntry accountEntry = commerceOrder.getAccountEntry();
-
-			if (accountEntry != null) {
-				CommerceChannel commerceChannel =
-					_commerceChannelLocalService.
-						getCommerceChannelByOrderGroupId(
-							commerceOrder.getGroupId());
-
-				CommerceChannelAccountEntryRel
-					billingAddressCommerceChannelAccountEntryRel =
-						_commerceChannelAccountEntryRelLocalService.
-							fetchCommerceChannelAccountEntryRel(
-								accountEntry.getAccountEntryId(),
-								commerceChannel.getCommerceChannelId(),
-								CommerceChannelAccountEntryRelConstants.
-									TYPE_BILLING_ADDRESS);
-
-				if (billingAddressCommerceChannelAccountEntryRel != null) {
-					defaultBillingCommerceAddress =
-						_commerceAddressService.getCommerceAddress(
-							billingAddressCommerceChannelAccountEntryRel.
-								getClassPK());
-				}
-			}
-
-			long defaultBillingCommerceAddressId = 0;
-
-			if (defaultBillingCommerceAddress != null) {
-				defaultBillingCommerceAddressId =
-					defaultBillingCommerceAddress.getCommerceAddressId();
-			}
 
 			List<CommerceAddress> accountBillingCommerceAddresses =
 				_commerceAddressService.getBillingCommerceAddresses(
 					accountEntry.getCompanyId(), AccountEntry.class.getName(),
 					accountEntry.getAccountEntryId());
+
+			long defaultBillingCommerceAddressId =
+				_getDefaultBillingCommerceAddressId(
+					accountEntry, commerceOrder);
 
 			if (!commerceOrder.isGuestOrder() &&
 				!accountEntry.isPersonalAccount() &&
@@ -402,6 +321,37 @@ public class BillingAddressCommerceCheckoutStep
 		}
 
 		return super.showControls(httpServletRequest, httpServletResponse);
+	}
+
+	private long _getDefaultBillingCommerceAddressId(
+			AccountEntry accountEntry, CommerceOrder commerceOrder)
+		throws PortalException {
+
+		if (accountEntry == null) {
+			return 0;
+		}
+
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
+				commerceOrder.getGroupId());
+
+		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
+			_commerceChannelAccountEntryRelLocalService.
+				fetchCommerceChannelAccountEntryRel(
+					accountEntry.getAccountEntryId(),
+					commerceChannel.getCommerceChannelId(),
+					CommerceChannelAccountEntryRelConstants.
+						TYPE_BILLING_ADDRESS);
+
+		if (commerceChannelAccountEntryRel == null) {
+			return 0;
+		}
+
+		CommerceAddress commerceAddress =
+			_commerceAddressService.getCommerceAddress(
+				commerceChannelAccountEntryRel.getClassPK());
+
+		return commerceAddress.getCommerceAddressId();
 	}
 
 	private PermissionChecker _getPermissionChecker(

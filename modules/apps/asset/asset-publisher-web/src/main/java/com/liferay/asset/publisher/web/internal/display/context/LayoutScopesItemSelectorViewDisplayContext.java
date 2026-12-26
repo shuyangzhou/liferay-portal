@@ -5,16 +5,15 @@
 
 package com.liferay.asset.publisher.web.internal.display.context;
 
-import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.item.selector.criteria.group.criterion.GroupItemSelectorCriterion;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.search.GroupSearch;
 
@@ -31,12 +30,10 @@ public class LayoutScopesItemSelectorViewDisplayContext
 	extends BaseItemSelectorViewDisplayContext {
 
 	public LayoutScopesItemSelectorViewDisplayContext(
-		HttpServletRequest httpServletRequest,
-		AssetPublisherHelper assetPublisherHelper,
 		GroupItemSelectorCriterion groupItemSelectorCriterion,
-		PortletURL portletURL) {
+		HttpServletRequest httpServletRequest, PortletURL portletURL) {
 
-		super(httpServletRequest, assetPublisherHelper, portletURL);
+		super(httpServletRequest, portletURL);
 
 		_groupItemSelectorCriterion = groupItemSelectorCriterion;
 	}
@@ -62,19 +59,15 @@ public class LayoutScopesItemSelectorViewDisplayContext
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		long groupId = getGroupId();
-
 		GroupSearch groupSearch = new GroupSearch(
 			getPortletRequest(), portletURL);
 
 		groupSearch.setResultsAndTotal(
-			() -> _filterLayoutGroups(
+			_filterLayoutGroups(
 				GroupLocalServiceUtil.getGroups(
 					themeDisplay.getCompanyId(), Layout.class.getName(),
-					groupId, groupSearch.getStart(), groupSearch.getEnd()),
-				_isPrivateLayout()),
-			GroupLocalServiceUtil.getGroupsCount(
-				themeDisplay.getCompanyId(), Layout.class.getName(), groupId));
+					getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+				_groupItemSelectorCriterion.isPrivateLayout()));
 
 		return groupSearch;
 	}
@@ -85,18 +78,11 @@ public class LayoutScopesItemSelectorViewDisplayContext
 	}
 
 	private List<Group> _filterLayoutGroups(
-			List<Group> groups, Boolean privateLayout)
+			List<Group> groups, boolean privateLayout)
 		throws Exception {
 
 		long[] excludedGroupIds =
 			_groupItemSelectorCriterion.getExcludedGroupIds();
-
-		if (privateLayout == null) {
-			return ListUtil.filter(
-				groups,
-				group -> !ArrayUtil.contains(
-					excludedGroupIds, group.getGroupId()));
-		}
 
 		return TransformUtil.transform(
 			groups,
@@ -118,17 +104,6 @@ public class LayoutScopesItemSelectorViewDisplayContext
 			});
 	}
 
-	private Boolean _isPrivateLayout() {
-		if (_privateLayout != null) {
-			return _privateLayout;
-		}
-
-		_privateLayout = _groupItemSelectorCriterion.isPrivateLayout();
-
-		return _privateLayout;
-	}
-
 	private final GroupItemSelectorCriterion _groupItemSelectorCriterion;
-	private Boolean _privateLayout;
 
 }

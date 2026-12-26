@@ -119,10 +119,6 @@ import java.util.TreeSet;
  */
 public class LayoutImpl extends LayoutBaseImpl {
 
-	public static boolean hasFriendlyURLKeyword(String friendlyURL) {
-		return FriendlyURLKeywordsUtil.hasLayoutFriendlyURLKeyword(friendlyURL);
-	}
-
 	public static int validateFriendlyURL(String friendlyURL) {
 		return validateFriendlyURL(friendlyURL, true);
 	}
@@ -528,16 +524,8 @@ public class LayoutImpl extends LayoutBaseImpl {
 
 	@Override
 	public String getFaviconURL() {
-		if (_faviconURL != null) {
-			return _faviconURL;
-		}
-
-		String faviconURL = _getFaviconURL();
-
-		if (faviconURL != null) {
-			_faviconURL = faviconURL;
-
-			return _faviconURL;
+		if (_faviconURL == null) {
+			_faviconURL = _getFaviconURL();
 		}
 
 		return _faviconURL;

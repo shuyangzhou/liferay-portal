@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
@@ -24,7 +23,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -71,14 +69,9 @@ public class CommerceChannelHealthCheckFDSActionProvider
 				portletURL.setParameter(
 					"commerceChannelId", String.valueOf(commerceChannelId));
 
-				ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-					"content.Language", _portal.getLocale(httpServletRequest),
-					getClass());
-
 				dropdownItem.setHref(portletURL.toString());
 				dropdownItem.setLabel(
-					_language.get(
-						httpServletRequest, resourceBundle, "fix-issue"));
+					_language.get(httpServletRequest, "fix-issue"));
 			}
 		).build();
 	}

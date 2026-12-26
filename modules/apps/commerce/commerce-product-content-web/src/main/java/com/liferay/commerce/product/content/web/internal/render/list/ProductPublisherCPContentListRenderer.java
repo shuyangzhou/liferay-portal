@@ -6,19 +6,15 @@
 package com.liferay.commerce.product.content.web.internal.render.list;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
-import com.liferay.commerce.product.content.constants.CPContentWebKeys;
-import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.render.list.CPContentListRenderer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -49,10 +45,7 @@ public class ProductPublisherCPContentListRenderer
 
 	@Override
 	public String getLabel(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return _language.get(resourceBundle, "default");
+		return _language.get(locale, "default");
 	}
 
 	@Override
@@ -61,16 +54,10 @@ public class ProductPublisherCPContentListRenderer
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		httpServletRequest.setAttribute(
-			CPContentWebKeys.CP_CONTENT_HELPER, _cpContentHelper);
-
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/product_publisher/render/list/view.jsp", _servletContext);
 	}
-
-	@Reference
-	private CPContentHelper _cpContentHelper;
 
 	@Reference
 	private Language _language;

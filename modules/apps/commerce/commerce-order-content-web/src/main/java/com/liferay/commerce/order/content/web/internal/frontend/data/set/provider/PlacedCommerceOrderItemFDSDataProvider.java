@@ -5,8 +5,6 @@
 
 package com.liferay.commerce.order.content.web.internal.frontend.data.set.provider;
 
-import com.liferay.commerce.constants.CommerceWebKeys;
-import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.content.web.internal.constants.CommerceOrderFDSNames;
@@ -15,22 +13,15 @@ import com.liferay.commerce.order.content.web.internal.util.CommerceOrderItemUti
 import com.liferay.commerce.price.CommerceOrderItemPrice;
 import com.liferay.commerce.price.CommerceOrderPriceCalculation;
 import com.liferay.commerce.product.helper.CPInstanceHelper;
-import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
-import com.liferay.commerce.product.model.CPSubscriptionInfo;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
-import com.liferay.commerce.product.util.CPSubscriptionType;
-import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
-import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.CharPool;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -38,9 +29,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -93,44 +82,6 @@ public class PlacedCommerceOrderItemFDSDataProvider
 				fdsKeywords, null, httpServletRequest, null);
 
 		return baseModelSearchResult.getLength();
-	}
-
-	private String _formatSubscriptionPeriod(
-			CommerceOrderItem commerceOrderItem, Locale locale)
-		throws Exception {
-
-		CPInstance cpInstance = commerceOrderItem.fetchCPInstance();
-
-		if ((cpInstance == null) ||
-			(cpInstance.getCPSubscriptionInfo() == null)) {
-
-			return null;
-		}
-
-		CPSubscriptionInfo cpSubscriptionInfo =
-			cpInstance.getCPSubscriptionInfo();
-
-		String period = StringPool.BLANK;
-
-		CPSubscriptionType cpSubscriptionType =
-			_cpSubscriptionTypeRegistry.getCPSubscriptionType(
-				cpSubscriptionInfo.getSubscriptionType());
-
-		if (cpSubscriptionType != null) {
-			period = cpSubscriptionType.getLabel(locale);
-
-			if (cpSubscriptionInfo.getSubscriptionLength() > 1) {
-				period = _language.get(
-					locale,
-					StringUtil.toLowerCase(
-						cpSubscriptionType.getLabel(LocaleUtil.US) +
-							CharPool.LOWER_CASE_S));
-			}
-		}
-
-		return _language.format(
-			locale, "every-x-x",
-			new Object[] {cpSubscriptionInfo.getSubscriptionLength(), period});
 	}
 
 	private BaseModelSearchResult<CommerceOrderItem> _getBaseModelSearchResult(
@@ -199,10 +150,8 @@ public class PlacedCommerceOrderItemFDSDataProvider
 					commerceOrderItem.getCPInstanceId(),
 					CommerceOrderItemUtil.formatDiscountAmount(
 						commerceOrderItemPrice, locale),
-					null,
 					_commerceOrderItemQuantityFormatter.format(
 						commerceOrderItem, cpInstanceUnitOfMeasure, locale),
-					_formatSubscriptionPeriod(commerceOrderItem, locale),
 					commerceOrderItem.getName(locale),
 					CommerceOrderItemUtil.getOptions(
 						commerceOrderItem, _cpInstanceHelper, locale),
@@ -218,11 +167,6 @@ public class PlacedCommerceOrderItemFDSDataProvider
 						cpInstanceUnitOfMeasure,
 						commerceOrderItem.getShippedQuantity()),
 					commerceOrderItem.getSku(),
-					_cpInstanceHelper.getCPInstanceThumbnailSrc(
-						CommerceUtil.getCommerceAccountId(
-							(CommerceContext)httpServletRequest.getAttribute(
-								CommerceWebKeys.COMMERCE_CONTEXT)),
-						commerceOrderItem.getCPInstanceId()),
 					CommerceOrderItemUtil.formatTotalPrice(
 						commerceOrderItemPrice, locale),
 					commerceOrderItem.getUnitOfMeasureKey());
@@ -251,9 +195,6 @@ public class PlacedCommerceOrderItemFDSDataProvider
 	@Reference
 	private CPInstanceUnitOfMeasureLocalService
 		_cpInstanceUnitOfMeasureLocalService;
-
-	@Reference
-	private CPSubscriptionTypeRegistry _cpSubscriptionTypeRegistry;
 
 	@Reference
 	private Language _language;

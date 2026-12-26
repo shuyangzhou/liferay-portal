@@ -101,14 +101,6 @@ public class PermissionCacheUtil {
 		_userPrimaryKeyRolePortalCache.removeAll();
 	}
 
-	public static void clearResourceCache() {
-		if (!ExportImportThreadLocal.isImportInProcess()) {
-			_permissionPortalCache.removeAll();
-		}
-
-		_clearPermissionChecksMap();
-	}
-
 	public static void clearResourcePermissionCache(
 		int scope, String name, String primKey) {
 
@@ -121,19 +113,9 @@ public class PermissionCacheUtil {
 
 		_clearResourcePermissionCache(scope, name, primKey);
 
-		if (scope == ResourceConstants.SCOPE_INDIVIDUAL) {
-			if (PropsValues.DATABASE_PARTITION_ENABLED) {
-				_sendClearCacheClusterMessage(
-					_dbPartitionClearResourcePermissionCacheMethodKey,
-					CompanyThreadLocal.getCompanyId(), scope, name, primKey);
-			}
-			else {
-				_sendClearCacheClusterMessage(
-					_clearResourcePermissionCacheMethodKey, scope, name,
-					primKey);
-			}
-		}
-		else if (scope == ResourceConstants.SCOPE_GROUP) {
+		if ((scope == ResourceConstants.SCOPE_GROUP) ||
+			(scope == ResourceConstants.SCOPE_INDIVIDUAL)) {
+
 			if (PropsValues.DATABASE_PARTITION_ENABLED) {
 				_sendClearCacheClusterMessage(
 					_dbPartitionClearResourcePermissionCacheMethodKey,

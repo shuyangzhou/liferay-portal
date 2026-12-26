@@ -54,21 +54,6 @@ import java.util.Map;
 public class BookmarksUtil {
 
 	public static void addPortletBreadcrumbEntries(
-			BookmarksEntry entry, HttpServletRequest httpServletRequest,
-			RenderResponse renderResponse)
-		throws Exception {
-
-		BookmarksFolder folder = entry.getFolder();
-
-		if (folder.getFolderId() !=
-				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-
-			addPortletBreadcrumbEntries(
-				folder, httpServletRequest, renderResponse);
-		}
-	}
-
-	public static void addPortletBreadcrumbEntries(
 			BookmarksFolder folder, HttpServletRequest httpServletRequest,
 			RenderResponse renderResponse)
 		throws Exception {

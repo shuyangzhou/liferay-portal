@@ -63,10 +63,7 @@ public class EditCommerceOrderItemMVCActionCommand
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 		try {
-			if (cmd.equals(Constants.ADD)) {
-				_addCommerceOrderItems(actionRequest);
-			}
-			else if (cmd.equals(Constants.UPDATE)) {
+			if (cmd.equals(Constants.UPDATE)) {
 				Callable<Object> commerceOrderItemCallable =
 					new CommerceOrderItemCallable(actionRequest);
 
@@ -74,7 +71,10 @@ public class EditCommerceOrderItemMVCActionCommand
 					_transactionConfig, commerceOrderItemCallable);
 			}
 			else if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceOrderItems(actionRequest);
+				_commerceOrderItemService.deleteCommerceOrderItem(
+					ParamUtil.getLong(actionRequest, "commerceOrderItemId"),
+					(CommerceContext)actionRequest.getAttribute(
+						CommerceWebKeys.COMMERCE_CONTEXT));
 			}
 			else if (cmd.equals("customFields")) {
 				updateCustomFields(actionRequest);
@@ -84,33 +84,19 @@ public class EditCommerceOrderItemMVCActionCommand
 			if (throwable instanceof CommerceOrderItemPriceException ||
 				throwable instanceof CommerceOrderItemQuantityException ||
 				throwable instanceof
-					CommerceOrderItemRequestedDeliveryDateException) {
+					CommerceOrderItemRequestedDeliveryDateException ||
+				throwable instanceof CommerceOrderValidatorException) {
 
 				SessionErrors.add(
 					actionRequest, throwable.getClass(), throwable);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
-			}
-			else if (throwable instanceof CommerceOrderValidatorException) {
-				SessionErrors.add(
-					actionRequest, throwable.getClass(), throwable);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
 			}
 			else {
 				_log.error(throwable, throwable);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
 			}
+
+			sendRedirect(
+				actionRequest, actionResponse,
+				ParamUtil.getString(actionRequest, "redirect"));
 		}
 	}
 
@@ -125,59 +111,6 @@ public class EditCommerceOrderItemMVCActionCommand
 
 		_commerceOrderItemService.updateCustomFields(
 			commerceOrderItemId, serviceContext);
-	}
-
-	private void _addCommerceOrderItems(ActionRequest actionRequest)
-		throws Exception {
-
-		long commerceOrderId = ParamUtil.getLong(
-			actionRequest, "commerceOrderId");
-
-		String unitOfMeasureKey = ParamUtil.getString(
-			actionRequest, "unitOfMeasureKey");
-
-		CommerceContext commerceContext =
-			(CommerceContext)actionRequest.getAttribute(
-				CommerceWebKeys.COMMERCE_CONTEXT);
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			CommerceOrderItem.class.getName(), actionRequest);
-
-		long[] cpInstanceIds = ParamUtil.getLongValues(
-			actionRequest, "cpInstanceIds");
-
-		for (long cpInstanceId : cpInstanceIds) {
-			_commerceOrderItemService.addCommerceOrderItem(
-				commerceOrderId, cpInstanceId, null, BigDecimal.ONE, 0,
-				BigDecimal.ZERO, unitOfMeasureKey, commerceContext,
-				serviceContext);
-		}
-	}
-
-	private void _deleteCommerceOrderItems(ActionRequest actionRequest)
-		throws Exception {
-
-		CommerceContext commerceContext =
-			(CommerceContext)actionRequest.getAttribute(
-				CommerceWebKeys.COMMERCE_CONTEXT);
-
-		long[] deleteCommerceOrderItemIds = null;
-
-		long commerceOrderItemId = ParamUtil.getLong(
-			actionRequest, "commerceOrderItemId");
-
-		if (commerceOrderItemId > 0) {
-			deleteCommerceOrderItemIds = new long[] {commerceOrderItemId};
-		}
-		else {
-			deleteCommerceOrderItemIds = ParamUtil.getLongValues(
-				actionRequest, "deleteCommerceOrderItemIds");
-		}
-
-		for (long deleteCommerceOrderItemId : deleteCommerceOrderItemIds) {
-			_commerceOrderItemService.deleteCommerceOrderItem(
-				deleteCommerceOrderItemId, commerceContext);
-		}
 	}
 
 	private void _updateCommerceOrderItem(ActionRequest actionRequest)

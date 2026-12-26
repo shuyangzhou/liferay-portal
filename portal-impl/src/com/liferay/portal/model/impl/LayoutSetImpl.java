@@ -285,7 +285,7 @@ public class LayoutSetImpl extends LayoutSetBaseImpl {
 			}
 		}
 
-		Theme theme = getTheme(device);
+		Theme theme = _getTheme();
 
 		return theme.getSetting(key);
 	}
@@ -421,7 +421,7 @@ public class LayoutSetImpl extends LayoutSetBaseImpl {
 		_virtualHostnames = virtualHostnames;
 	}
 
-	protected Theme getTheme(String device) {
+	private Theme _getTheme() {
 		if (_isControlPanel()) {
 			String themeId = PrefsPropsUtil.getString(
 				getCompanyId(),

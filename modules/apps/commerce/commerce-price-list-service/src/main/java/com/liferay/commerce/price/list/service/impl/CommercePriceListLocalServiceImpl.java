@@ -107,9 +107,11 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -1745,8 +1747,12 @@ public class CommercePriceListLocalServiceImpl
 			}
 		}
 
-		if (parentCommercePriceListId > 0) {
-			if (parentCommercePriceListId == commercePriceListId) {
+		Set<Long> commercePriceListIds = new HashSet<>();
+
+		commercePriceListIds.add(commercePriceListId);
+
+		while (parentCommercePriceListId > 0) {
+			if (!commercePriceListIds.add(parentCommercePriceListId)) {
 				throw new CommercePriceListParentPriceListGroupIdException();
 			}
 
@@ -1754,11 +1760,16 @@ public class CommercePriceListLocalServiceImpl
 				commercePriceListPersistence.fetchByPrimaryKey(
 					parentCommercePriceListId);
 
-			if ((commercePriceList != null) &&
-				(commercePriceList.getGroupId() != groupId)) {
+			if (commercePriceList == null) {
+				break;
+			}
 
+			if (commercePriceList.getGroupId() != groupId) {
 				throw new CommercePriceListParentPriceListGroupIdException();
 			}
+
+			parentCommercePriceListId =
+				commercePriceList.getParentCommercePriceListId();
 		}
 
 		try {

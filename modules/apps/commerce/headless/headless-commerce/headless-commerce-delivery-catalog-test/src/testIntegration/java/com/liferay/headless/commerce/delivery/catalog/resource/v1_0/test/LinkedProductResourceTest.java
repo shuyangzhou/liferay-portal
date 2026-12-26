@@ -29,8 +29,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
@@ -60,15 +58,6 @@ public class LinkedProductResourceTest
 		_cpDefinition = _cpInstance.getCPDefinition();
 
 		_cProduct = _cpDefinition.getCProduct();
-	}
-
-	@Ignore
-	@Override
-	@Test
-	public void testGetChannelProductLinkedProductsPageWithPagination()
-		throws Exception {
-
-		super.testGetChannelProductLinkedProductsPageWithPagination();
 	}
 
 	@Override

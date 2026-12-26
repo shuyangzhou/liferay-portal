@@ -170,7 +170,7 @@ public class BatchPlannerPlanTemplateDisplayContext extends BaseDisplayContext {
 		return new BatchPlannerPlanTemplateDisplay(
 			_getAction(batchPlannerPlan.isExport()),
 			batchPlannerPlan.getBatchPlannerPlanId(),
-			batchPlannerPlan.getCreateDate(), batchPlannerPlan.isExport(),
+			batchPlannerPlan.getCreateDate(),
 			batchPlannerPlan.getExternalType(),
 			TaskItemUtil.getInternalClassNameKey(
 				batchPlannerPlan.getInternalClassName(),

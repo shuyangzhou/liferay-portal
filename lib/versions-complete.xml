@@ -182,18 +182,6 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.commerce.google.merchant.jar!jackson-dataformat-xml.jar</file-name>
-				<version>2.18.2</version>
-				<project-name>Jackson-dataformat-XML</project-name>
-				<project-url>https://github.com/FasterXML/jackson-dataformat-xml</project-url>
-				<licenses>
-					<license>
-						<license-name>The Apache Software License, Version 2.0</license-name>
-						<license-url>http://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
 				<file-name>com.liferay.commerce.google.merchant.jar!jsch.jar</file-name>
 				<version>0.1.55</version>
 				<project-name>JSch</project-name>
@@ -1230,18 +1218,6 @@
 					<license>
 						<license-name>BSD 3-Clause "New" or "Revised" License (BSD-3-Clause)</license-name>
 						<license-url>http://treelayout.googlecode.com/files/LICENSE.TXT</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.dynamic.data.mapping.service.jar!json-path.jar</file-name>
-				<version>2.9.0</version>
-				<project-name>json-path</project-name>
-				<project-url>https://github.com/jayway/JsonPath</project-url>
-				<licenses>
-					<license>
-						<license-name>The Apache Software License, Version 2.0</license-name>
-						<license-url>https://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
 					</license>
 				</licenses>
 			</library>

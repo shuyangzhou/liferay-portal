@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -110,9 +109,13 @@ public class CommerceRecipientCommerceDefinitionTermContributor
 			AccountEntry accountEntry = commerceOrder.getAccountEntry();
 
 			if (accountEntry.isPersonalAccount()) {
-				User user = _userLocalService.getUser(accountEntry.getUserId());
+				List<User> users = accountEntry.fetchUsers();
 
-				return String.valueOf(user.getUserId());
+				if (!users.isEmpty()) {
+					User user = users.get(0);
+
+					return String.valueOf(user.getUserId());
+				}
 			}
 
 			if (accountEntry.isGuestAccount()) {
@@ -219,8 +222,5 @@ public class CommerceRecipientCommerceDefinitionTermContributor
 
 	@Reference
 	private UserGroupLocalService _userGroupLocalService;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }

@@ -27,17 +27,6 @@ import java.util.Set;
  */
 public class PermissionUpgradeProcess extends UpgradeProcess {
 
-	public PermissionUpgradeProcess() {
-		this(false);
-	}
-
-	public PermissionUpgradeProcess(
-		boolean ignoreMissingAddEntryResourceAction) {
-
-		_ignoreMissingAddEntryResourceAction =
-			ignoreMissingAddEntryResourceAction;
-	}
-
 	@Override
 	protected void doUpgrade() throws Exception {
 		_addAnnouncementsAdminResourceActions();
@@ -185,14 +174,6 @@ public class PermissionUpgradeProcess extends UpgradeProcess {
 
 			try (ResultSet resultSet1 = preparedStatement1.executeQuery()) {
 				if (!resultSet1.next()) {
-					if (!_ignoreMissingAddEntryResourceAction) {
-						_log.error(
-							StringBundler.concat(
-								"Unable to upgrade ADD_ENTRY action, ",
-								"ResourceAction for ", name,
-								" is not initialized"));
-					}
-
 					return;
 				}
 
@@ -262,7 +243,6 @@ public class PermissionUpgradeProcess extends UpgradeProcess {
 	private static final Log _log = LogFactoryUtil.getLog(
 		PermissionUpgradeProcess.class);
 
-	private final boolean _ignoreMissingAddEntryResourceAction;
 	private final Set<String> _resourcePermissions = new HashSet<>();
 
 }

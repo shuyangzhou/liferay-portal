@@ -3751,11 +3751,8 @@ public class PortletImpl extends PortletBaseImpl {
 			readiness._ready = ready;
 
 			if (ready && !_undeployedPortlet) {
-				BundleContext bundleContext =
-					SystemBundleUtil.getBundleContext();
-
 				readiness.setServiceRegistration(
-					bundleContext.registerService(
+					_bundleContext.registerService(
 						Portlet.class, this,
 						MapUtil.singletonDictionary(
 							"jakarta.portlet.name", getPortletName())));

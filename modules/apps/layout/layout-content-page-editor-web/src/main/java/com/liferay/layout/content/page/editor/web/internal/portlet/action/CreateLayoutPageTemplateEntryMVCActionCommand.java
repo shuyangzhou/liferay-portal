@@ -11,6 +11,8 @@ import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminP
 import com.liferay.layout.page.template.constants.LayoutPageTemplateCollectionTypeConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
+import com.liferay.layout.page.template.exception.DuplicateLayoutPageTemplateCollectionException;
+import com.liferay.layout.page.template.exception.LayoutPageTemplateCollectionNameException;
 import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryNameException;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
@@ -156,7 +158,19 @@ public class CreateLayoutPageTemplateEntryMVCActionCommand
 			WebKeys.THEME_DISPLAY);
 
 		if (exception instanceof
-				LayoutPageTemplateEntryNameException.MustNotBeDuplicate) {
+				DuplicateLayoutPageTemplateCollectionException) {
+
+			errorMessage = _language.get(
+				themeDisplay.getLocale(), "please-enter-a-unique-name");
+		}
+		else if (exception instanceof
+					LayoutPageTemplateCollectionNameException) {
+
+			errorMessage = _language.get(
+				themeDisplay.getLocale(), "please-enter-a-valid-name");
+		}
+		else if (exception instanceof
+					LayoutPageTemplateEntryNameException.MustNotBeDuplicate) {
 
 			errorMessage = _language.get(
 				themeDisplay.getLocale(),

@@ -74,13 +74,6 @@ public class CookiesConsentPreferenceLocalServiceImpl
 		return cookiesConsentPreferencePersistence.findByU_D(userId, domain);
 	}
 
-	public CookiesConsentPreference updateCookiesConsentPreference(
-		CookiesConsentPreference cookiesConsentPreference) {
-
-		return cookiesConsentPreferencePersistence.updateImpl(
-			cookiesConsentPreference);
-	}
-
 	@Reference
 	private UserLocalService _userLocalService;
 

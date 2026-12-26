@@ -9,6 +9,7 @@ import com.liferay.frontend.taglib.clay.internal.servlet.taglib.util.DropdownIte
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -486,18 +487,14 @@ public class VerticalCardTag extends BaseCardTag {
 
 			jspWriter.write(" class=\"aspect-ratio-item");
 			jspWriter.write(" aspect-ratio-item-center-middle");
-			jspWriter.write(" aspect-ratio-item-fluid ");
+			jspWriter.write(" aspect-ratio-item-fluid");
 
-			Boolean flushHorizontal = isFlushHorizontal();
-
-			if (flushHorizontal != null) {
-				jspWriter.write("aspect-ratio-item-flush");
+			if (GetterUtil.getBoolean(isFlushHorizontal())) {
+				jspWriter.write(" aspect-ratio-item-flush");
 			}
 
-			Boolean flushVertical = isFlushVertical();
-
-			if (flushVertical != null) {
-				jspWriter.write("aspect-ratio-item-vertical-flush");
+			if (GetterUtil.getBoolean(isFlushVertical())) {
+				jspWriter.write(" aspect-ratio-item-vertical-flush");
 			}
 
 			jspWriter.write("\" src=\"");

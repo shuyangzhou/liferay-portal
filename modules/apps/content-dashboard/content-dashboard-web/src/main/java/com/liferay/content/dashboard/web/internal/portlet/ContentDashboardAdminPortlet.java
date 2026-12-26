@@ -87,6 +87,36 @@ public class ContentDashboardAdminPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
+		renderRequest.setAttribute(
+			ContentDashboardAdminSharingDisplayContext.class.getName(),
+			new ContentDashboardAdminSharingDisplayContext(
+				_contentDashboardItemFactoryRegistry,
+				_portal.getHttpServletRequest(renderRequest),
+				_infoSearchClassMapperRegistry));
+
+		_sharingJavaScriptFactory.requestSharingJavaScript();
+
+		super.render(renderRequest, renderResponse);
+	}
+
+	@Override
+	protected void doDispatch(
+			RenderRequest renderRequest, RenderResponse renderResponse)
+		throws IOException, PortletException {
+
+		String path = getPath(renderRequest, renderResponse);
+
+		if ((path == null) || path.equals(viewTemplate)) {
+			_setDisplayContexts(renderRequest, renderResponse);
+		}
+
+		super.doDispatch(renderRequest, renderResponse);
+	}
+
+	private void _setDisplayContexts(
+			RenderRequest renderRequest, RenderResponse renderResponse)
+		throws PortletException {
+
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			_portal.getLocale(renderRequest), getClass());
 		ContentDashboardSearchContextBuilder
@@ -173,17 +203,6 @@ public class ContentDashboardAdminPortlet extends MVCPortlet {
 			ContentDashboardAdminManagementToolbarDisplayContext.class.
 				getName(),
 			contentDashboardAdminManagementToolbarDisplayContext);
-
-		renderRequest.setAttribute(
-			ContentDashboardAdminSharingDisplayContext.class.getName(),
-			new ContentDashboardAdminSharingDisplayContext(
-				_contentDashboardItemFactoryRegistry,
-				_portal.getHttpServletRequest(liferayPortletRequest),
-				_infoSearchClassMapperRegistry));
-
-		_sharingJavaScriptFactory.requestSharingJavaScript();
-
-		super.render(renderRequest, renderResponse);
 	}
 
 	@Reference

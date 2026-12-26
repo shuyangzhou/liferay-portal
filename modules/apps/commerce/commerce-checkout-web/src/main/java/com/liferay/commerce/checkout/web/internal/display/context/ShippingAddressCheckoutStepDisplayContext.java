@@ -74,11 +74,6 @@ public class ShippingAddressCheckoutStepDisplayContext
 	}
 
 	@Override
-	public String getCommerceCountrySelectionColumnName() {
-		return "shippingAllowed";
-	}
-
-	@Override
 	public String getCommerceCountrySelectionMethodName() {
 		return "get-shipping-countries";
 	}

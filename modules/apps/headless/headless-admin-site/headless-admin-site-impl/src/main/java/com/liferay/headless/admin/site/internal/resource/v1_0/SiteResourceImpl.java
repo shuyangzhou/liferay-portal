@@ -265,9 +265,7 @@ public class SiteResourceImpl
 			ActionKeys.UPDATE);
 
 		if (!group.isActive()) {
-			group.setActive(true);
-
-			_groupLocalService.updateGroup(group);
+			_updateActive(true, group);
 		}
 	}
 
@@ -288,9 +286,7 @@ public class SiteResourceImpl
 		}
 
 		if (group.isActive()) {
-			group.setActive(false);
-
-			_groupLocalService.updateGroup(group);
+			_updateActive(false, group);
 		}
 	}
 
@@ -1332,6 +1328,30 @@ public class SiteResourceImpl
 						group.getTypeSettingsProperty("trashEntriesMaxAge")));
 			}
 		};
+	}
+
+	private void _updateActive(boolean active, Group group) throws Exception {
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setUserId(contextUser.getUserId());
+
+		boolean originalSkipRequiredCategoryValidation =
+			AssetVocabularyThreadLocal.isSkipRequiredCategoryValidation();
+
+		AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(true);
+
+		try {
+			_groupLocalService.updateGroup(
+				group.getGroupId(), group.getParentGroupId(),
+				group.getNameMap(), group.getDescriptionMap(), group.getType(),
+				null, group.isManualMembership(),
+				group.getMembershipRestriction(), group.getFriendlyURL(),
+				group.isInheritContent(), active, serviceContext);
+		}
+		finally {
+			AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(
+				originalSkipRequiredCategoryValidation);
+		}
 	}
 
 	private Group _updateGroup(Group group, Site site) throws Exception {

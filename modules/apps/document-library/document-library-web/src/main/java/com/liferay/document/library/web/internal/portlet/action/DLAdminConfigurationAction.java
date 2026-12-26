@@ -74,6 +74,8 @@ public class DLAdminConfigurationAction
 
 	private void _validate(ActionRequest actionRequest) {
 		validateEmail(actionRequest, "emailFileEntryAdded");
+		validateEmail(actionRequest, "emailFileEntryExpired");
+		validateEmail(actionRequest, "emailFileEntryReview");
 		validateEmail(actionRequest, "emailFileEntryUpdated");
 	}
 

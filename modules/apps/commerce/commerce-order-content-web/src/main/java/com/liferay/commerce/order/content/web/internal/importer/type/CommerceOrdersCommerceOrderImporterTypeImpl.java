@@ -85,7 +85,7 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 			Object object)
 		throws Exception {
 
-		if ((object == null) || !(object instanceof CommerceOrder)) {
+		if (!(object instanceof CommerceOrder)) {
 			throw new CommerceOrderImporterTypeException();
 		}
 

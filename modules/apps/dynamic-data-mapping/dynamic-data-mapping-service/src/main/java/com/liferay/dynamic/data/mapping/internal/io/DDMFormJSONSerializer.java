@@ -13,7 +13,7 @@ import com.liferay.dynamic.data.mapping.io.DDMFormSerializerSerializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormRule;
 import com.liferay.dynamic.data.mapping.model.DDMFormSuccessPageSettings;
-import com.liferay.dynamic.data.mapping.model.LocalizedValue;
+import com.liferay.dynamic.data.mapping.util.LocalizedValueUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
@@ -104,34 +103,16 @@ public class DDMFormJSONSerializer implements DDMFormSerializer {
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
 		jsonObject.put(
-			"body", toJSONObject(ddmFormSuccessPageSettings.getBody())
+			"body",
+			LocalizedValueUtil.toJSONObject(
+				ddmFormSuccessPageSettings.getBody())
 		).put(
 			"enabled", ddmFormSuccessPageSettings.isEnabled()
 		).put(
-			"title", toJSONObject(ddmFormSuccessPageSettings.getTitle())
+			"title",
+			LocalizedValueUtil.toJSONObject(
+				ddmFormSuccessPageSettings.getTitle())
 		);
-
-		return jsonObject;
-	}
-
-	protected JSONObject toJSONObject(LocalizedValue localizedValue) {
-		if (localizedValue == null) {
-			return _jsonFactory.createJSONObject();
-		}
-
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
-
-		Map<Locale, String> values = localizedValue.getValues();
-
-		if (values.isEmpty()) {
-			return jsonObject;
-		}
-
-		for (Locale availableLocale : localizedValue.getAvailableLocales()) {
-			jsonObject.put(
-				LocaleUtil.toLanguageId(availableLocale),
-				localizedValue.getString(availableLocale));
-		}
 
 		return jsonObject;
 	}

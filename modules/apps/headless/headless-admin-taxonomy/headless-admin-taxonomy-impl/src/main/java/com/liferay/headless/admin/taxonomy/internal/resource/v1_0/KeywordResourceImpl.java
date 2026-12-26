@@ -354,18 +354,22 @@ public class KeywordResourceImpl
 			_checkManageTagPermission(assetLibraryGroupIds);
 		}
 
-		AssetTag assetTag = _assetTagService.updateTag(
-			keyword.getExternalReferenceCode(), keywordId, keyword.getName(),
-			null);
+		AssetTag assetTag = _assetTagLocalService.getAssetTag(keywordId);
 
-		_assetTagGroupRelLocalService.setAssetTagGroupRels(
-			assetTag.getTagId(), assetLibraryGroupIds,
-			DepotConstants.TYPE_SPACE);
+		assetTag = _assetTagService.updateTag(
+			GetterUtil.getString(
+				keyword.getExternalReferenceCode(),
+				assetTag.getExternalReferenceCode()),
+			keywordId, keyword.getName(), null);
 
-		if (keyword.getProjects() != null) {
-			Group group = _groupLocalService.getGroup(assetTag.getGroupId());
+		Group group = _groupLocalService.getGroup(assetTag.getGroupId());
 
-			if (group.isCMS()) {
+		if (group.isCMS()) {
+			_assetTagGroupRelLocalService.setAssetTagGroupRels(
+				assetTag.getTagId(), assetLibraryGroupIds,
+				DepotConstants.TYPE_SPACE);
+
+			if (keyword.getProjects() != null) {
 				long[] projectGroupIds = TaxonomyGroupUtil.getProjectGroupIds(
 					assetTag.getCompanyId(), keyword.getProjects());
 
@@ -408,10 +412,12 @@ public class KeywordResourceImpl
 		_assetTagService.mergeTags(
 			ArrayUtil.toArray(fromKeywordIds), toKeywordId);
 
-		_assetTagGroupRelLocalService.setAssetTagGroupRels(
-			assetTag.getTagId(),
-			new long[] {GroupConstants.ANY_PARENT_GROUP_ID},
-			DepotConstants.TYPE_SPACE);
+		if (group.isCMS()) {
+			_assetTagGroupRelLocalService.setAssetTagGroupRels(
+				assetTag.getTagId(),
+				new long[] {GroupConstants.ANY_PARENT_GROUP_ID},
+				DepotConstants.TYPE_SPACE);
+		}
 
 		if (ArrayUtil.isNotEmpty(projectGroupIds)) {
 			_setProjectAssetTagGroupRels(assetTag.getTagId(), projectGroupIds);
@@ -700,7 +706,10 @@ public class KeywordResourceImpl
 		}
 
 		assetTag = _assetTagService.updateTag(
-			externalReferenceCode, assetTag.getTagId(), keyword.getName(),
+			GetterUtil.getString(
+				externalReferenceCode, assetTag.getExternalReferenceCode()),
+			assetTag.getTagId(),
+			GetterUtil.getString(keyword.getName(), assetTag.getName()),
 			new ServiceContext());
 
 		Group group = _groupLocalService.getGroup(siteId);

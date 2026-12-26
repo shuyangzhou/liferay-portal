@@ -132,13 +132,7 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 
 	@Override
 	public Object getFieldsElement(String model, String field) {
-		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
-
-		if (fieldDataBags == null) {
-			return null;
-		}
-
-		FieldDataBag fieldDataBag = fieldDataBags.get(field);
+		FieldDataBag fieldDataBag = _getFieldDataBag(model, field);
 
 		if (fieldDataBag == null) {
 			return null;
@@ -149,13 +143,7 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 
 	@Override
 	public Map<String, String> getHints(String model, String field) {
-		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
-
-		if (fieldDataBags == null) {
-			return null;
-		}
-
-		FieldDataBag fieldDataBag = fieldDataBags.get(field);
+		FieldDataBag fieldDataBag = _getFieldDataBag(model, field);
 
 		if (fieldDataBag == null) {
 			return null;
@@ -191,13 +179,7 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 
 	@Override
 	public Tuple getSanitizeTuple(String model, String field) {
-		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
-
-		if (fieldDataBags == null) {
-			return null;
-		}
-
-		FieldDataBag fieldDataBag = fieldDataBags.get(field);
+		FieldDataBag fieldDataBag = _getFieldDataBag(model, field);
 
 		if (fieldDataBag == null) {
 			return null;
@@ -231,13 +213,7 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 
 	@Override
 	public String getType(String model, String field) {
-		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
-
-		if (fieldDataBags == null) {
-			return null;
-		}
-
-		FieldDataBag fieldDataBag = fieldDataBags.get(field);
+		FieldDataBag fieldDataBag = _getFieldDataBag(model, field);
 
 		if (fieldDataBag == null) {
 			return null;
@@ -248,13 +224,7 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 
 	@Override
 	public List<Tuple> getValidators(String model, String field) {
-		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
-
-		if (fieldDataBags == null) {
-			return null;
-		}
-
-		FieldDataBag fieldDataBag = fieldDataBags.get(field);
+		FieldDataBag fieldDataBag = _getFieldDataBag(model, field);
 
 		if (fieldDataBag == null) {
 			return null;
@@ -278,13 +248,7 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 
 	@Override
 	public boolean hasField(String model, String field) {
-		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
-
-		if (fieldDataBags == null) {
-			return false;
-		}
-
-		FieldDataBag fieldDataBag = fieldDataBags.get(field);
+		FieldDataBag fieldDataBag = _getFieldDataBag(model, field);
 
 		if (fieldDataBag == null) {
 			return false;
@@ -300,13 +264,7 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 
 	@Override
 	public boolean isLocalized(String model, String field) {
-		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
-
-		if (fieldDataBags == null) {
-			return false;
-		}
-
-		FieldDataBag fieldDataBag = fieldDataBags.get(field);
+		FieldDataBag fieldDataBag = _getFieldDataBag(model, field);
 
 		if (fieldDataBag == null) {
 			return false;
@@ -543,6 +501,16 @@ public abstract class BaseModelHintsImpl implements ModelHints {
 		}
 
 		return value;
+	}
+
+	private FieldDataBag _getFieldDataBag(String model, String field) {
+		Map<String, FieldDataBag> fieldDataBags = _fieldDataBagsMap.get(model);
+
+		if (fieldDataBags == null) {
+			return null;
+		}
+
+		return fieldDataBags.get(field);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

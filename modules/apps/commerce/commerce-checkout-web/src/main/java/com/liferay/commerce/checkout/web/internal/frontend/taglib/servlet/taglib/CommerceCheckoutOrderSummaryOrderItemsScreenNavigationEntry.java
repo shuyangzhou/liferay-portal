@@ -8,7 +8,6 @@ package com.liferay.commerce.checkout.web.internal.frontend.taglib.servlet.tagli
 import com.liferay.commerce.checkout.web.internal.display.context.OrderSummaryCheckoutStepDisplayContext;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.order.CommerceOrderHttpHelper;
 import com.liferay.commerce.order.CommerceOrderValidatorRegistry;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.percentage.PercentageFormatter;
@@ -63,7 +62,7 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 		OrderSummaryCheckoutStepDisplayContext
 			orderSummaryCheckoutStepDisplayContext =
 				new OrderSummaryCheckoutStepDisplayContext(
-					_commerceChannelLocalService, _commerceOrderHttpHelper,
+					_commerceChannelLocalService,
 					_commerceOrderItemQuantityFormatter,
 					_commerceOrderPriceCalculation,
 					_commerceOrderValidatorRegistry, _commerceOptionValueHelper,
@@ -90,9 +89,6 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 
 	@Reference
 	private CommerceOptionValueHelper _commerceOptionValueHelper;
-
-	@Reference
-	private CommerceOrderHttpHelper _commerceOrderHttpHelper;
 
 	@Reference
 	private CommerceOrderItemQuantityFormatter

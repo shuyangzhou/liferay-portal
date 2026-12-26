@@ -143,7 +143,7 @@ public class UploadTempAttachmentMVCActionCommand extends BaseMVCActionCommand {
 						"message", errorMessage
 					));
 			}
-			else {
+			else if (!jsonObject.has("error")) {
 				throw portalException;
 			}
 

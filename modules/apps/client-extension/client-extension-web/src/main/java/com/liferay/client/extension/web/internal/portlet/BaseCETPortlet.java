@@ -28,10 +28,6 @@ public abstract class BaseCETPortlet<T extends CET>
 		this.cet = cet;
 	}
 
-	public T getCET() {
-		return cet;
-	}
-
 	protected Properties getProperties(RenderRequest renderRequest)
 		throws IOException {
 

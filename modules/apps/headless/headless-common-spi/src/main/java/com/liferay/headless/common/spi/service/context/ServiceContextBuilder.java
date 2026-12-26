@@ -8,6 +8,7 @@ package com.liferay.headless.common.spi.service.context;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.permission.ModelPermissions;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -91,6 +92,11 @@ public class ServiceContextBuilder {
 			}
 
 			_serviceContext.setHeaders(headers);
+			_serviceContext.setPathMain(PortalUtil.getPathMain());
+			_serviceContext.setPortalURL(
+				PortalUtil.getPortalURL(httpServletRequest));
+			_serviceContext.setRemoteAddr(httpServletRequest.getRemoteAddr());
+			_serviceContext.setRemoteHost(httpServletRequest.getRemoteHost());
 		}
 
 		if (StringUtil.equalsIgnoreCase(viewableBy, "anyone")) {

@@ -13,14 +13,13 @@ import java.util.Date;
 public class BatchPlannerPlanTemplateDisplay {
 
 	public BatchPlannerPlanTemplateDisplay(
-		String action, long batchPlannerPlanId, Date createDate, boolean export,
+		String action, long batchPlannerPlanId, Date createDate,
 		String externalType, String internalClassNameKey, String title,
 		String userName) {
 
 		_action = action;
 		_batchPlannerPlanId = batchPlannerPlanId;
 		_createDate = createDate;
-		_export = export;
 		_externalType = externalType;
 		_internalClassNameKey = internalClassNameKey;
 		_title = title;
@@ -55,14 +54,9 @@ public class BatchPlannerPlanTemplateDisplay {
 		return _userName;
 	}
 
-	public boolean isExport() {
-		return _export;
-	}
-
 	private final String _action;
 	private final long _batchPlannerPlanId;
 	private final Date _createDate;
-	private final boolean _export;
 	private final String _externalType;
 	private final String _internalClassNameKey;
 	private final String _title;

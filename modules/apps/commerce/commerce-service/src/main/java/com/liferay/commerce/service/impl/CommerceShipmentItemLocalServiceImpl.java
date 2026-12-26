@@ -407,20 +407,6 @@ public class CommerceShipmentItemLocalServiceImpl
 		return commerceShipmentItemPersistence.update(commerceShipmentItem);
 	}
 
-	private CommerceInventoryWarehouseItem _fetchCommerceInventoryWarehouseItem(
-			long commerceShipmentItemId, String sku, String unitOfMeasureKey)
-		throws PortalException {
-
-		CommerceShipmentItem commerceShipmentItem =
-			commerceShipmentItemPersistence.findByPrimaryKey(
-				commerceShipmentItemId);
-
-		return _commerceInventoryWarehouseItemLocalService.
-			fetchCommerceInventoryWarehouseItem(
-				commerceShipmentItem.getCommerceInventoryWarehouseId(), sku,
-				unitOfMeasureKey);
-	}
-
 	private void _reindexCommerceShipment(long commerceShipmentId)
 		throws PortalException {
 
@@ -476,18 +462,20 @@ public class CommerceShipmentItemLocalServiceImpl
 			return;
 		}
 
+		CommerceShipmentItem commerceShipmentItem =
+			commerceShipmentItemPersistence.findByPrimaryKey(
+				commerceShipmentItemId);
+
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
-			_fetchCommerceInventoryWarehouseItem(
-				commerceShipmentItemId, commerceOrderItem.getSku(),
-				commerceOrderItem.getUnitOfMeasureKey());
+			_commerceInventoryWarehouseItemLocalService.
+				fetchCommerceInventoryWarehouseItem(
+					commerceShipmentItem.getCommerceInventoryWarehouseId(),
+					commerceOrderItem.getSku(),
+					commerceOrderItem.getUnitOfMeasureKey());
 
 		if (commerceInventoryWarehouseItem == null) {
 			return;
 		}
-
-		CommerceShipmentItem commerceShipmentItem =
-			commerceShipmentItemPersistence.findByPrimaryKey(
-				commerceShipmentItemId);
 
 		long commerceCatalogGroupId = 0;
 

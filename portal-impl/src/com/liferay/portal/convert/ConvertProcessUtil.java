@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
 
 import org.osgi.framework.BundleContext;
 
@@ -24,24 +23,15 @@ public class ConvertProcessUtil {
 		return _convertProcesses.getService(className);
 	}
 
-	public static Collection<ConvertProcess> getConvertProcesses() {
-		return _convertProcesses.values();
-	}
-
 	public static Collection<ConvertProcess> getEnabledConvertProcesses() {
-		Collection<ConvertProcess> convertProcesses = new ArrayList<>(
-			getConvertProcesses());
+		Collection<ConvertProcess> convertProcesses = new ArrayList<>();
 
-		Iterator<ConvertProcess> iterator = convertProcesses.iterator();
-
-		while (iterator.hasNext()) {
-			ConvertProcess convertProcess = iterator.next();
-
-			if (convertProcess.isEnabled()) {
+		for (ConvertProcess convertProcess : _convertProcesses.values()) {
+			if (!convertProcess.isEnabled()) {
 				continue;
 			}
 
-			iterator.remove();
+			convertProcesses.add(convertProcess);
 		}
 
 		return convertProcesses;

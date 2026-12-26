@@ -112,8 +112,7 @@ public class AnnouncementsDisplayContextTest {
 
 		AnnouncementsDisplayContext announcementsDisplayContext =
 			new AnnouncementsDisplayContext(
-				Mockito.mock(AnnouncementsRequestHelper.class),
-				mockHttpServletRequest, RandomTestUtil.randomString(),
+				new AnnouncementsRequestHelper(mockHttpServletRequest),
 				new MockRenderRequest(), new MockRenderResponse(),
 				Mockito.mock(RequestContextMapper.class),
 				Mockito.mock(SegmentsEntryRetriever.class),

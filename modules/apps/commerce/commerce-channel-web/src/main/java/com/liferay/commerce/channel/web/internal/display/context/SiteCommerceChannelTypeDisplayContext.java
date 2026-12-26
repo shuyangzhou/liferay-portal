@@ -54,21 +54,15 @@ public class SiteCommerceChannelTypeDisplayContext
 			itemSelector, portal, workflowDefinitionLinkLocalService,
 			workflowDefinitionManager);
 
-		_dlAppLocalService = dlAppLocalService;
 		_groupLocalService = groupLocalService;
 	}
 
 	public Group getChannelSite() throws PortalException {
 		CommerceChannel commerceChannel = getCommerceChannel();
 
-		if (commerceChannel == null) {
-			return null;
-		}
-
 		return _groupLocalService.fetchGroup(commerceChannel.getSiteGroupId());
 	}
 
-	private final DLAppLocalService _dlAppLocalService;
 	private final GroupLocalService _groupLocalService;
 
 }

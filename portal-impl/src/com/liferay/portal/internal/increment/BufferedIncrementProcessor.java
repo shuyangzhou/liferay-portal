@@ -10,10 +10,8 @@ import com.liferay.portal.kernel.increment.BufferedIncrementThreadLocal;
 import com.liferay.portal.kernel.increment.Increment;
 import com.liferay.portal.kernel.util.NamedThreadFactory;
 
-import java.io.Serializable;
-
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,7 +30,7 @@ public class BufferedIncrementProcessor {
 		ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(
 			0, bufferedIncrementConfiguration.getThreadpoolMaxSize(),
 			bufferedIncrementConfiguration.getThreadpoolKeepAliveTime(),
-			TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
+			TimeUnit.SECONDS, new LinkedBlockingQueue<>(1));
 
 		threadPoolExecutor.setRejectedExecutionHandler(
 			new ThreadPoolExecutor.DiscardPolicy());
@@ -69,7 +67,7 @@ public class BufferedIncrementProcessor {
 		}
 	}
 
-	private final BatchablePipe<Serializable, Increment<?>> _batchablePipe =
+	private final BatchablePipe<Object, Increment<?>> _batchablePipe =
 		new BatchablePipe<>();
 	private final BufferedIncrementConfiguration
 		_bufferedIncrementConfiguration;

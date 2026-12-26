@@ -591,6 +591,7 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 		_testPutKeywordWithAssetLibraries();
 		_testPutKeywordWithEmptyProjects();
 		_testPutKeywordWithNullAssetLibraries();
+		_testPutKeywordWithNullExternalReferenceCode();
 		_testPutKeywordWithNullProjects();
 		_testPutKeywordWithUnknownProjects();
 		_testPutKeywordWithoutProjectManageTagPermission();
@@ -1291,6 +1292,24 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 		_assertAssetTagGroupRels(
 			DepotConstants.TYPE_SPACE, keyword,
 			GroupConstants.ANY_PARENT_GROUP_ID);
+	}
+
+	private void _testPutKeywordWithNullExternalReferenceCode()
+		throws Exception {
+
+		Keyword randomKeyword = randomKeyword();
+
+		randomKeyword.setExternalReferenceCode((String)null);
+
+		Keyword postKeyword = keywordResource.postSiteKeyword(
+			testGroup.getGroupId(), randomKeyword());
+
+		Keyword putKeyword = keywordResource.putKeyword(
+			postKeyword.getId(), randomKeyword);
+
+		Assert.assertEquals(
+			postKeyword.getExternalReferenceCode(),
+			putKeyword.getExternalReferenceCode());
 	}
 
 	private void _testPutKeywordWithNullProjects() throws Exception {

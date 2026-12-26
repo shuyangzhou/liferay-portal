@@ -349,48 +349,29 @@ public class GroupImpl extends GroupBaseImpl {
 
 	@Override
 	public String getIconCssClass() {
-		String iconCss = "sites";
-
-		if (isCompany()) {
-			iconCss = "sites";
-		}
-		else if (isLayout()) {
-			iconCss = "edit-layout";
-		}
-		else if (isOrganization()) {
-			iconCss = "sites";
+		if (isLayout()) {
+			return "edit-layout";
 		}
 		else if (isUser()) {
-			iconCss = "user";
+			return "user";
 		}
 		else if (isDepot()) {
-			iconCss = "books";
+			return "books";
 		}
 
-		return iconCss;
+		return "sites";
 	}
 
 	@Override
 	public String getIconURL(ThemeDisplay themeDisplay) {
-		String iconURL = StringPool.BLANK;
-
-		if (isCompany()) {
-			iconURL = "../aui/globe";
-		}
-		else if (isLayout()) {
-			iconURL = "../aui/file";
-		}
-		else if (isOrganization()) {
-			iconURL = "../aui/globe";
+		if (isLayout()) {
+			return "../aui/file";
 		}
 		else if (isUser()) {
-			iconURL = "../aui/user";
-		}
-		else {
-			iconURL = "../aui/globe";
+			return "../aui/user";
 		}
 
-		return iconURL;
+		return "../aui/globe";
 	}
 
 	@Override
@@ -1065,9 +1046,6 @@ public class GroupImpl extends GroupBaseImpl {
 						PropsValues.MY_SITES_SHOW_PUBLIC_SITES_WITH_NO_LAYOUTS;
 				}
 			}
-			else if (isOrganization()) {
-				showSite = false;
-			}
 			else if (isUser()) {
 				boolean hasPowerUserRole = RoleLocalServiceUtil.hasUserRole(
 					permissionChecker.getUserId(),
@@ -1110,11 +1088,6 @@ public class GroupImpl extends GroupBaseImpl {
 					permissionChecker, defaultLayout, true, ActionKeys.VIEW)) {
 
 				showSite = false;
-			}
-			else if (isOrganization() && !isSite()) {
-				_log.error(
-					"Group " + getGroupId() +
-						" is an organization site that does not have pages");
 			}
 		}
 

@@ -17,7 +17,6 @@ import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 
@@ -70,9 +69,13 @@ public class CommerceSubscriptionCommerceDefinitionTermContributor
 			AccountEntry accountEntry = commerceOrder.getAccountEntry();
 
 			if (accountEntry.isPersonalAccount()) {
-				User user = _userLocalService.getUser(accountEntry.getUserId());
+				List<User> users = accountEntry.fetchUsers();
 
-				return user.getFullName(true, true);
+				if (!users.isEmpty()) {
+					User user = users.get(0);
+
+					return user.getFullName(true, true);
+				}
 			}
 
 			return accountEntry.getName();
@@ -120,8 +123,5 @@ public class CommerceSubscriptionCommerceDefinitionTermContributor
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }

@@ -86,13 +86,6 @@ public class DDMWebDAVImpl implements DDMWebDAV {
 
 			return HttpServletResponse.SC_CREATED;
 		}
-		else if (type.equals(TYPE_TEMPLATES)) {
-
-			// DDM templates can not be added via WebDAV because there is no way
-			// to know the associated class name or class PK
-
-			return HttpServletResponse.SC_FORBIDDEN;
-		}
 
 		return HttpServletResponse.SC_FORBIDDEN;
 	}

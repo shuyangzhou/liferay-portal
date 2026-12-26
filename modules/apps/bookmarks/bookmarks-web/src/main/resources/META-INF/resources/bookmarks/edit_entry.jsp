@@ -20,7 +20,7 @@ long entryId = BeanParamUtil.getLong(entry, request, "entryId", BookmarksEntry::
 long folderId = BeanParamUtil.getLong(entry, request, "folderId", BookmarksEntry::getFolderId);
 
 if (entry != null) {
-	BookmarksUtil.addPortletBreadcrumbEntries(entry, request, renderResponse);
+	BookmarksUtil.addPortletBreadcrumbEntries(entry.getFolderId(), request, renderResponse);
 
 	if (!layout.isTypeControlPanel()) {
 		PortalUtil.addPortletBreadcrumbEntry(request, LanguageUtil.get(request, "edit"), currentURL);

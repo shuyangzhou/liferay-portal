@@ -5,7 +5,7 @@
 
 package com.liferay.commerce.wish.list.internal.model.listener;
 
-import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.wish.list.service.CommerceWishListItemLocalService;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
@@ -17,13 +17,12 @@ import org.osgi.service.component.annotations.Reference;
  * @author Andrea Di Giorgi
  */
 @Component(service = ModelListener.class)
-public class CPDefinitionModelListener extends BaseModelListener<CPDefinition> {
+public class CProductModelListener extends BaseModelListener<CProduct> {
 
 	@Override
-	public void onBeforeRemove(CPDefinition cpDefinition) {
+	public void onBeforeRemove(CProduct cProduct) {
 		_commerceWishListItemLocalService.
-			deleteCommerceWishListItemsByCPDefinitionId(
-				cpDefinition.getCPDefinitionId());
+			deleteCommerceWishListItemsByCProductId(cProduct.getCProductId());
 	}
 
 	@Reference

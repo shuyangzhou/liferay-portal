@@ -118,11 +118,8 @@ public class EditClientExtensionEntryDisplayContext<T extends CET> {
 			selectedPortletCategoryName = "category.client-extensions";
 		}
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)_portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		PortletCategory rootPortletCategory = (PortletCategory)WebAppPool.get(
-			themeDisplay.getCompanyId(), WebKeys.PORTLET_CATEGORY);
+			_themeDisplay.getCompanyId(), WebKeys.PORTLET_CATEGORY);
 
 		for (PortletCategory portletCategory :
 				rootPortletCategory.getCategories()) {
@@ -130,7 +127,7 @@ public class EditClientExtensionEntryDisplayContext<T extends CET> {
 			selectOptions.add(
 				new SelectOption(
 					LanguageUtil.get(
-						themeDisplay.getLocale(), portletCategory.getName()),
+						_themeDisplay.getLocale(), portletCategory.getName()),
 					portletCategory.getName(),
 					selectedPortletCategoryName.equals(
 						portletCategory.getName())));
@@ -148,7 +145,8 @@ public class EditClientExtensionEntryDisplayContext<T extends CET> {
 			selectOptions.add(
 				new SelectOption(
 					LanguageUtil.get(
-						themeDisplay.getLocale(), "category.client-extensions"),
+						_themeDisplay.getLocale(),
+						"category.client-extensions"),
 					"category.client-extensions",
 					Objects.equals(
 						selectedPortletCategoryName,
@@ -209,10 +207,6 @@ public class EditClientExtensionEntryDisplayContext<T extends CET> {
 	public String getType() {
 		return BeanParamUtil.getString(
 			_cet, _portletRequest, "type", CET::getType);
-	}
-
-	public String getTypeLabel() {
-		return CETLabelUtil.getTypeLabel(_themeDisplay.getLocale(), getType());
 	}
 
 	public boolean isAdding() {

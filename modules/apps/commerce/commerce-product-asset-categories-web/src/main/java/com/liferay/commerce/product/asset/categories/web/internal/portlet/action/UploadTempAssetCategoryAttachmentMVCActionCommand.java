@@ -146,7 +146,7 @@ public class UploadTempAssetCategoryAttachmentMVCActionCommand
 						"message", errorMessage
 					));
 			}
-			else {
+			else if (!jsonObject.has("error")) {
 				throw portalException;
 			}
 

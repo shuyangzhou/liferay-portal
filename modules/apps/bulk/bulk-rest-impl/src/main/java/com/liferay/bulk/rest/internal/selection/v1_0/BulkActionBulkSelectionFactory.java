@@ -19,8 +19,6 @@ import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
-import com.liferay.object.service.ObjectEntryVersionLocalService;
-import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
@@ -202,14 +200,6 @@ public class BulkActionBulkSelectionFactory {
 			return this;
 		}
 
-		public Builder objectEntryVersionLocalService(
-			ObjectEntryVersionLocalService objectEntryVersionLocalService) {
-
-			_objectEntryVersionLocalService = objectEntryVersionLocalService;
-
-			return this;
-		}
-
 		public Builder scope(String scope) {
 			_scope = scope;
 
@@ -262,7 +252,6 @@ public class BulkActionBulkSelectionFactory {
 		private Localization _localization;
 		private ObjectDefinitionLocalService _objectDefinitionLocalService;
 		private ObjectEntryLocalService _objectEntryLocalService;
-		private ObjectEntryVersionLocalService _objectEntryVersionLocalService;
 		private String _scope;
 		private String _search;
 		private SearchRequestBuilderFactory _searchRequestBuilderFactory;
@@ -288,8 +277,6 @@ public class BulkActionBulkSelectionFactory {
 		_localization = builder._localization;
 		_objectDefinitionLocalService = builder._objectDefinitionLocalService;
 		_objectEntryLocalService = builder._objectEntryLocalService;
-		_objectEntryVersionLocalService =
-			builder._objectEntryVersionLocalService;
 		_scope = builder._scope;
 		_search = builder._search;
 		_searchRequestBuilderFactory = builder._searchRequestBuilderFactory;
@@ -298,32 +285,20 @@ public class BulkActionBulkSelectionFactory {
 		_user = builder._user;
 	}
 
-	private BooleanClause<?> _getBooleanClause(
-		UnsafeConsumer<BooleanQuery, Exception> booleanQueryUnsafeConsumer,
-		Filter filter) {
-
+	private BooleanClause<?> _getBooleanClause() {
 		BooleanQuery booleanQuery = new BooleanQuery() {
 			{
 				add(new MatchAllQuery(), BooleanClauseOccur.MUST);
 
 				BooleanFilter booleanFilter = new BooleanFilter();
 
-				if (filter != null) {
-					booleanFilter.add(filter, BooleanClauseOccur.MUST);
-				}
+				booleanFilter.add(_filter, BooleanClauseOccur.MUST);
 
 				setPreBooleanFilter(booleanFilter);
 			}
 		};
 
-		try {
-			booleanQueryUnsafeConsumer.accept(booleanQuery);
-
-			return new BooleanClause<>(booleanQuery, BooleanClauseOccur.MUST);
-		}
-		catch (Exception exception) {
-			throw new RuntimeException(exception);
-		}
+		return new BooleanClause<>(booleanQuery, BooleanClauseOccur.MUST);
 	}
 
 	private String _getEntryClassName(Document document) {
@@ -465,8 +440,7 @@ public class BulkActionBulkSelectionFactory {
 				}
 			).withSearchContext(
 				searchContext -> _populateSearchContext(
-					searchRequestBody.getAttributes(), _filter, _scope, _search,
-					searchContext, _sorts)
+					searchRequestBody.getAttributes(), searchContext)
 			);
 
 		String[] entryClassNamesArray = _toArray(_entryClassNames);
@@ -557,8 +531,7 @@ public class BulkActionBulkSelectionFactory {
 	}
 
 	private void _populateSearchContext(
-		Map<String, Object> attributes, Filter filter, String scope,
-		String search, SearchContext searchContext, Sort[] sorts) {
+		Map<String, Object> attributes, SearchContext searchContext) {
 
 		MapUtil.isNotEmptyForEach(
 			attributes,
@@ -578,23 +551,18 @@ public class BulkActionBulkSelectionFactory {
 				_httpServletRequest.getRemoteAddr());
 		}
 
-		if (filter != null) {
+		if (_filter != null) {
 			searchContext.setBooleanClauses(
-				new BooleanClause[] {
-					_getBooleanClause(
-						booleanQuery -> {
-						},
-						filter)
-				});
+				new BooleanClause[] {_getBooleanClause()});
 		}
 
 		searchContext.setEnd(QueryUtil.ALL_POS);
-		searchContext.setGroupIds(_toGroupIds(_company.getCompanyId(), scope));
-		searchContext.setKeywords(search);
+		searchContext.setGroupIds(_toGroupIds(_company.getCompanyId(), _scope));
+		searchContext.setKeywords(_search);
 		searchContext.setLocale(_acceptLanguage.getPreferredLocale());
 
-		if (ArrayUtil.isNotEmpty(sorts)) {
-			searchContext.setSorts(sorts);
+		if (ArrayUtil.isNotEmpty(_sorts)) {
+			searchContext.setSorts(_sorts);
 		}
 
 		searchContext.setStart(QueryUtil.ALL_POS);
@@ -691,8 +659,6 @@ public class BulkActionBulkSelectionFactory {
 	private final Localization _localization;
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectEntryLocalService _objectEntryLocalService;
-	private final ObjectEntryVersionLocalService
-		_objectEntryVersionLocalService;
 	private final String _scope;
 	private final String _search;
 	private final SearchRequestBuilderFactory _searchRequestBuilderFactory;

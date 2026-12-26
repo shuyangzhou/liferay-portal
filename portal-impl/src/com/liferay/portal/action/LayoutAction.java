@@ -164,14 +164,10 @@ public class LayoutAction implements Action {
 		if (plid > 0) {
 			Layout layout = themeDisplay.getLayout();
 
-			if (layout != null) {
-				plid = layout.getPlid();
-			}
-
 			if (!layout.isTypeLinkToLayout()) {
 				return processLayout(
 					actionMapping, httpServletRequest, httpServletResponse,
-					plid);
+					layout.getPlid());
 			}
 		}
 
@@ -286,7 +282,7 @@ public class LayoutAction implements Action {
 		try {
 			Layout layout = themeDisplay.getLayout();
 
-			if ((layout != null) && layout.isTypeURL()) {
+			if (layout.isTypeURL()) {
 				String redirect = PortalUtil.getLayoutActualURL(layout);
 
 				httpServletResponse.sendRedirect(redirect);
@@ -400,43 +396,41 @@ public class LayoutAction implements Action {
 				}
 			}
 
-			if (layout != null) {
-				if (themeDisplay.isStateExclusive()) {
-					PortletContainerUtil.renderHeaders(
-						httpServletRequest, httpServletResponse, portlet);
+			if (themeDisplay.isStateExclusive()) {
+				PortletContainerUtil.renderHeaders(
+					httpServletRequest, httpServletResponse, portlet);
 
-					PortletContainerUtil.render(
-						httpServletRequest, httpServletResponse, portlet);
+				PortletContainerUtil.render(
+					httpServletRequest, httpServletResponse, portlet);
 
-					return null;
-				}
-
-				// Include layout content before the page loads because portlets
-				// on the page can set the page title and page subtitle
-
-				LayoutType layoutType = layout.getLayoutType();
-
-				if (layoutType instanceof LayoutTypePortlet) {
-					LayoutTypePortlet layoutTypePortlet =
-						(LayoutTypePortlet)layoutType;
-
-					List<Portlet> portlets = layoutTypePortlet.getPortlets();
-
-					portlets.remove(portlet);
-
-					PortletContainerUtil.processPublicRenderParameters(
-						httpServletRequest, layout, portlets);
-				}
-
-				if (layout.includeLayoutContent(
-						httpServletRequest, httpServletResponse)) {
-
-					return null;
-				}
-
-				_contributeResponseHeaders(
-					httpServletRequest, httpServletResponse, layout);
+				return null;
 			}
+
+			// Include layout content before the page loads because portlets
+			// on the page can set the page title and page subtitle
+
+			LayoutType layoutType = layout.getLayoutType();
+
+			if (layoutType instanceof LayoutTypePortlet) {
+				LayoutTypePortlet layoutTypePortlet =
+					(LayoutTypePortlet)layoutType;
+
+				List<Portlet> portlets = layoutTypePortlet.getPortlets();
+
+				portlets.remove(portlet);
+
+				PortletContainerUtil.processPublicRenderParameters(
+					httpServletRequest, layout, portlets);
+			}
+
+			if (layout.includeLayoutContent(
+					httpServletRequest, httpServletResponse)) {
+
+				return null;
+			}
+
+			_contributeResponseHeaders(
+				httpServletRequest, httpServletResponse, layout);
 
 			return actionMapping.getActionForward("portal.layout");
 		}

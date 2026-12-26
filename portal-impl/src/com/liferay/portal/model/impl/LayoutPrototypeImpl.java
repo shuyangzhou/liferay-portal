@@ -39,14 +39,15 @@ public class LayoutPrototypeImpl extends LayoutPrototypeBaseImpl {
 	public Layout getLayout() throws PortalException {
 		Group group = getGroup();
 
-		if (group.getPrivateLayoutsPageCount() > 0) {
-			List<Layout> layouts = LayoutLocalServiceUtil.getLayouts(
-				group.getGroupId(), true);
+		List<Layout> layouts = LayoutLocalServiceUtil.getLayouts(
+			group.getGroupId(), true);
 
-			return layouts.get(0);
+		if (layouts.isEmpty()) {
+			throw new NoSuchLayoutException(
+				"{groupId=" + group.getGroupId() + "}");
 		}
 
-		throw new NoSuchLayoutException("{groupId=" + group.getGroupId() + "}");
+		return layouts.get(0);
 	}
 
 	/**

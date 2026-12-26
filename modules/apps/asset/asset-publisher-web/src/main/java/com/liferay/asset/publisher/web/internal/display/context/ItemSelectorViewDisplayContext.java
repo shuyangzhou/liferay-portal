@@ -14,8 +14,6 @@ public interface ItemSelectorViewDisplayContext {
 
 	public GroupSearch getGroupSearch() throws Exception;
 
-	public long[] getSelectedGroupIds();
-
 	public boolean isShowSearch();
 
 }

@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.segments.asah.connector.cache.AsahSegmentsEntryCache;
@@ -87,8 +88,9 @@ public class AsahSegmentsEntryResourceImpl
 
 		for (Membership membership : asahSegmentsEntry.getMemberships()) {
 			_updateSegmentsEntryRels(
-				membership.getIndividualPK(), membership.getRemoved(),
-				segmentsEntry, membership.getUserId());
+				membership.getIndividualPK(),
+				GetterUtil.getBoolean(membership.getRemoved()), segmentsEntry,
+				membership.getUserId());
 		}
 
 		Response.ResponseBuilder responseBuilder = Response.ok();
@@ -132,18 +134,6 @@ public class AsahSegmentsEntryResourceImpl
 		return serviceContext;
 	}
 
-	private void _putSegmentsEntryIdsCache(
-		String segmentsEntryId, String userId) {
-
-		Set<Long> segmentsEntryIds = SetUtil.fromArray(
-			_asahSegmentsEntryCache.getSegmentsEntryIds(userId));
-
-		segmentsEntryIds.add(Long.valueOf(segmentsEntryId));
-
-		_asahSegmentsEntryCache.putSegmentsEntryIds(
-			userId, ArrayUtil.toLongArray(segmentsEntryIds));
-	}
-
 	private void _removeSegmentsEntryRels(
 		SegmentsEntry segmentsEntry, Set<Long> userIds) {
 
@@ -157,8 +147,25 @@ public class AsahSegmentsEntryResourceImpl
 		}
 	}
 
+	private void _updateSegmentsEntryIdsCache(
+		boolean removed, long segmentsEntryId, String userId) {
+
+		Set<Long> segmentsEntryIds = SetUtil.fromArray(
+			_asahSegmentsEntryCache.getSegmentsEntryIds(userId));
+
+		if (removed) {
+			segmentsEntryIds.remove(segmentsEntryId);
+		}
+		else {
+			segmentsEntryIds.add(segmentsEntryId);
+		}
+
+		_asahSegmentsEntryCache.putSegmentsEntryIds(
+			userId, ArrayUtil.toLongArray(segmentsEntryIds));
+	}
+
 	private void _updateSegmentsEntryRels(
-		String individualPK, Boolean removed, SegmentsEntry segmentsEntry,
+		String individualPK, boolean removed, SegmentsEntry segmentsEntry,
 		Long userId) {
 
 		if (userId != null) {
@@ -182,8 +189,8 @@ public class AsahSegmentsEntryResourceImpl
 			}
 		}
 		else {
-			_putSegmentsEntryIdsCache(
-				segmentsEntry.getSegmentsEntryKey(), individualPK);
+			_updateSegmentsEntryIdsCache(
+				removed, segmentsEntry.getSegmentsEntryId(), individualPK);
 		}
 	}
 

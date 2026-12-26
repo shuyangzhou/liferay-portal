@@ -92,7 +92,7 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			Object object)
 		throws Exception {
 
-		if ((object == null) || !(object instanceof CommerceWishList)) {
+		if (!(object instanceof CommerceWishList)) {
 			throw new CommerceOrderImporterTypeException();
 		}
 
@@ -103,8 +103,8 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 		return CommerceOrderImporterTypeUtil.getCommerceOrderImporterItems(
 			_commerceContextFactory, commerceOrder,
 			_getCommerceOrderImporterItemImpls(
-				commerceChannel.getGroupId(), commerceOrder,
-				(CommerceWishList)object, fdsPagination),
+				commerceChannel, commerceOrder, (CommerceWishList)object,
+				fdsPagination),
 			_commerceOrderItemService, _commerceOrderPriceCalculation,
 			_commerceOrderService, _userLocalService);
 	}
@@ -155,7 +155,7 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 	}
 
 	private CommerceOrderImporterItemImpl[] _getCommerceOrderImporterItemImpls(
-			long commerceChannelGroupId, CommerceOrder commerceOrder,
+			CommerceChannel commerceChannel, CommerceOrder commerceOrder,
 			CommerceWishList commerceWishList, FDSPagination fdsPagination)
 		throws Exception {
 
@@ -171,12 +171,12 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			_commerceWishListItemService.getCommerceWishListItems(
 				commerceWishList.getCommerceWishListId(), start, end, null),
 			commerceWishListItem -> _toCommerceOrderImporterItemImpl(
-				commerceChannelGroupId, commerceOrder, commerceWishListItem),
+				commerceChannel, commerceOrder, commerceWishListItem),
 			CommerceOrderImporterItemImpl.class);
 	}
 
 	private CommerceOrderImporterItemImpl _toCommerceOrderImporterItemImpl(
-			long commerceChannelGroupId, CommerceOrder commerceOrder,
+			CommerceChannel commerceChannel, CommerceOrder commerceOrder,
 			CommerceWishListItem commerceWishListItem)
 		throws Exception {
 
@@ -201,7 +201,7 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			CPInstance firstAvailableReplacementCPInstance =
 				_cpInstanceHelper.fetchFirstAvailableReplacementCPInstance(
 					commerceOrder.getCommerceAccountId(),
-					commerceChannelGroupId,
+					commerceChannel.getGroupId(),
 					commerceOrder.getCommerceOrderTypeId(),
 					cpInstance.getCPInstanceId());
 
@@ -221,10 +221,6 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			commerceOrderImporterItemImpl.setCPDefinitionId(
 				cpDefinition.getCPDefinitionId());
 			commerceOrderImporterItemImpl.setNameMap(cpDefinition.getNameMap());
-
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.getCommerceChannelByGroupId(
-					commerceOrder.getGroupId());
 
 			CPConfigurationList cpConfigurationList =
 				_cpConfigurationListDiscovery.getCPConfigurationList(

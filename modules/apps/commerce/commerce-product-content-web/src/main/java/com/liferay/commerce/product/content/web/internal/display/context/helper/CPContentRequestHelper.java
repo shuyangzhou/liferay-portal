@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.util.JavaConstants;
 
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -25,9 +24,6 @@ public class CPContentRequestHelper extends BaseRequestHelper {
 		_renderRequest = (RenderRequest)httpServletRequest.getAttribute(
 			JavaConstants.JAKARTA_PORTLET_REQUEST);
 
-		_renderResponse = (RenderResponse)httpServletRequest.getAttribute(
-			JavaConstants.JAKARTA_PORTLET_RESPONSE);
-
 		_portletPreferences = _renderRequest.getPreferences();
 	}
 
@@ -39,12 +35,7 @@ public class CPContentRequestHelper extends BaseRequestHelper {
 		return _renderRequest;
 	}
 
-	public RenderResponse getRenderResponse() {
-		return _renderResponse;
-	}
-
 	private final PortletPreferences _portletPreferences;
 	private final RenderRequest _renderRequest;
-	private final RenderResponse _renderResponse;
 
 }

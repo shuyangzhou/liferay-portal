@@ -52,11 +52,9 @@ public class ResourcePermissionModelListener
 	}
 
 	private void _clearCache(ResourcePermission resourcePermission) {
-		if (resourcePermission != null) {
-			PermissionCacheUtil.clearResourcePermissionCache(
-				resourcePermission.getScope(), resourcePermission.getName(),
-				resourcePermission.getPrimKey());
-		}
+		PermissionCacheUtil.clearResourcePermissionCache(
+			resourcePermission.getScope(), resourcePermission.getName(),
+			resourcePermission.getPrimKey());
 	}
 
 	private static final long _CLEAR_ON_BEFORE_BITMASK =

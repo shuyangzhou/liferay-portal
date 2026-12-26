@@ -72,8 +72,21 @@ public class CookiesPreferenceHandlingConfigurationFormRenderer
 		long fileEntryId = ParamUtil.getLong(httpServletRequest, "fileEntryId");
 
 		try {
+			boolean inherited = false;
+
+			if (customFloatingIconImageId ==
+					_getParentCustomFloatingIconImageId(
+						httpServletRequest, configurationScope.getScope())) {
+
+				inherited = true;
+			}
+
+			byte[] bytes = null;
+
 			if (ParamUtil.getBoolean(httpServletRequest, "deleteLogo")) {
-				_imageLocalService.deleteImage(customFloatingIconImageId);
+				if (!inherited) {
+					_imageLocalService.deleteImage(customFloatingIconImageId);
+				}
 
 				customFloatingIconImageId = 0;
 			}
@@ -81,11 +94,21 @@ public class CookiesPreferenceHandlingConfigurationFormRenderer
 				FileEntry fileEntry = _dlAppLocalService.getFileEntry(
 					fileEntryId);
 
-				byte[] bytes = FileUtil.getBytes(fileEntry.getContentStream());
+				bytes = FileUtil.getBytes(fileEntry.getContentStream());
+			}
+			else if (inherited) {
+				Image image = _imageLocalService.fetchImage(
+					customFloatingIconImageId);
 
+				if (image != null) {
+					bytes = image.getTextObj();
+				}
+			}
+
+			if (bytes != null) {
 				Image image = null;
 
-				if (customFloatingIconImageId > 0) {
+				if ((customFloatingIconImageId > 0) && !inherited) {
 					image = _imageLocalService.moveImage(
 						customFloatingIconImageId, bytes);
 				}
@@ -198,6 +221,30 @@ public class CookiesPreferenceHandlingConfigurationFormRenderer
 
 		return new ConfigurationScope(
 			ExtendedObjectClassDefinition.Scope.SYSTEM, 0);
+	}
+
+	private long _getParentCustomFloatingIconImageId(
+		HttpServletRequest httpServletRequest,
+		ExtendedObjectClassDefinition.Scope scope) {
+
+		if (scope == ExtendedObjectClassDefinition.Scope.COMPANY) {
+			return _cookiesConfigurationProvider.
+				getCookiesPreferenceHandlingCustomFloatingIconImageId(
+					ExtendedObjectClassDefinition.Scope.SYSTEM, 0);
+		}
+
+		if (scope == ExtendedObjectClassDefinition.Scope.GROUP) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			return _cookiesConfigurationProvider.
+				getCookiesPreferenceHandlingCustomFloatingIconImageId(
+					ExtendedObjectClassDefinition.Scope.COMPANY,
+					themeDisplay.getCompanyId());
+		}
+
+		return 0;
 	}
 
 	private void _render(

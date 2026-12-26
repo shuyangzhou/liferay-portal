@@ -18,7 +18,7 @@ import com.liferay.headless.commerce.admin.inventory.dto.v1_0.ReplenishmentItem;
 import com.liferay.headless.commerce.admin.inventory.internal.util.v1_0.SkuUtil;
 import com.liferay.headless.commerce.admin.inventory.resource.v1_0.ReplenishmentItemResource;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -28,6 +28,8 @@ import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import java.math.BigDecimal;
+
+import java.util.Date;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -138,26 +140,22 @@ public class ReplenishmentItemResourceImpl
 			_commerceInventoryReplenishmentItemService.
 				getCommerceInventoryReplenishmentItem(replenishmentItemId);
 
-		BigDecimal commerceInventoryWarehouseItemQuantity =
-			commerceInventoryReplenishmentItem.getQuantity();
-
 		return _toReplenishmentItem(
 			_commerceInventoryReplenishmentItemService.
 				updateCommerceInventoryReplenishmentItem(
-					replenishmentItem.getExternalReferenceCode(),
+					GetterUtil.getString(
+						replenishmentItem.getExternalReferenceCode(),
+						commerceInventoryReplenishmentItem.
+							getExternalReferenceCode()),
 					commerceInventoryReplenishmentItem.
 						getCommerceInventoryReplenishmentItemId(),
-					GetterUtil.getDate(
+					GetterUtil.getObject(
 						replenishmentItem.getAvailabilityDate(),
-						DateFormatFactoryUtil.getDate(
-							contextAcceptLanguage.getPreferredLocale(),
-							contextUser.getTimeZone()),
-						commerceInventoryReplenishmentItem.
-							getAvailabilityDate()),
-					BigDecimal.valueOf(
-						GetterUtil.getInteger(
-							replenishmentItem.getQuantity(),
-							commerceInventoryWarehouseItemQuantity.intValue())),
+						commerceInventoryReplenishmentItem::
+							getAvailabilityDate),
+					BigDecimalUtil.get(
+						replenishmentItem.getQuantity(),
+						commerceInventoryReplenishmentItem.getQuantity()),
 					commerceInventoryReplenishmentItem.getMvccVersion()));
 	}
 
@@ -170,9 +168,6 @@ public class ReplenishmentItemResourceImpl
 			_fetchCommerceInventoryReplenishmentItemByExternalReferenceCode(
 				externalReferenceCode);
 
-		BigDecimal commerceInventoryWarehouseItemQuantity =
-			commerceInventoryReplenishmentItem.getQuantity();
-
 		return _toReplenishmentItem(
 			_commerceInventoryReplenishmentItemService.
 				updateCommerceInventoryReplenishmentItem(
@@ -180,17 +175,13 @@ public class ReplenishmentItemResourceImpl
 						getExternalReferenceCode(),
 					commerceInventoryReplenishmentItem.
 						getCommerceInventoryReplenishmentItemId(),
-					GetterUtil.getDate(
+					GetterUtil.getObject(
 						replenishmentItem.getAvailabilityDate(),
-						DateFormatFactoryUtil.getDate(
-							contextAcceptLanguage.getPreferredLocale(),
-							contextUser.getTimeZone()),
-						commerceInventoryReplenishmentItem.
-							getAvailabilityDate()),
-					BigDecimal.valueOf(
-						GetterUtil.getInteger(
-							replenishmentItem.getQuantity(),
-							commerceInventoryWarehouseItemQuantity.intValue())),
+						commerceInventoryReplenishmentItem::
+							getAvailabilityDate),
+					BigDecimalUtil.get(
+						replenishmentItem.getQuantity(),
+						commerceInventoryReplenishmentItem.getQuantity()),
 					commerceInventoryReplenishmentItem.getMvccVersion()));
 	}
 
@@ -199,10 +190,13 @@ public class ReplenishmentItemResourceImpl
 			Long warehouseId, String sku, ReplenishmentItem replenishmentItem)
 		throws Exception {
 
+		String unitOfMeasureKey = GetterUtil.getString(
+			replenishmentItem.getUnitOfMeasureKey());
+
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
 			_commerceInventoryWarehouseItemService.
 				getCommerceInventoryWarehouseItem(
-					warehouseId, sku, StringPool.BLANK);
+					warehouseId, sku, unitOfMeasureKey);
 
 		return _toReplenishmentItem(
 			_commerceInventoryReplenishmentItemService.
@@ -210,14 +204,11 @@ public class ReplenishmentItemResourceImpl
 					replenishmentItem.getExternalReferenceCode(),
 					commerceInventoryWarehouseItem.
 						getCommerceInventoryWarehouseId(),
-					GetterUtil.getDate(
-						replenishmentItem.getAvailabilityDate(),
-						DateFormatFactoryUtil.getDate(
-							contextAcceptLanguage.getPreferredLocale(),
-							contextUser.getTimeZone())),
-					BigDecimal.valueOf(
-						GetterUtil.getInteger(replenishmentItem.getQuantity())),
-					commerceInventoryWarehouseItem.getSku(), StringPool.BLANK));
+					GetterUtil.getObject(
+						replenishmentItem.getAvailabilityDate(), Date::new),
+					BigDecimalUtil.get(
+						replenishmentItem.getQuantity(), BigDecimal.ZERO),
+					commerceInventoryWarehouseItem.getSku(), unitOfMeasureKey));
 	}
 
 	@Override
@@ -252,6 +243,9 @@ public class ReplenishmentItemResourceImpl
 						getCommerceInventoryWarehouseId();
 			}
 
+			String unitOfMeasureKey = GetterUtil.getString(
+				replenishmentItem.getUnitOfMeasureKey());
+
 			CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
 				_commerceInventoryWarehouseItemService.
 					getCommerceInventoryWarehouseItem(
@@ -260,7 +254,7 @@ public class ReplenishmentItemResourceImpl
 							contextCompany.getCompanyId(), _cpInstanceService,
 							replenishmentItem.getSku(),
 							replenishmentItem.getSkuExternalReferenceCode()),
-						StringPool.BLANK);
+						unitOfMeasureKey);
 
 			return _toReplenishmentItem(
 				_commerceInventoryReplenishmentItemService.
@@ -268,31 +262,26 @@ public class ReplenishmentItemResourceImpl
 						externalReferenceCode,
 						commerceInventoryWarehouseItem.
 							getCommerceInventoryWarehouseId(),
-						GetterUtil.getDate(
-							replenishmentItem.getAvailabilityDate(),
-							DateFormatFactoryUtil.getDate(
-								contextAcceptLanguage.getPreferredLocale(),
-								contextUser.getTimeZone())),
-						BigDecimal.valueOf(
-							GetterUtil.getInteger(
-								replenishmentItem.getQuantity())),
+						GetterUtil.getObject(
+							replenishmentItem.getAvailabilityDate(), Date::new),
+						BigDecimalUtil.get(
+							replenishmentItem.getQuantity(), BigDecimal.ZERO),
 						commerceInventoryWarehouseItem.getSku(),
-						StringPool.BLANK));
+						unitOfMeasureKey));
 		}
 
 		return _toReplenishmentItem(
 			_commerceInventoryReplenishmentItemService.
 				updateCommerceInventoryReplenishmentItem(
-					replenishmentItem.getExternalReferenceCode(),
+					GetterUtil.getString(
+						replenishmentItem.getExternalReferenceCode(),
+						externalReferenceCode),
 					commerceInventoryReplenishmentItem.
 						getCommerceInventoryReplenishmentItemId(),
-					GetterUtil.getDate(
-						replenishmentItem.getAvailabilityDate(),
-						DateFormatFactoryUtil.getDate(
-							contextAcceptLanguage.getPreferredLocale(),
-							contextUser.getTimeZone())),
-					BigDecimal.valueOf(
-						GetterUtil.getInteger(replenishmentItem.getQuantity())),
+					GetterUtil.getObject(
+						replenishmentItem.getAvailabilityDate(), Date::new),
+					BigDecimalUtil.get(
+						replenishmentItem.getQuantity(), BigDecimal.ZERO),
 					commerceInventoryReplenishmentItem.getMvccVersion()));
 	}
 

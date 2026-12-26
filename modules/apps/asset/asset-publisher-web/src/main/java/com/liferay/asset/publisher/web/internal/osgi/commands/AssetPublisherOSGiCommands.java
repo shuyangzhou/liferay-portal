@@ -76,7 +76,8 @@ public class AssetPublisherOSGiCommands implements OSGiCommands {
 				layout.isDraftLayout(), instanceId,
 				layout.getName(LocaleUtil.getDefault())),
 			AssetListTypeSettingsUtil.getTypeSettings(
-				layout.getGroupId(), jxPortletPreferences),
+				_assetPublisherHelper, layout.getGroupId(),
+				jxPortletPreferences),
 			serviceContext);
 	}
 

@@ -80,10 +80,6 @@ public class AuthVerifierRegistry {
 			return _serviceRegistration;
 		}
 
-		public void setAuthVerifier(AuthVerifier authVerifier) {
-			_authVerifier = authVerifier;
-		}
-
 		public void setServiceRegistration(
 			ServiceRegistration<AuthVerifierConfiguration>
 				serviceRegistration) {
@@ -100,7 +96,7 @@ public class AuthVerifierRegistry {
 			_serviceRegistration = serviceRegistration;
 		}
 
-		private AuthVerifier _authVerifier;
+		private final AuthVerifier _authVerifier;
 		private ServiceRegistration<AuthVerifierConfiguration>
 			_serviceRegistration;
 

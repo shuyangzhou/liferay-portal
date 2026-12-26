@@ -22,10 +22,13 @@ public class ModifiedAnnotatedType<X> implements AnnotatedType<X> {
 
 	public ModifiedAnnotatedType(
 		AnnotatedType<X> annotatedType, Set<Annotation> annotations,
-		Set<Type> types) {
+		Set<AnnotatedField<? super X>> fields,
+		Set<AnnotatedMethod<? super X>> methods, Set<Type> types) {
 
 		_annotatedType = annotatedType;
 		_annotations = annotations;
+		_fields = fields;
+		_methods = methods;
 		_types = types;
 	}
 
@@ -60,7 +63,7 @@ public class ModifiedAnnotatedType<X> implements AnnotatedType<X> {
 
 	@Override
 	public Set<AnnotatedField<? super X>> getFields() {
-		return _annotatedType.getFields();
+		return _fields;
 	}
 
 	@Override
@@ -70,7 +73,7 @@ public class ModifiedAnnotatedType<X> implements AnnotatedType<X> {
 
 	@Override
 	public Set<AnnotatedMethod<? super X>> getMethods() {
-		return _annotatedType.getMethods();
+		return _methods;
 	}
 
 	@Override
@@ -96,6 +99,8 @@ public class ModifiedAnnotatedType<X> implements AnnotatedType<X> {
 
 	private final AnnotatedType<X> _annotatedType;
 	private final Set<Annotation> _annotations;
+	private final Set<AnnotatedField<? super X>> _fields;
+	private final Set<AnnotatedMethod<? super X>> _methods;
 	private final Set<Type> _types;
 
 }

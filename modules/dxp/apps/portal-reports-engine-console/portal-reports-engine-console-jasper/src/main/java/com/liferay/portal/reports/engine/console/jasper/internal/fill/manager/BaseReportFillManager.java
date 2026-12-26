@@ -168,6 +168,10 @@ public abstract class BaseReportFillManager implements ReportFillManager {
 			Object value = stringValue;
 
 			if (clazz.equals(Date.class)) {
+				if (Validator.isNull(stringValue)) {
+					continue;
+				}
+
 				DateFormat dateFormat =
 					DateFormatFactoryUtil.getSimpleDateFormat("yyyy-MM-dd");
 

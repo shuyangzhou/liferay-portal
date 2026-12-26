@@ -20,8 +20,10 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
@@ -37,6 +39,14 @@ public class DocumentShortcutResourceTest
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
+
+	@Override
+	@Test
+	public void testPostSiteDocumentShortcut() throws Exception {
+		super.testPostSiteDocumentShortcut();
+
+		_testPostSiteDocumentShortcutWithExternalReferenceCode();
+	}
 
 	@Override
 	protected String[] getAdditionalAssertFieldNames() {
@@ -60,6 +70,20 @@ public class DocumentShortcutResourceTest
 		documentShortcut.setTargetDocumentId(fileEntry.getFileEntryId());
 
 		return documentShortcut;
+	}
+
+	private void _testPostSiteDocumentShortcutWithExternalReferenceCode()
+		throws Exception {
+
+		DocumentShortcut randomDocumentShortcut = randomDocumentShortcut();
+
+		DocumentShortcut postDocumentShortcut =
+			testPostSiteDocumentShortcut_addDocumentShortcut(
+				randomDocumentShortcut);
+
+		Assert.assertEquals(
+			randomDocumentShortcut.getExternalReferenceCode(),
+			postDocumentShortcut.getExternalReferenceCode());
 	}
 
 	@Inject

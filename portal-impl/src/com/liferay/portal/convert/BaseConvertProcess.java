@@ -107,7 +107,7 @@ public abstract class BaseConvertProcess implements ConvertProcess {
 			(ResourceBundleLoader)httpServletRequest.getAttribute(
 				WebKeys.RESOURCE_BUNDLE_LOADER);
 
-		ServletContext servletContext = getServletContext(httpServletRequest);
+		ServletContext servletContext = httpServletRequest.getServletContext();
 
 		RequestDispatcher requestDispatcher =
 			servletContext.getRequestDispatcher(jspPath);
@@ -115,7 +115,7 @@ public abstract class BaseConvertProcess implements ConvertProcess {
 		try {
 			httpServletRequest.setAttribute(
 				WebKeys.RESOURCE_BUNDLE_LOADER,
-				getResourceBundleLoader(httpServletRequest));
+				_getResourceBundleLoader(servletContext));
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 
@@ -154,10 +154,8 @@ public abstract class BaseConvertProcess implements ConvertProcess {
 		return null;
 	}
 
-	protected ResourceBundleLoader getResourceBundleLoader(
-		HttpServletRequest httpServletRequest) {
-
-		ServletContext servletContext = getServletContext(httpServletRequest);
+	private ResourceBundleLoader _getResourceBundleLoader(
+		ServletContext servletContext) {
 
 		ResourceBundleLoader resourceBundleLoader =
 			ResourceBundleLoaderUtil.
@@ -170,12 +168,6 @@ public abstract class BaseConvertProcess implements ConvertProcess {
 		}
 
 		return resourceBundleLoader;
-	}
-
-	protected ServletContext getServletContext(
-		HttpServletRequest httpServletRequest) {
-
-		return httpServletRequest.getServletContext();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

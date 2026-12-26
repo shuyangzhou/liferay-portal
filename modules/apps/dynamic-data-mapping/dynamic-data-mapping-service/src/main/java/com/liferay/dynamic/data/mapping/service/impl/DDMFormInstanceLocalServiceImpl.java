@@ -442,16 +442,6 @@ public class DDMFormInstanceLocalServiceImpl
 			ddmFormInstanceVersion);
 	}
 
-	private Locale _getDDMFormDefaultLocale(DDMFormInstance ddmFormInstance)
-		throws PortalException {
-
-		DDMStructure ddmStructure = ddmFormInstance.getStructure();
-
-		DDMForm ddmForm = ddmStructure.getDDMForm();
-
-		return ddmForm.getDefaultLocale();
-	}
-
 	private Locale _getDDMFormDefaultLocale(long ddmStructureId)
 		throws PortalException {
 
@@ -603,7 +593,8 @@ public class DDMFormInstanceLocalServiceImpl
 
 		if (updateVersion) {
 			_updateFormInstanceVersion(
-				ddmStructureVersionId, user, ddmFormInstance, status);
+				ddmStructureVersionId, user, ddmFormInstance,
+				latestDDMFormInstanceVersion, status);
 		}
 		else {
 			_addFormInstanceVersion(
@@ -616,12 +607,9 @@ public class DDMFormInstanceLocalServiceImpl
 
 	private void _updateFormInstanceVersion(
 			long ddmStructureVersionId, User user,
-			DDMFormInstance ddmFormInstance, int status)
+			DDMFormInstance ddmFormInstance,
+			DDMFormInstanceVersion ddmFormInstanceVersion, int status)
 		throws PortalException {
-
-		DDMFormInstanceVersion ddmFormInstanceVersion =
-			_ddmFormInstanceVersionLocalService.getLatestFormInstanceVersion(
-				ddmFormInstance.getFormInstanceId());
 
 		ddmFormInstanceVersion.setUserId(ddmFormInstance.getUserId());
 		ddmFormInstanceVersion.setUserName(ddmFormInstance.getUserName());

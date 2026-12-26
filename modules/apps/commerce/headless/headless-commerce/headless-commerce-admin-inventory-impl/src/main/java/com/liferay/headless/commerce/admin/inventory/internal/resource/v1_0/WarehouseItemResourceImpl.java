@@ -298,14 +298,7 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 						warehouseItem.getSkuExternalReferenceCode()),
 					warehouseItem.getUnitOfMeasureKey());
 
-		return _warehouseItemDTOConverter.toDTO(
-			new DefaultDTOConverterContext(
-				contextAcceptLanguage.isAcceptAllLanguages(), null,
-				_dtoConverterRegistry,
-				commerceInventoryWarehouseItem.
-					getCommerceInventoryWarehouseItemId(),
-				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
-				contextUser));
+		return _toWarehouseItem(commerceInventoryWarehouseItem);
 	}
 
 	@Override
@@ -333,14 +326,7 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 						warehouseItem.getSkuExternalReferenceCode()),
 					warehouseItem.getUnitOfMeasureKey());
 
-		return _warehouseItemDTOConverter.toDTO(
-			new DefaultDTOConverterContext(
-				contextAcceptLanguage.isAcceptAllLanguages(), null,
-				_dtoConverterRegistry,
-				commerceInventoryWarehouseItem.
-					getCommerceInventoryWarehouseItemId(),
-				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
-				contextUser));
+		return _toWarehouseItem(commerceInventoryWarehouseItem);
 	}
 
 	@Override
@@ -398,14 +384,7 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 						warehouseItem.getSkuExternalReferenceCode()),
 					warehouseItem.getUnitOfMeasureKey());
 
-		return _warehouseItemDTOConverter.toDTO(
-			new DefaultDTOConverterContext(
-				contextAcceptLanguage.isAcceptAllLanguages(), null,
-				_dtoConverterRegistry,
-				commerceInventoryWarehouseItem.
-					getCommerceInventoryWarehouseItemId(),
-				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
-				contextUser));
+		return _toWarehouseItem(commerceInventoryWarehouseItem);
 	}
 
 	@Override
@@ -443,14 +422,7 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 							warehouseItem.getSkuExternalReferenceCode())),
 					GetterUtil.getString(warehouseItem.getUnitOfMeasureKey()));
 
-		return _warehouseItemDTOConverter.toDTO(
-			new DefaultDTOConverterContext(
-				contextAcceptLanguage.isAcceptAllLanguages(), null,
-				_dtoConverterRegistry,
-				commerceInventoryWarehouseItem.
-					getCommerceInventoryWarehouseItemId(),
-				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
-				contextUser));
+		return _toWarehouseItem(commerceInventoryWarehouseItem);
 	}
 
 	private Date _addDaysToDate(Date date, int increment) {
@@ -483,15 +455,7 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 		throws Exception {
 
 		return transform(
-			commerceInventoryWarehouseItems,
-			commerceInventoryWarehouseItem -> _warehouseItemDTOConverter.toDTO(
-				new DefaultDTOConverterContext(
-					contextAcceptLanguage.isAcceptAllLanguages(), null,
-					_dtoConverterRegistry,
-					commerceInventoryWarehouseItem.
-						getCommerceInventoryWarehouseItemId(),
-					contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
-					contextUser)));
+			commerceInventoryWarehouseItems, this::_toWarehouseItem);
 	}
 
 	private static final int _DEFAULT_INCREMENT_DAYS = 30;

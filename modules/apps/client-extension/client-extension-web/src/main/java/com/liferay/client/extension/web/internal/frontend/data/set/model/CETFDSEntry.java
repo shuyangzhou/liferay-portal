@@ -31,10 +31,6 @@ public class CETFDSEntry {
 		return LanguageUtil.get(_locale, "ui");
 	}
 
-	public Date getCreateDate() {
-		return _cet.getCreateDate();
-	}
-
 	public String getExternalReferenceCode() {
 		return _cet.getExternalReferenceCode();
 	}
