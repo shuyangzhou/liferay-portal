@@ -33,7 +33,7 @@ public class BundleComparator implements Comparator<Bundle> {
 		String bundleName1 = _getBundleName(bundle1);
 		String bundleName2 = _getBundleName(bundle2);
 
-		int value = bundleName1.compareTo(bundleName2);
+		int value = bundleName1.compareToIgnoreCase(bundleName2);
 
 		if (_ascending) {
 			return value;

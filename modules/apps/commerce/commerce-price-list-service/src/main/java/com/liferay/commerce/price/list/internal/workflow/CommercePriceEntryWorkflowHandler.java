@@ -6,7 +6,11 @@
 package com.liferay.commerce.price.list.internal.workflow;
 
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
+import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.service.CommercePriceEntryLocalService;
+import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
+import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -39,6 +43,29 @@ public class CommercePriceEntryWorkflowHandler
 	}
 
 	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CommercePriceEntry commercePriceEntry =
+			_commercePriceEntryLocalService.fetchCommercePriceEntry(classPK);
+
+		if (commercePriceEntry == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		CommercePriceList commercePriceList =
+			_commercePriceListLocalService.fetchCommercePriceList(
+				commercePriceEntry.getCommercePriceListId());
+		CPInstance cpInstance = _cpInstanceLocalService.fetchCProductInstance(
+			commercePriceEntry.getCProductId(),
+			commercePriceEntry.getCPInstanceUuid());
+
+		if ((commercePriceList == null) || (cpInstance == null)) {
+			return super.getTitle(classPK, locale);
+		}
+
+		return cpInstance.getSku() + " - " + commercePriceList.getName();
+	}
+
+	@Override
 	public String getType(Locale locale) {
 		return ResourceActionsUtil.getModelResource(locale, getClassName());
 	}
@@ -63,5 +90,11 @@ public class CommercePriceEntryWorkflowHandler
 
 	@Reference
 	private CommercePriceEntryLocalService _commercePriceEntryLocalService;
+
+	@Reference
+	private CommercePriceListLocalService _commercePriceListLocalService;
+
+	@Reference
+	private CPInstanceLocalService _cpInstanceLocalService;
 
 }

@@ -107,12 +107,6 @@ public class InetAddressUtil {
 		throw new SystemException("No local internet address");
 	}
 
-	public static InetAddress getLoopbackInetAddress()
-		throws UnknownHostException {
-
-		return InetAddress.getByName("127.0.0.1");
-	}
-
 	public static boolean isLocalInetAddress(InetAddress inetAddress) {
 		if (inetAddress.isAnyLocalAddress() ||
 			inetAddress.isLinkLocalAddress() ||

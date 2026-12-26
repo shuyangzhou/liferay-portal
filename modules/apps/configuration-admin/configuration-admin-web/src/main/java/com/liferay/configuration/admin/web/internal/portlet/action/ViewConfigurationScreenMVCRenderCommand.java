@@ -16,6 +16,7 @@ import com.liferay.configuration.admin.web.internal.util.ConfigurationEntryRetri
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -57,6 +58,12 @@ public class ViewConfigurationScreenMVCRenderCommand
 		ConfigurationScreen configurationScreen =
 			_configurationEntryRetriever.getConfigurationScreen(
 				configurationScreenKey);
+
+		if (configurationScreen == null) {
+			SessionErrors.add(renderRequest, "entryInvalid");
+
+			return "/error.jsp";
+		}
 
 		ConfigurationScopeDisplayContext configurationScopeDisplayContext =
 			ConfigurationScopeDisplayContextFactory.create(renderRequest);

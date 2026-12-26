@@ -144,13 +144,11 @@ public class DisplayPageLayoutTypeControllerDisplayContext {
 			InfoItemIdentifier infoItemIdentifier =
 				infoItemReference.getInfoItemIdentifier();
 
-			if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
+			if (!(infoItemIdentifier instanceof
+					ClassPKInfoItemIdentifier classPKInfoItemIdentifier)) {
+
 				return false;
 			}
-
-			ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-				(ClassPKInfoItemIdentifier)
-					infoItemReference.getInfoItemIdentifier();
 
 			return assetRendererFactory.hasPermission(
 				permissionChecker, classPKInfoItemIdentifier.getClassPK(),

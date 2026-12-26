@@ -42,6 +42,11 @@ public class UADAnonymousUserProviderTest {
 
 		Assert.assertFalse(_uadAnonymousUserProvider.isAnonymousUser(user));
 
+		Assert.assertTrue(
+			_uadAnonymousUserProvider.isAnonymousUser(
+				_uadAnonymousUserProvider.getAnonymousUser(
+					TestPropsValues.getCompanyId())));
+
 		Configuration configuration = _getConfiguration(
 			TestPropsValues.getCompanyId());
 

@@ -695,6 +695,19 @@ public class FragmentEntryLocalServiceImpl
 		_copyFragmentEntryResources(
 			fragmentEntry, originalFragmentCollectionId, fragmentCollectionId);
 
+		FragmentEntry draftFragmentEntry =
+			fragmentEntry.fetchDraftFragmentEntry();
+
+		if (draftFragmentEntry != null) {
+			draftFragmentEntry.setFragmentCollectionId(fragmentCollectionId);
+
+			_copyFragmentEntryResources(
+				draftFragmentEntry, originalFragmentCollectionId,
+				fragmentCollectionId);
+
+			fragmentEntryLocalService.updateDraft(draftFragmentEntry);
+		}
+
 		return fragmentEntryPersistence.update(fragmentEntry);
 	}
 
@@ -918,6 +931,15 @@ public class FragmentEntryLocalServiceImpl
 		_validate(name);
 
 		fragmentEntry.setName(name);
+
+		FragmentEntry draftFragmentEntry =
+			fragmentEntry.fetchDraftFragmentEntry();
+
+		if (draftFragmentEntry != null) {
+			draftFragmentEntry.setName(name);
+
+			fragmentEntryLocalService.updateDraft(draftFragmentEntry);
+		}
 
 		return fragmentEntryPersistence.update(fragmentEntry);
 	}

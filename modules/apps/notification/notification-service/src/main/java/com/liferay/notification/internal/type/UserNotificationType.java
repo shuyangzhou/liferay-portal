@@ -35,8 +35,6 @@ import com.liferay.portal.kernel.notifications.UserNotificationManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -132,6 +130,13 @@ public class UserNotificationType extends BaseNotificationType {
 		NotificationRecipient notificationRecipient =
 			notificationTemplate.getNotificationRecipient();
 
+		long classNameId = _classNameLocalService.getClassNameId(
+			notificationContext.getClassName());
+		boolean objectDefinitionClassName = StringUtil.startsWith(
+			notificationContext.getClassName(),
+			ObjectDefinitionConstants.
+				CLASS_NAME_PREFIX_CUSTOM_OBJECT_DEFINITION);
+
 		for (User user :
 				usersProvider.provide(
 					notificationContext,
@@ -142,19 +147,13 @@ public class UserNotificationType extends BaseNotificationType {
 
 			boolean deliver = UserNotificationManagerUtil.isDeliver(
 				user.getUserId(), notificationContext.getPortletId(),
-				_classNameLocalService.getClassNameId(
-					notificationContext.getClassName()),
+				classNameId,
 				UserNotificationDefinition.NOTIFICATION_TYPE_UPDATE_ENTRY,
 				UserNotificationDeliveryConstants.TYPE_WEBSITE);
 
 			if (!deliver) {
 				continue;
 			}
-
-			boolean objectDefinitionClassName = StringUtil.startsWith(
-				notificationContext.getClassName(),
-				ObjectDefinitionConstants.
-					CLASS_NAME_PREFIX_CUSTOM_OBJECT_DEFINITION);
 
 			if ((objectDefinitionClassName &&
 				 !_objectEntryService.hasModelResourcePermission(
@@ -218,7 +217,7 @@ public class UserNotificationType extends BaseNotificationType {
 	@Activate
 	protected void activate() {
 		RoleUsersProvider roleUsersProvider = new RoleUsersProvider(
-			_permissionCheckerFactory, _roleLocalService,
+			_permissionCheckerFactory, roleLocalService,
 			_userGroupRoleLocalService, userLocalService);
 
 		_usersProviders.put(
@@ -227,7 +226,7 @@ public class UserNotificationType extends BaseNotificationType {
 			NotificationRecipientConstants.TYPE_TERM,
 			new TermUsersProvider(
 				notificationTermEvaluatorTracker, _permissionCheckerFactory,
-				_roleLocalService, roleUsersProvider, userLocalService));
+				roleLocalService, roleUsersProvider, userLocalService));
 
 		_usersProviders.put(
 			NotificationRecipientConstants.TYPE_USER,
@@ -236,7 +235,7 @@ public class UserNotificationType extends BaseNotificationType {
 		_usersProviders.put(
 			NotificationRecipientConstants.TYPE_USER_GROUP,
 			new UserGroupUsersProvider(
-				_permissionCheckerFactory, _userGroupLocalService,
+				_permissionCheckerFactory, userGroupLocalService,
 				userLocalService));
 	}
 
@@ -248,12 +247,6 @@ public class UserNotificationType extends BaseNotificationType {
 
 	@Reference
 	private PermissionCheckerFactory _permissionCheckerFactory;
-
-	@Reference
-	private RoleLocalService _roleLocalService;
-
-	@Reference
-	private UserGroupLocalService _userGroupLocalService;
 
 	@Reference
 	private UserGroupRoleLocalService _userGroupRoleLocalService;

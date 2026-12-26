@@ -12,12 +12,13 @@ import com.liferay.message.boards.exception.RequiredMessageException;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.message.boards.service.MBMessageService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -31,8 +32,7 @@ import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import java.io.IOException;
-
-import java.util.HashMap;
+import java.io.Serializable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -80,14 +80,17 @@ public class ModerationPortlet extends MVCPortlet {
 		long[] mbMessageIds = ParamUtil.getLongValues(
 			actionRequest, "notSpamMBMessageIds");
 
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			actionRequest);
-
 		for (long mbMessageId : mbMessageIds) {
 			MBMessage mbMessage = _mbMessageLocalService.updateStatus(
 				themeDisplay.getUserId(), mbMessageId,
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				new HashMap<>());
+				WorkflowConstants.STATUS_APPROVED,
+				ServiceContextFactory.getInstance(actionRequest),
+				HashMapBuilder.<String, Serializable>put(
+					WorkflowConstants.CONTEXT_URL,
+					StringBundler.concat(
+						themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+						"/message_boards/find_message?messageId=", mbMessageId)
+				).build());
 
 			_akismetClient.submitHam(mbMessage);
 		}

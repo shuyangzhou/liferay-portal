@@ -9,6 +9,7 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.commerce.machine.learning.recommendation.CommerceMLRecommendation;
 import com.liferay.commerce.machine.learning.recommendation.ProductContentCommerceMLRecommendation;
 import com.liferay.commerce.machine.learning.recommendation.ProductContentCommerceMLRecommendationManager;
 import com.liferay.commerce.machine.learning.recommendation.ProductInteractionCommerceMLRecommendation;
@@ -84,72 +85,60 @@ public class CommerceMLRecommendationImporter {
 		}
 	}
 
+	private CPDefinition _fetchCPDefinition(
+		JSONObject jsonObject, String externalReferenceCodePrefix, String key,
+		ServiceContext serviceContext) {
+
+		String externalReferenceCode =
+			externalReferenceCodePrefix + jsonObject.getString(key);
+
+		CPDefinition cpDefinition =
+			_cpDefinitionLocalService.
+				fetchCPDefinitionByCProductExternalReferenceCode(
+					externalReferenceCode, serviceContext.getCompanyId(), true);
+
+		if ((cpDefinition == null) && _log.isDebugEnabled()) {
+			_log.debug(
+				String.format(
+					"Unable to fetch commerce product definition with " +
+						"external reference code: %s",
+					externalReferenceCode));
+		}
+
+		return cpDefinition;
+	}
+
 	private void _importProductContentCommerceMLRecommendation(
 			JSONObject jsonObject, String externalReferenceCodePrefix,
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		String productExternalReferenceCode =
-			externalReferenceCodePrefix +
-				jsonObject.getString("productExternalReferenceCode");
-
-		CPDefinition cpDefinition =
-			_cpDefinitionLocalService.
-				fetchCPDefinitionByCProductExternalReferenceCode(
-					productExternalReferenceCode, serviceContext.getCompanyId(),
-					true);
+		CPDefinition cpDefinition = _fetchCPDefinition(
+			jsonObject, externalReferenceCodePrefix,
+			"productExternalReferenceCode", serviceContext);
 
 		if (cpDefinition == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					String.format(
-						"Unable to fetch commerce product definition with " +
-							"external reference code: %s",
-						productExternalReferenceCode));
-			}
-
 			return;
 		}
 
-		String recommendedProductExternalReferenceCode =
-			externalReferenceCodePrefix +
-				jsonObject.getString("recommendedProductExternalReferenceCode");
-
-		CPDefinition recommendedCPDefinition =
-			_cpDefinitionLocalService.
-				fetchCPDefinitionByCProductExternalReferenceCode(
-					recommendedProductExternalReferenceCode,
-					serviceContext.getCompanyId(), true);
+		CPDefinition recommendedCPDefinition = _fetchCPDefinition(
+			jsonObject, externalReferenceCodePrefix,
+			"recommendedProductExternalReferenceCode", serviceContext);
 
 		if (recommendedCPDefinition == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					String.format(
-						"Unable to fetch commerce product definition with " +
-							"external reference code: %s",
-						recommendedProductExternalReferenceCode));
-			}
-
 			return;
 		}
 
 		ProductContentCommerceMLRecommendation
-			productContentCommerceMLRecommendation =
-				_productContentCommerceMLRecommendationManager.create();
+			productContentCommerceMLRecommendation = _setFields(
+				_productContentCommerceMLRecommendationManager.create(),
+				serviceContext.getCompanyId(), jsonObject,
+				recommendedCPDefinition.getCPDefinitionId());
 
-		productContentCommerceMLRecommendation.setCompanyId(
-			serviceContext.getCompanyId());
-		productContentCommerceMLRecommendation.setCreateDate(new Date());
 		productContentCommerceMLRecommendation.setEntryClassPK(
 			cpDefinition.getCPDefinitionId());
-		productContentCommerceMLRecommendation.setJobId(
-			"commerce-ml-recommendation-importer");
 		productContentCommerceMLRecommendation.setRank(
 			jsonObject.getInt("rank"));
-		productContentCommerceMLRecommendation.setRecommendedEntryClassPK(
-			recommendedCPDefinition.getCPDefinitionId());
-		productContentCommerceMLRecommendation.setScore(
-			(float)jsonObject.getDouble("score"));
 
 		_productContentCommerceMLRecommendationManager.
 			addProductContentCommerceMLRecommendation(
@@ -161,67 +150,32 @@ public class CommerceMLRecommendationImporter {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		String productExternalReferenceCode =
-			externalReferenceCodePrefix +
-				jsonObject.getString("productExternalReferenceCode");
-
-		CPDefinition cpDefinition =
-			_cpDefinitionLocalService.
-				fetchCPDefinitionByCProductExternalReferenceCode(
-					productExternalReferenceCode, serviceContext.getCompanyId(),
-					true);
+		CPDefinition cpDefinition = _fetchCPDefinition(
+			jsonObject, externalReferenceCodePrefix,
+			"productExternalReferenceCode", serviceContext);
 
 		if (cpDefinition == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					String.format(
-						"Unable to fetch commerce product definition with " +
-							"external reference code: %s",
-						productExternalReferenceCode));
-			}
-
 			return;
 		}
 
-		String recommendedProductExternalReferenceCode =
-			externalReferenceCodePrefix +
-				jsonObject.getString("recommendedProductExternalReferenceCode");
-
-		CPDefinition recommendedCPDefinition =
-			_cpDefinitionLocalService.
-				fetchCPDefinitionByCProductExternalReferenceCode(
-					recommendedProductExternalReferenceCode,
-					serviceContext.getCompanyId(), true);
+		CPDefinition recommendedCPDefinition = _fetchCPDefinition(
+			jsonObject, externalReferenceCodePrefix,
+			"recommendedProductExternalReferenceCode", serviceContext);
 
 		if (recommendedCPDefinition == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					String.format(
-						"Unable to fetch commerce product definition with " +
-							"external reference code: %s",
-						recommendedProductExternalReferenceCode));
-			}
-
 			return;
 		}
 
 		ProductInteractionCommerceMLRecommendation
-			productInteractionCommerceMLRecommendation =
-				_productInteractionCommerceMLRecommendationManager.create();
+			productInteractionCommerceMLRecommendation = _setFields(
+				_productInteractionCommerceMLRecommendationManager.create(),
+				serviceContext.getCompanyId(), jsonObject,
+				recommendedCPDefinition.getCPDefinitionId());
 
-		productInteractionCommerceMLRecommendation.setCompanyId(
-			serviceContext.getCompanyId());
-		productInteractionCommerceMLRecommendation.setCreateDate(new Date());
 		productInteractionCommerceMLRecommendation.setEntryClassPK(
 			cpDefinition.getCPDefinitionId());
-		productInteractionCommerceMLRecommendation.setJobId(
-			"commerce-ml-recommendation-importer");
 		productInteractionCommerceMLRecommendation.setRank(
 			jsonObject.getInt("rank"));
-		productInteractionCommerceMLRecommendation.setRecommendedEntryClassPK(
-			recommendedCPDefinition.getCPDefinitionId());
-		productInteractionCommerceMLRecommendation.setScore(
-			(float)jsonObject.getDouble("score"));
 
 		_productInteractionCommerceMLRecommendationManager.
 			addProductInteractionCommerceMLRecommendation(
@@ -252,25 +206,11 @@ public class CommerceMLRecommendationImporter {
 			return;
 		}
 
-		String recommendedProductExternalReferenceCode =
-			externalReferenceCodePrefix +
-				jsonObject.getString("recommendedProductExternalReferenceCode");
-
-		CPDefinition recommendedCPDefinition =
-			_cpDefinitionLocalService.
-				fetchCPDefinitionByCProductExternalReferenceCode(
-					recommendedProductExternalReferenceCode,
-					serviceContext.getCompanyId(), true);
+		CPDefinition recommendedCPDefinition = _fetchCPDefinition(
+			jsonObject, externalReferenceCodePrefix,
+			"recommendedProductExternalReferenceCode", serviceContext);
 
 		if (recommendedCPDefinition == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					String.format(
-						"Unable to fetch commerce product definition with " +
-							"external reference code: %s",
-						recommendedProductExternalReferenceCode));
-			}
-
 			return;
 		}
 
@@ -280,24 +220,32 @@ public class CommerceMLRecommendationImporter {
 
 		long[] categoryIds = assetEntry.getCategoryIds();
 
-		UserCommerceMLRecommendation userCommerceMLRecommendation =
-			_userCommerceMLRecommendationManager.create();
+		UserCommerceMLRecommendation userCommerceMLRecommendation = _setFields(
+			_userCommerceMLRecommendationManager.create(),
+			serviceContext.getCompanyId(), jsonObject,
+			recommendedCPDefinition.getCPDefinitionId());
 
 		userCommerceMLRecommendation.setAssetCategoryIds(categoryIds);
-		userCommerceMLRecommendation.setCompanyId(
-			serviceContext.getCompanyId());
-		userCommerceMLRecommendation.setCreateDate(new Date());
 		userCommerceMLRecommendation.setEntryClassPK(
 			accountEntry.getAccountEntryId());
-		userCommerceMLRecommendation.setJobId(
-			"commerce-ml-recommendation-importer");
-		userCommerceMLRecommendation.setRecommendedEntryClassPK(
-			recommendedCPDefinition.getCPDefinitionId());
-		userCommerceMLRecommendation.setScore(
-			(float)jsonObject.getDouble("score"));
 
 		_userCommerceMLRecommendationManager.addUserCommerceMLRecommendation(
 			userCommerceMLRecommendation);
+	}
+
+	private <T extends CommerceMLRecommendation> T _setFields(
+		T commerceMLRecommendation, long companyId, JSONObject jsonObject,
+		long recommendedEntryClassPK) {
+
+		commerceMLRecommendation.setCompanyId(companyId);
+		commerceMLRecommendation.setCreateDate(new Date());
+		commerceMLRecommendation.setJobId(
+			"commerce-ml-recommendation-importer");
+		commerceMLRecommendation.setRecommendedEntryClassPK(
+			recommendedEntryClassPK);
+		commerceMLRecommendation.setScore((float)jsonObject.getDouble("score"));
+
+		return commerceMLRecommendation;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

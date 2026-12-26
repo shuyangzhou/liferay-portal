@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
-import java.io.PrintWriter;
 import java.io.Reader;
 
 import java.net.URL;
@@ -31,17 +30,6 @@ import java.util.Properties;
  * @author Shuyang Zhou
  */
 public class PropertiesUtil {
-
-	public static void copyProperties(
-		Properties sourceProperties, Properties targetProperties) {
-
-		for (Map.Entry<Object, Object> entry : sourceProperties.entrySet()) {
-			String key = (String)entry.getKey();
-			String value = (String)entry.getValue();
-
-			targetProperties.setProperty(key, value);
-		}
-	}
 
 	public static Properties fromMap(Map<String, ?> map) {
 		Properties properties = new Properties();
@@ -100,18 +88,6 @@ public class PropertiesUtil {
 		Properties properties = fromMap(map);
 
 		return list(properties);
-	}
-
-	public static void list(Map<String, String> map, PrintStream printWriter) {
-		Properties properties = fromMap(map);
-
-		properties.list(printWriter);
-	}
-
-	public static void list(Map<String, String> map, PrintWriter printWriter) {
-		Properties properties = fromMap(map);
-
-		properties.list(printWriter);
 	}
 
 	public static String list(Properties properties) {

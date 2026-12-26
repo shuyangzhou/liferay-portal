@@ -44,11 +44,7 @@ public class MBThreadModelResourcePermission
 			String actionId)
 		throws PortalException {
 
-		if (!contains(permissionChecker, mbThread, actionId)) {
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, MBThread.class.getName(),
-				mbThread.getRootMessageId(), actionId);
-		}
+		check(permissionChecker, mbThread.getThreadId(), actionId);
 	}
 
 	@Override

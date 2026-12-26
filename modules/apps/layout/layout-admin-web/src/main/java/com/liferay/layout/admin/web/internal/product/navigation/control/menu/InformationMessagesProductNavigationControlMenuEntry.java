@@ -11,8 +11,6 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServ
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
@@ -26,9 +24,6 @@ import com.liferay.product.navigation.control.menu.constants.ProductNavigationCo
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -47,34 +42,9 @@ public class InformationMessagesProductNavigationControlMenuEntry
 	extends BaseJSPProductNavigationControlMenuEntry
 	implements ProductNavigationControlMenuEntry {
 
-	public static final String INFORMATION_MESSAGES_LINKED_LAYOUT =
-		"INFORMATION_MESSAGES_LINKED_LAYOUT";
-
 	@Override
 	public String getIconJspPath() {
 		return "/dynamic_include/information_messages.jsp";
-	}
-
-	@Override
-	public boolean includeIcon(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws IOException {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		try {
-			httpServletRequest.setAttribute(
-				INFORMATION_MESSAGES_LINKED_LAYOUT,
-				_isLinkedLayout(themeDisplay));
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
-		}
-
-		return super.includeIcon(httpServletRequest, httpServletResponse);
 	}
 
 	@Override
@@ -154,9 +124,6 @@ public class InformationMessagesProductNavigationControlMenuEntry
 
 		return false;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		InformationMessagesProductNavigationControlMenuEntry.class);
 
 	@Reference
 	private LayoutPageTemplateEntryLocalService

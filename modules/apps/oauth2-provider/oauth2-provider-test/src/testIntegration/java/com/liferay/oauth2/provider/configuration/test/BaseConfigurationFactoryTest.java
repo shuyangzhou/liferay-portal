@@ -101,8 +101,6 @@ public class BaseConfigurationFactoryTest {
 		Configuration configuration = _createFactoryConfiguration(
 			OAuth2ProviderApplicationUserAgentConfiguration.class.getName(),
 			HashMapDictionaryBuilder.<String, Object>put(
-				"_portalK8sConfigMapModifier.cardinality.minimum", 0
-			).put(
 				"baseURL", "http://foo.me"
 			).put(
 				"companyId",
@@ -165,8 +163,6 @@ public class BaseConfigurationFactoryTest {
 
 		Dictionary<String, Object> properties =
 			HashMapDictionaryBuilder.<String, Object>put(
-				"_portalK8sConfigMapModifier.cardinality.minimum", 0
-			).put(
 				"baseURL", "http://foo.me"
 			).put(
 				"companyId", companyId
@@ -284,8 +280,6 @@ public class BaseConfigurationFactoryTest {
 			Configuration configuration = _createFactoryConfiguration(
 				OAuth2ProviderApplicationUserAgentConfiguration.class.getName(),
 				HashMapDictionaryBuilder.<String, Object>put(
-					"_portalK8sConfigMapModifier.cardinality.minimum", 0
-				).put(
 					"baseURL", "http://foo.me"
 				).put(
 					"dxp.lxc.liferay.com.virtualInstanceId", webId
@@ -360,8 +354,6 @@ public class BaseConfigurationFactoryTest {
 			Configuration configuration = _createFactoryConfiguration(
 				OAuth2ProviderApplicationUserAgentConfiguration.class.getName(),
 				HashMapDictionaryBuilder.<String, Object>put(
-					"_portalK8sConfigMapModifier.cardinality.minimum", 0
-				).put(
 					"baseURL", "http://foo.me"
 				).put(
 					"companyId", companyId
@@ -459,8 +451,6 @@ public class BaseConfigurationFactoryTest {
 				OAuth2ProviderApplicationHeadlessServerConfiguration.class.
 					getName(),
 				HashMapDictionaryBuilder.<String, Object>put(
-					"_portalK8sConfigMapModifier.cardinality.minimum", 0
-				).put(
 					"baseURL", "http://foo.me"
 				).put(
 					"companyId", user.getCompanyId()

@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.BulkLayoutConverter;
 import com.liferay.layout.util.template.LayoutConversionResult;
+import com.liferay.portal.kernel.exception.LayoutTypeException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Group;
@@ -34,6 +35,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import jakarta.portlet.PortletException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -41,6 +44,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 /**
@@ -91,6 +95,8 @@ public class DeleteLayoutMVCActionCommandTest {
 				LayoutTestUtil.addLaunchSetDraftLayout(
 					RandomTestUtil.randomLong(), layout),
 				redirect));
+
+		_testDeleteLayoutWithMultipleLayouts();
 	}
 
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
@@ -114,8 +120,10 @@ public class DeleteLayoutMVCActionCommandTest {
 
 		themeDisplay.setCompany(
 			_companyLocalService.getCompany(_group.getCompanyId()));
+		themeDisplay.setLocale(LocaleUtil.getDefault());
 		themeDisplay.setPermissionChecker(
 			PermissionThreadLocal.getPermissionChecker());
+		themeDisplay.setRequest(new MockHttpServletRequest());
 		themeDisplay.setUser(TestPropsValues.getUser());
 
 		return themeDisplay;
@@ -146,6 +154,51 @@ public class DeleteLayoutMVCActionCommandTest {
 		JSONObject jsonObject = _jsonFactory.createJSONObject(content);
 
 		return jsonObject.getString("redirectURL");
+	}
+
+	private void _testDeleteLayoutWithMultipleLayouts() throws Exception {
+		Layout layout1 = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId());
+		Layout layout2 = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId());
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			_getMockLiferayPortletActionRequest(
+				layout1.getPlid(), RandomTestUtil.randomString());
+
+		mockLiferayPortletActionRequest.setParameter(
+			"rowIds",
+			new String[] {
+				String.valueOf(layout1.getPlid()),
+				String.valueOf(layout2.getPlid())
+			});
+
+		LayoutTestUtil.addTypeLinkToURLLayout(
+			_group.getGroupId(), RandomTestUtil.randomString());
+
+		MockLiferayPortletActionResponse mockLiferayPortletActionResponse =
+			new MockLiferayPortletActionResponse();
+
+		Exception exception = Assert.assertThrows(
+			PortletException.class,
+			() -> _mvcActionCommand.processAction(
+				mockLiferayPortletActionRequest,
+				mockLiferayPortletActionResponse));
+
+		Assert.assertTrue(exception.getCause() instanceof LayoutTypeException);
+
+		Assert.assertNull(_layoutLocalService.fetchLayout(layout1.getPlid()));
+		Assert.assertNotNull(
+			_layoutLocalService.fetchLayout(layout2.getPlid()));
+
+		MockHttpServletResponse mockHttpServletResponse =
+			(MockHttpServletResponse)
+				mockLiferayPortletActionResponse.getHttpServletResponse();
+
+		JSONObject jsonObject = _jsonFactory.createJSONObject(
+			mockHttpServletResponse.getContentAsString());
+
+		Assert.assertTrue(jsonObject.has("errorMessage"));
 	}
 
 	@Inject

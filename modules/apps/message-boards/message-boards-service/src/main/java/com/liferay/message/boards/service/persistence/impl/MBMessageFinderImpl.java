@@ -44,9 +44,6 @@ public class MBMessageFinderImpl
 	public static final String COUNT_BY_G_U_C_S =
 		MBMessageFinder.class.getName() + ".countByG_U_C_S";
 
-	public static final String COUNT_BY_G_U_C_A_S =
-		MBMessageFinder.class.getName() + ".countByG_U_C_A_S";
-
 	public static final String COUNT_BY_G_U_MD_C_A_S =
 		MBMessageFinder.class.getName() + ".countByG_U_MD_C_A_S";
 
@@ -58,9 +55,6 @@ public class MBMessageFinderImpl
 
 	public static final String FIND_BY_G_U_C_S =
 		MBMessageFinder.class.getName() + ".findByG_U_C_S";
-
-	public static final String FIND_BY_G_U_C_A_S =
-		MBMessageFinder.class.getName() + ".findByG_U_C_A_S";
 
 	public static final String FIND_BY_G_U_MD_C_A_S =
 		MBMessageFinder.class.getName() + ".findByG_U_MD_C_A_S";
@@ -167,7 +161,8 @@ public class MBMessageFinderImpl
 	public int filterCountByG_U_C_S(
 		long groupId, long userId, long[] categoryIds, int status) {
 
-		return _countByG_U_C_S(groupId, userId, categoryIds, status);
+		return _count(
+			COUNT_BY_G_U_C_S, groupId, userId, null, categoryIds, true, status);
 	}
 
 	@Override
@@ -175,8 +170,9 @@ public class MBMessageFinderImpl
 		long groupId, long userId, long[] categoryIds, boolean anonymous,
 		int status) {
 
-		return _countByG_U_C_A_S(
-			groupId, userId, categoryIds, anonymous, status);
+		return _count(
+			COUNT_BY_G_U_C_S, groupId, userId, null, categoryIds, anonymous,
+			status);
 	}
 
 	@Override
@@ -184,8 +180,9 @@ public class MBMessageFinderImpl
 		long groupId, long userId, Date modifiedDate, long[] categoryIds,
 		int status) {
 
-		return _countByG_U_MD_C_A_S(
-			groupId, userId, modifiedDate, categoryIds, true, status);
+		return _count(
+			COUNT_BY_G_U_MD_C_A_S, groupId, userId, modifiedDate, categoryIds,
+			true, status);
 	}
 
 	@Override
@@ -193,8 +190,9 @@ public class MBMessageFinderImpl
 		long groupId, long userId, Date modifiedDate, long[] categoryIds,
 		boolean anonymous, int status) {
 
-		return _countByG_U_MD_C_A_S(
-			groupId, userId, modifiedDate, categoryIds, anonymous, status);
+		return _count(
+			COUNT_BY_G_U_MD_C_A_S, groupId, userId, modifiedDate, categoryIds,
+			anonymous, status);
 	}
 
 	@Override
@@ -202,7 +200,9 @@ public class MBMessageFinderImpl
 		long groupId, long userId, long[] categoryIds, int status, int start,
 		int end) {
 
-		return _findByG_U_C_S(groupId, userId, categoryIds, status, start, end);
+		return _find(
+			FIND_BY_G_U_C_S, groupId, userId, null, categoryIds, true, status,
+			start, end);
 	}
 
 	@Override
@@ -210,8 +210,9 @@ public class MBMessageFinderImpl
 		long groupId, long userId, long[] categoryIds, boolean anonymous,
 		int status, int start, int end) {
 
-		return _findByG_U_C_A_S(
-			groupId, userId, categoryIds, anonymous, status, start, end);
+		return _find(
+			FIND_BY_G_U_C_S, groupId, userId, null, categoryIds, anonymous,
+			status, start, end);
 	}
 
 	@Override
@@ -219,9 +220,9 @@ public class MBMessageFinderImpl
 		long groupId, long userId, Date modifiedDate, long[] categoryIds,
 		int status, int start, int end) {
 
-		return _findByG_U_MD_C_A_S(
-			groupId, userId, modifiedDate, categoryIds, true, status, start,
-			end);
+		return _find(
+			FIND_BY_G_U_MD_C_A_S, groupId, userId, modifiedDate, categoryIds,
+			true, status, start, end);
 	}
 
 	@Override
@@ -229,9 +230,9 @@ public class MBMessageFinderImpl
 		long groupId, long userId, Date modifiedDate, long[] categoryIds,
 		boolean anonymous, int status, int start, int end) {
 
-		return _findByG_U_MD_C_A_S(
-			groupId, userId, modifiedDate, categoryIds, anonymous, status,
-			start, end);
+		return _find(
+			FIND_BY_G_U_MD_C_A_S, groupId, userId, modifiedDate, categoryIds,
+			anonymous, status, start, end);
 	}
 
 	@Override
@@ -322,57 +323,20 @@ public class MBMessageFinderImpl
 		}
 	}
 
-	private int _countByG_U_C_S(
-		long groupId, long userId, long[] categoryIds, int status) {
+	private int _count(
+		String id, long groupId, long userId, Date modifiedDate,
+		long[] categoryIds, boolean anonymous, int status) {
 
 		Session session = null;
 
 		try {
 			session = openSession();
 
-			String sql = _customSQL.get(getClass(), COUNT_BY_G_U_C_S);
-
-			if (userId <= 0) {
-				sql = StringUtil.removeSubstring(sql, _USER_ID_SQL);
-			}
-
-			if (ArrayUtil.isEmpty(categoryIds)) {
-				sql = StringUtil.removeSubstring(
-					sql, "(currentMessage.categoryId = ?) AND");
-			}
-			else {
-				String mergedCategoryIds = StringUtil.merge(
-					categoryIds, " OR currentMessage.categoryId = ");
-
-				sql = StringUtil.replace(
-					sql, "currentMessage.categoryId = ?",
-					"currentMessage.categoryId = " + mergedCategoryIds);
-			}
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.status = ?)");
-			}
-
-			sql = InlineSQLHelperUtil.replacePermissionCheck(
-				sql, MBMessage.class.getName(), "currentMessage.rootMessageId",
-				groupId);
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
+			SQLQuery sqlQuery = _createSQLQuery(
+				session, id, groupId, userId, modifiedDate, categoryIds,
+				anonymous, status);
 
 			sqlQuery.addScalar(COUNT_COLUMN_NAME, Type.LONG);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			queryPos.add(groupId);
-
-			if (userId > 0) {
-				queryPos.add(userId);
-			}
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				queryPos.add(status);
-			}
 
 			Iterator<Long> iterator = sqlQuery.iterate();
 
@@ -394,334 +358,80 @@ public class MBMessageFinderImpl
 		}
 	}
 
-	private int _countByG_U_C_A_S(
-		long groupId, long userId, long[] categoryIds, boolean anonymous,
-		int status) {
+	private SQLQuery _createSQLQuery(
+		Session session, String id, long groupId, long userId,
+		Date modifiedDate, long[] categoryIds, boolean anonymous, int status) {
 
-		Session session = null;
+		String sql = _customSQL.get(getClass(), id);
 
-		try {
-			session = openSession();
+		if (userId <= 0) {
+			sql = StringUtil.removeSubstring(sql, _USER_ID_SQL);
+		}
 
-			String sql = _customSQL.get(getClass(), COUNT_BY_G_U_C_A_S);
+		if (ArrayUtil.isEmpty(categoryIds)) {
+			sql = StringUtil.removeSubstring(
+				sql, "(currentMessage.categoryId = ?) AND");
+		}
+		else {
+			String mergedCategoryIds = StringUtil.merge(
+				categoryIds, " OR currentMessage.categoryId = ");
 
-			if (ArrayUtil.isEmpty(categoryIds)) {
-				sql = StringUtil.removeSubstring(
-					sql, "(currentMessage.categoryId = ?) AND");
-			}
-			else {
-				String mergedCategoryIds = StringUtil.merge(
-					categoryIds, " OR currentMessage.categoryId = ");
+			sql = StringUtil.replace(
+				sql, "currentMessage.categoryId = ?",
+				"currentMessage.categoryId = " + mergedCategoryIds);
+		}
 
-				sql = StringUtil.replace(
-					sql, "currentMessage.categoryId = ?",
-					"currentMessage.categoryId = " + mergedCategoryIds);
-			}
+		if (status != WorkflowConstants.STATUS_ANY) {
+			sql = _customSQL.appendCriteria(
+				sql, "AND (currentMessage.status = ?)");
+		}
 
-			if (status != WorkflowConstants.STATUS_ANY) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.status = ?)");
-			}
+		if (!anonymous) {
+			sql = _customSQL.appendCriteria(
+				sql, "AND (currentMessage.anonymous = [$FALSE$])");
+		}
 
-			sql = InlineSQLHelperUtil.replacePermissionCheck(
-				sql, MBMessage.class.getName(), "currentMessage.rootMessageId",
-				groupId);
+		sql = InlineSQLHelperUtil.replacePermissionCheck(
+			sql, MBMessage.class.getName(), "currentMessage.rootMessageId",
+			groupId);
 
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
+		SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
 
-			sqlQuery.addScalar(COUNT_COLUMN_NAME, Type.LONG);
+		QueryPos queryPos = QueryPos.getInstance(sqlQuery);
 
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
+		queryPos.add(groupId);
 
-			queryPos.add(groupId);
+		if (userId > 0) {
 			queryPos.add(userId);
-			queryPos.add(anonymous);
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				queryPos.add(status);
-			}
-
-			Iterator<Long> iterator = sqlQuery.iterate();
-
-			if (iterator.hasNext()) {
-				Long count = iterator.next();
-
-				if (count != null) {
-					return count.intValue();
-				}
-			}
-
-			return 0;
 		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
 
-	private int _countByG_U_MD_C_A_S(
-		long groupId, long userId, Date modifiedDate, long[] categoryIds,
-		boolean anonymous, int status) {
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			String sql = _customSQL.get(getClass(), COUNT_BY_G_U_MD_C_A_S);
-
-			if (userId <= 0) {
-				sql = StringUtil.removeSubstring(sql, _USER_ID_SQL);
-			}
-
-			if (ArrayUtil.isEmpty(categoryIds)) {
-				sql = StringUtil.removeSubstring(
-					sql, "(currentMessage.categoryId = ?) AND");
-			}
-			else {
-				String mergedCategoryIds = StringUtil.merge(
-					categoryIds, " OR currentMessage.categoryId = ");
-
-				sql = StringUtil.replace(
-					sql, "currentMessage.categoryId = ?",
-					"currentMessage.categoryId = " + mergedCategoryIds);
-			}
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.status = ?)");
-			}
-
-			if (!anonymous) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.anonymous = [$FALSE$])");
-			}
-
-			sql = InlineSQLHelperUtil.replacePermissionCheck(
-				sql, MBMessage.class.getName(), "currentMessage.rootMessageId",
-				groupId);
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
-
-			sqlQuery.addScalar(COUNT_COLUMN_NAME, Type.LONG);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			queryPos.add(groupId);
-
-			if (userId > 0) {
-				queryPos.add(userId);
-			}
+		if (id.equals(COUNT_BY_G_U_MD_C_A_S) ||
+			id.equals(FIND_BY_G_U_MD_C_A_S)) {
 
 			queryPos.add(modifiedDate);
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				queryPos.add(status);
-			}
-
-			Iterator<Long> iterator = sqlQuery.iterate();
-
-			if (iterator.hasNext()) {
-				Long count = iterator.next();
-
-				if (count != null) {
-					return count.intValue();
-				}
-			}
-
-			return 0;
 		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
+
+		if (status != WorkflowConstants.STATUS_ANY) {
+			queryPos.add(status);
 		}
-		finally {
-			closeSession(session);
-		}
+
+		return sqlQuery;
 	}
 
-	private List<Long> _findByG_U_C_S(
-		long groupId, long userId, long[] categoryIds, int status, int start,
-		int end) {
+	private List<Long> _find(
+		String id, long groupId, long userId, Date modifiedDate,
+		long[] categoryIds, boolean anonymous, int status, int start, int end) {
 
 		Session session = null;
 
 		try {
 			session = openSession();
 
-			String sql = _customSQL.get(getClass(), FIND_BY_G_U_C_S);
-
-			if (userId <= 0) {
-				sql = StringUtil.removeSubstring(sql, _USER_ID_SQL);
-			}
-
-			if (ArrayUtil.isEmpty(categoryIds)) {
-				sql = StringUtil.removeSubstring(
-					sql, "(currentMessage.categoryId = ?) AND");
-			}
-			else {
-				String mergedCategoryIds = StringUtil.merge(
-					categoryIds, " OR currentMessage.categoryId = ");
-
-				sql = StringUtil.replace(
-					sql, "currentMessage.categoryId = ?",
-					"currentMessage.categoryId = " + mergedCategoryIds);
-			}
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.status = ?)");
-			}
-
-			sql = InlineSQLHelperUtil.replacePermissionCheck(
-				sql, MBMessage.class.getName(), "currentMessage.rootMessageId",
-				groupId);
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
+			SQLQuery sqlQuery = _createSQLQuery(
+				session, id, groupId, userId, modifiedDate, categoryIds,
+				anonymous, status);
 
 			sqlQuery.addScalar("threadId", Type.LONG);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			queryPos.add(groupId);
-
-			if (userId > 0) {
-				queryPos.add(userId);
-			}
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				queryPos.add(status);
-			}
-
-			return (List<Long>)QueryUtil.list(
-				sqlQuery, getDialect(), start, end);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	private List<Long> _findByG_U_C_A_S(
-		long groupId, long userId, long[] categoryIds, boolean anonymous,
-		int status, int start, int end) {
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			String sql = _customSQL.get(getClass(), FIND_BY_G_U_C_A_S);
-
-			if (ArrayUtil.isEmpty(categoryIds)) {
-				sql = StringUtil.removeSubstring(
-					sql, "(currentMessage.categoryId = ?) AND");
-			}
-			else {
-				String mergedCategoryIds = StringUtil.merge(
-					categoryIds, " OR currentMessage.categoryId = ");
-
-				sql = StringUtil.replace(
-					sql, "currentMessage.categoryId = ?",
-					"currentMessage.categoryId = " + mergedCategoryIds);
-			}
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.status = ?)");
-			}
-
-			sql = InlineSQLHelperUtil.replacePermissionCheck(
-				sql, MBMessage.class.getName(), "currentMessage.rootMessageId",
-				groupId);
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
-
-			sqlQuery.addScalar("threadId", Type.LONG);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			queryPos.add(groupId);
-			queryPos.add(userId);
-			queryPos.add(anonymous);
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				queryPos.add(status);
-			}
-
-			return (List<Long>)QueryUtil.list(
-				sqlQuery, getDialect(), start, end);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	private List<Long> _findByG_U_MD_C_A_S(
-		long groupId, long userId, Date modifiedDate, long[] categoryIds,
-		boolean anonymous, int status, int start, int end) {
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			String sql = _customSQL.get(getClass(), FIND_BY_G_U_MD_C_A_S);
-
-			if (userId <= 0) {
-				sql = StringUtil.removeSubstring(sql, _USER_ID_SQL);
-			}
-
-			if (ArrayUtil.isEmpty(categoryIds)) {
-				sql = StringUtil.removeSubstring(
-					sql, "(currentMessage.categoryId = ?) AND");
-			}
-			else {
-				String mergedCategoryIds = StringUtil.merge(
-					categoryIds, " OR currentMessage.categoryId = ");
-
-				sql = StringUtil.replace(
-					sql, "currentMessage.categoryId = ?",
-					"currentMessage.categoryId = " + mergedCategoryIds);
-			}
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.status = ?)");
-			}
-
-			if (!anonymous) {
-				sql = _customSQL.appendCriteria(
-					sql, "AND (currentMessage.anonymous = [$FALSE$])");
-			}
-
-			sql = InlineSQLHelperUtil.replacePermissionCheck(
-				sql, MBMessage.class.getName(), "currentMessage.rootMessageId",
-				groupId);
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
-
-			sqlQuery.addScalar("threadId", Type.LONG);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			queryPos.add(groupId);
-
-			if (userId > 0) {
-				queryPos.add(userId);
-			}
-
-			queryPos.add(modifiedDate);
-
-			if (status != WorkflowConstants.STATUS_ANY) {
-				queryPos.add(status);
-			}
 
 			return (List<Long>)QueryUtil.list(
 				sqlQuery, getDialect(), start, end);

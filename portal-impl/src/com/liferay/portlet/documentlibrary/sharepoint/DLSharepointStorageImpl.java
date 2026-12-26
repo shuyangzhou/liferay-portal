@@ -273,6 +273,8 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 
 		ServiceContext serviceContext = new ServiceContext();
 
+		serviceContext.setScopeGroupId(newGroupId);
+
 		if (fileEntry != null) {
 			File file = null;
 

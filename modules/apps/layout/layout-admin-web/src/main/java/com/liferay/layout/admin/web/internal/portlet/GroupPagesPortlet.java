@@ -170,8 +170,9 @@ public class GroupPagesPortlet extends MVCPortlet {
 
 			try {
 				List<LayoutPrototype> layoutPrototypes =
-					_layoutPrototypeLocalService.getLayoutPrototypes(
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+					_layoutPrototypeLocalService.search(
+						group.getCompanyId(), null, QueryUtil.ALL_POS,
+						QueryUtil.ALL_POS, null);
 
 				for (LayoutPrototype layoutPrototype : layoutPrototypes) {
 					LayoutPageTemplateEntry layoutPageTemplateEntry =

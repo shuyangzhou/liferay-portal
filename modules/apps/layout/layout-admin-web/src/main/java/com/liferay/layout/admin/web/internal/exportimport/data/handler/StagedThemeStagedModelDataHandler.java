@@ -94,15 +94,11 @@ public class StagedThemeStagedModelDataHandler
 
 		String classPK = referenceElement.attributeValue("class-pk");
 
-		List<Theme> themes = _themeLocalService.getThemes(
-			portletDataContext.getCompanyId());
+		Theme theme = _themeLocalService.fetchTheme(
+			portletDataContext.getCompanyId(), classPK);
 
-		for (Theme theme : themes) {
-			String themeId = theme.getThemeId();
-
-			if (themeId.equals(classPK)) {
-				return true;
-			}
+		if (theme != null) {
+			return true;
 		}
 
 		return false;

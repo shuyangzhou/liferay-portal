@@ -540,6 +540,21 @@ public class KBArticleServiceTest {
 	}
 
 	@Test
+	public void testGetPreviousAndNextKBArticles() throws Exception {
+		KBArticle kbArticle1 = _addKBArticle(new Date());
+		KBArticle kbArticle2 = _addKBArticle(new Date());
+		KBArticle kbArticle3 = _addKBArticle(new Date());
+
+		KBArticle draftKBArticle = _updateKBArticle(
+			kbArticle2, WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		Assert.assertArrayEquals(
+			new KBArticle[] {kbArticle1, draftKBArticle, kbArticle3},
+			_kbArticleService.getPreviousAndNextKBArticles(
+				draftKBArticle.getKbArticleId()));
+	}
+
+	@Test
 	@TestInfo("LPD-111631")
 	public void testSubscribeGroupKBArticles() throws Exception {
 		_testSubscribeGroupKBArticles(KBPortletKeys.KNOWLEDGE_BASE_ADMIN);

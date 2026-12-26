@@ -7,26 +7,34 @@ package com.liferay.portal.language.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.language.override.service.PLOEntryLocalService;
 import com.liferay.portal.language.rest.client.dto.v1_0.Message;
 import com.liferay.portal.language.rest.client.pagination.Page;
 import com.liferay.portal.test.rule.Inject;
+import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.portal.vulcan.batch.engine.VulcanBatchEngineTaskItemDelegate;
+import com.liferay.portal.vulcan.pagination.Pagination;
 
 import java.io.File;
+import java.io.Serializable;
 
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Properties;
 
 import org.junit.After;
 import org.junit.Assert;
+import org.junit.ClassRule;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -35,6 +43,12 @@ import org.junit.runner.RunWith;
  */
 @RunWith(Arquillian.class)
 public class MessageResourceTest extends BaseMessageResourceTestCase {
+
+	@ClassRule
+	@Rule
+	public static final PermissionCheckerMethodTestRule
+		permissionCheckerMethodTestRule =
+			PermissionCheckerMethodTestRule.INSTANCE;
 
 	@After
 	@Override
@@ -189,12 +203,38 @@ public class MessageResourceTest extends BaseMessageResourceTestCase {
 		Assert.assertEquals(message1, message2);
 	}
 
+	@Test
+	public void testRead() throws Exception {
+		long totalCount = _getTotalCount();
+
+		Message message = _createMessage();
+
+		_ploEntryLocalService.addOrUpdatePLOEntry(
+			null, testCompany.getCompanyId(), TestPropsValues.getUserId(),
+			message.getKey(), message.getLanguageId(), message.getValue());
+
+		_messages.add(message);
+
+		Assert.assertEquals(totalCount + 1, _getTotalCount());
+	}
+
 	private Message _createMessage() throws Exception {
 		Message message = randomMessage();
 
 		message.setLanguageId("en_US");
 
 		return message;
+	}
+
+	private long _getTotalCount() throws Exception {
+		com.liferay.portal.vulcan.pagination.Page<?> page =
+			_vulcanBatchEngineTaskItemDelegate.read(
+				null, Pagination.of(1, 1), null,
+				Collections.<String, Serializable>singletonMap(
+					"languageId", "en_US"),
+				null);
+
+		return page.getTotalCount();
 	}
 
 	private void _postMessage(Message message) throws Exception {
@@ -207,5 +247,12 @@ public class MessageResourceTest extends BaseMessageResourceTestCase {
 
 	@Inject
 	private PLOEntryLocalService _ploEntryLocalService;
+
+	@Inject(
+		filter = "component.name=com.liferay.portal.language.rest.internal.resource.v1_0.MessageResourceImpl",
+		type = Inject.NoType.class
+	)
+	private VulcanBatchEngineTaskItemDelegate<?>
+		_vulcanBatchEngineTaskItemDelegate;
 
 }

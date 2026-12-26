@@ -479,8 +479,6 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 				curStartValues, 0, cur - SearchContainer.DEFAULT_CUR + 1);
 		}
 		else {
-			cur = SearchContainer.DEFAULT_CUR;
-
 			curStartValues = new int[] {0};
 		}
 
@@ -510,9 +508,16 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 				}
 
 				if (kbArticles.size() == delta) {
-					curStartValue = start + i;
+					if (curStartValues.length == cur) {
+						curStartValue = start + i;
 
-					break;
+						break;
+					}
+
+					curStartValues = ArrayUtil.append(
+						curStartValues, start + i);
+
+					kbArticles.clear();
 				}
 
 				kbArticles.add(curKBArticle);
@@ -523,7 +528,7 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 			end = start + _INTERVAL;
 		}
 
-		int total = ((cur - 1) * delta) + kbArticles.size();
+		int total = ((curStartValues.length - 1) * delta) + kbArticles.size();
 
 		if (curStartValue > 0) {
 			curStartValues = ArrayUtil.append(curStartValues, curStartValue);
@@ -779,7 +784,7 @@ public class KBArticleServiceImpl extends KBArticleServiceBaseImpl {
 			new KBArticleSiblingNavigationHelper(kbArticlePersistence);
 
 		return kbArticleSiblingNavigationHelper.getPreviousAndNextKBArticles(
-			kbArticleId);
+			kbArticle);
 	}
 
 	@Override

@@ -21,10 +21,6 @@ public class JavaScriptMenuItem extends MenuItem implements JavaScriptUIItem {
 		return _data;
 	}
 
-	public String getJavaScript() {
-		return _javaScript;
-	}
-
 	@Override
 	public String getOnClick() {
 		return _onClick;
@@ -34,17 +30,12 @@ public class JavaScriptMenuItem extends MenuItem implements JavaScriptUIItem {
 		_data = data;
 	}
 
-	public void setJavaScript(String javaScript) {
-		_javaScript = javaScript;
-	}
-
 	@Override
 	public void setOnClick(String onClick) {
 		_onClick = onClick;
 	}
 
 	private Map<String, Object> _data;
-	private String _javaScript;
 	private String _onClick;
 
 }

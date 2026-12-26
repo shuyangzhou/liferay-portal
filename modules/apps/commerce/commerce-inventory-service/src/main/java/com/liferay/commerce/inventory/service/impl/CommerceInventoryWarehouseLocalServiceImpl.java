@@ -697,7 +697,9 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 	private void _validateNameMap(Map<Locale, String> nameMap)
 		throws PortalException {
 
-		if ((nameMap == null) || nameMap.isEmpty()) {
+		if ((nameMap == null) ||
+			Validator.isNull(nameMap.get(LocaleUtil.getSiteDefault()))) {
+
 			throw new CommerceInventoryWarehouseNameException();
 		}
 	}

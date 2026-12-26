@@ -97,16 +97,6 @@ public class ServletResponseUtil {
 	public static void sendFile(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, String fileName,
-			byte[] bytes)
-		throws IOException {
-
-		sendFile(
-			httpServletRequest, httpServletResponse, fileName, bytes, null);
-	}
-
-	public static void sendFile(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, String fileName,
 			byte[] bytes, String contentType)
 		throws IOException {
 
@@ -126,17 +116,6 @@ public class ServletResponseUtil {
 			contentDispositionType);
 
 		write(httpServletResponse, bytes);
-	}
-
-	public static void sendFile(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, String fileName,
-			InputStream inputStream)
-		throws IOException {
-
-		sendFile(
-			httpServletRequest, httpServletResponse, fileName, inputStream,
-			null);
 	}
 
 	public static void sendFile(

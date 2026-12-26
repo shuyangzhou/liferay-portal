@@ -69,10 +69,13 @@ public abstract class BaseBatchEngineTaskItemDelegate<T>
 		return null;
 	}
 
-	protected abstract Page<T> doRead(
+	protected Page<T> doRead(
 			Filter filter, Pagination pagination, Sort[] sorts,
 			Map<String, Serializable> parameters, String search)
-		throws Exception;
+		throws Exception {
+
+		return null;
+	}
 
 	protected Page<T> search(
 			DTOConverter<?, T> dtoConverter, String entryClassName,

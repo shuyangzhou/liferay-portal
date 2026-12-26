@@ -9,6 +9,7 @@ import com.liferay.akismet.client.AkismetClient;
 import com.liferay.message.boards.constants.MBPortletKeys;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.service.MBMessageLocalService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -22,6 +23,7 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -29,6 +31,8 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+
+import java.io.Serializable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -137,7 +141,12 @@ public class AkismetEditMessageMVCActionCommand extends BaseMVCActionCommand {
 			MBMessage message = _mbMessageLocalService.updateStatus(
 				themeDisplay.getUserId(), messageId,
 				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				new HashMap<>());
+				HashMapBuilder.<String, Serializable>put(
+					WorkflowConstants.CONTEXT_URL,
+					StringBundler.concat(
+						themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+						"/message_boards/find_message?messageId=", messageId)
+				).build());
 
 			_akismetClient.submitHam(message);
 		}

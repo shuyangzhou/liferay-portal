@@ -5,7 +5,6 @@
 
 package com.liferay.knowledge.base.web.internal.search;
 
-import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -23,7 +22,8 @@ public class KBObjectsSearch extends SearchContainer<Object> {
 	public static final String EMPTY_RESULTS_MESSAGE = "no-articles-were-found";
 
 	public KBObjectsSearch(
-		PortletRequest portletRequest, PortletURL iteratorURL) {
+		PortletRequest portletRequest, String portletName,
+		PortletURL iteratorURL) {
 
 		super(
 			portletRequest, null, null, DEFAULT_CUR_PARAM, DEFAULT_DELTA,
@@ -32,12 +32,12 @@ public class KBObjectsSearch extends SearchContainer<Object> {
 		try {
 			setOrderByCol(
 				SearchOrderByUtil.getOrderByCol(
-					portletRequest, KBPortletKeys.KNOWLEDGE_BASE_ADMIN,
-					"kb-articles-order-by-col", "priority"));
+					portletRequest, portletName, "kb-articles-order-by-col",
+					"priority"));
 			setOrderByType(
 				SearchOrderByUtil.getOrderByType(
-					portletRequest, KBPortletKeys.KNOWLEDGE_BASE_ADMIN,
-					"kb-articles-order-by-type", "asc"));
+					portletRequest, portletName, "kb-articles-order-by-type",
+					"asc"));
 		}
 		catch (Exception exception) {
 			_log.error(

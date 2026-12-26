@@ -68,10 +68,7 @@ public class GetAttachmentsMVCResourceCommand extends BaseMVCResourceCommand {
 					message, message.getAttachmentsFileEntries(),
 					resourceRequest, resourceResponse)
 			).put(
-				"deleted",
-				_getAttachmentsJSONArray(
-					message, message.getDeletedAttachmentsFileEntries(),
-					resourceRequest, resourceResponse)
+				"deletedCount", message.getDeletedAttachmentsFileEntriesCount()
 			));
 	}
 

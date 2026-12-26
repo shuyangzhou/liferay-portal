@@ -34,35 +34,14 @@ public class ServletContextClassLoaderPool {
 		return null;
 	}
 
-	public static String getServletContextName(ClassLoader classLoader) {
-		if (classLoader != null) {
-			String servletContextName = _servletContextNames.get(classLoader);
-
-			if (servletContextName != null) {
-				return servletContextName;
-			}
-		}
-
-		if (_SERVLET_CONTEXT_CLASS_LOADER_POOL_FALLBACK) {
-			return ClassLoaderPool.getContextName(classLoader);
-		}
-
-		return null;
-	}
-
 	public static void register(
 		String servletContextName, ClassLoader classLoader) {
 
 		_classLoaders.put(servletContextName, classLoader);
-		_servletContextNames.put(classLoader, servletContextName);
 	}
 
 	public static void unregister(String servletContextName) {
-		ClassLoader classLoader = _classLoaders.remove(servletContextName);
-
-		if (classLoader != null) {
-			_servletContextNames.remove(classLoader);
-		}
+		_classLoaders.remove(servletContextName);
 	}
 
 	private static final boolean _SERVLET_CONTEXT_CLASS_LOADER_POOL_FALLBACK =
@@ -71,8 +50,6 @@ public class ServletContextClassLoaderPool {
 				PropsKeys.SERVLET_CONTEXT_CLASS_LOADER_POOL_FALLBACK));
 
 	private static final Map<String, ClassLoader> _classLoaders =
-		new ConcurrentHashMap<>();
-	private static final Map<ClassLoader, String> _servletContextNames =
 		new ConcurrentHashMap<>();
 
 }

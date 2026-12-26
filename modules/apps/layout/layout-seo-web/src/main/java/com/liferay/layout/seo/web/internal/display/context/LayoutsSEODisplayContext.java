@@ -50,7 +50,6 @@ import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -509,7 +508,7 @@ public class LayoutsSEODisplayContext {
 		}
 
 		if (_getSelPlid() != LayoutConstants.DEFAULT_PLID) {
-			_selLayout = LayoutLocalServiceUtil.fetchLayout(_getSelPlid());
+			_selLayout = _layoutLocalService.fetchLayout(_getSelPlid());
 		}
 
 		return _selLayout;
@@ -700,7 +699,7 @@ public class LayoutsSEODisplayContext {
 			return _layoutPageTemplateEntry;
 		}
 
-		Layout layout = _layoutLocalService.fetchLayout(_getSelPlid());
+		Layout layout = getSelLayout();
 
 		if (layout.isDraftLayout()) {
 			_layoutPageTemplateEntry =

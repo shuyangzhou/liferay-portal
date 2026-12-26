@@ -43,30 +43,12 @@ public class TreeNode<T extends Comparable<T>> {
 		return _childNodes;
 	}
 
-	public List<T> getChildValues() {
-		List<T> values = new ArrayList<>(_childNodes.size());
-
-		for (TreeNode<T> childNode : _childNodes) {
-			values.add(childNode.getValue());
-		}
-
-		return values;
-	}
-
 	public TreeNode<T> getParentNode() {
 		return _parentNode;
 	}
 
 	public T getValue() {
 		return _value;
-	}
-
-	public boolean isRootNode() {
-		if (_parentNode == null) {
-			return true;
-		}
-
-		return false;
 	}
 
 	private final List<TreeNode<T>> _childNodes;

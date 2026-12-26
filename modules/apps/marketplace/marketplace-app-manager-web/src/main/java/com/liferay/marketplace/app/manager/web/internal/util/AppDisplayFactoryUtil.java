@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -101,12 +100,6 @@ public class AppDisplayFactoryUtil {
 			appDisplay.addBundle(bundle);
 		}
 
-		List<Bundle> appDisplayBundles = appDisplay.getBundles();
-
-		if (appDisplayBundles.isEmpty()) {
-			return null;
-		}
-
 		return appDisplay;
 	}
 
@@ -139,13 +132,9 @@ public class AppDisplayFactoryUtil {
 		List<Module> modules = moduleLocalService.getModules(app.getAppId());
 
 		for (Module module : modules) {
-			Bundle bundle = bundlesMap.getBundle(module);
-
-			if (bundle == null) {
-				continue;
+			for (Bundle bundle : bundlesMap.getBundles(module)) {
+				appDisplay.addBundle(bundle);
 			}
-
-			appDisplay.addBundle(bundle);
 		}
 
 		return appDisplay;
@@ -182,7 +171,7 @@ public class AppDisplayFactoryUtil {
 		}
 
 		for (Bundle bundle : removeBundles) {
-			bundlesMap.removeBundle(bundle);
+			bundlesMap.removeBundles(bundle);
 		}
 
 		return appDisplays;
@@ -193,7 +182,11 @@ public class AppDisplayFactoryUtil {
 
 		Map<String, AppDisplay> appDisplaysMap = new HashMap<>();
 
-		Collection<Bundle> bundles = bundlesMap.values();
+		List<Bundle> bundles = new ArrayList<>();
+
+		for (List<Bundle> curBundles : bundlesMap.values()) {
+			bundles.addAll(curBundles);
+		}
 
 		for (Bundle bundle : bundles) {
 			Dictionary<String, String> headers = bundle.getHeaders(

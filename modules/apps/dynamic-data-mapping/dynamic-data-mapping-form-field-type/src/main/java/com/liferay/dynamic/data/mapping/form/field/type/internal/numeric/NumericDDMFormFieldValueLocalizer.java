@@ -5,21 +5,19 @@
 
 package com.liferay.dynamic.data.mapping.form.field.type.internal.numeric;
 
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueEditingAware;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueLocalizer;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
-import com.liferay.dynamic.data.mapping.util.NumberUtil;
+import com.liferay.dynamic.data.mapping.form.field.type.internal.util.NumericDDMFormFieldValueUtil;
 import com.liferay.dynamic.data.mapping.util.NumericDDMFormFieldUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
+
+import java.math.BigDecimal;
 
 import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.text.ParseException;
 
 import java.util.Locale;
@@ -34,57 +32,41 @@ import org.osgi.service.component.annotations.Component;
 	service = DDMFormFieldValueLocalizer.class
 )
 public class NumericDDMFormFieldValueLocalizer
-	implements DDMFormFieldValueEditingAware, DDMFormFieldValueLocalizer {
-
-	@Override
-	public boolean isEditingFieldValue() {
-		return _editingFieldValue;
-	}
+	implements DDMFormFieldValueLocalizer {
 
 	@Override
 	public String localize(String value, Locale locale) {
-		try {
-			DecimalFormat defaultDecimalFormat =
-				NumericDDMFormFieldUtil.getDecimalFormat(LocaleUtil.US);
+		return localize(value, locale, false);
+	}
 
+	@Override
+	public String localize(
+		String value, Locale locale, boolean editingFieldValue) {
+
+		if (Validator.isDigit(value)) {
+			return value;
+		}
+
+		try {
 			DecimalFormat decimalFormat =
 				NumericDDMFormFieldUtil.getDecimalFormat(locale);
 
-			Number number = null;
+			Number number = decimalFormat.parse(
+				NumericDDMFormFieldUtil.getFormattedValue(locale, value));
 
-			if (value.contains(StringPool.PERIOD)) {
-				number = GetterUtil.getNumber(
-					defaultDecimalFormat.parse(value));
+			if (NumericDDMFormFieldValueUtil.hasLargeExponent(number)) {
+				return value;
 			}
-			else {
-				number = GetterUtil.getNumber(decimalFormat.parse(value));
+
+			if (number instanceof BigDecimal bigDecimal) {
+				decimalFormat.setMinimumFractionDigits(bigDecimal.scale());
 			}
 
 			String formattedNumber = decimalFormat.format(number);
 
-			if (value.equals(formattedNumber)) {
-				return formattedNumber;
-			}
-
-			number = defaultDecimalFormat.parse(value);
-
-			formattedNumber = decimalFormat.format(number);
-
-			if (isEditingFieldValue() && _endsWithDecimalSeparator(value)) {
+			if (editingFieldValue && _endsWithDecimalSeparator(value)) {
 				return formattedNumber.concat(
 					String.valueOf(value.charAt(value.length() - 1)));
-			}
-			else if (!NumberUtil.hasDecimalSeparator(formattedNumber) &&
-					 NumberUtil.hasDecimalSeparator(value) &&
-					 !_endsWithDecimalSeparator(value)) {
-
-				DecimalFormatSymbols decimalFormatSymbols =
-					decimalFormat.getDecimalFormatSymbols();
-
-				return StringBundler.concat(
-					formattedNumber, decimalFormatSymbols.getDecimalSeparator(),
-					value.substring(
-						NumberUtil.getDecimalSeparatorIndex(value) + 1));
 			}
 
 			return formattedNumber;
@@ -100,11 +82,6 @@ public class NumericDDMFormFieldValueLocalizer
 		return value;
 	}
 
-	@Override
-	public void setEditingFieldValue(boolean editingFieldValue) {
-		_editingFieldValue = editingFieldValue;
-	}
-
 	private final boolean _endsWithDecimalSeparator(String value) {
 		if (StringUtil.endsWith(value, StringPool.COMMA) ||
 			StringUtil.endsWith(value, StringPool.PERIOD)) {
@@ -117,7 +94,5 @@ public class NumericDDMFormFieldValueLocalizer
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		NumericDDMFormFieldValueLocalizer.class);
-
-	private boolean _editingFieldValue;
 
 }

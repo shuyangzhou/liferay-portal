@@ -148,30 +148,6 @@ public class TextFormatter {
 		return s;
 	}
 
-	public static String formatName(String name) {
-		if (Validator.isNull(name)) {
-			return name;
-		}
-
-		String lowerCaseName = StringUtil.trim(StringUtil.toLowerCase(name));
-
-		char[] chars = lowerCaseName.toCharArray();
-
-		if (chars.length > 0) {
-			chars[0] = Character.toUpperCase(chars[0]);
-		}
-
-		for (int i = 0; i < chars.length; i++) {
-			if (chars[i] != ' ') {
-				continue;
-			}
-
-			chars[i + 1] = Character.toUpperCase(chars[i + 1]);
-		}
-
-		return new String(chars);
-	}
-
 	public static String formatPlural(String s) {
 		if (Validator.isNull(s)) {
 			return s;

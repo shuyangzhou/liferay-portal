@@ -7,20 +7,25 @@ package com.liferay.dynamic.data.mapping.internal.info.item.provider;
 
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
+import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
+import com.liferay.dynamic.data.mapping.model.UnlocalizedValue;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.dynamic.data.mapping.storage.constants.FieldConstants;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -57,6 +62,8 @@ public class DDMFormValuesInfoFieldValuesProviderImplTest {
 
 		Assert.assertTrue(
 			infoFieldValues.toString(), infoFieldValues.isEmpty());
+
+		_testGetInfoFieldValuesWithNumbers();
 	}
 
 	private DDMFormFieldValue _getDDMFormFieldValue(
@@ -101,6 +108,53 @@ public class DDMFormValuesInfoFieldValuesProviderImplTest {
 		);
 
 		return ddmFormValues;
+	}
+
+	private void _testGetInfoFieldValuesWithNumber(
+		String expectedValue, Locale locale, Value value) {
+
+		DDMFormField ddmFormField = new DDMFormField(
+			RandomTestUtil.randomString(), DDMFormFieldType.NUMERIC);
+
+		ddmFormField.setDataType(FieldConstants.DOUBLE);
+
+		List<InfoFieldValue<InfoLocalizedValue<Object>>> infoFieldValues =
+			_ddmFormValuesInfoFieldValuesProviderImpl.getInfoFieldValues(
+				_groupedModel,
+				_getDDMFormValues(
+					_getDDMFormFieldValue(
+						ddmFormField, DDMFormFieldType.NUMERIC, value)));
+
+		InfoFieldValue<InfoLocalizedValue<Object>> infoFieldValue =
+			infoFieldValues.get(0);
+
+		InfoLocalizedValue<Object> infoLocalizedValue =
+			infoFieldValue.getValue();
+
+		Assert.assertEquals(expectedValue, infoLocalizedValue.getValue(locale));
+	}
+
+	private void _testGetInfoFieldValuesWithNumbers() {
+		Locale siteDefaultLocale = LocaleThreadLocal.getSiteDefaultLocale();
+
+		try {
+			LocaleThreadLocal.setSiteDefaultLocale(LocaleUtil.GERMANY);
+
+			_testGetInfoFieldValuesWithNumber(
+				"1,5", LocaleUtil.ROOT, new UnlocalizedValue("1,5"));
+			_testGetInfoFieldValuesWithNumber(
+				"1,5", LocaleUtil.ROOT, new UnlocalizedValue("1.5"));
+
+			Value value = new LocalizedValue(LocaleUtil.US);
+
+			value.addString(LocaleUtil.US, "1234.56789");
+
+			_testGetInfoFieldValuesWithNumber(
+				"1,234.56789", LocaleUtil.US, value);
+		}
+		finally {
+			LocaleThreadLocal.setSiteDefaultLocale(siteDefaultLocale);
+		}
 	}
 
 	private final DDMFormValuesInfoFieldValuesProviderImpl

@@ -722,9 +722,16 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 		long previousPreviewFileEntryId =
 			layoutPageTemplateEntry.getPreviewFileEntryId();
 
-		if ((previewFileEntryId == 0) && (previousPreviewFileEntryId > 0)) {
-			_portletFileRepository.deletePortletFileEntry(
-				previousPreviewFileEntryId);
+		if ((previousPreviewFileEntryId > 0) &&
+			(previousPreviewFileEntryId != previewFileEntryId)) {
+
+			FileEntry previousPreviewFileEntry =
+				_dlAppLocalService.fetchFileEntry(previousPreviewFileEntryId);
+
+			if (previousPreviewFileEntry != null) {
+				_portletFileRepository.deletePortletFileEntry(
+					previousPreviewFileEntryId);
+			}
 		}
 
 		layoutPageTemplateEntry.setModifiedDate(new Date());

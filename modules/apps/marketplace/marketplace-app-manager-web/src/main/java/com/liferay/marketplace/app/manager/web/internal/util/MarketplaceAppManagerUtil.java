@@ -28,39 +28,11 @@ import java.util.Dictionary;
 import java.util.List;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.Constants;
 
 /**
  * @author Ryan Park
  */
 public class MarketplaceAppManagerUtil {
-
-	public static void addPortletBreadcrumbEntry(
-		AppDisplay appDisplay, Bundle bundle,
-		HttpServletRequest httpServletRequest, RenderResponse renderResponse) {
-
-		PortalUtil.addPortletBreadcrumbEntry(
-			httpServletRequest,
-			LanguageUtil.get(httpServletRequest, "app-manager"),
-			PortletURLBuilder.createRenderURL(
-				renderResponse
-			).setMVCPath(
-				"/view.jsp"
-			).buildString());
-
-		PortalUtil.addPortletBreadcrumbEntry(
-			httpServletRequest, appDisplay.getDisplayTitle(),
-			appDisplay.getDisplayURL(renderResponse));
-
-		Dictionary<String, String> headers = bundle.getHeaders(
-			StringPool.BLANK);
-
-		String bundleName = GetterUtil.getString(
-			headers.get(Constants.BUNDLE_NAME));
-
-		PortalUtil.addPortletBreadcrumbEntry(
-			httpServletRequest, bundleName, null);
-	}
 
 	public static void addPortletBreadcrumbEntry(
 		AppDisplay appDisplay, HttpServletRequest httpServletRequest,
@@ -77,6 +49,27 @@ public class MarketplaceAppManagerUtil {
 
 		PortalUtil.addPortletBreadcrumbEntry(
 			httpServletRequest, appDisplay.getDisplayTitle(), null);
+	}
+
+	public static void addPortletBreadcrumbEntry(
+		AppDisplay appDisplay, String bundleName,
+		HttpServletRequest httpServletRequest, RenderResponse renderResponse) {
+
+		PortalUtil.addPortletBreadcrumbEntry(
+			httpServletRequest,
+			LanguageUtil.get(httpServletRequest, "app-manager"),
+			PortletURLBuilder.createRenderURL(
+				renderResponse
+			).setMVCPath(
+				"/view.jsp"
+			).buildString());
+
+		PortalUtil.addPortletBreadcrumbEntry(
+			httpServletRequest, appDisplay.getDisplayTitle(),
+			appDisplay.getDisplayURL(renderResponse));
+
+		PortalUtil.addPortletBreadcrumbEntry(
+			httpServletRequest, bundleName, null);
 	}
 
 	public static String[] getCategories(List<App> apps, List<Bundle> bundles) {

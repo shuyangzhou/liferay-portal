@@ -278,6 +278,14 @@ public class CommercePriceModifierLocalServiceImpl
 	public List<CommercePriceModifier> getQualifiedCommercePriceModifiers(
 		long commercePriceListId, long cpDefinitionId) {
 
+		List<CommercePriceModifier> commercePriceModifiers =
+			commercePriceModifierPersistence.findByCommercePriceListId(
+				commercePriceListId);
+
+		if (commercePriceModifiers.isEmpty()) {
+			return commercePriceModifiers;
+		}
+
 		return commercePriceModifierFinder.findByC_C_C_P(
 			commercePriceListId, cpDefinitionId,
 			_getAssetCategoryIds(cpDefinitionId),

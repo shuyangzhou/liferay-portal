@@ -20,10 +20,6 @@ public class CustomJspRegistryUtil {
 			servletContextName, fileName);
 	}
 
-	public static CustomJspRegistry getCustomJspRegistry() {
-		return _customJspRegistry;
-	}
-
 	public static String getDisplayName(String servletContextName) {
 		return _customJspRegistry.getDisplayName(servletContextName);
 	}

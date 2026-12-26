@@ -14,4 +14,10 @@ public interface DDMFormFieldValueLocalizer {
 
 	public String localize(String value, Locale locale);
 
+	public default String localize(
+		String value, Locale locale, boolean editingFieldValue) {
+
+		return localize(value, locale);
+	}
+
 }

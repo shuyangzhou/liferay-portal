@@ -310,6 +310,7 @@ public class LayoutUtilityPageEntryServiceTest {
 	@Test
 	public void testUpdateLayoutUtilityPageEntry() throws Exception {
 		_testUpdateLayoutUtilityPageEntry();
+		_testUpdateLayoutUtilityPageEntryWithPreviewFileEntry();
 		_testUpdateLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup();
 	}
 
@@ -755,6 +756,35 @@ public class LayoutUtilityPageEntryServiceTest {
 		Assert.assertEquals(
 			layoutUtilityPageEntry.getName(),
 			layout.getName(LocaleUtil.getSiteDefault()));
+	}
+
+	private void _testUpdateLayoutUtilityPageEntryWithPreviewFileEntry()
+		throws Exception {
+
+		FileEntry fileEntry1 = _addPreviewFileEntry(_group);
+
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+		_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
+			layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
+			fileEntry1.getFileEntryId(), _serviceContext);
+
+		FileEntry fileEntry2 = _addPreviewFileEntry(_group);
+
+		_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
+			layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
+			fileEntry2.getFileEntryId(), _serviceContext);
+
+		Assert.assertNull(
+			_portletFileRepository.fetchPortletFileEntryByExternalReferenceCode(
+				fileEntry1.getExternalReferenceCode(), _group.getGroupId()));
+		Assert.assertNotNull(
+			_portletFileRepository.fetchPortletFileEntryByExternalReferenceCode(
+				fileEntry2.getExternalReferenceCode(), _group.getGroupId()));
 	}
 
 	private void _testUpdateLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup()

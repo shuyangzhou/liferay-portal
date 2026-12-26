@@ -17,6 +17,8 @@ import com.liferay.portal.kernel.workflow.WorkflowHandler;
 
 import java.io.Serializable;
 
+import java.text.NumberFormat;
+
 import java.util.Locale;
 import java.util.Map;
 
@@ -36,6 +38,29 @@ public class CommerceTierPriceEntryWorkflowHandler
 	@Override
 	public String getClassName() {
 		return CommerceTierPriceEntry.class.getName();
+	}
+
+	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CommerceTierPriceEntry commerceTierPriceEntry =
+			_commerceTierPriceEntryLocalService.fetchCommerceTierPriceEntry(
+				classPK);
+
+		if (commerceTierPriceEntry == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		String title = _workflowHandler.getTitle(
+			commerceTierPriceEntry.getCommercePriceEntryId(), locale);
+
+		if (title == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		NumberFormat numberFormat = NumberFormat.getNumberInstance(locale);
+
+		return title + " - " +
+			numberFormat.format(commerceTierPriceEntry.getMinQuantity());
 	}
 
 	@Override
@@ -64,5 +89,10 @@ public class CommerceTierPriceEntryWorkflowHandler
 	@Reference
 	private CommerceTierPriceEntryLocalService
 		_commerceTierPriceEntryLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.commerce.price.list.model.CommercePriceEntry)"
+	)
+	private WorkflowHandler<?> _workflowHandler;
 
 }

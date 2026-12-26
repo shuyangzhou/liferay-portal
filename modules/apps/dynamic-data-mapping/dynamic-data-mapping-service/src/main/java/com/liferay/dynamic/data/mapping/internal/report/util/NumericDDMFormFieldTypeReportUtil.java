@@ -12,6 +12,7 @@ import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordVersionLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.dynamic.data.mapping.util.NumericDDMFormFieldUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -24,7 +25,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import java.math.BigDecimal;
 
 import java.text.DecimalFormat;
-import java.text.NumberFormat;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -84,12 +84,11 @@ public class NumericDDMFormFieldTypeReportUtil {
 			}
 
 			DecimalFormat decimalFormat =
-				(DecimalFormat)NumberFormat.getNumberInstance(defaultLocale);
+				NumericDDMFormFieldUtil.getDecimalFormat(defaultLocale);
 
-			decimalFormat.setParseBigDecimal(true);
-
-			return new BigDecimal(
-				String.valueOf(decimalFormat.parse(valueString)));
+			return (BigDecimal)decimalFormat.parse(
+				NumericDDMFormFieldUtil.getFormattedValue(
+					defaultLocale, valueString));
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {

@@ -25,10 +25,6 @@ public class TimeZoneThreadLocal {
 		return _themeDisplayTimeZone.get();
 	}
 
-	public static void removeDefaultTimeZone() {
-		_defaultTimeZone.remove();
-	}
-
 	public static void setDefaultTimeZone(TimeZone timeZone) {
 		_defaultTimeZone.set(timeZone);
 	}

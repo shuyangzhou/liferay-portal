@@ -78,7 +78,7 @@ public class BaseCmisSearchQueryBuilderTest {
 		String cmisQuery = buildQuery(searchContext);
 
 		assertQueryEquals(
-			"((cmis:name = 'test' OR cmis:createdBy = 'test') OR " +
+			"(cmis:name = 'test' OR cmis:createdBy = 'test' OR " +
 				"CONTAINS('test'))",
 			cmisQuery);
 	}
@@ -97,8 +97,8 @@ public class BaseCmisSearchQueryBuilderTest {
 		String cmisQuery = buildQuery(searchContext);
 
 		assertQueryEquals(
-			"((cmis:name LIKE 'test%.jpg' OR cmis:createdBy LIKE " +
-				"'test%.jpg') OR CONTAINS('(test AND .jpg)'))",
+			"(cmis:name LIKE 'test%.jpg' OR cmis:createdBy LIKE 'test%.jpg' " +
+				"OR CONTAINS('(test .jpg)'))",
 			cmisQuery);
 	}
 
@@ -155,6 +155,25 @@ public class BaseCmisSearchQueryBuilderTest {
 	}
 
 	@Test
+	public void testContainsOnlySupportedQueryWithNegatedGroup()
+		throws Exception {
+
+		SearchContext searchContext = getSearchContext();
+
+		searchContext.setKeywords("test -(multiple words) -other");
+
+		QueryConfig queryConfig = searchContext.getQueryConfig();
+
+		queryConfig.setAttribute(
+			"capabilityQuery", CapabilityQuery.FULLTEXTONLY.value());
+
+		String cmisQuery = buildQuery(searchContext);
+
+		assertQueryEquals(
+			"CONTAINS('(test -(multiple OR words) -other)')", cmisQuery);
+	}
+
+	@Test
 	public void testContainsOnlySupportedQueryWithNegation() throws Exception {
 		SearchContext searchContext = getSearchContext();
 
@@ -167,7 +186,7 @@ public class BaseCmisSearchQueryBuilderTest {
 
 		String cmisQuery = buildQuery(searchContext);
 
-		assertQueryEquals("CONTAINS('(-multiple OR test)')", cmisQuery);
+		assertQueryEquals("CONTAINS('(test -multiple)')", cmisQuery);
 	}
 
 	@Test
@@ -186,7 +205,23 @@ public class BaseCmisSearchQueryBuilderTest {
 		String cmisQuery = buildQuery(searchContext);
 
 		assertQueryEquals(
-			"CONTAINS('(-\\'multiple words\\' OR test)')", cmisQuery);
+			"CONTAINS('(test -\\'multiple words\\')')", cmisQuery);
+	}
+
+	@Test
+	public void testContainsOnlySupportedQueryWithOperator() throws Exception {
+		SearchContext searchContext = getSearchContext();
+
+		searchContext.setKeywords("test AND");
+
+		QueryConfig queryConfig = searchContext.getQueryConfig();
+
+		queryConfig.setAttribute(
+			"capabilityQuery", CapabilityQuery.FULLTEXTONLY.value());
+
+		String cmisQuery = buildQuery(searchContext);
+
+		assertQueryEquals("CONTAINS('\\'test AND\\'')", cmisQuery);
 	}
 
 	@Test
@@ -224,8 +259,8 @@ public class BaseCmisSearchQueryBuilderTest {
 
 		assertQueryEquals(
 			StringBundler.concat(
-				"((IN_FOLDER('", _MAPPED_ID, "') AND (cmis:name = 'test' OR ",
-				"cmis:createdBy = 'test')) OR CONTAINS('test'))"),
+				"(IN_FOLDER('", _MAPPED_ID, "') AND (cmis:name = 'test' OR ",
+				"cmis:createdBy = 'test' OR CONTAINS('test')))"),
 			folderQuery);
 	}
 
@@ -303,8 +338,8 @@ public class BaseCmisSearchQueryBuilderTest {
 
 		assertQueryEquals(
 			StringBundler.concat(
-				"((IN_TREE('", _MAPPED_ID, "') AND (cmis:name = 'test' OR ",
-				"cmis:createdBy = 'test')) OR CONTAINS('test'))"),
+				"(IN_TREE('", _MAPPED_ID, "') AND (cmis:name = 'test' OR ",
+				"cmis:createdBy = 'test' OR CONTAINS('test')))"),
 			folderQuery);
 	}
 

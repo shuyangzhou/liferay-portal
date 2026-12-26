@@ -223,7 +223,7 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 	 */
 	@Override
 	public void resetPrototype(Layout layout) throws PortalException {
-		_checkResetPrototypePermissions(layout.getGroup(), layout);
+		_checkResetPrototypePermissions(layout);
 
 		_resetPrototype(layout);
 	}
@@ -273,32 +273,31 @@ public class LayoutSetPrototypeHelperImpl implements LayoutSetPrototypeHelper {
 	}
 
 	/**
-	 * Checks the permissions necessary for resetting the layout or site. If the
+	 * Checks the permissions necessary for resetting the layout. If the
 	 * permissions are not sufficient, a {@link PortalException} is thrown.
 	 *
-	 * @param group the site being checked for sufficient permissions
 	 * @param layout the page being checked for sufficient permissions
-	 *        (optionally <code>null</code>). If <code>null</code>, the
-	 *        permissions are only checked for resetting the site.
 	 */
-	private void _checkResetPrototypePermissions(Group group, Layout layout)
+	private void _checkResetPrototypePermissions(Layout layout)
 		throws PortalException {
 
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
-		if ((layout != null) &&
-			!_layoutPermission.contains(
+		if (!_layoutPermission.contains(
 				permissionChecker, layout, ActionKeys.UPDATE)) {
 
 			throw new PrincipalException.MustHavePermission(
 				permissionChecker, layout.getName(), layout.getLayoutId(),
 				ActionKeys.UPDATE);
 		}
-		else if (!GroupPermissionUtil.contains(
-					permissionChecker, group, ActionKeys.UPDATE) &&
-				 (!group.isUser() ||
-				  (permissionChecker.getUserId() != group.getClassPK()))) {
+
+		Group group = layout.getGroup();
+
+		if (!GroupPermissionUtil.contains(
+				permissionChecker, group, ActionKeys.UPDATE) &&
+			(!group.isUser() ||
+			 (permissionChecker.getUserId() != group.getClassPK()))) {
 
 			throw new PrincipalException.MustHavePermission(
 				permissionChecker, group.getName(), group.getGroupId(),

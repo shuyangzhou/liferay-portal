@@ -40,7 +40,6 @@ import com.liferay.segments.exception.RequiredSegmentsExperienceException;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletRequest;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -70,8 +69,25 @@ public class DeleteLayoutMVCActionCommand extends BaseMVCActionCommand {
 			selPlids = new long[] {selPlid};
 		}
 
-		for (long curSelPlid : selPlids) {
-			_deleteLayout(curSelPlid, actionRequest, actionResponse);
+		boolean redirect = false;
+
+		try {
+			for (long curSelPlid : selPlids) {
+				if (!_deleteLayout(curSelPlid, actionRequest, actionResponse)) {
+					continue;
+				}
+
+				redirect = true;
+			}
+		}
+		finally {
+			if (redirect) {
+				JSONPortletResponseUtil.writeJSON(
+					actionRequest, actionResponse,
+					JSONUtil.put(
+						"redirectURL",
+						ParamUtil.getString(actionRequest, "redirect")));
+			}
 		}
 
 		if (ParamUtil.getBoolean(actionRequest, "hideDefaultSuccessMessage")) {
@@ -79,7 +95,7 @@ public class DeleteLayoutMVCActionCommand extends BaseMVCActionCommand {
 		}
 	}
 
-	private void _deleteLayout(
+	private boolean _deleteLayout(
 			long selPlid, ActionRequest actionRequest,
 			ActionResponse actionResponse)
 		throws Exception {
@@ -87,7 +103,7 @@ public class DeleteLayoutMVCActionCommand extends BaseMVCActionCommand {
 		Layout layout = _layoutLocalService.fetchLayout(selPlid);
 
 		if (layout == null) {
-			return;
+			return false;
 		}
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
@@ -157,23 +173,7 @@ public class DeleteLayoutMVCActionCommand extends BaseMVCActionCommand {
 			_layoutService.deleteLayout(selPlid, serviceContext);
 
 			if (!layout.isDraftLayout() || (layout.getLaunchSetId() > 0)) {
-				JSONPortletResponseUtil.writeJSON(
-					actionRequest, actionResponse,
-					JSONUtil.put(
-						"redirectURL",
-						() -> {
-							String redirect = ParamUtil.getString(
-								actionRequest, "redirect");
-
-							if (redirect != null) {
-								return redirect;
-							}
-
-							return _portal.getControlPanelPortletURL(
-								actionRequest,
-								LayoutAdminPortletKeys.GROUP_PAGES,
-								PortletRequest.RENDER_PHASE);
-						}));
+				return true;
 			}
 		}
 		catch (Exception exception) {
@@ -192,6 +192,8 @@ public class DeleteLayoutMVCActionCommand extends BaseMVCActionCommand {
 					actionRequest, actionResponse, exception);
 			}
 		}
+
+		return false;
 	}
 
 	@Reference

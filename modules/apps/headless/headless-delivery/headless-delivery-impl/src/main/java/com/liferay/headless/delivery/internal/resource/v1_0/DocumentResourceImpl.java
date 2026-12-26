@@ -1018,8 +1018,12 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 		if ((folderId != null) &&
 			(folderId != existingFileEntry.getFolderId())) {
 
+			ServiceContext serviceContext = new ServiceContext();
+
+			serviceContext.setScopeGroupId(existingFileEntry.getGroupId());
+
 			return _dlAppService.moveFileEntry(
-				documentId, folderId, new ServiceContext());
+				documentId, folderId, serviceContext);
 		}
 
 		return existingFileEntry;

@@ -137,10 +137,6 @@ public class ScriptData implements Mergeable<ScriptData>, Serializable {
 
 	}
 
-	protected ConcurrentMap<String, PortletData> getPortletDataMap() {
-		return _portletDataMap;
-	}
-
 	private Map<AMDRequire, AMDRequire> _computeAMDRequiresMap(
 		Collection<PortletData> portletDatas,
 		Map<String, IntegerWrapper> usedAliases) {

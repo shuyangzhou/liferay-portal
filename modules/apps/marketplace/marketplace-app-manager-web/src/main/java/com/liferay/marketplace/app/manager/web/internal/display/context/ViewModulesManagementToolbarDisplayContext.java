@@ -122,6 +122,14 @@ public class ViewModulesManagementToolbarDisplayContext
 
 		AppDisplay appDisplay = getAppDisplay();
 
+		if (appDisplay == null) {
+			searchContainer.setEmptyResultsMessage("no-apps-were-found");
+
+			_searchContainer = searchContainer;
+
+			return _searchContainer;
+		}
+
 		List<Bundle> bundles = appDisplay.getBundles();
 
 		BundleUtil.filterBundles(

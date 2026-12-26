@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.servlet;
 
-import com.liferay.petra.string.StringPool;
-
 import java.io.Serializable;
 
 import java.security.Principal;
@@ -15,10 +13,6 @@ import java.security.Principal;
  * @author Brian Wing Shun Chan
  */
 public class ProtectedPrincipal implements Principal, Serializable {
-
-	public ProtectedPrincipal() {
-		this(StringPool.BLANK);
-	}
 
 	public ProtectedPrincipal(String name) {
 		_name = name;

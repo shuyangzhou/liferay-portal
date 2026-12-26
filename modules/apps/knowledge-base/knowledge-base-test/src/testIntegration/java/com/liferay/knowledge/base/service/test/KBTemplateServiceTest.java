@@ -10,9 +10,11 @@ import com.liferay.knowledge.base.constants.KBActionKeys;
 import com.liferay.knowledge.base.constants.KBConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.model.KBTemplate;
+import com.liferay.knowledge.base.model.KBTemplateSearchDisplay;
 import com.liferay.knowledge.base.service.KBTemplateLocalService;
 import com.liferay.knowledge.base.service.KBTemplateService;
 import com.liferay.knowledge.base.service.persistence.KBTemplateUtil;
+import com.liferay.knowledge.base.util.comparator.KBTemplateTitleComparator;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -36,6 +38,8 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+
+import java.util.Collections;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -101,10 +105,33 @@ public class KBTemplateServiceTest {
 		_testDeleteKBTemplatesWithKBTemplatesFromDifferentGroups();
 	}
 
+	@Test
+	public void testGetKBTemplateSearchDisplay() throws Exception {
+		_addKBTemplate(_group1, "1");
+		_addKBTemplate(_group1, "3");
+
+		KBTemplate kbTemplate = _addKBTemplate(_group1, "2");
+
+		KBTemplateSearchDisplay kbTemplateSearchDisplay =
+			_kbTemplateService.getKBTemplateSearchDisplay(
+				_group1.getGroupId(), "content", "content", null, null, false,
+				new int[0], 2, 1, KBTemplateTitleComparator.getInstance(true));
+
+		Assert.assertEquals(
+			Collections.singletonList(kbTemplate),
+			kbTemplateSearchDisplay.getResults());
+		Assert.assertEquals(3, kbTemplateSearchDisplay.getTotal());
+	}
+
 	private KBTemplate _addKBTemplate(Group group) throws Exception {
+		return _addKBTemplate(group, RandomTestUtil.randomString());
+	}
+
+	private KBTemplate _addKBTemplate(Group group, String title)
+		throws Exception {
+
 		return _kbTemplateLocalService.addKBTemplate(
-			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(),
+			TestPropsValues.getUserId(), title, "content",
 			ServiceContextTestUtil.getServiceContext(
 				group, TestPropsValues.getUserId()));
 	}

@@ -37,7 +37,6 @@ import com.liferay.portal.kernel.exception.UserPasswordException;
 import com.liferay.portal.kernel.exception.UserScreenNameException;
 import com.liferay.portal.kernel.exception.UserSmsException;
 import com.liferay.portal.kernel.exception.WebsiteURLException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -235,10 +234,11 @@ public class CreateAccountMVCActionCommand extends BaseMVCActionCommand {
 				if (user == null) {
 					SessionErrors.add(
 						actionRequest, exception.getClass(), exception);
-				}
-				else if (user.getStatus() ==
-							WorkflowConstants.STATUS_INCOMPLETE) {
 
+					return;
+				}
+
+				if (user.getStatus() == WorkflowConstants.STATUS_INCOMPLETE) {
 					actionResponse.setRenderParameter(
 						"mvcPath", "/update_account.jsp");
 
@@ -253,20 +253,9 @@ public class CreateAccountMVCActionCommand extends BaseMVCActionCommand {
 				String emailFromAddress = portletPreferences.getValue(
 					"emailFromAddress", null);
 
-				String emailToAddress = user.getEmailAddress();
-
-				String emailParam = "emailPasswordSent";
-
-				String languageId = _language.getLanguageId(actionRequest);
-
-				String subject = portletPreferences.getValue(
-					emailParam + "Subject_" + languageId, null);
-				String body = portletPreferences.getValue(
-					emailParam + "Body_" + languageId, null);
-
 				LoginUtil.sendEmailUserCreationAttempt(
 					actionRequest, emailFromName, emailFromAddress,
-					emailToAddress, subject, body);
+					user.getEmailAddress());
 
 				HttpServletRequest httpServletRequest =
 					_portal.getHttpServletRequest(actionRequest);
@@ -615,9 +604,6 @@ public class CreateAccountMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

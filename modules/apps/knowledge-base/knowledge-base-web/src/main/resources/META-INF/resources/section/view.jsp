@@ -21,7 +21,7 @@ String kbArticleDisplayStyle = kbSectionPortletInstanceConfiguration.kbArticleDi
 		</liferay-portlet:renderURL>
 
 		<%
-		KBObjectsSearch kbObjectsSearch = new KBObjectsSearch(renderRequest, iteratorURL);
+		KBObjectsSearch kbObjectsSearch = new KBObjectsSearch(renderRequest, KBPortletKeys.KNOWLEDGE_BASE_SECTION, iteratorURL);
 
 		kbObjectsSearch.setOrderByComparator(new KBOrderByComparatorAdapter<>(KBUtil.getKBArticleOrderByComparator(kbObjectsSearch.getOrderByCol(), kbObjectsSearch.getOrderByType())));
 		%>

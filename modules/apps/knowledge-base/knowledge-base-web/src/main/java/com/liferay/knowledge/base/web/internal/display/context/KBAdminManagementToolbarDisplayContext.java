@@ -464,7 +464,7 @@ public class KBAdminManagementToolbarDisplayContext {
 			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID);
 
 		_searchContainer = new KBObjectsSearch(
-			_renderRequest,
+			_renderRequest, KBPortletKeys.KNOWLEDGE_BASE_ADMIN,
 			PortletURLUtil.clone(
 				PortletURLUtil.getCurrent(
 					_liferayPortletRequest, _liferayPortletResponse),

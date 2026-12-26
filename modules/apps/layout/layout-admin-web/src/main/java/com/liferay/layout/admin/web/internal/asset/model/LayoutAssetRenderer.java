@@ -20,7 +20,6 @@ import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
 
@@ -56,10 +55,6 @@ public class LayoutAssetRenderer extends BaseJSPAssetRenderer<Layout> {
 	@Override
 	public String getJspPath(
 		HttpServletRequest httpServletRequest, String template) {
-
-		if (template.equals(TEMPLATE_FULL_CONTENT)) {
-			return "/asset/" + template + ".jsp";
-		}
 
 		return null;
 	}
@@ -123,17 +118,6 @@ public class LayoutAssetRenderer extends BaseJSPAssetRenderer<Layout> {
 	@Override
 	public String getUuid() {
 		return null;
-	}
-
-	@Override
-	public boolean include(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, String template)
-		throws Exception {
-
-		httpServletRequest.setAttribute(WebKeys.LAYOUT, _layout);
-
-		return super.include(httpServletRequest, httpServletResponse, template);
 	}
 
 	@Override

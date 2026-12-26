@@ -9,19 +9,15 @@ import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.exception.NoSuchArticleException;
-import com.liferay.knowledge.base.exception.NoSuchCommentException;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
-import com.liferay.knowledge.base.service.KBArticleService;
-import com.liferay.knowledge.base.service.KBFolderService;
 import com.liferay.knowledge.base.web.internal.KBUtil;
 import com.liferay.knowledge.base.web.internal.constants.KBWebKeys;
 import com.liferay.knowledge.base.web.internal.selector.KBArticleKBArticleSelector;
 import com.liferay.knowledge.base.web.internal.selector.KBArticleSelection;
 import com.liferay.knowledge.base.web.internal.selector.KBArticleSelector;
 import com.liferay.knowledge.base.web.internal.selector.KBFolderKBArticleSelector;
-import com.liferay.portal.kernel.exception.NoSuchSubscriptionException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Release;
@@ -33,7 +29,6 @@ import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -91,11 +86,11 @@ public class DisplayPortlet extends BaseKBPortlet {
 	protected void activate() {
 		_kbArticleSelectors.put(
 			KBArticle.class.getName(),
-			new KBArticleKBArticleSelector(_kbArticleService));
+			new KBArticleKBArticleSelector(kbArticleService));
 		_kbArticleSelectors.put(
 			KBFolder.class.getName(),
 			new KBFolderKBArticleSelector(
-				_kbArticleService, _kbFolderService,
+				kbArticleService, kbFolderService,
 				ProxyUtil.newDelegateProxyInstance(
 					KBFolder.class.getClassLoader(), KBFolder.class,
 					new Object() {
@@ -106,27 +101,6 @@ public class DisplayPortlet extends BaseKBPortlet {
 
 					},
 					ProxyFactory.newDummyInstance(KBFolder.class))));
-	}
-
-	@Override
-	protected void doDispatch(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		if (SessionErrors.contains(
-				renderRequest, NoSuchArticleException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchCommentException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchSubscriptionException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, PrincipalException.getNestedClasses())) {
-
-			include("/admin/common/error.jsp", renderRequest, renderResponse);
-		}
-		else {
-			super.doDispatch(renderRequest, renderResponse);
-		}
 	}
 
 	@Override
@@ -171,7 +145,7 @@ public class DisplayPortlet extends BaseKBPortlet {
 				!kbArticleSelection.isExactMatch()) {
 
 				HttpServletResponse httpServletResponse =
-					_portal.getHttpServletResponse(renderResponse);
+					portal.getHttpServletResponse(renderResponse);
 
 				httpServletResponse.setStatus(404);
 			}
@@ -181,7 +155,7 @@ public class DisplayPortlet extends BaseKBPortlet {
 
 			SessionMessages.add(
 				renderRequest,
-				_portal.getPortletId(renderRequest) +
+				portal.getPortletId(renderRequest) +
 					SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_ERROR_MESSAGE);
 		}
 		catch (PortalException portalException) {
@@ -205,7 +179,7 @@ public class DisplayPortlet extends BaseKBPortlet {
 				return new KBArticleSelection(null, false);
 			}
 
-			KBArticle latestKBArticle = _kbArticleService.getLatestKBArticle(
+			KBArticle latestKBArticle = kbArticleService.getLatestKBArticle(
 				resourcePrimKey, WorkflowConstants.STATUS_ANY);
 
 			return new KBArticleSelection(latestKBArticle, true);
@@ -244,7 +218,7 @@ public class DisplayPortlet extends BaseKBPortlet {
 				renderRequest, "kbFolderUrlTitle");
 
 			return kbArticleSelector.findByUrlTitle(
-				_portal.getScopeGroupId(renderRequest),
+				portal.getScopeGroupId(renderRequest),
 				preferredKBFolderURLTitle, parentResourcePrimKey,
 				kbFolderUrlTitle, urlTitle);
 		}
@@ -254,7 +228,7 @@ public class DisplayPortlet extends BaseKBPortlet {
 			KBArticleConstants.DEFAULT_PARENT_RESOURCE_PRIM_KEY);
 
 		return kbArticleSelector.findByResourcePrimKey(
-			_portal.getScopeGroupId(renderRequest), preferredKBFolderURLTitle,
+			portal.getScopeGroupId(renderRequest), preferredKBFolderURLTitle,
 			parentResourcePrimKey, resourcePrimKey);
 	}
 
@@ -288,15 +262,6 @@ public class DisplayPortlet extends BaseKBPortlet {
 
 	private final Map<String, KBArticleSelector> _kbArticleSelectors =
 		new HashMap<>();
-
-	@Reference
-	private KBArticleService _kbArticleService;
-
-	@Reference
-	private KBFolderService _kbFolderService;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference(
 		target = "(&(release.bundle.symbolic.name=com.liferay.knowledge.base.web)(&(release.schema.version>=1.2.0)(!(release.schema.version>=2.0.0))))"

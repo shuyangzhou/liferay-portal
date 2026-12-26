@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.upgrade.StagnantRowException;
 import com.liferay.portal.kernel.upgrade.UpgradeException;
 import com.liferay.portal.kernel.util.Base64;
-import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -29,7 +28,6 @@ import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import java.io.FileReader;
 import java.io.FileWriter;
-import java.io.Reader;
 
 import java.math.BigDecimal;
 
@@ -44,9 +42,8 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
 
-import java.text.DateFormat;
-
 import java.util.Date;
+import java.util.Objects;
 
 import org.apache.commons.lang.time.StopWatch;
 
@@ -86,9 +83,9 @@ public class Table {
 			sb.append(value);
 		}
 		else if (value instanceof Date) {
-			DateFormat df = DateUtil.getISOFormat();
+			Date date = (Date)value;
 
-			sb.append(df.format(value));
+			sb.append(date.getTime());
 		}
 		else {
 			sb.append(value);
@@ -389,27 +386,7 @@ public class Table {
 					value = StringPool.BLANK;
 				}
 				else {
-					try (Reader reader = clob.getCharacterStream();
-
-						UnsyncBufferedReader unsyncBufferedReader =
-							new UnsyncBufferedReader(reader)) {
-
-						StringBundler sb = new StringBundler();
-
-						String line = null;
-
-						while ((line = unsyncBufferedReader.readLine()) !=
-									null) {
-
-							if (sb.length() != 0) {
-								sb.append(_SAFE_TABLE_NEWLINE_CHARACTER);
-							}
-
-							sb.append(line);
-						}
-
-						value = sb.toString();
-					}
+					value = clob.getSubString(1, (int)clob.length());
 				}
 			}
 			catch (Exception exception) {
@@ -420,7 +397,8 @@ public class Table {
 				// If the database doesn't allow CLOB types for the column
 				// value, then try retrieving it as a String
 
-				value = GetterUtil.getString(resultSet.getString(name));
+				value = Objects.toString(
+					resultSet.getString(name), StringPool.BLANK);
 			}
 		}
 		else if (t == Types.DECIMAL) {
@@ -447,7 +425,8 @@ public class Table {
 			value = GetterUtil.getInteger(resultSet.getInt(name));
 		}
 		else if (t == Types.LONGVARCHAR) {
-			value = GetterUtil.getString(resultSet.getString(name));
+			value = Objects.toString(
+				resultSet.getString(name), StringPool.BLANK);
 		}
 		else if (t == Types.NUMERIC) {
 			value = GetterUtil.getLong(resultSet.getLong(name));
@@ -473,7 +452,8 @@ public class Table {
 			value = GetterUtil.getShort(resultSet.getShort(name));
 		}
 		else if (t == Types.VARCHAR) {
-			value = GetterUtil.getString(resultSet.getString(name));
+			value = Objects.toString(
+				resultSet.getString(name), StringPool.BLANK);
 		}
 		else {
 			throw new UpgradeException(
@@ -611,12 +591,8 @@ public class Table {
 				preparedStatement.setTimestamp(index, null);
 			}
 			else {
-				DateFormat dateFormat = DateUtil.getISOFormat();
-
-				Date date = dateFormat.parse(value);
-
 				preparedStatement.setTimestamp(
-					index, new Timestamp(date.getTime()));
+					index, new Timestamp(GetterUtil.getLong(value)));
 			}
 		}
 		else if (t == Types.TINYINT) {

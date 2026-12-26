@@ -28,8 +28,6 @@ public interface HttpHeaders {
 
 	public static final String CONTENT_ENCODING = "Content-Encoding";
 
-	public static final String CONTENT_ID = "Content-ID";
-
 	public static final String CONTENT_LENGTH = "Content-Length";
 
 	public static final String CONTENT_RANGE = "Content-Range";
@@ -50,11 +48,7 @@ public interface HttpHeaders {
 
 	public static final String LAST_MODIFIED = "Last-Modified";
 
-	public static final String LIFERAY_EMAIL_ADDRESS = "LIFERAY_EMAIL_ADDRESS";
-
 	public static final String LIFERAY_SCREEN_NAME = "LIFERAY_SCREEN_NAME";
-
-	public static final String LIFERAY_USER_ID = "LIFERAY_USER_ID";
 
 	public static final String LOCATION = "Location";
 
@@ -87,9 +81,6 @@ public interface HttpHeaders {
 
 	public static final String CONNECTION_CLOSE_VALUE = "close";
 
-	public static final String CACHE_CONTROL_DEFAULT_VALUE =
-		"max-age=315360000, public";
-
 	public static final String CACHE_CONTROL_NO_CACHE_VALUE =
 		"private, no-cache, no-store, must-revalidate";
 
@@ -101,11 +92,7 @@ public interface HttpHeaders {
 
 	public static final String CONTENT_DISPOSITION_INLINE = "inline";
 
-	public static final String EXPIRES_DEFAULT_VALUE = "315360000";
-
 	public static final String PRAGMA_NO_CACHE_VALUE = "no-cache";
-
-	public static final String PRAGMA_PUBLIC_VALUE = "public";
 
 	public static final String XML_HTTP_REQUEST = "XMLHttpRequest";
 

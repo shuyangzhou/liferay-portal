@@ -31,10 +31,6 @@ import java.util.jar.Manifest;
  */
 public class JasperVersionDetector {
 
-	public static String getJasperVersion() {
-		return _jasperVersionDetector._jasperVersion;
-	}
-
 	public static boolean hasJspServletDependantsMap() {
 		return _jasperVersionDetector._jspServletDependantsMap;
 	}

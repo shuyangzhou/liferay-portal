@@ -7,18 +7,14 @@ package com.liferay.portal.kernel.servlet;
 
 import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.cookies.CookiesManagerUtil;
 import com.liferay.portal.kernel.util.CookieUtil;
 
 import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.Externalizable;
 import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
-
-import java.util.Objects;
 
 /**
  * @author Michael Young
@@ -65,27 +61,6 @@ public class Header implements Externalizable {
 		_stringValue = stringValue;
 	}
 
-	public void addToResponse(
-		String key, HttpServletResponse httpServletResponse) {
-
-		if (_type == Type.COOKIE) {
-			CookiesManagerUtil.addCookie(
-				_cookieValue, null, httpServletResponse);
-		}
-		else if (_type == Type.DATE) {
-			httpServletResponse.addDateHeader(key, _dateValue);
-		}
-		else if (_type == Type.INTEGER) {
-			httpServletResponse.addIntHeader(key, _intValue);
-		}
-		else if (_type == Type.STRING) {
-			httpServletResponse.addHeader(key, _stringValue);
-		}
-		else {
-			throw new IllegalStateException("Invalid type " + _type);
-		}
-	}
-
 	@Override
 	public boolean equals(Object object) {
 		if (this == object) {
@@ -103,7 +78,7 @@ public class Header implements Externalizable {
 		}
 
 		if (_type == Type.COOKIE) {
-			return _equals(_cookieValue, header._cookieValue);
+			return CookieUtil.equals(_cookieValue, header._cookieValue);
 		}
 		else if (_type == Type.DATE) {
 			if (_dateValue == header._dateValue) {
@@ -168,27 +143,6 @@ public class Header implements Externalizable {
 		_type = Type.values()[objectInput.readInt()];
 	}
 
-	public void setToResponse(
-		String key, HttpServletResponse httpServletResponse) {
-
-		if (_type == Type.COOKIE) {
-			CookiesManagerUtil.addCookie(
-				_cookieValue, null, httpServletResponse);
-		}
-		else if (_type == Type.DATE) {
-			httpServletResponse.setDateHeader(key, _dateValue);
-		}
-		else if (_type == Type.INTEGER) {
-			httpServletResponse.setIntHeader(key, _intValue);
-		}
-		else if (_type == Type.STRING) {
-			httpServletResponse.setHeader(key, _stringValue);
-		}
-		else {
-			throw new IllegalStateException("Invalid type " + _type);
-		}
-	}
-
 	@Override
 	public String toString() {
 		if (_type == Type.COOKIE) {
@@ -234,36 +188,14 @@ public class Header implements Externalizable {
 		objectOutput.writeInt(_type.ordinal());
 	}
 
-	private boolean _equals(Cookie cookie1, Cookie cookie2) {
-		if (cookie1 == cookie2) {
-			return true;
-		}
-
-		if (!Objects.equals(cookie1.getComment(), cookie2.getComment()) ||
-			!Objects.equals(cookie1.getDomain(), cookie2.getDomain()) ||
-			(cookie1.getMaxAge() != cookie2.getMaxAge()) ||
-			!Objects.equals(cookie1.getName(), cookie2.getName()) ||
-			!Objects.equals(cookie1.getPath(), cookie2.getPath()) ||
-			(cookie1.getSecure() != cookie2.getSecure()) ||
-			!Objects.equals(cookie1.getValue(), cookie2.getValue()) ||
-			(cookie1.getVersion() != cookie2.getVersion())) {
-
-			return false;
-		}
-
-		return true;
-	}
-
 	private int _hashCode(Cookie cookie) {
-		int hashCode = HashUtil.hash(0, cookie.getComment());
+		int hashCode = HashUtil.hash(0, cookie.getDomain());
 
-		hashCode = HashUtil.hash(hashCode, cookie.getDomain());
 		hashCode = HashUtil.hash(hashCode, cookie.getMaxAge());
 		hashCode = HashUtil.hash(hashCode, cookie.getName());
 		hashCode = HashUtil.hash(hashCode, cookie.getPath());
 		hashCode = HashUtil.hash(hashCode, cookie.getSecure());
 		hashCode = HashUtil.hash(hashCode, cookie.getValue());
-		hashCode = HashUtil.hash(hashCode, cookie.getVersion());
 
 		return hashCode;
 	}

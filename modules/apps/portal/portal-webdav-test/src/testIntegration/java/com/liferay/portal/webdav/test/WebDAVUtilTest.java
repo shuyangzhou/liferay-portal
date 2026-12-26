@@ -27,6 +27,8 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
+import org.springframework.mock.web.MockHttpServletRequest;
+
 /**
  * @author Leon Chi
  */
@@ -72,6 +74,23 @@ public class WebDAVUtilTest {
 		Assert.assertTrue(
 			_TOKEN + " not found in " + storageTokens,
 			storageTokens.contains(_TOKEN));
+	}
+
+	@Test
+	public void testIsOverwrite() {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		Assert.assertTrue(WebDAVUtil.isOverwrite(mockHttpServletRequest));
+
+		mockHttpServletRequest.addHeader("Overwrite", "F");
+
+		Assert.assertFalse(WebDAVUtil.isOverwrite(mockHttpServletRequest));
+
+		mockHttpServletRequest.removeHeader("Overwrite");
+		mockHttpServletRequest.addHeader("Overwrite", "T");
+
+		Assert.assertTrue(WebDAVUtil.isOverwrite(mockHttpServletRequest));
 	}
 
 	private static final String _TOKEN = "TOKEN";

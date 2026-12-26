@@ -430,6 +430,8 @@ public class MailServiceImpl
 	protected void modified(Map<String, Object> properties) {
 		_mailSettingSystemConfiguration = ConfigurableUtil.createConfigurable(
 			MailSettingSystemConfiguration.class, properties);
+
+		_sessions.clear();
 	}
 
 	private void _debug(Properties properties) {

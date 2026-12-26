@@ -19,6 +19,12 @@ public class ObjectEntryStatusException extends PortalException {
 		super(msg);
 	}
 
+	public ObjectEntryStatusException(String msg, String messageKey) {
+		super(msg);
+
+		_messageKey = messageKey;
+	}
+
 	public ObjectEntryStatusException(String msg, Throwable throwable) {
 		super(msg, throwable);
 	}
@@ -26,5 +32,11 @@ public class ObjectEntryStatusException extends PortalException {
 	public ObjectEntryStatusException(Throwable throwable) {
 		super(throwable);
 	}
+
+	public String getMessageKey() {
+		return _messageKey;
+	}
+
+	private String _messageKey;
 
 }

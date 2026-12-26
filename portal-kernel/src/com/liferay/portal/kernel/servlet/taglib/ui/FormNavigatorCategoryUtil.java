@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
@@ -67,31 +66,6 @@ public class FormNavigatorCategoryUtil {
 		}
 
 		return keys.toArray(new String[0]);
-	}
-
-	public static String[] getLabels(String formNavigatorId, Locale locale) {
-		List<FormNavigatorCategory> formNavigatorCategories =
-			getFormNavigatorCategories(formNavigatorId);
-
-		if (ListUtil.isEmpty(formNavigatorCategories)) {
-			return new String[] {""};
-		}
-
-		List<String> labels = new ArrayList<>();
-
-		for (FormNavigatorCategory formNavigatorCategory :
-				formNavigatorCategories) {
-
-			String label = formNavigatorCategory.getLabel(locale);
-
-			if (Validator.isNull(label)) {
-				continue;
-			}
-
-			labels.add(label);
-		}
-
-		return labels.toArray(new String[0]);
 	}
 
 	private FormNavigatorCategoryUtil() {

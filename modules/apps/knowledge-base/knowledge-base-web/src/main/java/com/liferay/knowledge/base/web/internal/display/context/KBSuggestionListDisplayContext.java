@@ -146,7 +146,6 @@ public class KBSuggestionListDisplayContext {
 		KBArticle kbArticle) {
 
 		_groupId = groupId;
-		_httpServletRequest = httpServletRequest;
 		_kbArticle = kbArticle;
 
 		_navigation = ParamUtil.getString(
@@ -170,7 +169,6 @@ public class KBSuggestionListDisplayContext {
 	}
 
 	private final long _groupId;
-	private final HttpServletRequest _httpServletRequest;
 	private final KBArticle _kbArticle;
 	private final String _navigation;
 

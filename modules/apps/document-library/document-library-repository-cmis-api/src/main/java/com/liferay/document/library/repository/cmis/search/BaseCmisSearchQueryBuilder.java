@@ -77,19 +77,11 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 					queryConfig.getAttribute("capabilityQuery"));
 		}
 
-		if (!isSupportsOnlyFullText(queryConfig)) {
-			traversePropertiesQuery(cmisDisjunction, query, queryConfig);
+		if (isSupportsOnlyFullText(queryConfig)) {
+			_addCMISContainsExpression(cmisDisjunction, query, queryConfig);
 		}
-
-		if (isSupportsFullText(queryConfig)) {
-			CMISContainsExpression cmisContainsExpression =
-				new CMISContainsExpression();
-
-			traverseContentQuery(cmisContainsExpression, query, queryConfig);
-
-			if (!cmisContainsExpression.isEmpty()) {
-				cmisDisjunction.add(cmisContainsExpression);
-			}
+		else {
+			traversePropertiesQuery(cmisDisjunction, query, queryConfig);
 		}
 
 		if (!cmisDisjunction.isEmpty()) {
@@ -296,19 +288,17 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 					currentCMISJunction, booleanClauseQuery, queryConfig);
 			}
 
+			if (anyCMISConjunction.isEmpty() && !cmisDisjunction.isEmpty()) {
+				anyCMISConjunction.add(cmisDisjunction);
+			}
+
+			for (CMISCriterion cmisCriterion : notCMISConjunction.list()) {
+				anyCMISConjunction.add(
+					new CMISContainsNotExpression(cmisCriterion));
+			}
+
 			if (!anyCMISConjunction.isEmpty()) {
 				cmisJunction.add(anyCMISConjunction);
-			}
-
-			if (!cmisDisjunction.isEmpty()) {
-				cmisJunction.add(cmisDisjunction);
-			}
-
-			if (!notCMISConjunction.isEmpty()) {
-				CMISContainsNotExpression cmisContainsNotExpression =
-					new CMISContainsNotExpression(notCMISConjunction);
-
-				cmisJunction.add(cmisContainsNotExpression);
 			}
 		}
 		else if (query instanceof TermQuery) {
@@ -343,7 +333,8 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 
 			String[] terms = value.split(_STAR_PATTERN);
 
-			CMISConjunction cmisConjunction = new CMISConjunction();
+			CMISFullTextConjunction cmisFullTextConjunction =
+				new CMISFullTextConjunction();
 
 			for (String term : terms) {
 				if (Validator.isNull(term)) {
@@ -353,10 +344,12 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 				CMISContainsValueExpression containsValueExpression =
 					new CMISContainsValueExpression(term);
 
-				cmisConjunction.add(containsValueExpression);
+				cmisFullTextConjunction.add(containsValueExpression);
 			}
 
-			cmisJunction.add(cmisConjunction);
+			if (!cmisFullTextConjunction.isEmpty()) {
+				cmisJunction.add(cmisFullTextConjunction);
+			}
 		}
 	}
 
@@ -364,7 +357,12 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 			CMISJunction cmisJunction, Query query, QueryConfig queryConfig)
 		throws SearchException {
 
-		if (query instanceof BooleanQuery) {
+		if (_isContentQuery(query)) {
+			if (isSupportsFullText(queryConfig)) {
+				_addCMISContainsExpression(cmisJunction, query, queryConfig);
+			}
+		}
+		else if (query instanceof BooleanQuery) {
 			BooleanQuery booleanQuery = (BooleanQuery)query;
 
 			List<BooleanClause<Query>> booleanClauses = booleanQuery.clauses();
@@ -394,16 +392,16 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 					currentCMISJunction, booleanClauseQuery, queryConfig);
 			}
 
+			if (anyCMISConjunction.isEmpty() && !cmisDisjunction.isEmpty()) {
+				anyCMISConjunction.add(cmisDisjunction);
+			}
+
+			for (CMISCriterion cmisCriterion : notCMISConjunction.list()) {
+				anyCMISConjunction.add(new CMISNotExpression(cmisCriterion));
+			}
+
 			if (!anyCMISConjunction.isEmpty()) {
 				cmisJunction.add(anyCMISConjunction);
-			}
-
-			if (!cmisDisjunction.isEmpty()) {
-				cmisJunction.add(cmisDisjunction);
-			}
-
-			if (!notCMISConjunction.isEmpty()) {
-				cmisJunction.add(new CMISNotExpression(notCMISConjunction));
 			}
 		}
 		else if (query instanceof MatchQuery) {
@@ -478,10 +476,44 @@ public class BaseCmisSearchQueryBuilder implements CMISSearchQueryBuilder {
 		}
 	}
 
+	private void _addCMISContainsExpression(
+			CMISJunction cmisJunction, Query query, QueryConfig queryConfig)
+		throws SearchException {
+
+		CMISContainsExpression cmisContainsExpression =
+			new CMISContainsExpression();
+
+		traverseContentQuery(cmisContainsExpression, query, queryConfig);
+
+		if (!cmisContainsExpression.isEmpty()) {
+			cmisJunction.add(cmisContainsExpression);
+		}
+	}
+
 	private boolean _isContentFieldQueryTerm(QueryTerm queryTerm) {
 		String fieldName = queryTerm.getField();
 
 		return fieldName.equals(Field.CONTENT);
+	}
+
+	private boolean _isContentQuery(Query query) {
+		if (query instanceof BooleanQuery booleanQuery) {
+			for (BooleanClause<Query> booleanClause : booleanQuery.clauses()) {
+				if (!_isContentQuery(booleanClause.getClause())) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+		else if (query instanceof TermQuery termQuery) {
+			return _isContentFieldQueryTerm(termQuery.getQueryTerm());
+		}
+		else if (query instanceof WildcardQuery wildcardQuery) {
+			return _isContentFieldQueryTerm(wildcardQuery.getQueryTerm());
+		}
+
+		return false;
 	}
 
 	private static final String _STAR_PATTERN = Pattern.quote(StringPool.STAR);

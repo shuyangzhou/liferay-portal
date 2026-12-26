@@ -6,7 +6,6 @@
 package com.liferay.message.boards.internal.util;
 
 import com.liferay.message.boards.model.MBMessage;
-import com.liferay.message.boards.service.MBMessageLocalServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -34,9 +33,6 @@ public class MBUtil {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		MBMessage parentMessage = MBMessageLocalServiceUtil.getMBMessage(
-			parentMessageId);
-
 		Role defaultGroupRole = RoleLocalServiceUtil.getDefaultGroupRole(
 			groupId);
 		Role guestRole = RoleLocalServiceUtil.getRole(
@@ -50,7 +46,7 @@ public class MBUtil {
 				getAvailableResourcePermissionActionIds(
 					companyId, MBMessage.class.getName(),
 					ResourceConstants.SCOPE_INDIVIDUAL,
-					String.valueOf(parentMessage.getMessageId()), actionIds);
+					String.valueOf(parentMessageId), actionIds);
 
 		String[] groupPermissions = _getRolePermissions(
 			defaultGroupRole, roleIdsToActionIds);

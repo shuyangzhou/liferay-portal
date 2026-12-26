@@ -147,9 +147,6 @@ public class SelectLayoutTag extends IncludeTag {
 		long selPlid = ParamUtil.getLong(
 			httpServletRequest, "selPlid", LayoutConstants.DEFAULT_PLID);
 
-		String[] selectedLayoutIds = ParamUtil.getStringValues(
-			httpServletRequest, "layoutUuid");
-
 		return HashMapBuilder.<String, Object>put(
 			"checkDisplayPage", _checkDisplayPage
 		).put(
@@ -182,17 +179,17 @@ public class SelectLayoutTag extends IncludeTag {
 		).put(
 			"namespace", _namespace
 		).put(
-			"nodes",
-			_getLayoutsJSONArray(selectedLayoutIds, selPlid, themeDisplay)
+			"nodes", _getLayoutsJSONArray(selPlid, themeDisplay)
 		).put(
 			"privateLayout", _privateLayout
 		).put(
-			"selectedLayoutIds", selectedLayoutIds
+			"selectedLayoutIds",
+			ParamUtil.getStringValues(httpServletRequest, "layoutUuid")
 		).build();
 	}
 
 	private JSONArray _getLayoutsJSONArray(
-			String[] selectedLayoutIds, long selPlid, ThemeDisplay themeDisplay)
+			long selPlid, ThemeDisplay themeDisplay)
 		throws Exception {
 
 		Group group = themeDisplay.getScopeGroup();
@@ -213,8 +210,8 @@ public class SelectLayoutTag extends IncludeTag {
 			_checkDisplayPage, _enableCurrentPage,
 			themeDisplay.getScopeGroupId(), getRequest(), _includeDraftLayouts,
 			_itemSelectorReturnType, _privateLayout,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, selectedLayoutIds,
-			selPlid, QueryUtil.ALL_POS, end);
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, selPlid,
+			QueryUtil.ALL_POS, end);
 
 		return JSONUtil.put(
 			JSONUtil.put(

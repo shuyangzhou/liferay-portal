@@ -11,11 +11,8 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 
 /**
- * @author     Adolfo Pérez
- * @deprecated As of Mueller (7.2.x), replaced by {@link MBObjectsComparator}
- * @review
+ * @author Adolfo Pérez
  */
-@Deprecated
 public class MBObjectsTitleComparator<T> extends OrderByComparator<T> {
 
 	public static final String ORDER_BY_ASC =

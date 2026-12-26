@@ -5,7 +5,6 @@
 
 package com.liferay.knowledge.base.internal.helper;
 
-import com.liferay.knowledge.base.exception.NoSuchArticleException;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.portal.kernel.exception.PortalException;
 
@@ -16,13 +15,11 @@ import java.util.List;
  */
 public abstract class BaseKBArticleSiblingNavigationHelper {
 
-	public KBArticle[] getPreviousAndNextKBArticles(long kbArticleId)
+	public KBArticle[] getPreviousAndNextKBArticles(KBArticle kbArticle)
 		throws PortalException {
 
-		KBArticle kbArticle = findKBArticle(kbArticleId);
-
-		KBArticle[] previousAndNextKBArticles = getPreviousAndNextKBArticles(
-			kbArticle);
+		KBArticle[] previousAndNextKBArticles =
+			_getPreviousAndNextSiblingKBArticles(kbArticle);
 
 		KBArticle previousKBArticle = _getPreviousKBArticle(
 			kbArticle, previousAndNextKBArticles[0]);
@@ -39,36 +36,13 @@ public abstract class BaseKBArticleSiblingNavigationHelper {
 
 	protected abstract List<KBArticle> findChildKBArticles(KBArticle kbArticle);
 
-	protected abstract KBArticle findKBArticle(long kbArticleId)
-		throws NoSuchArticleException;
-
-	protected KBArticle[] getPreviousAndNextKBArticles(KBArticle kbArticle) {
-		List<KBArticle> kbArticles = findChildKBArticles(kbArticle);
-
-		int index = kbArticles.indexOf(kbArticle);
-
-		KBArticle[] previousAndNextKBArticles = {null, kbArticle, null};
-
-		if (index > 0) {
-			previousAndNextKBArticles[0] = kbArticles.get(index - 1);
-		}
-
-		if (index < (kbArticles.size() - 1)) {
-			previousAndNextKBArticles[2] = kbArticles.get(index + 1);
-		}
-
-		return previousAndNextKBArticles;
-	}
-
 	private KBArticle _getNextAncestorKBArticle(
-			long kbArticleId, KBArticle nextKBArticle)
+			KBArticle kbArticle, KBArticle nextKBArticle)
 		throws PortalException {
 
 		if (nextKBArticle != null) {
 			return nextKBArticle;
 		}
-
-		KBArticle kbArticle = findKBArticle(kbArticleId);
 
 		KBArticle parentKBArticle = kbArticle.getParentKBArticle();
 
@@ -76,11 +50,11 @@ public abstract class BaseKBArticleSiblingNavigationHelper {
 			return null;
 		}
 
-		KBArticle[] previousAndNextKBArticles = getPreviousAndNextKBArticles(
-			parentKBArticle);
+		KBArticle[] previousAndNextKBArticles =
+			_getPreviousAndNextSiblingKBArticles(parentKBArticle);
 
 		return _getNextAncestorKBArticle(
-			parentKBArticle.getKbArticleId(), previousAndNextKBArticles[2]);
+			parentKBArticle, previousAndNextKBArticles[2]);
 	}
 
 	private KBArticle _getNextKBArticle(
@@ -93,8 +67,37 @@ public abstract class BaseKBArticleSiblingNavigationHelper {
 			return firstChildKBArticle;
 		}
 
-		return _getNextAncestorKBArticle(
-			kbArticle.getKbArticleId(), nextKBArticle);
+		return _getNextAncestorKBArticle(kbArticle, nextKBArticle);
+	}
+
+	private KBArticle[] _getPreviousAndNextSiblingKBArticles(
+		KBArticle kbArticle) {
+
+		KBArticle[] previousAndNextKBArticles = {null, kbArticle, null};
+
+		List<KBArticle> kbArticles = findChildKBArticles(kbArticle);
+
+		for (int i = 0; i < kbArticles.size(); i++) {
+			KBArticle curKBArticle = kbArticles.get(i);
+
+			if (curKBArticle.getResourcePrimKey() !=
+					kbArticle.getResourcePrimKey()) {
+
+				continue;
+			}
+
+			if (i > 0) {
+				previousAndNextKBArticles[0] = kbArticles.get(i - 1);
+			}
+
+			if (i < (kbArticles.size() - 1)) {
+				previousAndNextKBArticles[2] = kbArticles.get(i + 1);
+			}
+
+			break;
+		}
+
+		return previousAndNextKBArticles;
 	}
 
 	private KBArticle _getPreviousKBArticle(

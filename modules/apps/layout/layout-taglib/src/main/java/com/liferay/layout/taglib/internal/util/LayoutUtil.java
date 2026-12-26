@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -93,8 +92,7 @@ public class LayoutUtil {
 			boolean checkDisplayPage, boolean enableCurrentPage, long groupId,
 			HttpServletRequest httpServletRequest, boolean includeDraftLayouts,
 			String itemSelectorReturnType, boolean privateLayout,
-			long parentLayoutId, String[] selectedLayoutUuid, long selPlid,
-			int start, int end)
+			long parentLayoutId, long selPlid, int start, int end)
 		throws Exception {
 
 		ThemeDisplay themeDisplay =
@@ -196,17 +194,6 @@ public class LayoutUtil {
 					"privateLayout", layout.isPrivateLayout()
 				).put(
 					"returnType", itemSelectorReturnType
-				).put(
-					"selected",
-					() -> {
-						if (ArrayUtil.contains(
-								selectedLayoutUuid, layout.getUuid())) {
-
-							return true;
-						}
-
-						return null;
-					}
 				).put(
 					"url",
 					PortalUtil.getLayoutRelativeURL(layout, themeDisplay, false)

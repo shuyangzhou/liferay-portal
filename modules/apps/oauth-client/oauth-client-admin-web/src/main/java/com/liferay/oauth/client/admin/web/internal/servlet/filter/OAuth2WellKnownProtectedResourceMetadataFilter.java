@@ -8,21 +8,11 @@ package com.liferay.oauth.client.admin.web.internal.servlet.filter;
 import com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata;
 import com.liferay.oauth.client.persistence.service.OAuthClientPRLocalMetadataLocalService;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.servlet.BaseFilter;
-import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.servlet.ServletResponseUtil;
-import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.Filter;
-import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -40,72 +30,23 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = Filter.class
 )
-public class OAuth2WellKnownProtectedResourceMetadataFilter extends BaseFilter {
+public class OAuth2WellKnownProtectedResourceMetadataFilter
+	extends BaseOAuth2WellKnownMetadataFilter {
 
 	@Override
-	public boolean isFilterEnabled(
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse) {
-
-		return FeatureFlagManagerUtil.isEnabled(
-			CompanyThreadLocal.getCompanyId(), "LPD-63415");
-	}
-
-	@Override
-	protected void processFilter(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, FilterChain filterChain)
-		throws Exception {
-
-		httpServletResponse.setHeader(
-			"Access-Control-Allow-Headers",
-			"Authorization, Content-Type, MCP-Protocol-Version");
-		httpServletResponse.setHeader(
-			"Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-		httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
-		httpServletResponse.setHeader("Access-Control-Max-Age", "300");
-
-		String method = httpServletRequest.getMethod();
-
-		if (Objects.equals(method, "OPTIONS")) {
-			httpServletResponse.setStatus(HttpServletResponse.SC_NO_CONTENT);
-
-			return;
-		}
-
-		if (!Objects.equals(method, "GET") && !Objects.equals(method, "HEAD")) {
-			httpServletResponse.setHeader("Allow", "GET, HEAD, OPTIONS");
-			httpServletResponse.sendError(
-				HttpServletResponse.SC_METHOD_NOT_ALLOWED);
-
-			return;
-		}
+	protected String getMetadataJSON(
+		long companyId, HttpServletRequest httpServletRequest) {
 
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
-			_fetchOAuthClientPRLocalMetadata(
-				CompanyThreadLocal.getCompanyId(), httpServletRequest);
+			_fetchOAuthClientPRLocalMetadata(companyId, httpServletRequest);
 
 		if ((oAuthClientPRLocalMetadata == null) ||
 			!oAuthClientPRLocalMetadata.isLocalWellKnownEnabled()) {
 
-			httpServletResponse.sendError(HttpServletResponse.SC_NOT_FOUND);
-
-			return;
+			return null;
 		}
 
-		httpServletResponse.setCharacterEncoding(StringPool.UTF8);
-		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
-		httpServletResponse.setHeader(
-			HttpHeaders.CACHE_CONTROL, "public, max-age=300");
-		httpServletResponse.setStatus(HttpServletResponse.SC_OK);
-
-		if (Objects.equals(method, "GET")) {
-			ServletResponseUtil.write(
-				httpServletResponse,
-				oAuthClientPRLocalMetadata.getMetadataJSON());
-		}
-
-		httpServletResponse.flushBuffer();
+		return oAuthClientPRLocalMetadata.getMetadataJSON();
 	}
 
 	private OAuthClientPRLocalMetadata _fetchOAuthClientPRLocalMetadata(

@@ -59,10 +59,6 @@ public class CMISFolder extends BaseCMISModel implements Folder {
 		CMISFolder cmisFolder = new CMISFolder(
 			_cmisRepository, _uuid, _folderId, _cmisFolder);
 
-		cmisFolder.setCompanyId(getCompanyId());
-		cmisFolder.setFolderId(getFolderId());
-		cmisFolder.setGroupId(getGroupId());
-
 		try {
 			cmisFolder.setParentFolder(getParentFolder());
 		}
@@ -71,8 +67,6 @@ public class CMISFolder extends BaseCMISModel implements Folder {
 				_log.debug(exception);
 			}
 		}
-
-		cmisFolder.setPrimaryKey(getPrimaryKey());
 
 		return cmisFolder;
 	}
@@ -235,19 +229,10 @@ public class CMISFolder extends BaseCMISModel implements Folder {
 
 	@Override
 	public Folder getParentFolder() throws PortalException {
-		Folder parentFolder = null;
+		Folder parentFolder = getCachedParentFolder();
 
-		try {
-			parentFolder = super.getParentFolder();
-
-			if (parentFolder != null) {
-				return parentFolder;
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+		if (parentFolder != null) {
+			return parentFolder;
 		}
 
 		if (_cmisFolder.isRootFolder()) {

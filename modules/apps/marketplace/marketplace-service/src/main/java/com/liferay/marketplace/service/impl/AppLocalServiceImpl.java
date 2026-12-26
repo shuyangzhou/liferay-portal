@@ -113,7 +113,7 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 	public App deleteApp(long appId) throws PortalException {
 		App app = appPersistence.findByPrimaryKey(appId);
 
-		return deleteApp(app);
+		return appLocalService.deleteApp(app);
 	}
 
 	@Override
@@ -345,6 +345,8 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 			long appId = counterLocalService.increment();
 
 			app = appPersistence.create(appId);
+
+			app.setCreateDate(date);
 		}
 
 		if (user != null) {
@@ -353,7 +355,6 @@ public class AppLocalServiceImpl extends AppLocalServiceBaseImpl {
 			app.setUserName(user.getFullName());
 		}
 
-		app.setCreateDate(date);
 		app.setModifiedDate(date);
 		app.setRemoteAppId(remoteAppId);
 		app.setTitle(title);

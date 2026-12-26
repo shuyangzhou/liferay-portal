@@ -7,7 +7,6 @@ package com.liferay.message.boards.web.internal.portlet.configuration.icon;
 
 import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.constants.MBPortletKeys;
-import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBThread;
 import com.liferay.message.boards.web.internal.portlet.action.ActionUtil;
@@ -78,13 +77,15 @@ public class DeleteThreadPortletConfigurationIcon
 		).buildPortletURL();
 
 		try {
-			MBCategory category = ActionUtil.getCategory(portletRequest);
+			ActionUtil.getCategory(portletRequest);
 
 			PortletURL parentCategoryURL = PortletURLFactoryUtil.create(
 				portletRequest, MBPortletKeys.MESSAGE_BOARDS_ADMIN,
 				PortletRequest.RENDER_PHASE);
 
-			long categoryId = getCategoryId(category);
+			MBMessage message = ActionUtil.getMessage(portletRequest);
+
+			long categoryId = message.getCategoryId();
 
 			if (categoryId == MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
 				parentCategoryURL.setParameter(
@@ -98,9 +99,6 @@ public class DeleteThreadPortletConfigurationIcon
 			}
 
 			deleteURL.setParameter("redirect", parentCategoryURL.toString());
-
-			MBMessage message = ActionUtil.getMessage(portletRequest);
-
 			deleteURL.setParameter(
 				"threadId", String.valueOf(message.getThreadId()));
 		}
@@ -146,16 +144,6 @@ public class DeleteThreadPortletConfigurationIcon
 		}
 
 		return false;
-	}
-
-	protected long getCategoryId(MBCategory category) {
-		long categoryId = MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID;
-
-		if (category != null) {
-			categoryId = category.getCategoryId();
-		}
-
-		return categoryId;
 	}
 
 	protected boolean isTrashEnabled(long groupId) {

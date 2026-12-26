@@ -31,14 +31,6 @@ public class DynamicServletRequest extends HttpServletRequestWrapper {
 
 	public static HttpServletRequest addQueryString(
 		HttpServletRequest httpServletRequest,
-		Map<String, String[]> parameterMap, String queryString) {
-
-		return addQueryString(
-			httpServletRequest, parameterMap, queryString, true);
-	}
-
-	public static HttpServletRequest addQueryString(
-		HttpServletRequest httpServletRequest,
 		Map<String, String[]> parameterMap, String queryString,
 		boolean inherit) {
 
