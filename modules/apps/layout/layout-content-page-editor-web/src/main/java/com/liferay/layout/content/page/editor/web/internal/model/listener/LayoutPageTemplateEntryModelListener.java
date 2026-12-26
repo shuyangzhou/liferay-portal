@@ -12,7 +12,6 @@ import com.liferay.fragment.listener.FragmentEntryLinkListener;
 import com.liferay.fragment.listener.FragmentEntryLinkListenerRegistry;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
-import com.liferay.fragment.service.FragmentEntryLinkService;
 import com.liferay.info.item.InfoItemFormVariation;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
@@ -41,6 +40,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -362,9 +362,10 @@ public class LayoutPageTemplateEntryModelListener
 				UpdateLayoutStatusThreadLocal.
 					setUpdateLayoutStatusWithSafeCloseable(false)) {
 
-			_fragmentEntryLinkService.updateFragmentEntryLink(
+			_fragmentEntryLinkLocalService.updateFragmentEntryLink(
+				PrincipalThreadLocal.getUserId(),
 				fragmentEntryLink.getFragmentEntryLinkId(),
-				editableValuesJSONObject.toString());
+				editableValuesJSONObject.toString(), true);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -442,9 +443,6 @@ public class LayoutPageTemplateEntryModelListener
 
 	@Reference
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
-
-	@Reference
-	private FragmentEntryLinkService _fragmentEntryLinkService;
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;

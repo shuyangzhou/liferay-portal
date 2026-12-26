@@ -577,6 +577,33 @@ public class SitemapRegenerationSchedulerTest {
 	}
 
 	@Test
+	public void testRegenerateSitemapWithOtherRegenerationInProgress()
+		throws Exception {
+
+		long companyId = TestPropsValues.getCompanyId();
+
+		String key = StringBundler.concat(
+			SitemapConstants.ASSET_TYPE_KEY_PAGES, StringPool.SLASH,
+			_group.getGroupId(), StringPool.AT, companyId);
+
+		_lockManager.lock(
+			TestPropsValues.getUserId(), _CLASS_NAME_SITEMAP_MANAGER_IMPL, key,
+			_CLASS_NAME_SITEMAP_MANAGER_IMPL, false, Time.MINUTE, false);
+
+		try {
+			_sitemapManager.regenerateSitemap(
+				SitemapConstants.ASSET_TYPE_KEY_PAGES, companyId,
+				_group.getGroupId());
+		}
+		finally {
+			_lockManager.unlock(_CLASS_NAME_SITEMAP_MANAGER_IMPL, key);
+		}
+
+		_assertSiteSitemapRegenerationEntry(
+			SitemapConstants.ASSET_TYPE_KEY_PAGES);
+	}
+
+	@Test
 	public void testRegenerateSitemapWithPageLayoutIndexMode()
 		throws Exception {
 
@@ -784,7 +811,19 @@ public class SitemapRegenerationSchedulerTest {
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
 					_getObjectEntryCompanyConfigurationTemporarySwapper(
-						ObjectDefinitionConstants.SCOPE_COMPANY)) {
+						ObjectDefinitionConstants.SCOPE_COMPANY,
+						SitemapConstants.INDEX_MODE_ASSET_TYPE)) {
+
+			_addObjectEntry(_group.getGroupId());
+
+			List<SiteSitemapRegenerationEntry> siteSitemapRegenerationEntries =
+				_getSiteSitemapRegenerationEntries(
+					SitemapConstants.ASSET_TYPE_KEY_OBJECT_ENTRIES,
+					_group.getGroupId());
+
+			Assert.assertEquals(
+				siteSitemapRegenerationEntries.toString(), 0,
+				siteSitemapRegenerationEntries.size());
 
 			_addObjectEntry(0);
 
@@ -799,7 +838,9 @@ public class SitemapRegenerationSchedulerTest {
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
-					_getPageLayoutCompanyConfigurationTemporarySwapper()) {
+					_getObjectEntryCompanyConfigurationTemporarySwapper(
+						ObjectDefinitionConstants.SCOPE_SITE,
+						SitemapConstants.INDEX_MODE_PAGE_LAYOUT)) {
 
 			_addObjectEntry(_group.getGroupId());
 
@@ -990,7 +1031,8 @@ public class SitemapRegenerationSchedulerTest {
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
 					_getObjectEntryCompanyConfigurationTemporarySwapper(
-						ObjectDefinitionConstants.SCOPE_SITE)) {
+						ObjectDefinitionConstants.SCOPE_SITE,
+						SitemapConstants.INDEX_MODE_ASSET_TYPE)) {
 
 			_deleteSiteSitemapRegenerationEntries();
 
@@ -1191,7 +1233,8 @@ public class SitemapRegenerationSchedulerTest {
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
 					_getObjectEntryCompanyConfigurationTemporarySwapper(
-						ObjectDefinitionConstants.SCOPE_SITE)) {
+						ObjectDefinitionConstants.SCOPE_SITE,
+						SitemapConstants.INDEX_MODE_ASSET_TYPE)) {
 
 			_deleteSiteSitemapRegenerationEntries();
 
@@ -1292,7 +1335,8 @@ public class SitemapRegenerationSchedulerTest {
 	}
 
 	private CompanyConfigurationTemporarySwapper
-			_getObjectEntryCompanyConfigurationTemporarySwapper(String scope)
+			_getObjectEntryCompanyConfigurationTemporarySwapper(
+				String scope, String xmlSitemapIndexMode)
 		throws Exception {
 
 		ObjectDefinition objectDefinition = _publishObjectDefinition(scope);
@@ -1309,7 +1353,7 @@ public class SitemapRegenerationSchedulerTest {
 			).put(
 				"xmlSitemapIndexEnabled", true
 			).put(
-				"xmlSitemapIndexMode", SitemapConstants.INDEX_MODE_ASSET_TYPE
+				"xmlSitemapIndexMode", xmlSitemapIndexMode
 			).build());
 	}
 

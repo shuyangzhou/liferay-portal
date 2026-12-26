@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
@@ -166,10 +165,6 @@ public abstract class BaseConfigurationFactory {
 		}
 
 		return defaultValue;
-	}
-
-	protected String getServiceAddress(Company company) {
-		return Http.HTTPS_WITH_SLASH.concat(company.getVirtualHostname());
 	}
 
 	protected void logOAuth2Application(OAuth2Application oAuth2Application) {

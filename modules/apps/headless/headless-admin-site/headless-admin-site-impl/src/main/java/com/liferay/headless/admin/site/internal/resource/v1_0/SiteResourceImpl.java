@@ -9,7 +9,6 @@ import com.liferay.asset.categories.thread.local.AssetVocabularyThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
-import com.liferay.google.places.constants.GooglePlacesWebKeys;
 import com.liferay.headless.admin.site.dto.v1_0.AnalyticsConfiguration;
 import com.liferay.headless.admin.site.dto.v1_0.GoogleAnalyticsConfiguration;
 import com.liferay.headless.admin.site.dto.v1_0.RatingsTypes;
@@ -989,7 +988,7 @@ public class SiteResourceImpl
 	private String _getTypeSettings(
 		Site site, UnicodeProperties oldUnicodeProperties) {
 
-		UnicodeProperties unicodeProperties = new UnicodeProperties();
+		UnicodeProperties unicodeProperties = new UnicodeProperties(true);
 
 		AnalyticsConfiguration analyticsConfiguration =
 			site.getAnalyticsConfiguration();
@@ -1154,18 +1153,27 @@ public class SiteResourceImpl
 			return unicodeProperties.toString();
 		}
 
-		for (String excludedTypeSetting : _EXCLUDED_TYPE_SETTINGS) {
-			String typeSettingValue = oldUnicodeProperties.get(
-				excludedTypeSetting);
+		for (Map.Entry<String, String> entry :
+				oldUnicodeProperties.entrySet()) {
 
-			if (typeSettingValue == null) {
+			if (ArrayUtil.contains(_SITE_TYPE_SETTINGS, entry.getKey())) {
 				continue;
 			}
 
-			unicodeProperties.put(excludedTypeSetting, typeSettingValue);
+			unicodeProperties.put(entry.getKey(), entry.getValue());
 		}
 
 		return unicodeProperties.toString();
+	}
+
+	private Boolean _getTypeSettingsBoolean(Group group, String key) {
+		String value = group.getTypeSettingsProperty(key);
+
+		if (value == null) {
+			return null;
+		}
+
+		return GetterUtil.getBoolean(value);
 	}
 
 	private void _initThemeDisplay() throws Exception {
@@ -1229,9 +1237,8 @@ public class SiteResourceImpl
 						}
 					});
 				setAssetAutoTaggingEnabled(
-					() -> Boolean.parseBoolean(
-						group.getTypeSettingsProperty(
-							"assetAutoTaggingEnabled")));
+					() -> _getTypeSettingsBoolean(
+						group, "assetAutoTaggingEnabled"));
 				setContentSharingWithChildrenEnabled(
 					group::isContentSharingWithChildrenEnabled);
 				setCreator(
@@ -1249,9 +1256,8 @@ public class SiteResourceImpl
 					() -> LocalizedMapUtil.getI18nMap(
 						group.getDescriptiveNameMap()));
 				setDirectoryIndexingEnabled(
-					() -> Boolean.parseBoolean(
-						group.getTypeSettingsProperty(
-							"directoryIndexingEnabled")));
+					() -> _getTypeSettingsBoolean(
+						group, "directoryIndexingEnabled"));
 				setExternalReferenceCode(group::getExternalReferenceCode);
 				setFriendlyUrlPath(group::getFriendlyURL);
 				setId(group::getGroupId);
@@ -1304,8 +1310,7 @@ public class SiteResourceImpl
 					() -> MembershipType.create(
 						GroupConstants.getTypeLabel(group.getType())));
 				setMentionsEnabled(
-					() -> Boolean.parseBoolean(
-						group.getTypeSettingsProperty("mentionsEnabled")));
+					() -> _getTypeSettingsBoolean(group, "mentionsEnabled"));
 				setName(() -> group.getName(LocaleUtil.getDefault()));
 				setName_i18n(
 					() -> LocalizedMapUtil.getI18nMap(group.getNameMap()));
@@ -1322,14 +1327,20 @@ public class SiteResourceImpl
 					});
 				setRatingsTypes(() -> _getRatingsTypes(group));
 				setSharingEnabled(
-					() -> Boolean.parseBoolean(
-						group.getTypeSettingsProperty("sharingEnabled")));
+					() -> _getTypeSettingsBoolean(group, "sharingEnabled"));
 				setTrashEnabled(
-					() -> Boolean.parseBoolean(
-						group.getTypeSettingsProperty("trashEnabled")));
+					() -> _getTypeSettingsBoolean(group, "trashEnabled"));
 				setTrashEntriesMaxAge(
-					() -> GetterUtil.getInteger(
-						group.getTypeSettingsProperty("trashEntriesMaxAge")));
+					() -> {
+						String trashEntriesMaxAge =
+							group.getTypeSettingsProperty("trashEntriesMaxAge");
+
+						if (trashEntriesMaxAge == null) {
+							return null;
+						}
+
+						return GetterUtil.getInteger(trashEntriesMaxAge);
+					});
 			}
 		};
 	}
@@ -1389,9 +1400,25 @@ public class SiteResourceImpl
 		}
 	}
 
-	private static final String[] _EXCLUDED_TYPE_SETTINGS = {
-		GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY, "defaultSiteRoleIds",
-		"defaultTeamIds", "googleMapsAPIKey"
+	private static final String[] _SITE_TYPE_SETTINGS = {
+		"MAP_PROVIDER_KEY", "analytics_matomo", "assetAutoTaggingEnabled",
+		"com.liferay.blogs.model.BlogsEntry_RatingsType",
+		"com.liferay.bookmarks.model.BookmarksEntry_RatingsType",
+		"com.liferay.document.library.kernel.model.DLFileEntry_RatingsType",
+		"com.liferay.journal.model.JournalArticle_RatingsType",
+		"com.liferay.knowledge.base.model.KBArticle_RatingsType",
+		"com.liferay.message.boards.model.MBDiscussion_RatingsType",
+		"com.liferay.message.boards.model.MBMessage_RatingsType",
+		"com.liferay.portal.kernel.model.Layout_RatingsType",
+		"com.liferay.wiki.model.WikiPage_RatingsType",
+		"contentSharingWithChildrenEnabled", "directoryIndexingEnabled",
+		"googleAnalytics4CustomConfiguration", "googleAnalytics4Id",
+		"googleAnalyticsCreateCustomConfiguration",
+		"googleAnalyticsCustomConfiguration", "googleAnalyticsId",
+		GroupConstants.TYPE_SETTINGS_KEY_INHERIT_LOCALES, "languageId",
+		PropsKeys.LOCALES, GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE,
+		"mentionsEnabled", "sharingEnabled", "trashEnabled",
+		"trashEntriesMaxAge"
 	};
 
 	@Reference

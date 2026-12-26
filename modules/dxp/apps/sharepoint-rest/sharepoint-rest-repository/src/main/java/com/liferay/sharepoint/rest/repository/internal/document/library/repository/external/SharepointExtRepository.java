@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -387,8 +388,8 @@ public class SharepointExtRepository implements ExtRepository {
 		try {
 			if ((extRepositoryObjectType == ExtRepositoryObjectType.FOLDER) &&
 				(extRepositoryObjectKey.equals(_libraryPath) ||
-				 extRepositoryObjectKey.equals(
-					 StringPool.SLASH + _libraryPath))) {
+				 StringUtil.equalsIgnoreCase(
+					 extRepositoryObjectKey, _libraryServerRelativeURL))) {
 
 				return (T)_rootFolder;
 			}
@@ -502,22 +503,18 @@ public class SharepointExtRepository implements ExtRepository {
 			extRepositoryObject.getExtRepositoryModelKey();
 
 		if (extRepositoryModelKey.equals(
-				_rootFolder.getExtRepositoryModelKey())) {
-
-			return null;
-		}
-
-		String parentFolderExtRepositoryModelKey =
-			_getParentFolderExtRepositoryModelKey(extRepositoryModelKey);
-
-		if (Validator.isNull(parentFolderExtRepositoryModelKey) ||
-			parentFolderExtRepositoryModelKey.equals(
-				_rootFolder.getExtRepositoryModelKey())) {
+				_rootFolder.getExtRepositoryModelKey()) ||
+			StringUtil.equalsIgnoreCase(
+				extRepositoryModelKey, _libraryServerRelativeURL)) {
 
 			return null;
 		}
 
 		int pos = extRepositoryModelKey.lastIndexOf(CharPool.SLASH);
+
+		if (pos == -1) {
+			return null;
+		}
 
 		String parentFolderPath = extRepositoryModelKey.substring(0, pos);
 
@@ -595,6 +592,10 @@ public class SharepointExtRepository implements ExtRepository {
 			GetterUtil.getString(
 				typeSettingsUnicodeProperties.getProperty("site-absolute-url"),
 				StringPool.DASH));
+
+		_libraryServerRelativeURL =
+			HttpComponentsUtil.getPath(_siteAbsoluteURL) + StringPool.SLASH +
+				_libraryPath;
 
 		_sharepointURLHelper = new SharepointURLHelper(
 			_siteAbsoluteURL, _RESULTS_SOURCE_ID);
@@ -850,17 +851,11 @@ public class SharepointExtRepository implements ExtRepository {
 	private String _getExtRepositoryObjectKey(
 		String extRepositoryFolderKey, String title) {
 
-		StringBundler sb = new StringBundler(4);
-
-		if (!StringUtil.startsWith(extRepositoryFolderKey, StringPool.SLASH)) {
-			sb.append(StringPool.SLASH);
+		if (extRepositoryFolderKey.equals(_libraryPath)) {
+			extRepositoryFolderKey = _libraryServerRelativeURL;
 		}
 
-		sb.append(extRepositoryFolderKey);
-		sb.append(StringPool.SLASH);
-		sb.append(title);
-
-		return sb.toString();
+		return extRepositoryFolderKey + StringPool.SLASH + title;
 	}
 
 	private InputStream _getInputStream(SharepointModel sharepointModel)
@@ -896,18 +891,6 @@ public class SharepointExtRepository implements ExtRepository {
 		_handleHttpResponseError(httpResponse, url);
 
 		return JSONFactoryUtil.createJSONObject(httpResponse.getBody());
-	}
-
-	private String _getParentFolderExtRepositoryModelKey(
-		String extRepositoryModelKey) {
-
-		int pos = extRepositoryModelKey.lastIndexOf(StringPool.SLASH);
-
-		if (pos == -1) {
-			return null;
-		}
-
-		return extRepositoryModelKey.substring(pos + 1);
 	}
 
 	private void _handleHttpResponseError(
@@ -1027,7 +1010,8 @@ public class SharepointExtRepository implements ExtRepository {
 	private void _validateExtension(String oldPath, String newPath)
 		throws PortalException {
 
-		String oldExtension = FileUtil.getExtension(oldPath);
+		String oldExtension = FileUtil.getExtension(
+			FileUtil.getShortFileName(oldPath));
 
 		String newExtension = FileUtil.getExtension(newPath);
 
@@ -1042,6 +1026,7 @@ public class SharepointExtRepository implements ExtRepository {
 		"8413cd39-2156-4e00-b54d-11efd9abdb89";
 
 	private String _libraryPath;
+	private String _libraryServerRelativeURL;
 	private final Map<String, Object> _properties;
 	private ExtRepositoryFolder _rootFolder;
 	private final SharepointRepositoryConfiguration

@@ -64,12 +64,13 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 		FragmentRendererContext fragmentRendererContext) {
 
 		try {
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				StringUtil.read(
-					getClass(), "dependencies/cms_sidebar_configuration.json"));
+			if (_configurationJSON == null) {
+				_configurationJSON = StringUtil.read(
+					getClass(), "dependencies/cms_sidebar_configuration.json");
+			}
 
 			return _fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
+				_jsonFactory.createJSONObject(_configurationJSON),
 				ResourceBundleUtil.getBundle("content.Language", getClass()));
 		}
 		catch (JSONException jsonException) {
@@ -215,6 +216,8 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 
 	@Reference
 	private AssetLibraryResource.Factory _assetLibraryResourceFactory;
+
+	private volatile String _configurationJSON;
 
 	@Reference
 	private FragmentEntryConfigurationParser _fragmentEntryConfigurationParser;

@@ -129,10 +129,6 @@ public class FinderColumn<T extends BaseModel<T>> {
 		queryPos.add(normalizedValue);
 	}
 
-	public Object extractValue(T entity) {
-		return valueExtractor.apply(entity);
-	}
-
 	public String getKeyFragment() {
 		return _keyFragment;
 	}

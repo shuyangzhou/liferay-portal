@@ -81,9 +81,7 @@ import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
 
-import java.util.Collections;
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -385,6 +383,14 @@ public class JournalContentDisplayContext {
 						ddmTemplateExternalReferenceCode,
 						_themeDisplay.getScopeGroupId(), true);
 
+			if (ddmTemplate == null) {
+				ddmTemplate =
+					_ddmTemplateLocalService.
+						fetchDDMTemplateByExternalReferenceCode(
+							ddmTemplateExternalReferenceCode,
+							getArticleGroupId(), false);
+			}
+
 			if (ddmTemplate != null) {
 				ddmTemplateKey = ddmTemplate.getTemplateKey();
 			}
@@ -408,41 +414,21 @@ public class JournalContentDisplayContext {
 			return _ddmTemplateKey;
 		}
 
-		for (DDMTemplate ddmTemplate : getDDMTemplates()) {
-			if (_ddmTemplateKey.equals(ddmTemplate.getTemplateKey())) {
-				return _ddmTemplateKey;
-			}
+		DDMTemplate ddmTemplate = _ddmTemplateLocalService.fetchTemplate(
+			article.getGroupId(), _portal.getClassNameId(DDMStructure.class),
+			_ddmTemplateKey, true);
+
+		if (ddmTemplate == null) {
+			ddmTemplate = _getDDMTemplate(_ddmTemplateKey);
 		}
 
-		_ddmTemplateKey = article.getDDMTemplateKey();
+		if ((ddmTemplate == null) ||
+			(ddmTemplate.getClassPK() != article.getDDMStructureId())) {
+
+			_ddmTemplateKey = article.getDDMTemplateKey();
+		}
 
 		return _ddmTemplateKey;
-	}
-
-	public List<DDMTemplate> getDDMTemplates() throws PortalException {
-		if (_ddmTemplates != null) {
-			return _ddmTemplates;
-		}
-
-		JournalArticle article = getArticle();
-
-		if (article == null) {
-			return Collections.emptyList();
-		}
-
-		try {
-			_ddmTemplates = _ddmTemplateLocalService.getTemplates(
-				article.getGroupId(),
-				PortalUtil.getClassNameId(DDMStructure.class),
-				article.getDDMStructureId(), true);
-		}
-		catch (PortalException portalException) {
-			_log.error(
-				"Unable to get DDM temmplate for article " + article.getId(),
-				portalException);
-		}
-
-		return _ddmTemplates;
 	}
 
 	public DDMTemplate getDefaultDDMTemplate() throws PortalException {
@@ -1107,9 +1093,17 @@ public class JournalContentDisplayContext {
 			return null;
 		}
 
-		return _ddmTemplateLocalService.fetchTemplate(
+		DDMTemplate ddmTemplate = _ddmTemplateLocalService.fetchTemplate(
 			_themeDisplay.getScopeGroupId(),
 			_portal.getClassNameId(DDMStructure.class), ddmTemplateKey, true);
+
+		if (ddmTemplate != null) {
+			return ddmTemplate;
+		}
+
+		return _ddmTemplateLocalService.fetchTemplate(
+			article.getGroupId(), _portal.getClassNameId(DDMStructure.class),
+			ddmTemplateKey);
 	}
 
 	private Group _getGroup() {
@@ -1137,7 +1131,6 @@ public class JournalContentDisplayContext {
 	private final DDMTemplateLocalService _ddmTemplateLocalService;
 	private final ModelResourcePermission<DDMTemplate>
 		_ddmTemplateModelResourcePermission;
-	private List<DDMTemplate> _ddmTemplates;
 	private DDMTemplate _defaultDDMTemplate;
 	private Boolean _expired;
 	private Boolean _hasViewPermission;

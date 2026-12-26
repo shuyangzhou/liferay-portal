@@ -10,6 +10,7 @@ import com.liferay.commerce.exception.CommerceShipmentInactiveWarehouseException
 import com.liferay.commerce.exception.CommerceShipmentItemQuantityException;
 import com.liferay.commerce.exception.CommerceShipmentStatusException;
 import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
+import com.liferay.commerce.inventory.model.CommerceInventoryBookedQuantity;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
@@ -168,6 +169,13 @@ public class CommerceShipmentItemLocalServiceImpl
 
 		commerceShipmentItem.setCommerceShipmentId(commerceShipmentId);
 		commerceShipmentItem.setCommerceOrderItemId(commerceOrderItemId);
+		commerceShipmentItem.setQuantity(BigDecimal.ZERO);
+
+		CommerceOrderItem commerceOrderItem =
+			_commerceOrderItemPersistence.findByPrimaryKey(commerceOrderItemId);
+
+		commerceShipmentItem.setUnitOfMeasureKey(
+			commerceOrderItem.getUnitOfMeasureKey());
 
 		commerceShipmentItem = commerceShipmentItemPersistence.update(
 			commerceShipmentItem);
@@ -235,7 +243,8 @@ public class CommerceShipmentItemLocalServiceImpl
 
 		// Commerce order item
 
-		BigDecimal shippedQuantity = commerceShipmentItem.getQuantity();
+		BigDecimal shippedQuantity = BigDecimalUtil.get(
+			commerceShipmentItem.getQuantity(), BigDecimal.ZERO);
 
 		try {
 			commerceOrderItem =
@@ -249,6 +258,7 @@ public class CommerceShipmentItemLocalServiceImpl
 				(shippedQuantity.compareTo(BigDecimal.ZERO) > 0)) {
 
 				_restoreStockQuantity(
+					commerceShipmentItem.getCommerceInventoryWarehouseId(),
 					commerceOrderItem, commerceShipmentItem,
 					commerceShipmentItem.getQuantity());
 			}
@@ -342,13 +352,17 @@ public class CommerceShipmentItemLocalServiceImpl
 			_commerceOrderItemPersistence.findByPrimaryKey(
 				commerceShipmentItem.getCommerceOrderItemId());
 
-		BigDecimal originalQuantity = commerceShipmentItem.getQuantity();
+		BigDecimal originalQuantity = BigDecimalUtil.get(
+			commerceShipmentItem.getQuantity(), BigDecimal.ZERO);
 
 		if (validateInventory && !LazyReferencingThreadLocal.isEnabled()) {
 			_validate(
 				commerceOrderItem, commerceShipmentItem.getCommerceShipment(),
 				commerceInventoryWarehouseId, originalQuantity, quantity);
 		}
+
+		long originalCommerceInventoryWarehouseId =
+			commerceShipmentItem.getCommerceInventoryWarehouseId();
 
 		commerceShipmentItem.setCommerceInventoryWarehouseId(
 			commerceInventoryWarehouseId);
@@ -368,18 +382,29 @@ public class CommerceShipmentItemLocalServiceImpl
 
 		// Stock quantity
 
-		if (BigDecimalUtil.eq(
-				commerceOrderItem.getQuantity(),
-				commerceOrderItem.getShippedQuantity())) {
+		BigDecimal consumedQuantity = quantityDelta;
+		BigDecimal restoredQuantity = quantityDelta.negate();
+
+		if (commerceInventoryWarehouseId !=
+				originalCommerceInventoryWarehouseId) {
+
+			consumedQuantity = quantity;
+			restoredQuantity = originalQuantity;
+		}
+
+		if ((originalCommerceInventoryWarehouseId > 0) &&
+			BigDecimalUtil.gt(restoredQuantity, BigDecimal.ZERO)) {
 
 			_restoreStockQuantity(
-				commerceOrderItem, commerceShipmentItem, quantityDelta.abs());
+				originalCommerceInventoryWarehouseId, commerceOrderItem,
+				commerceShipmentItem, restoredQuantity);
 		}
-		else {
+
+		if (BigDecimalUtil.gt(consumedQuantity, BigDecimal.ZERO)) {
 			_updateStockQuantity(
 				commerceOrderItem,
 				commerceShipmentItem.getCommerceShipmentItemId(),
-				quantityDelta);
+				consumedQuantity);
 		}
 
 		// Commerce order item
@@ -431,6 +456,7 @@ public class CommerceShipmentItemLocalServiceImpl
 	}
 
 	private void _restoreStockQuantity(
+			long commerceInventoryWarehouseId,
 			CommerceOrderItem commerceOrderItem,
 			CommerceShipmentItem commerceShipmentItem, BigDecimal quantity)
 		throws PortalException {
@@ -445,8 +471,7 @@ public class CommerceShipmentItemLocalServiceImpl
 
 		_commerceInventoryEngine.increaseStockQuantity(
 			commerceShipmentItem.getUserId(), commerceCatalogGroupId,
-			commerceShipmentItem.getCommerceInventoryWarehouseId(), quantity,
-			commerceOrderItem.getSku(),
+			commerceInventoryWarehouseId, quantity, commerceOrderItem.getSku(),
 			commerceOrderItem.getUnitOfMeasureKey());
 
 		_commerceInventoryBookedQuantityLocalService.
@@ -497,9 +522,20 @@ public class CommerceShipmentItemLocalServiceImpl
 			commerceCatalogGroupId = cpDefinition.getGroupId();
 		}
 
+		long commerceInventoryBookedQuantityId =
+			commerceOrderItem.getCommerceInventoryBookedQuantityId();
+
+		CommerceInventoryBookedQuantity commerceInventoryBookedQuantity =
+			_commerceInventoryBookedQuantityLocalService.
+				fetchCommerceInventoryBookedQuantity(
+					commerceInventoryBookedQuantityId);
+
+		if (commerceInventoryBookedQuantity == null) {
+			commerceInventoryBookedQuantityId = 0;
+		}
+
 		_commerceInventoryEngine.consumeQuantity(
-			commerceShipmentItem.getUserId(),
-			commerceOrderItem.getCommerceInventoryBookedQuantityId(),
+			commerceShipmentItem.getUserId(), commerceInventoryBookedQuantityId,
 			commerceCatalogGroupId,
 			commerceShipmentItem.getCommerceInventoryWarehouseId(), quantity,
 			commerceOrderItem.getSku(), commerceOrderItem.getUnitOfMeasureKey(),
@@ -549,6 +585,14 @@ public class CommerceShipmentItemLocalServiceImpl
 		BigDecimal availableQuantity = commerceOrderItemQuantity.subtract(
 			commerceOrderItem.getShippedQuantity());
 
+		availableQuantity = availableQuantity.add(quantity);
+
+		BigDecimal commerceInventoryWarehouseQuantity =
+			_commerceOrderItemLocalService.
+				getCommerceInventoryWarehouseItemQuantity(
+					commerceOrderItem.getCommerceOrderItemId(),
+					commerceInventoryWarehouseId);
+
 		CommerceShipmentItem commerceShipmentItem =
 			commerceShipmentItemPersistence.fetchByC_C_C(
 				commerceShipment.getCommerceShipmentId(),
@@ -556,15 +600,10 @@ public class CommerceShipmentItemLocalServiceImpl
 				commerceInventoryWarehouseId);
 
 		if (commerceShipmentItem != null) {
-			availableQuantity = availableQuantity.add(
-				commerceShipmentItem.getQuantity());
+			commerceInventoryWarehouseQuantity =
+				commerceInventoryWarehouseQuantity.add(
+					commerceShipmentItem.getQuantity());
 		}
-
-		BigDecimal commerceInventoryWarehouseQuantity =
-			_commerceOrderItemLocalService.
-				getCommerceInventoryWarehouseItemQuantity(
-					commerceOrderItem.getCommerceOrderItemId(),
-					commerceInventoryWarehouseId);
 
 		if ((BigDecimalUtil.gt(newQuantity, quantity) &&
 			 BigDecimalUtil.gt(newQuantity, availableQuantity)) ||

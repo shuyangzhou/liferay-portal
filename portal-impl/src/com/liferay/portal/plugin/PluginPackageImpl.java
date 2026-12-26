@@ -112,11 +112,6 @@ public class PluginPackageImpl
 	}
 
 	@Override
-	public String getPackageId() {
-		return _moduleId.getPackageId();
-	}
-
-	@Override
 	public String getPageURL() {
 		return _pageURL;
 	}
@@ -170,18 +165,8 @@ public class PluginPackageImpl
 	}
 
 	@Override
-	public boolean isLaterVersionThan(PluginPackage pluginPackage) {
-		return _moduleId.isLaterVersionThan(pluginPackage.getVersion());
-	}
-
-	@Override
 	public boolean isPreviousVersionThan(PluginPackage pluginPackage) {
 		return _moduleId.isPreviousVersionThan(pluginPackage.getVersion());
-	}
-
-	@Override
-	public boolean isSameVersionAs(PluginPackage pluginPackage) {
-		return _moduleId.isSameVersionAs(pluginPackage.getVersion());
 	}
 
 	@Override

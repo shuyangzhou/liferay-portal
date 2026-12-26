@@ -45,14 +45,8 @@ public class Field implements Serializable {
 
 	public static final String ASSET_ENTRY_IDS = "assetEntryIds";
 
-	public static final String ASSET_INTERNAL_CATEGORY_ID =
-		"assetInternalCategoryId";
-
 	public static final String ASSET_INTERNAL_CATEGORY_IDS =
 		"assetInternalCategoryIds";
-
-	public static final String ASSET_INTERNAL_CATEGORY_TITLE =
-		"assetInternalCategoryTitle";
 
 	public static final String ASSET_INTERNAL_CATEGORY_TITLES =
 		"assetInternalCategoryTitles";
@@ -146,8 +140,6 @@ public class Field implements Serializable {
 	public static final String REVIEW_DATE = "reviewDate";
 
 	public static final String ROLE_ID = "roleId";
-
-	public static final String ROLE_IDS = "roleIds";
 
 	public static final String ROOT_ENTRY_CLASS_NAME = "rootEntryClassName";
 
@@ -341,10 +333,6 @@ public class Field implements Serializable {
 		return _numericClass;
 	}
 
-	public Field getParentField() {
-		return _parentField;
-	}
-
 	public String getValue() {
 		if (ArrayUtil.isNotEmpty(_values)) {
 			return _values[0];
@@ -375,14 +363,6 @@ public class Field implements Serializable {
 
 	public boolean isLocalized() {
 		if (_localizedValues != null) {
-			return true;
-		}
-
-		return false;
-	}
-
-	public boolean isNested() {
-		if (getParentField() != null) {
 			return true;
 		}
 
@@ -433,10 +413,6 @@ public class Field implements Serializable {
 
 	public void setNumericClass(Class<? extends Number> numericClass) {
 		_numericClass = numericClass;
-	}
-
-	public void setParentField(Field parentField) {
-		_parentField = parentField;
 	}
 
 	public void setSortable(boolean sortable) {
@@ -539,7 +515,6 @@ public class Field implements Serializable {
 	private String _name;
 	private boolean _numeric;
 	private Class<? extends Number> _numericClass;
-	private Field _parentField;
 	private boolean _sortable;
 	private boolean _tokenized;
 	private String[] _values;

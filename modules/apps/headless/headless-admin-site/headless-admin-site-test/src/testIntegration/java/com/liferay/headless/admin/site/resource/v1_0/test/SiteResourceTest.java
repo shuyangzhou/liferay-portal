@@ -285,6 +285,7 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 		_testPutSiteWithMaintenanceMode();
 		_testPutSiteWithMaintenanceModeAndSystemSite();
 		_testPutSiteWithParentSiteExternalReferenceCode();
+		_testPutSiteWithUnsavedTypeSettings();
 		_testPutSiteWithoutUpdatePermission();
 	}
 
@@ -2515,6 +2516,22 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 
 		Assert.assertEquals(
 			StringPool.BLANK, putSite.getParentSiteExternalReferenceCode());
+	}
+
+	private void _testPutSiteWithUnsavedTypeSettings() throws Exception {
+		Site postSite = testPutSite_addSite();
+
+		siteResource.putSite(
+			postSite.getExternalReferenceCode(),
+			siteResource.getSite(postSite.getExternalReferenceCode()));
+
+		Group group = _groupLocalService.getGroupByExternalReferenceCode(
+			postSite.getExternalReferenceCode(),
+			TestPropsValues.getCompanyId());
+
+		Assert.assertNull(group.getTypeSettingsProperty("mentionsEnabled"));
+		Assert.assertNull(group.getTypeSettingsProperty("sharingEnabled"));
+		Assert.assertNull(group.getTypeSettingsProperty("trashEnabled"));
 	}
 
 	private void _testPutSiteWithoutUpdatePermission() throws Exception {

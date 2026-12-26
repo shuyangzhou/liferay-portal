@@ -1494,6 +1494,43 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 			contextAcceptLanguage.getPreferredLanguageId());
 
 		_addOrUpdateNestedResources(cart, commerceOrder, commerceContext);
+
+		if ((commerceShippingMethod != null) ||
+			((cart.getShippingMethod() == null) &&
+			 (cart.getShippingOption() != null))) {
+
+			_updateShippingAmount(commerceContext, commerceOrder);
+		}
+	}
+
+	private void _updateShippingAmount(
+			CommerceContext commerceContext, CommerceOrder commerceOrder)
+		throws Exception {
+
+		long commerceShippingMethodId =
+			commerceOrder.getCommerceShippingMethodId();
+		String shippingOptionName = commerceOrder.getShippingOptionName();
+
+		if ((commerceShippingMethodId <= 0) ||
+			Validator.isNull(shippingOptionName)) {
+
+			return;
+		}
+
+		commerceOrder = _commerceOrderService.updateCommerceShippingMethod(
+			commerceOrder.getCommerceOrderId(), commerceShippingMethodId,
+			shippingOptionName, commerceContext,
+			contextAcceptLanguage.getPreferredLocale());
+
+		if (commerceOrder.getCommerceShippingMethodId() <= 0) {
+			throw new CommerceOrderShippingMethodException(
+				StringBundler.concat(
+					"Unable to get amount of option \"", shippingOptionName,
+					"\" for shipping method ", commerceShippingMethodId));
+		}
+
+		_commerceOrderService.recalculatePrice(
+			commerceOrder.getCommerceOrderId(), commerceContext);
 	}
 
 	private static final EntityModel _entityModel = new CartEntityModel();

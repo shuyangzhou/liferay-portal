@@ -86,9 +86,6 @@ public interface WorkflowTaskManager {
 	public WorkflowTask getWorkflowTask(long workflowTaskId)
 		throws WorkflowException;
 
-	public int getWorkflowTaskCount(long companyId, Boolean completed)
-		throws WorkflowException;
-
 	public int getWorkflowTaskCountByRole(
 			long companyId, long roleId, Boolean completed)
 		throws WorkflowException;

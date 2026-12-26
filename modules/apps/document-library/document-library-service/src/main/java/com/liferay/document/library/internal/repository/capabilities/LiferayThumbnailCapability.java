@@ -56,39 +56,10 @@ public class LiferayThumbnailCapability implements ThumbnailCapability {
 	}
 
 	@Override
-	public long getLargeImageId(FileEntry fileEntry) {
-		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry);
-
-		return dlFileEntry.getLargeImageId();
-	}
-
-	@Override
 	public long getSmallImageId(FileEntry fileEntry) {
 		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry);
 
 		return dlFileEntry.getSmallImageId();
-	}
-
-	@Override
-	public FileEntry setCustom1ImageId(FileEntry fileEntry, long imageId)
-		throws PortalException {
-
-		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry.getFileEntryId());
-
-		dlFileEntry.setCustom1ImageId(imageId);
-
-		return _updateDLFileEntry(dlFileEntry);
-	}
-
-	@Override
-	public FileEntry setCustom2ImageId(FileEntry fileEntry, long imageId)
-		throws PortalException {
-
-		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry.getFileEntryId());
-
-		dlFileEntry.setCustom2ImageId(imageId);
-
-		return _updateDLFileEntry(dlFileEntry);
 	}
 
 	@Override
@@ -98,17 +69,6 @@ public class LiferayThumbnailCapability implements ThumbnailCapability {
 		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry.getFileEntryId());
 
 		dlFileEntry.setLargeImageId(imageId);
-
-		return _updateDLFileEntry(dlFileEntry);
-	}
-
-	@Override
-	public FileEntry setSmallImageId(FileEntry fileEntry, long imageId)
-		throws PortalException {
-
-		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry.getFileEntryId());
-
-		dlFileEntry.setSmallImageId(imageId);
 
 		return _updateDLFileEntry(dlFileEntry);
 	}

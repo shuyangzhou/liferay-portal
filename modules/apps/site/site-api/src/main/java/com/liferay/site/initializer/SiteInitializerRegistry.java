@@ -17,8 +17,6 @@ public interface SiteInitializerRegistry {
 
 	public SiteInitializer getSiteInitializer(String key);
 
-	public List<SiteInitializer> getSiteInitializers(long companyId);
-
 	public List<SiteInitializer> getSiteInitializers(
 		long companyId, boolean activeOnly);
 

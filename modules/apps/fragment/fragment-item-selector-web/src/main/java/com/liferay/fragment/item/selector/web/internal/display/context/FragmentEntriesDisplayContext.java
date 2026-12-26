@@ -13,6 +13,7 @@ import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentCollectionLocalServiceUtil;
 import com.liferay.fragment.service.FragmentEntryLocalServiceUtil;
 import com.liferay.fragment.util.comparator.FragmentEntryCreateDateComparator;
+import com.liferay.fragment.util.comparator.FragmentEntryModifiedDateComparator;
 import com.liferay.fragment.util.comparator.FragmentEntryNameComparator;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
@@ -320,6 +321,10 @@ public class FragmentEntriesDisplayContext {
 
 		if (Objects.equals(_getOrderByCol(), "create-date")) {
 			orderByComparator = FragmentEntryCreateDateComparator.getInstance(
+				orderByAsc);
+		}
+		else if (Objects.equals(_getOrderByCol(), "modified-date")) {
+			orderByComparator = FragmentEntryModifiedDateComparator.getInstance(
 				orderByAsc);
 		}
 		else if (Objects.equals(_getOrderByCol(), "name")) {

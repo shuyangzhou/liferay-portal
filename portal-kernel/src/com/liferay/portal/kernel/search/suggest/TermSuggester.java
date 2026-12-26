@@ -23,10 +23,6 @@ public class TermSuggester extends BaseSuggester {
 		return suggesterVisitor.visit(this);
 	}
 
-	public Float getAccuracy() {
-		return _accuracy;
-	}
-
 	public String getAnalyzer() {
 		return _analyzer;
 	}
@@ -73,10 +69,6 @@ public class TermSuggester extends BaseSuggester {
 
 	public SuggestMode getSuggestMode() {
 		return _suggestMode;
-	}
-
-	public void setAccuracy(Float accuracy) {
-		_accuracy = accuracy;
 	}
 
 	public void setAnalyzer(String analyzer) {
@@ -127,7 +119,6 @@ public class TermSuggester extends BaseSuggester {
 		_suggestMode = suggestMode;
 	}
 
-	private Float _accuracy;
 	private String _analyzer;
 	private Integer _maxEdits;
 	private Integer _maxInspections;

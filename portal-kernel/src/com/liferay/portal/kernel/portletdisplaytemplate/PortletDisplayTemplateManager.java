@@ -21,8 +21,6 @@ public interface PortletDisplayTemplateManager {
 
 	public static final String DISPLAY_STYLE_PREFIX = "ddmTemplate_";
 
-	public static final String ENTRIES = "entries";
-
 	public String renderDDMTemplate(
 			long classNameId, Map<String, Object> contextObjects,
 			String ddmTemplateKey, List<?> entries, long groupId,

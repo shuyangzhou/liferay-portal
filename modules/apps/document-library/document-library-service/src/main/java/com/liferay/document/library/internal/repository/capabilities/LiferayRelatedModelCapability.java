@@ -25,13 +25,6 @@ public class LiferayRelatedModelCapability implements RelatedModelCapability {
 	}
 
 	@Override
-	public String getClassName(FileEntry fileEntry) {
-		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry);
-
-		return dlFileEntry.getClassName();
-	}
-
-	@Override
 	public long getClassPK(FileEntry fileEntry) {
 		DLFileEntry dlFileEntry = getDLFileEntry(fileEntry);
 

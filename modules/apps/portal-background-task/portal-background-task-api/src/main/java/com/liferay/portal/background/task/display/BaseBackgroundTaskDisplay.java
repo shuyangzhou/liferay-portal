@@ -63,30 +63,6 @@ public abstract class BaseBackgroundTaskDisplay
 	public abstract int getPercentage();
 
 	@Override
-	public int getStatus() {
-		return backgroundTask.getStatus();
-	}
-
-	@Override
-	public String getStatusLabel() {
-		return getStatusLabel(LocaleUtil.getDefault());
-	}
-
-	@Override
-	public String getStatusLabel(Locale locale) {
-		return LanguageUtil.get(locale, backgroundTask.getStatusLabel());
-	}
-
-	@Override
-	public boolean hasPercentage() {
-		if (getPercentage() >= PERCENTAGE_MIN) {
-			return true;
-		}
-
-		return false;
-	}
-
-	@Override
 	public String renderDisplayTemplate() {
 		return renderDisplayTemplate(LocaleUtil.getDefault());
 	}

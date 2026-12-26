@@ -11,11 +11,7 @@ import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.segments.constants.SegmentsExperienceConstants;
 import com.liferay.segments.experiment.web.internal.constants.SegmentsExperimentWebKeys;
-import com.liferay.segments.manager.SegmentsExperienceManager;
-import com.liferay.segments.model.SegmentsExperience;
-import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -64,16 +60,6 @@ public class SegmentsExperimentAnalyticsTopHeadJSPDynamicInclude
 				SEGMENTS_ANALYTICS_EXTERNAL_REFERENCE_CODE,
 			layout.getExternalReferenceCode());
 
-		SegmentsExperienceManager segmentsExperienceManager =
-			new SegmentsExperienceManager(_segmentsExperienceLocalService);
-
-		httpServletRequest.setAttribute(
-			SegmentsExperimentWebKeys.
-				SEGMENTS_EXPERIMENT_SEGMENTS_EXPERIENCE_KEY,
-			_getSegmentsExperienceKey(
-				segmentsExperienceManager.getSegmentsExperienceId(
-					httpServletRequest)));
-
 		super.include(httpServletRequest, httpServletResponse, key);
 	}
 
@@ -82,22 +68,7 @@ public class SegmentsExperimentAnalyticsTopHeadJSPDynamicInclude
 		return "/dynamic_include/top_head.jsp";
 	}
 
-	private String _getSegmentsExperienceKey(long segmentsExperienceId) {
-		SegmentsExperience segmentsExperience =
-			_segmentsExperienceLocalService.fetchSegmentsExperience(
-				segmentsExperienceId);
-
-		if (segmentsExperience != null) {
-			return segmentsExperience.getSegmentsExperienceKey();
-		}
-
-		return SegmentsExperienceConstants.KEY_DEFAULT;
-	}
-
 	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
-
-	@Reference
-	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }

@@ -4555,6 +4555,8 @@ public class ObjectDefinitionLocalServiceTest {
 		_testUpdateCustomObjectDefinitionThrowsObjectFieldRelationshipTypeException(
 			objectDefinition);
 
+		_testUpdateCustomObjectDefinitionWithAccountEntryRestriction();
+
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 
 		_objectFolderLocalService.deleteObjectFolder(objectFolder);
@@ -6557,6 +6559,41 @@ public class ObjectDefinitionLocalServiceTest {
 			_objectDefinitionLocalService.deleteObjectDefinition(
 				objectDefinition2);
 		}
+	}
+
+	private void _testUpdateCustomObjectDefinitionWithAccountEntryRestriction()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.addCustomObjectDefinition();
+
+		objectDefinition.setAccountEntryRestricted(true);
+
+		AssertUtils.assertFailure(
+			ObjectDefinitionAccountEntryRestrictedObjectFieldIdException.class,
+			"Account entry restriction requires an account entry restricted " +
+				"object field",
+			() -> _updateCustomObjectDefinition(
+				objectDefinition.getClassName(), objectDefinition));
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService,
+				ObjectDefinitionTestUtil.addCustomObjectDefinition(),
+				objectDefinition,
+				ObjectRelationshipConstants.DELETION_TYPE_PREVENT,
+				StringUtil.randomId(),
+				ObjectRelationshipConstants.TYPE_ONE_TO_ONE);
+
+		objectDefinition.setAccountEntryRestrictedObjectFieldId(
+			objectRelationship.getObjectFieldId2());
+
+		AssertUtils.assertFailure(
+			ObjectDefinitionAccountEntryRestrictedObjectFieldIdException.class,
+			"Account entry restricted object field does not belong to a one " +
+				"to many relationship",
+			() -> _updateCustomObjectDefinition(
+				objectDefinition.getClassName(), objectDefinition));
 	}
 
 	private void _testUpdateObjectDefinitionWithAllowStandaloneObjectEntry(

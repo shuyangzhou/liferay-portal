@@ -22,9 +22,6 @@ public interface BulkOperationCapability extends Capability {
 			Filter<?> filter, RepositoryModelOperation repositoryModelOperation)
 		throws PortalException;
 
-	public void execute(RepositoryModelOperation repositoryModelOperation)
-		throws PortalException;
-
 	public interface Field<T> {
 
 		public interface CreateDate extends Field<Date> {

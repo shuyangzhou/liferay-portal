@@ -16,10 +16,6 @@ import java.util.Locale;
  */
 public class SiteConstants {
 
-	public static final String LIST_VIEW_FLAT_SITES = "flat-sites";
-
-	public static final String LIST_VIEW_TREE = "tree";
-
 	public static final String NAME_INVALID_CHARACTERS = StringPool.STAR;
 
 	public static final String NAME_LABEL = "site-name";

@@ -23,20 +23,6 @@ public abstract class BaseCacheKeyGenerator implements CacheKeyGenerator {
 	}
 
 	@Override
-	public CacheKeyGenerator append(String[] keys) {
-		keyBundler.append(keys);
-
-		return this;
-	}
-
-	@Override
-	public CacheKeyGenerator append(StringBundler sb) {
-		keyBundler.append(sb);
-
-		return this;
-	}
-
-	@Override
 	public abstract CacheKeyGenerator clone();
 
 	@Override

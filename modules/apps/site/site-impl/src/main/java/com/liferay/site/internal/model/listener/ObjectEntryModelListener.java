@@ -72,6 +72,15 @@ public class ObjectEntryModelListener
 		return Collections.singleton(layout.getUuid());
 	}
 
+	@Override
+	protected boolean isInclude(ObjectEntry objectEntry)
+		throws PortalException {
+
+		return sitemapConfigurationManager.isObjectDefinitionCompanyIncluded(
+			objectEntry.getCompanyId(),
+			String.valueOf(objectEntry.getObjectDefinitionId()));
+	}
+
 	@Reference
 	private GroupLocalService _groupLocalService;
 

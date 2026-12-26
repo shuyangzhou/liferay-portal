@@ -13,12 +13,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface DDMStructureLink {
 
-	public String getClassName();
-
-	public long getClassNameId();
-
-	public long getClassPK();
-
 	public long getStructureId();
 
 }

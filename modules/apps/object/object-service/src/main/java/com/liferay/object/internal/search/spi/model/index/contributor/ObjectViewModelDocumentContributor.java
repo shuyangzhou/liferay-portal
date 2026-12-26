@@ -8,9 +8,11 @@ package com.liferay.object.internal.search.spi.model.index.contributor;
 import com.liferay.object.model.ObjectView;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Gabriel Albuquerque
@@ -24,7 +26,10 @@ public class ObjectViewModelDocumentContributor
 
 	@Override
 	public void contribute(Document document, ObjectView objectView) {
-		document.addLocalizedText(Field.NAME, objectView.getNameMap());
+		document.addLocalizedText(
+			Field.NAME,
+			_localization.populateLocalizationMap(
+				objectView.getNameMap(), objectView.getDefaultLanguageId(), 0));
 		document.addLocalizedKeyword(
 			"localized_name", objectView.getNameMap(), true, true);
 		document.addKeyword(
@@ -33,5 +38,8 @@ public class ObjectViewModelDocumentContributor
 
 		document.remove(Field.USER_NAME);
 	}
+
+	@Reference
+	private Localization _localization;
 
 }

@@ -95,11 +95,6 @@ public class BundlePluginPackage implements PluginPackage {
 	}
 
 	@Override
-	public String getPackageId() {
-		return String.valueOf(_bundle.getBundleId());
-	}
-
-	@Override
 	public String getPageURL() {
 		return _headers.get(Constants.BUNDLE_DOCURL);
 	}
@@ -140,18 +135,8 @@ public class BundlePluginPackage implements PluginPackage {
 	}
 
 	@Override
-	public boolean isLaterVersionThan(PluginPackage pluginPackage) {
-		return _version.isLaterVersionThan(pluginPackage.getVersion());
-	}
-
-	@Override
 	public boolean isPreviousVersionThan(PluginPackage pluginPackage) {
 		return _version.isPreviousVersionThan(pluginPackage.getVersion());
-	}
-
-	@Override
-	public boolean isSameVersionAs(PluginPackage pluginPackage) {
-		return _version.isSameVersionAs(pluginPackage.getVersion());
 	}
 
 	@Override

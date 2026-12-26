@@ -474,6 +474,23 @@ public class DLCheckInCheckOutTest {
 	}
 
 	@Test
+	public void testCheckOutTwice() throws Exception {
+		DLAppServiceUtil.checkOutFileEntry(
+			_fileEntry.getFileEntryId(), _serviceContext);
+
+		updateFileEntry(_fileEntry.getFileEntryId());
+
+		DLAppServiceUtil.checkOutFileEntry(
+			_fileEntry.getFileEntryId(), _serviceContext);
+
+		FileVersion fileVersion = _fileEntry.getLatestFileVersion();
+
+		String content = StringUtil.read(fileVersion.getContentStream(false));
+
+		Assert.assertTrue(content.startsWith(_TEST_CONTENT + "\n"));
+	}
+
+	@Test
 	@TestInfo("LPD-110152")
 	public void testCheckOutWhenLockIsExpired() throws Exception {
 		Role role = RoleTestUtil.addRole(

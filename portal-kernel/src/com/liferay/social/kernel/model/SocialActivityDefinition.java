@@ -13,7 +13,6 @@ import java.io.Serializable;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -147,19 +146,6 @@ public class SocialActivityDefinition implements Serializable {
 
 	public void setActivityType(int activityKey) {
 		_activityType = activityKey;
-	}
-
-	public void setCounters(
-		List<SocialActivityCounterDefinition> activityCounterDefinitions) {
-
-		_activityCounterDefinitions.clear();
-
-		for (SocialActivityCounterDefinition activityCounterDefinition :
-				activityCounterDefinitions) {
-
-			_activityCounterDefinitions.put(
-				activityCounterDefinition.getName(), activityCounterDefinition);
-		}
 	}
 
 	public void setCountersEnabled(boolean enabled) {

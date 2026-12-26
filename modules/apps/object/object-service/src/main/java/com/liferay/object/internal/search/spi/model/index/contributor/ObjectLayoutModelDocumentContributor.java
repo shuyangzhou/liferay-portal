@@ -8,9 +8,11 @@ package com.liferay.object.internal.search.spi.model.index.contributor;
 import com.liferay.object.model.ObjectLayout;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
@@ -24,7 +26,11 @@ public class ObjectLayoutModelDocumentContributor
 
 	@Override
 	public void contribute(Document document, ObjectLayout objectLayout) {
-		document.addLocalizedText(Field.NAME, objectLayout.getNameMap());
+		document.addLocalizedText(
+			Field.NAME,
+			_localization.populateLocalizationMap(
+				objectLayout.getNameMap(), objectLayout.getDefaultLanguageId(),
+				0));
 		document.addLocalizedKeyword(
 			"localized_name", objectLayout.getNameMap(), true, true);
 		document.addKeyword(
@@ -33,5 +39,8 @@ public class ObjectLayoutModelDocumentContributor
 
 		document.remove(Field.USER_NAME);
 	}
+
+	@Reference
+	private Localization _localization;
 
 }

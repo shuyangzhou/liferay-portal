@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.messaging;
 
-import java.util.Collection;
-
 /**
  * @author Michael C. Han
  */
@@ -14,7 +12,5 @@ public interface DestinationFactory {
 
 	public Destination createDestination(
 		DestinationConfiguration destinationConfiguration);
-
-	public Collection<String> getDestinationTypes();
 
 }

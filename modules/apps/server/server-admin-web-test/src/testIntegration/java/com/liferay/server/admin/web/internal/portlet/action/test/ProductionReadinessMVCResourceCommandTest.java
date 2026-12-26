@@ -33,6 +33,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+import java.util.Arrays;
 import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Map;
@@ -108,6 +109,24 @@ public class ProductionReadinessMVCResourceCommandTest {
 
 		_testServeResourceWithBlockedRequest(
 			mockLiferayResourceRequest, HttpServletResponse.SC_FORBIDDEN);
+	}
+
+	@Test
+	public void testServeResourceWithMultipleRules() throws Exception {
+		_serveResource(
+			_getMockLiferayResourceRequest(HttpMethods.POST),
+			_ignoreRuleMVCResourceCommand);
+
+		_ruleKey = RandomTestUtil.randomString();
+
+		_serveResource(
+			_getMockLiferayResourceRequest(HttpMethods.POST),
+			_ignoreRuleMVCResourceCommand);
+
+		String[] ignoredRules = _getIgnoredRules();
+
+		Assert.assertEquals(
+			Arrays.toString(ignoredRules), 2, ignoredRules.length);
 	}
 
 	@Test

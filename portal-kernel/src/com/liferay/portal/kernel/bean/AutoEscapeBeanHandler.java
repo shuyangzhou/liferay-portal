@@ -26,10 +26,6 @@ public class AutoEscapeBeanHandler implements InvocationHandler, Serializable {
 		_bean = (Serializable)bean;
 	}
 
-	public Object getBean() {
-		return _bean;
-	}
-
 	@Override
 	public Object invoke(Object proxy, Method method, Object[] arguments)
 		throws Throwable {

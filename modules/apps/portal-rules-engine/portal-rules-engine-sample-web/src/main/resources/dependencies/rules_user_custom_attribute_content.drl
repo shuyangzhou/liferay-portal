@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.facet.Facet;
-import com.liferay.portal.kernel.search.facet.ScopeFacet;
 import com.liferay.portal.kernel.search.facet.faceted.searcher.FacetedSearcher;
 import com.liferay.portal.kernel.search.facet.faceted.searcher.FacetedSearcherManagerUtil
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
@@ -77,12 +76,6 @@ function List getAssetEntries(
 	facet.setStatic(true);
 
 	searchContext.addFacet(facet);
-
-	Facet scopeFacet = new ScopeFacet(searchContext);
-
-	scopeFacet.setStatic(true);
-
-	searchContext.addFacet(scopeFacet);
 
 	searchContext.setAttribute("paginationType", "regular");
 	searchContext.setCompanyId(user.getCompanyId());

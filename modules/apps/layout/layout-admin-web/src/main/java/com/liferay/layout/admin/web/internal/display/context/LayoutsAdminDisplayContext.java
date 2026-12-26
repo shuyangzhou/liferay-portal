@@ -1986,6 +1986,8 @@ public class LayoutsAdminDisplayContext {
 		List<AssetVocabulary> assetVocabularies =
 			AssetVocabularyServiceUtil.getGroupVocabularies(_getGroupIds());
 
+		boolean showCategorization = false;
+
 		for (AssetVocabulary assetVocabulary : assetVocabularies) {
 			if (!assetVocabulary.isAssociatedToClassNameId(classNameId) ||
 				!assetVocabulary.isRequired(
@@ -2000,11 +2002,16 @@ public class LayoutsAdminDisplayContext {
 					assetVocabulary.getVocabularyId());
 
 			if (assetVocabularyCategoriesCount > 0) {
-				return true;
+				showCategorization = true;
+			}
+			else if (assetVocabulary.getGroupId() !=
+						themeDisplay.getScopeGroupId()) {
+
+				return false;
 			}
 		}
 
-		return false;
+		return showCategorization;
 	}
 
 	public boolean isShowFirstColumnConfigureAction() throws PortalException {

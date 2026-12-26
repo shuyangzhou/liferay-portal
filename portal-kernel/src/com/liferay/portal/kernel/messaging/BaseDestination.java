@@ -15,11 +15,6 @@ import com.liferay.petra.string.StringPool;
 public abstract class BaseDestination implements Destination {
 
 	@Override
-	public void close() {
-		close(false);
-	}
-
-	@Override
 	public void close(boolean force) {
 	}
 

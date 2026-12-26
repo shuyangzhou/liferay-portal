@@ -14,12 +14,6 @@ import jakarta.portlet.PortletRequest;
  */
 public interface GroupURLProvider {
 
-	public String getGroupAdministrationURL(
-		Group group, PortletRequest portletRequest);
-
-	public String getGroupLayoutsURL(
-		Group group, boolean privateLayout, PortletRequest portletRequest);
-
 	public String getGroupURL(Group group, PortletRequest portletRequest);
 
 	public String getLiveGroupURL(Group group, PortletRequest portletRequest);

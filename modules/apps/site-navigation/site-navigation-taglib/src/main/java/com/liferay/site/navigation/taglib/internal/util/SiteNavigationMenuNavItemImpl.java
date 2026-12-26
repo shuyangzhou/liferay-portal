@@ -21,7 +21,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -91,11 +91,14 @@ public class SiteNavigationMenuNavItemImpl
 
 	@Override
 	public Map<String, Serializable> getExpandoAttributes() {
-		Map<String, Serializable> expandoAttributes =
-			super.getExpandoAttributes();
+		Map<String, Serializable> expandoAttributes = new HashMap<>();
 
-		if (expandoAttributes == null) {
-			expandoAttributes = Collections.emptyMap();
+		Layout layout = getLayout();
+
+		if (layout != null) {
+			ExpandoBridge expandoBridge = layout.getExpandoBridge();
+
+			expandoAttributes.putAll(expandoBridge.getAttributes());
 		}
 
 		ExpandoBridge expandoBridge =

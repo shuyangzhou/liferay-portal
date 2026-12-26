@@ -201,11 +201,20 @@ public class MySitesItemSelectorViewDisplayContext
 		return null;
 	}
 
-	private void _prependGroup(GroupSearch groupSearch, Group group) {
+	private void _prependGroup(GroupSearch groupSearch, Group group)
+		throws Exception {
+
+		if (!hasKeywords(group)) {
+			return;
+		}
+
+		List<Group> groups = ListUtil.concat(
+			Arrays.asList(group), groupSearch.getResults());
+
 		groupSearch.setResultsAndTotal(
-			() -> ListUtil.concat(
-				Arrays.asList(group), groupSearch.getResults()),
-			groupSearch.getTotal() + 1);
+			() -> groups,
+			(groups.size() <= groupSearch.getDelta()) ? groups.size() :
+				groupSearch.getTotal());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

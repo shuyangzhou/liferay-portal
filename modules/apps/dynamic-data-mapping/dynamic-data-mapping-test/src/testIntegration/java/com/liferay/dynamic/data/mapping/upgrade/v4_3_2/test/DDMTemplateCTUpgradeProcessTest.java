@@ -84,7 +84,7 @@ public class DDMTemplateCTUpgradeProcessTest
 	protected CTModel<?> updateCTModel(CTModel<?> ctModel) throws Exception {
 		DDMTemplate ddmTemplate = (DDMTemplate)ctModel;
 
-		ddmTemplate.setScript(RandomTestUtil.randomString());
+		ddmTemplate.setScript("randomizer." + RandomTestUtil.randomString());
 
 		return _ddmTemplateLocalService.updateDDMTemplate(ddmTemplate);
 	}

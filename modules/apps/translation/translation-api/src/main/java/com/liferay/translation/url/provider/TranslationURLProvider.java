@@ -41,14 +41,4 @@ public interface TranslationURLProvider {
 			RequestBackedPortletURLFactory requestBackedPortletURLFactory)
 		throws PortalException;
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
-	 *             #getTranslateURL(long, long, long,
-	 *             RequestBackedPortletURLFactory)}
-	 */
-	@Deprecated
-	public PortletURL getTranslateURL(
-		long classNameId, long classPK,
-		RequestBackedPortletURLFactory requestBackedPortletURLFactory);
-
 }

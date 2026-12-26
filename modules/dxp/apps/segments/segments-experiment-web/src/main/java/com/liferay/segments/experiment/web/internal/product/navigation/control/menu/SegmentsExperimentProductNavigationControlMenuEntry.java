@@ -304,9 +304,7 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			HashMapBuilder.<String, Object>put(
 				"isPanelStateOpen", panelStateOpen
 			).put(
-				"namespace",
-				_portal.getPortletNamespace(
-					SegmentsPortletKeys.SEGMENTS_EXPERIMENT)
+				"namespace", _portletNamespace
 			).put(
 				"segmentExperimentDataURL",
 				_getSegmentExperimentDataURL(httpServletRequest)

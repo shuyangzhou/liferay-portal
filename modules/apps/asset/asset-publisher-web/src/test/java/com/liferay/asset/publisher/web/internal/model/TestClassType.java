@@ -34,13 +34,6 @@ public class TestClassType implements ClassType {
 	}
 
 	@Override
-	public List<ClassTypeField> getClassTypeFields(int start, int end)
-		throws PortalException {
-
-		return null;
-	}
-
-	@Override
 	public int getClassTypeFieldsCount() throws PortalException {
 		return 0;
 	}

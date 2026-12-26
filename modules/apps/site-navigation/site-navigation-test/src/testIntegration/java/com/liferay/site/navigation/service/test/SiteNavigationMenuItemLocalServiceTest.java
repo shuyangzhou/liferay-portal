@@ -155,12 +155,18 @@ public class SiteNavigationMenuItemLocalServiceTest {
 
 		String externalReferenceCode = StringUtil.randomString();
 
-		_siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), _siteNavigationMenu.getSiteNavigationMenuId(),
-			0, SiteNavigationMenuItemTypeConstants.LAYOUT, 0, StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
+		SiteNavigationMenuItem siteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
+				externalReferenceCode, TestPropsValues.getUserId(),
+				_group.getGroupId(),
+				_siteNavigationMenu.getSiteNavigationMenuId(), 0,
+				SiteNavigationMenuItemTypeConstants.LAYOUT, 0, StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		SiteNavigationMenuItemTestUtil.addSiteNavigationMenuItem(
+			_siteNavigationMenu,
+			siteNavigationMenuItem.getSiteNavigationMenuItemId());
 
 		_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
 			externalReferenceCode, _group.getGroupId());
@@ -169,6 +175,14 @@ public class SiteNavigationMenuItemLocalServiceTest {
 			_siteNavigationMenuItemLocalService.
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
 					externalReferenceCode, _group.getGroupId()));
+
+		List<SiteNavigationMenuItem> siteNavigationMenuItems =
+			_siteNavigationMenuItemLocalService.getSiteNavigationMenuItems(
+				_siteNavigationMenu.getSiteNavigationMenuId(), 0);
+
+		Assert.assertEquals(
+			siteNavigationMenuItems.toString(), 1,
+			siteNavigationMenuItems.size());
 	}
 
 	@Test

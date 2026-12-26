@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
@@ -60,6 +61,11 @@ public class ObjectEntryFolderModelDocumentContributor
 				true);
 		}
 
+		document.addLocalizedText(
+			"label",
+			_localization.populateLocalizationMap(
+				objectEntryFolder.getLabelMap(),
+				objectEntryFolder.getDefaultLanguageId(), 0));
 		document.addLocalizedKeyword(
 			"localized_label", objectEntryFolder.getLabelMap(), true, true);
 		document.addKeyword("rootDescendantNode", false);
@@ -101,6 +107,9 @@ public class ObjectEntryFolderModelDocumentContributor
 
 		return null;
 	}
+
+	@Reference
+	private Localization _localization;
 
 	@Reference
 	private ObjectEntryFolderLocalService _objectEntryFolderLocalService;

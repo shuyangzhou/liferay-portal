@@ -19,10 +19,6 @@ public class MessageBusUtil {
 		return messageBus.getDestination(destinationName);
 	}
 
-	public static MessageBus getMessageBus() {
-		return _messageBusSnapshot.get();
-	}
-
 	public static void sendMessage(String destinationName, Message message) {
 		MessageBus messageBus = _messageBusSnapshot.get();
 

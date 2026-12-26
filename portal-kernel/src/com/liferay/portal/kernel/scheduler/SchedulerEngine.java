@@ -27,8 +27,6 @@ public interface SchedulerEngine {
 
 	public static final String END_TIME = "END_TIME";
 
-	public static final String FINAL_FIRE_TIME = "FINAL_FIRE_TIME";
-
 	public static final String GROUP_NAME = "GROUP_NAME";
 
 	public static final String JOB_NAME = "JOB_NAME";

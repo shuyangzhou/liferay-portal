@@ -223,22 +223,6 @@ public class RepositoryProviderImpl implements RepositoryProvider {
 	}
 
 	@Override
-	public List<Repository> getGroupRepositories(long groupId)
-		throws PortalException {
-
-		return TransformUtil.transform(
-			getGroupRepositoryIds(groupId),
-			repositoryId -> getRepository(repositoryId));
-	}
-
-	@Override
-	public LocalRepository getImageLocalRepository(long imageId)
-		throws PortalException {
-
-		return getLocalRepository(getImageRepositoryId(imageId));
-	}
-
-	@Override
 	public Repository getImageRepository(long imageId) throws PortalException {
 		return getRepository(getImageRepositoryId(imageId));
 	}

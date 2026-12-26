@@ -48,10 +48,9 @@ public class UserNotificationEventLocalServiceImpl
 		return userNotificationEventLocalService.addUserNotificationEvent(
 			userId, notificationEvent.getType(),
 			notificationEvent.getTimestamp(),
-			notificationEvent.getDeliveryType(),
-			notificationEvent.getDeliverBy(), delivered,
-			payloadJSONObject.toString(), actionRequired,
-			notificationEvent.isArchived(), serviceContext);
+			notificationEvent.getDeliveryType(), 0, delivered,
+			payloadJSONObject.toString(), actionRequired, false,
+			serviceContext);
 	}
 
 	@Override

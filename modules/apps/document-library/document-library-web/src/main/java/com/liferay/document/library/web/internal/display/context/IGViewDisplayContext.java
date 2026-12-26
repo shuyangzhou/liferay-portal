@@ -39,6 +39,8 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -83,6 +85,7 @@ public class IGViewDisplayContext {
 			{
 				setEnablePermissions(true);
 				setExcludeZeroViewCount(false);
+				setMimeTypes(getMediaGalleryMimeTypes());
 			}
 		};
 
@@ -91,6 +94,18 @@ public class IGViewDisplayContext {
 			AssetEntryServiceUtil.getEntriesCount(assetEntryQuery));
 
 		return searchContainer;
+	}
+
+	public List<FileEntry> getDisplayTemplateFileEntries(String displayStyle)
+		throws PortalException {
+
+		if (Validator.isNull(displayStyle)) {
+			return Collections.emptyList();
+		}
+
+		return DLAppServiceUtil.getGroupFileEntries(
+			getRepositoryId(), 0, getFolderId(), getMediaGalleryMimeTypes(),
+			_getStatus(), 0, SearchContainer.MAX_DELTA, null);
 	}
 
 	public Folder getFolder() throws PortalException {
@@ -119,7 +134,7 @@ public class IGViewDisplayContext {
 
 		_folderImagesCount =
 			DLAppServiceUtil.getFoldersAndFileEntriesAndFileShortcutsCount(
-				getRepositoryId(), getFolderId(), getStatus(),
+				getRepositoryId(), getFolderId(), _getStatus(),
 				getMediaGalleryMimeTypes(), true);
 
 		return _folderImagesCount;
@@ -132,7 +147,7 @@ public class IGViewDisplayContext {
 
 		searchContainer.setResultsAndTotal(
 			() -> DLAppServiceUtil.getFoldersAndFileEntriesAndFileShortcuts(
-				getRepositoryId(), getFolderId(), getStatus(),
+				getRepositoryId(), getFolderId(), _getStatus(),
 				getMediaGalleryMimeTypes(), true, searchContainer.getStart(),
 				searchContainer.getEnd(),
 				searchContainer.getOrderByComparator()),
@@ -202,12 +217,12 @@ public class IGViewDisplayContext {
 		searchContainer.setResultsAndTotal(
 			() -> DLAppServiceUtil.getGroupFileEntries(
 				getRepositoryId(), dlAppGroupImagesUserId, getRootFolderId(),
-				getMediaGalleryMimeTypes(), getStatus(),
+				getMediaGalleryMimeTypes(), _getStatus(),
 				searchContainer.getStart(), searchContainer.getEnd(),
 				searchContainer.getOrderByComparator()),
 			DLAppServiceUtil.getGroupFileEntriesCount(
 				getRepositoryId(), dlAppGroupImagesUserId, getRootFolderId(),
-				getMediaGalleryMimeTypes(), getStatus()));
+				getMediaGalleryMimeTypes(), _getStatus()));
 
 		return searchContainer;
 	}
@@ -254,26 +269,6 @@ public class IGViewDisplayContext {
 		}
 
 		return _rootFolderId;
-	}
-
-	public int getStatus() {
-		if (_status != null) {
-			return _status;
-		}
-
-		_status = WorkflowConstants.STATUS_APPROVED;
-
-		PermissionChecker permissionChecker =
-			_themeDisplay.getPermissionChecker();
-		User user = _themeDisplay.getUser();
-
-		if (permissionChecker.isContentReviewer(
-				user.getCompanyId(), _themeDisplay.getScopeGroupId())) {
-
-			_status = WorkflowConstants.STATUS_ANY;
-		}
-
-		return _status;
 	}
 
 	public String getTopLink() {
@@ -341,6 +336,26 @@ public class IGViewDisplayContext {
 			_igRequestHelper.getDLPortletInstanceSettings();
 
 		return _dlPortletInstanceSettings;
+	}
+
+	private int _getStatus() {
+		if (_status != null) {
+			return _status;
+		}
+
+		_status = WorkflowConstants.STATUS_APPROVED;
+
+		PermissionChecker permissionChecker =
+			_themeDisplay.getPermissionChecker();
+		User user = _themeDisplay.getUser();
+
+		if (permissionChecker.isContentReviewer(
+				user.getCompanyId(), _themeDisplay.getScopeGroupId())) {
+
+			_status = WorkflowConstants.STATUS_ANY;
+		}
+
+		return _status;
 	}
 
 	private void _initFolder() {

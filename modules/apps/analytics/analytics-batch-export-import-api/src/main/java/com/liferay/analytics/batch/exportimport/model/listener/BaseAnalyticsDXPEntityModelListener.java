@@ -19,7 +19,7 @@ import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.CompanyService;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -127,7 +127,7 @@ public abstract class BaseAnalyticsDXPEntityModelListener
 
 		if (Validator.isNotNull(preferencePropertyName)) {
 			try {
-				companyService.updatePreferences(
+				companyLocalService.updatePreferences(
 					companyId,
 					UnicodePropertiesBuilder.create(
 						true
@@ -172,7 +172,7 @@ public abstract class BaseAnalyticsDXPEntityModelListener
 		analyticsDeleteMessageLocalService;
 
 	@Reference
-	protected CompanyService companyService;
+	protected CompanyLocalService companyLocalService;
 
 	@Reference
 	protected ConfigurationProvider configurationProvider;

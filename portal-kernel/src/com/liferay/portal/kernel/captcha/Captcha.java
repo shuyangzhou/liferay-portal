@@ -6,8 +6,6 @@
 package com.liferay.portal.kernel.captcha;
 
 import jakarta.portlet.PortletRequest;
-import jakarta.portlet.ResourceRequest;
-import jakarta.portlet.ResourceResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,9 +47,5 @@ public interface Captcha {
 		throws IOException;
 
 	public String serveImage(OutputStream outputStream) throws IOException;
-
-	public void serveImage(
-			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
-		throws IOException;
 
 }

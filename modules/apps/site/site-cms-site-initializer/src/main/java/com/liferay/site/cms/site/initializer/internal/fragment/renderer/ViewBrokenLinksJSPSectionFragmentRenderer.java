@@ -14,7 +14,7 @@ import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
-import com.liferay.site.cms.site.initializer.internal.display.context.ViewBrokenLinksSectionDisplayContext;
+import com.liferay.site.cms.site.initializer.internal.display.context.DashboardSectionDisplayContext;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -34,7 +34,7 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class ViewBrokenLinksJSPSectionFragmentRenderer
 	extends BaseEnterpriseJSPSectionFragmentRenderer
-		<ViewBrokenLinksSectionDisplayContext> {
+		<DashboardSectionDisplayContext> {
 
 	@Override
 	public String getCollectionKey() {
@@ -54,20 +54,21 @@ public class ViewBrokenLinksJSPSectionFragmentRenderer
 	}
 
 	@Override
-	protected ViewBrokenLinksSectionDisplayContext getDisplayContext(
+	protected DashboardSectionDisplayContext getDisplayContext(
 		HttpServletRequest httpServletRequest) {
 
-		return new ViewBrokenLinksSectionDisplayContext(
-			_depotEntryLocalService, _dlConfiguration, groupLocalService,
+		return new DashboardSectionDisplayContext(
+			"/o/headless-cms/v1.0/broken-link-assets", _depotEntryLocalService,
+			_dlConfiguration, "there-are-no-broken-links", "no-broken-links",
+			_viewBrokenLinksSectionFDSItemsActions, groupLocalService,
 			httpServletRequest, language, _objectDefinitionService, _portal,
-			translationInfoItemFieldValuesExporterRegistry,
-			_viewBrokenLinksSectionFDSItemsActions,
-			_viewBrokenLinksSectionSystemFDSEntry);
+			_viewBrokenLinksSectionSystemFDSEntry, "broken-links",
+			translationInfoItemFieldValuesExporterRegistry);
 	}
 
 	@Override
 	protected String getJSPPath() {
-		return "/view_broken_links.jsp";
+		return "/view_dashboard_section.jsp";
 	}
 
 	@Reference

@@ -56,6 +56,10 @@ public abstract class BaseSitemapModelListener<T extends BaseModel<T>>
 		return null;
 	}
 
+	protected boolean isInclude(T model) throws PortalException {
+		return true;
+	}
+
 	@Reference
 	protected DepotEntryGroupRelLocalService depotEntryGroupRelLocalService;
 
@@ -78,7 +82,8 @@ public abstract class BaseSitemapModelListener<T extends BaseModel<T>>
 			if (!sitemapConfigurationManager.isCachedGenerationCompanyEnabled(
 					companyId) ||
 				!sitemapConfigurationManager.isXMLSitemapIndexCompanyEnabled(
-					companyId)) {
+					companyId) ||
+				!isInclude(model)) {
 
 				return;
 			}

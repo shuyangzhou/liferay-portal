@@ -23,14 +23,6 @@ public interface BackgroundTaskDisplay extends Serializable {
 
 	public int getPercentage();
 
-	public int getStatus();
-
-	public String getStatusLabel();
-
-	public String getStatusLabel(Locale locale);
-
-	public boolean hasPercentage();
-
 	public String renderDisplayTemplate();
 
 	public String renderDisplayTemplate(Locale locale);

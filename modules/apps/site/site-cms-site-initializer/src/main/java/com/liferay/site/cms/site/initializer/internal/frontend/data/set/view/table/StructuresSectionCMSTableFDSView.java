@@ -8,13 +8,11 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set.view.ta
 import com.liferay.frontend.data.set.view.FDSView;
 import com.liferay.frontend.data.set.view.table.FDSTableSchema;
 import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilder;
-import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilderFactory;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
 
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Sam Ziemer
@@ -28,7 +26,7 @@ public class StructuresSectionCMSTableFDSView extends BaseCMSTableFDSView {
 	@Override
 	public FDSTableSchema getFDSTableSchema(Locale locale) {
 		FDSTableSchemaBuilder fdsTableSchemaBuilder =
-			_fdsTableSchemaBuilderFactory.create();
+			fdsTableSchemaBuilderFactory.create();
 
 		return fdsTableSchemaBuilder.add(
 			"label", "name",
@@ -59,8 +57,5 @@ public class StructuresSectionCMSTableFDSView extends BaseCMSTableFDSView {
 				"statusTableCellRenderer")
 		).build();
 	}
-
-	@Reference
-	private FDSTableSchemaBuilderFactory _fdsTableSchemaBuilderFactory;
 
 }

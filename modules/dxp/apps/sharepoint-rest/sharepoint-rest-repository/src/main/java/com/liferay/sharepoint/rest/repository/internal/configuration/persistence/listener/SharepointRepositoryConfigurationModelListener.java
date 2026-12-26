@@ -21,6 +21,7 @@ import com.liferay.sharepoint.rest.repository.internal.util.SharepointRepository
 import java.io.IOException;
 
 import java.util.Dictionary;
+import java.util.Objects;
 
 import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.service.cm.Configuration;
@@ -55,6 +56,29 @@ public class SharepointRepositoryConfigurationModelListener
 			_language.get(
 				LocaleThreadLocal.getThemeDisplayLocale(),
 				"the-sharepoint-configuration-cannot-be-deleted-because-it-" +
+					"is-used-by-one-or-more-repositories"),
+			SharepointRepositoryConfiguration.class, getClass(), properties);
+	}
+
+	@Override
+	public void onBeforeSave(String pid, Dictionary<String, Object> properties)
+		throws ConfigurationModelListenerException {
+
+		Dictionary<String, Object> oldProperties = _getProperties(pid);
+
+		if ((oldProperties == null) ||
+			Objects.equals(
+				GetterUtil.getString(oldProperties.get("name")),
+				GetterUtil.getString(properties.get("name"))) ||
+			(_getRepositoriesCount(oldProperties) == 0)) {
+
+			return;
+		}
+
+		throw new ConfigurationModelListenerException(
+			_language.get(
+				LocaleThreadLocal.getThemeDisplayLocale(),
+				"the-sharepoint-configuration-cannot-be-renamed-because-it-" +
 					"is-used-by-one-or-more-repositories"),
 			SharepointRepositoryConfiguration.class, getClass(), properties);
 	}

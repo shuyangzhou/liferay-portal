@@ -267,6 +267,15 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
 
+		if (StringUtil.equals(
+				backgroundTask.getTaskExecutorClassName(),
+				StaticSiteExportBackgroundTaskExecutorNames.
+					STATIC_SITE_EXPORT_BACKGROUND_TASK_EXECUTOR)) {
+
+			throw new BadRequestException(
+				"Static site exports cannot be relaunched");
+		}
+
 		if (!backgroundTask.isCompleted()) {
 			throw new BadRequestException(
 				"Only finished processes can be relaunched");

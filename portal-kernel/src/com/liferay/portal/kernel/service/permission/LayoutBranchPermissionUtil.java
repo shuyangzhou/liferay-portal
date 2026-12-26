@@ -18,15 +18,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 public class LayoutBranchPermissionUtil {
 
 	public static void check(
-			PermissionChecker permissionChecker, LayoutBranch layoutBranch,
-			String actionId)
-		throws PortalException {
-
-		_layoutBranchPermission.check(
-			permissionChecker, layoutBranch, actionId);
-	}
-
-	public static void check(
 			PermissionChecker permissionChecker, long layoutBranchId,
 			String actionId)
 		throws PortalException {
@@ -41,19 +32,6 @@ public class LayoutBranchPermissionUtil {
 
 		return _layoutBranchPermission.contains(
 			permissionChecker, layoutBranch, actionId);
-	}
-
-	public static boolean contains(
-			PermissionChecker permissionChecker, long layoutBranchId,
-			String actionId)
-		throws PortalException {
-
-		return _layoutBranchPermission.contains(
-			permissionChecker, layoutBranchId, actionId);
-	}
-
-	public static LayoutBranchPermission getLayoutBranchPermission() {
-		return _layoutBranchPermission;
 	}
 
 	public void setLayoutBranchPermission(

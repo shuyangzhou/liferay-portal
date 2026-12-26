@@ -104,6 +104,8 @@ public class AddGroupDisplayContext {
 		List<AssetVocabulary> assetVocabularies =
 			AssetVocabularyServiceUtil.getGroupVocabularies(getGroupIds());
 
+		boolean showCategorization = false;
+
 		for (AssetVocabulary assetVocabulary : assetVocabularies) {
 			if (!assetVocabulary.isAssociatedToClassNameId(classNameId) ||
 				!assetVocabulary.isRequired(
@@ -117,12 +119,14 @@ public class AddGroupDisplayContext {
 					assetVocabulary.getGroupId(),
 					assetVocabulary.getVocabularyId());
 
-			if (assetVocabularyCategoriesCount > 0) {
-				return true;
+			if (assetVocabularyCategoriesCount == 0) {
+				return false;
 			}
+
+			showCategorization = true;
 		}
 
-		return false;
+		return showCategorization;
 	}
 
 	public boolean isShowLayoutSetVisibilityPrivateCheckbox() {

@@ -11,6 +11,7 @@ import com.liferay.document.library.repository.external.ExtRepositoryObject;
 import com.liferay.document.library.repository.external.ExtRepositoryObjectType;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.sharepoint.rest.repository.internal.document.library.repository.external.model.SharepointFolder;
 
@@ -116,6 +117,7 @@ public class SharepointCachingExtRepositoryTest {
 
 	@Test
 	public void testGetExtRepositoryParentFolder() throws Exception {
+		_testGetExtRepositoryParentFolderWhenNameIsLibraryPath();
 		_testGetExtRepositoryParentFolderWhenParentIsCached();
 		_testGetExtRepositoryParentFolderWhenParentIsRequestedTwice();
 		_testGetExtRepositoryParentFolderWhenParentIsRoot();
@@ -268,6 +270,44 @@ public class SharepointCachingExtRepositoryTest {
 		).getExtRepositoryFoldersWithChildrenCount(
 			extRepositoryFolderKey
 		);
+	}
+
+	private void _testGetExtRepositoryParentFolderWhenNameIsLibraryPath()
+		throws Exception {
+
+		SharepointExtRepository sharepointExtRepository = Mockito.spy(
+			new SharepointExtRepository(Collections.emptyMap(), null, null));
+
+		sharepointExtRepository.initRepository(
+			UnicodePropertiesBuilder.put(
+				"library-path", "Shared Documents"
+			).put(
+				"site-absolute-url", "https://host/sites/foo"
+			).build(),
+			null);
+
+		ExtRepositoryFolder extRepositoryFolder = Mockito.mock(
+			ExtRepositoryFolder.class);
+
+		Mockito.doReturn(
+			extRepositoryFolder
+		).when(
+			sharepointExtRepository
+		).getExtRepositoryObject(
+			ExtRepositoryObjectType.FOLDER, "/sites/foo/Shared Documents/x"
+		);
+
+		SharepointCachingExtRepository sharepointCachingExtRepository =
+			new SharepointCachingExtRepository(sharepointExtRepository);
+
+		Assert.assertNull(
+			sharepointCachingExtRepository.getExtRepositoryParentFolder(
+				_getExtRepositoryObject("/sites/foo/Shared Documents")));
+		Assert.assertSame(
+			extRepositoryFolder,
+			sharepointCachingExtRepository.getExtRepositoryParentFolder(
+				_getExtRepositoryObject(
+					"/sites/foo/Shared Documents/x/Shared Documents")));
 	}
 
 	private void _testGetExtRepositoryParentFolderWhenParentIsCached()

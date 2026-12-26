@@ -16,11 +16,6 @@ import org.apache.logging.log4j.LogManager;
 public class Log4jLogFactoryImpl implements LogFactory {
 
 	@Override
-	public Log getLog(Class<?> c) {
-		return getLog(c.getName());
-	}
-
-	@Override
 	public Log getLog(String name) {
 		return new Log4jLogContextLogWrapper(
 			new Log4jLogImpl(LogManager.getLogger(name)), name);

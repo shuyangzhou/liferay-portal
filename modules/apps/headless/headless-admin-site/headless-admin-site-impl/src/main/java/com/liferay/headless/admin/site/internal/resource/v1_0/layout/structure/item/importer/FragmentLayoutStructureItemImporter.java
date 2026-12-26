@@ -174,7 +174,9 @@ public class FragmentLayoutStructureItemImporter
 					PortletKeys.PREFS_OWNER_TYPE_LAYOUT, layout.getPlid(),
 					fragmentEntryLinkPortletId);
 				ResourcePermissionLocalServiceUtil.deleteResourcePermissions(
-					layout.getCompanyId(), fragmentEntryLinkPortletId,
+					layout.getCompanyId(),
+					PortletIdCodec.decodePortletName(
+						fragmentEntryLinkPortletId),
 					ResourceConstants.SCOPE_INDIVIDUAL,
 					PortletPermissionUtil.getPrimaryKey(
 						layout.getPlid(), fragmentEntryLinkPortletId));

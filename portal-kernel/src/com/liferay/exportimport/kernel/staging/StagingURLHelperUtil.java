@@ -5,7 +5,6 @@
 
 package com.liferay.exportimport.kernel.staging;
 
-import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
@@ -13,14 +12,6 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
  * @author Akos Thurzo
  */
 public class StagingURLHelperUtil {
-
-	public static String buildRemoteURL(
-		ExportImportConfiguration exportImportConfiguration) {
-
-		StagingURLHelper stagingURLHelper = _stagingURLHelperSnapshot.get();
-
-		return stagingURLHelper.buildRemoteURL(exportImportConfiguration);
-	}
 
 	public static String buildRemoteURL(
 		String remoteAddress, int remotePort, String remotePathContext,

@@ -42,66 +42,6 @@ public class Version implements Comparable<Version>, Serializable {
 		return versionObj;
 	}
 
-	public static Version incrementBugFix(Version version) {
-		String bugFix = version.getBugFix();
-
-		int bugFixInt = GetterUtil.getInteger(bugFix);
-
-		if (bugFixInt > 0) {
-			bugFix = String.valueOf(bugFixInt + 1);
-		}
-
-		return getInstance(
-			_toString(
-				version.getMajor(), version.getMinor(), bugFix,
-				version.getBuildNumber(), version.getQualifier()));
-	}
-
-	public static Version incrementBuildNumber(Version version) {
-		String buildNumber = version.getBuildNumber();
-
-		int buildNumberInt = GetterUtil.getInteger(buildNumber);
-
-		if (buildNumberInt > 0) {
-			buildNumber = String.valueOf(buildNumberInt + 1);
-		}
-
-		return getInstance(
-			_toString(
-				version.getMajor(), version.getMinor(), version.getBugFix(),
-				buildNumber, version.getQualifier()));
-	}
-
-	public static Version incrementMajor(Version version) {
-		String major = version.getMajor();
-
-		int majorInt = GetterUtil.getInteger(major);
-
-		if (majorInt > 0) {
-			major = String.valueOf(majorInt + 1);
-		}
-
-		return getInstance(
-			_toString(
-				major, version.getMinor(), version.getBugFix(),
-				version.getBuildNumber(), version.getQualifier()));
-	}
-
-	public static Version incrementMinor(Version version) {
-		String minor = version.getMinor();
-
-		int minorInt = GetterUtil.getInteger(minor);
-
-		if (minorInt > 0) {
-			minor = String.valueOf(minorInt + 1);
-		}
-
-		return getInstance(
-			_toString(
-				version.getMajor(), minor, version.getBugFix(),
-				version.getBuildNumber(), version.getQualifier()));
-	}
-
 	@Override
 	public int compareTo(Version version) {
 		if (version == null) {
@@ -307,37 +247,6 @@ public class Version implements Comparable<Version>, Serializable {
 		}
 	}
 
-	private static String _toString(
-		String major, String minor, String bugFix, String buildNumber,
-		String qualifier) {
-
-		StringBundler sb = new StringBundler(9);
-
-		sb.append(major);
-
-		if (Validator.isNotNull(minor)) {
-			sb.append(_SEPARATOR);
-			sb.append(minor);
-
-			if (Validator.isNotNull(bugFix)) {
-				sb.append(_SEPARATOR);
-				sb.append(bugFix);
-
-				if (Validator.isNotNull(buildNumber)) {
-					sb.append(_SEPARATOR);
-					sb.append(buildNumber);
-				}
-			}
-		}
-
-		if (Validator.isNotNull(qualifier)) {
-			sb.append(CharPool.DASH);
-			sb.append(qualifier);
-		}
-
-		return sb.toString();
-	}
-
 	private int _compareAsIntegers(String first, String second) {
 		int firstInteger = GetterUtil.getInteger(first);
 		int secondInteger = GetterUtil.getInteger(second);
@@ -396,6 +305,37 @@ public class Version implements Comparable<Version>, Serializable {
 		}
 
 		return false;
+	}
+
+	private String _toString(
+		String major, String minor, String bugFix, String buildNumber,
+		String qualifier) {
+
+		StringBundler sb = new StringBundler(9);
+
+		sb.append(major);
+
+		if (Validator.isNotNull(minor)) {
+			sb.append(_SEPARATOR);
+			sb.append(minor);
+
+			if (Validator.isNotNull(bugFix)) {
+				sb.append(_SEPARATOR);
+				sb.append(bugFix);
+
+				if (Validator.isNotNull(buildNumber)) {
+					sb.append(_SEPARATOR);
+					sb.append(buildNumber);
+				}
+			}
+		}
+
+		if (Validator.isNotNull(qualifier)) {
+			sb.append(CharPool.DASH);
+			sb.append(qualifier);
+		}
+
+		return sb.toString();
 	}
 
 	private static final String _SEPARATOR = StringPool.PERIOD;

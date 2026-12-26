@@ -39,8 +39,6 @@ public interface PluginPackage {
 
 	public String getName();
 
-	public String getPackageId();
-
 	public String getPageURL();
 
 	public String getRecommendedDeploymentContext();
@@ -57,11 +55,7 @@ public interface PluginPackage {
 
 	public String getVersion();
 
-	public boolean isLaterVersionThan(PluginPackage pluginPackage);
-
 	public boolean isPreviousVersionThan(PluginPackage pluginPackage);
-
-	public boolean isSameVersionAs(PluginPackage pluginPackage);
 
 	public void setAuthor(String author);
 

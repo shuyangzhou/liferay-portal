@@ -38,6 +38,16 @@ public class SiteNavigationMenuItemStagedModelDataHandler
 	};
 
 	@Override
+	public SiteNavigationMenuItem
+		fetchStagedModelByExternalReferenceCodeAndGroupId(
+			String externalReferenceCode, long groupId) {
+
+		return _siteNavigationMenuItemLocalService.
+			fetchSiteNavigationMenuItemByExternalReferenceCode(
+				externalReferenceCode, groupId);
+	}
+
+	@Override
 	public String[] getClassNames() {
 		return CLASS_NAMES;
 	}
@@ -157,9 +167,8 @@ public class SiteNavigationMenuItemStagedModelDataHandler
 			parentSiteNavigationMenuItemId);
 
 		SiteNavigationMenuItem existingSiteNavigationMenuItem =
-			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
-				siteNavigationMenuItem.getUuid(),
-				portletDataContext.getScopeGroupId());
+			fetchExistingStagedModel(
+				siteNavigationMenuItem, portletDataContext.getScopeGroupId());
 
 		if ((existingSiteNavigationMenuItem == null) ||
 			!portletDataContext.isDataStrategyMirror()) {
@@ -177,6 +186,14 @@ public class SiteNavigationMenuItemStagedModelDataHandler
 			importedSiteNavigationMenuItem =
 				_stagedModelRepository.updateStagedModel(
 					portletDataContext, importedSiteNavigationMenuItem);
+
+			importedSiteNavigationMenuItem.setUuid(
+				siteNavigationMenuItem.getUuid());
+
+			importedSiteNavigationMenuItem =
+				_siteNavigationMenuItemLocalService.
+					updateSiteNavigationMenuItem(
+						importedSiteNavigationMenuItem);
 		}
 
 		SiteNavigationMenuItemType siteNavigationMenuItemType =

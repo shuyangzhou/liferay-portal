@@ -26,20 +26,12 @@ public class PortletConfigFactoryUtil {
 		_portletConfigFactory.destroy(portlet);
 	}
 
-	public static PortletConfig get(Portlet portlet) {
-		return _portletConfigFactory.get(portlet);
-	}
-
 	public static PortletConfig get(String portletId) {
 		return _portletConfigFactory.get(portletId);
 	}
 
 	public static PortletConfigFactory getPortletConfigFactory() {
 		return _portletConfigFactory;
-	}
-
-	public static PortletConfig update(Portlet portlet) {
-		return _portletConfigFactory.update(portlet);
 	}
 
 	public void setPortletConfigFactory(

@@ -14,7 +14,7 @@ import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
-import com.liferay.site.cms.site.initializer.internal.display.context.ViewUnlinkedContentSectionDisplayContext;
+import com.liferay.site.cms.site.initializer.internal.display.context.DashboardSectionDisplayContext;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -34,7 +34,7 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class ViewUnlinkedContentJSPSectionFragmentRenderer
 	extends BaseEnterpriseJSPSectionFragmentRenderer
-		<ViewUnlinkedContentSectionDisplayContext> {
+		<DashboardSectionDisplayContext> {
 
 	@Override
 	public String getCollectionKey() {
@@ -54,20 +54,22 @@ public class ViewUnlinkedContentJSPSectionFragmentRenderer
 	}
 
 	@Override
-	protected ViewUnlinkedContentSectionDisplayContext getDisplayContext(
+	protected DashboardSectionDisplayContext getDisplayContext(
 		HttpServletRequest httpServletRequest) {
 
-		return new ViewUnlinkedContentSectionDisplayContext(
-			_depotEntryLocalService, _dlConfiguration, groupLocalService,
-			httpServletRequest, language, _objectDefinitionService, _portal,
-			translationInfoItemFieldValuesExporterRegistry,
-			_viewUnlinkedContentSectionFDSItemsActions,
-			_viewUnlinkedContentSectionSystemFDSEntry);
+		return new DashboardSectionDisplayContext(
+			"/o/headless-cms/v1.0/unlinked-assets", _depotEntryLocalService,
+			_dlConfiguration, "there-is-no-unlinked-content",
+			"no-unlinked-content", _viewUnlinkedContentSectionFDSItemsActions,
+			groupLocalService, httpServletRequest, language,
+			_objectDefinitionService, _portal,
+			_viewUnlinkedContentSectionSystemFDSEntry, "unlinked-content",
+			translationInfoItemFieldValuesExporterRegistry);
 	}
 
 	@Override
 	protected String getJSPPath() {
-		return "/view_unlinked_content.jsp";
+		return "/view_dashboard_section.jsp";
 	}
 
 	@Reference

@@ -17,10 +17,8 @@ import com.liferay.portal.kernel.portlet.PortletBagPool;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
-import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -221,12 +219,6 @@ public abstract class BaseAssetRendererFactory<T>
 		_portletId = portletId;
 	}
 
-	protected long getControlPanelPlid(ThemeDisplay themeDisplay)
-		throws PortalException {
-
-		return PortalUtil.getControlPanelPlid(themeDisplay.getCompanyId());
-	}
-
 	protected Group getGroup(LiferayPortletRequest liferayPortletRequest) {
 		return (Group)liferayPortletRequest.getAttribute(
 			WebKeys.ASSET_RENDERER_FACTORY_GROUP);
@@ -250,12 +242,6 @@ public abstract class BaseAssetRendererFactory<T>
 
 	protected void setSupportsClassTypes(boolean supportsClassTypes) {
 		_supportsClassTypes = supportsClassTypes;
-	}
-
-	protected Tuple toTuple(ClassTypeField classTypeField) {
-		return new Tuple(
-			classTypeField.getLabel(), classTypeField.getName(),
-			classTypeField.getType(), classTypeField.getClassTypeId());
 	}
 
 	private static final boolean _PERMISSION = true;

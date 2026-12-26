@@ -23,10 +23,6 @@ public class UnlocalizedValue implements Value {
 		_value = value;
 	}
 
-	public UnlocalizedValue(UnlocalizedValue unlocalizedValue) {
-		_value = unlocalizedValue.getString(LocaleUtil.ROOT);
-	}
-
 	@Override
 	public void addString(Locale locale, String value) {
 		_value = value;

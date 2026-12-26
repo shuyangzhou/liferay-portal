@@ -408,7 +408,6 @@ public class MemberRequestLocalServiceImpl
 					"userId", memberRequest.getUserId()
 				));
 
-			notificationEvent.setDeliveryRequired(0);
 			notificationEvent.setDeliveryType(
 				UserNotificationDeliveryConstants.TYPE_WEBSITE);
 

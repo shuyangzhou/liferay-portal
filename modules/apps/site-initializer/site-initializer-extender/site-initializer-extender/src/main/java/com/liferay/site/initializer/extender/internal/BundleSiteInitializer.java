@@ -46,7 +46,8 @@ import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFileEntry;
-import com.liferay.document.library.kernel.model.DLFileEntryType;
+import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
+import com.liferay.document.library.kernel.model.DLFileEntryTypeTable;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
@@ -58,6 +59,7 @@ import com.liferay.dynamic.data.mapping.constants.DDMTemplateConstants;
 import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.dynamic.data.mapping.model.DDMTemplateTable;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.dynamic.data.mapping.util.DefaultDDMStructureHelper;
@@ -142,6 +144,7 @@ import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.CentralizedThreadLocal;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -196,6 +199,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.NaturalOrderStringComparator;
 import com.liferay.portal.kernel.util.Portal;
@@ -240,6 +244,7 @@ import com.liferay.site.navigation.type.SiteNavigationMenuItemType;
 import com.liferay.site.navigation.type.SiteNavigationMenuItemTypeRegistry;
 import com.liferay.style.book.zip.processor.StyleBookEntryZipProcessor;
 import com.liferay.template.model.TemplateEntry;
+import com.liferay.template.model.TemplateEntryTable;
 import com.liferay.template.service.TemplateEntryLocalService;
 import com.liferay.wiki.model.WikiPage;
 
@@ -802,14 +807,24 @@ public class BundleSiteInitializer implements SiteInitializer {
 			return;
 		}
 
-		for (DLFileEntryType dlFileEntryType :
-				_dlFileEntryTypeLocalService.getDLFileEntryTypes(
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS)) {
+		List<Object[]> rows = _dlFileEntryTypeLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				DLFileEntryTypeTable.INSTANCE.fileEntryTypeId,
+				DLFileEntryTypeTable.INSTANCE.fileEntryTypeKey
+			).from(
+				DLFileEntryTypeTable.INSTANCE
+			).where(
+				DLFileEntryTypeTable.INSTANCE.companyId.in(
+					new Long[] {
+						DLFileEntryTypeConstants.COMPANY_ID_BASIC_DOCUMENT,
+						serviceContext.getCompanyId()
+					})
+			));
 
+		for (Object[] row : rows) {
 			stringUtilReplaceValues.put(
-				"DOCUMENT_FILE_ENTRY_TYPE_ID:" +
-					dlFileEntryType.getFileEntryTypeKey(),
-				String.valueOf(dlFileEntryType.getFileEntryTypeId()));
+				"DOCUMENT_FILE_ENTRY_TYPE_ID:" + row[1],
+				String.valueOf(row[0]));
 		}
 
 		JSONArray assetListJSONArray = _jsonFactory.createJSONArray(
@@ -1048,7 +1063,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 						"Unable to get asset library " +
 							jsonObject.getString("assetLibraryName"));
 
-					break;
+					continue;
 				}
 
 				groupId = group.getGroupId();
@@ -1091,16 +1106,14 @@ public class BundleSiteInitializer implements SiteInitializer {
 					existingKeyword = page.fetchFirstItem();
 				}
 
-				if (existingKeyword != null) {
-					continue;
+				if (existingKeyword == null) {
+					existingKeyword = keywordResource.postAssetLibraryKeyword(
+						groupId, keyword);
 				}
 
-				keyword = keywordResource.postAssetLibraryKeyword(
-					groupId, keyword);
-
 				stringUtilReplaceValues.put(
-					replaceKey + "_KEYWORD_ID:" + keyword.getName(),
-					String.valueOf(keyword.getId()));
+					replaceKey + "_KEYWORD_ID:" + existingKeyword.getName(),
+					String.valueOf(existingKeyword.getId()));
 			}
 		}
 	}
@@ -1923,26 +1936,34 @@ public class BundleSiteInitializer implements SiteInitializer {
 			Map<String, String> stringUtilReplaceValues)
 		throws Exception {
 
-		List<DDMTemplate> ddmTemplates =
-			_ddmTemplateLocalService.getDDMTemplates(
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+		List<Object[]> rows = _ddmTemplateLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				DDMTemplateTable.INSTANCE.name,
+				DDMTemplateTable.INSTANCE.templateId,
+				TemplateEntryTable.INSTANCE.templateEntryId
+			).from(
+				DDMTemplateTable.INSTANCE
+			).leftJoinOn(
+				TemplateEntryTable.INSTANCE,
+				TemplateEntryTable.INSTANCE.ddmTemplateId.eq(
+					DDMTemplateTable.INSTANCE.templateId)
+			).where(
+				DDMTemplateTable.INSTANCE.companyId.eq(
+					serviceContext.getCompanyId())
+			));
 
-		for (DDMTemplate ddmTemplate : ddmTemplates) {
-			TemplateEntry templateEntry =
-				_templateEntryLocalService.fetchTemplateEntryByDDMTemplateId(
-					ddmTemplate.getTemplateId());
+		for (Object[] row : rows) {
+			String name = LocalizationUtil.getLocalization(
+				(String)row[0],
+				LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()));
 
-			if (templateEntry != null) {
+			if (row[2] != null) {
 				stringUtilReplaceValues.put(
-					"TEMPLATE_ENTRY_ID:" +
-						ddmTemplate.getName(LocaleUtil.getSiteDefault()),
-					String.valueOf(templateEntry.getTemplateEntryId()));
+					"TEMPLATE_ENTRY_ID:" + name, String.valueOf(row[2]));
 			}
 
 			stringUtilReplaceValues.put(
-				"DDM_TEMPLATE_ID:" +
-					ddmTemplate.getName(LocaleUtil.getSiteDefault()),
-				String.valueOf(ddmTemplate.getTemplateId()));
+				"DDM_TEMPLATE_ID:" + name, String.valueOf(row[1]));
 		}
 
 		Enumeration<URL> enumeration = _siteBundle.findEntries(
@@ -2898,7 +2919,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 				layout.getMasterLayoutPageTemplateEntryScopeERC(),
 				serviceContext);
 
-			_layoutLocalService.updateTypeSettings(
+			layout = _layoutLocalService.updateTypeSettings(
 				layout, unicodeProperties.toString());
 		}
 		else {
@@ -2930,6 +2951,19 @@ public class BundleSiteInitializer implements SiteInitializer {
 				layout.getPlid(), pageJSONObject.getInt("priority"));
 		}
 
+		String layoutTemplateId = StringUtil.toLowerCase(
+			pageJSONObject.getString("layoutTemplateId"));
+
+		if (layout.isTypePortlet() && Validator.isNotNull(layoutTemplateId)) {
+			LayoutTypePortlet layoutTypePortlet =
+				(LayoutTypePortlet)layout.getLayoutType();
+
+			layoutTypePortlet.setLayoutTemplateId(0, layoutTemplateId, false);
+
+			layout = _layoutLocalService.updateTypeSettings(
+				layout, layout.getTypeSettings());
+		}
+
 		stringUtilReplaceValues.put(
 			"LAYOUT_ID:" + layout.getName(LocaleUtil.getSiteDefault()),
 			String.valueOf(layout.getLayoutId()));
@@ -2937,16 +2971,6 @@ public class BundleSiteInitializer implements SiteInitializer {
 		Map<String, Layout> layoutsMap = HashMapBuilder.<String, Layout>put(
 			parentResourcePath, layout
 		).build();
-
-		String layoutTemplateId = StringUtil.toLowerCase(
-			pageJSONObject.getString("layoutTemplateId"));
-
-		if (Validator.isNotNull(layoutTemplateId)) {
-			LayoutTypePortlet layoutTypePortlet =
-				(LayoutTypePortlet)layout.getLayoutType();
-
-			layoutTypePortlet.setLayoutTemplateId(0, layoutTemplateId, false);
-		}
 
 		Set<String> resourcePaths = _servletContext.getResourcePaths(
 			parentResourcePath);
@@ -5160,6 +5184,10 @@ public class BundleSiteInitializer implements SiteInitializer {
 						accountBriefsJSONObject,
 						jsonObject.getString("emailAddress"), serviceContext);
 				}
+			}
+
+			if (user != null) {
+				continue;
 			}
 
 			userAccount = userAccountResource.getUserAccountByEmailAddress(

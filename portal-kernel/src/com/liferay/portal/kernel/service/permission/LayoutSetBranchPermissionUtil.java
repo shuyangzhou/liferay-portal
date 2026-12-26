@@ -42,19 +42,6 @@ public class LayoutSetBranchPermissionUtil {
 			permissionChecker, layoutSetBranch, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long layoutSetBranchId,
-			String actionId)
-		throws PortalException {
-
-		return _layoutSetBranchPermission.contains(
-			permissionChecker, layoutSetBranchId, actionId);
-	}
-
-	public static LayoutSetBranchPermission getLayoutSetBranchPermission() {
-		return _layoutSetBranchPermission;
-	}
-
 	public void setLayoutSetBranchPermission(
 		LayoutSetBranchPermission layoutSetBranchPermission) {
 

@@ -11,8 +11,6 @@ import com.liferay.portal.kernel.monitoring.RequestStatus;
 
 import java.io.Serializable;
 
-import java.util.Map;
-
 import org.apache.commons.lang.time.StopWatch;
 
 /**
@@ -40,28 +38,13 @@ public class BaseDataSample implements DataSample, Serializable {
 	}
 
 	@Override
-	public Map<String, String> getAttributes() {
-		return _attributes;
-	}
-
-	@Override
 	public long getCompanyId() {
 		return _companyId;
 	}
 
 	@Override
-	public String getDescription() {
-		return _description;
-	}
-
-	@Override
 	public long getDuration() {
 		return _duration;
-	}
-
-	@Override
-	public long getGroupId() {
-		return _groupId;
 	}
 
 	@Override
@@ -80,16 +63,6 @@ public class BaseDataSample implements DataSample, Serializable {
 	}
 
 	@Override
-	public long getTimeout() {
-		return _timeout;
-	}
-
-	@Override
-	public String getUser() {
-		return _user;
-	}
-
-	@Override
 	public void prepare() {
 		if (_stopWatch == null) {
 			_stopWatch = new StopWatch();
@@ -98,12 +71,6 @@ public class BaseDataSample implements DataSample, Serializable {
 		_stopWatch.start();
 	}
 
-	@Override
-	public void setAttributes(Map<String, String> attributes) {
-		_attributes = attributes;
-	}
-
-	@Override
 	public void setCompanyId(long companyId) {
 		_companyId = companyId;
 	}
@@ -118,12 +85,10 @@ public class BaseDataSample implements DataSample, Serializable {
 		_groupId = groupId;
 	}
 
-	@Override
 	public void setName(String name) {
 		_name = name;
 	}
 
-	@Override
 	public void setNamespace(String namespace) {
 		_namespace = namespace;
 	}
@@ -133,7 +98,6 @@ public class BaseDataSample implements DataSample, Serializable {
 		_timeout = timeout;
 	}
 
-	@Override
 	public void setUser(String user) {
 		_user = user;
 	}
@@ -141,14 +105,13 @@ public class BaseDataSample implements DataSample, Serializable {
 	@Override
 	public String toString() {
 		return StringBundler.concat(
-			"{attributes=", _attributes, ", companyId=", _companyId,
-			", groupId=", _groupId, ", description=", _description,
-			", duration=", _duration, ", name=", _name, ", namespace=",
-			_namespace, ", requestStatus=", _requestStatus, ", stopWatch=",
-			_stopWatch, ", timeout=", _timeout, ", user=", _user, "}");
+			"{companyId=", _companyId, ", groupId=", _groupId, ", description=",
+			_description, ", duration=", _duration, ", name=", _name,
+			", namespace=", _namespace, ", requestStatus=", _requestStatus,
+			", stopWatch=", _stopWatch, ", timeout=", _timeout, ", user=",
+			_user, "}");
 	}
 
-	private Map<String, String> _attributes;
 	private long _companyId;
 	private String _description;
 	private long _duration;

@@ -587,9 +587,17 @@ public class DLFileEntryLocalServiceImpl
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
 					dlFileVersion.getCtCollectionId())) {
 
+			String version = dlFileVersion.getVersion();
+
 			DLFileEntry dlFileEntry = _checkOutDLFileEntryModel(
 				userId, fileEntryId, fileEntryTypeId, owner, expirationTime,
 				serviceContext);
+
+			if (version.equals(
+					DLFileEntryConstants.PRIVATE_WORKING_COPY_VERSION)) {
+
+				return dlFileEntry;
+			}
 
 			DLFileVersion latestDLFileVersion =
 				dlFileEntry.getLatestFileVersion(true);

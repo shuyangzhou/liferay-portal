@@ -1106,12 +1106,6 @@ public class BasePersistenceImpl
 		return null;
 	}
 
-	protected ClassLoader getClassLoader() {
-		Class<?> clazz = getClass();
-
-		return clazz.getClassLoader();
-	}
-
 	protected String getColumnName(
 		String entityAlias, String fieldName, boolean sqlQuery) {
 

@@ -20,8 +20,6 @@ public interface LockManager {
 
 	public Lock fetchLock(String className, long key);
 
-	public Lock fetchLock(String className, String key);
-
 	public Lock getLock(String className, long key) throws PortalException;
 
 	public Lock getLock(String className, String key) throws PortalException;
@@ -30,8 +28,6 @@ public interface LockManager {
 		throws PortalException;
 
 	public boolean hasLock(long userId, String className, long key);
-
-	public boolean hasLock(long userId, String className, String key);
 
 	public boolean isLocked(String className, long key);
 

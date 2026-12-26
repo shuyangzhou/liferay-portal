@@ -15,8 +15,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface RelatedModelCapability extends Capability {
 
-	public String getClassName(FileEntry fileEntry);
-
 	public long getClassPK(FileEntry fileEntry);
 
 }

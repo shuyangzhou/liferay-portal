@@ -25,9 +25,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
-import jakarta.portlet.PortletSession;
-import jakarta.portlet.ResourceRequest;
-import jakarta.portlet.ResourceResponse;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
@@ -204,32 +201,6 @@ public class SimpleCaptchaImpl implements Captcha {
 		CaptchaServletUtil.writeImage(outputStream, simpleCaptcha.getImage());
 
 		return simpleCaptcha.getAnswer();
-	}
-
-	@Override
-	public void serveImage(
-			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
-		throws IOException {
-
-		String captchaId = ParamUtil.getString(resourceRequest, "captchaId");
-
-		if (Validator.isNull(captchaId)) {
-			return;
-		}
-
-		String key = captchaId + WebKeys.CAPTCHA_TEXT;
-
-		nl.captcha.Captcha simpleCaptcha = getSimpleCaptcha();
-
-		PortletSession portletSession = resourceRequest.getPortletSession();
-
-		portletSession.setAttribute(key, simpleCaptcha.getAnswer());
-
-		resourceResponse.setContentType(ContentTypes.IMAGE_PNG);
-
-		CaptchaServletUtil.writeImage(
-			resourceResponse.getPortletOutputStream(),
-			simpleCaptcha.getImage());
 	}
 
 	protected BackgroundProducer getBackgroundProducer(

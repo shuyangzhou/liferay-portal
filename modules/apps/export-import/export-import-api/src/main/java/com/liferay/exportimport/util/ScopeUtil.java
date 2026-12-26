@@ -12,12 +12,9 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.group.capability.GroupCapabilityUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.staging.StagingGroupHelper;
 import com.liferay.staging.StagingGroupHelperUtil;
-
-import java.net.URLEncoder;
-
-import java.nio.charset.StandardCharsets;
 
 /**
  * @author Daniel Raposo
@@ -86,8 +83,8 @@ public class ScopeUtil {
 			return StringPool.BLANK;
 		}
 
-		String externalReferenceCode = URLEncoder.encode(
-			group.getExternalReferenceCode(), StandardCharsets.UTF_8);
+		String externalReferenceCode = URLCodec.encodeURL(
+			group.getExternalReferenceCode(), true);
 
 		if (group.isDepot()) {
 			return "/asset-libraries/" + externalReferenceCode;

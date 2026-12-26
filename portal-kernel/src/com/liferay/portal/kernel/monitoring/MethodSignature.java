@@ -75,14 +75,6 @@ public class MethodSignature {
 		return _className;
 	}
 
-	public String getMethodName() {
-		return _methodName;
-	}
-
-	public String[] getParameterTypeNames() {
-		return _parameterTypeNames;
-	}
-
 	@Override
 	public int hashCode() {
 		int hashCode = HashUtil.hash(0, _className);

@@ -16,8 +16,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface StorageEngineManager {
 
-	public static final String STORAGE_TYPE_DEFAULT = "json";
-
 	public long create(
 			long companyId, long ddmStructureId, DDMFormValues ddmFormValues,
 			ServiceContext serviceContext)

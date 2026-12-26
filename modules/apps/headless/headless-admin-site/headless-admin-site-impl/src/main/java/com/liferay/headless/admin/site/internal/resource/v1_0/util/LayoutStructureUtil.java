@@ -16,6 +16,8 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.ws.rs.NotFoundException;
 
+import java.util.Objects;
+
 /**
  * @author Eudaldo Alonso
  */
@@ -65,6 +67,17 @@ public class LayoutStructureUtil {
 		}
 
 		for (PageElement childPageElement : pageElement.getPageElements()) {
+			if ((layoutStructureItem != null) &&
+				Validator.isNull(
+					childPageElement.getParentExternalReferenceCode()) &&
+				!Objects.equals(
+					childPageElement.getExternalReferenceCode(),
+					layoutStructureItem.getItemId())) {
+
+				childPageElement.setParentExternalReferenceCode(
+					layoutStructureItem::getItemId);
+			}
+
 			addLayoutStructureItem(
 				layoutStructure, layoutStructureItemImporterContext,
 				childPageElement);

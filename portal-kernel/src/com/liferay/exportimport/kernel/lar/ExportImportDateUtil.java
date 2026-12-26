@@ -266,14 +266,6 @@ public class ExportImportDateUtil {
 		return isRange(portletDataContext.getParameterMap(), range);
 	}
 
-	public static boolean isRangeAll(Map<String, String[]> parameterMap) {
-		return isRange(parameterMap, RANGE_ALL);
-	}
-
-	public static boolean isRangeAll(PortletDataContext portletDataContext) {
-		return isRange(portletDataContext, RANGE_ALL);
-	}
-
 	public static boolean isRangeDateRange(Map<String, String[]> parameterMap) {
 		return isRange(parameterMap, RANGE_DATE_RANGE);
 	}
@@ -298,10 +290,6 @@ public class ExportImportDateUtil {
 
 	public static boolean isRangeLast(Map<String, String[]> parameterMap) {
 		return isRange(parameterMap, RANGE_LAST);
-	}
-
-	public static boolean isRangeLast(PortletDataContext portletDataContext) {
-		return isRange(portletDataContext, RANGE_LAST);
 	}
 
 	public static void updateLastPublishDate(

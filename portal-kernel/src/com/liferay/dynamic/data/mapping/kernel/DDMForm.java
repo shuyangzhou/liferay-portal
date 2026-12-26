@@ -64,20 +64,12 @@ public class DDMForm implements Serializable {
 		_availableLocales = availableLocales;
 	}
 
-	public void setDDMFormFields(List<DDMFormField> ddmFormFields) {
-		for (DDMFormField ddmFormField : ddmFormFields) {
-			ddmFormField.setDDMForm(this);
-		}
-
-		_ddmFormFields = ddmFormFields;
-	}
-
 	public void setDefaultLocale(Locale defaultLocale) {
 		_defaultLocale = defaultLocale;
 	}
 
 	private Set<Locale> _availableLocales = new LinkedHashSet<>();
-	private List<DDMFormField> _ddmFormFields = new ArrayList<>();
+	private final List<DDMFormField> _ddmFormFields = new ArrayList<>();
 	private Locale _defaultLocale;
 
 }

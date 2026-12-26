@@ -19,7 +19,9 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.sharepoint.rest.repository.internal.document.library.repository.external.model.SharepointFileEntry;
 import com.liferay.sharepoint.rest.repository.internal.document.library.repository.external.model.SharepointFileVersion;
@@ -46,8 +48,10 @@ public class SharepointServerResponseConverter {
 		_sharepointURLHelper = sharepointURLHelper;
 		_extRepository = extRepository;
 		_siteAbsoluteURL = siteAbsoluteURL;
-		_libraryPath = libraryPath;
 
+		_libraryServerRelativeURL =
+			HttpComponentsUtil.getPath(siteAbsoluteURL) + StringPool.SLASH +
+				libraryPath;
 		_rootDocumentPath = _join(
 			StringPool.SLASH, siteAbsoluteURL, libraryPath);
 	}
@@ -386,7 +390,9 @@ public class SharepointServerResponseConverter {
 		String extRepositoryModelKey = jsonObject.getString(
 			"ServerRelativeUrl");
 
-		if (extRepositoryModelKey.equals(StringPool.SLASH + _libraryPath)) {
+		if (StringUtil.equalsIgnoreCase(
+				extRepositoryModelKey, _libraryServerRelativeURL)) {
+
 			return _PERMISSION_BITS_ALL;
 		}
 
@@ -434,7 +440,7 @@ public class SharepointServerResponseConverter {
 		"/Forms/AllItems.aspx";
 
 	private final ExtRepository _extRepository;
-	private final String _libraryPath;
+	private final String _libraryServerRelativeURL;
 	private final String _rootDocumentPath;
 	private final SharepointURLHelper _sharepointURLHelper;
 	private final String _siteAbsoluteURL;

@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.NamedThreadFactory;
 import com.liferay.portal.kernel.util.SystemProperties;
 
-import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -32,26 +31,6 @@ public class SystemExecutorServiceUtil {
 		String name = thread.getName();
 
 		return name.startsWith(_THREAD_NAME_PREFIX);
-	}
-
-	public static <T> Callable<T> renameThread(
-		Callable<T> callable, String taskName) {
-
-		return () -> {
-			Thread currentThread = Thread.currentThread();
-
-			String name = currentThread.getName();
-
-			currentThread.setName(
-				StringBundler.concat(name, StringPool.MINUS, taskName));
-
-			try {
-				return callable.call();
-			}
-			finally {
-				currentThread.setName(name);
-			}
-		};
 	}
 
 	public static Runnable renameThread(Runnable runnable, String taskName) {

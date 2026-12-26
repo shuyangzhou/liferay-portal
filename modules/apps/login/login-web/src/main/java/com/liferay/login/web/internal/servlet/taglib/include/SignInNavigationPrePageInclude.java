@@ -70,29 +70,7 @@ public class SignInNavigationPrePageInclude implements PageInclude {
 			return;
 		}
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		String signInURL = null;
-
-		try {
-			Layout layout =
-				_layoutUtilityPageEntryLayoutProvider.
-					getDefaultLayoutUtilityPageEntryLayout(
-						themeDisplay.getScopeGroupId(),
-						LayoutUtilityPageEntryConstants.TYPE_LOGIN);
-
-			if (layout != null) {
-				signInURL = _portal.getLayoutURL(layout, themeDisplay);
-			}
-			else {
-				signInURL = _getSignInURL(httpServletRequest, themeDisplay);
-			}
-		}
-		catch (Exception exception) {
-			throw new JspException(exception);
-		}
 
 		if (portletName.equals(PortletKeys.FAST_LOGIN)) {
 			PortletURL fastLoginURL = PortletURLBuilder.create(
@@ -114,6 +92,29 @@ public class SignInNavigationPrePageInclude implements PageInclude {
 			}
 
 			signInURL = fastLoginURL.toString();
+		}
+		else {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			try {
+				Layout layout =
+					_layoutUtilityPageEntryLayoutProvider.
+						getDefaultLayoutUtilityPageEntryLayout(
+							themeDisplay.getScopeGroupId(),
+							LayoutUtilityPageEntryConstants.TYPE_LOGIN);
+
+				if (layout != null) {
+					signInURL = _portal.getLayoutURL(layout, themeDisplay);
+				}
+				else {
+					signInURL = _getSignInURL(httpServletRequest, themeDisplay);
+				}
+			}
+			catch (Exception exception) {
+				throw new JspException(exception);
+			}
 		}
 
 		IconTag iconTag = new IconTag();

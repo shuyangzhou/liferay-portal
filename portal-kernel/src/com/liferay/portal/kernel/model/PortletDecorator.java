@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.model;
 
-import com.liferay.portal.kernel.util.Accessor;
-
 import java.io.Serializable;
 
 /**
@@ -14,26 +12,6 @@ import java.io.Serializable;
  */
 public interface PortletDecorator
 	extends Comparable<PortletDecorator>, Serializable {
-
-	public static final Accessor<PortletDecorator, String> NAME_ACCESSOR =
-		new Accessor<PortletDecorator, String>() {
-
-			@Override
-			public String get(PortletDecorator portletDecorator) {
-				return portletDecorator.getName();
-			}
-
-			@Override
-			public Class<String> getAttributeClass() {
-				return String.class;
-			}
-
-			@Override
-			public Class<PortletDecorator> getTypeClass() {
-				return PortletDecorator.class;
-			}
-
-		};
 
 	public String getCssClass();
 

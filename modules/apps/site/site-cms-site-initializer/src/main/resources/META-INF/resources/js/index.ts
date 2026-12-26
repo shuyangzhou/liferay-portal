@@ -57,9 +57,6 @@ export {default as ContentEditorToolbar} from './content_editor/components/Conte
 export {default as Spaces} from './content_editor/components/Spaces';
 
 export {default as CommentsPanel} from './content_editor/components/panels/CommentsPanel';
-export {default as BulkActionTaskAssets} from './main_view/bulk_action_task/BulkActionTaskAssets';
-export {default as BulkActionTaskDuration} from './main_view/bulk_action_task/BulkActionTaskDuration';
-export {default as BulkActionTaskStatus} from './main_view/bulk_action_task/BulkActionTaskStatus';
 export {default as BulkActionsMonitor} from './main_view/bulk_actions_monitor/BulkActionsMonitor';
 export {default as CategorizationToolbar} from './main_view/categorization/CategorizationToolbar';
 export {default as EditCategoryPage} from './main_view/categorization/categories/EditCategoryPage';

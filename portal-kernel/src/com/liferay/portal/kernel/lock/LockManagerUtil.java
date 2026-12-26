@@ -27,12 +27,6 @@ public class LockManagerUtil {
 		return lockManager.fetchLock(className, key);
 	}
 
-	public static Lock fetchLock(String className, String key) {
-		LockManager lockManager = _lockManagerSnapshot.get();
-
-		return lockManager.fetchLock(className, key);
-	}
-
 	public static Lock getLock(String className, long key)
 		throws PortalException {
 
@@ -58,12 +52,6 @@ public class LockManagerUtil {
 	}
 
 	public static boolean hasLock(long userId, String className, long key) {
-		LockManager lockManager = _lockManagerSnapshot.get();
-
-		return lockManager.hasLock(userId, className, key);
-	}
-
-	public static boolean hasLock(long userId, String className, String key) {
 		LockManager lockManager = _lockManagerSnapshot.get();
 
 		return lockManager.hasLock(userId, className, key);

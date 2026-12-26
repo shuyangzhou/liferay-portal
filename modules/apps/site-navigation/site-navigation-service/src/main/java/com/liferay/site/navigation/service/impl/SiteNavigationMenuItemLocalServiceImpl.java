@@ -266,7 +266,8 @@ public class SiteNavigationMenuItemLocalServiceImpl
 			siteNavigationMenuItemPersistence.findByERC_G(
 				externalReferenceCode, groupId);
 
-		return deleteSiteNavigationMenuItem(siteNavigationMenuItem);
+		return deleteSiteNavigationMenuItem(
+			siteNavigationMenuItem.getSiteNavigationMenuItemId());
 	}
 
 	@Override

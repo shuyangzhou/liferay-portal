@@ -14,8 +14,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface Destination {
 
-	public void close();
-
 	public void close(boolean force);
 
 	public void destroy();

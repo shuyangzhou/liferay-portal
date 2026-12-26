@@ -168,10 +168,6 @@ public class LogWrapper implements Log {
 		return _log.isWarnEnabled();
 	}
 
-	public void setLog(Log log) {
-		_log = log;
-	}
-
 	@Override
 	public void setLogWrapperClassName(String className) {
 		_log.setLogWrapperClassName(className);
@@ -241,6 +237,6 @@ public class LogWrapper implements Log {
 		System.err.println(msg);
 	}
 
-	private Log _log;
+	private final Log _log;
 
 }

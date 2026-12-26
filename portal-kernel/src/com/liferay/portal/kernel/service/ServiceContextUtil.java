@@ -6,11 +6,8 @@
 package com.liferay.portal.kernel.service;
 
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.PortletPreferencesIds;
 import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
 import com.liferay.portal.kernel.util.StringUtil;
-
-import jakarta.portlet.PortletPreferences;
 
 /**
  * @author Raymond Augé
@@ -64,28 +61,6 @@ public class ServiceContextUtil {
 		serviceContext.setWorkflowAction(jsonObject.getInt("workflowAction"));
 
 		return serviceContext;
-	}
-
-	public static PortletPreferences getPortletPreferences(
-		ServiceContext serviceContext) {
-
-		if (serviceContext == null) {
-			return null;
-		}
-
-		PortletPreferencesIds portletPreferencesIds =
-			serviceContext.getPortletPreferencesIds();
-
-		if (portletPreferencesIds == null) {
-			return null;
-		}
-
-		return PortletPreferencesLocalServiceUtil.getPreferences(
-			portletPreferencesIds.getCompanyId(),
-			portletPreferencesIds.getOwnerId(),
-			portletPreferencesIds.getOwnerType(),
-			portletPreferencesIds.getPlid(),
-			portletPreferencesIds.getPortletId());
 	}
 
 }

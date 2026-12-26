@@ -246,15 +246,6 @@ public class JSONUtil {
 		}
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             #isJSONObject(String)}
-	 */
-	@Deprecated
-	public static boolean isValid(String json) {
-		return isJSONObject(json);
-	}
-
 	public static JSONObject merge(
 			JSONObject jsonObject1, JSONObject jsonObject2)
 		throws JSONException {
@@ -389,16 +380,6 @@ public class JSONUtil {
 		return list.toArray((T[])Array.newInstance(clazz, 0));
 	}
 
-	public static <T> T[] toArray(
-		JSONArray jsonArray,
-		UnsafeFunction<JSONObject, T, Exception> unsafeFunction, Log log,
-		Class<?> clazz) {
-
-		List<T> list = toList(jsonArray, unsafeFunction, log);
-
-		return list.toArray((T[])Array.newInstance(clazz, 0));
-	}
-
 	public static double[] toDoubleArray(JSONArray jsonArray) {
 		if (jsonArray == null) {
 			return new double[0];
@@ -411,18 +392,6 @@ public class JSONUtil {
 		}
 
 		return values;
-	}
-
-	public static double[] toDoubleArray(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new double[0];
-		}
-
-		List<Double> values = toDoubleList(jsonArray, jsonObjectKey);
-
-		return ArrayUtil.toArray(values.toArray(new Double[0]));
 	}
 
 	public static List<Double> toDoubleList(JSONArray jsonArray) {
@@ -439,68 +408,6 @@ public class JSONUtil {
 		return values;
 	}
 
-	public static List<Double> toDoubleList(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new ArrayList<>();
-		}
-
-		List<Double> values = new ArrayList<>(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(jsonObject.getDouble(jsonObjectKey));
-		}
-
-		return values;
-	}
-
-	public static Set<Double> toDoubleSet(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Double> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			values.add(jsonArray.getDouble(i));
-		}
-
-		return values;
-	}
-
-	public static Set<Double> toDoubleSet(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Double> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(jsonObject.getDouble(jsonObjectKey));
-		}
-
-		return values;
-	}
-
 	public static float[] toFloatArray(JSONArray jsonArray) {
 		if (jsonArray == null) {
 			return new float[0];
@@ -510,94 +417,6 @@ public class JSONUtil {
 
 		for (int i = 0; i < jsonArray.length(); i++) {
 			values[i] = GetterUtil.getFloat(jsonArray.get(i));
-		}
-
-		return values;
-	}
-
-	public static float[] toFloatArray(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new float[0];
-		}
-
-		List<Float> values = toFloatList(jsonArray, jsonObjectKey);
-
-		return ArrayUtil.toArray(values.toArray(new Float[0]));
-	}
-
-	public static List<Float> toFloatList(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return new ArrayList<>();
-		}
-
-		List<Float> values = new ArrayList<>(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			values.add(GetterUtil.getFloat(jsonArray.get(i)));
-		}
-
-		return values;
-	}
-
-	public static List<Float> toFloatList(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new ArrayList<>();
-		}
-
-		List<Float> values = new ArrayList<>(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(GetterUtil.getFloat(jsonObject.get(jsonObjectKey)));
-		}
-
-		return values;
-	}
-
-	public static Set<Float> toFloatSet(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Float> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			values.add(GetterUtil.getFloat(jsonArray.get(i)));
-		}
-
-		return values;
-	}
-
-	public static Set<Float> toFloatSet(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Float> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(GetterUtil.getFloat(jsonObject.get(jsonObjectKey)));
 		}
 
 		return values;

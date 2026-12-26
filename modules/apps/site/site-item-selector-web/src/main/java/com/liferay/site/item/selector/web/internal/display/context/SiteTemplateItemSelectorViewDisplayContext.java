@@ -5,19 +5,21 @@
 
 package com.liferay.site.item.selector.web.internal.display.context;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.util.comparator.GroupDescriptiveNameComparator;
 import com.liferay.site.item.selector.SiteItemSelectorCriterion;
 import com.liferay.site.search.GroupSearch;
 
@@ -26,8 +28,8 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author Roberto Díaz
@@ -68,17 +70,29 @@ public class SiteTemplateItemSelectorViewDisplayContext
 
 		_groupSearch = new GroupSearch(_portletRequest, portletURL);
 
-		List<LayoutSetPrototype> layoutSetPrototypes =
-			LayoutSetPrototypeLocalServiceUtil.getLayoutSetPrototypes(
-				_themeDisplay.getCompanyId());
+		_groupSearch.setResultsAndTotal(
+			ListUtil.sort(
+				TransformUtil.transform(
+					LayoutSetPrototypeLocalServiceUtil.getLayoutSetPrototypes(
+						_themeDisplay.getCompanyId()),
+					layoutSetPrototype -> {
+						Group layoutSetPrototypeGroup =
+							layoutSetPrototype.getGroup();
 
-		for (LayoutSetPrototype layoutSetPrototype : layoutSetPrototypes) {
-			_groupSearch.setResultsAndTotal(
-				() -> ListUtil.concat(
-					Arrays.asList(layoutSetPrototype.getGroup()),
-					_groupSearch.getResults()),
-				_groupSearch.getTotal() + 1);
-		}
+						if (ArrayUtil.contains(
+								groupItemSelectorCriterion.
+									getExcludedGroupIds(),
+								layoutSetPrototypeGroup.getGroupId()) ||
+							!hasKeywords(layoutSetPrototypeGroup)) {
+
+							return null;
+						}
+
+						return layoutSetPrototypeGroup;
+					}),
+				new GroupDescriptiveNameComparator(
+					Objects.equals(_groupSearch.getOrderByType(), "asc"),
+					_themeDisplay.getLocale())));
 
 		return _groupSearch;
 	}

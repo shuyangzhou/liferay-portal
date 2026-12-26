@@ -16,6 +16,7 @@ Map<String, Object> contextObjects = HashMapBuilder.<String, Object>put(
 	"dlPortletInstanceSettings", igRequestHelper.getDLPortletInstanceSettings()
 ).build();
 
+String displayStyle = portletPreferences.getValue("displayStyle", StringPool.BLANK);
 Folder folder = igViewDisplayContext.getFolder();
 %>
 
@@ -24,9 +25,9 @@ Folder folder = igViewDisplayContext.getFolder();
 <liferay-ddm:template-renderer
 	className="<%= FileEntry.class.getName() %>"
 	contextObjects="<%= contextObjects %>"
-	displayStyle='<%= portletPreferences.getValue("displayStyle", StringPool.BLANK) %>'
+	displayStyle="<%= displayStyle %>"
 	displayStyleGroupId='<%= GetterUtil.getLong(portletPreferences.getValue("displayStyleGroupId", null), themeDisplay.getScopeGroupId()) %>'
-	entries="<%= DLAppServiceUtil.getGroupFileEntries(igViewDisplayContext.getRepositoryId(), 0, igViewDisplayContext.getFolderId(), igViewDisplayContext.getMediaGalleryMimeTypes(), igViewDisplayContext.getStatus(), 0, SearchContainer.MAX_DELTA, null) %>"
+	entries="<%= igViewDisplayContext.getDisplayTemplateFileEntries(displayStyle) %>"
 >
 
 	<%

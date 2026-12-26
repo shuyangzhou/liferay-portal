@@ -13,6 +13,7 @@ import com.liferay.changeset.util.ChangesetThreadLocal;
 import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
 import com.liferay.exportimport.content.processor.ExportImportContentProcessorRegistryUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportClassedModelUtil;
+import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataException;
@@ -24,7 +25,6 @@ import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
-import com.liferay.portal.kernel.xml.Element;
 
 import java.util.Collections;
 import java.util.List;
@@ -96,27 +96,10 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 
 		super.exportStagedModel(portletDataContext, stagedModel);
 
-		if (!ExportImportThreadLocal.isStagingInProcess()) {
-			return;
-		}
+		if (!ExportImportThreadLocal.isStagingInProcess() ||
+			!portletDataContext.hasPrimaryKey(
+				String.class, ExportImportPathUtil.getModelPath(stagedModel))) {
 
-		Element importDataRootElement =
-			portletDataContext.getImportDataRootElement();
-
-		Element importDataElement = null;
-
-		try {
-			portletDataContext.setImportDataRootElement(
-				portletDataContext.getExportDataRootElement());
-
-			importDataElement = portletDataContext.getImportDataElement(
-				stagedModel);
-		}
-		finally {
-			portletDataContext.setImportDataRootElement(importDataRootElement);
-		}
-
-		if (importDataElement == null) {
 			return;
 		}
 

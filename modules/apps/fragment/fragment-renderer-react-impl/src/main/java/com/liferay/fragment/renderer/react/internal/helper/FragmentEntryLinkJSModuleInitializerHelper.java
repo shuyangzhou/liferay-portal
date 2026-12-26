@@ -57,20 +57,25 @@ public class FragmentEntryLinkJSModuleInitializerHelper {
 			NPMRegistryUpdate npmRegistryUpdate = _npmRegistry.update();
 
 			for (FragmentEntryLink fragmentEntryLink : fragmentEntryLinks) {
-				npmRegistryUpdate.registerJSModule(
-					jsPackage,
-					FragmentEntryFragmentRendererReactUtil.getModuleName(
-						fragmentEntryLink),
-					FragmentEntryFragmentRendererReactUtil.getDependencies(),
-					FragmentEntryFragmentRendererReactUtil.getJs(
-						fragmentEntryLink, jsPackage),
-					null);
+				FragmentEntryFragmentRendererReactUtil.registerJSModule(
+					fragmentEntryLink, jsPackage, npmRegistryUpdate);
 			}
 
 			npmRegistryUpdate.finish();
 
 			_initialized = true;
 		}
+	}
+
+	public synchronized void registerJSModule(
+		FragmentEntryLink fragmentEntryLink) {
+
+		NPMRegistryUpdate npmRegistryUpdate = _npmRegistry.update();
+
+		FragmentEntryFragmentRendererReactUtil.registerJSModule(
+			fragmentEntryLink, _npmResolver.getJSPackage(), npmRegistryUpdate);
+
+		npmRegistryUpdate.finish();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

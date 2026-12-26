@@ -100,22 +100,6 @@ public class ExportImportBackgroundTaskDisplay
 	}
 
 	@Override
-	public boolean hasPercentage() {
-		if (!hasBackgroundTaskStatus()) {
-			return false;
-		}
-
-		if ((_allProgressBarCountersTotal > PERCENTAGE_MIN) &&
-			(!Objects.equals(_cmd, Constants.PUBLISH_TO_REMOTE) ||
-			 (getPercentage() < PERCENTAGE_MAX))) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	@Override
 	public String renderDisplayTemplate(Locale locale) {
 		if (!backgroundTask.isInProgress()) {
 			return super.renderDisplayTemplate(locale);

@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.template.TemplateManagerUtil;
 import com.liferay.portal.kernel.template.URLTemplateResource;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
@@ -44,6 +45,7 @@ import com.liferay.portal.kernel.util.KeyValuePair;
 import java.io.Writer;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.net.URL;
 
@@ -144,13 +146,13 @@ public class CommerceOrderItemsNotificationTermEvaluator
 			CommerceCurrency commerceCurrency, Locale locale, String portalURL)
 		throws PortalException {
 
+		CommerceOrderItemPrice commerceOrderItemPrice =
+			_commerceOrderPriceCalculation.getCommerceOrderItemPrice(
+				commerceCurrency, commerceOrderItem);
+
 		return HashMapBuilder.<String, Object>put(
 			"finalPrice",
 			() -> {
-				CommerceOrderItemPrice commerceOrderItemPrice =
-					_commerceOrderPriceCalculation.getCommerceOrderItemPrice(
-						commerceCurrency, commerceOrderItem);
-
 				CommerceMoney finalPriceCommerceMoney =
 					commerceOrderItemPrice.getFinalPrice();
 
@@ -220,35 +222,44 @@ public class CommerceOrderItemsNotificationTermEvaluator
 		).put(
 			"originalPrice",
 			() -> {
-				BigDecimal discountAmount =
-					commerceOrderItem.getDiscountAmount();
-				BigDecimal finalPrice = commerceOrderItem.getFinalPrice();
-				BigDecimal promoPrice = commerceOrderItem.getPromoPrice();
+				CommerceMoney discountAmountCommerceMoney =
+					commerceOrderItemPrice.getDiscountAmount();
 
-				if (discountAmount.compareTo(new BigDecimal(0)) > 0) {
-					CommerceMoney originalPriceCommerceMoney =
-						_commerceMoneyFactory.create(
-							commerceCurrency,
-							finalPrice.add(
-								discountAmount.multiply(
-									commerceOrderItem.getQuantity())));
+				CommerceMoney finalPriceCommerceMoney =
+					commerceOrderItemPrice.getFinalPrice();
 
-					return HtmlUtil.escape(
-						originalPriceCommerceMoney.format(locale));
+				BigDecimal finalPrice = finalPriceCommerceMoney.getPrice();
+
+				BigDecimal originalPrice = finalPrice.add(
+					discountAmountCommerceMoney.getPrice());
+
+				CommerceMoney promoPriceCommerceMoney =
+					commerceOrderItemPrice.getPromoPrice();
+
+				if (promoPriceCommerceMoney != null) {
+					CommerceMoney unitPriceCommerceMoney =
+						commerceOrderItemPrice.getUnitPrice();
+
+					originalPrice = originalPrice.multiply(
+						unitPriceCommerceMoney.getPrice());
+
+					originalPrice = originalPrice.divide(
+						promoPriceCommerceMoney.getPrice(),
+						commerceCurrency.getMaxFractionDigits(),
+						RoundingMode.valueOf(
+							commerceCurrency.getRoundingMode()));
 				}
-				else if (promoPrice.compareTo(new BigDecimal(0)) > 0) {
-					CommerceMoney originalPriceCommerceMoney =
-						_commerceMoneyFactory.create(
-							commerceCurrency,
-							finalPrice.add(
-								promoPrice.multiply(
-									commerceOrderItem.getQuantity())));
 
-					return HtmlUtil.escape(
-						originalPriceCommerceMoney.format(locale));
+				if (BigDecimalUtil.lte(originalPrice, finalPrice)) {
+					return StringPool.BLANK;
 				}
 
-				return StringPool.BLANK;
+				CommerceMoney originalPriceCommerceMoney =
+					_commerceMoneyFactory.create(
+						commerceCurrency, originalPrice);
+
+				return HtmlUtil.escape(
+					originalPriceCommerceMoney.format(locale));
 			}
 		).put(
 			"qty",

@@ -11,8 +11,7 @@ package com.liferay.portal.kernel.search.suggest;
 public abstract class BaseSuggester implements Suggester {
 
 	public BaseSuggester(String name, String field) {
-		_name = name;
-		_field = field;
+		this(name, field, null);
 	}
 
 	public BaseSuggester(String name, String field, String value) {
@@ -34,12 +33,8 @@ public abstract class BaseSuggester implements Suggester {
 		return _value;
 	}
 
-	public void setValue(String value) {
-		_value = value;
-	}
-
 	private final String _field;
 	private final String _name;
-	private String _value;
+	private final String _value;
 
 }

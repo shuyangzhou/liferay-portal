@@ -14,7 +14,7 @@ import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
-import com.liferay.site.cms.site.initializer.internal.display.context.ViewMissingRequiredFieldsSectionDisplayContext;
+import com.liferay.site.cms.site.initializer.internal.display.context.DashboardSectionDisplayContext;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -34,7 +34,7 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class ViewMissingRequiredFieldsJSPSectionFragmentRenderer
 	extends BaseEnterpriseJSPSectionFragmentRenderer
-		<ViewMissingRequiredFieldsSectionDisplayContext> {
+		<DashboardSectionDisplayContext> {
 
 	@Override
 	public String getCollectionKey() {
@@ -54,20 +54,23 @@ public class ViewMissingRequiredFieldsJSPSectionFragmentRenderer
 	}
 
 	@Override
-	protected ViewMissingRequiredFieldsSectionDisplayContext getDisplayContext(
+	protected DashboardSectionDisplayContext getDisplayContext(
 		HttpServletRequest httpServletRequest) {
 
-		return new ViewMissingRequiredFieldsSectionDisplayContext(
-			_depotEntryLocalService, _dlConfiguration, groupLocalService,
+		return new DashboardSectionDisplayContext(
+			"/o/headless-cms/v1.0/missing-required-fields-assets",
+			_depotEntryLocalService, _dlConfiguration,
+			"there-is-no-missing-required-data", "no-missing-required-data",
+			_viewMissingRequiredFieldsSectionFDSItemsActions, groupLocalService,
 			httpServletRequest, language, _objectDefinitionService, _portal,
-			translationInfoItemFieldValuesExporterRegistry,
-			_viewMissingRequiredFieldsSectionFDSItemsActions,
-			_viewMissingRequiredFieldsSectionSystemFDSEntry);
+			_viewMissingRequiredFieldsSectionSystemFDSEntry,
+			"missing-required-data",
+			translationInfoItemFieldValuesExporterRegistry);
 	}
 
 	@Override
 	protected String getJSPPath() {
-		return "/view_missing_required_fields.jsp";
+		return "/view_dashboard_section.jsp";
 	}
 
 	@Reference

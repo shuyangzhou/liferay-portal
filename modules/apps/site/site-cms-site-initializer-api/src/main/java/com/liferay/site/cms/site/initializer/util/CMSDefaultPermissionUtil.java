@@ -16,7 +16,9 @@ import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryFolderLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryLocalServiceUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -35,6 +37,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.Serializable;
 
@@ -156,7 +159,10 @@ public class CMSDefaultPermissionUtil {
 		return _fetchObjectEntry(
 			companyId, userId,
 			StringBundler.concat(
-				"(classExternalReferenceCode eq '", classExternalReferenceCode,
+				"(classExternalReferenceCode eq '",
+				StringUtil.replace(
+					classExternalReferenceCode, CharPool.APOSTROPHE,
+					StringPool.DOUBLE_APOSTROPHE),
 				"') and (className eq '", className, "')"),
 			filterFactory);
 	}

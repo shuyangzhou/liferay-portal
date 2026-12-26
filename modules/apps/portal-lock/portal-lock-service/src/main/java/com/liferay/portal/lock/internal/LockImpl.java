@@ -59,11 +59,6 @@ public class LockImpl implements Lock {
 	}
 
 	@Override
-	public boolean getInheritable() {
-		return _lock.isInheritable();
-	}
-
-	@Override
 	public String getKey() {
 		return _lock.getKey();
 	}
