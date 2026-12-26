@@ -12,10 +12,8 @@ import java.util.List;
 /**
  * @author Drew Brokke
  */
-public abstract class BaseContactInfoManager<T>
-	implements ContactInfoManager<T> {
+public abstract class BaseContactInfoManager<T> {
 
-	@Override
 	public void delete(long primaryKey) throws Exception {
 		T contactInfo = get(primaryKey);
 
@@ -32,7 +30,6 @@ public abstract class BaseContactInfoManager<T>
 		}
 	}
 
-	@Override
 	public void edit(ActionRequest actionRequest) throws Exception {
 		T contactInfo = construct(actionRequest);
 
@@ -45,29 +42,21 @@ public abstract class BaseContactInfoManager<T>
 
 		List<T> contactInfos = getAll();
 
-		if (contactInfos.isEmpty()) {
+		if (contactInfos.isEmpty() || _hasPrimary(contactInfos)) {
 			return;
 		}
 
-		if (!_hasPrimary(contactInfos)) {
-			long size = contactInfos.size();
+		T primaryContactInfo = contactInfos.getLast();
 
-			for (T tempContactInfo : contactInfos) {
-				if ((size != 1) &&
-					(getPrimaryKey(tempContactInfo) == getPrimaryKey(
-						contactInfo))) {
+		if ((contactInfos.size() > 1) &&
+			(getPrimaryKey(primaryContactInfo) == getPrimaryKey(contactInfo))) {
 
-					continue;
-				}
-
-				setPrimary(tempContactInfo, true);
-
-				doUpdate(tempContactInfo);
-			}
+			primaryContactInfo = contactInfos.get(contactInfos.size() - 2);
 		}
+
+		makePrimary(primaryContactInfo);
 	}
 
-	@Override
 	public void makePrimary(long primaryKey) throws Exception {
 		makePrimary(get(primaryKey));
 	}

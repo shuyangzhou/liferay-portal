@@ -166,40 +166,6 @@ public class ModuleFrameworkImpl implements ModuleFramework {
 		return _framework;
 	}
 
-	public Bundle getBundle(
-			BundleContext bundleContext, InputStream inputStream)
-		throws PortalException {
-
-		try {
-			JarInputStream jarInputStream = new JarInputStream(inputStream);
-
-			Manifest manifest = jarInputStream.getManifest();
-
-			Attributes attributes = manifest.getMainAttributes();
-
-			String bundleSymbolicName = _parseBundleSymbolicName(attributes);
-
-			String bundleVersionAttributeValue = attributes.getValue(
-				Constants.BUNDLE_VERSION);
-
-			Version bundleVersion = Version.parseVersion(
-				bundleVersionAttributeValue);
-
-			for (Bundle bundle : bundleContext.getBundles()) {
-				if (bundleSymbolicName.equals(bundle.getSymbolicName()) &&
-					bundleVersion.equals(bundle.getVersion())) {
-
-					return bundle;
-				}
-			}
-
-			return null;
-		}
-		catch (IOException ioException) {
-			throw new PortalException(ioException);
-		}
-	}
-
 	@Override
 	public Framework getFramework() {
 		return _framework;
@@ -393,38 +359,28 @@ public class ModuleFrameworkImpl implements ModuleFramework {
 
 		BundleContext bundleContext = _framework.getBundleContext();
 
-		if (inputStream != null) {
-			UnsyncBufferedInputStream unsyncBufferedInputStream =
-				new UnsyncBufferedInputStream(inputStream);
+		UnsyncBufferedInputStream unsyncBufferedInputStream =
+			new UnsyncBufferedInputStream(inputStream);
 
-			unsyncBufferedInputStream.mark(1024 * 1000);
+		unsyncBufferedInputStream.mark(1024 * 1000);
 
-			Bundle bundle = null;
+		Bundle bundle = _getStaticBundle(
+			bundleContext, unsyncBufferedInputStream, location);
 
-			if (location.contains("static=true")) {
-				bundle = _getStaticBundle(
-					bundleContext, unsyncBufferedInputStream, location);
-			}
-			else {
-				bundle = getBundle(bundleContext, unsyncBufferedInputStream);
-			}
+		try {
+			unsyncBufferedInputStream.reset();
+		}
+		catch (IOException ioException) {
+			throw new PortalException(ioException);
+		}
 
-			try {
-				unsyncBufferedInputStream.reset();
-			}
-			catch (IOException ioException) {
-				throw new PortalException(ioException);
-			}
-
-			if (bundle != null) {
-				return bundle;
-			}
-
-			inputStream = unsyncBufferedInputStream;
+		if (bundle != null) {
+			return bundle;
 		}
 
 		try {
-			return bundleContext.installBundle(location, inputStream);
+			return bundleContext.installBundle(
+				location, unsyncBufferedInputStream);
 		}
 		catch (BundleException bundleException) {
 			_log.error(bundleException);

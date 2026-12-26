@@ -43,7 +43,8 @@ public class MicroblogsUserNotificationHandler
 
 	@Override
 	protected String getBodyContent(JSONObject jsonObject) {
-		return HtmlUtil.stripHtml(jsonObject.getString("entryTitle"));
+		return HtmlUtil.unescape(
+			HtmlUtil.stripHtml(jsonObject.getString("entryTitle")));
 	}
 
 	@Override

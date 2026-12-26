@@ -6,6 +6,7 @@
 package com.liferay.commerce.pricing.web.internal.portlet.action;
 
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
+import com.liferay.commerce.pricing.exception.CommercePricingClassTitleException;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -54,7 +55,17 @@ public class EditCommercePricingClassMVCActionCommand
 		catch (Exception exception) {
 			SessionErrors.add(actionRequest, exception.getClass());
 
-			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+			if (exception instanceof CommercePricingClassTitleException) {
+				hideDefaultErrorMessage(actionRequest);
+				hideDefaultSuccessMessage(actionRequest);
+
+				sendRedirect(
+					actionRequest, actionResponse,
+					ParamUtil.getString(actionRequest, "redirect"));
+			}
+			else {
+				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+			}
 		}
 	}
 

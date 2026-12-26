@@ -174,16 +174,22 @@ public class RSSStrutsAction implements StrutsAction {
 	private boolean _isRSSFeedsEnabled(HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
+		long siteGroupId = _portal.getSiteGroupId(
+			ParamUtil.getLong(httpServletRequest, "groupId"));
+
+		if (siteGroupId == 0) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			siteGroupId = themeDisplay.getSiteGroupId();
+		}
 
 		BlogsGroupServiceConfiguration blogsGroupServiceConfiguration =
 			_configurationProvider.getConfiguration(
 				BlogsGroupServiceConfiguration.class,
 				new GroupServiceSettingsLocator(
-					themeDisplay.getSiteGroupId(),
-					BlogsConstants.SERVICE_NAME));
+					siteGroupId, BlogsConstants.SERVICE_NAME));
 
 		return BlogsUtil.isRSSFeedsEnabled(blogsGroupServiceConfiguration);
 	}

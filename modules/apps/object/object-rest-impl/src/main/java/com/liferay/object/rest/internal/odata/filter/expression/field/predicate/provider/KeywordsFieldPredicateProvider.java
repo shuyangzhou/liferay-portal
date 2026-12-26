@@ -58,8 +58,10 @@ public class KeywordsFieldPredicateProvider implements FieldPredicateProvider {
 			DSLFunctionFactoryUtil.lower(
 				AssetTagTable.INSTANCE.name
 			).like(
-				StringUtil.toLowerCase(
-					StringPool.PERCENT + fieldValue + StringPool.PERCENT)
+				BinaryExpressionConverterUtil.getLikeExpression(
+					StringPool.PERCENT,
+					StringUtil.toLowerCase(String.valueOf(fieldValue)),
+					StringPool.PERCENT)
 			));
 	}
 
@@ -100,7 +102,10 @@ public class KeywordsFieldPredicateProvider implements FieldPredicateProvider {
 			DSLFunctionFactoryUtil.lower(
 				AssetTagTable.INSTANCE.name
 			).like(
-				StringUtil.toLowerCase(fieldValue + StringPool.PERCENT)
+				BinaryExpressionConverterUtil.getLikeExpression(
+					StringPool.BLANK,
+					StringUtil.toLowerCase(String.valueOf(fieldValue)),
+					StringPool.PERCENT)
 			));
 	}
 

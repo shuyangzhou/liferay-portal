@@ -595,10 +595,6 @@ public class DDMFormInstanceRecordLocalServiceImpl
 					newVersion = firstApprovedVersion.getVersion();
 				}
 
-				formInstanceRecord =
-					ddmFormInstanceRecordPersistence.findByPrimaryKey(
-						formInstanceRecordVersion.getFormInstanceRecordId());
-
 				formInstanceRecord.setVersion(newVersion);
 
 				formInstanceRecord = ddmFormInstanceRecordPersistence.update(

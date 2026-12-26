@@ -45,7 +45,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.ResourceBundle;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -70,10 +69,13 @@ public class PricingCommerceHealthStatus implements CommerceHealthStatus {
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				httpServletRequest);
 
-			Callable<Object> pricingCallable =
-				new PricingCommerceHealthStatus.PricingCallable(serviceContext);
+			TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> {
+					_addCatalogBaseCommercePriceLists(serviceContext);
 
-			TransactionInvokerUtil.invoke(_transactionConfig, pricingCallable);
+					return null;
+				});
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -236,6 +238,42 @@ public class PricingCommerceHealthStatus implements CommerceHealthStatus {
 		}
 	}
 
+	private void _addCatalogBaseCommercePriceLists(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		CommercePricingConfiguration commercePricingConfiguration =
+			_configurationProvider.getSystemConfiguration(
+				CommercePricingConfiguration.class);
+
+		if (!Objects.equals(
+				commercePricingConfiguration.commercePricingCalculationKey(),
+				CommercePricingConstants.VERSION_2_0)) {
+
+			return;
+		}
+
+		List<CommerceCatalog> commerceCatalogs =
+			_commerceCatalogLocalService.search(serviceContext.getCompanyId());
+
+		for (CommerceCatalog commerceCatalog : commerceCatalogs) {
+			_addCatalogBaseCommercePriceList(
+				commerceCatalog, CommercePriceListConstants.TYPE_PRICE_LIST,
+				_language.format(
+					LocaleUtil.fromLanguageId(
+						commerceCatalog.getCatalogDefaultLanguageId()),
+					"x-base-price-list", commerceCatalog.getName(), false),
+				serviceContext);
+			_addCatalogBaseCommercePriceList(
+				commerceCatalog, CommercePriceListConstants.TYPE_PROMOTION,
+				_language.format(
+					LocaleUtil.fromLanguageId(
+						commerceCatalog.getCatalogDefaultLanguageId()),
+					"x-base-promotion", commerceCatalog.getName(), false),
+				serviceContext);
+		}
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		PricingCommerceHealthStatus.class);
 
@@ -266,55 +304,5 @@ public class PricingCommerceHealthStatus implements CommerceHealthStatus {
 
 	@Reference
 	private Language _language;
-
-	private class PricingCallable implements Callable<Object> {
-
-		@Override
-		public Object call() throws Exception {
-			CommercePricingConfiguration commercePricingConfiguration =
-				_configurationProvider.getSystemConfiguration(
-					CommercePricingConfiguration.class);
-
-			if (Objects.equals(
-					commercePricingConfiguration.
-						commercePricingCalculationKey(),
-					CommercePricingConstants.VERSION_2_0)) {
-
-				List<CommerceCatalog> commerceCatalogs =
-					_commerceCatalogLocalService.search(
-						_serviceContext.getCompanyId());
-
-				for (CommerceCatalog commerceCatalog : commerceCatalogs) {
-					_addCatalogBaseCommercePriceList(
-						commerceCatalog,
-						CommercePriceListConstants.TYPE_PRICE_LIST,
-						_language.format(
-							LocaleUtil.fromLanguageId(
-								commerceCatalog.getCatalogDefaultLanguageId()),
-							"x-base-price-list", commerceCatalog.getName(),
-							false),
-						_serviceContext);
-					_addCatalogBaseCommercePriceList(
-						commerceCatalog,
-						CommercePriceListConstants.TYPE_PROMOTION,
-						_language.format(
-							LocaleUtil.fromLanguageId(
-								commerceCatalog.getCatalogDefaultLanguageId()),
-							"x-base-promotion", commerceCatalog.getName(),
-							false),
-						_serviceContext);
-				}
-			}
-
-			return null;
-		}
-
-		private PricingCallable(ServiceContext serviceContext) {
-			_serviceContext = serviceContext;
-		}
-
-		private final ServiceContext _serviceContext;
-
-	}
 
 }

@@ -161,11 +161,15 @@ public class ImageLocalServiceImpl extends ImageLocalServiceBaseImpl {
 		validate(type);
 
 		Image image = imagePersistence.fetchByPrimaryKey(imageId);
+		String oldType = type;
 
 		if (image == null) {
 			image = imagePersistence.create(imageId);
 
 			image.setCompanyId(companyId);
+		}
+		else {
+			oldType = image.getType();
 		}
 
 		image.setModifiedDate(new Date());
@@ -198,6 +202,13 @@ public class ImageLocalServiceImpl extends ImageLocalServiceBaseImpl {
 		}
 		catch (IOException ioException) {
 			throw new SystemException(ioException);
+		}
+
+		if (!oldType.equals(type)) {
+			store.deleteFile(
+				image.getCompanyId(), _REPOSITORY_ID,
+				_getFileName(image.getImageId(), oldType),
+				Store.VERSION_DEFAULT);
 		}
 
 		image = imagePersistence.update(image);

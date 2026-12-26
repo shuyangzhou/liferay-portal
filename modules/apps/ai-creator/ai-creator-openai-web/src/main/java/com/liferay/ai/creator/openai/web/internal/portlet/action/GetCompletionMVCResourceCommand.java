@@ -89,7 +89,7 @@ public class GetCompletionMVCResourceCommand extends BaseMVCResourceCommand {
 		catch (AICreatorOpenAIClientException aiCreatorOpenAIClientException) {
 			handleAICreatorOpenAIClientExceptionMessages(
 				resourceRequest, resourceResponse,
-				aiCreatorOpenAIClientException.getCompletionLocalizedMessage(
+				aiCreatorOpenAIClientException.getRequestLocalizedMessage(
 					themeDisplay.getLocale()));
 		}
 	}

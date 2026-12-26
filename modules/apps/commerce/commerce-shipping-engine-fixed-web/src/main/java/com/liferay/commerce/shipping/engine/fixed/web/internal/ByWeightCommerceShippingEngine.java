@@ -200,16 +200,17 @@ public class ByWeightCommerceShippingEngine implements CommerceShippingEngine {
 
 		if (rateUnitWeightPrice.compareTo(BigDecimal.ZERO) > 0) {
 			amount = amount.add(
-				rateUnitWeightPrice.multiply(new BigDecimal(orderWeight)));
+				rateUnitWeightPrice.multiply(BigDecimal.valueOf(orderWeight)));
 		}
 
-		BigDecimal ratePercentage = new BigDecimal(
+		BigDecimal ratePercentage = BigDecimal.valueOf(
 			commerceShippingFixedOptionRel.getRatePercentage());
 
 		BigDecimal orderPrice = _getOrderShippableSubtotal(commerceOrder);
 
 		amount = amount.add(
-			ratePercentage.multiply(orderPrice.divide(new BigDecimal(100))));
+			ratePercentage.multiply(
+				orderPrice.divide(BigDecimal.valueOf(100))));
 
 		CommerceChannel commerceChannel =
 			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(

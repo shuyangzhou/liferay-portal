@@ -60,7 +60,7 @@ public class TaskNodeValidator implements NodeValidator<Task> {
 			TaskFormReference taskFormReference =
 				taskForm.getTaskFormReference();
 
-			if (Validator.isNull(formDefinition) ||
+			if (Validator.isNull(formDefinition) &&
 				(taskFormReference == null)) {
 
 				throw new KaleoDefinitionValidationException.

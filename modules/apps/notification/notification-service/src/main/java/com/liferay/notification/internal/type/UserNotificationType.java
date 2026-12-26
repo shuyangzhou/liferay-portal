@@ -60,21 +60,6 @@ import org.osgi.service.component.annotations.Reference;
 public class UserNotificationType extends BaseNotificationType {
 
 	@Override
-	public NotificationQueueEntry createNotificationQueueEntry(
-		User user, String body, NotificationContext notificationContext,
-		String subject) {
-
-		NotificationQueueEntry notificationQueueEntry =
-			super.createNotificationQueueEntry(
-				user, body, notificationContext, subject);
-
-		notificationQueueEntry.setStatus(
-			NotificationQueueEntryConstants.STATUS_SENT);
-
-		return notificationQueueEntry;
-	}
-
-	@Override
 	public Set<String> getAllowedNotificationRecipientSettingsNames() {
 		return SetUtil.fromArray(
 			NotificationRecipientSettingConstants.NAME_ROLE_NAME,
@@ -170,8 +155,10 @@ public class UserNotificationType extends BaseNotificationType {
 			}
 
 			enqueue = true;
-			siteDefaultLocale = portal.getSiteDefaultLocale(user.getGroupId());
-			userLocale = user.getLocale();
+
+			notificationContext.setSiteDefaultLocale(
+				portal.getSiteDefaultLocale(user.getGroupId()));
+			notificationContext.setUserLocale(user.getLocale());
 
 			_userNotificationEventLocalService.sendUserNotificationEvents(
 				user.getUserId(), notificationContext.getPortletId(),
@@ -202,16 +189,22 @@ public class UserNotificationType extends BaseNotificationType {
 			User user = userLocalService.getUser(
 				notificationContext.getUserId());
 
-			siteDefaultLocale = portal.getSiteDefaultLocale(user.getGroupId());
-			userLocale = user.getLocale();
+			notificationContext.setSiteDefaultLocale(
+				portal.getSiteDefaultLocale(user.getGroupId()));
+			notificationContext.setUserLocale(user.getLocale());
 
 			prepareNotificationContext(
 				user, null, notificationContext, notificationRecipientSettings,
 				formatLocalizedContent(
 					notificationTemplate.getSubjectMap(), notificationContext));
 
-			notificationQueueEntryLocalService.addNotificationQueueEntry(
-				notificationContext);
+			NotificationQueueEntry notificationQueueEntry =
+				notificationQueueEntryLocalService.addNotificationQueueEntry(
+					notificationContext);
+
+			notificationQueueEntryLocalService.updateStatus(
+				notificationQueueEntry.getNotificationQueueEntryId(),
+				NotificationQueueEntryConstants.STATUS_SENT);
 		}
 	}
 

@@ -185,9 +185,7 @@ public class WidgetsTreeDisplayContext {
 				continue;
 			}
 
-			if (!portlet.isInstanceable() &&
-				_layoutTypePortlet.hasPortletId(portlet.getPortletId())) {
-
+			if (_layoutTypePortlet.hasPortletId(portlet.getPortletId())) {
 				portlets.add(portlet);
 
 				continue;

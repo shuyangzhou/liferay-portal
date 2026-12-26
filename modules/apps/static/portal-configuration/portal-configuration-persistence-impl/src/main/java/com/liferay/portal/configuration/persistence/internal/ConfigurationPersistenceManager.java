@@ -67,7 +67,6 @@ import org.apache.felix.cm.file.ConfigurationHandler;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.Constants;
 import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
@@ -94,16 +93,7 @@ public class ConfigurationPersistenceManager
 			Dictionary<?, ?> dictionary = _getDictionary(pid);
 
 			if (dictionary != null) {
-				pidKey = (String)dictionary.get(
-					ConfigurationAdmin.SERVICE_FACTORYPID);
-
-				if (pidKey == null) {
-					pidKey = (String)dictionary.get(Constants.SERVICE_PID);
-				}
-
-				if (pidKey == null) {
-					pidKey = pid;
-				}
+				pidKey = _getPidKey(dictionary, pid);
 			}
 		}
 
@@ -262,17 +252,7 @@ public class ConfigurationPersistenceManager
 		if (!pid.endsWith("factory") &&
 			(dictionary.get("_felix_.cm.newConfiguration") == null)) {
 
-			pidKey = (String)dictionary.get(
-				ConfigurationAdmin.SERVICE_FACTORYPID);
-
-			if (pidKey == null) {
-				pidKey = pid;
-			}
-
-			if (pidKey.endsWith(".scoped")) {
-				pidKey = StringUtil.replaceLast(
-					pidKey, ".scoped", StringPool.BLANK);
-			}
+			pidKey = _getPidKey(dictionary, pid);
 		}
 
 		_visitConfigurationModelListeners(
@@ -405,6 +385,21 @@ public class ConfigurationPersistenceManager
 		catch (SQLException sqlException) {
 			return ReflectionUtil.throwException(sqlException);
 		}
+	}
+
+	private String _getPidKey(Dictionary<?, ?> dictionary, String pid) {
+		String pidKey = (String)dictionary.get(
+			ConfigurationAdmin.SERVICE_FACTORYPID);
+
+		if (pidKey == null) {
+			pidKey = pid;
+		}
+
+		if (pidKey.endsWith(".scoped")) {
+			return StringUtil.replaceLast(pidKey, ".scoped", StringPool.BLANK);
+		}
+
+		return pidKey;
 	}
 
 	private Long _getScopeCompanyId(String pid, Object scopeCompanyIdObject) {

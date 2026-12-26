@@ -16,7 +16,7 @@ import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {COMMON_STYLES_ROLES} from '../../../../../../../app/config/constants/commonStylesRoles';
 import {VIEWPORT_SIZES} from '../../../../../../../app/config/constants/viewportSizes';
 import {config} from '../../../../../../../app/config/index';
-import {useDisplayPagePreviewItem} from '../../../../../../../app/contexts/DisplayPagePreviewItemContext';
+import {useContextItem} from '../../../../../../../app/contexts/CollectionItemContext';
 import {
 	useDispatch,
 	useGetState,
@@ -132,7 +132,7 @@ export function CollectionGeneralPanel({item}) {
 		],
 	});
 
-	const previewItem = useDisplayPagePreviewItem();
+	const {classNameId, classPK, externalReferenceCode} = useContextItem();
 
 	const optionsMenuItems = useMemo(() => {
 		if (!editConfigurationURL) {
@@ -143,17 +143,16 @@ export function CollectionGeneralPanel({item}) {
 
 		url.searchParams.set(`${config.portletNamespace}type`, collection.type);
 
-		if (previewItem) {
-			url.searchParams.set(
-				`${config.portletNamespace}classNameId`,
-				previewItem.data.classNameId
-			);
-
-			url.searchParams.set(
-				`${config.portletNamespace}classPK`,
-				previewItem.data.classPK
-			);
-		}
+		Object.entries({classNameId, classPK, externalReferenceCode}).forEach(
+			([name, value]) => {
+				if (value) {
+					url.searchParams.set(
+						`${config.portletNamespace}${name}`,
+						value
+					);
+				}
+			}
+		);
 
 		return [
 			{
@@ -162,7 +161,13 @@ export function CollectionGeneralPanel({item}) {
 				symbolLeft: 'filter',
 			},
 		];
-	}, [collection, editConfigurationURL, previewItem]);
+	}, [
+		classNameId,
+		classPK,
+		collection,
+		editConfigurationURL,
+		externalReferenceCode,
+	]);
 
 	const handleCollectionSelect = (collection = {}) => {
 		dispatch(

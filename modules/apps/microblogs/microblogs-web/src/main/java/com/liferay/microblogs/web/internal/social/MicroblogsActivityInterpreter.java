@@ -86,9 +86,9 @@ public class MicroblogsActivityInterpreter
 		}
 
 		sb.append(
-			MicroblogsWebUtil.getProcessedContent(
-				HtmlUtil.replaceNewLine(microblogsEntry.getContent()),
-				serviceContext));
+			HtmlUtil.replaceNewLine(
+				MicroblogsWebUtil.getProcessedContent(
+					microblogsEntry, serviceContext)));
 
 		return sb.toString();
 	}

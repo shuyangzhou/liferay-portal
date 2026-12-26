@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.io.IOException;
 
-import java.net.HttpURLConnection;
-
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
@@ -96,9 +94,7 @@ public class MockAICreatorOpenAIClient implements AICreatorOpenAIClient {
 			key, "OPENAI_API_", "_ERROR_MESSAGE");
 
 		if (Validator.isNotNull(errorMessage)) {
-			return new AICreatorOpenAIClientException(
-				"openai-api-error-code", errorMessage,
-				HttpURLConnection.HTTP_INTERNAL_ERROR);
+			return new AICreatorOpenAIClientException(errorMessage);
 		}
 
 		return new AICreatorOpenAIClientException(

@@ -25,7 +25,6 @@ import java.util.concurrent.ConcurrentMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -46,10 +45,6 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		_serviceTrackerMapBucketFactory = serviceTrackerMapBucketFactory;
 		_serviceTrackerMapListener = serviceTrackerMapListener;
 
-		_serviceTracker = ServiceTrackerUtil.createServiceTracker(
-			bundleContext, clazz, filterString,
-			new ServiceReferenceServiceTrackerCustomizer());
-
 		boolean trackAllServices = false;
 
 		if (clazz == null) {
@@ -57,7 +52,10 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		}
 
 		_serviceTrackerManager = new ServiceTrackerManager(
-			_serviceTracker, trackAllServices);
+			ServiceTrackerUtil.createServiceTracker(
+				bundleContext, clazz, filterString,
+				new ServiceReferenceServiceTrackerCustomizer()),
+			trackAllServices);
 
 		if (_serviceTrackerCustomizer instanceof
 				EagerServiceTrackerCustomizer) {
@@ -178,8 +176,6 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 	}
 
 	private final ServiceReferenceMapper<K, ? super SR> _serviceReferenceMapper;
-	private final ServiceTracker
-		<SR, KeyedServiceReferenceServiceTuple<SR, TS, K>> _serviceTracker;
 	private final ConcurrentMap<K, ServiceTrackerBucket<SR, TS, R>>
 		_serviceTrackerBuckets = new ConcurrentHashMap<>();
 	private final ServiceTrackerCustomizer<SR, TS> _serviceTrackerCustomizer;

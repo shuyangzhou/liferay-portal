@@ -71,18 +71,9 @@ public class UpdateFragmentCompositionPreviewMVCActionCommand
 				serviceContext);
 		}
 
-		String fileName =
-			fragmentCompositionId + "_preview." + fileEntry.getExtension();
-
-		FileEntry oldFileEntry =
-			PortletFileRepositoryUtil.fetchPortletFileEntry(
-				themeDisplay.getScopeGroupId(), repository.getDlFolderId(),
-				fileName);
-
-		if (oldFileEntry != null) {
-			PortletFileRepositoryUtil.deletePortletFileEntry(
-				oldFileEntry.getFileEntryId());
-		}
+		String fileName = PortletFileRepositoryUtil.getUniqueFileName(
+			themeDisplay.getScopeGroupId(), repository.getDlFolderId(),
+			fragmentCompositionId + "_preview." + fileEntry.getExtension());
 
 		fileEntry = PortletFileRepositoryUtil.addPortletFileEntry(
 			null, themeDisplay.getScopeGroupId(), themeDisplay.getUserId(),

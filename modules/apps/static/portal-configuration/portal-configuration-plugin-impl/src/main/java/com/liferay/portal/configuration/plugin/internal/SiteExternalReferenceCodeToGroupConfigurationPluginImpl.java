@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.sql.Connection;
@@ -63,15 +64,25 @@ public class SiteExternalReferenceCodeToGroupConfigurationPluginImpl
 			DataSource dataSource = _bundleContext.getService(
 				dataSourceServiceReference);
 
+			long companyId = GetterUtil.getLong(properties.get("companyId"));
+
+			String sql =
+				"select groupId from Group_ where externalReferenceCode = ?";
+
+			if (companyId > 0) {
+				sql += " and companyId = ? and ctCollectionId = 0";
+			}
+
 			try (Connection connection = dataSource.getConnection();
 
 				PreparedStatement preparedStatement =
-					connection.prepareStatement(
-						_db.buildSQL(
-							"select groupId from Group_ where " +
-								"externalReferenceCode = ?"))) {
+					connection.prepareStatement(_db.buildSQL(sql))) {
 
 				preparedStatement.setString(1, siteExternalReferenceCode);
+
+				if (companyId > 0) {
+					preparedStatement.setLong(2, companyId);
+				}
 
 				try (ResultSet resultSet = preparedStatement.executeQuery()) {
 					if (resultSet.next()) {

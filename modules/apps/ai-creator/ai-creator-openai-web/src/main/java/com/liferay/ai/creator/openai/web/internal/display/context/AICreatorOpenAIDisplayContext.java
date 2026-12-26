@@ -121,18 +121,11 @@ public class AICreatorOpenAIDisplayContext {
 	}
 
 	public boolean isGenerations() {
-		if (_generations != null) {
-			return _generations;
-		}
-
-		_generations = ParamUtil.getBoolean(_httpServletRequest, "generations");
-
-		return _generations;
+		return ParamUtil.getBoolean(_httpServletRequest, "generations");
 	}
 
 	private final AICreatorOpenAIConfigurationManager
 		_aiCreatorOpenAIConfigurationManager;
-	private Boolean _generations;
 	private final HttpServletRequest _httpServletRequest;
 	private final ThemeDisplay _themeDisplay;
 

@@ -12,8 +12,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
-import java.net.HttpURLConnection;
-
 import java.util.Locale;
 import java.util.function.BiFunction;
 
@@ -70,10 +68,9 @@ public class AICreatorOpenAIClientExceptionTest {
 	@Test
 	public void testGetLocalizedMessageIOException() {
 		_testGetLocalizedMessageIOException(
-			AICreatorOpenAIClientException.
-				MESSAGE_KEY_AN_UNEXPECTED_ERROR_COMPLETION,
+			AICreatorOpenAIClientException.MESSAGE_KEY_AN_UNEXPECTED_ERROR,
 			(aiCreatorOpenAIClientException, locale) ->
-				aiCreatorOpenAIClientException.getCompletionLocalizedMessage(
+				aiCreatorOpenAIClientException.getRequestLocalizedMessage(
 					locale));
 		_testGetLocalizedMessageIOException(
 			AICreatorOpenAIClientException.
@@ -86,9 +83,7 @@ public class AICreatorOpenAIClientExceptionTest {
 		String message = RandomTestUtil.randomString();
 
 		AICreatorOpenAIClientException aiCreatorOpenAIClientException =
-			new AICreatorOpenAIClientException(
-				RandomTestUtil.randomString(), message,
-				RandomTestUtil.randomInt());
+			new AICreatorOpenAIClientException(message);
 
 		String expected = StringBundler.concat(
 			message, " <a href=\"",
@@ -99,11 +94,11 @@ public class AICreatorOpenAIClientExceptionTest {
 
 		Assert.assertEquals(
 			expected,
-			aiCreatorOpenAIClientException.getCompletionLocalizedMessage(
+			aiCreatorOpenAIClientException.getLocalizedMessage(
 				LocaleUtil.getDefault()));
 		Assert.assertEquals(
 			expected,
-			aiCreatorOpenAIClientException.getLocalizedMessage(
+			aiCreatorOpenAIClientException.getRequestLocalizedMessage(
 				LocaleUtil.getDefault()));
 
 		Mockito.verify(
@@ -118,14 +113,10 @@ public class AICreatorOpenAIClientExceptionTest {
 		String key,
 		BiFunction<AICreatorOpenAIClientException, Locale, String> biFunction) {
 
-		AICreatorOpenAIClientException aiCreatorOpenAIClientException =
-			new AICreatorOpenAIClientException(
-				HttpURLConnection.HTTP_CLIENT_TIMEOUT);
-
 		Assert.assertEquals(
 			key,
 			biFunction.apply(
-				aiCreatorOpenAIClientException, LocaleUtil.getDefault()));
+				new AICreatorOpenAIClientException(), LocaleUtil.getDefault()));
 
 		Mockito.verify(
 			_language

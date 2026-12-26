@@ -476,12 +476,17 @@ public class DLAppLocalServiceImpl extends DLAppLocalServiceBaseImpl {
 		LocalRepository localRepository =
 			RepositoryProviderUtil.getFolderLocalRepository(folderId);
 
-		List<FileEntry> fileEntries = localRepository.getRepositoryFileEntries(
-			UserConstants.USER_ID_DEFAULT, folderId, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, null);
+		if (RepositoryUtil.isExternalRepository(
+				localRepository.getRepositoryId())) {
 
-		for (FileEntry fileEntry : fileEntries) {
-			_dlAppHelperLocalService.deleteFileEntry(fileEntry);
+			List<FileEntry> fileEntries =
+				localRepository.getRepositoryFileEntries(
+					UserConstants.USER_ID_DEFAULT, folderId, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null);
+
+			for (FileEntry fileEntry : fileEntries) {
+				_dlAppHelperLocalService.deleteFileEntry(fileEntry);
+			}
 		}
 
 		Folder folder = getFolder(folderId);

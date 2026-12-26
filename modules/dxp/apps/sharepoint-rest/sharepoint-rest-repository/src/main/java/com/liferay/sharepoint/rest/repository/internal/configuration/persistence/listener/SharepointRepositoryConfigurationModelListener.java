@@ -32,10 +32,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Jürgen Kappler
  */
 @Component(
-	property = {
-		"model.class.name=com.liferay.sharepoint.rest.repository.internal.configuration.SharepointRepositoryConfiguration",
-		"model.class.name=com.liferay.sharepoint.rest.repository.internal.configuration.SharepointRepositoryConfiguration.scoped"
-	},
+	property = "model.class.name=com.liferay.sharepoint.rest.repository.internal.configuration.SharepointRepositoryConfiguration",
 	service = ConfigurationModelListener.class
 )
 public class SharepointRepositoryConfigurationModelListener

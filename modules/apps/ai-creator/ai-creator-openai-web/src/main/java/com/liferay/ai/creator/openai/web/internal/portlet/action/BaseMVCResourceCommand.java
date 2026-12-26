@@ -16,6 +16,9 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
+import java.util.Locale;
+import java.util.function.Function;
+
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
@@ -32,45 +35,25 @@ public abstract class BaseMVCResourceCommand
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		JSONPortletResponseUtil.writeJSON(
-			resourceRequest, resourceResponse,
-			JSONUtil.put(
-				"error",
-				JSONUtil.put(
-					"message",
-					language.get(
-						themeDisplay.getLocale(),
-						"openai-is-disabled.-enable-openai-from-the-settings-" +
-							"page-or-contact-your-administrator")
-				).put(
-					"retry", false
-				)));
+		_addErrorMessage(
+			locale -> language.get(
+				locale,
+				"openai-is-disabled.-enable-openai-from-the-settings-page-or-" +
+					"contact-your-administrator"),
+			resourceRequest, resourceResponse);
 	}
 
 	protected void addInvalidAPIKeyErrorMessage(
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		JSONPortletResponseUtil.writeJSON(
-			resourceRequest, resourceResponse,
-			JSONUtil.put(
-				"error",
-				JSONUtil.put(
-					"message",
-					language.get(
-						themeDisplay.getLocale(),
-						"authentication-is-needed-to-use-this-feature.-" +
-							"contact-your-administrator-to-add-an-api-key-in-" +
-								"instance-or-site-settings")
-				).put(
-					"retry", false
-				)));
+		_addErrorMessage(
+			locale -> language.get(
+				locale,
+				"authentication-is-needed-to-use-this-feature.-contact-your-" +
+					"administrator-to-add-an-api-key-in-instance-or-site-" +
+						"settings"),
+			resourceRequest, resourceResponse);
 	}
 
 	protected void addRequiredFieldErrorMessage(
@@ -78,21 +61,9 @@ public abstract class BaseMVCResourceCommand
 			String fieldName)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		JSONPortletResponseUtil.writeJSON(
-			resourceRequest, resourceResponse,
-			JSONUtil.put(
-				"error",
-				JSONUtil.put(
-					"message",
-					language.format(
-						themeDisplay.getLocale(), "the-x-is-required",
-						fieldName)
-				).put(
-					"retry", false
-				)));
+		_addErrorMessage(
+			locale -> language.format(locale, "the-x-is-required", fieldName),
+			resourceRequest, resourceResponse);
 	}
 
 	protected void handleAICreatorOpenAIClientExceptionMessages(
@@ -117,5 +88,24 @@ public abstract class BaseMVCResourceCommand
 
 	@Reference
 	protected Language language;
+
+	private void _addErrorMessage(
+			Function<Locale, String> messageFunction,
+			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
+		throws Exception {
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		JSONPortletResponseUtil.writeJSON(
+			resourceRequest, resourceResponse,
+			JSONUtil.put(
+				"error",
+				JSONUtil.put(
+					"message", messageFunction.apply(themeDisplay.getLocale())
+				).put(
+					"retry", false
+				)));
+	}
 
 }

@@ -1287,10 +1287,15 @@ public class DLFolderFinderImpl
 		}
 
 		if (ArrayUtil.isNotEmpty(mimeTypes)) {
-			sql = StringBundler.concat(
-				sql, WHERE_AND, StringPool.OPEN_PARENTHESIS,
-				getMimeTypes(mimeTypes, DLFileEntryImpl.TABLE_NAME),
-				StringPool.CLOSE_PARENTHESIS);
+			sql = StringUtil.replace(
+				sql, "[$MIME_TYPES$]",
+				StringBundler.concat(
+					WHERE_AND, StringPool.OPEN_PARENTHESIS,
+					getMimeTypes(mimeTypes, DLFileEntryImpl.TABLE_NAME),
+					StringPool.CLOSE_PARENTHESIS));
+		}
+		else {
+			sql = StringUtil.removeSubstring(sql, "[$MIME_TYPES$]");
 		}
 
 		return sql;
@@ -1310,16 +1315,19 @@ public class DLFolderFinderImpl
 		}
 
 		if (ArrayUtil.isNotEmpty(mimeTypes)) {
-			sql = StringBundler.concat(
-				StringUtil.replace(
-					sql, "[$JOIN$]",
-					CustomSQLUtil.get(JOIN_FS_BY_DL_FILE_ENTRY)),
-				WHERE_AND, StringPool.OPEN_PARENTHESIS,
-				getMimeTypes(mimeTypes, DLFileEntryImpl.TABLE_NAME),
-				StringPool.CLOSE_PARENTHESIS);
+			sql = StringUtil.replace(
+				sql, new String[] {"[$JOIN$]", "[$MIME_TYPES$]"},
+				new String[] {
+					CustomSQLUtil.get(JOIN_FS_BY_DL_FILE_ENTRY),
+					StringBundler.concat(
+						WHERE_AND, StringPool.OPEN_PARENTHESIS,
+						getMimeTypes(mimeTypes, DLFileEntryImpl.TABLE_NAME),
+						StringPool.CLOSE_PARENTHESIS)
+				});
 		}
 		else {
-			sql = StringUtil.removeSubstring(sql, "[$JOIN$]");
+			sql = StringUtil.removeSubstrings(
+				sql, "[$JOIN$]", "[$MIME_TYPES$]");
 		}
 
 		return sql;

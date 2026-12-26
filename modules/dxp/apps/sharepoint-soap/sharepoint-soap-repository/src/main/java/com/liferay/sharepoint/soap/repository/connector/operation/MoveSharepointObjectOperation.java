@@ -40,15 +40,6 @@ public final class MoveSharepointObjectOperation extends BaseOperation {
 			_getSharepointObjectByPathOperation.execute(path);
 
 		if (_isRename(path, newPath)) {
-			String oldExtension = PathUtil.getExtension(path);
-
-			String newExtension = PathUtil.getExtension(newPath);
-
-			if (!oldExtension.equals(newExtension)) {
-				throw new SharepointException(
-					"Sharepoint does not support changing file extensions");
-			}
-
 			_batchOperation.execute(
 				new Batch(
 					Batch.OnError.RETURN, null,
@@ -62,7 +53,9 @@ public final class MoveSharepointObjectOperation extends BaseOperation {
 							String.valueOf(sharepointObject.getURL())),
 						new BatchField(
 							"BaseName",
-							PathUtil.getNameWithoutExtension(newPath)))));
+							sharepointObject.isFile() ?
+								PathUtil.getNameWithoutExtension(newPath) :
+									PathUtil.getName(newPath)))));
 		}
 		else {
 			_copySharepointObjectOperation.execute(path, newPath);

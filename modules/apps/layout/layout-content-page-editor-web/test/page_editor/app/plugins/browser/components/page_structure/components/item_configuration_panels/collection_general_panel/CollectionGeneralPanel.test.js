@@ -68,7 +68,14 @@ jest.mock(
 
 jest.mock(
 	'../../../../../../../../../../src/main/resources/META-INF/resources/page_editor/app/contexts/CollectionItemContext',
-	() => ({useCustomCollectionSelectorURL: jest.fn(() => null)})
+	() => ({
+		useContextItem: jest.fn(() => ({
+			classNameId: '30001',
+			classPK: '50001',
+			externalReferenceCode: 'item-erc',
+		})),
+		useCustomCollectionSelectorURL: jest.fn(() => null),
+	})
 );
 
 jest.mock(
@@ -381,6 +388,22 @@ describe('CollectionGeneralPanel', () => {
 	});
 
 	describe('Number of Items Input', () => {
+		it('counts the items of the collection for the item and the experience of the page', async () => {
+			await act(async () => {
+				renderComponent({itemConfig: {paginationType: 'none'}});
+			});
+
+			expect(
+				CollectionService.getCollectionItemCount
+			).toHaveBeenLastCalledWith({
+				classNameId: '30001',
+				classPK: '50001',
+				collection: DEFAULT_ITEM_CONFIG.collection,
+				externalReferenceCode: 'item-erc',
+				segmentsExperienceId: '0',
+			});
+		});
+
 		it('allows changing input value', async () => {
 			await act(async () => {
 				renderComponent({itemConfig: {paginationType: 'none'}});

@@ -49,6 +49,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
+import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -385,9 +386,13 @@ public class FragmentEntryProcessorRegistryImpl
 			return;
 		}
 
-		Set<String> validHTMLs = _validHTMLs.get();
+		Map.Entry<String, String> htmlConfigurationEntry =
+			new AbstractMap.SimpleImmutableEntry<>(
+				html, String.valueOf(configurationJSONObject));
 
-		if (validHTMLs.contains(html)) {
+		Set<Map.Entry<String, String>> validHTMLs = _validHTMLs.get();
+
+		if (validHTMLs.contains(htmlConfigurationEntry)) {
 			return;
 		}
 
@@ -407,7 +412,7 @@ public class FragmentEntryProcessorRegistryImpl
 				document, configurationJSONObject, LocaleUtil.getDefault());
 		}
 
-		validHTMLs.add(html);
+		validHTMLs.add(htmlConfigurationEntry);
 	}
 
 	@Activate
@@ -671,8 +676,8 @@ public class FragmentEntryProcessorRegistryImpl
 		FragmentEntryProcessorRegistryImpl.class.getName() +
 			"._documentPortalCache";
 
-	private static final ThreadLocal<Set<String>> _validHTMLs =
-		new CentralizedThreadLocal(
+	private static final ThreadLocal<Set<Map.Entry<String, String>>>
+		_validHTMLs = new CentralizedThreadLocal(
 			FragmentEntryProcessorRegistryImpl.class.getName() + "._validHTMLs",
 			HashSet::new);
 

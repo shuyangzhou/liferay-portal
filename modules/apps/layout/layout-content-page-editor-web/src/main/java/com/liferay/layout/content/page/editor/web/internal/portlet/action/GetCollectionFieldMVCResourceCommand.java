@@ -18,7 +18,6 @@ import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionPro
 import com.liferay.info.collection.provider.item.selector.InfoCollectionProviderItemSelectorCriterion;
 import com.liferay.info.collection.provider.item.selector.RelatedInfoItemCollectionProviderItemSelectorCriterion;
 import com.liferay.info.collection.provider.item.selector.RepeatableFieldInfoCollectionProviderItemSelectorCriterion;
-import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.RepeatableInfoFieldValue;
@@ -29,7 +28,6 @@ import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
-import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.info.item.renderer.InfoItemRenderer;
 import com.liferay.info.list.provider.item.selector.criterion.InfoListProviderItemSelectorReturnType;
 import com.liferay.info.list.renderer.DefaultInfoListRendererContext;
@@ -41,19 +39,16 @@ import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.InfoListItemSelectorReturnType;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
-import com.liferay.layout.content.page.editor.web.internal.util.InfoItemPermissionUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.LayoutObjectReferenceUtil;
 import com.liferay.layout.list.permission.provider.LayoutListPermissionProvider;
 import com.liferay.layout.list.permission.provider.LayoutListPermissionProviderRegistry;
 import com.liferay.layout.list.retriever.ClassedModelListObjectReference;
-import com.liferay.layout.list.retriever.DefaultLayoutListRetrieverContext;
 import com.liferay.layout.list.retriever.KeyListObjectReference;
 import com.liferay.layout.list.retriever.LayoutListRetriever;
 import com.liferay.layout.list.retriever.LayoutListRetrieverRegistry;
 import com.liferay.layout.list.retriever.ListObjectReference;
 import com.liferay.layout.list.retriever.ListObjectReferenceFactory;
 import com.liferay.layout.list.retriever.ListObjectReferenceFactoryRegistry;
-import com.liferay.layout.list.retriever.SegmentsEntryLayoutListRetriever;
 import com.liferay.layout.util.CollectionPaginationUtil;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.string.StringPool;
@@ -78,9 +73,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.segments.constants.SegmentsEntryConstants;
-import com.liferay.segments.model.SegmentsExperience;
-import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.ResourceRequest;
@@ -168,43 +160,6 @@ public class GetCollectionFieldMVCResourceCommand
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse, jsonObject);
-	}
-
-	private long[] _filterSegmentsEntryIds(
-		LayoutListRetriever<?, ListObjectReference> layoutListRetriever,
-		ListObjectReference listObjectReference, long segmentsExperienceId) {
-
-		SegmentsExperience segmentsExperience =
-			_segmentsExperienceLocalService.fetchSegmentsExperience(
-				segmentsExperienceId);
-
-		long segmentsEntryId = segmentsExperience.getSegmentsEntryId();
-
-		if (segmentsEntryId == SegmentsEntryConstants.ID_MISSING) {
-			return new long[0];
-		}
-
-		if (!(layoutListRetriever instanceof
-				SegmentsEntryLayoutListRetriever)) {
-
-			return new long[] {segmentsEntryId};
-		}
-
-		SegmentsEntryLayoutListRetriever<ListObjectReference>
-			segmentsEntryLayoutListRetriever =
-				(SegmentsEntryLayoutListRetriever<ListObjectReference>)
-					layoutListRetriever;
-
-		if (segmentsEntryLayoutListRetriever.hasSegmentsEntryVariation(
-				listObjectReference, segmentsEntryId)) {
-
-			return new long[] {segmentsEntryId};
-		}
-
-		return new long[] {
-			segmentsEntryLayoutListRetriever.getDefaultVariationSegmentsEntryId(
-				listObjectReference)
-		};
 	}
 
 	private AssetListEntry _getAssetListEntry(
@@ -309,28 +264,18 @@ public class GetCollectionFieldMVCResourceCommand
 			return _jsonFactory.createJSONObject();
 		}
 
-		DefaultLayoutListRetrieverContext defaultLayoutListRetrieverContext =
-			new DefaultLayoutListRetrieverContext();
-
-		defaultLayoutListRetrieverContext.setConfiguration(
-			LayoutObjectReferenceUtil.getConfiguration(
-				layoutObjectReferenceJSONObject));
-		defaultLayoutListRetrieverContext.setContextObject(
-			_getInfoItem(httpServletRequest, scopeGroupId));
-		defaultLayoutListRetrieverContext.setPagination(
-			CollectionPaginationUtil.getPagination(
-				activePage, displayAllItems, numberOfItems,
-				numberOfItemsPerPage, paginationType));
-		defaultLayoutListRetrieverContext.setScopeGroupId(scopeGroupId);
-		defaultLayoutListRetrieverContext.setSegmentsEntryIds(
-			_filterSegmentsEntryIds(
-				layoutListRetriever, listObjectReference,
-				segmentsExperienceId));
-
 		InfoPage<?> infoPage = layoutListRetriever.getInfoPage(
-			listObjectReference, defaultLayoutListRetrieverContext);
+			listObjectReference,
+			LayoutObjectReferenceUtil.getLayoutListRetrieverContext(
+				httpServletRequest, _infoItemServiceRegistry,
+				layoutListRetriever, layoutObjectReferenceJSONObject,
+				listObjectReference,
+				CollectionPaginationUtil.getPagination(
+					activePage, displayAllItems, numberOfItems,
+					numberOfItemsPerPage, paginationType),
+				scopeGroupId, segmentsExperienceId));
 
-		return JSONUtil.put(
+		JSONObject jsonObject = JSONUtil.put(
 			"content",
 			() -> {
 				InfoListRenderer<Object> infoListRenderer =
@@ -373,8 +318,12 @@ public class GetCollectionFieldMVCResourceCommand
 					defaultInfoListRendererContext);
 
 				return unsyncStringWriter.toString();
-			}
-		).put(
+			});
+
+		boolean contentRendered = Validator.isNotNull(
+			jsonObject.getString("content"));
+
+		return jsonObject.put(
 			"customCollectionSelectorURL",
 			_getCustomCollectionSelectorURL(
 				httpServletRequest, itemType, layoutObjectReferenceJSONObject,
@@ -393,6 +342,12 @@ public class GetCollectionFieldMVCResourceCommand
 						FragmentEntryLinkConstants.EDIT, scopeGroupId);
 
 				for (Object object : infoPage.getPageItems()) {
+					if (contentRendered) {
+						jsonArray.put(_jsonFactory.createJSONObject());
+
+						continue;
+					}
+
 					jsonArray.put(
 						_getDisplayObjectJSONObject(
 							fragmentEntryProcessorContext,
@@ -601,77 +556,6 @@ public class GetCollectionFieldMVCResourceCommand
 				InfoItemFieldValuesProvider.class, itemType);
 	}
 
-	private Object _getInfoItem(
-		HttpServletRequest httpServletRequest, long scopeGroupId) {
-
-		String className = _portal.fetchClassName(
-			ParamUtil.getLong(httpServletRequest, "classNameId"));
-
-		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
-		String externalReferenceCode = ParamUtil.getString(
-			httpServletRequest, "externalReferenceCode");
-
-		if (Validator.isNull(className) ||
-			((classPK <= 0) && Validator.isNull(externalReferenceCode))) {
-
-			return null;
-		}
-
-		InfoItemIdentifier infoItemIdentifier = null;
-		InfoItemObjectProvider<Object> infoItemObjectProvider = null;
-
-		if (classPK > 0) {
-			infoItemIdentifier = new ClassPKInfoItemIdentifier(classPK);
-			infoItemObjectProvider =
-				(InfoItemObjectProvider<Object>)
-					_infoItemServiceRegistry.getFirstInfoItemService(
-						InfoItemObjectProvider.class, className,
-						ClassPKInfoItemIdentifier.INFO_ITEM_SERVICE_FILTER);
-		}
-
-		if ((infoItemObjectProvider == null) &&
-			Validator.isNotNull(externalReferenceCode)) {
-
-			infoItemIdentifier = new ERCInfoItemIdentifier(
-				externalReferenceCode,
-				ParamUtil.getString(
-					httpServletRequest, "scopeExternalReferenceCode", null));
-			infoItemObjectProvider =
-				(InfoItemObjectProvider<Object>)
-					_infoItemServiceRegistry.getFirstInfoItemService(
-						InfoItemObjectProvider.class, className,
-						ERCInfoItemIdentifier.INFO_ITEM_SERVICE_FILTER);
-		}
-
-		if (infoItemObjectProvider == null) {
-			return null;
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (!InfoItemPermissionUtil.hasViewPermission(
-				new InfoItemReference(className, infoItemIdentifier),
-				_infoItemServiceRegistry,
-				themeDisplay.getPermissionChecker())) {
-
-			return null;
-		}
-
-		try {
-			return infoItemObjectProvider.getInfoItem(
-				scopeGroupId, infoItemIdentifier);
-		}
-		catch (NoSuchInfoItemException noSuchInfoItemException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchInfoItemException);
-			}
-		}
-
-		return null;
-	}
-
 	private boolean _hasAvailableInfoItemRenderer(
 		InfoListRenderer<?> infoListRenderer, String listItemStyle) {
 
@@ -755,8 +639,5 @@ public class GetCollectionFieldMVCResourceCommand
 
 	@Reference
 	private Portal _portal;
-
-	@Reference
-	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }

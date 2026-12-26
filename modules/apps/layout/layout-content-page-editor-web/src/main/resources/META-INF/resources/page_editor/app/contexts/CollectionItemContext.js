@@ -61,6 +61,22 @@ const useCollectionConfig = () => {
 	return context.collectionConfig;
 };
 
+const useContextItem = () => {
+	const context = useContext(CollectionItemContext);
+	const previewItem = useDisplayPagePreviewItem();
+
+	const collectionItem = context.collectionItem ?? {};
+	const previewItemData = previewItem?.data ?? {};
+
+	return {
+		classNameId: collectionItem.classNameId || previewItemData.classNameId,
+		classPK: collectionItem.classPK || previewItemData.classPK,
+		externalReferenceCode:
+			collectionItem.externalReferenceCode ||
+			previewItemData.externalReferenceCode,
+	};
+};
+
 const useIsDisabledCollectionItem = () => {
 	const context = useContext(CollectionItemContext);
 
@@ -353,6 +369,7 @@ export {
 	useCollectionConfig,
 	useCollectionItemId,
 	useCollectionItemIndex,
+	useContextItem,
 	useCustomCollectionSelectorURL,
 	useGetContent,
 	useGetFieldValue,

@@ -274,45 +274,29 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 		ServiceContext serviceContext = new ServiceContext();
 
 		if (fileEntry != null) {
-			File file = null;
+			long fileEntryId = fileEntry.getFileEntryId();
 
-			try {
-				long fileEntryId = fileEntry.getFileEntryId();
+			serviceContext.setAssetTagNames(
+				AssetTagLocalServiceUtil.getTagNames(
+					DLFileEntryConstants.getClassName(), fileEntryId));
 
-				long folderId = fileEntry.getFolderId();
-				String mimeType = fileEntry.getMimeType();
-				String description = fileEntry.getDescription();
-				String changeLog = StringPool.BLANK;
-
-				InputStream inputStream = fileEntry.getContentStream();
-
-				file = FileUtil.createTempFile(inputStream);
-
-				serviceContext.setAssetTagNames(
-					AssetTagLocalServiceUtil.getTagNames(
-						DLFileEntryConstants.getClassName(),
-						fileEntry.getFileEntryId()));
-
+			if (!newName.equals(fileEntry.getTitle())) {
 				fileEntry = DLAppServiceUtil.updateFileEntry(
-					fileEntryId, newName, mimeType, newName, StringPool.BLANK,
-					description, changeLog,
-					DLVersionNumberIncrease.fromMajorVersion(false), file,
+					fileEntryId, newName, fileEntry.getMimeType(), newName,
+					StringPool.BLANK, fileEntry.getDescription(),
+					StringPool.BLANK,
+					DLVersionNumberIncrease.fromMajorVersion(false), null, 0,
 					fileEntry.getDisplayDate(), fileEntry.getExpirationDate(),
 					fileEntry.getReviewDate(), serviceContext);
-
-				if (folderId != newParentFolderId) {
-					fileEntry = DLAppServiceUtil.moveFileEntry(
-						fileEntryId, newParentFolderId, serviceContext);
-				}
-
-				Tree documentTree = getFileEntryTree(
-					fileEntry, newParentFolderPath);
-
-				movedDocsTree.addChild(documentTree);
 			}
-			finally {
-				FileUtil.delete(file);
+
+			if (newParentFolderId != fileEntry.getFolderId()) {
+				fileEntry = DLAppServiceUtil.moveFileEntry(
+					fileEntryId, newParentFolderId, serviceContext);
 			}
+
+			movedDocsTree.addChild(
+				getFileEntryTree(fileEntry, newParentFolderPath));
 		}
 		else if (folder != null) {
 			long folderId = folder.getFolderId();

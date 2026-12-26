@@ -24,8 +24,8 @@ public interface KQLQuery {
 		return new StringKQLQuery(field, value);
 	}
 
-	public static KQLQuery range(String lower, String upper) {
-		return new RangeKQLQuery(lower, upper);
+	public static KQLQuery range(String field, String lower, String upper) {
+		return new RangeKQLQuery(field, lower, upper);
 	}
 
 	public default KQLQuery and(KQLQuery kqlQuery) {

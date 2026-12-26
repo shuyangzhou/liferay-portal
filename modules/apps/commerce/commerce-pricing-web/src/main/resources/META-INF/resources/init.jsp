@@ -58,6 +58,7 @@ page import="com.liferay.commerce.price.list.model.CommerceTierPriceEntry" %><%@
 page import="com.liferay.commerce.pricing.constants.CommercePriceModifierConstants" %><%@
 page import="com.liferay.commerce.pricing.exception.CommercePriceModifierAmountException" %><%@
 page import="com.liferay.commerce.pricing.exception.CommercePriceModifierExpirationDateException" %><%@
+page import="com.liferay.commerce.pricing.exception.CommercePricingClassTitleException" %><%@
 page import="com.liferay.commerce.pricing.exception.DuplicateCommercePricingClassExternalReferenceCodeException" %><%@
 page import="com.liferay.commerce.pricing.exception.NoSuchPricingClassException" %><%@
 page import="com.liferay.commerce.pricing.model.CommercePriceModifier" %><%@

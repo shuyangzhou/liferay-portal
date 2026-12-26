@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.internal.log4j;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -15,10 +16,13 @@ import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.File;
 
+import java.lang.reflect.Field;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Appender;
@@ -33,6 +37,7 @@ import org.apache.logging.log4j.core.appender.RollingFileAppender;
 import org.apache.logging.log4j.core.appender.rolling.DirectWriteRolloverStrategy;
 import org.apache.logging.log4j.core.appender.rolling.PatternProcessor;
 import org.apache.logging.log4j.core.appender.rolling.RolloverStrategy;
+import org.apache.logging.log4j.core.appender.rolling.TimeBasedTriggeringPolicy;
 import org.apache.logging.log4j.core.appender.rolling.TriggeringPolicy;
 import org.apache.logging.log4j.core.appender.rolling.action.Action;
 import org.apache.logging.log4j.core.config.plugins.Plugin;
@@ -74,6 +79,17 @@ public final class CompanyLogRoutingAppender extends AbstractAppender {
 		return new File(
 			StringUtil.replace(
 				_dirPattern, "@company.id@", String.valueOf(companyId)));
+	}
+
+	@Override
+	public boolean stop(long timeout, TimeUnit timeUnit) {
+		for (List<Appender> appenders : _appenders.values()) {
+			appenders.forEach(Appender::stop);
+		}
+
+		_appenders.clear();
+
+		return super.stop(timeout, timeUnit);
 	}
 
 	public static class Builder
@@ -211,11 +227,10 @@ public final class CompanyLogRoutingAppender extends AbstractAppender {
 		builder.withFilePermissions(_filePermissions);
 		builder.withImmediateFlush(_immediateFlush);
 		builder.withLocking(_locking);
-		builder.withPolicy(_triggeringPolicy);
+		builder.withPolicy(_createTriggeringPolicy());
 
-		if (_rolloverStrategy instanceof DirectWriteRolloverStrategy) {
-			DirectWriteRolloverStrategy directWriteRolloverStrategy =
-				(DirectWriteRolloverStrategy)_rolloverStrategy;
+		if (_rolloverStrategy instanceof
+				DirectWriteRolloverStrategy directWriteRolloverStrategy) {
 
 			DirectWriteRolloverStrategy.Builder
 				directWriteRolloverStrategyBuilder =
@@ -290,8 +305,50 @@ public final class CompanyLogRoutingAppender extends AbstractAppender {
 		return appenders;
 	}
 
+	private TriggeringPolicy _createTriggeringPolicy() {
+		if (!(_triggeringPolicy instanceof
+				TimeBasedTriggeringPolicy timeBasedTriggeringPolicy)) {
+
+			return _triggeringPolicy;
+		}
+
+		TimeBasedTriggeringPolicy.Builder builder =
+			TimeBasedTriggeringPolicy.newBuilder();
+
+		builder.withInterval(timeBasedTriggeringPolicy.getInterval());
+
+		try {
+			builder.withMaxRandomDelay(
+				(int)TimeUnit.MILLISECONDS.toSeconds(
+					_maxRandomDelayMillisField.getLong(
+						timeBasedTriggeringPolicy)));
+			builder.withModulate(
+				_modulateField.getBoolean(timeBasedTriggeringPolicy));
+		}
+		catch (IllegalAccessException illegalAccessException) {
+			return ReflectionUtil.throwException(illegalAccessException);
+		}
+
+		return builder.build();
+	}
+
 	private static final boolean _COMPANY_LOG_ENABLED = GetterUtil.getBoolean(
 		PropsUtil.get(PropsKeys.COMPANY_LOG_ENABLED));
+
+	private static final Field _maxRandomDelayMillisField;
+	private static final Field _modulateField;
+
+	static {
+		try {
+			_maxRandomDelayMillisField = ReflectionUtil.getDeclaredField(
+				TimeBasedTriggeringPolicy.class, "maxRandomDelayMillis");
+			_modulateField = ReflectionUtil.getDeclaredField(
+				TimeBasedTriggeringPolicy.class, "modulate");
+		}
+		catch (Exception exception) {
+			throw new ExceptionInInitializerError(exception);
+		}
+	}
 
 	private final boolean _advertise;
 	private final String _advertiseUri;

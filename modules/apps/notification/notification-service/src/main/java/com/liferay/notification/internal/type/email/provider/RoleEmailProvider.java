@@ -17,6 +17,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
+import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -37,11 +38,11 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -100,25 +101,24 @@ public class RoleEmailProvider implements EmailProvider {
 					MapUtil.getLong(termValues, "objectDefinitionId"));
 		}
 
-		Map<Integer, long[]> groupIdsMap = new HashMap<>();
-
 		if ((objectDefinition == null) ||
 			!objectDefinition.isAccountEntryRestricted()) {
 
-			groupIdsMap.put(
-				RoleConstants.TYPE_ACCOUNT,
-				ListUtil.toLongArray(
-					_accountEntryLocalService.getAccountEntries(
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS),
-					AccountEntry::getAccountEntryGroupId));
-			groupIdsMap.put(
-				RoleConstants.TYPE_ORGANIZATION,
-				ListUtil.toLongArray(
-					_organizationLocalService.getOrganizations(
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS),
-					Organization::getGroupId));
-
-			return _getEmailAddresses(groupIdsMap, notificationContext, value);
+			return _getEmailAddresses(
+				() -> HashMapBuilder.put(
+					RoleConstants.TYPE_ACCOUNT,
+					ListUtil.toLongArray(
+						_accountEntryLocalService.getAccountEntries(
+							QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+						AccountEntry::getAccountEntryGroupId)
+				).put(
+					RoleConstants.TYPE_ORGANIZATION,
+					ListUtil.toLongArray(
+						_organizationLocalService.getOrganizations(
+							QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+						Organization::getGroupId)
+				).build(),
+				notificationContext, value);
 		}
 
 		ObjectField objectField = _objectFieldLocalService.getObjectField(
@@ -126,10 +126,6 @@ public class RoleEmailProvider implements EmailProvider {
 
 		AccountEntry accountEntry = _accountEntryLocalService.getAccountEntry(
 			MapUtil.getLong(termValues, objectField.getName()));
-
-		groupIdsMap.put(
-			RoleConstants.TYPE_ACCOUNT,
-			new long[] {accountEntry.getAccountEntryGroupId()});
 
 		Set<Long> groupIds = new HashSet<>();
 
@@ -150,18 +146,24 @@ public class RoleEmailProvider implements EmailProvider {
 			}
 		}
 
-		groupIdsMap.put(
-			RoleConstants.TYPE_ORGANIZATION, ArrayUtil.toLongArray(groupIds));
-
-		return _getEmailAddresses(groupIdsMap, notificationContext, value);
+		return _getEmailAddresses(
+			() -> HashMapBuilder.put(
+				RoleConstants.TYPE_ACCOUNT,
+				new long[] {accountEntry.getAccountEntryGroupId()}
+			).put(
+				RoleConstants.TYPE_ORGANIZATION, ArrayUtil.toLongArray(groupIds)
+			).build(),
+			notificationContext, value);
 	}
 
 	private String _getEmailAddresses(
-			Map<Integer, long[]> groupIdsMap,
+			UnsafeSupplier<Map<Integer, long[]>, PortalException>
+				groupIdsMapUnsafeSupplier,
 			NotificationContext notificationContext, Object value)
 		throws PortalException {
 
 		Set<String> emailAddresses = new HashSet<>();
+		Map<Integer, long[]> groupIdsMap = null;
 
 		for (Map<String, String> roleMap : (List<Map<String, String>>)value) {
 			Role role = _roleLocalService.fetchRole(
@@ -216,6 +218,10 @@ public class RoleEmailProvider implements EmailProvider {
 					});
 
 				continue;
+			}
+
+			if (groupIdsMap == null) {
+				groupIdsMap = groupIdsMapUnsafeSupplier.get();
 			}
 
 			for (long groupId : groupIdsMap.get(role.getType())) {

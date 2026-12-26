@@ -68,19 +68,6 @@ public class SegmentsConfigurationProviderImpl
 		if (permissionChecker.isCompanyAdmin()) {
 			String factoryPid = SegmentsCompanyConfiguration.class.getName();
 
-			String pid = factoryPid;
-
-			SegmentsCompanyConfiguration segmentsCompanyConfiguration =
-				_segmentsCompanyConfigurations.getOrDefault(
-					_portal.getCompanyId(httpServletRequest),
-					_configurationProvider.getCompanyConfiguration(
-						SegmentsCompanyConfiguration.class,
-						_portal.getCompanyId(httpServletRequest)));
-
-			if (segmentsCompanyConfiguration != null) {
-				pid = _pids.get(_portal.getCompanyId(httpServletRequest));
-			}
-
 			return PortletURLBuilder.create(
 				_portal.getControlPanelPortletURL(
 					httpServletRequest,
@@ -95,7 +82,9 @@ public class SegmentsConfigurationProviderImpl
 			).setParameter(
 				"factoryPid", factoryPid
 			).setParameter(
-				"pid", pid
+				"pid",
+				_pids.getOrDefault(
+					_portal.getCompanyId(httpServletRequest), factoryPid)
 			).buildString();
 		}
 
@@ -183,17 +172,7 @@ public class SegmentsConfigurationProviderImpl
 	public boolean isSegmentsCompanyConfigurationDefined(long companyId)
 		throws ConfigurationException {
 
-		SegmentsCompanyConfiguration segmentsCompanyConfiguration =
-			_segmentsCompanyConfigurations.getOrDefault(
-				companyId,
-				_configurationProvider.getCompanyConfiguration(
-					SegmentsCompanyConfiguration.class, companyId));
-
-		if (segmentsCompanyConfiguration != null) {
-			return true;
-		}
-
-		return false;
+		return _segmentsCompanyConfigurations.containsKey(companyId);
 	}
 
 	@Override

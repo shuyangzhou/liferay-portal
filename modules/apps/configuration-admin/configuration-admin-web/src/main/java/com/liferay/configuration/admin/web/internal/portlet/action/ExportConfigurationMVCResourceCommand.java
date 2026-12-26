@@ -33,6 +33,8 @@ import jakarta.portlet.PortletException;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.FileInputStream;
 import java.io.Serializable;
 
@@ -253,17 +255,13 @@ public class ExportConfigurationMVCResourceCommand
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		String languageId = themeDisplay.getLanguageId();
-
-		ZipWriter zipWriter = new ZipWriter();
-
 		String factoryPid = ParamUtil.getString(resourceRequest, "factoryPid");
 
 		ConfigurationScopeDisplayContext configurationScopeDisplayContext =
 			ConfigurationScopeDisplayContextFactory.create(resourceRequest);
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
 		Map<String, ConfigurationModel> configurationModels =
 			_configurationModelRetriever.getConfigurationModels(
@@ -274,11 +272,22 @@ public class ExportConfigurationMVCResourceCommand
 		ConfigurationModel factoryConfigurationModel = configurationModels.get(
 			factoryPid);
 
+		if (factoryConfigurationModel == null) {
+			resourceResponse.setProperty(
+				ResourceResponse.HTTP_STATUS_CODE,
+				String.valueOf(HttpServletResponse.SC_NOT_FOUND));
+
+			return;
+		}
+
 		List<ConfigurationModel> factoryInstancesConfigurationModels =
 			_configurationModelRetriever.getFactoryInstances(
 				factoryConfigurationModel,
 				configurationScopeDisplayContext.getScope(),
 				configurationScopeDisplayContext.getScopePK());
+
+		String languageId = themeDisplay.getLanguageId();
+		ZipWriter zipWriter = new ZipWriter();
 
 		for (ConfigurationModel factoryInstancesConfigurationModel :
 				factoryInstancesConfigurationModels) {

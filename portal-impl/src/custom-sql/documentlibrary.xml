@@ -253,7 +253,7 @@
 				(DLFileShortcut.groupId = ?) AND
 				(DLFileShortcut.active_ = ?) AND
 				([$STATUS$]) AND
-				[$FILE_SHORTCUT_FOLDER_ID$]
+				[$FILE_SHORTCUT_FOLDER_ID$] [$MIME_TYPES$]
 		]]>
 	</sql>
 	<sql id="com.liferay.document.library.kernel.service.persistence.DLFolderFinder.findF_ByNoAssets">
@@ -307,7 +307,7 @@
 			WHERE
 				(DLFileEntry.groupId = ?) AND
 				([$STATUS$] [$OWNER_USER_ID_AND_OR_CONNECTOR$] [$OWNER_USER_ID$]) AND
-				[$FILE_ENTRY_FOLDER_ID$]
+				[$FILE_ENTRY_FOLDER_ID$] [$MIME_TYPES$]
 		]]>
 	</sql>
 	<sql id="com.liferay.document.library.kernel.service.persistence.DLFolderFinder.findFE_ByG_F_RC">
@@ -325,7 +325,7 @@
 			WHERE
 				(DLFileEntry.groupId = ?) AND
 				([$STATUS$] [$OWNER_USER_ID_AND_OR_CONNECTOR$] [$OWNER_USER_ID$]) AND
-				[$FILE_ENTRY_FOLDER_ID$]
+				[$FILE_ENTRY_FOLDER_ID$] [$MIME_TYPES$]
 			UNION ALL
 			SELECT
 				DLFileEntry.folderId AS modelFolderId, DLFileEntry.createDate AS createDate, DLFileEntry.modifiedDate AS modifiedDate, DLFileEntry.name AS name, DLFileEntry.title AS title, DLFileEntry.size_ AS size_, 0 AS fileShortcutId, 0 AS modelFolder, 0 AS readCount
@@ -341,7 +341,7 @@
 				(ViewCountEntry.viewCount IS NULL) AND
 				(DLFileEntry.groupId = ?) AND
 				([$STATUS$] [$OWNER_USER_ID_AND_OR_CONNECTOR$] [$OWNER_USER_ID$]) AND
-				[$FILE_ENTRY_FOLDER_ID$]
+				[$FILE_ENTRY_FOLDER_ID$] [$MIME_TYPES$]
 		]]>
 	</sql>
 	<sql id="com.liferay.document.library.kernel.service.persistence.DLFolderFinder.findFE_ByG_F_FETI">
@@ -355,7 +355,7 @@
 				(DLFileEntry.groupId = ?) AND
 				([$STATUS$] [$OWNER_USER_ID_AND_OR_CONNECTOR$] [$OWNER_USER_ID$]) AND
 				[$FILE_ENTRY_FOLDER_ID$] AND
-				(DLFileEntry.fileEntryTypeId = ?)
+				(DLFileEntry.fileEntryTypeId = ?) [$MIME_TYPES$]
 		]]>
 	</sql>
 	<sql id="com.liferay.document.library.kernel.service.persistence.DLFolderFinder.findFE_ByG_F_FETI_RC">
@@ -373,7 +373,7 @@
 			WHERE
 				(DLFileEntry.groupId = ?) AND
 				([$STATUS$] [$OWNER_USER_ID_AND_OR_CONNECTOR$] [$OWNER_USER_ID$]) AND
-				[$FILE_ENTRY_FOLDER_ID$] AND
+				[$FILE_ENTRY_FOLDER_ID$] [$MIME_TYPES$] AND
 				(DLFileEntry.fileEntryTypeId = ?)
 			UNION ALL
 			SELECT
@@ -390,7 +390,7 @@
 				(ViewCountEntry.viewCount IS NULL) AND
 				(DLFileEntry.groupId = ?) AND
 				([$STATUS$] [$OWNER_USER_ID_AND_OR_CONNECTOR$] [$OWNER_USER_ID$]) AND
-				[$FILE_ENTRY_FOLDER_ID$] AND
+				[$FILE_ENTRY_FOLDER_ID$] [$MIME_TYPES$] AND
 				(DLFileEntry.fileEntryTypeId = ?)
 		]]>
 	</sql>
@@ -407,7 +407,7 @@
 				(DLFileShortcut.groupId = ?) AND
 				(DLFileShortcut.active_ = ?) AND
 				([$STATUS$]) AND
-				[$FILE_SHORTCUT_FOLDER_ID$]
+				[$FILE_SHORTCUT_FOLDER_ID$] [$MIME_TYPES$]
 		]]>
 	</sql>
 	<sql id="com.liferay.document.library.kernel.service.persistence.DLFolderFinder.findFS_ByG_F_A_RC">
@@ -428,7 +428,7 @@
 				(DLFileShortcut.groupId = ?) AND
 				(DLFileShortcut.active_ = ?) AND
 				([$STATUS$]) AND
-				[$FILE_SHORTCUT_FOLDER_ID$]
+				[$FILE_SHORTCUT_FOLDER_ID$] [$MIME_TYPES$]
 			UNION ALL
 			SELECT
 				DLFileEntry.folderId AS modelFolderId, DLFileEntry.createDate AS createDate, DLFileEntry.modifiedDate AS modifiedDate, DLFileEntry.name AS name, DLFileEntry.title AS title, DLFileEntry.size_ AS size_, fileShortcutId AS fileShortcutId, 0 AS modelFolder, 0 AS readCount
@@ -447,7 +447,7 @@
 				(DLFileShortcut.groupId = ?) AND
 				(DLFileShortcut.active_ = ?) AND
 				([$STATUS$]) AND
-				[$FILE_SHORTCUT_FOLDER_ID$]
+				[$FILE_SHORTCUT_FOLDER_ID$] [$MIME_TYPES$]
 		]]>
 	</sql>
 	<sql id="com.liferay.document.library.kernel.service.persistence.DLFolderFinder.joinFE_ByDLFileVersion">

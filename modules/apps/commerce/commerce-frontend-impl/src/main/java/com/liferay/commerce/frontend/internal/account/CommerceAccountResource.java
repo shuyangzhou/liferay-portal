@@ -283,8 +283,7 @@ public class CommerceAccountResource {
 
 				if (themeDisplay != null) {
 					CookiesManagerUtil.deleteCookies(
-						CookiesManagerUtil.getDomain(httpServletRequest),
-						httpServletRequest, themeDisplay.getResponse(),
+						null, httpServletRequest, themeDisplay.getResponse(),
 						CommerceOrder.class.getName() + StringPool.POUND +
 							commerceOrder.getGroupId());
 				}

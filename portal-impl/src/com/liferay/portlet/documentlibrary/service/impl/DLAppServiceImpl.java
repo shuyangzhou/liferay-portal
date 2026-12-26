@@ -78,7 +78,6 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -93,6 +92,7 @@ import com.liferay.ratings.kernel.service.RatingsEntryLocalService;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -996,11 +996,13 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 		Folder folder = repository.getFolder(folderId);
 
-		List<FileEntry> fileEntries = repository.getRepositoryFileEntries(
-			0, folderId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+		if (RepositoryUtil.isExternalRepository(repository.getRepositoryId())) {
+			List<FileEntry> fileEntries = repository.getRepositoryFileEntries(
+				0, folderId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-		for (FileEntry fileEntry : fileEntries) {
-			_dlAppHelperLocalService.deleteFileEntry(fileEntry);
+			for (FileEntry fileEntry : fileEntries) {
+				_dlAppHelperLocalService.deleteFileEntry(fileEntry);
+			}
 		}
 
 		repository.deleteFolder(folderId);
@@ -3193,9 +3195,11 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 		_withDLAppHelperDisabled(
 			() -> repository.updateFileEntry(
-				getUserId(), fileEntryId, sourceFileName, mimeType, title,
-				urlTitle, description, changeLog, dlVersionNumberIncrease, file,
-				displayDate, expirationDate, reviewDate, serviceContext));
+				getUserId(), fileEntryId, sourceFileName,
+				DLAppUtil.getMimeType(sourceFileName, mimeType, title, file),
+				title, urlTitle, description, changeLog,
+				dlVersionNumberIncrease, file, displayDate, expirationDate,
+				reviewDate, serviceContext));
 
 		repository.checkInFileEntry(
 			getUserId(), fileEntryId, dlVersionNumberIncrease, changeLog,
@@ -3218,6 +3222,29 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			InputStream inputStream, long size, Date displayDate,
 			Date expirationDate, Date reviewDate, ServiceContext serviceContext)
 		throws PortalException {
+
+		if ((size > 0) &&
+			(Validator.isNull(mimeType) ||
+			 mimeType.equals(ContentTypes.APPLICATION_OCTET_STREAM))) {
+
+			File file = null;
+
+			try {
+				file = FileUtil.createTempFile(inputStream);
+
+				return updateFileEntryAndCheckIn(
+					fileEntryId, sourceFileName, mimeType, title, urlTitle,
+					description, changeLog, dlVersionNumberIncrease, file,
+					displayDate, expirationDate, reviewDate, serviceContext);
+			}
+			catch (IOException ioException) {
+				throw new SystemException(
+					"Unable to write temporary file", ioException);
+			}
+			finally {
+				FileUtil.delete(file);
+			}
+		}
 
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
 			fileEntryId);
@@ -3614,8 +3641,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 				long[] assetCategoryIds = serviceContext.getAssetCategoryIds();
 				String[] assetTagNames = serviceContext.getAssetTagNames();
-				long fileEntryTypeId = ParamUtil.getLong(
-					serviceContext, "fileEntryTypeId");
+				Serializable fileEntryTypeId = serviceContext.getAttribute(
+					"fileEntryTypeId");
 
 				copyFileEntry(
 					toRepository, fileEntry, targetFolder.getFolderId(),

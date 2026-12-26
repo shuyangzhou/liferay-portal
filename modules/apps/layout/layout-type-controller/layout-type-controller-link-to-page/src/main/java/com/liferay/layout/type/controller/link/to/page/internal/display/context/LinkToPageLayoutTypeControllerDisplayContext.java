@@ -36,6 +36,9 @@ public class LinkToPageLayoutTypeControllerDisplayContext {
 		_liferayPortletRequest = liferayPortletRequest;
 		_liferayPortletResponse = liferayPortletResponse;
 
+		_layout = (Layout)liferayPortletRequest.getAttribute(
+			WebKeys.SEL_LAYOUT);
+
 		_setSelectedLayout();
 	}
 
@@ -84,15 +87,13 @@ public class LinkToPageLayoutTypeControllerDisplayContext {
 			return _linkToLayoutExternalReferenceCode;
 		}
 
-		Layout layout = _getLayout();
-
-		if (layout == null) {
+		if (_layout == null) {
 			_linkToLayoutExternalReferenceCode = StringPool.BLANK;
 
 			return _linkToLayoutExternalReferenceCode;
 		}
 
-		_linkToLayoutExternalReferenceCode = layout.getTypeSettingsProperty(
+		_linkToLayoutExternalReferenceCode = _layout.getTypeSettingsProperty(
 			"linkToLayoutExternalReferenceCode", StringPool.BLANK);
 
 		return _linkToLayoutExternalReferenceCode;
@@ -118,42 +119,31 @@ public class LinkToPageLayoutTypeControllerDisplayContext {
 		return ParamUtil.getString(_liferayPortletRequest, "layoutUuid");
 	}
 
-	private Layout _getLayout() {
-		if (_layout != null) {
-			return _layout;
-		}
-
-		_layout = (Layout)_liferayPortletRequest.getAttribute(
-			WebKeys.SEL_LAYOUT);
-
-		return _layout;
-	}
-
 	private void _setSelectedLayout() {
-		Layout layout = _getLayout();
-
-		if (layout != null) {
-			String linkToLayoutExternalReferenceCode =
-				layout.getTypeSettingsProperty(
-					"linkToLayoutExternalReferenceCode");
-
-			if (Validator.isNotNull(linkToLayoutExternalReferenceCode)) {
-				_selectedLayout =
-					LayoutLocalServiceUtil.fetchLayoutByExternalReferenceCode(
-						linkToLayoutExternalReferenceCode, layout.getGroupId());
-
-				return;
-			}
-
-			long linkToLayoutId = GetterUtil.getLong(
-				layout.getTypeSettingsProperty("linkToLayoutId"));
-
-			_selectedLayout = LayoutLocalServiceUtil.fetchLayout(
-				layout.getGroupId(), layout.isPrivateLayout(), linkToLayoutId);
+		if (_layout == null) {
+			return;
 		}
+
+		String linkToLayoutExternalReferenceCode =
+			_layout.getTypeSettingsProperty(
+				"linkToLayoutExternalReferenceCode");
+
+		if (Validator.isNotNull(linkToLayoutExternalReferenceCode)) {
+			_selectedLayout =
+				LayoutLocalServiceUtil.fetchLayoutByExternalReferenceCode(
+					linkToLayoutExternalReferenceCode, _layout.getGroupId());
+
+			return;
+		}
+
+		long linkToLayoutId = GetterUtil.getLong(
+			_layout.getTypeSettingsProperty("linkToLayoutId"));
+
+		_selectedLayout = LayoutLocalServiceUtil.fetchLayout(
+			_layout.getGroupId(), _layout.isPrivateLayout(), linkToLayoutId);
 	}
 
-	private Layout _layout;
+	private final Layout _layout;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private String _linkToLayoutExternalReferenceCode;

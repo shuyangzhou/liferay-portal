@@ -63,8 +63,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.search.Indexer;
-import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -213,29 +211,8 @@ public class CPDefinitionsImporter {
 		int displayDateMonth = displayCalendar.get(Calendar.MONTH);
 		int displayDateDay = displayCalendar.get(Calendar.DAY_OF_MONTH);
 		int displayDateYear = displayCalendar.get(Calendar.YEAR);
-		int displayDateHour = displayCalendar.get(Calendar.HOUR);
+		int displayDateHour = displayCalendar.get(Calendar.HOUR_OF_DAY);
 		int displayDateMinute = displayCalendar.get(Calendar.MINUTE);
-		int displayDateAmPm = displayCalendar.get(Calendar.AM_PM);
-
-		if (displayDateAmPm == Calendar.PM) {
-			displayDateHour += 12;
-		}
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			user.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		int expirationDateMonth = expirationCalendar.get(Calendar.MONTH);
-		int expirationDateDay = expirationCalendar.get(Calendar.DAY_OF_MONTH);
-		int expirationDateYear = expirationCalendar.get(Calendar.YEAR);
-		int expirationDateHour = expirationCalendar.get(Calendar.HOUR);
-		int expirationDateMinute = expirationCalendar.get(Calendar.MINUTE);
-		int expirationDateAmPm = expirationCalendar.get(Calendar.AM_PM);
-
-		if (expirationDateAmPm == Calendar.PM) {
-			expirationDateHour += 12;
-		}
 
 		Locale locale = LocaleUtil.getSiteDefault();
 
@@ -250,14 +227,12 @@ public class CPDefinitionsImporter {
 			_getCPTaxCategoryId(taxCategory, serviceContext), false, false,
 			null, sku, 0, false, 1, null, null, depth, descriptionMap,
 			displayDateDay, displayDateHour, displayDateMinute,
-			displayDateMonth, displayDateYear, expirationDateDay,
-			expirationDateHour, expirationDateMinute, expirationDateMonth,
-			expirationDateYear, false, height, true, maxSubscriptionCycles,
-			null, null, null, nameMap, true, "simple", true, false, shippable,
-			0D, shortDescriptionMap, subscriptionEnabled, subscriptionLength,
-			subscriptionType, subscriptionTypeSettingsUnicodeProperties, false,
-			false, nameMap, weight, width, WorkflowConstants.STATUS_DRAFT,
-			serviceContext);
+			displayDateMonth, displayDateYear, 0, 0, 0, 0, 0, false, height,
+			true, maxSubscriptionCycles, null, null, null, nameMap, true,
+			"simple", true, false, shippable, 0D, shortDescriptionMap,
+			subscriptionEnabled, subscriptionLength, subscriptionType,
+			subscriptionTypeSettingsUnicodeProperties, false, false, nameMap,
+			weight, width, WorkflowConstants.STATUS_DRAFT, serviceContext);
 	}
 
 	private void _addWarehouseQuantities(
@@ -433,19 +408,12 @@ public class CPDefinitionsImporter {
 
 			mergedAssetCategories.addAll(cpDefinitionAssetCategories);
 
-			cpDefinition = _updateCPDefinition(
+			return _updateCPDefinition(
 				cpDefinition,
 				ListUtil.toLongArray(
 					new ArrayList<>(mergedAssetCategories),
 					AssetCategory.CATEGORY_ID_ACCESSOR),
 				serviceContext);
-
-			Indexer<CPDefinition> indexer =
-				IndexerRegistryUtil.nullSafeGetIndexer(CPDefinition.class);
-
-			indexer.reindex(cpDefinition);
-
-			return cpDefinition;
 		}
 
 		String name = jsonObject.getString("name");
@@ -1085,14 +1053,8 @@ public class CPDefinitionsImporter {
 		int month = calendar.get(Calendar.MONTH);
 		int day = calendar.get(Calendar.DAY_OF_MONTH);
 		int year = calendar.get(Calendar.YEAR);
-		int hour = calendar.get(Calendar.HOUR);
+		int hour = calendar.get(Calendar.HOUR_OF_DAY);
 		int minute = calendar.get(Calendar.MINUTE);
-
-		int amPm = calendar.get(Calendar.AM_PM);
-
-		if (amPm == Calendar.PM) {
-			hour += 12;
-		}
 
 		return _cpDefinitionLocalService.updateCPDefinition(
 			cpDefinition.getCPDefinitionId(), cpDefinition.getCPTaxCategoryId(),

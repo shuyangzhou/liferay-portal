@@ -13,6 +13,7 @@ import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.structure.RowStyledLayoutStructureItem;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 
@@ -43,6 +44,9 @@ public class RowLayoutStructureItemImporter
 					LayoutDataItemTypeConstants.TYPE_ROW,
 					layoutStructureItemImporterContext.getParentItemId(),
 					layoutStructureItemImporterContext.getPosition());
+
+		rowStyledLayoutStructureItem.setNumberOfColumns(
+			ArrayUtil.getLength(pageElement.getPageElements()));
 
 		Map<String, Object> definitionMap = getDefinitionMap(
 			pageElement.getDefinition());
@@ -75,8 +79,9 @@ public class RowLayoutStructureItemImporter
 			}
 		}
 
-		rowStyledLayoutStructureItem.setGutters(
-			(Boolean)definitionMap.get("gutters"));
+		if (definitionMap.get("gutters") instanceof Boolean gutters) {
+			rowStyledLayoutStructureItem.setGutters(gutters);
+		}
 
 		Object indexed = definitionMap.get("indexed");
 
@@ -85,22 +90,25 @@ public class RowLayoutStructureItemImporter
 				GetterUtil.getBoolean(indexed));
 		}
 
+		if (definitionMap.get("modulesPerRow") instanceof
+				Integer modulesPerRow) {
+
+			rowStyledLayoutStructureItem.setModulesPerRow(modulesPerRow);
+		}
+
 		String name = GetterUtil.getString(definitionMap.get("name"), null);
 
 		if (name != null) {
 			rowStyledLayoutStructureItem.setName(name);
 		}
 
-		rowStyledLayoutStructureItem.setNumberOfColumns(
-			(Integer)definitionMap.get("numberOfColumns"));
+		if (definitionMap.get("numberOfColumns") instanceof
+				Integer numberOfColumns) {
+
+			rowStyledLayoutStructureItem.setNumberOfColumns(numberOfColumns);
+		}
 
 		if (definitionMap.get("reverseOrder") instanceof Boolean reverseOrder) {
-			if (definitionMap.get("modulesPerRow") instanceof
-					Integer modulesPerRow) {
-
-				rowStyledLayoutStructureItem.setModulesPerRow(modulesPerRow);
-			}
-
 			rowStyledLayoutStructureItem.setReverseOrder(reverseOrder);
 		}
 

@@ -40,7 +40,6 @@ import org.junit.Test;
 
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.mockito.verification.VerificationMode;
 
 /**
  * @author Lourdes Fernández Besada
@@ -269,18 +268,6 @@ public class AICreatorOpenAIClientTest {
 		_assertResponseJSONObject(responseJSONObject);
 	}
 
-	private static void _assertResponse(Http.Response response) {
-		_assertResponse(response, Mockito.times(1));
-	}
-
-	private static void _assertResponse(
-		Http.Response response, VerificationMode verificationMode) {
-
-		Mockito.verify(
-			response, verificationMode
-		).getResponseCode();
-	}
-
 	private void _assertBody(String content, Http.Body body) throws Exception {
 		Assert.assertNotNull(body);
 		Assert.assertEquals(
@@ -368,6 +355,12 @@ public class AICreatorOpenAIClientTest {
 			"Bearer " + apiKey, options.getHeader("Authorization"));
 		Assert.assertEquals(contentType, options.getHeader("Content-Type"));
 		Assert.assertEquals(location, options.getLocation());
+	}
+
+	private void _assertResponse(Http.Response response) {
+		Mockito.verify(
+			response
+		).getResponseCode();
 	}
 
 	private void _assertResponseJSONObject(JSONObject responseJSONObject) {
@@ -483,7 +476,7 @@ public class AICreatorOpenAIClientTest {
 			"message", RandomTestUtil.randomString()
 		);
 
-		Http.Response response = _getMockResponse(
+		_getMockResponse(
 			HttpURLConnection.HTTP_OK, JSONUtil.put("error", errorJSONObject));
 
 		String apiKey = RandomTestUtil.randomString();
@@ -495,20 +488,11 @@ public class AICreatorOpenAIClientTest {
 		}
 		catch (AICreatorOpenAIClientException aiCreatorOpenAIClientException) {
 			Assert.assertEquals(
-				errorJSONObject.getString("code"),
-				aiCreatorOpenAIClientException.getCode());
-			Assert.assertEquals(
 				errorJSONObject.getString("message"),
 				aiCreatorOpenAIClientException.getMessage());
-
-			Assert.assertEquals(
-				HttpURLConnection.HTTP_OK,
-				aiCreatorOpenAIClientException.getResponseCode());
 		}
 
 		_assertOptions(apiKey, content, contentType, location);
-
-		_assertResponse(response);
 	}
 
 	private void _testUnauthorizedResponseCode(
@@ -529,13 +513,11 @@ public class AICreatorOpenAIClientTest {
 			Assert.fail();
 		}
 		catch (AICreatorOpenAIClientException aiCreatorOpenAIClientException) {
-			Assert.assertEquals(
-				HttpURLConnection.HTTP_UNAUTHORIZED,
-				aiCreatorOpenAIClientException.getResponseCode());
+			Assert.assertNull(aiCreatorOpenAIClientException.getCause());
 		}
 
 		_assertOptions(apiKey, content, contentType, location);
-		_assertResponse(response, Mockito.times(2));
+		_assertResponse(response);
 		_assertResponseJSONObject(responseJSONObject);
 	}
 

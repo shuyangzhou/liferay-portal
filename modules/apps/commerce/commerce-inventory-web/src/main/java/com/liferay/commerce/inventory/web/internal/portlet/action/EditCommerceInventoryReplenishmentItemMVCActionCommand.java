@@ -18,13 +18,14 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-
-import java.util.Calendar;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -91,13 +92,15 @@ public class EditCommerceInventoryReplenishmentItemMVCActionCommand
 		int month = ParamUtil.getInteger(actionRequest, "dateMonth");
 		int year = ParamUtil.getInteger(actionRequest, "dateYear");
 
-		Calendar calendar = Calendar.getInstance();
-
-		calendar.set(year, month, day);
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
 		_commerceInventoryReplenishmentItemService.
 			addCommerceInventoryReplenishmentItem(
-				null, commerceInventoryWarehouseId, calendar.getTime(),
+				null, commerceInventoryWarehouseId,
+				_portal.getDate(
+					month, day, year, 12, 0, themeDisplay.getTimeZone(),
+					PortalException.class),
 				_commerceOrderItemQuantityFormatter.parse(
 					actionRequest,
 					CommerceInventoryReplenishmentItem.class.getName(),
@@ -134,16 +137,18 @@ public class EditCommerceInventoryReplenishmentItemMVCActionCommand
 		int month = ParamUtil.getInteger(actionRequest, "dateMonth");
 		int year = ParamUtil.getInteger(actionRequest, "dateYear");
 
-		Calendar calendar = Calendar.getInstance();
-
-		calendar.set(year, month, day);
-
 		long mvccVersion = ParamUtil.getLong(actionRequest, "mvccVersion");
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
 		_commerceInventoryReplenishmentItemService.
 			updateCommerceInventoryReplenishmentItem(
 				commerceInventoryReplenishmentItem.getExternalReferenceCode(),
-				commerceInventoryReplenishmentItemId, calendar.getTime(),
+				commerceInventoryReplenishmentItemId,
+				_portal.getDate(
+					month, day, year, 12, 0, themeDisplay.getTimeZone(),
+					PortalException.class),
 				_commerceOrderItemQuantityFormatter.parse(
 					actionRequest,
 					CommerceInventoryReplenishmentItem.class.getName(),
@@ -161,5 +166,8 @@ public class EditCommerceInventoryReplenishmentItemMVCActionCommand
 	@Reference
 	private CommerceOrderItemQuantityFormatter
 		_commerceOrderItemQuantityFormatter;
+
+	@Reference
+	private Portal _portal;
 
 }

@@ -7,6 +7,12 @@ package com.liferay.object.rest.internal.util;
 
 import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.petra.sql.dsl.spi.expression.DSLFunction;
+import com.liferay.petra.sql.dsl.spi.expression.DSLFunctionType;
+import com.liferay.petra.sql.dsl.spi.expression.Scalar;
+import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
 
 import java.util.Objects;
@@ -48,6 +54,21 @@ public class BinaryExpressionConverterUtil {
 		}
 
 		return null;
+	}
+
+	public static Expression<String> getLikeExpression(
+		String prefix, String value, String suffix) {
+
+		value = StringUtil.replace(
+			value,
+			new char[] {
+				CharPool.EXCLAMATION, CharPool.PERCENT, CharPool.UNDERLINE
+			},
+			new String[] {"!!", "!%", "!_"});
+
+		return new DSLFunction<>(
+			new DSLFunctionType(StringPool.BLANK, " escape '!'"),
+			new Scalar<>(prefix + value + suffix));
 	}
 
 }

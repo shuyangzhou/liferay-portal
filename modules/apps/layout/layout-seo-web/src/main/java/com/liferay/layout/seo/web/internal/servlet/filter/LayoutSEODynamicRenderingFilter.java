@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.redirect.matcher.UserAgentMatcher;
@@ -69,36 +70,26 @@ public class LayoutSEODynamicRenderingFilter extends BaseFilter {
 			ServiceContext serviceContext =
 				ServiceContextThreadLocal.getServiceContext();
 
-			String requestURI = serviceContext.getCurrentURL();
+			String path = HttpComponentsUtil.getPath(
+				serviceContext.getCurrentURL());
 
 			for (String ignoredExtension :
 					_layoutSEODynamicRenderingConfiguration.
 						ignoredExtensions()) {
 
-				if (requestURI.endsWith(ignoredExtension)) {
+				if (path.endsWith(ignoredExtension)) {
 					return false;
 				}
 			}
 
-			if (!_isIncludedPath(
-					requestURI,
-					_layoutSEODynamicRenderingConfiguration.includedPaths())) {
-
-				return false;
-			}
-
-			Map<String, String[]> parameterMap =
-				httpServletRequest.getParameterMap();
-
-			if (parameterMap.containsKey("_escaped_fragment_")) {
-				return true;
-			}
+			return _isIncludedPath(
+				_layoutSEODynamicRenderingConfiguration.includedPaths(), path);
 		}
 		catch (Exception exception) {
 			_log.error(exception);
 		}
 
-		return true;
+		return false;
 	}
 
 	@Activate
@@ -158,9 +149,11 @@ public class LayoutSEODynamicRenderingFilter extends BaseFilter {
 		return headers;
 	}
 
-	private boolean _isIncludedPath(String requestURI, String[] includedPaths) {
+	private boolean _isIncludedPath(String[] includedPaths, String path) {
+		String lowerCasePath = StringUtil.toLowerCase(path);
+
 		for (String includedPath : includedPaths) {
-			if (requestURI.contains(StringUtil.toLowerCase(includedPath))) {
+			if (lowerCasePath.contains(StringUtil.toLowerCase(includedPath))) {
 				return true;
 			}
 		}

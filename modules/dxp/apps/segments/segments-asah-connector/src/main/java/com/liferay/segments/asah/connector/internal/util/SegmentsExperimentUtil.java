@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -21,7 +22,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.segments.asah.connector.internal.client.model.DXPVariantMetric;
 import com.liferay.segments.asah.connector.internal.client.model.Experiment;
 import com.liferay.segments.asah.connector.internal.client.model.Metric;
-import com.liferay.segments.asah.connector.internal.util.comparator.MetricProcessedDateComparator;
 import com.liferay.segments.constants.SegmentsExperimentConstants;
 import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.model.SegmentsExperimentRel;
@@ -111,7 +111,8 @@ public class SegmentsExperimentUtil {
 
 			Metric metric = Collections.max(
 				experiment.getMetrics(),
-				MetricProcessedDateComparator.getInstance(true));
+				(metric1, metric2) -> DateUtil.compareTo(
+					metric1.getProcessedDate(), metric2.getProcessedDate()));
 
 			for (DXPVariantMetric dxpVariantMetric :
 					metric.getDXPVariantMetrics()) {

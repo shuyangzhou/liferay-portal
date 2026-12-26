@@ -7,11 +7,8 @@ package com.liferay.segments.asah.connector.internal.client.model.util;
 
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.UnicodeProperties;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.segments.asah.connector.internal.client.model.DXPVariant;
 import com.liferay.segments.asah.connector.internal.client.model.DXPVariants;
-import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperimentRel;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
@@ -34,8 +31,9 @@ public class DXPVariantUtil {
 		dxpVariant.setChanges(0);
 		dxpVariant.setControl(segmentsExperimentRel.isControl());
 		dxpVariant.setDXPVariantId(
-			_getSegmentsExperienceKey(
-				segmentsExperienceLocalService, segmentsExperimentRel));
+			ExperimentUtil.getSegmentsExperienceKey(
+				segmentsExperienceLocalService.getSegmentsExperience(
+					segmentsExperimentRel.getSegmentsExperienceId())));
 		dxpVariant.setDXPVariantName(segmentsExperimentRel.getName(locale));
 		dxpVariant.setTrafficSplit(segmentsExperimentRel.getSplit() * 100);
 
@@ -64,29 +62,6 @@ public class DXPVariantUtil {
 			toDXPVariantList(
 				locale, segmentsExperienceLocalService,
 				segmentsExperimentRels));
-	}
-
-	private static String _getSegmentsExperienceKey(
-			SegmentsExperienceLocalService segmentsExperienceLocalService,
-			SegmentsExperimentRel segmentsExperimentRel)
-		throws PortalException {
-
-		SegmentsExperience segmentsExperience =
-			segmentsExperienceLocalService.getSegmentsExperience(
-				segmentsExperimentRel.getSegmentsExperienceId());
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			segmentsExperience.getTypeSettingsUnicodeProperties();
-
-		String segmentsExperimentSegmentsExperienceKey =
-			typeSettingsUnicodeProperties.get(
-				"segmentsExperimentSegmentsExperienceKey");
-
-		if (Validator.isNotNull(segmentsExperimentSegmentsExperienceKey)) {
-			return segmentsExperimentSegmentsExperienceKey;
-		}
-
-		return segmentsExperience.getSegmentsExperienceKey();
 	}
 
 	private DXPVariantUtil() {

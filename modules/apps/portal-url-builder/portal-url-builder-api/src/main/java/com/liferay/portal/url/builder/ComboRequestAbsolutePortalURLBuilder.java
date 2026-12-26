@@ -23,13 +23,6 @@ public interface ComboRequestAbsolutePortalURLBuilder
 	extends BuildableAbsolutePortalURLBuilder {
 
 	/**
-	 * Add a file to the combo request.
-	 *
-	 * @param filePath the absolute URL of the file to gather
-	 */
-	public ComboRequestAbsolutePortalURLBuilder addFile(String filePath);
-
-	/**
 	 * Set the value to use for the "t" parameter that controls caching.
 	 */
 	public ComboRequestAbsolutePortalURLBuilder setTimestamp(long timestamp);

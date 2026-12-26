@@ -10,19 +10,18 @@ import {useIsMounted} from '@liferay/frontend-js-react-web';
 import {isNullOrUndefined} from '@liferay/layout-js-components-web';
 import classNames from 'classnames';
 import {sub} from 'frontend-js-web';
-import React, {useContext, useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 
 import CollectionSelector from '../../../common/components/CollectionSelector';
 import {COLUMN_SIZE_MODULE_PER_ROW_SIZES} from '../../config/constants/columnSizes';
 import {CONTENT_DISPLAY_OPTIONS} from '../../config/constants/contentDisplayOptions';
 import {config} from '../../config/index';
 import {
-	CollectionItemContext,
 	CollectionItemContextProvider,
 	useCollectionItemId,
+	useContextItem,
 	useIsDisabledCollectionItem,
 } from '../../contexts/CollectionItemContext';
-import {useDisplayPagePreviewItem} from '../../contexts/DisplayPagePreviewItemContext';
 import {useDispatch, useSelector} from '../../contexts/StoreContext';
 import selectLanguageId from '../../selectors/selectLanguageId';
 import selectSegmentsExperienceId from '../../selectors/selectSegmentsExperienceId';
@@ -303,19 +302,7 @@ const Collection = React.memo(
 			activePage,
 		]);
 
-		const context = useContext(CollectionItemContext);
-		const {classNameId, classPK, externalReferenceCode} =
-			context.collectionItem || {};
-
-		const displayPagePreviewItemData =
-			useDisplayPagePreviewItem()?.data ?? {};
-
-		const itemClassNameId =
-			classNameId || displayPagePreviewItemData.classNameId;
-		const itemClassPK = classPK || displayPagePreviewItemData.classPK;
-		const itemExternalReferenceCode =
-			externalReferenceCode ||
-			displayPagePreviewItemData.externalReferenceCode;
+		const {classNameId, classPK, externalReferenceCode} = useContextItem();
 		const segmentsExperienceId = useSelector(selectSegmentsExperienceId);
 
 		useEffect(() => {
@@ -328,12 +315,12 @@ const Collection = React.memo(
 
 				CollectionService.getCollectionField({
 					activePage,
-					classNameId: itemClassNameId,
-					classPK: itemClassPK,
+					classNameId,
+					classPK,
 					collection: collectionConfig.collection,
 					displayAllItems: collectionConfig.displayAllItems,
 					displayAllPages: collectionConfig.displayAllPages,
-					externalReferenceCode: itemExternalReferenceCode,
+					externalReferenceCode,
 					languageId,
 					listItemStyle: collectionConfig.listItemStyle || null,
 					listStyle: collectionConfig.listStyle,
@@ -409,13 +396,13 @@ const Collection = React.memo(
 			}
 		}, [
 			activePage,
+			classNameId,
+			classPK,
 			collectionConfig,
 			dispatch,
 			emptyCollection,
+			externalReferenceCode,
 			item.itemId,
-			itemClassNameId,
-			itemClassPK,
-			itemExternalReferenceCode,
 			isMounted,
 			languageId,
 			segmentsExperienceId,

@@ -13,6 +13,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.system.SystemObjectEntry;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -39,13 +40,15 @@ public abstract class BaseObjectRelationshipRelatedInfoCollectionProvider
 		Language language, ObjectDefinition objectDefinition1,
 		ObjectDefinition objectDefinition2,
 		ObjectEntryLocalService objectEntryLocalService,
-		ObjectRelationship objectRelationship) {
+		ObjectRelationship objectRelationship,
+		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
 		_language = language;
 		this.objectEntryLocalService = objectEntryLocalService;
 		this.objectRelationship = objectRelationship;
 		_objectDefinition1 = objectDefinition1;
 		_objectDefinition2 = objectDefinition2;
+		_objectRelationshipLocalService = objectRelationshipLocalService;
 	}
 
 	@Override
@@ -119,13 +122,14 @@ public abstract class BaseObjectRelationshipRelatedInfoCollectionProvider
 
 	@Override
 	public String getLabel(Locale locale) {
+		String label = _getObjectRelationshipLabel(locale);
+
 		if (!objectRelationship.isSelf()) {
-			return objectRelationship.getLabel(locale);
+			return label;
 		}
 
 		return StringBundler.concat(
-			objectRelationship.getLabel(locale), StringPool.SPACE,
-			StringPool.OPEN_PARENTHESIS,
+			label, StringPool.SPACE, StringPool.OPEN_PARENTHESIS,
 			_language.get(
 				locale, objectRelationship.isReverse() ? "child" : "parent"),
 			StringPool.CLOSE_PARENTHESIS);
@@ -154,11 +158,25 @@ public abstract class BaseObjectRelationshipRelatedInfoCollectionProvider
 	protected final ObjectEntryLocalService objectEntryLocalService;
 	protected final ObjectRelationship objectRelationship;
 
+	private String _getObjectRelationshipLabel(Locale locale) {
+		ObjectRelationship updatedObjectRelationship =
+			_objectRelationshipLocalService.fetchObjectRelationship(
+				objectRelationship.getObjectRelationshipId());
+
+		if (updatedObjectRelationship == null) {
+			return objectRelationship.getLabel(locale);
+		}
+
+		return updatedObjectRelationship.getLabel(locale);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseObjectRelationshipRelatedInfoCollectionProvider.class);
 
 	private final Language _language;
 	private final ObjectDefinition _objectDefinition1;
 	private final ObjectDefinition _objectDefinition2;
+	private final ObjectRelationshipLocalService
+		_objectRelationshipLocalService;
 
 }

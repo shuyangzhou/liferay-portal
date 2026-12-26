@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.security.auth.HttpPrincipal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -213,11 +214,14 @@ public class EventRemotePropagatorExportImportLifecycleListener
 		}
 
 		try {
+			List<Serializable> attributes =
+				exportImportLifecycleEvent.getAttributes();
+
 			StagingServiceHttp.propagateExportImportLifecycleEvent(
 				httpPrincipal, exportImportLifecycleEvent.getCode(),
 				exportImportLifecycleEvent.getProcessFlag(),
 				exportImportLifecycleEvent.getProcessId(),
-				exportImportLifecycleEvent.getAttributes());
+				ListUtil.fromArray(attributes.get(0)));
 		}
 		catch (PortalException portalException) {
 			_log.error(

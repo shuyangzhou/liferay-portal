@@ -9,7 +9,9 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.odata.filter.InvalidFilterException;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
 import com.liferay.portal.odata.filter.expression.ExpressionVisitException;
 
@@ -43,6 +45,11 @@ public class SystemDateFieldPredicateProvider
 			else if (operation == BinaryExpression.Operation.NE) {
 				return expression.isNotNull();
 			}
+
+			throw new InvalidFilterException(
+				StringBundler.concat(
+					"Unsupported operation ", operation, " with \"null\" for ",
+					left));
 		}
 
 		return _getDateTimePredicate((Date)right, expression, operation);

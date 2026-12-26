@@ -253,18 +253,19 @@ public class EmailNotificationType extends BaseNotificationType {
 			groupId = userGroup.getGroupId();
 		}
 
-		siteDefaultLocale = portal.getSiteDefaultLocale(groupId);
-
-		userLocale = user.getLocale();
+		notificationContext.setSiteDefaultLocale(
+			portal.getSiteDefaultLocale(groupId));
 
 		if (user.isGuestUser() &&
 			notificationContext.isUsePreferredLanguageForGuests()) {
 
-			userLocale = LocaleUtil.fromLanguageId(
-				notificationContext.getPreferredLanguageId());
+			notificationContext.setUserLocale(
+				LocaleUtil.fromLanguageId(
+					notificationContext.getPreferredLanguageId()));
 		}
-
-		notificationContext.setUserLocale(userLocale);
+		else {
+			notificationContext.setUserLocale(user.getLocale());
+		}
 
 		String body = _formatBody(
 			notificationTemplate.getBodyMap(), userGroup, notificationContext);
@@ -311,10 +312,22 @@ public class EmailNotificationType extends BaseNotificationType {
 					notificationRecipientSettings)
 			).build();
 
-		String validEmailAddresses = _getValidEmailAddresses(
-			user.getCompanyId(),
-			evaluatedNotificationRecipientSettings.get(
-				NotificationRecipientSettingConstants.NAME_TO));
+		for (String name :
+				new String[] {
+					NotificationRecipientSettingConstants.NAME_BCC,
+					NotificationRecipientSettingConstants.NAME_CC,
+					NotificationRecipientSettingConstants.NAME_TO
+				}) {
+
+			evaluatedNotificationRecipientSettings.put(
+				name,
+				_getValidEmailAddresses(
+					user.getCompanyId(),
+					evaluatedNotificationRecipientSettings.get(name)));
+		}
+
+		String validEmailAddresses = evaluatedNotificationRecipientSettings.get(
+			NotificationRecipientSettingConstants.NAME_TO);
 
 		if (Validator.isNull(validEmailAddresses) &&
 			(Objects.equals(
@@ -336,13 +349,7 @@ public class EmailNotificationType extends BaseNotificationType {
 
 			prepareNotificationContext(
 				user, body, notificationContext,
-				HashMapBuilder.putAll(
-					evaluatedNotificationRecipientSettings
-				).put(
-					NotificationRecipientSettingConstants.NAME_TO,
-					validEmailAddresses
-				).build(),
-				subject);
+				evaluatedNotificationRecipientSettings, subject);
 
 			sendNotification(
 				notificationQueueEntryLocalService.addNotificationQueueEntry(
@@ -360,15 +367,19 @@ public class EmailNotificationType extends BaseNotificationType {
 					CompanyThreadLocal.getCompanyId());
 			}
 
-			body = StringUtil.replace(
-				body, "[%EMAIL_RECIPIENT_ADDRESS%]",
-				emailAddressUser.getDisplayEmailAddress());
-			body = StringUtil.replace(
-				body, "[%EMAIL_RECIPIENT_NAME%]",
-				emailAddressUser.getFullName());
-
 			prepareNotificationContext(
-				emailAddressUser, body, notificationContext,
+				emailAddressUser,
+				StringUtil.replace(
+					body,
+					new String[] {
+						"[%EMAIL_RECIPIENT_ADDRESS%]",
+						"[%EMAIL_RECIPIENT_NAME%]"
+					},
+					new String[] {
+						emailAddressUser.getDisplayEmailAddress(),
+						emailAddressUser.getFullName()
+					}),
+				notificationContext,
 				HashMapBuilder.putAll(
 					evaluatedNotificationRecipientSettings
 				).put(
@@ -604,10 +615,12 @@ public class EmailNotificationType extends BaseNotificationType {
 
 		StringWriter stringWriter = new StringWriter();
 
-		String body = notificationTemplate.getBody(userLocale);
+		String body = notificationTemplate.getBody(
+			notificationContext.getUserLocale(), false);
 
 		if (Validator.isNull(body)) {
-			body = notificationTemplate.getBody(siteDefaultLocale);
+			body = notificationTemplate.getBody(
+				notificationContext.getSiteDefaultLocale());
 		}
 
 		Template template = TemplateManagerUtil.getTemplate(
@@ -626,7 +639,7 @@ public class EmailNotificationType extends BaseNotificationType {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
-		themeDisplay.setLocale(siteDefaultLocale);
+		themeDisplay.setLocale(notificationContext.getSiteDefaultLocale());
 
 		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
 			_infoItemServiceRegistry.getFirstInfoItemService(
@@ -699,7 +712,8 @@ public class EmailNotificationType extends BaseNotificationType {
 				Company company = _companyLocalService.getCompany(
 					group.getCompanyId());
 
-				template.put("locale", siteDefaultLocale);
+				template.put(
+					"locale", notificationContext.getSiteDefaultLocale());
 				template.put(
 					"portalURL", company.getPortalURL(group.getGroupId()));
 			}
@@ -714,7 +728,8 @@ public class EmailNotificationType extends BaseNotificationType {
 	}
 
 	private ServiceContext _getServiceContext(
-		Group group, HttpServletRequest httpServletRequest, long userId) {
+			Group group, HttpServletRequest httpServletRequest, long userId)
+		throws PortalException {
 
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
@@ -727,7 +742,7 @@ public class EmailNotificationType extends BaseNotificationType {
 
 		serviceContext.setCompanyId(group.getCompanyId());
 		serviceContext.setLanguageId(
-			_language.getLanguageId(siteDefaultLocale));
+			_language.getLanguageId(portal.getSiteDefaultLocale(group)));
 		serviceContext.setRequest(httpServletRequest);
 		serviceContext.setScopeGroupId(group.getGroupId());
 		serviceContext.setUserId(userId);
@@ -741,6 +756,8 @@ public class EmailNotificationType extends BaseNotificationType {
 		StringBundler sb = new StringBundler();
 
 		for (String emailAddress : StringUtil.split(emailAddresses)) {
+			emailAddress = emailAddress.trim();
+
 			EmailAddressValidator emailAddressValidator =
 				EmailAddressValidatorFactory.getInstance();
 
@@ -783,8 +800,6 @@ public class EmailNotificationType extends BaseNotificationType {
 				NotificationRecipientConstants.TYPE_EMAIL));
 
 		notificationContext.setCompanyId(companyId);
-		notificationContext.setSiteDefaultLocale(siteDefaultLocale);
-		notificationContext.setUserLocale(userLocale);
 
 		return emailProvider.provide(
 			notificationContext,

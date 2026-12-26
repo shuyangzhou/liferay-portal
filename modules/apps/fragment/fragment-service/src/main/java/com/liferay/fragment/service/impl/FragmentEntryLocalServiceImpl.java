@@ -817,9 +817,8 @@ public class FragmentEntryLocalServiceImpl
 
 		fragmentEntry = fragmentEntryPersistence.update(fragmentEntry);
 
-		if (previewFileEntryId == 0) {
-			_deletePreviewFileEntry(fragmentEntry, previousPreviewFileEntryId);
-		}
+		_deleteUnusedPreviewFileEntries(
+			fragmentEntry, previousPreviewFileEntryId);
 
 		return fragmentEntry;
 	}

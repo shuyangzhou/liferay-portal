@@ -129,7 +129,9 @@ public class ObjectActionLocalServiceImpl
 		_validateObjectActionExecutorKey(
 			objectActionExecutorKey, objectDefinition);
 		_validateObjectActionTriggerKey(
-			conditionExpression, objectActionTriggerKey, objectDefinition);
+			objectActionTriggerKey, objectDefinition);
+		_validateConditionExpression(
+			conditionExpression, objectActionTriggerKey);
 
 		User user = _userLocalService.getUser(userId);
 
@@ -467,6 +469,13 @@ public class ObjectActionLocalServiceImpl
 			return objectActionPersistence.update(objectAction);
 		}
 
+		if (objectDefinition.isApproved()) {
+			objectActionTriggerKey = objectAction.getObjectActionTriggerKey();
+
+			_validateConditionExpression(
+				conditionExpression, objectActionTriggerKey);
+		}
+
 		_validateExternalReferenceCode(
 			externalReferenceCode, objectAction.getObjectActionId(),
 			objectAction.getCompanyId(), objectAction.getObjectDefinitionId());
@@ -510,7 +519,9 @@ public class ObjectActionLocalServiceImpl
 		_validateName(
 			objectActionId, objectDefinition.getObjectDefinitionId(), name);
 		_validateObjectActionTriggerKey(
-			conditionExpression, objectActionTriggerKey, objectDefinition);
+			objectActionTriggerKey, objectDefinition);
+		_validateConditionExpression(
+			conditionExpression, objectActionTriggerKey);
 
 		objectAction.setLabelMap(
 			_populateLabelMap(
@@ -561,6 +572,15 @@ public class ObjectActionLocalServiceImpl
 		}
 
 		return descriptionMap;
+	}
+
+	private boolean _isDefaultObjectActionTriggerKey(
+		String objectActionTriggerKey) {
+
+		return ListUtil.exists(
+			ObjectActionTriggerUtil.getDefaultObjectActionTriggers(),
+			objectActionTrigger -> StringUtil.equals(
+				objectActionTrigger.getKey(), objectActionTriggerKey));
 	}
 
 	private boolean _isUsePreferredLanguageForGuestsSupported(
@@ -644,6 +664,41 @@ public class ObjectActionLocalServiceImpl
 				"Object action trigger is " +
 					ObjectActionTriggerConstants.KEY_ON_AFTER_ROOT_UPDATE +
 						" but object definition is not a root node");
+		}
+	}
+
+	private void _validateConditionExpression(
+			String conditionExpression, String objectActionTriggerKey)
+		throws PortalException {
+
+		if (Validator.isNull(conditionExpression) ||
+			StringUtil.equals(
+				objectActionTriggerKey, DestinationNames.CMP_COMMENT_ADDED) ||
+			StringUtil.equals(
+				objectActionTriggerKey,
+				DestinationNames.COMMERCE_ORDER_STATUS) ||
+			StringUtil.equals(
+				objectActionTriggerKey,
+				DestinationNames.COMMERCE_PAYMENT_STATUS) ||
+			StringUtil.equals(
+				objectActionTriggerKey,
+				DestinationNames.COMMERCE_SHIPMENT_STATUS)) {
+
+			return;
+		}
+
+		if (StringUtil.equals(
+				objectActionTriggerKey,
+				ObjectActionTriggerConstants.KEY_STANDALONE)) {
+
+			throw new ObjectActionTriggerKeyException(
+				"The object action trigger key " +
+					ObjectActionTriggerConstants.KEY_STANDALONE +
+						" cannot have a condition expression");
+		}
+
+		if (!_isDefaultObjectActionTriggerKey(objectActionTriggerKey)) {
+			throw new ObjectActionConditionExpressionException();
 		}
 	}
 
@@ -757,8 +812,7 @@ public class ObjectActionLocalServiceImpl
 	}
 
 	private void _validateObjectActionTriggerKey(
-			String conditionExpression, String objectActionTriggerKey,
-			ObjectDefinition objectDefinition)
+			String objectActionTriggerKey, ObjectDefinition objectDefinition)
 		throws PortalException {
 
 		if (StringUtil.equals(
@@ -775,52 +829,19 @@ public class ObjectActionLocalServiceImpl
 
 		if (StringUtil.equals(
 				objectActionTriggerKey,
-				ObjectActionTriggerConstants.KEY_STANDALONE)) {
+				ObjectActionTriggerConstants.KEY_STANDALONE) &&
+			objectDefinition.isUnmodifiableSystemObject()) {
 
-			if (objectDefinition.isUnmodifiableSystemObject()) {
-				throw new ObjectActionTriggerKeyException(
-					StringBundler.concat(
-						"The object action trigger key ",
-						ObjectActionTriggerConstants.KEY_STANDALONE,
-						" cannot be used by a system object definition"));
-			}
-			else if (Validator.isNotNull(conditionExpression)) {
-				throw new ObjectActionTriggerKeyException(
-					StringBundler.concat(
-						"The object action trigger key ",
-						ObjectActionTriggerConstants.KEY_STANDALONE,
-						" cannot have a condition expression"));
-			}
+			throw new ObjectActionTriggerKeyException(
+				"The object action trigger key " +
+					ObjectActionTriggerConstants.KEY_STANDALONE +
+						" cannot be used by a system object definition");
 		}
 
-		if (!ListUtil.exists(
-				ObjectActionTriggerUtil.getDefaultObjectActionTriggers(),
-				objectActionTrigger -> StringUtil.equals(
-					objectActionTrigger.getKey(), objectActionTriggerKey))) {
+		if (!_isDefaultObjectActionTriggerKey(objectActionTriggerKey) &&
+			(_messageBus.getDestination(objectActionTriggerKey) == null)) {
 
-			if (_messageBus.getDestination(objectActionTriggerKey) == null) {
-				throw new ObjectActionTriggerKeyException();
-			}
-
-			if (StringUtil.equals(
-					objectActionTriggerKey,
-					DestinationNames.CMP_COMMENT_ADDED) ||
-				StringUtil.equals(
-					objectActionTriggerKey,
-					DestinationNames.COMMERCE_ORDER_STATUS) ||
-				StringUtil.equals(
-					objectActionTriggerKey,
-					DestinationNames.COMMERCE_PAYMENT_STATUS) ||
-				StringUtil.equals(
-					objectActionTriggerKey,
-					DestinationNames.COMMERCE_SHIPMENT_STATUS)) {
-
-				return;
-			}
-
-			if (Validator.isNotNull(conditionExpression)) {
-				throw new ObjectActionConditionExpressionException();
-			}
+			throw new ObjectActionTriggerKeyException();
 		}
 	}
 

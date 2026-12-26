@@ -199,7 +199,7 @@ public class AuthPipeline {
 
 		List<AuthFailure> authFailures = _authFailures.getService(key);
 
-		if (authFailures.isEmpty()) {
+		if (ListUtil.isEmpty(authFailures)) {
 			return;
 		}
 

@@ -5,10 +5,10 @@
 
 package com.liferay.segments.asah.connector.internal.client.data.binding;
 
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.segments.asah.connector.internal.client.model.Experiment;
 import com.liferay.segments.asah.connector.internal.client.model.Metric;
-import com.liferay.segments.asah.connector.internal.util.comparator.MetricProcessedDateComparator;
 
 import java.io.IOException;
 
@@ -55,7 +55,9 @@ public class ExperimentJSONObjectMapperTest {
 		Assert.assertEquals(metrics.toString(), 4, metrics.size());
 
 		Metric metric = Collections.max(
-			metrics, MetricProcessedDateComparator.getInstance(true));
+			metrics,
+			(metric1, metric2) -> DateUtil.compareTo(
+				metric1.getProcessedDate(), metric2.getProcessedDate()));
 
 		Assert.assertEquals("61", metric.getId());
 		Assert.assertEquals(Integer.valueOf(4), metric.getElapsedDays());

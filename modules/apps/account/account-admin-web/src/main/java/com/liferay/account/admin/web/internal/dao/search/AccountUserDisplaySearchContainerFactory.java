@@ -23,11 +23,11 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
-import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portlet.usersadmin.util.UsersAdminUtil;
 
@@ -86,10 +86,13 @@ public class AccountUserDisplaySearchContainerFactory {
 			new long[] {accountEntryId}, emptyResultsMessage,
 			liferayPortletRequest, liferayPortletResponse);
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)liferayPortletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		if (!AccountEntryPermission.contains(
-				PermissionCheckerFactoryUtil.create(
-					PortalUtil.getUser(liferayPortletRequest)),
-				accountEntryId, AccountActionKeys.UNASSIGN_USERS)) {
+				themeDisplay.getPermissionChecker(), accountEntryId,
+				AccountActionKeys.UNASSIGN_USERS)) {
 
 			searchContainer.setRowChecker(null);
 		}

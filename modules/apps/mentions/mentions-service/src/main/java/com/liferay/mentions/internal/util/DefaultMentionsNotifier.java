@@ -299,6 +299,39 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 		return mentionedUserGroupIds;
 	}
 
+	private String _getMentionedUserScreenName(
+			String screenName,
+			SocialInteractionsConfiguration socialInteractionsConfiguration,
+			User user)
+		throws PortalException {
+
+		List<User> users = _mentionsUserFinder.getUsers(
+			user.getCompanyId(), user.getUserId(), screenName,
+			socialInteractionsConfiguration);
+
+		for (User curUser : users) {
+			if (screenName.equals(curUser.getScreenName())) {
+				return screenName;
+			}
+		}
+
+		int length = screenName.length();
+
+		while ((length > 0) &&
+			   !Character.isLetterOrDigit(screenName.charAt(length - 1))) {
+
+			length--;
+		}
+
+		if ((length == 0) || (length == screenName.length())) {
+			return null;
+		}
+
+		return _getMentionedUserScreenName(
+			screenName.substring(0, length), socialInteractionsConfiguration,
+			user);
+	}
+
 	private Set<String> _getMentionedUsersScreenNames(
 			long userId, String content)
 		throws PortalException {
@@ -332,20 +365,15 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 
 		content = matcher.replaceAll(StringPool.BLANK);
 
-		for (String mentionedUserScreenName :
-				MentionsMatcherUtil.match(content)) {
+		for (String screenName : MentionsMatcherUtil.match(content)) {
+			String mentionedUserScreenName = _getMentionedUserScreenName(
+				screenName, socialInteractionsConfiguration, user);
 
-			List<User> users = _mentionsUserFinder.getUsers(
-				user.getCompanyId(), userId, mentionedUserScreenName,
-				socialInteractionsConfiguration);
-
-			for (User curUser : users) {
-				if (mentionedUserScreenName.equals(curUser.getScreenName())) {
-					mentionedUsersScreenNames.add(mentionedUserScreenName);
-
-					break;
-				}
+			if (mentionedUserScreenName == null) {
+				continue;
 			}
+
+			mentionedUsersScreenNames.add(mentionedUserScreenName);
 		}
 
 		return mentionedUsersScreenNames;

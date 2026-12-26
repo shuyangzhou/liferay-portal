@@ -5,12 +5,9 @@
 
 package com.liferay.segments.asah.connector.internal.client.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Marcellus Tavares
@@ -25,18 +22,6 @@ public final class ExperimentSettings {
 	@JsonProperty("dxpVariantsSettings")
 	public List<DXPVariantSettings> getDXPVariantsSettings() {
 		return _dxpVariantsSettings;
-	}
-
-	@JsonIgnore
-	public Map<String, DXPVariantSettings> getDXPVariantsSettingsMap() {
-		Map<String, DXPVariantSettings> dxpVariantSettingsMap = new HashMap<>();
-
-		for (DXPVariantSettings dxpVariantSettings : _dxpVariantsSettings) {
-			dxpVariantSettingsMap.put(
-				dxpVariantSettings.getDXPVariantId(), dxpVariantSettings);
-		}
-
-		return dxpVariantSettingsMap;
 	}
 
 	public void setConfidenceLevel(Double confidenceLevel) {

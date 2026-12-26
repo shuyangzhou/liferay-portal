@@ -61,41 +61,34 @@ public class EditAccountEntryAddressMVCActionCommand
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 		try {
-			Address accountEntryAddress = null;
-
 			if (cmd.equals(Constants.ADD)) {
-				accountEntryAddress = _addAccountEntryAddress(actionRequest);
+				Address accountEntryAddress = _addAccountEntryAddress(
+					actionRequest);
+
+				String defaultType = ParamUtil.getString(
+					actionRequest, "defaultType");
+
+				if (Objects.equals(defaultType, "billing") ||
+					Objects.equals(defaultType, "shipping")) {
+
+					AccountEntry accountEntry =
+						_accountEntryService.getAccountEntry(
+							ParamUtil.getLong(actionRequest, "accountEntryId"));
+
+					if (Objects.equals(defaultType, "billing")) {
+						accountEntry.setDefaultBillingAddressId(
+							accountEntryAddress.getAddressId());
+					}
+					else {
+						accountEntry.setDefaultShippingAddressId(
+							accountEntryAddress.getAddressId());
+					}
+
+					_accountEntryService.updateAccountEntry(accountEntry);
+				}
 			}
 			else if (cmd.equals(Constants.UPDATE)) {
 				_updateAccountEntryAddress(actionRequest);
-			}
-
-			String defaultType = ParamUtil.getString(
-				actionRequest, "defaultType");
-
-			if (Objects.equals(defaultType, "billing") ||
-				Objects.equals(defaultType, "shipping")) {
-
-				long accountEntryId = ParamUtil.getLong(
-					actionRequest, "accountEntryId");
-
-				AccountEntry accountEntry =
-					_accountEntryService.getAccountEntry(accountEntryId);
-
-				long addressId = 0;
-
-				if (accountEntryAddress != null) {
-					addressId = accountEntryAddress.getAddressId();
-				}
-
-				if (Objects.equals(defaultType, "billing")) {
-					accountEntry.setDefaultBillingAddressId(addressId);
-				}
-				else if (Objects.equals(defaultType, "shipping")) {
-					accountEntry.setDefaultShippingAddressId(addressId);
-				}
-
-				_accountEntryService.updateAccountEntry(accountEntry);
 			}
 
 			String redirect = ParamUtil.getString(actionRequest, "redirect");

@@ -5,12 +5,9 @@
 
 package com.liferay.dynamic.data.mapping.internal.search.spi.model.query.contributor;
 
-import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
-import com.liferay.portal.kernel.search.filter.TermsFilter;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
@@ -46,34 +43,6 @@ public class DDMStructureLayoutModelPreFilterContributor
 
 		addWorkflowStatusFilter(
 			booleanFilter, modelSearchSettings, searchContext);
-	}
-
-	protected void addRequiredTerm(
-		BooleanFilter booleanFilter, SearchContext searchContext,
-		String fieldName) {
-
-		Serializable fieldValue = searchContext.getAttribute(fieldName);
-
-		if (Validator.isNotNull(fieldValue)) {
-			booleanFilter.addRequiredTerm(
-				fieldName, String.valueOf(fieldValue));
-		}
-	}
-
-	protected void addRequiredTerms(
-		BooleanFilter booleanFilter, SearchContext searchContext,
-		String fieldName, String contextFieldName) {
-
-		long[] longValues = GetterUtil.getLongValues(
-			searchContext.getAttribute(contextFieldName), null);
-
-		if (ArrayUtil.isNotEmpty(longValues)) {
-			TermsFilter termsFilter = new TermsFilter(fieldName);
-
-			termsFilter.addValues(ArrayUtil.toStringArray(longValues));
-
-			booleanFilter.add(termsFilter, BooleanClauseOccur.MUST);
-		}
 	}
 
 	protected void addWorkflowStatusFilter(

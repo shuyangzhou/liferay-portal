@@ -98,10 +98,14 @@ public class DDMFormValuesExportImportContentProcessor
 
 		ddmFormValuesTransformer.addTransformer(
 			new FileEntryImportDDMFormFieldValueTransformer(
-				portletDataContext, stagedModel));
-		ddmFormValuesTransformer.addTransformer(
-			new JournalArticleImportDDMFormFieldValueTransformer(
-				portletDataContext, stagedModel));
+				portletDataContext));
+
+		if (!(stagedModel instanceof JournalArticle)) {
+			ddmFormValuesTransformer.addTransformer(
+				new JournalArticleImportDDMFormFieldValueTransformer(
+					portletDataContext));
+		}
+
 		ddmFormValuesTransformer.addTransformer(
 			new LayoutImportDDMFormFieldValueTransformer(portletDataContext));
 
@@ -394,10 +398,9 @@ public class DDMFormValuesExportImportContentProcessor
 		implements DDMFormFieldValueTransformer {
 
 		public FileEntryImportDDMFormFieldValueTransformer(
-			PortletDataContext portletDataContext, StagedModel stagedModel) {
+			PortletDataContext portletDataContext) {
 
 			_portletDataContext = portletDataContext;
-			_stagedModel = stagedModel;
 		}
 
 		@Override
@@ -498,7 +501,6 @@ public class DDMFormValuesExportImportContentProcessor
 		}
 
 		private final PortletDataContext _portletDataContext;
-		private final StagedModel _stagedModel;
 
 	}
 
@@ -604,10 +606,9 @@ public class DDMFormValuesExportImportContentProcessor
 		implements DDMFormFieldValueTransformer {
 
 		public JournalArticleImportDDMFormFieldValueTransformer(
-			PortletDataContext portletDataContext, StagedModel stagedModel) {
+			PortletDataContext portletDataContext) {
 
 			_portletDataContext = portletDataContext;
-			_stagedModel = stagedModel;
 		}
 
 		@Override
@@ -691,7 +692,6 @@ public class DDMFormValuesExportImportContentProcessor
 		}
 
 		private final PortletDataContext _portletDataContext;
-		private final StagedModel _stagedModel;
 
 	}
 

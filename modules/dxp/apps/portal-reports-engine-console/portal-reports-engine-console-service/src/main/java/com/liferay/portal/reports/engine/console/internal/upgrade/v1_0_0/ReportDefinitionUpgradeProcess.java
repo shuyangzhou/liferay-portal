@@ -5,7 +5,7 @@
 
 package com.liferay.portal.reports.engine.console.internal.upgrade.v1_0_0;
 
-import com.liferay.petra.string.StringPool;
+import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -84,19 +84,21 @@ public class ReportDefinitionUpgradeProcess extends UpgradeProcess {
 		String[] keyValuePairs = StringUtil.split(reportParameters);
 
 		for (String keyValuePair : keyValuePairs) {
-			if (Validator.isNull(keyValuePair) ||
-				!keyValuePair.contains(StringPool.EQUAL)) {
+			int index = keyValuePair.indexOf(CharPool.EQUAL);
 
+			if (index == -1) {
 				continue;
 			}
 
+			int lastIndex = keyValuePair.lastIndexOf(CharPool.EQUAL);
+
 			reportParametersJSONArray.put(
 				JSONUtil.put(
-					"key", keyValuePair.split(StringPool.EQUAL)[0]
+					"key", keyValuePair.substring(0, index)
 				).put(
-					"type", keyValuePair.split(StringPool.EQUAL)[2]
+					"type", keyValuePair.substring(lastIndex + 1)
 				).put(
-					"value", keyValuePair.split(StringPool.EQUAL)[1]
+					"value", keyValuePair.substring(index + 1, lastIndex)
 				));
 		}
 

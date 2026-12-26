@@ -478,9 +478,12 @@ public class ObjectFieldInfoFieldConverter {
 			return maximumFileSizeForGuestUsers;
 		}
 
-		long maximumFileSize = GetterUtil.getLong(maximumFileSizeValue);
+		long maximumFileSize = (long)Math.ceil(
+			GetterUtil.getDouble(maximumFileSizeValue));
 
-		if ((maximumFileSizeForGuestUsers < maximumFileSize) &&
+		if ((maximumFileSizeForGuestUsers > 0) &&
+			((maximumFileSize == 0) ||
+			 (maximumFileSizeForGuestUsers < maximumFileSize)) &&
 			_isGuestUser()) {
 
 			maximumFileSize = maximumFileSizeForGuestUsers;

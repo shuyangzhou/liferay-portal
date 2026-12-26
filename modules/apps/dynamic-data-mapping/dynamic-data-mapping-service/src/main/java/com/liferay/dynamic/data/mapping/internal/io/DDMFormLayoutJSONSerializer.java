@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -134,21 +133,12 @@ public class DDMFormLayoutJSONSerializer implements DDMFormLayoutSerializer {
 	private void _addDescription(
 		JSONObject pageJSONObject, LocalizedValue description) {
 
-		Map<Locale, String> values = description.getValues();
-
-		if (values.isEmpty()) {
+		if (MapUtil.isEmpty(description.getValues())) {
 			return;
 		}
 
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
-
-		for (Locale availableLocale : description.getAvailableLocales()) {
-			jsonObject.put(
-				LocaleUtil.toLanguageId(availableLocale),
-				description.getString(availableLocale));
-		}
-
-		pageJSONObject.put("description", jsonObject);
+		pageJSONObject.put(
+			"description", LocalizedValueUtil.toJSONObject(description));
 	}
 
 	private void _addFieldNames(

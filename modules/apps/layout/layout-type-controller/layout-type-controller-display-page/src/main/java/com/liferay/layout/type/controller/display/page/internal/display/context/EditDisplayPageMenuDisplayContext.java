@@ -10,7 +10,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuil
 import com.liferay.info.display.url.provider.InfoEditURLProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
 import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
-import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
@@ -45,13 +44,19 @@ public class EditDisplayPageMenuDisplayContext {
 	}
 
 	public List<DropdownItem> getDropdownItems() {
-		UnsafeConsumer<DropdownItem, Exception>
-			editURLDropdownItemUnsafeConsumer =
-				_getEditURLDropdownItemUnsafeConsumer(_infoEditURLProvider);
-
 		return DropdownItemListBuilder.add(
-			() -> editURLDropdownItemUnsafeConsumer != null,
-			editURLDropdownItemUnsafeConsumer
+			() -> _infoEditURLProvider != null,
+			dropdownItem -> {
+				dropdownItem.setHref(
+					_infoEditURLProvider.getURL(
+						_layoutDisplayPageObjectProvider.getDisplayObject(),
+						_httpServletRequest));
+				dropdownItem.setLabel(
+					LanguageUtil.format(
+						_httpServletRequest, "edit-x",
+						_layoutDisplayPageObjectProvider.getTitle(
+							_themeDisplay.getLocale())));
+			}
 		).add(
 			() -> LayoutPermissionUtil.contains(
 				_themeDisplay.getPermissionChecker(), _themeDisplay.getLayout(),
@@ -75,29 +80,6 @@ public class EditDisplayPageMenuDisplayContext {
 						"edit-display-page-template"));
 			}
 		).build();
-	}
-
-	private UnsafeConsumer<DropdownItem, Exception>
-		_getEditURLDropdownItemUnsafeConsumer(
-			InfoEditURLProvider<Object> infoEditURLProvider) {
-
-		if (infoEditURLProvider == null) {
-			return null;
-		}
-
-		return dropdownItem -> {
-			String editURL = _infoEditURLProvider.getURL(
-				_layoutDisplayPageObjectProvider.getDisplayObject(),
-				_httpServletRequest);
-
-			dropdownItem.setHref(editURL);
-
-			dropdownItem.setLabel(
-				LanguageUtil.format(
-					_httpServletRequest, "edit-x",
-					_layoutDisplayPageObjectProvider.getTitle(
-						_themeDisplay.getLocale())));
-		};
 	}
 
 	private final HttpServletRequest _httpServletRequest;

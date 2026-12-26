@@ -279,14 +279,14 @@ public class OAuthClientPRLocalMetadataLocalServiceImpl
 
 			if (Validator.isNotNull(uri.getRawQuery())) {
 				return StringBundler.concat(
-					uri.getScheme(), "://", uri.getAuthority(),
-					"/.well-known/oauth-protected-resource", uri.getPath(),
+					uri.getScheme(), "://", uri.getRawAuthority(),
+					"/.well-known/oauth-protected-resource", uri.getRawPath(),
 					StringPool.QUESTION, uri.getRawQuery());
 			}
 
 			return StringBundler.concat(
-				uri.getScheme(), "://", uri.getAuthority(),
-				"/.well-known/oauth-protected-resource", uri.getPath());
+				uri.getScheme(), "://", uri.getRawAuthority(),
+				"/.well-known/oauth-protected-resource", uri.getRawPath());
 		}
 		catch (Exception exception) {
 			throw new OAuthClientPRLocalMetadataLocalWellKnownURIException(

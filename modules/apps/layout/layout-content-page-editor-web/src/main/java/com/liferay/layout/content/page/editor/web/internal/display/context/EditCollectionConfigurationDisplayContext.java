@@ -100,6 +100,12 @@ public class EditCollectionConfigurationDisplayContext {
 				"classNameId", getClassNameId()
 			).setParameter(
 				"classPK", getClassPK()
+			).setParameter(
+				"externalReferenceCode",
+				ParamUtil.getString(
+					_httpServletRequest, "externalReferenceCode")
+			).setParameter(
+				"segmentsExperienceId", getSegmentsExperienceId()
 			).setResourceID(
 				"/layout_content_page_editor/get_collection_item_count"
 			).buildString()

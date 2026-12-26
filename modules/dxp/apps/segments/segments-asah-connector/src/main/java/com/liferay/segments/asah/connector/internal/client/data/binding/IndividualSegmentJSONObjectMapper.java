@@ -16,11 +16,6 @@ import java.io.IOException;
  */
 public class IndividualSegmentJSONObjectMapper {
 
-	public IndividualSegment map(String json) throws IOException {
-		return AsahFaroBackendJSONObjectMapper.map(
-			json, IndividualSegment.class);
-	}
-
 	public Results<IndividualSegment> mapToResults(String json)
 		throws IOException {
 

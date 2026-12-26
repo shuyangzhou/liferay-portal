@@ -8,6 +8,7 @@ package com.liferay.object.internal.field.business.type;
 import com.liferay.document.library.kernel.util.DLValidatorUtil;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
+import com.liferay.dynamic.data.mapping.util.NumberUtil;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.exception.ObjectFieldSettingNameException;
@@ -37,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Reference;
 
@@ -197,6 +199,33 @@ public abstract class BaseObjectFieldBusinessType
 		if (!notAllowedObjectFieldSettingNames.isEmpty()) {
 			throw new ObjectFieldSettingNameException.NotAllowedNames(
 				objectFieldName, notAllowedObjectFieldSettingNames);
+		}
+	}
+
+	protected void validateNumberDefaultValue(
+			Function<String, Number> function, ObjectField objectField,
+			Map<String, String> objectFieldSettingsValuesMap)
+		throws PortalException {
+
+		String defaultValue = objectFieldSettingsValuesMap.get(
+			ObjectFieldSettingConstants.NAME_DEFAULT_VALUE);
+
+		int index = NumberUtil.getDecimalSeparatorIndex(defaultValue);
+		String value = defaultValue;
+
+		if (index != -1) {
+			value = StringUtil.replace(
+				defaultValue, defaultValue.charAt(index), CharPool.PERIOD);
+		}
+
+		try {
+			function.apply(value);
+		}
+		catch (NumberFormatException numberFormatException) {
+			throw new ObjectFieldSettingValueException.InvalidValue(
+				objectField.getName(),
+				ObjectFieldSettingConstants.NAME_DEFAULT_VALUE, defaultValue,
+				numberFormatException);
 		}
 	}
 

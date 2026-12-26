@@ -51,7 +51,6 @@ import com.liferay.portal.reports.engine.console.exception.EntryEmailDeliveryExc
 import com.liferay.portal.reports.engine.console.exception.EntryEmailNotificationsException;
 import com.liferay.portal.reports.engine.console.exception.NoSuchEntryException;
 import com.liferay.portal.reports.engine.console.internal.constants.ReportsEngineDestinationNames;
-import com.liferay.portal.reports.engine.console.internal.util.ReportsEngineConsoleSubscriptionSender;
 import com.liferay.portal.reports.engine.console.internal.util.SourceDriverPasswordUtil;
 import com.liferay.portal.reports.engine.console.model.Definition;
 import com.liferay.portal.reports.engine.console.model.Entry;
@@ -480,8 +479,7 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 				reportsGroupServiceEmailConfiguration.emailDeliverySubject());
 		}
 
-		SubscriptionSender subscriptionSender =
-			new ReportsEngineConsoleSubscriptionSender();
+		SubscriptionSender subscriptionSender = new SubscriptionSender();
 
 		String reportName = StringUtil.extractLast(
 			fileName, StringPool.FORWARD_SLASH);
@@ -506,6 +504,7 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 		subscriptionSender.setPortletId(portletId);
 
 		subscriptionSender.setScopeGroupId(entry.getGroupId());
+		subscriptionSender.setSendToCurrentUser(true);
 
 		ServiceContext serviceContext = new ServiceContext();
 

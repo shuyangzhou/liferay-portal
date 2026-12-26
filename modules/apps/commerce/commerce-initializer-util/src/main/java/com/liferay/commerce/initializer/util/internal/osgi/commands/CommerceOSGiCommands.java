@@ -8,7 +8,6 @@ package com.liferay.commerce.initializer.util.internal.osgi.commands;
 import com.liferay.commerce.initializer.util.CommerceOrderGenerator;
 import com.liferay.commerce.initializer.util.CommerceShipmentGenerator;
 import com.liferay.osgi.util.osgi.commands.OSGiCommands;
-import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.RoleConstants;
@@ -17,7 +16,6 @@ import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -55,11 +53,8 @@ public class CommerceOSGiCommands implements OSGiCommands {
 	public void initializeSite(long groupId, String key) throws Exception {
 		Group group = _groupLocalService.getGroup(groupId);
 
-		Company company = _companyLocalService.getCompanyById(
-			group.getCompanyId());
-
 		Role role = _roleLocalService.fetchRole(
-			company.getCompanyId(), RoleConstants.ADMINISTRATOR);
+			group.getCompanyId(), RoleConstants.ADMINISTRATOR);
 
 		List<User> roleUsers = _userLocalService.getRoleUsers(role.getRoleId());
 
@@ -83,9 +78,6 @@ public class CommerceOSGiCommands implements OSGiCommands {
 
 	@Reference
 	private CommerceShipmentGenerator _commerceShipmentGenerator;
-
-	@Reference
-	private CompanyLocalService _companyLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
