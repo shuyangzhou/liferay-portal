@@ -108,29 +108,15 @@ public class ReactRendererUtil {
 		contentSB.append(placeholderId);
 		contentSB.append("');\n");
 
+		ScriptData scriptData = _getScriptData(
+			componentDescriptor, httpServletRequest);
+
+		scriptData.append(
+			portal.getPortletId(httpServletRequest),
+			new JSFragment(amdRequires, contentSB.toString(), esImports));
+
 		if (componentDescriptor.isPositionInLine()) {
-			ScriptData scriptData = new ScriptData();
-
-			scriptData.append(
-				portal.getPortletId(httpServletRequest),
-				new JSFragment(amdRequires, contentSB.toString(), esImports));
-
 			scriptData.writeTo(writer);
-		}
-		else {
-			ScriptData scriptData = (ScriptData)httpServletRequest.getAttribute(
-				WebKeys.AUI_SCRIPT_DATA);
-
-			if (scriptData == null) {
-				scriptData = new ScriptData();
-
-				httpServletRequest.setAttribute(
-					WebKeys.AUI_SCRIPT_DATA, scriptData);
-			}
-
-			scriptData.append(
-				portal.getPortletId(httpServletRequest),
-				new JSFragment(amdRequires, contentSB.toString(), esImports));
 		}
 	}
 
@@ -185,32 +171,37 @@ public class ReactRendererUtil {
 		javaScriptSB.append(placeholderId);
 		javaScriptSB.append("');");
 
+		ScriptData scriptData = _getScriptData(
+			componentDescriptor, httpServletRequest);
+
+		scriptData.append(
+			portal.getPortletId(httpServletRequest), javaScriptSB.toString(),
+			dependenciesSB.toString(), ScriptData.ModulesType.ES6);
+
 		if (componentDescriptor.isPositionInLine()) {
-			ScriptData scriptData = new ScriptData();
-
-			scriptData.append(
-				portal.getPortletId(httpServletRequest),
-				javaScriptSB.toString(), dependenciesSB.toString(),
-				ScriptData.ModulesType.ES6);
-
 			scriptData.writeTo(writer);
 		}
-		else {
-			ScriptData scriptData = (ScriptData)httpServletRequest.getAttribute(
-				WebKeys.AUI_SCRIPT_DATA);
+	}
 
-			if (scriptData == null) {
-				scriptData = new ScriptData();
+	private static ScriptData _getScriptData(
+		ComponentDescriptor componentDescriptor,
+		HttpServletRequest httpServletRequest) {
 
-				httpServletRequest.setAttribute(
-					WebKeys.AUI_SCRIPT_DATA, scriptData);
-			}
-
-			scriptData.append(
-				portal.getPortletId(httpServletRequest),
-				javaScriptSB.toString(), dependenciesSB.toString(),
-				ScriptData.ModulesType.ES6);
+		if (componentDescriptor.isPositionInLine()) {
+			return new ScriptData();
 		}
+
+		ScriptData scriptData = (ScriptData)httpServletRequest.getAttribute(
+			WebKeys.AUI_SCRIPT_DATA);
+
+		if (scriptData == null) {
+			scriptData = new ScriptData();
+
+			httpServletRequest.setAttribute(
+				WebKeys.AUI_SCRIPT_DATA, scriptData);
+		}
+
+		return scriptData;
 	}
 
 }

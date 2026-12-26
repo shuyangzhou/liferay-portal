@@ -51,10 +51,6 @@ public class LiferayMethodExceptionEventHandler
 
 		Class<?>[] interfaceClasses = clazz.getInterfaces();
 
-		if (interfaceClasses == null) {
-			return "className=" + clazz.getName();
-		}
-
 		List<String> proxyInterfaceClassNames = new ArrayList<>();
 
 		for (Class<?> interfaceClass : interfaceClasses) {

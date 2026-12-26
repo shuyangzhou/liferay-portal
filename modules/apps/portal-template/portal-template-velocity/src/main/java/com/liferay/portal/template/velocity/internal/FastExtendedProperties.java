@@ -59,7 +59,7 @@ public class FastExtendedProperties extends ExtendedProperties {
 
 	@Override
 	public boolean contains(Object value) {
-		return _map.containsKey(value);
+		return _map.containsValue(value);
 	}
 
 	@Override

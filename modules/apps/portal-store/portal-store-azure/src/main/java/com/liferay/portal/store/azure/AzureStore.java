@@ -132,8 +132,8 @@ public class AzureStore implements Store {
 		throws PortalException {
 
 		if (Validator.isNull(versionLabel)) {
-			versionLabel = _getFirstFileVersion(
-				companyId, repositoryId, fileName);
+			versionLabel = _getLatestFileVersion(
+				companyId, fileName, repositoryId);
 		}
 
 		BlobClient blobClient = _blobContainerClient.getBlobClient(
@@ -175,8 +175,8 @@ public class AzureStore implements Store {
 		throws PortalException {
 
 		if (Validator.isNull(versionLabel)) {
-			versionLabel = _getFirstFileVersion(
-				companyId, repositoryId, fileName);
+			versionLabel = _getLatestFileVersion(
+				companyId, fileName, repositoryId);
 		}
 
 		BlobClient blobClient = _blobContainerClient.getBlobClient(
@@ -456,8 +456,8 @@ public class AzureStore implements Store {
 			0, fileNameAndVersionLabel.lastIndexOf(StringPool.SLASH));
 	}
 
-	private String _getFirstFileVersion(
-			long companyId, long repositoryId, String fileName)
+	private String _getLatestFileVersion(
+			long companyId, String fileName, long repositoryId)
 		throws NoSuchFileException {
 
 		String[] fileVersions = getFileVersions(
@@ -467,7 +467,7 @@ public class AzureStore implements Store {
 			throw new NoSuchFileException(companyId, repositoryId, fileName);
 		}
 
-		return fileVersions[0];
+		return fileVersions[fileVersions.length - 1];
 	}
 
 	private String _getPrefix(

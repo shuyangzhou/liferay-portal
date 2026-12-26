@@ -45,7 +45,6 @@ public class VelocityTemplate extends BaseTemplate {
 
 		_velocityEngine = velocityEngine;
 		_templateResourceCache = templateResourceCache;
-		_restricted = restricted;
 
 		_velocityContext = new VelocityContext(super.context) {
 
@@ -137,7 +136,7 @@ public class VelocityTemplate extends BaseTemplate {
 
 		try (SafeCloseable safeCloseable =
 				RestrictedTemplateThreadLocal.setRestrictedWithSafeCloseable(
-					_restricted ||
+					isRestricted() ||
 					RestrictedTemplateThreadLocal.isRestricted())) {
 
 			Template template = _velocityEngine.getTemplate(
@@ -152,7 +151,6 @@ public class VelocityTemplate extends BaseTemplate {
 		}
 	}
 
-	private final boolean _restricted;
 	private final TemplateResourceCache _templateResourceCache;
 	private final VelocityContext _velocityContext;
 	private final VelocityEngine _velocityEngine;
