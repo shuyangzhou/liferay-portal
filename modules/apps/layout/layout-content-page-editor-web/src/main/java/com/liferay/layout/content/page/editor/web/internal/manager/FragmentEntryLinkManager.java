@@ -69,7 +69,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 
 import org.osgi.framework.BundleContext;
@@ -126,10 +125,8 @@ public class FragmentEntryLinkManager {
 			return fragmentEntry;
 		}
 
-		Map<String, FragmentEntry> fragmentEntries =
-			_fragmentCollectionContributorRegistry.getFragmentEntries(locale);
-
-		return fragmentEntries.get(fragmentEntryKey);
+		return _fragmentCollectionContributorRegistry.getFragmentEntry(
+			fragmentEntryKey, locale);
 	}
 
 	public Set<String> getFragmentEntryLinkFieldTypes(

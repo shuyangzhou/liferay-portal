@@ -33,9 +33,6 @@ public class SearchContainerRowParameterTag<R> extends TagSupport {
 		if (_name.equals("className")) {
 			resultRow.setClassName((String)_value);
 		}
-		else if (_name.equals("classHoverName")) {
-			resultRow.setClassHoverName((String)_value);
-		}
 		else if (_name.equals("restricted")) {
 			resultRow.setRestricted(GetterUtil.getBoolean((String)_value));
 		}

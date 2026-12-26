@@ -163,7 +163,7 @@ public class EditFragmentEntryDisplayContext {
 		if (fragmentEntry == null) {
 			fragmentEntry =
 				_fragmentCollectionContributorRegistry.getFragmentEntry(
-					getFragmentEntryKey());
+					getFragmentEntryKey(), _themeDisplay.getLocale());
 		}
 
 		_fragmentEntry = fragmentEntry;

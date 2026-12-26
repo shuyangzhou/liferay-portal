@@ -69,10 +69,6 @@ public class ExportImportIOException extends PortalException {
 		return _className;
 	}
 
-	public long getExportImportConfigurationId() {
-		return _exportImportConfigurationId;
-	}
-
 	public String getFileName() {
 		return _fileName;
 	}
@@ -97,12 +93,6 @@ public class ExportImportIOException extends PortalException {
 		_className = className;
 	}
 
-	public void setExportImportConfigurationId(
-		long exportImportConfigurationId) {
-
-		_exportImportConfigurationId = exportImportConfigurationId;
-	}
-
 	public void setFileName(String fileName) {
 		_fileName = fileName;
 	}
@@ -121,7 +111,6 @@ public class ExportImportIOException extends PortalException {
 
 	private String _checksum;
 	private String _className;
-	private long _exportImportConfigurationId;
 	private String _fileName;
 	private String _portletId;
 	private long _stagingRequestId;

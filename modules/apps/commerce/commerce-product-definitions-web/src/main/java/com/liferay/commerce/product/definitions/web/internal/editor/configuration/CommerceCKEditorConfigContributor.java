@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
-import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -54,13 +53,6 @@ public class CommerceCKEditorConfigContributor
 
 			return;
 		}
-
-		EditorConfigContributor ckEditorConfigContributor =
-			_ckEditorConfigContributorSnapshot.get();
-
-		ckEditorConfigContributor.populateConfigJSONObject(
-			jsonObject, inputEditorTaglibAttributes, themeDisplay,
-			requestBackedPortletURLFactory);
 
 		jsonObject.put(
 			"aiCreatorOpenAIURL",
@@ -150,11 +142,6 @@ public class CommerceCKEditorConfigContributor
 	@Reference
 	private AICreatorOpenAIConfigurationManager
 		_aiCreatorOpenAIConfigurationManager;
-
-	private final Snapshot<EditorConfigContributor>
-		_ckEditorConfigContributorSnapshot = new Snapshot<>(
-			CommerceCKEditorConfigContributor.class,
-			EditorConfigContributor.class, "(editor.name=ckeditor)");
 
 	@Reference
 	private Portal _portal;

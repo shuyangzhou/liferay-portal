@@ -35,7 +35,6 @@ import jakarta.mail.Header;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Part;
-import jakarta.mail.SendFailedException;
 import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.AddressException;
@@ -270,13 +269,6 @@ public class MailEngine {
 				session, message, bulkAddresses,
 				GetterUtil.getInteger(batchSize, _BATCH_SIZE),
 				throwsExceptionOnFailure);
-		}
-		catch (SendFailedException sendFailedException) {
-			_log.error(sendFailedException);
-
-			if (throwsExceptionOnFailure) {
-				throw new PortalException(sendFailedException);
-			}
 		}
 		catch (Exception exception) {
 			throw new PortalException(exception);

@@ -10,6 +10,7 @@ import com.liferay.content.marketing.platform.rest.resource.v1_0.TaskAssigneeRes
 import com.liferay.depot.constants.DepotRolesConstants;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryService;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.service.RoleService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -94,27 +96,24 @@ public class TaskAssigneeResourceImpl extends BaseTaskAssigneeResourceImpl {
 
 			taskAssignees.addAll(
 				transform(
-					_roleService.search(
-						contextCompany.getCompanyId(), search,
-						new Integer[] {RoleConstants.TYPE_DEPOT}, null, 0, 20,
-						null),
-					role -> {
-						if (!StringUtil.equals(
+					ListUtil.subList(
+						ListUtil.filter(
+							_roleService.search(
+								contextCompany.getCompanyId(), search,
+								new Integer[] {RoleConstants.TYPE_DEPOT}, null,
+								QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+							role -> StringUtil.equals(
 								role.getSubtype(),
-								DepotRolesConstants.SUBTYPE_PROJECT)) {
-
-							return null;
+								DepotRolesConstants.SUBTYPE_PROJECT)),
+						0, 20),
+					role -> new TaskAssignee() {
+						{
+							setExternalReferenceCode(
+								role::getExternalReferenceCode);
+							setId(role::getRoleId);
+							setName(role::getName);
+							setType(() -> "Role");
 						}
-
-						return new TaskAssignee() {
-							{
-								setExternalReferenceCode(
-									role::getExternalReferenceCode);
-								setId(role::getRoleId);
-								setName(role::getName);
-								setType(() -> "Role");
-							}
-						};
 					}));
 		}
 

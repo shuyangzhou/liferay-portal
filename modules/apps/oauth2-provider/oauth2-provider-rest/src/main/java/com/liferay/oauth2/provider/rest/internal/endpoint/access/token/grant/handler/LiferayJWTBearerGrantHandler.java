@@ -78,12 +78,16 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class LiferayJWTBearerGrantHandler extends BaseAccessTokenGrantHandler {
 
+	public LiferayJWTBearerGrantHandler() {
+		AccessTokenGrantHandler accessTokenGrantHandler =
+			new CustomJWTBearerGrantHandler();
+
+		_supportedGrantTypes = accessTokenGrantHandler.getSupportedGrantTypes();
+	}
+
 	@Override
 	public List<String> getSupportedGrantTypes() {
-		AccessTokenGrantHandler accessTokenGrantHandler =
-			_getAccessTokenGrantHandler();
-
-		return accessTokenGrantHandler.getSupportedGrantTypes();
+		return _supportedGrantTypes;
 	}
 
 	@Activate
@@ -239,6 +243,7 @@ public class LiferayJWTBearerGrantHandler extends BaseAccessTokenGrantHandler {
 	private SecretResolver _secretResolver;
 
 	private ServiceRegistration<ManagedServiceFactory> _serviceRegistration;
+	private final List<String> _supportedGrantTypes;
 	private final Map<Long, Map<String, String>> _userAuthTypes =
 		new ConcurrentHashMap<>();
 

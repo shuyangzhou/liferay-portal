@@ -559,6 +559,12 @@ public class DropZoneFragmentEntryLinkListenerTest {
 		throws Exception {
 
 		Mockito.when(
+			fragmentEntryLink.getHtml()
+		).thenReturn(
+			processedHTML
+		);
+
+		Mockito.when(
 			_fragmentEntryProcessorRegistry.processFragmentEntryLinkHTML(
 				Mockito.eq(fragmentEntryLink),
 				Mockito.any(FragmentEntryProcessorContext.class))

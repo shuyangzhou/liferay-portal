@@ -319,21 +319,7 @@ public class AssetPublisherHelperImpl implements AssetPublisherHelper {
 
 		return getAssetEntries(
 			portletRequest, portletPreferences, permissionChecker, groupIds,
-			deleteMissingAssetEntries, checkPermission, false);
-	}
-
-	@Override
-	public List<AssetEntry> getAssetEntries(
-			PortletRequest portletRequest,
-			PortletPreferences portletPreferences,
-			PermissionChecker permissionChecker, long[] groupIds,
-			boolean deleteMissingAssetEntries, boolean checkPermission,
-			boolean includeNonvisibleAssets)
-		throws Exception {
-
-		return getAssetEntries(
-			portletRequest, portletPreferences, permissionChecker, groupIds,
-			deleteMissingAssetEntries, checkPermission, includeNonvisibleAssets,
+			deleteMissingAssetEntries, checkPermission, false,
 			AssetRendererFactory.TYPE_LATEST_APPROVED);
 	}
 

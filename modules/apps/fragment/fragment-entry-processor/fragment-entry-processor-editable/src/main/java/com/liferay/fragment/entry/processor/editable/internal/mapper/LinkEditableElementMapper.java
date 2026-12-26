@@ -74,7 +74,7 @@ public class LinkEditableElementMapper implements EditableElementMapper {
 				href = GetterUtil.getString(fieldValue);
 			}
 		}
-		else if (_isMappedLayout(configJSONObject)) {
+		else if (configJSONObject.has("layout")) {
 			href = GetterUtil.getString(
 				_getMappedLayoutValue(
 					configJSONObject, fragmentEntryProcessorContext));
@@ -146,10 +146,6 @@ public class LinkEditableElementMapper implements EditableElementMapper {
 			linkElement.attr("target", target);
 		}
 
-		if (Validator.isNull(href)) {
-			return;
-		}
-
 		boolean empty = false;
 
 		if (element.childNodeSize() == 0) {
@@ -199,10 +195,6 @@ public class LinkEditableElementMapper implements EditableElementMapper {
 			FragmentEntryProcessorContext fragmentEntryProcessorContext)
 		throws PortalException {
 
-		if (!_isMappedLayout(jsonObject)) {
-			return StringPool.BLANK;
-		}
-
 		JSONObject layoutJSONObject = jsonObject.getJSONObject("layout");
 
 		if (layoutJSONObject == null) {
@@ -233,10 +225,6 @@ public class LinkEditableElementMapper implements EditableElementMapper {
 		}
 
 		return _portal.getLayoutRelativeURL(layout, themeDisplay);
-	}
-
-	private boolean _isMappedLayout(JSONObject jsonObject) {
-		return jsonObject.has("layout");
 	}
 
 	private void _replaceLinkContent(

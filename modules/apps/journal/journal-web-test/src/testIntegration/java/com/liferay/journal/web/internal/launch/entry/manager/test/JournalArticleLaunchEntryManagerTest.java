@@ -67,6 +67,7 @@ public class JournalArticleLaunchEntryManagerTest
 		super.testPublishDraft();
 
 		_testPublishDraftProducesDistinctVersionKey();
+		_testPublishDraftWithNewerJournalArticleDraft();
 	}
 
 	@Override
@@ -140,9 +141,25 @@ public class JournalArticleLaunchEntryManagerTest
 	protected void updateDraft(LaunchEntryManager.Draft draft, String value)
 		throws Exception {
 
+		_saveDraft(draft.getDraftId(), value);
+	}
+
+	@Override
+	protected void updateLiveEntry(long classPK, String value)
+		throws Exception {
+
+		JournalTestUtil.updateArticle(
+			_journalArticleLocalService.getLatestArticle(
+				classPK, WorkflowConstants.STATUS_APPROVED),
+			value);
+	}
+
+	private void _saveDraft(long resourcePrimKey, String value)
+		throws Exception {
+
 		JournalArticle journalArticle =
 			_journalArticleLocalService.getLatestArticle(
-				draft.getDraftId(), WorkflowConstants.STATUS_ANY, false);
+				resourcePrimKey, WorkflowConstants.STATUS_ANY, false);
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -159,16 +176,6 @@ public class JournalArticleLaunchEntryManagerTest
 			).build(),
 			journalArticle.getDescriptionMap(), journalArticle.getContent(),
 			journalArticle.getLayoutUuid(), serviceContext);
-	}
-
-	@Override
-	protected void updateLiveEntry(long classPK, String value)
-		throws Exception {
-
-		JournalTestUtil.updateArticle(
-			_journalArticleLocalService.getLatestArticle(
-				classPK, WorkflowConstants.STATUS_APPROVED),
-			value);
 	}
 
 	private void _testAddDraftFromHistoricalVersion() throws Exception {
@@ -252,6 +259,26 @@ public class JournalArticleLaunchEntryManagerTest
 		Assert.assertNotEquals(
 			publishedVersion2.getVersionKey(),
 			publishedVersion1.getVersionKey());
+	}
+
+	private void _testPublishDraftWithNewerJournalArticleDraft()
+		throws Exception {
+
+		long classPK = addEntry();
+
+		LaunchEntryManager.Draft draft = addDraft(classPK);
+
+		String value = createValue();
+
+		updateDraft(draft, value);
+
+		_saveDraft(classPK, createValue());
+
+		LaunchEntryManager launchEntryManager = getLaunchEntryManager();
+
+		launchEntryManager.publishDraft(classPK, draft.getDraftId());
+
+		Assert.assertEquals(value, getEntryValue(classPK));
 	}
 
 	@Inject

@@ -69,12 +69,6 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 	public static CPDefinitionMetaDescriptionException validateMetaDescription(
 		String value) {
 
-		return validateMetaDescription(value, true);
-	}
-
-	public static CPDefinitionMetaDescriptionException validateMetaDescription(
-		String value, boolean checkMaxLength) {
-
 		if (Validator.isNull(value)) {
 			return null;
 		}
@@ -82,7 +76,7 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 		int maxLength = ModelHintsUtil.getMaxLength(
 			CPDefinitionLocalization.class.getName(), "metaDescription");
 
-		if (checkMaxLength && (value.length() > maxLength)) {
+		if (value.length() > maxLength) {
 			return new CPDefinitionMetaDescriptionException();
 		}
 
@@ -92,12 +86,6 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 	public static CPDefinitionMetaKeywordsException validateMetaKeyword(
 		String value) {
 
-		return validateMetaKeyword(value, true);
-	}
-
-	public static CPDefinitionMetaKeywordsException validateMetaKeyword(
-		String value, boolean checkMaxLength) {
-
 		if (Validator.isNull(value)) {
 			return null;
 		}
@@ -105,7 +93,7 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 		int maxLength = ModelHintsUtil.getMaxLength(
 			CPDefinitionLocalization.class.getName(), "metaKeyword");
 
-		if (checkMaxLength && (value.length() > maxLength)) {
+		if (value.length() > maxLength) {
 			return new CPDefinitionMetaKeywordsException();
 		}
 
@@ -115,12 +103,6 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 	public static CPDefinitionMetaTitleException validateMetaTitle(
 		String value) {
 
-		return validateMetaTitle(value, true);
-	}
-
-	public static CPDefinitionMetaTitleException validateMetaTitle(
-		String value, boolean checkMaxLength) {
-
 		if (Validator.isNull(value)) {
 			return null;
 		}
@@ -128,7 +110,7 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 		int maxLength = ModelHintsUtil.getMaxLength(
 			CPDefinitionLocalization.class.getName(), "metaTitle");
 
-		if (checkMaxLength && (value.length() > maxLength)) {
+		if (value.length() > maxLength) {
 			return new CPDefinitionMetaTitleException();
 		}
 

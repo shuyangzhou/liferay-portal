@@ -474,13 +474,7 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 				userId, siteGroup, tagNames);
 
 			if (visible) {
-				if (entry == null) {
-					for (AssetTag tag : tags) {
-						_assetTagLocalService.incrementAssetCount(
-							tag.getTagId(), classNameId);
-					}
-				}
-				else {
+				if (oldVisible) {
 					List<AssetTag> oldTags = assetEntryPersistence.getAssetTags(
 						entryId);
 
@@ -502,6 +496,12 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 							tag.getTagId(), classNameId);
 					}
 				}
+				else {
+					for (AssetTag tag : tags) {
+						_assetTagLocalService.incrementAssetCount(
+							tag.getTagId(), classNameId);
+					}
+				}
 			}
 			else if (oldVisible) {
 				List<AssetTag> oldTags = assetEntryPersistence.getAssetTags(
@@ -514,6 +514,22 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 			}
 
 			assetEntryPersistence.setAssetTags(entryId, tags);
+		}
+		else if ((tagNames == null) && (entry != null) &&
+				 (visible != oldVisible)) {
+
+			List<AssetTag> tags = assetEntryPersistence.getAssetTags(entryId);
+
+			for (AssetTag tag : tags) {
+				if (visible) {
+					_assetTagLocalService.incrementAssetCount(
+						tag.getTagId(), classNameId);
+				}
+				else {
+					_assetTagLocalService.decrementAssetCount(
+						tag.getTagId(), classNameId);
+				}
+			}
 		}
 
 		// Update entry after tags so that entry listeners have access to the

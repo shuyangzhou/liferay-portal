@@ -17,10 +17,6 @@ import java.util.Objects;
  */
 public class PortletDecoratorImpl implements PortletDecorator {
 
-	public PortletDecoratorImpl() {
-		this(null, null, null);
-	}
-
 	public PortletDecoratorImpl(String portletDecoratorId) {
 		this(portletDecoratorId, null, null);
 	}

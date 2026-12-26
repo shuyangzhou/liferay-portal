@@ -577,40 +577,45 @@ public class GCSStore implements Store {
 		int evictedBlobQuota = Math.max(evictionQuota, 1);
 		int evictedBlobsCount = 0;
 		Instant instant = Instant.now();
-		String lastVisitedBlobName = startOffset;
 		StorageBatch storageBatch = _gcsStore.batch();
 
 		int pageSize = Math.max(evictedBlobQuota * 2, 10);
 		int visitedPageLimit = Math.max(evictedBlobQuota / 10, 10);
 
-		while ((evictedBlobQuota > 0) && (visitedPageLimit > 0)) {
-			boolean emptyPage = true;
+		Page<Blob> blobPage = bucket.list(
+			Storage.BlobListOption.fields(
+				Storage.BlobField.ID, Storage.BlobField.NAME,
+				Storage.BlobField.UPDATED),
+			Storage.BlobListOption.pageSize(pageSize),
+			Storage.BlobListOption.prefix(storeArea.getPath(companyId)),
+			Storage.BlobListOption.startOffset(startOffset));
 
-			Page<Blob> blobPage = bucket.list(
-				Storage.BlobListOption.fields(
-					Storage.BlobField.ID, Storage.BlobField.NAME,
-					Storage.BlobField.UPDATED),
-				Storage.BlobListOption.pageSize(pageSize),
-				Storage.BlobListOption.prefix(storeArea.getPath(companyId)),
-				Storage.BlobListOption.startOffset(lastVisitedBlobName));
-
+		while (blobPage != null) {
 			for (Blob blob : blobPage.getValues()) {
+				if ((evictedBlobQuota == 0) || (visitedPageLimit == 0)) {
+					if (evictedBlobsCount > 0) {
+						storageBatch.submit();
+					}
+
+					return blob.getName();
+				}
+
 				Instant updateTimeInstant = Instant.ofEpochMilli(
 					blob.getUpdateTime());
 
 				Instant evictionInstant = updateTimeInstant.plus(
 					temporalAmount);
 
-				if (evictionInstant.isBefore(instant) && predicate.test(blob)) {
-					storageBatch.delete(blob.getBlobId());
+				if (!evictionInstant.isBefore(instant) ||
+					!predicate.test(blob)) {
 
-					evictedBlobQuota--;
-					evictedBlobsCount++;
+					continue;
 				}
 
-				emptyPage = false;
+				storageBatch.delete(blob.getBlobId());
 
-				lastVisitedBlobName = blob.getName();
+				evictedBlobQuota--;
+				evictedBlobsCount++;
 			}
 
 			if (evictedBlobsCount >= _EVICTED_BATCH_SIZE) {
@@ -621,12 +626,7 @@ public class GCSStore implements Store {
 				storageBatch = _gcsStore.batch();
 			}
 
-			if (emptyPage) {
-				lastVisitedBlobName = StringPool.BLANK;
-
-				break;
-			}
-
+			blobPage = blobPage.getNextPage();
 			visitedPageLimit--;
 		}
 
@@ -634,7 +634,7 @@ public class GCSStore implements Store {
 			storageBatch.submit();
 		}
 
-		return lastVisitedBlobName;
+		return StringPool.BLANK;
 	}
 
 	private static final int _EVICTED_BATCH_SIZE = 10;

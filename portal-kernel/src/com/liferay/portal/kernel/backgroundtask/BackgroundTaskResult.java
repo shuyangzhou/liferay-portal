@@ -41,14 +41,6 @@ public class BackgroundTaskResult implements Serializable {
 		return _statusMessage;
 	}
 
-	public boolean isSuccessful() {
-		if (_status == BackgroundTaskConstants.STATUS_SUCCESSFUL) {
-			return true;
-		}
-
-		return false;
-	}
-
 	public void setStatus(int status) {
 		_status = status;
 	}

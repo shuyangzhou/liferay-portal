@@ -127,8 +127,12 @@ public class PreviewFragmentCollectionMVCResourceCommand
 			}
 		}
 
-		theme = _themeLocalService.fetchTheme(
+		Theme styleBookEntryTheme = _themeLocalService.fetchTheme(
 			themeDisplay.getCompanyId(), themeId);
+
+		if (styleBookEntryTheme != null) {
+			theme = styleBookEntryTheme;
+		}
 
 		themeDisplay.setLookAndFeel(
 			theme,

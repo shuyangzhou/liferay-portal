@@ -18,10 +18,9 @@ public class LayoutUtilityPageEntryNameException extends PortalException {
 
 		public MustNotBeDuplicate(long groupId, String name) {
 			super(
-				String.format(
-					StringBundler.concat(
-						"Duplicate utility page for group ", groupId,
-						" with name ", name)));
+				StringBundler.concat(
+					"Duplicate utility page for group ", groupId, " with name ",
+					name));
 
 			this.name = name;
 		}

@@ -42,9 +42,6 @@ public class SearchContainerRowTag<R>
 		if (name.equals("className")) {
 			_resultRow.setClassName(value);
 		}
-		else if (name.equals("classHoverName")) {
-			_resultRow.setClassHoverName(value);
-		}
 		else if (name.equals("restricted")) {
 			_resultRow.setRestricted(GetterUtil.getBoolean(value));
 		}
@@ -353,8 +350,7 @@ public class SearchContainerRowTag<R>
 		}
 
 		_resultRow = new com.liferay.taglib.search.ResultRow(
-			rowId, model, primaryKey, _rowIndex, _bold, _ariaLabel, _cssClass,
-			_state, _tabIndex);
+			rowId, model, primaryKey, _rowIndex, _bold, _cssClass, _state);
 
 		pageContext.setAttribute(_indexVar, _rowIndex);
 		pageContext.setAttribute(_modelVar, model);

@@ -274,7 +274,7 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 
 			FragmentComposition fragmentComposition =
 				_fragmentCollectionContributorRegistry.getFragmentComposition(
-					key);
+					key, themeDisplay.getLocale());
 
 			if (fragmentComposition == null) {
 				fragmentComposition =

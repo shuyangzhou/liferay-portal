@@ -22,16 +22,19 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.mail.BodyPart;
 import jakarta.mail.Message;
 import jakarta.mail.Part;
+import jakarta.mail.internet.ContentType;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
 
-import java.io.InputStream;
+import java.util.Iterator;
+import java.util.Set;
 
 /**
  * @author Sergio González
@@ -44,58 +47,13 @@ public class MBMailUtil {
 			Part part, MBMailMessage mbMailMessage)
 		throws Exception {
 
-		Object partContent = _getPartContent(part);
+		StringBundler htmlBodySB = new StringBundler();
+		StringBundler plainBodySB = new StringBundler();
 
-		if ((part.getDisposition() != null) &&
-			StringUtil.equalsIgnoreCase(
-				part.getDisposition(), MimeMessage.ATTACHMENT)) {
+		_collectPartContent(htmlBodySB, mbMailMessage, part, plainBodySB);
 
-			if (_log.isDebugEnabled()) {
-				_log.debug("Processing attachment");
-			}
-
-			byte[] bytes = null;
-
-			if (partContent instanceof String) {
-				String s = (String)partContent;
-
-				bytes = s.getBytes();
-			}
-			else if (partContent instanceof InputStream) {
-				bytes = StreamUtil.toByteArray(part.getInputStream());
-			}
-
-			mbMailMessage.addBytes(part.getFileName(), bytes);
-		}
-		else {
-			if (partContent instanceof MimeMultipart) {
-				MimeMultipart mimeMultipart = (MimeMultipart)partContent;
-
-				for (int i = 0; i < mimeMultipart.getCount(); i++) {
-					BodyPart curPart = mimeMultipart.getBodyPart(i);
-
-					collectPartContent(curPart, mbMailMessage);
-				}
-			}
-			else if (partContent instanceof String) {
-				String contentType = StringUtil.toLowerCase(
-					part.getContentType());
-
-				String messageBody = SanitizerUtil.sanitize(
-					0, 0, 0, MBMessage.class.getName(), 0, contentType,
-					Sanitizer.MODE_ALL, (String)partContent,
-					HashMapBuilder.<String, Object>put(
-						"emailPartToMBMessageBody", Boolean.TRUE
-					).build());
-
-				if (contentType.startsWith(ContentTypes.TEXT_HTML)) {
-					mbMailMessage.setHtmlBody(messageBody);
-				}
-				else {
-					mbMailMessage.setPlainBody(messageBody);
-				}
-			}
-		}
+		mbMailMessage.setHtmlBody(htmlBodySB.toString());
+		mbMailMessage.setPlainBody(plainBodySB.toString());
 	}
 
 	public static long getCategoryId(String messageIdString) {
@@ -240,6 +198,91 @@ public class MBMailUtil {
 		return Validator.isNotNull(mailService.getPOPServerSubdomain());
 	}
 
+	private static void _collectPartContent(
+			StringBundler htmlBodySB, MBMailMessage mbMailMessage, Part part,
+			StringBundler plainBodySB)
+		throws Exception {
+
+		Object partContent = _getPartContent(part);
+
+		if ((part.getDisposition() != null) &&
+			StringUtil.equalsIgnoreCase(
+				part.getDisposition(), MimeMessage.ATTACHMENT)) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug("Processing attachment");
+			}
+
+			byte[] bytes = null;
+
+			if (partContent instanceof String) {
+				String s = (String)partContent;
+
+				bytes = s.getBytes();
+			}
+			else {
+				bytes = StreamUtil.toByteArray(part.getInputStream());
+			}
+
+			mbMailMessage.addBytes(_getFileName(part), bytes);
+		}
+		else {
+			if (partContent instanceof MimeMultipart) {
+				MimeMultipart mimeMultipart = (MimeMultipart)partContent;
+
+				for (int i = 0; i < mimeMultipart.getCount(); i++) {
+					BodyPart curPart = mimeMultipart.getBodyPart(i);
+
+					_collectPartContent(
+						htmlBodySB, mbMailMessage, curPart, plainBodySB);
+				}
+			}
+			else if (partContent instanceof String) {
+				String contentType = StringUtil.toLowerCase(
+					part.getContentType());
+
+				StringBundler sb = plainBodySB;
+
+				if (contentType.startsWith(ContentTypes.TEXT_HTML)) {
+					sb = htmlBodySB;
+				}
+
+				if (sb.index() > 0) {
+					sb.append(StringPool.NEW_LINE);
+				}
+
+				sb.append(
+					SanitizerUtil.sanitize(
+						0, 0, 0, MBMessage.class.getName(), 0, contentType,
+						Sanitizer.MODE_ALL, (String)partContent,
+						HashMapBuilder.<String, Object>put(
+							"emailPartToMBMessageBody", Boolean.TRUE
+						).build()));
+			}
+		}
+	}
+
+	private static String _getFileName(Part part) throws Exception {
+		String fileName = part.getFileName();
+
+		if (Validator.isNotNull(fileName)) {
+			return fileName;
+		}
+
+		ContentType contentType = new ContentType(part.getContentType());
+
+		Set<String> extensions = MimeTypesUtil.getExtensions(
+			StringUtil.toLowerCase(contentType.getBaseType()));
+
+		Iterator<String> iterator = extensions.iterator();
+
+		if (iterator.hasNext()) {
+			return "attachment" + iterator.next();
+		}
+
+		return "attachment";
+	}
+
 	private static String[] _getMessageIdStringParts(String messageIdString) {
 		int start =
 			messageIdString.indexOf(MESSAGE_POP_PORTLET_PREFIX) +
@@ -264,7 +307,9 @@ public class MBMailUtil {
 
 		int pos = subject.lastIndexOf(CharPool.LESS_THAN);
 
-		if (pos != -1) {
+		if ((pos != -1) &&
+			subject.startsWith(MESSAGE_POP_PORTLET_PREFIX, pos + 1)) {
+
 			parentMessageId = subject.substring(pos);
 		}
 

@@ -5,9 +5,12 @@
 
 package com.liferay.commerce.internal.util;
 
+import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.currency.model.CommerceMoneyFactory;
+import com.liferay.commerce.currency.service.CommerceCurrencyLocalServiceUtil;
 import com.liferay.commerce.discount.CommerceDiscountValue;
+import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.tax.CommerceTaxCalculation;
 import com.liferay.commerce.tax.CommerceTaxValue;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -57,6 +60,29 @@ public class CommercePriceConverterUtil {
 				commerceDiscountValue.getDiscountPercentage(),
 				discountPercentage, commerceDiscountValue.getPercentages(),
 				roundingMode));
+	}
+
+	public static BigDecimal getConvertedPrice(
+			CommerceCatalog commerceCatalog, CommerceCurrency commerceCurrency,
+			BigDecimal price)
+		throws PortalException {
+
+		CommerceCurrency catalogCommerceCurrency =
+			CommerceCurrencyLocalServiceUtil.getCommerceCurrency(
+				commerceCatalog.getCompanyId(),
+				commerceCatalog.getCommerceCurrencyCode());
+
+		if (catalogCommerceCurrency.getCommerceCurrencyId() ==
+				commerceCurrency.getCommerceCurrencyId()) {
+
+			return price;
+		}
+
+		price = price.divide(
+			catalogCommerceCurrency.getRate(), _SCALE,
+			RoundingMode.valueOf(catalogCommerceCurrency.getRoundingMode()));
+
+		return price.multiply(commerceCurrency.getRate());
 	}
 
 	public static BigDecimal getConvertedPrice(

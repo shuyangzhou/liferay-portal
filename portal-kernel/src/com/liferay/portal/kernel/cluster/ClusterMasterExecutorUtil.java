@@ -15,17 +15,6 @@ import java.util.concurrent.Future;
  */
 public class ClusterMasterExecutorUtil {
 
-	public static void addClusterMasterTokenTransitionListener(
-		ClusterMasterTokenTransitionListener
-			clusterMasterTokenTransitionListener) {
-
-		ClusterMasterExecutor clusterMasterExecutor =
-			_clusterMasterExecutorSnapshot.get();
-
-		clusterMasterExecutor.addClusterMasterTokenTransitionListener(
-			clusterMasterTokenTransitionListener);
-	}
-
 	public static <T> Future<T> executeOnMaster(MethodHandler methodHandler) {
 		ClusterMasterExecutor clusterMasterExecutor =
 			_clusterMasterExecutorSnapshot.get();
@@ -33,29 +22,11 @@ public class ClusterMasterExecutorUtil {
 		return clusterMasterExecutor.executeOnMaster(methodHandler);
 	}
 
-	public static boolean isEnabled() {
-		ClusterMasterExecutor clusterMasterExecutor =
-			_clusterMasterExecutorSnapshot.get();
-
-		return clusterMasterExecutor.isEnabled();
-	}
-
 	public static boolean isMaster() {
 		ClusterMasterExecutor clusterMasterExecutor =
 			_clusterMasterExecutorSnapshot.get();
 
 		return clusterMasterExecutor.isMaster();
-	}
-
-	public static void removeClusterMasterTokenTransitionListener(
-		ClusterMasterTokenTransitionListener
-			clusterMasterTokenTransitionListener) {
-
-		ClusterMasterExecutor clusterMasterExecutor =
-			_clusterMasterExecutorSnapshot.get();
-
-		clusterMasterExecutor.removeClusterMasterTokenTransitionListener(
-			clusterMasterTokenTransitionListener);
 	}
 
 	private static final Snapshot<ClusterMasterExecutor>

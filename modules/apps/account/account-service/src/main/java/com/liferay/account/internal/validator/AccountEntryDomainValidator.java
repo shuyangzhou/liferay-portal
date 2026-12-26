@@ -61,16 +61,6 @@ public class AccountEntryDomainValidator {
 		return _domainValidator.isValid(domain);
 	}
 
-	public boolean isValidDomainStrict(String domain) {
-		if (!isBlockedDomain(domain) && _emailAddressDomainValidationEnabled &&
-			ArrayUtil.contains(_validDomains, domain)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	private final String[] _blockedDomains;
 	private final DomainValidator _domainValidator;
 	private final boolean _emailAddressDomainValidationEnabled;

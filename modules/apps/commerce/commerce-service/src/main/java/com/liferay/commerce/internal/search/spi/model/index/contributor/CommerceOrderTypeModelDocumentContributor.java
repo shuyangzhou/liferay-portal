@@ -37,6 +37,9 @@ public class CommerceOrderTypeModelDocumentContributor
 		document.addKeyword(
 			"externalReferenceCode",
 			commerceOrderType.getExternalReferenceCode(), true);
+		document.addKeyword(
+			Field.getSortableFieldName("externalReferenceCode"),
+			commerceOrderType.getExternalReferenceCode(), true);
 	}
 
 }

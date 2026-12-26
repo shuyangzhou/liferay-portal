@@ -8,6 +8,7 @@ package com.liferay.portal.background.task.internal;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
+import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -63,7 +64,9 @@ public class ThreadLocalAwareBackgroundTaskExecutorTest
 		BackgroundTaskResult backgroundTaskResult =
 			threadLocalAwareBackgroundTaskExecutor.execute(backgroundTask);
 
-		Assert.assertTrue(backgroundTaskResult.isSuccessful());
+		Assert.assertEquals(
+			BackgroundTaskConstants.STATUS_SUCCESSFUL,
+			backgroundTaskResult.getStatus());
 
 		Mockito.verifyNoInteractions(backgroundTaskExecutor);
 	}

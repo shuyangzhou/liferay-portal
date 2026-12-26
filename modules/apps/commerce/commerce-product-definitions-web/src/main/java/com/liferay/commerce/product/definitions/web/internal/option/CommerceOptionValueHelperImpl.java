@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import java.math.BigDecimal;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,27 +61,18 @@ public class CommerceOptionValueHelperImpl
 					getCPDefinitionOptionRelCPDefinitionOptionValueRelIds(
 						cpDefinitionId, json);
 
-		if (cpDefinitionOptionRelCPDefinitionOptionValueRelIds.isEmpty() &&
-			commerceOptionValues.isEmpty()) {
-
-			return Collections.emptyList();
-		}
-
 		for (Map.Entry<Long, List<Long>> entry :
 				cpDefinitionOptionRelCPDefinitionOptionValueRelIds.entrySet()) {
 
-			Long key = entry.getKey();
-			List<Long> value = entry.getValue();
+			CPDefinitionOptionRel cpDefinitionOptionRel =
+				_cpDefinitionOptionRelLocalService.fetchCPDefinitionOptionRel(
+					entry.getKey());
 
-			for (long cpDefinitionOptionValueRelId : value) {
-				CPDefinitionOptionRel cpDefinitionOptionRel =
-					_cpDefinitionOptionRelLocalService.
-						fetchCPDefinitionOptionRel(key);
+			if (cpDefinitionOptionRel == null) {
+				continue;
+			}
 
-				if (cpDefinitionOptionRel == null) {
-					continue;
-				}
-
+			for (long cpDefinitionOptionValueRelId : entry.getValue()) {
 				CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
 					_cpDefinitionOptionValueRelLocalService.
 						fetchCPDefinitionOptionValueRel(

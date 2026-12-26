@@ -10,10 +10,9 @@ import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
 import com.liferay.exportimport.web.internal.configuration.ExportImportWebConfigurationValues;
 import com.liferay.petra.function.UnsafeRunnable;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
+import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Order;
@@ -22,6 +21,7 @@ import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
@@ -116,6 +116,18 @@ public class DraftExportImportConfigurationSchedulerJobConfiguration
 						return;
 					}
 
+					for (BackgroundTask backgroundTask : backgroundTasks) {
+						int status = backgroundTask.getStatus();
+
+						if ((status ==
+								BackgroundTaskConstants.STATUS_IN_PROGRESS) ||
+							(status == BackgroundTaskConstants.STATUS_NEW) ||
+							(status == BackgroundTaskConstants.STATUS_QUEUED)) {
+
+							return;
+						}
+					}
+
 					// BackgroundTaskModelListener deletes the linked
 					// configuration automatically
 
@@ -164,19 +176,17 @@ public class DraftExportImportConfigurationSchedulerJobConfiguration
 
 		DynamicQuery dynamicQuery = _backgroundTaskLocalService.dynamicQuery();
 
-		Property completedProperty = PropertyFactoryUtil.forName("completed");
-
-		dynamicQuery.add(completedProperty.eq(Boolean.TRUE));
-
 		Property taskContextMapProperty = PropertyFactoryUtil.forName(
 			"taskContextMap");
 
+		String pattern =
+			"%\"exportImportConfigurationId\":" +
+				exportImportConfiguration.getExportImportConfigurationId();
+
 		dynamicQuery.add(
-			taskContextMapProperty.like(
-				StringBundler.concat(
-					"%\"exportImportConfigurationId\":",
-					exportImportConfiguration.getExportImportConfigurationId(),
-					StringPool.PERCENT)));
+			RestrictionsFactoryUtil.or(
+				taskContextMapProperty.like(pattern + ",%"),
+				taskContextMapProperty.like(pattern + "}%")));
 
 		return _backgroundTaskLocalService.dynamicQuery(dynamicQuery);
 	}

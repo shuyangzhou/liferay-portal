@@ -286,18 +286,10 @@ public class SkuDTOConverter implements DTOConverter<CPInstance, Sku> {
 		return TransformUtil.transformToArray(
 			cpInstance.getCPInstanceUnitOfMeasures(
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
-			cpInstanceUnitOfMeasure -> {
-				DefaultDTOConverterContext defaultDTOConverterContext =
-					new DefaultDTOConverterContext(
-						cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId(),
-						dtoConverterContext.getLocale());
-
-				defaultDTOConverterContext.setAttribute(
-					"id", cpInstance.getCPInstanceId());
-
-				return _skuUnitOfMeasureDTOConverter.toDTO(
-					defaultDTOConverterContext);
-			},
+			cpInstanceUnitOfMeasure -> _skuUnitOfMeasureDTOConverter.toDTO(
+				new DefaultDTOConverterContext(
+					cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId(),
+					dtoConverterContext.getLocale())),
 			SkuUnitOfMeasure.class);
 	}
 

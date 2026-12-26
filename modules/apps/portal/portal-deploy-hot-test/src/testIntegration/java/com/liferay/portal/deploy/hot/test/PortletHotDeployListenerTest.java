@@ -235,7 +235,8 @@ public class PortletHotDeployListenerTest {
 			servletContext.getServletContextName(),
 			servletContext.getClassLoader());
 
-		HotDeployEvent hotDeployEvent = new HotDeployEvent(servletContext);
+		HotDeployEvent hotDeployEvent = new HotDeployEvent(
+			servletContext, servletContext.getClassLoader());
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				"com.liferay.portal.plugin.PluginPackageUtil",

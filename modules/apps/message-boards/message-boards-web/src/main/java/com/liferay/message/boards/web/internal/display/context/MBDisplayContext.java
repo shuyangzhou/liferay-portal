@@ -22,7 +22,8 @@ public class MBDisplayContext {
 	}
 
 	public String getModifiedLabel(MBMessage message) {
-		String messageUserName = "anonymous";
+		String messageUserName = LanguageUtil.get(
+			_httpServletRequest, "anonymous");
 
 		if (!message.isAnonymous()) {
 			messageUserName = message.getStatusByUserName();
@@ -36,7 +37,7 @@ public class MBDisplayContext {
 
 		return LanguageUtil.format(
 			_httpServletRequest, "x-modified-x-ago",
-			new String[] {messageUserName, modifiedDateDescription});
+			new String[] {messageUserName, modifiedDateDescription}, false);
 	}
 
 	private final HttpServletRequest _httpServletRequest;

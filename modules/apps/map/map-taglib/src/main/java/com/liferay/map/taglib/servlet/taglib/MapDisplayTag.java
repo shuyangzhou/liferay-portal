@@ -16,9 +16,6 @@ import com.liferay.taglib.util.IncludeTag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.jsp.PageContext;
 
-import java.util.Collection;
-import java.util.Iterator;
-
 /**
  * @author Chema Balsas
  */
@@ -119,14 +116,7 @@ public class MapDisplayTag extends IncludeTag {
 		}
 
 		if (mapProvider == null) {
-			Collection<MapProvider> mapProviders =
-				ServletContextUtil.getMapProviders();
-
-			Iterator<MapProvider> iterator = mapProviders.iterator();
-
-			if (iterator.hasNext()) {
-				mapProvider = iterator.next();
-			}
+			mapProvider = ServletContextUtil.getMapProvider("OpenStreetMap");
 		}
 
 		return mapProvider;

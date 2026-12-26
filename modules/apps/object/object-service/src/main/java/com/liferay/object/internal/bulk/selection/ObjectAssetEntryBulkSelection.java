@@ -10,8 +10,8 @@ import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.bulk.selection.BulkSelection;
 import com.liferay.bulk.selection.BulkSelectionFactory;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.petra.function.UnsafeConsumer;
-import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import java.io.Serializable;
@@ -38,7 +38,13 @@ public class ObjectAssetEntryBulkSelection
 		throws PortalException {
 
 		_objectBulkSelection.forEach(
-			object -> unsafeConsumer.accept(_toAssetEntry(object)));
+			object -> {
+				AssetEntry assetEntry = _toAssetEntry(object);
+
+				if (assetEntry != null) {
+					unsafeConsumer.accept(assetEntry);
+				}
+			});
 	}
 
 	@Override
@@ -68,17 +74,20 @@ public class ObjectAssetEntryBulkSelection
 		return this;
 	}
 
-	private AssetEntry _toAssetEntry(Object object) {
-		try {
-			ObjectEntry objectObjectEntry = (ObjectEntry)object;
-
+	private AssetEntry _toAssetEntry(Object object) throws PortalException {
+		if (object instanceof ObjectEntry objectEntry) {
 			return _assetEntryLocalService.getEntry(
-				objectObjectEntry.getModelClassName(),
-				objectObjectEntry.getObjectEntryId());
+				objectEntry.getModelClassName(),
+				objectEntry.getObjectEntryId());
 		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
+
+		if (object instanceof ObjectEntryFolder objectEntryFolder) {
+			return _assetEntryLocalService.fetchEntry(
+				ObjectEntryFolder.class.getName(),
+				objectEntryFolder.getObjectEntryFolderId());
 		}
+
+		return null;
 	}
 
 	private final AssetEntryLocalService _assetEntryLocalService;

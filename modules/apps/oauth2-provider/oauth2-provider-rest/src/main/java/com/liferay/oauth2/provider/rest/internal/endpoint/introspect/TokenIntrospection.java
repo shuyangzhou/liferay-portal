@@ -47,14 +47,6 @@ public class TokenIntrospection {
 		return _iss;
 	}
 
-	public String getJti() {
-		return _jti;
-	}
-
-	public Long getNbf() {
-		return _nbf;
-	}
-
 	public String getScope() {
 		return _scope;
 	}
@@ -103,14 +95,6 @@ public class TokenIntrospection {
 		_iss = iss;
 	}
 
-	public void setJti(String jti) {
-		_jti = jti;
-	}
-
-	public void setNbf(Long nbf) {
-		_nbf = nbf;
-	}
-
 	public void setScope(String scope) {
 		_scope = scope;
 	}
@@ -134,8 +118,6 @@ public class TokenIntrospection {
 	private Map<String, String> _extensions = new HashMap<>();
 	private Long _iat;
 	private String _iss;
-	private String _jti;
-	private Long _nbf;
 	private String _scope;
 	private String _sub;
 	private String _tokenType;

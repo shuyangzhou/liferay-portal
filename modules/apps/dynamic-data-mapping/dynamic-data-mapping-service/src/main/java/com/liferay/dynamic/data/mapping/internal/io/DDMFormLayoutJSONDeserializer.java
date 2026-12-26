@@ -78,7 +78,7 @@ public class DDMFormLayoutJSONDeserializer
 			_setDDMFormLayoutPages(
 				jsonObject.getJSONArray("pages"), ddmFormLayout);
 
-			_setDDMFormLayoutPageTitlesDefaultLocale(ddmFormLayout);
+			_setDDMFormLayoutPagesDefaultLocale(ddmFormLayout);
 
 			String paginationMode = jsonObject.getString("paginationMode");
 
@@ -246,22 +246,26 @@ public class DDMFormLayoutJSONDeserializer
 		ddmFormLayoutPage.setTitle(title);
 	}
 
-	private void _setDDMFormLayoutPageTitlesDefaultLocale(
+	private void _setDDMFormLayoutPages(
+		JSONArray jsonArray, DDMFormLayout ddmFormLayout) {
+
+		ddmFormLayout.setDDMFormLayoutPages(getDDMFormLayoutPages(jsonArray));
+	}
+
+	private void _setDDMFormLayoutPagesDefaultLocale(
 		DDMFormLayout ddmFormLayout) {
 
 		for (DDMFormLayoutPage ddmFormLayoutPage :
 				ddmFormLayout.getDDMFormLayoutPages()) {
 
+			LocalizedValue description = ddmFormLayoutPage.getDescription();
+
+			description.setDefaultLocale(ddmFormLayout.getDefaultLocale());
+
 			LocalizedValue title = ddmFormLayoutPage.getTitle();
 
 			title.setDefaultLocale(ddmFormLayout.getDefaultLocale());
 		}
-	}
-
-	private void _setDDMFormLayoutPages(
-		JSONArray jsonArray, DDMFormLayout ddmFormLayout) {
-
-		ddmFormLayout.setDDMFormLayoutPages(getDDMFormLayoutPages(jsonArray));
 	}
 
 	private void _setDDMFormLayoutPaginationMode(

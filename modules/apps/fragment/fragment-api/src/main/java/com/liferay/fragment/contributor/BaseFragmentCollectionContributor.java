@@ -12,14 +12,13 @@ import com.liferay.fragment.model.FragmentComposition;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentCompositionLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
@@ -61,8 +60,6 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public List<FragmentComposition> getFragmentCompositions() {
-		_initialize();
-
 		return Collections.unmodifiableList(_fragmentCompositions);
 	}
 
@@ -73,8 +70,6 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public List<FragmentEntry> getFragmentEntries() {
-		_initialize();
-
 		List<FragmentEntry> fragmentEntries = new ArrayList<>();
 
 		for (Map.Entry<Integer, List<FragmentEntry>> entry :
@@ -88,8 +83,6 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public List<FragmentEntry> getFragmentEntries(int type) {
-		_initialize();
-
 		return _fragmentEntries.getOrDefault(type, Collections.emptyList());
 	}
 
@@ -100,8 +93,6 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public List<FragmentEntry> getFragmentEntries(int[] types) {
-		_initialize();
-
 		List<FragmentEntry> fragmentEntries = new ArrayList<>();
 
 		for (int type : types) {
@@ -124,8 +115,6 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public String getFragmentEntryName(String fragmentEntryKey, Locale locale) {
-		_initialize();
-
 		Map<Locale, String> names = _fragmentEntryNames.get(fragmentEntryKey);
 
 		if (names == null) {
@@ -149,8 +138,6 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public String getName() {
-		_initialize();
-
 		String name = _names.get(LocaleUtil.getDefault());
 
 		if (Validator.isNotNull(name)) {
@@ -162,8 +149,6 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public String getName(Locale locale) {
-		_initialize();
-
 		String name = _names.get(locale);
 
 		if (Validator.isNotNull(name)) {
@@ -175,13 +160,7 @@ public abstract class BaseFragmentCollectionContributor
 
 	@Override
 	public Map<Locale, String> getNames() {
-		_initialize();
-
-		if (_names != null) {
-			return Collections.unmodifiableMap(_names);
-		}
-
-		return Collections.emptyMap();
+		return Collections.unmodifiableMap(_names);
 	}
 
 	@Override
@@ -205,9 +184,15 @@ public abstract class BaseFragmentCollectionContributor
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_bundle = bundleContext.getBundle();
+
+		readAndCheckFragmentCollectionStructure();
 	}
 
 	protected void readAndCheckFragmentCollectionStructure() {
+		String path =
+			"dependencies/" +
+				FragmentExportImportConstants.FILE_NAME_COLLECTION;
+
 		try {
 			Map<Locale, String> names = _getContributedCollectionNames();
 
@@ -243,6 +228,8 @@ public abstract class BaseFragmentCollectionContributor
 				while (fragmentEntriesEnumeration.hasMoreElements()) {
 					URL url = fragmentEntriesEnumeration.nextElement();
 
+					path = url.getPath();
+
 					FragmentEntry fragmentEntry = _getFragmentEntry(url);
 
 					List<FragmentEntry> fragmentEntries =
@@ -257,14 +244,15 @@ public abstract class BaseFragmentCollectionContributor
 				while (fragmentCompositionsEnumeration.hasMoreElements()) {
 					URL url = fragmentCompositionsEnumeration.nextElement();
 
+					path = url.getPath();
+
 					_fragmentCompositions.add(_getFragmentComposition(url));
 				}
 			}
 		}
 		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+			throw new IllegalStateException(
+				"Unable to read " + path, exception);
 		}
 	}
 
@@ -310,7 +298,7 @@ public abstract class BaseFragmentCollectionContributor
 
 		fragmentCompositionKey = StringBundler.concat(
 			getFragmentCollectionKey(), "-composition-",
-			jsonObject.getString("fragmentCompositionKey"));
+			fragmentCompositionKey);
 
 		Map<Locale, String> names = _fragmentCompositionNames.getOrDefault(
 			fragmentCompositionKey, new HashMap<>());
@@ -346,38 +334,50 @@ public abstract class BaseFragmentCollectionContributor
 	private List<FragmentComposition> _getFragmentCompositions(
 		List<FragmentComposition> fragmentCompositions, Locale locale) {
 
-		for (FragmentComposition fragmentComposition : fragmentCompositions) {
-			Map<Locale, String> names = _fragmentCompositionNames.getOrDefault(
-				fragmentComposition.getFragmentCompositionKey(),
-				Collections.emptyMap());
+		return TransformUtil.transform(
+			fragmentCompositions,
+			fragmentComposition -> {
+				FragmentComposition localizedFragmentComposition =
+					(FragmentComposition)fragmentComposition.clone();
 
-			fragmentComposition.setName(
-				names.getOrDefault(
-					locale,
+				Map<Locale, String> names =
+					_fragmentCompositionNames.getOrDefault(
+						fragmentComposition.getFragmentCompositionKey(),
+						Collections.emptyMap());
+
+				localizedFragmentComposition.setName(
 					names.getOrDefault(
-						LocaleUtil.toLanguageId(LocaleUtil.getDefault()),
-						fragmentComposition.getName())));
-		}
+						locale,
+						names.getOrDefault(
+							LocaleUtil.getDefault(),
+							fragmentComposition.getName())));
 
-		return fragmentCompositions;
+				localizedFragmentComposition.setIcon(
+					fragmentComposition.getIcon());
+				localizedFragmentComposition.setImagePreviewURL(
+					fragmentComposition.getImagePreviewURL(null));
+
+				return localizedFragmentComposition;
+			});
 	}
 
 	private List<FragmentEntry> _getFragmentEntries(
 		List<FragmentEntry> fragmentEntries, Locale locale) {
 
-		for (FragmentEntry fragmentEntry : fragmentEntries) {
-			Map<Locale, String> names = _fragmentEntryNames.getOrDefault(
-				fragmentEntry.getFragmentEntryKey(), Collections.emptyMap());
+		return TransformUtil.transform(
+			fragmentEntries,
+			fragmentEntry -> {
+				FragmentEntry localizedFragmentEntry =
+					(FragmentEntry)fragmentEntry.clone();
 
-			fragmentEntry.setName(
-				names.getOrDefault(
-					locale,
-					names.getOrDefault(
-						LocaleUtil.toLanguageId(LocaleUtil.getDefault()),
-						fragmentEntry.getName())));
-		}
+				localizedFragmentEntry.setName(
+					getFragmentEntryName(
+						fragmentEntry.getFragmentEntryKey(), locale));
+				localizedFragmentEntry.setImagePreviewURL(
+					fragmentEntry.getImagePreviewURL(null));
 
-		return fragmentEntries;
+				return localizedFragmentEntry;
+			});
 	}
 
 	private FragmentEntry _getFragmentEntry(URL url) throws Exception {
@@ -455,22 +455,6 @@ public abstract class BaseFragmentCollectionContributor
 			"/thumbnails/", fileName);
 	}
 
-	private void _initialize() {
-		if (_initialized) {
-			return;
-		}
-
-		synchronized (this) {
-			if (_initialized) {
-				return;
-			}
-
-			readAndCheckFragmentCollectionStructure();
-
-			_initialized = true;
-		}
-	}
-
 	private String _read(String path, String fileName, String defaultFileName)
 		throws Exception {
 
@@ -501,30 +485,22 @@ public abstract class BaseFragmentCollectionContributor
 		String name, Map<Locale, String> names,
 		ResourceBundleLoader resourceBundleLoader) {
 
+		if (Validator.isNull(name)) {
+			return;
+		}
+
 		Set<Locale> availableLocales = new HashSet<>(
 			LanguageUtil.getAvailableLocales());
 
 		availableLocales.add(LocaleUtil.getDefault());
 
 		for (Locale locale : availableLocales) {
-			if (Validator.isNull(name)) {
-				continue;
-			}
-
-			String languageId = LocaleUtil.toLanguageId(locale);
-
 			ResourceBundle resourceBundle =
-				resourceBundleLoader.loadResourceBundle(
-					LocaleUtil.fromLanguageId(languageId));
+				resourceBundleLoader.loadResourceBundle(locale);
 
-			names.put(
-				LocaleUtil.fromLanguageId(languageId),
-				LanguageUtil.get(resourceBundle, name, name));
+			names.put(locale, LanguageUtil.get(resourceBundle, name, name));
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		BaseFragmentCollectionContributor.class);
 
 	private Bundle _bundle;
 	private Map<String, Map<Locale, String>> _fragmentCompositionNames;
@@ -532,7 +508,6 @@ public abstract class BaseFragmentCollectionContributor
 	private Map<Integer, List<FragmentEntry>> _fragmentEntries;
 	private Map<String, String> _fragmentEntryJSONNames;
 	private Map<String, Map<Locale, String>> _fragmentEntryNames;
-	private volatile boolean _initialized;
-	private Map<Locale, String> _names;
+	private Map<Locale, String> _names = Collections.emptyMap();
 
 }

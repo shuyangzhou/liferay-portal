@@ -23,7 +23,6 @@ import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.net.InetAddress;
-import java.net.NetworkInterface;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -69,16 +68,6 @@ public class PortalInstancesTest {
 
 					_clusterRequests.add(clusterRequest);
 
-					return null;
-				}
-
-				@Override
-				public InetAddress getBindInetAddress() {
-					return null;
-				}
-
-				@Override
-				public NetworkInterface getBindNetworkInterface() {
 					return null;
 				}
 

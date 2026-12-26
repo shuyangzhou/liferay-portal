@@ -119,9 +119,25 @@ public class FragmentCollectionContributorRegistryImpl
 	public FragmentComposition getFragmentComposition(
 		String fragmentCompositionKey) {
 
-		FragmentCollectionBag fragmentCollectionBag =
-			_serviceTrackerMap.getService(
-				new FragmentCompositionKey(fragmentCompositionKey));
+		FragmentCollectionBag fragmentCollectionBag = _getFragmentCollectionBag(
+			new FragmentCompositionKey(fragmentCompositionKey));
+
+		if (fragmentCollectionBag == null) {
+			return null;
+		}
+
+		Map<String, FragmentComposition> fragmentCompostions =
+			fragmentCollectionBag._fragmentCompostions;
+
+		return fragmentCompostions.get(fragmentCompositionKey);
+	}
+
+	@Override
+	public FragmentComposition getFragmentComposition(
+		String fragmentCompositionKey, Locale locale) {
+
+		FragmentCollectionBag fragmentCollectionBag = _getFragmentCollectionBag(
+			new FragmentCompositionKey(fragmentCompositionKey));
 
 		if (fragmentCollectionBag == null) {
 			return null;
@@ -130,14 +146,18 @@ public class FragmentCollectionContributorRegistryImpl
 		FragmentCollectionContributor fragmentCollectionContributor =
 			fragmentCollectionBag._fragmentCollectionContributor;
 
-		if (!fragmentCollectionContributor.isEnabled()) {
-			return null;
+		for (FragmentComposition fragmentComposition :
+				fragmentCollectionContributor.getFragmentCompositions(locale)) {
+
+			if (Objects.equals(
+					fragmentComposition.getFragmentCompositionKey(),
+					fragmentCompositionKey)) {
+
+				return fragmentComposition;
+			}
 		}
 
-		Map<String, FragmentComposition> fragmentCompostions =
-			fragmentCollectionBag._fragmentCompostions;
-
-		return fragmentCompostions.get(fragmentCompositionKey);
+		return null;
 	}
 
 	@Override
@@ -208,6 +228,27 @@ public class FragmentCollectionContributorRegistryImpl
 	}
 
 	@Override
+	public FragmentEntry getFragmentEntry(
+		String fragmentEntryKey, Locale locale) {
+
+		FragmentEntry fragmentEntry = getFragmentEntry(fragmentEntryKey);
+
+		if (fragmentEntry == null) {
+			return null;
+		}
+
+		FragmentEntry localizedFragmentEntry =
+			(FragmentEntry)fragmentEntry.clone();
+
+		localizedFragmentEntry.setName(
+			getFragmentEntryName(fragmentEntryKey, locale));
+		localizedFragmentEntry.setImagePreviewURL(
+			fragmentEntry.getImagePreviewURL(null));
+
+		return localizedFragmentEntry;
+	}
+
+	@Override
 	public String getFragmentEntryName(String fragmentEntryKey, Locale locale) {
 		FragmentCollectionBag fragmentCollectionBag = _getFragmentCollectionBag(
 			fragmentEntryKey);
@@ -251,15 +292,19 @@ public class FragmentCollectionContributorRegistryImpl
 			bundleContext, FragmentCollectionContributor.class,
 			"(fragment.collection.key=*)",
 			(serviceReference, emitter) -> {
-				emitter.emit(
-					new FragmentCollectionKey(
-						(String)serviceReference.getProperty(
-							"fragment.collection.key")));
-
 				FragmentCollectionContributor fragmentCollectionContributor =
 					bundleContext.getService(serviceReference);
 
+				if (fragmentCollectionContributor == null) {
+					return;
+				}
+
 				try {
+					emitter.emit(
+						new FragmentCollectionKey(
+							(String)serviceReference.getProperty(
+								"fragment.collection.key")));
+
 					for (FragmentComposition fragmentComposition :
 							fragmentCollectionContributor.
 								getFragmentCompositions()) {
@@ -315,15 +360,13 @@ public class FragmentCollectionContributorRegistryImpl
 		}
 	}
 
-	private FragmentCollectionBag _getFragmentCollectionBag(
-		String fragmentEntryKey) {
-
-		if (fragmentEntryKey == null) {
+	private FragmentCollectionBag _getFragmentCollectionBag(Object key) {
+		if (key == null) {
 			return null;
 		}
 
 		FragmentCollectionBag fragmentCollectionBag =
-			_serviceTrackerMap.getService(fragmentEntryKey);
+			_serviceTrackerMap.getService(key);
 
 		if (fragmentCollectionBag == null) {
 			return null;

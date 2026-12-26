@@ -47,14 +47,9 @@ public class SitemapGroupConfigurationDisplayContext {
 			return _includeCategoriesDisabled;
 		}
 
-		if (_sitemapConfigurationManager.includeCategoriesCompanyEnabled(
-				_themeDisplay.getCompanyId())) {
-
-			_includeCategoriesDisabled = false;
-		}
-		else {
-			_includeCategoriesDisabled = true;
-		}
+		_includeCategoriesDisabled =
+			!_sitemapConfigurationManager.includeCategoriesCompanyEnabled(
+				_themeDisplay.getCompanyId());
 
 		return _includeCategoriesDisabled;
 	}
@@ -66,14 +61,9 @@ public class SitemapGroupConfigurationDisplayContext {
 			return _includeCommerceProductsDisabled;
 		}
 
-		if (_sitemapConfigurationManager.includeCommerceProductsCompanyEnabled(
-				_themeDisplay.getCompanyId())) {
-
-			_includeCommerceProductsDisabled = false;
-		}
-		else {
-			_includeCommerceProductsDisabled = true;
-		}
+		_includeCommerceProductsDisabled =
+			!_sitemapConfigurationManager.includeCommerceProductsCompanyEnabled(
+				_themeDisplay.getCompanyId());
 
 		return _includeCommerceProductsDisabled;
 	}
@@ -83,14 +73,9 @@ public class SitemapGroupConfigurationDisplayContext {
 			return _includePagesDisabled;
 		}
 
-		if (_sitemapConfigurationManager.includePagesCompanyEnabled(
-				_themeDisplay.getCompanyId())) {
-
-			_includePagesDisabled = false;
-		}
-		else {
-			_includePagesDisabled = true;
-		}
+		_includePagesDisabled =
+			!_sitemapConfigurationManager.includePagesCompanyEnabled(
+				_themeDisplay.getCompanyId());
 
 		return _includePagesDisabled;
 	}
@@ -100,14 +85,9 @@ public class SitemapGroupConfigurationDisplayContext {
 			return _includeWebContentDisabled;
 		}
 
-		if (_sitemapConfigurationManager.includeWebContentCompanyEnabled(
-				_themeDisplay.getCompanyId())) {
-
-			_includeWebContentDisabled = false;
-		}
-		else {
-			_includeWebContentDisabled = true;
-		}
+		_includeWebContentDisabled =
+			!_sitemapConfigurationManager.includeWebContentCompanyEnabled(
+				_themeDisplay.getCompanyId());
 
 		return _includeWebContentDisabled;
 	}

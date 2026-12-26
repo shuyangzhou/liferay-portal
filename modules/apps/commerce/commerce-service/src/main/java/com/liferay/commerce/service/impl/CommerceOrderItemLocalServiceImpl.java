@@ -243,7 +243,7 @@ public class CommerceOrderItemLocalServiceImpl
 				BigDecimal.ONE);
 
 			commerceProductPrice = _getStaticCommerceProductPrice(
-				commerceOptionValue.getCPInstanceId(),
+				cpInstance, commerceOptionValue.getCPInstanceId(),
 				commerceOrder.getCommerceCurrency(),
 				childCommerceOrderItem.getCommerceOrder(), currentQuantity,
 				commerceOptionValue.getPrice(), BigDecimal.ONE,
@@ -1021,7 +1021,7 @@ public class CommerceOrderItemLocalServiceImpl
 				_setCommerceOrderItemPrice(
 					childCommerceOrderItem,
 					_getStaticCommerceProductPrice(
-						commerceOptionValue.getCPInstanceId(),
+						cpInstance, commerceOptionValue.getCPInstanceId(),
 						commerceOrder.getCommerceCurrency(),
 						childCommerceOrderItem.getCommerceOrder(),
 						childCommerceOrderItem.getQuantity(),
@@ -1893,9 +1893,9 @@ public class CommerceOrderItemLocalServiceImpl
 	}
 
 	private CommerceProductPrice _getStaticCommerceProductPrice(
-			long cpInstanceId, CommerceCurrency commerceCurrency,
-			CommerceOrder commerceOrder, BigDecimal quantity,
-			BigDecimal optionValuePrice,
+			CPInstance parentCPInstance, long cpInstanceId,
+			CommerceCurrency commerceCurrency, CommerceOrder commerceOrder,
+			BigDecimal quantity, BigDecimal optionValuePrice,
 			BigDecimal unitOfMeasureIncrementalOrderQuantity,
 			String unitOfMeasureKey)
 		throws PortalException {
@@ -1909,6 +1909,11 @@ public class CommerceOrderItemLocalServiceImpl
 
 		if (optionValuePrice == null) {
 			optionValuePrice = BigDecimal.ZERO;
+		}
+		else if (parentCPInstance != null) {
+			optionValuePrice = CommercePriceConverterUtil.getConvertedPrice(
+				parentCPInstance.getCommerceCatalog(), commerceCurrency,
+				optionValuePrice);
 		}
 
 		commerceProductPriceImpl.setUnitPrice(
@@ -2809,6 +2814,7 @@ public class CommerceOrderItemLocalServiceImpl
 
 			CommerceProductPrice staticCommerceProductPrice =
 				_getStaticCommerceProductPrice(
+					commerceOrderItem.fetchCPInstance(),
 					commerceOptionValue.getCPInstanceId(),
 					commerceOrder.getCommerceCurrency(), commerceOrder,
 					currentQuantity, commerceOptionValue.getPrice(),

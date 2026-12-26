@@ -83,7 +83,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.TeamLocalServiceUtil;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalServiceUtil;
 import com.liferay.portal.kernel.util.AggregateClassLoader;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateRange;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
@@ -602,15 +601,6 @@ public class PortletDataContextImpl implements PortletDataContext {
 	}
 
 	@Override
-	public Object fromXML(byte[] bytes) {
-		if (ArrayUtil.isEmpty(bytes)) {
-			return null;
-		}
-
-		return _xStream.fromXML(new String(bytes));
-	}
-
-	@Override
 	public Object fromXML(String xml) {
 		if (Validator.isNull(xml)) {
 			return null;
@@ -639,16 +629,6 @@ public class PortletDataContextImpl implements PortletDataContext {
 	@Override
 	public String[] getAssetTagNames(Class<?> clazz, Serializable classPK) {
 		return getAssetTagNames(_getPrimaryKeyString(clazz, classPK));
-	}
-
-	@Override
-	public String[] getAssetTagNames(String className, Serializable classPK) {
-		return getAssetTagNames(_getPrimaryKeyString(className, classPK));
-	}
-
-	@Override
-	public Map<String, String[]> getAssetTagNamesMap() {
-		return _assetTagNamesMap;
 	}
 
 	@Override
@@ -1213,15 +1193,6 @@ public class PortletDataContextImpl implements PortletDataContext {
 		}
 
 		return getZipReader().getEntryAsString(path);
-	}
-
-	@Override
-	public List<String> getZipFolderEntries(String path) {
-		if (!Validator.isFilePath(path, false)) {
-			return null;
-		}
-
-		return getZipReader().getFolderEntries(path);
 	}
 
 	@Override

@@ -54,8 +54,6 @@ import java.util.logging.LogManager;
 
 import javax.sql.DataSource;
 
-import org.apache.commons.lang.time.StopWatch;
-
 import org.hibernate.SessionFactory;
 
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
@@ -129,10 +127,6 @@ public class InitUtil {
 		if (_initialized) {
 			return;
 		}
-
-		StopWatch stopWatch = new StopWatch();
-
-		stopWatch.start();
 
 		// Set the default locale used by Liferay. This locale is no longer set
 		// at the VM level. See LEP-2584.
@@ -223,11 +217,6 @@ public class InitUtil {
 			new UnsecureSAXReaderUtil();
 
 		unsecureSAXReaderUtil.setSAXReader(new SAXReaderImpl());
-
-		if (_PRINT_TIME) {
-			System.out.println(
-				"InitAction takes " + stopWatch.getTime() + " ms");
-		}
 
 		_initialized = true;
 	}
@@ -320,10 +309,6 @@ public class InitUtil {
 		_initialized = true;
 	}
 
-	public static boolean isInitialized() {
-		return _initialized;
-	}
-
 	public static void registerContext() {
 		if (_appApplicationContext != null) {
 			ModuleFrameworkUtil.registerContext(_appApplicationContext);
@@ -368,8 +353,6 @@ public class InitUtil {
 		_appApplicationContext = null;
 		_initialized = false;
 	}
-
-	private static final boolean _PRINT_TIME = false;
 
 	private static final Log _log = LogFactoryUtil.getLog(InitUtil.class);
 

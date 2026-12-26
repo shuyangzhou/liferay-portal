@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.ClassUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.io.File;
-import java.io.InputStream;
 import java.io.Serializable;
 
 import java.util.List;
@@ -76,16 +75,6 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 
 	@Override
 	public void addBackgroundTaskAttachment(
-			long userId, long backgroundTaskId, String fileName,
-			InputStream inputStream)
-		throws PortalException {
-
-		_backgroundTaskLocalService.addBackgroundTaskAttachment(
-			userId, backgroundTaskId, fileName, inputStream);
-	}
-
-	@Override
-	public void addBackgroundTaskAttachment(
 			long userId, long backgroundTaskId, String sourceFileName,
 			String title, File file)
 		throws PortalException {
@@ -111,31 +100,6 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 	}
 
 	@Override
-	public BackgroundTask amendBackgroundTask(
-		long backgroundTaskId, Map<String, Serializable> taskContextMap,
-		int status, String statusMessage, ServiceContext serviceContext) {
-
-		com.liferay.portal.background.task.model.BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.amendBackgroundTask(
-				backgroundTaskId, taskContextMap, null, status, statusMessage,
-				serviceContext);
-
-		if (backgroundTask == null) {
-			return null;
-		}
-
-		return new BackgroundTaskImpl(backgroundTask);
-	}
-
-	@Override
-	public void cleanUpBackgroundTask(
-		BackgroundTask backgroundTask, int status) {
-
-		_backgroundTaskLocalService.cleanUpBackgroundTask(
-			backgroundTask.getBackgroundTaskId(), status);
-	}
-
-	@Override
 	public void cleanUpBackgroundTasks() {
 		_backgroundTaskLocalService.cleanUpBackgroundTasks();
 	}
@@ -151,26 +115,10 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 	}
 
 	@Override
-	public void deleteCompanyBackgroundTasks(long companyId)
-		throws PortalException {
-
-		_backgroundTaskLocalService.deleteCompanyBackgroundTasks(companyId);
-	}
-
-	@Override
 	public void deleteGroupBackgroundTasks(long groupId)
 		throws PortalException {
 
 		_backgroundTaskLocalService.deleteGroupBackgroundTasks(groupId);
-	}
-
-	@Override
-	public void deleteGroupBackgroundTasks(
-			long groupId, String name, String taskExecutorClassName)
-		throws PortalException {
-
-		_backgroundTaskLocalService.deleteGroupBackgroundTasks(
-			groupId, name, taskExecutorClassName);
 	}
 
 	@Override
@@ -203,49 +151,11 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 	}
 
 	@Override
-	public BackgroundTask fetchFirstBackgroundTask(
-		String taskExecutorClassName, int status) {
-
-		com.liferay.portal.background.task.model.BackgroundTask
-			backgroundTaskModel =
-				_backgroundTaskLocalService.fetchFirstBackgroundTask(
-					taskExecutorClassName, status);
-
-		if (backgroundTaskModel == null) {
-			return null;
-		}
-
-		return new BackgroundTaskImpl(backgroundTaskModel);
-	}
-
-	@Override
-	public BackgroundTask fetchFirstBackgroundTask(
-		String taskExecutorClassName, int status,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		com.liferay.portal.background.task.model.BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.fetchFirstBackgroundTask(
-				taskExecutorClassName, status, _translate(orderByComparator));
-
-		if (backgroundTask == null) {
-			return null;
-		}
-
-		return new BackgroundTaskImpl(backgroundTask);
-	}
-
-	@Override
 	public BackgroundTask getBackgroundTask(long backgroundTaskId)
 		throws PortalException {
 
 		return new BackgroundTaskImpl(
 			_backgroundTaskLocalService.getBackgroundTask(backgroundTaskId));
-	}
-
-	@Override
-	public String getBackgroundTaskStatusJSON(long backgroundTaskId) {
-		return _backgroundTaskLocalService.getBackgroundTaskStatusJSON(
-			backgroundTaskId);
 	}
 
 	@Override
@@ -308,31 +218,11 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 
 	@Override
 	public List<BackgroundTask> getBackgroundTasks(
-		long groupId, String[] taskExecutorClassNames) {
-
-		return _translate(
-			_backgroundTaskLocalService.getBackgroundTasks(
-				new long[] {groupId}, taskExecutorClassNames));
-	}
-
-	@Override
-	public List<BackgroundTask> getBackgroundTasks(
 		long groupId, String[] taskExecutorClassNames, int status) {
 
 		return _translate(
 			_backgroundTaskLocalService.getBackgroundTasks(
 				groupId, taskExecutorClassNames, status));
-	}
-
-	@Override
-	public List<BackgroundTask> getBackgroundTasks(
-		long groupId, String[] taskExecutorClassNames, int start, int end,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		return _translate(
-			_backgroundTaskLocalService.getBackgroundTasks(
-				new long[] {groupId}, taskExecutorClassNames, start, end,
-				_translate(orderByComparator)));
 	}
 
 	@Override
@@ -360,17 +250,6 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 
 	@Override
 	public List<BackgroundTask> getBackgroundTasks(
-		long[] groupIds, String name, String taskExecutorClassName, int start,
-		int end, OrderByComparator<BackgroundTask> orderByComparator) {
-
-		return _translate(
-			_backgroundTaskLocalService.getBackgroundTasks(
-				groupIds, name, taskExecutorClassName, start, end,
-				_translate(orderByComparator)));
-	}
-
-	@Override
-	public List<BackgroundTask> getBackgroundTasks(
 		long[] groupIds, String name, String[] taskExecutorClassNames,
 		int start, int end,
 		OrderByComparator<BackgroundTask> orderByComparator) {
@@ -378,46 +257,6 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 		return _translate(
 			_backgroundTaskLocalService.getBackgroundTasks(
 				groupIds, name, taskExecutorClassNames, start, end,
-				_translate(orderByComparator)));
-	}
-
-	@Override
-	public List<BackgroundTask> getBackgroundTasks(
-		String taskExecutorClassName, int status) {
-
-		return _translate(
-			_backgroundTaskLocalService.getBackgroundTasks(
-				taskExecutorClassName, status));
-	}
-
-	@Override
-	public List<BackgroundTask> getBackgroundTasks(
-		String taskExecutorClassName, int status, int start, int end,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		return _translate(
-			_backgroundTaskLocalService.getBackgroundTasks(
-				taskExecutorClassName, status, start, end,
-				_translate(orderByComparator)));
-	}
-
-	@Override
-	public List<BackgroundTask> getBackgroundTasks(
-		String[] taskExecutorClassNames, int status) {
-
-		return _translate(
-			_backgroundTaskLocalService.getBackgroundTasks(
-				taskExecutorClassNames, status));
-	}
-
-	@Override
-	public List<BackgroundTask> getBackgroundTasks(
-		String[] taskExecutorClassNames, int status, int start, int end,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		return _translate(
-			_backgroundTaskLocalService.getBackgroundTasks(
-				taskExecutorClassNames, status, start, end,
 				_translate(orderByComparator)));
 	}
 
@@ -483,14 +322,6 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 
 	@Override
 	public int getBackgroundTasksCount(
-		long groupId, String[] taskExecutorClassNames) {
-
-		return _backgroundTaskLocalService.getBackgroundTasksCount(
-			new long[] {groupId}, taskExecutorClassNames);
-	}
-
-	@Override
-	public int getBackgroundTasksCount(
 		long groupId, String[] taskExecutorClassNames, boolean completed) {
 
 		return _backgroundTaskLocalService.getBackgroundTasksCount(
@@ -515,14 +346,6 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 
 	@Override
 	public int getBackgroundTasksCount(
-		long[] groupIds, String name, String taskExecutorClassName) {
-
-		return _backgroundTaskLocalService.getBackgroundTasksCount(
-			groupIds, name, taskExecutorClassName);
-	}
-
-	@Override
-	public int getBackgroundTasksCount(
 		long[] groupIds, String name, String taskExecutorClassName,
 		boolean completed) {
 
@@ -541,11 +364,6 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 	@Override
 	public void resumeBackgroundTask(long backgroundTaskId) {
 		_backgroundTaskLocalService.resumeBackgroundTask(backgroundTaskId);
-	}
-
-	@Override
-	public void triggerBackgroundTask(long backgroundTaskId) {
-		_backgroundTaskLocalService.triggerBackgroundTask(backgroundTaskId);
 	}
 
 	private List<BackgroundTask> _translate(

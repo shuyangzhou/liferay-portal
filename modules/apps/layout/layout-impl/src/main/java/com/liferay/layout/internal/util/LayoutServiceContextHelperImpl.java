@@ -241,8 +241,7 @@ public class LayoutServiceContextHelperImpl
 
 			_layout = layout;
 
-			_setHttpServletRequestAttributes(
-				originalServiceContext, _permissionChecker, _user);
+			_setHttpServletRequestAttributes(originalServiceContext);
 
 			_setCompanyServiceContext();
 		}
@@ -542,13 +541,12 @@ public class LayoutServiceContextHelperImpl
 		}
 
 		private ThemeDisplay _getThemeDisplay(
-				Company company, ServiceContext originalServiceContext,
-				PermissionChecker permissionChecker, User user)
+				ServiceContext originalServiceContext)
 			throws PortalException {
 
 			ThemeDisplay themeDisplay = ThemeDisplayFactory.create();
 
-			themeDisplay.setCompany(company);
+			themeDisplay.setCompany(_company);
 
 			themeDisplay.setPathContext(_portal.getPathContext());
 			themeDisplay.setPathFriendlyURLPrivateGroup(
@@ -559,18 +557,18 @@ public class LayoutServiceContextHelperImpl
 				_portal.getPathFriendlyURLPublic());
 			themeDisplay.setPathImage(_portal.getPathImage());
 			themeDisplay.setPathMain(_portal.getPathMain());
-			themeDisplay.setPermissionChecker(permissionChecker);
-			themeDisplay.setRealUser(user);
+			themeDisplay.setPermissionChecker(_permissionChecker);
+			themeDisplay.setRealUser(_user);
 			themeDisplay.setScopeGroupId(_group.getGroupId());
-			themeDisplay.setSignedIn(!user.isGuestUser());
+			themeDisplay.setSignedIn(!_user.isGuestUser());
 			themeDisplay.setSiteGroupId(_group.getGroupId());
 			themeDisplay.setThemeCssFastLoad(PropsValues.THEME_CSS_FAST_LOAD);
 			themeDisplay.setThemeJsFastLoad(PropsValues.JAVASCRIPT_FAST_LOAD);
-			themeDisplay.setTimeZone(user.getTimeZone());
-			themeDisplay.setUser(user);
+			themeDisplay.setTimeZone(_user.getTimeZone());
+			themeDisplay.setUser(_user);
 
-			_setCompanyLogo(themeDisplay, company);
-			_setPortalURL(company, originalServiceContext, themeDisplay);
+			_setCompanyLogo(themeDisplay);
+			_setPortalURL(originalServiceContext, themeDisplay);
 
 			if (_layout != null) {
 				themeDisplay.setLanguageId(_layout.getDefaultLanguageId());
@@ -595,10 +593,10 @@ public class LayoutServiceContextHelperImpl
 					}
 
 					colorScheme = _themeLocalService.getColorScheme(
-						company.getCompanyId(), layoutSet.getThemeId(),
+						_company.getCompanyId(), layoutSet.getThemeId(),
 						layoutSet.getColorSchemeId());
 					theme = _themeLocalService.getTheme(
-						company.getCompanyId(), layoutSet.getThemeId());
+						_company.getCompanyId(), layoutSet.getThemeId());
 				}
 
 				if (theme != null) {
@@ -648,12 +646,10 @@ public class LayoutServiceContextHelperImpl
 			}
 		}
 
-		private void _setCompanyLogo(
-			ThemeDisplay themeDisplay, Company company) {
-
+		private void _setCompanyLogo(ThemeDisplay themeDisplay) {
 			String companyLogo = _portal.getPathImage() + "/company_logo";
 
-			long companyLogoId = company.getLogoId();
+			long companyLogoId = _company.getLogoId();
 
 			if (companyLogoId <= 0) {
 				themeDisplay.setCompanyLogo(companyLogo);
@@ -692,8 +688,7 @@ public class LayoutServiceContextHelperImpl
 		}
 
 		private void _setHttpServletRequestAttributes(
-				ServiceContext originalServiceContext,
-				PermissionChecker permissionChecker, User user)
+				ServiceContext originalServiceContext)
 			throws PortalException {
 
 			_httpServletRequest.setAttribute(
@@ -703,7 +698,7 @@ public class LayoutServiceContextHelperImpl
 				ServletContextPool.get(_portal.getServletContextName()));
 
 			ThemeDisplay themeDisplay = _getThemeDisplay(
-				_company, originalServiceContext, permissionChecker, user);
+				originalServiceContext);
 
 			_httpServletRequest.setAttribute(
 				WebKeys.LAYOUT, themeDisplay.getLayout());
@@ -712,7 +707,7 @@ public class LayoutServiceContextHelperImpl
 			_httpServletRequest.setAttribute(
 				WebKeys.THEME_DISPLAY, themeDisplay);
 
-			_httpServletRequest.setAttribute(WebKeys.USER, user);
+			_httpServletRequest.setAttribute(WebKeys.USER, _user);
 			_httpServletRequest.setAttribute(
 				WebKeys.USER_ID, _user.getUserId());
 
@@ -722,8 +717,7 @@ public class LayoutServiceContextHelperImpl
 		}
 
 		private void _setPortalURL(
-			Company company, ServiceContext originalServiceContext,
-			ThemeDisplay themeDisplay) {
+			ServiceContext originalServiceContext, ThemeDisplay themeDisplay) {
 
 			HttpServletRequest originalHttpServletRequest = null;
 			ThemeDisplay originalThemeDisplay = null;
@@ -764,7 +758,7 @@ public class LayoutServiceContextHelperImpl
 					_portal.getForwardedPort(originalHttpServletRequest));
 			}
 			else {
-				themeDisplay.setPortalDomain(company.getVirtualHostname());
+				themeDisplay.setPortalDomain(_company.getVirtualHostname());
 
 				boolean secure = _isSecure();
 
@@ -772,12 +766,12 @@ public class LayoutServiceContextHelperImpl
 
 				themeDisplay.setPortalURL(
 					_portal.getPortalURL(
-						company.getVirtualHostname(), portalServerPort,
+						_company.getVirtualHostname(), portalServerPort,
 						secure));
 
 				themeDisplay.setSecure(secure);
 
-				themeDisplay.setServerName(company.getVirtualHostname());
+				themeDisplay.setServerName(_company.getVirtualHostname());
 				themeDisplay.setServerPort(portalServerPort);
 			}
 

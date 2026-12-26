@@ -76,8 +76,6 @@ public class DiscardDraftStyleBookEntryMVCActionCommand
 		}
 
 		if (!SessionErrors.isEmpty(actionRequest)) {
-			hideDefaultErrorMessage(actionRequest);
-
 			sendRedirect(actionRequest, actionResponse);
 		}
 	}

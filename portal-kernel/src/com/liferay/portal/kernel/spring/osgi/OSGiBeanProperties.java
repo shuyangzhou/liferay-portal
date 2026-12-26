@@ -84,31 +84,6 @@ public @interface OSGiBeanProperties {
 	public static class Convert {
 
 		/**
-		 * Returns a properties map representing the object's OSGi bean
-		 * properties.
-		 *
-		 * @param  object the object that is possibly annotated with {@link
-		 *         OSGiBeanProperties}
-		 * @return a properties map representing the object's OSGi bean
-		 *         properties. The map will be <code>null</code> if the object
-		 *         is not annotated with {@link OSGiBeanProperties} or will be
-		 *         empty if the object is annotated with {@link
-		 *         OSGiBeanProperties} but has no properties.
-		 */
-		public static Map<String, Object> fromObject(Object object) {
-			Class<? extends Object> clazz = object.getClass();
-
-			OSGiBeanProperties osgiBeanProperties = clazz.getAnnotation(
-				OSGiBeanProperties.class);
-
-			if (osgiBeanProperties == null) {
-				return null;
-			}
-
-			return toMap(osgiBeanProperties);
-		}
-
-		/**
 		 * Returns a properties map representing the {@link OSGiBeanProperties}
 		 * instance.
 		 *

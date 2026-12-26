@@ -149,20 +149,6 @@ public class RulesEngineImpl implements RulesEngine {
 		_knowledgeBaseMap.remove(domainName);
 	}
 
-	public void setDefaultRulesLanguage(String defaultRulesLanguage) {
-		_defaultResourceType = ResourceType.getResourceType(
-			defaultRulesLanguage);
-	}
-
-	public void setRulesLanguageMapping(Map<String, String> rulesLanguageMap) {
-		for (Map.Entry<String, String> entry : rulesLanguageMap.entrySet()) {
-			RulesLanguage rulesLanguage = RulesLanguage.valueOf(entry.getKey());
-
-			_resourceTypeMap.put(
-				rulesLanguage, ResourceType.getResourceType(entry.getValue()));
-		}
-	}
-
 	@Override
 	public void update(
 			String domainName, RulesResourceRetriever rulesResourceRetriever)
@@ -178,19 +164,22 @@ public class RulesEngineImpl implements RulesEngine {
 		Dictionary<String, Object> properties =
 			componentContext.getProperties();
 
-		setDefaultRulesLanguage(
+		_defaultResourceType = ResourceType.getResourceType(
 			GetterUtil.getString(
 				properties.get("rules.engine.default.language")));
 
-		setRulesLanguageMapping(_getRulesLanguageMap(properties));
+		Map<String, String> rulesLanguageMap = _getRulesLanguageMap(properties);
+
+		for (Map.Entry<String, String> entry : rulesLanguageMap.entrySet()) {
+			RulesLanguage rulesLanguage = RulesLanguage.valueOf(entry.getKey());
+
+			_resourceTypeMap.put(
+				rulesLanguage, ResourceType.getResourceType(entry.getValue()));
+		}
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_defaultResourceType = null;
-
-		_resourceTypeMap = null;
-
 		MVELRuntime.resetDebugger();
 	}
 
@@ -380,7 +369,7 @@ public class RulesEngineImpl implements RulesEngine {
 	private ResourceType _defaultResourceType;
 	private final Map<String, KnowledgeBase> _knowledgeBaseMap =
 		new ConcurrentHashMap<>();
-	private Map<RulesLanguage, ResourceType> _resourceTypeMap =
+	private final Map<RulesLanguage, ResourceType> _resourceTypeMap =
 		new ConcurrentHashMap<>();
 
 }

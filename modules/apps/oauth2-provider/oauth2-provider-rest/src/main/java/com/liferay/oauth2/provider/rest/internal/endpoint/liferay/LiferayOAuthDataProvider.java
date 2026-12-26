@@ -654,24 +654,6 @@ public class LiferayOAuthDataProvider
 			throw new OAuthServiceException(OAuthConstants.ACCESS_DENIED);
 		}
 
-		OAuth2Authorization oAuth2Authorization =
-			_oAuth2AuthorizationLocalService.
-				fetchOAuth2AuthorizationByRefreshTokenContent(refreshTokenKey);
-
-		if (oAuth2Authorization == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Remote client ", _getRemoteIP(),
-						" used unknown OAuth 2 refresh token for OAuth 2 ",
-						"client ID ", client.getClientId(),
-						". Repeating report may be a sign of a brute force ",
-						"attack"));
-			}
-
-			throw new OAuthServiceException(OAuthConstants.ACCESS_DENIED);
-		}
-
 		ServerAccessToken accessToken = doRefreshAccessToken(
 			client, oldRefreshToken, Collections.emptyList());
 

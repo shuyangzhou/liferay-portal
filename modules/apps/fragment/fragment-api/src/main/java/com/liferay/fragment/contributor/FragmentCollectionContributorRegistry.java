@@ -30,6 +30,9 @@ public interface FragmentCollectionContributorRegistry {
 	public FragmentComposition getFragmentComposition(
 		String fragmentCompositionKey);
 
+	public FragmentComposition getFragmentComposition(
+		String fragmentCompositionKey, Locale locale);
+
 	public Map<String, FragmentEntry> getFragmentEntries();
 
 	public default Map<String, FragmentEntry> getFragmentEntries(
@@ -39,6 +42,9 @@ public interface FragmentCollectionContributorRegistry {
 	}
 
 	public FragmentEntry getFragmentEntry(String fragmentEntryKey);
+
+	public FragmentEntry getFragmentEntry(
+		String fragmentEntryKey, Locale locale);
 
 	public String getFragmentEntryName(String fragmentEntryKey, Locale locale);
 

@@ -73,27 +73,6 @@ public class BackgroundTaskManagerUtil {
 			backgroundTaskId, taskContextMap, status, serviceContext);
 	}
 
-	public static BackgroundTask amendBackgroundTask(
-		long backgroundTaskId, Map<String, Serializable> taskContextMap,
-		int status, String statusMessage, ServiceContext serviceContext) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.amendBackgroundTask(
-			backgroundTaskId, taskContextMap, status, statusMessage,
-			serviceContext);
-	}
-
-	public static void cleanUpBackgroundTask(
-		BackgroundTask backgroundTask, int status) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		backgroundTaskManager.cleanUpBackgroundTask(backgroundTask, status);
-	}
-
 	public static void cleanUpBackgroundTasks() {
 		BackgroundTaskManager backgroundTaskManager =
 			_backgroundTaskManagerSnapshot.get();
@@ -110,15 +89,6 @@ public class BackgroundTaskManagerUtil {
 		return backgroundTaskManager.deleteBackgroundTask(backgroundTaskId);
 	}
 
-	public static void deleteCompanyBackgroundTasks(long companyId)
-		throws PortalException {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		backgroundTaskManager.deleteCompanyBackgroundTasks(companyId);
-	}
-
 	public static void deleteGroupBackgroundTasks(long groupId)
 		throws PortalException {
 
@@ -126,17 +96,6 @@ public class BackgroundTaskManagerUtil {
 			_backgroundTaskManagerSnapshot.get();
 
 		backgroundTaskManager.deleteGroupBackgroundTasks(groupId);
-	}
-
-	public static void deleteGroupBackgroundTasks(
-			long groupId, String name, String taskExecutorClassName)
-		throws PortalException {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		backgroundTaskManager.deleteGroupBackgroundTasks(
-			groupId, name, taskExecutorClassName);
 	}
 
 	public static BackgroundTask fetchBackgroundTask(long backgroundTaskId) {
@@ -157,27 +116,6 @@ public class BackgroundTaskManagerUtil {
 			groupId, taskExecutorClassName, completed, orderByComparator);
 	}
 
-	public static BackgroundTask fetchFirstBackgroundTask(
-		String taskExecutorClassName, int status) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.fetchFirstBackgroundTask(
-			taskExecutorClassName, status);
-	}
-
-	public static BackgroundTask fetchFirstBackgroundTask(
-		String taskExecutorClassName, int status,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.fetchFirstBackgroundTask(
-			taskExecutorClassName, status, orderByComparator);
-	}
-
 	public static BackgroundTask getBackgroundTask(long backgroundTaskId)
 		throws PortalException {
 
@@ -185,14 +123,6 @@ public class BackgroundTaskManagerUtil {
 			_backgroundTaskManagerSnapshot.get();
 
 		return backgroundTaskManager.getBackgroundTask(backgroundTaskId);
-	}
-
-	public static String getBackgroundTaskStatusJSON(long backgroundTaskId) {
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTaskStatusJSON(
-			backgroundTaskId);
 	}
 
 	public static List<BackgroundTask> getBackgroundTasks(
@@ -261,16 +191,6 @@ public class BackgroundTaskManagerUtil {
 	}
 
 	public static List<BackgroundTask> getBackgroundTasks(
-		long groupId, String[] taskExecutorClassNames) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasks(
-			groupId, taskExecutorClassNames);
-	}
-
-	public static List<BackgroundTask> getBackgroundTasks(
 		long groupId, String[] taskExecutorClassNames, int status) {
 
 		BackgroundTaskManager backgroundTaskManager =
@@ -278,17 +198,6 @@ public class BackgroundTaskManagerUtil {
 
 		return backgroundTaskManager.getBackgroundTasks(
 			groupId, taskExecutorClassNames, status);
-	}
-
-	public static List<BackgroundTask> getBackgroundTasks(
-		long groupId, String[] taskExecutorClassNames, int start, int end,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasks(
-			groupId, taskExecutorClassNames, start, end, orderByComparator);
 	}
 
 	public static List<BackgroundTask> getBackgroundTasks(
@@ -316,18 +225,6 @@ public class BackgroundTaskManagerUtil {
 	}
 
 	public static List<BackgroundTask> getBackgroundTasks(
-		long[] groupIds, String name, String taskExecutorClassName, int start,
-		int end, OrderByComparator<BackgroundTask> orderByComparator) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasks(
-			groupIds, name, taskExecutorClassName, start, end,
-			orderByComparator);
-	}
-
-	public static List<BackgroundTask> getBackgroundTasks(
 		long[] groupIds, String name, String[] taskExecutorClassNames,
 		int start, int end,
 		OrderByComparator<BackgroundTask> orderByComparator) {
@@ -338,48 +235,6 @@ public class BackgroundTaskManagerUtil {
 		return backgroundTaskManager.getBackgroundTasks(
 			groupIds, name, taskExecutorClassNames, start, end,
 			orderByComparator);
-	}
-
-	public static List<BackgroundTask> getBackgroundTasks(
-		String taskExecutorClassName, int status) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasks(
-			taskExecutorClassName, status);
-	}
-
-	public static List<BackgroundTask> getBackgroundTasks(
-		String taskExecutorClassName, int status, int start, int end,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasks(
-			taskExecutorClassName, status, start, end, orderByComparator);
-	}
-
-	public static List<BackgroundTask> getBackgroundTasks(
-		String[] taskExecutorClassNames, int status) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasks(
-			taskExecutorClassNames, status);
-	}
-
-	public static List<BackgroundTask> getBackgroundTasks(
-		String[] taskExecutorClassNames, int status, int start, int end,
-		OrderByComparator<BackgroundTask> orderByComparator) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasks(
-			taskExecutorClassNames, status, start, end, orderByComparator);
 	}
 
 	public static List<BackgroundTask> getBackgroundTasksByDuration(
@@ -447,16 +302,6 @@ public class BackgroundTaskManagerUtil {
 	}
 
 	public static int getBackgroundTasksCount(
-		long groupId, String[] taskExecutorClassNames) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasksCount(
-			groupId, taskExecutorClassNames);
-	}
-
-	public static int getBackgroundTasksCount(
 		long groupId, String[] taskExecutorClassNames, boolean completed) {
 
 		BackgroundTaskManager backgroundTaskManager =
@@ -487,16 +332,6 @@ public class BackgroundTaskManagerUtil {
 	}
 
 	public static int getBackgroundTasksCount(
-		long[] groupIds, String name, String taskExecutorClassName) {
-
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		return backgroundTaskManager.getBackgroundTasksCount(
-			groupIds, name, taskExecutorClassName);
-	}
-
-	public static int getBackgroundTasksCount(
 		long[] groupIds, String name, String taskExecutorClassName,
 		boolean completed) {
 
@@ -522,13 +357,6 @@ public class BackgroundTaskManagerUtil {
 			_backgroundTaskManagerSnapshot.get();
 
 		backgroundTaskManager.resumeBackgroundTask(backgroundTaskId);
-	}
-
-	public static void triggerBackgroundTask(long backgroundTaskId) {
-		BackgroundTaskManager backgroundTaskManager =
-			_backgroundTaskManagerSnapshot.get();
-
-		backgroundTaskManager.triggerBackgroundTask(backgroundTaskId);
 	}
 
 	private static final Snapshot<BackgroundTaskManager>

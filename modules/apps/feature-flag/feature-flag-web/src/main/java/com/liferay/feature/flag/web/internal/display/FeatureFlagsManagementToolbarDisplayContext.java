@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.MutableRenderParameters;
@@ -39,12 +38,6 @@ public class FeatureFlagsManagementToolbarDisplayContext
 		new Filter(
 			"status", "filter-by-status", new String[] {"enabled", "disabled"},
 			(featureFlag, currentValue) -> {
-				if ((currentValue == null) ||
-					Objects.equals(currentValue, "all")) {
-
-					return true;
-				}
-
 				if (Objects.equals(currentValue, "disabled") &&
 					!featureFlag.isEnabled()) {
 
@@ -110,8 +103,8 @@ public class FeatureFlagsManagementToolbarDisplayContext
 					labelItem.setDismissible(true);
 					labelItem.setLabel(
 						String.format(
-							"%s: %s", langGet(filter.getName()),
-							langGet(currentValue)));
+							"%s: %s", _langGet(filter.getName()),
+							_langGet(currentValue)));
 				});
 		}
 
@@ -136,14 +129,14 @@ public class FeatureFlagsManagementToolbarDisplayContext
 							Objects.equals(currentValue, value));
 						dropdownItem.setHref(
 							portletURL, filter.getParameterName(), value);
-						dropdownItem.setLabel(langGet(value));
+						dropdownItem.setLabel(_langGet(value));
 					});
 			}
 
 			dropdownItemList.addGroup(
 				dropdownGroupItem -> {
 					dropdownGroupItem.setDropdownItems(filterDropdownItemList);
-					dropdownGroupItem.setLabel(langGet(filter.getLabel()));
+					dropdownGroupItem.setLabel(_langGet(filter.getLabel()));
 				});
 		}
 
@@ -220,12 +213,8 @@ public class FeatureFlagsManagementToolbarDisplayContext
 		return null;
 	}
 
-	protected String langGet(String key, String... args) {
-		if (ArrayUtil.isEmpty(args)) {
-			return LanguageUtil.get(httpServletRequest, key);
-		}
-
-		return LanguageUtil.format(httpServletRequest, key, args);
+	private String _langGet(String key) {
+		return LanguageUtil.get(httpServletRequest, key);
 	}
 
 }

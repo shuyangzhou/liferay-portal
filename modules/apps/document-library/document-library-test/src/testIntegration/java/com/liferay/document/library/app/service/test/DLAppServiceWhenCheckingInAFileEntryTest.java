@@ -268,16 +268,19 @@ public class DLAppServiceWhenCheckingInAFileEntryTest
 		FileEntry checkedInFileEntry = dlAppService.getFileEntry(
 			updatedFileEntry.getFileEntryId());
 
-		FileVersion lastFileVersion = checkedInFileEntry.getFileVersion();
-
-		AssetEntry lastFileVersionAssetEntry =
-			AssetEntryLocalServiceUtil.getEntry(
-				DLFileEntryConstants.getClassName(),
-				lastFileVersion.getPrimaryKey());
+		AssetEntry assetEntry = AssetEntryLocalServiceUtil.getEntry(
+			DLFileEntryConstants.getClassName(),
+			checkedInFileEntry.getFileEntryId());
 
 		Assert.assertArrayEquals(
-			new String[] {"tag3", "tag4"},
-			lastFileVersionAssetEntry.getTagNames());
+			new String[] {"tag3", "tag4"}, assetEntry.getTagNames());
+
+		FileVersion lastFileVersion = checkedInFileEntry.getFileVersion();
+
+		Assert.assertNull(
+			AssetEntryLocalServiceUtil.fetchEntry(
+				DLFileEntryConstants.getClassName(),
+				lastFileVersion.getPrimaryKey()));
 	}
 
 	private void _assignSingleApproverWorkflow(

@@ -47,22 +47,20 @@ public class ResultRow
 
 		this(
 			rowId, object, primaryKey, pos, bold, StringPool.BLANK,
-			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK);
+			StringPool.BLANK);
 	}
 
 	public ResultRow(
 		String rowId, Object object, String primaryKey, int pos, boolean bold,
-		String ariaLabel, String cssClass, String state, String tabIndex) {
+		String cssClass, String state) {
 
 		_rowId = rowId;
 		_object = object;
 		_primaryKey = primaryKey;
 		_pos = pos;
 		_bold = bold;
-		_ariaLabel = ariaLabel;
 		_cssClass = cssClass;
 		_state = state;
-		_tabIndex = tabIndex;
 
 		_searchEntries = new ArrayList<>();
 	}
@@ -486,16 +484,6 @@ public class ResultRow
 	}
 
 	@Override
-	public String getAriaLabel() {
-		return _ariaLabel;
-	}
-
-	@Override
-	public String getClassHoverName() {
-		return _classHoverName;
-	}
-
-	@Override
 	public String getClassName() {
 		return _className;
 	}
@@ -550,11 +538,6 @@ public class ResultRow
 	}
 
 	@Override
-	public String getTabIndex() {
-		return _tabIndex;
-	}
-
-	@Override
 	public boolean isBold() {
 		return _bold;
 	}
@@ -575,18 +558,8 @@ public class ResultRow
 	}
 
 	@Override
-	public void setAriaLabel(String ariaLabel) {
-		_ariaLabel = ariaLabel;
-	}
-
-	@Override
 	public void setBold(boolean bold) {
 		_bold = bold;
-	}
-
-	@Override
-	public void setClassHoverName(String classHoverName) {
-		_classHoverName = classHoverName;
 	}
 
 	@Override
@@ -643,14 +616,7 @@ public class ResultRow
 		_state = state;
 	}
 
-	@Override
-	public void setTabIndex(String tabIndex) {
-		_tabIndex = tabIndex;
-	}
-
-	private String _ariaLabel;
 	private boolean _bold;
-	private String _classHoverName;
 	private String _className;
 	private String _cssClass;
 	private Map<String, Object> _data;
@@ -663,6 +629,5 @@ public class ResultRow
 	private final List<SearchEntry> _searchEntries;
 	private boolean _skip;
 	private String _state;
-	private String _tabIndex;
 
 }

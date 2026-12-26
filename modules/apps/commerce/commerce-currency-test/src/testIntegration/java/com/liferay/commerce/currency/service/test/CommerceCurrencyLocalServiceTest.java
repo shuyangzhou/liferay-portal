@@ -32,11 +32,16 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.test.rule.SearchTestRule;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.math.BigDecimal;
+
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -235,9 +240,31 @@ public class CommerceCurrencyLocalServiceTest {
 
 		BigDecimal oldExchangeRate = commerceCurrency.getRate();
 
-		_commerceCurrencyLocalService.updateExchangeRate(
-			commerceCurrency.getCommerceCurrencyId(),
-			TestExchangeRateProvider.NAME);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.commerce.currency.service.impl." +
+					"CommerceCurrencyLocalServiceImpl",
+				LoggerTestUtil.WARN)) {
+
+			_commerceCurrencyLocalService.updateExchangeRate(
+				commerceCurrency.getCommerceCurrencyId(),
+				TestExchangeRateProvider.NAME);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to update the exchange rate of FAIL with " +
+					TestExchangeRateProvider.NAME,
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+
+			Throwable throwable = logEntry.getThrowable();
+
+			Assert.assertSame(Exception.class, throwable.getClass());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 
 		commerceCurrency = _commerceCurrencyLocalService.getCommerceCurrency(
 			commerceCurrency.getCommerceCurrencyId());

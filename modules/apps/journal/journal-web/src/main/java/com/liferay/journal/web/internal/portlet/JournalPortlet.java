@@ -6,50 +6,23 @@
 package com.liferay.journal.web.internal.portlet;
 
 import com.liferay.asset.display.page.portlet.AssetDisplayPageFriendlyURLProvider;
-import com.liferay.asset.kernel.exception.AssetCategoryException;
-import com.liferay.asset.kernel.exception.AssetTagException;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.change.tracking.spi.history.util.CTTimelineUtil;
 import com.liferay.depot.group.provider.SiteConnectedGroupGroupProvider;
-import com.liferay.document.library.kernel.exception.DuplicateFileEntryException;
-import com.liferay.document.library.kernel.exception.FileSizeException;
 import com.liferay.dynamic.data.mapping.configuration.DDMWebConfiguration;
 import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
 import com.liferay.dynamic.data.mapping.exception.NoSuchTemplateException;
-import com.liferay.dynamic.data.mapping.exception.StorageFieldRequiredException;
 import com.liferay.dynamic.data.mapping.form.values.factory.DDMFormValuesFactory;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.util.DDMFormValuesToMapConverter;
 import com.liferay.dynamic.data.mapping.util.DDMTemplateHelper;
 import com.liferay.dynamic.data.mapping.util.FieldsToDDMFormValuesConverter;
-import com.liferay.exportimport.kernel.exception.ExportImportContentValidationException;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.journal.configuration.JournalFileUploadsConfiguration;
 import com.liferay.journal.constants.JournalConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.constants.JournalWebKeys;
-import com.liferay.journal.exception.ArticleContentException;
-import com.liferay.journal.exception.ArticleContentSizeException;
-import com.liferay.journal.exception.ArticleDisplayDateException;
-import com.liferay.journal.exception.ArticleExpirationDateException;
-import com.liferay.journal.exception.ArticleIdException;
-import com.liferay.journal.exception.ArticleSmallImageNameException;
-import com.liferay.journal.exception.ArticleSmallImageSizeException;
-import com.liferay.journal.exception.ArticleTitleException;
-import com.liferay.journal.exception.ArticleVersionException;
-import com.liferay.journal.exception.DuplicateArticleIdException;
-import com.liferay.journal.exception.DuplicateFeedIdException;
-import com.liferay.journal.exception.DuplicateFolderNameException;
-import com.liferay.journal.exception.FeedContentFieldException;
-import com.liferay.journal.exception.FeedIdException;
-import com.liferay.journal.exception.FeedNameException;
-import com.liferay.journal.exception.FeedTargetLayoutFriendlyUrlException;
-import com.liferay.journal.exception.FeedTargetPortletIdException;
-import com.liferay.journal.exception.FolderNameException;
-import com.liferay.journal.exception.InvalidDDMStructureException;
-import com.liferay.journal.exception.InvalidFolderException;
-import com.liferay.journal.exception.MaxAddMenuFavItemsException;
 import com.liferay.journal.exception.NoSuchArticleException;
 import com.liferay.journal.exception.NoSuchFeedException;
 import com.liferay.journal.exception.NoSuchFolderException;
@@ -66,7 +39,6 @@ import com.liferay.journal.web.internal.display.context.JournalEditDDMStructures
 import com.liferay.journal.web.internal.portlet.action.ActionUtil;
 import com.liferay.journal.web.internal.security.permission.resource.JournalArticlePermission;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.exception.LocaleException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
@@ -81,7 +53,6 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.upload.LiferayFileItemException;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -130,7 +101,6 @@ import org.osgi.service.component.annotations.Reference;
 		"com.liferay.portlet.use-default-template=true",
 		"jakarta.portlet.display-name=Web Content",
 		"jakarta.portlet.expiration-cache=0",
-		"jakarta.portlet.init-param.mvc-action-command-package-prefix=com.liferay.journal.web.portlet.action",
 		"jakarta.portlet.init-param.template-path=/META-INF/resources/",
 		"jakarta.portlet.init-param.view-template=/view.jsp",
 		"jakarta.portlet.name=" + JournalPortletKeys.JOURNAL,
@@ -341,36 +311,7 @@ public class JournalPortlet extends MVCPortlet {
 
 	@Override
 	protected boolean isSessionErrorException(Throwable throwable) {
-		if (throwable instanceof ArticleContentException ||
-			throwable instanceof ArticleContentSizeException ||
-			throwable instanceof ArticleDisplayDateException ||
-			throwable instanceof ArticleExpirationDateException ||
-			throwable instanceof ArticleIdException ||
-			throwable instanceof ArticleSmallImageNameException ||
-			throwable instanceof ArticleSmallImageSizeException ||
-			throwable instanceof ArticleTitleException ||
-			throwable instanceof ArticleVersionException ||
-			throwable instanceof AssetCategoryException ||
-			throwable instanceof AssetTagException ||
-			throwable instanceof DuplicateArticleIdException ||
-			throwable instanceof DuplicateFeedIdException ||
-			throwable instanceof DuplicateFileEntryException ||
-			throwable instanceof DuplicateFolderNameException ||
-			throwable instanceof ExportImportContentValidationException ||
-			throwable instanceof FeedContentFieldException ||
-			throwable instanceof FeedIdException ||
-			throwable instanceof FeedNameException ||
-			throwable instanceof FeedTargetLayoutFriendlyUrlException ||
-			throwable instanceof FeedTargetPortletIdException ||
-			throwable instanceof FileSizeException ||
-			throwable instanceof FolderNameException ||
-			throwable instanceof InvalidDDMStructureException ||
-			throwable instanceof InvalidFolderException ||
-			throwable instanceof LiferayFileItemException ||
-			throwable instanceof LocaleException ||
-			throwable instanceof MaxAddMenuFavItemsException ||
-			throwable instanceof PersistenceException ||
-			throwable instanceof StorageFieldRequiredException ||
+		if (throwable instanceof PersistenceException ||
 			throwable instanceof SystemException ||
 			super.isSessionErrorException(throwable)) {
 

@@ -13,7 +13,6 @@ import com.liferay.text.localizer.taglib.internal.address.util.AddressTextLocali
 
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
-import jakarta.servlet.jsp.tagext.BodyTag;
 
 import java.io.IOException;
 
@@ -35,7 +34,7 @@ public class AddressDisplayTag extends ParamAndPropertyAncestorTagImpl {
 			throw new JspException(ioException);
 		}
 
-		return BodyTag.EVAL_BODY_BUFFERED;
+		return EVAL_PAGE;
 	}
 
 	public void setAddress(Address address) {

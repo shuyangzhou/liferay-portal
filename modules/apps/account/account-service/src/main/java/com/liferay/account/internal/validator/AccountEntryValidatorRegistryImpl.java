@@ -25,11 +25,8 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.io.Serializable;
 
@@ -50,28 +47,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = AccountEntryValidatorRegistry.class)
 public class AccountEntryValidatorRegistryImpl
 	implements AccountEntryValidatorRegistry {
-
-	@Override
-	public AccountEntryValidator getAccountEntryValidator(String key) {
-		if (Validator.isNull(key)) {
-			return null;
-		}
-
-		ServiceWrapper<AccountEntryValidator>
-			accountEntryValidatorServiceWrapper = _serviceTrackerMap.getService(
-				key);
-
-		if (accountEntryValidatorServiceWrapper == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No account entry validator registered with key " + key);
-			}
-
-			return null;
-		}
-
-		return accountEntryValidatorServiceWrapper.getService();
-	}
 
 	@Override
 	public List<AccountEntryValidator> getAccountEntryValidators() {
@@ -210,9 +185,6 @@ public class AccountEntryValidatorRegistryImpl
 	protected void deactivate() {
 		_serviceTrackerMap.close();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AccountEntryValidatorRegistryImpl.class);
 
 	@Reference(
 		target = "(filter.factory.key=" + ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT + ")"

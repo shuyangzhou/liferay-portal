@@ -153,10 +153,9 @@ public class SiteInitializerFactoryImpl implements SiteInitializerFactory {
 			_layoutLocalService, _layoutPageTemplateEntryLocalService,
 			_layoutsImporter, _layoutPageTemplateStructureLocalService,
 			_layoutPageTemplateStructureRelLocalService, _layoutSetLocalService,
-			_layoutUtilityPageEntryLocalService, _listTypeDefinitionResource,
+			_layoutUtilityPageEntryLocalService,
 			_listTypeDefinitionResourceFactory, _listTypeEntryLocalService,
-			_listTypeEntryResource, _listTypeEntryResourceFactory,
-			_menuAccessConfigurationManager,
+			_listTypeEntryResourceFactory, _menuAccessConfigurationManager,
 			_notificationTemplateResourceFactory, _objectActionLocalService,
 			_objectDefinitionLocalService, _objectDefinitionResourceFactory,
 			_objectEntryLocalService, _objectEntryManager,
@@ -343,17 +342,11 @@ public class SiteInitializerFactoryImpl implements SiteInitializerFactory {
 	private LayoutsImporter _layoutsImporter;
 
 	@Reference
-	private ListTypeDefinitionResource _listTypeDefinitionResource;
-
-	@Reference
 	private ListTypeDefinitionResource.Factory
 		_listTypeDefinitionResourceFactory;
 
 	@Reference
 	private ListTypeEntryLocalService _listTypeEntryLocalService;
-
-	@Reference
-	private ListTypeEntryResource _listTypeEntryResource;
 
 	@Reference
 	private ListTypeEntryResource.Factory _listTypeEntryResourceFactory;

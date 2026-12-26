@@ -301,7 +301,9 @@ public class OrderItemUtil {
 			cpInstance = cpInstanceService.getCPInstance(orderItem.getSkuId());
 		}
 
-		if (orderItem.getSkuExternalReferenceCode() != null) {
+		if ((cpInstance == null) &&
+			(orderItem.getSkuExternalReferenceCode() != null)) {
+
 			cpInstance =
 				cpInstanceService.fetchCPInstanceByExternalReferenceCode(
 					orderItem.getSkuExternalReferenceCode(),

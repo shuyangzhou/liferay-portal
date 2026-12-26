@@ -14,7 +14,6 @@ import com.liferay.list.type.service.ListTypeDefinitionService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
@@ -57,10 +56,6 @@ public class ListTypeDefinitionResourceImpl
 
 		CPSpecificationOption cpSpecificationOption =
 			_cpSpecificationOptionService.getCPSpecificationOption(id);
-
-		if (ListUtil.isEmpty(cpSpecificationOption.getListTypeDefinitions())) {
-			return Page.of(Collections.emptyList());
-		}
 
 		return Page.of(
 			transform(

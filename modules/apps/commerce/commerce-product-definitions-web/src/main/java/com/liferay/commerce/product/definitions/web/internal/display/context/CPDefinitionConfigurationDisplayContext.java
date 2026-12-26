@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.product.definitions.web.internal.display.context;
 
-import com.liferay.account.service.AccountGroupRelLocalService;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngine;
@@ -13,19 +12,15 @@ import com.liferay.commerce.inventory.CPDefinitionInventoryEngineRegistry;
 import com.liferay.commerce.model.CPDAvailabilityEstimate;
 import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.model.CommerceAvailabilityEstimate;
-import com.liferay.commerce.product.constants.CPWebKeys;
+import com.liferay.commerce.product.display.context.BaseCPDefinitionsDisplayContext;
 import com.liferay.commerce.product.model.CPConfigurationEntry;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPMeasurementUnit;
 import com.liferay.commerce.product.model.CPTaxCategory;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CPMeasurementUnitLocalService;
 import com.liferay.commerce.product.service.CPTaxCategoryLocalService;
-import com.liferay.commerce.product.service.CommerceCatalogService;
-import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.product.servlet.taglib.ui.constants.CPDefinitionScreenNavigationConstants;
-import com.liferay.commerce.product.url.CPFriendlyURL;
 import com.liferay.commerce.service.CPDAvailabilityEstimateService;
 import com.liferay.commerce.service.CPDefinitionInventoryService;
 import com.liferay.commerce.service.CommerceAvailabilityEstimateLocalService;
@@ -33,15 +28,11 @@ import com.liferay.commerce.stock.activity.CommerceLowStockActivity;
 import com.liferay.commerce.stock.activity.CommerceLowStockActivityRegistry;
 import com.liferay.commerce.util.comparator.CommerceAvailabilityEstimatePriorityComparator;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -51,31 +42,21 @@ import java.util.List;
  * @author Alessio Antonio Rendina
  */
 public class CPDefinitionConfigurationDisplayContext
-	extends CPDefinitionsDisplayContext {
+	extends BaseCPDefinitionsDisplayContext {
 
 	public CPDefinitionConfigurationDisplayContext(
 		ActionHelper actionHelper, HttpServletRequest httpServletRequest,
-		AccountGroupRelLocalService accountGroupRelLocalService,
 		CommerceAvailabilityEstimateLocalService
 			commerceAvailabilityEstimateLocalService,
-		CommerceCatalogService commerceCatalogService,
-		CommerceChannelRelLocalService commerceChannelRelLocalService,
 		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		CommerceLowStockActivityRegistry commerceLowStockActivityRegistry,
-		ConfigurationProvider configurationProvider,
 		CPDAvailabilityEstimateService cpdAvailabilityEstimateService,
 		CPDefinitionInventoryEngineRegistry cpDefinitionInventoryEngineRegistry,
 		CPDefinitionInventoryService cpDefinitionInventoryService,
-		CPDefinitionService cpDefinitionService, CPFriendlyURL cpFriendlyURL,
 		CPMeasurementUnitLocalService cpMeasurementUnitLocalService,
-		CPTaxCategoryLocalService cpTaxCategoryLocalService,
-		PortletResourcePermission portletResourcePermission) {
+		CPTaxCategoryLocalService cpTaxCategoryLocalService) {
 
-		super(
-			actionHelper, httpServletRequest, accountGroupRelLocalService,
-			commerceCatalogService, commerceChannelRelLocalService,
-			configurationProvider, cpDefinitionService, cpFriendlyURL,
-			portletResourcePermission);
+		super(actionHelper, httpServletRequest);
 
 		_commerceAvailabilityEstimateLocalService =
 			commerceAvailabilityEstimateLocalService;
@@ -103,7 +84,14 @@ public class CPDefinitionConfigurationDisplayContext
 			return _cpDefinitionInventory;
 		}
 
-		_cpDefinitionInventory = _getCPDefinitionInventory();
+		long cpDefinitionId = ParamUtil.getLong(
+			cpRequestHelper.getRenderRequest(), "cpDefinitionId");
+
+		if (cpDefinitionId > 0) {
+			_cpDefinitionInventory =
+				_cpDefinitionInventoryService.
+					fetchCPDefinitionInventoryByCPDefinitionId(cpDefinitionId);
+		}
 
 		return _cpDefinitionInventory;
 	}
@@ -188,36 +176,6 @@ public class CPDefinitionConfigurationDisplayContext
 		return ParamUtil.getBoolean(
 			httpServletRequest, "purchasable",
 			cpConfigurationEntry.isPurchasable());
-	}
-
-	private CPDefinitionInventory _getCPDefinitionInventory()
-		throws PortalException {
-
-		RenderRequest renderRequest = cpRequestHelper.getRenderRequest();
-
-		CPDefinitionInventory cpDefinitionInventory =
-			(CPDefinitionInventory)renderRequest.getAttribute(
-				CPWebKeys.CP_DEFINITION_INVENTORY);
-
-		if (cpDefinitionInventory != null) {
-			return cpDefinitionInventory;
-		}
-
-		long cpDefinitionId = ParamUtil.getLong(
-			renderRequest, "cpDefinitionId");
-
-		if (cpDefinitionId > 0) {
-			cpDefinitionInventory =
-				_cpDefinitionInventoryService.
-					fetchCPDefinitionInventoryByCPDefinitionId(cpDefinitionId);
-		}
-
-		if (cpDefinitionInventory != null) {
-			renderRequest.setAttribute(
-				CPWebKeys.CP_DEFINITION_INVENTORY, cpDefinitionInventory);
-		}
-
-		return cpDefinitionInventory;
 	}
 
 	private final CommerceAvailabilityEstimateLocalService

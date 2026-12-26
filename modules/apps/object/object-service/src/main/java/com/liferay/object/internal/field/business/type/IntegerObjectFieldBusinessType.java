@@ -121,6 +121,9 @@ public class IntegerObjectFieldBusinessType
 
 		validateMaxLength(
 			9, ObjectFieldSettingConstants.NAME_DEFAULT_VALUE, defaultValue);
+
+		validateNumberDefaultValue(
+			Integer::valueOf, objectField, objectFieldSettingsValuesMap);
 	}
 
 	@Reference

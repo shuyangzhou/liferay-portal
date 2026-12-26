@@ -54,17 +54,7 @@ public class EditFormBodyTag extends IncludeTag {
 			return EVAL_BODY_INCLUDE;
 		}
 
-		EditFormTag editFormTag = (EditFormTag)findAncestorWithClass(
-			this, EditFormTag.class);
-
-		if ((editFormTag != null) && !editFormTag.isFluid() &&
-			!themeDisplay.isStatePopUp()) {
-
-			jspWriter.write("<div class=\"sheet sheet-lg\">");
-		}
-		else {
-			jspWriter.write("<div class=\"c-pt-3 c-px-3\">");
-		}
+		jspWriter.write("<div class=\"c-pt-3 c-px-3\">");
 
 		return EVAL_BODY_INCLUDE;
 	}

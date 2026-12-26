@@ -21,10 +21,6 @@ import java.util.UUID;
  */
 public class ClusterRequest implements Serializable {
 
-	public static ClusterRequest createMulticastRequest(Serializable payload) {
-		return createMulticastRequest(payload, false);
-	}
-
 	public static ClusterRequest createMulticastRequest(
 		Serializable payload, boolean skipLocal) {
 

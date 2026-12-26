@@ -5,19 +5,12 @@
 
 package com.liferay.item.selector.url.web.internal.display.context;
 
-import com.liferay.item.selector.url.web.internal.ItemSelectorURLView;
-
-import java.util.Locale;
-
 /**
  * @author Roberto Díaz
  */
 public class ItemSelectorURLViewDisplayContext {
 
-	public ItemSelectorURLViewDisplayContext(
-		ItemSelectorURLView itemSelectorURLView, String itemSelectedEventName) {
-
-		_itemSelectorURLView = itemSelectorURLView;
+	public ItemSelectorURLViewDisplayContext(String itemSelectedEventName) {
 		_itemSelectedEventName = itemSelectedEventName;
 	}
 
@@ -25,11 +18,6 @@ public class ItemSelectorURLViewDisplayContext {
 		return _itemSelectedEventName;
 	}
 
-	public String getTitle(Locale locale) {
-		return _itemSelectorURLView.getTitle(locale);
-	}
-
 	private final String _itemSelectedEventName;
-	private final ItemSelectorURLView _itemSelectorURLView;
 
 }

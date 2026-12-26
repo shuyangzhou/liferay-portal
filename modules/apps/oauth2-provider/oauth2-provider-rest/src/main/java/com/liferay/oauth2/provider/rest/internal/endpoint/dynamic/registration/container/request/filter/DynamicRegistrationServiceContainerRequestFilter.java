@@ -74,8 +74,6 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.apache.cxf.jaxrs.utils.ExceptionUtils;
-import org.apache.cxf.rs.security.jose.jwt.JwtClaims;
-import org.apache.cxf.rs.security.jose.jwt.JwtToken;
 import org.apache.cxf.rs.security.oauth2.utils.OAuthConstants;
 
 import org.osgi.service.component.annotations.Activate;
@@ -208,31 +206,37 @@ public class DynamicRegistrationServiceContainerRequestFilter
 
 		String accessTokenContent = authorization.substring("Bearer ".length());
 
-		JwtToken jwtToken = _getJwtToken(accessTokenContent);
+		OAuth2Authorization oAuth2Authorization =
+			_oAuth2AuthorizationLocalService.
+				getOAuth2AuthorizationByAccessTokenContent(accessTokenContent);
 
-		long currentTime = System.currentTimeMillis() / Time.SECOND;
-		long expirationTime = GetterUtil.getLong(jwtToken.getClaim("exp"));
+		if (Objects.equals(
+				oAuth2Authorization.getAccessTokenContent(),
+				OAuth2AuthorizationConstants.
+					ACCESS_TOKEN_CONTENT_EXPIRED_TOKEN)) {
 
-		if ((expirationTime > 0) && (currentTime > expirationTime)) {
-			throw ExceptionUtils.toNotAuthorizedException(null, null);
+			throw new NoSuchOAuth2AuthorizationException(
+				"Access token is revoked");
 		}
 
-		OAuth2Application oAuth2Application = null;
+		Date accessTokenExpirationDate =
+			oAuth2Authorization.getAccessTokenExpirationDate();
 
-		String clientId = GetterUtil.getString(jwtToken.getClaim("client_id"));
-		User user = _userLocalService.getUser(
-			GetterUtil.getLong(jwtToken.getClaim("sub")));
+		if (accessTokenExpirationDate != null) {
+			long currentTime = System.currentTimeMillis() / Time.SECOND;
+			long expirationTime =
+				accessTokenExpirationDate.getTime() / Time.SECOND;
 
-		if (!Validator.isBlank(clientId)) {
-			oAuth2Application =
-				_oAuth2ApplicationLocalService.fetchOAuth2Application(
-					user.getCompanyId(), clientId);
+			if ((expirationTime > 0) && (currentTime > expirationTime)) {
+				throw ExceptionUtils.toNotAuthorizedException(null, null);
+			}
 		}
-		else {
-			oAuth2Application =
-				_oAuth2ApplicationLocalService.fetchOAuth2Application(
-					GetterUtil.getLong(jwtToken.getClaim("application_id")));
-		}
+
+		OAuth2Application oAuth2Application =
+			_oAuth2ApplicationLocalService.fetchOAuth2Application(
+				oAuth2Authorization.getOAuth2ApplicationId());
+
+		User user = _userLocalService.getUser(oAuth2Authorization.getUserId());
 
 		PermissionChecker permissionChecker = _permissionCheckerFactory.create(
 			user);
@@ -269,7 +273,7 @@ public class DynamicRegistrationServiceContainerRequestFilter
 			throw ExceptionUtils.toNotAuthorizedException(null, null);
 		}
 
-		clientId = _getClientId(uriInfo);
+		String clientId = _getClientId(uriInfo);
 
 		if ((Validator.isNotNull(clientId) &&
 			 !StringUtil.equalsIgnoreCase(
@@ -415,37 +419,6 @@ public class DynamicRegistrationServiceContainerRequestFilter
 			uriInfo.getQueryParameters();
 
 		return queryParameters.getFirst(OAuthConstants.CLIENT_ID);
-	}
-
-	private JwtToken _getJwtToken(String accessTokenContent) throws Exception {
-		OAuth2Authorization oAuth2Authorization =
-			_oAuth2AuthorizationLocalService.
-				getOAuth2AuthorizationByAccessTokenContent(accessTokenContent);
-
-		if (Objects.equals(
-				oAuth2Authorization.getAccessTokenContent(),
-				OAuth2AuthorizationConstants.
-					ACCESS_TOKEN_CONTENT_EXPIRED_TOKEN)) {
-
-			throw new NoSuchOAuth2AuthorizationException(
-				"Access token is revoked");
-		}
-
-		JwtClaims jwtClaims = new JwtClaims();
-
-		jwtClaims.setClaim(
-			"application_id", oAuth2Authorization.getOAuth2ApplicationId());
-		jwtClaims.setClaim("sub", oAuth2Authorization.getUserId());
-
-		Date accessTokenExpirationDate =
-			oAuth2Authorization.getAccessTokenExpirationDate();
-
-		if (accessTokenExpirationDate != null) {
-			jwtClaims.setExpiryTime(
-				accessTokenExpirationDate.getTime() / Time.SECOND);
-		}
-
-		return new JwtToken(jwtClaims);
 	}
 
 	private AuditMessage _getRejectAuditMessage(

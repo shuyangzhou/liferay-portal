@@ -5,13 +5,15 @@
 
 package com.liferay.staging.bar.web.internal.portlet;
 
+import com.liferay.asset.display.page.portlet.AssetDisplayPageFriendlyURLProvider;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
-import com.liferay.asset.util.LinkedAssetEntryIdsUtil;
 import com.liferay.exportimport.kernel.exception.RemoteExportException;
 import com.liferay.exportimport.kernel.staging.LayoutStagingUtil;
 import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.exportimport.kernel.staging.StagingURLHelper;
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
+import com.liferay.info.item.InfoItemReference;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
@@ -32,6 +34,7 @@ import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.auth.AuthException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.service.ImageLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
 import com.liferay.portal.kernel.service.LayoutSetBranchLocalService;
@@ -198,8 +201,6 @@ public class StagingBarPortlet extends MVCPortlet {
 		String stagingURL = null;
 
 		if (themeDisplay.isShowStagingIcon()) {
-			long originalScopeGroupId = themeDisplay.getScopeGroupId();
-
 			if (liveGroup != null) {
 				liveLayout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
 					layout.getUuid(), liveGroup.getGroupId(),
@@ -207,17 +208,8 @@ public class StagingBarPortlet extends MVCPortlet {
 
 				if (liveLayout != null) {
 					try {
-						if (liveLayout.isTypeAssetDisplay()) {
-							themeDisplay.setScopeGroupId(
-								liveGroup.getGroupId());
-
-							_setScopedAssetEntry(
-								themeDisplay.getRequest(),
-								liveGroup.getGroupId());
-						}
-
-						liveURL = _portal.getLayoutURL(
-							liveLayout, themeDisplay);
+						liveURL = _getLayoutURL(
+							liveGroup, liveLayout, themeDisplay);
 					}
 					catch (PortalException portalException) {
 						throw new PortletException(portalException);
@@ -241,17 +233,8 @@ public class StagingBarPortlet extends MVCPortlet {
 
 				if (stagingLayout != null) {
 					try {
-						if (stagingLayout.isTypeAssetDisplay()) {
-							themeDisplay.setScopeGroupId(
-								stagingGroup.getGroupId());
-
-							_setScopedAssetEntry(
-								themeDisplay.getRequest(),
-								stagingGroup.getGroupId());
-						}
-
-						stagingURL = _portal.getLayoutURL(
-							stagingLayout, themeDisplay);
+						stagingURL = _getLayoutURL(
+							stagingGroup, stagingLayout, themeDisplay);
 					}
 					catch (PortalException portalException) {
 						throw new PortletException(portalException);
@@ -262,21 +245,6 @@ public class StagingBarPortlet extends MVCPortlet {
 						themeDisplay, layout.isPrivateLayout());
 				}
 			}
-
-			Object originalAssetEntry = httpServletRequest.getAttribute(
-				WebKeys.LAYOUT_ASSET_ENTRY);
-
-			httpServletRequest.setAttribute(
-				WebKeys.LAYOUT_ASSET_ENTRY, originalAssetEntry);
-
-			if (originalAssetEntry instanceof AssetEntry) {
-				AssetEntry assetEntry = (AssetEntry)originalAssetEntry;
-
-				LinkedAssetEntryIdsUtil.addLinkedAssetEntryId(
-					httpServletRequest, assetEntry.getEntryId());
-			}
-
-			themeDisplay.setScopeGroupId(originalScopeGroupId);
 
 			if (group.isStagingGroup() || group.isStagedRemotely()) {
 				layoutSetBranches =
@@ -489,6 +457,10 @@ public class StagingBarPortlet extends MVCPortlet {
 			layoutRevisionIconImageId = layout.getIconImageId();
 		}
 
+		if (layoutRevisionIconImageId <= 0) {
+			return;
+		}
+
 		DynamicQuery layoutRevisionDynamicQuery =
 			_layoutRevisionLocalService.dynamicQuery();
 
@@ -510,36 +482,46 @@ public class StagingBarPortlet extends MVCPortlet {
 		sameImageCount += _layoutLocalService.dynamicQueryCount(
 			layoutDynamicQuery);
 
-		if ((layoutRevisionIconImageId > 0) && (sameImageCount < 1)) {
-			layout.setIconImageId(layoutRevisionIconImageId);
-
-			_portal.updateImageId(
-				layout.getCompanyId(), layout.getIconImageId(),
-				layout::setIconImageId, false, null, 0, 0, 0);
+		if (sameImageCount < 1) {
+			_imageLocalService.deleteImage(layoutRevisionIconImageId);
 		}
 	}
 
-	private void _setScopedAssetEntry(
-		HttpServletRequest httpServletRequest, long groupId) {
+	private String _getLayoutURL(
+			Group group, Layout layout, ThemeDisplay themeDisplay)
+		throws PortalException {
 
-		Object object = httpServletRequest.getAttribute(
+		if (!layout.isTypeAssetDisplay() ||
+			(layout.getPlid() == themeDisplay.getPlid())) {
+
+			return _portal.getLayoutURL(layout, themeDisplay);
+		}
+
+		HttpServletRequest httpServletRequest = themeDisplay.getRequest();
+
+		AssetEntry assetEntry = (AssetEntry)httpServletRequest.getAttribute(
 			WebKeys.LAYOUT_ASSET_ENTRY);
 
-		if ((object != null) && (object instanceof AssetEntry)) {
-			AssetEntry assetEntry = (AssetEntry)object;
-
-			AssetEntry scopedAssetEntry = _assetEntryLocalService.fetchEntry(
-				groupId, assetEntry.getClassUuid());
-
-			httpServletRequest.setAttribute(
-				WebKeys.LAYOUT_ASSET_ENTRY, scopedAssetEntry);
-
-			if (scopedAssetEntry != null) {
-				LinkedAssetEntryIdsUtil.replaceLinkedAssetEntryId(
-					httpServletRequest, assetEntry.getEntryId(),
-					scopedAssetEntry.getEntryId());
-			}
+		if (assetEntry != null) {
+			assetEntry = _assetEntryLocalService.fetchEntry(
+				group.getGroupId(), assetEntry.getClassUuid());
 		}
+
+		String friendlyURL = null;
+
+		if (assetEntry != null) {
+			friendlyURL = _assetDisplayPageFriendlyURLProvider.getFriendlyURL(
+				new InfoItemReference(
+					assetEntry.getClassName(),
+					new ClassPKInfoItemIdentifier(assetEntry.getClassPK())),
+				themeDisplay);
+		}
+
+		if (friendlyURL == null) {
+			return group.getDisplayURL(themeDisplay, layout.isPrivateLayout());
+		}
+
+		return friendlyURL;
 	}
 
 	private void _updateParentLayoutsRevisions(
@@ -602,7 +584,14 @@ public class StagingBarPortlet extends MVCPortlet {
 		StagingBarPortlet.class);
 
 	@Reference
+	private AssetDisplayPageFriendlyURLProvider
+		_assetDisplayPageFriendlyURLProvider;
+
+	@Reference
 	private AssetEntryLocalService _assetEntryLocalService;
+
+	@Reference
+	private ImageLocalService _imageLocalService;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

@@ -446,6 +446,10 @@ public class DDMTemplateLocalServiceImpl
 			template.getCompanyId(), resourceName,
 			ResourceConstants.SCOPE_INDIVIDUAL, template.getTemplateId());
 
+		// Small image
+
+		_imageLocalService.deleteImage(template.getSmallImageId());
+
 		// Template versions
 
 		_ddmTemplateVersionLocalService.deleteTemplateVersions(

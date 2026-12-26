@@ -69,6 +69,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -267,19 +269,6 @@ public class UpdateArticleMVCActionCommand extends BaseMVCActionCommand {
 		}
 
 		_sendEditArticleRedirect(actionRequest, article, oldUrlTitle);
-
-		boolean hideDefaultSuccessMessage = ParamUtil.getBoolean(
-			actionRequest, "hideDefaultSuccessMessage");
-
-		if (hideDefaultSuccessMessage) {
-			hideDefaultSuccessMessage(actionRequest);
-		}
-		else {
-			SessionMessages.remove(
-				httpServletRequest,
-				_portal.getPortletId(actionRequest) +
-					SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_SUCCESS_MESSAGE);
-		}
 
 		hideDefaultSuccessMessage(actionRequest);
 	}
@@ -542,8 +531,10 @@ public class UpdateArticleMVCActionCommand extends BaseMVCActionCommand {
 			if (Validator.isNotNull(oldRedirect)) {
 				String newRedirect = HttpComponentsUtil.decodeURL(oldRedirect);
 
-				newRedirect = StringUtil.replace(
-					newRedirect, oldUrlTitle, article.getUrlTitle());
+				newRedirect = newRedirect.replaceFirst(
+					"(/-/|/content/|/w/)" + Pattern.quote(oldUrlTitle) +
+						"(?=\\?|$)",
+					"$1" + Matcher.quoteReplacement(article.getUrlTitle()));
 				newRedirect = StringUtil.replace(
 					newRedirect, oldRedirectParam, "redirect");
 
@@ -552,9 +543,7 @@ public class UpdateArticleMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 
-		if ((article != null) &&
-			(workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT)) {
-
+		if (workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT) {
 			redirect = _getSaveAndContinueRedirect(
 				actionRequest, article, redirect);
 		}
@@ -564,7 +553,7 @@ public class UpdateArticleMVCActionCommand extends BaseMVCActionCommand {
 			if (Validator.isNotNull(redirect) &&
 				Validator.isNotNull(portletId) &&
 				actionName.equals("/journal/add_article") &&
-				(article != null) && Validator.isNotNull(namespace)) {
+				Validator.isNotNull(namespace)) {
 
 				redirect = HttpComponentsUtil.addParameter(
 					redirect, namespace + "className",

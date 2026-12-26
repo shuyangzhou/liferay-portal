@@ -17,8 +17,6 @@ import java.util.Map;
  */
 public interface AccountEntryValidatorRegistry {
 
-	public AccountEntryValidator getAccountEntryValidator(String key);
-
 	public List<AccountEntryValidator> getAccountEntryValidators();
 
 	public Map<String, AccountEntryValidatorResult>

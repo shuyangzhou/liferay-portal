@@ -141,7 +141,7 @@ public class AutoSaveArticleMVCResourceCommand extends BaseMVCResourceCommand {
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
-				_log.error("Unable to perform action", exception);
+				_log.debug("Unable to perform action", exception);
 			}
 
 			jsonObject = JSONUtil.put(
@@ -366,6 +366,8 @@ public class AutoSaveArticleMVCResourceCommand extends BaseMVCResourceCommand {
 			return _language.get(
 				httpServletRequest, "please-fill-out-all-required-fields");
 		}
+
+		_log.error("Unable to save web content automatically", exception);
 
 		return _language.get(
 			httpServletRequest, "an-unexpected-error-occurred");

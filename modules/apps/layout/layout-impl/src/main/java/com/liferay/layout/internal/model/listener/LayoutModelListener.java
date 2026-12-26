@@ -43,10 +43,6 @@ import org.osgi.service.component.annotations.Reference;
 public class LayoutModelListener extends BaseModelListener<Layout> {
 
 	@Override
-	public void onAfterCreate(Layout layout) {
-	}
-
-	@Override
 	public void onAfterRemove(Layout layout) {
 		if (layout == null) {
 			return;

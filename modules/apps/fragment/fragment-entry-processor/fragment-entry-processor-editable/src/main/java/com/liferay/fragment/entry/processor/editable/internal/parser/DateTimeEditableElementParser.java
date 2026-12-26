@@ -59,6 +59,8 @@ public class DateTimeEditableElementParser extends BaseEditableElementParser {
 						new Object[] {"date-time", tag}, false));
 			}
 		}
+
+		super.validate(element);
 	}
 
 	private static final String[] _TAGS = {"img", "a"};

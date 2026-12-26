@@ -170,7 +170,7 @@ public class IndexedRecordJsonObjectConverterTest extends BaseConverterTest {
 			"timestamp1 value", "2019-12-02T05:17:09Z",
 			jsonObject.getString("timestamp1"));
 		Assert.assertEquals(
-			"timestamp2 value", "2019-12-02T05:17:09Z",
+			"timestamp2 value", "2019-12-02T17:17:09Z",
 			jsonObject.getString("timestamp2"));
 		Assert.assertEquals(
 			"timestamp3 value", "2019-12-02T04:17:09Z",

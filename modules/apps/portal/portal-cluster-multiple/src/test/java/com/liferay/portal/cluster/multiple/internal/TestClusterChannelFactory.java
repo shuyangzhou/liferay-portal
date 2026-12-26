@@ -5,10 +5,6 @@
 
 package com.liferay.portal.cluster.multiple.internal;
 
-import java.net.InetAddress;
-import java.net.NetworkInterface;
-import java.net.SocketException;
-
 import java.util.concurrent.ExecutorService;
 
 /**
@@ -25,22 +21,6 @@ public class TestClusterChannelFactory implements ClusterChannelFactory {
 		return new TestClusterChannel(
 			channelLogicName, channelPropertiesLocation, clusterName,
 			clusterReceiver);
-	}
-
-	@Override
-	public InetAddress getBindInetAddress() {
-		return InetAddress.getLoopbackAddress();
-	}
-
-	@Override
-	public NetworkInterface getBindNetworkInterface() {
-		try {
-			return NetworkInterface.getByInetAddress(
-				InetAddress.getLoopbackAddress());
-		}
-		catch (SocketException socketException) {
-			throw new IllegalStateException(socketException);
-		}
 	}
 
 }

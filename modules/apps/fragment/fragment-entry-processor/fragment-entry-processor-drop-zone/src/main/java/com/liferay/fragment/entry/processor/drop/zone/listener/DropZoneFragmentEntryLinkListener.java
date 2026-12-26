@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -103,17 +104,7 @@ public class DropZoneFragmentEntryLinkListener
 		FragmentEntryLink fragmentEntryLink,
 		FragmentEntryLink originalFragmentEntryLink) {
 
-		try {
-			updateLayoutPageTemplateStructure(
-				fragmentEntryLink, originalFragmentEntryLink);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"Unable to update layout page template structure",
-					exception);
-			}
-		}
+		onCopyFragmentEntryLink(fragmentEntryLink, originalFragmentEntryLink);
 	}
 
 	@Override
@@ -124,22 +115,19 @@ public class DropZoneFragmentEntryLinkListener
 	public void onUpdateFragmentEntryLinkConfigurationValues(
 		FragmentEntryLink fragmentEntryLink) {
 
-		try {
-			updateLayoutPageTemplateStructure(fragmentEntryLink, null);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"Unable to update layout page template structure",
-					exception);
-			}
-		}
+		onAddFragmentEntryLink(fragmentEntryLink);
 	}
 
 	protected void updateLayoutPageTemplateStructure(
 			FragmentEntryLink fragmentEntryLink,
 			FragmentEntryLink originalFragmentEntryLink)
 		throws PortalException {
+
+		String html = StringUtil.toLowerCase(fragmentEntryLink.getHtml());
+
+		if (!html.contains("lfr-drop-zone")) {
+			return;
+		}
 
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
@@ -231,18 +219,8 @@ public class DropZoneFragmentEntryLinkListener
 				}
 			}
 
-			try (SafeCloseable safeCloseable =
-					CheckUnlockedLayoutThreadLocal.
-						setCheckUnlockedLayoutWithSafeCloseable(false)) {
-
-				_layoutPageTemplateStructureLocalService.
-					updateLayoutPageTemplateStructureData(
-						fragmentEntryLink.getUserId(),
-						fragmentEntryLink.getGroupId(),
-						fragmentEntryLink.getPlid(),
-						fragmentEntryLink.getSegmentsExperienceId(),
-						layoutStructure.toString());
-			}
+			_updateLayoutPageTemplateStructureData(
+				fragmentEntryLink, layoutStructure);
 
 			return;
 		}
@@ -432,18 +410,8 @@ public class DropZoneFragmentEntryLinkListener
 		}
 
 		if (update) {
-			try (SafeCloseable safeCloseable =
-					CheckUnlockedLayoutThreadLocal.
-						setCheckUnlockedLayoutWithSafeCloseable(false)) {
-
-				_layoutPageTemplateStructureLocalService.
-					updateLayoutPageTemplateStructureData(
-						fragmentEntryLink.getUserId(),
-						fragmentEntryLink.getGroupId(),
-						fragmentEntryLink.getPlid(),
-						fragmentEntryLink.getSegmentsExperienceId(),
-						layoutStructure.toString());
-			}
+			_updateLayoutPageTemplateStructureData(
+				fragmentEntryLink, layoutStructure);
 		}
 	}
 
@@ -653,6 +621,24 @@ public class DropZoneFragmentEntryLinkListener
 		}
 
 		return locales;
+	}
+
+	private void _updateLayoutPageTemplateStructureData(
+			FragmentEntryLink fragmentEntryLink,
+			LayoutStructure layoutStructure)
+		throws PortalException {
+
+		try (SafeCloseable safeCloseable =
+				CheckUnlockedLayoutThreadLocal.
+					setCheckUnlockedLayoutWithSafeCloseable(false)) {
+
+			_layoutPageTemplateStructureLocalService.
+				updateLayoutPageTemplateStructureData(
+					fragmentEntryLink.getUserId(),
+					fragmentEntryLink.getGroupId(), fragmentEntryLink.getPlid(),
+					fragmentEntryLink.getSegmentsExperienceId(),
+					layoutStructure.toString());
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

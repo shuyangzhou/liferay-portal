@@ -6,7 +6,6 @@
 package com.liferay.portal.tools.deploy;
 
 import com.liferay.portal.deploy.auto.ThemeAutoDeployer;
-import com.liferay.portal.kernel.deploy.auto.AutoDeployer;
 import com.liferay.portal.kernel.plugin.PluginPackage;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.xml.Document;
@@ -36,7 +35,7 @@ public class ThemeAutoDeployerTest extends BaseAutoDeployerTestCase {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Override
-	public AutoDeployer getAutoDeployer() {
+	public ThemeAutoDeployer getAutoDeployer() {
 		return new ThemeAutoDeployer();
 	}
 
@@ -66,10 +65,10 @@ public class ThemeAutoDeployerTest extends BaseAutoDeployerTestCase {
 		Assert.assertNotNull(pluginPackage);
 		Assert.assertEquals("Test Theme", pluginPackage.getName());
 
-		AutoDeployer autoDeployer = getAutoDeployer();
+		ThemeAutoDeployer themeAutoDeployer = getAutoDeployer();
 
 		Map<String, String> filterMap =
-			autoDeployer.processPluginPackageProperties(
+			themeAutoDeployer.processPluginPackageProperties(
 				getRootDir(), displayName, pluginPackage);
 
 		Assert.assertNotNull(filterMap);

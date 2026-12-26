@@ -5,7 +5,6 @@
 
 package com.liferay.nested.portlets.web.internal.portlet;
 
-import com.liferay.nested.portlets.web.internal.constants.NestedPortletsPortletKeys;
 import com.liferay.nested.portlets.web.internal.constants.NestedPortletsWebKeys;
 import com.liferay.nested.portlets.web.internal.display.context.NestedPortletsDisplayContext;
 import com.liferay.petra.string.StringBundler;
@@ -26,6 +25,7 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -66,7 +66,7 @@ import org.osgi.service.component.annotations.Reference;
 		"jakarta.portlet.expiration-cache=0",
 		"jakarta.portlet.init-param.template-path=/META-INF/resources/",
 		"jakarta.portlet.init-param.view-template=/view.jsp",
-		"jakarta.portlet.name=" + NestedPortletsPortletKeys.NESTED_PORTLETS,
+		"jakarta.portlet.name=" + PortletKeys.NESTED_PORTLETS,
 		"jakarta.portlet.resource-bundle=content.Language",
 		"jakarta.portlet.security-role-ref=guest,power-user,user",
 		"jakarta.portlet.version=4.0"

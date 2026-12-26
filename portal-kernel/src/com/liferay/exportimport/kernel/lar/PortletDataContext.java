@@ -144,8 +144,6 @@ public interface PortletDataContext extends Serializable {
 	public ServiceContext createServiceContext(
 		String path, ClassedModel classedModel);
 
-	public Object fromXML(byte[] bytes);
-
 	public Object fromXML(String xml);
 
 	public long[] getAssetCategoryIds(Class<?> clazz, Serializable classPK);
@@ -153,10 +151,6 @@ public interface PortletDataContext extends Serializable {
 	public Set<Long> getAssetLinkIds();
 
 	public String[] getAssetTagNames(Class<?> clazz, Serializable classPK);
-
-	public String[] getAssetTagNames(String className, Serializable classPK);
-
-	public Map<String, String[]> getAssetTagNamesMap();
 
 	public boolean getBooleanParameter(String namespace, String name);
 
@@ -306,8 +300,6 @@ public interface PortletDataContext extends Serializable {
 	public Object getZipEntryAsObject(String path);
 
 	public String getZipEntryAsString(String path);
-
-	public List<String> getZipFolderEntries(String path);
 
 	public ZipReader getZipReader();
 

@@ -8,10 +8,8 @@ package com.liferay.portal.background.task.internal;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.repository.model.Folder;
 
 import java.io.File;
-import java.io.InputStream;
 import java.io.Serializable;
 
 import java.util.Date;
@@ -35,19 +33,6 @@ public class BackgroundTaskImpl implements BackgroundTask {
 		throws PortalException {
 
 		_backgroundTask.addAttachment(userId, fileName, file);
-	}
-
-	@Override
-	public void addAttachment(
-			long userId, String fileName, InputStream inputStream)
-		throws PortalException {
-
-		_backgroundTask.addAttachment(userId, fileName, inputStream);
-	}
-
-	@Override
-	public Folder addAttachmentsFolder() throws PortalException {
-		return _backgroundTask.addAttachmentsFolder();
 	}
 
 	@Override
@@ -102,18 +87,8 @@ public class BackgroundTaskImpl implements BackgroundTask {
 	}
 
 	@Override
-	public com.liferay.portal.background.task.model.BackgroundTask getModel() {
-		return _backgroundTask;
-	}
-
-	@Override
 	public String getName() {
 		return _backgroundTask.getName();
-	}
-
-	@Override
-	public String getServletContextNames() {
-		return _backgroundTask.getServletContextNames();
 	}
 
 	@Override

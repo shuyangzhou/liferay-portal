@@ -51,6 +51,10 @@ public class BillingAddressResourceImpl extends BaseBillingAddressResourceImpl {
 					externalReferenceCode);
 		}
 
+		if (commerceOrder.getBillingAddressId() == 0) {
+			return new BillingAddress();
+		}
+
 		CommerceAddress commerceAddress =
 			_commerceAddressService.getCommerceAddress(
 				commerceOrder.getBillingAddressId());

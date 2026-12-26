@@ -148,11 +148,6 @@ public class ClaySampleManagementToolbarsDisplayContext
 	}
 
 	@Override
-	public String getFilterNavigationDropdownItemsLabel() {
-		return "Filter By";
-	}
-
-	@Override
 	public List<DropdownItem> getOrderByDropdownItems() {
 		if (_orderDropdownItems != null) {
 			return _orderDropdownItems;
@@ -171,11 +166,6 @@ public class ClaySampleManagementToolbarsDisplayContext
 		).build();
 
 		return _orderDropdownItems;
-	}
-
-	@Override
-	public String getOrderByDropdownItemsLabel() {
-		return "Order By";
 	}
 
 	@Override

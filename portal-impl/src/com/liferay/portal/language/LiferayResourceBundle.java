@@ -25,21 +25,7 @@ public class LiferayResourceBundle extends ResourceBundle {
 	public LiferayResourceBundle(InputStream inputStream, String charsetName)
 		throws IOException {
 
-		this(null, inputStream, charsetName);
-	}
-
-	public LiferayResourceBundle(
-			ResourceBundle parentResourceBundle, InputStream inputStream,
-			String charsetName)
-		throws IOException {
-
-		setParent(parentResourceBundle);
-
 		_properties = PropertiesUtil.load(inputStream, charsetName);
-	}
-
-	public LiferayResourceBundle(String string) throws IOException {
-		_properties = PropertiesUtil.load(string);
 	}
 
 	@Override
@@ -48,26 +34,12 @@ public class LiferayResourceBundle extends ResourceBundle {
 			throw new NullPointerException();
 		}
 
-		if (_properties.containsKey(key)) {
-			return true;
-		}
-
-		if (parent != null) {
-			return parent.containsKey(key);
-		}
-
-		return false;
+		return _properties.containsKey(key);
 	}
 
 	@Override
 	public Enumeration<String> getKeys() {
-		Set<String> keys = _properties.stringPropertyNames();
-
-		if (parent == null) {
-			return Collections.enumeration(keys);
-		}
-
-		return new ResourceBundleEnumeration(keys, parent.getKeys());
+		return Collections.enumeration(_properties.stringPropertyNames());
 	}
 
 	@Override

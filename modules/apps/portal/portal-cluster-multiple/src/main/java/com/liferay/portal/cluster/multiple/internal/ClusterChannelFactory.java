@@ -5,9 +5,6 @@
 
 package com.liferay.portal.cluster.multiple.internal;
 
-import java.net.InetAddress;
-import java.net.NetworkInterface;
-
 import java.util.concurrent.ExecutorService;
 
 /**
@@ -19,9 +16,5 @@ public interface ClusterChannelFactory {
 		ExecutorService executorService, String channleLogicName,
 		String channelPropertiesLocation, String clusterName,
 		ClusterReceiver clusterReceiver);
-
-	public InetAddress getBindInetAddress();
-
-	public NetworkInterface getBindNetworkInterface();
 
 }

@@ -9,6 +9,7 @@ import com.liferay.fragment.processor.FragmentEntryProcessor;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -33,7 +34,9 @@ public class StylesFragmentEntryProcessor implements FragmentEntryProcessor {
 		return JSONUtil.put(
 			"hasCommonStyles",
 			() -> {
-				if (!html.contains("data-lfr-styles")) {
+				String lowerCaseHTML = StringUtil.toLowerCase(html);
+
+				if (!lowerCaseHTML.contains("data-lfr-styles")) {
 					return null;
 				}
 

@@ -743,7 +743,7 @@ public class DDMFormFieldFreeMarkerRenderer implements DDMFormFieldRenderer {
 	}
 
 	/**
-	 * @see com.liferay.taglib.util.ThemeUtil#includeFTL
+	 * @see com.liferay.portal.kernel.theme.ThemeUtil#include
 	 */
 	private String _processFTL(
 			HttpServletRequest httpServletRequest, Template template)
@@ -790,7 +790,12 @@ public class DDMFormFieldFreeMarkerRenderer implements DDMFormFieldRenderer {
 		if (url != null) {
 			return _getTemplateResource(resource);
 		}
-		else if (!Objects.equals(fieldNamespace, "ddm")) {
+		else if (!Objects.equals(fieldNamespace, "ddm") &&
+				 (!Objects.equals(
+					 fieldNamespace, _DEFAULT_READ_ONLY_NAMESPACE) ||
+				  Objects.equals(templateName, "paragraph") ||
+				  Objects.equals(templateName, "separator"))) {
+
 			return _updateTemplateResource(
 				"ddm", templateName, templateResource);
 		}

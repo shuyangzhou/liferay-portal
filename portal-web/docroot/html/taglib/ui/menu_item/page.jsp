@@ -12,18 +12,6 @@ MenuItem menuItem = (MenuItem)request.getAttribute("liferay-ui:menu_item:menuIte
 %>
 
 <c:choose>
-	<c:when test="<%= menuItem instanceof DeleteMenuItem %>">
-
-		<%
-		DeleteMenuItem deleteMenuItem = (DeleteMenuItem)menuItem;
-		%>
-
-		<liferay-ui:icon-delete
-			message="<%= HtmlUtil.escape(deleteMenuItem.getLabel()) %>"
-			trash="<%= deleteMenuItem.isTrash() %>"
-			url="<%= deleteMenuItem.getURL() %>"
-		/>
-	</c:when>
 	<c:when test="<%= menuItem instanceof JavaScriptMenuItem %>">
 
 		<%

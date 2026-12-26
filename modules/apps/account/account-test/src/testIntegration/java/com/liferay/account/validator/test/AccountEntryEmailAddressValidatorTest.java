@@ -169,50 +169,6 @@ public class AccountEntryEmailAddressValidatorTest {
 	}
 
 	@Test
-	public void testIsValidDomainStrict() throws Exception {
-		_withValidator(
-			validatorArgs -> validatorArgs.blockedDomains = _BLOCKED_DOMAINS,
-			validator -> Assert.assertFalse(
-				validator.isValidDomainStrict(_BLOCKED_DOMAINS[0])));
-		_withValidator(
-			validatorArgs -> {
-				validatorArgs.emailAddressDomainValidationEnabled = false;
-				validatorArgs.validDomains = _VALID_DOMAINS;
-			},
-			validator -> {
-				Assert.assertFalse(
-					validator.isValidDomainStrict(_VALID_DOMAINS[0]));
-				Assert.assertFalse(
-					validator.isValidDomainStrict("whatever.com"));
-			});
-		_withValidator(
-			validatorArgs -> {
-				validatorArgs.emailAddressDomainValidationEnabled = true;
-				validatorArgs.validDomains = _EMPTY_STRING_ARRAY;
-			},
-			validator -> {
-				Assert.assertFalse(
-					validator.isValidDomainStrict(_VALID_DOMAINS[0]));
-				Assert.assertFalse(
-					validator.isValidDomainStrict("whatever.com"));
-			});
-		_withValidator(
-			validatorArgs -> {
-				validatorArgs.emailAddressDomainValidationEnabled = true;
-				validatorArgs.validDomains = _VALID_DOMAINS;
-			},
-			validator -> {
-				Assert.assertTrue(
-					validator.isValidDomainStrict(_VALID_DOMAINS[0]));
-				Assert.assertTrue(
-					validator.isValidDomainStrict(
-						_toEmailAddress(_VALID_DOMAINS[0])));
-				Assert.assertFalse(
-					validator.isValidDomainStrict("whatever.com"));
-			});
-	}
-
-	@Test
 	public void testIsValidEmailAddressFormat() throws Exception {
 		_withValidator(
 			validatorArgs -> validatorArgs.customTLDs = _EMPTY_STRING_ARRAY,

@@ -80,14 +80,16 @@ public class CollectDigitalSignaturePortlet extends MVCPortlet {
 					themeDisplay.getCompanyId(),
 					themeDisplay.getSiteGroupId()));
 
-			long[] fileEntryIds = ParamUtil.getLongValues(
-				renderRequest, "fileEntryId");
-
 			JSONArray jsonArray = JSONUtil.toJSONArray(
-				ArrayUtil.toLongArray(fileEntryIds),
+				ArrayUtil.toLongArray(
+					ParamUtil.getLongValues(renderRequest, "fileEntryId")),
 				fileEntryId -> {
-					FileEntry fileEntry = _dlAppLocalService.getFileEntry(
+					FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(
 						fileEntryId);
+
+					if (fileEntry == null) {
+						return null;
+					}
 
 					return JSONUtil.put(
 						"extension", fileEntry.getExtension()
@@ -103,15 +105,18 @@ public class CollectDigitalSignaturePortlet extends MVCPortlet {
 			renderRequest.setAttribute(
 				DigitalSignatureWebKeys.DIGITAL_SIGNATURE_FILE_ENTRIES,
 				jsonArray);
-			renderRequest.setAttribute(
-				DigitalSignatureWebKeys.DIGITAL_SIGNATURE_TITLE,
-				_getTitle(
-					jsonArray.getJSONObject(
-						0
-					).getString(
-						"title"
-					),
-					fileEntryIds.length - 1));
+
+			if (jsonArray.length() > 0) {
+				renderRequest.setAttribute(
+					DigitalSignatureWebKeys.DIGITAL_SIGNATURE_TITLE,
+					_getTitle(
+						jsonArray.getJSONObject(
+							0
+						).getString(
+							"title"
+						),
+						jsonArray.length() - 1));
+			}
 		}
 		catch (Exception exception) {
 			_log.error(exception);

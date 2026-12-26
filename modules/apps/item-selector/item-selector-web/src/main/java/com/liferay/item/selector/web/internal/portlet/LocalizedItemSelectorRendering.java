@@ -8,6 +8,7 @@ package com.liferay.item.selector.web.internal.portlet;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemList;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.VerticalNavItemList;
+import com.liferay.info.item.selector.InfoItemSelectorView;
 import com.liferay.item.selector.ItemSelectorRendering;
 import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.ItemSelectorViewRenderer;
@@ -35,6 +36,24 @@ public class LocalizedItemSelectorRendering {
 			LocalizedItemSelectorRendering.class.getName());
 	}
 
+	public static String getTabId(
+		ItemSelectorView<?> itemSelectorView, Locale locale) {
+
+		Class<?> clazz = itemSelectorView.getClass();
+
+		if (itemSelectorView instanceof
+				InfoItemSelectorView infoItemSelectorView) {
+
+			return StringBundler.concat(
+				clazz.getName(), StringPool.UNDERLINE,
+				infoItemSelectorView.getClassName(), StringPool.UNDERLINE,
+				itemSelectorView.getTitle(locale));
+		}
+
+		return clazz.getName() + StringPool.UNDERLINE +
+			itemSelectorView.getTitle(locale);
+	}
+
 	public LocalizedItemSelectorRendering(
 		Locale locale, ItemSelectorRendering itemSelectorRendering) {
 
@@ -44,57 +63,8 @@ public class LocalizedItemSelectorRendering {
 		for (ItemSelectorViewRenderer itemSelectorViewRenderer :
 				itemSelectorRendering.getItemSelectorViewRenderers()) {
 
-			add(itemSelectorViewRenderer);
+			_add(itemSelectorViewRenderer);
 		}
-	}
-
-	public void add(ItemSelectorViewRenderer itemSelectorViewRenderer) {
-		ItemSelectorView<?> itemSelectorView =
-			itemSelectorViewRenderer.getItemSelectorView();
-
-		Class<?> clazz = itemSelectorView.getClass();
-		String title = itemSelectorView.getTitle(_locale);
-
-		String curSelectedTab = StringBundler.concat(
-			clazz.getName(), StringPool.UNDERLINE, title);
-
-		ItemSelectorViewRenderer previousItemSelectorViewRenderer =
-			_itemSelectorViewRenderers.put(
-				curSelectedTab, itemSelectorViewRenderer);
-
-		if (previousItemSelectorViewRenderer != null) {
-			_navigationItems.removeIf(
-				navigationItem -> {
-					Map<String, String> data =
-						(Map<String, String>)navigationItem.get("data");
-
-					if ((data != null) && data.containsKey("id")) {
-						return curSelectedTab.equals(data.get("id"));
-					}
-
-					return curSelectedTab.equals(title);
-				});
-		}
-
-		_navigationItems.add(
-			navigationItem -> {
-				String selectedTab = _itemSelectorRendering.getSelectedTab();
-
-				if (selectedTab.equals(curSelectedTab) ||
-					(Validator.isNull(selectedTab) &&
-					 _navigationItems.isEmpty())) {
-
-					navigationItem.setActive(true);
-
-					_activeNavigationItem = navigationItem;
-					_selectedNavigationItemLabel = curSelectedTab;
-				}
-
-				navigationItem.putData("id", curSelectedTab);
-				navigationItem.setHref(
-					itemSelectorViewRenderer.getPortletURL());
-				navigationItem.setLabel(title);
-			});
 	}
 
 	public NavigationItem getActiveNavigationItem() {
@@ -115,9 +85,6 @@ public class LocalizedItemSelectorRendering {
 		for (NavigationItem navigationItem : getNavigationItems()) {
 			verticalNavItemList.add(
 				verticalNavItem -> {
-					String name = GetterUtil.getString(
-						navigationItem.get("label"));
-
 					verticalNavItem.setActive(
 						GetterUtil.getBoolean(navigationItem.get("active")));
 					verticalNavItem.setHref(
@@ -126,12 +93,10 @@ public class LocalizedItemSelectorRendering {
 					Map<String, String> data =
 						(Map<String, String>)navigationItem.get("data");
 
-					if ((data != null) && data.containsKey("id")) {
-						verticalNavItem.setId(data.get("id"));
-					}
-					else {
-						verticalNavItem.setId(name);
-					}
+					verticalNavItem.setId(data.get("id"));
+
+					String name = GetterUtil.getString(
+						navigationItem.get("label"));
 
 					verticalNavItem.setLabel(name);
 				});
@@ -143,6 +108,41 @@ public class LocalizedItemSelectorRendering {
 	public void store(PortletRequest portletRequest) {
 		portletRequest.setAttribute(
 			LocalizedItemSelectorRendering.class.getName(), this);
+	}
+
+	private void _add(ItemSelectorViewRenderer itemSelectorViewRenderer) {
+		ItemSelectorView<?> itemSelectorView =
+			itemSelectorViewRenderer.getItemSelectorView();
+
+		String curSelectedTab = getTabId(itemSelectorView, _locale);
+
+		ItemSelectorViewRenderer previousItemSelectorViewRenderer =
+			_itemSelectorViewRenderers.put(
+				curSelectedTab, itemSelectorViewRenderer);
+
+		if (previousItemSelectorViewRenderer != null) {
+			return;
+		}
+
+		_navigationItems.add(
+			navigationItem -> {
+				String selectedTab = _itemSelectorRendering.getSelectedTab();
+
+				if (selectedTab.equals(curSelectedTab) ||
+					(Validator.isNull(selectedTab) &&
+					 _navigationItems.isEmpty())) {
+
+					navigationItem.setActive(true);
+
+					_activeNavigationItem = navigationItem;
+					_selectedNavigationItemLabel = curSelectedTab;
+				}
+
+				navigationItem.putData("id", curSelectedTab);
+				navigationItem.setHref(
+					itemSelectorViewRenderer.getPortletURL());
+				navigationItem.setLabel(itemSelectorView.getTitle(_locale));
+			});
 	}
 
 	private NavigationItem _activeNavigationItem;

@@ -6,12 +6,9 @@
 package com.liferay.portal.kernel.backgroundtask;
 
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.repository.model.Folder;
 
 import java.io.File;
-import java.io.InputStream;
 import java.io.Serializable;
 
 import java.util.Date;
@@ -25,12 +22,6 @@ public interface BackgroundTask {
 
 	public void addAttachment(long userId, String fileName, File file)
 		throws PortalException;
-
-	public void addAttachment(
-			long userId, String fileName, InputStream inputStream)
-		throws PortalException;
-
-	public Folder addAttachmentsFolder() throws PortalException;
 
 	public List<FileEntry> getAttachmentsFileEntries() throws PortalException;
 
@@ -48,11 +39,7 @@ public interface BackgroundTask {
 
 	public long getGroupId();
 
-	public BaseModel<?> getModel();
-
 	public String getName();
-
-	public String getServletContextNames();
 
 	public int getStatus();
 

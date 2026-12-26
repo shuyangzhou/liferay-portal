@@ -9,18 +9,12 @@ import com.liferay.commerce.product.configuration.AttachmentsConfiguration;
 import com.liferay.commerce.product.constants.CPAttachmentFileEntryConstants;
 import com.liferay.commerce.product.definitions.web.internal.security.permission.resource.CommerceCatalogPermission;
 import com.liferay.commerce.product.display.context.BaseCPDefinitionsDisplayContext;
-import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPAttachmentFileEntry;
-import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
-import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.option.CommerceOptionType;
 import com.liferay.commerce.product.option.CommerceOptionTypeRegistry;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelService;
-import com.liferay.commerce.product.servlet.taglib.ui.constants.CPDefinitionScreenNavigationConstants;
-import com.liferay.document.library.display.context.DLMimeTypeDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorReturnType;
@@ -38,14 +32,11 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.taglib.util.CustomAttributesUtil;
 
-import jakarta.portlet.PortletURL;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Marco Leo
@@ -58,20 +49,14 @@ public class CPAttachmentFileEntriesDisplayContext
 		ActionHelper actionHelper,
 		AttachmentsConfiguration attachmentsConfiguration,
 		CommerceOptionTypeRegistry commerceOptionTypeRegistry,
-		CPAttachmentFileEntryService cpAttachmentFileEntryService,
 		CPDefinitionOptionRelService cpDefinitionOptionRelService,
-		CPInstanceHelper cpInstanceHelper,
-		DLMimeTypeDisplayContext dlMimeTypeDisplayContext,
 		HttpServletRequest httpServletRequest, ItemSelector itemSelector) {
 
 		super(actionHelper, httpServletRequest);
 
 		_attachmentsConfiguration = attachmentsConfiguration;
 		_commerceOptionTypeRegistry = commerceOptionTypeRegistry;
-		_cpAttachmentFileEntryService = cpAttachmentFileEntryService;
 		_cpDefinitionOptionRelService = cpDefinitionOptionRelService;
-		_cpInstanceHelper = cpInstanceHelper;
-		_dlMimeTypeDisplayContext = dlMimeTypeDisplayContext;
 		_itemSelector = itemSelector;
 	}
 
@@ -117,19 +102,6 @@ public class CPAttachmentFileEntriesDisplayContext
 		return cpAttachmentFileEntry.getCPAttachmentFileEntryId();
 	}
 
-	public List<CPDefinitionOptionRel> getCPDefinitionOptionRels()
-		throws PortalException {
-
-		CPDefinition cpDefinition = getCPDefinition();
-
-		if (cpDefinition == null) {
-			return Collections.emptyList();
-		}
-
-		return _cpDefinitionOptionRelService.getCPDefinitionOptionRels(
-			cpDefinition.getCPDefinitionId(), true);
-	}
-
 	public CreationMenu getCreationMenu(int type) throws Exception {
 		CreationMenu creationMenu = new CreationMenu();
 
@@ -157,15 +129,6 @@ public class CPAttachmentFileEntriesDisplayContext
 		}
 
 		return creationMenu;
-	}
-
-	public String getCssClassFileMimeType(FileEntry fileEntry) {
-		if (fileEntry == null) {
-			return StringPool.BLANK;
-		}
-
-		return _dlMimeTypeDisplayContext.getCssClassFileMimeType(
-			fileEntry.getMimeType());
 	}
 
 	public String getFileEntryName() throws PortalException {
@@ -207,22 +170,6 @@ public class CPAttachmentFileEntriesDisplayContext
 		return _attachmentsConfiguration.imageMaxSize();
 	}
 
-	@Override
-	public PortletURL getPortletURL() throws PortalException {
-		return PortletURLBuilder.create(
-			super.getPortletURL()
-		).setMVCRenderCommandName(
-			"/cp_definitions/edit_cp_definition"
-		).setParameter(
-			"screenNavigationCategoryKey", getScreenNavigationCategoryKey()
-		).buildPortletURL();
-	}
-
-	@Override
-	public String getScreenNavigationCategoryKey() {
-		return CPDefinitionScreenNavigationConstants.CATEGORY_KEY_MEDIA;
-	}
-
 	public boolean hasCustomAttributes() throws Exception {
 		return CustomAttributesUtil.hasCustomAttributes(
 			cpRequestHelper.getCompanyId(),
@@ -240,27 +187,6 @@ public class CPAttachmentFileEntriesDisplayContext
 		}
 
 		return false;
-	}
-
-	public Map<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>
-			parseCPAttachmentFileEntry(long cpAttachmentFileEntryId)
-		throws PortalException {
-
-		if (cpAttachmentFileEntryId <= 0) {
-			return Collections.emptyMap();
-		}
-
-		CPAttachmentFileEntry cpAttachmentFileEntry =
-			_cpAttachmentFileEntryService.fetchCPAttachmentFileEntry(
-				cpAttachmentFileEntryId);
-
-		if (cpAttachmentFileEntry == null) {
-			return Collections.emptyMap();
-		}
-
-		return _cpInstanceHelper.getCPDefinitionOptionValueRelsMap(
-			cpAttachmentFileEntry.getClassPK(),
-			cpAttachmentFileEntry.getJson());
 	}
 
 	public void renderOptions(
@@ -310,10 +236,7 @@ public class CPAttachmentFileEntriesDisplayContext
 	private final AttachmentsConfiguration _attachmentsConfiguration;
 	private final CommerceOptionTypeRegistry _commerceOptionTypeRegistry;
 	private CPAttachmentFileEntry _cpAttachmentFileEntry;
-	private final CPAttachmentFileEntryService _cpAttachmentFileEntryService;
 	private final CPDefinitionOptionRelService _cpDefinitionOptionRelService;
-	private final CPInstanceHelper _cpInstanceHelper;
-	private final DLMimeTypeDisplayContext _dlMimeTypeDisplayContext;
 	private final ItemSelector _itemSelector;
 
 }

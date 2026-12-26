@@ -184,6 +184,12 @@ public class DLFileEntryTypeLocalServiceImpl
 	public void cascadeFileEntryTypes(long userId, DLFolder dlFolder)
 		throws PortalException {
 
+		if (_getFileEntryTypesPrimaryFolderId(dlFolder.getFolderId()) ==
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+
+			return;
+		}
+
 		long[] groupIds = PortalUtil.getCurrentAndAncestorSiteGroupIds(
 			dlFolder.getGroupId());
 
@@ -668,13 +674,14 @@ public class DLFileEntryTypeLocalServiceImpl
 					dlFileVersion.getFileVersionId());
 			}
 
-			_dlFileEntryLocalService.updateFileEntryType(
+			dlFileEntry = _dlFileEntryLocalService.updateFileEntryType(
 				userId, dlFileEntry.getFileEntryId(), defaultFileEntryTypeId,
 				serviceContext);
 
 			_dlAppHelperLocalService.updateAsset(
 				userId, new LiferayFileEntry(dlFileEntry),
-				new LiferayFileVersion(dlFileVersion), serviceContext);
+				new LiferayFileVersion(dlFileVersion),
+				(ServiceContext)serviceContext.clone());
 		}
 
 		List<DLFolder> subfolders = dlFolderPersistence.findByG_M_P_H(
@@ -682,7 +689,8 @@ public class DLFileEntryTypeLocalServiceImpl
 
 		for (DLFolder subfolder : subfolders) {
 			if (subfolder.getRestrictionType() ==
-					DLFolderConstants.RESTRICTION_TYPE_INHERIT) {
+					DLFolderConstants.
+						RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW) {
 
 				continue;
 			}

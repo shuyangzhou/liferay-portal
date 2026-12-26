@@ -105,11 +105,15 @@ public class CopyFragmentEntryMVCActionCommand extends BaseMVCActionCommand {
 					for (String contributedEntryKey : contributedEntryKeys) {
 						FragmentComposition fragmentComposition =
 							_fragmentCollectionContributorRegistry.
-								getFragmentComposition(contributedEntryKey);
+								getFragmentComposition(
+									contributedEntryKey,
+									themeDisplay.getLocale());
 
 						FragmentEntry fragmentEntry =
 							_fragmentCollectionContributorRegistry.
-								getFragmentEntry(contributedEntryKey);
+								getFragmentEntry(
+									contributedEntryKey,
+									themeDisplay.getLocale());
 
 						if (fragmentComposition != null) {
 							_addFragmentComposition(

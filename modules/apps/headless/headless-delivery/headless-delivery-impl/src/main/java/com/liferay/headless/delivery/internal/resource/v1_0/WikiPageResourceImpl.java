@@ -28,6 +28,9 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -42,6 +45,7 @@ import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.portal.vulcan.util.SearchUtil;
 import com.liferay.wiki.constants.WikiConstants;
 import com.liferay.wiki.constants.WikiPageConstants;
+import com.liferay.wiki.exception.DuplicatePageException;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.service.WikiNodeService;
 import com.liferay.wiki.service.WikiPageLocalService;
@@ -405,17 +409,49 @@ public class WikiPageResourceImpl extends BaseWikiPageResourceImpl {
 			WikiPage wikiPage)
 		throws Exception {
 
+		String headline = wikiPage.getHeadline();
+		long nodeId = serviceBuilderWikiPage.getNodeId();
+		String title = serviceBuilderWikiPage.getTitle();
+
+		boolean rename = !StringUtil.equalsIgnoreCase(headline, title);
+
+		if (rename) {
+			_validateHeadline(nodeId, headline);
+		}
+
 		ServiceContext serviceContext = _createServiceContext(
 			Constants.UPDATE, serviceBuilderWikiPage.getGroupId(), wikiPage);
 
-		return _toWikiPage(
-			_wikiPageService.updatePage(
-				serviceBuilderWikiPage.getNodeId(), wikiPage.getHeadline(),
-				serviceBuilderWikiPage.getVersion(), wikiPage.getContent(),
-				wikiPage.getDescription(), true,
-				_toFormat(wikiPage.getEncodingFormat()),
-				serviceBuilderWikiPage.getParentTitle(),
-				serviceBuilderWikiPage.getRedirectTitle(), serviceContext));
+		serviceBuilderWikiPage = _wikiPageService.updatePage(
+			nodeId, title, serviceBuilderWikiPage.getVersion(),
+			wikiPage.getContent(), wikiPage.getDescription(), true,
+			_toFormat(wikiPage.getEncodingFormat()),
+			serviceBuilderWikiPage.getParentTitle(),
+			serviceBuilderWikiPage.getRedirectTitle(), serviceContext);
+
+		if (rename) {
+			_wikiPageService.renamePage(
+				nodeId, title, headline, serviceContext);
+
+			serviceBuilderWikiPage = _wikiPageLocalService.getPage(
+				serviceBuilderWikiPage.getResourcePrimKey());
+		}
+
+		return _toWikiPage(serviceBuilderWikiPage);
+	}
+
+	private void _validateHeadline(long nodeId, String headline)
+		throws Exception {
+
+		com.liferay.wiki.model.WikiPage serviceBuilderWikiPage =
+			_wikiPageLocalService.fetchLatestPage(
+				nodeId, headline, WorkflowConstants.STATUS_ANY, false);
+
+		if ((serviceBuilderWikiPage != null) &&
+			Validator.isNull(serviceBuilderWikiPage.getRedirectTitle())) {
+
+			throw new DuplicatePageException(headline);
+		}
 	}
 
 	@Reference

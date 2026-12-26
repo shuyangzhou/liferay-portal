@@ -107,14 +107,6 @@ public class CookiesManagerUtil {
 		return cookiesManager.getDomain(host);
 	}
 
-	public static boolean hasConsentType(
-		int consentType, HttpServletRequest httpServletRequest) {
-
-		CookiesManager cookiesManager = _cookiesManagerSnapshot.get();
-
-		return cookiesManager.hasConsentType(consentType, httpServletRequest);
-	}
-
 	public static boolean hasSessionId(HttpServletRequest httpServletRequest) {
 		CookiesManager cookiesManager = _cookiesManagerSnapshot.get();
 

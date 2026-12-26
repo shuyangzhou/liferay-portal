@@ -72,8 +72,8 @@ public class DDMFieldAttributeUpgradeProcessTest {
 		DDMFormValues ddmFormValues = DDMFormValuesTestUtil.createDDMFormValues(
 			ddmForm);
 
-		double latitude = RandomTestUtil.randomDouble();
-		double longitude = RandomTestUtil.randomDouble();
+		double latitude = RandomTestUtil.randomDouble() + 1;
+		double longitude = RandomTestUtil.randomDouble() + 1;
 
 		ddmFormValues.addDDMFormFieldValue(
 			DDMFormValuesTestUtil.createDDMFormFieldValue(

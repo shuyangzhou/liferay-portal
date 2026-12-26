@@ -8,10 +8,7 @@ package com.liferay.layout.internal.importer.structure.util;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
-import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
 import com.liferay.fragment.model.FragmentEntry;
-import com.liferay.fragment.renderer.FragmentRendererRegistry;
-import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.layout.internal.importer.LayoutStructureItemImporterContext;
@@ -46,19 +43,11 @@ public class DropZoneLayoutStructureItemImporter
 	public DropZoneLayoutStructureItemImporter(
 		CompanyLocalService companyLocalService,
 		DepotEntryLocalService depotEntryLocalService,
-		FragmentCollectionContributorRegistry
-			fragmentCollectionContributorRegistry,
-		FragmentCollectionLocalService fragmentCollectionLocalService,
-		FragmentEntryLocalService fragmentEntryLocalService,
-		FragmentRendererRegistry fragmentRendererRegistry) {
+		FragmentEntryLocalService fragmentEntryLocalService) {
 
 		_companyLocalService = companyLocalService;
 		_depotEntryLocalService = depotEntryLocalService;
-		_fragmentCollectionContributorRegistry =
-			fragmentCollectionContributorRegistry;
-		_fragmentCollectionLocalService = fragmentCollectionLocalService;
 		_fragmentEntryLocalService = fragmentEntryLocalService;
-		_fragmentRendererRegistry = fragmentRendererRegistry;
 	}
 
 	@Override
@@ -209,11 +198,6 @@ public class DropZoneLayoutStructureItemImporter
 
 	private final CompanyLocalService _companyLocalService;
 	private final DepotEntryLocalService _depotEntryLocalService;
-	private final FragmentCollectionContributorRegistry
-		_fragmentCollectionContributorRegistry;
-	private final FragmentCollectionLocalService
-		_fragmentCollectionLocalService;
 	private final FragmentEntryLocalService _fragmentEntryLocalService;
-	private final FragmentRendererRegistry _fragmentRendererRegistry;
 
 }

@@ -116,11 +116,6 @@ import org.osgi.util.tracker.BundleTrackerCustomizer;
 public class FreeMarkerManager extends BaseTemplateManager {
 
 	@Override
-	public String getName() {
-		return TemplateConstants.LANG_TYPE_FTL;
-	}
-
-	@Override
 	public String[] getRestrictedVariables() {
 		return _freeMarkerEngineConfiguration.restrictedVariables();
 	}

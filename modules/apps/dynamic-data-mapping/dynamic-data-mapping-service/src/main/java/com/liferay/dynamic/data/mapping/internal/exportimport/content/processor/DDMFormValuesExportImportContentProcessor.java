@@ -44,10 +44,8 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Element;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -155,47 +153,7 @@ public class DDMFormValuesExportImportContentProcessor
 					continue;
 				}
 
-				Layout importedLayout = _fetchImportedLayout(
-					_portletDataContext, jsonObject);
-
-				if (importedLayout != null) {
-					value.addString(
-						locale,
-						toJSON(
-							importedLayout, locale,
-							jsonObject.getString("name")));
-
-					continue;
-				}
-
-				Element missingReferencesElement =
-					_portletDataContext.getMissingReferencesElement();
-
-				List<Element> elements = missingReferencesElement.elements();
-
-				for (Element element : elements) {
-					String className = element.attributeValue("class-name");
-
-					if (!className.equals(Layout.class.getName())) {
-						continue;
-					}
-
-					String uuid = element.attributeValue("uuid");
-
-					if (jsonObject.has("id") &&
-						!Objects.equals(uuid, jsonObject.getString("id"))) {
-
-						continue;
-					}
-
-					String privateLayout = element.attributeValue(
-						"private-layout");
-
-					importedLayout =
-						_layoutLocalService.fetchLayoutByUuidAndGroupId(
-							uuid, _portletDataContext.getScopeGroupId(),
-							Boolean.valueOf(privateLayout));
-				}
+				Layout importedLayout = _fetchImportedLayout(jsonObject);
 
 				if (importedLayout == null) {
 					continue;
@@ -226,21 +184,31 @@ public class DDMFormValuesExportImportContentProcessor
 			).toString();
 		}
 
-		private Layout _fetchImportedLayout(
-			PortletDataContext portletDataContext, JSONObject jsonObject) {
+		private Layout _fetchImportedLayout(JSONObject jsonObject) {
+			if (jsonObject.has("id")) {
+				return _layoutLocalService.fetchLayoutByUuidAndGroupId(
+					jsonObject.getString("id"),
+					_portletDataContext.getScopeGroupId(),
+					jsonObject.getBoolean("privateLayout"));
+			}
 
-			Map<Long, Layout> layouts =
-				(Map<Long, Layout>)portletDataContext.getNewPrimaryKeysMap(
-					Layout.class + ".layout");
+			Layout layout = null;
 
-			long layoutId = jsonObject.getLong("layoutId");
+			Element missingReferencesElement =
+				_portletDataContext.getMissingReferencesElement();
 
-			Layout layout = layouts.get(layoutId);
+			for (Element element : missingReferencesElement.elements()) {
+				String className = element.attributeValue("class-name");
 
-			if (layout == null) {
-				if (_log.isWarnEnabled()) {
-					_log.warn("Unable to find layout with ID " + layoutId);
+				if (!className.equals(Layout.class.getName())) {
+					continue;
 				}
+
+				layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
+					element.attributeValue("uuid"),
+					_portletDataContext.getScopeGroupId(),
+					GetterUtil.getBoolean(
+						element.attributeValue("private-layout")));
 			}
 
 			return layout;

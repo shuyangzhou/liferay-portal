@@ -94,9 +94,9 @@ public class ThemeUtil {
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
 				pluginClassLoader)) {
 
-			return doIncludeFTL(
+			return _includeFTL(
 				servletContext, httpServletRequest, httpServletResponse, path,
-				theme, false, write);
+				theme, write);
 		}
 	}
 
@@ -116,11 +116,11 @@ public class ThemeUtil {
 			html.substring(bodyCloseTagIndex));
 	}
 
-	protected static String doIncludeFTL(
+	private static String _includeFTL(
 			ServletContext servletContext,
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, String path, Theme theme,
-			boolean restricted, boolean write)
+			boolean write)
 		throws Exception {
 
 		// The servlet context name will be null when the theme is deployed to
@@ -175,7 +175,7 @@ public class ThemeUtil {
 			TemplateConstants.LANG_TYPE_FTL,
 			TemplateResourceLoaderUtil.getTemplateResource(
 				TemplateConstants.LANG_TYPE_FTL, resourcePath),
-			restricted);
+			false);
 
 		// FreeMarker variables
 

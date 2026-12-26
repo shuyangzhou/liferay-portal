@@ -138,21 +138,14 @@ public class ProductSubscriptionConfigurationResourceImpl
 				cpDefinitionId, contextAcceptLanguage.getPreferredLocale()));
 	}
 
-	private ProductSubscriptionConfiguration
-			_updateProductSubscriptionConfiguration(
-				CPDefinition cpDefinition,
-				ProductSubscriptionConfiguration
-					productSubscriptionConfiguration)
+	private void _updateProductSubscriptionConfiguration(
+			CPDefinition cpDefinition,
+			ProductSubscriptionConfiguration productSubscriptionConfiguration)
 		throws Exception {
 
-		cpDefinition =
-			ProductSubscriptionConfigurationUtil.
-				updateCPDefinitionSubscriptionInfo(
-					_cpDefinitionService, productSubscriptionConfiguration,
-					cpDefinition);
-
-		return _toProductSubscriptionConfiguration(
-			cpDefinition.getCPDefinitionId());
+		ProductSubscriptionConfigurationUtil.updateCPDefinitionSubscriptionInfo(
+			_cpDefinitionService, productSubscriptionConfiguration,
+			cpDefinition);
 	}
 
 	@Reference

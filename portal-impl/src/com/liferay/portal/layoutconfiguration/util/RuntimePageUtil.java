@@ -134,15 +134,14 @@ public class RuntimePageUtil {
 
 			return doProcessTemplate(
 				httpServletRequest, httpServletResponse, portletId, templateId,
-				content, langType, false);
+				content, langType);
 		}
 	}
 
 	protected static StringBundler doProcessTemplate(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, String portletId,
-			String templateId, String content, String langType,
-			boolean restricted)
+			String templateId, String content, String langType)
 		throws Exception {
 
 		TemplateProcessor processor = new TemplateProcessor(
@@ -152,7 +151,7 @@ public class RuntimePageUtil {
 			TemplateManagerUtil.getTemplateManager(langType);
 
 		Template template = templateManager.getTemplate(
-			new StringTemplateResource(templateId, content), restricted);
+			new StringTemplateResource(templateId, content), false);
 
 		template.put("processor", processor);
 

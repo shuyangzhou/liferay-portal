@@ -55,6 +55,10 @@ public class ShippingAddressResourceImpl
 					externalReferenceCode);
 		}
 
+		if (commerceOrder.getShippingAddressId() == 0) {
+			return new ShippingAddress();
+		}
+
 		CommerceAddress commerceAddress =
 			_commerceAddressService.getCommerceAddress(
 				commerceOrder.getShippingAddressId());

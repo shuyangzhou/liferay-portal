@@ -3366,7 +3366,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		}
 
 		if (_isUsedTitle(nodeId, title)) {
-			throw new DuplicatePageException("{nodeId=" + nodeId + "}");
+			throw new DuplicatePageException(title);
 		}
 
 		WikiPageTitleValidatorUtil.validate(title);

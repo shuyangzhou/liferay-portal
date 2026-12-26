@@ -11,8 +11,6 @@ package com.liferay.portal.kernel.template;
  */
 public interface TemplateManager {
 
-	public String getName();
-
 	public String[] getRestrictedVariables();
 
 	public Template getTemplate(

@@ -9,6 +9,7 @@ import com.liferay.commerce.exception.CommerceOrderTypeNameException;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
 
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
 import org.osgi.service.component.annotations.Component;
@@ -31,7 +32,8 @@ public class OrderTypeNameExceptionMapper
 	protected Problem getProblem(
 		CommerceOrderTypeNameException commerceOrderTypeNameException) {
 
-		return new Problem(commerceOrderTypeNameException);
+		return new Problem(
+			Response.Status.BAD_REQUEST, "The order type name is invalid");
 	}
 
 }

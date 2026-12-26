@@ -7,12 +7,15 @@ package com.liferay.dynamic.data.mapping.internal.webdav;
 
 import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
 import com.liferay.dynamic.data.mapping.exception.NoSuchTemplateException;
+import com.liferay.dynamic.data.mapping.internal.util.DDMFormDeserializeUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
+import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.model.DDMStructureLayout;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateService;
@@ -22,6 +25,7 @@ import com.liferay.dynamic.data.mapping.util.DDMXML;
 import com.liferay.dynamic.data.mapping.webdav.DDMWebDAV;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -38,6 +42,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -254,8 +259,8 @@ public class DDMWebDAVImpl implements DDMWebDAV {
 
 				DDMForm ddmForm = _getDDMForm(definition);
 
-				DDMFormLayout ddmFormLayout = _ddm.getDefaultDDMFormLayout(
-					ddmForm);
+				DDMFormLayout ddmFormLayout = _getDDMFormLayout(
+					ddmForm, structure);
 
 				_ddmStructureService.updateStructure(
 					structure.getGroupId(), structure.getParentStructureId(),
@@ -351,7 +356,12 @@ public class DDMWebDAVImpl implements DDMWebDAV {
 		return resource;
 	}
 
-	private DDMForm _getDDMForm(String definition) throws PortalException {
+	private DDMForm _getDDMForm(String definition) throws Exception {
+		if (JSONUtil.isJSONObject(definition)) {
+			return DDMFormDeserializeUtil.deserialize(
+				_jsonDDMFormDeserializer, definition);
+		}
+
 		_ddmXML.validateXML(definition);
 
 		DDMFormDeserializerDeserializeRequest.Builder builder =
@@ -363,6 +373,40 @@ public class DDMWebDAVImpl implements DDMWebDAV {
 				_xsdDDMFormDeserializer.deserialize(builder.build());
 
 		return ddmFormDeserializerDeserializeResponse.getDDMForm();
+	}
+
+	private DDMFormLayout _getDDMFormLayout(
+		DDMForm ddmForm, DDMStructure structure) {
+
+		DDMStructureLayout ddmStructureLayout =
+			structure.fetchDDMStructureLayout();
+
+		if (ddmStructureLayout == null) {
+			return _ddm.getDefaultDDMFormLayout(ddmForm);
+		}
+
+		Map<String, DDMFormField> ddmFormFieldsMap =
+			ddmForm.getDDMFormFieldsMap(false);
+
+		DDMForm structureDDMForm = structure.getDDMForm();
+
+		Map<String, DDMFormField> structureDDMFormFieldsMap =
+			structureDDMForm.getDDMFormFieldsMap(false);
+
+		if (Objects.equals(
+				ddmFormFieldsMap.keySet(),
+				structureDDMFormFieldsMap.keySet())) {
+
+			return ddmStructureLayout.getDDMFormLayout();
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				"The fields of structure " + structure.getStructureKey() +
+					" changed, so it gets the default layout");
+		}
+
+		return _ddm.getDefaultDDMFormLayout(ddmForm);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(DDMWebDAVImpl.class);
@@ -378,6 +422,9 @@ public class DDMWebDAVImpl implements DDMWebDAV {
 
 	@Reference
 	private DDMXML _ddmXML;
+
+	@Reference(target = "(ddm.form.deserializer.type=json)")
+	private DDMFormDeserializer _jsonDDMFormDeserializer;
 
 	@Reference(target = "(ddm.form.deserializer.type=xsd)")
 	private DDMFormDeserializer _xsdDDMFormDeserializer;

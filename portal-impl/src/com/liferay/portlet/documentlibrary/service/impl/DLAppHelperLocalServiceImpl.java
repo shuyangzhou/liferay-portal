@@ -181,7 +181,7 @@ public class DLAppHelperLocalServiceImpl
 		fileVersionAssetEntry = _assetEntryLocalService.updateEntry(
 			userId, fileEntry.getGroupId(), fileEntry.getCreateDate(),
 			fileEntry.getModifiedDate(), DLFileEntryConstants.getClassName(),
-			fileVersion.getFileVersionId(), fileEntry.getUuid(),
+			fileVersion.getFileVersionId(), fileVersion.getUuid(),
 			fileEntryTypeId, assetCategoryIds, assetTagNames, true, false, null,
 			null, _getPublishDate(fileEntry), fileEntry.getExpirationDate(),
 			fileEntry.getMimeType(), fileEntry.getTitle(),
@@ -459,7 +459,10 @@ public class DLAppHelperLocalServiceImpl
 				visible = true;
 			}
 
-			if (!dlFileVersion.isApproved() && !dlFileVersion.isScheduled()) {
+			if (!dlFileVersion.isApproved() &&
+				(!dlFileVersion.isScheduled() ||
+				 _hasAssetEntry(dlFileVersion))) {
+
 				String version = dlFileVersion.getVersion();
 
 				if (!version.equals(DLFileEntryConstants.VERSION_DEFAULT)) {
@@ -503,7 +506,7 @@ public class DLAppHelperLocalServiceImpl
 				userId, fileEntry.getGroupId(), fileEntry.getCreateDate(),
 				fileEntry.getModifiedDate(),
 				DLFileEntryConstants.getClassName(),
-				fileVersion.getFileVersionId(), fileEntry.getUuid(),
+				fileVersion.getFileVersionId(), fileVersion.getUuid(),
 				fileEntryTypeId, serviceContext.getAssetCategoryIds(),
 				serviceContext.getAssetTagNames(), true, false, null, null,
 				null, fileEntry.getExpirationDate(), fileEntry.getMimeType(),
@@ -515,6 +518,15 @@ public class DLAppHelperLocalServiceImpl
 
 			if (visible) {
 				publishDate = _getPublishDate(fileEntry);
+			}
+			else {
+				int count = _dlFileVersionPersistence.countByF_S(
+					fileEntry.getFileEntryId(),
+					WorkflowConstants.STATUS_APPROVED);
+
+				if (count > 0) {
+					visible = true;
+				}
 			}
 
 			assetEntry = _assetEntryLocalService.updateEntry(
@@ -645,6 +657,11 @@ public class DLAppHelperLocalServiceImpl
 
 			serviceContext.setAssetCategoryIds(
 				ArrayUtil.toLongArray(assetCategoryIds));
+
+			serviceContext.setAssetTagNames(
+				_assetTagLocalService.getTagNames(
+					DLFileEntryConstants.getClassName(),
+					fileEntry.getFileEntryId()));
 		}
 
 		updateAsset(userId, fileEntry, destinationFileVersion, serviceContext);
@@ -713,7 +730,7 @@ public class DLAppHelperLocalServiceImpl
 
 						AssetLinkManagerUtil.updateLinks(
 							AssetLinkManagerUtil.getRelatedDirectLinksIds(
-								assetEntry.getEntryId()),
+								draftAssetEntry.getEntryId()),
 							assetEntry.getEntryId(), userId);
 
 						_assetEntryLocalService.deleteEntry(draftAssetEntry);
@@ -900,6 +917,18 @@ public class DLAppHelperLocalServiceImpl
 		}
 
 		return displayDate;
+	}
+
+	private boolean _hasAssetEntry(DLFileVersion dlFileVersion) {
+		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+			DLFileEntryConstants.getClassName(),
+			dlFileVersion.getFileVersionId());
+
+		if (assetEntry == null) {
+			return false;
+		}
+
+		return true;
 	}
 
 	@BeanReference(type = AssetCategoryLocalService.class)

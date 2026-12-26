@@ -174,12 +174,27 @@ public class MessageListenerImpl implements MessageListener {
 				_log.debug("Category id " + categoryId);
 			}
 
+			if (groupId == 0) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						StringBundler.concat(
+							"Cannot deliver message ", message,
+							", neither the category nor the parent message ",
+							"exists: ", messageIdString));
+				}
+
+				return;
+			}
+
 			User user = _userLocalService.getUserByEmailAddress(
 				CompanyThreadLocal.getCompanyId(), from);
 
 			String subject = null;
 
-			if (parentMessage != null) {
+			if (parentMessage == null) {
+				subject = MBMailUtil.getSubjectWithoutMessageId(message);
+			}
+			else {
 				subject = MBMailUtil.getSubjectForEmail(parentMessage);
 			}
 

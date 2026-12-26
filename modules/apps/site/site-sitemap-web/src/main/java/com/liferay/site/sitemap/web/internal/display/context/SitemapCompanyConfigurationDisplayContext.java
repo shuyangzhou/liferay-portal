@@ -76,7 +76,9 @@ public class SitemapCompanyConfigurationDisplayContext {
 			_liferayPortletRequest, _liferayPortletResponse.createRenderURL(),
 			null, "no-sites-were-found");
 
-		List<Group> groups = ListUtil.fromArray(_getGuestGroup());
+		List<Group> groups = ListUtil.fromArray(
+			_groupLocalService.getGroup(
+				_themeDisplay.getCompanyId(), GroupConstants.GUEST));
 
 		groups.addAll(
 			ListUtil.sort(
@@ -238,6 +240,10 @@ public class SitemapCompanyConfigurationDisplayContext {
 			SitemapConstants.INDEX_MODE_PAGE_LAYOUT
 		};
 
+		String xmlSitemapIndexMode =
+			_sitemapConfigurationManager.getXMLSitemapIndexMode(
+				_themeDisplay.getCompanyId());
+
 		for (String sitemapIndexMode : sitemapIndexModes) {
 			String indexModeName = LanguageUtil.get(
 				_themeDisplay.getLocale(), sitemapIndexMode);
@@ -247,16 +253,10 @@ public class SitemapCompanyConfigurationDisplayContext {
 					LanguageUtil.format(
 						_themeDisplay.getLocale(), "group-by-x", indexModeName),
 					sitemapIndexMode,
-					StringUtil.equals(
-						sitemapIndexMode, getXMLSitemapIndexMode())));
+					StringUtil.equals(sitemapIndexMode, xmlSitemapIndexMode)));
 		}
 
 		return selectOptions;
-	}
-
-	public String getXMLSitemapIndexMode() throws ConfigurationException {
-		return _sitemapConfigurationManager.getXMLSitemapIndexMode(
-			_themeDisplay.getCompanyId());
 	}
 
 	public boolean hasVirtualHost(Group group) {
@@ -314,21 +314,9 @@ public class SitemapCompanyConfigurationDisplayContext {
 		return format.format(date);
 	}
 
-	private Group _getGuestGroup() throws Exception {
-		if (_guestGroup != null) {
-			return _guestGroup;
-		}
-
-		_guestGroup = _groupLocalService.getGroup(
-			_themeDisplay.getCompanyId(), GroupConstants.GUEST);
-
-		return _guestGroup;
-	}
-
 	private final GroupLocalService _groupLocalService;
 	private SearchContainer<Group> _groupSearchContainer;
 	private String _groupSelectorURL;
-	private Group _guestGroup;
 	private final ItemSelector _itemSelector;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;

@@ -7,9 +7,7 @@ package com.liferay.microblogs.web.internal.notifications;
 
 import com.liferay.microblogs.constants.MicroblogsEntryConstants;
 import com.liferay.microblogs.constants.MicroblogsPortletKeys;
-import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
-import com.liferay.portal.kernel.notifications.UserNotificationDeliveryType;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -21,23 +19,13 @@ import org.osgi.service.component.annotations.Component;
 	service = UserNotificationDefinition.class
 )
 public class MicroblogsReplyToTaggedUserNotificationDefinition
-	extends UserNotificationDefinition {
+	extends BaseMicroblogsUserNotificationDefinition {
 
 	public MicroblogsReplyToTaggedUserNotificationDefinition() {
 		super(
-			MicroblogsPortletKeys.MICROBLOGS, 0,
 			MicroblogsEntryConstants.NOTIFICATION_TYPE_REPLY_TO_TAGGED,
 			"receive-a-notification-when-someone-comments-on-a-microblog-you-" +
 				"are-tagged-in");
-
-		addUserNotificationDeliveryType(
-			new UserNotificationDeliveryType(
-				"mobile", UserNotificationDeliveryConstants.TYPE_PUSH, true,
-				true));
-		addUserNotificationDeliveryType(
-			new UserNotificationDeliveryType(
-				"website", UserNotificationDeliveryConstants.TYPE_WEBSITE, true,
-				true));
 	}
 
 }

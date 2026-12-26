@@ -13,10 +13,12 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceWrapper;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -74,6 +76,30 @@ public class AssetEntryLocalServiceWrapper
 		}
 
 		return entry;
+	}
+
+	@Override
+	public void deleteGroupEntries(long groupId) throws PortalException {
+		Map<Long, List<AssetEntryAssetCategoryRel>>
+			assetEntryAssetCategoryRelsMap =
+				_assetEntryAssetCategoryRelLocalService.
+					getAssetEntryAssetCategoryRelsMapByAssetEntryIds(
+						ListUtil.toLongArray(
+							getGroupEntries(groupId), AssetEntry::getEntryId));
+
+		for (List<AssetEntryAssetCategoryRel> assetEntryAssetCategoryRels :
+				assetEntryAssetCategoryRelsMap.values()) {
+
+			for (AssetEntryAssetCategoryRel assetEntryAssetCategoryRel :
+					assetEntryAssetCategoryRels) {
+
+				_assetEntryAssetCategoryRelLocalService.
+					deleteAssetEntryAssetCategoryRel(
+						assetEntryAssetCategoryRel);
+			}
+		}
+
+		super.deleteGroupEntries(groupId);
 	}
 
 	@Override

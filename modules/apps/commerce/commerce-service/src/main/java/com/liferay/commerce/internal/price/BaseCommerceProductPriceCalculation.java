@@ -21,6 +21,7 @@ import com.liferay.commerce.price.CommerceProductPriceCalculation;
 import com.liferay.commerce.price.CommerceProductPriceImpl;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPInstance;
@@ -145,11 +146,12 @@ public abstract class BaseCommerceProductPriceCalculation
 
 		relativePrice = relativePrice.add(
 			_getCPDefinitionOptionValuePriceDifference(
+				cpDefinitionOptionRel,
 				commerceProductOptionValueRelativePriceRequest.
 					getCPDefinitionOptionValueRel(),
 				commerceProductOptionValueRelativePriceRequest.
 					getSelectedCPDefinitionOptionValueRel(),
-				cpDefinitionOptionRel.getPriceType(), commerceContext));
+				commerceContext));
 
 		return commerceMoneyFactory.create(
 			commerceContext.getCommerceCurrency(), relativePrice,
@@ -218,7 +220,7 @@ public abstract class BaseCommerceProductPriceCalculation
 	}
 
 	protected BigDecimal[] getUpdatedPrices(
-			CommerceMoney unitPriceCommerceMoney,
+			long cpInstanceId, CommerceMoney unitPriceCommerceMoney,
 			CommerceMoney promoPriceCommerceMoney, BigDecimal finalPrice,
 			CommerceContext commerceContext,
 			List<CommerceOptionValue> commerceOptionValues)
@@ -247,6 +249,15 @@ public abstract class BaseCommerceProductPriceCalculation
 
 				if ((optionValuePrice != null) &&
 					BigDecimalUtil.gt(optionValuePrice, BigDecimal.ZERO)) {
+
+					CPInstance cpInstance =
+						cpInstanceLocalService.getCPInstance(cpInstanceId);
+
+					optionValuePrice =
+						CommercePriceConverterUtil.getConvertedPrice(
+							cpInstance.getCommerceCatalog(),
+							commerceContext.getCommerceCurrency(),
+							optionValuePrice);
 
 					if (commerceOptionValue.getCPInstanceId() > 0) {
 						optionValuePrice = optionValuePrice.multiply(
@@ -550,11 +561,12 @@ public abstract class BaseCommerceProductPriceCalculation
 				cpDefinitionOptionValueFinalPrice;
 		}
 
-		CommerceCurrency commerceCurrency =
-			commerceContext.getCommerceCurrency();
+		CPDefinition cpDefinition = cpDefinitionOptionRel.getCPDefinition();
 
-		return cpDefinitionOptionMinStaticPrice.multiply(
-			commerceCurrency.getRate());
+		return CommercePriceConverterUtil.getConvertedPrice(
+			cpDefinition.getCommerceCatalog(),
+			commerceContext.getCommerceCurrency(),
+			cpDefinitionOptionMinStaticPrice);
 	}
 
 	private BigDecimal _getCPDefinitionOptionValueFinalPrice(
@@ -564,15 +576,13 @@ public abstract class BaseCommerceProductPriceCalculation
 	}
 
 	private BigDecimal _getCPDefinitionOptionValuePriceDifference(
+			CPDefinitionOptionRel cpDefinitionOptionRel,
 			CPDefinitionOptionValueRel cpDefinitionOptionValueRel,
 			CPDefinitionOptionValueRel selectedCPDefinitionOptionValueRel,
-			String priceType, CommerceContext commerceContext)
+			CommerceContext commerceContext)
 		throws PortalException {
 
-		CommerceCurrency commerceCurrency =
-			commerceContext.getCommerceCurrency();
-
-		if (_isStaticPriceType(priceType)) {
+		if (_isStaticPriceType(cpDefinitionOptionRel.getPriceType())) {
 			BigDecimal price = cpDefinitionOptionValueRel.getPrice();
 
 			if (selectedCPDefinitionOptionValueRel != null) {
@@ -580,7 +590,11 @@ public abstract class BaseCommerceProductPriceCalculation
 					selectedCPDefinitionOptionValueRel.getPrice());
 			}
 
-			return price.multiply(commerceCurrency.getRate());
+			CPDefinition cpDefinition = cpDefinitionOptionRel.getCPDefinition();
+
+			return CommercePriceConverterUtil.getConvertedPrice(
+				cpDefinition.getCommerceCatalog(),
+				commerceContext.getCommerceCurrency(), price);
 		}
 
 		BigDecimal cpInstanceFinalPrice = _getCPInstanceFinalPrice(

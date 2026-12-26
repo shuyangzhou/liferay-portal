@@ -206,21 +206,6 @@ public class ExportImportConfigurationSettingsMapFactoryUtil {
 	}
 
 	public static Map<String, Serializable> buildPublishPortletSettingsMap(
-		long userId, long sourceGroupId, long sourcePlid, long targetGroupId,
-		long targetPlid, String portletId, Map<String, String[]> parameterMap,
-		Locale locale, TimeZone timeZone) {
-
-		ExportImportConfigurationSettingsMapFactory
-			exportImportConfigurationSettingsMapFactory =
-				_exportImportConfigurationSettingsMapFactorySnapshot.get();
-
-		return exportImportConfigurationSettingsMapFactory.
-			buildPublishPortletSettingsMap(
-				userId, sourceGroupId, sourcePlid, targetGroupId, targetPlid,
-				portletId, parameterMap, locale, timeZone);
-	}
-
-	public static Map<String, Serializable> buildPublishPortletSettingsMap(
 		User user, long sourceGroupId, long sourcePlid, long targetGroupId,
 		long targetPlid, String portletId, Map<String, String[]> parameterMap) {
 

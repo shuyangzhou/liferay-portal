@@ -5,28 +5,21 @@
 
 package com.liferay.commerce.product.definitions.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.account.service.AccountGroupRelLocalService;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngineRegistry;
-import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPDefinitionConfigurationDisplayContext;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CPMeasurementUnitLocalService;
 import com.liferay.commerce.product.service.CPTaxCategoryLocalService;
-import com.liferay.commerce.product.service.CommerceCatalogService;
-import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
-import com.liferay.commerce.product.url.CPFriendlyURL;
 import com.liferay.commerce.service.CPDAvailabilityEstimateService;
 import com.liferay.commerce.service.CPDefinitionInventoryService;
 import com.liferay.commerce.service.CommerceAvailabilityEstimateLocalService;
 import com.liferay.commerce.stock.activity.CommerceLowStockActivityRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -35,7 +28,6 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -97,16 +89,13 @@ public class CPDefinitionConfigurationScreenNavigationEntry
 			cpDefinitionConfigurationDisplayContext =
 				new CPDefinitionConfigurationDisplayContext(
 					_actionHelper, httpServletRequest,
-					_accountGroupRelLocalService,
 					_commerceAvailabilityEstimateLocalService,
-					_commerceCatalogService, _commerceChannelRelLocalService,
 					_commerceCurrencyLocalService,
-					_commerceLowStockActivityRegistry, _configurationProvider,
+					_commerceLowStockActivityRegistry,
 					_cpdAvailabilityEstimateService,
 					_cpDefinitionInventoryEngineRegistry,
-					_cpDefinitionInventoryService, _cpDefinitionService,
-					_cpFriendlyURL, _cpMeasurementUnitLocalService,
-					_cpTaxCategoryLocalService, _portletResourcePermission);
+					_cpDefinitionInventoryService,
+					_cpMeasurementUnitLocalService, _cpTaxCategoryLocalService);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -119,9 +108,6 @@ public class CPDefinitionConfigurationScreenNavigationEntry
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CPDefinitionConfigurationScreenNavigationEntry.class);
-
-	@Reference
-	private AccountGroupRelLocalService _accountGroupRelLocalService;
 
 	@Reference
 	private ActionHelper _actionHelper;
@@ -137,19 +123,10 @@ public class CPDefinitionConfigurationScreenNavigationEntry
 		_commerceCatalogModelResourcePermission;
 
 	@Reference
-	private CommerceCatalogService _commerceCatalogService;
-
-	@Reference
-	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
-
-	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private CommerceLowStockActivityRegistry _commerceLowStockActivityRegistry;
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private CPDefinitionInventoryEngineRegistry
@@ -157,12 +134,6 @@ public class CPDefinitionConfigurationScreenNavigationEntry
 
 	@Reference
 	private CPDefinitionInventoryService _cpDefinitionInventoryService;
-
-	@Reference
-	private CPDefinitionService _cpDefinitionService;
-
-	@Reference
-	private CPFriendlyURL _cpFriendlyURL;
 
 	@Reference
 	private CPMeasurementUnitLocalService _cpMeasurementUnitLocalService;
@@ -175,11 +146,6 @@ public class CPDefinitionConfigurationScreenNavigationEntry
 
 	@Reference
 	private CPDAvailabilityEstimateService _cpdAvailabilityEstimateService;
-
-	@Reference(
-		target = "(resource.name=" + CPConstants.RESOURCE_NAME_PRODUCT + ")"
-	)
-	private PortletResourcePermission _portletResourcePermission;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.definitions.web)"

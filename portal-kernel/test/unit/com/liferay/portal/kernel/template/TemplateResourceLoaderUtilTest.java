@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.ProxyUtil;
 
 import java.util.Objects;
-import java.util.Set;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -75,25 +74,6 @@ public class TemplateResourceLoaderUtilTest {
 	}
 
 	@Test
-	public void testGetTemplateResourceLoader() throws TemplateException {
-		Assert.assertSame(
-			_templateResourceLoader,
-			TemplateResourceLoaderUtil.getTemplateResourceLoader(
-				_TEST_TEMPLATE_RESOURCE_LOADER_NAME));
-	}
-
-	@Test
-	public void testGetTemplateResourceLoaderNames() {
-		Set<String> templateResourceLoaderNames =
-			TemplateResourceLoaderUtil.getTemplateResourceLoaderNames();
-
-		Assert.assertTrue(
-			templateResourceLoaderNames.toString(),
-			templateResourceLoaderNames.contains(
-				_TEST_TEMPLATE_RESOURCE_LOADER_NAME));
-	}
-
-	@Test
 	public void testHasTemplateResource() throws TemplateException {
 		Assert.assertTrue(
 			_TEST_TEMPLATE_RESOURCE_TEMPLATE_ID +
@@ -102,14 +82,6 @@ public class TemplateResourceLoaderUtilTest {
 			TemplateResourceLoaderUtil.hasTemplateResource(
 				_TEST_TEMPLATE_RESOURCE_LOADER_NAME,
 				_TEST_TEMPLATE_RESOURCE_TEMPLATE_ID));
-	}
-
-	@Test
-	public void testHasTemplateResourceLoader() {
-		Assert.assertTrue(
-			_TEST_TEMPLATE_RESOURCE_LOADER_NAME + " not found",
-			TemplateResourceLoaderUtil.hasTemplateResourceLoader(
-				_TEST_TEMPLATE_RESOURCE_LOADER_NAME));
 	}
 
 	private static final TemplateResource _TEMPLATE_RESOURCE =

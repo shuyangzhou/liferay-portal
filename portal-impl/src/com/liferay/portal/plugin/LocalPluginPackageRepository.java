@@ -32,7 +32,6 @@ public class LocalPluginPackageRepository {
 			return;
 		}
 
-		_pluginPackages.remove(pluginPackage.getContext());
 		_pluginPackages.put(pluginPackage.getContext(), pluginPackage);
 	}
 
@@ -51,12 +50,8 @@ public class LocalPluginPackageRepository {
 
 	public void registerPluginPackageInstallation(PluginPackage pluginPackage) {
 		if (pluginPackage.getContext() != null) {
-			PluginPackage previousPluginPackage = _pluginPackages.get(
-				pluginPackage.getContext());
-
-			if (previousPluginPackage == null) {
-				addPluginPackage(pluginPackage);
-			}
+			_pluginPackages.putIfAbsent(
+				pluginPackage.getContext(), pluginPackage);
 		}
 	}
 

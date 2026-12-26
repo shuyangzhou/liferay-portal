@@ -13,15 +13,8 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public class AutoDeployException extends PortalException {
 
-	public AutoDeployException() {
-	}
-
 	public AutoDeployException(String msg) {
 		super(msg);
-	}
-
-	public AutoDeployException(String msg, Throwable throwable) {
-		super(msg, throwable);
 	}
 
 	public AutoDeployException(Throwable throwable) {

@@ -181,10 +181,6 @@ public class AssetEntryFinderImpl
 				categoryIdsList.addAll(getSubcategoryIds(categoryId));
 			}
 
-			if (categoryIdsList.isEmpty()) {
-				return;
-			}
-
 			categoryIdsString = StringUtil.merge(categoryIdsList);
 		}
 		else {
@@ -807,7 +803,7 @@ public class AssetEntryFinderImpl
 			AssetCategoryLocalServiceUtil.fetchAssetCategory(parentCategoryId);
 
 		if (parentAssetCategory == null) {
-			return Collections.emptyList();
+			return Collections.singletonList(parentCategoryId);
 		}
 
 		return ListUtil.toList(

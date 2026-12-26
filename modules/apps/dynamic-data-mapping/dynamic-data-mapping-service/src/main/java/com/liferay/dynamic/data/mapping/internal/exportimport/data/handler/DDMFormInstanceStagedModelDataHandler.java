@@ -5,14 +5,9 @@
 
 package com.liferay.dynamic.data.mapping.internal.exportimport.data.handler;
 
-import com.liferay.dynamic.data.mapping.internal.util.DDMFormValuesDeserializeUtil;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
-import com.liferay.dynamic.data.mapping.model.DDMFormInstanceSettings;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
-import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
-import com.liferay.dynamic.data.mapping.util.DDMFormFactory;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
@@ -139,6 +134,23 @@ public class DDMFormInstanceStagedModelDataHandler
 				ddmFormInstance.getStructureId(),
 				ddmFormInstance.getStructureId()));
 
+		Element element = portletDataContext.getImportDataElement(
+			ddmFormInstance);
+
+		String serializedSettingsDDMFormValues =
+			portletDataContext.getZipEntryAsString(
+				element.attributeValue("settings-ddm-form-values-path"));
+
+		JSONObject settingsJSONObject = _jsonFactory.createJSONObject(
+			serializedSettingsDDMFormValues);
+
+		if (settingsJSONObject.has("objectDefinitionExternalReferenceCode")) {
+			serializedSettingsDDMFormValues = _addObjectDefinitionId(
+				settingsJSONObject);
+		}
+
+		importedDDMFormInstance.setSettings(serializedSettingsDDMFormValues);
+
 		DDMFormInstance existingDDMFormInstance =
 			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
 				ddmFormInstance.getUuid(),
@@ -159,31 +171,6 @@ public class DDMFormInstanceStagedModelDataHandler
 			importedDDMFormInstance = _stagedModelRepository.updateStagedModel(
 				portletDataContext, importedDDMFormInstance);
 		}
-
-		Element element = portletDataContext.getImportDataElement(
-			ddmFormInstance);
-
-		String serializedSettingsDDMFormValues =
-			portletDataContext.getZipEntryAsString(
-				element.attributeValue("settings-ddm-form-values-path"));
-
-		if (StringUtil.equals(
-				importedDDMFormInstance.getStorageType(), "object")) {
-
-			serializedSettingsDDMFormValues = _addObjectDefinitionId(
-				_jsonFactory.createJSONObject(serializedSettingsDDMFormValues));
-		}
-
-		_ddmFormInstanceLocalService.updateFormInstance(
-			importedDDMFormInstance.getFormInstanceId(),
-			importedDDMFormInstance.getStructureId(),
-			importedDDMFormInstance.getNameMap(),
-			importedDDMFormInstance.getDescriptionMap(),
-			DDMFormValuesDeserializeUtil.deserialize(
-				serializedSettingsDDMFormValues,
-				DDMFormFactory.create(DDMFormInstanceSettings.class),
-				_jsonDDMFormValuesDeserializer),
-			portletDataContext.createServiceContext(importedDDMFormInstance));
 
 		portletDataContext.importClassedModel(
 			ddmFormInstance, importedDDMFormInstance);
@@ -271,12 +258,6 @@ public class DDMFormInstanceStagedModelDataHandler
 
 		return null;
 	}
-
-	@Reference
-	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;
-
-	@Reference(target = "(ddm.form.values.deserializer.type=json)")
-	private DDMFormValuesDeserializer _jsonDDMFormValuesDeserializer;
 
 	@Reference
 	private JSONFactory _jsonFactory;

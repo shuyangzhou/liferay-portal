@@ -120,9 +120,7 @@ public class ActionEditableElementMapper implements EditableElementMapper {
 		if (interaction.equals(
 				ActionEditableElementConstants.INTERACTION_DISPLAY_PAGE)) {
 
-			if (!resultType.equals("success") ||
-				(infoItemFieldMapped.getObject() == null)) {
-
+			if (!resultType.equals("success")) {
 				return;
 			}
 

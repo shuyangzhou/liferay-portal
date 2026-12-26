@@ -8,7 +8,6 @@ package com.liferay.commerce.product.definitions.web.internal.portlet.action;
 import com.liferay.account.service.AccountGroupRelLocalService;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.constants.CPPortletKeys;
-import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPDefinitionsDisplayContext;
 import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
@@ -17,7 +16,6 @@ import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.product.url.CPFriendlyURL;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -62,7 +60,7 @@ public class EditCPDefinitionMVCRenderCommand implements MVCRenderCommand {
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT, cpDefinitionsDisplayContext);
 
-			setCPDefinitionRequestAttribute(renderRequest);
+			_actionHelper.getCPDefinition(renderRequest);
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchCPDefinitionException ||
@@ -77,14 +75,6 @@ public class EditCPDefinitionMVCRenderCommand implements MVCRenderCommand {
 		}
 
 		return "/edit_cp_definition.jsp";
-	}
-
-	protected void setCPDefinitionRequestAttribute(RenderRequest renderRequest)
-		throws PortalException {
-
-		renderRequest.setAttribute(
-			CPWebKeys.CP_DEFINITION,
-			_actionHelper.getCPDefinition(renderRequest));
 	}
 
 	@Reference

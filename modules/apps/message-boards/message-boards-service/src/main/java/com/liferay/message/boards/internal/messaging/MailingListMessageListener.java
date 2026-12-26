@@ -15,6 +15,7 @@ import com.liferay.message.boards.internal.util.MailingListThreadLocal;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.message.boards.service.MBMessageService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -97,8 +98,6 @@ public class MailingListMessageListener extends BaseMessageListener {
 
 		Folder folder = null;
 
-		Message[] messages = null;
-
 		try {
 			store = _getStore(mailingListRequest);
 
@@ -106,22 +105,10 @@ public class MailingListMessageListener extends BaseMessageListener {
 
 			folder = _getFolder(store);
 
-			messages = folder.getMessages();
-
-			_processMessages(mailingListRequest, messages);
+			_processMessages(mailingListRequest, folder.getMessages());
 		}
 		finally {
 			if ((folder != null) && folder.isOpen()) {
-				try {
-					folder.setFlags(
-						messages, new Flags(Flags.Flag.DELETED), true);
-				}
-				catch (Exception exception) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(exception);
-					}
-				}
-
 				try {
 					folder.close(true);
 				}
@@ -314,6 +301,15 @@ public class MailingListMessageListener extends BaseMessageListener {
 		for (Message message : messages) {
 			try {
 				_processMessage(mailingListRequest, message);
+
+				message.setFlag(Flags.Flag.DELETED, true);
+			}
+			catch (Exception exception) {
+				_log.error(
+					StringBundler.concat(
+						"Unable to post the mail \"", message.getSubject(),
+						"\" in category ", mailingListRequest.getCategoryId()),
+					exception);
 			}
 			finally {
 				PermissionCheckerUtil.setThreadValues(null);

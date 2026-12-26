@@ -32,21 +32,8 @@ public class LiferayClientRegistration extends ClientRegistration {
 	}
 
 	@Override
-	public List<String> getContacts() {
-		return contacts;
-	}
-
-	@Override
 	public List<String> getGrantTypes() {
 		return grantTypes;
-	}
-
-	public Object getJwks() {
-		return jwks;
-	}
-
-	public String getJwksUri() {
-		return jwksUri;
 	}
 
 	@Override
@@ -79,10 +66,6 @@ public class LiferayClientRegistration extends ClientRegistration {
 		return scope;
 	}
 
-	public String getSoftwareId() {
-		return softwareId;
-	}
-
 	@Override
 	public String getTokenEndpointAuthMethod() {
 		return tokenEndpointAuthMethod;
@@ -106,11 +89,6 @@ public class LiferayClientRegistration extends ClientRegistration {
 	@Override
 	public void setClientUri(String clientUri) {
 		this.clientUri = clientUri;
-	}
-
-	@Override
-	public void setContacts(List<String> contacts) {
-		this.contacts = contacts;
 	}
 
 	@Override
@@ -183,9 +161,6 @@ public class LiferayClientRegistration extends ClientRegistration {
 
 	@JsonProperty("client_uri")
 	protected String clientUri;
-
-	@JsonProperty("contacts")
-	protected List<String> contacts;
 
 	@JsonProperty("grant_types")
 	protected List<String> grantTypes;

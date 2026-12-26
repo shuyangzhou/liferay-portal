@@ -488,8 +488,8 @@ public class LayoutModelDocumentContributorTest {
 		DDMFormField ddmFormField = _createDDMFormField(
 			DDMFormFieldTypeConstants.GEOLOCATION);
 
-		double lat = RandomTestUtil.randomDouble();
-		double lng = RandomTestUtil.randomDouble();
+		double lat = RandomTestUtil.randomDouble() + 1;
+		double lng = RandomTestUtil.randomDouble() + 1;
 
 		JournalArticle journalArticle = JournalTestUtil.addJournalArticle(
 			_dataDefinitionResourceFactory, ddmFormField,

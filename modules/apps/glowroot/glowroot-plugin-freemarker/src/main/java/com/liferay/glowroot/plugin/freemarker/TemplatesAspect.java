@@ -263,8 +263,6 @@ public class TemplatesAspect {
 	@Shim("com.liferay.dynamic.data.mapping.model.DDMTemplate")
 	public interface DDMTemplateShim {
 
-		public String getScript();
-
 		public long getTemplateId();
 
 	}
@@ -296,11 +294,7 @@ public class TemplatesAspect {
 	@Shim("com.liferay.portal.kernel.theme.ThemeDisplay")
 	public interface ThemeDisplayShim {
 
-		public long getCompanyGroupId();
-
 		public long getCompanyId();
-
-		public long getScopeGroupId();
 
 		public long getSiteGroupId();
 

@@ -8,8 +8,6 @@ package com.liferay.journal.web.internal.notifications;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
-import com.liferay.journal.model.JournalArticle;
-import com.liferay.journal.web.internal.asset.model.JournalArticleAssetRenderer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
@@ -18,7 +16,6 @@ import com.liferay.portal.kernel.notifications.BaseModelUserNotificationHandler;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -48,14 +45,7 @@ public class JournalUserNotificationHandler
 
 		String title = StringPool.BLANK;
 
-		JournalArticleAssetRenderer journalArticleAssetRenderer =
-			(JournalArticleAssetRenderer)assetRenderer;
-
-		JournalArticle journalArticle =
-			journalArticleAssetRenderer.getArticle();
-
-		long userId = GetterUtil.getLong(
-			jsonObject.getLong("userId"), journalArticle.getUserId());
+		long userId = jsonObject.getLong("userId");
 
 		String userFullName = HtmlUtil.escape(
 			_portal.getUserName(userId, StringPool.BLANK));
