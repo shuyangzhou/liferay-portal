@@ -133,7 +133,7 @@ if (cpOptionValue != null) {
 						<aui:input label="position" name="priority" />
 					</c:when>
 					<c:otherwise>
-						<aui:input helpMessage="key-help" id="key" name="key" />
+						<aui:input helpMessage="key-help" id="key" name="key" required="<%= true %>" />
 
 						<aui:input id="name" name="name" wrapperCssClass="commerce-product-option-value-title" />
 

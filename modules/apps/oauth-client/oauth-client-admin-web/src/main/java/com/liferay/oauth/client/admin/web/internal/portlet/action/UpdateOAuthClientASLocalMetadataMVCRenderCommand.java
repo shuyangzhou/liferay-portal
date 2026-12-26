@@ -88,6 +88,10 @@ public class UpdateOAuthClientASLocalMetadataMVCRenderCommand
 			OAuthClientASLocalMetadata.class.getName(),
 			oAuthClientASLocalMetadata);
 
+		if (oAuthClientASLocalMetadata == null) {
+			return;
+		}
+
 		AuthorizationServerMetadata authorizationServerMetadata =
 			AuthorizationServerMetadata.parse(
 				oAuthClientASLocalMetadata.getOAuthASMetadataJSON());

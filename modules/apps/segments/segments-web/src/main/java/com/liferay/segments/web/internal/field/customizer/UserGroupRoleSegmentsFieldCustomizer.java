@@ -70,7 +70,7 @@ public class UserGroupRoleSegmentsFieldCustomizer
 		Role role = _getRole(fieldValue);
 
 		if (role == null) {
-			return fieldValue;
+			return null;
 		}
 
 		try {

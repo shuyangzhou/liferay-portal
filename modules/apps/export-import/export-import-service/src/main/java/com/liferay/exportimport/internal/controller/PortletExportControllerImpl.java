@@ -96,6 +96,7 @@ import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -1047,9 +1048,6 @@ public class PortletExportControllerImpl implements PortletExportController {
 			Map<String, String[]> parameterMap =
 				portletDataContext.getParameterMap();
 
-			boolean portletDataAll = MapUtil.getBoolean(
-				parameterMap, PortletDataHandlerKeys.PORTLET_DATA_ALL);
-
 			try {
 				portletDataContext.clearScopedPrimaryKeys();
 
@@ -1071,6 +1069,8 @@ public class PortletExportControllerImpl implements PortletExportController {
 
 				portletDataContext.setExportDataRootElement(
 					preferenceDataElement);
+
+				portletDataContext.setParameterMap(new HashMap<>(parameterMap));
 
 				ExportImportPortletPreferencesProcessor
 					exportImportPortletPreferencesProcessor =
@@ -1096,13 +1096,10 @@ public class PortletExportControllerImpl implements PortletExportController {
 				}
 			}
 			finally {
-				parameterMap.put(
-					PortletDataHandlerKeys.PORTLET_DATA_ALL,
-					new String[] {String.valueOf(portletDataAll)});
-
 				portletDataContext.addScopedPrimaryKeys(oldScopedPrimaryKeys);
 				portletDataContext.setExportDataRootElement(
 					exportDataRootElement);
+				portletDataContext.setParameterMap(parameterMap);
 			}
 		}
 

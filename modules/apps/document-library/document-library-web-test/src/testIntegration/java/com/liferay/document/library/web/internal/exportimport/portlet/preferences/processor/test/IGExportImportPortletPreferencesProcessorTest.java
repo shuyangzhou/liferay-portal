@@ -177,9 +177,7 @@ public class IGExportImportPortletPreferencesProcessorTest {
 		Map<String, String[]> parameterMap =
 			_portletDataContextExport.getParameterMap();
 
-		Assert.assertEquals(
-			parameterMap.get(PortletDataHandlerKeys.COMMENTS)[0],
-			Boolean.TRUE.toString());
+		Assert.assertNull(parameterMap.get(PortletDataHandlerKeys.COMMENTS));
 
 		Set<String> primaryKeys = _portletDataContextExport.getPrimaryKeys();
 
@@ -214,9 +212,7 @@ public class IGExportImportPortletPreferencesProcessorTest {
 		Map<String, String[]> parameterMap =
 			_portletDataContextExport.getParameterMap();
 
-		Assert.assertEquals(
-			parameterMap.get(PortletDataHandlerKeys.COMMENTS)[0],
-			Boolean.TRUE.toString());
+		Assert.assertNull(parameterMap.get(PortletDataHandlerKeys.COMMENTS));
 
 		Set<String> primaryKeys = _portletDataContextExport.getPrimaryKeys();
 

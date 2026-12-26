@@ -17,11 +17,13 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -59,7 +61,8 @@ public class CommerceSpecificationOptionListTypeDefinitionFDSDataProvider
 
 		return TransformUtil.transform(
 			cpSpecificationOption.getListTypeDefinitions(),
-			this::_toListTypeDefinition);
+			listTypeDefinition -> _toListTypeDefinition(
+				listTypeDefinition, _portal.getLocale(httpServletRequest)));
 	}
 
 	@Override
@@ -82,16 +85,19 @@ public class CommerceSpecificationOptionListTypeDefinitionFDSDataProvider
 	}
 
 	private ListTypeDefinition _toListTypeDefinition(
-		com.liferay.list.type.model.ListTypeDefinition listTypeDefinition) {
+		com.liferay.list.type.model.ListTypeDefinition listTypeDefinition,
+		Locale locale) {
 
 		return new ListTypeDefinition(
 			listTypeDefinition.getListTypeDefinitionId(),
-			listTypeDefinition.getName(
-				listTypeDefinition.getDefaultLanguageId()),
+			listTypeDefinition.getName(locale),
 			listTypeDefinition.getExternalReferenceCode());
 	}
 
 	@Reference
 	private CPSpecificationOptionService _cpSpecificationOptionService;
+
+	@Reference
+	private Portal _portal;
 
 }

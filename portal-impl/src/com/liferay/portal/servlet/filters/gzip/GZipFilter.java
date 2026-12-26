@@ -29,14 +29,14 @@ public class GZipFilter extends BasePortalFilter {
 
 	public GZipFilter() {
 
-		// The compression filter will work on JBoss, Tomcat, WebLogic,
-		// but may break on other servers
+		// The compression filter will work on JBoss, Tomcat, WebLogic, and
+		// WildFly, but may break on other servers
 
 		boolean filterEnabled = false;
 
 		if (super.isFilterEnabled() &&
 			(ServerDetector.isJBoss() || ServerDetector.isTomcat() ||
-			 ServerDetector.isWebLogic())) {
+			 ServerDetector.isWebLogic() || ServerDetector.isWildfly())) {
 
 			filterEnabled = true;
 		}

@@ -2628,16 +2628,17 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		if (userBag == null) {
 			User user = userPersistence.findByPrimaryKey(userId);
 
-			return groupFinder.findByCompanyId(
-				user.getCompanyId(),
-				LinkedHashMapBuilder.<String, Object>put(
-					"inherit", Boolean.TRUE
-				).put(
-					"site", Boolean.TRUE
-				).put(
-					"usersGroups", userId
-				).build(),
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			return ListUtil.sort(
+				groupFinder.findByCompanyId(
+					user.getCompanyId(),
+					LinkedHashMapBuilder.<String, Object>put(
+						"inherit", Boolean.TRUE
+					).put(
+						"site", Boolean.TRUE
+					).put(
+						"usersGroups", userId
+					).build(),
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
 				new GroupNameComparator(true));
 		}
 

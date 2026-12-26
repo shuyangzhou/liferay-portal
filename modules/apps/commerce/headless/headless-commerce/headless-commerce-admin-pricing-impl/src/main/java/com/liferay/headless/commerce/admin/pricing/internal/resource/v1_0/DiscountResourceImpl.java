@@ -12,7 +12,6 @@ import com.liferay.commerce.discount.exception.NoSuchDiscountException;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountCommerceAccountGroupRel;
 import com.liferay.commerce.discount.model.CommerceDiscountRel;
-import com.liferay.commerce.discount.model.CommerceDiscountRule;
 import com.liferay.commerce.discount.service.CommerceDiscountCommerceAccountGroupRelService;
 import com.liferay.commerce.discount.service.CommerceDiscountRelService;
 import com.liferay.commerce.discount.service.CommerceDiscountRuleService;
@@ -37,7 +36,6 @@ import com.liferay.headless.commerce.core.util.ExpandoUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -49,7 +47,7 @@ import jakarta.ws.rs.core.Response;
 
 import java.math.BigDecimal;
 
-import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -200,17 +198,10 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 		ServiceContext serviceContext =
 			_serviceContextHelper.getServiceContext();
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			discount.getDisplayDate(), serviceContext.getTimeZone());
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			discount.getExpirationDate(), serviceContext.getTimeZone());
 
 		CommerceDiscount commerceDiscount =
 			_commerceDiscountService.addOrUpdateCommerceDiscount(
@@ -231,7 +222,9 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 				expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
-				GetterUtil.getBoolean(discount.getNeverExpire(), true),
+				GetterUtil.getBoolean(
+					discount.getNeverExpire(),
+					discount.getExpirationDate() == null),
 				serviceContext);
 
 		// Expando
@@ -274,21 +267,21 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 		ServiceContext serviceContext =
 			_serviceContextHelper.getServiceContext();
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			GetterUtil.getObject(
+				discount.getDisplayDate(), commerceDiscount::getDisplayDate),
 			serviceContext.getTimeZone());
 
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
+		Date expirationDate = GetterUtil.getObject(
+			discount.getExpirationDate(), commerceDiscount::getExpirationDate);
 
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			expirationDate, serviceContext.getTimeZone());
 
 		commerceDiscount = _commerceDiscountService.updateCommerceDiscount(
-			commerceDiscount.getCommerceDiscountId(), discount.getTitle(),
-			discount.getTarget(),
+			commerceDiscount.getCommerceDiscountId(),
+			GetterUtil.get(discount.getTitle(), commerceDiscount.getTitle()),
+			GetterUtil.get(discount.getTarget(), commerceDiscount.getTarget()),
 			GetterUtil.get(
 				discount.getUseCouponCode(),
 				commerceDiscount.isUseCouponCode()),
@@ -308,7 +301,9 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 				discount.getPercentageLevel3(), commerceDiscount.getLevel3()),
 			(BigDecimal)GetterUtil.get(
 				discount.getPercentageLevel4(), commerceDiscount.getLevel4()),
-			discount.getLimitationType(),
+			GetterUtil.get(
+				discount.getLimitationType(),
+				commerceDiscount.getLimitationType()),
 			GetterUtil.get(
 				discount.getLimitationTimes(),
 				commerceDiscount.getLimitationTimes()),
@@ -318,7 +313,8 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			GetterUtil.getBoolean(discount.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				discount.getNeverExpire(), expirationDate == null),
 			serviceContext);
 
 		// Expando
@@ -378,8 +374,9 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 			for (DiscountCategory discountCategory : discountCategories) {
 				CommerceDiscountRel commerceDiscountRel =
 					_commerceDiscountRelService.fetchCommerceDiscountRel(
+						commerceDiscount.getCommerceDiscountId(),
 						AssetCategory.class.getName(),
-						discountCategory.getCategoryId());
+						GetterUtil.getLong(discountCategory.getCategoryId()));
 
 				if (commerceDiscountRel != null) {
 					continue;
@@ -418,6 +415,7 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 
 				CommerceDiscountRel commerceDiscountRel =
 					_commerceDiscountRelService.fetchCommerceDiscountRel(
+						commerceDiscount.getCommerceDiscountId(),
 						CPDefinition.class.getName(),
 						cProduct.getPublishedCPDefinitionId());
 
@@ -437,14 +435,6 @@ public class DiscountResourceImpl extends BaseDiscountResourceImpl {
 
 		if (discountRules != null) {
 			for (DiscountRule discountRule : discountRules) {
-				CommerceDiscountRule commerceDiscountRule =
-					_commerceDiscountRuleService.fetchCommerceDiscountRule(
-						discountRule.getId());
-
-				if (commerceDiscountRule != null) {
-					continue;
-				}
-
 				DiscountRuleUtil.addCommerceDiscountRule(
 					_commerceDiscountRuleService, discountRule,
 					commerceDiscount, serviceContext);

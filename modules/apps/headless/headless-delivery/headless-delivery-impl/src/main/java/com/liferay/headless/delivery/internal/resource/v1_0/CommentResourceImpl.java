@@ -17,7 +17,6 @@ import com.liferay.headless.delivery.resource.v1_0.util.CommentResourceUtil;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleService;
 import com.liferay.knowledge.base.exception.NoSuchCommentException;
-import com.liferay.message.boards.exception.MessageSubjectException;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.comment.CommentManager;
@@ -33,6 +32,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.aggregation.Aggregation;
@@ -577,6 +577,12 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			comment.getText());
 	}
 
+	private void _checkText(String text) {
+		if (Validator.isBlank(text)) {
+			throw new ClientErrorException("Comment text is null", 422);
+		}
+	}
+
 	private Function<String, ServiceContext> _createServiceContextFunction() {
 		return className -> {
 			ServiceContext serviceContext = new ServiceContext();
@@ -692,6 +698,8 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			PermissionThreadLocal.getPermissionChecker(),
 			contextCompany.getCompanyId(), groupId, className, classPK);
 
+		_checkText(text);
+
 		if (parentCommentId != null) {
 			return CommentUtil.toComment(
 				() -> _commentManager.fetchComment(
@@ -721,21 +729,17 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		_discussionPermission.checkUpdatePermission(
 			PermissionThreadLocal.getPermissionChecker(), commentId);
 
-		try {
-			_commentManager.updateComment(
-				comment.getUserId(), comment.getClassName(),
-				comment.getClassPK(), comment.getCommentId(), StringPool.BLANK,
-				StringBundler.concat("<p>", text, "</p>"),
-				_createServiceContextFunction());
+		_checkText(text);
 
-			return CommentUtil.toComment(
-				_commentManager.fetchComment(comment.getCommentId()),
-				_commentManager, _portal);
-		}
-		catch (MessageSubjectException messageSubjectException) {
-			throw new ClientErrorException(
-				"Comment text is null", 422, messageSubjectException);
-		}
+		_commentManager.updateComment(
+			comment.getUserId(), comment.getClassName(), comment.getClassPK(),
+			comment.getCommentId(), StringPool.BLANK,
+			StringBundler.concat("<p>", text, "</p>"),
+			_createServiceContextFunction());
+
+		return CommentUtil.toComment(
+			_commentManager.fetchComment(comment.getCommentId()),
+			_commentManager, _portal);
 	}
 
 	@Reference

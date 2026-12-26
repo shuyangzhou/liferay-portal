@@ -18,6 +18,8 @@ MercanetGroupServiceConfiguration mercanetGroupServiceConfiguration = (MercanetG
 	<aui:input name="commerceChannelId" type="hidden" value='<%= ParamUtil.getLong(request, "commerceChannelId") %>' />
 	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 
+	<liferay-ui:error key="keyVersionInvalid" message='<%= LanguageUtil.format(request, "x-is-invalid", "key-version") %>' />
+
 	<div class="alert alert-info">
 		<liferay-ui:message key="mercanet-configuration-help" />
 	</div>
@@ -38,7 +40,10 @@ MercanetGroupServiceConfiguration mercanetGroupServiceConfiguration = (MercanetG
 
 			<aui:input label="secret-key" name="settings--secretKey--" type="password" value="<%= secretKey %>" />
 
-			<aui:input label="key-version" name="settings--keyVersion--" value="<%= mercanetGroupServiceConfiguration.keyVersion() %>" />
+			<aui:input label="key-version" name="settings--keyVersion--" value="<%= mercanetGroupServiceConfiguration.keyVersion() %>">
+				<aui:validator name="digits" />
+				<aui:validator name="required" />
+			</aui:input>
 
 			<aui:select name="settings--environment--">
 

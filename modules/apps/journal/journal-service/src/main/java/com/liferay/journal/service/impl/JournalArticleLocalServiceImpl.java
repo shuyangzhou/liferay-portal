@@ -45,7 +45,6 @@ import com.liferay.dynamic.data.mapping.service.DDMTemplateLinkLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.storage.Fields;
 import com.liferay.dynamic.data.mapping.util.DDMFormValuesToFieldsConverter;
 import com.liferay.dynamic.data.mapping.util.FieldsToDDMFormValuesConverter;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
@@ -206,7 +205,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandler;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
-import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portal.validation.ModelValidator;
 import com.liferay.portal.validation.ModelValidatorRegistryUtil;
 import com.liferay.ratings.kernel.service.RatingsStatsLocalService;
@@ -3335,6 +3333,8 @@ public class JournalArticleLocalServiceImpl
 			long groupId, String articleId, String urlTitle)
 		throws PortalException {
 
+		String originalUrlTitle = urlTitle;
+
 		for (int i = 1;; i++) {
 			JournalArticle article = fetchArticleByUrlTitle(groupId, urlTitle);
 
@@ -3342,16 +3342,8 @@ public class JournalArticleLocalServiceImpl
 				break;
 			}
 
-			String suffix = StringPool.DASH + i;
-
-			String prefix = urlTitle;
-
-			if (urlTitle.length() > suffix.length()) {
-				prefix = urlTitle.substring(
-					0, urlTitle.length() - suffix.length());
-			}
-
-			urlTitle = prefix + suffix;
+			urlTitle = JournalUtil.getUrlTitle(
+				StringPool.DASH + i, originalUrlTitle);
 		}
 
 		return urlTitle;
@@ -6544,7 +6536,7 @@ public class JournalArticleLocalServiceImpl
 	}
 
 	protected void updateDDMFields(
-			JournalArticle article, String content, DDMFormValues ddmFormValues)
+			JournalArticle article, DDMFormValues ddmFormValues)
 		throws PortalException {
 
 		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
@@ -6552,27 +6544,6 @@ public class JournalArticleLocalServiceImpl
 
 		_ddmFieldLocalService.updateDDMFormValues(
 			ddmStructure.getStructureId(), article.getId(), ddmFormValues);
-
-		// Document Cache
-
-		try {
-			if (Validator.isNull(content)) {
-				Fields fields = _ddmFormValuesToFieldsConverter.convert(
-					ddmStructure, ddmFormValues);
-
-				content = _journalConverter.getContent(
-					ddmStructure, fields, article.getGroupId());
-			}
-
-			article.setDocument(SAXReaderUtil.read(content));
-
-			journalArticlePersistence.cacheResult(article);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-		}
 	}
 
 	protected DDMFormValues updateDDMFields(
@@ -6591,7 +6562,7 @@ public class JournalArticleLocalServiceImpl
 
 		format(user, groupId, article, ddmFormValues.getDDMFormFieldValues());
 
-		updateDDMFields(article, content, ddmFormValues);
+		updateDDMFields(article, ddmFormValues);
 
 		return ddmFormValues;
 	}
@@ -7198,12 +7169,10 @@ public class JournalArticleLocalServiceImpl
 
 		if (newArticle) {
 			updateDDMFields(
-				targetArticle, null,
-				copyArticleImages(sourceArticle, targetArticle));
+				targetArticle, copyArticleImages(sourceArticle, targetArticle));
 		}
 		else {
-			updateDDMFields(
-				targetArticle, null, sourceArticle.getDDMFormValues());
+			updateDDMFields(targetArticle, sourceArticle.getDDMFormValues());
 		}
 
 		updateDDMLinks(
@@ -7255,6 +7224,8 @@ public class JournalArticleLocalServiceImpl
 			newValue.setDefaultLocale(oldValue.getDefaultLocale());
 
 			for (Locale locale : oldValue.getAvailableLocales()) {
+				newValue.addString(locale, oldValue.getString(locale));
+
 				try {
 					JSONObject valueJSONObject = _jsonFactory.createJSONObject(
 						oldValue.getString(locale));

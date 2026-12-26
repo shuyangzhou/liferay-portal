@@ -9,20 +9,16 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
-import com.liferay.oauth.client.persistence.model.OAuthClientEntry;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.OrderByComparator;
-import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 
 import jakarta.portlet.PortletURL;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author Arthur Chan
@@ -36,7 +32,7 @@ public class OAuthClientEntriesManagementToolbarDisplayContext
 
 		super(
 			currentURLObj, liferayPortletRequest.getHttpServletRequest(),
-			liferayPortletRequest, liferayPortletResponse);
+			liferayPortletResponse);
 	}
 
 	public List<DropdownItem> getActionDropdownItems() {
@@ -74,28 +70,6 @@ public class OAuthClientEntriesManagementToolbarDisplayContext
 					LanguageUtil.get(httpServletRequest, "add-oauth-client"));
 			}
 		).build();
-	}
-
-	public OrderByComparator<OAuthClientEntry> getOrderByComparator() {
-		String orderByCol = getOrderByCol();
-
-		String columnName = "createDate";
-
-		if (orderByCol.equals("clientId")) {
-			columnName = "clientId";
-		}
-
-		return OrderByComparatorFactoryUtil.create(
-			"OAuthClient", columnName, Objects.equals(getOrderByType(), "asc"));
-	}
-
-	public List<DropdownItem> getOrderByDropdownItems() {
-		return getOrderByDropdownItems(
-			HashMapBuilder.put(
-				"clientId", "clientId"
-			).put(
-				"createDate", "createDate"
-			).build());
 	}
 
 }

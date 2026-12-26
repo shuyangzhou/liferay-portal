@@ -389,6 +389,7 @@ public class DocumentResourceTest extends BaseDocumentResourceTestCase {
 
 		document.setDateExpired(
 			new Date(System.currentTimeMillis() + Time.YEAR));
+		document.setDocumentFolderExternalReferenceCode((String)null);
 		document.setDocumentFolderId(0L);
 		document.setViewableBy(Document.ViewableBy.ANYONE);
 

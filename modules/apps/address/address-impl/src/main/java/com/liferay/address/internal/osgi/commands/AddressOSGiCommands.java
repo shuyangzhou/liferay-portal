@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.CountryLocalService;
+import com.liferay.portal.kernel.service.RegionLocalService;
 
 import java.sql.Connection;
 
@@ -102,8 +103,8 @@ public class AddressOSGiCommands implements OSGiCommands {
 					country.getPosition(), country.isShippingAllowed(),
 					country.isSubjectToVAT());
 
-				CompanyCountriesUtil.processCountryRegions(
-					country, connection, _counterLocalService);
+				CompanyCountriesUtil.updateCountryRegions(
+					country, _regionLocalService);
 			}
 			catch (Exception exception) {
 				_log.error(exception);
@@ -122,6 +123,9 @@ public class AddressOSGiCommands implements OSGiCommands {
 
 	@Reference
 	private CountryLocalService _countryLocalService;
+
+	@Reference
+	private RegionLocalService _regionLocalService;
 
 	@Reference(
 		target = "(&(release.bundle.symbolic.name=portal)(release.schema.version>=9.2.0))"

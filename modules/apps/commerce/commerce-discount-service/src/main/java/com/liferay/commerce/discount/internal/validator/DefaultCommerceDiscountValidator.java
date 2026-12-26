@@ -24,7 +24,7 @@ public class DefaultCommerceDiscountValidator
 			CommerceContext commerceContext, CommerceDiscount commerceDiscount)
 		throws PortalException {
 
-		if (!commerceDiscount.isActive()) {
+		if (!commerceDiscount.isActive() || !commerceDiscount.isApproved()) {
 			return new CommerceDiscountValidatorResult(
 				commerceDiscount.getCommerceDiscountId(), false,
 				"the-discount-is-not-active");

@@ -6,15 +6,18 @@
 package com.liferay.asset.list.internal.exportimport.staged.model.repository;
 
 import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.model.AssetListEntryTable;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepositoryHelper;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.UniqueUtil;
 
 import java.util.List;
 
@@ -43,15 +46,22 @@ public class AssetListEntryStagedModelRepository
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
 			assetListEntry);
 
+		String externalReferenceCode = null;
+		String title = assetListEntry.getTitle();
+
 		if (portletDataContext.isDataStrategyMirror()) {
+			externalReferenceCode = assetListEntry.getExternalReferenceCode();
+
 			serviceContext.setAttribute(
 				"assetListEntryKey", assetListEntry.getAssetListEntryKey());
 			serviceContext.setUuid(assetListEntry.getUuid());
 		}
+		else {
+			title = _getUniqueTitle(assetListEntry.getGroupId(), title);
+		}
 
 		return _assetListEntryLocalService.addAssetListEntry(
-			assetListEntry.getExternalReferenceCode(), userId,
-			assetListEntry.getGroupId(), assetListEntry.getTitle(),
+			externalReferenceCode, userId, assetListEntry.getGroupId(), title,
 			assetListEntry.getType(), serviceContext);
 	}
 
@@ -141,6 +151,38 @@ public class AssetListEntryStagedModelRepository
 		return _assetListEntryLocalService.updateAssetListEntry(
 			assetListEntry.getAssetListEntryId(), assetListEntry.getTitle(),
 			serviceContext);
+	}
+
+	private String _getUniqueTitle(long groupId, String title)
+		throws PortalException {
+
+		if (_isUniqueTitle(groupId, title)) {
+			return title;
+		}
+
+		return UniqueUtil.getUniqueValue(
+			"duplicate", uniqueValue -> _isUniqueTitle(groupId, uniqueValue),
+			title);
+	}
+
+	private boolean _isUniqueTitle(long groupId, String title) {
+		int count = _assetListEntryLocalService.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				AssetListEntryTable.INSTANCE
+			).where(
+				AssetListEntryTable.INSTANCE.groupId.eq(
+					groupId
+				).and(
+					AssetListEntryTable.INSTANCE.title.eq(title)
+				)
+			));
+
+		if (count == 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference

@@ -70,7 +70,7 @@ public class AssetCategorySegmentsFieldCustomizer
 		AssetCategory assetCategory = _getAssetCategory(fieldValue);
 
 		if (assetCategory == null) {
-			return fieldValue;
+			return null;
 		}
 
 		return assetCategory.getName();

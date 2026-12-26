@@ -814,7 +814,11 @@ public class AssetCategoryLocalServiceImpl
 	}
 
 	protected void updateChildrenVocabularyId(
-		AssetCategory category, long vocabularyId) {
+			AssetCategory category, long vocabularyId)
+		throws PortalException {
+
+		Indexer<AssetCategory> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
+			AssetCategory.class);
 
 		for (AssetCategory childCategory : getDescendantCategories(category)) {
 			if (childCategory.getCategoryId() == category.getCategoryId()) {
@@ -823,7 +827,7 @@ public class AssetCategoryLocalServiceImpl
 
 			childCategory.setVocabularyId(vocabularyId);
 
-			assetCategoryPersistence.update(childCategory);
+			indexer.reindex(assetCategoryPersistence.update(childCategory));
 		}
 	}
 
@@ -997,7 +1001,8 @@ public class AssetCategoryLocalServiceImpl
 	}
 
 	private void _rebuildTreePath(
-		AssetCategory category, AssetCategory parentCategory) {
+			AssetCategory category, AssetCategory parentCategory)
+		throws PortalException {
 
 		String oldTreePath = category.getTreePath();
 		String newTreePath = null;
@@ -1014,6 +1019,9 @@ public class AssetCategoryLocalServiceImpl
 		List<AssetCategory> childrenCategories = getDescendantCategories(
 			category);
 
+		Indexer<AssetCategory> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
+			AssetCategory.class);
+
 		for (AssetCategory childCategory : childrenCategories) {
 			if (childCategory.getCategoryId() == category.getCategoryId()) {
 				continue;
@@ -1025,7 +1033,7 @@ public class AssetCategoryLocalServiceImpl
 				newTreePath.concat(
 					childTreePath.substring(oldTreePath.length())));
 
-			assetCategoryPersistence.update(childCategory);
+			indexer.reindex(assetCategoryPersistence.update(childCategory));
 		}
 
 		category.setTreePath(newTreePath);

@@ -7,7 +7,7 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.grid;
 
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueRequestParameterRetriever;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
-import com.liferay.petra.string.StringPool;
+import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
@@ -45,19 +45,22 @@ public class GridDDMFormFieldValueRequestParameterRetriever
 
 		if (parameterValues.length == 1) {
 			jsonObject = getJSONObject(_log, parameterValues[0]);
+
+			if (jsonObject.length() > 0) {
+				return jsonObject.toString();
+			}
 		}
 
 		for (String parameterValue : parameterValues) {
-			if (parameterValue.isEmpty() ||
-				!parameterValue.contains(StringPool.SEMICOLON)) {
+			int index = parameterValue.indexOf(CharPool.SEMICOLON);
 
+			if ((index == -1) || (index == (parameterValue.length() - 1))) {
 				continue;
 			}
 
-			String[] parameterValueParts = parameterValue.split(
-				StringPool.SEMICOLON);
-
-			jsonObject.put(parameterValueParts[0], parameterValueParts[1]);
+			jsonObject.put(
+				parameterValue.substring(0, index),
+				parameterValue.substring(index + 1));
 		}
 
 		return jsonObject.toString();

@@ -115,27 +115,6 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		return "all-channels";
 	}
 
-	public List<CommerceTermEntry> getCommerceTermEntries()
-		throws PortalException {
-
-		if (CommerceChannelAccountEntryRelConstants.TYPE_DELIVERY_TERM ==
-				_type) {
-
-			return _commerceTermEntryService.getCommerceTermEntries(
-				0, _commerceTermEntryRequestHelper.getCompanyId(),
-				CommerceTermEntryConstants.TYPE_DELIVERY_TERMS);
-		}
-		else if (CommerceChannelAccountEntryRelConstants.TYPE_PAYMENT_TERM ==
-					_type) {
-
-			return _commerceTermEntryService.getCommerceTermEntries(
-				0, _commerceTermEntryRequestHelper.getCompanyId(),
-				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS);
-		}
-
-		return Collections.emptyList();
-	}
-
 	public CreationMenu getCreationMenu(int type) throws Exception {
 		CreationMenu creationMenu = new CreationMenu();
 
@@ -185,6 +164,32 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		}
 
 		return StringPool.BLANK;
+	}
+
+	public List<CommerceTermEntry> getSelectableCommerceTermEntries()
+		throws PortalException {
+
+		List<CommerceTermEntry> commerceTermEntries = ListUtil.filter(
+			_getCommerceTermEntries(), CommerceTermEntry::isApproved);
+
+		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
+			fetchCommerceChannelAccountEntryRel();
+
+		if (commerceChannelAccountEntryRel == null) {
+			return commerceTermEntries;
+		}
+
+		CommerceTermEntry commerceTermEntry =
+			_commerceTermEntryService.getCommerceTermEntry(
+				commerceChannelAccountEntryRel.getClassPK());
+
+		if (commerceTermEntries.contains(commerceTermEntry)) {
+			return commerceTermEntries;
+		}
+
+		commerceTermEntries.add(commerceTermEntry);
+
+		return commerceTermEntries;
 	}
 
 	public int getType() {
@@ -237,6 +242,27 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		}
 
 		return false;
+	}
+
+	private List<CommerceTermEntry> _getCommerceTermEntries()
+		throws PortalException {
+
+		if (CommerceChannelAccountEntryRelConstants.TYPE_DELIVERY_TERM ==
+				_type) {
+
+			return _commerceTermEntryService.getCommerceTermEntries(
+				0, _commerceTermEntryRequestHelper.getCompanyId(),
+				CommerceTermEntryConstants.TYPE_DELIVERY_TERMS);
+		}
+		else if (CommerceChannelAccountEntryRelConstants.TYPE_PAYMENT_TERM ==
+					_type) {
+
+			return _commerceTermEntryService.getCommerceTermEntries(
+				0, _commerceTermEntryRequestHelper.getCompanyId(),
+				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS);
+		}
+
+		return Collections.emptyList();
 	}
 
 	private long[] _getFilteredCommerceChannelIds() throws PortalException {

@@ -68,7 +68,7 @@ public class AssetTagSegmentsFieldCustomizer
 		AssetTag assetTag = _getAssetTag(fieldValue);
 
 		if (assetTag == null) {
-			return fieldValue;
+			return null;
 		}
 
 		return assetTag.getName();

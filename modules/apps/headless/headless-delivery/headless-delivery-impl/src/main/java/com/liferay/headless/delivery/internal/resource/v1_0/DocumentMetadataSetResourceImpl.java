@@ -9,6 +9,7 @@ import com.liferay.data.engine.field.type.util.LocalizedValueUtil;
 import com.liferay.data.engine.rest.dto.v2_0.DataDefinition;
 import com.liferay.data.engine.rest.resource.v2_0.DataDefinitionResource;
 import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
+import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.headless.delivery.dto.v1_0.DocumentMetadataSet;
@@ -63,7 +64,10 @@ public class DocumentMetadataSetResourceImpl
 			contextUser
 		).build();
 
-		dataDefinitionResource.deleteDataDefinition(documentMetadataSetId);
+		DDMStructure ddmStructure = _getDDMStructure(documentMetadataSetId);
+
+		dataDefinitionResource.deleteDataDefinition(
+			ddmStructure.getStructureId());
 	}
 
 	@Override
@@ -119,8 +123,7 @@ public class DocumentMetadataSetResourceImpl
 			Long documentMetadataSetId)
 		throws Exception {
 
-		return _toDocumentMetadataSet(
-			_ddmStructureService.getStructure(documentMetadataSetId));
+		return _toDocumentMetadataSet(_getDDMStructure(documentMetadataSetId));
 	}
 
 	@Override
@@ -227,6 +230,24 @@ public class DocumentMetadataSetResourceImpl
 
 		return _toDocumentMetadataSet(
 			_ddmStructureService.getStructure(dataDefinition.getId()));
+	}
+
+	private DDMStructure _getDDMStructure(long documentMetadataSetId)
+		throws Exception {
+
+		DDMStructure ddmStructure = _ddmStructureService.getStructure(
+			documentMetadataSetId);
+
+		if (ddmStructure.getClassNameId() !=
+				_classNameLocalService.getClassNameId(
+					DLFileEntryMetadata.class)) {
+
+			throw new NoSuchStructureException(
+				"No document metadata set exists with ID " +
+					documentMetadataSetId);
+		}
+
+		return ddmStructure;
 	}
 
 	private Page<DocumentMetadataSet> _getPage(

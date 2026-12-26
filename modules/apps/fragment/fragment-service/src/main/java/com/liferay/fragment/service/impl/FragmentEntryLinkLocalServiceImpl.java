@@ -1192,7 +1192,9 @@ public class FragmentEntryLinkLocalServiceImpl
 	private String _replaceResources(FragmentEntry fragmentEntry, String html)
 		throws PortalException {
 
-		if (fragmentEntry == null) {
+		if ((fragmentEntry == null) ||
+			(fragmentEntry.getFragmentCollectionId() == 0)) {
+
 			return html;
 		}
 

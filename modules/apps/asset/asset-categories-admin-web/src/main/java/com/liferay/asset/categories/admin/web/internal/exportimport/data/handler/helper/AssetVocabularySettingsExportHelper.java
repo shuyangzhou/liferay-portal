@@ -10,9 +10,12 @@ import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.ClassType;
 import com.liferay.asset.kernel.model.ClassTypeReader;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -129,12 +132,22 @@ public class AssetVocabularySettingsExportHelper
 		ClassTypeReader classTypeReader =
 			assetRendererFactory.getClassTypeReader();
 
-		ClassType classType = classTypeReader.getClassType(
-			classTypePK, _locale);
+		try {
+			ClassType classType = classTypeReader.getClassType(
+				classTypePK, _locale);
 
-		classTypeJSONObject.put(
-			String.valueOf(classTypePK), classType.getName());
+			classTypeJSONObject.put(
+				String.valueOf(classTypePK), classType.getName());
+		}
+		catch (NoSuchModelException noSuchModelException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchModelException);
+			}
+		}
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AssetVocabularySettingsExportHelper.class);
 
 	private final JSONFactory _jsonFactory;
 	private final Locale _locale;

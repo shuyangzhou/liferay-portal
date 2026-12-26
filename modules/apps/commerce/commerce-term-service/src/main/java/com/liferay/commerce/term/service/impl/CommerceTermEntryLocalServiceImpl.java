@@ -160,6 +160,10 @@ public class CommerceTermEntryLocalServiceImpl
 
 		// Workflow
 
+		if (commerceTermEntry.isExpired()) {
+			return commerceTermEntry;
+		}
+
 		return _startWorkflowInstance(
 			user.getUserId(), commerceTermEntry, serviceContext);
 	}
@@ -416,6 +420,10 @@ public class CommerceTermEntryLocalServiceImpl
 
 		// Workflow
 
+		if (commerceTermEntry.isExpired()) {
+			return commerceTermEntry;
+		}
+
 		return _startWorkflowInstance(
 			user.getUserId(), commerceTermEntry, serviceContext);
 	}
@@ -546,22 +554,28 @@ public class CommerceTermEntryLocalServiceImpl
 	private void _checkCommerceTermEntriesByDisplayDate()
 		throws PortalException {
 
+		Date date = new Date();
+
 		List<CommerceTermEntry> commerceTermEntries =
 			commerceTermEntryPersistence.findByLtD_S(
-				new Date(), WorkflowConstants.STATUS_SCHEDULED);
+				date, WorkflowConstants.STATUS_SCHEDULED);
 
 		for (CommerceTermEntry commerceTermEntry : commerceTermEntries) {
-			long userId = _portal.getValidUserId(
-				commerceTermEntry.getCompanyId(),
-				commerceTermEntry.getUserId());
-
 			ServiceContext serviceContext = new ServiceContext();
 
 			serviceContext.setCommand(Constants.UPDATE);
 
+			Date expirationDate = commerceTermEntry.getExpirationDate();
+			long userId = _portal.getValidUserId(
+				commerceTermEntry.getCompanyId(),
+				commerceTermEntry.getUserId());
+
 			commerceTermEntryLocalService.updateStatus(
 				userId, commerceTermEntry.getCommerceTermEntryId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext);
+				((expirationDate != null) && expirationDate.before(date)) ?
+					WorkflowConstants.STATUS_EXPIRED :
+						WorkflowConstants.STATUS_APPROVED,
+				serviceContext);
 		}
 	}
 

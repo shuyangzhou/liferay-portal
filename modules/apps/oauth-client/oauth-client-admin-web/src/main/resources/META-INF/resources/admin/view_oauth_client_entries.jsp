@@ -19,19 +19,17 @@ OAuthClientEntriesManagementToolbarDisplayContext oAuthClientEntriesManagementTo
 	creationMenu="<%= oAuthClientEntriesManagementToolbarDisplayContext.getCreationMenu() %>"
 	disabled="<%= companyOAuthClientEntriesCount == 0 %>"
 	itemsTotal="<%= companyOAuthClientEntriesCount %>"
-	orderDropdownItems="<%= oAuthClientEntriesManagementToolbarDisplayContext.getOrderByDropdownItems() %>"
+	propsTransformer="{OAuthClientEntriesManagementToolbarPropsTransformer} from oauth-client-admin-web"
 	searchContainerId="oAuthClientEntrySearchContainer"
 	selectable="<%= true %>"
 	showCreationMenu="<%= true %>"
 	showSearch="<%= false %>"
-	sortingOrder="<%= oAuthClientEntriesManagementToolbarDisplayContext.getOrderByType() %>"
-	sortingURL="<%= String.valueOf(oAuthClientEntriesManagementToolbarDisplayContext.getSortingURL()) %>"
-	viewTypeItems="<%= oAuthClientEntriesManagementToolbarDisplayContext.getViewTypes() %>"
 />
 
-<clay:container-fluid
-	cssClass="closed"
->
+<aui:form action="<%= currentURLObj %>" cssClass="closed container-fluid container-fluid-max-xl" method="get" name="fm">
+	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
+	<aui:input name="oAuthClientEntryIds" type="hidden" />
+
 	<liferay-ui:search-container
 		emptyResultsMessage="no-oauth-clients-were-found"
 		id="oAuthClientEntrySearchContainer"
@@ -46,7 +44,7 @@ OAuthClientEntriesManagementToolbarDisplayContext oAuthClientEntriesManagementTo
 		<liferay-ui:search-container-row
 			className="com.liferay.oauth.client.persistence.model.OAuthClientEntry"
 			escapedModel="<%= true %>"
-			keyPropertyName="clientId"
+			keyPropertyName="OAuthClientEntryId"
 			modelVar="oAuthClientEntry"
 		>
 			<portlet:renderURL var="editURL">
@@ -78,4 +76,4 @@ OAuthClientEntriesManagementToolbarDisplayContext oAuthClientEntriesManagementTo
 			markupView="lexicon"
 		/>
 	</liferay-ui:search-container>
-</clay:container-fluid>
+</aui:form>

@@ -86,6 +86,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlEscapableObject;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -1449,6 +1450,24 @@ public class JournalArticleStagedModelDataHandler
 			PortletDataContext portletDataContext, JournalArticle article,
 			JournalArticle importedArticle)
 		throws PortalException {
+
+		Element articleElement =
+			portletDataContext.getImportDataStagedModelElement(article);
+
+		if (ExportImportThreadLocal.isStagingInProcess() &&
+			!GetterUtil.getBoolean(
+				articleElement.attributeValue("articleAdded")) &&
+			ListUtil.isEmpty(
+				portletDataContext.getReferenceElements(
+					article, AssetDisplayPageEntry.class))) {
+
+			_assetDisplayPageEntryLocalService.deleteAssetDisplayPageEntry(
+				importedArticle.getGroupId(),
+				_portal.getClassNameId(JournalArticle.class),
+				importedArticle.getResourcePrimKey());
+
+			return;
+		}
 
 		List<Element> assetDisplayPageEntryElements =
 			portletDataContext.getReferenceDataElements(

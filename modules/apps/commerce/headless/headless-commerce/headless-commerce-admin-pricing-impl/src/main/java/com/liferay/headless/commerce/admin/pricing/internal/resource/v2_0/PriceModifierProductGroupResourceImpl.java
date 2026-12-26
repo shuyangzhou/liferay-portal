@@ -11,6 +11,7 @@ import com.liferay.commerce.pricing.model.CommercePriceModifierRel;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePriceModifierRelService;
 import com.liferay.commerce.pricing.service.CommercePriceModifierService;
+import com.liferay.commerce.pricing.service.CommercePricingClassLocalService;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.PriceModifier;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.PriceModifierProductGroup;
@@ -96,15 +97,17 @@ public class PriceModifierProductGroupResourceImpl
 		throws Exception {
 
 		List<CommercePriceModifierRel> commercePriceModifierRels =
-			_commercePriceModifierRelService.
-				getCommercePricingClassesCommercePriceModifierRels(
-					id, search, pagination.getStartPosition(),
-					pagination.getEndPosition());
+			PriceModifierProductGroupUtil.getCommercePriceModifierRels(
+				id, _commercePriceModifierRelService,
+				_commercePricingClassLocalService,
+				contextAcceptLanguage.getPreferredLocale(), search,
+				pagination.getStartPosition(), pagination.getEndPosition());
 
 		int totalCount =
-			_commercePriceModifierRelService.
-				getCommercePricingClassesCommercePriceModifierRelsCount(
-					id, search);
+			PriceModifierProductGroupUtil.getCommercePriceModifierRelsCount(
+				id, _commercePriceModifierRelService,
+				_commercePricingClassLocalService,
+				contextAcceptLanguage.getPreferredLocale(), search);
 
 		return Page.of(
 			_toPriceModifierProductGroups(commercePriceModifierRels),
@@ -208,6 +211,9 @@ public class PriceModifierProductGroupResourceImpl
 
 	@Reference
 	private CommercePriceModifierService _commercePriceModifierService;
+
+	@Reference
+	private CommercePricingClassLocalService _commercePricingClassLocalService;
 
 	@Reference
 	private CommercePricingClassService _commercePricingClassService;

@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.inventory.web.internal.portlet.action;
 
+import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemCommerceInventoryWarehouseIdException;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemQuantityException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
@@ -52,6 +53,8 @@ public class TransferQuantitiesMVCActionCommand extends BaseMVCActionCommand {
 		}
 		catch (Exception exception) {
 			if (exception instanceof
+					CommerceInventoryWarehouseItemCommerceInventoryWarehouseIdException ||
+				exception instanceof
 					CommerceInventoryWarehouseItemQuantityException ||
 				exception instanceof PrincipalException.MustHavePermission) {
 

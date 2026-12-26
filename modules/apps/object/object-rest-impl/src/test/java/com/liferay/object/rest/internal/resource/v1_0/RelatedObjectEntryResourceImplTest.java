@@ -10,15 +10,15 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.system.JaxRsApplicationDescriptor;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
-import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.ws.rs.core.UriInfo;
 
 import java.net.URI;
 
-import java.util.Collections;
+import java.util.Arrays;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -58,33 +58,29 @@ public class RelatedObjectEntryResourceImplTest {
 	}
 
 	@Test
-	public void testGetSystemObjectDefinitionManagerWithCustomContextPath()
+	public void testGetSystemObjectDefinitionWithCustomContextPath()
 		throws Exception {
 
 		_setUpUriInfo("/myportal/o/headless-admin-user/");
 
 		Object result = ReflectionTestUtil.invoke(
-			_relatedObjectEntryResourceImpl,
-			"_getSystemObjectDefinitionManager",
-			new Class<?>[] {long.class, String.class}, _COMPANY_ID,
-			"user-accounts");
+			_relatedObjectEntryResourceImpl, "_getSystemObjectDefinition",
+			new Class<?>[] {String.class}, "user-accounts");
 
-		Assert.assertSame(_systemObjectDefinitionManager, result);
+		Assert.assertSame(_objectDefinition, result);
 	}
 
 	@Test
-	public void testGetSystemObjectDefinitionManagerWithRootContextPath()
+	public void testGetSystemObjectDefinitionWithRootContextPath()
 		throws Exception {
 
 		_setUpUriInfo("/o/headless-admin-user/");
 
 		Object result = ReflectionTestUtil.invoke(
-			_relatedObjectEntryResourceImpl,
-			"_getSystemObjectDefinitionManager",
-			new Class<?>[] {long.class, String.class}, _COMPANY_ID,
-			"user-accounts");
+			_relatedObjectEntryResourceImpl, "_getSystemObjectDefinition",
+			new Class<?>[] {String.class}, "user-accounts");
 
-		Assert.assertSame(_systemObjectDefinitionManager, result);
+		Assert.assertSame(_objectDefinition, result);
 	}
 
 	private void _setUpJaxRsApplicationDescriptor() {
@@ -106,9 +102,11 @@ public class RelatedObjectEntryResourceImplTest {
 	private void _setUpObjectDefinitionLocalService() {
 		Mockito.when(
 			_objectDefinitionLocalService.
-				getUnmodifiableSystemObjectDefinitions(_COMPANY_ID)
+				getUnmodifiableSystemObjectDefinitions(
+					CompanyThreadLocal.getCompanyId())
 		).thenReturn(
-			Collections.singletonList(_objectDefinition)
+			Arrays.asList(
+				Mockito.mock(ObjectDefinition.class), _objectDefinition)
 		);
 	}
 
@@ -136,8 +134,6 @@ public class RelatedObjectEntryResourceImplTest {
 			URI.create("http://localhost:8080" + basePath)
 		);
 	}
-
-	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
 
 	private final JaxRsApplicationDescriptor _jaxRsApplicationDescriptor =
 		Mockito.mock(JaxRsApplicationDescriptor.class);

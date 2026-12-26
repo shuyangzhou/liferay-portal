@@ -63,7 +63,7 @@ public class TeamSegmentsFieldCustomizer extends BaseSegmentsFieldCustomizer {
 		Team team = _getTeam(fieldValue);
 
 		if (team == null) {
-			return fieldValue;
+			return null;
 		}
 
 		return team.getName();

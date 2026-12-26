@@ -88,9 +88,8 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 		return assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
 				userId, groupId, true, assetListEntryId, audienceEntryERC,
-				assetListEntryAudienceEntryRelPersistence.
-					countByAssetListEntryId(assetListEntryId),
-				typeSettings, serviceContext);
+				_getNextPriority(assetListEntryId), typeSettings,
+				serviceContext);
 	}
 
 	@Override
@@ -270,6 +269,20 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 		for (long assetListEntryId : assetListEntryIds) {
 			_updateAssetListEntryModifiedDate(assetListEntryId);
 		}
+	}
+
+	private int _getNextPriority(long assetListEntryId) {
+		int priority = 0;
+
+		for (AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel :
+				assetListEntryAudienceEntryRelPersistence.
+					findByAssetListEntryId(assetListEntryId)) {
+
+			priority = Math.max(
+				priority, assetListEntryAudienceEntryRel.getPriority() + 1);
+		}
+
+		return priority;
 	}
 
 	private void _updateAssetListEntryModifiedDate(long assetListEntryId)

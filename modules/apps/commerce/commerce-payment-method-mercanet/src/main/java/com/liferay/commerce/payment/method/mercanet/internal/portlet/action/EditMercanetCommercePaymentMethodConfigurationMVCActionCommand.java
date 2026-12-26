@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.settings.FallbackKeysSettingsUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.ModifiableSettings;
@@ -49,11 +50,12 @@ public class EditMercanetCommercePaymentMethodConfigurationMVCActionCommand
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 		if (cmd.equals(Constants.UPDATE)) {
-			_updateCommercePaymentMethod(actionRequest);
+			_updateCommercePaymentMethod(actionRequest, actionResponse);
 		}
 	}
 
-	private void _updateCommercePaymentMethod(ActionRequest actionRequest)
+	private void _updateCommercePaymentMethod(
+			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
 		long commerceChannelId = ParamUtil.getLong(
@@ -65,6 +67,19 @@ public class EditMercanetCommercePaymentMethodConfigurationMVCActionCommand
 		_commerceChannelModelResourcePermission.check(
 			PermissionThreadLocal.getPermissionChecker(), commerceChannel,
 			ActionKeys.UPDATE);
+
+		int keyVersion = ParamUtil.getInteger(
+			actionRequest, "settings--keyVersion--");
+
+		if (keyVersion <= 0) {
+			SessionErrors.add(actionRequest, "keyVersionInvalid");
+
+			hideDefaultErrorMessage(actionRequest);
+
+			sendRedirect(actionRequest, actionResponse);
+
+			return;
+		}
 
 		Settings settings = FallbackKeysSettingsUtil.getSettings(
 			new GroupServiceSettingsLocator(
@@ -91,10 +106,7 @@ public class EditMercanetCommercePaymentMethodConfigurationMVCActionCommand
 			modifiableSettings.setValue("secretKey", secretKey);
 		}
 
-		String keyVersion = ParamUtil.getString(
-			actionRequest, "settings--keyVersion--");
-
-		modifiableSettings.setValue("keyVersion", keyVersion);
+		modifiableSettings.setValue("keyVersion", String.valueOf(keyVersion));
 
 		modifiableSettings.store();
 	}

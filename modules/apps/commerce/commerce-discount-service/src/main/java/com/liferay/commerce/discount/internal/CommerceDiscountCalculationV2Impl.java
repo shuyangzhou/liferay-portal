@@ -28,8 +28,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -180,11 +178,9 @@ public class CommerceDiscountCalculationV2Impl
 					commerceDiscountApplicationStrategyKey);
 
 		if (commerceDiscountApplicationStrategy == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"No commerce discount application strategy specified for " +
-						commerceDiscountApplicationStrategyKey);
-			}
+			throw new ConfigurationException(
+				"Unknown commerce discount application strategy " +
+					commerceDiscountApplicationStrategyKey);
 		}
 
 		return commerceDiscountApplicationStrategy;
@@ -475,9 +471,6 @@ public class CommerceDiscountCalculationV2Impl
 	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);
 
 	private static final int _SCALE = 10;
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CommerceDiscountCalculationV2Impl.class);
 
 	@Reference
 	private CommerceDiscountApplicationStrategyRegistry

@@ -1158,30 +1158,32 @@ public class DDMFormDisplayContextTest {
 			ddmFormInstanceSettings
 		);
 
-		DDMStructure ddmStructure = _mockDDMStructure();
-
-		Mockito.when(
-			ddmFormInstance.getStructure()
-		).thenReturn(
-			ddmStructure
-		);
-
 		Mockito.when(
 			_ddmFormInstanceLocalService.fetchFormInstance(Mockito.anyLong())
 		).thenReturn(
 			ddmFormInstance
 		);
 
+		DDMStructureVersion ddmStructureVersion = _mockDDMStructureVersion();
+
+		Mockito.when(
+			_ddmFormInstanceVersion.getStructureVersion()
+		).thenReturn(
+			ddmStructureVersion
+		);
+
 		return ddmFormInstance;
 	}
 
 	private DDMFormInstance _mockDDMFormInstance(
-		String settings, long structureId) {
+		String description, String name, String settings, long structureId) {
 
 		DDMFormInstance ddmFormInstance = new DDMFormInstanceImpl();
 
 		ddmFormInstance.setMvccVersion(RandomTestUtil.randomLong());
 		ddmFormInstance.setStructureId(structureId);
+		ddmFormInstance.setName(name);
+		ddmFormInstance.setDescription(description);
 		ddmFormInstance.setSettings(settings);
 
 		Mockito.when(
@@ -1232,13 +1234,26 @@ public class DDMFormDisplayContextTest {
 		return ddmFormInstanceSettings;
 	}
 
-	private void _mockDDMFormInstanceVersion(String settings, long structureId)
+	private void _mockDDMFormInstanceVersion(
+			String description, String name, String settings, long structureId)
 		throws Exception {
 
 		Mockito.when(
 			_ddmFormInstanceVersion.getSettings()
 		).thenReturn(
 			settings
+		);
+
+		Mockito.when(
+			_ddmFormInstanceVersion.getDescription()
+		).thenReturn(
+			description
+		);
+
+		Mockito.when(
+			_ddmFormInstanceVersion.getName()
+		).thenReturn(
+			name
 		);
 
 		DDMStructureVersion ddmStructureVersion = new DDMStructureVersionImpl();
@@ -1266,8 +1281,9 @@ public class DDMFormDisplayContextTest {
 		return _ddmFormInstanceVersionLocalService;
 	}
 
-	private DDMStructure _mockDDMStructure() throws Exception {
-		DDMStructure ddmStructure = Mockito.mock(DDMStructure.class);
+	private DDMStructureVersion _mockDDMStructureVersion() {
+		DDMStructureVersion ddmStructureVersion = Mockito.mock(
+			DDMStructureVersion.class);
 
 		Locale defaultLocale = LocaleUtil.fromLanguageId(_DEFAULT_LANGUAGE_ID);
 
@@ -1275,12 +1291,12 @@ public class DDMFormDisplayContextTest {
 			new HashSet<>(Arrays.asList(defaultLocale)), defaultLocale);
 
 		Mockito.when(
-			ddmStructure.getDDMForm()
+			ddmStructureVersion.getDDMForm()
 		).thenReturn(
 			ddmForm
 		);
 
-		return ddmStructure;
+		return ddmStructureVersion;
 	}
 
 	private void _mockLanguageGet(String key, String value) {
@@ -1503,13 +1519,15 @@ public class DDMFormDisplayContextTest {
 	}
 
 	private void _testGetFormInstanceWithApprovedSettings() throws Exception {
+		String description = RandomTestUtil.randomString();
+		String name = RandomTestUtil.randomString();
 		String settings = RandomTestUtil.randomString();
 		long structureId = RandomTestUtil.randomLong();
 
 		DDMFormInstance ddmFormInstance = _mockDDMFormInstance(
-			settings, structureId);
+			description, name, settings, structureId);
 
-		_mockDDMFormInstanceVersion(settings, structureId);
+		_mockDDMFormInstanceVersion(description, name, settings, structureId);
 
 		DDMFormDisplayContext ddmFormDisplayContext =
 			_createDDMFormDisplayContext();
@@ -1520,12 +1538,15 @@ public class DDMFormDisplayContextTest {
 
 	private void _testGetFormInstanceWithDraftSettings() throws Exception {
 		DDMFormInstance ddmFormInstance = _mockDDMFormInstance(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomLong());
 
+		String description = RandomTestUtil.randomString();
+		String name = RandomTestUtil.randomString();
 		String settings = RandomTestUtil.randomString();
 		long structureId = RandomTestUtil.randomLong();
 
-		_mockDDMFormInstanceVersion(settings, structureId);
+		_mockDDMFormInstanceVersion(description, name, settings, structureId);
 
 		DDMFormDisplayContext ddmFormDisplayContext =
 			_createDDMFormDisplayContext();
@@ -1535,8 +1556,11 @@ public class DDMFormDisplayContextTest {
 
 		Assert.assertNotSame(ddmFormInstance, approvedDDMFormInstance);
 		Assert.assertEquals(
+			description, approvedDDMFormInstance.getDescription());
+		Assert.assertEquals(
 			ddmFormInstance.getMvccVersion() - 1,
 			approvedDDMFormInstance.getMvccVersion());
+		Assert.assertEquals(name, approvedDDMFormInstance.getName());
 		Assert.assertEquals(settings, approvedDDMFormInstance.getSettings());
 		Assert.assertEquals(
 			structureId, approvedDDMFormInstance.getStructureId());

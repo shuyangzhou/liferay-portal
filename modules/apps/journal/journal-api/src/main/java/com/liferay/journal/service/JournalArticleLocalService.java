@@ -2201,4 +2201,4 @@ public interface JournalArticleLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1438295772
+// LIFERAY-SERVICE-BUILDER-HASH:-818156084

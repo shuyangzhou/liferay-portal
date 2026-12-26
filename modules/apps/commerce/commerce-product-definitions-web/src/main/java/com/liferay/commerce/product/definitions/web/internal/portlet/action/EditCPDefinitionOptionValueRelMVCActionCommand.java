@@ -151,8 +151,15 @@ public class EditCPDefinitionOptionValueRelMVCActionCommand
 
 		double priority = ParamUtil.getDouble(actionRequest, "priority");
 
-		if (Validator.isNull(key)) {
-			String date = ParamUtil.getString(actionRequest, "date");
+		String date = ParamUtil.getString(actionRequest, "date");
+
+		if (Validator.isNull(key) && Validator.isNotNull(date)) {
+			date = String.format(
+				"%02d-%02d-%d",
+				ParamUtil.getInteger(actionRequest, "month") + 1,
+				ParamUtil.getInteger(actionRequest, "day"),
+				ParamUtil.getInteger(actionRequest, "year"));
+
 			String duration = ParamUtil.getString(actionRequest, "duration");
 			String durationType = ParamUtil.getString(
 				actionRequest, "durationType");

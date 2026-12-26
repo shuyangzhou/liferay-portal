@@ -359,25 +359,16 @@ public class LoginPostAction extends Action {
 
 				String cookieValue = cookie.getValue();
 
-				if (cookieValue.endsWith(
-						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT)) {
-
-					cookieValue = StringUtil.removeSubstring(
-						cookieValue,
-						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT);
-					immediateCheckout = true;
-				}
-
 				String uuid = StringUtil.extractFirst(
 					cookieValue, StringPool.PIPE);
 
-				commerceOrder =
+				CommerceOrder cookieCommerceOrder =
 					_commerceOrderLocalService.
 						fetchCommerceOrderByUuidAndGroupId(
 							uuid, commerceChannelGroupId);
 
-				if ((commerceOrder == null) || !commerceOrder.isOpen()) {
-					commerceOrder = null;
+				if ((cookieCommerceOrder == null) ||
+					!cookieCommerceOrder.isOpen()) {
 
 					CookiesManagerUtil.deleteCookies(
 						cookie.getDomain(), httpServletRequest,
@@ -387,22 +378,35 @@ public class LoginPostAction extends Action {
 				}
 
 				String commerceOrderCreateDate = StringUtil.extractLast(
-					cookieValue, StringPool.PIPE);
+					StringUtil.removeSubstring(
+						cookieValue,
+						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT),
+					StringPool.PIPE);
 
 				if (Validator.isNull(commerceOrderCreateDate) ||
 					!commerceOrderCreateDate.equals(
-						_formatDate(commerceOrder.getCreateDate()))) {
+						_formatDate(cookieCommerceOrder.getCreateDate()))) {
 
 					CookiesManagerUtil.deleteCookies(
 						cookie.getDomain(), httpServletRequest,
 						httpServletResponse, cookieName);
 
-					return;
+					continue;
 				}
 
-				if (immediateCheckout) {
-					_prepareOrderForCheckout(commerceOrder, httpServletRequest);
+				if (cookieValue.endsWith(
+						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT)) {
+
+					_prepareOrderForCheckout(
+						cookieCommerceOrder, httpServletRequest);
+
+					immediateCheckout = true;
 				}
+				else if (immediateCheckout) {
+					continue;
+				}
+
+				commerceOrder = cookieCommerceOrder;
 			}
 		}
 
@@ -435,17 +439,15 @@ public class LoginPostAction extends Action {
 						commerceOrder.getGroupId(),
 					commerceOrder.getUuid());
 			}
-			else {
-				CookiesManagerUtil.deleteCookies(
-					CookiesManagerUtil.getDomain(httpServletRequest),
-					httpServletRequest, httpServletResponse,
-					_COOKIE_NAME_PREFIX_COMMERCE_ORDER +
-						commerceOrder.getGroupId());
-			}
 		}
 
 		if ((accountEntry != null) && (commerceOrder != null) &&
 			commerceOrder.isGuestOrder()) {
+
+			CookiesManagerUtil.deleteCookies(
+				null, httpServletRequest, httpServletResponse,
+				_COOKIE_NAME_PREFIX_COMMERCE_ORDER +
+					commerceOrder.getGroupId());
 
 			_associateAccountEntryToCommerceOrder(
 				accountEntry, commerceOrder.getGroupId(), commerceOrder,

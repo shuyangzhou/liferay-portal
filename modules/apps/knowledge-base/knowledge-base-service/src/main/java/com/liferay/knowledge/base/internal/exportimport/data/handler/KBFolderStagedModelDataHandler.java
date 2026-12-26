@@ -14,12 +14,15 @@ import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.KBFolderLocalService;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.trash.TrashHandler;
 import com.liferay.portal.kernel.trash.TrashHandlerRegistryUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.xml.Element;
 
 import java.util.List;
@@ -110,6 +113,9 @@ public class KBFolderStagedModelDataHandler
 
 		KBFolder importedKBFolder = null;
 
+		String name = _getUniqueName(
+			kbFolder, parentFolderId, portletDataContext);
+
 		if (portletDataContext.isDataStrategyMirror()) {
 			KBFolder existingKBFolder = _kbFolderLocalService.fetchKBFolder(
 				kbFolder.getUuid(), portletDataContext.getScopeGroupId());
@@ -120,23 +126,21 @@ public class KBFolderStagedModelDataHandler
 				importedKBFolder = _kbFolderLocalService.addKBFolder(
 					kbFolder.getExternalReferenceCode(), userId,
 					portletDataContext.getScopeGroupId(),
-					kbFolder.getClassNameId(), parentFolderId,
-					kbFolder.getName(), kbFolder.getDescription(),
-					serviceContext);
+					kbFolder.getClassNameId(), parentFolderId, name,
+					kbFolder.getDescription(), serviceContext);
 			}
 			else {
 				importedKBFolder = _kbFolderLocalService.updateKBFolder(
 					kbFolder.getClassNameId(), parentFolderId,
-					existingKBFolder.getKbFolderId(), kbFolder.getName(),
+					existingKBFolder.getKbFolderId(), name,
 					kbFolder.getDescription(), serviceContext);
 			}
 		}
 		else {
 			importedKBFolder = _kbFolderLocalService.addKBFolder(
-				kbFolder.getExternalReferenceCode(), userId,
-				portletDataContext.getScopeGroupId(), kbFolder.getClassNameId(),
-				parentFolderId, kbFolder.getName(), kbFolder.getDescription(),
-				serviceContext);
+				null, userId, portletDataContext.getScopeGroupId(),
+				kbFolder.getClassNameId(), parentFolderId, name,
+				kbFolder.getDescription(), serviceContext);
 		}
 
 		portletDataContext.importClassedModel(kbFolder, importedKBFolder);
@@ -162,6 +166,48 @@ public class KBFolderStagedModelDataHandler
 				portletDataContext.getUserId(kbFolder.getUserUuid()),
 				existingKBFolder.getKbFolderId());
 		}
+	}
+
+	private String _getUniqueName(
+		KBFolder kbFolder, long parentKBFolderId,
+		PortletDataContext portletDataContext) {
+
+		String name = kbFolder.getName();
+
+		for (int i = 2;; i++) {
+			if (!_isUsedName(
+					kbFolder, name, parentKBFolderId, portletDataContext)) {
+
+				return name;
+			}
+
+			name = StringUtil.appendParentheticalSuffix(name, i);
+		}
+	}
+
+	private boolean _isUsedName(
+		KBFolder kbFolder, String name, long parentKBFolderId,
+		PortletDataContext portletDataContext) {
+
+		DynamicQuery dynamicQuery = _kbFolderLocalService.dynamicQuery();
+
+		dynamicQuery.add(
+			RestrictionsFactoryUtil.eq(
+				"groupId", portletDataContext.getScopeGroupId()));
+		dynamicQuery.add(RestrictionsFactoryUtil.eq("name", name));
+		dynamicQuery.add(
+			RestrictionsFactoryUtil.eq("parentKBFolderId", parentKBFolderId));
+
+		if (portletDataContext.isDataStrategyMirror()) {
+			dynamicQuery.add(
+				RestrictionsFactoryUtil.ne("uuid", kbFolder.getUuid()));
+		}
+
+		if (_kbFolderLocalService.dynamicQueryCount(dynamicQuery) > 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference

@@ -5,11 +5,12 @@
 
 package com.liferay.headless.commerce.admin.channel.internal.resource.v1_0;
 
-import com.liferay.commerce.payment.exception.NoSuchPaymentMethodGroupRelException;
-import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRelQualifier;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelQualifierService;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
+import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
+import com.liferay.commerce.term.exception.CommerceTermEntryTypeException;
+import com.liferay.commerce.term.exception.NoSuchTermEntryException;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.service.CommerceTermEntryService;
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.PaymentMethodGroupRelTerm;
@@ -25,6 +26,7 @@ import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -54,14 +56,8 @@ public class PaymentMethodGroupRelTermResourceImpl
 				Sort[] sorts)
 		throws Exception {
 
-		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
-			_commercePaymentMethodGroupRelService.
-				getCommercePaymentMethodGroupRel(id);
-
-		if (commercePaymentMethodGroupRel == null) {
-			throw new NoSuchPaymentMethodGroupRelException(
-				"Unable to find payment method group rel with ID " + id);
-		}
+		_commercePaymentMethodGroupRelService.getCommercePaymentMethodGroupRel(
+			id);
 
 		return Page.of(
 			transform(
@@ -125,6 +121,19 @@ public class PaymentMethodGroupRelTermResourceImpl
 						contextCompany.getCompanyId(),
 						paymentMethodGroupRelTerm.
 							getTermExternalReferenceCode());
+		}
+
+		if (commerceTerm == null) {
+			throw new NoSuchTermEntryException(
+				"Unable to find term with external reference code " +
+					paymentMethodGroupRelTerm.getTermExternalReferenceCode());
+		}
+
+		if (!Objects.equals(
+				commerceTerm.getType(),
+				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS)) {
+
+			throw new CommerceTermEntryTypeException();
 		}
 
 		return commerceTerm;

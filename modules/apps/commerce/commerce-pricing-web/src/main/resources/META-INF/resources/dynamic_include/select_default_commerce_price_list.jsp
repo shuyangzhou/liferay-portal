@@ -52,7 +52,7 @@ CommerceChannelAccountEntryRel commerceChannelAccountEntryRel = commerceChannelA
 		<aui:select label="price-list" name="classPK" required="<%= true %>">
 
 			<%
-			for (CommercePriceList commercePriceList : commerceChannelAccountEntryRelDisplayContext.getCommercePriceLists()) {
+			for (CommercePriceList commercePriceList : commerceChannelAccountEntryRelDisplayContext.getSelectableCommercePriceLists()) {
 			%>
 
 				<aui:option label="<%= commercePriceList.getName() %>" selected="<%= commerceChannelAccountEntryRelDisplayContext.isEntrySelected(commercePriceList.getCommercePriceListId()) %>" value="<%= commercePriceList.getCommercePriceListId() %>" />

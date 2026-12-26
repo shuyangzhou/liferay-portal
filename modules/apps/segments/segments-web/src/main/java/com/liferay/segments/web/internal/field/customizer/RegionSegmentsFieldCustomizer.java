@@ -6,17 +6,16 @@
 package com.liferay.segments.web.internal.field.customizer;
 
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Country;
-import com.liferay.portal.kernel.model.Region;
-import com.liferay.portal.kernel.service.CountryService;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.RegionService;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.segments.field.Field;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizer;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -50,11 +49,19 @@ public class RegionSegmentsFieldCustomizer extends BaseSegmentsFieldCustomizer {
 
 	@Override
 	public List<Field.Option> getOptions(Locale locale) {
-		List<Field.Option> options = TransformUtil.transform(
-			_regionService.getRegions(),
-			region -> new Field.Option(
-				_getRegionLabel(region, locale),
-				StringUtil.toLowerCase(region.getName())));
+		List<Field.Option> options = new ArrayList<>();
+
+		for (Country country :
+				_countryLocalService.getCompanyCountries(
+					CompanyThreadLocal.getCompanyId())) {
+
+			options.addAll(
+				TransformUtil.transform(
+					_regionService.getRegions(country.getCountryId()),
+					region -> new Field.Option(
+						country.getName(locale) + " - " + region.getName(),
+						StringUtil.toLowerCase(region.getName()))));
+		}
 
 		options.sort(
 			(a, b) -> {
@@ -66,23 +73,11 @@ public class RegionSegmentsFieldCustomizer extends BaseSegmentsFieldCustomizer {
 		return options;
 	}
 
-	private String _getRegionLabel(Region region, Locale locale) {
-		try {
-			Country country = _countryService.getCountry(region.getCountryId());
-
-			return StringBundler.concat(
-				country.getName(locale), " - ", region.getName());
-		}
-		catch (Exception exception) {
-			return ReflectionUtil.throwException(exception);
-		}
-	}
-
 	private static final List<String> _fieldNames = ListUtil.fromArray(
 		"region");
 
 	@Reference
-	private CountryService _countryService;
+	private CountryLocalService _countryLocalService;
 
 	@Reference
 	private RegionService _regionService;

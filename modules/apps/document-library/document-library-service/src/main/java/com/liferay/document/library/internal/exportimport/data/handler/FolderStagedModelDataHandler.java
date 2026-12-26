@@ -271,9 +271,12 @@ public class FolderStagedModelDataHandler
 			if ((existingFolder == null) ||
 				!portletDataContext.isDataStrategyMirror()) {
 
+				String externalReferenceCode = null;
 				String uuid = null;
 
 				if (portletDataContext.isDataStrategyMirror()) {
+					externalReferenceCode = folder.getExternalReferenceCode();
+
 					uuid = folder.getUuid();
 
 					serviceContext.setUuid(uuid);
@@ -284,9 +287,8 @@ public class FolderStagedModelDataHandler
 					folder.getName(), 2);
 
 				importedFolder = _dlAppLocalService.addFolder(
-					folder.getExternalReferenceCode(), userId, repositoryId,
-					parentFolderId, name, folder.getDescription(),
-					serviceContext);
+					externalReferenceCode, userId, repositoryId, parentFolderId,
+					name, folder.getDescription(), serviceContext);
 			}
 			else {
 				String name = _dlFolderLocalService.getUniqueFolderName(

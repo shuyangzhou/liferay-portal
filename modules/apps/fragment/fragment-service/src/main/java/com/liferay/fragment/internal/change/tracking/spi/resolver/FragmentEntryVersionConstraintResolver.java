@@ -7,14 +7,14 @@ package com.liferay.fragment.internal.change.tracking.spi.resolver;
 
 import com.liferay.change.tracking.spi.resolver.ConstraintResolver;
 import com.liferay.change.tracking.spi.resolver.context.ConstraintResolverContext;
-import com.liferay.fragment.model.FragmentEntry;
+import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.fragment.model.FragmentEntryVersion;
 import com.liferay.fragment.service.FragmentEntryLocalService;
 import com.liferay.fragment.service.persistence.FragmentEntryVersionPersistence;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.List;
@@ -66,39 +66,17 @@ public class FragmentEntryVersionConstraintResolver
 		FragmentEntryVersion sourceFragmentEntryVersion =
 			constraintResolverContext.getSourceCTModel();
 
-		FragmentEntry fragmentEntry =
-			_fragmentEntryLocalService.getFragmentEntry(
-				sourceFragmentEntryVersion.getFragmentEntryId());
-
 		List<FragmentEntryVersion> fragmentEntryVersions =
 			_fragmentEntryVersionPersistence.findByFragmentEntryId(
-				fragmentEntry.getFragmentEntryId(), QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS,
-				new OrderByComparator<FragmentEntryVersion>() {
+				sourceFragmentEntryVersion.getFragmentEntryId(),
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				OrderByComparatorFactoryUtil.create(
+					"FragmentEntryVersion", "version", true));
 
-					@Override
-					public int compare(
-						FragmentEntryVersion fragmentEntryVersion1,
-						FragmentEntryVersion fragmentEntryVersion2) {
+		FragmentEntryVersion latestFragmentEntryVersion =
+			fragmentEntryVersions.getLast();
 
-						int version1 = fragmentEntryVersion1.getVersion();
-						int version2 = fragmentEntryVersion2.getVersion();
-
-						int value = Integer.compare(version1, version2);
-
-						if (isAscending()) {
-							return value;
-						}
-
-						return Math.negateExact(value);
-					}
-
-					@Override
-					public String[] getOrderByFields() {
-						return new String[] {"version"};
-					}
-
-				});
+		int version = latestFragmentEntryVersion.getVersion();
 
 		for (FragmentEntryVersion fragmentEntryVersion :
 				fragmentEntryVersions) {
@@ -109,13 +87,23 @@ public class FragmentEntryVersionConstraintResolver
 				continue;
 			}
 
-			fragmentEntry.populateVersionModel(fragmentEntryVersion);
+			FragmentEntryVersion newFragmentEntryVersion =
+				(FragmentEntryVersion)fragmentEntryVersion.clone();
 
-			_fragmentEntryLocalService.updateFragmentEntry(fragmentEntry);
+			newFragmentEntryVersion.setFragmentEntryVersionId(
+				_counterLocalService.increment(
+					FragmentEntryVersion.class.getName()));
+			newFragmentEntryVersion.setVersion(++version);
+			newFragmentEntryVersion.setNew(true);
+
+			_fragmentEntryVersionPersistence.update(newFragmentEntryVersion);
 
 			_fragmentEntryLocalService.deleteVersion(fragmentEntryVersion);
 		}
 	}
+
+	@Reference
+	private CounterLocalService _counterLocalService;
 
 	@Reference
 	private FragmentEntryLocalService _fragmentEntryLocalService;

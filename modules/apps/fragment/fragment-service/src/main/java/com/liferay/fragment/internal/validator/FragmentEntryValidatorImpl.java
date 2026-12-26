@@ -142,8 +142,8 @@ public class FragmentEntryValidatorImpl implements FragmentEntryValidator {
 
 		String type = validationJSONObject.getString("type");
 
-		if (Objects.equals(type, "email")) {
-			return Validator.isEmailAddress(value);
+		if (Objects.equals(type, "email") && !Validator.isEmailAddress(value)) {
+			return false;
 		}
 		else if (Objects.equals(type, "number")) {
 			long max = validationJSONObject.getLong("max", Long.MAX_VALUE);
@@ -165,8 +165,8 @@ public class FragmentEntryValidatorImpl implements FragmentEntryValidator {
 
 			return value.matches(regexp);
 		}
-		else if (Objects.equals(type, "url")) {
-			return Validator.isUrl(value);
+		else if (Objects.equals(type, "url") && !Validator.isUrl(value)) {
+			return false;
 		}
 
 		long maxLength = validationJSONObject.getLong(

@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -175,7 +176,8 @@ public class DDMDataProviderInstanceLocalServiceImpl
 			});
 		actionableDynamicQuery.setPerformActionMethod(
 			(DDMDataProviderInstance ddmDataProviderInstance) ->
-				deleteDataProviderInstance(ddmDataProviderInstance));
+				ddmDataProviderInstanceLocalService.deleteDataProviderInstance(
+					ddmDataProviderInstance));
 		actionableDynamicQuery.setCompanyId(companyId);
 
 		actionableDynamicQuery.performActions();
@@ -186,7 +188,8 @@ public class DDMDataProviderInstanceLocalServiceImpl
 		String uuid) {
 
 		List<DDMDataProviderInstance> ddmDataProviderInstances =
-			ddmDataProviderInstancePersistence.findByUuid(uuid);
+			ddmDataProviderInstancePersistence.findByUuid_C(
+				uuid, CompanyThreadLocal.getCompanyId());
 
 		if (ddmDataProviderInstances.isEmpty()) {
 			return null;
@@ -200,7 +203,8 @@ public class DDMDataProviderInstanceLocalServiceImpl
 		throws PortalException {
 
 		List<DDMDataProviderInstance> ddmDataProviderInstances =
-			ddmDataProviderInstancePersistence.findByUuid(uuid);
+			ddmDataProviderInstancePersistence.findByUuid_C(
+				uuid, CompanyThreadLocal.getCompanyId());
 
 		if (ddmDataProviderInstances.isEmpty()) {
 			throw new NoSuchDataProviderInstanceException(

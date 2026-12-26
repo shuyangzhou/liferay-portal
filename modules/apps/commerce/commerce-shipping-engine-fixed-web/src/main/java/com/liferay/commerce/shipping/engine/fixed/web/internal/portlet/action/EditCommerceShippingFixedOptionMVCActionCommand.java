@@ -62,9 +62,13 @@ public class EditCommerceShippingFixedOptionMVCActionCommand
 
 		try {
 			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
-				_updateCommerceShippingFixedOption(actionRequest);
+				CommerceShippingFixedOption commerceShippingFixedOption =
+					_updateCommerceShippingFixedOption(actionRequest);
 
-				String redirect = _getSaveAndContinueRedirect(actionRequest);
+				String redirect = _getSaveAndContinueRedirect(
+					actionRequest,
+					commerceShippingFixedOption.
+						getCommerceShippingFixedOptionId());
 
 				sendRedirect(actionRequest, actionResponse, redirect);
 			}
@@ -82,7 +86,10 @@ public class EditCommerceShippingFixedOptionMVCActionCommand
 				hideDefaultErrorMessage(actionRequest);
 				hideDefaultSuccessMessage(actionRequest);
 
-				String redirect = _getSaveAndContinueRedirect(actionRequest);
+				String redirect = _getSaveAndContinueRedirect(
+					actionRequest,
+					ParamUtil.getLong(
+						actionRequest, "commerceShippingFixedOptionId"));
 
 				sendRedirect(actionRequest, actionResponse, redirect);
 			}
@@ -127,7 +134,8 @@ public class EditCommerceShippingFixedOptionMVCActionCommand
 		}
 	}
 
-	private String _getSaveAndContinueRedirect(ActionRequest actionRequest)
+	private String _getSaveAndContinueRedirect(
+			ActionRequest actionRequest, long commerceShippingFixedOptionId)
 		throws Exception {
 
 		PortletConfig portletConfig = (PortletConfig)actionRequest.getAttribute(
@@ -142,9 +150,7 @@ public class EditCommerceShippingFixedOptionMVCActionCommand
 			"/commerce_shipping_methods/edit_commerce_shipping_fixed_option");
 		portletURL.setParameter(
 			"commerceShippingFixedOptionId",
-			String.valueOf(
-				ParamUtil.getLong(
-					actionRequest, "commerceShippingFixedOptionId")));
+			String.valueOf(commerceShippingFixedOptionId));
 		portletURL.setParameter(
 			"commerceShippingMethodId",
 			String.valueOf(

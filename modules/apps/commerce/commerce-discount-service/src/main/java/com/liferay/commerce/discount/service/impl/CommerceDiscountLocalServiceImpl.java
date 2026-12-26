@@ -31,6 +31,7 @@ import com.liferay.commerce.discount.model.CommerceDiscountRule;
 import com.liferay.commerce.discount.model.CommerceDiscountTable;
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleType;
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeRegistry;
+import com.liferay.commerce.discount.service.CommerceDiscountAccountRelLocalService;
 import com.liferay.commerce.discount.service.CommerceDiscountCommerceAccountGroupRelLocalService;
 import com.liferay.commerce.discount.service.CommerceDiscountOrderTypeRelLocalService;
 import com.liferay.commerce.discount.service.CommerceDiscountRelLocalService;
@@ -48,6 +49,7 @@ import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRelTable;
 import com.liferay.commerce.product.model.CommerceChannelRelTable;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
+import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -302,6 +304,8 @@ public class CommerceDiscountLocalServiceImpl
 			couponCode, maximumDiscountAmount, level1, level2, level3, level4,
 			limitationType);
 
+		_validateLevels(usePercentage, level1, level2, level3, level4);
+
 		Date date = new Date();
 
 		Date displayDate = _portal.getDate(
@@ -502,6 +506,14 @@ public class CommerceDiscountLocalServiceImpl
 		_commerceChannelAccountEntryRelLocalService.
 			deleteCommerceChannelAccountEntryRels(
 				CommerceDiscount.class.getName(),
+				commerceDiscount.getCommerceDiscountId());
+
+		_commerceChannelRelLocalService.deleteCommerceChannelRels(
+			CommerceDiscount.class.getName(),
+			commerceDiscount.getCommerceDiscountId());
+
+		_commerceDiscountAccountRelLocalService.
+			deleteCommerceDiscountAccountRelsByCommerceDiscountId(
 				commerceDiscount.getCommerceDiscountId());
 
 		_commerceDiscountCommerceAccountGroupRelLocalService.
@@ -1077,6 +1089,8 @@ public class CommerceDiscountLocalServiceImpl
 			useCouponCode, couponCode, maximumDiscountAmount, level1, level2,
 			level3, level4, limitationType);
 
+		_validateLevels(usePercentage, level1, level2, level3, level4);
+
 		Date date = new Date();
 
 		Date displayDate = _portal.getDate(
@@ -1163,6 +1177,8 @@ public class CommerceDiscountLocalServiceImpl
 			commerceDiscountId, serviceContext.getCompanyId(), title, target,
 			useCouponCode, couponCode, maximumDiscountAmount, level1, level2,
 			level3, level4, limitationType);
+
+		_validateLevels(usePercentage, level1, level2, level3, level4);
 
 		Date date = new Date();
 
@@ -1351,9 +1367,11 @@ public class CommerceDiscountLocalServiceImpl
 	}
 
 	private void _checkCommerceDiscountsByDisplayDate() throws PortalException {
+		Date date = new Date();
+
 		List<CommerceDiscount> commerceDiscounts =
 			commerceDiscountPersistence.findByLtD_S(
-				new Date(), WorkflowConstants.STATUS_SCHEDULED);
+				date, WorkflowConstants.STATUS_SCHEDULED);
 
 		for (CommerceDiscount commerceDiscount : commerceDiscounts) {
 			long userId = _portal.getValidUserId(
@@ -1363,10 +1381,14 @@ public class CommerceDiscountLocalServiceImpl
 
 			serviceContext.setCommand(Constants.UPDATE);
 
+			Date expirationDate = commerceDiscount.getExpirationDate();
+
 			commerceDiscountLocalService.updateStatus(
 				userId, commerceDiscount.getCommerceDiscountId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				new HashMap<String, Serializable>());
+				((expirationDate != null) && expirationDate.before(date)) ?
+					WorkflowConstants.STATUS_EXPIRED :
+						WorkflowConstants.STATUS_APPROVED,
+				serviceContext, new HashMap<String, Serializable>());
 		}
 	}
 
@@ -1820,6 +1842,23 @@ public class CommerceDiscountLocalServiceImpl
 		}
 	}
 
+	private void _validateLevels(boolean usePercentage, BigDecimal... levels)
+		throws PortalException {
+
+		if (!usePercentage) {
+			return;
+		}
+
+		for (BigDecimal level : levels) {
+			if ((level != null) &&
+				(level.compareTo(BigDecimal.valueOf(100)) > 0)) {
+
+				throw new CommerceDiscountMaxPriceValueException(
+					"Discount level " + level + " is above 100 percent");
+			}
+		}
+	}
+
 	private static final String[] _SELECTED_FIELD_NAMES = {
 		Field.ENTRY_CLASS_PK, Field.COMPANY_ID, Field.UID
 	};
@@ -1836,6 +1875,13 @@ public class CommerceDiscountLocalServiceImpl
 	@Reference
 	private CommerceChannelAccountEntryRelLocalService
 		_commerceChannelAccountEntryRelLocalService;
+
+	@Reference
+	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
+
+	@Reference
+	private CommerceDiscountAccountRelLocalService
+		_commerceDiscountAccountRelLocalService;
 
 	@Reference
 	private CommerceDiscountCommerceAccountGroupRelLocalService

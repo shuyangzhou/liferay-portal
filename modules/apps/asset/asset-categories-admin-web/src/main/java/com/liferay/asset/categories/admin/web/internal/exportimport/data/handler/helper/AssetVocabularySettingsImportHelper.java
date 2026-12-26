@@ -121,6 +121,15 @@ public class AssetVocabularySettingsImportHelper
 			return AssetCategoryConstants.ALL_CLASS_TYPE_PK;
 		}
 
+		JSONObject metadataJSONObject = _getMetadataJSONObject(oldClassNameId);
+
+		JSONObject classTypesJSONObject = metadataJSONObject.getJSONObject(
+			"classTypes");
+
+		if (!classTypesJSONObject.has(String.valueOf(oldClassTypePK))) {
+			return oldClassTypePK;
+		}
+
 		AssetRendererFactory<?> assetRendererFactory =
 			AssetRendererFactoryRegistryUtil.
 				getAssetRendererFactoryByClassNameId(newClassNameId);
@@ -130,11 +139,6 @@ public class AssetVocabularySettingsImportHelper
 
 		List<ClassType> availableClassTypes =
 			classTypeReader.getAvailableClassTypes(_groupIds, _locale);
-
-		JSONObject metadataJSONObject = _getMetadataJSONObject(oldClassNameId);
-
-		JSONObject classTypesJSONObject = metadataJSONObject.getJSONObject(
-			"classTypes");
 
 		String classTypeName = classTypesJSONObject.getString(
 			String.valueOf(oldClassTypePK));

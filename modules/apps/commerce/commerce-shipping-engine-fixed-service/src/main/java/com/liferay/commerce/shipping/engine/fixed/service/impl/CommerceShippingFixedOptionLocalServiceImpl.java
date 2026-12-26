@@ -239,6 +239,7 @@ public class CommerceShippingFixedOptionLocalServiceImpl
 			"Unable to fix the search index after 10 attempts");
 	}
 
+	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public CommerceShippingFixedOption updateCommerceShippingFixedOption(
 			long commerceShippingFixedOptionId, BigDecimal amount,
@@ -251,6 +252,13 @@ public class CommerceShippingFixedOptionLocalServiceImpl
 				commerceShippingFixedOptionId);
 
 		key = FriendlyURLNormalizerUtil.normalize(key);
+
+		String normalizedKey = FriendlyURLNormalizerUtil.normalize(
+			commerceShippingFixedOption.getKey());
+
+		if (normalizedKey.equals(key)) {
+			key = commerceShippingFixedOption.getKey();
+		}
 
 		_validate(
 			commerceShippingFixedOptionId,

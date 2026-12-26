@@ -352,6 +352,13 @@ test(
 				)
 			).click();
 
+			await (
+				await commerceAdminChannelDetailsPage.sidePanelFrameInput(
+					'Key Version',
+					'Payment Methods'
+				)
+			).fill('1');
+
 			const secretKeyInput =
 				await commerceAdminChannelDetailsPage.sidePanelFrameInput(
 					'Secret Key',

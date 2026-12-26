@@ -6,6 +6,7 @@
 package com.liferay.headless.delivery.internal.resource.v1_0;
 
 import com.liferay.dynamic.data.mapping.constants.DDMConstants;
+import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.headless.delivery.dto.v1_0.ContentStructure;
@@ -59,8 +60,17 @@ public class ContentStructureResourceImpl
 	public ContentStructure getContentStructure(Long contentStructureId)
 		throws Exception {
 
-		return _toContentStructure(
-			_ddmStructureService.getStructure(contentStructureId));
+		DDMStructure ddmStructure = _ddmStructureService.getStructure(
+			contentStructureId);
+
+		if (ddmStructure.getClassNameId() != _portal.getClassNameId(
+				JournalArticle.class)) {
+
+			throw new NoSuchStructureException(
+				"No content structure exists with ID " + contentStructureId);
+		}
+
+		return _toContentStructure(ddmStructure);
 	}
 
 	@Override

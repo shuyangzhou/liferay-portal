@@ -75,11 +75,12 @@ public class CommerceShippingFixedOptionIndexer
 		super.postProcessSearchQuery(
 			searchQuery, fullQueryBooleanFilter, searchContext);
 
-		addSearchTerm(searchQuery, searchContext, Field.ENTRY_CLASS_PK, false);
+		addSearchLocalizedTerm(
+			searchQuery, searchContext, Field.DESCRIPTION, false);
 		addSearchLocalizedTerm(searchQuery, searchContext, Field.NAME, true);
+		addSearchTerm(searchQuery, searchContext, Field.ENTRY_CLASS_PK, false);
 		addSearchTerm(
 			searchQuery, searchContext, "commerceShippingMethodId", false);
-		addSearchTerm(searchQuery, searchContext, "description", false);
 		addSearchTerm(searchQuery, searchContext, "key", true);
 	}
 
@@ -107,11 +108,10 @@ public class CommerceShippingFixedOptionIndexer
 		Document document = getBaseModelDocument(
 			CLASS_NAME, commerceShippingFixedOption);
 
-		document.addKeyword(
-			Field.DESCRIPTION, commerceShippingFixedOption.getDescription(),
-			true);
-		document.addKeyword(
-			Field.NAME, commerceShippingFixedOption.getName(), true);
+		document.addLocalizedText(
+			Field.DESCRIPTION, commerceShippingFixedOption.getDescriptionMap());
+		document.addLocalizedText(
+			Field.NAME, commerceShippingFixedOption.getNameMap());
 		document.addKeyword(
 			"commerceShippingMethodId",
 			commerceShippingFixedOption.getCommerceShippingMethodId());

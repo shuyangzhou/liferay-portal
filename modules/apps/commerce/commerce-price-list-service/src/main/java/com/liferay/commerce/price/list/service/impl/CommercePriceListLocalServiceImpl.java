@@ -1320,9 +1320,11 @@ public class CommercePriceListLocalServiceImpl
 	private void _checkCommercePriceListsByDisplayDate()
 		throws PortalException {
 
+		Date date = new Date();
+
 		List<CommercePriceList> commercePriceLists =
 			commercePriceListPersistence.findByLtD_S(
-				new Date(), WorkflowConstants.STATUS_SCHEDULED);
+				date, WorkflowConstants.STATUS_SCHEDULED);
 
 		for (CommercePriceList commercePriceList : commercePriceLists) {
 			long userId = _portal.getValidUserId(
@@ -1334,10 +1336,14 @@ public class CommercePriceListLocalServiceImpl
 			serviceContext.setCommand(Constants.UPDATE);
 			serviceContext.setScopeGroupId(commercePriceList.getGroupId());
 
+			Date expirationDate = commercePriceList.getExpirationDate();
+
 			commercePriceListLocalService.updateStatus(
 				userId, commercePriceList.getCommercePriceListId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				new HashMap<String, Serializable>());
+				((expirationDate != null) && expirationDate.before(date)) ?
+					WorkflowConstants.STATUS_EXPIRED :
+						WorkflowConstants.STATUS_APPROVED,
+				serviceContext, new HashMap<String, Serializable>());
 		}
 	}
 

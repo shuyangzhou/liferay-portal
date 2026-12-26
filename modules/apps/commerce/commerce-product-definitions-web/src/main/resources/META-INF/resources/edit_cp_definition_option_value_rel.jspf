@@ -107,7 +107,7 @@ long cpDefinitionOptionValueRelId = cpDefinitionOptionValueRelDisplayContext.get
 
 		<aui:input label="position" name="priority" />
 
-		<aui:input helpMessage="key-help" name="key" />
+		<aui:input helpMessage="key-help" name="key" required="<%= true %>" />
 	</c:otherwise>
 </c:choose>
 

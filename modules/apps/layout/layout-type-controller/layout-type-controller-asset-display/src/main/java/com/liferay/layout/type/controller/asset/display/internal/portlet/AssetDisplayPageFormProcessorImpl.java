@@ -36,12 +36,15 @@ public class AssetDisplayPageFormProcessorImpl
 			String className, long classPK, PortletRequest portletRequest)
 		throws PortalException {
 
+		int displayPageType = ParamUtil.getInteger(
+			portletRequest, "displayPageType", -1);
+
+		if (displayPageType == -1) {
+			return;
+		}
+
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-
-		int displayPageType = ParamUtil.getInteger(
-			portletRequest, "displayPageType",
-			AssetDisplayPageConstants.TYPE_DEFAULT);
 
 		String layoutUuid = ParamUtil.getString(portletRequest, "layoutUuid");
 
@@ -67,8 +70,11 @@ public class AssetDisplayPageFormProcessorImpl
 		throws PortalException {
 
 		int displayPageType = ParamUtil.getInteger(
-			serviceContext, "displayPageType",
-			AssetDisplayPageConstants.TYPE_DEFAULT);
+			serviceContext, "displayPageType", -1);
+
+		if (displayPageType == -1) {
+			return;
+		}
 
 		String layoutUuid = ParamUtil.getString(serviceContext, "layoutUuid");
 

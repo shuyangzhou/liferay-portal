@@ -15,6 +15,7 @@ import com.liferay.commerce.discount.internal.validator.RulesCommerceDiscountVal
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeRegistry;
 import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
+import com.liferay.commerce.discount.service.CommerceDiscountOrderTypeRelLocalService;
 import com.liferay.commerce.discount.service.CommerceDiscountRuleLocalService;
 import com.liferay.commerce.discount.validator.CommerceDiscountValidator;
 import com.liferay.commerce.discount.validator.CommerceDiscountValidatorResult;
@@ -106,7 +107,8 @@ public class CommerceDiscountValidatorHelperImpl
 				Arrays.asList(
 					new DefaultCommerceDiscountValidator(),
 					new QualifiersCommerceDiscountValidator(
-						_commerceDiscountLocalService))
+						_commerceDiscountLocalService,
+						_commerceDiscountOrderTypeRelLocalService))
 			).put(
 				CommerceDiscountConstants.VALIDATOR_TYPE_POST_QUALIFICATION,
 				Collections.singletonList(
@@ -155,6 +157,10 @@ public class CommerceDiscountValidatorHelperImpl
 
 	@Reference
 	private CommerceDiscountLocalService _commerceDiscountLocalService;
+
+	@Reference
+	private CommerceDiscountOrderTypeRelLocalService
+		_commerceDiscountOrderTypeRelLocalService;
 
 	@Reference
 	private CommerceDiscountRuleLocalService _commerceDiscountRuleLocalService;

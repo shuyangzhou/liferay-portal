@@ -52,7 +52,7 @@ CommerceChannelAccountEntryRel commerceChannelAccountEntryRel = commerceChannelA
 		<aui:select label="term[condition]" name="classPK" required="<%= true %>">
 
 			<%
-			for (CommerceTermEntry commerceTermEntry : commerceChannelAccountEntryRelDisplayContext.getCommerceTermEntries()) {
+			for (CommerceTermEntry commerceTermEntry : commerceChannelAccountEntryRelDisplayContext.getSelectableCommerceTermEntries()) {
 			%>
 
 				<aui:option label="<%= commerceTermEntry.getLabel(languageId) %>" selected="<%= commerceChannelAccountEntryRelDisplayContext.isCommerceTermEntrySelected(commerceTermEntry.getCommerceTermEntryId()) %>" value="<%= commerceTermEntry.getCommerceTermEntryId() %>" />

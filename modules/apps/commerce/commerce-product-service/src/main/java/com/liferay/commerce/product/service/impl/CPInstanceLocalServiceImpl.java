@@ -22,6 +22,7 @@ import com.liferay.commerce.product.exception.CPInstanceReplacementCPInstanceUui
 import com.liferay.commerce.product.exception.CPInstanceSkuException;
 import com.liferay.commerce.product.exception.CPInstanceWeightException;
 import com.liferay.commerce.product.exception.CPInstanceWidthException;
+import com.liferay.commerce.product.exception.DuplicateCPInstanceExternalReferenceCodeException;
 import com.liferay.commerce.product.exception.NoSuchCPInstanceException;
 import com.liferay.commerce.product.exception.NoSuchSkuContributorCPDefinitionOptionRelException;
 import com.liferay.commerce.product.internal.util.CPDefinitionLocalServiceCircularDependencyUtil;
@@ -359,6 +360,22 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 							"Commerce product instance ",
 							cpInstance.getCPInstanceId(),
 							" does not belong to group ", groupId));
+				}
+
+				CPDefinition cpInstanceCPDefinition =
+					_cpDefinitionPersistence.findByPrimaryKey(
+						cpInstance.getCPDefinitionId());
+
+				if (cpInstanceCPDefinition.getCProductId() !=
+						cpDefinition.getCProductId()) {
+
+					throw new DuplicateCPInstanceExternalReferenceCodeException(
+						StringBundler.concat(
+							"Commerce product instance ",
+							cpInstance.getCPInstanceId(),
+							" with external reference code ",
+							externalReferenceCode,
+							" belongs to another product"));
 				}
 
 				_updateEmptyCPInstanceOptionValueRels(

@@ -11,6 +11,7 @@ import com.liferay.commerce.discount.model.CommerceDiscountRel;
 import com.liferay.commerce.discount.service.CommerceDiscountRelService;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
+import com.liferay.commerce.pricing.service.CommercePricingClassLocalService;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.Discount;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.DiscountProductGroup;
@@ -93,14 +94,15 @@ public class DiscountProductGroupResourceImpl
 		throws Exception {
 
 		List<CommerceDiscountRel> commerceDiscountRels =
-			_commerceDiscountRelService.
-				getCommercePricingClassesByCommerceDiscountId(
-					id, search, pagination.getStartPosition(),
-					pagination.getEndPosition());
+			DiscountProductGroupUtil.getCommerceDiscountRels(
+				id, _commerceDiscountRelService,
+				_commercePricingClassLocalService,
+				contextAcceptLanguage.getPreferredLocale(), search,
+				pagination.getStartPosition(), pagination.getEndPosition());
 
-		int totalCount =
-			_commerceDiscountRelService.
-				getCommercePricingClassesByCommerceDiscountIdCount(id, search);
+		int totalCount = DiscountProductGroupUtil.getCommerceDiscountRelsCount(
+			id, _commerceDiscountRelService, _commercePricingClassLocalService,
+			contextAcceptLanguage.getPreferredLocale(), search);
 
 		return Page.of(
 			_toDiscountProductGroups(commerceDiscountRels), pagination,
@@ -201,6 +203,9 @@ public class DiscountProductGroupResourceImpl
 
 	@Reference
 	private CommerceDiscountService _commerceDiscountService;
+
+	@Reference
+	private CommercePricingClassLocalService _commercePricingClassLocalService;
 
 	@Reference
 	private CommercePricingClassService _commercePricingClassService;

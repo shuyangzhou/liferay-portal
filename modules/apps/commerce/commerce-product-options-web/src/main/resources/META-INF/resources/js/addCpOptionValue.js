@@ -22,6 +22,7 @@ export default function ({
 	const form = document.getElementById(namespace + 'fm');
 
 	const dateInput = form.querySelector('#' + namespace + 'date');
+	const dayInput = form.querySelector('#' + namespace + 'day');
 	const durationInput = form.querySelector('#' + namespace + 'duration');
 	const durationTypeInput = form.querySelector(
 		'#' + namespace + 'durationType'
@@ -30,10 +31,12 @@ export default function ({
 	const labelInput = form.querySelector(
 		'#' + namespace + 'optionValueSelectDateLabel'
 	);
+	const monthInput = form.querySelector('#' + namespace + 'month');
 	const nameInput = form.querySelector('#' + namespace + 'name');
 	const priorityInput = form.querySelector('#' + namespace + 'priority');
 	const timeInput = form.querySelector('#' + namespace + 'time');
 	const timeZoneInput = form.querySelector('#' + namespace + 'timeZone');
+	const yearInput = form.querySelector('#' + namespace + 'year');
 
 	const optionValueSelectDateObj = new optionValueSelectDate();
 
@@ -115,7 +118,15 @@ export default function ({
 
 	if (isCPOptionSelectDate) {
 		const handleOnLabelInput = function () {
-			optionValueSelectDateObj.setDate(slugify(dateInput.value));
+			const month = String(Number(monthInput.value) + 1);
+
+			optionValueSelectDateObj.setDate(
+				month.padStart(2, '0') +
+					'-' +
+					dayInput.value.padStart(2, '0') +
+					'-' +
+					yearInput.value
+			);
 			optionValueSelectDateObj.setTime(slugify(timeInput.value));
 			optionValueSelectDateObj.setTimezone(timeZoneInput.value);
 			optionValueSelectDateObj.setDuration(durationInput.value);

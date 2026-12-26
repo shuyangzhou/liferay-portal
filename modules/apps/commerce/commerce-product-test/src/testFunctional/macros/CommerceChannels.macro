@@ -217,6 +217,11 @@ definition {
 			locator1 = "CommerceEntry#PAYMENT_METHODS_SIDE_PANEL_NAV_ITEMS",
 			navItem = "Configuration");
 
+		Type(
+			key_fieldLabel = "Key Version",
+			locator1 = "TextInput#GENERIC_TEXT_INPUT",
+			value1 = 1);
+
 		Select(
 			key_fieldLabel = "Environment",
 			locator1 = "Select#GENERIC_SELECT_FIELD",

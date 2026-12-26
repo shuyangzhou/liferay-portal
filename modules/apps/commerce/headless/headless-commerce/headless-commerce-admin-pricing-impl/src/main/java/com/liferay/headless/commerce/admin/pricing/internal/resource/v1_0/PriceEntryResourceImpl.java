@@ -317,8 +317,13 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 
 		commercePriceEntry = _commercePriceEntryService.updatePricingInfo(
 			commercePriceEntry.getCommercePriceEntryId(),
-			commercePriceEntry.isBulkPricing(), priceEntry.getPrice(), false,
-			priceEntry.getPromoPrice(), null,
+			commercePriceEntry.isBulkPricing(),
+			GetterUtil.getObject(
+				priceEntry.getPrice(), commercePriceEntry::getPrice),
+			commercePriceEntry.isPriceOnApplication(),
+			GetterUtil.getObject(
+				priceEntry.getPromoPrice(), commercePriceEntry::getPromoPrice),
+			commercePriceEntry.getUnitOfMeasureKey(),
 			_serviceContextHelper.getServiceContext());
 
 		// Update nested resources

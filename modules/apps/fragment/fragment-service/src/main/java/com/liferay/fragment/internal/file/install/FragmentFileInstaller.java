@@ -13,6 +13,7 @@ import com.liferay.layout.util.LayoutServiceContextHelper;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.file.install.FileInstaller;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -186,7 +187,15 @@ public class FragmentFileInstaller implements FileInstaller {
 		if (_stagingGroupHelper.isLocalLiveGroup(group) ||
 			_stagingGroupHelper.isRemoteLiveGroup(group)) {
 
-			return group.getStagingGroup();
+			Group stagingGroup = group.getStagingGroup();
+
+			if (stagingGroup == null) {
+				throw new PortalException(
+					"The staging site of " + groupKey +
+						" is on another server");
+			}
+
+			return stagingGroup;
 		}
 
 		return group;

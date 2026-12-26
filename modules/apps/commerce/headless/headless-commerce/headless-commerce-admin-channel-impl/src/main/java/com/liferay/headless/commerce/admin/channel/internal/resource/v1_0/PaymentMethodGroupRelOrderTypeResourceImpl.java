@@ -5,9 +5,8 @@
 
 package com.liferay.headless.commerce.admin.channel.internal.resource.v1_0;
 
+import com.liferay.commerce.exception.NoSuchOrderTypeException;
 import com.liferay.commerce.model.CommerceOrderType;
-import com.liferay.commerce.payment.exception.NoSuchPaymentMethodGroupRelException;
-import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRelQualifier;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelQualifierService;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
@@ -54,14 +53,8 @@ public class PaymentMethodGroupRelOrderTypeResourceImpl
 				Sort[] sorts)
 		throws Exception {
 
-		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
-			_commercePaymentMethodGroupRelService.
-				getCommercePaymentMethodGroupRel(id);
-
-		if (commercePaymentMethodGroupRel == null) {
-			throw new NoSuchPaymentMethodGroupRelException(
-				"Unable to find payment method group rel with ID " + id);
-		}
+		_commercePaymentMethodGroupRelService.getCommercePaymentMethodGroupRel(
+			id);
 
 		return Page.of(
 			transform(
@@ -126,6 +119,16 @@ public class PaymentMethodGroupRelOrderTypeResourceImpl
 						paymentMethodGroupRelOrderType.
 							getOrderTypeExternalReferenceCode(),
 						contextCompany.getCompanyId());
+		}
+
+		if (commerceOrderType == null) {
+			String orderTypeExternalReferenceCode =
+				paymentMethodGroupRelOrderType.
+					getOrderTypeExternalReferenceCode();
+
+			throw new NoSuchOrderTypeException(
+				"Unable to find order type with external reference code " +
+					orderTypeExternalReferenceCode);
 		}
 
 		return commerceOrderType;

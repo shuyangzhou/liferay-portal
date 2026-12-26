@@ -20,12 +20,9 @@ import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Element;
-
-import java.util.Arrays;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -83,49 +80,17 @@ public class JournalFeedExportImportContentProcessor
 			feed.setTargetLayoutFriendlyUrl(targetLayoutFriendlyURL);
 		}
 
-		boolean privateLayout = false;
+		long plid = _portal.getPlidFromFriendlyURL(
+			portletDataContext.getCompanyId(), oldTargetLayoutFriendlyURL);
 
-		if (!PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING.equals(
-				StringPool.SLASH + friendlyURLParts[1])) {
-
-			privateLayout = true;
-		}
-
-		Layout targetLayout = null;
-		String targetLayoutFriendlyURL = null;
-
-		if (friendlyURLParts.length > 3) {
-			targetLayoutFriendlyURL = StringUtil.merge(
-				Arrays.copyOfRange(
-					friendlyURLParts, 3, friendlyURLParts.length),
-				StringPool.SLASH);
-
-			targetLayoutFriendlyURL =
-				StringPool.SLASH + targetLayoutFriendlyURL;
-
-			Group targetLayoutGroup = _groupLocalService.fetchFriendlyURLGroup(
-				portletDataContext.getCompanyId(),
-				StringPool.SLASH + oldGroupFriendlyURL);
-
-			targetLayout = _layoutLocalService.fetchLayoutByFriendlyURL(
-				targetLayoutGroup.getGroupId(), privateLayout,
-				targetLayoutFriendlyURL);
-		}
-		else {
-			targetLayoutFriendlyURL = oldTargetLayoutFriendlyURL;
-
-			long plid = _portal.getPlidFromFriendlyURL(
-				portletDataContext.getCompanyId(), targetLayoutFriendlyURL);
-
-			targetLayout = _layoutLocalService.fetchLayout(plid);
-		}
+		Layout targetLayout = _layoutLocalService.fetchLayout(plid);
 
 		if (targetLayout == null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					StringBundler.concat(
 						"Unable to get target page friendly URL ",
-						targetLayoutFriendlyURL, " for feed: ",
+						oldTargetLayoutFriendlyURL, " for feed: ",
 						feed.getFeedId()));
 			}
 

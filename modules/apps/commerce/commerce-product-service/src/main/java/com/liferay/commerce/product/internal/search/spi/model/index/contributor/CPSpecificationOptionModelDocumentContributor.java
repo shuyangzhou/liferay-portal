@@ -47,6 +47,10 @@ public class CPSpecificationOptionModelDocumentContributor
 			document.addKeyword(
 				CPField.CP_OPTION_CATEGORY_ID,
 				cpOptionCategory.getCPOptionCategoryId());
+			document.addTextSortable(
+				CPField.CP_OPTION_CATEGORY_TITLE,
+				cpOptionCategory.getTitle(
+					cpOptionCategory.getDefaultLanguageId()));
 		}
 
 		document.addKeyword(

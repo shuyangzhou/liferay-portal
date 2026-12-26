@@ -135,8 +135,6 @@ public class AssetEntryAssetCategoryRelLocalServiceImpl
 					assetEntryAssetCategoryRelPersistence.remove(
 						assetEntryAssetCategoryRel));
 		}
-
-		_reindex(assetEntry);
 	}
 
 	@Override

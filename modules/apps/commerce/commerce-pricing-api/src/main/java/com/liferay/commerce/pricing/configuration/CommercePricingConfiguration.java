@@ -25,7 +25,12 @@ public interface CommercePricingConfiguration {
 
 	@Meta.AD(
 		deflt = "" + CommercePricingConstants.DISCOUNT_CHAIN_METHOD,
-		name = "discount-application-strategy", required = false
+		name = "discount-application-strategy",
+		optionValues = {
+			CommercePricingConstants.DISCOUNT_ADDITION_METHOD,
+			CommercePricingConstants.DISCOUNT_CHAIN_METHOD
+		},
+		required = false
 	)
 	public String commerceDiscountApplicationStrategy();
 

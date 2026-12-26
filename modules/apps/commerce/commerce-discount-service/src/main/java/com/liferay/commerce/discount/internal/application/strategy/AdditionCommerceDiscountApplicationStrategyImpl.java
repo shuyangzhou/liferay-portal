@@ -8,7 +8,6 @@ package com.liferay.commerce.discount.internal.application.strategy;
 import com.liferay.commerce.discount.application.strategy.CommerceDiscountApplicationStrategy;
 import com.liferay.commerce.pricing.constants.CommercePricingConstants;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.BigDecimalUtil;
 
 import java.math.BigDecimal;
 
@@ -23,27 +22,22 @@ public class AdditionCommerceDiscountApplicationStrategyImpl
 			BigDecimal commercePrice, BigDecimal[] commerceDiscountLevels)
 		throws PortalException {
 
-		BigDecimal discountedAmount = commercePrice;
 		BigDecimal totalDiscount = BigDecimal.ZERO;
 
 		for (BigDecimal commerceDiscountLevel : commerceDiscountLevels) {
-			if ((commerceDiscountLevel == null) ||
-				BigDecimalUtil.isZero(commerceDiscountLevel)) {
-
+			if (commerceDiscountLevel == null) {
 				continue;
 			}
 
 			totalDiscount = totalDiscount.add(commerceDiscountLevel);
-
-			BigDecimal currentDiscountAmount = commercePrice.multiply(
-				totalDiscount);
-
-			currentDiscountAmount = currentDiscountAmount.divide(_ONE_HUNDRED);
-
-			discountedAmount = commercePrice.subtract(currentDiscountAmount);
 		}
 
-		return discountedAmount;
+		BigDecimal discountAmount = commercePrice.multiply(
+			totalDiscount.min(_ONE_HUNDRED));
+
+		discountAmount = discountAmount.divide(_ONE_HUNDRED);
+
+		return commercePrice.subtract(discountAmount);
 	}
 
 	@Override

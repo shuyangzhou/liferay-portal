@@ -5,15 +5,20 @@
 
 package com.liferay.dynamic.data.mapping.form.field.type.internal.search.location;
 
+import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
+import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.util.Arrays;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -42,18 +47,39 @@ public class SearchLocationDDMFormFieldValueRendererTest {
 	}
 
 	@Test
-	public void testRenderWithDDMFormFieldName() {
+	public void testRender() {
+		DDMForm ddmForm = new DDMForm();
+
+		DDMFormTestUtil.addDDMFormFields(
+			ddmForm,
+			DDMFormTestUtil.createSearchLocationDDMFormField(
+				DDMFormValuesTestUtil.createLocalizedValue(
+					StringPool.BLANK, LocaleUtil.US),
+				"field",
+				DDMFormValuesTestUtil.createLocalizedValue(
+					Arrays.toString(new String[] {"state", "city"}),
+					LocaleUtil.US)));
+
 		DDMFormFieldValue ddmFormFieldValue =
 			DDMFormValuesTestUtil.createDDMFormFieldValue(
 				"field",
 				DDMFormValuesTestUtil.createLocalizedValue(
 					JSONUtil.put(
 						"city", "Recife"
+					).put(
+						"country", RandomTestUtil.randomString()
+					).put(
+						"place", "<b>Boa Viagem</b>"
+					).put(
+						"state", "PE"
 					).toString(),
 					LocaleUtil.US));
 
+		ddmFormFieldValue.setDDMFormValues(
+			DDMFormValuesTestUtil.createDDMFormValues(ddmForm));
+
 		Assert.assertEquals(
-			"{&#34;city&#34;:&#34;Recife&#34;}",
+			"&lt;b&gt;Boa Viagem&lt;/b&gt;, PE, Recife",
 			_searchLocationDDMFormFieldValueRenderer.render(
 				ddmFormFieldValue, LocaleUtil.US));
 	}

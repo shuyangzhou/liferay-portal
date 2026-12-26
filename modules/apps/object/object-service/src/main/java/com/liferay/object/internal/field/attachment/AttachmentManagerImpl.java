@@ -30,7 +30,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.User;
@@ -50,22 +50,16 @@ import com.liferay.portlet.documentlibrary.util.DLAppUtil;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
-import java.util.Map;
 import java.util.Objects;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
  * @author Carlos Correa
  */
-@Component(
-	configurationPid = "com.liferay.object.configuration.ObjectConfiguration",
-	service = AttachmentManager.class
-)
+@Component(service = AttachmentManager.class)
 public class AttachmentManagerImpl implements AttachmentManager {
 
 	@Override
@@ -157,10 +151,22 @@ public class AttachmentManagerImpl implements AttachmentManager {
 			return maximumFileSize;
 		}
 
-		return Math.min(
-			maximumFileSize,
-			_objectConfiguration.maximumFileSizeForGuestUsers() *
-				_FILE_LENGTH_MB);
+		try {
+			ObjectField objectField = _objectFieldLocalService.getObjectField(
+				objectFieldId);
+
+			ObjectConfiguration objectConfiguration =
+				_configurationProvider.getCompanyConfiguration(
+					ObjectConfiguration.class, objectField.getCompanyId());
+
+			return Math.min(
+				maximumFileSize,
+				objectConfiguration.maximumFileSizeForGuestUsers() *
+					_FILE_LENGTH_MB);
+		}
+		catch (PortalException portalException) {
+			throw new RuntimeException(portalException);
+		}
 	}
 
 	@Override
@@ -305,13 +311,6 @@ public class AttachmentManagerImpl implements AttachmentManager {
 		}
 	}
 
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_objectConfiguration = ConfigurableUtil.createConfigurable(
-			ObjectConfiguration.class, properties);
-	}
-
 	private long _getObjectFieldSettingMaximumFileSize(long objectFieldId) {
 		ObjectFieldSetting objectFieldSetting =
 			_objectFieldSettingLocalService.fetchObjectFieldSetting(
@@ -424,6 +423,9 @@ public class AttachmentManagerImpl implements AttachmentManager {
 	private static final long _FILE_LENGTH_MB = 1024 * 1024;
 
 	@Reference
+	private ConfigurationProvider _configurationProvider;
+
+	@Reference
 	private DLAppLocalService _dlAppLocalService;
 
 	@Reference
@@ -440,8 +442,6 @@ public class AttachmentManagerImpl implements AttachmentManager {
 
 	@Reference
 	private MimeTypes _mimeTypes;
-
-	private volatile ObjectConfiguration _objectConfiguration;
 
 	@Reference
 	private ObjectFieldLocalService _objectFieldLocalService;

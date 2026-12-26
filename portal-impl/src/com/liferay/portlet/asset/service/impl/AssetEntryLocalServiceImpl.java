@@ -63,7 +63,6 @@ import com.liferay.portlet.asset.model.impl.AssetEntryModelImpl;
 import com.liferay.portlet.asset.service.base.AssetEntryLocalServiceBaseImpl;
 import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
 import com.liferay.portlet.asset.util.DeletedAssetEntryThreadLocal;
-import com.liferay.portlet.asset.util.DeletedAssetObjectThreadLocal;
 import com.liferay.social.kernel.model.SocialActivityConstants;
 import com.liferay.social.kernel.service.SocialActivityCounterLocalService;
 
@@ -134,24 +133,17 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 		actionableDynamicQuery.setBaseLocalService(this);
 		actionableDynamicQuery.setClassLoader(getClassLoader());
 		actionableDynamicQuery.setModelClass(AssetEntry.class);
+
+		// Must do aop service call to go through service wrappers
+
 		actionableDynamicQuery.setPerformActionMethod(
-			(AssetEntry assetEntry) -> {
+			(AssetEntry assetEntry) -> assetEntryLocalService.deleteEntry(
+				assetEntry));
 
-				// Must do aop service call to go through service wrappers
-
-				try (SafeCloseable safeCloseable =
-						DeletedAssetObjectThreadLocal.
-							setAssetObjectWithSafeCloseable(
-								assetEntry.getClassNameId(),
-								assetEntry.getClassPK())) {
-
-					assetEntryLocalService.deleteEntry(assetEntry);
-				}
-			});
 		actionableDynamicQuery.setPrimaryKeyPropertyName("entryId");
 
-		try (SafeCloseable safeCloseable1 =
-				_removeFunction.setWithSafeCloseable(Function.identity())) {
+		try (SafeCloseable safeCloseable = _removeFunction.setWithSafeCloseable(
+				Function.identity())) {
 
 			actionableDynamicQuery.performActions();
 		}

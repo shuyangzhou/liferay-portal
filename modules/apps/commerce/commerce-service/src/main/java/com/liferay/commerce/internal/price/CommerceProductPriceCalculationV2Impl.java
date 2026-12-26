@@ -690,11 +690,9 @@ public class CommerceProductPriceCalculationV2Impl
 					commerceDiscountApplicationStrategyKey);
 
 		if (commerceDiscountApplicationStrategy == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"No commerce discount application strategy specified for " +
-						commerceDiscountApplicationStrategyKey);
-			}
+			throw new ConfigurationException(
+				"Unknown commerce discount application strategy " +
+					commerceDiscountApplicationStrategyKey);
 		}
 
 		return commerceDiscountApplicationStrategy;

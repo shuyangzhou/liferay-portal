@@ -43,13 +43,17 @@ public class SiteNavigationMenuItemStagedModelRepository
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
 			siteNavigationMenuItem);
 
+		String externalReferenceCode = null;
+
 		if (portletDataContext.isDataStrategyMirror()) {
+			externalReferenceCode =
+				siteNavigationMenuItem.getExternalReferenceCode();
+
 			serviceContext.setUuid(siteNavigationMenuItem.getUuid());
 		}
 
 		return _siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
-			siteNavigationMenuItem.getExternalReferenceCode(), userId,
-			siteNavigationMenuItem.getGroupId(),
+			externalReferenceCode, userId, siteNavigationMenuItem.getGroupId(),
 			siteNavigationMenuItem.getSiteNavigationMenuId(),
 			siteNavigationMenuItem.getParentSiteNavigationMenuItemId(),
 			siteNavigationMenuItem.getType(), siteNavigationMenuItem.getOrder(),
