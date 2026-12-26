@@ -8,7 +8,9 @@
 <%@ include file="/info/item/renderer/cp_definition_link/init.jsp" %>
 
 <div class="autofit-col autofit-col-expand">
-	<aui:a href="<%= cpDefinition.getURL(LanguageUtil.getLanguageId(locale)) %>">
-		<%= HtmlUtil.escape(cpDefinition.getName()) %>
-	</aui:a>
+	<clay:link
+		href="<%= friendlyURL %>"
+		label="<%= cpDefinition.getName() %>"
+		translated="<%= false %>"
+	/>
 </div>

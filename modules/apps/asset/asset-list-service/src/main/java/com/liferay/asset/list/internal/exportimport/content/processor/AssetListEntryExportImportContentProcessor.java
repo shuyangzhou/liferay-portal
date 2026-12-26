@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -382,10 +383,19 @@ public class AssetListEntryExportImportContentProcessor
 
 		Element rootElement = portletDataContext.getExportDataRootElement();
 
-		Element groupIdMappingsElement = rootElement.addElement(
+		Element groupIdMappingsElement = rootElement.element(
 			"group-id-mappings");
 
+		if (groupIdMappingsElement == null) {
+			groupIdMappingsElement = rootElement.addElement(
+				"group-id-mappings");
+		}
+
 		for (long groupId : groupIds) {
+			if (_hasGroupIdMapping(groupId, groupIdMappingsElement)) {
+				continue;
+			}
+
 			Group group = _groupLocalService.fetchGroup(groupId);
 
 			if (group == null) {
@@ -399,6 +409,10 @@ public class AssetListEntryExportImportContentProcessor
 
 			if (group.isStagedRemotely()) {
 				liveGroupId = group.getRemoteLiveGroupId();
+			}
+
+			if (liveGroupId == GroupConstants.DEFAULT_LIVE_GROUP_ID) {
+				liveGroupId = groupId;
 			}
 
 			groupIdMappingElement.addAttribute(
@@ -481,6 +495,22 @@ public class AssetListEntryExportImportContentProcessor
 		}
 
 		return classTypeId;
+	}
+
+	private boolean _hasGroupIdMapping(
+		long groupId, Element groupIdMappingsElement) {
+
+		for (Element groupIdMappingElement :
+				groupIdMappingsElement.elements("group-id-mapping")) {
+
+			if (groupId == GetterUtil.getLong(
+					groupIdMappingElement.attributeValue("group-id"))) {
+
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private JSONArray _toFiltersJSONArray(String filtersJSON) {

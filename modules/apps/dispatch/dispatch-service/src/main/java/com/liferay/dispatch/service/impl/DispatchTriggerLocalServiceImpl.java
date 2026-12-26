@@ -268,11 +268,10 @@ public class DispatchTriggerLocalServiceImpl
 		}
 		else {
 			dispatchTrigger.setEndDate(
-				_getUTCDate(
-					_portal.getDate(
-						endDateMonth, endDateDay, endDateYear, endDateHour,
-						endDateMinute, DispatchTriggerEndDateException.class),
-					timeZoneId));
+				_portal.getDate(
+					endDateMonth, endDateDay, endDateYear, endDateHour,
+					endDateMinute, TimeZone.getTimeZone(timeZoneId),
+					DispatchTriggerEndDateException.class));
 		}
 
 		DispatchTaskClusterMode oldDispatchTaskClusterMode =
@@ -283,11 +282,10 @@ public class DispatchTriggerLocalServiceImpl
 			dispatchTaskClusterMode.getMode());
 		dispatchTrigger.setOverlapAllowed(overlapAllowed);
 		dispatchTrigger.setStartDate(
-			_getUTCDate(
-				_portal.getDate(
-					startDateMonth, startDateDay, startDateYear, startDateHour,
-					startDateMinute, DispatchTriggerStartDateException.class),
-				timeZoneId));
+			_portal.getDate(
+				startDateMonth, startDateDay, startDateYear, startDateHour,
+				startDateMinute, TimeZone.getTimeZone(timeZoneId),
+				DispatchTriggerStartDateException.class));
 		dispatchTrigger.setTimeZoneId(timeZoneId);
 
 		dispatchTrigger = dispatchTriggerPersistence.update(dispatchTrigger);
@@ -324,12 +322,6 @@ public class DispatchTriggerLocalServiceImpl
 		dispatchTrigger.setName(name);
 
 		return dispatchTriggerPersistence.update(dispatchTrigger);
-	}
-
-	private Date _getUTCDate(Date date, String timeZoneId) {
-		TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
-
-		return new Date(date.getTime() - timeZone.getOffset(date.getTime()));
 	}
 
 	private void _validate(

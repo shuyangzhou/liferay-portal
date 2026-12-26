@@ -335,7 +335,7 @@ public class FragmentEntryLinkDisplayContext {
 
 		_orderByCol = SearchOrderByUtil.getOrderByCol(
 			_renderRequest, FragmentPortletKeys.FRAGMENT,
-			"fragment-entry-link-order-by-col", "name");
+			"fragment-entry-link-order-by-col", "last-propagation");
 
 		return _orderByCol;
 	}

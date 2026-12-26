@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.List;
-
 /**
  * @author Cristina González
  */
@@ -47,91 +45,41 @@ public class ContentDashboardAdminSharingDisplayContext {
 	}
 
 	public boolean isSharingButtonVisible() throws PortalException {
-		ContentDashboardItemFactory<?> contentDashboardItemFactory =
-			_contentDashboardItemFactoryRegistry.getContentDashboardItemFactory(
-				_getClassName());
-
-		if (contentDashboardItemFactory == null) {
-			return false;
-		}
-
-		ContentDashboardItem<?> contentDashboardItem = _toContentDashboardItem(
-			contentDashboardItemFactory, getClassPK());
-
-		if (contentDashboardItem == null) {
-			return false;
-		}
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			_getSharingContentDashboardItemAction(contentDashboardItem);
-
-		if (contentDashboardItemAction.getURL() != null) {
-			return true;
-		}
-
-		return false;
+		return _hasContentDashboardItemAction(
+			ContentDashboardItemAction.Type.SHARING_BUTTON);
 	}
 
 	public boolean isSharingCollaboratorsVisible() throws PortalException {
-		ContentDashboardItemFactory<?> contentDashboardItemFactory =
-			_contentDashboardItemFactoryRegistry.getContentDashboardItemFactory(
-				_getClassName());
-
-		if (contentDashboardItemFactory == null) {
-			return false;
-		}
-
-		ContentDashboardItem<?> contentDashboardItem = _toContentDashboardItem(
-			contentDashboardItemFactory, getClassPK());
-
-		if (contentDashboardItem == null) {
-			return false;
-		}
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			_getSharingCollaboratorsContentDashboardItemAction(
-				contentDashboardItem);
-
-		if (contentDashboardItemAction.getURL() != null) {
-			return true;
-		}
-
-		return false;
+		return _hasContentDashboardItemAction(
+			ContentDashboardItemAction.Type.SHARING_COLLABORATORS);
 	}
 
 	private String _getClassName() {
 		return ParamUtil.getString(_httpServletRequest, "className");
 	}
 
-	private ContentDashboardItemAction
-		_getSharingCollaboratorsContentDashboardItemAction(
-			ContentDashboardItem<?> contentDashboardItem) {
+	private boolean _hasContentDashboardItemAction(
+			ContentDashboardItemAction.Type type)
+		throws PortalException {
 
-		List<ContentDashboardItemAction> contentDashboardItemActions =
-			contentDashboardItem.getContentDashboardItemActions(
-				_httpServletRequest,
-				ContentDashboardItemAction.Type.SHARING_COLLABORATORS);
+		ContentDashboardItemFactory<?> contentDashboardItemFactory =
+			_contentDashboardItemFactoryRegistry.getContentDashboardItemFactory(
+				_getClassName());
 
-		if (ListUtil.isNotEmpty(contentDashboardItemActions)) {
-			return contentDashboardItemActions.get(0);
+		if (contentDashboardItemFactory == null) {
+			return false;
 		}
 
-		return null;
-	}
+		ContentDashboardItem<?> contentDashboardItem = _toContentDashboardItem(
+			contentDashboardItemFactory, getClassPK());
 
-	private ContentDashboardItemAction _getSharingContentDashboardItemAction(
-		ContentDashboardItem<?> contentDashboardItem) {
-
-		List<ContentDashboardItemAction> contentDashboardItemActions =
-			contentDashboardItem.getContentDashboardItemActions(
-				_httpServletRequest,
-				ContentDashboardItemAction.Type.SHARING_BUTTON);
-
-		if (ListUtil.isNotEmpty(contentDashboardItemActions)) {
-			return contentDashboardItemActions.get(0);
+		if (contentDashboardItem == null) {
+			return false;
 		}
 
-		return null;
+		return ListUtil.isNotEmpty(
+			contentDashboardItem.getContentDashboardItemActions(
+				_httpServletRequest, type));
 	}
 
 	private ContentDashboardItem<?> _toContentDashboardItem(

@@ -39,6 +39,19 @@ public class TalendProcessCallableTest {
 		Assert.assertEquals(exitCode, talendProcessOutput.getExitCode());
 		Assert.assertEquals(stdErr, talendProcessOutput.getStdErr());
 		Assert.assertEquals(stdOut, talendProcessOutput.getStdOut());
+
+		_testCallWithoutLastLineBreak();
+	}
+
+	public static class TestPrintTalendJob {
+
+		public int runJobInTOS(String[] args) {
+			System.err.println(args[0]);
+			System.out.print(args[1]);
+
+			return 0;
+		}
+
 	}
 
 	public static class TestTalendJob {
@@ -50,6 +63,19 @@ public class TalendProcessCallableTest {
 			return GetterUtil.getInteger(args[0]);
 		}
 
+	}
+
+	private void _testCallWithoutLastLineBreak() throws Exception {
+		String stdErr = "line" + "\nline".repeat(39);
+		String stdOut = "first\n\u00e9\u4e2d";
+
+		TalendProcessCallable talendProcessCallable = new TalendProcessCallable(
+			new String[] {stdErr, stdOut}, TestPrintTalendJob.class.getName());
+
+		TalendProcessOutput talendProcessOutput = talendProcessCallable.call();
+
+		Assert.assertEquals(stdErr, talendProcessOutput.getStdErr());
+		Assert.assertEquals(stdOut, talendProcessOutput.getStdOut());
 	}
 
 }

@@ -34,7 +34,7 @@ public class SharepointObject {
 		_size = size;
 		_url = url;
 
-		_extension = _getExtension(path);
+		_extension = _getExtension(_getName(path));
 		_folderPath = _getFolderPath(path);
 		_name = _getName(path);
 	}
@@ -150,14 +150,14 @@ public class SharepointObject {
 
 	}
 
-	private String _getExtension(String path) {
-		int index = path.lastIndexOf(StringPool.PERIOD);
+	private String _getExtension(String name) {
+		int index = name.lastIndexOf(StringPool.PERIOD);
 
 		if (index == -1) {
 			return StringPool.BLANK;
 		}
 
-		return path.substring(index + 1);
+		return name.substring(index + 1);
 	}
 
 	private String _getFolderPath(String path) {

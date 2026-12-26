@@ -36,7 +36,6 @@ import java.lang.management.ManagementFactory;
 import java.net.URL;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Dictionary;
@@ -308,16 +307,6 @@ public class ServletContextHelperRegistrationImpl
 		}
 	}
 
-	private boolean _contains(String[] array, String classResource) {
-		int index = Arrays.binarySearch(array, classResource);
-
-		if (index >= -1) {
-			return false;
-		}
-
-		return classResource.startsWith(array[-index - 2]);
-	}
-
 	private ServiceRegistration<?> _createDefaultServlet() {
 		String prefix = "/META-INF/resources";
 
@@ -449,6 +438,16 @@ public class ServletContextHelperRegistrationImpl
 		return '/' + _bundle.getSymbolicName();
 	}
 
+	private boolean _hasPrefix(String classResource, String[] prefixes) {
+		for (String prefix : prefixes) {
+			if (classResource.startsWith(prefix)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private boolean _isRTLRequired(Map<String, String> contextParameters) {
 		String rtlRequired = contextParameters.get("rtl.required");
 
@@ -528,8 +527,14 @@ public class ServletContextHelperRegistrationImpl
 		while (iterator.hasNext()) {
 			String classResource = iterator.next();
 
-			if (_contains(_WHITELIST, classResource) ||
-				!_contains(_BLACKLIST, classResource)) {
+			if (_hasPrefix(
+					classResource,
+					PropsValues.
+						MODULE_FRAMEWORK_WEB_SERVLET_ANNOTATION_SCANNING_WHITELIST) ||
+				!_hasPrefix(
+					classResource,
+					PropsValues.
+						MODULE_FRAMEWORK_WEB_SERVLET_ANNOTATION_SCANNING_BLACKLIST)) {
 
 				continue;
 			}
@@ -590,40 +595,14 @@ public class ServletContextHelperRegistrationImpl
 			ServletContext.class, servletContext, properties);
 	}
 
-	private static final String[] _BLACKLIST;
-
 	private static final String _JSP_SERVLET_INIT_PARAM_PREFIX =
 		"jsp.servlet.init.param.";
 
 	private static final String _SERVLET_INIT_PARAM_PREFIX =
 		HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_INIT_PARAM_PREFIX;
 
-	private static final String[] _WHITELIST;
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		ServletContextHelperRegistrationImpl.class);
-
-	static {
-		String[] blacklist =
-			PropsValues.
-				MODULE_FRAMEWORK_WEB_SERVLET_ANNOTATION_SCANNING_BLACKLIST;
-
-		blacklist = Arrays.copyOf(blacklist, blacklist.length);
-
-		Arrays.sort(blacklist);
-
-		_BLACKLIST = blacklist;
-
-		String[] whitelist =
-			PropsValues.
-				MODULE_FRAMEWORK_WEB_SERVLET_ANNOTATION_SCANNING_WHITELIST;
-
-		whitelist = Arrays.copyOf(whitelist, whitelist.length);
-
-		Arrays.sort(whitelist);
-
-		_WHITELIST = whitelist;
-	}
 
 	private final Set<Class<?>> _annotatedClasses;
 	private final Bundle _bundle;

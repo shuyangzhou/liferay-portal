@@ -25,13 +25,12 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceShipment;
 import com.liferay.commerce.order.CommerceOrderHttpHelper;
+import com.liferay.commerce.order.CommerceOrderValidator;
 import com.liferay.commerce.order.CommerceOrderValidatorResult;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderAttachmentService;
-import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
@@ -1126,19 +1125,10 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 			CommerceOrder commerceOrder, Locale locale)
 		throws PortalException {
 
-		VersionCommerceOrderValidatorImpl versionCommerceOrderValidatorImpl =
-			new VersionCommerceOrderValidatorImpl();
-
-		versionCommerceOrderValidatorImpl.setCommerceOrderItemLocalService(
-			_commerceOrderItemLocalService);
-		versionCommerceOrderValidatorImpl.setCPInstanceLocalService(
-			_cpInstanceLocalService);
-
 		for (CommerceOrderItem commerceOrderItem :
 				commerceOrder.getCommerceOrderItems()) {
 
-			versionCommerceOrderValidatorImpl.validate(
-				locale, commerceOrderItem);
+			_commerceOrderValidator.validate(locale, commerceOrderItem);
 		}
 	}
 
@@ -1173,9 +1163,6 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 	private CommerceOrderAttachmentService _commerceOrderAttachmentService;
 
 	@Reference
-	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
-
-	@Reference
 	private CommerceOrderItemService _commerceOrderItemService;
 
 	@Reference
@@ -1190,14 +1177,16 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 	@Reference
 	private CommerceOrderService _commerceOrderService;
 
+	@Reference(
+		target = "(commerce.order.validator.key=" + VersionCommerceOrderValidatorImpl.KEY + ")"
+	)
+	private CommerceOrderValidator _commerceOrderValidator;
+
 	@Reference
 	private CommerceShipmentLocalService _commerceShipmentLocalService;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private CPInstanceLocalService _cpInstanceLocalService;
 
 	@Reference
 	private Language _language;

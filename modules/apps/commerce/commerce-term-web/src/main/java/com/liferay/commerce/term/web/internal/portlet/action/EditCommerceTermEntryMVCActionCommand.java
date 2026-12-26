@@ -6,6 +6,8 @@
 package com.liferay.commerce.term.web.internal.portlet.action;
 
 import com.liferay.commerce.term.constants.CommerceTermEntryPortletKeys;
+import com.liferay.commerce.term.exception.CommerceTermEntryDisplayDateException;
+import com.liferay.commerce.term.exception.CommerceTermEntryExpirationDateException;
 import com.liferay.commerce.term.exception.CommerceTermEntryNameException;
 import com.liferay.commerce.term.exception.CommerceTermEntryPriorityException;
 import com.liferay.commerce.term.exception.CommerceTermEntryTypeException;
@@ -136,7 +138,9 @@ public class EditCommerceTermEntryMVCActionCommand
 			}
 		}
 		catch (Throwable throwable) {
-			if (throwable instanceof CommerceTermEntryNameException ||
+			if (throwable instanceof CommerceTermEntryDisplayDateException ||
+				throwable instanceof CommerceTermEntryExpirationDateException ||
+				throwable instanceof CommerceTermEntryNameException ||
 				throwable instanceof CommerceTermEntryPriorityException ||
 				throwable instanceof CommerceTermEntryTypeException ||
 				throwable instanceof NoSuchTermEntryException) {

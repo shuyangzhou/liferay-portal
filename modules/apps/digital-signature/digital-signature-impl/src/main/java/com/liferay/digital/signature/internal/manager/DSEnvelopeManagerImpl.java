@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -182,14 +183,14 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 			pagination.getStartPosition(), "&include=",
 			includeDocuments ? "custom_fields,documents,recipients" :
 				"custom_fields,recipients",
-			"&order=", GetterUtil.get(order, ""));
+			"&order=", URLCodec.encodeURL(GetterUtil.get(order, "")));
 
 		if (!Validator.isBlank(keywords)) {
-			location += "&search_text=" + keywords;
+			location += "&search_text=" + URLCodec.encodeURL(keywords);
 		}
 
 		if (!Validator.isBlank(status)) {
-			location += "&status=" + status;
+			location += "&status=" + URLCodec.encodeURL(status);
 		}
 
 		JSONObject jsonObject = _dsHttp.get(companyId, groupId, location);

@@ -31,7 +31,9 @@ import java.sql.ResultSet;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author Matyas Wollner
@@ -64,7 +66,8 @@ public class CPConfigurationUpgradeProcess extends UpgradeProcess {
 						"and Group_.classNameId = ? left join ",
 						"CPConfigurationList on Group_.groupId = ",
 						"CPConfigurationList.groupId and ",
-						"CPConfigurationList.master = ?"));
+						"CPConfigurationList.master = ? order by ",
+						"CommerceCatalog.ctCollectionId"));
 			PreparedStatement configurationEntryPreparedStatement =
 				connection.prepareStatement(
 					StringBundler.concat(
@@ -114,8 +117,15 @@ public class CPConfigurationUpgradeProcess extends UpgradeProcess {
 				CPDefinition.class);
 
 			Map<Long, Boolean> ctCollectionIdsMap = new HashMap<>();
+			Set<Long> groupIds = new HashSet<>();
 
 			while (configurationListResultSet.next()) {
+				if (!groupIds.add(
+						configurationListResultSet.getLong("groupId"))) {
+
+					continue;
+				}
+
 				_upgradeConfigurationList(
 					classNameId, configurationEntryPreparedStatement,
 					configurationListResultSet, ctCollectionIdsMap);

@@ -293,21 +293,37 @@ public class CommerceChannelAccountEntryRelLocalServiceImpl
 			commerceChannelAccountEntryRelPersistence.findByPrimaryKey(
 				commerceChannelAccountEntryRelId);
 
-		CommerceChannelAccountEntryRel oldCommerceChannelAccountEntryRel =
-			commerceChannelAccountEntryRelPersistence.fetchByA_C_C_C_T(
-				commerceChannelAccountEntryRel.getAccountEntryId(),
-				commerceChannelAccountEntryRel.getClassNameId(), classPK,
-				commerceChannelId, commerceChannelAccountEntryRel.getType());
+		int type = commerceChannelAccountEntryRel.getType();
 
-		if (oldCommerceChannelAccountEntryRel != null) {
-			long oldCommerceChannelAccountEntryRelId =
-				oldCommerceChannelAccountEntryRel.
-					getCommerceChannelAccountEntryRelId();
+		if (type == CommerceChannelAccountEntryRelConstants.TYPE_USER) {
+			CommerceChannelAccountEntryRel oldCommerceChannelAccountEntryRel =
+				commerceChannelAccountEntryRelPersistence.fetchByA_C_C_C_T(
+					commerceChannelAccountEntryRel.getAccountEntryId(),
+					commerceChannelAccountEntryRel.getClassNameId(), classPK,
+					commerceChannelId, type);
 
-			if (oldCommerceChannelAccountEntryRelId !=
-					commerceChannelAccountEntryRel.
-						getCommerceChannelAccountEntryRelId()) {
+			if (oldCommerceChannelAccountEntryRel != null) {
+				long oldCommerceChannelAccountEntryRelId =
+					oldCommerceChannelAccountEntryRel.
+						getCommerceChannelAccountEntryRelId();
 
+				if (oldCommerceChannelAccountEntryRelId !=
+						commerceChannelAccountEntryRel.
+							getCommerceChannelAccountEntryRelId()) {
+
+					throw new DuplicateCommerceChannelAccountEntryRelException();
+				}
+			}
+		}
+		else if (commerceChannelId !=
+					commerceChannelAccountEntryRel.getCommerceChannelId()) {
+
+			int commerceChannelAccountEntryRelsCount =
+				commerceChannelAccountEntryRelPersistence.countByA_C_T(
+					commerceChannelAccountEntryRel.getAccountEntryId(),
+					commerceChannelId, type);
+
+			if (commerceChannelAccountEntryRelsCount > 0) {
 				throw new DuplicateCommerceChannelAccountEntryRelException();
 			}
 		}

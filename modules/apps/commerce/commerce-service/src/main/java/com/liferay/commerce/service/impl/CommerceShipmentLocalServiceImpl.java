@@ -236,6 +236,12 @@ public class CommerceShipmentLocalServiceImpl
 
 		commerceShipment = commerceShipmentPersistence.remove(commerceShipment);
 
+		// Commerce addresses
+
+		_commerceAddressLocalService.deleteCommerceAddresses(
+			CommerceShipment.class.getName(),
+			commerceShipment.getCommerceShipmentId());
+
 		// Resources
 
 		_resourceLocalService.deleteResource(

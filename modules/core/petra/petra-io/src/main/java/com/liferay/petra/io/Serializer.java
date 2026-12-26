@@ -440,6 +440,8 @@ public class Serializer {
 
 			_headBufferNode = _headBufferNode._next;
 
+			_count--;
+
 			// Help GC
 
 			bufferNode._next = null;
@@ -496,6 +498,8 @@ public class Serializer {
 				// Dereference
 
 				previousBufferNode._next = null;
+
+				_count--;
 
 				// Help GC
 

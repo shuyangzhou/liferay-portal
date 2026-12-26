@@ -42,7 +42,8 @@ public class CommerceOrderAttachmentUpgradeProcess extends UpgradeProcess {
 						"DLFileEntry.classPK, CommerceOrder.groupId from ",
 						"DLFileEntry inner join CommerceOrder on ",
 						"CommerceOrder.commerceOrderId = DLFileEntry.classPK ",
-						"where DLFileEntry.classNameId = ? and not exists ",
+						"where DLFileEntry.classNameId = ? and ",
+						"DLFileEntry.ctCollectionId = 0 and not exists ",
 						"(select 1 from CommerceOrderAttachment where ",
 						"CommerceOrderAttachment.fileEntryId = ",
 						"DLFileEntry.fileEntryId)"));

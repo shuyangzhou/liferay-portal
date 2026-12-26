@@ -57,11 +57,16 @@ public class AssetTagsCompilerFriendlyURLMapper extends BaseFriendlyURLMapper {
 			addParameter(parameterMap, "p_p_state", WindowState.NORMAL);
 			addParameter(parameterMap, "p_p_mode", PortletMode.VIEW);
 
-			int x = friendlyURLPath.indexOf(CharPool.SLASH, 1);
-			int y = friendlyURLPath.length();
+			int index = friendlyURLPath.indexOf(CharPool.SLASH, 1);
+
+			if (index == -1) {
+				addParameter(parameterMap, "tags", StringPool.BLANK);
+
+				return;
+			}
 
 			String[] entries = StringUtil.split(
-				friendlyURLPath.substring(x + 1, y), CharPool.SLASH);
+				friendlyURLPath.substring(index + 1), CharPool.SLASH);
 
 			if (entries.length > 0) {
 				addParameter(parameterMap, "tags", entries);

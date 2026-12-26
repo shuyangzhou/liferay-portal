@@ -38,12 +38,18 @@ public class UnsyncBufferedWriter extends Writer {
 			return;
 		}
 
-		flush();
-
-		_writer.close();
-
-		_writer = null;
-		_buffer = null;
+		try {
+			flush();
+		}
+		finally {
+			try {
+				_writer.close();
+			}
+			finally {
+				_buffer = null;
+				_writer = null;
+			}
+		}
 	}
 
 	@Override

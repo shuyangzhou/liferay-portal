@@ -5,6 +5,7 @@
 
 package com.liferay.petra.io.unsync;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
@@ -18,6 +19,7 @@ import java.lang.reflect.Field;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -174,6 +176,8 @@ public class UnsyncBufferedWriterTest extends BaseWriterTestCase {
 		}
 
 		unsyncBufferedWriter.close();
+
+		_testCloseWithFailedWrite();
 	}
 
 	@Test
@@ -364,6 +368,42 @@ public class UnsyncBufferedWriterTest extends BaseWriterTestCase {
 	@Override
 	protected Writer getWriter() {
 		return new UnsyncBufferedWriter(new StringWriter());
+	}
+
+	private void _testCloseWithFailedWrite() throws Exception {
+		AtomicBoolean closed = new AtomicBoolean();
+		IOException ioException1 = new IOException();
+
+		UnsyncBufferedWriter unsyncBufferedWriter = new UnsyncBufferedWriter(
+			new StringWriter() {
+
+				@Override
+				public void close() {
+					closed.set(true);
+				}
+
+				@Override
+				public void write(char[] chars, int offset, int length) {
+					ReflectionUtil.throwException(ioException1);
+				}
+
+			},
+			10);
+
+		unsyncBufferedWriter.write('a');
+
+		try {
+			unsyncBufferedWriter.close();
+
+			Assert.fail();
+		}
+		catch (IOException ioException2) {
+			Assert.assertSame(ioException1, ioException2);
+		}
+
+		Assert.assertTrue(closed.get());
+		Assert.assertNull(_bufferField.get(unsyncBufferedWriter));
+		Assert.assertNull(_writerField.get(unsyncBufferedWriter));
 	}
 
 	private static final Field _bufferField = ReflectionTestUtil.getField(

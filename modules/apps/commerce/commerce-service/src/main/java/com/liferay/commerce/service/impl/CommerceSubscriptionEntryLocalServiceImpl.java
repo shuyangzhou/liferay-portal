@@ -492,7 +492,7 @@ public class CommerceSubscriptionEntryLocalServiceImpl
 
 		_validateSubscriptionStatus(
 			subscriptionStatus,
-			commerceSubscriptionEntry.getSubscriptionStatus());
+			commerceSubscriptionEntry.getDeliverySubscriptionStatus());
 
 		commerceSubscriptionEntry.setDeliverySubscriptionStatus(
 			subscriptionStatus);

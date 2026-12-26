@@ -439,6 +439,13 @@ public class StreamUtilTest {
 			Assert.assertArrayEquals(
 				Arrays.copyOf(bytes, 512),
 				Files.readAllBytes(outputFile.toPath()));
+
+			StreamUtil.transfer(
+				new FileInputStream(inputFile),
+				new FileOutputStream(outputFile), 2048L);
+
+			Assert.assertArrayEquals(
+				bytes, Files.readAllBytes(outputFile.toPath()));
 		}
 		finally {
 			inputFile.delete();
