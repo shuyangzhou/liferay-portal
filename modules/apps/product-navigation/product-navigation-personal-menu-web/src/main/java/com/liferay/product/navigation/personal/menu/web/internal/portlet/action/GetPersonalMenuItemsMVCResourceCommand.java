@@ -49,6 +49,7 @@ import java.util.TreeSet;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -76,6 +77,11 @@ public class GetPersonalMenuItemsMVCResourceCommand
 			Collections.reverseOrder(
 				new PropertyServiceReferenceComparator<>(
 					"product.navigation.personal.menu.entry.order")));
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerMap.close();
 	}
 
 	@Override

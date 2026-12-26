@@ -157,8 +157,7 @@ public class PayPalCommercePaymentIntegration
 			_log.error(ioException);
 
 			commercePaymentEntry.setErrorMessages(
-				_getErrorMessages(
-					new JSONObject(ioException), StringPool.BLANK));
+				_getErrorMessages(ioException, StringPool.BLANK));
 		}
 
 		return commercePaymentEntry;

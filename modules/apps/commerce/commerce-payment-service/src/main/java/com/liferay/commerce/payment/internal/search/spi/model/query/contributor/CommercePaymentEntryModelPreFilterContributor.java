@@ -125,13 +125,13 @@ public class CommercePaymentEntryModelPreFilterContributor
 
 		for (String paymentMethodName : paymentMethodNames) {
 			paymentMethodNamesBooleanFilter.add(
-				new TermFilter(
-					"paymentMethodName", String.valueOf(paymentMethodName)),
+				new TermFilter("paymentIntegrationKey", paymentMethodName),
 				BooleanClauseOccur.SHOULD);
 		}
 
 		paymentMethodNamesBooleanFilter.add(
-			new MissingFilter("paymentMethodName"), BooleanClauseOccur.SHOULD);
+			new MissingFilter("paymentIntegrationKey"),
+			BooleanClauseOccur.SHOULD);
 
 		booleanFilter.add(
 			paymentMethodNamesBooleanFilter, BooleanClauseOccur.MUST);
