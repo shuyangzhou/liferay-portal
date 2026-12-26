@@ -49,7 +49,7 @@ public class CheckIntervalConfigurationUpgradeProcess extends UpgradeProcess {
 
 		Dictionary<String, Object> properties = configuration.getProperties();
 
-		if (properties == null) {
+		if ((properties == null) || (properties.get("checkInterval") == null)) {
 			return;
 		}
 

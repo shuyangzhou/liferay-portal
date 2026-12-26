@@ -9,6 +9,7 @@ import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
 import com.liferay.portal.kernel.portlet.DefaultConfigurationAction;
@@ -44,16 +45,23 @@ public class DDMFormConfigurationAction extends DefaultConfigurationAction {
 			ActionResponse actionResponse)
 		throws Exception {
 
+		String ddmStructureExternalReferenceCode = StringPool.BLANK;
+
 		DDMFormInstance ddmFormInstance =
-			_ddmFormInstanceLocalService.getDDMFormInstance(
+			_ddmFormInstanceLocalService.fetchDDMFormInstance(
 				GetterUtil.getLong(
 					getParameter(actionRequest, "formInstanceId")));
 
-		DDMStructure ddmStructure = ddmFormInstance.getStructure();
+		if (ddmFormInstance != null) {
+			DDMStructure ddmStructure = ddmFormInstance.getStructure();
+
+			ddmStructureExternalReferenceCode =
+				ddmStructure.getExternalReferenceCode();
+		}
 
 		setPreference(
 			actionRequest, "ddmStructureExternalReferenceCode",
-			ddmStructure.getExternalReferenceCode());
+			ddmStructureExternalReferenceCode);
 
 		Group group = _groupLocalService.getGroup(
 			GetterUtil.getLong(getParameter(actionRequest, "groupId")));

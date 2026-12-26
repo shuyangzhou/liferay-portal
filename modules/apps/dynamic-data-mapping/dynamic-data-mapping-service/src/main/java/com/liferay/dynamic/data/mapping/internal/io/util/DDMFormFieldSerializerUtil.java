@@ -333,7 +333,8 @@ public class DDMFormFieldSerializerUtil {
 			return null;
 		}
 
-		LocalizedValue localizedValue = new LocalizedValue();
+		LocalizedValue localizedValue = new LocalizedValue(
+			rawLocalizedValue.getDefaultLocale());
 
 		Map<Locale, String> predefinedValuesMap = rawLocalizedValue.getValues();
 

@@ -165,15 +165,15 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 			DesignLibraryUtil.getConnectedDesignLibraryGroupIds(
 				layoutSet.getGroupId());
 		String portalURL = _portal.getPortalURL(layoutSet, themeDisplay);
-		Set<String> processedArticleIds = new HashSet<>();
+		Set<Long> processedResourcePrimKeys = new HashSet<>();
 		Set<Locale> siteAvailableLocales = _language.getAvailableLocales(
 			themeDisplay.getScopeGroupId());
 
 		actionableDynamicQuery.setPerformActionMethod(
 			(JournalArticle journalArticle) -> _visitArticle(
 				designLibraryGroupIds, element, true, journalArticle, null,
-				layoutSet, portalURL, processedArticleIds, siteAvailableLocales,
-				themeDisplay));
+				layoutSet, portalURL, processedResourcePrimKeys,
+				siteAvailableLocales, themeDisplay));
 
 		actionableDynamicQuery.performActions();
 	}
@@ -355,11 +355,12 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 	private void _visitArticle(
 			long[] designLibraryGroupIds, Element element, boolean headCheck,
 			JournalArticle journalArticle, Layout layout, LayoutSet layoutSet,
-			String portalURL, Set<String> processedArticleIds,
+			String portalURL, Set<Long> processedResourcePrimKeys,
 			Set<Locale> siteAvailableLocales, ThemeDisplay themeDisplay)
 		throws PortalException {
 
-		if (processedArticleIds.contains(journalArticle.getArticleId()) ||
+		if (processedResourcePrimKeys.contains(
+				journalArticle.getResourcePrimKey()) ||
 			(journalArticle.getStatus() != WorkflowConstants.STATUS_APPROVED) ||
 			(headCheck && !JournalUtil.isHead(journalArticle))) {
 
@@ -435,7 +436,7 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 				canonicalURL, alternateURLs, journalArticleLayout.getGroupId());
 		}
 
-		processedArticleIds.add(journalArticle.getArticleId());
+		processedResourcePrimKeys.add(journalArticle.getResourcePrimKey());
 	}
 
 	private void _visitArticles(
@@ -451,15 +452,15 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 			DesignLibraryUtil.getConnectedDesignLibraryGroupIds(
 				layoutSet.getGroupId());
 		String portalURL = _portal.getPortalURL(layoutSet, themeDisplay);
-		Set<String> processedArticleIds = new HashSet<>();
+		Set<Long> processedResourcePrimKeys = new HashSet<>();
 		Set<Locale> siteAvailableLocales = _language.getAvailableLocales(
 			themeDisplay.getScopeGroupId());
 
 		for (JournalArticle journalArticle : journalArticles) {
 			_visitArticle(
 				designLibraryGroupIds, element, false, journalArticle, layout,
-				layoutSet, portalURL, processedArticleIds, siteAvailableLocales,
-				themeDisplay);
+				layoutSet, portalURL, processedResourcePrimKeys,
+				siteAvailableLocales, themeDisplay);
 		}
 	}
 
@@ -480,15 +481,15 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 			DesignLibraryUtil.getConnectedDesignLibraryGroupIds(
 				layoutSet.getGroupId());
 		String portalURL = _portal.getPortalURL(layoutSet, themeDisplay);
-		Set<String> processedArticleIds = new HashSet<>();
+		Set<Long> processedResourcePrimKeys = new HashSet<>();
 		Set<Locale> siteAvailableLocales = _language.getAvailableLocales(
 			themeDisplay.getScopeGroupId());
 
 		actionableDynamicQuery.setPerformActionMethod(
 			(JournalArticle journalArticle) -> _visitArticle(
 				designLibraryGroupIds, element, true, journalArticle, null,
-				layoutSet, portalURL, processedArticleIds, siteAvailableLocales,
-				themeDisplay));
+				layoutSet, portalURL, processedResourcePrimKeys,
+				siteAvailableLocales, themeDisplay));
 
 		actionableDynamicQuery.performActions();
 	}

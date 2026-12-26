@@ -169,6 +169,13 @@ public class JournalArticleCTCollectionHistoryProvider
 						))
 				));
 
+			if (modelClassPKs.isEmpty()) {
+				searchContext.setAttribute(
+					"modelClassPK", new Long[] {classPK});
+
+				return;
+			}
+
 			searchContext.setAttribute(
 				"modelClassPK", modelClassPKs.toArray(new Long[0]));
 		};

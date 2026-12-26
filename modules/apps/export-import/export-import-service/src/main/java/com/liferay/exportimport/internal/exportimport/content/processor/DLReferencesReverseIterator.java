@@ -48,8 +48,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang.StringUtils;
-
 /**
  * @author Carlos Correa
  */
@@ -268,9 +266,7 @@ public class DLReferencesReverseIterator
 					map.put(
 						"friendlyURL",
 						new String[] {
-							StringUtils.substringBefore(
-								HttpComponentsUtil.decodeURL(pathArray[4]),
-								StringPool.POUND)
+							HttpComponentsUtil.decodeURL(pathArray[4])
 						});
 				}
 
@@ -287,9 +283,7 @@ public class DLReferencesReverseIterator
 					map.put(
 						"title",
 						new String[] {
-							StringUtils.substringBefore(
-								HttpComponentsUtil.decodeURL(pathArray[4]),
-								StringPool.POUND)
+							HttpComponentsUtil.decodeURL(pathArray[4])
 						});
 				}
 			}
@@ -301,9 +295,7 @@ public class DLReferencesReverseIterator
 					map.put(
 						"title",
 						new String[] {
-							StringUtils.substringBefore(
-								HttpComponentsUtil.decodeURL(pathArray[4]),
-								StringPool.POUND)
+							HttpComponentsUtil.decodeURL(pathArray[4])
 						});
 				}
 			}
@@ -712,7 +704,8 @@ public class DLReferencesReverseIterator
 
 		String url = "url(";
 
-		return content.regionMatches(true, beginPos - url.length(), url, 0, 2);
+		return content.regionMatches(
+			true, beginPos - url.length(), url, 0, url.length());
 	}
 
 	private FileEntry _resolveFileEntry(String groupName, String friendlyURL)

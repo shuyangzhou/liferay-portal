@@ -226,6 +226,8 @@ public class DDMFormValues implements Serializable {
 
 		_ddmFormFieldValues = ddmFormFieldValues;
 
+		_ddmFormFieldValuesMap.clear();
+
 		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
 			_ddmFormFieldValuesMap.putIfAbsent(
 				ddmFormFieldValue.getName(), ddmFormFieldValue);

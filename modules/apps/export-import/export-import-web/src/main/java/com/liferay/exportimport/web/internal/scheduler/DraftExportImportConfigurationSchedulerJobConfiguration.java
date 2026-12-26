@@ -10,8 +10,6 @@ import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
 import com.liferay.exportimport.web.internal.configuration.ExportImportWebConfigurationValues;
 import com.liferay.petra.function.UnsafeRunnable;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
@@ -22,6 +20,7 @@ import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
@@ -171,12 +170,14 @@ public class DraftExportImportConfigurationSchedulerJobConfiguration
 		Property taskContextMapProperty = PropertyFactoryUtil.forName(
 			"taskContextMap");
 
+		String pattern =
+			"%\"exportImportConfigurationId\":" +
+				exportImportConfiguration.getExportImportConfigurationId();
+
 		dynamicQuery.add(
-			taskContextMapProperty.like(
-				StringBundler.concat(
-					"%\"exportImportConfigurationId\":",
-					exportImportConfiguration.getExportImportConfigurationId(),
-					StringPool.PERCENT)));
+			RestrictionsFactoryUtil.or(
+				taskContextMapProperty.like(pattern + ",%"),
+				taskContextMapProperty.like(pattern + "}%")));
 
 		return _backgroundTaskLocalService.dynamicQuery(dynamicQuery);
 	}

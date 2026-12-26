@@ -11,6 +11,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.liferay.data.engine.constants.DataActionKeys;
 import com.liferay.data.engine.content.type.DataDefinitionContentType;
 import com.liferay.data.engine.field.type.util.LocalizedValueUtil;
+import com.liferay.data.engine.model.DEDataDefinitionFieldLink;
 import com.liferay.data.engine.rest.dto.v2_0.DataLayout;
 import com.liferay.data.engine.rest.dto.v2_0.DataLayoutRenderingContext;
 import com.liferay.data.engine.rest.dto.v2_0.util.DataDefinitionDDMFormUtil;
@@ -332,6 +333,24 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			dataLayout.getDescription(), dataLayout.getName());
 	}
 
+	private void _addDEDataDefinitionFieldLinkIfMissing(
+			long dataLayoutId, long ddmStructureId, String fieldName,
+			long siteId)
+		throws Exception {
+
+		long classNameId = _portal.getClassNameId(DDMStructureLayout.class);
+
+		DEDataDefinitionFieldLink deDataDefinitionFieldLink =
+			_deDataDefinitionFieldLinkLocalService.
+				fetchDEDataDefinitionFieldLinks(
+					classNameId, dataLayoutId, ddmStructureId, fieldName);
+
+		if (deDataDefinitionFieldLink == null) {
+			_deDataDefinitionFieldLinkLocalService.addDEDataDefinitionFieldLink(
+				siteId, classNameId, dataLayoutId, ddmStructureId, fieldName);
+		}
+	}
+
 	private void _addDataDefinitionFieldLinks(
 			long dataLayoutId, DDMFormField ddmFormField, long siteId)
 		throws Exception {
@@ -340,9 +359,9 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			ddmFormField.getProperty("ddmStructureId"));
 
 		if (fieldSetDDMStructureId != 0) {
-			_deDataDefinitionFieldLinkLocalService.addDEDataDefinitionFieldLink(
-				siteId, _portal.getClassNameId(DDMStructureLayout.class),
-				dataLayoutId, fieldSetDDMStructureId, ddmFormField.getName());
+			_addDEDataDefinitionFieldLinkIfMissing(
+				dataLayoutId, fieldSetDDMStructureId, ddmFormField.getName(),
+				siteId);
 
 			for (DDMFormField nestedDDMFormField :
 					ddmFormField.getNestedDDMFormFields()) {
@@ -362,9 +381,8 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			ddmForm.getDDMFormFieldsMap(true);
 
 		for (String fieldName : fieldNames) {
-			_deDataDefinitionFieldLinkLocalService.addDEDataDefinitionFieldLink(
-				siteId, _portal.getClassNameId(DDMStructureLayout.class),
-				dataLayoutId, dataDefinitionId, fieldName);
+			_addDEDataDefinitionFieldLinkIfMissing(
+				dataLayoutId, dataDefinitionId, fieldName, siteId);
 
 			DDMFormField ddmFormField = ddmFormFieldsMap.get(fieldName);
 

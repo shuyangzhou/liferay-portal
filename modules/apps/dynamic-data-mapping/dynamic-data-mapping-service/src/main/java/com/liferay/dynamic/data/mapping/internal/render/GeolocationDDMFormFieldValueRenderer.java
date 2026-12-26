@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.text.NumberFormat;
 
@@ -42,8 +43,13 @@ public class GeolocationDDMFormFieldValueRenderer
 			public String get(DDMFormFieldValue ddmFormFieldValue) {
 				Value value = ddmFormFieldValue.getValue();
 
-				JSONObject jsonObject = createJSONObject(
-					value.getString(locale));
+				String valueString = value.getString(locale);
+
+				if (Validator.isNull(valueString)) {
+					return StringPool.BLANK;
+				}
+
+				JSONObject jsonObject = createJSONObject(valueString);
 
 				StringBundler sb = new StringBundler(7);
 

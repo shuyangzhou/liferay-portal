@@ -44,7 +44,9 @@ public class KBArticleNavigationFragmentDisplayContext {
 			return "kb-article-selected";
 		}
 
-		if (_isKBArticleExpanded(level) && !_isMaxNestingLevelReached(level)) {
+		if (_isKBArticleExpanded(kbArticle, level) &&
+			!_isMaxNestingLevelReached(level)) {
+
 			return "kb-article-expanded";
 		}
 
@@ -147,12 +149,20 @@ public class KBArticleNavigationFragmentDisplayContext {
 		return _kbArticleAncestorResourcePrimKeys;
 	}
 
-	private boolean _isKBArticleExpanded(int level) throws PortalException {
+	private boolean _isKBArticleExpanded(KBArticle kbArticle, int level)
+		throws PortalException {
+
 		List<Long> kbArticleAncestorResourcePrimaryKeys =
 			_getKBArticleAncestorResourcePrimaryKeys();
 
-		if ((kbArticleAncestorResourcePrimaryKeys.size() > 1) &&
-			(level < kbArticleAncestorResourcePrimaryKeys.size())) {
+		int index = kbArticleAncestorResourcePrimaryKeys.indexOf(
+			_kbArticle.getKbFolderId());
+
+		index += level + 1;
+
+		if ((index < kbArticleAncestorResourcePrimaryKeys.size()) &&
+			(kbArticle.getResourcePrimKey() ==
+				kbArticleAncestorResourcePrimaryKeys.get(index))) {
 
 			return true;
 		}

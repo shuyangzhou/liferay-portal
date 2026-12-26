@@ -12,10 +12,12 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.Servlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,10 +58,16 @@ public class DDMFormFunctionsServlet extends BaseDDMFormBuilderServlet {
 			ddmExpressionFunctionFactories =
 				_getDDMExpressionFunctionFactories();
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		JSONArray jsonArray = _toJSONArray(
 			ddmExpressionFunctionFactories.entrySet(),
 			LocaleUtil.fromLanguageId(
-				ParamUtil.getString(httpServletRequest, "languageId")));
+				ParamUtil.getString(
+					httpServletRequest, "languageId",
+					themeDisplay.getLanguageId())));
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 		httpServletResponse.setStatus(HttpServletResponse.SC_OK);

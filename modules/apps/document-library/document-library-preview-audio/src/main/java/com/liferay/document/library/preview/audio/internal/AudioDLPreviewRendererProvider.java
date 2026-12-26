@@ -57,8 +57,9 @@ public class AudioDLPreviewRendererProvider
 
 		AudioProcessor audioProcessor = (AudioProcessor)_dlProcessor;
 
-		if (!audioProcessor.hasAudio(fileVersion) &&
-			!audioProcessor.isAudioSupported(fileVersion.getMimeType())) {
+		if ((fileVersion.getSize() == 0) ||
+			(!audioProcessor.hasAudio(fileVersion) &&
+			 !audioProcessor.isAudioSupported(fileVersion.getMimeType()))) {
 
 			return null;
 		}

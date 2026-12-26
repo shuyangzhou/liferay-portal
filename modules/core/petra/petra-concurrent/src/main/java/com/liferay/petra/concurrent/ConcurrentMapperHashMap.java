@@ -271,17 +271,31 @@ public abstract class ConcurrentMapperHashMap<K, IK, V, IV>
 		IK innerKey = mapKey(key);
 		IV innerValue = mapValue(key, value);
 
-		IV previousInnerValue = innerConcurrentMap.putIfAbsent(
-			innerKey, innerValue);
+		while (true) {
+			IV previousInnerValue = innerConcurrentMap.putIfAbsent(
+				innerKey, innerValue);
 
-		if (previousInnerValue == null) {
-			return null;
+			if (previousInnerValue == null) {
+				return null;
+			}
+
+			V previousValue = unmapValueForQuery(previousInnerValue);
+
+			if (previousValue != null) {
+				unmapKey(innerKey);
+				unmapValue(innerValue);
+
+				return previousValue;
+			}
+
+			if (innerConcurrentMap.replace(
+					innerKey, previousInnerValue, innerValue)) {
+
+				unmapKey(innerKey);
+
+				return null;
+			}
 		}
-
-		unmapKey(innerKey);
-		unmapValue(innerValue);
-
-		return unmapValueForQuery(previousInnerValue);
 	}
 
 	@Override

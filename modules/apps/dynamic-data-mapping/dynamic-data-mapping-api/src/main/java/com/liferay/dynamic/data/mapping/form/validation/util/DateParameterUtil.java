@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -57,26 +58,29 @@ public class DateParameterUtil {
 			return null;
 		}
 
-		String parseException = null;
-
 		for (String dateTimePattern : _dateTimePatterns) {
 			try {
 				return LocalDateTime.parse(
 					dateTimeString,
-					DateTimeFormatter.ofPattern(dateTimePattern));
+					DateTimeFormatter.ofPattern(
+						dateTimePattern, LocaleUtil.US));
 			}
 			catch (DateTimeParseException dateTimeParseException) {
-				parseException = String.valueOf(dateTimeParseException);
+				if (_log.isDebugEnabled()) {
+					_log.debug(dateTimeParseException);
+				}
 			}
 		}
 
-		if ((parseException != null) && _log.isWarnEnabled()) {
+		LocalDate localDate = getLocalDate(dateTimeString);
+
+		if (_log.isWarnEnabled() &&
+			!dateTimeString.equals(String.valueOf(localDate))) {
+
 			_log.warn(
 				dateTimeString + " could not be parsed by patterns: " +
 					_dateTimePatterns);
 		}
-
-		LocalDate localDate = getLocalDate(dateTimeString);
 
 		if (localDate == null) {
 			return null;

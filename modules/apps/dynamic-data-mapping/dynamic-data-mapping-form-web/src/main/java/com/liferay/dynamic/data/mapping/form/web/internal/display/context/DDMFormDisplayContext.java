@@ -441,25 +441,28 @@ public class DDMFormDisplayContext {
 					"groupExternalReferenceCode"),
 				themeDisplay.getCompanyId());
 
-			try {
-				DDMStructure ddmStructure =
-					_ddmStructureLocalService.
-						getStructureByExternalReferenceCode(
-							ddmStructureExternalReferenceCode,
-							group.getGroupId(),
-							_portal.getClassNameId(DDMFormInstance.class));
+			if (group != null) {
+				try {
+					DDMStructure ddmStructure =
+						_ddmStructureLocalService.
+							getStructureByExternalReferenceCode(
+								ddmStructureExternalReferenceCode,
+								group.getGroupId(),
+								_portal.getClassNameId(DDMFormInstance.class));
 
-				DDMFormInstance ddmFormInstance =
-					_ddmFormInstanceLocalService.getFormInstanceByStructureId(
-						ddmStructure.getStructureId());
+					DDMFormInstance ddmFormInstance =
+						_ddmFormInstanceLocalService.
+							getFormInstanceByStructureId(
+								ddmStructure.getStructureId());
 
-				_ddmFormInstanceId = ddmFormInstance.getFormInstanceId();
+					_ddmFormInstanceId = ddmFormInstance.getFormInstanceId();
 
-				return _ddmFormInstanceId;
-			}
-			catch (PortalException portalException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(portalException);
+					return _ddmFormInstanceId;
+				}
+				catch (PortalException portalException) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(portalException);
+					}
 				}
 			}
 		}
@@ -963,15 +966,6 @@ public class DDMFormDisplayContext {
 		ddmFormRenderingContext.addProperty(
 			"showPartialResultsToRespondents",
 			isShowPartialResultsToRespondents());
-
-		String redirectURL = PortalUtil.escapeRedirect(
-			ParamUtil.getString(_renderRequest, "redirect"));
-
-		if (Validator.isNotNull(redirectURL)) {
-			ddmFormRenderingContext.setCancelLabel(
-				LanguageUtil.get(ddmForm.getDefaultLocale(), "cancel"));
-		}
-
 		ddmFormRenderingContext.setContainerId(_containerId);
 		ddmFormRenderingContext.setDDMFormInstanceId(
 			ddmFormInstance.getFormInstanceId());
@@ -1001,6 +995,9 @@ public class DDMFormDisplayContext {
 
 			ddmFormRenderingContext.setReadOnly(true);
 		}
+
+		String redirectURL = PortalUtil.escapeRedirect(
+			ParamUtil.getString(_renderRequest, "redirect"));
 
 		if (Validator.isNotNull(redirectURL)) {
 			ddmFormRenderingContext.setRedirectURL(redirectURL);

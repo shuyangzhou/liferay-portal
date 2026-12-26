@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
 import com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisplay;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 
 import java.io.File;
@@ -61,8 +62,14 @@ public class PortletExportBackgroundTaskExecutor
 		File larFile = _exportImportLocalService.exportPortletInfoAsFile(
 			exportImportConfiguration);
 
-		_backgroundTaskManager.addBackgroundTaskAttachment(
-			userId, backgroundTask.getBackgroundTaskId(), fileName, larFile);
+		try {
+			_backgroundTaskManager.addBackgroundTaskAttachment(
+				userId, backgroundTask.getBackgroundTaskId(), fileName,
+				larFile);
+		}
+		finally {
+			FileUtil.delete(larFile);
+		}
 
 		return BackgroundTaskResult.SUCCESS;
 	}

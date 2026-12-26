@@ -177,6 +177,20 @@ public class KBNavigationDisplayContext {
 		List<Long> ancestorResourcePrimaryKeys =
 			getAncestorResourcePrimaryKeys();
 
+		int index = ancestorResourcePrimaryKeys.indexOf(
+			getRootResourcePrimKey());
+
+		if (isFolderResource()) {
+			index++;
+		}
+
+		if (index < 0) {
+			return false;
+		}
+
+		ancestorResourcePrimaryKeys = ancestorResourcePrimaryKeys.subList(
+			index, ancestorResourcePrimaryKeys.size());
+
 		if ((ancestorResourcePrimaryKeys.size() > 1) &&
 			(level < ancestorResourcePrimaryKeys.size()) &&
 			(childKBArticle.getResourcePrimKey() ==

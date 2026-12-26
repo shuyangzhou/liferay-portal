@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.Repository;
+import com.liferay.portal.kernel.repository.RepositoryProviderUtil;
 import com.liferay.portal.kernel.repository.capabilities.Capability;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
@@ -311,7 +312,7 @@ public class ExtRepositoryFileEntryAdapter
 	public <T extends Capability> T getRepositoryCapability(
 		Class<T> capabilityClass) {
 
-		Repository repository = getRepository();
+		Repository repository = _getRepository();
 
 		return repository.getCapability(capabilityClass);
 	}
@@ -377,7 +378,7 @@ public class ExtRepositoryFileEntryAdapter
 	public <T extends Capability> boolean isRepositoryCapabilityProvided(
 		Class<T> capabilityClass) {
 
-		Repository repository = getRepository();
+		Repository repository = _getRepository();
 
 		return repository.isCapabilityProvided(capabilityClass);
 	}
@@ -399,6 +400,17 @@ public class ExtRepositoryFileEntryAdapter
 		ExtRepositoryAdapter extRepositoryAdapter = getRepository();
 
 		return extRepositoryAdapter.getExtRepositoryFileVersionAdapters(this);
+	}
+
+	private Repository _getRepository() {
+		try {
+			return RepositoryProviderUtil.getRepository(getRepositoryId());
+		}
+		catch (PortalException portalException) {
+			throw new SystemException(
+				"Unable to get repository for file entry " + getFileEntryId(),
+				portalException);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

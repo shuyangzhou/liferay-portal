@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.trash.TrashHelper;
 
 import java.util.Locale;
 
@@ -50,6 +51,10 @@ public class DocumentLibraryDDMFormFieldValueRenderer
 			FileEntry fileEntry =
 				dlAppLocalService.getFileEntryByUuidAndGroupId(uuid, groupId);
 
+			if (fileEntry.isInTrash()) {
+				return _trashHelper.getOriginalTitle(fileEntry.getTitle());
+			}
+
 			return fileEntry.getTitle();
 		}
 		catch (Exception exception) {
@@ -76,5 +81,8 @@ public class DocumentLibraryDDMFormFieldValueRenderer
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private TrashHelper _trashHelper;
 
 }

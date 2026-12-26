@@ -6,6 +6,7 @@
 package com.liferay.journal.internal.upgrade.v4_4_0;
 
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -43,9 +44,19 @@ public class GlobalJournalArticleUrlTitleUpgradeProcess extends UpgradeProcess {
 		throws Exception {
 
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select urlTitle from FriendlyURLEntryLocalization where " +
-					"languageId = ? and groupId = ? and classNameId = ? and " +
-						"classPK = ?")) {
+				StringBundler.concat(
+					"select FriendlyURLEntryLocalization.urlTitle from ",
+					"FriendlyURLEntryLocalization inner join ",
+					"FriendlyURLEntryMapping on ",
+					"FriendlyURLEntryMapping.ctCollectionId = ",
+					"FriendlyURLEntryLocalization.ctCollectionId and ",
+					"FriendlyURLEntryMapping.friendlyURLEntryId = ",
+					"FriendlyURLEntryLocalization.friendlyURLEntryId where ",
+					"FriendlyURLEntryLocalization.ctCollectionId = 0 and ",
+					"FriendlyURLEntryLocalization.languageId = ? and ",
+					"FriendlyURLEntryLocalization.groupId = ? and ",
+					"FriendlyURLEntryLocalization.classNameId = ? and ",
+					"FriendlyURLEntryLocalization.classPK = ?"))) {
 
 			preparedStatement.setString(1, languageId);
 			preparedStatement.setLong(2, groupId);

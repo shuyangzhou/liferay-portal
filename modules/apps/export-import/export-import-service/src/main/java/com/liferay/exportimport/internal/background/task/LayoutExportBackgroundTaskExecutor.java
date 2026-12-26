@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
@@ -62,11 +63,16 @@ public class LayoutExportBackgroundTaskExecutor
 		File larFile = _exportImportLocalService.exportLayoutsAsFile(
 			exportImportConfiguration);
 
-		_backgroundTaskManager.addBackgroundTaskAttachment(
-			userId, backgroundTask.getBackgroundTaskId(),
-			StringBundler.concat(
-				name, StringPool.DASH, Time.getTimestamp(), ".lar"),
-			name + ".lar", larFile);
+		try {
+			_backgroundTaskManager.addBackgroundTaskAttachment(
+				userId, backgroundTask.getBackgroundTaskId(),
+				StringBundler.concat(
+					name, StringPool.DASH, Time.getTimestamp(), ".lar"),
+				name + ".lar", larFile);
+		}
+		finally {
+			FileUtil.delete(larFile);
+		}
 
 		return BackgroundTaskResult.SUCCESS;
 	}

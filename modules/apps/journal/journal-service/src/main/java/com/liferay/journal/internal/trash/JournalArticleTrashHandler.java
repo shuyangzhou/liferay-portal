@@ -295,21 +295,23 @@ public class JournalArticleTrashHandler extends BaseJournalTrashHandler {
 
 	@Override
 	public void updateTitle(long classPK, String name) throws PortalException {
-		JournalArticle article = _journalArticleLocalService.getLatestArticle(
-			classPK);
+		JournalArticleResource journalArticleResource =
+			_journalArticleResourceLocalService.getArticleResource(classPK);
 
-		article.setArticleId(name);
+		for (JournalArticle article :
+				_journalArticleLocalService.getArticles(
+					journalArticleResource.getGroupId(),
+					journalArticleResource.getArticleId())) {
 
-		article = _journalArticleLocalService.updateJournalArticle(article);
+			article.setArticleId(name);
 
-		JournalArticleResource articleResource =
-			_journalArticleResourceLocalService.getArticleResource(
-				article.getResourcePrimKey());
+			_journalArticleLocalService.updateJournalArticle(article);
+		}
 
-		articleResource.setArticleId(name);
+		journalArticleResource.setArticleId(name);
 
 		_journalArticleResourceLocalService.updateJournalArticleResource(
-			articleResource);
+			journalArticleResource);
 	}
 
 	protected void checkDuplicateEntry(

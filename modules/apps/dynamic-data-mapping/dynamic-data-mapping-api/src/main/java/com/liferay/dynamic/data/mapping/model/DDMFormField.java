@@ -65,7 +65,7 @@ public class DDMFormField implements Serializable {
 		_visualProperty = ddmFormField._visualProperty;
 
 		DDMFormFieldOptions ddmFormFieldOptions =
-			ddmFormField.getDDMFormFieldOptions();
+			ddmFormField._ddmFormFieldOptions;
 
 		if (ddmFormFieldOptions != null) {
 			setDDMFormFieldOptions(
@@ -461,6 +461,12 @@ public class DDMFormField implements Serializable {
 
 	public void removeProperty(String propertyKey) {
 		_properties.remove(propertyKey);
+
+		VarHandle varHandle = _varHandles.get(propertyKey);
+
+		if (varHandle != null) {
+			varHandle.set(this, varHandle.get(new DDMFormField()));
+		}
 	}
 
 	public void setDDMForm(DDMForm ddmForm) {
@@ -553,7 +559,11 @@ public class DDMFormField implements Serializable {
 	}
 
 	public void setNestedDDMFormFields(List<DDMFormField> nestedDDMFormFields) {
+		_nestedDDMFormFieldsMap.clear();
+
 		for (DDMFormField nestedDDMFormField : nestedDDMFormFields) {
+			nestedDDMFormField.setDDMForm(_ddmForm);
+
 			_nestedDDMFormFieldsMap.put(
 				nestedDDMFormField.getName(), nestedDDMFormField);
 		}

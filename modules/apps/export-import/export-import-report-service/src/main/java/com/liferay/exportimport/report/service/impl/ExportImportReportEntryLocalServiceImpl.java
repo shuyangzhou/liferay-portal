@@ -199,6 +199,11 @@ public class ExportImportReportEntryLocalServiceImpl
 
 				dynamicQuery.add(classNameIdProperty.eq(classNameId));
 
+				Property groupIdProperty = PropertyFactoryUtil.forName(
+					"groupId");
+
+				dynamicQuery.add(groupIdProperty.eq(groupId));
+
 				Property typeProperty = PropertyFactoryUtil.forName("type");
 
 				dynamicQuery.add(typeProperty.eq(type));
@@ -210,7 +215,6 @@ public class ExportImportReportEntryLocalServiceImpl
 						ExportImportReportEntryConstants.STATUS_UNRESOLVED));
 			});
 		actionableDynamicQuery.setCompanyId(companyId);
-		actionableDynamicQuery.setGroupId(groupId);
 
 		Long exportImportConfigurationId =
 			ExportImportThreadLocal.getExportImportConfigurationId();

@@ -17,7 +17,7 @@ import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.LocaleThreadLocal;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portlet.display.template.PortletDisplayTemplate;
 
 import java.util.List;
@@ -55,11 +55,13 @@ public class DDMTemplateInfoItemFieldSetProviderImpl
 							).name(
 								_getTemplateFieldName(ddmTemplate)
 							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									getClass(),
-									ddmTemplate.getName(
-										LocaleThreadLocal.
-											getThemeDisplayLocale()))
+								InfoLocalizedValue.<String>builder(
+								).defaultLocale(
+									LocaleUtil.fromLanguageId(
+										ddmTemplate.getDefaultLanguageId())
+								).values(
+									ddmTemplate.getNameMap()
+								).build()
 							).build());
 					}
 				}
