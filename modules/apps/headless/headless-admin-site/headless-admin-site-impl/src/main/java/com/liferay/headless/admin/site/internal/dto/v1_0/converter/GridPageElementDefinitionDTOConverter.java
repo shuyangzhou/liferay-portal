@@ -129,6 +129,7 @@ public class GridPageElementDefinitionDTOConverter
 				setCustomCSS(() -> viewportJSONObject.getString("customCSS"));
 				setFragmentViewportStyle(
 					() -> FragmentViewportStyleUtil.toFragmentViewportStyle(
+						Objects.equals(gridViewportId, GridViewport.Id.DESKTOP),
 						viewportJSONObject.getJSONObject("styles")));
 				setGridViewportDefinition(
 					() -> _toGridViewportDefinition(viewportJSONObject));

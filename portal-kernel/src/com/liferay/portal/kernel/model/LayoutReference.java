@@ -12,9 +12,6 @@ import java.io.Serializable;
  */
 public class LayoutReference implements Serializable {
 
-	public LayoutReference() {
-	}
-
 	public LayoutReference(LayoutModel layoutModel, String portletId) {
 		_layoutModel = layoutModel;
 		_portletId = portletId;
@@ -28,15 +25,7 @@ public class LayoutReference implements Serializable {
 		return _portletId;
 	}
 
-	public void setLayoutSoap(LayoutModel layoutModel) {
-		_layoutModel = layoutModel;
-	}
-
-	public void setPortletId(String portletId) {
-		_portletId = portletId;
-	}
-
-	private LayoutModel _layoutModel;
-	private String _portletId;
+	private final LayoutModel _layoutModel;
+	private final String _portletId;
 
 }

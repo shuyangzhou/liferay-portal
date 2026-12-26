@@ -516,10 +516,6 @@ public class PageTemplateResourceImpl
 	protected void preparePatch(
 		PageTemplate pageTemplate, PageTemplate existingPageTemplate) {
 
-		if (pageTemplate.getKeywords() != null) {
-			existingPageTemplate.setKeywords(pageTemplate::getKeywords);
-		}
-
 		if (pageTemplate.getPageSpecifications() != null) {
 			existingPageTemplate.setPageSpecifications(
 				pageTemplate::getPageSpecifications);

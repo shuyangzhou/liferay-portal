@@ -25,15 +25,7 @@ public class ResultRowSplitterEntry {
 		return _title;
 	}
 
-	public void setResultRows(List<ResultRow> resultRows) {
-		_resultRows = resultRows;
-	}
-
-	public void setTitle(String title) {
-		_title = title;
-	}
-
-	private List<ResultRow> _resultRows;
-	private String _title;
+	private final List<ResultRow> _resultRows;
+	private final String _title;
 
 }

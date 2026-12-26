@@ -17,17 +17,11 @@ public interface RequestBackedPortletURLFactory {
 
 	public PortletURL createActionURL(String portletId);
 
-	public PortletURL createControlPanelActionURL(
-		String portletId, Group group, long refererGroupId, long refererPlid);
-
 	public PortletURL createControlPanelPortletURL(
 		String portletId, Group group, long refererGroupId, long refererPlid,
 		String lifecycle);
 
 	public PortletURL createControlPanelRenderURL(
-		String portletId, Group group, long refererGroupId, long refererPlid);
-
-	public PortletURL createControlPanelResourceURL(
 		String portletId, Group group, long refererGroupId, long refererPlid);
 
 	public PortletURL createPortletURL(String portletId, String lifecycle);

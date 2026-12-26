@@ -69,31 +69,8 @@ public class CompareVersionsMVCRenderCommand implements MVCRenderCommand {
 
 		long groupId = ParamUtil.getLong(renderRequest, "groupId");
 		String articleId = ParamUtil.getString(renderRequest, "articleId");
-
-		String sourceArticleId = ParamUtil.getString(
-			renderRequest, "sourceVersion");
-
-		int index = sourceArticleId.lastIndexOf(
-			JournalPortlet.VERSION_SEPARATOR);
-
-		if (index != -1) {
-			sourceArticleId = sourceArticleId.substring(
-				index + JournalPortlet.VERSION_SEPARATOR.length());
-		}
-
-		double sourceVersion = GetterUtil.getDouble(sourceArticleId);
-
-		String targetArticleId = ParamUtil.getString(
-			renderRequest, "targetVersion");
-
-		index = targetArticleId.lastIndexOf(JournalPortlet.VERSION_SEPARATOR);
-
-		if (index != -1) {
-			targetArticleId = targetArticleId.substring(
-				index + JournalPortlet.VERSION_SEPARATOR.length());
-		}
-
-		double targetVersion = GetterUtil.getDouble(targetArticleId);
+		double sourceVersion = _getVersion("sourceVersion", renderRequest);
+		double targetVersion = _getVersion("targetVersion", renderRequest);
 
 		if ((sourceVersion == 0) && (targetVersion == 0)) {
 			List<JournalArticle> sourceArticles =
@@ -176,6 +153,19 @@ public class CompareVersionsMVCRenderCommand implements MVCRenderCommand {
 		renderRequest.setAttribute(WebKeys.LANGUAGE_ID, languageId);
 
 		return languageId;
+	}
+
+	private double _getVersion(String name, RenderRequest renderRequest) {
+		String version = ParamUtil.getString(renderRequest, name);
+
+		int index = version.lastIndexOf(JournalPortlet.VERSION_SEPARATOR);
+
+		if (index != -1) {
+			version = version.substring(
+				index + JournalPortlet.VERSION_SEPARATOR.length());
+		}
+
+		return GetterUtil.getDouble(version);
 	}
 
 	@Reference

@@ -87,6 +87,19 @@ import org.osgi.service.component.annotations.Reference;
 public class XMLWorkflowModelParser implements WorkflowModelParser {
 
 	@Override
+	public Definition parse(InputStream inputStream, boolean validate)
+		throws WorkflowException {
+
+		try {
+			return _parse(StringUtil.read(inputStream), validate);
+		}
+		catch (Exception exception) {
+			throw new WorkflowDefinitionFileException(
+				"Unable to parse definition", exception);
+		}
+	}
+
+	@Override
 	public Definition parse(long companyId, InputStream inputStream)
 		throws WorkflowException {
 
@@ -95,7 +108,7 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 		}
 
 		try {
-			return _parse(companyId, StringUtil.read(inputStream));
+			return _parse(companyId, StringUtil.read(inputStream), _validate);
 		}
 		catch (Exception exception) {
 			throw new WorkflowDefinitionFileException(
@@ -107,12 +120,19 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 	public Definition parse(long companyId, String content)
 		throws WorkflowException {
 
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-49856")) {
-			return parse(content);
-		}
+		return parse(companyId, content, _validate);
+	}
+
+	@Override
+	public Definition parse(long companyId, String content, boolean validate)
+		throws WorkflowException {
 
 		try {
-			return _parse(companyId, content);
+			if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-49856")) {
+				return _parse(content, validate);
+			}
+
+			return _parse(companyId, content, validate);
 		}
 		catch (Exception exception) {
 			throw new WorkflowDefinitionFileException(
@@ -123,10 +143,7 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 	@Override
 	public Definition parse(String content) throws WorkflowException {
 		try {
-			Document document = SAXReaderUtil.read(
-				WorkflowDefinitionContentUtil.toXML(content), _validate);
-
-			return _parse(document);
+			return _parse(content, _validate);
 		}
 		catch (Exception exception) {
 			throw new WorkflowDefinitionFileException(
@@ -292,9 +309,11 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 		return definition;
 	}
 
-	private Definition _parse(long companyId, String content) throws Exception {
+	private Definition _parse(long companyId, String content, boolean validate)
+		throws Exception {
+
 		Document document = SAXReaderUtil.read(
-			WorkflowDefinitionContentUtil.toXML(content), _validate);
+			WorkflowDefinitionContentUtil.toXML(content), validate);
 
 		for (Element element :
 				TransformUtil.transform(
@@ -355,6 +374,14 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 		}
 
 		return _parse(document);
+	}
+
+	private Definition _parse(String content, boolean validate)
+		throws Exception {
+
+		return _parse(
+			SAXReaderUtil.read(
+				WorkflowDefinitionContentUtil.toXML(content), validate));
 	}
 
 	private AIDecision _parseAIDecision(Element aiDecisionElement)

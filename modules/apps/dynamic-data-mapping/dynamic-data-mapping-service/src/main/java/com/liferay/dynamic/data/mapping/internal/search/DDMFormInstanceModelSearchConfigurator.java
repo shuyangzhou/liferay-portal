@@ -40,11 +40,6 @@ public class DDMFormInstanceModelSearchConfigurator
 	}
 
 	@Override
-	public String[] getDefaultSelectedLocalizedFieldNames() {
-		return new String[] {Field.DESCRIPTION, Field.TITLE};
-	}
-
-	@Override
 	public ModelIndexerWriterContributor<DDMFormInstance>
 		getModelIndexerWriterContributor() {
 

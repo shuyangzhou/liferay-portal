@@ -44,6 +44,10 @@ public class GhostscriptImpl implements Ghostscript {
 					"/external-services."));
 		}
 
+		if (_commandPath == null) {
+			reset();
+		}
+
 		LinkedList<String> arguments = new LinkedList<>();
 
 		arguments.add(_commandPath);

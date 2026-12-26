@@ -188,11 +188,6 @@ public class MySQLDB extends BaseDB {
 		return true;
 	}
 
-	@Override
-	public boolean isSupportsUpdateWithInnerJoin() {
-		return true;
-	}
-
 	protected MySQLDB(DBType dbType, int majorVersion, int minorVersion) {
 		super(dbType, majorVersion, minorVersion);
 	}

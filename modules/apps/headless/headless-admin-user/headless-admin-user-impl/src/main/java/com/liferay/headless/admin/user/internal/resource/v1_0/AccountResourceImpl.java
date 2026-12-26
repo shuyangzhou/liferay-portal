@@ -91,7 +91,6 @@ import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.custom.field.CustomFieldsUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
-import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.dto.converter.util.DTOConverterUtil;
 import com.liferay.portal.vulcan.fields.NestedField;
@@ -106,7 +105,6 @@ import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -246,8 +244,8 @@ public class AccountResourceImpl
 				contextCompany.getCompanyId()),
 			sorts,
 			document -> _toAccount(
-				Collections.emptyMap(),
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+				_accountEntryLocalService.getAccountEntry(
+					GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)))));
 	}
 
 	@Override
@@ -293,13 +291,8 @@ public class AccountResourceImpl
 			filter, AccountEntry.class.getName(), search, pagination,
 			queryConfig -> {
 			},
-			searchContext -> {
-				searchContext.setCompanyId(contextCompany.getCompanyId());
-
-				if (Validator.isNotNull(search)) {
-					searchContext.setKeywords(search);
-				}
-			},
+			searchContext -> searchContext.setCompanyId(
+				contextCompany.getCompanyId()),
 			sorts,
 			document -> {
 				long accountEntryId = GetterUtil.getLong(
@@ -1298,30 +1291,6 @@ public class AccountResourceImpl
 			accountEntry);
 	}
 
-	private Account _toAccount(
-			Map<String, Map<String, String>> actions, long accountId)
-		throws Exception {
-
-		DTOConverterContext dtoConverterContext = _getDTOConverterContext(
-			accountId);
-
-		Map<String, Map<String, String>> actionsMap = new HashMap<>();
-
-		if (!actions.isEmpty()) {
-			actionsMap.putAll(actions);
-		}
-
-		actionsMap.putAll(dtoConverterContext.getActions());
-
-		return _accountResourceDTOConverter.toDTO(
-			new DefaultDTOConverterContext(
-				contextAcceptLanguage.isAcceptAllLanguages(), actionsMap,
-				_dtoConverterRegistry, accountId,
-				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
-				contextUser),
-			_accountEntryLocalService.getAccountEntry(accountId));
-	}
-
 	private AccountEntry _updateNestedResources(
 			Account account, AccountEntry accountEntry, Long accountId)
 		throws Exception {
@@ -1493,9 +1462,6 @@ public class AccountResourceImpl
 
 	@Reference
 	private DLAppService _dlAppService;
-
-	@Reference
-	private DTOConverterRegistry _dtoConverterRegistry;
 
 	@Reference
 	private ExpandoColumnLocalService _expandoColumnLocalService;

@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.translation.constants.TranslationPortletKeys;
 import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.service.TranslationEntryLocalService;
@@ -155,7 +156,10 @@ public class JournalArticleLocalizationCTDisplayRenderer
 					return null;
 				}
 
-				return translationEntry.getStatus();
+				return _language.get(
+					displayBuilder.getLocale(),
+					WorkflowConstants.getStatusLabel(
+						translationEntry.getStatus()));
 			}
 		);
 	}

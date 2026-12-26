@@ -16,13 +16,7 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface BeanLocator {
 
-	public void destroy();
-
 	public ClassLoader getClassLoader();
-
-	public String[] getNames();
-
-	public Class<?> getType(String name) throws BeanLocatorException;
 
 	public <T> Map<String, T> locate(Class<T> clazz)
 		throws BeanLocatorException;

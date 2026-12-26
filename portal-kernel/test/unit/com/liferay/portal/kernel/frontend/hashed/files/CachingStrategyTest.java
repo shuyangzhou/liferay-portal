@@ -21,9 +21,6 @@ public class CachingStrategyTest {
 		for (CachingStrategy cachingStrategy : CachingStrategy.values()) {
 			Assert.assertEquals(
 				cachingStrategy,
-				CachingStrategy.fromValue(cachingStrategy.getValue()));
-			Assert.assertEquals(
-				cachingStrategy,
 				CachingStrategy.fromValue(
 					cachingStrategy.getValue(),
 					CachingStrategy.USE_ONE_HASH_PER_FILE));

@@ -144,10 +144,6 @@ public class RepositoryProviderUtil {
 		return repositoryProvider.getRepository(repositoryId);
 	}
 
-	public static RepositoryProvider getRepositoryProvider() {
-		return _repositoryProviderSnapshot.get();
-	}
-
 	private static final Snapshot<RepositoryProvider>
 		_repositoryProviderSnapshot = new Snapshot<>(
 			RepositoryProviderUtil.class, RepositoryProvider.class);

@@ -146,11 +146,6 @@ public class JSONWebServiceActionConfig
 	}
 
 	@Override
-	public String getContextPath() {
-		return _contextPath;
-	}
-
-	@Override
 	public String getMethod() {
 		return _method;
 	}

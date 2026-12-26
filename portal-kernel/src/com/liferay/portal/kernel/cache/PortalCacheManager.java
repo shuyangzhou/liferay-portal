@@ -24,8 +24,6 @@ public interface PortalCacheManager<K extends Serializable, V> {
 
 	public void clearAll() throws PortalCacheException;
 
-	public void destroy();
-
 	public PortalCache<K, V> fetchPortalCache(String portalCacheName);
 
 	public PortalCache<K, V> getPortalCache(String portalCacheName)

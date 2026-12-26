@@ -207,12 +207,6 @@ public class GitUtil {
 		return sb.toString();
 	}
 
-	public static List<String> getLatestAuthorFileNames(String baseDirName)
-		throws Exception {
-
-		return getLatestAuthorFileNames(baseDirName, false);
-	}
-
 	public static List<String> getLatestAuthorFileNames(
 			String baseDirName, boolean includeDeletedFileNames)
 		throws Exception {
@@ -291,29 +285,6 @@ public class GitUtil {
 		}
 
 		return null;
-	}
-
-	public static List<String> getModifiedLastDayFileNames(String baseDirName)
-		throws Exception {
-
-		List<String> fileNames = new ArrayList<>();
-
-		UnsyncBufferedReader unsyncBufferedReader = getGitCommandReader(
-			"git diff --diff-filter=AMR --name-only --stat @{last.day}");
-
-		int gitLevel = getGitLevel(baseDirName);
-
-		String line = null;
-
-		while ((line = unsyncBufferedReader.readLine()) != null) {
-			if (StringUtil.count(line, CharPool.SLASH) < gitLevel) {
-				continue;
-			}
-
-			fileNames.add(getFileName(line, gitLevel));
-		}
-
-		return fileNames;
 	}
 
 	public static void main(String[] args) throws Exception {

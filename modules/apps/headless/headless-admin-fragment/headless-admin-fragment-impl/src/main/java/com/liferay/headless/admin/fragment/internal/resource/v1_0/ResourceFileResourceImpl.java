@@ -27,7 +27,7 @@ import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.headless.admin.fragment.dto.v1_0.FileURLReference;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFile;
-import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.ResourceFileEntityModel;
+import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.FragmentAdminEntityModel;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.FragmentSetUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ResourceFolderUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ServiceContextUtil;
@@ -635,7 +635,7 @@ public class ResourceFileResourceImpl
 		ResourceFileResourceImpl.class);
 
 	private static final EntityModel _entityModel =
-		new ResourceFileEntityModel();
+		new FragmentAdminEntityModel();
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

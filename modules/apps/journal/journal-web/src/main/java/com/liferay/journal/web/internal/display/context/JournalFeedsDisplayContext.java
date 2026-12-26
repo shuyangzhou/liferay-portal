@@ -9,15 +9,13 @@ import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.model.JournalFeed;
 import com.liferay.journal.service.JournalFeedLocalServiceUtil;
 import com.liferay.journal.web.internal.search.FeedSearch;
-import com.liferay.journal.web.internal.search.FeedSearchTerms;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.portlet.SearchDisplayStyleUtil;
-import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletURL;
@@ -58,8 +56,7 @@ public class JournalFeedsDisplayContext {
 
 		_feedSearch = new FeedSearch(_renderRequest, getPortletURL());
 
-		FeedSearchTerms searchTerms =
-			(FeedSearchTerms)_feedSearch.getSearchTerms();
+		DisplayTerms searchTerms = _feedSearch.getSearchTerms();
 
 		_feedSearch.setResultsAndTotal(
 			() -> JournalFeedLocalServiceUtil.search(
@@ -75,30 +72,6 @@ public class JournalFeedsDisplayContext {
 		return _feedSearch;
 	}
 
-	public String getOrderByCol() {
-		if (Validator.isNotNull(_orderByCol)) {
-			return _orderByCol;
-		}
-
-		_orderByCol = SearchOrderByUtil.getOrderByCol(
-			_renderRequest, JournalPortletKeys.JOURNAL, "feeds-order-by-col",
-			"name");
-
-		return _orderByCol;
-	}
-
-	public String getOrderByType() {
-		if (Validator.isNotNull(_orderByType)) {
-			return _orderByType;
-		}
-
-		_orderByType = SearchOrderByUtil.getOrderByType(
-			_renderRequest, JournalPortletKeys.JOURNAL, "feeds-order-by-type",
-			"asc");
-
-		return _orderByType;
-	}
-
 	public PortletURL getPortletURL() {
 		return PortletURLBuilder.createRenderURL(
 			_renderResponse
@@ -108,10 +81,6 @@ public class JournalFeedsDisplayContext {
 			getRedirect()
 		).setParameter(
 			"displayStyle", getDisplayStyle()
-		).setParameter(
-			"orderByCol", getOrderByCol()
-		).setParameter(
-			"orderByType", getOrderByType()
 		).buildPortletURL();
 	}
 
@@ -127,8 +96,6 @@ public class JournalFeedsDisplayContext {
 
 	private String _displayStyle;
 	private FeedSearch _feedSearch;
-	private String _orderByCol;
-	private String _orderByType;
 	private String _redirect;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;

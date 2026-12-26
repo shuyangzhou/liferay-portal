@@ -8,7 +8,7 @@ package com.liferay.portal.kernel.editor;
 /**
  * @author     Roberto Díaz
  * @deprecated As of Judson (7.1.x), replaced by
- *             com.liferay.frontend.editor.api.EditorProvider
+ *             com.liferay.frontend.editor.EditorRenderer
  */
 @Deprecated
 public interface Editor {

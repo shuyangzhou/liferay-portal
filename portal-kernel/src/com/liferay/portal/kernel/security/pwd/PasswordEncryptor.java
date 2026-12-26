@@ -38,14 +38,6 @@ public interface PasswordEncryptor {
 
 	public static final String TYPE_UFC_CRYPT = "UFC-CRYPT";
 
-	public default String encrypt(
-			String algorithm, String plaintextPassword,
-			String encryptedPassword)
-		throws PwdEncryptorException {
-
-		return encrypt(algorithm, plaintextPassword, encryptedPassword, false);
-	}
-
 	public String encrypt(
 			String algorithm, String plaintextPassword,
 			String encryptedPassword, boolean upgradeHashSecurity)

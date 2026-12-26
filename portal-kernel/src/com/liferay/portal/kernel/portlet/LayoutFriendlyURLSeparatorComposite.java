@@ -39,10 +39,6 @@ public class LayoutFriendlyURLSeparatorComposite
 		return _urlSeparator;
 	}
 
-	public void setURLSeparator(String urlSeparator) {
-		_urlSeparator = urlSeparator;
-	}
-
-	private String _urlSeparator;
+	private final String _urlSeparator;
 
 }

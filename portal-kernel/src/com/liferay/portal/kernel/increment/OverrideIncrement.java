@@ -16,31 +16,8 @@ public abstract class OverrideIncrement<T extends Comparable<T>>
 	}
 
 	@Override
-	public void decrease(T delta) {
-		if (value.compareTo(delta) > 0) {
-			value = delta;
-		}
-	}
-
-	@Override
-	public OverrideIncrement<T> decreaseForNew(T delta) {
-		if (value.compareTo(delta) < 0) {
-			delta = value;
-		}
-
-		return createOverrideIncrement(delta);
-	}
-
-	@Override
 	public T getValue() {
 		return value;
-	}
-
-	@Override
-	public void increase(T delta) {
-		if (value.compareTo(delta) < 0) {
-			value = delta;
-		}
 	}
 
 	@Override
@@ -52,13 +29,8 @@ public abstract class OverrideIncrement<T extends Comparable<T>>
 		return createOverrideIncrement(delta);
 	}
 
-	@Override
-	public void setValue(T value) {
-		this.value = value;
-	}
-
 	protected abstract OverrideIncrement<T> createOverrideIncrement(T value);
 
-	protected T value;
+	protected final T value;
 
 }

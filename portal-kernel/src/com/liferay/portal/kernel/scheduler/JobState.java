@@ -64,14 +64,6 @@ public class JobState implements Cloneable, Serializable {
 		return _triggerState;
 	}
 
-	public void setTriggerDate(String key, Date date) {
-		if (_triggerDates == null) {
-			_triggerDates = new HashMap<>();
-		}
-
-		_triggerDates.put(key, date);
-	}
-
 	public void setTriggerState(TriggerState triggerState) {
 		_triggerState = triggerState;
 	}

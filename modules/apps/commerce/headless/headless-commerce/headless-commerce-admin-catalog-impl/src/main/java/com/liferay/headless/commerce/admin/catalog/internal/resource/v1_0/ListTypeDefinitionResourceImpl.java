@@ -11,10 +11,9 @@ import com.liferay.commerce.product.service.CPSpecificationOptionService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ListTypeDefinition;
 import com.liferay.headless.commerce.admin.catalog.resource.v1_0.ListTypeDefinitionResource;
 import com.liferay.list.type.service.ListTypeDefinitionService;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
@@ -58,10 +57,6 @@ public class ListTypeDefinitionResourceImpl
 		CPSpecificationOption cpSpecificationOption =
 			_cpSpecificationOptionService.getCPSpecificationOption(id);
 
-		if (ListUtil.isEmpty(cpSpecificationOption.getListTypeDefinitions())) {
-			return Page.of(Collections.emptyList());
-		}
-
 		return Page.of(
 			transform(
 				cpSpecificationOption.getListTypeDefinitions(),
@@ -73,17 +68,21 @@ public class ListTypeDefinitionResourceImpl
 			Long id, ListTypeDefinition listTypeDefinition)
 		throws Exception {
 
+		CPSpecificationOption cpSpecificationOption =
+			_cpSpecificationOptionService.getCPSpecificationOption(id);
+
 		com.liferay.list.type.model.ListTypeDefinition
 			serviceBuilderListTypeDefinition =
 				_listTypeDefinitionService.addListTypeDefinition(
-					StringPool.BLANK,
-					HashMapBuilder.put(
-						_getLocale(), listTypeDefinition.getName()
+					GetterUtil.getString(
+						listTypeDefinition.getExternalReferenceCode()),
+					HashMapBuilder.putAll(
+						LocalizedMapUtil.getLocalizedMap(
+							listTypeDefinition.getName_i18n())
+					).put(
+						_getLocale(), listTypeDefinition::getName
 					).build(),
 					false, Collections.emptyList(), new ServiceContext());
-
-		CPSpecificationOption cpSpecificationOption =
-			_cpSpecificationOptionService.getCPSpecificationOption(id);
 
 		_cpSpecificationOptionListTypeDefinitionRelService.
 			addCPSpecificationOptionListTypeDefinitionRel(

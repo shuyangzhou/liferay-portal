@@ -95,13 +95,6 @@ public abstract class BaseFacet implements Facet {
 	}
 
 	@Override
-	public void setFacetValueValidator(
-		FacetValueValidator facetValueValidator) {
-
-		_facetValueValidator = facetValueValidator;
-	}
-
-	@Override
 	public void setFieldName(String fieldName) {
 		_facetConfiguration.setFieldName(fieldName);
 	}

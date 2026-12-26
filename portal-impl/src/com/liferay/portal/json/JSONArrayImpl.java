@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
-import java.io.Writer;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -268,16 +267,6 @@ public class JSONArrayImpl implements JSONArray {
 	public String toString(int indentFactor) throws JSONException {
 		try {
 			return _jsonArray.toString(indentFactor);
-		}
-		catch (Exception exception) {
-			throw new JSONException(exception);
-		}
-	}
-
-	@Override
-	public Writer write(Writer writer) throws JSONException {
-		try {
-			return _jsonArray.write(writer);
 		}
 		catch (Exception exception) {
 			throw new JSONException(exception);

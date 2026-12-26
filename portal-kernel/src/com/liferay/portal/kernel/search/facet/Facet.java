@@ -45,8 +45,6 @@ public interface Facet {
 
 	public void setFacetConfiguration(FacetConfiguration facetConfiguration);
 
-	public void setFacetValueValidator(FacetValueValidator facetValueValidator);
-
 	public void setFieldName(String fieldName);
 
 	public void setStatic(boolean isStatic);

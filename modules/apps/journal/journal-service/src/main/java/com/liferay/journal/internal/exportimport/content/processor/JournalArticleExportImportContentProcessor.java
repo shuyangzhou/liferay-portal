@@ -101,20 +101,19 @@ public class JournalArticleExportImportContentProcessor
 			_isJournalArticleExportImportProcessorCacheEnabled(
 				stagedModel.getCompanyId());
 
+		String path = ExportImportPathUtil.getModelPath(stagedModel);
 		String processedContent = null;
 		StringBundler sb = null;
 
 		if (journalArticleExportImportCacheEnabled) {
 			sb = new StringBundler(3);
 
-			sb.append(stagedModel.getUuid());
+			sb.append(path);
 			sb.append(exportReferencedContent);
 			sb.append(escapeContent);
 
 			processedContent = _portalCache.get(sb.toString());
 		}
-
-		String path = ExportImportPathUtil.getModelPath(stagedModel);
 
 		if (Validator.isNotNull(processedContent) &&
 			portletDataContext.hasPrimaryKey(String.class, path)) {

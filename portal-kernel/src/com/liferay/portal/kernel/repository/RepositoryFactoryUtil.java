@@ -12,20 +12,10 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public class RepositoryFactoryUtil {
 
-	public static LocalRepository createLocalRepository(long repositoryId)
-		throws PortalException {
-
-		return _repositoryFactory.createLocalRepository(repositoryId);
-	}
-
 	public static Repository createRepository(long repositoryId)
 		throws PortalException {
 
 		return _repositoryFactory.createRepository(repositoryId);
-	}
-
-	public static RepositoryFactory getRepositoryFactory() {
-		return _repositoryFactory;
 	}
 
 	public void setRepositoryFactory(RepositoryFactory repositoryFactory) {

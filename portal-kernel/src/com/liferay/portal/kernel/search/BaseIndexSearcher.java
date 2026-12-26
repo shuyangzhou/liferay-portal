@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.suggest.QuerySuggester;
 import com.liferay.portal.kernel.search.suggest.Suggester;
 import com.liferay.portal.kernel.search.suggest.SuggesterResults;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
 import java.util.List;
@@ -94,24 +93,6 @@ public abstract class BaseIndexSearcher
 	}
 
 	protected abstract QuerySuggester getQuerySuggester();
-
-	protected void populateUID(Document document, QueryConfig queryConfig) {
-		Field uidField = document.getField(Field.UID);
-
-		if ((uidField != null) ||
-			Validator.isNull(queryConfig.getAlternateUidFieldName())) {
-
-			return;
-		}
-
-		String uidValue = document.get(queryConfig.getAlternateUidFieldName());
-
-		if (Validator.isNotNull(uidValue)) {
-			uidField = new Field(Field.UID, uidValue);
-
-			document.add(uidField);
-		}
-	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseIndexSearcher.class);

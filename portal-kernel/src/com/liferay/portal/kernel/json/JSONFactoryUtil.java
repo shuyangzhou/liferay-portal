@@ -6,29 +6,12 @@
 package com.liferay.portal.kernel.json;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 /**
  * @author Brian Wing Shun Chan
  */
 public class JSONFactoryUtil {
-
-	public static String convertJSONMLArrayToXML(String jsonml) {
-		return _jsonFactory.convertJSONMLArrayToXML(jsonml);
-	}
-
-	public static String convertJSONMLObjectToXML(String jsonml) {
-		return _jsonFactory.convertJSONMLObjectToXML(jsonml);
-	}
-
-	public static String convertXMLtoJSONMLArray(String xml) {
-		return _jsonFactory.convertXMLtoJSONMLArray(xml);
-	}
-
-	public static String convertXMLtoJSONMLObject(String xml) {
-		return _jsonFactory.convertXMLtoJSONMLObject(xml);
-	}
 
 	public static JSONArray createJSONArray() {
 		return _jsonFactory.createJSONArray();
@@ -68,17 +51,6 @@ public class JSONFactoryUtil {
 		return _jsonFactory.createJSONSerializer();
 	}
 
-	public static JSONTransformer createJavaScriptNormalizerJSONTransformer(
-		List<String> javaScriptAttributes) {
-
-		return _jsonFactory.createJavaScriptNormalizerJSONTransformer(
-			javaScriptAttributes);
-	}
-
-	public static Object deserialize(JSONObject jsonObject) {
-		return _jsonFactory.deserialize(jsonObject);
-	}
-
 	public static Object deserialize(String json) {
 		return _jsonFactory.deserialize(json);
 	}
@@ -89,10 +61,6 @@ public class JSONFactoryUtil {
 
 	public static String getNullJSON() {
 		return _jsonFactory.getNullJSON();
-	}
-
-	public static JSONObject getUnmodifiableJSONObject() {
-		return _jsonFactory.getUnmodifiableJSONObject();
 	}
 
 	public static Object looseDeserialize(String json) {
@@ -107,24 +75,8 @@ public class JSONFactoryUtil {
 		return _jsonFactory.looseSerialize(object);
 	}
 
-	public static String looseSerialize(
-		Object object, JSONTransformer jsonTransformer, Class<?> clazz) {
-
-		return _jsonFactory.looseSerialize(object, jsonTransformer, clazz);
-	}
-
-	public static String looseSerialize(Object object, String... includes) {
-		return _jsonFactory.looseSerialize(object, includes);
-	}
-
 	public static String looseSerializeDeep(Object object) {
 		return _jsonFactory.looseSerializeDeep(object);
-	}
-
-	public static String looseSerializeDeep(
-		Object object, JSONTransformer jsonTransformer, Class<?> clazz) {
-
-		return _jsonFactory.looseSerializeDeep(object, jsonTransformer, clazz);
 	}
 
 	public static JSONObject safeCreateJSONObject(String json) {

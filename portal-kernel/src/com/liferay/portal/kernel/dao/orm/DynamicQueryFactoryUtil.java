@@ -22,10 +22,6 @@ public class DynamicQueryFactoryUtil {
 		return _dynamicQueryFactory.forClass(clazz, alias, classLoader);
 	}
 
-	public static DynamicQueryFactory getDynamicQueryFactory() {
-		return _dynamicQueryFactory;
-	}
-
 	public void setDynamicQueryFactory(
 		DynamicQueryFactory dynamicQueryFactory) {
 

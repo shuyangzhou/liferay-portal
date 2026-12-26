@@ -21,8 +21,7 @@ import com.liferay.journal.web.internal.servlet.taglib.util.JournalDDMTemplateAc
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
-import com.liferay.portal.kernel.portlet.PortalPreferences;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
+import com.liferay.portal.kernel.portlet.SearchDisplayStyleUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -209,26 +208,13 @@ public class JournalDDMTemplateDisplayContext {
 			return _displayStyle;
 		}
 
-		PortalPreferences portalPreferences =
-			PortletPreferencesFactoryUtil.getPortalPreferences(
-				_httpServletRequest);
-
-		_displayStyle = ParamUtil.getString(
-			_httpServletRequest, "displayStyle");
-
-		if (Validator.isNull(_displayStyle)) {
-			_displayStyle = portalPreferences.getValue(
-				JournalPortletKeys.JOURNAL + ".ddmTemplates", "display-style",
-				_DISPLAY_VIEWS[0]);
-		}
+		_displayStyle = SearchDisplayStyleUtil.getDisplayStyle(
+			_httpServletRequest, JournalPortletKeys.JOURNAL + ".ddmTemplates",
+			_DISPLAY_VIEWS[0]);
 
 		if (!ArrayUtil.contains(_DISPLAY_VIEWS, _displayStyle)) {
 			_displayStyle = _DISPLAY_VIEWS[0];
 		}
-
-		portalPreferences.setValue(
-			JournalPortletKeys.JOURNAL + ".ddmTemplates", "display-style",
-			_displayStyle);
 
 		return _displayStyle;
 	}
@@ -255,10 +241,6 @@ public class JournalDDMTemplateDisplayContext {
 			"ddm-template-order-by-type", "desc");
 
 		return _orderByType;
-	}
-
-	public boolean isSearch() {
-		return Validator.isNotNull(_getKeywords());
 	}
 
 	private long[] _getDDMTemplateClassPKs() {

@@ -150,6 +150,8 @@ public class FragmentViewportUtil {
 					() -> viewportJSONObject.getString("customCSS", null));
 				setFragmentViewportStyle(
 					() -> FragmentViewportStyleUtil.toFragmentViewportStyle(
+						Objects.equals(
+							fragmentViewportId, FragmentViewport.Id.DESKTOP),
 						viewportJSONObject.getJSONObject("styles")));
 				setId(() -> fragmentViewportId);
 			}

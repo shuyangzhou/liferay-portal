@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
-import java.io.Writer;
 
 import java.util.Date;
 import java.util.Iterator;
@@ -430,16 +429,6 @@ public class JSONObjectImpl implements JSONObject {
 			_jsonObject.write(unsyncCharArrayWriter, indentFactor, 0);
 
 			return unsyncCharArrayWriter.toString();
-		}
-		catch (Exception exception) {
-			throw new JSONException(exception);
-		}
-	}
-
-	@Override
-	public Writer write(Writer writer) throws JSONException {
-		try {
-			return _jsonObject.write(writer);
 		}
 		catch (Exception exception) {
 			throw new JSONException(exception);

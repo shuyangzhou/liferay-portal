@@ -16,26 +16,6 @@ import com.liferay.portal.kernel.util.Validator;
  */
 public class PhoneNumberFormatUtil {
 
-	public static String format(String phoneNumber) {
-		PhoneNumberFormat phoneNumberFormat = _phoneNumberFormatSnapshot.get();
-
-		if (phoneNumberFormat == null) {
-			return phoneNumber;
-		}
-
-		return phoneNumberFormat.format(phoneNumber);
-	}
-
-	public static String strip(String phoneNumber) {
-		PhoneNumberFormat phoneNumberFormat = _phoneNumberFormatSnapshot.get();
-
-		if (phoneNumberFormat == null) {
-			return phoneNumber;
-		}
-
-		return phoneNumberFormat.strip(phoneNumber);
-	}
-
 	public static boolean validate(String phoneNumber) {
 		PhoneNumberFormat phoneNumberFormat = _phoneNumberFormatSnapshot.get();
 

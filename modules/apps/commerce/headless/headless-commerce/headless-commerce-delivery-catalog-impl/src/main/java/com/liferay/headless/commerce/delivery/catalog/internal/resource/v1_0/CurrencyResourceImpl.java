@@ -6,7 +6,6 @@
 package com.liferay.headless.commerce.delivery.catalog.internal.resource.v1_0;
 
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.product.constants.CPField;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -96,14 +95,7 @@ public class CurrencyResourceImpl extends BaseCurrencyResourceImpl {
 			},
 			sorts,
 			document -> _toCurrency(
-				_commerceCurrencyLocalService.getCommerceCurrency(
-					GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)))));
-	}
-
-	private Currency _toCurrency(CommerceCurrency commerceCurrency)
-		throws Exception {
-
-		return _toCurrency(commerceCurrency.getCommerceCurrencyId());
+				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
 	}
 
 	private Currency _toCurrency(Long commerceCurrencyId) throws Exception {
@@ -118,9 +110,6 @@ public class CurrencyResourceImpl extends BaseCurrencyResourceImpl {
 
 	@Reference
 	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference(
 		target = "(component.name=com.liferay.headless.commerce.delivery.catalog.internal.dto.v1_0.converter.CurrencyDTOConverter)"

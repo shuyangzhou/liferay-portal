@@ -72,10 +72,6 @@ public class DataSourceWrapper implements DataSource {
 		_dataSource.setLoginTimeout(seconds);
 	}
 
-	public void setWrappedDataSource(DataSource wrappedDataSource) {
-		_dataSource = wrappedDataSource;
-	}
-
 	@Override
 	public <T> T unwrap(Class<T> clazz) throws SQLException {
 

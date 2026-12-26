@@ -24,15 +24,7 @@ public class UserAssignment implements Assignment {
 		return _name;
 	}
 
-	public void setAssignmentId(long assignmentId) {
-		_assignmentId = assignmentId;
-	}
-
-	public void setName(String name) {
-		_name = name;
-	}
-
-	private long _assignmentId;
-	private String _name;
+	private final long _assignmentId;
+	private final String _name;
 
 }

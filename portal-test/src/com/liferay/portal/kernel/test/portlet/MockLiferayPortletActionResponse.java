@@ -46,18 +46,6 @@ public class MockLiferayPortletActionResponse
 	implements ActionResponse, LiferayPortletResponse {
 
 	@Override
-	public void addDateHeader(String name, long date) {
-	}
-
-	@Override
-	public void addHeader(String name, String value) {
-	}
-
-	@Override
-	public void addIntHeader(String name, int value) {
-	}
-
-	@Override
 	public void addProperty(Cookie cookie) {
 	}
 
@@ -264,10 +252,6 @@ public class MockLiferayPortletActionResponse
 	}
 
 	@Override
-	public void setDateHeader(String name, long date) {
-	}
-
-	@Override
 	public void setEvent(QName qName, Serializable serializable) {
 	}
 
@@ -277,10 +261,6 @@ public class MockLiferayPortletActionResponse
 
 	@Override
 	public void setHeader(String name, String value) {
-	}
-
-	@Override
-	public void setIntHeader(String name, int value) {
 	}
 
 	@Override

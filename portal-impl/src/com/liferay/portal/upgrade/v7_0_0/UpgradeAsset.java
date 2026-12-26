@@ -66,23 +66,6 @@ public class UpgradeAsset extends UpgradeProcess {
 		updateAssetVocabularies();
 	}
 
-	protected long getDDMStructureId(String structureKey) throws Exception {
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select structureId from DDMStructure where structureKey = " +
-					"?")) {
-
-			preparedStatement.setString(1, structureKey);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				if (resultSet.next()) {
-					return resultSet.getLong("structureId");
-				}
-
-				return 0;
-			}
-		}
-	}
-
 	protected void updateAssetEntries() throws Exception {
 		long classNameId = PortalUtil.getClassNameId(
 			"com.liferay.journal.model.JournalArticle");

@@ -235,89 +235,12 @@ public class ProductConfigurationResourceImpl
 			Long id, ProductConfiguration productConfiguration)
 		throws Exception {
 
-		CPConfigurationEntry cpConfigurationEntry =
-			_cpConfigurationEntryService.getCPConfigurationEntry(id);
-
-		ProductShippingConfiguration productShippingConfiguration =
-			_getProductShippingConfiguration(productConfiguration);
-
-		ProductTaxConfiguration productTaxConfiguration =
-			_getProductTaxConfiguration(productConfiguration);
-
 		return _toProductConfiguration(
-			_cpConfigurationEntryService.updateCPConfigurationEntry(
-				GetterUtil.getString(
-					productConfiguration.getExternalReferenceCode(),
-					cpConfigurationEntry.getExternalReferenceCode()),
-				cpConfigurationEntry.getCPConfigurationEntryId(),
-				GetterUtil.getLong(
-					productTaxConfiguration.getId(),
-					cpConfigurationEntry.getCPTaxCategoryId()),
-				ProductConfigurationUtil.getAllowedOrderQuantities(
-					productConfiguration.getAllowedOrderQuantities(),
-					cpConfigurationEntry.getAllowedOrderQuantities()),
-				GetterUtil.getBoolean(
-					productConfiguration.getAllowBackOrder(),
-					cpConfigurationEntry.isBackOrders()),
-				ProductConfigurationUtil.getCommerceAvailabilityEstimateId(
-					_commerceAvailabilityEstimateService,
-					contextCompany.getCompanyId(),
-					cpConfigurationEntry.getCommerceAvailabilityEstimateId(),
-					productConfiguration),
-				GetterUtil.getString(
-					productConfiguration.getInventoryEngine(),
-					cpConfigurationEntry.getCPDefinitionInventoryEngine()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getDepth(),
-					cpConfigurationEntry.getDepth()),
-				GetterUtil.getBoolean(
-					productConfiguration.getDisplayAvailability(),
-					cpConfigurationEntry.isDisplayAvailability()),
-				GetterUtil.getBoolean(
-					productConfiguration.getDisplayStockQuantity(),
-					cpConfigurationEntry.isDisplayStockQuantity()),
-				GetterUtil.getBoolean(
-					productShippingConfiguration.getFreeShipping(),
-					cpConfigurationEntry.isFreeShipping()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getHeight(),
-					cpConfigurationEntry.getHeight()),
-				GetterUtil.getString(
-					productConfiguration.getLowStockAction(),
-					cpConfigurationEntry.getLowStockActivity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMaxOrderQuantity(),
-					cpConfigurationEntry.getMaxOrderQuantity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMinOrderQuantity(),
-					cpConfigurationEntry.getMinOrderQuantity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMinStockQuantity(),
-					cpConfigurationEntry.getMinStockQuantity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMultipleOrderQuantity(),
-					cpConfigurationEntry.getMultipleOrderQuantity()),
-				GetterUtil.getBoolean(
-					productConfiguration.getPurchasable(),
-					cpConfigurationEntry.isPurchasable()),
-				GetterUtil.getBoolean(
-					productShippingConfiguration.getShippable(),
-					cpConfigurationEntry.isShippable()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getShippingExtraPrice(),
-					cpConfigurationEntry.getShippingExtraPrice()),
-				GetterUtil.getBoolean(
-					productShippingConfiguration.getShippingSeparately(),
-					cpConfigurationEntry.isShipSeparately()),
-				GetterUtil.getBoolean(
-					!_isTaxable(productTaxConfiguration),
-					cpConfigurationEntry.isTaxExempt()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getWeight(),
-					cpConfigurationEntry.getWeight()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getWidth(),
-					cpConfigurationEntry.getWidth())),
+			ProductConfigurationUtil.updateCPConfigurationEntry(
+				_commerceAvailabilityEstimateService,
+				contextCompany.getCompanyId(),
+				_cpConfigurationEntryService.getCPConfigurationEntry(id),
+				_cpConfigurationEntryService, productConfiguration),
 			false);
 	}
 
@@ -355,87 +278,10 @@ public class ProductConfigurationResourceImpl
 			cpDefinition.fetchMasterCPConfigurationEntry();
 
 		if (masterCPConfigurationEntry != null) {
-			ProductShippingConfiguration productShippingConfiguration =
-				_getProductShippingConfiguration(productConfiguration);
-
-			ProductTaxConfiguration productTaxConfiguration =
-				_getProductTaxConfiguration(productConfiguration);
-
-			_cpConfigurationEntryService.updateCPConfigurationEntry(
-				GetterUtil.getString(
-					productConfiguration.getExternalReferenceCode(),
-					masterCPConfigurationEntry.getExternalReferenceCode()),
-				masterCPConfigurationEntry.getCPConfigurationEntryId(),
-				GetterUtil.getLong(
-					productTaxConfiguration.getId(),
-					masterCPConfigurationEntry.getCPTaxCategoryId()),
-				ProductConfigurationUtil.getAllowedOrderQuantities(
-					productConfiguration.getAllowedOrderQuantities(),
-					masterCPConfigurationEntry.getAllowedOrderQuantities()),
-				GetterUtil.getBoolean(
-					productConfiguration.getAllowBackOrder(),
-					masterCPConfigurationEntry.isBackOrders()),
-				ProductConfigurationUtil.getCommerceAvailabilityEstimateId(
-					_commerceAvailabilityEstimateService,
-					contextCompany.getCompanyId(),
-					masterCPConfigurationEntry.
-						getCommerceAvailabilityEstimateId(),
-					productConfiguration),
-				GetterUtil.getString(
-					productConfiguration.getInventoryEngine(),
-					masterCPConfigurationEntry.
-						getCPDefinitionInventoryEngine()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getDepth(),
-					masterCPConfigurationEntry.getDepth()),
-				GetterUtil.getBoolean(
-					productConfiguration.getDisplayAvailability(),
-					masterCPConfigurationEntry.isDisplayAvailability()),
-				GetterUtil.getBoolean(
-					productConfiguration.getDisplayStockQuantity(),
-					masterCPConfigurationEntry.isDisplayStockQuantity()),
-				GetterUtil.getBoolean(
-					productShippingConfiguration.getFreeShipping(),
-					masterCPConfigurationEntry.isFreeShipping()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getHeight(),
-					masterCPConfigurationEntry.getHeight()),
-				GetterUtil.getString(
-					productConfiguration.getLowStockAction(),
-					masterCPConfigurationEntry.getLowStockActivity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMaxOrderQuantity(),
-					masterCPConfigurationEntry.getMaxOrderQuantity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMinOrderQuantity(),
-					masterCPConfigurationEntry.getMinOrderQuantity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMinStockQuantity(),
-					masterCPConfigurationEntry.getMinStockQuantity()),
-				BigDecimalUtil.get(
-					productConfiguration.getMultipleOrderQuantity(),
-					masterCPConfigurationEntry.getMultipleOrderQuantity()),
-				GetterUtil.getBoolean(
-					productConfiguration.getPurchasable(),
-					masterCPConfigurationEntry.isPurchasable()),
-				GetterUtil.getBoolean(
-					productShippingConfiguration.getShippable(),
-					masterCPConfigurationEntry.isShippable()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getShippingExtraPrice(),
-					masterCPConfigurationEntry.getShippingExtraPrice()),
-				GetterUtil.getBoolean(
-					productShippingConfiguration.getShippingSeparately(),
-					masterCPConfigurationEntry.isShipSeparately()),
-				GetterUtil.getBoolean(
-					!_isTaxable(productTaxConfiguration),
-					masterCPConfigurationEntry.isTaxExempt()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getWeight(),
-					masterCPConfigurationEntry.getWeight()),
-				GetterUtil.getDouble(
-					productShippingConfiguration.getWidth(),
-					masterCPConfigurationEntry.getWidth()));
+			ProductConfigurationUtil.updateCPConfigurationEntry(
+				_commerceAvailabilityEstimateService,
+				contextCompany.getCompanyId(), masterCPConfigurationEntry,
+				_cpConfigurationEntryService, productConfiguration);
 		}
 
 		ProductConfigurationUtil.updateCPDefinitionInventory(
@@ -506,10 +352,12 @@ public class ProductConfigurationResourceImpl
 		}
 
 		ProductShippingConfiguration productShippingConfiguration =
-			_getProductShippingConfiguration(productConfiguration);
+			ProductConfigurationUtil.getProductShippingConfiguration(
+				productConfiguration);
 
 		ProductTaxConfiguration productTaxConfiguration =
-			_getProductTaxConfiguration(productConfiguration);
+			ProductConfigurationUtil.getProductTaxConfiguration(
+				productConfiguration);
 
 		return _toProductConfiguration(
 			_cpConfigurationEntryService.addCPConfigurationEntry(
@@ -586,42 +434,6 @@ public class ProductConfigurationResourceImpl
 				"patchProductConfiguration",
 				_cpConfigurationEntryModelResourcePermission)
 		).build();
-	}
-
-	private ProductShippingConfiguration _getProductShippingConfiguration(
-		ProductConfiguration productConfiguration) {
-
-		ProductShippingConfiguration productShippingConfiguration =
-			productConfiguration.getProductShippingConfiguration();
-
-		if (productShippingConfiguration == null) {
-			return new ProductShippingConfiguration();
-		}
-
-		return productShippingConfiguration;
-	}
-
-	private ProductTaxConfiguration _getProductTaxConfiguration(
-		ProductConfiguration productConfiguration) {
-
-		ProductTaxConfiguration productTaxConfiguration =
-			productConfiguration.getProductTaxConfiguration();
-
-		if (productTaxConfiguration == null) {
-			return new ProductTaxConfiguration();
-		}
-
-		return productTaxConfiguration;
-	}
-
-	private boolean _isTaxable(
-		ProductTaxConfiguration productTaxConfiguration) {
-
-		if (productTaxConfiguration.getTaxable() == null) {
-			return true;
-		}
-
-		return productTaxConfiguration.getTaxable();
 	}
 
 	private ProductConfiguration _toProductConfiguration(

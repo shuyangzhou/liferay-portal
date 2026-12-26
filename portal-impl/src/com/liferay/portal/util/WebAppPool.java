@@ -18,10 +18,6 @@ import java.util.concurrent.ConcurrentMap;
  */
 public class WebAppPool {
 
-	public static void clear() {
-		_webAppPool.clear();
-	}
-
 	public static Object get(Long webAppId, String key) {
 		Map<String, Object> map = _webAppPool.computeIfAbsent(
 			webAppId, absentWebAppId -> new ConcurrentHashMap<>());
@@ -35,23 +31,6 @@ public class WebAppPool {
 
 				return null;
 			});
-	}
-
-	public static void put(Long webAppId, String key, Object object) {
-		Map<String, Object> map = _webAppPool.get(webAppId);
-
-		if (map == null) {
-			map = new ConcurrentHashMap<>();
-
-			Map<String, Object> previousMap = _webAppPool.putIfAbsent(
-				webAppId, map);
-
-			if (previousMap != null) {
-				map = previousMap;
-			}
-		}
-
-		map.put(key, object);
 	}
 
 	public static Object remove(Long webAppId, String key) {

@@ -143,10 +143,6 @@ public interface DB {
 
 	public String getVersionString();
 
-	public boolean isSupportsAlterColumnName();
-
-	public boolean isSupportsAlterColumnType();
-
 	public boolean isSupportsCharacterSet(Connection connection)
 		throws SQLException;
 
@@ -158,13 +154,9 @@ public interface DB {
 		return false;
 	}
 
-	public boolean isSupportsQueryingAfterException();
-
 	public boolean isSupportsScrollableResults();
 
 	public boolean isSupportsStringCaseSensitiveQuery();
-
-	public boolean isSupportsUpdateWithInnerJoin();
 
 	public void process(UnsafeConsumer<Long, Exception> unsafeConsumer)
 		throws Exception;

@@ -58,10 +58,6 @@ public final class DLStoreRequest implements Serializable {
 		return _fileName;
 	}
 
-	public long getNewRepositoryId() {
-		return _newRepositoryId;
-	}
-
 	public long getRepositoryId() {
 		return _repositoryId;
 	}
@@ -142,12 +138,6 @@ public final class DLStoreRequest implements Serializable {
 
 		public Builder fileExtension(String fileExtension) {
 			_fileExtension = fileExtension;
-
-			return this;
-		}
-
-		public Builder newRepositoryId(long newRepositoryId) {
-			_newRepositoryId = newRepositoryId;
 
 			return this;
 		}

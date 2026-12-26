@@ -80,6 +80,10 @@ public class CacheMBeanImpl extends StandardMBean implements CacheMBean {
 		Duration duration = expiryPolicy.getExpiryForAccess(
 			null, () -> new EhcacheExpiryValue(null, ExpiryPolicy.INFINITE));
 
+		if (duration == null) {
+			return 0;
+		}
+
 		return duration.getSeconds();
 	}
 

@@ -131,12 +131,6 @@ public abstract class BaseTemplateResourceCache
 		_setSecondLevelPortalCache(_secondLevelPortalCache);
 	}
 
-	protected void setModificationCheckInterval(
-		long modificationCheckInterval) {
-
-		_modificationCheckInterval = modificationCheckInterval;
-	}
-
 	protected static final TemplateResource DUMMY_TEMPLATE_RESOURCE =
 		ProxyFactory.newDummyInstance(TemplateResource.class);
 

@@ -26,7 +26,7 @@ import com.liferay.headless.admin.fragment.dto.v1_0.FormFragment;
 import com.liferay.headless.admin.fragment.dto.v1_0.Fragment;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentVersion;
-import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.FragmentEntityModel;
+import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.FragmentAdminEntityModel;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.FragmentSetUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ServiceContextUtil;
 import com.liferay.headless.admin.fragment.internal.util.ConfigurationUtil;
@@ -702,7 +702,8 @@ public class FragmentResourceImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentResourceImpl.class);
 
-	private static final EntityModel _entityModel = new FragmentEntityModel();
+	private static final EntityModel _entityModel =
+		new FragmentAdminEntityModel();
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;

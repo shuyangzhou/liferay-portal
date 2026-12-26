@@ -192,10 +192,6 @@ public class StagedModelType {
 		_classNameId = classNameId;
 	}
 
-	protected void setClassSimpleName(String classSimpleName) {
-		_classSimpleName = classSimpleName;
-	}
-
 	protected void setReferrerClassName(String referrerClassName) {
 		_referrerClassName = referrerClassName;
 

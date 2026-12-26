@@ -29,13 +29,11 @@ import com.liferay.item.selector.criteria.InfoItemItemSelectorReturnType;
 import com.liferay.item.selector.criteria.info.item.criterion.InfoItemItemSelectorCriterion;
 import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.model.JournalArticle;
-import com.liferay.journal.web.internal.configuration.JournalWebConfiguration;
 import com.liferay.journal.web.internal.security.permission.resource.JournalFolderPermission;
 import com.liferay.journal.web.internal.util.JournalUtil;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -113,9 +111,6 @@ public class JournalManagementToolbarDisplayContext
 				AssetVocabularyLocalService.class.getName());
 		_itemSelector = (ItemSelector)httpServletRequest.getAttribute(
 			ItemSelector.class.getName());
-		_journalWebConfiguration =
-			(JournalWebConfiguration)httpServletRequest.getAttribute(
-				JournalWebConfiguration.class.getName());
 		_siteConnectedGroupGroupProvider =
 			(SiteConnectedGroupGroupProvider)httpServletRequest.getAttribute(
 				SiteConnectedGroupGroupProvider.class.getName());
@@ -202,7 +197,7 @@ public class JournalManagementToolbarDisplayContext
 			() -> {
 				Group group = _themeDisplay.getScopeGroup();
 
-				if (_isShowPublishArticlesAction() && !group.isLayout()) {
+				if (_isShowPublishAction() && !group.isLayout()) {
 					return true;
 				}
 
@@ -1101,16 +1096,9 @@ public class JournalManagementToolbarDisplayContext
 			PortletPreferencesFactoryUtil.getPortalPreferences(
 				httpServletRequest);
 
-		String orderByCol = portalPreferences.getValue(
+		_ddmStructureOrderByCol = portalPreferences.getValue(
 			JournalPortletKeys.JOURNAL, "view-more-items-order-by-col",
 			"modified-date");
-
-		if (Validator.isNull(orderByCol)) {
-			orderByCol = ParamUtil.getString(
-				httpServletRequest, SearchContainer.DEFAULT_ORDER_BY_COL_PARAM);
-		}
-
-		_ddmStructureOrderByCol = orderByCol;
 
 		return _ddmStructureOrderByCol;
 	}
@@ -1148,16 +1136,9 @@ public class JournalManagementToolbarDisplayContext
 			PortletPreferencesFactoryUtil.getPortalPreferences(
 				httpServletRequest);
 
-		String orderByType = portalPreferences.getValue(
+		_ddmStructureOrderByType = portalPreferences.getValue(
 			JournalPortletKeys.JOURNAL, "view-more-items-order-by-type",
 			"desc");
-
-		if (Validator.isNull(orderByType)) {
-			orderByType = ParamUtil.getString(
-				httpServletRequest, SearchContainer.DEFAULT_ORDER_BY_COL_PARAM);
-		}
-
-		_ddmStructureOrderByType = orderByType;
 
 		return _ddmStructureOrderByType;
 	}
@@ -1267,10 +1248,6 @@ public class JournalManagementToolbarDisplayContext
 		}
 	}
 
-	private boolean _isShowPublishArticlesAction() {
-		return _isShowPublishAction();
-	}
-
 	private boolean _isTrashEnabled() {
 		try {
 			return _trashHelper.isTrashEnabled(_themeDisplay.getScopeGroupId());
@@ -1296,7 +1273,6 @@ public class JournalManagementToolbarDisplayContext
 	private long[] _groupIds;
 	private final ItemSelector _itemSelector;
 	private final JournalDisplayContext _journalDisplayContext;
-	private final JournalWebConfiguration _journalWebConfiguration;
 	private final SiteConnectedGroupGroupProvider
 		_siteConnectedGroupGroupProvider;
 	private final ThemeDisplay _themeDisplay;

@@ -53,10 +53,8 @@ public class WorkflowDefinitionExportTaskPostAction
 		}
 
 		try {
-			_workflowModelParser.setValidate(false);
-
 			Definition definition = _workflowModelParser.parse(
-				batchEngineExportTask.getCompanyId(), content);
+				batchEngineExportTask.getCompanyId(), content, false);
 
 			workflowDefinition.setContent(
 				() -> WorkflowDefinitionContentUtil.toJSON(
@@ -68,9 +66,6 @@ public class WorkflowDefinitionExportTaskPostAction
 			if (_log.isDebugEnabled()) {
 				_log.debug(workflowDefinitionFileException);
 			}
-		}
-		finally {
-			_workflowModelParser.setValidate(true);
 		}
 	}
 

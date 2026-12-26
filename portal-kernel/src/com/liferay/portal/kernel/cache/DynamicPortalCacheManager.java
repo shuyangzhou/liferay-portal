@@ -37,26 +37,30 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 	}
 
 	@Override
-	public void destroy() {
-		_dynamicPortalCaches.clear();
-	}
-
-	@Override
 	public PortalCache<K, V> fetchPortalCache(String portalCacheName) {
-		return _dynamicPortalCaches.computeIfAbsent(
-			portalCacheName,
-			key -> {
-				PortalCache<K, V> portalCache =
-					_portalCacheManager.fetchPortalCache(portalCacheName);
+		DynamicPortalCache<K, V> dynamicPortalCache = _dynamicPortalCaches.get(
+			portalCacheName);
 
-				if (portalCache == null) {
-					return null;
-				}
+		if (dynamicPortalCache != null) {
+			return dynamicPortalCache;
+		}
 
-				return new DynamicPortalCache<>(
-					this, portalCache, key, portalCache.isMVCC(),
-					portalCache.isSharded());
-			});
+		synchronized (this) {
+			return _dynamicPortalCaches.computeIfAbsent(
+				portalCacheName,
+				key -> {
+					PortalCache<K, V> portalCache =
+						_portalCacheManager.fetchPortalCache(portalCacheName);
+
+					if (portalCache == null) {
+						return null;
+					}
+
+					return new DynamicPortalCache<>(
+						this, portalCache, key, portalCache.isMVCC(),
+						portalCache.isSharded());
+				});
+		}
 	}
 
 	@Override
@@ -80,11 +84,21 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 			String portalCacheName, boolean mvcc, boolean sharded)
 		throws PortalCacheException {
 
-		return _dynamicPortalCaches.computeIfAbsent(
-			portalCacheName,
-			key -> new DynamicPortalCache<>(
-				this, _portalCacheManager.getPortalCache(key, mvcc, sharded),
-				key, mvcc, sharded));
+		DynamicPortalCache<K, V> dynamicPortalCache = _dynamicPortalCaches.get(
+			portalCacheName);
+
+		if (dynamicPortalCache != null) {
+			return dynamicPortalCache;
+		}
+
+		synchronized (this) {
+			return _dynamicPortalCaches.computeIfAbsent(
+				portalCacheName,
+				key -> new DynamicPortalCache<>(
+					this,
+					_portalCacheManager.getPortalCache(key, mvcc, sharded), key,
+					mvcc, sharded));
+		}
 	}
 
 	@Override
@@ -120,7 +134,7 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 	}
 
 	@Override
-	public boolean registerPortalCacheManagerListener(
+	public synchronized boolean registerPortalCacheManagerListener(
 		PortalCacheManagerListener portalCacheManagerListener) {
 
 		PortalCacheManager<K, V> portalCacheManager = _portalCacheManager;
@@ -150,7 +164,7 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 	}
 
 	@Override
-	public boolean unregisterPortalCacheManagerListener(
+	public synchronized boolean unregisterPortalCacheManagerListener(
 		PortalCacheManagerListener portalCacheManagerListener) {
 
 		PortalCacheManager<K, V> portalCacheManager = _portalCacheManager;
@@ -168,13 +182,13 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 	}
 
 	@Override
-	public void unregisterPortalCacheManagerListeners() {
+	public synchronized void unregisterPortalCacheManagerListeners() {
 		_portalCacheManager.unregisterPortalCacheManagerListeners();
 
 		_portalCacheManagerListeners.clear();
 	}
 
-	protected void setPortalCacheManager(
+	protected synchronized void setPortalCacheManager(
 		PortalCacheManager<? extends Serializable, ?> portalCacheManager) {
 
 		if (_portalCacheManager == portalCacheManager) {

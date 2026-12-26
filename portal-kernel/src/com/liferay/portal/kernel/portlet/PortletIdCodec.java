@@ -120,10 +120,6 @@ public class PortletIdCodec {
 		return encode(portletName, 0, StringUtil.randomString(12));
 	}
 
-	public static String encode(String portletName, long userId) {
-		return encode(portletName, userId, null);
-	}
-
 	public static String encode(
 		String portletName, long userId, String instanceId) {
 

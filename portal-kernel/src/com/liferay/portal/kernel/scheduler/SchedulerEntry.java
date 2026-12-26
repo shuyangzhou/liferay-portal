@@ -12,8 +12,6 @@ import java.io.Serializable;
  */
 public interface SchedulerEntry extends Serializable {
 
-	public String getDescription();
-
 	public String getEventListenerClass();
 
 	public TriggerConfiguration getTriggerConfiguration();

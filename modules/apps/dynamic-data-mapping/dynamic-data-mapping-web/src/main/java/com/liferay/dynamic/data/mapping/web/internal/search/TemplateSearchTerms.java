@@ -5,7 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.web.internal.search;
 
-import com.liferay.portal.kernel.dao.search.DAOParamUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.PortletRequest;
@@ -17,9 +16,6 @@ public class TemplateSearchTerms extends TemplateDisplayTerms {
 
 	public TemplateSearchTerms(PortletRequest portletRequest) {
 		super(portletRequest);
-
-		description = DAOParamUtil.getString(portletRequest, DESCRIPTION);
-		name = DAOParamUtil.getString(portletRequest, NAME);
 	}
 
 	public int getStatus() {

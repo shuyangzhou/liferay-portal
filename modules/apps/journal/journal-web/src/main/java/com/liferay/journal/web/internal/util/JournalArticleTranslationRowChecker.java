@@ -22,20 +22,6 @@ public class JournalArticleTranslationRowChecker
 	}
 
 	@Override
-	public boolean isChecked(Object object) {
-		if (object instanceof JournalArticleTranslation) {
-			JournalArticleTranslation articleTranslation =
-				(JournalArticleTranslation)object;
-
-			if (articleTranslation.isDefault()) {
-				return false;
-			}
-		}
-
-		return super.isDisabled(object);
-	}
-
-	@Override
 	public boolean isDisabled(Object object) {
 		if (object instanceof JournalArticleTranslation) {
 			JournalArticleTranslation articleTranslation =

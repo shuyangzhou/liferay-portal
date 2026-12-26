@@ -70,14 +70,6 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 						RepeatableFieldsInfoItemFormProvider.class,
 						FileEntry.class.getName());
 
-			InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
-				_infoItemServiceRegistry.getFirstInfoItemService(
-					InfoItemFieldValuesProvider.class,
-					FileEntry.class.getName());
-
-			InfoItemFieldValues infoItemFieldValues =
-				infoItemFieldValuesProvider.getInfoItemFieldValues(fileEntry);
-
 			DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
 
 			InfoForm infoForm =
@@ -103,11 +95,23 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 			else {
 				mainInfoFieldSetEntry = infoForm.getInfoField(fieldNames[0]);
 
+				if (mainInfoFieldSetEntry == null) {
+					return InfoPage.of(Collections.emptyList());
+				}
+
 				infoFieldSetEntries.add(mainInfoFieldSetEntry);
 			}
 
 			Map<String, List<InfoFieldValue<Object>>>
 				infoFieldValuesByInfoFieldId = new HashMap<>();
+
+			InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
+				_infoItemServiceRegistry.getFirstInfoItemService(
+					InfoItemFieldValuesProvider.class,
+					FileEntry.class.getName());
+
+			InfoItemFieldValues infoItemFieldValues =
+				infoItemFieldValuesProvider.getInfoItemFieldValues(fileEntry);
 
 			int numberOfRepeatableFields = 0;
 

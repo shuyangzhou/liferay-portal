@@ -46,23 +46,6 @@ public class FrontendSourceMapUtilTest {
 	}
 
 	@Test
-	public void testTransferCSS() throws IOException {
-		ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(
-			"Hello World!/*# sourceMappingURL=main.css.map */".getBytes(
-				StandardCharsets.UTF_8));
-
-		ByteArrayOutputStream byteArrayOutputStream =
-			new ByteArrayOutputStream();
-
-		FrontendSourceMapUtil.transferCSS(
-			byteArrayInputStream, byteArrayOutputStream);
-
-		Assert.assertEquals(
-			"Hello World!",
-			byteArrayOutputStream.toString(StandardCharsets.UTF_8));
-	}
-
-	@Test
 	public void testTransferJS() throws IOException {
 		ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(
 			"Hello World!//# sourceMappingURL=main.js.map".getBytes(

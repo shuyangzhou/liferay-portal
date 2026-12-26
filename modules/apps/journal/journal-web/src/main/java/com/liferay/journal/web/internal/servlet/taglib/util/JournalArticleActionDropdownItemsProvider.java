@@ -162,10 +162,7 @@ public class JournalArticleActionDropdownItemsProvider {
 						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).add(
-						() ->
-							hasViewPermission &&
-							(previewContentArticleAction != null),
-						previewContentArticleAction
+						() -> hasViewPermission, previewContentArticleAction
 					).add(
 						() -> {
 							Group group = _themeDisplay.getScopeGroup();
@@ -185,10 +182,7 @@ public class JournalArticleActionDropdownItemsProvider {
 							!singleLanguageSite,
 						_getTranslateActionUnsafeConsumer()
 					).add(
-						() ->
-							hasViewPermission &&
-							(viewContentArticleAction != null),
-						viewContentArticleAction
+						() -> hasViewPermission, viewContentArticleAction
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -286,11 +280,9 @@ public class JournalArticleActionDropdownItemsProvider {
 			dropdownGroupItem -> {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						() ->
-							JournalArticlePermission.contains(
-								_themeDisplay.getPermissionChecker(), _article,
-								ActionKeys.VIEW) &&
-							(previewContentArticleAction != null),
+						() -> JournalArticlePermission.contains(
+							_themeDisplay.getPermissionChecker(), _article,
+							ActionKeys.VIEW),
 						previewContentArticleAction
 					).build());
 				dropdownGroupItem.setSeparator(true);
@@ -385,11 +377,9 @@ public class JournalArticleActionDropdownItemsProvider {
 
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						() ->
-							JournalArticlePermission.contains(
-								_themeDisplay.getPermissionChecker(), _article,
-								ActionKeys.VIEW) &&
-							(previewContentArticleAction != null),
+						() -> JournalArticlePermission.contains(
+							_themeDisplay.getPermissionChecker(), _article,
+							ActionKeys.VIEW),
 						previewContentArticleAction
 					).build());
 
@@ -965,8 +955,8 @@ public class JournalArticleActionDropdownItemsProvider {
 		_getSubscribeArticleActionUnsafeConsumer() {
 
 		if (JournalUtil.isSubscribedToArticle(
-				_article.getCompanyId(), _themeDisplay.getScopeGroupId(),
-				_themeDisplay.getUserId(), _article.getResourcePrimKey())) {
+				_article.getCompanyId(), _themeDisplay.getUserId(),
+				_article.getResourcePrimKey())) {
 
 			return dropdownItem -> {
 				dropdownItem.putData("action", "unsubscribeArticle");
@@ -1233,10 +1223,6 @@ public class JournalArticleActionDropdownItemsProvider {
 	}
 
 	private boolean _isShowPublishArticleAction() {
-		if (_article == null) {
-			return false;
-		}
-
 		StagedModelDataHandler<JournalArticle> stagedModelDataHandler =
 			(StagedModelDataHandler<JournalArticle>)
 				StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
@@ -1254,7 +1240,7 @@ public class JournalArticleActionDropdownItemsProvider {
 	}
 
 	private boolean _isShowViewContentURL() {
-		if ((_article == null) || !_article.hasApprovedVersion()) {
+		if (!_article.hasApprovedVersion()) {
 			return false;
 		}
 

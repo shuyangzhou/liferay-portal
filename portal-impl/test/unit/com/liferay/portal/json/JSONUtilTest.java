@@ -63,26 +63,6 @@ public class JSONUtilTest {
 	}
 
 	@Test
-	public void testAddToStringCollectionWithKey() {
-		List<String> values = new ArrayList<String>() {
-			{
-				add("1");
-				add("2");
-			}
-		};
-
-		JSONUtil.addToStringCollection(
-			values, JSONUtil.put(JSONUtil.put("alpha", "3")), "alpha");
-
-		Assert.assertTrue(values.contains("3"));
-		Assert.assertEquals(values.toString(), 3, values.size());
-
-		JSONUtil.addToStringCollection(values, null, "alpha");
-
-		Assert.assertEquals(values.toString(), 3, values.size());
-	}
-
-	@Test
 	public void testCreateCollector() {
 		List<String> strings = Arrays.asList("foo", "bar", "baz");
 
@@ -378,21 +358,6 @@ public class JSONUtilTest {
 	}
 
 	@Test
-	public void testToIntegerList() {
-		Assert.assertEquals(
-			Collections.emptyList(), JSONUtil.toIntegerList(null));
-		Assert.assertEquals(
-			new ArrayList<Integer>() {
-				{
-					add(1);
-					add(2);
-					add(3);
-				}
-			},
-			JSONUtil.toIntegerList(JSONUtil.putAll(1, 2, 3)));
-	}
-
-	@Test
 	public void testToIntegerListWithKey() {
 		Assert.assertEquals(
 			Collections.emptyList(), JSONUtil.toIntegerList(null, "alpha"));
@@ -408,39 +373,6 @@ public class JSONUtilTest {
 				JSONUtil.putAll(
 					JSONUtil.put("alpha", 1), JSONUtil.put("alpha", 2),
 					JSONUtil.put("alpha", 3)),
-				"alpha"));
-	}
-
-	@Test
-	public void testToIntegerSet() {
-		Assert.assertEquals(
-			Collections.emptySet(), JSONUtil.toIntegerSet(null));
-		Assert.assertEquals(
-			new HashSet<Integer>() {
-				{
-					add(1);
-					add(2);
-					add(3);
-				}
-			},
-			JSONUtil.toIntegerSet(JSONUtil.putAll(1, 2, 3)));
-	}
-
-	@Test
-	public void testToIntegerSetWithKey() {
-		Assert.assertEquals(
-			Collections.emptySet(), JSONUtil.toIntegerSet(null, "alpha"));
-		Assert.assertEquals(
-			new HashSet<Integer>() {
-				{
-					add(1);
-					add(2);
-				}
-			},
-			JSONUtil.toIntegerSet(
-				JSONUtil.putAll(
-					JSONUtil.put("alpha", 1), JSONUtil.put("alpha", 2),
-					JSONUtil.put("beta", 3)),
 				"alpha"));
 	}
 
@@ -625,56 +557,11 @@ public class JSONUtilTest {
 	}
 
 	@Test
-	public void testToLongSet() {
-		Assert.assertEquals(Collections.emptySet(), JSONUtil.toLongSet(null));
-		Assert.assertEquals(
-			new HashSet<Long>() {
-				{
-					add(1L);
-					add(2L);
-					add(3L);
-				}
-			},
-			JSONUtil.toLongSet(JSONUtil.putAll(1, 2, 3)));
-	}
-
-	@Test
-	public void testToLongSetWithKey() {
-		Assert.assertEquals(
-			Collections.emptySet(), JSONUtil.toLongSet(null, "alpha"));
-		Assert.assertEquals(
-			new HashSet<Long>() {
-				{
-					add(1L);
-					add(2L);
-				}
-			},
-			JSONUtil.toLongSet(
-				JSONUtil.putAll(
-					JSONUtil.put("alpha", 1), JSONUtil.put("alpha", 2),
-					JSONUtil.put("beta", 3)),
-				"alpha"));
-	}
-
-	@Test
 	public void testToObjectArray() {
 		Assert.assertArrayEquals(new Object[0], JSONUtil.toObjectArray(null));
 		Assert.assertArrayEquals(
 			new Object[] {1, "beta", true},
 			JSONUtil.toObjectArray(JSONUtil.putAll(1, "beta", true)));
-	}
-
-	@Test
-	public void testToObjectArrayWithKey() {
-		Assert.assertArrayEquals(
-			new Object[0], JSONUtil.toObjectArray(null, "alpha"));
-		Assert.assertArrayEquals(
-			new Object[] {1, true},
-			JSONUtil.toObjectArray(
-				JSONUtil.putAll(
-					JSONUtil.put("alpha", 1), JSONUtil.put("alpha", true),
-					JSONUtil.put("beta", 3)),
-				"alpha"));
 	}
 
 	@Test
@@ -690,56 +577,6 @@ public class JSONUtilTest {
 				}
 			},
 			JSONUtil.toObjectList(JSONUtil.putAll(1, "beta", true)));
-	}
-
-	@Test
-	public void testToObjectListWithKey() {
-		Assert.assertEquals(
-			Collections.emptyList(), JSONUtil.toObjectList(null, "alpha"));
-		Assert.assertEquals(
-			new ArrayList<Object>() {
-				{
-					add(1);
-					add("beta");
-				}
-			},
-			JSONUtil.toObjectList(
-				JSONUtil.putAll(
-					JSONUtil.put("alpha", 1), JSONUtil.put("alpha", "beta"),
-					JSONUtil.put("beta", true)),
-				"alpha"));
-	}
-
-	@Test
-	public void testToObjectSet() {
-		Assert.assertEquals(Collections.emptySet(), JSONUtil.toObjectSet(null));
-		Assert.assertEquals(
-			new HashSet<Object>() {
-				{
-					add(1);
-					add("beta");
-					add(true);
-				}
-			},
-			JSONUtil.toObjectSet(JSONUtil.putAll(1, "beta", true)));
-	}
-
-	@Test
-	public void testToObjectSetWithKey() {
-		Assert.assertEquals(
-			Collections.emptySet(), JSONUtil.toObjectSet(null, "alpha"));
-		Assert.assertEquals(
-			new HashSet<Object>() {
-				{
-					add(1);
-					add("beta");
-				}
-			},
-			JSONUtil.toObjectSet(
-				JSONUtil.putAll(
-					JSONUtil.put("alpha", 1), JSONUtil.put("alpha", "beta"),
-					JSONUtil.put("beta", true)),
-				"alpha"));
 	}
 
 	@Test

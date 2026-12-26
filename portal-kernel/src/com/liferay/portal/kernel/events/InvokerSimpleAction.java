@@ -13,10 +13,6 @@ import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
  */
 public class InvokerSimpleAction extends SimpleAction {
 
-	public InvokerSimpleAction(SimpleAction simpleAction) {
-		this(simpleAction, Thread.currentThread().getContextClassLoader());
-	}
-
 	public InvokerSimpleAction(
 		SimpleAction simpleAction, ClassLoader classLoader) {
 

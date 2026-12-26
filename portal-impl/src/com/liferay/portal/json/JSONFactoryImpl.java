@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONSerializer;
-import com.liferay.portal.kernel.json.JSONTransformer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ClassUtil;
@@ -26,7 +25,6 @@ import java.lang.reflect.InvocationTargetException;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 import org.jabsorb.serializer.MarshallException;
@@ -170,18 +168,6 @@ public class JSONFactoryImpl implements JSONFactory {
 	}
 
 	@Override
-	public JSONTransformer createJavaScriptNormalizerJSONTransformer(
-		List<String> javaScriptAttributes) {
-
-		throw new UnsupportedOperationException();
-	}
-
-	@Override
-	public Object deserialize(JSONObject jsonObject) {
-		return deserialize(jsonObject.toString());
-	}
-
-	@Override
 	public Object deserialize(String json) {
 		try {
 			return _jsonSerializer.fromJSON(json);
@@ -246,17 +232,6 @@ public class JSONFactoryImpl implements JSONFactory {
 	}
 
 	@Override
-	public String looseSerialize(
-		Object object, JSONTransformer jsonTransformer, Class<?> clazz) {
-
-		JSONSerializer jsonSerializer = createJSONSerializer();
-
-		jsonSerializer.transform(jsonTransformer, clazz);
-
-		return jsonSerializer.serialize(object);
-	}
-
-	@Override
 	public String looseSerialize(Object object, String... includes) {
 		JSONSerializer jsonSerializer = createJSONSerializer();
 
@@ -268,17 +243,6 @@ public class JSONFactoryImpl implements JSONFactory {
 	@Override
 	public String looseSerializeDeep(Object object) {
 		JSONSerializer jsonSerializer = createJSONSerializer();
-
-		return jsonSerializer.serializeDeep(object);
-	}
-
-	@Override
-	public String looseSerializeDeep(
-		Object object, JSONTransformer jsonTransformer, Class<?> clazz) {
-
-		JSONSerializer jsonSerializer = createJSONSerializer();
-
-		jsonSerializer.transform(jsonTransformer, clazz);
 
 		return jsonSerializer.serializeDeep(object);
 	}

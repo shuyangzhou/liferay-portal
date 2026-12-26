@@ -30,20 +30,12 @@ public class LayoutQueryStringComposite {
 		return _queryString;
 	}
 
-	public void setFriendlyURL(String friendlyURL) {
-		_friendlyURL = friendlyURL;
-	}
-
 	public void setLayout(Layout layout) {
 		_layout = layout;
 	}
 
-	public void setQueryString(String queryString) {
-		_queryString = queryString;
-	}
-
-	private String _friendlyURL;
+	private final String _friendlyURL;
 	private Layout _layout;
-	private String _queryString;
+	private final String _queryString;
 
 }

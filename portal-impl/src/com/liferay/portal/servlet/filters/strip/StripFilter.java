@@ -258,41 +258,8 @@ public class StripFilter extends BasePortalFilter {
 
 		String content = extractContent(charBuffer, length);
 
-		String minifiedContent = content;
-
-		if (PropsValues.MINIFIER_INLINE_CONTENT_CACHE_ENABLED) {
-			CacheKeyGenerator cacheKeyGenerator =
-				CacheKeyGeneratorUtil.getCacheKeyGenerator(
-					StripFilter.class.getName());
-
-			String key = String.valueOf(cacheKeyGenerator.getCacheKey(content));
-
-			minifiedContent = _minifierPortalCache.get(key);
-
-			if (minifiedContent == null) {
-				minifiedContent = content;
-
-				boolean skipCache = false;
-
-				for (String skipJavaScript :
-						PropsValues.
-							MINIFIER_INLINE_CONTENT_CACHE_SKIP_JAVASCRIPT) {
-
-					if (minifiedContent.contains(skipJavaScript)) {
-						skipCache = true;
-
-						break;
-					}
-				}
-
-				if (!skipCache) {
-					_minifierPortalCache.put(key, minifiedContent);
-				}
-			}
-		}
-
-		if (Validator.isNotNull(minifiedContent)) {
-			writer.write(minifiedContent);
+		if (Validator.isNotNull(content)) {
+			writer.write(content);
 		}
 
 		outputCloseTag(charBuffer, writer, _MARKER_SCRIPT_CLOSE);
@@ -414,6 +381,8 @@ public class StripFilter extends BasePortalFilter {
 		}
 
 		Matcher matcher = _javaScriptPattern.matcher(charBuffer);
+
+		matcher.region(startPos, startPos + length);
 
 		return matcher.find();
 	}

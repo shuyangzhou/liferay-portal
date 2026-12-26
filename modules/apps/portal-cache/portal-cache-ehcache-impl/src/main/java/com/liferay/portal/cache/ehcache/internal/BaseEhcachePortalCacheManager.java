@@ -113,7 +113,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 			});
 	}
 
-	@Override
 	public void destroy() {
 		_portalCaches.clear();
 

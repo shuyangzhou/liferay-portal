@@ -24,12 +24,6 @@ public class RepositorySearchQueryBuilderUtil {
 		return repositorySearchQueryBuilder.getFullQuery(searchContext);
 	}
 
-	public static RepositorySearchQueryBuilder
-		getRepositorySearchQueryBuilder() {
-
-		return _repositorySearchQueryBuilderSnapshot.get();
-	}
-
 	private static final Snapshot<RepositorySearchQueryBuilder>
 		_repositorySearchQueryBuilderSnapshot = new Snapshot<>(
 			RepositorySearchQueryBuilderUtil.class,

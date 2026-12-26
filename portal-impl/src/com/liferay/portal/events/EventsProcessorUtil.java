@@ -91,13 +91,6 @@ public class EventsProcessorUtil {
 		process(key, classes, new LifecycleEvent(ids));
 	}
 
-	public static void processEvent(
-			LifecycleAction lifecycleAction, LifecycleEvent lifecycleEvent)
-		throws ActionException {
-
-		lifecycleAction.processLifecycleEvent(lifecycleEvent);
-	}
-
 	protected EventsProcessorUtil() {
 	}
 

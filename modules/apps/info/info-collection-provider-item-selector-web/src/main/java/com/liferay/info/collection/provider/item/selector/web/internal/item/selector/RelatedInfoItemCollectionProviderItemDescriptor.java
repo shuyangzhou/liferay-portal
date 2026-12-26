@@ -7,11 +7,8 @@ package com.liferay.info.collection.provider.item.selector.web.internal.item.sel
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.VerticalCard;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
-import com.liferay.info.collection.provider.SingleFormVariationInfoCollectionProvider;
 import com.liferay.info.collection.provider.item.selector.web.internal.frontend.taglib.clay.servlet.taglib.RelatedInfoItemCollectionProviderVerticalCard;
-import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.portal.kernel.dao.search.RowChecker;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -19,13 +16,11 @@ import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Locale;
-
 /**
  * @author Diego Hu
  */
 public class RelatedInfoItemCollectionProviderItemDescriptor
-	implements ItemSelectorViewDescriptor.ItemDescriptor {
+	extends BaseInfoCollectionProviderItemDescriptor {
 
 	public RelatedInfoItemCollectionProviderItemDescriptor(
 		HttpServletRequest httpServletRequest,
@@ -37,39 +32,9 @@ public class RelatedInfoItemCollectionProviderItemDescriptor
 	}
 
 	@Override
-	public String getIcon() {
-		return null;
-	}
-
-	@Override
-	public String getImageURL() {
-		return null;
-	}
-
-	@Override
 	public String getPayload() {
-		return JSONUtil.put(
-			"itemSubtype",
-			() -> {
-				if (!(_relatedInfoItemCollectionProvider instanceof
-						SingleFormVariationInfoCollectionProvider)) {
-
-					return null;
-				}
-
-				SingleFormVariationInfoCollectionProvider<?>
-					singleFormVariationInfoCollectionProvider =
-						(SingleFormVariationInfoCollectionProvider<?>)
-							_relatedInfoItemCollectionProvider;
-
-				return singleFormVariationInfoCollectionProvider.
-					getFormVariationKey();
-			}
-		).put(
-			"itemType",
-			_relatedInfoItemCollectionProvider.getCollectionItemClassName()
-		).put(
-			"key", _relatedInfoItemCollectionProvider.getKey()
+		return getPayloadJSONObject(
+			_relatedInfoItemCollectionProvider
 		).put(
 			"sourceItemType",
 			_relatedInfoItemCollectionProvider.getSourceItemClassName()
@@ -84,16 +49,6 @@ public class RelatedInfoItemCollectionProviderItemDescriptor
 					themeDisplay.getLocale());
 			}
 		).toString();
-	}
-
-	@Override
-	public String getSubtitle(Locale locale) {
-		return null;
-	}
-
-	@Override
-	public String getTitle(Locale locale) {
-		return null;
 	}
 
 	@Override

@@ -50,27 +50,6 @@ public class JSONUtil {
 		}
 	}
 
-	public static void addToStringCollection(
-		Collection<String> collection, JSONArray jsonArray,
-		String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return;
-		}
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			collection.add((String)value);
-		}
-	}
-
 	public static JSONArray concat(JSONArray... jsonArrays) {
 		JSONArray newJSONArray = _createJSONArray();
 
@@ -629,20 +608,6 @@ public class JSONUtil {
 		return ArrayUtil.toArray(values.toArray(new Integer[0]));
 	}
 
-	public static List<Integer> toIntegerList(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return new ArrayList<>();
-		}
-
-		List<Integer> values = new ArrayList<>(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			values.add(jsonArray.getInt(i));
-		}
-
-		return values;
-	}
-
 	public static List<Integer> toIntegerList(
 		JSONArray jsonArray, String jsonObjectKey) {
 
@@ -651,44 +616,6 @@ public class JSONUtil {
 		}
 
 		List<Integer> values = new ArrayList<>(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(jsonObject.getInt(jsonObjectKey));
-		}
-
-		return values;
-	}
-
-	public static Set<Integer> toIntegerSet(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Integer> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			values.add(jsonArray.getInt(i));
-		}
-
-		return values;
-	}
-
-	public static Set<Integer> toIntegerSet(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Integer> values = HashSet.newHashSet(jsonArray.length());
 
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);
@@ -977,44 +904,6 @@ public class JSONUtil {
 		return values;
 	}
 
-	public static Set<Long> toLongSet(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Long> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			values.add(jsonArray.getLong(i));
-		}
-
-		return values;
-	}
-
-	public static Set<Long> toLongSet(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Long> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(jsonObject.getLong(jsonObjectKey));
-		}
-
-		return values;
-	}
-
 	public static Object[] toObjectArray(JSONArray jsonArray) {
 		if (jsonArray == null) {
 			return new Object[0];
@@ -1029,18 +918,6 @@ public class JSONUtil {
 		return values;
 	}
 
-	public static Object[] toObjectArray(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new Object[0];
-		}
-
-		List<Object> values = toObjectList(jsonArray, jsonObjectKey);
-
-		return values.toArray(new Object[0]);
-	}
-
 	public static List<Object> toObjectList(JSONArray jsonArray) {
 		if (jsonArray == null) {
 			return new ArrayList<>();
@@ -1050,68 +927,6 @@ public class JSONUtil {
 
 		for (int i = 0; i < jsonArray.length(); i++) {
 			values.add(jsonArray.get(i));
-		}
-
-		return values;
-	}
-
-	public static List<Object> toObjectList(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new ArrayList<>();
-		}
-
-		List<Object> values = new ArrayList<>(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(value);
-		}
-
-		return values;
-	}
-
-	public static Set<Object> toObjectSet(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Object> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			values.add(jsonArray.get(i));
-		}
-
-		return values;
-	}
-
-	public static Set<Object> toObjectSet(
-		JSONArray jsonArray, String jsonObjectKey) {
-
-		if (jsonArray == null) {
-			return new HashSet<>();
-		}
-
-		Set<Object> values = HashSet.newHashSet(jsonArray.length());
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			Object value = jsonObject.opt(jsonObjectKey);
-
-			if (value == null) {
-				continue;
-			}
-
-			values.add(value);
 		}
 
 		return values;

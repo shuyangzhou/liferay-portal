@@ -16,8 +16,6 @@ public class Sort implements Serializable {
 
 	public static final int CUSTOM_TYPE = 9;
 
-	public static final int DOC_TYPE = 1;
-
 	public static final int DOUBLE_TYPE = 7;
 
 	public static final int FLOAT_TYPE = 5;

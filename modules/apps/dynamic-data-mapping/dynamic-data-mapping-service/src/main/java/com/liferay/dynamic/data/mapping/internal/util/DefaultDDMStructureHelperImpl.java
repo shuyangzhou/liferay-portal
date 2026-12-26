@@ -9,11 +9,7 @@ import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.constants.DDMTemplateConstants;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.io.DDMFormLayoutDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormLayoutDeserializerDeserializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormLayoutDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
@@ -182,36 +178,25 @@ public class DefaultDDMStructureHelperImpl
 		return null;
 	}
 
-	protected DDMForm deserialize(
-		String content, DDMFormDeserializer ddmFormDeserializer) {
-
-		DDMFormDeserializerDeserializeRequest.Builder builder =
-			DDMFormDeserializerDeserializeRequest.Builder.newBuilder(content);
-
-		DDMFormDeserializerDeserializeResponse
-			ddmFormDeserializerDeserializeResponse =
-				ddmFormDeserializer.deserialize(builder.build());
-
-		return ddmFormDeserializerDeserializeResponse.getDDMForm();
-	}
-
 	protected DDMForm getDDMForm(
-		long groupId, Locale locale, Element structureElement) {
+			long groupId, Locale locale, Element structureElement)
+		throws Exception {
 
 		Element structureElementDefinitionElement = structureElement.element(
 			"definition");
 
 		if (structureElementDefinitionElement != null) {
-			return deserialize(
-				structureElementDefinitionElement.getTextTrim(),
-				_jsonDDMFormDeserializer);
+			return DDMFormDeserializeUtil.deserialize(
+				_jsonDDMFormDeserializer,
+				structureElementDefinitionElement.getTextTrim());
 		}
 
 		Element structureElementRootElement = structureElement.element("root");
 
 		String definition = structureElementRootElement.asXML();
 
-		DDMForm ddmForm = deserialize(definition, _xsdDDMFormDeserializer);
+		DDMForm ddmForm = DDMFormDeserializeUtil.deserialize(
+			_xsdDDMFormDeserializer, definition);
 
 		ddmForm = _ddm.updateDDMFormDefaultLocale(ddmForm, locale);
 
@@ -276,22 +261,16 @@ public class DefaultDDMStructureHelperImpl
 	}
 
 	private DDMFormLayout _getDDMFormLayout(
-		Element structureElement, DDMForm ddmForm) {
+			Element structureElement, DDMForm ddmForm)
+		throws Exception {
 
 		Element structureElementLayoutElement = structureElement.element(
 			"layout");
 
 		if (structureElementLayoutElement != null) {
-			DDMFormLayoutDeserializerDeserializeRequest.Builder builder =
-				DDMFormLayoutDeserializerDeserializeRequest.Builder.newBuilder(
-					structureElementLayoutElement.getTextTrim());
-
-			DDMFormLayoutDeserializerDeserializeResponse
-				ddmFormLayoutDeserializerDeserializeResponse =
-					_jsonDDMFormLayoutDeserializer.deserialize(builder.build());
-
-			return ddmFormLayoutDeserializerDeserializeResponse.
-				getDDMFormLayout();
+			return DDMFormLayoutDeserializeUtil.deserialize(
+				_jsonDDMFormLayoutDeserializer,
+				structureElementLayoutElement.getTextTrim());
 		}
 
 		return _ddm.getDefaultDDMFormLayout(ddmForm);

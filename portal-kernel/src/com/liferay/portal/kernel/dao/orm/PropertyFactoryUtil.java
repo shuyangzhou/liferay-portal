@@ -14,10 +14,6 @@ public class PropertyFactoryUtil {
 		return _projectionFactory.forName(propertyName);
 	}
 
-	public static PropertyFactory getPropertyFactory() {
-		return _projectionFactory;
-	}
-
 	public void setPropertyFactory(PropertyFactory projectionFactory) {
 		_projectionFactory = projectionFactory;
 	}

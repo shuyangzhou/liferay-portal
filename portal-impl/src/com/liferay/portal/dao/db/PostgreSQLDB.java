@@ -164,11 +164,6 @@ public class PostgreSQLDB extends BaseDB {
 	}
 
 	@Override
-	public boolean isSupportsQueryingAfterException() {
-		return false;
-	}
-
-	@Override
 	protected void createSyncDeleteTrigger(
 			Connection connection, String sourceTableName,
 			String targetTableName, String triggerName,

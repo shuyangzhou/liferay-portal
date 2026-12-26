@@ -22,6 +22,7 @@ import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValue;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.model.CPSpecificationOption;
 import com.liferay.commerce.product.model.CProduct;
@@ -31,6 +32,7 @@ import com.liferay.commerce.product.service.CPDefinitionLinkLocalService;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueLocalService;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
+import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
@@ -550,51 +552,29 @@ public class CPDefinitionModelDocumentContributor
 	}
 
 	private BigDecimal _getBasePrice(List<CPInstance> cpInstances) {
-		if (cpInstances.isEmpty()) {
-			return null;
-		}
-
 		BigDecimal lowestPrice = null;
-
-		CommercePriceEntry commercePriceEntry = null;
 
 		for (CPInstance cpInstance : cpInstances) {
 			if (!cpInstance.isApproved()) {
 				continue;
 			}
 
-			commercePriceEntry =
-				_commercePriceEntryLocalService.
-					getInstanceBaseCommercePriceEntry(
-						cpInstance.getCPInstanceUuid(),
-						CommercePriceListConstants.TYPE_PRICE_LIST,
-						StringPool.BLANK);
+			List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+				_cpInstanceUnitOfMeasureLocalService.
+					getActiveCPInstanceUnitOfMeasures(
+						cpInstance.getCPInstanceId());
 
-			if ((commercePriceEntry == null) ||
-				commercePriceEntry.isPriceOnApplication()) {
-
-				continue;
+			if (cpInstanceUnitOfMeasures.isEmpty()) {
+				lowestPrice = _getLowestPrice(
+					cpInstance, lowestPrice, StringPool.BLANK);
 			}
 
-			BigDecimal price = commercePriceEntry.getPrice();
+			for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+					cpInstanceUnitOfMeasures) {
 
-			if (lowestPrice == null) {
-				lowestPrice = price;
+				lowestPrice = _getLowestPrice(
+					cpInstance, lowestPrice, cpInstanceUnitOfMeasure.getKey());
 			}
-
-			BigDecimal promoPrice = cpInstance.getPromoPrice();
-
-			if ((promoPrice.compareTo(BigDecimal.ZERO) > 0) &&
-				BigDecimalUtil.lt(promoPrice, price)) {
-
-				price = promoPrice;
-			}
-
-			if (!BigDecimalUtil.lt(price, lowestPrice)) {
-				continue;
-			}
-
-			lowestPrice = price;
 		}
 
 		return lowestPrice;
@@ -643,6 +623,48 @@ public class CPDefinitionModelDocumentContributor
 
 				return cpDefinitionSpecificationOptionValue;
 			});
+	}
+
+	private BigDecimal _getLowestPrice(
+		CPInstance cpInstance, BigDecimal lowestPrice,
+		String unitOfMeasureKey) {
+
+		CommercePriceEntry commercePriceEntry =
+			_commercePriceEntryLocalService.getInstanceBaseCommercePriceEntry(
+				cpInstance.getCPInstanceUuid(),
+				CommercePriceListConstants.TYPE_PRICE_LIST, unitOfMeasureKey);
+
+		if ((commercePriceEntry == null) || !commercePriceEntry.isApproved() ||
+			commercePriceEntry.isPriceOnApplication()) {
+
+			return lowestPrice;
+		}
+
+		BigDecimal price = commercePriceEntry.getPrice();
+
+		CommercePriceEntry promotionCommercePriceEntry =
+			_commercePriceEntryLocalService.getInstanceBaseCommercePriceEntry(
+				cpInstance.getCPInstanceUuid(),
+				CommercePriceListConstants.TYPE_PROMOTION, unitOfMeasureKey);
+
+		if ((promotionCommercePriceEntry != null) &&
+			promotionCommercePriceEntry.isApproved() &&
+			!promotionCommercePriceEntry.isPriceOnApplication()) {
+
+			BigDecimal promoPrice = promotionCommercePriceEntry.getPrice();
+
+			if (BigDecimalUtil.gt(promoPrice, BigDecimal.ZERO) &&
+				BigDecimalUtil.lt(promoPrice, price)) {
+
+				price = promoPrice;
+			}
+		}
+
+		if ((lowestPrice == null) || BigDecimalUtil.lt(price, lowestPrice)) {
+			return price;
+		}
+
+		return lowestPrice;
 	}
 
 	private String[] _getReverseCPDefinitionIds(long cProductId, String type) {
@@ -711,6 +733,10 @@ public class CPDefinitionModelDocumentContributor
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;
+
+	@Reference
+	private CPInstanceUnitOfMeasureLocalService
+		_cpInstanceUnitOfMeasureLocalService;
 
 	@Reference
 	private ExpandoBridgeIndexer _expandoBridgeIndexer;

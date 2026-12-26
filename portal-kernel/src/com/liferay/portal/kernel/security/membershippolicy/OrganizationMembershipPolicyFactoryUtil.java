@@ -17,12 +17,6 @@ public class OrganizationMembershipPolicyFactoryUtil {
 			getOrganizationMembershipPolicy();
 	}
 
-	public static OrganizationMembershipPolicyFactory
-		getOrganizationMembershipPolicyFactory() {
-
-		return _organizationMembershipPolicyFactory;
-	}
-
 	public void setOrganizationMembershipPolicyFactory(
 		OrganizationMembershipPolicyFactory
 			organizationMembershipPolicyFactory) {

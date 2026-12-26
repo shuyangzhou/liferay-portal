@@ -56,10 +56,6 @@ public class HttpAuthorizationHeader {
 		_authParameters.put(name, value);
 	}
 
-	public void setScheme(String scheme) {
-		_scheme = scheme;
-	}
-
 	@Override
 	public String toString() {
 		if (_scheme.equals(SCHEME_BASIC) &&
@@ -97,6 +93,6 @@ public class HttpAuthorizationHeader {
 	}
 
 	private final Map<String, String> _authParameters = new LinkedHashMap<>();
-	private String _scheme;
+	private final String _scheme;
 
 }

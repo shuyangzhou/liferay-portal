@@ -14,7 +14,6 @@ import jakarta.portlet.PortletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -87,12 +86,6 @@ public class LanguageUtil {
 	}
 
 	public static String format(
-		Locale locale, String pattern, List<Object> arguments) {
-
-		return _language.format(locale, pattern, arguments);
-	}
-
-	public static String format(
 		Locale locale, String pattern, Object argument) {
 
 		return _language.format(locale, pattern, argument);
@@ -158,14 +151,6 @@ public class LanguageUtil {
 	}
 
 	public static String get(
-		HttpServletRequest httpServletRequest, ResourceBundle resourceBundle,
-		String key, String defaultValue) {
-
-		return _language.get(
-			httpServletRequest, resourceBundle, key, defaultValue);
-	}
-
-	public static String get(
 		HttpServletRequest httpServletRequest, String key) {
 
 		return _language.get(httpServletRequest, key);
@@ -218,10 +203,6 @@ public class LanguageUtil {
 		return _language.getBCP47LanguageId(locale);
 	}
 
-	public static String getBCP47LanguageId(PortletRequest portletRequest) {
-		return _language.getBCP47LanguageId(portletRequest);
-	}
-
 	public static Set<Locale> getCompanyAvailableLocales(long companyId) {
 		return _language.getCompanyAvailableLocales(companyId);
 	}
@@ -240,10 +221,6 @@ public class LanguageUtil {
 
 	public static String getLanguageId(PortletRequest portletRequest) {
 		return _language.getLanguageId(portletRequest);
-	}
-
-	public static long getLastModified() {
-		return _language.getLastModified();
 	}
 
 	public static Locale getLocale(long groupId, String languageCode) {
@@ -282,18 +259,10 @@ public class LanguageUtil {
 		return _language.getTimeDescription(httpServletRequest, milliseconds);
 	}
 
-	public static String getTimeDescription(Locale locale, long milliseconds) {
-		return _language.getTimeDescription(locale, milliseconds);
-	}
-
 	public static String getTimeDescription(
 		Locale locale, long milliseconds, boolean approximate) {
 
 		return _language.getTimeDescription(locale, milliseconds, approximate);
-	}
-
-	public static String getTimeDescription(Locale locale, Long milliseconds) {
-		return _language.getTimeDescription(locale, milliseconds);
 	}
 
 	public static void init() {

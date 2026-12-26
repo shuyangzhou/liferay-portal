@@ -37,7 +37,6 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import java.io.Serializable;
 
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
@@ -65,12 +64,6 @@ public class ExpandoBridgeImpl implements ExpandoBridge {
 	}
 
 	@Override
-	public void addAttribute(String name) throws PortalException {
-		addAttribute(
-			name, ExpandoColumnConstants.STRING, null, _isSecure(true));
-	}
-
-	@Override
 	public void addAttribute(String name, boolean secure)
 		throws PortalException {
 
@@ -80,13 +73,6 @@ public class ExpandoBridgeImpl implements ExpandoBridge {
 	@Override
 	public void addAttribute(String name, int type) throws PortalException {
 		addAttribute(name, type, null, _isSecure(true));
-	}
-
-	@Override
-	public void addAttribute(String name, int type, boolean secure)
-		throws PortalException {
-
-		addAttribute(name, type, null, secure);
 	}
 
 	@Override
@@ -259,46 +245,6 @@ public class ExpandoBridgeImpl implements ExpandoBridge {
 					}
 
 					attributes.remove(column.getName());
-				}
-			}
-		}
-		catch (Exception exception) {
-			ReflectionUtil.throwException(exception);
-		}
-
-		return attributes;
-	}
-
-	@Override
-	public Map<String, Serializable> getAttributes(Collection<String> names) {
-		return getAttributes(names, _isSecure(false));
-	}
-
-	@Override
-	public Map<String, Serializable> getAttributes(
-		Collection<String> names, boolean secure) {
-
-		Map<String, Serializable> attributes = null;
-
-		try {
-			attributes = ExpandoValueLocalServiceUtil.getData(
-				_companyId, _className,
-				ExpandoTableConstants.DEFAULT_TABLE_NAME, names, _classPK);
-
-			if (secure) {
-				PermissionChecker permissionChecker =
-					GuestOrUserUtil.getPermissionChecker();
-
-				for (String name : names) {
-					if (ExpandoColumnPermissionUtil.contains(
-							permissionChecker, _companyId, _className,
-							ExpandoTableConstants.DEFAULT_TABLE_NAME, name,
-							ActionKeys.VIEW)) {
-
-						continue;
-					}
-
-					attributes.remove(name);
 				}
 			}
 		}
@@ -499,18 +445,8 @@ public class ExpandoBridgeImpl implements ExpandoBridge {
 	}
 
 	@Override
-	public void setClassName(String className) {
-		_className = className;
-	}
-
-	@Override
 	public void setClassPK(long classPK) {
 		_classPK = classPK;
-	}
-
-	@Override
-	public void setCompanyId(long companyId) {
-		_companyId = companyId;
 	}
 
 	protected boolean equals(
@@ -617,7 +553,7 @@ public class ExpandoBridgeImpl implements ExpandoBridge {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ExpandoBridgeImpl.class);
 
-	private String _className;
+	private final String _className;
 	private long _classPK;
 	private long _companyId;
 

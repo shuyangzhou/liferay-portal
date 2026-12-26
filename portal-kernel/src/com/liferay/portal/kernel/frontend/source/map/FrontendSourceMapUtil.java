@@ -42,19 +42,6 @@ public class FrontendSourceMapUtil {
 		return matcher.replaceAll(StringPool.BLANK);
 	}
 
-	public static void transferCSS(
-			InputStream inputStream, OutputStream outputStream)
-		throws IOException {
-
-		String text = StringUtil.read(inputStream);
-
-		if (text != null) {
-			text = stripCSSSourceMapping(text);
-
-			outputStream.write(text.getBytes(StandardCharsets.UTF_8));
-		}
-	}
-
 	public static void transferJS(
 			InputStream inputStream, OutputStream outputStream)
 		throws IOException {

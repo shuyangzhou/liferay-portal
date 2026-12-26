@@ -50,14 +50,6 @@ public abstract class BaseUpgradeResourceBlock extends UpgradeProcess {
 
 	protected abstract String getPrimaryKeyName();
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link #getTableName()}
-	 */
-	@Deprecated
-	protected Class<?> getTableClass() {
-		return null;
-	}
-
 	protected abstract String getTableName();
 
 	protected abstract boolean hasUserId();

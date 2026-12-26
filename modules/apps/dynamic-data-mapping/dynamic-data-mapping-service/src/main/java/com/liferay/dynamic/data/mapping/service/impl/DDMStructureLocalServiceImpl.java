@@ -21,6 +21,7 @@ import com.liferay.dynamic.data.mapping.exception.StructureNameException;
 import com.liferay.dynamic.data.mapping.internal.constants.DDMDestinationNames;
 import com.liferay.dynamic.data.mapping.internal.search.util.DDMSearchUtil;
 import com.liferay.dynamic.data.mapping.internal.util.DDMFormTemplateSynchonizer;
+import com.liferay.dynamic.data.mapping.internal.util.DDMStructurePredicateUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
@@ -59,10 +60,8 @@ import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.Table;
-import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
@@ -1089,7 +1088,8 @@ public class DDMStructureLocalServiceImpl
 		).from(
 			DDMStructureTable.INSTANCE
 		).where(
-			_getPredicate(companyId, groupIds, classNameId, keywords)
+			DDMStructurePredicateUtil.getPredicate(
+				classNameId, companyId, _customSQL, groupIds, keywords, null)
 		).as(
 			"tempDDMStructure", DDMStructureTable.INSTANCE
 		);
@@ -1209,7 +1209,9 @@ public class DDMStructureLocalServiceImpl
 			).from(
 				DDMStructureTable.INSTANCE
 			).where(
-				_getPredicate(companyId, groupIds, classNameId, keywords)
+				DDMStructurePredicateUtil.getPredicate(
+					classNameId, companyId, _customSQL, groupIds, keywords,
+					null)
 			));
 	}
 
@@ -1867,71 +1869,6 @@ public class DDMStructureLocalServiceImpl
 		}
 
 		return parentStructure.getFullHierarchyDDMForm();
-	}
-
-	private Predicate _getPredicate(
-		long companyId, long[] groupIds, long classNameId, String keywords) {
-
-		Predicate predicate = DDMStructureTable.INSTANCE.companyId.eq(
-			companyId
-		).and(
-			DDMStructureTable.INSTANCE.classNameId.eq(classNameId)
-		).and(
-			DDMStructureTable.INSTANCE.type.eq(0)
-		);
-
-		Predicate groupIdsPredicate = null;
-
-		for (long groupId : groupIds) {
-			Predicate groupIdPredicate = DDMStructureTable.INSTANCE.groupId.eq(
-				groupId);
-
-			if (groupIdsPredicate == null) {
-				groupIdsPredicate = groupIdPredicate;
-			}
-			else {
-				groupIdsPredicate = groupIdsPredicate.or(groupIdPredicate);
-			}
-		}
-
-		if (groupIdsPredicate != null) {
-			predicate = predicate.and(groupIdsPredicate.withParentheses());
-		}
-
-		Predicate keywordsPredicate = null;
-
-		for (String keyword : _customSQL.keywords(keywords, true)) {
-			if (keyword == null) {
-				continue;
-			}
-
-			Predicate keywordPredicate = DSLFunctionFactoryUtil.lower(
-				DSLFunctionFactoryUtil.castClobText(
-					DDMStructureTable.INSTANCE.name)
-			).like(
-				keyword
-			).or(
-				DSLFunctionFactoryUtil.lower(
-					DSLFunctionFactoryUtil.castClobText(
-						DDMStructureTable.INSTANCE.description)
-				).like(
-					keyword
-				)
-			);
-
-			if (keywordsPredicate == null) {
-				keywordsPredicate = keywordPredicate;
-			}
-			else {
-				keywordsPredicate = keywordsPredicate.or(keywordPredicate);
-			}
-		}
-
-		if (keywordsPredicate != null) {
-			predicate = predicate.and(keywordsPredicate.withParentheses());
-		}
-
-		return predicate;
 	}
 
 	private String _getStructureKey(String structureKey) {

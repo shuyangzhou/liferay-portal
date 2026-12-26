@@ -317,10 +317,6 @@ public class Field implements Serializable {
 		_fields.add(field);
 	}
 
-	public Date[] getDates() {
-		return _dates;
-	}
-
 	public List<Field> getFields() {
 		return _fields;
 	}

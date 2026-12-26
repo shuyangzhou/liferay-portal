@@ -6,8 +6,6 @@
 package com.liferay.headless.commerce.delivery.catalog.internal.dto.v1_0.converter;
 
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.product.catalog.CPCatalogEntry;
-import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 
 import java.util.HashMap;
@@ -19,44 +17,17 @@ import java.util.Locale;
 public class ProductDTOConverterContext extends DefaultDTOConverterContext {
 
 	public ProductDTOConverterContext(
-		CommerceContext commerceContext, CPCatalogEntry cpCatalogEntry,
-		Object id, Locale locale) {
+		CommerceContext commerceContext, Object id, Locale locale) {
 
-		this(commerceContext, cpCatalogEntry, null, id, locale);
-	}
+		super(false, new HashMap<>(), null, id, locale, null, null);
 
-	public ProductDTOConverterContext(
-		CommerceContext commerceContext, CPDefinition cpDefinition, Object id,
-		Locale locale) {
-
-		this(commerceContext, null, cpDefinition, id, locale);
-	}
-
-	public CPCatalogEntry getCPCatalogEntry() {
-		return _cpCatalogEntry;
-	}
-
-	public CPDefinition getCPDefinition() {
-		return _cpDefinition;
+		_commerceContext = commerceContext;
 	}
 
 	public CommerceContext getCommerceContext() {
 		return _commerceContext;
 	}
 
-	private ProductDTOConverterContext(
-		CommerceContext commerceContext, CPCatalogEntry cpCatalogEntry,
-		CPDefinition cpDefinition, Object id, Locale locale) {
-
-		super(false, new HashMap<>(), null, id, locale, null, null);
-
-		_commerceContext = commerceContext;
-		_cpCatalogEntry = cpCatalogEntry;
-		_cpDefinition = cpDefinition;
-	}
-
 	private final CommerceContext _commerceContext;
-	private final CPCatalogEntry _cpCatalogEntry;
-	private final CPDefinition _cpDefinition;
 
 }

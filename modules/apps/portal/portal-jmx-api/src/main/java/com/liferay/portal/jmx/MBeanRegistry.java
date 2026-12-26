@@ -27,10 +27,6 @@ public interface MBeanRegistry {
 		throws InstanceAlreadyExistsException, MBeanRegistrationException,
 			   NotCompliantMBeanException;
 
-	public void replace(
-			String objectCacheKey, Object object, ObjectName objectName)
-		throws Exception;
-
 	public void unregister(
 			String objectNameCacheKey, ObjectName defaultObjectName)
 		throws InstanceNotFoundException, MBeanRegistrationException;

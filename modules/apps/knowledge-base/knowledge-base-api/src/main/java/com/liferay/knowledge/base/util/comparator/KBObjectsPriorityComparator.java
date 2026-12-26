@@ -15,10 +15,10 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class KBObjectsPriorityComparator<T> extends OrderByComparator<T> {
 
 	public static final String ORDER_BY_ASC =
-		"modelFolder DESC, priority ASC, title ASC";
+		"modelFolder DESC, priority ASC, title ASC, modelId ASC";
 
 	public static final String ORDER_BY_DESC =
-		"modelFolder DESC, priority DESC, title ASC";
+		"modelFolder DESC, priority DESC, title ASC, modelId ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"priority", "title"};
 

@@ -593,6 +593,17 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				ReplenishmentQuantityTable.INSTANCE.sumAwaitingColumn
 			).as(
 				ReplenishmentQuantityTable.INSTANCE.sumAwaitingColumn.getName()
+			),
+			DSLFunctionFactoryUtil.sum(
+				DSLFunctionFactoryUtil.caseWhenThen(
+					CommerceInventoryWarehouseTable.INSTANCE.active.eq(true),
+					CommerceInventoryWarehouseItemTable.INSTANCE.
+						reservedQuantity
+				).elseEnd(
+					CommerceInventoryWarehouseItemTable.INSTANCE.quantity
+				)
+			).as(
+				"SUM_RESERVED"
 			)
 		).from(
 			CommerceInventoryWarehouseItemTable.INSTANCE
@@ -719,10 +730,15 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 					stock[4], BigDecimal.ZERO);
 			}
 
-			ciWarehouseItems.add(
-				new CIWarehouseItem(
-					skuCode, unitOfMeasureKey, bookedQuantity,
-					replenishmentQuantity, stockQuantity));
+			CIWarehouseItem ciWarehouseItem = new CIWarehouseItem(
+				skuCode, unitOfMeasureKey, bookedQuantity,
+				replenishmentQuantity, stockQuantity);
+
+			if ((stock.length > 5) && (stock[5] != null)) {
+				ciWarehouseItem.setReservedQuantity((BigDecimal)stock[5]);
+			}
+
+			ciWarehouseItems.add(ciWarehouseItem);
 		}
 
 		return ciWarehouseItems;

@@ -203,7 +203,8 @@ public class CollectionDisplayPageElementDefinitionDTOConverter
 
 		CollectionDisplayViewportDefinition
 			collectionDisplayViewportDefinition =
-				_toCollectionDisplayViewportDefinition(viewportJSONObject);
+				_toCollectionDisplayViewportDefinition(
+					viewportJSONObject, collectionDisplayViewportId);
 
 		if (collectionDisplayViewportDefinition == null) {
 			return null;
@@ -221,7 +222,8 @@ public class CollectionDisplayPageElementDefinitionDTOConverter
 
 	private CollectionDisplayViewportDefinition
 		_toCollectionDisplayViewportDefinition(
-			JSONObject collectionDisplayViewportConfigurationJSONObject) {
+			JSONObject collectionDisplayViewportConfigurationJSONObject,
+			CollectionDisplayViewport.Id collectionDisplayViewportId) {
 
 		String align =
 			collectionDisplayViewportConfigurationJSONObject.getString(
@@ -269,6 +271,7 @@ public class CollectionDisplayPageElementDefinitionDTOConverter
 			});
 		collectionDisplayViewportDefinition.setHidden(
 			() -> _toHidden(
+				collectionDisplayViewportId,
 				collectionDisplayViewportConfigurationJSONObject.getJSONObject(
 					"styles")));
 		collectionDisplayViewportDefinition.setJustify(
@@ -381,18 +384,23 @@ public class CollectionDisplayPageElementDefinitionDTOConverter
 		};
 	}
 
-	private boolean _toHidden(JSONObject stylesJSONObject) {
-		if (JSONUtil.isEmpty(stylesJSONObject)) {
+	private Boolean _toHidden(
+		CollectionDisplayViewport.Id collectionDisplayViewportId,
+		JSONObject stylesJSONObject) {
+
+		if ((stylesJSONObject != null) && stylesJSONObject.has("display")) {
+			return StringUtil.equals(
+				stylesJSONObject.getString("display"), "none");
+		}
+
+		if (Objects.equals(
+				collectionDisplayViewportId,
+				CollectionDisplayViewport.Id.DESKTOP)) {
+
 			return false;
 		}
 
-		String display = stylesJSONObject.getString("display", null);
-
-		if ((display == null) || !StringUtil.equals(display, "none")) {
-			return false;
-		}
-
-		return true;
+		return null;
 	}
 
 	private ListStyle _toListStyle(

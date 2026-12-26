@@ -29,18 +29,6 @@ public class DDMStructurePermission {
 			permissionChecker, ddmStructure, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long ddmStructureId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<DDMStructure> modelResourcePermission =
-			_ddmStructureModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, ddmStructureId, actionId);
-	}
-
 	public static boolean containsAddDDMStructurePermission(
 			PermissionChecker permissionChecker, long groupId, long classNameId)
 		throws PortalException {

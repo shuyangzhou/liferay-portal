@@ -9,10 +9,14 @@ import com.liferay.commerce.exception.NoSuchAvailabilityEstimateException;
 import com.liferay.commerce.model.CPDAvailabilityEstimate;
 import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.model.CommerceAvailabilityEstimate;
+import com.liferay.commerce.product.model.CPConfigurationEntry;
+import com.liferay.commerce.product.service.CPConfigurationEntryService;
 import com.liferay.commerce.service.CPDAvailabilityEstimateService;
 import com.liferay.commerce.service.CPDefinitionInventoryService;
 import com.liferay.commerce.service.CommerceAvailabilityEstimateService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductConfiguration;
+import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductShippingConfiguration;
+import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductTaxConfiguration;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -87,6 +91,120 @@ public class ProductConfigurationUtil {
 		return commerceAvailabilityEstimate.getCommerceAvailabilityEstimateId();
 	}
 
+	public static ProductShippingConfiguration getProductShippingConfiguration(
+		ProductConfiguration productConfiguration) {
+
+		ProductShippingConfiguration productShippingConfiguration =
+			productConfiguration.getProductShippingConfiguration();
+
+		if (productShippingConfiguration == null) {
+			return new ProductShippingConfiguration();
+		}
+
+		return productShippingConfiguration;
+	}
+
+	public static ProductTaxConfiguration getProductTaxConfiguration(
+		ProductConfiguration productConfiguration) {
+
+		ProductTaxConfiguration productTaxConfiguration =
+			productConfiguration.getProductTaxConfiguration();
+
+		if (productTaxConfiguration == null) {
+			return new ProductTaxConfiguration();
+		}
+
+		return productTaxConfiguration;
+	}
+
+	public static CPConfigurationEntry updateCPConfigurationEntry(
+			CommerceAvailabilityEstimateService
+				commerceAvailabilityEstimateService,
+			long companyId, CPConfigurationEntry cpConfigurationEntry,
+			CPConfigurationEntryService cpConfigurationEntryService,
+			ProductConfiguration productConfiguration)
+		throws PortalException {
+
+		ProductShippingConfiguration productShippingConfiguration =
+			getProductShippingConfiguration(productConfiguration);
+
+		ProductTaxConfiguration productTaxConfiguration =
+			getProductTaxConfiguration(productConfiguration);
+
+		return cpConfigurationEntryService.updateCPConfigurationEntry(
+			GetterUtil.getString(
+				productConfiguration.getExternalReferenceCode(),
+				cpConfigurationEntry.getExternalReferenceCode()),
+			cpConfigurationEntry.getCPConfigurationEntryId(),
+			GetterUtil.getLong(
+				productTaxConfiguration.getId(),
+				cpConfigurationEntry.getCPTaxCategoryId()),
+			getAllowedOrderQuantities(
+				productConfiguration.getAllowedOrderQuantities(),
+				cpConfigurationEntry.getAllowedOrderQuantities()),
+			GetterUtil.getBoolean(
+				productConfiguration.getAllowBackOrder(),
+				cpConfigurationEntry.isBackOrders()),
+			getCommerceAvailabilityEstimateId(
+				commerceAvailabilityEstimateService, companyId,
+				cpConfigurationEntry.getCommerceAvailabilityEstimateId(),
+				productConfiguration),
+			GetterUtil.getString(
+				productConfiguration.getInventoryEngine(),
+				cpConfigurationEntry.getCPDefinitionInventoryEngine()),
+			GetterUtil.getDouble(
+				productShippingConfiguration.getDepth(),
+				cpConfigurationEntry.getDepth()),
+			GetterUtil.getBoolean(
+				productConfiguration.getDisplayAvailability(),
+				cpConfigurationEntry.isDisplayAvailability()),
+			GetterUtil.getBoolean(
+				productConfiguration.getDisplayStockQuantity(),
+				cpConfigurationEntry.isDisplayStockQuantity()),
+			GetterUtil.getBoolean(
+				productShippingConfiguration.getFreeShipping(),
+				cpConfigurationEntry.isFreeShipping()),
+			GetterUtil.getDouble(
+				productShippingConfiguration.getHeight(),
+				cpConfigurationEntry.getHeight()),
+			GetterUtil.getString(
+				productConfiguration.getLowStockAction(),
+				cpConfigurationEntry.getLowStockActivity()),
+			BigDecimalUtil.get(
+				productConfiguration.getMaxOrderQuantity(),
+				cpConfigurationEntry.getMaxOrderQuantity()),
+			BigDecimalUtil.get(
+				productConfiguration.getMinOrderQuantity(),
+				cpConfigurationEntry.getMinOrderQuantity()),
+			BigDecimalUtil.get(
+				productConfiguration.getMinStockQuantity(),
+				cpConfigurationEntry.getMinStockQuantity()),
+			BigDecimalUtil.get(
+				productConfiguration.getMultipleOrderQuantity(),
+				cpConfigurationEntry.getMultipleOrderQuantity()),
+			GetterUtil.getBoolean(
+				productConfiguration.getPurchasable(),
+				cpConfigurationEntry.isPurchasable()),
+			GetterUtil.getBoolean(
+				productShippingConfiguration.getShippable(),
+				cpConfigurationEntry.isShippable()),
+			GetterUtil.getDouble(
+				productShippingConfiguration.getShippingExtraPrice(),
+				cpConfigurationEntry.getShippingExtraPrice()),
+			GetterUtil.getBoolean(
+				productShippingConfiguration.getShippingSeparately(),
+				cpConfigurationEntry.isShipSeparately()),
+			GetterUtil.getBoolean(
+				!_isTaxable(productTaxConfiguration),
+				cpConfigurationEntry.isTaxExempt()),
+			GetterUtil.getDouble(
+				productShippingConfiguration.getWeight(),
+				cpConfigurationEntry.getWeight()),
+			GetterUtil.getDouble(
+				productShippingConfiguration.getWidth(),
+				cpConfigurationEntry.getWidth()));
+	}
+
 	public static void updateCPDAvailabilityEstimate(
 			CommerceAvailabilityEstimateService
 				commerceAvailabilityEstimateService,
@@ -127,7 +245,9 @@ public class ProductConfigurationUtil {
 			GetterUtil.get(
 				productConfiguration.getInventoryEngine(),
 				cpDefinitionInventory.getCPDefinitionInventoryEngine()),
-			productConfiguration.getLowStockAction(),
+			GetterUtil.get(
+				productConfiguration.getLowStockAction(),
+				cpDefinitionInventory.getLowStockActivity()),
 			GetterUtil.get(
 				productConfiguration.getDisplayAvailability(),
 				cpDefinitionInventory.isDisplayAvailability()),
@@ -152,6 +272,16 @@ public class ProductConfigurationUtil {
 			BigDecimalUtil.get(
 				productConfiguration.getMultipleOrderQuantity(),
 				cpDefinitionInventory.getMultipleOrderQuantity()));
+	}
+
+	private static boolean _isTaxable(
+		ProductTaxConfiguration productTaxConfiguration) {
+
+		if (productTaxConfiguration.getTaxable() == null) {
+			return true;
+		}
+
+		return productTaxConfiguration.getTaxable();
 	}
 
 }

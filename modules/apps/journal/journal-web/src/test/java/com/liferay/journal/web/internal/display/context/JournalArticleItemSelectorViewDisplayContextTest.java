@@ -11,7 +11,6 @@ import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalFolderLocalServiceUtil;
 import com.liferay.journal.service.JournalFolderServiceUtil;
 import com.liferay.journal.web.internal.configuration.JournalWebConfiguration;
-import com.liferay.journal.web.internal.item.selector.JournalArticleItemSelectorView;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -405,22 +404,12 @@ public class JournalArticleItemSelectorViewDisplayContextTest {
 			scopeGroupType
 		);
 
-		JournalArticleItemSelectorView journalArticleItemSelectorView =
-			Mockito.mock(JournalArticleItemSelectorView.class);
-
-		Mockito.when(
-			journalArticleItemSelectorView.getTitle(Mockito.any())
-		).thenReturn(
-			RandomTestUtil.randomString()
-		);
-
 		JournalArticleItemSelectorViewDisplayContext
 			journalArticleItemSelectorViewDisplayContext =
 				new JournalArticleItemSelectorViewDisplayContext(
 					_httpServletRequest,
 					Mockito.mock(InfoItemItemSelectorCriterion.class),
 					RandomTestUtil.randomString(),
-					journalArticleItemSelectorView,
 					Mockito.mock(JournalWebConfiguration.class), _portal,
 					new MockLiferayPortletURL(),
 					Mockito.mock(ResourcePermissionLocalService.class),
@@ -496,7 +485,6 @@ public class JournalArticleItemSelectorViewDisplayContextTest {
 					_httpServletRequest,
 					Mockito.mock(InfoItemItemSelectorCriterion.class),
 					RandomTestUtil.randomString(),
-					Mockito.mock(JournalArticleItemSelectorView.class),
 					Mockito.mock(JournalWebConfiguration.class), _portal,
 					new MockLiferayPortletURL(),
 					Mockito.mock(ResourcePermissionLocalService.class),

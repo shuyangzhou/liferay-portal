@@ -13,11 +13,8 @@ import com.liferay.headless.admin.user.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.headless.admin.user.dto.v1_0.TaxonomyCategoryReference;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
-
-import java.util.Objects;
 
 /**
  * @author Balazs Breier
@@ -73,14 +70,13 @@ public class TaxonomyCategoryBriefUtil {
 						dtoConverterContext.isAcceptAllLanguages(),
 						assetCategory.getTitleMap()));
 				setTaxonomyCategoryReference(
-					() -> _toTaxonomyCategoryReference(
-						assetCategory, dtoConverterContext));
+					() -> _toTaxonomyCategoryReference(assetCategory));
 			}
 		};
 	}
 
 	private static TaxonomyCategoryReference _toTaxonomyCategoryReference(
-		AssetCategory assetCategory, DTOConverterContext dtoConverterContext) {
+		AssetCategory assetCategory) {
 
 		return new TaxonomyCategoryReference() {
 			{
@@ -88,13 +84,6 @@ public class TaxonomyCategoryBriefUtil {
 					assetCategory::getExternalReferenceCode);
 				setSiteKey(
 					() -> {
-						if (Objects.equals(
-								GetterUtil.getLong(assetCategory.getGroupId()),
-								dtoConverterContext.getAttribute("groupId"))) {
-
-							return null;
-						}
-
 						Group group = GroupLocalServiceUtil.fetchGroup(
 							assetCategory.getGroupId());
 

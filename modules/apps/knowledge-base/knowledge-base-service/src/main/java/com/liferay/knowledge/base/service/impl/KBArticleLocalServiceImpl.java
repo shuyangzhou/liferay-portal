@@ -14,6 +14,7 @@ import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.knowledge.base.configuration.KBGroupServiceConfiguration;
 import com.liferay.knowledge.base.constants.AdminActivityKeys;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
@@ -435,9 +436,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 		KBArticle kbArticle = getLatestKBArticle(
 			resourcePrimKey, WorkflowConstants.STATUS_ANY);
 
-		return kbArticleLocalService.deleteKBArticle(
-			PrincipalThreadLocal.getUserId(), kbArticle.getResourcePrimKey(),
-			kbArticle.getVersion());
+		return kbArticleLocalService.deleteKBArticle(kbArticle);
 	}
 
 	@Override
@@ -2914,7 +2913,9 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 		Date now = new Date();
 
 		if (expirationDate != null) {
-			if (expirationDate.before(now)) {
+			if (!ExportImportThreadLocal.isImportInProcess() &&
+				expirationDate.before(now)) {
+
 				throw new KBArticleExpirationDateException(
 					"Expiration date " + expirationDate + " is in the past");
 			}
@@ -2927,7 +2928,9 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			}
 		}
 
-		if ((reviewDate != null) && reviewDate.before(now)) {
+		if (!ExportImportThreadLocal.isImportInProcess() &&
+			(reviewDate != null) && reviewDate.before(now)) {
+
 			throw new KBArticleReviewDateException(
 				"Review date is " + reviewDate + " in the past");
 		}

@@ -6,7 +6,9 @@
 package com.liferay.knowledge.base.web.internal.layout.display.page.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
+import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.model.KBArticle;
@@ -26,6 +28,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -105,6 +108,55 @@ public class KBArticleLayoutDisplayPageProviderTest {
 		Assert.assertNull(
 			_layoutDisplayPageProvider.getLayoutDisplayPageObjectProvider(
 				_group.getGroupId(), StringPool.BLANK));
+
+		_testGetLayoutDisplayPageObjectProviderWithDraft();
+	}
+
+	private void _assertLayoutDisplayPageObjectProvider(
+		InfoItemIdentifier infoItemIdentifier, KBArticle kbArticle) {
+
+		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
+			_layoutDisplayPageProvider.getLayoutDisplayPageObjectProvider(
+				kbArticle.getGroupId(),
+				new InfoItemReference(
+					KBArticle.class.getName(), infoItemIdentifier));
+
+		Assert.assertEquals(
+			kbArticle.getResourcePrimKey(),
+			layoutDisplayPageObjectProvider.getClassPK());
+		Assert.assertEquals(
+			kbArticle, layoutDisplayPageObjectProvider.getDisplayObject());
+	}
+
+	private void _testGetLayoutDisplayPageObjectProviderWithDraft()
+		throws Exception {
+
+		KBArticle kbArticle = _kbArticleLocalService.addKBArticle(
+			null, TestPropsValues.getUserId(),
+			_classNameLocalService.getClassNameId(KBFolder.class),
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			StringUtil.randomString(), null, StringUtil.randomString(),
+			StringUtil.randomString(), null, null, new Date(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_kbArticleLocalService.updateKBArticle(
+			kbArticle.getUserId(), kbArticle.getResourcePrimKey(),
+			StringUtil.randomString(), kbArticle.getContent(),
+			kbArticle.getDescription(), null, null, kbArticle.getDisplayDate(),
+			null, null, null, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_kbArticleLocalService.updateStatus(
+			kbArticle.getUserId(), kbArticle.getResourcePrimKey(),
+			WorkflowConstants.STATUS_DRAFT,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_assertLayoutDisplayPageObjectProvider(
+			new ClassPKInfoItemIdentifier(kbArticle.getResourcePrimKey()),
+			kbArticle);
+		_assertLayoutDisplayPageObjectProvider(
+			new ERCInfoItemIdentifier(kbArticle.getExternalReferenceCode()),
+			kbArticle);
 	}
 
 	@Inject

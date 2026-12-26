@@ -26,15 +26,7 @@ public class RoleAssignment implements Assignment {
 		return _groupIds;
 	}
 
-	public void setAssignmentId(long assignmentId) {
-		_assignmentId = assignmentId;
-	}
-
-	public void setGroupId(List<Long> groupIds) {
-		_groupIds = groupIds;
-	}
-
-	private long _assignmentId;
-	private List<Long> _groupIds;
+	private final long _assignmentId;
+	private final List<Long> _groupIds;
 
 }

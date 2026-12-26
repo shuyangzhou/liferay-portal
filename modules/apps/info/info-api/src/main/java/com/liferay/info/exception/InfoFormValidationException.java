@@ -555,7 +555,7 @@ public class InfoFormValidationException extends InfoFormException {
 
 		@Override
 		public String getLocalizedMessage(String fieldLabel, Locale locale) {
-			return super.getLocalizedMessage(locale);
+			return getLocalizedMessage(locale);
 		}
 
 		private final String _infoFieldLabel;

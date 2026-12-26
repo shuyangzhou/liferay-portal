@@ -5,9 +5,6 @@
 
 package com.liferay.knowledge.base.web.internal.layout.display.page;
 
-import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
-import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.util.AssetHelper;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.model.KBArticle;
@@ -26,13 +23,10 @@ public class KBArticleLayoutDisplayPageObjectProvider
 	implements LayoutDisplayPageObjectProvider<KBArticle> {
 
 	public KBArticleLayoutDisplayPageObjectProvider(
-			KBArticle kbArticle, AssetHelper assetHelper)
-		throws PortalException {
+		KBArticle kbArticle, AssetHelper assetHelper) {
 
 		_kbArticle = kbArticle;
 		_assetHelper = assetHelper;
-
-		_assetEntry = _getAssetEntry(kbArticle);
 	}
 
 	@Override
@@ -47,7 +41,7 @@ public class KBArticleLayoutDisplayPageObjectProvider
 
 	@Override
 	public long getClassPK() {
-		return _kbArticle.getKbArticleId();
+		return _kbArticle.getResourcePrimKey();
 	}
 
 	@Override
@@ -73,7 +67,7 @@ public class KBArticleLayoutDisplayPageObjectProvider
 	@Override
 	public String getKeywords(Locale locale) {
 		return _assetHelper.getAssetKeywords(
-			_assetEntry.getClassName(), _assetEntry.getClassPK(), locale);
+			KBArticle.class.getName(), _kbArticle.getClassPK(), locale);
 	}
 
 	@Override
@@ -101,18 +95,6 @@ public class KBArticleLayoutDisplayPageObjectProvider
 		}
 	}
 
-	private AssetEntry _getAssetEntry(KBArticle kbArticle)
-		throws PortalException {
-
-		AssetRendererFactory<?> assetRendererFactory =
-			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClass(
-				KBArticle.class);
-
-		return assetRendererFactory.getAssetEntry(
-			KBArticle.class.getName(), kbArticle.getClassPK());
-	}
-
-	private final AssetEntry _assetEntry;
 	private final AssetHelper _assetHelper;
 	private final KBArticle _kbArticle;
 

@@ -183,6 +183,9 @@ public class PortalCacheExtenderTest {
 
 		_bundle = _installBundle(_BUNDLE_SYMBOLIC_NAME, _multiVmXML, null);
 
+		_assertCacheConfig(
+			PortalCacheManagerNames.MULTI_VM, 1000, defaultConfigCacheName, 0L);
+
 		_assertRequireSerialization(defaultConfigCacheName, false);
 		_assertRequireSerialization(offHeapConfigCacheName, true);
 	}

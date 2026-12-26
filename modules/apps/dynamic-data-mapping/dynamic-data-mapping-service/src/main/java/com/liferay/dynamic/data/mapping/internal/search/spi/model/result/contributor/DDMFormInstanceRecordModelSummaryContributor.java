@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.search.Document;
-import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
@@ -43,17 +42,8 @@ public class DDMFormInstanceRecordModelSummaryContributor
 		long ddmFormInstanceId = GetterUtil.getLong(
 			document.get("formInstanceId"));
 
-		String prefix = Field.SNIPPET + StringPool.UNDERLINE;
-
-		String description = document.get(
-			locale, prefix + Field.DESCRIPTION, Field.DESCRIPTION);
-
-		Summary summary = new Summary(
-			_getTitle(ddmFormInstanceId, locale), description);
-
-		summary.setMaxContentLength(200);
-
-		return summary;
+		return new Summary(
+			_getTitle(ddmFormInstanceId, locale), StringPool.BLANK);
 	}
 
 	private ResourceBundle _getResourceBundle(Locale defaultLocale) {

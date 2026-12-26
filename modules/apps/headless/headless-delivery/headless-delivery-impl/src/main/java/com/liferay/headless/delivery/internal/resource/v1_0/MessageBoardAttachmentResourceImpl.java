@@ -200,11 +200,17 @@ public class MessageBoardAttachmentResourceImpl
 			throw new BadRequestException("No file found in body");
 		}
 
+		MessageBoardAttachment messageBoardAttachment =
+			multipartBody.getValueAsNullableInstance(
+				"messageBoardAttachment", MessageBoardAttachment.class);
+
 		Folder folder = mbMessage.addAttachmentsFolder();
 
 		return _toMessageBoardAttachment(
 			_portletFileRepository.addPortletFileEntry(
-				null, mbMessage.getGroupId(), contextUser.getUserId(),
+				(messageBoardAttachment != null) ?
+					messageBoardAttachment.getExternalReferenceCode() : null,
+				mbMessage.getGroupId(), contextUser.getUserId(),
 				MBMessage.class.getName(), mbMessage.getMessageId(),
 				MBConstants.SERVICE_NAME, folder.getFolderId(),
 				binaryFile.getInputStream(), binaryFile.getFileName(),

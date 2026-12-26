@@ -48,8 +48,6 @@ import com.liferay.site.initializer.kernel.util.SiteInitializerThreadLocal;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.sql.SQLException;
-
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
@@ -214,57 +212,8 @@ public class PortalInstances {
 		return companyId;
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             PortalInstancePool#getCompanyIds}
-	 */
-	@Deprecated
-	public static long[] getCompanyIds() {
-		return PortalInstancePool.getCompanyIds();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             PortalInstancePool#getCompanyIds}
-	 */
-	@Deprecated
-	public static long[] getCompanyIdsBySQL() throws SQLException {
-		return PortalInstancePool.getCompanyIds();
-	}
-
 	public static Long getCopyInProcessCompanyId() {
 		return _copyInProcessCompanyId;
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             PortalInstancePool#getDefaultCompanyId}
-	 */
-	@Deprecated
-	public static long getDefaultCompanyId() {
-		return PortalInstancePool.getDefaultCompanyId();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             PortalInstancePool#getDefaultCompanyId}
-	 */
-	@Deprecated
-	public static long getDefaultCompanyIdBySQL() throws SQLException {
-		return PortalInstancePool.getDefaultCompanyId();
-	}
-
-	public static Long getImportInProcessCompanyId() {
-		return _importInProcessCompanyId;
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *             PortalInstancePool#getWebIds}}
-	 */
-	@Deprecated
-	public static String[] getWebIds() {
-		return PortalInstancePool.getWebIds();
 	}
 
 	public static long initCompany(Company company) {

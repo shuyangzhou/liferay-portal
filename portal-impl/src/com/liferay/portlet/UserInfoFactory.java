@@ -14,9 +14,6 @@ import com.liferay.portal.kernel.portlet.CustomUserAttributes;
 import com.liferay.portal.kernel.portlet.UserAttributes;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.util.InstanceFactory;
-import com.liferay.portal.kernel.util.PortalUtil;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -27,26 +24,6 @@ import java.util.Map;
  * @author Brian Wing Shun Chan
  */
 public class UserInfoFactory {
-
-	public static LinkedHashMap<String, String> getUserInfo(
-		HttpServletRequest httpServletRequest, Portlet portlet) {
-
-		if (httpServletRequest.getRemoteUser() == null) {
-			return null;
-		}
-
-		LinkedHashMap<String, String> userInfo = new LinkedHashMap<>();
-
-		try {
-			userInfo = getUserInfo(
-				PortalUtil.getUser(httpServletRequest), userInfo, portlet);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
-
-		return userInfo;
-	}
 
 	public static LinkedHashMap<String, String> getUserInfo(
 		long userId, Portlet portlet) {

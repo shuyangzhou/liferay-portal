@@ -287,7 +287,7 @@ public class ProductResourceImpl extends BaseProductResourceImpl {
 
 		return _productDTOConverter.toDTO(
 			new ProductDTOConverterContext(
-				commerceContext, cpDefinition, cpDefinition.getCPDefinitionId(),
+				commerceContext, cpDefinition.getCPDefinitionId(),
 				contextAcceptLanguage.getPreferredLocale()));
 	}
 
@@ -304,8 +304,7 @@ public class ProductResourceImpl extends BaseProductResourceImpl {
 			products.add(
 				_productDTOConverter.toDTO(
 					new ProductDTOConverterContext(
-						commerceContext, cpCatalogEntry,
-						cpCatalogEntry.getCPDefinitionId(),
+						commerceContext, cpCatalogEntry.getCPDefinitionId(),
 						contextAcceptLanguage.getPreferredLocale())));
 		}
 

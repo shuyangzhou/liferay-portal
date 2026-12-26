@@ -7,6 +7,8 @@ package com.liferay.portal.kernel.increment;
 
 import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
 
+import java.util.Date;
+
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -22,100 +24,45 @@ public class OverrideIncrementTest {
 
 	@Test
 	public void testConstructorAndFactory() {
-		IntegerOverrideIncrement integerOverrideIncrement1 =
-			new IntegerOverrideIncrement(1);
+		Date date1 = new Date(1);
 
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement1.value);
+		DateOverrideIncrement dateOverrideIncrement1 =
+			new DateOverrideIncrement(date1);
 
-		IntegerOverrideIncrement integerOverrideIncrement2 =
-			integerOverrideIncrement1.createOverrideIncrement(2);
+		Assert.assertEquals(date1, dateOverrideIncrement1.getValue());
 
-		Assert.assertNotSame(
-			integerOverrideIncrement1, integerOverrideIncrement2);
+		Date date2 = new Date(2);
 
-		Assert.assertEquals(
-			Integer.valueOf(2), integerOverrideIncrement2.value);
+		DateOverrideIncrement dateOverrideIncrement2 =
+			dateOverrideIncrement1.createOverrideIncrement(date2);
+
+		Assert.assertNotSame(dateOverrideIncrement1, dateOverrideIncrement2);
+		Assert.assertEquals(date2, dateOverrideIncrement2.getValue());
 	}
 
 	@Test
-	public void testGetterAndSetter() {
-		IntegerOverrideIncrement integerOverrideIncrement =
-			new IntegerOverrideIncrement(1);
+	public void testIncreaseForNew() {
+		Date date1 = new Date(1);
 
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement.getValue());
+		DateOverrideIncrement dateOverrideIncrement = new DateOverrideIncrement(
+			date1);
 
-		integerOverrideIncrement.setValue(2);
+		Date date2 = new Date(2);
 
-		Assert.assertEquals(
-			Integer.valueOf(2), integerOverrideIncrement.getValue());
-	}
+		OverrideIncrement<Date> overrideIncrement =
+			dateOverrideIncrement.increaseForNew(date2);
 
-	@Test
-	public void testIncreaseAndDecrease() {
-		IntegerOverrideIncrement integerOverrideIncrement =
-			new IntegerOverrideIncrement(1);
+		Assert.assertNotSame(dateOverrideIncrement, overrideIncrement);
 
-		integerOverrideIncrement.increase(2);
+		Assert.assertEquals(date1, dateOverrideIncrement.getValue());
+		Assert.assertEquals(date2, overrideIncrement.getValue());
 
-		Assert.assertEquals(
-			Integer.valueOf(2), integerOverrideIncrement.getValue());
+		overrideIncrement = dateOverrideIncrement.increaseForNew(new Date(0));
 
-		integerOverrideIncrement.increase(1);
+		Assert.assertNotSame(dateOverrideIncrement, overrideIncrement);
 
-		Assert.assertEquals(
-			Integer.valueOf(2), integerOverrideIncrement.getValue());
-
-		integerOverrideIncrement.decrease(1);
-
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement.getValue());
-
-		integerOverrideIncrement.decrease(2);
-
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement.getValue());
-	}
-
-	@Test
-	public void testIncreaseAndDecreaseForNew() {
-		IntegerOverrideIncrement integerOverrideIncrement =
-			new IntegerOverrideIncrement(1);
-
-		OverrideIncrement<Integer> overrideIncrement =
-			integerOverrideIncrement.increaseForNew(2);
-
-		Assert.assertNotSame(integerOverrideIncrement, overrideIncrement);
-
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement.getValue());
-
-		Assert.assertEquals(Integer.valueOf(2), overrideIncrement.getValue());
-
-		overrideIncrement = integerOverrideIncrement.increaseForNew(0);
-
-		Assert.assertNotSame(integerOverrideIncrement, overrideIncrement);
-
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement.getValue());
-		Assert.assertEquals(Integer.valueOf(1), overrideIncrement.getValue());
-
-		overrideIncrement = integerOverrideIncrement.decreaseForNew(0);
-
-		Assert.assertNotSame(integerOverrideIncrement, overrideIncrement);
-
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement.getValue());
-		Assert.assertEquals(Integer.valueOf(0), overrideIncrement.getValue());
-
-		overrideIncrement = integerOverrideIncrement.decreaseForNew(2);
-
-		Assert.assertNotSame(integerOverrideIncrement, overrideIncrement);
-
-		Assert.assertEquals(
-			Integer.valueOf(1), integerOverrideIncrement.getValue());
-		Assert.assertEquals(Integer.valueOf(1), overrideIncrement.getValue());
+		Assert.assertEquals(date1, dateOverrideIncrement.getValue());
+		Assert.assertEquals(date1, overrideIncrement.getValue());
 	}
 
 }

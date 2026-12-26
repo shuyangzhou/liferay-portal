@@ -17,10 +17,6 @@ public class EditorOptions {
 		return _dynamicAttributes;
 	}
 
-	public String getUploadURL() {
-		return _uploadURL;
-	}
-
 	public boolean isTextMode() {
 		return _textMode;
 	}
@@ -29,12 +25,7 @@ public class EditorOptions {
 		_textMode = textMode;
 	}
 
-	public void setUploadURL(String uploadURL) {
-		_uploadURL = uploadURL;
-	}
-
 	private final Map<String, Object> _dynamicAttributes = new HashMap<>();
 	private boolean _textMode;
-	private String _uploadURL;
 
 }

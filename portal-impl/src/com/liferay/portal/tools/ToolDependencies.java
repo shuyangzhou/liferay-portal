@@ -27,25 +27,21 @@ import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.security.auth.DefaultFullNameGenerator;
 import com.liferay.portal.kernel.security.auth.FullNameGenerator;
-import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.security.xml.SecureXMLFactoryProviderUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.InstanceFactory;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portal.kernel.xml.UnsecureSAXReaderUtil;
 import com.liferay.portal.model.DefaultModelHintsImpl;
-import com.liferay.portal.security.permission.ResourceActionsImpl;
 import com.liferay.portal.security.xml.SecureXMLFactoryProviderImpl;
 import com.liferay.portal.util.FastDateFormatFactoryImpl;
 import com.liferay.portal.util.FileImpl;
 import com.liferay.portal.util.InitUtil;
-import com.liferay.portal.util.PortalImpl;
 import com.liferay.portal.xml.SAXReaderImpl;
 
 import java.io.Serializable;
@@ -168,22 +164,6 @@ public class ToolDependencies {
 			MultiVMPool.class, new TestMultiVMPool(), null);
 		bundleContext.registerService(
 			SingleVMPool.class, new TestSingleVMPool(), null);
-	}
-
-	public static void wireDeployers() {
-		wireBasic();
-
-		PortalUtil portalUtil = new PortalUtil();
-
-		portalUtil.setPortal(new PortalImpl());
-	}
-
-	public static void wireServiceBuilder() {
-		wireDeployers();
-
-		ResourceActionsUtil resourceActionsUtil = new ResourceActionsUtil();
-
-		resourceActionsUtil.setResourceActions(new ResourceActionsImpl());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -366,11 +346,6 @@ public class ToolDependencies {
 			for (PortalCache<K, V> portalCache : _portalCaches.values()) {
 				portalCache.removeAll();
 			}
-		}
-
-		@Override
-		public void destroy() {
-			_portalCaches.clear();
 		}
 
 		public PortalCache<K, V> fetchPortalCache(String portalCacheName) {

@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.support.AbstractApplicationContext;
 
 /**
  * @author Brian Wing Shun Chan
@@ -34,34 +33,8 @@ public class BeanLocatorImpl implements BeanLocator {
 	}
 
 	@Override
-	public void destroy() {
-		if (_applicationContext instanceof
-				AbstractApplicationContext abstractApplicationContext) {
-
-			abstractApplicationContext.close();
-		}
-
-		_applicationContext = null;
-	}
-
-	@Override
 	public ClassLoader getClassLoader() {
 		return _classLoader;
-	}
-
-	@Override
-	public String[] getNames() {
-		return _applicationContext.getBeanDefinitionNames();
-	}
-
-	@Override
-	public Class<?> getType(String name) {
-		try {
-			return _applicationContext.getType(name);
-		}
-		catch (Exception exception) {
-			throw new BeanLocatorException(exception);
-		}
 	}
 
 	@Override
@@ -130,7 +103,7 @@ public class BeanLocatorImpl implements BeanLocator {
 	private static final Log _log = LogFactoryUtil.getLog(
 		BeanLocatorImpl.class);
 
-	private ApplicationContext _applicationContext;
+	private final ApplicationContext _applicationContext;
 	private final ClassLoader _classLoader;
 	private final Map<String, Object> _velocityBeans =
 		new ConcurrentHashMap<>();

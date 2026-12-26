@@ -34,12 +34,6 @@ public class PortletAsyncListenerAdapter implements AsyncListener {
 		_portletAsyncContext = portletAsyncContext;
 	}
 
-	public void addListener(PortletAsyncListener portletAsyncListener)
-		throws IllegalStateException {
-
-		addListener(portletAsyncListener, null, null);
-	}
-
 	public void addListener(
 			PortletAsyncListener portletAsyncListener,
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)

@@ -6,13 +6,12 @@
 package com.liferay.dynamic.data.mapping.internal.io;
 
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
+import com.liferay.dynamic.data.mapping.internal.io.util.DDMFormDefaultLocaleUtil;
 import com.liferay.dynamic.data.mapping.internal.io.util.DDMFormFieldDeserializerUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
-import com.liferay.dynamic.data.mapping.model.DDMFormField;
-import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
 import com.liferay.dynamic.data.mapping.model.DDMFormSuccessPageSettings;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -68,7 +67,7 @@ public class DDMFormJSONDeserializer implements DDMFormDeserializer {
 				jsonObject.getString("defaultLanguageId"), ddmForm);
 			_setDDMFormFields(jsonObject.getJSONArray("fields"), ddmForm);
 
-			_setDDMFormLocalizedValuesDefaultLocale(ddmForm);
+			DDMFormDefaultLocaleUtil.setLocalizedValuesDefaultLocale(ddmForm);
 			_setDDMFormRules(jsonObject.getJSONArray("rules"), ddmForm);
 			_setDDMFormSuccessPageSettings(
 				jsonObject.getJSONObject("successPage"), ddmForm);
@@ -132,59 +131,12 @@ public class DDMFormJSONDeserializer implements DDMFormDeserializer {
 		ddmForm.setDefaultLocale(LocaleUtil.fromLanguageId(defaultLanguageId));
 	}
 
-	private void _setDDMFormFieldLocalizedValueDefaultLocale(
-		LocalizedValue localizedValue, Locale defaultLocale) {
-
-		if (localizedValue == null) {
-			return;
-		}
-
-		localizedValue.setDefaultLocale(defaultLocale);
-	}
-
-	private void _setDDMFormFieldLocalizedValuesDefaultLocale(
-		DDMFormField ddmFormField, Locale defaultLocale) {
-
-		_setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getLabel(), defaultLocale);
-
-		_setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getPredefinedValue(), defaultLocale);
-
-		_setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getStyle(), defaultLocale);
-
-		_setDDMFormFieldLocalizedValueDefaultLocale(
-			ddmFormField.getTip(), defaultLocale);
-
-		DDMFormFieldOptions ddmFormFieldOptions =
-			ddmFormField.getDDMFormFieldOptions();
-
-		if (ddmFormFieldOptions != null) {
-			ddmFormFieldOptions.setDefaultLocale(defaultLocale);
-		}
-
-		for (DDMFormField nestedDDMFormField :
-				ddmFormField.getNestedDDMFormFields()) {
-
-			_setDDMFormFieldLocalizedValuesDefaultLocale(
-				nestedDDMFormField, defaultLocale);
-		}
-	}
-
 	private void _setDDMFormFields(JSONArray jsonArray, DDMForm ddmForm)
 		throws PortalException {
 
 		ddmForm.setDDMFormFields(
 			DDMFormFieldDeserializerUtil.deserialize(
 				_ddmFormFieldTypeServicesRegistry, jsonArray, _jsonFactory));
-	}
-
-	private void _setDDMFormLocalizedValuesDefaultLocale(DDMForm ddmForm) {
-		for (DDMFormField ddmFormField : ddmForm.getDDMFormFields()) {
-			_setDDMFormFieldLocalizedValuesDefaultLocale(
-				ddmFormField, ddmForm.getDefaultLocale());
-		}
 	}
 
 	private void _setDDMFormRules(JSONArray jsonArray, DDMForm ddmForm) {

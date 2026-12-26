@@ -15,10 +15,6 @@ import jakarta.servlet.http.HttpSession;
  */
 public class InvokerSessionAction extends SessionAction {
 
-	public InvokerSessionAction(SessionAction sessionAction) {
-		this(sessionAction, Thread.currentThread().getContextClassLoader());
-	}
-
 	public InvokerSessionAction(
 		SessionAction sessionAction, ClassLoader classLoader) {
 

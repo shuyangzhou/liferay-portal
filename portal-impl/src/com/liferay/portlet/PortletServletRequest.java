@@ -321,14 +321,6 @@ public class PortletServletRequest extends HttpServletRequestWrapper {
 		return null;
 	}
 
-	/**
-	 * @deprecated As of Wilberforce (7.0.x)
-	 */
-	@Deprecated
-	public String getRealPath(String path) {
-		return null;
-	}
-
 	@Override
 	public String getRemoteAddr() {
 		return null;

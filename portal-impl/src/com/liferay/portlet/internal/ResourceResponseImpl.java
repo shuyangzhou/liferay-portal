@@ -33,18 +33,8 @@ public class ResourceResponseImpl
 	extends MimeResponseImpl implements LiferayResourceResponse {
 
 	@Override
-	public void addDateHeader(String name, long date) {
-		httpServletResponse.addDateHeader(name, date);
-	}
-
-	@Override
 	public void addHeader(String name, String value) {
 		httpServletResponse.addHeader(name, value);
-	}
-
-	@Override
-	public void addIntHeader(String name, int value) {
-		httpServletResponse.addIntHeader(name, value);
 	}
 
 	@Override
@@ -113,11 +103,6 @@ public class ResourceResponseImpl
 	}
 
 	@Override
-	public void setDateHeader(String name, long date) {
-		httpServletResponse.setDateHeader(name, date);
-	}
-
-	@Override
 	public void setHeader(String name, String value) {
 		httpServletResponse.setHeader(name, value);
 
@@ -125,11 +110,6 @@ public class ResourceResponseImpl
 			httpServletResponse.setStatus(
 				GetterUtil.getInteger(value, HttpServletResponse.SC_OK));
 		}
-	}
-
-	@Override
-	public void setIntHeader(String name, int value) {
-		httpServletResponse.setIntHeader(name, value);
 	}
 
 	@Override

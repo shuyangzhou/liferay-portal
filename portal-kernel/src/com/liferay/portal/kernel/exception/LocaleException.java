@@ -80,16 +80,6 @@ public class LocaleException extends PortalException {
 		return _targetAvailableLanguageIds;
 	}
 
-	public Collection<Locale> getTargetAvailableLocales() {
-		if (_targetAvailableLocales != null) {
-			return _targetAvailableLocales;
-		}
-
-		_targetAvailableLocales = _toLocales(_targetAvailableLanguageIds);
-
-		return _targetAvailableLocales;
-	}
-
 	public int getType() {
 		return _type;
 	}

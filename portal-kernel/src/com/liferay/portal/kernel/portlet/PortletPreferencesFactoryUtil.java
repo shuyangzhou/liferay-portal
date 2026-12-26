@@ -217,12 +217,6 @@ public class PortletPreferencesFactoryUtil {
 			companyId, groupId, ownerId, ownerType, portletId, privateLayout);
 	}
 
-	public static PortletPreferences getPreferences(
-		HttpServletRequest httpServletRequest) {
-
-		return _portletPreferencesFactory.getPreferences(httpServletRequest);
-	}
-
 	public static PreferencesValidator getPreferencesValidator(
 		Portlet portlet) {
 

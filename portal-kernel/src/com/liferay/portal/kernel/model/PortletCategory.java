@@ -96,10 +96,6 @@ public class PortletCategory implements Serializable {
 		return _name;
 	}
 
-	public PortletCategory getParentCategory() {
-		return _parentPortletCategory;
-	}
-
 	public String getPath() {
 		return _path;
 	}

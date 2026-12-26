@@ -92,7 +92,6 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityModel;
-import com.liferay.portal.vulcan.custom.field.CustomField;
 import com.liferay.portal.vulcan.custom.field.CustomFieldsUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -737,71 +736,15 @@ public class OrganizationResourceImpl
 			organization);
 	}
 
-	@Override
-	protected void preparePatch(
-		Organization organization, Organization existingOrganization) {
-
-		OrganizationContactInformation organizationContactInformation =
-			organization.getOrganizationContactInformation();
-
-		if (organizationContactInformation != null) {
-			OrganizationContactInformation
-				existingOrganizationContactInformation =
-					existingOrganization.getOrganizationContactInformation();
-
-			if (organizationContactInformation.getEmailAddresses() != null) {
-				existingOrganizationContactInformation.setEmailAddresses(
-					organizationContactInformation::getEmailAddresses);
-			}
-
-			if (organizationContactInformation.getPostalAddresses() != null) {
-				existingOrganizationContactInformation.setPostalAddresses(
-					organizationContactInformation::getPostalAddresses);
-			}
-
-			if (organizationContactInformation.getTelephones() != null) {
-				existingOrganizationContactInformation.setTelephones(
-					organizationContactInformation::getTelephones);
-			}
-
-			if (organizationContactInformation.getWebUrls() != null) {
-				existingOrganizationContactInformation.setWebUrls(
-					organizationContactInformation::getWebUrls);
-			}
-		}
-
-		_patchCustomFields(
-			organization.getCustomFields(), existingOrganization);
-
-		Organization parentOrganization = organization.getParentOrganization();
-
-		if (parentOrganization != null) {
-			try {
-				existingOrganization.setParentOrganization(
-					() -> _toOrganization(parentOrganization.getId()));
-			}
-			catch (Exception exception) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(exception);
-				}
-			}
-		}
-
-		if (organization.getServices() != null) {
-			existingOrganization.setServices(organization::getServices);
-		}
-	}
-
-	private com.liferay.portal.kernel.model.Organization
-			_addAccountEntryOrganizationRel(
-				AccountBrief accountBrief,
-				com.liferay.portal.kernel.model.Organization organization)
+	private void _addAccountEntryOrganizationRel(
+			AccountBrief accountBrief,
+			com.liferay.portal.kernel.model.Organization organization)
 		throws Exception {
 
 		String externalReferenceCode = accountBrief.getExternalReferenceCode();
 
 		if (Validator.isNull(externalReferenceCode)) {
-			return organization;
+			return;
 		}
 
 		try {
@@ -821,11 +764,9 @@ public class OrganizationResourceImpl
 				_log.debug(duplicateAccountEntryOrganizationRelException);
 			}
 		}
-
-		return organization;
 	}
 
-	private com.liferay.portal.kernel.model.Organization _addGroupRole(
+	private void _addGroupRole(
 			com.liferay.portal.kernel.model.Organization organization,
 			RoleBrief roleBrief)
 		throws Exception {
@@ -833,7 +774,7 @@ public class OrganizationResourceImpl
 		String externalReferenceCode = roleBrief.getExternalReferenceCode();
 
 		if (Validator.isNull(externalReferenceCode)) {
-			return organization;
+			return;
 		}
 
 		Role role = _roleService.getOrAddEmptyRole(
@@ -843,8 +784,6 @@ public class OrganizationResourceImpl
 
 		_groupService.addRoleGroups(
 			role.getRoleId(), new long[] {organization.getGroupId()});
-
-		return organization;
 	}
 
 	private ServiceContext _createServiceContext(Organization organization)
@@ -1302,30 +1241,6 @@ public class OrganizationResourceImpl
 		return true;
 	}
 
-	private void _patchCustomFields(
-		CustomField[] customFields, Organization organization) {
-
-		if (ArrayUtil.isEmpty(customFields)) {
-			return;
-		}
-
-		CustomField[] existingCustomFields = organization.getCustomFields();
-
-		for (CustomField customField : customFields) {
-			for (int i = 0; i < existingCustomFields.length; i++) {
-				CustomField existingCustomField = existingCustomFields[i];
-
-				if (Objects.equals(
-						customField.getName(), existingCustomField.getName())) {
-
-					existingCustomFields[i] = customField;
-
-					break;
-				}
-			}
-		}
-	}
-
 	private OrgLabor _toOrgLabor(Service service) {
 		long listTypeId = ServiceBuilderListTypeUtil.toServiceBuilderListTypeId(
 			contextCompany.getCompanyId(), "administrative",
@@ -1454,7 +1369,7 @@ public class OrganizationResourceImpl
 
 		if (ArrayUtil.isNotEmpty(accountBriefs)) {
 			for (AccountBrief accountBrief : accountBriefs) {
-				serviceBuilderOrganization = _addAccountEntryOrganizationRel(
+				_addAccountEntryOrganizationRel(
 					accountBrief, serviceBuilderOrganization);
 			}
 		}
@@ -1463,8 +1378,7 @@ public class OrganizationResourceImpl
 
 		if (ArrayUtil.isNotEmpty(roleBriefs)) {
 			for (RoleBrief roleBrief : roleBriefs) {
-				serviceBuilderOrganization = _addGroupRole(
-					serviceBuilderOrganization, roleBrief);
+				_addGroupRole(serviceBuilderOrganization, roleBrief);
 			}
 		}
 

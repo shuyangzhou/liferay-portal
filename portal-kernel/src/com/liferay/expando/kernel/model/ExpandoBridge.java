@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import java.io.Serializable;
 
-import java.util.Collection;
 import java.util.Enumeration;
 import java.util.Map;
 
@@ -20,15 +19,10 @@ import java.util.Map;
  */
 public interface ExpandoBridge {
 
-	public void addAttribute(String name) throws PortalException;
-
 	public void addAttribute(String name, boolean secure)
 		throws PortalException;
 
 	public void addAttribute(String name, int type) throws PortalException;
-
-	public void addAttribute(String name, int type, boolean secure)
-		throws PortalException;
 
 	public void addAttribute(String name, int type, Serializable defaultValue)
 		throws PortalException;
@@ -36,24 +30,6 @@ public interface ExpandoBridge {
 	public void addAttribute(
 			String name, int type, Serializable defaultValue, boolean secure)
 		throws PortalException;
-
-	public default void addAttribute(String name, String type)
-		throws PortalException {
-	}
-
-	public default void addAttribute(String name, String type, boolean secure)
-		throws PortalException {
-	}
-
-	public default void addAttribute(
-			String name, String type, Serializable defaultValue)
-		throws PortalException {
-	}
-
-	public default void addAttribute(
-			String name, String type, Serializable defaultValue, boolean secure)
-		throws PortalException {
-	}
 
 	public Serializable getAttribute(String name);
 
@@ -70,11 +46,6 @@ public interface ExpandoBridge {
 	public Map<String, Serializable> getAttributes();
 
 	public Map<String, Serializable> getAttributes(boolean secure);
-
-	public Map<String, Serializable> getAttributes(Collection<String> names);
-
-	public Map<String, Serializable> getAttributes(
-		Collection<String> names, boolean secure);
 
 	public String getClassName();
 
@@ -105,10 +76,6 @@ public interface ExpandoBridge {
 
 	public void setAttributes(ServiceContext serviceContext, boolean secure);
 
-	public void setClassName(String className);
-
 	public void setClassPK(long classPK);
-
-	public void setCompanyId(long companyId);
 
 }

@@ -60,17 +60,6 @@ public class FileEntryUtil {
 		return new LiferayFileEntry(dlFileEntry);
 	}
 
-	public static FileEntry fetchByUUID_R(String uuid, long repositoryId) {
-		DLFileEntry dlFileEntry = DLFileEntryLocalServiceUtil.fetchFileEntry(
-			uuid, repositoryId);
-
-		if (dlFileEntry == null) {
-			return null;
-		}
-
-		return new LiferayFileEntry(dlFileEntry);
-	}
-
 	public static InputStream getContentStream(FileEntry fileEntry)
 		throws PortalException {
 

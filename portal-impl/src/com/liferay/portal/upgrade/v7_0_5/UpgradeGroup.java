@@ -8,18 +8,13 @@ package com.liferay.portal.upgrade.v7_0_5;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.TreeModel;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.LoggingTimer;
 
-import java.io.Serializable;
-
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 
 /**
  * @author Roberto Díaz
@@ -97,49 +92,5 @@ public class UpgradeGroup extends UpgradeProcess {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(UpgradeGroup.class);
-
-	private class GroupTreeModel implements TreeModel {
-
-		public GroupTreeModel(PreparedStatement preparedStatement) {
-			_preparedStatement = preparedStatement;
-		}
-
-		@Override
-		public String buildTreePath() throws PortalException {
-			return null;
-		}
-
-		@Override
-		public Serializable getPrimaryKeyObj() {
-			return _groupId;
-		}
-
-		@Override
-		public String getTreePath() {
-			return null;
-		}
-
-		public void setPrimaryKeyObj(Serializable primaryKeyObj) {
-			_groupId = (Long)primaryKeyObj;
-		}
-
-		@Override
-		public void updateTreePath(String treePath) {
-			try {
-				_preparedStatement.setString(1, treePath);
-				_preparedStatement.setLong(2, _groupId);
-
-				_preparedStatement.addBatch();
-			}
-			catch (SQLException sqlException) {
-				_log.error(
-					"Unable to update tree path: " + treePath, sqlException);
-			}
-		}
-
-		private long _groupId;
-		private final PreparedStatement _preparedStatement;
-
-	}
 
 }

@@ -15,33 +15,13 @@ public class NumberIncrement implements Increment<Number> {
 	}
 
 	@Override
-	public void decrease(Number delta) {
-		_value = subtract(delta);
-	}
-
-	@Override
-	public Increment<Number> decreaseForNew(Number delta) {
-		return new NumberIncrement(subtract(delta));
-	}
-
-	@Override
 	public Number getValue() {
 		return _value;
 	}
 
 	@Override
-	public void increase(Number delta) {
-		_value = add(delta);
-	}
-
-	@Override
 	public Increment<Number> increaseForNew(Number delta) {
 		return new NumberIncrement(add(delta));
-	}
-
-	@Override
-	public void setValue(Number value) {
-		_value = value;
 	}
 
 	protected Number add(Number delta) {
@@ -82,44 +62,6 @@ public class NumberIncrement implements Increment<Number> {
 		return _value.longValue() + delta.longValue();
 	}
 
-	protected Number subtract(Number delta) {
-		if (delta instanceof Double) {
-			return subtractAsDouble(delta);
-		}
-		else if (delta instanceof Integer) {
-			return subtractAsInteger(delta);
-		}
-		else if (delta instanceof Long) {
-			return subtractAsLong(delta);
-		}
-
-		return _value;
-	}
-
-	protected Number subtractAsDouble(Number delta) {
-		if (delta == null) {
-			return _value;
-		}
-
-		return _value.doubleValue() - delta.doubleValue();
-	}
-
-	protected Number subtractAsInteger(Number delta) {
-		if (delta == null) {
-			return _value;
-		}
-
-		return _value.intValue() - delta.intValue();
-	}
-
-	protected Number subtractAsLong(Number delta) {
-		if (delta == null) {
-			return _value;
-		}
-
-		return _value.longValue() - delta.longValue();
-	}
-
-	private Number _value = 0;
+	private final Number _value;
 
 }

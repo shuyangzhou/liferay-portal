@@ -39,10 +39,6 @@ public class OrderFactoryUtil {
 		return _orderFactory.desc(propertyName);
 	}
 
-	public static OrderFactory getOrderFactory() {
-		return _orderFactory;
-	}
-
 	public void setOrderFactory(OrderFactory orderFactory) {
 		_orderFactory = orderFactory;
 	}
