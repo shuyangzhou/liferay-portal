@@ -96,6 +96,10 @@ public interface CommerceNotificationTemplateCommerceAccountGroupRelLocalService
 		throws PortalException;
 
 	public void
+		deleteCNTemplateCommerceAccountGroupRelsByCommerceAccountGroupId(
+			long commerceAccountGroupId);
+
+	public void
 		deleteCNTemplateCommerceAccountGroupRelsByCommerceNotificationTemplateId(
 			long commerceNotificationTemplateId);
 
@@ -291,4 +295,4 @@ public interface CommerceNotificationTemplateCommerceAccountGroupRelLocalService
 				commerceNotificationTemplateCommerceAccountGroupRel);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1538694841
+// LIFERAY-SERVICE-BUILDER-HASH:-748302805

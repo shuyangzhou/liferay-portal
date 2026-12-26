@@ -105,6 +105,16 @@ public class
 
 	@Override
 	public void
+		deleteCNTemplateCommerceAccountGroupRelsByCommerceAccountGroupId(
+			long commerceAccountGroupId) {
+
+		_commerceNotificationTemplateCommerceAccountGroupRelLocalService.
+			deleteCNTemplateCommerceAccountGroupRelsByCommerceAccountGroupId(
+				commerceAccountGroupId);
+	}
+
+	@Override
+	public void
 		deleteCNTemplateCommerceAccountGroupRelsByCommerceNotificationTemplateId(
 			long commerceNotificationTemplateId) {
 
@@ -430,4 +440,4 @@ public class
 		_commerceNotificationTemplateCommerceAccountGroupRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1012912460
+// LIFERAY-SERVICE-BUILDER-HASH:-600770285

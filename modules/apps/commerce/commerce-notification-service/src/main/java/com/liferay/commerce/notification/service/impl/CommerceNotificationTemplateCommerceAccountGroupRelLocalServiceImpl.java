@@ -65,6 +65,15 @@ public class CommerceNotificationTemplateCommerceAccountGroupRelLocalServiceImpl
 
 	@Override
 	public void
+		deleteCNTemplateCommerceAccountGroupRelsByCommerceAccountGroupId(
+			long commerceAccountGroupId) {
+
+		commerceNotificationTemplateCommerceAccountGroupRelPersistence.
+			removeByCommerceAccountGroupId(commerceAccountGroupId);
+	}
+
+	@Override
+	public void
 		deleteCNTemplateCommerceAccountGroupRelsByCommerceNotificationTemplateId(
 			long commerceNotificationTemplateId) {
 
