@@ -5,6 +5,8 @@
 
 package com.liferay.digital.signature.internal.manager;
 
+import com.liferay.digital.signature.configuration.DigitalSignatureConfiguration;
+import com.liferay.digital.signature.configuration.DigitalSignatureConfigurationUtil;
 import com.liferay.digital.signature.exception.DSEnvelopeException;
 import com.liferay.digital.signature.internal.http.DSHttp;
 import com.liferay.digital.signature.manager.DSCustomFieldManager;
@@ -50,6 +52,15 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 	@Override
 	public DSEnvelope addDSEnvelope(
 		long companyId, long groupId, DSEnvelope dsEnvelope) {
+
+		DigitalSignatureConfiguration digitalSignatureConfiguration =
+			DigitalSignatureConfigurationUtil.getDigitalSignatureConfiguration(
+				companyId, groupId);
+
+		if (!digitalSignatureConfiguration.enabled()) {
+			throw new UnsupportedOperationException(
+				"Digital signature is not enabled for site " + groupId);
+		}
 
 		String dsEnvelopeName = dsEnvelope.getName();
 		String dsEnvelopeSenderEmailAddress =

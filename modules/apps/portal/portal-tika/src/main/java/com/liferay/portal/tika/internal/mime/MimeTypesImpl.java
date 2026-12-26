@@ -25,8 +25,8 @@ import java.io.InputStream;
 
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -199,7 +199,7 @@ public class MimeTypesImpl implements MimeTypes, MimeTypesReaderMetKeys {
 	protected void readMimeType(
 		Element element, Map<String, Set<String>> extensionsMap) {
 
-		Set<String> extensions = new HashSet<>();
+		Set<String> extensions = new LinkedHashSet<>();
 
 		NodeList globNodeList = element.getElementsByTagName(GLOB_TAG);
 

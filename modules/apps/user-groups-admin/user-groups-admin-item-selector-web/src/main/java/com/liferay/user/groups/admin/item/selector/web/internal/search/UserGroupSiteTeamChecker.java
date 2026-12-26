@@ -27,15 +27,6 @@ public class UserGroupSiteTeamChecker extends EmptyOnClickRowChecker {
 
 	@Override
 	public boolean isChecked(Object object) {
-		return hasTeamUserGroup(object);
-	}
-
-	@Override
-	public boolean isDisabled(Object object) {
-		return hasTeamUserGroup(object);
-	}
-
-	protected boolean hasTeamUserGroup(Object object) {
 		UserGroup userGroup = (UserGroup)object;
 
 		try {
@@ -47,6 +38,11 @@ public class UserGroupSiteTeamChecker extends EmptyOnClickRowChecker {
 
 			return false;
 		}
+	}
+
+	@Override
+	public boolean isDisabled(Object object) {
+		return isChecked(object);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

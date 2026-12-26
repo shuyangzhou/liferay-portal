@@ -39,7 +39,7 @@ public class LayoutSEOEntryTableReferenceDefinition
 					DLFileEntryTable.INSTANCE.externalReferenceCode
 				).and(
 					LayoutSEOEntryTable.INSTANCE.
-						openGraphImageFileEntryScopeERC.eq((String)null)
+						openGraphImageFileEntryScopeERC.isNull()
 				).and(
 					LayoutSEOEntryTable.INSTANCE.groupId.eq(
 						DLFileEntryTable.INSTANCE.groupId)

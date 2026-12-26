@@ -186,16 +186,9 @@ public class TranslationEntryLocalServiceImpl
 					RestrictionsFactoryUtil.eq("classPK", classPK));
 			});
 		actionableDynamicQuery.setPerformActionMethod(
-			(TranslationEntry translationEntry) -> {
+			(TranslationEntry translationEntry) ->
 				translationEntryLocalService.deleteTranslationEntry(
-					translationEntry);
-
-				_workflowInstanceLinkLocalService.deleteWorkflowInstanceLink(
-					translationEntry.getCompanyId(),
-					translationEntry.getGroupId(),
-					TranslationEntry.class.getName(),
-					translationEntry.getTranslationEntryId());
-			});
+					translationEntry.getTranslationEntryId()));
 
 		actionableDynamicQuery.performActions();
 	}
@@ -215,6 +208,9 @@ public class TranslationEntryLocalServiceImpl
 
 		TranslationEntry translationEntry = translationEntryPersistence.remove(
 			translationEntryId);
+
+		_assetEntryLocalService.deleteEntry(
+			TranslationEntry.class.getName(), translationEntryId);
 
 		_workflowInstanceLinkLocalService.deleteWorkflowInstanceLink(
 			translationEntry.getCompanyId(), translationEntry.getGroupId(),

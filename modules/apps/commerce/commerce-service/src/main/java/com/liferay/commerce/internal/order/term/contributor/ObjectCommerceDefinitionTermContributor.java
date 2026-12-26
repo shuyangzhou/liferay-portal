@@ -9,6 +9,7 @@ import com.liferay.commerce.order.CommerceDefinitionTermContributor;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectFieldLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -21,7 +22,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.Serializable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -75,10 +75,14 @@ public class ObjectCommerceDefinitionTermContributor
 			return String.valueOf(objectEntry.getObjectEntryId());
 		}
 
-		long objectEntryId = _objectFieldIds.get(term);
+		Long objectFieldId = _objectFieldIds.get(term);
+
+		if (objectFieldId == null) {
+			return term;
+		}
 
 		ObjectField objectField = _objectFieldLocalService.fetchObjectField(
-			objectEntryId);
+			objectFieldId);
 
 		if (objectField == null) {
 			return term;
@@ -114,7 +118,20 @@ public class ObjectCommerceDefinitionTermContributor
 
 	@Override
 	public List<String> getTerms() {
-		return new ArrayList<>(_objectFieldIds.keySet());
+		return TransformUtil.transform(
+			_objectFieldIds.entrySet(),
+			entry -> {
+				long objectFieldId = entry.getValue();
+
+				if ((objectFieldId != 0) &&
+					(_objectFieldLocalService.fetchObjectField(objectFieldId) ==
+						null)) {
+
+					return null;
+				}
+
+				return entry.getKey();
+			});
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

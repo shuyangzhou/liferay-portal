@@ -70,21 +70,15 @@ public class CommercePriceListDetailsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		try {
-			CommercePriceListDisplayContext commercePriceListDisplayContext =
-				new CommercePriceListDisplayContext(
-					_commerceCatalogService, _commerceCurrencyLocalService,
-					_commercePriceListModelResourcePermission,
-					_commercePriceListService, _commercePriceModifierService,
-					_commercePriceModifierTypeRegistry, httpServletRequest);
+		CommercePriceListDisplayContext commercePriceListDisplayContext =
+			new CommercePriceListDisplayContext(
+				_commerceCatalogService, _commerceCurrencyLocalService,
+				_commercePriceListModelResourcePermission,
+				_commercePriceListService, _commercePriceModifierService,
+				_commercePriceModifierTypeRegistry, httpServletRequest);
 
-			httpServletRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				commercePriceListDisplayContext);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
+		httpServletRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT, commercePriceListDisplayContext);
 
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,

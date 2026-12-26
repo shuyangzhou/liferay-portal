@@ -29,24 +29,51 @@ public class NumericDDMFormFieldValueLocalizerTest {
 			"1000.95", LocaleUtil.US);
 
 		Assert.assertEquals("1000.95", localizedValue);
+
+		Assert.assertEquals(
+			"0123",
+			_numericDDMFormFieldValueLocalizer.localize("0123", LocaleUtil.US));
+
+		Assert.assertEquals(
+			"-0.5",
+			_numericDDMFormFieldValueLocalizer.localize("-0,5", LocaleUtil.US));
+		Assert.assertEquals(
+			"-0,50",
+			_numericDDMFormFieldValueLocalizer.localize(
+				"-0,50", LocaleUtil.GERMANY));
+
+		Assert.assertEquals(
+			"0.00000001",
+			_numericDDMFormFieldValueLocalizer.localize("1E-8", LocaleUtil.US));
+
+		Assert.assertEquals(
+			"1,50",
+			_numericDDMFormFieldValueLocalizer.localize(
+				"1,50", LocaleUtil.GERMANY));
+		Assert.assertEquals(
+			"1.50",
+			_numericDDMFormFieldValueLocalizer.localize("1,50", LocaleUtil.US));
+		Assert.assertEquals(
+			"1,50",
+			_numericDDMFormFieldValueLocalizer.localize(
+				"1.50", LocaleUtil.GERMANY));
+		Assert.assertEquals(
+			"1.50",
+			_numericDDMFormFieldValueLocalizer.localize("1.50", LocaleUtil.US));
 	}
 
 	@Test
 	public void testLocalizeWithEditingValueEndingWithPeriod() {
-		_numericDDMFormFieldValueLocalizer.setEditingFieldValue(true);
-
 		String localizedValue = _numericDDMFormFieldValueLocalizer.localize(
-			"1000.", LocaleUtil.US);
+			"1000.", LocaleUtil.US, true);
 
 		Assert.assertEquals("1000.", localizedValue);
 	}
 
 	@Test
 	public void testLocalizeWithNotEditingValueEndingWithPeriod() {
-		_numericDDMFormFieldValueLocalizer.setEditingFieldValue(false);
-
 		String localizedValue = _numericDDMFormFieldValueLocalizer.localize(
-			"1000.", LocaleUtil.US);
+			"1000.", LocaleUtil.US, false);
 
 		Assert.assertEquals("1000", localizedValue);
 	}

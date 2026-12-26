@@ -65,6 +65,14 @@ public class UserSegmentsEntryMembershipCheckerTest {
 				_userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(contains(customField/_00005_test, 'ger (EMEA)'))",
+				_userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(contains(customField/_00006_test, 'O''Br'))",
+				_userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(contains(emailAddress, '@liferay.com'))", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
@@ -81,6 +89,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 	public void testIsMemberEquals() throws Exception {
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(birthDate eq 1984-12-25)", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00001_test eq 'test1 test1 %#*&')",
 				_userAttributes));
 		Assert.assertFalse(
@@ -91,10 +102,16 @@ public class UserSegmentsEntryMembershipCheckerTest {
 				"(customField/_00002_test eq false)", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00006_test eq 'O''''Brien')", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(emailAddress eq 'user@liferay.com')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(firstName eq 'test\\u0027')", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(jobTitle eq '1984-12-24')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(jobTitle eq 'aaa')", _userAttributes));
@@ -112,6 +129,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 				"(userId eq '2')", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(birthDate eq 1984-12-24)", _userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00001_test eq 'custom test')", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
@@ -123,6 +143,13 @@ public class UserSegmentsEntryMembershipCheckerTest {
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00004_test eq 'c:\\users\\test')",
 				_userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00005_test eq 'Manager (EMEA)')",
+				_userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00006_test eq 'O''Brien')", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(dateModified eq " +
@@ -227,6 +254,10 @@ public class UserSegmentsEntryMembershipCheckerTest {
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"not (organizationIds in ('1', '2', '3'))", _userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00006_test in ('Smith, Jane', 'O''Brien'))",
+				_userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(organizationIds in ('1'))", _userAttributes));
@@ -438,6 +469,13 @@ public class UserSegmentsEntryMembershipCheckerTest {
 		).put(
 			"assetTagIds", new long[] {1}
 		).put(
+			"birthDate",
+			() -> {
+				DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+				return dateFormat.parse("1984-12-24");
+			}
+		).put(
 			"classPK", 1
 		).put(
 			"customField/_00001_test", "custom test"
@@ -447,6 +485,10 @@ public class UserSegmentsEntryMembershipCheckerTest {
 			"customField/_00003_test", "price $1"
 		).put(
 			"customField/_00004_test", "c:\\users\\test"
+		).put(
+			"customField/_00005_test", "Manager (EMEA)"
+		).put(
+			"customField/_00006_test", "O'Brien"
 		).put(
 			"emailAddress", "test@liferay.com"
 		).put(

@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -27,7 +26,6 @@ import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.List;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -83,12 +81,10 @@ public class CMSPersonalMenuEntry implements PersonalMenuEntry {
 
 		User user = permissionChecker.getUser();
 
-		List<Role> roles = user.getRoles();
+		if (_roleLocalService.hasUserRole(
+				user.getUserId(), permissionChecker.getCompanyId(),
+				RoleConstants.CMS_ADMINISTRATOR, false)) {
 
-		Role role = _roleLocalService.fetchRole(
-			permissionChecker.getCompanyId(), RoleConstants.CMS_ADMINISTRATOR);
-
-		if ((role != null) && roles.contains(role)) {
 			return true;
 		}
 

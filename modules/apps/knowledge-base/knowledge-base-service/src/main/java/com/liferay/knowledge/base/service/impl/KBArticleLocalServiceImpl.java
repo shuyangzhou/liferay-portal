@@ -914,6 +914,11 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				WorkflowConstants.STATUS_IN_TRASH, start, end,
 				orderByComparator);
 		}
+		else if (status == WorkflowConstants.STATUS_IN_TRASH) {
+			return kbArticlePersistence.findByG_P_L_S(
+				groupId, parentResourcePrimKey, true, status, start, end,
+				orderByComparator);
+		}
 
 		return kbArticlePersistence.findByG_P_S(
 			groupId, parentResourcePrimKey, status, start, end,
@@ -947,6 +952,11 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 					ArrayUtil.toArray(params[1]), new int[] {status});
 			}
 
+			if (status == WorkflowConstants.STATUS_IN_TRASH) {
+				curKBArticles = ListUtil.filter(
+					curKBArticles, KBArticle::isLatest);
+			}
+
 			kbArticles.addAll(curKBArticles);
 		}
 
@@ -973,6 +983,10 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			return kbArticlePersistence.countByG_P_M_NotS(
 				groupId, parentResourcePrimKey, true,
 				WorkflowConstants.STATUS_IN_TRASH);
+		}
+		else if (status == WorkflowConstants.STATUS_IN_TRASH) {
+			return kbArticlePersistence.countByG_P_L_S(
+				groupId, parentResourcePrimKey, true, status);
 		}
 
 		return kbArticlePersistence.countByG_P_S(
@@ -1290,6 +1304,10 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			_assetEntryLocalService.updateVisible(
 				KBArticle.class.getName(), classPK, false);
 
+			_updateOldKBArticlesStatus(
+				WorkflowConstants.STATUS_IN_TRASH,
+				WorkflowConstants.STATUS_APPROVED, resourcePrimKey);
+
 			JSONObject extraDataJSONObject = JSONUtil.put(
 				"title", kbArticle.getTitle());
 
@@ -1346,6 +1364,10 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 
 		TrashEntry trashEntry = _trashEntryLocalService.getEntry(
 			KBArticle.class.getName(), resourcePrimKey);
+
+		_updateOldKBArticlesStatus(
+			WorkflowConstants.STATUS_APPROVED,
+			WorkflowConstants.STATUS_IN_TRASH, resourcePrimKey);
 
 		kbArticle = _updateStatus(userId, kbArticle, trashEntry.getStatus());
 
@@ -2149,6 +2171,10 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				orderByComparator);
 		}
 
+		if (status == WorkflowConstants.STATUS_IN_TRASH) {
+			curKBArticles = ListUtil.filter(curKBArticles, KBArticle::isLatest);
+		}
+
 		for (KBArticle curKBArticle : curKBArticles) {
 			kbArticles.add(curKBArticle);
 
@@ -2619,6 +2645,10 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 		_assetEntryLocalService.updateVisible(
 			KBArticle.class.getName(), classPK, false);
 
+		_updateOldKBArticlesStatus(
+			WorkflowConstants.STATUS_IN_TRASH,
+			WorkflowConstants.STATUS_APPROVED, kbArticle.getResourcePrimKey());
+
 		// Indexer
 
 		Indexer<KBArticle> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
@@ -2810,6 +2840,10 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				true);
 		}
 
+		_updateOldKBArticlesStatus(
+			WorkflowConstants.STATUS_APPROVED,
+			WorkflowConstants.STATUS_IN_TRASH, kbArticle.getResourcePrimKey());
+
 		// Indexer
 
 		Indexer<KBArticle> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
@@ -2826,6 +2860,32 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			kbArticle.getCompanyId(), kbArticle.getGroupId(), userId,
 			KBArticle.class.getName(), kbArticle.getResourcePrimKey(),
 			kbArticle, serviceContext, Collections.emptyMap());
+	}
+
+	private void _updateOldKBArticlesStatus(
+			int newStatus, int oldStatus, long resourcePrimKey)
+		throws PortalException {
+
+		for (KBArticle kbArticle :
+				kbArticlePersistence.findByR_S(resourcePrimKey, oldStatus)) {
+
+			if (kbArticle.isLatest()) {
+				continue;
+			}
+
+			kbArticle.setModifiedDate(kbArticle.getModifiedDate());
+			kbArticle.setStatus(newStatus);
+
+			kbArticle = kbArticlePersistence.update(kbArticle);
+
+			if (!kbArticle.isMain()) {
+				continue;
+			}
+
+			_assetEntryLocalService.updateVisible(
+				KBArticle.class.getName(), resourcePrimKey,
+				kbArticle.isApproved());
+		}
 	}
 
 	private void _updatePermissionFields(

@@ -5,12 +5,10 @@
 
 package com.liferay.portal.kernel.search.filter;
 
-import com.liferay.petra.string.StringBundler;
-
 /**
  * @author Michael C. Han
  */
-public class ExistsFilter extends BaseFilter {
+public class ExistsFilter implements Filter {
 
 	public ExistsFilter(String field) {
 		_field = field;
@@ -32,7 +30,7 @@ public class ExistsFilter extends BaseFilter {
 
 	@Override
 	public String toString() {
-		return StringBundler.concat("{(", _field, "), ", super.toString(), "}");
+		return "{(" + _field + ")}";
 	}
 
 	private final String _field;

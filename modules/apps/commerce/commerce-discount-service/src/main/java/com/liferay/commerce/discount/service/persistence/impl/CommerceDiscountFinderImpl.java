@@ -75,8 +75,8 @@ public class CommerceDiscountFinderImpl
 
 			if (Validator.isNotNull(title)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CommerceDiscount.title)", StringPool.LIKE,
-					true, keywords);
+					sql, "LOWER(CommerceDiscount.title)", StringPool.LIKE, true,
+					keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
 			else {
@@ -201,8 +201,8 @@ public class CommerceDiscountFinderImpl
 
 			if (Validator.isNotNull(title)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CommerceDiscount.title)", StringPool.LIKE,
-					true, keywords);
+					sql, "LOWER(CommerceDiscount.title)", StringPool.LIKE, true,
+					keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
 			else {

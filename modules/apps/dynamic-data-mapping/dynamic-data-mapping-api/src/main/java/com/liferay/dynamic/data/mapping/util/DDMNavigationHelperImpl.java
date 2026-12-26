@@ -41,20 +41,6 @@ public class DDMNavigationHelperImpl implements DDMNavigationHelper {
 		return isNavigationStartsOn(liferayPortletRequest, SELECT_TEMPLATE);
 	}
 
-	@Override
-	public boolean isNavigationStartsOnViewStructures(
-		LiferayPortletRequest liferayPortletRequest) {
-
-		return isNavigationStartsOn(liferayPortletRequest, VIEW_STRUCTURES);
-	}
-
-	@Override
-	public boolean isNavigationStartsOnViewTemplates(
-		LiferayPortletRequest liferayPortletRequest) {
-
-		return isNavigationStartsOn(liferayPortletRequest, VIEW_TEMPLATES);
-	}
-
 	protected boolean isNavigationStartsOn(
 		LiferayPortletRequest liferayPortletRequest, String startPoint) {
 

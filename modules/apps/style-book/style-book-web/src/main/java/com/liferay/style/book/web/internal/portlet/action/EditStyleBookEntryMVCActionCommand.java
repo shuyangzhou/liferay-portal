@@ -12,8 +12,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.style.book.constants.StyleBookPortletKeys;
-import com.liferay.style.book.exception.NoSuchEntryException;
-import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.service.StyleBookEntryLocalService;
 import com.liferay.style.book.service.StyleBookEntryService;
 import com.liferay.style.book.web.internal.handler.StyleBookEntryExceptionRequestHandlerUtil;
@@ -48,26 +46,10 @@ public class EditStyleBookEntryMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, "frontendTokensValues");
 
 		try {
-			StyleBookEntry styleBookEntry =
-				_styleBookEntryLocalService.fetchStyleBookEntry(
-					styleBookEntryId);
-
-			if (styleBookEntry == null) {
-				throw new NoSuchEntryException();
-			}
-
-			long draftStyleBookEntryId = styleBookEntryId;
-
-			if (styleBookEntry.isHead()) {
-				StyleBookEntry draftStyleBookEntry =
-					_styleBookEntryLocalService.getDraft(styleBookEntryId);
-
-				draftStyleBookEntryId =
-					draftStyleBookEntry.getStyleBookEntryId();
-			}
-
 			_styleBookEntryService.updateFrontendTokensValues(
-				draftStyleBookEntryId, frontendTokensValues);
+				DraftStyleBookEntryUtil.getDraftStyleBookEntryId(
+					styleBookEntryId, _styleBookEntryLocalService),
+				frontendTokensValues);
 
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse, _jsonFactory.createJSONObject());

@@ -9,7 +9,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.subscription.service.SubscriptionLocalServiceUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,12 +21,9 @@ import java.util.List;
 public class MySubscriptionsManagementToolbarDisplayContext {
 
 	public MySubscriptionsManagementToolbarDisplayContext(
-		HttpServletRequest httpServletRequest,
-		LiferayPortletResponse liferayPortletResponse, User user) {
+		HttpServletRequest httpServletRequest, User user) {
 
 		_httpServletRequest = httpServletRequest;
-		_liferayPortletResponse = liferayPortletResponse;
-		_user = user;
 
 		_totalItems = SubscriptionLocalServiceUtil.getUserSubscriptionsCount(
 			user.getUserId());
@@ -66,8 +62,6 @@ public class MySubscriptionsManagementToolbarDisplayContext {
 	}
 
 	private final HttpServletRequest _httpServletRequest;
-	private final LiferayPortletResponse _liferayPortletResponse;
 	private final int _totalItems;
-	private final User _user;
 
 }

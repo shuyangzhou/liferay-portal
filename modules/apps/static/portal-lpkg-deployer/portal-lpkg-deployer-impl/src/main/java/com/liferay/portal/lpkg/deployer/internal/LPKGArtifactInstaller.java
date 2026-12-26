@@ -183,9 +183,7 @@ public class LPKGArtifactInstaller implements FileInstaller {
 		if (GetterUtil.getBoolean(
 				properties.getProperty("restart-required"), true)) {
 
-			if (existingBundle == null) {
-				_logRestartRequired(canonicalPath);
-			}
+			_logRestartRequired(canonicalPath);
 
 			return Collections.emptyList();
 		}

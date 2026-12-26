@@ -140,69 +140,23 @@ public class ServletContextHelperRegistrationImpl
 
 	@Override
 	public void close() {
-		try {
-			_servletContextServiceRegistration.unregister();
-		}
-		catch (IllegalStateException illegalStateException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(illegalStateException);
+		ServiceRegistration<?>[] serviceRegistrations = {
+			_servletContextServiceRegistration,
+			_servletContextHelperServiceRegistration,
+			_servletContextListenerServiceRegistration,
+			_defaultServletServiceRegistration, _jspServletServiceRegistration,
+			_portletServletServiceRegistration
+		};
+
+		for (ServiceRegistration<?> serviceRegistration :
+				serviceRegistrations) {
+
+			if (serviceRegistration == null) {
+				continue;
 			}
 
-			// Ignore since the service has been unregistered
-
-		}
-
-		try {
-			_servletContextHelperServiceRegistration.unregister();
-		}
-		catch (IllegalStateException illegalStateException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(illegalStateException);
-			}
-
-			// Ignore since the service has been unregistered
-
-		}
-
-		try {
-			_servletContextListenerServiceRegistration.unregister();
-		}
-		catch (IllegalStateException illegalStateException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(illegalStateException);
-			}
-
-			// Ignore since the service has been unregistered
-
-		}
-
-		try {
-			_defaultServletServiceRegistration.unregister();
-		}
-		catch (IllegalStateException illegalStateException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(illegalStateException);
-			}
-
-			// Ignore since the service has been unregistered
-
-		}
-
-		try {
-			_jspServletServiceRegistration.unregister();
-		}
-		catch (IllegalStateException illegalStateException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(illegalStateException);
-			}
-
-			// Ignore since the service has been unregistered
-
-		}
-
-		if (_portletServletServiceRegistration != null) {
 			try {
-				_portletServletServiceRegistration.unregister();
+				serviceRegistration.unregister();
 			}
 			catch (IllegalStateException illegalStateException) {
 				if (_log.isDebugEnabled()) {
@@ -535,10 +489,6 @@ public class ServletContextHelperRegistrationImpl
 			}
 
 			iterator.remove();
-		}
-
-		if (classResources == null) {
-			return Collections.emptySet();
 		}
 
 		List<Future<Class<?>>> futures = new ArrayList<>();

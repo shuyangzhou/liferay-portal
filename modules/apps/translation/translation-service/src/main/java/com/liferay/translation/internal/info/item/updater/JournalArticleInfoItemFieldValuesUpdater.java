@@ -216,30 +216,6 @@ public class JournalArticleInfoItemFieldValuesUpdater
 		_updateFieldsDisplay(ddmFields, ddmFieldName);
 	}
 
-	private AssetEntry _getAssetLinkEntry(
-		long assetEntryId, AssetLink assetLink) {
-
-		try {
-			if ((assetEntryId > 0) ||
-				(assetLink.getEntryId1() == assetEntryId)) {
-
-				return _assetEntryLocalService.getEntry(
-					assetLink.getEntryId2());
-			}
-
-			return _assetEntryLocalService.getEntry(assetLink.getEntryId1());
-		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
-		}
-	}
-
-	private long _getAssetLinkEntryId(long assetEntryId, AssetLink assetLink) {
-		AssetEntry assetEntry = _getAssetLinkEntry(assetEntryId, assetLink);
-
-		return assetEntry.getEntryId();
-	}
-
 	private int[] _getDateArray(User user, Date date) {
 		if (date == null) {
 			return new int[] {0, 0, 0, 0, 0};
@@ -303,10 +279,7 @@ public class JournalArticleInfoItemFieldValuesUpdater
 			assetEntry.getEntryId(), false);
 
 		serviceContext.setAssetLinkEntryIds(
-			ListUtil.toLongArray(
-				assetLinks,
-				assetLink -> _getAssetLinkEntryId(
-					assetEntry.getEntryId(), assetLink)));
+			ListUtil.toLongArray(assetLinks, AssetLink::getEntryId2));
 
 		serviceContext.setAssetPriority(assetEntry.getPriority());
 		serviceContext.setAssetTagNames(assetEntry.getTagNames());

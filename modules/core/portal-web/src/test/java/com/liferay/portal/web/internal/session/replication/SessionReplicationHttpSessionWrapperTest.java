@@ -45,12 +45,12 @@ public class SessionReplicationHttpSessionWrapperTest {
 			CodeCoverageAssertor.INSTANCE, LiferayUnitTestRule.INSTANCE);
 
 	@Test
-	public void testGetAttributeWithException() throws Exception {
+	public void testGetAttribute() throws Exception {
 		TestHttpSession testHttpSession = new TestHttpSession();
 
 		SessionReplicationHttpSessionWrapper
 			sessionReplicationHttpSessionWrapper =
-				new SessionReplicationHttpSessionWrapper(testHttpSession);
+				new SessionReplicationHttpSessionWrapper(testHttpSession, null);
 
 		sessionReplicationHttpSessionWrapper.setAttribute(
 			_TEST_KEY, new TransientValue<>(new Object()));
@@ -72,6 +72,8 @@ public class SessionReplicationHttpSessionWrapperTest {
 
 			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
+
+		_testGetAttributeWithPreviousWrapper();
 	}
 
 	@Test
@@ -105,7 +107,7 @@ public class SessionReplicationHttpSessionWrapperTest {
 
 		SessionReplicationHttpSessionWrapper
 			sessionReplicationHttpSessionWrapper =
-				new SessionReplicationHttpSessionWrapper(testHttpSession);
+				new SessionReplicationHttpSessionWrapper(testHttpSession, null);
 
 		Assert.assertNull(
 			sessionReplicationHttpSessionWrapper.getAttribute(_TEST_KEY));
@@ -128,6 +130,13 @@ public class SessionReplicationHttpSessionWrapperTest {
 		Assert.assertNull(
 			sessionReplicationHttpSessionWrapper.getAttribute("test.key.1"));
 
+		sessionReplicationHttpSessionWrapper.setAttribute(
+			"test.key.2", "test.value.2");
+
+		Assert.assertEquals(
+			"test.value.2",
+			sessionReplicationHttpSessionWrapper.getAttribute("test.key.2"));
+
 		sessionReplicationHttpSessionWrapper.removeAttribute("test.key.4");
 
 		Assert.assertNull(
@@ -149,6 +158,28 @@ public class SessionReplicationHttpSessionWrapperTest {
 		return constructor.newInstance(value);
 	}
 
+	private void _testGetAttributeWithPreviousWrapper() {
+		TestHttpSession testHttpSession = new TestHttpSession();
+
+		SessionReplicationHttpSessionWrapper
+			sessionReplicationHttpSessionWrapper =
+				new SessionReplicationHttpSessionWrapper(testHttpSession, null);
+
+		TransientValue<Object> transientValue = new TransientValue<>(
+			new Object());
+
+		sessionReplicationHttpSessionWrapper.setAttribute(
+			_TEST_KEY, transientValue);
+
+		sessionReplicationHttpSessionWrapper =
+			new SessionReplicationHttpSessionWrapper(
+				testHttpSession, sessionReplicationHttpSessionWrapper);
+
+		Assert.assertSame(
+			transientValue,
+			sessionReplicationHttpSessionWrapper.getAttribute(_TEST_KEY));
+	}
+
 	private void _testGetSetAndRemoveAttribute(
 		Object testValue, boolean scrubbed) {
 
@@ -156,7 +187,7 @@ public class SessionReplicationHttpSessionWrapperTest {
 
 		SessionReplicationHttpSessionWrapper
 			sessionReplicationHttpSessionWrapper =
-				new SessionReplicationHttpSessionWrapper(testHttpSession);
+				new SessionReplicationHttpSessionWrapper(testHttpSession, null);
 
 		sessionReplicationHttpSessionWrapper.setAttribute(_TEST_KEY, testValue);
 

@@ -11,7 +11,7 @@
 CPPublisherConfigurationDisplayContext cpPublisherConfigurationDisplayContext = (CPPublisherConfigurationDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 PortletURL configurationRenderURL = (PortletURL)request.getAttribute("configuration.jsp-configurationRenderURL");
 
-List<CPCatalogEntry> catalogEntries = cpPublisherConfigurationDisplayContext.getCPCatalogEntries();
+List<CPCatalogEntry> catalogEntries = cpPublisherConfigurationDisplayContext.getCPCatalogEntries(true);
 %>
 
 <liferay-ui:search-container
@@ -95,26 +95,26 @@ List<CPCatalogEntry> catalogEntries = cpPublisherConfigurationDisplayContext.get
 />
 
 <aui:script>
-	function <portlet:namespace />moveSelectionDown(productEntryOrder) {
+	function <portlet:namespace />moveSelectionDown(cpDefinitionId) {
 		var form = window.document['<portlet:namespace />fm'];
 
 		form['<portlet:namespace /><%= Constants.CMD %>'].value =
 			'move-selection-down';
+		form['<portlet:namespace />cpDefinitionId'].value = cpDefinitionId;
 		form['<portlet:namespace />redirect'].value =
 			'<%= HtmlUtil.escapeJS(currentURL) %>';
-		form['<portlet:namespace />productEntryOrder'].value = productEntryOrder;
 
 		submitForm(form);
 	}
 
-	function <portlet:namespace />moveSelectionUp(productEntryOrder) {
+	function <portlet:namespace />moveSelectionUp(cpDefinitionId) {
 		var form = window.document['<portlet:namespace />fm'];
 
 		form['<portlet:namespace /><%= Constants.CMD %>'].value =
 			'move-selection-up';
+		form['<portlet:namespace />cpDefinitionId'].value = cpDefinitionId;
 		form['<portlet:namespace />redirect'].value =
 			'<%= HtmlUtil.escapeJS(currentURL) %>';
-		form['<portlet:namespace />productEntryOrder'].value = productEntryOrder;
 
 		submitForm(form);
 	}

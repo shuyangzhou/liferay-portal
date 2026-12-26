@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portlet.display.template.PortletDisplayTemplate;
@@ -202,10 +203,14 @@ public class TemplateInfoItemFieldSetProviderImpl
 			}
 		}
 
-		groupIds.add(
-			_stagingGroupHelper.getStagedPortletGroupId(
-				serviceContext.getScopeGroupId(),
-				TemplatePortletKeys.TEMPLATE));
+		for (long groupId :
+				_portal.getCurrentAndAncestorSiteGroupIds(
+					_stagingGroupHelper.getStagedPortletGroupId(
+						serviceContext.getScopeGroupId(),
+						TemplatePortletKeys.TEMPLATE))) {
+
+			groupIds.add(groupId);
+		}
 
 		try {
 			return _templateEntryLocalService.getTemplateEntries(
@@ -275,9 +280,6 @@ public class TemplateInfoItemFieldSetProviderImpl
 		catch (Exception exception) {
 			_log.error("Unable to transform template", exception);
 		}
-		finally {
-			themeDisplay.setLocale(currentThemeDisplay.getLocale());
-		}
 
 		return StringPool.BLANK;
 	}
@@ -296,6 +298,9 @@ public class TemplateInfoItemFieldSetProviderImpl
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference
 	private StagingGroupHelper _stagingGroupHelper;

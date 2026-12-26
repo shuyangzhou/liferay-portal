@@ -58,6 +58,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -288,6 +289,10 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 
 		for (DDLRecordVersion ddlRecordVersion : ddlRecordVersions) {
 			_ddlRecordVersionPersistence.remove(ddlRecordVersion);
+
+			// Asset
+
+			_deleteDraftAssetEntry(ddlRecordVersion);
 
 			// Dynamic data mapping storage
 
@@ -618,10 +623,10 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 				userId, record.getGroupId(), record.getCreateDate(),
 				record.getModifiedDate(),
 				DDLRecordConstants.getClassName(scope),
-				recordVersion.getRecordVersionId(), record.getUuid(), 0,
-				assetCategoryIds, assetTagNames, true, false, null, null, null,
-				null, ContentTypes.TEXT_HTML, title, null, StringPool.BLANK,
-				null, null, 0, 0, priority);
+				recordVersion.getRecordVersionId(), null, 0, assetCategoryIds,
+				assetTagNames, true, false, null, null, null, null,
+				ContentTypes.TEXT_HTML, title, null, StringPool.BLANK, null,
+				null, 0, 0, priority);
 		}
 		else {
 			Date publishDate = null;
@@ -705,25 +710,53 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 				recordVersion.getStatus(), serviceContext);
 		}
 
-		// Asset
-
-		updateAsset(
-			userId, record, recordVersion, serviceContext.getAssetCategoryIds(),
-			serviceContext.getAssetTagNames(), serviceContext.getLocale(),
-			serviceContext.getAssetPriority());
+		DDLRecordVersion lastRecordVersion = record.getRecordVersion();
 
 		if (isKeepRecordVersionLabel(
-				record.getRecordVersion(), recordVersion, serviceContext)) {
+				lastRecordVersion, recordVersion, serviceContext)) {
 
 			_ddlRecordVersionPersistence.remove(recordVersion);
+
+			// Asset
+
+			_deleteDraftAssetEntry(recordVersion);
+
+			long[] assetCategoryIds = serviceContext.getAssetCategoryIds();
+
+			if (ArrayUtil.isEmpty(assetCategoryIds)) {
+				assetCategoryIds = null;
+			}
+
+			String[] assetTagNames = serviceContext.getAssetTagNames();
+
+			if (ArrayUtil.isEmpty(assetTagNames)) {
+				assetTagNames = null;
+			}
+
+			updateAsset(
+				userId, record, lastRecordVersion, assetCategoryIds,
+				assetTagNames, serviceContext.getLocale(), null);
 
 			// Dynamic data mapping storage
 
 			ddmStorageEngineManager.deleteByClass(
 				recordVersion.getDDMStorageId());
 
+			// Workflow
+
+			deleteWorkflowInstanceLink(
+				record.getCompanyId(), record.getGroupId(),
+				recordVersion.getPrimaryKey());
+
 			return record;
 		}
+
+		// Asset
+
+		updateAsset(
+			userId, record, recordVersion, serviceContext.getAssetCategoryIds(),
+			serviceContext.getAssetTagNames(), serviceContext.getLocale(),
+			serviceContext.getAssetPriority());
 
 		// Workflow
 
@@ -905,6 +938,10 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 			serviceContext.getAssetTagNames(), serviceContext.getLocale(),
 			serviceContext.getAssetPriority());
 
+		if (status == WorkflowConstants.STATUS_APPROVED) {
+			_deleteDraftAssetEntry(recordVersion);
+		}
+
 		return record;
 	}
 
@@ -936,12 +973,11 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 		return _ddlRecordVersionPersistence.update(recordVersion);
 	}
 
-	protected void deleteAssetEntry(long recordId) throws PortalException {
+	protected void deleteAssetEntry(long classPK) throws PortalException {
 		_assetEntryLocalService.deleteEntry(
-			DDLFormRecord.class.getName(), recordId);
+			DDLFormRecord.class.getName(), classPK);
 
-		_assetEntryLocalService.deleteEntry(
-			DDLRecord.class.getName(), recordId);
+		_assetEntryLocalService.deleteEntry(DDLRecord.class.getName(), classPK);
 	}
 
 	protected void deleteRatingsStats(long recordId) throws PortalException {
@@ -1173,6 +1209,19 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 
 	@Reference
 	protected IndexerRegistry indexerRegistry;
+
+	private void _deleteDraftAssetEntry(DDLRecordVersion recordVersion)
+		throws PortalException {
+
+		if (Objects.equals(
+				recordVersion.getVersion(),
+				DDLRecordConstants.VERSION_DEFAULT)) {
+
+			return;
+		}
+
+		deleteAssetEntry(recordVersion.getRecordVersionId());
+	}
 
 	private List<Serializable> _getSerializableValues(Serializable value) {
 		List<Serializable> serializableValues = null;

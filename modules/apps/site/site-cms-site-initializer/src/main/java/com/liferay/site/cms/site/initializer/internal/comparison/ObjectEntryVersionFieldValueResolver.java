@@ -393,29 +393,19 @@ public class ObjectEntryVersionFieldValueResolver {
 	private String _toMultiselectPicklistDisplayValue(
 		String languageId, ObjectField objectField, Object value) {
 
-		Object[] values = null;
-
-		if (value instanceof List) {
-			List<?> list = (List<?>)value;
-
-			values = list.toArray();
-		}
-		else if (value instanceof Object[]) {
-			values = (Object[])value;
-		}
-		else {
+		if (!(value instanceof List<?> list)) {
 			return _toPicklistDisplayValue(languageId, objectField, value);
 		}
 
-		StringBundler sb = new StringBundler((values.length * 2) - 1);
+		StringBundler sb = new StringBundler((list.size() * 2) - 1);
 
-		for (int i = 0; i < values.length; i++) {
+		for (int i = 0; i < list.size(); i++) {
 			if (i > 0) {
 				sb.append(", ");
 			}
 
 			sb.append(
-				_toPicklistDisplayValue(languageId, objectField, values[i]));
+				_toPicklistDisplayValue(languageId, objectField, list.get(i)));
 		}
 
 		return sb.toString();

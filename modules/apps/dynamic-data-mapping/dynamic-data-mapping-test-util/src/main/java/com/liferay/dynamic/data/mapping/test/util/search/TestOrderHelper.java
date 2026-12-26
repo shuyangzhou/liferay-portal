@@ -250,7 +250,8 @@ public abstract class TestOrderHelper {
 				new String[] {getSearchableAssetEntryClassName()});
 
 		assetEntryQuery.setOrderByCol1(
-			_ddmIndexer.encodeName(ddmStructure.getStructureId(), "name"));
+			_ddmIndexer.encodeName(
+				ddmStructure.getStructureId(), "name", null));
 		assetEntryQuery.setOrderByType1("asc");
 
 		return assetEntryQuery;

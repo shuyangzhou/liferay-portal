@@ -121,18 +121,26 @@ public class FilterRegistrationImpl implements FilterRegistration.Dynamic {
 
 	@Override
 	public boolean setInitParameter(String name, String value) {
-		boolean exists = _initParameters.containsKey(name);
+		if (_initParameters.containsKey(name)) {
+			return false;
+		}
 
 		_initParameters.put(name, value);
 
-		return exists;
+		return true;
 	}
 
 	@Override
 	public Set<String> setInitParameters(Map<String, String> initParameters) {
-		_initParameters = initParameters;
+		Set<String> names = new HashSet<>(initParameters.keySet());
 
-		return new HashSet<>();
+		names.retainAll(_initParameters.keySet());
+
+		if (names.isEmpty()) {
+			_initParameters.putAll(initParameters);
+		}
+
+		return names;
 	}
 
 	public void setInstance(Filter instance) {
@@ -210,7 +218,7 @@ public class FilterRegistrationImpl implements FilterRegistration.Dynamic {
 	private boolean _asyncSupported;
 	private String _className = StringPool.BLANK;
 	private final FilterMapping _filterMapping = new FilterMapping();
-	private Map<String, String> _initParameters = new HashMap<>();
+	private final Map<String, String> _initParameters = new HashMap<>();
 	private Filter _instance;
 	private String _name = StringPool.BLANK;
 

@@ -12,29 +12,22 @@ import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.portlet.PortletRequest;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 /**
  * @author Pei-Jung Lan
  */
 public class ActionUtil {
 
-	public static UserGroup getUserGroup(HttpServletRequest httpServletRequest)
+	public static UserGroup getUserGroup(PortletRequest portletRequest)
 		throws Exception {
 
-		long userGroupId = ParamUtil.getLong(httpServletRequest, "userGroupId");
+		long userGroupId = ParamUtil.getLong(
+			PortalUtil.getHttpServletRequest(portletRequest), "userGroupId");
 
 		if (userGroupId > 0) {
 			return UserGroupServiceUtil.fetchUserGroup(userGroupId);
 		}
 
 		return null;
-	}
-
-	public static UserGroup getUserGroup(PortletRequest portletRequest)
-		throws Exception {
-
-		return getUserGroup(PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
 }

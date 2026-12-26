@@ -5,9 +5,11 @@
 
 package com.liferay.translation.translator.deepl.internal.translator;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -25,6 +27,9 @@ import com.liferay.translation.translator.deepl.internal.configuration.DeepLTran
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -50,6 +55,37 @@ public class DeepLTranslatorTest {
 	public void setUp() throws Exception {
 		_setUpDeepLTranslator(null);
 		_setUpPortalUtil();
+	}
+
+	@Test
+	public void testTranslateManyFields() throws Exception {
+		Map<String, String> fieldsMap = new HashMap<>();
+
+		for (int i = 0; i < 51; i++) {
+			fieldsMap.put("text" + i, RandomTestUtil.randomString());
+		}
+
+		fieldsMap.put("blank", StringPool.BLANK);
+		fieldsMap.put("html", RandomTestUtil.randomString());
+		fieldsMap.put("long", RandomTestUtil.randomString(32000));
+
+		TranslatorPacket translatorPacket = _deepLTranslator.translate(
+			_getTranslatorPocket(
+				fieldsMap, Map.of("html", true), "en_US", "es_ES"));
+
+		Map<String, String> translatedFieldsMap =
+			translatorPacket.getFieldsMap();
+
+		Assert.assertEquals(
+			translatedFieldsMap.toString(), 54, translatedFieldsMap.size());
+		Assert.assertEquals(
+			StringPool.BLANK, translatedFieldsMap.remove("blank"));
+
+		Assert.assertEquals(
+			Collections.singleton("¡Hola, mundo!"),
+			new HashSet<>(translatedFieldsMap.values()));
+
+		Assert.assertEquals(_userAgents.toString(), 5, _userAgents.size());
 	}
 
 	@Test
@@ -114,21 +150,38 @@ public class DeepLTranslatorTest {
 		Assert.assertEquals(Arrays.asList("Liferay", "Liferay"), _userAgents);
 	}
 
-	private String _getTranslationsJSON(String text) {
-		return JSONUtil.put(
-			"translations",
-			JSONUtil.put(
+	private String _getTranslationsJSON(
+		JSONObject payloadJSONObject, String text) {
+
+		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
+		JSONArray textJSONArray = payloadJSONObject.getJSONArray("text");
+
+		for (int i = 0; i < textJSONArray.length(); i++) {
+			jsonArray.put(
 				JSONUtil.put(
 					"detected_source_language", "EN"
 				).put(
 					"text", text
-				))
+				));
+		}
+
+		return JSONUtil.put(
+			"translations", jsonArray
 		).toString();
 	}
 
 	private TranslatorPacket _getTranslatorPocket(
 		Map<String, Boolean> htmlMap, String sourceLanguage,
 		String targetLanguage) {
+
+		return _getTranslatorPocket(
+			Map.of("infoField--JournalArticle_title--0", "Hello, world!"),
+			htmlMap, sourceLanguage, targetLanguage);
+	}
+
+	private TranslatorPacket _getTranslatorPocket(
+		Map<String, String> fieldsMap, Map<String, Boolean> htmlMap,
+		String sourceLanguage, String targetLanguage) {
 
 		return new TranslatorPacket() {
 
@@ -139,8 +192,7 @@ public class DeepLTranslatorTest {
 
 			@Override
 			public Map<String, String> getFieldsMap() {
-				return Map.of(
-					"infoField--JournalArticle_title--0", "Hello, world!");
+				return fieldsMap;
 			}
 
 			@Override
@@ -262,13 +314,16 @@ public class DeepLTranslatorTest {
 					).toString();
 
 					if (targetLanguage.equals("ES")) {
-						return _getTranslationsJSON("¡Hola, mundo!");
+						return _getTranslationsJSON(
+							payloadJSONObject, "¡Hola, mundo!");
 					}
 					else if (targetLanguage.equals("PT-BR")) {
-						return _getTranslationsJSON("Olá, mundo!");
+						return _getTranslationsJSON(
+							payloadJSONObject, "Olá, mundo!");
 					}
 					else if (targetLanguage.equals("ZH-HANT")) {
-						return _getTranslationsJSON("哈囉，世界！");
+						return _getTranslationsJSON(
+							payloadJSONObject, "哈囉，世界！");
 					}
 				}
 

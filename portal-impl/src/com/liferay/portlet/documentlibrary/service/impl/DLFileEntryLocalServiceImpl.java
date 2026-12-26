@@ -71,7 +71,6 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.comment.CommentManagerUtil;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
-import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
@@ -1769,10 +1768,10 @@ public class DLFileEntryLocalServiceImpl
 			throw new IllegalArgumentException("Tree path is null");
 		}
 
-		IndexableActionableDynamicQuery indexableActionableDynamicQuery =
-			getIndexableActionableDynamicQuery();
+		ActionableDynamicQuery actionableDynamicQuery =
+			getActionableDynamicQuery();
 
-		indexableActionableDynamicQuery.setAddCriteriaMethod(
+		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
 				if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
 					DLFolder dlFolder = _dlFolderLocalService.fetchDLFolder(
@@ -1801,23 +1800,19 @@ public class DLFileEntryLocalServiceImpl
 						treePathProperty.ne(treePath)));
 			});
 
-		Indexer<DLFileEntry> indexer = IndexerRegistryUtil.getIndexer(
-			DLFileEntry.class.getName());
-
-		indexableActionableDynamicQuery.setPerformActionMethod(
+		actionableDynamicQuery.setPerformActionMethod(
 			(DLFileEntry dlFileEntry) -> {
 				dlFileEntry.setTreePath(treePath);
 
 				dlFileEntryLocalService.updateDLFileEntry(dlFileEntry);
-
-				if (!reindex) {
-					return null;
-				}
-
-				return indexer.getDocument(dlFileEntry);
 			});
 
-		indexableActionableDynamicQuery.performActions();
+		try {
+			actionableDynamicQuery.performActions();
+		}
+		catch (PortalException portalException) {
+			throw new SystemException(portalException);
+		}
 	}
 
 	@Override

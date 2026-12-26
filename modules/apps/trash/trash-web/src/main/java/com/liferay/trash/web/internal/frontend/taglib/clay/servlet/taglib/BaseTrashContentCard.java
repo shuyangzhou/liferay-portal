@@ -1,0 +1,109 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.trash.web.internal.frontend.taglib.clay.servlet.taglib;
+
+import com.liferay.frontend.taglib.clay.servlet.taglib.BaseClayCard;
+import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.ClassedModel;
+import com.liferay.portal.kernel.model.TrashedModel;
+import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
+import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.trash.TrashRenderer;
+import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.trash.web.internal.servlet.taglib.util.TrashViewContentActionDropdownItemsProvider;
+
+import jakarta.portlet.RenderRequest;
+
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * @author Shuyang Zhou
+ */
+public abstract class BaseTrashContentCard implements BaseClayCard {
+
+	public BaseTrashContentCard(
+		TrashedModel trashedModel, TrashRenderer trashRenderer,
+		LiferayPortletResponse liferayPortletResponse,
+		RenderRequest renderRequest, String viewContentURL) {
+
+		_trashedModel = trashedModel;
+		this.trashRenderer = trashRenderer;
+		_liferayPortletResponse = liferayPortletResponse;
+		_viewContentURL = viewContentURL;
+
+		_liferayPortletRequest = PortalUtil.getLiferayPortletRequest(
+			renderRequest);
+
+		themeDisplay = (ThemeDisplay)_liferayPortletRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+	}
+
+	@Override
+	public List<DropdownItem> getActionDropdownItems() {
+		try {
+			ClassedModel classedModel = (ClassedModel)_trashedModel;
+
+			TrashViewContentActionDropdownItemsProvider
+				trashViewContentActionDropdownItemsProvider =
+					new TrashViewContentActionDropdownItemsProvider(
+						_liferayPortletRequest, _liferayPortletResponse,
+						classedModel.getModelClassName(),
+						_trashedModel.getTrashEntryClassPK());
+
+			return trashViewContentActionDropdownItemsProvider.
+				getActionDropdownItems();
+		}
+		catch (Exception exception) {
+			_log.error("Unable to get trashed model actions", exception);
+		}
+
+		return Collections.emptyList();
+	}
+
+	@Override
+	public String getHref() {
+		return _viewContentURL;
+	}
+
+	public String getIcon() {
+		try {
+			return trashRenderer.getIconCssClass();
+		}
+		catch (PortalException portalException) {
+			_log.error(
+				"Unable to get trash renderer icon css class", portalException);
+		}
+
+		return "magic";
+	}
+
+	public String getTitle() {
+		return trashRenderer.getTitle(themeDisplay.getLocale());
+	}
+
+	@Override
+	public boolean isSelectable() {
+		return false;
+	}
+
+	protected final ThemeDisplay themeDisplay;
+	protected final TrashRenderer trashRenderer;
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		BaseTrashContentCard.class);
+
+	private final LiferayPortletRequest _liferayPortletRequest;
+	private final LiferayPortletResponse _liferayPortletResponse;
+	private final TrashedModel _trashedModel;
+	private final String _viewContentURL;
+
+}

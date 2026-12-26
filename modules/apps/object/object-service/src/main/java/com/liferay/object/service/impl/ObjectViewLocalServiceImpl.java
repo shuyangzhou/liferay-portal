@@ -32,6 +32,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -285,7 +286,13 @@ public class ObjectViewLocalServiceImpl extends ObjectViewLocalServiceBaseImpl {
 
 		objectView = objectViewPersistence.update(objectView);
 
-		User user = _userLocalService.getUser(objectView.getUserId());
+		User user = _userLocalService.fetchUser(objectView.getUserId());
+
+		if (user == null) {
+			user = _userLocalService.getUserByScreenName(
+				objectView.getCompanyId(),
+				UserConstants.SCREEN_NAME_DEFAULT_SERVICE_ACCOUNT);
+		}
 
 		objectView.setObjectViewColumns(
 			_addObjectViewColumns(user, objectViewId, objectViewColumns));

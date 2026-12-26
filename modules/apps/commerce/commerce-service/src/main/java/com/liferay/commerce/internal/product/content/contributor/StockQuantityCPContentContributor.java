@@ -23,11 +23,10 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.math.BigDecimal;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -94,15 +93,13 @@ public class StockQuantityCPContentContributor implements CPContentContributor {
 				accountEntryId = accountEntry.getAccountEntryId();
 			}
 
-			BigDecimal stockQuantity =
-				_commerceInventoryEngine.getStockQuantity(
-					cpInstance.getCompanyId(), accountEntryId,
-					cpInstance.getGroupId(), commerceChannel.getGroupId(),
-					cpInstance.getSku(), StringPool.BLANK);
-
 			jsonObject.put(
 				CPContentContributorConstants.STOCK_QUANTITY_NAME,
-				stockQuantity.intValue());
+				BigDecimalUtil.stripTrailingZeros(
+					_commerceInventoryEngine.getStockQuantity(
+						cpInstance.getCompanyId(), accountEntryId,
+						cpInstance.getGroupId(), commerceChannel.getGroupId(),
+						cpInstance.getSku(), StringPool.BLANK)));
 		}
 
 		return jsonObject;

@@ -12,7 +12,6 @@ import com.liferay.object.constants.ObjectFolderConstants;
 import com.liferay.object.service.ObjectDefinitionServiceUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
@@ -24,7 +23,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -95,22 +93,10 @@ public class EditVocabularyDisplayContext {
 				AssetVocabulary.class.getName(), "externalReferenceCode")
 		).put(
 			"locales",
-			JSONUtil.toJSONArray(
+			SectionDisplayContextUtil.getLocalesJSONArray(
+				_themeDisplay.getLocale(),
 				LanguageUtil.getCompanyAvailableLocales(
-					_themeDisplay.getCompanyId()),
-				locale -> {
-					String w3cLanguageId = LocaleUtil.toW3cLanguageId(locale);
-
-					return JSONUtil.put(
-						"id", LocaleUtil.toLanguageId(locale)
-					).put(
-						"label", w3cLanguageId
-					).put(
-						"name", locale.getDisplayName()
-					).put(
-						"symbol", StringUtil.toLowerCase(w3cLanguageId)
-					);
-				})
+					_themeDisplay.getCompanyId()))
 		).put(
 			"spritemap", _themeDisplay.getPathThemeSpritemap()
 		).put(

@@ -140,6 +140,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 		}
 
 		_testAddLayoutUtilityPageEntryWithExternalReferenceCode();
+		_testAddLayoutUtilityPageEntryWithLongName();
 	}
 
 	@Test
@@ -387,6 +388,29 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutLocalService.getLayout(layoutUtilityPageEntry.getPlid()),
 			unsafeFunction.apply(
 				layoutUtilityPageEntry.getExternalReferenceCode()));
+	}
+
+	private void _testAddLayoutUtilityPageEntryWithLongName() throws Exception {
+		String name = RandomTestUtil.randomString(74);
+
+		LayoutUtilityPageEntry layoutUtilityPageEntry1 =
+			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
+				true, name + "1", RandomTestUtil.randomString(), null,
+				_serviceContext);
+
+		Assert.assertEquals(name + "1", layoutUtilityPageEntry1.getName());
+
+		LayoutUtilityPageEntry layoutUtilityPageEntry2 =
+			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
+				true, name + "2", RandomTestUtil.randomString(), null,
+				_serviceContext);
+
+		Assert.assertEquals(name + "2", layoutUtilityPageEntry2.getName());
+		Assert.assertNotEquals(
+			layoutUtilityPageEntry1.getExternalReferenceCode(),
+			layoutUtilityPageEntry2.getExternalReferenceCode());
 	}
 
 	private void _testGetExternalReferenceCode(

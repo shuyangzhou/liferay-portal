@@ -153,9 +153,8 @@ public class LayoutImportController implements ImportController {
 
 			try (ZipReader zipReader = new ZipReader(file)) {
 				validateFile(
-					layoutSet.getCompanyId(), targetGroupId,
-					ManifestXMLFilePathUtil.MANIFEST_XML_FILE_PATH,
-					parameterMap, zipReader);
+					layoutSet.getCompanyId(), targetGroupId, parameterMap,
+					_getRootElement(zipReader));
 
 				PortletDataContext portletDataContext = getPortletDataContext(
 					exportImportConfiguration, zipReader);
@@ -291,9 +290,8 @@ public class LayoutImportController implements ImportController {
 
 			try (ZipReader zipReader = new ZipReader(file)) {
 				validateFile(
-					layoutSet.getCompanyId(), targetGroupId,
-					ManifestXMLFilePathUtil.MANIFEST_XML_FILE_PATH,
-					parameterMap, zipReader);
+					layoutSet.getCompanyId(), targetGroupId, parameterMap,
+					_getRootElement(zipReader));
 
 				PortletDataContext portletDataContext = getPortletDataContext(
 					exportImportConfiguration, zipReader);
@@ -477,29 +475,9 @@ public class LayoutImportController implements ImportController {
 	}
 
 	protected void validateFile(
-			long companyId, long groupId, String manifestXmlFilePath,
-			Map<String, String[]> parameterMap, ZipReader zipReader)
+			long companyId, long groupId, Map<String, String[]> parameterMap,
+			Element rootElement)
 		throws Exception {
-
-		// XML
-
-		String xml = zipReader.getEntryAsString(manifestXmlFilePath);
-
-		if (xml == null) {
-			throw new LARFileException(LARFileException.TYPE_MISSING_MANIFEST);
-		}
-
-		Element rootElement = null;
-
-		try {
-			Document document = SAXReaderUtil.read(xml);
-
-			rootElement = document.getRootElement();
-		}
-		catch (Exception exception) {
-			throw new LARFileException(
-				LARFileException.TYPE_INVALID_MANIFEST, exception);
-		}
 
 		// Bundle compatibility
 
@@ -744,6 +722,25 @@ public class LayoutImportController implements ImportController {
 		return portletElements;
 	}
 
+	private Element _getRootElement(ZipReader zipReader) throws Exception {
+		String xml = zipReader.getEntryAsString(
+			ManifestXMLFilePathUtil.MANIFEST_XML_FILE_PATH);
+
+		if (xml == null) {
+			throw new LARFileException(LARFileException.TYPE_MISSING_MANIFEST);
+		}
+
+		try {
+			Document document = SAXReaderUtil.read(xml);
+
+			return document.getRootElement();
+		}
+		catch (Exception exception) {
+			throw new LARFileException(
+				LARFileException.TYPE_INVALID_MANIFEST, exception);
+		}
+	}
+
 	private void _importFile(PortletDataContext portletDataContext, long userId)
 		throws Exception {
 
@@ -793,10 +790,8 @@ public class LayoutImportController implements ImportController {
 		// LAR validation
 
 		validateFile(
-			companyId, portletDataContext.getGroupId(),
-			ManifestXMLFilePathUtil.getImportManifestXMLFilePath(
-				portletDataContext),
-			parameterMap, portletDataContext.getZipReader());
+			companyId, portletDataContext.getGroupId(), parameterMap,
+			portletDataContext.getImportDataRootElement());
 
 		// Source and target group id
 

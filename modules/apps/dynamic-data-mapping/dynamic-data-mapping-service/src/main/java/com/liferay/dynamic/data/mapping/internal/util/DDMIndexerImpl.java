@@ -315,11 +315,6 @@ public class DDMIndexerImpl implements DDMIndexer {
 	}
 
 	@Override
-	public String encodeName(long ddmStructureId, String fieldReference) {
-		return encodeName(ddmStructureId, fieldReference, null);
-	}
-
-	@Override
 	public String encodeName(
 		long ddmStructureId, String fieldReference, Locale locale) {
 

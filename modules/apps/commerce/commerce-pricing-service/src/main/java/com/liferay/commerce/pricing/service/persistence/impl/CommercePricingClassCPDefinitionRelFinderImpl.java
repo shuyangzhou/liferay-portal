@@ -66,7 +66,7 @@ public class CommercePricingClassCPDefinitionRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CPDefinitionLocalization.name)",
+					sql, "LOWER(CPDefinitionLocalization.name)",
 					StringPool.LIKE, true, keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
@@ -134,7 +134,7 @@ public class CommercePricingClassCPDefinitionRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CPDefinitionLocalization.name)",
+					sql, "LOWER(CPDefinitionLocalization.name)",
 					StringPool.LIKE, true, keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}

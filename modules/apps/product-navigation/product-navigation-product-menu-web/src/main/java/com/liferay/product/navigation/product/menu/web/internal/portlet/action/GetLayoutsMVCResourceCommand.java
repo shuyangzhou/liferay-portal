@@ -11,9 +11,13 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.LayoutConstants;
+import com.liferay.portal.kernel.model.impl.VirtualLayout;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -29,6 +33,8 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -67,8 +73,12 @@ public class GetLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 			httpServletRequest, "incomplete", true);
 		long parentLayoutId = ParamUtil.getLong(
 			httpServletRequest, "parentLayoutId");
+
 		boolean privateLayout = ParamUtil.getBoolean(
 			httpServletRequest, "privateLayout");
+
+		long groupId = _getGroupId(
+			httpServletRequest, privateLayout, themeDisplay);
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
@@ -83,8 +93,7 @@ public class GetLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 					}
 
 					int childLayoutsCount = _layoutService.getLayoutsCount(
-						themeDisplay.getScopeGroupId(), privateLayout,
-						parentLayoutId);
+						groupId, privateLayout, parentLayoutId);
 
 					int start = ParamUtil.getInteger(
 						httpServletRequest, "start");
@@ -95,8 +104,8 @@ public class GetLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 						httpServletRequest, "end", start + pageSize);
 
 					String key = StringBundler.concat(
-						"productMenuPagesTree:", themeDisplay.getScopeGroupId(),
-						StringPool.COLON, privateLayout, ":Pagination");
+						"productMenuPagesTree:", groupId, StringPool.COLON,
+						privateLayout, ":Pagination");
 
 					String paginationJSON = SessionClicks.get(
 						httpServletRequest.getSession(), key,
@@ -123,14 +132,45 @@ public class GetLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 			).put(
 				"items",
 				_layoutsTree.getLayoutsJSONArray(
-					null, themeDisplay.getScopeGroupId(), httpServletRequest,
-					true, incomplete, true, parentLayoutId, privateLayout,
-					"productMenuPagesTree")
+					null, groupId, httpServletRequest, true, incomplete, true,
+					parentLayoutId, privateLayout, "productMenuPagesTree")
 			));
+	}
+
+	private long _getGroupId(
+			HttpServletRequest httpServletRequest, boolean privateLayout,
+			ThemeDisplay themeDisplay)
+		throws Exception {
+
+		Layout selLayout = _layoutLocalService.fetchLayout(
+			ParamUtil.getLong(httpServletRequest, "selPlid"));
+
+		if ((selLayout == null) ||
+			(selLayout.getGroupId() == themeDisplay.getScopeGroupId())) {
+
+			return themeDisplay.getScopeGroupId();
+		}
+
+		List<Layout> layouts = _layoutService.getLayouts(
+			themeDisplay.getScopeGroupId(), privateLayout,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID);
+
+		for (Layout layout : layouts) {
+			if ((layout instanceof VirtualLayout virtualLayout) &&
+				(virtualLayout.getSourceGroupId() == selLayout.getGroupId())) {
+
+				return virtualLayout.getSourceGroupId();
+			}
+		}
+
+		return themeDisplay.getScopeGroupId();
 	}
 
 	@Reference
 	private JSONFactory _jsonFactory;
+
+	@Reference
+	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private LayoutService _layoutService;

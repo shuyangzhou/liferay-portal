@@ -52,7 +52,8 @@ import java.util.Set;
 public class DisplayContextUtil {
 
 	public static Map<Long, Document> getCTEntryDocuments(
-		long ctCollectionId, ThemeDisplay themeDisplay) {
+		long ctCollectionId, long[] modelClassNameIds, long[] modelClassPKs,
+		ThemeDisplay themeDisplay) {
 
 		Searcher searcher = _searcherSnapshot.get();
 
@@ -76,6 +77,9 @@ public class DisplayContextUtil {
 				searchContext -> {
 					searchContext.setAttribute(
 						"ctCollectionId", ctCollectionId);
+					searchContext.setAttribute(
+						"modelClassNameId", modelClassNameIds);
+					searchContext.setAttribute("modelClassPK", modelClassPKs);
 					searchContext.setAttribute("showHideable", Boolean.TRUE);
 					searchContext.setEnd(QueryUtil.ALL_POS);
 					searchContext.setStart(QueryUtil.ALL_POS);

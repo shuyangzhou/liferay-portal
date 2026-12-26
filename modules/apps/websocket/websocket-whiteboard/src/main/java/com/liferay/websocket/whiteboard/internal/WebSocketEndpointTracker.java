@@ -181,11 +181,20 @@ public class WebSocketEndpointTracker {
 					ServiceReference<Endpoint> serviceReference,
 					ServerEndpointConfigWrapper serverEndpointConfigWrapper) {
 
-					ServiceObjectsConfigurator serviceObjectsConfigurator =
-						serverEndpointConfigWrapper.removeConfigurator(
-							serviceReference);
+					for (ServerEndpointConfigWrapper
+							curServerEndpointConfigWrapper :
+								_serverEndpointConfigWrappers.values()) {
 
-					serviceObjectsConfigurator.close();
+						ServiceObjectsConfigurator serviceObjectsConfigurator =
+							curServerEndpointConfigWrapper.removeConfigurator(
+								serviceReference);
+
+						if (serviceObjectsConfigurator == null) {
+							continue;
+						}
+
+						serviceObjectsConfigurator.close();
+					}
 				}
 
 			});

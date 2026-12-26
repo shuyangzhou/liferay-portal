@@ -65,7 +65,7 @@ public class CommerceDiscountCommerceAccountGroupRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(AccountGroup.name)", StringPool.LIKE, true,
+					sql, "LOWER(AccountGroup.name)", StringPool.LIKE, true,
 					keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
@@ -132,7 +132,7 @@ public class CommerceDiscountCommerceAccountGroupRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(AccountGroup.name)", StringPool.LIKE, true,
+					sql, "LOWER(AccountGroup.name)", StringPool.LIKE, true,
 					keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}

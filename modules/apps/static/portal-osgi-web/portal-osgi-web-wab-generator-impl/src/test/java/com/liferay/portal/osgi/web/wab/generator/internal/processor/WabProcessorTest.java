@@ -403,6 +403,59 @@ public class WabProcessorTest {
 	}
 
 	@Test
+	public void testProcessClientExtension() throws Exception {
+		File folder = FileUtil.createTempFolder();
+
+		try {
+			File file = new File(folder, "test.zip");
+
+			try (JarOutputStream jarOutputStream = new JarOutputStream(
+					new FileOutputStream(file))) {
+
+				jarOutputStream.putNextEntry(
+					new ZipEntry("WEB-INF/liferay-plugin-package.properties"));
+
+				String propertiesString =
+					"module-group-id=liferay\n" +
+						"required-deployment-contexts=test1,test2";
+
+				jarOutputStream.write(propertiesString.getBytes());
+
+				jarOutputStream.closeEntry();
+			}
+
+			WabProcessor wabProcessor = new WabProcessor(
+				file,
+				HashMapBuilder.put(
+					"Bundle-SymbolicName", new String[] {"test"}
+				).put(
+					"fileExtension", new String[] {"zip"}
+				).put(
+					"Web-ContextPath", new String[] {"/test"}
+				).build());
+
+			File processedFile = wabProcessor.getProcessedFile();
+
+			File pluginDir = processedFile.getParentFile();
+
+			Assert.assertEquals(folder, pluginDir.getParentFile());
+
+			try (Jar jar = new Jar(processedFile)) {
+				Manifest manifest = jar.getManifest();
+
+				Attributes attributes = manifest.getMainAttributes();
+
+				Assert.assertEquals(
+					"test1,test2",
+					attributes.getValue(Constants.REQUIRE_BUNDLE));
+			}
+		}
+		finally {
+			FileUtil.deltree(folder);
+		}
+	}
+
+	@Test
 	public void testSkinnyCDIWabGainsOSGiCDIIntegration() throws Exception {
 		WabProcessor wabProcessor = new TestWabProcessor(
 			getFile("dependencies/PortletV3AnnotatedDemo.war"),

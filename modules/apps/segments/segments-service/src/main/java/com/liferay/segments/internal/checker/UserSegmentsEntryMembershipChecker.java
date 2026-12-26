@@ -5,6 +5,7 @@
 
 package com.liferay.segments.internal.checker;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -32,8 +33,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import org.apache.commons.lang3.time.DateUtils;
 
 import org.codehaus.groovy.ast.ClassCodeVisitorSupport;
 import org.codehaus.groovy.ast.ClassNode;
@@ -64,12 +63,8 @@ public class UserSegmentsEntryMembershipChecker {
 		Class<?> clazz = _cachedScriptClasses.get(template);
 
 		if (clazz == null) {
-			Object lock = _locks.computeIfAbsent(template, o -> new Object());
-
-			synchronized (lock) {
-				clazz = _cachedScriptClasses.computeIfAbsent(
-					template, _groovyShell.getClassLoader()::parseClass);
-			}
+			clazz = _cachedScriptClasses.computeIfAbsent(
+				template, _groovyShell.getClassLoader()::parseClass);
 		}
 
 		Script script = null;
@@ -102,6 +97,14 @@ public class UserSegmentsEntryMembershipChecker {
 		expressions.add(expression);
 
 		return "#" + (expressions.size() - 1) + "#";
+	}
+
+	private static String _addText(String text, List<Object> values) {
+		text = StringUtil.replace(
+			StringUtil.unquote(text), StringPool.DOUBLE_APOSTROPHE,
+			StringPool.APOSTROPHE);
+
+		return _addValue(StringUtil.lowerCase(text), values);
 	}
 
 	private static String _addValue(Object value, List<Object> values) {
@@ -141,19 +144,6 @@ public class UserSegmentsEntryMembershipChecker {
 				expressions.get(GetterUtil.getInteger(matchResult.group(1)))));
 
 		return "def evaluate() {return " + expression + " }";
-	}
-
-	private static String _getDateValueString(String input) throws Exception {
-		Matcher matcher = _dateTimePattern.matcher(input);
-
-		if (matcher.find()) {
-			String group = matcher.group();
-
-			return _dateTimeFormat.format(
-				DateUtils.parseDate(group, _DATE_PATTERNS));
-		}
-
-		return null;
 	}
 
 	private static String _getFieldName(String key) {
@@ -211,14 +201,12 @@ public class UserSegmentsEntryMembershipChecker {
 		return filteredUserAttributes;
 	}
 
-	private static String _getValue(String input) {
-		Matcher matcher = _valuePattern.matcher(input);
+	private static Date _parseDate(String value) throws Exception {
+		DateFormat dateFormat = new SimpleDateFormat(
+			(value.indexOf(CharPool.UPPER_CASE_T) == -1) ? "yyyy-MM-dd" :
+				"yyyy-MM-dd'T'HH:mm:ss.SSSX");
 
-		if (matcher.find()) {
-			return matcher.group();
-		}
-
-		return null;
+		return dateFormat.parse(value);
 	}
 
 	private static String _processContainsOperations(
@@ -229,8 +217,7 @@ public class UserSegmentsEntryMembershipChecker {
 		return matcher.replaceAll(
 			matchResult -> {
 				String fieldName = matchResult.group(1);
-				String value = _addValue(
-					StringUtil.lowerCase(matchResult.group(2)), values);
+				String value = _addText(matchResult.group(2), values);
 
 				return _addExpression(
 					StringBundler.concat(
@@ -247,30 +234,18 @@ public class UserSegmentsEntryMembershipChecker {
 
 		return matcher.replaceAll(
 			matchResult -> {
-				String fieldName = matchResult.group(1);
+				List<String> operations = new ArrayList<>();
 
-				String values = matchResult.group(2);
+				Matcher textMatcher = _textPattern.matcher(
+					matchResult.group(2));
 
-				String[] valueArray = values.split("\\s*,\\s*");
-
-				StringBundler replacementSB = new StringBundler(
-					(4 * valueArray.length) + 1);
-
-				replacementSB.append("(");
-
-				for (int i = 0; i < valueArray.length; i++) {
-					if (i > 0) {
-						replacementSB.append(" or ");
-					}
-
-					replacementSB.append(fieldName);
-					replacementSB.append(" eq ");
-					replacementSB.append(valueArray[i]);
+				while (textMatcher.find()) {
+					operations.add(
+						matchResult.group(1) + " eq " + textMatcher.group());
 				}
 
-				replacementSB.append(")");
-
-				return Matcher.quoteReplacement(replacementSB.toString());
+				return Matcher.quoteReplacement(
+					"(" + StringUtil.merge(operations, " or ") + ")");
 			});
 	}
 
@@ -302,25 +277,14 @@ public class UserSegmentsEntryMembershipChecker {
 				String fieldName = matchResult.group(1);
 				String operator = matchResult.group(2);
 
-				String value = _getValue(String.valueOf(matchResult.group(3)));
-
-				if ((value == null) || Validator.isBlank(operator) ||
-					Validator.isBlank(value)) {
-
-					return Matcher.quoteReplacement(matchResult.group());
-				}
+				String value = matchResult.group(3);
 
 				try {
-					if (_getDateValueString(value) != null) {
-						DateFormat dateFormat = new SimpleDateFormat(
-							"yyyy-MM-dd'T'HH:mm:ss.SSSX");
-
-						value = _addValue(dateFormat.parse(value), values);
+					if (value.startsWith(StringPool.APOSTROPHE)) {
+						value = _addText(value, values);
 					}
-					else if (value.startsWith(StringPool.APOSTROPHE)) {
-						value = _addValue(
-							StringUtil.lowerCase(StringUtil.unquote(value)),
-							values);
+					else if (Character.isDigit(value.charAt(0))) {
+						value = _addValue(_parseDate(value), values);
 					}
 				}
 				catch (Exception exception) {
@@ -339,22 +303,14 @@ public class UserSegmentsEntryMembershipChecker {
 			});
 	}
 
-	private static final String[] _DATE_PATTERNS = {
-		"yyyy-MM-dd", "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
-		"yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
-	};
+	private static final String _TEXT_REGEX = "'[^']*(?:''[^']*)*'";
 
 	private static final Set<String> _allowedMethodNames = Set.of(
 		"indexOf", "toLowerCase");
 	private static final Map<String, Class<?>> _cachedScriptClasses =
 		new ConcurrentHashMap<>();
 	private static final Pattern _containsOperationPattern = Pattern.compile(
-		"contains\\(((?:customField/)?\\w*), '([^')]*)'\\)");
-	private static final DateFormat _dateTimeFormat = new SimpleDateFormat(
-		"yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-	private static final Pattern _dateTimePattern = Pattern.compile(
-		"\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.\\d{3}){0,1}((Z)|" +
-			"((\\+|-)(\\d*))){0,1}");
+		"contains\\(((?:customField/)?\\w*), (" + _TEXT_REGEX + ")\\)");
 	private static final Pattern _expressionPlaceholderPattern =
 		Pattern.compile("#(\\d+)#");
 	private static final Map<String, String> _fieldNames = HashMapBuilder.put(
@@ -397,9 +353,9 @@ public class UserSegmentsEntryMembershipChecker {
 		});
 
 	private static final Pattern _inOperationPattern = Pattern.compile(
-		"((?:customField/)?\\w+)\\s+in\\s+\\(\\s*" +
-			"('[^']*'(?:\\s*,\\s*'[^']*')*)\\s*\\)");
-	private static final Map<String, Object> _locks = new ConcurrentHashMap<>();
+		StringBundler.concat(
+			"((?:customField/)?\\w+)\\s+in\\s+\\(\\s*(", _TEXT_REGEX,
+			"(?:\\s*,\\s*", _TEXT_REGEX, ")*)\\s*\\)"));
 	private static final Pattern _logicalExpressionPattern = Pattern.compile(
 		"(?:[\\s()!]|&&|\\|\\||#\\d+#)*");
 	private static final Pattern _logicalOperationPattern = Pattern.compile(
@@ -408,8 +364,8 @@ public class UserSegmentsEntryMembershipChecker {
 		"not(?=\\s*\\()");
 	private static final Pattern _operationPattern = Pattern.compile(
 		StringBundler.concat(
-			"((?:customField/)?\\w*)\\s+(eq|ge|gt|le|lt)\\s+",
-			"('([^')]*)'|false|true|CLASS_PK|",
+			"((?:customField/)?\\w*)\\s+(eq|ge|gt|le|lt)\\s+(", _TEXT_REGEX,
+			"|false|true|CLASS_PK|",
 			"\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.\\d{3}){0,1}((Z)|",
 			"((\\+|\\-)(\\d*))){0,1})"));
 	private static final Map<String, String> _operators = HashMapBuilder.put(
@@ -429,10 +385,7 @@ public class UserSegmentsEntryMembershipChecker {
 	).put(
 		"or", "||"
 	).build();
-	private static final Pattern _valuePattern = Pattern.compile(
-		"'([^')]*)'|false|true|CLASS_PK|" +
-			"'{0,1}\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.\\d{3})" +
-				"{0,1}((Z)|((\\+|-)(\\d*))){0,1}'{0,1}");
+	private static final Pattern _textPattern = Pattern.compile(_TEXT_REGEX);
 
 	private static class MethodNameClassCodeVisitor
 		extends ClassCodeVisitorSupport {

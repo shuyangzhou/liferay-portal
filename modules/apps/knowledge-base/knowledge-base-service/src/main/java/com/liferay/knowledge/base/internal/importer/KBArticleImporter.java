@@ -13,6 +13,7 @@ import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.exception.KBArticleImportException;
 import com.liferay.knowledge.base.internal.importer.util.KBArchiveFactoryUtil;
 import com.liferay.knowledge.base.internal.importer.util.KBArticleMarkdownConverter;
+import com.liferay.knowledge.base.internal.util.KBSectionEscapeUtil;
 import com.liferay.knowledge.base.markdown.converter.MarkdownConverter;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
@@ -155,10 +156,13 @@ public class KBArticleImporter {
 			return _kbArticleLocalService.updateKBArticle(
 				userId, kbArticle.getResourcePrimKey(),
 				kbArticleMarkdownConverter.getTitle(), html,
-				kbArticle.getDescription(), null,
+				kbArticle.getDescription(),
+				KBSectionEscapeUtil.unescapeSections(kbArticle.getSections()),
 				kbArticleMarkdownConverter.getSourceURL(),
-				kbArticle.getDisplayDate(), kbArticle.getExpirationDate(),
-				kbArticle.getReviewDate(), null, null, serviceContext);
+				kbArticle.getDisplayDate(),
+				_getFutureDate(kbArticle.getExpirationDate()),
+				_getFutureDate(kbArticle.getReviewDate()), null, null,
+				serviceContext);
 		}
 		catch (Exception exception) {
 			throw new KBArticleImportException(
@@ -167,6 +171,14 @@ public class KBArticleImporter {
 					fileEntryName, ": ", exception.getLocalizedMessage()),
 				exception);
 		}
+	}
+
+	private Date _getFutureDate(Date date) {
+		if ((date != null) && date.after(new Date())) {
+			return date;
+		}
+
+		return null;
 	}
 
 	private double _getKBArchiveResourcePriority(

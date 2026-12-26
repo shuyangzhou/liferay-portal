@@ -21,7 +21,9 @@ import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.url.URLBuilder;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretContextFactory;
@@ -36,6 +38,7 @@ import jakarta.ws.rs.core.Response;
 
 import java.io.IOException;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,7 +90,7 @@ public class DeepLTranslator extends BaseTranslator {
 						supportedLanguageCodes, StringPool.COMMA_AND_SPACE)));
 		}
 
-		Map<String, String> translatedFieldsMap = _translate(
+		Map<String, String> translatedFieldsMap = _translateFieldsMap(
 			translatorPacket.getCompanyId(), deepLTranslatorConfiguration,
 			translatorPacket.getFieldsMap(), translatorPacket.getHTMLMap(),
 			StringUtil.toUpperCase(
@@ -131,6 +134,38 @@ public class DeepLTranslator extends BaseTranslator {
 		}
 
 		return super.getLanguageCode(languageId);
+	}
+
+	private List<List<String>> _getKeyBatches(
+		Map<String, String> fieldsMap, List<String> keys) {
+
+		List<List<String>> keyBatches = new ArrayList<>();
+
+		List<String> curKeys = new ArrayList<>();
+		int length = 0;
+
+		for (String key : keys) {
+			String text = fieldsMap.get(key);
+
+			if (Validator.isBlank(text)) {
+				continue;
+			}
+
+			length += text.length();
+
+			if (keyBatches.isEmpty() || (curKeys.size() == _MAX_TEXTS_COUNT) ||
+				(length > _MAX_TEXTS_LENGTH)) {
+
+				curKeys = new ArrayList<>();
+				length = text.length();
+
+				keyBatches.add(curKeys);
+			}
+
+			curKeys.add(key);
+		}
+
+		return keyBatches;
 	}
 
 	private List<String> _getSupportedLanguageCodes(
@@ -224,42 +259,16 @@ public class DeepLTranslator extends BaseTranslator {
 		throw new TranslatorException("HTTP response status " + status);
 	}
 
-	private Map<String, String> _translate(
+	private void _translate(
 			long companyId,
 			DeepLTranslatorConfiguration deepLTranslatorConfiguration,
-			Map<String, String> fieldsMap, Map<String, Boolean> htmlMap,
-			String sourceLanguageCode, String targetLanguageCode)
+			boolean html, List<String> keys, String sourceLanguageCode,
+			String targetLanguageCode, Map<String, String> translatedFieldsMap)
 		throws PortalException {
-
-		Map<String, String> translatedFieldsMap = new HashMap<>();
-
-		for (Map.Entry<String, String> entry : fieldsMap.entrySet()) {
-			Boolean html = htmlMap.get(entry.getKey());
-
-			translatedFieldsMap.put(
-				entry.getKey(),
-				_translate(
-					companyId, deepLTranslatorConfiguration, sourceLanguageCode,
-					targetLanguageCode, entry.getValue(), html));
-		}
-
-		return translatedFieldsMap;
-	}
-
-	private String _translate(
-			long companyId,
-			DeepLTranslatorConfiguration deepLTranslatorConfiguration,
-			String sourceLanguageCode, String targetLanguageCode, String text,
-			Boolean html)
-		throws PortalException {
-
-		if (Validator.isBlank(text)) {
-			return text;
-		}
 
 		JSONObject requestJSONObject = _jsonFactory.createJSONObject();
 
-		if ((html != null) && html) {
+		if (html) {
 			requestJSONObject.put("tag_handling", "html");
 		}
 
@@ -268,7 +277,7 @@ public class DeepLTranslator extends BaseTranslator {
 		).put(
 			"target_lang", targetLanguageCode
 		).put(
-			"text", new String[] {text}
+			"text", JSONUtil.toJSONArray(keys, translatedFieldsMap::get, _log)
 		);
 
 		Http.Body body = new Http.Body(
@@ -290,10 +299,44 @@ public class DeepLTranslator extends BaseTranslator {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("translations");
 
-		JSONObject translationJSONObject = jsonArray.getJSONObject(0);
+		for (int i = 0; i < keys.size(); i++) {
+			JSONObject translationJSONObject = jsonArray.getJSONObject(i);
 
-		return translationJSONObject.getString("text");
+			translatedFieldsMap.put(
+				keys.get(i), translationJSONObject.getString("text"));
+		}
 	}
+
+	private Map<String, String> _translateFieldsMap(
+			long companyId,
+			DeepLTranslatorConfiguration deepLTranslatorConfiguration,
+			Map<String, String> fieldsMap, Map<String, Boolean> htmlMap,
+			String sourceLanguageCode, String targetLanguageCode)
+		throws PortalException {
+
+		Map<String, String> translatedFieldsMap = new HashMap<>(fieldsMap);
+
+		Map<Boolean, List<String>> keysMap = MapUtil.toPartitionMap(
+			new ArrayList<>(fieldsMap.keySet()),
+			key -> GetterUtil.getBoolean(htmlMap.get(key)));
+
+		for (Map.Entry<Boolean, List<String>> entry : keysMap.entrySet()) {
+			for (List<String> keys :
+					_getKeyBatches(fieldsMap, entry.getValue())) {
+
+				_translate(
+					companyId, deepLTranslatorConfiguration, entry.getKey(),
+					keys, sourceLanguageCode, targetLanguageCode,
+					translatedFieldsMap);
+			}
+		}
+
+		return translatedFieldsMap;
+	}
+
+	private static final int _MAX_TEXTS_COUNT = 50;
+
+	private static final int _MAX_TEXTS_LENGTH = 32000;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DeepLTranslator.class);

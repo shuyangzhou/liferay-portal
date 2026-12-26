@@ -243,7 +243,8 @@ public class PortletImportControllerImpl implements PortletImportController {
 
 			try (ZipReader zipReader = new ZipReader(file)) {
 				validateFile(
-					layout.getCompanyId(), targetGroupId, portletId, zipReader);
+					layout.getCompanyId(), targetGroupId, portletId,
+					_getRootElement(zipReader));
 
 				PortletDataContext portletDataContext = getPortletDataContext(
 					exportImportConfiguration, zipReader);
@@ -845,7 +846,8 @@ public class PortletImportControllerImpl implements PortletImportController {
 
 			try (ZipReader zipReader = new ZipReader(file)) {
 				validateFile(
-					layout.getCompanyId(), targetGroupId, portletId, zipReader);
+					layout.getCompanyId(), targetGroupId, portletId,
+					_getRootElement(zipReader));
 
 				missingReferences =
 					_exportImportHelper.validateMissingReferences(
@@ -1082,28 +1084,8 @@ public class PortletImportControllerImpl implements PortletImportController {
 	}
 
 	protected void validateFile(
-			long companyId, long groupId, String portletId, ZipReader zipReader)
+			long companyId, long groupId, String portletId, Element rootElement)
 		throws Exception {
-
-		// XML
-
-		String xml = zipReader.getEntryAsString("/manifest.xml");
-
-		if (xml == null) {
-			throw new LARFileException(LARFileException.TYPE_MISSING_MANIFEST);
-		}
-
-		Element rootElement = null;
-
-		try {
-			Document document = SAXReaderUtil.read(xml);
-
-			rootElement = document.getRootElement();
-		}
-		catch (Exception exception) {
-			throw new LARFileException(
-				LARFileException.TYPE_INVALID_MANIFEST, exception);
-		}
 
 		// Build compatibility
 
@@ -1234,6 +1216,24 @@ public class PortletImportControllerImpl implements PortletImportController {
 		}
 	}
 
+	private Element _getRootElement(ZipReader zipReader) throws Exception {
+		String xml = zipReader.getEntryAsString("/manifest.xml");
+
+		if (xml == null) {
+			throw new LARFileException(LARFileException.TYPE_MISSING_MANIFEST);
+		}
+
+		try {
+			Document document = SAXReaderUtil.read(xml);
+
+			return document.getRootElement();
+		}
+		catch (Exception exception) {
+			throw new LARFileException(
+				LARFileException.TYPE_INVALID_MANIFEST, exception);
+		}
+	}
+
 	private void _importPortletInfo(
 			PortletDataContext portletDataContext, long userId)
 		throws Exception {
@@ -1263,7 +1263,7 @@ public class PortletImportControllerImpl implements PortletImportController {
 		validateFile(
 			portletDataContext.getCompanyId(), portletDataContext.getGroupId(),
 			portletDataContext.getPortletId(),
-			portletDataContext.getZipReader());
+			portletDataContext.getImportDataRootElement());
 
 		// Source and target group id
 

@@ -6,6 +6,14 @@
 package com.liferay.portal.workflow.kaleo.forms.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
+import com.liferay.dynamic.data.lists.constants.DDLRecordConstants;
+import com.liferay.dynamic.data.lists.model.DDLRecord;
+import com.liferay.dynamic.data.lists.model.DDLRecordSet;
+import com.liferay.dynamic.data.lists.service.DDLRecordLocalServiceUtil;
+import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -57,6 +65,36 @@ public class KaleoProcessLocalServiceTest {
 		int actualCount = KaleoProcessLocalServiceUtil.getKaleoProcessesCount();
 
 		Assert.assertEquals(initialCount + 1, actualCount);
+
+		_testUpdateKaleoProcessWithRecord();
+	}
+
+	private void _testUpdateKaleoProcessWithRecord() throws Exception {
+		KaleoProcess kaleoProcess = KaleoProcessTestUtil.addKaleoProcess(
+			KaleoProcess.class.getName());
+
+		DDLRecordSet ddlRecordSet = kaleoProcess.getDDLRecordSet();
+
+		DDMStructure ddmStructure = ddlRecordSet.getDDMStructure();
+
+		DDLRecord ddlRecord = DDLRecordLocalServiceUtil.addRecord(
+			kaleoProcess.getUserId(), kaleoProcess.getGroupId(),
+			ddlRecordSet.getRecordSetId(),
+			DDLRecordConstants.DISPLAY_INDEX_DEFAULT,
+			DDMFormValuesTestUtil.createDDMFormValuesWithRandomValues(
+				ddmStructure.getDDMForm()),
+			new ServiceContext());
+
+		AssetEntryLocalServiceUtil.updateEntry(
+			kaleoProcess.getUserId(), kaleoProcess.getGroupId(),
+			KaleoProcess.class.getName(), ddlRecord.getRecordId(), null, null);
+
+		KaleoProcessTestUtil.updateKaleoProcess(
+			kaleoProcess, KaleoProcess.class.getName());
+
+		Assert.assertNull(
+			AssetEntryLocalServiceUtil.fetchEntry(
+				KaleoProcess.class.getName(), ddlRecord.getRecordId()));
 	}
 
 }

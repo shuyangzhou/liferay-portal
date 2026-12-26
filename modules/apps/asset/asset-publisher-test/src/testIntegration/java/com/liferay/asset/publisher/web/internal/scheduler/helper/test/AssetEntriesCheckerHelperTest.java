@@ -50,6 +50,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
@@ -494,9 +495,6 @@ public class AssetEntriesCheckerHelperTest {
 		_assetEntriesCheckerHelper = constructor.newInstance();
 
 		ReflectionTestUtil.setFieldValue(
-			_assetEntriesCheckerHelper, "_assetEntryLocalService",
-			_assetEntryLocalService);
-		ReflectionTestUtil.setFieldValue(
 			_assetEntriesCheckerHelper, "_assetHelper", _assetHelper);
 		ReflectionTestUtil.setFieldValue(
 			_assetEntriesCheckerHelper, "_assetListAssetEntryProvider",
@@ -509,6 +507,9 @@ public class AssetEntriesCheckerHelperTest {
 			_assetEntriesCheckerHelper, "_assetPublisherHelper",
 			_assetPublisherHelper);
 		ReflectionTestUtil.setFieldValue(
+			_assetEntriesCheckerHelper, "_assetPublisherWebHelper",
+			_assetPublisherWebHelper);
+		ReflectionTestUtil.setFieldValue(
 			_assetEntriesCheckerHelper, "_configurationProvider",
 			_configurationProvider);
 		ReflectionTestUtil.setFieldValue(
@@ -517,6 +518,8 @@ public class AssetEntriesCheckerHelperTest {
 		ReflectionTestUtil.setFieldValue(
 			_assetEntriesCheckerHelper, "_infoItemServiceRegistry",
 			_infoItemServiceRegistry);
+		ReflectionTestUtil.setFieldValue(
+			_assetEntriesCheckerHelper, "_portal", _portal);
 		ReflectionTestUtil.setFieldValue(
 			_assetEntriesCheckerHelper, "_roleLocalService", _roleLocalService);
 		ReflectionTestUtil.setFieldValue(
@@ -551,6 +554,12 @@ public class AssetEntriesCheckerHelperTest {
 	@Inject
 	private AssetPublisherHelper _assetPublisherHelper;
 
+	@Inject(
+		filter = "component.name=com.liferay.asset.publisher.web.internal.helper.AssetPublisherWebHelper",
+		type = Inject.NoType.class
+	)
+	private Object _assetPublisherWebHelper;
+
 	@Inject
 	private AudiencesEntryLocalService _audiencesEntryLocalService;
 
@@ -570,6 +579,10 @@ public class AssetEntriesCheckerHelperTest {
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
 	private Layout _layout;
+
+	@Inject
+	private Portal _portal;
+
 	private String _portletId;
 
 	@Inject

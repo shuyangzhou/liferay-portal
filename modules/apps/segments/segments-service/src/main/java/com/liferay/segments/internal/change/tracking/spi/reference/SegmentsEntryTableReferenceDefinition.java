@@ -38,8 +38,8 @@ public class SegmentsEntryTableReferenceDefinition
 				SegmentsExperienceTable.INSTANCE.segmentsEntryERC.eq(
 					SegmentsEntryTable.INSTANCE.externalReferenceCode
 				).and(
-					SegmentsExperienceTable.INSTANCE.segmentsEntryScopeERC.eq(
-						(String)null)
+					SegmentsExperienceTable.INSTANCE.segmentsEntryScopeERC.
+						isNull()
 				).and(
 					SegmentsExperienceTable.INSTANCE.groupId.eq(
 						SegmentsEntryTable.INSTANCE.groupId)

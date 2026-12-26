@@ -11,6 +11,7 @@ import com.liferay.commerce.currency.service.CommerceCurrencyService;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.model.CommercePricingClassCPDefinitionRel;
 import com.liferay.commerce.pricing.service.CommercePricingClassCPDefinitionRelService;
+import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
 import com.liferay.commerce.product.exception.NoSuchCatalogException;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
@@ -70,10 +71,10 @@ public class ProductGroupProductUtil {
 			productGroupProduct.getProductExternalReferenceCode();
 
 		if (Validator.isNull(productExternalReferenceCode)) {
-			CProduct cProduct = cProductLocalService.getCProduct(
-				productGroupProduct.getProductId());
-
-			return cProduct.getPublishedCPDefinitionId();
+			return _getCPDefinitionId(
+				cProductLocalService.getCProduct(
+					productGroupProduct.getProductId()),
+				cpDefinitionService);
 		}
 
 		CProduct cProduct =
@@ -81,7 +82,7 @@ public class ProductGroupProductUtil {
 				productExternalReferenceCode, serviceContext.getCompanyId());
 
 		if (cProduct != null) {
-			return cProduct.getPublishedCPDefinitionId();
+			return _getCPDefinitionId(cProduct, cpDefinitionService);
 		}
 
 		String catalogExternalReferenceCode =
@@ -108,6 +109,26 @@ public class ProductGroupProductUtil {
 				serviceContext.getCompanyId(), cpDefinitionService,
 				productExternalReferenceCode, commerceCatalog.getGroupId(),
 				productGroupProduct.getProductType());
+
+		return cpDefinition.getCPDefinitionId();
+	}
+
+	private static long _getCPDefinitionId(
+			CProduct cProduct, CPDefinitionService cpDefinitionService)
+		throws PortalException {
+
+		if (cProduct.getPublishedCPDefinitionId() > 0) {
+			return cProduct.getPublishedCPDefinitionId();
+		}
+
+		CPDefinition cpDefinition =
+			cpDefinitionService.fetchCPDefinitionByCProductId(
+				cProduct.getCProductId(), false);
+
+		if (cpDefinition == null) {
+			throw new NoSuchCPDefinitionException(
+				"Unable to find product with ID " + cProduct.getCProductId());
+		}
 
 		return cpDefinition.getCPDefinitionId();
 	}

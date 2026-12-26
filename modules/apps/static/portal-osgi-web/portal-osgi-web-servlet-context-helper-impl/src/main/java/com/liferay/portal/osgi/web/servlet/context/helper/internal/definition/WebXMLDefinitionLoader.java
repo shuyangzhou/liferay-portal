@@ -44,9 +44,9 @@ import java.util.EventListener;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.Stack;
+import java.util.TreeSet;
 
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
@@ -91,25 +91,15 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 	@Override
 	public void endElement(String uri, String localName, String qName) {
 		if (qName.equals("absolute-ordering")) {
-			if (_othersAbsoluteOrderingSet &&
-				(_absoluteOrderingNames != null)) {
-
-				_absoluteOrderingNames.add(Order.OTHERS);
-			}
-
 			List<String> absoluteOrderingNames =
 				_webXMLDefinition.getAbsoluteOrderingNames();
 
 			absoluteOrderingNames.addAll(_absoluteOrderingNames);
 
 			_absoluteOrderingNames = null;
-			_othersAbsoluteOrderingSet = false;
 		}
 		else if (qName.equals("after")) {
 			_after = false;
-			_afterName = _name;
-
-			_name = null;
 		}
 		else if (qName.equals("async-supported")) {
 			boolean asyncSupported = GetterUtil.getBoolean(_stack.pop());
@@ -123,9 +113,6 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 		}
 		else if (qName.equals("before")) {
 			_before = false;
-			_beforeName = _name;
-
-			_name = null;
 		}
 		else if (qName.equals("context-param")) {
 			_webXMLDefinition.setContextParameter(
@@ -163,16 +150,22 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				_filterMapping.filterName);
 
 			if (filterDefinition != null) {
+				List<String> servletNames = filterDefinition.getServletNames();
+				List<String> urlPatterns = filterDefinition.getURLPatterns();
+
+				if (servletNames.isEmpty() && urlPatterns.isEmpty()) {
+					filterDefinitions.remove(_filterMapping.filterName);
+					filterDefinitions.put(
+						_filterMapping.filterName, filterDefinition);
+				}
+
 				filterDefinition.setDispatchers(_filterMapping.dispatchers);
 
 				if (_filterMapping.servletName != null) {
-					List<String> servletNames =
-						filterDefinition.getServletNames();
-
 					servletNames.add(_filterMapping.servletName);
 				}
 
-				_addURLPatterns(filterDefinition, _filterMapping.urlPatterns);
+				filterDefinition.setURLPatterns(_filterMapping.urlPatterns);
 			}
 
 			_filterMapping = null;
@@ -248,11 +241,14 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			if (_absoluteOrderingNames != null) {
 				_absoluteOrderingNames.add(name);
 			}
-			else if (!_after && !_before) {
-				_webXMLDefinition.setFragmentName(name);
+			else if (_after) {
+				_afterNames.add(name);
+			}
+			else if (_before) {
+				_beforeNames.add(name);
 			}
 			else {
-				_name = name;
+				_webXMLDefinition.setFragmentName(name);
 			}
 		}
 		else if (qName.equals("ordering")) {
@@ -262,55 +258,24 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 
 			EnumMap<Order.Path, String[]> routes = _order.getRoutes();
 
-			List<String> beforeNames = new ArrayList<>(2);
-
-			if (_beforeName != null) {
-				beforeNames.add(_beforeName);
-			}
-
-			if (_othersBeforeSet) {
-				beforeNames.add(Order.OTHERS);
-			}
-
-			if (ListUtil.isNotEmpty(beforeNames)) {
-				routes.put(
-					Order.Path.BEFORE, beforeNames.toArray(new String[0]));
-			}
-
-			List<String> afterNames = new ArrayList<>(2);
-
-			if (_afterName != null) {
-				afterNames.add(_afterName);
-			}
-
-			if (_othersAfterSet) {
-				afterNames.add(Order.OTHERS);
-			}
-
-			if (ListUtil.isNotEmpty(afterNames)) {
-				routes.put(Order.Path.AFTER, afterNames.toArray(new String[0]));
-			}
-
-			_order.setRoutes(routes);
+			routes.put(Order.Path.AFTER, _afterNames.toArray(new String[0]));
+			routes.put(Order.Path.BEFORE, _beforeNames.toArray(new String[0]));
 
 			_webXMLDefinition.setOrder(_order);
 
-			_afterName = null;
-			_beforeName = null;
+			_afterNames.clear();
+			_beforeNames.clear();
 			_order = null;
-			_othersAfterSet = false;
-			_othersBeforeSet = false;
 		}
 		else if (qName.equals("others")) {
 			if (_absoluteOrderingNames != null) {
-				_othersAbsoluteOrderingSet = true;
+				_absoluteOrderingNames.add(Order.OTHERS);
 			}
-
-			if (_after) {
-				_othersAfterSet = true;
+			else if (_after) {
+				_afterNames.add(Order.OTHERS);
 			}
 			else if (_before) {
-				_othersBeforeSet = true;
+				_beforeNames.add(Order.OTHERS);
 			}
 		}
 		else if (qName.equals("param-name")) {
@@ -350,7 +315,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				_servletMapping.servletName);
 
 			if (servletDefinition != null) {
-				_addURLPatterns(servletDefinition, _servletMapping.urlPatterns);
+				servletDefinition.setURLPatterns(_servletMapping.urlPatterns);
 			}
 
 			_servletMapping = null;
@@ -563,15 +528,6 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 	}
 
 	private void _addURLPatterns(
-		FilterDefinition filterDefinition, List<String> value) {
-
-		if (ListUtil.isNotEmpty(value)) {
-			_addURLPatterns(
-				filterDefinition, value.toArray(new String[0]), null);
-		}
-	}
-
-	private void _addURLPatterns(
 		FilterDefinition filterDefinition, String[] value,
 		String[] urlPatterns) {
 
@@ -590,15 +546,6 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			for (String urlPattern : urlPatterns) {
 				filterDefinition.addURLPattern(urlPattern);
 			}
-		}
-	}
-
-	private void _addURLPatterns(
-		ServletDefinition servletDefinition, List<String> value) {
-
-		if (ListUtil.isNotEmpty(value)) {
-			_addURLPatterns(
-				servletDefinition, value.toArray(new String[0]), null);
 		}
 	}
 
@@ -624,23 +571,9 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 		}
 	}
 
-	private void _assembleContextParameters(
-		Map<String, String> assembledContextParameters,
-		Map<String, String> fragmentContextParameters) {
-
-		for (Map.Entry<String, String> entry :
-				fragmentContextParameters.entrySet()) {
-
-			assembledContextParameters.putIfAbsent(
-				entry.getKey(), entry.getValue());
-		}
-	}
-
 	private void _assembleFilterDefinitions(
-			Map<String, FilterDefinition> webXMLFilterDefinitions,
-			Map<String, FilterDefinition> assembledFilterDefinitions,
-			Map<String, FilterDefinition> fragmentFilterDefinitions)
-		throws Exception {
+		Map<String, FilterDefinition> assembledFilterDefinitions,
+		Map<String, FilterDefinition> fragmentFilterDefinitions) {
 
 		for (Map.Entry<String, FilterDefinition> entry :
 				fragmentFilterDefinitions.entrySet()) {
@@ -655,62 +588,14 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				continue;
 			}
 
-			FilterDefinition webXMLFilterDefinition =
-				webXMLFilterDefinitions.get(filterName);
-
-			Map<String, String> webXMLInitParameters = null;
-
-			if (webXMLFilterDefinition != null) {
-				webXMLInitParameters =
-					webXMLFilterDefinition.getInitParameters();
-			}
-
 			FilterDefinition assembledFilterDefinition =
 				assembledFilterDefinitions.get(filterName);
 
-			Map<String, String> assembledInitParameters =
-				assembledFilterDefinition.getInitParameters();
-
 			FilterDefinition fragmentFilterDefinition = entry.getValue();
 
-			Map<String, String> fragmentInitParameters =
-				fragmentFilterDefinition.getInitParameters();
-
-			for (Map.Entry<String, String> initParametersEntry :
-					fragmentInitParameters.entrySet()) {
-
-				String initParameterName = initParametersEntry.getKey();
-
-				String webXMLInitParameterValue = null;
-
-				if (webXMLInitParameters != null) {
-					webXMLInitParameterValue = webXMLInitParameters.get(
-						initParameterName);
-				}
-
-				String assembledInitParameterValue =
-					assembledInitParameters.get(initParameterName);
-
-				if (Validator.isNotNull(assembledInitParameterValue)) {
-					continue;
-				}
-
-				if ((webXMLInitParameterValue == null) &&
-					!Objects.equals(
-						assembledInitParameterValue,
-						initParametersEntry.getValue())) {
-
-					// Servlet 3 spec 8.2.3
-
-					throw new Exception(
-						StringBundler.concat(
-							"Init parameter name ", initParameterName,
-							" conflicts with filter name ", filterName));
-				}
-
-				assembledInitParameters.put(
-					initParameterName, initParametersEntry.getValue());
-			}
+			_assembleParameters(
+				assembledFilterDefinition.getInitParameters(),
+				fragmentFilterDefinition.getInitParameters());
 
 			List<String> assembledDispatchers =
 				assembledFilterDefinition.getDispatchers();
@@ -773,11 +658,18 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 		}
 	}
 
+	private void _assembleParameters(
+		Map<String, String> assembledParameters,
+		Map<String, String> fragmentParameters) {
+
+		for (Map.Entry<String, String> entry : fragmentParameters.entrySet()) {
+			assembledParameters.putIfAbsent(entry.getKey(), entry.getValue());
+		}
+	}
+
 	private void _assembleServletDefinitions(
-			Map<String, ServletDefinition> webXMLServletDefinitions,
-			Map<String, ServletDefinition> assembledServletDefinitions,
-			Map<String, ServletDefinition> fragmentServletDefinitions)
-		throws Exception {
+		Map<String, ServletDefinition> assembledServletDefinitions,
+		Map<String, ServletDefinition> fragmentServletDefinitions) {
 
 		for (Map.Entry<String, ServletDefinition> entry :
 				fragmentServletDefinitions.entrySet()) {
@@ -792,62 +684,14 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				continue;
 			}
 
-			ServletDefinition webXMLServletDefinition =
-				webXMLServletDefinitions.get(servletName);
-
-			Map<String, String> webXMLServletInitParameters = null;
-
-			if (webXMLServletDefinition != null) {
-				webXMLServletInitParameters =
-					webXMLServletDefinition.getInitParameters();
-			}
-
 			ServletDefinition assembledServletDefinition =
 				assembledServletDefinitions.get(servletName);
 
-			Map<String, String> assembledInitInitParameters =
-				assembledServletDefinition.getInitParameters();
-
 			ServletDefinition fragmentServletDefinition = entry.getValue();
 
-			Map<String, String> fragmentServletInitParameters =
-				fragmentServletDefinition.getInitParameters();
-
-			for (Map.Entry<String, String> initParameterEntry :
-					fragmentServletInitParameters.entrySet()) {
-
-				String initParameterName = initParameterEntry.getKey();
-
-				String webXMLInitParameterValue = null;
-
-				if (webXMLServletInitParameters != null) {
-					webXMLInitParameterValue = webXMLServletInitParameters.get(
-						initParameterName);
-				}
-
-				String assembledInitParameterValue =
-					assembledInitInitParameters.get(initParameterName);
-
-				if (Validator.isNotNull(assembledInitParameterValue)) {
-					continue;
-				}
-
-				if ((webXMLInitParameterValue == null) &&
-					!Objects.equals(
-						assembledInitParameterValue,
-						initParameterEntry.getValue())) {
-
-					// Servlet 3 spec 8.2.3
-
-					throw new Exception(
-						StringBundler.concat(
-							"Init parameter name ", initParameterName,
-							" conflicts with servlet name ", servletName));
-				}
-
-				assembledInitInitParameters.put(
-					initParameterName, initParameterEntry.getValue());
-			}
+			_assembleParameters(
+				assembledServletDefinition.getInitParameters(),
+				fragmentServletDefinition.getInitParameters());
 
 			List<String> assembledURLPatterns =
 				assembledServletDefinition.getURLPatterns();
@@ -873,14 +717,8 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 	}
 
 	private WebXMLDefinition _assembleWebXMLDefinition(
-			WebXMLDefinition webXMLWebXMLDefinition,
-			List<WebXMLDefinition> fragmentWebXMLDefinitions)
-		throws Exception {
-
-		Map<String, FilterDefinition> webXMLFilterDefinitions =
-			webXMLWebXMLDefinition.getFilterDefinitions();
-		Map<String, ServletDefinition> webXMLServletDefinitions =
-			webXMLWebXMLDefinition.getServletDefinitions();
+		WebXMLDefinition webXMLWebXMLDefinition,
+		List<WebXMLDefinition> fragmentWebXMLDefinitions) {
 
 		WebXMLDefinition assembledWebXMLDefinition =
 			(WebXMLDefinition)webXMLWebXMLDefinition.clone();
@@ -900,15 +738,14 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			Map<String, String> fragmentContextParameters =
 				fragmentWebXMLDefinition.getContextParameters();
 
-			_assembleContextParameters(
+			_assembleParameters(
 				assembledContextParameters, fragmentContextParameters);
 
 			Map<String, FilterDefinition> fragmentFilterDefinitions =
 				fragmentWebXMLDefinition.getFilterDefinitions();
 
 			_assembleFilterDefinitions(
-				webXMLFilterDefinitions, assembledFilterDefinitions,
-				fragmentFilterDefinitions);
+				assembledFilterDefinitions, fragmentFilterDefinitions);
 
 			List<ListenerDefinition> fragmentListenerDefinitions =
 				fragmentWebXMLDefinition.getListenerDefinitions();
@@ -920,8 +757,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 				fragmentWebXMLDefinition.getServletDefinitions();
 
 			_assembleServletDefinitions(
-				webXMLServletDefinitions, assembledServletDefinitions,
-				fragmentServletDefinitions);
+				assembledServletDefinitions, fragmentServletDefinitions);
 		}
 
 		return assembledWebXMLDefinition;
@@ -1133,10 +969,10 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 
 	private List<String> _absoluteOrderingNames;
 	private boolean _after;
-	private String _afterName;
+	private final Set<String> _afterNames = new TreeSet<>();
 	private final Set<Class<?>> _annotatedClasses;
 	private boolean _before;
-	private String _beforeName;
+	private final Set<String> _beforeNames = new TreeSet<>();
 	private final Bundle _bundle;
 	private final Set<Class<?>> _classes;
 	private FilterDefinition _filterDefinition;
@@ -1144,11 +980,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 	private JSPConfig _jspConfig;
 	private final JSPServletFactory _jspServletFactory;
 	private ListenerDefinition _listenerDefinition;
-	private String _name;
 	private Order _order;
-	private boolean _othersAbsoluteOrderingSet;
-	private boolean _othersAfterSet;
-	private boolean _othersBeforeSet;
 	private String _parameterName;
 	private String _parameterValue;
 	private final SAXParserFactory _saxParserFactory;

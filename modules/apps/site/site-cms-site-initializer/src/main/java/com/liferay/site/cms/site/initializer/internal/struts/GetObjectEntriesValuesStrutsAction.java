@@ -80,27 +80,18 @@ public class GetObjectEntriesValuesStrutsAction implements StrutsAction {
 			JSONObject objectEntryJSONObject =
 				objectEntriesJSONArray.getJSONObject(i);
 
-			String className = objectEntryJSONObject.getString("className");
-
-			ObjectDefinition objectDefinition =
-				_objectDefinitionLocalService.fetchObjectDefinitionByClassName(
-					themeDisplay.getCompanyId(), className);
-
-			if (objectDefinition == null) {
-				continue;
-			}
-
-			long objectEntryId = objectEntryJSONObject.getLong("objectEntryId");
-
-			ObjectEntry objectEntry = _getObjectEntry(objectEntryId);
+			ObjectEntry objectEntry = _getObjectEntry(
+				objectEntryJSONObject.getLong("objectEntryId"));
 
 			if (objectEntry == null) {
 				continue;
 			}
 
 			JSONObject resultJSONObject = _getObjectEntryValuesJSONObject(
-				themeDisplay.getLocale(), objectDefinition, objectEntry,
-				new HashSet<>());
+				themeDisplay.getLocale(),
+				_objectDefinitionLocalService.getObjectDefinition(
+					objectEntry.getObjectDefinitionId()),
+				objectEntry, new HashSet<>());
 
 			if (resultJSONObject == null) {
 				continue;

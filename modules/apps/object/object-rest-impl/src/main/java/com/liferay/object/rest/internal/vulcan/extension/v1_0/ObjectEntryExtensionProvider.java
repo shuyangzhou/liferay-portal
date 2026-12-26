@@ -222,51 +222,57 @@ public class ObjectEntryExtensionProvider extends BaseObjectExtensionProvider {
 
 	@Override
 	public void setExtendedProperties(
-		long companyId, long userId, String className, Object entity,
-		Map<String, Serializable> extendedProperties) {
+			long companyId, long userId, String className, Object entity,
+			Map<String, Serializable> extendedProperties)
+		throws Exception {
 
-		try {
-			ObjectDefinition objectDefinition = fetchObjectDefinition(
-				companyId, className);
+		ObjectDefinition objectDefinition = fetchObjectDefinition(
+			companyId, className);
 
-			for (ObjectField objectField :
-					_objectFieldLocalService.getObjectFields(
-						objectDefinition.getObjectDefinitionId(), false)) {
+		for (ObjectField objectField :
+				_objectFieldLocalService.getObjectFields(
+					objectDefinition.getObjectDefinitionId(), false)) {
 
-				Object value = ObjectEntryValuesUtil.getValue(
-					null, objectDefinitionLocalService,
-					_objectEntryLocalService, objectField,
-					_objectFieldBusinessTypeRegistry, userId,
-					new HashMap<>(extendedProperties));
+			Object value = ObjectEntryValuesUtil.getValue(
+				null, objectDefinitionLocalService, _objectEntryLocalService,
+				objectField, _objectFieldBusinessTypeRegistry, userId,
+				new HashMap<>(extendedProperties));
 
-				if (value == null) {
-					continue;
-				}
-
-				extendedProperties.put(
-					objectField.getName(), (Serializable)value);
+			if (value == null) {
+				continue;
 			}
 
-			long primaryKey = getPrimaryKey(entity, objectDefinition);
-
-			_checkAttachmentPermissions(
-				extendedProperties, objectDefinition, primaryKey);
-
-			_objectEntryLocalService.
-				addOrUpdateExtensionDynamicObjectDefinitionTableValues(
-					userId, objectDefinition, primaryKey, extendedProperties,
-					new ServiceContext() {
-						{
-							setCompanyId(companyId);
-							setUserId(userId);
-						}
-					});
+			extendedProperties.put(objectField.getName(), (Serializable)value);
 		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+
+		long primaryKey = getPrimaryKey(entity, objectDefinition);
+
+		_checkAttachmentPermissions(
+			extendedProperties, objectDefinition, primaryKey);
+
+		_objectEntryLocalService.
+			addOrUpdateExtensionDynamicObjectDefinitionTableValues(
+				userId, objectDefinition, primaryKey, extendedProperties,
+				new ServiceContext() {
+					{
+						setCompanyId(companyId);
+						setUserId(userId);
+					}
+				});
+	}
+
+	@Override
+	public void setExtendedProperties(
+			long companyId, long userId, String className, Object entity,
+			Map<String, Serializable> extendedProperties, boolean partialUpdate)
+		throws Exception {
+
+		if (partialUpdate && extendedProperties.isEmpty()) {
+			return;
 		}
+
+		setExtendedProperties(
+			companyId, userId, className, entity, extendedProperties);
 	}
 
 	private void _checkAttachmentPermission(

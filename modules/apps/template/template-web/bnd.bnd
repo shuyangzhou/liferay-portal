@@ -2,3 +2,4 @@ Bundle-Name: Liferay Template Web
 Bundle-SymbolicName: com.liferay.template.web
 Bundle-Version: 1.0.123
 Web-ContextPath: /template-web
+-dsannotations-options: inherit

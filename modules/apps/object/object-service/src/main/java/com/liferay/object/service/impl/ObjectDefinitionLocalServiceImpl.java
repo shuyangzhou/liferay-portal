@@ -107,6 +107,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectEntryVersionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
+import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.object.service.ObjectFolderItemLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.service.ObjectLayoutLocalService;
@@ -165,6 +166,8 @@ import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolverRegistryUtil;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.security.RandomUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
@@ -390,7 +393,7 @@ public class ObjectDefinitionLocalServiceImpl
 				continue;
 			}
 
-			_objectFieldPersistence.remove(oldObjectField);
+			_deleteSystemObjectField(oldObjectField);
 		}
 
 		boolean updateVersion = true;
@@ -440,6 +443,16 @@ public class ObjectDefinitionLocalServiceImpl
 
 				_objectFieldPersistence.update(oldObjectField);
 			}
+		}
+
+		ObjectField titleObjectField =
+			_objectFieldPersistence.fetchByPrimaryKey(
+				objectDefinition.getTitleObjectFieldId());
+
+		if (titleObjectField == null) {
+			objectDefinition = _updateTitleObjectFieldId(
+				objectDefinition,
+				systemObjectDefinitionManager.getTitleObjectFieldName());
 		}
 
 		_addOrUpdateObjectActions(
@@ -2122,6 +2135,22 @@ public class ObjectDefinitionLocalServiceImpl
 			"model.resource." + objectDefinition.getClassName());
 	}
 
+	private void _deleteSystemObjectField(ObjectField objectField)
+		throws PortalException {
+
+		objectField = _objectFieldPersistence.remove(objectField);
+
+		Indexer<ObjectField> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
+			ObjectField.class);
+
+		indexer.delete(objectField);
+
+		_objectFieldSettingLocalService.deleteObjectFieldObjectFieldSetting(
+			objectField);
+
+		_objectValidationRuleLocalService.unassociateObjectField(objectField);
+	}
+
 	private void _deploy(
 		ObjectDefinitionDeployer objectDefinitionDeployer,
 		Map<String, List<ServiceRegistration<?>>> serviceRegistrationsMap,
@@ -2446,7 +2475,8 @@ public class ObjectDefinitionLocalServiceImpl
 				null, null);
 		}
 
-		_validateFriendlyURLSeparator(objectDefinition);
+		_validateFriendlyURLSeparator(
+			objectDefinition.getFriendlyURLSeparator(), objectDefinition);
 
 		objectDefinition.setActive(true);
 		objectDefinition.setStatus(WorkflowConstants.STATUS_APPROVED);
@@ -2747,6 +2777,17 @@ public class ObjectDefinitionLocalServiceImpl
 		_validateEnableObjectEntryVersioning(
 			enableObjectEntryVersioning, objectDefinition.isModifiable(),
 			objectDefinition, objectDefinition.isSystem());
+
+		if (active && objectDefinition.isApproved() &&
+			(!oldActive ||
+			 !StringUtil.equals(
+				 objectDefinition.getFriendlyURLSeparator(),
+				 friendlyURLSeparator))) {
+
+			_validateFriendlyURLSeparator(
+				friendlyURLSeparator, objectDefinition);
+		}
+
 		_validateLabel(labelMap);
 		_validatePluralLabel(pluralLabelMap);
 		_validateScope(
@@ -2849,13 +2890,6 @@ public class ObjectDefinitionLocalServiceImpl
 					objectDefinition);
 			}
 			else if (active) {
-				if (!StringUtil.equals(
-						objectDefinition.getFriendlyURLSeparator(),
-						friendlyURLSeparator)) {
-
-					_validateFriendlyURLSeparator(objectDefinition);
-				}
-
 				objectDefinitionLocalService.deployObjectDefinition(
 					objectDefinition);
 
@@ -3457,12 +3491,12 @@ public class ObjectDefinitionLocalServiceImpl
 	}
 
 	private void _validateFriendlyURLSeparator(
-			ObjectDefinition objectDefinition)
+			String friendlyURLSeparator, ObjectDefinition objectDefinition)
 		throws PortalException {
 
-		if (Validator.isNull(objectDefinition.getFriendlyURLSeparator()) ||
+		if (Validator.isNull(friendlyURLSeparator) ||
 			ObjectDefinitionUtil.isDefaultFriendlyURLSeparator(
-				objectDefinition.getFriendlyURLSeparator())) {
+				friendlyURLSeparator)) {
 
 			return;
 		}
@@ -3486,8 +3520,7 @@ public class ObjectDefinitionLocalServiceImpl
 			StringUtil.replace(
 				objectDefinition.getClassName(), CharPool.POUND,
 				CharPool.PERIOD),
-			StringUtil.quote(
-				objectDefinition.getFriendlyURLSeparator(), CharPool.SLASH),
+			StringUtil.quote(friendlyURLSeparator, CharPool.SLASH),
 			friendlyURLSeparators, _layoutLocalServiceHelper,
 			LocaleUtil.getSiteDefault());
 
@@ -3497,7 +3530,7 @@ public class ObjectDefinitionLocalServiceImpl
 
 		_handleException(
 			new ObjectDefinitionFriendlyURLSeparatorException(message),
-			"friendlyURLSeparator", objectDefinition.getFriendlyURLSeparator());
+			"friendlyURLSeparator", friendlyURLSeparator);
 	}
 
 	private void _validateLabel(Map<Locale, String> labelMap)
@@ -4148,6 +4181,9 @@ public class ObjectDefinitionLocalServiceImpl
 
 	@Reference
 	private ObjectFieldPersistence _objectFieldPersistence;
+
+	@Reference
+	private ObjectFieldSettingLocalService _objectFieldSettingLocalService;
 
 	@Reference
 	private ObjectFolderItemLocalService _objectFolderItemLocalService;

@@ -65,6 +65,7 @@ public class GetListTypeEntriesFunction
 
 		for (ListTypeEntry listTypeEntry : listTypeEntries) {
 			Map<Locale, String> nameMap = listTypeEntry.getNameMap();
+			String value = DDMFormFieldUtil.getDDMFormFieldName("Option");
 
 			for (Map.Entry<Locale, String> entry : nameMap.entrySet()) {
 				String languageId = LocaleUtil.toLanguageId(entry.getKey());
@@ -82,7 +83,7 @@ public class GetListTypeEntriesFunction
 					).put(
 						"reference", listTypeEntry.getKey()
 					).put(
-						"value", DDMFormFieldUtil.getDDMFormFieldName("Option")
+						"value", value
 					).build());
 
 				localizedValues.put(languageId, options);

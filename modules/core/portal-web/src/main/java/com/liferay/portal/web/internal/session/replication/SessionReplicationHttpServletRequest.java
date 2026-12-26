@@ -25,33 +25,32 @@ public class SessionReplicationHttpServletRequest
 
 	@Override
 	public HttpSession getSession() {
-		HttpSession httpSession = super.getSession();
+		return _wrap(super.getSession());
+	}
 
+	@Override
+	public HttpSession getSession(boolean create) {
+		return _wrap(super.getSession(create));
+	}
+
+	private HttpSession _wrap(HttpSession httpSession) {
 		if (httpSession == null) {
 			return null;
 		}
-
-		httpSession = new SessionReplicationHttpSessionWrapper(httpSession);
 
 		HttpServletRequest httpServletRequest =
 			(HttpServletRequest)getRequest();
 
 		ServletContext servletContext = httpServletRequest.getServletContext();
 
+		httpSession = new SessionReplicationHttpSessionWrapper(
+			httpSession,
+			(SessionReplicationHttpSessionWrapper)servletContext.getAttribute(
+				httpSession.getId()));
+
 		servletContext.setAttribute(httpSession.getId(), httpSession);
 
 		return httpSession;
-	}
-
-	@Override
-	public HttpSession getSession(boolean create) {
-		HttpSession httpSession = super.getSession(create);
-
-		if (httpSession == null) {
-			return null;
-		}
-
-		return new SessionReplicationHttpSessionWrapper(httpSession);
 	}
 
 }

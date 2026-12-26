@@ -26,6 +26,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.segments.constants.SegmentsWebKeys;
 import com.liferay.segments.model.SegmentsExperience;
+import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.test.util.SegmentsTestUtil;
 
@@ -57,9 +58,6 @@ public class SegmentsExperimentAnalyticsTopHeadDynamicIncludeTest {
 
 	@Test
 	public void testInclude() throws Exception {
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest();
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
 		SegmentsExperience segmentsExperience =
@@ -74,9 +72,29 @@ public class SegmentsExperimentAnalyticsTopHeadDynamicIncludeTest {
 			_segmentsExperienceLocalService.updateSegmentsExperience(
 				segmentsExperience);
 
+		String content = _include(layout, segmentsExperience, null);
+
+		Assert.assertTrue(
+			content.contains(
+				"request.context.experienceName = '" + HtmlUtil.escapeJS(name) +
+					"';"));
+
+		_testIncludeWithSegmentsExperiment();
+	}
+
+	private String _include(
+			Layout layout, SegmentsExperience segmentsExperience,
+			SegmentsExperiment segmentsExperiment)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
 		mockHttpServletRequest.setAttribute(
 			SegmentsWebKeys.SEGMENTS_EXPERIENCE_IDS,
 			new long[] {segmentsExperience.getSegmentsExperienceId()});
+		mockHttpServletRequest.setAttribute(
+			"SEGMENTS_EXPERIMENT", segmentsExperiment);
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
@@ -103,12 +121,34 @@ public class SegmentsExperimentAnalyticsTopHeadDynamicIncludeTest {
 				RandomTestUtil.randomString());
 		}
 
-		String content = mockHttpServletResponse.getContentAsString();
+		return mockHttpServletResponse.getContentAsString();
+	}
+
+	private void _testIncludeWithSegmentsExperiment() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		SegmentsExperience segmentsExperience1 =
+			SegmentsTestUtil.addSegmentsExperience(
+				_group.getGroupId(), layout.getPlid());
+		SegmentsExperience segmentsExperience2 =
+			SegmentsTestUtil.addSegmentsExperience(
+				_group.getGroupId(), layout.getPlid());
+
+		String content = _include(
+			layout, segmentsExperience2,
+			SegmentsTestUtil.addSegmentsExperiment(
+				_group.getGroupId(),
+				segmentsExperience1.getSegmentsExperienceId(),
+				layout.getPlid()));
 
 		Assert.assertTrue(
 			content.contains(
-				"request.context.experienceName = '" + HtmlUtil.escapeJS(name) +
-					"';"));
+				"request.context.experienceId = '" +
+					segmentsExperience1.getSegmentsExperienceKey() + "';"));
+		Assert.assertTrue(
+			content.contains(
+				"request.context.variantId = '" +
+					segmentsExperience2.getSegmentsExperienceKey() + "';"));
 	}
 
 	@Inject

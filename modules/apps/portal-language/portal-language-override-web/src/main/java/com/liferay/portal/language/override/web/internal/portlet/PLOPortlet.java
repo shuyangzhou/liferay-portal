@@ -5,8 +5,8 @@
 
 package com.liferay.portal.language.override.web.internal.portlet;
 
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
+import com.liferay.petra.io.unsync.UnsyncStringWriter;
+import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.PortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
@@ -38,10 +38,9 @@ import jakarta.portlet.ResourceResponse;
 import java.io.FileInputStream;
 import java.io.IOException;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -137,30 +136,31 @@ public class PLOPortlet extends MVCPortlet {
 		try {
 			ZipWriter zipWriter = new ZipWriter();
 
-			Map<String, List<PLOEntry>> keyPLOEntries = new HashMap<>();
+			Map<String, Properties> propertiesMap = new HashMap<>();
 
 			for (PLOEntry ploEntry : _ploEntryService.getPLOEntries()) {
-				List<PLOEntry> ploEntries = keyPLOEntries.computeIfAbsent(
-					ploEntry.getLanguageId(), key -> new ArrayList<>());
+				Properties properties = propertiesMap.computeIfAbsent(
+					ploEntry.getLanguageId(), key -> new Properties());
 
-				ploEntries.add(ploEntry);
+				properties.setProperty(ploEntry.getKey(), ploEntry.getValue());
 			}
 
-			for (Map.Entry<String, List<PLOEntry>> entry :
-					keyPLOEntries.entrySet()) {
+			for (Map.Entry<String, Properties> entry :
+					propertiesMap.entrySet()) {
 
-				StringBundler sb = new StringBundler();
+				Properties properties = entry.getValue();
 
-				for (PLOEntry ploEntry : entry.getValue()) {
-					sb.append(ploEntry.getKey());
-					sb.append(StringPool.EQUAL);
-					sb.append(ploEntry.getValue());
-					sb.append(StringPool.NEW_LINE);
-				}
+				UnsyncStringWriter unsyncStringWriter =
+					new UnsyncStringWriter();
+
+				properties.store(unsyncStringWriter, null);
+
+				String dateAndProperties = unsyncStringWriter.toString();
 
 				zipWriter.addEntry(
 					"Language_" + entry.getKey() + ".properties",
-					sb.toString());
+					dateAndProperties.substring(
+						dateAndProperties.indexOf(CharPool.NEW_LINE) + 1));
 			}
 
 			PortletResponseUtil.sendFile(

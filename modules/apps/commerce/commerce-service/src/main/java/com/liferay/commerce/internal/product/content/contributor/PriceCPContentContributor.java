@@ -16,9 +16,11 @@ import com.liferay.commerce.price.CommerceProductPriceCalculation;
 import com.liferay.commerce.price.CommerceProductPriceRequest;
 import com.liferay.commerce.product.constants.CPContentContributorConstants;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.option.CommerceOptionValue;
 import com.liferay.commerce.product.option.CommerceOptionValueHelper;
+import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.util.CPContentContributor;
 import com.liferay.commerce.service.CPDefinitionInventoryLocalService;
@@ -93,11 +95,24 @@ public class PriceCPContentContributor implements CPContentContributor {
 			(CommerceContext)httpServletRequest.getAttribute(
 				CommerceWebKeys.COMMERCE_CONTEXT);
 
+		String unitOfMeasureKey = StringPool.BLANK;
+
+		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+			_cpInstanceUnitOfMeasureLocalService.
+				getActiveCPInstanceUnitOfMeasures(cpInstance.getCPInstanceId());
+
+		if (!cpInstanceUnitOfMeasures.isEmpty()) {
+			CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+				cpInstanceUnitOfMeasures.get(0);
+
+			unitOfMeasureKey = cpInstanceUnitOfMeasure.getKey();
+		}
+
 		CommerceProductPrice commerceProductPrice =
 			_commerceProductPriceCalculation.getCommerceProductPrice(
 				_getCommerceProductPriceRequest(
 					cpInstance, cpDefinitionInventoryEngine,
-					commerceOptionValues, StringPool.BLANK, commerceContext));
+					commerceOptionValues, unitOfMeasureKey, commerceContext));
 
 		CommerceMoney unitPriceCommerceMoney =
 			commerceProductPrice.getUnitPrice();
@@ -175,6 +190,10 @@ public class PriceCPContentContributor implements CPContentContributor {
 	@Reference
 	private CPDefinitionInventoryLocalService
 		_cpDefinitionInventoryLocalService;
+
+	@Reference
+	private CPInstanceUnitOfMeasureLocalService
+		_cpInstanceUnitOfMeasureLocalService;
 
 	@Reference
 	private JSONFactory _jsonFactory;

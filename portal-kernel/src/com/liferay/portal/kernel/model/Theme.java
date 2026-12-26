@@ -49,8 +49,6 @@ public interface Theme extends Comparable<Theme>, Plugin, Serializable {
 
 	public String getJavaScriptPath();
 
-	public boolean getLoadFromServletContext();
-
 	public String getName();
 
 	public List<PortletDecorator> getPortletDecorators();
@@ -65,8 +63,6 @@ public interface Theme extends Comparable<Theme>, Plugin, Serializable {
 	public String getServletContextName();
 
 	public String getSetting(String key);
-
-	public String[] getSettingOptions(String key);
 
 	public Map<String, ThemeSetting> getSettings();
 
@@ -89,8 +85,6 @@ public interface Theme extends Comparable<Theme>, Plugin, Serializable {
 	public String getVelocityResourceListener();
 
 	public String getVirtualPath();
-
-	public boolean getWARFile();
 
 	public boolean hasColorSchemes();
 
@@ -127,8 +121,6 @@ public interface Theme extends Comparable<Theme>, Plugin, Serializable {
 	public void setRootPath(String rootPath);
 
 	public void setServletContextName(String servletContextName);
-
-	public void setSetting(String key, String value);
 
 	public void setTemplateExtension(String templateExtension);
 

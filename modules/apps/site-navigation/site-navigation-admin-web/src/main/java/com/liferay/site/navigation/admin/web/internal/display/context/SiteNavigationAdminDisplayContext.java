@@ -430,8 +430,8 @@ public class SiteNavigationAdminDisplayContext {
 		for (DDMTemplate ddmTemplate : ddmTemplates) {
 			try {
 				if (!DDMTemplatePermission.contains(
-						_themeDisplay.getPermissionChecker(),
-						ddmTemplate.getTemplateId(), ActionKeys.VIEW) ||
+						_themeDisplay.getPermissionChecker(), ddmTemplate,
+						ActionKeys.VIEW) ||
 					!DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY.equals(
 						ddmTemplate.getType())) {
 

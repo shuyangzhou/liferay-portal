@@ -180,10 +180,6 @@ public class AddLayoutSiteNavigationMenuItemMVCActionCommand
 						"please-choose-at-least-one-page"));
 			}
 			else {
-				jsonObject.put(
-					"siteNavigationMenuItemId",
-					layoutSiteNavigationMenuItemMap);
-
 				String message = _language.format(
 					themeDisplay.getLocale(), "x-x-was-added-to-this-menu",
 					Arrays.asList(jsonArray.length(), "page"));

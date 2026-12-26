@@ -466,6 +466,8 @@ public class TableReferenceInfoFactoryTest {
 		Assert.assertEquals(
 			ReferenceExampleTable.CLASS_NAME_ID,
 			tableReferenceInfo.getClassNameId());
+
+		_testParentInnerJoinWithExcludedValue();
 	}
 
 	@Test
@@ -892,6 +894,70 @@ public class TableReferenceInfoFactoryTest {
 		Assert.assertEquals(
 			expectedDefaultASTNodeListener.getScalarValues(),
 			actualDefaultASTNodeListener.getScalarValues());
+	}
+
+	private void _testParentInnerJoinWithExcludedValue() {
+		TableReferenceInfo<ReferenceExampleTable> tableReferenceInfo =
+			TableReferenceInfoFactory.create(
+				ReferenceExampleTable.CLASS_NAME_ID,
+				ReferenceExampleTable.INSTANCE.referenceExampleIdColumn,
+				new TestTableReferenceDefinition<ReferenceExampleTable>(
+					ReferenceExampleTable.INSTANCE) {
+
+					@Override
+					public void defineChildTableReferences(
+						ChildTableReferenceInfoBuilder<ReferenceExampleTable>
+							childTableReferenceInfoBuilder) {
+					}
+
+					@Override
+					public void defineParentTableReferences(
+						ParentTableReferenceInfoBuilder<ReferenceExampleTable>
+							parentTableReferenceInfoBuilder) {
+
+						parentTableReferenceInfoBuilder.referenceInnerJoin(
+							fromStep -> fromStep.from(
+								MainExampleTable.INSTANCE
+							).innerJoinON(
+								ReferenceExampleTable.INSTANCE,
+								ReferenceExampleTable.INSTANCE.
+									mainExampleIdColumn.eq(
+										MainExampleTable.INSTANCE.
+											mainExampleIdColumn
+									).and(
+										ReferenceExampleTable.INSTANCE.
+											mainExampleIdColumn.neq(-1L)
+									)
+							));
+					}
+
+				});
+
+		Map<Table<?>, List<TableJoinHolder>> parentTableJoinHoldersMap =
+			tableReferenceInfo.getParentTableJoinHoldersMap();
+
+		_assertMissingRequirementsSQL(
+			parentTableJoinHoldersMap.get(MainExampleTable.INSTANCE),
+			DSLQueryFactoryUtil.select(
+				ReferenceExampleTable.INSTANCE.referenceExampleIdColumn,
+				new Scalar<>(MainExampleTable.INSTANCE.getTableName())
+			).from(
+				ReferenceExampleTable.INSTANCE
+			).leftJoinOn(
+				MainExampleTable.INSTANCE,
+				ReferenceExampleTable.INSTANCE.mainExampleIdColumn.eq(
+					MainExampleTable.INSTANCE.mainExampleIdColumn)
+			).where(
+				MainExampleTable.INSTANCE.mainExampleIdColumn.isNull(
+				).and(
+					ReferenceExampleTable.INSTANCE.mainExampleIdColumn.neq(-1L)
+				).and(
+					ReferenceExampleTable.INSTANCE.mainExampleIdColumn.
+						isNotNull()
+				).and(
+					ReferenceExampleTable.INSTANCE.mainExampleIdColumn.neq(0L)
+				)
+			));
 	}
 
 	private static List<TableReferenceAppender> _tableReferenceAppenders;

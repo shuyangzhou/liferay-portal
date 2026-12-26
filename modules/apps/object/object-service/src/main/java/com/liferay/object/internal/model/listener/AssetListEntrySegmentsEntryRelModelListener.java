@@ -33,6 +33,22 @@ public class AssetListEntrySegmentsEntryRelModelListener
 			AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel)
 		throws ModelListenerException {
 
+		_updateTypeSettings(assetListEntrySegmentsEntryRel);
+	}
+
+	@Override
+	public void onBeforeUpdate(
+			AssetListEntrySegmentsEntryRel
+				originalAssetListEntrySegmentsEntryRel,
+			AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel)
+		throws ModelListenerException {
+
+		_updateTypeSettings(assetListEntrySegmentsEntryRel);
+	}
+
+	private void _updateTypeSettings(
+		AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel) {
+
 		if (!ExportImportThreadLocal.isImportInProcess()) {
 			return;
 		}

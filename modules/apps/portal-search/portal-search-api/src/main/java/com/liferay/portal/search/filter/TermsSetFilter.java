@@ -21,11 +21,6 @@ public class TermsSetFilter implements Filter {
 		return filterVisitor.visit(this);
 	}
 
-	@Override
-	public String getExecutionOption() {
-		return null;
-	}
-
 	public String getFieldName() {
 		return _fieldName;
 	}
@@ -41,19 +36,6 @@ public class TermsSetFilter implements Filter {
 
 	public List<String> getValues() {
 		return Collections.unmodifiableList(_values);
-	}
-
-	@Override
-	public Boolean isCached() {
-		return true;
-	}
-
-	@Override
-	public void setCached(Boolean cached) {
-	}
-
-	@Override
-	public void setExecutionOption(String executionOption) {
 	}
 
 	@Override

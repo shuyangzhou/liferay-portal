@@ -86,6 +86,12 @@ public class SystemOSGiCommands implements OSGiCommands {
 		while ((currentBundle = queue.poll()) != null) {
 			BundleWiring bundleWiring = currentBundle.adapt(BundleWiring.class);
 
+			if (bundleWiring == null) {
+				System.out.println("Unresolved bundle " + currentBundle);
+
+				continue;
+			}
+
 			for (BundleWire bundleWire : bundleWiring.getRequiredWires(null)) {
 				BundleWiring providerBundleWiring =
 					bundleWire.getProviderWiring();
@@ -125,9 +131,7 @@ public class SystemOSGiCommands implements OSGiCommands {
 		Map<String, Map.Entry<Set<BundleCapability>, Set<BundleRequirement>>>
 			map = new TreeMap<>();
 
-		for (String namespace : namespaces) {
-			_collectCapabilities(bundle, map, namespace);
-		}
+		_collectCapabilities(bundle, map, namespaces);
 
 		_listCapabilities(map);
 	}
@@ -140,12 +144,8 @@ public class SystemOSGiCommands implements OSGiCommands {
 		Map<String, Map.Entry<Set<BundleCapability>, Set<BundleRequirement>>>
 			map = new TreeMap<>();
 
-		Bundle[] bundles = _bundleContext.getBundles();
-
-		for (String namespace : namespaces) {
-			for (Bundle bundle : bundles) {
-				_collectCapabilities(bundle, map, namespace);
-			}
+		for (Bundle bundle : _bundleContext.getBundles()) {
+			_collectCapabilities(bundle, map, namespaces);
 		}
 
 		_listCapabilities(map);
@@ -195,36 +195,44 @@ public class SystemOSGiCommands implements OSGiCommands {
 		Bundle bundle,
 		Map<String, Map.Entry<Set<BundleCapability>, Set<BundleRequirement>>>
 			map,
-		String namespace) {
+		String[] namespaces) {
 
 		BundleWiring bundleWiring = bundle.adapt(BundleWiring.class);
 
-		for (BundleCapability bundleCapability :
-				bundleWiring.getCapabilities(namespace)) {
+		if (bundleWiring == null) {
+			System.out.println("Unresolved bundle " + bundle);
 
-			Map.Entry<Set<BundleCapability>, Set<BundleRequirement>> entry =
-				map.computeIfAbsent(
-					bundleCapability.getNamespace(),
-					key -> new AbstractMap.SimpleImmutableEntry<>(
-						new HashSet<>(), new HashSet<>()));
-
-			Set<BundleCapability> bundleCapabilities = entry.getKey();
-
-			bundleCapabilities.add(bundleCapability);
+			return;
 		}
 
-		for (BundleRequirement bundleRequirement :
-				bundleWiring.getRequirements(namespace)) {
+		for (String namespace : namespaces) {
+			for (BundleCapability bundleCapability :
+					bundleWiring.getCapabilities(namespace)) {
 
-			Map.Entry<Set<BundleCapability>, Set<BundleRequirement>> entry =
-				map.computeIfAbsent(
-					bundleRequirement.getNamespace(),
-					key -> new AbstractMap.SimpleImmutableEntry<>(
-						new HashSet<>(), new HashSet<>()));
+				Map.Entry<Set<BundleCapability>, Set<BundleRequirement>> entry =
+					map.computeIfAbsent(
+						bundleCapability.getNamespace(),
+						key -> new AbstractMap.SimpleImmutableEntry<>(
+							new HashSet<>(), new HashSet<>()));
 
-			Set<BundleRequirement> bundleRequirements = entry.getValue();
+				Set<BundleCapability> bundleCapabilities = entry.getKey();
 
-			bundleRequirements.add(bundleRequirement);
+				bundleCapabilities.add(bundleCapability);
+			}
+
+			for (BundleRequirement bundleRequirement :
+					bundleWiring.getRequirements(namespace)) {
+
+				Map.Entry<Set<BundleCapability>, Set<BundleRequirement>> entry =
+					map.computeIfAbsent(
+						bundleRequirement.getNamespace(),
+						key -> new AbstractMap.SimpleImmutableEntry<>(
+							new HashSet<>(), new HashSet<>()));
+
+				Set<BundleRequirement> bundleRequirements = entry.getValue();
+
+				bundleRequirements.add(bundleRequirement);
+			}
 		}
 	}
 

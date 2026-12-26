@@ -20,6 +20,7 @@ import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.text.SimpleDateFormat;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -61,12 +62,24 @@ public class CommerceAvalaraConnectorImpl implements CommerceAvalaraConnector {
 
 	@Override
 	public List<TaxCodeModel> getTaxCodeModels() throws Exception {
+		List<TaxCodeModel> taxCodeModels = new ArrayList<>();
+
 		AvaTaxClient avaTaxClient = _getAvaTaxClient();
 
-		FetchResult<TaxCodeModel> taxCodeModelFetchResult =
-			avaTaxClient.listTaxCodes("isActive eq true", 0, 0, null);
+		while (true) {
+			FetchResult<TaxCodeModel> taxCodeModelFetchResult =
+				avaTaxClient.listTaxCodes(
+					"isActive eq true", 0, taxCodeModels.size(), "id ASC");
 
-		return taxCodeModelFetchResult.getValue();
+			List<TaxCodeModel> pageTaxCodeModels =
+				taxCodeModelFetchResult.getValue();
+
+			if (pageTaxCodeModels.isEmpty()) {
+				return taxCodeModels;
+			}
+
+			taxCodeModels.addAll(pageTaxCodeModels);
+		}
 	}
 
 	@Override

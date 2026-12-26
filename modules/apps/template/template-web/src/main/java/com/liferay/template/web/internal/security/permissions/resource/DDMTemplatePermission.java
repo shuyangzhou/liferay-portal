@@ -41,18 +41,6 @@ public class DDMTemplatePermission {
 			permissionChecker, ddmTemplate, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long ddmTemplateId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<DDMTemplate> modelResourcePermission =
-			_ddmTemplateModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, ddmTemplateId, actionId);
-	}
-
 	public static boolean containsAddTemplatePermission(
 			PermissionChecker permissionChecker, long groupId, long classNameId,
 			long resourceClassNameId)

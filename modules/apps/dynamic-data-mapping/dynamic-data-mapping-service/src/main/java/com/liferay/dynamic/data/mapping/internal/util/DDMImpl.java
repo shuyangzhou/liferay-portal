@@ -230,7 +230,7 @@ public class DDMImpl implements DDM {
 
 		return _fieldsToDDMFormValuesConverter.convert(
 			ddmStructure,
-			getFields(ddmStructureId, 0, fieldNamespace, serviceContext));
+			_getFields(ddmStructureId, fieldNamespace, serviceContext));
 	}
 
 	@Override
@@ -366,79 +366,10 @@ public class DDMImpl implements DDM {
 	}
 
 	@Override
-	public Fields getFields(
-			long ddmStructureId, long ddmTemplateId,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		return getFields(
-			ddmStructureId, ddmTemplateId, StringPool.BLANK, serviceContext);
-	}
-
-	@Override
-	public Fields getFields(
-			long ddmStructureId, long ddmTemplateId, String fieldNamespace,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		Fields fields = new Fields();
-
-		DDMStructure ddmStructure = _getDDMStructure(
-			ddmStructureId, ddmTemplateId);
-
-		Set<String> fieldNames = ddmStructure.getFieldNames();
-
-		boolean translating = true;
-
-		String defaultLanguageId = (String)serviceContext.getAttribute(
-			"defaultLanguageId");
-		String toLanguageId = (String)serviceContext.getAttribute(
-			"toLanguageId");
-
-		if (Validator.isNull(toLanguageId) ||
-			Objects.equals(defaultLanguageId, toLanguageId)) {
-
-			translating = false;
-		}
-
-		for (String fieldName : fieldNames) {
-			boolean localizable = GetterUtil.getBoolean(
-				ddmStructure.getFieldProperty(fieldName, "localizable"), true);
-
-			if (!localizable && translating &&
-				!fieldName.startsWith(StringPool.UNDERLINE)) {
-
-				continue;
-			}
-
-			List<Serializable> fieldValues = _getFieldValues(
-				ddmStructure, fieldName, fieldNamespace, serviceContext);
-
-			if (ListUtil.isEmpty(fieldValues)) {
-				continue;
-			}
-
-			Field field = createField(
-				ddmStructure, fieldName, fieldValues, serviceContext);
-
-			fields.put(field);
-		}
-
-		return fields;
-	}
-
-	@Override
 	public Fields getFields(long ddmStructureId, ServiceContext serviceContext)
 		throws PortalException {
 
-		String serializedDDMFormValues = GetterUtil.getString(
-			serviceContext.getAttribute("ddmFormValues"));
-
-		if (Validator.isNotNull(serializedDDMFormValues)) {
-			return getFields(ddmStructureId, serializedDDMFormValues);
-		}
-
-		return getFields(ddmStructureId, 0, serviceContext);
+		return getFields(ddmStructureId, StringPool.BLANK, serviceContext);
 	}
 
 	@Override
@@ -454,7 +385,7 @@ public class DDMImpl implements DDM {
 			return getFields(ddmStructureId, serializedDDMFormValues);
 		}
 
-		return getFields(ddmStructureId, 0, fieldNamespace, serviceContext);
+		return _getFields(ddmStructureId, fieldNamespace, serviceContext);
 	}
 
 	@Override
@@ -1128,6 +1059,55 @@ public class DDMImpl implements DDM {
 		Map<Locale, List<Serializable>> fieldValuesMap = field.getValuesMap();
 
 		return fieldValuesMap.get(locale);
+	}
+
+	private Fields _getFields(
+			long ddmStructureId, String fieldNamespace,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		boolean translating = true;
+
+		String defaultLanguageId = (String)serviceContext.getAttribute(
+			"defaultLanguageId");
+		String toLanguageId = (String)serviceContext.getAttribute(
+			"toLanguageId");
+
+		if (Validator.isNull(toLanguageId) ||
+			Objects.equals(defaultLanguageId, toLanguageId)) {
+
+			translating = false;
+		}
+
+		Fields fields = new Fields();
+
+		DDMStructure ddmStructure = DDMStructureLocalServiceUtil.getStructure(
+			ddmStructureId);
+
+		for (String fieldName : ddmStructure.getFieldNames()) {
+			boolean localizable = GetterUtil.getBoolean(
+				ddmStructure.getFieldProperty(fieldName, "localizable"), true);
+
+			if (!localizable && translating &&
+				!fieldName.startsWith(StringPool.UNDERLINE)) {
+
+				continue;
+			}
+
+			List<Serializable> fieldValues = _getFieldValues(
+				ddmStructure, fieldName, fieldNamespace, serviceContext);
+
+			if (ListUtil.isEmpty(fieldValues)) {
+				continue;
+			}
+
+			Field field = createField(
+				ddmStructure, fieldName, fieldValues, serviceContext);
+
+			fields.put(field);
+		}
+
+		return fields;
 	}
 
 	private byte[] _getImageBytes(

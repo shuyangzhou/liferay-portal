@@ -573,7 +573,7 @@ public class SectionDisplayContextUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return _getDepotEntriesJSONArray(
+		return getDepotEntriesJSONArray(
 			DepotEntryServiceUtil.getDepotEntryGroupIds(
 				themeDisplay.getCompanyId(), themeDisplay.getUserId(),
 				DepotConstants.TYPE_SPACE),
@@ -594,16 +594,34 @@ public class SectionDisplayContextUtil {
 			rootObjectEntryFolderExternalReferenceCode);
 
 		if (objectEntryFolder != null) {
-			return _getDepotEntriesJSONArray(
+			return getDepotEntriesJSONArray(
 				List.of(objectEntryFolder.getGroupId()),
 				themeDisplay.getLocale());
 		}
 
-		return _getDepotEntriesJSONArray(
+		return getDepotEntriesJSONArray(
 			DepotEntryServiceUtil.getDepotEntryGroupIds(
 				themeDisplay.getCompanyId(), themeDisplay.getUserId(),
 				DepotConstants.TYPE_SPACE),
 			themeDisplay.getLocale());
+	}
+
+	public static JSONArray getDepotEntriesJSONArray(
+		List<Long> groupIds, Locale locale) {
+
+		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
+
+		for (Long groupId : groupIds) {
+			JSONObject jsonObject = _getJSONObject(groupId, locale);
+
+			if (jsonObject == null) {
+				continue;
+			}
+
+			jsonArray.put(jsonObject);
+		}
+
+		return jsonArray;
 	}
 
 	public static List<Long> getDepotEntryGroupIds(
@@ -1493,31 +1511,13 @@ public class SectionDisplayContextUtil {
 			dropdownItemData.get("objectDefinitionId"));
 
 		if (objectDefinitionId != 0) {
-			return _getDepotEntriesJSONArray(
+			return getDepotEntriesJSONArray(
 				ActionUtil.getAcceptedDepotEntryGroupIds(
 					depotEntryGroupIds, objectDefinitionId),
 				locale);
 		}
 
-		return _getDepotEntriesJSONArray(depotEntryGroupIds, locale);
-	}
-
-	private static JSONArray _getDepotEntriesJSONArray(
-		List<Long> groupIds, Locale locale) {
-
-		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
-
-		for (Long groupId : groupIds) {
-			JSONObject jsonObject = _getJSONObject(groupId, locale);
-
-			if (jsonObject == null) {
-				continue;
-			}
-
-			jsonArray.put(jsonObject);
-		}
-
-		return jsonArray;
+		return getDepotEntriesJSONArray(depotEntryGroupIds, locale);
 	}
 
 	private static Map<String, String> _getFileMimeTypeMultimediaCssClasses(

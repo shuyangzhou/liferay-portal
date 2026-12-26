@@ -22,8 +22,8 @@ String redirect = ParamUtil.getString(request, "redirect");
 >
 	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.UPDATE %>" />
 	<aui:input name="redirect" type="hidden" value="<%= configurationRenderURL.toString() %>" />
+	<aui:input name="cpDefinitionId" type="hidden" value="" />
 	<aui:input name="cpDefinitionIds" type="hidden" value="" />
-	<aui:input name="productEntryOrder" type="hidden" value="" />
 
 	<%
 	request.setAttribute("configuration.jsp-configurationRenderURL", configurationRenderURL);

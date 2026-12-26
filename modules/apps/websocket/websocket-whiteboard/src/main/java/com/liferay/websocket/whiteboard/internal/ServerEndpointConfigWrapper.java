@@ -42,7 +42,7 @@ public class ServerEndpointConfigWrapper implements ServerEndpointConfig {
 	@Override
 	public Configurator getConfigurator() {
 		Map.Entry<ServiceReference<Endpoint>, ServiceObjectsConfigurator>
-			entry = _endpoints.firstEntry();
+			entry = _endpoints.lastEntry();
 
 		if (entry == null) {
 			return _configurator;

@@ -239,10 +239,10 @@ public class CommerceAccountHelperImpl implements CommerceAccountHelper {
 			long userId, long commerceChannelGroupId)
 		throws PortalException {
 
-		return _accountEntryLocalService.getUserAccountEntriesCount(
-			userId, AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
-			StringPool.BLANK, getAccountEntryTypes(commerceChannelGroupId),
-			WorkflowConstants.STATUS_ANY);
+		long[] commerceAccountIds = getUserCommerceAccountIds(
+			userId, commerceChannelGroupId);
+
+		return commerceAccountIds.length;
 	}
 
 	@Override

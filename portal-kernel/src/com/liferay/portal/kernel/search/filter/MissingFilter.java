@@ -5,12 +5,10 @@
 
 package com.liferay.portal.kernel.search.filter;
 
-import com.liferay.petra.string.StringBundler;
-
 /**
  * @author Michael C. Han
  */
-public class MissingFilter extends BaseFilter {
+public class MissingFilter implements Filter {
 
 	public MissingFilter(String field) {
 		_field = field;
@@ -30,31 +28,11 @@ public class MissingFilter extends BaseFilter {
 		return 2;
 	}
 
-	public Boolean isExists() {
-		return _exists;
-	}
-
-	public Boolean isNullValue() {
-		return _nullValue;
-	}
-
-	public void setExists(boolean exists) {
-		_exists = exists;
-	}
-
-	public void setNullValue(boolean nullValue) {
-		_nullValue = nullValue;
-	}
-
 	@Override
 	public String toString() {
-		return StringBundler.concat(
-			"{(", _field, ", _exists=", _exists, ", _nullValue=", _nullValue,
-			"), ", super.toString(), "}");
+		return "{(" + _field + ")}";
 	}
 
-	private Boolean _exists;
 	private final String _field;
-	private Boolean _nullValue;
 
 }

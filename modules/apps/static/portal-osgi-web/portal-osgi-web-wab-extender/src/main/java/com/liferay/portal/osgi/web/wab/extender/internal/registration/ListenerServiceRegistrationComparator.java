@@ -5,6 +5,8 @@
 
 package com.liferay.portal.osgi.web.wab.extender.internal.registration;
 
+import com.liferay.portal.kernel.util.ArrayUtil;
+
 import jakarta.servlet.ServletContextListener;
 
 import java.util.Comparator;
@@ -24,48 +26,24 @@ public class ListenerServiceRegistrationComparator
 		ServiceRegistration<?> serviceRegistration1,
 		ServiceRegistration<?> serviceRegistration2) {
 
-		Integer servletContextListenerCount1 = 0;
+		if (_isServletContextListener(serviceRegistration1) &&
+			!_isServletContextListener(serviceRegistration2)) {
 
-		ServiceReference<?> serviceReference1 =
-			serviceRegistration1.getReference();
-
-		String[] objectClassNames1 = (String[])serviceReference1.getProperty(
-			Constants.OBJECTCLASS);
-
-		for (String objectClassName : objectClassNames1) {
-			if (!objectClassName.equals(
-					ServletContextListener.class.getName())) {
-
-				continue;
-			}
-
-			servletContextListenerCount1++;
+			return 1;
 		}
 
-		Integer servletContextListenerCount2 = 0;
+		return -1;
+	}
 
-		ServiceReference<?> serviceReference2 =
-			serviceRegistration2.getReference();
+	private boolean _isServletContextListener(
+		ServiceRegistration<?> serviceRegistration) {
 
-		String[] objectClassNames2 = (String[])serviceReference2.getProperty(
-			Constants.OBJECTCLASS);
+		ServiceReference<?> serviceReference =
+			serviceRegistration.getReference();
 
-		for (String objectClassName : objectClassNames2) {
-			if (!objectClassName.equals(
-					ServletContextListener.class.getName())) {
-
-				continue;
-			}
-
-			servletContextListenerCount2++;
-		}
-
-		if (servletContextListenerCount1.equals(servletContextListenerCount2)) {
-			servletContextListenerCount2++;
-		}
-
-		return servletContextListenerCount1.compareTo(
-			servletContextListenerCount2);
+		return ArrayUtil.contains(
+			(String[])serviceReference.getProperty(Constants.OBJECTCLASS),
+			ServletContextListener.class.getName());
 	}
 
 }

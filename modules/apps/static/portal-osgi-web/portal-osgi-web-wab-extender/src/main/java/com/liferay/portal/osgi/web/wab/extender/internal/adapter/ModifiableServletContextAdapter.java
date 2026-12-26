@@ -131,7 +131,6 @@ public class ModifiableServletContextAdapter
 		WebXMLDefinition webXMLDefinition) {
 
 		_servletContext = servletContext;
-		_bundleContext = bundleContext;
 		_jspServletFactory = jspServletFactory;
 		_webXMLDefinition = webXMLDefinition;
 
@@ -429,12 +428,6 @@ public class ModifiableServletContextAdapter
 		return listenerDefinitions;
 	}
 
-	public Map<Class<? extends EventListener>, EventListener>
-		getListenersImpl() {
-
-		return _eventListeners;
-	}
-
 	public ServletRegistration getServletRegistration(String servletName) {
 		return getServletRegistrationImpl(servletName);
 	}
@@ -545,13 +538,7 @@ public class ModifiableServletContextAdapter
 		}
 
 		for (FilterDefinition filterDefinition : filterDefinitions.values()) {
-			Filter filter = filterDefinition.getFilter();
-
-			if (_filterRegistrationImpls.containsValue(filter)) {
-				continue;
-			}
-
-			addFilter(filterDefinition.getName(), filter);
+			addFilter(filterDefinition.getName(), filterDefinition.getFilter());
 		}
 	}
 
@@ -614,13 +601,8 @@ public class ModifiableServletContextAdapter
 		for (ServletDefinition servletDefinition :
 				servletDefinitions.values()) {
 
-			Servlet servlet = servletDefinition.getServlet();
-
-			if (_servletRegistrationImpls.containsValue(servlet)) {
-				continue;
-			}
-
-			addServlet(servletDefinition.getName(), servlet);
+			addServlet(
+				servletDefinition.getName(), servletDefinition.getServlet());
 		}
 	}
 
@@ -749,7 +731,6 @@ public class ModifiableServletContextAdapter
 	}
 
 	private final Bundle _bundle;
-	private final BundleContext _bundleContext;
 	private final Map<Class<? extends EventListener>, EventListener>
 		_eventListeners = new LinkedHashMap<>();
 	private final Map<String, FilterRegistrationImpl> _filterRegistrationImpls =

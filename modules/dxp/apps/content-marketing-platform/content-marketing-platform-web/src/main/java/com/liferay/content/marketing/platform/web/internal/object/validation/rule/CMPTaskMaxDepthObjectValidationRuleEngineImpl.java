@@ -13,7 +13,6 @@ import com.liferay.object.validation.rule.ObjectValidationRuleEngine;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.util.Collections;
@@ -38,9 +37,9 @@ public class CMPTaskMaxDepthObjectValidationRuleEngineImpl
 		return HashMapBuilder.<String, Object>put(
 			"validationCriteriaMet",
 			() -> {
-				long parentCMPTaskObjectEntryId = GetterUtil.getLong(
+				long parentCMPTaskObjectEntryId =
 					CMPObjectEntryUtil.getParentCMPTaskObjectEntryId(
-						(Map<String, Object>)inputObjects.get("entryDTO")));
+						(Map<String, Object>)inputObjects.get("entryDTO"));
 
 				if (parentCMPTaskObjectEntryId == 0) {
 					return true;

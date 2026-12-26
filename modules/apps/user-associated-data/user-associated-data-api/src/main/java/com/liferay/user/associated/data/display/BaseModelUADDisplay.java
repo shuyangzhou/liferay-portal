@@ -89,24 +89,11 @@ public abstract class BaseModelUADDisplay<T extends BaseModel>
 	public boolean isInTrash(T t)
 		throws IllegalAccessException, InvocationTargetException {
 
-		if (!TrashedModel.class.isAssignableFrom(t.getClass())) {
-			return false;
+		if (t instanceof TrashedModel trashedModel) {
+			return trashedModel.isInTrash();
 		}
 
-		try {
-			Class<?> clazz = t.getClass();
-
-			Method method = clazz.getMethod("isInTrash");
-
-			return (boolean)method.invoke(t);
-		}
-		catch (NoSuchMethodException noSuchMethodException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchMethodException);
-			}
-
-			return false;
-		}
+		return false;
 	}
 
 	@Override

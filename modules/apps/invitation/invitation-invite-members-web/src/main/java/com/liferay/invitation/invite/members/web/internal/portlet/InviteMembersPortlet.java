@@ -48,6 +48,7 @@ import jakarta.portlet.PortletRequest;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -93,11 +94,22 @@ public class InviteMembersPortlet extends MVCPortlet {
 		String keywords = ParamUtil.getString(resourceRequest, "keywords");
 		int start = ParamUtil.getInteger(resourceRequest, "start");
 
+		LinkedHashMap<String, Object> params =
+			LinkedHashMapBuilder.<String, Object>put(
+				"usersInvited",
+				new CustomSQLParam(
+					_customSQL.get(
+						getClass(),
+						"com.liferay.portal.service.persistence.UserFinder." +
+							"filterByUsersGroupsGroupId"),
+					themeDisplay.getScopeGroupId())
+			).build();
+
 		JSONObject jsonObject = JSONUtil.put(
 			"count",
-			_getAvailableUsersCount(
-				themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId(),
-				keywords)
+			_userLocalService.searchCount(
+				themeDisplay.getCompanyId(), keywords,
+				WorkflowConstants.STATUS_APPROVED, params)
 		).put(
 			"options",
 			JSONUtil.put(
@@ -109,9 +121,10 @@ public class InviteMembersPortlet extends MVCPortlet {
 			)
 		);
 
-		List<User> users = _getAvailableUsers(
-			themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId(),
-			keywords, start, end);
+		List<User> users = _userLocalService.search(
+			themeDisplay.getCompanyId(), keywords,
+			WorkflowConstants.STATUS_APPROVED, params, start, end,
+			UserFirstNameComparator.getInstance(true));
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
@@ -205,41 +218,6 @@ public class InviteMembersPortlet extends MVCPortlet {
 		}
 
 		writeJSON(actionRequest, actionResponse, jsonObject);
-	}
-
-	private List<User> _getAvailableUsers(
-			long companyId, long groupId, String keywords, int start, int end)
-		throws Exception {
-
-		return _userLocalService.search(
-			companyId, keywords, WorkflowConstants.STATUS_APPROVED,
-			LinkedHashMapBuilder.<String, Object>put(
-				"usersInvited",
-				new CustomSQLParam(
-					_customSQL.get(
-						getClass(),
-						"com.liferay.portal.service.persistence.UserFinder." +
-							"filterByUsersGroupsGroupId"),
-					groupId)
-			).build(),
-			start, end, UserFirstNameComparator.getInstance(true));
-	}
-
-	private int _getAvailableUsersCount(
-			long companyId, long groupId, String keywords)
-		throws Exception {
-
-		return _userLocalService.searchCount(
-			companyId, keywords, WorkflowConstants.STATUS_APPROVED,
-			LinkedHashMapBuilder.<String, Object>put(
-				"usersInvited",
-				new CustomSQLParam(
-					_customSQL.get(
-						getClass(),
-						"com.liferay.portal.service.persistence.UserFinder." +
-							"filterByUsersGroupsGroupId"),
-					groupId)
-			).build());
 	}
 
 	private long[] _getLongArray(PortletRequest portletRequest, String name) {

@@ -11596,6 +11596,51 @@ public class ObjectEntryLocalServiceTest {
 			objectRelationship);
 	}
 
+	@Test
+	public void testUpdateUserSystemObjectWithUniqueObjectField()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.fetchSystemObjectDefinition(
+				TestPropsValues.getCompanyId(), "User");
+
+		ObjectField objectField = _addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).objectFieldSettings(
+				Collections.singletonList(
+					new ObjectFieldSettingBuilder(
+					).name(
+						ObjectFieldSettingConstants.NAME_UNIQUE_VALUES
+					).value(
+						Boolean.TRUE.toString()
+					).build())
+			).build());
+
+		User user1 = UserTestUtil.addUser();
+		String value = RandomTestUtil.randomString();
+
+		_addOrUpdateExtensionDynamicObjectDefinitionTableValues(
+			objectDefinition, objectField.getName(), user1.getUserId(), value);
+		_addOrUpdateExtensionDynamicObjectDefinitionTableValues(
+			objectDefinition, objectField.getName(), user1.getUserId(), value);
+
+		User user2 = UserTestUtil.addUser();
+
+		Assert.assertThrows(
+			ObjectEntryValuesException.UniqueValueConstraintViolation.class,
+			() -> _addOrUpdateExtensionDynamicObjectDefinitionTableValues(
+				objectDefinition, objectField.getName(), user2.getUserId(),
+				value));
+
+		_objectFieldLocalService.deleteObjectField(objectField);
+	}
+
 	@Rule
 	public TestName testName = new TestName();
 
@@ -11972,6 +12017,20 @@ public class ObjectEntryLocalServiceTest {
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			ObjectValidationRuleConstants.OUTPUT_TYPE_FULL_VALIDATION, script,
 			false, Collections.emptyList());
+	}
+
+	private void _addOrUpdateExtensionDynamicObjectDefinitionTableValues(
+			ObjectDefinition objectDefinition, String objectFieldName,
+			long userId, String value)
+		throws Exception {
+
+		_objectEntryLocalService.
+			addOrUpdateExtensionDynamicObjectDefinitionTableValues(
+				TestPropsValues.getUserId(), objectDefinition, userId,
+				HashMapBuilder.<String, Serializable>put(
+					objectFieldName, value
+				).build(),
+				ServiceContextTestUtil.getServiceContext());
 	}
 
 	private ObjectEntry _addOrUpdateObjectEntry(

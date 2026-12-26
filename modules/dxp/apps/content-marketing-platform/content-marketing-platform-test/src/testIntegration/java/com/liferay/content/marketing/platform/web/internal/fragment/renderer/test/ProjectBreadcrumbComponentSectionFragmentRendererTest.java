@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -63,7 +64,8 @@ public class ProjectBreadcrumbComponentSectionFragmentRendererTest
 					_portal.getClassNameId(
 						cmpProjectObjectDefinition.getClassName()),
 					StringPool.SLASH, cmpProjectObjectEntry.getObjectEntryId(),
-					"?redirect=", themeDisplay.getURLCurrent())
+					"?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).put(
 				"label", "Edit"
 			).put(

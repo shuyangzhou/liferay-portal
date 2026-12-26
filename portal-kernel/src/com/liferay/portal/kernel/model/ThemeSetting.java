@@ -20,14 +20,6 @@ public interface ThemeSetting {
 
 	public boolean isConfigurable();
 
-	public void setConfigurable(boolean configurable);
-
-	public void setOptions(String[] options);
-
-	public void setScript(String script);
-
-	public void setType(String type);
-
 	public void setValue(String value);
 
 }

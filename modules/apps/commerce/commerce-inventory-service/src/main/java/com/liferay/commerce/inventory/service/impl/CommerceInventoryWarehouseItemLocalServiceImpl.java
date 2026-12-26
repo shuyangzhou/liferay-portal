@@ -1088,20 +1088,27 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
-		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
-			_cpInstanceUnitOfMeasureLocalService.getCPInstanceUnitOfMeasures(
-				companyId, sku);
-
-		if (Validator.isNull(unitOfMeasureKey) &&
-			(cpInstanceUnitOfMeasures.size() == 1)) {
-
-			CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
-				cpInstanceUnitOfMeasures.get(0);
-
-			return cpInstanceUnitOfMeasure.getKey();
+		if (Validator.isNotNull(unitOfMeasureKey)) {
+			return unitOfMeasureKey;
 		}
 
-		return unitOfMeasureKey;
+		String onlyUnitOfMeasureKey = unitOfMeasureKey;
+
+		for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+				_cpInstanceUnitOfMeasureLocalService.
+					getCPInstanceUnitOfMeasures(companyId, sku)) {
+
+			if (Validator.isNull(onlyUnitOfMeasureKey)) {
+				onlyUnitOfMeasureKey = cpInstanceUnitOfMeasure.getKey();
+			}
+			else if (!onlyUnitOfMeasureKey.equals(
+						cpInstanceUnitOfMeasure.getKey())) {
+
+				return unitOfMeasureKey;
+			}
+		}
+
+		return onlyUnitOfMeasureKey;
 	}
 
 	private void _validateSku(
@@ -1131,11 +1138,11 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				getCPInstanceUnitOfMeasuresCount(companyId, sku);
 
 		if (Validator.isNull(unitOfMeasureKey)) {
-			if (cpInstanceUnitOfMeasuresCount == 1) {
-				return;
-			}
+			if ((cpInstanceUnitOfMeasuresCount > 0) &&
+				Validator.isNull(
+					_normalizeUnitOfMeasureKey(
+						companyId, sku, unitOfMeasureKey))) {
 
-			if (cpInstanceUnitOfMeasuresCount > 0) {
 				throw new CPInstanceUnitOfMeasureKeyException();
 			}
 		}

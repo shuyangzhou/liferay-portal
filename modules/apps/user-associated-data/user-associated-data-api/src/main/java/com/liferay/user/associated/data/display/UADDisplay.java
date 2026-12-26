@@ -216,13 +216,7 @@ public interface UADDisplay<T> extends UADComponent<T> {
 	public default boolean isTypeEntity(Object object) {
 		Class<T> typeClass = getTypeClass();
 
-		if (typeClass.isInstance(object) ||
-			typeClass.isAssignableFrom(object.getClass())) {
-
-			return true;
-		}
-
-		return false;
+		return typeClass.isInstance(object);
 	}
 
 	public default boolean isUserOwned(T t, long userId) {

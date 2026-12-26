@@ -8,6 +8,8 @@ package com.liferay.message.boards.internal.change.tracking.spi.reference;
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
+import com.liferay.message.boards.constants.MBCategoryConstants;
+import com.liferay.message.boards.model.MBCategoryTable;
 import com.liferay.message.boards.model.MBMessageTable;
 import com.liferay.message.boards.model.MBThread;
 import com.liferay.message.boards.model.MBThreadTable;
@@ -42,7 +44,21 @@ public class MBThreadTableReferenceDefinition
 		ParentTableReferenceInfoBuilder<MBThreadTable>
 			parentTableReferenceInfoBuilder) {
 
-		parentTableReferenceInfoBuilder.groupedModel(MBThreadTable.INSTANCE);
+		parentTableReferenceInfoBuilder.groupedModel(
+			MBThreadTable.INSTANCE
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				MBCategoryTable.INSTANCE
+			).innerJoinON(
+				MBThreadTable.INSTANCE,
+				MBThreadTable.INSTANCE.categoryId.eq(
+					MBCategoryTable.INSTANCE.categoryId
+				).and(
+					MBThreadTable.INSTANCE.categoryId.neq(
+						MBCategoryConstants.DISCUSSION_CATEGORY_ID)
+				)
+			)
+		);
 	}
 
 	@Override

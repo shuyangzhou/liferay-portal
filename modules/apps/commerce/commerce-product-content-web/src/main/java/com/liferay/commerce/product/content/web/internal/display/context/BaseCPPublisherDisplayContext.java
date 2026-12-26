@@ -66,7 +66,10 @@ public class BaseCPPublisherDisplayContext {
 				cpContentRequestHelper.getThemeDisplay());
 	}
 
-	public List<CPCatalogEntry> getCPCatalogEntries() throws Exception {
+	public List<CPCatalogEntry> getCPCatalogEntries(
+			boolean deleteMissingCPCatalogEntries)
+		throws Exception {
+
 		HttpServletRequest httpServletRequest =
 			cpContentRequestHelper.getRequest();
 
@@ -80,6 +83,7 @@ public class BaseCPPublisherDisplayContext {
 
 		return cpPublisherWebHelper.getCPCatalogEntries(
 			CommerceUtil.getCommerceAccountId(commerceContext),
+			deleteMissingCPCatalogEntries,
 			commerceContext.getCommerceChannelGroupId(),
 			cpContentRequestHelper.getPortletPreferences(),
 			cpContentRequestHelper.getThemeDisplay());

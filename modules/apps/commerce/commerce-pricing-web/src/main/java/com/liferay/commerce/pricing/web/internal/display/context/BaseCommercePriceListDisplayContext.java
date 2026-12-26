@@ -5,10 +5,12 @@
 
 package com.liferay.commerce.pricing.web.internal.display.context;
 
+import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.price.list.constants.CommercePriceListConstants;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.service.CommercePriceListService;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
+import com.liferay.commerce.pricing.web.internal.util.CommercePricingUtil;
 import com.liferay.commerce.product.display.context.helper.CPRequestHelper;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogService;
@@ -22,6 +24,8 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.math.BigDecimal;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -124,6 +128,13 @@ public abstract class BaseCommercePriceListDisplayContext
 		return portletResourcePermission.contains(
 			commercePricingRequestHelper.getPermissionChecker(), null,
 			actionId);
+	}
+
+	protected String formatDiscountLevel(
+		CommerceCurrency commerceCurrency, BigDecimal discountLevel) {
+
+		return CommercePricingUtil.formatPercentage(
+			commerceCurrency, cpRequestHelper.getLocale(), discountLevel);
 	}
 
 	protected List<FDSActionDropdownItem> getFDSActionDropdownItems(
