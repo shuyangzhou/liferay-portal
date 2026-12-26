@@ -699,7 +699,7 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 		if (parentKBFolder == null) {
 			throw new NoSuchFolderException(
 				String.format(
-					"No KB folder found with KB folder ID %",
+					"No KB folder found with KB folder ID %s",
 					parentResourcePrimKey));
 		}
 

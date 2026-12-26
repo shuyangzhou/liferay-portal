@@ -690,7 +690,14 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			urlTitle, CharPool.SLASH, StringPool.BLANK);
 
 		List<KBArticle> kbArticles = kbArticleFinder.findByUrlTitle(
-			groupId, kbFolderUrlTitle, urlTitle, _STATUSES, 0, 1);
+			groupId, kbFolderUrlTitle, urlTitle,
+			new int[] {WorkflowConstants.STATUS_APPROVED}, 0, 1);
+
+		if (kbArticles.isEmpty()) {
+			kbArticles = kbArticleFinder.findByUrlTitle(
+				groupId, kbFolderUrlTitle, urlTitle,
+				new int[] {WorkflowConstants.STATUS_PENDING}, 0, 1);
+		}
 
 		if (kbArticles.isEmpty()) {
 			return null;
@@ -3108,10 +3115,6 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 
 	private static final String _NOTIFICATION_RECEIVER_SUBSCRIBER =
 		"subscriber";
-
-	private static final int[] _STATUSES = {
-		WorkflowConstants.STATUS_APPROVED, WorkflowConstants.STATUS_PENDING
-	};
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		KBArticleLocalServiceImpl.class);

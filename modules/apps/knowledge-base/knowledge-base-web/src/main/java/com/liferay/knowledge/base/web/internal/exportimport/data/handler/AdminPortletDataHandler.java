@@ -64,6 +64,7 @@ public class AdminPortletDataHandler extends BasePortletDataHandler {
 		setDeletionSystemEventStagedModelTypes(
 			new StagedModelType(KBArticle.class),
 			new StagedModelType(KBComment.class),
+			new StagedModelType(KBFolder.class),
 			new StagedModelType(KBTemplate.class));
 		setExportPortletDataHandlerControls(
 			new PortletDataHandlerBoolean(

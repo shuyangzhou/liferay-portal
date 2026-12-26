@@ -19,6 +19,7 @@ import com.liferay.message.boards.model.MBThread;
 import com.liferay.message.boards.service.MBMessageLocalServiceUtil;
 import com.liferay.message.boards.service.MBThreadLocalServiceUtil;
 import com.liferay.message.boards.test.util.MBTestUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -179,6 +180,37 @@ public class MBThreadLocalServiceTest {
 
 		Assert.assertEquals(rootMessage.getSubject(), thread.getTitle());
 		Assert.assertNotEquals(newSubject, thread.getTitle());
+	}
+
+	@Test
+	public void testTreePathWhenSplittingThread() throws Exception {
+		MBMessage rootMessage = _addMessage(null);
+
+		MBMessage splitMessage = _addMessage(rootMessage);
+
+		MBMessage childMessage = _addMessage(splitMessage);
+
+		MBThreadLocalServiceUtil.splitThread(
+			TestPropsValues.getUserId(), splitMessage.getMessageId(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		splitMessage = MBMessageLocalServiceUtil.getMBMessage(
+			splitMessage.getMessageId());
+
+		Assert.assertEquals(
+			StringPool.SLASH + splitMessage.getMessageId() + StringPool.SLASH,
+			splitMessage.getTreePath());
+
+		childMessage = MBMessageLocalServiceUtil.getMBMessage(
+			childMessage.getMessageId());
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				StringPool.SLASH, splitMessage.getMessageId(), StringPool.SLASH,
+				childMessage.getMessageId(), StringPool.SLASH),
+			childMessage.getTreePath());
 	}
 
 	@Test

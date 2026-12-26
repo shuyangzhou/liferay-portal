@@ -48,7 +48,7 @@ public class KBArticleCTDisplayRenderer
 		).setBackURL(
 			ParamUtil.getString(httpServletRequest, "backURL")
 		).setParameter(
-			"kbArticleId", kbArticle.getKbArticleId()
+			"resourcePrimKey", kbArticle.getResourcePrimKey()
 		).buildString();
 	}
 
