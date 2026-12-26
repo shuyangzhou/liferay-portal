@@ -44,6 +44,11 @@ public class CommerceTermEntryWorkflowHandler
 	}
 
 	@Override
+	public boolean isScopeable() {
+		return false;
+	}
+
+	@Override
 	public CommerceTermEntry updateStatus(
 			int status, Map<String, Serializable> workflowContext)
 		throws PortalException {

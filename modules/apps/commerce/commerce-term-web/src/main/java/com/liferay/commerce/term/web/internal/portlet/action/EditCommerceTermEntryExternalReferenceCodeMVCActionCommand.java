@@ -8,12 +8,10 @@ package com.liferay.commerce.term.web.internal.portlet.action;
 import com.liferay.commerce.term.constants.CommerceTermEntryPortletKeys;
 import com.liferay.commerce.term.exception.DuplicateCommerceTermEntryExternalReferenceCodeException;
 import com.liferay.commerce.term.exception.NoSuchTermEntryException;
-import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.service.CommerceTermEntryService;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 
@@ -44,41 +42,28 @@ public class EditCommerceTermEntryExternalReferenceCodeMVCActionCommand
 		try {
 			long commerceTermEntryId = ParamUtil.getLong(
 				actionRequest, "commerceTermEntryId");
-
-			CommerceTermEntry commerceTermEntry =
-				_commerceTermEntryService.getCommerceTermEntry(
-					commerceTermEntryId);
-
 			String externalReferenceCode = ParamUtil.getString(
 				actionRequest, "externalReferenceCode");
 
 			_commerceTermEntryService.
 				updateCommerceTermEntryExternalReferenceCode(
-					externalReferenceCode,
-					commerceTermEntry.getCommerceTermEntryId());
+					externalReferenceCode, commerceTermEntryId);
 		}
 		catch (Exception exception) {
 			if (exception instanceof
 					DuplicateCommerceTermEntryExternalReferenceCodeException ||
-				exception instanceof NoSuchTermEntryException) {
+				exception instanceof NoSuchTermEntryException ||
+				exception instanceof PrincipalException) {
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCommerceTermEntryExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CommerceTermEntryService _commerceTermEntryService;

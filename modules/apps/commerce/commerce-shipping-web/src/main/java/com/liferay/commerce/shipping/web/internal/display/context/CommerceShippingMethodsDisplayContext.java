@@ -113,7 +113,28 @@ public class CommerceShippingMethodsDisplayContext {
 		return commerceShippingEngine.getName(locale);
 	}
 
-	public int getCommerceShippingOptionsCount() throws PortalException {
+	public int getCountriesCount() throws PortalException {
+		return _countryService.getCompanyCountriesCount(
+			_commerceShippingMethodRequestHelper.getCompanyId());
+	}
+
+	public boolean isShowCommerceShippingOptionsWarning()
+		throws PortalException {
+
+		String commerceShippingMethodEngineKey =
+			getCommerceShippingMethodEngineKey();
+
+		if ((!commerceShippingMethodEngineKey.equals("by-weight") &&
+			 !commerceShippingMethodEngineKey.equals("fixed")) ||
+			(_getCommerceShippingOptionsCount() > 0)) {
+
+			return false;
+		}
+
+		return true;
+	}
+
+	private int _getCommerceShippingOptionsCount() throws PortalException {
 		CommerceShippingMethod commerceShippingMethod =
 			getCommerceShippingMethod();
 
@@ -124,11 +145,6 @@ public class CommerceShippingMethodsDisplayContext {
 		return _commerceShippingFixedOptionService.
 			getCommerceShippingFixedOptionsCount(
 				commerceShippingMethod.getCommerceShippingMethodId());
-	}
-
-	public int getCountriesCount() throws PortalException {
-		return _countryService.getCompanyCountriesCount(
-			_commerceShippingMethodRequestHelper.getCompanyId());
 	}
 
 	private final CommerceChannelLocalService _commerceChannelLocalService;

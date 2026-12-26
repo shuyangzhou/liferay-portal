@@ -10,11 +10,17 @@ import com.liferay.layout.page.template.admin.web.internal.util.LayoutPageTempla
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryServiceUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.LayoutPrototype;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.service.LayoutPrototypeLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -24,6 +30,10 @@ import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * @author Eudaldo Alonso
@@ -107,8 +117,13 @@ public class LayoutPrototypeDisplayContext {
 	public SearchContainer<LayoutPageTemplateEntry> getSearchContainer() {
 		SearchContainer<LayoutPageTemplateEntry> searchContainer =
 			new SearchContainer(
-				_renderRequest, _renderResponse.createRenderURL(), null,
-				"there-are-no-page-templates");
+				_renderRequest,
+				PortletURLBuilder.createRenderURL(
+					_renderResponse
+				).setNavigation(
+					_getNavigation()
+				).buildPortletURL(),
+				null, "there-are-no-page-templates");
 
 		searchContainer.setId("layoutPrototype");
 		searchContainer.setOrderByCol(getOrderByCol());
@@ -117,18 +132,30 @@ public class LayoutPrototypeDisplayContext {
 				getLayoutPageTemplateEntryOrderByComparator(
 					getOrderByCol(), getOrderByType()));
 		searchContainer.setOrderByType(getOrderByType());
-		searchContainer.setResultsAndTotal(
-			() ->
+
+		Boolean active = getActive();
+
+		if (active == null) {
+			searchContainer.setResultsAndTotal(
+				() ->
+					LayoutPageTemplateEntryServiceUtil.
+						getLayoutPageTemplateEntriesByType(
+							_getGroupId(), 0,
+							LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
+							searchContainer.getStart(),
+							searchContainer.getEnd(),
+							searchContainer.getOrderByComparator()),
 				LayoutPageTemplateEntryServiceUtil.
-					getLayoutPageTemplateEntriesByType(
+					getLayoutPageTemplateEntriesCountByType(
 						_getGroupId(), 0,
-						LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
-						searchContainer.getStart(), searchContainer.getEnd(),
-						searchContainer.getOrderByComparator()),
-			LayoutPageTemplateEntryServiceUtil.
-				getLayoutPageTemplateEntriesCountByType(
-					_getGroupId(), 0,
-					LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE));
+						LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE));
+		}
+		else {
+			searchContainer.setResultsAndTotal(
+				_getLayoutPageTemplateEntries(
+					active, searchContainer.getOrderByComparator()));
+		}
+
 		searchContainer.setRowChecker(
 			new EmptyOnClickRowChecker(_renderResponse));
 
@@ -147,6 +174,34 @@ public class LayoutPrototypeDisplayContext {
 		}
 
 		return themeDisplay.getScopeGroupId();
+	}
+
+	private List<LayoutPageTemplateEntry> _getLayoutPageTemplateEntries(
+		boolean active,
+		OrderByComparator<LayoutPageTemplateEntry> orderByComparator) {
+
+		Set<Long> layoutPrototypeIds = new HashSet<>();
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)_httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		for (LayoutPrototype layoutPrototype :
+				LayoutPrototypeLocalServiceUtil.search(
+					themeDisplay.getCompanyId(), active, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null)) {
+
+			layoutPrototypeIds.add(layoutPrototype.getLayoutPrototypeId());
+		}
+
+		return ListUtil.filter(
+			LayoutPageTemplateEntryServiceUtil.
+				getLayoutPageTemplateEntriesByType(
+					_getGroupId(), 0,
+					LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, orderByComparator),
+			layoutPageTemplateEntry -> layoutPrototypeIds.contains(
+				layoutPageTemplateEntry.getLayoutPrototypeId()));
 	}
 
 	private String _getNavigation() {

@@ -426,7 +426,9 @@ public class CPConfigurationListLocalServiceImpl
 			long groupId)
 		throws PortalException {
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar();
+		User user = _userLocalService.getUser(userId);
+
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return _emptyModelManager.getOrAddEmptyModel(
 			CPConfigurationList.class, companyId,

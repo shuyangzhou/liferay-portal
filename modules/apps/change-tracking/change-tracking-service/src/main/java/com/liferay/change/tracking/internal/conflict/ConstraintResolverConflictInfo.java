@@ -44,7 +44,8 @@ public class ConstraintResolverConflictInfo extends BaseConflictInfo {
 	@Override
 	public String getResolutionDescription(ResourceBundle resourceBundle) {
 		return ResourceBundleUtil.getString(
-			resourceBundle, _constraintResolver.getResolutionDescriptionKey());
+			resourceBundle,
+			_constraintResolver.getResolutionDescriptionKey(_resolved));
 	}
 
 	@Override

@@ -300,7 +300,10 @@ public class BlogPostingResourceImpl extends BaseBlogPostingResourceImpl {
 
 		Image image = blogPosting.getImage();
 
-		if (image != null) {
+		if ((image == null) && (existingBlogPosting.getImage() == null)) {
+			existingBlogPosting.setImage(Image::new);
+		}
+		else if (image != null) {
 			existingBlogPosting.setImage(
 				() -> new Image() {
 					{
@@ -426,6 +429,23 @@ public class BlogPostingResourceImpl extends BaseBlogPostingResourceImpl {
 			contextUser);
 	}
 
+	private boolean _isCoverImage(BlogsEntry blogsEntry, Image image) {
+		if (image == null) {
+			return false;
+		}
+
+		Long imageId = image.getImageId();
+
+		if ((imageId == null) ||
+			((imageId != 0) &&
+			 (imageId == blogsEntry.getCoverImageFileEntryId()))) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private BlogPosting _toBlogPosting(BlogsEntry blogsEntry) throws Exception {
 		return _blogPostingDTOConverter.toDTO(
 			new DefaultDTOConverterContext(
@@ -462,7 +482,19 @@ public class BlogPostingResourceImpl extends BaseBlogPostingResourceImpl {
 		LocalDateTime localDateTime = LocalDateTimeUtil.toLocalDateTime(
 			blogPosting.getDatePublished(), null,
 			ZoneId.of(contextUser.getTimeZoneId()));
+
 		Image image = blogPosting.getImage();
+		ImageSelector coverImageImageSelector = null;
+
+		if (!_isCoverImage(blogsEntry, image)) {
+			coverImageImageSelector = _getImageSelector(image);
+		}
+
+		String coverImageCaption = _getCaption(image);
+
+		if ((coverImageCaption == null) && (coverImageImageSelector == null)) {
+			coverImageCaption = blogsEntry.getCoverImageCaption();
+		}
 
 		return _toBlogPosting(
 			_blogsEntryService.updateEntry(
@@ -472,8 +504,7 @@ public class BlogPostingResourceImpl extends BaseBlogPostingResourceImpl {
 				blogPosting.getArticleBody(), localDateTime.getMonthValue() - 1,
 				localDateTime.getDayOfMonth(), localDateTime.getYear(),
 				localDateTime.getHour(), localDateTime.getMinute(), true, true,
-				new String[0], _getCaption(image), _getImageSelector(image),
-				null,
+				new String[0], coverImageCaption, coverImageImageSelector, null,
 				_createServiceContext(blogPosting, blogsEntry.getGroupId())));
 	}
 

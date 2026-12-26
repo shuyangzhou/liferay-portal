@@ -8,11 +8,14 @@ package com.liferay.dynamic.data.mapping.internal.change.tracking.spi.reference;
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
+import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecordTable;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecordVersionTable;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceTable;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceVersionTable;
+import com.liferay.dynamic.data.mapping.model.DDMStorageLinkTable;
 import com.liferay.dynamic.data.mapping.service.persistence.DDMFormInstanceRecordVersionPersistence;
+import com.liferay.portal.kernel.model.WorkflowInstanceLinkTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -29,6 +32,20 @@ public class DDMFormInstanceRecordVersionTableReferenceDefinition
 	public void defineChildTableReferences(
 		ChildTableReferenceInfoBuilder<DDMFormInstanceRecordVersionTable>
 			childTableReferenceInfoBuilder) {
+
+		childTableReferenceInfoBuilder.assetEntryReference(
+			DDMFormInstanceRecordVersionTable.INSTANCE.
+				formInstanceRecordVersionId,
+			DDMFormInstanceRecord.class
+		).classNameReference(
+			DDMFormInstanceRecordVersionTable.INSTANCE.
+				formInstanceRecordVersionId,
+			WorkflowInstanceLinkTable.INSTANCE.classPK,
+			DDMFormInstanceRecord.class
+		).singleColumnReference(
+			DDMFormInstanceRecordVersionTable.INSTANCE.storageId,
+			DDMStorageLinkTable.INSTANCE.classPK
+		);
 	}
 
 	@Override

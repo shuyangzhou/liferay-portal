@@ -274,6 +274,12 @@ public class CPDisplayLayoutLocalServiceUtil {
 		return getService().getCPDisplayLayoutByUuidAndGroupId(uuid, groupId);
 	}
 
+	public static List<CPDisplayLayout> getCPDisplayLayouts(
+		Class<?> clazz, long classPK) {
+
+		return getService().getCPDisplayLayouts(clazz, classPK);
+	}
+
 	/**
 	 * Returns a range of all the cp display layouts.
 	 *
@@ -429,4 +435,4 @@ public class CPDisplayLayoutLocalServiceUtil {
 			CPDisplayLayoutLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1740883577
+// LIFERAY-SERVICE-BUILDER-HASH:1932851355

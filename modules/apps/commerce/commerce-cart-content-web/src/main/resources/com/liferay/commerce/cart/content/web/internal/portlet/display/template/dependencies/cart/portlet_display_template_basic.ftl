@@ -9,6 +9,8 @@
 				<th></th>
 			</tr>
 
+			<#assign viewPricePermission = commerceCartContentDisplayContext.hasViewPricePermission() />
+
 			<#list entries as curCommerceOrderItem>
 				<#assign
 					cpDefinition = curCommerceOrderItem.getCPDefinition()
@@ -40,11 +42,19 @@
 						</a>
 					</td>
 					<td>
-						<@commerce_ui["price"]
-							CPDefinitionId=cpDefinition.getCPDefinitionId()
-							CPInstanceId=curCommerceOrderItem.getCPInstanceId()
-							showDiscount=false
-						/>
+						<#if viewPricePermission>
+							<#if commerceCartContentDisplayContext.isUnitPromoPriceActive(curCommerceOrderItem)>
+								<#assign
+									unitPriceCommerceMoney = commerceCartContentDisplayContext.getUnitPromoPriceCommerceMoney(curCommerceOrderItem)
+								/>
+							<#else>
+								<#assign
+									unitPriceCommerceMoney = commerceCartContentDisplayContext.getUnitPriceCommerceMoney(curCommerceOrderItem)
+								/>
+							</#if>
+
+							${htmlUtil.escape(unitPriceCommerceMoney.format(themeDisplay.getLocale()))}
+						</#if>
 					</td>
 					<td>${curCommerceOrderItem.getQuantity()}</td>
 					<td>

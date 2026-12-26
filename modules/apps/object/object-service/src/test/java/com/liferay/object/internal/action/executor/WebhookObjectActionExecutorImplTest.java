@@ -16,6 +16,8 @@ import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.net.HttpURLConnection;
+
 import java.util.Map;
 
 import org.junit.Assert;
@@ -41,11 +43,6 @@ public class WebhookObjectActionExecutorImplTest {
 		WebhookObjectActionExecutorImpl webhookObjectActionExecutorImpl =
 			new WebhookObjectActionExecutorImpl();
 
-		Http http = Mockito.mock(Http.class);
-
-		ReflectionTestUtil.setFieldValue(
-			webhookObjectActionExecutorImpl, "_http", http);
-
 		SecretResolver secretResolver = Mockito.mock(SecretResolver.class);
 
 		long companyId = RandomTestUtil.randomLong();
@@ -67,6 +64,25 @@ public class WebhookObjectActionExecutorImplTest {
 
 		ReflectionTestUtil.setFieldValue(
 			webhookObjectActionExecutorImpl, "_secretResolver", secretResolver);
+
+		Http http = Mockito.mock(Http.class);
+
+		Mockito.when(
+			http.URLtoString(Mockito.any(Http.Options.class))
+		).thenAnswer(
+			invocationOnMock -> {
+				Http.Options options = invocationOnMock.getArgument(0);
+
+				Http.Response response = options.getResponse();
+
+				response.setResponseCode(HttpURLConnection.HTTP_OK);
+
+				return null;
+			}
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			webhookObjectActionExecutorImpl, "_http", http);
 
 		webhookObjectActionExecutorImpl.execute(
 			companyId, objectActionId,

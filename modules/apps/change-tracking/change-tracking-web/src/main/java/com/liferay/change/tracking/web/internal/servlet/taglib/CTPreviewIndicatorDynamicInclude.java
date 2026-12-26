@@ -162,6 +162,19 @@ public class CTPreviewIndicatorDynamicInclude extends BaseDynamicInclude {
 		}
 	}
 
+	private CTCollection _fetchCTCollection(ThemeDisplay themeDisplay) {
+		CTPreferences ctPreferences =
+			_ctPreferencesLocalService.fetchCTPreferences(
+				themeDisplay.getCompanyId(), themeDisplay.getUserId());
+
+		if (ctPreferences == null) {
+			return null;
+		}
+
+		return _ctCollectionLocalService.fetchCTCollection(
+			ctPreferences.getCtCollectionId());
+	}
+
 	private Map<String, Object> _getReactData(
 			HttpServletRequest httpServletRequest, CTCollection ctCollection,
 			ThemeDisplay themeDisplay)
@@ -188,50 +201,49 @@ public class CTPreviewIndicatorDynamicInclude extends BaseDynamicInclude {
 				_language.get(themeDisplay.getLocale(), "viewing-production"));
 		}
 
-		CTPreferences ctPreferences =
-			_ctPreferencesLocalService.fetchCTPreferences(
-				themeDisplay.getCompanyId(), themeDisplay.getUserId());
+		String label = _language.get(
+			themeDisplay.getLocale(), "work-on-production");
+		String symbolLeft = "simple-circle";
+		CTCollection originalCTCollection = _fetchCTCollection(themeDisplay);
 
-		if (ctPreferences != null) {
-			Layout layout = themeDisplay.getLayout();
+		if (originalCTCollection != null) {
+			label = _language.format(
+				themeDisplay.getLocale(), "work-on-x",
+				originalCTCollection.getName(), false);
+			symbolLeft = "radio-button";
+		}
 
-			long originalCTCollectionId =
-				CTCollectionPreviewThreadLocal.getCTCollectionId();
+		Layout layout = themeDisplay.getLayout();
 
-			try {
-				CTCollectionPreviewThreadLocal.setCTCollectionId(-1);
+		long originalCTCollectionId =
+			CTCollectionPreviewThreadLocal.getCTCollectionId();
 
-				String url = _portal.getLayoutFriendlyURL(layout, themeDisplay);
+		try {
+			CTCollectionPreviewThreadLocal.setCTCollectionId(-1);
 
-				long segmentsExperienceId = ParamUtil.getLong(
-					httpServletRequest, "segmentsExperienceId");
+			String url = _portal.getLayoutFriendlyURL(layout, themeDisplay);
 
-				if (segmentsExperienceId > 0) {
-					url = HttpComponentsUtil.addParameter(
-						url, "segmentsExperienceId", segmentsExperienceId);
-				}
+			long segmentsExperienceId = ParamUtil.getLong(
+				httpServletRequest, "segmentsExperienceId");
 
-				CTCollection originalCTCollection =
-					_ctCollectionLocalService.fetchCTCollection(
-						ctPreferences.getCtCollectionId());
-
-				data.put(
-					"returnToPublicationDropdownItem",
-					JSONUtil.put(
-						"href", url
-					).put(
-						"label",
-						_language.format(
-							themeDisplay.getLocale(), "work-on-x",
-							originalCTCollection.getName(), false)
-					).put(
-						"symbolLeft", "radio-button"
-					));
+			if (segmentsExperienceId > 0) {
+				url = HttpComponentsUtil.addParameter(
+					url, "segmentsExperienceId", segmentsExperienceId);
 			}
-			finally {
-				CTCollectionPreviewThreadLocal.setCTCollectionId(
-					originalCTCollectionId);
-			}
+
+			data.put(
+				"returnToPublicationDropdownItem",
+				JSONUtil.put(
+					"href", url
+				).put(
+					"label", label
+				).put(
+					"symbolLeft", symbolLeft
+				));
+		}
+		finally {
+			CTCollectionPreviewThreadLocal.setCTCollectionId(
+				originalCTCollectionId);
 		}
 
 		return data;

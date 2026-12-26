@@ -114,7 +114,7 @@ public class CommerceReportExporterImpl implements CommerceReportExporter {
 				byteArrayOutputStream);
 		}
 		catch (Exception exception) {
-			_log.error(exception);
+			throw new IOException(exception);
 		}
 		finally {
 			if (inputStream != null) {

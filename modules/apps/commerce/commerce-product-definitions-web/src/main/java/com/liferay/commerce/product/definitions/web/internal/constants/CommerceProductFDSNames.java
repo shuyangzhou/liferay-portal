@@ -51,13 +51,6 @@ public class CommerceProductFDSNames {
 	public static final String PRODUCT_OPTIONS =
 		CPPortletKeys.CP_DEFINITIONS + "-productOptions";
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String PRODUCT_PRICING_CLASSES =
-		CPPortletKeys.CP_DEFINITIONS + "-productPricingClasses";
-
 	public static final String PRODUCT_UNITS_OF_MEASURE =
 		CPPortletKeys.CP_DEFINITIONS + "-unitsOfMeasure";
 

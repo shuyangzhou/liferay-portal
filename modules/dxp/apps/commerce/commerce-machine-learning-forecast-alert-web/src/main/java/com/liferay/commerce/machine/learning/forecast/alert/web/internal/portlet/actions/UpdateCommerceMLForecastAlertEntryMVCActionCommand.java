@@ -54,14 +54,13 @@ public class UpdateCommerceMLForecastAlertEntryMVCActionCommand
 					commerceMLForecastAlertEntryId, status);
 			}
 		}
-		catch (Throwable throwable) {
-			if (throwable instanceof PrincipalException) {
-				hideDefaultErrorMessage(actionRequest);
+		catch (PrincipalException principalException) {
+			hideDefaultErrorMessage(actionRequest);
 
-				SessionErrors.add(actionRequest, "principalException");
+			SessionErrors.add(
+				actionRequest, "principalException", principalException);
 
-				sendRedirect(actionRequest, actionResponse);
-			}
+			sendRedirect(actionRequest, actionResponse);
 		}
 	}
 

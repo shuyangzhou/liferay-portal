@@ -5,7 +5,7 @@
 
 package com.liferay.commerce.machine.learning.forecast.alert.internal.dispatch.executor;
 
-import com.liferay.account.model.AccountEntry;
+import com.liferay.account.model.AccountEntryTable;
 import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.commerce.machine.learning.forecast.CommerceAccountCommerceMLForecast;
 import com.liferay.commerce.machine.learning.forecast.CommerceAccountCommerceMLForecastManager;
@@ -15,17 +15,20 @@ import com.liferay.dispatch.executor.BaseDispatchTaskExecutor;
 import com.liferay.dispatch.executor.DispatchTaskExecutor;
 import com.liferay.dispatch.executor.DispatchTaskExecutorOutput;
 import com.liferay.dispatch.model.DispatchTrigger;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.io.IOException;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -77,17 +80,33 @@ public class CommerceMLForecastAlertEntryDispatchTaskExecutor
 					COMMERCE_ML_FORECAST_ALERT_ENTRY_THRESHOLD),
 			_DEFAULT_COMMERCE_ML_FORECAST_ALERT_ENTRY_THRESHOLD);
 
-		long[] accountEntryIds = ListUtil.toLongArray(
-			_accountEntryLocalService.getAccountEntries(
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS),
-			AccountEntry::getAccountEntryId);
-
 		List<CommerceAccountCommerceMLForecast>
-			commerceAccountCommerceMLForecasts =
+			commerceAccountCommerceMLForecasts = new ArrayList<>();
+
+		List<Long> accountEntryIds = _accountEntryLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				AccountEntryTable.INSTANCE.accountEntryId
+			).from(
+				AccountEntryTable.INSTANCE
+			).where(
+				AccountEntryTable.INSTANCE.companyId.eq(
+					dispatchTrigger.getCompanyId()
+				).and(
+					AccountEntryTable.INSTANCE.status.eq(
+						WorkflowConstants.STATUS_APPROVED)
+				)
+			));
+
+		for (int i = 0; i < accountEntryIds.size(); i += _BLOCK_SIZE) {
+			commerceAccountCommerceMLForecasts.addAll(
 				_commerceAccountCommerceMLForecastManager.
 					getMonthlyRevenueCommerceAccountCommerceMLForecasts(
-						dispatchTrigger.getCompanyId(), accountEntryIds,
-						commerceMLForecastAlertEntryCheckDate, 1, 0);
+						dispatchTrigger.getCompanyId(),
+						ArrayUtil.toLongArray(
+							ListUtil.subList(
+								accountEntryIds, i, i + _BLOCK_SIZE)),
+						commerceMLForecastAlertEntryCheckDate, 1, 0));
+		}
 
 		for (CommerceAccountCommerceMLForecast
 				commerceAccountCommerceMLForecast :
@@ -97,7 +116,9 @@ public class CommerceMLForecastAlertEntryDispatchTaskExecutor
 
 			float forecast = commerceAccountCommerceMLForecast.getForecast();
 
-			if ((actual == Float.MIN_VALUE) || (forecast == Float.MIN_VALUE)) {
+			if ((actual == Float.MIN_VALUE) || (forecast == 0) ||
+				(forecast == Float.MIN_VALUE)) {
+
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						String.format(
@@ -138,6 +159,8 @@ public class CommerceMLForecastAlertEntryDispatchTaskExecutor
 	public String getName() {
 		return KEY;
 	}
+
+	private static final int _BLOCK_SIZE = 1000;
 
 	private static final String _DATE_FORMAT = "yyyyMMdd";
 

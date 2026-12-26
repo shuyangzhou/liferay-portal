@@ -31,8 +31,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.PrintWriter;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 import java.util.Locale;
 
@@ -74,16 +74,14 @@ public class DateCommerceOptionTypeImpl implements CommerceOptionType {
 			return true;
 		}
 
-		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
-
 		try {
-			simpleDateFormat.parse(values[0]);
+			LocalDate.parse(values[0]);
 
 			return true;
 		}
-		catch (ParseException parseException) {
+		catch (DateTimeParseException dateTimeParseException) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(parseException);
+				_log.debug(dateTimeParseException);
 			}
 		}
 

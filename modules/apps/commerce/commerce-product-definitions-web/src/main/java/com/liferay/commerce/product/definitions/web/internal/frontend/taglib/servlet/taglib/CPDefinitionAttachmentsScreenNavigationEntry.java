@@ -9,15 +9,12 @@ import com.liferay.commerce.product.configuration.AttachmentsConfiguration;
 import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPAttachmentFileEntriesDisplayContext;
-import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.option.CommerceOptionTypeRegistry;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelService;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
-import com.liferay.document.library.display.context.DLMimeTypeDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -87,10 +84,8 @@ public class CPDefinitionAttachmentsScreenNavigationEntry
 			cpAttachmentFileEntriesDisplayContext =
 				new CPAttachmentFileEntriesDisplayContext(
 					_actionHelper, _attachmentsConfiguration,
-					_commerceOptionTypeRegistry, _cpAttachmentFileEntryService,
-					_cpDefinitionOptionRelService, _cpInstanceHelper,
-					_dlMimeTypeDisplayContext, httpServletRequest,
-					_itemSelector);
+					_commerceOptionTypeRegistry, _cpDefinitionOptionRelService,
+					httpServletRequest, _itemSelector);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -116,19 +111,10 @@ public class CPDefinitionAttachmentsScreenNavigationEntry
 	private CommerceOptionTypeRegistry _commerceOptionTypeRegistry;
 
 	@Reference
-	private CPAttachmentFileEntryService _cpAttachmentFileEntryService;
-
-	@Reference
 	private CPDefinitionOptionRelService _cpDefinitionOptionRelService;
 
 	@Reference
-	private CPInstanceHelper _cpInstanceHelper;
-
-	@Reference
 	private CPTypeRegistry _cpTypeRegistry;
-
-	@Reference
-	private DLMimeTypeDisplayContext _dlMimeTypeDisplayContext;
 
 	@Reference
 	private ItemSelector _itemSelector;

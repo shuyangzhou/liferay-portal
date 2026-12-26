@@ -7,6 +7,7 @@ package com.liferay.segments.asah.connector.internal.scheduler;
 
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -42,6 +43,7 @@ import com.liferay.segments.model.SegmentsEntryRel;
 import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsEntryRelLocalService;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -67,8 +69,16 @@ public class CheckIndividualSegmentsSchedulerJobConfiguration
 	implements SchedulerJobConfiguration {
 
 	@Override
+	public UnsafeConsumer<Long, Exception>
+		getCompanyJobExecutorUnsafeConsumer() {
+
+		return companyId -> _checkIndividualSegmentsAndMemberships(companyId);
+	}
+
+	@Override
 	public UnsafeRunnable<Exception> getJobExecutorUnsafeRunnable() {
-		return this::_checkIndividualSegments;
+		return () -> _companyLocalService.forEachCompanyId(
+			companyId -> _checkIndividualSegmentsAndMemberships(companyId));
 	}
 
 	@Override
@@ -174,27 +184,13 @@ public class CheckIndividualSegmentsSchedulerJobConfiguration
 		_updateSegmentsEntryRels(segmentsEntry, userIds);
 	}
 
-	private void _checkIndividualSegments() throws Exception {
-		_companyLocalService.forEachCompanyId(
-			companyId -> {
-				if (_analyticsSettingsManager.isAnalyticsEnabled(companyId)) {
-					_checkIndividualSegments(companyId);
-					_checkIndividualSegmentsMemberships();
-				}
-			});
-	}
-
 	private void _checkIndividualSegments(long companyId) {
-		Results<IndividualSegment> individualSegmentResults = new Results<>();
+		List<IndividualSegment> individualSegments = null;
 
 		try {
-			individualSegmentResults =
-				_asahFaroBackendClient.getIndividualSegmentResults(
-					companyId, 1, _DELTA,
-					Collections.singletonList(
-						OrderByField.desc("dateModified")));
+			individualSegments = _getAllIndividualSegments(companyId);
 
-			_deleteSegmentsEntries(individualSegmentResults);
+			_deleteSegmentsEntries(companyId, individualSegments);
 		}
 		catch (RuntimeException runtimeException) {
 			_log.error(
@@ -208,65 +204,71 @@ public class CheckIndividualSegmentsSchedulerJobConfiguration
 			return;
 		}
 
-		int totalElements = individualSegmentResults.getTotal();
+		int totalElements = individualSegments.size();
 
 		if (_log.isDebugEnabled()) {
 			_log.debug(totalElements + " active individual segments found");
 		}
-
-		if (totalElements == 0) {
-			return;
-		}
-
-		List<IndividualSegment> individualSegments =
-			individualSegmentResults.getItems();
 
 		individualSegments.forEach(
 			individualSegment -> _addOrUpdateSegmentsEntry(
 				companyId, individualSegment));
 	}
 
-	private void _checkIndividualSegmentsMemberships() throws Exception {
-		List<SegmentsEntry> segmentsEntries =
-			_segmentsEntryLocalService.getSegmentsEntriesBySource(
-				SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
-				new int[] {
-					SegmentsEntryConstants.TYPE_BATCH,
-					SegmentsEntryConstants.TYPE_REAL_TIME
-				},
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	private void _checkIndividualSegmentsAndMemberships(long companyId)
+		throws Exception {
 
-		for (SegmentsEntry segmentsEntry : segmentsEntries) {
+		if (_analyticsSettingsManager.isAnalyticsEnabled(companyId)) {
+			_checkIndividualSegments(companyId);
+			_checkIndividualSegmentsMemberships(companyId);
+		}
+	}
+
+	private void _checkIndividualSegmentsMemberships(long companyId)
+		throws Exception {
+
+		for (SegmentsEntry segmentsEntry : _getSegmentsEntries(companyId)) {
 			_checkIndividualSegmentMemberships(segmentsEntry);
 		}
 	}
 
 	private void _deleteSegmentsEntries(
-			Results<IndividualSegment> individualSegmentResults)
+			long companyId, List<IndividualSegment> individualSegments)
 		throws PortalException {
 
-		List<SegmentsEntry> segmentsEntries =
-			_segmentsEntryLocalService.getSegmentsEntriesBySource(
-				SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
-				new int[] {
-					SegmentsEntryConstants.TYPE_BATCH,
-					SegmentsEntryConstants.TYPE_REAL_TIME
-				},
-				0, _DELTA, null);
+		Set<String> individualSegmentIds = SetUtil.fromList(
+			TransformUtil.transform(
+				individualSegments, IndividualSegment::getId));
 
-		if (individualSegmentResults.getTotal() > 0) {
-			segmentsEntries = ListUtil.filter(
-				segmentsEntries,
-				segmentsEntry -> !ListUtil.exists(
-					individualSegmentResults.getItems(),
-					individualSegment -> StringUtil.equals(
-						individualSegment.getId(),
-						segmentsEntry.getSegmentsEntryKey())));
-		}
+		for (SegmentsEntry segmentsEntry : _getSegmentsEntries(companyId)) {
+			if (individualSegmentIds.contains(
+					segmentsEntry.getSegmentsEntryKey())) {
 
-		for (SegmentsEntry segmentsEntry : segmentsEntries) {
+				continue;
+			}
+
 			_segmentsEntryLocalService.deleteSegmentsEntry(segmentsEntry);
 		}
+	}
+
+	private List<IndividualSegment> _getAllIndividualSegments(long companyId) {
+		List<IndividualSegment> individualSegments = new ArrayList<>();
+		int totalPages = 1;
+
+		for (int curPage = 1; curPage <= totalPages; curPage++) {
+			Results<IndividualSegment> individualSegmentResults =
+				_asahFaroBackendClient.getIndividualSegmentResults(
+					companyId, curPage, _DELTA,
+					Collections.singletonList(
+						OrderByField.desc("dateModified")));
+
+			individualSegments.addAll(individualSegmentResults.getItems());
+
+			totalPages = Math.ceilDiv(
+				individualSegmentResults.getTotal(), _DELTA);
+		}
+
+		return individualSegments;
 	}
 
 	private String _getIndividualPK(
@@ -295,6 +297,16 @@ public class CheckIndividualSegmentsSchedulerJobConfiguration
 		}
 
 		return null;
+	}
+
+	private List<SegmentsEntry> _getSegmentsEntries(long companyId) {
+		return _segmentsEntryLocalService.getSegmentsEntriesBySource(
+			companyId, SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
+			new int[] {
+				SegmentsEntryConstants.TYPE_BATCH,
+				SegmentsEntryConstants.TYPE_REAL_TIME
+			},
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
 
 	private ServiceContext _getServiceContext(long companyId)

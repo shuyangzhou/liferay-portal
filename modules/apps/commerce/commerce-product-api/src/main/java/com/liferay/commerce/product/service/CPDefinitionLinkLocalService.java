@@ -423,4 +423,4 @@ public interface CPDefinitionLinkLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-149309770
+// LIFERAY-SERVICE-BUILDER-HASH:-1027541160

@@ -71,7 +71,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 					groupId, commerceAccountId, commerceChannelId,
 					commerceOrderTypeId, currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -89,7 +89,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 					groupId, commerceAccountId, commerceOrderTypeId,
 					currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -99,13 +99,8 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			}
 
 			if (firstEligibleCommercePriceList == null) {
-				CommercePriceList eligibleCommercePriceList =
-					_getEligibleCommercePriceList(
-						commerceChannelId, commercePriceLists);
-
-				if (eligibleCommercePriceList != null) {
-					firstEligibleCommercePriceList = eligibleCommercePriceList;
-				}
+				firstEligibleCommercePriceList = _getEligibleCommercePriceList(
+					commerceChannelId, commercePriceLists);
 			}
 		}
 
@@ -115,7 +110,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 					groupId, commerceAccountId, commerceChannelId, currencyCode,
 					type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -133,7 +128,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			_commercePriceListLocalService.getCommercePriceListsByAccountId(
 				groupId, commerceAccountId, currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -143,13 +138,8 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			}
 
 			if (firstEligibleCommercePriceList == null) {
-				CommercePriceList eligibleCommercePriceList =
-					_getEligibleCommercePriceList(
-						commerceChannelId, commercePriceLists);
-
-				if (eligibleCommercePriceList != null) {
-					firstEligibleCommercePriceList = eligibleCommercePriceList;
-				}
+				firstEligibleCommercePriceList = _getEligibleCommercePriceList(
+					commerceChannelId, commercePriceLists);
 			}
 		}
 
@@ -162,7 +152,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 					groupId, commerceAccountGroupIds, commerceChannelId,
 					commerceOrderTypeId, currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -182,7 +172,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 					groupId, commerceAccountGroupIds, commerceOrderTypeId,
 					currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -192,13 +182,8 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			}
 
 			if (firstEligibleCommercePriceList == null) {
-				CommercePriceList eligibleCommercePriceList =
-					_getEligibleCommercePriceList(
-						commerceChannelId, commercePriceLists);
-
-				if (eligibleCommercePriceList != null) {
-					firstEligibleCommercePriceList = eligibleCommercePriceList;
-				}
+				firstEligibleCommercePriceList = _getEligibleCommercePriceList(
+					commerceChannelId, commercePriceLists);
 			}
 		}
 
@@ -208,7 +193,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 					groupId, commerceAccountGroupIds, commerceChannelId,
 					currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -227,7 +212,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 				getCommercePriceListsByAccountGroupIds(
 					groupId, commerceAccountGroupIds, currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -237,13 +222,8 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			}
 
 			if (firstEligibleCommercePriceList == null) {
-				CommercePriceList eligibleCommercePriceList =
-					_getEligibleCommercePriceList(
-						commerceChannelId, commercePriceLists);
-
-				if (eligibleCommercePriceList != null) {
-					firstEligibleCommercePriceList = eligibleCommercePriceList;
-				}
+				firstEligibleCommercePriceList = _getEligibleCommercePriceList(
+					commerceChannelId, commercePriceLists);
 			}
 		}
 
@@ -253,7 +233,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 					groupId, commerceChannelId, commerceOrderTypeId,
 					currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -271,7 +251,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			_commercePriceListLocalService.getCommercePriceListsByOrderTypeId(
 				groupId, commerceOrderTypeId, currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -281,13 +261,8 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			}
 
 			if (firstEligibleCommercePriceList == null) {
-				CommercePriceList eligibleCommercePriceList =
-					_getEligibleCommercePriceList(
-						commerceChannelId, commercePriceLists);
-
-				if (eligibleCommercePriceList != null) {
-					firstEligibleCommercePriceList = eligibleCommercePriceList;
-				}
+				firstEligibleCommercePriceList = _getEligibleCommercePriceList(
+					commerceChannelId, commercePriceLists);
 			}
 		}
 
@@ -295,7 +270,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			_commercePriceListLocalService.getCommercePriceListsByChannelId(
 				groupId, commerceChannelId, currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -313,7 +288,7 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			_commercePriceListLocalService.getCommercePriceListsByUnqualified(
 				groupId, currencyCode, type);
 
-		if ((commercePriceLists != null) && !commercePriceLists.isEmpty()) {
+		if (!commercePriceLists.isEmpty()) {
 			CommercePriceList defaultCommercePriceList =
 				_getDefaultCommercePriceList(
 					commerceChannelAccountEntryRel, commercePriceLists);
@@ -323,13 +298,8 @@ public class CommercePriceListHierarchyDiscoveryImpl
 			}
 
 			if (firstEligibleCommercePriceList == null) {
-				CommercePriceList eligibleCommercePriceList =
-					_getEligibleCommercePriceList(
-						commerceChannelId, commercePriceLists);
-
-				if (eligibleCommercePriceList != null) {
-					firstEligibleCommercePriceList = eligibleCommercePriceList;
-				}
+				firstEligibleCommercePriceList = _getEligibleCommercePriceList(
+					commerceChannelId, commercePriceLists);
 			}
 		}
 
@@ -337,23 +307,19 @@ public class CommercePriceListHierarchyDiscoveryImpl
 	}
 
 	private CommercePriceList _getDefaultCommercePriceList(
-			CommerceChannelAccountEntryRel commerceChannelAccountEntryRel,
-			List<CommercePriceList> commercePriceLists)
-		throws PortalException {
+		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel,
+		List<CommercePriceList> commercePriceLists) {
 
 		if (commerceChannelAccountEntryRel == null) {
 			return null;
 		}
 
 		for (CommercePriceList commercePriceList : commercePriceLists) {
-			if (commerceChannelAccountEntryRel.getClassPK() !=
+			if (commerceChannelAccountEntryRel.getClassPK() ==
 					commercePriceList.getCommercePriceListId()) {
 
-				continue;
+				return commercePriceList;
 			}
-
-			return _commercePriceListLocalService.getCommercePriceList(
-				commerceChannelAccountEntryRel.getClassPK());
 		}
 
 		return null;

@@ -227,9 +227,14 @@ public class DDMExpressionDSLExpressionVisitor
 	public Object visitMinusExpression(
 		@NotNull MinusExpressionContext minusExpressionContext) {
 
-		throw new UnsupportedOperationException(
-			"Unsupported method visitMinusExpression with minus expression " +
-				minusExpressionContext.getText());
+		Object object = visitChild(minusExpressionContext, 1);
+
+		if (object instanceof BigDecimal bigDecimal) {
+			return bigDecimal.negate();
+		}
+
+		return DSLFunctionFactoryUtil.multiply(
+			(Expression<Number>)_getExpression(object), -1);
 	}
 
 	@Override

@@ -89,7 +89,12 @@ public class TensorFlowProcessHolder {
 			return future.get();
 		}
 		catch (Exception exception) {
-			_stop();
+			Future<?> processNoticeableFuture =
+				processChannel.getProcessNoticeableFuture();
+
+			if (processNoticeableFuture.isDone()) {
+				_stop();
+			}
 
 			return ReflectionUtil.throwException(exception);
 		}

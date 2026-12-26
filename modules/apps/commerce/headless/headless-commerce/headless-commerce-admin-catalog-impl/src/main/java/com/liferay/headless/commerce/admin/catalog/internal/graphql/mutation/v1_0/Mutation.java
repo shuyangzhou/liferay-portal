@@ -726,7 +726,7 @@ public class Mutation {
 	}
 
 	@GraphQLField(
-		description = "Partially updates the commerce catalog identified by ID. Returns 404 when the ID is not found, and tolerated (debug log). Side effects -- Reindexes the catalog; touches the underlying group."
+		description = "Partially updates the commerce catalog identified by ID. Returns 404 when the ID is not found or the currency lookup fails. Side effects -- Reindexes the catalog; touches the underlying group."
 	)
 	public Response patchCatalog(
 			@GraphQLName("id") Long id, @GraphQLName("catalog") Catalog catalog)
@@ -739,7 +739,7 @@ public class Mutation {
 	}
 
 	@GraphQLField(
-		description = "Partially updates the commerce catalog identified by external reference code. Returns 404 when the external reference code is not found. Side effects -- Reindexes the catalog."
+		description = "Partially updates the commerce catalog identified by external reference code. Returns 404 when the external reference code is not found or the currency lookup fails. Side effects -- Reindexes the catalog."
 	)
 	public Response patchCatalogByExternalReferenceCode(
 			@GraphQLName("externalReferenceCode") String externalReferenceCode,
@@ -755,7 +755,7 @@ public class Mutation {
 	}
 
 	@GraphQLField(
-		description = "Creates a new commerce catalog, or updates the existing catalog when the external reference code already matches one. POST is upsert by external reference code -- creates a new entity when the ERC is unknown, otherwise updates the existing one. Returns tolerated during update path (debug log), and 404 when the currency lookup fails. Side effects -- Provisions a new group, default catalog roles, and indexes the catalog."
+		description = "Creates a new commerce catalog, or updates the existing catalog when the external reference code already matches one. POST is upsert by external reference code -- creates a new entity when the ERC is unknown, otherwise updates the existing one. Returns 404 when the currency lookup fails. Side effects -- Provisions a new group, default catalog roles, and indexes the catalog."
 	)
 	public Catalog createCatalog(@GraphQLName("catalog") Catalog catalog)
 		throws Exception {
@@ -4932,4 +4932,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-246569542
+// LIFERAY-REST-BUILDER-HASH:-930322715

@@ -151,6 +151,15 @@ public class CommerceCartContentDisplayContext {
 		return commerceOrder.getCommerceOrderId();
 	}
 
+	public String getCommerceOrderItemThumbnailSrc(
+			CommerceOrderItem commerceOrderItem)
+		throws Exception {
+
+		return cpInstanceHelper.getCPInstanceThumbnailSrc(
+			CommerceUtil.getCommerceAccountId(commerceContext),
+			commerceOrderItem.getCPInstanceId());
+	}
+
 	public CommerceOrderPrice getCommerceOrderPrice() throws PortalException {
 		return _commerceOrderPriceCalculation.getCommerceOrderPrice(
 			getCommerceOrder(), commerceContext);

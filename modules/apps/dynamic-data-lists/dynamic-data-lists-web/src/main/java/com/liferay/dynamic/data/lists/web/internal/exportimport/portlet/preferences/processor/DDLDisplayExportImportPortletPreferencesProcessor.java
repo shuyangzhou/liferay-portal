@@ -245,13 +245,9 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 		String recordSetId = portletPreferences.getValue("recordSetId", null);
 
 		groupId = MapUtil.getLong(
-			(Map<String, Long>)portletDataContext.getNewPrimaryKeysMap(
-				DDLRecordSet.class + ".groupId"),
-			recordSetId,
-			MapUtil.getLong(
-				(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-					Group.class),
-				groupId, groupId));
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				Group.class),
+			groupId, groupId);
 
 		long scopeGroupId = portletDataContext.getScopeGroupId();
 

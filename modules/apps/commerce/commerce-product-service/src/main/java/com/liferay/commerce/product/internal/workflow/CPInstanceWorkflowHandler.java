@@ -37,6 +37,18 @@ public class CPInstanceWorkflowHandler extends BaseWorkflowHandler<CPInstance> {
 	}
 
 	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
+			classPK);
+
+		if (cpInstance == null) {
+			return super.getTitle(classPK, locale);
+		}
+
+		return cpInstance.getSku();
+	}
+
+	@Override
 	public String getType(Locale locale) {
 		return ResourceActionsUtil.getModelResource(locale, getClassName());
 	}

@@ -43,6 +43,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 
 import java.math.BigDecimal;
 
@@ -138,21 +139,18 @@ public class CommerceReportExporterImplTest {
 
 		Assert.assertFalse(ArrayUtil.isEmpty(bytes));
 
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				_CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL,
-				LoggerTestUtil.OFF)) {
-
-			bytes = _commerceReportExporter.export(
+		Assert.assertThrows(
+			IOException.class,
+			() -> _commerceReportExporter.export(
 				Collections.emptyList(),
 				_addFileEntry(
 					_getJRXML(
 						StringPool.BLANK,
 						"java.util.UUID.randomUUID().toString()", "textField")),
-				new HashMap<>());
-
-			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
-
-			bytes = _commerceReportExporter.export(
+				new HashMap<>()));
+		Assert.assertThrows(
+			IOException.class,
+			() -> _commerceReportExporter.export(
 				Collections.emptyList(),
 				_addFileEntry(
 					_getJRXML(
@@ -161,10 +159,7 @@ public class CommerceReportExporterImplTest {
 							"new net.sf.jasperreports.engine.data.",
 							"JRCsvDataSource(\"", _LOCATION, "\").toString()"),
 						"textField")),
-				new HashMap<>());
-
-			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
-		}
+				new HashMap<>()));
 
 		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
 				new ConfigurationTemporarySwapper(
@@ -198,18 +193,13 @@ public class CommerceReportExporterImplTest {
 
 		Assert.assertFalse(ArrayUtil.isEmpty(bytes));
 
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				_CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL,
-				LoggerTestUtil.OFF)) {
-
-			bytes = _commerceReportExporter.export(
+		Assert.assertThrows(
+			IOException.class,
+			() -> _commerceReportExporter.export(
 				Collections.emptyList(), fileEntry,
 				HashMapBuilder.<String, Object>put(
 					"logoURL", RandomTestUtil.randomString()
-				).build());
-
-			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
-		}
+				).build()));
 	}
 
 	@Test
@@ -220,7 +210,8 @@ public class CommerceReportExporterImplTest {
 					_getJRXML(StringPool.BLANK, "\"a\"", "textField"))));
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				_CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL,
+				"com.liferay.commerce.report.internal.exporter." +
+					"CommerceReportExporterImpl",
 				LoggerTestUtil.OFF)) {
 
 			Assert.assertFalse(
@@ -266,10 +257,6 @@ public class CommerceReportExporterImplTest {
 
 		return jrxml.getBytes();
 	}
-
-	private static final String _CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL =
-		"com.liferay.commerce.report.internal.exporter." +
-			"CommerceReportExporterImpl";
 
 	private static final String _LOCATION =
 		"net/sf/jasperreports/engine/images/white-transparent-pixel.png";

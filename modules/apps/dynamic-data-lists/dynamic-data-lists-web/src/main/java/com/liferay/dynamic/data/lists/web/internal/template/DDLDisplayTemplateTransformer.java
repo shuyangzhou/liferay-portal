@@ -62,14 +62,7 @@ public class DDLDisplayTemplateTransformer {
 			TemplateConstants.TEMPLATE_ID, _ddmTemplateId
 		).put(
 			"viewMode",
-			() -> {
-				if (_renderRequest != null) {
-					return ParamUtil.getString(
-						_renderRequest, "viewMode", Constants.VIEW);
-				}
-
-				return Constants.VIEW;
-			}
+			ParamUtil.getString(_renderRequest, "viewMode", Constants.VIEW)
 		).build();
 
 		DDMTemplate ddmTemplate = DDMTemplateLocalServiceUtil.getTemplate(

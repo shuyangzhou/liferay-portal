@@ -40,13 +40,8 @@ public class UpdateDefaultInputFragmentEntriesMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		JSONObject defaultInputFragmentEntryKeysJSONObject =
-			_defaultInputFragmentEntryConfigurationProvider.
-				getDefaultInputFragmentEntryKeysJSONObject(
-					themeDisplay.getScopeGroupId());
+			_jsonFactory.createJSONObject();
 
 		JSONObject valuesJSONObject = _jsonFactory.createJSONObject(
 			ParamUtil.getString(actionRequest, "values"));
@@ -62,6 +57,9 @@ public class UpdateDefaultInputFragmentEntriesMVCActionCommand
 					"key", jsonObject.getString("key")
 				));
 		}
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
 		_defaultInputFragmentEntryConfigurationProvider.
 			updateDefaultInputFragmentEntryKeysJSONObject(

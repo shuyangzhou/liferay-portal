@@ -121,7 +121,8 @@ public class EditCommerceTermEntryMVCActionCommand
 						expirationDateHour, expirationDateMinute, neverExpire,
 						labelMap, name, priority,
 						ParamUtil.getString(actionRequest, "type"),
-						_getTypeSettings(actionRequest), serviceContext);
+						_getTypeSettings(actionRequest, commerceTermEntryId),
+						serviceContext);
 				}
 				else {
 					_commerceTermEntryService.updateCommerceTermEntry(
@@ -131,7 +132,8 @@ public class EditCommerceTermEntryMVCActionCommand
 						expirationDateDay, expirationDateYear,
 						expirationDateHour, expirationDateMinute, neverExpire,
 						labelMap, name, priority,
-						_getTypeSettings(actionRequest), serviceContext);
+						_getTypeSettings(actionRequest, commerceTermEntryId),
+						serviceContext);
 				}
 			}
 		}
@@ -160,10 +162,23 @@ public class EditCommerceTermEntryMVCActionCommand
 		}
 	}
 
-	private String _getTypeSettings(ActionRequest actionRequest) {
+	private String _getTypeSettings(
+			ActionRequest actionRequest, long commerceTermEntryId)
+		throws Exception {
+
 		UnicodeProperties typeSettingsUnicodeProperties =
 			PropertiesParamUtil.getProperties(
 				actionRequest, "type--settings--");
+
+		if ((commerceTermEntryId > 0) &&
+			typeSettingsUnicodeProperties.isEmpty()) {
+
+			CommerceTermEntry commerceTermEntry =
+				_commerceTermEntryService.getCommerceTermEntry(
+					commerceTermEntryId);
+
+			return commerceTermEntry.getTypeSettings();
+		}
 
 		return typeSettingsUnicodeProperties.toString();
 	}

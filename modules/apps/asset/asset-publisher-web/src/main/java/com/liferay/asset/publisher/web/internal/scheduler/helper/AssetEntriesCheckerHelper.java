@@ -6,7 +6,7 @@
 package com.liferay.asset.publisher.web.internal.scheduler.helper;
 
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.kernel.util.NotifiedAssetEntryThreadLocal;
 import com.liferay.asset.list.asset.entry.provider.AssetListAssetEntryProvider;
@@ -70,7 +70,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.SubscriptionSender;
 import com.liferay.portal.kernel.util.TimeZoneThreadLocal;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.xml.XMLUtil;
 import com.liferay.portlet.asset.service.permission.AssetEntryPermission;
 import com.liferay.portlet.configuration.kernel.util.PortletConfigurationUtil;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
@@ -283,8 +282,7 @@ public class AssetEntriesCheckerHelper {
 			return _getDynamicSelectedAssetEntries(portletPreferences, layout);
 		}
 
-		return _getManuallySelectedAssetEntries(
-			portletPreferences, layout.getGroupId());
+		return _getManuallySelectedAssetEntries(layout, portletPreferences);
 	}
 
 	private List<AssetEntry> _getAssetListEntrySelectedAssetEntries(
@@ -379,7 +377,16 @@ public class AssetEntriesCheckerHelper {
 		assetEntryQuery.setEnd(end);
 		assetEntryQuery.setStart(start);
 
+		Locale originalThemeDisplayLocale =
+			LocaleThreadLocal.getThemeDisplayLocale();
+
 		try {
+			LocaleThreadLocal.setThemeDisplayLocale(
+				_portal.getSiteDefaultLocale(layout.getGroupId()));
+
+			_assetPublisherWebHelper.setDDMStructureFieldAttributes(
+				assetEntryQuery, portletPreferences);
+
 			SearchContext searchContext = SearchContextFactory.getInstance(
 				new long[0], new String[0], null, layout.getCompanyId(),
 				StringPool.BLANK, layout,
@@ -398,6 +405,9 @@ public class AssetEntriesCheckerHelper {
 			}
 
 			return Collections.emptyList();
+		}
+		finally {
+			LocaleThreadLocal.setThemeDisplayLocale(originalThemeDisplayLocale);
 		}
 	}
 
@@ -457,41 +467,22 @@ public class AssetEntriesCheckerHelper {
 	}
 
 	private List<AssetEntry> _getManuallySelectedAssetEntries(
-		PortletPreferences portletPreferences, long groupId) {
+		Layout layout, PortletPreferences portletPreferences) {
 
-		List<AssetEntry> assetEntries = new ArrayList<>();
-
-		String[] assetEntryXmls = portletPreferences.getValues(
-			"assetEntryXml", new String[0]);
-
-		for (String assetEntryXml : assetEntryXmls) {
-			try {
-				Group group = _groupLocalService.fetchGroup(groupId);
-
-				if (group.isStagingGroup()) {
-					groupId = group.getLiveGroupId();
-				}
-
-				String assetEntryUuid = XMLUtil.getElementText(
-					assetEntryXml, "asset-entry-uuid");
-
-				AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
-					groupId, assetEntryUuid);
-
-				if ((assetEntry == null) || !assetEntry.isVisible()) {
-					continue;
-				}
-
-				assetEntries.add(assetEntry);
-			}
-			catch (Exception exception) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
-				}
-			}
+		try {
+			return _assetPublisherHelper.getAssetEntries(
+				null, portletPreferences, null, layout.getCompanyId(),
+				_assetPublisherHelper.getGroupIds(
+					portletPreferences, layout.getGroupId(), layout),
+				false, false, false, AssetRendererFactory.TYPE_LATEST_APPROVED);
 		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
 
-		return assetEntries;
+			return Collections.emptyList();
+		}
 	}
 
 	private Map<Locale, String> _getPortletTitleMap(
@@ -666,9 +657,6 @@ public class AssetEntriesCheckerHelper {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		AssetEntriesCheckerHelper.class);
-
-	@Reference
-	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
 	private AssetHelper _assetHelper;

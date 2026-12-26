@@ -31,13 +31,13 @@ String videoPosterURL = (String)request.getAttribute(DLVideoWebKeys.VIDEO_POSTER
 	for (String previewFileURL : previewFileURLs) {
 		String type = null;
 
-		if (Validator.isNotNull(previewFileURL)) {
-			if (previewFileURL.endsWith("mp4")) {
-				type = "video/mp4";
-			}
-			else if (previewFileURL.endsWith("ogv")) {
-				type = "video/ogv";
-			}
+		String container = HttpComponentsUtil.getParameter(previewFileURL, "type", false);
+
+		if (container.equals("mp4")) {
+			type = "video/mp4";
+		}
+		else if (container.equals("ogv")) {
+			type = "video/ogg";
 		}
 	%>
 

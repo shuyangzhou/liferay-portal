@@ -368,15 +368,13 @@ public class CPDefinitionOptionRelLocalServiceImpl
 
 		// Commerce product definition option value rels
 
-		CPDefinitionOptionValueRelLocalService
-			cpDefinitionOptionValueRelLocalService =
-				_cpDefinitionOptionValueRelLocalServiceSnapshot.get();
-
 		List<CPDefinitionOptionValueRel> cpDefinitionOptionValueRels =
-			cpDefinitionOptionValueRelLocalService.
-				getCPDefinitionOptionValueRels(
-					cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+			_cpDefinitionOptionValueRelPersistence.
+				findByCPDefinitionOptionRelId(
+					cpDefinitionOptionRel.getCPDefinitionOptionRelId());
+		Indexer<CPDefinitionOptionValueRel> indexer =
+			IndexerRegistryUtil.nullSafeGetIndexer(
+				CPDefinitionOptionValueRel.class);
 
 		for (CPDefinitionOptionValueRel cpDefinitionOptionValueRel :
 				cpDefinitionOptionValueRels) {
@@ -386,6 +384,8 @@ public class CPDefinitionOptionRelLocalServiceImpl
 
 			_expandoRowLocalService.deleteRows(
 				cpDefinitionOptionValueRel.getCPDefinitionOptionValueRelId());
+
+			indexer.delete(cpDefinitionOptionValueRel);
 		}
 
 		// Commerce product definition option rel

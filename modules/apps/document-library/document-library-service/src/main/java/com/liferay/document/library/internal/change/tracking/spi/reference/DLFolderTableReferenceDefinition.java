@@ -12,6 +12,7 @@ import com.liferay.document.library.kernel.model.DLFileEntryTypeTable;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderTable;
 import com.liferay.document.library.kernel.service.persistence.DLFolderPersistence;
+import com.liferay.portal.kernel.model.WorkflowDefinitionLinkTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -31,6 +32,9 @@ public class DLFolderTableReferenceDefinition
 
 		childTableReferenceInfoBuilder.assetEntryReference(
 			DLFolderTable.INSTANCE.folderId, DLFolder.class
+		).classNameReference(
+			DLFolderTable.INSTANCE.folderId,
+			WorkflowDefinitionLinkTable.INSTANCE.classPK, DLFolder.class
 		).resourcePermissionReference(
 			DLFolderTable.INSTANCE.folderId, DLFolder.class
 		);

@@ -86,6 +86,8 @@ import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.portal.vulcan.util.SearchUtil;
 
+import jakarta.validation.ValidationException;
+
 import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.math.BigDecimal;
@@ -481,9 +483,7 @@ public class PriceListResourceImpl
 	private double _getPriceModifierPriority(
 		PriceList priceList, PriceModifier priceModifier) {
 
-		if (LazyReferencingThreadLocal.isEnabled() &&
-			(priceModifier.getPriority() != null)) {
-
+		if (priceModifier.getPriority() != null) {
 			return priceModifier.getPriority();
 		}
 
@@ -648,6 +648,10 @@ public class PriceListResourceImpl
 
 		if (priceEntries != null) {
 			for (PriceEntry priceEntry : priceEntries) {
+				if (priceEntry.getPrice() == null) {
+					throw new ValidationException("\"price\" must not be null");
+				}
+
 				DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
 					priceEntry.getDisplayDate(), serviceContext.getTimeZone());
 				DateConfig expirationDateConfig =

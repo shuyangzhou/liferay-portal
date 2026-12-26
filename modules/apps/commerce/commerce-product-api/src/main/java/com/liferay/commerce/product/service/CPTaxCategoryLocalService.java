@@ -366,4 +366,4 @@ public interface CPTaxCategoryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:134693586
+// LIFERAY-SERVICE-BUILDER-HASH:-1901659335

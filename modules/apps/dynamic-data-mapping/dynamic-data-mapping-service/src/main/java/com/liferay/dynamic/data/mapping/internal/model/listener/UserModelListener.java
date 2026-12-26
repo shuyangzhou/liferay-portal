@@ -5,20 +5,15 @@
 
 package com.liferay.dynamic.data.mapping.internal.model.listener;
 
-import com.liferay.document.library.kernel.model.DLFolderConstants;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.dynamic.data.mapping.constants.DDMFormConstants;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
-import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.RepositoryLocalService;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -31,43 +26,63 @@ public class UserModelListener extends BaseModelListener<User> {
 
 	@Override
 	public void onAfterRemove(User user) {
+		_renameDLFolders(
+			user.getCompanyId(), user.getScreenName(),
+			user.getScreenName() + StringPool.SPACE + user.getUserId());
+	}
+
+	@Override
+	public void onAfterUpdate(User originalUser, User user) {
+		String originalScreenName = originalUser.getScreenName();
+
+		if (!originalScreenName.equals(user.getScreenName())) {
+			_renameDLFolders(
+				user.getCompanyId(), originalScreenName, user.getScreenName());
+		}
+	}
+
+	private void _renameDLFolders(
+		long companyId, String originalName, String name) {
+
 		for (Repository repository :
 				_repositoryLocalService.getRepositories(
 					DDMFormConstants.SERVICE_NAME)) {
 
-			try {
-				Folder parentFolder = _portletFileRepository.getPortletFolder(
-					repository.getRepositoryId(),
-					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-					DDMFormConstants.DDM_FORM_UPLOADED_FILES_FOLDER_NAME);
-
-				Folder folder = _dlAppLocalService.getFolder(
-					repository.getRepositoryId(), parentFolder.getFolderId(),
-					user.getScreenName());
-
-				_dlAppLocalService.updateFolder(
-					folder.getFolderId(), folder.getParentFolderId(),
-					folder.getName() + StringPool.SPACE +
-						String.valueOf(user.getUserId()),
-					folder.getDescription(),
-					ServiceContextThreadLocal.getServiceContext());
+			if (repository.getCompanyId() != companyId) {
+				continue;
 			}
-			catch (Exception exception) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
-				}
+
+			DLFolder parentDLFolder = _dlFolderLocalService.fetchFolder(
+				repository.getGroupId(), repository.getDlFolderId(),
+				DDMFormConstants.DDM_FORM_UPLOADED_FILES_FOLDER_NAME);
+
+			if (parentDLFolder == null) {
+				continue;
 			}
+
+			DLFolder dlFolder = _dlFolderLocalService.fetchFolder(
+				repository.getGroupId(), parentDLFolder.getFolderId(),
+				originalName);
+
+			if (dlFolder == null) {
+				continue;
+			}
+
+			DLFolder existingDLFolder = _dlFolderLocalService.fetchFolder(
+				repository.getGroupId(), parentDLFolder.getFolderId(), name);
+
+			if (existingDLFolder != null) {
+				continue;
+			}
+
+			dlFolder.setName(name);
+
+			_dlFolderLocalService.updateDLFolder(dlFolder);
 		}
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		UserModelListener.class);
-
 	@Reference
-	private DLAppLocalService _dlAppLocalService;
-
-	@Reference
-	private PortletFileRepository _portletFileRepository;
+	private DLFolderLocalService _dlFolderLocalService;
 
 	@Reference
 	private RepositoryLocalService _repositoryLocalService;

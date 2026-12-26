@@ -122,10 +122,6 @@ public class FileShortcutStagedModelDataHandler
 		FileEntry fileEntry = _dlAppLocalService.getFileEntry(
 			fileShortcut.getToFileEntryId());
 
-		if (fileEntry.hasLock() || fileEntry.isCheckedOut()) {
-			return;
-		}
-
 		if (fileShortcut.getFolderId() !=
 				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
 

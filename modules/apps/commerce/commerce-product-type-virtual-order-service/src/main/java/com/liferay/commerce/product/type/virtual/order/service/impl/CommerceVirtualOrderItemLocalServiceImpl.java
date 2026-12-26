@@ -380,31 +380,35 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 			commerceVirtualOrderItemPersistence.fetchByPrimaryKey(
 				commerceVirtualOrderItemId);
 
-		CommerceOrderItem commerceOrderItem =
-			_commerceOrderItemLocalService.getCommerceOrderItem(
-				commerceVirtualOrderItem.getCommerceOrderItemId());
-
-		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
-
 		commerceVirtualOrderItem.setActivationStatus(activationStatus);
 
-		if (duration > commerceVirtualOrderItem.getDuration()) {
-			duration = duration - commerceVirtualOrderItem.getDuration();
-		}
-		else {
-			duration = 0;
-		}
+		long originalDuration = commerceVirtualOrderItem.getDuration();
 
 		commerceVirtualOrderItem.setDuration(duration);
 		commerceVirtualOrderItem.setMaxUsages(maxUsages);
 		commerceVirtualOrderItem.setActive(active);
 
-		if (Objects.equals(
-				commerceVirtualOrderItem.getActivationStatus(),
-				commerceOrder.getOrderStatus())) {
+		CommerceOrderItem commerceOrderItem =
+			_commerceOrderItemLocalService.getCommerceOrderItem(
+				commerceVirtualOrderItem.getCommerceOrderItemId());
 
-			commerceVirtualOrderItem = _setDurationDates(
-				commerceVirtualOrderItem);
+		Date startDate = commerceVirtualOrderItem.getStartDate();
+
+		if ((startDate == null) || commerceOrderItem.isSubscription()) {
+			CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
+
+			if (Objects.equals(
+					commerceVirtualOrderItem.getActivationStatus(),
+					commerceOrder.getOrderStatus())) {
+
+				commerceVirtualOrderItem = _setDurationDates(
+					commerceVirtualOrderItem);
+			}
+		}
+		else if (duration != originalDuration) {
+			commerceVirtualOrderItem.setEndDate(
+				(duration > 0) ? new Date(startDate.getTime() + duration) :
+					null);
 		}
 
 		return commerceVirtualOrderItemPersistence.update(

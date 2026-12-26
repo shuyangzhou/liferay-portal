@@ -424,7 +424,7 @@ public class Mutation {
 	}
 
 	@GraphQLField(
-		description = "Upserts a shipment item on the shipment addressed by external reference code. The parent shipment is resolved by ERC and, when missing, by the body's shipmentId; the item is then created or updated through the service keyed by the body's externalReferenceCode. Domain validation (inactive warehouse, insufficient stock) maps to 422."
+		description = "Upserts a shipment item on the shipment addressed by external reference code. The parent shipment is resolved by ERC; the item is then created or updated through the service keyed by the body's externalReferenceCode. Raises a not-found error (404) when the parent ERC is unknown and an invalid input error (400) when an item of another shipment already has the body's externalReferenceCode; domain validation (inactive warehouse, insufficient stock) maps to 422."
 	)
 	public ShipmentItem updateShipmentByExternalReferenceCodeItem(
 			@GraphQLName("externalReferenceCode") String externalReferenceCode,
@@ -592,4 +592,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:653625647
+// LIFERAY-REST-BUILDER-HASH:1773427400

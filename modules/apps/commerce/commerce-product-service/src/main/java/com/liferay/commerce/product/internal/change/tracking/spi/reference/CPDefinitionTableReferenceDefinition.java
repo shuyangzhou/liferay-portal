@@ -13,6 +13,7 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionLocalizationTable;
 import com.liferay.commerce.product.model.CPDefinitionTable;
 import com.liferay.commerce.product.model.CPInstanceTable;
+import com.liferay.commerce.product.model.CPTaxCategoryTable;
 import com.liferay.commerce.product.model.CProductTable;
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
@@ -53,6 +54,9 @@ public class CPDefinitionTableReferenceDefinition
 
 		parentTableReferenceInfoBuilder.groupedModel(
 			CPDefinitionTable.INSTANCE
+		).singleColumnReference(
+			CPDefinitionTable.INSTANCE.CPTaxCategoryId,
+			CPTaxCategoryTable.INSTANCE.CPTaxCategoryId
 		).singleColumnReference(
 			CPDefinitionTable.INSTANCE.CProductId,
 			CProductTable.INSTANCE.CProductId

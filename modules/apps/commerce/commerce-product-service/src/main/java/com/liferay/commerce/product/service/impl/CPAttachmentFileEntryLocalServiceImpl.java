@@ -387,8 +387,11 @@ public class CPAttachmentFileEntryLocalServiceImpl
 		long cpDefinitionClassNameId = _classNameLocalService.getClassNameId(
 			CPDefinition.class);
 
+		FileEntry fileEntry = _fetchFileEntry(cpAttachmentFileEntry);
+
 		if ((cpAttachmentFileEntry.getClassNameId() ==
 				cpDefinitionClassNameId) &&
+			(cpAttachmentFileEntry.isCDNEnabled() || (fileEntry != null)) &&
 			CPDefinitionLocalServiceCircularDependencyUtil.isVersionable(
 				cpAttachmentFileEntry.getClassPK())) {
 
@@ -413,8 +416,6 @@ public class CPAttachmentFileEntryLocalServiceImpl
 		}
 
 		cpAttachmentFileEntryPersistence.remove(cpAttachmentFileEntry);
-
-		FileEntry fileEntry = cpAttachmentFileEntry.fetchFileEntry();
 
 		if ((fileEntry != null) &&
 			(fileEntry.getGroupId() == cpAttachmentFileEntry.getGroupId())) {
@@ -684,7 +685,9 @@ public class CPAttachmentFileEntryLocalServiceImpl
 			long groupId, long classNameId, long classPK)
 		throws PortalException {
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar();
+		User user = _userLocalService.getUser(userId);
+
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return _emptyModelManager.getOrAddEmptyModel(
 			CPAttachmentFileEntry.class, companyId,
@@ -970,6 +973,22 @@ public class CPAttachmentFileEntryLocalServiceImpl
 					WorkflowConstants.STATUS_EXPIRED, serviceContext,
 					new HashMap<String, Serializable>());
 			}
+		}
+	}
+
+	private FileEntry _fetchFileEntry(
+			CPAttachmentFileEntry cpAttachmentFileEntry)
+		throws PortalException {
+
+		try {
+			return cpAttachmentFileEntry.fetchFileEntry();
+		}
+		catch (NoSuchFileEntryException noSuchFileEntryException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchFileEntryException);
+			}
+
+			return null;
 		}
 	}
 

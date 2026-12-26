@@ -192,6 +192,10 @@ public class CPMeasurementUnitLocalServiceImpl
 			cpMeasurementUnit.getCompanyId(), cpMeasurementUnit.getKey(),
 			primary, cpMeasurementUnit.getType());
 
+		if (primary) {
+			cpMeasurementUnit.setRate(1);
+		}
+
 		cpMeasurementUnit.setPrimary(primary);
 
 		return cpMeasurementUnitPersistence.update(cpMeasurementUnit);

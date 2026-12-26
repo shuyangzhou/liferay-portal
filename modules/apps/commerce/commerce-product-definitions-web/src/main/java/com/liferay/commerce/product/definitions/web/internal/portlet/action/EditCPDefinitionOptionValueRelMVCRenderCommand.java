@@ -9,7 +9,6 @@ import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPDefinitionOptionValueRelDisplayContext;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -42,8 +41,7 @@ public class EditCPDefinitionOptionValueRelMVCRenderCommand
 		CPDefinitionOptionValueRelDisplayContext
 			cpDefinitionOptionValueRelDisplayContext =
 				new CPDefinitionOptionValueRelDisplayContext(
-					_actionHelper, _commerceCatalogLocalService,
-					_commerceCurrencyLocalService,
+					_actionHelper, _commerceCurrencyLocalService,
 					_portal.getHttpServletRequest(renderRequest), _portal);
 
 		renderRequest.setAttribute(
@@ -55,9 +53,6 @@ public class EditCPDefinitionOptionValueRelMVCRenderCommand
 
 	@Reference
 	private ActionHelper _actionHelper;
-
-	@Reference
-	private CommerceCatalogLocalService _commerceCatalogLocalService;
 
 	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;

@@ -50,6 +50,15 @@ public class DiscountCategoryUtil {
 			}
 		}
 
+		CommerceDiscountRel commerceDiscountRel =
+			commerceDiscountRelService.fetchCommerceDiscountRel(
+				commerceDiscount.getCommerceDiscountId(),
+				AssetCategory.class.getName(), assetCategory.getCategoryId());
+
+		if (commerceDiscountRel != null) {
+			return commerceDiscountRel;
+		}
+
 		return commerceDiscountRelService.addCommerceDiscountRel(
 			commerceDiscount.getCommerceDiscountId(),
 			AssetCategory.class.getName(), assetCategory.getCategoryId(), null,

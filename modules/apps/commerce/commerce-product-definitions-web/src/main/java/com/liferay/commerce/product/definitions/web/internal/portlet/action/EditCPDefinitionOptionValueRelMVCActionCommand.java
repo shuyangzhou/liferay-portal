@@ -11,6 +11,8 @@ import com.liferay.commerce.product.exception.CPDefinitionOptionValueRelCPInstan
 import com.liferay.commerce.product.exception.CPDefinitionOptionValueRelKeyException;
 import com.liferay.commerce.product.exception.CPDefinitionOptionValueRelPriceException;
 import com.liferay.commerce.product.exception.CPDefinitionOptionValueRelQuantityException;
+import com.liferay.commerce.product.exception.DuplicateCPDefinitionOptionValueRelKeyException;
+import com.liferay.commerce.product.exception.NoSuchCPDefinitionOptionValueRelException;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelService;
@@ -20,10 +22,9 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -85,7 +86,9 @@ public class EditCPDefinitionOptionValueRelMVCActionCommand
 				exception instanceof CPDefinitionOptionValueRelKeyException ||
 				exception instanceof CPDefinitionOptionValueRelPriceException ||
 				exception instanceof
-					CPDefinitionOptionValueRelQuantityException) {
+					CPDefinitionOptionValueRelQuantityException ||
+				exception instanceof
+					DuplicateCPDefinitionOptionValueRelKeyException) {
 
 				hideDefaultErrorMessage(actionRequest);
 
@@ -95,8 +98,16 @@ public class EditCPDefinitionOptionValueRelMVCActionCommand
 					"mvcRenderCommandName",
 					"/cp_definitions/edit_cp_definition_option_value_rel");
 			}
+			else if (exception instanceof
+						NoSuchCPDefinitionOptionValueRelException ||
+					 exception instanceof PrincipalException) {
+
+				SessionErrors.add(actionRequest, exception.getClass());
+
+				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+			}
 			else {
-				_log.error(exception);
+				throw exception;
 			}
 		}
 	}
@@ -245,9 +256,6 @@ public class EditCPDefinitionOptionValueRelMVCActionCommand
 			updateCPDefinitionOptionValueRelPreselected(
 				cpDefinitionOptionValueRelId, true);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCPDefinitionOptionValueRelMVCActionCommand.class);
 
 	@Reference
 	private CommerceOrderItemQuantityFormatter

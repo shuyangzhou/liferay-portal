@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.BaseWorkflowHandler;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandler;
@@ -36,6 +37,21 @@ public class CPAttachmentFileEntryWorkflowHandler
 	@Override
 	public String getClassName() {
 		return CPAttachmentFileEntry.class.getName();
+	}
+
+	@Override
+	public String getTitle(long classPK, Locale locale) {
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			_cpAttachmentFileEntryLocalService.fetchCPAttachmentFileEntry(
+				classPK);
+
+		if ((cpAttachmentFileEntry == null) ||
+			Validator.isNull(cpAttachmentFileEntry.getTitle(locale))) {
+
+			return super.getTitle(classPK, locale);
+		}
+
+		return cpAttachmentFileEntry.getTitle(locale);
 	}
 
 	@Override

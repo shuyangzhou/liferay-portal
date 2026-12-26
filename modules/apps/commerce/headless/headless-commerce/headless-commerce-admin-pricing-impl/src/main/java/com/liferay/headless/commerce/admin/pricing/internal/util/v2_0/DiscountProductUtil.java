@@ -91,7 +91,7 @@ public class DiscountProductUtil {
 
 		long productId = GetterUtil.getLong(discountProduct.getProductId());
 
-		if (productId > 0) {
+		if ((productId > 0) && !LazyReferencingThreadLocal.isEnabled()) {
 			cProduct = cProductLocalService.fetchCProduct(productId);
 
 			if ((cProduct != null) &&

@@ -15,9 +15,7 @@ import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLAppServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileShortcutLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
-import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
@@ -110,17 +108,19 @@ public class FileShortcutStagedModelDataHandlerTest
 		FileShortcut fileShortcut = (FileShortcut)addStagedModel(
 			stagingGroup, dependentStagedModelsMap);
 
-		initExport();
+		exportImportStagedModel(fileShortcut);
 
-		StagedModelDataHandlerUtil.exportStagedModel(
-			portletDataContext, fileShortcut);
+		DLFileShortcut importedDLFileShortcut =
+			DLFileShortcutLocalServiceUtil.getDLFileShortcutByUuidAndGroupId(
+				fileShortcut.getUuid(), liveGroup.getGroupId());
 
-		try (SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
-			FileShortcut exportedFileShortcut =
-				(FileShortcut)readExportedStagedModel(fileShortcut);
+		FileEntry importedFileEntry =
+			DLAppLocalServiceUtil.getFileEntryByUuidAndGroupId(
+				fileEntry.getUuid(), liveGroup.getGroupId());
 
-			Assert.assertNull(exportedFileShortcut);
-		}
+		Assert.assertEquals(
+			importedFileEntry.getFileEntryId(),
+			importedDLFileShortcut.getToFileEntryId());
 	}
 
 	@Test

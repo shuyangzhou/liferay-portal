@@ -10,12 +10,14 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.social.kernel.model.BaseSocialActivityInterpreter;
 import com.liferay.social.kernel.model.SocialActivity;
 import com.liferay.social.kernel.model.SocialActivityInterpreter;
 import com.liferay.social.kernel.model.SocialRelationConstants;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Hai Yu
@@ -36,9 +38,16 @@ public class ContactsCenterActivityInterpreter
 
 	@Override
 	protected String getLink(
-		SocialActivity activity, ServiceContext serviceContext) {
+			SocialActivity activity, ServiceContext serviceContext)
+		throws Exception {
 
-		return getUserName(activity.getReceiverUserId(), serviceContext);
+		User user = _userLocalService.fetchUser(activity.getReceiverUserId());
+
+		if (user == null) {
+			return StringPool.BLANK;
+		}
+
+		return user.getDisplayURL(serviceContext.getThemeDisplay());
 	}
 
 	@Override
@@ -78,5 +87,8 @@ public class ContactsCenterActivityInterpreter
 	}
 
 	private static final String[] _CLASS_NAMES = {User.class.getName()};
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }

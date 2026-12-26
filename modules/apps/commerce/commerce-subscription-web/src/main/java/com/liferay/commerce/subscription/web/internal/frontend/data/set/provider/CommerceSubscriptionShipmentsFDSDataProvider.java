@@ -6,6 +6,7 @@
 package com.liferay.commerce.subscription.web.internal.frontend.data.set.provider;
 
 import com.liferay.commerce.constants.CommerceShipmentConstants;
+import com.liferay.commerce.frontend.model.LabelField;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -18,7 +19,6 @@ import com.liferay.commerce.service.CommerceShipmentItemService;
 import com.liferay.commerce.service.CommerceShipmentService;
 import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
 import com.liferay.commerce.subscription.web.internal.constants.CommerceSubscriptionFDSNames;
-import com.liferay.commerce.subscription.web.internal.model.Label;
 import com.liferay.commerce.subscription.web.internal.model.Link;
 import com.liferay.commerce.subscription.web.internal.model.Shipment;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
@@ -28,12 +28,14 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -44,7 +46,6 @@ import java.text.DateFormat;
 import java.text.Format;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -87,7 +88,9 @@ public class CommerceSubscriptionShipmentsFDSDataProvider
 					commerceSubscriptionEntry.getCommerceOrderItemId());
 
 		return TransformUtil.transform(
-			commerceShipmentItems,
+			ListUtil.subList(
+				commerceShipmentItems, fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition()),
 			commerceShipmentItem -> {
 				CommerceShipment commerceShipment =
 					_commerceShipmentService.getCommerceShipment(
@@ -109,7 +112,13 @@ public class CommerceSubscriptionShipmentsFDSDataProvider
 						_getEditShipmentURL(
 							commerceShipment.getCommerceShipmentId(),
 							httpServletRequest)),
-					_getShipmentStatus(commerceShipment),
+					new LabelField(
+						CommerceShipmentConstants.getShipmentLabelStyle(
+							commerceShipment.getStatus()),
+						_language.get(
+							httpServletRequest,
+							CommerceShipmentConstants.getShipmentStatusLabel(
+								commerceShipment.getStatus()))),
 					new Link(
 						String.valueOf(commerceOrderItem.getCommerceOrderId()),
 						_getEditCommerceOrderURL(
@@ -173,49 +182,6 @@ public class CommerceSubscriptionShipmentsFDSDataProvider
 		).buildString();
 	}
 
-	private Label _getShipmentStatus(CommerceShipment commerceShipment) {
-		if (Objects.equals(
-				commerceShipment.getStatus(),
-				CommerceShipmentConstants.SHIPMENT_STATUS_SHIPPED)) {
-
-			return new Label(
-				CommerceShipmentConstants.getShipmentStatusLabel(
-					CommerceShipmentConstants.SHIPMENT_STATUS_SHIPPED),
-				Label.SUCCESS);
-		}
-		else if (Objects.equals(
-					commerceShipment.getStatus(),
-					CommerceShipmentConstants.SHIPMENT_STATUS_DELIVERED)) {
-
-			return new Label(
-				CommerceShipmentConstants.getShipmentStatusLabel(
-					CommerceShipmentConstants.SHIPMENT_STATUS_DELIVERED),
-				Label.INFO);
-		}
-		else if (Objects.equals(
-					commerceShipment.getStatus(),
-					CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING)) {
-
-			return new Label(
-				CommerceShipmentConstants.getShipmentStatusLabel(
-					CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING),
-				Label.INFO);
-		}
-		else if (Objects.equals(
-					commerceShipment.getStatus(),
-					CommerceShipmentConstants.
-						SHIPMENT_STATUS_READY_TO_BE_SHIPPED)) {
-
-			return new Label(
-				CommerceShipmentConstants.getShipmentStatusLabel(
-					CommerceShipmentConstants.
-						SHIPMENT_STATUS_READY_TO_BE_SHIPPED),
-				Label.INFO);
-		}
-
-		return null;
-	}
-
 	@Reference
 	private CommerceAddressService _commerceAddressService;
 
@@ -231,6 +197,9 @@ public class CommerceSubscriptionShipmentsFDSDataProvider
 	@Reference
 	private CommerceSubscriptionEntryLocalService
 		_commerceSubscriptionEntryLocalService;
+
+	@Reference
+	private Language _language;
 
 	@Reference
 	private Portal _portal;

@@ -70,7 +70,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.json.JSONArrayImpl;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
@@ -338,8 +337,7 @@ public class DDMFormAdminDisplayContext {
 			_filterDDMFormFieldTypes(
 				_ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypes());
 
-		JSONArray jsonArray = filterJSONArray(
-			_toJSONArray(availableDDMFormFieldTypes));
+		JSONArray jsonArray = _toJSONArray(availableDDMFormFieldTypes);
 
 		HttpServletRequest httpServletRequest =
 			ddmFormAdminRequestHelper.getRequest();
@@ -831,7 +829,10 @@ public class DDMFormAdminDisplayContext {
 
 			DDMForm ddmForm = ddmFormInstance.getDDMForm();
 
-			for (DDMFormField ddmFormField : ddmForm.getDDMFormFields()) {
+			Map<String, DDMFormField> ddmFormFieldsMap =
+				ddmForm.getDDMFormFieldsMap(true);
+
+			for (DDMFormField ddmFormField : ddmFormFieldsMap.values()) {
 				DDMFormFieldType ddmFormFieldType =
 					_ddmFormFieldTypeServicesRegistry.getDDMFormFieldType(
 						ddmFormField.getType());
@@ -1349,25 +1350,6 @@ public class DDMFormAdminDisplayContext {
 		return ddmForm;
 	}
 
-	protected JSONArray filterJSONArray(JSONArray jsonArray) {
-		JSONArray newJSONArray = new JSONArrayImpl();
-
-		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-			List<String> scopes = Arrays.asList(
-				StringUtil.split(jsonObject.getString("scope")));
-
-			if (!scopes.contains("forms")) {
-				continue;
-			}
-
-			newJSONArray.put(jsonObject);
-		}
-
-		return newJSONArray;
-	}
-
 	protected DDMForm getDDMForm() throws PortalException {
 		DDMStructure structure = getDDMStructure();
 
@@ -1544,8 +1526,21 @@ public class DDMFormAdminDisplayContext {
 
 		return ListUtil.filter(
 			ddmFormFieldTypes,
-			ddmFormFieldType -> !outOfScopeDDMFormFieldTypes.contains(
-				ddmFormFieldType.getName()));
+			ddmFormFieldType -> {
+				if (outOfScopeDDMFormFieldTypes.contains(
+						ddmFormFieldType.getName())) {
+
+					return false;
+				}
+
+				String scope = MapUtil.getString(
+					_ddmFormFieldTypeServicesRegistry.
+						getDDMFormFieldTypeProperties(
+							ddmFormFieldType.getName()),
+					"ddm.form.field.type.scope", "forms");
+
+				return ArrayUtil.contains(StringUtil.split(scope), "forms");
+			});
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception> _getAddFormDropdownItem() {

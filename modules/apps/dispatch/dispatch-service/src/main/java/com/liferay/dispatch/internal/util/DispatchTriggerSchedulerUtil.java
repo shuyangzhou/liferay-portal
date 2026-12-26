@@ -21,6 +21,10 @@ import com.liferay.portal.kernel.scheduler.StorageType;
 import com.liferay.portal.kernel.scheduler.Trigger;
 import com.liferay.portal.kernel.scheduler.TriggerFactory;
 import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.Time;
 
 import java.util.Date;
 import java.util.TimeZone;
@@ -133,20 +137,33 @@ public class DispatchTriggerSchedulerUtil {
 
 			schedulerEngineHelper.delete(jobName, groupName, storageType);
 
+			long endTime =
+				System.currentTimeMillis() +
+					(_CALL_MASTER_TIMEOUT * Time.SECOND);
+
 			SchedulerResponse scheduledJob =
 				schedulerEngineHelper.getScheduledJob(
 					jobName, groupName, storageType);
 
 			while (scheduledJob != null) {
+				if (System.currentTimeMillis() > endTime) {
+					throw new SchedulerException(
+						StringBundler.concat(
+							"Job ", jobName, " still exists after ",
+							_CALL_MASTER_TIMEOUT, " seconds"));
+				}
+
+				Thread.sleep(100);
+
 				scheduledJob = schedulerEngineHelper.getScheduledJob(
 					jobName, groupName, storageType);
 			}
 		}
-		catch (SchedulerException schedulerException) {
+		catch (Exception exception) {
 			_log.error(
 				"Unable to delete scheduler entry for dispatch trigger " +
 					dispatchTrigger.getDispatchTriggerId(),
-				schedulerException);
+				exception);
 		}
 	}
 
@@ -222,6 +239,9 @@ public class DispatchTriggerSchedulerUtil {
 		return StringBundler.concat(
 			"{\"dispatchTriggerId\": ", dispatchTriggerId, "}");
 	}
+
+	private static final long _CALL_MASTER_TIMEOUT = GetterUtil.getLong(
+		PropsUtil.get(PropsKeys.CLUSTERABLE_ADVICE_CALL_MASTER_TIMEOUT));
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DispatchTriggerSchedulerUtil.class);

@@ -25,11 +25,13 @@ import com.liferay.commerce.wish.list.model.CommerceWishListItem;
 import com.liferay.commerce.wish.list.service.CommerceWishListItemService;
 import com.liferay.commerce.wish.list.service.CommerceWishListService;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,6 +43,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+import java.util.List;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -98,33 +103,37 @@ public class CommerceWishListResource {
 			CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
 				cpInstanceId);
 
-			String cpInstanceUuid = StringPool.BLANK;
+			List<CommerceWishListItem> commerceWishListItems = ListUtil.filter(
+				_commerceWishListItemService.getCommerceWishListItems(
+					commerceWishList.getCommerceWishListId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null),
+				commerceWishListItem -> {
+					if (cpInstance == null) {
+						return commerceWishListItem.getCProductId() ==
+							cpCatalogEntry.getCProductId();
+					}
 
-			if (cpInstance != null) {
-				cpInstanceUuid = cpInstance.getCPInstanceUuid();
-			}
+					return Objects.equals(
+						commerceWishListItem.getCPInstanceUuid(),
+						cpInstance.getCPInstanceUuid());
+				});
 
-			long commerceWishListItemCount =
-				_commerceWishListItemService.
-					getCommerceWishListItemByContainsCProductCount(
-						commerceWishList.getCommerceWishListId(),
-						cpCatalogEntry.getCProductId());
-
-			if (commerceWishListItemCount == 0) {
+			if (commerceWishListItems.isEmpty()) {
 				_commerceWishListItemService.addCommerceWishListItem(
 					commerceAccountId, commerceWishList.getCommerceWishListId(),
-					cpInstanceUuid, cpCatalogEntry.getCProductId(), options);
+					(cpInstance == null) ? StringPool.BLANK :
+						cpInstance.getCPInstanceUuid(),
+					cpCatalogEntry.getCProductId(), options);
 
 				wishListItemUpdated.setSuccess(true);
 			}
 			else {
-				CommerceWishListItem commerceWishListItem =
-					_commerceWishListItemService.getCommerceWishListItem(
-						commerceWishList.getCommerceWishListId(),
-						cpInstanceUuid, cpCatalogEntry.getCProductId());
+				for (CommerceWishListItem commerceWishListItem :
+						commerceWishListItems) {
 
-				_commerceWishListItemService.deleteCommerceWishListItem(
-					commerceWishListItem.getCommerceWishListItemId());
+					_commerceWishListItemService.deleteCommerceWishListItem(
+						commerceWishListItem.getCommerceWishListItemId());
+				}
 
 				wishListItemUpdated.setSuccess(false);
 			}

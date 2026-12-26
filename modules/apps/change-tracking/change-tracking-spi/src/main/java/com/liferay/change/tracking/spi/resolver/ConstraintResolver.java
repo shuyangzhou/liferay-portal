@@ -43,6 +43,10 @@ public interface ConstraintResolver<T extends CTModel<T>> {
 	 */
 	public String getResolutionDescriptionKey();
 
+	public default String getResolutionDescriptionKey(boolean resolved) {
+		return getResolutionDescriptionKey();
+	}
+
 	/**
 	 * Returns the resource bundle to use for the conflict description and
 	 * resolution description keys.

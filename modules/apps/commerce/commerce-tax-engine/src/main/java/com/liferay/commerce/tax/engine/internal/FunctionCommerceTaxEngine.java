@@ -28,8 +28,8 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
-import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -107,13 +107,25 @@ public class FunctionCommerceTaxEngine implements CommerceTaxEngine {
 	}
 
 	public UnicodeProperties getTypeSettingsUnicodeProperties() {
-		return UnicodePropertiesBuilder.create(
-			true
-		).putAll(
-			ObjectMapperUtil.readValue(
-				Map.class,
-				_functionCommerceTaxEngineConfiguration.taxEngineTypeSettings())
-		).build();
+		UnicodeProperties typeSettingsUnicodeProperties = new UnicodeProperties(
+			true);
+
+		String taxEngineTypeSettingsJSON =
+			_functionCommerceTaxEngineConfiguration.taxEngineTypeSettings();
+
+		if (Validator.isNull(taxEngineTypeSettingsJSON)) {
+			return typeSettingsUnicodeProperties;
+		}
+
+		Map<String, Object> typeSettings = ObjectMapperUtil.readValue(
+			Map.class, taxEngineTypeSettingsJSON);
+
+		for (String key : typeSettings.keySet()) {
+			typeSettingsUnicodeProperties.put(
+				key, MapUtil.getString(typeSettings, key, null));
+		}
+
+		return typeSettingsUnicodeProperties;
 	}
 
 	@Activate
@@ -145,6 +157,10 @@ public class FunctionCommerceTaxEngine implements CommerceTaxEngine {
 
 		UnicodeProperties typeSettingsUnicodeProperties =
 			commerceTaxMethod.getTypeSettingsUnicodeProperties();
+
+		if (typeSettingsUnicodeProperties.isEmpty()) {
+			typeSettingsUnicodeProperties = getTypeSettingsUnicodeProperties();
+		}
 
 		typeSettingsUnicodeProperties.forEach(jsonObject::put);
 

@@ -14,12 +14,16 @@ import com.liferay.dynamic.data.mapping.expression.internal.functions.MaxFunctio
 import com.liferay.dynamic.data.mapping.expression.internal.functions.MultiplyFunction;
 import com.liferay.dynamic.data.mapping.expression.internal.functions.SquareFunction;
 import com.liferay.dynamic.data.mapping.expression.internal.functions.ZeroFunction;
+import com.liferay.petra.sql.dsl.expression.Expression;
+import com.liferay.petra.sql.dsl.spi.ast.DefaultASTNodeListener;
+import com.liferay.petra.sql.dsl.spi.expression.Scalar;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -213,6 +217,28 @@ public class DDMExpressionImplTest {
 		BigDecimal bigDecimal = ddmExpressionImpl.evaluate();
 
 		Assert.assertEquals(0, bigDecimal.compareTo(new BigDecimal("10")));
+	}
+
+	@Test
+	public void testGetDSLExpressionWithMinus() throws Exception {
+		DDMExpressionImpl<Expression<?>> ddmExpressionImpl =
+			new DDMExpressionImpl<>(
+				_ddmExpressionFunctionRegistry, "a * -2 + -b");
+
+		ddmExpressionImpl.setVariable("a", new Scalar<>("a"));
+		ddmExpressionImpl.setVariable("b", new Scalar<>("b"));
+
+		DefaultASTNodeListener defaultASTNodeListener =
+			new DefaultASTNodeListener();
+
+		Expression<?> expression = ddmExpressionImpl.getDSLExpression();
+
+		Assert.assertEquals(
+			"? * ? + ? * ?", expression.toSQL(defaultASTNodeListener));
+
+		Assert.assertEquals(
+			Arrays.asList("a", new BigDecimal(-2), "b", -1),
+			defaultASTNodeListener.getScalarValues());
 	}
 
 	@Test

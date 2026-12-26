@@ -43,13 +43,13 @@ public interface BatchEngineTaskCompanyConfiguration {
 	public String csvFileColumnDelimiter();
 
 	@Meta.AD(
-		deflt = "100", description = "export-batch-size-description",
+		deflt = "100", description = "export-batch-size-description", min = "1",
 		name = "export-batch-size", required = false
 	)
 	public int exportBatchSize();
 
 	@Meta.AD(
-		deflt = "100", description = "import-batch-size-description",
+		deflt = "100", description = "import-batch-size-description", min = "1",
 		name = "import-batch-size", required = false
 	)
 	public int importBatchSize();

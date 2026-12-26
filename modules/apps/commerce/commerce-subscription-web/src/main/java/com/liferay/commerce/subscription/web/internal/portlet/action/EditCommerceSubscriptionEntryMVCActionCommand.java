@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -302,6 +303,22 @@ public class EditCommerceSubscriptionEntryMVCActionCommand
 			_commerceSubscriptionEntryService.fetchCommerceSubscriptionEntry(
 				commerceSubscriptionEntryId);
 
+		if (commerceSubscriptionEntry != null) {
+			_validateSubscriptionStatus(
+				commerceSubscriptionEntry.getSubscriptionStatus(),
+				subscriptionStatus);
+			_validateSubscriptionStatus(
+				commerceSubscriptionEntry.getDeliverySubscriptionStatus(),
+				deliverySubscriptionStatus);
+
+			_validateNextIterationDate(
+				nextIterationDateMonth, nextIterationDateDay,
+				nextIterationDateYear, subscriptionStatus);
+			_validateNextIterationDate(
+				deliveryNextIterationDateMonth, deliveryNextIterationDateDay,
+				deliveryNextIterationDateYear, deliverySubscriptionStatus);
+		}
+
 		_transitionPaymentSubscription(
 			commerceSubscriptionEntry, subscriptionStatus);
 
@@ -324,10 +341,51 @@ public class EditCommerceSubscriptionEntryMVCActionCommand
 				deliveryNextIterationDateMinute);
 	}
 
+	private void _validateNextIterationDate(
+			int nextIterationDateMonth, int nextIterationDateDay,
+			int nextIterationDateYear, int subscriptionStatus)
+		throws Exception {
+
+		if (subscriptionStatus !=
+				CommerceSubscriptionEntryConstants.
+					SUBSCRIPTION_STATUS_INACTIVE) {
+
+			_portal.getDate(
+				nextIterationDateMonth, nextIterationDateDay,
+				nextIterationDateYear,
+				CommerceSubscriptionEntryNextIterationDateException.class);
+		}
+	}
+
+	private void _validateSubscriptionStatus(
+			int oldSubscriptionStatus, int subscriptionStatus)
+		throws Exception {
+
+		if ((oldSubscriptionStatus ==
+				CommerceSubscriptionEntryConstants.
+					SUBSCRIPTION_STATUS_SUSPENDED) ||
+			((subscriptionStatus ==
+				CommerceSubscriptionEntryConstants.
+					SUBSCRIPTION_STATUS_INACTIVE) &&
+			 (oldSubscriptionStatus !=
+				 CommerceSubscriptionEntryConstants.
+					 SUBSCRIPTION_STATUS_COMPLETED))) {
+
+			return;
+		}
+
+		if (subscriptionStatus < oldSubscriptionStatus) {
+			throw new CommerceSubscriptionEntrySubscriptionStatusException();
+		}
+	}
+
 	@Reference
 	private CommerceSubscriptionEngine _commerceSubscriptionEngine;
 
 	@Reference
 	private CommerceSubscriptionEntryService _commerceSubscriptionEntryService;
+
+	@Reference
+	private Portal _portal;
 
 }

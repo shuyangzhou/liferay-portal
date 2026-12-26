@@ -10,10 +10,14 @@ package com.liferay.frontend.data.set.filter;
  */
 public class DateFDSFilterItem {
 
+	public static final DateFDSFilterItem NOW = new DateFDSFilterItem();
+
 	public DateFDSFilterItem(int day, int month, int year) {
 		_day = day;
 		_month = month;
 		_year = year;
+
+		_now = false;
 	}
 
 	public int getDay() {
@@ -28,8 +32,20 @@ public class DateFDSFilterItem {
 		return _year;
 	}
 
+	public boolean isNow() {
+		return _now;
+	}
+
+	private DateFDSFilterItem() {
+		_day = 0;
+		_month = 0;
+		_now = true;
+		_year = 0;
+	}
+
 	private final int _day;
 	private final int _month;
+	private final boolean _now;
 	private final int _year;
 
 }

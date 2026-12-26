@@ -7,11 +7,15 @@ package com.liferay.commerce.product.service.impl;
 
 import com.liferay.commerce.product.exception.CPTaxCategoryNameException;
 import com.liferay.commerce.product.exception.DuplicateCPTaxCategoryException;
+import com.liferay.commerce.product.model.CPConfigurationEntry;
+import com.liferay.commerce.product.model.CPConfigurationEntryTable;
 import com.liferay.commerce.product.model.CPTaxCategory;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.base.CPTaxCategoryLocalServiceBaseImpl;
+import com.liferay.commerce.product.service.persistence.CPConfigurationEntryPersistence;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -139,6 +143,27 @@ public class CPTaxCategoryLocalServiceImpl
 		// Commerce product tax category
 
 		cpTaxCategory = cpTaxCategoryPersistence.remove(cpTaxCategory);
+
+		// Commerce product configuration entries
+
+		List<CPConfigurationEntry> cpConfigurationEntries =
+			_cpConfigurationEntryPersistence.dslQuery(
+				DSLQueryFactoryUtil.select(
+					CPConfigurationEntryTable.INSTANCE
+				).from(
+					CPConfigurationEntryTable.INSTANCE
+				).where(
+					CPConfigurationEntryTable.INSTANCE.CPTaxCategoryId.eq(
+						cpTaxCategory.getCPTaxCategoryId())
+				));
+
+		for (CPConfigurationEntry cpConfigurationEntry :
+				cpConfigurationEntries) {
+
+			cpConfigurationEntry.setCPTaxCategoryId(0);
+
+			_cpConfigurationEntryPersistence.update(cpConfigurationEntry);
+		}
 
 		// Commerce product definitions
 
@@ -372,6 +397,9 @@ public class CPTaxCategoryLocalServiceImpl
 			throw new CPTaxCategoryNameException();
 		}
 	}
+
+	@Reference
+	private CPConfigurationEntryPersistence _cpConfigurationEntryPersistence;
 
 	@Reference
 	private CPDefinitionLocalService _cpDefinitionLocalService;

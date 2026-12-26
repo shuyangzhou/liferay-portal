@@ -178,4 +178,4 @@ public interface CommercePriceEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1556527082
+// LIFERAY-SERVICE-BUILDER-HASH:-143059136

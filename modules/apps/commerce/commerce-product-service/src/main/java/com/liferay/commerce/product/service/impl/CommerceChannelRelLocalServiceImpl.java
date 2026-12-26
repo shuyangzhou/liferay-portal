@@ -16,12 +16,14 @@ import com.liferay.commerce.product.service.base.CommerceChannelRelLocalServiceB
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.model.CountryLocalizationTable;
 import com.liferay.portal.kernel.model.CountryTable;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
@@ -298,18 +300,7 @@ public class CommerceChannelRelLocalServiceImpl
 					CommerceChannelRelTable.INSTANCE.commerceChannelId.eq(
 						commerceChannelId)
 				).and(
-					() -> {
-						if (Validator.isNull(name)) {
-							return null;
-						}
-
-						return DSLFunctionFactoryUtil.lower(
-							CountryTable.INSTANCE.name
-						).like(
-							StringPool.PERCENT + StringUtil.toLowerCase(name) +
-								StringPool.PERCENT
-						);
-					}
+					_getCountryPredicate(name)
 				)
 			).limit(
 				start, end
@@ -336,20 +327,38 @@ public class CommerceChannelRelLocalServiceImpl
 						_classNameLocalService.getClassNameId(
 							Country.class.getName()))
 				).and(
-					() -> {
-						if (Validator.isNull(name)) {
-							return null;
-						}
-
-						return DSLFunctionFactoryUtil.lower(
-							CountryTable.INSTANCE.name
-						).like(
-							StringPool.PERCENT + StringUtil.toLowerCase(name) +
-								StringPool.PERCENT
-						);
-					}
+					_getCountryPredicate(name)
 				)
 			));
+	}
+
+	private Predicate _getCountryPredicate(String name) {
+		if (Validator.isNull(name)) {
+			return null;
+		}
+
+		String namePattern =
+			StringPool.PERCENT + StringUtil.toLowerCase(name) +
+				StringPool.PERCENT;
+
+		return DSLFunctionFactoryUtil.lower(
+			CountryTable.INSTANCE.name
+		).like(
+			namePattern
+		).or(
+			CountryTable.INSTANCE.countryId.in(
+				DSLQueryFactoryUtil.select(
+					CountryLocalizationTable.INSTANCE.countryId
+				).from(
+					CountryLocalizationTable.INSTANCE
+				).where(
+					DSLFunctionFactoryUtil.lower(
+						CountryLocalizationTable.INSTANCE.title
+					).like(
+						namePattern
+					)
+				))
+		).withParentheses();
 	}
 
 	private void _reindexCommerceChannelRels(long classNameId, long classPK) {

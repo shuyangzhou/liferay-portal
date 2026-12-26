@@ -18,8 +18,7 @@ import org.osgi.service.component.annotations.Component;
 @Component(
 	property = {
 		"com.liferay.portlet.friendly-url-routes=META-INF/friendly-url-routes/routes.xml",
-		"jakarta.portlet.name=" + ContactsPortletKeys.CONTACTS_CENTER,
-		"jakarta.portlet.name=" + ContactsPortletKeys.MEMBERS
+		"jakarta.portlet.name=" + ContactsPortletKeys.CONTACTS_CENTER
 	},
 	service = FriendlyURLMapper.class
 )
@@ -29,11 +28,6 @@ public class ContactsFriendlyURLMapper extends DefaultFriendlyURLMapper {
 	@Override
 	public String getMapping() {
 		return _MAPPING;
-	}
-
-	@Override
-	public String getPortletId() {
-		return ContactsPortletKeys.MEMBERS;
 	}
 
 	private static final String _MAPPING = "contacts";

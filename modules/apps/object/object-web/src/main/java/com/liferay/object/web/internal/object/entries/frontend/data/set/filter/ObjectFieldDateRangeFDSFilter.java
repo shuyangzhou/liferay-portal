@@ -8,8 +8,6 @@ package com.liferay.object.web.internal.object.entries.frontend.data.set.filter;
 import com.liferay.frontend.data.set.filter.BaseDateRangeFDSFilter;
 import com.liferay.frontend.data.set.filter.DateFDSFilterItem;
 
-import java.util.Calendar;
-
 /**
  * @author Feliphe Marinho
  */
@@ -39,11 +37,7 @@ public class ObjectFieldDateRangeFDSFilter extends BaseDateRangeFDSFilter {
 
 	@Override
 	public DateFDSFilterItem getMaxDateFDSFilterItem() {
-		Calendar calendar = Calendar.getInstance();
-
-		return new DateFDSFilterItem(
-			calendar.get(Calendar.DAY_OF_MONTH),
-			calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.YEAR));
+		return new DateFDSFilterItem(0, 0, 0);
 	}
 
 	@Override

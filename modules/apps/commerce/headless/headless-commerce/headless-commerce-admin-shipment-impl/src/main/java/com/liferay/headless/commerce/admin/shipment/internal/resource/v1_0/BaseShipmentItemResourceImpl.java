@@ -497,7 +497,7 @@ public abstract class BaseShipmentItemResourceImpl
 	 * curl -X 'PUT' 'http://localhost:8080/o/headless-commerce-admin-shipment/v1.0/shipments/by-externalReferenceCode/{externalReferenceCode}/items' -d $'{"externalReferenceCode": ___, "orderItemExternalReferenceCode": ___, "orderItemId": ___, "quantity": ___, "shipmentExternalReferenceCode": ___, "unitOfMeasureKey": ___, "validateInventory": ___, "warehouseExternalReferenceCode": ___, "warehouseId": ___}' --header 'Content-Type: application/json' -u 'test@liferay.com:test'
 	 */
 	@io.swagger.v3.oas.annotations.Operation(
-		description = "Upserts a shipment item on the shipment addressed by external reference code. The parent shipment is resolved by ERC and, when missing, by the body's shipmentId; the item is then created or updated through the service keyed by the body's externalReferenceCode. Domain validation (inactive warehouse, insufficient stock) maps to 422."
+		description = "Upserts a shipment item on the shipment addressed by external reference code. The parent shipment is resolved by ERC; the item is then created or updated through the service keyed by the body's externalReferenceCode. Raises a not-found error (404) when the parent ERC is unknown and an invalid input error (400) when an item of another shipment already has the body's externalReferenceCode; domain validation (inactive warehouse, insufficient stock) maps to 422."
 	)
 	@io.swagger.v3.oas.annotations.Parameters(
 		value = {
@@ -1262,4 +1262,4 @@ public abstract class BaseShipmentItemResourceImpl
 		LogFactoryUtil.getLog(BaseShipmentItemResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-435240538
+// LIFERAY-REST-BUILDER-HASH:1876491117

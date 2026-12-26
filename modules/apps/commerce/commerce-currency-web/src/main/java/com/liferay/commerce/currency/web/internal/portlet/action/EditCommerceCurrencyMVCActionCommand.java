@@ -204,9 +204,7 @@ public class EditCommerceCurrencyMVCActionCommand extends BaseMVCActionCommand {
 		int minFractionDigits = ParamUtil.getInteger(
 			actionRequest, "minFractionDigits");
 
-		if ((maxFractionDigits < 0) || (minFractionDigits < 0) ||
-			(maxFractionDigits < minFractionDigits)) {
-
+		if (maxFractionDigits < minFractionDigits) {
 			throw new CommerceCurrencyFractionDigitsException();
 		}
 
@@ -239,6 +237,10 @@ public class EditCommerceCurrencyMVCActionCommand extends BaseMVCActionCommand {
 				minFractionDigits, roundingMode, primary, priority, active);
 		}
 		else {
+			if (primary) {
+				_commerceCurrencyService.setPrimary(commerceCurrencyId, true);
+			}
+
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				CommerceCurrency.class.getName(), actionRequest);
 

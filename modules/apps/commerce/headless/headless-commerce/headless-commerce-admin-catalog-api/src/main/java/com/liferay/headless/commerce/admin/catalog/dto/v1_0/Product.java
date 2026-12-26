@@ -956,7 +956,7 @@ public class Product implements Serializable {
 	private Supplier<Map<String, ?>> _expandoSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "ISO 8601 date-time when the product is hidden from the catalog; ignored when `neverExpire` is true (default).",
+		description = "ISO 8601 date-time when the product is hidden from the catalog; ignored when `neverExpire` is true.",
 		example = "2017-08-21"
 	)
 	public Date getExpirationDate() {
@@ -993,7 +993,7 @@ public class Product implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "ISO 8601 date-time when the product is hidden from the catalog; ignored when `neverExpire` is true (default)."
+		description = "ISO 8601 date-time when the product is hidden from the catalog; ignored when `neverExpire` is true."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Date expirationDate;
@@ -1516,7 +1516,7 @@ public class Product implements Serializable {
 	private Supplier<Map<String, String>> _nameSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "When true, `expirationDate` is ignored and the product never auto-expires; defaults to true on create when omitted; on update, defaults to true when no `expirationDate` is set on the current row.",
+		description = "When true, `expirationDate` is ignored and the product never auto-expires; defaults to true when no expiration date is set, neither in the request nor, on PATCH, in the product.",
 		example = "true"
 	)
 	public Boolean getNeverExpire() {
@@ -1553,7 +1553,7 @@ public class Product implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "When true, `expirationDate` is ignored and the product never auto-expires; defaults to true on create when omitted; on update, defaults to true when no `expirationDate` is set on the current row."
+		description = "When true, `expirationDate` is ignored and the product never auto-expires; defaults to true when no expiration date is set, neither in the request nor, on PATCH, in the product."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Boolean neverExpire;
@@ -3843,4 +3843,4 @@ public class Product implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1044084872
+// LIFERAY-REST-BUILDER-HASH:322676696

@@ -30,7 +30,7 @@ if (commerceShippingMethod != null) {
 
 	<liferay-ui:error exception="<%= CommerceShippingMethodNameException.class %>" message="please-enter-a-valid-name" />
 
-	<c:if test="<%= commerceShippingMethodsDisplayContext.getCommerceShippingOptionsCount() <= 0 %>">
+	<c:if test="<%= commerceShippingMethodsDisplayContext.isShowCommerceShippingOptionsWarning() %>">
 		<div class="alert alert-warning">
 			<liferay-ui:message key="there-are-no-shipping-options" />
 			<liferay-ui:message key="please-configure-shipping-method" />

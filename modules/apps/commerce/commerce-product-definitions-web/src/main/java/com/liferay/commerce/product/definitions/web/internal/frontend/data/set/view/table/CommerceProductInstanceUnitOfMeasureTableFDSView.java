@@ -38,8 +38,6 @@ public class CommerceProductInstanceUnitOfMeasureTableFDSView
 				"edit"
 			).setContentRenderer(
 				"actionLink"
-			).setSortable(
-				true
 			)
 		).add(
 			"key", "key"

@@ -102,6 +102,8 @@ public class GoogleDocsDLViewFileVersionDisplayContextTest {
 		DropdownItem dropdownItem = dropdownItems.get(0);
 
 		Assert.assertEquals(url, dropdownItem.get("href"));
+
+		_testGetActionDropdownItemsWithGroup();
 	}
 
 	@Test
@@ -141,7 +143,8 @@ public class GoogleDocsDLViewFileVersionDisplayContextTest {
 		_testRenderPreview(true, "https://google.com/document/d/" + id, false);
 	}
 
-	private List<DropdownItem> _getActionDropdownItems(String url)
+	private List<DropdownItem> _getActionDropdownItems(
+			List<DropdownItem> dropdownItems, String url)
 		throws Exception {
 
 		DLViewFileVersionDisplayContext dlViewFileVersionDisplayContext =
@@ -150,11 +153,7 @@ public class GoogleDocsDLViewFileVersionDisplayContextTest {
 		Mockito.when(
 			dlViewFileVersionDisplayContext.getActionDropdownItems()
 		).thenReturn(
-			DropdownItemListBuilder.add(
-				dropdownItem -> dropdownItem.setKey(DLUIItemKeys.DOWNLOAD)
-			).add(
-				dropdownItem -> dropdownItem.setKey(DLUIItemKeys.EDIT)
-			).build()
+			dropdownItems
 		);
 
 		Mockito.when(
@@ -191,6 +190,43 @@ public class GoogleDocsDLViewFileVersionDisplayContextTest {
 
 		return googleDocsDLViewFileVersionDisplayContext.
 			getActionDropdownItems();
+	}
+
+	private List<DropdownItem> _getActionDropdownItems(String url)
+		throws Exception {
+
+		return _getActionDropdownItems(
+			DropdownItemListBuilder.add(
+				dropdownItem -> dropdownItem.setKey(DLUIItemKeys.DOWNLOAD)
+			).add(
+				dropdownItem -> dropdownItem.setKey(DLUIItemKeys.EDIT)
+			).build(),
+			url);
+	}
+
+	private void _testGetActionDropdownItemsWithGroup() throws Exception {
+		List<DropdownItem> dropdownItems = _getActionDropdownItems(
+			DropdownItemListBuilder.addGroup(
+				dropdownGroupItem -> dropdownGroupItem.setDropdownItems(
+					DropdownItemListBuilder.add(
+						dropdownItem -> dropdownItem.setKey(
+							DLUIItemKeys.CHECKOUT)
+					).add(
+						dropdownItem -> dropdownItem.setKey(DLUIItemKeys.EDIT)
+					).add(
+						dropdownItem -> dropdownItem.setKey(
+							DLUIItemKeys.EDIT_IMAGE)
+					).build())
+			).build(),
+			"https://example.com/document/d/" + RandomTestUtil.randomString());
+
+		DropdownItem dropdownGroupItem = dropdownItems.get(0);
+
+		Assert.assertEquals(
+			Arrays.asList(DLUIItemKeys.EDIT),
+			TransformUtil.transform(
+				(List<DropdownItem>)dropdownGroupItem.get("items"),
+				dropdownItem -> dropdownItem.get("key")));
 	}
 
 	private void _testRenderPreview(

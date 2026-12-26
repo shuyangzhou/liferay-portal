@@ -10,7 +10,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
@@ -31,8 +30,6 @@ import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.headless.commerce.core.util.CommerceCurrencyUtil;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
@@ -308,29 +305,7 @@ public class CatalogResourceImpl
 				_serviceContextHelper.getServiceContext());
 		}
 		else {
-			CommerceCurrency commerceCurrency =
-				_commerceCurrencyLocalService.getCommerceCurrency(
-					contextCompany.getCompanyId(),
-					commerceCatalog.getCommerceCurrencyCode());
-
-			try {
-				commerceCurrency = _getCommerceCurrency(catalog);
-			}
-			catch (NoSuchCurrencyException noSuchCurrencyException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(noSuchCurrencyException);
-				}
-			}
-
-			commerceCatalog = _commerceCatalogService.updateCommerceCatalog(
-				commerceCatalog.getCommerceCatalogId(),
-				_getAccountEntryId(
-					catalog, commerceCatalog.getAccountEntryId()),
-				GetterUtil.get(catalog.getName(), commerceCatalog.getName()),
-				commerceCurrency.getCode(),
-				GetterUtil.get(
-					catalog.getDefaultLanguageId(),
-					commerceCatalog.getCatalogDefaultLanguageId()));
+			_updateCommerceCatalog(catalog, commerceCatalog);
 		}
 
 		return _toCatalog(commerceCatalog);
@@ -487,32 +462,26 @@ public class CatalogResourceImpl
 			Catalog catalog, CommerceCatalog commerceCatalog)
 		throws Exception {
 
-		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
-				contextCompany.getCompanyId(),
-				commerceCatalog.getCommerceCurrencyCode());
+		String commerceCurrencyCode = commerceCatalog.getCommerceCurrencyCode();
 
-		try {
-			commerceCurrency = _getCommerceCurrency(catalog);
-		}
-		catch (NoSuchCurrencyException noSuchCurrencyException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchCurrencyException);
-			}
+		if ((GetterUtil.getLong(catalog.getCurrencyId()) > 0) ||
+			Validator.isNotNull(catalog.getCurrencyCode()) ||
+			Validator.isNotNull(catalog.getCurrencyExternalReferenceCode())) {
+
+			CommerceCurrency commerceCurrency = _getCommerceCurrency(catalog);
+
+			commerceCurrencyCode = commerceCurrency.getCode();
 		}
 
 		_commerceCatalogService.updateCommerceCatalog(
 			commerceCatalog.getCommerceCatalogId(),
 			_getAccountEntryId(catalog, commerceCatalog.getAccountEntryId()),
 			GetterUtil.get(catalog.getName(), commerceCatalog.getName()),
-			commerceCurrency.getCode(),
+			commerceCurrencyCode,
 			GetterUtil.get(
 				catalog.getDefaultLanguageId(),
 				commerceCatalog.getCatalogDefaultLanguageId()));
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CatalogResourceImpl.class);
 
 	private static final EntityModel _entityModel = new CatalogEntityModel();
 
@@ -529,9 +498,6 @@ public class CatalogResourceImpl
 
 	@Reference
 	private CommerceCatalogService _commerceCatalogService;
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private CommerceCurrencyService _commerceCurrencyService;

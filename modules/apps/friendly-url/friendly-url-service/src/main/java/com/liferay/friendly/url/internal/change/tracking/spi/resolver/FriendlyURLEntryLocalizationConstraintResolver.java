@@ -40,7 +40,12 @@ public class FriendlyURLEntryLocalizationConstraintResolver
 
 	@Override
 	public String getResolutionDescriptionKey() {
-		if (_resolved) {
+		return getResolutionDescriptionKey(false);
+	}
+
+	@Override
+	public String getResolutionDescriptionKey(boolean resolved) {
+		if (resolved) {
 			return "duplicate-friendly-url-entry-localization-was-renamed";
 		}
 
@@ -77,8 +82,6 @@ public class FriendlyURLEntryLocalizationConstraintResolver
 		if (!ctSettingsConfiguration.
 				automaticFriendlyURLConflictResolutionEnabled()) {
 
-			_resolved = false;
-
 			return;
 		}
 
@@ -89,8 +92,6 @@ public class FriendlyURLEntryLocalizationConstraintResolver
 
 			_friendlyURLEntryLocalService.deleteFriendlyURLLocalizationEntry(
 				friendlyURLEntryLocalization);
-
-			_resolved = true;
 
 			return;
 		}
@@ -107,8 +108,6 @@ public class FriendlyURLEntryLocalizationConstraintResolver
 
 		_friendlyURLEntryLocalService.updateFriendlyURLLocalization(
 			friendlyURLEntryLocalization);
-
-		_resolved = true;
 	}
 
 	@Reference
@@ -119,7 +118,5 @@ public class FriendlyURLEntryLocalizationConstraintResolver
 
 	@Reference
 	private LayoutFriendlyURLEntryHelper _layoutFriendlyURLEntryHelper;
-
-	private boolean _resolved;
 
 }

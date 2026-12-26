@@ -96,22 +96,11 @@ public class EditCPDefinitionLinkMVCActionCommand extends BaseMVCActionCommand {
 	private void _addCPDefinitionLinks(ActionRequest actionRequest)
 		throws Exception {
 
-		long[] cpDefinitionIds2 = null;
-
 		long cpDefinitionId = ParamUtil.getLong(
 			actionRequest, "cpDefinitionId");
-		long cpDefinitionLinkId = ParamUtil.getLong(
-			actionRequest, "cpDefinitionLinkId");
-
+		long[] cpDefinitionIds2 = StringUtil.split(
+			ParamUtil.getString(actionRequest, "cpDefinitionIds"), 0L);
 		String type = ParamUtil.getString(actionRequest, "type");
-
-		if (cpDefinitionLinkId > 0) {
-			cpDefinitionIds2 = new long[] {cpDefinitionLinkId};
-		}
-		else {
-			cpDefinitionIds2 = StringUtil.split(
-				ParamUtil.getString(actionRequest, "cpDefinitionIds"), 0L);
-		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CPDefinitionLink.class.getName(), actionRequest);

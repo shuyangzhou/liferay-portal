@@ -11,6 +11,7 @@ import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInf
 import com.liferay.commerce.product.model.CPConfigurationEntrySettingTable;
 import com.liferay.commerce.product.model.CPConfigurationEntryTable;
 import com.liferay.commerce.product.model.CPConfigurationListTable;
+import com.liferay.commerce.product.model.CPTaxCategoryTable;
 import com.liferay.commerce.product.service.persistence.CPConfigurationEntryPersistence;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
@@ -41,7 +42,11 @@ public class CPConfigurationEntryTableReferenceDefinition
 
 		parentTableReferenceInfoBuilder.singleColumnReference(
 			CPConfigurationEntryTable.INSTANCE.CPConfigurationListId,
-			CPConfigurationListTable.INSTANCE.CPConfigurationListId);
+			CPConfigurationListTable.INSTANCE.CPConfigurationListId
+		).singleColumnReference(
+			CPConfigurationEntryTable.INSTANCE.CPTaxCategoryId,
+			CPTaxCategoryTable.INSTANCE.CPTaxCategoryId
+		);
 	}
 
 	@Override
