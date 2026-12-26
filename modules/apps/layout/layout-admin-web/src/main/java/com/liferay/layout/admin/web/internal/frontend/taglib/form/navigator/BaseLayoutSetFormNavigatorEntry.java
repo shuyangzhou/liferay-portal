@@ -30,9 +30,6 @@ public abstract class BaseLayoutSetFormNavigatorEntry
 	}
 
 	@Override
-	public abstract String getKey();
-
-	@Override
 	public String getLabel(Locale locale) {
 		return LanguageUtil.get(locale, getKey());
 	}

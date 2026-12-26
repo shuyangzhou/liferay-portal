@@ -70,16 +70,8 @@ public class ProgressTracker implements Serializable {
 		return _status;
 	}
 
-	public void initialize(HttpServletRequest httpServletRequest) {
-		initialize(httpServletRequest.getSession());
-	}
-
 	public void initialize(HttpSession httpSession) {
 		httpSession.setAttribute(PERCENT + _progressId, this);
-	}
-
-	public void initialize(PortletRequest portletRequest) {
-		initialize(portletRequest.getPortletSession());
 	}
 
 	public void initialize(PortletSession portletSession) {
@@ -97,16 +89,6 @@ public class ProgressTracker implements Serializable {
 		Tuple tuple = _progress.get(_status);
 
 		_percent = GetterUtil.getInteger(tuple.getObject(0));
-	}
-
-	public void start(HttpServletRequest httpServletRequest) {
-		start(httpServletRequest.getSession());
-	}
-
-	public void start(HttpSession httpSession) {
-		initialize(httpSession);
-
-		setPercent(1);
 	}
 
 	public void start(PortletRequest portletRequest) {

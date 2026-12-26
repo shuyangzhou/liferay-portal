@@ -70,18 +70,6 @@ public class DeterminateKeyGenerator {
 		return sb.toString();
 	}
 
-	public static void reset() {
-		Map<String, Integer> seedMap = _seedMap.get();
-
-		seedMap.clear();
-	}
-
-	public static void reset(String key) {
-		Map<String, Integer> seedMap = _seedMap.get();
-
-		seedMap.remove(key);
-	}
-
 	private static int _nextRandom(int seed) {
 		return ((seed % 127773) * 16807) - ((seed / 127773) * 2836);
 	}

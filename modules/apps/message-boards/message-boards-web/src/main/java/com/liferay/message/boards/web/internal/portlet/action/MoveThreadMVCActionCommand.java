@@ -101,7 +101,7 @@ public class MoveThreadMVCActionCommand extends BaseMVCActionCommand {
 			MBGroupServiceSettings mbGroupServiceSettings =
 				MBRequestUtil.getMBGroupServiceSettings(
 					_portal.getHttpServletRequest(actionRequest),
-					themeDisplay.getScopeGroupId());
+					themeDisplay.getSiteGroupId());
 
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				MBMessage.class.getName(), actionRequest);

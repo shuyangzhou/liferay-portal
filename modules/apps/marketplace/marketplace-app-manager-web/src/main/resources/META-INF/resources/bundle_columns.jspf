@@ -26,7 +26,7 @@
 
 	<h2 class="list-group-title">
 		<c:choose>
-			<c:when test="<%= bundle.getState() == BundleStateConstants.RESOLVED %>">
+			<c:when test="<%= bundle.getBundleContext() == null %>">
 				<%= MarketplaceAppManagerUtil.getSearchContainerFieldText(headers.get(Constants.BUNDLE_NAME)) %>
 			</c:when>
 			<c:otherwise>

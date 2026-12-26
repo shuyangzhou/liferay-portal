@@ -5,6 +5,7 @@
 
 package com.liferay.knowledge.base.web.internal.social;
 
+import com.liferay.knowledge.base.constants.AdminActivityKeys;
 import com.liferay.knowledge.base.constants.KBActionKeys;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.model.KBArticle;
@@ -128,21 +129,23 @@ public class KBActivityInterpreter extends BaseSocialActivityInterpreter {
 		String className = activity.getClassName();
 
 		if (className.equals(KBArticle.class.getName())) {
-			if (activity.getType() == KBActivityKeys.ADD_KB_ARTICLE) {
+			if (activity.getType() == AdminActivityKeys.ADD_KB_ARTICLE) {
 				if (Validator.isNull(groupName)) {
 					return "activity-knowledge-base-admin-add-kb-article";
 				}
 
 				return "activity-knowledge-base-admin-add-kb-article-in";
 			}
-			else if (activity.getType() == KBActivityKeys.MOVE_KB_ARTICLE) {
+			else if (activity.getType() == AdminActivityKeys.MOVE_KB_ARTICLE) {
 				if (Validator.isNull(groupName)) {
 					return "activity-knowledge-base-admin-move-kb-article";
 				}
 
 				return "activity-knowledge-base-admin-move-kb-article-in";
 			}
-			else if (activity.getType() == KBActivityKeys.UPDATE_KB_ARTICLE) {
+			else if (activity.getType() ==
+						AdminActivityKeys.UPDATE_KB_ARTICLE) {
+
 				if (Validator.isNull(groupName)) {
 					return "activity-knowledge-base-admin-update-kb-article";
 				}
@@ -151,14 +154,16 @@ public class KBActivityInterpreter extends BaseSocialActivityInterpreter {
 			}
 		}
 		else if (className.equals(KBComment.class.getName())) {
-			if (activity.getType() == KBActivityKeys.ADD_KB_COMMENT) {
+			if (activity.getType() == AdminActivityKeys.ADD_KB_COMMENT) {
 				if (Validator.isNull(groupName)) {
 					return "activity-knowledge-base-admin-add-kb-comment";
 				}
 
 				return "activity-knowledge-base-admin-add-kb-comment-in";
 			}
-			else if (activity.getType() == KBActivityKeys.UPDATE_KB_COMMENT) {
+			else if (activity.getType() ==
+						AdminActivityKeys.UPDATE_KB_COMMENT) {
+
 				if (Validator.isNull(groupName)) {
 					return "activity-knowledge-base-admin-update-kb-comment";
 				}
@@ -167,14 +172,16 @@ public class KBActivityInterpreter extends BaseSocialActivityInterpreter {
 			}
 		}
 		else if (className.equals(KBTemplate.class.getName())) {
-			if (activity.getType() == KBActivityKeys.ADD_KB_TEMPLATE) {
+			if (activity.getType() == AdminActivityKeys.ADD_KB_TEMPLATE) {
 				if (Validator.isNull(groupName)) {
 					return "activity-knowledge-base-admin-add-kb-template";
 				}
 
 				return "activity-knowledge-base-admin-add-kb-template-in";
 			}
-			else if (activity.getType() == KBActivityKeys.UPDATE_KB_TEMPLATE) {
+			else if (activity.getType() ==
+						AdminActivityKeys.UPDATE_KB_TEMPLATE) {
+
 				if (Validator.isNull(groupName)) {
 					return "activity-knowledge-base-admin-update-kb-template";
 				}

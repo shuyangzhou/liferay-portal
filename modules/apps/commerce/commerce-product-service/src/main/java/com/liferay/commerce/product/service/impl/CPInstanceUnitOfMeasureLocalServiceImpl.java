@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.sanitizer.Sanitizer;
 import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -360,7 +361,9 @@ public class CPInstanceUnitOfMeasureLocalServiceImpl
 			Map<Locale, String> nameMap)
 		throws PortalException {
 
-		if ((nameMap == null) || nameMap.isEmpty()) {
+		if ((nameMap == null) ||
+			Validator.isNull(nameMap.get(LocaleUtil.getSiteDefault()))) {
+
 			throw new CPInstanceUnitOfMeasureNameException("Name is mandatory");
 		}
 	}

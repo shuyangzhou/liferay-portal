@@ -9,7 +9,7 @@ import com.liferay.document.library.kernel.util.DLValidator;
 import com.liferay.message.boards.constants.MBMessageConstants;
 import com.liferay.message.boards.constants.MBPortletKeys;
 import com.liferay.message.boards.service.MBMessageService;
-import com.liferay.message.boards.web.internal.upload.BaseMBUploadFileEntryHandler;
+import com.liferay.message.boards.web.internal.upload.MBUploadFileEntryHandler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -53,9 +53,8 @@ public class EditMessageAttachmentsMVCActionCommand
 
 	@Activate
 	protected void activate() {
-		_tempAttachmentMBUploadFileEntryHandler =
-			new TempAttachmentMBUploadFileEntryHandler(
-				_dlValidator, _mbMessageService);
+		_mbUploadFileEntryHandler = new MBUploadFileEntryHandler(
+			_dlValidator, _mbMessageService, "file");
 	}
 
 	@Override
@@ -105,8 +104,8 @@ public class EditMessageAttachmentsMVCActionCommand
 		throws Exception {
 
 		_uploadHandler.upload(
-			_tempAttachmentMBUploadFileEntryHandler,
-			_multipleUploadResponseHandler, actionRequest, actionResponse);
+			_mbUploadFileEntryHandler, _multipleUploadResponseHandler,
+			actionRequest, actionResponse);
 	}
 
 	private void _deleteAttachment(
@@ -191,32 +190,15 @@ public class EditMessageAttachmentsMVCActionCommand
 	@Reference
 	private MBMessageService _mbMessageService;
 
+	private MBUploadFileEntryHandler _mbUploadFileEntryHandler;
+
 	@Reference(target = "(upload.response.handler=multiple)")
 	private UploadResponseHandler _multipleUploadResponseHandler;
 
 	@Reference
 	private Portal _portal;
 
-	private TempAttachmentMBUploadFileEntryHandler
-		_tempAttachmentMBUploadFileEntryHandler;
-
 	@Reference
 	private UploadHandler _uploadHandler;
-
-	private static class TempAttachmentMBUploadFileEntryHandler
-		extends BaseMBUploadFileEntryHandler {
-
-		public TempAttachmentMBUploadFileEntryHandler(
-			DLValidator dlValidator, MBMessageService mbMessageService) {
-
-			super(dlValidator, mbMessageService);
-		}
-
-		@Override
-		protected String getParameterName() {
-			return "file";
-		}
-
-	}
 
 }

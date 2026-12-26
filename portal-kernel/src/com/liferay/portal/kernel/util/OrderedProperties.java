@@ -5,8 +5,11 @@
 
 package com.liferay.portal.kernel.util;
 
+import java.util.Collections;
 import java.util.Enumeration;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.Vector;
@@ -15,6 +18,34 @@ import java.util.Vector;
  * @author Brian Wing Shun Chan
  */
 public class OrderedProperties extends Properties {
+
+	@Override
+	public void clear() {
+		_names.clear();
+
+		super.clear();
+	}
+
+	@Override
+	public Set<Map.Entry<Object, Object>> entrySet() {
+		Map<Object, Object> map = new LinkedHashMap<>();
+
+		for (Object name : _names) {
+			if (!containsKey(name)) {
+				continue;
+			}
+
+			map.put(name, get(name));
+		}
+
+		for (Map.Entry<Object, Object> entry : super.entrySet()) {
+			map.put(entry.getKey(), entry.getValue());
+		}
+
+		Map<Object, Object> unmodifiableMap = Collections.unmodifiableMap(map);
+
+		return unmodifiableMap.entrySet();
+	}
 
 	@Override
 	public synchronized Enumeration<Object> keys() {

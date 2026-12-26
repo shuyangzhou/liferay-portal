@@ -44,16 +44,6 @@ public class ServletContextClassLoaderPoolTest {
 	}
 
 	@Test
-	public void testGetServletContextName() {
-		_testGetServletContextName(false);
-	}
-
-	@Test
-	public void testGetServletContextNameWithFallback() {
-		_testGetServletContextName(true);
-	}
-
-	@Test
 	public void testMisc() {
 		new ServletContextClassLoaderPool();
 
@@ -129,76 +119,6 @@ public class ServletContextClassLoaderPoolTest {
 				Assert.assertNull(
 					ServletContextClassLoaderPool.getClassLoader(
 						_TEST_SERVLET_CONTEXT_NAME));
-			}
-
-			ClassLoaderPool.unregister(_TEST_SERVLET_CONTEXT_NAME);
-		}
-	}
-
-	private void _testGetServletContextName(boolean fallback) {
-		try (MockedStatic<PropsUtil> propsUtilMockedStatic = Mockito.mockStatic(
-				PropsUtil.class)) {
-
-			propsUtilMockedStatic.when(
-				() -> PropsUtil.get(
-					PropsKeys.SERVLET_CONTEXT_CLASS_LOADER_POOL_FALLBACK)
-			).thenReturn(
-				String.valueOf(fallback)
-			);
-
-			if (fallback) {
-				Assert.assertEquals(
-					"null",
-					ServletContextClassLoaderPool.getServletContextName(null));
-				Assert.assertEquals(
-					"null",
-					ServletContextClassLoaderPool.getServletContextName(
-						_TEST_CLASS_LOADER));
-			}
-			else {
-				Assert.assertNull(
-					ServletContextClassLoaderPool.getServletContextName(null));
-				Assert.assertNull(
-					ServletContextClassLoaderPool.getServletContextName(
-						_TEST_CLASS_LOADER));
-			}
-
-			ServletContextClassLoaderPool.register(
-				_TEST_SERVLET_CONTEXT_NAME, _TEST_CLASS_LOADER);
-
-			Assert.assertEquals(
-				_TEST_SERVLET_CONTEXT_NAME,
-				ServletContextClassLoaderPool.getServletContextName(
-					_TEST_CLASS_LOADER));
-
-			ServletContextClassLoaderPool.unregister(
-				_TEST_SERVLET_CONTEXT_NAME);
-
-			if (fallback) {
-				Assert.assertEquals(
-					"null",
-					ServletContextClassLoaderPool.getServletContextName(
-						_TEST_CLASS_LOADER));
-			}
-			else {
-				Assert.assertNull(
-					ServletContextClassLoaderPool.getServletContextName(
-						_TEST_CLASS_LOADER));
-			}
-
-			ClassLoaderPool.register(
-				_TEST_SERVLET_CONTEXT_NAME, _TEST_CLASS_LOADER);
-
-			if (fallback) {
-				Assert.assertEquals(
-					_TEST_SERVLET_CONTEXT_NAME,
-					ServletContextClassLoaderPool.getServletContextName(
-						_TEST_CLASS_LOADER));
-			}
-			else {
-				Assert.assertNull(
-					ServletContextClassLoaderPool.getServletContextName(
-						_TEST_CLASS_LOADER));
 			}
 
 			ClassLoaderPool.unregister(_TEST_SERVLET_CONTEXT_NAME);

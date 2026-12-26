@@ -233,6 +233,7 @@ public class LayoutPageTemplateEntryServiceTest {
 	public void testUpdateLayoutPageTemplateEntry() throws Exception {
 		_testUpdateLayoutPageTemplateEntryDefaultTemplate();
 		_testUpdateLayoutPageTemplateEntryName();
+		_testUpdateLayoutPageTemplateEntryWithPreviewFileEntry();
 		_testUpdateLayoutPageTemplateEntryWithPreviewFileEntryFromDifferentGroup();
 	}
 
@@ -1623,6 +1624,34 @@ public class LayoutPageTemplateEntryServiceTest {
 			persistedLayoutPageTemplateEntry.getLayoutPageTemplateEntryKey());
 		Assert.assertEquals(
 			"leopard", persistedLayoutPageTemplateEntry.getName());
+	}
+
+	private void _testUpdateLayoutPageTemplateEntryWithPreviewFileEntry()
+		throws Exception {
+
+		FileEntry fileEntry1 = _addPreviewFileEntry(_group1);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId());
+
+		_layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+			fileEntry1.getFileEntryId());
+
+		FileEntry fileEntry2 = _addPreviewFileEntry(_group1);
+
+		_layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+			fileEntry2.getFileEntryId());
+
+		Assert.assertNull(
+			_portletFileRepository.fetchPortletFileEntryByExternalReferenceCode(
+				fileEntry1.getExternalReferenceCode(), _group1.getGroupId()));
+		Assert.assertNotNull(
+			_portletFileRepository.fetchPortletFileEntryByExternalReferenceCode(
+				fileEntry2.getExternalReferenceCode(), _group1.getGroupId()));
 	}
 
 	private void _testUpdateLayoutPageTemplateEntryWithPreviewFileEntryFromDifferentGroup()

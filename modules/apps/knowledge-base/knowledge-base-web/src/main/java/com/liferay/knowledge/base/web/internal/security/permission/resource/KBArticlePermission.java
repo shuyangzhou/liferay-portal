@@ -28,17 +28,6 @@ public class KBArticlePermission {
 			permissionChecker, kbArticle, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long classPK, String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<KBArticle> modelResourcePermission =
-			_kbArticleModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, classPK, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<KBArticle>>
 		_kbArticleModelResourcePermissionSnapshot = new Snapshot<>(
 			KBArticlePermission.class,

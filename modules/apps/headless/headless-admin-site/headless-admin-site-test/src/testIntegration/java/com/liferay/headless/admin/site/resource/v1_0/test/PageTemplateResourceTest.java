@@ -1452,6 +1452,16 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 				Assert.assertNull(pageTemplate.getThumbnailURLReference());
 			}
 		}
+
+		_portletFileRepository.deletePortletFileEntry(
+			fileEntry.getFileEntryId());
+
+		page = pageTemplateResource.getSitePageTemplatesPage(
+			testGroup.getExternalReferenceCode(), null, null, null, null, null);
+
+		for (PageTemplate pageTemplate : page.getItems()) {
+			Assert.assertNull(pageTemplate.getThumbnailURLReference());
+		}
 	}
 
 	private void _testPatchSitePageTemplate(

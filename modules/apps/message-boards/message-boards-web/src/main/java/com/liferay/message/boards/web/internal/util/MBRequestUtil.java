@@ -8,8 +8,8 @@ package com.liferay.message.boards.web.internal.util;
 import com.liferay.captcha.configuration.CaptchaConfiguration;
 import com.liferay.message.boards.settings.MBGroupServiceSettings;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
+import com.liferay.portal.kernel.captcha.CaptchaConfigurationException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,7 +21,7 @@ public class MBRequestUtil {
 
 	public static CaptchaConfiguration getCaptchaConfiguration(
 			HttpServletRequest httpServletRequest)
-		throws ConfigurationException {
+		throws CaptchaConfigurationException {
 
 		CaptchaConfiguration captchaConfiguration =
 			(CaptchaConfiguration)httpServletRequest.getAttribute(
@@ -31,10 +31,15 @@ public class MBRequestUtil {
 			return captchaConfiguration;
 		}
 
-		captchaConfiguration =
-			ConfigurationProviderUtil.getCompanyConfiguration(
-				CaptchaConfiguration.class,
-				PortalUtil.getCompanyId(httpServletRequest));
+		try {
+			captchaConfiguration =
+				ConfigurationProviderUtil.getCompanyConfiguration(
+					CaptchaConfiguration.class,
+					PortalUtil.getCompanyId(httpServletRequest));
+		}
+		catch (Exception exception) {
+			throw new CaptchaConfigurationException(exception);
+		}
 
 		httpServletRequest.setAttribute(
 			_MB_CAPTCHA_CONFIGURATION, captchaConfiguration);
@@ -46,9 +51,10 @@ public class MBRequestUtil {
 			HttpServletRequest httpServletRequest, long groupId)
 		throws PortalException {
 
+		String name = "MB_GROUP_SERVICE_SETTINGS_" + groupId;
+
 		MBGroupServiceSettings mbGroupServiceSettings =
-			(MBGroupServiceSettings)httpServletRequest.getAttribute(
-				_MB_GROUP_SERVICE_SETTINGS);
+			(MBGroupServiceSettings)httpServletRequest.getAttribute(name);
 
 		if (mbGroupServiceSettings != null) {
 			return mbGroupServiceSettings;
@@ -56,16 +62,12 @@ public class MBRequestUtil {
 
 		mbGroupServiceSettings = MBGroupServiceSettings.getInstance(groupId);
 
-		httpServletRequest.setAttribute(
-			_MB_GROUP_SERVICE_SETTINGS, mbGroupServiceSettings);
+		httpServletRequest.setAttribute(name, mbGroupServiceSettings);
 
 		return mbGroupServiceSettings;
 	}
 
 	private static final String _MB_CAPTCHA_CONFIGURATION =
 		"MB_CAPTCHA_CONFIGURATION";
-
-	private static final String _MB_GROUP_SERVICE_SETTINGS =
-		"MB_GROUP_SERVICE_SETTINGS";
 
 }

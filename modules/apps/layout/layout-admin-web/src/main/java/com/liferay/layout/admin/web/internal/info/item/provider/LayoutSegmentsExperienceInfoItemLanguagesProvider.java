@@ -7,7 +7,7 @@ package com.liferay.layout.admin.web.internal.info.item.provider;
 
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.layout.admin.web.internal.util.LayoutInfoItemLanguagesProviderUtil;
-import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.layout.admin.web.internal.util.SegmentsExperienceLayoutUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
@@ -32,36 +32,17 @@ public class LayoutSegmentsExperienceInfoItemLanguagesProvider
 
 		return LayoutInfoItemLanguagesProviderUtil.getAvailableLanguageIds(
 			_fragmentEntryLinkLocalService, _language,
-			_getLayout(segmentsExperience),
+			SegmentsExperienceLayoutUtil.getLayout(
+				_layoutLocalService, segmentsExperience),
 			segmentsExperience.getSegmentsExperienceId());
 	}
 
 	@Override
 	public String getDefaultLanguageId(SegmentsExperience segmentsExperience) {
-		return LayoutInfoItemLanguagesProviderUtil.getDefaultLanguageId(
-			_getLayout(segmentsExperience));
-	}
+		Layout layout = SegmentsExperienceLayoutUtil.getLayout(
+			_layoutLocalService, segmentsExperience);
 
-	private Layout _getLayout(SegmentsExperience segmentsExperience) {
-		try {
-			Layout layout = _layoutLocalService.getLayout(
-				segmentsExperience.getPlid());
-
-			if (layout.isDraftLayout()) {
-				return layout;
-			}
-
-			Layout draftLayout = layout.fetchDraftLayout();
-
-			if (draftLayout != null) {
-				return draftLayout;
-			}
-
-			return layout;
-		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
-		}
+		return layout.getDefaultLanguageId();
 	}
 
 	@Reference

@@ -5,19 +5,17 @@
 
 package com.liferay.layout.type.controller.content.internal.events;
 
+import com.liferay.layout.type.controller.content.internal.util.HistoryLayoutModeUtil;
 import com.liferay.portal.kernel.events.Action;
 import com.liferay.portal.kernel.events.ActionException;
 import com.liferay.portal.kernel.events.LifecycleAction;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ColorScheme;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Theme;
 import com.liferay.portal.kernel.service.ThemeLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ColorSchemeFactoryUtil;
-import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -42,27 +40,13 @@ public class HistoryLayoutModeThemePreAction extends Action {
 			HttpServletResponse httpServletResponse)
 		throws ActionException {
 
-		String layoutMode = ParamUtil.getString(httpServletRequest, "p_l_mode");
-
-		if (!Constants.HISTORY.equals(layoutMode)) {
+		if (!HistoryLayoutModeUtil.isHistoryLayoutMode(httpServletRequest)) {
 			return;
 		}
 
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
-
-		if (themeDisplay == null) {
-			return;
-		}
-
-		Layout layout = themeDisplay.getLayout();
-
-		if ((layout == null) || !layout.isDraftLayout() ||
-			!layout.isTypeContent()) {
-
-			return;
-		}
 
 		try {
 			String themeId = PrefsPropsUtil.getString(

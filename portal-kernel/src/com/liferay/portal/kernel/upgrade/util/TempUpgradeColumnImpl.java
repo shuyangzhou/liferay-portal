@@ -15,10 +15,6 @@ public class TempUpgradeColumnImpl extends BaseUpgradeColumnImpl {
 		super(name);
 	}
 
-	public TempUpgradeColumnImpl(String name, Integer oldColumnType) {
-		super(name, oldColumnType);
-	}
-
 	@Override
 	public Integer getNewColumnType(Integer defaultType) {
 		return getOldColumnType(defaultType);

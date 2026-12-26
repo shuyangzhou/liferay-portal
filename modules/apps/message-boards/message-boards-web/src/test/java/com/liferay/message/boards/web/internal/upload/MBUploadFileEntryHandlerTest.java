@@ -24,7 +24,7 @@ import org.mockito.Mockito;
 /**
  * @author Roberto Díaz
  */
-public class BaseMBUploadFileEntryHandlerTest {
+public class MBUploadFileEntryHandlerTest {
 
 	@ClassRule
 	@Rule
@@ -41,16 +41,17 @@ public class BaseMBUploadFileEntryHandlerTest {
 			Mockito.anyString()
 		);
 
-		TestMBUploadFileEntryHandler testMBUploadFileEntryHandler =
-			new TestMBUploadFileEntryHandler(_dlValidator, _mbMessageService);
-
 		Mockito.when(
 			_uploadPortletRequest.getFileName(Mockito.anyString())
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
 
-		testMBUploadFileEntryHandler.upload(_uploadPortletRequest);
+		MBUploadFileEntryHandler mbUploadFileEntryHandler =
+			new MBUploadFileEntryHandler(
+				_dlValidator, _mbMessageService, RandomTestUtil.randomString());
+
+		mbUploadFileEntryHandler.upload(_uploadPortletRequest);
 	}
 
 	@Test(expected = FileMimeTypeException.class)
@@ -62,9 +63,6 @@ public class BaseMBUploadFileEntryHandlerTest {
 		).validateFileMimeType(
 			Mockito.anyLong(), Mockito.anyString()
 		);
-
-		TestMBUploadFileEntryHandler testMBUploadFileEntryHandler =
-			new TestMBUploadFileEntryHandler(_dlValidator, _mbMessageService);
 
 		ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
 
@@ -80,7 +78,11 @@ public class BaseMBUploadFileEntryHandlerTest {
 			RandomTestUtil.randomString()
 		);
 
-		testMBUploadFileEntryHandler.upload(_uploadPortletRequest);
+		MBUploadFileEntryHandler mbUploadFileEntryHandler =
+			new MBUploadFileEntryHandler(
+				_dlValidator, _mbMessageService, RandomTestUtil.randomString());
+
+		mbUploadFileEntryHandler.upload(_uploadPortletRequest);
 	}
 
 	private final DLValidator _dlValidator = Mockito.mock(DLValidator.class);
@@ -88,21 +90,5 @@ public class BaseMBUploadFileEntryHandlerTest {
 		MBMessageService.class);
 	private final UploadPortletRequest _uploadPortletRequest = Mockito.mock(
 		UploadPortletRequest.class);
-
-	private static class TestMBUploadFileEntryHandler
-		extends BaseMBUploadFileEntryHandler {
-
-		public TestMBUploadFileEntryHandler(
-			DLValidator dlValidator, MBMessageService mbMessageService) {
-
-			super(dlValidator, mbMessageService);
-		}
-
-		@Override
-		protected String getParameterName() {
-			return RandomTestUtil.randomString();
-		}
-
-	}
 
 }

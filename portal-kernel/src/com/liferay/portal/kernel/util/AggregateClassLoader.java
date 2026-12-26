@@ -21,7 +21,6 @@ import java.lang.reflect.Method;
 import java.net.URL;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Iterator;
@@ -123,18 +122,6 @@ public class AggregateClassLoader extends ClassLoader {
 		}
 
 		_classLoaderReferences.add(new EqualityWeakReference<>(classLoader));
-	}
-
-	public void addClassLoader(ClassLoader... classLoaders) {
-		for (ClassLoader classLoader : classLoaders) {
-			addClassLoader(classLoader);
-		}
-	}
-
-	public void addClassLoader(Collection<ClassLoader> classLoaders) {
-		for (ClassLoader classLoader : classLoaders) {
-			addClassLoader(classLoader);
-		}
 	}
 
 	@Override

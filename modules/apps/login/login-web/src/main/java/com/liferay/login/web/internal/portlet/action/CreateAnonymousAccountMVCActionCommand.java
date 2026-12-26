@@ -39,7 +39,6 @@ import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsKeys;
@@ -48,7 +47,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletConfig;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
@@ -64,7 +62,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + LoginPortletKeys.FAST_LOGIN,
-		"jakarta.portlet.name=" + LoginPortletKeys.LOGIN,
 		"mvc.command.name=/login/create_anonymous_account"
 	},
 	service = MVCActionCommand.class
@@ -75,28 +72,12 @@ public class CreateAnonymousAccountMVCActionCommand
 	@Override
 	protected void addSuccessMessage(
 		ActionRequest actionRequest, ActionResponse actionResponse) {
-
-		String portletId = (String)actionRequest.getAttribute(
-			WebKeys.PORTLET_ID);
-
-		if (!portletId.equals(LoginPortletKeys.FAST_LOGIN)) {
-			super.addSuccessMessage(actionRequest, actionResponse);
-		}
 	}
 
 	@Override
 	protected void doProcessAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
-
-		PortletConfig portletConfig = (PortletConfig)actionRequest.getAttribute(
-			JavaConstants.JAKARTA_PORTLET_CONFIG);
-
-		String portletName = portletConfig.getPortletName();
-
-		if (!portletName.equals(LoginPortletKeys.FAST_LOGIN)) {
-			throw new PrincipalException("Unable to create anonymous account");
-		}
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);

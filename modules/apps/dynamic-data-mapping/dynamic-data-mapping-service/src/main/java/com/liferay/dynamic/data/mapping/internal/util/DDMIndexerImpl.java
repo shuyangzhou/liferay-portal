@@ -1121,7 +1121,7 @@ public class DDMIndexerImpl implements DDMIndexer {
 		String pattern = "yyyy-MM-dd";
 
 		if (type.equals(DDMFormFieldTypeConstants.DATE_TIME)) {
-			pattern = "yyyy-MM-dd hh:mm";
+			pattern = "yyyy-MM-dd HH:mm";
 		}
 
 		DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(

@@ -293,16 +293,8 @@ public class WebDAVUtil {
 	}
 
 	public static boolean isOverwrite(HttpServletRequest httpServletRequest) {
-		String value = GetterUtil.getString(
-			httpServletRequest.getHeader("Overwrite"));
-
-		if (StringUtil.equalsIgnoreCase(value, "F") ||
-			!GetterUtil.getBoolean(value)) {
-
-			return false;
-		}
-
-		return true;
+		return GetterUtil.getBoolean(
+			httpServletRequest.getHeader("Overwrite"), true);
 	}
 
 	public static String stripManualCheckInRequiredPath(String url) {

@@ -6,13 +6,17 @@
 package com.liferay.notification.rest.internal.jaxrs.exception.mapper;
 
 import com.liferay.notification.exception.NotificationTemplateDescriptionException;
+import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
 
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Murilo Stodolni
@@ -35,7 +39,16 @@ public class NotificationTemplateDescriptionExceptionMapper
 
 		return new Problem(
 			Response.Status.BAD_REQUEST,
-			"The description cannot contain more than 255 characters.");
+			_language.format(
+				_acceptLanguage.getPreferredLocale(),
+				"the-x-cannot-contain-more-than-x-characters",
+				new Object[] {"description", 255}));
 	}
+
+	@Context
+	private AcceptLanguage _acceptLanguage;
+
+	@Reference
+	private Language _language;
 
 }

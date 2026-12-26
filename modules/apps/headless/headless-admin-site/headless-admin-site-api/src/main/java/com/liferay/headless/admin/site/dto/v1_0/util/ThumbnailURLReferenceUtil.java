@@ -27,7 +27,11 @@ public class ThumbnailURLReferenceUtil {
 			return null;
 		}
 
-		FileEntry fileEntry = DLAppLocalServiceUtil.getFileEntry(fileEntryId);
+		FileEntry fileEntry = DLAppLocalServiceUtil.fetchFileEntry(fileEntryId);
+
+		if (fileEntry == null) {
+			return null;
+		}
 
 		Object model = fileEntry.getModel();
 

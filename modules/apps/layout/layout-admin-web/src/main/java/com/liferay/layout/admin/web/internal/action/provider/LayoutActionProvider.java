@@ -75,13 +75,13 @@ public class LayoutActionProvider {
 			itemsJSONArray.put(() -> _getPreviewDraftActionJSONObject(layout));
 		}
 
-		boolean showAddChildPageAction =
-			_layoutActionsHelper.isShowAddChildPageAction(layout);
+		if (_layoutActionsHelper.isShowAddChildPageAction(layout)) {
+			String addLayoutURL = _getAddLayoutURL(layout.getPlid());
 
-		if (showAddChildPageAction &&
-			Validator.isNotNull(_getAddLayoutURL(layout.getPlid()))) {
-
-			itemsJSONArray.put(() -> _getAddChildPageJSONObject(layout));
+			if (Validator.isNotNull(addLayoutURL)) {
+				itemsJSONArray.put(
+					() -> _getAddChildPageJSONObject(addLayoutURL));
+			}
 		}
 
 		Group group = layout.getGroup();
@@ -126,9 +126,9 @@ public class LayoutActionProvider {
 			));
 	}
 
-	private JSONObject _getAddChildPageJSONObject(Layout layout) {
+	private JSONObject _getAddChildPageJSONObject(String addLayoutURL) {
 		return JSONUtil.put(
-			"href", _getAddLayoutURL(layout.getPlid())
+			"href", addLayoutURL
 		).put(
 			"id", "add-child-page"
 		).put(
@@ -210,7 +210,7 @@ public class LayoutActionProvider {
 		return layout.getName(_themeDisplay.getLocale());
 	}
 
-	private JSONObject _getConfigureJSONObject(Layout layout) {
+	private JSONObject _getConfigureJSONObject(Layout layout) throws Exception {
 		return JSONUtil.put(
 			"href", _getConfigureLayoutURL(layout.getPlid())
 		).put(
@@ -224,8 +224,18 @@ public class LayoutActionProvider {
 		);
 	}
 
-	private String _getConfigureLayoutURL(long plid) {
+	private String _getConfigureLayoutURL(long plid) throws Exception {
+		String redirect = null;
+
 		Layout layout = _themeDisplay.getLayout();
+
+		if (layout.isTypeAssetDisplay() || layout.isTypeControlPanel()) {
+			redirect = ParamUtil.getString(
+				_httpServletRequest, "redirect", _themeDisplay.getURLCurrent());
+		}
+		else {
+			redirect = PortalUtil.getLayoutFullURL(layout, _themeDisplay);
+		}
 
 		return PortletURLBuilder.create(
 			PortalUtil.getControlPanelPortletURL(
@@ -234,29 +244,9 @@ public class LayoutActionProvider {
 		).setMVCRenderCommandName(
 			"/layout_admin/edit_layout"
 		).setRedirect(
-			() -> {
-				if (layout.isTypeAssetDisplay() ||
-					layout.isTypeControlPanel()) {
-
-					return ParamUtil.getString(
-						_httpServletRequest, "redirect",
-						_themeDisplay.getURLCurrent());
-				}
-
-				return PortalUtil.getLayoutFullURL(layout, _themeDisplay);
-			}
+			redirect
 		).setBackURL(
-			() -> {
-				if (layout.isTypeAssetDisplay() ||
-					layout.isTypeControlPanel()) {
-
-					return ParamUtil.getString(
-						_httpServletRequest, "redirect",
-						_themeDisplay.getURLCurrent());
-				}
-
-				return PortalUtil.getLayoutFullURL(layout, _themeDisplay);
-			}
+			redirect
 		).setParameter(
 			"backURLTitle", _getBackURLTitle()
 		).setParameter(

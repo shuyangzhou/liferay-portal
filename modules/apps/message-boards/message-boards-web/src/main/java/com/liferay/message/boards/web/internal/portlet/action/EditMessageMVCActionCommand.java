@@ -37,8 +37,6 @@ import com.liferay.message.boards.web.internal.upload.format.handlers.MBMessageH
 import com.liferay.message.boards.web.internal.util.MBAttachmentFileEntryReference;
 import com.liferay.message.boards.web.internal.util.MBAttachmentFileEntryUtil;
 import com.liferay.message.boards.web.internal.util.MBRequestUtil;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.captcha.CaptchaConfigurationException;
 import com.liferay.portal.kernel.captcha.CaptchaException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -240,20 +238,6 @@ public class EditMessageMVCActionCommand extends BaseMVCActionCommand {
 				"mvcPath", "/message_boards/error.jsp");
 
 			hideDefaultSuccessMessage(actionRequest);
-		}
-	}
-
-	protected CaptchaConfiguration getCaptchaConfiguration(
-			ActionRequest actionRequest)
-		throws CaptchaConfigurationException {
-
-		try {
-			return _configurationProvider.getCompanyConfiguration(
-				CaptchaConfiguration.class,
-				_portal.getCompanyId(actionRequest));
-		}
-		catch (Exception exception) {
-			throw new CaptchaConfigurationException(exception);
 		}
 	}
 
@@ -521,7 +505,8 @@ public class EditMessageMVCActionCommand extends BaseMVCActionCommand {
 
 			if (messageId <= 0) {
 				CaptchaConfiguration captchaConfiguration =
-					getCaptchaConfiguration(actionRequest);
+					MBRequestUtil.getCaptchaConfiguration(
+						_portal.getHttpServletRequest(actionRequest));
 
 				if (captchaConfiguration.
 						messageBoardsEditMessageCaptchaEnabled()) {
@@ -654,9 +639,6 @@ public class EditMessageMVCActionCommand extends BaseMVCActionCommand {
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private MBCategoryService _mbCategoryService;

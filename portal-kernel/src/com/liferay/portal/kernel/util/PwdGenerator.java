@@ -109,16 +109,6 @@ public class PwdGenerator {
 		}
 	}
 
-	public static String getPassword(
-		String key, int length, boolean useAllKeys) {
-
-		if (useAllKeys) {
-			return getPassword(key, length);
-		}
-
-		return getPassword(length, key);
-	}
-
 	public static String getPinNumber() {
 		return getPassword(4, KEY1);
 	}

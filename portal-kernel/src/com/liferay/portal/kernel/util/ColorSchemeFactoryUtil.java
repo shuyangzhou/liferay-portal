@@ -21,18 +21,8 @@ import java.util.Properties;
  */
 public class ColorSchemeFactoryUtil {
 
-	public static ColorScheme getColorScheme() {
-		return new ColorSchemeImpl();
-	}
-
 	public static ColorScheme getColorScheme(String colorSchemeId) {
 		return new ColorSchemeImpl(colorSchemeId);
-	}
-
-	public static ColorScheme getColorScheme(
-		String colorSchemeId, String name, String cssClass) {
-
-		return new ColorSchemeImpl(colorSchemeId, name, cssClass);
 	}
 
 	public static ColorScheme getDefaultRegularColorScheme() {

@@ -128,8 +128,6 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 				curStartValues, 0, cur - SearchContainer.DEFAULT_CUR + 1);
 		}
 		else {
-			cur = SearchContainer.DEFAULT_CUR;
-
 			curStartValues = new int[] {0};
 		}
 
@@ -159,9 +157,16 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 				}
 
 				if (kbTemplates.size() == delta) {
-					curStartValue = start + i;
+					if (curStartValues.length == cur) {
+						curStartValue = start + i;
 
-					break;
+						break;
+					}
+
+					curStartValues = ArrayUtil.append(
+						curStartValues, start + i);
+
+					kbTemplates.clear();
 				}
 
 				kbTemplates.add(curKBTemplate);
@@ -172,7 +177,7 @@ public class KBTemplateServiceImpl extends KBTemplateServiceBaseImpl {
 			end = start + _INTERVAL;
 		}
 
-		int total = ((cur - 1) * delta) + kbTemplates.size();
+		int total = ((curStartValues.length - 1) * delta) + kbTemplates.size();
 
 		if (curStartValue > 0) {
 			curStartValues = ArrayUtil.append(curStartValues, curStartValue);

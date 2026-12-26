@@ -37,18 +37,6 @@ public class PipingServletResponse extends HttpServletResponseWrapper {
 	}
 
 	public PipingServletResponse(
-		HttpServletResponse httpServletResponse, PrintWriter printWriter) {
-
-		super(httpServletResponse);
-
-		if (printWriter == null) {
-			throw new NullPointerException("Print writer is null");
-		}
-
-		_printWriter = printWriter;
-	}
-
-	public PipingServletResponse(
 		HttpServletResponse httpServletResponse,
 		ServletOutputStream servletOutputStream) {
 

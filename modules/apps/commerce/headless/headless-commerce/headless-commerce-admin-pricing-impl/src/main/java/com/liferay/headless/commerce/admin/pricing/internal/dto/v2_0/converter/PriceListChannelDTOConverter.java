@@ -9,6 +9,7 @@ import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListChannelRel;
 import com.liferay.commerce.price.list.service.CommercePriceListChannelRelService;
 import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.PriceListChannel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
@@ -43,7 +44,8 @@ public class PriceListChannelDTOConverter
 				(Long)dtoConverterContext.getId());
 
 		CommerceChannel commerceChannel =
-			commercePriceListChannelRel.getCommerceChannel();
+			_commerceChannelLocalService.fetchCommerceChannel(
+				commercePriceListChannelRel.getCommerceChannelId());
 		CommercePriceList commercePriceList =
 			commercePriceListChannelRel.getCommercePriceList();
 
@@ -51,8 +53,14 @@ public class PriceListChannelDTOConverter
 			{
 				setActions(dtoConverterContext::getActions);
 				setChannelExternalReferenceCode(
-					commerceChannel::getExternalReferenceCode);
-				setChannelId(commerceChannel::getCommerceChannelId);
+					() -> {
+						if (commerceChannel == null) {
+							return null;
+						}
+
+						return commerceChannel.getExternalReferenceCode();
+					});
+				setChannelId(commercePriceListChannelRel::getCommerceChannelId);
 				setOrder(commercePriceListChannelRel::getOrder);
 				setPriceListChannelId(
 					commercePriceListChannelRel::
@@ -63,6 +71,9 @@ public class PriceListChannelDTOConverter
 			}
 		};
 	}
+
+	@Reference
+	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommercePriceListChannelRelService

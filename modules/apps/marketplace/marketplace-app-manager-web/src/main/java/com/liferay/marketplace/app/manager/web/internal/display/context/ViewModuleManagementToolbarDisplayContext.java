@@ -82,8 +82,6 @@ public class ViewModuleManagementToolbarDisplayContext
 
 	@Override
 	public PortletURL getPortletURL() {
-		Bundle bundle = getBundle();
-
 		PortletURL portletURL = PortletURLBuilder.createRenderURL(
 			liferayPortletResponse
 		).setMVCPath(
@@ -95,9 +93,10 @@ public class ViewModuleManagementToolbarDisplayContext
 		).setParameter(
 			"pluginType", getPluginType()
 		).setParameter(
-			"symbolicName", bundle.getSymbolicName()
+			"symbolicName",
+			ParamUtil.getString(httpServletRequest, "symbolicName")
 		).setParameter(
-			"version", bundle.getVersion()
+			"version", ParamUtil.getString(httpServletRequest, "version")
 		).buildPortletURL();
 
 		if (_searchContainer != null) {
@@ -133,6 +132,12 @@ public class ViewModuleManagementToolbarDisplayContext
 		searchContainer.setOrderByType(getOrderByType());
 
 		Bundle bundle = getBundle();
+
+		if ((bundle == null) || (bundle.getBundleContext() == null)) {
+			_searchContainer = searchContainer;
+
+			return _searchContainer;
+		}
 
 		BundleContext bundleContext = bundle.getBundleContext();
 

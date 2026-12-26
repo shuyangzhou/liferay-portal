@@ -18,7 +18,6 @@ import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -32,69 +31,6 @@ import java.util.Set;
  * @author Shuyang Zhou
  */
 public class MetaInfoCacheServletResponse extends HttpServletResponseWrapper {
-
-	@SuppressWarnings("deprecation")
-	public static void finishResponse(
-			MetaData metaInfoDataBag, HttpServletResponse httpServletResponse)
-		throws IOException {
-
-		if (httpServletResponse.isCommitted()) {
-			return;
-		}
-
-		resetThrough(httpServletResponse);
-
-		for (Map.Entry<String, Set<Header>> entry :
-				metaInfoDataBag._headers.entrySet()) {
-
-			String key = entry.getKey();
-
-			boolean first = true;
-
-			for (Header header : entry.getValue()) {
-				if (first) {
-					header.setToResponse(key, httpServletResponse);
-
-					first = false;
-				}
-				else {
-					header.addToResponse(key, httpServletResponse);
-				}
-			}
-		}
-
-		if (metaInfoDataBag._location != null) {
-			httpServletResponse.sendRedirect(metaInfoDataBag._location);
-		}
-		else if (metaInfoDataBag._error) {
-			httpServletResponse.sendError(
-				metaInfoDataBag._status, metaInfoDataBag._errorMessage);
-		}
-		else {
-			if (metaInfoDataBag._charsetName != null) {
-				httpServletResponse.setCharacterEncoding(
-					metaInfoDataBag._charsetName);
-			}
-
-			if (metaInfoDataBag._contentLength != -1) {
-				httpServletResponse.setContentLengthLong(
-					metaInfoDataBag._contentLength);
-			}
-
-			if (metaInfoDataBag._contentType != null) {
-				httpServletResponse.setContentType(
-					metaInfoDataBag._contentType);
-			}
-
-			if (metaInfoDataBag._locale != null) {
-				httpServletResponse.setLocale(metaInfoDataBag._locale);
-			}
-
-			if (metaInfoDataBag._status != SC_OK) {
-				httpServletResponse.setStatus(metaInfoDataBag._status);
-			}
-		}
-	}
 
 	public MetaInfoCacheServletResponse(
 		HttpServletResponse httpServletResponse) {
@@ -186,12 +122,6 @@ public class MetaInfoCacheServletResponse extends HttpServletResponseWrapper {
 		return _metaData._headers.containsKey(name);
 	}
 
-	public void finishResponse() throws IOException {
-		finishResponse(_metaData, (HttpServletResponse)getResponse());
-
-		_committed = true;
-	}
-
 	@Override
 	public void flushBuffer() throws IOException {
 		_committed = true;
@@ -274,10 +204,6 @@ public class MetaInfoCacheServletResponse extends HttpServletResponseWrapper {
 	@Override
 	public Locale getLocale() {
 		return _metaData._locale;
-	}
-
-	public MetaData getMetaData() {
-		return _metaData;
 	}
 
 	@Override
@@ -554,37 +480,6 @@ public class MetaInfoCacheServletResponse extends HttpServletResponseWrapper {
 			_metaData._locale, ", status=", _metaData._status, "}");
 	}
 
-	public static class MetaData implements Serializable {
-
-		private int _bufferSize;
-		private String _charsetName;
-		private long _contentLength = -1;
-		private String _contentType;
-		private boolean _error;
-		private String _errorMessage;
-		private final Map<String, Set<Header>> _headers = new HashMap<>();
-		private Locale _locale;
-		private String _location;
-		private int _status = SC_OK;
-
-	}
-
-	protected static void resetThrough(
-		HttpServletResponse httpServletResponse) {
-
-		if (httpServletResponse instanceof MetaInfoCacheServletResponse) {
-			MetaInfoCacheServletResponse metaInfoCacheServletResponse =
-				(MetaInfoCacheServletResponse)httpServletResponse;
-
-			resetThrough(
-				(HttpServletResponse)
-					metaInfoCacheServletResponse.getResponse());
-		}
-		else {
-			httpServletResponse.reset();
-		}
-	}
-
 	/**
 	 * Stub method for subclass to provide buffer resetting logic.
 	 *
@@ -611,5 +506,20 @@ public class MetaInfoCacheServletResponse extends HttpServletResponseWrapper {
 
 	private boolean _committed;
 	private final MetaData _metaData = new MetaData();
+
+	private static class MetaData {
+
+		private int _bufferSize;
+		private String _charsetName;
+		private long _contentLength = -1;
+		private String _contentType;
+		private boolean _error;
+		private String _errorMessage;
+		private final Map<String, Set<Header>> _headers = new HashMap<>();
+		private Locale _locale;
+		private String _location;
+		private int _status = SC_OK;
+
+	}
 
 }

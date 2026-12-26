@@ -109,7 +109,7 @@ public class SplitThreadMVCActionCommand extends BaseMVCActionCommand {
 			MBGroupServiceSettings mbGroupServiceSettings =
 				MBRequestUtil.getMBGroupServiceSettings(
 					_portal.getHttpServletRequest(actionRequest),
-					themeDisplay.getScopeGroupId());
+					themeDisplay.getSiteGroupId());
 
 			String layoutFullURL = _portal.getLayoutFullURL(themeDisplay);
 

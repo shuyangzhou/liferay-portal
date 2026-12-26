@@ -55,13 +55,9 @@ public class LayoutInfoItemLanguagesProviderUtil {
 			}
 		}
 
-		availableLocalesIds.add(getDefaultLanguageId(layout));
+		availableLocalesIds.add(layout.getDefaultLanguageId());
 
 		return availableLocalesIds.toArray(new String[0]);
-	}
-
-	public static String getDefaultLanguageId(Layout layout) {
-		return layout.getDefaultLanguageId();
 	}
 
 	private static List<FragmentEntryLink> _getFragmentEntryLinks(

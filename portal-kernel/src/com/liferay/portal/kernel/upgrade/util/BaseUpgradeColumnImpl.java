@@ -30,11 +30,6 @@ public abstract class BaseUpgradeColumnImpl implements UpgradeColumn {
 	}
 
 	@Override
-	public Object getNewValue() {
-		return _newValue;
-	}
-
-	@Override
 	public Integer getOldColumnType(Integer defaultType) {
 		if (_oldColumnType == null) {
 			return defaultType;
@@ -54,17 +49,11 @@ public abstract class BaseUpgradeColumnImpl implements UpgradeColumn {
 	}
 
 	@Override
-	public void setNewValue(Object newValue) {
-		_newValue = newValue;
-	}
-
-	@Override
 	public void setOldValue(Object oldValue) {
 		_oldValue = oldValue;
 	}
 
 	private final String _name;
-	private Object _newValue;
 	private final Integer _oldColumnType;
 	private Object _oldValue;
 

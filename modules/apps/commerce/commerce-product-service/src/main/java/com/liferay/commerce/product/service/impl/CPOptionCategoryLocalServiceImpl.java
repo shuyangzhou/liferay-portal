@@ -416,7 +416,9 @@ public class CPOptionCategoryLocalServiceImpl
 			throw new CPOptionCategoryKeyException();
 		}
 
-		if (MapUtil.isEmpty(titleMap)) {
+		if (MapUtil.isEmpty(titleMap) ||
+			Validator.isNull(titleMap.get(LocaleUtil.getSiteDefault()))) {
+
 			throw new CPOptionCategoryTitleException("Title is empty");
 		}
 	}

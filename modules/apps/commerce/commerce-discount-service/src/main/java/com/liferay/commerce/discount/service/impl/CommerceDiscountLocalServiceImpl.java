@@ -41,6 +41,8 @@ import com.liferay.commerce.discount.service.persistence.CommerceDiscountRulePer
 import com.liferay.commerce.discount.target.CommerceDiscountTarget;
 import com.liferay.commerce.discount.target.CommerceDiscountTargetRegistry;
 import com.liferay.commerce.discount.util.comparator.CommerceDiscountCreateDateComparator;
+import com.liferay.commerce.price.list.model.CommercePriceListDiscountRelTable;
+import com.liferay.commerce.price.list.service.CommercePriceListDiscountRelLocalService;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassLocalService;
 import com.liferay.commerce.product.model.CPDefinition;
@@ -521,6 +523,27 @@ public class CommerceDiscountLocalServiceImpl
 		_commerceDiscountUsageEntryLocalService.
 			deleteCommerceUsageEntryByDiscountId(
 				commerceDiscount.getCommerceDiscountId());
+
+		List<Long> commercePriceListDiscountRelIds =
+			_commercePriceListDiscountRelLocalService.dslQuery(
+				DSLQueryFactoryUtil.select(
+					CommercePriceListDiscountRelTable.INSTANCE.
+						commercePriceListDiscountRelId
+				).from(
+					CommercePriceListDiscountRelTable.INSTANCE
+				).where(
+					CommercePriceListDiscountRelTable.INSTANCE.
+						commerceDiscountId.eq(
+							commerceDiscount.getCommerceDiscountId())
+				));
+
+		for (long commercePriceListDiscountRelId :
+				commercePriceListDiscountRelIds) {
+
+			_commercePriceListDiscountRelLocalService.
+				deleteCommercePriceListDiscountRel(
+					commercePriceListDiscountRelId);
+		}
 
 		_expandoRowLocalService.deleteRows(
 			commerceDiscount.getCommerceDiscountId());
@@ -1863,6 +1886,10 @@ public class CommerceDiscountLocalServiceImpl
 	@Reference
 	private CommerceDiscountUsageEntryLocalService
 		_commerceDiscountUsageEntryLocalService;
+
+	@Reference
+	private CommercePriceListDiscountRelLocalService
+		_commercePriceListDiscountRelLocalService;
 
 	@Reference
 	private CommercePricingClassLocalService _commercePricingClassLocalService;

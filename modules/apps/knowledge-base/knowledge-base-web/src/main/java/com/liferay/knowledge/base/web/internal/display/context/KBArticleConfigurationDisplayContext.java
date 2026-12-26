@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.taglib.portlet.ActionURLTag;
@@ -42,13 +41,12 @@ public class KBArticleConfigurationDisplayContext {
 	public KBArticleConfigurationDisplayContext(
 		HttpServletRequest httpServletRequest, ItemSelector itemSelector,
 		KBArticleService kbArticleService,
-		LiferayPortletResponse liferayPortletResponse, Portal portal) {
+		LiferayPortletResponse liferayPortletResponse) {
 
 		_httpServletRequest = httpServletRequest;
 		_itemSelector = itemSelector;
 		_kbArticleService = kbArticleService;
 		_liferayPortletResponse = liferayPortletResponse;
-		_portal = portal;
 	}
 
 	public Map<String, Object> getComponentContext()
@@ -248,6 +246,5 @@ public class KBArticleConfigurationDisplayContext {
 		_kbArticlePortletInstanceConfiguration;
 	private final KBArticleService _kbArticleService;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private final Portal _portal;
 
 }

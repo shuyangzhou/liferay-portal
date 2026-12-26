@@ -19,6 +19,9 @@
 			</div>
 		</c:if>
 
+		<liferay-ui:error exception="<%= FileExtensionException.class %>" message="please-upload-a-file-with-a-valid-extension-jar-lpkg-or-war" />
+		<liferay-ui:error exception="<%= UploadException.class %>" message="an-unexpected-error-occurred-while-connecting-to-the-specified-url" />
+		<liferay-ui:error key="errorConnectingToURL" message="an-unexpected-error-occurred-while-connecting-to-the-specified-url" />
 		<liferay-ui:error key="invalidURL" message="please-enter-a-valid-url" />
 
 		<liferay-ui:success key="pluginDownloaded" message="the-plugin-was-downloaded-successfully-and-is-now-being-installed" />

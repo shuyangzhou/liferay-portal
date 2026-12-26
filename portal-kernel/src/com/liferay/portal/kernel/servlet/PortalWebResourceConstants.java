@@ -16,20 +16,6 @@ public class PortalWebResourceConstants {
 
 	public static final String RESOURCE_TYPE_EDITOR_CKEDITOR = "ckeditor";
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String RESOURCE_TYPE_EDITOR_SIMPLEEDITOR =
-		"simpleeditor";
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String RESOURCE_TYPE_EDITOR_TINYMCEEDITOR =
-		"tinymceeditor";
-
 	public static final String RESOURCE_TYPE_JS = "js";
 
 	public static final String RESOURCE_TYPE_JS_BUNDLE_CONFIG =
@@ -41,7 +27,5 @@ public class PortalWebResourceConstants {
 
 	public static final String RESOURCE_TYPE_THEME_CONTRIBUTOR =
 		"theme_contributor";
-
-	public static final String RESOURCE_TYPE_THEMES = "themes";
 
 }

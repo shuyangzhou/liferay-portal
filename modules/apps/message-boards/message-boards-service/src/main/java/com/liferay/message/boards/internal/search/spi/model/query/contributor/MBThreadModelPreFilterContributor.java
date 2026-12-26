@@ -29,7 +29,7 @@ public class MBThreadModelPreFilterContributor
 		BooleanFilter booleanFilter, ModelSearchSettings modelSearchSettings,
 		SearchContext searchContext) {
 
-		addWorkflowStatusFilter(
+		workflowStatusModelPreFilterContributor.contribute(
 			booleanFilter, modelSearchSettings, searchContext);
 
 		boolean discussion = GetterUtil.getBoolean(
@@ -53,14 +53,6 @@ public class MBThreadModelPreFilterContributor
 			booleanFilter.addRequiredTerm(
 				"participantUserIds", participantUserId);
 		}
-	}
-
-	protected void addWorkflowStatusFilter(
-		BooleanFilter booleanFilter, ModelSearchSettings modelSearchSettings,
-		SearchContext searchContext) {
-
-		workflowStatusModelPreFilterContributor.contribute(
-			booleanFilter, modelSearchSettings, searchContext);
 	}
 
 	@Reference(target = "(model.pre.filter.contributor.id=WorkflowStatus)")

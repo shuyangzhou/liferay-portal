@@ -9,9 +9,7 @@ import com.liferay.fragment.renderer.FragmentRendererController;
 import com.liferay.info.form.InfoForm;
 import com.liferay.info.item.provider.InfoItemFormProvider;
 import com.liferay.layout.admin.web.internal.util.LayoutInfoItemFormProviderUtil;
-import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Layout;
+import com.liferay.layout.admin.web.internal.util.SegmentsExperienceLayoutUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.segments.model.SegmentsExperience;
 
@@ -33,30 +31,10 @@ public class LayoutSegmentsExperienceInfoItemFormProvider
 	@Override
 	public InfoForm getInfoForm(SegmentsExperience segmentsExperience) {
 		return LayoutInfoItemFormProviderUtil.getInfoForm(
-			_fragmentRendererController, _getLayout(segmentsExperience),
+			_fragmentRendererController,
+			SegmentsExperienceLayoutUtil.getLayout(
+				_layoutLocalService, segmentsExperience),
 			segmentsExperience.getSegmentsExperienceId());
-	}
-
-	private Layout _getLayout(SegmentsExperience segmentsExperience) {
-		try {
-			Layout layout = _layoutLocalService.getLayout(
-				segmentsExperience.getPlid());
-
-			if (layout.isDraftLayout()) {
-				return layout;
-			}
-
-			Layout draftLayout = layout.fetchDraftLayout();
-
-			if (draftLayout != null) {
-				return draftLayout;
-			}
-
-			return layout;
-		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
-		}
 	}
 
 	@Reference

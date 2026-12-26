@@ -6,6 +6,7 @@
 package com.liferay.commerce.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.commerce.exception.CommerceOrderTypeNameException;
 import com.liferay.commerce.exception.NoSuchOrderTypeException;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.CommerceOrderTypeLocalService;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -53,6 +55,31 @@ public class CommerceOrderTypeLocalServiceTest {
 
 		_serviceContext = ServiceContextTestUtil.getServiceContext(
 			_user.getCompanyId(), 0, _user.getUserId());
+	}
+
+	@Test(expected = CommerceOrderTypeNameException.class)
+	public void testAddCommerceOrderTypeWithoutDefaultName() throws Exception {
+		frutillaRule.scenario(
+			"Add an order type without a name in the default language"
+		).given(
+			"A name in another language"
+		).when(
+			"The order type is added"
+		).then(
+			"A CommerceOrderTypeNameException is thrown"
+		);
+
+		Calendar calendar = CalendarFactoryUtil.getCalendar(
+			_user.getTimeZone());
+
+		_commerceOrderTypeLocalService.addCommerceOrderType(
+			RandomTestUtil.randomString(), _user.getUserId(),
+			RandomTestUtil.randomLocaleStringMap(LocaleUtil.SPAIN),
+			RandomTestUtil.randomLocaleStringMap(), true,
+			calendar.get(Calendar.MONTH), calendar.get(Calendar.DATE),
+			calendar.get(Calendar.YEAR), calendar.get(Calendar.HOUR_OF_DAY),
+			calendar.get(Calendar.MINUTE), 0, 0, 0, 0, 0, 0, true,
+			_serviceContext);
 	}
 
 	@Test

@@ -23,10 +23,6 @@ public abstract class ComparatorAdapter<T, V> implements Comparator<T> {
 		return _comparator.compare(adapt(o1), adapt(o2));
 	}
 
-	public Comparator<V> getAdaptedComparator() {
-		return _comparator;
-	}
-
 	@Override
 	public String toString() {
 		return _comparator.toString();

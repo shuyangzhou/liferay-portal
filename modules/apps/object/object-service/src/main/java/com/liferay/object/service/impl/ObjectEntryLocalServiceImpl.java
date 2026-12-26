@@ -378,7 +378,8 @@ public class ObjectEntryLocalServiceImpl
 		if (!objectDefinition.isEnableObjectEntryDraft() ||
 			!objectDefinition.isEnableObjectEntryVersioning()) {
 
-			throw new ObjectEntryStatusException("Draft status is not allowed");
+			throw new ObjectEntryStatusException(
+				"Draft status is not allowed", "draft-status-is-not-allowed");
 		}
 
 		ObjectEntry draftObjectEntry = _addObjectEntry(
@@ -8461,7 +8462,10 @@ public class ObjectEntryLocalServiceImpl
 							throw new ObjectEntryStatusException(
 								"Draft root descendant nodes cannot be added " +
 									"when the root node has incomplete " +
-										"workflow instance");
+										"workflow instance",
+								"this-entry-cannot-be-saved-as-a-draft-until-" +
+									"the-workflow-of-its-root-entry-is-" +
+										"completed");
 						}
 					}
 
@@ -10038,7 +10042,8 @@ public class ObjectEntryLocalServiceImpl
 			((status != null) && (status != WorkflowConstants.STATUS_DRAFT) &&
 			 !objectDefinition.isEnableObjectEntryVersioning())) {
 
-			throw new ObjectEntryStatusException("Draft status is not allowed");
+			throw new ObjectEntryStatusException(
+				"Draft status is not allowed", "draft-status-is-not-allowed");
 		}
 	}
 

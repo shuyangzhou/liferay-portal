@@ -601,6 +601,8 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 			}
 
 			if (parentFolderId != folder.getParentFolderId()) {
+				serviceContext.setScopeGroupId(groupId);
+
 				_dlAppService.moveFolder(
 					folder.getFolderId(), parentFolderId, serviceContext);
 			}
@@ -719,6 +721,8 @@ public class DLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 				serviceContext);
 
 			if (fileEntry.getFolderId() != newParentFolderId) {
+				serviceContext.setScopeGroupId(groupId);
+
 				_dlAppService.moveFileEntry(
 					fileEntry.getFileEntryId(), newParentFolderId,
 					serviceContext);

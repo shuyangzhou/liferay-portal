@@ -1069,6 +1069,10 @@ public class CPAttachmentFileEntryLocalServiceImpl
 			defaultTitle = fileEntry.getFileName();
 		}
 
+		if (titleMap == null) {
+			return Collections.singletonMap(defaultLocale, defaultTitle);
+		}
+
 		if (Validator.isNotNull(titleMap.get(defaultLocale))) {
 			return titleMap;
 		}

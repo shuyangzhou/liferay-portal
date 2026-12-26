@@ -28,14 +28,6 @@ public class ServiceReferenceServiceTupleComparator<S>
 		ServiceReferenceServiceTuple<S, ?> serviceReferenceServiceTuple1,
 		ServiceReferenceServiceTuple<S, ?> serviceReferenceServiceTuple2) {
 
-		if (serviceReferenceServiceTuple1 == null) {
-			if (serviceReferenceServiceTuple2 == null) {
-				return 0;
-			}
-
-			return -1;
-		}
-
 		ServiceReference<S> serviceReference1 =
 			serviceReferenceServiceTuple1.getServiceReference();
 		ServiceReference<S> serviceReference2 =

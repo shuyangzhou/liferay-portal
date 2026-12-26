@@ -80,15 +80,9 @@ public class ExtRepositoryQueryMapperImpl implements ExtRepositoryQueryMapper {
 				return _extRepositoryAdapter.getExtRepositoryObjectKey(
 					folderId);
 			}
-			catch (PortalException portalException) {
+			catch (PortalException | SystemException exception) {
 				throw new SearchException(
-					"Unable to get folder folder " + fieldValue,
-					portalException);
-			}
-			catch (SystemException systemException) {
-				throw new SearchException(
-					"Unable to get folder folder " + fieldValue,
-					systemException);
+					"Unable to get folder folder " + fieldValue, exception);
 			}
 		}
 		else if (fieldName.equals(Field.USER_ID)) {

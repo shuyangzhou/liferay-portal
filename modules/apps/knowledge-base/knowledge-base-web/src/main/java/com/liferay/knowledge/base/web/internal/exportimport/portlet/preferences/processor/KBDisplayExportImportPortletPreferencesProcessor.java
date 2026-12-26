@@ -19,6 +19,8 @@ import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.service.KBFolderLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -129,9 +131,15 @@ public class KBDisplayExportImportPortletPreferencesProcessor
 					}
 				}
 				else {
-					StagedModelDataHandlerUtil.exportReferenceStagedModel(
-						portletDataContext, portletDataContext.getPortletId(),
-						rootFolder);
+					try {
+						_exportKBFolder(rootFolder, portletDataContext);
+					}
+					catch (PortletDataException portletDataException) {
+						throw portletDataException;
+					}
+					catch (PortalException portalException) {
+						throw new PortletDataException(portalException);
+					}
 				}
 			}
 		}
@@ -199,6 +207,32 @@ public class KBDisplayExportImportPortletPreferencesProcessor
 		}
 
 		return portletPreferences;
+	}
+
+	private void _exportKBFolder(
+			KBFolder kbFolder, PortletDataContext portletDataContext)
+		throws PortalException {
+
+		StagedModelDataHandlerUtil.exportReferenceStagedModel(
+			portletDataContext, portletDataContext.getPortletId(), kbFolder);
+
+		for (KBArticle kbArticle :
+				_kbArticleLocalService.getAllDescendantKBArticles(
+					kbFolder.getKbFolderId(), WorkflowConstants.STATUS_APPROVED,
+					null)) {
+
+			StagedModelDataHandlerUtil.exportReferenceStagedModel(
+				portletDataContext, portletDataContext.getPortletId(),
+				kbArticle);
+		}
+
+		for (KBFolder childKBFolder :
+				_kbFolderLocalService.getKBFolders(
+					kbFolder.getGroupId(), kbFolder.getKbFolderId(),
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS)) {
+
+			_exportKBFolder(childKBFolder, portletDataContext);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

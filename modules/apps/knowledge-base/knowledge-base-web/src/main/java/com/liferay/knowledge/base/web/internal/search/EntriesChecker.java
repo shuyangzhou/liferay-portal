@@ -5,16 +5,14 @@
 
 package com.liferay.knowledge.base.web.internal.search;
 
-import com.liferay.knowledge.base.exception.NoSuchArticleException;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBFolder;
-import com.liferay.knowledge.base.service.KBArticleServiceUtil;
-import com.liferay.knowledge.base.service.KBFolderServiceUtil;
 import com.liferay.knowledge.base.web.internal.security.permission.resource.KBArticlePermission;
 import com.liferay.knowledge.base.web.internal.security.permission.resource.KBFolderPermission;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
+import com.liferay.portal.kernel.dao.search.ResultRow;
 import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -23,9 +21,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -61,30 +57,14 @@ public class EntriesChecker extends EmptyOnClickRowChecker {
 
 	@Override
 	public String getRowCheckBox(
-		HttpServletRequest httpServletRequest, boolean checked,
-		boolean disabled, String primaryKey) {
+		HttpServletRequest httpServletRequest, ResultRow resultRow) {
 
 		try {
-			KBArticle kbArticle = null;
-			KBFolder kbFolder = null;
-
-			long entryId = GetterUtil.getLong(primaryKey);
-
-			try {
-				kbArticle = KBArticleServiceUtil.getLatestKBArticle(
-					entryId, WorkflowConstants.STATUS_ANY);
-			}
-			catch (NoSuchArticleException noSuchArticleException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(noSuchArticleException);
-				}
-
-				kbFolder = KBFolderServiceUtil.getKBFolder(entryId);
-			}
+			Object object = resultRow.getObject();
 
 			String name = null;
 
-			if (kbArticle != null) {
+			if (object instanceof KBArticle kbArticle) {
 				name = KBArticle.class.getSimpleName();
 
 				if (!KBArticlePermission.contains(
@@ -97,7 +77,8 @@ public class EntriesChecker extends EmptyOnClickRowChecker {
 				name = KBFolder.class.getSimpleName();
 
 				if (!KBFolderPermission.contains(
-						_permissionChecker, kbFolder, ActionKeys.DELETE)) {
+						_permissionChecker, (KBFolder)object,
+						ActionKeys.DELETE)) {
 
 					return StringPool.BLANK;
 				}
@@ -110,10 +91,10 @@ public class EntriesChecker extends EmptyOnClickRowChecker {
 					"toggleActionsButton();";
 
 			return getRowCheckBox(
-				httpServletRequest, checked, disabled,
+				httpServletRequest, isChecked(object), isDisabled(object),
 				_liferayPortletResponse.getNamespace() + RowChecker.ROW_IDS +
 					name,
-				primaryKey, checkBoxRowIds, checkBoxAllRowIds,
+				resultRow.getPrimaryKey(), checkBoxRowIds, checkBoxAllRowIds,
 				checkBoxPostOnClick);
 		}
 		catch (Exception exception) {

@@ -13,7 +13,6 @@ import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderResponse;
@@ -21,6 +20,7 @@ import jakarta.portlet.RenderResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -55,14 +55,9 @@ public class LockedItemsDisplayContext {
 	}
 
 	public String getNavigation() {
-		if (Validator.isNotNull(_navigation)) {
-			return _navigation;
-		}
+		LockedItemsRenderer lockedItemsRenderer = _getLockedItemsRenderer();
 
-		_navigation = ParamUtil.getString(
-			_httpServletRequest, "navigation", "layouts");
-
-		return _navigation;
+		return lockedItemsRenderer.getKey();
 	}
 
 	public VerticalNavItemList getVerticalNavItemList() {
@@ -95,9 +90,21 @@ public class LockedItemsDisplayContext {
 			return _lockedItemsRenderer;
 		}
 
-		_lockedItemsRenderer =
-			_lockedItemsRendererRegistry.getLockedItemsRenderer(
-				getNavigation());
+		List<LockedItemsRenderer> lockedItemsRenderers =
+			_lockedItemsRendererRegistry.getLockedItemsRenderers();
+
+		String navigation = ParamUtil.getString(
+			_httpServletRequest, "navigation", "layouts");
+
+		for (LockedItemsRenderer lockedItemsRenderer : lockedItemsRenderers) {
+			if (Objects.equals(lockedItemsRenderer.getKey(), navigation)) {
+				_lockedItemsRenderer = lockedItemsRenderer;
+
+				return _lockedItemsRenderer;
+			}
+		}
+
+		_lockedItemsRenderer = lockedItemsRenderers.getFirst();
 
 		return _lockedItemsRenderer;
 	}
@@ -123,7 +130,6 @@ public class LockedItemsDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private LockedItemsRenderer _lockedItemsRenderer;
 	private final LockedItemsRendererRegistry _lockedItemsRendererRegistry;
-	private String _navigation;
 	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;
 

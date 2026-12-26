@@ -6,6 +6,7 @@
 package com.liferay.headless.commerce.admin.pricing.internal.dto.v2_0.converter;
 
 import com.liferay.account.model.AccountEntry;
+import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListAccountRel;
 import com.liferay.commerce.price.list.service.CommercePriceListAccountRelService;
@@ -42,19 +43,31 @@ public class PriceListAccountDTOConverter
 			_commercePriceListAccountRelService.getCommercePriceListAccountRel(
 				(Long)dtoConverterContext.getId());
 
-		AccountEntry accountEntry =
-			commercePriceListAccountRel.getAccountEntry();
+		AccountEntry accountEntry = _accountEntryLocalService.fetchAccountEntry(
+			commercePriceListAccountRel.getCommerceAccountId());
 		CommercePriceList commercePriceList =
 			commercePriceListAccountRel.getCommercePriceList();
 
 		return new PriceListAccount() {
 			{
 				setAccountExternalReferenceCode(
-					accountEntry::getExternalReferenceCode);
-				setAccountId(accountEntry::getAccountEntryId);
+					() -> {
+						if (accountEntry == null) {
+							return null;
+						}
+
+						return accountEntry.getExternalReferenceCode();
+					});
+				setAccountId(commercePriceListAccountRel::getCommerceAccountId);
 				setAccountType(
-					() -> PriceListAccount.AccountType.create(
-						accountEntry.getType()));
+					() -> {
+						if (accountEntry == null) {
+							return null;
+						}
+
+						return PriceListAccount.AccountType.create(
+							accountEntry.getType());
+					});
 				setActions(dtoConverterContext::getActions);
 				setOrder(commercePriceListAccountRel::getOrder);
 				setPriceListAccountId(
@@ -66,6 +79,9 @@ public class PriceListAccountDTOConverter
 			}
 		};
 	}
+
+	@Reference
+	private AccountEntryLocalService _accountEntryLocalService;
 
 	@Reference
 	private CommercePriceListAccountRelService

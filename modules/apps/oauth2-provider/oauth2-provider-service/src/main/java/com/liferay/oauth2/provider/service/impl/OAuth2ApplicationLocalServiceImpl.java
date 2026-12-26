@@ -37,6 +37,7 @@ import com.liferay.oauth2.provider.util.OAuth2JWKValidatorUtil;
 import com.liferay.oauth2.provider.util.OAuth2SecureRandomGenerator;
 import com.liferay.oauth2.provider.util.builder.OAuth2ScopeBuilder;
 import com.liferay.osgi.util.configuration.ConfigurationFactoryUtil;
+import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.petra.string.StringBundler;
@@ -134,86 +135,22 @@ public class OAuth2ApplicationLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		if (allowedGrantTypesList == null) {
-			allowedGrantTypesList = new ArrayList<>();
-		}
+		return _addOAuth2Application(
+			companyId, userId, userName, allowedGrantTypesList,
+			clientAuthenticationMethod, clientCredentialUserId, clientId,
+			clientProfile, clientSecret, description, featuresList, homePageURL,
+			iconFileEntryId, jwks, name, privacyPolicyURL, redirectURIsList,
+			rememberDevice, trustedApplication,
+			oAuth2ApplicationId -> {
+				if (builderConsumer == null) {
+					return null;
+				}
 
-		if (Validator.isBlank(clientAuthenticationMethod)) {
-			clientAuthenticationMethod =
-				OAuthConstants.TOKEN_ENDPOINT_AUTH_POST;
-		}
-
-		if (Validator.isBlank(clientId)) {
-			clientId = OAuth2SecureRandomGenerator.generateClientId();
-		}
-		else {
-			clientId = StringUtil.trim(clientId);
-		}
-
-		homePageURL = StringUtil.trim(homePageURL);
-		name = StringUtil.trim(name);
-		privacyPolicyURL = StringUtil.trim(privacyPolicyURL);
-
-		if (redirectURIsList == null) {
-			redirectURIsList = new ArrayList<>();
-		}
-
-		_validate(
-			companyId, allowedGrantTypesList, clientAuthenticationMethod,
-			clientId, clientSecret, homePageURL, jwks, name, privacyPolicyURL,
-			redirectURIsList);
-
-		long oAuth2ApplicationId = counterLocalService.increment(
-			OAuth2Application.class.getName());
-
-		User user = _userLocalService.getUser(clientCredentialUserId);
-
-		OAuth2Application oAuth2Application =
-			oAuth2ApplicationPersistence.create(oAuth2ApplicationId);
-
-		oAuth2Application.setCompanyId(companyId);
-		oAuth2Application.setUserId(userId);
-		oAuth2Application.setUserName(userName);
-		oAuth2Application.setCreateDate(new Date());
-		oAuth2Application.setModifiedDate(new Date());
-		oAuth2Application.setAllowedGrantTypesList(allowedGrantTypesList);
-		oAuth2Application.setClientAuthenticationMethod(
-			clientAuthenticationMethod);
-		oAuth2Application.setClientCredentialUserId(user.getUserId());
-		oAuth2Application.setClientCredentialUserName(user.getScreenName());
-		oAuth2Application.setClientId(clientId);
-		oAuth2Application.setClientProfile(clientProfile);
-		oAuth2Application.setDescription(description);
-		oAuth2Application.setFeaturesList(featuresList);
-		oAuth2Application.setHomePageURL(homePageURL);
-		oAuth2Application.setIconFileEntryId(iconFileEntryId);
-		oAuth2Application.setJwks(jwks);
-		oAuth2Application.setName(name);
-		oAuth2Application.setPrivacyPolicyURL(privacyPolicyURL);
-		oAuth2Application.setRedirectURIsList(redirectURIsList);
-		oAuth2Application.setRememberDevice(rememberDevice);
-		oAuth2Application.setTrustedApplication(trustedApplication);
-
-		if (builderConsumer != null) {
-			OAuth2ApplicationScopeAliases oAuth2ApplicationScopeAliases =
-				_oAuth2ApplicationScopeAliasesLocalService.
+				return _oAuth2ApplicationScopeAliasesLocalService.
 					addOAuth2ApplicationScopeAliases(
 						companyId, userId, userName, oAuth2ApplicationId,
 						builderConsumer);
-
-			oAuth2Application.setOAuth2ApplicationScopeAliasesId(
-				oAuth2ApplicationScopeAliases.
-					getOAuth2ApplicationScopeAliasesId());
-		}
-
-		_resourceLocalService.addResources(
-			oAuth2Application.getCompanyId(), 0, oAuth2Application.getUserId(),
-			OAuth2Application.class.getName(),
-			oAuth2Application.getOAuth2ApplicationId(), false, false, false);
-
-		_setClientSecret(clientSecret, oAuth2Application);
-
-		return oAuth2ApplicationPersistence.update(oAuth2Application);
+			});
 	}
 
 	@Override
@@ -229,90 +166,22 @@ public class OAuth2ApplicationLocalServiceImpl
 			boolean trustedApplication, ServiceContext serviceContext)
 		throws PortalException {
 
-		if (allowedGrantTypesList == null) {
-			allowedGrantTypesList = new ArrayList<>();
-		}
+		return _addOAuth2Application(
+			companyId, userId, userName, allowedGrantTypesList,
+			clientAuthenticationMethod, clientCredentialUserId, clientId,
+			clientProfile, clientSecret, description, featuresList, homePageURL,
+			iconFileEntryId, jwks, name, privacyPolicyURL, redirectURIsList,
+			rememberDevice, trustedApplication,
+			oAuth2ApplicationId -> {
+				if (ListUtil.isEmpty(scopeAliasesList)) {
+					return null;
+				}
 
-		if (Validator.isBlank(clientAuthenticationMethod)) {
-			clientAuthenticationMethod =
-				OAuthConstants.TOKEN_ENDPOINT_AUTH_POST;
-		}
-
-		if (Validator.isBlank(clientId)) {
-			clientId = OAuth2SecureRandomGenerator.generateClientId();
-		}
-		else {
-			clientId = StringUtil.trim(clientId);
-		}
-
-		homePageURL = StringUtil.trim(homePageURL);
-		name = StringUtil.trim(name);
-		privacyPolicyURL = StringUtil.trim(privacyPolicyURL);
-
-		if (redirectURIsList == null) {
-			redirectURIsList = new ArrayList<>();
-		}
-
-		if (scopeAliasesList == null) {
-			scopeAliasesList = new ArrayList<>();
-		}
-
-		_validate(
-			companyId, allowedGrantTypesList, clientAuthenticationMethod,
-			clientId, clientSecret, homePageURL, jwks, name, privacyPolicyURL,
-			redirectURIsList);
-
-		long oAuth2ApplicationId = counterLocalService.increment(
-			OAuth2Application.class.getName());
-
-		User user = _userLocalService.getUser(clientCredentialUserId);
-
-		OAuth2Application oAuth2Application =
-			oAuth2ApplicationPersistence.create(oAuth2ApplicationId);
-
-		oAuth2Application.setCompanyId(companyId);
-		oAuth2Application.setUserId(userId);
-		oAuth2Application.setUserName(userName);
-		oAuth2Application.setCreateDate(new Date());
-		oAuth2Application.setModifiedDate(new Date());
-		oAuth2Application.setAllowedGrantTypesList(allowedGrantTypesList);
-		oAuth2Application.setClientAuthenticationMethod(
-			clientAuthenticationMethod);
-		oAuth2Application.setClientCredentialUserId(user.getUserId());
-		oAuth2Application.setClientCredentialUserName(user.getScreenName());
-		oAuth2Application.setClientId(clientId);
-		oAuth2Application.setClientProfile(clientProfile);
-		oAuth2Application.setDescription(description);
-		oAuth2Application.setFeaturesList(featuresList);
-		oAuth2Application.setHomePageURL(homePageURL);
-		oAuth2Application.setIconFileEntryId(iconFileEntryId);
-		oAuth2Application.setJwks(jwks);
-		oAuth2Application.setName(name);
-		oAuth2Application.setPrivacyPolicyURL(privacyPolicyURL);
-		oAuth2Application.setRedirectURIsList(redirectURIsList);
-		oAuth2Application.setRememberDevice(rememberDevice);
-		oAuth2Application.setTrustedApplication(trustedApplication);
-
-		if (ListUtil.isNotEmpty(scopeAliasesList)) {
-			OAuth2ApplicationScopeAliases oAuth2ApplicationScopeAliases =
-				_oAuth2ApplicationScopeAliasesLocalService.
+				return _oAuth2ApplicationScopeAliasesLocalService.
 					addOAuth2ApplicationScopeAliases(
 						companyId, userId, userName, oAuth2ApplicationId,
 						scopeAliasesList);
-
-			oAuth2Application.setOAuth2ApplicationScopeAliasesId(
-				oAuth2ApplicationScopeAliases.
-					getOAuth2ApplicationScopeAliasesId());
-		}
-
-		_resourceLocalService.addResources(
-			oAuth2Application.getCompanyId(), 0, oAuth2Application.getUserId(),
-			OAuth2Application.class.getName(),
-			oAuth2Application.getOAuth2ApplicationId(), false, false, false);
-
-		_setClientSecret(clientSecret, oAuth2Application);
-
-		return oAuth2ApplicationPersistence.update(oAuth2Application);
+			});
 	}
 
 	@Override
@@ -529,7 +398,7 @@ public class OAuth2ApplicationLocalServiceImpl
 		for (OAuth2Application oAuth2Application :
 				oAuth2ApplicationPersistence.findByCompanyId(companyId)) {
 
-			deleteOAuth2Application(oAuth2Application.getOAuth2ApplicationId());
+			deleteOAuth2Application(oAuth2Application);
 		}
 	}
 
@@ -834,6 +703,101 @@ public class OAuth2ApplicationLocalServiceImpl
 			_ianaRegisteredURISchemes = new HashSet<>(
 				Arrays.asList(StringUtil.split(ianaRegisteredSchemes)));
 		}
+	}
+
+	private OAuth2Application _addOAuth2Application(
+			long companyId, long userId, String userName,
+			List<GrantType> allowedGrantTypesList,
+			String clientAuthenticationMethod, long clientCredentialUserId,
+			String clientId, int clientProfile, String clientSecret,
+			String description, List<String> featuresList, String homePageURL,
+			long iconFileEntryId, String jwks, String name,
+			String privacyPolicyURL, List<String> redirectURIsList,
+			boolean rememberDevice, boolean trustedApplication,
+			UnsafeFunction<Long, OAuth2ApplicationScopeAliases, PortalException>
+				oAuth2ApplicationScopeAliasesUnsafeFunction)
+		throws PortalException {
+
+		if (allowedGrantTypesList == null) {
+			allowedGrantTypesList = new ArrayList<>();
+		}
+
+		if (Validator.isBlank(clientAuthenticationMethod)) {
+			clientAuthenticationMethod =
+				OAuthConstants.TOKEN_ENDPOINT_AUTH_POST;
+		}
+
+		if (Validator.isBlank(clientId)) {
+			clientId = OAuth2SecureRandomGenerator.generateClientId();
+		}
+		else {
+			clientId = StringUtil.trim(clientId);
+		}
+
+		homePageURL = StringUtil.trim(homePageURL);
+		name = StringUtil.trim(name);
+		privacyPolicyURL = StringUtil.trim(privacyPolicyURL);
+
+		if (redirectURIsList == null) {
+			redirectURIsList = new ArrayList<>();
+		}
+
+		_validate(
+			companyId, allowedGrantTypesList, clientAuthenticationMethod,
+			clientId, clientSecret, homePageURL, jwks, name, privacyPolicyURL,
+			redirectURIsList);
+
+		long oAuth2ApplicationId = counterLocalService.increment(
+			OAuth2Application.class.getName());
+
+		OAuth2Application oAuth2Application =
+			oAuth2ApplicationPersistence.create(oAuth2ApplicationId);
+
+		oAuth2Application.setCompanyId(companyId);
+		oAuth2Application.setUserId(userId);
+		oAuth2Application.setUserName(userName);
+		oAuth2Application.setCreateDate(new Date());
+		oAuth2Application.setModifiedDate(new Date());
+		oAuth2Application.setAllowedGrantTypesList(allowedGrantTypesList);
+		oAuth2Application.setClientAuthenticationMethod(
+			clientAuthenticationMethod);
+
+		User user = _userLocalService.getUser(clientCredentialUserId);
+
+		oAuth2Application.setClientCredentialUserId(user.getUserId());
+		oAuth2Application.setClientCredentialUserName(user.getScreenName());
+
+		oAuth2Application.setClientId(clientId);
+		oAuth2Application.setClientProfile(clientProfile);
+		oAuth2Application.setDescription(description);
+		oAuth2Application.setFeaturesList(featuresList);
+		oAuth2Application.setHomePageURL(homePageURL);
+		oAuth2Application.setIconFileEntryId(iconFileEntryId);
+		oAuth2Application.setJwks(jwks);
+		oAuth2Application.setName(name);
+		oAuth2Application.setPrivacyPolicyURL(privacyPolicyURL);
+		oAuth2Application.setRedirectURIsList(redirectURIsList);
+		oAuth2Application.setRememberDevice(rememberDevice);
+		oAuth2Application.setTrustedApplication(trustedApplication);
+
+		OAuth2ApplicationScopeAliases oAuth2ApplicationScopeAliases =
+			oAuth2ApplicationScopeAliasesUnsafeFunction.apply(
+				oAuth2ApplicationId);
+
+		if (oAuth2ApplicationScopeAliases != null) {
+			oAuth2Application.setOAuth2ApplicationScopeAliasesId(
+				oAuth2ApplicationScopeAliases.
+					getOAuth2ApplicationScopeAliasesId());
+		}
+
+		_resourceLocalService.addResources(
+			oAuth2Application.getCompanyId(), 0, oAuth2Application.getUserId(),
+			OAuth2Application.class.getName(),
+			oAuth2Application.getOAuth2ApplicationId(), false, false, false);
+
+		_setClientSecret(clientSecret, oAuth2Application);
+
+		return oAuth2ApplicationPersistence.update(oAuth2Application);
 	}
 
 	private void _deleteClientCredentialsGrant(

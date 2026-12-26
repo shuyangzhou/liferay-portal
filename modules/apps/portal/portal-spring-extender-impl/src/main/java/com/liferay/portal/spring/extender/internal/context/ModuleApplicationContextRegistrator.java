@@ -83,6 +83,9 @@ public class ModuleApplicationContextRegistrator {
 		ApplicationContextServicePublisherUtil.unregisterContext(
 			_serviceRegistrations);
 
+		PortletBeanLocatorUtil.setBeanLocator(
+			_extendeeBundle.getSymbolicName(), null);
+
 		if (_schemaCreatorServiceRegistration != null) {
 			_schemaCreatorServiceRegistration.unregister();
 

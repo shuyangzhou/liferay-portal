@@ -8,7 +8,6 @@ package com.liferay.oauth.client.admin.web.internal.portlet.action;
 import com.liferay.oauth.client.constants.OAuthClientAdminPortletKeys;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 
-import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
@@ -20,17 +19,17 @@ import org.osgi.service.component.annotations.Component;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + OAuthClientAdminPortletKeys.OAUTH_CLIENT_ADMIN,
-		"mvc.command.name=/oauth_client_admin/view_oauth_client_entries"
+		"mvc.command.name=/oauth_client_admin/view_oauth_client_as_local_metadata",
+		"mvc.command.name=/oauth_client_admin/view_oauth_client_entries",
+		"mvc.command.name=/oauth_client_admin/view_oauth_client_pr_local_metadata"
 	},
 	service = MVCRenderCommand.class
 )
-public class ViewOAuthClientEntriesMVCRenderCommand
-	implements MVCRenderCommand {
+public class ViewOAuthClientAdminMVCRenderCommand implements MVCRenderCommand {
 
 	@Override
 	public String render(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws PortletException {
+		RenderRequest renderRequest, RenderResponse renderResponse) {
 
 		return "/admin/view.jsp";
 	}

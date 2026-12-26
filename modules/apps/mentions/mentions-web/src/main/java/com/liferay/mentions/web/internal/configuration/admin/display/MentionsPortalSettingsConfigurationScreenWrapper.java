@@ -9,7 +9,7 @@ import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
 import com.liferay.mentions.constants.MentionsWebKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.PrefsParamUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
@@ -84,9 +84,9 @@ public class MentionsPortalSettingsConfigurationScreenWrapper
 			PortletPreferences companyPortletPreferences =
 				PrefsPropsUtil.getPreferences(themeDisplay.getCompanyId());
 
-			boolean companyMentionsEnabled = PrefsParamUtil.getBoolean(
-				companyPortletPreferences, httpServletRequest,
-				"mentionsEnabled", true);
+			boolean companyMentionsEnabled = GetterUtil.getBoolean(
+				companyPortletPreferences.getValue("mentionsEnabled", null),
+				true);
 
 			httpServletRequest.setAttribute(
 				MentionsWebKeys.COMPANY_MENTIONS_ENABLED,

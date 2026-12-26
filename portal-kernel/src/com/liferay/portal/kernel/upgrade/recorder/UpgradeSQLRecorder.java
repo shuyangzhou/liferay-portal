@@ -192,14 +192,6 @@ public class UpgradeSQLRecorder {
 
 	public static class FailedSQL {
 
-		public FailedSQL(String sql) {
-			this(StringPool.BLANK, sql);
-		}
-
-		public FailedSQL(String message, String sql) {
-			this(message, sql, null);
-		}
-
 		public String getMessage() {
 			return _message;
 		}

@@ -74,10 +74,6 @@ public class TableNameOrderByComparator<T> extends OrderByComparator<T> {
 		return _orderByComparator.getOrderByFields();
 	}
 
-	public OrderByComparator<T> getWrappedOrderByComparator() {
-		return _orderByComparator;
-	}
-
 	@Override
 	public boolean isAscending() {
 		return _orderByComparator.isAscending();

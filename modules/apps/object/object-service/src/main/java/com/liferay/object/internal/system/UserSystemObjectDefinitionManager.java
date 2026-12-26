@@ -242,6 +242,10 @@ public class UserSystemObjectDefinitionManager
 		Map<String, Object> variables = super.getVariables(
 			contentType, objectDefinition, oldValues, payloadJSONObject);
 
+		if (variables == null) {
+			return null;
+		}
+
 		Object firstName = variables.get("firstName");
 
 		if (firstName != null) {

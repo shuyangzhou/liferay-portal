@@ -85,17 +85,17 @@ public class PriceListDTOConverter
 
 						return commerceCatalog.getCommerceCatalogId();
 					});
-				setCurrencyCode(
-					() -> {
-						CommerceCurrency commerceCurrency =
-							commercePriceList.getCommerceCurrency();
-
-						return commerceCurrency.getCode();
-					});
+				setCurrencyCode(commercePriceList::getCommerceCurrencyCode);
 				setCurrencyExternalReferenceCode(
 					() -> {
 						CommerceCurrency commerceCurrency =
-							commercePriceList.getCommerceCurrency();
+							_commerceCurrencyLocalService.fetchCommerceCurrency(
+								commercePriceList.getCompanyId(),
+								commercePriceList.getCommerceCurrencyCode());
+
+						if (commerceCurrency == null) {
+							return null;
+						}
 
 						return commerceCurrency.getExternalReferenceCode();
 					});

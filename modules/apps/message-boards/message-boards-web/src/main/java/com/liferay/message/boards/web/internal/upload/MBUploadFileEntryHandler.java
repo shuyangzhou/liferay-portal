@@ -23,23 +23,20 @@ import java.io.InputStream;
 /**
  * @author Adolfo Pérez
  */
-public abstract class BaseMBUploadFileEntryHandler
-	implements UploadFileEntryHandler {
+public class MBUploadFileEntryHandler implements UploadFileEntryHandler {
 
-	public BaseMBUploadFileEntryHandler(
-		DLValidator dlValidator, MBMessageService mbMessageService) {
+	public MBUploadFileEntryHandler(
+		DLValidator dlValidator, MBMessageService mbMessageService,
+		String parameterName) {
 
 		_dlValidator = dlValidator;
 		_mbMessageService = mbMessageService;
+		_parameterName = parameterName;
 	}
 
 	@Override
 	public FileEntry upload(UploadPortletRequest uploadPortletRequest)
 		throws IOException, PortalException {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)uploadPortletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
 
 		String fileName = _getFileName(uploadPortletRequest);
 
@@ -47,12 +44,16 @@ public abstract class BaseMBUploadFileEntryHandler
 
 		String contentType = _getContentType(uploadPortletRequest);
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)uploadPortletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		_dlValidator.validateFileMimeType(
 			themeDisplay.getCompanyId(), contentType);
 
 		_dlValidator.validateFileSize(
 			themeDisplay.getScopeGroupId(), fileName, contentType,
-			uploadPortletRequest.getSize(getParameterName()));
+			uploadPortletRequest.getSize(_parameterName));
 
 		long categoryId = ParamUtil.getLong(uploadPortletRequest, "categoryId");
 
@@ -67,24 +68,23 @@ public abstract class BaseMBUploadFileEntryHandler
 		}
 	}
 
-	protected abstract String getParameterName();
-
 	private String _getContentType(UploadPortletRequest uploadPortletRequest) {
-		return uploadPortletRequest.getContentType(getParameterName());
+		return uploadPortletRequest.getContentType(_parameterName);
 	}
 
 	private InputStream _getFileAsInputStream(
 			UploadPortletRequest uploadPortletRequest)
 		throws IOException {
 
-		return uploadPortletRequest.getFileAsStream(getParameterName());
+		return uploadPortletRequest.getFileAsStream(_parameterName);
 	}
 
 	private String _getFileName(UploadPortletRequest uploadPortletRequest) {
-		return uploadPortletRequest.getFileName(getParameterName());
+		return uploadPortletRequest.getFileName(_parameterName);
 	}
 
 	private final DLValidator _dlValidator;
 	private final MBMessageService _mbMessageService;
+	private final String _parameterName;
 
 }

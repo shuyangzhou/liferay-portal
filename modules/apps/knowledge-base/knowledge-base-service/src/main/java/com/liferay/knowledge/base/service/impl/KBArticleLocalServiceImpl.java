@@ -109,7 +109,6 @@ import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.systemevent.SystemEventHierarchyEntryThreadLocal;
 import com.liferay.portal.kernel.transaction.Propagation;
-import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
@@ -1847,10 +1846,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			userId, resourcePrimKey, selectedFileName, inputStream,
 			tempFileEntry.getMimeType());
 
-		if (tempFileEntry != null) {
-			TempFileEntryUtil.deleteTempFileEntry(
-				tempFileEntry.getFileEntryId());
-		}
+		TempFileEntryUtil.deleteTempFileEntry(tempFileEntry.getFileEntryId());
 	}
 
 	private void _addKBArticleAttachments(
@@ -2282,12 +2278,6 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				).and(
 					KBArticleTable.INSTANCE.status.eq(
 						WorkflowConstants.STATUS_SCHEDULED)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_DRAFT)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_PENDING)
 				)
 			).orderBy(
 				KBArticleTable.INSTANCE.createDate.ascending()
@@ -2419,7 +2409,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			_getKBGroupServiceConfiguration(groupId);
 
 		if (!kbGroupServiceConfiguration.articleIncrementPriorityEnabled()) {
-			return KBArticleConstants.DEFAULT_VERSION;
+			return KBArticleConstants.DEFAULT_PRIORITY;
 		}
 
 		List<KBArticle> kbArticles = getKBArticles(
@@ -2553,16 +2543,11 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			StringPool.DASH + suffix);
 	}
 
-	private void _indexKBArticle(KBArticle kbArticle) {
-		TransactionCallbackUtil.registerCommitCallback(
-			() -> {
-				Indexer<KBArticle> indexer = _indexerRegistry.getIndexer(
-					KBArticle.class);
+	private void _indexKBArticle(KBArticle kbArticle) throws PortalException {
+		Indexer<KBArticle> indexer = _indexerRegistry.getIndexer(
+			KBArticle.class);
 
-				indexer.reindex(kbArticle);
-
-				return null;
-			});
+		indexer.reindex(kbArticle);
 	}
 
 	private boolean _isKBArticleAttachment(

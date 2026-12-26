@@ -357,9 +357,16 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 		layoutUtilityPageEntry = layoutUtilityPageEntryPersistence.update(
 			layoutUtilityPageEntry);
 
-		if ((previewFileEntryId == 0) && (previousPreviewFileEntryId > 0)) {
-			_portletFileRepository.deletePortletFileEntry(
-				previousPreviewFileEntryId);
+		if ((previousPreviewFileEntryId > 0) &&
+			(previousPreviewFileEntryId != previewFileEntryId)) {
+
+			FileEntry previousPreviewFileEntry =
+				_dlAppLocalService.fetchFileEntry(previousPreviewFileEntryId);
+
+			if (previousPreviewFileEntry != null) {
+				_portletFileRepository.deletePortletFileEntry(
+					previousPreviewFileEntryId);
+			}
 		}
 
 		return layoutUtilityPageEntry;

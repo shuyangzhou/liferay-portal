@@ -6,7 +6,6 @@
 package com.liferay.portal.kernel.upgrade;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -66,22 +65,6 @@ public abstract class BaseAdminPortletsUpgradeProcess extends UpgradeProcess {
 			try (ResultSet resultSet = preparedStatement.executeQuery()) {
 				if (resultSet.next()) {
 					return resultSet.getLong("bitwiseValue");
-				}
-
-				return 0;
-			}
-		}
-	}
-
-	protected long getControlPanelGroupId() throws Exception {
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select groupId from Group_ where name = ?")) {
-
-			preparedStatement.setString(1, GroupConstants.CONTROL_PANEL);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				if (resultSet.next()) {
-					return resultSet.getLong("groupId");
 				}
 
 				return 0;

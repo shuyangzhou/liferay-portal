@@ -7,9 +7,8 @@ package com.liferay.portal.util.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.servlet.ServletContextClassLoaderPool;
 import com.liferay.portal.kernel.servlet.ServletContextPool;
-import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -37,8 +36,7 @@ public class PortalDirTest {
 	@Test
 	public void testPortalDir() {
 		ServletContext servletContext = ServletContextPool.get(
-			ServletContextClassLoaderPool.getServletContextName(
-				PortalClassLoaderUtil.getClassLoader()));
+			PortalUtil.getServletContextName());
 
 		File portalWebInfDir = new File(
 			servletContext.getRealPath(StringPool.SLASH), "WEB-INF");

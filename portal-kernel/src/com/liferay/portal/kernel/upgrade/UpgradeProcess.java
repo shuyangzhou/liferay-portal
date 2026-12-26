@@ -39,7 +39,6 @@ import java.sql.SQLException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -155,32 +154,6 @@ public abstract class UpgradeProcess
 
 	public void upgrade(UpgradeProcess upgradeProcess) throws UpgradeException {
 		upgradeProcess.upgrade();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public interface Alterable {
-
-		public static boolean containsIgnoreCase(
-			Collection<String> columnNames, String columnName) {
-
-			for (String curColumnName : columnNames) {
-				if (StringUtil.equalsIgnoreCase(curColumnName, columnName)) {
-					return true;
-				}
-			}
-
-			return false;
-		}
-
-		public String getSQL(String tableName);
-
-		public boolean shouldAddIndex(Collection<String> columnNames);
-
-		public boolean shouldDropIndex(Collection<String> columnNames);
-
 	}
 
 	protected abstract void doUpgrade() throws Exception;

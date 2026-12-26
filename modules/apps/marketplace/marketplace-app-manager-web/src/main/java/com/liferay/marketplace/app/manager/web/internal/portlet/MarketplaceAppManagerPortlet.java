@@ -407,6 +407,25 @@ public class MarketplaceAppManagerPortlet extends MVCPortlet {
 		}
 	}
 
+	private String _getFileName(String urlString) throws Exception {
+		URL url = new URL(urlString);
+
+		for (String path : new String[] {url.getPath(), urlString}) {
+			String fileName = path.substring(
+				path.lastIndexOf(CharPool.SLASH) + 1);
+
+			if (StringUtil.endsWith(fileName, ".jar") ||
+				StringUtil.endsWith(fileName, ".lpkg") ||
+				StringUtil.endsWith(fileName, ".war") ||
+				StringUtil.endsWith(fileName, ".zip")) {
+
+				return fileName;
+			}
+		}
+
+		throw new FileExtensionException();
+	}
+
 	private int _installRemoteApp(
 			String url, ActionRequest actionRequest, boolean failOnError)
 		throws Exception {
@@ -433,8 +452,7 @@ public class MarketplaceAppManagerPortlet extends MVCPortlet {
 					PropsKeys.AUTO_DEPLOY_DEPLOY_DIR);
 
 				String destination =
-					deployDir + StringPool.SLASH +
-						url.substring(url.lastIndexOf(CharPool.SLASH) + 1);
+					deployDir + StringPool.SLASH + _getFileName(url);
 
 				File destinationFile = new File(destination);
 
@@ -452,12 +470,20 @@ public class MarketplaceAppManagerPortlet extends MVCPortlet {
 			}
 		}
 		catch (MalformedURLException malformedURLException) {
-			SessionErrors.add(
-				actionRequest, "invalidUrl", malformedURLException);
+			if (failOnError) {
+				SessionErrors.add(
+					actionRequest, "invalidURL", malformedURLException);
+			}
+
+			responseCode = HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
 		}
 		catch (IOException ioException) {
-			SessionErrors.add(
-				actionRequest, "errorConnectingToUrl", ioException);
+			if (failOnError) {
+				SessionErrors.add(
+					actionRequest, "errorConnectingToURL", ioException);
+			}
+
+			responseCode = HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
 		}
 
 		return responseCode;
@@ -471,25 +497,17 @@ public class MarketplaceAppManagerPortlet extends MVCPortlet {
 			PropsKeys.SOURCE_FORGE_MIRRORS);
 
 		for (int i = 0; i < sourceForgeMirrors.length; i++) {
-			try {
-				String url = sourceForgeMirrors[i] + path;
+			boolean failOnError = false;
 
-				boolean failOnError = false;
-
-				if ((i + 1) == sourceForgeMirrors.length) {
-					failOnError = true;
-				}
-
-				int responseCode = _installRemoteApp(
-					url, actionRequest, failOnError);
-
-				if (responseCode == HttpServletResponse.SC_OK) {
-					return;
-				}
+			if ((i + 1) == sourceForgeMirrors.length) {
+				failOnError = true;
 			}
-			catch (MalformedURLException malformedURLException) {
-				SessionErrors.add(
-					actionRequest, "invalidUrl", malformedURLException);
+
+			int responseCode = _installRemoteApp(
+				sourceForgeMirrors[i] + path, actionRequest, failOnError);
+
+			if (responseCode == HttpServletResponse.SC_OK) {
+				return;
 			}
 		}
 	}

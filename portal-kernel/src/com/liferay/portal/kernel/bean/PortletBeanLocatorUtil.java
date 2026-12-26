@@ -9,8 +9,8 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Brian Wing Shun Chan
@@ -56,13 +56,18 @@ public class PortletBeanLocatorUtil {
 			}
 		}
 
-		_beanLocators.put(servletContextName, beanLocator);
+		if (beanLocator == null) {
+			_beanLocators.remove(servletContextName);
+		}
+		else {
+			_beanLocators.put(servletContextName, beanLocator);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PortletBeanLocatorUtil.class);
 
 	private static final Map<String, BeanLocator> _beanLocators =
-		new HashMap<>();
+		new ConcurrentHashMap<>();
 
 }

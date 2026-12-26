@@ -7,7 +7,9 @@ package com.liferay.message.boards.model.impl;
 
 import com.liferay.asset.kernel.service.AssetTagLocalServiceUtil;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
+import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.document.library.kernel.util.comparator.RepositoryModelTitleComparator;
 import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.constants.MBConstants;
@@ -20,8 +22,6 @@ import com.liferay.message.boards.service.MBThreadLocalServiceUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.parsers.bbcode.BBCodeTranslatorUtil;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
@@ -147,35 +147,20 @@ public class MBMessageImpl extends MBMessageBaseImpl {
 			return _attachmentsFolderId;
 		}
 
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-
-		Repository repository =
-			PortletFileRepositoryUtil.fetchPortletRepository(
-				getGroupId(), MBConstants.SERVICE_NAME);
-
 		long threadAttachmentsFolderId = getThreadAttachmentsFolderId();
 
-		if ((repository == null) ||
-			(threadAttachmentsFolderId ==
-				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID)) {
+		if (threadAttachmentsFolderId ==
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
 
 			return DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 		}
 
-		try {
-			Folder folder = PortletFileRepositoryUtil.getPortletFolder(
-				repository.getRepositoryId(), threadAttachmentsFolderId,
-				String.valueOf(getMessageId()));
+		DLFolder dlFolder = DLFolderLocalServiceUtil.fetchFolder(
+			getGroupId(), threadAttachmentsFolderId,
+			String.valueOf(getMessageId()));
 
-			_attachmentsFolderId = folder.getFolderId();
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+		if (dlFolder != null) {
+			_attachmentsFolderId = dlFolder.getFolderId();
 		}
 
 		return _attachmentsFolderId;
@@ -297,8 +282,6 @@ public class MBMessageImpl extends MBMessageBaseImpl {
 	public void setAttachmentsFolderId(long attachmentsFolderId) {
 		_attachmentsFolderId = attachmentsFolderId;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(MBMessageImpl.class);
 
 	private long _attachmentsFolderId;
 

@@ -39,6 +39,7 @@ renderResponse.setTitle(blogsEditEntryDisplayContext.getPageTitle(resourceBundle
 			</liferay-ui:error>
 
 			<liferay-ui:error exception="<%= EntryDescriptionException.class %>" message="please-enter-a-valid-abstract" />
+			<liferay-ui:error exception="<%= EntrySmallImageScaleException.class %>" message="an-error-occurred-while-scaling-the-abstract-image" />
 			<liferay-ui:error exception="<%= EntryTitleException.class %>" message="please-enter-a-valid-title" />
 			<liferay-ui:error exception="<%= EntryUrlTitleException.class %>" message="please-enter-a-valid-url-title" />
 			<liferay-ui:error exception="<%= FriendlyURLCategoryException.class %>" message="the-url-title-cannot-contain-slashes-and-categories" />
@@ -257,14 +258,6 @@ renderResponse.setTitle(blogsEditEntryDisplayContext.getPageTitle(resourceBundle
 					<aui:fieldset collapsed="<%= true %>" collapsible="<%= true %>" label="configuration">
 						<div class="clearfix form-group">
 							<label><liferay-ui:message key="abstract" /> <liferay-ui:icon-help message="an-abstract-is-a-brief-summary-of-a-blog-entry" /></label>
-
-							<liferay-ui:error exception="<%= EntrySmallImageNameException.class %>">
-								<liferay-ui:message key="image-names-must-end-with-one-of-the-following-extensions" /> <%= StringUtil.merge(blogsEditEntryDisplayContext.getImageExtensions()) %>.
-							</liferay-ui:error>
-
-							<liferay-ui:error exception="<%= EntrySmallImageScaleException.class %>">
-								<liferay-ui:message key="an-error-occurred-while-scaling-the-abstract-image" />
-							</liferay-ui:error>
 
 							<div class="form-group" id="<portlet:namespace />entryAbstractOptions">
 								<aui:input checked="<%= !blogsEditEntryDisplayContext.isCustomAbstract() %>" label='<%= LanguageUtil.format(request, "use-the-first-x-characters-of-the-entry-content", PropsValues.BLOGS_PAGE_ABSTRACT_LENGTH, false) %>' name="customAbstract" type="radio" value="<%= false %>" />

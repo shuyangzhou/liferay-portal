@@ -373,11 +373,8 @@ public class HttpImpl implements Http {
 		try {
 			_cookies.set(null);
 
-			if (location == null) {
-				return null;
-			}
-			else if (!location.startsWith(Http.HTTP_WITH_SLASH) &&
-					 !location.startsWith(Http.HTTPS_WITH_SLASH)) {
+			if (!location.startsWith(Http.HTTP_WITH_SLASH) &&
+				!location.startsWith(Http.HTTPS_WITH_SLASH)) {
 
 				location = Http.HTTP_WITH_SLASH + location;
 
@@ -571,7 +568,13 @@ public class HttpImpl implements Http {
 				String locationHeaderValue = locationHeader.getValue();
 
 				if (!locationHeaderValue.equals(location)) {
-					if (followRedirects) {
+					int statusCode = statusLine.getStatusCode();
+
+					if (followRedirects &&
+						((statusCode == 301) || (statusCode == 302) ||
+						 (statusCode == 303) || (statusCode == 307) ||
+						 (statusCode == 308))) {
+
 						EntityUtils.consumeQuietly(httpEntity);
 
 						closeableHttpResponse.close();

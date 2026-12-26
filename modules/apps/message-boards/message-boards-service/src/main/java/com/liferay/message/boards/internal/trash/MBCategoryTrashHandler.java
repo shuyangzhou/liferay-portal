@@ -125,10 +125,6 @@ public class MBCategoryTrashHandler extends BaseTrashHandler {
 			containerModel = getContainerModel(
 				containerModel.getParentContainerModelId());
 
-			if (containerModel == null) {
-				break;
-			}
-
 			containerModels.add(containerModel);
 		}
 

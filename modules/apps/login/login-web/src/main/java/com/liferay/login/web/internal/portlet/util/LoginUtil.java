@@ -142,7 +142,7 @@ public class LoginUtil {
 
 	public static void sendEmailUserCreationAttempt(
 			ActionRequest actionRequest, String fromName, String fromAddress,
-			String toAddress, String subject, String body)
+			String toAddress)
 		throws Exception {
 
 		HttpServletRequest httpServletRequest =
@@ -158,8 +158,8 @@ public class LoginUtil {
 			User.class.getName(), actionRequest);
 
 		UserLocalServiceUtil.sendEmailUserCreationAttempt(
-			company.getCompanyId(), toAddress, fromName, fromAddress, subject,
-			body, serviceContext);
+			company.getCompanyId(), toAddress, fromName, fromAddress, null,
+			null, serviceContext);
 	}
 
 	public static void sendPassword(

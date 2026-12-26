@@ -220,10 +220,25 @@ public class MoveKBObjectMVCActionCommand extends BaseMVCActionCommand {
 			KBArticle kbArticle, long parentResourcePrimKey, int position)
 		throws PortalException {
 
+		if (position == -1) {
+			List<KBArticle> kbArticles = _kbArticleService.getKBArticles(
+				kbArticle.getGroupId(), parentResourcePrimKey,
+				WorkflowConstants.STATUS_ANY, 0, 1,
+				KBArticlePriorityComparator.getInstance(false));
+
+			if (kbArticles.isEmpty()) {
+				return kbArticle.getPriority();
+			}
+
+			KBArticle lastKBArticle = kbArticles.get(0);
+
+			return Math.floor(lastKBArticle.getPriority()) + 1;
+		}
+
 		int kbFoldersCount = _kbFolderService.getKBFoldersCount(
 			kbArticle.getGroupId(), parentResourcePrimKey);
 
-		position = position - kbFoldersCount;
+		position = Math.max(position - kbFoldersCount, 0);
 
 		List<KBArticle> kbArticles = _kbArticleService.getKBArticles(
 			kbArticle.getGroupId(), parentResourcePrimKey,

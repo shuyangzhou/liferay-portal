@@ -220,10 +220,6 @@ public class HashMapDictionaryBuilder<K, V> extends BaseMapBuilder {
 			return this;
 		}
 
-		protected HashMapDictionary<K, V> getDictionary() {
-			return _hashMapDictionary;
-		}
-
 		private final HashMapDictionary<K, V> _hashMapDictionary;
 
 	}

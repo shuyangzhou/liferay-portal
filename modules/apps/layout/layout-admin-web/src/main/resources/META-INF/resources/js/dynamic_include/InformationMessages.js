@@ -8,11 +8,7 @@ import ClayPopover from '@clayui/popover';
 import {useEventListener} from '@liferay/frontend-js-react-web';
 import React, {useRef, useState} from 'react';
 
-export default function ({
-	linkedLayoutMessage,
-	portletNamespace,
-	showLinkedLayoutMessage,
-}) {
+export default function ({linkedLayoutMessage, portletNamespace}) {
 	const [show, setShow] = useState(false);
 	const ref = useRef();
 
@@ -61,9 +57,7 @@ export default function ({
 				/>
 			}
 		>
-			{showLinkedLayoutMessage && (
-				<p className="c-my-0 message-info">{linkedLayoutMessage}</p>
-			)}
+			<p className="c-my-0 message-info">{linkedLayoutMessage}</p>
 		</ClayPopover>
 	);
 }

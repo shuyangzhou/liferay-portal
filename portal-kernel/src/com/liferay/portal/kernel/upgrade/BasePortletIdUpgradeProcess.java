@@ -341,37 +341,6 @@ public abstract class BasePortletIdUpgradeProcess extends UpgradeProcess {
 		}
 	}
 
-	protected void updateLayout(
-			long plid, String oldPortletId, String newPortletId)
-		throws Exception {
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select typeSettings from Layout where plid = ?")) {
-
-			preparedStatement.setLong(1, plid);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				while (resultSet.next()) {
-					String typeSettings = resultSet.getString("typeSettings");
-
-					String newTypeSettings = StringUtil.replace(
-						typeSettings, oldPortletId, newPortletId);
-
-					if (Objects.equals(typeSettings, newTypeSettings)) {
-						continue;
-					}
-
-					updateLayout(plid, newTypeSettings);
-				}
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-		}
-	}
-
 	protected void updateLayoutRevision(
 			long layoutRevisionId, String typeSettings)
 		throws Exception {

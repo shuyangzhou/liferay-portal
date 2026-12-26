@@ -9,7 +9,7 @@ import com.liferay.document.library.kernel.util.DLValidator;
 import com.liferay.item.selector.ItemSelectorUploadResponseHandler;
 import com.liferay.message.boards.constants.MBPortletKeys;
 import com.liferay.message.boards.service.MBMessageService;
-import com.liferay.message.boards.web.internal.upload.BaseMBUploadFileEntryHandler;
+import com.liferay.message.boards.web.internal.upload.MBUploadFileEntryHandler;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.upload.UploadHandler;
@@ -36,9 +36,8 @@ public class UploadTempImageMVCActionCommand extends BaseMVCActionCommand {
 
 	@Activate
 	protected void activate() {
-		_tempImageMBUploadFileEntryHandler =
-			new TempImageMBUploadFileEntryHandler(
-				_dlValidator, _mbMessageService);
+		_mbUploadFileEntryHandler = new MBUploadFileEntryHandler(
+			_dlValidator, _mbMessageService, "imageSelectorFileName");
 	}
 
 	@Override
@@ -47,8 +46,8 @@ public class UploadTempImageMVCActionCommand extends BaseMVCActionCommand {
 		throws Exception {
 
 		_uploadHandler.upload(
-			_tempImageMBUploadFileEntryHandler,
-			_itemSelectorUploadResponseHandler, actionRequest, actionResponse);
+			_mbUploadFileEntryHandler, _itemSelectorUploadResponseHandler,
+			actionRequest, actionResponse);
 	}
 
 	@Reference
@@ -61,26 +60,9 @@ public class UploadTempImageMVCActionCommand extends BaseMVCActionCommand {
 	@Reference
 	private MBMessageService _mbMessageService;
 
-	private TempImageMBUploadFileEntryHandler
-		_tempImageMBUploadFileEntryHandler;
+	private MBUploadFileEntryHandler _mbUploadFileEntryHandler;
 
 	@Reference
 	private UploadHandler _uploadHandler;
-
-	private static class TempImageMBUploadFileEntryHandler
-		extends BaseMBUploadFileEntryHandler {
-
-		public TempImageMBUploadFileEntryHandler(
-			DLValidator dlValidator, MBMessageService mbMessageService) {
-
-			super(dlValidator, mbMessageService);
-		}
-
-		@Override
-		protected String getParameterName() {
-			return "imageSelectorFileName";
-		}
-
-	}
 
 }

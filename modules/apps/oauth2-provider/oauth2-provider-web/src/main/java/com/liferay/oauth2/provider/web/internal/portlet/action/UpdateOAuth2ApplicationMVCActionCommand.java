@@ -161,12 +161,12 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 				}
 
 				for (GrantType grantType : allowedGrantTypesList) {
-					if (grantType.isSupportsPublicClients()) {
-						continue;
-					}
+					if (!grantType.isSupportsPublicClients()) {
+						clientSecret =
+							OAuth2SecureRandomGenerator.generateClientSecret();
 
-					clientSecret =
-						OAuth2SecureRandomGenerator.generateClientSecret();
+						break;
+					}
 				}
 
 				ServiceContext serviceContext =

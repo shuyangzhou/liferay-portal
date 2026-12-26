@@ -6,13 +6,9 @@
 package com.liferay.headless.commerce.machine.learning.internal.batch.engine.v1_0;
 
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
-import com.liferay.batch.engine.pagination.Page;
-import com.liferay.batch.engine.pagination.Pagination;
 import com.liferay.commerce.machine.learning.forecast.SkuCommerceMLForecast;
 import com.liferay.commerce.machine.learning.forecast.SkuCommerceMLForecastManager;
 import com.liferay.headless.commerce.machine.learning.dto.v1_0.SkuForecast;
-import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.search.filter.Filter;
 
 import java.io.Serializable;
 
@@ -69,15 +65,6 @@ public class SkuForecastBatchEngineTaskItemDelegate
 
 		_skuCommerceMLForecastManager.addSkuCommerceMLForecast(
 			skuCommerceMLForecast);
-
-		return null;
-	}
-
-	@Override
-	protected Page<SkuForecast> doRead(
-			Filter filter, Pagination pagination, Sort[] sorts,
-			Map<String, Serializable> parameters, String search)
-		throws Exception {
 
 		return null;
 	}
