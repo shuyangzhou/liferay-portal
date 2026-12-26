@@ -1195,14 +1195,15 @@ public class WorkflowTaskManagerImpl implements WorkflowTaskManager {
 			}
 
 			if (actionType == _ACTION_TYPE_ASSIGN) {
-				ListUtil.filter(
+				userGroupGroupRolesUsers = ListUtil.filter(
 					userGroupGroupRolesUsers,
 					user ->
 						user.isActive() &&
 						(user.getUserId() != assignedUserId));
 			}
 			else {
-				ListUtil.filter(userGroupGroupRolesUsers, User::isActive);
+				userGroupGroupRolesUsers = ListUtil.filter(
+					userGroupGroupRolesUsers, User::isActive);
 			}
 
 			allowedUsers.addAll(userGroupGroupRolesUsers);

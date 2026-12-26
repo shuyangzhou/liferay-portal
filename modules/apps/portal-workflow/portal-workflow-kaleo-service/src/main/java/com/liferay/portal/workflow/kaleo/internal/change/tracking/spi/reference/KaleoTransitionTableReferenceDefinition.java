@@ -10,8 +10,8 @@ import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfo
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.portal.workflow.kaleo.model.KaleoNodeTable;
-import com.liferay.portal.workflow.kaleo.model.KaleoTask;
 import com.liferay.portal.workflow.kaleo.model.KaleoTimerTable;
+import com.liferay.portal.workflow.kaleo.model.KaleoTransition;
 import com.liferay.portal.workflow.kaleo.model.KaleoTransitionTable;
 import com.liferay.portal.workflow.kaleo.service.persistence.KaleoTransitionPersistence;
 
@@ -39,7 +39,7 @@ public class KaleoTransitionTableReferenceDefinition
 					KaleoTimerTable.INSTANCE.kaleoClassPK
 				).and(
 					KaleoTimerTable.INSTANCE.kaleoClassName.eq(
-						KaleoTask.class.getName())
+						KaleoTransition.class.getName())
 				)
 			));
 	}

@@ -185,11 +185,17 @@ public class CTCollectionTemplateLocalServiceImpl
 
 				int y = s.indexOf(StringPool.CLOSE_CURLY_BRACE, x);
 
+				if (y == -1) {
+					sb.append(s.substring(current));
+
+					break;
+				}
+
 				sb.append(s.substring(current, x));
 
 				String token = s.substring(x, y + 1);
 
-				sb.append(tokensMap.get(token));
+				sb.append(tokensMap.getOrDefault(token, token));
 
 				current = y + 1;
 			}

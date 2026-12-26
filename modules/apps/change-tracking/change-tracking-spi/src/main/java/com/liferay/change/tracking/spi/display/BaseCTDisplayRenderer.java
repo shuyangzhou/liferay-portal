@@ -519,7 +519,7 @@ public abstract class BaseCTDisplayRenderer<T extends BaseModel<T>>
 		Locale locale) {
 
 		if (localizedValue != null) {
-			return HtmlUtil.escape(localizedValue.getString(locale));
+			return localizedValue.getString(locale);
 		}
 
 		return defaultLabelString;

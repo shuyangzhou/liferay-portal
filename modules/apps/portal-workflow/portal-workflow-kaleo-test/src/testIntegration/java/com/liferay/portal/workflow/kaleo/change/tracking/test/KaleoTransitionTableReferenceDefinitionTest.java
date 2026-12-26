@@ -10,8 +10,11 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.change.tracking.CTModel;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.Inject;
+import com.liferay.portal.workflow.kaleo.definition.DelayDuration;
+import com.liferay.portal.workflow.kaleo.definition.DurationScale;
 import com.liferay.portal.workflow.kaleo.definition.State;
 import com.liferay.portal.workflow.kaleo.definition.Task;
+import com.liferay.portal.workflow.kaleo.definition.Timer;
 import com.liferay.portal.workflow.kaleo.definition.Transition;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstance;
 import com.liferay.portal.workflow.kaleo.model.KaleoNode;
@@ -45,16 +48,25 @@ public class KaleoTransitionTableReferenceDefinitionTest
 
 	@Override
 	protected CTModel<?> addCTModel() throws Exception {
+		Timer timer = new Timer(
+			RandomTestUtil.randomString(), StringPool.BLANK, false);
+
+		timer.setDelayDuration(
+			new DelayDuration(1, DurationScale.parse("second")));
+
 		State startState = new State("start", StringPool.BLANK, true);
+
+		Transition transition = new Transition(
+			true, null, "review", startState,
+			new Task("review", StringPool.BLANK));
+
+		transition.setTimers(timer);
 
 		return _kaleoTransitionLocalService.addKaleoTransition(
 			_kaleoInstance.getKaleoDefinitionId(),
 			_kaleoInstance.getKaleoDefinitionVersionId(),
-			_kaleoNode.getKaleoNodeId(),
-			new Transition(
-				true, null, "review", startState,
-				new Task("review", StringPool.BLANK)),
-			_kaleoNode, _targetKaleoNode, serviceContext);
+			_kaleoNode.getKaleoNodeId(), transition, _kaleoNode,
+			_targetKaleoNode, serviceContext);
 	}
 
 	private KaleoInstance _kaleoInstance;
