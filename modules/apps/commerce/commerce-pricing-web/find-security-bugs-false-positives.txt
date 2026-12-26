@@ -1,5 +1,4 @@
 com/liferay/commerce/discount/constants/CommerceDiscountConstants.LEVELS:SAFE
-com/liferay/commerce/discount/constants/CommerceDiscountConstants.LIMITATION_TYPES:SAFE
 com/liferay/commerce/discount/constants/CommerceDiscountConstants.TYPES:SAFE
 com/liferay/commerce/discount/rule/type/CommerceDiscountRuleType.getKey()Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/rule/type/CommerceDiscountRuleType.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE

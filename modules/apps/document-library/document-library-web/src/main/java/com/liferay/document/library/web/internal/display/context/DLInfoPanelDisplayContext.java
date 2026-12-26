@@ -59,20 +59,7 @@ public class DLInfoPanelDisplayContext {
 	}
 
 	public Group getFileEntryGroup(long groupId) throws PortalException {
-		Group fileEntryGroup = GroupLocalServiceUtil.getGroup(groupId);
-
-		if (fileEntryGroup.isSite()) {
-			while ((fileEntryGroup != null) && !fileEntryGroup.isSite()) {
-				fileEntryGroup = fileEntryGroup.getParentGroup();
-			}
-		}
-		else if (fileEntryGroup.isDepot()) {
-			while ((fileEntryGroup != null) && !fileEntryGroup.isDepot()) {
-				fileEntryGroup = fileEntryGroup.getParentGroup();
-			}
-		}
-
-		return fileEntryGroup;
+		return GroupLocalServiceUtil.getGroup(groupId);
 	}
 
 	public String getFileEntryTypeName(FileEntry fileEntry, Locale locale)

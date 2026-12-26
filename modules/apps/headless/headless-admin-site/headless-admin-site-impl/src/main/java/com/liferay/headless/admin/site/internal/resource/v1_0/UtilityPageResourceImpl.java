@@ -16,7 +16,7 @@ import com.liferay.headless.admin.site.dto.v1_0.UtilityPageSEOSettings;
 import com.liferay.headless.admin.site.dto.v1_0.UtilityPageSettings;
 import com.liferay.headless.admin.site.dto.v1_0.util.FileEntryUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.DTOConverterContextUtil;
-import com.liferay.headless.admin.site.internal.odata.entity.v1_0.UtilityPageEntityModel;
+import com.liferay.headless.admin.site.internal.odata.entity.v1_0.ExternalReferenceCodeEntityModel;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.LayoutUtil;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.ServiceContextUtil;
 import com.liferay.headless.admin.site.resource.v1_0.UtilityPageResource;
@@ -486,7 +486,7 @@ public class UtilityPageResourceImpl
 	}
 
 	private static final EntityModel _entityModel =
-		new UtilityPageEntityModel();
+		new ExternalReferenceCodeEntityModel();
 
 	@Reference
 	private CETManager _cetManager;

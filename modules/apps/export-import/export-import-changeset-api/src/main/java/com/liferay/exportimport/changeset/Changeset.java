@@ -6,7 +6,6 @@
 package com.liferay.exportimport.changeset;
 
 import com.liferay.exportimport.kernel.lar.ExportImportClassedModelUtil;
-import com.liferay.portal.kernel.model.ClassedModel;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
@@ -49,15 +48,6 @@ public class Changeset implements Serializable {
 
 		public Builder(Changeset changeset) {
 			_changeset = changeset;
-		}
-
-		public Builder addModel(
-			Supplier<ClassedModel> supplier,
-			Function<ClassedModel, StagedModel> adapterFunction) {
-
-			_changeset._stagedModels.add(adapterFunction.apply(supplier.get()));
-
-			return this;
 		}
 
 		public Builder addMultipleStagedModel(

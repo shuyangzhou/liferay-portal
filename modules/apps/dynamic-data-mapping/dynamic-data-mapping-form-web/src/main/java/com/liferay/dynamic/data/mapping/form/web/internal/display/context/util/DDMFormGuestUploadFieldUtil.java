@@ -7,10 +7,7 @@ package com.liferay.dynamic.data.mapping.form.web.internal.display.context.util;
 
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
-import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
-import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordLocalService;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -27,18 +24,15 @@ import java.util.Objects;
 public class DDMFormGuestUploadFieldUtil {
 
 	public static boolean isMaximumSubmissionLimitReached(
-			DDMFormInstance ddmFormInstance,
-			HttpServletRequest httpServletRequest,
-			int guestUploadMaximumSubmissions)
-		throws PortalException {
+		DDMForm ddmForm, long ddmFormInstanceId,
+		HttpServletRequest httpServletRequest,
+		int guestUploadMaximumSubmissions) {
 
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		if (themeDisplay.isSignedIn() ||
-			!hasGuestUploadField(ddmFormInstance)) {
-
+		if (themeDisplay.isSignedIn() || !hasGuestUploadField(ddmForm)) {
 			return false;
 		}
 
@@ -47,8 +41,7 @@ public class DDMFormGuestUploadFieldUtil {
 
 		int count =
 			ddmFormInstanceRecordLocalService.getFormInstanceRecordsCount(
-				ddmFormInstance.getFormInstanceId(),
-				httpServletRequest.getRemoteAddr());
+				ddmFormInstanceId, httpServletRequest.getRemoteAddr());
 
 		if (count >= guestUploadMaximumSubmissions) {
 			return true;
@@ -57,14 +50,7 @@ public class DDMFormGuestUploadFieldUtil {
 		return false;
 	}
 
-	protected static boolean hasGuestUploadField(
-			DDMFormInstance ddmFormInstance)
-		throws PortalException {
-
-		DDMStructure ddmStructure = ddmFormInstance.getStructure();
-
-		DDMForm ddmForm = ddmStructure.getDDMForm();
-
+	protected static boolean hasGuestUploadField(DDMForm ddmForm) {
 		Map<String, DDMFormField> ddmFormFieldsMap =
 			ddmForm.getDDMFormFieldsMap(true);
 

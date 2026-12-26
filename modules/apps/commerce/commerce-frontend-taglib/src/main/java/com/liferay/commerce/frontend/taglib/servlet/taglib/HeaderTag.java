@@ -8,9 +8,6 @@ package com.liferay.commerce.frontend.taglib.servlet.taglib;
 import com.liferay.commerce.frontend.model.HeaderActionModel;
 import com.liferay.commerce.frontend.taglib.internal.servlet.ServletContextUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.taglib.util.IncludeTag;
 
 import jakarta.portlet.PortletURL;
@@ -49,10 +46,6 @@ public class HeaderTag extends IncludeTag {
 		return _beanIdLabel;
 	}
 
-	public String getBeanLabel() {
-		return _beanIdLabel;
-	}
-
 	public String getCssClasses() {
 		return _cssClasses;
 	}
@@ -83,10 +76,6 @@ public class HeaderTag extends IncludeTag {
 
 	public String getPreviewURL() {
 		return _previewURL;
-	}
-
-	public String getSpritemap() {
-		return _spritemap;
 	}
 
 	public String getThumbnailURL() {
@@ -176,10 +165,6 @@ public class HeaderTag extends IncludeTag {
 		_previewURL = previewURL;
 	}
 
-	public void setSpritemap(String spritemap) {
-		_spritemap = spritemap;
-	}
-
 	public void setThumbnailURL(String thumbnailURL) {
 		_thumbnailURL = thumbnailURL;
 	}
@@ -218,7 +203,6 @@ public class HeaderTag extends IncludeTag {
 		_fullWidth = false;
 		_model = null;
 		_previewURL = null;
-		_spritemap = null;
 		_thumbnailURL = null;
 		_title = null;
 		_transitionPortletURL = null;
@@ -234,14 +218,6 @@ public class HeaderTag extends IncludeTag {
 	@Override
 	protected void setAttributes(HttpServletRequest httpServletRequest) {
 		httpServletRequest = getRequest();
-
-		if (Validator.isNull(_spritemap)) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			_spritemap = themeDisplay.getPathThemeSpritemap();
-		}
 
 		httpServletRequest.setAttribute(
 			"liferay-commerce:header:actions", _actions);
@@ -271,13 +247,9 @@ public class HeaderTag extends IncludeTag {
 		httpServletRequest.setAttribute(
 			"liferay-commerce:header:fullWidth", _fullWidth);
 		httpServletRequest.setAttribute(
-			"liferay-commerce:header:hasWorkflow", Boolean.FALSE);
-		httpServletRequest.setAttribute(
 			"liferay-commerce:header:model", _model);
 		httpServletRequest.setAttribute(
 			"liferay-commerce:header:previewURL", _previewURL);
-		httpServletRequest.setAttribute(
-			"liferay-commerce:header:spritemap", _spritemap);
 		httpServletRequest.setAttribute(
 			"liferay-commerce:header:thumbnailURL", _thumbnailURL);
 		httpServletRequest.setAttribute(
@@ -307,7 +279,6 @@ public class HeaderTag extends IncludeTag {
 	private boolean _fullWidth;
 	private Class<?> _model;
 	private String _previewURL;
-	private String _spritemap;
 	private String _thumbnailURL;
 	private String _title;
 	private PortletURL _transitionPortletURL;

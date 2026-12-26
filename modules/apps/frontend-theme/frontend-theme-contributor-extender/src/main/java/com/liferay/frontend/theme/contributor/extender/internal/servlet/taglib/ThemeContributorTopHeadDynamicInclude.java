@@ -80,7 +80,7 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 			if (themeDisplay.isThemeCssFastLoad()) {
 				_renderComboCSS(
 					themeLastModified, httpServletRequest, portalCDNURL,
-					httpServletResponse.getWriter());
+					httpServletResponse.getWriter(), resourceURLsBag);
 			}
 			else {
 				_renderSimpleCSS(
@@ -98,7 +98,7 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 		if (themeDisplay.isThemeJsFastLoad()) {
 			_renderComboJS(
 				themeLastModified, httpServletRequest, portalCDNURL,
-				httpServletResponse.getWriter());
+				httpServletResponse.getWriter(), resourceURLsBag);
 		}
 		else {
 			_renderSimpleJS(
@@ -161,7 +161,8 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 
 	private void _renderComboCSS(
 		long themeLastModified, HttpServletRequest httpServletRequest,
-		String portalURL, PrintWriter printWriter) {
+		String portalURL, PrintWriter printWriter,
+		ResourceURLsBag resourceURLsBag) {
 
 		printWriter.write("<link");
 		printWriter.write(
@@ -175,14 +176,13 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 
 		printWriter.write(portalURL + staticResourceURL);
 
-		ResourceURLsBag resourceURLsBag = _getResourceURLsBag();
-
 		printWriter.write(resourceURLsBag.getMergedCSSResourceURLs());
 	}
 
 	private void _renderComboJS(
 		long themeLastModified, HttpServletRequest httpServletRequest,
-		String portalURL, PrintWriter printWriter) {
+		String portalURL, PrintWriter printWriter,
+		ResourceURLsBag resourceURLsBag) {
 
 		printWriter.write("<script");
 		printWriter.write(
@@ -195,8 +195,6 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 			themeLastModified);
 
 		printWriter.write(portalURL + staticResourceURL);
-
-		ResourceURLsBag resourceURLsBag = _getResourceURLsBag();
 
 		printWriter.write(resourceURLsBag.getMergedJSResourceURLs());
 	}

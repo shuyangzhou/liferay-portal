@@ -25,14 +25,6 @@ public class DDMFormFieldRenderingContext {
 		setReturnFullContext(true);
 	}
 
-	/**
-	 * @deprecated As of Judson (7.1.x), with no direct replacement
-	 */
-	@Deprecated
-	public String getChildElementsHTML() {
-		return _childElementsHTML;
-	}
-
 	public long getDDMFormInstanceId() {
 		return _ddmFormInstanceId;
 	}
@@ -203,7 +195,6 @@ public class DDMFormFieldRenderingContext {
 		_properties.put("visible", visible);
 	}
 
-	private String _childElementsHTML;
 	private long _ddmFormInstanceId;
 	private Fields _fields;
 	private HttpServletRequest _httpServletRequest;

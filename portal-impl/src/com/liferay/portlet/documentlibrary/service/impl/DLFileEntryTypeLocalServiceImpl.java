@@ -187,9 +187,6 @@ public class DLFileEntryTypeLocalServiceImpl
 		long[] groupIds = PortalUtil.getCurrentAndAncestorSiteGroupIds(
 			dlFolder.getGroupId());
 
-		List<DLFileEntryType> dlFileEntryTypes = getFolderFileEntryTypes(
-			groupIds, dlFolder.getFolderId(), true);
-
 		long defaultFileEntryTypeId = getDefaultFileEntryTypeId(
 			dlFolder.getFolderId());
 
@@ -198,6 +195,10 @@ public class DLFileEntryTypeLocalServiceImpl
 		serviceContext.setCompanyId(dlFolder.getCompanyId());
 		serviceContext.setScopeGroupId(dlFolder.getGroupId());
 		serviceContext.setUserId(userId);
+
+		List<DLFileEntryType> dlFileEntryTypes =
+			dlFileEntryTypeLocalService.getFolderFileEntryTypes(
+				groupIds, dlFolder.getFolderId(), true);
 
 		cascadeFileEntryTypes(
 			userId, dlFolder.getGroupId(), dlFolder.getFolderId(),
@@ -459,7 +460,7 @@ public class DLFileEntryTypeLocalServiceImpl
 			DLFileEntry dlFileEntry, ServiceContext serviceContext)
 		throws PortalException {
 
-		long groupId = serviceContext.getScopeGroupId();
+		long groupId = dlFileEntry.getGroupId();
 		long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 
 		DLFolder dlFolder = dlFolderPersistence.fetchByPrimaryKey(
@@ -470,9 +471,10 @@ public class DLFileEntryTypeLocalServiceImpl
 			folderId = dlFolder.getFolderId();
 		}
 
-		List<DLFileEntryType> dlFileEntryTypes = getFolderFileEntryTypes(
-			PortalUtil.getCurrentAndAncestorSiteGroupIds(groupId), folderId,
-			true);
+		List<DLFileEntryType> dlFileEntryTypes =
+			dlFileEntryTypeLocalService.getFolderFileEntryTypes(
+				PortalUtil.getCurrentAndAncestorSiteGroupIds(groupId), folderId,
+				true);
 
 		List<Long> fileEntryTypeIds = getFileEntryTypeIds(dlFileEntryTypes);
 

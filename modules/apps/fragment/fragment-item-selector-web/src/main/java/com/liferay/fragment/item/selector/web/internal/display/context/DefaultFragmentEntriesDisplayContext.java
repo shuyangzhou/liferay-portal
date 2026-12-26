@@ -8,16 +8,11 @@ package com.liferay.fragment.item.selector.web.internal.display.context;
 import com.liferay.fragment.contributor.FragmentCollectionContributor;
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
 import com.liferay.fragment.item.selector.FragmentEntryItemSelectorCriterion;
+import com.liferay.fragment.item.selector.web.internal.util.FragmentEntryInputTypeUtil;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
-import com.liferay.portal.kernel.json.JSONException;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
@@ -26,7 +21,6 @@ import com.liferay.portal.kernel.servlet.taglib.ui.BreadcrumbEntry;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -34,9 +28,7 @@ import com.liferay.site.navigation.taglib.servlet.taglib.util.BreadcrumbEntryLis
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Víctor Galán
@@ -124,13 +116,9 @@ public class DefaultFragmentEntriesDisplayContext {
 								_fragmentEntryItemSelectorCriterion.getType(),
 								_themeDisplay.getLocale()),
 							fragmentEntry ->
-								SetUtil.isEmpty(
-									_fragmentEntryItemSelectorCriterion.
-										getInputTypes()) ||
-								_filterInputTypes(
+								FragmentEntryInputTypeUtil.isMatchingInputTypes(
 									fragmentEntry,
-									_fragmentEntryItemSelectorCriterion.
-										getInputTypes()))) {
+									_fragmentEntryItemSelectorCriterion))) {
 
 						return true;
 					}
@@ -177,12 +165,8 @@ public class DefaultFragmentEntriesDisplayContext {
 			fragmentCollectionContributor.getFragmentEntries(
 				_fragmentEntryItemSelectorCriterion.getType(),
 				_themeDisplay.getLocale()),
-			fragmentEntry ->
-				SetUtil.isEmpty(
-					_fragmentEntryItemSelectorCriterion.getInputTypes()) ||
-				_filterInputTypes(
-					fragmentEntry,
-					_fragmentEntryItemSelectorCriterion.getInputTypes()));
+			fragmentEntry -> FragmentEntryInputTypeUtil.isMatchingInputTypes(
+				fragmentEntry, _fragmentEntryItemSelectorCriterion));
 
 		if (isSearch()) {
 			fragmentEntries = ListUtil.filter(
@@ -207,31 +191,6 @@ public class DefaultFragmentEntriesDisplayContext {
 		return Validator.isNotNull(_getKeywords());
 	}
 
-	private boolean _filterInputTypes(
-		FragmentEntry fragmentEntry, Set<String> inputTypes) {
-
-		try {
-			JSONObject typeOptionsJSONObject = JSONFactoryUtil.createJSONObject(
-				fragmentEntry.getTypeOptions());
-
-			Set<String> fieldTypes = JSONUtil.toStringSet(
-				typeOptionsJSONObject.getJSONArray("fieldTypes"));
-
-			if (SetUtil.isEmpty(
-					SetUtil.intersect(fieldTypes, new HashSet<>(inputTypes)))) {
-
-				return false;
-			}
-
-			return true;
-		}
-		catch (JSONException jsonException) {
-			_log.error(jsonException);
-
-			return false;
-		}
-	}
-
 	private String _getKeywords() {
 		if (_keywords != null) {
 			return _keywords;
@@ -241,9 +200,6 @@ public class DefaultFragmentEntriesDisplayContext {
 
 		return _keywords;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DefaultFragmentEntriesDisplayContext.class.getName());
 
 	private final FragmentCollectionContributorRegistry
 		_fragmentCollectionContributorRegistry;

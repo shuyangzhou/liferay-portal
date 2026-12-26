@@ -82,15 +82,7 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 
 	@Override
 	public void deleteExportProcess(Long exportProcessId) throws Exception {
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
-
-		PermissionUtil.checkExportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+		BackgroundTask backgroundTask = _getBackgroundTask(exportProcessId);
 
 		if (backgroundTask.isInProgress()) {
 			throw new BadRequestException(
@@ -119,32 +111,14 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 	public ExportProcess getExportProcess(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
-
-		PermissionUtil.checkExportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
-
-		return _toExportProcess(backgroundTask);
+		return _toExportProcess(_getBackgroundTask(exportProcessId));
 	}
 
 	@Override
 	public Response getExportProcessContent(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
-
-		PermissionUtil.checkExportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+		BackgroundTask backgroundTask = _getBackgroundTask(exportProcessId);
 
 		List<FileEntry> fileEntries =
 			backgroundTask.getAttachmentsFileEntries();
@@ -168,15 +142,7 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 	public ProcessProgress getExportProcessProgress(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
-
-		PermissionUtil.checkExportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+		BackgroundTask backgroundTask = _getBackgroundTask(exportProcessId);
 
 		return new ProcessProgress() {
 			{
@@ -257,15 +223,7 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 	public ExportProcess postExportProcessRelaunch(Long exportProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
-
-		PermissionUtil.checkExportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+		BackgroundTask backgroundTask = _getBackgroundTask(exportProcessId);
 
 		if (!backgroundTask.isCompleted()) {
 			throw new BadRequestException(
@@ -314,6 +272,22 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 				contextCompany.getCompanyId(), siteExternalReferenceCode,
 				portletId),
 			portletId, null, sitePageExternalReferenceCode);
+	}
+
+	private BackgroundTask _getBackgroundTask(long exportProcessId)
+		throws Exception {
+
+		BackgroundTask backgroundTask =
+			_backgroundTaskLocalService.getBackgroundTask(exportProcessId);
+
+		PermissionUtil.checkExportPermission(
+			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
+			PermissionUtil.getGroupActionId(backgroundTask));
+
+		BackgroundTaskUtil.checkTaskExecutorClassName(
+			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+
+		return backgroundTask;
 	}
 
 	private List<BackgroundTask> _getBackgroundTasks(

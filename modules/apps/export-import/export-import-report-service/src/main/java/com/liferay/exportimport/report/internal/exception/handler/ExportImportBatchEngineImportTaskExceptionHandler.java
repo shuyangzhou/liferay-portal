@@ -17,10 +17,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
-
-import java.io.ByteArrayOutputStream;
-import java.io.OutputStream;
-import java.io.PrintStream;
+import com.liferay.portal.kernel.util.StackTraceUtil;
 
 import java.lang.reflect.Method;
 
@@ -62,16 +59,8 @@ public class ExportImportBatchEngineImportTaskExceptionHandler
 			GetterUtil.getLong(
 				ExportImportThreadLocal.getExportImportConfigurationId()),
 			ExportImportReportEntryConstants.TYPE_ERROR, message,
-			_getErrorStackTrace(exception),
+			StackTraceUtil.getStackTrace(exception),
 			batchEngineImportTask.getParameterValue("modelNameLanguageKey"));
-	}
-
-	private String _getErrorStackTrace(Throwable throwable) {
-		OutputStream outputStream = new ByteArrayOutputStream();
-
-		throwable.printStackTrace(new PrintStream(outputStream));
-
-		return outputStream.toString();
 	}
 
 	private String _getExternalReferenceCode(Object item) {

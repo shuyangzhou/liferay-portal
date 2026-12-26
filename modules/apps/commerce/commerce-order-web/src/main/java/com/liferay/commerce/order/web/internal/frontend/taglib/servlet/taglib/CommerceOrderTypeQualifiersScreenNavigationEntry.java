@@ -41,10 +41,6 @@ public class CommerceOrderTypeQualifiersScreenNavigationEntry
 
 	@Override
 	public boolean isVisible(User user, CommerceOrderType commerceOrderType) {
-		if (commerceOrderType == null) {
-			return false;
-		}
-
 		boolean hasPermission = false;
 
 		try {

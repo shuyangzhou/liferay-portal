@@ -14,6 +14,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.io.InputStream;
 
+import java.util.Iterator;
 import java.util.Set;
 
 import org.junit.Assert;
@@ -72,6 +73,20 @@ public class MimeTypesImplTest {
 			validContentType, _getContentType("test-2010.docx", true));
 		Assert.assertEquals(
 			validContentType, _getContentType("test-2010.docx", false));
+	}
+
+	@Test
+	public void testGetExtensions() {
+		_testGetExtensions(
+			"application/vnd.openxmlformats-officedocument.presentationml." +
+				"presentation",
+			".pptx");
+		_testGetExtensions("audio/mp4", ".m4a");
+		_testGetExtensions("audio/mpeg", ".mp3");
+		_testGetExtensions("video/quicktime", ".mov");
+		_testGetExtensions(ContentTypes.APPLICATION_VND_MS_EXCEL, ".xls");
+		_testGetExtensions(ContentTypes.APPLICATION_ZIP, ".zip");
+		_testGetExtensions(ContentTypes.TEXT_PLAIN, ".txt");
 	}
 
 	@Test
@@ -215,6 +230,16 @@ public class MimeTypesImplTest {
 		Class<?> clazz = getClass();
 
 		return clazz.getResourceAsStream("dependencies/" + fileName);
+	}
+
+	private void _testGetExtensions(
+		String contentType, String expectedFirstExtension) {
+
+		Set<String> extensions = _mimeTypes.getExtensions(contentType);
+
+		Iterator<String> iterator = extensions.iterator();
+
+		Assert.assertEquals(expectedFirstExtension, iterator.next());
 	}
 
 	@Inject

@@ -13,7 +13,6 @@ import com.liferay.headless.commerce.delivery.cart.resource.v1_0.CartResource;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.util.URLCodec;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -63,14 +62,13 @@ public class PaymentProcessCheckoutStepDisplayContext {
 			return StringPool.BLANK;
 		}
 
-		return URLCodec.encodeURL(
-			PortletURLBuilder.createRenderURL(
-				_commerceCheckoutRequestHelper.getLiferayPortletResponse()
-			).setParameter(
-				"checkoutStepName", _nextCommerceCheckoutStep.getName()
-			).setParameter(
-				"commerceOrderUuid", _commerceOrder.getUuid()
-			).buildString());
+		return PortletURLBuilder.createRenderURL(
+			_commerceCheckoutRequestHelper.getLiferayPortletResponse()
+		).setParameter(
+			"checkoutStepName", _nextCommerceCheckoutStep.getName()
+		).setParameter(
+			"commerceOrderUuid", _commerceOrder.getUuid()
+		).buildString();
 	}
 
 	private final CartResource.Factory _cartResourceFactory;

@@ -23,17 +23,17 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class RepositoryModelReadCountComparator<T>
 	extends OrderByComparator<T> {
 
-	public static final String ORDER_BY_ASC = "readCount ASC";
+	public static final String ORDER_BY_ASC = "readCount ASC, title ASC";
 
-	public static final String ORDER_BY_DESC = "readCount DESC";
+	public static final String ORDER_BY_DESC = "readCount DESC, title ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"readCount"};
 
 	public static final String ORDER_BY_MODEL_ASC =
-		"modelFolder DESC, readCount ASC";
+		"modelFolder DESC, readCount ASC, title ASC";
 
 	public static final String ORDER_BY_MODEL_DESC =
-		"modelFolder DESC, readCount DESC";
+		"modelFolder DESC, readCount DESC, title ASC";
 
 	public RepositoryModelReadCountComparator() {
 		this(false);
@@ -66,10 +66,10 @@ public class RepositoryModelReadCountComparator<T>
 				value = readCount1.compareTo(readCount2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
-				value = -1;
+				return -1;
 			}
 			else if (t2 instanceof DLFolder || t2 instanceof Folder) {
-				value = 1;
+				return 1;
 			}
 			else {
 				value = readCount1.compareTo(readCount2);
@@ -77,6 +77,10 @@ public class RepositoryModelReadCountComparator<T>
 		}
 		else {
 			value = readCount1.compareTo(readCount2);
+		}
+
+		if (value == 0) {
+			return _repositoryModelTitleComparator.compare(t1, t2);
 		}
 
 		if (_ascending) {
@@ -164,6 +168,10 @@ public class RepositoryModelReadCountComparator<T>
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RepositoryModelReadCountComparator.class);
+
+	private static final RepositoryModelTitleComparator<Object>
+		_repositoryModelTitleComparator = new RepositoryModelTitleComparator<>(
+			true);
 
 	private final boolean _ascending;
 	private final boolean _orderByModel;

@@ -29,10 +29,10 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
-import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.util.ObjectMapperUtil;
 
@@ -117,14 +117,26 @@ public class FunctionCommercePaymentIntegration
 
 	@Override
 	public UnicodeProperties getPaymentIntegrationTypeSettings() {
-		return UnicodePropertiesBuilder.create(
-			true
-		).putAll(
-			ObjectMapperUtil.readValue(
-				Map.class,
-				_functionCommercePaymentIntegrationConfiguration.
-					paymentIntegrationTypeSettings())
-		).build();
+		UnicodeProperties typeSettingsUnicodeProperties = new UnicodeProperties(
+			true);
+
+		String paymentIntegrationTypeSettingsJSON =
+			_functionCommercePaymentIntegrationConfiguration.
+				paymentIntegrationTypeSettings();
+
+		if (Validator.isNull(paymentIntegrationTypeSettingsJSON)) {
+			return typeSettingsUnicodeProperties;
+		}
+
+		Map<String, Object> typeSettings = ObjectMapperUtil.readValue(
+			Map.class, paymentIntegrationTypeSettingsJSON);
+
+		for (String key : typeSettings.keySet()) {
+			typeSettingsUnicodeProperties.put(
+				key, MapUtil.getString(typeSettings, key, null));
+		}
+
+		return typeSettingsUnicodeProperties;
 	}
 
 	@Override
@@ -248,6 +260,10 @@ public class FunctionCommercePaymentIntegration
 
 		UnicodeProperties typeSettingsUnicodeProperties =
 			commercePaymentMethodGroupRel.getTypeSettingsUnicodeProperties();
+
+		if (typeSettingsUnicodeProperties.isEmpty()) {
+			typeSettingsUnicodeProperties = getPaymentIntegrationTypeSettings();
+		}
 
 		JSONObject typeSettingsJSONObject = _jsonFactory.createJSONObject();
 

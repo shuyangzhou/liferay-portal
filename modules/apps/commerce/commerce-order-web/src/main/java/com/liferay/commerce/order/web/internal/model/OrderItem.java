@@ -18,8 +18,7 @@ public class OrderItem {
 		String deliveryGroupName, String discount, String formattedQuantity,
 		ImageField image, String name, String options, long orderId,
 		long orderItemId, List<OrderItem> orderItems, long parentOrderItemId,
-		String price, String requestedDeliveryDate, String sku,
-		String subscriptionDuration, String subscriptionPeriod, String total,
+		String price, String requestedDeliveryDate, String sku, String total,
 		String unitOfMeasureKey) {
 
 		_deliveryGroupName = deliveryGroupName;
@@ -35,8 +34,6 @@ public class OrderItem {
 		_price = price;
 		_requestedDeliveryDate = requestedDeliveryDate;
 		_sku = sku;
-		_subscriptionDuration = subscriptionDuration;
-		_subscriptionPeriod = subscriptionPeriod;
 		_total = total;
 		_unitOfMeasureKey = unitOfMeasureKey;
 	}
@@ -93,14 +90,6 @@ public class OrderItem {
 		return _sku;
 	}
 
-	public String getSubscriptionDuration() {
-		return _subscriptionDuration;
-	}
-
-	public String getSubscriptionPeriod() {
-		return _subscriptionPeriod;
-	}
-
 	public String getTotal() {
 		return _total;
 	}
@@ -122,8 +111,6 @@ public class OrderItem {
 	private final String _price;
 	private final String _requestedDeliveryDate;
 	private final String _sku;
-	private final String _subscriptionDuration;
-	private final String _subscriptionPeriod;
 	private final String _total;
 	private final String _unitOfMeasureKey;
 

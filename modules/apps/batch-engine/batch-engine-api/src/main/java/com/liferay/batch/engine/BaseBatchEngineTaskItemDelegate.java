@@ -84,16 +84,6 @@ public abstract class BaseBatchEngineTaskItemDelegate<T>
 	}
 
 	@Override
-	public boolean hasCreateStrategy(String createStrategy) {
-		return _availableCreateStrategies.contains(createStrategy);
-	}
-
-	@Override
-	public boolean hasUpdateStrategy(String updateStrategy) {
-		return _availableUpdateStrategies.contains(updateStrategy);
-	}
-
-	@Override
 	public void setContextCompany(Company contextCompany) {
 		this.contextCompany = contextCompany;
 	}

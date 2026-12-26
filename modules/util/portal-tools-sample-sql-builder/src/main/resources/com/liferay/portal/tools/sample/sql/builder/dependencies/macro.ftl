@@ -29,12 +29,13 @@
 	_layoutModel
 	_fragmentEntryModel
 	_journalArticleModel
+	_segmentsExperienceModels
 >
 	${dataFactory.toInsertSQL(_layoutModel)}
 
 	${dataFactory.toInsertSQL(dataFactory.newLayoutFriendlyURLModel(_layoutModel))}
 
-	<#local fragmentEntryLinkModel = dataFactory.newFragmentEntryLinkModel(_layoutModel, _fragmentEntryModel)>
+	<#local fragmentEntryLinkModel = dataFactory.newFragmentEntryLinkModel(_fragmentEntryModel, _layoutModel, _segmentsExperienceModels)>
 
 	${dataFactory.toInsertSQL(fragmentEntryLinkModel)}
 

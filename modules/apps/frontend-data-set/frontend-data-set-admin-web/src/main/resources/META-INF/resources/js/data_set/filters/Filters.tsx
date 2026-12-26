@@ -401,8 +401,15 @@ function Filters({
 							headers: DEFAULT_FETCH_HEADERS,
 							method: 'DELETE',
 						})
-							.then(() => {
+							.then((response) => {
+								if (!response.ok) {
+									openDefaultFailureToast();
+
+									return;
+								}
+
 								openDefaultSuccessToast();
+
 								const filterList = filters.filter(
 									(filter: IFilter) => filter.id !== item.id
 								);
@@ -449,7 +456,7 @@ function Filters({
 			body: JSON.stringify({active: !item.active}),
 			headers: DEFAULT_FETCH_HEADERS,
 			method: 'PATCH',
-		});
+		}).finally(() => setToogleActiveDisabled(false));
 
 		if (!response.ok) {
 			openDefaultFailureToast();
@@ -475,8 +482,6 @@ function Filters({
 		else {
 			openDefaultFailureToast();
 		}
-
-		setToogleActiveDisabled(false);
 	};
 
 	const getBreadcrumbItems = () => {

@@ -55,7 +55,7 @@ public class JSONLocalizerTest {
 
 		JSONLocalizer jsonLocalizer = new JSONLocalizer(
 			_FRONTEND_TOKEN_DEFINITION_JSON, new JSONFactoryImpl(),
-			resourceBundleLoader, "theme_id");
+			resourceBundleLoader);
 
 		JSONObject jsonObject = jsonLocalizer.getJSONObject(LocaleUtil.ENGLISH);
 
@@ -68,7 +68,7 @@ public class JSONLocalizerTest {
 	public void testGetTranslatedToMissingLocale() {
 		JSONLocalizer jsonLocalizer = new JSONLocalizer(
 			_FRONTEND_TOKEN_DEFINITION_JSON, new JSONFactoryImpl(),
-			Mockito.mock(ResourceBundleLoader.class), "theme_id");
+			Mockito.mock(ResourceBundleLoader.class));
 
 		JSONObject jsonObject = jsonLocalizer.getJSONObject(LocaleUtil.SPAIN);
 
@@ -80,7 +80,7 @@ public class JSONLocalizerTest {
 	public void testGetUnstranslated() {
 		JSONLocalizer jsonLocalizer = new JSONLocalizer(
 			_FRONTEND_TOKEN_DEFINITION_JSON, new JSONFactoryImpl(),
-			Mockito.mock(ResourceBundleLoader.class), "theme_id");
+			Mockito.mock(ResourceBundleLoader.class));
 
 		JSONObject jsonObject = jsonLocalizer.getJSONObject(null);
 
@@ -104,7 +104,7 @@ public class JSONLocalizerTest {
 
 		JSONLocalizer jsonLocalizer = new JSONLocalizer(
 			_FRONTEND_TOKEN_DEFINITION_JSON, new JSONFactoryImpl(),
-			resourceBundleLoader, "theme_id");
+			resourceBundleLoader);
 
 		JSONObject jsonObject1 = jsonLocalizer.getJSONObject(
 			LocaleUtil.ENGLISH);

@@ -119,6 +119,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
 
@@ -558,6 +559,10 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 			Cart cart, long commerceChannelGroupId)
 		throws Exception {
 
+		if (cart.getAccountId() == null) {
+			throw new BadRequestException("Account ID is null");
+		}
+
 		CommerceCurrency commerceCurrency =
 			CommerceCurrencyUtil.getCommerceCurrency(
 				contextCompany.getCompanyId(), cart.getCurrencyCode(),
@@ -644,6 +649,19 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 		CommerceOrderItem commerceOrderItem = null;
 
+		long replacedSkuId = GetterUtil.getLong(cartItem.getReplacedSkuId());
+
+		if (replacedSkuId == 0) {
+			CPInstance replacedCPInstance =
+				_cpInstanceLocalService.fetchCPInstanceByExternalReferenceCode(
+					cartItem.getReplacedSkuExternalReferenceCode(),
+					commerceOrder.getCompanyId());
+
+			if (replacedCPInstance != null) {
+				replacedSkuId = replacedCPInstance.getCPInstanceId();
+			}
+		}
+
 		if (commerceOrderCheckoutConfiguration.showSeparateOrderItems() ||
 			commerceOrderCheckoutConfiguration.multishippingEnabled()) {
 
@@ -651,9 +669,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 				commerceOrder.getCommerceOrderId(),
 				cpInstance.getCPInstanceId(), cartItem.getOptions(),
 				BigDecimalUtil.get(cartItem.getQuantity(), BigDecimal.ONE),
-				GetterUtil.getLong(cartItem.getReplacedSkuId()),
-				BigDecimal.ZERO, skuUnitOfMeasureKey, commerceContext,
-				serviceContext);
+				replacedSkuId, BigDecimal.ZERO, skuUnitOfMeasureKey,
+				commerceContext, serviceContext);
 		}
 		else {
 			commerceOrderItem =
@@ -661,9 +678,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 					commerceOrder.getCommerceOrderId(),
 					cpInstance.getCPInstanceId(), cartItem.getOptions(),
 					BigDecimalUtil.get(cartItem.getQuantity(), BigDecimal.ONE),
-					GetterUtil.getLong(cartItem.getReplacedSkuId()),
-					BigDecimal.ZERO, skuUnitOfMeasureKey, commerceContext,
-					serviceContext);
+					replacedSkuId, BigDecimal.ZERO, skuUnitOfMeasureKey,
+					commerceContext, serviceContext);
 		}
 
 		long shippingAddressId = GetterUtil.getLong(
@@ -1073,7 +1089,7 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		sb.append("nextStep=");
 
 		if (Validator.isNotNull(callbackURL)) {
-			sb.append(callbackURL);
+			sb.append(URLCodec.encodeURL(callbackURL));
 		}
 		else {
 			sb.append(
@@ -1226,12 +1242,26 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 
 	private boolean _isValidDeliveryTerm(
 			CommerceContext commerceContext, CommerceOrder commerceOrder,
-			CommerceShippingMethod commerceShippingMethod, long deliveryTermId)
+			long deliveryTermId)
 		throws Exception {
 
-		if ((commerceShippingMethod == null) || (deliveryTermId == 0) ||
-			!commerceOrder.isOpen()) {
+		if ((deliveryTermId == 0) || !commerceOrder.isOpen()) {
+			return true;
+		}
 
+		CommerceShippingMethod commerceShippingMethod =
+			_commerceShippingMethodLocalService.fetchCommerceShippingMethod(
+				commerceOrder.getCommerceShippingMethodId());
+
+		if (commerceShippingMethod == null) {
+			return true;
+		}
+
+		CommerceShippingEngine commerceShippingEngine =
+			_commerceShippingEngineRegistry.getCommerceShippingEngine(
+				commerceShippingMethod.getEngineKey());
+
+		if (commerceShippingEngine == null) {
 			return true;
 		}
 
@@ -1264,6 +1294,10 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 	private boolean _isValidPaymentTerm(
 			CommerceOrder commerceOrder, long paymentTermId)
 		throws Exception {
+
+		if (paymentTermId == 0) {
+			return true;
+		}
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
 			_commercePaymentMethodGroupRelLocalService.
@@ -1411,7 +1445,7 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 			cart.getCurrencyCode(), commerceOrder.getCommerceOrderId(),
 			contextCompany.getCompanyId());
 
-		_commerceOrderEngine.updateCommerceOrder(
+		commerceOrder = _commerceOrderEngine.updateCommerceOrder(
 			commerceOrder.getExternalReferenceCode(),
 			commerceOrder.getCommerceOrderId(), billingAddressId,
 			commerceShippingMethodId, shippingAddressId,
@@ -1475,8 +1509,7 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		long deliveryTermId = GetterUtil.getLong(cart.getDeliveryTermId());
 
 		if (!_isValidDeliveryTerm(
-				commerceContext, commerceOrder, commerceShippingMethod,
-				deliveryTermId)) {
+				commerceContext, commerceOrder, deliveryTermId)) {
 
 			deliveryTermId = GetterUtil.getLong(
 				commerceOrder.getDeliveryCommerceTermEntryId());

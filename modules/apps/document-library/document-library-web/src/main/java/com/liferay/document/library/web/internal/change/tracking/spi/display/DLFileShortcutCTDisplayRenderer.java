@@ -7,11 +7,10 @@ package com.liferay.document.library.web.internal.change.tracking.spi.display;
 
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
-import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
 import com.liferay.document.library.kernel.model.DLFileVersion;
+import com.liferay.document.library.web.internal.util.DLAdminPortletURLUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
@@ -20,12 +19,8 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -63,20 +58,10 @@ public class DLFileShortcutCTDisplayRenderer
 			DLFileShortcut dlFileShortcut)
 		throws PortalException {
 
-		Group group = _groupLocalService.getGroup(dlFileShortcut.getGroupId());
-
-		if (group.isCompany()) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			group = themeDisplay.getScopeGroup();
-		}
-
 		return PortletURLBuilder.create(
-			_portal.getControlPanelPortletURL(
-				httpServletRequest, group, DLPortletKeys.DOCUMENT_LIBRARY_ADMIN,
-				0, 0, PortletRequest.RENDER_PHASE)
+			DLAdminPortletURLUtil.getPortletURL(
+				_groupLocalService.getGroup(dlFileShortcut.getGroupId()),
+				httpServletRequest)
 		).setMVCRenderCommandName(
 			"/document_library/edit_file_shortcut"
 		).setRedirect(

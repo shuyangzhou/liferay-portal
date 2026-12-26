@@ -30,20 +30,7 @@ public class CommerceDiscountConstants {
 	public static final String LIMITATION_TYPE_LIMITED_FOR_ACCOUNTS_AND_TOTAL =
 		"limited-for-accounts-and-total";
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String LIMITATION_TYPE_LIMITED_FOR_USERS =
-		"limited-for-users";
-
 	public static final String LIMITATION_TYPE_UNLIMITED = "unlimited";
-
-	public static final String[] LIMITATION_TYPES = {
-		LIMITATION_TYPE_UNLIMITED, LIMITATION_TYPE_LIMITED,
-		LIMITATION_TYPE_LIMITED_FOR_ACCOUNTS,
-		LIMITATION_TYPE_LIMITED_FOR_ACCOUNTS_AND_TOTAL
-	};
 
 	public static final String RESOURCE_NAME = "com.liferay.commerce.discount";
 
@@ -72,12 +59,6 @@ public class CommerceDiscountConstants {
 	public static final String TARGET_SUBTOTAL = "subtotal";
 
 	public static final String TARGET_TOTAL = "total";
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String TYPE_ABSOLUTE = "fixed-amount";
 
 	public static final String TYPE_FIXED_AMOUNT = "fixed-amount";
 

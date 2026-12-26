@@ -4,17 +4,17 @@
 			"fields": [
 				{
 					"defaultValue": "com_liferay_commerce_order_content_web_internal_fragment_renderer_OrdersDataSetFragmentRenderer-pendingOrders",
-					"label": "Order status",
+					"label": "order-status",
 					"name": "fdsName",
 					"type": "select",
 					"typeOptions": {
 						"validValues": [
 							{
-								"label": "Pending orders",
+								"label": "pending-orders",
 								"value": "com_liferay_commerce_order_content_web_internal_fragment_renderer_OrdersDataSetFragmentRenderer-pendingOrders"
 							},
 							{
-								"label": "Placed orders",
+								"label": "placed-orders",
 								"value": "com_liferay_commerce_order_content_web_internal_fragment_renderer_OrdersDataSetFragmentRenderer-placedOrders"
 							}
 						]
@@ -22,17 +22,17 @@
 				},
 				{
 					"defaultValue": "fluid",
-					"label": "Style",
+					"label": "style",
 					"name": "displayStyle",
 					"type": "select",
 					"typeOptions": {
 						"validValues": [
 							{
-								"label": "Fluid",
+								"label": "fluid",
 								"value": "fluid"
 							},
 							{
-								"label": "Stacked",
+								"label": "stacked",
 								"value": "stacked"
 							}
 						]

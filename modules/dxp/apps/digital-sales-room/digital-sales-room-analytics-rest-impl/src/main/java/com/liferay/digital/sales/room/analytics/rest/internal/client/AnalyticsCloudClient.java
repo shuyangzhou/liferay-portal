@@ -102,12 +102,9 @@ public class AnalyticsCloudClient {
 
 		_putGroupIds(variablesObjectNode, groupIds);
 
-		_putNullable(
-			"includeAnonymousUsers", variablesObjectNode,
-			includeAnonymousUsers);
-		_putNullable("individualId", variablesObjectNode, individualId);
-		_putNullable("keywords", variablesObjectNode, keywords);
-
+		variablesObjectNode.put("includeAnonymousUsers", includeAnonymousUsers);
+		variablesObjectNode.put("individualId", individualId);
+		variablesObjectNode.put("keywords", keywords);
 		variablesObjectNode.put("page", page);
 
 		_putRangeVariables(variablesObjectNode, rangeEnd, rangeKey, rangeStart);
@@ -144,7 +141,7 @@ public class AnalyticsCloudClient {
 			}
 		}
 
-		_putNullable("rangeKey", variablesObjectNode, rangeKey);
+		variablesObjectNode.put("rangeKey", rangeKey);
 
 		JsonNode dataJsonNode = _executeQuery(
 			analyticsConfiguration, _QUERY_IDENTITY_ACTIVITY,
@@ -218,7 +215,7 @@ public class AnalyticsCloudClient {
 
 		_putGroupIds(variablesObjectNode, groupIds);
 
-		_putNullable("rangeKey", variablesObjectNode, rangeKey);
+		variablesObjectNode.put("rangeKey", rangeKey);
 
 		JsonNode dataJsonNode = _executeQuery(
 			analyticsConfiguration, _QUERY_SITE_VISITOR_BEHAVIOR_METRIC,
@@ -236,14 +233,12 @@ public class AnalyticsCloudClient {
 
 		ObjectNode variablesObjectNode = _objectMapper.createObjectNode();
 
-		_putNullable("entityId", variablesObjectNode, entityId);
-
+		variablesObjectNode.put("entityId", entityId);
 		variablesObjectNode.put("entityType", entityType);
 
 		_putGroupIds(variablesObjectNode, groupIds);
 
-		_putNullable("keywords", variablesObjectNode, keywords);
-
+		variablesObjectNode.put("keywords", keywords);
 		variablesObjectNode.put("page", page);
 
 		_putRangeVariables(variablesObjectNode, rangeEnd, rangeKey, rangeStart);
@@ -414,51 +409,20 @@ public class AnalyticsCloudClient {
 		}
 	}
 
-	private void _putNullable(
-		String key, ObjectNode objectNode, Boolean value) {
-
-		if (value == null) {
-			objectNode.putNull(key);
-		}
-		else {
-			objectNode.put(key, value);
-		}
-	}
-
-	private void _putNullable(
-		String key, ObjectNode objectNode, Integer value) {
-
-		if (value == null) {
-			objectNode.putNull(key);
-		}
-		else {
-			objectNode.put(key, value);
-		}
-	}
-
-	private void _putNullable(String key, ObjectNode objectNode, String value) {
-		if (value == null) {
-			objectNode.putNull(key);
-		}
-		else {
-			objectNode.put(key, value);
-		}
-	}
-
 	private void _putRangeVariables(
 		ObjectNode objectNode, String rangeEnd, Integer rangeKey,
 		String rangeStart) {
 
-		_putNullable("rangeEnd", objectNode, rangeEnd);
+		objectNode.put("rangeEnd", rangeEnd);
 
 		if (Validator.isNotNull(rangeEnd) || Validator.isNotNull(rangeStart)) {
 			objectNode.putNull("rangeKey");
 		}
 		else {
-			_putNullable("rangeKey", objectNode, rangeKey);
+			objectNode.put("rangeKey", rangeKey);
 		}
 
-		_putNullable("rangeStart", objectNode, rangeStart);
+		objectNode.put("rangeStart", rangeStart);
 	}
 
 	private void _renameKey(JsonNode jsonNode, String newKey, String oldKey) {

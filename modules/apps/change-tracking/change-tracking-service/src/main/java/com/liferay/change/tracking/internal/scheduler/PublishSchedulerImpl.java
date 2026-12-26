@@ -12,7 +12,6 @@ import com.liferay.change.tracking.scheduler.PublishScheduler;
 import com.liferay.change.tracking.scheduler.ScheduledPublishInfo;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTPreferencesLocalService;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -24,14 +23,11 @@ import com.liferay.portal.kernel.scheduler.SchedulerEngineHelper;
 import com.liferay.portal.kernel.scheduler.StorageType;
 import com.liferay.portal.kernel.scheduler.TriggerFactory;
 import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.Date;
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -60,41 +56,8 @@ public class PublishSchedulerImpl implements PublishScheduler {
 		Message message = schedulerResponse.getMessage();
 
 		return new ScheduledPublishInfo(
-			ctCollection, schedulerResponse.getJobName(),
 			_schedulerEngineHelper.getStartDate(schedulerResponse),
 			message.getLong("userId"));
-	}
-
-	public List<ScheduledPublishInfo> getScheduledPublishInfos()
-		throws PortalException {
-
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		return TransformUtil.transform(
-			_schedulerEngineHelper.getScheduledJobs(
-				CTDestinationNames.CT_COLLECTION_SCHEDULED_PUBLISH,
-				StorageType.PERSISTED),
-			schedulerResponse -> {
-				Message message = schedulerResponse.getMessage();
-
-				long ctCollectionId = message.getLong("ctCollectionId");
-
-				CTCollection ctCollection =
-					_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
-
-				if ((ctCollection == null) ||
-					!_ctCollectionModelResourcePermission.contains(
-						permissionChecker, ctCollection, ActionKeys.VIEW)) {
-
-					return null;
-				}
-
-				return new ScheduledPublishInfo(
-					ctCollection, schedulerResponse.getJobName(),
-					_schedulerEngineHelper.getStartDate(schedulerResponse),
-					message.getLong("userId"));
-			});
 	}
 
 	@Override

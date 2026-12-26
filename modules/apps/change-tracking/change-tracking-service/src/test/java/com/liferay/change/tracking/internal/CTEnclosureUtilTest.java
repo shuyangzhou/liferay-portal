@@ -59,7 +59,6 @@ public class CTEnclosureUtilTest {
 			Arrays.asList(node1, node2, node3, node4, node5));
 
 		CTClosure ctClosure = new CTClosureImpl(
-			1,
 			ReflectionTestUtil.invoke(
 				new CTClosureFactoryImpl(), "_getNodeMap",
 				new Class<?>[] {Collection.class, Map.class}, nodes,

@@ -34,22 +34,8 @@ public class DeleteAudiencesEntryMVCActionCommand extends BaseMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long[] deleteAudiencesEntryIds = null;
-
-		long audiencesEntryId = ParamUtil.getLong(
-			actionRequest, "audiencesEntryId");
-
-		if (audiencesEntryId > 0) {
-			deleteAudiencesEntryIds = new long[] {audiencesEntryId};
-		}
-		else {
-			deleteAudiencesEntryIds = ParamUtil.getLongValues(
-				actionRequest, "rowIds");
-		}
-
-		for (long deleteAudiencesEntryId : deleteAudiencesEntryIds) {
-			_audiencesEntryService.deleteAudiencesEntry(deleteAudiencesEntryId);
-		}
+		_audiencesEntryService.deleteAudiencesEntry(
+			ParamUtil.getLong(actionRequest, "audiencesEntryId"));
 
 		sendRedirect(actionRequest, actionResponse);
 	}

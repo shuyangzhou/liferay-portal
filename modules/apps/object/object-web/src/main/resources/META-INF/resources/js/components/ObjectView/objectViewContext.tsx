@@ -291,19 +291,6 @@ export function viewReducer(state: TState, action: TAction) {
 						}
 					}
 				);
-				const valueList = [];
-				let valueSummary = filterColumn.valueSummary?.split(',');
-
-				valueSummary = valueSummary?.map((item) => item.trim());
-
-				if (valueSummary && filterType) {
-					for (let i = 0; i < definition[filterType].length; i++) {
-						valueList.push({
-							label: valueSummary[i],
-							value: definition[filterType][i],
-						});
-					}
-				}
 
 				return {
 					...filterColumn,
@@ -318,7 +305,7 @@ export function viewReducer(state: TState, action: TAction) {
 					filterBy: objectFieldName,
 					filterType,
 					objectFieldBusinessType: objectField?.businessType,
-					valueList,
+					value: filterColumn.valueSummary,
 				};
 			});
 

@@ -13,8 +13,6 @@ import com.liferay.dynamic.data.mapping.util.DDMStructurePermissionSupport;
 import com.liferay.dynamic.data.mapping.util.DefaultDDMStructureHelper;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
-import com.liferay.portal.kernel.exception.ModelListenerException;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -31,16 +29,10 @@ public class GoogleDocsPortalInstanceLifecycleListener
 
 	@Override
 	public void portalInstanceRegistered(Company company) throws Exception {
-		try {
-			GoogleDocsDLFileEntryTypeUtil.addGoogleDocsDLFileEntryType(
-				company, _ddmStructureLocalService, _defaultDDMStructureHelper,
-				_classNameLocalService.getClassNameId(
-					DLFileEntryMetadata.class),
-				_dlFileEntryTypeLocalService, true, _userLocalService);
-		}
-		catch (PortalException portalException) {
-			throw new ModelListenerException(portalException);
-		}
+		GoogleDocsDLFileEntryTypeUtil.addGoogleDocsDLFileEntryType(
+			company, _ddmStructureLocalService, _defaultDDMStructureHelper,
+			_classNameLocalService.getClassNameId(DLFileEntryMetadata.class),
+			_dlFileEntryTypeLocalService, true, _userLocalService);
 	}
 
 	@Reference

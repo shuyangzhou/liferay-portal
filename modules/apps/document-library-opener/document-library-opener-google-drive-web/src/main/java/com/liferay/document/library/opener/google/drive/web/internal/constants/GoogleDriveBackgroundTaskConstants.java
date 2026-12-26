@@ -79,8 +79,6 @@ public class GoogleDriveBackgroundTaskConstants {
 	 */
 	public static final String PORTAL_START = "portalStart";
 
-	public static final String PROGRESS = "progress";
-
 	/**
 	 * Provides the ID of the user requesting the operation on Google Drive.
 	 */

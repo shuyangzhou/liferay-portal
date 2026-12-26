@@ -5,9 +5,9 @@
 
 package com.liferay.document.library.internal.security.io;
 
-import com.liferay.document.library.internal.util.InputStreamUtil;
 import com.liferay.document.library.security.io.InputStreamSanitizer;
 
+import java.io.BufferedInputStream;
 import java.io.InputStream;
 
 import org.osgi.service.component.annotations.Component;
@@ -20,8 +20,11 @@ public class InputStreamSanitizerImpl implements InputStreamSanitizer {
 
 	@Override
 	public InputStream sanitize(InputStream inputStream) {
-		return new SafePNGInputStream(
-			InputStreamUtil.toBufferedInputStream(inputStream));
+		if (inputStream instanceof BufferedInputStream bufferedInputStream) {
+			return new SafePNGInputStream(bufferedInputStream);
+		}
+
+		return new SafePNGInputStream(new BufferedInputStream(inputStream));
 	}
 
 }

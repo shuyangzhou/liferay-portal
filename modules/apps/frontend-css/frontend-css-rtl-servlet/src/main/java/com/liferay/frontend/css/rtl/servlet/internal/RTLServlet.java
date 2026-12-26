@@ -22,10 +22,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 
 import java.net.URI;
 import java.net.URL;
@@ -33,6 +31,9 @@ import java.net.URLConnection;
 import java.net.URLDecoder;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import org.osgi.framework.Bundle;
 import org.osgi.service.http.context.ServletContextHelper;
@@ -55,25 +56,23 @@ public class RTLServlet extends HttpServlet {
 			HttpServletResponse httpServletResponse)
 		throws IOException, ServletException {
 
-		URL url = _getResourceURL(httpServletRequest);
+		URLConnection urlConnection = _getURLConnection(httpServletRequest);
 
-		if (url == null) {
+		if (urlConnection == null) {
 			httpServletResponse.sendError(
 				HttpServletResponse.SC_NOT_FOUND, "Not Found");
 		}
 		else {
-			_transfer(url, httpServletResponse);
+			_transfer(httpServletResponse, urlConnection);
 		}
 	}
 
 	@Override
 	protected long getLastModified(HttpServletRequest httpServletRequest) {
 		try {
-			URL url = _getResourceURL(httpServletRequest);
+			URLConnection urlConnection = _getURLConnection(httpServletRequest);
 
-			if (url != null) {
-				URLConnection urlConnection = url.openConnection();
-
+			if (urlConnection != null) {
 				return urlConnection.getLastModified();
 			}
 
@@ -88,7 +87,8 @@ public class RTLServlet extends HttpServlet {
 		}
 	}
 
-	private URL _getResourceURL(HttpServletRequest httpServletRequest)
+	private URLConnection _getURLConnection(
+			HttpServletRequest httpServletRequest)
 		throws IOException {
 
 		String path = URLDecoder.decode(
@@ -102,6 +102,7 @@ public class RTLServlet extends HttpServlet {
 		}
 
 		String languageId = httpServletRequest.getParameter("languageId");
+		URLConnection urlConnection = url.openConnection();
 
 		if ((languageId == null) ||
 			!PortalUtil.isRightToLeft(httpServletRequest)) {
@@ -112,7 +113,7 @@ public class RTLServlet extends HttpServlet {
 						" is not right to left");
 			}
 
-			return url;
+			return urlConnection;
 		}
 
 		String rtlPath = FileUtil.appendSuffix(path, "_rtl");
@@ -120,38 +121,30 @@ public class RTLServlet extends HttpServlet {
 		URL rtlURL = _servletContextHelper.getResource(rtlPath);
 
 		if (rtlURL != null) {
-			return rtlURL;
+			return rtlURL.openConnection();
 		}
 
 		File dataFile = _bundle.getDataFile(rtlPath);
+		long lastModified = urlConnection.getLastModified();
 
-		if (dataFile.exists()) {
-			URLConnection urlConnection = url.openConnection();
+		URI uri = dataFile.toURI();
 
-			if (dataFile.lastModified() > urlConnection.getLastModified()) {
-				URI uri = dataFile.toURI();
+		URL dataFileURL = uri.toURL();
 
-				return uri.toURL();
-			}
+		if (dataFile.lastModified() > lastModified) {
+			return dataFileURL.openConnection();
 		}
 
 		CSSRTLConverter cssRTLConverter = new CSSRTLConverter(false);
 
 		String rtl = cssRTLConverter.process(URLUtil.toString(url));
 
-		InputStream inputStream = new ByteArrayInputStream(
-			rtl.getBytes(StandardCharsets.UTF_8));
+		byte[] bytes = rtl.getBytes(StandardCharsets.UTF_8);
 
 		try {
-			File parentFile = dataFile.getParentFile();
+			_write(bytes, dataFile);
 
-			parentFile.mkdirs();
-
-			dataFile.createNewFile();
-
-			try (OutputStream outputStream = new FileOutputStream(dataFile)) {
-				StreamUtil.transfer(inputStream, outputStream, false);
-			}
+			return dataFileURL.openConnection();
 		}
 		catch (IOException ioException) {
 			if (_log.isWarnEnabled()) {
@@ -159,17 +152,34 @@ public class RTLServlet extends HttpServlet {
 			}
 		}
 
-		inputStream.reset();
+		return new URLConnection(url) {
 
-		URI uri = dataFile.toURI();
+			@Override
+			public void connect() {
+			}
 
-		return uri.toURL();
+			@Override
+			public int getContentLength() {
+				return bytes.length;
+			}
+
+			@Override
+			public InputStream getInputStream() {
+				return new ByteArrayInputStream(bytes);
+			}
+
+			@Override
+			public long getLastModified() {
+				return lastModified;
+			}
+
+		};
 	}
 
-	private void _transfer(URL url, HttpServletResponse httpServletResponse)
+	private void _transfer(
+			HttpServletResponse httpServletResponse,
+			URLConnection urlConnection)
 		throws IOException {
-
-		URLConnection urlConnection = url.openConnection();
 
 		httpServletResponse.setContentLength(urlConnection.getContentLength());
 
@@ -177,7 +187,29 @@ public class RTLServlet extends HttpServlet {
 		httpServletResponse.setStatus(HttpServletResponse.SC_OK);
 
 		StreamUtil.transfer(
-			url.openStream(), httpServletResponse.getOutputStream());
+			urlConnection.getInputStream(),
+			httpServletResponse.getOutputStream());
+	}
+
+	private void _write(byte[] bytes, File file) throws IOException {
+		Path path = file.toPath();
+
+		Path parentPath = path.getParent();
+
+		Files.createDirectories(parentPath);
+
+		Path tempPath = Files.createTempFile(parentPath, null, null);
+
+		try {
+			Files.write(tempPath, bytes);
+
+			Files.move(
+				tempPath, path, StandardCopyOption.ATOMIC_MOVE,
+				StandardCopyOption.REPLACE_EXISTING);
+		}
+		finally {
+			Files.deleteIfExists(tempPath);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(RTLServlet.class);

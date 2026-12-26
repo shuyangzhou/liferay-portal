@@ -5,14 +5,10 @@
 
 package com.liferay.commerce.shipping.engine.internal;
 
-import com.liferay.account.model.AccountEntry;
-import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.model.CommerceShippingOption;
-import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.shipping.engine.internal.configuration.FunctionCommerceShippingEngineConfiguration;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.Order;
@@ -62,7 +58,6 @@ public class FunctionCommerceShippingEngineTest {
 	public void setUp() throws Exception {
 		MockitoAnnotations.initMocks(this);
 
-		_setUpCommerceChannelLocalService();
 		_setUpCommerceShippingMethodLocalService();
 		_setUpDtoConverterRegistry();
 		_setUpFunctionCommerceShippingEngineConfiguration();
@@ -86,9 +81,11 @@ public class FunctionCommerceShippingEngineTest {
 	public void testGetCommerceShippingOptions() throws Exception {
 		List<CommerceShippingOption> commerceShippingOptions =
 			_functionCommerceShippingEngine.getCommerceShippingOptions(
-				_setUpCommerceContext(), _setUpCommerceOrder(), null);
+				null, _setUpCommerceOrder(), null);
 
-		Assert.assertNotNull(commerceShippingOptions);
+		Assert.assertEquals(
+			commerceShippingOptions.toString(), 3,
+			commerceShippingOptions.size());
 
 		for (CommerceShippingOption commerceShippingOption :
 				commerceShippingOptions) {
@@ -126,40 +123,6 @@ public class FunctionCommerceShippingEngineTest {
 		}
 	}
 
-	private void _setUpCommerceChannelLocalService() throws Exception {
-		CommerceChannel commerceChannel = Mockito.mock(CommerceChannel.class);
-
-		Mockito.when(
-			commerceChannel.getGroupId()
-		).thenReturn(
-			RandomTestUtil.randomLong()
-		);
-
-		Mockito.when(
-			_commerceChannelLocalService.getCommerceChannel(Mockito.anyLong())
-		).thenReturn(
-			commerceChannel
-		);
-	}
-
-	private CommerceContext _setUpCommerceContext() throws Exception {
-		CommerceContext commerceContext = Mockito.mock(CommerceContext.class);
-
-		Mockito.when(
-			commerceContext.getAccountEntry()
-		).thenReturn(
-			Mockito.mock(AccountEntry.class)
-		);
-
-		Mockito.when(
-			commerceContext.getCommerceChannelId()
-		).thenReturn(
-			RandomTestUtil.randomLong()
-		);
-
-		return commerceContext;
-	}
-
 	private CommerceOrder _setUpCommerceOrder() {
 		CommerceOrder commerceOrder = Mockito.mock(CommerceOrder.class);
 
@@ -185,6 +148,12 @@ public class FunctionCommerceShippingEngineTest {
 			commerceOrder.getCompanyId()
 		).thenReturn(
 			RandomTestUtil.randomLong()
+		);
+
+		Mockito.when(
+			commerceOrder.getGroupId()
+		).thenReturn(
+			_GROUP_ID
 		);
 
 		CommerceOrderItem commerceOrderItem = Mockito.mock(
@@ -217,7 +186,7 @@ public class FunctionCommerceShippingEngineTest {
 
 		Mockito.when(
 			_commerceShippingMethodLocalService.fetchCommerceShippingMethod(
-				Mockito.anyLong(), Mockito.anyString())
+				Mockito.eq(_GROUP_ID), Mockito.anyString())
 		).thenReturn(
 			commerceShippingMethod
 		);
@@ -350,8 +319,7 @@ public class FunctionCommerceShippingEngineTest {
 		);
 	}
 
-	@Mock
-	private CommerceChannelLocalService _commerceChannelLocalService;
+	private static final long _GROUP_ID = RandomTestUtil.randomLong();
 
 	@Mock
 	private CommerceShippingMethodLocalService

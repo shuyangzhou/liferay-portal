@@ -46,7 +46,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
-import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -91,7 +90,7 @@ import org.osgi.service.component.annotations.Reference;
 	service = MVCResourceCommand.class
 )
 public class ImportSystemDataSetMVCResourceCommand
-	extends BaseTransactionalMVCResourceCommand {
+	extends BaseDataSetMVCResourceCommand {
 
 	@Override
 	protected void doTransactionalCommand(
@@ -111,13 +110,16 @@ public class ImportSystemDataSetMVCResourceCommand
 		SystemFDSEntry systemFDSEntry =
 			_systemFDSEntryRegistry.getSystemFDSEntry(fdsName);
 
-		ObjectEntry objectEntry = _objectEntryService.addOrUpdateObjectEntry(
-			fdsName, 0, dataSetObjectDefinition.getObjectDefinitionId(),
+		ObjectEntry objectEntry = _objectEntryService.addObjectEntry(
+			0, dataSetObjectDefinition.getObjectDefinitionId(),
 			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null,
 			HashMapBuilder.<String, Serializable>put(
 				"defaultItemsPerPage", systemFDSEntry.getDefaultItemsPerPage()
 			).put(
 				"description", systemFDSEntry.getDescription()
+			).put(
+				"externalReferenceCode", fdsName
 			).put(
 				"hideManagementBarInEmptyState",
 				systemFDSEntry.getHideManagementBarInEmptyState()

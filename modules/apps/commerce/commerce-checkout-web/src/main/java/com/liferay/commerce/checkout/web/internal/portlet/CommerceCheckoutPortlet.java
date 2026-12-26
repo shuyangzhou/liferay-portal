@@ -46,7 +46,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
@@ -192,12 +191,8 @@ public class CommerceCheckoutPortlet extends MVCPortlet {
 					checkoutDisplayContext.getCurrentCheckoutStepName(),
 					OrderConfirmationCommerceCheckoutStep.NAME)) {
 
-				HttpServletRequest httpServletRequest =
-					_portal.getHttpServletRequest(renderRequest);
-
 				CookiesManagerUtil.deleteCookies(
-					CookiesManagerUtil.getDomain(httpServletRequest),
-					httpServletRequest,
+					null, _portal.getHttpServletRequest(renderRequest),
 					_portal.getHttpServletResponse(renderResponse),
 					CommerceOrder.class.getName() + StringPool.POUND +
 						commerceOrder.getGroupId());

@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.xml.SecureXMLFactoryProviderUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.MimeTypes;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -25,8 +26,8 @@ import java.io.InputStream;
 
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -199,7 +200,14 @@ public class MimeTypesImpl implements MimeTypes, MimeTypesReaderMetKeys {
 	protected void readMimeType(
 		Element element, Map<String, Set<String>> extensionsMap) {
 
-		Set<String> extensions = new HashSet<>();
+		Set<String> extensions = new LinkedHashSet<>();
+
+		String usualExtension = _usualExtensions.get(
+			element.getAttribute(MIME_TYPE_TYPE_ATTR));
+
+		if (usualExtension != null) {
+			extensions.add(usualExtension);
+		}
 
 		NodeList globNodeList = element.getElementsByTagName(GLOB_TAG);
 
@@ -268,6 +276,15 @@ public class MimeTypesImpl implements MimeTypes, MimeTypesReaderMetKeys {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(MimeTypesImpl.class);
+
+	private static final Map<String, String> _usualExtensions =
+		HashMapBuilder.put(
+			"audio/mp4", ".m4a"
+		).put(
+			"audio/mpeg", ".mp3"
+		).put(
+			"video/quicktime", ".mov"
+		).build();
 
 	private final Map<String, String> _contentTypes = new HashMap<>();
 	private final Map<String, Set<String>> _extensionsMap = new HashMap<>();

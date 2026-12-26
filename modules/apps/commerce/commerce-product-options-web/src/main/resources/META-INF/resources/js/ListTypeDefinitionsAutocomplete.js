@@ -11,12 +11,17 @@ import React, {useEffect, useMemo, useState} from 'react';
 
 const FORMATTED_ITEM_SEPARATOR = ' - ';
 
+const getLocalizedName = ({name, name_i18n}) =>
+	name_i18n[Liferay.ThemeDisplay.getBCP47LanguageId()] || name;
+
 const ListTypeDefinitionsAutocomplete = ({namespace}) => {
 	const [listTypeDefinitions, setListTypeDefinitions] = useState([]);
 	const [value, setValue] = useState('');
 
 	useEffect(() => {
-		fetch('/o/headless-admin-list-type/v1.0/list-type-definitions')
+		fetch(
+			'/o/headless-admin-list-type/v1.0/list-type-definitions?pageSize=-1'
+		)
 			.then((response) => response.json())
 			.then(({items}) => setListTypeDefinitions(items));
 	}, []);
@@ -27,9 +32,7 @@ const ListTypeDefinitionsAutocomplete = ({namespace}) => {
 				({externalReferenceCode, name, name_i18n}) =>
 					externalReferenceCode.includes(value) ||
 					name.includes(value) ||
-					name_i18n[
-						Liferay.ThemeDisplay.getBCP47LanguageId()
-					].includes(value)
+					getLocalizedName({name, name_i18n}).includes(value)
 			),
 		[listTypeDefinitions, value]
 	);
@@ -73,7 +76,7 @@ const ListTypeDefinitionsAutocomplete = ({namespace}) => {
 				required={true}
 				value={formattedValue}
 			>
-				{({externalReferenceCode, id, name_i18n}, index) => (
+				{({externalReferenceCode, id, name, name_i18n}, index) => (
 					<ClayAutocomplete.Item
 						key={index}
 						onClick={() => {
@@ -81,9 +84,10 @@ const ListTypeDefinitionsAutocomplete = ({namespace}) => {
 								id,
 							});
 						}}
-						textValue={`${
-							name_i18n[Liferay.ThemeDisplay.getBCP47LanguageId()]
-						}${FORMATTED_ITEM_SEPARATOR}${externalReferenceCode}`}
+						textValue={`${getLocalizedName({
+							name,
+							name_i18n,
+						})}${FORMATTED_ITEM_SEPARATOR}${externalReferenceCode}`}
 					/>
 				)}
 			</ClayAutocomplete>

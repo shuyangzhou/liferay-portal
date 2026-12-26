@@ -6,6 +6,11 @@
 package com.liferay.dynamic.data.mapping.form.evaluator.internal.function;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -15,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.Collections;
 
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -29,10 +35,23 @@ public class IsEmptyFunctionTest {
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
+	@BeforeClass
+	public static void setUpClass() {
+		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
+
+		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
+	}
+
 	@Test
 	public void testApply() {
 		IsEmptyFunction isEmptyFunction = new IsEmptyFunction();
 
+		Assert.assertFalse(
+			isEmptyFunction.apply(
+				new JSONArray[] {
+					JSONFactoryUtil.createJSONArray(),
+					JSONUtil.put(RandomTestUtil.randomString())
+				}));
 		Assert.assertFalse(
 			isEmptyFunction.apply(new String[] {"  ", "not empty "}));
 		Assert.assertFalse(
@@ -44,6 +63,18 @@ public class IsEmptyFunctionTest {
 				).build()));
 		Assert.assertTrue(isEmptyFunction.apply(" "));
 		Assert.assertTrue(isEmptyFunction.apply(new BigDecimal[0]));
+		Assert.assertTrue(
+			isEmptyFunction.apply(
+				new JSONArray[] {
+					JSONFactoryUtil.createJSONArray(),
+					JSONFactoryUtil.createJSONArray()
+				}));
+		Assert.assertTrue(
+			isEmptyFunction.apply(
+				new JSONObject[] {
+					JSONFactoryUtil.createJSONObject(),
+					JSONFactoryUtil.createJSONObject()
+				}));
 		Assert.assertTrue(isEmptyFunction.apply(new String[] {null, " "}));
 		Assert.assertTrue(isEmptyFunction.apply(null));
 		Assert.assertTrue(

@@ -21,17 +21,17 @@ import com.liferay.portal.kernel.util.OrderByComparator;
  */
 public class RepositoryModelSizeComparator<T> extends OrderByComparator<T> {
 
-	public static final String ORDER_BY_ASC = "size_ ASC";
+	public static final String ORDER_BY_ASC = "size_ ASC, title ASC";
 
-	public static final String ORDER_BY_DESC = "size_ DESC";
+	public static final String ORDER_BY_DESC = "size_ DESC, title ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"size_"};
 
 	public static final String ORDER_BY_MODEL_ASC =
-		"modelFolder DESC, size_ ASC";
+		"modelFolder DESC, size_ ASC, title ASC";
 
 	public static final String ORDER_BY_MODEL_DESC =
-		"modelFolder DESC, size_ DESC";
+		"modelFolder DESC, size_ DESC, title ASC";
 
 	public RepositoryModelSizeComparator() {
 		this(false);
@@ -64,10 +64,10 @@ public class RepositoryModelSizeComparator<T> extends OrderByComparator<T> {
 				value = size1.compareTo(size2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
-				value = -1;
+				return -1;
 			}
 			else if (t2 instanceof DLFolder || t2 instanceof Folder) {
-				value = 1;
+				return 1;
 			}
 			else {
 				value = size1.compareTo(size2);
@@ -75,6 +75,10 @@ public class RepositoryModelSizeComparator<T> extends OrderByComparator<T> {
 		}
 		else {
 			value = size1.compareTo(size2);
+		}
+
+		if (value == 0) {
+			return _repositoryModelTitleComparator.compare(t1, t2);
 		}
 
 		if (_ascending) {
@@ -162,6 +166,10 @@ public class RepositoryModelSizeComparator<T> extends OrderByComparator<T> {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RepositoryModelSizeComparator.class);
+
+	private static final RepositoryModelTitleComparator<Object>
+		_repositoryModelTitleComparator = new RepositoryModelTitleComparator<>(
+			true);
 
 	private final boolean _ascending;
 	private final boolean _orderByModel;

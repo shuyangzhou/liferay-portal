@@ -304,7 +304,7 @@ public class PlacedOrderResourceImpl extends BasePlacedOrderResourceImpl {
 		sb.append("nextStep=");
 
 		if (Validator.isNotNull(callbackURL)) {
-			sb.append(callbackURL);
+			sb.append(URLCodec.encodeURL(callbackURL));
 		}
 		else {
 			sb.append(

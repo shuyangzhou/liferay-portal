@@ -10,16 +10,13 @@ import com.liferay.digital.signature.configuration.DigitalSignatureConfiguration
 import com.liferay.digital.signature.internal.http.DSHttp;
 import com.liferay.digital.signature.model.DSRecipientViewDefinition;
 import com.liferay.digital.signature.model.DSRequestRecipient;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.json.JSONFactoryImpl;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -89,26 +86,6 @@ public class DSRecipientViewDefinitionManagerImplTest {
 			_dsRecipientViewDefinitionManagerImpl.addDSRecipientViewDefinition(
 				companyId, groupId, dsEnvelopeId,
 				new DSRecipientViewDefinition()));
-
-		String message = RandomTestUtil.randomString();
-
-		_mockDSHttp(
-			JSONUtil.put(
-				"errorCode", RandomTestUtil.randomString()
-			).put(
-				"message", message
-			));
-
-		AssertUtils.assertFailure(
-			PortalException.class,
-			StringBundler.concat(
-				"Unable to create the recipient view for digital signature ",
-				"envelope ", dsEnvelopeId, ": ", message),
-			() ->
-				_dsRecipientViewDefinitionManagerImpl.
-					addDSRecipientViewDefinition(
-						companyId, groupId, dsEnvelopeId,
-						new DSRecipientViewDefinition()));
 
 		DigitalSignatureConfiguration digitalSignatureConfiguration =
 			Mockito.mock(DigitalSignatureConfiguration.class);

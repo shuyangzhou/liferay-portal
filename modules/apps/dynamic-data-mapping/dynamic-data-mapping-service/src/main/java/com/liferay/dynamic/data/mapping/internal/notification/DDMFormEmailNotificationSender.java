@@ -90,12 +90,13 @@ public class DDMFormEmailNotificationSender {
 	}
 
 	public void sendEmailNotification(
+		DDMFormInstance ddmFormInstance,
 		DDMFormInstanceRecord ddmFormInstanceRecord,
 		ServiceContext serviceContext) {
 
 		try {
 			MailMessage mailMessage = _createMailMessage(
-				ddmFormInstanceRecord, serviceContext);
+				ddmFormInstance, ddmFormInstanceRecord, serviceContext);
 
 			_mailService.sendEmail(mailMessage);
 		}
@@ -176,12 +177,10 @@ public class DDMFormEmailNotificationSender {
 	}
 
 	private MailMessage _createMailMessage(
+			DDMFormInstance ddmFormInstance,
 			DDMFormInstanceRecord ddmFormInstanceRecord,
 			ServiceContext serviceContext)
 		throws Exception {
-
-		DDMFormInstance ddmFormInstance =
-			ddmFormInstanceRecord.getFormInstance();
 
 		InternetAddress fromInternetAddress = new InternetAddress(
 			_getEmailFromAddress(ddmFormInstance),

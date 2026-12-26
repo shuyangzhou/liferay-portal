@@ -4,17 +4,17 @@
 			"fields": [
 				{
 					"defaultValue": "fluid",
-					"label": "Style",
+					"label": "style",
 					"name": "displayStyle",
 					"type": "select",
 					"typeOptions": {
 						"validValues": [
 							{
-								"label": "Fluid",
+								"label": "fluid",
 								"value": "fluid"
 							},
 							{
-								"label": "Stacked",
+								"label": "stacked",
 								"value": "stacked"
 							}
 						]

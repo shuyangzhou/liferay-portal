@@ -387,32 +387,6 @@ public class DDMFormFieldFactoryHelper {
 		return propertiesMap;
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	protected LocalizedValue getPropertyValue(Object value) {
-		LocalizedValue localizedValue = new LocalizedValue(_defaultLocale);
-
-		if (Validator.isNull(value)) {
-			return localizedValue;
-		}
-
-		String valueString = (String)value;
-
-		if (isLocalizableValue(valueString)) {
-			String languageKey = extractLanguageKey(valueString);
-
-			localizedValue.addString(
-				_defaultLocale, getLocalizedValue(_defaultLocale, languageKey));
-		}
-		else {
-			localizedValue.addString(_defaultLocale, valueString);
-		}
-
-		return localizedValue;
-	}
-
 	protected Object getValue(Object value) {
 		if (!isLocalizableValue(value.toString())) {
 			return value;

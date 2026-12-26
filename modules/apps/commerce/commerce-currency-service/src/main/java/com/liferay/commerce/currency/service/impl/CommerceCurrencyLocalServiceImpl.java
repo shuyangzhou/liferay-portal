@@ -418,6 +418,12 @@ public class CommerceCurrencyLocalServiceImpl
 			commerceCurrency.getCode(), commerceCurrency.getNameMap(),
 			commerceCurrency.getRate(), primary);
 
+		if (primary && !commerceCurrency.isPrimary()) {
+			_updateRates(commerceCurrency);
+
+			commerceCurrency.setRate(BigDecimal.ONE);
+		}
+
 		commerceCurrency.setPrimary(primary);
 
 		return commerceCurrencyPersistence.update(commerceCurrency);
@@ -649,6 +655,33 @@ public class CommerceCurrencyLocalServiceImpl
 			commerceCurrencyLocalService.updateExchangeRate(
 				commerceCurrency.getCommerceCurrencyId(),
 				exchangeRateProviderKey);
+		}
+	}
+
+	private void _updateRates(CommerceCurrency primaryCommerceCurrency) {
+		if (primaryCommerceCurrency.getRate() == null) {
+			return;
+		}
+
+		for (CommerceCurrency commerceCurrency :
+				commerceCurrencyPersistence.findByCompanyId(
+					primaryCommerceCurrency.getCompanyId())) {
+
+			BigDecimal rate = commerceCurrency.getRate();
+
+			if ((rate == null) ||
+				(commerceCurrency.getCommerceCurrencyId() ==
+					primaryCommerceCurrency.getCommerceCurrencyId())) {
+
+				continue;
+			}
+
+			commerceCurrency.setRate(
+				rate.divide(
+					primaryCommerceCurrency.getRate(), 16,
+					RoundingMode.HALF_EVEN));
+
+			commerceCurrencyPersistence.update(commerceCurrency);
 		}
 	}
 

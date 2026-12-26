@@ -9,12 +9,8 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.io.Serializable;
-
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Marco Leo
@@ -71,10 +67,6 @@ public class CPQuery {
 		return _allCategoryIds.clone();
 	}
 
-	public long[] getAllTagIds() {
-		return _allTagIds.clone();
-	}
-
 	public long[][] getAllTagIdsArray() {
 		return _allTagIdsArray.clone();
 	}
@@ -87,20 +79,8 @@ public class CPQuery {
 		return _anyTagIds.clone();
 	}
 
-	public Serializable getAttribute(String name) {
-		return _attributes.get(name);
-	}
-
-	public Map<String, Serializable> getAttributes() {
-		return _attributes;
-	}
-
 	public long[] getNotAllCategoryIds() {
 		return _notAllCategoryIds.clone();
-	}
-
-	public long[] getNotAllTagIds() {
-		return _notAllTagIds.clone();
 	}
 
 	public long[][] getNotAllTagIdsArray() {
@@ -137,26 +117,6 @@ public class CPQuery {
 		_toString = null;
 	}
 
-	public void setAllTagIds(long[] allTagIds) {
-		_allTagIds = allTagIds.clone();
-
-		_allTagIdsArray = _expandTagIds(allTagIds);
-
-		_toString = null;
-	}
-
-	public void setAllTagIdsArray(long[][] allTagIdsArray) {
-		_allTagIdsArray = allTagIdsArray.clone();
-
-		_allTagIds = _flattenTagIds(allTagIdsArray.clone());
-
-		_toString = null;
-	}
-
-	public void setAndOperator(boolean andOperator) {
-		_andOperator = andOperator;
-	}
-
 	public void setAnyCategoryIds(long[] anyCategoryIds) {
 		_anyCategoryIds = anyCategoryIds.clone();
 
@@ -169,37 +129,8 @@ public class CPQuery {
 		_toString = null;
 	}
 
-	public void setAttribute(String name, Serializable value) {
-		_attributes.put(name, value);
-	}
-
-	public void setAttributes(Map<String, Serializable> attributes) {
-		if (_attributes == null) {
-			_attributes = new HashMap<>();
-		}
-		else {
-			_attributes = attributes;
-		}
-	}
-
 	public void setNotAllCategoryIds(long[] notAllCategoryIds) {
 		_notAllCategoryIds = notAllCategoryIds.clone();
-
-		_toString = null;
-	}
-
-	public void setNotAllTagIds(long[] notAllTagIds) {
-		_notAllTagIds = notAllTagIds.clone();
-
-		_notAllTagIdsArray = _expandTagIds(notAllTagIds.clone());
-
-		_toString = null;
-	}
-
-	public void setNotAllTagIdsArray(long[][] notAllTagIdsArray) {
-		_notAllTagIdsArray = notAllTagIdsArray.clone();
-
-		_notAllTagIds = _flattenTagIds(notAllTagIdsArray.clone());
 
 		_toString = null;
 	}
@@ -248,8 +179,7 @@ public class CPQuery {
 
 		_toString = StringBundler.concat(
 			"{allCategoryIds=", StringUtil.merge(_allCategoryIds),
-			", allTagIds=", StringUtil.merge(_allTagIds), ", andOperator=",
-			_andOperator, ", anyCategoryIds=",
+			", allTagIds=", StringUtil.merge(_allTagIds), ", anyCategoryIds=",
 			StringUtil.merge(_anyCategoryIds), ", anyTagIds=",
 			StringUtil.merge(_anyTagIds), ", notAllCategoryIds=",
 			StringUtil.merge(_notAllCategoryIds), ", notAllTagIds=",
@@ -260,16 +190,6 @@ public class CPQuery {
 			", orderByType2=", _orderByType2, "}");
 
 		return _toString;
-	}
-
-	private long[][] _expandTagIds(long[] tagIds) {
-		long[][] tagIdsArray = new long[tagIds.length][1];
-
-		for (int i = 0; i < tagIds.length; i++) {
-			tagIdsArray[i][0] = tagIds[i];
-		}
-
-		return tagIdsArray;
 	}
 
 	private long[] _flattenTagIds(long[][] tagIdsArray) {
@@ -287,10 +207,8 @@ public class CPQuery {
 	private long[] _allCategoryIds = new long[0];
 	private long[] _allTagIds = new long[0];
 	private long[][] _allTagIdsArray = new long[0][];
-	private boolean _andOperator;
 	private long[] _anyCategoryIds = new long[0];
 	private long[] _anyTagIds = new long[0];
-	private Map<String, Serializable> _attributes = new HashMap<>();
 	private long[] _notAllCategoryIds = new long[0];
 	private long[] _notAllTagIds = new long[0];
 	private long[][] _notAllTagIdsArray = new long[0][];

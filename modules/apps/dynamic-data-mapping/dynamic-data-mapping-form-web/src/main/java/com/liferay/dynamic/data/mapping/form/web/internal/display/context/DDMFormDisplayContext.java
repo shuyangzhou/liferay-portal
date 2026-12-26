@@ -219,12 +219,13 @@ public class DDMFormDisplayContext {
 			return null;
 		}
 
+		DDMForm ddmForm = getDDMForm(ddmFormInstance);
+
 		boolean maximumSubmissionLimitReached =
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				ddmFormInstance, _getHttpServletRequest(),
+				ddmForm, ddmFormInstance.getFormInstanceId(),
+				_getHttpServletRequest(),
 				_ddmFormWebConfiguration.guestUploadMaximumSubmissions());
-
-		DDMForm ddmForm = getDDMForm(ddmFormInstance);
 
 		Map<String, DDMFormField> ddmFormFieldsMap =
 			ddmForm.getDDMFormFieldsMap(true);

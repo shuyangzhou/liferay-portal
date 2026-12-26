@@ -7,6 +7,7 @@ package com.liferay.digital.signature.internal.web.cache;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -19,6 +20,8 @@ import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.webcache.WebCacheException;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
 import com.liferay.portal.security.key.secret.SecretContextFactory;
@@ -85,7 +88,7 @@ public class DSAccessTokenWebCacheItem implements WebCacheItem {
 	}
 
 	@Override
-	public JSONObject convert(String key) {
+	public JSONObject convert(String key) throws WebCacheException {
 		try {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
@@ -104,15 +107,18 @@ public class DSAccessTokenWebCacheItem implements WebCacheItem {
 			options.setLocation(_accountURL + "/oauth/token");
 			options.setPost(true);
 
-			return JSONFactoryUtil.createJSONObject(
+			JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
 				HttpUtil.URLtoString(options));
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
+
+			if (Validator.isNull(jsonObject.getString("access_token"))) {
+				throw new PortalException(
+					"DocuSign did not return an access token: " + jsonObject);
 			}
 
-			return JSONFactoryUtil.createJSONObject();
+			return jsonObject;
+		}
+		catch (Exception exception) {
+			throw new WebCacheException(exception);
 		}
 	}
 

@@ -19,7 +19,7 @@ import org.osgi.service.component.annotations.Component;
 	property = "frontend.data.set.name=" + FDSSampleFDSNames.ADVANCED,
 	service = SystemFDSEntry.class
 )
-public class AdvancedSystemFDSEntry implements SystemFDSEntry {
+public class AdvancedSystemFDSEntry extends BaseFDSSampleSystemFDSEntry {
 
 	@Override
 	public String getAdditionalAPIURLParameters(
@@ -36,21 +36,6 @@ public class AdvancedSystemFDSEntry implements SystemFDSEntry {
 	@Override
 	public String getName() {
 		return FDSSampleFDSNames.ADVANCED;
-	}
-
-	@Override
-	public String getRESTApplication() {
-		return "/c/fdssamples";
-	}
-
-	@Override
-	public String getRESTEndpoint() {
-		return "/";
-	}
-
-	@Override
-	public String getRESTSchema() {
-		return "FDSSample";
 	}
 
 	@Override

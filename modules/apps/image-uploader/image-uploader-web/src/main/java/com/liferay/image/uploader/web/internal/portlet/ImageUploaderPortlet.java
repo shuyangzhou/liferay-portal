@@ -5,9 +5,9 @@
 
 package com.liferay.image.uploader.web.internal.portlet;
 
-import com.liferay.image.uploader.web.internal.constants.ImageUploaderPortletKeys;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.util.PortletKeys;
 
 import jakarta.portlet.Portlet;
 
@@ -30,7 +30,7 @@ import org.osgi.service.component.annotations.Reference;
 		"jakarta.portlet.expiration-cache=0",
 		"jakarta.portlet.init-param.template-path=/META-INF/resources/",
 		"jakarta.portlet.init-param.view-template=/upload_image.jsp",
-		"jakarta.portlet.name=" + ImageUploaderPortletKeys.IMAGE_UPLOADER,
+		"jakarta.portlet.name=" + PortletKeys.IMAGE_UPLOADER,
 		"jakarta.portlet.resource-bundle=content.Language",
 		"jakarta.portlet.security-role-ref=guest,power-user,user",
 		"jakarta.portlet.version=4.0"

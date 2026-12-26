@@ -4352,7 +4352,8 @@ public class DataFactory {
 	}
 
 	public FragmentEntryLinkModel newFragmentEntryLinkModel(
-			LayoutModel layoutModel, FragmentEntryModel fragmentEntryModel)
+			FragmentEntryModel fragmentEntryModel, LayoutModel layoutModel,
+			List<SegmentsExperienceModel> segmentsExperienceModels)
 		throws PortalException {
 
 		FragmentEntryLinkModel fragmentEntryLinkModel =
@@ -4381,8 +4382,11 @@ public class DataFactory {
 		fragmentEntryLinkModel.setFragmentEntryScopeERC(
 			ScopeUtil.getItemScopeExternalReferenceCode(
 				fragmentEntryModel.getGroupId(), layoutModel.getGroupId()));
+		fragmentEntryLinkModel.setSegmentsExperienceId(
+			_getSegmentsExperienceId(layoutModel, segmentsExperienceModels));
 		fragmentEntryLinkModel.setClassNameId(getClassNameId(Layout.class));
 		fragmentEntryLinkModel.setClassPK(layoutModel.getPlid());
+		fragmentEntryLinkModel.setPlid(layoutModel.getPlid());
 		fragmentEntryLinkModel.setCss(fragmentEntryModel.getCss());
 		fragmentEntryLinkModel.setHtml(fragmentEntryModel.getHtml());
 		fragmentEntryLinkModel.setJs(fragmentEntryModel.getJs());
@@ -5118,7 +5122,8 @@ public class DataFactory {
 		layoutPageTemplateStructureRelModel.setLayoutPageTemplateStructureId(
 			layoutPageTemplateStructureModel.
 				getLayoutPageTemplateStructureId());
-		layoutPageTemplateStructureRelModel.setSegmentsExperienceId(0L);
+		layoutPageTemplateStructureRelModel.setSegmentsExperienceId(
+			fragmentEntryLinkModel.getSegmentsExperienceId());
 		layoutPageTemplateStructureRelModel.setData(
 			StringUtil.replace(
 				_layoutPageTemplateStructureRelData, "${fragmentEntryLinkId}",
@@ -6979,7 +6984,7 @@ public class DataFactory {
 		for (LayoutModel layoutModel : layoutModels) {
 			segmentsExperienceModels.add(
 				newSegmentsExperienceModel(
-					layoutModel.getGroupId(), "DEFAULT", null, "DEFAULT",
+					layoutModel.getGroupId(), null, null, "DEFAULT",
 					layoutModel.getPlid(), "Default", 0,
 					SequentialUUID.generate(),
 					layoutModel.getExternalReferenceCode() + "-default"));

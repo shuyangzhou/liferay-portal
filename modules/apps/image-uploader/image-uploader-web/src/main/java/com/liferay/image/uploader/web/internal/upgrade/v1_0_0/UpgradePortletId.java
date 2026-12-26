@@ -5,8 +5,8 @@
 
 package com.liferay.image.uploader.web.internal.upgrade.v1_0_0;
 
-import com.liferay.image.uploader.web.internal.constants.ImageUploaderPortletKeys;
 import com.liferay.portal.kernel.upgrade.BasePortletIdUpgradeProcess;
+import com.liferay.portal.kernel.util.PortletKeys;
 
 /**
  * @author Peter Fellwock
@@ -15,9 +15,7 @@ public class UpgradePortletId extends BasePortletIdUpgradeProcess {
 
 	@Override
 	protected String[][] getRenamePortletIdsArray() {
-		return new String[][] {
-			{"195", ImageUploaderPortletKeys.IMAGE_UPLOADER}
-		};
+		return new String[][] {{"195", PortletKeys.IMAGE_UPLOADER}};
 	}
 
 }

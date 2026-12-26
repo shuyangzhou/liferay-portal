@@ -14,11 +14,10 @@
 				if ('<%= themeDisplay.isSignedIn() %>' === 'true') {
 
 					<%
-					ClickToChatConfiguration clickToChatConfiguration = ClickToChatConfigurationUtil.getClickToChatConfiguration(themeDisplay.getCompanyId(), themeDisplay.getSiteGroupId());
-
+					String chatProviderKeyId = GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_KEY_ID));
 					String chatProviderSecretKey = GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_SECRET_KEY));
 
-					String jwtToken = ZendeskWebWidgetUtil.getJWT(clickToChatConfiguration.chatProviderKeyId(), chatProviderSecretKey, user);
+					String jwtToken = ZendeskWebWidgetUtil.getJWT(chatProviderKeyId, chatProviderSecretKey, user);
 					%>
 
 					zE('messenger', 'loginUser', (callback) => {

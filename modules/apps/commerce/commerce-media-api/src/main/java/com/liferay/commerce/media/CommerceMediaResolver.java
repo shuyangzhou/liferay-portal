@@ -49,11 +49,6 @@ public interface CommerceMediaResolver {
 
 	public String getURL(
 			long commerceAccountId, long cpAttachmentFileEntryId,
-			boolean download, boolean thumbnail)
-		throws PortalException;
-
-	public String getURL(
-			long commerceAccountId, long cpAttachmentFileEntryId,
 			boolean download, boolean thumbnail, boolean secure)
 		throws PortalException;
 

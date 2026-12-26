@@ -286,18 +286,6 @@ public class AddToCartTag extends IncludeTag {
 		return _namespace;
 	}
 
-	public boolean getPublished() {
-		return _published;
-	}
-
-	public boolean getPurchasable() {
-		return _purchasable;
-	}
-
-	public BigDecimal getQuantity() {
-		return _quantity;
-	}
-
 	public boolean getShowUnitOfMeasureSelector() {
 		return _showUnitOfMeasureSelector;
 	}
@@ -413,18 +401,6 @@ public class AddToCartTag extends IncludeTag {
 		_productHelper = ServletContextUtil.getProductHelper();
 	}
 
-	public void setPublished(boolean published) {
-		_published = published;
-	}
-
-	public void setPurchasable(boolean purchasable) {
-		_purchasable = purchasable;
-	}
-
-	public void setQuantity(BigDecimal quantity) {
-		_quantity = quantity;
-	}
-
 	public void setShowUnitOfMeasureSelector(
 		boolean showUnitOfMeasureSelector) {
 
@@ -472,7 +448,6 @@ public class AddToCartTag extends IncludeTag {
 		_productSettingsModel = null;
 		_published = false;
 		_purchasable = false;
-		_quantity = BigDecimal.ZERO;
 		_showUnitOfMeasureSelector = false;
 		_size = "md";
 		_skuOptions = null;
@@ -537,7 +512,6 @@ public class AddToCartTag extends IncludeTag {
 	private ProductSettingsModel _productSettingsModel;
 	private boolean _published;
 	private boolean _purchasable;
-	private BigDecimal _quantity = BigDecimal.ZERO;
 	private boolean _showUnitOfMeasureSelector;
 	private String _size = "md";
 	private String _skuOptions;

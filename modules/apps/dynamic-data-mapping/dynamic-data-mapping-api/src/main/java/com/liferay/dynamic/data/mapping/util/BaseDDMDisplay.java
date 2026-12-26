@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.template.TemplateHandler;
 import com.liferay.portal.kernel.template.TemplateHandlerRegistryUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -35,7 +34,6 @@ import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -189,30 +187,6 @@ public abstract class BaseDDMDisplay implements DDMDisplay {
 		}
 
 		return TemplateHandlerRegistryUtil.getClassNameIds();
-	}
-
-	@Override
-	public long[] getTemplateClassPKs(
-			long companyId, long classNameId, long classPK)
-		throws Exception {
-
-		if (classPK > 0) {
-			return new long[] {classPK};
-		}
-
-		List<Long> classPKs = new ArrayList<>();
-
-		classPKs.add(0L);
-
-		List<DDMStructure> ddmStructures =
-			DDMStructureLocalServiceUtil.getClassStructures(
-				companyId, PortalUtil.getClassNameId(getStructureType()));
-
-		for (DDMStructure ddmStructure : ddmStructures) {
-			classPKs.add(ddmStructure.getPrimaryKey());
-		}
-
-		return ArrayUtil.toLongArray(classPKs);
 	}
 
 	@Override
@@ -396,11 +370,6 @@ public abstract class BaseDDMDisplay implements DDMDisplay {
 
 	@Override
 	public boolean isShowConfirmSelectTemplate() {
-		return false;
-	}
-
-	@Override
-	public boolean isShowStructureSelector() {
 		return false;
 	}
 

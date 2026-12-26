@@ -11,19 +11,7 @@ package com.liferay.commerce.pricing.constants;
  */
 public class CommercePriceModifierConstants {
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String MODIFIER_TYPE_ABSOLUTE = "fixed-amount";
-
 	public static final String MODIFIER_TYPE_FIXED_AMOUNT = "fixed-amount";
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String MODIFIER_TYPE_OVERRIDE = "replace";
 
 	public static final String MODIFIER_TYPE_PERCENTAGE = "percentage";
 
@@ -32,12 +20,6 @@ public class CommercePriceModifierConstants {
 	public static final String TARGET_CATALOG = "catalog";
 
 	public static final String TARGET_CATEGORIES = "categories";
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String TARGET_PRICING_CLASS = "product-groups";
 
 	public static final String TARGET_PRODUCT_GROUPS = "product-groups";
 

@@ -51,6 +51,7 @@ import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalS
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
@@ -1676,10 +1677,13 @@ public class CommerceDiscountLocalServiceImpl
 
 		if (!Validator.isBlank(unitOfMeasureKey)) {
 			andPredicate = andPredicate.and(
-				CommerceDiscountRelTable.INSTANCE.typeSettings.like(
+				DSLFunctionFactoryUtil.castClobText(
+					CommerceDiscountRelTable.INSTANCE.typeSettings
+				).eq(
 					StringBundler.concat(
-						"%unitOfMeasureKey=", unitOfMeasureKey,
-						StringPool.PERCENT)));
+						"unitOfMeasureKey=", unitOfMeasureKey,
+						StringPool.NEW_LINE)
+				));
 		}
 
 		predicate = predicate.or(andPredicate);

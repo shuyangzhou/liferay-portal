@@ -5,7 +5,6 @@
 
 package com.liferay.document.library.internal.security.io;
 
-import com.liferay.document.library.internal.util.InputStreamUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
@@ -224,9 +223,11 @@ public class SafePNGInputStreamTest {
 	}
 
 	private InputStream _createInputStream(byte[]... bytes) {
-		return new SafePNGInputStream(
-			InputStreamUtil.toBufferedInputStream(
-				new UnsyncByteArrayInputStream(ArrayUtil.append(bytes))));
+		InputStreamSanitizerImpl inputStreamSanitizerImpl =
+			new InputStreamSanitizerImpl();
+
+		return inputStreamSanitizerImpl.sanitize(
+			new UnsyncByteArrayInputStream(ArrayUtil.append(bytes)));
 	}
 
 	private static final byte[] _COMPRESSED_ITXT_CHUNK = {

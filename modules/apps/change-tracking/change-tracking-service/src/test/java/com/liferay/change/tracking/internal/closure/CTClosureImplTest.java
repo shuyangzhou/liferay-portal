@@ -39,7 +39,7 @@ public class CTClosureImplTest {
 
 	@Test
 	public void testCTClosureEmpty() {
-		CTClosure ctClosure = new CTClosureImpl(1, Collections.emptyMap());
+		CTClosure ctClosure = new CTClosureImpl(Collections.emptyMap());
 
 		Assert.assertSame(Collections.emptyMap(), ctClosure.getRootPKsMap());
 	}
@@ -69,11 +69,7 @@ public class CTClosureImplTest {
 				node3, Collections.singleton(new Edge(node3, node4))
 			).build());
 
-		long ctCollectionId = 1;
-
-		CTClosure ctClosure = new CTClosureImpl(ctCollectionId, nodeMap);
-
-		Assert.assertEquals(ctCollectionId, ctClosure.getCTCollectionId());
+		CTClosure ctClosure = new CTClosureImpl(nodeMap);
 
 		Assert.assertEquals(
 			HashMapBuilder.<Long, List<Long>>put(

@@ -6,6 +6,7 @@
 package com.liferay.dynamic.data.mapping.form.web.internal.search;
 
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 
 import jakarta.portlet.PortletRequest;
@@ -34,17 +35,9 @@ public class FieldSetSearch extends SearchContainer<DDMStructure> {
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
 		super(
-			portletRequest, new FieldSetDisplayTerms(portletRequest),
-			new FieldSetSearchTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
-
-		FieldSetDisplayTerms displayTerms =
-			(FieldSetDisplayTerms)getDisplayTerms();
-
-		iteratorURL.setParameter(
-			FieldSetDisplayTerms.DESCRIPTION, displayTerms.getDescription());
-		iteratorURL.setParameter(
-			FieldSetDisplayTerms.NAME, String.valueOf(displayTerms.getName()));
+			portletRequest, new DisplayTerms(portletRequest), null,
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL, headerNames,
+			EMPTY_RESULTS_MESSAGE);
 	}
 
 }

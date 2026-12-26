@@ -49,7 +49,7 @@ public class AMJournalArticleExportImportContentProcessor
 					portletDataContext, stagedModel, content,
 					exportReferencedContent, escapeContent);
 
-		if (!_hasTextHTMLDDMFormField(portletDataContext, stagedModel)) {
+		if (!_hasRichTextDDMFormField(portletDataContext, stagedModel)) {
 			return replacedContent;
 		}
 
@@ -73,7 +73,7 @@ public class AMJournalArticleExportImportContentProcessor
 				replaceImportContentReferences(
 					portletDataContext, stagedModel, content);
 
-		if (!_hasTextHTMLDDMFormField(portletDataContext, stagedModel)) {
+		if (!_hasRichTextDDMFormField(portletDataContext, stagedModel)) {
 			return replacedContent;
 		}
 
@@ -107,7 +107,7 @@ public class AMJournalArticleExportImportContentProcessor
 		}
 	}
 
-	private boolean _hasTextHTMLDDMFormField(
+	private boolean _hasRichTextDDMFormField(
 		PortletDataContext portletDataContext, StagedModel stagedModel) {
 
 		JournalArticle journalArticle = (JournalArticle)stagedModel;
@@ -132,9 +132,7 @@ public class AMJournalArticleExportImportContentProcessor
 		for (DDMFormField ddmFormField : ddmFormFields) {
 			if (Objects.equals(
 					ddmFormField.getType(),
-					DDMFormFieldTypeConstants.RICH_TEXT) ||
-				Objects.equals(
-					ddmFormField.getType(), DDMFormFieldTypeConstants.TEXT)) {
+					DDMFormFieldTypeConstants.RICH_TEXT)) {
 
 				return true;
 			}

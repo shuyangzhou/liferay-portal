@@ -20,10 +20,6 @@ public class CommercePaymentEntryComparator
 
 	public static final String[] ORDER_BY_FIELDS = {"paymentStatus"};
 
-	public CommercePaymentEntryComparator() {
-		_ascending = false;
-	}
-
 	public CommercePaymentEntryComparator(boolean ascending) {
 		_ascending = ascending;
 	}

@@ -16,7 +16,4 @@ public interface FriendlyURLRedirectionConfigurationProvider {
 	public FriendlyURLRedirectionConfiguration
 		getCompanyFriendlyURLRedirectionConfiguration(long companyId);
 
-	public FriendlyURLRedirectionConfiguration
-		getSystemFriendlyURLRedirectionConfiguration();
-
 }

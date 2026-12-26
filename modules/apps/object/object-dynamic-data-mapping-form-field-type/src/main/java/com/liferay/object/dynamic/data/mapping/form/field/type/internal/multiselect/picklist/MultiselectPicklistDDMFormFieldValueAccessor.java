@@ -27,6 +27,11 @@ public class MultiselectPicklistDDMFormFieldValueAccessor
 	implements DDMFormFieldValueAccessor<JSONArray> {
 
 	@Override
+	public JSONArray[] getArrayGenericType() {
+		return new JSONArray[0];
+	}
+
+	@Override
 	public JSONArray getValue(
 		DDMFormFieldValue ddmFormFieldValue, Locale locale) {
 

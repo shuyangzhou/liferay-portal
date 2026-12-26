@@ -8,7 +8,7 @@ package com.liferay.fragment.web.internal.frontend.taglib.clay.servlet.taglib;
 import com.liferay.fragment.constants.FragmentActionKeys;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.web.internal.security.permission.resource.FragmentPermission;
-import com.liferay.fragment.web.internal.servlet.taglib.util.ContributedFragmentEntryActionDropdownItemsProvider;
+import com.liferay.fragment.web.internal.servlet.taglib.util.ContributedFragmentActionDropdownItemsProvider;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder;
@@ -42,13 +42,14 @@ public class ContributedFragmentEntryVerticalCard
 
 	@Override
 	public List<DropdownItem> getActionDropdownItems() {
-		ContributedFragmentEntryActionDropdownItemsProvider
-			contributedFragmentEntryActionDropdownItemsProvider =
-				new ContributedFragmentEntryActionDropdownItemsProvider(
-					fragmentEntry, _renderRequest, _renderResponse);
+		ContributedFragmentActionDropdownItemsProvider
+			contributedFragmentActionDropdownItemsProvider =
+				new ContributedFragmentActionDropdownItemsProvider(
+					fragmentEntry.getFragmentEntryKey(), _renderRequest,
+					_renderResponse);
 
 		try {
-			return contributedFragmentEntryActionDropdownItemsProvider.
+			return contributedFragmentActionDropdownItemsProvider.
 				getActionDropdownItems();
 		}
 		catch (Exception exception) {

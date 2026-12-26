@@ -120,8 +120,7 @@ public abstract class BaseSharepointRepositoryDefiner
 		RepositoryFactoryRegistry repositoryFactoryRegistry) {
 
 		repositoryFactoryRegistry.setRepositoryFactory(
-			new SharepointRepositoryFactory(
-				_sharepointRepositoryConfiguration));
+			new SharepointRepositoryFactory());
 	}
 
 	@Activate
@@ -209,14 +208,6 @@ public abstract class BaseSharepointRepositoryDefiner
 
 	private class SharepointRepositoryFactory implements RepositoryFactory {
 
-		public SharepointRepositoryFactory(
-			SharepointRepositoryConfiguration
-				sharepointRepositoryConfiguration) {
-
-			_sharepointRepositoryConfiguration =
-				sharepointRepositoryConfiguration;
-		}
-
 		@Override
 		public LocalRepository createLocalRepository(long repositoryId)
 			throws PortalException {
@@ -272,9 +263,6 @@ public abstract class BaseSharepointRepositoryDefiner
 
 			return sharepointExtRepositoryAdapter;
 		}
-
-		private final SharepointRepositoryConfiguration
-			_sharepointRepositoryConfiguration;
 
 	}
 

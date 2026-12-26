@@ -45,7 +45,7 @@ public class LiferayConvertCmd extends ConvertCmd {
 
 		LinkedList<String> arguments = new LinkedList<>();
 
-		arguments.addAll(_liferayConvertCmd.getCommand());
+		arguments.addAll(getCommand());
 		arguments.addAll(resourceLimits);
 		arguments.addAll(commandArguments);
 
@@ -65,8 +65,5 @@ public class LiferayConvertCmd extends ConvertCmd {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LiferayConvertCmd.class);
-
-	private static final LiferayConvertCmd _liferayConvertCmd =
-		new LiferayConvertCmd();
 
 }

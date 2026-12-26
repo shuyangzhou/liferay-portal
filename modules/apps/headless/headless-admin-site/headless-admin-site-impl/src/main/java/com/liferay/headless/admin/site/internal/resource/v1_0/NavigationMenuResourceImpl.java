@@ -11,7 +11,7 @@ import com.liferay.exportimport.kernel.staging.MergeLayoutPrototypesThreadLocal;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.admin.site.dto.v1_0.NavigationMenu;
 import com.liferay.headless.admin.site.dto.v1_0.NavigationMenuItem;
-import com.liferay.headless.admin.site.internal.odata.entity.v1_0.NavigationMenuEntityModel;
+import com.liferay.headless.admin.site.internal.odata.entity.v1_0.ExternalReferenceCodeEntityModel;
 import com.liferay.headless.admin.site.resource.v1_0.NavigationMenuResource;
 import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
 import com.liferay.headless.common.spi.util.GroupUtil;
@@ -790,7 +790,7 @@ public class NavigationMenuResourceImpl
 	}
 
 	private static final EntityModel _entityModel =
-		new NavigationMenuEntityModel();
+		new ExternalReferenceCodeEntityModel();
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;

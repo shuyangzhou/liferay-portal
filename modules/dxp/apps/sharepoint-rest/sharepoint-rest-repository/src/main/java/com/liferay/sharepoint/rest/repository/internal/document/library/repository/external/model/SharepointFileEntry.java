@@ -114,11 +114,6 @@ public class SharepointFileEntry
 	}
 
 	@Override
-	public ExtRepositoryFileEntry getExtRepositoryFileEntry() {
-		return this;
-	}
-
-	@Override
 	public String getExtRepositoryModelKey() {
 		return _extRepositoryModelKey;
 	}

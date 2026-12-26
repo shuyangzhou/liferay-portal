@@ -263,10 +263,7 @@ public class ReportEntryResourceImpl extends BaseReportEntryResourceImpl {
 		return new Status() {
 			{
 				setCode(() -> status);
-				setLabel(
-					() -> _language.get(
-						contextAcceptLanguage.getPreferredLocale(),
-						_getStatusLabel(status)));
+				setLabel(() -> _getStatusLabel(status));
 			}
 		};
 	}

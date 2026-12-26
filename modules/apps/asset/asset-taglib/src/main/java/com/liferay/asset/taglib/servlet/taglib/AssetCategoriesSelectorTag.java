@@ -40,10 +40,12 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutPrototypeLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.IntegerWrapper;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -218,14 +220,9 @@ public class AssetCategoriesSelectorTag extends IncludeTag {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		String categoryIds = StringPool.BLANK;
-
-		if (Validator.isNotNull(_categoryIds)) {
-			categoryIds = _categoryIds;
-		}
-
 		try {
 			for (AssetVocabulary vocabulary : _getVocabularies()) {
+				String categoryIds = GetterUtil.getString(_categoryIds);
 				String categoryNames = StringPool.BLANK;
 
 				if (Validator.isNotNull(_className) && (_classPK > 0)) {
@@ -240,24 +237,22 @@ public class AssetCategoriesSelectorTag extends IncludeTag {
 				}
 
 				if (!_ignoreRequestValue) {
-					if (Validator.isNotNull(_className)) {
-						String[] categoryIdsParam =
-							httpServletRequest.getParameterValues(
-								_hiddenInput + StringPool.UNDERLINE +
-									vocabulary.getVocabularyId());
+					String[] categoryIdsParam =
+						httpServletRequest.getParameterValues(
+							_hiddenInput + StringPool.UNDERLINE +
+								vocabulary.getVocabularyId());
 
-						if (categoryIdsParam != null) {
-							categoryIds = StringUtil.merge(
-								categoryIdsParam, StringPool.COMMA);
-						}
+					if (categoryIdsParam != null) {
+						categoryIds = StringUtil.merge(
+							categoryIdsParam, StringPool.COMMA);
 					}
-					else {
-						String categoryIdsParam =
-							httpServletRequest.getParameter(_hiddenInput);
+					else if (ParamUtil.getBoolean(
+								httpServletRequest,
+								_SHOWN_INPUT_PREFIX +
+									vocabulary.getVocabularyId())) {
 
-						if (categoryIdsParam != null) {
-							categoryIds = categoryIdsParam;
-						}
+						categoryIds = StringPool.BLANK;
+						categoryNames = StringPool.BLANK;
 					}
 				}
 
@@ -460,6 +455,8 @@ public class AssetCategoriesSelectorTag extends IncludeTag {
 				).put(
 					"showLabel", isShowLabel()
 				).put(
+					"shownInputName", _getNamespace() + _SHOWN_INPUT_PREFIX
+				).put(
 					"useDataCategoriesAttribute", isUseDataCategoriesAttribute()
 				).put(
 					"vocabularies", getVocabularies()
@@ -571,6 +568,8 @@ public class AssetCategoriesSelectorTag extends IncludeTag {
 	}
 
 	private static final String _PAGE = "/asset_categories_selector/page.jsp";
+
+	private static final String _SHOWN_INPUT_PREFIX = "assetVocabularyShown_";
 
 	private static final int[] _VISIBILITY_TYPES = {
 		AssetVocabularyConstants.VISIBILITY_TYPE_PUBLIC

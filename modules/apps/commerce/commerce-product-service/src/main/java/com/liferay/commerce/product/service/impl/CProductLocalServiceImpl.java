@@ -10,6 +10,7 @@ import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.service.CPDefinitionLinkLocalService;
 import com.liferay.commerce.product.service.base.CProductLocalServiceBaseImpl;
+import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstancePersistence;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
@@ -21,6 +22,8 @@ import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.SystemEventLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -114,6 +117,22 @@ public class CProductLocalServiceImpl extends CProductLocalServiceBaseImpl {
 
 		cProduct = cProductPersistence.update(cProduct);
 
+		for (CPDefinition cpDefinition :
+				_cpDefinitionPersistence.findByCProductId(cProductId)) {
+
+			if (Objects.equals(
+					cpDefinition.getCProductExternalReferenceCode(),
+					cProduct.getExternalReferenceCode())) {
+
+				continue;
+			}
+
+			cpDefinition.setCProductExternalReferenceCode(
+				cProduct.getExternalReferenceCode());
+
+			_cpDefinitionPersistence.update(cpDefinition);
+		}
+
 		_reindexCPDefinition(cProduct.getPublishedCPDefinitionId());
 
 		return cProduct;
@@ -157,6 +176,9 @@ public class CProductLocalServiceImpl extends CProductLocalServiceBaseImpl {
 
 	@Reference
 	private CPDefinitionLinkLocalService _cpDefinitionLinkLocalService;
+
+	@Reference
+	private CPDefinitionPersistence _cpDefinitionPersistence;
 
 	@Reference
 	private SystemEventLocalService _systemEventLocalService;

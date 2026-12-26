@@ -21,17 +21,17 @@ import java.util.Date;
 public class RepositoryModelCreateDateComparator<T>
 	extends OrderByComparator<T> {
 
-	public static final String ORDER_BY_ASC = "createDate ASC";
+	public static final String ORDER_BY_ASC = "createDate ASC, title ASC";
 
-	public static final String ORDER_BY_DESC = "createDate DESC";
+	public static final String ORDER_BY_DESC = "createDate DESC, title ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"createDate"};
 
 	public static final String ORDER_BY_MODEL_ASC =
-		"modelFolder DESC, createDate ASC";
+		"modelFolder DESC, createDate ASC, title ASC";
 
 	public static final String ORDER_BY_MODEL_DESC =
-		"modelFolder DESC, createDate DESC";
+		"modelFolder DESC, createDate DESC, title ASC";
 
 	public RepositoryModelCreateDateComparator() {
 		this(false);
@@ -64,10 +64,10 @@ public class RepositoryModelCreateDateComparator<T>
 				value = DateUtil.compareTo(createDate1, createDate2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
-				value = -1;
+				return -1;
 			}
 			else if (t2 instanceof DLFolder || t2 instanceof Folder) {
-				value = 1;
+				return 1;
 			}
 			else {
 				value = DateUtil.compareTo(createDate1, createDate2);
@@ -75,6 +75,10 @@ public class RepositoryModelCreateDateComparator<T>
 		}
 		else {
 			value = DateUtil.compareTo(createDate1, createDate2);
+		}
+
+		if (value == 0) {
+			return _repositoryModelTitleComparator.compare(t1, t2);
 		}
 
 		if (_ascending) {
@@ -132,6 +136,10 @@ public class RepositoryModelCreateDateComparator<T>
 
 		return repositoryEntry.getCreateDate();
 	}
+
+	private static final RepositoryModelTitleComparator<Object>
+		_repositoryModelTitleComparator = new RepositoryModelTitleComparator<>(
+			true);
 
 	private final boolean _ascending;
 	private final boolean _orderByModel;

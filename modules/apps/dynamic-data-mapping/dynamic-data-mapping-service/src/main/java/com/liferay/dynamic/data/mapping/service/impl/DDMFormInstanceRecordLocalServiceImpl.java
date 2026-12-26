@@ -66,6 +66,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.MVCCModel;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -148,8 +149,8 @@ public class DDMFormInstanceRecordLocalServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		DDMFormInstance ddmFormInstance =
-			_ddmFormInstancePersistence.findByPrimaryKey(ddmFormInstanceId);
+		DDMFormInstance ddmFormInstance = _getApprovedDDMFormInstance(
+			_ddmFormInstancePersistence.findByPrimaryKey(ddmFormInstanceId));
 
 		_validate(groupId, ddmFormInstance);
 
@@ -442,8 +443,8 @@ public class DDMFormInstanceRecordLocalServiceImpl
 		ddmFormInstanceRecord.setModifiedDate(
 			serviceContext.getModifiedDate(null));
 
-		DDMFormInstance ddmFormInstance =
-			ddmFormInstanceRecord.getFormInstance();
+		DDMFormInstance ddmFormInstance = _getApprovedDDMFormInstance(
+			ddmFormInstanceRecord.getFormInstance());
 
 		DDMFormInstanceVersion latestDDMFormInstanceVersion =
 			_ddmFormInstanceVersionLocalService.getLatestFormInstanceVersion(
@@ -972,6 +973,37 @@ public class DDMFormInstanceRecordLocalServiceImpl
 		}
 	}
 
+	private DDMFormInstance _getApprovedDDMFormInstance(
+			DDMFormInstance ddmFormInstance)
+		throws PortalException {
+
+		DDMFormInstanceVersion ddmFormInstanceVersion =
+			_ddmFormInstanceVersionLocalService.getLatestFormInstanceVersion(
+				ddmFormInstance.getFormInstanceId(),
+				WorkflowConstants.STATUS_APPROVED);
+
+		String settings = ddmFormInstanceVersion.getSettings();
+
+		if (Validator.isNull(settings)) {
+			settings = ddmFormInstance.getSettings();
+		}
+
+		String name = ddmFormInstanceVersion.getName();
+
+		if (Objects.equals(ddmFormInstance.getName(), name) &&
+			Objects.equals(ddmFormInstance.getSettings(), settings)) {
+
+			return ddmFormInstance;
+		}
+
+		ddmFormInstance = MVCCModel.scratchClone(ddmFormInstance);
+
+		ddmFormInstance.setName(name);
+		ddmFormInstance.setSettings(settings);
+
+		return ddmFormInstance;
+	}
+
 	private String _getContextURL(
 		DDMFormInstanceRecord ddmFormInstanceRecord,
 		ServiceContext serviceContext) {
@@ -1179,7 +1211,7 @@ public class DDMFormInstanceRecordLocalServiceImpl
 			!ExportImportThreadLocal.isStagingInProcess()) {
 
 			_ddmFormEmailNotificationSender.sendEmailNotification(
-				ddmFormInstanceRecord, serviceContext);
+				ddmFormInstance, ddmFormInstanceRecord, serviceContext);
 		}
 	}
 

@@ -352,7 +352,7 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 		return ticket;
 	}
 
-	private Ticket _addOrUpdateExpireMembershipTicket(
+	private void _addOrUpdateExpireMembershipTicket(
 			Group group, Date membershipExpirationDate, long userId)
 		throws Exception {
 
@@ -364,16 +364,18 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 				_ticketLocalService.deleteTicket(ticket);
 			}
 
-			return null;
+			return;
 		}
 
 		if (ticket != null) {
 			ticket.setExpirationDate(membershipExpirationDate);
 
-			return _ticketLocalService.updateTicket(ticket);
+			_ticketLocalService.updateTicket(ticket);
+
+			return;
 		}
 
-		return _ticketLocalService.addTicket(
+		_ticketLocalService.addTicket(
 			group.getCompanyId(), Group.class.getName(), group.getGroupId(),
 			DSRTicketConstants.TYPE_EXPIRE_MEMBERSHIP, null,
 			JSONUtil.put(

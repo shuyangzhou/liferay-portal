@@ -23,7 +23,6 @@ import com.liferay.commerce.product.model.CPInstanceTable;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Expression;
@@ -31,7 +30,6 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.change.tracking.CTAware;
@@ -47,6 +45,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -95,7 +94,8 @@ public class CommerceDiscountRelLocalServiceImpl
 		commerceDiscountRel.setClassName(className);
 		commerceDiscountRel.setClassPK(classPK);
 		commerceDiscountRel.setTypeSettingsUnicodeProperties(
-			typeSettingsUnicodeProperties);
+			_getTypeSettingsUnicodeProperties(
+				className, classPK, typeSettingsUnicodeProperties));
 
 		commerceDiscountRel = commerceDiscountRelPersistence.update(
 			commerceDiscountRel);
@@ -318,18 +318,17 @@ public class CommerceDiscountRelLocalServiceImpl
 	public List<CommerceDiscountRel> getCommerceDiscountRels(
 		long classNameId, long classPK, String unitOfMeasureKey) {
 
-		return TransformUtil.transform(
-			dslQuery(
-				_getGroupByStep(
-					DSLQueryFactoryUtil.selectDistinct(
-						CommerceDiscountRelTable.INSTANCE.commerceDiscountRelId
-					).from(
-						CommerceDiscountRelTable.INSTANCE
-					),
-					classNameId, classPK, unitOfMeasureKey)),
-			commerceDiscountRelId ->
-				commerceDiscountRelPersistence.findByPrimaryKey(
-					(Long)commerceDiscountRelId));
+		return ListUtil.filter(
+			commerceDiscountRelPersistence.findByCN_CPK(classNameId, classPK),
+			commerceDiscountRel -> {
+				UnicodeProperties typeSettingsUnicodeProperties =
+					commerceDiscountRel.getTypeSettingsUnicodeProperties();
+
+				return Objects.equals(
+					typeSettingsUnicodeProperties.getProperty(
+						"unitOfMeasureKey"),
+					unitOfMeasureKey);
+			});
 	}
 
 	@Override
@@ -409,7 +408,10 @@ public class CommerceDiscountRelLocalServiceImpl
 			commerceDiscountRel.getClassPK(), typeSettingsUnicodeProperties);
 
 		commerceDiscountRel.setTypeSettingsUnicodeProperties(
-			typeSettingsUnicodeProperties);
+			_getTypeSettingsUnicodeProperties(
+				commerceDiscountRel.getClassName(),
+				commerceDiscountRel.getClassPK(),
+				typeSettingsUnicodeProperties));
 
 		commerceDiscountRel = commerceDiscountRelPersistence.update(
 			commerceDiscountRel);
@@ -438,23 +440,6 @@ public class CommerceDiscountRelLocalServiceImpl
 	}
 
 	private GroupByStep _getGroupByStep(
-		JoinStep joinStep, long classNameId, long classPK,
-		String unitOfMeasureKey) {
-
-		return joinStep.where(
-			CommerceDiscountRelTable.INSTANCE.classNameId.eq(
-				classNameId
-			).and(
-				CommerceDiscountRelTable.INSTANCE.classPK.eq(classPK)
-			).and(
-				CommerceDiscountRelTable.INSTANCE.typeSettings.like(
-					StringBundler.concat(
-						"%unitOfMeasureKey=", unitOfMeasureKey,
-						StringPool.PERCENT))
-			));
-	}
-
-	private GroupByStep _getGroupByStep(
 		JoinStep joinStep, String className, Long commerceDiscountId,
 		String keywords, Expression<String> keywordsPredicateExpression) {
 
@@ -479,6 +464,40 @@ public class CommerceDiscountRelLocalServiceImpl
 
 				return predicate;
 			});
+	}
+
+	private UnicodeProperties _getTypeSettingsUnicodeProperties(
+		String className, long classPK,
+		UnicodeProperties typeSettingsUnicodeProperties) {
+
+		if (!Objects.equals(className, CPInstance.class.getName()) ||
+			((typeSettingsUnicodeProperties != null) &&
+			 !Validator.isBlank(
+				 typeSettingsUnicodeProperties.getProperty(
+					 "unitOfMeasureKey")))) {
+
+			return typeSettingsUnicodeProperties;
+		}
+
+		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+			_cpInstanceUnitOfMeasureLocalService.getCPInstanceUnitOfMeasures(
+				classPK, 0, 2, null);
+
+		if (cpInstanceUnitOfMeasures.size() != 1) {
+			return typeSettingsUnicodeProperties;
+		}
+
+		return UnicodePropertiesBuilder.create(
+			true
+		).put(
+			"unitOfMeasureKey",
+			() -> {
+				CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+					cpInstanceUnitOfMeasures.get(0);
+
+				return cpInstanceUnitOfMeasure.getKey();
+			}
+		).build();
 	}
 
 	private void _reindexCommerceDiscount(CommerceDiscount commerceDiscount)

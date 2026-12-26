@@ -5,21 +5,13 @@
 
 package com.liferay.portal.language;
 
-import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.util.AggregateResourceBundle;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
-
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -64,46 +56,11 @@ public class LanguageResources {
 
 	public static ResourceBundle getResourceBundle(Locale locale) {
 		return _resourceBundles.computeIfAbsent(
-			locale,
-			key -> new CachelessAggregateResourceBundle(
-				new DynamicOverrideResourceBundle(key),
-				new LanguageResourcesBundle(key)));
+			locale, LanguageResourcesBundle::new);
 	}
 
 	public static Locale getSuperLocale(long companyId, Locale locale) {
-		Map<Locale, Locale> superLocales = _superLocalesMap.get(companyId);
-
-		if (superLocales == null) {
-			superLocales = new ConcurrentHashMap<>();
-
-			Map<Locale, Locale> previousSuperLocales =
-				_superLocalesMap.putIfAbsent(companyId, superLocales);
-
-			if (previousSuperLocales != null) {
-				superLocales = previousSuperLocales;
-			}
-		}
-
-		Locale superLocale = superLocales.get(locale);
-
-		if (superLocale != null) {
-			if (superLocale == _nullLocale) {
-				return null;
-			}
-
-			return superLocale;
-		}
-
-		superLocale = _getSuperLocale(locale);
-
-		if (superLocale == null) {
-			superLocales.put(locale, _nullLocale);
-		}
-		else {
-			superLocales.put(locale, superLocale);
-		}
-
-		return superLocale;
+		return LanguageImpl.getSuperLocale(companyId, locale);
 	}
 
 	public void afterPropertiesSet() {
@@ -185,43 +142,6 @@ public class LanguageResources {
 			companyId, locale);
 	}
 
-	private static Locale _getSuperLocale(Locale locale) {
-		String variant = locale.getVariant();
-
-		if (variant.length() > 0) {
-			return Locale.of(locale.getLanguage(), locale.getCountry());
-		}
-
-		String country = locale.getCountry();
-
-		if (country.length() > 0) {
-			Locale priorityLocale = LanguageUtil.getLocale(
-				locale.getLanguage());
-
-			if (priorityLocale != null) {
-				variant = priorityLocale.getVariant();
-			}
-
-			if ((priorityLocale != null) && !locale.equals(priorityLocale) &&
-				(variant.length() <= 0)) {
-
-				return Locale.of(
-					priorityLocale.getLanguage(), priorityLocale.getCountry());
-			}
-
-			return LocaleUtil.fromLanguageId(locale.getLanguage(), false, true);
-		}
-
-		String language = locale.getLanguage();
-
-		if (language.length() > 0) {
-			return _blankLocale;
-		}
-
-		return null;
-	}
-
-	private static final Locale _blankLocale = Locale.of(StringPool.BLANK);
 	private static final BundleContext _bundleContext =
 		SystemBundleUtil.getBundleContext();
 	private static final Snapshot<LanguageOverrideProvider>
@@ -229,182 +149,68 @@ public class LanguageResources {
 			LanguageResources.class, LanguageOverrideProvider.class);
 	private static final Map<Locale, MapHolder> _mapHolders =
 		new ConcurrentHashMap<>();
-	private static final Locale _nullLocale = new Locale(StringPool.BLANK);
 	private static final Map<Locale, ResourceBundle> _resourceBundles =
 		new ConcurrentHashMap<>();
-	private static final Map<Long, Map<Locale, Locale>> _superLocalesMap =
-		new ConcurrentHashMap<>();
 
-	private static class CachelessAggregateResourceBundle
-		extends AggregateResourceBundle {
+	private static class LanguageResourcesBundle extends ResourceBundle {
 
-		public CachelessAggregateResourceBundle(
-			ResourceBundle... resourceBundles) {
+		@Override
+		public boolean containsKey(String key) {
+			if (handleGetObject(key) == null) {
+				return false;
+			}
 
-			super(resourceBundles);
+			return true;
+		}
 
-			_resourceBundles = resourceBundles;
+		@Override
+		public Enumeration<String> getKeys() {
+			return Collections.enumeration(handleKeySet());
+		}
+
+		@Override
+		public Locale getLocale() {
+			return _locale;
+		}
+
+		@Override
+		protected Object handleGetObject(String key) {
+			if (key == null) {
+				throw new NullPointerException();
+			}
+
+			return _getMessage(CompanyThreadLocal.getCompanyId(), _locale, key);
 		}
 
 		@Override
 		protected Set<String> handleKeySet() {
 			Set<String> keys = new HashSet<>();
 
-			for (ResourceBundle resourceBundle : _resourceBundles) {
-				keys.addAll(resourceBundle.keySet());
+			long companyId = CompanyThreadLocal.getCompanyId();
+			Locale locale = _locale;
+
+			while (locale != null) {
+				ResourceBundle overrideResourceBundle =
+					_getOverrideResourceBundle(companyId, locale);
+
+				if (overrideResourceBundle != null) {
+					keys.addAll(overrideResourceBundle.keySet());
+				}
+
+				MapHolder mapHolder = _getMapHolder(locale);
+
+				Map<String, String> languageMap = mapHolder.getMap();
+
+				keys.addAll(languageMap.keySet());
+
+				locale = getSuperLocale(companyId, locale);
 			}
 
 			return keys;
 		}
 
-		private final ResourceBundle[] _resourceBundles;
-
-	}
-
-	private static class DynamicOverrideResourceBundle extends ResourceBundle {
-
-		@Override
-		public Enumeration<String> getKeys() {
-			ResourceBundle overrideResourceBundle = _getOverrideResourceBundle(
-				CompanyThreadLocal.getCompanyId(), _locale);
-
-			if (overrideResourceBundle != null) {
-				return overrideResourceBundle.getKeys();
-			}
-
-			return Collections.emptyEnumeration();
-		}
-
-		@Override
-		public Locale getLocale() {
-			return _locale;
-		}
-
-		@Override
-		protected Object handleGetObject(String key) {
-			ResourceBundle overrideResourceBundle = _getOverrideResourceBundle(
-				CompanyThreadLocal.getCompanyId(), _locale);
-
-			if (overrideResourceBundle != null) {
-				try {
-					return _handleGetObjectMethodHandle.invokeExact(
-						overrideResourceBundle, key);
-				}
-				catch (Throwable throwable) {
-					ReflectionUtil.throwException(throwable);
-				}
-			}
-
-			return null;
-		}
-
-		@Override
-		protected Set<String> handleKeySet() {
-			ResourceBundle overrideResourceBundle = _getOverrideResourceBundle(
-				CompanyThreadLocal.getCompanyId(), _locale);
-
-			if (overrideResourceBundle != null) {
-				try {
-					return (Set<String>)_handleKeySetMethodHandle.invokeExact(
-						overrideResourceBundle);
-				}
-				catch (Throwable throwable) {
-					ReflectionUtil.throwException(throwable);
-				}
-			}
-
-			return Collections.emptySet();
-		}
-
-		private DynamicOverrideResourceBundle(Locale locale) {
-			_locale = locale;
-		}
-
-		private static final MethodHandle _handleGetObjectMethodHandle;
-		private static final MethodHandle _handleKeySetMethodHandle;
-
-		static {
-			try {
-				MethodHandles.Lookup lookup = ReflectionUtil.getImplLookup();
-
-				_handleGetObjectMethodHandle = lookup.findVirtual(
-					ResourceBundle.class, "handleGetObject",
-					MethodType.methodType(Object.class, String.class));
-				_handleKeySetMethodHandle = lookup.findVirtual(
-					ResourceBundle.class, "handleKeySet",
-					MethodType.methodType(Set.class));
-			}
-			catch (ReflectiveOperationException reflectiveOperationException) {
-				throw new ExceptionInInitializerError(
-					reflectiveOperationException);
-			}
-		}
-
-		private final Locale _locale;
-
-	}
-
-	private static class LanguageResourcesBundle extends ResourceBundle {
-
-		@Override
-		public Enumeration<String> getKeys() {
-			MapHolder mapHolder = _getMapHolder(_locale);
-
-			Map<String, String> languageMap = mapHolder.getMap();
-
-			Set<String> keySet = languageMap.keySet();
-
-			if (parent == null) {
-				return Collections.enumeration(keySet);
-			}
-
-			return new ResourceBundleEnumeration(keySet, parent.getKeys());
-		}
-
-		@Override
-		public Locale getLocale() {
-			return _locale;
-		}
-
-		@Override
-		protected Object handleGetObject(String key) {
-			MapHolder mapHolder = _getMapHolder(_locale);
-
-			Map<String, String> languageMap = mapHolder.getMap();
-
-			return languageMap.get(key);
-		}
-
-		@Override
-		protected Set<String> handleKeySet() {
-			MapHolder mapHolder = _getMapHolder(_locale);
-
-			Map<String, String> languageMap = mapHolder.getMap();
-
-			return languageMap.keySet();
-		}
-
 		private LanguageResourcesBundle(Locale locale) {
 			_locale = locale;
-
-			long companyId = CompanyThreadLocal.getCompanyId();
-
-			Locale superLocale = getSuperLocale(companyId, locale);
-
-			if (superLocale != null) {
-				ResourceBundle superResourceBundle =
-					new LanguageResourcesBundle(superLocale);
-
-				ResourceBundle superLocaleOverrideResourceBundle =
-					_getOverrideResourceBundle(companyId, superLocale);
-
-				if (superLocaleOverrideResourceBundle != null) {
-					superResourceBundle = new AggregateResourceBundle(
-						superLocaleOverrideResourceBundle, superResourceBundle);
-				}
-
-				setParent(superResourceBundle);
-			}
 		}
 
 		private final Locale _locale;

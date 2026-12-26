@@ -19,6 +19,7 @@ import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.CSVUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
@@ -53,8 +54,13 @@ public class ColumnDescriptorProviderImpl implements ColumnDescriptorProvider {
 			_objectDefinitionLocalService.getObjectDefinition(
 				companyId, taskItemDelegateName);
 
-		ObjectField objectField = _objectFieldLocalService.getObjectField(
+		ObjectField objectField = _objectFieldLocalService.fetchObjectField(
 			objectDefinition.getObjectDefinitionId(), fieldName);
+
+		if (objectField == null) {
+			return _getDefaultColumnDescriptors(
+				fieldName, index, propertiesObjectValuePair);
+		}
 
 		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
@@ -78,20 +84,8 @@ public class ColumnDescriptorProviderImpl implements ColumnDescriptorProvider {
 				fieldName, index, propertiesObjectValuePair);
 		}
 
-		return new ColumnDescriptor[] {
-			ColumnDescriptor.from(
-				fieldName, index,
-				object -> {
-					Object value = _getValue(
-						fieldName, object, propertiesObjectValuePair);
-
-					if (value == null) {
-						return StringPool.BLANK;
-					}
-
-					return CSVUtil.encode(value);
-				})
-		};
+		return _getDefaultColumnDescriptors(
+			fieldName, index, propertiesObjectValuePair);
 	}
 
 	private ColumnDescriptor[] _getAttachmentColumnDescriptors(
@@ -163,6 +157,32 @@ public class ColumnDescriptorProviderImpl implements ColumnDescriptorProvider {
 			});
 
 		return attachmentColumnDescriptors;
+	}
+
+	private ColumnDescriptor[] _getDefaultColumnDescriptors(
+		String fieldName, int index,
+		ObjectValuePair<Field, Method> propertiesObjectValuePair) {
+
+		return new ColumnDescriptor[] {
+			ColumnDescriptor.from(
+				fieldName, index,
+				object -> {
+					Object value = _getValue(
+						fieldName, object, propertiesObjectValuePair);
+
+					if (value == null) {
+						return StringPool.BLANK;
+					}
+
+					if (value instanceof Map<?, ?> map) {
+						return StringUtil.merge(
+							map.entrySet(), this::_toString,
+							StringPool.COMMA_AND_SPACE);
+					}
+
+					return CSVUtil.encode(value);
+				})
+		};
 	}
 
 	private String _getMultiselectListEntryValue(
@@ -309,6 +329,16 @@ public class ColumnDescriptorProviderImpl implements ColumnDescriptorProvider {
 		}
 
 		return value;
+	}
+
+	private String _toString(Map.Entry<?, ?> entry) {
+		String value = StringPool.BLANK;
+
+		if (entry.getValue() != null) {
+			value = CSVUtil.encode(entry.getValue());
+		}
+
+		return CSVUtil.encode(entry.getKey()) + StringPool.COLON + value;
 	}
 
 	@Reference

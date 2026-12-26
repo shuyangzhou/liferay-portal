@@ -13,13 +13,11 @@ import com.liferay.digital.signature.manager.DSRecipientViewDefinitionManager;
 import com.liferay.digital.signature.model.DSRecipientViewDefinition;
 import com.liferay.digital.signature.model.DSRequestRecipient;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.util.Validator;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -107,14 +105,6 @@ public class DSRecipientViewDefinitionManagerImpl
 			StringBundler.concat(
 				"envelopes/", dsEnvelopeId, "/views/recipient"),
 			dsRecipientViewDefinition.toJSONObject());
-
-		if (Validator.isNotNull(jsonObject.getString("errorCode"))) {
-			throw new PortalException(
-				StringBundler.concat(
-					"Unable to create the recipient view for digital ",
-					"signature envelope ", dsEnvelopeId, ": ",
-					jsonObject.getString("message")));
-		}
 
 		return jsonObject.getString("url");
 	}

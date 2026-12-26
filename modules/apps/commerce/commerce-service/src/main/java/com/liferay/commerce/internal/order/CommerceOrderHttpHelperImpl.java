@@ -21,6 +21,7 @@ import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.helper.CommerceAccountHelper;
+import com.liferay.commerce.internal.util.CommerceOrderCookieUtil;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceShipment;
@@ -92,6 +93,7 @@ import jakarta.portlet.WindowStateException;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.Serializable;
@@ -533,11 +535,10 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 					PermissionThreadLocal.getPermissionChecker(), commerceOrder,
 					ActionKeys.VIEW)) {
 
-				CookiesManagerUtil.deleteCookies(
-					CookiesManagerUtil.getDomain(httpServletRequest),
-					httpServletRequest, themeDisplay.getResponse(),
+				_deleteCookie(
 					CommerceOrder.class.getName() + StringPool.POUND +
-						commerceOrder.getGroupId());
+						commerceOrder.getGroupId(),
+					httpServletRequest, themeDisplay.getResponse());
 			}
 
 			httpSession.removeAttribute(
@@ -860,9 +861,8 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 			httpSession.removeAttribute(cookieName);
 
 			if (themeDisplay != null) {
-				CookiesManagerUtil.deleteCookies(
-					CookiesManagerUtil.getDomain(httpServletRequest),
-					httpServletRequest, themeDisplay.getResponse(), cookieName);
+				_deleteCookie(
+					cookieName, httpServletRequest, themeDisplay.getResponse());
 			}
 
 			commerceOrder =
@@ -894,6 +894,14 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 		httpSession.removeAttribute(cookieName);
 
 		return userCommerceOrder;
+	}
+
+	private void _deleteCookie(
+		String cookieName, HttpServletRequest httpServletRequest,
+		HttpServletResponse httpServletResponse) {
+
+		CookiesManagerUtil.deleteCookies(
+			null, httpServletRequest, httpServletResponse, cookieName);
 	}
 
 	private String _fetchCommerceOrderUuid(
@@ -1102,13 +1110,9 @@ public class CommerceOrderHttpHelperImpl implements CommerceOrderHttpHelper {
 				themeDisplay.getScopeGroupId());
 
 		Cookie cookie = new Cookie(
-			getCookieName(commerceChannelGroupId), commerceOrder.getUuid());
-
-		String domain = CookiesManagerUtil.getDomain(themeDisplay.getRequest());
-
-		if (Validator.isNotNull(domain)) {
-			cookie.setDomain(domain);
-		}
+			getCookieName(commerceChannelGroupId),
+			commerceOrder.getUuid() + StringPool.PIPE +
+				CommerceOrderCookieUtil.getCreateDate(commerceOrder));
 
 		cookie.setMaxAge(CookiesConstants.MAX_AGE);
 

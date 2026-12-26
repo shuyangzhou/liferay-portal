@@ -23,26 +23,15 @@ import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.exception.SourceFileNameException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
-import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppService;
-import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
-import com.liferay.document.library.util.DLFileEntryTypeUtil;
 import com.liferay.dynamic.data.mapping.exception.StorageFieldRequiredException;
-import com.liferay.dynamic.data.mapping.form.values.factory.DDMFormValuesFactory;
-import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.lock.DuplicateLockException;
-import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -50,10 +39,6 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.service.permission.ModelPermissions;
-import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
-import com.liferay.portal.kernel.servlet.DynamicServletRequest;
-import com.liferay.portal.kernel.servlet.MultiSessionMessages;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -61,24 +46,16 @@ import com.liferay.portal.kernel.upload.LiferayFileItemException;
 import com.liferay.portal.kernel.upload.UploadException;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.upload.UploadRequestSizeException;
-import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.upload.UploadResponseHandler;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.io.IOException;
 import java.io.InputStream;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -129,16 +106,6 @@ public class EditFileEntryImageEditorMVCActionCommand
 			_updateFileEntry(
 				actionRequest, actionResponse,
 				_portal.getUploadPortletRequest(actionRequest));
-
-			String portletResource = ParamUtil.getString(
-				actionRequest, "portletResource");
-
-			if (Validator.isNotNull(portletResource)) {
-				hideDefaultSuccessMessage(actionRequest);
-
-				MultiSessionMessages.add(
-					actionRequest, portletResource + "requestProcessed");
-			}
 		}
 		catch (IOException ioException) {
 			throw new SystemException(ioException);
@@ -146,71 +113,6 @@ public class EditFileEntryImageEditorMVCActionCommand
 		catch (Exception exception) {
 			_handleUploadException(actionRequest, actionResponse, exception);
 		}
-	}
-
-	private ServiceContext _createServiceContext(
-			HttpServletRequest httpServletRequest)
-		throws PortalException {
-
-		String cmd = ParamUtil.getString(httpServletRequest, Constants.CMD);
-
-		if (!cmd.equals(Constants.ADD_DYNAMIC)) {
-			return ServiceContextFactory.getInstance(
-				DLFileEntry.class.getName(), httpServletRequest);
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		Layout layout = themeDisplay.getLayout();
-		Group group = themeDisplay.getScopeGroup();
-
-		if (layout.isPublicLayout() ||
-			(layout.isTypeControlPanel() && !group.hasPrivateLayouts())) {
-
-			return ServiceContextFactory.getInstance(
-				DLFileEntry.class.getName(), httpServletRequest);
-		}
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			DLFileEntry.class.getName(), httpServletRequest);
-
-		ModelPermissions modelPermissions =
-			serviceContext.getModelPermissions();
-
-		serviceContext.setModelPermissions(
-			ModelPermissionsFactory.create(
-				modelPermissions.getActionIds(
-					RoleConstants.PLACEHOLDER_DEFAULT_GROUP_ROLE),
-				_RESTRICTED_GUEST_PERMISSIONS, DLFileEntry.class.getName()));
-
-		return serviceContext;
-	}
-
-	private HttpServletRequest _getDDMStructureHttpServletRequest(
-		HttpServletRequest httpServletRequest, long structureId) {
-
-		DynamicServletRequest dynamicServletRequest = new DynamicServletRequest(
-			httpServletRequest, new HashMap<>());
-
-		String namespace = structureId + StringPool.UNDERLINE;
-
-		Map<String, String[]> parameterMap =
-			httpServletRequest.getParameterMap();
-
-		for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
-			String parameterName = entry.getKey();
-
-			if (!StringUtil.startsWith(parameterName, namespace)) {
-				continue;
-			}
-
-			dynamicServletRequest.setParameterValues(
-				parameterName.substring(namespace.length()), entry.getValue());
-		}
-
-		return dynamicServletRequest;
 	}
 
 	private void _handleUploadException(
@@ -295,37 +197,6 @@ public class EditFileEntryImageEditorMVCActionCommand
 		}
 	}
 
-	private void _setUpDDMFormValues(ServiceContext serviceContext)
-		throws PortalException {
-
-		long fileEntryTypeId = ParamUtil.getLong(
-			serviceContext, "fileEntryTypeId", -1);
-
-		if (fileEntryTypeId == -1) {
-			return;
-		}
-
-		DLFileEntryType dlFileEntryType =
-			_dlFileEntryTypeLocalService.getDLFileEntryType(fileEntryTypeId);
-
-		for (DDMStructure ddmStructure :
-				DLFileEntryTypeUtil.getDDMStructures(dlFileEntryType)) {
-
-			String className =
-				com.liferay.dynamic.data.mapping.kernel.DDMFormValues.class.
-					getName();
-
-			DDMFormValues ddmFormValues = _ddmFormValuesFactory.create(
-				_getDDMStructureHttpServletRequest(
-					serviceContext.getRequest(), ddmStructure.getStructureId()),
-				ddmStructure.getDDMForm());
-
-			serviceContext.setAttribute(
-				className + StringPool.POUND + ddmStructure.getStructureId(),
-				DDMBeanTranslatorUtil.translate(ddmFormValues));
-		}
-	}
-
 	private FileEntry _updateFileEntry(
 			ActionRequest actionRequest, ActionResponse actionResponse,
 			UploadPortletRequest uploadPortletRequest)
@@ -345,10 +216,8 @@ public class EditFileEntryImageEditorMVCActionCommand
 			String contentType = ParamUtil.getString(
 				uploadPortletRequest, "contentType");
 
-			ServiceContext serviceContext = _createServiceContext(
-				uploadPortletRequest);
-
-			_setUpDDMFormValues(serviceContext);
+			ServiceContext serviceContext = ServiceContextFactory.getInstance(
+				DLFileEntry.class.getName(), uploadPortletRequest);
 
 			FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
@@ -382,20 +251,12 @@ public class EditFileEntryImageEditorMVCActionCommand
 		}
 	}
 
-	private static final String[] _RESTRICTED_GUEST_PERMISSIONS = {};
-
 	@Reference
 	private AssetDisplayPageEntryFormProcessor
 		_assetDisplayPageEntryFormProcessor;
 
 	@Reference
-	private DDMFormValuesFactory _ddmFormValuesFactory;
-
-	@Reference
 	private DLAppService _dlAppService;
-
-	@Reference
-	private DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
 
 	@Reference
 	private Language _language;

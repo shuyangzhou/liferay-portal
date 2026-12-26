@@ -53,23 +53,6 @@ public class FragmentConfigurationField {
 		_typeOptionsJSONObject = JSONFactoryUtil.createJSONObject();
 	}
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 * #FragmentConfigurationField(String, String, String, boolean, String)}
-	 */
-	@Deprecated
-	public FragmentConfigurationField(
-		String name, String dataType, String defaultValue, String type) {
-
-		_name = name;
-		_dataType = dataType;
-		_defaultValue = defaultValue;
-		_type = type;
-
-		_localizable = false;
-		_typeOptionsJSONObject = JSONFactoryUtil.createJSONObject();
-	}
-
 	public String getDataType() {
 		return _dataType;
 	}

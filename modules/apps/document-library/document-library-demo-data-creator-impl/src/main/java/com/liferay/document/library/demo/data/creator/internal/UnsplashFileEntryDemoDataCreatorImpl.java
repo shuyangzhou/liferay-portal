@@ -16,14 +16,9 @@ import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.security.RandomUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.FileUtil;
-import com.liferay.portal.kernel.util.URLUtil;
 
 import java.io.IOException;
 
-import java.net.MalformedURLException;
-import java.net.URL;
-
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -81,50 +76,19 @@ public class UnsplashFileEntryDemoDataCreatorImpl
 		}
 	}
 
-	private byte[] _getBytes() throws IOException, PortalException {
-		URL url = _getNextUrl();
-
+	private byte[] _getBytes() throws PortalException {
 		try {
-			return URLUtil.toByteArray(url);
+			return FileUtil.getBytes(
+				getClass(),
+				String.format("dependencies/%d.jpg", RandomUtil.nextInt(5)));
 		}
-		catch (IOException ioException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(ioException);
-			}
-
-			String fileName = String.format(
-				"dependencies/%d.jpg", RandomUtil.nextInt(5));
-
-			try {
-				return FileUtil.getBytes(getClass(), fileName);
-			}
-			catch (Exception exception) {
-				throw new PortalException(exception);
-			}
+		catch (Exception exception) {
+			throw new PortalException(exception);
 		}
-	}
-
-	private URL _getNextUrl() throws MalformedURLException {
-		_categoryIndex++;
-
-		if (_categoryIndex == _categories.size()) {
-			_categoryIndex = 0;
-		}
-
-		String urlString = String.format(
-			"https://source.unsplash.com/category/%s/1920x1080",
-			_categories.get(_categoryIndex));
-
-		return new URL(urlString);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		UnsplashFileEntryDemoDataCreatorImpl.class);
-
-	private static final List<String> _categories = Arrays.asList(
-		"buildings", "food", "nature", "people", "technology", "objects");
-
-	private volatile int _categoryIndex = -1;
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

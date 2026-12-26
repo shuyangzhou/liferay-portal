@@ -19,7 +19,8 @@ import org.osgi.service.component.annotations.Component;
 	property = "frontend.data.set.name=" + FDSSampleFDSNames.DELEGATED_FILTERS,
 	service = SystemFDSEntry.class
 )
-public class DelegatedFiltersSystemFDSEntry implements SystemFDSEntry {
+public class DelegatedFiltersSystemFDSEntry
+	extends BaseFDSSampleSystemFDSEntry {
 
 	@Override
 	public String getAdditionalAPIURLParameters(
@@ -37,21 +38,6 @@ public class DelegatedFiltersSystemFDSEntry implements SystemFDSEntry {
 	@Override
 	public String getName() {
 		return FDSSampleFDSNames.DELEGATED_FILTERS;
-	}
-
-	@Override
-	public String getRESTApplication() {
-		return "/c/fdssamples";
-	}
-
-	@Override
-	public String getRESTEndpoint() {
-		return "/";
-	}
-
-	@Override
-	public String getRESTSchema() {
-		return "FDSSample";
 	}
 
 	@Override

@@ -24,7 +24,4 @@ public class CommerceNotificationActionKeys {
 	public static final String VIEW_COMMERCE_NOTIFICATION_QUEUE_ENTRIES =
 		"VIEW_COMMERCE_NOTIFICATION_QUEUE_ENTRIES";
 
-	public static final String VIEW_COMMERCE_NOTIFICATION_TEMPLATES =
-		"VIEW_COMMERCE_NOTIFICATION_TEMPLATES";
-
 }

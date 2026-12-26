@@ -16,10 +16,7 @@ import com.liferay.portal.kernel.model.ExternalReferenceCodeModel;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
-
-import java.io.ByteArrayOutputStream;
-import java.io.OutputStream;
-import java.io.PrintStream;
+import com.liferay.portal.kernel.util.StackTraceUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -63,15 +60,8 @@ public class ImportStagedModelExceptionHandlerImpl
 			GetterUtil.getLong(portletDataContext.getExportImportProcessId()),
 			ExportImportReportEntryConstants.TYPE_ERROR,
 			portletDataException.getMessage(),
-			_getErrorStackTrace(portletDataException), modelClass.getName());
-	}
-
-	private String _getErrorStackTrace(Throwable throwable) {
-		OutputStream outputStream = new ByteArrayOutputStream();
-
-		throwable.printStackTrace(new PrintStream(outputStream));
-
-		return outputStream.toString();
+			StackTraceUtil.getStackTrace(portletDataException),
+			modelClass.getName());
 	}
 
 	@Reference

@@ -471,8 +471,7 @@ public class CartItemResourceImpl extends BaseCartItemResourceImpl {
 				commerceOrder.getCommerceOrderId(), cartItem.getSkuId(),
 				cartItem.getOptions(),
 				BigDecimalUtil.get(cartItem.getQuantity(), BigDecimal.ONE),
-				GetterUtil.getLong(cartItem.getReplacedSkuId()),
-				BigDecimal.ZERO, skuUnitOfMeasureKey,
+				replacedSkuId, BigDecimal.ZERO, skuUnitOfMeasureKey,
 				_commerceContextFactory.create(
 					commerceOrder.getCommerceAccountId(),
 					commerceOrder.getGroupId(), null,

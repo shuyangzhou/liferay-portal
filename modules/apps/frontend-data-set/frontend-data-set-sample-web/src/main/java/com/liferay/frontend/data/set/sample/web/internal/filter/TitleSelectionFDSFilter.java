@@ -30,10 +30,12 @@ public class TitleSelectionFDSFilter extends BaseSelectionFDSFilter {
 		return "title";
 	}
 
+	@Override
 	public String getItemKey() {
 		return "title";
 	}
 
+	@Override
 	public String getItemLabel() {
 		return "title";
 	}
@@ -45,11 +47,6 @@ public class TitleSelectionFDSFilter extends BaseSelectionFDSFilter {
 
 	@Override
 	public boolean isAutocompleteEnabled() {
-		return true;
-	}
-
-	@Override
-	public boolean isMultiple() {
 		return true;
 	}
 

@@ -61,7 +61,8 @@ public class DefaultCommerceMediaResolver implements CommerceMediaResolver {
 			long commerceAccountId, long cpAttachmentFileEntryId)
 		throws PortalException {
 
-		return getURL(commerceAccountId, cpAttachmentFileEntryId, true, false);
+		return getURL(
+			commerceAccountId, cpAttachmentFileEntryId, true, false, true);
 	}
 
 	@Override
@@ -128,7 +129,8 @@ public class DefaultCommerceMediaResolver implements CommerceMediaResolver {
 			long commerceAccountId, long cpAttachmentFileEntryId)
 		throws PortalException {
 
-		return getURL(commerceAccountId, cpAttachmentFileEntryId, false, true);
+		return getURL(
+			commerceAccountId, cpAttachmentFileEntryId, false, true, true);
 	}
 
 	@Override
@@ -145,18 +147,8 @@ public class DefaultCommerceMediaResolver implements CommerceMediaResolver {
 	public String getURL(long commerceAccountId, long cpAttachmentFileEntryId)
 		throws PortalException {
 
-		return getURL(commerceAccountId, cpAttachmentFileEntryId, false, false);
-	}
-
-	@Override
-	public String getURL(
-			long commerceAccountId, long cpAttachmentFileEntryId,
-			boolean download, boolean thumbnail)
-		throws PortalException {
-
 		return getURL(
-			commerceAccountId, cpAttachmentFileEntryId, download, thumbnail,
-			true);
+			commerceAccountId, cpAttachmentFileEntryId, false, false, true);
 	}
 
 	@Override

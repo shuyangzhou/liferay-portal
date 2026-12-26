@@ -19,22 +19,34 @@ function AssetCategoriesSelectorTag({
 	inputName,
 	portletURL,
 	showLabel,
+	shownInputName,
 	useDataCategoriesAttribute,
 }) {
 	const [vocabularies, setVocabularies] = useState(initialVocabularies);
 
 	return (
-		<AssetCategoriesSelector
-			eventName={eventName}
-			groupIds={groupIds}
-			id={id}
-			inputName={inputName}
-			onVocabulariesChange={setVocabularies}
-			portletURL={portletURL}
-			showLabel={showLabel}
-			useDataCategoriesAttribute={useDataCategoriesAttribute}
-			vocabularies={vocabularies}
-		/>
+		<>
+			{vocabularies.map((vocabulary) => (
+				<input
+					key={vocabulary.id}
+					name={shownInputName + vocabulary.id}
+					type="hidden"
+					value="true"
+				/>
+			))}
+
+			<AssetCategoriesSelector
+				eventName={eventName}
+				groupIds={groupIds}
+				id={id}
+				inputName={inputName}
+				onVocabulariesChange={setVocabularies}
+				portletURL={portletURL}
+				showLabel={showLabel}
+				useDataCategoriesAttribute={useDataCategoriesAttribute}
+				vocabularies={vocabularies}
+			/>
+		</>
 	);
 }
 
@@ -47,6 +59,7 @@ AssetCategoriesSelectorTag.propTypes = {
 	learnHowLink: PropTypes.object,
 	portletURL: PropTypes.string,
 	showLabel: PropTypes.bool,
+	shownInputName: PropTypes.string,
 	useDataCategoriesAttribute: PropTypes.bool,
 };
 

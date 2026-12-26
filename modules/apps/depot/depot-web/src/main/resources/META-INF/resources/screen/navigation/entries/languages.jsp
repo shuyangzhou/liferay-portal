@@ -33,13 +33,7 @@ boolean inheritLocales = GetterUtil.getBoolean(typeSettingsUnicodeProperties.get
 	</c:choose>
 </liferay-ui:error>
 
-<liferay-ui:error exception="<%= DuplicateGroupException.class %>">
-	<liferay-ui:message key="there-is-already-a-workspace-with-the-same-name-in-the-selected-default-language.-please-enter-a-unique-name" />
-</liferay-ui:error>
-
-<liferay-ui:error exception="<%= DepotEntryNameException.class %>">
-	<liferay-ui:message key="asset-library-name-is-required-for-the-default-language" />
-</liferay-ui:error>
+<liferay-ui:error exception="<%= DuplicateGroupException.class %>" message="please-enter-a-unique-name" />
 
 <liferay-ui:error exception="<%= GroupKeyException.class %>">
 	<liferay-ui:message key="please-enter-a-valid-name" />

@@ -133,6 +133,9 @@ public class GroupModelListener extends BaseModelListener<Group> {
 			return;
 		}
 
+		DepotEntry depotEntry = _depotEntryLocalService.fetchGroupDepotEntry(
+			group.getGroupId());
+
 		List<DepotEntryGroupRel> depotEntryGroupRels =
 			_depotEntryGroupRelLocalService.getDepotEntryGroupRels(
 				liveDepotEntry);
@@ -145,22 +148,10 @@ public class GroupModelListener extends BaseModelListener<Group> {
 				continue;
 			}
 
-			DepotEntry depotEntry =
-				_depotEntryLocalService.fetchGroupDepotEntry(
-					group.getGroupId());
-
-			DepotEntryGroupRel stagedDepotEntryGroupRel =
-				_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
-					depotEntry.getDepotEntryId(),
-					depotEntryGroupRel.getGroupId());
-
-			stagedDepotEntryGroupRel.setDdmStructuresAvailable(
-				depotEntryGroupRel.isDdmStructuresAvailable());
-			stagedDepotEntryGroupRel.setSearchable(
+			_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+				depotEntryGroupRel.isDdmStructuresAvailable(),
+				depotEntry.getDepotEntryId(), depotEntryGroupRel.getGroupId(),
 				depotEntryGroupRel.isSearchable());
-
-			_depotEntryGroupRelLocalService.updateDepotEntryGroupRel(
-				stagedDepotEntryGroupRel);
 		}
 	}
 

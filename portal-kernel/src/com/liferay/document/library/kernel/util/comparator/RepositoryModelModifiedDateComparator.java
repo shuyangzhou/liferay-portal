@@ -22,17 +22,17 @@ import java.util.Date;
 public class RepositoryModelModifiedDateComparator<T>
 	extends OrderByComparator<T> {
 
-	public static final String ORDER_BY_ASC = "modifiedDate ASC";
+	public static final String ORDER_BY_ASC = "modifiedDate ASC, title ASC";
 
-	public static final String ORDER_BY_DESC = "modifiedDate DESC";
+	public static final String ORDER_BY_DESC = "modifiedDate DESC, title ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"modifiedDate"};
 
 	public static final String ORDER_BY_MODEL_ASC =
-		"modelFolder DESC, modifiedDate ASC";
+		"modelFolder DESC, modifiedDate ASC, title ASC";
 
 	public static final String ORDER_BY_MODEL_DESC =
-		"modelFolder DESC, modifiedDate DESC";
+		"modelFolder DESC, modifiedDate DESC, title ASC";
 
 	public RepositoryModelModifiedDateComparator() {
 		this(false);
@@ -65,10 +65,10 @@ public class RepositoryModelModifiedDateComparator<T>
 				value = DateUtil.compareTo(modifiedDate1, modifiedDate2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
-				value = -1;
+				return -1;
 			}
 			else if (t2 instanceof DLFolder || t2 instanceof Folder) {
-				value = 1;
+				return 1;
 			}
 			else {
 				value = DateUtil.compareTo(modifiedDate1, modifiedDate2);
@@ -76,6 +76,10 @@ public class RepositoryModelModifiedDateComparator<T>
 		}
 		else {
 			value = DateUtil.compareTo(modifiedDate1, modifiedDate2);
+		}
+
+		if (value == 0) {
+			return _repositoryModelTitleComparator.compare(t1, t2);
 		}
 
 		if (_ascending) {
@@ -133,6 +137,10 @@ public class RepositoryModelModifiedDateComparator<T>
 
 		return repositoryEntry.getModifiedDate();
 	}
+
+	private static final RepositoryModelTitleComparator<Object>
+		_repositoryModelTitleComparator = new RepositoryModelTitleComparator<>(
+			true);
 
 	private final boolean _ascending;
 	private final boolean _orderByModel;

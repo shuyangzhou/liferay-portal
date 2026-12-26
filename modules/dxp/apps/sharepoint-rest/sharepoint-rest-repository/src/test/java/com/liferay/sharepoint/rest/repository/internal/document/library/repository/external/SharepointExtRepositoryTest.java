@@ -115,7 +115,7 @@ public class SharepointExtRepositoryTest {
 				extRepositoryModelKey + ":" + olderVersion, olderVersion,
 				RandomTestUtil.randomString(), RandomTestUtil.nextDate(),
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomLong(), sharepointFileEntry);
+				RandomTestUtil.randomLong());
 
 		Mockito.doReturn(
 			Arrays.asList(

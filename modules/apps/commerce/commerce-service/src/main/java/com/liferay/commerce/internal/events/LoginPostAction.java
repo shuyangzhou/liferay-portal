@@ -18,6 +18,7 @@ import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.helper.CommerceAccountHelper;
+import com.liferay.commerce.internal.util.CommerceOrderCookieUtil;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.service.CommerceOrderLocalService;
@@ -49,13 +50,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.TimeZone;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -189,15 +185,6 @@ public class LoginPostAction extends Action {
 		}
 
 		return accountEntry;
-	}
-
-	private String _formatDate(Date date) {
-		DateFormat dateFormat = new SimpleDateFormat(
-			"yyyy-MM-dd'T'HH:mm:ss'Z'");
-
-		dateFormat.setTimeZone(TimeZone.getTimeZone(StringPool.UTC));
-
-		return dateFormat.format(date);
 	}
 
 	private AccountEntry _getAccountEntry(int commerceSiteType, long userId) {
@@ -359,25 +346,16 @@ public class LoginPostAction extends Action {
 
 				String cookieValue = cookie.getValue();
 
-				if (cookieValue.endsWith(
-						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT)) {
-
-					cookieValue = StringUtil.removeSubstring(
-						cookieValue,
-						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT);
-					immediateCheckout = true;
-				}
-
 				String uuid = StringUtil.extractFirst(
 					cookieValue, StringPool.PIPE);
 
-				commerceOrder =
+				CommerceOrder cookieCommerceOrder =
 					_commerceOrderLocalService.
 						fetchCommerceOrderByUuidAndGroupId(
 							uuid, commerceChannelGroupId);
 
-				if ((commerceOrder == null) || !commerceOrder.isOpen()) {
-					commerceOrder = null;
+				if ((cookieCommerceOrder == null) ||
+					!cookieCommerceOrder.isOpen()) {
 
 					CookiesManagerUtil.deleteCookies(
 						cookie.getDomain(), httpServletRequest,
@@ -387,22 +365,36 @@ public class LoginPostAction extends Action {
 				}
 
 				String commerceOrderCreateDate = StringUtil.extractLast(
-					cookieValue, StringPool.PIPE);
+					StringUtil.removeSubstring(
+						cookieValue,
+						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT),
+					StringPool.PIPE);
 
 				if (Validator.isNull(commerceOrderCreateDate) ||
 					!commerceOrderCreateDate.equals(
-						_formatDate(commerceOrder.getCreateDate()))) {
+						CommerceOrderCookieUtil.getCreateDate(
+							cookieCommerceOrder))) {
 
 					CookiesManagerUtil.deleteCookies(
 						cookie.getDomain(), httpServletRequest,
 						httpServletResponse, cookieName);
 
-					return;
+					continue;
 				}
 
-				if (immediateCheckout) {
-					_prepareOrderForCheckout(commerceOrder, httpServletRequest);
+				if (cookieValue.endsWith(
+						CommerceCheckoutWebKeys.SUFFIX_IMMEDIATE_CHECKOUT)) {
+
+					_prepareOrderForCheckout(
+						cookieCommerceOrder, httpServletRequest);
+
+					immediateCheckout = true;
 				}
+				else if (immediateCheckout) {
+					continue;
+				}
+
+				commerceOrder = cookieCommerceOrder;
 			}
 		}
 
@@ -435,17 +427,15 @@ public class LoginPostAction extends Action {
 						commerceOrder.getGroupId(),
 					commerceOrder.getUuid());
 			}
-			else {
-				CookiesManagerUtil.deleteCookies(
-					CookiesManagerUtil.getDomain(httpServletRequest),
-					httpServletRequest, httpServletResponse,
-					_COOKIE_NAME_PREFIX_COMMERCE_ORDER +
-						commerceOrder.getGroupId());
-			}
 		}
 
 		if ((accountEntry != null) && (commerceOrder != null) &&
 			commerceOrder.isGuestOrder()) {
+
+			CookiesManagerUtil.deleteCookies(
+				null, httpServletRequest, httpServletResponse,
+				_COOKIE_NAME_PREFIX_COMMERCE_ORDER +
+					commerceOrder.getGroupId());
 
 			_associateAccountEntryToCommerceOrder(
 				accountEntry, commerceOrder.getGroupId(), commerceOrder,

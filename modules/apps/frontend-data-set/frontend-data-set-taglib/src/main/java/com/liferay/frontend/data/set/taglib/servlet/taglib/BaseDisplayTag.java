@@ -9,7 +9,6 @@ import com.liferay.frontend.data.set.model.FDSPaginationEntry;
 import com.liferay.frontend.data.set.renderer.FDSRenderer;
 import com.liferay.frontend.data.set.serializer.FDSSerializer;
 import com.liferay.frontend.data.set.taglib.internal.servlet.ServletContextUtil;
-import com.liferay.frontend.data.set.taglib.servlet.taglib.util.ServicesProvider;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolvedPackageNameUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -232,14 +231,7 @@ public class BaseDisplayTag extends AttributesTagSupport {
 		return HashMapBuilder.<String, Object>putAll(
 			props
 		).put(
-			"additionalProps",
-			() -> {
-				if (_additionalProps != null) {
-					return _additionalProps;
-				}
-
-				return null;
-			}
+			"additionalProps", () -> _additionalProps
 		).put(
 			"defaultSelectedItems", _defaultSelectedItems
 		).put(
@@ -285,7 +277,7 @@ public class BaseDisplayTag extends AttributesTagSupport {
 			}
 		}
 
-		FDSRenderer fdsRenderer = ServicesProvider.getFDSRenderer();
+		FDSRenderer fdsRenderer = ServletContextUtil.getFDSRenderer();
 
 		fdsRenderer.render(
 			prepareProps(new HashMap<>()), getId(), getId(), getRequest(),
