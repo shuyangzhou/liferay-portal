@@ -74,8 +74,10 @@ public class ConfigurationUpgradeStepFactoryImpl
 							StringUtil.replace(fileName, oldPid, newPid));
 					}
 
-					_reloadablePersistenceManager.store(
-						newServicePid, dictionary);
+					if (!_reloadablePersistenceManager.exists(newServicePid)) {
+						_reloadablePersistenceManager.store(
+							newServicePid, dictionary);
+					}
 
 					_reloadablePersistenceManager.delete(oldServicePid);
 
