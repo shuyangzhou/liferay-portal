@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -68,37 +67,9 @@ public class ContainerLayoutStructureItemImporter
 		JSONObject stylesJSONObject = JSONUtil.put(
 			"backgroundColor", definitionMap.get("backgroundColor"));
 
-		Map<String, Object> backgroundFragmentImageMap =
-			(Map<String, Object>)definitionMap.get("backgroundFragmentImage");
-
-		if (MapUtil.isEmpty(backgroundFragmentImageMap)) {
-			backgroundFragmentImageMap = (Map<String, Object>)definitionMap.get(
-				"backgroundImage");
-		}
-
-		if (backgroundFragmentImageMap != null) {
-			JSONObject jsonObject = JSONFactoryUtil.createJSONObject();
-
-			Map<String, Object> titleMap =
-				(Map<String, Object>)backgroundFragmentImageMap.get("title");
-
-			if (titleMap != null) {
-				jsonObject.put("title", getLocalizedValue(titleMap));
-			}
-
-			Map<String, Object> urlMap =
-				(Map<String, Object>)backgroundFragmentImageMap.get("url");
-
-			if (urlMap != null) {
-				jsonObject.put("url", getLocalizedValue(urlMap));
-
-				processMapping(
-					jsonObject, layoutStructureItemImporterContext,
-					(Map<String, Object>)urlMap.get("mapping"));
-			}
-
-			stylesJSONObject.put("backgroundImage", jsonObject);
-		}
+		putBackgroundImage(
+			stylesJSONObject, layoutStructureItemImporterContext,
+			definitionMap);
 
 		String contentVisibility = String.valueOf(
 			definitionMap.getOrDefault("contentVisibility", StringPool.BLANK));

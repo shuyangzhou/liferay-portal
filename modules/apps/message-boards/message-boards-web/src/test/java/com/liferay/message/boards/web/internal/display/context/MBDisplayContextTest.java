@@ -80,7 +80,7 @@ public class MBDisplayContextTest {
 		_testGetModifiedLabel(
 			false, statusByUserName, mbDisplayContext, mbMessage);
 
-		_testGetModifiedLabel(true, "anonymous", mbDisplayContext, mbMessage);
+		_testGetModifiedLabel(true, "Anonymous", mbDisplayContext, mbMessage);
 	}
 
 	private void _setUpLanguageUtil() {
@@ -89,13 +89,20 @@ public class MBDisplayContextTest {
 		Mockito.when(
 			_language.format(
 				Mockito.any(HttpServletRequest.class), Mockito.anyString(),
-				(String[])Mockito.any())
+				(Object[])Mockito.any(), Mockito.eq(false))
 		).thenAnswer(
 			invocation -> {
 				String[] values = invocation.getArgument(2);
 
 				return values[0];
 			}
+		);
+
+		Mockito.when(
+			_language.get(
+				Mockito.any(HttpServletRequest.class), Mockito.eq("anonymous"))
+		).thenReturn(
+			"Anonymous"
 		);
 
 		Mockito.when(

@@ -340,7 +340,7 @@ public class OptionValueResourceImpl extends BaseOptionValueResourceImpl {
 				cpOptionValue.getCPOptionValueId()));
 	}
 
-	private OptionValue _updateOptionValue(
+	private void _updateOptionValue(
 			CPOptionValue cpOptionValue, OptionValue optionValue)
 		throws Exception {
 
@@ -360,14 +360,12 @@ public class OptionValueResourceImpl extends BaseOptionValueResourceImpl {
 		serviceContext.setExpandoBridgeAttributes(
 			_getExpandoBridgeAttributes(optionValue));
 
-		cpOptionValue = _cpOptionValueService.updateCPOptionValue(
+		_cpOptionValueService.updateCPOptionValue(
 			cpOptionValue.getCPOptionValueId(), nameMap,
 			GetterUtil.get(
 				optionValue.getPriority(), cpOptionValue.getPriority()),
 			GetterUtil.get(optionValue.getKey(), cpOptionValue.getKey()),
 			serviceContext);
-
-		return _toOptionValue(cpOptionValue.getCPOptionValueId());
 	}
 
 	@Reference

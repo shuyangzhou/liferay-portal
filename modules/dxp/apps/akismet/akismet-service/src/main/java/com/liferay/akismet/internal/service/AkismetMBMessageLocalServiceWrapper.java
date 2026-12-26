@@ -19,6 +19,8 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceWrapper;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
@@ -60,29 +62,10 @@ public class AkismetMBMessageLocalServiceWrapper
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		MBMessage message = super.addMessage(
-			userId, userName, groupId, categoryId, threadId, parentMessageId,
-			subject, body, format, inputStreamOVPs, anonymous, priority,
-			allowPingbacks, serviceContext);
-
-		if (!_isCheckSpamEnabled(message, serviceContext)) {
-			return message;
-		}
-
-		int status = _checkSpam(message.getMessageId(), serviceContext);
-
-		if (status == WorkflowConstants.STATUS_APPROVED) {
-			super.updateMessage(
-				userId, message.getMessageId(), message.getBody(),
-				serviceContext);
-		}
-		else {
-			super.updateStatus(
-				userId, message.getMessageId(), status, serviceContext,
-				new HashMap<>());
-		}
-
-		return message;
+		return addMessage(
+			null, userId, userName, groupId, categoryId, threadId,
+			parentMessageId, subject, body, format, inputStreamOVPs, anonymous,
+			priority, allowPingbacks, serviceContext);
 	}
 
 	@Override
@@ -101,6 +84,55 @@ public class AkismetMBMessageLocalServiceWrapper
 			serviceContext);
 	}
 
+	@Override
+	public MBMessage addMessage(
+			String externalReferenceCode, long userId, String userName,
+			long groupId, long categoryId, long threadId, long parentMessageId,
+			String subject, String body, String format,
+			List<ObjectValuePair<String, InputStream>> inputStreamOVPs,
+			boolean anonymous, double priority, boolean allowPingbacks,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		if (!_isCheckSpamEnabled(groupId, serviceContext, userId)) {
+			return super.addMessage(
+				externalReferenceCode, userId, userName, groupId, categoryId,
+				threadId, parentMessageId, subject, body, format,
+				inputStreamOVPs, anonymous, priority, allowPingbacks,
+				serviceContext);
+		}
+
+		MBMessage message = null;
+		int workflowAction = serviceContext.getWorkflowAction();
+
+		try {
+			serviceContext.setWorkflowAction(
+				WorkflowConstants.ACTION_SAVE_DRAFT);
+
+			message = super.addMessage(
+				externalReferenceCode, userId, userName, groupId, categoryId,
+				threadId, parentMessageId, subject, body, format,
+				inputStreamOVPs, anonymous, priority, allowPingbacks,
+				serviceContext);
+		}
+		finally {
+			serviceContext.setWorkflowAction(workflowAction);
+		}
+
+		int status = _checkSpam(message.getMessageId(), serviceContext);
+
+		if (status == WorkflowConstants.STATUS_DENIED) {
+			super.updateStatus(
+				userId, message.getMessageId(), status, serviceContext,
+				new HashMap<>());
+
+			return _mbMessageLocalService.getMBMessage(message.getMessageId());
+		}
+
+		return super.updateMessage(
+			userId, message.getMessageId(), message.getBody(), serviceContext);
+	}
+
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) {
@@ -113,17 +145,13 @@ public class AkismetMBMessageLocalServiceWrapper
 
 		MBMessage message = _mbMessageLocalService.getMBMessage(messageId);
 
-		if (_isCheckSpamEnabled(message, serviceContext)) {
-			AkismetEntry akismetEntry = _updateAkismetEntry(
-				message, serviceContext);
+		AkismetEntry akismetEntry = _updateAkismetEntry(
+			message, serviceContext);
 
-			String content = message.getSubject() + "\n\n" + message.getBody();
+		String content = message.getSubject() + "\n\n" + message.getBody();
 
-			if (_akismetClient.isSpam(
-					message.getUserId(), content, akismetEntry)) {
-
-				return WorkflowConstants.STATUS_DENIED;
-			}
+		if (_akismetClient.isSpam(message.getUserId(), content, akismetEntry)) {
+			return WorkflowConstants.STATUS_DENIED;
 		}
 
 		return WorkflowConstants.STATUS_APPROVED;
@@ -144,10 +172,13 @@ public class AkismetMBMessageLocalServiceWrapper
 	}
 
 	private boolean _isCheckSpamEnabled(
-		MBMessage message, ServiceContext serviceContext) {
+			long groupId, ServiceContext serviceContext, long userId)
+		throws PortalException {
+
+		Group group = _groupLocalService.getGroup(groupId);
 
 		if (!FeatureFlagManagerUtil.isEnabled(
-				message.getCompanyId(), "LPD-40706") ||
+				group.getCompanyId(), "LPD-40706") ||
 			!_akismetServiceConfiguration.messageBoardsEnabled() ||
 			!_akismetClient.hasRequiredInfo(
 				serviceContext.getRemoteAddr(), serviceContext.getHeaders())) {
@@ -160,10 +191,9 @@ public class AkismetMBMessageLocalServiceWrapper
 
 		if (checkThreshold > 0) {
 			int count = super.getGroupMessagesCount(
-				message.getGroupId(), message.getUserId(),
-				WorkflowConstants.STATUS_APPROVED);
+				groupId, userId, WorkflowConstants.STATUS_APPROVED);
 
-			if (count > checkThreshold) {
+			if (count >= checkThreshold) {
 				return false;
 			}
 		}
@@ -197,6 +227,9 @@ public class AkismetMBMessageLocalServiceWrapper
 	private AkismetEntryLocalService _akismetEntryLocalService;
 
 	private volatile AkismetServiceConfiguration _akismetServiceConfiguration;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private MBMessageLocalService _mbMessageLocalService;

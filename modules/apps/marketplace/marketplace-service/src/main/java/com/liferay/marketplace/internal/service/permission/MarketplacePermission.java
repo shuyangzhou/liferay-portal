@@ -17,15 +17,9 @@ public class MarketplacePermission {
 	public static void check(PermissionChecker permissionChecker)
 		throws PortalException {
 
-		if (!contains(permissionChecker)) {
+		if (!permissionChecker.isOmniadmin()) {
 			throw new PrincipalException();
 		}
-	}
-
-	public static boolean contains(PermissionChecker permissionChecker)
-		throws PortalException {
-
-		return permissionChecker.isOmniadmin();
 	}
 
 }

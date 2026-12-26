@@ -59,7 +59,6 @@ public class TemplateRestrictedVariablesTest {
 				serviceReference);
 
 			try {
-				String name = templateManager.getName();
 				Template template = templateManager.getTemplate(
 					new StringTemplateResource(
 						RandomTestUtil.randomString(),
@@ -70,14 +69,12 @@ public class TemplateRestrictedVariablesTest {
 						templateManager.getRestrictedVariables()) {
 
 					Assert.assertFalse(
-						restrictedVariable + " accessible in " + name,
 						template.containsKey(restrictedVariable));
 
 					template.put(
 						restrictedVariable, RandomTestUtil.randomString());
 
 					Assert.assertFalse(
-						restrictedVariable + " accessible in " + name,
 						template.containsKey(restrictedVariable));
 				}
 			}

@@ -35,10 +35,6 @@ public class LiferayClientRegistrationResponse
 		return redirectUris;
 	}
 
-	public String getResponseTypes() {
-		return responseTypes;
-	}
-
 	public String getScope() {
 		return scope;
 	}
@@ -71,10 +67,6 @@ public class LiferayClientRegistrationResponse
 		this.redirectUris = redirectUris;
 	}
 
-	public void setResponseTypes(String responseTypes) {
-		this.responseTypes = responseTypes;
-	}
-
 	public void setScope(String scope) {
 		this.scope = scope;
 	}
@@ -92,7 +84,6 @@ public class LiferayClientRegistrationResponse
 	protected String jwksUri;
 	protected String logoUri;
 	protected List<String> redirectUris;
-	protected String responseTypes;
 	protected String scope;
 	protected String softwareId;
 	protected String tosUri;

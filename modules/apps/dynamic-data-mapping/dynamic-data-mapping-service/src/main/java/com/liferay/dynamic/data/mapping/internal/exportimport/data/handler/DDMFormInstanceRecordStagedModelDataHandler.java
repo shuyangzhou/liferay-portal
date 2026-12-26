@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.internal.exportimport.data.handler;
 
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.dynamic.data.mapping.internal.exportimport.staged.model.repository.DDMFormInstanceRecordStagedModelRepositoryUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
@@ -152,6 +153,18 @@ public class DDMFormInstanceRecordStagedModelDataHandler
 				DDMFormInstanceRecordStagedModelRepositoryUtil.
 					updateStagedModel(
 						portletDataContext, importedRecord, ddmFormValues);
+
+			_assetEntryLocalService.updateEntry(
+				portletDataContext.getUserId(record.getUserUuid()),
+				portletDataContext.getScopeGroupId(),
+				DDMFormInstanceRecord.class.getName(),
+				importedRecord.getFormInstanceRecordId(),
+				portletDataContext.getAssetCategoryIds(
+					DDMFormInstanceRecord.class,
+					record.getFormInstanceRecordId()),
+				portletDataContext.getAssetTagNames(
+					DDMFormInstanceRecord.class,
+					record.getFormInstanceRecordId()));
 		}
 
 		portletDataContext.importClassedModel(record, importedRecord);
@@ -252,6 +265,9 @@ public class DDMFormInstanceRecordStagedModelDataHandler
 
 		return ddmFormValuesSerializerSerializeResponse.getContent();
 	}
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference(service = DDMFormInstanceLocalService.class)
 	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;

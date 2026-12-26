@@ -113,15 +113,7 @@ public class LinkbackProducerUtil {
 
 		Http.Options options = new Http.Options();
 
-		if (_HTTP_HEADER_VERSION_VERBOSITY_DEFAULT) {
-		}
-		else if (_HTTP_HEADER_VERSION_VERBOSITY_PARTIAL) {
-			options.addHeader(HttpHeaders.USER_AGENT, ReleaseInfo.getName());
-		}
-		else {
-			options.addHeader(
-				HttpHeaders.USER_AGENT, ReleaseInfo.getServerInfo());
-		}
+		_addUserAgentHeader(options);
 
 		options.setFollowRedirects(false);
 		options.setLocation(trackback);
@@ -191,6 +183,16 @@ public class LinkbackProducerUtil {
 		return false;
 	}
 
+	private static void _addUserAgentHeader(Http.Options options) {
+		if (_HTTP_HEADER_VERSION_VERBOSITY_PARTIAL) {
+			options.addHeader(HttpHeaders.USER_AGENT, ReleaseInfo.getName());
+		}
+		else if (!_HTTP_HEADER_VERSION_VERBOSITY_DEFAULT) {
+			options.addHeader(
+				HttpHeaders.USER_AGENT, ReleaseInfo.getServerInfo());
+		}
+	}
+
 	private static String _discoverPingbackServer(String targetUri) {
 		if (!_isAllowedURI(targetUri)) {
 			return null;
@@ -201,16 +203,7 @@ public class LinkbackProducerUtil {
 		try {
 			Http.Options options = new Http.Options();
 
-			if (_HTTP_HEADER_VERSION_VERBOSITY_DEFAULT) {
-			}
-			else if (_HTTP_HEADER_VERSION_VERBOSITY_PARTIAL) {
-				options.addHeader(
-					HttpHeaders.USER_AGENT, ReleaseInfo.getName());
-			}
-			else {
-				options.addHeader(
-					HttpHeaders.USER_AGENT, ReleaseInfo.getServerInfo());
-			}
+			_addUserAgentHeader(options);
 
 			options.setFollowRedirects(false);
 			options.setHead(true);

@@ -7,6 +7,7 @@ package com.liferay.fragment.internal.renderer;
 
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.fragment.constants.FragmentConfigurationFieldDataType;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
@@ -45,14 +46,12 @@ public abstract class BaseContentFragmentRenderer implements FragmentRenderer {
 			fragmentRendererContext.getFragmentEntryLink();
 
 		JSONObject jsonObject =
-			(JSONObject)fragmentEntryConfigurationParser.getFieldValue(
-				getConfigurationJSONObject(fragmentRendererContext),
-				fragmentEntryLink.getEditableValuesJSONObject(),
-				fragmentRendererContext.getLocale(), "itemSelector");
+			(JSONObject)
+				fragmentEntryConfigurationParser.getConfigurationFieldValue(
+					fragmentEntryLink.getEditableValuesJSONObject(),
+					"itemSelector", FragmentConfigurationFieldDataType.OBJECT);
 
-		if ((jsonObject != null) && jsonObject.has("className") &&
-			jsonObject.has("classPK")) {
-
+		if ((jsonObject != null) && jsonObject.has("className")) {
 			return new Tuple(
 				jsonObject.getString("className"),
 				jsonObject.getLong("classPK"));

@@ -11,10 +11,8 @@ import com.liferay.portal.kernel.plugin.Version;
 
 import java.io.Serializable;
 
-import java.util.Map;
 import java.util.Objects;
 import java.util.StringTokenizer;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Jorge Ferrer
@@ -22,15 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ModuleId implements Serializable {
 
 	public static ModuleId getInstance(String moduleId) {
-		ModuleId moduleIdObj = _moduleIds.get(moduleId);
-
-		if (moduleIdObj == null) {
-			moduleIdObj = new ModuleId(moduleId);
-
-			_moduleIds.put(moduleId, moduleIdObj);
-		}
-
-		return moduleIdObj;
+		return new ModuleId(moduleId);
 	}
 
 	public static String toString(
@@ -134,9 +124,6 @@ public class ModuleId implements Serializable {
 		_pluginVersion = pluginVersion;
 		_type = type;
 	}
-
-	private static final Map<String, ModuleId> _moduleIds =
-		new ConcurrentHashMap<>();
 
 	private final String _artifactId;
 	private final String _groupId;

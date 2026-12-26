@@ -134,7 +134,18 @@ public class BackgroundImageDocumentFragmentEntryProcessor
 						valueJSONObject.getString("url", value), fileEntryId);
 				}
 
-				StringBundler sb = new StringBundler(6);
+				StringBundler sb = new StringBundler(9);
+				String style = element.attr("style");
+
+				if (Validator.isNotNull(style)) {
+					sb.append(style);
+
+					if (!style.endsWith(StringPool.SEMICOLON)) {
+						sb.append(StringPool.SEMICOLON);
+					}
+
+					sb.append(StringPool.SPACE);
+				}
 
 				sb.append("background-image: url(");
 				sb.append(value);

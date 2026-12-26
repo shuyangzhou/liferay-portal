@@ -304,6 +304,47 @@ public abstract class BaseLayoutStructureItemImporter {
 		}
 	}
 
+	protected void putBackgroundImage(
+		JSONObject jsonObject,
+		LayoutStructureItemImporterContext layoutStructureItemImporterContext,
+		Map<String, Object> styles) {
+
+		Map<String, Object> backgroundImageMap =
+			(Map<String, Object>)styles.get("backgroundFragmentImage");
+
+		if (MapUtil.isEmpty(backgroundImageMap)) {
+			backgroundImageMap = (Map<String, Object>)styles.get(
+				"backgroundImage");
+		}
+
+		if (MapUtil.isEmpty(backgroundImageMap)) {
+			return;
+		}
+
+		JSONObject backgroundImageJSONObject =
+			JSONFactoryUtil.createJSONObject();
+
+		Map<String, Object> titleMap =
+			(Map<String, Object>)backgroundImageMap.get("title");
+
+		if (titleMap != null) {
+			backgroundImageJSONObject.put("title", getLocalizedValue(titleMap));
+		}
+
+		Map<String, Object> urlMap =
+			(Map<String, Object>)backgroundImageMap.get("url");
+
+		if (urlMap != null) {
+			backgroundImageJSONObject.put("url", getLocalizedValue(urlMap));
+
+			processMapping(
+				backgroundImageJSONObject, layoutStructureItemImporterContext,
+				(Map<String, Object>)urlMap.get("mapping"));
+		}
+
+		jsonObject.put("backgroundImage", backgroundImageJSONObject);
+	}
+
 	protected JSONObject toFragmentViewportStylesJSONObject(
 		Map<String, Object> fragmentViewport) {
 
@@ -402,39 +443,8 @@ public abstract class BaseLayoutStructureItemImporter {
 
 		jsonObject.put("backgroundColor", styles.get("backgroundColor"));
 
-		Map<String, Object> childStyleMap = (Map<String, Object>)styles.get(
-			"backgroundFragmentImage");
-
-		if (MapUtil.isEmpty(childStyleMap)) {
-			childStyleMap = (Map<String, Object>)styles.get("backgroundImage");
-		}
-
-		if (MapUtil.isNotEmpty(childStyleMap)) {
-			JSONObject backgroundImageJSONObject =
-				JSONFactoryUtil.createJSONObject();
-
-			Map<String, Object> titleMap =
-				(Map<String, Object>)childStyleMap.get("title");
-
-			if (titleMap != null) {
-				backgroundImageJSONObject.put(
-					"title", getLocalizedValue(titleMap));
-			}
-
-			Map<String, Object> urlMap = (Map<String, Object>)childStyleMap.get(
-				"url");
-
-			if (urlMap != null) {
-				backgroundImageJSONObject.put("url", getLocalizedValue(urlMap));
-
-				processMapping(
-					backgroundImageJSONObject,
-					layoutStructureItemImporterContext,
-					(Map<String, Object>)urlMap.get("mapping"));
-			}
-
-			jsonObject.put("backgroundImage", backgroundImageJSONObject);
-		}
+		putBackgroundImage(
+			jsonObject, layoutStructureItemImporterContext, styles);
 
 		Object borderColor = styles.get("borderColor");
 

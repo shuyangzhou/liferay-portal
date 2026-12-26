@@ -9,14 +9,6 @@ import com.liferay.layout.utility.page.kernel.LayoutUtilityPageEntryViewRenderer
 import com.liferay.layout.utility.page.kernel.constants.LayoutUtilityPageEntryConstants;
 import com.liferay.portal.kernel.language.Language;
 
-import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
-
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -42,24 +34,7 @@ public class LoginLayoutUtilityPageEntryViewRenderer
 		return LayoutUtilityPageEntryConstants.TYPE_LOGIN;
 	}
 
-	@Override
-	public void renderHTML(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws IOException, ServletException {
-
-		RequestDispatcher requestDispatcher =
-			_servletContext.getRequestDispatcher("/login.jsp");
-
-		requestDispatcher.include(httpServletRequest, httpServletResponse);
-	}
-
 	@Reference
 	private Language _language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.layout.utility.page.login)"
-	)
-	private ServletContext _servletContext;
 
 }

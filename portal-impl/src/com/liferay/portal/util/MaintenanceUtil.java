@@ -48,10 +48,6 @@ public class MaintenanceUtil {
 		_maintaining = false;
 	}
 
-	public static String getClassName() {
-		return _className;
-	}
-
 	public static String getSessionId() {
 		return _sessionId;
 	}
@@ -66,11 +62,10 @@ public class MaintenanceUtil {
 
 	public static void maintain(String sessionId, String className) {
 		_sessionId = sessionId;
-		_className = className;
 		_maintaining = true;
 		_status = StringPool.BLANK;
 
-		appendStatus("Executing " + _className);
+		appendStatus("Executing " + className);
 
 		Collection<HttpSession> httpSessions = PortalSessionContext.values();
 
@@ -96,7 +91,6 @@ public class MaintenanceUtil {
 	private static final Log _log = LogFactoryUtil.getLog(
 		MaintenanceUtil.class);
 
-	private static volatile String _className;
 	private static volatile boolean _maintaining;
 	private static volatile String _sessionId;
 	private static volatile String _status = StringPool.BLANK;

@@ -11,8 +11,6 @@
 JournalArticle article = journalDisplayContext.getArticle();
 
 JournalEditArticleDisplayContext journalEditArticleDisplayContext = (JournalEditArticleDisplayContext)request.getAttribute(JournalEditArticleDisplayContext.class.getName());
-
-journalEditArticleDisplayContext.setViewAttributes();
 %>
 
 <c:if test='<%= MultiSessionMessages.contains(renderRequest, "articleSavedAsDraft") %>'>

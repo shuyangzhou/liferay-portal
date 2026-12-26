@@ -17,7 +17,6 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.petra.sql.dsl.expression.Predicate;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.search.Sort;
@@ -65,40 +64,6 @@ public class AccountEntryValidatorRegistryImplTest {
 		ReflectionTestUtil.setFieldValue(
 			_accountEntryValidatorRegistryImpl, "_serviceTrackerMap",
 			_serviceTrackerMap);
-	}
-
-	@Test
-	public void testGetAccountEntryValidator() {
-		AccountEntryValidator accountEntryValidator = Mockito.mock(
-			AccountEntryValidator.class);
-
-		ServiceWrapper<AccountEntryValidator> serviceWrapper =
-			_getServiceWrapper(accountEntryValidator);
-
-		Mockito.when(
-			_serviceTrackerMap.getService("key")
-		).thenReturn(
-			serviceWrapper
-		);
-
-		Assert.assertNull(
-			_accountEntryValidatorRegistryImpl.getAccountEntryValidator(
-				StringPool.BLANK));
-
-		Mockito.verifyNoInteractions(_serviceTrackerMap);
-
-		Assert.assertSame(
-			accountEntryValidator,
-			_accountEntryValidatorRegistryImpl.getAccountEntryValidator("key"));
-
-		Mockito.when(
-			_serviceTrackerMap.getService("key")
-		).thenReturn(
-			null
-		);
-
-		Assert.assertNull(
-			_accountEntryValidatorRegistryImpl.getAccountEntryValidator("key"));
 	}
 
 	@Test

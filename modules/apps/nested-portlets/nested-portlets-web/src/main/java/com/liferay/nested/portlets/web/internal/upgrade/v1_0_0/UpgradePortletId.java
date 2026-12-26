@@ -5,10 +5,10 @@
 
 package com.liferay.nested.portlets.web.internal.upgrade.v1_0_0;
 
-import com.liferay.nested.portlets.web.internal.constants.NestedPortletsPortletKeys;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.upgrade.BasePortletIdUpgradeProcess;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.sql.PreparedStatement;
@@ -29,9 +29,7 @@ public class UpgradePortletId extends BasePortletIdUpgradeProcess {
 
 	@Override
 	protected String[][] getRenamePortletIdsArray() {
-		return new String[][] {
-			{"118", NestedPortletsPortletKeys.NESTED_PORTLETS}
-		};
+		return new String[][] {{"118", PortletKeys.NESTED_PORTLETS}};
 	}
 
 	private void _updateNestedPortletLayoutRevisionTypeSettings()
@@ -49,8 +47,7 @@ public class UpgradePortletId extends BasePortletIdUpgradeProcess {
 
 				String oldPortletId = "_118_INSTANCE_";
 				String newPortletId =
-					"_" + NestedPortletsPortletKeys.NESTED_PORTLETS +
-						"_INSTANCE_";
+					"_" + PortletKeys.NESTED_PORTLETS + "_INSTANCE_";
 
 				String newTypeSettings = StringUtil.replace(
 					typeSettings, oldPortletId, newPortletId);
@@ -78,8 +75,7 @@ public class UpgradePortletId extends BasePortletIdUpgradeProcess {
 
 				String oldPortletId = "_118_INSTANCE_";
 				String newPortletId =
-					"_" + NestedPortletsPortletKeys.NESTED_PORTLETS +
-						"_INSTANCE_";
+					"_" + PortletKeys.NESTED_PORTLETS + "_INSTANCE_";
 
 				String newTypeSettings = StringUtil.replace(
 					typeSettings, oldPortletId, newPortletId);

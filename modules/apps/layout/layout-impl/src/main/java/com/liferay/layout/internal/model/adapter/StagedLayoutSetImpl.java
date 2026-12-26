@@ -168,10 +168,6 @@ public class StagedLayoutSetImpl
 			"last-publish-date", String.valueOf(_lastPublishDate.getTime()));
 	}
 
-	public void setLayoutSet(LayoutSet layoutSet) {
-		_layoutSet = layoutSet;
-	}
-
 	public void setLayoutSetPrototypeName(String layoutSetPrototypeName) {
 		_layoutSetPrototypeName = layoutSetPrototypeName;
 	}
@@ -207,7 +203,7 @@ public class StagedLayoutSetImpl
 		StagedLayoutSetImpl.class);
 
 	private Date _lastPublishDate;
-	private LayoutSet _layoutSet;
+	private final LayoutSet _layoutSet;
 	private String _layoutSetPrototypeName;
 	private long _userId;
 	private String _userName;

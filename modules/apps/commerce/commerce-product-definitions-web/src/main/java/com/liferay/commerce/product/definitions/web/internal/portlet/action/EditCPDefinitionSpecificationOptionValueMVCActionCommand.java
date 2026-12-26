@@ -9,15 +9,12 @@ import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.CPDefinitionSpecificationOptionValueKeyException;
 import com.liferay.commerce.product.exception.NoSuchCPDefinitionSpecificationOptionValueException;
 import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValue;
-import com.liferay.commerce.product.model.CPSpecificationOption;
 import com.liferay.commerce.product.model.CPSpecificationOptionListTypeDefinitionRel;
 import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueService;
 import com.liferay.commerce.product.service.CPSpecificationOptionListTypeDefinitionRelLocalService;
-import com.liferay.commerce.product.service.CPSpecificationOptionService;
 import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -29,7 +26,6 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -64,13 +60,8 @@ public class EditCPDefinitionSpecificationOptionValueMVCActionCommand
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
 		try {
-			if (cmd.equals(Constants.ADD) ||
-				cmd.equals(Constants.ADD_MULTIPLE)) {
-
-				_addCPDefinitionSpecificationOptionValues(actionRequest);
-			}
-			else if (cmd.equals(Constants.DELETE)) {
-				_deleteCPDefinitionSpecificationOptionValues(actionRequest);
+			if (cmd.equals(Constants.DELETE)) {
+				_deleteCPDefinitionSpecificationOptionValue(actionRequest);
 			}
 			else if (cmd.equals(Constants.UPDATE)) {
 				_updateCPDefinitionSpecificationOptionValue(actionRequest);
@@ -104,75 +95,14 @@ public class EditCPDefinitionSpecificationOptionValueMVCActionCommand
 		}
 	}
 
-	private void _addCPDefinitionSpecificationOptionValues(
+	private void _deleteCPDefinitionSpecificationOptionValue(
 			ActionRequest actionRequest)
 		throws Exception {
 
-		long[] addCPSpecificationOptionIds = null;
-
-		long cpDefinitionId = ParamUtil.getLong(
-			actionRequest, "cpDefinitionId");
-
-		long cpSpecificationOptionId = ParamUtil.getLong(
-			actionRequest, "cpSpecificationOptionId");
-
-		if (cpSpecificationOptionId > 0) {
-			addCPSpecificationOptionIds = new long[] {cpSpecificationOptionId};
-		}
-		else {
-			addCPSpecificationOptionIds = StringUtil.split(
-				ParamUtil.getString(actionRequest, "cpSpecificationOptionIds"),
-				0L);
-		}
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			CPDefinitionSpecificationOptionValue.class.getName(),
-			actionRequest);
-
-		for (int i = 0; i < addCPSpecificationOptionIds.length; i++) {
-			cpSpecificationOptionId = addCPSpecificationOptionIds[i];
-
-			CPSpecificationOption cpSpecificationOption =
-				_cpSpecificationOptionService.getCPSpecificationOption(
-					cpSpecificationOptionId);
-
-			_cpDefinitionSpecificationOptionValueService.
-				addCPDefinitionSpecificationOptionValue(
-					StringPool.BLANK, cpDefinitionId, cpSpecificationOptionId,
-					cpSpecificationOption.getCPOptionCategoryId(), i, null,
-					cpSpecificationOption.isVisible(), serviceContext);
-		}
-	}
-
-	private void _deleteCPDefinitionSpecificationOptionValues(
-			ActionRequest actionRequest)
-		throws Exception {
-
-		long[] deleteCPDefinitionSpecificationOptionValueIds = null;
-
-		long cpDefinitionSpecificationOptionValueId = ParamUtil.getLong(
-			actionRequest, "cpDefinitionSpecificationOptionValueId");
-
-		if (cpDefinitionSpecificationOptionValueId > 0) {
-			deleteCPDefinitionSpecificationOptionValueIds = new long[] {
-				cpDefinitionSpecificationOptionValueId
-			};
-		}
-		else {
-			deleteCPDefinitionSpecificationOptionValueIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest,
-					"deleteCPDefinitionSpecificationOptionValueIds"),
-				0L);
-		}
-
-		for (long deleteCPDefinitionSpecificationOptionValueId :
-				deleteCPDefinitionSpecificationOptionValueIds) {
-
-			_cpDefinitionSpecificationOptionValueService.
-				deleteCPDefinitionSpecificationOptionValue(
-					deleteCPDefinitionSpecificationOptionValueId);
-		}
+		_cpDefinitionSpecificationOptionValueService.
+			deleteCPDefinitionSpecificationOptionValue(
+				ParamUtil.getLong(
+					actionRequest, "cpDefinitionSpecificationOptionValueId"));
 	}
 
 	private List<ListTypeEntry> _getListTypeEntries(
@@ -195,14 +125,9 @@ public class EditCPDefinitionSpecificationOptionValueMVCActionCommand
 
 	private Map<Locale, String> _getValueMap(
 			ActionRequest actionRequest,
-			long cpDefinitionSpecificationOptionValueId)
+			CPDefinitionSpecificationOptionValue
+				cpDefinitionSpecificationOptionValue)
 		throws Exception {
-
-		CPDefinitionSpecificationOptionValue
-			cpDefinitionSpecificationOptionValue =
-				_cpDefinitionSpecificationOptionValueService.
-					getCPDefinitionSpecificationOptionValue(
-						cpDefinitionSpecificationOptionValueId);
 
 		List<ListTypeEntry> listTypeEntries = _getListTypeEntries(
 			cpDefinitionSpecificationOptionValue.getCPSpecificationOptionId());
@@ -231,23 +156,23 @@ public class EditCPDefinitionSpecificationOptionValueMVCActionCommand
 		long cpDefinitionSpecificationOptionValueId = ParamUtil.getLong(
 			actionRequest, "cpDefinitionSpecificationOptionValueId");
 
-		long cpOptionCategoryId = ParamUtil.getLong(
-			actionRequest, "CPOptionCategoryId");
-		String key = ParamUtil.getString(actionRequest, "key");
-		double priority = ParamUtil.getDouble(actionRequest, "priority");
-		Map<Locale, String> valueMap = _getValueMap(
-			actionRequest, cpDefinitionSpecificationOptionValueId);
-		boolean visible = ParamUtil.getBoolean(actionRequest, "visible");
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			CPDefinitionSpecificationOptionValue.class.getName(),
-			actionRequest);
-
 		CPDefinitionSpecificationOptionValue
 			cpDefinitionSpecificationOptionValue =
 				_cpDefinitionSpecificationOptionValueService.
 					getCPDefinitionSpecificationOptionValue(
 						cpDefinitionSpecificationOptionValueId);
+
+		long cpOptionCategoryId = ParamUtil.getLong(
+			actionRequest, "CPOptionCategoryId");
+		String key = ParamUtil.getString(actionRequest, "key");
+		double priority = ParamUtil.getDouble(actionRequest, "priority");
+		Map<Locale, String> valueMap = _getValueMap(
+			actionRequest, cpDefinitionSpecificationOptionValue);
+		boolean visible = ParamUtil.getBoolean(actionRequest, "visible");
+
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			CPDefinitionSpecificationOptionValue.class.getName(),
+			actionRequest);
 
 		return _cpDefinitionSpecificationOptionValueService.
 			updateCPDefinitionSpecificationOptionValue(
@@ -263,9 +188,6 @@ public class EditCPDefinitionSpecificationOptionValueMVCActionCommand
 	@Reference
 	private CPSpecificationOptionListTypeDefinitionRelLocalService
 		_cpSpecificationOptionListTypeDefinitionRelLocalService;
-
-	@Reference
-	private CPSpecificationOptionService _cpSpecificationOptionService;
 
 	@Reference
 	private ListTypeEntryLocalService _listTypeEntryLocalService;

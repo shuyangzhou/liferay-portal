@@ -75,10 +75,6 @@ public class JournalArticleItemSelectorView
 		return _portletIds;
 	}
 
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
 	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
@@ -96,17 +92,15 @@ public class JournalArticleItemSelectorView
 			PortletURL portletURL, String itemSelectedEventName, boolean search)
 		throws IOException, ServletException {
 
-		ServletContext servletContext = getServletContext();
-
 		RequestDispatcher requestDispatcher =
-			servletContext.getRequestDispatcher(
+			_servletContext.getRequestDispatcher(
 				"/item/selector/select_articles.jsp");
 
 		JournalArticleItemSelectorViewDisplayContext
 			journalItemSelectorViewDisplayContext =
 				new JournalArticleItemSelectorViewDisplayContext(
 					(HttpServletRequest)servletRequest,
-					infoItemItemSelectorCriterion, itemSelectedEventName, this,
+					infoItemItemSelectorCriterion, itemSelectedEventName,
 					_journalWebConfiguration, _portal, portletURL,
 					_resourcePermissionLocalService, _roleLocalService, search,
 					_stagingGroupHelper);

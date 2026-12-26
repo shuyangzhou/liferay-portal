@@ -395,9 +395,12 @@ public class FragmentCollectionManager {
 			List<FragmentComposition> fragmentCompositions =
 				fragmentCollectionContributor.getFragmentCompositions(
 					themeDisplay.getLocale());
-			List<FragmentEntry> fragmentEntries =
+			List<FragmentEntry> fragmentEntries = ListUtil.filter(
 				fragmentCollectionContributor.getFragmentEntries(
-					themeDisplay.getLocale());
+					themeDisplay.getLocale()),
+				fragmentEntry -> Objects.nonNull(
+					_fragmentCollectionContributorRegistry.getFragmentEntry(
+						fragmentEntry.getFragmentEntryKey())));
 
 			if (ListUtil.isEmpty(fragmentCompositions) &&
 				ListUtil.isEmpty(fragmentEntries)) {

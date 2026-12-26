@@ -108,33 +108,28 @@ public class StyleBookDisplayContext {
 					themeDisplay.getScopeGroupId(), _getKeywords()));
 		}
 		else {
-			List<StyleBookEntry> styleBookEntries = new ArrayList<>();
-
-			int styleBookEntriesCount =
-				StyleBookEntryLocalServiceUtil.getStyleBookEntriesCount(
-					themeDisplay.getScopeGroupId());
-
-			int start = styleBookEntriesSearchContainer.getStart();
-			int end = styleBookEntriesSearchContainer.getEnd();
-
-			if (start == 0) {
-				end -= 1;
-
-				styleBookEntries.addAll(
-					_getStyleFromThemeStyleBookEntries(
-						themeDisplay.getScopeGroupId()));
-			}
-			else {
-				start -= 1;
-			}
-
-			styleBookEntries.addAll(
-				StyleBookEntryLocalServiceUtil.getStyleBookEntries(
-					themeDisplay.getScopeGroupId(), start, end,
-					styleBookEntriesSearchContainer.getOrderByComparator()));
-
 			styleBookEntriesSearchContainer.setResultsAndTotal(
-				() -> styleBookEntries, styleBookEntriesCount);
+				() -> {
+					List<StyleBookEntry> styleBookEntries = new ArrayList<>();
+
+					if (styleBookEntriesSearchContainer.getStart() == 0) {
+						styleBookEntries.addAll(
+							_getStyleFromThemeStyleBookEntries(
+								themeDisplay.getScopeGroupId()));
+					}
+
+					styleBookEntries.addAll(
+						StyleBookEntryLocalServiceUtil.getStyleBookEntries(
+							themeDisplay.getScopeGroupId(),
+							styleBookEntriesSearchContainer.getStart(),
+							styleBookEntriesSearchContainer.getEnd(),
+							styleBookEntriesSearchContainer.
+								getOrderByComparator()));
+
+					return styleBookEntries;
+				},
+				StyleBookEntryLocalServiceUtil.getStyleBookEntriesCount(
+					themeDisplay.getScopeGroupId()));
 		}
 
 		if (StyleBookPermission.contains(

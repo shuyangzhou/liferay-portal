@@ -35,7 +35,6 @@ public class ConfigurationImpl implements Configuration {
 		printSources();
 	}
 
-	@Override
 	public void clearCache() {
 		_configurationArrayCache.clear();
 		_configurationCache.clear();

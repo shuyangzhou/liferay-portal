@@ -35,7 +35,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -70,7 +70,7 @@ public class TemplateProcessor implements ColumnProcessor {
 		_portletAjaxRender = GetterUtil.getBoolean(
 			httpServletRequest.getAttribute(WebKeys.PORTLET_AJAX_RENDER));
 
-		_portletRenderers = new TreeMap<>(_renderWeightComparator);
+		_portletRenderers = new TreeMap<>(Collections.reverseOrder());
 	}
 
 	public Map<Integer, List<PortletRenderer>> getPortletRenderers() {
@@ -357,22 +357,10 @@ public class TemplateProcessor implements ColumnProcessor {
 		return sb;
 	}
 
-	private static final RenderWeightComparator _renderWeightComparator =
-		new RenderWeightComparator();
-
 	private final HttpServletRequest _httpServletRequest;
 	private final HttpServletResponse _httpServletResponse;
 	private final Portlet _portlet;
 	private final boolean _portletAjaxRender;
 	private final Map<Integer, List<PortletRenderer>> _portletRenderers;
-
-	private static class RenderWeightComparator implements Comparator<Integer> {
-
-		@Override
-		public int compare(Integer renderWeight1, Integer renderWeight2) {
-			return renderWeight2.intValue() - renderWeight1.intValue();
-		}
-
-	}
 
 }

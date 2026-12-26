@@ -171,8 +171,8 @@ public class CommerceProductPriceCalculationV2Impl
 		}
 
 		BigDecimal[] updatedPrices = getUpdatedPrices(
-			unitPriceCommerceMoney, promoPriceCommerceMoney, finalPrice,
-			commerceContext,
+			cpInstanceId, unitPriceCommerceMoney, promoPriceCommerceMoney,
+			finalPrice, commerceContext,
 			commerceProductPriceRequest.getCommerceOptionValues());
 
 		finalPrice = updatedPrices[2];

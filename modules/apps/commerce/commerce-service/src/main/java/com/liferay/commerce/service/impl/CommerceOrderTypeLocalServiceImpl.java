@@ -144,7 +144,9 @@ public class CommerceOrderTypeLocalServiceImpl
 		_resourceLocalService.addModelResources(
 			commerceOrderType, serviceContext);
 
-		if (_emptyModelManager.isEmptyModel()) {
+		if (_emptyModelManager.isEmptyModel() ||
+			commerceOrderType.isExpired()) {
+
 			return commerceOrderType;
 		}
 
@@ -329,6 +331,10 @@ public class CommerceOrderTypeLocalServiceImpl
 		commerceOrderType = commerceOrderTypePersistence.update(
 			commerceOrderType);
 
+		if (commerceOrderType.isExpired()) {
+			return commerceOrderType;
+		}
+
 		return _startWorkflowInstance(
 			user.getUserId(), commerceOrderType, serviceContext);
 	}
@@ -403,9 +409,11 @@ public class CommerceOrderTypeLocalServiceImpl
 	private void _checkCommerceOrderTypesByDisplayDate()
 		throws PortalException {
 
+		Date date = new Date();
+
 		List<CommerceOrderType> commerceOrderTypes =
 			commerceOrderTypePersistence.findByLtD_S(
-				new Date(), WorkflowConstants.STATUS_SCHEDULED);
+				date, WorkflowConstants.STATUS_SCHEDULED);
 
 		for (CommerceOrderType commerceOrderType : commerceOrderTypes) {
 			long userId = _portal.getValidUserId(
@@ -416,10 +424,14 @@ public class CommerceOrderTypeLocalServiceImpl
 
 			serviceContext.setCommand(Constants.UPDATE);
 
+			Date expirationDate = commerceOrderType.getExpirationDate();
+
 			commerceOrderTypeLocalService.updateStatus(
 				userId, commerceOrderType.getCommerceOrderTypeId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				new HashMap<String, Serializable>());
+				((expirationDate != null) && expirationDate.before(date)) ?
+					WorkflowConstants.STATUS_EXPIRED :
+						WorkflowConstants.STATUS_APPROVED,
+				serviceContext, new HashMap<String, Serializable>());
 		}
 	}
 
@@ -472,6 +484,9 @@ public class CommerceOrderTypeLocalServiceImpl
 						companyId
 					).and(
 						CommerceOrderTypeTable.INSTANCE.active.eq(active)
+					).and(
+						CommerceOrderTypeTable.INSTANCE.status.eq(
+							WorkflowConstants.STATUS_APPROVED)
 					);
 
 				PermissionChecker permissionChecker =

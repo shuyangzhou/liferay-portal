@@ -12,8 +12,8 @@ import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.layout.importer.PortletPermissionsImporter;
+import com.liferay.layout.importer.PortletPreferencesPortletConfigurationImporter;
 import com.liferay.layout.internal.importer.LayoutStructureItemImporterContext;
-import com.liferay.layout.internal.importer.helper.PortletConfigurationImporterHelper;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
@@ -47,17 +47,18 @@ public class WidgetLayoutStructureItemImporter
 	public WidgetLayoutStructureItemImporter(
 		FragmentEntryLinkLocalService fragmentEntryLinkLocalService,
 		FragmentEntryProcessorRegistry fragmentEntryProcessorRegistry,
-		PortletConfigurationImporterHelper portletConfigurationImporterHelper,
 		PortletLocalService portletLocalService,
 		PortletPermissionsImporter portletPermissionsImporter,
+		PortletPreferencesPortletConfigurationImporter
+			portletPreferencesPortletConfigurationImporter,
 		PortletRegistry portletRegistry) {
 
 		_fragmentEntryLinkLocalService = fragmentEntryLinkLocalService;
 		_fragmentEntryProcessorRegistry = fragmentEntryProcessorRegistry;
-		_portletConfigurationImporterHelper =
-			portletConfigurationImporterHelper;
 		_portletLocalService = portletLocalService;
 		_portletPermissionsImporter = portletPermissionsImporter;
+		_portletPreferencesPortletConfigurationImporter =
+			portletPreferencesPortletConfigurationImporter;
 		_portletRegistry = portletRegistry;
 	}
 
@@ -212,10 +213,11 @@ public class WidgetLayoutStructureItemImporter
 		Map<String, Object> widgetConfigDefinitionMap =
 			(Map<String, Object>)widgetInstance.get("widgetConfig");
 
-		_portletConfigurationImporterHelper.importPortletConfiguration(
-			layout.getPlid(),
-			PortletIdCodec.encode(widgetName, widgetInstanceId),
-			widgetConfigDefinitionMap);
+		_portletPreferencesPortletConfigurationImporter.
+			importPortletConfiguration(
+				layout.getPlid(),
+				PortletIdCodec.encode(widgetName, widgetInstanceId),
+				widgetConfigDefinitionMap);
 
 		List<Map<String, Object>> widgetPermissionsMaps =
 			(List<Map<String, Object>>)widgetInstance.get("widgetPermissions");
@@ -270,10 +272,10 @@ public class WidgetLayoutStructureItemImporter
 	private final FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 	private final FragmentEntryProcessorRegistry
 		_fragmentEntryProcessorRegistry;
-	private final PortletConfigurationImporterHelper
-		_portletConfigurationImporterHelper;
 	private final PortletLocalService _portletLocalService;
 	private final PortletPermissionsImporter _portletPermissionsImporter;
+	private final PortletPreferencesPortletConfigurationImporter
+		_portletPreferencesPortletConfigurationImporter;
 	private final PortletRegistry _portletRegistry;
 
 }

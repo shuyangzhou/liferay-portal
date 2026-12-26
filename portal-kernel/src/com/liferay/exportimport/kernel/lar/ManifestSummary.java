@@ -141,28 +141,6 @@ public class ManifestSummary implements Serializable {
 		return manifestSummary;
 	}
 
-	public long getAllModelDeletionCounts() {
-		long modelDeletionCount = -1;
-
-		for (String manifestSummaryKey : _manifestSummaryKeys) {
-			long manifestSummaryKeyModelDeletionCount = getModelDeletionCount(
-				manifestSummaryKey);
-
-			if (manifestSummaryKeyModelDeletionCount == -1) {
-				continue;
-			}
-
-			if (modelDeletionCount == -1) {
-				modelDeletionCount = manifestSummaryKeyModelDeletionCount;
-			}
-			else {
-				modelDeletionCount += manifestSummaryKeyModelDeletionCount;
-			}
-		}
-
-		return modelDeletionCount;
-	}
-
 	public String[] getConfigurationPortletOptions(String rootPortletId) {
 		return _configurationPortletOptions.get(rootPortletId);
 	}
@@ -206,10 +184,6 @@ public class ManifestSummary implements Serializable {
 
 	public Map<String, LongWrapper> getModelAdditionCounters() {
 		return _modelAdditionCounters;
-	}
-
-	public long getModelDeletionCount(StagedModel stagedModel) {
-		return getModelDeletionCount(stagedModel.getStagedModelType());
 	}
 
 	public long getModelDeletionCount(StagedModelType stagedModelType) {

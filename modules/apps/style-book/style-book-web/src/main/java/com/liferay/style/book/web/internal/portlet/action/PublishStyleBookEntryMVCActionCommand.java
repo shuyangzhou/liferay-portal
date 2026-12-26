@@ -6,15 +6,17 @@
 package com.liferay.style.book.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.style.book.constants.StyleBookPortletKeys;
 import com.liferay.style.book.exception.NoSuchEntryException;
 import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.service.StyleBookEntryLocalService;
 import com.liferay.style.book.service.StyleBookEntryService;
-import com.liferay.style.book.web.internal.handler.StyleBookEntryExceptionRequestHandlerUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -65,14 +67,18 @@ public class PublishStyleBookEntryMVCActionCommand
 			_styleBookEntryService.publishDraft(draftStyleBookEntryId);
 		}
 		catch (PortalException portalException) {
-			hideDefaultErrorMessage(actionRequest);
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
 
-			StyleBookEntryExceptionRequestHandlerUtil.handlePortalException(
-				actionRequest, actionResponse, portalException);
+			SessionErrors.add(actionRequest, PortalException.class);
 		}
 
 		sendRedirect(actionRequest, actionResponse);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		PublishStyleBookEntryMVCActionCommand.class);
 
 	@Reference
 	private StyleBookEntryLocalService _styleBookEntryLocalService;

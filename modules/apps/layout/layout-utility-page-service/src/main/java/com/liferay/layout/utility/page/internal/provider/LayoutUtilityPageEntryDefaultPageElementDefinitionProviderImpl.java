@@ -14,10 +14,8 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -46,9 +44,7 @@ public class LayoutUtilityPageEntryDefaultPageElementDefinitionProviderImpl
 		JSONObject layoutUtilityPageEntryTitleI18nJSONObject =
 			_jsonFactory.createJSONObject();
 
-		Set<Locale> locales = new HashSet<>(_language.getAvailableLocales());
-
-		for (Locale locale : locales) {
+		for (Locale locale : _language.getAvailableLocales()) {
 			errorCodeI18nJSONObject.put(
 				LocaleUtil.toLanguageId(locale),
 				_language.format(

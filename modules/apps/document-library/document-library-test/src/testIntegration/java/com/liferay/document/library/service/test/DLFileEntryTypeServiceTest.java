@@ -6,12 +6,16 @@
 package com.liferay.document.library.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.document.library.kernel.exception.NoSuchMetadataSetException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
@@ -31,6 +35,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.SearchContext;
@@ -53,6 +58,7 @@ import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -197,6 +203,42 @@ public class DLFileEntryTypeServiceTest {
 		Assert.assertEquals(ddmStructures.toString(), 1, ddmStructures.size());
 
 		_dlFileEntryTypeLocalService.deleteFileEntryType(dlFileEntryType);
+	}
+
+	@Test
+	public void testCascadeFileEntryTypes() throws Exception {
+		DLFileEntryType dlFileEntryType1 = _addFileEntryType(null);
+		Folder folder = _addFolder(DLFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_updateFolder(folder, dlFileEntryType1);
+
+		Folder restrictedSubfolder = _addFolder(folder.getFolderId());
+
+		_updateFolder(restrictedSubfolder, dlFileEntryType1);
+
+		Folder inheritingSubfolder = _addFolder(folder.getFolderId());
+
+		FileEntry fileEntry1 = _addFileEntry(inheritingSubfolder.getFolderId());
+
+		assertFileEntryType(fileEntry1, dlFileEntryType1);
+
+		FileEntry fileEntry2 = _addFileEntry(restrictedSubfolder.getFolderId());
+
+		assertFileEntryType(fileEntry2, dlFileEntryType1);
+
+		DLFileEntryType dlFileEntryType2 = _addFileEntryType(null);
+
+		_updateFolder(folder, dlFileEntryType2);
+
+		assertFileEntryType(
+			_dlAppService.getFileEntry(fileEntry1.getFileEntryId()),
+			dlFileEntryType2);
+
+		assertFileEntryType(
+			_dlAppService.getFileEntry(fileEntry2.getFileEntryId()),
+			dlFileEntryType1);
+
+		_testCascadeFileEntryTypesWithDrafts();
 	}
 
 	@Test
@@ -511,6 +553,29 @@ public class DLFileEntryTypeServiceTest {
 			dlFileEntryType.getPrimaryKey(), dlFileEntry.getFileEntryTypeId());
 	}
 
+	private FileVersion _addDraftFileVersion(String assetTagName, long folderId)
+		throws Exception {
+
+		FileEntry fileEntry = _updateFileEntry(
+			assetTagName, _addFileEntry(folderId),
+			WorkflowConstants.ACTION_PUBLISH);
+
+		fileEntry = _updateFileEntry(
+			assetTagName, fileEntry, WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		return fileEntry.getLatestFileVersion();
+	}
+
+	private FileEntry _addFileEntry(long folderId) throws Exception {
+		String name = RandomTestUtil.randomString();
+
+		return _dlAppService.addFileEntry(
+			null, _group.getGroupId(), folderId, name, ContentTypes.TEXT_PLAIN,
+			name, StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
+			_CONTENT.getBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+	}
+
 	private DLFileEntryType _addFileEntryType(String externalReferenceCode)
 		throws Exception {
 
@@ -524,6 +589,28 @@ public class DLFileEntryTypeServiceTest {
 			Collections.singletonMap(LocaleUtil.US, "New File Entry Type"),
 			ServiceContextTestUtil.getServiceContext(
 				_group, TestPropsValues.getUserId()));
+	}
+
+	private Folder _addFolder(long parentFolderId) throws Exception {
+		return _dlAppLocalService.addFolder(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			parentFolderId, RandomTestUtil.randomString(), StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+	}
+
+	private void _assertAssetEntry(
+			String assetTagName, DLFileEntryType dlFileEntryType,
+			FileVersion fileVersion)
+		throws Exception {
+
+		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
+			DLFileEntryConstants.getClassName(),
+			fileVersion.getFileVersionId());
+
+		Assert.assertEquals(
+			dlFileEntryType.getFileEntryTypeId(), assetEntry.getClassTypeId());
+		Assert.assertArrayEquals(
+			new String[] {assetTagName}, assetEntry.getTagNames());
 	}
 
 	private ServiceContext _getFolderServiceContext(
@@ -546,11 +633,55 @@ public class DLFileEntryTypeServiceTest {
 		return serviceContext;
 	}
 
+	private void _testCascadeFileEntryTypesWithDrafts() throws Exception {
+		Folder folder = _addFolder(DLFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		FileVersion fileVersion1 = _addDraftFileVersion(
+			"tag1", folder.getFolderId());
+		FileVersion fileVersion2 = _addDraftFileVersion(
+			"tag2", folder.getFolderId());
+
+		DLFileEntryType dlFileEntryType = _addFileEntryType(null);
+
+		_updateFolder(folder, dlFileEntryType);
+
+		_assertAssetEntry("tag1", dlFileEntryType, fileVersion1);
+		_assertAssetEntry("tag2", dlFileEntryType, fileVersion2);
+	}
+
+	private FileEntry _updateFileEntry(
+			String assetTagName, FileEntry fileEntry, int workflowAction)
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		serviceContext.setAssetTagNames(new String[] {assetTagName});
+		serviceContext.setWorkflowAction(workflowAction);
+
+		return _dlAppService.updateFileEntry(
+			fileEntry.getFileEntryId(), fileEntry.getFileName(),
+			ContentTypes.TEXT_PLAIN, fileEntry.getTitle(), StringPool.BLANK,
+			StringPool.BLANK, StringPool.BLANK, DLVersionNumberIncrease.MINOR,
+			_CONTENT.getBytes(), null, null, null, serviceContext);
+	}
+
+	private void _updateFolder(Folder folder, DLFileEntryType dlFileEntryType)
+		throws Exception {
+
+		_dlAppLocalService.updateFolder(
+			folder.getFolderId(), folder.getParentFolderId(), folder.getName(),
+			folder.getDescription(), _getFolderServiceContext(dlFileEntryType));
+	}
+
 	private static final String _CONTENT =
 		"Content: Enterprise. Open Source. For Life.";
 
 	private static final String _TEST_DDM_STRUCTURE =
 		"dependencies/ddmstructure.xml";
+
+	@Inject
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	private DLFileEntryType _basicDocumentDLFileEntryType;
 

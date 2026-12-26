@@ -11,6 +11,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 
@@ -24,11 +25,13 @@ public class OneToManyObjectRelationshipRelatedInfoCollectionProvider
 		Language language, ObjectDefinition objectDefinition1,
 		ObjectDefinition objectDefinition2,
 		ObjectEntryLocalService objectEntryLocalService,
-		ObjectRelationship objectRelationship) {
+		ObjectRelationship objectRelationship,
+		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
 		super(
 			language, objectDefinition1, objectDefinition2,
-			objectEntryLocalService, objectRelationship);
+			objectEntryLocalService, objectRelationship,
+			objectRelationshipLocalService);
 	}
 
 	@Override

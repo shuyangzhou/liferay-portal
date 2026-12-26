@@ -21,6 +21,8 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.extension.PropertyDefinition;
 
+import java.math.BigDecimal;
+
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -108,6 +110,9 @@ public class DecimalObjectFieldBusinessType
 
 		validateMaxLength(
 			16, ObjectFieldSettingConstants.NAME_DEFAULT_VALUE, defaultValue);
+
+		validateNumberDefaultValue(
+			BigDecimal::new, objectField, objectFieldSettingsValuesMap);
 	}
 
 	@Reference

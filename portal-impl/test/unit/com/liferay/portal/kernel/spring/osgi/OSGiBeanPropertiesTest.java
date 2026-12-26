@@ -30,23 +30,6 @@ public class OSGiBeanPropertiesTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Test
-	public void testAnnotatedClass() {
-		@OSGiBeanProperties
-		class C {
-		}
-
-		Assert.assertNotNull(OSGiBeanProperties.Convert.fromObject(new C()));
-	}
-
-	@Test
-	public void testNotAnnotatedClass() {
-		class C {
-		}
-
-		Assert.assertNull(OSGiBeanProperties.Convert.fromObject(new C()));
-	}
-
-	@Test
 	public void testServicesAnnotated() {
 		@OSGiBeanProperties(service = Serializable.class)
 		class C implements Serializable {
@@ -307,8 +290,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -335,8 +318,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -365,8 +348,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -396,8 +379,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -428,8 +411,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -459,8 +442,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -490,8 +473,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -520,7 +503,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		OSGiBeanProperties.Convert.fromObject(new C());
+		OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 	}
 
 	@Test
@@ -531,8 +515,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -559,8 +543,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 
@@ -585,8 +569,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 		Assert.assertFalse(properties.toString(), properties.isEmpty());
@@ -601,8 +585,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 		Assert.assertTrue(
@@ -618,8 +602,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 		Assert.assertFalse(properties.toString(), properties.isEmpty());
@@ -642,8 +626,8 @@ public class OSGiBeanPropertiesTest {
 		class C {
 		}
 
-		Map<String, Object> properties = OSGiBeanProperties.Convert.fromObject(
-			new C());
+		Map<String, Object> properties = OSGiBeanProperties.Convert.toMap(
+			C.class.getAnnotation(OSGiBeanProperties.class));
 
 		Assert.assertNotNull(properties);
 		Assert.assertEquals("value1", properties.get("key1"));

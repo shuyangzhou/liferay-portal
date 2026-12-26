@@ -135,36 +135,6 @@ public class MultiselectDisplayContext {
 		return _sourceMultiselectItemsWithCustomProperties;
 	}
 
-	public void setMultiselectLocator(MultiselectLocator multiselectLocator) {
-		_multiselectLocator = multiselectLocator;
-	}
-
-	public void setSelectedMultiselectItems(
-		List<MultiselectItem> selectedItems) {
-
-		_selectedMultiselectItems = selectedItems;
-	}
-
-	public void setSelectedMultiselectItemsWithCustomProperties(
-		List<MultiselectItem> selectedMultiselectItemsWithCustomProperties) {
-
-		_selectedMultiselectItemsWithCustomProperties =
-			selectedMultiselectItemsWithCustomProperties;
-	}
-
-	public void setSourceMultiselectItems(
-		List<MultiselectItem> sourceMultiselectItems) {
-
-		_sourceMultiselectItems = sourceMultiselectItems;
-	}
-
-	public void setSourceMultiselectItemsWithCustomProperties(
-		List<MultiselectItem> sourceMultiselectItemsWithCustomProperties) {
-
-		_sourceMultiselectItemsWithCustomProperties =
-			sourceMultiselectItemsWithCustomProperties;
-	}
-
 	private MultiselectLocator _multiselectLocator;
 	private List<MultiselectItem> _selectedMultiselectItems;
 	private List<MultiselectItem> _selectedMultiselectItemsWithCustomProperties;

@@ -24,20 +24,6 @@ public class FormNavigatorConstants {
 
 	public static final String CATEGORY_KEY_COMPANY_SETTINGS_SOCIAL = "social";
 
-	public static final String CATEGORY_KEY_LAYOUT_ADVANCED = "advanced";
-
-	public static final String CATEGORY_KEY_LAYOUT_GENERAL = "general";
-
-	public static final String CATEGORY_KEY_LAYOUT_LOOK_AND_FEEL =
-		"look-and-feel";
-
-	public static final String CATEGORY_KEY_LAYOUT_SEO = "seo";
-
-	public static final String CATEGORY_KEY_LAYOUT_SET_ADVANCED = "advanced";
-
-	public static final String CATEGORY_KEY_LAYOUT_SET_LOOK_AND_FEEL =
-		"look-and-feel";
-
 	public static final String CATEGORY_KEY_ORGANIZATION_IDENTIFICATION =
 		"identification";
 
@@ -74,8 +60,6 @@ public class FormNavigatorConstants {
 	@Deprecated
 	public static final String FORM_NAVIGATOR_ID_COMPANY_SETTINGS =
 		"company.settings.form";
-
-	public static final String FORM_NAVIGATOR_ID_JOURNAL = "journal.form";
 
 	public static final String FORM_NAVIGATOR_ID_LAYOUT = "layout.form";
 

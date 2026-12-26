@@ -10,6 +10,7 @@ import com.liferay.commerce.currency.configuration.RoundingTypeConfiguration;
 import com.liferay.commerce.currency.constants.CommerceCurrencyConstants;
 import com.liferay.commerce.currency.constants.CommerceCurrencyExchangeRateConstants;
 import com.liferay.commerce.currency.exception.CommerceCurrencyCodeException;
+import com.liferay.commerce.currency.exception.CommerceCurrencyFractionDigitsException;
 import com.liferay.commerce.currency.exception.CommerceCurrencyNameException;
 import com.liferay.commerce.currency.exception.CommerceCurrencyRateException;
 import com.liferay.commerce.currency.exception.DuplicateCommerceCurrencyException;
@@ -120,7 +121,9 @@ public class CommerceCurrencyLocalServiceImpl
 			rate = BigDecimal.ONE;
 		}
 
-		_validate(0, user.getCompanyId(), code, nameMap, rate, primary);
+		_validate(
+			0, user.getCompanyId(), code, nameMap, rate, maxFractionDigits,
+			minFractionDigits, roundingMode, primary);
 
 		if (formatPatternMap.isEmpty()) {
 			formatPatternMap.put(
@@ -416,7 +419,15 @@ public class CommerceCurrencyLocalServiceImpl
 		_validate(
 			commerceCurrencyId, commerceCurrency.getCompanyId(),
 			commerceCurrency.getCode(), commerceCurrency.getNameMap(),
-			commerceCurrency.getRate(), primary);
+			commerceCurrency.getRate(), commerceCurrency.getMaxFractionDigits(),
+			commerceCurrency.getMinFractionDigits(),
+			commerceCurrency.getRoundingMode(), primary);
+
+		if (primary && !commerceCurrency.isPrimary()) {
+			_updateRates(commerceCurrency);
+
+			commerceCurrency.setRate(BigDecimal.ONE);
+		}
 
 		commerceCurrency.setPrimary(primary);
 
@@ -443,7 +454,7 @@ public class CommerceCurrencyLocalServiceImpl
 		_validate(
 			commerceCurrency.getCommerceCurrencyId(),
 			serviceContext.getCompanyId(), commerceCurrency.getCode(), nameMap,
-			rate, primary);
+			rate, maxFractionDigits, minFractionDigits, roundingMode, primary);
 
 		if (formatPatternMap.isEmpty()) {
 			formatPatternMap.put(
@@ -516,13 +527,19 @@ public class CommerceCurrencyLocalServiceImpl
 			if (BigDecimalUtil.gt(exchangeRate, BigDecimal.ZERO)) {
 				commerceCurrency.setRate(exchangeRate);
 
-				commerceCurrencyLocalService.updateCommerceCurrency(
-					commerceCurrency);
+				commerceCurrency =
+					commerceCurrencyLocalService.updateCommerceCurrency(
+						commerceCurrency);
 			}
 		}
 		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to update the exchange rate of ",
+						commerceCurrency.getCode(), " with ",
+						exchangeRateProviderKey),
+					exception);
 			}
 		}
 	}
@@ -652,9 +669,37 @@ public class CommerceCurrencyLocalServiceImpl
 		}
 	}
 
+	private void _updateRates(CommerceCurrency primaryCommerceCurrency) {
+		if (primaryCommerceCurrency.getRate() == null) {
+			return;
+		}
+
+		for (CommerceCurrency commerceCurrency :
+				commerceCurrencyPersistence.findByCompanyId(
+					primaryCommerceCurrency.getCompanyId())) {
+
+			BigDecimal rate = commerceCurrency.getRate();
+
+			if ((rate == null) ||
+				(commerceCurrency.getCommerceCurrencyId() ==
+					primaryCommerceCurrency.getCommerceCurrencyId())) {
+
+				continue;
+			}
+
+			commerceCurrency.setRate(
+				rate.divide(
+					primaryCommerceCurrency.getRate(), 16,
+					RoundingMode.HALF_EVEN));
+
+			commerceCurrencyPersistence.update(commerceCurrency);
+		}
+	}
+
 	private void _validate(
 			long commerceCurrencyId, long companyId, String code,
-			Map<Locale, String> nameMap, BigDecimal rate, boolean primary)
+			Map<Locale, String> nameMap, BigDecimal rate, int maxFractionDigits,
+			int minFractionDigits, String roundingMode, boolean primary)
 		throws PortalException {
 
 		if (Validator.isNull(code)) {
@@ -669,6 +714,14 @@ public class CommerceCurrencyLocalServiceImpl
 
 		if (BigDecimalUtil.lte(rate, BigDecimal.ZERO)) {
 			throw new CommerceCurrencyRateException();
+		}
+
+		if ((maxFractionDigits < 0) || (minFractionDigits < 0)) {
+			throw new CommerceCurrencyFractionDigitsException();
+		}
+
+		if (Validator.isNotNull(roundingMode)) {
+			RoundingMode.valueOf(roundingMode);
 		}
 
 		CommerceCurrency oldCommerceCurrency =

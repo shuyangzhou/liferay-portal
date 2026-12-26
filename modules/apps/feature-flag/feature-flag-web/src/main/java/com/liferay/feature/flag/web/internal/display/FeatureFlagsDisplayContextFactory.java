@@ -71,11 +71,6 @@ public class FeatureFlagsDisplayContextFactory {
 			(PortletRequest)httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_REQUEST);
 
-		String displayStyle = ParamUtil.getString(
-			portletRequest, "displayStyle", "descriptive");
-
-		featureFlagsDisplayContext.setDisplayStyle(displayStyle);
-
 		PortletResponse portletResponse =
 			(PortletResponse)httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_RESPONSE);
@@ -160,11 +155,6 @@ public class FeatureFlagsDisplayContextFactory {
 				httpServletRequest, liferayPortletRequest,
 				liferayPortletResponse, searchContainer));
 		featureFlagsDisplayContext.setSearchContainer(searchContainer);
-
-		if (Objects.equals(displayStyle, "descriptive")) {
-			featureFlagsDisplayContext.setSearchResultCssClass("list-group");
-		}
-
 		featureFlagsDisplayContext.setTitle(featureFlagType.getTitle(locale));
 
 		return featureFlagsDisplayContext;

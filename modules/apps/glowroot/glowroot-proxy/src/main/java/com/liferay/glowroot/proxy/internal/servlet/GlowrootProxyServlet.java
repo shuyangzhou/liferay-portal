@@ -25,8 +25,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.Serializable;
-
 import java.nio.charset.StandardCharsets;
 
 import java.util.Collections;
@@ -52,7 +50,7 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = Servlet.class
 )
-public class GlowrootProxyServlet extends ProxyServlet implements Serializable {
+public class GlowrootProxyServlet extends ProxyServlet {
 
 	public static final String URL_GLOWROOT =
 		"http://localhost:4000/o/glowroot";

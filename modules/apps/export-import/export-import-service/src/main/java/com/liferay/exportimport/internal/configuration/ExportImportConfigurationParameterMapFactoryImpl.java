@@ -45,7 +45,7 @@ public class ExportImportConfigurationParameterMapFactoryImpl
 
 	@Override
 	public Map<String, String[]> buildFullPublishParameterMap() {
-		return buildParameterMap(
+		return _buildParameterMap(
 			PortletDataHandlerKeys.DATA_STRATEGY_MIRROR_OVERWRITE, true, true,
 			false, true, true, false, true, true, true, true, true, null, true,
 			true, null, true, null, ExportImportDateUtil.RANGE_ALL, true, true,
@@ -54,7 +54,7 @@ public class ExportImportConfigurationParameterMapFactoryImpl
 
 	@Override
 	public Map<String, String[]> buildParameterMap() {
-		return buildParameterMap(
+		return _buildParameterMap(
 			PortletDataHandlerKeys.DATA_STRATEGY_MIRROR_OVERWRITE, true, true,
 			false, true, false, false, true, true, true, true, true, null, true,
 			true, null, true, null,
@@ -162,6 +162,83 @@ public class ExportImportConfigurationParameterMapFactoryImpl
 
 	@Override
 	public Map<String, String[]> buildParameterMap(
+		String dataStrategy, Boolean deleteMissingLayouts,
+		Boolean deletePortletData, Boolean deletions,
+		Boolean ignoreLastPublishDate, Boolean layoutSetPrototypeLinkEnabled,
+		Boolean layoutSetSettings, Boolean logo, Boolean permissions,
+		Boolean portletConfiguration, Boolean portletConfigurationAll,
+		List<String> portletConfigurationPortletIds, Boolean portletData,
+		Boolean portletDataAll, List<String> portletDataPortletIds,
+		Boolean portletSetupAll, List<String> portletSetupPortletIds,
+		String range, Boolean themeReference, Boolean updateLastPublishDate,
+		String userIdStrategy) {
+
+		return _buildParameterMap(
+			dataStrategy, null, deleteMissingLayouts, deletePortletData,
+			deletions, ignoreLastPublishDate, layoutSetPrototypeLinkEnabled,
+			layoutSetSettings, logo, permissions, portletConfiguration,
+			portletConfigurationAll, portletConfigurationPortletIds,
+			portletData, portletDataAll, portletDataPortletIds, portletSetupAll,
+			portletSetupPortletIds, range, themeReference,
+			updateLastPublishDate, userIdStrategy);
+	}
+
+	private void _addModelParameter(
+			Map<String, String[]> parameterMap, Portlet dataSiteLevelPortlet,
+			boolean portletDataAll)
+		throws PortletDataException {
+
+		PortletDataHandler portletDataHandlerInstance =
+			dataSiteLevelPortlet.getPortletDataHandlerInstance();
+
+		for (PortletDataHandlerControl portletDataHandlerControl :
+				portletDataHandlerInstance.
+					getExportPortletDataHandlerControls()) {
+
+			if (!(portletDataHandlerControl instanceof
+					PortletDataHandlerBoolean)) {
+
+				continue;
+			}
+
+			PortletDataHandlerBoolean portletDataHandlerBoolean =
+				(PortletDataHandlerBoolean)portletDataHandlerControl;
+
+			boolean defaultState = portletDataHandlerBoolean.getDefaultState();
+
+			if (!portletDataHandlerBoolean.isDisabled()) {
+				defaultState = MapUtil.getBoolean(
+					parameterMap, portletDataHandlerBoolean.getNamespacedName(),
+					MapUtil.getBoolean(
+						parameterMap,
+						PortletDataHandlerKeys.PORTLET_DATA_CONTROL_DEFAULT,
+						true));
+			}
+
+			if ((!defaultState && !portletDataAll) ||
+				(portletDataHandlerBoolean.getClassName() == null)) {
+
+				continue;
+			}
+
+			String referrerClassName =
+				portletDataHandlerBoolean.getReferrerClassName();
+
+			if (referrerClassName == null) {
+				parameterMap.put(
+					portletDataHandlerBoolean.getClassName(),
+					new String[] {Boolean.TRUE.toString()});
+			}
+			else {
+				parameterMap.put(
+					portletDataHandlerBoolean.getClassName() +
+						StringPool.POUND + referrerClassName,
+					new String[] {Boolean.TRUE.toString()});
+			}
+		}
+	}
+
+	private Map<String, String[]> _buildParameterMap(
 		String dataStrategy, Boolean deleteLayouts,
 		Boolean deleteMissingLayouts, Boolean deletePortletData,
 		Boolean deletions, Boolean ignoreLastPublishDate,
@@ -417,84 +494,6 @@ public class ExportImportConfigurationParameterMapFactoryImpl
 		}
 
 		return parameterMap;
-	}
-
-	@Override
-	public Map<String, String[]> buildParameterMap(
-		String dataStrategy, Boolean deleteMissingLayouts,
-		Boolean deletePortletData, Boolean deletions,
-		Boolean ignoreLastPublishDate, Boolean layoutSetPrototypeLinkEnabled,
-		Boolean layoutSetSettings, Boolean logo, Boolean permissions,
-		Boolean portletConfiguration, Boolean portletConfigurationAll,
-		List<String> portletConfigurationPortletIds, Boolean portletData,
-		Boolean portletDataAll, List<String> portletDataPortletIds,
-		Boolean portletSetupAll, List<String> portletSetupPortletIds,
-		String range, Boolean themeReference, Boolean updateLastPublishDate,
-		String userIdStrategy) {
-
-		return buildParameterMap(
-			dataStrategy, null, deleteMissingLayouts, deletePortletData,
-			deletions, ignoreLastPublishDate, layoutSetPrototypeLinkEnabled,
-			layoutSetSettings, logo, permissions, portletConfiguration,
-			portletConfigurationAll, portletConfigurationPortletIds,
-			portletData, portletDataAll, portletDataPortletIds, portletSetupAll,
-			portletSetupPortletIds, range, themeReference,
-			updateLastPublishDate, userIdStrategy);
-	}
-
-	private void _addModelParameter(
-			Map<String, String[]> parameterMap, Portlet dataSiteLevelPortlet,
-			boolean portletDataAll)
-		throws PortletDataException {
-
-		PortletDataHandler portletDataHandlerInstance =
-			dataSiteLevelPortlet.getPortletDataHandlerInstance();
-
-		for (PortletDataHandlerControl portletDataHandlerControl :
-				portletDataHandlerInstance.
-					getExportPortletDataHandlerControls()) {
-
-			if (!(portletDataHandlerControl instanceof
-					PortletDataHandlerBoolean)) {
-
-				continue;
-			}
-
-			PortletDataHandlerBoolean portletDataHandlerBoolean =
-				(PortletDataHandlerBoolean)portletDataHandlerControl;
-
-			boolean defaultState = portletDataHandlerBoolean.getDefaultState();
-
-			if (!portletDataHandlerBoolean.isDisabled()) {
-				defaultState = MapUtil.getBoolean(
-					parameterMap, portletDataHandlerBoolean.getNamespacedName(),
-					MapUtil.getBoolean(
-						parameterMap,
-						PortletDataHandlerKeys.PORTLET_DATA_CONTROL_DEFAULT,
-						true));
-			}
-
-			if ((!defaultState && !portletDataAll) ||
-				(portletDataHandlerBoolean.getClassName() == null)) {
-
-				continue;
-			}
-
-			String referrerClassName =
-				portletDataHandlerBoolean.getReferrerClassName();
-
-			if (referrerClassName == null) {
-				parameterMap.put(
-					portletDataHandlerBoolean.getClassName(),
-					new String[] {Boolean.TRUE.toString()});
-			}
-			else {
-				parameterMap.put(
-					portletDataHandlerBoolean.getClassName() +
-						StringPool.POUND + referrerClassName,
-					new String[] {Boolean.TRUE.toString()});
-			}
-		}
 	}
 
 	private void _populatePortletResourceNames(

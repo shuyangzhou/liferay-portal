@@ -77,7 +77,9 @@ public class CPDefinitionLinkAssetRenderer
 
 	@Override
 	public String getTitle(Locale locale) {
-		CPDefinition cpDefinition = _cpDefinitionLink.getCPDefinition();
+		CPDefinition cpDefinition =
+			_cpDefinitionLocalService.fetchCPDefinitionByCProductId(
+				_cpDefinitionLink.getCProductId(), false);
 
 		return cpDefinition.getName(LanguageUtil.getLanguageId(locale));
 	}

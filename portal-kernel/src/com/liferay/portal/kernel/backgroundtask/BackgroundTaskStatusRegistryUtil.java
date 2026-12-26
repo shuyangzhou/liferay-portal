@@ -34,16 +34,6 @@ public class BackgroundTaskStatusRegistryUtil {
 			backgroundTaskId, backgroundTaskStatusMessageTranslator);
 	}
 
-	public static BackgroundTaskStatus unregisterBackgroundTaskStatus(
-		long backgroundTaskId) {
-
-		BackgroundTaskStatusRegistry backgroundTaskStatusRegistry =
-			_backgroundTaskStatusRegistrySnapshot.get();
-
-		return backgroundTaskStatusRegistry.unregisterBackgroundTaskStatus(
-			backgroundTaskId);
-	}
-
 	private static final Snapshot<BackgroundTaskStatusRegistry>
 		_backgroundTaskStatusRegistrySnapshot = new Snapshot<>(
 			BackgroundTaskStatusRegistryUtil.class,

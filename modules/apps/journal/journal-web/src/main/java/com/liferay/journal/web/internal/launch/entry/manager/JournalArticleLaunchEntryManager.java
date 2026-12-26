@@ -200,6 +200,9 @@ public class JournalArticleLaunchEntryManager implements LaunchEntryManager {
 		JournalArticle draftJournalArticle =
 			_journalArticleLocalService.getLatestArticle(
 				draftId, WorkflowConstants.STATUS_ANY, false);
+		JournalArticle latestJournalArticle =
+			_journalArticleLocalService.getLatestArticle(
+				classPK, WorkflowConstants.STATUS_ANY, false);
 
 		ServiceContext serviceContext = _getServiceContext(
 			WorkflowConstants.ACTION_PUBLISH);
@@ -207,7 +210,8 @@ public class JournalArticleLaunchEntryManager implements LaunchEntryManager {
 		journalArticle = _journalArticleLocalService.updateArticle(
 			serviceContext.getUserId(), journalArticle.getGroupId(),
 			journalArticle.getFolderId(), journalArticle.getArticleId(),
-			journalArticle.getVersion(), draftJournalArticle.getTitleMap(),
+			latestJournalArticle.getVersion(),
+			draftJournalArticle.getTitleMap(),
 			draftJournalArticle.getDescriptionMap(),
 			draftJournalArticle.getContent(), journalArticle.getLayoutUuid(),
 			serviceContext);

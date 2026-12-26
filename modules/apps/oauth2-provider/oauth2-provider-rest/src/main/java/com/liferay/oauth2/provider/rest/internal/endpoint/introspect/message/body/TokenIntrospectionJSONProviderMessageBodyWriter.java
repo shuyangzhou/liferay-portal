@@ -6,9 +6,8 @@
 package com.liferay.oauth2.provider.rest.internal.endpoint.introspect.message.body;
 
 import com.liferay.oauth2.provider.rest.internal.endpoint.introspect.TokenIntrospection;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.WebApplicationException;
@@ -73,154 +72,53 @@ public class TokenIntrospectionJSONProviderMessageBodyWriter
 			OutputStream outputStream)
 		throws IOException, WebApplicationException {
 
-		if (!tokenIntrospection.isActive()) {
-			StringBundler sb = new StringBundler(6);
+		JSONObject jsonObject = JSONUtil.put(
+			"active", tokenIntrospection.isActive());
 
-			sb.append("{");
+		if (tokenIntrospection.isActive()) {
+			if (tokenIntrospection.getAud() != null) {
+				List<String> audiencesList = new ArrayList<>(
+					tokenIntrospection.getAud());
 
-			_append(sb, "active", false, false);
+				audiencesList.removeIf(String::isEmpty);
 
-			sb.append("}");
+				if (!audiencesList.isEmpty()) {
+					jsonObject.put(
+						"aud", JSONUtil.putAll(audiencesList.toArray()));
+				}
+			}
 
-			String string = sb.toString();
+			jsonObject.put(
+				OAuthConstants.ACCESS_TOKEN_TYPE,
+				tokenIntrospection.getTokenType()
+			).put(
+				OAuthConstants.CLIENT_ID, tokenIntrospection.getClientId()
+			).put(
+				OAuthConstants.SCOPE, tokenIntrospection.getScope()
+			).put(
+				"exp", tokenIntrospection.getExp()
+			).put(
+				"iat", tokenIntrospection.getIat()
+			).put(
+				"iss", tokenIntrospection.getIss()
+			).put(
+				"sub", tokenIntrospection.getSub()
+			).put(
+				"username", tokenIntrospection.getUsername()
+			);
 
-			outputStream.write(string.getBytes(StandardCharsets.UTF_8));
+			Map<String, String> extensions = tokenIntrospection.getExtensions();
 
-			outputStream.flush();
-
-			return;
-		}
-
-		StringBundler sb = new StringBundler(72);
-
-		sb.append("{");
-
-		_append(sb, "active", tokenIntrospection.isActive(), false);
-
-		if (tokenIntrospection.getAud() != null) {
-			List<String> audiencesList = new ArrayList<>(
-				tokenIntrospection.getAud());
-
-			audiencesList.removeIf(String::isEmpty);
-
-			if (!audiencesList.isEmpty()) {
-				StringBundler audienceSB = new StringBundler(5);
-
-				_append(audienceSB, "aud", audiencesList);
-
-				sb.append(audienceSB);
+			for (Map.Entry<String, String> entry : extensions.entrySet()) {
+				jsonObject.put(entry.getKey(), entry.getValue());
 			}
 		}
 
-		_append(sb, OAuthConstants.CLIENT_ID, tokenIntrospection.getClientId());
+		String json = jsonObject.toString();
 
-		_append(sb, "exp", tokenIntrospection.getExp());
-		_append(sb, "iat", tokenIntrospection.getIat());
-		_append(sb, "iss", tokenIntrospection.getIss());
-		_append(sb, "jti", tokenIntrospection.getJti());
-		_append(sb, "nbf", tokenIntrospection.getNbf());
-		_append(sb, OAuthConstants.SCOPE, tokenIntrospection.getScope());
-		_append(sb, "sub", tokenIntrospection.getSub());
-		_append(
-			sb, OAuthConstants.ACCESS_TOKEN_TYPE,
-			tokenIntrospection.getTokenType());
-
-		_append(sb, "username", tokenIntrospection.getUsername());
-
-		Map<String, String> extensions = tokenIntrospection.getExtensions();
-
-		if (MapUtil.isNotEmpty(extensions)) {
-			StringBundler extensionSB = new StringBundler(
-				extensions.size() * 7);
-
-			for (Map.Entry<String, String> extension : extensions.entrySet()) {
-				_append(extensionSB, extension.getKey(), extension.getValue());
-			}
-
-			sb.append(extensionSB);
-		}
-
-		sb.append("}");
-
-		String result = sb.toString();
-
-		outputStream.write(result.getBytes(StandardCharsets.UTF_8));
+		outputStream.write(json.getBytes(StandardCharsets.UTF_8));
 
 		outputStream.flush();
-	}
-
-	private void _append(StringBundler sb, String key, List<String> value) {
-		StringBundler arraySB = new StringBundler(((value.size() * 3) - 1) + 2);
-
-		arraySB.append("[");
-
-		for (int i = 0; i < value.size(); i++) {
-			if (i > 0) {
-				arraySB.append(",");
-			}
-
-			_appendValue(arraySB, value.get(i), true);
-		}
-
-		arraySB.append("]");
-
-		sb.append(",");
-
-		_append(sb, key, arraySB.toString(), false);
-	}
-
-	private void _append(StringBundler sb, String key, Long value) {
-		if (value == null) {
-			return;
-		}
-
-		sb.append(",");
-
-		_append(sb, key, value, false);
-	}
-
-	private void _append(
-		StringBundler sb, String key, Object value, boolean quote) {
-
-		sb.append("\"");
-		sb.append(key);
-		sb.append("\":");
-
-		_appendValue(sb, value, quote);
-	}
-
-	private void _append(StringBundler sb, String key, String value) {
-		if (value == null) {
-			return;
-		}
-
-		sb.append(",");
-
-		_append(sb, key, value, true);
-	}
-
-	private void _appendValue(StringBundler sb, Object value, boolean quote) {
-		if (quote) {
-			sb.append("\"");
-
-			String stringValue;
-
-			if (value == null) {
-				stringValue = "null";
-			}
-			else {
-				stringValue = StringUtil.replace(
-					value.toString(), new String[] {"\\", "\""},
-					new String[] {"\\\\", "\\\""});
-			}
-
-			sb.append(stringValue);
-
-			sb.append("\"");
-		}
-		else {
-			sb.append(value);
-		}
 	}
 
 }

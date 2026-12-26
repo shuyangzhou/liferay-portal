@@ -1486,7 +1486,8 @@ public class ObjectRelationshipLocalServiceImpl
 
 			return new ManyToManyObjectRelationshipRelatedInfoCollectionProvider(
 				_language, objectDefinition1, objectDefinition2,
-				_objectEntryLocalService, objectRelationship);
+				_objectEntryLocalService, objectRelationship,
+				objectRelationshipLocalService);
 		}
 		else if (Objects.equals(
 					objectRelationship.getType(),
@@ -1494,7 +1495,8 @@ public class ObjectRelationshipLocalServiceImpl
 
 			return new OneToManyObjectRelationshipRelatedInfoCollectionProvider(
 				_language, objectDefinition1, objectDefinition2,
-				_objectEntryLocalService, objectRelationship);
+				_objectEntryLocalService, objectRelationship,
+				objectRelationshipLocalService);
 		}
 		else if (Objects.equals(
 					objectRelationship.getType(),
@@ -1502,7 +1504,8 @@ public class ObjectRelationshipLocalServiceImpl
 
 			return new OneToOneObjectRelationshipRelatedInfoCollectionProvider(
 				_language, objectDefinition1, objectDefinition2,
-				_objectEntryLocalService, objectRelationship);
+				_objectEntryLocalService, objectRelationship,
+				objectRelationshipLocalService);
 		}
 
 		return null;

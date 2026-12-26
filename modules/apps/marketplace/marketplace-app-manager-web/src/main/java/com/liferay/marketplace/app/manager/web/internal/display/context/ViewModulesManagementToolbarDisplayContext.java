@@ -18,10 +18,8 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletURL;
 
@@ -52,22 +50,9 @@ public class ViewModulesManagementToolbarDisplayContext
 	}
 
 	public AppDisplay getAppDisplay() {
-		AppDisplay appDisplay = null;
-
-		String app = ParamUtil.getString(httpServletRequest, "app");
-
-		if (Validator.isNumber(app)) {
-			appDisplay = AppDisplayFactoryUtil.getAppDisplay(
-				BundleManagerUtil.getBundles(), GetterUtil.getLong(app));
-		}
-
-		if (appDisplay == null) {
-			appDisplay = AppDisplayFactoryUtil.getAppDisplay(
-				BundleManagerUtil.getBundles(), app,
-				httpServletRequest.getLocale());
-		}
-
-		return appDisplay;
+		return AppDisplayFactoryUtil.getAppDisplay(
+			BundleManagerUtil.getBundles(), getApp(),
+			httpServletRequest.getLocale());
 	}
 
 	@Override

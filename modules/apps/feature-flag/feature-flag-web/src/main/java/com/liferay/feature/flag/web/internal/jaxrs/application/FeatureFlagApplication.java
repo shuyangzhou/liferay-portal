@@ -9,7 +9,6 @@ import com.liferay.feature.flag.web.internal.feature.flag.FeatureFlagsBag;
 import com.liferay.feature.flag.web.internal.feature.flag.FeatureFlagsBagProvider;
 import com.liferay.feature.flag.web.internal.model.FeatureFlagDisplay;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.feature.flag.FeatureFlag;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -19,7 +18,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +31,6 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -162,18 +159,7 @@ public class FeatureFlagApplication extends Application {
 	}
 
 	private List<FeatureFlag> _getDependencyFeatureFlags(
-		long companyId, FeatureFlagsBag featureFlagsBag, String key) {
-
-		FeatureFlag featureFlag = featureFlagsBag.getFeatureFlag(key);
-
-		if (featureFlag == null) {
-			_log.error(
-				StringBundler.concat(
-					"Feature flag ", HtmlUtil.escape(key),
-					" does not exist for company ", companyId));
-
-			return new ArrayList<>();
-		}
+		FeatureFlag featureFlag, FeatureFlagsBag featureFlagsBag) {
 
 		return featureFlagsBag.getFeatureFlags(
 			maybeDependencyFeatureFlag -> ArrayUtil.contains(
@@ -194,9 +180,7 @@ public class FeatureFlagApplication extends Application {
 		FeatureFlagsBag featureFlagsBag, Locale locale) {
 
 		FeatureFlagDisplay featureFlagDisplay = new FeatureFlagDisplay(
-			companyId,
-			_getDependencyFeatureFlags(
-				companyId, featureFlagsBag, featureFlag.getKey()),
+			companyId, _getDependencyFeatureFlags(featureFlag, featureFlagsBag),
 			featureFlag, locale);
 
 		return HashMapBuilder.<String, Object>put(

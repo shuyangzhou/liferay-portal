@@ -77,6 +77,8 @@ public class CompareVersionsMVCResourceCommand extends BaseMVCResourceCommand {
 			sb.append("</div>");
 		}
 		catch (CompareVersionsException compareVersionsException) {
+			sb.setIndex(0);
+
 			sb.append("<div class=\"alert alert-info\">");
 			sb.append(
 				_language.format(
@@ -95,11 +97,7 @@ public class CompareVersionsMVCResourceCommand extends BaseMVCResourceCommand {
 				}
 			}
 
-			sb.append("<div class=\"alert alert-info\">");
-			sb.append(
-				_language.get(
-					httpServletRequest, "these-versions-are-not-comparable"));
-			sb.append("</div>");
+			return;
 		}
 
 		ServletResponseUtil.write(httpServletResponse, sb.toString());

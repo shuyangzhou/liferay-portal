@@ -235,14 +235,12 @@ public class BaseAutoDeployer implements AutoDeployer {
 			tempDirPaths, DeployUtil::deletePath, IOException.class);
 	}
 
-	@Override
 	public void copyDependencyXml(String fileName, String targetDir)
 		throws Exception {
 
 		copyDependencyXml(fileName, targetDir, null);
 	}
 
-	@Override
 	public void copyDependencyXml(
 			String fileName, String targetDir, Map<String, String> filterMap)
 		throws Exception {
@@ -250,7 +248,6 @@ public class BaseAutoDeployer implements AutoDeployer {
 		copyDependencyXml(fileName, targetDir, filterMap, false);
 	}
 
-	@Override
 	public void copyDependencyXml(
 			String fileName, String targetDir, Map<String, String> filterMap,
 			boolean overwrite)
@@ -260,7 +257,6 @@ public class BaseAutoDeployer implements AutoDeployer {
 			fileName, targetDir, fileName, filterMap, overwrite);
 	}
 
-	@Override
 	public void copyXmls(
 			File srcFile, String displayName, PluginPackage pluginPackage)
 		throws Exception {
@@ -436,7 +432,6 @@ public class BaseAutoDeployer implements AutoDeployer {
 		return _pluginType;
 	}
 
-	@Override
 	public Map<String, String> processPluginPackageProperties(
 			File srcFile, String displayName, PluginPackage pluginPackage)
 		throws Exception {

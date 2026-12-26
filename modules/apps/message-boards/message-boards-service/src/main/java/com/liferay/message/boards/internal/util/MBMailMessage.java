@@ -8,6 +8,7 @@ package com.liferay.message.boards.internal.util;
 import com.liferay.message.boards.constants.MBMessageConstants;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.ObjectValuePair;
@@ -20,7 +21,9 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Jorge Ferrer
@@ -39,7 +42,15 @@ public class MBMailMessage {
 			}
 		}
 
-		_bytesOVPs.add(new ObjectValuePair<String, byte[]>(fileName, bytes));
+		String uniqueFileName = fileName;
+
+		for (int i = 1; !_fileNames.add(uniqueFileName); i++) {
+			uniqueFileName = FileUtil.appendParentheticalSuffix(
+				fileName, String.valueOf(i));
+		}
+
+		_bytesOVPs.add(
+			new ObjectValuePair<String, byte[]>(uniqueFileName, bytes));
 	}
 
 	public String getBody(HtmlParser htmlParser) {
@@ -111,6 +122,7 @@ public class MBMailMessage {
 
 	private final List<ObjectValuePair<String, byte[]>> _bytesOVPs =
 		new ArrayList<>();
+	private final Set<String> _fileNames = new HashSet<>();
 	private String _htmlBody;
 	private String _plainBody;
 

@@ -42,7 +42,7 @@ public class MBTrashUtil {
 
 		Collections.reverse(categories);
 
-		StringBundler sb = new StringBundler((categories.size() * 3) + 5);
+		StringBundler sb = new StringBundler((categories.size() * 4) + 5);
 
 		sb.append(themeDisplay.translate("home"));
 		sb.append(StringPool.SPACE);
@@ -51,6 +51,7 @@ public class MBTrashUtil {
 			sb.append(StringPool.RAQUO_CHAR);
 			sb.append(StringPool.SPACE);
 			sb.append(curCategory.getName());
+			sb.append(StringPool.SPACE);
 		}
 
 		sb.append(StringPool.RAQUO_CHAR);

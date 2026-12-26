@@ -155,7 +155,7 @@ public class CookiesManagerImpl implements CookiesManager {
 				}
 			}
 
-			if (!hasConsentType(consentType, httpServletRequest)) {
+			if (!_hasConsentType(consentType, httpServletRequest)) {
 				return false;
 			}
 		}
@@ -359,18 +359,6 @@ public class CookiesManagerImpl implements CookiesManager {
 		}
 
 		return host.substring(x + 1);
-	}
-
-	@Override
-	public boolean hasConsentType(
-		int consentType, HttpServletRequest httpServletRequest) {
-
-		CookiesConsentChecker cookiesConsentChecker =
-			_cookiesConsentCheckerResolver.getCookiesConsentChecker(
-				httpServletRequest);
-
-		return cookiesConsentChecker.hasConsent(
-			consentType, httpServletRequest);
 	}
 
 	@Override
@@ -584,6 +572,17 @@ public class CookiesManagerImpl implements CookiesManager {
 		}
 
 		return new String[0];
+	}
+
+	private boolean _hasConsentType(
+		int consentType, HttpServletRequest httpServletRequest) {
+
+		CookiesConsentChecker cookiesConsentChecker =
+			_cookiesConsentCheckerResolver.getCookiesConsentChecker(
+				httpServletRequest);
+
+		return cookiesConsentChecker.hasConsent(
+			consentType, httpServletRequest);
 	}
 
 	private static final String _SESSION_COOKIE_DOMAIN = PropsUtil.get(

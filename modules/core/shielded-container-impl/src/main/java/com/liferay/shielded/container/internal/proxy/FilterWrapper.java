@@ -87,7 +87,7 @@ public class FilterWrapper implements Filter {
 			filter.init(
 				_proxyFactory.createASMWrapper(
 					_classLoader, FilterConfig.class,
-					new FilterConfigDelegate(_servletContext), filterConfig));
+					new ConfigDelegate(_servletContext), filterConfig));
 		}
 		finally {
 			currentThread.setContextClassLoader(contextClassLoader);

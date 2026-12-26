@@ -15,15 +15,11 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.url.CPFriendlyURL;
 import com.liferay.commerce.product.util.comparator.CPDefinitionModifiedDateComparator;
 import com.liferay.commerce.util.CommerceChannelConfigurationUtil;
-import com.liferay.friendly.url.model.FriendlyURLEntry;
-import com.liferay.friendly.url.model.FriendlyURLEntryLocalizationTable;
-import com.liferay.friendly.url.model.FriendlyURLEntryMappingTable;
-import com.liferay.friendly.url.model.FriendlyURLEntryTable;
+import com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -42,10 +38,7 @@ import com.liferay.site.manager.SitemapManager;
 import com.liferay.site.provider.SitemapURLProvider;
 import com.liferay.site.provider.helper.SitemapURLProviderHelper;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -160,74 +153,6 @@ public class CPDefinitionSitemapURLProvider implements SitemapURLProvider {
 		_batchSize = 500;
 	}
 
-	private Map<Long, FriendlyURLEntry> _getFriendlyURLEntriesMap(
-		List<CPDefinition> cpDefinitions) {
-
-		Map<Long, FriendlyURLEntry> friendlyURLEntriesMap = new HashMap<>();
-
-		Long[] cProductIds = TransformUtil.transformToArray(
-			cpDefinitions, CPDefinition::getCProductId, Long.class);
-
-		List<FriendlyURLEntry> friendlyURLEntries =
-			_friendlyURLEntryLocalService.dslQuery(
-				DSLQueryFactoryUtil.select(
-					FriendlyURLEntryTable.INSTANCE
-				).from(
-					FriendlyURLEntryTable.INSTANCE
-				).innerJoinON(
-					FriendlyURLEntryMappingTable.INSTANCE,
-					FriendlyURLEntryMappingTable.INSTANCE.friendlyURLEntryId.eq(
-						FriendlyURLEntryTable.INSTANCE.friendlyURLEntryId)
-				).where(
-					FriendlyURLEntryTable.INSTANCE.classNameId.eq(
-						_portal.getClassNameId(CProduct.class)
-					).and(
-						FriendlyURLEntryTable.INSTANCE.classPK.in(cProductIds)
-					)
-				));
-
-		for (FriendlyURLEntry friendlyURLEntry : friendlyURLEntries) {
-			friendlyURLEntriesMap.put(
-				friendlyURLEntry.getClassPK(), friendlyURLEntry);
-		}
-
-		return friendlyURLEntriesMap;
-	}
-
-	private Map<Long, List<String>> _getLanguageIdsMap(
-		Collection<FriendlyURLEntry> friendlyURLEntries) {
-
-		Map<Long, List<String>> languageIdsMap = new HashMap<>();
-
-		if (friendlyURLEntries.isEmpty()) {
-			return languageIdsMap;
-		}
-
-		Long[] friendlyURLEntryIds = TransformUtil.transformToArray(
-			friendlyURLEntries, FriendlyURLEntry::getFriendlyURLEntryId,
-			Long.class);
-
-		List<Object[]> rows = _friendlyURLEntryLocalService.dslQuery(
-			DSLQueryFactoryUtil.select(
-				FriendlyURLEntryLocalizationTable.INSTANCE.friendlyURLEntryId,
-				FriendlyURLEntryLocalizationTable.INSTANCE.languageId
-			).from(
-				FriendlyURLEntryLocalizationTable.INSTANCE
-			).where(
-				FriendlyURLEntryLocalizationTable.INSTANCE.friendlyURLEntryId.
-					in(friendlyURLEntryIds)
-			));
-
-		for (Object[] row : rows) {
-			List<String> languageIds = languageIdsMap.computeIfAbsent(
-				(Long)row[0], friendlyURLEntryId -> new ArrayList<>());
-
-			languageIds.add((String)row[1]);
-		}
-
-		return languageIdsMap;
-	}
-
 	private Layout _getLayout(LayoutSet layoutSet) throws PortalException {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.
@@ -254,21 +179,25 @@ public class CPDefinitionSitemapURLProvider implements SitemapURLProvider {
 
 	private void _visitCPDefinition(
 			Set<Locale> availableLocales, String currentSiteURL,
-			Element element, FriendlyURLEntry friendlyURLEntry,
-			List<String> languageIds, Layout layout, Date modifiedDate,
-			ThemeDisplay themeDisplay,
+			Element element,
+			FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles, Layout layout,
+			Date modifiedDate, ThemeDisplay themeDisplay,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			String urlSeparator)
 		throws PortalException {
+
+		Map<String, String> languageIdToUrlTitleMap =
+			friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap();
 
 		Map<Locale, String> alternateFriendlyURLs =
 			SitemapURLProviderUtil.getAlternateFriendlyURLs(
 				_portal.getAlternateURLs(
 					StringBundler.concat(
 						currentSiteURL, urlSeparator,
-						friendlyURLEntry.getUrlTitle()),
+						SitemapURLProviderUtil.getUrlTitle(
+							friendlyURLEntryUrlTitles)),
 					themeDisplay, layout, availableLocales),
-				languageIds);
+				languageIdToUrlTitleMap.keySet());
 
 		String productFriendlyURL = alternateFriendlyURLs.get(
 			_portal.getLocale(themeDisplay.getRequest()));
@@ -308,6 +237,7 @@ public class CPDefinitionSitemapURLProvider implements SitemapURLProvider {
 
 		Set<Locale> availableLocales = _language.getAvailableLocales(
 			layout.getGroupId());
+		long classNameId = _portal.getClassNameId(CProduct.class);
 		String currentSiteURL = _portal.getGroupFriendlyURL(
 			layout.getLayoutSet(), themeDisplay, false, false);
 		UnicodeProperties typeSettingsUnicodeProperties =
@@ -328,25 +258,26 @@ public class CPDefinitionSitemapURLProvider implements SitemapURLProvider {
 				return;
 			}
 
-			Map<Long, FriendlyURLEntry> friendlyURLEntriesMap =
-				_getFriendlyURLEntriesMap(cpDefinitions);
-
-			Map<Long, List<String>> languageIdsMap = _getLanguageIdsMap(
-				friendlyURLEntriesMap.values());
+			Map<Long, FriendlyURLEntryUrlTitles> friendlyURLEntryUrlTitlesMap =
+				_friendlyURLEntryLocalService.
+					getMainFriendlyURLEntryUrlTitlesMap(
+						classNameId,
+						TransformUtil.transformToLongArray(
+							cpDefinitions, CPDefinition::getCProductId));
 
 			for (CPDefinition cpDefinition : cpDefinitions) {
-				FriendlyURLEntry friendlyURLEntry = friendlyURLEntriesMap.get(
-					cpDefinition.getCProductId());
+				FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+					friendlyURLEntryUrlTitlesMap.get(
+						cpDefinition.getCProductId());
 
-				if (friendlyURLEntry == null) {
+				if (friendlyURLEntryUrlTitles == null) {
 					continue;
 				}
 
 				_visitCPDefinition(
-					availableLocales, currentSiteURL, element, friendlyURLEntry,
-					languageIdsMap.get(
-						friendlyURLEntry.getFriendlyURLEntryId()),
-					layout, cpDefinition.getModifiedDate(), themeDisplay,
+					availableLocales, currentSiteURL, element,
+					friendlyURLEntryUrlTitles, layout,
+					cpDefinition.getModifiedDate(), themeDisplay,
 					typeSettingsUnicodeProperties, urlSeparator);
 			}
 

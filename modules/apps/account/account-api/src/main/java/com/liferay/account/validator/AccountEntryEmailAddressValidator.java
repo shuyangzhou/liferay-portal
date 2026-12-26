@@ -24,8 +24,6 @@ public interface AccountEntryEmailAddressValidator {
 
 	public boolean isValidDomainFormat(String domain);
 
-	public boolean isValidDomainStrict(String domainOrEmailAddress);
-
 	public boolean isValidEmailAddressFormat(String emailAddress);
 
 }

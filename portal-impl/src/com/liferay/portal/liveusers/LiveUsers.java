@@ -71,12 +71,9 @@ public class LiveUsers {
 		liveUsers.remove(groupId);
 	}
 
-	public static Set<Long> getGroupUsers(long companyId, long groupId) {
-		return _getGroupUsers(_getLiveUsers(companyId), groupId);
-	}
-
 	public static int getGroupUsersCount(long companyId, long groupId) {
-		Set<Long> groupUsers = getGroupUsers(companyId, groupId);
+		Set<Long> groupUsers = _getGroupUsers(
+			_getLiveUsers(companyId), groupId);
 
 		return groupUsers.size();
 	}
@@ -92,15 +89,8 @@ public class LiveUsers {
 	}
 
 	public static Map<String, UserTracker> getSessionUsers(long companyId) {
-		Map<String, UserTracker> sessionUsers = _sessionUsers.get(companyId);
-
-		if (sessionUsers == null) {
-			sessionUsers = new ConcurrentHashMap<>();
-
-			_sessionUsers.put(companyId, sessionUsers);
-		}
-
-		return sessionUsers;
+		return _sessionUsers.computeIfAbsent(
+			companyId, key -> new ConcurrentHashMap<>());
 	}
 
 	public static int getSessionUsersCount(long companyId) {
@@ -274,30 +264,16 @@ public class LiveUsers {
 			return;
 		}
 
-		Map<Long, Map<Long, Set<String>>> clusterUsers = _clusterUsers.get(
-			clusterNodeId);
+		Map<Long, Map<Long, Set<String>>> clusterUsers =
+			_clusterUsers.computeIfAbsent(
+				clusterNodeId, key -> new ConcurrentHashMap<>());
 
-		if (clusterUsers == null) {
-			clusterUsers = new ConcurrentHashMap<>();
+		Map<Long, Set<String>> companyUsers = clusterUsers.computeIfAbsent(
+			companyId, key -> new ConcurrentHashMap<>());
 
-			_clusterUsers.put(clusterNodeId, clusterUsers);
-		}
-
-		Map<Long, Set<String>> companyUsers = clusterUsers.get(companyId);
-
-		if (companyUsers == null) {
-			companyUsers = new ConcurrentHashMap<>();
-
-			clusterUsers.put(companyId, companyUsers);
-		}
-
-		Set<String> userSessions = companyUsers.get(userId);
-
-		if (userSessions == null) {
-			userSessions = Collections.newSetFromMap(new ConcurrentHashMap<>());
-
-			companyUsers.put(userId, userSessions);
-		}
+		Set<String> userSessions = companyUsers.computeIfAbsent(
+			userId,
+			key -> Collections.newSetFromMap(new ConcurrentHashMap<>()));
 
 		userSessions.add(sessionId);
 	}
@@ -325,27 +301,14 @@ public class LiveUsers {
 	private static Set<Long> _getGroupUsers(
 		Map<Long, Set<Long>> liveUsers, long groupId) {
 
-		Set<Long> groupUsers = liveUsers.get(groupId);
-
-		if (groupUsers == null) {
-			groupUsers = Collections.newSetFromMap(new ConcurrentHashMap<>());
-
-			liveUsers.put(groupId, groupUsers);
-		}
-
-		return groupUsers;
+		return liveUsers.computeIfAbsent(
+			groupId,
+			key -> Collections.newSetFromMap(new ConcurrentHashMap<>()));
 	}
 
 	private static Map<Long, Set<Long>> _getLiveUsers(long companyId) {
-		Map<Long, Set<Long>> liveUsers = _liveUsers.get(companyId);
-
-		if (liveUsers == null) {
-			liveUsers = new ConcurrentHashMap<>();
-
-			_liveUsers.put(companyId, liveUsers);
-		}
-
-		return liveUsers;
+		return _liveUsers.computeIfAbsent(
+			companyId, key -> new ConcurrentHashMap<>());
 	}
 
 	private static List<UserTracker> _getUserTrackers(
@@ -360,16 +323,8 @@ public class LiveUsers {
 	private static Map<Long, List<UserTracker>> _getUserTrackersMap(
 		long companyId) {
 
-		Map<Long, List<UserTracker>> userTrackersMap = _userTrackers.get(
-			companyId);
-
-		if (userTrackersMap == null) {
-			userTrackersMap = new ConcurrentHashMap<>();
-
-			_userTrackers.put(companyId, userTrackersMap);
-		}
-
-		return userTrackersMap;
+		return _userTrackers.computeIfAbsent(
+			companyId, key -> new ConcurrentHashMap<>());
 	}
 
 	private static void _removeClusterUser(
@@ -432,7 +387,7 @@ public class LiveUsers {
 		}
 	}
 
-	private static Map<Long, Set<Long>> _updateGroupStatus(
+	private static void _updateGroupStatus(
 		long companyId, long userId, boolean signedIn) {
 
 		Map<Long, Set<Long>> liveUsers = _getLiveUsers(companyId);
@@ -455,8 +410,6 @@ public class LiveUsers {
 				groupUsers.remove(userId);
 			}
 		}
-
-		return liveUsers;
 	}
 
 	private LiveUsers() {

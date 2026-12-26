@@ -147,49 +147,40 @@ public class ComponentTag extends ParamAndPropertyAncestorTagImpl {
 	}
 
 	protected boolean isPositionInline() {
-		Boolean positionInline = null;
-
 		HttpServletRequest httpServletRequest = getRequest();
 
 		String fragmentId = ParamUtil.getString(httpServletRequest, "p_f_id");
 
 		if (Validator.isNotNull(fragmentId)) {
-			positionInline = true;
+			return true;
 		}
 
-		if (positionInline == null) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
-			if (themeDisplay.isIsolated() ||
-				themeDisplay.isLifecycleResource() ||
-				themeDisplay.isStateExclusive()) {
+		if (themeDisplay.isIsolated() || themeDisplay.isLifecycleResource() ||
+			themeDisplay.isStateExclusive()) {
 
-				positionInline = true;
-			}
-
-			PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-			String portletId = portletDisplay.getId();
-
-			if (Validator.isNotNull(portletId) &&
-				themeDisplay.isPortletEmbedded(
-					themeDisplay.getScopeGroupId(), themeDisplay.getLayout(),
-					portletId)) {
-
-				positionInline = true;
-			}
+			return true;
 		}
 
-		if (positionInline == null) {
-			positionInline = false;
+		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+		String portletId = portletDisplay.getId();
+
+		if (Validator.isNotNull(portletId) &&
+			themeDisplay.isPortletEmbedded(
+				themeDisplay.getScopeGroupId(), themeDisplay.getLayout(),
+				portletId)) {
+
+			return true;
 		}
 
-		return positionInline;
+		return false;
 	}
 
-	private String _getRenderInvocation(String variableName) {
+	private String _getRenderInvocation(String constructorName) {
 		StringBundler sb = new StringBundler(14);
 
 		sb.append("Liferay.component('");
@@ -198,14 +189,14 @@ public class ComponentTag extends ParamAndPropertyAncestorTagImpl {
 
 		if (componentId == null) {
 			componentId =
-				_UNNAMED_COMPONENT_NAME + PortalUtil.getUniqueElementId();
+				"__UNNAMED_COMPONENT__" + PortalUtil.getUniqueElementId();
 		}
 
 		sb.append(componentId);
 
 		sb.append("', new ");
-		sb.append(variableName);
-		sb.append(".default(");
+		sb.append(constructorName);
+		sb.append("(");
 
 		HttpServletRequest httpServletRequest = getRequest();
 
@@ -264,20 +255,7 @@ public class ComponentTag extends ParamAndPropertyAncestorTagImpl {
 					httpServletRequest),
 				"ComponentModule", module));
 
-		StringBundler contentSB = new StringBundler(12);
-
-		contentSB.append("Liferay.component('");
-
-		String componentId = getComponentId();
-
-		if (componentId == null) {
-			componentId =
-				_UNNAMED_COMPONENT_NAME + PortalUtil.getUniqueElementId();
-		}
-
-		contentSB.append(componentId);
-
-		contentSB.append("', new ComponentModule(");
+		String javaScriptCode = _getRenderInvocation("ComponentModule");
 
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
@@ -285,38 +263,13 @@ public class ComponentTag extends ParamAndPropertyAncestorTagImpl {
 
 		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
 
-		contentSB.append(
-			_jsonSerializer.serializeDeep(
-				HashMapBuilder.putAll(
-					getContext()
-				).put(
-					"namespace", portletDisplay.getNamespace()
-				).put(
-					"spritemap", themeDisplay.getPathThemeSpritemap()
-				).build()));
-
-		String containerId = getContainerId();
-
-		if (Validator.isNotNull(containerId)) {
-			contentSB.append(", '");
-			contentSB.append(containerId);
-			contentSB.append("'");
-		}
-
-		contentSB.append("), { destroyOnNavigate: ");
-		contentSB.append(_destroyOnNavigate);
-		contentSB.append(", portletId: '");
-		contentSB.append(portletDisplay.getId());
-		contentSB.append("'});");
-
 		String portletId = portletDisplay.getId();
 
 		if (isPositionInline()) {
 			ScriptData scriptData = new ScriptData();
 
 			scriptData.append(
-				portletId,
-				new JSFragment(null, contentSB.toString(), esImports));
+				portletId, new JSFragment(null, javaScriptCode, esImports));
 
 			JspWriter jspWriter = pageContext.getOut();
 
@@ -334,15 +287,14 @@ public class ComponentTag extends ParamAndPropertyAncestorTagImpl {
 			}
 
 			scriptData.append(
-				portletId,
-				new JSFragment(null, contentSB.toString(), esImports));
+				portletId, new JSFragment(null, javaScriptCode, esImports));
 		}
 	}
 
 	private void _renderJavaScript(String module) throws IOException {
 		String variableName = _getVariableName(module);
 
-		String javaScriptCode = _getRenderInvocation(variableName);
+		String javaScriptCode = _getRenderInvocation(variableName + ".default");
 
 		HttpServletRequest httpServletRequest = getRequest();
 
@@ -374,9 +326,6 @@ public class ComponentTag extends ParamAndPropertyAncestorTagImpl {
 			PortalUtil.getPortletId(httpServletRequest), javaScriptCode,
 			module + " as " + variableName, ScriptData.ModulesType.ES6);
 	}
-
-	private static final String _UNNAMED_COMPONENT_NAME =
-		"__UNNAMED_COMPONENT__";
 
 	private static final char[] _UNSAFE_MODULE_NAME_CHARS = {
 		CharPool.PERIOD, CharPool.DASH

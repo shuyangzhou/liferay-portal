@@ -26,17 +26,15 @@ import com.liferay.journal.util.JournalContent;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.template.TemplateHandler;
 import com.liferay.portal.kernel.template.TemplateVariableCodeHandler;
 import com.liferay.portal.kernel.template.TemplateVariableGroup;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Date;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -61,20 +59,14 @@ public class JournalTemplateHandler extends BaseDDMTemplateHandler {
 
 	@Override
 	public Map<String, Object> getCustomContextObjects() {
-		Map<String, Object> contextObjects = new HashMap<>();
-
-		try {
-			contextObjects.put("journalContent", _journalContent);
+		return HashMapBuilder.<String, Object>put(
 
 			// Deprecated
 
-			contextObjects.put("journalContentUtil", _journalContent);
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		return contextObjects;
+			"journalContentUtil", _journalContent
+		).put(
+			"journalContent", _journalContent
+		).build();
 	}
 
 	@Override
@@ -309,9 +301,6 @@ public class JournalTemplateHandler extends BaseDDMTemplateHandler {
 
 		return journalReservedTemplateVariableGroup;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		JournalTemplateHandler.class);
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;

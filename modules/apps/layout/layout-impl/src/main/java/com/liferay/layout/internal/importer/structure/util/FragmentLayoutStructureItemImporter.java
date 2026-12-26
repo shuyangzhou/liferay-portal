@@ -32,8 +32,8 @@ import com.liferay.headless.delivery.dto.v1_0.ActionExecutionResult;
 import com.liferay.headless.delivery.dto.v1_0.FragmentLink;
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.layout.importer.PortletPermissionsImporter;
+import com.liferay.layout.importer.PortletPreferencesPortletConfigurationImporter;
 import com.liferay.layout.internal.importer.LayoutStructureItemImporterContext;
-import com.liferay.layout.internal.importer.helper.PortletConfigurationImporterHelper;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
@@ -105,10 +105,11 @@ public class FragmentLayoutStructureItemImporter
 		FragmentEntryProcessorRegistry fragmentEntryProcessorRegistry,
 		FragmentEntryValidator fragmentEntryValidator,
 		FragmentRendererRegistry fragmentRendererRegistry,
-		PortletConfigurationImporterHelper portletConfigurationImporterHelper,
 		PortletFileRepository portletFileRepository,
 		PortletLocalService portletLocalService,
 		PortletPermissionsImporter portletPermissionsImporter,
+		PortletPreferencesPortletConfigurationImporter
+			portletPreferencesPortletConfigurationImporter,
 		SegmentsExperienceLocalService segmentsExperienceLocalService) {
 
 		_companyLocalService = companyLocalService;
@@ -122,11 +123,11 @@ public class FragmentLayoutStructureItemImporter
 		_fragmentEntryProcessorRegistry = fragmentEntryProcessorRegistry;
 		_fragmentEntryValidator = fragmentEntryValidator;
 		_fragmentRendererRegistry = fragmentRendererRegistry;
-		_portletConfigurationImporterHelper =
-			portletConfigurationImporterHelper;
 		_portletFileRepository = portletFileRepository;
 		_portletLocalService = portletLocalService;
 		_portletPermissionsImporter = portletPermissionsImporter;
+		_portletPreferencesPortletConfigurationImporter =
+			portletPreferencesPortletConfigurationImporter;
 		_segmentsExperienceLocalService = segmentsExperienceLocalService;
 	}
 
@@ -1237,10 +1238,11 @@ public class FragmentLayoutStructureItemImporter
 			Map<String, Object> widgetConfigDefinitionMap =
 				(Map<String, Object>)widgetInstanceMap.get("widgetConfig");
 
-			_portletConfigurationImporterHelper.importPortletConfiguration(
-				layout.getPlid(),
-				PortletIdCodec.encode(widgetName, widgetInstanceId),
-				widgetConfigDefinitionMap);
+			_portletPreferencesPortletConfigurationImporter.
+				importPortletConfiguration(
+					layout.getPlid(),
+					PortletIdCodec.encode(widgetName, widgetInstanceId),
+					widgetConfigDefinitionMap);
 
 			List<Map<String, Object>> widgetPermissionsMaps =
 				(List<Map<String, Object>>)widgetInstanceMap.get(
@@ -1603,11 +1605,11 @@ public class FragmentLayoutStructureItemImporter
 		_fragmentEntryProcessorRegistry;
 	private final FragmentEntryValidator _fragmentEntryValidator;
 	private final FragmentRendererRegistry _fragmentRendererRegistry;
-	private final PortletConfigurationImporterHelper
-		_portletConfigurationImporterHelper;
 	private final PortletFileRepository _portletFileRepository;
 	private final PortletLocalService _portletLocalService;
 	private final PortletPermissionsImporter _portletPermissionsImporter;
+	private final PortletPreferencesPortletConfigurationImporter
+		_portletPreferencesPortletConfigurationImporter;
 	private final SegmentsExperienceLocalService
 		_segmentsExperienceLocalService;
 

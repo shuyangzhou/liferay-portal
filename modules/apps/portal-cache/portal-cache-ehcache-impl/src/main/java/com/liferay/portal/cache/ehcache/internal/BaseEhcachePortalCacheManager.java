@@ -711,15 +711,14 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 					Cache<?, ?> cache = _cacheManager.getCache(
 						portalCacheName, cacheConfiguration.getKeyType(),
 						cacheConfiguration.getValueType());
+					PortalCache<K, V> portalCache = fetchPortalCache(
+						portalCacheName);
 
-					if (cache != null) {
+					if ((cache != null) || (portalCache != null)) {
 						if (_log.isInfoEnabled()) {
 							_log.info(
 								"Overriding existing cache " + portalCacheName);
 						}
-
-						PortalCache<K, V> portalCache = fetchPortalCache(
-							portalCacheName);
 
 						if (portalCache != null) {
 							BaseEhcachePortalCache<K, V>

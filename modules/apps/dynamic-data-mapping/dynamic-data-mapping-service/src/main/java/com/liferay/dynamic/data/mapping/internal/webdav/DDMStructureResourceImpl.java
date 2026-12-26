@@ -46,7 +46,7 @@ public class DDMStructureResourceImpl extends BaseResourceImpl {
 
 	@Override
 	public String getContentType() {
-		return ContentTypes.TEXT_XML;
+		return ContentTypes.APPLICATION_JSON;
 	}
 
 	@Override

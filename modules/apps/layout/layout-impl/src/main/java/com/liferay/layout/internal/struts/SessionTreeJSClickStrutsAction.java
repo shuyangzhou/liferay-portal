@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.SessionTreeJSClicks;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -118,11 +117,9 @@ public class SessionTreeJSClickStrutsAction implements StrutsAction {
 
 			httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
-			String json = _getCheckedLayoutIds(httpServletRequest, treeId);
-
-			if (Validator.isNotNull(json)) {
-				ServletResponseUtil.write(httpServletResponse, json);
-			}
+			ServletResponseUtil.write(
+				httpServletResponse,
+				_getCheckedLayoutIds(httpServletRequest, treeId));
 		}
 		catch (Exception exception) {
 			_portal.sendError(
@@ -147,10 +144,6 @@ public class SessionTreeJSClickStrutsAction implements StrutsAction {
 			0L);
 
 		for (long checkedLayoutId : checkedLayoutIds) {
-			if (checkedLayoutId == LayoutConstants.DEFAULT_PLID) {
-				jsonArray.put(String.valueOf(LayoutConstants.DEFAULT_PLID));
-			}
-
 			jsonArray.put(String.valueOf(checkedLayoutId));
 		}
 

@@ -70,6 +70,12 @@ public class PortletPermissionsImporterImpl
 			return;
 		}
 
+		Group group = _groupLocalService.getGroup(layout.getGroupId());
+
+		List<String> actionIds = TransformUtil.transform(
+			_resourceActionLocalService.getResourceActions(portletName),
+			ResourceAction::getActionId);
+
 		Map<Long, String[]> roleIdsToActionIds = new HashMap<>();
 
 		for (Map<String, Object> widgetPermissionsMap : widgetPermissionsMaps) {
@@ -89,8 +95,6 @@ public class PortletPermissionsImporterImpl
 				}
 			}
 
-			Group group = _groupLocalService.getGroup(layout.getGroupId());
-
 			if ((role.getType() == RoleConstants.TYPE_ORGANIZATION) &&
 				!group.isOrganization()) {
 
@@ -100,19 +104,13 @@ public class PortletPermissionsImporterImpl
 				continue;
 			}
 
-			List<ResourceAction> resourceActions =
-				_resourceActionLocalService.getResourceActions(portletName);
-
-			if (ListUtil.isEmpty(resourceActions)) {
+			if (actionIds.isEmpty()) {
 				continue;
 			}
 
-			List<String> resourceActionsIds = TransformUtil.transform(
-				resourceActions, ResourceAction::getActionId);
-
 			List<String> actionKeys = ListUtil.filter(
 				(List<String>)widgetPermissionsMap.get("actionKeys"),
-				resourceActionsIds::contains);
+				actionIds::contains);
 
 			if (ListUtil.isEmpty(actionKeys)) {
 				continue;

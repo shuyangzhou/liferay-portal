@@ -30,10 +30,6 @@ import java.util.TreeSet;
  */
 public class HotDeployEvent {
 
-	public HotDeployEvent(ServletContext servletContext) {
-		this(servletContext, servletContext.getClassLoader());
-	}
-
 	public HotDeployEvent(
 		ServletContext servletContext, ClassLoader contextClassLoader) {
 

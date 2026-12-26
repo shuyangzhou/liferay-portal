@@ -51,14 +51,6 @@ public class LayoutTemplateLocator {
 		_themeId = themeId;
 	}
 
-	public LayoutTemplateLocator(
-		String layoutTemplateId, boolean standard, String themeId) {
-
-		_layoutTemplateId = layoutTemplateId;
-		_standard = standard;
-		_themeId = themeId;
-	}
-
 	public String getLayoutTemplateId() {
 		return _layoutTemplateId;
 	}

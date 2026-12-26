@@ -38,10 +38,6 @@ public class TemplateManagerUtil {
 		return _templateManagers.keySet();
 	}
 
-	public static boolean hasTemplateManager(String templateManagerName) {
-		return _templateManagers.containsKey(templateManagerName);
-	}
-
 	private static TemplateManager _getTemplateManagerChecked(
 			String templateManagerName)
 		throws TemplateException {

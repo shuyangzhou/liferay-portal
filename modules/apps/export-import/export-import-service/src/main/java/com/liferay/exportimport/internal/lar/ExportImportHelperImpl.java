@@ -1790,18 +1790,7 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 			return null;
 		}
 
-		MissingReference missingReference = new MissingReference(element);
-
-		Map<Long, Long> groupIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				Group.class);
-
-		missingReference.setGroupId(
-			MapUtil.getLong(
-				groupIds,
-				GetterUtil.getLong(element.attributeValue("group-id"))));
-
-		return missingReference;
+		return new MissingReference(element);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

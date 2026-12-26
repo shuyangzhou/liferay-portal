@@ -33,10 +33,6 @@ public class TemplateManagerUtilTest {
 			TemplateManager.class.getClassLoader(),
 			new Class<?>[] {TemplateManager.class},
 			(proxy, method, args) -> {
-				if (Objects.equals(method.getName(), "getName")) {
-					return _TEST_TEMPLATE_MANAGER_NAME;
-				}
-
 				if (Objects.equals(method.getName(), "getTemplate") &&
 					(args[0] == _TEMPLATE_RESOURCE)) {
 
@@ -82,14 +78,6 @@ public class TemplateManagerUtilTest {
 		Assert.assertTrue(
 			templateManagerNames.toString(),
 			templateManagerNames.contains(_TEST_TEMPLATE_MANAGER_NAME));
-	}
-
-	@Test
-	public void testHasTemplateManager() {
-		Assert.assertTrue(
-			_TEST_TEMPLATE_MANAGER_NAME + " not found",
-			TemplateManagerUtil.hasTemplateManager(
-				_TEST_TEMPLATE_MANAGER_NAME));
 	}
 
 	private static final Template _TEMPLATE = ProxyFactory.newDummyInstance(

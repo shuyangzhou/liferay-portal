@@ -364,6 +364,8 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 					(BigDecimal)GetterUtil.getNumber(
 						orderItem.getUnitPriceWithTaxAmount(),
 						BigDecimal.ZERO));
+
+			_recalculatePrice(commerceOrder);
 		}
 
 		// Expando
@@ -396,10 +398,7 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 
 		orderItem.setExternalReferenceCode(() -> externalReferenceCode);
 
-		return _addOrderItem(
-			_commerceOrderService.getCommerceOrder(
-				GetterUtil.getLong(orderItem.getOrderId())),
-			orderItem);
+		return _addOrderItem(_getCommerceOrder(orderItem), orderItem);
 	}
 
 	private OrderItem _addOrderItem(
@@ -493,6 +492,8 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 					(BigDecimal)GetterUtil.get(
 						orderItem.getUnitPriceWithTaxAmount(),
 						commerceOrderItem.getUnitPriceWithTaxAmount()));
+
+			_recalculatePrice(commerceOrder);
 		}
 
 		// Expando
@@ -508,6 +509,29 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 		return _toOrderItem(commerceOrderItem.getCommerceOrderItemId());
 	}
 
+	private CommerceOrder _getCommerceOrder(OrderItem orderItem)
+		throws Exception {
+
+		long orderId = GetterUtil.getLong(orderItem.getOrderId());
+
+		if (orderId > 0) {
+			return _commerceOrderService.getCommerceOrder(orderId);
+		}
+
+		CommerceOrder commerceOrder =
+			_commerceOrderService.fetchCommerceOrderByExternalReferenceCode(
+				orderItem.getOrderExternalReferenceCode(),
+				contextCompany.getCompanyId());
+
+		if (commerceOrder == null) {
+			throw new NoSuchOrderException(
+				"Unable to find order with external reference code " +
+					orderItem.getOrderExternalReferenceCode());
+		}
+
+		return commerceOrder;
+	}
+
 	private Map<String, Serializable> _getExpandoBridgeAttributes(
 		OrderItem orderItem) {
 
@@ -515,6 +539,18 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 			CommerceOrderItem.class.getName(), contextCompany.getCompanyId(),
 			orderItem.getCustomFields(),
 			contextAcceptLanguage.getPreferredLocale());
+	}
+
+	private void _recalculatePrice(CommerceOrder commerceOrder)
+		throws Exception {
+
+		_commerceOrderService.recalculatePrice(
+			commerceOrder.getCommerceOrderId(),
+			_commerceContextFactory.create(
+				commerceOrder.getCommerceAccountId(),
+				commerceOrder.getGroupId(), null,
+				commerceOrder.getCommerceOrderId(),
+				contextCompany.getCompanyId()));
 	}
 
 	private OrderItem _toOrderItem(long commerceOrderItemId) throws Exception {
@@ -549,6 +585,9 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 
 		serviceContext.setAttribute("validateOrder", Boolean.FALSE);
 
+		CommerceOrderItem originalCommerceOrderItem =
+			(CommerceOrderItem)commerceOrderItem.clone();
+
 		commerceOrderItem = _commerceOrderItemService.updateCommerceOrderItem(
 			orderItem.getExternalReferenceCode(),
 			commerceOrderItem.getCommerceOrderItemId(),
@@ -573,6 +612,13 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 				PermissionThreadLocal.getPermissionChecker(),
 				commerceOrder.getGroupId(),
 				CommerceActionKeys.MANAGE_COMMERCE_ORDER_PRICES)) {
+
+			if ((originalCommerceOrderItem.isDiscountManuallyAdjusted() ||
+				 originalCommerceOrderItem.isPriceManuallyAdjusted()) &&
+				(quantity.compareTo(commerceOrderItem.getQuantity()) == 0)) {
+
+				commerceOrderItem = originalCommerceOrderItem;
+			}
 
 			commerceOrderItem =
 				_commerceOrderItemService.updateCommerceOrderItemPrices(
@@ -629,6 +675,8 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 					(BigDecimal)GetterUtil.get(
 						orderItem.getUnitPriceWithTaxAmount(),
 						commerceOrderItem.getUnitPriceWithTaxAmount()));
+
+			_recalculatePrice(commerceOrder);
 		}
 
 		// Expando

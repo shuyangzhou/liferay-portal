@@ -15,6 +15,7 @@ import com.liferay.object.model.ObjectFieldSetting;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.vulcan.extension.PropertyDefinition;
@@ -119,8 +120,11 @@ public class LongTextObjectFieldBusinessType
 		throws PortalException {
 
 		validateMaxLength(
-			DynamicObjectDefinitionTableUtil.getMaxLength(
-				objectField.getBusinessType()),
+			GetterUtil.getInteger(
+				objectFieldSettingsValuesMap.get(
+					ObjectFieldSettingConstants.NAME_MAX_LENGTH),
+				DynamicObjectDefinitionTableUtil.getMaxLength(
+					objectField.getBusinessType())),
 			ObjectFieldSettingConstants.NAME_DEFAULT_VALUE, defaultValue);
 	}
 

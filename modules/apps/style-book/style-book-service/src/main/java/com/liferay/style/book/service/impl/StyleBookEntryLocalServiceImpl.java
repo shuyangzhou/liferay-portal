@@ -60,6 +60,7 @@ import com.liferay.style.book.internal.util.StyleBookEntryPreviewFileEntryUtil;
 import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.model.StyleBookEntryVersion;
 import com.liferay.style.book.service.base.StyleBookEntryLocalServiceBaseImpl;
+import com.liferay.style.book.util.FrontendTokensValuesUtil;
 
 import java.util.Collections;
 import java.util.Date;
@@ -608,8 +609,9 @@ public class StyleBookEntryLocalServiceImpl
 				styleBookEntry.getFrontendTokensValues());
 
 		frontendTokensValuesJSONObject.put(
-			StyleBookConstants.FRONTEND_TOKEN_DEFINITION_ID_CUSTOM +
-				StringPool.COLON + frontendTokenName,
+			FrontendTokensValuesUtil.getFrontendTokensValuesKey(
+				StyleBookConstants.FRONTEND_TOKEN_DEFINITION_ID_CUSTOM,
+				frontendTokenName),
 			JSONUtil.put(
 				"cssVariableMapping", cssVariableMappingValue
 			).put(
@@ -727,12 +729,8 @@ public class StyleBookEntryLocalServiceImpl
 			String themeId, ServiceContext serviceContext)
 		throws PortalException {
 
-		StyleBookEntry styleBookEntry =
-			styleBookEntryPersistence.findByPrimaryKey(styleBookEntryId);
-
-		if (styleBookEntry != null) {
-			styleBookEntry = fetchPublished(styleBookEntry);
-		}
+		StyleBookEntry styleBookEntry = fetchPublished(
+			styleBookEntryPersistence.findByPrimaryKey(styleBookEntryId));
 
 		if (styleBookEntry == null) {
 			return null;
@@ -1129,8 +1127,6 @@ public class StyleBookEntryLocalServiceImpl
 	private void _validateStyleBookEntryKey(
 			long groupId, String styleBookEntryKey)
 		throws PortalException {
-
-		styleBookEntryKey = _getStyleBookEntryKey(styleBookEntryKey);
 
 		StyleBookEntry styleBookEntry = fetchStyleBookEntry(
 			groupId, styleBookEntryKey);

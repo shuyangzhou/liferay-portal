@@ -29,7 +29,7 @@ import jakarta.portlet.PortletResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -64,22 +64,24 @@ public class PreviewFragmentCollectionDisplayContext {
 	public JSONArray getFragmentsJSONArray() throws Exception {
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
-		FragmentCollection fragmentCollection =
-			FragmentCollectionLocalServiceUtil.fetchFragmentCollection(
-				_getGroupId(), getFragmentCollectionKey());
-
-		List<FragmentEntry> fragmentEntries = new ArrayList<>();
-
-		if (fragmentCollection != null) {
-			fragmentEntries = FragmentEntryLocalServiceUtil.getFragmentEntries(
-				fragmentCollection.getFragmentCollectionId());
-		}
+		List<FragmentEntry> fragmentEntries = Collections.emptyList();
 
 		FragmentCollectionContributor fragmentCollectionContributor =
 			_fragmentCollectionContributorRegistry.
 				getFragmentCollectionContributor(getFragmentCollectionKey());
 
-		if (fragmentCollectionContributor != null) {
+		if (fragmentCollectionContributor == null) {
+			FragmentCollection fragmentCollection =
+				FragmentCollectionLocalServiceUtil.fetchFragmentCollection(
+					_getGroupId(), getFragmentCollectionKey());
+
+			if (fragmentCollection != null) {
+				fragmentEntries =
+					FragmentEntryLocalServiceUtil.getFragmentEntries(
+						fragmentCollection.getFragmentCollectionId());
+			}
+		}
+		else {
 			fragmentEntries = fragmentCollectionContributor.getFragmentEntries(
 				_themeDisplay.getLocale());
 		}

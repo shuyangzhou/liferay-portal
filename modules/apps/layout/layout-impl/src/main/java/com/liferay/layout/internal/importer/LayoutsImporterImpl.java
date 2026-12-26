@@ -24,7 +24,6 @@ import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.processor.FragmentEntryProcessorRegistry;
 import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.fragment.renderer.FragmentRendererRegistry;
-import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentCollectionService;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
@@ -53,7 +52,6 @@ import com.liferay.layout.importer.LayoutsImporterResultEntry;
 import com.liferay.layout.importer.PortletPermissionsImporter;
 import com.liferay.layout.importer.PortletPreferencesPortletConfigurationImporter;
 import com.liferay.layout.internal.importer.exception.DropzoneLayoutStructureItemException;
-import com.liferay.layout.internal.importer.helper.PortletConfigurationImporterHelper;
 import com.liferay.layout.internal.importer.structure.util.CollectionItemLayoutStructureItemImporter;
 import com.liferay.layout.internal.importer.structure.util.CollectionLayoutStructureItemImporter;
 import com.liferay.layout.internal.importer.structure.util.ColumnLayoutStructureItemImporter;
@@ -360,9 +358,7 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 		_addLayoutStructureItemImporter(
 			new DropZoneLayoutStructureItemImporter(
 				_companyLocalService, _depotEntryLocalService,
-				_fragmentCollectionContributorRegistry,
-				_fragmentCollectionLocalService, _fragmentEntryLocalService,
-				_fragmentRendererRegistry));
+				_fragmentEntryLocalService));
 		_addLayoutStructureItemImporter(new FormLayoutStructureItemImporter());
 		_addLayoutStructureItemImporter(
 			new FormRelationshipLayoutStructureItemImporter());
@@ -373,11 +369,6 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 		_addLayoutStructureItemImporter(
 			new FragmentDropZoneLayoutStructureItemImporter());
 
-		PortletConfigurationImporterHelper portletConfigurationImporterHelper =
-			new PortletConfigurationImporterHelper(
-				_layoutLocalService, _portletLocalService,
-				_portletPreferencesPortletConfigurationImporter);
-
 		_addLayoutStructureItemImporter(
 			new FragmentLayoutStructureItemImporter(
 				_companyLocalService, _depotEntryGroupRelLocalService,
@@ -385,16 +376,18 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 				_fragmentCollectionService, _fragmentEntryLinkLocalService,
 				_fragmentEntryLocalService, _fragmentEntryProcessorRegistry,
 				_fragmentEntryValidator, _fragmentRendererRegistry,
-				portletConfigurationImporterHelper, _portletFileRepository,
-				_portletLocalService, _portletPermissionsImporter,
+				_portletFileRepository, _portletLocalService,
+				_portletPermissionsImporter,
+				_portletPreferencesPortletConfigurationImporter,
 				_segmentsExperienceLocalService));
 
 		_addLayoutStructureItemImporter(new RowLayoutStructureItemImporter());
 		_addLayoutStructureItemImporter(
 			new WidgetLayoutStructureItemImporter(
 				_fragmentEntryLinkLocalService, _fragmentEntryProcessorRegistry,
-				portletConfigurationImporterHelper, _portletLocalService,
-				_portletPermissionsImporter, _portletRegistry));
+				_portletLocalService, _portletPermissionsImporter,
+				_portletPreferencesPortletConfigurationImporter,
+				_portletRegistry));
 	}
 
 	private void _addClientExtensionEntryRel(
@@ -2517,9 +2510,6 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 	@Reference
 	private FragmentCollectionContributorRegistry
 		_fragmentCollectionContributorRegistry;
-
-	@Reference
-	private FragmentCollectionLocalService _fragmentCollectionLocalService;
 
 	@Reference
 	private FragmentCollectionService _fragmentCollectionService;

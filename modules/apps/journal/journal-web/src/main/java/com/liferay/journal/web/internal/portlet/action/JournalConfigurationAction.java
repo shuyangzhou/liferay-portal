@@ -25,7 +25,6 @@ import jakarta.portlet.PortletConfig;
 import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Map;
 
@@ -54,18 +53,6 @@ public class JournalConfigurationAction
 			JournalWebConfiguration.class.getName(), _journalWebConfiguration);
 
 		return "/configuration_browse.jsp";
-	}
-
-	@Override
-	public void include(
-			PortletConfig portletConfig, HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws Exception {
-
-		httpServletRequest.setAttribute(
-			JournalWebConfiguration.class.getName(), _journalWebConfiguration);
-
-		super.include(portletConfig, httpServletRequest, httpServletResponse);
 	}
 
 	@Override

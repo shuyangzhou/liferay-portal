@@ -7,6 +7,7 @@ package com.liferay.layout.content.page.editor.web.internal.display.context;
 
 import com.liferay.audiences.constants.AudiencesPortletKeys;
 import com.liferay.audiences.service.AudiencesEntryService;
+import com.liferay.fragment.helper.FragmentEntryLinkHelper;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
@@ -75,6 +76,7 @@ public class EditElementVariationsDisplayContext {
 
 	public EditElementVariationsDisplayContext(
 		AudiencesEntryService audiencesEntryService,
+		FragmentEntryLinkHelper fragmentEntryLinkHelper,
 		FragmentEntryLinkLocalService fragmentEntryLinkLocalService,
 		HttpServletRequest httpServletRequest,
 		LayoutLocalService layoutLocalService,
@@ -86,6 +88,7 @@ public class EditElementVariationsDisplayContext {
 		SegmentsExperienceService segmentsExperienceService) {
 
 		_audiencesEntryService = audiencesEntryService;
+		_fragmentEntryLinkHelper = fragmentEntryLinkHelper;
 		_fragmentEntryLinkLocalService = fragmentEntryLinkLocalService;
 		_httpServletRequest = httpServletRequest;
 		_layoutLocalService = layoutLocalService;
@@ -390,7 +393,10 @@ public class EditElementVariationsDisplayContext {
 								fragmentEntryLink);
 
 						if (fragmentEntry != null) {
-							name = fragmentEntry.getName();
+							name =
+								_fragmentEntryLinkHelper.getFragmentEntryName(
+									fragmentEntryLink,
+									_themeDisplay.getLocale());
 						}
 					}
 				}
@@ -500,6 +506,7 @@ public class EditElementVariationsDisplayContext {
 		EditElementVariationsDisplayContext.class);
 
 	private final AudiencesEntryService _audiencesEntryService;
+	private final FragmentEntryLinkHelper _fragmentEntryLinkHelper;
 	private final FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 	private final HttpServletRequest _httpServletRequest;
 	private final LayoutLocalService _layoutLocalService;

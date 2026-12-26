@@ -322,6 +322,7 @@ public class StyleBookEntryZipProcessorImpl
 		String styleBookEntryContent = _getContent(zipFile, fileName);
 
 		String themeId = StringPool.BLANK;
+		String thumbnailPath = StringPool.BLANK;
 
 		if (Validator.isNotNull(styleBookEntryContent)) {
 			JSONObject styleBookEntryJSONObject = _jsonFactory.createJSONObject(
@@ -338,6 +339,7 @@ public class StyleBookEntryZipProcessorImpl
 				styleBookEntryJSONObject.getString("frontendTokensValuesPath"));
 			name = styleBookEntryJSONObject.getString("name");
 			themeId = styleBookEntryJSONObject.getString("themeId");
+			thumbnailPath = styleBookEntryJSONObject.getString("thumbnailPath");
 		}
 
 		StyleBookEntry styleBookEntry = _addStyleBookEntry(
@@ -359,11 +361,6 @@ public class StyleBookEntryZipProcessorImpl
 					styleBookEntry.getStyleBookEntryId(), 0,
 					new ServiceContext());
 			}
-
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				styleBookEntryContent);
-
-			String thumbnailPath = jsonObject.getString("thumbnailPath");
 
 			if (Validator.isNotNull(thumbnailPath)) {
 				_styleBookEntryService.updatePreviewFileEntryId(

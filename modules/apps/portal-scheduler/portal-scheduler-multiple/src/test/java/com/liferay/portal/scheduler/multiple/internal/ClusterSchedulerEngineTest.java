@@ -51,9 +51,6 @@ import java.io.Serializable;
 
 import java.lang.reflect.Constructor;
 
-import java.net.InetAddress;
-import java.net.NetworkInterface;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -1305,16 +1302,6 @@ public class ClusterSchedulerEngineTest {
 		public FutureClusterResponses execute(ClusterRequest clusterRequest) {
 			_clusterRequest = clusterRequest;
 
-			return null;
-		}
-
-		@Override
-		public InetAddress getBindInetAddress() {
-			return null;
-		}
-
-		@Override
-		public NetworkInterface getBindNetworkInterface() {
 			return null;
 		}
 

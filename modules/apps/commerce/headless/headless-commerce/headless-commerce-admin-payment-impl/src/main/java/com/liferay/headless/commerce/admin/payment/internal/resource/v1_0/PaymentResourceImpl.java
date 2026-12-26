@@ -438,6 +438,19 @@ public class PaymentResourceImpl
 				payment.getCurrencyExternalReferenceCode(),
 				GetterUtil.getLong(payment.getCurrencyId()));
 
+		int paymentStatus = CommerceOrderPaymentConstants.STATUS_PENDING;
+		int type = CommercePaymentEntryConstants.TYPE_PAYMENT;
+
+		CommercePaymentEntry commercePaymentEntry =
+			_commercePaymentEntryService.
+				fetchCommercePaymentEntryByExternalReferenceCode(
+					externalReferenceCode, contextCompany.getCompanyId());
+
+		if (commercePaymentEntry != null) {
+			paymentStatus = commercePaymentEntry.getPaymentStatus();
+			type = commercePaymentEntry.getType();
+		}
+
 		return _commercePaymentEntryService.addOrUpdateCommercePaymentEntry(
 			externalReferenceCode,
 			GetterUtil.getLong(
@@ -450,13 +463,10 @@ public class PaymentResourceImpl
 			payment.getComment(), payment.getPayload(),
 			payment.getPaymentIntegrationKey(),
 			_getPaymentIntegrationType(payment.getPaymentIntegrationKey()),
-			GetterUtil.getInteger(
-				payment.getPaymentStatus(),
-				CommerceOrderPaymentConstants.STATUS_PENDING),
+			GetterUtil.getInteger(payment.getPaymentStatus(), paymentStatus),
 			payment.getReasonKey(), payment.getRedirectURL(),
 			payment.getTransactionCode(),
-			GetterUtil.getInteger(
-				payment.getType(), CommercePaymentEntryConstants.TYPE_PAYMENT),
+			GetterUtil.getInteger(payment.getType(), type),
 			_serviceContextHelper.getServiceContext(contextUser));
 	}
 

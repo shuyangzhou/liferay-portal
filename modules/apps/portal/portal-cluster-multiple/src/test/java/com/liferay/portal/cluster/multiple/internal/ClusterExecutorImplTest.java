@@ -95,7 +95,7 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 			unicastMessages.toString(), unicastMessages.isEmpty());
 
 		ClusterRequest clusterRequest = ClusterRequest.createMulticastRequest(
-			StringPool.BLANK);
+			StringPool.BLANK, false);
 
 		FutureClusterResponses futureClusterResponses =
 			clusterExecutorImpl.execute(clusterRequest);
@@ -218,7 +218,7 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 		ClusterNodeResponse clusterNodeResponse =
 			clusterExecutorImpl.executeClusterRequest(
-				ClusterRequest.createMulticastRequest(StringPool.BLANK));
+				ClusterRequest.createMulticastRequest(StringPool.BLANK, false));
 
 		Exception exception1 = clusterNodeResponse.getException();
 
@@ -234,7 +234,8 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 			ClusterRequest.createMulticastRequest(
 				new MethodHandler(
 					new MethodKey(TestBean.class, "testMethod3", String.class),
-					timestamp)));
+					timestamp),
+				false));
 
 		try {
 			clusterNodeResponse.getResult();
@@ -255,7 +256,8 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 			ClusterRequest.createMulticastRequest(
 				new MethodHandler(
 					new MethodKey(TestBean.class, "testMethod1", String.class),
-					timestamp)));
+					timestamp),
+				false));
 
 		Assert.assertEquals(timestamp, clusterNodeResponse.getResult());
 
@@ -265,8 +267,8 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 		clusterNodeResponse = clusterExecutorImpl.executeClusterRequest(
 			ClusterRequest.createMulticastRequest(
-				new MethodHandler(
-					new MethodKey(TestBean.class, "testMethod5"))));
+				new MethodHandler(new MethodKey(TestBean.class, "testMethod5")),
+				false));
 
 		Assert.assertFalse((Boolean)clusterNodeResponse.getResult());
 

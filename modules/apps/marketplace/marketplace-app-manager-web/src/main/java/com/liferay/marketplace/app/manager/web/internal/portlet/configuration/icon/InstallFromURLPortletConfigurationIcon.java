@@ -62,7 +62,7 @@ public class InstallFromURLPortletConfigurationIcon
 
 	@Override
 	public double getWeight() {
-		return 102;
+		return 101;
 	}
 
 	@Override

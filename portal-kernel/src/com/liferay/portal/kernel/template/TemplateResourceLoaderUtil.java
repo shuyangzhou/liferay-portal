@@ -9,8 +9,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 
-import java.util.Set;
-
 import org.osgi.framework.BundleContext;
 
 /**
@@ -55,17 +53,6 @@ public class TemplateResourceLoaderUtil {
 		return templateResourceLoader.getTemplateResource(templateId);
 	}
 
-	public static TemplateResourceLoader getTemplateResourceLoader(
-			String templateResourceLoaderName)
-		throws TemplateException {
-
-		return _getTemplateResourceLoader(templateResourceLoaderName);
-	}
-
-	public static Set<String> getTemplateResourceLoaderNames() {
-		return _templateResourceLoaders.keySet();
-	}
-
 	public static boolean hasTemplateResource(
 			String templateResourceLoaderName, String templateId)
 		throws TemplateException {
@@ -74,12 +61,6 @@ public class TemplateResourceLoaderUtil {
 			_getTemplateResourceLoader(templateResourceLoaderName);
 
 		return templateResourceLoader.hasTemplateResource(templateId);
-	}
-
-	public static boolean hasTemplateResourceLoader(
-		String templateResourceLoaderName) {
-
-		return _templateResourceLoaders.containsKey(templateResourceLoaderName);
 	}
 
 	private static TemplateResourceLoader _getTemplateResourceLoader(

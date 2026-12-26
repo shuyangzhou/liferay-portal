@@ -34,11 +34,6 @@ public class CookiePolicyLayoutUtilityPageEntryViewRenderer
 		return LayoutUtilityPageEntryConstants.TYPE_COOKIE_POLICY;
 	}
 
-	@Override
-	public boolean isEnabled() {
-		return true;
-	}
-
 	@Reference
 	private Language _language;
 

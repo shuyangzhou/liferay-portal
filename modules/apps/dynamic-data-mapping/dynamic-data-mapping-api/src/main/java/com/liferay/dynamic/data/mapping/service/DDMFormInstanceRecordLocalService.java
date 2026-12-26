@@ -456,4 +456,4 @@ public interface DDMFormInstanceRecordLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-291790377
+// LIFERAY-SERVICE-BUILDER-HASH:-1623948618

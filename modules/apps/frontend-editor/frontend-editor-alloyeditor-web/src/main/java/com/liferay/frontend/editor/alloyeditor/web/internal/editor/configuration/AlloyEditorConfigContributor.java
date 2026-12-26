@@ -45,12 +45,7 @@ public class AlloyEditorConfigContributor
 
 		String extraPlugins = jsonObject.getString("extraPlugins");
 
-		if (Validator.isNotNull(extraPlugins)) {
-			extraPlugins += ",itemselector,media,videoembed";
-		}
-		else {
-			extraPlugins = "itemselector,media,videoembed";
-		}
+		extraPlugins = extraPlugins.concat(",itemselector,media,videoembed");
 
 		jsonObject.put(
 			"extraPlugins", extraPlugins

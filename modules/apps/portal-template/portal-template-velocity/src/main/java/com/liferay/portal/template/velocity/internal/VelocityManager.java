@@ -50,11 +50,6 @@ import org.osgi.service.component.annotations.Reference;
 public class VelocityManager extends BaseTemplateManager {
 
 	@Override
-	public String getName() {
-		return TemplateConstants.LANG_TYPE_VM;
-	}
-
-	@Override
 	public String[] getRestrictedVariables() {
 		return _velocityEngineConfiguration.restrictedVariables();
 	}

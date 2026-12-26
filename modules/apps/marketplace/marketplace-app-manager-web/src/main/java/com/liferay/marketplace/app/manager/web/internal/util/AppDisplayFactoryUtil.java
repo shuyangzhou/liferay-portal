@@ -41,35 +41,22 @@ import org.osgi.framework.Version;
  */
 public class AppDisplayFactoryUtil {
 
-	public static AppDisplay getAppDisplay(List<Bundle> bundles, long appId) {
-		try {
-			BundlesMap bundlesMap = new BundlesMap(bundles.size());
-
-			bundlesMap.load(bundles);
-
-			AppLocalService appLocalService = _appLocalServiceSnapshot.get();
-
-			return _createMarketplaceAppDisplay(
-				bundlesMap, appLocalService.getApp(appId));
-		}
-		catch (PortalException portalException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
-
-			return null;
-		}
-	}
-
 	public static AppDisplay getAppDisplay(
-		List<Bundle> bundles, String appTitle, Locale locale) {
+		List<Bundle> bundles, String app, Locale locale) {
 
 		AppDisplay appDisplay = null;
 
-		if (appTitle.equals(AppDisplay.APP_TITLE_UNCATEGORIZED)) {
+		if (Validator.isNumber(app)) {
+			appDisplay = _getAppDisplay(bundles, GetterUtil.getLong(app));
+
+			if (appDisplay != null) {
+				return appDisplay;
+			}
+		}
+
+		String appTitle = app;
+
+		if (app.equals(AppDisplay.APP_TITLE_UNCATEGORIZED)) {
 			appTitle = StringPool.BLANK;
 		}
 
@@ -248,6 +235,29 @@ public class AppDisplayFactoryUtil {
 			}
 
 			iterator.remove();
+		}
+	}
+
+	private static AppDisplay _getAppDisplay(List<Bundle> bundles, long appId) {
+		try {
+			BundlesMap bundlesMap = new BundlesMap(bundles.size());
+
+			bundlesMap.load(bundles);
+
+			AppLocalService appLocalService = _appLocalServiceSnapshot.get();
+
+			return _createMarketplaceAppDisplay(
+				bundlesMap, appLocalService.getApp(appId));
+		}
+		catch (PortalException portalException) {
+
+			// LPS-52675
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+
+			return null;
 		}
 	}
 

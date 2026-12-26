@@ -50,18 +50,6 @@ public class SelectStylebookLayoutVerticalCard implements VerticalCard {
 		return cssClass;
 	}
 
-	public StyleBookEntry getDefaultStyleBookEntry() {
-		if (_defaultStyleBookEntry != null) {
-			return _defaultStyleBookEntry;
-		}
-
-		_defaultStyleBookEntry =
-			DefaultStyleBookEntryUtil.getDefaultMasterStyleBookEntry(
-				_selLayout);
-
-		return _defaultStyleBookEntry;
-	}
-
 	@Override
 	public Map<String, String> getDynamicAttributes() {
 		return HashMapBuilder.put(
@@ -97,12 +85,14 @@ public class SelectStylebookLayoutVerticalCard implements VerticalCard {
 
 	@Override
 	public String getSubtitle() {
-		StyleBookEntry defaultStyleBookEntry = getDefaultStyleBookEntry();
+		StyleBookEntry defaultMasterStyleBookEntry =
+			DefaultStyleBookEntryUtil.getDefaultMasterStyleBookEntry(
+				_selLayout);
 
 		if ((_styleBookEntry.getStyleBookEntryId() <= 0) &&
-			(defaultStyleBookEntry != null)) {
+			(defaultMasterStyleBookEntry != null)) {
 
-			return defaultStyleBookEntry.getName();
+			return defaultMasterStyleBookEntry.getName();
 		}
 
 		return StringPool.DASH;
@@ -127,7 +117,6 @@ public class SelectStylebookLayoutVerticalCard implements VerticalCard {
 			styleBookEntryId, _styleBookEntry.getStyleBookEntryId());
 	}
 
-	private StyleBookEntry _defaultStyleBookEntry;
 	private final RenderRequest _renderRequest;
 	private final Layout _selLayout;
 	private final StyleBookEntry _styleBookEntry;

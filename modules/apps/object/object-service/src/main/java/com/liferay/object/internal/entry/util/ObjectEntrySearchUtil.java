@@ -78,17 +78,15 @@ public class ObjectEntrySearchUtil {
 	}
 
 	public static String getLanguageId() throws PortalException {
-		Locale locale = null;
-
-		HttpServletRequest httpServletRequest =
-			HttpServletRequestThreadLocal.getHttpServletRequest();
-
-		if (httpServletRequest != null) {
-			locale = httpServletRequest.getLocale();
-		}
+		Locale locale = LocaleThreadLocal.getThemeDisplayLocale();
 
 		if (locale == null) {
-			locale = LocaleThreadLocal.getThemeDisplayLocale();
+			HttpServletRequest httpServletRequest =
+				HttpServletRequestThreadLocal.getHttpServletRequest();
+
+			if (httpServletRequest != null) {
+				locale = httpServletRequest.getLocale();
+			}
 		}
 
 		if (locale == null) {

@@ -11,8 +11,6 @@ import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.document.library.helper.DLURLHelper;
-import com.liferay.document.library.kernel.model.DLFolderConstants;
-import com.liferay.document.library.kernel.processor.ImageProcessorUtil;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -29,7 +27,6 @@ import com.liferay.journal.model.JournalFeed;
 import com.liferay.journal.service.JournalFeedLocalService;
 import com.liferay.journal.util.JournalContent;
 import com.liferay.journal.web.internal.util.JournalSearcherUtil;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -37,7 +34,6 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Image;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseRSSMVCResourceCommand;
@@ -48,12 +44,8 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.service.ImageLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -83,7 +75,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -231,47 +222,6 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 		return _rssExporter.export(syndFeed);
 	}
 
-	private List<SyndEnclosure> _getDLEnclosures(String portalURL, String url) {
-		List<SyndEnclosure> syndEnclosures = new ArrayList<>();
-
-		FileEntry fileEntry = _getFileEntry(url);
-
-		if (fileEntry == null) {
-			return syndEnclosures;
-		}
-
-		SyndEnclosure syndEnclosure = new SyndEnclosure();
-
-		syndEnclosure.setLength(fileEntry.getSize());
-		syndEnclosure.setType(fileEntry.getMimeType());
-		syndEnclosure.setUrl(portalURL + url);
-
-		syndEnclosures.add(syndEnclosure);
-
-		return syndEnclosures;
-	}
-
-	private List<SyndLink> _getDLLinks(String portalURL, String url) {
-		List<SyndLink> syndLinks = new ArrayList<>();
-
-		FileEntry fileEntry = _getFileEntry(url);
-
-		if (fileEntry == null) {
-			return syndLinks;
-		}
-
-		SyndLink syndLink = new SyndLink();
-
-		syndLink.setHref(portalURL + url);
-		syndLink.setLength(fileEntry.getSize());
-		syndLink.setRel("enclosure");
-		syndLink.setType(fileEntry.getMimeType());
-
-		syndLinks.add(syndLink);
-
-		return syndLinks;
-	}
-
 	private String _getEntryURL(
 			ResourceRequest resourceRequest, JournalFeed feed,
 			JournalArticle article, ThemeDisplay themeDisplay)
@@ -308,197 +258,6 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 		).setParameter(
 			"groupId", article.getGroupId()
 		).buildString();
-	}
-
-	private FileEntry _getFileEntry(String url) {
-		FileEntry fileEntry = null;
-
-		Map<String, String[]> parameters =
-			HttpComponentsUtil.parameterMapFromString(
-				HttpComponentsUtil.getQueryString(url));
-
-		if (url.startsWith("/documents/")) {
-			String[] pathArray = StringUtil.split(url, CharPool.SLASH);
-
-			String uuid = null;
-			long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-			String title = null;
-
-			if (pathArray.length == 4) {
-				uuid = pathArray[3];
-			}
-			else if (pathArray.length == 5) {
-				folderId = GetterUtil.getLong(pathArray[3]);
-				title = HttpComponentsUtil.decodeURL(pathArray[4]);
-			}
-			else if (pathArray.length > 5) {
-				uuid = pathArray[5];
-			}
-
-			long groupId = GetterUtil.getLong(pathArray[2]);
-
-			try {
-				if (Validator.isNotNull(uuid)) {
-					fileEntry = _dlAppLocalService.getFileEntryByUuidAndGroupId(
-						uuid, groupId);
-				}
-				else {
-					fileEntry = _dlAppLocalService.getFileEntry(
-						groupId, folderId, title);
-				}
-			}
-			catch (Exception exception) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(exception);
-				}
-			}
-		}
-		else if (parameters.containsKey("folderId") &&
-				 parameters.containsKey("name")) {
-
-			try {
-				fileEntry = _dlAppLocalService.getFileEntry(
-					GetterUtil.getLong(parameters.get("fileEntryId")[0]));
-			}
-			catch (Exception exception) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(exception);
-				}
-			}
-		}
-		else {
-			String[] uuids = parameters.get("uuid");
-			String[] groupIds = parameters.get("groupId");
-
-			if ((uuids != null) && (groupIds != null)) {
-				try {
-					fileEntry = _dlAppLocalService.getFileEntryByUuidAndGroupId(
-						uuids[0], GetterUtil.getLong(groupIds[0]));
-				}
-				catch (Exception exception) {
-					if (_log.isWarnEnabled()) {
-						_log.warn(exception);
-					}
-				}
-			}
-		}
-
-		return fileEntry;
-	}
-
-	private List<SyndEnclosure> _getIGEnclosures(String portalURL, String url) {
-		List<SyndEnclosure> syndEnclosures = new ArrayList<>();
-
-		Object[] imageProperties = _getImageProperties(url);
-
-		if (imageProperties == null) {
-			return syndEnclosures;
-		}
-
-		SyndEnclosure syndEnclosure = new SyndEnclosure();
-
-		syndEnclosure.setLength((Long)imageProperties[1]);
-		syndEnclosure.setType(
-			MimeTypesUtil.getExtensionContentType(
-				imageProperties[0].toString()));
-		syndEnclosure.setUrl(portalURL + url);
-
-		syndEnclosures.add(syndEnclosure);
-
-		return syndEnclosures;
-	}
-
-	private List<SyndLink> _getIGLinks(String portalURL, String url) {
-		List<SyndLink> syndLinks = new ArrayList<>();
-
-		Object[] imageProperties = _getImageProperties(url);
-
-		if (imageProperties == null) {
-			return syndLinks;
-		}
-
-		SyndLink syndLink = new SyndLink();
-
-		syndLink.setHref(portalURL + url);
-		syndLink.setLength((Long)imageProperties[1]);
-		syndLink.setRel("enclosure");
-		syndLink.setType(
-			MimeTypesUtil.getExtensionContentType(
-				imageProperties[0].toString()));
-
-		syndLinks.add(syndLink);
-
-		return syndLinks;
-	}
-
-	private Image _getImage(String url) {
-		Image image = null;
-
-		Map<String, String[]> parameters =
-			HttpComponentsUtil.parameterMapFromString(
-				HttpComponentsUtil.getQueryString(url));
-
-		if (parameters.containsKey("image_id") ||
-			parameters.containsKey("img_id") ||
-			parameters.containsKey("i_id")) {
-
-			try {
-				String[] imageIdStrings = parameters.get("image_id");
-
-				if (imageIdStrings == null) {
-					imageIdStrings = parameters.get("img_id");
-				}
-
-				if (imageIdStrings == null) {
-					imageIdStrings = parameters.get("i_id");
-				}
-
-				long imageId = 0;
-
-				if (imageIdStrings != null) {
-					imageId = GetterUtil.getLong(imageIdStrings[0]);
-				}
-
-				image = _imageLocalService.fetchImage(imageId);
-			}
-			catch (Exception exception) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(exception);
-				}
-			}
-		}
-
-		return image;
-	}
-
-	private Object[] _getImageProperties(String url) {
-		String type = null;
-		long size = 0;
-
-		Image image = _getImage(url);
-
-		if (image != null) {
-			type = image.getType();
-			size = image.getSize();
-		}
-		else {
-			FileEntry fileEntry = _getFileEntry(url);
-
-			Set<String> imageMimeTypes = ImageProcessorUtil.getImageMimeTypes();
-
-			if ((fileEntry != null) &&
-				imageMimeTypes.contains(fileEntry.getMimeType())) {
-
-				type = fileEntry.getExtension();
-				size = fileEntry.getSize();
-			}
-		}
-
-		if (Validator.isNotNull(type)) {
-			return new Object[] {type, size};
-		}
-
-		return null;
 	}
 
 	private void _populateSearchContext(
@@ -638,7 +397,8 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 						fileEntry, fileEntry.getFileVersion(), null,
 						StringPool.BLANK, false, true);
 
-					url = _processURL(feed, url, themeDisplay, syndEntry);
+					_setEnclosuresAndLinks(
+						fileEntry, syndEntry, themeDisplay, url);
 
 					content = StringBundler.concat(
 						content, "<br /><br /><a href=\"",
@@ -647,10 +407,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			}
 			else if (Objects.equals(
 						ddmFormFieldValue.getType(),
-						DDMFormFieldTypeConstants.RICH_TEXT) ||
-					 Objects.equals(
-						 ddmFormFieldValue.getType(),
-						 DDMFormFieldTypeConstants.TEXT)) {
+						DDMFormFieldTypeConstants.TEXT)) {
 
 				syndContent.setType("text");
 
@@ -664,33 +421,26 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 		return content;
 	}
 
-	private String _processURL(
-		JournalFeed feed, String url, ThemeDisplay themeDisplay,
-		SyndEntry syndEntry) {
+	private void _setEnclosuresAndLinks(
+		FileEntry fileEntry, SyndEntry syndEntry, ThemeDisplay themeDisplay,
+		String url) {
 
-		url = StringUtil.replace(
-			url, new String[] {"@group_id@", "@image_path@", "@main_path@"},
-			new String[] {
-				String.valueOf(feed.getGroupId()), themeDisplay.getPathImage(),
-				themeDisplay.getPathMain()
-			});
+		SyndEnclosure syndEnclosure = new SyndEnclosure();
 
-		List<SyndEnclosure> syndEnclosures = _getDLEnclosures(
-			themeDisplay.getURLPortal(), url);
+		syndEnclosure.setLength(fileEntry.getSize());
+		syndEnclosure.setType(fileEntry.getMimeType());
+		syndEnclosure.setUrl(themeDisplay.getURLPortal() + url);
 
-		syndEnclosures.addAll(
-			_getIGEnclosures(themeDisplay.getURLPortal(), url));
+		syndEntry.setEnclosures(ListUtil.fromArray(syndEnclosure));
 
-		syndEntry.setEnclosures(syndEnclosures);
+		SyndLink syndLink = new SyndLink();
 
-		List<SyndLink> syndLinks = _getDLLinks(
-			themeDisplay.getURLPortal(), url);
+		syndLink.setHref(themeDisplay.getURLPortal() + url);
+		syndLink.setLength(fileEntry.getSize());
+		syndLink.setRel("enclosure");
+		syndLink.setType(fileEntry.getMimeType());
 
-		syndLinks.addAll(_getIGLinks(themeDisplay.getURLPortal(), url));
-
-		syndEntry.setLinks(syndLinks);
-
-		return url;
+		syndEntry.setLinks(ListUtil.fromArray(syndLink));
 	}
 
 	private static final String _XML_REQUUEST =
@@ -711,9 +461,6 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 
 	@Reference
 	private DLURLHelper _dlURLHelper;
-
-	@Reference
-	private ImageLocalService _imageLocalService;
 
 	@Reference
 	private JournalContent _journalContent;

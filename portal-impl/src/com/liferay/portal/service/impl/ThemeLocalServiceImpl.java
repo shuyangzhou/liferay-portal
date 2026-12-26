@@ -634,7 +634,7 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 			Theme theme = _themes.get(themeId);
 
 			if (theme == null) {
-				theme = ThemeFactoryUtil.getTheme(themeId);
+				theme = new ThemeImpl(themeId);
 			}
 
 			String templateExtension = GetterUtil.getString(

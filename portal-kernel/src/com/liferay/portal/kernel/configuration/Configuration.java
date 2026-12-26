@@ -13,8 +13,6 @@ import java.util.Properties;
  */
 public interface Configuration {
 
-	public void clearCache();
-
 	public boolean contains(String key);
 
 	public String get(String key);

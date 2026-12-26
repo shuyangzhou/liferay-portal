@@ -433,7 +433,7 @@ public class SchemaBuilder {
 
 	private static final String _COMPLEX_TYPE_OBJECT = "complex: Object";
 
-	private static final String _ISO_8601_PATTERN = "yyyy-MM-dd'T'hh:mm:ss'Z'";
+	private static final String _ISO_8601_PATTERN = "yyyy-MM-dd'T'HH:mm:ss'Z'";
 
 	private static final String _PROPERTY_KEY_TABLE_COMMENT =
 		"di.table.comment";

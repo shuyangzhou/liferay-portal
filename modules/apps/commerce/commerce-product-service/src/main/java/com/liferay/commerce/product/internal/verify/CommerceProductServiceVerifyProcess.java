@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.upgrade.util.UpgradeProcessUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
-import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 import com.liferay.portal.verify.VerifyProcess;
 
 import org.osgi.service.component.annotations.Component;
@@ -38,9 +37,7 @@ public class CommerceProductServiceVerifyProcess extends VerifyProcess {
 					serviceContext.setCompanyId(companyId);
 					serviceContext.setLanguageId(
 						UpgradeProcessUtil.getDefaultLanguageId(companyId));
-					serviceContext.setScopeGroupId(0);
 					serviceContext.setUserId(_getAdminUserId(companyId));
-					serviceContext.setUuid(PortalUUIDUtil.generate());
 
 					_cpMeasurementUnitLocalService.importDefaultValues(
 						serviceContext);

@@ -68,8 +68,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.staging.StagingGroupHelper;
 import com.liferay.staging.StagingGroupHelperUtil;
 import com.liferay.taglib.security.PermissionsURLTag;
-import com.liferay.translation.constants.TranslationActionKeys;
-import com.liferay.translation.security.permission.TranslationPermission;
 import com.liferay.translation.url.provider.TranslationURLProvider;
 import com.liferay.trash.TrashHelper;
 
@@ -79,8 +77,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 /**
  * @author Eudaldo Alonso
@@ -107,9 +103,6 @@ public class JournalArticleActionDropdownItemsProvider {
 			liferayPortletRequest);
 		_themeDisplay = (ThemeDisplay)liferayPortletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-		_translationPermission =
-			(TranslationPermission)liferayPortletRequest.getAttribute(
-				TranslationPermission.class.getName());
 		_translationURLProvider =
 			(TranslationURLProvider)liferayPortletRequest.getAttribute(
 				TranslationURLProvider.class.getName());
@@ -117,11 +110,13 @@ public class JournalArticleActionDropdownItemsProvider {
 			ItemSelector.class.getName());
 	}
 
-	public List<DropdownItem> getActionDropdownItems() throws Exception {
+	public List<DropdownItem> getActionDropdownItems(
+			boolean hasTranslatePermission, boolean singleLanguageSite)
+		throws Exception {
+
 		String[] availableLanguageIds = _article.getAvailableLanguageIds();
 		boolean hasDeletePermission = JournalArticlePermission.contains(
 			_themeDisplay.getPermissionChecker(), _article, ActionKeys.DELETE);
-		boolean hasTranslatePermission = _hasTranslatePermission();
 		boolean hasUpdatePermission = JournalArticlePermission.contains(
 			_themeDisplay.getPermissionChecker(), _article, ActionKeys.UPDATE);
 		boolean hasViewPermission = JournalArticlePermission.contains(
@@ -132,8 +127,6 @@ public class JournalArticleActionDropdownItemsProvider {
 			_getPreviewArticleActionUnsafeConsumer();
 		UnsafeConsumer<DropdownItem, Exception> viewContentArticleAction =
 			_getViewContentArticleActionUnsafeConsumer();
-
-		boolean singleLanguageSite = _isSingleLanguageSite();
 
 		return DropdownItemListBuilder.addGroup(
 			dropdownGroupItem -> {
@@ -162,10 +155,7 @@ public class JournalArticleActionDropdownItemsProvider {
 						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).add(
-						() ->
-							hasViewPermission &&
-							(previewContentArticleAction != null),
-						previewContentArticleAction
+						() -> hasViewPermission, previewContentArticleAction
 					).add(
 						() -> {
 							Group group = _themeDisplay.getScopeGroup();
@@ -185,10 +175,7 @@ public class JournalArticleActionDropdownItemsProvider {
 							!singleLanguageSite,
 						_getTranslateActionUnsafeConsumer()
 					).add(
-						() ->
-							hasViewPermission &&
-							(viewContentArticleAction != null),
-						viewContentArticleAction
+						() -> hasViewPermission, viewContentArticleAction
 					).build());
 				dropdownGroupItem.setSeparator(true);
 			}
@@ -286,11 +273,9 @@ public class JournalArticleActionDropdownItemsProvider {
 			dropdownGroupItem -> {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						() ->
-							JournalArticlePermission.contains(
-								_themeDisplay.getPermissionChecker(), _article,
-								ActionKeys.VIEW) &&
-							(previewContentArticleAction != null),
+						() -> JournalArticlePermission.contains(
+							_themeDisplay.getPermissionChecker(), _article,
+							ActionKeys.VIEW),
 						previewContentArticleAction
 					).build());
 				dropdownGroupItem.setSeparator(true);
@@ -385,11 +370,9 @@ public class JournalArticleActionDropdownItemsProvider {
 
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						() ->
-							JournalArticlePermission.contains(
-								_themeDisplay.getPermissionChecker(), _article,
-								ActionKeys.VIEW) &&
-							(previewContentArticleAction != null),
+						() -> JournalArticlePermission.contains(
+							_themeDisplay.getPermissionChecker(), _article,
+							ActionKeys.VIEW),
 						previewContentArticleAction
 					).build());
 
@@ -965,8 +948,8 @@ public class JournalArticleActionDropdownItemsProvider {
 		_getSubscribeArticleActionUnsafeConsumer() {
 
 		if (JournalUtil.isSubscribedToArticle(
-				_article.getCompanyId(), _themeDisplay.getScopeGroupId(),
-				_themeDisplay.getUserId(), _article.getResourcePrimKey())) {
+				_article.getCompanyId(), _themeDisplay.getUserId(),
+				_article.getResourcePrimKey())) {
 
 			return dropdownItem -> {
 				dropdownItem.putData("action", "unsubscribeArticle");
@@ -1128,24 +1111,6 @@ public class JournalArticleActionDropdownItemsProvider {
 			_themeDisplay.getPermissionChecker(), _article, ActionKeys.DELETE);
 	}
 
-	private boolean _hasTranslatePermission() {
-		PermissionChecker permissionChecker =
-			_themeDisplay.getPermissionChecker();
-		long scopeGroupId = _themeDisplay.getScopeGroupId();
-
-		for (Locale locale : LanguageUtil.getAvailableLocales(scopeGroupId)) {
-			if (_translationPermission.contains(
-					permissionChecker, scopeGroupId,
-					LanguageUtil.getLanguageId(locale),
-					TranslationActionKeys.TRANSLATE)) {
-
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	private boolean _isRevertToVersionActionAvailable() throws PortalException {
 		if (((_article.getStatus() != WorkflowConstants.STATUS_APPROVED) &&
 			 (_article.getStatus() != WorkflowConstants.STATUS_SCHEDULED)) ||
@@ -1233,10 +1198,6 @@ public class JournalArticleActionDropdownItemsProvider {
 	}
 
 	private boolean _isShowPublishArticleAction() {
-		if (_article == null) {
-			return false;
-		}
-
 		StagedModelDataHandler<JournalArticle> stagedModelDataHandler =
 			(StagedModelDataHandler<JournalArticle>)
 				StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
@@ -1254,7 +1215,7 @@ public class JournalArticleActionDropdownItemsProvider {
 	}
 
 	private boolean _isShowViewContentURL() {
-		if ((_article == null) || !_article.hasApprovedVersion()) {
+		if (!_article.hasApprovedVersion()) {
 			return false;
 		}
 
@@ -1274,17 +1235,6 @@ public class JournalArticleActionDropdownItemsProvider {
 				_themeDisplay.getScopeGroupId(), assetEntry) ||
 			Validator.isNotNull(_article.getLayoutUuid())) {
 
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isSingleLanguageSite() {
-		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales(
-			_themeDisplay.getSiteGroupId());
-
-		if (availableLocales.size() == 1) {
 			return true;
 		}
 
@@ -1314,7 +1264,6 @@ public class JournalArticleActionDropdownItemsProvider {
 	private String _redirect;
 	private String _referringPortletResource;
 	private final ThemeDisplay _themeDisplay;
-	private final TranslationPermission _translationPermission;
 	private final TranslationURLProvider _translationURLProvider;
 	private final TrashHelper _trashHelper;
 

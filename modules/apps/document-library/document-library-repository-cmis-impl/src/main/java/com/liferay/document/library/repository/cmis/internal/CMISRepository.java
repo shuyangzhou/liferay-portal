@@ -58,17 +58,13 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.RepositoryEntryLocalServiceUtil;
 import com.liferay.portal.kernel.service.RepositoryLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.servlet.PortalSessionThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
-import com.liferay.portal.kernel.util.TransientValue;
 import com.liferay.portal.kernel.util.Validator;
-
-import jakarta.servlet.http.HttpSession;
 
 import java.io.InputStream;
 
@@ -304,7 +300,7 @@ public class CMISRepository extends BaseCmisRepository {
 			if (Validator.isNotNull(versionSeriesCheckedOutId)) {
 				boolean major = false;
 
-				if (!isSupportsMinorVersions() ||
+				if (!_isSupportsMinorVersions(session) ||
 					(dlVersionNumberIncrease ==
 						DLVersionNumberIncrease.MAJOR)) {
 
@@ -451,7 +447,13 @@ public class CMISRepository extends BaseCmisRepository {
 
 			_deleteMappedFolder(cmisFolder);
 
-			cmisFolder.deleteTree(true, UnfileObject.DELETE, false);
+			List<String> objectIds = cmisFolder.deleteTree(
+				true, UnfileObject.DELETE, false);
+
+			if (ListUtil.isNotEmpty(objectIds)) {
+				throw new RepositoryException(
+					"Unable to delete CMIS objects " + objectIds);
+			}
 		}
 		catch (PortalException | SystemException exception) {
 			throw exception;
@@ -503,11 +505,13 @@ public class CMISRepository extends BaseCmisRepository {
 		if ((fileEntries == null) || (mimeTypes != null)) {
 			fileEntries = new ArrayList<>();
 
+			Session session = getSession();
+
 			List<String> documentIds = _getDocumentIds(
-				getSession(), folderId, mimeTypes);
+				session, folderId, mimeTypes);
 
 			for (String documentId : documentIds) {
-				FileEntry fileEntry = toFileEntry(documentId);
+				FileEntry fileEntry = toFileEntry(session, documentId, false);
 
 				fileEntries.add(fileEntry);
 			}
@@ -881,32 +885,10 @@ public class CMISRepository extends BaseCmisRepository {
 	}
 
 	public Session getSession() throws PortalException {
-		Session session = null;
+		SessionImpl sessionImpl =
+			(SessionImpl)_cmisRepositoryHandler.getSession();
 
-		HttpSession httpSession = PortalSessionThreadLocal.getHttpSession();
-
-		if (httpSession != null) {
-			TransientValue<Session> transientValue =
-				(TransientValue<Session>)httpSession.getAttribute(_sessionKey);
-
-			if (transientValue != null) {
-				Object value = transientValue.getValue();
-
-				if (value instanceof Session) {
-					session = (Session)value;
-				}
-				else {
-					httpSession.removeAttribute(_sessionKey);
-				}
-			}
-		}
-
-		if (session == null) {
-			SessionImpl sessionImpl =
-				(SessionImpl)_cmisRepositoryHandler.getSession();
-
-			session = sessionImpl.getSession();
-		}
+		Session session = sessionImpl.getSession();
 
 		if (_cmisRepositoryDetector == null) {
 			_cmisRepositoryDetector = new CMISRepositoryDetector(
@@ -964,9 +946,6 @@ public class CMISRepository extends BaseCmisRepository {
 	@Override
 	public void initRepository() throws PortalException {
 		try {
-			_sessionKey = StringBundler.concat(
-				Session.class.getName(), StringPool.POUND, getRepositoryId());
-
 			Session session = getSession();
 
 			session.getRepositoryInfo();
@@ -1013,12 +992,7 @@ public class CMISRepository extends BaseCmisRepository {
 	@Override
 	public boolean isSupportsMinorVersions() throws PortalException {
 		try {
-			Session session = getSession();
-
-			RepositoryInfo repositoryInfo = session.getRepositoryInfo();
-
-			return _cmisRepositoryHandler.isSupportsMinorVersions(
-				repositoryInfo.getProductName());
+			return _isSupportsMinorVersions(getSession());
 		}
 		catch (PortalException | SystemException exception) {
 			throw exception;
@@ -1254,7 +1228,7 @@ public class CMISRepository extends BaseCmisRepository {
 
 	@Override
 	public FileEntry toFileEntry(String objectId) throws PortalException {
-		return toFileEntry(objectId, false);
+		return toFileEntry(getSession(), objectId, false);
 	}
 
 	public FileVersion toFileVersion(FileEntry fileEntry, Document version)
@@ -1281,28 +1255,7 @@ public class CMISRepository extends BaseCmisRepository {
 
 	@Override
 	public Folder toFolder(String objectId) throws PortalException {
-		try {
-			Session session = getSession();
-
-			org.apache.chemistry.opencmis.client.api.Folder cmisFolder =
-				(org.apache.chemistry.opencmis.client.api.Folder)
-					session.getObject(objectId);
-
-			return toFolder(cmisFolder);
-		}
-		catch (CmisObjectNotFoundException cmisObjectNotFoundException) {
-			throw new NoSuchFolderException(
-				"No CMIS folder with {objectId=" + objectId + "}",
-				cmisObjectNotFoundException);
-		}
-		catch (SystemException systemException) {
-			throw systemException;
-		}
-		catch (Exception exception) {
-			_processException(exception);
-
-			throw new RepositoryException(exception);
-		}
+		return _toFolder(getSession(), objectId);
 	}
 
 	@Override
@@ -1372,7 +1325,7 @@ public class CMISRepository extends BaseCmisRepository {
 			if (checkOutDocumentObjectId != null) {
 				boolean majorVersion = false;
 
-				if (!isSupportsMinorVersions() ||
+				if (!_isSupportsMinorVersions(session) ||
 					(dlVersionNumberIncrease ==
 						DLVersionNumberIncrease.MAJOR)) {
 
@@ -1397,6 +1350,8 @@ public class CMISRepository extends BaseCmisRepository {
 			String versionSeriesId = toFileEntryId(fileEntryId);
 
 			document = (Document)session.getObject(versionSeriesId);
+
+			document.refresh();
 
 			return toFileEntry(document);
 		}
@@ -1605,13 +1560,14 @@ public class CMISRepository extends BaseCmisRepository {
 		List<Folder> folders = _cmisModelCache.getFolders(parentFolderId);
 
 		if (folders == null) {
-			List<String> folderIds = _getCmisFolderIds(
-				getSession(), parentFolderId);
+			Session session = getSession();
+
+			List<String> folderIds = _getCmisFolderIds(session, parentFolderId);
 
 			folders = new ArrayList<>(folderIds.size());
 
 			for (String folderId : folderIds) {
-				folders.add(toFolder(folderId));
+				folders.add(_toFolder(session, folderId));
 			}
 
 			_cmisModelCache.putFolders(parentFolderId, folders);
@@ -1663,12 +1619,11 @@ public class CMISRepository extends BaseCmisRepository {
 			repositoryEntry.getRepositoryEntryId(), document, _lockManager);
 	}
 
-	protected FileEntry toFileEntry(String objectId, boolean strict)
+	protected FileEntry toFileEntry(
+			Session session, String objectId, boolean strict)
 		throws PortalException {
 
 		try {
-			Session session = getSession();
-
 			Document document = (Document)session.getObject(objectId);
 
 			return toFileEntry(document, strict);
@@ -1730,6 +1685,8 @@ public class CMISRepository extends BaseCmisRepository {
 			ItemIterable<CmisObject> cmisObjects = cmisParentFolder.getChildren(
 				operationContext);
 
+			Set<FileEntry> workingCopies = new HashSet<>();
+
 			for (CmisObject cmisObject : cmisObjects) {
 				if (cmisObject instanceof
 						org.apache.chemistry.opencmis.client.api.Folder) {
@@ -1761,6 +1718,10 @@ public class CMISRepository extends BaseCmisRepository {
 
 						foldersAndFileEntries.remove(cmisFileEntry);
 						fileEntries.remove(cmisFileEntry);
+						workingCopies.add(cmisFileEntry);
+					}
+					else if (workingCopies.contains(cmisFileEntry)) {
+						continue;
 					}
 
 					foldersAndFileEntries.add(cmisFileEntry);
@@ -1817,6 +1778,7 @@ public class CMISRepository extends BaseCmisRepository {
 			currentDocument -> currentDocument.getId());
 
 		mappedIds.add(document.getId());
+		mappedIds.add(document.getVersionSeriesId());
 
 		repositoryEntryLocalService.deleteRepositoryEntries(
 			getRepositoryId(), mappedIds);
@@ -1829,6 +1791,9 @@ public class CMISRepository extends BaseCmisRepository {
 		if (_cmisRepositoryConfiguration.deleteDepth() == _DELETE_NONE) {
 			return;
 		}
+
+		repositoryEntryLocalService.deleteRepositoryEntries(
+			getRepositoryId(), Collections.singleton(cmisFolder.getId()));
 
 		ItemIterable<CmisObject> cmisObjects = cmisFolder.getChildren();
 
@@ -1844,22 +1809,15 @@ public class CMISRepository extends BaseCmisRepository {
 				org.apache.chemistry.opencmis.client.api.Folder cmisSubfolder =
 					(org.apache.chemistry.opencmis.client.api.Folder)cmisObject;
 
-				try {
-					repositoryEntryLocalService.deleteRepositoryEntry(
-						getRepositoryId(), cmisObject.getId());
+				if (_cmisRepositoryConfiguration.deleteDepth() ==
+						_DELETE_DEEP) {
 
-					if (_cmisRepositoryConfiguration.deleteDepth() ==
-							_DELETE_DEEP) {
-
-						_deleteMappedFolder(cmisSubfolder);
-					}
+					_deleteMappedFolder(cmisSubfolder);
 				}
-				catch (NoSuchRepositoryEntryException
-							noSuchRepositoryEntryException) {
-
-					if (_log.isWarnEnabled()) {
-						_log.warn(noSuchRepositoryEntryException);
-					}
+				else {
+					repositoryEntryLocalService.deleteRepositoryEntries(
+						getRepositoryId(),
+						Collections.singleton(cmisSubfolder.getId()));
 				}
 			}
 		}
@@ -2072,6 +2030,13 @@ public class CMISRepository extends BaseCmisRepository {
 		return repositoryCapabilities.isAllVersionsSearchableSupported();
 	}
 
+	private boolean _isSupportsMinorVersions(Session session) {
+		RepositoryInfo repositoryInfo = session.getRepositoryInfo();
+
+		return _cmisRepositoryHandler.isSupportsMinorVersions(
+			repositoryInfo.getProductName());
+	}
+
 	private void _processException(Exception exception1)
 		throws PortalException {
 
@@ -2171,7 +2136,7 @@ public class CMISRepository extends BaseCmisRepository {
 			FileEntry fileEntry = null;
 
 			try {
-				fileEntry = toFileEntry(objectId, true);
+				fileEntry = toFileEntry(session, objectId, true);
 			}
 			catch (Exception exception) {
 				if (_log.isDebugEnabled()) {
@@ -2278,6 +2243,31 @@ public class CMISRepository extends BaseCmisRepository {
 		return repositoryEntry.getMappedId();
 	}
 
+	private Folder _toFolder(Session session, String objectId)
+		throws PortalException {
+
+		try {
+			org.apache.chemistry.opencmis.client.api.Folder cmisFolder =
+				(org.apache.chemistry.opencmis.client.api.Folder)
+					session.getObject(objectId);
+
+			return toFolder(cmisFolder);
+		}
+		catch (CmisObjectNotFoundException cmisObjectNotFoundException) {
+			throw new NoSuchFolderException(
+				"No CMIS folder with {objectId=" + objectId + "}",
+				cmisObjectNotFoundException);
+		}
+		catch (SystemException systemException) {
+			throw systemException;
+		}
+		catch (Exception exception) {
+			_processException(exception);
+
+			throw new RepositoryException(exception);
+		}
+	}
+
 	private String _toFolderId(Session session, long folderId)
 		throws PortalException {
 
@@ -2378,6 +2368,5 @@ public class CMISRepository extends BaseCmisRepository {
 	private final CMISRepositoryHandler _cmisRepositoryHandler;
 	private final CMISSearchQueryBuilder _cmisSearchQueryBuilder;
 	private final LockManager _lockManager;
-	private String _sessionKey;
 
 }

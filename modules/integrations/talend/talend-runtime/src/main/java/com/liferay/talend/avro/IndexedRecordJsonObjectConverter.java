@@ -281,7 +281,7 @@ public class IndexedRecordJsonObjectConverter extends RejectHandler {
 	private static class ISO8601DateFormat {
 
 		private static final DateFormat _dateFormat = new SimpleDateFormat(
-			"yyyy-MM-dd'T'hh:mm:ss'Z'") {
+			"yyyy-MM-dd'T'HH:mm:ss'Z'") {
 
 			{
 				setTimeZone(TimeZone.getTimeZone("UTC"));

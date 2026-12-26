@@ -53,9 +53,6 @@ public interface CookiesManager {
 
 	public String getDomain(String host);
 
-	public boolean hasConsentType(
-		int consentType, HttpServletRequest httpServletRequest);
-
 	public boolean hasSessionId(HttpServletRequest httpServletRequest);
 
 	public boolean isEncodedCookie(String cookieName);

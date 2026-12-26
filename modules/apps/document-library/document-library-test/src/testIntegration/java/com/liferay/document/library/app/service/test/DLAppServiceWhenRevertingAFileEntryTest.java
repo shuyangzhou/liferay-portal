@@ -6,14 +6,18 @@
 package com.liferay.document.library.app.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.document.library.app.service.test.util.DLAppServiceTestUtil;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.test.util.BaseDLAppTestCase;
 import com.liferay.document.library.workflow.WorkflowHandlerInvocationCounter;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.Map;
@@ -71,5 +75,37 @@ public class DLAppServiceWhenRevertingAFileEntryTest extends BaseDLAppTestCase {
 					"updateStatus", Object.class, int.class, Map.class));
 		}
 	}
+
+	@Test
+	public void testShouldKeepAssetTagNames() throws Exception {
+		String[] assetTagNames = {"tag1", "tag2"};
+
+		FileEntry fileEntry = DLAppServiceTestUtil.addFileEntry(
+			RandomTestUtil.randomString(), group.getGroupId(),
+			parentFolder.getFolderId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), null, null, null, assetTagNames);
+
+		DLAppServiceTestUtil.updateFileEntry(
+			group.getGroupId(), fileEntry.getFileEntryId(),
+			RandomTestUtil.randomString(), null, null, null, true);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+
+		serviceContext.setAssetTagNames(new String[0]);
+
+		dlAppService.revertFileEntry(
+			fileEntry.getFileEntryId(), DLFileEntryConstants.VERSION_DEFAULT,
+			serviceContext);
+
+		AssertUtils.assertEqualsSorted(
+			assetTagNames,
+			_assetTagLocalService.getTagNames(
+				DLFileEntryConstants.getClassName(),
+				fileEntry.getFileEntryId()));
+	}
+
+	@Inject
+	private AssetTagLocalService _assetTagLocalService;
 
 }

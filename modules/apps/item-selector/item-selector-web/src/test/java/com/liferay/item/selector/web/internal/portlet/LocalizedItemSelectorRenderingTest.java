@@ -6,6 +6,7 @@
 package com.liferay.item.selector.web.internal.portlet;
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
+import com.liferay.info.item.selector.InfoItemSelectorView;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.ItemSelectorRendering;
 import com.liferay.item.selector.ItemSelectorReturnType;
@@ -47,6 +48,53 @@ public class LocalizedItemSelectorRenderingTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testGetSelectedItemSelectorViewRenderer() {
+		ItemSelectorRendering itemSelectorRendering = Mockito.mock(
+			ItemSelectorRendering.class);
+
+		String title = RandomTestUtil.randomString();
+
+		ItemSelectorView<ItemSelectorCriterion> itemSelectorView1 =
+			new TestInfoItemSelectorView(RandomTestUtil.randomString(), title);
+
+		ItemSelectorViewRenderer itemSelectorViewRenderer1 =
+			_getItemSelectorViewRenderer(itemSelectorView1);
+
+		ItemSelectorViewRenderer itemSelectorViewRenderer2 =
+			_getItemSelectorViewRenderer(
+				new TestInfoItemSelectorView(
+					RandomTestUtil.randomString(), title));
+
+		Mockito.when(
+			itemSelectorRendering.getItemSelectorViewRenderers()
+		).thenReturn(
+			Arrays.asList(itemSelectorViewRenderer1, itemSelectorViewRenderer2)
+		);
+
+		Mockito.when(
+			itemSelectorRendering.getSelectedTab()
+		).thenReturn(
+			LocalizedItemSelectorRendering.getTabId(
+				itemSelectorView1, LocaleUtil.getDefault())
+		);
+
+		LocalizedItemSelectorRendering localizedItemSelectorRendering =
+			new LocalizedItemSelectorRendering(
+				LocaleUtil.getDefault(), itemSelectorRendering);
+
+		Assert.assertSame(
+			itemSelectorViewRenderer1,
+			localizedItemSelectorRendering.
+				getSelectedItemSelectorViewRenderer());
+
+		List<NavigationItem> navigationItems =
+			localizedItemSelectorRendering.getNavigationItems();
+
+		Assert.assertEquals(
+			navigationItems.toString(), 2, navigationItems.size());
+	}
 
 	@Test
 	public void testGetVerticalNavItemList() throws Exception {
@@ -174,6 +222,24 @@ public class LocalizedItemSelectorRenderingTest {
 		}
 
 		private final String _title;
+
+	}
+
+	private class TestInfoItemSelectorView
+		extends BaseItemSelectorView implements InfoItemSelectorView {
+
+		public TestInfoItemSelectorView(String className, String title) {
+			super(title);
+
+			_className = className;
+		}
+
+		@Override
+		public String getClassName() {
+			return _className;
+		}
+
+		private final String _className;
 
 	}
 

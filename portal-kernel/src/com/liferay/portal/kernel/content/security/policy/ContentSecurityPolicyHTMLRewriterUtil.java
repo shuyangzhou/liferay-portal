@@ -16,17 +16,11 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class ContentSecurityPolicyHTMLRewriterUtil {
 
-	public static ContentSecurityPolicyHTMLRewriter
-		getContentSecurityPolicyHTMLRewriter() {
-
-		return _snapshot.get();
-	}
-
 	public static String rewriteInlineAttributes(
 		String html, HttpServletRequest httpServletRequest, boolean recursive) {
 
 		ContentSecurityPolicyHTMLRewriter contentSecurityPolicyHTMLRewriter =
-			getContentSecurityPolicyHTMLRewriter();
+			_snapshot.get();
 
 		if (contentSecurityPolicyHTMLRewriter == null) {
 			_log.error("Content security policy HTML rewriter is null");

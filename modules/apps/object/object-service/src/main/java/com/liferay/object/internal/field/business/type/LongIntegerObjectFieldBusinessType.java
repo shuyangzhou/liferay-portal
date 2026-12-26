@@ -98,6 +98,9 @@ public class LongIntegerObjectFieldBusinessType
 
 		validateMaxLength(
 			16, ObjectFieldSettingConstants.NAME_DEFAULT_VALUE, defaultValue);
+
+		validateNumberDefaultValue(
+			Long::valueOf, objectField, objectFieldSettingsValuesMap);
 	}
 
 	@Reference

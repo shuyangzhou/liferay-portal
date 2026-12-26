@@ -6,7 +6,6 @@
 package com.liferay.dynamic.data.mapping.internal.exportimport.staged.model.repository;
 
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
-import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.util.comparator.DDMFormInstanceNameComparator;
@@ -171,12 +170,10 @@ public class DDMFormInstanceStagedModelRepository
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
 			ddmFormInstance);
 
-		DDMStructure ddmStructure = ddmFormInstance.getStructure();
-
 		return _ddmFormInstanceLocalService.updateFormInstance(
-			serviceContext.getUserId(), ddmFormInstance.getFormInstanceId(),
-			ddmFormInstance.getNameMap(), ddmFormInstance.getDescriptionMap(),
-			ddmStructure.getDDMForm(), ddmStructure.getDDMFormLayout(),
+			ddmFormInstance.getFormInstanceId(),
+			ddmFormInstance.getStructureId(), ddmFormInstance.getNameMap(),
+			ddmFormInstance.getDescriptionMap(),
 			ddmFormInstance.getSettingsDDMFormValues(), serviceContext);
 	}
 

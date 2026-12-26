@@ -73,13 +73,12 @@ public class ServletWrapper implements Servlet {
 		currentThread.setContextClassLoader(_classLoader);
 
 		try {
-			_servletConfig = _proxyFactory.createASMWrapper(
-				_servletContext.getClassLoader(), ServletConfig.class,
-				new ServletConfigDelegate(_servletContext), servletConfig);
-
 			Servlet servlet = _servletSupplier.get();
 
-			servlet.init(_servletConfig);
+			servlet.init(
+				_proxyFactory.createASMWrapper(
+					_servletContext.getClassLoader(), ServletConfig.class,
+					new ConfigDelegate(_servletContext), servletConfig));
 		}
 		finally {
 			currentThread.setContextClassLoader(contextClassLoader);
@@ -109,7 +108,6 @@ public class ServletWrapper implements Servlet {
 
 	private final ClassLoader _classLoader;
 	private final ProxyFactory _proxyFactory;
-	private ServletConfig _servletConfig;
 	private final ServletContext _servletContext;
 	private final Supplier<? extends Servlet> _servletSupplier;
 

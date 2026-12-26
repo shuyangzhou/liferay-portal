@@ -6,12 +6,10 @@
 package com.liferay.headless.commerce.admin.order.internal.odata.entity.v1_0;
 
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.odata.entity.CollectionEntityField;
 import com.liferay.portal.odata.entity.DateTimeEntityField;
 import com.liferay.portal.odata.entity.DoubleEntityField;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
-import com.liferay.portal.odata.entity.IntegerEntityField;
 import com.liferay.portal.odata.entity.StringEntityField;
 
 import java.util.Map;
@@ -23,8 +21,6 @@ public class TermEntityModel implements EntityModel {
 
 	public TermEntityModel() {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
-			new CollectionEntityField(
-				new IntegerEntityField(Field.NAME, locale -> Field.NAME)),
 			new DateTimeEntityField(
 				"dateCreated",
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
@@ -34,7 +30,11 @@ public class TermEntityModel implements EntityModel {
 				locale -> Field.getSortableFieldName(Field.MODIFIED_DATE),
 				locale -> Field.MODIFIED_DATE),
 			new DoubleEntityField(Field.PRIORITY, locale -> Field.PRIORITY),
-			new StringEntityField(Field.TYPE, locale -> Field.TYPE),
+			new StringEntityField(
+				Field.NAME, locale -> Field.getSortableFieldName(Field.NAME)),
+			new StringEntityField(
+				Field.TYPE, locale -> Field.getSortableFieldName(Field.TYPE),
+				locale -> Field.TYPE),
 			new StringEntityField(
 				"externalReferenceCode",
 				locale -> Field.getSortableFieldName("externalReferenceCode"),

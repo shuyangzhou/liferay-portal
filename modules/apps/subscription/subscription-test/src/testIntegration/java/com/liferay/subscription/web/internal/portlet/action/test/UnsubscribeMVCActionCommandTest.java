@@ -98,7 +98,7 @@ public class UnsubscribeMVCActionCommandTest {
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				"com.liferay.subscription.web.internal.portlet.action." +
 					"UnsubscribeMVCActionCommand",
-				LoggerTestUtil.ERROR)) {
+				LoggerTestUtil.DEBUG)) {
 
 			HttpResponse<String> alreadyUnsubscribedHttpResponse = _send(
 				unsubscribeURL);

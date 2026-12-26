@@ -11,8 +11,7 @@ import com.liferay.cookies.rest.resource.v1_0.CookiesConsentPreferenceResource;
 import com.liferay.cookies.service.CookiesConsentPreferenceLocalService;
 import com.liferay.cookies.service.persistence.CookiesConsentPreferencePersistence;
 import com.liferay.portal.kernel.exception.PortalException;
-
-import java.net.URI;
+import com.liferay.portal.kernel.util.Portal;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -65,11 +64,12 @@ public class CookiesConsentPreferenceResourceImpl
 			CookiesConsentPreference cookiesConsentPreference)
 		throws PortalException {
 
+		String domain = _getDomain();
+
 		com.liferay.cookies.model.CookiesConsentPreference
 			serviceBuilderCookiesConsentPreference =
 				_cookiesConsentPreferencePersistence.fetchByU_D_N(
-					contextUser.getUserId(),
-					cookiesConsentPreference.getDomain(),
+					contextUser.getUserId(), domain,
 					cookiesConsentPreference.getName());
 
 		if (serviceBuilderCookiesConsentPreference != null) {
@@ -86,13 +86,13 @@ public class CookiesConsentPreferenceResourceImpl
 			serviceBuilderCookiesConsentPreference =
 				_cookiesConsentPreferenceLocalService.
 					addCookiesConsentPreference(
-						contextUser.getUserId(),
-						cookiesConsentPreference.getDomain(),
+						contextUser.getUserId(), domain,
 						cookiesConsentPreference.getExpirationDate(),
 						cookiesConsentPreference.getName(),
 						cookiesConsentPreference.getValue());
 		}
 
+		cookiesConsentPreference.setDomain(() -> domain);
 		cookiesConsentPreference.setId(
 			serviceBuilderCookiesConsentPreference::getPrimaryKey);
 
@@ -100,16 +100,7 @@ public class CookiesConsentPreferenceResourceImpl
 	}
 
 	private String _getDomain() {
-		StringBuilder sb = new StringBuilder(3);
-
-		URI uri = contextUriInfo.getRequestUri();
-
-		sb.append(uri.getScheme());
-
-		sb.append("://");
-		sb.append(uri.getAuthority());
-
-		return sb.toString();
+		return _portal.getPortalURL(contextHttpServletRequest);
 	}
 
 	@Reference
@@ -119,5 +110,8 @@ public class CookiesConsentPreferenceResourceImpl
 	@Reference
 	private CookiesConsentPreferencePersistence
 		_cookiesConsentPreferencePersistence;
+
+	@Reference
+	private Portal _portal;
 
 }

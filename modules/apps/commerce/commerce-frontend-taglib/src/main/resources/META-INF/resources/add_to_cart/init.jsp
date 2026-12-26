@@ -16,6 +16,8 @@ page import="com.liferay.portal.kernel.util.GetterUtil" %><%@
 page import="com.liferay.portal.kernel.util.HashMapBuilder" %><%@
 page import="com.liferay.portal.kernel.util.PortalUtil" %>
 
+<%@ page import="java.math.BigDecimal" %>
+
 <liferay-frontend:defineObjects />
 
 <liferay-theme:defineObjects />
@@ -42,7 +44,7 @@ boolean purchasable = (boolean)request.getAttribute("liferay-commerce:add-to-car
 String size = (String)request.getAttribute("liferay-commerce:add-to-cart:size");
 boolean showUnitOfMeasureSelector = (boolean)request.getAttribute("liferay-commerce:add-to-cart:showUnitOfMeasureSelector");
 String skuOptions = (String)request.getAttribute("liferay-commerce:add-to-cart:skuOptions");
-int stockQuantity = (int)request.getAttribute("liferay-commerce:add-to-cart:stockQuantity");
+BigDecimal stockQuantity = (BigDecimal)request.getAttribute("liferay-commerce:add-to-cart:stockQuantity");
 
 String randomNamespace = PortalUtil.generateRandomKey(request, "taglib") + StringPool.UNDERLINE;
 

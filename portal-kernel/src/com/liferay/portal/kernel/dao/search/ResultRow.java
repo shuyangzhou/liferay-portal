@@ -139,10 +139,6 @@ public interface ResultRow {
 
 	public void addText(String align, String valign, String name, String href);
 
-	public String getAriaLabel();
-
-	public String getClassHoverName();
-
 	public String getClassName();
 
 	public String getCssClass();
@@ -163,8 +159,6 @@ public interface ResultRow {
 
 	public String getState();
 
-	public String getTabIndex();
-
 	public boolean isBold();
 
 	public boolean isRestricted();
@@ -173,11 +167,7 @@ public interface ResultRow {
 
 	public void removeSearchEntry(int pos);
 
-	public void setAriaLabel(String ariaLabel);
-
 	public void setBold(boolean bold);
-
-	public void setClassHoverName(String classHoverName);
 
 	public void setClassName(String className);
 
@@ -198,7 +188,5 @@ public interface ResultRow {
 	public void setSkip(boolean skip);
 
 	public void setState(String state);
-
-	public void setTabIndex(String tabIndex);
 
 }

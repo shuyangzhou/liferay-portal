@@ -10,9 +10,9 @@ import jakarta.servlet.ServletContext;
 /**
  * @author Shuyang Zhou
  */
-public class ServletConfigDelegate {
+public class ConfigDelegate {
 
-	public ServletConfigDelegate(ServletContext servletContext) {
+	public ConfigDelegate(ServletContext servletContext) {
 		_servletContext = servletContext;
 	}
 

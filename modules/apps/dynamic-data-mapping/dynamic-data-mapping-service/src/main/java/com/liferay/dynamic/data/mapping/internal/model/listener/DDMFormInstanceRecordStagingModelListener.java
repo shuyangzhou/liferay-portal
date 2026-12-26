@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.staging.StagingGroupHelper;
 import com.liferay.staging.model.listener.StagingModelListener;
 
 import org.osgi.service.component.annotations.Component;
@@ -28,17 +29,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = ModelListener.class)
 public class DDMFormInstanceRecordStagingModelListener
 	extends BaseModelListener<DDMFormInstanceRecord> {
-
-	@Override
-	public void onAfterCreate(DDMFormInstanceRecord ddmFormInstanceRecord)
-		throws ModelListenerException {
-
-		if (_isSkipEvent(ddmFormInstanceRecord)) {
-			return;
-		}
-
-		_stagingModelListener.onAfterCreate(ddmFormInstanceRecord);
-	}
 
 	@Override
 	public void onAfterRemove(DDMFormInstanceRecord ddmFormInstanceRecord)
@@ -61,6 +51,12 @@ public class DDMFormInstanceRecordStagingModelListener
 	}
 
 	private boolean _isSkipEvent(DDMFormInstanceRecord ddmFormInstanceRecord) {
+		if (!_stagingGroupHelper.isStagingGroup(
+				ddmFormInstanceRecord.getGroupId())) {
+
+			return true;
+		}
+
 		try {
 			StagedModelDataHandler<DDMFormInstanceRecord>
 				stagedModelDataHandler =
@@ -96,6 +92,9 @@ public class DDMFormInstanceRecordStagingModelListener
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DDMFormInstanceRecordStagingModelListener.class);
+
+	@Reference
+	private StagingGroupHelper _stagingGroupHelper;
 
 	@Reference
 	private StagingModelListener<DDMFormInstanceRecord> _stagingModelListener;

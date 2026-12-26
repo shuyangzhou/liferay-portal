@@ -59,8 +59,8 @@ public class CKEditor5EditorConfigContributor
 				"liferay-ui:input-editor:namespace"));
 		String name = GetterUtil.getString(
 			inputEditorTaglibAttributes.get("liferay-ui:input-editor:name"));
-		String placeholder = LanguageUtil.format(
-			themeDisplay.getLocale(), "start-writing-content", false);
+		String placeholder = LanguageUtil.get(
+			themeDisplay.getLocale(), "start-writing-content");
 
 		String licenseKey = _ckEditor5Configuration.licenseKey();
 

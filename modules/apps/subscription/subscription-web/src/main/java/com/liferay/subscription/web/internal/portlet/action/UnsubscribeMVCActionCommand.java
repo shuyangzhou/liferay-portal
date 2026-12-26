@@ -5,6 +5,8 @@
 
 package com.liferay.subscription.web.internal.portlet.action;
 
+import com.liferay.asset.kernel.model.AssetTag;
+import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.portal.kernel.exception.NoSuchTicketException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -35,6 +37,7 @@ import jakarta.portlet.ActionResponse;
 import jakarta.portlet.WindowState;
 
 import java.util.Locale;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
@@ -81,7 +84,9 @@ public class UnsubscribeMVCActionCommand extends BaseMVCActionCommand {
 				user.getEmailAddress());
 		}
 		catch (NoSuchSubscriptionException noSuchSubscriptionException) {
-			_log.error(noSuchSubscriptionException);
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchSubscriptionException);
+			}
 
 			SessionMessages.add(actionRequest, "unsubscribed");
 		}
@@ -131,7 +136,24 @@ public class UnsubscribeMVCActionCommand extends BaseMVCActionCommand {
 	private String _getTitle(Locale locale, Subscription subscription)
 		throws PortalException {
 
+		if (Objects.equals(
+				subscription.getClassName(), AssetTag.class.getName())) {
+
+			AssetTag assetTag = _assetTagLocalService.fetchAssetTag(
+				subscription.getClassPK());
+
+			if (assetTag == null) {
+				return null;
+			}
+
+			return assetTag.getName();
+		}
+
 		Group group = _groupLocalService.fetchGroup(subscription.getClassPK());
+
+		if (group == null) {
+			return null;
+		}
 
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			"content.Language", locale, getClass());
@@ -165,6 +187,9 @@ public class UnsubscribeMVCActionCommand extends BaseMVCActionCommand {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		UnsubscribeMVCActionCommand.class);
+
+	@Reference
+	private AssetTagLocalService _assetTagLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

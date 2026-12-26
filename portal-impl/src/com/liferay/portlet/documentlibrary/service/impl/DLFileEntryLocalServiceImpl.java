@@ -3507,8 +3507,8 @@ public class DLFileEntryLocalServiceImpl
 		lastDLFileVersion.setReviewDate(latestDLFileVersion.getReviewDate());
 
 		ExpandoBridgeUtil.copyExpandoBridgeAttributes(
-			lastDLFileVersion.getExpandoBridge(),
-			latestDLFileVersion.getExpandoBridge());
+			latestDLFileVersion.getExpandoBridge(),
+			lastDLFileVersion.getExpandoBridge());
 
 		lastDLFileVersion = _dlFileVersionPersistence.update(lastDLFileVersion);
 
@@ -3539,12 +3539,16 @@ public class DLFileEntryLocalServiceImpl
 				latestDLFileVersion.getPrimaryKey());
 
 		if (latestDLFileVersionAssetEntry != null) {
-			_assetEntryLocalService.updateEntry(
-				lastDLFileVersion.getUserId(), lastDLFileVersion.getGroupId(),
-				DLFileEntryConstants.getClassName(),
-				lastDLFileVersion.getPrimaryKey(),
-				latestDLFileVersionAssetEntry.getCategoryIds(),
-				latestDLFileVersionAssetEntry.getTagNames());
+			DLFileVersion draftDLFileVersion =
+				(DLFileVersion)lastDLFileVersion.clone();
+
+			draftDLFileVersion.setStatus(WorkflowConstants.STATUS_DRAFT);
+
+			_dlAppHelperLocalService.updateAsset(
+				lastDLFileVersion.getUserId(),
+				new LiferayFileEntry(dlFileEntry),
+				new LiferayFileVersion(draftDLFileVersion),
+				latestDLFileVersionAssetEntry.getClassPK());
 		}
 
 		// File

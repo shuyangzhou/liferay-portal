@@ -6,11 +6,13 @@
 package com.liferay.dynamic.data.mapping.internal.render;
 
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
+import com.liferay.dynamic.data.mapping.model.Value;
+import com.liferay.dynamic.data.mapping.render.ValueAccessor;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.petra.string.CharPool;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -25,12 +27,19 @@ public class TextAreaDDMFormFieldValueRenderer
 	}
 
 	@Override
-	public String render(
-		List<DDMFormFieldValue> ddmFormFieldValues, Locale locale) {
+	protected ValueAccessor getValueAccessor(Locale locale) {
+		return new ValueAccessor(locale) {
 
-		String valueRendered = super.render(ddmFormFieldValues, locale);
+			@Override
+			public String get(DDMFormFieldValue ddmFormFieldValue) {
+				Value value = ddmFormFieldValue.getValue();
 
-		return StringUtil.replace(valueRendered, CharPool.NEW_LINE, "<br>");
+				return StringUtil.replace(
+					HtmlUtil.escape(value.getString(locale)), CharPool.NEW_LINE,
+					"<br>");
+			}
+
+		};
 	}
 
 }

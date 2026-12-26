@@ -5,7 +5,6 @@
 
 package com.liferay.nested.portlets.web.internal.portlet.action;
 
-import com.liferay.nested.portlets.web.internal.constants.NestedPortletsPortletKeys;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTemplate;
@@ -18,6 +17,7 @@ import com.liferay.portal.kernel.service.LayoutTemplateLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -43,7 +43,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Peter Fellwock
  */
 @Component(
-	property = "jakarta.portlet.name=" + NestedPortletsPortletKeys.NESTED_PORTLETS,
+	property = "jakarta.portlet.name=" + PortletKeys.NESTED_PORTLETS,
 	service = ConfigurationAction.class
 )
 public class NestedPortletsConfigurationAction

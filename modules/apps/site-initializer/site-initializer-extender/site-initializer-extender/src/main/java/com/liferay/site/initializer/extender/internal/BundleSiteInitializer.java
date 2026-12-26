@@ -268,6 +268,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
@@ -327,10 +328,8 @@ public class BundleSiteInitializer implements SiteInitializer {
 			layoutPageTemplateStructureRelLocalService,
 		LayoutSetLocalService layoutSetLocalService,
 		LayoutUtilityPageEntryLocalService layoutUtilityPageEntryLocalService,
-		ListTypeDefinitionResource listTypeDefinitionResource,
 		ListTypeDefinitionResource.Factory listTypeDefinitionResourceFactory,
 		ListTypeEntryLocalService listTypeEntryLocalService,
-		ListTypeEntryResource listTypeEntryResource,
 		ListTypeEntryResource.Factory listTypeEntryResourceFactory,
 		MenuAccessConfigurationManager menuAccessConfigurationManager,
 		NotificationTemplateResource.Factory
@@ -426,10 +425,8 @@ public class BundleSiteInitializer implements SiteInitializer {
 		_layoutSetLocalService = layoutSetLocalService;
 		_layoutUtilityPageEntryLocalService =
 			layoutUtilityPageEntryLocalService;
-		_listTypeDefinitionResource = listTypeDefinitionResource;
 		_listTypeDefinitionResourceFactory = listTypeDefinitionResourceFactory;
 		_listTypeEntryLocalService = listTypeEntryLocalService;
-		_listTypeEntryResource = listTypeEntryResource;
 		_listTypeEntryResourceFactory = listTypeEntryResourceFactory;
 		_menuAccessConfigurationManager = menuAccessConfigurationManager;
 		_notificationTemplateResourceFactory =
@@ -631,10 +628,6 @@ public class BundleSiteInitializer implements SiteInitializer {
 							serviceContext.getCompanyId()));
 			}
 
-			if (ListUtil.isEmpty(accountEntries)) {
-				continue;
-			}
-
 			AccountGroup accountGroup =
 				_accountGroupLocalService.
 					fetchAccountGroupByExternalReferenceCode(
@@ -761,19 +754,11 @@ public class BundleSiteInitializer implements SiteInitializer {
 				organizationIds.add(organization.getOrganizationId());
 			}
 
-			if (ListUtil.isEmpty(organizationIds)) {
-				continue;
-			}
-
 			AccountEntry accountEntry =
 				_accountEntryLocalService.
 					getAccountEntryByExternalReferenceCode(
 						jsonObject.getString("accountExternalReferenceCode"),
 						serviceContext.getCompanyId());
-
-			if (accountEntry == null) {
-				continue;
-			}
 
 			for (Long organizationId : organizationIds) {
 				if (_accountEntryOrganizationRelLocalService.
@@ -1110,80 +1095,12 @@ public class BundleSiteInitializer implements SiteInitializer {
 			Map<String, String> stringUtilReplaceValues)
 		throws Exception {
 
-		Enumeration<URL> enumeration = _siteBundle.findEntries(
-			"/site-initializer/layout-page-templates", StringPool.STAR, true);
-
-		if (enumeration == null) {
-			return;
-		}
-
-		ZipWriter zipWriter = new ZipWriter();
-
-		while (enumeration.hasMoreElements()) {
-			URL url = enumeration.nextElement();
-
-			String fileName = url.getFile();
-
-			if (fileName.endsWith("/")) {
-				continue;
-			}
-
-			String urlPath = url.getPath();
-
-			if (StringUtil.endsWith(urlPath, "display-page-template.json") ||
-				StringUtil.endsWith(urlPath, "page-definition.json")) {
-
-				String json = URLUtil.toString(url);
-
-				json = _replace(
-					SiteInitializerUtil.replace(json, serviceContext),
-					stringUtilReplaceValues);
-
-				JSONObject pageDefinitionJSONObject =
-					_jsonFactory.createJSONObject(json);
-
-				_languageKeyResolver.expand(
-					serviceContext.getCompanyId(), pageDefinitionJSONObject);
-
-				json = pageDefinitionJSONObject.toString();
-
-				String css = _replace(
-					SiteInitializerUtil.read(
-						FileUtil.getPath(urlPath) + "/css.css",
-						_servletContext),
-					stringUtilReplaceValues);
-
-				if (Validator.isNotNull(css)) {
-					JSONObject jsonObject = _jsonFactory.createJSONObject(json);
-
-					JSONObject settingsJSONObject = jsonObject.getJSONObject(
-						"settings");
-
-					settingsJSONObject.put("css", css);
-
-					jsonObject.put("settings", settingsJSONObject);
-
-					json = jsonObject.toString();
-				}
-
-				zipWriter.addEntry(
-					_removeFirst(
-						urlPath, "/site-initializer/layout-page-templates"),
-					json);
-			}
-			else {
-				try (InputStream inputStream = url.openStream()) {
-					zipWriter.addEntry(
-						_removeFirst(
-							urlPath, "/site-initializer/layout-page-templates"),
-						inputStream);
-				}
-			}
-		}
-
-		_layoutsImporter.importFile(
-			serviceContext.getUserId(), serviceContext.getScopeGroupId(),
-			zipWriter.getFile(), LayoutsImportStrategy.OVERWRITE, true);
+		_importLayouts(
+			"/site-initializer/layout-page-templates",
+			urlPath ->
+				StringUtil.endsWith(urlPath, "display-page-template.json") ||
+				StringUtil.endsWith(urlPath, "page-definition.json"),
+			serviceContext, stringUtilReplaceValues);
 	}
 
 	private void _addLayoutUtilityPageEntries(
@@ -1191,81 +1108,10 @@ public class BundleSiteInitializer implements SiteInitializer {
 			Map<String, String> stringUtilReplaceValues)
 		throws Exception {
 
-		Enumeration<URL> enumeration = _siteBundle.findEntries(
-			"/site-initializer/layout-utility-page-entries", StringPool.STAR,
-			true);
-
-		if (enumeration == null) {
-			return;
-		}
-
-		ZipWriter zipWriter = new ZipWriter();
-
-		while (enumeration.hasMoreElements()) {
-			URL url = enumeration.nextElement();
-
-			String fileName = url.getFile();
-
-			if (fileName.endsWith("/")) {
-				continue;
-			}
-
-			String urlPath = url.getPath();
-
-			if (StringUtil.endsWith(urlPath, "page-definition.json")) {
-				String json = URLUtil.toString(url);
-
-				json = _replace(
-					SiteInitializerUtil.replace(json, serviceContext),
-					stringUtilReplaceValues);
-
-				JSONObject pageDefinitionJSONObject =
-					_jsonFactory.createJSONObject(json);
-
-				_languageKeyResolver.expand(
-					serviceContext.getCompanyId(), pageDefinitionJSONObject);
-
-				json = pageDefinitionJSONObject.toString();
-
-				String css = _replace(
-					SiteInitializerUtil.read(
-						FileUtil.getPath(urlPath) + "/css.css",
-						_servletContext),
-					stringUtilReplaceValues);
-
-				if (Validator.isNotNull(css)) {
-					JSONObject jsonObject = _jsonFactory.createJSONObject(json);
-
-					JSONObject settingsJSONObject = jsonObject.getJSONObject(
-						"settings");
-
-					settingsJSONObject.put("css", css);
-
-					jsonObject.put("settings", settingsJSONObject);
-
-					json = jsonObject.toString();
-				}
-
-				zipWriter.addEntry(
-					_removeFirst(
-						urlPath,
-						"/site-initializer/layout-utility-page-entries"),
-					json);
-			}
-			else {
-				try (InputStream inputStream = url.openStream()) {
-					zipWriter.addEntry(
-						_removeFirst(
-							urlPath,
-							"/site-initializer/layout-utility-page-entries"),
-						inputStream);
-				}
-			}
-		}
-
-		_layoutsImporter.importFile(
-			serviceContext.getUserId(), serviceContext.getScopeGroupId(),
-			zipWriter.getFile(), LayoutsImportStrategy.OVERWRITE, true);
+		_importLayouts(
+			"/site-initializer/layout-utility-page-entries",
+			urlPath -> StringUtil.endsWith(urlPath, "page-definition.json"),
+			serviceContext, stringUtilReplaceValues);
 
 		_setDefaultLayoutUtilityPageEntries(serviceContext);
 	}
@@ -2312,84 +2158,44 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			URLConnection urlConnection = url.openConnection();
 
-			Map<String, String> values = new HashMap<>();
-
 			String json = SiteInitializerUtil.read(
 				resourcePath + ".metadata.json", _servletContext);
 
-			if (json != null) {
-				values = Collections.singletonMap("document", json);
-			}
-			else {
-				values = Collections.singletonMap(
-					"document",
-					JSONUtil.put(
-						"viewableBy", "Anyone"
-					).toString());
+			if (json == null) {
+				json = JSONUtil.put(
+					"viewableBy", "Anyone"
+				).toString();
 			}
 
 			Document document = null;
 
-			if (documentFolderId != null) {
-				DLFileEntry dlFileEntry =
-					_dlFileEntryLocalService.fetchFileEntry(
-						groupId, documentFolderId, fileName);
+			DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchFileEntry(
+				groupId,
+				(documentFolderId != null) ? documentFolderId :
+					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				fileName);
 
-				if (dlFileEntry == null) {
-					document = documentResource.postDocumentFolderDocument(
-						documentFolderId,
-						MultipartBody.of(
-							Collections.singletonMap(
-								"file",
-								new BinaryFile(
-									MimeTypesUtil.getContentType(fileName),
-									fileName, urlConnection.getInputStream(),
-									urlConnection.getContentLength())),
-							__ -> _objectMapper, values));
-				}
-				else {
-					document = documentResource.putDocument(
-						dlFileEntry.getFileEntryId(),
-						MultipartBody.of(
-							Collections.singletonMap(
-								"file",
-								new BinaryFile(
-									MimeTypesUtil.getContentType(fileName),
-									fileName, urlConnection.getInputStream(),
-									urlConnection.getContentLength())),
-							__ -> _objectMapper, values));
-				}
+			MultipartBody multipartBody = MultipartBody.of(
+				Collections.singletonMap(
+					"file",
+					new BinaryFile(
+						MimeTypesUtil.getContentType(fileName), fileName,
+						urlConnection.getInputStream(),
+						urlConnection.getContentLength())),
+				__ -> _objectMapper,
+				Collections.singletonMap("document", json));
+
+			if (dlFileEntry != null) {
+				document = documentResource.putDocument(
+					dlFileEntry.getFileEntryId(), multipartBody);
+			}
+			else if (documentFolderId != null) {
+				document = documentResource.postDocumentFolderDocument(
+					documentFolderId, multipartBody);
 			}
 			else {
-				DLFileEntry dlFileEntry =
-					_dlFileEntryLocalService.fetchFileEntry(
-						groupId, DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-						fileName);
-
-				if (dlFileEntry == null) {
-					document = documentResource.postSiteDocument(
-						groupId,
-						MultipartBody.of(
-							Collections.singletonMap(
-								"file",
-								new BinaryFile(
-									MimeTypesUtil.getContentType(fileName),
-									fileName, urlConnection.getInputStream(),
-									urlConnection.getContentLength())),
-							__ -> _objectMapper, values));
-				}
-				else {
-					document = documentResource.putDocument(
-						dlFileEntry.getFileEntryId(),
-						MultipartBody.of(
-							Collections.singletonMap(
-								"file",
-								new BinaryFile(
-									MimeTypesUtil.getContentType(fileName),
-									fileName, urlConnection.getInputStream(),
-									urlConnection.getContentLength())),
-							__ -> _objectMapper, values));
-				}
+				document = documentResource.postSiteDocument(
+					groupId, multipartBody);
 			}
 
 			String key = resourcePath;
@@ -3910,7 +3716,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			JSONArray actionsJSONArray = jsonObject.getJSONArray("actions");
 
-			if (JSONUtil.isEmpty(actionsJSONArray) || (role == null)) {
+			if (JSONUtil.isEmpty(actionsJSONArray)) {
 				continue;
 			}
 
@@ -4015,7 +3821,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 		}
 
 		osbSiteInitializer.addOrUpdateSXPBlueprint(
-			_getClassNameIdStringUtilReplaceValues(),
+			_classNameIdStringUtilReplaceValues,
 			_releaseInfoStringUtilReplaceValues, serviceContext,
 			_servletContext, stringUtilReplaceValues);
 	}
@@ -4738,11 +4544,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			if (role == null) {
 				if (_log.isWarnEnabled()) {
-					if (_log.isWarnEnabled()) {
-						_log.warn(
-							"No role found with name " +
-								jsonObject.getString("roleName"));
-					}
+					_log.warn(
+						"No role found with name " +
+							jsonObject.getString("roleName"));
 				}
 
 				continue;
@@ -5221,10 +5025,6 @@ public class BundleSiteInitializer implements SiteInitializer {
 					_roleLocalService.getRole(
 						serviceContext.getCompanyId(),
 						rolesJSONArray.getString(j)));
-			}
-
-			if (ListUtil.isEmpty(roles)) {
-				continue;
 			}
 
 			User user = _userLocalService.fetchUserByEmailAddress(
@@ -6135,6 +5935,71 @@ public class BundleSiteInitializer implements SiteInitializer {
 		return defaultThemeId;
 	}
 
+	private void _importLayouts(
+			String path, Predicate<String> predicate,
+			ServiceContext serviceContext,
+			Map<String, String> stringUtilReplaceValues)
+		throws Exception {
+
+		Enumeration<URL> enumeration = _siteBundle.findEntries(
+			path, StringPool.STAR, true);
+
+		if (enumeration == null) {
+			return;
+		}
+
+		ZipWriter zipWriter = new ZipWriter();
+
+		while (enumeration.hasMoreElements()) {
+			URL url = enumeration.nextElement();
+
+			String fileName = url.getFile();
+
+			if (fileName.endsWith("/")) {
+				continue;
+			}
+
+			String urlPath = url.getPath();
+
+			if (predicate.test(urlPath)) {
+				JSONObject jsonObject = _jsonFactory.createJSONObject(
+					_replace(
+						SiteInitializerUtil.replace(
+							URLUtil.toString(url), serviceContext),
+						stringUtilReplaceValues));
+
+				_languageKeyResolver.expand(
+					serviceContext.getCompanyId(), jsonObject);
+
+				String css = _replace(
+					SiteInitializerUtil.read(
+						FileUtil.getPath(urlPath) + "/css.css",
+						_servletContext),
+					stringUtilReplaceValues);
+
+				if (Validator.isNotNull(css)) {
+					JSONObject settingsJSONObject = jsonObject.getJSONObject(
+						"settings");
+
+					settingsJSONObject.put("css", css);
+				}
+
+				zipWriter.addEntry(
+					_removeFirst(urlPath, path), jsonObject.toString());
+			}
+			else {
+				try (InputStream inputStream = url.openStream()) {
+					zipWriter.addEntry(
+						_removeFirst(urlPath, path), inputStream);
+				}
+			}
+		}
+
+		_layoutsImporter.importFile(
+			serviceContext.getUserId(), serviceContext.getScopeGroupId(),
+			zipWriter.getFile(), LayoutsImportStrategy.OVERWRITE, true);
+	}
+
 	private void _initialize(long groupId) throws Exception {
 		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
 
@@ -6343,20 +6208,10 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			Role role = _roleLocalService.getRole(companyId, roleName);
 
-			String[] actionIds = new String[0];
-
-			JSONArray actionIdsJSONArray = permissionsJSONObject.getJSONArray(
-				"actionIds");
-
-			if (actionIdsJSONArray != null) {
-				for (int j = 0; j < actionIdsJSONArray.length(); j++) {
-					actionIds = ArrayUtil.append(
-						actionIds, actionIdsJSONArray.getString(j));
-				}
-			}
-
 			_resourcePermissionLocalService.setResourcePermissions(
-				companyId, name, scope, primKey, role.getRoleId(), actionIds);
+				companyId, name, scope, primKey, role.getRoleId(),
+				JSONUtil.toStringArray(
+					permissionsJSONObject.getJSONArray("actionIds")));
 		}
 	}
 
@@ -6588,11 +6443,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 	private final LayoutUtilityPageEntryLocalService
 		_layoutUtilityPageEntryLocalService;
 	private final LayoutsImporter _layoutsImporter;
-	private final ListTypeDefinitionResource _listTypeDefinitionResource;
 	private final ListTypeDefinitionResource.Factory
 		_listTypeDefinitionResourceFactory;
 	private final ListTypeEntryLocalService _listTypeEntryLocalService;
-	private final ListTypeEntryResource _listTypeEntryResource;
 	private final ListTypeEntryResource.Factory _listTypeEntryResourceFactory;
 	private final MenuAccessConfigurationManager
 		_menuAccessConfigurationManager;

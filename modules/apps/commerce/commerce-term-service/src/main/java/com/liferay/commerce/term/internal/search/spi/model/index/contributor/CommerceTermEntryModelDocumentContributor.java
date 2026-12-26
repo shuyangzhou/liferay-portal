@@ -32,10 +32,16 @@ public class CommerceTermEntryModelDocumentContributor
 		Document document, CommerceTermEntry commerceTermEntry) {
 
 		document.addKeyword(Field.NAME, commerceTermEntry.getName());
-		document.addKeyword(Field.PRIORITY, commerceTermEntry.getPriority());
+		document.addNumber(Field.PRIORITY, commerceTermEntry.getPriority());
 		document.addText(Field.TYPE, commerceTermEntry.getType());
 		document.addKeyword(
+			Field.getSortableFieldName(Field.TYPE), commerceTermEntry.getType(),
+			true);
+		document.addKeyword(
 			"externalReferenceCode",
+			commerceTermEntry.getExternalReferenceCode(), true);
+		document.addKeyword(
+			Field.getSortableFieldName("externalReferenceCode"),
 			commerceTermEntry.getExternalReferenceCode(), true);
 
 		List<String> languageIds =

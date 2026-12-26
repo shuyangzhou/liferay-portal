@@ -17,18 +17,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 public class MicroblogsEntryPermission {
 
 	public static boolean contains(
-			PermissionChecker permissionChecker, long microblogsEntryId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<MicroblogsEntry> modelResourcePermission =
-			_microblogsEntryModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, microblogsEntryId, actionId);
-	}
-
-	public static boolean contains(
 			PermissionChecker permissionChecker,
 			MicroblogsEntry microblogsEntry, String actionId)
 		throws PortalException {

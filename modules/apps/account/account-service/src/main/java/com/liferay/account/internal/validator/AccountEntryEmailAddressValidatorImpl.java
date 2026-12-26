@@ -79,12 +79,6 @@ public class AccountEntryEmailAddressValidatorImpl
 	}
 
 	@Override
-	public boolean isValidDomainStrict(String domainOrEmailAddress) {
-		return _accountEntryDomainValidator.isValidDomainStrict(
-			_toDomain(domainOrEmailAddress));
-	}
-
-	@Override
 	public boolean isValidEmailAddressFormat(String emailAddress) {
 		if (_emailValidator.isValid(emailAddress) &&
 			_emailAddressValidator.validate(_companyId, emailAddress)) {

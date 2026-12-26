@@ -20,34 +20,17 @@ public class PortletDecoratorFactoryUtil {
 
 	public static PortletDecorator getDefaultPortletDecorator() {
 		return new PortletDecoratorImpl(
-			getDefaultPortletDecoratorId(), StringPool.BLANK,
-			getDefaultPortletDecoratorCssClass());
-	}
-
-	public static String getDefaultPortletDecoratorCssClass() {
-		return PropsUtil.get(PropsKeys.DEFAULT_PORTLET_DECORATOR_CSS_CLASS);
-	}
-
-	public static String getDefaultPortletDecoratorId() {
-		return PrefsPropsUtil.getString(
-			CompanyThreadLocal.getCompanyId(),
-			PropsKeys.DEFAULT_PORTLET_DECORATOR_ID);
-	}
-
-	public static PortletDecorator getPortletDecorator() {
-		return new PortletDecoratorImpl();
+			PrefsPropsUtil.getString(
+				CompanyThreadLocal.getCompanyId(),
+				PropsKeys.DEFAULT_PORTLET_DECORATOR_ID),
+			StringPool.BLANK,
+			PropsUtil.get(PropsKeys.DEFAULT_PORTLET_DECORATOR_CSS_CLASS));
 	}
 
 	public static PortletDecorator getPortletDecorator(
 		String portletDecoratorId) {
 
 		return new PortletDecoratorImpl(portletDecoratorId);
-	}
-
-	public static PortletDecorator getPortletDecorator(
-		String portletDecoratorId, String name, String cssClass) {
-
-		return new PortletDecoratorImpl(portletDecoratorId, name, cssClass);
 	}
 
 }

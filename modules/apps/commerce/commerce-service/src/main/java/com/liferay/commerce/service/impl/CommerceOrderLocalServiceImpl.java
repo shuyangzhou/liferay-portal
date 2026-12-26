@@ -66,11 +66,11 @@ import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteLocalService;
 import com.liferay.commerce.service.CommerceOrderPaymentLocalService;
 import com.liferay.commerce.service.CommerceOrderTypeLocalService;
-import com.liferay.commerce.service.CommerceShippingOptionAccountEntryRelService;
 import com.liferay.commerce.service.base.CommerceOrderLocalServiceBaseImpl;
 import com.liferay.commerce.service.persistence.CommerceOrderAttachmentPersistence;
 import com.liferay.commerce.service.persistence.CommerceOrderItemPersistence;
 import com.liferay.commerce.service.persistence.CommerceShippingMethodPersistence;
+import com.liferay.commerce.service.persistence.CommerceShippingOptionAccountEntryRelPersistence;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionLocalService;
 import com.liferay.commerce.term.model.CommerceTermEntry;
@@ -3146,10 +3146,9 @@ public class CommerceOrderLocalServiceImpl
 
 		CommerceShippingOptionAccountEntryRel
 			commerceShippingOptionAccountEntryRel =
-				_commerceShippingOptionAccountEntryRelService.
-					fetchCommerceShippingOptionAccountEntryRel(
-						accountEntry.getAccountEntryId(),
-						commerceChannel.getCommerceChannelId());
+				_commerceShippingOptionAccountEntryRelPersistence.fetchByA_C(
+					accountEntry.getAccountEntryId(),
+					commerceChannel.getCommerceChannelId());
 
 		if (commerceShippingOptionAccountEntryRel == null) {
 			return;
@@ -3732,8 +3731,8 @@ public class CommerceOrderLocalServiceImpl
 		_commerceShippingMethodPersistence;
 
 	@Reference
-	private CommerceShippingOptionAccountEntryRelService
-		_commerceShippingOptionAccountEntryRelService;
+	private CommerceShippingOptionAccountEntryRelPersistence
+		_commerceShippingOptionAccountEntryRelPersistence;
 
 	@Reference
 	private CommerceTermEntryLocalService _commerceTermEntryLocalService;

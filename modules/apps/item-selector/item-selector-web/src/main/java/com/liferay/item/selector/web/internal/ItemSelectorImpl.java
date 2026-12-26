@@ -14,6 +14,7 @@ import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.ItemSelectorViewRenderer;
 import com.liferay.item.selector.ItemSelectorViewRendererCustomizer;
 import com.liferay.item.selector.constants.ItemSelectorPortletKeys;
+import com.liferay.item.selector.web.internal.portlet.LocalizedItemSelectorRendering;
 import com.liferay.item.selector.web.internal.util.ItemSelectorKeyUtil;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
@@ -90,14 +91,22 @@ public class ItemSelectorImpl implements ItemSelector {
 	public List<ItemSelectorCriterion> getItemSelectorCriteria(
 		Map<String, String[]> parameters) {
 
-		List<Class<? extends ItemSelectorCriterion>>
-			itemSelectorCriterionClasses = _getItemSelectorCriterionClasses(
-				parameters);
+		String criteria = getValue(parameters, PARAMETER_CRITERIA);
+
+		String[] itemSelectorCriterionClassNames = criteria.split(",");
 
 		List<ItemSelectorCriterion> itemSelectorCriteria = new ArrayList<>(
-			itemSelectorCriterionClasses.size());
+			itemSelectorCriterionClassNames.length);
 
-		for (int i = 0; i < itemSelectorCriterionClasses.size(); i++) {
+		for (int i = 0; i < itemSelectorCriterionClassNames.length; i++) {
+			ItemSelectorCriterionHandler<?> itemSelectorCriterionHandler =
+				_itemSelectorCriterionHandlerServiceTrackerMap.getService(
+					itemSelectorCriterionClassNames[i]);
+
+			if (itemSelectorCriterionHandler == null) {
+				continue;
+			}
+
 			String[] values = parameters.get(i + JSON);
 
 			if (ArrayUtil.isEmpty(values)) {
@@ -106,7 +115,9 @@ public class ItemSelectorImpl implements ItemSelector {
 
 			itemSelectorCriteria.add(
 				_itemSelectionCriterionSerializer.deserialize(
-					itemSelectorCriterionClasses.get(i), values[0]));
+					itemSelectorCriterionHandler.
+						getItemSelectorCriterionClass(),
+					values[0]));
 		}
 
 		return itemSelectorCriteria;
@@ -142,9 +153,6 @@ public class ItemSelectorImpl implements ItemSelector {
 			itemSelectorURLParameterMap.put(
 				PARAMETER_CRITERIA,
 				new String[] {HttpComponentsUtil.decodePath(matcher.group(1))});
-			itemSelectorURLParameterMap.put(
-				PARAMETER_ITEM_SELECTED_EVENT_NAME,
-				new String[] {matcher.group(2)});
 		}
 
 		return getItemSelectorCriteria(itemSelectorURLParameterMap);
@@ -358,11 +366,8 @@ public class ItemSelectorImpl implements ItemSelector {
 
 		PortletURL portletURL = null;
 
-		Class<?> clazz = itemSelectorView.getClass();
-
-		String curSelectedTab = StringBundler.concat(
-			clazz.getName(), StringPool.UNDERLINE,
-			itemSelectorView.getTitle(themeDisplay.getLocale()));
+		String curSelectedTab = LocalizedItemSelectorRendering.getTabId(
+			itemSelectorView, themeDisplay.getLocale());
 
 		if (Validator.isNotNull(selectedTab) &&
 			selectedTab.equals(curSelectedTab)) {
@@ -427,35 +432,6 @@ public class ItemSelectorImpl implements ItemSelector {
 		}
 
 		return itemSelectorViewRenderer;
-	}
-
-	private List<Class<? extends ItemSelectorCriterion>>
-		_getItemSelectorCriterionClasses(Map<String, String[]> parameters) {
-
-		String criteria = getValue(parameters, PARAMETER_CRITERIA);
-
-		String[] itemSelectorCriterionClassNames = criteria.split(",");
-
-		List<Class<? extends ItemSelectorCriterion>>
-			itemSelectorCriterionClasses = new ArrayList<>(
-				itemSelectorCriterionClassNames.length);
-
-		for (String itemSelectorCriterionClassName :
-				itemSelectorCriterionClassNames) {
-
-			ItemSelectorCriterionHandler<?> itemSelectorCriterionHandler =
-				_itemSelectorCriterionHandlerServiceTrackerMap.getService(
-					itemSelectorCriterionClassName);
-
-			if (itemSelectorCriterionHandler == null) {
-				continue;
-			}
-
-			itemSelectorCriterionClasses.add(
-				itemSelectorCriterionHandler.getItemSelectorCriterionClass());
-		}
-
-		return itemSelectorCriterionClasses;
 	}
 
 	private boolean _isSearch(Map<String, String[]> parameters) {

@@ -5,9 +5,13 @@
 
 package com.liferay.message.boards.internal.util;
 
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.mail.Message;
+import jakarta.mail.internet.MimeMessage;
+
+import java.io.ByteArrayInputStream;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -25,6 +29,27 @@ public class MBMailUtilTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testCollectPartContent() throws Exception {
+		MBMailMessage mbMailMessage = new MBMailMessage();
+
+		String mail = StringUtil.merge(
+			new String[] {
+				"Content-Type: multipart/mixed; boundary=\"boundary\"", "",
+				"--boundary", "Content-Type: text/plain", "", "Before",
+				"--boundary", "Content-Disposition: inline",
+				"Content-Type: image/png", "", "Picture", "--boundary",
+				"Content-Type: text/plain", "", "After", "--boundary--", ""
+			},
+			"\r\n");
+
+		MBMailUtil.collectPartContent(
+			new MimeMessage(null, new ByteArrayInputStream(mail.getBytes())),
+			mbMailMessage);
+
+		Assert.assertEquals("Before\nAfter", mbMailMessage.getBody(null));
+	}
 
 	@Test
 	public void testGetCategoryId() {
@@ -59,6 +84,24 @@ public class MBMailUtilTest {
 	}
 
 	@Test
+	public void testGetParentMessageIdWithALessThanSignInTheSubject()
+		throws Exception {
+
+		Message message = Mockito.mock(Message.class);
+
+		Mockito.when(
+			message.getSubject()
+		).thenReturn(
+			"List<String> question"
+		);
+
+		Assert.assertEquals(-1, MBMailUtil.getParentMessageId(message));
+		Assert.assertEquals(
+			"List<String> question",
+			MBMailUtil.getSubjectWithoutMessageId(message));
+	}
+
+	@Test
 	public void testGetParentMessageIdWithTheInReplyToHeader()
 		throws Exception {
 
@@ -86,6 +129,21 @@ public class MBMailUtilTest {
 		);
 
 		Assert.assertEquals(20646, MBMailUtil.getParentMessageId(message));
+	}
+
+	@Test
+	public void testGetParentMessageIdWithTheSubject() throws Exception {
+		Message message = Mockito.mock(Message.class);
+
+		Mockito.when(
+			message.getSubject()
+		).thenReturn(
+			"Question <mb_message.10640.20646.1425017183884@example.com>"
+		);
+
+		Assert.assertEquals(20646, MBMailUtil.getParentMessageId(message));
+		Assert.assertEquals(
+			"Question ", MBMailUtil.getSubjectWithoutMessageId(message));
 	}
 
 	@Test

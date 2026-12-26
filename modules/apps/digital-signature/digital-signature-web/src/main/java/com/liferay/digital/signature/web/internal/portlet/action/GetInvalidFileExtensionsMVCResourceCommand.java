@@ -55,10 +55,11 @@ public class GetInvalidFileExtensionsMVCResourceCommand
 
 		for (long fileEntryId : fileEntryIds) {
 			try {
-				FileEntry fileEntry = _dlAppLocalService.getFileEntry(
+				FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(
 					fileEntryId);
 
-				if (!ArrayUtil.contains(
+				if ((fileEntry != null) &&
+					!ArrayUtil.contains(
 						DigitalSignatureConstants.ALLOWED_FILE_EXTENSIONS,
 						fileEntry.getExtension())) {
 

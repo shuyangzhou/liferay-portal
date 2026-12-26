@@ -23,10 +23,8 @@ import com.liferay.portal.kernel.util.MapUtil;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriInfo;
 
 import java.util.Date;
 import java.util.List;
@@ -312,9 +310,6 @@ public class AuthorizationCodeGrantServiceRegistrator {
 
 			return null;
 		}
-
-		@Context
-		private UriInfo _uriInfo;
 
 	}
 

@@ -133,20 +133,14 @@ public class ProductShippingConfigurationResourceImpl
 				cpDefinitionId, contextAcceptLanguage.getPreferredLocale()));
 	}
 
-	private ProductShippingConfiguration _updateProductShippingConfiguration(
+	private void _updateProductShippingConfiguration(
 			CPDefinition cpDefinition,
 			ProductShippingConfiguration productShippingConfiguration)
 		throws Exception {
 
-		cpDefinition =
-			ProductShippingConfigurationUtil.updateCPDefinitionShippingInfo(
-				_cpDefinitionService, productShippingConfiguration,
-				cpDefinition,
-				_serviceContextHelper.getServiceContext(
-					cpDefinition.getGroupId()));
-
-		return _toProductShippingConfiguration(
-			cpDefinition.getCPDefinitionId());
+		ProductShippingConfigurationUtil.updateCPDefinitionShippingInfo(
+			_cpDefinitionService, productShippingConfiguration, cpDefinition,
+			_serviceContextHelper.getServiceContext(cpDefinition.getGroupId()));
 	}
 
 	@Reference

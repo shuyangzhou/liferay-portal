@@ -108,11 +108,6 @@ public class SitemapPortalSettingsConfigurationScreenWrapper
 		}
 
 		@Override
-		public boolean isVisible() {
-			return true;
-		}
-
-		@Override
 		public void setAttributes(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse) {

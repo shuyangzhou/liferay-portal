@@ -86,16 +86,6 @@ public class JGroupsClusterChannelFactory implements ClusterChannelFactory {
 		}
 	}
 
-	@Override
-	public InetAddress getBindInetAddress() {
-		return _bindInetAddress;
-	}
-
-	@Override
-	public NetworkInterface getBindNetworkInterface() {
-		return _bindNetworkInterface;
-	}
-
 	private InputStream _getInputStream(String channelPropertiesLocation)
 		throws IOException {
 

@@ -27,6 +27,9 @@ public class COREntryModelDocumentContributor
 		document.addText(Field.NAME, corEntry.getName());
 		document.addKeyword(
 			"externalReferenceCode", corEntry.getExternalReferenceCode(), true);
+		document.addKeyword(
+			Field.getSortableFieldName("externalReferenceCode"),
+			corEntry.getExternalReferenceCode(), true);
 	}
 
 }

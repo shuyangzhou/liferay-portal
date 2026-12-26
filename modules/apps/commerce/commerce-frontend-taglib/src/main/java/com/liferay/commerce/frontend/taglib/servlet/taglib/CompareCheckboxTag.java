@@ -124,7 +124,11 @@ public class CompareCheckboxTag extends IncludeTag {
 
 	@Override
 	protected String getPage() {
-		return _PAGE;
+		if (_commerceChannelGroupId > 0) {
+			return _PAGE;
+		}
+
+		return null;
 	}
 
 	@Override

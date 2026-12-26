@@ -41,12 +41,16 @@ import org.osgi.service.component.annotations.ReferencePolicyOption;
 public class LiferayResourceOwnerAccessTokenGrantHandler
 	extends BaseAccessTokenGrantHandler {
 
+	public LiferayResourceOwnerAccessTokenGrantHandler() {
+		AccessTokenGrantHandler accessTokenGrantHandler =
+			new ResourceOwnerGrantHandler();
+
+		_supportedGrantTypes = accessTokenGrantHandler.getSupportedGrantTypes();
+	}
+
 	@Override
 	public List<String> getSupportedGrantTypes() {
-		AccessTokenGrantHandler accessTokenGrantHandler =
-			_getAccessTokenGrantHandler();
-
-		return accessTokenGrantHandler.getSupportedGrantTypes();
+		return _supportedGrantTypes;
 	}
 
 	@Activate
@@ -128,5 +132,7 @@ public class LiferayResourceOwnerAccessTokenGrantHandler
 		policyOption = ReferencePolicyOption.GREEDY
 	)
 	private volatile ResourceOwnerLoginHandler _resourceOwnerLoginHandler;
+
+	private final List<String> _supportedGrantTypes;
 
 }

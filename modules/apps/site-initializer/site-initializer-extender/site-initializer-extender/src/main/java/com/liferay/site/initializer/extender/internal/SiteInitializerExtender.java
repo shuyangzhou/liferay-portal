@@ -169,8 +169,7 @@ public class SiteInitializerExtender
 				_layoutPageTemplateStructureRelLocalService,
 				_layoutSetLocalService, _layoutsImporter,
 				_layoutUtilityPageEntryLocalService,
-				_listTypeDefinitionResource, _listTypeDefinitionResourceFactory,
-				_listTypeEntryLocalService, _listTypeEntryResource,
+				_listTypeDefinitionResourceFactory, _listTypeEntryLocalService,
 				_listTypeEntryResourceFactory, _menuAccessConfigurationManager,
 				_notificationTemplateResourceFactory, _objectActionLocalService,
 				_objectDefinitionLocalService, _objectDefinitionResourceFactory,
@@ -294,8 +293,7 @@ public class SiteInitializerExtender
 				_layoutPageTemplateStructureRelLocalService,
 				_layoutSetLocalService, _layoutsImporter,
 				_layoutUtilityPageEntryLocalService,
-				_listTypeDefinitionResource, _listTypeDefinitionResourceFactory,
-				_listTypeEntryLocalService, _listTypeEntryResource,
+				_listTypeDefinitionResourceFactory, _listTypeEntryLocalService,
 				_listTypeEntryResourceFactory, _menuAccessConfigurationManager,
 				_notificationTemplateResourceFactory, _objectActionLocalService,
 				_objectDefinitionLocalService, _objectDefinitionResourceFactory,
@@ -490,17 +488,11 @@ public class SiteInitializerExtender
 	private LayoutsImporter _layoutsImporter;
 
 	@Reference
-	private ListTypeDefinitionResource _listTypeDefinitionResource;
-
-	@Reference
 	private ListTypeDefinitionResource.Factory
 		_listTypeDefinitionResourceFactory;
 
 	@Reference
 	private ListTypeEntryLocalService _listTypeEntryLocalService;
-
-	@Reference
-	private ListTypeEntryResource _listTypeEntryResource;
 
 	@Reference
 	private ListTypeEntryResource.Factory _listTypeEntryResourceFactory;

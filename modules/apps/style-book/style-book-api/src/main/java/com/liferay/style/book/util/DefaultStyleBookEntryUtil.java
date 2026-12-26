@@ -84,10 +84,9 @@ public class DefaultStyleBookEntryUtil {
 				StyleBookUtil.getThemeName(layout, locale));
 		}
 
-		StyleBookEntry masterLayoutStyleBookEntry =
-			_getMasterLayoutStyleBookEntry(layout);
+		if (defaultStyleBookEntry.equals(
+				_getMasterLayoutStyleBookEntry(layout))) {
 
-		if (masterLayoutStyleBookEntry != null) {
 			return LanguageUtil.get(locale, "styles-from-master");
 		}
 
