@@ -93,7 +93,10 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		_validateSku(commerceInventoryWarehouseId, sku, unitOfMeasureKey);
+		unitOfMeasureKey = _normalizeUnitOfMeasureKey(
+			user.getCompanyId(), sku, unitOfMeasureKey);
+
+		_validateSku(commerceInventoryWarehouseId, 0, sku, unitOfMeasureKey);
 		_validateUnitOfMeasureKey(user.getCompanyId(), sku, unitOfMeasureKey);
 
 		long commerceInventoryWarehouseItemId = counterLocalService.increment();
@@ -112,9 +115,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 		commerceInventoryWarehouseItem.setQuantity(quantity);
 		commerceInventoryWarehouseItem.setReservedQuantity(reservedQuantity);
 		commerceInventoryWarehouseItem.setSku(sku);
-		commerceInventoryWarehouseItem.setUnitOfMeasureKey(
-			_normalizeUnitOfMeasureKey(
-				user.getCompanyId(), sku, unitOfMeasureKey));
+		commerceInventoryWarehouseItem.setUnitOfMeasureKey(unitOfMeasureKey);
 
 		return commerceInventoryWarehouseItemPersistence.update(
 			commerceInventoryWarehouseItem);
@@ -134,7 +135,9 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 		if (Validator.isNull(externalReferenceCode)) {
 			commerceInventoryWarehouseItem =
 				commerceInventoryWarehouseItemPersistence.fetchByCIWI_S_U(
-					commerceInventoryWarehouseId, sku, unitOfMeasureKey);
+					commerceInventoryWarehouseId, sku,
+					_normalizeUnitOfMeasureKey(
+						companyId, sku, unitOfMeasureKey));
 		}
 		else {
 			commerceInventoryWarehouseItem =
@@ -158,14 +161,21 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 					userId,
 					commerceInventoryWarehouseItem.
 						getCommerceInventoryWarehouseItemId(),
-					quantity, reservedQuantity, unitOfMeasureKey,
+					BigDecimalUtil.get(
+						quantity, commerceInventoryWarehouseItem.getQuantity()),
+					BigDecimalUtil.get(
+						reservedQuantity,
+						commerceInventoryWarehouseItem.getReservedQuantity()),
+					unitOfMeasureKey,
 					commerceInventoryWarehouseItem.getMvccVersion());
 		}
 
 		return commerceInventoryWarehouseItemLocalService.
 			addCommerceInventoryWarehouseItem(
 				externalReferenceCode, userId, commerceInventoryWarehouseId,
-				quantity, reservedQuantity, sku, unitOfMeasureKey);
+				BigDecimalUtil.get(quantity, BigDecimal.ZERO),
+				BigDecimalUtil.get(reservedQuantity, BigDecimal.ZERO), sku,
+				unitOfMeasureKey);
 	}
 
 	@Override
@@ -1019,17 +1029,21 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			throw new MVCCException();
 		}
 
+		unitOfMeasureKey = _normalizeUnitOfMeasureKey(
+			commerceInventoryWarehouseItem.getCompanyId(),
+			commerceInventoryWarehouseItem.getSku(), unitOfMeasureKey);
+
+		_validateSku(
+			commerceInventoryWarehouseItem.getCommerceInventoryWarehouseId(),
+			commerceInventoryWarehouseItemId,
+			commerceInventoryWarehouseItem.getSku(), unitOfMeasureKey);
 		_validateUnitOfMeasureKey(
 			commerceInventoryWarehouseItem.getCompanyId(),
 			commerceInventoryWarehouseItem.getSku(), unitOfMeasureKey);
 
 		commerceInventoryWarehouseItem.setQuantity(quantity);
 		commerceInventoryWarehouseItem.setReservedQuantity(reservedQuantity);
-
-		commerceInventoryWarehouseItem.setUnitOfMeasureKey(
-			_normalizeUnitOfMeasureKey(
-				commerceInventoryWarehouseItem.getCompanyId(),
-				commerceInventoryWarehouseItem.getSku(), unitOfMeasureKey));
+		commerceInventoryWarehouseItem.setUnitOfMeasureKey(unitOfMeasureKey);
 
 		commerceInventoryWarehouseItem =
 			commerceInventoryWarehouseItemPersistence.update(
@@ -1105,7 +1119,8 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 	}
 
 	private void _validateSku(
-			long commerceInventoryWarehouseId, String sku,
+			long commerceInventoryWarehouseId,
+			long commerceInventoryWarehouseItemId, String sku,
 			String unitOfMeasureKey)
 		throws PortalException {
 
@@ -1117,7 +1132,17 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			commerceInventoryWarehouseItemPersistence.fetchByCIWI_S_U(
 				commerceInventoryWarehouseId, sku, unitOfMeasureKey);
 
-		if (commerceInventoryWarehouseItem != null) {
+		if (commerceInventoryWarehouseItem == null) {
+			return;
+		}
+
+		long curCommerceInventoryWarehouseItemId =
+			commerceInventoryWarehouseItem.
+				getCommerceInventoryWarehouseItemId();
+
+		if (curCommerceInventoryWarehouseItemId !=
+				commerceInventoryWarehouseItemId) {
+
 			throw new DuplicateCommerceInventoryWarehouseItemException();
 		}
 	}

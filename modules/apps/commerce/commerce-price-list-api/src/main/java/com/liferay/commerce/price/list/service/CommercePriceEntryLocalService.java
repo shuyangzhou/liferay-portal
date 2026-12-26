@@ -465,4 +465,4 @@ public interface CommercePriceEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-774197033
+// LIFERAY-SERVICE-BUILDER-HASH:381401297

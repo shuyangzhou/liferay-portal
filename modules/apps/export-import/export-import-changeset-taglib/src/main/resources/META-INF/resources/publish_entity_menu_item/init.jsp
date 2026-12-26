@@ -8,19 +8,11 @@
 <%@ include file="/init.jsp" %>
 
 <%
-String changesetUuid = GetterUtil.getString(request.getAttribute("liferay-export-import-changeset:publish-entity-menu-item:changesetUuid"));
 String className = GetterUtil.getString(request.getAttribute("liferay-export-import-changeset:publish-entity-menu-item:className"));
 long entityGroupId = GetterUtil.getLong(request.getAttribute("liferay-export-import-changeset:publish-entity-menu-item:groupId"));
 String uuid = GetterUtil.getString(request.getAttribute("liferay-export-import-changeset:publish-entity-menu-item:uuid"));
 
-boolean showMenuItem = false;
+Group entityGroup = GroupLocalServiceUtil.fetchGroup(entityGroupId);
 
-if (entityGroupId != 0) {
-	Group entityGroup = GroupLocalServiceUtil.fetchGroup(entityGroupId);
-
-	showMenuItem = ChangesetTaglibDisplayContext.isShowPublishMenuItem(entityGroup, portletDisplay.getId(), className, uuid);
-}
-else {
-	showMenuItem = ChangesetTaglibDisplayContext.isShowPublishMenuItem(group, portletDisplay.getId(), className, uuid);
-}
+boolean showMenuItem = ChangesetTaglibDisplayContext.isShowPublishMenuItem(entityGroup, portletDisplay.getId(), className, uuid);
 %>

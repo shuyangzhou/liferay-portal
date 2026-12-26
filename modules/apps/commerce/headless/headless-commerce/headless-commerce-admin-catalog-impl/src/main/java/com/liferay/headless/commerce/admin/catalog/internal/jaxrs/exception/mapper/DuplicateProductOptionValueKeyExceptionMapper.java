@@ -5,7 +5,7 @@
 
 package com.liferay.headless.commerce.admin.catalog.internal.jaxrs.exception.mapper;
 
-import com.liferay.commerce.product.exception.CPDefinitionOptionValueRelKeyException;
+import com.liferay.commerce.product.exception.DuplicateCPDefinitionOptionValueRelKeyException;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
 
@@ -29,16 +29,17 @@ import org.osgi.service.component.annotations.Component;
 )
 @Provider
 public class DuplicateProductOptionValueKeyExceptionMapper
-	extends BaseExceptionMapper<CPDefinitionOptionValueRelKeyException> {
+	extends BaseExceptionMapper
+		<DuplicateCPDefinitionOptionValueRelKeyException> {
 
 	@Override
 	protected Problem getProblem(
-		CPDefinitionOptionValueRelKeyException
-			cpDefinitionOptionValueRelKeyException) {
+		DuplicateCPDefinitionOptionValueRelKeyException
+			duplicateCPDefinitionOptionValueRelKeyException) {
 
 		return new Problem(
 			Response.Status.CONFLICT,
-			cpDefinitionOptionValueRelKeyException.getMessage());
+			duplicateCPDefinitionOptionValueRelKeyException.getMessage());
 	}
 
 }

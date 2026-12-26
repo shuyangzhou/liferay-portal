@@ -2008,12 +2008,14 @@ public class CPDefinitionLocalServiceImpl
 			long groupId, Map<Locale, String> nameMap, String productTypeName)
 		throws PortalException {
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar();
-
 		ServiceContext serviceContext = new ServiceContext();
 
 		serviceContext.setCompanyId(companyId);
 		serviceContext.setUserId(userId);
+
+		User user = _userLocalService.getUser(userId);
+
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return _emptyModelManager.getOrAddEmptyModel(
 			CPDefinition.class, companyId,
@@ -2519,9 +2521,9 @@ public class CPDefinitionLocalServiceImpl
 			cpDefinitionPersistence.findByCPTaxCategoryId(cpTaxCategoryId);
 
 		for (CPDefinition cpDefinition : cpDefinitions) {
-			updateTaxCategoryInfo(
-				cpDefinition.getCPDefinitionId(), 0, cpDefinition.isTaxExempt(),
-				cpDefinition.isTelcoOrElectronics());
+			cpDefinition.setCPTaxCategoryId(0);
+
+			cpDefinitionPersistence.update(cpDefinition);
 		}
 	}
 
@@ -2692,6 +2694,10 @@ public class CPDefinitionLocalServiceImpl
 			_cProductLocalService.updatePublishedCPDefinitionId(
 				cpDefinition.getCProductId(), publishedCPDefinitionId);
 		}
+
+		// Commerce product display layouts
+
+		_reindexCPDisplayLayouts(cpDefinition);
 
 		// Commerce product instances
 
@@ -3504,6 +3510,18 @@ public class CPDefinitionLocalServiceImpl
 				CPDefinitionOptionValueRel.class);
 
 		indexer.reindex(cpDefinitionOptionRel.getCPDefinitionOptionValueRels());
+	}
+
+	private void _reindexCPDisplayLayouts(CPDefinition cpDefinition)
+		throws PortalException {
+
+		Indexer<CPDisplayLayout> indexer =
+			IndexerRegistryUtil.nullSafeGetIndexer(CPDisplayLayout.class);
+
+		indexer.reindex(
+			_cpDisplayLayoutPersistence.findByC_C(
+				_classNameLocalService.getClassNameId(CPDefinition.class),
+				cpDefinition.getCPDefinitionId()));
 	}
 
 	private void _reindexCPInstances(CPDefinition cpDefinition)

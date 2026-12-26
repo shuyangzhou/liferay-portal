@@ -27,6 +27,7 @@ const ProductOptionNumeric = ({
 }) => {
 	const errorsKey = isFromMiniCart ? 'miniCartErrors' : 'errors';
 	const [hasErrors, setHasErrors] = useState(false);
+	const [invalid, setInvalid] = useState(false);
 	const [number, setNumber] = useState('');
 	const skuOptionsKey = isFromMiniCart ? 'miniCartSkuOptions' : 'skuOptions';
 
@@ -100,7 +101,7 @@ const ProductOptionNumeric = ({
 				: setSkuOptionsAtomState(INITIAL_SKU_OPTIONS_ATOM_STATE); // eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
-	const handleChange = ({target: {value}}) => {
+	const handleChange = ({target: {validity, value}}) => {
 		if (skuOptionsAtomState.updating) {
 			return;
 		}
@@ -141,14 +142,16 @@ const ProductOptionNumeric = ({
 			];
 		}
 
+		const invalid = validity.badInput || /\D/.test(value);
 		const required = (forceRequired || productOption.required) && !value;
 
-		setHasErrors(required);
+		setHasErrors(invalid || required);
+		setInvalid(invalid);
 
 		setSkuOptionsAtomState({
 			...skuOptionsAtomState,
 			[errorsKey]: getSkuOptionsErrors(
-				required,
+				invalid || required,
 				isFromMiniCart,
 				productOption,
 				skuOptionsAtomState
@@ -175,6 +178,7 @@ const ProductOptionNumeric = ({
 			<ClayInput
 				disabled={skuOptionsAtomState.updating}
 				id={componentId}
+				min="0"
 				name={productOption.key}
 				onChange={handleChange}
 				type="number"
@@ -185,7 +189,9 @@ const ProductOptionNumeric = ({
 				<ClayForm.FeedbackItem>
 					<ClayForm.FeedbackIndicator symbol="exclamation-full" />
 
-					{Liferay.Language.get('this-field-is-required')}
+					{invalid
+						? Liferay.Language.get('please-enter-only-digits')
+						: Liferay.Language.get('this-field-is-required')}
 				</ClayForm.FeedbackItem>
 			)}
 		</ClayForm.Group>

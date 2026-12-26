@@ -12,8 +12,6 @@ import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -61,12 +59,7 @@ public class EditCProductExternalReferenceCodeMVCActionCommand
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 			}
 			else {
-				_log.error(exception);
-
-				String redirect = ParamUtil.getString(
-					actionRequest, "redirect");
-
-				sendRedirect(actionRequest, actionResponse, redirect);
+				throw exception;
 			}
 		}
 	}
@@ -91,9 +84,6 @@ public class EditCProductExternalReferenceCodeMVCActionCommand
 		_cProductLocalService.updateCProductExternalReferenceCode(
 			externalReferenceCode, cProduct.getCProductId());
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditCProductExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
 	private CProductLocalService _cProductLocalService;

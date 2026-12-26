@@ -432,10 +432,8 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 					externalReferenceCode, contextCompany.getCompanyId(),
 					commerceInventoryWarehouse.
 						getCommerceInventoryWarehouseId(),
-					BigDecimalUtil.get(
-						warehouseItem.getQuantity(), BigDecimal.ONE),
-					BigDecimalUtil.get(
-						warehouseItem.getReservedQuantity(), BigDecimal.ZERO),
+					warehouseItem.getQuantity(),
+					warehouseItem.getReservedQuantity(),
 					GetterUtil.getString(
 						SkuUtil.getSku(
 							contextCompany.getCompanyId(), _cpInstanceService,

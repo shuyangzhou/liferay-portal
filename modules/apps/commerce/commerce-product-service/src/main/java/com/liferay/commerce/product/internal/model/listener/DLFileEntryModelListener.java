@@ -7,9 +7,8 @@ package com.liferay.commerce.product.internal.model.listener;
 
 import com.liferay.commerce.product.service.CPAttachmentFileEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 
@@ -23,20 +22,17 @@ import org.osgi.service.component.annotations.Reference;
 public class DLFileEntryModelListener extends BaseModelListener<DLFileEntry> {
 
 	@Override
-	public void onBeforeRemove(DLFileEntry dlFileEntry) {
+	public void onAfterRemove(DLFileEntry dlFileEntry)
+		throws ModelListenerException {
+
 		try {
 			_cpAttachmentFileEntryLocalService.deleteCPAttachmentFileEntries(
 				dlFileEntry.getFileEntryId());
 		}
 		catch (PortalException portalException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(portalException);
-			}
+			throw new ModelListenerException(portalException);
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DLFileEntryModelListener.class);
 
 	@Reference
 	private CPAttachmentFileEntryLocalService

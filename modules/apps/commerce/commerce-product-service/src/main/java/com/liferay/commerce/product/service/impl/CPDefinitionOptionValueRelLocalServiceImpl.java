@@ -600,6 +600,18 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 	public int getCPDefinitionOptionValueRelsCount(
 		long cpDefinitionOptionRelId) {
 
+		CPDefinitionOptionRel cpDefinitionOptionRel =
+			_cpDefinitionOptionRelPersistence.fetchByPrimaryKey(
+				cpDefinitionOptionRelId);
+
+		if ((cpDefinitionOptionRel != null) &&
+			cpDefinitionOptionRel.isDefinedExternally()) {
+
+			return _cpCollectionProviderHelper.
+				getCPDefinitionOptionValueRelsCount(
+					cpDefinitionOptionRel, null);
+		}
+
 		return cpDefinitionOptionValueRelPersistence.
 			countByCPDefinitionOptionRelId(cpDefinitionOptionRelId);
 	}
@@ -1203,7 +1215,8 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 			(cpDefinitionOptionValueRel.getCPDefinitionOptionValueRelId() !=
 				cpDefinitionOptionValueRelId)) {
 
-			throw new DuplicateCPDefinitionOptionValueRelKeyException();
+			throw new DuplicateCPDefinitionOptionValueRelKeyException(
+				"Duplicate key " + key);
 		}
 
 		if (Objects.equals(

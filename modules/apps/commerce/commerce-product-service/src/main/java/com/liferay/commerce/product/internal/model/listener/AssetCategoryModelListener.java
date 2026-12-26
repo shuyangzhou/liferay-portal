@@ -6,13 +6,19 @@
 package com.liferay.commerce.product.internal.model.listener;
 
 import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.commerce.product.model.CPDisplayLayout;
 import com.liferay.commerce.product.service.CPAttachmentFileEntryLocalService;
 import com.liferay.commerce.product.service.CPDisplayLayoutLocalService;
+import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistryUtil;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -23,6 +29,35 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = ModelListener.class)
 public class AssetCategoryModelListener
 	extends BaseModelListener<AssetCategory> {
+
+	@Override
+	public void onAfterUpdate(
+			AssetCategory originalAssetCategory, AssetCategory assetCategory)
+		throws ModelListenerException {
+
+		if (Objects.equals(
+				assetCategory.getDescription(),
+				originalAssetCategory.getDescription()) &&
+			Objects.equals(
+				assetCategory.getName(), originalAssetCategory.getName()) &&
+			Objects.equals(
+				assetCategory.getTitle(), originalAssetCategory.getTitle())) {
+
+			return;
+		}
+
+		try {
+			Indexer<CPDisplayLayout> indexer =
+				IndexerRegistryUtil.nullSafeGetIndexer(CPDisplayLayout.class);
+
+			indexer.reindex(
+				_cpDisplayLayoutLocalService.getCPDisplayLayouts(
+					AssetCategory.class, assetCategory.getCategoryId()));
+		}
+		catch (PortalException portalException) {
+			throw new ModelListenerException(portalException);
+		}
+	}
 
 	@Override
 	public void onBeforeRemove(AssetCategory assetCategory) {

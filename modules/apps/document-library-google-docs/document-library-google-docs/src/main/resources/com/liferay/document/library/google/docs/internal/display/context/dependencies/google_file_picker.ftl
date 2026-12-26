@@ -1,9 +1,9 @@
 function GoogleFilePicker(callback) {
-	if (window.google) {
+	if (window.gapi && window.google) {
 		callback();
 	}
 	else {
-		Liferay.once('gisAPILoaded', callback);
+		Liferay.once('googleAPIsLoaded', callback);
 	}
 }
 
@@ -125,8 +125,10 @@ GoogleFilePicker.CLIENT_ID = '${htmlUtil.escapeJS(googleClientId)}';
 
 GoogleFilePicker.SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
 
-window.onGisAPILoad = function() {
-	Liferay.fire('gisAPILoaded');
+window.onGoogleAPILoad = function() {
+	if (window.gapi && window.google) {
+		Liferay.fire('googleAPIsLoaded');
+	}
 };
 
 if (!window.gapi && !document.getElementById('googleAPILoader')) {
@@ -142,7 +144,7 @@ if (!window.google) {
 	var scriptNodeGis = document.createElement('script');
 
 	scriptNodeGis.id = 'gisAPILoader';
-	scriptNodeGis.onload = onGisAPILoad;
+	scriptNodeGis.onload = onGoogleAPILoad;
 	scriptNodeGis.src = 'https://accounts.google.com/gsi/client';
 
 	document.body.appendChild(scriptNodeGis);

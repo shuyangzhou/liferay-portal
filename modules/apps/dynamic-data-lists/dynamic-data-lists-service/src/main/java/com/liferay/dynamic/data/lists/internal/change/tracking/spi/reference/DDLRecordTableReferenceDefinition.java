@@ -53,30 +53,12 @@ public class DDLRecordTableReferenceDefinition
 						AssetEntryTable.INSTANCE.classNameId)
 				)
 			)
-		).referenceInnerJoin(
-			fromStep -> fromStep.from(
-				DDMFieldTable.INSTANCE
-			).innerJoinON(
-				DDLRecordTable.INSTANCE,
-				DDLRecordTable.INSTANCE.DDMStorageId.eq(
-					DDMFieldTable.INSTANCE.storageId)
-			).innerJoinON(
-				DDLRecordVersionTable.INSTANCE,
-				DDLRecordVersionTable.INSTANCE.recordId.eq(
-					DDLRecordTable.INSTANCE.recordId)
-			)
-		).referenceInnerJoin(
-			fromStep -> fromStep.from(
-				DDMStorageLinkTable.INSTANCE
-			).innerJoinON(
-				DDLRecordTable.INSTANCE,
-				DDLRecordTable.INSTANCE.DDMStorageId.eq(
-					DDMStorageLinkTable.INSTANCE.classPK)
-			).innerJoinON(
-				DDLRecordVersionTable.INSTANCE,
-				DDLRecordVersionTable.INSTANCE.recordId.eq(
-					DDLRecordTable.INSTANCE.recordId)
-			)
+		).singleColumnReference(
+			DDLRecordTable.INSTANCE.DDMStorageId,
+			DDMFieldTable.INSTANCE.storageId
+		).singleColumnReference(
+			DDLRecordTable.INSTANCE.DDMStorageId,
+			DDMStorageLinkTable.INSTANCE.classPK
 		).singleColumnReference(
 			DDLRecordTable.INSTANCE.recordId,
 			DDLRecordVersionTable.INSTANCE.recordId

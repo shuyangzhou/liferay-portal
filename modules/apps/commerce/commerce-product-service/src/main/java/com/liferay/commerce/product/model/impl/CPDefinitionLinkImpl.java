@@ -9,6 +9,7 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.service.CPDefinitionLocalServiceUtil;
 import com.liferay.commerce.product.service.CProductLocalServiceUtil;
+import com.liferay.petra.string.StringPool;
 
 /**
  * @author Alessio Antonio Rendina
@@ -30,9 +31,17 @@ public class CPDefinitionLinkImpl extends CPDefinitionLinkBaseImpl {
 	public String getCProductName() {
 		CProduct cProduct = getCProduct();
 
+		if (cProduct == null) {
+			return StringPool.BLANK;
+		}
+
 		CPDefinition cpDefinition =
 			CPDefinitionLocalServiceUtil.fetchCPDefinition(
 				cProduct.getPublishedCPDefinitionId());
+
+		if (cpDefinition == null) {
+			return StringPool.BLANK;
+		}
 
 		return cpDefinition.getName();
 	}

@@ -15,11 +15,13 @@ import com.liferay.commerce.product.service.CPInstanceService;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -27,7 +29,6 @@ import java.math.BigDecimal;
 
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.GregorianCalendar;
 import java.util.Iterator;
 import java.util.List;
 
@@ -110,16 +111,62 @@ public class CommercePriceEntryServiceImpl
 			commercePriceEntryId, commercePriceListId,
 			serviceContext.getCompanyId(), externalReferenceCode);
 
-		Calendar calendar = new GregorianCalendar();
+		boolean discountDiscovery = true;
+		BigDecimal discountLevel1 = null;
+		BigDecimal discountLevel2 = null;
+		BigDecimal discountLevel3 = null;
+		BigDecimal discountLevel4 = null;
+		boolean neverExpire = true;
+		boolean priceOnApplication = false;
+
+		User user = getUser();
+
+		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
+			user.getTimeZone());
+		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
+			user.getTimeZone());
+
+		CommercePriceEntry commercePriceEntry = _fetchCommercePriceEntry(
+			commercePriceEntryId, serviceContext.getCompanyId(),
+			externalReferenceCode);
+
+		if (commercePriceEntry != null) {
+			discountDiscovery = commercePriceEntry.isDiscountDiscovery();
+			discountLevel1 = commercePriceEntry.getDiscountLevel1();
+			discountLevel2 = commercePriceEntry.getDiscountLevel2();
+			discountLevel3 = commercePriceEntry.getDiscountLevel3();
+			discountLevel4 = commercePriceEntry.getDiscountLevel4();
+
+			if (commercePriceEntry.getDisplayDate() != null) {
+				displayCalendar.setTime(commercePriceEntry.getDisplayDate());
+			}
+
+			if (commercePriceEntry.getExpirationDate() != null) {
+				expirationCalendar.setTime(
+					commercePriceEntry.getExpirationDate());
+
+				neverExpire = false;
+			}
+
+			priceOnApplication = commercePriceEntry.isPriceOnApplication();
+		}
 
 		return commercePriceEntryLocalService.addOrUpdateCommercePriceEntry(
 			externalReferenceCode, commercePriceEntryId, cProductId,
-			cpInstanceUuid, commercePriceListId, true, null, null, null, null,
-			calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH),
-			calendar.get(Calendar.YEAR), calendar.get(Calendar.HOUR),
-			calendar.get(Calendar.MINUTE), 0, 0, 0, 0, 0, true, price, false,
-			promoPrice, skuExternalReferenceCode, unitOfMeasureKey,
-			serviceContext);
+			cpInstanceUuid, commercePriceListId, discountDiscovery,
+			discountLevel1, discountLevel2, discountLevel3, discountLevel4,
+			displayCalendar.get(Calendar.MONTH),
+			displayCalendar.get(Calendar.DAY_OF_MONTH),
+			displayCalendar.get(Calendar.YEAR),
+			displayCalendar.get(Calendar.HOUR_OF_DAY),
+			displayCalendar.get(Calendar.MINUTE),
+			expirationCalendar.get(Calendar.MONTH),
+			expirationCalendar.get(Calendar.DAY_OF_MONTH),
+			expirationCalendar.get(Calendar.YEAR),
+			expirationCalendar.get(Calendar.HOUR_OF_DAY),
+			expirationCalendar.get(Calendar.MINUTE), neverExpire, price,
+			priceOnApplication, promoPrice, skuExternalReferenceCode,
+			unitOfMeasureKey, serviceContext);
 	}
 
 	@Override
@@ -427,6 +474,24 @@ public class CommercePriceEntryServiceImpl
 			String externalReferenceCode)
 		throws PortalException {
 
+		CommercePriceEntry commercePriceEntry = _fetchCommercePriceEntry(
+			commercePriceEntryId, companyId, externalReferenceCode);
+
+		if (commercePriceEntry != null) {
+			_commercePriceListModelResourcePermission.check(
+				getPermissionChecker(),
+				commercePriceEntry.getCommercePriceListId(), ActionKeys.UPDATE);
+		}
+		else {
+			_commercePriceListModelResourcePermission.check(
+				getPermissionChecker(), commercePriceListId, ActionKeys.UPDATE);
+		}
+	}
+
+	private CommercePriceEntry _fetchCommercePriceEntry(
+		long commercePriceEntryId, long companyId,
+		String externalReferenceCode) {
+
 		CommercePriceEntry commercePriceEntry =
 			commercePriceEntryPersistence.fetchByPrimaryKey(
 				commercePriceEntryId);
@@ -438,15 +503,7 @@ public class CommercePriceEntryServiceImpl
 				externalReferenceCode, companyId);
 		}
 
-		if (commercePriceEntry != null) {
-			_commercePriceListModelResourcePermission.check(
-				getPermissionChecker(),
-				commercePriceEntry.getCommercePriceListId(), ActionKeys.UPDATE);
-		}
-		else {
-			_commercePriceListModelResourcePermission.check(
-				getPermissionChecker(), commercePriceListId, ActionKeys.UPDATE);
-		}
+		return commercePriceEntry;
 	}
 
 	@Reference(

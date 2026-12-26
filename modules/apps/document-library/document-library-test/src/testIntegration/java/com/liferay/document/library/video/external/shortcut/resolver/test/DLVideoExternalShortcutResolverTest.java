@@ -92,6 +92,16 @@ public class DLVideoExternalShortcutResolverTest {
 				"<iframe allowFullScreen=\"true\" allowTransparency=\"true\" ",
 				"frameborder=\"0\" height=\"315\" ",
 				"src=\"https://www.facebook.com/plugins/video.php?height=315&",
+				"href=https%3A%2F%2Fm.facebook.com%2FUSER_ID%2Fvideos%2F",
+				"VIDEO_ID&show_text=0&width=560\" scrolling=\"no\" ",
+				"style=\"border: none; overflow: hidden;\" width=\"560\">",
+				"</iframe>"),
+			_renderHTML("https://m.facebook.com/USER_ID/videos/VIDEO_ID"));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"<iframe allowFullScreen=\"true\" allowTransparency=\"true\" ",
+				"frameborder=\"0\" height=\"315\" ",
+				"src=\"https://www.facebook.com/plugins/video.php?height=315&",
 				"href=https%3A%2F%2Ffb.watch%2FVIDEO_ID%2F&",
 				"show_text=0&width=560\" scrolling=\"no\" style=\"border: ",
 				"none; overflow: hidden;\" width=\"560\"></iframe>"),
@@ -138,6 +148,17 @@ public class DLVideoExternalShortcutResolverTest {
 				"/?autoplay=false&video=VIDEO_ID&quot;&gt;&lt;b&gt;&parent=",
 				_HOST, "\" scrolling=\"no\" width=\"560\" ></iframe>"),
 			_renderHTML("https://www.twitch.tv/videos/VIDEO_ID\"><b>"));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"<iframe allowfullscreen=\"true\" frameborder=\"0\" ",
+				"height=\"315\" src=\"https://player.twitch.tv",
+				"/?autoplay=false&video=VIDEO_ID&amp;time=1h2m3s&parent=",
+				_HOST, "\" scrolling=\"no\" width=\"560\" ></iframe>"),
+			_renderHTML("https://m.twitch.tv/videos/VIDEO_ID?t=1h2m3s"));
+
+		Assert.assertNull(
+			_dlVideoExternalShortcutResolver.resolve(
+				"https://www.twitch.tv/CHANNEL_ID/videos"));
 	}
 
 	@Test
@@ -170,9 +191,20 @@ public class DLVideoExternalShortcutResolverTest {
 			StringBundler.concat(
 				"<iframe allowfullscreen frameborder=\"0\" height=\"315\" ",
 				"mozallowfullscreen src=\"https://player.vimeo.com/video",
+				"/123456?h=HASH\" webkitallowfullscreen width=\"560\">",
+				"</iframe>"),
+			_renderHTML("https://vimeo.com/123456/HASH"));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"<iframe allowfullscreen frameborder=\"0\" height=\"315\" ",
+				"mozallowfullscreen src=\"https://player.vimeo.com/video",
 				"/VIDEO_ID&quot;&gt;&lt;b&gt;\" webkitallowfullscreen ",
 				"width=\"560\"></iframe>"),
 			_renderHTML("https://vimeo.com/VIDEO_ID\"><b>"));
+
+		Assert.assertNull(
+			_dlVideoExternalShortcutResolver.resolve(
+				"https://vimeo.com/channels/CHANNEL_ID"));
 	}
 
 	@Test
@@ -185,9 +217,15 @@ public class DLVideoExternalShortcutResolverTest {
 
 		Assert.assertEquals(
 			expectedIframe,
+			_renderHTML("https://m.youtube.com/watch?v=VIDEO_ID"));
+		Assert.assertEquals(
+			expectedIframe,
 			_renderHTML("https://www.youtube.com/watch?v=VIDEO_ID"));
 		Assert.assertEquals(
 			expectedIframe, _renderHTML("https://youtu.be/VIDEO_ID"));
+		Assert.assertEquals(
+			expectedIframe,
+			_renderHTML("https://youtu.be/VIDEO_ID?si=SOURCE_ID"));
 		Assert.assertEquals(
 			expectedIframe,
 			_renderHTML(
@@ -228,6 +266,17 @@ public class DLVideoExternalShortcutResolverTest {
 				"src=\"https://www.youtube.com/embed",
 				"/VIDEO_ID&quot;&gt;&lt;b&gt;?rel=0\" width=\"560\"></iframe>"),
 			_renderHTML("https://www.youtube.com/watch?v=VIDEO_ID\"><b>"));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"<iframe allow=\"autoplay; encrypted-media\" allowfullscreen ",
+				"height=\"315\" frameborder=\"0\" ",
+				"src=\"https://www.youtube.com/embed",
+				"/VIDEO_ID?rel=0&start=90\" width=\"560\"></iframe>"),
+			_renderHTML("https://youtu.be/VIDEO_ID?t=1m30s"));
+
+		Assert.assertNull(
+			_dlVideoExternalShortcutResolver.resolve(
+				"https://www.youtube.com/@CHANNEL_ID/videos"));
 	}
 
 	private FileEntry _addFileEntry(String html, String url) throws Exception {

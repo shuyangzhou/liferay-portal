@@ -45,6 +45,8 @@ import com.liferay.portal.kernel.search.filter.TermFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.filter.TermsSetFilter;
@@ -289,6 +291,11 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 			commerceDiscountTarget.getType();
 
 		Document document = getBaseModelDocument(CLASS_NAME, commerceDiscount);
+
+		document.setSortableTextFields(
+			ArrayUtil.append(
+				PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS),
+				FIELD_EXTERNAL_REFERENCE_CODE));
 
 		document.addText(Field.TITLE, commerceDiscount.getTitle());
 		document.addText(Field.USER_NAME, commerceDiscount.getUserName());

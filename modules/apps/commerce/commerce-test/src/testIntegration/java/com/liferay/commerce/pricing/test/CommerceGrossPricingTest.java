@@ -687,7 +687,7 @@ public class CommerceGrossPricingTest {
 
 		BigDecimal finalPrice = finalPriceWithTaxAmountCommerceMoney.getPrice();
 
-		BigDecimal expectedPrice = BigDecimal.valueOf(200);
+		BigDecimal expectedPrice = BigDecimal.valueOf(200 * _factor);
 
 		finalPrice = finalPrice.setScale(
 			expectedPrice.scale(),

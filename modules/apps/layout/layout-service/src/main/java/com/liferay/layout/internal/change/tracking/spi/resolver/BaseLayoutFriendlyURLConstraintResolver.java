@@ -36,7 +36,12 @@ public abstract class BaseLayoutFriendlyURLConstraintResolver
 
 	@Override
 	public String getResolutionDescriptionKey() {
-		if (_resolved) {
+		return getResolutionDescriptionKey(false);
+	}
+
+	@Override
+	public String getResolutionDescriptionKey(boolean resolved) {
+		if (resolved) {
 			return getAutomaticResolutionDescriptionKey();
 		}
 
@@ -62,17 +67,11 @@ public abstract class BaseLayoutFriendlyURLConstraintResolver
 				CTSettingsConfiguration.class,
 				layoutFriendlyURL.getCompanyId());
 
-		if (!ctSettingsConfiguration.
+		if (ctSettingsConfiguration.
 				automaticFriendlyURLConflictResolutionEnabled()) {
 
-			_resolved = false;
-
-			return;
+			doResolveConflict(constraintResolverContext);
 		}
-
-		doResolveConflict(constraintResolverContext);
-
-		_resolved = true;
 	}
 
 	protected abstract void doResolveConflict(
@@ -84,7 +83,5 @@ public abstract class BaseLayoutFriendlyURLConstraintResolver
 
 	@Reference
 	protected ConfigurationProvider configurationProvider;
-
-	private boolean _resolved;
 
 }

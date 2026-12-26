@@ -11,6 +11,7 @@ import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInf
 import com.liferay.commerce.price.list.model.CommercePriceListChannelRelTable;
 import com.liferay.commerce.price.list.model.CommercePriceListTable;
 import com.liferay.commerce.price.list.service.persistence.CommercePriceListChannelRelPersistence;
+import com.liferay.commerce.product.model.CommerceChannelTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -35,8 +36,12 @@ public class CommercePriceListChannelRelTableReferenceDefinition
 			parentTableReferenceInfoBuilder) {
 
 		parentTableReferenceInfoBuilder.singleColumnReference(
+			CommercePriceListChannelRelTable.INSTANCE.commerceChannelId,
+			CommerceChannelTable.INSTANCE.commerceChannelId
+		).singleColumnReference(
 			CommercePriceListChannelRelTable.INSTANCE.commercePriceListId,
-			CommercePriceListTable.INSTANCE.commercePriceListId);
+			CommercePriceListTable.INSTANCE.commercePriceListId
+		);
 	}
 
 	@Override

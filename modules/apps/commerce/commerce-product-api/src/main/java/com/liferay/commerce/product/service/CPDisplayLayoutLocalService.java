@@ -252,6 +252,10 @@ public interface CPDisplayLayoutLocalService
 			String uuid, long groupId)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<CPDisplayLayout> getCPDisplayLayouts(
+		Class<?> clazz, long classPK);
+
 	/**
 	 * Returns a range of all the cp display layouts.
 	 *
@@ -373,4 +377,4 @@ public interface CPDisplayLayoutLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1874431790
+// LIFERAY-SERVICE-BUILDER-HASH:1652648682

@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Sort;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -56,8 +57,10 @@ public class CommerceDiscountRuleCPDefinitionFDSDataProvider
 		throws PortalException {
 
 		try {
-			return _getDiscountRuleCPDefinitions(
-				fdsKeywords, httpServletRequest);
+			return ListUtil.subList(
+				_getDiscountRuleCPDefinitions(fdsKeywords, httpServletRequest),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition());
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -113,7 +116,10 @@ public class CommerceDiscountRuleCPDefinitionFDSDataProvider
 						commerceDiscountRule.getCompanyId());
 
 				if (cProduct == null) {
-					return null;
+					return _getMissingDiscountRuleCPDefinition(
+						cProductExternalReferenceCode,
+						commerceDiscountRule.getCommerceDiscountRuleId(),
+						keywordsLowerCase);
 				}
 
 				CPDefinition cpDefinition =
@@ -121,7 +127,10 @@ public class CommerceDiscountRuleCPDefinitionFDSDataProvider
 						cProduct.getCProductId(), false);
 
 				if (cpDefinition == null) {
-					return null;
+					return _getMissingDiscountRuleCPDefinition(
+						cProductExternalReferenceCode,
+						commerceDiscountRule.getCommerceDiscountRuleId(),
+						keywordsLowerCase);
 				}
 
 				String cpDefinitionName = cpDefinition.getName(languageId);
@@ -142,6 +151,23 @@ public class CommerceDiscountRuleCPDefinitionFDSDataProvider
 							AccountConstants.ACCOUNT_ENTRY_ID_ADMIN)),
 					cpDefinitionName, _getSku(cpDefinition, locale));
 			});
+	}
+
+	private DiscountRuleCPDefinition _getMissingDiscountRuleCPDefinition(
+		String cProductExternalReferenceCode, long commerceDiscountRuleId,
+		String keywordsLowerCase) {
+
+		String externalReferenceCodeLowerCase = StringUtil.toLowerCase(
+			cProductExternalReferenceCode);
+
+		if (!externalReferenceCodeLowerCase.contains(keywordsLowerCase)) {
+			return null;
+		}
+
+		return new DiscountRuleCPDefinition(
+			cProductExternalReferenceCode, commerceDiscountRuleId,
+			new ImageField(StringPool.BLANK, "rounded", "lg", null),
+			cProductExternalReferenceCode, StringPool.BLANK);
 	}
 
 	private String _getSku(CPDefinition cpDefinition, Locale locale) {

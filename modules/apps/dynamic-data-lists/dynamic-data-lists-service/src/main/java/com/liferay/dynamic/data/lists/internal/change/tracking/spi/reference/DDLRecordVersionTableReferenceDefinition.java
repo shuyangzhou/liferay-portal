@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.lists.internal.change.tracking.spi.reference;
 
+import com.liferay.asset.kernel.model.AssetEntryTable;
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
@@ -12,10 +13,9 @@ import com.liferay.dynamic.data.lists.model.DDLFormRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSetTable;
 import com.liferay.dynamic.data.lists.model.DDLRecordTable;
-import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
 import com.liferay.dynamic.data.lists.model.DDLRecordVersionTable;
 import com.liferay.dynamic.data.lists.service.persistence.DDLRecordVersionPersistence;
-import com.liferay.dynamic.data.mapping.model.DDMStructureLinkTable;
+import com.liferay.dynamic.data.mapping.model.DDMStorageLinkTable;
 import com.liferay.portal.kernel.model.ClassNameTable;
 import com.liferay.portal.kernel.model.WorkflowInstanceLinkTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
@@ -36,11 +36,26 @@ public class DDLRecordVersionTableReferenceDefinition
 			childTableReferenceInfoBuilder) {
 
 		childTableReferenceInfoBuilder.assetEntryReference(
-			DDLRecordVersionTable.INSTANCE.recordVersionId,
-			DDLRecordVersion.class
+			DDLRecordVersionTable.INSTANCE.recordVersionId, DDLRecord.class
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				AssetEntryTable.INSTANCE
+			).innerJoinON(
+				DDLRecordVersionTable.INSTANCE,
+				DDLRecordVersionTable.INSTANCE.recordVersionId.eq(
+					AssetEntryTable.INSTANCE.classPK)
+			).innerJoinON(
+				ClassNameTable.INSTANCE,
+				ClassNameTable.INSTANCE.classNameId.eq(
+					AssetEntryTable.INSTANCE.classNameId
+				).and(
+					ClassNameTable.INSTANCE.value.eq(
+						DDLFormRecord.class.getName())
+				)
+			)
 		).singleColumnReference(
 			DDLRecordVersionTable.INSTANCE.DDMStorageId,
-			DDMStructureLinkTable.INSTANCE.classPK
+			DDMStorageLinkTable.INSTANCE.classPK
 		).referenceInnerJoin(
 			fromStep -> fromStep.from(
 				WorkflowInstanceLinkTable.INSTANCE

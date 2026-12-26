@@ -5,6 +5,8 @@
 
 package com.liferay.commerce.subscription.web.internal.model;
 
+import com.liferay.commerce.frontend.model.LabelField;
+
 /**
  * @author Luca Pellizzon
  * @author Alessio Antonio Rendina
@@ -12,8 +14,8 @@ package com.liferay.commerce.subscription.web.internal.model;
 public class Shipment {
 
 	public Shipment(
-		String createDateString, Link shipmentId, Label status, Link orderId,
-		String receiver, Link tracking) {
+		String createDateString, Link shipmentId, LabelField status,
+		Link orderId, String receiver, Link tracking) {
 
 		_createDateString = createDateString;
 		_shipmentId = shipmentId;
@@ -39,7 +41,7 @@ public class Shipment {
 		return _shipmentId;
 	}
 
-	public Label getStatus() {
+	public LabelField getStatus() {
 		return _status;
 	}
 
@@ -51,7 +53,7 @@ public class Shipment {
 	private final Link _orderId;
 	private final String _receiver;
 	private final Link _shipmentId;
-	private final Label _status;
+	private final LabelField _status;
 	private final Link _tracking;
 
 }

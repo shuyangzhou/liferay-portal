@@ -874,11 +874,13 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			long companyId, long userId)
 		throws PortalException {
 
-		Calendar calendar = CalendarFactoryUtil.getCalendar();
-
 		ServiceContext serviceContext = new ServiceContext();
 
 		serviceContext.setUserId(userId);
+
+		User user = _userLocalService.getUser(userId);
+
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		return _emptyModelManager.getOrAddEmptyModel(
 			CPInstance.class, companyId,

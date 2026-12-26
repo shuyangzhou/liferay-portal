@@ -13,8 +13,7 @@ import com.liferay.dynamic.data.mapping.model.DDMFormInstanceTable;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceVersionTable;
 import com.liferay.dynamic.data.mapping.model.DDMStructureTable;
 import com.liferay.dynamic.data.mapping.service.persistence.DDMFormInstancePersistence;
-import com.liferay.portal.kernel.model.ClassNameTable;
-import com.liferay.portal.kernel.model.WorkflowInstanceLinkTable;
+import com.liferay.portal.kernel.model.WorkflowDefinitionLinkTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -32,7 +31,10 @@ public class DDMFormInstanceTableReferenceDefinition
 		ChildTableReferenceInfoBuilder<DDMFormInstanceTable>
 			childTableReferenceInfoBuilder) {
 
-		childTableReferenceInfoBuilder.referenceInnerJoin(
+		childTableReferenceInfoBuilder.classNameReference(
+			DDMFormInstanceTable.INSTANCE.formInstanceId,
+			WorkflowDefinitionLinkTable.INSTANCE.classPK, DDMFormInstance.class
+		).referenceInnerJoin(
 			fromStep -> fromStep.from(
 				DDMFormInstanceVersionTable.INSTANCE
 			).innerJoinON(
@@ -48,29 +50,6 @@ public class DDMFormInstanceTableReferenceDefinition
 			DDMFormInstanceTable.INSTANCE.formInstanceId, DDMFormInstance.class
 		).systemEventReference(
 			DDMFormInstanceTable.INSTANCE.formInstanceId, DDMFormInstance.class
-		).referenceInnerJoin(
-			fromStep -> fromStep.from(
-				WorkflowInstanceLinkTable.INSTANCE
-			).innerJoinON(
-				DDMFormInstanceTable.INSTANCE,
-				DDMFormInstanceTable.INSTANCE.companyId.eq(
-					WorkflowInstanceLinkTable.INSTANCE.companyId
-				).and(
-					DDMFormInstanceTable.INSTANCE.groupId.eq(
-						WorkflowInstanceLinkTable.INSTANCE.groupId)
-				).and(
-					DDMFormInstanceTable.INSTANCE.formInstanceId.eq(
-						WorkflowInstanceLinkTable.INSTANCE.classPK)
-				)
-			).innerJoinON(
-				ClassNameTable.INSTANCE,
-				ClassNameTable.INSTANCE.classNameId.eq(
-					WorkflowInstanceLinkTable.INSTANCE.classNameId
-				).and(
-					ClassNameTable.INSTANCE.value.eq(
-						DDMFormInstance.class.getName())
-				)
-			)
 		);
 	}
 

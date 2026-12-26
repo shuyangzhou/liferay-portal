@@ -40,7 +40,12 @@ public class DLFolderNameConstraintResolver
 
 	@Override
 	public String getResolutionDescriptionKey() {
-		if (_resolved) {
+		return getResolutionDescriptionKey(false);
+	}
+
+	@Override
+	public String getResolutionDescriptionKey(boolean resolved) {
+		if (resolved) {
 			return "duplicate-folder-was-removed";
 		}
 
@@ -70,8 +75,6 @@ public class DLFolderNameConstraintResolver
 
 			try {
 				_dlFolderLocalService.deleteFolder(sourceDLFolder);
-
-				_resolved = true;
 			}
 			catch (PortalException portalException) {
 				if (_log.isWarnEnabled()) {
@@ -89,7 +92,5 @@ public class DLFolderNameConstraintResolver
 
 	@Reference
 	private DLFolderLocalService _dlFolderLocalService;
-
-	private boolean _resolved;
 
 }

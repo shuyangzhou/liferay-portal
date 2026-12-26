@@ -5,15 +5,12 @@
 
 package com.liferay.exportimport.changeset.taglib.servlet.taglib;
 
-import com.liferay.exportimport.changeset.Changeset;
-import com.liferay.exportimport.changeset.ChangesetManager;
-import com.liferay.exportimport.changeset.ChangesetManagerUtil;
 import com.liferay.exportimport.changeset.taglib.internal.servlet.ServletContextUtil;
-import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
-import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.taglib.util.IncludeTag;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,29 +24,19 @@ public class PublishEntityMenuItemTag extends IncludeTag {
 
 	@Override
 	public int doStartTag() throws JspException {
-		Changeset.RawBuilder rawBuilder = Changeset.createRaw(_uuid);
-
-		String className = _className;
-
-		if (Validator.isNull(className)) {
-			className = PortalUtil.getClassName(_classNameId);
+		if (Validator.isNull(_className)) {
+			_className = PortalUtil.getClassName(_classNameId);
 		}
 
-		StagedModelDataHandler<?> stagedModelDataHandler =
-			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
-				className);
+		if (_groupId == 0) {
+			HttpServletRequest httpServletRequest = getRequest();
 
-		Changeset changeset = rawBuilder.addStagedModel(
-			stagedModelDataHandler.fetchStagedModelByUuidAndGroupId(
-				_uuid, _groupId)
-		).build();
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
 
-		ChangesetManager changesetManager =
-			ChangesetManagerUtil.getChangesetManager();
-
-		changesetManager.addChangeset(changeset);
-
-		_changesetUuid = changeset.getUuid();
+			_groupId = themeDisplay.getScopeGroupId();
+		}
 
 		return EVAL_BODY_INCLUDE;
 	}
@@ -97,7 +84,6 @@ public class PublishEntityMenuItemTag extends IncludeTag {
 	protected void cleanUp() {
 		super.cleanUp();
 
-		_changesetUuid = StringPool.BLANK;
 		_className = StringPool.BLANK;
 		_classNameId = 0;
 		_groupId = 0;
@@ -113,10 +99,6 @@ public class PublishEntityMenuItemTag extends IncludeTag {
 	protected void setAttributes(HttpServletRequest httpServletRequest) {
 		httpServletRequest.setAttribute(
 			"liferay-export-import-changeset:publish-entity-menu-item:" +
-				"changesetUuid",
-			_changesetUuid);
-		httpServletRequest.setAttribute(
-			"liferay-export-import-changeset:publish-entity-menu-item:" +
 				"className",
 			_className);
 		httpServletRequest.setAttribute(
@@ -129,7 +111,6 @@ public class PublishEntityMenuItemTag extends IncludeTag {
 
 	private static final String _PAGE = "/publish_entity_menu_item/page.jsp";
 
-	private String _changesetUuid = StringPool.BLANK;
 	private String _className = StringPool.BLANK;
 	private long _classNameId;
 	private long _groupId;

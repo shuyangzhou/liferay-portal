@@ -50,6 +50,16 @@ public class DiscountProductUtil {
 			}
 		}
 
+		CommerceDiscountRel commerceDiscountRel =
+			commerceDiscountRelService.fetchCommerceDiscountRel(
+				commerceDiscount.getCommerceDiscountId(),
+				CPDefinition.class.getName(),
+				cProduct.getPublishedCPDefinitionId());
+
+		if (commerceDiscountRel != null) {
+			return commerceDiscountRel;
+		}
+
 		return commerceDiscountRelService.addCommerceDiscountRel(
 			commerceDiscount.getCommerceDiscountId(),
 			CPDefinition.class.getName(), cProduct.getPublishedCPDefinitionId(),

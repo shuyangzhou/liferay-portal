@@ -10,6 +10,7 @@ import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfo
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
 import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValueTable;
 import com.liferay.commerce.product.model.CPDefinitionTable;
+import com.liferay.commerce.product.model.CPOptionCategoryTable;
 import com.liferay.commerce.product.model.CPSpecificationOptionTable;
 import com.liferay.commerce.product.service.persistence.CPDefinitionSpecificationOptionValuePersistence;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
@@ -43,6 +44,10 @@ public class CPDefinitionSpecificationOptionValueTableReferenceDefinition
 		).singleColumnReference(
 			CPDefinitionSpecificationOptionValueTable.INSTANCE.CPDefinitionId,
 			CPDefinitionTable.INSTANCE.CPDefinitionId
+		).singleColumnReference(
+			CPDefinitionSpecificationOptionValueTable.INSTANCE.
+				CPOptionCategoryId,
+			CPOptionCategoryTable.INSTANCE.CPOptionCategoryId
 		).singleColumnReference(
 			CPDefinitionSpecificationOptionValueTable.INSTANCE.
 				CPSpecificationOptionId,

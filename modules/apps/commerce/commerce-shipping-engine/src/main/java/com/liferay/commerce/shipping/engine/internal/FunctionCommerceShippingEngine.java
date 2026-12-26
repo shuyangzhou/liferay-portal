@@ -32,9 +32,9 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
-import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -163,14 +163,26 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 	}
 
 	public UnicodeProperties getTypeSettingsUnicodeProperties() {
-		return UnicodePropertiesBuilder.create(
-			true
-		).putAll(
-			ObjectMapperUtil.readValue(
-				Map.class,
-				_functionCommerceShippingEngineConfiguration.
-					shippingEngineTypeSettings())
-		).build();
+		UnicodeProperties typeSettingsUnicodeProperties = new UnicodeProperties(
+			true);
+
+		String shippingEngineTypeSettingsJSON =
+			_functionCommerceShippingEngineConfiguration.
+				shippingEngineTypeSettings();
+
+		if (Validator.isNull(shippingEngineTypeSettingsJSON)) {
+			return typeSettingsUnicodeProperties;
+		}
+
+		Map<String, Object> typeSettings = ObjectMapperUtil.readValue(
+			Map.class, shippingEngineTypeSettingsJSON);
+
+		for (String key : typeSettings.keySet()) {
+			typeSettingsUnicodeProperties.put(
+				key, MapUtil.getString(typeSettings, key, null));
+		}
+
+		return typeSettingsUnicodeProperties;
 	}
 
 	@Activate
@@ -323,7 +335,11 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 						}
 					}
 					catch (Exception exception) {
-						_log.error(exception);
+						_log.error(
+							"Unable to use currency " + currencyCode,
+							exception);
+
+						return;
 					}
 				}
 
@@ -371,6 +387,10 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 
 		UnicodeProperties typeSettingsUnicodeProperties =
 			commerceShippingMethod.getTypeSettingsUnicodeProperties();
+
+		if (typeSettingsUnicodeProperties.isEmpty()) {
+			typeSettingsUnicodeProperties = getTypeSettingsUnicodeProperties();
+		}
 
 		typeSettingsUnicodeProperties.forEach(
 			(key, value) -> typeSettingsJSONObject.put(key, value));

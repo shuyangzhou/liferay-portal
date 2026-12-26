@@ -12,6 +12,7 @@ import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceCatalogTable;
 import com.liferay.commerce.product.service.persistence.CommerceCatalogPersistence;
 import com.liferay.portal.kernel.model.CompanyTable;
+import com.liferay.portal.kernel.model.GroupTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -29,9 +30,13 @@ public class CommerceCatalogTableReferenceDefinition
 		ChildTableReferenceInfoBuilder<CommerceCatalogTable>
 			childTableReferenceInfoBuilder) {
 
-		childTableReferenceInfoBuilder.resourcePermissionReference(
+		childTableReferenceInfoBuilder.classNameReference(
 			CommerceCatalogTable.INSTANCE.commerceCatalogId,
-			CommerceCatalog.class);
+			GroupTable.INSTANCE.classPK, CommerceCatalog.class
+		).resourcePermissionReference(
+			CommerceCatalogTable.INSTANCE.commerceCatalogId,
+			CommerceCatalog.class
+		);
 	}
 
 	@Override

@@ -235,7 +235,7 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 			return null;
 		}
 
-		return CPTaxCategoryLocalServiceUtil.getCPTaxCategory(
+		return CPTaxCategoryLocalServiceUtil.fetchCPTaxCategory(
 			getCPTaxCategoryId());
 	}
 
@@ -269,13 +269,19 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 
 	@Override
 	public String getDefaultLanguageId() {
+		if (_defaultLanguageId != null) {
+			return _defaultLanguageId;
+		}
+
 		CommerceCatalog commerceCatalog = getCommerceCatalog();
 
 		if (commerceCatalog == null) {
 			return LanguageUtil.getLanguageId(LocaleUtil.getSiteDefault());
 		}
 
-		return commerceCatalog.getCatalogDefaultLanguageId();
+		_defaultLanguageId = commerceCatalog.getCatalogDefaultLanguageId();
+
+		return _defaultLanguageId;
 	}
 
 	@Override
@@ -470,6 +476,13 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 	}
 
 	@Override
+	public void setGroupId(long groupId) {
+		super.setGroupId(groupId);
+
+		_defaultLanguageId = null;
+	}
+
+	@Override
 	public void setNameMap(Map<Locale, String> nameMap) {
 		_nameMap = nameMap;
 	}
@@ -544,6 +557,7 @@ public class CPDefinitionImpl extends CPDefinitionBaseImpl {
 		CPDefinitionImpl.class);
 
 	private CPConfigurationEntry _cpConfigurationEntry;
+	private String _defaultLanguageId;
 	private UnicodeProperties
 		_deliverySubscriptionTypeSettingsUnicodeProperties;
 	private Map<Locale, String> _descriptionMap;

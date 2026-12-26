@@ -9,6 +9,7 @@ import com.liferay.document.library.video.external.shortcut.DLVideoExternalShort
 import com.liferay.document.library.video.external.shortcut.provider.DLVideoExternalShortcutProvider;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -80,13 +81,21 @@ public class TwitchDLVideoExternalShortcutProvider
 			return "channel=" + twitchVideoId;
 		}
 
-		return "video=" + twitchVideoId;
+		String time = HttpComponentsUtil.getParameter(url, "t", false);
+
+		if (Validator.isNull(time)) {
+			return "video=" + twitchVideoId;
+		}
+
+		return StringBundler.concat("video=", twitchVideoId, "&time=", time);
 	}
 
 	private static final Pattern _channelURLPattern = Pattern.compile(
-		"https?:\\/\\/(?:www\\.)?twitch\\.tv\\/(\\S*)$");
+		"https?:\\/\\/(?:(?:www|m)\\.)?twitch\\.tv\\/([^\\s/?#]+)\\/?" +
+			"(?:[?#]\\S*)?$");
 	private static final Pattern _videoURLPattern = Pattern.compile(
-		"https?:\\/\\/(?:www\\.)?twitch\\.tv\\/videos\\/(\\S*)$");
+		"https?:\\/\\/(?:(?:www|m)\\.)?twitch\\.tv\\/videos\\/" +
+			"([^\\s/?#]+)\\/?(?:[?#]\\S*)?$");
 
 	@Reference
 	private Portal _portal;

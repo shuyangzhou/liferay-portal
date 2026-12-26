@@ -94,7 +94,7 @@ public class PriceModifierProductUtil {
 		long productId = GetterUtil.getLong(
 			priceModifierProduct.getProductId());
 
-		if (productId > 0) {
+		if ((productId > 0) && !LazyReferencingThreadLocal.isEnabled()) {
 			cProduct = cProductLocalService.fetchCProduct(productId);
 
 			if ((cProduct != null) &&

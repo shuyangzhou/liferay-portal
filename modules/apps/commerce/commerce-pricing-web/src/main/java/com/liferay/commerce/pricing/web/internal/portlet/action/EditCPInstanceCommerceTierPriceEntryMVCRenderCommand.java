@@ -10,6 +10,7 @@ import com.liferay.commerce.price.list.exception.NoSuchTierPriceEntryException;
 import com.liferay.commerce.price.list.portlet.action.CommercePriceListActionHelper;
 import com.liferay.commerce.pricing.web.internal.display.context.CPInstanceCommerceTierPriceEntryDisplayContext;
 import com.liferay.commerce.product.constants.CPPortletKeys;
+import com.liferay.commerce.product.exception.NoSuchCPInstanceException;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
@@ -71,10 +72,13 @@ public class EditCPInstanceCommerceTierPriceEntryMVCRenderCommand
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				cpInstanceCommerceTierPriceEntryDisplayContext);
 
+			cpInstanceCommerceTierPriceEntryDisplayContext.getCPInstance();
+
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchTierPriceEntryException ||
+			if (exception instanceof NoSuchCPInstanceException ||
+				exception instanceof NoSuchTierPriceEntryException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(renderRequest, exception.getClass());

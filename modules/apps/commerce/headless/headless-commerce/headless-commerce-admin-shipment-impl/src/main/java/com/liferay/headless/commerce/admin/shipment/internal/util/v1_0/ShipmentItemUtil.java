@@ -5,6 +5,7 @@
 
 package com.liferay.headless.commerce.admin.shipment.internal.util.v1_0;
 
+import com.liferay.commerce.exception.DuplicateCommerceShipmentItemExternalReferenceCodeException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -53,6 +54,14 @@ public class ShipmentItemUtil {
 		}
 
 		if (commerceShipmentItem != null) {
+			if (commerceShipmentItem.getCommerceShipmentId() !=
+					commerceShipment.getCommerceShipmentId()) {
+
+				throw new DuplicateCommerceShipmentItemExternalReferenceCodeException(
+					"Another shipment has an item with external reference " +
+						"code " + externalReferenceCode);
+			}
+
 			defaultOrderItemId = commerceShipmentItem.getCommerceOrderItemId();
 			defaultQuantity = commerceShipmentItem.getQuantity();
 			defaultWarehouseId =

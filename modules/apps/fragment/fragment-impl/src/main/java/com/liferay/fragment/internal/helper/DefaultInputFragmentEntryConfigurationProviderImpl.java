@@ -36,8 +36,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.Objects;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -50,31 +48,19 @@ public class DefaultInputFragmentEntryConfigurationProviderImpl
 
 	@Override
 	public JSONObject getDefaultInputFragmentEntryKeysJSONObject(long groupId) {
+		JSONObject defaultInputFragmentEntryKeysJSONObject =
+			_jsonFactory.createJSONObject(
+				_defaultInputFragmentEntryKeysJSONObject.toMap());
+
 		Group group = _groupLocalService.fetchGroup(groupId);
 
-		JSONObject defaultInputFragmentEntryKeysJSONObject =
-			_getDefaultInputFragmentEntryKeysJSONObject(group);
+		_putDefaultInputFragmentEntryKeys(
+			defaultInputFragmentEntryKeysJSONObject,
+			_groupLocalService.fetchCompanyGroup(group.getCompanyId()));
+		_putDefaultInputFragmentEntryKeys(
+			defaultInputFragmentEntryKeysJSONObject, group);
 
-		if (defaultInputFragmentEntryKeysJSONObject != null) {
-			return defaultInputFragmentEntryKeysJSONObject;
-		}
-
-		Group companyGroup = _groupLocalService.fetchCompanyGroup(
-			group.getCompanyId());
-
-		if ((companyGroup != null) &&
-			!Objects.equals(companyGroup.getGroupId(), groupId)) {
-
-			defaultInputFragmentEntryKeysJSONObject =
-				_getDefaultInputFragmentEntryKeysJSONObject(companyGroup);
-		}
-
-		if (defaultInputFragmentEntryKeysJSONObject != null) {
-			return defaultInputFragmentEntryKeysJSONObject;
-		}
-
-		return _jsonFactory.createJSONObject(
-			_defaultInputFragmentEntryKeysJSONObject.toMap());
+		return defaultInputFragmentEntryKeysJSONObject;
 	}
 
 	@Override
@@ -84,12 +70,15 @@ public class DefaultInputFragmentEntryConfigurationProviderImpl
 
 		Group group = _groupLocalService.fetchGroup(groupId);
 
+		JSONObject jsonObject = JSONUtil.merge(
+			_getDefaultInputFragmentEntryKeysJSONObject(group),
+			defaultInputFragmentEntryKeysJSONObject);
+
 		_configurationProvider.saveGroupConfiguration(
 			DefaultInputFragmentEntryConfiguration.class, group.getCompanyId(),
 			groupId,
 			HashMapDictionaryBuilder.<String, Object>put(
-				"defaultInputFragmentEntryKeys",
-				defaultInputFragmentEntryKeysJSONObject.toString()
+				"defaultInputFragmentEntryKeys", jsonObject.toString()
 			).build());
 	}
 
@@ -121,6 +110,22 @@ public class DefaultInputFragmentEntryConfigurationProviderImpl
 			_log.error(exception);
 
 			return null;
+		}
+	}
+
+	private void _putDefaultInputFragmentEntryKeys(
+		JSONObject defaultInputFragmentEntryKeysJSONObject, Group group) {
+
+		JSONObject jsonObject = _getDefaultInputFragmentEntryKeysJSONObject(
+			group);
+
+		if (jsonObject == null) {
+			return;
+		}
+
+		for (String key : jsonObject.keySet()) {
+			defaultInputFragmentEntryKeysJSONObject.put(
+				key, jsonObject.getJSONObject(key));
 		}
 	}
 

@@ -21,10 +21,21 @@
 			keyPropertyName="CPDefinitionLinkId"
 			modelVar="cpDefinitionLink"
 		>
+
+			<%
+			CPDefinition cpDefinition = null;
+
+			CProduct cProduct = cpDefinitionLink.getCProduct();
+
+			if (cProduct != null) {
+				cpDefinition = CPDefinitionLocalServiceUtil.fetchCPDefinition(cProduct.getPublishedCPDefinitionId());
+			}
+			%>
+
 			<liferay-ui:search-container-column-text
 				cssClass="table-cell-expand"
 				name="name"
-				value="<%= LanguageUtil.get(request, HtmlUtil.escape(cpDefinitionLink.getCProductName())) %>"
+				value="<%= (cpDefinition == null) ? StringPool.BLANK : HtmlUtil.escape(cpDefinition.getName(themeDisplay.getLanguageId())) %>"
 			/>
 
 			<liferay-ui:search-container-column-text

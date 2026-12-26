@@ -20,11 +20,13 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
+import com.liferay.portal.kernel.util.Localization;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 
 import java.util.Locale;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -61,7 +63,6 @@ public class CommercePricingClassIndexer
 		addSearchLocalizedTerm(
 			searchQuery, searchContext, Field.DESCRIPTION, false);
 		addSearchTerm(searchQuery, searchContext, Field.ENTRY_CLASS_PK, false);
-		addSearchTerm(searchQuery, searchContext, Field.TITLE, false);
 		addSearchLocalizedTerm(searchQuery, searchContext, Field.TITLE, false);
 		addSearchTerm(searchQuery, searchContext, Field.USER_NAME, false);
 	}
@@ -89,7 +90,21 @@ public class CommercePricingClassIndexer
 		document.addKeyword(
 			CPField.EXTERNAL_REFERENCE_CODE,
 			commercePricingClass.getExternalReferenceCode(), true);
-		document.addText(Field.TITLE, commercePricingClass.getTitle());
+
+		String defaultLanguageId = commercePricingClass.getDefaultLanguageId();
+
+		document.addLocalizedText(
+			Field.DESCRIPTION,
+			_localization.populateLocalizationMap(
+				commercePricingClass.getDescriptionMap(), defaultLanguageId,
+				0));
+
+		Map<Locale, String> titleMap = _localization.populateLocalizationMap(
+			commercePricingClass.getTitleMap(), defaultLanguageId, 0);
+
+		document.addLocalizedKeyword(
+			Field.getSortableFieldName(Field.TITLE), titleMap, true);
+		document.addLocalizedText(Field.TITLE, titleMap);
 
 		return document;
 	}
@@ -137,5 +152,8 @@ public class CommercePricingClassIndexer
 
 	@Reference
 	private IndexWriterHelper _indexWriterHelper;
+
+	@Reference
+	private Localization _localization;
 
 }

@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.util.Validator;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,15 +22,6 @@ import java.util.List;
 public class RecordSearch extends SearchContainer<DDLRecord> {
 
 	public static final String EMPTY_RESULTS_MESSAGE = "no-entries-were-found";
-
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("id");
-			add("name");
-			add("description");
-			add("modified-date");
-		}
-	};
 
 	public RecordSearch(
 		PortletRequest portletRequest, PortletURL iteratorURL,

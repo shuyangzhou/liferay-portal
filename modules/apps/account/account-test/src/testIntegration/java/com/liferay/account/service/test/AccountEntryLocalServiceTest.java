@@ -109,6 +109,8 @@ import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
 import java.io.Serializable;
 
+import java.net.HttpURLConnection;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -247,6 +249,12 @@ public class AccountEntryLocalServiceTest {
 				Http.class.getClassLoader(), new Class<?>[] {Http.class},
 				(proxy, method, arguments) -> {
 					argumentsList.add(arguments);
+
+					Http.Options options = (Http.Options)arguments[0];
+
+					Http.Response response = options.getResponse();
+
+					response.setResponseCode(HttpURLConnection.HTTP_OK);
 
 					return null;
 				}));

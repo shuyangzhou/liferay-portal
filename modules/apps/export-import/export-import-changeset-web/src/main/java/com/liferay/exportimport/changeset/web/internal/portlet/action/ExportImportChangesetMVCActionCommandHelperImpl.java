@@ -6,7 +6,6 @@
 package com.liferay.exportimport.changeset.web.internal.portlet.action;
 
 import com.liferay.exportimport.changeset.Changeset;
-import com.liferay.exportimport.changeset.ChangesetManager;
 import com.liferay.exportimport.changeset.portlet.action.ExportImportChangesetMVCActionCommandHelper;
 import com.liferay.portal.kernel.util.Constants;
 
@@ -14,7 +13,6 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Akos Thurzo
@@ -30,14 +28,11 @@ public class ExportImportChangesetMVCActionCommandHelperImpl
 			Changeset changeset)
 		throws Exception {
 
-		_changesetManager.addChangeset(changeset);
+		changesetManager.addChangeset(changeset);
 
 		processExportAndPublishAction(
 			actionRequest, actionResponse, Constants.PUBLISH,
 			changeset.getUuid());
 	}
-
-	@Reference
-	private ChangesetManager _changesetManager;
 
 }

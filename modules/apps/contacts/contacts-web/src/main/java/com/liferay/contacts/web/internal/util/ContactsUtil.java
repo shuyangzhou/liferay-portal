@@ -8,6 +8,7 @@ package com.liferay.contacts.web.internal.util;
 import com.liferay.contacts.constants.ContactsConstants;
 import com.liferay.contacts.constants.SocialRelationConstants;
 import com.liferay.contacts.model.Entry;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -195,6 +196,16 @@ public class ContactsUtil {
 		return sb.toString();
 	}
 
+	private static String _escape(String value) {
+		return StringUtil.replace(
+			value,
+			new char[] {
+				CharPool.BACK_SLASH, CharPool.COMMA, CharPool.NEW_LINE,
+				CharPool.RETURN, CharPool.SEMICOLON
+			},
+			new String[] {"\\\\", "\\,", "\\n", StringPool.BLANK, "\\;"});
+	}
+
 	private static String _getAddresses(User user) throws Exception {
 		List<Address> addresses = AddressLocalServiceUtil.getAddresses(
 			user.getCompanyId(), Contact.class.getName(), user.getContactId());
@@ -211,23 +222,23 @@ public class ContactsUtil {
 			sb.append(StringPool.SEMICOLON);
 
 			if (Validator.isNotNull(address.getStreet1())) {
-				sb.append(address.getStreet1());
+				sb.append(_escape(address.getStreet1()));
 			}
 
 			if (Validator.isNotNull(address.getStreet2())) {
 				sb.append("\\n");
-				sb.append(address.getStreet2());
+				sb.append(_escape(address.getStreet2()));
 			}
 
 			if (Validator.isNotNull(address.getStreet3())) {
 				sb.append("\\n");
-				sb.append(address.getStreet3());
+				sb.append(_escape(address.getStreet3()));
 			}
 
 			sb.append(StringPool.SEMICOLON);
 
 			if (Validator.isNotNull(address.getCity())) {
-				sb.append(address.getCity());
+				sb.append(_escape(address.getCity()));
 			}
 
 			sb.append(StringPool.SEMICOLON);
@@ -237,13 +248,13 @@ public class ContactsUtil {
 			if (regionId > 0) {
 				Region region = RegionServiceUtil.getRegion(regionId);
 
-				sb.append(region.getName());
+				sb.append(_escape(region.getName()));
 			}
 
 			sb.append(StringPool.SEMICOLON);
 
 			if (Validator.isNotNull(address.getZip())) {
-				sb.append(address.getZip());
+				sb.append(_escape(address.getZip()));
 			}
 
 			sb.append(StringPool.SEMICOLON);
@@ -253,7 +264,7 @@ public class ContactsUtil {
 			if (countryId > 0) {
 				Country country = CountryServiceUtil.getCountry(countryId);
 
-				sb.append(country.getName());
+				sb.append(_escape(country.getName()));
 			}
 
 			sb.append(StringPool.NEW_LINE);
@@ -320,7 +331,7 @@ public class ContactsUtil {
 
 		if (Validator.isNotNull(jobTitle)) {
 			return StringBundler.concat(
-				"TITLE:", jobTitle, StringPool.NEW_LINE);
+				"TITLE:", _escape(jobTitle), StringPool.NEW_LINE);
 		}
 
 		return StringPool.BLANK;
@@ -332,11 +343,11 @@ public class ContactsUtil {
 		StringBundler sb = new StringBundler(13);
 
 		sb.append("N:");
-		sb.append(user.getLastName());
+		sb.append(_escape(user.getLastName()));
 		sb.append(StringPool.SEMICOLON);
-		sb.append(user.getFirstName());
+		sb.append(_escape(user.getFirstName()));
 		sb.append(StringPool.SEMICOLON);
-		sb.append(user.getMiddleName());
+		sb.append(_escape(user.getMiddleName()));
 		sb.append(StringPool.SEMICOLON);
 
 		long prefixListTypeId = contact.getPrefixListTypeId();
@@ -345,7 +356,7 @@ public class ContactsUtil {
 			ListType listType = ListTypeServiceUtil.getListType(
 				prefixListTypeId);
 
-			sb.append(listType.getName());
+			sb.append(_escape(listType.getName()));
 		}
 
 		sb.append(StringPool.SEMICOLON);
@@ -356,11 +367,11 @@ public class ContactsUtil {
 			ListType listType = ListTypeServiceUtil.getListType(
 				suffixListTypeId);
 
-			sb.append(listType.getName());
+			sb.append(_escape(listType.getName()));
 		}
 
 		sb.append("\nFN:");
-		sb.append(user.getFullName());
+		sb.append(_escape(user.getFullName()));
 		sb.append(StringPool.NEW_LINE);
 
 		return sb.toString();
@@ -379,8 +390,12 @@ public class ContactsUtil {
 					_getVCardListTypeName(phone.getListType())));
 			sb.append(StringPool.COLON);
 			sb.append(phone.getNumber());
-			sb.append(StringPool.SPACE);
-			sb.append(phone.getExtension());
+
+			if (Validator.isNotNull(phone.getExtension())) {
+				sb.append(StringPool.SPACE);
+				sb.append(phone.getExtension());
+			}
+
 			sb.append(StringPool.NEW_LINE);
 		}
 

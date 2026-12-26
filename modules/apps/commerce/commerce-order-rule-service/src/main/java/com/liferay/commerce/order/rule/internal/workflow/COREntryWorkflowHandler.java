@@ -43,6 +43,11 @@ public class COREntryWorkflowHandler extends BaseWorkflowHandler<COREntry> {
 	}
 
 	@Override
+	public boolean isScopeable() {
+		return false;
+	}
+
+	@Override
 	public COREntry updateStatus(
 			int status, Map<String, Serializable> workflowContext)
 		throws PortalException {

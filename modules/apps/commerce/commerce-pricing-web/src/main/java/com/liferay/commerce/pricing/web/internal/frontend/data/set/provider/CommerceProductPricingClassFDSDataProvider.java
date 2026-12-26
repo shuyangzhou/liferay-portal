@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.pricing.web.internal.frontend.data.set.provider;
 
+import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassCPDefinitionRelService;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.commerce.pricing.web.internal.constants.CommercePricingFDSNames;
@@ -13,15 +14,21 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.CharPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -50,9 +57,9 @@ public class CommerceProductPricingClassFDSDataProvider
 			httpServletRequest, "cpDefinitionId");
 
 		return TransformUtil.transform(
-			_commercePricingClassService.searchByCPDefinitionId(
+			_getCommercePricingClasses(
 				cpDefinitionId, fdsKeywords.getKeywords(),
-				fdsPagination.getStartPosition(),
+				themeDisplay.getLocale(), fdsPagination.getStartPosition(),
 				fdsPagination.getEndPosition()),
 			commercePricingClass -> new ProductPricingClass(
 				cpDefinitionId,
@@ -71,8 +78,59 @@ public class CommerceProductPricingClassFDSDataProvider
 		long cpDefinitionId = ParamUtil.getLong(
 			httpServletRequest, "cpDefinitionId");
 
-		return _commercePricingClassService.getCommercePricingClassesCount(
-			cpDefinitionId, fdsKeywords.getKeywords());
+		String keywords = fdsKeywords.getKeywords();
+
+		if (Validator.isNull(keywords)) {
+			return _commercePricingClassService.getCommercePricingClassesCount(
+				cpDefinitionId, null);
+		}
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		List<CommercePricingClass> commercePricingClasses =
+			_getCommercePricingClasses(
+				cpDefinitionId, keywords, themeDisplay.getLocale(),
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+		return commercePricingClasses.size();
+	}
+
+	private List<CommercePricingClass> _getCommercePricingClasses(
+			long cpDefinitionId, String keywords, Locale locale, int start,
+			int end)
+		throws PortalException {
+
+		if (Validator.isNull(keywords)) {
+			return _commercePricingClassService.searchByCPDefinitionId(
+				cpDefinitionId, null, start, end);
+		}
+
+		String[] lowerCaseKeywords = StringUtil.split(
+			StringUtil.removeChar(
+				StringUtil.toLowerCase(keywords), CharPool.QUOTE),
+			CharPool.SPACE);
+
+		return ListUtil.subList(
+			ListUtil.filter(
+				_commercePricingClassService.searchByCPDefinitionId(
+					cpDefinitionId, null, QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+				commercePricingClass -> _hasKeyword(
+					lowerCaseKeywords,
+					StringUtil.toLowerCase(
+						commercePricingClass.getTitle(locale)))),
+			start, end);
+	}
+
+	private boolean _hasKeyword(String[] keywords, String title) {
+		for (String keyword : keywords) {
+			if (!keyword.isEmpty() && title.contains(keyword)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	@Reference

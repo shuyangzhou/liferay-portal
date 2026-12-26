@@ -11,6 +11,7 @@ import com.liferay.contacts.constants.ContactsConstants;
 import com.liferay.contacts.constants.SocialRelationConstants;
 import com.liferay.contacts.exception.DuplicateEntryEmailAddressException;
 import com.liferay.contacts.exception.EntryEmailAddressException;
+import com.liferay.contacts.exception.RequiredEntryEmailAddressException;
 import com.liferay.contacts.model.Entry;
 import com.liferay.contacts.service.EntryLocalService;
 import com.liferay.contacts.service.EntryService;
@@ -567,7 +568,9 @@ public class ContactsCenterPortlet extends MVCPortlet {
 			else if (exception instanceof DuplicateEntryEmailAddressException) {
 				message = "there-is-already-a-contact-with-this-email-address";
 			}
-			else if (exception instanceof EntryEmailAddressException) {
+			else if (exception instanceof EntryEmailAddressException ||
+					 exception instanceof RequiredEntryEmailAddressException) {
+
 				message = "please-enter-a-valid-email-address";
 			}
 			else {

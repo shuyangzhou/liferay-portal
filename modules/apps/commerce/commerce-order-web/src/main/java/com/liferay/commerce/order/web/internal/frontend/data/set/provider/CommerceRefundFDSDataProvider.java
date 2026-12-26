@@ -19,7 +19,6 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Sort;
@@ -74,8 +73,9 @@ public class CommerceRefundFDSDataProvider implements FDSDataProvider<Refund> {
 			_commercePaymentEntryLocalService.getRefundCommercePaymentEntries(
 				commerceOrder.getCompanyId(),
 				_classNameLocalService.getClassNameId(CommerceOrder.class),
-				commerceOrder.getCommerceOrderId(), QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS),
+				commerceOrder.getCommerceOrderId(),
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition()),
 			commercePaymentEntry -> new Refund(
 				_formatCommercePaymentEntryAmount(
 					commerceOrder.getCommerceCurrency(),

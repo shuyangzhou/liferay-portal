@@ -36,7 +36,7 @@ public interface BatchEngineTaskConfiguration {
 
 	@Meta.AD(
 		deflt = "30", description = "orphanage-threshold-description",
-		name = "orphanage-threshold", required = false
+		min = "1", name = "orphanage-threshold", required = false
 	)
 	public int orphanageThreshold();
 

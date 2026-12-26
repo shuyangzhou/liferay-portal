@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.product.definitions.web.internal.display.context;
 
-import com.liferay.commerce.product.constants.CPOptionCategoryConstants;
 import com.liferay.commerce.product.display.context.BaseCPDefinitionsDisplayContext;
 import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValue;
 import com.liferay.commerce.product.model.CPOptionCategory;
@@ -16,21 +15,14 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.SelectOption;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeEntryService;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.taglib.util.CustomAttributesUtil;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -84,51 +76,6 @@ public class CPDefinitionSpecificationOptionValueDisplayContext
 					QueryUtil.ALL_POS, null);
 
 		return cpOptionCategoryBaseModelSearchResult.getBaseModels();
-	}
-
-	public String getCPOptionCategoryTitle(
-			CPDefinitionSpecificationOptionValue
-				cpDefinitionSpecificationOptionValue)
-		throws PortalException {
-
-		long cpOptionCategoryId =
-			cpDefinitionSpecificationOptionValue.getCPOptionCategoryId();
-
-		if (cpOptionCategoryId ==
-				CPOptionCategoryConstants.DEFAULT_CP_OPTION_CATEGORY_ID) {
-
-			return StringPool.BLANK;
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		try {
-			CPOptionCategory cpOptionCategory =
-				_cpOptionCategoryService.getCPOptionCategory(
-					cpOptionCategoryId);
-
-			return cpOptionCategory.getTitle(themeDisplay.getLocale());
-		}
-		catch (PrincipalException principalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(principalException);
-			}
-		}
-
-		return StringPool.BLANK;
-	}
-
-	@Override
-	public PortletURL getPortletURL() throws PortalException {
-		return PortletURLBuilder.create(
-			super.getPortletURL()
-		).setMVCRenderCommandName(
-			"/cp_definitions/edit_cp_definition"
-		).setParameter(
-			"screenNavigationCategoryKey", getScreenNavigationCategoryKey()
-		).buildPortletURL();
 	}
 
 	public Map<String, List<SelectOption>> getSelectOptionsMap()
@@ -190,9 +137,6 @@ public class CPDefinitionSpecificationOptionValueDisplayContext
 			CPDefinitionSpecificationOptionValue.class.getName(),
 			cpDefinitionSpecificationOptionValueId, null);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CPDefinitionSpecificationOptionValueDisplayContext.class);
 
 	private CPDefinitionSpecificationOptionValue
 		_cpDefinitionSpecificationOptionValue;

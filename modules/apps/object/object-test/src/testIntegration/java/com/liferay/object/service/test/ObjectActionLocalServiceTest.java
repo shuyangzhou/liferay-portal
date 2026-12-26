@@ -181,6 +181,8 @@ import java.io.Serializable;
 
 import java.lang.reflect.Method;
 
+import java.net.HttpURLConnection;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -4422,6 +4424,12 @@ public class ObjectActionLocalServiceTest {
 						Objects.equals(method.getName(), "execute")) {
 
 						return Collections.emptyMap();
+					}
+
+					if (arguments[0] instanceof Http.Options options) {
+						Http.Response response = options.getResponse();
+
+						response.setResponseCode(HttpURLConnection.HTTP_OK);
 					}
 
 					return null;

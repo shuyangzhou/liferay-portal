@@ -306,6 +306,13 @@ public class CPDisplayLayoutLocalServiceWrapper
 			uuid, groupId);
 	}
 
+	@Override
+	public java.util.List<CPDisplayLayout> getCPDisplayLayouts(
+		Class<?> clazz, long classPK) {
+
+		return _cpDisplayLayoutLocalService.getCPDisplayLayouts(clazz, classPK);
+	}
+
 	/**
 	 * Returns a range of all the cp display layouts.
 	 *
@@ -510,4 +517,4 @@ public class CPDisplayLayoutLocalServiceWrapper
 	private CPDisplayLayoutLocalService _cpDisplayLayoutLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-616923608
+// LIFERAY-SERVICE-BUILDER-HASH:-1465198719

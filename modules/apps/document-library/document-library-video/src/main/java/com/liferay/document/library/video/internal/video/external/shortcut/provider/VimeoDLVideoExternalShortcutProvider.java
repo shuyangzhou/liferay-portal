@@ -126,6 +126,13 @@ public class VimeoDLVideoExternalShortcutProvider
 	}
 
 	private String _getVimeoVideoId(String url) {
+		Matcher unlistedURLMatcher = _unlistedURLPattern.matcher(url);
+
+		if (unlistedURLMatcher.matches()) {
+			return unlistedURLMatcher.group(1) + "?h=" +
+				unlistedURLMatcher.group(2);
+		}
+
 		for (Pattern urlPattern : _urlPatterns) {
 			Matcher matcher = urlPattern.matcher(url);
 
@@ -140,6 +147,9 @@ public class VimeoDLVideoExternalShortcutProvider
 	private static final Log _log = LogFactoryUtil.getLog(
 		VimeoDLVideoExternalShortcutProvider.class);
 
+	private static final Pattern _unlistedURLPattern = Pattern.compile(
+		"https?:\\/\\/(?:www\\.)?vimeo\\.com\\/(\\d+)\\/(\\w+)\\/?" +
+			"(?:[?#]\\S*)?$");
 	private static final List<Pattern> _urlPatterns = Arrays.asList(
 		Pattern.compile(
 			"https?:\\/\\/(?:www\\.)?vimeo\\.com\\/album\\/.*\\/video" +
@@ -152,7 +162,9 @@ public class VimeoDLVideoExternalShortcutProvider
 		Pattern.compile(
 			"https?:\\/\\/(?:www\\.)?vimeo\\.com\\/groups\\/.*\\/videos" +
 				"\\/(\\S*)"),
-		Pattern.compile("https?:\\/\\/(?:www\\.)?vimeo\\.com\\/(\\S*)$"),
+		Pattern.compile(
+			"https?:\\/\\/(?:www\\.)?vimeo\\.com\\/([^\\s/?#]+\\/?" +
+				"(?:[?#]\\S*)?)$"),
 		Pattern.compile("https?:\\/\\/player\\.vimeo\\.com\\/video\\/(\\S*)$"));
 
 	@Reference

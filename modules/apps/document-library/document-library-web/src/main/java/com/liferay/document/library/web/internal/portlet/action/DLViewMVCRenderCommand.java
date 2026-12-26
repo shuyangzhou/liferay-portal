@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.portlet.toolbar.contributor.PortletToolbarContributor;
 import com.liferay.portal.kernel.repository.Repository;
+import com.liferay.portal.kernel.repository.RepositoryException;
 import com.liferay.portal.kernel.repository.RepositoryProviderUtil;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -105,15 +106,12 @@ public class DLViewMVCRenderCommand extends BaseFolderMVCRenderCommand {
 			return super.render(renderRequest, renderResponse);
 		}
 		catch (PortalException portalException) {
-			SessionErrors.add(
-				renderRequest, "repositoryPingFailed", portalException);
+			return _renderError(portalException, renderRequest);
+		}
+		catch (RepositoryException repositoryException) {
+			_log.error(repositoryException);
 
-			SessionMessages.add(
-				renderRequest,
-				_portal.getPortletId(renderRequest) +
-					SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_ERROR_MESSAGE);
-
-			return "/document_library/error.jsp";
+			return _renderError(repositoryException, renderRequest);
 		}
 		catch (IOException ioException) {
 			throw new PortletException(ioException);
@@ -237,6 +235,19 @@ public class DLViewMVCRenderCommand extends BaseFolderMVCRenderCommand {
 		authorizationCapability.authorize(renderRequest, renderResponse);
 
 		return true;
+	}
+
+	private String _renderError(
+		Exception exception, RenderRequest renderRequest) {
+
+		SessionErrors.add(renderRequest, "repositoryPingFailed", exception);
+
+		SessionMessages.add(
+			renderRequest,
+			_portal.getPortletId(renderRequest) +
+				SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_ERROR_MESSAGE);
+
+		return "/document_library/error.jsp";
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

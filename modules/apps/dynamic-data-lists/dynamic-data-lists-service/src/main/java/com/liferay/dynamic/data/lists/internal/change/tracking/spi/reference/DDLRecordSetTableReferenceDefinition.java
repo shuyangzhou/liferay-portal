@@ -14,8 +14,7 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSetVersionTable;
 import com.liferay.dynamic.data.lists.service.persistence.DDLRecordSetPersistence;
 import com.liferay.dynamic.data.mapping.model.DDMStructureLinkTable;
 import com.liferay.dynamic.data.mapping.model.DDMStructureTable;
-import com.liferay.portal.kernel.model.ClassNameTable;
-import com.liferay.portal.kernel.model.WorkflowInstanceLinkTable;
+import com.liferay.portal.kernel.model.WorkflowDefinitionLinkTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -39,31 +38,11 @@ public class DDLRecordSetTableReferenceDefinition
 		).classNameReference(
 			DDLRecordSetTable.INSTANCE.recordSetId,
 			DDMStructureLinkTable.INSTANCE.classPK, DDLRecordSet.class
+		).classNameReference(
+			DDLRecordSetTable.INSTANCE.recordSetId,
+			WorkflowDefinitionLinkTable.INSTANCE.classPK, DDLRecordSet.class
 		).resourcePermissionReference(
 			DDLRecordSetTable.INSTANCE.recordSetId, DDLRecordSet.class
-		).referenceInnerJoin(
-			fromStep -> fromStep.from(
-				WorkflowInstanceLinkTable.INSTANCE
-			).innerJoinON(
-				DDLRecordSetTable.INSTANCE,
-				DDLRecordSetTable.INSTANCE.companyId.eq(
-					WorkflowInstanceLinkTable.INSTANCE.companyId
-				).and(
-					DDLRecordSetTable.INSTANCE.groupId.eq(
-						WorkflowInstanceLinkTable.INSTANCE.groupId)
-				).and(
-					DDLRecordSetTable.INSTANCE.recordSetId.eq(
-						WorkflowInstanceLinkTable.INSTANCE.classPK)
-				)
-			).innerJoinON(
-				ClassNameTable.INSTANCE,
-				ClassNameTable.INSTANCE.classNameId.eq(
-					WorkflowInstanceLinkTable.INSTANCE.classNameId
-				).and(
-					ClassNameTable.INSTANCE.value.eq(
-						DDLRecordSet.class.getName())
-				)
-			)
 		);
 	}
 

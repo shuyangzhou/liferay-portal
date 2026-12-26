@@ -17,6 +17,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -55,7 +56,11 @@ public class DDLDisplayTemplateHelper {
 		long groupId = jsonObject.getLong("groupId");
 
 		FileEntry fileEntry =
-			DLAppLocalServiceUtil.getFileEntryByUuidAndGroupId(uuid, groupId);
+			DLAppLocalServiceUtil.fetchFileEntryByUuidAndGroupId(uuid, groupId);
+
+		if (fileEntry == null) {
+			return StringPool.BLANK;
+		}
 
 		return _dlURLHelper.getPreviewURL(
 			fileEntry, fileEntry.getFileVersion(), null, StringPool.BLANK,
@@ -90,12 +95,16 @@ public class DDLDisplayTemplateHelper {
 
 		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(valueString);
 
-		return PortalUtil.getLayoutFriendlyURL(
-			LayoutLocalServiceUtil.getLayout(
-				jsonObject.getLong("groupId"),
-				jsonObject.getBoolean("privateLayout"),
-				jsonObject.getLong("layoutId")),
-			themeDisplay);
+		Layout layout = LayoutLocalServiceUtil.fetchLayout(
+			jsonObject.getLong("groupId"),
+			jsonObject.getBoolean("privateLayout"),
+			jsonObject.getLong("layoutId"));
+
+		if (layout == null) {
+			return StringPool.BLANK;
+		}
+
+		return PortalUtil.getLayoutFriendlyURL(layout, themeDisplay);
 	}
 
 	public List<DDLRecord> getRecords(long recordSetId) throws PortalException {

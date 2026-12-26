@@ -94,25 +94,13 @@ public class DDMFormAdminDisplayContextTest {
 	}
 
 	@Test
-	public void testFilterJSONArray() throws Exception {
-		JSONArray expectedJSONArray = JSONUtil.putAll(
-			JSONUtil.put("scope", "document-library,forms"),
-			JSONUtil.put("scope", "forms"),
-			JSONUtil.put("scope", "forms,journal"));
-
-		JSONArray actualJSONArray = JSONUtil.putAll(
-			JSONUtil.put("scope", ""),
-			JSONUtil.put("scope", "document-library,forms"),
-			JSONUtil.put("scope", "document-library,journal"),
-			JSONUtil.put("scope", "forms"),
-			JSONUtil.put("scope", "forms,journal"),
-			JSONUtil.put("scope", "journal"));
-
-		actualJSONArray = _ddmFormAdminDisplayContext.filterJSONArray(
-			actualJSONArray);
-
-		JSONAssert.assertEquals(
-			expectedJSONArray.toString(), actualJSONArray.toString(), false);
+	public void testFilterDDMFormFieldTypes() {
+		_testFilterDDMFormFieldTypes(0, "document-library,journal");
+		_testFilterDDMFormFieldTypes(0, "journal");
+		_testFilterDDMFormFieldTypes(0, StringPool.BLANK);
+		_testFilterDDMFormFieldTypes(1, "document-library,forms");
+		_testFilterDDMFormFieldTypes(1, "forms");
+		_testFilterDDMFormFieldTypes(1, "forms,journal");
 	}
 
 	@Test
@@ -477,6 +465,37 @@ public class DDMFormAdminDisplayContextTest {
 		).thenReturn(
 			ResourceBundleUtil.EMPTY_RESOURCE_BUNDLE
 		);
+	}
+
+	private void _testFilterDDMFormFieldTypes(int expectedSize, String scope) {
+		DDMFormFieldType ddmFormFieldType = Mockito.mock(
+			DDMFormFieldType.class);
+
+		String name = RandomTestUtil.randomString();
+
+		Mockito.when(
+			ddmFormFieldType.getName()
+		).thenReturn(
+			name
+		);
+
+		Mockito.when(
+			_ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypeProperties(
+				name)
+		).thenReturn(
+			HashMapBuilder.<String, Object>put(
+				"ddm.form.field.type.scope", scope
+			).build()
+		);
+
+		List<DDMFormFieldType> ddmFormFieldTypes = ReflectionTestUtil.invoke(
+			_ddmFormAdminDisplayContext, "_filterDDMFormFieldTypes",
+			new Class<?>[] {List.class},
+			Collections.singletonList(ddmFormFieldType));
+
+		Assert.assertEquals(
+			ddmFormFieldTypes.toString(), expectedSize,
+			ddmFormFieldTypes.size());
 	}
 
 	private static final String _FORM_APPLICATION_PATH =

@@ -42,6 +42,10 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
 import java.text.Format;
 
 import java.util.HashMap;
@@ -426,10 +430,18 @@ public class ExportCommerceOrderReportMVCResourceCommand
 			_dlAppLocalService.fetchFileEntryByExternalReferenceCode(
 				commerceOrder.getGroupId(), "ORDER_PRINT_TEMPLATE");
 
-		PortletResponseUtil.write(
-			resourceResponse,
-			_commerceReportExporter.export(
-				commerceOrderItems, fileEntry, hashMapWrapper.build()));
+		try {
+			PortletResponseUtil.write(
+				resourceResponse,
+				_commerceReportExporter.export(
+					commerceOrderItems, fileEntry, hashMapWrapper.build()));
+		}
+		catch (IOException ioException) {
+			_portal.sendError(
+				HttpServletResponse.SC_INTERNAL_SERVER_ERROR, ioException,
+				_portal.getHttpServletRequest(resourceRequest),
+				_portal.getHttpServletResponse(resourceResponse));
+		}
 	}
 
 	private String _getLogoURL(ThemeDisplay themeDisplay) throws Exception {

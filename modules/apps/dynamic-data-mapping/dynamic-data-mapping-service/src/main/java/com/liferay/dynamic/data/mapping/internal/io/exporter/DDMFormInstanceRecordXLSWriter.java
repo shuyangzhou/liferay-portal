@@ -87,11 +87,13 @@ public class DDMFormInstanceRecordXLSWriter
 
 			DataFormat dataFormat = creationHelper.createDataFormat();
 
+			CellStyle headerCellStyle = createCellStyle(
+				workbook, true, "Courier New", (short)14);
+
 			Sheet sheet = workbook.createSheet();
 
 			createRow(
-				createCellStyle(workbook, true, "Courier New", (short)14),
-				dataFormat, null, sheet.createRow(rowIndex++),
+				headerCellStyle, dataFormat, null, sheet.createRow(rowIndex++),
 				ddmFormFieldsLabel);
 
 			CellStyle rowCellStyle = createCellStyle(
@@ -102,6 +104,15 @@ public class DDMFormInstanceRecordXLSWriter
 			for (Map<String, String> ddmFormFieldsValue :
 					ddmFormInstanceRecordWriterRequest.
 						getDDMFormFieldValues()) {
+
+				if (rowIndex == _ROWS_MAX_COUNT) {
+					rowIndex = 0;
+					sheet = workbook.createSheet();
+
+					createRow(
+						headerCellStyle, dataFormat, null,
+						sheet.createRow(rowIndex++), ddmFormFieldsLabel);
+				}
 
 				createRow(
 					rowCellStyle, dataFormat,
@@ -268,6 +279,8 @@ public class DDMFormInstanceRecordXLSWriter
 	private static final int _CELL_MAX_LENGTH = 32767;
 
 	private static final int _COLUMNS_MAX_COUNT = 256;
+
+	private static final int _ROWS_MAX_COUNT = 65536;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DDMFormInstanceRecordXLSWriter.class);

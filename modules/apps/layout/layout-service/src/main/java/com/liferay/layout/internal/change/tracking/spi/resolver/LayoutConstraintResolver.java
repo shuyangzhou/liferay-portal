@@ -39,7 +39,12 @@ public class LayoutConstraintResolver implements ConstraintResolver<Layout> {
 
 	@Override
 	public String getResolutionDescriptionKey() {
-		if (_resolved) {
+		return getResolutionDescriptionKey(false);
+	}
+
+	@Override
+	public String getResolutionDescriptionKey(boolean resolved) {
+		if (resolved) {
 			return "duplicate-friendly-page-url-was-renamed";
 		}
 
@@ -70,8 +75,6 @@ public class LayoutConstraintResolver implements ConstraintResolver<Layout> {
 		if (!ctSettingsConfiguration.
 				automaticFriendlyURLConflictResolutionEnabled()) {
 
-			_resolved = false;
-
 			return;
 		}
 
@@ -101,8 +104,6 @@ public class LayoutConstraintResolver implements ConstraintResolver<Layout> {
 		layout.setFriendlyURL(uniqueFriendlyURL);
 
 		_layoutLocalService.updateLayout(layout);
-
-		_resolved = true;
 	}
 
 	@Reference
@@ -110,7 +111,5 @@ public class LayoutConstraintResolver implements ConstraintResolver<Layout> {
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
-
-	private boolean _resolved;
 
 }

@@ -140,6 +140,14 @@ public class CPDisplayLayoutLocalServiceImpl
 	}
 
 	@Override
+	public List<CPDisplayLayout> getCPDisplayLayouts(
+		Class<?> clazz, long classPK) {
+
+		return cpDisplayLayoutPersistence.findByC_C(
+			_classNameLocalService.getClassNameId(clazz), classPK);
+	}
+
+	@Override
 	public List<CPDisplayLayout>
 		getCPDisplayLayoutsByGroupIdAndLayoutPageTemplateEntryUuid(
 			long groupId, String layoutPageTemplateEntryUuid) {

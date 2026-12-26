@@ -11,6 +11,7 @@ import com.liferay.object.exception.ObjectActionParametersException;
 import com.liferay.object.model.ObjectAction;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -25,6 +26,7 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
+import java.net.HttpURLConnection;
 import java.net.URI;
 
 import java.util.Objects;
@@ -72,6 +74,18 @@ public class WebhookObjectActionExecutorImpl implements ObjectActionExecutor {
 		options.setPost(true);
 
 		_http.URLtoString(options);
+
+		Http.Response response = options.getResponse();
+
+		if ((response.getResponseCode() < HttpURLConnection.HTTP_OK) ||
+			(response.getResponseCode() >=
+				HttpURLConnection.HTTP_MULT_CHOICE)) {
+
+			throw new PortalException(
+				StringBundler.concat(
+					"Unexpected response code ", response.getResponseCode(),
+					" for object action ", objectActionId));
+		}
 	}
 
 	@Override

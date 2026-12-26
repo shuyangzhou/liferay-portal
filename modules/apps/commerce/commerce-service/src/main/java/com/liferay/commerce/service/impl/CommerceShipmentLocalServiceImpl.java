@@ -18,6 +18,7 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceOrderItemTable;
 import com.liferay.commerce.model.CommerceShipment;
+import com.liferay.commerce.model.CommerceShipmentItem;
 import com.liferay.commerce.model.CommerceShipmentItemTable;
 import com.liferay.commerce.model.CommerceShipmentTable;
 import com.liferay.commerce.model.CommerceShippingMethod;
@@ -67,6 +68,7 @@ import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -690,20 +692,23 @@ public class CommerceShipmentLocalServiceImpl
 		CommerceShipment commerceShipment =
 			commerceShipmentPersistence.findByPrimaryKey(commerceShipmentId);
 
-		int commerceShipmentItemsCount =
-			_commerceShipmentItemPersistence.countByCommerceShipmentId(
+		List<CommerceShipmentItem> commerceShipmentItems =
+			_commerceShipmentItemPersistence.findByCommerceShipmentId(
 				commerceShipmentId);
 
-		if (commerceShipmentItemsCount == 0) {
+		if (commerceShipmentItems.isEmpty()) {
 			throw new CommerceShipmentItemQuantityException();
 		}
 
-		int validCommerceShipmentItemsCount =
-			_commerceShipmentItemPersistence.countByC_NotC_GteQ(
-				commerceShipmentId, 0, BigDecimal.ONE);
+		for (CommerceShipmentItem commerceShipmentItem :
+				commerceShipmentItems) {
 
-		if (validCommerceShipmentItemsCount != commerceShipmentItemsCount) {
-			throw new CommerceShipmentStatusException();
+			if ((commerceShipmentItem.getCommerceInventoryWarehouseId() == 0) ||
+				BigDecimalUtil.lte(
+					commerceShipmentItem.getQuantity(), BigDecimal.ZERO)) {
+
+				throw new CommerceShipmentStatusException();
+			}
 		}
 
 		commerceShipment.setStatus(status);

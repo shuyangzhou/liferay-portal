@@ -11,6 +11,7 @@ import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInf
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.model.JournalFolderTable;
 import com.liferay.journal.service.persistence.JournalFolderPersistence;
+import com.liferay.portal.kernel.model.WorkflowDefinitionLinkTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -30,6 +31,9 @@ public class JournalFolderTableReferenceDefinition
 
 		childTableReferenceInfoBuilder.assetEntryReference(
 			JournalFolderTable.INSTANCE.folderId, JournalFolder.class
+		).classNameReference(
+			JournalFolderTable.INSTANCE.folderId,
+			WorkflowDefinitionLinkTable.INSTANCE.classPK, JournalFolder.class
 		).resourcePermissionReference(
 			JournalFolderTable.INSTANCE.folderId, JournalFolder.class
 		).systemEventReference(

@@ -43,7 +43,8 @@ public abstract class BaseBatchEngineTaskItemDelegate<T>
 	public T createItem(T item, Map<String, Serializable> parameters)
 		throws Exception {
 
-		return null;
+		throw new UnsupportedOperationException(
+			"Unable to create an item with " + getClass());
 	}
 
 	@Override
@@ -64,6 +65,9 @@ public abstract class BaseBatchEngineTaskItemDelegate<T>
 
 	public void deleteItem(T item, Map<String, Serializable> parameters)
 		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"Unable to delete an item with " + getClass());
 	}
 
 	@Override
@@ -139,6 +143,9 @@ public abstract class BaseBatchEngineTaskItemDelegate<T>
 
 	public void updateItem(T item, Map<String, Serializable> parameters)
 		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"Unable to update an item with " + getClass());
 	}
 
 	protected Company contextCompany;

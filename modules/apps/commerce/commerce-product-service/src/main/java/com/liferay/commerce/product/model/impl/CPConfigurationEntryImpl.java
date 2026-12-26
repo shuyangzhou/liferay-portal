@@ -50,7 +50,7 @@ public class CPConfigurationEntryImpl extends CPConfigurationEntryBaseImpl {
 			return null;
 		}
 
-		return CPTaxCategoryLocalServiceUtil.getCPTaxCategory(
+		return CPTaxCategoryLocalServiceUtil.fetchCPTaxCategory(
 			getCPTaxCategoryId());
 	}
 

@@ -44,6 +44,11 @@ public class CommerceTierPriceEntryWorkflowHandler
 	}
 
 	@Override
+	public boolean isScopeable() {
+		return false;
+	}
+
+	@Override
 	public CommerceTierPriceEntry updateStatus(
 			int status, Map<String, Serializable> workflowContext)
 		throws PortalException {

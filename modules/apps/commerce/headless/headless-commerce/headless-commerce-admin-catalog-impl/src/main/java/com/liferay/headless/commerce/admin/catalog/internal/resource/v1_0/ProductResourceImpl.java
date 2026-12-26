@@ -104,7 +104,6 @@ import com.liferay.headless.commerce.admin.catalog.dto.v1_0.RelatedProduct;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.SkuUnitOfMeasure;
 import com.liferay.headless.commerce.admin.catalog.internal.odata.entity.v1_0.ProductEntityModel;
-import com.liferay.headless.commerce.admin.catalog.internal.util.DateConfigUtil;
 import com.liferay.headless.commerce.admin.catalog.internal.util.v1_0.AttachmentUtil;
 import com.liferay.headless.commerce.admin.catalog.internal.util.v1_0.DiagramUtil;
 import com.liferay.headless.commerce.admin.catalog.internal.util.v1_0.GroupedProductUtil;
@@ -998,7 +997,8 @@ public class ProductResourceImpl
 			LanguageUtils.getLocalizedMap(metaKeywordsMap),
 			LanguageUtils.getLocalizedMap(metaTitleMap),
 			LanguageUtils.getLocalizedMap(nameMap),
-			GetterUtil.getBoolean(product.getNeverExpire(), true),
+			GetterUtil.getBoolean(
+				product.getNeverExpire(), product.getExpirationDate() == null),
 			product.getProductType(), true,
 			GetterUtil.getBoolean(
 				productShippingConfiguration.getShippingSeparately(), true),
@@ -2084,14 +2084,14 @@ public class ProductResourceImpl
 				cpDefinition.getMetaKeywordsMap());
 		}
 
-		DateConfig displayDateConfig = new DateConfig(
-			DateConfigUtil.convertDateToCalendar(
-				GetterUtil.getDate(
-					product.getDisplayDate(),
-					DateFormatFactoryUtil.getDate(
-						contextAcceptLanguage.getPreferredLocale(),
-						contextUser.getTimeZone()),
-					cpDefinition.getDisplayDate())));
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			GetterUtil.getDate(
+				product.getDisplayDate(),
+				DateFormatFactoryUtil.getDate(
+					contextAcceptLanguage.getPreferredLocale(),
+					contextUser.getTimeZone()),
+				cpDefinition.getDisplayDate()),
+			contextUser.getTimeZone());
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
 			GetterUtil.getDate(
 				product.getExpirationDate(),
@@ -2126,7 +2126,8 @@ public class ProductResourceImpl
 			LanguageUtils.getLocalizedMap(nameMap),
 			GetterUtil.get(
 				product.getNeverExpire(),
-				cpDefinition.getExpirationDate() == null),
+				(cpDefinition.getExpirationDate() == null) &&
+				(product.getExpirationDate() == null)),
 			true, cpDefinition.isShipSeparately(), cpDefinition.isShippable(),
 			cpDefinition.getShippingExtraPrice(),
 			LanguageUtils.getLocalizedMap(shortDescriptionMap),

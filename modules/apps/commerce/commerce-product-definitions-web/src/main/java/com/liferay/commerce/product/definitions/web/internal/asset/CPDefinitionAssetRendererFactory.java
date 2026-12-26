@@ -17,16 +17,13 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
@@ -34,9 +31,6 @@ import jakarta.portlet.WindowState;
 import jakarta.portlet.WindowStateException;
 
 import jakarta.servlet.ServletContext;
-
-import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -50,9 +44,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class CPDefinitionAssetRendererFactory
 	extends BaseAssetRendererFactory<CPDefinition> {
-
-	public static final String ASSET_RENDERER_FACTORY_GROUP =
-		"ASSET_RENDERER_FACTORY_GROUP";
 
 	public static final String TYPE = "product";
 
@@ -81,11 +72,6 @@ public class CPDefinitionAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return CPDefinition.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "product";
 	}
@@ -93,19 +79,6 @@ public class CPDefinitionAssetRendererFactory
 	@Override
 	public String getType() {
 		return TYPE;
-	}
-
-	@Override
-	public String getTypeName(Locale locale) {
-		String modelResourceNamePrefix =
-			ResourceActionsUtil.getModelResourceNamePrefix();
-
-		String key = modelResourceNamePrefix.concat(getClassName());
-
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return _language.get(resourceBundle, key);
 	}
 
 	@Override
@@ -157,12 +130,6 @@ public class CPDefinitionAssetRendererFactory
 		throws Exception {
 
 		return false;
-	}
-
-	@Override
-	protected Group getGroup(LiferayPortletRequest liferayPortletRequest) {
-		return (Group)liferayPortletRequest.getAttribute(
-			ASSET_RENDERER_FACTORY_GROUP);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

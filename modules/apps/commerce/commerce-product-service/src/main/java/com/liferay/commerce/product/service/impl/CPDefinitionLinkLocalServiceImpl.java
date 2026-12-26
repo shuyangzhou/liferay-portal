@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -44,7 +45,6 @@ import java.io.Serializable;
 
 import java.util.Calendar;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -360,9 +360,9 @@ public class CPDefinitionLinkLocalServiceImpl
 		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
 			cpDefinitionId);
 
-		Calendar calendar = new GregorianCalendar();
+		User user = _userLocalService.getUser(serviceContext.getUserId());
 
-		calendar.setTime(new Date());
+		Calendar calendar = CalendarFactoryUtil.getCalendar(user.getTimeZone());
 
 		for (long cProductId : cProductIds) {
 			if (cpDefinition.getCProductId() != cProductId) {

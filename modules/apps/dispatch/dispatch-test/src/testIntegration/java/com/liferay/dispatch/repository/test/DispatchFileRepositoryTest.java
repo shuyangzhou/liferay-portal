@@ -13,6 +13,7 @@ import com.liferay.dispatch.service.DispatchTriggerLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -153,6 +154,34 @@ public class DispatchFileRepositoryTest {
 					dlFolder.getGroupId(), user.getUserId())));
 	}
 
+	@Test
+	public void testDeleteDispatchTrigger() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		DispatchTrigger dispatchTrigger =
+			_dispatchTriggerLocalService.addDispatchTrigger(
+				null, user.getUserId(),
+				TestDispatchTaskExecutor.DISPATCH_TASK_EXECUTOR_TYPE_TEST, null,
+				RandomTestUtil.randomString(), false);
+
+		byte[] bytes = RandomTestUtil.randomBytes();
+
+		FileEntry fileEntry = _dispatchFileRepository.addFileEntry(
+			user.getUserId(), dispatchTrigger.getDispatchTriggerId(),
+			StringUtil.randomString() + ".zip", bytes.length,
+			ContentTypes.APPLICATION_ZIP, new ByteArrayInputStream(bytes));
+
+		Assert.assertNotNull(
+			_dlFileEntryLocalService.fetchDLFileEntry(
+				fileEntry.getFileEntryId()));
+
+		_dispatchTriggerLocalService.deleteDispatchTrigger(dispatchTrigger);
+
+		Assert.assertNull(
+			_dlFileEntryLocalService.fetchDLFileEntry(
+				fileEntry.getFileEntryId()));
+	}
+
 	@Inject
 	private DispatchFileRepository _dispatchFileRepository;
 
@@ -161,6 +190,9 @@ public class DispatchFileRepositoryTest {
 
 	@Inject
 	private DLAppService _dlAppService;
+
+	@Inject
+	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Inject
 	private DLFolderLocalService _dlFolderLocalService;

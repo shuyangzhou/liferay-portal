@@ -14,6 +14,7 @@ import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOpt
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionTable;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionRelLocalService;
 import com.liferay.commerce.shipping.engine.fixed.service.base.CommerceShippingFixedOptionLocalServiceBaseImpl;
+import com.liferay.commerce.shipping.engine.fixed.service.persistence.CommerceShippingFixedOptionQualifierPersistence;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
@@ -118,6 +119,12 @@ public class CommerceShippingFixedOptionLocalServiceImpl
 
 		commerceShippingFixedOptionPersistence.remove(
 			commerceShippingFixedOption);
+
+		// Commerce shipping fixed option qualifiers
+
+		_commerceShippingFixedOptionQualifierPersistence.
+			removeByCommerceShippingFixedOptionId(
+				commerceShippingFixedOption.getCommerceShippingFixedOptionId());
 
 		// Commerce shipping fixed option rels
 
@@ -432,6 +439,10 @@ public class CommerceShippingFixedOptionLocalServiceImpl
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
+
+	@Reference
+	private CommerceShippingFixedOptionQualifierPersistence
+		_commerceShippingFixedOptionQualifierPersistence;
 
 	@Reference
 	private CommerceShippingFixedOptionRelLocalService

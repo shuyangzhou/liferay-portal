@@ -39,7 +39,12 @@ public class RepositoryConstraintResolver
 
 	@Override
 	public String getResolutionDescriptionKey() {
-		if (_resolved) {
+		return getResolutionDescriptionKey(false);
+	}
+
+	@Override
+	public String getResolutionDescriptionKey(boolean resolved) {
+		if (resolved) {
 			return "duplicate-repository-was-removed";
 		}
 
@@ -75,17 +80,10 @@ public class RepositoryConstraintResolver
 				TempFileEntryUtil.class.getName())) {
 
 			_repositoryLocalService.deleteRepository(sourceRepository);
-
-			_resolved = true;
-		}
-		else {
-			_resolved = false;
 		}
 	}
 
 	@Reference
 	private RepositoryLocalService _repositoryLocalService;
-
-	private boolean _resolved;
 
 }

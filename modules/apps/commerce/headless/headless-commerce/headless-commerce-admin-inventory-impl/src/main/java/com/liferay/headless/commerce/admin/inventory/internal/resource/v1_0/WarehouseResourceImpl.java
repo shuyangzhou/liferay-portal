@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.odata.entity.EntityModel;
@@ -34,8 +33,6 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
-
-import java.math.BigDecimal;
 
 import java.util.Collections;
 import java.util.List;
@@ -390,11 +387,8 @@ public class WarehouseResourceImpl
 						commerceInventoryWarehouse.getCompanyId(),
 						commerceInventoryWarehouse.
 							getCommerceInventoryWarehouseId(),
-						BigDecimalUtil.get(
-							warehouseItem.getQuantity(), BigDecimal.ZERO),
-						BigDecimalUtil.get(
-							warehouseItem.getReservedQuantity(),
-							BigDecimal.ZERO),
+						warehouseItem.getQuantity(),
+						warehouseItem.getReservedQuantity(),
 						warehouseItem.getSku(),
 						warehouseItem.getUnitOfMeasureKey());
 			}

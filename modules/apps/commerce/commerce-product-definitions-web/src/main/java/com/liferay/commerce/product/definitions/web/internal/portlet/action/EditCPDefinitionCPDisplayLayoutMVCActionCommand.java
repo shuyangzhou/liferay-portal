@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.settings.ModifiableSettings;
 import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -64,7 +63,7 @@ public class EditCPDefinitionCPDisplayLayoutMVCActionCommand
 				_updateCPDisplayLayout(actionRequest);
 			}
 			else if (cmd.equals(Constants.DELETE)) {
-				_deleteCPDisplayLayouts(actionRequest);
+				_deleteCPDisplayLayout(actionRequest);
 			}
 			else if (cmd.equals("setDefaultLayout")) {
 				_setDefaultLayout(actionRequest);
@@ -98,27 +97,11 @@ public class EditCPDefinitionCPDisplayLayoutMVCActionCommand
 		}
 	}
 
-	private void _deleteCPDisplayLayouts(ActionRequest actionRequest)
+	private void _deleteCPDisplayLayout(ActionRequest actionRequest)
 		throws Exception {
 
-		long[] deleteCPDisplayLayoutIds = null;
-
-		long cpDisplayLayoutId = ParamUtil.getLong(
-			actionRequest, "cpDisplayLayoutId");
-
-		if (cpDisplayLayoutId > 0) {
-			deleteCPDisplayLayoutIds = new long[] {cpDisplayLayoutId};
-		}
-		else {
-			deleteCPDisplayLayoutIds = StringUtil.split(
-				ParamUtil.getString(actionRequest, "deleteCPDisplayLayoutIds"),
-				0L);
-		}
-
-		for (long deleteCPDisplayLayoutId : deleteCPDisplayLayoutIds) {
-			_cpDisplayLayoutService.deleteCPDisplayLayout(
-				deleteCPDisplayLayoutId);
-		}
+		_cpDisplayLayoutService.deleteCPDisplayLayout(
+			ParamUtil.getLong(actionRequest, "cpDisplayLayoutId"));
 	}
 
 	private void _setDefaultLayout(ActionRequest actionRequest)

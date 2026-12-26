@@ -138,7 +138,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		CommerceMoney pricingQuantityUnitPriceCommerceMoney =
 			_getPricingQuantityUnitPriceCommerceMoney(
-				unitCommercePriceEntry, commercePriceListId, commerceContext);
+				unitCommercePriceEntry, commerceContext);
 
 		boolean priceOnApplication =
 			unitPriceCommerceMoney.isPriceOnApplication();
@@ -844,19 +844,22 @@ public class CommerceProductPriceCalculationV2Impl
 			commercePriceEntry.getCProductId(),
 			commercePriceEntry.getCPInstanceUuid());
 
-		if ((cpInstance != null) && !commercePriceEntry.isHasTierPrice()) {
-			if ((commercePriceEntry.getCommercePriceListId() !=
-					commercePriceListId) &&
-				(commercePriceList.isNetPrice() ==
-					modifierCommercePriceList.isNetPrice())) {
+		if ((cpInstance != null) &&
+			(commercePriceEntry.getCommercePriceListId() !=
+				commercePriceListId) &&
+			(commercePriceList.isNetPrice() ==
+				modifierCommercePriceList.isNetPrice())) {
 
-				commercePrice =
-					_commercePriceModifierHelper.applyCommercePriceModifier(
-						commercePriceListId, cpInstance.getCPDefinitionId(),
-						commercePriceEntry.getPriceCommerceMoney(
-							commerceCurrency.getCommerceCurrencyId()));
-			}
+			commercePrice = _getCommercePrice(
+				commercePriceEntry.getCommercePriceListId(), commercePriceEntry,
+				quantity);
 
+			return _commercePriceModifierHelper.applyCommercePriceModifier(
+				commercePriceListId, cpInstance.getCPDefinitionId(),
+				commerceMoneyFactory.create(commerceCurrency, commercePrice));
+		}
+
+		if (!commercePriceEntry.isHasTierPrice()) {
 			return commercePrice;
 		}
 
@@ -867,32 +870,10 @@ public class CommerceProductPriceCalculationV2Impl
 						commercePriceEntry.getCommercePriceEntryId(), quantity);
 
 			if (commerceTierPriceEntry == null) {
-				return commercePriceEntry.getPrice();
-			}
-
-			if ((cpInstance != null) &&
-				(commercePriceEntry.getCommercePriceListId() !=
-					commercePriceListId) &&
-				(commercePriceList.isNetPrice() ==
-					modifierCommercePriceList.isNetPrice())) {
-
-				return _commercePriceModifierHelper.applyCommercePriceModifier(
-					commercePriceListId, cpInstance.getCPDefinitionId(),
-					commerceTierPriceEntry.getPriceCommerceMoney(
-						commerceCurrency.getCommerceCurrencyId()));
+				return commercePrice;
 			}
 
 			return commerceTierPriceEntry.getPrice();
-		}
-
-		if ((commercePriceEntry.getCommercePriceListId() !=
-				commercePriceListId) &&
-			(commercePriceList.isNetPrice() ==
-				modifierCommercePriceList.isNetPrice())) {
-
-			return _commercePriceModifierHelper.applyCommercePriceModifier(
-				commercePriceListId, cpInstance.getCPDefinitionId(),
-				commerceMoneyFactory.create(commerceCurrency, commercePrice));
 		}
 
 		List<CommerceTierPriceEntry> commerceTierPriceEntries =
@@ -1254,7 +1235,7 @@ public class CommerceProductPriceCalculationV2Impl
 	}
 
 	private CommerceMoney _getPricingQuantityUnitPriceCommerceMoney(
-			CommercePriceEntry commercePriceEntry, long commercePriceListId,
+			CommercePriceEntry commercePriceEntry,
 			CommerceContext commerceContext)
 		throws PortalException {
 
@@ -1288,7 +1269,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		CommercePriceList commercePriceList =
 			_commercePriceListLocalService.getCommercePriceList(
-				commercePriceListId);
+				commercePriceEntry.getCommercePriceListId());
 
 		if (!commercePriceList.isNetPrice()) {
 			CPInstance cpInstance =
@@ -1320,10 +1301,6 @@ public class CommerceProductPriceCalculationV2Impl
 		CPInstance cpInstance = cpInstanceLocalService.getCPInstance(
 			cpInstanceId);
 
-		CommercePriceList commercePriceList =
-			_commercePriceListLocalService.getCommercePriceList(
-				commercePriceListId);
-
 		CommercePriceEntry commercePriceEntry =
 			_commercePriceEntryLocalService.fetchCommercePriceEntry(
 				commercePriceListId, cpInstance.getCPInstanceUuid(),
@@ -1337,6 +1314,10 @@ public class CommerceProductPriceCalculationV2Impl
 			BigDecimal promoPrice = _getCommercePrice(
 				commercePriceListId, commercePriceEntry, quantity);
 
+			CommercePriceList commercePriceList =
+				_commercePriceListLocalService.getCommercePriceList(
+					commercePriceEntry.getCommercePriceListId());
+
 			if (!commercePriceList.isNetPrice()) {
 				promoPrice = getConvertedPrice(
 					cpInstance.getCPInstanceId(), promoPrice, true,
@@ -1344,8 +1325,8 @@ public class CommerceProductPriceCalculationV2Impl
 			}
 
 			return _getCommerceMoney(
-				commercePriceListId, commerceContext.getCommerceCurrency(),
-				promoPrice);
+				commercePriceEntry.getCommercePriceListId(),
+				commerceContext.getCommerceCurrency(), promoPrice);
 		}
 
 		if (!_commercePriceModifierHelper.hasCommercePriceModifiers(
@@ -1360,6 +1341,18 @@ public class CommerceProductPriceCalculationV2Impl
 
 		if (unitPriceCommerceMoney.isPriceOnApplication()) {
 			return commerceMoneyFactory.priceOnApplicationCommerceMoney();
+		}
+
+		CommercePriceList commercePriceList =
+			_commercePriceListLocalService.getCommercePriceList(
+				commercePriceListId);
+
+		if (!commercePriceList.isNetPrice()) {
+			unitPriceCommerceMoney = commerceMoneyFactory.create(
+				commerceContext.getCommerceCurrency(),
+				getConvertedPrice(
+					cpInstance.getCPInstanceId(),
+					unitPriceCommerceMoney.getPrice(), false, commerceContext));
 		}
 
 		BigDecimal promoPrice = _getCommercePrice(
@@ -1395,7 +1388,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		CommercePriceList commercePriceList =
 			_commercePriceListLocalService.getCommercePriceList(
-				commercePriceListId);
+				commercePriceEntry.getCommercePriceListId());
 
 		if (!commercePriceList.isNetPrice()) {
 			CPInstance cpInstance =

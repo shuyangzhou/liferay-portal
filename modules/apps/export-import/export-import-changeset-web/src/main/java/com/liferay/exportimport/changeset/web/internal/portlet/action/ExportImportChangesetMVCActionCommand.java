@@ -5,6 +5,8 @@
 
 package com.liferay.exportimport.changeset.web.internal.portlet.action;
 
+import com.liferay.exportimport.changeset.Changeset;
+import com.liferay.exportimport.changeset.ChangesetManager;
 import com.liferay.exportimport.changeset.constants.ChangesetConstants;
 import com.liferay.exportimport.changeset.constants.ChangesetPortletKeys;
 import com.liferay.exportimport.changeset.exception.ExportImportEntityException;
@@ -14,6 +16,8 @@ import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSe
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
 import com.liferay.exportimport.kernel.service.ExportImportLocalService;
@@ -23,15 +27,18 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Portlet;
+import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.HttpPrincipal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
+import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -78,7 +85,8 @@ public class ExportImportChangesetMVCActionCommand
 			cmd.equals(ChangesetConstants.PUBLISH_CHANGESET)) {
 
 			processExportAndPublishAction(
-				actionRequest, actionResponse, cmd, null);
+				actionRequest, actionResponse, cmd,
+				_addChangeset(actionRequest));
 		}
 		else {
 			SessionErrors.add(
@@ -243,6 +251,9 @@ public class ExportImportChangesetMVCActionCommand
 	}
 
 	@Reference
+	protected ChangesetManager changesetManager;
+
+	@Reference
 	protected ExportImportConfigurationLocalService
 		exportImportConfigurationLocalService;
 
@@ -274,6 +285,45 @@ public class ExportImportChangesetMVCActionCommand
 
 	@Reference
 	protected StagingURLHelper stagingURLHelper;
+
+	private String _addChangeset(ActionRequest actionRequest) throws Exception {
+		String className = ParamUtil.getString(actionRequest, "className");
+
+		if (Validator.isNull(className)) {
+			return null;
+		}
+
+		long groupId = ParamUtil.getLong(actionRequest, "groupId");
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		GroupPermissionUtil.check(
+			themeDisplay.getPermissionChecker(), groupId,
+			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+
+		StagedModelDataHandler<?> stagedModelDataHandler =
+			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
+				className);
+
+		StagedModel stagedModel =
+			stagedModelDataHandler.fetchStagedModelByUuidAndGroupId(
+				ParamUtil.getString(actionRequest, "uuid"), groupId);
+
+		if (stagedModel == null) {
+			return null;
+		}
+
+		Changeset.RawBuilder rawBuilder = Changeset.createRaw();
+
+		Changeset changeset = rawBuilder.addStagedModel(
+			stagedModel
+		).build();
+
+		changesetManager.addChangeset(changeset);
+
+		return changeset.getUuid();
+	}
 
 	private void _sendRedirect(
 			ActionRequest actionRequest, ActionResponse actionResponse,

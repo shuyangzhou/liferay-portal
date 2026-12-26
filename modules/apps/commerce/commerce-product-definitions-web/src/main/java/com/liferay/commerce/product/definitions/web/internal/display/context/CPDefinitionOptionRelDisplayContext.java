@@ -13,7 +13,6 @@ import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.option.CommerceOptionType;
 import com.liferay.commerce.product.option.CommerceOptionTypeRegistry;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.servlet.taglib.ui.constants.CPDefinitionScreenNavigationConstants;
 import com.liferay.commerce.product.util.CommerceOptionTypeUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
@@ -41,8 +40,6 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.taglib.util.CustomAttributesUtil;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -192,19 +189,6 @@ public class CPDefinitionOptionRelDisplayContext
 		).build();
 	}
 
-	@Override
-	public PortletURL getPortletURL() throws PortalException {
-		return PortletURLBuilder.create(
-			super.getPortletURL()
-		).setMVCRenderCommandName(
-			"/cp_definitions/edit_cp_definition"
-		).setParameter(
-			"cpDefinitionId", getCPDefinitionId()
-		).setParameter(
-			"screenNavigationCategoryKey", getScreenNavigationCategoryKey()
-		).buildPortletURL();
-	}
-
 	public List<RelatedInfoItemCollectionProvider>
 		getRelatedInfoItemCollectionProviders() {
 
@@ -229,37 +213,12 @@ public class CPDefinitionOptionRelDisplayContext
 			});
 	}
 
-	@Override
-	public String getScreenNavigationCategoryKey() {
-		return CPDefinitionScreenNavigationConstants.CATEGORY_KEY_OPTIONS;
-	}
-
 	public List<MultiselectItem> getSelectedCategoriesMultiselectItems(
 			Locale locale)
 		throws PortalException {
 
-		List<MultiselectItem> multiselectItems = new ArrayList<>();
-
 		CPDefinitionOptionRel cpDefinitionOptionRel =
 			getCPDefinitionOptionRel();
-
-		String infoItemServiceKey =
-			cpDefinitionOptionRel.getInfoItemServiceKey();
-
-		if (Validator.isBlank(infoItemServiceKey)) {
-			return multiselectItems;
-		}
-
-		ConfigurableInfoCollectionProvider<?>
-			configurableInfoCollectionProvider =
-				(ConfigurableInfoCollectionProvider<?>)
-					_infoItemServiceRegistry.getInfoItemService(
-						RelatedInfoItemCollectionProvider.class,
-						infoItemServiceKey);
-
-		if (configurableInfoCollectionProvider == null) {
-			return multiselectItems;
-		}
 
 		UnicodeProperties typeSettingsUnicodeProperties =
 			cpDefinitionOptionRel.getTypeSettingsUnicodeProperties();
@@ -269,33 +228,11 @@ public class CPDefinitionOptionRelDisplayContext
 				typeSettingsUnicodeProperties.getProperty(
 					"categoryIds", StringPool.BLANK)));
 
-		InfoForm infoForm =
-			configurableInfoCollectionProvider.getConfigurationInfoForm();
-
-		List<InfoField<?>> infoFields = infoForm.getAllInfoFields();
-
-		InfoField infoField = infoFields.get(0);
-
-		List<OptionInfoFieldType> optionInfoFieldTypes =
-			(List<OptionInfoFieldType>)infoField.getAttribute(
-				MultiselectInfoFieldType.OPTIONS);
-
-		for (OptionInfoFieldType optionInfoFieldType : optionInfoFieldTypes) {
-			if (!ArrayUtil.contains(
-					categoryIds, optionInfoFieldType.getValue())) {
-
-				continue;
-			}
-
-			multiselectItems.add(
-				MultiselectItemBuilder.setLabel(
-					optionInfoFieldType.getLabel(locale)
-				).setValue(
-					optionInfoFieldType.getValue()
-				).build());
-		}
-
-		return multiselectItems;
+		return ListUtil.filter(
+			getCategoriesMultiselectItems(
+				cpDefinitionOptionRel.getInfoItemServiceKey(), locale),
+			multiselectItem -> ArrayUtil.contains(
+				categoryIds, multiselectItem.get("value")));
 	}
 
 	public boolean hasCustomAttributesAvailable() throws Exception {

@@ -270,6 +270,10 @@ public class CommercePaymentEntryLocalServiceImpl
 				CommercePaymentEntryTable.INSTANCE
 			).where(
 				_getPredicate(companyId, classNameId, classPK)
+			).orderBy(
+				CommercePaymentEntryTable.INSTANCE.createDate.descending(),
+				CommercePaymentEntryTable.INSTANCE.commercePaymentEntryId.
+					descending()
 			).limit(
 				start, end
 			));

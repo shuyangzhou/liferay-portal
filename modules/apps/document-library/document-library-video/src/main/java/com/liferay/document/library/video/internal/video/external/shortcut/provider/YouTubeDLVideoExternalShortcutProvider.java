@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
@@ -71,7 +72,7 @@ public class YouTubeDLVideoExternalShortcutProvider
 				String iframeSrc =
 					"https://www.youtube.com/embed/" +
 						HtmlUtil.escapeAttribute(youTubeVideoId) + "?rel=0";
-				String start = HttpComponentsUtil.getParameter(url, "t", false);
+				String start = _getStart(url);
 
 				if (Validator.isNotNull(start)) {
 					iframeSrc = HttpComponentsUtil.addParameter(
@@ -129,6 +130,22 @@ public class YouTubeDLVideoExternalShortcutProvider
 		}
 	}
 
+	private String _getStart(String url) {
+		String time = HttpComponentsUtil.getParameter(url, "t", false);
+
+		Matcher matcher = _timePattern.matcher(time);
+
+		if (!matcher.matches()) {
+			return time;
+		}
+
+		int hours = GetterUtil.getInteger(matcher.group(1));
+		int minutes = GetterUtil.getInteger(matcher.group(2));
+		int seconds = GetterUtil.getInteger(matcher.group(3));
+
+		return String.valueOf((hours * 3600) + (minutes * 60) + seconds);
+	}
+
 	private String _getYouTubeVideoId(String url) {
 		for (Pattern urlPattern : _urlPatterns) {
 			Matcher matcher = urlPattern.matcher(url);
@@ -144,12 +161,17 @@ public class YouTubeDLVideoExternalShortcutProvider
 	private static final Log _log = LogFactoryUtil.getLog(
 		YouTubeDLVideoExternalShortcutProvider.class);
 
+	private static final Pattern _timePattern = Pattern.compile(
+		"(?=\\d)(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s?)?");
 	private static final List<Pattern> _urlPatterns = Arrays.asList(
 		Pattern.compile(
-			"https?:\\/\\/(?:www\\.)?youtube\\.com\\/watch\\S*v=([^?&]*)\\S*$"),
+			"https?:\\/\\/(?:(?:www|m)\\.)?youtube\\.com\\/watch\\S*v=" +
+				"([^\\s?&#]*)\\S*$"),
 		Pattern.compile(
-			"https?:\\/\\/(?:www\\.)?youtube\\.com\\/\\S*\\/([^?&]*)\\S*$"),
-		Pattern.compile("https?:\\/\\/(?:www\\.)?youtu\\.be\\/(\\S*)$"));
+			"https?:\\/\\/(?:(?:www|m)\\.)?youtube\\.com\\/" +
+				"(?:e|embed|live|shorts|v|watch)\\/([^\\s/?&#]*)\\S*$"),
+		Pattern.compile(
+			"https?:\\/\\/(?:www\\.)?youtu\\.be\\/([^\\s/?&#]*)\\S*$"));
 
 	@Reference
 	private Http _http;

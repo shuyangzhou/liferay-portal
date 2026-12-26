@@ -13,11 +13,10 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.InetAddressUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReader;
-
-import java.io.IOException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -76,6 +75,8 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) {
+		_failureTimestamp = 0;
+
 		ECBExchangeRateProviderConfiguration
 			ecbExchangeRateProviderConfiguration =
 				ConfigurableUtil.createConfigurable(
@@ -104,23 +105,19 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 				return _currencyRates;
 			}
 
+			if (currentTime < (_failureTimestamp + Time.MINUTE)) {
+				throw new PortalException("Unable to load " + _url);
+			}
+
 			Document document = null;
 
-			int i = 0;
+			try {
+				document = _saxReader.read(_http.URLtoString(_getURL()));
+			}
+			catch (Exception exception) {
+				_failureTimestamp = System.currentTimeMillis();
 
-			while (document == null) {
-				try {
-					document = _saxReader.read(_http.URLtoString(_getURL()));
-				}
-				catch (IOException ioException) {
-					if (i++ >= 10) {
-						throw ioException;
-					}
-				}
-
-				if (i >= 10) {
-					throw new PortalException("Impossible to load " + _url);
-				}
+				throw exception;
 			}
 
 			Element rootElement = document.getRootElement();
@@ -177,6 +174,7 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 
 	private volatile Map<String, BigDecimal> _currencyRates;
 	private volatile long _expirationTime;
+	private volatile long _failureTimestamp;
 
 	@Reference
 	private Http _http;

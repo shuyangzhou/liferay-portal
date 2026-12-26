@@ -32,6 +32,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -129,9 +130,7 @@ public class GoogleDocsDLViewFileVersionDisplayContext
 	private void _processDropdownItems(
 		List<DropdownItem> dropdownItems, String url) {
 
-		dropdownItems.removeIf(
-			dropdownItem -> _unsupportedDropdownItemKeys.contains(
-				dropdownItem.get("key")));
+		_removeUnsupportedDropdownItems(dropdownItems);
 
 		if (!_isGoogleDriveURL(url)) {
 			return;
@@ -166,6 +165,23 @@ public class GoogleDocsDLViewFileVersionDisplayContext
 			).build());
 	}
 
+	private void _removeUnsupportedDropdownItems(List<?> dropdownItems) {
+		Iterator<?> iterator = dropdownItems.iterator();
+
+		while (iterator.hasNext()) {
+			DropdownItem dropdownItem = (DropdownItem)iterator.next();
+
+			if (_unsupportedDropdownItemKeys.contains(
+					dropdownItem.get("key"))) {
+
+				iterator.remove();
+			}
+			else if (dropdownItem.get("items") instanceof List<?> items) {
+				_removeUnsupportedDropdownItems(items);
+			}
+		}
+	}
+
 	private static final UUID _UUID = UUID.fromString(
 		"7B61EA79-83AE-4FFD-A77A-1D47E06EBBE9");
 
@@ -173,10 +189,9 @@ public class GoogleDocsDLViewFileVersionDisplayContext
 		"docs.google.com", "drive.google.com");
 	private static final Set<String> _unsupportedDropdownItemKeys =
 		SetUtil.fromArray(
-			DLUIItemKeys.CANCEL_CHECKOUT, DLUIItemKeys.CHECKIN,
 			DLUIItemKeys.CHECKOUT, DLUIItemKeys.DOWNLOAD,
-			DLUIItemKeys.OPEN_IN_MS_OFFICE, "#edit-in-google-drive",
-			"#edit-with-image-editor");
+			DLUIItemKeys.EDIT_IMAGE, DLUIItemKeys.OPEN_IN_MS_OFFICE,
+			"#edit-in-google-drive");
 
 	private final GoogleDocsMetadataHelper _googleDocsMetadataHelper;
 	private final HttpServletRequest _httpServletRequest;

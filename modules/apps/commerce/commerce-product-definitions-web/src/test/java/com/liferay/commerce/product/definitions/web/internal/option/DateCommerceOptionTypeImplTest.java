@@ -38,11 +38,14 @@ public class DateCommerceOptionTypeImplTest {
 	public void testIsValid() {
 		Assert.assertFalse(
 			_dateCommerceOptionTypeImpl.isValid(
-				_cpDefinitionOptionRel,
-				new String[] {RandomTestUtil.randomString()}));
+				_cpDefinitionOptionRel, new String[] {"2025-02-30"}));
 		Assert.assertTrue(
 			_dateCommerceOptionTypeImpl.isValid(
 				_cpDefinitionOptionRel, new String[] {"2025-05-30"}));
+		Assert.assertFalse(
+			_dateCommerceOptionTypeImpl.isValid(
+				_cpDefinitionOptionRel,
+				new String[] {RandomTestUtil.randomString()}));
 	}
 
 	@Mock

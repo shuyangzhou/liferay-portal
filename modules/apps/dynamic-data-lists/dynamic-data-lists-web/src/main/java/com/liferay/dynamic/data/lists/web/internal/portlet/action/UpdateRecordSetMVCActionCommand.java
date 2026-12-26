@@ -6,7 +6,6 @@
 package com.liferay.dynamic.data.lists.web.internal.portlet.action;
 
 import com.liferay.dynamic.data.lists.constants.DDLPortletKeys;
-import com.liferay.dynamic.data.lists.constants.DDLRecordSetConstants;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -40,17 +39,24 @@ public class UpdateRecordSetMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		DDLRecordSet recordSet = _updateRecordSet(actionRequest);
+		DDLRecordSet recordSet = ddlRecordSetService.getRecordSet(
+			ParamUtil.getLong(actionRequest, "recordSetId"));
 
-		updateWorkflowDefinitionLink(actionRequest, recordSet);
+		DDLRecordSet updatedRecordSet = _updateRecordSet(
+			actionRequest, recordSet);
 
-		updatePortletPreferences(actionRequest, recordSet);
+		updateWorkflowDefinitionLink(actionRequest, updatedRecordSet);
+
+		if (recordSet.getDDMStructureId() !=
+				updatedRecordSet.getDDMStructureId()) {
+
+			updatePortletPreferences(actionRequest, updatedRecordSet);
+		}
 	}
 
-	private DDLRecordSet _updateRecordSet(ActionRequest actionRequest)
+	private DDLRecordSet _updateRecordSet(
+			ActionRequest actionRequest, DDLRecordSet recordSet)
 		throws Exception {
-
-		long recordSetId = ParamUtil.getLong(actionRequest, "recordSetId");
 
 		long ddmStructureId = ParamUtil.getLong(
 			actionRequest, "ddmStructureId");
@@ -63,8 +69,8 @@ public class UpdateRecordSetMVCActionCommand
 			DDLRecordSet.class.getName(), actionRequest);
 
 		return ddlRecordSetService.updateRecordSet(
-			recordSetId, ddmStructureId, nameMap, descriptionMap,
-			DDLRecordSetConstants.MIN_DISPLAY_ROWS_DEFAULT, serviceContext);
+			recordSet.getRecordSetId(), ddmStructureId, nameMap, descriptionMap,
+			recordSet.getMinDisplayRows(), serviceContext);
 	}
 
 }

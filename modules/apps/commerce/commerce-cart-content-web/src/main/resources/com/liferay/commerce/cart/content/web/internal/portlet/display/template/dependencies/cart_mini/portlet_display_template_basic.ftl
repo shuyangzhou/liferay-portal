@@ -12,6 +12,8 @@
 			<strong>Total: ${htmlUtil.escape(subTotal.format(themeDisplay.getLocale()))}</strong>
 		</div>
 
+		<#assign viewPricePermission = commerceCartContentMiniDisplayContext.hasViewPricePermission() />
+
 		<#list entries as curCommerceOrderItem>
 			<#assign
 				cpDefinition = curCommerceOrderItem.getCPDefinition()
@@ -40,11 +42,19 @@
 					</a>
 
 					<div class="commerce-price-section d-inline float-right">
-						<@commerce_ui["price"]
-							CPDefinitionId=cpDefinition.getCPDefinitionId()
-							CPInstanceId=curCommerceOrderItem.getCPInstanceId()
-							showDiscount=false
-						/>
+						<#if viewPricePermission>
+							<#if commerceCartContentMiniDisplayContext.isUnitPromoPriceActive(curCommerceOrderItem)>
+								<#assign
+									unitPriceCommerceMoney = commerceCartContentMiniDisplayContext.getUnitPromoPriceCommerceMoney(curCommerceOrderItem)
+								/>
+							<#else>
+								<#assign
+									unitPriceCommerceMoney = commerceCartContentMiniDisplayContext.getUnitPriceCommerceMoney(curCommerceOrderItem)
+								/>
+							</#if>
+
+							${htmlUtil.escape(unitPriceCommerceMoney.format(themeDisplay.getLocale()))}
+						</#if>
 					</div>
 				</div>
 			</div>
