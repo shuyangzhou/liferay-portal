@@ -461,7 +461,7 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 
 		com.liferay.change.tracking.model.CTCollection
 			serviceBuilderCTCollection =
-				_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
+				_ctCollectionLocalService.getCTCollection(ctCollectionId);
 
 		if (serviceBuilderCTCollection.getStatus() ==
 				WorkflowConstants.STATUS_SCHEDULED) {

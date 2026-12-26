@@ -15,7 +15,6 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.audit.AuditException;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.audit.AuditRouter;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -36,7 +35,6 @@ import com.liferay.portal.security.audit.AuditMessageProcessor;
 import com.liferay.portal.security.audit.configuration.AuditConfiguration;
 import com.liferay.portal.security.audit.constants.AuditEventConstants;
 import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
-import com.liferay.portal.security.audit.router.internal.constants.AuditConstants;
 import com.liferay.portal.security.permission.UserBagFactoryUtil;
 
 import java.util.List;
@@ -119,8 +117,7 @@ public class DefaultAuditRouter implements AuditRouter {
 		modified(properties);
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, AuditMessageProcessor.class,
-			AuditConstants.EVENT_TYPES);
+			bundleContext, AuditMessageProcessor.class, "eventTypes");
 	}
 
 	@Deactivate
@@ -137,7 +134,7 @@ public class DefaultAuditRouter implements AuditRouter {
 		_auditEnabled = auditConfiguration.enabled();
 	}
 
-	private String _getRoleNamesJSON(User user) throws PortalException {
+	private String _getRoleNamesJSON(User user) throws Exception {
 		UserBag userBag = UserBagFactoryUtil.create(user);
 
 		Set<Long> roleIds = SetUtil.fromArray(userBag.getRoleIds());
@@ -173,7 +170,8 @@ public class DefaultAuditRouter implements AuditRouter {
 					return role.getName();
 				}));
 
-		return String.valueOf(JSONUtil.putAll(roleNames.toArray()));
+		return String.valueOf(
+			JSONUtil.toJSONArray(roleNames, roleName -> roleName));
 	}
 
 	private String _normalize(String name, String value) {

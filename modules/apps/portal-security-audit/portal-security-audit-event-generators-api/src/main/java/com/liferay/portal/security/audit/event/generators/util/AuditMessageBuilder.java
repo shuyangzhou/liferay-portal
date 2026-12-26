@@ -95,15 +95,6 @@ public class AuditMessageBuilder {
 	}
 
 	public static AuditMessage buildAuditMessage(
-		long accountEntryId, String className, long classPK, String contextName,
-		String eventType, List<Attribute> attributes) {
-
-		return buildAuditMessage(
-			0, accountEntryId, className, classPK, contextName, eventType,
-			attributes);
-	}
-
-	public static AuditMessage buildAuditMessage(
 		String className, long classPK, String eventType,
 		List<Attribute> attributes) {
 

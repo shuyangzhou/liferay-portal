@@ -32,12 +32,6 @@ import org.osgi.service.component.annotations.Reference;
 public class AuditEventManagerImpl implements AuditEventManager {
 
 	@Override
-	public AuditEvent addAuditEvent(AuditMessage auditMessage) {
-		return _createAuditEvent(
-			_auditEventLocalService.addAuditEvent(auditMessage));
-	}
-
-	@Override
 	public void addAuditEvents(List<AuditMessage> auditMessages) {
 		if (PropsValues.DATABASE_PARTITION_ENABLED) {
 			Map<Long, List<AuditMessage>> auditMessagesMap = new HashMap<>();
@@ -74,18 +68,6 @@ public class AuditEventManagerImpl implements AuditEventManager {
 
 	@Override
 	public List<AuditEvent> getAuditEvents(
-		long companyId, int start, int end,
-		OrderByComparator
-			<com.liferay.portal.security.audit.storage.model.AuditEvent>
-				orderByComparator) {
-
-		return _translate(
-			_auditEventLocalService.getAuditEvents(
-				companyId, start, end, orderByComparator));
-	}
-
-	@Override
-	public List<AuditEvent> getAuditEvents(
 		long companyId, long groupId, long userId, String userName,
 		Date createDateGT, Date createDateLT, long[] accountEntryIds,
 		String className, String classPK, String clientHost, String clientIP,
@@ -101,11 +83,6 @@ public class AuditEventManagerImpl implements AuditEventManager {
 				createDateLT, accountEntryIds, className, classPK, clientHost,
 				clientIP, contextName, eventType, serverName, serverPort,
 				sessionID, andSearch, start, end, orderByComparator));
-	}
-
-	@Override
-	public int getAuditEventsCount(long companyId) {
-		return _auditEventLocalService.getAuditEventsCount(companyId);
 	}
 
 	@Override
