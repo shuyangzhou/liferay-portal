@@ -5,8 +5,6 @@
 
 package com.liferay.depot.web.internal.display.context;
 
-import com.liferay.depot.model.DepotEntry;
-import com.liferay.depot.web.internal.constants.DepotAdminWebKeys;
 import com.liferay.item.selector.taglib.GroupSelectorBreadcrumbUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -17,7 +15,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletException;
-import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
 
@@ -34,19 +31,10 @@ public class DepotApplicationDisplayContext {
 		_httpServletRequest = httpServletRequest;
 		_portal = portal;
 
-		_portletRequest = (PortletRequest)httpServletRequest.getAttribute(
-			JavaConstants.JAKARTA_PORTLET_REQUEST);
 		_portletResponse = (PortletResponse)httpServletRequest.getAttribute(
 			JavaConstants.JAKARTA_PORTLET_RESPONSE);
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-	}
-
-	public long getDepotEntryId() {
-		DepotEntry depotEntry = (DepotEntry)_portletRequest.getAttribute(
-			DepotAdminWebKeys.DEPOT_ENTRY);
-
-		return depotEntry.getDepotEntryId();
 	}
 
 	public String getMessage() throws PortletException {
@@ -96,7 +84,6 @@ public class DepotApplicationDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final Portal _portal;
 	private String _portletId;
-	private final PortletRequest _portletRequest;
 	private final PortletResponse _portletResponse;
 	private PortletURL _portletURL;
 	private final ThemeDisplay _themeDisplay;

@@ -40,10 +40,6 @@ public class DepotAdminDLDisplayContext {
 			WebKeys.THEME_DISPLAY);
 	}
 
-	public DepotEntry getDepotEntry() {
-		return _depotEntry;
-	}
-
 	public long getFileMaxSize() {
 		return _dlSizeLimitConfigurationProvider.getGroupFileMaxSize(
 			_depotEntry.getGroupId());

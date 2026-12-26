@@ -160,10 +160,6 @@ public class DepotAdminMembershipsDisplayContext {
 				_user.getUserId(), group.getGroupId()));
 	}
 
-	public User getUser() {
-		return _user;
-	}
-
 	public boolean isDeletable() {
 		return isSelectable();
 	}

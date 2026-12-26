@@ -17,8 +17,6 @@ public interface InfoListRendererRegistry {
 
 	public InfoListRenderer<?> getInfoListRenderer(String key);
 
-	public List<InfoListRenderer<?>> getInfoListRenderers();
-
 	public List<InfoListRenderer<?>> getInfoListRenderers(String itemClassName);
 
 }

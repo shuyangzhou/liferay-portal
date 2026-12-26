@@ -249,17 +249,6 @@ public class DisplayPageDisplayContext {
 		return _layoutPageTemplateCollectionId;
 	}
 
-	public long getLayoutPageTemplateEntryId() {
-		if (Validator.isNotNull(_layoutPageTemplateEntryId)) {
-			return _layoutPageTemplateEntryId;
-		}
-
-		_layoutPageTemplateEntryId = ParamUtil.getLong(
-			_httpServletRequest, "layoutPageTemplateEntryId");
-
-		return _layoutPageTemplateEntryId;
-	}
-
 	public JSONArray getMappingTypesJSONArray() {
 		if (_mappingTypesJSONArray != null) {
 			return _mappingTypesJSONArray;
@@ -507,7 +496,6 @@ public class DisplayPageDisplayContext {
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private String _keywords;
 	private Long _layoutPageTemplateCollectionId;
-	private Long _layoutPageTemplateEntryId;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private JSONArray _mappingTypesJSONArray;

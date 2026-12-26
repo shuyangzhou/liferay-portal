@@ -67,9 +67,7 @@ public class CalendarBookingIterator implements Iterator<CalendarBooking> {
 		CalendarBooking newCalendarBooking =
 			(CalendarBooking)_calendarBooking.clone();
 
-		_currentDateValue = _recurrenceIterator.next();
-
-		Calendar jCalendar = _getStartTimeJCalendar(_currentDateValue);
+		Calendar jCalendar = _getStartTimeJCalendar(_recurrenceIterator.next());
 
 		long startTime = jCalendar.getTimeInMillis();
 
@@ -159,7 +157,6 @@ public class CalendarBookingIterator implements Iterator<CalendarBooking> {
 		CalendarBookingIterator.class);
 
 	private final CalendarBooking _calendarBooking;
-	private DateValue _currentDateValue;
 	private final TimeZone _displayTimeZone;
 	private int _instanceIndex;
 	private final RecurrenceIterator _recurrenceIterator;

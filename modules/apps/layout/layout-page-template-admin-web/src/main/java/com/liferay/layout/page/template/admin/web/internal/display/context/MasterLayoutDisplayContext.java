@@ -58,17 +58,6 @@ public class MasterLayoutDisplayContext {
 		return _keywords;
 	}
 
-	public long getLayoutPageTemplateEntryId() {
-		if (Validator.isNotNull(_layoutPageTemplateEntryId)) {
-			return _layoutPageTemplateEntryId;
-		}
-
-		_layoutPageTemplateEntryId = ParamUtil.getLong(
-			_httpServletRequest, "layoutPageTemplateEntryId");
-
-		return _layoutPageTemplateEntryId;
-	}
-
 	public SearchContainer<LayoutPageTemplateEntry>
 		getMasterLayoutsSearchContainer() {
 
@@ -232,7 +221,6 @@ public class MasterLayoutDisplayContext {
 
 	private final HttpServletRequest _httpServletRequest;
 	private String _keywords;
-	private Long _layoutPageTemplateEntryId;
 	private SearchContainer<LayoutPageTemplateEntry>
 		_masterLayoutsSearchContainer;
 	private String _orderByCol;

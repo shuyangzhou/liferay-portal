@@ -203,8 +203,6 @@ public class DLProcessorHelperImpl implements DLProcessorHelper {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) throws Exception {
-		_bundleContext = bundleContext;
-
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, DLProcessor.class, "type");
 	}
@@ -238,8 +236,6 @@ public class DLProcessorHelperImpl implements DLProcessorHelper {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DLProcessorHelperImpl.class);
-
-	private BundleContext _bundleContext;
 
 	@Reference
 	private DLFileEntryConfigurationProvider _dlFileEntryConfigurationProvider;

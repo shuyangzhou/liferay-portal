@@ -290,10 +290,6 @@ public class DepotAdminSelectRoleDisplayContext {
 			).build();
 		}
 
-		public String getEventName() {
-			return _renderResponse.getNamespace() + "selectDepotRole";
-		}
-
 		public SearchContainer<Role> getSearchContainer()
 			throws PortalException {
 
@@ -324,10 +320,6 @@ public class DepotAdminSelectRoleDisplayContext {
 			_roleSearch = roleSearch;
 
 			return _roleSearch;
-		}
-
-		public String getSyncEntitiesEventName() {
-			return _renderResponse.getNamespace() + "syncDepotRoles";
 		}
 
 		public int getType() {

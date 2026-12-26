@@ -39,12 +39,6 @@ public interface InfoLocalizedValue<T> {
 		return new ResourceBundleInfoLocalizedValue(clazz, valueKey);
 	}
 
-	public static InfoLocalizedValue<String> localize(
-		String symbolicName, String valueKey) {
-
-		return new ResourceBundleInfoLocalizedValue(symbolicName, valueKey);
-	}
-
 	public static InfoLocalizedValue<String> modelResource(String name) {
 		return new ModelResourceLocalizedValue(name);
 	}

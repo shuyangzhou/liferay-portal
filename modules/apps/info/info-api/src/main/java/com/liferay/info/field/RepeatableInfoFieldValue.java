@@ -35,10 +35,6 @@ public class RepeatableInfoFieldValue {
 		return _infoItemFieldValues;
 	}
 
-	public InfoItemReference getInfoItemReference() {
-		return _infoItemFieldValues.getInfoItemReference();
-	}
-
 	private final InfoItemFieldValues _infoItemFieldValues;
 
 }
