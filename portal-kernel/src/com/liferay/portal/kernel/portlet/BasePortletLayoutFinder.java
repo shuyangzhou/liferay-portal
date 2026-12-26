@@ -75,33 +75,31 @@ public abstract class BasePortletLayoutFinder implements PortletLayoutFinder {
 			}
 		}
 
-		Object[] plidAndPortletId = _fetchPlidAndPortletId(
+		Result result = _fetchResult(
 			themeDisplay.getPermissionChecker(), groupId, portletIds);
 
 		Group scopeGroup = themeDisplay.getScopeGroup();
 
-		if (((plidAndPortletId == null) || (boolean)plidAndPortletId[2]) &&
+		if (((result == null) || result.isSignInRequired()) &&
 			(scopeGroup.isSite() ||
 			 SitesUtil.isUserGroupLayoutSetViewable(
 				 themeDisplay.getPermissionChecker(), scopeGroup))) {
 
-			Object[] scopePlidAndPortletId = _fetchPlidAndPortletId(
+			Result scopeResult = _fetchResult(
 				themeDisplay.getPermissionChecker(),
 				themeDisplay.getScopeGroupId(), portletIds);
 
-			if (scopePlidAndPortletId != null) {
-				plidAndPortletId = scopePlidAndPortletId;
+			if (scopeResult != null) {
+				result = scopeResult;
 			}
 		}
 
-		if (plidAndPortletId == null) {
+		if (result == null) {
 			throw new NoSuchLayoutException(
 				_getErrorMessage(groupId, themeDisplay, portletIds));
 		}
 
-		return new ResultImpl(
-			(long)plidAndPortletId[0], (String)plidAndPortletId[1],
-			(boolean)plidAndPortletId[2]);
+		return result;
 	}
 
 	protected String getPortletId(
@@ -167,12 +165,12 @@ public abstract class BasePortletLayoutFinder implements PortletLayoutFinder {
 
 	}
 
-	private Object[] _fetchPlidAndPortletId(
+	private Result _fetchResult(
 			PermissionChecker permissionChecker, long groupId,
 			String[] portletIds)
 		throws PortalException {
 
-		Object[] fallbackPlidAndPortletId = null;
+		Result fallbackResult = null;
 
 		for (String curPortletId : portletIds) {
 			long plid = PortalUtil.getPlidFromPortletId(groupId, curPortletId);
@@ -189,19 +187,18 @@ public abstract class BasePortletLayoutFinder implements PortletLayoutFinder {
 			String portletId = getPortletId(layoutTypePortlet, curPortletId);
 
 			if (!LayoutPermissionUtil.contains(
-					permissionChecker, LayoutLocalServiceUtil.getLayout(plid),
-					ActionKeys.VIEW) &&
+					permissionChecker, layout, ActionKeys.VIEW) &&
 				!permissionChecker.isSignedIn()) {
 
-				fallbackPlidAndPortletId = new Object[] {plid, portletId, true};
+				fallbackResult = new ResultImpl(plid, portletId, true);
 
 				continue;
 			}
 
-			return new Object[] {plid, portletId, false};
+			return new ResultImpl(plid, portletId, false);
 		}
 
-		return fallbackPlidAndPortletId;
+		return fallbackResult;
 	}
 
 	private String _getErrorMessage(

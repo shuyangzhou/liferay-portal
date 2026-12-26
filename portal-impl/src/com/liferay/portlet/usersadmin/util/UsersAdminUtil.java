@@ -109,6 +109,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.LongFunction;
 
 /**
  * @author Brian Wing Shun Chan
@@ -912,34 +913,9 @@ public class UsersAdminUtil {
 	public static List<Organization> getOrganizations(Hits hits)
 		throws PortalException {
 
-		List<Document> documents = hits.toList();
-
-		List<Organization> organizations = new ArrayList<>(documents.size());
-
-		for (Document document : documents) {
-			long organizationId = GetterUtil.getLong(
-				document.get(Field.ORGANIZATION_ID));
-
-			Organization organization =
-				OrganizationLocalServiceUtil.fetchOrganization(organizationId);
-
-			if (organization == null) {
-				organizations = null;
-
-				Indexer<Organization> indexer = IndexerRegistryUtil.getIndexer(
-					Organization.class);
-
-				long companyId = GetterUtil.getLong(
-					document.get(Field.COMPANY_ID));
-
-				indexer.delete(companyId, document.getUID());
-			}
-			else if (organizations != null) {
-				organizations.add(organization);
-			}
-		}
-
-		return organizations;
+		return _getModels(
+			Organization.class, Field.ORGANIZATION_ID, hits,
+			OrganizationLocalServiceUtil::fetchOrganization);
 	}
 
 	public static List<Phone> getPhones(ActionRequest actionRequest) {
@@ -1127,34 +1103,9 @@ public class UsersAdminUtil {
 	public static List<UserGroup> getUserGroups(Hits hits)
 		throws PortalException {
 
-		List<Document> documents = hits.toList();
-
-		List<UserGroup> userGroups = new ArrayList<>(documents.size());
-
-		for (Document document : documents) {
-			long userGroupId = GetterUtil.getLong(
-				document.get(Field.USER_GROUP_ID));
-
-			UserGroup userGroup = UserGroupLocalServiceUtil.fetchUserGroup(
-				userGroupId);
-
-			if (userGroup == null) {
-				userGroups = null;
-
-				Indexer<UserGroup> indexer = IndexerRegistryUtil.getIndexer(
-					UserGroup.class);
-
-				long companyId = GetterUtil.getLong(
-					document.get(Field.COMPANY_ID));
-
-				indexer.delete(companyId, document.getUID());
-			}
-			else if (userGroups != null) {
-				userGroups.add(userGroup);
-			}
-		}
-
-		return userGroups;
+		return _getModels(
+			UserGroup.class, Field.USER_GROUP_ID, hits,
+			UserGroupLocalServiceUtil::fetchUserGroup);
 	}
 
 	public static OrderByComparator<User> getUserOrderByComparator(
@@ -1197,32 +1148,8 @@ public class UsersAdminUtil {
 	}
 
 	public static List<User> getUsers(Hits hits) throws PortalException {
-		List<Document> documents = hits.toList();
-
-		List<User> users = new ArrayList<>(documents.size());
-
-		for (Document document : documents) {
-			long userId = GetterUtil.getLong(document.get(Field.USER_ID));
-
-			User user = UserLocalServiceUtil.fetchUser(userId);
-
-			if (user == null) {
-				users = null;
-
-				Indexer<User> indexer = IndexerRegistryUtil.getIndexer(
-					User.class);
-
-				long companyId = GetterUtil.getLong(
-					document.get(Field.COMPANY_ID));
-
-				indexer.delete(companyId, document.getUID());
-			}
-			else if (users != null) {
-				users.add(user);
-			}
-		}
-
-		return users;
+		return _getModels(
+			User.class, Field.USER_ID, hits, UserLocalServiceUtil::fetchUser);
 	}
 
 	public static List<Website> getWebsites(ActionRequest actionRequest) {
@@ -1646,6 +1573,37 @@ public class UsersAdminUtil {
 
 			WebsiteServiceUtil.deleteWebsite(website.getWebsiteId());
 		}
+	}
+
+	private static <T> List<T> _getModels(
+			Class<T> clazz, String fieldName, Hits hits,
+			LongFunction<T> longFunction)
+		throws PortalException {
+
+		List<Document> documents = hits.toList();
+
+		List<T> models = new ArrayList<>(documents.size());
+
+		for (Document document : documents) {
+			T model = longFunction.apply(
+				GetterUtil.getLong(document.get(fieldName)));
+
+			if (model == null) {
+				models = null;
+
+				Indexer<T> indexer = IndexerRegistryUtil.getIndexer(clazz);
+
+				long companyId = GetterUtil.getLong(
+					document.get(Field.COMPANY_ID));
+
+				indexer.delete(companyId, document.getUID());
+			}
+			else if (models != null) {
+				models.add(model);
+			}
+		}
+
+		return models;
 	}
 
 	private static long[] _getRequestPrimaryKeys(

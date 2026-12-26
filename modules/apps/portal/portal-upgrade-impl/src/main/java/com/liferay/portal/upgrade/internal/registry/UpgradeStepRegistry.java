@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -207,22 +206,14 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 		}
 
 		if (_initialization && _portalUpgraded) {
-			if (_upgradeInfos.isEmpty()) {
-				return Arrays.asList(
-					new UpgradeInfo(
-						"0.0.0", true,
-						Collections.singletonList(
-							_initializationStackTraceElement),
-						"1.0.0", new DummyUpgradeStep()));
-			}
-
 			return ListUtil.concat(
-				Arrays.asList(
+				Collections.singletonList(
 					new UpgradeInfo(
 						"0.0.0", true,
 						Collections.singletonList(
 							_initializationStackTraceElement),
-						_getFinalSchemaVersion(_upgradeInfos),
+						_upgradeInfos.isEmpty() ? "1.0.0" :
+							_getFinalSchemaVersion(_upgradeInfos),
 						new DummyUpgradeStep())),
 				_upgradeInfos);
 		}

@@ -89,7 +89,6 @@ public class InviteMemberMVCActionCommand
 					jsonObject.getString("emailAddress"),
 					_groupLocalService.getGroup(ticket.getClassPK()),
 					_portal.getHttpServletRequest(actionRequest),
-					ticket.getClassPK(),
 					(ThemeDisplay)actionRequest.getAttribute(
 						WebKeys.THEME_DISPLAY),
 					ticket.getKey());

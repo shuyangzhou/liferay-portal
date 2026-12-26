@@ -219,13 +219,7 @@ public class CompanyThreadLocal {
 				_log.debug("setCompanyId " + companyId);
 			}
 
-			if (companyId > 0) {
-				safeCloseables.add(_companyId.setWithSafeCloseable(companyId));
-			}
-			else {
-				safeCloseables.add(
-					_companyId.setWithSafeCloseable(CompanyConstants.SYSTEM));
-			}
+			safeCloseables.add(setRawCompanyIdWithSafeCloseable(companyId));
 
 			for (CompanyCentralizedThreadLocal<?>
 					companyCentralizedThreadLocal :

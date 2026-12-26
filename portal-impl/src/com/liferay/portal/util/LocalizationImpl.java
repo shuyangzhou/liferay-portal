@@ -220,22 +220,24 @@ public class LocalizationImpl implements Localization {
 		String xml, String requestedLanguageId, boolean useDefault,
 		String defaultValue) {
 
-		if ((xml == null) && useDefault) {
-			return null;
-		}
+		if (xml != null) {
+			String openTag = "language-id=\"" + requestedLanguageId + "\">";
 
-		String openTag = "language-id=\"" + requestedLanguageId + "\">";
+			int startIndex = xml.indexOf(openTag);
 
-		int startIndex = xml.indexOf(openTag);
+			if (startIndex != -1) {
+				startIndex += openTag.length();
 
-		if (startIndex != -1) {
-			startIndex += openTag.length();
+				int endIndex = xml.indexOf("</", startIndex);
 
-			int endIndex = xml.indexOf("</", startIndex);
+				if (endIndex != -1) {
+					String text = StringUtil.stripCDATA(
+						HtmlUtil.unescape(xml.substring(startIndex, endIndex)));
 
-			if (endIndex != -1) {
-				return StringUtil.stripCDATA(
-					HtmlUtil.unescape(xml.substring(startIndex, endIndex)));
+					if (Validator.isNotNull(text)) {
+						return text;
+					}
+				}
 			}
 		}
 
@@ -262,8 +264,7 @@ public class LocalizationImpl implements Localization {
 
 		if (useDefault &&
 			LanguageUtil.isDuplicateLanguageCode(
-				requestedLocale.getLanguage()) &&
-			!requestedLanguageId.equals(priorityLanguageId)) {
+				requestedLocale.getLanguage())) {
 
 			Locale priorityLocale = LanguageUtil.getLocale(
 				requestedLocale.getLanguage());

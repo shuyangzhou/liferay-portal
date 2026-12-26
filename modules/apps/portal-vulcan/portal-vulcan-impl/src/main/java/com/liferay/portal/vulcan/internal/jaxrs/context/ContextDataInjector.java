@@ -28,6 +28,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -98,7 +102,28 @@ public class ContextDataInjector {
 	}
 
 	public Object inject(Object instance) throws Exception {
-		return _setInstanceFields(instance.getClass(), instance);
+		Map<Field, List<Method>> setterMethodsMap =
+			_setterMethodsMapClassValue.get(instance.getClass());
+
+		for (Map.Entry<Field, List<Method>> entry :
+				setterMethodsMap.entrySet()) {
+
+			Field field = entry.getKey();
+
+			Class<?> fieldClass = field.getType();
+
+			if (fieldClass.equals(Object.class) &&
+				Objects.equals(field.getName(), "contextScopeChecker")) {
+
+				_setValue(field, instance, entry.getValue(), _scopeChecker);
+			}
+			else {
+				_setValue(
+					field, instance, entry.getValue(), getValue(fieldClass));
+			}
+		}
+
+		return instance;
 	}
 
 	public static class Builder {
@@ -241,6 +266,28 @@ public class ContextDataInjector {
 
 	}
 
+	private static List<Method> _getSetterMethods(
+		Field field, Method[] methods) {
+
+		List<Method> setterMethods = new ArrayList<>();
+
+		String setterMethodName =
+			"set" + StringUtil.upperCaseFirstLetter(field.getName());
+
+		for (Method method : methods) {
+			if (!StringUtil.equals(method.getName(), setterMethodName) ||
+				(method.getParameterCount() != 1) ||
+				(method.getReturnType() != void.class)) {
+
+				continue;
+			}
+
+			setterMethods.add(method);
+		}
+
+		return setterMethods;
+	}
+
 	private ContextDataInjector(Builder builder) {
 		_acceptLanguage = builder._acceptLanguage;
 		_company = builder._company;
@@ -264,55 +311,20 @@ public class ContextDataInjector {
 			builder._vulcanBatchEngineImportTaskResource;
 	}
 
-	private Object _setInstanceFields(Class<?> clazz, Object instance)
-		throws Exception {
-
-		if (clazz == Object.class) {
-			return instance;
-		}
-
-		Method[] methods = clazz.getDeclaredMethods();
-
-		for (Field field : clazz.getDeclaredFields()) {
-			if (Modifier.isFinal(field.getModifiers()) ||
-				Modifier.isStatic(field.getModifiers())) {
-
-				continue;
-			}
-
-			Class<?> fieldClass = field.getType();
-
-			if (fieldClass.equals(Object.class) &&
-				Objects.equals(field.getName(), "contextScopeChecker")) {
-
-				_setValue(field, instance, methods, _scopeChecker);
-			}
-			else {
-				_setValue(field, instance, methods, getValue(fieldClass));
-			}
-		}
-
-		return _setInstanceFields(clazz.getSuperclass(), instance);
-	}
-
 	private void _setValue(
-			Field field, Object instance, Method[] methods, Object value)
+			Field field, Object instance, List<Method> setterMethods,
+			Object value)
 		throws Exception {
 
 		if (value == null) {
 			return;
 		}
 
-		for (Method method : methods) {
-			String setterMethodName =
-				"set" + StringUtil.upperCaseFirstLetter(field.getName());
+		for (Method setterMethod : setterMethods) {
+			Class<?>[] parameterTypes = setterMethod.getParameterTypes();
 
-			if (StringUtil.equals(method.getName(), setterMethodName) &&
-				(method.getParameterCount() == 1) &&
-				method.getParameterTypes()[0].isInstance(value) &&
-				(method.getReturnType() == void.class)) {
-
-				method.invoke(instance, value);
+			if (parameterTypes[0].isInstance(value)) {
+				setterMethod.invoke(instance, value);
 
 				return;
 			}
@@ -322,6 +334,36 @@ public class ContextDataInjector {
 
 		field.set(instance, value);
 	}
+
+	private static final ClassValue<Map<Field, List<Method>>>
+		_setterMethodsMapClassValue = new ClassValue<>() {
+
+			@Override
+			protected Map<Field, List<Method>> computeValue(Class<?> clazz) {
+				Map<Field, List<Method>> setterMethodsMap =
+					new LinkedHashMap<>();
+
+				while (clazz != Object.class) {
+					Method[] methods = clazz.getDeclaredMethods();
+
+					for (Field field : clazz.getDeclaredFields()) {
+						if (Modifier.isFinal(field.getModifiers()) ||
+							Modifier.isStatic(field.getModifiers())) {
+
+							continue;
+						}
+
+						setterMethodsMap.put(
+							field, _getSetterMethods(field, methods));
+					}
+
+					clazz = clazz.getSuperclass();
+				}
+
+				return setterMethodsMap;
+			}
+
+		};
 
 	private final AcceptLanguage _acceptLanguage;
 	private final Company _company;

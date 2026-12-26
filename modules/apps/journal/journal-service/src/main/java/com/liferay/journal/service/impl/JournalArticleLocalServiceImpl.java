@@ -5137,10 +5137,12 @@ public class JournalArticleLocalServiceImpl
 			article = setArticlesExpirationDate(article);
 		}
 
-		if (hasModifiedLatestApprovedVersion(
+		boolean modifiedLatestApprovedVersion =
+			hasModifiedLatestApprovedVersion(
 				article.getGroupId(), article.getArticleId(),
-				article.getVersion())) {
+				article.getVersion());
 
+		if (modifiedLatestApprovedVersion) {
 			if (status == WorkflowConstants.STATUS_APPROVED) {
 				updateUrlTitles(
 					article.getGroupId(), article.getArticleId(),
@@ -5290,7 +5292,10 @@ public class JournalArticleLocalServiceImpl
 
 		if ((!group.isStaged() || group.isStagingGroup()) &&
 			!((oldStatus == WorkflowConstants.STATUS_PENDING) &&
-			  action.equals("move_to_trash"))) {
+			  action.equals("move_to_trash")) &&
+			!(action.equals("expired") &&
+			  ((oldStatus == WorkflowConstants.STATUS_DRAFT) ||
+			   !modifiedLatestApprovedVersion))) {
 
 			notifySubscribers(
 				user.getUserId(), article, action, serviceContext);
@@ -5533,8 +5538,9 @@ public class JournalArticleLocalServiceImpl
 								ArticleVersionComparator.getInstance(true));
 
 						for (JournalArticle currentArticle : currentArticles) {
-							if (currentArticle.getVersion() >=
-									article.getVersion()) {
+							if (currentArticle.isExpired() ||
+								(currentArticle.getVersion() >=
+									article.getVersion())) {
 
 								continue;
 							}
@@ -5547,13 +5553,11 @@ public class JournalArticleLocalServiceImpl
 							currentArticle = journalArticlePersistence.update(
 								currentArticle);
 
-							if (indexer != null) {
-								indexer.reindex(currentArticle, false);
+							if (indexer == null) {
+								continue;
 							}
 
-							notifySubscribers(
-								0, currentArticle, "expired",
-								new ServiceContext());
+							indexer.reindex(currentArticle, false);
 						}
 					}
 
@@ -5562,12 +5566,18 @@ public class JournalArticleLocalServiceImpl
 					article = journalArticleLocalService.updateJournalArticle(
 						article);
 
-					sendEmail(
-						article, _getArticleURL(article), "expired",
-						new ServiceContext());
+					if (!_hasStagingCopy(article.getGroupId()) &&
+						hasModifiedLatestApprovedVersion(
+							article.getGroupId(), article.getArticleId(),
+							article.getVersion())) {
 
-					notifySubscribers(
-						0, article, "expired", new ServiceContext());
+						sendEmail(
+							article, _getArticleURL(article), "expired",
+							new ServiceContext());
+
+						notifySubscribers(
+							0, article, "expired", new ServiceContext());
+					}
 
 					updatePreviousApprovedArticle(article);
 
@@ -5698,7 +5708,7 @@ public class JournalArticleLocalServiceImpl
 			companyId, previousCheckDate, reviewDate);
 
 		for (JournalArticle article : articles) {
-			if (article.isInTrash() ||
+			if (article.isInTrash() || _hasStagingCopy(article.getGroupId()) ||
 				!journalArticleLocalService.isLatestVersion(
 					article.getGroupId(), article.getArticleId(),
 					article.getVersion())) {
@@ -7935,6 +7945,18 @@ public class JournalArticleLocalServiceImpl
 				return false;
 			},
 			urlTitle);
+	}
+
+	private boolean _hasStagingCopy(long groupId) throws PortalException {
+		Group group = _groupLocalService.getGroup(groupId);
+
+		if (group.hasStagingGroup() &&
+			group.isStagedPortlet(JournalPortletKeys.JOURNAL)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean _isEmpty(

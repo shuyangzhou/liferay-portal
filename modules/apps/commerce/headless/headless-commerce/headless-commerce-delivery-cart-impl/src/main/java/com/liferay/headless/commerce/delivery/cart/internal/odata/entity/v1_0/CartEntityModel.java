@@ -58,7 +58,8 @@ public class CartEntityModel implements EntityModel {
 				"name", locale -> Field.getSortableFieldName(Field.NAME)),
 			new StringEntityField(
 				"orderType",
-				locale -> Field.getSortableFieldName("commerceOrderTypeName"),
+				locale -> Field.getSortableFieldName(
+					Field.getLocalizedName(locale, "commerceOrderTypeName")),
 				locale -> "commerceOrderTypeName"),
 			new StringEntityField(
 				"purchaseOrderNumber",

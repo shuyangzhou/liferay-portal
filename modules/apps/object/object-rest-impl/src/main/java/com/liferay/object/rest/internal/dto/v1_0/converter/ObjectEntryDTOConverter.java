@@ -493,24 +493,12 @@ public class ObjectEntryDTOConverter
 					dtoConverterContext.getLocale(),
 					curServiceBuilderObjectEntry.getStatus())));
 		objectEntry.setSystemProperties(
-			() -> {
-				if (objectEntryVersion != null) {
-					return _toSystemProperties(
-						serviceBuilderObjectEntry.getGroupId(),
-						dtoConverterContext.getLocale(), objectDefinition,
-						serviceBuilderObjectEntry.getObjectEntryId(),
-						serviceBuilderObjectEntry,
-						dtoConverterContext.getUserId(),
-						objectEntryVersion.getVersion());
-				}
-
-				return _toSystemProperties(
-					serviceBuilderObjectEntry.getGroupId(),
-					dtoConverterContext.getLocale(), objectDefinition,
-					serviceBuilderObjectEntry.getObjectEntryId(),
-					serviceBuilderObjectEntry, dtoConverterContext.getUserId(),
-					serviceBuilderObjectEntry.getVersion());
-			});
+			() -> _toSystemProperties(
+				dtoConverterContext.getLocale(), objectDefinition,
+				serviceBuilderObjectEntry, dtoConverterContext.getUserId(),
+				_getAttribute(
+					objectEntryVersion, ObjectEntryVersionModel::getVersion,
+					serviceBuilderObjectEntry, ObjectEntryModel::getVersion)));
 		objectEntry.setTaxonomyCategoryBriefs(
 			() -> {
 				if (objectEntryVersion != null) {
@@ -1485,13 +1473,13 @@ public class ObjectEntryDTOConverter
 	}
 
 	private SystemProperties _toSystemProperties(
-			long groupId, Locale locale, ObjectDefinition objectDefinition,
-			long objectEntryId,
+			Locale locale, ObjectDefinition objectDefinition,
 			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
 			long userId, int versionInt)
 		throws Exception {
 
-		Group group = _groupLocalService.fetchGroup(groupId);
+		Group group = _groupLocalService.fetchGroup(
+			serviceBuilderObjectEntry.getGroupId());
 		Comment[] nestedComments = _getNestedComments(
 			objectDefinition, serviceBuilderObjectEntry);
 		ObjectDefinitionBrief nestedObjectDefinitionBrief =
@@ -1505,7 +1493,7 @@ public class ObjectEntryDTOConverter
 				userId,
 				_classNameLocalService.getClassNameId(
 					objectDefinition.getClassName()),
-				objectEntryId));
+				serviceBuilderObjectEntry.getObjectEntryId()));
 		ObjectEntryFolder nestedSubscribedObjectEntryFolder =
 			NestedFieldsSupplier.supply(
 				"systemProperties.subscribedObjectEntryFolderBrief",
@@ -1547,7 +1535,7 @@ public class ObjectEntryDTOConverter
 							return null;
 						}
 
-						return Scope.of(groupId, locale);
+						return Scope.of(group.getGroupId(), locale);
 					});
 				setSubscribedObjectEntryFolderBrief(
 					() -> {

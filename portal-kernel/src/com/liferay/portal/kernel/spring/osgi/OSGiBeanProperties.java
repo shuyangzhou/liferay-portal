@@ -26,7 +26,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Queue;
 import java.util.Set;
-import java.util.function.Function;
 
 /**
  * Provides the OSGi service properties used when publishing Spring beans as
@@ -181,17 +180,7 @@ public @interface OSGiBeanProperties {
 			Object object, OSGiBeanProperties osgiBeanProperties,
 			String[] ignoredInterfaceNames) {
 
-			return _interfaceNames(
-				object, osgiBeanProperties, ignoredInterfaceNames,
-				Class::getName);
-		}
-
-		private static <T> Set<T> _interfaceNames(
-			Object object, OSGiBeanProperties osgiBeanProperties,
-			String[] ignoredInterfaceNames,
-			Function<Class<?>, T> mappingFunction) {
-
-			Set<T> interfaceNames = new LinkedHashSet<>();
+			Set<String> interfaceNames = new LinkedHashSet<>();
 
 			Class<?>[] serviceClasses = null;
 
@@ -210,7 +199,7 @@ public @interface OSGiBeanProperties {
 					for (Class<?> interfaceClass : clazz.getInterfaces()) {
 						_optionallyCollectInterface(
 							interfaceClass, interfaceNames,
-							ignoredInterfaceNames, mappingFunction);
+							ignoredInterfaceNames);
 
 						queue.add(interfaceClass);
 					}
@@ -221,12 +210,6 @@ public @interface OSGiBeanProperties {
 						continue;
 					}
 
-					if (clazz.isInterface()) {
-						_optionallyCollectInterface(
-							clazz, interfaceNames, ignoredInterfaceNames,
-							mappingFunction);
-					}
-
 					queue.add(clazz);
 				}
 			}
@@ -235,22 +218,19 @@ public @interface OSGiBeanProperties {
 					serviceClazz.cast(object);
 
 					_optionallyCollectInterface(
-						serviceClazz, interfaceNames, ignoredInterfaceNames,
-						mappingFunction);
+						serviceClazz, interfaceNames, ignoredInterfaceNames);
 				}
 			}
 
 			_optionallyCollectInterface(
-				object.getClass(), interfaceNames, ignoredInterfaceNames,
-				mappingFunction);
+				object.getClass(), interfaceNames, ignoredInterfaceNames);
 
 			return interfaceNames;
 		}
 
-		private static <T> void _optionallyCollectInterface(
-			Class<?> clazz, Set<T> interfaceNames,
-			String[] ignoredInterfaceNames,
-			Function<Class<?>, T> mappingFunction) {
+		private static void _optionallyCollectInterface(
+			Class<?> clazz, Set<String> interfaceNames,
+			String[] ignoredInterfaceNames) {
 
 			String interfaceClassName = clazz.getName();
 
@@ -266,7 +246,7 @@ public @interface OSGiBeanProperties {
 				}
 			}
 
-			interfaceNames.add(mappingFunction.apply(clazz));
+			interfaceNames.add(interfaceClassName);
 		}
 
 	}

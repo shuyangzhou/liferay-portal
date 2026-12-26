@@ -71,6 +71,8 @@ public class AddObjectActionMVCRenderCommand implements MVCRenderCommand {
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/error.jsp";
 		}
 
 		return "/object_definitions/add_object_action.jsp";

@@ -142,20 +142,8 @@ public class EntityExtensionHandler {
 			boolean partialUpdate)
 		throws Exception {
 
-		Map<String, PropertyDefinition> propertyDefinitions = new HashMap<>();
-
-		for (ExtensionProvider extensionProvider : _extensionProviders) {
-			Map<String, PropertyDefinition>
-				extensionProviderPropertyDefinitions =
-					extensionProvider.getExtendedPropertyDefinitions(
-						companyId, _className);
-
-			if (extensionProviderPropertyDefinitions == null) {
-				continue;
-			}
-
-			propertyDefinitions.putAll(extensionProviderPropertyDefinitions);
-		}
+		Map<String, PropertyDefinition> propertyDefinitions =
+			getExtendedPropertyDefinitions(companyId, _className);
 
 		List<String> unknownPropertyNames = new ArrayList<>();
 

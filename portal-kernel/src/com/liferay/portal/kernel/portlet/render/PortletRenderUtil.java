@@ -328,7 +328,7 @@ public class PortletRenderUtil {
 								httpServletRequest,
 								contextPath + portletResource, themeDisplay);
 						}
-						else if (urlType == URLType.JAVASCRIPT) {
+						else {
 							portletResource = contextPath + portletResource;
 
 							String hashedFileURI =
@@ -338,10 +338,6 @@ public class PortletRenderUtil {
 							if (hashedFileURI != null) {
 								portletResource = hashedFileURI;
 							}
-						}
-						else {
-							throw new UnsupportedOperationException(
-								"Unsupported URL type " + urlType);
 						}
 					}
 
@@ -384,17 +380,9 @@ public class PortletRenderUtil {
 				WebKeys.PORTLET_RESOURCE_STATIC_URLS, visitedURLs);
 		}
 
-		List<String> urls;
-
-		if ((urlType == URLType.CSS) || (urlType == URLType.JAVASCRIPT)) {
-			urls = _getStaticURLs(
-				httpServletRequest, portletResourceAccessors, portlets, urlType,
-				visitedURLs);
-		}
-		else {
-			throw new UnsupportedOperationException(
-				"Unsupported URL type " + urlType);
-		}
+		List<String> urls = _getStaticURLs(
+			httpServletRequest, portletResourceAccessors, portlets, urlType,
+			visitedURLs);
 
 		for (int i = 0; i < urls.size(); i++) {
 			String url = urls.get(i);
@@ -537,9 +525,7 @@ public class PortletRenderUtil {
 			Collection<String> cssPaths, Collection<String> javaScriptPaths)
 		throws IOException {
 
-		if ((cssPaths == null) || (javaScriptPaths == null) ||
-			(cssPaths.isEmpty() && javaScriptPaths.isEmpty())) {
-
+		if (cssPaths.isEmpty() && javaScriptPaths.isEmpty()) {
 			return;
 		}
 

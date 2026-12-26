@@ -107,9 +107,11 @@ public class ObjectEntriesTableFDSView extends BaseTableFDSView {
 				}
 			}
 
-			String label = _getLabel(
-				objectViewColumn.getLabel(locale, false),
-				objectField.getLabel(locale, false));
+			String label = objectViewColumn.getLabel(locale, false);
+
+			if (objectField != null) {
+				label = _getLabel(label, objectField.getLabel(locale, false));
+			}
 
 			if ((objectField == null) || objectField.isMetadata()) {
 				_addMetadataObjectField(

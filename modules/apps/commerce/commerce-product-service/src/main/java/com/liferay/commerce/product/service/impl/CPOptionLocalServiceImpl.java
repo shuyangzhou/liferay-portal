@@ -202,14 +202,30 @@ public class CPOptionLocalServiceImpl extends CPOptionLocalServiceBaseImpl {
 
 	@Override
 	public CPOption fetchCPOption(long companyId, String key) {
-		return cpOptionPersistence.fetchByC_K(companyId, key);
+		CPOption cpOption = cpOptionPersistence.fetchByC_K(companyId, key);
+
+		if (cpOption != null) {
+			return cpOption;
+		}
+
+		return cpOptionPersistence.fetchByC_K(
+			companyId,
+			_friendlyURLNormalizer.normalizeWithPeriodsAndSlashes(key));
 	}
 
 	@Override
 	public CPOption getCPOption(long companyId, String key)
 		throws PortalException {
 
-		return cpOptionPersistence.findByC_K(companyId, key);
+		CPOption cpOption = cpOptionPersistence.fetchByC_K(companyId, key);
+
+		if (cpOption != null) {
+			return cpOption;
+		}
+
+		return cpOptionPersistence.findByC_K(
+			companyId,
+			_friendlyURLNormalizer.normalizeWithPeriodsAndSlashes(key));
 	}
 
 	@Override

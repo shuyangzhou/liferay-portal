@@ -47,7 +47,6 @@ import com.liferay.list.type.service.ListTypeEntryService;
 import com.liferay.object.action.engine.ObjectActionEngine;
 import com.liferay.object.action.util.ObjectActionThreadLocal;
 import com.liferay.object.comment.ObjectEntryComment;
-import com.liferay.object.configuration.ObjectConfiguration;
 import com.liferay.object.configuration.ObjectEntryScheduleConfiguration;
 import com.liferay.object.constants.ObjectActionTriggerConstants;
 import com.liferay.object.constants.ObjectDefinitionConstants;
@@ -176,7 +175,6 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.dao.jdbc.postgresql.PostgreSQLJDBCUtil;
 import com.liferay.portal.kernel.comment.Comment;
@@ -341,7 +339,6 @@ import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -349,7 +346,6 @@ import org.osgi.service.component.annotations.Reference;
  * @author Brian Wing Shun Chan
  */
 @Component(
-	configurationPid = "com.liferay.object.configuration.ObjectConfiguration",
 	property = "model.class.name=com.liferay.object.model.ObjectEntry",
 	service = AopService.class
 )
@@ -2071,11 +2067,22 @@ public class ObjectEntryLocalServiceImpl
 			Sort[] sorts)
 		throws PortalException {
 
-		return TransformUtil.transform(
-			getPrimaryKeys(
-				new Long[] {groupId}, companyId, userId, objectDefinitionId,
-				predicate, false, search, start, end, sorts),
-			this::getValues);
+		List<Long> primaryKeys = getPrimaryKeys(
+			new Long[] {groupId}, companyId, userId, objectDefinitionId,
+			predicate, false, search, start, end, sorts);
+
+		Map<Serializable, ObjectEntry> objectEntriesMap =
+			objectEntryPersistence.fetchByPrimaryKeys(
+				new HashSet<>(primaryKeys));
+
+		List<ObjectEntry> objectEntries = TransformUtil.transform(
+			primaryKeys, objectEntriesMap::get);
+
+		_loadValues(
+			_objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId),
+			objectEntries);
+
+		return TransformUtil.transform(objectEntries, ObjectEntry::getValues);
 	}
 
 	@Override
@@ -2884,11 +2891,7 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
-		modified(properties);
-
+	protected void activate(BundleContext bundleContext) {
 		_putObjectFilterParser(
 			new CurrentUserObjectFilterParser(),
 			ObjectFilterConstants.TYPE_CURRENT_USER);
@@ -2918,12 +2921,6 @@ public class ObjectEntryLocalServiceImpl
 
 		_objectEntryReviewNotificationContributors.close();
 		_serviceTrackerList.close();
-	}
-
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		_objectConfiguration = ConfigurableUtil.createConfigurable(
-			ObjectConfiguration.class, properties);
 	}
 
 	@Reference
@@ -4650,11 +4647,11 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
-		if (predicate == null) {
-			if (searchPredicate == null) {
-				return null;
-			}
+		if (searchPredicate == null) {
+			return predicate;
+		}
 
+		if (predicate == null) {
 			return searchPredicate.withParentheses();
 		}
 
@@ -4966,16 +4963,6 @@ public class ObjectEntryLocalServiceImpl
 				relatedDynamicObjectDefinitionTable,
 				relatedExtensionDynamicObjectDefinitionTable, joinStep,
 				primaryKeyColumn, tableNames);
-
-			if (StringUtil.equals(
-					objectFilter.getFilterType(),
-					ObjectFilterConstants.TYPE_CURRENT_USER)) {
-
-				objectFilter.setJSON(
-					JSONUtil.put(
-						"currentUserId", PrincipalThreadLocal.getUserId()
-					).toString());
-			}
 
 			ObjectFilterParser objectFilterParser = _objectFilterParsers.get(
 				objectFilter.getFilterType());
@@ -9537,14 +9524,15 @@ public class ObjectEntryLocalServiceImpl
 				serviceContext, status, values);
 		}
 		catch (ObjectEntryValuesException.Required objectEntryValuesException) {
-			if (!objectField.isLocalized()) {
+			if (objectField.isLocalized()) {
+				_handle(
+					new ObjectEntryValuesException.RequiredLanguageId(
+						defaultLanguageId, objectField.getName()),
+					validationErrors);
+			}
+			else {
 				_handle(objectEntryValuesException, validationErrors);
 			}
-
-			_handle(
-				new ObjectEntryValuesException.RequiredLanguageId(
-					defaultLanguageId, objectField.getName()),
-				validationErrors);
 		}
 	}
 
@@ -10356,8 +10344,6 @@ public class ObjectEntryLocalServiceImpl
 
 	@Reference
 	private Localization _localization;
-
-	private volatile ObjectConfiguration _objectConfiguration;
 
 	@Reference
 	private ObjectDefinitionPersistence _objectDefinitionPersistence;

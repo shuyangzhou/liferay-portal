@@ -8,7 +8,7 @@ package com.liferay.portal.cache.multiple.internal.cluster.link;
 import com.liferay.portal.cache.multiple.internal.PortalCacheClusterEvent;
 import com.liferay.portal.cache.multiple.internal.PortalCacheClusterEventCoalesceComparator;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -46,7 +46,8 @@ public class CoalescedPipePortalCacheClusterEventQueue
 
 	@Override
 	public Set<PortalCacheClusterEvent> takeSnapshot() {
-		Set<PortalCacheClusterEvent> portalCacheClusterEvents = new HashSet<>();
+		Set<PortalCacheClusterEvent> portalCacheClusterEvents =
+			new LinkedHashSet<>();
 
 		for (Object object : _coalescedPipe.takeSnapshot()) {
 			portalCacheClusterEvents.add((PortalCacheClusterEvent)object);

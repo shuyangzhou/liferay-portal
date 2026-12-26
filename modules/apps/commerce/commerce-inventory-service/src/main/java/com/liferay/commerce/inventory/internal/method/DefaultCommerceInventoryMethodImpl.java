@@ -205,21 +205,11 @@ public class DefaultCommerceInventoryMethodImpl
 	private String _getAvailabilityStatus(
 		BigDecimal minStockQuantity, BigDecimal stockQuantity) {
 
-		String availabilityStatus =
-			CommerceInventoryAvailabilityConstants.UNAVAILABLE;
-
-		boolean available = false;
-
 		if (BigDecimalUtil.gt(stockQuantity, minStockQuantity)) {
-			available = true;
+			return CommerceInventoryAvailabilityConstants.AVAILABLE;
 		}
 
-		if (available) {
-			availabilityStatus =
-				CommerceInventoryAvailabilityConstants.AVAILABLE;
-		}
-
-		return availabilityStatus;
+		return CommerceInventoryAvailabilityConstants.UNAVAILABLE;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

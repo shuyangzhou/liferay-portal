@@ -356,6 +356,6 @@ public class ConnectionWrapper implements Connection {
 		return (T)this;
 	}
 
-	private volatile Connection _connection;
+	private final Connection _connection;
 
 }

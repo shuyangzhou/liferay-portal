@@ -192,7 +192,6 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.ServerDetector;
-import com.liferay.portal.kernel.util.StringComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.util.Time;
@@ -261,7 +260,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
@@ -282,6 +280,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -387,13 +386,7 @@ public class PortalImpl implements Portal {
 				GroupConstants.SYSTEM_GROUPS, customSystemGroups);
 		}
 
-		_sortedSystemGroups = new String[_allSystemGroups.length];
-
-		System.arraycopy(
-			_allSystemGroups, 0, _sortedSystemGroups, 0,
-			_allSystemGroups.length);
-
-		Arrays.sort(_sortedSystemGroups, new StringComparator());
+		Collections.addAll(_systemGroupNames, _allSystemGroups);
 
 		// Regular roles
 
@@ -407,12 +400,7 @@ public class PortalImpl implements Portal {
 				RoleConstants.SYSTEM_ROLES, customSystemRoles);
 		}
 
-		_sortedSystemRoles = new String[_allSystemRoles.length];
-
-		System.arraycopy(
-			_allSystemRoles, 0, _sortedSystemRoles, 0, _allSystemRoles.length);
-
-		Arrays.sort(_sortedSystemRoles, new StringComparator());
+		Collections.addAll(_systemRoleNames, _allSystemRoles);
 
 		// Organization roles
 
@@ -429,14 +417,7 @@ public class PortalImpl implements Portal {
 				customSystemOrganizationRoles);
 		}
 
-		_sortedSystemOrganizationRoles =
-			new String[_allSystemOrganizationRoles.length];
-
-		System.arraycopy(
-			_allSystemOrganizationRoles, 0, _sortedSystemOrganizationRoles, 0,
-			_allSystemOrganizationRoles.length);
-
-		Arrays.sort(_sortedSystemOrganizationRoles, new StringComparator());
+		Collections.addAll(_systemRoleNames, _allSystemOrganizationRoles);
 
 		// Site roles
 
@@ -451,13 +432,7 @@ public class PortalImpl implements Portal {
 				RoleConstants.SYSTEM_SITE_ROLES, customSystemSiteRoles);
 		}
 
-		_sortedSystemSiteRoles = new String[_allSystemSiteRoles.length];
-
-		System.arraycopy(
-			_allSystemSiteRoles, 0, _sortedSystemSiteRoles, 0,
-			_allSystemSiteRoles.length);
-
-		Arrays.sort(_sortedSystemSiteRoles, new StringComparator());
+		Collections.addAll(_systemRoleNames, _allSystemSiteRoles);
 
 		// Reserved parameter names
 
@@ -3018,20 +2993,7 @@ public class PortalImpl implements Portal {
 
 		Group group = layoutSet.getGroup();
 
-		if (layoutSet.isPrivateLayout()) {
-			if (group.isUser()) {
-				sb.append(_PRIVATE_USER_SERVLET_MAPPING);
-			}
-			else {
-				sb.append(_PRIVATE_GROUP_SERVLET_MAPPING);
-			}
-		}
-		else if (PropsValues.
-					LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED) {
-
-			sb.append(_PUBLIC_GROUP_SERVLET_MAPPING);
-		}
-
+		sb.append(_getServletMapping(group, layoutSet.isPrivateLayout()));
 		sb.append(group.getFriendlyURL());
 
 		return sb.toString();
@@ -3083,26 +3045,11 @@ public class PortalImpl implements Portal {
 
 		Group group = GroupLocalServiceUtil.getGroup(layoutSet.getGroupId());
 
-		String servletMapping = StringPool.BLANK;
-
-		if (layoutSet.isPrivateLayout()) {
-			if (group.isUser()) {
-				servletMapping = _PRIVATE_USER_SERVLET_MAPPING;
-			}
-			else {
-				servletMapping = _PRIVATE_GROUP_SERVLET_MAPPING;
-			}
-		}
-		else if (PropsValues.
-					LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED) {
-
-			servletMapping = _PUBLIC_GROUP_SERVLET_MAPPING;
-		}
-
-		String friendlyURL = servletMapping;
+		String friendlyURL = _getServletMapping(
+			group, layoutSet.isPrivateLayout());
 
 		if (themeDisplay.isI18n()) {
-			friendlyURL = themeDisplay.getI18nPath() + servletMapping;
+			friendlyURL = themeDisplay.getI18nPath() + friendlyURL;
 		}
 
 		String layoutSetFriendlyURL =
@@ -5560,10 +5507,6 @@ public class PortalImpl implements Portal {
 			return UserLocalServiceUtil.getGuestUserId(companyId);
 		}
 
-		if (user.getCompanyId() == companyId) {
-			return user.getUserId();
-		}
-
 		return userId;
 	}
 
@@ -5881,16 +5824,7 @@ public class PortalImpl implements Portal {
 			return false;
 		}
 
-		groupName = groupName.trim();
-
-		int pos = Arrays.binarySearch(
-			_sortedSystemGroups, groupName, new StringComparator());
-
-		if (pos >= 0) {
-			return true;
-		}
-
-		return false;
+		return _systemGroupNames.contains(groupName.trim());
 	}
 
 	@Override
@@ -5899,30 +5833,7 @@ public class PortalImpl implements Portal {
 			return false;
 		}
 
-		roleName = roleName.trim();
-
-		int pos = Arrays.binarySearch(
-			_sortedSystemRoles, roleName, new StringComparator());
-
-		if (pos >= 0) {
-			return true;
-		}
-
-		pos = Arrays.binarySearch(
-			_sortedSystemSiteRoles, roleName, new StringComparator());
-
-		if (pos >= 0) {
-			return true;
-		}
-
-		pos = Arrays.binarySearch(
-			_sortedSystemOrganizationRoles, roleName, new StringComparator());
-
-		if (pos >= 0) {
-			return true;
-		}
-
-		return false;
+		return _systemRoleNames.contains(roleName.trim());
 	}
 
 	@Override
@@ -7237,21 +7148,9 @@ public class PortalImpl implements Portal {
 
 		Group group = layout.getGroup();
 
-		if (layout.isPrivateLayout()) {
-			if (group.isUser()) {
-				sb.append(_PRIVATE_USER_SERVLET_MAPPING);
-			}
-			else {
-				sb.append(_PRIVATE_GROUP_SERVLET_MAPPING);
-			}
-		}
-		else if (PropsValues.
-					LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED) {
-
-			sb.append(_PUBLIC_GROUP_SERVLET_MAPPING);
-		}
-
+		sb.append(_getServletMapping(group, layout.isPrivateLayout()));
 		sb.append(group.getFriendlyURL());
+
 		sb.append(themeDisplay.getLayoutFriendlyURL(layout));
 
 		sb.append(FRIENDLY_URL_SEPARATOR);
@@ -7938,15 +7837,8 @@ public class PortalImpl implements Portal {
 
 		boolean useGroupVirtualHostname = false;
 
-		String defaultVirtualHostname = _LOCALHOST;
-
-		Company company = themeDisplay.getCompany();
-
-		if ((company != null) &&
-			Validator.isNotNull(company.getVirtualHostname())) {
-
-			defaultVirtualHostname = company.getVirtualHostname();
-		}
+		String defaultVirtualHostname = _getDefaultVirtualHostname(
+			themeDisplay.getCompany());
 
 		if (canonicalURL ||
 			!StringUtil.equalsIgnoreCase(
@@ -8084,29 +7976,15 @@ public class PortalImpl implements Portal {
 			sb.append(PropsValues.WIDGET_SERVLET_MAPPING);
 		}
 
-		if (privateLayoutSet) {
-			if (group.isUser()) {
-				sb.append(_PRIVATE_USER_SERVLET_MAPPING);
-			}
-			else {
-				sb.append(_PRIVATE_GROUP_SERVLET_MAPPING);
-			}
+		if (privateLayoutSet ||
+			!StringUtil.equals(
+				group.getGroupKey(),
+				PropsValues.VIRTUAL_HOSTS_DEFAULT_SITE_NAME) ||
+			(!StringUtil.equalsIgnoreCase(
+				portalDomain, defaultVirtualHostname) &&
+			 !_containsHostname(virtualHostnames, portalDomain))) {
 
-			sb.append(group.getFriendlyURL());
-		}
-		else if (!StringUtil.equals(
-					group.getGroupKey(),
-					PropsValues.VIRTUAL_HOSTS_DEFAULT_SITE_NAME) ||
-				 (!StringUtil.equalsIgnoreCase(
-					 portalDomain, defaultVirtualHostname) &&
-				  !_containsHostname(virtualHostnames, portalDomain))) {
-
-			if (PropsValues.
-					LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED) {
-
-				sb.append(_PUBLIC_GROUP_SERVLET_MAPPING);
-			}
-
+			sb.append(_getServletMapping(group, privateLayoutSet));
 			sb.append(group.getFriendlyURL());
 		}
 
@@ -8407,6 +8285,22 @@ public class PortalImpl implements Portal {
 
 		return GetterUtil.getString(
 			portletPreferences.getValue("lfrScopeType", null));
+	}
+
+	private String _getServletMapping(Group group, boolean privateLayout) {
+		if (privateLayout) {
+			if (group.isUser()) {
+				return _PRIVATE_USER_SERVLET_MAPPING;
+			}
+
+			return _PRIVATE_GROUP_SERVLET_MAPPING;
+		}
+
+		if (PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED) {
+			return _PUBLIC_GROUP_SERVLET_MAPPING;
+		}
+
+		return StringPool.BLANK;
 	}
 
 	private Long _getSessionUserId(HttpServletRequest httpServletRequest) {
@@ -8847,10 +8741,10 @@ public class PortalImpl implements Portal {
 		<String, StatusLayoutUtilityPageEntryRequestContributor>
 			_serviceTrackerMap;
 	private final String _servletContextName;
-	private final String[] _sortedSystemGroups;
-	private final String[] _sortedSystemOrganizationRoles;
-	private final String[] _sortedSystemRoles;
-	private final String[] _sortedSystemSiteRoles;
+	private final Set<String> _systemGroupNames = new TreeSet<>(
+		String.CASE_INSENSITIVE_ORDER);
+	private final Set<String> _systemRoleNames = new TreeSet<>(
+		String.CASE_INSENSITIVE_ORDER);
 	private final boolean _validPortalDomainCheckDisabled;
 
 	private static class NullLocaleHolder {

@@ -72,6 +72,8 @@ public class EditObjectRelationshipMVCRenderCommand
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/error.jsp";
 		}
 
 		return "/object_definitions/edit_object_relationship.jsp";

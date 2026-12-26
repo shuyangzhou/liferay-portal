@@ -23,7 +23,10 @@ public class AttachmentEntityModel implements EntityModel {
 
 	public AttachmentEntityModel() {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
-			new BooleanEntityField("restricted", locale -> "restricted"),
+			new BooleanEntityField(
+				"restricted",
+				locale -> Field.getSortableFieldName("restricted_String"),
+				locale -> "restricted"),
 			new DateTimeEntityField(
 				"dateCreated",
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
@@ -37,9 +40,14 @@ public class AttachmentEntityModel implements EntityModel {
 				"commerceOrderId", locale -> "commerceOrderId",
 				String::valueOf),
 			new StringEntityField(
-				"externalReferenceCode", locale -> "externalReferenceCode"),
+				"externalReferenceCode",
+				locale -> Field.getSortableFieldName(
+					"externalReferenceCode_String"),
+				locale -> "externalReferenceCode"),
 			new StringEntityField("title", locale -> "title"),
-			new StringEntityField("type", locale -> "type"));
+			new StringEntityField(
+				"type", locale -> Field.getSortableFieldName("type_String"),
+				locale -> "type"));
 	}
 
 	@Override

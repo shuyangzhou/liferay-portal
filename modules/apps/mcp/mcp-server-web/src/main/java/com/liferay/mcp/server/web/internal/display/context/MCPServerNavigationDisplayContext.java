@@ -64,9 +64,7 @@ public class MCPServerNavigationDisplayContext {
 		).add(
 			navigationItem -> {
 				navigationItem.setActive(
-					mvcRenderCommandName.equals(
-						"/mcp_server/view_data_masks") ||
-					mvcRenderCommandName.equals("/mcp_server/edit_data_mask"));
+					mvcRenderCommandName.equals("/mcp_server/view_data_masks"));
 				navigationItem.setHref(
 					PortletURLBuilder.createRenderURL(
 						_liferayPortletResponse

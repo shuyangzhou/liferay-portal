@@ -77,9 +77,7 @@ public class BaseJSPSettingsConfigurationAction
 
 			String value = getParameter(portletRequest, languageKeyId);
 
-			if (!defaultValue.equals(value) &&
-				!StringUtil.equalsIgnoreBreakLine(defaultValue, value)) {
-
+			if (!StringUtil.equalsIgnoreBreakLine(defaultValue, value)) {
 				continue;
 			}
 

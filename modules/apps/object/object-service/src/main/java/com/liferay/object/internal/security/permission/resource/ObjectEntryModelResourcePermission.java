@@ -8,7 +8,6 @@ package com.liferay.object.internal.security.permission.resource;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalService;
-import com.liferay.account.service.AccountEntryOrganizationRelLocalService;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
@@ -46,7 +45,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
-import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -71,8 +69,6 @@ public class ObjectEntryModelResourcePermission
 
 	public ObjectEntryModelResourcePermission(
 		AccountEntryLocalService accountEntryLocalService,
-		AccountEntryOrganizationRelLocalService
-			accountEntryOrganizationRelLocalService,
 		DepotEntryGroupRelLocalService depotEntryGroupRelLocalService,
 		DepotEntryLocalService depotEntryLocalService,
 		GroupLocalService groupLocalService, String modelName,
@@ -83,12 +79,9 @@ public class ObjectEntryModelResourcePermission
 			objectEntryModelResourcePermissionLogicSupplier,
 		ObjectFieldLocalService objectFieldLocalService,
 		PortletResourcePermission portletResourcePermission,
-		ResourcePermissionLocalService resourcePermissionLocalService,
-		UserGroupRoleLocalService userGroupRoleLocalService) {
+		ResourcePermissionLocalService resourcePermissionLocalService) {
 
 		_accountEntryLocalService = accountEntryLocalService;
-		_accountEntryOrganizationRelLocalService =
-			accountEntryOrganizationRelLocalService;
 		_depotEntryGroupRelLocalService = depotEntryGroupRelLocalService;
 		_depotEntryLocalService = depotEntryLocalService;
 		_groupLocalService = groupLocalService;
@@ -101,7 +94,6 @@ public class ObjectEntryModelResourcePermission
 		_objectFieldLocalService = objectFieldLocalService;
 		_portletResourcePermission = portletResourcePermission;
 		_resourcePermissionLocalService = resourcePermissionLocalService;
-		_userGroupRoleLocalService = userGroupRoleLocalService;
 	}
 
 	@Override
@@ -559,8 +551,6 @@ public class ObjectEntryModelResourcePermission
 		ObjectEntryModelResourcePermission.class);
 
 	private final AccountEntryLocalService _accountEntryLocalService;
-	private final AccountEntryOrganizationRelLocalService
-		_accountEntryOrganizationRelLocalService;
 	private final DepotEntryGroupRelLocalService
 		_depotEntryGroupRelLocalService;
 	private final DepotEntryLocalService _depotEntryLocalService;
@@ -575,7 +565,6 @@ public class ObjectEntryModelResourcePermission
 	private final PortletResourcePermission _portletResourcePermission;
 	private final ResourcePermissionLocalService
 		_resourcePermissionLocalService;
-	private final UserGroupRoleLocalService _userGroupRoleLocalService;
 
 	private static class CacheKey {
 

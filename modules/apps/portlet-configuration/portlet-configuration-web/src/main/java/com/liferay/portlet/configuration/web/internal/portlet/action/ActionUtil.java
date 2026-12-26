@@ -45,7 +45,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -100,8 +99,6 @@ public class ActionUtil {
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		Set<String> identifiers = new HashSet<>();
-
 		Set<PublicRenderParameter> publicRenderParameters = new TreeSet<>(
 			new PublicRenderParameterIdentifierComparator());
 
@@ -109,15 +106,7 @@ public class ActionUtil {
 			themeDisplay.getLayoutTypePortlet();
 
 		for (Portlet portlet : layoutTypePortlet.getAllPortlets()) {
-			for (PublicRenderParameter publicRenderParameter :
-					portlet.getPublicRenderParameters()) {
-
-				if (!identifiers.add(publicRenderParameter.getIdentifier())) {
-					continue;
-				}
-
-				publicRenderParameters.add(publicRenderParameter);
-			}
+			publicRenderParameters.addAll(portlet.getPublicRenderParameters());
 		}
 
 		portletRequest.setAttribute(

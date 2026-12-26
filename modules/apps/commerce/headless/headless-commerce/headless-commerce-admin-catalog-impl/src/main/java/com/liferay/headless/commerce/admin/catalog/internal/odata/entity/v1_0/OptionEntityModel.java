@@ -34,8 +34,12 @@ public class OptionEntityModel implements EntityModel {
 				locale -> Field.getSortableFieldName("externalReferenceCode"),
 				locale -> "externalReferenceCode"),
 			new StringEntityField(
-				"fieldType", locale -> CPField.COMMERCE_OPTION_TYPE_KEY),
-			new StringEntityField("key", locale -> "key"),
+				"fieldType",
+				locale -> Field.getSortableFieldName(
+					CPField.COMMERCE_OPTION_TYPE_KEY),
+				locale -> CPField.COMMERCE_OPTION_TYPE_KEY),
+			new StringEntityField(
+				"key", locale -> Field.getSortableFieldName(CPField.KEY)),
 			new StringEntityField(
 				"name", locale -> Field.getSortableFieldName(Field.NAME)));
 	}

@@ -165,10 +165,6 @@ public class S3Store implements Store {
 		InputStream inputStream) {
 
 		try {
-			if (hasFile(companyId, repositoryId, fileName, versionLabel)) {
-				deleteFile(companyId, repositoryId, fileName, versionLabel);
-			}
-
 			File file = FileUtil.createTempFile(inputStream);
 
 			String key = S3KeyTransformerUtil.getFileVersionKey(

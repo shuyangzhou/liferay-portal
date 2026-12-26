@@ -38,7 +38,7 @@ public class LayoutPageTemplateCollectionsTreeNodeDisplayContext {
 			JSONUtil.put(
 				"children",
 				_getLayoutPageTemplateCollectionJSONArray(
-					_themeDisplay.getScopeGroupId(), 0)
+					false, _themeDisplay.getScopeGroupId(), 0)
 			).put(
 				"id", 0
 			).put(
@@ -47,7 +47,7 @@ public class LayoutPageTemplateCollectionsTreeNodeDisplayContext {
 	}
 
 	private JSONArray _getLayoutPageTemplateCollectionJSONArray(
-		long groupId, long layoutPageTemplateCollectionId) {
+		boolean disabled, long groupId, long layoutPageTemplateCollectionId) {
 
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
@@ -60,13 +60,21 @@ public class LayoutPageTemplateCollectionsTreeNodeDisplayContext {
 		for (LayoutPageTemplateCollection layoutPageTemplateCollection :
 				layoutPageTemplateCollections) {
 
+			boolean curDisabled =
+				disabled ||
+				ArrayUtil.contains(
+					_layoutPageTemplateCollectionTreeNodeItemSelectorCriterion.
+						getLayoutPageTemplateCollectionIds(),
+					layoutPageTemplateCollection.
+						getLayoutPageTemplateCollectionId());
+
 			jsonArray.put(
 				JSONUtil.put(
 					"children",
 					() -> {
 						JSONArray childrenJSONArray =
 							_getLayoutPageTemplateCollectionJSONArray(
-								groupId,
+								curDisabled, groupId,
 								layoutPageTemplateCollection.
 									getLayoutPageTemplateCollectionId());
 
@@ -77,12 +85,7 @@ public class LayoutPageTemplateCollectionsTreeNodeDisplayContext {
 						return null;
 					}
 				).put(
-					"disabled",
-					() -> ArrayUtil.contains(
-						_layoutPageTemplateCollectionTreeNodeItemSelectorCriterion.
-							getLayoutPageTemplateCollectionIds(),
-						layoutPageTemplateCollection.
-							getLayoutPageTemplateCollectionId())
+					"disabled", curDisabled
 				).put(
 					"id",
 					layoutPageTemplateCollection.

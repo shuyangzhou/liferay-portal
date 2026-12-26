@@ -352,7 +352,13 @@ public class DefaultFriendlyURLMapper extends BaseFriendlyURLMapper {
 		Map<String, String> publicRenderParameters =
 			FriendlyURLMapperThreadLocal.getPRPIdentifiers();
 
-		return routeParameterKeys.containsAll(publicRenderParameters.keySet());
+		Set<String> publicRenderParameterKeys = publicRenderParameters.keySet();
+
+		if (publicRenderParameterKeys.containsAll(routeParameterKeys)) {
+			return true;
+		}
+
+		return routeParameterKeys.containsAll(publicRenderParameterKeys);
 	}
 
 	/**

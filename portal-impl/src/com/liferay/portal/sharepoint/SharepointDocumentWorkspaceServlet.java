@@ -28,9 +28,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
-import com.liferay.portal.sharepoint.dws.MemberResponseElement;
-import com.liferay.portal.sharepoint.dws.ResponseElement;
-import com.liferay.portal.sharepoint.dws.RoleResponseElement;
 
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -177,9 +174,11 @@ public class SharepointDocumentWorkspaceServlet extends HttpServlet {
 			PortalUtil.getCompanyId(httpServletRequest));
 
 		for (Role role : roles) {
-			ResponseElement responseElement = new RoleResponseElement(role);
+			Element roleEl = rolesEl.addElement("Role");
 
-			responseElement.addElement(rolesEl);
+			roleEl.addAttribute("Name", role.getName());
+			roleEl.addAttribute("Description", role.getDescription());
+			roleEl.addAttribute("Type", role.getTypeLabel());
 		}
 
 		if (!minimal) {
@@ -288,10 +287,7 @@ public class SharepointDocumentWorkspaceServlet extends HttpServlet {
 
 		User user = (User)httpSession.getAttribute(WebKeys.USER);
 
-		ResponseElement responseElement = new MemberResponseElement(
-			user, false);
-
-		responseElement.addElement(resultsEl);
+		_addUserElement("User", resultsEl, user);
 
 		Element membersEl = resultsEl.addElement("Members");
 
@@ -305,9 +301,7 @@ public class SharepointDocumentWorkspaceServlet extends HttpServlet {
 		}
 
 		for (User member : users) {
-			responseElement = new MemberResponseElement(member, true);
-
-			responseElement.addElement(membersEl);
+			_addUserElement("Member", membersEl, member);
 		}
 
 		if (minimal) {
@@ -317,9 +311,7 @@ public class SharepointDocumentWorkspaceServlet extends HttpServlet {
 		Element assigneesEl = resultsEl.addElement("Assignees");
 
 		for (User member : users) {
-			responseElement = new MemberResponseElement(member, true);
-
-			responseElement.addElement(assigneesEl);
+			_addUserElement("Member", assigneesEl, member);
 		}
 
 		Element listEl = resultsEl.addElement("List");
@@ -344,6 +336,34 @@ public class SharepointDocumentWorkspaceServlet extends HttpServlet {
 		storage.addDocumentElements(sharepointRequest, listEl);
 
 		return doc.asXML();
+	}
+
+	private void _addUserElement(String name, Element parentEl, User user) {
+		Element userEl = parentEl.addElement(name);
+
+		Element idEl = userEl.addElement("ID");
+
+		idEl.setText(user.getScreenName());
+
+		Element nameEl = userEl.addElement("Name");
+
+		nameEl.setText(user.getFullName());
+
+		Element loginNameEl = userEl.addElement("LoginName");
+
+		loginNameEl.setText(user.getScreenName());
+
+		Element emailEl = userEl.addElement("Email");
+
+		emailEl.setText(user.getEmailAddress());
+
+		Element isDomainGroupEl = userEl.addElement("IsDomainGroup");
+
+		isDomainGroupEl.setText(Boolean.FALSE.toString());
+
+		Element isSiteAdminEl = userEl.addElement("IsSiteAdmin");
+
+		isSiteAdminEl.setText(Boolean.FALSE.toString());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

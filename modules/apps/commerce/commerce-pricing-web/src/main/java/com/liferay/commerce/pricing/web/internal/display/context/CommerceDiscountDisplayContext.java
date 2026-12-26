@@ -23,6 +23,7 @@ import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.web.internal.constants.CommerceDiscountScreenNavigationConstants;
+import com.liferay.commerce.pricing.web.internal.util.CommercePricingUtil;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
@@ -141,28 +142,32 @@ public class CommerceDiscountDisplayContext extends BasePricingDisplayContext {
 				commerceDiscount.getLevel(),
 				CommerceDiscountConstants.LEVEL_L1)) {
 
-			return _getCommerceDiscountAmount(commerceDiscount.getLevel1());
+			return _getCommerceDiscountLevel(
+				commerceDiscount, commerceDiscount.getLevel1());
 		}
 
 		if (Objects.equals(
 				commerceDiscount.getLevel(),
 				CommerceDiscountConstants.LEVEL_L2)) {
 
-			return _getCommerceDiscountAmount(commerceDiscount.getLevel2());
+			return _getCommerceDiscountLevel(
+				commerceDiscount, commerceDiscount.getLevel2());
 		}
 
 		if (Objects.equals(
 				commerceDiscount.getLevel(),
 				CommerceDiscountConstants.LEVEL_L3)) {
 
-			return _getCommerceDiscountAmount(commerceDiscount.getLevel3());
+			return _getCommerceDiscountLevel(
+				commerceDiscount, commerceDiscount.getLevel3());
 		}
 
 		if (Objects.equals(
 				commerceDiscount.getLevel(),
 				CommerceDiscountConstants.LEVEL_L4)) {
 
-			return _getCommerceDiscountAmount(commerceDiscount.getLevel4());
+			return _getCommerceDiscountLevel(
+				commerceDiscount, commerceDiscount.getLevel4());
 		}
 
 		return _getCommerceDiscountAmount(BigDecimal.ZERO);
@@ -659,6 +664,24 @@ public class CommerceDiscountDisplayContext extends BasePricingDisplayContext {
 		return _commercePriceFormatter.format(
 			round(commerceDiscountAmount),
 			commercePricingRequestHelper.getLocale());
+	}
+
+	private String _getCommerceDiscountLevel(
+			CommerceDiscount commerceDiscount, BigDecimal commerceDiscountLevel)
+		throws PortalException {
+
+		boolean usePercentage = ParamUtil.getBoolean(
+			httpServletRequest, "usePercentage",
+			commerceDiscount.isUsePercentage());
+
+		if ((commerceDiscountLevel == null) || !usePercentage) {
+			return _getCommerceDiscountAmount(commerceDiscountLevel);
+		}
+
+		return CommercePricingUtil.formatPercentage(
+			_commerceCurrencyLocalService.fetchPrimaryCommerceCurrency(
+				commercePricingRequestHelper.getCompanyId()),
+			commercePricingRequestHelper.getLocale(), commerceDiscountLevel);
 	}
 
 	private String _getManageDiscountPermissionsURL() throws PortalException {

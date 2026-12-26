@@ -15,6 +15,7 @@ import com.liferay.commerce.price.list.portlet.action.CommercePriceListActionHel
 import com.liferay.commerce.price.list.service.CommercePriceEntryService;
 import com.liferay.commerce.price.list.service.CommercePriceListService;
 import com.liferay.commerce.pricing.web.internal.constants.CommercePricingFDSNames;
+import com.liferay.commerce.pricing.web.internal.util.CommercePricingUtil;
 import com.liferay.commerce.product.display.context.BaseCPDefinitionsDisplayContext;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
@@ -168,8 +169,8 @@ public class CPInstanceCommercePriceEntryDisplayContext
 			return StringPool.BLANK;
 		}
 
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(), discount);
+		return CommercePricingUtil.formatPercentage(
+			commerceCurrency, cpRequestHelper.getLocale(), discount);
 	}
 
 	public String getFormattedPrice(CommerceCurrency commerceCurrency)

@@ -5,6 +5,8 @@
 
 package com.liferay.headless.commerce.admin.catalog.internal.util.v1_0;
 
+import com.liferay.commerce.product.exception.DuplicateCPDefinitionOptionValueRelExternalReferenceCodeException;
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPInstance;
@@ -12,6 +14,7 @@ import com.liferay.commerce.product.service.CPDefinitionOptionValueRelService;
 import com.liferay.commerce.product.service.CPInstanceService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductOptionValue;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -34,26 +37,43 @@ public class ProductOptionValueUtil {
 					cpDefinitionOptionValueRelService,
 				CPInstanceService cpInstanceService,
 				ProductOptionValue productOptionValue,
-				long cpDefinitionOptionRelId, ServiceContext serviceContext)
+				CPDefinitionOptionRel cpDefinitionOptionRel,
+				ServiceContext serviceContext)
 		throws PortalException {
 
-		CPDefinitionOptionValueRel cpDefinitionOptionValueRel = null;
+		CPDefinitionOptionValueRel ercCPDefinitionOptionValueRel = null;
 
 		String externalReferenceCode =
 			productOptionValue.getExternalReferenceCode();
 
 		if (Validator.isNotNull(externalReferenceCode)) {
-			cpDefinitionOptionValueRel =
+			ercCPDefinitionOptionValueRel =
 				cpDefinitionOptionValueRelService.
 					fetchCPDefinitionOptionValueRelByExternalReferenceCode(
 						externalReferenceCode, serviceContext.getCompanyId());
 		}
 
+		CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
+			ercCPDefinitionOptionValueRel;
+
 		if (cpDefinitionOptionValueRel == null) {
 			cpDefinitionOptionValueRel =
 				cpDefinitionOptionValueRelService.
 					fetchCPDefinitionOptionValueRel(
-						cpDefinitionOptionRelId, productOptionValue.getKey());
+						cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
+						productOptionValue.getKey());
+		}
+		else if (!_hasSameCProductIdAndCPOptionId(
+					cpDefinitionOptionRel,
+					cpDefinitionOptionValueRel.getCPDefinitionOptionRel())) {
+
+			throw new DuplicateCPDefinitionOptionValueRelExternalReferenceCodeException(
+				StringBundler.concat(
+					"Product option value ",
+					cpDefinitionOptionValueRel.
+						getCPDefinitionOptionValueRelId(),
+					" with external reference code ", externalReferenceCode,
+					" belongs to another product option"));
 		}
 
 		long cpInstanceId = 0;
@@ -86,8 +106,8 @@ public class ProductOptionValueUtil {
 		if (cpDefinitionOptionValueRel == null) {
 			cpDefinitionOptionValueRel =
 				cpDefinitionOptionValueRelService.addCPDefinitionOptionValueRel(
-					null, cpDefinitionOptionRelId, cpInstanceId,
-					productOptionValue.getKey(),
+					null, cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
+					cpInstanceId, productOptionValue.getKey(),
 					LanguageUtils.getLocalizedMap(nameMap),
 					GetterUtil.get(productOptionValue.getPreselected(), false),
 					BigDecimalUtil.get(
@@ -127,7 +147,9 @@ public class ProductOptionValueUtil {
 						serviceContext);
 		}
 
-		if (Validator.isNotNull(externalReferenceCode)) {
+		if ((ercCPDefinitionOptionValueRel == null) &&
+			Validator.isNotNull(externalReferenceCode)) {
+
 			cpDefinitionOptionValueRel =
 				cpDefinitionOptionValueRelService.updateExternalReferenceCode(
 					cpDefinitionOptionValueRel.
@@ -155,6 +177,24 @@ public class ProductOptionValueUtil {
 		}
 
 		return cpDefinitionOptionValueRel.getQuantity();
+	}
+
+	private static boolean _hasSameCProductIdAndCPOptionId(
+			CPDefinitionOptionRel cpDefinitionOptionRel1,
+			CPDefinitionOptionRel cpDefinitionOptionRel2)
+		throws PortalException {
+
+		CPDefinition cpDefinition1 = cpDefinitionOptionRel1.getCPDefinition();
+		CPDefinition cpDefinition2 = cpDefinitionOptionRel2.getCPDefinition();
+
+		if ((cpDefinition1.getCProductId() == cpDefinition2.getCProductId()) &&
+			(cpDefinitionOptionRel1.getCPOptionId() ==
+				cpDefinitionOptionRel2.getCPOptionId())) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 }

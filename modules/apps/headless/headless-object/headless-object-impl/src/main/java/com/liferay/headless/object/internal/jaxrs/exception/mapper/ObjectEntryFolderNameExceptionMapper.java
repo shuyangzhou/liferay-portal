@@ -43,12 +43,6 @@ public class ObjectEntryFolderNameExceptionMapper
 				objectEntryFolderNameException.getMessage());
 		}
 
-		if (objectEntryFolderNameException instanceof
-				ObjectEntryFolderNameException.MustNotBeNull) {
-
-			return new Problem(objectEntryFolderNameException);
-		}
-
 		return new Problem(objectEntryFolderNameException);
 	}
 

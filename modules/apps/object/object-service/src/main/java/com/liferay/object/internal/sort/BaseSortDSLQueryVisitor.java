@@ -9,7 +9,6 @@ import com.liferay.object.model.ObjectEntryTable;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionLocalizationTable;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTable;
 import com.liferay.object.service.ObjectFieldLocalService;
-import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.expression.Expression;
@@ -37,11 +36,9 @@ import java.util.Stack;
 public abstract class BaseSortDSLQueryVisitor {
 
 	public BaseSortDSLQueryVisitor(
-		ObjectFieldLocalService objectFieldLocalService,
-		ObjectRelationshipLocalService objectRelationshipLocalService) {
+		ObjectFieldLocalService objectFieldLocalService) {
 
 		this.objectFieldLocalService = objectFieldLocalService;
-		this.objectRelationshipLocalService = objectRelationshipLocalService;
 	}
 
 	public abstract DSLQuery visit(DSLQuery dslQuery, Sort sort)
@@ -202,6 +199,5 @@ public abstract class BaseSortDSLQueryVisitor {
 	}
 
 	protected ObjectFieldLocalService objectFieldLocalService;
-	protected ObjectRelationshipLocalService objectRelationshipLocalService;
 
 }

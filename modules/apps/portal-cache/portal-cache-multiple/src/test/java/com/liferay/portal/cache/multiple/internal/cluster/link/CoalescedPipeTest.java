@@ -130,7 +130,11 @@ public class CoalescedPipeTest {
 
 				@Override
 				public int compare(String o1, String o2) {
-					return o1.length() - o2.length();
+					if (o1.length() == o2.length()) {
+						return 0;
+					}
+
+					return -1;
 				}
 
 			});
@@ -170,6 +174,7 @@ public class CoalescedPipeTest {
 		Assert.assertEquals(2, coalescedPipe.coalescedCount());
 
 		_testPutWithDifferentCompanyIds();
+		_testPutWithDifferentEventTypes();
 		_testPutWithTimeToLive();
 	}
 
@@ -226,6 +231,14 @@ public class CoalescedPipeTest {
 		return portalCacheClusterEvent;
 	}
 
+	private PortalCacheClusterEvent _createPortalCacheClusterEvent(
+		PortalCacheClusterEventType portalCacheClusterEventType) {
+
+		return new PortalCacheClusterEvent(
+			_PORTAL_CACHE_MANAGER_NAME, _PORTAL_CACHE_NAME, _KEY,
+			portalCacheClusterEventType);
+	}
+
 	private void _testPutWithDifferentCompanyIds() throws InterruptedException {
 		CoalescedPipe<PortalCacheClusterEvent> coalescedPipe =
 			new CoalescedPipe<>(
@@ -241,6 +254,44 @@ public class CoalescedPipeTest {
 
 		Assert.assertEquals(2, coalescedPipe.pendingCount());
 		Assert.assertEquals(1, coalescedPipe.coalescedCount());
+	}
+
+	private void _testPutWithDifferentEventTypes() throws InterruptedException {
+		CoalescedPipe<PortalCacheClusterEvent> coalescedPipe =
+			new CoalescedPipe<>(
+				new PortalCacheClusterEventCoalesceComparator());
+
+		PortalCacheClusterEventType[] portalCacheClusterEventTypes = {
+			PortalCacheClusterEventType.REMOVE, PortalCacheClusterEventType.PUT,
+			PortalCacheClusterEventType.REMOVE,
+			PortalCacheClusterEventType.REMOVE_ALL,
+			PortalCacheClusterEventType.PUT,
+			PortalCacheClusterEventType.REMOVE_ALL
+		};
+
+		for (PortalCacheClusterEventType portalCacheClusterEventType :
+				portalCacheClusterEventTypes) {
+
+			coalescedPipe.put(
+				_createPortalCacheClusterEvent(portalCacheClusterEventType));
+			coalescedPipe.put(
+				_createPortalCacheClusterEvent(portalCacheClusterEventType));
+		}
+
+		Assert.assertEquals(6, coalescedPipe.coalescedCount());
+
+		for (PortalCacheClusterEventType portalCacheClusterEventType :
+				portalCacheClusterEventTypes) {
+
+			PortalCacheClusterEvent portalCacheClusterEvent =
+				coalescedPipe.take();
+
+			Assert.assertEquals(
+				portalCacheClusterEventType,
+				portalCacheClusterEvent.getEventType());
+		}
+
+		Assert.assertEquals(0, coalescedPipe.pendingCount());
 	}
 
 	private void _testPutWithTimeToLive() throws InterruptedException {

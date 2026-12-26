@@ -12,24 +12,19 @@ import com.liferay.info.item.field.reader.InfoItemFieldReaderFieldSetProvider;
 import com.liferay.info.item.provider.InfoItemFormProvider;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.layout.page.template.info.item.provider.DisplayPageInfoItemFieldSetProvider;
-import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.object.info.field.converter.ObjectFieldInfoFieldConverter;
 import com.liferay.object.info.item.ObjectEntryInfoItemFields;
 import com.liferay.object.info.item.provider.util.ObjectEntryInfoItemFormProviderUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
-import com.liferay.object.rest.context.path.RESTContextPathResolverRegistry;
-import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
-import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.template.info.item.provider.TemplateInfoItemFieldSetProvider;
 
 /**
@@ -44,16 +39,11 @@ public class ObjectEntryInfoItemFormProvider
 		DisplayPageInfoItemFieldSetProvider displayPageInfoItemFieldSetProvider,
 		GroupLocalService groupLocalService, ObjectDefinition objectDefinition,
 		InfoItemFieldReaderFieldSetProvider infoItemFieldReaderFieldSetProvider,
-		ListTypeEntryLocalService listTypeEntryLocalService,
 		ObjectActionLocalService objectActionLocalService,
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectFieldInfoFieldConverter objectFieldInfoFieldConverter,
-		ObjectFieldSettingLocalService objectFieldSettingLocalService,
 		ObjectRelationshipLocalService objectRelationshipLocalService,
-		ObjectScopeProviderRegistry objectScopeProviderRegistry,
-		RESTContextPathResolverRegistry restContextPathResolverRegistry,
-		TemplateInfoItemFieldSetProvider templateInfoItemFieldSetProvider,
-		UserLocalService userLocalService) {
+		TemplateInfoItemFieldSetProvider templateInfoItemFieldSetProvider) {
 
 		_assetEntryInfoItemFieldSetProvider =
 			assetEntryInfoItemFieldSetProvider;
@@ -63,16 +53,11 @@ public class ObjectEntryInfoItemFormProvider
 		_objectDefinition = objectDefinition;
 		_infoItemFieldReaderFieldSetProvider =
 			infoItemFieldReaderFieldSetProvider;
-		_listTypeEntryLocalService = listTypeEntryLocalService;
 		_objectActionLocalService = objectActionLocalService;
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectFieldInfoFieldConverter = objectFieldInfoFieldConverter;
-		_objectFieldSettingLocalService = objectFieldSettingLocalService;
 		_objectRelationshipLocalService = objectRelationshipLocalService;
-		_objectScopeProviderRegistry = objectScopeProviderRegistry;
-		_restContextPathResolverRegistry = restContextPathResolverRegistry;
 		_templateInfoItemFieldSetProvider = templateInfoItemFieldSetProvider;
-		_userLocalService = userLocalService;
 	}
 
 	@Override
@@ -182,20 +167,13 @@ public class ObjectEntryInfoItemFormProvider
 	private final GroupLocalService _groupLocalService;
 	private final InfoItemFieldReaderFieldSetProvider
 		_infoItemFieldReaderFieldSetProvider;
-	private final ListTypeEntryLocalService _listTypeEntryLocalService;
 	private final ObjectActionLocalService _objectActionLocalService;
 	private final ObjectDefinition _objectDefinition;
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectFieldInfoFieldConverter _objectFieldInfoFieldConverter;
-	private final ObjectFieldSettingLocalService
-		_objectFieldSettingLocalService;
 	private final ObjectRelationshipLocalService
 		_objectRelationshipLocalService;
-	private final ObjectScopeProviderRegistry _objectScopeProviderRegistry;
-	private final RESTContextPathResolverRegistry
-		_restContextPathResolverRegistry;
 	private final TemplateInfoItemFieldSetProvider
 		_templateInfoItemFieldSetProvider;
-	private final UserLocalService _userLocalService;
 
 }

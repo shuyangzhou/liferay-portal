@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.framework.BundleContext;
@@ -61,10 +60,6 @@ public class ObjectActionExecutorRegistryImpl
 
 		Collection<ObjectActionExecutor> objectActionExecutors =
 			_serviceTrackerMap.values();
-
-		if (objectActionExecutors == null) {
-			return Collections.<ObjectActionExecutor>emptyList();
-		}
 
 		if (_log.isDebugEnabled()) {
 			_log.debug("Object action executors " + objectActionExecutors);

@@ -53,19 +53,6 @@ import org.apache.commons.lang.time.StopWatch;
 public class SetupWizardSampleDataUtil {
 
 	public static void addSampleData(long companyId) throws Exception {
-		addSampleData(
-			companyId, PropsValues.COMPANY_DEFAULT_NAME,
-			PropsValues.DEFAULT_ADMIN_FIRST_NAME,
-			PropsValues.DEFAULT_ADMIN_LAST_NAME,
-			PropsValues.ADMIN_EMAIL_FROM_ADDRESS, false);
-	}
-
-	public static void addSampleData(
-			long companyId, String companyName, String adminUserFirstName,
-			String adminUserLastName, String adminUserEmailAddress,
-			boolean resetPassword)
-		throws Exception {
-
 		StopWatch stopWatch = new StopWatch();
 
 		stopWatch.start();
@@ -79,15 +66,16 @@ public class SetupWizardSampleDataUtil {
 		User guestUser = company.getGuestUser();
 
 		company = updateCompany(
-			company, companyName,
+			company, PropsValues.COMPANY_DEFAULT_NAME,
 			LocaleUtil.toLanguageId(LocaleUtil.getDefault()),
 			guestUser.getTimeZoneId());
 
 		User adminUser = updateAdminUser(
 			company, LocaleUtil.getDefault(),
 			LocaleUtil.toLanguageId(LocaleUtil.getDefault()),
-			adminUserEmailAddress, adminUserFirstName, adminUserLastName,
-			resetPassword);
+			PropsValues.ADMIN_EMAIL_FROM_ADDRESS,
+			PropsValues.DEFAULT_ADMIN_FIRST_NAME,
+			PropsValues.DEFAULT_ADMIN_LAST_NAME, false);
 
 		Organization organization =
 			OrganizationLocalServiceUtil.addOrganization(
@@ -121,7 +109,8 @@ public class SetupWizardSampleDataUtil {
 		OrganizationLocalServiceUtil.addUserOrganization(
 			adminUser.getUserId(), organization);
 
-		addOrganizations(companyName, guestUser, organization);
+		addOrganizations(
+			PropsValues.COMPANY_DEFAULT_NAME, guestUser, organization);
 
 		if (_log.isInfoEnabled()) {
 			_log.info("Finished adding data in " + stopWatch.getTime() + " ms");

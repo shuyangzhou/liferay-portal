@@ -214,14 +214,17 @@ public class DefaultActionableDynamicQuery implements ActionableDynamicQuery {
 	}
 
 	protected void doPerformActions(List<Object> objects) throws Exception {
-		PortalExecutorManager portalExecutorManager =
-			_portalExecutorManagerSnapshot.get();
+		ExecutorService executorService = null;
 
-		ExecutorService executorService =
-			portalExecutorManager.getPortalExecutor(
+		if (_parallel) {
+			PortalExecutorManager portalExecutorManager =
+				_portalExecutorManagerSnapshot.get();
+
+			executorService = portalExecutorManager.getPortalExecutor(
 				DefaultActionableDynamicQuery.class.getName());
+		}
 
-		if (_parallel && (executorService != null)) {
+		if (executorService != null) {
 			List<Future<Void>> futures = new ArrayList<>(objects.size());
 
 			for (Object object : objects) {

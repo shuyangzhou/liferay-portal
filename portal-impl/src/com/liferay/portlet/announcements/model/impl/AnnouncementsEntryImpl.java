@@ -8,7 +8,6 @@ package com.liferay.portlet.announcements.model.impl;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
-import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
 
 /**
@@ -27,9 +26,7 @@ public class AnnouncementsEntryImpl extends AnnouncementsEntryBaseImpl {
 			String className = getClassName();
 
 			if (className.equals(Group.class.getName())) {
-				Group group = GroupLocalServiceUtil.getGroup(classPK);
-
-				groupId = group.getGroupId();
+				groupId = classPK;
 			}
 			else if (className.equals(Organization.class.getName())) {
 				Organization organization =

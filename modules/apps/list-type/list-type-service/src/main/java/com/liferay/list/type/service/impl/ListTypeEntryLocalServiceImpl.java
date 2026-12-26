@@ -353,8 +353,6 @@ public class ListTypeEntryLocalServiceImpl
 	private void _validateKey(long listTypeDefinitionId, String key)
 		throws PortalException {
 
-		_listTypeDefinitionPersistence.findByPrimaryKey(listTypeDefinitionId);
-
 		if (Validator.isNull(key)) {
 			throw new ListTypeEntryKeyException("Key is null");
 		}

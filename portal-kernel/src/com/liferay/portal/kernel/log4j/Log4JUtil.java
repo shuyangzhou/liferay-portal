@@ -80,9 +80,7 @@ public class Log4JUtil {
 		}
 
 		for (Map.Entry<String, String> entry : priorities.entrySet()) {
-			Logger jdkLogger = Logger.getLogger(entry.getKey());
-
-			jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(entry.getValue()));
+			_setJDKLoggerLevel(entry.getKey(), entry.getValue());
 		}
 	}
 
@@ -105,9 +103,7 @@ public class Log4JUtil {
 	public static void setLevel(String name, String priority, boolean custom) {
 		Log4jConfigUtil.setLevel(name, priority);
 
-		Logger jdkLogger = Logger.getLogger(name);
-
-		jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(priority));
+		_setJDKLoggerLevel(name, priority);
 
 		if (custom) {
 			_customLogSettings.put(name, priority);
@@ -137,9 +133,19 @@ public class Log4JUtil {
 		return _liferayHome;
 	}
 
+	private static void _setJDKLoggerLevel(String name, String priority) {
+		Logger jdkLogger = Logger.getLogger(name);
+
+		jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(priority));
+
+		_jdkLoggers.put(name, jdkLogger);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(Log4JUtil.class);
 
 	private static final Map<String, String> _customLogSettings =
+		new ConcurrentHashMap<>();
+	private static final Map<String, Logger> _jdkLoggers =
 		new ConcurrentHashMap<>();
 	private static String _liferayHome;
 

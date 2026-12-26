@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchContextFactory;
+import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -65,6 +66,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author Rafael Praxedes
@@ -582,6 +584,18 @@ public class DDLViewRecordsDisplayContext {
 		searchContext.setAttribute("recordSetScope", _ddlRecordSet.getScope());
 		searchContext.setEnd(recordSearchContainer.getEnd());
 		searchContext.setKeywords(getKeywords());
+
+		String fieldName = Field.CREATE_DATE;
+
+		if (Objects.equals(getOrderByCol(), "modified-date")) {
+			fieldName = Field.MODIFIED_DATE;
+		}
+
+		searchContext.setSorts(
+			new Sort(
+				fieldName, Sort.LONG_TYPE,
+				!Objects.equals(getOrderByType(), "asc")));
+
 		searchContext.setStart(recordSearchContainer.getStart());
 
 		return searchContext;

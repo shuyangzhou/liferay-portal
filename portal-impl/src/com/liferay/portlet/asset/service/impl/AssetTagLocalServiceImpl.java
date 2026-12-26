@@ -162,10 +162,6 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 					null, userId, group.getGroupId(), name, serviceContext);
 			}
 
-			if (tag == null) {
-				continue;
-			}
-
 			tags.add(tag);
 		}
 
@@ -721,19 +717,6 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 		if (!name.equals(oldName) && hasTag(tag.getGroupId(), name)) {
 			throw new DuplicateTagException(
 				"A tag with the name " + name + " already exists");
-		}
-
-		String tagName = tag.getName();
-
-		if (!tagName.equals(name)) {
-			AssetTag existingAssetTag = fetchTag(tag.getGroupId(), name);
-
-			if ((existingAssetTag != null) &&
-				(existingAssetTag.getTagId() != tagId)) {
-
-				throw new DuplicateTagException(
-					"A tag with the name " + name + " already exists");
-			}
 		}
 
 		validate(name);

@@ -1696,133 +1696,10 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		// KB article
-
-		User user = _userLocalService.getUser(userId);
-		boolean main = false;
-		Date date = new Date();
-
-		KBArticle kbArticle = getLatestKBArticle(
-			resourcePrimKey, WorkflowConstants.STATUS_ANY);
-
-		if (status == WorkflowConstants.STATUS_APPROVED) {
-			main = true;
-
-			if (date.before(kbArticle.getDisplayDate())) {
-				status = WorkflowConstants.STATUS_SCHEDULED;
-			}
-		}
-
-		_validateParentStatus(
-			kbArticle.getParentResourceClassNameId(),
-			kbArticle.getParentResourcePrimKey(), status);
-
-		kbArticle.setMain(main);
-		kbArticle.setStatus(status);
-		kbArticle.setStatusByUserId(user.getUserId());
-		kbArticle.setStatusByUserName(user.getFullName());
-		kbArticle.setStatusDate(serviceContext.getModifiedDate(date));
-
-		kbArticle = kbArticlePersistence.update(kbArticle);
-
-		if ((status != WorkflowConstants.STATUS_APPROVED) &&
-			(status != WorkflowConstants.STATUS_EXPIRED)) {
-
-			return kbArticle;
-		}
-
-		if (!kbArticle.isFirstVersion()) {
-			KBArticle oldKBArticle = kbArticlePersistence.findByR_V(
-				resourcePrimKey, kbArticle.getVersion() - 1);
-
-			oldKBArticle.setModifiedDate(oldKBArticle.getModifiedDate());
-			oldKBArticle.setMain(false);
-
-			oldKBArticle = kbArticlePersistence.update(oldKBArticle);
-
-			// Indexer
-
-			Indexer<KBArticle> indexer = _indexerRegistry.getIndexer(
-				KBArticle.class);
-
-			indexer.delete(oldKBArticle);
-		}
-
-		// Asset
-
-		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
-			KBArticle.class.getName(), kbArticle.getResourcePrimKey());
-
-		if (status == WorkflowConstants.STATUS_APPROVED) {
-			assetEntry = _assetEntryLocalService.getEntry(
-				KBArticle.class.getName(), kbArticle.getKbArticleId());
-		}
-
-		List<AssetLink> assetLinks = _assetLinkLocalService.getDirectLinks(
-			assetEntry.getEntryId(), AssetLinkConstants.TYPE_RELATED);
-
-		long[] assetLinkEntryIds = StringUtil.split(
-			ListUtil.toString(assetLinks, AssetLink.ENTRY_ID2_ACCESSOR), 0L);
-
-		updateKBArticleAsset(
-			userId, kbArticle, assetEntry.getCategoryIds(),
-			assetEntry.getTagNames(), assetLinkEntryIds);
-
-		SystemEventHierarchyEntryThreadLocal.push(KBArticle.class);
-
-		try {
-			_assetEntryLocalService.deleteEntry(
-				KBArticle.class.getName(), kbArticle.getKbArticleId());
-		}
-		finally {
-			SystemEventHierarchyEntryThreadLocal.pop(KBArticle.class);
-		}
-
-		boolean visible = false;
-
-		if (kbArticle.isApproved()) {
-			visible = true;
-		}
-
-		_assetEntryLocalService.updateVisible(
-			KBArticle.class.getName(), kbArticle.getResourcePrimKey(), visible);
-
-		// Social
-
-		JSONObject extraDataJSONObject = JSONUtil.put(
-			"title", kbArticle.getTitle());
-
-		if (!kbArticle.isFirstVersion()) {
-			_socialActivityLocalService.addActivity(
-				userId, kbArticle.getGroupId(), KBArticle.class.getName(),
-				resourcePrimKey, AdminActivityKeys.UPDATE_KB_ARTICLE,
-				extraDataJSONObject.toString(), 0);
-		}
-		else {
-			_socialActivityLocalService.addActivity(
-				userId, kbArticle.getGroupId(), KBArticle.class.getName(),
-				resourcePrimKey, AdminActivityKeys.ADD_KB_ARTICLE,
-				extraDataJSONObject.toString(), 0);
-		}
-
-		// Indexer
-
-		_indexKBArticle(kbArticle);
-
-		// Subscriptions
-
-		Set<String> receivers = SetUtil.fromArray(
-			_NOTIFICATION_RECEIVER_SUBSCRIBER);
-
-		if (status == WorkflowConstants.STATUS_EXPIRED) {
-			receivers.add(_NOTIFICATION_RECEIVER_OWNER);
-		}
-
-		_notify(
-			receivers, userId, kbArticle, _getAction(kbArticle, status),
-			serviceContext);
-
-		return kbArticle;
+		return _updateStatus(
+			userId,
+			getLatestKBArticle(resourcePrimKey, WorkflowConstants.STATUS_ANY),
+			status, serviceContext);
 	}
 
 	@Activate
@@ -2021,9 +1898,8 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			}
 
 			try {
-				updateStatus(
-					userId, kbArticle.getResourcePrimKey(),
-					WorkflowConstants.STATUS_EXPIRED,
+				_updateStatus(
+					userId, kbArticle, WorkflowConstants.STATUS_EXPIRED,
 					_getServiceContext(company, kbArticle));
 			}
 			catch (Exception exception) {
@@ -2299,33 +2175,34 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 	private List<KBArticle> _getKBArticlesByCompanyIdAndExpirationDate(
 		long companyId, Date expirationDate) {
 
+		KBArticleTable latestKBArticleTable = KBArticleTable.INSTANCE.as(
+			"latestKBArticleTable");
+
 		return kbArticlePersistence.dslQuery(
 			DSLQueryFactoryUtil.select(
 				KBArticleTable.INSTANCE
 			).from(
 				KBArticleTable.INSTANCE
+			).innerJoinON(
+				latestKBArticleTable,
+				latestKBArticleTable.resourcePrimKey.eq(
+					KBArticleTable.INSTANCE.resourcePrimKey
+				).and(
+					latestKBArticleTable.latest.eq(Boolean.TRUE)
+				)
 			).where(
 				KBArticleTable.INSTANCE.companyId.eq(
 					companyId
 				).and(
 					KBArticleTable.INSTANCE.expirationDate.lte(expirationDate)
 				).and(
-					KBArticleTable.INSTANCE.latest.eq(Boolean.TRUE)
+					KBArticleTable.INSTANCE.main.eq(Boolean.TRUE)
 				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_DRAFT)
+					KBArticleTable.INSTANCE.status.eq(
+						WorkflowConstants.STATUS_APPROVED)
 				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_EXPIRED)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
+					latestKBArticleTable.status.neq(
 						WorkflowConstants.STATUS_IN_TRASH)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_PENDING)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_SCHEDULED)
 				)
 			).orderBy(
 				KBArticleTable.INSTANCE.expirationDate.ascending()
@@ -2888,6 +2765,160 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			KBArticle.class);
 
 		indexer.reindex(kbArticle);
+
+		return kbArticle;
+	}
+
+	private KBArticle _updateStatus(
+			long userId, KBArticle kbArticle, int status,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		// KB article
+
+		boolean main = false;
+		Date date = new Date();
+
+		if (status == WorkflowConstants.STATUS_APPROVED) {
+			if (date.before(kbArticle.getDisplayDate())) {
+				status = WorkflowConstants.STATUS_SCHEDULED;
+			}
+			else {
+				main = true;
+			}
+		}
+
+		_validateParentStatus(
+			kbArticle.getParentResourceClassNameId(),
+			kbArticle.getParentResourcePrimKey(), status);
+
+		kbArticle.setMain(main);
+		kbArticle.setStatus(status);
+
+		User user = _userLocalService.getUser(userId);
+
+		kbArticle.setStatusByUserId(user.getUserId());
+		kbArticle.setStatusByUserName(user.getFullName());
+
+		kbArticle.setStatusDate(serviceContext.getModifiedDate(date));
+
+		kbArticle = kbArticlePersistence.update(kbArticle);
+
+		if ((status != WorkflowConstants.STATUS_APPROVED) &&
+			(status != WorkflowConstants.STATUS_EXPIRED)) {
+
+			return kbArticle;
+		}
+
+		if (!kbArticle.isFirstVersion()) {
+			KBArticle oldKBArticle = kbArticlePersistence.findByR_V(
+				kbArticle.getResourcePrimKey(), kbArticle.getVersion() - 1);
+
+			oldKBArticle.setModifiedDate(oldKBArticle.getModifiedDate());
+			oldKBArticle.setMain(false);
+
+			oldKBArticle = kbArticlePersistence.update(oldKBArticle);
+
+			// Indexer
+
+			Indexer<KBArticle> indexer = _indexerRegistry.getIndexer(
+				KBArticle.class);
+
+			indexer.delete(oldKBArticle);
+		}
+
+		if (status == WorkflowConstants.STATUS_EXPIRED) {
+			for (KBArticle approvedKBArticle :
+					kbArticlePersistence.findByR_S(
+						kbArticle.getResourcePrimKey(),
+						WorkflowConstants.STATUS_APPROVED)) {
+
+				approvedKBArticle.setModifiedDate(
+					approvedKBArticle.getModifiedDate());
+				approvedKBArticle.setStatus(status);
+				approvedKBArticle.setStatusByUserId(user.getUserId());
+				approvedKBArticle.setStatusByUserName(user.getFullName());
+				approvedKBArticle.setStatusDate(kbArticle.getStatusDate());
+
+				kbArticlePersistence.update(approvedKBArticle);
+			}
+		}
+
+		// Asset
+
+		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+			KBArticle.class.getName(), kbArticle.getResourcePrimKey());
+
+		if (status == WorkflowConstants.STATUS_APPROVED) {
+			assetEntry = _assetEntryLocalService.getEntry(
+				KBArticle.class.getName(), kbArticle.getKbArticleId());
+		}
+
+		List<AssetLink> assetLinks = _assetLinkLocalService.getDirectLinks(
+			assetEntry.getEntryId(), AssetLinkConstants.TYPE_RELATED);
+
+		long[] assetLinkEntryIds = StringUtil.split(
+			ListUtil.toString(assetLinks, AssetLink.ENTRY_ID2_ACCESSOR), 0L);
+
+		updateKBArticleAsset(
+			userId, kbArticle, assetEntry.getCategoryIds(),
+			assetEntry.getTagNames(), assetLinkEntryIds);
+
+		SystemEventHierarchyEntryThreadLocal.push(KBArticle.class);
+
+		try {
+			_assetEntryLocalService.deleteEntry(
+				KBArticle.class.getName(), kbArticle.getKbArticleId());
+		}
+		finally {
+			SystemEventHierarchyEntryThreadLocal.pop(KBArticle.class);
+		}
+
+		boolean visible = false;
+
+		if (kbArticle.isApproved()) {
+			visible = true;
+		}
+
+		_assetEntryLocalService.updateVisible(
+			KBArticle.class.getName(), kbArticle.getResourcePrimKey(), visible);
+
+		// Social
+
+		JSONObject extraDataJSONObject = JSONUtil.put(
+			"title", kbArticle.getTitle());
+
+		if (!kbArticle.isFirstVersion()) {
+			_socialActivityLocalService.addActivity(
+				userId, kbArticle.getGroupId(), KBArticle.class.getName(),
+				kbArticle.getResourcePrimKey(),
+				AdminActivityKeys.UPDATE_KB_ARTICLE,
+				extraDataJSONObject.toString(), 0);
+		}
+		else {
+			_socialActivityLocalService.addActivity(
+				userId, kbArticle.getGroupId(), KBArticle.class.getName(),
+				kbArticle.getResourcePrimKey(),
+				AdminActivityKeys.ADD_KB_ARTICLE,
+				extraDataJSONObject.toString(), 0);
+		}
+
+		// Indexer
+
+		_indexKBArticle(kbArticle);
+
+		// Subscriptions
+
+		Set<String> receivers = SetUtil.fromArray(
+			_NOTIFICATION_RECEIVER_SUBSCRIBER);
+
+		if (status == WorkflowConstants.STATUS_EXPIRED) {
+			receivers.add(_NOTIFICATION_RECEIVER_OWNER);
+		}
+
+		_notify(
+			receivers, userId, kbArticle, _getAction(kbArticle, status),
+			serviceContext);
 
 		return kbArticle;
 	}

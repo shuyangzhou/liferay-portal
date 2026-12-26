@@ -103,17 +103,11 @@ public class AopConfigurableApplicationContextConfigurator
 			// Portal Spring context only
 
 			if (PortalClassLoaderUtil.isPortalClassLoader(_classLoader)) {
-				TransactionInvokerImpl transactionInvokerImpl =
-					new TransactionInvokerImpl();
-
-				transactionInvokerImpl.setTransactionExecutor(
-					defaultTransactionExecutor);
-
 				TransactionInvokerUtil transactionInvokerUtil =
 					new TransactionInvokerUtil();
 
 				transactionInvokerUtil.setTransactionInvoker(
-					transactionInvokerImpl);
+					new TransactionInvokerImpl(defaultTransactionExecutor));
 			}
 
 			// Service AOP

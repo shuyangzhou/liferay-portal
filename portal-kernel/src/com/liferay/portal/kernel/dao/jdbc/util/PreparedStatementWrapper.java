@@ -410,6 +410,6 @@ public class PreparedStatementWrapper
 		return (T)this;
 	}
 
-	private volatile PreparedStatement _preparedStatement;
+	private final PreparedStatement _preparedStatement;
 
 }

@@ -7,8 +7,6 @@ package com.liferay.portal.reports.engine.console.web.internal.admin.display.con
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.ViewTypeItemList;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanParamUtil;
@@ -22,12 +20,9 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.PortalPreferences;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -52,7 +47,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Date;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -117,34 +111,6 @@ public class ReportsEngineDisplayContext {
 		).build();
 	}
 
-	public String getDisplayStyle() {
-		if (_displayStyle == null) {
-			PortalPreferences portalPreferences =
-				PortletPreferencesFactoryUtil.getPortalPreferences(
-					_liferayPortletRequest);
-
-			_displayStyle = ParamUtil.getString(
-				_liferayPortletRequest, "displayStyle");
-
-			if (Validator.isNull(_displayStyle)) {
-				_displayStyle = portalPreferences.getValue(
-					ReportsEngineConsolePortletKeys.REPORTS_ADMIN,
-					"display-style", "list");
-			}
-			else if (ArrayUtil.contains(_DISPLAY_VIEWS, _displayStyle)) {
-				portalPreferences.setValue(
-					ReportsEngineConsolePortletKeys.REPORTS_ADMIN,
-					"display-style", _displayStyle);
-			}
-
-			if (!ArrayUtil.contains(_DISPLAY_VIEWS, _displayStyle)) {
-				_displayStyle = _DISPLAY_VIEWS[0];
-			}
-		}
-
-		return _displayStyle;
-	}
-
 	public String getOrderByType() {
 		if (Validator.isNotNull(_orderByType)) {
 			return _orderByType;
@@ -155,21 +121,6 @@ public class ReportsEngineDisplayContext {
 			"asc");
 
 		return _orderByType;
-	}
-
-	public List<DropdownItem> getOrderItemsDropdownItems() {
-		return DropdownItemListBuilder.add(
-			dropdownItem -> {
-				dropdownItem.setActive(
-					Objects.equals(_getOrderByCol(), "create-date"));
-				dropdownItem.setHref(
-					getPortletURL(), "orderByCol", "create-date");
-				dropdownItem.setLabel(
-					LanguageUtil.get(
-						_reportsEngineRequestHelper.getRequest(),
-						"create-date"));
-			}
-		).build();
 	}
 
 	public PortletURL getPortletURL() {
@@ -279,7 +230,7 @@ public class ReportsEngineDisplayContext {
 	}
 
 	public ViewTypeItemList getViewTypes() {
-		return new ViewTypeItemList(getPortletURL(), getDisplayStyle()) {
+		return new ViewTypeItemList(getPortletURL(), "list") {
 			{
 				addTableViewTypeItem();
 			}
@@ -477,9 +428,6 @@ public class ReportsEngineDisplayContext {
 		return ParamUtil.getString(_liferayPortletRequest, "tabs1", "reports");
 	}
 
-	private static final String[] _DISPLAY_VIEWS = {"list"};
-
-	private String _displayStyle;
 	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;

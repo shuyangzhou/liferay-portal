@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.JavaConstants;
-import com.liferay.portal.kernel.util.MapUtil;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,10 +16,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-
-import java.util.Map;
-
-import org.osgi.service.component.annotations.Activate;
 
 /**
  * @author Carlos Sierra Andrés
@@ -34,7 +29,7 @@ public abstract class BasePortalErrorCodeDynamicInclude
 			HttpServletResponse httpServletResponse, String key)
 		throws IOException {
 
-		httpServletResponse.setContentType(_contentType);
+		httpServletResponse.setContentType(getContentType());
 
 		String message = (String)httpServletRequest.getAttribute(
 			JavaConstants.JAKARTA_SERVLET_ERROR_MESSAGE);
@@ -55,16 +50,7 @@ public abstract class BasePortalErrorCodeDynamicInclude
 		}
 	}
 
-	@Activate
-	protected void activate(Map<String, Object> properties) {
-		String mimeType = MapUtil.getString(properties, "mime.type", null);
-
-		if (mimeType == null) {
-			throw new IllegalArgumentException("Mime type is null");
-		}
-
-		_contentType = mimeType.concat(_CHARSET);
-	}
+	protected abstract String getContentType();
 
 	protected abstract void write(
 		String message, PrintWriter printWriter, int statusCode);
@@ -73,11 +59,7 @@ public abstract class BasePortalErrorCodeDynamicInclude
 		String message, PrintWriter printWriter, String requestURI,
 		int statusCode, Throwable throwable);
 
-	private static final String _CHARSET = "; charset=UTF-8";
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		BasePortalErrorCodeDynamicInclude.class);
-
-	private String _contentType;
 
 }

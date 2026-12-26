@@ -5,7 +5,6 @@
 
 package com.liferay.portlet.expando.service.impl;
 
-import com.liferay.expando.kernel.exception.DuplicateTableNameException;
 import com.liferay.expando.kernel.exception.TableNameException;
 import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.model.ExpandoTableConstants;
@@ -56,7 +55,9 @@ public class ExpandoTableLocalServiceImpl
 			return expandoTable;
 		}
 
-		validate(companyId, 0, classNameId, name);
+		if (Validator.isNull(name)) {
+			throw new TableNameException("Name is null");
+		}
 
 		long tableId = counterLocalService.increment();
 
@@ -203,22 +204,6 @@ public class ExpandoTableLocalServiceImpl
 	public List<ExpandoTable> getTables(long companyId, String className) {
 		return getTables(
 			companyId, _classNameLocalService.getClassNameId(className));
-	}
-
-	protected void validate(
-			long companyId, long tableId, long classNameId, String name)
-		throws PortalException {
-
-		if (Validator.isNull(name)) {
-			throw new TableNameException("Name is null");
-		}
-
-		ExpandoTable table = expandoTablePersistence.fetchByC_C_N(
-			companyId, classNameId, name);
-
-		if ((table != null) && (table.getTableId() != tableId)) {
-			throw new DuplicateTableNameException("{tableId=" + tableId + "}");
-		}
 	}
 
 	@BeanReference(type = ClassNameLocalService.class)

@@ -56,7 +56,6 @@ import com.liferay.portlet.portletconfiguration.util.ConfigurationPortletRequest
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PreferencesValidator;
-import jakarta.portlet.filter.PortletRequestWrapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -559,10 +558,7 @@ public class PortletPreferencesFactoryImpl
 				JavaConstants.JAKARTA_PORTLET_REQUEST);
 
 		if (portletRequest instanceof ConfigurationPortletRequest) {
-			PortletRequestWrapper portletRequestWrapper =
-				(PortletRequestWrapper)portletRequest;
-
-			return portletRequestWrapper.getPreferences();
+			return portletRequest.getPreferences();
 		}
 
 		ThemeDisplay themeDisplay =
@@ -604,10 +600,7 @@ public class PortletPreferencesFactoryImpl
 		PortletRequest portletRequest, String portletId) {
 
 		if (portletRequest instanceof ConfigurationPortletRequest) {
-			PortletRequestWrapper portletRequestWrapper =
-				(PortletRequestWrapper)portletRequest;
-
-			return portletRequestWrapper.getPreferences();
+			return portletRequest.getPreferences();
 		}
 
 		return getPortletSetup(

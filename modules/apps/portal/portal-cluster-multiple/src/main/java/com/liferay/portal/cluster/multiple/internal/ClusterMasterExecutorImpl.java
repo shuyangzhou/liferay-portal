@@ -156,14 +156,6 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 		}
 	}
 
-	protected void setClusterMasterTokenTransitionListeners(
-		Set<ClusterMasterTokenTransitionListener>
-			clusterMasterTokenTransitionListeners) {
-
-		_clusterMasterTokenTransitionListeners.addAll(
-			clusterMasterTokenTransitionListeners);
-	}
-
 	@Reference
 	private ClusterExecutor _clusterExecutor;
 

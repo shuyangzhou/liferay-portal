@@ -99,11 +99,7 @@ public class CTModelIntegrator implements Integrator {
 		eventListenerRegistry.setListeners(
 			EventType.PRE_DELETE,
 			preDeleteEvent -> {
-				Object entity = preDeleteEvent.getEntity();
-
-				if (entity instanceof CTModel) {
-					CTModel<?> ctModel = (CTModel<?>)entity;
-
+				if (preDeleteEvent.getEntity() instanceof CTModel<?> ctModel) {
 					long ctCollectionId =
 						CTCollectionThreadLocal.getCTCollectionId();
 
@@ -121,16 +117,12 @@ public class CTModelIntegrator implements Integrator {
 		eventListenerRegistry.setListeners(
 			EventType.PRE_UPDATE,
 			preUpdateEvent -> {
-				Object entity = preUpdateEvent.getEntity();
+				if ((preUpdateEvent.getEntity() instanceof
+						CTModel<?> ctModel) &&
+					(ctModel.getCtCollectionId() !=
+						CTCollectionThreadLocal.getCTCollectionId())) {
 
-				if (entity instanceof CTModel) {
-					CTModel<?> ctModel = (CTModel<?>)entity;
-
-					if (ctModel.getCtCollectionId() !=
-							CTCollectionThreadLocal.getCTCollectionId()) {
-
-						return true;
-					}
+					return true;
 				}
 
 				return false;

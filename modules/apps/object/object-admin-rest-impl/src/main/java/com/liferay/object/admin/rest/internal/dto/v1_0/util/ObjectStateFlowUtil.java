@@ -94,7 +94,7 @@ public class ObjectStateFlowUtil {
 			sourceObjectStateId);
 
 		ListTypeEntry listTypeEntry =
-			ListTypeEntryLocalServiceUtil.fetchListTypeEntry(
+			ListTypeEntryLocalServiceUtil.getListTypeEntry(
 				listTypeDefinitionId, objectStateTransition.getKey());
 
 		ObjectState targetObjectState =

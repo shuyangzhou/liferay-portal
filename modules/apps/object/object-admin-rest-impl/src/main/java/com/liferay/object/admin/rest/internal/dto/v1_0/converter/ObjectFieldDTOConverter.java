@@ -86,10 +86,18 @@ public class ObjectFieldDTOConverter
 				setDBType(
 					() -> ObjectField.DBType.create(objectField.getDBType()));
 				setDefaultValue(
-					() -> String.valueOf(
-						com.liferay.object.field.setting.util.
-							ObjectFieldSettingUtil.getDefaultValue(
-								null, objectField, null)));
+					() -> {
+						Object defaultValue =
+							com.liferay.object.field.setting.util.
+								ObjectFieldSettingUtil.getDefaultValue(
+									null, objectField, null);
+
+						if (defaultValue == null) {
+							return null;
+						}
+
+						return String.valueOf(defaultValue);
+					});
 				setDescription(
 					() -> LocalizedMapUtil.getLanguageIdMap(
 						objectField.getDescriptionMap()));

@@ -25,14 +25,6 @@ public class PortalCacheClusterEventCoalesceComparator
 			return 1;
 		}
 
-		// Check event type first. See LPS-65443 for more information.
-
-		if (portalCacheClusterEvent1.getEventType() !=
-				portalCacheClusterEvent2.getEventType()) {
-
-			return -1;
-		}
-
 		if ((portalCacheClusterEvent1.getCompanyId() !=
 				portalCacheClusterEvent2.getCompanyId()) ||
 			!Objects.equals(
@@ -45,21 +37,34 @@ public class PortalCacheClusterEventCoalesceComparator
 			return -1;
 		}
 
+		PortalCacheClusterEventType portalCacheClusterEventType1 =
+			portalCacheClusterEvent1.getEventType();
+		PortalCacheClusterEventType portalCacheClusterEventType2 =
+			portalCacheClusterEvent2.getEventType();
+
 		// Must compare keys last as some cache keys do direct casting
 
-		if (Objects.equals(
+		if ((portalCacheClusterEventType1 !=
+				PortalCacheClusterEventType.REMOVE_ALL) &&
+			(portalCacheClusterEventType2 !=
+				PortalCacheClusterEventType.REMOVE_ALL) &&
+			!Objects.equals(
 				portalCacheClusterEvent1.getElementKey(),
 				portalCacheClusterEvent2.getElementKey())) {
 
-			portalCacheClusterEvent1.setElementValue(
-				portalCacheClusterEvent2.getElementValue());
-			portalCacheClusterEvent1.setTimeToLive(
-				portalCacheClusterEvent2.getTimeToLive());
-
-			return 0;
+			return -1;
 		}
 
-		return -1;
+		if (portalCacheClusterEventType1 != portalCacheClusterEventType2) {
+			return 1;
+		}
+
+		portalCacheClusterEvent1.setElementValue(
+			portalCacheClusterEvent2.getElementValue());
+		portalCacheClusterEvent1.setTimeToLive(
+			portalCacheClusterEvent2.getTimeToLive());
+
+		return 0;
 	}
 
 }

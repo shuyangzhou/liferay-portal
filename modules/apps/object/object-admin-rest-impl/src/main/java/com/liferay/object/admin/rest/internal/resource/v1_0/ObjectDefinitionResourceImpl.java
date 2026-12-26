@@ -581,7 +581,7 @@ public class ObjectDefinitionResourceImpl
 				_objectDefinitionService.getObjectDefinition(
 					objectDefinitionId);
 
-		if (GetterUtil.getBoolean(serviceBuilderObjectDefinition.isSystem())) {
+		if (serviceBuilderObjectDefinition.isSystem()) {
 			return _toObjectDefinition(
 				_objectDefinitionService.publishSystemObjectDefinition(
 					objectDefinitionId));
@@ -708,8 +708,7 @@ public class ObjectDefinitionResourceImpl
 				serviceBuilderObjectDefinition =
 					_objectDefinitionService.updateCustomObjectDefinition(
 						objectDefinition.getExternalReferenceCode(),
-						objectDefinitionId,
-						GetterUtil.getLong(accountEntryRestrictedObjectFieldId),
+						objectDefinitionId, accountEntryRestrictedObjectFieldId,
 						0,
 						_getObjectFolderId(
 							objectDefinition.
@@ -1007,7 +1006,7 @@ public class ObjectDefinitionResourceImpl
 			return _toObjectDefinition(serviceBuilderObjectDefinition);
 		}
 
-		if (GetterUtil.getBoolean(serviceBuilderObjectDefinition.isSystem())) {
+		if (serviceBuilderObjectDefinition.isSystem()) {
 			return _toObjectDefinition(
 				_objectDefinitionService.publishSystemObjectDefinition(
 					objectDefinitionId));

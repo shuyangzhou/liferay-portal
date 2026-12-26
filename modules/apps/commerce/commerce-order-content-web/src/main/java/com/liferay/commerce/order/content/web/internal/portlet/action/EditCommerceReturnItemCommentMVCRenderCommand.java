@@ -8,6 +8,7 @@ package com.liferay.commerce.order.content.web.internal.portlet.action;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.order.content.web.internal.display.context.CommerceReturnItemCommentEditDisplayContext;
+import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
@@ -57,6 +58,15 @@ public class EditCommerceReturnItemCommentMVCRenderCommand
 				commerceReturnItemCommentEditDisplayContext);
 
 			_populatePortletDisplay(renderRequest);
+
+			Comment comment =
+				commerceReturnItemCommentEditDisplayContext.getComment();
+
+			if (comment == null) {
+				SessionErrors.add(renderRequest, "commentDoesNotExist");
+
+				return "/returns/error.jsp";
+			}
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchOrderException ||
@@ -64,7 +74,7 @@ public class EditCommerceReturnItemCommentMVCRenderCommand
 
 				SessionErrors.add(renderRequest, exception.getClass());
 
-				return "/error.jsp";
+				return "/returns/error.jsp";
 			}
 
 			throw new PortletException(exception);

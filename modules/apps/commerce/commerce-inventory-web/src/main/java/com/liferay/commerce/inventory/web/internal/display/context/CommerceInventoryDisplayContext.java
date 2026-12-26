@@ -21,7 +21,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -178,15 +177,9 @@ public class CommerceInventoryDisplayContext {
 		).buildString();
 	}
 
-	public String getFormattedQuantity(BigDecimal quantity)
-		throws PortalException {
-
-		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
-			getCommerceInventoryWarehouseItem();
-
-		if (commerceInventoryWarehouseItem == null) {
-			return StringPool.BLANK;
-		}
+	public String getFormattedQuantity(
+		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem,
+		BigDecimal quantity) {
 
 		BigDecimal formattedQuantity = _commerceQuantityFormatter.format(
 			_cpRequestHelper.getCompanyId(), quantity,
@@ -198,10 +191,6 @@ public class CommerceInventoryDisplayContext {
 
 	public List<HeaderActionModel> getHeaderActionModels() {
 		List<HeaderActionModel> headerActionModels = new ArrayList<>();
-
-		if (_sku == null) {
-			return headerActionModels;
-		}
 
 		RenderResponse renderResponse = _cpRequestHelper.getRenderResponse();
 
@@ -229,26 +218,6 @@ public class CommerceInventoryDisplayContext {
 		}
 
 		return creationMenu;
-	}
-
-	public PortletURL getPortletURL() {
-		LiferayPortletResponse liferayPortletResponse =
-			_cpRequestHelper.getLiferayPortletResponse();
-
-		PortletURL portletURL = liferayPortletResponse.createRenderURL();
-
-		String redirect = ParamUtil.getString(
-			_cpRequestHelper.getRequest(), "redirect");
-
-		if (Validator.isNotNull(redirect)) {
-			portletURL.setParameter("redirect", redirect);
-		}
-
-		if (_sku != null) {
-			portletURL.setParameter("sku", _sku);
-		}
-
-		return portletURL;
 	}
 
 	public String getQuantity(BigDecimal quantity) throws Exception {

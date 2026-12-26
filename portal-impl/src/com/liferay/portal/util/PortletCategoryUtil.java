@@ -41,13 +41,11 @@ public class PortletCategoryUtil {
 		for (PortletCategory curPortletCategory :
 				portletCategory.getCategories()) {
 
-			portletIds = curPortletCategory.getPortletIds();
+			portletIds = getFirstChildPortletIds(curPortletCategory);
 
 			if (!portletIds.isEmpty()) {
 				return portletIds;
 			}
-
-			getFirstChildPortletIds(curPortletCategory);
 		}
 
 		return Collections.emptySet();
@@ -148,12 +146,6 @@ public class PortletCategoryUtil {
 				else if (!PortletPermissionUtil.contains(
 							permissionChecker, layout, portlet,
 							ActionKeys.ADD_TO_PAGE)) {
-				}
-				else if (!portlet.isInstanceable() &&
-						 layoutTypePortlet.hasPortletId(
-							 portlet.getPortletId())) {
-
-					portletIds.add(portlet.getPortletId());
 				}
 				else {
 					portletIds.add(portlet.getPortletId());

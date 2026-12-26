@@ -45,6 +45,8 @@ public class RestrictedByteArrayCacheOutputStream extends OutputStream {
 	@Override
 	public void flush() throws IOException {
 		if (overflowed) {
+			outputStream.flush();
+
 			return;
 		}
 

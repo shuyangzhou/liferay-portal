@@ -106,7 +106,7 @@ public class CPOptionCategoryIndexer extends BaseIndexer<CPOptionCategory> {
 				description);
 			document.addText(
 				_localization.getLocalizedName(Field.TITLE, languageId), title);
-			document.addText(FIELD_KEY, cpOptionCategory.getKey());
+			document.addTextSortable(FIELD_KEY, cpOptionCategory.getKey());
 
 			if (!languageId.equals(cpOptionCategoryDefaultLanguageId)) {
 				continue;

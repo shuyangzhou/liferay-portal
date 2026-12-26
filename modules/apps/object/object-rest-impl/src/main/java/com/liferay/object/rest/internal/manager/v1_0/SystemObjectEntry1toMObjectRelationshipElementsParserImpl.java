@@ -10,7 +10,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.portal.kernel.util.MapUtil;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -39,13 +38,7 @@ public class SystemObjectEntry1toMObjectRelationshipElementsParserImpl
 		if (objectRelationship.getObjectDefinitionId1() ==
 				objectDefinition.getObjectDefinitionId()) {
 
-			Map<String, Object> systemObjectEntryMap = parseOne(value);
-
-			if (systemObjectEntryMap == null) {
-				return Collections.emptyList();
-			}
-
-			return Collections.singletonList(systemObjectEntryMap);
+			return parseSingletonList(value);
 		}
 
 		return parseMany(value);

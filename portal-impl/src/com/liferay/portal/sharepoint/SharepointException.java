@@ -12,15 +12,8 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public class SharepointException extends PortalException {
 
-	public SharepointException() {
-	}
-
 	public SharepointException(String msg) {
 		super(msg);
-	}
-
-	public SharepointException(String msg, Throwable throwable) {
-		super(msg, throwable);
 	}
 
 	public SharepointException(Throwable throwable) {

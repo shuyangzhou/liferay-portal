@@ -41,15 +41,7 @@ public class CachedLoggerProvider implements LoggerProvider {
 
 	@Override
 	public Logger getLogger(String name) {
-		Logger logger = _loggers.get(name);
-
-		if (logger == null) {
-			logger = _loggerProvider.getLogger(name);
-
-			_loggers.put(name, logger);
-		}
-
-		return logger;
+		return _loggers.computeIfAbsent(name, _loggerProvider::getLogger);
 	}
 
 	@Override

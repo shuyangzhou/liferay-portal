@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.util.JavaConstants;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -64,39 +63,6 @@ public class PortletResourceBundle extends AggregateResourceBundle {
 		ResourceBundle parentResourceBundle, Map<String, String> portletInfos) {
 
 		super(_getResourceBundles(parentResourceBundle, portletInfos));
-
-		_parentResourceBundle = parentResourceBundle;
-		_portletInfos = portletInfos;
-	}
-
-	@Override
-	public boolean containsKey(String key) {
-		if (key == null) {
-			throw new NullPointerException();
-		}
-
-		if (_portletInfos.containsKey(key)) {
-			return true;
-		}
-
-		if (_parentResourceBundle != null) {
-			return _parentResourceBundle.containsKey(key);
-		}
-
-		return false;
-	}
-
-	@Override
-	protected Set<String> handleKeySet() {
-		if (_parentResourceBundle == null) {
-			return _portletInfos.keySet();
-		}
-
-		Set<String> keys = new HashSet<>(_parentResourceBundle.keySet());
-
-		keys.addAll(_portletInfos.keySet());
-
-		return keys;
 	}
 
 	private static ResourceBundle[] _getResourceBundles(
@@ -129,8 +95,5 @@ public class PortletResourceBundle extends AggregateResourceBundle {
 			parentResourceBundle, portletInfosResourceBundle
 		};
 	}
-
-	private final ResourceBundle _parentResourceBundle;
-	private final Map<String, String> _portletInfos;
 
 }

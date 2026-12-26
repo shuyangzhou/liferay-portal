@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -879,54 +880,17 @@ public class ExpandoValueLocalServiceImpl
 
 	@Override
 	public void deleteColumnValues(long columnId) {
-		List<ExpandoValue> values = expandoValuePersistence.findByColumnId(
-			columnId);
-
-		for (ExpandoValue value : values) {
-			deleteValue(value);
-		}
+		_deleteValues(expandoValuePersistence.findByColumnId(columnId));
 	}
 
 	@Override
 	public void deleteRowValues(long rowId) {
-		List<ExpandoValue> values = expandoValuePersistence.findByRowId(rowId);
-
-		for (ExpandoValue value : values) {
-			deleteValue(value);
-		}
+		_removeValues(expandoValuePersistence.findByRowId(rowId));
 	}
 
 	@Override
 	public void deleteValue(ExpandoValue value) {
-		expandoValuePersistence.remove(value);
-
-		expandoValuePersistence.flush();
-
-		// Notify delete handlers
-
-		List<ExpandoValueDeleteHandler> expandoValueDeleteHandlers =
-			ExpandoValueDeleteHandlerHolder.getService(value.getClassName());
-
-		if (expandoValueDeleteHandlers != null) {
-			for (ExpandoValueDeleteHandler expandoValueDeleteHandler :
-					expandoValueDeleteHandlers) {
-
-				expandoValueDeleteHandler.deletedExpandoValue(
-					value.getClassPK());
-			}
-		}
-
-		List<ExpandoValue> values = expandoValuePersistence.findByRowId(
-			value.getRowId());
-
-		if (values.isEmpty()) {
-			ExpandoRow row = _expandoRowPersistence.fetchByPrimaryKey(
-				value.getRowId());
-
-			if (row != null) {
-				_expandoRowPersistence.remove(row);
-			}
-		}
+		_deleteValues(Collections.singletonList(value));
 	}
 
 	@Override
@@ -960,7 +924,7 @@ public class ExpandoValueLocalServiceImpl
 			table.getTableId(), column.getColumnId(), classPK);
 
 		if (value != null) {
-			deleteValue(value.getValueId());
+			deleteValue(value);
 		}
 	}
 
@@ -977,12 +941,7 @@ public class ExpandoValueLocalServiceImpl
 
 	@Override
 	public void deleteValues(long classNameId, long classPK) {
-		List<ExpandoValue> values = expandoValuePersistence.findByC_C(
-			classNameId, classPK);
-
-		for (ExpandoValue value : values) {
-			deleteValue(value);
-		}
+		_deleteValues(expandoValuePersistence.findByC_C(classNameId, classPK));
 	}
 
 	@Override
@@ -1358,6 +1317,30 @@ public class ExpandoValueLocalServiceImpl
 		return false;
 	}
 
+	private void _deleteValues(List<ExpandoValue> values) {
+		_removeValues(values);
+
+		Set<Long> rowIds = new HashSet<>();
+
+		for (ExpandoValue value : values) {
+			rowIds.add(value.getRowId());
+		}
+
+		for (long rowId : rowIds) {
+			if (expandoValuePersistence.countByRowId(rowId) > 0) {
+				continue;
+			}
+
+			ExpandoRow row = _expandoRowPersistence.fetchByPrimaryKey(rowId);
+
+			if (row == null) {
+				continue;
+			}
+
+			_expandoRowPersistence.remove(row);
+		}
+	}
+
 	private Map<String, Serializable> _getAttributeValues(
 			List<ExpandoColumn> columns, List<ExpandoValue> values)
 		throws PortalException {
@@ -1399,6 +1382,35 @@ public class ExpandoValueLocalServiceImpl
 		value.setColumn(column);
 
 		return value.getSerializable();
+	}
+
+	private void _removeValues(List<ExpandoValue> values) {
+		if (values.isEmpty()) {
+			return;
+		}
+
+		for (ExpandoValue value : values) {
+			expandoValuePersistence.remove(value);
+
+			// Notify delete handlers
+
+			List<ExpandoValueDeleteHandler> expandoValueDeleteHandlers =
+				ExpandoValueDeleteHandlerHolder.getService(
+					value.getClassName());
+
+			if (expandoValueDeleteHandlers == null) {
+				continue;
+			}
+
+			for (ExpandoValueDeleteHandler expandoValueDeleteHandler :
+					expandoValueDeleteHandlers) {
+
+				expandoValueDeleteHandler.deletedExpandoValue(
+					value.getClassPK());
+			}
+		}
+
+		expandoValuePersistence.flush();
 	}
 
 	@BeanReference(type = ClassNameLocalService.class)

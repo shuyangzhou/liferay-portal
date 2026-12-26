@@ -51,6 +51,7 @@ import com.liferay.portal.struts.model.ModuleConfig;
 
 import jakarta.portlet.PortletRequest;
 
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -74,12 +75,6 @@ import java.util.Set;
  * @author Neil Griffin
  */
 public class PortalRequestProcessor {
-
-	public static final String INCLUDE_PATH_INFO =
-		"jakarta.servlet.include.path_info";
-
-	public static final String INCLUDE_SERVLET_PATH =
-		"jakarta.servlet.include.servlet_path";
 
 	public PortalRequestProcessor(
 		ModuleConfig moduleConfig, ServletContext servletContext,
@@ -173,7 +168,7 @@ public class PortalRequestProcessor {
 
 	private String _findPath(HttpServletRequest httpServletRequest) {
 		String path = (String)httpServletRequest.getAttribute(
-			INCLUDE_PATH_INFO);
+			RequestDispatcher.INCLUDE_PATH_INFO);
 
 		if (path == null) {
 			path = httpServletRequest.getPathInfo();
@@ -183,7 +178,8 @@ public class PortalRequestProcessor {
 			return path;
 		}
 
-		path = (String)httpServletRequest.getAttribute(INCLUDE_SERVLET_PATH);
+		path = (String)httpServletRequest.getAttribute(
+			RequestDispatcher.INCLUDE_SERVLET_PATH);
 
 		if (path == null) {
 			path = httpServletRequest.getServletPath();

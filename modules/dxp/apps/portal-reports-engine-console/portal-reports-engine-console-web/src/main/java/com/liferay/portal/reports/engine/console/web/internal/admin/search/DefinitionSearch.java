@@ -15,7 +15,6 @@ import com.liferay.portal.reports.engine.console.util.comparator.DefinitionCreat
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,24 +22,14 @@ import java.util.List;
  */
 public class DefinitionSearch extends SearchContainer<Definition> {
 
-	public static final String EMPTY_RESULTS_MESSAGE =
-		"there-are-no-definitions";
-
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("definition-name");
-			add("source-name");
-			add("create-date");
-		}
-	};
-
 	public DefinitionSearch(
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
 		super(
-			portletRequest, new DefinitionDisplayTerms(portletRequest),
-			new DefinitionSearchTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
+			portletRequest, new DefinitionDisplayTerms(portletRequest), null,
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL,
+			List.of("definition-name", "source-name", "create-date"),
+			"there-are-no-definitions");
 
 		DefinitionDisplayTerms definitionDisplayTerms =
 			(DefinitionDisplayTerms)getDisplayTerms();

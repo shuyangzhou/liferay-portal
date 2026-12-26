@@ -16,7 +16,6 @@ import com.liferay.dynamic.data.mapping.util.DDMFormFieldValueUtil;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.criteria.FileEntryItemSelectorReturnType;
 import com.liferay.item.selector.criteria.file.criterion.FileItemSelectorCriterion;
-import com.liferay.object.configuration.ObjectConfiguration;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.dynamic.data.mapping.form.field.type.constants.ObjectDDMFormFieldTypeConstants;
 import com.liferay.object.field.attachment.AttachmentManager;
@@ -28,7 +27,6 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -53,20 +51,18 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
  */
 @Component(
-	configurationPid = "com.liferay.object.configuration.ObjectConfiguration",
 	property = "ddm.form.field.type.name=" + ObjectDDMFormFieldTypeConstants.ATTACHMENT,
 	service = DDMFormFieldTemplateContextContributor.class
 )
@@ -139,7 +135,7 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 			"fileEntryProperties",
 			_getFileEntryProperties(
 				ddmFormField, ddmFormFieldRenderingContext,
-				localizedObjectField, themeDisplay)
+				localizedObjectField, objectField, themeDisplay)
 		).put(
 			"fileSource", ddmFormField.getProperty("fileSource")
 		).put(
@@ -177,17 +173,11 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 		).build();
 	}
 
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_objectConfiguration = ConfigurableUtil.createConfigurable(
-			ObjectConfiguration.class, properties);
-	}
-
 	private Object _getFileEntryProperties(
 		DDMFormField ddmFormField,
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
-		boolean localizedObjectField, ThemeDisplay themeDisplay) {
+		boolean localizedObjectField, ObjectField objectField,
+		ThemeDisplay themeDisplay) {
 
 		if (localizedObjectField) {
 			JSONObject localizedValueJSONObject =
@@ -201,7 +191,7 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 				localizedValue.put(
 					entry.getKey(),
 					_getFileEntryProperties(
-						ddmFormField, themeDisplay,
+						ddmFormField, objectField, themeDisplay,
 						GetterUtil.getLong(entry.getValue())));
 			}
 
@@ -209,12 +199,17 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 		}
 
 		return _getFileEntryProperties(
-			ddmFormField, themeDisplay,
+			ddmFormField, objectField, themeDisplay,
 			GetterUtil.getLong(ddmFormFieldRenderingContext.getValue()));
 	}
 
 	private Map<String, String> _getFileEntryProperties(
-		DDMFormField ddmFormField, ThemeDisplay themeDisplay, long value) {
+		DDMFormField ddmFormField, ObjectField objectField,
+		ThemeDisplay themeDisplay, long value) {
+
+		if (value == 0) {
+			return Collections.emptyMap();
+		}
 
 		try {
 			FileEntry fileEntry = _dlAppLocalService.getFileEntry(value);
@@ -243,10 +238,7 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 						GetterUtil.getString(
 							ddmFormField.getProperty(
 								"objectDefinitionExternalReferenceCode")),
-						objectEntry, _objectEntryService,
-						_objectFieldLocalService.fetchObjectField(
-							GetterUtil.getLong(
-								ddmFormField.getProperty("objectFieldId"))),
+						objectEntry, _objectEntryService, objectField,
 						_getPermissionChecker(themeDisplay), themeDisplay);
 				}
 			).put(
@@ -417,8 +409,6 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 
 	@Reference
 	private Language _language;
-
-	private volatile ObjectConfiguration _objectConfiguration;
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;

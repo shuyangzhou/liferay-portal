@@ -76,6 +76,28 @@ import java.util.Objects;
 public class ObjectEntryModelDocumentContributor
 	implements ModelDocumentContributor<ObjectEntry> {
 
+	public static String getCMSSection(String externalReferenceCode) {
+		if (externalReferenceCode.equals(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS)) {
+
+			return "contents";
+		}
+
+		if (externalReferenceCode.equals(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES)) {
+
+			return "files";
+		}
+
+		if (externalReferenceCode.equals(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_PRODUCTS)) {
+
+			return "products";
+		}
+
+		return null;
+	}
+
 	public ObjectEntryModelDocumentContributor(
 		AccountEntryOrganizationRelLocalService
 			accountEntryOrganizationRelLocalService,
@@ -665,7 +687,7 @@ public class ObjectEntryModelDocumentContributor
 			return;
 		}
 
-		String cmsSection = _getCMSSection(
+		String cmsSection = getCMSSection(
 			rootObjectEntryFolder.getExternalReferenceCode());
 
 		if (cmsSection == null) {
@@ -677,28 +699,6 @@ public class ObjectEntryModelDocumentContributor
 			rootObjectEntryFolder.getObjectEntryFolderId() ==
 				objectEntryFolderId);
 		document.addKeyword("cms_section", cmsSection);
-	}
-
-	private String _getCMSSection(String externalReferenceCode) {
-		if (externalReferenceCode.equals(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS)) {
-
-			return "contents";
-		}
-
-		if (externalReferenceCode.equals(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES)) {
-
-			return "files";
-		}
-
-		if (externalReferenceCode.equals(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_PRODUCTS)) {
-
-			return "products";
-		}
-
-		return null;
 	}
 
 	private String _getDateString(Object value) {

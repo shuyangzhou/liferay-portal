@@ -109,10 +109,6 @@ public class IBMS3Store implements Store {
 		long companyId, long repositoryId, String fileName, String versionLabel,
 		InputStream inputStream) {
 
-		if (hasFile(companyId, repositoryId, fileName, versionLabel)) {
-			deleteFile(companyId, repositoryId, fileName, versionLabel);
-		}
-
 		File file = null;
 
 		try {
@@ -271,22 +267,32 @@ public class IBMS3Store implements Store {
 			String versionLabel)
 		throws PortalException {
 
-		if (Validator.isNull(versionLabel)) {
-			versionLabel = _getHeadVersionLabel(
-				companyId, repositoryId, fileName);
+		try {
+			if (Validator.isNull(versionLabel)) {
+				versionLabel = _getHeadVersionLabel(
+					companyId, repositoryId, fileName);
+			}
+
+			ObjectMetadata objectMetadata = _amazonS3.getObjectMetadata(
+				new GetObjectMetadataRequest(
+					_s3StoreConfiguration.bucketName(),
+					S3KeyTransformerUtil.getFileVersionKey(
+						companyId, repositoryId, fileName, versionLabel)));
+
+			return objectMetadata.getContentLength();
 		}
+		catch (AmazonClientException amazonClientException) {
+			if ((amazonClientException instanceof
+					AmazonServiceException amazonServiceException) &&
+				(amazonServiceException.getStatusCode() ==
+					_STATUS_CODE_FILE_NOT_FOUND)) {
 
-		ObjectMetadata objectMetadata = _amazonS3.getObjectMetadata(
-			new GetObjectMetadataRequest(
-				_s3StoreConfiguration.bucketName(),
-				S3KeyTransformerUtil.getFileVersionKey(
-					companyId, repositoryId, fileName, versionLabel)));
+				throw new NoSuchFileException(
+					companyId, repositoryId, fileName);
+			}
 
-		if (objectMetadata == null) {
-			throw new NoSuchFileException(companyId, repositoryId, fileName);
+			throw _transform(amazonClientException);
 		}
-
-		return objectMetadata.getContentLength();
 	}
 
 	@Override

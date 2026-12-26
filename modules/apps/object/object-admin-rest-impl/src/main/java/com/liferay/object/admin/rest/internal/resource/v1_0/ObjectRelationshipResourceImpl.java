@@ -159,40 +159,8 @@ public class ObjectRelationshipResourceImpl
 				getObjectDefinitionByExternalReferenceCode(
 					externalReferenceCode, contextCompany.getCompanyId());
 
-		com.liferay.object.model.ObjectDefinition objectDefinition2 =
-			_getObjectDefinition2(objectRelationship);
-
-		objectRelationship.setParameterObjectFieldId(
-			() -> {
-				if (Validator.isNull(
-						objectRelationship.getParameterObjectFieldName())) {
-
-					return 0L;
-				}
-
-				ObjectField objectField =
-					_objectFieldLocalService.getObjectField(
-						objectDefinition2.getObjectDefinitionId(),
-						objectRelationship.getParameterObjectFieldName());
-
-				return objectField.getObjectFieldId();
-			});
-
-		return _toObjectRelationship(
-			_objectRelationshipService.addObjectRelationship(
-				objectRelationship.getExternalReferenceCode(),
-				objectDefinition1.getObjectDefinitionId(),
-				objectDefinition2.getObjectDefinitionId(),
-				objectRelationship.getParameterObjectFieldId(),
-				objectRelationship.getDeletionTypeAsString(),
-				LocalizedMapUtil.populateLocalizedMap(
-					objectRelationship.getDescription()),
-				GetterUtil.getBoolean(objectRelationship.getEdge()),
-				LocalizedMapUtil.populateLocalizedMap(
-					objectRelationship.getLabel()),
-				objectRelationship.getName(),
-				GetterUtil.getBoolean(objectRelationship.getSystem()),
-				objectRelationship.getTypeAsString(), null));
+		return postObjectDefinitionObjectRelationship(
+			objectDefinition1.getObjectDefinitionId(), objectRelationship);
 	}
 
 	@Override
@@ -212,12 +180,23 @@ public class ObjectRelationshipResourceImpl
 			objectDefinitionId2 = objectDefinition2.getObjectDefinitionId();
 		}
 
+		long parameterObjectFieldId = GetterUtil.getLong(
+			objectRelationship.getParameterObjectFieldId());
+
+		if (Validator.isNotNull(
+				objectRelationship.getParameterObjectFieldName())) {
+
+			ObjectField objectField = _objectFieldLocalService.getObjectField(
+				objectDefinitionId2,
+				objectRelationship.getParameterObjectFieldName());
+
+			parameterObjectFieldId = objectField.getObjectFieldId();
+		}
+
 		return _toObjectRelationship(
 			_objectRelationshipService.addObjectRelationship(
 				objectRelationship.getExternalReferenceCode(),
-				objectDefinitionId, objectDefinitionId2,
-				GetterUtil.getLong(
-					objectRelationship.getParameterObjectFieldId()),
+				objectDefinitionId, objectDefinitionId2, parameterObjectFieldId,
 				objectRelationship.getDeletionTypeAsString(),
 				LocalizedMapUtil.populateLocalizedMap(
 					objectRelationship.getDescription()),
@@ -245,16 +224,15 @@ public class ObjectRelationshipResourceImpl
 
 			objectRelationship.setParameterObjectFieldId(
 				() -> {
-					com.liferay.object.model.ObjectDefinition objectDefinition =
-						_objectDefinitionLocalService.
-							getObjectDefinitionByExternalReferenceCode(
-								objectRelationship.
-									getObjectDefinitionExternalReferenceCode2(),
-								contextCompany.getCompanyId());
+					com.liferay.object.model.ObjectRelationship
+						serviceBuilderObjectRelationship =
+							_objectRelationshipService.getObjectRelationship(
+								objectRelationshipId);
 
 					ObjectField objectField =
 						_objectFieldLocalService.getObjectField(
-							objectDefinition.getObjectDefinitionId(),
+							serviceBuilderObjectRelationship.
+								getObjectDefinitionId2(),
 							objectRelationship.getParameterObjectFieldName());
 
 					return objectField.getObjectFieldId();

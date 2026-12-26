@@ -5,12 +5,17 @@
 
 package com.liferay.commerce.pricing.web.internal.portlet.action;
 
+import com.liferay.commerce.discount.exception.NoSuchDiscountException;
+import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletException;
@@ -19,6 +24,7 @@ import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alec Sloan
@@ -39,6 +45,22 @@ public class EditCommerceDiscountMVCRenderCommand implements MVCRenderCommand {
 
 		_populatePortletDisplay(renderRequest);
 
+		try {
+			_commerceDiscountService.getCommerceDiscount(
+				ParamUtil.getLong(renderRequest, "commerceDiscountId"));
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchDiscountException ||
+				exception instanceof PrincipalException) {
+
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
+
 		return "/commerce_discounts/edit_commerce_discount.jsp";
 	}
 
@@ -57,5 +79,8 @@ public class EditCommerceDiscountMVCRenderCommand implements MVCRenderCommand {
 					themeDisplay.getPlid(), PortletRequest.RENDER_PHASE)
 			).buildString());
 	}
+
+	@Reference
+	private CommerceDiscountService _commerceDiscountService;
 
 }

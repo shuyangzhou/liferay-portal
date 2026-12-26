@@ -17,14 +17,16 @@ import org.osgi.service.component.annotations.Component;
  * @author Carlos Sierra Andrés
  */
 @Component(
-	property = {
-		"dynamic.include.key=/errors/code.jsp#application/json",
-		"mime.type=application/json"
-	},
+	property = "dynamic.include.key=/errors/code.jsp#application/json",
 	service = DynamicInclude.class
 )
 public class ApplicationJSONPortalErrorCodeDynamicInclude
 	extends BasePortalErrorCodeDynamicInclude {
+
+	@Override
+	protected String getContentType() {
+		return "application/json; charset=UTF-8";
+	}
 
 	@Override
 	protected void write(

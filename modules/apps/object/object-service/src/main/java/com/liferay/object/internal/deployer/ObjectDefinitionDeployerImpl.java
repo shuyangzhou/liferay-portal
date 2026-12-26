@@ -81,7 +81,6 @@ import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.SystemEventLocalService;
-import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.trash.TrashHandler;
@@ -160,8 +159,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 		SystemEventLocalService systemEventLocalService,
 		TextEmbeddingDocumentContributor textEmbeddingDocumentContributor,
 		WorkflowDefinitionLinkLocalService workflowDefinitionLinkLocalService,
-		ModelPreFilterContributor workflowStatusModelPreFilterContributor,
-		UserGroupRoleLocalService userGroupRoleLocalService) {
+		ModelPreFilterContributor workflowStatusModelPreFilterContributor) {
 
 		_accountEntryLocalService = accountEntryLocalService;
 		_accountEntryOrganizationRelLocalService =
@@ -203,7 +201,6 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 			workflowDefinitionLinkLocalService;
 		_workflowStatusModelPreFilterContributor =
 			workflowStatusModelPreFilterContributor;
-		_userGroupRoleLocalService = userGroupRoleLocalService;
 
 		_objectDefinitionTreeFactory = new ObjectDefinitionTreeFactory(
 			_objectDefinitionLocalService, _objectRelationshipLocalService);
@@ -455,14 +452,12 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 
 		ModelResourcePermission<ObjectEntry> modelResourcePermission =
 			new ObjectEntryModelResourcePermission(
-				_accountEntryLocalService,
-				_accountEntryOrganizationRelLocalService,
-				_depotEntryGroupRelLocalService, _depotEntryLocalService,
-				_groupLocalService, objectDefinition.getClassName(),
-				_objectActionLocalService, _objectDefinitionLocalService,
-				_objectEntryLocalService, consumerSupplier,
-				_objectFieldLocalService, portletResourcePermission,
-				_resourcePermissionLocalService, _userGroupRoleLocalService);
+				_accountEntryLocalService, _depotEntryGroupRelLocalService,
+				_depotEntryLocalService, _groupLocalService,
+				objectDefinition.getClassName(), _objectActionLocalService,
+				_objectDefinitionLocalService, _objectEntryLocalService,
+				consumerSupplier, _objectFieldLocalService,
+				portletResourcePermission, _resourcePermissionLocalService);
 
 		serviceRegistrations.add(
 			_bundleContext.registerService(
@@ -500,9 +495,8 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 			_bundleContext.registerService(
 				TrashHandler.class,
 				new ObjectEntryTrashHandler(
-					objectDefinition, _objectDefinitionLocalService,
-					_objectEntryLocalService, _objectEntryService,
-					_systemEventLocalService),
+					objectDefinition, _objectEntryLocalService,
+					_objectEntryService, _systemEventLocalService),
 				HashMapDictionaryBuilder.<String, Object>put(
 					"model.class.name", objectDefinition.getClassName()
 				).build()));
@@ -511,7 +505,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 				WorkflowHandler.class,
 				new ObjectEntryWorkflowHandler(
 					_kaleoDefinitionLocalService, objectDefinition,
-					_objectDefinitionLocalService, _objectEntryLocalService,
+					_objectEntryLocalService,
 					_workflowDefinitionLinkLocalService),
 				HashMapDictionaryBuilder.<String, Object>put(
 					"model.class.name", objectDefinition.getClassName()
@@ -704,7 +698,6 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 	private final SystemEventLocalService _systemEventLocalService;
 	private final TextEmbeddingDocumentContributor
 		_textEmbeddingDocumentContributor;
-	private final UserGroupRoleLocalService _userGroupRoleLocalService;
 	private final UserLocalService _userLocalService;
 	private final WorkflowDefinitionLinkLocalService
 		_workflowDefinitionLinkLocalService;

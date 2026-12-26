@@ -26,13 +26,7 @@ public class FallbackSettings extends BaseSettings {
 			return value;
 		}
 
-		String[] fallbackKeysArray = _fallbackKeys.get(key);
-
-		if (fallbackKeysArray == null) {
-			return null;
-		}
-
-		for (String fallbackKey : fallbackKeysArray) {
+		for (String fallbackKey : _fallbackKeys.get(key)) {
 			value = parentSettings.getValue(fallbackKey, null);
 
 			if (value != null) {
@@ -51,13 +45,7 @@ public class FallbackSettings extends BaseSettings {
 			return values;
 		}
 
-		String[] fallbackKeysArray = _fallbackKeys.get(key);
-
-		if (fallbackKeysArray == null) {
-			return null;
-		}
-
-		for (String fallbackKey : fallbackKeysArray) {
+		for (String fallbackKey : _fallbackKeys.get(key)) {
 			values = parentSettings.getValues(fallbackKey, null);
 
 			if (values != null) {

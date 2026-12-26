@@ -17,8 +17,6 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -42,12 +40,8 @@ public abstract class BaseSectionFragmentRenderer implements FragmentRenderer {
 		}
 
 		try {
-			JSONObject jsonObject = jsonFactory.createJSONObject(
+			return jsonFactory.createJSONObject(
 				StringUtil.read(getClass(), getConfigurationPath()));
-
-			return fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
-				ResourceBundleUtil.getBundle("content.Language", getClass()));
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {
@@ -101,9 +95,6 @@ public abstract class BaseSectionFragmentRenderer implements FragmentRenderer {
 
 	@Reference
 	protected Language language;
-
-	@Reference
-	protected Portal portal;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseSectionFragmentRenderer.class);

@@ -21,14 +21,16 @@ import org.osgi.service.component.annotations.Reference;
  * @author Carlos Sierra Andrés
  */
 @Component(
-	property = {
-		"dynamic.include.key=/errors/code.jsp#application/xml",
-		"mime.type=application/xml"
-	},
+	property = "dynamic.include.key=/errors/code.jsp#application/xml",
 	service = DynamicInclude.class
 )
 public class ApplicationXMLPortalErrorCodeDynamicInclude
 	extends BasePortalErrorCodeDynamicInclude {
+
+	@Override
+	protected String getContentType() {
+		return "application/xml; charset=UTF-8";
+	}
 
 	@Override
 	protected void write(

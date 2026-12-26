@@ -20,7 +20,10 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Localization;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletRequest;
@@ -95,6 +98,14 @@ public class CPOptionIndexer extends BaseIndexer<CPOption> {
 		}
 
 		Document document = getBaseModelDocument(CLASS_NAME, cpOption);
+
+		document.setSortableTextFields(
+			ArrayUtil.append(
+				PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS),
+				new String[] {
+					CPField.COMMERCE_OPTION_TYPE_KEY,
+					CPField.EXTERNAL_REFERENCE_CODE, CPField.KEY
+				}));
 
 		document.addKeyword(
 			CPField.EXTERNAL_REFERENCE_CODE,

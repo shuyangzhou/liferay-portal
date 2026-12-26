@@ -175,6 +175,12 @@ public class CommercePriceFormatterTest {
 		_assertPrice("1234567,89", expectedParsedPrice, LocaleUtil.ITALY);
 		_assertPrice("1234567.89", expectedParsedPrice, LocaleUtil.ITALY);
 
+		_assertPrice("0,125", "0.125", LocaleUtil.ITALY);
+		_assertPrice("0,125", "0.125", LocaleUtil.US);
+		_assertPrice("0.125", "0.125", LocaleUtil.ITALY);
+		_assertPrice("0.125", "0.125", LocaleUtil.US);
+		_assertPrice("1,525", "1525", LocaleUtil.US);
+
 		Assert.assertNotEquals(
 			expectedParsedPrice,
 			_commercePriceFormatter.parse(

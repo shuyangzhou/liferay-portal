@@ -7,7 +7,7 @@ package com.liferay.portal.cache.multiple.internal.cluster.link;
 
 import com.liferay.portal.cache.multiple.internal.PortalCacheClusterEvent;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -42,7 +42,8 @@ public class BlockingPortalCacheClusterEventQueue
 
 	@Override
 	public Set<PortalCacheClusterEvent> takeSnapshot() {
-		Set<PortalCacheClusterEvent> portalCacheClusterEvents = new HashSet<>();
+		Set<PortalCacheClusterEvent> portalCacheClusterEvents =
+			new LinkedHashSet<>();
 
 		_blockingQueue.drainTo(portalCacheClusterEvents);
 

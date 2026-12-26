@@ -25,20 +25,8 @@ public class RepositoryModelTitleComparatorTest {
 
 	@Test
 	public void testCompare() {
-		List<Object> repositoryModels = new ArrayList<>(
-			Arrays.asList(
-				_createDLFileEntry("B"), _createDLFolder("b"),
-				_createDLFileEntry("a"), _createDLFolder("A")));
-
-		RepositoryModelTitleComparator<Object> repositoryModelTitleComparator =
-			new RepositoryModelTitleComparator<>(true, true);
-
-		repositoryModels.sort(repositoryModelTitleComparator);
-
-		List<String> names = TransformUtil.transform(
-			repositoryModels, repositoryModelTitleComparator::getName);
-
-		Assert.assertEquals(Arrays.asList("A", "b", "a", "B"), names);
+		_testCompare(false, "b", "A", "B", "a");
+		_testCompare(true, "A", "b", "a", "B");
 	}
 
 	private DLFileEntry _createDLFileEntry(String title) {
@@ -61,6 +49,23 @@ public class RepositoryModelTitleComparatorTest {
 			}
 
 		};
+	}
+
+	private void _testCompare(boolean ascending, String... expectedNames) {
+		List<Object> repositoryModels = new ArrayList<>(
+			Arrays.asList(
+				_createDLFileEntry("B"), _createDLFolder("b"),
+				_createDLFileEntry("a"), _createDLFolder("A")));
+
+		RepositoryModelTitleComparator<Object> repositoryModelTitleComparator =
+			new RepositoryModelTitleComparator<>(ascending, true);
+
+		repositoryModels.sort(repositoryModelTitleComparator);
+
+		List<String> names = TransformUtil.transform(
+			repositoryModels, repositoryModelTitleComparator::getName);
+
+		Assert.assertEquals(Arrays.asList(expectedNames), names);
 	}
 
 }

@@ -12,9 +12,13 @@ import java.text.Format;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+
 import java.util.Calendar;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
@@ -95,48 +99,18 @@ public class DateUtil {
 	public static int getDaysBetween(
 		Date date1, Date date2, TimeZone timeZone) {
 
-		int daysBetween = 0;
+		ZoneId zoneId = ZoneId.systemDefault();
 
-		if (date1.after(date2)) {
-			Date tempDate = date1;
-
-			date1 = date2;
-			date2 = tempDate;
+		if (timeZone != null) {
+			zoneId = timeZone.toZoneId();
 		}
 
-		Calendar startCal = null;
-		Calendar endCal = null;
-
-		int offsetDate1 = 0;
-		int offsetDate2 = 0;
-
-		if (timeZone == null) {
-			startCal = new GregorianCalendar();
-			endCal = new GregorianCalendar();
-		}
-		else {
-			startCal = new GregorianCalendar(timeZone);
-			endCal = new GregorianCalendar(timeZone);
-
-			offsetDate1 = timeZone.getOffset(date1.getTime());
-			offsetDate2 = timeZone.getOffset(date2.getTime());
-		}
-
-		startCal.setTime(date1);
-
-		startCal.add(Calendar.MILLISECOND, offsetDate1);
-
-		endCal.setTime(date2);
-
-		endCal.add(Calendar.MILLISECOND, offsetDate2);
-
-		while (CalendarUtil.beforeByDay(startCal.getTime(), endCal.getTime())) {
-			startCal.add(Calendar.DAY_OF_MONTH, 1);
-
-			daysBetween++;
-		}
-
-		return daysBetween;
+		return (int)Math.abs(
+			ChronoUnit.DAYS.between(
+				LocalDate.ofInstant(
+					Instant.ofEpochMilli(date1.getTime()), zoneId),
+				LocalDate.ofInstant(
+					Instant.ofEpochMilli(date2.getTime()), zoneId)));
 	}
 
 	public static DateFormat getISO8601Format() {

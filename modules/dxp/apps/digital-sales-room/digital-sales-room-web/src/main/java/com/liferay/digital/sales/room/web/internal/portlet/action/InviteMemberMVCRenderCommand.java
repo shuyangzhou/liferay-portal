@@ -149,7 +149,7 @@ public class InviteMemberMVCRenderCommand implements MVCRenderCommand {
 						new InviteMemberDisplayContext(
 							emailAddress, group,
 							_portal.getHttpServletRequest(renderRequest),
-							ticket.getClassPK(), themeDisplay, ticket.getKey());
+							themeDisplay, ticket.getKey());
 
 				renderRequest.setAttribute(
 					WebKeys.PORTLET_DISPLAY_CONTEXT,

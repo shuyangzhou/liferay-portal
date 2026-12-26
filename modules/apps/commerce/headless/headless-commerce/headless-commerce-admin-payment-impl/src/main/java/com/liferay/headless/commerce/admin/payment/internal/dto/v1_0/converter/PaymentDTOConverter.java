@@ -67,7 +67,7 @@ public class PaymentDTOConverter
 				GetterUtil.getLong(dtoConverterContext.getId()));
 
 		CommerceCurrency commerceCurrency =
-			_commerceCurrencyLocalService.getCommerceCurrency(
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
 				commercePaymentEntry.getCompanyId(),
 				commercePaymentEntry.getCurrencyCode());
 
@@ -111,8 +111,21 @@ public class PaymentDTOConverter
 								commercePaymentEntry.getUserId()))));
 				setCurrencyCode(commercePaymentEntry::getCurrencyCode);
 				setCurrencyExternalReferenceCode(
-					commerceCurrency::getExternalReferenceCode);
-				setCurrencyId(commerceCurrency::getCommerceCurrencyId);
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getExternalReferenceCode();
+					});
+				setCurrencyId(
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getCommerceCurrencyId();
+					});
 				setDateCreated(commercePaymentEntry::getCreateDate);
 				setDateModified(commercePaymentEntry::getModifiedDate);
 				setErrorMessages(commercePaymentEntry::getErrorMessages);
@@ -164,6 +177,10 @@ public class PaymentDTOConverter
 	private String _formatAmount(
 			BigDecimal amount, CommerceCurrency commerceCurrency, Locale locale)
 		throws Exception {
+
+		if (commerceCurrency == null) {
+			return null;
+		}
 
 		if (amount == null) {
 			amount = BigDecimal.ZERO;

@@ -5,47 +5,41 @@
 
 package com.liferay.portal.monitoring.internal.statistics.portlet;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.monitoring.MonitoringException;
+import com.liferay.portal.kernel.monitoring.PortletRequestType;
 import com.liferay.portal.monitoring.internal.statistics.RequestStatistics;
 
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * @author Michael C. Han
  * @author Brian Wing Shun Chan
  */
-public class RenderRequestSummaryStatistics
-	implements PortletSummaryStatistics {
+public class PortletSummaryStatisticsImpl implements PortletSummaryStatistics {
 
-	public RenderRequestSummaryStatistics(
+	public PortletSummaryStatisticsImpl(
+		PortletRequestType portletRequestType,
 		ServerStatisticsHelper serverStatisticsHelper) {
 
+		_portletRequestType = portletRequestType;
 		_serverStatisticsHelper = serverStatisticsHelper;
 	}
 
 	@Override
 	public long getAverageTime() {
-		long averageTime = 0;
-
-		long count = 0;
+		List<RequestStatistics> requestStatisticsList = new ArrayList<>();
 
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
 
-			for (RequestStatistics requestStatistics :
-					companyStatistics.getRenderRequestStatisticsSet()) {
-
-				averageTime += requestStatistics.getAverageTime();
-
-				count++;
-			}
+			requestStatisticsList.addAll(
+				companyStatistics.getRequestStatisticsSet(_portletRequestType));
 		}
 
-		if (count > 0) {
-			return averageTime / count;
-		}
-
-		return 0;
+		return _getAverageTime(requestStatisticsList);
 	}
 
 	@Override
@@ -68,23 +62,7 @@ public class RenderRequestSummaryStatistics
 	public long getAverageTimeByPortlet(String portletId)
 		throws MonitoringException {
 
-		long averageTime = 0;
-
-		Set<CompanyStatistics> companyStatisticsSet =
-			_serverStatisticsHelper.getCompanyStatisticsSet();
-
-		for (CompanyStatistics companyStatistics : companyStatisticsSet) {
-			RequestStatistics requestStatistics =
-				companyStatistics.getRenderRequestStatistics(portletId);
-
-			averageTime += requestStatistics.getAverageTime();
-		}
-
-		if (!companyStatisticsSet.isEmpty()) {
-			return averageTime / companyStatisticsSet.size();
-		}
-
-		return averageTime;
+		return _getAverageTime(_getRequestStatisticsList(portletId));
 	}
 
 	@Override
@@ -95,7 +73,8 @@ public class RenderRequestSummaryStatistics
 			_serverStatisticsHelper.getCompanyStatistics(companyId);
 
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
 		return requestStatistics.getAverageTime();
 	}
@@ -108,7 +87,8 @@ public class RenderRequestSummaryStatistics
 			_serverStatisticsHelper.getCompanyStatistics(webId);
 
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
 		return requestStatistics.getAverageTime();
 	}
@@ -148,10 +128,10 @@ public class RenderRequestSummaryStatistics
 
 		long errorCount = 0;
 
-		for (CompanyStatistics companyStatistics :
-				_serverStatisticsHelper.getCompanyStatisticsSet()) {
+		for (RequestStatistics requestStatistics :
+				_getRequestStatisticsList(portletId)) {
 
-			errorCount += getErrorCountByPortlet(portletId, companyStatistics);
+			errorCount += requestStatistics.getErrorCount();
 		}
 
 		return errorCount;
@@ -180,15 +160,7 @@ public class RenderRequestSummaryStatistics
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
 
-			for (RequestStatistics requestStatistics :
-					companyStatistics.getRenderRequestStatisticsSet()) {
-
-				if (requestStatistics.getMaxTime() <= maxTime) {
-					continue;
-				}
-
-				maxTime = requestStatistics.getMaxTime();
-			}
+			maxTime = Math.max(maxTime, getMaxTimeByCompany(companyStatistics));
 		}
 
 		return maxTime;
@@ -196,18 +168,14 @@ public class RenderRequestSummaryStatistics
 
 	@Override
 	public long getMaxTimeByCompany(long companyId) throws MonitoringException {
-		CompanyStatistics companyStatistics =
-			_serverStatisticsHelper.getCompanyStatistics(companyId);
-
-		return companyStatistics.getMaxTime();
+		return getMaxTimeByCompany(
+			_serverStatisticsHelper.getCompanyStatistics(companyId));
 	}
 
 	@Override
 	public long getMaxTimeByCompany(String webId) throws MonitoringException {
-		CompanyStatistics companyStatistics =
-			_serverStatisticsHelper.getCompanyStatistics(webId);
-
-		return companyStatistics.getMaxTime();
+		return getMaxTimeByCompany(
+			_serverStatisticsHelper.getCompanyStatistics(webId));
 	}
 
 	@Override
@@ -216,16 +184,10 @@ public class RenderRequestSummaryStatistics
 
 		long maxTime = 0;
 
-		for (CompanyStatistics companyStatistics :
-				_serverStatisticsHelper.getCompanyStatisticsSet()) {
+		for (RequestStatistics requestStatistics :
+				_getRequestStatisticsList(portletId)) {
 
-			long curMaxTime = getMaxTimeByPortlet(portletId, companyStatistics);
-
-			if (curMaxTime <= maxTime) {
-				continue;
-			}
-
-			maxTime = curMaxTime;
+			maxTime = Math.max(maxTime, requestStatistics.getMaxTime());
 		}
 
 		return maxTime;
@@ -254,15 +216,8 @@ public class RenderRequestSummaryStatistics
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
 
-			for (RequestStatistics requestStatistics :
-					companyStatistics.getRenderRequestStatisticsSet()) {
-
-				if (requestStatistics.getMinTime() >= minTime) {
-					continue;
-				}
-
-				minTime = requestStatistics.getMinTime();
-			}
+			minTime = _getMinTime(
+				minTime, getMinTimeByCompany(companyStatistics));
 		}
 
 		return minTime;
@@ -270,18 +225,14 @@ public class RenderRequestSummaryStatistics
 
 	@Override
 	public long getMinTimeByCompany(long companyId) throws MonitoringException {
-		CompanyStatistics companyStatistics =
-			_serverStatisticsHelper.getCompanyStatistics(companyId);
-
-		return companyStatistics.getMinTime();
+		return getMinTimeByCompany(
+			_serverStatisticsHelper.getCompanyStatistics(companyId));
 	}
 
 	@Override
 	public long getMinTimeByCompany(String webId) throws MonitoringException {
-		CompanyStatistics companyStatistics =
-			_serverStatisticsHelper.getCompanyStatistics(webId);
-
-		return companyStatistics.getMinTime();
+		return getMinTimeByCompany(
+			_serverStatisticsHelper.getCompanyStatistics(webId));
 	}
 
 	@Override
@@ -290,16 +241,10 @@ public class RenderRequestSummaryStatistics
 
 		long minTime = 0;
 
-		for (CompanyStatistics companyStatistics :
-				_serverStatisticsHelper.getCompanyStatisticsSet()) {
+		for (RequestStatistics requestStatistics :
+				_getRequestStatisticsList(portletId)) {
 
-			long curMinTime = getMinTimeByPortlet(portletId, companyStatistics);
-
-			if (curMinTime >= minTime) {
-				continue;
-			}
-
-			minTime = curMinTime;
+			minTime = _getMinTime(minTime, requestStatistics.getMinTime());
 		}
 
 		return minTime;
@@ -356,11 +301,10 @@ public class RenderRequestSummaryStatistics
 
 		long requestCount = 0;
 
-		for (CompanyStatistics companyStatistics :
-				_serverStatisticsHelper.getCompanyStatisticsSet()) {
+		for (RequestStatistics requestStatistics :
+				_getRequestStatisticsList(portletId)) {
 
-			requestCount += getRequestCountByPortlet(
-				portletId, companyStatistics);
+			requestCount += requestStatistics.getRequestCount();
 		}
 
 		return requestCount;
@@ -417,11 +361,10 @@ public class RenderRequestSummaryStatistics
 
 		long successCount = 0;
 
-		for (CompanyStatistics companyStatistics :
-				_serverStatisticsHelper.getCompanyStatisticsSet()) {
+		for (RequestStatistics requestStatistics :
+				_getRequestStatisticsList(portletId)) {
 
-			successCount += getSuccessCountByPortlet(
-				portletId, companyStatistics);
+			successCount += requestStatistics.getSuccessCount();
 		}
 
 		return successCount;
@@ -478,11 +421,10 @@ public class RenderRequestSummaryStatistics
 
 		long timeoutCount = 0;
 
-		for (CompanyStatistics companyStatistics :
-				_serverStatisticsHelper.getCompanyStatisticsSet()) {
+		for (RequestStatistics requestStatistics :
+				_getRequestStatisticsList(portletId)) {
 
-			timeoutCount += getTimeoutCountByPortlet(
-				portletId, companyStatistics);
+			timeoutCount += requestStatistics.getTimeoutCount();
 		}
 
 		return timeoutCount;
@@ -507,27 +449,16 @@ public class RenderRequestSummaryStatistics
 	protected long getAverageTimeByCompany(
 		CompanyStatistics companyStatistics) {
 
-		long averageTime = 0;
-
-		Set<RequestStatistics> requestStatisticsSet =
-			companyStatistics.getRenderRequestStatisticsSet();
-
-		for (RequestStatistics requestStatistics : requestStatisticsSet) {
-			averageTime += requestStatistics.getAverageTime();
-		}
-
-		if (!requestStatisticsSet.isEmpty()) {
-			return averageTime / requestStatisticsSet.size();
-		}
-
-		return averageTime;
+		return _getAverageTime(
+			companyStatistics.getRequestStatisticsSet(_portletRequestType));
 	}
 
 	protected long getErrorCountByCompany(CompanyStatistics companyStatistics) {
 		long errorCount = 0;
 
 		for (RequestStatistics requestStatistics :
-				companyStatistics.getRenderRequestStatisticsSet()) {
+				companyStatistics.getRequestStatisticsSet(
+					_portletRequestType)) {
 
 			errorCount += requestStatistics.getErrorCount();
 		}
@@ -540,41 +471,58 @@ public class RenderRequestSummaryStatistics
 		throws MonitoringException {
 
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
 		return requestStatistics.getErrorCount();
+	}
+
+	protected long getMaxTimeByCompany(CompanyStatistics companyStatistics) {
+		long maxTime = 0;
+
+		for (RequestStatistics requestStatistics :
+				companyStatistics.getRequestStatisticsSet(
+					_portletRequestType)) {
+
+			maxTime = Math.max(maxTime, requestStatistics.getMaxTime());
+		}
+
+		return maxTime;
 	}
 
 	protected long getMaxTimeByPortlet(
 			String portletId, CompanyStatistics companyStatistics)
 		throws MonitoringException {
 
-		long maxTime = 0;
-
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
-		if (requestStatistics.getMaxTime() > maxTime) {
-			maxTime = requestStatistics.getMaxTime();
+		return Math.max(0, requestStatistics.getMaxTime());
+	}
+
+	protected long getMinTimeByCompany(CompanyStatistics companyStatistics) {
+		long minTime = 0;
+
+		for (RequestStatistics requestStatistics :
+				companyStatistics.getRequestStatisticsSet(
+					_portletRequestType)) {
+
+			minTime = _getMinTime(minTime, requestStatistics.getMinTime());
 		}
 
-		return maxTime;
+		return minTime;
 	}
 
 	protected long getMinTimeByPortlet(
 			String portletId, CompanyStatistics companyStatistics)
 		throws MonitoringException {
 
-		long minTime = 0;
-
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
-		if (requestStatistics.getMinTime() < minTime) {
-			minTime = requestStatistics.getMinTime();
-		}
-
-		return minTime;
+		return requestStatistics.getMinTime();
 	}
 
 	protected long getRequestCountByCompany(
@@ -583,7 +531,8 @@ public class RenderRequestSummaryStatistics
 		long requestCount = 0;
 
 		for (RequestStatistics requestStatistics :
-				companyStatistics.getRenderRequestStatisticsSet()) {
+				companyStatistics.getRequestStatisticsSet(
+					_portletRequestType)) {
 
 			requestCount += requestStatistics.getRequestCount();
 		}
@@ -596,7 +545,8 @@ public class RenderRequestSummaryStatistics
 		throws MonitoringException {
 
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
 		return requestStatistics.getRequestCount();
 	}
@@ -607,7 +557,8 @@ public class RenderRequestSummaryStatistics
 		long successCount = 0;
 
 		for (RequestStatistics requestStatistics :
-				companyStatistics.getRenderRequestStatisticsSet()) {
+				companyStatistics.getRequestStatisticsSet(
+					_portletRequestType)) {
 
 			successCount += requestStatistics.getSuccessCount();
 		}
@@ -620,7 +571,8 @@ public class RenderRequestSummaryStatistics
 		throws MonitoringException {
 
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
 		return requestStatistics.getSuccessCount();
 	}
@@ -631,7 +583,8 @@ public class RenderRequestSummaryStatistics
 		long timeoutCount = 0;
 
 		for (RequestStatistics requestStatistics :
-				companyStatistics.getRenderRequestStatisticsSet()) {
+				companyStatistics.getRequestStatisticsSet(
+					_portletRequestType)) {
 
 			timeoutCount += requestStatistics.getTimeoutCount();
 		}
@@ -644,11 +597,55 @@ public class RenderRequestSummaryStatistics
 		throws MonitoringException {
 
 		RequestStatistics requestStatistics =
-			companyStatistics.getRenderRequestStatistics(portletId);
+			companyStatistics.getRequestStatistics(
+				portletId, _portletRequestType);
 
 		return requestStatistics.getTimeoutCount();
 	}
 
+	private long _getAverageTime(
+		Collection<RequestStatistics> requestStatisticsCollection) {
+
+		long averageTime = 0;
+		long count = 0;
+
+		for (RequestStatistics requestStatistics :
+				requestStatisticsCollection) {
+
+			if (requestStatistics.getSuccessCount() == 0) {
+				continue;
+			}
+
+			averageTime += requestStatistics.getAverageTime();
+
+			count++;
+		}
+
+		if (count > 0) {
+			return averageTime / count;
+		}
+
+		return 0;
+	}
+
+	private long _getMinTime(long minTime1, long minTime2) {
+		if ((minTime1 == 0) || ((minTime2 != 0) && (minTime2 < minTime1))) {
+			return minTime2;
+		}
+
+		return minTime1;
+	}
+
+	private List<RequestStatistics> _getRequestStatisticsList(
+		String portletId) {
+
+		return TransformUtil.transform(
+			_serverStatisticsHelper.getCompanyStatisticsSet(),
+			companyStatistics -> companyStatistics.fetchRequestStatistics(
+				portletId, _portletRequestType));
+	}
+
+	private final PortletRequestType _portletRequestType;
 	private final ServerStatisticsHelper _serverStatisticsHelper;
 
 }

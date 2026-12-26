@@ -57,9 +57,7 @@ public class DefaultConfigurationAction
 
 		String value = getParameter(portletRequest, key);
 
-		if (defaultValue.equals(value) ||
-			StringUtil.equalsIgnoreBreakLine(defaultValue, value)) {
-
+		if (StringUtil.equalsIgnoreBreakLine(defaultValue, value)) {
 			try {
 				portletPreferences.reset(key);
 			}

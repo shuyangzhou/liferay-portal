@@ -92,9 +92,6 @@ public class StrutsUtil {
 						_log.warn(ioException);
 					}
 				}
-				catch (ServletException servletException) {
-					throw servletException;
-				}
 			}
 			finally {
 				if (throwable != null) {

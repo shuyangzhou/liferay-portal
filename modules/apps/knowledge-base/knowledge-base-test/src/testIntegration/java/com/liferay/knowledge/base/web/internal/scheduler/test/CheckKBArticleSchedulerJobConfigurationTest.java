@@ -128,6 +128,7 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 		_testExpireKBArticle();
 		_testExpireKBArticleWhenCheckLimitIsExceeded();
 		_testExpireKBArticleWhenKBArticleFails();
+		_testExpireKBArticleWhenKBArticleHasDraft();
 		_testExpireKBArticleWhenKBArticleIsInTrash();
 	}
 
@@ -540,6 +541,50 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 		}
 
 		_assertStatus(kbArticle, WorkflowConstants.STATUS_EXPIRED);
+	}
+
+	private void _testExpireKBArticleWhenKBArticleHasDraft() throws Exception {
+		ServiceContext serviceContext = _getServiceContext(_user);
+
+		KBArticle kbArticle = _addKBArticle(
+			new Date(System.currentTimeMillis() + (Time.MINUTE * 5)), null,
+			serviceContext);
+
+		kbArticle = _updateExpirationDate(kbArticle);
+
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		_kbArticleLocalService.updateKBArticle(
+			_user.getUserId(), kbArticle.getResourcePrimKey(),
+			kbArticle.getTitle(), kbArticle.getContent(),
+			kbArticle.getDescription(), null, null, kbArticle.getDisplayDate(),
+			null, null, null, null, serviceContext);
+
+		_kbArticleLocalService.moveKBArticleToTrash(
+			_user.getUserId(), kbArticle.getResourcePrimKey());
+
+		_kbArticleLocalService.checkKBArticles(_group.getCompanyId());
+
+		_assertStatus(kbArticle, WorkflowConstants.STATUS_IN_TRASH);
+
+		kbArticle = _kbArticleLocalService.getKBArticle(
+			kbArticle.getKbArticleId());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, kbArticle.getStatus());
+
+		_kbArticleLocalService.restoreKBArticleFromTrash(
+			_user.getUserId(), kbArticle.getResourcePrimKey());
+
+		_kbArticleLocalService.checkKBArticles(_group.getCompanyId());
+
+		_assertStatus(kbArticle, WorkflowConstants.STATUS_DRAFT);
+
+		kbArticle = _kbArticleLocalService.getKBArticle(
+			kbArticle.getKbArticleId());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_EXPIRED, kbArticle.getStatus());
 	}
 
 	private void _testExpireKBArticleWhenKBArticleIsInTrash() throws Exception {

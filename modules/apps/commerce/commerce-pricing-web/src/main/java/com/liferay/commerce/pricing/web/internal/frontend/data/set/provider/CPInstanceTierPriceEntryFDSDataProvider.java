@@ -11,6 +11,7 @@ import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
+import com.liferay.commerce.price.list.service.CommercePriceEntryService;
 import com.liferay.commerce.price.list.service.CommerceTierPriceEntryService;
 import com.liferay.commerce.pricing.web.internal.constants.CommercePricingFDSNames;
 import com.liferay.commerce.pricing.web.internal.model.InstanceTierPriceEntry;
@@ -72,20 +73,25 @@ public class CPInstanceTierPriceEntryFDSDataProvider
 		long commercePriceEntryId = ParamUtil.getLong(
 			httpServletRequest, "commercePriceEntryId");
 
+		CommercePriceEntry commercePriceEntry =
+			_commercePriceEntryService.getCommercePriceEntry(
+				commercePriceEntryId);
+
+		CommercePriceList commercePriceList =
+			commercePriceEntry.getCommercePriceList();
+
+		CommerceCurrency commerceCurrency =
+			commercePriceList.getCommerceCurrency();
+
+		CPInstance cpInstance = _cpInstanceLocalService.fetchCProductInstance(
+			commercePriceEntry.getCProductId(),
+			commercePriceEntry.getCPInstanceUuid());
+
 		return TransformUtil.transform(
 			_commerceTierPriceEntryService.getCommerceTierPriceEntries(
 				commercePriceEntryId, fdsPagination.getStartPosition(),
 				fdsPagination.getEndPosition()),
 			commerceTierPriceEntry -> {
-				CommercePriceEntry commercePriceEntry =
-					commerceTierPriceEntry.getCommercePriceEntry();
-
-				CommercePriceList commercePriceList =
-					commercePriceEntry.getCommercePriceList();
-
-				CommerceCurrency commerceCurrency =
-					commercePriceList.getCommerceCurrency();
-
 				CommerceMoney priceCommerceMoney =
 					commerceTierPriceEntry.getPriceCommerceMoney(
 						commerceCurrency.getCommerceCurrencyId());
@@ -95,11 +101,6 @@ public class CPInstanceTierPriceEntryFDSDataProvider
 				String createDateDescription = _language.getTimeDescription(
 					httpServletRequest,
 					System.currentTimeMillis() - createDate.getTime(), true);
-
-				CPInstance cpInstance =
-					_cpInstanceLocalService.fetchCProductInstance(
-						commercePriceEntry.getCProductId(),
-						commercePriceEntry.getCPInstanceUuid());
 
 				return new InstanceTierPriceEntry(
 					commerceTierPriceEntry.getCommerceTierPriceEntryId(),
@@ -180,6 +181,9 @@ public class CPInstanceTierPriceEntryFDSDataProvider
 
 		return _language.get(httpServletRequest, "yes");
 	}
+
+	@Reference
+	private CommercePriceEntryService _commercePriceEntryService;
 
 	@Reference
 	private CommercePriceFormatter _commercePriceFormatter;

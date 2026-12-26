@@ -41,13 +41,9 @@ public class SpringSessionSynchronization
 	}
 
 	@Override
-	public void afterCommit() {
-	}
-
-	@Override
 	public void afterCompletion(int status) {
 		try {
-			if (status != 0) {
+			if (status != STATUS_COMMITTED) {
 				Session session = _sessionHolder.getSession();
 
 				session.clear();

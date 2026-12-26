@@ -26,7 +26,3 @@ page import="com.liferay.portal.kernel.util.StringUtil" %>
 <liferay-theme:defineObjects />
 
 <portlet:defineObjects />
-
-<%
-MCPServerNavigationDisplayContext mcpServerNavigationDisplayContext = new MCPServerNavigationDisplayContext(request, liferayPortletResponse);
-%>

@@ -43,7 +43,6 @@ public class MVCCommandCache<T extends MVCCommand> {
 		String portletId, Class<T> mvcCommandClass, String mvcCommandPostFix) {
 
 		_emptyMVCCommand = emptyMVCCommand;
-		_mvcCommandClass = mvcCommandClass;
 		_mvcCommandPostFix = mvcCommandPostFix;
 
 		if (Validator.isNotNull(packagePrefix) &&
@@ -54,21 +53,23 @@ public class MVCCommandCache<T extends MVCCommand> {
 
 		_packagePrefix = packagePrefix;
 
+		String filterString = null;
+
 		if (portletId.equals(portletName)) {
-			_filterString =
+			filterString =
 				"(&(jakarta.portlet.name=" + portletId +
 					")(mvc.command.name=*))";
 		}
 		else {
-			_filterString = StringBundler.concat(
+			filterString = StringBundler.concat(
 				"(&(|(jakarta.portlet.name=", portletName,
 				")(jakarta.portlet.name=", portletId,
 				"))(mvc.command.name=*))");
 		}
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			SystemBundleUtil.getBundleContext(), _mvcCommandClass,
-			_filterString, _SERVICE_REFERENCE_MAPPER);
+			SystemBundleUtil.getBundleContext(), mvcCommandClass, filterString,
+			_SERVICE_REFERENCE_MAPPER);
 	}
 
 	public void close() {
@@ -158,9 +159,7 @@ public class MVCCommandCache<T extends MVCCommand> {
 		MVCCommandCache.class);
 
 	private final T _emptyMVCCommand;
-	private final String _filterString;
 	private final Map<String, T> _mvcCommandCache = new ConcurrentHashMap<>();
-	private final Class<T> _mvcCommandClass;
 	private final String _mvcCommandPostFix;
 	private final String _packagePrefix;
 	private final ServiceTrackerMap<String, T> _serviceTrackerMap;

@@ -42,22 +42,16 @@ public class ObjectEntryFolderInfoItemDetailsProvider
 		Class<? extends InfoItemIdentifier> infoItemIdentifierClass,
 		ObjectEntryFolder objectEntryFolder) {
 
-		if (!Objects.equals(
-				infoItemIdentifierClass, ClassPKInfoItemIdentifier.class) &&
-			!Objects.equals(
-				infoItemIdentifierClass, ERCInfoItemIdentifier.class)) {
-
-			return null;
-		}
-
 		if (Objects.equals(
 				infoItemIdentifierClass, ClassPKInfoItemIdentifier.class)) {
 
-			return new InfoItemDetails(
-				getInfoItemClassDetails(),
-				new InfoItemReference(
-					ObjectEntryFolder.class.getName(),
-					objectEntryFolder.getObjectEntryFolderId()));
+			return getInfoItemDetails(objectEntryFolder);
+		}
+
+		if (!Objects.equals(
+				infoItemIdentifierClass, ERCInfoItemIdentifier.class)) {
+
+			return null;
 		}
 
 		String scopeExternalReferenceCode = null;

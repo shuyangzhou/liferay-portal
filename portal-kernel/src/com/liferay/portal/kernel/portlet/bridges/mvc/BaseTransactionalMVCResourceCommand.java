@@ -12,8 +12,6 @@ import jakarta.portlet.PortletException;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
-import java.util.concurrent.Callable;
-
 /**
  * @author Igor Beslic
  */
@@ -26,18 +24,13 @@ public abstract class BaseTransactionalMVCResourceCommand
 		throws PortletException {
 
 		try {
-			Callable<Void> callable = new Callable<Void>() {
-
-				@Override
-				public Void call() throws Exception {
+			TransactionInvokerUtil.invoke(
+				getTransactionConfig(),
+				() -> {
 					doTransactionalCommand(resourceRequest, resourceResponse);
 
 					return null;
-				}
-
-			};
-
-			TransactionInvokerUtil.invoke(getTransactionConfig(), callable);
+				});
 		}
 		catch (Throwable throwable) {
 			if (throwable instanceof PortletException) {

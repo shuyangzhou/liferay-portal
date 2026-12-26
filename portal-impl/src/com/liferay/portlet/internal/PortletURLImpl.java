@@ -164,10 +164,6 @@ public class PortletURLImpl
 		return _cacheability;
 	}
 
-	public HttpServletRequest getHttpServletRequest() {
-		return _httpServletRequest;
-	}
-
 	public Layout getLayout() {
 		if (_layout == null) {
 			try {
@@ -189,10 +185,6 @@ public class PortletURLImpl
 		}
 
 		return _layout;
-	}
-
-	public String getLayoutFriendlyURL() {
-		return _layoutFriendlyURL;
 	}
 
 	@Override
@@ -241,10 +233,6 @@ public class PortletURLImpl
 	@Override
 	public long getPlid() {
 		return _plid;
-	}
-
-	public Portlet getPortlet() {
-		return _portlet;
 	}
 
 	public String getPortletFriendlyURLPath() {

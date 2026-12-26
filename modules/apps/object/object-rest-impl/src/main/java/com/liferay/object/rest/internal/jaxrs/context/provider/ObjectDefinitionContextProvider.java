@@ -7,8 +7,12 @@ package com.liferay.object.rest.internal.jaxrs.context.provider;
 
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.rest.internal.deployer.ObjectDefinitionDeployerImpl;
-import com.liferay.object.rest.internal.jaxrs.context.provider.util.ObjectContextProviderUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.ws.rs.ext.Provider;
 
@@ -32,9 +36,33 @@ public class ObjectDefinitionContextProvider
 
 	@Override
 	public ObjectDefinition createContext(Message message) {
-		return ObjectContextProviderUtil.getObjectDefinition(
-			message, _objectDefinitionDeployerImpl, _portal);
+		String restContextPath = (String)message.getContextualProperty(
+			"org.apache.cxf.message.Message.BASE_PATH");
+
+		restContextPath = restContextPath.substring(
+			restContextPath.indexOf("/o/"));
+
+		restContextPath = StringUtil.removeFirst(restContextPath, "/o");
+		restContextPath = StringUtil.replaceLast(restContextPath, '/', "");
+
+		long companyId = _portal.getCompanyId(
+			(HttpServletRequest)message.getContextualProperty("HTTP.REQUEST"));
+
+		try {
+			return _objectDefinitionDeployerImpl.getObjectDefinition(
+				companyId, restContextPath);
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(exception);
+			}
+
+			throw new RuntimeException(exception);
+		}
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		ObjectDefinitionContextProvider.class);
 
 	private final ObjectDefinitionDeployerImpl _objectDefinitionDeployerImpl;
 	private final Portal _portal;

@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
-import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.verify.model.VerifiableResourcedModel;
 import com.liferay.portal.model.impl.ResourcePermissionImpl;
 import com.liferay.portal.test.log.LogCapture;
@@ -31,7 +30,6 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.verify.VerifyProcess;
 import com.liferay.portal.verify.VerifyResourcePermissions;
 import com.liferay.portal.verify.model.GroupVerifiableResourcedModel;
-import com.liferay.portal.verify.model.RoleVerifiableModel;
 import com.liferay.portal.verify.test.util.BaseVerifyProcessTestCase;
 
 import java.util.List;
@@ -60,8 +58,11 @@ public class VerifyResourcePermissionsTest extends BaseVerifyProcessTestCase {
 				"com.liferay.portal.kernel.util.LoggingTimer",
 				LoggerTestUtil.INFO)) {
 
-			VerifyResourcePermissions.verify(
-				new GroupVerifiableResourcedModel());
+			VerifyResourcePermissions verifyResourcePermissions =
+				new VerifyResourcePermissions(
+					new GroupVerifiableResourcedModel());
+
+			verifyResourcePermissions.verify();
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
@@ -81,15 +82,6 @@ public class VerifyResourcePermissionsTest extends BaseVerifyProcessTestCase {
 		_testVerifyResourcedModel(
 			_group.getCompanyId(), _group.getGroupId(),
 			_group.getCreatorUserId(), new GroupVerifiableResourcedModel());
-	}
-
-	@Test
-	public void testVerifyRoleResourcedModel() throws Exception {
-		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
-
-		_testVerifyResourcedModel(
-			_role.getCompanyId(), _role.getRoleId(), _role.getUserId(),
-			new RoleVerifiableModel());
 	}
 
 	@Override
@@ -116,7 +108,10 @@ public class VerifyResourcePermissionsTest extends BaseVerifyProcessTestCase {
 		_resourcePermissionLocalService.deleteResourcePermission(
 			resourcePermission);
 
-		VerifyResourcePermissions.verify(verifiableResourcedModel);
+		VerifyResourcePermissions verifyResourcePermissions =
+			new VerifyResourcePermissions(verifiableResourcedModel);
+
+		verifyResourcePermissions.verify();
 
 		_entityCache.clearCache(ResourcePermissionImpl.class);
 		_finderCache.clearCache(ResourcePermissionImpl.class);
@@ -146,9 +141,6 @@ public class VerifyResourcePermissionsTest extends BaseVerifyProcessTestCase {
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
-
-	@DeleteAfterTestRun
-	private Role _role;
 
 	@Inject
 	private RoleLocalService _roleLocalService;

@@ -6,10 +6,16 @@
 package com.liferay.commerce.channel.web.internal.portlet.action;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
+import com.liferay.commerce.product.exception.NoSuchChannelException;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -40,7 +46,28 @@ public class EditCommerceChannelMVCRenderCommand implements MVCRenderCommand {
 
 		_populatePortletDisplay(renderRequest);
 
-		return "/edit_commerce_channel.jsp";
+		try {
+			CommerceChannel commerceChannel =
+				_commerceChannelService.fetchCommerceChannel(
+					ParamUtil.getLong(renderRequest, "commerceChannelId"));
+
+			if (commerceChannel == null) {
+				throw new NoSuchChannelException();
+			}
+
+			return "/edit_commerce_channel.jsp";
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchChannelException ||
+				exception instanceof PrincipalException) {
+
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
 	}
 
 	private void _populatePortletDisplay(RenderRequest renderRequest) {
@@ -57,6 +84,9 @@ public class EditCommerceChannelMVCRenderCommand implements MVCRenderCommand {
 					PortletRequest.RENDER_PHASE)
 			).buildString());
 	}
+
+	@Reference
+	private CommerceChannelService _commerceChannelService;
 
 	@Reference
 	private Portal _portal;

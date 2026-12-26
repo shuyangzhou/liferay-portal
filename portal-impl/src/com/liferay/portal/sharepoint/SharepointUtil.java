@@ -88,15 +88,19 @@ public class SharepointUtil {
 	}
 
 	public static String getStorageClass(String token) {
-		return _sharepointUtil._getStorageClass(token);
-	}
+		for (Map.Entry<String, String> entry : _storageMap.entrySet()) {
+			String value = entry.getValue();
 
-	public static String getStorageToken(String className) {
-		return _sharepointUtil._getStorageToken(className);
+			if (value.equals(token)) {
+				return entry.getKey();
+			}
+		}
+
+		return null;
 	}
 
 	public static Collection<String> getStorageTokens() {
-		return _sharepointUtil._getStorageTokens();
+		return _storageMap.values();
 	}
 
 	public static String replaceBackSlashes(String value) {
@@ -104,10 +108,14 @@ public class SharepointUtil {
 	}
 
 	public static String stripService(String url, boolean trailingSlash) {
-		return _sharepointUtil._stripService(url, trailingSlash);
+		url = _stripService(url, "sharepoint", trailingSlash);
+
+		return _stripService(url, "webdav", trailingSlash);
 	}
 
-	private SharepointUtil() {
+	private static Map<String, String> _createStorageMap() {
+		Map<String, String> storageMap = new HashMap<>();
+
 		String[] tokens = PropsUtil.getArray(
 			PropsKeys.SHAREPOINT_STORAGE_TOKENS);
 
@@ -121,38 +129,13 @@ public class SharepointUtil {
 				continue;
 			}
 
-			_storageMap.put(className, token);
-		}
-	}
-
-	private String _getStorageClass(String token) {
-		for (Map.Entry<String, String> entry : _storageMap.entrySet()) {
-			String value = entry.getValue();
-
-			if (value.equals(token)) {
-				return entry.getKey();
-			}
+			storageMap.put(className, token);
 		}
 
-		return null;
+		return storageMap;
 	}
 
-	private String _getStorageToken(String className) {
-		return _storageMap.get(className);
-	}
-
-	private Collection<String> _getStorageTokens() {
-		return _storageMap.values();
-	}
-
-	private String _stripService(String url, boolean trailingSlash) {
-		url = _stripService(url, "sharepoint", trailingSlash);
-		url = _stripService(url, "webdav", trailingSlash);
-
-		return url;
-	}
-
-	private String _stripService(
+	private static String _stripService(
 		String url, String service, boolean trailingSlash) {
 
 		if (trailingSlash) {
@@ -173,8 +156,6 @@ public class SharepointUtil {
 
 	private static final Log _log = LogFactoryUtil.getLog(SharepointUtil.class);
 
-	private static final SharepointUtil _sharepointUtil = new SharepointUtil();
-
-	private final Map<String, String> _storageMap = new HashMap<>();
+	private static final Map<String, String> _storageMap = _createStorageMap();
 
 }

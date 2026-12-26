@@ -189,10 +189,18 @@ public class ObjectLayoutResourceImpl extends BaseObjectLayoutResourceImpl {
 			objectLayout.setObjectDefinitionId(
 				objectDefinition::getObjectDefinitionId);
 		}
+		else if (objectLayout.getObjectDefinitionId() == null) {
+			com.liferay.object.model.ObjectLayout serviceBuilderObjectLayout =
+				_objectLayoutService.getObjectLayout(objectLayoutId);
+
+			objectLayout.setObjectDefinitionId(
+				serviceBuilderObjectLayout::getObjectDefinitionId);
+		}
 
 		return _toObjectLayout(
 			_objectLayoutService.updateObjectLayout(
-				objectLayoutId, objectLayout.getDefaultObjectLayout(),
+				objectLayoutId,
+				GetterUtil.getBoolean(objectLayout.getDefaultObjectLayout()),
 				LocalizedMapUtil.populateLocalizedMap(objectLayout.getName()),
 				transformToList(
 					objectLayout.getObjectLayoutTabs(),

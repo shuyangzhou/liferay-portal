@@ -87,7 +87,10 @@ public class ObjectDefinitionResourcePermissionUtil {
 			}
 
 			_objectDefinitionResourceActionDocumentsMap.put(
-				_getKey(objectDefinition), document);
+				_getKey(
+					objectDefinition.getCompanyId(),
+					objectDefinition.getObjectDefinitionId()),
+				document);
 		}
 	}
 
@@ -99,7 +102,9 @@ public class ObjectDefinitionResourcePermissionUtil {
 		throws Exception {
 
 		Document document = _objectDefinitionResourceActionDocumentsMap.remove(
-			_getKey(objectDefinition));
+			_getKey(
+				objectDefinition.getCompanyId(),
+				objectDefinition.getObjectDefinitionId()));
 
 		if (document == null) {
 			document = _readDocument(
@@ -157,13 +162,14 @@ public class ObjectDefinitionResourcePermissionUtil {
 			modelPermissions);
 	}
 
-	private static Serializable _getKey(ObjectDefinition objectDefinition) {
+	private static Serializable _getKey(
+		long companyId, long objectDefinitionId) {
+
 		if (PropsValues.DATABASE_PARTITION_ENABLED) {
-			return objectDefinition.getObjectDefinitionId() + StringPool.AT +
-				objectDefinition.getCompanyId();
+			return objectDefinitionId + StringPool.AT + companyId;
 		}
 
-		return objectDefinition.getObjectDefinitionId();
+		return objectDefinitionId;
 	}
 
 	private static String _getObjectActionPermissionKeys(
@@ -339,16 +345,8 @@ public class ObjectDefinitionResourcePermissionUtil {
 			return;
 		}
 
-		Serializable key = objectDefinitionId;
-
-		if (PropsValues.DATABASE_PARTITION_ENABLED) {
-			key =
-				objectDefinitionId + StringPool.AT +
-					objectDefinition.getCompanyId();
-		}
-
 		Document document = _objectDefinitionResourceActionDocumentsMap.remove(
-			key);
+			_getKey(objectDefinition.getCompanyId(), objectDefinitionId));
 
 		if (document != null) {
 			resourceActions.removeModelResources(document);

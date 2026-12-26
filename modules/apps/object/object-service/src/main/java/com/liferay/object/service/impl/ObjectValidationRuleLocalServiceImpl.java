@@ -61,6 +61,7 @@ import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.ExternalReferenceCodeModel;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
@@ -81,6 +82,7 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -423,21 +425,26 @@ public class ObjectValidationRuleLocalServiceImpl
 			long userId)
 		throws PortalException {
 
+		ObjectDefinition objectDefinition =
+			_objectDefinitionPersistence.findByPrimaryKey(
+				objectEntry.getObjectDefinitionId());
+
 		List<ObjectValidationRule> objectValidationRules = null;
 
 		if (ListUtil.isEmpty(externalReferenceCodes)) {
 			objectValidationRules = getObjectValidationRules(
-				objectEntry.getObjectDefinitionId(), true);
+				objectDefinition.getObjectDefinitionId(), true);
 		}
 		else {
 			objectValidationRules = _getObjectValidationRules(
-				TransformUtil.transform(
+				TransformUtil.unsafeTransform(
 					externalReferenceCodes,
 					externalReferenceCode -> {
 						ObjectValidationRule objectValidationRule =
-							fetchObjectValidationRule(
+							objectValidationRulePersistence.findByERC_C_ODI(
 								externalReferenceCode,
-								objectEntry.getObjectDefinitionId());
+								objectDefinition.getCompanyId(),
+								objectDefinition.getObjectDefinitionId());
 
 						if (objectValidationRule.isActive()) {
 							return objectValidationRule;
@@ -450,57 +457,15 @@ public class ObjectValidationRuleLocalServiceImpl
 		_validate(
 			objectEntry, objectEntry.getObjectDefinitionId(),
 			ObjectEntryPayloadUtil.getPayloadJSONObject(
-				_dtoConverterRegistry, _jsonFactory, null,
-				_objectDefinitionPersistence.fetchByPrimaryKey(
-					objectEntry.getObjectDefinitionId()),
+				_dtoConverterRegistry, _jsonFactory, null, objectDefinition,
 				objectEntry, objectEntry, null,
 				_userLocalService.getUser(userId)),
 			userId, objectValidationRules);
 	}
 
 	private void _addRelatedObjectEntryValues(
-			long objectDefinitionId, ObjectField relationshipObjectField,
-			long userId, Map<String, Object> values)
-		throws PortalException {
-
-		long primaryKey = MapUtil.getLong(
-			values, relationshipObjectField.getName());
-
-		if (primaryKey == 0) {
-			ListUtil.isNotEmptyForEach(
-				_objectFieldPersistence.findByObjectDefinitionId(
-					objectDefinitionId),
-				objectField -> values.put(
-					StringBundler.concat(
-						relationshipObjectField.getName(), StringPool.UNDERLINE,
-						objectField.getName()),
-					null));
-
-			return;
-		}
-
-		ObjectDefinition objectDefinition =
-			_objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId);
-
-		Map<String, Object> variables = ObjectEntryVariablesUtil.getVariables(
-			_dtoConverterRegistry, objectDefinition, false,
-			ObjectEntryPayloadUtil.getPayloadJSONObject(
-				_dtoConverterRegistry, _jsonFactory, objectDefinition,
-				primaryKey, _systemObjectDefinitionManagerRegistry, userId),
-			_systemObjectDefinitionManagerRegistry);
-
-		for (Map.Entry<String, Object> entry : variables.entrySet()) {
-			values.put(
-				StringBundler.concat(
-					relationshipObjectField.getName(), StringPool.UNDERLINE,
-					entry.getKey()),
-				entry.getValue());
-		}
-	}
-
-	private void _addRelatedObjectEntryValues(
-			long objectDefinitionId, String script, long userId,
-			Map<String, Object> variables)
+			long objectDefinitionId, Set<Long> relationshipObjectFieldIds,
+			String script, long userId, Map<String, Object> variables)
 		throws PortalException {
 
 		ObjectRelationshipLocalService objectRelationshipLocalService =
@@ -521,20 +486,41 @@ public class ObjectValidationRuleLocalServiceImpl
 				_objectFieldPersistence.findByPrimaryKey(
 					objectRelationship.getObjectFieldId2());
 
-			if (!script.contains(
-					relationshipObjectField.getName() + StringPool.UNDERLINE)) {
+			String prefix =
+				relationshipObjectField.getName() + StringPool.UNDERLINE;
+
+			if (!script.contains(prefix) ||
+				!relationshipObjectFieldIds.add(
+					relationshipObjectField.getObjectFieldId())) {
 
 				continue;
 			}
 
-			_addRelatedObjectEntryValues(
-				objectRelationship.getObjectDefinitionId1(),
-				relationshipObjectField, userId,
-				(Map<String, Object>)variables.get("baseModel"));
-			_addRelatedObjectEntryValues(
-				objectRelationship.getObjectDefinitionId1(),
-				relationshipObjectField, userId,
-				(Map<String, Object>)variables.get("originalBaseModel"));
+			Map<String, Object> baseModel = (Map<String, Object>)variables.get(
+				"baseModel");
+
+			long primaryKey = MapUtil.getLong(
+				baseModel, relationshipObjectField.getName());
+
+			Map<String, Object> relatedValuesMap = _getRelatedValuesMap(
+				objectRelationship.getObjectDefinitionId1(), prefix, primaryKey,
+				userId);
+
+			baseModel.putAll(relatedValuesMap);
+
+			Map<String, Object> originalBaseModel =
+				(Map<String, Object>)variables.get("originalBaseModel");
+
+			long originalPrimaryKey = MapUtil.getLong(
+				originalBaseModel, relationshipObjectField.getName());
+
+			if (originalPrimaryKey != primaryKey) {
+				relatedValuesMap = _getRelatedValuesMap(
+					objectRelationship.getObjectDefinitionId1(), prefix,
+					originalPrimaryKey, userId);
+			}
+
+			originalBaseModel.putAll(relatedValuesMap);
 		}
 	}
 
@@ -551,6 +537,40 @@ public class ObjectValidationRuleLocalServiceImpl
 		}
 
 		return objectValidationRules;
+	}
+
+	private Map<String, Object> _getRelatedValuesMap(
+			long objectDefinitionId, String prefix, long primaryKey,
+			long userId)
+		throws PortalException {
+
+		Map<String, Object> relatedValuesMap = new HashMap<>();
+
+		if (primaryKey == 0) {
+			ListUtil.isNotEmptyForEach(
+				_objectFieldPersistence.findByObjectDefinitionId(
+					objectDefinitionId),
+				objectField -> relatedValuesMap.put(
+					prefix + objectField.getName(), null));
+
+			return relatedValuesMap;
+		}
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId);
+
+		Map<String, Object> variables = ObjectEntryVariablesUtil.getVariables(
+			_dtoConverterRegistry, objectDefinition, false,
+			ObjectEntryPayloadUtil.getPayloadJSONObject(
+				_dtoConverterRegistry, _jsonFactory, objectDefinition,
+				primaryKey, _systemObjectDefinitionManagerRegistry, userId),
+			_systemObjectDefinitionManagerRegistry);
+
+		for (Map.Entry<String, Object> entry : variables.entrySet()) {
+			relatedValuesMap.put(prefix + entry.getKey(), entry.getValue());
+		}
+
+		return relatedValuesMap;
 	}
 
 	private List<ObjectValidationRuleSetting>
@@ -615,9 +635,18 @@ public class ObjectValidationRuleLocalServiceImpl
 				continue;
 			}
 
+			User user = _userLocalService.fetchUser(
+				objectValidationRule.getUserId());
+
+			if (user == null) {
+				user = _userLocalService.getUserByScreenName(
+					objectValidationRule.getCompanyId(),
+					UserConstants.SCREEN_NAME_DEFAULT_SERVICE_ACCOUNT);
+			}
+
 			_objectValidationRuleSettingLocalService.
 				addObjectValidationRuleSetting(
-					objectValidationRule.getUserId(),
+					user.getUserId(),
 					objectValidationRule.getObjectValidationRuleId(),
 					newObjectValidationRuleSetting.getName(),
 					newObjectValidationRuleSetting.getValue());
@@ -664,6 +693,8 @@ public class ObjectValidationRuleLocalServiceImpl
 			}
 		}
 
+		Set<Long> relationshipObjectFieldIds = new HashSet<>();
+
 		for (ObjectValidationRule objectValidationRule :
 				objectValidationRules) {
 
@@ -689,6 +720,7 @@ public class ObjectValidationRuleLocalServiceImpl
 
 				_addRelatedObjectEntryValues(
 					objectDefinition.getObjectDefinitionId(),
+					relationshipObjectFieldIds,
 					objectValidationRule.getScript(), userId, variables);
 
 				results = objectValidationRuleEngine.execute(

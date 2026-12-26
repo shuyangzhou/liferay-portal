@@ -16,7 +16,6 @@ import com.liferay.portal.dao.orm.hibernate.SQLServer2005Dialect;
 import com.liferay.portal.dao.orm.hibernate.SQLServer2008Dialect;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.sql.Connection;
 
@@ -25,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.sql.DataSource;
 
-import org.hibernate.dialect.DB2400Dialect;
 import org.hibernate.dialect.Dialect;
 import org.hibernate.engine.jdbc.dialect.internal.StandardDialectResolver;
 import org.hibernate.engine.jdbc.dialect.spi.DatabaseMetaDataDialectResolutionInfoAdapter;
@@ -98,21 +96,7 @@ public class DialectUtil {
 			}
 		}
 		catch (Exception exception) {
-			String msg = GetterUtil.getString(exception.getMessage());
-
-			if (msg.contains("explicitly set for database: DB2")) {
-				dialect = new DB2400Dialect();
-
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						"DB2400Dialect was dynamically chosen as the " +
-							"Hibernate dialect for DB2. This can be " +
-								"overriden in portal.properties");
-				}
-			}
-			else {
-				_log.error(exception);
-			}
+			_log.error(exception);
 		}
 
 		if (dialect == null) {

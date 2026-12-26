@@ -165,12 +165,6 @@ public class EditProfileDisplayContext {
 		).build();
 	}
 
-	public Map<String, Object> getProfileDataMasksProps() {
-		return HashMapBuilder.<String, Object>put(
-			"profileERC", _getProfileERC()
-		).build();
-	}
-
 	public String getTab() {
 		if (Validator.isNull(_getProfileERC())) {
 			return "profile-info";

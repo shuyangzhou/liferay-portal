@@ -172,9 +172,15 @@ public class DefaultMessageBus implements MessageBus {
 			BaseAsyncDestination baseAsyncDestination =
 				(BaseAsyncDestination)destination;
 
-			baseAsyncDestination.setMaximumQueueSize(
-				destinationWorkerConfiguration.maxQueueSize());
-			baseAsyncDestination.setWorkersSize(
+			int maximumQueueSize =
+				destinationWorkerConfiguration.maxQueueSize();
+
+			if (maximumQueueSize < 1) {
+				maximumQueueSize = Integer.MAX_VALUE;
+			}
+
+			baseAsyncDestination.applySizes(
+				maximumQueueSize,
 				destinationWorkerConfiguration.workerCoreSize(),
 				destinationWorkerConfiguration.workerMaxSize());
 		}
@@ -203,7 +209,7 @@ public class DefaultMessageBus implements MessageBus {
 			String destinationName = _factoryPidsToDestinationNames.remove(
 				factoryPid);
 
-			_destinationWorkerConfigurations.remove(destinationName);
+			_removeDestinationWorkerConfiguration(destinationName);
 		}
 
 		@Override
@@ -219,17 +225,37 @@ public class DefaultMessageBus implements MessageBus {
 				ConfigurableUtil.createConfigurable(
 					DestinationWorkerConfiguration.class, dictionary);
 
-			_factoryPidsToDestinationNames.put(
-				factoryPid, destinationWorkerConfiguration.destinationName());
+			String destinationName =
+				destinationWorkerConfiguration.destinationName();
+
+			String oldDestinationName = _factoryPidsToDestinationNames.put(
+				factoryPid, destinationName);
+
+			if ((oldDestinationName != null) &&
+				!oldDestinationName.equals(destinationName)) {
+
+				_removeDestinationWorkerConfiguration(oldDestinationName);
+			}
 
 			_destinationWorkerConfigurations.put(
-				destinationWorkerConfiguration.destinationName(),
-				destinationWorkerConfiguration);
+				destinationName, destinationWorkerConfiguration);
 
 			Destination destination = _serviceTrackerMap.getService(
-				destinationWorkerConfiguration.destinationName());
+				destinationName);
 
 			_updateDestination(destination, destinationWorkerConfiguration);
+		}
+
+		private void _removeDestinationWorkerConfiguration(
+			String destinationName) {
+
+			_destinationWorkerConfigurations.remove(destinationName);
+
+			if (_serviceTrackerMap.getService(destinationName) instanceof
+					BaseAsyncDestination baseAsyncDestination) {
+
+				baseAsyncDestination.restoreSizes();
+			}
 		}
 
 	}

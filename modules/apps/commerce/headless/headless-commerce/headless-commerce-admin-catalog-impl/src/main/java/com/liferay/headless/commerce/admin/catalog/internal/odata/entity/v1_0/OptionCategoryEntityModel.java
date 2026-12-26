@@ -5,6 +5,7 @@
 
 package com.liferay.headless.commerce.admin.catalog.internal.odata.entity.v1_0;
 
+import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.entity.StringEntityField;
@@ -18,8 +19,10 @@ public class OptionCategoryEntityModel implements EntityModel {
 
 	public OptionCategoryEntityModel() {
 		_entityFieldsMap = EntityModel.toEntityFieldsMap(
-			new StringEntityField("key", locale -> "key"),
-			new StringEntityField("title", locale -> "title"));
+			new StringEntityField(
+				"key", locale -> Field.getSortableFieldName("key_String")),
+			new StringEntityField(
+				"title", locale -> Field.getSortableFieldName(Field.TITLE)));
 	}
 
 	@Override

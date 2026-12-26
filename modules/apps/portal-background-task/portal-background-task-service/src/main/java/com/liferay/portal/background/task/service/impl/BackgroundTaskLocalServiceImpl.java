@@ -271,6 +271,8 @@ public class BackgroundTaskLocalServiceImpl
 			}
 			else if ((backgroundTask.getStatus() ==
 						BackgroundTaskConstants.STATUS_QUEUED) &&
+					 _backgroundTaskLockHelper.hasBackgroundTaskExecutor(
+						 backgroundTask.getTaskExecutorClassName()) &&
 					 !_backgroundTaskLockHelper.isLockedBackgroundTask(
 						 new BackgroundTaskImpl(backgroundTask))) {
 
@@ -282,6 +284,7 @@ public class BackgroundTaskLocalServiceImpl
 
 		for (BackgroundTask backgroundTask : staleBackgroundTasks) {
 			backgroundTask.setCompleted(true);
+			backgroundTask.setCompletionDate(new Date());
 			backgroundTask.setStatus(BackgroundTaskConstants.STATUS_FAILED);
 
 			backgroundTask = backgroundTaskPersistence.update(backgroundTask);

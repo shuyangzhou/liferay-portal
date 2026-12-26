@@ -8,7 +8,7 @@ package com.liferay.headless.commerce.delivery.cart.internal.dto.v1_0.converter;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.constants.CommerceOrderPaymentConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.model.CommerceMoney;
+import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.frontend.helper.CommerceOrderStepTrackerHelper;
 import com.liferay.commerce.frontend.model.StepModel;
@@ -374,6 +374,10 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 			BigDecimal price, CommerceCurrency commerceCurrency, Locale locale)
 		throws Exception {
 
+		if (commerceCurrency == null) {
+			return null;
+		}
+
 		if (price == null) {
 			price = BigDecimal.ZERO;
 		}
@@ -495,36 +499,19 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 	private Summary _getSummary(CommerceOrder commerceOrder, Locale locale)
 		throws Exception {
 
-		CommerceCurrency commerceCurrency = commerceOrder.getCommerceCurrency();
-
-		CommerceMoney commerceOrderPriceShippingValueCommerceMoney =
-			commerceOrder.getShippingMoney();
-
 		BigDecimal commerceOrderPriceShippingValuePrice =
-			commerceOrderPriceShippingValueCommerceMoney.getPrice();
-
-		CommerceMoney commerceOrderShippingValueWithTaxAmountCommerceMoney =
-			commerceOrder.getShippingWithTaxAmountMoney();
+			commerceOrder.getShippingAmount();
 
 		BigDecimal commerceOrderPriceShippingValueWithTaxAmountPrice =
 			commerceOrderPriceShippingValuePrice;
 
-		if (!commerceOrderShippingValueWithTaxAmountCommerceMoney.isEmpty()) {
+		if (commerceOrder.getShippingWithTaxAmount() != null) {
 			commerceOrderPriceShippingValueWithTaxAmountPrice =
-				commerceOrderShippingValueWithTaxAmountCommerceMoney.getPrice();
+				commerceOrder.getShippingWithTaxAmount();
 		}
 
-		CommerceMoney commerceOrderPriceSubtotalCommerceMoney =
-			commerceOrder.getSubtotalMoney();
-
-		BigDecimal orderPriceSubtotalPrice =
-			commerceOrderPriceSubtotalCommerceMoney.getPrice();
-
-		CommerceMoney commerceOrderPriceTotalCommerceMoney =
-			commerceOrder.getTotalMoney();
-
-		BigDecimal orderPriceTotalPrice =
-			commerceOrderPriceTotalCommerceMoney.getPrice();
+		BigDecimal orderPriceSubtotalPrice = commerceOrder.getSubtotal();
+		BigDecimal orderPriceTotalPrice = commerceOrder.getTotal();
 
 		CommerceChannel commerceChannel =
 			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
@@ -543,9 +530,21 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 		BigDecimal finalOrderPriceSubtotalPrice = orderPriceSubtotalPrice;
 		BigDecimal finalOrderPriceTotalPrice = orderPriceTotalPrice;
 
+		CommerceCurrency commerceCurrency =
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
+				commerceOrder.getCompanyId(),
+				commerceOrder.getCommerceCurrencyCode());
+
 		Summary summary = new Summary() {
 			{
-				setCurrency(() -> commerceCurrency.getName(locale));
+				setCurrency(
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getName(locale);
+					});
 				setItemsCount(
 					() ->
 						_commerceOrderItemService.
@@ -558,22 +557,25 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 				setShippingValue(
 					commerceOrderPriceShippingValuePrice::doubleValue);
 				setShippingValueFormatted(
-					() -> commerceOrderPriceShippingValueCommerceMoney.format(
+					() -> _formatPrice(
+						commerceOrderPriceShippingValuePrice, commerceCurrency,
 						locale));
 				setShippingValueWithTaxAmount(
 					finalOrderPriceShippingValueWithTaxAmountPrice::
 						doubleValue);
 				setShippingValueWithTaxAmountFormatted(
-					() ->
-						commerceOrderShippingValueWithTaxAmountCommerceMoney.
-							format(locale));
+					() -> _formatPrice(
+						commerceOrder.getShippingWithTaxAmount(),
+						commerceCurrency, locale));
 				setSubtotal(finalOrderPriceSubtotalPrice::doubleValue);
 				setSubtotalFormatted(
-					() -> commerceOrderPriceSubtotalCommerceMoney.format(
+					() -> _formatPrice(
+						finalOrderPriceSubtotalPrice, commerceCurrency,
 						locale));
 				setTotal(finalOrderPriceTotalPrice::doubleValue);
 				setTotalFormatted(
-					() -> commerceOrderPriceTotalCommerceMoney.format(locale));
+					() -> _formatPrice(
+						finalOrderPriceTotalPrice, commerceCurrency, locale));
 			}
 		};
 
@@ -888,6 +890,9 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
+
+	@Reference
+	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private CommerceOrderItemService _commerceOrderItemService;

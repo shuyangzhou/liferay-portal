@@ -18,8 +18,11 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.jabsorb.JSONSerializer;
@@ -114,56 +117,26 @@ public class LiferaySerializer extends AbstractSerializer {
 		String fieldName = null;
 
 		try {
-			Set<String> processedFieldNames = new HashSet<>();
+			for (Map.Entry<String, Field> entry :
+					_fieldEntriesClassValue.get(javaClass)) {
 
-			while (javaClass != null) {
-				Field[] declaredFields = javaClass.getDeclaredFields();
+				fieldName = entry.getKey();
 
-				for (Field field : declaredFields) {
-					fieldName = field.getName();
+				Field field = entry.getValue();
 
-					// Avoid processing overridden fields of super classes
+				Object fieldObject = ser.marshall(
+					serializerState, serializableJSONObject, field.get(object),
+					fieldName);
 
-					if (processedFieldNames.contains(fieldName)) {
-						continue;
-					}
+				// Omit the object entirely if it is a circular reference or
+				// duplicate. It will be regenerated in the fixups phase.
 
-					processedFieldNames.add(fieldName);
-
-					int modifiers = field.getModifiers();
-
-					// Only marshall fields that are not static or transient
-
-					if (((modifiers & Modifier.STATIC) == Modifier.STATIC) ||
-						((modifiers & Modifier.TRANSIENT) ==
-							Modifier.TRANSIENT)) {
-
-						continue;
-					}
-
-					field.setAccessible(true);
-
-					if (fieldName.startsWith("_")) {
-						fieldName = fieldName.substring(1);
-					}
-
-					Object fieldObject = ser.marshall(
-						serializerState, serializableJSONObject,
-						field.get(object), fieldName);
-
-					// Omit the object entirely if it is a circular reference or
-					// duplicate. It will be regenerated in the fixups phase.
-
-					if (JSONSerializer.CIRC_REF_OR_DUPLICATE != fieldObject) {
-						serializableJSONObject.put(fieldName, fieldObject);
-					}
-					else if (!serializableJSONObject.has(fieldName)) {
-						serializableJSONObject.put(
-							fieldName, field.get(object));
-					}
+				if (JSONSerializer.CIRC_REF_OR_DUPLICATE != fieldObject) {
+					serializableJSONObject.put(fieldName, fieldObject);
 				}
-
-				javaClass = javaClass.getSuperclass();
+				else if (!serializableJSONObject.has(fieldName)) {
+					serializableJSONObject.put(fieldName, field.get(object));
+				}
 			}
 		}
 		catch (Exception exception) {
@@ -358,69 +331,39 @@ public class LiferaySerializer extends AbstractSerializer {
 		String fieldName = null;
 
 		try {
-			Set<String> processedFieldNames = new HashSet<>();
+			for (Map.Entry<String, Field> entry :
+					_fieldEntriesClassValue.get(javaClass)) {
 
-			while (javaClass != null) {
-				Field[] fields = javaClass.getDeclaredFields();
+				fieldName = entry.getKey();
 
-				for (Field field : fields) {
-					fieldName = field.getName();
+				if (!serializableJSONObject.has(fieldName)) {
+					continue;
+				}
 
-					// Avoid processing overridden fields of super classes
+				Field field = entry.getValue();
+				Object value = null;
 
-					if (processedFieldNames.contains(fieldName)) {
-						continue;
-					}
-
-					processedFieldNames.add(fieldName);
-
-					int modifiers = field.getModifiers();
-
-					// Only unmarshall fields that are not static or transient
-
-					if (((modifiers & Modifier.STATIC) == Modifier.STATIC) ||
-						((modifiers & Modifier.TRANSIENT) ==
-							Modifier.TRANSIENT)) {
-
-						continue;
-					}
-
-					field.setAccessible(true);
-
-					if (fieldName.startsWith("_")) {
-						fieldName = fieldName.substring(1);
-					}
-
-					if (!serializableJSONObject.has(fieldName)) {
-						continue;
-					}
-
-					Object value = null;
-
-					try {
-						value = ser.unmarshall(
-							serializerState, field.getType(),
-							_getSafe(serializableJSONObject, fieldName));
-					}
-					catch (Exception exception) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(exception);
-						}
-					}
-
-					if (value == null) {
-						continue;
-					}
-
-					try {
-						field.set(javaClassInstance, value);
-					}
-					catch (Exception exception) {
-						_log.error(exception);
+				try {
+					value = ser.unmarshall(
+						serializerState, field.getType(),
+						_getSafe(serializableJSONObject, fieldName));
+				}
+				catch (Exception exception) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(exception);
 					}
 				}
 
-				javaClass = javaClass.getSuperclass();
+				if (value == null) {
+					continue;
+				}
+
+				try {
+					field.set(javaClassInstance, value);
+				}
+				catch (Exception exception) {
+					_log.error(exception);
+				}
 			}
 		}
 		catch (Exception exception) {
@@ -464,5 +407,56 @@ public class LiferaySerializer extends AbstractSerializer {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LiferaySerializer.class);
+
+	private static final ClassValue<List<Map.Entry<String, Field>>>
+		_fieldEntriesClassValue =
+			new ClassValue<List<Map.Entry<String, Field>>>() {
+
+				@Override
+				protected List<Map.Entry<String, Field>> computeValue(
+					Class<?> clazz) {
+
+					List<Map.Entry<String, Field>> fieldEntries =
+						new ArrayList<>();
+					Set<String> processedFieldNames = new HashSet<>();
+
+					while (clazz != null) {
+						for (Field field : clazz.getDeclaredFields()) {
+							String fieldName = field.getName();
+
+							// Avoid processing overridden fields of super
+							// classes
+
+							if (!processedFieldNames.add(fieldName)) {
+								continue;
+							}
+
+							int modifiers = field.getModifiers();
+
+							// Only process fields that are not static or
+							// transient
+
+							if (Modifier.isStatic(modifiers) ||
+								Modifier.isTransient(modifiers)) {
+
+								continue;
+							}
+
+							field.setAccessible(true);
+
+							if (fieldName.startsWith("_")) {
+								fieldName = fieldName.substring(1);
+							}
+
+							fieldEntries.add(Map.entry(fieldName, field));
+						}
+
+						clazz = clazz.getSuperclass();
+					}
+
+					return fieldEntries;
+				}
+
+			};
 
 }

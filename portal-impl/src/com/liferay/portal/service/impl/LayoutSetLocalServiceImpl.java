@@ -458,7 +458,7 @@ public class LayoutSetLocalServiceImpl extends LayoutSetLocalServiceBaseImpl {
 					PropsValues.THEME_SYNC_ON_GROUP)) {
 
 				LayoutSet otherLayoutSet = layoutSetPersistence.findByG_P(
-					layoutSet.getGroupId(), layoutSet.isPrivateLayout());
+					layoutSet.getGroupId(), !layoutSet.isPrivateLayout());
 
 				otherLayoutSet.setThemeId(themeId);
 				otherLayoutSet.setColorSchemeId(colorSchemeId);

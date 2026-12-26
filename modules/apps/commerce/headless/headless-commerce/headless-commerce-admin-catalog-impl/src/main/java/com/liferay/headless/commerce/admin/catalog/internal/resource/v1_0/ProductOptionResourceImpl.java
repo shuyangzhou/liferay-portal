@@ -228,8 +228,7 @@ public class ProductOptionResourceImpl extends BaseProductOptionResourceImpl {
 			for (ProductOptionValue productOptionValue : productOptionValues) {
 				ProductOptionValueUtil.addOrUpdateCPDefinitionOptionValueRel(
 					_cpDefinitionOptionValueRelService, _cpInstanceService,
-					productOptionValue,
-					cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
+					productOptionValue, cpDefinitionOptionRel,
 					_serviceContextHelper.getServiceContext(
 						cpDefinitionOptionRel.getGroupId()));
 			}
@@ -293,8 +292,7 @@ public class ProductOptionResourceImpl extends BaseProductOptionResourceImpl {
 			CPDefinitionOptionRel cpDefinitionOptionRel =
 				ProductOptionUtil.addOrUpdateCPDefinitionOptionRel(
 					_cpDefinitionOptionRelService, _cpOptionService,
-					productOption, cpDefinition.getCPDefinitionId(),
-					serviceContext);
+					productOption, cpDefinition, serviceContext);
 
 			serviceContext.setExpandoBridgeAttributes(null);
 
@@ -308,9 +306,7 @@ public class ProductOptionResourceImpl extends BaseProductOptionResourceImpl {
 			for (ProductOptionValue productOptionValue : productOptionValues) {
 				ProductOptionValueUtil.addOrUpdateCPDefinitionOptionValueRel(
 					_cpDefinitionOptionValueRelService, _cpInstanceService,
-					productOptionValue,
-					cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
-					serviceContext);
+					productOptionValue, cpDefinitionOptionRel, serviceContext);
 			}
 		}
 

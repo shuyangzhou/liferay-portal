@@ -62,8 +62,7 @@ public class RatingsEntryLocalServiceImpl
 			return;
 		}
 
-		ratingsEntryPersistence.removeByU_C_C(
-			userId, _classNameLocalService.getClassNameId(className), classPK);
+		ratingsEntryPersistence.remove(entry);
 
 		// Stats
 
@@ -167,31 +166,9 @@ public class RatingsEntryLocalServiceImpl
 		RatingsEntry entry = ratingsEntryPersistence.fetchByU_C_C(
 			userId, classNameId, classPK);
 
-		if (entry != null) {
-			double oldScore = entry.getScore();
+		int newEntries = 0;
 
-			entry.setScore(score);
-
-			entry = ratingsEntryPersistence.update(entry);
-
-			// Stats
-
-			RatingsStats stats = _ratingsStatsPersistence.fetchByC_C(
-				classNameId, classPK);
-
-			if (stats == null) {
-				stats = _ratingsStatsLocalService.addStats(
-					classNameId, classPK);
-			}
-
-			stats.setModifiedDate(new Date());
-			stats.setTotalScore(stats.getTotalScore() - oldScore + score);
-			stats.setAverageScore(
-				stats.getTotalScore() / stats.getTotalEntries());
-
-			_ratingsStatsPersistence.update(stats);
-		}
-		else {
+		if (entry == null) {
 			User user = _userPersistence.findByPrimaryKey(userId);
 
 			long entryId = counterLocalService.increment();
@@ -203,28 +180,31 @@ public class RatingsEntryLocalServiceImpl
 			entry.setUserName(user.getFullName());
 			entry.setClassNameId(classNameId);
 			entry.setClassPK(classPK);
-			entry.setScore(score);
 
-			entry = ratingsEntryPersistence.update(entry);
-
-			// Stats
-
-			RatingsStats stats = _ratingsStatsPersistence.fetchByC_C(
-				classNameId, classPK);
-
-			if (stats == null) {
-				stats = _ratingsStatsLocalService.addStats(
-					classNameId, classPK);
-			}
-
-			stats.setModifiedDate(new Date());
-			stats.setTotalEntries(stats.getTotalEntries() + 1);
-			stats.setTotalScore(stats.getTotalScore() + score);
-			stats.setAverageScore(
-				stats.getTotalScore() / stats.getTotalEntries());
-
-			_ratingsStatsPersistence.update(stats);
+			newEntries = 1;
 		}
+
+		double oldScore = entry.getScore();
+
+		entry.setScore(score);
+
+		entry = ratingsEntryPersistence.update(entry);
+
+		// Stats
+
+		RatingsStats stats = _ratingsStatsPersistence.fetchByC_C(
+			classNameId, classPK);
+
+		if (stats == null) {
+			stats = _ratingsStatsLocalService.addStats(classNameId, classPK);
+		}
+
+		stats.setModifiedDate(new Date());
+		stats.setTotalEntries(stats.getTotalEntries() + newEntries);
+		stats.setTotalScore(stats.getTotalScore() - oldScore + score);
+		stats.setAverageScore(stats.getTotalScore() / stats.getTotalEntries());
+
+		_ratingsStatsPersistence.update(stats);
 
 		// Social
 

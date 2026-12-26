@@ -51,6 +51,8 @@ public class EditListTypeDefinitionMVCRenderCommand
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/error.jsp";
 		}
 
 		renderRequest.setAttribute(

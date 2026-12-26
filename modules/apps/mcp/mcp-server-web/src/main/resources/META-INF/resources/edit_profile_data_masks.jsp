@@ -16,6 +16,6 @@ EditProfileDisplayContext editProfileDisplayContext = new EditProfileDisplayCont
 >
 	<react:component
 		module="{EditProfileDataMasks} from mcp-server-web"
-		props="<%= editProfileDisplayContext.getProfileDataMasksProps() %>"
+		props="<%= editProfileDisplayContext.getAdditionalProps() %>"
 	/>
 </clay:container-fluid>

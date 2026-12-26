@@ -25,6 +25,7 @@ import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryDefault
 import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryGroupIdException;
 import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryLayoutPageTemplateCollectionIdException;
 import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryLayoutPageTemplateEntryKeyException;
+import com.liferay.layout.page.template.exception.LayoutPageTemplateEntryNameException;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -538,6 +539,24 @@ public class LayoutPageTemplateEntryLocalServiceTest {
 			layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
 			basicLayoutPageTemplateCollection.
 				getLayoutPageTemplateCollectionId());
+
+		LayoutPageTemplateEntry duplicateLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				layoutPageTemplateEntry.getName(),
+				layoutPageTemplateEntry.getType(),
+				WorkflowConstants.STATUS_DRAFT);
+
+		Assert.assertThrows(
+			LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class,
+			() ->
+				_layoutPageTemplateEntryLocalService.
+					moveLayoutPageTemplateEntry(
+						duplicateLayoutPageTemplateEntry.
+							getLayoutPageTemplateEntryId(),
+						basicLayoutPageTemplateCollection.
+							getLayoutPageTemplateCollectionId()));
 
 		LayoutPageTemplateCollection displayPageLayoutPageTemplateCollection =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(

@@ -204,9 +204,8 @@ public class CommerceTierCommercePriceEntryDisplayContext
 			return StringPool.BLANK;
 		}
 
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commerceTierPriceEntry.getDiscountLevel1());
+		return formatDiscountLevel(
+			commerceCurrency, commerceTierPriceEntry.getDiscountLevel1());
 	}
 
 	public String getDiscountLevel2(CommerceCurrency commerceCurrency)
@@ -221,9 +220,8 @@ public class CommerceTierCommercePriceEntryDisplayContext
 			return StringPool.BLANK;
 		}
 
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commerceTierPriceEntry.getDiscountLevel2());
+		return formatDiscountLevel(
+			commerceCurrency, commerceTierPriceEntry.getDiscountLevel2());
 	}
 
 	public String getDiscountLevel3(CommerceCurrency commerceCurrency)
@@ -238,9 +236,8 @@ public class CommerceTierCommercePriceEntryDisplayContext
 			return StringPool.BLANK;
 		}
 
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commerceTierPriceEntry.getDiscountLevel3());
+		return formatDiscountLevel(
+			commerceCurrency, commerceTierPriceEntry.getDiscountLevel3());
 	}
 
 	public String getDiscountLevel4(CommerceCurrency commerceCurrency)
@@ -255,9 +252,8 @@ public class CommerceTierCommercePriceEntryDisplayContext
 			return StringPool.BLANK;
 		}
 
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commerceTierPriceEntry.getDiscountLevel4());
+		return formatDiscountLevel(
+			commerceCurrency, commerceTierPriceEntry.getDiscountLevel4());
 	}
 
 	public String getPrice(CommerceCurrency commerceCurrency)

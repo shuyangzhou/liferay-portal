@@ -48,10 +48,6 @@ public class SharepointRequest {
 		return _bytes;
 	}
 
-	public long getCompanyId() {
-		return _user.getCompanyId();
-	}
-
 	public HttpServletRequest getHttpServletRequest() {
 		return _httpServletRequest;
 	}
@@ -80,10 +76,6 @@ public class SharepointRequest {
 
 	public User getUser() {
 		return _user;
-	}
-
-	public long getUserId() {
-		return _user.getUserId();
 	}
 
 	public void setBytes(byte[] bytes) {

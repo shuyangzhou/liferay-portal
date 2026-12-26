@@ -15,7 +15,6 @@ import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Bucket;
-import com.google.cloud.storage.BucketInfo;
 import com.google.cloud.storage.CopyWriter;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageBatch;
@@ -99,15 +98,11 @@ public class GCSStore implements Store {
 			String versionLabel, InputStream inputStream)
 		throws PortalException {
 
-		if (hasFile(companyId, repositoryId, fileName, versionLabel)) {
-			deleteFile(companyId, repositoryId, fileName, versionLabel);
-		}
-
 		String path = _getFileVersionKey(
 			companyId, repositoryId, fileName, versionLabel);
 
 		BlobInfo blobInfo = BlobInfo.newBuilder(
-			_getBucketInfo(), path
+			_gcsStoreConfiguration.bucketName(), path
 		).build();
 
 		try (WriteChannel writeChannel = _getWriteChannel(blobInfo)) {
@@ -226,13 +221,26 @@ public class GCSStore implements Store {
 		long companyId, long repositoryId, String fileName,
 		String versionLabel) {
 
-		String path = _getFileVersionKey(
-			companyId, repositoryId, fileName, versionLabel);
+		if (Validator.isNotNull(versionLabel)) {
+			Blob blob = _gcsStore.get(
+				BlobId.of(
+					_gcsStoreConfiguration.bucketName(),
+					_getFileVersionKey(
+						companyId, repositoryId, fileName, versionLabel)));
+
+			if (blob == null) {
+				return false;
+			}
+
+			return true;
+		}
 
 		Page<Blob> blobPage = _gcsStore.list(
 			_gcsStoreConfiguration.bucketName(),
 			Storage.BlobListOption.pageSize(1),
-			Storage.BlobListOption.prefix(path));
+			Storage.BlobListOption.prefix(
+				_getFileVersionKey(
+					companyId, repositoryId, fileName, StringPool.BLANK)));
 
 		Iterable<Blob> filesFoundIterable = blobPage.getValues();
 
@@ -372,16 +380,6 @@ public class GCSStore implements Store {
 		catch (StorageException storageException) {
 			_log.error("Unable to delete " + path, storageException);
 		}
-	}
-
-	private BucketInfo _getBucketInfo() {
-		if (_bucketInfo == null) {
-			_bucketInfo = BucketInfo.newBuilder(
-				_gcsStoreConfiguration.bucketName()
-			).build();
-		}
-
-		return _bucketInfo;
 	}
 
 	private String _getDirectoryKey(
@@ -643,7 +641,6 @@ public class GCSStore implements Store {
 
 	private static final Log _log = LogFactoryUtil.getLog(GCSStore.class);
 
-	private BucketInfo _bucketInfo;
 	private Blob.BlobSourceOption _decryptBlobBlobSourceOption;
 	private Storage.BlobSourceOption _decryptStorageBlobSourceOption;
 	private Storage.BlobWriteOption _encryptStorageBlobWriteOption;

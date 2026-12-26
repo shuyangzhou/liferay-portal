@@ -71,12 +71,6 @@ public abstract class BaseSharepointStorageImpl implements SharepointStorage {
 	}
 
 	@Override
-	public void getParentFolderIds(
-			long groupId, String path, List<Long> folderIds)
-		throws Exception {
-	}
-
-	@Override
 	public Tree[] moveDocument(SharepointRequest sharepointRequest)
 		throws Exception {
 
@@ -220,6 +214,11 @@ public abstract class BaseSharepointStorageImpl implements SharepointStorage {
 		}
 
 		return folderIds.getLast();
+	}
+
+	protected void getParentFolderIds(
+			long groupId, String path, List<Long> folderIds)
+		throws Exception {
 	}
 
 	protected String getParentFolderPath(String path) {

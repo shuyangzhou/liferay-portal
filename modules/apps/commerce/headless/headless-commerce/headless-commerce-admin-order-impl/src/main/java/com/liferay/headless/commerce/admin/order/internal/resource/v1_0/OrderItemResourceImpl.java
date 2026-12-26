@@ -364,6 +364,8 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 					(BigDecimal)GetterUtil.getNumber(
 						orderItem.getUnitPriceWithTaxAmount(),
 						BigDecimal.ZERO));
+
+			_recalculatePrice(commerceOrder);
 		}
 
 		// Expando
@@ -493,6 +495,8 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 					(BigDecimal)GetterUtil.get(
 						orderItem.getUnitPriceWithTaxAmount(),
 						commerceOrderItem.getUnitPriceWithTaxAmount()));
+
+			_recalculatePrice(commerceOrder);
 		}
 
 		// Expando
@@ -515,6 +519,18 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 			CommerceOrderItem.class.getName(), contextCompany.getCompanyId(),
 			orderItem.getCustomFields(),
 			contextAcceptLanguage.getPreferredLocale());
+	}
+
+	private void _recalculatePrice(CommerceOrder commerceOrder)
+		throws Exception {
+
+		_commerceOrderService.recalculatePrice(
+			commerceOrder.getCommerceOrderId(),
+			_commerceContextFactory.create(
+				commerceOrder.getCommerceAccountId(),
+				commerceOrder.getGroupId(), null,
+				commerceOrder.getCommerceOrderId(),
+				contextCompany.getCompanyId()));
 	}
 
 	private OrderItem _toOrderItem(long commerceOrderItemId) throws Exception {
@@ -629,6 +645,8 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 					(BigDecimal)GetterUtil.get(
 						orderItem.getUnitPriceWithTaxAmount(),
 						commerceOrderItem.getUnitPriceWithTaxAmount()));
+
+			_recalculatePrice(commerceOrder);
 		}
 
 		// Expando

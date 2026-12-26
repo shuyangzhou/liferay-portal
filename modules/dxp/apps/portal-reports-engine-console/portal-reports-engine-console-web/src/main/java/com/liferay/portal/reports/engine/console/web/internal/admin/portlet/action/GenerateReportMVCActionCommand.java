@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.CalendarUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.reports.engine.console.constants.ReportsEngineConsolePortletKeys;
 import com.liferay.portal.reports.engine.console.model.Definition;
@@ -72,14 +71,11 @@ public class GenerateReportMVCActionCommand extends BaseMVCActionCommand {
 
 		JSONArray entryReportParametersJSONArray =
 			_jsonFactory.createJSONArray();
-		JSONArray reportParametersJSONArray = _jsonFactory.createJSONArray();
 
 		Definition definition = _definitionService.getDefinition(definitionId);
 
-		if (Validator.isNotNull(definition.getReportParameters())) {
-			reportParametersJSONArray = _jsonFactory.createJSONArray(
-				definition.getReportParameters());
-		}
+		JSONArray reportParametersJSONArray = _jsonFactory.createJSONArray(
+			definition.getReportParameters());
 
 		for (int i = 0; i < reportParametersJSONArray.length(); i++) {
 			JSONObject definitionReportParameterJSONObject =

@@ -1105,6 +1105,6 @@ public class CallableStatementWrapper
 		return _callableStatement.wasNull();
 	}
 
-	private volatile CallableStatement _callableStatement;
+	private final CallableStatement _callableStatement;
 
 }

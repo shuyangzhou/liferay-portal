@@ -51,10 +51,16 @@ public class CPSpecificationOptionModelDocumentContributor
 
 		document.addKeyword(
 			CPField.FACETABLE, cpSpecificationOption.isFacetable());
-		document.addText(CPField.KEY, cpSpecificationOption.getKey());
+		document.addTextSortable(CPField.KEY, cpSpecificationOption.getKey());
 		document.addKeyword(CPField.VISIBLE, cpSpecificationOption.isVisible());
 		document.addNumberSortable(
 			Field.PRIORITY, cpSpecificationOption.getPriority());
+		document.addLocalizedKeyword(
+			"localized_title",
+			_localization.populateLocalizationMap(
+				cpSpecificationOption.getTitleMap(),
+				cpSpecificationOption.getDefaultLanguageId(), 0),
+			true, true);
 
 		String[] languageIds = _localization.getAvailableLanguageIds(
 			cpSpecificationOption.getTitle());

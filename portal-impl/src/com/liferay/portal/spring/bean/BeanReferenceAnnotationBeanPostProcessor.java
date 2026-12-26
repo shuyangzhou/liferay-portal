@@ -40,10 +40,6 @@ public class BeanReferenceAnnotationBeanPostProcessor
 		_beanFactory = beanFactory;
 	}
 
-	public void destroy() {
-		_beans.clear();
-	}
-
 	@Override
 	public Object postProcessAfterInitialization(Object bean, String beanName)
 		throws BeansException {

@@ -222,14 +222,11 @@ public class LiferayBeanFactory extends DefaultListableBeanFactory {
 					getBeanPostProcessors()) {
 
 				if (!(beanPostProcessor instanceof
-						InstantiationAwareBeanPostProcessor)) {
+						InstantiationAwareBeanPostProcessor
+							instantiationAwareBeanPostProcessor)) {
 
 					continue;
 				}
-
-				InstantiationAwareBeanPostProcessor
-					instantiationAwareBeanPostProcessor =
-						(InstantiationAwareBeanPostProcessor)beanPostProcessor;
 
 				if (!instantiationAwareBeanPostProcessor.
 						postProcessAfterInstantiation(

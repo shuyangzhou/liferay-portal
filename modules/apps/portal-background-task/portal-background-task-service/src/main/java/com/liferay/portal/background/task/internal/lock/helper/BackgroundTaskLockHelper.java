@@ -62,6 +62,20 @@ public class BackgroundTaskLockHelper {
 			isolationLevel;
 	}
 
+	public boolean hasBackgroundTaskExecutor(
+		String backgroundTaskExecutorClassName) {
+
+		BackgroundTaskExecutor backgroundTaskExecutor =
+			_backgroundTaskExecutorRegistry.getBackgroundTaskExecutor(
+				backgroundTaskExecutorClassName);
+
+		if (backgroundTaskExecutor == null) {
+			return false;
+		}
+
+		return true;
+	}
+
 	public boolean isLockedBackgroundTask(BackgroundTask backgroundTask) {
 		return _lockManager.isLocked(
 			BackgroundTaskExecutor.class.getName(), getLockKey(backgroundTask));

@@ -37,6 +37,8 @@ import jakarta.portlet.WindowStateException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.math.BigDecimal;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -119,19 +121,17 @@ public class CommercePriceEntryDisplayContext
 
 		CommercePriceEntry commercePriceEntry = getCommercePriceEntry();
 
-		return _cpInstanceLocalService.fetchCPInstance(
+		_cpInstance = _cpInstanceLocalService.fetchCPInstance(
 			commercePriceEntry.getCProductId(),
 			commercePriceEntry.getCPInstanceUuid());
+
+		return _cpInstance;
 	}
 
 	public List<CPInstanceUnitOfMeasure> getCPInstanceUnitOfMeasures()
 		throws Exception {
 
-		CommercePriceEntry commercePriceEntry = getCommercePriceEntry();
-
-		CPInstance cpInstance = _cpInstanceLocalService.fetchCPInstance(
-			commercePriceEntry.getCProductId(),
-			commercePriceEntry.getCPInstanceUuid());
+		CPInstance cpInstance = getCPInstance();
 
 		if (cpInstance == null) {
 			return Collections.emptyList();
@@ -189,68 +189,15 @@ public class CommercePriceEntryDisplayContext
 		return creationMenu;
 	}
 
-	public String getDiscountLevel1(CommerceCurrency commerceCurrency)
+	public String getFormattedDiscount(
+			CommerceCurrency commerceCurrency, BigDecimal discount)
 		throws PortalException {
 
-		CommercePriceEntry commercePriceEntry = getCommercePriceEntry();
-
-		if ((commercePriceEntry == null) ||
-			(commercePriceEntry.getDiscountLevel1() == null)) {
-
+		if (discount == null) {
 			return StringPool.BLANK;
 		}
 
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commercePriceEntry.getDiscountLevel1());
-	}
-
-	public String getDiscountLevel2(CommerceCurrency commerceCurrency)
-		throws PortalException {
-
-		CommercePriceEntry commercePriceEntry = getCommercePriceEntry();
-
-		if ((commercePriceEntry == null) ||
-			(commercePriceEntry.getDiscountLevel2() == null)) {
-
-			return StringPool.BLANK;
-		}
-
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commercePriceEntry.getDiscountLevel2());
-	}
-
-	public String getDiscountLevel3(CommerceCurrency commerceCurrency)
-		throws PortalException {
-
-		CommercePriceEntry commercePriceEntry = getCommercePriceEntry();
-
-		if ((commercePriceEntry == null) ||
-			(commercePriceEntry.getDiscountLevel3() == null)) {
-
-			return StringPool.BLANK;
-		}
-
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commercePriceEntry.getDiscountLevel3());
-	}
-
-	public String getDiscountLevel4(CommerceCurrency commerceCurrency)
-		throws PortalException {
-
-		CommercePriceEntry commercePriceEntry = getCommercePriceEntry();
-
-		if ((commercePriceEntry == null) ||
-			(commercePriceEntry.getDiscountLevel4() == null)) {
-
-			return StringPool.BLANK;
-		}
-
-		return _commercePriceFormatter.format(
-			commerceCurrency, false, cpRequestHelper.getLocale(),
-			commercePriceEntry.getDiscountLevel4());
+		return formatDiscountLevel(commerceCurrency, discount);
 	}
 
 	public String getPrice(CommerceCurrency commerceCurrency)

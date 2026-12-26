@@ -71,15 +71,8 @@ public class QueryDefinition<T> {
 		int status, long ownerUserId, boolean includeOwner, int start, int end,
 		OrderByComparator<T> orderByComparator) {
 
-		if (status == WorkflowConstants.STATUS_ANY) {
-			setStatus(WorkflowConstants.STATUS_IN_TRASH, true);
-		}
-		else {
-			setStatus(status);
-		}
+		this(status, ownerUserId, includeOwner);
 
-		_ownerUserId = ownerUserId;
-		_includeOwner = includeOwner;
 		_start = start;
 		_end = end;
 

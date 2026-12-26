@@ -68,6 +68,8 @@ public class EditObjectLayoutMVCRenderCommand implements MVCRenderCommand {
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/error.jsp";
 		}
 
 		return "/object_definitions/edit_object_layout.jsp";
