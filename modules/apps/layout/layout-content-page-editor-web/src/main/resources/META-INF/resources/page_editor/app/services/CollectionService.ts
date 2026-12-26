@@ -94,20 +94,35 @@ export default {
 		classNameId,
 		classPK,
 		collection,
+		externalReferenceCode,
+		segmentsExperienceId,
 	}: {
 		classNameId: string;
 		classPK: string;
 		collection: CollectionLayoutDataItem['config']['collection'];
+		externalReferenceCode?: string;
+		segmentsExperienceId: string;
 	}) {
+		const body: {
+			classNameId: string;
+			classPK: string;
+			externalReferenceCode?: string;
+			layoutObjectReference: string;
+			segmentsExperienceId: string;
+		} = {
+			classNameId,
+			classPK,
+			layoutObjectReference: JSON.stringify(collection),
+			segmentsExperienceId,
+		};
+
+		if (externalReferenceCode) {
+			body.externalReferenceCode = externalReferenceCode;
+		}
+
 		return serviceFetch<{totalNumberOfItems: number}>(
 			config.getCollectionItemCountURL,
-			{
-				body: {
-					classNameId,
-					classPK,
-					layoutObjectReference: JSON.stringify(collection),
-				},
-			}
+			{body}
 		);
 	},
 

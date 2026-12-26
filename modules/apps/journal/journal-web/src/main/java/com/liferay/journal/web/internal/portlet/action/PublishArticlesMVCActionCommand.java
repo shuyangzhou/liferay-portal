@@ -96,6 +96,10 @@ public class PublishArticlesMVCActionCommand extends BaseMVCActionCommand {
 		JournalArticle journalArticle =
 			_journalArticleLocalService.fetchArticle(groupId, articleId);
 
+		if (journalArticle == null) {
+			return null;
+		}
+
 		StagedModelDataHandler<JournalArticle> stagedModelDataHandler =
 			_getStagedModelDataHandler();
 

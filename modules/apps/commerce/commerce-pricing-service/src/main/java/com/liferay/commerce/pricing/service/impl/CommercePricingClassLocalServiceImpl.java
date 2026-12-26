@@ -387,7 +387,9 @@ public class CommercePricingClassLocalServiceImpl
 	private void _validate(Map<Locale, String> titleMap)
 		throws PortalException {
 
-		if ((titleMap == null) || titleMap.isEmpty()) {
+		if ((titleMap == null) ||
+			Validator.isNull(titleMap.get(LocaleUtil.getSiteDefault()))) {
+
 			throw new CommercePricingClassTitleException();
 		}
 	}

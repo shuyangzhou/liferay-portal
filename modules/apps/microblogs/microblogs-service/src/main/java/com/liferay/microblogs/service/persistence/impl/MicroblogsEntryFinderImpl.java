@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.dao.orm.SQLQuery;
 import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.dao.orm.Type;
 import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.social.kernel.model.SocialRelationConstants;
 
 import java.util.ArrayList;
@@ -156,6 +157,7 @@ public class MicroblogsEntryFinderImpl
 
 			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
 
+			queryPos.add(_portal.getClassNameId(MicroblogsEntry.class));
 			queryPos.add(companyId);
 			queryPos.add(MicroblogsEntryConstants.TYPE_EVERYONE);
 			queryPos.add(userId);
@@ -321,6 +323,7 @@ public class MicroblogsEntryFinderImpl
 
 			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
 
+			queryPos.add(_portal.getClassNameId(MicroblogsEntry.class));
 			queryPos.add(companyId);
 			queryPos.add(MicroblogsEntryConstants.TYPE_EVERYONE);
 			queryPos.add(userId);
@@ -374,5 +377,8 @@ public class MicroblogsEntryFinderImpl
 
 	@Reference
 	private CustomSQL _customSQL;
+
+	@Reference
+	private Portal _portal;
 
 }

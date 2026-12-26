@@ -106,7 +106,7 @@ public class PortletStagingBackgroundTaskExecutor
 					PROCESS_FLAG_PORTLET_STAGING_IN_PROCESS,
 				String.valueOf(
 					exportImportConfiguration.getExportImportConfigurationId()),
-				exportImportConfiguration);
+				exportImportConfiguration, throwable);
 
 			deleteTempLarOnFailure(file);
 

@@ -316,8 +316,9 @@ public class FormLayoutStructureItemImporter
 				}
 
 				if (Objects.equals(
-						unlocalizedFieldsStateEntry.getValue(),
-						LocalizationConfig.UnlocalizedFieldsState.DISABLED)) {
+						String.valueOf(unlocalizedFieldsStateEntry.getValue()),
+						LocalizationConfig.UnlocalizedFieldsState.DISABLED.
+							getValue())) {
 
 					return "disabled";
 				}

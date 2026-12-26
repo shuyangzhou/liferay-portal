@@ -43,8 +43,6 @@ public class CacheHelper {
 		};
 
 		bundleContext.addBundleListener(_bundleListener);
-
-		_lastRestartTime = System.currentTimeMillis();
 	}
 
 	public void appendCacheParam(
@@ -52,7 +50,8 @@ public class CacheHelper {
 		String resourcePath) {
 
 		if (cachePolicy == CachePolicy.NEVER) {
-			appendNeverCacheParam(sb);
+			URLUtil.appendParam(
+				sb, "t", String.valueOf(System.currentTimeMillis()));
 		}
 		else if (cachePolicy == CachePolicy.UNTIL_CHANGED) {
 			String mac = _digest(bundle, "META-INF/resources" + resourcePath);
@@ -61,28 +60,6 @@ public class CacheHelper {
 				URLUtil.appendParam(sb, "mac", mac);
 			}
 		}
-	}
-
-	/**
-	 * This is a compromise technique that may be used when a resource cannot be
-	 * checked for updates.
-	 *
-	 * It appends a "t" parameter to the URL with the last time the server was
-	 * started, which invalidates browser caches after every server restart.
-	 *
-	 * This is suboptimal in the sense that a server restart does not mean that
-	 * resources have been changed, but at least, it is efficient if servers
-	 * are not restarted very often, and guarantees that any upgrade of the
-	 * Portal invalidates browser caches (because you cannot upgrade without
-	 * restarting).
-	 */
-	public void appendLastRestartCacheParam(StringBundler sb) {
-		URLUtil.appendParam(sb, "t", String.valueOf(_lastRestartTime));
-	}
-
-	public void appendNeverCacheParam(StringBundler sb) {
-		URLUtil.appendParam(
-			sb, "t", String.valueOf(System.currentTimeMillis()));
 	}
 
 	public void destroy() {
@@ -151,6 +128,5 @@ public class CacheHelper {
 	private final BundleListener _bundleListener;
 	private final Map<Long, Map<String, String>> _digests =
 		new ConcurrentHashMap<>();
-	private final long _lastRestartTime;
 
 }

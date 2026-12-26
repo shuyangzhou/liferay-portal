@@ -168,20 +168,6 @@ public class CDIBeanPortletExtension implements Extension {
 		Set<Annotation> annotations = new HashSet<>(
 			annotatedType.getAnnotations());
 
-		if (annotations.remove(
-				annotatedType.getAnnotation(RequestScoped.class)) &&
-			!annotatedType.isAnnotationPresent(PortletRequestScoped.class)) {
-
-			annotations.add(_portletRequestScoped);
-		}
-
-		if (annotations.remove(
-				annotatedType.getAnnotation(SessionScoped.class)) &&
-			!annotatedType.isAnnotationPresent(PortletSessionScoped.class)) {
-
-			annotations.add(_portletSessionScoped);
-		}
-
 		if (Portlet.class.isAssignableFrom(discoveredClass) &&
 			!annotatedType.isAnnotationPresent(ApplicationScoped.class)) {
 
@@ -203,6 +189,20 @@ public class CDIBeanPortletExtension implements Extension {
 					"Automatically added @ApplicationScoped to " +
 						discoveredClass);
 			}
+		}
+
+		if (annotations.remove(
+				annotatedType.getAnnotation(RequestScoped.class)) &&
+			!annotatedType.isAnnotationPresent(PortletRequestScoped.class)) {
+
+			annotations.add(_portletRequestScoped);
+		}
+
+		if (annotations.remove(
+				annotatedType.getAnnotation(SessionScoped.class)) &&
+			!annotatedType.isAnnotationPresent(PortletSessionScoped.class)) {
+
+			annotations.add(_portletSessionScoped);
 		}
 
 		Set<Type> types = new HashSet<>(annotatedType.getTypeClosure());
@@ -279,6 +279,37 @@ public class CDIBeanPortletExtension implements Extension {
 
 				},
 				properties));
+
+		Bean<?> bean = beanManager.resolve(
+			beanManager.getBeans(ViewRenderer.class));
+
+		if (bean == null) {
+			Bundle bundle = bundleContext.getBundle();
+
+			Dictionary<String, String> headers = bundle.getHeaders(_ENGLISH_EN);
+
+			String importPackageHeader = headers.get("Import-Package");
+
+			boolean importsMvcPackage = false;
+
+			if (importPackageHeader.contains("jakarta.mvc;")) {
+				importsMvcPackage = true;
+			}
+
+			boolean importsMvcBindingPackage = false;
+
+			if (importPackageHeader.contains("jakarta.mvc.binding;")) {
+				importsMvcBindingPackage = true;
+			}
+
+			_viewRenderer = new ViewRendererMVCImpl(
+				beanManager, importsMvcBindingPackage, importsMvcPackage);
+		}
+		else {
+			_viewRenderer = (ViewRenderer)beanManager.getReference(
+				bean, bean.getBeanClass(),
+				beanManager.createCreationalContext(bean));
+		}
 
 		BeanFilterMethodInvoker beanFilterMethodInvoker =
 			new BeanFilterMethodInvoker() {
@@ -378,37 +409,6 @@ public class CDIBeanPortletExtension implements Extension {
 				beanFilterMethodInvoker,
 				new CDIBeanPortletMethodFactory(beanManager),
 				beanPortletMethodInvoker, _discoveredClasses, servletContext));
-
-		Bean<?> bean = beanManager.resolve(
-			beanManager.getBeans(ViewRenderer.class));
-
-		if (bean == null) {
-			Bundle bundle = bundleContext.getBundle();
-
-			Dictionary<String, String> headers = bundle.getHeaders(_ENGLISH_EN);
-
-			String importPackageHeader = headers.get("Import-Package");
-
-			boolean importsMvcPackage = false;
-
-			if (importPackageHeader.contains("jakarta.mvc;")) {
-				importsMvcPackage = true;
-			}
-
-			boolean importsMvcBindingPackage = false;
-
-			if (importPackageHeader.contains("jakarta.mvc.binding;")) {
-				importsMvcBindingPackage = true;
-			}
-
-			_viewRenderer = new ViewRendererMVCImpl(
-				beanManager, importsMvcBindingPackage, importsMvcPackage);
-		}
-		else {
-			_viewRenderer = (ViewRenderer)beanManager.getReference(
-				bean, bean.getBeanClass(),
-				beanManager.createCreationalContext(bean));
-		}
 	}
 
 	public void step4ApplicationScopedInitializedSync(

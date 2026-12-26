@@ -6,6 +6,8 @@
 package com.liferay.message.boards.web.internal.struts;
 
 import com.liferay.message.boards.constants.MBCategoryConstants;
+import com.liferay.message.boards.model.MBCategory;
+import com.liferay.message.boards.service.MBCategoryLocalService;
 import com.liferay.message.boards.service.MBMessageService;
 import com.liferay.message.boards.settings.MBGroupServiceSettings;
 import com.liferay.message.boards.web.internal.util.MBRequestUtil;
@@ -162,19 +164,38 @@ public class RSSStrutsAction implements StrutsAction {
 		return rss.getBytes(StandardCharsets.UTF_8);
 	}
 
+	private long _getSiteGroupId(HttpServletRequest httpServletRequest) {
+		MBCategory mbCategory = _mbCategoryLocalService.fetchMBCategory(
+			ParamUtil.getLong(httpServletRequest, "mbCategoryId"));
+
+		long siteGroupId = _portal.getSiteGroupId(
+			(mbCategory == null) ?
+				ParamUtil.getLong(httpServletRequest, "groupId") :
+					mbCategory.getGroupId());
+
+		if (siteGroupId == 0) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			return themeDisplay.getSiteGroupId();
+		}
+
+		return siteGroupId;
+	}
+
 	private boolean _isRSSFeedsEnabled(HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		MBGroupServiceSettings mbGroupServiceSettings =
 			MBRequestUtil.getMBGroupServiceSettings(
-				httpServletRequest, themeDisplay.getSiteGroupId());
+				httpServletRequest, _getSiteGroupId(httpServletRequest));
 
 		return mbGroupServiceSettings.isEnableRSS();
 	}
+
+	@Reference
+	private MBCategoryLocalService _mbCategoryLocalService;
 
 	@Reference
 	private MBMessageService _mbMessageService;

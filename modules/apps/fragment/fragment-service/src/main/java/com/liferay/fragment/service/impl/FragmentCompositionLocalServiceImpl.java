@@ -285,7 +285,9 @@ public class FragmentCompositionLocalServiceImpl
 		fragmentComposition = fragmentCompositionPersistence.update(
 			fragmentComposition);
 
-		if ((previewFileEntryId == 0) && (previousPreviewFileEntryId > 0)) {
+		if ((previousPreviewFileEntryId > 0) &&
+			(previousPreviewFileEntryId != previewFileEntryId)) {
+
 			_portletFileRepository.deletePortletFileEntry(
 				previousPreviewFileEntryId);
 		}

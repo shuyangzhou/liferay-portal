@@ -79,7 +79,8 @@ public class MicroblogsPortlet extends MVCPortlet {
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			MicroblogsEntry.class.getName(), actionRequest);
 
-		serviceContext.setAssetTagNames(_getAssetTagNames(content));
+		serviceContext.setAssetTagNames(
+			_getAssetTagNames(serviceContext.getCompanyId(), content));
 
 		if (microblogsEntryId > 0) {
 			microblogsEntryService.updateMicroblogsEntry(
@@ -132,12 +133,13 @@ public class MicroblogsPortlet extends MVCPortlet {
 	)
 	protected Release release;
 
-	private String[] _getAssetTagNames(String content) {
+	private String[] _getAssetTagNames(long companyId, String content) {
 		List<String> assetTagNames = new ArrayList<>();
 
 		assetTagNames.addAll(MicroblogsWebUtil.getHashtags(content));
 
-		assetTagNames.addAll(MicroblogsWebUtil.getScreenNames(content));
+		assetTagNames.addAll(
+			MicroblogsWebUtil.getScreenNames(companyId, content));
 
 		return assetTagNames.toArray(new String[0]);
 	}

@@ -27,7 +27,7 @@ public final class PathUtil {
 	public static String getExtension(String path) {
 		int pos = path.lastIndexOf(StringPool.PERIOD);
 
-		if (pos == -1) {
+		if ((pos == -1) || (pos < path.lastIndexOf(StringPool.SLASH))) {
 			return StringPool.BLANK;
 		}
 

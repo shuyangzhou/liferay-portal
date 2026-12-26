@@ -65,7 +65,8 @@
 					(MicroblogsEntry.socialRelationType = SocialRelation.type_)
 			INNER JOIN
 				AssetEntry ON
-					AssetEntry.classPK = MicroblogsEntry.microblogsEntryId
+					(AssetEntry.classNameId = ?) AND
+					(AssetEntry.classPK = MicroblogsEntry.microblogsEntryId)
 			INNER JOIN
 				AssetEntries_AssetTags ON
 					AssetEntries_AssetTags.entryId = AssetEntry.entryId
@@ -179,7 +180,8 @@
 					(MicroblogsEntry.socialRelationType = SocialRelation.type_)
 			INNER JOIN
 				AssetEntry ON
-					AssetEntry.classPK = MicroblogsEntry.microblogsEntryId
+					(AssetEntry.classNameId = ?) AND
+					(AssetEntry.classPK = MicroblogsEntry.microblogsEntryId)
 			INNER JOIN
 				AssetEntries_AssetTags ON
 					AssetEntries_AssetTags.entryId = AssetEntry.entryId

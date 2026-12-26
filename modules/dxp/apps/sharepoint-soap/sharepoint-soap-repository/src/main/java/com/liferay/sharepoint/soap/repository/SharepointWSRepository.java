@@ -622,7 +622,7 @@ public class SharepointWSRepository
 
 			List<String> extRepositoryFolderKeys = new ArrayList<>();
 
-			_getSubfolderKeys(folderPath, extRepositoryFolderKeys);
+			_getSubfolderKeys(extRepositoryFolderKeys, folderPath, recurse);
 
 			return extRepositoryFolderKeys;
 		}
@@ -725,7 +725,9 @@ public class SharepointWSRepository
 
 			String newPath = PathUtil.buildPath(folderPath, newTitle);
 
-			_validateExtension(path, newPath);
+			if (sharepointObject.isFile()) {
+				_validateExtension(path, newPath);
+			}
 
 			if (path.equals(newPath)) {
 				return _toExtRepositoryObject(
@@ -809,7 +811,7 @@ public class SharepointWSRepository
 	}
 
 	private void _getSubfolderKeys(
-		String path, List<String> extRepositoryFolderKeys) {
+		List<String> extRepositoryFolderKeys, String path, boolean recurse) {
 
 		try {
 			SharepointConnection sharepointConnection =
@@ -827,8 +829,13 @@ public class SharepointWSRepository
 
 				extRepositoryFolderKeys.add(extRepositoryFolderKey);
 
+				if (!recurse) {
+					continue;
+				}
+
 				_getSubfolderKeys(
-					folderSharepointObject.getPath(), extRepositoryFolderKeys);
+					extRepositoryFolderKeys, folderSharepointObject.getPath(),
+					true);
 			}
 		}
 		catch (SharepointException sharepointException) {

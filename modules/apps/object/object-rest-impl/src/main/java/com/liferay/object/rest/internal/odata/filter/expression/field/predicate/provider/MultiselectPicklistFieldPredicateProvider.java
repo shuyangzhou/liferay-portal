@@ -6,12 +6,12 @@
 package com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider;
 
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.rest.internal.util.BinaryExpressionConverterUtil;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.spi.expression.Scalar;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
@@ -132,28 +132,23 @@ public class MultiselectPicklistFieldPredicateProvider
 	private Expression<String> _getFieldValueExpression(
 		String fieldValue, MethodExpression.Type methodExpressionType) {
 
-		String expressionString = null;
-
 		if (Objects.equals(
 				methodExpressionType, MethodExpression.Type.CONTAINS)) {
 
-			expressionString = StringBundler.concat(
+			return BinaryExpressionConverterUtil.getLikeExpression(
 				StringPool.PERCENT, fieldValue, StringPool.PERCENT);
 		}
 		else if (Objects.equals(
 					methodExpressionType, MethodExpression.Type.STARTS_WITH)) {
 
-			expressionString = StringBundler.concat(
-				StringPool.PERCENT, _SCALAR_EXPRESSION, fieldValue,
-				StringPool.PERCENT, _SCALAR_EXPRESSION, StringPool.PERCENT);
-		}
-		else {
-			expressionString = StringBundler.concat(
-				StringPool.PERCENT, _SCALAR_EXPRESSION, fieldValue,
-				_SCALAR_EXPRESSION, StringPool.PERCENT);
+			return BinaryExpressionConverterUtil.getLikeExpression(
+				StringPool.PERCENT + _SCALAR_EXPRESSION, fieldValue,
+				StringPool.PERCENT + _SCALAR_EXPRESSION + StringPool.PERCENT);
 		}
 
-		return new Scalar<>(expressionString);
+		return BinaryExpressionConverterUtil.getLikeExpression(
+			StringPool.PERCENT + _SCALAR_EXPRESSION, fieldValue,
+			_SCALAR_EXPRESSION + StringPool.PERCENT);
 	}
 
 	private static final String _SCALAR_EXPRESSION =

@@ -57,7 +57,6 @@ import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.sort.FieldSort;
 import com.liferay.portal.search.sort.NestedSort;
 import com.liferay.portal.search.sort.Sort;
-import com.liferay.portal.search.sort.SortBuilderFactory;
 import com.liferay.portal.search.sort.SortOrder;
 import com.liferay.portal.search.sort.Sorts;
 
@@ -546,9 +545,6 @@ public class DDMIndexerImpl implements DDMIndexer {
 
 	@Reference
 	protected SearchEngineInformation searchEngineInformation;
-
-	@Reference
-	protected SortBuilderFactory sortBuilderFactory;
 
 	@Reference
 	protected Sorts sorts;

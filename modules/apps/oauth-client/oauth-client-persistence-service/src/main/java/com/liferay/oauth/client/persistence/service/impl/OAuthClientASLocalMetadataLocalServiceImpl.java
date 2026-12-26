@@ -268,6 +268,10 @@ public class OAuthClientASLocalMetadataLocalServiceImpl
 		AuthorizationServerMetadata authorizationServerMetadata =
 			_parseAuthorizationServerMetadata(metadataJSON, wellKnownURISuffix);
 
+		OAuthClientASLocalMetadata oAuthClientASLocalMetadata =
+			oAuthClientASLocalMetadataPersistence.findByPrimaryKey(
+				oAuthClientASLocalMetadataId);
+
 		return updateOAuthClientASLocalMetadata(
 			oAuthClientASLocalMetadataId,
 			Objects.toString(
@@ -277,7 +281,7 @@ public class OAuthClientASLocalMetadataLocalServiceImpl
 				authorizationServerMetadata.getIssuer(), StringPool.BLANK),
 			Objects.toString(
 				authorizationServerMetadata.getJWKSetURI(), StringPool.BLANK),
-			false,
+			oAuthClientASLocalMetadata.isLocalWellKnownEnabled(),
 			Objects.toString(
 				authorizationServerMetadata.getRegistrationEndpointURI(),
 				StringPool.BLANK),

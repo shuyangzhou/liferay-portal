@@ -407,8 +407,10 @@ public class PredicateExpressionVisitorImpl
 		return DSLFunctionFactoryUtil.lower(
 			DSLFunctionFactoryUtil.castText(column)
 		).like(
-			StringPool.PERCENT + StringUtil.toLowerCase(String.valueOf(value)) +
-				StringPool.PERCENT
+			BinaryExpressionConverterUtil.getLikeExpression(
+				StringPool.PERCENT,
+				StringUtil.toLowerCase(String.valueOf(value)),
+				StringPool.PERCENT)
 		);
 	}
 
@@ -853,10 +855,12 @@ public class PredicateExpressionVisitorImpl
 	}
 
 	private Predicate _startsWith(Column<?, ?> column, Object value) {
-		return DSLFunctionFactoryUtil.castText(
-			column
+		return DSLFunctionFactoryUtil.lower(
+			DSLFunctionFactoryUtil.castText(column)
 		).like(
-			value + StringPool.PERCENT
+			BinaryExpressionConverterUtil.getLikeExpression(
+				StringPool.BLANK, StringUtil.toLowerCase(String.valueOf(value)),
+				StringPool.PERCENT)
 		);
 	}
 
@@ -892,6 +896,12 @@ public class PredicateExpressionVisitorImpl
 			FieldPredicateProvider fieldPredicateProvider =
 				_getFieldPredicateProvider(
 					collectionPropertyExpression.getName(), objectDefinition);
+
+			if (fieldPredicateProvider == null) {
+				throw new InvalidFilterException(
+					"Unsupported lambda without expression for " +
+						collectionPropertyExpression.getName());
+			}
 
 			return fieldPredicateProvider.getIsNotEmptyPredicate(
 				collectionPropertyExpression.getName(), objectDefinition,

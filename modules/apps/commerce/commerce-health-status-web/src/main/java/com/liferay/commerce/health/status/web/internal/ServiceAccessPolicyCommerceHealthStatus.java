@@ -9,7 +9,6 @@ import com.liferay.commerce.constants.CommerceHealthStatusConstants;
 import com.liferay.commerce.constants.CommerceSAPConstants;
 import com.liferay.commerce.health.status.CommerceHealthStatus;
 import com.liferay.commerce.helper.CommerceSAPHelper;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.User;
@@ -23,7 +22,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
@@ -97,40 +95,32 @@ public class ServiceAccessPolicyCommerceHealthStatus
 	public boolean isFixed(long companyId, long commerceChannelId)
 		throws PortalException {
 
-		List<SAPEntry> companySAPEntries =
-			_sapEntryLocalService.getCompanySAPEntries(
-				companyId, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+		SAPEntry sapEntry = _sapEntryLocalService.fetchSAPEntry(
+			companyId, CommerceSAPConstants.SAP_ENTRY_NAME);
 
-		for (SAPEntry sapEntry : companySAPEntries) {
-			if (Objects.equals(
-					sapEntry.getName(), CommerceSAPConstants.SAP_ENTRY_NAME)) {
+		if (sapEntry == null) {
+			return false;
+		}
 
-				String[] sapEntryObjectArray =
-					CommerceSAPConstants.SAP_ENTRY_OBJECT_ARRAYS[0];
+		String[] sapEntryObjectArray =
+			CommerceSAPConstants.SAP_ENTRY_OBJECT_ARRAYS[0];
 
-				String allowedServiceSignatures = sapEntryObjectArray[1];
+		String allowedServiceSignatures = sapEntryObjectArray[1];
 
-				List<String> allowedServiceSignaturesList =
-					sapEntry.getAllowedServiceSignaturesList();
+		List<String> allowedServiceSignaturesList =
+			sapEntry.getAllowedServiceSignaturesList();
 
-				String[] allowedServiceSignaturesArray =
-					allowedServiceSignatures.split("\n");
+		for (String allowedServiceSignature :
+				allowedServiceSignatures.split("\n")) {
 
-				for (String allowedServiceSignature :
-						allowedServiceSignaturesArray) {
+			if (!allowedServiceSignaturesList.contains(
+					allowedServiceSignature)) {
 
-					if (!allowedServiceSignaturesList.contains(
-							allowedServiceSignature)) {
-
-						return false;
-					}
-				}
-
-				return true;
+				return false;
 			}
 		}
 
-		return false;
+		return true;
 	}
 
 	@Reference

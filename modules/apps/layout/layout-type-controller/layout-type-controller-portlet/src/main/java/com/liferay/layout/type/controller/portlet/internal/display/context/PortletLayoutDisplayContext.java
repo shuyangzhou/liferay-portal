@@ -30,10 +30,6 @@ public class PortletLayoutDisplayContext {
 	}
 
 	public LayoutStructure getLayoutStructure(Layout layout) {
-		if (_layoutStructure != null) {
-			return _layoutStructure;
-		}
-
 		Layout masterLayout = null;
 
 		long masterLayoutPlid = layout.getMasterLayoutPlid();
@@ -43,9 +39,7 @@ public class PortletLayoutDisplayContext {
 		}
 
 		if (masterLayout == null) {
-			_layoutStructure = _getDefaultMasterLayoutStructure();
-
-			return _layoutStructure;
+			return _getDefaultMasterLayoutStructure();
 		}
 
 		LayoutPageTemplateStructure masterLayoutPageTemplateStructure =
@@ -58,14 +52,10 @@ public class PortletLayoutDisplayContext {
 				getDefaultSegmentsExperienceData();
 
 		if (Validator.isNull(data)) {
-			_layoutStructure = _getDefaultMasterLayoutStructure();
-
-			return _layoutStructure;
+			return _getDefaultMasterLayoutStructure();
 		}
 
-		_layoutStructure = LayoutStructure.of(data);
-
-		return _layoutStructure;
+		return LayoutStructure.of(data);
 	}
 
 	private LayoutStructure _getDefaultMasterLayoutStructure() {
@@ -85,6 +75,5 @@ public class PortletLayoutDisplayContext {
 	private final LayoutLocalService _layoutLocalService;
 	private final LayoutPageTemplateStructureLocalService
 		_layoutPageTemplateStructureLocalService;
-	private LayoutStructure _layoutStructure;
 
 }

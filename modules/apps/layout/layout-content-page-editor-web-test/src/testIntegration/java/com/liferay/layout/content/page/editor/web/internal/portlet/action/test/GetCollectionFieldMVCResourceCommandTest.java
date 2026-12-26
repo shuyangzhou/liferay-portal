@@ -28,6 +28,7 @@ import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionPro
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.field.type.TextInfoFieldType;
+import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.list.provider.item.selector.criterion.InfoListProviderItemSelectorReturnType;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.info.pagination.InfoPage;
@@ -758,12 +759,23 @@ public class GetCollectionFieldMVCResourceCommandTest {
 			mockHttpServletRequest.setParameter(
 				"externalReferenceCode", RandomTestUtil.randomString());
 
+			Class<?> clazz = _mvcResourceCommand.getClass();
+
+			ClassLoader classLoader = clazz.getClassLoader();
+
 			Assert.assertEquals(
 				mockObject,
 				ReflectionTestUtil.invoke(
-					_mvcResourceCommand, "_getInfoItem",
-					new Class<?>[] {HttpServletRequest.class, long.class},
-					mockHttpServletRequest, _group.getGroupId()));
+					classLoader.loadClass(
+						"com.liferay.layout.content.page.editor.web.internal." +
+							"util.LayoutObjectReferenceUtil"),
+					"_getInfoItem",
+					new Class<?>[] {
+						HttpServletRequest.class, InfoItemServiceRegistry.class,
+						long.class
+					},
+					mockHttpServletRequest, _infoItemServiceRegistry,
+					_group.getGroupId()));
 		}
 	}
 
@@ -923,6 +935,10 @@ public class GetCollectionFieldMVCResourceCommandTest {
 
 	private ServiceRegistration<InfoCollectionProvider<?>>
 		_infoCollectionProviderServiceRegistration;
+
+	@Inject
+	private InfoItemServiceRegistry _infoItemServiceRegistry;
+
 	private ServiceRegistration<InfoCollectionProvider<?>>
 		_journalArticleInfoCollectionProviderServiceRegistration;
 

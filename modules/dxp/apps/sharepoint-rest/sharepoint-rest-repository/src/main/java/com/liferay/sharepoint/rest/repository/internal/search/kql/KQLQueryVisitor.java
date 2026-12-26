@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.search.TermRangeQuery;
 import com.liferay.portal.kernel.search.WildcardQuery;
 import com.liferay.portal.kernel.search.query.QueryVisitor;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.TimeZoneUtil;
 
 import java.text.DateFormat;
 
@@ -69,7 +70,7 @@ public class KQLQueryVisitor implements QueryVisitor<KQLQuery> {
 				mustKQLQuery = mustKQLQuery.and(kqlQuery);
 			}
 			else if (booleanClauseOccur.equals(BooleanClauseOccur.MUST_NOT)) {
-				mustNotKQLQuery = mustNotKQLQuery.and(kqlQuery);
+				mustNotKQLQuery = mustNotKQLQuery.or(kqlQuery);
 			}
 			else if (booleanClauseOccur.equals(BooleanClauseOccur.SHOULD)) {
 				shouldKQLQuery = shouldKQLQuery.or(kqlQuery);
@@ -141,6 +142,7 @@ public class KQLQueryVisitor implements QueryVisitor<KQLQuery> {
 		}
 
 		return KQLQuery.range(
+			translatedField,
 			_translateValue(field, termRangeQuery.getLowerTerm()),
 			_translateValue(field, termRangeQuery.getUpperTerm()));
 	}
@@ -161,14 +163,16 @@ public class KQLQueryVisitor implements QueryVisitor<KQLQuery> {
 	}
 
 	private String _translateField(String field) {
-		if (field.equals(Field.CREATE_DATE) ||
-			field.equals(Field.MODIFIED_DATE)) {
-
-			return "LastModifiedDate";
+		if (field.equals(Field.CREATE_DATE)) {
+			return "Created";
 		}
 
 		if (field.equals(Field.FOLDER_ID)) {
 			return "Path";
+		}
+
+		if (field.equals(Field.MODIFIED_DATE)) {
+			return "LastModifiedTime";
 		}
 
 		if (field.equals(Field.NAME) || field.equals(Field.TITLE)) {
@@ -192,7 +196,7 @@ public class KQLQueryVisitor implements QueryVisitor<KQLQuery> {
 
 				DateFormat dateFormat =
 					DateFormatFactoryUtil.getSimpleDateFormat(
-						"yyyy-MM-ddTHH:mm:ss");
+						"yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZoneUtil.GMT);
 
 				return dateFormat.format(date);
 			}

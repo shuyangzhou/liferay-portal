@@ -37,7 +37,6 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
 import java.util.Date;
-import java.util.Enumeration;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -317,7 +316,7 @@ public class PortletParamProducer {
 								StringBundler.concat(
 									"Injecting the default value \"",
 									defaultValue,
-									"\" into a annotated annotated with ",
+									"\" into an element annotated with ",
 									"@CookieParam(\"", cookieParam.value(),
 									"\") because the cookie does not have a ",
 									"value"));
@@ -334,7 +333,7 @@ public class PortletParamProducer {
 				_log.debug(
 					StringBundler.concat(
 						"Injecting the default value \"", defaultValue,
-						"\" into a annotated annotated with @CookieParam(\"",
+						"\" into an element annotated with @CookieParam(\"",
 						cookieParam.value(), "\") because there is no cookie ",
 						"with that name"));
 			}
@@ -369,7 +368,7 @@ public class PortletParamProducer {
 						_log.debug(
 							StringBundler.concat(
 								"Injecting the default value \"", defaultValue,
-								"\" into a annotated annotated with ",
+								"\" into an element annotated with ",
 								"@FormParam(\"", formParam.value(),
 								"\") because the request parameter does not ",
 								"have a value"));
@@ -385,14 +384,14 @@ public class PortletParamProducer {
 				if (lifecyclePhase.equals(PortletRequest.RENDER_PHASE)) {
 					_log.debug(
 						StringBundler.concat(
-							"Injection into a annotated annotated with ",
+							"Injection into an element annotated with ",
 							"@FormParam(\"", formParam.value(), "\") is ",
 							"invalid during the RENDER_PHASE"));
 				}
 				else {
 					_log.debug(
 						StringBundler.concat(
-							"Injection into a annotated annotated with ",
+							"Injection into an element annotated with ",
 							"@FormParam(\"", formParam.value(), "\") is ",
 							"invalid during the ", lifecyclePhase, " (HTTP ",
 							httpMethod, ") request"));
@@ -405,44 +404,23 @@ public class PortletParamProducer {
 		HeaderParam headerParam = annotated.getAnnotation(HeaderParam.class);
 
 		if (headerParam != null) {
-			Enumeration<String> enumeration = portletRequest.getPropertyNames();
+			String headerValue = portletRequest.getProperty(
+				headerParam.value());
 
-			while (enumeration.hasMoreElements()) {
-				String propertyName = enumeration.nextElement();
-
-				if (Objects.equals(headerParam.value(), propertyName)) {
-					String headerValue = portletRequest.getProperty(
-						propertyName);
-
-					if (headerValue == null) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(
-								StringBundler.concat(
-									"Injecting the default value \"",
-									defaultValue,
-									"\" into a annotated annotated with ",
-									"@HeaderParam(\"", headerParam.value(),
-									"\") because the header does not have a ",
-									"value"));
-						}
-
-						return defaultValue;
-					}
-
-					return headerValue;
+			if (headerValue == null) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						StringBundler.concat(
+							"Injecting the default value \"", defaultValue,
+							"\" into an element annotated with ",
+							"@HeaderParam(\"", headerParam.value(),
+							"\") because the header does not have a value"));
 				}
+
+				return defaultValue;
 			}
 
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					StringBundler.concat(
-						"Injecting the default value \"", defaultValue,
-						"\" into a annotated annotated with @HeaderParam(\"",
-						headerParam.value(),
-						"\") because there is no header with that name"));
-			}
-
-			return defaultValue;
+			return headerValue;
 		}
 
 		QueryParam queryParam = annotated.getAnnotation(QueryParam.class);
@@ -457,7 +435,7 @@ public class PortletParamProducer {
 					_log.debug(
 						StringBundler.concat(
 							"Injecting the default value \"", defaultValue,
-							"\" into a annotated annotated with @QueryParam(\"",
+							"\" into an element annotated with @QueryParam(\"",
 							queryParam.value(),
 							"\") because the request parameter does not have ",
 							"a value"));

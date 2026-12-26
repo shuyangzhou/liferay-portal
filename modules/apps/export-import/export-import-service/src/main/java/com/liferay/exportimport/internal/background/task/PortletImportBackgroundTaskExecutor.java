@@ -81,7 +81,7 @@ public class PortletImportBackgroundTaskExecutor
 			catch (IOException ioException) {
 				ExportImportIOException exportImportIOException =
 					new ExportImportIOException(
-						LayoutImportBackgroundTaskExecutor.class.getName(),
+						PortletImportBackgroundTaskExecutor.class.getName(),
 						ioException);
 
 				if (Validator.isNotNull(importFileSource.getFileName())) {

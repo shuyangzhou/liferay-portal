@@ -14895,7 +14895,7 @@ public class Creole10Parser extends Parser {
                     	    if ( backtracking==0 ) {
                     	      
                     	      					for (ASTNode item:i.getASTNodes()) {
-                    	      					    ((image_ital_alternativepart_scope)image_ital_alternativepart_stack.peek()).elements.add(item);
+                    	      					    ((image_bold_alternativepart_scope)image_bold_alternativepart_stack.peek()).elements.add(item);
                     	      					}
                     	      					
                     	    }

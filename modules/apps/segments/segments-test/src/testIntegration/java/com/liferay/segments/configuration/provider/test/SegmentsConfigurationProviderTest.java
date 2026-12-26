@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -212,7 +213,8 @@ public class SegmentsConfigurationProviderTest {
 					SegmentsCompanyConfiguration.class.getName() + ".scoped",
 					StringPool.QUESTION);
 
-			configuration.update(
+			ConfigurationTestUtil.saveConfiguration(
+				configuration,
 				HashMapDictionaryBuilder.<String, Object>put(
 					"companyId", TestPropsValues.getCompanyId()
 				).put(
@@ -236,7 +238,7 @@ public class SegmentsConfigurationProviderTest {
 						TestPropsValues.getCompanyId()));
 			}
 			finally {
-				configuration.delete();
+				ConfigurationTestUtil.deleteConfiguration(configuration);
 			}
 		}
 	}
@@ -362,7 +364,8 @@ public class SegmentsConfigurationProviderTest {
 					SegmentsCompanyConfiguration.class.getName() + ".scoped",
 					StringPool.QUESTION);
 
-			configuration.update(
+			ConfigurationTestUtil.saveConfiguration(
+				configuration,
 				HashMapDictionaryBuilder.<String, Object>put(
 					"companyId", TestPropsValues.getCompanyId()
 				).put(
@@ -386,7 +389,7 @@ public class SegmentsConfigurationProviderTest {
 						TestPropsValues.getCompanyId()));
 			}
 			finally {
-				configuration.delete();
+				ConfigurationTestUtil.deleteConfiguration(configuration);
 			}
 		}
 	}
@@ -462,7 +465,8 @@ public class SegmentsConfigurationProviderTest {
 				StringPool.QUESTION);
 
 		try {
-			configuration.update(
+			ConfigurationTestUtil.saveConfiguration(
+				configuration,
 				HashMapDictionaryBuilder.<String, Object>put(
 					"companyId", TestPropsValues.getCompanyId()
 				).put(
@@ -475,8 +479,13 @@ public class SegmentsConfigurationProviderTest {
 						TestPropsValues.getCompanyId()));
 		}
 		finally {
-			configuration.delete();
+			ConfigurationTestUtil.deleteConfiguration(configuration);
 		}
+
+		Assert.assertFalse(
+			_segmentsConfigurationProvider.
+				isSegmentsCompanyConfigurationDefined(
+					TestPropsValues.getCompanyId()));
 	}
 
 	@Test

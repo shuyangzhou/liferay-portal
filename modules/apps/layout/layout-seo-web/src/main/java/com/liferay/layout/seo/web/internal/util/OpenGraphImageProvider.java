@@ -60,7 +60,7 @@ public class OpenGraphImageProvider {
 		LayoutSEOEntry layoutSEOEntry, ThemeDisplay themeDisplay) {
 
 		OpenGraphImage openGraphImage = _getMappedOpenGraphImage(
-			infoItemFieldValues, layout, layoutSEOEntry, themeDisplay);
+			infoItemFieldValues, layout, themeDisplay);
 
 		if (openGraphImage == null) {
 			return _getFileEntryOpenGraphImage(
@@ -175,6 +175,19 @@ public class OpenGraphImageProvider {
 			return layoutSEOSite.getOpenGraphImageAlt(locale);
 		}
 
+		return null;
+	}
+
+	private String _getMappedImageAltTagValue(
+		InfoItemFieldValues infoItemFieldValues, Layout layout, Locale locale) {
+
+		String mappedImageAltTagValue = _getMappedStringValue(
+			null, "openGraphImageAlt", infoItemFieldValues, layout, locale);
+
+		if (Validator.isNotNull(mappedImageAltTagValue)) {
+			return mappedImageAltTagValue;
+		}
+
 		String imageAltMappingFieldKey = layout.getTypeSettingsProperty(
 			"mapped-openGraphImageAlt", null);
 
@@ -188,7 +201,7 @@ public class OpenGraphImageProvider {
 
 	private OpenGraphImage _getMappedOpenGraphImage(
 		InfoItemFieldValues infoItemFieldValues, Layout layout,
-		LayoutSEOEntry layoutSEOEntry, ThemeDisplay themeDisplay) {
+		ThemeDisplay themeDisplay) {
 
 		Object mappedImageObject = _getMappedValue(
 			null, "openGraphImage", infoItemFieldValues, layout,
@@ -205,9 +218,8 @@ public class OpenGraphImageProvider {
 
 			@Override
 			public String getAlt() {
-				String openGraphImageAlt = _getImageAltTagValue(
-					infoItemFieldValues, layout, layoutSEOEntry,
-					themeDisplay.getLocale());
+				String openGraphImageAlt = _getMappedImageAltTagValue(
+					infoItemFieldValues, layout, themeDisplay.getLocale());
 
 				if (Validator.isNotNull(openGraphImageAlt)) {
 					return openGraphImageAlt;

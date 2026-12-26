@@ -128,8 +128,9 @@ public class AssignScopesDisplayContext
 
 			if (assignedAssignableScopes != null) {
 				if (relations._assignedAssignableScopes != null) {
-					relations._assignedAssignableScopes.add(
-						assignedAssignableScopes);
+					relations._assignedAssignableScopes =
+						relations._assignedAssignableScopes.add(
+							assignedAssignableScopes);
 				}
 				else {
 					relations._assignedAssignableScopes =

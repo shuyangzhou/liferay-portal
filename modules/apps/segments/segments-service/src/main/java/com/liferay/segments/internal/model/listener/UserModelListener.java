@@ -20,6 +20,24 @@ import org.osgi.service.component.annotations.Component;
 public class UserModelListener extends BaseModelListener<User> {
 
 	@Override
+	public void onAfterAddAssociation(
+			Object classPK, String associationClassName,
+			Object associationClassPK)
+		throws ModelListenerException {
+
+		SegmentsEntryCacheUtil.clear((Long)classPK);
+	}
+
+	@Override
+	public void onAfterRemoveAssociation(
+			Object classPK, String associationClassName,
+			Object associationClassPK)
+		throws ModelListenerException {
+
+		SegmentsEntryCacheUtil.clear((Long)classPK);
+	}
+
+	@Override
 	public void onAfterUpdate(User originalUser, User newUser)
 		throws ModelListenerException {
 

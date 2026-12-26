@@ -56,6 +56,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 
@@ -80,33 +81,16 @@ public class CommerceRoleHelperImpl implements CommerceRoleHelper {
 	public void checkCommerceAccountRoles(ServiceContext serviceContext)
 		throws PortalException {
 
-		_checkAccountRole(
-			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_ADMINISTRATOR,
-			serviceContext);
-		_checkRole(
-			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MANAGER,
-			RoleConstants.TYPE_ORGANIZATION, serviceContext);
-		_checkAccountRole(
-			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MEMBER,
-			serviceContext);
-		_checkAccountRole(
-			AccountRoleConstants.ROLE_NAME_ACCOUNT_BUYER, serviceContext);
-		_checkAccountRole(
-			AccountRoleConstants.ROLE_NAME_ACCOUNT_ORDER_MANAGER,
-			serviceContext);
-		_checkAccountRole(
-			AccountRoleConstants.ROLE_NAME_ACCOUNT_SUPPLIER, serviceContext);
-		_checkRole(
-			AccountRoleConstants.ROLE_NAME_ORDER_ADMINISTRATOR,
-			RoleConstants.TYPE_REGULAR, serviceContext);
-		_checkRole(
-			AccountRoleConstants.ROLE_NAME_RETURNS_MANAGER,
-			RoleConstants.TYPE_REGULAR, serviceContext);
-		_checkRole(
-			AccountRoleConstants.ROLE_NAME_SUPPLIER, RoleConstants.TYPE_REGULAR,
-			serviceContext);
-		_checkRole(
-			RoleConstants.USER, RoleConstants.TYPE_REGULAR, serviceContext);
+		for (Map.Entry<String, Integer> entry :
+				_commerceAccountRoleTypes.entrySet()) {
+
+			if (entry.getValue() == RoleConstants.TYPE_ACCOUNT) {
+				_checkAccountRole(entry.getKey(), serviceContext);
+			}
+			else {
+				_checkRole(entry.getKey(), entry.getValue(), serviceContext);
+			}
+		}
 	}
 
 	@Override
@@ -131,6 +115,19 @@ public class CommerceRoleHelperImpl implements CommerceRoleHelper {
 
 		_checkRole(
 			RoleConstants.USER, RoleConstants.TYPE_REGULAR, serviceContext);
+	}
+
+	@Override
+	public boolean hasCommerceAccountRoles(long companyId) {
+		for (String name : _commerceAccountRoleTypes.keySet()) {
+			Role role = _roleLocalService.fetchRole(companyId, name);
+
+			if (role == null) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	@Override
@@ -837,6 +834,37 @@ public class CommerceRoleHelperImpl implements CommerceRoleHelper {
 		AccountRoleConstants.ROLE_NAME_ACCOUNT_ORDER_MANAGER,
 		AccountRoleConstants.ROLE_NAME_RETURNS_MANAGER, RoleConstants.USER
 	};
+
+	private static final Map<String, Integer> _commerceAccountRoleTypes =
+		LinkedHashMapBuilder.put(
+			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_ADMINISTRATOR,
+			RoleConstants.TYPE_ACCOUNT
+		).put(
+			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MANAGER,
+			RoleConstants.TYPE_ORGANIZATION
+		).put(
+			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MEMBER,
+			RoleConstants.TYPE_ACCOUNT
+		).put(
+			AccountRoleConstants.ROLE_NAME_ACCOUNT_BUYER,
+			RoleConstants.TYPE_ACCOUNT
+		).put(
+			AccountRoleConstants.ROLE_NAME_ACCOUNT_ORDER_MANAGER,
+			RoleConstants.TYPE_ACCOUNT
+		).put(
+			AccountRoleConstants.ROLE_NAME_ACCOUNT_SUPPLIER,
+			RoleConstants.TYPE_ACCOUNT
+		).put(
+			AccountRoleConstants.ROLE_NAME_ORDER_ADMINISTRATOR,
+			RoleConstants.TYPE_REGULAR
+		).put(
+			AccountRoleConstants.ROLE_NAME_RETURNS_MANAGER,
+			RoleConstants.TYPE_REGULAR
+		).put(
+			AccountRoleConstants.ROLE_NAME_SUPPLIER, RoleConstants.TYPE_REGULAR
+		).put(
+			RoleConstants.USER, RoleConstants.TYPE_REGULAR
+		).build();
 
 	@Reference
 	private AccountRoleLocalService _accountRoleLocalService;

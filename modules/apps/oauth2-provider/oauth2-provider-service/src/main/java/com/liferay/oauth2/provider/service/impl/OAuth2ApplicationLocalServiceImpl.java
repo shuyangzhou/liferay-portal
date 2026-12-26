@@ -495,6 +495,12 @@ public class OAuth2ApplicationLocalServiceImpl
 				KeyReferenceUtil.toKeyReference(clientSecret));
 		}
 
+		long iconFileEntryId = oAuth2Application.getIconFileEntryId();
+
+		if (iconFileEntryId > 0) {
+			_portletFileRepository.deletePortletFileEntry(iconFileEntryId);
+		}
+
 		List<OAuth2Authorization> oAuth2Authorizations =
 			_oAuth2AuthorizationPersistence.findByOAuth2ApplicationId(
 				oAuth2Application.getOAuth2ApplicationId(), QueryUtil.ALL_POS,
@@ -1234,7 +1240,7 @@ public class OAuth2ApplicationLocalServiceImpl
 				!Objects.equals(scheme, Http.HTTPS) &&
 				_ianaRegisteredURISchemes.contains(scheme)) {
 
-				throw new OAuth2ApplicationHomePageURLSchemeException(
+				throw new OAuth2ApplicationRedirectURISchemeException(
 					redirectURI);
 			}
 

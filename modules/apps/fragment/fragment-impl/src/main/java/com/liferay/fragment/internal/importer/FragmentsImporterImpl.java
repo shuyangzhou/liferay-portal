@@ -1006,11 +1006,8 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 							fragmentComposition.getStatus());
 				}
 
-				if (fragmentComposition.getPreviewFileEntryId() > 0) {
-					PortletFileRepositoryUtil.deletePortletFileEntry(
-						fragmentComposition.getPreviewFileEntryId());
-				}
-
+				_fragmentCompositionService.updateFragmentComposition(
+					fragmentComposition.getFragmentCompositionId(), 0);
 				_fragmentCompositionService.updateFragmentComposition(
 					fragmentComposition.getFragmentCompositionId(),
 					_getPreviewFileEntryId(

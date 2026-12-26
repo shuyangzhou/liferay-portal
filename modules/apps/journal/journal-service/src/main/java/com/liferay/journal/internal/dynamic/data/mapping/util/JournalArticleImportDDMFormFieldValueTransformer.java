@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -96,6 +97,20 @@ public class JournalArticleImportDDMFormFieldValueTransformer
 
 				journalArticle = _journalArticleLocalService.fetchLatestArticle(
 					articlePrimaryKey);
+			}
+
+			if ((journalArticle == null) && jsonObject.has("uuid")) {
+				long groupId = jsonObject.getLong("groupId");
+
+				Map<Long, Long> groupIds =
+					(Map<Long, Long>)_portletDataContext.getNewPrimaryKeysMap(
+						Group.class);
+
+				journalArticle =
+					_journalArticleLocalService.
+						fetchJournalArticleByUuidAndGroupId(
+							jsonObject.getString("uuid"),
+							MapUtil.getLong(groupIds, groupId, groupId));
 			}
 
 			if (journalArticle == null) {

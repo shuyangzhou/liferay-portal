@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -92,6 +93,10 @@ public class AssignScopesMVCRenderCommand implements MVCRenderCommand {
 			if (_log.isDebugEnabled()) {
 				_log.debug(portalException);
 			}
+
+			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/admin/error.jsp";
 		}
 
 		return "/admin/edit_application.jsp";

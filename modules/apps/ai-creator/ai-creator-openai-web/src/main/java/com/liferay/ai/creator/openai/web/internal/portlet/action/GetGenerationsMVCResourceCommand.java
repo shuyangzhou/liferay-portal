@@ -112,7 +112,7 @@ public class GetGenerationsMVCResourceCommand extends BaseMVCResourceCommand {
 		catch (AICreatorOpenAIClientException aiCreatorOpenAIClientException) {
 			handleAICreatorOpenAIClientExceptionMessages(
 				resourceRequest, resourceResponse,
-				aiCreatorOpenAIClientException.getGenerationsLocalizedMessage(
+				aiCreatorOpenAIClientException.getRequestLocalizedMessage(
 					themeDisplay.getLocale()));
 		}
 	}

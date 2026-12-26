@@ -50,6 +50,9 @@ import com.liferay.portlet.documentlibrary.util.DLAppUtil;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import java.util.Map;
 import java.util.Objects;
 
@@ -153,14 +156,15 @@ public class AttachmentManagerImpl implements AttachmentManager {
 			_getObjectFieldSettingMaximumFileSize(objectFieldId),
 			_uploadServletRequestConfigurationProvider.getMaxSize());
 
-		if (signedIn) {
+		int maximumFileSizeForGuestUsers =
+			_objectConfiguration.maximumFileSizeForGuestUsers();
+
+		if (signedIn || (maximumFileSizeForGuestUsers <= 0)) {
 			return maximumFileSize;
 		}
 
 		return Math.min(
-			maximumFileSize,
-			_objectConfiguration.maximumFileSizeForGuestUsers() *
-				_FILE_LENGTH_MB);
+			maximumFileSize, maximumFileSizeForGuestUsers * _FILE_LENGTH_MB);
 	}
 
 	@Override
@@ -301,7 +305,7 @@ public class AttachmentManagerImpl implements AttachmentManager {
 				StringBundler.concat(
 					"File ", fileName,
 					" exceeds the maximum permitted size of ",
-					maximumFileSize / _FILE_LENGTH_MB, " MB"));
+					_getMegabytes(maximumFileSize), " MB"));
 		}
 	}
 
@@ -312,18 +316,29 @@ public class AttachmentManagerImpl implements AttachmentManager {
 			ObjectConfiguration.class, properties);
 	}
 
+	private String _getMegabytes(long fileSize) {
+		BigDecimal bigDecimal = new BigDecimal(fileSize);
+
+		bigDecimal = bigDecimal.divide(
+			new BigDecimal(_FILE_LENGTH_MB), 2, RoundingMode.HALF_UP);
+
+		bigDecimal = bigDecimal.stripTrailingZeros();
+
+		return bigDecimal.toPlainString();
+	}
+
 	private long _getObjectFieldSettingMaximumFileSize(long objectFieldId) {
 		ObjectFieldSetting objectFieldSetting =
 			_objectFieldSettingLocalService.fetchObjectFieldSetting(
 				objectFieldId, ObjectFieldSettingConstants.NAME_MAX_FILE_SIZE);
 
-		long value = GetterUtil.getLong(objectFieldSetting.getValue());
+		double value = GetterUtil.getDouble(objectFieldSetting.getValue());
 
 		if (value == 0) {
 			return Long.MAX_VALUE;
 		}
 
-		return value * _FILE_LENGTH_MB;
+		return (long)Math.ceil(value * _FILE_LENGTH_MB);
 	}
 
 	private Repository _getRepository(

@@ -30,14 +30,6 @@ public class Results<T> {
 		return _total;
 	}
 
-	public void setItems(List<T> items) {
-		_items = items;
-	}
-
-	public void setTotal(int total) {
-		_total = total;
-	}
-
 	private List<T> _items = Collections.emptyList();
 	private int _total;
 

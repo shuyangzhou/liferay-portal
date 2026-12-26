@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.resource.bundle.AggregateResourceBundleLoader;
-import com.liferay.portal.kernel.resource.bundle.ClassResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -35,7 +34,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.xml.Element;
-import com.liferay.portal.language.LanguageResources;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -207,20 +205,10 @@ public class TemplateHandlerRegistryImpl implements TemplateHandlerRegistry {
 					continue;
 				}
 
-				ResourceBundleLoader resourceBundleLoader = null;
-
 				Bundle bundle = FrameworkUtil.getBundle(clazz);
 
-				if (bundle != null) {
-					resourceBundleLoader = _getResourceBundleLoader(
-						bundle.getSymbolicName());
-				}
-				else {
-					resourceBundleLoader = new AggregateResourceBundleLoader(
-						new ClassResourceBundleLoader(
-							"content.Language", clazz.getClassLoader()),
-						LanguageResources.PORTAL_RESOURCE_BUNDLE_LOADER);
-				}
+				ResourceBundleLoader resourceBundleLoader =
+					_getResourceBundleLoader(bundle.getSymbolicName());
 
 				Map<Locale, String> nameMap = getLocalizationMap(
 					resourceBundleLoader, group.getGroupId(),

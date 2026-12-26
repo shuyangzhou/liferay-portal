@@ -302,4 +302,4 @@ public interface EntryLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2120580088
+// LIFERAY-SERVICE-BUILDER-HASH:1701621922

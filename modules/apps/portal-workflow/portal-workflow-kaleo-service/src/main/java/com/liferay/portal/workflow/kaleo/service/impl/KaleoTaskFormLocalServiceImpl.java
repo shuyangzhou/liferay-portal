@@ -67,10 +67,12 @@ public class KaleoTaskFormLocalServiceImpl
 
 		TaskFormReference taskFormReference = taskForm.getTaskFormReference();
 
-		kaleoTaskForm.setFormCompanyId(taskFormReference.getCompanyId());
-		kaleoTaskForm.setFormGroupId(taskFormReference.getGroupId());
-		kaleoTaskForm.setFormId(taskFormReference.getFormId());
-		kaleoTaskForm.setFormUuid(taskFormReference.getFormUuid());
+		if (taskFormReference != null) {
+			kaleoTaskForm.setFormCompanyId(taskFormReference.getCompanyId());
+			kaleoTaskForm.setFormGroupId(taskFormReference.getGroupId());
+			kaleoTaskForm.setFormId(taskFormReference.getFormId());
+			kaleoTaskForm.setFormUuid(taskFormReference.getFormUuid());
+		}
 
 		return kaleoTaskFormPersistence.update(kaleoTaskForm);
 	}

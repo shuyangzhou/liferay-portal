@@ -5,10 +5,12 @@
 
 package com.liferay.layout.responsive;
 
+import com.liferay.layout.util.structure.CollectionStyledLayoutStructureItem;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -35,6 +37,21 @@ public class ResponsiveLayoutStructureUtilTest {
 		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
 
 		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
+	}
+
+	@Test
+	public void testGetColumnCssClass() {
+		CollectionStyledLayoutStructureItem
+			collectionStyledLayoutStructureItem =
+				new CollectionStyledLayoutStructureItem(
+					RandomTestUtil.randomString(), null);
+
+		collectionStyledLayoutStructureItem.setNumberOfColumns(3);
+
+		Assert.assertEquals(
+			"col-lg-4 col-sm-4 col-4 col-md-4",
+			ResponsiveLayoutStructureUtil.getColumnCssClass(
+				collectionStyledLayoutStructureItem, 0));
 	}
 
 	@Test

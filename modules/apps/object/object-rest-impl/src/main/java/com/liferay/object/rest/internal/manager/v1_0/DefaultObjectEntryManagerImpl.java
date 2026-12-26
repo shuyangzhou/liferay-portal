@@ -3310,7 +3310,7 @@ public class DefaultObjectEntryManagerImpl
 					groupId, objectRelationship.getObjectRelationshipId(),
 					predicate, false, serviceBuilderObjectEntry.getPrimaryKey(),
 					search, start, end, sorts),
-				serviceBuilderObjectEntry),
+				objectRelationship.isEdge() ? serviceBuilderObjectEntry : null),
 			pagination,
 			objectRelatedModelsProvider.getRelatedModelsCount(
 				groupId, objectRelationship.getObjectRelationshipId(),

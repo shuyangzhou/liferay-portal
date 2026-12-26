@@ -284,11 +284,15 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 				typeSettings
 			).build();
 
+		String layoutSetPrototypeLayoutERC = ParamUtil.getString(
+			serviceContext, "layoutSetPrototypeLayoutERC");
+
 		int priority = Integer.MAX_VALUE;
 
 		if (!system) {
 			priority = layoutLocalServiceHelper.getNextPriority(
-				groupId, null, privateLayout, parentLayoutId, -1);
+				groupId, layoutSetPrototypeLayoutERC, privateLayout,
+				parentLayoutId, -1);
 		}
 
 		layoutLocalServiceHelper.validate(
@@ -393,9 +397,6 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			layout.setPortletLayoutPageTemplateEntryLinkEnabled(
 				portletLayoutPageTemplateEntryLinkEnabled);
 		}
-
-		String layoutSetPrototypeLayoutERC = ParamUtil.getString(
-			serviceContext, "layoutSetPrototypeLayoutERC");
 
 		if (Validator.isNotNull(layoutSetPrototypeLayoutERC)) {
 			layout.setLayoutSetPrototypeLayoutERC(layoutSetPrototypeLayoutERC);
@@ -1498,7 +1499,11 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 					continue;
 				}
 
-				layouts.add(userGroupLayout);
+				if (Objects.equals(type, userGroupLayout.getType()) &&
+					!userGroupLayout.isDraftLayout()) {
+
+					layouts.add(userGroupLayout);
+				}
 
 				checkParentLayoutIds.add(userGroupLayout.getLayoutId());
 			}
@@ -2087,7 +2092,11 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 					continue;
 				}
 
-				layouts.add(userGroupLayout);
+				if (ArrayUtil.isEmpty(types) ||
+					ArrayUtil.contains(types, userGroupLayout.getType())) {
+
+					layouts.add(userGroupLayout);
+				}
 
 				checkParentLayoutIds.add(userGroupLayout.getLayoutId());
 			}

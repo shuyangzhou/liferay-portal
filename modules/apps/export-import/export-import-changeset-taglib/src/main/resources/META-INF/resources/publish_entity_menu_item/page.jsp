@@ -23,11 +23,13 @@
 			).setBackURL(
 				currentURL
 			).setParameter(
-				"changesetUuid", changesetUuid
+				"className", className
 			).setParameter(
 				"groupId", entityGroupId
 			).setParameter(
 				"portletId", portletDisplay.getId()
+			).setParameter(
+				"uuid", uuid
 			).buildString()
 		%>'
 	/>

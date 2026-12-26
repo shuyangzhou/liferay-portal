@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -25,13 +24,11 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import jakarta.portlet.PortletRequest;
 
 import java.io.File;
-import java.io.InputStream;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import java.util.Date;
-import java.util.concurrent.atomic.AtomicReference;
 
 import javax.crypto.spec.SecretKeySpec;
 
@@ -57,26 +54,12 @@ public class AICreatorOpenAIUploadFileEntryHandlerTest {
 
 	@AfterClass
 	public static void tearDownClass() {
-		_fileUtilMockedStatic.close();
 		_mimeTypesUtilMockedStatic.close();
 		_serviceContextFactoryMockedStatic.close();
 	}
 
 	@Before
 	public void setUp() throws Exception {
-		_fileUtilMockedStatic.when(
-			() -> FileUtil.createTempFile(Mockito.any(InputStream.class))
-		).thenAnswer(
-			invocationOnMock -> {
-				InputStream inputStream = invocationOnMock.getArgument(
-					0, InputStream.class);
-
-				_atomicReference.set(inputStream.readAllBytes());
-
-				return _createTempFile(new byte[0]);
-			}
-		);
-
 		_serviceContextFactoryMockedStatic.when(
 			() -> ServiceContextFactory.getInstance(
 				Mockito.anyString(), Mockito.any(PortletRequest.class))
@@ -90,13 +73,19 @@ public class AICreatorOpenAIUploadFileEntryHandlerTest {
 		DLAppService dlAppService = Mockito.mock(DLAppService.class);
 		FileEntry fileEntry = Mockito.mock(FileEntry.class);
 
+		byte[] bytes = ArrayUtil.append(
+			new byte[] {
+				(byte)0x89, 'P', 'N', 'G', '\r', '\n', (byte)0x1A, '\n'
+			},
+			RandomTestUtil.randomBytes());
+
 		Mockito.when(
 			dlAppService.addFileEntry(
 				Mockito.nullable(String.class), Mockito.anyLong(),
 				Mockito.anyLong(), Mockito.anyString(), Mockito.eq("image/png"),
 				Mockito.anyString(), Mockito.anyString(),
 				Mockito.nullable(String.class), Mockito.nullable(String.class),
-				Mockito.any(File.class), Mockito.nullable(Date.class),
+				Mockito.eq(bytes), Mockito.nullable(Date.class),
 				Mockito.nullable(Date.class), Mockito.nullable(Date.class),
 				Mockito.any(ServiceContext.class))
 		).thenReturn(
@@ -107,11 +96,6 @@ public class AICreatorOpenAIUploadFileEntryHandlerTest {
 			aiCreatorOpenAIUploadFileEntryHandler =
 				new AICreatorOpenAIUploadFileEntryHandler(dlAppService);
 
-		byte[] bytes = ArrayUtil.append(
-			new byte[] {
-				(byte)0x89, 'P', 'N', 'G', '\r', '\n', (byte)0x1A, '\n'
-			},
-			RandomTestUtil.randomBytes());
 		long expirationTime = System.currentTimeMillis() + Time.HOUR;
 
 		Assert.assertSame(
@@ -121,8 +105,6 @@ public class AICreatorOpenAIUploadFileEntryHandlerTest {
 					bytes, expirationTime,
 					AICreatorOpenAIGenerationUtil.sign(
 						bytes, _company, expirationTime, _USER_ID))));
-
-		Assert.assertArrayEquals(bytes, _atomicReference.get());
 	}
 
 	@Test
@@ -264,11 +246,7 @@ public class AICreatorOpenAIUploadFileEntryHandlerTest {
 
 	private static final long _USER_ID = RandomTestUtil.randomLong();
 
-	private static final AtomicReference<byte[]> _atomicReference =
-		new AtomicReference<>();
 	private static final Company _company = _mockCompany();
-	private static final MockedStatic<FileUtil> _fileUtilMockedStatic =
-		Mockito.mockStatic(FileUtil.class);
 	private static final MockedStatic<MimeTypesUtil>
 		_mimeTypesUtilMockedStatic = Mockito.mockStatic(MimeTypesUtil.class);
 	private static final MockedStatic<ServiceContextFactory>

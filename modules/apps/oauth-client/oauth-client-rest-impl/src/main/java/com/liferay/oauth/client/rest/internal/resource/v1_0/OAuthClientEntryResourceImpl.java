@@ -10,6 +10,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.oauth.client.constants.OAuthClientAdminPortletKeys;
+import com.liferay.oauth.client.persistence.constants.OAuthClientEntryConstants;
 import com.liferay.oauth.client.persistence.service.OAuthClientASLocalMetadataLocalService;
 import com.liferay.oauth.client.persistence.service.OAuthClientASLocalMetadataService;
 import com.liferay.oauth.client.persistence.service.OAuthClientEntryService;
@@ -31,6 +32,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.permission.ModelPermissions;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -202,9 +204,14 @@ public class OAuthClientEntryResourceImpl
 					oAuthClientEntry.getCustomClaims(),
 					oAuthClientEntry.getInfoJSON(),
 					oAuthClientEntry.getMatcherField(),
-					oAuthClientEntry.getMetadataCacheTime(),
+					GetterUtil.getLong(
+						oAuthClientEntry.getMetadataCacheTime(),
+						OAuthClientEntryConstants.METADATA_CACHE_TIME_DEFAULT),
 					oAuthClientEntry.getOidcUserInfoMapperJSON(),
-					oAuthClientEntry.getTokenConnectionTimeout(),
+					GetterUtil.getInteger(
+						oAuthClientEntry.getTokenConnectionTimeout(),
+						OAuthClientEntryConstants.
+							TOKEN_CONNECTION_TIMEOUT_DEFAULT),
 					oAuthClientEntry.getTokenRequestParametersJSON());
 
 		_updateResourcePermissions(
@@ -238,9 +245,14 @@ public class OAuthClientEntryResourceImpl
 					oAuthClientEntry.getCustomClaims(),
 					oAuthClientEntry.getInfoJSON(),
 					oAuthClientEntry.getMatcherField(),
-					oAuthClientEntry.getMetadataCacheTime(),
+					GetterUtil.getLong(
+						oAuthClientEntry.getMetadataCacheTime(),
+						OAuthClientEntryConstants.METADATA_CACHE_TIME_DEFAULT),
 					oAuthClientEntry.getOidcUserInfoMapperJSON(),
-					oAuthClientEntry.getTokenConnectionTimeout(),
+					GetterUtil.getInteger(
+						oAuthClientEntry.getTokenConnectionTimeout(),
+						OAuthClientEntryConstants.
+							TOKEN_CONNECTION_TIMEOUT_DEFAULT),
 					oAuthClientEntry.getTokenRequestParametersJSON());
 
 			_updateResourcePermissions(

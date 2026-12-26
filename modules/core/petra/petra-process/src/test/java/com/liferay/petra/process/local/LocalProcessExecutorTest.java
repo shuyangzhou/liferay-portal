@@ -30,6 +30,7 @@ import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InvalidObjectException;
 import java.io.NotSerializableException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -126,6 +127,44 @@ public class LocalProcessExecutorTest {
 	@Test
 	public void testLocalProcessLauncherConstructor() {
 		new LocalProcessLauncher();
+	}
+
+	@Test
+	public void testProcessCallableDispatcherWithUnreadableRequest()
+		throws Exception {
+
+		UnsyncByteArrayOutputStream unsyncByteArrayOutputStream =
+			ConsoleTestUtil.hijackStdErr();
+
+		String stdErrMessage = null;
+
+		try {
+			ProcessChannel<String> processChannel =
+				_localProcessExecutor.execute(
+					_createJPDAProcessConfig(_JPDA_OPTIONS1),
+					Operations.asControllable(Operations.SLEEP));
+
+			processChannel.write(new UnreadableProcessCallable());
+
+			Future<Controller> controllerFuture = processChannel.write(
+				Operations.GET_CONTROLLER);
+
+			Controller controller = controllerFuture.get();
+
+			controller.invoke(Operations.TERMINATE);
+
+			Future<String> future = processChannel.getProcessNoticeableFuture();
+
+			Assert.assertEquals("DONE", future.get());
+		}
+		finally {
+			stdErrMessage = ConsoleTestUtil.restoreStdErr(
+				unsyncByteArrayOutputStream);
+		}
+
+		Assert.assertTrue(
+			stdErrMessage.contains(
+				"java.io.InvalidObjectException: Unreadable request"));
 	}
 
 	@Test
@@ -716,16 +755,8 @@ public class LocalProcessExecutorTest {
 
 	@Test
 	public void testSubprocessReactorKillByCancel() throws Exception {
-		List<ProcessLog> processLogs = new ArrayList<>();
-
 		ProcessChannel<String> processChannel = _localProcessExecutor.execute(
-			_createJPDAProcessConfig(
-				_JPDA_OPTIONS1,
-				processLog -> {
-					if (processLog.getLevel() == ProcessLog.Level.ERROR) {
-						processLogs.add(processLog);
-					}
-				}),
+			_createJPDAProcessConfig(_JPDA_OPTIONS1),
 			Operations.asControllable(Operations.SLEEP));
 
 		Future<Controller> future = processChannel.write(
@@ -787,15 +818,8 @@ public class LocalProcessExecutorTest {
 
 		reactorThread.join();
 
-		ProcessLog processLog = processLogs.get(0);
-
-		Assert.assertEquals("Abort subprocess piping", processLog.getMessage());
-
-		Throwable throwable = processLog.getThrowable();
-
-		Assert.assertSame(IOException.class, throwable.getClass());
-
-		Assert.assertEquals(processLogs.toString(), 1, processLogs.size());
+		Assert.assertTrue(noticeableFuture.isCancelled());
+		Assert.assertFalse(controller.isAlive());
 	}
 
 	@Test
@@ -1947,6 +1971,22 @@ public class LocalProcessExecutorTest {
 		private interface SerializableShutdownHook
 			extends LocalProcessLauncher.ShutdownHook, Serializable {
 		}
+
+	}
+
+	private static class UnreadableProcessCallable
+		implements ProcessCallable<Serializable> {
+
+		@Override
+		public Serializable call() {
+			return null;
+		}
+
+		protected Object readResolve() throws InvalidObjectException {
+			throw new InvalidObjectException("Unreadable request");
+		}
+
+		private static final long serialVersionUID = 1L;
 
 	}
 

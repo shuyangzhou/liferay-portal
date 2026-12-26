@@ -22,6 +22,8 @@ long commercePricingClassId = commercePricingClass.getCommercePricingClassId();
 	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 	<aui:input name="commercePricingClassId" type="hidden" value="<%= (commercePricingClass == null) ? 0 : commercePricingClass.getCommercePricingClassId() %>" />
 
+	<liferay-ui:error exception="<%= CommercePricingClassTitleException.class %>" message="please-enter-a-valid-name" />
+
 	<div class="row">
 		<div class="col-12">
 			<commerce-ui:panel

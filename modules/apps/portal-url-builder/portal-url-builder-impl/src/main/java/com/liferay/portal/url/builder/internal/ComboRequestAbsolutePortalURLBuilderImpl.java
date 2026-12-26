@@ -14,9 +14,6 @@ import com.liferay.portal.url.builder.internal.util.URLUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
-
 /**
  * @author Iván Zaera Avellón
  */
@@ -32,13 +29,6 @@ public class ComboRequestAbsolutePortalURLBuilderImpl
 		_pathContext = pathContext;
 		_pathProxy = pathProxy;
 		_portal = portal;
-	}
-
-	@Override
-	public ComboRequestAbsolutePortalURLBuilder addFile(String filePath) {
-		_filePaths.add(URLUtil.removeParams(filePath));
-
-		return this;
 	}
 
 	@Override
@@ -59,11 +49,6 @@ public class ComboRequestAbsolutePortalURLBuilderImpl
 			sb, _cdnHost, !cdnDynamicResourcesEnabled, _pathContext, _pathProxy,
 			comboPath);
 
-		for (String filePath : _filePaths) {
-			sb.append("&");
-			sb.append(filePath);
-		}
-
 		return sb.toString();
 	}
 
@@ -75,7 +60,6 @@ public class ComboRequestAbsolutePortalURLBuilderImpl
 	}
 
 	private final String _cdnHost;
-	private final Set<String> _filePaths = new LinkedHashSet<>();
 	private final HttpServletRequest _httpServletRequest;
 	private final String _pathContext;
 	private final String _pathProxy;

@@ -5,11 +5,9 @@
 
 package com.liferay.layout.set.prototype.internal.exportimport.data.handler;
 
-import com.liferay.exportimport.constants.ExportImportConstants;
 import com.liferay.exportimport.kernel.lar.PortletDataHandler;
 import com.liferay.layout.set.prototype.constants.LayoutSetPrototypePortletKeys;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 
 /**
@@ -21,16 +19,4 @@ import org.osgi.service.component.annotations.Component;
 )
 public class SiteTemplateSettingsPortletDataHandler
 	extends LayoutSetPrototypePortletDataHandler {
-
-	@Override
-	public String getSectionKey() {
-		return ExportImportConstants.SECTION_KEY_SITE_BUILDER;
-	}
-
-	@Activate
-	@Override
-	protected void activate() {
-		super.activate();
-	}
-
 }

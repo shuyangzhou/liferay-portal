@@ -68,6 +68,7 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,6 +81,9 @@ public class WabProcessorTest {
 	@ClassRule
 	public static LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@ClassRule
+	public static TemporaryFolder temporaryFolder = new TemporaryFolder();
 
 	@BeforeClass
 	public static void setUpClass() {
@@ -218,6 +222,8 @@ public class WabProcessorTest {
 			Assert.assertTrue(
 				importedPackages.containsKey("com.liferay.portal.webserver"));
 		}
+
+		_testClassicThemeWabDirectory();
 	}
 
 	@Test
@@ -655,6 +661,36 @@ public class WabProcessorTest {
 		}
 
 		return null;
+	}
+
+	private void _testClassicThemeWabDirectory() throws Exception {
+		File directory = temporaryFolder.newFolder();
+
+		try (Jar jar = new Jar(
+				getFile("dependencies/classic-theme.autodeployed.war"))) {
+
+			jar.expand(directory);
+		}
+
+		WabProcessor wabProcessor = new WabProcessor(
+			directory,
+			HashMapBuilder.put(
+				"Bundle-Version", new String[] {"7.0.0.8"}
+			).put(
+				"Web-ContextPath", new String[] {"/classic-theme"}
+			).build()) {
+
+			@Override
+			protected void executeAutoDeployers(
+				AutoDeploymentContext autoDeploymentContext) {
+			}
+
+		};
+
+		try (Jar jar = new Jar(wabProcessor.getProcessedFile())) {
+			Assert.assertEquals("classic-theme", jar.getBsn());
+			Assert.assertEquals("7.0.0.8", jar.getVersion());
+		}
 	}
 
 	private static class TestWabProcessor extends WabProcessor {

@@ -1868,15 +1868,18 @@ public class DLFileEntryLocalServiceImpl
 					fileEntryId,
 					DLFileEntryMetadataIdComparator.getInstance(false));
 
-			DDMStructure ddmStructure = DDMStructureManagerUtil.fetchStructure(
-				dlFileEntryMetadata.getDDMStructureId());
+			if (dlFileEntryMetadata != null) {
+				DDMStructure ddmStructure =
+					DDMStructureManagerUtil.fetchStructure(
+						dlFileEntryMetadata.getDDMStructureId());
 
-			if (ddmStructure != null) {
-				DDMStructureLinkManagerUtil.deleteStructureLink(
-					_classNameLocalService.getClassNameId(
-						DLFileEntryMetadata.class),
-					dlFileEntryMetadata.getFileEntryMetadataId(),
-					ddmStructure.getStructureId());
+				if (ddmStructure != null) {
+					DDMStructureLinkManagerUtil.deleteStructureLink(
+						_classNameLocalService.getClassNameId(
+							DLFileEntryMetadata.class),
+						dlFileEntryMetadata.getFileEntryMetadataId(),
+						ddmStructure.getStructureId());
+				}
 			}
 		}
 

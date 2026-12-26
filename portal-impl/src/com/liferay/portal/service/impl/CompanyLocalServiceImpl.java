@@ -1251,7 +1251,7 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 
 		_userPersistence.update(user);
 
-		updateDisplayGroupNames(companyId);
+		companyLocalService.updateDisplayGroupNames(companyId);
 	}
 
 	@Async
@@ -1834,15 +1834,11 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 
 	protected void preregisterCompany(Company company) {
 		PortalInstanceLifecycleManager portalInstanceLifecycleManager =
-			_serviceTracker.getService();
+			_getPortalInstanceLifecycleManagerOrAddPendingCompany(
+				company, _preregisterPendingCompanies);
 
 		if (portalInstanceLifecycleManager != null) {
 			portalInstanceLifecycleManager.preregisterCompany(company);
-		}
-		else {
-			synchronized (_preregisterPendingCompanies) {
-				_preregisterPendingCompanies.add(company);
-			}
 		}
 	}
 
@@ -1857,15 +1853,11 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 
 	protected void registerCompany(Company company) {
 		PortalInstanceLifecycleManager portalInstanceLifecycleManager =
-			_serviceTracker.getService();
+			_getPortalInstanceLifecycleManagerOrAddPendingCompany(
+				company, _pendingCompanies);
 
 		if (portalInstanceLifecycleManager != null) {
 			portalInstanceLifecycleManager.registerCompany(company);
-		}
-		else {
-			synchronized (_pendingCompanies) {
-				_pendingCompanies.add(company);
-			}
 		}
 	}
 
@@ -2481,6 +2473,19 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 		return nextLong;
 	}
 
+	private PortalInstanceLifecycleManager
+		_getPortalInstanceLifecycleManagerOrAddPendingCompany(
+			Company company, Set<Company> pendingCompanies) {
+
+		synchronized (pendingCompanies) {
+			if (_portalInstanceLifecycleManager == null) {
+				pendingCompanies.add(company);
+			}
+
+			return _portalInstanceLifecycleManager;
+		}
+	}
+
 	private String _normalizeVirtualHostname(String virtualHostname)
 		throws CompanyVirtualHostException {
 
@@ -2740,6 +2745,8 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 	private PasswordPolicyPersistence _passwordPolicyPersistence;
 
 	private final Set<Company> _pendingCompanies = new HashSet<>();
+	private volatile PortalInstanceLifecycleManager
+		_portalInstanceLifecycleManager;
 
 	@BeanReference(type = PortalPreferencesLocalService.class)
 	private PortalPreferencesLocalService _portalPreferencesLocalService;
@@ -2805,6 +2812,9 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 					new ArrayList<Company>(_preregisterPendingCompanies));
 
 				_preregisterPendingCompanies.clear();
+
+				_portalInstanceLifecycleManager =
+					portalInstanceLifecycleManager;
 			}
 
 			synchronized (_pendingCompanies) {
@@ -2829,6 +2839,8 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 		public void removedService(
 			ServiceReference<PortalInstanceLifecycleManager> serviceReference,
 			PortalInstanceLifecycleManager portalInstanceLifecycleManager) {
+
+			_portalInstanceLifecycleManager = _serviceTracker.getService();
 
 			_bundleContext.ungetService(serviceReference);
 		}

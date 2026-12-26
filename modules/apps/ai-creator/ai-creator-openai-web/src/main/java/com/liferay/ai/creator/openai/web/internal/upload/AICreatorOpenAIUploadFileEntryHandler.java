@@ -6,10 +6,8 @@
 package com.liferay.ai.creator.openai.web.internal.upload;
 
 import com.liferay.ai.creator.openai.web.internal.util.AICreatorOpenAIGenerationUtil;
-import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -18,8 +16,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
-import com.liferay.portal.kernel.util.FileUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -27,10 +23,8 @@ import com.liferay.upload.UploadFileEntryHandler;
 
 import jakarta.portlet.PortletRequest;
 
-import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 
 import java.net.URLConnection;
 
@@ -85,55 +79,33 @@ public class AICreatorOpenAIUploadFileEntryHandler
 			throw new PortalException(generalSecurityException);
 		}
 
-		File file = null;
+		String mimeType = URLConnection.guessContentTypeFromStream(
+			new UnsyncByteArrayInputStream(bytes));
 
-		try (InputStream inputStream = new BufferedInputStream(
-				new UnsyncByteArrayInputStream(bytes))) {
+		String extension = StringPool.BLANK;
+		Set<String> extensions = MimeTypesUtil.getExtensions(mimeType);
 
-			long repositoryId = GetterUtil.getLong(
-				ParamUtil.getLong(portletRequest, "repositoryId"));
+		if (!extensions.isEmpty()) {
+			Iterator<String> iterator = extensions.iterator();
 
-			long folderId = GetterUtil.getLong(
-				ParamUtil.getLong(portletRequest, "folderId"),
-				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID);
-
-			Date now = new Date();
-
-			String mimeType = URLConnection.guessContentTypeFromStream(
-				inputStream);
-
-			Set<String> extensions = MimeTypesUtil.getExtensions(mimeType);
-
-			String extension = StringPool.BLANK;
-
-			if (!extensions.isEmpty()) {
-				Iterator<String> iterator = extensions.iterator();
-
-				extension = iterator.next();
-			}
-
-			String title = StringBundler.concat(
-				"AI-image-", now.getTime(), extension);
-
-			file = FileUtil.createTempFile(inputStream);
-
-			ServiceContext serviceContext = ServiceContextFactory.getInstance(
-				FileEntry.class.getName(), portletRequest);
-
-			serviceContext.setAttribute(
-				"fileEntryTypeId",
-				GetterUtil.getLong(
-					ParamUtil.getLong(portletRequest, "fileEntryTypeId")));
-
-			return _dlAppService.addFileEntry(
-				null, repositoryId, folderId, title, mimeType, title, title,
-				null, null, file, null, null, null, serviceContext);
+			extension = iterator.next();
 		}
-		finally {
-			if (file != null) {
-				file.delete();
-			}
-		}
+
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			FileEntry.class.getName(), portletRequest);
+
+		serviceContext.setAttribute(
+			"fileEntryTypeId",
+			ParamUtil.getLong(portletRequest, "fileEntryTypeId"));
+
+		Date now = new Date();
+
+		String title = "AI-image-" + now.getTime() + extension;
+
+		return _dlAppService.addFileEntry(
+			null, ParamUtil.getLong(portletRequest, "repositoryId"),
+			ParamUtil.getLong(portletRequest, "folderId"), title, mimeType,
+			title, title, null, null, bytes, null, null, null, serviceContext);
 	}
 
 	private final DLAppService _dlAppService;

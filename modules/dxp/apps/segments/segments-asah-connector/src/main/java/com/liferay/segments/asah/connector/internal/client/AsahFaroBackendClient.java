@@ -12,7 +12,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.petra.function.UnsafeFunction;
-import com.liferay.petra.string.CharPool;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NestableRuntimeException;
@@ -46,8 +46,6 @@ import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.net.HttpURLConnection;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -135,47 +133,6 @@ public class AsahFaroBackendClient {
 		}
 	}
 
-	public Individual getIndividual(long companyId, String individualPK) {
-		try {
-			AnalyticsConfiguration analyticsConfiguration =
-				_analyticsSettingsManager.getAnalyticsConfiguration(companyId);
-
-			FilterBuilder filterBuilder = new FilterBuilder();
-
-			filterBuilder.addFilter(
-				"dataSourceId", FilterConstants.COMPARISON_OPERATOR_EQUALS,
-				analyticsConfiguration.liferayAnalyticsDataSourceId());
-			filterBuilder.addFilter(
-				"dataSourceIndividualPKs/individualPKs",
-				FilterConstants.COMPARISON_OPERATOR_EQUALS, individualPK);
-
-			MultivaluedHashMap<String, Object> uriVariables =
-				new MultivaluedHashMap<>();
-
-			uriVariables.putSingle("includeAnonymousUsers", true);
-
-			Results<Individual> individualResults = _get(
-				companyId,
-				_getParameters(
-					filterBuilder,
-					FilterConstants.FIELD_NAME_CONTEXT_INDIVIDUAL, 1, 1,
-					Collections.emptyList(), uriVariables),
-				_PATH_INDIVIDUALS, _individualJSONObjectMapper::mapToResults);
-
-			List<Individual> items = individualResults.getItems();
-
-			if (ListUtil.isNotEmpty(items)) {
-				return items.get(0);
-			}
-
-			return null;
-		}
-		catch (Exception exception) {
-			throw new NestableRuntimeException(
-				_ERROR_MSG + exception.getMessage(), exception);
-		}
-	}
-
 	public Results<Individual> getIndividualResults(
 		long companyId, String individualSegmentId, int cur, int delta,
 		List<OrderByField> orderByFields) {
@@ -183,10 +140,7 @@ public class AsahFaroBackendClient {
 		try {
 			return _get(
 				companyId,
-				_getParameters(
-					new FilterBuilder(),
-					FilterConstants.FIELD_NAME_CONTEXT_INDIVIDUAL, cur, delta,
-					orderByFields),
+				_getParameters(new FilterBuilder(), cur, delta, orderByFields),
 				StringUtil.replace(
 					_PATH_INDIVIDUAL_SEGMENTS_INDIVIDUALS, "{id}",
 					individualSegmentId),
@@ -221,9 +175,7 @@ public class AsahFaroBackendClient {
 				_analyticsSettingsManager.getAnalyticsConfiguration(companyId);
 
 			MultivaluedMap<String, Object> parameters = _getParameters(
-				filterBuilder,
-				FilterConstants.FIELD_NAME_CONTEXT_INDIVIDUAL_SEGMENT, cur,
-				delta, orderByFields);
+				filterBuilder, cur, delta, orderByFields);
 
 			parameters.putSingle(
 				"dataSourceId",
@@ -358,24 +310,11 @@ public class AsahFaroBackendClient {
 	}
 
 	private MultivaluedMap<String, Object> _getParameters(
-		FilterBuilder filterBuilder, String fieldNameContext, int cur,
-		int delta, List<OrderByField> orderByFields) {
+		FilterBuilder filterBuilder, int cur, int delta,
+		List<OrderByField> orderByFields) {
 
 		MultivaluedMap<String, Object> uriVariables = _getUriVariables(
-			cur, delta, orderByFields, fieldNameContext);
-
-		uriVariables.putSingle("filter", filterBuilder.build());
-
-		return uriVariables;
-	}
-
-	private MultivaluedMap<String, Object> _getParameters(
-		FilterBuilder filterBuilder, String fieldNameContext, int cur,
-		int delta, List<OrderByField> orderByFields,
-		MultivaluedMap<String, Object> initialUriVariables) {
-
-		MultivaluedMap<String, Object> uriVariables = _getUriVariables(
-			cur, delta, orderByFields, fieldNameContext, initialUriVariables);
+			cur, delta, orderByFields);
 
 		uriVariables.putSingle("filter", filterBuilder.build());
 
@@ -383,17 +322,10 @@ public class AsahFaroBackendClient {
 	}
 
 	private MultivaluedMap<String, Object> _getUriVariables(
-		int cur, int delta, List<OrderByField> orderByFields,
-		String fieldNameContext) {
+		int cur, int delta, List<OrderByField> orderByFields) {
 
-		return _getUriVariables(
-			cur, delta, orderByFields, fieldNameContext,
-			new MultivaluedHashMap<>());
-	}
-
-	private MultivaluedMap<String, Object> _getUriVariables(
-		int cur, int delta, List<OrderByField> orderByFields,
-		String fieldNameContext, MultivaluedMap<String, Object> uriVariables) {
+		MultivaluedMap<String, Object> uriVariables =
+			new MultivaluedHashMap<>();
 
 		uriVariables.putSingle("page", cur - 1);
 		uriVariables.putSingle("size", delta);
@@ -402,20 +334,13 @@ public class AsahFaroBackendClient {
 			return uriVariables;
 		}
 
-		List<Object> sort = new ArrayList<>();
-
-		for (OrderByField orderByField : orderByFields) {
-			String fieldName = orderByField.getFieldName();
-
-			if (!orderByField.isSystem() && (fieldNameContext != null)) {
-				fieldName = StringUtil.replace(
-					fieldNameContext, CharPool.QUESTION, fieldName);
-			}
-
-			sort.add(fieldName + StringPool.COMMA + orderByField.getOrderBy());
-		}
-
-		uriVariables.put("sort", sort);
+		uriVariables.put(
+			"sort",
+			TransformUtil.transform(
+				orderByFields,
+				orderByField ->
+					orderByField.getFieldName() + StringPool.COMMA +
+						orderByField.getOrderBy()));
 
 		return uriVariables;
 	}
@@ -505,8 +430,6 @@ public class AsahFaroBackendClient {
 
 	private static final String _PATH_INDIVIDUAL_SEGMENTS_INDIVIDUALS =
 		_PATH_INDIVIDUAL_SEGMENTS + "/{id}/individuals";
-
-	private static final String _PATH_INDIVIDUALS = "api/1.0/individuals";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		AsahFaroBackendClient.class);

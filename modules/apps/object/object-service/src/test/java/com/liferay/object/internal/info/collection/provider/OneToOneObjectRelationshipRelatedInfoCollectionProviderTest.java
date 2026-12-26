@@ -12,6 +12,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -102,7 +103,8 @@ public class OneToOneObjectRelationshipRelatedInfoCollectionProviderTest {
 					Mockito.mock(Language.class),
 					Mockito.mock(ObjectDefinition.class),
 					Mockito.mock(ObjectDefinition.class),
-					objectEntryLocalService, _objectRelationship);
+					objectEntryLocalService, _objectRelationship,
+					Mockito.mock(ObjectRelationshipLocalService.class));
 
 		CollectionQuery collectionQuery = new CollectionQuery();
 

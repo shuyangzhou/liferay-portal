@@ -11,7 +11,9 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 
 import java.io.Serializable;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -124,7 +126,12 @@ public class ShardedEhcachePortalCache<K extends Serializable, V>
 
 	@Override
 	protected void resetEhcache() {
+		List<Long> companyIds = new ArrayList<>(_caches.keySet());
+
 		_caches.clear();
+
+		companyIds.forEach(
+			companyId -> _cacheManager.removeCache(_getCacheName(companyId)));
 	}
 
 	private String _getCacheName(long companyId) {

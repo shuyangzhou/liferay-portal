@@ -8,7 +8,6 @@ package com.liferay.microblogs.web.internal.util;
 import com.liferay.microblogs.constants.MicroblogsPortletKeys;
 import com.liferay.microblogs.model.MicroblogsEntry;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -117,16 +116,20 @@ public class MicroblogsWebUtil {
 		return jsonArray;
 	}
 
-	public static List<String> getScreenNames(String content) {
+	public static List<String> getScreenNames(long companyId, String content) {
 		List<String> screenNames = new ArrayList<>();
 
 		Matcher matcher = _userTagPattern.matcher(content);
 
 		while (matcher.find()) {
-			String screenName = matcher.group();
+			String screenName = matcher.group(1);
 
-			screenName = StringUtil.removeSubstring(screenName, "[@");
-			screenName = StringUtil.replace(screenName, ']', StringPool.BLANK);
+			User user = UserLocalServiceUtil.fetchUserByScreenName(
+				companyId, screenName);
+
+			if (user == null) {
+				continue;
+			}
 
 			screenNames.add(screenName);
 		}
@@ -138,27 +141,34 @@ public class MicroblogsWebUtil {
 			String content, ServiceContext serviceContext)
 		throws PortalException {
 
-		String escapedContent = HtmlUtil.escape(content);
-
 		ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
 
 		Matcher matcher = _hashtagPattern.matcher(content);
 
+		StringBundler sb = new StringBundler();
+
+		Group group = null;
+		int index = 0;
+		long portletPlid = 0;
+
 		while (matcher.find()) {
 			String result = matcher.group();
 
-			StringBundler sb = new StringBundler(6);
+			sb.append(
+				HtmlUtil.escape(content.substring(index, matcher.start())));
 
 			sb.append("<span class=\"hashtag\">#</span>");
 			sb.append("<a class=\"hashtag-link\" href=\"");
 
 			PortletURL portletURL = null;
 
-			Group group = GroupLocalServiceUtil.getUserGroup(
-				themeDisplay.getCompanyId(), themeDisplay.getUserId());
+			if (group == null) {
+				group = GroupLocalServiceUtil.getUserGroup(
+					themeDisplay.getCompanyId(), themeDisplay.getUserId());
 
-			long portletPlid = PortalUtil.getPlidFromPortletId(
-				group.getGroupId(), true, MicroblogsPortletKeys.MICROBLOGS);
+				portletPlid = PortalUtil.getPlidFromPortletId(
+					group.getGroupId(), true, MicroblogsPortletKeys.MICROBLOGS);
+			}
 
 			if (portletPlid != 0) {
 				portletURL = PortletURLFactoryUtil.create(
@@ -205,13 +215,12 @@ public class MicroblogsWebUtil {
 			sb.append(assetTagName);
 			sb.append("</a>");
 
-			String tagLink = sb.toString();
-
-			escapedContent = StringUtil.replace(
-				escapedContent, result, tagLink);
+			index = matcher.end();
 		}
 
-		return escapedContent;
+		sb.append(HtmlUtil.escape(content.substring(index)));
+
+		return sb.toString();
 	}
 
 	private static String _replaceUserTags(
@@ -228,11 +237,7 @@ public class MicroblogsWebUtil {
 
 				sb.append("<a href=\"");
 
-				String assetTagScreenName = StringUtil.removeSubstring(
-					result, "[@");
-
-				assetTagScreenName = StringUtil.replace(
-					assetTagScreenName, ']', StringPool.BLANK);
+				String assetTagScreenName = matcher.group(1);
 
 				ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
 
@@ -270,6 +275,6 @@ public class MicroblogsWebUtil {
 	private static final Pattern _hashtagPattern = Pattern.compile(
 		"\\#[a-zA-Z]\\w*");
 	private static final Pattern _userTagPattern = Pattern.compile(
-		"\\[\\@\\S*\\]");
+		"\\[@([^\\]\\s]+)\\]");
 
 }

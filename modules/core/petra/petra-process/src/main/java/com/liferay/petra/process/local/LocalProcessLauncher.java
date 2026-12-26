@@ -14,6 +14,7 @@ import com.liferay.petra.process.ProcessException;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 
+import java.io.EOFException;
 import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
@@ -258,10 +259,10 @@ public class LocalProcessLauncher {
 
 		@Override
 		public void run() {
-			int shutdownCode = 0;
-			Throwable shutdownThrowable = null;
-
 			while (!_detach) {
+				int shutdownCode = 0;
+				Throwable shutdownThrowable = null;
+
 				try {
 					sleep(_interval);
 
@@ -405,6 +406,9 @@ public class LocalProcessLauncher {
 						(ProcessCallable<?>)_objectInputStream.readObject();
 
 					executorService.submit(processCallable::call);
+				}
+				catch (EOFException eofException) {
+					return;
 				}
 				catch (Exception exception) {
 					UnsyncByteArrayOutputStream unsyncByteArrayOutputStream =

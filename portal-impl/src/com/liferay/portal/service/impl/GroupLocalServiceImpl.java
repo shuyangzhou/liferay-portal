@@ -199,6 +199,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 import org.osgi.framework.BundleContext;
@@ -895,8 +896,9 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		for (Group group :
 				groupPersistence.findByC_GK(companyId, systemGroups)) {
 
-			_systemGroupsMap.put(
-				companyIdHexString.concat(group.getGroupKey()), group);
+			_systemGroupIds.put(
+				companyIdHexString.concat(group.getGroupKey()),
+				group.getGroupId());
 		}
 
 		long guestUserId = _userLocalService.getGuestUserId(companyId);
@@ -904,9 +906,9 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		for (String groupKey : systemGroups) {
 			String groupCacheKey = companyIdHexString.concat(groupKey);
 
-			Group group = _systemGroupsMap.get(groupCacheKey);
+			Long groupId = _systemGroupIds.get(groupCacheKey);
 
-			if (group == null) {
+			if (groupId == null) {
 				String className = null;
 				long classPK = 0;
 				int type = GroupConstants.TYPE_SITE_RESTRICTED;
@@ -960,7 +962,7 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 					friendlyURL = GroupConstants.GLOBAL_FRIENDLY_URL;
 				}
 
-				group = groupLocalService.addGroup(
+				Group group = groupLocalService.addGroup(
 					StringPool.BLANK, guestUserId,
 					GroupConstants.DEFAULT_PARENT_GROUP_ID, className, classPK,
 					GroupConstants.DEFAULT_LIVE_GROUP_ID,
@@ -989,9 +991,11 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 				if (group.isGuest()) {
 					addDefaultGuestPublicLayouts(group);
 				}
+
+				groupId = group.getGroupId();
 			}
 
-			_systemGroupsMap.put(groupCacheKey, group);
+			_systemGroupIds.put(groupCacheKey, groupId);
 		}
 	}
 
@@ -1698,10 +1702,14 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 	public Group fetchGroup(long companyId, String groupKey) {
 		String companyIdHexString = StringUtil.toHexString(companyId);
 
-		Group group = _systemGroupsMap.get(companyIdHexString.concat(groupKey));
+		Long groupId = _systemGroupIds.get(companyIdHexString.concat(groupKey));
 
-		if (group != null) {
-			return group;
+		if (groupId != null) {
+			Group group = groupLocalService.fetchGroup(groupId);
+
+			if (group != null) {
+				return group;
+			}
 		}
 
 		return groupLocalService.loadFetchGroup(companyId, groupKey);
@@ -1986,10 +1994,14 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 
 		String companyIdHexString = StringUtil.toHexString(companyId);
 
-		Group group = _systemGroupsMap.get(companyIdHexString.concat(groupKey));
+		Long groupId = _systemGroupIds.get(companyIdHexString.concat(groupKey));
 
-		if (group != null) {
-			return group;
+		if (groupId != null) {
+			Group group = groupLocalService.fetchGroup(groupId);
+
+			if (group != null) {
+				return group;
+			}
 		}
 
 		return groupLocalService.loadGetGroup(companyId, groupKey);
@@ -5940,7 +5952,7 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 	@BeanReference(type = SystemEventLocalService.class)
 	private SystemEventLocalService _systemEventLocalService;
 
-	private final Map<String, Group> _systemGroupsMap = new HashMap<>();
+	private final Map<String, Long> _systemGroupIds = new ConcurrentHashMap<>();
 
 	@BeanReference(type = TeamLocalService.class)
 	private TeamLocalService _teamLocalService;

@@ -19,6 +19,7 @@ import com.liferay.object.rest.odata.entity.v1_0.provider.EntityModelProvider;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
@@ -196,7 +197,7 @@ public class ObjectEntryRelatedObjectsResourceImpl
 			transform(
 				page.getItems(),
 				objectEntry -> _getRelatedObjectEntry(
-					relatedObjectDefinition, objectEntry)),
+					relatedObjectDefinition, objectEntry, objectRelationship)),
 			pagination, page.getTotalCount());
 	}
 
@@ -444,8 +445,8 @@ public class ObjectEntryRelatedObjectsResourceImpl
 			relatedObjectDefinition,
 			defaultObjectEntryManager.addObjectRelationshipMappingTableValues(
 				_getDTOConverterContext(currentObjectEntryId),
-				objectRelationship, currentObjectEntryId,
-				relatedObjectEntryId));
+				objectRelationship, currentObjectEntryId, relatedObjectEntryId),
+			objectRelationship);
 	}
 
 	@Override
@@ -579,14 +580,24 @@ public class ObjectEntryRelatedObjectsResourceImpl
 				objectEntry -> _getRelatedObjectEntry(
 					_objectDefinitionLocalService.getObjectDefinition(
 						objectRelationship.getObjectDefinitionId2()),
-					objectEntry)),
+					objectEntry, objectRelationship)),
 			pagination, page.getTotalCount());
 	}
 
 	private ObjectEntry _getRelatedObjectEntry(
-		ObjectDefinition objectDefinition, ObjectEntry objectEntry) {
+		ObjectDefinition objectDefinition, ObjectEntry objectEntry,
+		ObjectRelationship objectRelationship) {
+
+		if (objectRelationship.isEdge()) {
+			return objectEntry;
+		}
 
 		Map<String, Map<String, String>> actions = objectEntry.getActions();
+
+		String relatedRESTContextPath =
+			objectDefinition.getRESTContextPath() + StringPool.SLASH;
+		String restContextPath =
+			_objectDefinition.getRESTContextPath() + StringPool.SLASH;
 
 		for (Map.Entry<String, Map<String, String>> entry :
 				actions.entrySet()) {
@@ -597,18 +608,10 @@ public class ObjectEntryRelatedObjectsResourceImpl
 				continue;
 			}
 
-			String href = map.get("href");
-
 			map.put(
 				"href",
-				StringUtil.replace(
-					href,
-					StringUtil.lowerCaseFirstLetter(
-						_objectDefinition.getPluralLabel(
-							contextAcceptLanguage.getPreferredLocale())),
-					StringUtil.lowerCaseFirstLetter(
-						objectDefinition.getPluralLabel(
-							contextAcceptLanguage.getPreferredLocale()))));
+				StringUtil.replaceFirst(
+					map.get("href"), restContextPath, relatedRESTContextPath));
 		}
 
 		return objectEntry;

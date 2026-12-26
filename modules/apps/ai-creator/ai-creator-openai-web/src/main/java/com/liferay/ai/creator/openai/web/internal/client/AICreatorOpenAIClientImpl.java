@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -99,8 +98,6 @@ public class AICreatorOpenAIClientImpl implements AICreatorOpenAIClient {
 			String size)
 		throws Exception {
 
-		String[] generations = new String[0];
-
 		Http.Options options = new Http.Options();
 
 		options.addHeader("Authorization", "Bearer " + apiKey);
@@ -121,20 +118,11 @@ public class AICreatorOpenAIClientImpl implements AICreatorOpenAIClient {
 
 		JSONObject responseJSONObject = _getResponseJSONObject(options);
 
-		JSONArray dataJSONArray = responseJSONObject.getJSONArray("data");
-
-		if (!JSONUtil.isEmpty(dataJSONArray)) {
-			for (int i = 0; i < dataJSONArray.length(); i++) {
-				JSONObject dataJSONObject = dataJSONArray.getJSONObject(i);
-
-				generations = ArrayUtil.append(
-					generations,
-					"data:image/png;base64," +
-						dataJSONObject.getString("b64_json"));
-			}
-		}
-
-		return generations;
+		return JSONUtil.toArray(
+			responseJSONObject.getJSONArray("data"),
+			dataJSONObject ->
+				"data:image/png;base64," + dataJSONObject.getString("b64_json"),
+			String.class);
 	}
 
 	@Override
@@ -186,9 +174,7 @@ public class AICreatorOpenAIClientImpl implements AICreatorOpenAIClient {
 				}
 
 				throw new AICreatorOpenAIClientException(
-					errorJSONObject.getString("code"),
-					errorJSONObject.getString("message"),
-					response.getResponseCode());
+					errorJSONObject.getString("message"));
 			}
 			else if (response.getResponseCode() != HttpURLConnection.HTTP_OK) {
 				if (_log.isDebugEnabled()) {
@@ -199,8 +185,7 @@ public class AICreatorOpenAIClientImpl implements AICreatorOpenAIClient {
 							response.getResponseCode()));
 				}
 
-				throw new AICreatorOpenAIClientException(
-					response.getResponseCode());
+				throw new AICreatorOpenAIClientException();
 			}
 
 			return responseJSONObject;

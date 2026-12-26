@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.ResourceBundle;
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -58,11 +57,13 @@ public class SplitOrderByCatalogHealthStatus implements CommerceHealthStatus {
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				httpServletRequest);
 
-			Callable<Object> orderSplitCallable = new OrderSplitCallable(
-				serviceContext);
-
 			TransactionInvokerUtil.invoke(
-				_transactionConfig, orderSplitCallable);
+				_transactionConfig,
+				() -> {
+					_addObjectAction(serviceContext);
+
+					return null;
+				});
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -131,6 +132,40 @@ public class SplitOrderByCatalogHealthStatus implements CommerceHealthStatus {
 		return ListUtil.isNotEmpty(objectActions);
 	}
 
+	private void _addObjectAction(ServiceContext serviceContext)
+		throws Exception {
+
+		ObjectDefinition commerceOrderObjectDefinition =
+			_objectDefinitionLocalService.fetchObjectDefinitionByClassName(
+				serviceContext.getCompanyId(), CommerceOrder.class.getName());
+
+		if (commerceOrderObjectDefinition == null) {
+			return;
+		}
+
+		_objectActionLocalService.addObjectAction(
+			null, serviceContext.getUserId(),
+			commerceOrderObjectDefinition.getObjectDefinitionId(), false,
+			"orderStatus = 10",
+			HashMapBuilder.put(
+				serviceContext.getLocale(),
+				"This action splits an order into supplier orders by catalog"
+			).build(),
+			null,
+			HashMapBuilder.put(
+				serviceContext.getLocale(), "Split order by catalog"
+			).build(),
+			"SplitOrderByCatalog",
+			CommerceObjectActionExecutorConstants.
+				KEY_SPLIT_COMMERCE_ORDER_BY_CATALOG,
+			"liferay/commerce_order_status",
+			UnicodePropertiesBuilder.put(
+				"objectDefinitionId",
+				commerceOrderObjectDefinition.getObjectDefinitionId()
+			).build(),
+			false);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		SplitOrderByCatalogHealthStatus.class);
 
@@ -146,50 +181,5 @@ public class SplitOrderByCatalogHealthStatus implements CommerceHealthStatus {
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
-
-	private class OrderSplitCallable implements Callable<Object> {
-
-		@Override
-		public Object call() throws Exception {
-			ObjectDefinition commerceOrderObjectDefinition =
-				_objectDefinitionLocalService.fetchObjectDefinitionByClassName(
-					_serviceContext.getCompanyId(),
-					CommerceOrder.class.getName());
-
-			if (commerceOrderObjectDefinition != null) {
-				_objectActionLocalService.addObjectAction(
-					null, _serviceContext.getUserId(),
-					commerceOrderObjectDefinition.getObjectDefinitionId(),
-					false, "orderStatus = 10",
-					HashMapBuilder.put(
-						_serviceContext.getLocale(),
-						"This action splits an order into supplier orders by " +
-							"catalog"
-					).build(),
-					null,
-					HashMapBuilder.put(
-						_serviceContext.getLocale(), "Split order by catalog"
-					).build(),
-					"SplitOrderByCatalog",
-					CommerceObjectActionExecutorConstants.
-						KEY_SPLIT_COMMERCE_ORDER_BY_CATALOG,
-					"liferay/commerce_order_status",
-					UnicodePropertiesBuilder.put(
-						"objectDefinitionId",
-						commerceOrderObjectDefinition.getObjectDefinitionId()
-					).build(),
-					false);
-			}
-
-			return null;
-		}
-
-		private OrderSplitCallable(ServiceContext serviceContext) {
-			_serviceContext = serviceContext;
-		}
-
-		private final ServiceContext _serviceContext;
-
-	}
 
 }

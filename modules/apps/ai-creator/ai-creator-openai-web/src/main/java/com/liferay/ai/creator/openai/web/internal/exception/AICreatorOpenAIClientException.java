@@ -17,36 +17,17 @@ import java.util.Locale;
  */
 public class AICreatorOpenAIClientException extends RuntimeException {
 
-	public AICreatorOpenAIClientException(int responseCode) {
-		_responseCode = responseCode;
+	public AICreatorOpenAIClientException() {
 	}
 
-	public AICreatorOpenAIClientException(
-		String code, String message, int responseCode) {
-
+	public AICreatorOpenAIClientException(String message) {
 		super(message);
 
-		_code = code;
 		_message = message;
-		_responseCode = responseCode;
 	}
 
 	public AICreatorOpenAIClientException(Throwable throwable) {
 		super(throwable.getMessage(), throwable);
-	}
-
-	public String getCode() {
-		return _code;
-	}
-
-	public String getCompletionLocalizedMessage(Locale locale) {
-		return _getLocalizedMessage(
-			locale, MESSAGE_KEY_AN_UNEXPECTED_ERROR_COMPLETION);
-	}
-
-	public String getGenerationsLocalizedMessage(Locale locale) {
-		return _getLocalizedMessage(
-			locale, MESSAGE_KEY_AN_UNEXPECTED_ERROR_GENERATIONS);
 	}
 
 	public String getLocalizedMessage(Locale locale) {
@@ -54,14 +35,11 @@ public class AICreatorOpenAIClientException extends RuntimeException {
 			locale, MESSAGE_KEY_AN_UNEXPECTED_ERROR_VALIDATION);
 	}
 
-	public int getResponseCode() {
-		return _responseCode;
+	public String getRequestLocalizedMessage(Locale locale) {
+		return _getLocalizedMessage(locale, MESSAGE_KEY_AN_UNEXPECTED_ERROR);
 	}
 
-	protected static final String MESSAGE_KEY_AN_UNEXPECTED_ERROR_COMPLETION =
-		"an-unexpected-error-occurred";
-
-	protected static final String MESSAGE_KEY_AN_UNEXPECTED_ERROR_GENERATIONS =
+	protected static final String MESSAGE_KEY_AN_UNEXPECTED_ERROR =
 		"an-unexpected-error-occurred";
 
 	protected static final String MESSAGE_KEY_AN_UNEXPECTED_ERROR_VALIDATION =
@@ -86,8 +64,6 @@ public class AICreatorOpenAIClientException extends RuntimeException {
 			"</a>");
 	}
 
-	private String _code = "unexpected_error";
 	private String _message;
-	private int _responseCode;
 
 }

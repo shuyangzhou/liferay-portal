@@ -443,6 +443,13 @@ public class TranslationToXHTMLTest {
 	}
 
 	@Test
+	public void testParseImageTagWithFormattedAlternative() throws Exception {
+		Assert.assertEquals(
+			"<p><img alt=\"bold italic end line\" src=\"link\" /> </p>",
+			translate("image-7.creole"));
+	}
+
+	@Test
 	public void testParseLinkEmpty() throws Exception {
 		Assert.assertEquals("<p></p>", translate("link-8.creole"));
 	}

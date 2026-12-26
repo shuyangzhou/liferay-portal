@@ -261,14 +261,6 @@ public class NotificationQueueEntryLocalServiceImpl
 
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
-	public NotificationQueueEntry updateNotificationQueueEntry(
-		NotificationQueueEntry notificationQueueEntry) {
-
-		return notificationQueueEntryPersistence.update(notificationQueueEntry);
-	}
-
-	@Indexable(type = IndexableType.REINDEX)
-	@Override
 	public NotificationQueueEntry updateStatus(
 			long notificationQueueEntryId, int status)
 		throws PortalException {

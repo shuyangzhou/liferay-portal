@@ -21,8 +21,11 @@ import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -32,6 +35,7 @@ import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -284,6 +288,49 @@ public class SegmentsEntryProviderRegistryTest {
 					new Context())));
 	}
 
+	@Test
+	public void testGetSegmentsEntryIdsWithRoleAfterUpdateUserRoles()
+		throws Exception {
+
+		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		Criteria criteria = new Criteria();
+
+		_userSegmentsCriteriaContributor.contribute(
+			criteria, String.format("(roleIds eq '%s')", _role.getRoleId()),
+			Criteria.Conjunction.AND);
+
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			_group.getGroupId(), CriteriaSerializer.serialize(criteria));
+
+		User user = UserTestUtil.addUser();
+
+		Assert.assertFalse(
+			ArrayUtil.contains(
+				_segmentsEntryProviderRegistry.getSegmentsEntryIds(
+					_group.getGroupId(), User.class.getName(), user.getUserId(),
+					new Context()),
+				segmentsEntry.getSegmentsEntryId()));
+
+		_roleLocalService.addUserRole(user.getUserId(), _role);
+
+		Assert.assertTrue(
+			ArrayUtil.contains(
+				_segmentsEntryProviderRegistry.getSegmentsEntryIds(
+					_group.getGroupId(), User.class.getName(), user.getUserId(),
+					new Context()),
+				segmentsEntry.getSegmentsEntryId()));
+
+		_roleLocalService.deleteUserRole(user.getUserId(), _role);
+
+		Assert.assertFalse(
+			ArrayUtil.contains(
+				_segmentsEntryProviderRegistry.getSegmentsEntryIds(
+					_group.getGroupId(), User.class.getName(), user.getUserId(),
+					new Context()),
+				segmentsEntry.getSegmentsEntryId()));
+	}
+
 	private SegmentsEntry _addAudiencesEntrySegmentsEntry(
 			String audiencesEntryERC)
 		throws Exception {
@@ -341,6 +388,12 @@ public class SegmentsEntryProviderRegistryTest {
 
 	@Inject
 	private GroupLocalService _groupLocalService;
+
+	@DeleteAfterTestRun
+	private Role _role;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@Inject
 	private SegmentsEntryLocalService _segmentsEntryLocalService;

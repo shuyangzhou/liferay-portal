@@ -23,6 +23,8 @@ public interface CommerceRoleHelper {
 	public void checkCommerceUserRoles(ServiceContext serviceContext)
 		throws PortalException;
 
+	public boolean hasCommerceAccountRoles(long companyId);
+
 	public boolean hasCommerceUserPermissions(long companyId)
 		throws PortalException;
 

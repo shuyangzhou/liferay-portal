@@ -14,6 +14,9 @@ import React, {useEffect, useState} from 'react';
 
 import {PAGINATION_ERROR_MESSAGES} from '../../../../../../../app/config/constants/paginationErrorMessages';
 import {config} from '../../../../../../../app/config/index';
+import {useContextItem} from '../../../../../../../app/contexts/CollectionItemContext';
+import {useSelector} from '../../../../../../../app/contexts/StoreContext';
+import selectSegmentsExperienceId from '../../../../../../../app/selectors/selectSegmentsExperienceId';
 import CollectionService from '../../../../../../../app/services/CollectionService';
 import {WarningMessage} from '../../../../../../../common/components/WarningMessage';
 
@@ -27,6 +30,9 @@ export function NoPaginationOptions({
 	const collectionNumberOfItemsId = useId();
 	const isMounted = useIsMounted();
 
+	const {classNameId, classPK, externalReferenceCode} = useContextItem();
+	const segmentsExperienceId = useSelector(selectSegmentsExperienceId);
+
 	const [numberOfItems, setNumberOfItems] =
 		useControlledState(initialNumberOfItems);
 	const [numberOfItemsError, setNumberOfItemsError] = useState(null);
@@ -35,14 +41,25 @@ export function NoPaginationOptions({
 	useEffect(() => {
 		if (collection) {
 			CollectionService.getCollectionItemCount({
+				classNameId,
+				classPK,
 				collection,
+				externalReferenceCode,
+				segmentsExperienceId,
 			}).then(({totalNumberOfItems}) => {
 				if (isMounted()) {
 					setTotalNumberOfItems(totalNumberOfItems);
 				}
 			});
 		}
-	}, [collection, isMounted]);
+	}, [
+		classNameId,
+		classPK,
+		collection,
+		externalReferenceCode,
+		isMounted,
+		segmentsExperienceId,
+	]);
 
 	useEffect(() => {
 		let errorMessage = null;

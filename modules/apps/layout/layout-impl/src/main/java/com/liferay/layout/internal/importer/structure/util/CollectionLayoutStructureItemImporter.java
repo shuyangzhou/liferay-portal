@@ -127,12 +127,19 @@ public class CollectionLayoutStructureItemImporter
 			(String)definitionMap.get("listItemStyle"));
 		collectionStyledLayoutStructureItem.setListStyle(
 			(String)definitionMap.get("listStyle"));
-		collectionStyledLayoutStructureItem.setNumberOfColumns(
-			(Integer)definitionMap.get("numberOfColumns"));
+
+		if (definitionMap.get("numberOfColumns") instanceof
+				Integer numberOfColumns) {
+
+			collectionStyledLayoutStructureItem.setNumberOfColumns(
+				numberOfColumns);
+		}
 
 		Integer numberOfItems = (Integer)definitionMap.get("numberOfItems");
 
-		collectionStyledLayoutStructureItem.setNumberOfItems(numberOfItems);
+		if (numberOfItems != null) {
+			collectionStyledLayoutStructureItem.setNumberOfItems(numberOfItems);
+		}
 
 		Integer numberOfItemsPerPage = (Integer)definitionMap.get(
 			"numberOfItemsPerPage");
@@ -145,7 +152,9 @@ public class CollectionLayoutStructureItemImporter
 		Integer numberOfPages = (Integer)definitionMap.get("numberOfPages");
 
 		if (numberOfPages == null) {
-			if ((numberOfItemsPerPage != null) && (numberOfItemsPerPage > 0)) {
+			if ((numberOfItems != null) && (numberOfItemsPerPage != null) &&
+				(numberOfItemsPerPage > 0)) {
+
 				collectionStyledLayoutStructureItem.setNumberOfPages(
 					(int)Math.ceil(
 						numberOfItems / (double)numberOfItemsPerPage));
@@ -232,7 +241,7 @@ public class CollectionLayoutStructureItemImporter
 		Map<String, Object> collectionReference =
 			(Map<String, Object>)collectionConfig.get("collectionReference");
 
-		if (MapUtil.isEmpty(collectionConfig)) {
+		if (MapUtil.isEmpty(collectionReference)) {
 			return null;
 		}
 

@@ -109,19 +109,27 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			CollectionPropertyExpression collectionPropertyExpression)
 		throws ExpressionVisitException {
 
+		Map<String, EntityField> entityFieldsMap =
+			_entityModel.getEntityFieldsMap();
+
+		CollectionEntityField collectionEntityField =
+			(CollectionEntityField)entityFieldsMap.get(
+				collectionPropertyExpression.getName());
+
 		LambdaFunctionExpression lambdaFunctionExpression =
 			collectionPropertyExpression.getLambdaFunctionExpression();
 
-		Map<String, EntityField> entityFieldsMap =
-			_entityModel.getEntityFieldsMap();
+		if (lambdaFunctionExpression.getExpression() == null) {
+			return _getNullValueFilter(
+				collectionEntityField.getEntityField(), _locale);
+		}
 
 		return lambdaFunctionExpression.accept(
 			new ExpressionVisitorImpl(
 				_format, _locale,
 				_getLambdaEntityModel(
 					lambdaFunctionExpression.getVariableName(),
-					(CollectionEntityField)entityFieldsMap.get(
-						collectionPropertyExpression.getName()))));
+					collectionEntityField)));
 	}
 
 	@Override

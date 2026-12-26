@@ -631,12 +631,29 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 		List<AssetEntry> entries = assetTagPersistence.getAssetEntries(
 			fromTagId);
 
+		int count = 0;
+
+		for (AssetEntry entry : entries) {
+			if (!entry.isVisible() ||
+				assetTagPersistence.containsAssetEntry(
+					toTagId, entry.getEntryId())) {
+
+				continue;
+			}
+
+			count++;
+		}
+
 		assetTagPersistence.addAssetEntries(toTagId, entries);
 
 		deleteTag(fromTagId);
 
-		for (AssetEntry entry : entries) {
-			incrementAssetCount(toTagId, entry.getClassNameId());
+		if (count > 0) {
+			AssetTag tag = assetTagPersistence.findByPrimaryKey(toTagId);
+
+			tag.setAssetCount(tag.getAssetCount() + count);
+
+			assetTagLocalService.updateAssetTag(tag);
 		}
 	}
 

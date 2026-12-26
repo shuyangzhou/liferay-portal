@@ -2446,7 +2446,8 @@ public class ObjectDefinitionLocalServiceImpl
 				null, null);
 		}
 
-		_validateFriendlyURLSeparator(objectDefinition);
+		_validateFriendlyURLSeparator(
+			objectDefinition.getFriendlyURLSeparator(), objectDefinition);
 
 		objectDefinition.setActive(true);
 		objectDefinition.setStatus(WorkflowConstants.STATUS_APPROVED);
@@ -2747,6 +2748,16 @@ public class ObjectDefinitionLocalServiceImpl
 		_validateEnableObjectEntryVersioning(
 			enableObjectEntryVersioning, objectDefinition.isModifiable(),
 			objectDefinition, objectDefinition.isSystem());
+
+		if (active && objectDefinition.isApproved() &&
+			!StringUtil.equals(
+				objectDefinition.getFriendlyURLSeparator(),
+				friendlyURLSeparator)) {
+
+			_validateFriendlyURLSeparator(
+				friendlyURLSeparator, objectDefinition);
+		}
+
 		_validateLabel(labelMap);
 		_validatePluralLabel(pluralLabelMap);
 		_validateScope(
@@ -2849,13 +2860,6 @@ public class ObjectDefinitionLocalServiceImpl
 					objectDefinition);
 			}
 			else if (active) {
-				if (!StringUtil.equals(
-						objectDefinition.getFriendlyURLSeparator(),
-						friendlyURLSeparator)) {
-
-					_validateFriendlyURLSeparator(objectDefinition);
-				}
-
 				objectDefinitionLocalService.deployObjectDefinition(
 					objectDefinition);
 
@@ -3457,12 +3461,12 @@ public class ObjectDefinitionLocalServiceImpl
 	}
 
 	private void _validateFriendlyURLSeparator(
-			ObjectDefinition objectDefinition)
+			String friendlyURLSeparator, ObjectDefinition objectDefinition)
 		throws PortalException {
 
-		if (Validator.isNull(objectDefinition.getFriendlyURLSeparator()) ||
+		if (Validator.isNull(friendlyURLSeparator) ||
 			ObjectDefinitionUtil.isDefaultFriendlyURLSeparator(
-				objectDefinition.getFriendlyURLSeparator())) {
+				friendlyURLSeparator)) {
 
 			return;
 		}
@@ -3486,8 +3490,7 @@ public class ObjectDefinitionLocalServiceImpl
 			StringUtil.replace(
 				objectDefinition.getClassName(), CharPool.POUND,
 				CharPool.PERIOD),
-			StringUtil.quote(
-				objectDefinition.getFriendlyURLSeparator(), CharPool.SLASH),
+			StringUtil.quote(friendlyURLSeparator, CharPool.SLASH),
 			friendlyURLSeparators, _layoutLocalServiceHelper,
 			LocaleUtil.getSiteDefault());
 
@@ -3497,7 +3500,7 @@ public class ObjectDefinitionLocalServiceImpl
 
 		_handleException(
 			new ObjectDefinitionFriendlyURLSeparatorException(message),
-			"friendlyURLSeparator", objectDefinition.getFriendlyURLSeparator());
+			"friendlyURLSeparator", friendlyURLSeparator);
 	}
 
 	private void _validateLabel(Map<Locale, String> labelMap)

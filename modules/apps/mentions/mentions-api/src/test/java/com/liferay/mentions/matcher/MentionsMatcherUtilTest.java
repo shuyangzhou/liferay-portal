@@ -66,6 +66,28 @@ public class MentionsMatcherUtilTest {
 	}
 
 	@Test
+	public void testMatchMentionInAddress() {
+		_assertEquals(
+			Collections.<String>emptyList(),
+			MentionsMatcherUtil.match("@user1/package"));
+		_assertEquals(
+			Collections.<String>emptyList(),
+			MentionsMatcherUtil.match("@user1@liferay.com user1@liferay.com"));
+	}
+
+	@Test
+	public void testMatchMentionWithPunctuationMark() {
+		_assertEquals("user1", MentionsMatcherUtil.match("(see @user1)"));
+		_assertEquals("user1", MentionsMatcherUtil.match("@user1!"));
+		_assertEquals("user1", MentionsMatcherUtil.match("@user1&nbsp;is"));
+		_assertEquals("user1", MentionsMatcherUtil.match("@user1, see this"));
+		_assertEquals("user1", MentionsMatcherUtil.match("@user1: see this"));
+		_assertEquals("user1", MentionsMatcherUtil.match("Ask @user1?"));
+		_assertEquals("user1", MentionsMatcherUtil.match("Hi&nbsp;@user1"));
+		_assertEquals("user1.", MentionsMatcherUtil.match("Ask @user1."));
+	}
+
+	@Test
 	public void testMatchMixedContent() {
 		String content =
 			"Lorem ipsum @user1 dolor sit amet, consectetur adipiscing elit " +

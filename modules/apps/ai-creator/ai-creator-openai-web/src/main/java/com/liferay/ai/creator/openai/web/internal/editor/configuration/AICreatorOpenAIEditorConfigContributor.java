@@ -145,8 +145,7 @@ public class AICreatorOpenAIEditorConfigContributor
 
 	private boolean _isAICreatorToolbarEnabled(ThemeDisplay themeDisplay) {
 		if (!Objects.equals(
-				_portal.getPortletNamespace(themeDisplay.getPpid()),
-				_portal.getPortletNamespace(JournalPortletKeys.JOURNAL))) {
+				themeDisplay.getPpid(), JournalPortletKeys.JOURNAL)) {
 
 			return false;
 		}

@@ -26,6 +26,8 @@ CommercePricingClass commercePricingClass = cpDefinitionPricingClassDisplayConte
 			<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 			<aui:input name="commercePricingClassId" type="hidden" value="<%= String.valueOf(commercePricingClass.getCommercePricingClassId()) %>" />
 
+			<liferay-ui:error exception="<%= CommercePricingClassTitleException.class %>" message="please-enter-a-valid-title" />
+
 			<aui:input bean="<%= commercePricingClass %>" model="<%= CommercePricingClass.class %>" name="title" required="<%= true %>" />
 
 			<aui:input localized="<%= true %>" name="description" type="textarea" value="<%= commercePricingClass.getDescription(locale) %>" />

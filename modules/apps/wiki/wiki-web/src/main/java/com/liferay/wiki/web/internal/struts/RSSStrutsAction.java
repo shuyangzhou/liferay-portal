@@ -7,8 +7,10 @@ package com.liferay.wiki.web.internal.struts;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
+import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
@@ -17,7 +19,11 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.rss.util.RSSUtil;
+import com.liferay.wiki.configuration.WikiGroupServiceConfiguration;
+import com.liferay.wiki.constants.WikiConstants;
 import com.liferay.wiki.constants.WikiPortletKeys;
+import com.liferay.wiki.model.WikiNode;
+import com.liferay.wiki.service.WikiNodeLocalService;
 import com.liferay.wiki.service.WikiPageService;
 import com.liferay.wiki.web.internal.display.context.helper.WikiRequestHelper;
 import com.liferay.wiki.web.internal.util.WikiUtil;
@@ -88,9 +94,12 @@ public class RSSStrutsAction implements StrutsAction {
 			httpServletRequest, "version", RSSUtil.VERSION_DEFAULT);
 		String displayStyle = ParamUtil.getString(
 			httpServletRequest, "displayStyle", RSSUtil.DISPLAY_STYLE_DEFAULT);
+
+		WikiNode wikiNode = _wikiNodeLocalService.getNode(nodeId);
+
 		String feedURL = StringBundler.concat(
 			_portal.getLayoutFullURL(
-				themeDisplay.getScopeGroupId(), WikiPortletKeys.WIKI),
+				wikiNode.getGroupId(), WikiPortletKeys.WIKI),
 			Portal.FRIENDLY_URL_SEPARATOR, "wiki/", nodeId);
 
 		String entryURL = feedURL + StringPool.SLASH + title;
@@ -115,15 +124,33 @@ public class RSSStrutsAction implements StrutsAction {
 	private boolean _isRSSFeedsEnabled(HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		WikiRequestHelper wikiRequestHelper = new WikiRequestHelper(
-			httpServletRequest);
+		WikiNode wikiNode = _wikiNodeLocalService.fetchWikiNode(
+			ParamUtil.getLong(httpServletRequest, "nodeId"));
+
+		if (wikiNode == null) {
+			WikiRequestHelper wikiRequestHelper = new WikiRequestHelper(
+				httpServletRequest);
+
+			return WikiUtil.isRSSFeedsEnabled(
+				wikiRequestHelper.getWikiGroupServiceConfiguration());
+		}
 
 		return WikiUtil.isRSSFeedsEnabled(
-			wikiRequestHelper.getWikiGroupServiceConfiguration());
+			_configurationProvider.getConfiguration(
+				WikiGroupServiceConfiguration.class,
+				new GroupServiceSettingsLocator(
+					_portal.getSiteGroupId(wikiNode.getGroupId()),
+					WikiConstants.SERVICE_NAME)));
 	}
 
 	@Reference
+	private ConfigurationProvider _configurationProvider;
+
+	@Reference
 	private Portal _portal;
+
+	@Reference
+	private WikiNodeLocalService _wikiNodeLocalService;
 
 	@Reference
 	private WikiPageService _wikiPageService;

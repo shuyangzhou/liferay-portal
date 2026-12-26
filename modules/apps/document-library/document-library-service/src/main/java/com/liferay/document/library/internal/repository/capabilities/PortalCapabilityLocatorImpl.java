@@ -9,7 +9,6 @@ import com.liferay.document.library.kernel.service.DLAppHelperLocalService;
 import com.liferay.document.library.kernel.service.DLFolderService;
 import com.liferay.document.library.security.io.InputStreamSanitizer;
 import com.liferay.document.library.service.DLFileVersionPreviewLocalService;
-import com.liferay.portal.kernel.cache.CacheRegistryItem;
 import com.liferay.portal.kernel.repository.DocumentRepository;
 import com.liferay.portal.kernel.repository.capabilities.BulkOperationCapability;
 import com.liferay.portal.kernel.repository.capabilities.CommentCapability;
@@ -40,7 +39,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -83,7 +81,7 @@ public class PortalCapabilityLocatorImpl implements PortalCapabilityLocator {
 		DocumentRepository documentRepository, String repositoryClassName) {
 
 		return _liferayDynamicCapabilities.computeIfAbsent(
-			documentRepository,
+			repositoryClassName,
 			key -> new LiferayDynamicCapability(
 				_bundleContext, repositoryClassName));
 	}
@@ -185,19 +183,10 @@ public class PortalCapabilityLocatorImpl implements PortalCapabilityLocator {
 		_reusingProcessorCapability = new LiferayProcessorCapability(
 			ProcessorCapability.ResourceGenerationStrategy.REUSE,
 			_dlFileVersionPreviewLocalService, _inputStreamSanitizer);
-		_serviceRegistration = bundleContext.registerService(
-			CacheRegistryItem.class, new PortalCapabilityCacheRegistryItem(),
-			null);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_clearLiferayDynamicCapabilities();
-
-		_serviceRegistration.unregister();
-	}
-
-	private void _clearLiferayDynamicCapabilities() {
 		for (LiferayDynamicCapability liferayDynamicCapability :
 				_liferayDynamicCapabilities.values()) {
 
@@ -224,12 +213,11 @@ public class PortalCapabilityLocatorImpl implements PortalCapabilityLocator {
 	@Reference
 	private InputStreamSanitizer _inputStreamSanitizer;
 
-	private final Map<DocumentRepository, LiferayDynamicCapability>
+	private final Map<String, LiferayDynamicCapability>
 		_liferayDynamicCapabilities = new ConcurrentHashMap<>();
 	private final RepositoryEntryConverter _repositoryEntryConverter =
 		new RepositoryEntryConverter();
 	private ProcessorCapability _reusingProcessorCapability;
-	private ServiceRegistration<CacheRegistryItem> _serviceRegistration;
 
 	@Reference
 	private TrashEntryLocalService _trashEntryLocalService;
@@ -239,20 +227,5 @@ public class PortalCapabilityLocatorImpl implements PortalCapabilityLocator {
 
 	@Reference
 	private TrashVersionLocalService _trashVersionLocalService;
-
-	private class PortalCapabilityCacheRegistryItem
-		implements CacheRegistryItem {
-
-		@Override
-		public String getRegistryName() {
-			return PortalCapabilityLocatorImpl.class.getName();
-		}
-
-		@Override
-		public void invalidate() {
-			_clearLiferayDynamicCapabilities();
-		}
-
-	}
 
 }

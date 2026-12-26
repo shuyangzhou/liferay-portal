@@ -47,7 +47,9 @@ public class ColumnLayoutStructureItemImporter
 			return columnLayoutStructureItem;
 		}
 
-		columnLayoutStructureItem.setSize((Integer)definitionMap.get("size"));
+		if (definitionMap.get("size") instanceof Integer size) {
+			columnLayoutStructureItem.setSize(size);
+		}
 
 		if (definitionMap.get("columnViewports") instanceof
 				List<?> columnViewports) {

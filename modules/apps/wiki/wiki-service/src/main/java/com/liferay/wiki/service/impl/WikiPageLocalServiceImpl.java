@@ -2774,16 +2774,13 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 		// Page
 
-		String trashTitle = page.getTitle();
-
-		String originalTitle = _trashHelper.getOriginalTitle(trashTitle);
-
 		long oldNodeId = page.getNodeId();
 
 		if (newNodeId == 0) {
 			newNodeId = oldNodeId;
 		}
 
+		String originalTitle = _trashHelper.getOriginalTitle(page.getTitle());
 		List<WikiPage> pageVersions = wikiPagePersistence.findByR_N_H(
 			page.getResourcePrimKey(), oldNodeId, false);
 
@@ -2844,6 +2841,8 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		}
 
 		// Child pages
+
+		String trashTitle = _trashHelper.getTrashTitle(trashEntry.getEntryId());
 
 		_moveDependentChildPagesFromTrash(page, oldNodeId, trashTitle);
 

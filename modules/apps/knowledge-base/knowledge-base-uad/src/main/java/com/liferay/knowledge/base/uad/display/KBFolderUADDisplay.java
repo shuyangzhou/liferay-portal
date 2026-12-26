@@ -55,7 +55,7 @@ public class KBFolderUADDisplay extends BaseKBFolderUADDisplay {
 				liferayPortletRequest, group,
 				KBPortletKeys.KNOWLEDGE_BASE_ADMIN, 0, 0,
 				PortletRequest.RENDER_PHASE)
-		).setMVCRenderCommandName(
+		).setMVCPath(
 			"/admin/common/edit_kb_folder.jsp"
 		).setRedirect(
 			_portal.getCurrentURL(liferayPortletRequest)

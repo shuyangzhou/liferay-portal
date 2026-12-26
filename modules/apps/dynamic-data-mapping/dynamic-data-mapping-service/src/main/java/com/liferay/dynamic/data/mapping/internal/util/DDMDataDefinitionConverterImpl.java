@@ -5,9 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.internal.util;
 
-import com.jayway.jsonpath.DocumentContext;
-import com.jayway.jsonpath.JsonPath;
-
 import com.liferay.data.engine.model.DEDataDefinitionFieldLink;
 import com.liferay.data.engine.service.DEDataDefinitionFieldLinkLocalService;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
@@ -43,6 +40,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -178,13 +176,11 @@ public class DDMDataDefinitionConverterImpl
 						ddmFormLayout
 					).build());
 
-		String content = ddmFormLayoutSerializerSerializeResponse.getContent();
-
 		_addDataDefinitionFieldLinks(
-			structureId, structureLayoutId, ddmForm, _getFieldNames(content),
-			groupId);
+			structureId, structureLayoutId, ddmForm,
+			_getFieldNames(ddmFormLayout), groupId);
 
-		return content;
+		return ddmFormLayoutSerializerSerializeResponse.getContent();
 	}
 
 	private void _addDataDefinitionFieldLinks(
@@ -324,11 +320,25 @@ public class DDMDataDefinitionConverterImpl
 		return localizedValue;
 	}
 
-	private List<String> _getFieldNames(String content) {
-		DocumentContext documentContext = JsonPath.parse(content);
+	private List<String> _getFieldNames(DDMFormLayout ddmFormLayout) {
+		List<String> fieldNames = new ArrayList<>();
 
-		return documentContext.read(
-			"$[\"pages\"][*][\"rows\"][*][\"columns\"][*][\"fieldNames\"][*]");
+		for (DDMFormLayoutPage ddmFormLayoutPage :
+				ddmFormLayout.getDDMFormLayoutPages()) {
+
+			for (DDMFormLayoutRow ddmFormLayoutRow :
+					ddmFormLayoutPage.getDDMFormLayoutRows()) {
+
+				for (DDMFormLayoutColumn ddmFormLayoutColumn :
+						ddmFormLayoutRow.getDDMFormLayoutColumns()) {
+
+					fieldNames.addAll(
+						ddmFormLayoutColumn.getDDMFormFieldNames());
+				}
+			}
+		}
+
+		return fieldNames;
 	}
 
 	private DDMFormField _getFieldSetDDMFormField(
@@ -485,10 +495,10 @@ public class DDMDataDefinitionConverterImpl
 			_upgradeSelectField(ddmFormField);
 		}
 		else if (Objects.equals(ddmFormField.getType(), "text")) {
-			_upgradeTextField(ddmFormField, defaultLocale);
+			_upgradeTextField(ddmFormField, defaultLocale, "singleline");
 		}
 		else if (Objects.equals(ddmFormField.getType(), "textarea")) {
-			_upgradeTextArea(ddmFormField, defaultLocale);
+			_upgradeTextField(ddmFormField, defaultLocale, "multiline");
 		}
 
 		if (!Objects.equals(ddmFormField.getType(), "separator") &&
@@ -684,32 +694,8 @@ public class DDMDataDefinitionConverterImpl
 		ddmFormField.setType("separator");
 	}
 
-	private void _upgradeTextArea(
-		DDMFormField ddmFormField, Locale defaultLocale) {
-
-		ddmFormField.setFieldNamespace(StringPool.BLANK);
-
-		DDMFormFieldOptions ddmFormFieldOptions = new DDMFormFieldOptions();
-
-		ddmFormFieldOptions.addOptionLabel("Option", defaultLocale, "Option");
-
-		ddmFormField.setDDMFormFieldOptions(ddmFormFieldOptions);
-
-		ddmFormField.setProperty("autocomplete", false);
-		ddmFormField.setProperty("dataSourceType", "manual");
-		ddmFormField.setProperty("ddmDataProviderInstanceId", "[]");
-		ddmFormField.setProperty("ddmDataProviderInstanceOutput", "[]");
-		ddmFormField.setProperty("displayStyle", "multiline");
-		ddmFormField.setProperty(
-			"placeholder", _getEmptyLocalizedValue(defaultLocale));
-		ddmFormField.setProperty(
-			"tooltip", _getEmptyLocalizedValue(defaultLocale));
-		ddmFormField.setType("text");
-		ddmFormField.setVisibilityExpression(StringPool.BLANK);
-	}
-
 	private void _upgradeTextField(
-		DDMFormField ddmFormField, Locale defaultLocale) {
+		DDMFormField ddmFormField, Locale defaultLocale, String displayStyle) {
 
 		ddmFormField.setFieldNamespace(StringPool.BLANK);
 
@@ -723,7 +709,7 @@ public class DDMDataDefinitionConverterImpl
 		ddmFormField.setProperty("dataSourceType", "manual");
 		ddmFormField.setProperty("ddmDataProviderInstanceId", "[]");
 		ddmFormField.setProperty("ddmDataProviderInstanceOutput", "[]");
-		ddmFormField.setProperty("displayStyle", "singleline");
+		ddmFormField.setProperty("displayStyle", displayStyle);
 		ddmFormField.setProperty(
 			"placeholder", _getEmptyLocalizedValue(defaultLocale));
 		ddmFormField.setProperty(

@@ -24,6 +24,7 @@ import com.liferay.social.kernel.model.SocialRelationConstants;
 import com.liferay.social.kernel.service.SocialRelationLocalService;
 import com.liferay.social.kernel.util.SocialInteractionsConfiguration;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -64,10 +65,27 @@ public class DefaultMentionsUserFinder implements MentionsUserFinder {
 			socialInteractionsConfiguration.
 				isSocialInteractionsSitesEnabled()) {
 
-			return ListUtil.filter(
+			List<User> users = new ArrayList<>();
+
+			if (ArrayUtil.contains(groupIds, groupId)) {
+				users.addAll(
+					_userLocalService.searchBySocial(
+						new long[] {groupId}, userId, _TYPES, query, 0,
+						_MAX_USERS));
+
+				if (users.size() == _MAX_USERS) {
+					return users;
+				}
+			}
+
+			List<User> otherUsers = ListUtil.filter(
 				_userLocalService.searchBySocial(
 					groupIds, userId, _TYPES, query, 0, _MAX_USERS),
 				mentionedUser -> {
+					if (users.contains(mentionedUser)) {
+						return false;
+					}
+
 					try {
 						if (_socialRelationLocalService.hasRelation(
 								user.getUserId(), mentionedUser.getUserId(),
@@ -96,6 +114,10 @@ public class DefaultMentionsUserFinder implements MentionsUserFinder {
 
 					return false;
 				});
+
+			users.addAll(otherUsers);
+
+			return ListUtil.subList(users, 0, _MAX_USERS);
 		}
 
 		if (socialInteractionsConfiguration.

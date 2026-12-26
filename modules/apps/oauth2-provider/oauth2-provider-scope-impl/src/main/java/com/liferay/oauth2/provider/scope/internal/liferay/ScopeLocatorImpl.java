@@ -197,7 +197,9 @@ public class ScopeLocatorImpl implements ScopeLocator {
 		Set<String> processedScopes = new HashSet<>();
 
 		for (String scope = queue.poll(); scope != null; scope = queue.poll()) {
-			processedScopes.add(scope);
+			if (!processedScopes.add(scope)) {
+				continue;
+			}
 
 			locatedScopes.add(
 				new LiferayOAuth2ScopeImpl(applicationName, bundle, scope));

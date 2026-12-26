@@ -13,7 +13,9 @@ import com.liferay.oauth2.provider.web.internal.constants.OAuth2ProviderPortletK
 import com.liferay.oauth2.provider.web.internal.constants.OAuth2ProviderWebKeys;
 import com.liferay.oauth2.provider.web.internal.display.context.OAuth2AdminPortletDisplayContext;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -51,6 +53,15 @@ public class UpdateOAuth2ApplicationMVCRenderCommand
 				_dlurlHelper, _oAuth2ApplicationScopeAliasesLocalService,
 				_oAuth2ApplicationService, _oAuth2ProviderConfiguration,
 				renderRequest, getThemeDisplay(renderRequest));
+
+		try {
+			oAuth2AdminPortletDisplayContext.getOAuth2Application();
+		}
+		catch (PortalException portalException) {
+			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/admin/error.jsp";
+		}
 
 		renderRequest.setAttribute(
 			OAuth2ProviderWebKeys.OAUTH2_ADMIN_PORTLET_DISPLAY_CONTEXT,

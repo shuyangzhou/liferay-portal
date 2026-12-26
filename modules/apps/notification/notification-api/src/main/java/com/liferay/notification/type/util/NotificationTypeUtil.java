@@ -13,10 +13,9 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,7 +34,7 @@ public class NotificationTypeUtil {
 			return StringPool.BLANK;
 		}
 
-		List<String> termNames = new ArrayList<>();
+		Set<String> termNames = new LinkedHashSet<>();
 
 		Matcher matcher = _termNamePattern.matcher(content);
 
@@ -48,6 +47,10 @@ public class NotificationTypeUtil {
 					notificationContext.getClassName())) {
 
 			for (String termName : termNames) {
+				if (!content.contains(termName)) {
+					continue;
+				}
+
 				content = StringUtil.replace(
 					content, termName,
 					notificationTermEvaluator.evaluate(

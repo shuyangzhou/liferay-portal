@@ -39,6 +39,8 @@ public class PathUtilTest {
 	public void testGetExtensionWhithMissingExtension() {
 		Assert.assertEquals(StringPool.BLANK, PathUtil.getExtension("/name."));
 		Assert.assertEquals(StringPool.BLANK, PathUtil.getExtension("/name"));
+		Assert.assertEquals(
+			StringPool.BLANK, PathUtil.getExtension("/v1.0/name"));
 	}
 
 	@Test

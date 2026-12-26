@@ -7,14 +7,17 @@ package com.liferay.document.library.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLTrashServiceUtil;
 import com.liferay.document.library.kernel.service.persistence.DLFolderFinderUtil;
+import com.liferay.document.library.kernel.util.comparator.RepositoryModelReadCountComparator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
@@ -332,6 +335,8 @@ public class DLFolderFinderTest {
 
 		Assert.assertTrue(assertMountPointFolder);
 		Assert.assertTrue(assertRegularFolder);
+
+		_testFindF_FE_FS_ByG_F_M_MWithReadCountComparator();
 	}
 
 	protected FileEntry addFileEntry(
@@ -346,6 +351,28 @@ public class DLFolderFinderTest {
 			null, TestPropsValues.getUserId(), groupId, folderId,
 			sourceFileName, mimeType, TestDataConstants.TEST_BYTE_ARRAY, null,
 			null, null, serviceContext);
+	}
+
+	private void _testFindF_FE_FS_ByG_F_M_MWithReadCountComparator()
+		throws Exception {
+
+		QueryDefinition<Object> queryDefinition = new QueryDefinition<>(
+			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS, new RepositoryModelReadCountComparator<>());
+
+		List<Object> results = DLFolderFinderUtil.filterFindF_FE_FS_ByG_F_M_M(
+			_group.getGroupId(), _folder.getFolderId(),
+			new String[] {ContentTypes.TEXT_PLAIN}, false, queryDefinition);
+
+		Assert.assertEquals(results.toString(), 3, results.size());
+
+		results = DLFolderFinderUtil.filterFindF_FE_FS_ByG_F_M_FETI_M(
+			_group.getGroupId(), _folder.getFolderId(),
+			new String[] {ContentTypes.TEXT_PLAIN},
+			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT, false,
+			queryDefinition);
+
+		Assert.assertEquals(results.toString(), 3, results.size());
 	}
 
 	private FileShortcut _fileShortcut;
