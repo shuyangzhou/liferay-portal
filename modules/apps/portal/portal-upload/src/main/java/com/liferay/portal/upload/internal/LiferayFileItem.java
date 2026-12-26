@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 
 import java.util.ArrayList;
@@ -64,9 +65,8 @@ public class LiferayFileItem extends DiskFileItem implements FileItem {
 
 	@Override
 	public String getContentType() {
-		try {
-			return MimeTypesUtil.getContentType(
-				getInputStream(), getFileName());
+		try (InputStream inputStream = getInputStream()) {
+			return MimeTypesUtil.getContentType(inputStream, getFileName());
 		}
 		catch (IOException ioException) {
 			if (_log.isDebugEnabled()) {

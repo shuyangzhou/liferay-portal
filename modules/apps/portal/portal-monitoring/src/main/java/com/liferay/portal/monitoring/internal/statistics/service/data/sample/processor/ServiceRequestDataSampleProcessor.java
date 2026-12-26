@@ -41,15 +41,9 @@ public class ServiceRequestDataSampleProcessor
 		MethodSignature methodSignature =
 			serviceRequestDataSample.getMethodSignature();
 
-		String className = methodSignature.getClassName();
-
-		ServiceStatistics serviceStatistics = _serviceStatistics.get(className);
-
-		if (serviceStatistics == null) {
-			serviceStatistics = new ServiceStatistics(className);
-
-			_serviceStatistics.put(className, serviceStatistics);
-		}
+		ServiceStatistics serviceStatistics =
+			_serviceStatistics.computeIfAbsent(
+				methodSignature.getClassName(), ServiceStatistics::new);
 
 		serviceStatistics.processDataSample(serviceRequestDataSample);
 	}

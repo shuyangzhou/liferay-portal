@@ -28,7 +28,7 @@ public class DestinationStatisticsManager
 
 	@Override
 	public int getActiveThreadCount() {
-		if (_autoRefresh) {
+		if (_autoRefresh || (_destinationStatistics == null)) {
 			refresh();
 		}
 

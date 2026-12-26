@@ -70,6 +70,7 @@ public class MonitoringFilter extends BaseFilter {
 			_monitoringConfiguration.monitorPortalRequest() ||
 			_monitoringConfiguration.monitorPortletActionRequest() ||
 			_monitoringConfiguration.monitorPortletEventRequest() ||
+			_monitoringConfiguration.monitorPortletHeaderRequest() ||
 			_monitoringConfiguration.monitorPortletRenderRequest() ||
 			_monitoringConfiguration.monitorPortletResourceRequest() ||
 			_monitoringConfiguration.monitorServiceRequest());

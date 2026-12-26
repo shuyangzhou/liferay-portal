@@ -184,18 +184,12 @@ public class CompanyStatistics
 			return;
 		}
 
-		String portletId = portletRequestDataSample.getPortletId();
-
-		PortletStatistics portletStatistics = _portletStatisticsByPortletId.get(
-			portletId);
-
-		if (portletStatistics == null) {
-			portletStatistics = new PortletStatistics(
-				portletId, portletRequestDataSample.getName(),
-				portletRequestDataSample.getDisplayName());
-
-			_portletStatisticsByPortletId.put(portletId, portletStatistics);
-		}
+		PortletStatistics portletStatistics =
+			_portletStatisticsByPortletId.computeIfAbsent(
+				portletRequestDataSample.getPortletId(),
+				portletId -> new PortletStatistics(
+					portletId, portletRequestDataSample.getName(),
+					portletRequestDataSample.getDisplayName()));
 
 		portletStatistics.processDataSample(portletRequestDataSample);
 
