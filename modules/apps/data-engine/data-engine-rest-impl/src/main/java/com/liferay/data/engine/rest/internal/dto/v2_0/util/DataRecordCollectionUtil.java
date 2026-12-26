@@ -17,10 +17,6 @@ public class DataRecordCollectionUtil {
 	public static DataRecordCollection toDataRecordCollection(
 		DDLRecordSet ddlRecordSet) {
 
-		if (ddlRecordSet == null) {
-			return new DataRecordCollection();
-		}
-
 		return new DataRecordCollection() {
 			{
 				setDataDefinitionId(ddlRecordSet::getDDMStructureId);

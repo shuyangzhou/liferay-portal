@@ -57,7 +57,8 @@ public class AuthVerifierServletRequest extends ProtectedServletRequest {
 			}
 		}
 		else if ((_isolatedHttpSession == null) ||
-				 !httpSession.equals(_isolatedHttpSession._httpSession)) {
+				 !httpSession.equals(
+					 _isolatedHttpSession.getWrappedSession())) {
 
 			_isolatedHttpSession = new IsolatedHttpSession(httpSession);
 		}
@@ -72,8 +73,6 @@ public class AuthVerifierServletRequest extends ProtectedServletRequest {
 
 		public IsolatedHttpSession(HttpSession httpSession) {
 			super(httpSession);
-
-			_httpSession = httpSession;
 		}
 
 		@Override
@@ -91,7 +90,6 @@ public class AuthVerifierServletRequest extends ProtectedServletRequest {
 		}
 
 		private final Map<String, Object> _attributes = new HashMap<>();
-		private final HttpSession _httpSession;
 
 	}
 

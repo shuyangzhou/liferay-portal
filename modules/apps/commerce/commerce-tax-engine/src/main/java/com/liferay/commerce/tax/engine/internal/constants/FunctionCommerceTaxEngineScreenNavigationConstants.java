@@ -18,7 +18,4 @@ public class FunctionCommerceTaxEngineScreenNavigationConstants {
 		CATEGORY_KEY_FUNCTION_COMMERCE_TAX_METHOD_TAX_CATEGORY_MAPPINGS =
 			"function-tax-engine-tax-category-mappings";
 
-	public static final String SCREEN_NAVIGATION_KEY_COMMERCE_TAX_METHOD =
-		"commerce.tax.method";
-
 }

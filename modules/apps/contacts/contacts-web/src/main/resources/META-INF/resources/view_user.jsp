@@ -195,34 +195,6 @@ request.setAttribute("view_user.jsp-user", user2);
 								<div class="lfr-user-info-container">
 									<liferay-util:include page="/user/view_user_information.jsp" servletContext="<%= application %>" />
 								</div>
-
-								<%
-								Map<String, String> extensions = ContactsExtensionsUtil.getExtensions();
-
-								Set<String> servletContextNames = extensions.keySet();
-
-								request.setAttribute("view_user.jsp-showCompleteYourProfile", String.valueOf(showCompleteYourProfile));
-
-								for (String servletContextName : servletContextNames) {
-									String extensionPath = extensions.get(servletContextName);
-
-									ServletContext extensionServletContext = ServletContextPool.get(servletContextName);
-
-									String title = extensionPath.substring(extensionPath.lastIndexOf(StringPool.SLASH) + 1, extensionPath.lastIndexOf(StringPool.PERIOD));
-
-									title = StringUtil.replace(title, CharPool.UNDERLINE, CharPool.DASH);
-								%>
-
-									<div class="user-information-title">
-										<liferay-ui:message key="<%= title %>" />
-									</div>
-
-									<liferay-util:include page="<%= extensionPath %>" servletContext="<%= extensionServletContext %>" />
-
-								<%
-								}
-								%>
-
 							</clay:col>
 						</c:if>
 

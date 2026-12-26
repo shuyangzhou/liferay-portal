@@ -350,12 +350,9 @@ public class AssigneeMetricResourceImpl extends BaseAssigneeMetricResourceImpl {
 
 		termsAggregation.addPipelineAggregations(
 			_createBucketSelectorPipelineAggregation());
-
-		if (fieldSort != null) {
-			termsAggregation.addPipelineAggregation(
-				_resourceHelper.createBucketSortPipelineAggregation(
-					fieldSort, pagination));
-		}
+		termsAggregation.addPipelineAggregation(
+			_resourceHelper.createBucketSortPipelineAggregation(
+				fieldSort, pagination));
 
 		termsAggregation.setSize(10000);
 
@@ -475,46 +472,6 @@ public class AssigneeMetricResourceImpl extends BaseAssigneeMetricResourceImpl {
 				User::getUserId));
 	}
 
-	private boolean _isOrderByDurationTaskAvg(String fieldName) {
-		if (StringUtil.equals(fieldName, "durationTaskAvg") ||
-			StringUtil.equals(fieldName, "countFilter>durationTaskAvg")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isOrderByOnTimeTaskCount(String fieldName) {
-		if (StringUtil.equals(fieldName, "onTimeTaskCount") ||
-			StringUtil.equals(fieldName, "onTime>taskCount.value")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isOrderByOverdueTaskCount(String fieldName) {
-		if (StringUtil.equals(fieldName, "overdueTaskCount") ||
-			StringUtil.equals(fieldName, "overdue>taskCount.value")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isOrderByTaskCount(String fieldName) {
-		if (StringUtil.equals(fieldName, "taskCount") ||
-			StringUtil.equals(fieldName, "countFilter>taskCount")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	private AssigneeMetric _toAssigneeMetric(Bucket bucket) {
 		return new AssigneeMetric() {
 			{
@@ -545,14 +502,13 @@ public class AssigneeMetricResourceImpl extends BaseAssigneeMetricResourceImpl {
 
 		String fieldName = sort.getFieldName();
 
-		if (_isOrderByDurationTaskAvg(fieldName)) {
-			fieldName = "countFilter>durationTaskAvg";
+		if (StringUtil.equals(fieldName, "durationTaskAvg") ||
+			StringUtil.equals(fieldName, "taskCount")) {
+
+			fieldName = "countFilter>" + fieldName;
 		}
-		else if (_isOrderByTaskCount(fieldName)) {
-			fieldName = "countFilter>taskCount";
-		}
-		else if (_isOrderByOnTimeTaskCount(fieldName) ||
-				 _isOrderByOverdueTaskCount(fieldName)) {
+		else if (StringUtil.equals(fieldName, "onTimeTaskCount") ||
+				 StringUtil.equals(fieldName, "overdueTaskCount")) {
 
 			fieldName =
 				StringUtil.extractFirst(fieldName, "TaskCount") +

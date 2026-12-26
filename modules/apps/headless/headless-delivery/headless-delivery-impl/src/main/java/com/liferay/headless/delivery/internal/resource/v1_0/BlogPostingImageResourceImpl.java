@@ -60,9 +60,6 @@ public class BlogPostingImageResourceImpl
 			Long siteId, String externalReferenceCode)
 		throws Exception {
 
-		super.deleteSiteBlogPostingImageByExternalReferenceCode(
-			siteId, externalReferenceCode);
-
 		FileEntry fileEntry =
 			_blogsEntryService.getAttachmentFileEntryByExternalReferenceCode(
 				externalReferenceCode, siteId);

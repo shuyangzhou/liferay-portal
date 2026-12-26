@@ -17,8 +17,11 @@ import com.liferay.portal.configuration.persistence.listener.ConfigurationModelL
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.settings.Settings;
+import com.liferay.portal.kernel.settings.SettingsLocatorHelperUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -46,6 +49,26 @@ public class AIHubCellConfigurationModelListener
 	@Override
 	public void onAfterSave(String pid, Dictionary<String, Object> properties) {
 		long companyId = GetterUtil.getLong(properties.get("companyId"));
+		String serviceURL = GetterUtil.getString(properties.get("serviceURL"));
+
+		if ((companyId == CompanyConstants.SYSTEM) &&
+			pid.equals(AIHubCellConfiguration.class.getName())) {
+
+			_companyLocalService.forEachCompanyId(
+				curCompanyId -> {
+					Settings settings =
+						SettingsLocatorHelperUtil.
+							getCompanyConfigurationBeanSettings(
+								curCompanyId, pid, null);
+
+					if (settings == null) {
+						_aiHubCellProvisioner.provision(
+							curCompanyId, serviceURL);
+					}
+				});
+
+			return;
+		}
 
 		Company company = _companyLocalService.fetchCompany(companyId);
 
@@ -53,8 +76,7 @@ public class AIHubCellConfigurationModelListener
 			return;
 		}
 
-		_aiHubCellProvisioner.provision(
-			companyId, GetterUtil.getString(properties.get("serviceURL")));
+		_aiHubCellProvisioner.provision(companyId, serviceURL);
 	}
 
 	@Override

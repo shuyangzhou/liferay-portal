@@ -1194,10 +1194,7 @@ public abstract class BaseDB implements DB {
 		}
 		else if (nullable == null) {
 			defaultValue = StringPool.BLANK;
-
-			if (nullable == null) {
-				nullable = StringPool.BLANK;
-			}
+			nullable = StringPool.BLANK;
 		}
 
 		return new String[] {

@@ -122,12 +122,6 @@ public class BatchEngineUriInfo implements UriInfo {
 			return new BatchEngineUriInfo(this);
 		}
 
-		public Builder pathParameter(String name, String value) {
-			_pathParameters.putSingle(name, value);
-
-			return this;
-		}
-
 		public Builder queryParameter(String name, String value) {
 			_queryParameters.putSingle(name, value);
 

@@ -382,7 +382,6 @@ public class DefaultDLEditFileEntryDisplayContext
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
 		try {
-			_configurationProvider = configurationProvider;
 			_ddmFormValuesFactory = ddmFormValuesFactory;
 			_ddmStorageEngineManager = ddmStorageEngineManager;
 			_dlValidator = dlValidator;
@@ -516,7 +515,6 @@ public class DefaultDLEditFileEntryDisplayContext
 	private static final UUID _UUID = UUID.fromString(
 		"63326141-02F6-42B5-AE38-ABC73FA72BB5");
 
-	private final ConfigurationProvider _configurationProvider;
 	private final DDMFormValuesFactory _ddmFormValuesFactory;
 	private final DDMStorageEngineManager _ddmStorageEngineManager;
 	private final DLFileEntryFriendlyURLConfiguration

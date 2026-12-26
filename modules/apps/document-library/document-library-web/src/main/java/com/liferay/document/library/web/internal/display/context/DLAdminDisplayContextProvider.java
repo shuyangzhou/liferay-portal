@@ -13,7 +13,6 @@ import com.liferay.document.library.configuration.DLFileOrderConfigurationProvid
 import com.liferay.document.library.kernel.service.DLFileEntryTypeService;
 import com.liferay.document.library.kernel.versioning.VersioningStrategy;
 import com.liferay.document.library.web.internal.display.context.helper.DLRequestHelper;
-import com.liferay.document.library.web.internal.helper.DLTrashHelper;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -61,8 +60,8 @@ public class DLAdminDisplayContextProvider {
 
 		return new DLAdminManagementToolbarDisplayContext(
 			_assetVocabularyService, dlAdminDisplayContext,
-			_dlFileEntryTypeService, _dlTrashHelper, httpServletRequest,
-			_itemSelector, dlRequestHelper.getLiferayPortletRequest(),
+			_dlFileEntryTypeService, httpServletRequest, _itemSelector,
+			dlRequestHelper.getLiferayPortletRequest(),
 			dlRequestHelper.getLiferayPortletResponse(),
 			_siteConnectedGroupGroupProvider);
 	}
@@ -96,9 +95,6 @@ public class DLAdminDisplayContextProvider {
 
 	@Reference
 	private DLFileOrderConfigurationProvider _dlFileOrderConfigurationProvider;
-
-	@Reference
-	private DLTrashHelper _dlTrashHelper;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

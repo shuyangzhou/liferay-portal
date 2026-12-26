@@ -12,35 +12,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class PageMetadata {
 
-	public long getNumber() {
-		return _number;
-	}
-
-	public long getSize() {
-		return _size;
-	}
-
 	public long getTotalElements() {
 		return _totalElements;
-	}
-
-	public long getTotalPages() {
-		return _totalPages;
 	}
 
 	protected PageMetadata() {
 	}
 
-	@JsonProperty("number")
-	private long _number;
-
-	@JsonProperty("size")
-	private long _size;
-
 	@JsonProperty("totalElements")
 	private long _totalElements;
-
-	@JsonProperty("totalPages")
-	private long _totalPages;
 
 }

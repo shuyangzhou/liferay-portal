@@ -23,7 +23,6 @@ import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.document.library.kernel.service.DLFileShortcutLocalService;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
-import com.liferay.document.library.kernel.service.persistence.DLFolderPersistence;
 import com.liferay.document.library.kernel.store.DLStoreUtil;
 import com.liferay.document.library.kernel.util.DLValidatorUtil;
 import com.liferay.document.library.kernel.util.comparator.FolderIdComparator;
@@ -337,7 +336,18 @@ public class DLFolderLocalServiceImpl extends DLFolderLocalServiceBaseImpl {
 
 	@Override
 	public long getFolderId(long companyId, long folderId) {
-		return getFolderId(dlFolderPersistence, companyId, folderId);
+		if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+
+			// Ensure folder exists and belongs to the proper company
+
+			DLFolder dlFolder = dlFolderPersistence.fetchByPrimaryKey(folderId);
+
+			if ((dlFolder == null) || (companyId != dlFolder.getCompanyId())) {
+				folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
+			}
+		}
+
+		return folderId;
 	}
 
 	@Override
@@ -1002,8 +1012,6 @@ public class DLFolderLocalServiceImpl extends DLFolderLocalServiceBaseImpl {
 	public boolean verifyInheritableLock(long folderId, String lockUuid)
 		throws PortalException {
 
-		boolean verified = false;
-
 		try {
 			Lock lock = LockManagerUtil.getLock(
 				DLFolder.class.getName(), folderId);
@@ -1014,33 +1022,11 @@ public class DLFolderLocalServiceImpl extends DLFolderLocalServiceBaseImpl {
 
 			String uuid = lock.getUuid();
 
-			if (uuid.equals(lockUuid)) {
-				verified = true;
-			}
+			return uuid.equals(lockUuid);
 		}
 		catch (ExpiredLockException expiredLockException) {
 			throw new NoSuchLockException(expiredLockException);
 		}
-
-		return verified;
-	}
-
-	protected static long getFolderId(
-		DLFolderPersistence dlFolderPersistence, long companyId,
-		long folderId) {
-
-		if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-
-			// Ensure folder exists and belongs to the proper company
-
-			DLFolder dlFolder = dlFolderPersistence.fetchByPrimaryKey(folderId);
-
-			if ((dlFolder == null) || (companyId != dlFolder.getCompanyId())) {
-				folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-			}
-		}
-
-		return folderId;
 	}
 
 	protected void addFolderResources(
@@ -1063,25 +1049,6 @@ public class DLFolderLocalServiceImpl extends DLFolderLocalServiceBaseImpl {
 			dlFolder.getCompanyId(), dlFolder.getGroupId(),
 			dlFolder.getUserId(), DLFolder.class.getName(),
 			dlFolder.getFolderId(), modelPermissions);
-	}
-
-	protected void addFolderResources(
-			long folderId, boolean addGroupPermissions,
-			boolean addGuestPermissions)
-		throws PortalException {
-
-		DLFolder dlFolder = dlFolderPersistence.findByPrimaryKey(folderId);
-
-		addFolderResources(dlFolder, addGroupPermissions, addGuestPermissions);
-	}
-
-	protected void addFolderResources(
-			long folderId, ModelPermissions modelPermissions)
-		throws PortalException {
-
-		DLFolder dlFolder = dlFolderPersistence.findByPrimaryKey(folderId);
-
-		addFolderResources(dlFolder, modelPermissions);
 	}
 
 	protected void deleteFolderDependencies(

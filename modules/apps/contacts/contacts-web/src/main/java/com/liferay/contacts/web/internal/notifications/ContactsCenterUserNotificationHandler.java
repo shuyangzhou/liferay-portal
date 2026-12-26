@@ -59,22 +59,14 @@ public class ContactsCenterUserNotificationHandler
 			ServiceContext serviceContext)
 		throws Exception {
 
-		JSONObject jsonObject = _jsonFactory.createJSONObject(
-			userNotificationEvent.getPayload());
-
-		long socialRequestId = jsonObject.getLong("classPK");
-
-		SocialRequest socialRequest =
-			_socialRequestLocalService.fetchSocialRequest(socialRequestId);
+		SocialRequest socialRequest = _fetchSocialRequest(
+			userNotificationEvent);
 
 		if (socialRequest == null) {
-			_userNotificationEventLocalService.deleteUserNotificationEvent(
-				userNotificationEvent.getUserNotificationEventId());
-
 			return null;
 		}
 
-		String title = getTitle(userNotificationEvent, serviceContext);
+		String title = _getTitle(serviceContext, socialRequest);
 
 		if ((socialRequest.getStatus() !=
 				SocialRequestConstants.STATUS_PENDING) ||
@@ -104,7 +96,7 @@ public class ContactsCenterUserNotificationHandler
 				).setRedirect(
 					serviceContext.getLayoutFullURL()
 				).setParameter(
-					"socialRequestId", socialRequestId
+					"socialRequestId", socialRequest.getRequestId()
 				).setParameter(
 					"status", SocialRequestConstants.STATUS_CONFIRM
 				).setParameter(
@@ -121,7 +113,7 @@ public class ContactsCenterUserNotificationHandler
 				).setRedirect(
 					serviceContext.getLayoutFullURL()
 				).setParameter(
-					"socialRequestId", socialRequestId
+					"socialRequestId", socialRequest.getRequestId()
 				).setParameter(
 					"status", SocialRequestConstants.STATUS_IGNORE
 				).setParameter(
@@ -149,6 +141,20 @@ public class ContactsCenterUserNotificationHandler
 			ServiceContext serviceContext)
 		throws Exception {
 
+		SocialRequest socialRequest = _fetchSocialRequest(
+			userNotificationEvent);
+
+		if (socialRequest == null) {
+			return null;
+		}
+
+		return _getTitle(serviceContext, socialRequest);
+	}
+
+	private SocialRequest _fetchSocialRequest(
+			UserNotificationEvent userNotificationEvent)
+		throws Exception {
+
 		JSONObject jsonObject = _jsonFactory.createJSONObject(
 			userNotificationEvent.getPayload());
 
@@ -160,9 +166,13 @@ public class ContactsCenterUserNotificationHandler
 		if (socialRequest == null) {
 			_userNotificationEventLocalService.deleteUserNotificationEvent(
 				userNotificationEvent.getUserNotificationEventId());
-
-			return null;
 		}
+
+		return socialRequest;
+	}
+
+	private String _getTitle(
+		ServiceContext serviceContext, SocialRequest socialRequest) {
 
 		String creatorUserName = _getUserNameLink(
 			socialRequest.getUserId(), serviceContext);

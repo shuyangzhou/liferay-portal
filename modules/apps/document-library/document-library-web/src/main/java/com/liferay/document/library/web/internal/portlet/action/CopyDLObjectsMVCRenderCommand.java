@@ -16,7 +16,6 @@ import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.document.library.web.internal.display.context.CopyDLObjectsDisplayContext;
 import com.liferay.document.library.web.internal.exception.DLObjectSizeLimitExceededException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -160,26 +159,25 @@ public class CopyDLObjectsMVCRenderCommand implements MVCRenderCommand {
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
+		long companyMaxSizeToCopy =
+			_dlSizeLimitConfigurationProvider.getCompanyMaxSizeToCopy(
+				themeDisplay.getCompanyId());
+		long groupMaxSizeToCopy =
+			_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(
+				themeDisplay.getScopeGroupId());
+
+		long systemMaxSizeToCopy =
+			_dlSizeLimitConfigurationProvider.getSystemMaxSizeToCopy();
+
 		if (!DLCopyValidationUtil.isCopyToAllowed(
-				_dlSizeLimitConfigurationProvider.getCompanyMaxSizeToCopy(
-					themeDisplay.getCompanyId()),
-				_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(
-					themeDisplay.getScopeGroupId()),
-				_dlSizeLimitConfigurationProvider.getSystemMaxSizeToCopy(),
+				companyMaxSizeToCopy, groupMaxSizeToCopy, systemMaxSizeToCopy,
 				size)) {
 
 			throw new DLObjectSizeLimitExceededException(
-				_language.get(
-					themeDisplay.getLocale(),
-					DLCopyValidationUtil.getCopyToValidationMessage(
-						_dlSizeLimitConfigurationProvider.
-							getCompanyMaxSizeToCopy(
-								themeDisplay.getCompanyId()),
-						_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(
-							themeDisplay.getScopeGroupId()),
-						_dlSizeLimitConfigurationProvider.
-							getSystemMaxSizeToCopy(),
-						size, themeDisplay.getLocale(), false)));
+				DLCopyValidationUtil.getCopyToValidationMessage(
+					companyMaxSizeToCopy, groupMaxSizeToCopy,
+					systemMaxSizeToCopy, size, themeDisplay.getLocale(),
+					false));
 		}
 	}
 
@@ -194,9 +192,6 @@ public class CopyDLObjectsMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private DLSizeLimitConfigurationProvider _dlSizeLimitConfigurationProvider;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private Portal _portal;

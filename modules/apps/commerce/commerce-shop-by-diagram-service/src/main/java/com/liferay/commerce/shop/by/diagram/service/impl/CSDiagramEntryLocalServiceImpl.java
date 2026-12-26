@@ -103,9 +103,7 @@ public class CSDiagramEntryLocalServiceImpl
 				QueryUtil.ALL_POS);
 
 		for (CSDiagramPin csDiagramPin : csDiagramPins) {
-			if ((csDiagramEntry.getCPDefinitionId() !=
-					csDiagramPin.getCPDefinitionId()) ||
-				!Objects.equals(
+			if (!Objects.equals(
 					csDiagramEntry.getSequence(), csDiagramPin.getSequence())) {
 
 				continue;

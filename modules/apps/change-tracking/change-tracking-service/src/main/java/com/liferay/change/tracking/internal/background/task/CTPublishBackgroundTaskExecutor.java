@@ -18,6 +18,7 @@ import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTEntryLocalService;
+import com.liferay.change.tracking.service.CTMessageLocalService;
 import com.liferay.change.tracking.service.CTSchemaVersionLocalService;
 import com.liferay.change.tracking.service.persistence.CTEntryPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -41,6 +42,8 @@ import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.messaging.Message;
+import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
@@ -97,8 +100,10 @@ public class CTPublishBackgroundTaskExecutor
 	public BackgroundTaskResult execute(BackgroundTask backgroundTask)
 		throws Exception {
 
+		BackgroundTaskResult backgroundTaskResult = null;
+
 		try {
-			return TransactionInvokerUtil.invoke(
+			backgroundTaskResult = TransactionInvokerUtil.invoke(
 				_transactionConfig, () -> _execute(backgroundTask));
 		}
 		catch (Throwable throwable) {
@@ -108,6 +113,12 @@ public class CTPublishBackgroundTaskExecutor
 
 			throw new Exception(throwable);
 		}
+
+		_sendMessages(
+			MapUtil.getLong(
+				backgroundTask.getTaskContextMap(), "ctCollectionId"));
+
+		return backgroundTaskResult;
 	}
 
 	@Override
@@ -355,6 +366,24 @@ public class CTPublishBackgroundTaskExecutor
 		return ArrayUtil.toLongArray(userIds);
 	}
 
+	private void _sendMessages(long ctCollectionId) {
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
+
+			for (Message message :
+					_ctMessageLocalService.getMessages(ctCollectionId)) {
+
+				_messageBus.sendMessage(message.getDestinationName(), message);
+			}
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to send the messages of change tracking collection " +
+					ctCollectionId,
+				exception);
+		}
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		CTPublishBackgroundTaskExecutor.class);
 
@@ -375,6 +404,9 @@ public class CTPublishBackgroundTaskExecutor
 	private CTEntryPersistence _ctEntryPersistence;
 
 	@Reference
+	private CTMessageLocalService _ctMessageLocalService;
+
+	@Reference
 	private CTSchemaVersionLocalService _ctSchemaVersionLocalService;
 
 	@Reference
@@ -384,6 +416,9 @@ public class CTPublishBackgroundTaskExecutor
 	private CTUserNotificationSender _ctUserNotificationSender;
 
 	private volatile int _entityCacheThreshold;
+
+	@Reference
+	private MessageBus _messageBus;
 
 	@Reference
 	private MultiVMPool _multiVMPool;

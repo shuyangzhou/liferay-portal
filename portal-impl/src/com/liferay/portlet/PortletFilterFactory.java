@@ -24,37 +24,15 @@ public class PortletFilterFactory {
 
 	public static PortletFilter create(
 			com.liferay.portal.kernel.model.PortletFilter portletFilterModel,
-			PortletContext ctx)
-		throws PortletException {
-
-		return _portletFilterFactory._create(portletFilterModel, ctx);
-	}
-
-	public static void destroy(
-		com.liferay.portal.kernel.model.PortletFilter portletFilterModel) {
-
-		_portletFilterFactory._destroy(portletFilterModel);
-	}
-
-	private PortletFilterFactory() {
-	}
-
-	private PortletFilter _create(
-			com.liferay.portal.kernel.model.PortletFilter portletFilterModel,
 			PortletContext portletContext)
 		throws PortletException {
 
 		PortletApp portletApp = portletFilterModel.getPortletApp();
 
-		Map<String, PortletFilter> portletFilters = _portletFilters.get(
-			portletApp.getServletContextName());
-
-		if (portletFilters == null) {
-			portletFilters = new ConcurrentHashMap<>();
-
-			_portletFilters.put(
-				portletApp.getServletContextName(), portletFilters);
-		}
+		Map<String, PortletFilter> portletFilters =
+			_portletFilters.computeIfAbsent(
+				portletApp.getServletContextName(),
+				servletContextName -> new ConcurrentHashMap<>());
 
 		PortletFilter portletFilter = portletFilters.get(
 			portletFilterModel.getFilterName());
@@ -88,7 +66,7 @@ public class PortletFilterFactory {
 		return portletFilter;
 	}
 
-	private void _destroy(
+	public static void destroy(
 		com.liferay.portal.kernel.model.PortletFilter portletFilterModel) {
 
 		PortletApp portletApp = portletFilterModel.getPortletApp();
@@ -114,7 +92,7 @@ public class PortletFilterFactory {
 		FilterConfigFactory.destroy(portletFilterModel);
 	}
 
-	private PortletFilter _init(
+	private static PortletFilter _init(
 			com.liferay.portal.kernel.model.PortletFilter portletFilterModel,
 			FilterConfig filterConfig)
 		throws PortletException {
@@ -122,7 +100,7 @@ public class PortletFilterFactory {
 		return _init(portletFilterModel, filterConfig, null);
 	}
 
-	private PortletFilter _init(
+	private static PortletFilter _init(
 			com.liferay.portal.kernel.model.PortletFilter portletFilterModel,
 			FilterConfig filterConfig, PortletFilter portletFilter)
 		throws PortletException {
@@ -145,10 +123,10 @@ public class PortletFilterFactory {
 		return portletFilter;
 	}
 
-	private static final PortletFilterFactory _portletFilterFactory =
-		new PortletFilterFactory();
+	private PortletFilterFactory() {
+	}
 
-	private final Map<String, Map<String, PortletFilter>> _portletFilters =
-		new ConcurrentHashMap<>();
+	private static final Map<String, Map<String, PortletFilter>>
+		_portletFilters = new ConcurrentHashMap<>();
 
 }

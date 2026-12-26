@@ -21,10 +21,7 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Bryce Osterhaus
  */
-@Component(
-	configurationPid = "com.liferay.frontend.js.spa.web.internal.configuration.SPAConfiguration",
-	service = FrontendSPA.class
-)
+@Component(service = FrontendSPA.class)
 public class FrontendSPAImpl implements FrontendSPA {
 
 	@Override

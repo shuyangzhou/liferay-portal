@@ -11,16 +11,26 @@ import UserIcon from './UserIcon.es';
 import UserPopover from './UserPopover.es';
 
 export default withRouter(
-	({creator = {}, statistics, hasCompanyMx, companyName}) => {
+	({
+		companyName,
+		creator,
+		hasCompanyMx,
+		params: {sectionTitle},
+		statistics,
+	}) => {
 		return (
 			<Link
 				className="align-items-center border-0 btn btn-block btn-secondary d-flex position-relative questions-user text-left text-md-right"
-				to={`/questions/all/creator/${creator.id}`}
+				to={
+					creator
+						? `/questions/all/creator/${creator.id}`
+						: `/questions/${sectionTitle}`
+				}
 			>
 				<UserIcon
-					fullName={creator.name}
-					portraitURL={creator.image}
-					userId={String(creator.id)}
+					fullName={creator?.name}
+					portraitURL={creator?.image}
+					userId={String(creator?.id)}
 				/>
 
 				<div className="align align-items-start c-ml-3 d-flex flex-column">
@@ -29,7 +39,10 @@ export default withRouter(
 					</p>
 
 					<p className="c-mb-0 font-weight-bold text-dark">
-						{creator.name}
+						{creator?.name ||
+							Liferay.Language.get(
+								'anonymous-user-configuration-name'
+							)}
 					</p>
 
 					{hasCompanyMx && companyName}

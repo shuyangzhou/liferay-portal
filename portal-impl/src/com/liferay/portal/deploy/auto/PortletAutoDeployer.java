@@ -79,8 +79,7 @@ public class PortletAutoDeployer
 	}
 
 	@Override
-	public String getExtraContent(
-			double webXmlVersion, File srcFile, String displayName)
+	public String getExtraContent(File srcFile, String displayName)
 		throws Exception {
 
 		StringBundler sb = new StringBundler(2);
@@ -92,7 +91,7 @@ public class PortletAutoDeployer
 		updatePortletXML(portletXML);
 
 		sb.append(getServletContent(portletXML, webXML));
-		sb.append(super.getExtraContent(webXmlVersion, srcFile, displayName));
+		sb.append(super.getExtraContent(srcFile, displayName));
 
 		return sb.toString();
 	}

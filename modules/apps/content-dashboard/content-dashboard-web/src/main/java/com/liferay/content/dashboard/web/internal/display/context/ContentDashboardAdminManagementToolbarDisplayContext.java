@@ -320,10 +320,7 @@ public class ContentDashboardAdminManagementToolbarDisplayContext
 						fullName = user.getFullName();
 					}
 
-					labelItem.setLabel(
-						_getLabel(
-							"author",
-							_language.get(httpServletRequest, fullName)));
+					labelItem.setLabel(_getLabel("author", fullName));
 				});
 		}
 

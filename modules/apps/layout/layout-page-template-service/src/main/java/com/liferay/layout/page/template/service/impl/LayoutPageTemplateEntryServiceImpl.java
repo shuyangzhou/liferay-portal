@@ -1068,11 +1068,8 @@ public class LayoutPageTemplateEntryServiceImpl
 			layoutPageTemplateEntryPersistence.findByPrimaryKey(
 				layoutPageTemplateEntryId);
 
-		if (layoutPageTemplateEntry != null) {
-			_layoutPageTemplateEntryModelResourcePermission.check(
-				getPermissionChecker(), layoutPageTemplateEntry,
-				ActionKeys.VIEW);
-		}
+		_layoutPageTemplateEntryModelResourcePermission.check(
+			getPermissionChecker(), layoutPageTemplateEntry, ActionKeys.VIEW);
 
 		return layoutPageTemplateEntry;
 	}

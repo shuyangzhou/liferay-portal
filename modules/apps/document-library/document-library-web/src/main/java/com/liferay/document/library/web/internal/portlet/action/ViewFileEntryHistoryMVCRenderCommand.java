@@ -6,9 +6,7 @@
 package com.liferay.document.library.web.internal.portlet.action;
 
 import com.liferay.document.library.constants.DLPortletKeys;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.web.internal.display.context.DLViewEntryHistoryDisplayContext;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 
 import jakarta.portlet.PortletException;
@@ -16,7 +14,6 @@ import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Mikel Lorza
@@ -39,7 +36,7 @@ public class ViewFileEntryHistoryMVCRenderCommand
 		renderRequest.setAttribute(
 			DLViewEntryHistoryDisplayContext.class.getName(),
 			new DLViewEntryHistoryDisplayContext(
-				_dlAppLocalService, renderRequest, renderResponse));
+				renderRequest, renderResponse));
 
 		return super.render(renderRequest, renderResponse);
 	}
@@ -48,16 +45,5 @@ public class ViewFileEntryHistoryMVCRenderCommand
 	protected String getPath() {
 		return "/document_library/view_file_entry_history.jsp";
 	}
-
-	@Override
-	protected void setAttributes(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws PortalException {
-
-		super.setAttributes(renderRequest, renderResponse);
-	}
-
-	@Reference
-	private DLAppLocalService _dlAppLocalService;
 
 }

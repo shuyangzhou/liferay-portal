@@ -7,7 +7,9 @@ package com.liferay.journal.web.internal.notifications;
 
 import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
+import com.liferay.portal.kernel.notifications.UserNotificationDeliveryType;
 
 import java.util.Locale;
 
@@ -23,17 +25,20 @@ public abstract class BaseJournalUserNotificationDefinition
 		super(JournalPortletKeys.JOURNAL, 0, notificationType, description);
 
 		_description = description;
+
+		addUserNotificationDeliveryType(
+			new UserNotificationDeliveryType(
+				"email", UserNotificationDeliveryConstants.TYPE_EMAIL, true,
+				true));
+		addUserNotificationDeliveryType(
+			new UserNotificationDeliveryType(
+				"website", UserNotificationDeliveryConstants.TYPE_WEBSITE, true,
+				true));
 	}
 
 	@Override
 	public String getDescription(Locale locale) {
-		String description = LanguageUtil.get(locale, _description);
-
-		if (description != null) {
-			return description;
-		}
-
-		return _description;
+		return LanguageUtil.get(locale, _description);
 	}
 
 	private final String _description;

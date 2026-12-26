@@ -30,8 +30,6 @@ import java.io.PrintWriter;
 
 import java.util.Map;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
@@ -117,14 +115,9 @@ public class JSLoaderTopHeadDynamicInclude extends BaseDynamicInclude {
 
 	@Activate
 	@Modified
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
-		_bundle = bundleContext.getBundle();
-
+	protected void activate(Map<String, Object> properties) {
 		_details = ConfigurableUtil.createConfigurable(
 			Details.class, properties);
-		_lastModified = String.valueOf(System.currentTimeMillis());
 	}
 
 	private String _getDefaultURLParams(ThemeDisplay themeDisplay) {
@@ -166,14 +159,11 @@ public class JSLoaderTopHeadDynamicInclude extends BaseDynamicInclude {
 	@Reference
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
 
-	private volatile Bundle _bundle;
-
 	@Reference
 	private ContentSecurityPolicyNonceProvider
 		_contentSecurityPolicyNonceProvider;
 
 	private volatile Details _details;
-	private volatile String _lastModified;
 
 	@Reference
 	private Portal _portal;

@@ -10,20 +10,14 @@ package com.liferay.launch.web.internal.model;
  */
 public class LaunchSet {
 
-	public LaunchSet(long launchSetId, String name) {
+	public LaunchSet(long launchSetId) {
 		_launchSetId = launchSetId;
-		_name = name;
 	}
 
 	public long getLaunchSetId() {
 		return _launchSetId;
 	}
 
-	public String getName() {
-		return _name;
-	}
-
 	private final long _launchSetId;
-	private final String _name;
 
 }

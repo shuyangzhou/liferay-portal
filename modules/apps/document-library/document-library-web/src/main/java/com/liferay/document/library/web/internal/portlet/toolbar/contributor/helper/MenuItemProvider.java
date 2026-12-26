@@ -37,16 +37,13 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.WindowStateException;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.ResourceBundle;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -91,17 +88,14 @@ public class MenuItemProvider {
 			return Collections.emptyList();
 		}
 
-		List<MenuItem> menuItems = new ArrayList<>();
-
 		long repositoryId = _getRepositoryId(folder, themeDisplay);
 
 		if (themeDisplay.getScopeGroupId() == repositoryId) {
-			menuItems.addAll(
-				_getPortletTitleAddDocumentTypeMenuItems(
-					folder, themeDisplay, portletRequest));
+			return _getPortletTitleAddDocumentTypeMenuItems(
+				folder, themeDisplay, portletRequest);
 		}
 
-		return menuItems;
+		return Collections.emptyList();
 	}
 
 	public MenuItem getAddFileMenuItem(
@@ -220,12 +214,10 @@ public class MenuItemProvider {
 
 		urlMenuItem.setIcon("upload-multiple");
 
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", themeDisplay.getLocale(), getClass());
-
 		urlMenuItem.setLabel(
-			_language.get(resourceBundle, "multiple-files-upload"));
-
+			_language.get(
+				_portal.getHttpServletRequest(portletRequest),
+				"multiple-files-upload"));
 		urlMenuItem.setURL(
 			PortletURLBuilder.create(
 				_getPortletURL(themeDisplay, portletRequest)

@@ -45,7 +45,7 @@ public class IGUtil {
 
 		List<Folder> ancestorFolders = Collections.emptyList();
 
-		if ((folder != null) && (folder.getFolderId() != rootFolderId)) {
+		if (folder.getFolderId() != rootFolderId) {
 			ancestorFolders = folder.getAncestors();
 
 			int indexOfRootFolder = -1;
@@ -65,36 +65,21 @@ public class IGUtil {
 			}
 		}
 
-		long repositoryId = 0;
-
-		if (folder != null) {
-			repositoryId = folder.getRepositoryId();
-		}
-		else {
-			repositoryId =
-				dlPortletInstanceSettingsHelper.getSelectedRepositoryId();
-		}
-
 		for (Folder ancestorFolder : ancestorFolders.reversed()) {
 			portletURL.setParameter(
-				"repositoryId", String.valueOf(repositoryId));
-			portletURL.setParameter(
 				"folderId", String.valueOf(ancestorFolder.getFolderId()));
+			portletURL.setParameter(
+				"repositoryId", String.valueOf(folder.getRepositoryId()));
 
 			PortalUtil.addPortletBreadcrumbEntry(
 				httpServletRequest, ancestorFolder.getName(),
 				portletURL.toString());
 		}
 
-		portletURL.setParameter("repositoryId", String.valueOf(repositoryId));
-
-		long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-
-		if (folder != null) {
-			folderId = folder.getFolderId();
-		}
-
-		portletURL.setParameter("folderId", String.valueOf(folderId));
+		portletURL.setParameter(
+			"folderId", String.valueOf(folder.getFolderId()));
+		portletURL.setParameter(
+			"repositoryId", String.valueOf(folder.getRepositoryId()));
 
 		PortalUtil.addPortletBreadcrumbEntry(
 			httpServletRequest, folder.getName(), portletURL.toString());

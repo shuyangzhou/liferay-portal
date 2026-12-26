@@ -311,7 +311,15 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 			if (kbObject instanceof KBArticle) {
 				KBArticle childKBArticle = (KBArticle)kbObject;
 
-				_kbArticleLocalService.updateKBArticle(childKBArticle);
+				childKBArticle = _kbArticleLocalService.updateKBArticle(
+					childKBArticle);
+
+				kbFoldersAndArticles.addAll(
+					kbFolderLocalService.getKBFoldersAndKBArticles(
+						childKBArticle.getGroupId(),
+						childKBArticle.getResourcePrimKey(),
+						WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
+						QueryUtil.ALL_POS, null));
 			}
 			else if (kbObject instanceof KBFolder) {
 				KBFolder childKBFolder = (KBFolder)kbObject;
@@ -659,7 +667,7 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 		if (kbFolder.getGroupId() != parentKBFolder.getGroupId()) {
 			throw new NoSuchFolderException(
 				String.format(
-					"No KB folder with KB folder ID %s found in group %s",
+					"No KB folder with KB folder ID %s was found in group %s",
 					parentKBFolder.getKbFolderId(), kbFolder.getGroupId()));
 		}
 
@@ -699,7 +707,7 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 		if (parentKBFolder == null) {
 			throw new NoSuchFolderException(
 				String.format(
-					"No KB folder found with KB folder ID %",
+					"No KB folder was found with KB folder ID %s",
 					parentResourcePrimKey));
 		}
 

@@ -1381,7 +1381,8 @@ public class ObjectEntryLocalServiceImpl
 
 		DSLQuery dslQuery = _getManyToManyObjectEntriesGroupByStep(
 			DSLQueryFactoryUtil.selectDistinct(ObjectEntryTable.INSTANCE),
-			groupId, objectRelationshipId, primaryKey, related, reverse, search
+			groupId, objectRelationshipId, null, false, primaryKey, related,
+			reverse, search
 		).orderBy(
 			ObjectEntryTable.INSTANCE.objectEntryId.ascending()
 		).limit(
@@ -1404,8 +1405,8 @@ public class ObjectEntryLocalServiceImpl
 		DSLQuery dslQuery = _getManyToManyObjectEntriesGroupByStep(
 			DSLQueryFactoryUtil.countDistinct(
 				ObjectEntryTable.INSTANCE.objectEntryId),
-			groupId, objectRelationshipId, primaryKey, related, reverse,
-			search);
+			groupId, objectRelationshipId, null, false, primaryKey, related,
+			reverse, search);
 
 		if (_log.isDebugEnabled()) {
 			_log.debug(
@@ -5544,7 +5545,8 @@ public class ObjectEntryLocalServiceImpl
 
 	private GroupByStep _getManyToManyObjectEntriesGroupByStep(
 			FromStep fromStep, long groupId, long objectRelationshipId,
-			long primaryKey, boolean related, boolean reverse, String search)
+			Predicate predicate, boolean preferApproved, long primaryKey,
+			boolean related, boolean reverse, String search)
 		throws PortalException {
 
 		ObjectRelationship objectRelationship =
@@ -5595,6 +5597,9 @@ public class ObjectEntryLocalServiceImpl
 			ObjectEntryTable.INSTANCE.objectEntryId.eq(
 				dynamicObjectDefinitionTablePrimaryKeyColumn)
 		).leftJoinOn(
+			dynamicObjectRelationshipMappingTable,
+			primaryKeyColumn2.eq(ObjectEntryTable.INSTANCE.headObjectEntryId)
+		).leftJoinOn(
 			extensionDynamicObjectDefinitionTable,
 			_getExtensionLeftJoinPredicate(
 				dynamicObjectDefinitionTable,
@@ -5604,9 +5609,6 @@ public class ObjectEntryLocalServiceImpl
 			ObjectEntrySearchUtil.getLeftJoinLocalizationTablePredicate(
 				dynamicObjectDefinitionLocalizationTable,
 				dynamicObjectDefinitionTable, null)
-		).leftJoinOn(
-			dynamicObjectRelationshipMappingTable,
-			primaryKeyColumn2.eq(dynamicObjectDefinitionTablePrimaryKeyColumn)
 		).where(
 			ObjectEntryTable.INSTANCE.companyId.eq(
 				objectRelationship.getCompanyId()
@@ -5665,11 +5667,13 @@ public class ObjectEntryLocalServiceImpl
 						primaryKey);
 				}
 			).and(
-				_getHeadObjectEntryPredicate(false)
+				_getHeadObjectEntryPredicate(preferApproved)
 			).and(
 				ObjectEntrySearchUtil.getRelatedModelsPredicate(
 					objectDefinition2, _objectFieldLocalService, search,
 					dynamicObjectDefinitionTable)
+			).and(
+				Predicate.withParentheses(predicate)
 			)
 		);
 	}
@@ -6237,6 +6241,16 @@ public class ObjectEntryLocalServiceImpl
 		ObjectRelationship objectRelationship =
 			_objectRelationshipPersistence.findByPrimaryKey(
 				objectRelationshipId);
+
+		if (Objects.equals(
+				objectRelationship.getType(),
+				ObjectRelationshipConstants.TYPE_MANY_TO_MANY)) {
+
+			return _getManyToManyObjectEntriesGroupByStep(
+				fromStep, groupId, objectRelationshipId, predicate,
+				preferApproved, primaryKey, related,
+				objectRelationship.isReverse(), search);
+		}
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionPersistence.findByPrimaryKey(

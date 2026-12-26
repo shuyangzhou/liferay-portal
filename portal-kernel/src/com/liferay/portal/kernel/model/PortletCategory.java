@@ -13,7 +13,6 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -141,25 +140,11 @@ public class PortletCategory implements Serializable {
 			portletCategory.separate(portletIds);
 		}
 
-		Iterator<String> iterator = _portletIds.iterator();
-
-		while (iterator.hasNext()) {
-			String portletId = iterator.next();
-
-			if (!portletIds.contains(portletId)) {
-				continue;
-			}
-
-			iterator.remove();
-		}
+		_portletIds.removeAll(portletIds);
 	}
 
 	public void separate(String portletId) {
-		Set<String> portletIds = new HashSet<>();
-
-		portletIds.add(portletId);
-
-		separate(portletIds);
+		separate(Collections.singleton(portletId));
 	}
 
 	public void setPortletIds(Set<String> portletIds) {

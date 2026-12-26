@@ -412,78 +412,10 @@ public abstract class BaseAttachmentsUpgradeProcess extends UpgradeProcess {
 
 	protected abstract String getClassName();
 
-	protected long getClassNameId() {
-		return PortalUtil.getClassNameId(getClassName());
-	}
-
-	protected long getContainerModelFolderId(
-			long groupId, long companyId, long resourcePrimKey,
-			long containerModelId, long userId, String userName,
-			Timestamp createDate)
-		throws Exception {
-
-		return DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
-	}
-
 	protected abstract String getDirName(
 		long containerModelId, long resourcePrimKey);
 
-	protected long getFolderId(
-			long groupId, long companyId, long userId, String userName,
-			Timestamp createDate, long repositoryId, long parentFolderId,
-			String name, boolean hidden)
-		throws Exception {
-
-		if ((repositoryId < 0) || (parentFolderId < 0)) {
-			return -1;
-		}
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select folderId from DLFolder where repositoryId = ? and " +
-					"parentFolderId = ? and name = ?")) {
-
-			preparedStatement.setLong(1, repositoryId);
-			preparedStatement.setLong(2, parentFolderId);
-			preparedStatement.setString(3, name);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				while (resultSet.next()) {
-					return resultSet.getLong("folderId");
-				}
-			}
-		}
-
-		return addDLFolder(
-			increment(), groupId, companyId, userId, userName, createDate,
-			repositoryId, false, parentFolderId, name, hidden);
-	}
-
 	protected abstract String getPortletId();
-
-	protected long getRepositoryId(
-			long groupId, long companyId, long userId, String userName,
-			Timestamp createDate, long classNameId, String portletId)
-		throws Exception {
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select repositoryId from Repository where groupId = ? and " +
-					"name = ? and portletId = ?")) {
-
-			preparedStatement.setLong(1, groupId);
-			preparedStatement.setString(2, portletId);
-			preparedStatement.setString(3, portletId);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				while (resultSet.next()) {
-					return resultSet.getLong("repositoryId");
-				}
-			}
-		}
-
-		return addRepository(
-			groupId, companyId, userId, userName, createDate, classNameId,
-			portletId);
-	}
 
 	protected long getRoleId(long companyId, String name) throws Exception {
 		String roleIdsKey = companyId + StringPool.POUND + name;
@@ -528,7 +460,7 @@ public abstract class BaseAttachmentsUpgradeProcess extends UpgradeProcess {
 
 		Timestamp createDate = new Timestamp(System.currentTimeMillis());
 
-		long repositoryId = getRepositoryId(
+		long repositoryId = _getRepositoryId(
 			groupId, companyId, userId, userName, createDate,
 			PortalUtil.getClassNameId(_CLASS_NAME_LIFERAY_REPOSITORY),
 			getPortletId());
@@ -537,9 +469,9 @@ public abstract class BaseAttachmentsUpgradeProcess extends UpgradeProcess {
 			return;
 		}
 
-		long containerModelFolderId = getContainerModelFolderId(
+		long containerModelFolderId = _getContainerModelFolderId(
 			groupId, companyId, resourcePrimKey, containerModelId, userId,
-			userName, createDate);
+			userName, createDate, repositoryId);
 
 		if (containerModelFolderId < 0) {
 			return;
@@ -607,6 +539,80 @@ public abstract class BaseAttachmentsUpgradeProcess extends UpgradeProcess {
 				}
 			}
 		}
+	}
+
+	private long _getContainerModelFolderId(
+			long groupId, long companyId, long resourcePrimKey,
+			long containerModelId, long userId, String userName,
+			Timestamp createDate, long repositoryId)
+		throws Exception {
+
+		long repositoryFolderId = _getFolderId(
+			groupId, companyId, userId, userName, createDate, repositoryId,
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, getPortletId(), false);
+
+		long containerModelFolderId = _getFolderId(
+			groupId, companyId, userId, userName, createDate, repositoryId,
+			repositoryFolderId, String.valueOf(containerModelId), false);
+
+		return _getFolderId(
+			groupId, companyId, userId, userName, createDate, repositoryId,
+			containerModelFolderId, String.valueOf(resourcePrimKey), false);
+	}
+
+	private long _getFolderId(
+			long groupId, long companyId, long userId, String userName,
+			Timestamp createDate, long repositoryId, long parentFolderId,
+			String name, boolean hidden)
+		throws Exception {
+
+		if ((repositoryId < 0) || (parentFolderId < 0)) {
+			return -1;
+		}
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select folderId from DLFolder where repositoryId = ? and " +
+					"parentFolderId = ? and name = ?")) {
+
+			preparedStatement.setLong(1, repositoryId);
+			preparedStatement.setLong(2, parentFolderId);
+			preparedStatement.setString(3, name);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					return resultSet.getLong("folderId");
+				}
+			}
+		}
+
+		return addDLFolder(
+			increment(), groupId, companyId, userId, userName, createDate,
+			repositoryId, false, parentFolderId, name, hidden);
+	}
+
+	private long _getRepositoryId(
+			long groupId, long companyId, long userId, String userName,
+			Timestamp createDate, long classNameId, String portletId)
+		throws Exception {
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select repositoryId from Repository where groupId = ? and " +
+					"name = ? and portletId = ?")) {
+
+			preparedStatement.setLong(1, groupId);
+			preparedStatement.setString(2, portletId);
+			preparedStatement.setString(3, portletId);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					return resultSet.getLong("repositoryId");
+				}
+			}
+		}
+
+		return addRepository(
+			groupId, companyId, userId, userName, createDate, classNameId,
+			portletId);
 	}
 
 	private static final String _CLASS_NAME_LIFERAY_REPOSITORY =

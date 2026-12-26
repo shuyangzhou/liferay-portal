@@ -25,16 +25,15 @@ import com.liferay.portal.servlet.filters.BasePortalFilter;
 import jakarta.portlet.PortletConfig;
 
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.FilterConfig;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
-import java.util.NoSuchElementException;
 import java.util.ResourceBundle;
 
 /**
@@ -42,11 +41,6 @@ import java.util.ResourceBundle;
  * @author Shuyang Zhou
  */
 public class LanguageFilter extends BasePortalFilter {
-
-	@Override
-	public void init(FilterConfig filterConfig) {
-		super.init(filterConfig);
-	}
 
 	@Override
 	protected void processFilter(
@@ -187,31 +181,7 @@ public class LanguageFilter extends BasePortalFilter {
 				headerNames.add(name);
 			}
 
-			return new Enumeration<String>() {
-
-				@Override
-				public boolean hasMoreElements() {
-					if (_nextIndex < headerNames.size()) {
-						return true;
-					}
-
-					return false;
-				}
-
-				@Override
-				public String nextElement() {
-					if (!hasMoreElements()) {
-						throw new NoSuchElementException();
-					}
-
-					_nextIndex++;
-
-					return headerNames.get(_nextIndex - 1);
-				}
-
-				private int _nextIndex;
-
-			};
+			return Collections.enumeration(headerNames);
 		}
 
 		public Enumeration<String> getHeaders(String name) {

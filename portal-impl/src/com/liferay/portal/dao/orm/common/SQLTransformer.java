@@ -31,8 +31,6 @@ public class SQLTransformer {
 	}
 
 	public static void reloadSQLTransformer() {
-		_hibernateTransformedSQLsPortalCache.removeAll();
-
 		_transformedSQLsPortalCache.removeAll();
 
 		_sqlTransformerLogic =
@@ -61,16 +59,15 @@ public class SQLTransformer {
 			return newSQL;
 		}
 
-		Function<String, String>[] functions =
-			sqlTransformerLogic.getFunctions();
-
-		if ((functions == null) || (sql == null)) {
+		if (sql == null) {
 			return sql;
 		}
 
 		String transformedSQL = sql;
 
-		for (Function<String, String> function : functions) {
+		for (Function<String, String> function :
+				sqlTransformerLogic.getFunctions()) {
+
 			transformedSQL = function.apply(transformedSQL);
 		}
 

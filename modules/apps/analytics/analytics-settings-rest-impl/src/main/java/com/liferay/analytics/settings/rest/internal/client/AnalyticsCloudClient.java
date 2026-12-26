@@ -15,7 +15,6 @@ import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.internal.client.exception.DataSourceConnectionException;
 import com.liferay.analytics.settings.rest.internal.client.model.AnalyticsChannel;
-import com.liferay.analytics.settings.rest.internal.client.model.AnalyticsDataSource;
 import com.liferay.analytics.settings.rest.internal.client.pagination.Page;
 import com.liferay.analytics.settings.rest.internal.client.pagination.Pagination;
 import com.liferay.oauth2.provider.constants.ClientProfile;
@@ -207,7 +206,7 @@ public class AnalyticsCloudClient {
 		return _connectionProperties;
 	}
 
-	public AnalyticsDataSource disconnectAnalyticsDataSource(
+	public void disconnectAnalyticsDataSource(
 			AnalyticsConfiguration analyticsConfiguration, Company company)
 		throws Exception {
 
@@ -227,15 +226,14 @@ public class AnalyticsCloudClient {
 					analyticsConfiguration.liferayAnalyticsDataSourceId()));
 			options.setPost(true);
 
-			String content = _http.URLtoString(options);
+			_http.URLtoString(options);
 
 			Http.Response response = options.getResponse();
 
 			if (response.getResponseCode() == HttpURLConnection.HTTP_OK) {
 				_connectionProperties.clear();
 
-				return ObjectMapperHolder._objectMapper.readValue(
-					content, AnalyticsDataSource.class);
+				return;
 			}
 
 			if (_log.isDebugEnabled()) {
@@ -409,7 +407,7 @@ public class AnalyticsCloudClient {
 		}
 	}
 
-	public AnalyticsDataSource updateAnalyticsDataSourceDetails(
+	public void updateAnalyticsDataSourceDetails(
 			AnalyticsConfiguration analyticsConfiguration,
 			Boolean contentRecommenderMostPopularItemsEnabled,
 			Boolean contentRecommenderUserPersonalizationEnabled)
@@ -435,13 +433,12 @@ public class AnalyticsCloudClient {
 					analyticsConfiguration.liferayAnalyticsDataSourceId()));
 			options.setPut(true);
 
-			String content = _http.URLtoString(options);
+			_http.URLtoString(options);
 
 			Http.Response response = options.getResponse();
 
 			if (response.getResponseCode() == HttpURLConnection.HTTP_OK) {
-				return ObjectMapperHolder._objectMapper.readValue(
-					content, AnalyticsDataSource.class);
+				return;
 			}
 
 			if (_log.isDebugEnabled()) {
@@ -464,7 +461,7 @@ public class AnalyticsCloudClient {
 		}
 	}
 
-	public AnalyticsDataSource updateAnalyticsDataSourceDetails(
+	public void updateAnalyticsDataSourceDetails(
 			Boolean accountsSelected,
 			AnalyticsConfiguration analyticsConfiguration,
 			Boolean contactsSelected)
@@ -488,13 +485,12 @@ public class AnalyticsCloudClient {
 					analyticsConfiguration.liferayAnalyticsDataSourceId()));
 			options.setPut(true);
 
-			String content = _http.URLtoString(options);
+			_http.URLtoString(options);
 
 			Http.Response response = options.getResponse();
 
 			if (response.getResponseCode() == HttpURLConnection.HTTP_OK) {
-				return ObjectMapperHolder._objectMapper.readValue(
-					content, AnalyticsDataSource.class);
+				return;
 			}
 
 			if (_log.isDebugEnabled()) {

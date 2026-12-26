@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
-import jakarta.portlet.PortletRequest;
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
@@ -194,14 +193,6 @@ public class ReCaptchaImpl extends SimpleCaptchaImpl {
 
 			throw new CaptchaConfigurationException();
 		}
-	}
-
-	@Override
-	protected boolean validateChallenge(PortletRequest portletRequest)
-		throws CaptchaException {
-
-		return validateChallenge(
-			PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
 	private static final String _TAGLIB_PATH = "/captcha/recaptcha.jsp";

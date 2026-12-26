@@ -195,6 +195,8 @@ public class GroupSelectorDisplayContextTest {
 		MockLiferayResourceRequest mockLiferayResourceRequest =
 			new MockLiferayResourceRequest();
 
+		mockLiferayResourceRequest.addParameter("groupType", groupType);
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(Mockito.mock(Company.class));
@@ -203,8 +205,7 @@ public class GroupSelectorDisplayContextTest {
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		GroupSelectorDisplayContext groupSelectorDisplayContext =
-			new GroupSelectorDisplayContext(
-				groupType, mockLiferayResourceRequest);
+			new GroupSelectorDisplayContext(mockLiferayResourceRequest);
 
 		return groupSelectorDisplayContext.isShowGroupTypes();
 	}
@@ -225,9 +226,13 @@ public class GroupSelectorDisplayContextTest {
 	}
 
 	private void _testGetBreadcrumbEntriesWithGroupType() {
+		MockLiferayResourceRequest mockLiferayResourceRequest =
+			new MockLiferayResourceRequest();
+
+		mockLiferayResourceRequest.addParameter("groupType", "test");
+
 		GroupSelectorDisplayContext groupSelectorDisplayContext =
-			new GroupSelectorDisplayContext(
-				"test", new MockLiferayResourceRequest());
+			new GroupSelectorDisplayContext(mockLiferayResourceRequest);
 
 		List<BreadcrumbEntry> breadcrumbEntries =
 			groupSelectorDisplayContext.getBreadcrumbEntries();

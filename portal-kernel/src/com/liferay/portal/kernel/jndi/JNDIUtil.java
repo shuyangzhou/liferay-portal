@@ -172,7 +172,7 @@ public class JNDIUtil {
 					object = context.lookup(newLocation);
 				}
 			}
-			else if (!location.contains("java:")) {
+			else {
 
 				// ObjectName to java:ObjectName
 
@@ -199,9 +199,6 @@ public class JNDIUtil {
 
 					object = context.lookup(newLocation);
 				}
-			}
-			else {
-				throw new NamingException();
 			}
 		}
 

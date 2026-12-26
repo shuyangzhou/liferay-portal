@@ -296,6 +296,13 @@ public class CommerceAddressDisplayContext {
 
 		AccountEntry accountEntry = getAccountEntry();
 
+		if (accountEntry == null) {
+			_searchContainer.setEmptyResultsMessage(
+				"no-account-is-selected-for-this-site");
+
+			return _searchContainer;
+		}
+
 		_searchContainer.setResultsAndTotal(
 			_commerceAddressService.searchCommerceAddresses(
 				accountEntry.getCompanyId(), AccountEntry.class.getName(),

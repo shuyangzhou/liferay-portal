@@ -206,11 +206,6 @@ public class LayoutModelListener extends BaseModelListener<Layout> {
 		Layout layoutPageTemplateEntryLayout = _layoutLocalService.getLayout(
 			layoutPageTemplateEntry.getPlid());
 
-		_layoutPageTemplateStructureLocalService.
-			fetchLayoutPageTemplateStructure(
-				layoutPageTemplateEntryLayout.getGroupId(),
-				layoutPageTemplateEntryLayout.getPlid());
-
 		draftLayout = _layoutLocalService.copyLayoutContent(
 			layoutPageTemplateEntryLayout, draftLayout);
 

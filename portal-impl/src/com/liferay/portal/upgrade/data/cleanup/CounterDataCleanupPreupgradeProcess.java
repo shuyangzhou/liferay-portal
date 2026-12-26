@@ -53,6 +53,7 @@ public class CounterDataCleanupPreupgradeProcess
 			DBInspector dbInspector = new DBInspector(connection);
 			List<String> excludedTableNames = new ArrayList<>();
 			String kernelCounterName = "";
+			long kernelCounterValue = 0;
 
 			while (resultSet.next()) {
 				String counterName = resultSet.getString("name");
@@ -65,15 +66,16 @@ public class CounterDataCleanupPreupgradeProcess
 					continue;
 				}
 
+				long counterValue = resultSet.getLong("currentId");
+
 				if (counterName.equals(Counter.class.getName()) ||
 					counterName.equals("com.liferay.counter.model.Counter")) {
 
 					kernelCounterName = counterName;
+					kernelCounterValue = counterValue;
 
 					continue;
 				}
-
-				long counterValue = resultSet.getLong("currentId");
 
 				Matcher matcher = _layoutSpecificCounterNamePattern.matcher(
 					counterName);
@@ -154,12 +156,13 @@ public class CounterDataCleanupPreupgradeProcess
 			}
 
 			_checkKernelCounter(
-				kernelCounterName, dbInspector, excludedTableNames);
+				kernelCounterName, kernelCounterValue, dbInspector,
+				excludedTableNames);
 		}
 	}
 
 	private void _checkKernelCounter(
-			String counterName, DBInspector dbInspector,
+			String counterName, long counterValue, DBInspector dbInspector,
 			List<String> excludedTableNames)
 		throws Exception {
 
@@ -211,20 +214,6 @@ public class CounterDataCleanupPreupgradeProcess
 
 			latestCounterValue = maxValue;
 			maxValueTableName = entry.getKey();
-		}
-
-		long counterValue = 0L;
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select currentId from Counter where name = ?")) {
-
-			preparedStatement.setString(1, counterName);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				if (resultSet.next()) {
-					counterValue = resultSet.getLong("currentId");
-				}
-			}
 		}
 
 		if (counterValue < latestCounterValue) {

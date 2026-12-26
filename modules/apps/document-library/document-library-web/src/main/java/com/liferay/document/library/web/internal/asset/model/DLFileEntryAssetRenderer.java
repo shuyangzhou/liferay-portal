@@ -92,8 +92,7 @@ public class DLFileEntryAssetRenderer
 	public long getClassPK() {
 		String version = _fileVersion.getVersion();
 
-		if (!_fileVersion.isApproved() && _fileVersion.isDraft() &&
-			!_fileVersion.isPending() &&
+		if (_fileVersion.isDraft() &&
 			!version.equals(DLFileEntryConstants.VERSION_DEFAULT)) {
 
 			return _fileVersion.getFileVersionId();
@@ -205,10 +204,6 @@ public class DLFileEntryAssetRenderer
 		}
 		else {
 			title = _fileEntry.getTitle();
-		}
-
-		if (_trashHelper == null) {
-			return title;
 		}
 
 		return _trashHelper.getOriginalTitle(title);
@@ -391,7 +386,7 @@ public class DLFileEntryAssetRenderer
 		if ((getAssetRendererType() == AssetRendererFactory.TYPE_LATEST) ||
 			Validator.isNotNull(version)) {
 
-			if ((_fileEntry != null) && Validator.isNotNull(version)) {
+			if (Validator.isNotNull(version)) {
 				_fileVersion = _fileEntry.getFileVersion(version);
 			}
 

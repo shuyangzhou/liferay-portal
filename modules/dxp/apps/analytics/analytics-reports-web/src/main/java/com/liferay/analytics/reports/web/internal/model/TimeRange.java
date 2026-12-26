@@ -5,6 +5,11 @@
 
 package com.liferay.analytics.reports.web.internal.model;
 
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
+
+import jakarta.portlet.PortletRequest;
+
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,6 +19,23 @@ import java.time.LocalDateTime;
  * @author David Arques
  */
 public class TimeRange {
+
+	public static TimeRange of(PortletRequest portletRequest) {
+		String timeSpanKey = ParamUtil.getString(
+			portletRequest, "timeSpanKey", TimeSpan.defaultTimeSpanKey());
+
+		if (Validator.isNull(timeSpanKey)) {
+			TimeSpan defaultTimeSpan = TimeSpan.of(
+				TimeSpan.defaultTimeSpanKey());
+
+			return defaultTimeSpan.toTimeRange(0);
+		}
+
+		TimeSpan timeSpan = TimeSpan.of(timeSpanKey);
+
+		return timeSpan.toTimeRange(
+			ParamUtil.getInteger(portletRequest, "timeSpanOffset"));
+	}
 
 	public static TimeRange of(TimeSpan timeSpan, int timeSpanOffset) {
 		if (timeSpan == null) {

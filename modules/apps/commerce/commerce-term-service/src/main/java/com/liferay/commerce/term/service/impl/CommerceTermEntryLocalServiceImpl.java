@@ -24,6 +24,8 @@ import com.liferay.commerce.term.service.base.CommerceTermEntryLocalServiceBaseI
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.Table;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.petra.sql.dsl.query.JoinStep;
@@ -597,6 +599,25 @@ public class CommerceTermEntryLocalServiceImpl
 		Long companyId, Long commerceOrderTypeId,
 		Long commerceShippingFixedOptionId, FromStep fromStep) {
 
+		return _getGroupByStep(
+			CommerceShippingFixedOptionQualifierTable.INSTANCE.classNameId,
+			CommerceShippingFixedOptionQualifierTable.INSTANCE.classPK,
+			commerceOrderTypeId, companyId, fromStep,
+			CommerceShippingFixedOptionQualifierTable.INSTANCE.
+				commerceShippingFixedOptionId.eq(
+					commerceShippingFixedOptionId
+				).and(
+					CommerceTermEntryTable.INSTANCE.type.eq(
+						CommerceTermEntryConstants.TYPE_DELIVERY_TERMS)
+				),
+			CommerceShippingFixedOptionQualifierTable.INSTANCE);
+	}
+
+	private GroupByStep _getGroupByStep(
+		Column<?, Long> classNameIdColumn, Column<?, Long> classPKColumn,
+		Long commerceOrderTypeId, Long companyId, FromStep fromStep,
+		Predicate predicate, Table<?> table) {
+
 		CommerceTermEntryRelTable commerceOrderTypeCommerceTermEntryRel =
 			CommerceTermEntryRelTable.INSTANCE.as(
 				"commerceOrderTypeCommerceTermEntryRel");
@@ -605,19 +626,15 @@ public class CommerceTermEntryLocalServiceImpl
 			commerceTermEntryRelTableClassNameIdColumn =
 				commerceOrderTypeCommerceTermEntryRel.classNameId;
 
-		Column<CommerceShippingFixedOptionQualifierTable, Long>
-			commerceShippingFixedOptionQualifierTableClassNameIdColumn =
-				CommerceShippingFixedOptionQualifierTable.INSTANCE.classNameId;
-
 		JoinStep joinStep = fromStep.from(
 			CommerceTermEntryTable.INSTANCE
 		).innerJoinON(
-			CommerceShippingFixedOptionQualifierTable.INSTANCE,
-			commerceShippingFixedOptionQualifierTableClassNameIdColumn.eq(
+			table,
+			classNameIdColumn.eq(
 				_classNameLocalService.getClassNameId(
 					CommerceTermEntry.class.getName())
 			).and(
-				CommerceShippingFixedOptionQualifierTable.INSTANCE.classPK.eq(
+				classPKColumn.eq(
 					CommerceTermEntryTable.INSTANCE.commerceTermEntryId)
 			)
 		).leftJoinOn(
@@ -632,96 +649,42 @@ public class CommerceTermEntryLocalServiceImpl
 		);
 
 		return joinStep.where(
-			CommerceShippingFixedOptionQualifierTable.INSTANCE.
-				commerceShippingFixedOptionId.eq(
-					commerceShippingFixedOptionId
-				).and(
-					() -> {
-						if (commerceOrderTypeId != null) {
-							return commerceOrderTypeCommerceTermEntryRel.
-								classPK.eq(commerceOrderTypeId);
-						}
-
-						return commerceOrderTypeCommerceTermEntryRel.
-							commerceTermEntryId.isNull();
+			predicate.and(
+				() -> {
+					if (commerceOrderTypeId != null) {
+						return commerceOrderTypeCommerceTermEntryRel.classPK.eq(
+							commerceOrderTypeId);
 					}
-				).and(
-					CommerceTermEntryTable.INSTANCE.status.eq(
-						WorkflowConstants.STATUS_APPROVED)
-				).and(
-					CommerceTermEntryTable.INSTANCE.companyId.eq(companyId)
-				).and(
-					CommerceTermEntryTable.INSTANCE.active.eq(true)
-				).and(
-					CommerceTermEntryTable.INSTANCE.type.eq(
-						CommerceTermEntryConstants.TYPE_DELIVERY_TERMS)
-				));
+
+					return commerceOrderTypeCommerceTermEntryRel.
+						commerceTermEntryId.isNull();
+				}
+			).and(
+				CommerceTermEntryTable.INSTANCE.status.eq(
+					WorkflowConstants.STATUS_APPROVED)
+			).and(
+				CommerceTermEntryTable.INSTANCE.companyId.eq(companyId)
+			).and(
+				CommerceTermEntryTable.INSTANCE.active.eq(true)
+			));
 	}
 
 	private GroupByStep _getPaymentTermsEntryGroupByStep(
 		Long companyId, Long commerceOrderTypeId,
 		Long commercePaymentMethodGroupRelId, FromStep fromStep) {
 
-		CommerceTermEntryRelTable commerceOrderTypeCommerceTermEntryRel =
-			CommerceTermEntryRelTable.INSTANCE.as(
-				"commerceOrderTypeCommerceTermEntryRel");
-
-		Column<CommerceTermEntryRelTable, Long>
-			commerceTermEntryRelTableClassNameIdColumn =
-				commerceOrderTypeCommerceTermEntryRel.classNameId;
-
-		Column<CommercePaymentMethodGroupRelQualifierTable, Long>
-			commercePaymentMethodGroupRelQualifierTableClassNameIdColumn =
-				CommercePaymentMethodGroupRelQualifierTable.INSTANCE.
-					classNameId;
-
-		JoinStep joinStep = fromStep.from(
-			CommerceTermEntryTable.INSTANCE
-		).innerJoinON(
-			CommercePaymentMethodGroupRelQualifierTable.INSTANCE,
-			commercePaymentMethodGroupRelQualifierTableClassNameIdColumn.eq(
-				_classNameLocalService.getClassNameId(
-					CommerceTermEntry.class.getName())
-			).and(
-				CommercePaymentMethodGroupRelQualifierTable.INSTANCE.classPK.eq(
-					CommerceTermEntryTable.INSTANCE.commerceTermEntryId)
-			)
-		).leftJoinOn(
-			commerceOrderTypeCommerceTermEntryRel,
-			commerceTermEntryRelTableClassNameIdColumn.eq(
-				_classNameLocalService.getClassNameId(
-					CommerceOrderType.class.getName())
-			).and(
-				commerceOrderTypeCommerceTermEntryRel.commerceTermEntryId.eq(
-					CommerceTermEntryTable.INSTANCE.commerceTermEntryId)
-			)
-		);
-
-		return joinStep.where(
+		return _getGroupByStep(
+			CommercePaymentMethodGroupRelQualifierTable.INSTANCE.classNameId,
+			CommercePaymentMethodGroupRelQualifierTable.INSTANCE.classPK,
+			commerceOrderTypeId, companyId, fromStep,
 			CommercePaymentMethodGroupRelQualifierTable.INSTANCE.
 				commercePaymentMethodGroupRelId.eq(
 					commercePaymentMethodGroupRelId
 				).and(
-					() -> {
-						if (commerceOrderTypeId != null) {
-							return commerceOrderTypeCommerceTermEntryRel.
-								classPK.eq(commerceOrderTypeId);
-						}
-
-						return commerceOrderTypeCommerceTermEntryRel.
-							commerceTermEntryId.isNull();
-					}
-				).and(
-					CommerceTermEntryTable.INSTANCE.status.eq(
-						WorkflowConstants.STATUS_APPROVED)
-				).and(
-					CommerceTermEntryTable.INSTANCE.companyId.eq(companyId)
-				).and(
-					CommerceTermEntryTable.INSTANCE.active.eq(true)
-				).and(
 					CommerceTermEntryTable.INSTANCE.type.eq(
 						CommerceTermEntryConstants.TYPE_PAYMENT_TERMS)
-				));
+				),
+			CommercePaymentMethodGroupRelQualifierTable.INSTANCE);
 	}
 
 	private CommerceTermEntry _startWorkflowInstance(

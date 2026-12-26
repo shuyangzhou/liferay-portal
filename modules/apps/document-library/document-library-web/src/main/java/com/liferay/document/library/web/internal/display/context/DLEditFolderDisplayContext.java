@@ -344,16 +344,6 @@ public class DLEditFolderDisplayContext {
 		return ParamUtil.getBoolean(_httpServletRequest, "rootFolder");
 	}
 
-	public boolean isShowDescription() {
-		Folder parentFolder = _getParentFolder();
-
-		if ((parentFolder == null) || parentFolder.isSupportsMetadata()) {
-			return true;
-		}
-
-		return false;
-	}
-
 	public boolean isSupportsMetadata() {
 		Folder parentFolder = _getParentFolder();
 

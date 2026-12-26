@@ -118,9 +118,7 @@ public class ObjectDefinitionsFieldsDisplayContext
 				themeDisplay,
 				RequestBackedPortletURLFactoryUtil.create(httpServletRequest));
 
-		Map<String, Object> data = editorConfiguration.getData();
-
-		return data.get("editorConfig");
+		return editorConfiguration.getConfigJSONObject();
 	}
 
 	public List<FDSActionDropdownItem> getFDSActionDropdownItems()

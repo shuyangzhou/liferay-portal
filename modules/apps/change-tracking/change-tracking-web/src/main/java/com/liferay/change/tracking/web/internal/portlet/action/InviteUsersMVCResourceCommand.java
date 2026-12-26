@@ -22,9 +22,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.Role;
-import com.liferay.portal.kernel.model.UserGroupRole;
-import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
@@ -32,10 +29,8 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -52,7 +47,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
 import java.util.HashMap;
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -177,80 +171,26 @@ public class InviteUsersMVCResourceCommand
 			group = _publicationHelper.getOrAddGroup(ctCollection);
 		}
 
-		long[] publicationsUserRoleUserIds = ParamUtil.getLongValues(
-			resourceRequest, "publicationsUserRoleUserIds");
-
-		if (publicationsUserRoleUserIds.length > 0) {
-			Role publicationsUserRole = _roleLocalService.getRole(
-				themeDisplay.getCompanyId(), RoleConstants.PUBLICATIONS_USER);
-
-			_userLocalService.addRoleUsers(
-				publicationsUserRole.getRoleId(), publicationsUserRoleUserIds);
-		}
-
-		int[] roleValues = ParamUtil.getIntegerValues(
-			resourceRequest, "roleValues");
-
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
-		String reviewChangesURL = PortletURLBuilder.create(
-			_portal.getControlPanelPortletURL(
-				serviceContext.getRequest(), serviceContext.getScopeGroup(),
-				CTPortletKeys.PUBLICATIONS, 0, 0, PortletRequest.RENDER_PHASE)
-		).setMVCRenderCommandName(
-			"/change_tracking/view_changes"
-		).setParameter(
-			"ctCollectionId", ctCollectionId
-		).buildString();
-
-		for (int i = 0; i < userIds.length; i++) {
-			List<UserGroupRole> userGroupRoles =
-				_userGroupRoleLocalService.getUserGroupRoles(
-					userIds[i], group.getGroupId());
-
-			if (roleValues[i] < 0) {
-				for (UserGroupRole userGroupRole : userGroupRoles) {
-					_userGroupRoleLocalService.deleteUserGroupRole(
-						userGroupRole);
-				}
-
-				continue;
-			}
-
-			Role role = _publicationHelper.getPublicationRole(
-				themeDisplay.getCompanyId(), roleValues[i]);
-
-			boolean addUserGroupRole = true;
-
-			for (UserGroupRole userGroupRole : userGroupRoles) {
-				if (userGroupRole.getRoleId() == role.getRoleId()) {
-					addUserGroupRole = false;
-				}
-				else {
-					_userGroupRoleLocalService.deleteUserGroupRole(
-						userGroupRole);
-				}
-			}
-
-			if (addUserGroupRole) {
-				_userGroupRoleLocalService.addUserGroupRole(
-					userIds[i], group.getGroupId(), role.getRoleId());
-			}
-
-			if (!userGroupRoles.isEmpty()) {
-				continue;
-			}
-
-			_publicationHelper.sendNotificationEvent(
-				ctCollectionId, themeDisplay.getUser(), userIds[i],
-				roleValues[i]);
-
-			_publicationHelper.sendEmail(
-				themeDisplay.getCompanyId(), ctCollectionId,
-				themeDisplay.getUser(), themeDisplay.getPortalURL(), userIds[i],
-				reviewChangesURL, serviceContext);
-		}
+		_publicationHelper.updateCollaborators(
+			themeDisplay.getCompanyId(), ctCollectionId, group,
+			themeDisplay.getPortalURL(),
+			ParamUtil.getLongValues(
+				resourceRequest, "publicationsUserRoleUserIds"),
+			PortletURLBuilder.create(
+				_portal.getControlPanelPortletURL(
+					serviceContext.getRequest(), serviceContext.getScopeGroup(),
+					CTPortletKeys.PUBLICATIONS, 0, 0,
+					PortletRequest.RENDER_PHASE)
+			).setMVCRenderCommandName(
+				"/change_tracking/view_changes"
+			).setParameter(
+				"ctCollectionId", ctCollectionId
+			).buildString(),
+			ParamUtil.getIntegerValues(resourceRequest, "roleValues"),
+			themeDisplay.getUser(), userIds);
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
@@ -277,12 +217,6 @@ public class InviteUsersMVCResourceCommand
 
 	@Reference
 	private PublicationHelper _publicationHelper;
-
-	@Reference
-	private RoleLocalService _roleLocalService;
-
-	@Reference
-	private UserGroupRoleLocalService _userGroupRoleLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

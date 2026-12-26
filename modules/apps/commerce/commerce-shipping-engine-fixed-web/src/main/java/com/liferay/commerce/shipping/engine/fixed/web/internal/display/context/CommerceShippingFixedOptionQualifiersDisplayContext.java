@@ -23,13 +23,12 @@ import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.ListUtil;
 
 import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,13 +46,12 @@ public class CommerceShippingFixedOptionQualifiersDisplayContext
 			commerceShippingFixedOptionQualifierService,
 		CommerceShippingFixedOptionService commerceShippingFixedOptionService,
 		CommerceShippingMethodService commerceShippingMethodService,
-		HttpServletRequest httpServletRequest, RenderRequest renderRequest,
-		RenderResponse renderResponse) {
+		HttpServletRequest httpServletRequest, RenderRequest renderRequest) {
 
 		super(
 			commerceChannelLocalService, commerceCurrencyLocalService,
 			commerceShippingFixedOptionService, commerceShippingMethodService,
-			renderRequest, renderResponse);
+			renderRequest);
 
 		_commerceChannelModelResourcePermission =
 			commerceChannelModelResourcePermission;
@@ -115,8 +113,7 @@ public class CommerceShippingFixedOptionQualifiersDisplayContext
 				_commerceShippingFixedOptionRequestHelper.getCurrentURL()
 			).setParameter(
 				"commerceOrderTypeId", "{orderType.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getCommerceTermEntriesCommerceShippingFixedOptionsAPIURL()
@@ -144,8 +141,7 @@ public class CommerceShippingFixedOptionQualifiersDisplayContext
 				_commerceShippingFixedOptionRequestHelper.getCurrentURL()
 			).setParameter(
 				"commerceTermEntryId", "{term.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public boolean hasPermission(String actionId) throws PortalException {
@@ -166,31 +162,21 @@ public class CommerceShippingFixedOptionQualifiersDisplayContext
 	}
 
 	private List<FDSActionDropdownItem> _getFDSActionTemplates(
-		String portletURL, boolean sidePanel) {
+		String portletURL) {
 
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			portletURL, "pencil", "edit",
-			LanguageUtil.get(
-				_commerceShippingFixedOptionRequestHelper.getRequest(), "edit"),
-			"get", null, null);
-
-		if (sidePanel) {
-			fdsActionDropdownItem.setTarget("sidePanel");
-		}
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		fdsActionDropdownItems.add(
+		return ListUtil.fromArray(
+			new FDSActionDropdownItem(
+				portletURL, "pencil", "edit",
+				LanguageUtil.get(
+					_commerceShippingFixedOptionRequestHelper.getRequest(),
+					"edit"),
+				"get", null, null),
 			new FDSActionDropdownItem(
 				null, "trash", "remove",
 				LanguageUtil.get(
 					_commerceShippingFixedOptionRequestHelper.getRequest(),
 					"remove"),
 				"delete", "delete", "headless"));
-
-		return fdsActionDropdownItems;
 	}
 
 	private final ModelResourcePermission<CommerceChannel>

@@ -7,7 +7,6 @@ package com.liferay.portal.verify;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.PortalBeanLocatorUtil;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.log.Log;
@@ -19,10 +18,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Callable;
 
 /**
@@ -33,53 +29,8 @@ public class VerifyGroupedModel extends VerifyProcess {
 	public void verify(VerifiableGroupedModel... verifiableGroupedModels)
 		throws Exception {
 
-		List<String> unverifiedTableNames = new ArrayList<>();
-
-		for (VerifiableGroupedModel verifiableGroupedModel :
-				verifiableGroupedModels) {
-
-			unverifiedTableNames.add(verifiableGroupedModel.getTableName());
-		}
-
-		if (unverifiedTableNames.isEmpty()) {
-			return;
-		}
-
-		int count = unverifiedTableNames.size();
-
 		processConcurrently(
-			verifiableGroupedModels,
-			verifiableGroupedModel -> {
-				if (unverifiedTableNames.contains(
-						verifiableGroupedModel.getRelatedTableName()) ||
-					!unverifiedTableNames.contains(
-						verifiableGroupedModel.getTableName())) {
-
-					return;
-				}
-
-				unverifiedTableNames.remove(
-					verifiableGroupedModel.getTableName());
-
-				if (unverifiedTableNames.size() == count) {
-					throw new VerifyException(
-						"Circular dependency detected " + unverifiedTableNames);
-				}
-
-				verifyGroupedModel(verifiableGroupedModel);
-			},
-			null);
-	}
-
-	@Override
-	protected void doVerify() throws Exception {
-		Map<String, VerifiableGroupedModel> verifiableGroupedModelsMap =
-			PortalBeanLocatorUtil.locate(VerifiableGroupedModel.class);
-
-		Collection<VerifiableGroupedModel> verifiableGroupedModels =
-			verifiableGroupedModelsMap.values();
-
-		verify(verifiableGroupedModels.toArray(new VerifiableGroupedModel[0]));
+			verifiableGroupedModels, this::verifyGroupedModel, null);
 	}
 
 	protected long getGroupId(

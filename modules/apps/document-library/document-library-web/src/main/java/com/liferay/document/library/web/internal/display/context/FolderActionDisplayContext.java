@@ -219,14 +219,10 @@ public class FolderActionDisplayContext {
 							dropdownItem.putData(
 								"learnURL", learnMessage.getURL());
 
-							ThemeDisplay themeDisplay =
-								(ThemeDisplay)_httpServletRequest.getAttribute(
-									WebKeys.THEME_DISPLAY);
-
 							dropdownItem.putData(
 								"webDavURL",
 								DLURLHelperUtil.getWebDavURL(
-									themeDisplay, _getFolder(), null));
+									_themeDisplay, _getFolder(), null));
 
 							dropdownItem.setLabel(
 								LanguageUtil.get(

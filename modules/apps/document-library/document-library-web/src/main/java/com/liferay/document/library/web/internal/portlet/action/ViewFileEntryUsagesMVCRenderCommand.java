@@ -8,10 +8,6 @@ package com.liferay.document.library.web.internal.portlet.action;
 import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 
-import jakarta.portlet.PortletException;
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
-
 import org.osgi.service.component.annotations.Component;
 
 /**
@@ -26,14 +22,6 @@ import org.osgi.service.component.annotations.Component;
 )
 public class ViewFileEntryUsagesMVCRenderCommand
 	extends BaseFileEntryMVCRenderCommand {
-
-	@Override
-	public String render(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws PortletException {
-
-		return super.render(renderRequest, renderResponse);
-	}
 
 	@Override
 	protected String getPath() {

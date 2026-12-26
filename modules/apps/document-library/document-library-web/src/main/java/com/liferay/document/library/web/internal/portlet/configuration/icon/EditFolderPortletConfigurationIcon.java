@@ -148,18 +148,11 @@ public class EditFolderPortletConfigurationIcon
 					(ThemeDisplay)portletRequest.getAttribute(
 						WebKeys.THEME_DISPLAY);
 
-				boolean hasAdvancedUpdatePermission = _hasPermission(
-					ActionKeys.ADVANCED_UPDATE, folderId, themeDisplay);
-				boolean hasUpdatePermission = _hasPermission(
-					ActionKeys.UPDATE, folderId, themeDisplay);
-
-				if (hasAdvancedUpdatePermission || hasUpdatePermission) {
-					if ((folderId ==
-							DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) &&
-						!hasAdvancedUpdatePermission) {
-
-						return false;
-					}
+				if (_hasPermission(
+						ActionKeys.ADVANCED_UPDATE, folderId, themeDisplay) ||
+					((folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) &&
+					 _hasPermission(
+						 ActionKeys.UPDATE, folderId, themeDisplay))) {
 
 					return true;
 				}

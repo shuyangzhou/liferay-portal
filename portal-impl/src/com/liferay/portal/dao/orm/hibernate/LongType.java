@@ -76,24 +76,19 @@ public class LongType implements Serializable, UserType {
 			value = StandardBasicTypes.LONG.nullSafeGet(
 				resultSet, names[0], sharedSessionContractImplementor);
 		}
-		catch (SQLException sqlException1) {
+		catch (SQLException sqlException) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(sqlException1);
+				_log.debug(sqlException);
 			}
 
 			// Some JDBC drivers do not know how to convert a VARCHAR column
 			// with a blank entry into a BIGINT
 
-			try {
-				value = Long.valueOf(
-					GetterUtil.getLong(
-						StandardBasicTypes.STRING.nullSafeGet(
-							resultSet, names[0],
-							sharedSessionContractImplementor)));
-			}
-			catch (SQLException sqlException2) {
-				throw sqlException2;
-			}
+			value = Long.valueOf(
+				GetterUtil.getLong(
+					StandardBasicTypes.STRING.nullSafeGet(
+						resultSet, names[0],
+						sharedSessionContractImplementor)));
 		}
 
 		if (value == null) {

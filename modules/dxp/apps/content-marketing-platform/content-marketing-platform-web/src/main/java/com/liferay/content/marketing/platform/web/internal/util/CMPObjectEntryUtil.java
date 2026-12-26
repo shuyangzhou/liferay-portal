@@ -158,18 +158,18 @@ public class CMPObjectEntryUtil {
 		return parentCMPTaskObjectEntries;
 	}
 
-	public static Long getParentCMPTaskObjectEntryId(
+	public static long getParentCMPTaskObjectEntryId(
 		Map<String, Object> entryDTO) {
 
 		if (MapUtil.isEmpty(entryDTO)) {
-			return null;
+			return 0;
 		}
 
 		Map<String, Object> properties = (Map<String, Object>)entryDTO.get(
 			"properties");
 
 		if (properties == null) {
-			return 0L;
+			return 0;
 		}
 
 		return GetterUtil.getLong(

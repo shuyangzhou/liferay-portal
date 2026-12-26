@@ -67,7 +67,8 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = DTOConverter.class
 )
-public class DXPEntityDTOConverterImpl implements DXPEntityDTOConverter {
+public class DXPEntityDTOConverterImpl
+	implements DTOConverter<BaseModel<?>, DXPEntity> {
 
 	@Override
 	public String getContentType() {

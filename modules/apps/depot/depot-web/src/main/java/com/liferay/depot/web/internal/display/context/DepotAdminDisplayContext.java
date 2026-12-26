@@ -11,7 +11,6 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.search.DepotEntrySearch;
 import com.liferay.depot.service.DepotEntryGroupRelServiceUtil;
 import com.liferay.depot.service.DepotEntryService;
-import com.liferay.depot.service.DepotEntryServiceUtil;
 import com.liferay.depot.web.internal.dao.search.DepotEntrySearchContainerFactory;
 import com.liferay.depot.web.internal.frontend.taglib.clay.servlet.taglib.DepotEntryVerticalCard;
 import com.liferay.depot.web.internal.servlet.taglib.util.DepotActionDropdownItemsProvider;
@@ -88,7 +87,7 @@ public class DepotAdminDisplayContext {
 		}
 
 		DepotEntry stagingGroupDepotEntry =
-			DepotEntryServiceUtil.fetchGroupDepotEntry(
+			_depotEntryService.fetchGroupDepotEntry(
 				localStagingGroup.getGroupId());
 
 		if (stagingGroupDepotEntry == null) {
@@ -112,8 +111,8 @@ public class DepotAdminDisplayContext {
 		SearchContainer<DepotEntry> searchContainer = searchContainer();
 
 		return new DepotEntryVerticalCard(
-			depotEntry, _liferayPortletRequest, _liferayPortletResponse,
-			searchContainer.getRowChecker());
+			depotEntry, getViewDepotURL(depotEntry), _liferayPortletRequest,
+			_liferayPortletResponse, searchContainer.getRowChecker());
 	}
 
 	public String getDisplayStyle() {

@@ -7,8 +7,10 @@ package com.liferay.asset.list.service.impl;
 
 import com.liferay.asset.list.exception.AssetListEntryAssetEntryRelAudienceEntryERCAndSegmentsEntryIdException;
 import com.liferay.asset.list.exception.AssetListEntryAssetEntryRelPostionException;
+import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.model.AssetListEntryAssetEntryRel;
 import com.liferay.asset.list.service.base.AssetListEntryAssetEntryRelLocalServiceBaseImpl;
+import com.liferay.asset.list.service.persistence.AssetListEntryPersistence;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -85,8 +87,12 @@ public class AssetListEntryAssetEntryRelLocalServiceImpl
 				assetListEntryAssetEntryRelId);
 
 		assetListEntryAssetEntryRel.setUuid(serviceContext.getUuid());
-		assetListEntryAssetEntryRel.setGroupId(
-			serviceContext.getScopeGroupId());
+
+		AssetListEntry assetListEntry =
+			_assetListEntryPersistence.findByPrimaryKey(assetListEntryId);
+
+		assetListEntryAssetEntryRel.setGroupId(assetListEntry.getGroupId());
+
 		assetListEntryAssetEntryRel.setCompanyId(serviceContext.getCompanyId());
 		assetListEntryAssetEntryRel.setUserId(serviceContext.getUserId());
 		assetListEntryAssetEntryRel.setUserName(user.getFullName());
@@ -338,6 +344,9 @@ public class AssetListEntryAssetEntryRelLocalServiceImpl
 			throw new AssetListEntryAssetEntryRelAudienceEntryERCAndSegmentsEntryIdException();
 		}
 	}
+
+	@Reference
+	private AssetListEntryPersistence _assetListEntryPersistence;
 
 	@Reference
 	private UserLocalService _userLocalService;

@@ -506,18 +506,6 @@ public class AssetHelperImpl implements AssetHelper {
 
 	@Override
 	public Hits search(
-			HttpServletRequest httpServletRequest,
-			AssetEntryQuery assetEntryQuery, int start, int end)
-		throws Exception {
-
-		SearchContext searchContext = SearchContextFactory.getInstance(
-			httpServletRequest);
-
-		return search(searchContext, assetEntryQuery, start, end);
-	}
-
-	@Override
-	public Hits search(
 			SearchContext searchContext, AssetEntryQuery assetEntryQuery,
 			int start, int end)
 		throws Exception {

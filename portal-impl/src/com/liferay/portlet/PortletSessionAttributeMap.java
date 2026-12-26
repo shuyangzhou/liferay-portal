@@ -44,23 +44,11 @@ public class PortletSessionAttributeMap extends AbstractMap<String, Object> {
 
 	@Override
 	public boolean containsKey(Object key) {
-		if (key == null) {
+		if (get(key) == null) {
 			return false;
 		}
 
-		key = encodeKey(String.valueOf(key));
-
-		Enumeration<String> enumeration = getAttributeNames(false);
-
-		while (enumeration.hasMoreElements()) {
-			String attributeName = enumeration.nextElement();
-
-			if (attributeName.equals(key)) {
-				return true;
-			}
-		}
-
-		return false;
+		return true;
 	}
 
 	@Override

@@ -266,14 +266,6 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException;
 
 		/**
-		 * Returns the class name of the entity whose activities the factory
-		 * generates extra data for. The class name is useful if the factory
-		 * needs to filter activities by class name ID or refer to other
-		 * factories' class names.
-		 */
-		public String getActivityClassName();
-
-		/**
 		 * Returns the "where" clause in the social activity query to select the
 		 * <code>SocialActivity</code> tuples the factory generates extra data
 		 * for.
@@ -342,11 +334,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return StringPool.BLANK;
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "type_ = ?";
 		}
@@ -406,11 +393,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return "com.liferay.portlet.messageboards.model.MBMessage";
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "classNameId = ? and (type_ = ? or type_ = ?)";
 		}
@@ -426,7 +408,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 			preparedStatement.setInt(2, _ADD_MESSAGE);
 			preparedStatement.setInt(3, _REPLY_MESSAGE);
 		}
@@ -439,6 +421,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(1, classPK);
+		}
+
+		private String _getActivityClassName() {
+			return "com.liferay.portlet.messageboards.model.MBMessage";
 		}
 
 		private static final int _ADD_MESSAGE = 1;
@@ -458,11 +444,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return "com.liferay.portlet.blogs.model.BlogsEntry";
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "classNameId = ? and (type_ = ? or type_ = ?)";
 		}
@@ -478,7 +459,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 			preparedStatement.setInt(2, _ADD_ENTRY);
 			preparedStatement.setInt(3, _UPDATE_ENTRY);
 		}
@@ -491,6 +472,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(1, classPK);
+		}
+
+		private String _getActivityClassName() {
+			return "com.liferay.portlet.blogs.model.BlogsEntry";
 		}
 
 		private static final int _ADD_ENTRY = 2;
@@ -510,11 +495,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return "com.liferay.portlet.bookmarks.model.BookmarksEntry";
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "classNameId = ? and (type_ = ? or type_ = ?)";
 		}
@@ -530,7 +510,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 			preparedStatement.setInt(2, _ADD_ENTRY);
 			preparedStatement.setInt(3, _UPDATE_ENTRY);
 		}
@@ -543,6 +523,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(1, classPK);
+		}
+
+		private String _getActivityClassName() {
+			return "com.liferay.portlet.bookmarks.model.BookmarksEntry";
 		}
 
 		private static final int _ADD_ENTRY = 1;
@@ -562,11 +546,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return "com.liferay.portlet.documentlibrary.model.DLFileEntry";
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "classNameId = ?";
 		}
@@ -583,7 +562,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 		}
 
 		@Override
@@ -598,6 +577,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			preparedStatement.setLong(3, classPK);
 		}
 
+		private String _getActivityClassName() {
+			return "com.liferay.portlet.documentlibrary.model.DLFileEntry";
+		}
+
 	}
 
 	private class KBArticleExtraDataFactory implements ExtraDataFactory {
@@ -608,11 +591,6 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			return JSONUtil.put("title", resultSet.getString("title"));
-		}
-
-		@Override
-		public String getActivityClassName() {
-			return "com.liferay.knowledgebase.model.KBArticle";
 		}
 
 		@Override
@@ -631,7 +609,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 			preparedStatement.setInt(2, _ADD_KB_ARTICLE);
 			preparedStatement.setInt(3, _UPDATE_KB_ARTICLE);
 			preparedStatement.setInt(4, _MOVE_KB_ARTICLE);
@@ -645,6 +623,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(1, classPK);
+		}
+
+		private String _getActivityClassName() {
+			return "com.liferay.knowledgebase.model.KBArticle";
 		}
 
 		private static final int _ADD_KB_ARTICLE = 1;
@@ -667,12 +649,12 @@ public class UpgradeSocial extends UpgradeProcess {
 			ExtraDataFactory extraDataFactory = null;
 
 			if (classNameId == PortalUtil.getClassNameId(
-					_kbArticleExtraDataFactory.getActivityClassName())) {
+					_kbArticleExtraDataFactory._getActivityClassName())) {
 
 				extraDataFactory = _kbArticleExtraDataFactory;
 			}
 			else if (classNameId == PortalUtil.getClassNameId(
-						_kbTemplateExtraDataFactory.getActivityClassName())) {
+						_kbTemplateExtraDataFactory._getActivityClassName())) {
 
 				extraDataFactory = _kbTemplateExtraDataFactory;
 			}
@@ -702,11 +684,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return "com.liferay.knowledgebase.model.KBComment";
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "classNameId = ? and (type_ = ? or type_ = ?)";
 		}
@@ -723,7 +700,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 			preparedStatement.setInt(2, _ADD_KB_COMMENT);
 			preparedStatement.setInt(3, _UPDATE_KB_COMMENT);
 		}
@@ -736,6 +713,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(1, classPK);
+		}
+
+		private String _getActivityClassName() {
+			return "com.liferay.knowledgebase.model.KBComment";
 		}
 
 		private static final int _ADD_KB_COMMENT = 5;
@@ -760,11 +741,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return "com.liferay.knowledgebase.model.KBTemplate";
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "classNameId = ? and (type_ = ? or type_ = ?)";
 		}
@@ -780,7 +756,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 			preparedStatement.setInt(2, _ADD_KB_TEMPLATE);
 			preparedStatement.setInt(3, _UPDATE_KB_TEMPLATE);
 		}
@@ -793,6 +769,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(1, classPK);
+		}
+
+		private String _getActivityClassName() {
+			return "com.liferay.knowledgebase.model.KBTemplate";
 		}
 
 		private static final int _ADD_KB_TEMPLATE = 2;
@@ -816,11 +796,6 @@ public class UpgradeSocial extends UpgradeProcess {
 		}
 
 		@Override
-		public String getActivityClassName() {
-			return "com.liferay.portlet.wiki.model.WikiPage";
-		}
-
-		@Override
 		public String getActivitySQLWhereClause() {
 			return "classNameId = ? and (type_ = ? or type_ = ?)";
 		}
@@ -837,7 +812,7 @@ public class UpgradeSocial extends UpgradeProcess {
 			throws SQLException {
 
 			preparedStatement.setLong(
-				1, PortalUtil.getClassNameId(getActivityClassName()));
+				1, PortalUtil.getClassNameId(_getActivityClassName()));
 			preparedStatement.setInt(2, _ADD_PAGE);
 			preparedStatement.setInt(3, _UPDATE_PAGE);
 		}
@@ -853,6 +828,10 @@ public class UpgradeSocial extends UpgradeProcess {
 			preparedStatement.setLong(2, groupId);
 			preparedStatement.setLong(3, classPK);
 			preparedStatement.setBoolean(4, true);
+		}
+
+		private String _getActivityClassName() {
+			return "com.liferay.portlet.wiki.model.WikiPage";
 		}
 
 		private static final int _ADD_PAGE = 1;

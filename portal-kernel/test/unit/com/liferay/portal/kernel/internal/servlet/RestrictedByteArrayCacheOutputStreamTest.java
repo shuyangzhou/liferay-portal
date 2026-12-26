@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
-import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.Assert;
@@ -48,20 +47,9 @@ public class RestrictedByteArrayCacheOutputStreamTest {
 		restrictedByteArrayCacheOutputStream.write(bytes);
 
 		Assert.assertFalse(restrictedByteArrayCacheOutputStream.isOverflowed());
-		Assert.assertEquals(10, restrictedByteArrayCacheOutputStream.index);
-		Assert.assertEquals(10, restrictedByteArrayCacheOutputStream.size());
-		Assert.assertArrayEquals(
-			bytes, restrictedByteArrayCacheOutputStream.toByteArray());
-
-		byte[] unsafeGetByteArray =
-			restrictedByteArrayCacheOutputStream.unsafeGetByteArray();
-
-		for (int i = 0; i < 10; i++) {
-			Assert.assertEquals(bytes[i], unsafeGetByteArray[i]);
-		}
-
 		Assert.assertEquals(
-			Arrays.toString(unsafeGetByteArray), 18, unsafeGetByteArray.length);
+			18, restrictedByteArrayCacheOutputStream.cache.length);
+		Assert.assertEquals(10, restrictedByteArrayCacheOutputStream.index);
 
 		ByteBuffer byteBuffer =
 			restrictedByteArrayCacheOutputStream.unsafeGetByteBuffer();
@@ -79,7 +67,6 @@ public class RestrictedByteArrayCacheOutputStreamTest {
 		Assert.assertTrue(restrictedByteArrayCacheOutputStream.isOverflowed());
 		Assert.assertNull(restrictedByteArrayCacheOutputStream.cache);
 		Assert.assertEquals(-1, restrictedByteArrayCacheOutputStream.index);
-		Assert.assertEquals(-1, restrictedByteArrayCacheOutputStream.size());
 		Assert.assertArrayEquals(
 			ArrayUtil.append(bytes, bytes),
 			unsyncByteArrayOutputStream.toByteArray());
@@ -133,7 +120,6 @@ public class RestrictedByteArrayCacheOutputStreamTest {
 		Assert.assertEquals(
 			32, restrictedByteArrayCacheOutputStream.cache.length);
 		Assert.assertEquals(0, restrictedByteArrayCacheOutputStream.index);
-		Assert.assertEquals(0, restrictedByteArrayCacheOutputStream.size());
 
 		// Customized initial cache size
 
@@ -157,7 +143,6 @@ public class RestrictedByteArrayCacheOutputStreamTest {
 			cacheCapacity / 2,
 			restrictedByteArrayCacheOutputStream.cache.length);
 		Assert.assertEquals(0, restrictedByteArrayCacheOutputStream.index);
-		Assert.assertEquals(0, restrictedByteArrayCacheOutputStream.size());
 
 		// Initial cache size is larger than cache capacity
 
@@ -226,27 +211,14 @@ public class RestrictedByteArrayCacheOutputStreamTest {
 
 		Assert.assertFalse(restrictedByteArrayCacheOutputStream.isOverflowed());
 		Assert.assertFalse(flushed.get());
+		Assert.assertEquals(
+			27, restrictedByteArrayCacheOutputStream.cache.length);
 		Assert.assertEquals(26, restrictedByteArrayCacheOutputStream.index);
-		Assert.assertEquals(26, restrictedByteArrayCacheOutputStream.size());
 
 		String expectedStringResult = sb.toString();
 
 		byte[] expectedBytesResult = expectedStringResult.getBytes(
 			Charset.forName("ASCII"));
-
-		Assert.assertArrayEquals(
-			expectedBytesResult,
-			restrictedByteArrayCacheOutputStream.toByteArray());
-
-		byte[] unsafeGetByteArray =
-			restrictedByteArrayCacheOutputStream.unsafeGetByteArray();
-
-		for (int i = 0; i < 26; i++) {
-			Assert.assertEquals(expectedBytesResult[i], unsafeGetByteArray[i]);
-		}
-
-		Assert.assertEquals(
-			Arrays.toString(unsafeGetByteArray), 27, unsafeGetByteArray.length);
 
 		ByteBuffer byteBuffer =
 			restrictedByteArrayCacheOutputStream.unsafeGetByteBuffer();
@@ -268,29 +240,8 @@ public class RestrictedByteArrayCacheOutputStreamTest {
 		Assert.assertTrue(flushed.get());
 		Assert.assertNull(restrictedByteArrayCacheOutputStream.cache);
 		Assert.assertEquals(-1, restrictedByteArrayCacheOutputStream.index);
-		Assert.assertEquals(-1, restrictedByteArrayCacheOutputStream.size());
 		Assert.assertEquals(
 			sb.toString(), unsyncByteArrayOutputStream.toString());
-
-		try {
-			restrictedByteArrayCacheOutputStream.toByteArray();
-
-			Assert.fail();
-		}
-		catch (IllegalStateException illegalStateException) {
-			Assert.assertEquals(
-				"Cache overflowed", illegalStateException.getMessage());
-		}
-
-		try {
-			restrictedByteArrayCacheOutputStream.unsafeGetByteArray();
-
-			Assert.fail();
-		}
-		catch (IllegalStateException illegalStateException) {
-			Assert.assertEquals(
-				"Cache overflowed", illegalStateException.getMessage());
-		}
 
 		try {
 			restrictedByteArrayCacheOutputStream.unsafeGetByteBuffer();

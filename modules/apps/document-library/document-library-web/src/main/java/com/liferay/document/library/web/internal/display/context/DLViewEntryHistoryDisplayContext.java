@@ -5,7 +5,6 @@
 
 package com.liferay.document.library.web.internal.display.context;
 
-import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.web.internal.util.DLFileEntryUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
@@ -37,10 +36,8 @@ import java.util.List;
 public class DLViewEntryHistoryDisplayContext {
 
 	public DLViewEntryHistoryDisplayContext(
-		DLAppLocalService dlAppLocalService, RenderRequest renderRequest,
-		RenderResponse renderResponse) {
+		RenderRequest renderRequest, RenderResponse renderResponse) {
 
-		_dlAppLocalService = dlAppLocalService;
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
 
@@ -155,7 +152,6 @@ public class DLViewEntryHistoryDisplayContext {
 	}
 
 	private String _backURL;
-	private final DLAppLocalService _dlAppLocalService;
 	private FileEntry _fileEntry;
 	private final HttpServletRequest _httpServletRequest;
 	private String _redirect;

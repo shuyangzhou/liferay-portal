@@ -498,4 +498,4 @@ public interface LayoutPageTemplateEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:693987979
+// LIFERAY-SERVICE-BUILDER-HASH:632936853

@@ -20,7 +20,6 @@ import com.liferay.layout.list.retriever.LayoutListRetrieverRegistry;
 import com.liferay.layout.list.retriever.ListObjectReferenceFactoryRegistry;
 import com.liferay.layout.provider.LayoutStructureProvider;
 import com.liferay.layout.taglib.internal.helper.LayoutClassedModelUsagesHelper;
-import com.liferay.layout.util.LayoutsTree;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.context.RequestContextMapper;
@@ -101,10 +100,6 @@ public class ServletContextUtil {
 		return _layoutStructureRulesHelperSnapshot.get();
 	}
 
-	public static LayoutsTree getLayoutsTree() {
-		return _layoutsTreeSnapshot.get();
-	}
-
 	public static ListObjectReferenceFactoryRegistry
 		getListObjectReferenceFactoryRegistry() {
 
@@ -172,8 +167,6 @@ public class ServletContextUtil {
 	private static final Snapshot<LayoutStructureRulesHelper>
 		_layoutStructureRulesHelperSnapshot = new Snapshot<>(
 			ServletContextUtil.class, LayoutStructureRulesHelper.class);
-	private static final Snapshot<LayoutsTree> _layoutsTreeSnapshot =
-		new Snapshot<>(ServletContextUtil.class, LayoutsTree.class);
 	private static final Snapshot<ListObjectReferenceFactoryRegistry>
 		_listObjectReferenceFactoryRegistrySnapshot = new Snapshot<>(
 			ServletContextUtil.class, ListObjectReferenceFactoryRegistry.class);

@@ -51,11 +51,12 @@ public class SLAResultResourceImpl extends BaseSLAResultResourceImpl {
 
 		BooleanQuery filterBooleanQuery = QueriesUtil.booleanQuery();
 
+		filterBooleanQuery.addMustQueryClauses(
+			QueriesUtil.term("deleted", false),
+			QueriesUtil.term("processId", processId));
+
 		searchSearchRequest.setQuery(
 			booleanQuery.addFilterQueryClauses(
-				filterBooleanQuery.addMustQueryClauses(
-					QueriesUtil.term("deleted", false),
-					QueriesUtil.term("processId", processId)),
 				filterBooleanQuery.addMustNotQueryClauses(
 					QueriesUtil.term("instanceId", 0))));
 

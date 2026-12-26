@@ -26,8 +26,7 @@ public class JournalArticleRendererUtil {
 			PortalUtil.getOriginalServletRequest(httpServletRequest);
 
 		String mode = ParamUtil.getString(
-			PortalUtil.getOriginalServletRequest(originalHttpServletRequest),
-			"p_l_mode", Constants.VIEW);
+			originalHttpServletRequest, "p_l_mode", Constants.VIEW);
 
 		if (Objects.equals(Constants.EDIT, mode) ||
 			Objects.equals(Constants.PREVIEW, mode)) {

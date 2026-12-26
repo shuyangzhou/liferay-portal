@@ -6,7 +6,6 @@
 package com.liferay.document.library.web.internal.util;
 
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.util.DDMFormValuesToMapConverter;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -25,20 +24,12 @@ public class DataRecordValuesUtil {
 
 		DDMFormValuesToMapConverter ddmFormValuesToMapConverter =
 			_ddmFormValuesToMapConverterSnapshot.get();
-		DDMStructureLocalService ddmStructureLocalService =
-			_ddmStructureLocalServiceSnapshot.get();
 
-		return ddmFormValuesToMapConverter.convert(
-			ddmFormValues,
-			ddmStructureLocalService.getStructure(
-				ddmStructure.getStructureId()));
+		return ddmFormValuesToMapConverter.convert(ddmFormValues, ddmStructure);
 	}
 
 	private static final Snapshot<DDMFormValuesToMapConverter>
 		_ddmFormValuesToMapConverterSnapshot = new Snapshot<>(
 			DataRecordValuesUtil.class, DDMFormValuesToMapConverter.class);
-	private static final Snapshot<DDMStructureLocalService>
-		_ddmStructureLocalServiceSnapshot = new Snapshot<>(
-			DataRecordValuesUtil.class, DDMStructureLocalService.class);
 
 }

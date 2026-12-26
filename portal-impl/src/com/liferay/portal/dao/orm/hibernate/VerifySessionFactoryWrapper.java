@@ -136,53 +136,41 @@ public class VerifySessionFactoryWrapper implements SessionFactory {
 					transactionExecutor);
 		}
 
+		SessionFactoryImplementor currentSessionFactoryImplementor = null;
+
+		if (platformTransactionManager instanceof
+				PortalTransactionManager portalTransactionManager) {
+
+			currentSessionFactoryImplementor =
+				(SessionFactoryImplementor)
+					portalTransactionManager.getSessionFactory();
+		}
+		else if (platformTransactionManager instanceof
+					PortletTransactionManager portletTransactionManager) {
+
+			currentSessionFactoryImplementor =
+				(SessionFactoryImplementor)
+					portletTransactionManager.getPortletSessionFactory();
+		}
+		else {
+			throw new IllegalStateException(
+				"Unknown transaction manager type: " +
+					platformTransactionManager);
+		}
+
 		SessionFactoryImplementor targetSessionFactoryImplementor =
 			_sessionFactoryImpl.getSessionFactoryImplementor();
 
-		if (platformTransactionManager instanceof PortalTransactionManager) {
-			PortalTransactionManager portalTransactionManager =
-				(PortalTransactionManager)platformTransactionManager;
+		if (currentSessionFactoryImplementor ==
+				targetSessionFactoryImplementor) {
 
-			SessionFactoryImplementor currentSessionFactoryImplementor =
-				(SessionFactoryImplementor)
-					portalTransactionManager.getSessionFactory();
-
-			if (targetSessionFactoryImplementor ==
-					currentSessionFactoryImplementor) {
-
-				return true;
-			}
-
-			_logFailure(
-				currentSessionFactoryImplementor,
-				targetSessionFactoryImplementor);
-
-			return false;
+			return true;
 		}
 
-		if (platformTransactionManager instanceof PortletTransactionManager) {
-			PortletTransactionManager portletTransactionManager =
-				(PortletTransactionManager)platformTransactionManager;
+		_logFailure(
+			currentSessionFactoryImplementor, targetSessionFactoryImplementor);
 
-			SessionFactoryImplementor currentSessionFactoryImplementor =
-				(SessionFactoryImplementor)
-					portletTransactionManager.getPortletSessionFactory();
-
-			if (targetSessionFactoryImplementor ==
-					currentSessionFactoryImplementor) {
-
-				return true;
-			}
-
-			_logFailure(
-				currentSessionFactoryImplementor,
-				targetSessionFactoryImplementor);
-
-			return false;
-		}
-
-		throw new IllegalStateException(
-			"Unknown transaction manager type: " + platformTransactionManager);
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -84,9 +83,6 @@ public class CommerceShippingFixedOptionQualifiersScreenNavigationEntry
 		RenderRequest renderRequest =
 			(RenderRequest)httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_REQUEST);
-		RenderResponse renderResponse =
-			(RenderResponse)httpServletRequest.getAttribute(
-				JavaConstants.JAKARTA_PORTLET_RESPONSE);
 
 		CommerceShippingFixedOptionQualifiersDisplayContext
 			commerceShippingFixedOptionQualifiersDisplayContext =
@@ -97,7 +93,7 @@ public class CommerceShippingFixedOptionQualifiersScreenNavigationEntry
 					_commerceShippingFixedOptionQualifierService,
 					_commerceShippingFixedOptionService,
 					_commerceShippingMethodService, httpServletRequest,
-					renderRequest, renderResponse);
+					renderRequest);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,

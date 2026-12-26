@@ -5331,6 +5331,16 @@ public class DefaultObjectEntryManagerImplTest
 			objectDefinition3, objectEntry3, objectField2.getName(),
 			objectEntry2.getId(), 2);
 
+		ObjectRelationship objectRelationship3 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectDefinition1, objectDefinition2,
+				TestPropsValues.getUserId(),
+				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+
+		ObjectRelationshipTestUtil.relateObjectEntries(
+			objectEntry1.getId(), objectEntry2.getId(), objectRelationship3,
+			TestPropsValues.getUserId());
+
 		NestedFieldsContext originalNestedFieldsContext =
 			NestedFieldsContextThreadLocal.getNestedFieldsContext();
 
@@ -5339,7 +5349,8 @@ public class DefaultObjectEntryManagerImplTest
 				3, null,
 				Arrays.asList(
 					objectRelationship1.getName(),
-					objectRelationship2.getName()),
+					objectRelationship2.getName(),
+					objectRelationship3.getName()),
 				null, null, null));
 
 		Page<ObjectEntry> page =
@@ -5370,6 +5381,15 @@ public class DefaultObjectEntryManagerImplTest
 		assertEquals(
 			_getLatestApprovedObjectEntry(
 				objectEntry3.getId(), objectDefinition3),
+			nestedObjectEntries[0]);
+
+		nestedObjectEntries =
+			(ObjectEntry[])approvedObjectEntry.getPropertyValue(
+				objectRelationship3.getName());
+
+		assertEquals(
+			_getLatestApprovedObjectEntry(
+				objectEntry2.getId(), objectDefinition2),
 			nestedObjectEntries[0]);
 
 		Assert.assertEquals(

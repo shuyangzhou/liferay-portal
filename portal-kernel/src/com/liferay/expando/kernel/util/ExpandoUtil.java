@@ -118,8 +118,6 @@ public class ExpandoUtil {
 
 		Map<String, Serializable> attributes = new HashMap<>();
 
-		List<String> names = new ArrayList<>();
-
 		Enumeration<String> enumeration =
 			httpServletRequest.getParameterNames();
 
@@ -132,10 +130,6 @@ public class ExpandoUtil {
 
 			String name = ParamUtil.getString(httpServletRequest, param);
 
-			names.add(name);
-		}
-
-		for (String name : names) {
 			int type = expandoBridge.getAttributeType(name);
 
 			UnicodeProperties unicodeProperties =

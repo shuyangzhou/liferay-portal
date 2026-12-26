@@ -175,6 +175,19 @@ public class CommercePriceFormatterTest {
 		_assertPrice("1234567,89", expectedParsedPrice, LocaleUtil.ITALY);
 		_assertPrice("1234567.89", expectedParsedPrice, LocaleUtil.ITALY);
 
+		_assertPrice("0,125", "0.125", LocaleUtil.ITALY);
+		_assertPrice("0,125", "0.125", LocaleUtil.US);
+		_assertPrice("0.125", "0.125", LocaleUtil.ITALY);
+		_assertPrice("0.125", "0.125", LocaleUtil.US);
+		_assertPrice("1,525", "1525", LocaleUtil.US);
+
+		Locale locale = LocaleUtil.fromLanguageId("ar_SA");
+
+		_assertPrice("1,234.50", "1234.5", locale);
+		_assertPrice(
+			_commercePriceFormatter.format(new BigDecimal("1234.5"), locale),
+			"1234.5", locale);
+
 		Assert.assertNotEquals(
 			expectedParsedPrice,
 			_commercePriceFormatter.parse(

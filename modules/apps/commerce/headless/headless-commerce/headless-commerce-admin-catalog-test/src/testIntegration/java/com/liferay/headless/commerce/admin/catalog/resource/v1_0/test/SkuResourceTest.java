@@ -173,6 +173,7 @@ public class SkuResourceTest extends BaseSkuResourceTestCase {
 		_testPatchSkuWithReplacementSku();
 		_testPatchSkuWithPricing();
 		_testPatchSkuWithShipping();
+		_testPatchSkuWithSkuVirtualSettings();
 		_testPatchSkuWithUnitOfMeasure();
 	}
 
@@ -658,6 +659,56 @@ public class SkuResourceTest extends BaseSkuResourceTestCase {
 		Assert.assertEquals(patchSku.getWidth(), randomSku.getWidth());
 
 		assertValid(patchSku);
+	}
+
+	private void _testPatchSkuWithSkuVirtualSettings() throws Exception {
+		Sku randomSku = randomSku();
+
+		randomSku.setSkuVirtualSettings(
+			new SkuVirtualSettings() {
+				{
+					override = true;
+					url = "https://liferay.com";
+				}
+			});
+
+		User adminUser = UserTestUtil.getAdminUser(testCompany.getCompanyId());
+
+		SkuResource skuResource = SkuResource.builder(
+		).authentication(
+			adminUser.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD
+		).locale(
+			LocaleUtil.getDefault()
+		).parameters(
+			"nestedFields", "skuVirtualSettings"
+		).build();
+
+		Sku sku = skuResource.postProductIdSku(
+			_cpDefinition.getCProductId(), randomSku);
+
+		sku = skuResource.patchSku(
+			sku.getId(),
+			new Sku() {
+				{
+					skuVirtualSettings = new SkuVirtualSettings() {
+						{
+							url = "https://www.liferay.com";
+						}
+					};
+				}
+			});
+
+		SkuVirtualSettings skuVirtualSettings = sku.getSkuVirtualSettings();
+
+		Assert.assertEquals(
+			"https://www.liferay.com", skuVirtualSettings.getUrl());
+
+		SkuVirtualSettingsFileEntry[] skuVirtualSettingsFileEntries =
+			skuVirtualSettings.getSkuVirtualSettingsFileEntries();
+
+		Assert.assertEquals(
+			Arrays.toString(skuVirtualSettingsFileEntries), 1,
+			skuVirtualSettingsFileEntries.length);
 	}
 
 	private void _testPatchSkuWithUnitOfMeasure() throws Exception {

@@ -83,17 +83,17 @@ public class DynamicDataSourceTest {
 
 		_tempDir = FileUtil.createTempFolder();
 
-		DataSource readDataSource = DataSourceFactoryUtil.initDataSource(
+		_readDataSource = DataSourceFactoryUtil.initDataSource(
 			"org.hsqldb.jdbc.JDBCDriver",
 			"jdbc:hsqldb:" + _tempDir.getAbsolutePath() + "/lportal-read;",
 			"sa", StringPool.BLANK, StringPool.BLANK);
-		DataSource writeDataSource = DataSourceFactoryUtil.initDataSource(
+		_writeDataSource = DataSourceFactoryUtil.initDataSource(
 			"org.hsqldb.jdbc.JDBCDriver",
 			"jdbc:hsqldb:" + _tempDir.getAbsolutePath() + "/lportal-write;",
 			"sa", StringPool.BLANK, StringPool.BLANK);
 
 		_dynamicDataSource = new DynamicDataSource(
-			readDataSource, writeDataSource);
+			_readDataSource, _writeDataSource);
 
 		_writeDynamicDataSource = ReflectionTestUtil.getFieldValue(
 			DynamicDataSource.class, "_writeDynamicDataSource");
@@ -118,17 +118,17 @@ public class DynamicDataSourceTest {
 					"JDBC_READ_DATA_SOURCE_UNAVAILABLE_TIMEOUT", 0)) {
 
 			_testGetDataSource(
-				false, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), false);
+				false, _writeDataSource, List.of("Returning write data source"),
+				false);
 			_testGetDataSource(
-				false, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), true);
+				false, _writeDataSource, List.of("Returning write data source"),
+				true);
 			_testGetDataSource(
-				true, _dynamicDataSource.getReadDataSource(),
-				List.of("Returning read data source"), false);
+				true, _readDataSource, List.of("Returning read data source"),
+				false);
 			_testGetDataSource(
-				true, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), true);
+				true, _writeDataSource, List.of("Returning write data source"),
+				true);
 		}
 	}
 
@@ -140,29 +140,29 @@ public class DynamicDataSourceTest {
 					Long.MAX_VALUE)) {
 
 			_testGetDataSource(
-				false, _dynamicDataSource.getWriteDataSource(),
+				false, _writeDataSource,
 				List.of(
 					"No context HTTP session exists, skip setting the write " +
 						"data source's last used date",
 					"Returning write data source"),
 				false);
 			_testGetDataSource(
-				false, _dynamicDataSource.getWriteDataSource(),
+				false, _writeDataSource,
 				List.of(
 					"No context HTTP session exists, skip setting the write " +
 						"data source's last used date",
 					"Returning write data source"),
 				true);
 			_testGetDataSource(
-				true, _dynamicDataSource.getReadDataSource(),
+				true, _readDataSource,
 				List.of(
 					"No context HTTP session exists, skip getting the write " +
 						"data source's last used date",
 					"Returning read data source"),
 				false);
 			_testGetDataSource(
-				true, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), true);
+				true, _writeDataSource, List.of("Returning write data source"),
+				true);
 		}
 	}
 
@@ -184,17 +184,17 @@ public class DynamicDataSourceTest {
 					Long.MAX_VALUE)) {
 
 			_testGetDataSource(
-				false, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), false);
+				false, _writeDataSource, List.of("Returning write data source"),
+				false);
 			_testGetDataSource(
-				false, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), true);
+				false, _writeDataSource, List.of("Returning write data source"),
+				true);
 			_testGetDataSource(
-				true, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), false);
+				true, _writeDataSource, List.of("Returning write data source"),
+				false);
 			_testGetDataSource(
-				true, _dynamicDataSource.getWriteDataSource(),
-				List.of("Returning write data source"), true);
+				true, _writeDataSource, List.of("Returning write data source"),
+				true);
 		}
 		finally {
 			sessionIdThreadLocal.remove();
@@ -249,7 +249,9 @@ public class DynamicDataSourceTest {
 	private final MockedStatic<DialectUtil> _dialectUtilMockedStatic =
 		Mockito.mockStatic(DialectUtil.class);
 	private DynamicDataSource _dynamicDataSource;
+	private DataSource _readDataSource;
 	private File _tempDir;
+	private DataSource _writeDataSource;
 	private ThreadLocal<Boolean> _writeDynamicDataSource;
 
 }

@@ -47,10 +47,8 @@ public class AsahSegmentsEntryCacheTest {
 			RandomTestUtil.randomLong(), RandomTestUtil.randomLong()
 		};
 
-		String cacheKey = _generateCacheKey(userId);
-
 		Mockito.when(
-			_portalCache.get(cacheKey)
+			_portalCache.get(userId)
 		).thenReturn(
 			segmentsEntryIds
 		);
@@ -62,7 +60,7 @@ public class AsahSegmentsEntryCacheTest {
 		Mockito.verify(
 			_portalCache, Mockito.times(1)
 		).get(
-			Mockito.eq(cacheKey)
+			Mockito.eq(userId)
 		);
 	}
 
@@ -92,20 +90,14 @@ public class AsahSegmentsEntryCacheTest {
 			RandomTestUtil.randomLong(), RandomTestUtil.randomLong()
 		};
 
-		String cacheKey = _generateCacheKey(userId);
-
 		_asahSegmentsEntryCacheImpl.putSegmentsEntryIds(
 			userId, segmentsEntryIds);
 
 		Mockito.verify(
 			_portalCache, Mockito.times(1)
 		).put(
-			cacheKey, segmentsEntryIds, anonymousUserSegmentsCacheExpirationTime
+			userId, segmentsEntryIds, anonymousUserSegmentsCacheExpirationTime
 		);
-	}
-
-	private String _generateCacheKey(String userId) {
-		return "segments-" + userId;
 	}
 
 	private final AsahSegmentsEntryCacheImpl _asahSegmentsEntryCacheImpl =

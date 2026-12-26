@@ -25,8 +25,6 @@ public interface AnalyticsConfigurationRegistry {
 
 	public Map<Long, AnalyticsConfiguration> getAnalyticsConfigurations();
 
-	public long getCompanyId(String pid);
-
 	public boolean isActive();
 
 }

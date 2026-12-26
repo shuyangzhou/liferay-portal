@@ -67,7 +67,7 @@ public class EditCommerceShippingFixedOptionRelMVCRenderCommand
 						_commerceShippingFixedOptionService,
 						_commerceShippingMethodService, _countryService,
 						_cpMeasurementUnitLocalService, _portal, _regionService,
-						renderRequest, renderResponse);
+						renderRequest);
 
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,

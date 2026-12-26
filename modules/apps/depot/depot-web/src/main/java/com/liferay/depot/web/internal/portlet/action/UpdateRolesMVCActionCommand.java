@@ -84,8 +84,8 @@ public class UpdateRolesMVCActionCommand extends BaseMVCActionCommand {
 				contact.getJabberSn(), contact.getSkypeSn(),
 				contact.getTwitterSn(), user.getJobTitle(), user.getGroupIds(),
 				organizationIds, user.getRoleIds(),
-				_getUserGroupRoles(actionRequest), user.getUserGroupIds(),
-				serviceContext);
+				_getUserGroupRoles(actionRequest, user.getUserId()),
+				user.getUserGroupIds(), serviceContext);
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(actionRequest, portalException.getClass());
@@ -108,19 +108,10 @@ public class UpdateRolesMVCActionCommand extends BaseMVCActionCommand {
 	}
 
 	private List<UserGroupRole> _getUserGroupRoles(
-			PortletRequest portletRequest)
-		throws PortalException {
-
-		User user = _portal.getSelectedUser(portletRequest);
-
-		if (user == null) {
-			return Collections.emptyList();
-		}
+		PortletRequest portletRequest, long userId) {
 
 		Set<UserGroupRole> userGroupRoles = new HashSet<>(
-			_userGroupRoleLocalService.getUserGroupRoles(user.getUserId()));
-
-		long userId = user.getUserId();
+			_userGroupRoleLocalService.getUserGroupRoles(userId));
 
 		userGroupRoles.addAll(
 			_getUserGroupRoles(

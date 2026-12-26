@@ -5,10 +5,10 @@
 
 package com.liferay.asset.list.web.internal.servlet.taglib.util;
 
-import com.liferay.asset.list.constants.AssetListPortletKeys;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryUsageLocalServiceUtil;
 import com.liferay.asset.list.web.internal.security.permission.resource.AssetListEntryPermission;
+import com.liferay.asset.list.web.internal.util.AssetListStagingUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.petra.function.UnsafeConsumer;
@@ -24,8 +24,6 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.staging.StagingGroupHelper;
-import com.liferay.staging.StagingGroupHelperUtil;
 import com.liferay.taglib.security.PermissionsURLTag;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,7 +51,8 @@ public class AssetListEntryActionDropdownItemsProvider {
 
 	public List<DropdownItem> getActionDropdownItems() {
 		Group group = _themeDisplay.getScopeGroup();
-		boolean liveGroup = _isLiveGroup();
+
+		boolean liveGroup = AssetListStagingUtil.isLiveGroup(group);
 
 		return DropdownItemListBuilder.addGroup(
 			dropdownGroupItem -> {
@@ -217,26 +216,6 @@ public class AssetListEntryActionDropdownItemsProvider {
 			dropdownItem.setLabel(
 				LanguageUtil.get(_httpServletRequest, "view-usages"));
 		};
-	}
-
-	private boolean _isLiveGroup() {
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (group.isLayout()) {
-			group = group.getParentGroup();
-		}
-
-		StagingGroupHelper stagingGroupHelper =
-			StagingGroupHelperUtil.getStagingGroupHelper();
-
-		if (stagingGroupHelper.isLiveGroup(group) &&
-			stagingGroupHelper.isStagedPortlet(
-				group, AssetListPortletKeys.ASSET_LIST)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private final AssetListEntry _assetListEntry;

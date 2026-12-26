@@ -18,7 +18,7 @@ import com.liferay.data.engine.rest.internal.content.type.DataDefinitionContentT
 import com.liferay.data.engine.rest.internal.dto.v2_0.util.DataDefinitionUtil;
 import com.liferay.data.engine.rest.internal.dto.v2_0.util.DataLayoutUtil;
 import com.liferay.data.engine.rest.internal.dto.v2_0.util.MapToDDMFormValuesConverterUtil;
-import com.liferay.data.engine.rest.internal.odata.entity.v2_0.DataLayoutEntityModel;
+import com.liferay.data.engine.rest.internal.odata.entity.v2_0.DataDefinitionEntityModel;
 import com.liferay.data.engine.rest.internal.security.permission.resource.util.DataDefinitionPermissionUtil;
 import com.liferay.data.engine.rest.resource.exception.DataLayoutValidationException;
 import com.liferay.data.engine.rest.resource.v2_0.DataLayoutResource;
@@ -155,7 +155,7 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			PermissionThreadLocal.getPermissionChecker(),
 			ddmStructureLayout.getDDMStructure(), ActionKeys.VIEW);
 
-		return _getDataLayout(dataLayoutId);
+		return _toDataLayout(ddmStructureLayout);
 	}
 
 	@Override
@@ -181,9 +181,7 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			PermissionThreadLocal.getPermissionChecker(),
 			ddmStructureLayout.getDDMStructure(), ActionKeys.VIEW);
 
-		return _getDataLayout(
-			DataDefinitionContentTypeRegistryUtil.getClassNameId(contentType),
-			dataLayoutKey, siteId);
+		return _toDataLayout(ddmStructureLayout);
 	}
 
 	@Override
@@ -308,11 +306,13 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 		DDMStructureLayout ddmStructureLayout =
 			_ddmStructureLayoutLocalService.getStructureLayout(dataLayoutId);
 
-		DataDefinitionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			ddmStructureLayout.getDDMStructure(), ActionKeys.UPDATE);
+		DDMStructure ddmStructure = ddmStructureLayout.getDDMStructure();
 
-		_validate(dataLayout, ddmStructureLayout.getDDMStructure());
+		DataDefinitionPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
+			ActionKeys.UPDATE);
+
+		_validate(dataLayout, ddmStructure);
 
 		return _updateDataLayout(
 			dataLayoutId,
@@ -320,9 +320,7 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 				dataLayout,
 				DataDefinitionDDMFormUtil.toDDMForm(
 					DataDefinitionUtil.toDataDefinition(
-						_ddmFormFieldTypeServicesRegistry,
-						_ddmStructureLocalService.getStructure(
-							ddmStructureLayout.getDDMStructureId()),
+						_ddmFormFieldTypeServicesRegistry, ddmStructure,
 						_ddmStructureLayoutLocalService,
 						_ddmStructureLocalService, contextHttpServletRequest,
 						_spiDDMFormRuleConverter),
@@ -400,9 +398,7 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			ddmStructure.getDDMForm(), _getFieldNames(content),
 			ddmStructureLayout.getGroupId());
 
-		return DataLayoutUtil.toDataLayout(
-			_ddmFormFieldTypeServicesRegistry, ddmStructureLayout,
-			_spiDDMFormRuleConverter);
+		return _toDataLayout(ddmStructureLayout);
 	}
 
 	private void _deleteDataLayout(long dataLayoutId) throws Exception {
@@ -420,24 +416,6 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 				deDataDefinitionId);
 
 		return ddmStructureVersion.getStructureVersionId();
-	}
-
-	private DataLayout _getDataLayout(long dataLayoutId) throws Exception {
-		return DataLayoutUtil.toDataLayout(
-			_ddmFormFieldTypeServicesRegistry,
-			_ddmStructureLayoutLocalService.getDDMStructureLayout(dataLayoutId),
-			_spiDDMFormRuleConverter);
-	}
-
-	private DataLayout _getDataLayout(
-			long classNameId, String dataLayoutKey, long siteId)
-		throws Exception {
-
-		DDMStructureLayout ddmStructureLayout =
-			_ddmStructureLayoutLocalService.getStructureLayout(
-				siteId, classNameId, dataLayoutKey);
-
-		return _getDataLayout(ddmStructureLayout.getStructureLayoutId());
 	}
 
 	private Page<DataLayout> _getDataLayouts(
@@ -573,6 +551,14 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			dataLayoutRenderingContext.getSiteGroupId());
 	}
 
+	private DataLayout _toDataLayout(DDMStructureLayout ddmStructureLayout)
+		throws Exception {
+
+		return DataLayoutUtil.toDataLayout(
+			_ddmFormFieldTypeServicesRegistry, ddmStructureLayout,
+			_spiDDMFormRuleConverter);
+	}
+
 	private DataLayoutValidationException _toDataLayoutValidationException(
 		DDMFormLayoutValidationException ddmFormLayoutValidationException) {
 
@@ -692,9 +678,7 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			ddmStructure.getDDMForm(), _getFieldNames(content),
 			ddmStructureLayout.getGroupId());
 
-		return DataLayoutUtil.toDataLayout(
-			_ddmFormFieldTypeServicesRegistry, ddmStructureLayout,
-			_spiDDMFormRuleConverter);
+		return _toDataLayout(ddmStructureLayout);
 	}
 
 	private void _validate(DataLayout dataLayout, DDMStructure ddmStructure)
@@ -721,7 +705,8 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 		}
 	}
 
-	private static final EntityModel _entityModel = new DataLayoutEntityModel();
+	private static final EntityModel _entityModel =
+		new DataDefinitionEntityModel();
 
 	@Reference
 	private DDMFormFieldTypeServicesRegistry _ddmFormFieldTypeServicesRegistry;

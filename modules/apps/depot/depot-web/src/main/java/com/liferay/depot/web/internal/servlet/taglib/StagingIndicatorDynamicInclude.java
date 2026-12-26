@@ -119,10 +119,6 @@ public class StagingIndicatorDynamicInclude extends BaseDynamicInclude {
 			Group group, HttpServletRequest httpServletRequest)
 		throws PortalException {
 
-		if (_depotEntryLocalService == null) {
-			return null;
-		}
-
 		DepotEntry depotEntry = _depotEntryLocalService.getGroupDepotEntry(
 			group.getGroupId());
 
@@ -281,9 +277,6 @@ public class StagingIndicatorDynamicInclude extends BaseDynamicInclude {
 			group.getTypeSettingsProperty("remotePathContext"));
 		liferayPortletURL.setParameter(
 			"remoteGroupId", group.getTypeSettingsProperty("remoteGroupId"));
-		liferayPortletURL.setParameter(
-			"secureConnection",
-			group.getTypeSettingsProperty("secureConnection"));
 		liferayPortletURL.setParameter(
 			"secureConnection",
 			group.getTypeSettingsProperty("secureConnection"));

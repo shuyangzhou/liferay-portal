@@ -74,7 +74,7 @@ public class GetHistoricalReadsMVCResourceCommandTest {
 						TestPropsValues.getCompanyId())) {
 
 			ReflectionTestUtil.setFieldValue(
-				_mvcResourceCommand, "_http",
+				_mvcResourceCommand, "http",
 				new MockHttp(
 					Collections.singletonMap(
 						"/api/1.0/pages/read-counts",
@@ -138,7 +138,7 @@ public class GetHistoricalReadsMVCResourceCommandTest {
 		}
 		finally {
 			ReflectionTestUtil.setFieldValue(
-				_mvcResourceCommand, "_http", _http);
+				_mvcResourceCommand, "http", _http);
 		}
 	}
 

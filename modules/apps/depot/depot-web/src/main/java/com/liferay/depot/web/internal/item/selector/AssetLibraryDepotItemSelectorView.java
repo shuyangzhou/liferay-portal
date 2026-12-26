@@ -26,11 +26,6 @@ public class AssetLibraryDepotItemSelectorView
 	}
 
 	@Override
-	protected void customizeGroupItemSelectorCriterion(
-		GroupItemSelectorCriterion groupItemSelectorCriterion) {
-	}
-
-	@Override
 	protected String getTitleLanguageKey() {
 		return "asset-libraries";
 	}

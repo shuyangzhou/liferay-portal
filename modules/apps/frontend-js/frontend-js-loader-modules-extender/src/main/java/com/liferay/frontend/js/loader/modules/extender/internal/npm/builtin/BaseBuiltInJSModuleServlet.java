@@ -8,7 +8,6 @@ package com.liferay.frontend.js.loader.modules.extender.internal.npm.builtin;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSBundle;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSModule;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSPackage;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -19,14 +18,12 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MimeTypes;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
@@ -41,11 +38,6 @@ import java.util.Locale;
  * @author Adolfo Pérez
  */
 public abstract class BaseBuiltInJSModuleServlet extends HttpServlet {
-
-	public BaseBuiltInJSModuleServlet() {
-		_workDirName = StringBundler.concat(
-			PropsValues.LIFERAY_HOME, File.separator, "work");
-	}
 
 	protected abstract MimeTypes getMimeTypes();
 
@@ -191,7 +183,5 @@ public abstract class BaseBuiltInJSModuleServlet extends HttpServlet {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseBuiltInJSModuleServlet.class);
-
-	private final String _workDirName;
 
 }

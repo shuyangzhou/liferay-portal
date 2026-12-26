@@ -78,8 +78,12 @@ public class PendingAccountOrdersDataSetDisplayContext
 	}
 
 	private String _getEditOrderURL() throws PortalException {
+		long plid = _portal.getPlidFromPortletId(
+			_portal.getScopeGroupId(httpServletRequest),
+			CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT);
+
 		return PortletURLBuilder.create(
-			_getPortletURL()
+			_getPortletURL(plid)
 		).setActionName(
 			"/commerce_open_order_content/edit_commerce_order"
 		).setCMD(
@@ -87,22 +91,11 @@ public class PendingAccountOrdersDataSetDisplayContext
 		).setParameter(
 			"commerceOrderId", "{id}"
 		).setParameter(
-			"skipRedirect",
-			() -> {
-				long plid = _portal.getPlidFromPortletId(
-					_portal.getScopeGroupId(httpServletRequest),
-					CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT);
-
-				return plid <= 0;
-			}
+			"skipRedirect", plid <= 0
 		).buildString();
 	}
 
-	private PortletURL _getPortletURL() throws PortalException {
-		long plid = _portal.getPlidFromPortletId(
-			_portal.getScopeGroupId(httpServletRequest),
-			CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT);
-
+	private PortletURL _getPortletURL(long plid) {
 		if (plid > 0) {
 			return _portletURLFactory.create(
 				httpServletRequest,

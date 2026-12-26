@@ -5,15 +5,11 @@
 
 package com.liferay.analytics.reports.info.item;
 
-import java.util.List;
-
 /**
  * @author David Arques
  */
 public interface AnalyticsReportsInfoItemRegistry {
 
 	public AnalyticsReportsInfoItem<?> getAnalyticsReportsInfoItem(String key);
-
-	public List<AnalyticsReportsInfoItem<?>> getAnalyticsReportsInfoItems();
 
 }

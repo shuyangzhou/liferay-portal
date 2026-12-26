@@ -14,14 +14,6 @@ import java.util.List;
 public class ColumnsComparator implements Comparator<Object> {
 
 	public ColumnsComparator(List<String> columnNames) {
-		this(columnNames.toArray(new String[0]));
-	}
-
-	public ColumnsComparator(String columnName) {
-		this(new String[] {columnName});
-	}
-
-	public ColumnsComparator(String[] columnNames) {
 		_columnNames = columnNames;
 	}
 
@@ -30,28 +22,8 @@ public class ColumnsComparator implements Comparator<Object> {
 		Object[] column1 = (Object[])object1;
 		Object[] column2 = (Object[])object2;
 
-		String columnName1 = (String)column1[0];
-		String columnName2 = (String)column2[0];
-
-		int x = -1;
-
-		for (int i = 0; i < _columnNames.length; i++) {
-			if (_columnNames[i].equals(columnName1)) {
-				x = i;
-
-				break;
-			}
-		}
-
-		int y = -1;
-
-		for (int i = 0; i < _columnNames.length; i++) {
-			if (_columnNames[i].equals(columnName2)) {
-				y = i;
-
-				break;
-			}
-		}
+		int x = _columnNames.indexOf(column1[0]);
+		int y = _columnNames.indexOf(column2[0]);
 
 		if ((x == -1) && (y > -1)) {
 			return 1;
@@ -71,6 +43,6 @@ public class ColumnsComparator implements Comparator<Object> {
 		return 0;
 	}
 
-	private final String[] _columnNames;
+	private final List<String> _columnNames;
 
 }

@@ -6,7 +6,6 @@
 package com.liferay.commerce.order.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
-import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.order.web.internal.display.context.CommerceReturnItemCommentEditDisplayContext;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
@@ -59,9 +58,7 @@ public class EditCommerceReturnItemCommentMVCRenderCommand
 			_populatePortletDisplay(renderRequest);
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchOrderException ||
-				exception instanceof PrincipalException) {
-
+			if (exception instanceof PrincipalException) {
 				SessionErrors.add(renderRequest, exception.getClass());
 
 				return "/error.jsp";

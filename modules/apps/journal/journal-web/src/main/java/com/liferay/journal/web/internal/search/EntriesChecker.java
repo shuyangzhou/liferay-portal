@@ -48,11 +48,6 @@ public class EntriesChecker extends EmptyOnClickRowChecker {
 	}
 
 	@Override
-	public String getAllRowsCheckBox() {
-		return null;
-	}
-
-	@Override
 	public String getAllRowsCheckBox(HttpServletRequest httpServletRequest) {
 		return null;
 	}

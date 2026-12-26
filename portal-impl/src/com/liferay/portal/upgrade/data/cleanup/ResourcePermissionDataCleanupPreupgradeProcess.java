@@ -12,11 +12,11 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.upgrade.data.cleanup.DataCleanupPreupgradeProcess;
 import com.liferay.portal.kernel.upgrade.data.cleanup.TableOrphanReferencesDataCleanupPreupgradeProcess;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.security.permission.ResourceActionsImpl;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -56,15 +56,12 @@ public class ResourcePermissionDataCleanupPreupgradeProcess
 			preparedStatement.setLong(1, ResourceConstants.SCOPE_INDIVIDUAL);
 
 			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				ResourceActionsImpl resourceActionsImpl =
-					new ResourceActionsImpl();
-
 				while (resultSet.next()) {
 					String name = resultSet.getString("name");
 
 					String[] classNames = StringUtil.split(
 						name,
-						resourceActionsImpl.getCompositeModelNameSeparator());
+						ResourceActionsUtil.getCompositeModelNameSeparator());
 
 					String tableName = null;
 

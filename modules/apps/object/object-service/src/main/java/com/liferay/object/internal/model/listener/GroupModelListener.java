@@ -46,7 +46,9 @@ public class GroupModelListener extends BaseModelListener<Group> {
 			).add(
 				RestrictionsFactoryUtil.eq("active", true)
 			).add(
-				RestrictionsFactoryUtil.eq("system", false)
+				RestrictionsFactoryUtil.or(
+					RestrictionsFactoryUtil.eq("modifiable", true),
+					RestrictionsFactoryUtil.eq("system", false))
 			).add(
 				RestrictionsFactoryUtil.eq(
 					"status", WorkflowConstants.STATUS_APPROVED)

@@ -12,8 +12,7 @@ import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.util.GroupCapabilityContributor;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * @author Alejandro Tardín
@@ -21,56 +20,38 @@ import java.util.List;
 public class GroupCapabilityUtil {
 
 	public static boolean isSupportsPages(Group group) {
-		for (GroupCapability groupCapability : _getGroupCapabilities(group)) {
-			if (!groupCapability.isSupportsPages()) {
-				return false;
-			}
-		}
-
-		return true;
+		return _isSupports(group, GroupCapability::isSupportsPages);
 	}
 
 	public static boolean isSupportsPortlet(Group group, Portlet portlet) {
-		for (GroupCapability groupCapability : _getGroupCapabilities(group)) {
-			if (!groupCapability.isSupportsPortlet(portlet)) {
-				return false;
-			}
-		}
-
-		return true;
+		return _isSupports(
+			group,
+			groupCapability -> groupCapability.isSupportsPortlet(portlet));
 	}
 
 	public static boolean isSupportsScope(Group group) {
-		for (GroupCapability groupCapability : _getGroupCapabilities(group)) {
-			if (!groupCapability.isSupportsScopes()) {
-				return false;
-			}
-		}
-
-		return true;
+		return _isSupports(group, GroupCapability::isSupportsScopes);
 	}
 
-	private static List<GroupCapability> _getGroupCapabilities(Group group) {
-		List<GroupCapability> groupCapabilities = new ArrayList<>();
+	private static boolean _isSupports(
+		Group group, Predicate<GroupCapability> predicate) {
 
 		if (group == null) {
-			return groupCapabilities;
+			return true;
 		}
 
 		for (GroupCapabilityContributor groupCapabilityContributor :
 				_groupCapabilityContributors) {
 
-			GroupCapability capability =
+			GroupCapability groupCapability =
 				groupCapabilityContributor.getGroupCapability(group);
 
-			if (capability == null) {
-				continue;
+			if ((groupCapability != null) && !predicate.test(groupCapability)) {
+				return false;
 			}
-
-			groupCapabilities.add(capability);
 		}
 
-		return groupCapabilities;
+		return true;
 	}
 
 	private static final ServiceTrackerList<GroupCapabilityContributor>

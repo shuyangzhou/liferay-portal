@@ -205,27 +205,6 @@ public class LayoutClassedModelUsagesDisplayContext {
 			_renderResponse);
 	}
 
-	public String getPreviewURL(LayoutClassedModelUsage layoutClassedModelUsage)
-		throws Exception {
-
-		LayoutClassedModelUsagesHelper layoutClassedModelUsagesHelper =
-			ServletContextUtil.getLayoutClassedModelUsagesHelper();
-
-		return layoutClassedModelUsagesHelper.getPreviewURL(
-			layoutClassedModelUsage,
-			PortalUtil.getHttpServletRequest(_renderRequest));
-	}
-
-	public String getRedirect() {
-		if (_redirect != null) {
-			return _redirect;
-		}
-
-		_redirect = ParamUtil.getString(_renderRequest, "redirect");
-
-		return _redirect;
-	}
-
 	public SearchContainer<LayoutClassedModelUsage> getSearchContainer()
 		throws PortletException {
 
@@ -447,7 +426,6 @@ public class LayoutClassedModelUsagesDisplayContext {
 	private String _navigation;
 	private String _orderByCol;
 	private String _orderByType;
-	private String _redirect;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
 	private SearchContainer<LayoutClassedModelUsage> _searchContainer;

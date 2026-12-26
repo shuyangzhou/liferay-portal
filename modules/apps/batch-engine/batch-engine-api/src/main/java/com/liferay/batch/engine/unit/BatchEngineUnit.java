@@ -42,8 +42,6 @@ public interface BatchEngineUnit {
 			batchEngineUnitConfiguration.isMultiCompany(), null);
 	}
 
-	public InputStream getConfigurationInputStream() throws IOException;
-
 	public String getDataFileName();
 
 	public InputStream getDataInputStream() throws IOException;

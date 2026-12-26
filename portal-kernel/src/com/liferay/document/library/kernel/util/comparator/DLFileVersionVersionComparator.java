@@ -34,7 +34,7 @@ public class DLFileVersionVersionComparator
 
 	@Override
 	public String getOrderBy() {
-		if (_ascending) {
+		if (_versionNumberComparator.isAscending()) {
 			return _ORDER_BY_ASC;
 		}
 
@@ -52,9 +52,7 @@ public class DLFileVersionVersionComparator
 	}
 
 	private DLFileVersionVersionComparator(boolean ascending) {
-		_ascending = ascending;
-
-		_versionNumberComparator = new VersionNumberComparator(_ascending);
+		_versionNumberComparator = new VersionNumberComparator(ascending);
 	}
 
 	private static final DLFileVersionVersionComparator _INSTANCE_ASCENDING =
@@ -69,7 +67,6 @@ public class DLFileVersionVersionComparator
 
 	private static final String[] _ORDER_BY_FIELDS = {"version"};
 
-	private final boolean _ascending;
 	private final VersionNumberComparator _versionNumberComparator;
 
 }

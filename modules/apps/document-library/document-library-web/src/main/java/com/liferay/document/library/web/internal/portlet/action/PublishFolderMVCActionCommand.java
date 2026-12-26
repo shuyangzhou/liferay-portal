@@ -29,7 +29,6 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -59,7 +58,7 @@ public class PublishFolderMVCActionCommand extends BaseMVCActionCommand {
 		Changeset.Builder builder = Changeset.create();
 
 		Changeset changeset = builder.addStagedModel(
-			() -> _getFolder(folderId)
+			() -> folder
 		).addMultipleStagedModel(
 			() -> _getFoldersAndFileEntriesAndFileShortcuts(folder)
 		).build();
@@ -68,25 +67,8 @@ public class PublishFolderMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, actionResponse, changeset);
 	}
 
-	private Folder _getFolder(long folderId) {
-		try {
-			return _dlAppLocalService.fetchFolder(folderId);
-		}
-		catch (PortalException portalException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn("Unable to get folder " + folderId, portalException);
-			}
-
-			return null;
-		}
-	}
-
 	private List<StagedModel> _getFoldersAndFileEntriesAndFileShortcuts(
 		Folder folder) {
-
-		if (folder == null) {
-			return Collections.emptyList();
-		}
 
 		List<StagedModel> stagedModels = new ArrayList<>();
 

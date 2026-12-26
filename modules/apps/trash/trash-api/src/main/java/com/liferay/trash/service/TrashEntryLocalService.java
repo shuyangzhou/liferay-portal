@@ -399,4 +399,4 @@ public interface TrashEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1782827224
+// LIFERAY-SERVICE-BUILDER-HASH:1681528702

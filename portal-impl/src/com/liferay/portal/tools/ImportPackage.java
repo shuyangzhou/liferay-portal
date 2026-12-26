@@ -29,17 +29,7 @@ public class ImportPackage implements Comparable<ImportPackage> {
 			return 1;
 		}
 
-		String importPackageImportString = importPackage.getImportString();
-
-		int value = _importString.compareTo(importPackageImportString);
-
-		if (_importString.startsWith(StringPool.EXCLAMATION) ||
-			importPackageImportString.startsWith(StringPool.EXCLAMATION)) {
-
-			return value;
-		}
-
-		return value;
+		return _importString.compareTo(importPackage.getImportString());
 	}
 
 	@Override

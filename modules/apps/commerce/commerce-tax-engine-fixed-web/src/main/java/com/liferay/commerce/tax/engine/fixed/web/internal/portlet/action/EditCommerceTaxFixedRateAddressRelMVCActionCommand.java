@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -59,7 +58,7 @@ public class EditCommerceTaxFixedRateAddressRelMVCActionCommand
 				_updateCommerceTaxFixedRateAddressRel(actionRequest);
 			}
 			else if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceTaxFixedRateAddressRels(actionRequest);
+				_deleteCommerceTaxFixedRateAddressRel(actionRequest);
 			}
 			else if (cmd.equals("updateConfiguration")) {
 				_updateConfiguration(actionRequest);
@@ -83,33 +82,17 @@ public class EditCommerceTaxFixedRateAddressRelMVCActionCommand
 		}
 	}
 
-	private void _deleteCommerceTaxFixedRateAddressRels(
+	private void _deleteCommerceTaxFixedRateAddressRel(
 			ActionRequest actionRequest)
 		throws PortalException {
-
-		long[] deleteCommerceTaxFixedRateAddressRelIds = null;
 
 		long commerceTaxFixedRateAddressRelId = ParamUtil.getLong(
 			actionRequest, "commerceTaxFixedRateAddressRelId");
 
 		if (commerceTaxFixedRateAddressRelId > 0) {
-			deleteCommerceTaxFixedRateAddressRelIds = new long[] {
-				commerceTaxFixedRateAddressRelId
-			};
-		}
-		else {
-			deleteCommerceTaxFixedRateAddressRelIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest, "deleteCommerceTaxFixedRateAddressRelIds"),
-				0L);
-		}
-
-		for (long deleteCommerceTaxFixedRateAddressRelId :
-				deleteCommerceTaxFixedRateAddressRelIds) {
-
 			_commerceTaxFixedRateAddressRelService.
 				deleteCommerceTaxFixedRateAddressRel(
-					deleteCommerceTaxFixedRateAddressRelId);
+					commerceTaxFixedRateAddressRelId);
 		}
 	}
 

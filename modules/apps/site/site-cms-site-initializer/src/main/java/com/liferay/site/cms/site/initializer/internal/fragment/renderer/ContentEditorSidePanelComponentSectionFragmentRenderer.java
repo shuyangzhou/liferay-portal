@@ -273,10 +273,8 @@ public class ContentEditorSidePanelComponentSectionFragmentRenderer
 						RequestBackedPortletURLFactoryUtil.create(
 							httpServletRequest));
 
-				Map<String, Object> data =
-					contentItemCommentEditorConfiguration.getData();
-
-				return data.get("editorConfig");
+				return contentItemCommentEditorConfiguration.
+					getConfigJSONObject();
 			}
 		).put(
 			"entryClassName", objectEntry.getModelClassName()

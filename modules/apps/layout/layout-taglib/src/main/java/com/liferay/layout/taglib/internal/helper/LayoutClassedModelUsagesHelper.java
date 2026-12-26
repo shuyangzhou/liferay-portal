@@ -184,10 +184,8 @@ public class LayoutClassedModelUsagesHelper {
 			return true;
 		}
 
-		if ((layoutClassedModelUsage.getType() ==
-				LayoutClassedModelUsageConstants.TYPE_DISPLAY_PAGE_TEMPLATE) ||
-			(layoutClassedModelUsage.getType() !=
-				LayoutClassedModelUsageConstants.TYPE_PAGE_TEMPLATE)) {
+		if (layoutClassedModelUsage.getType() !=
+				LayoutClassedModelUsageConstants.TYPE_PAGE_TEMPLATE) {
 
 			return false;
 		}

@@ -15,7 +15,6 @@ import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.util.MapUtil;
 
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -58,17 +57,7 @@ public class CascadeFileEntryTypesExportImportLifecycleListener
 			PortletDataContext portletDataContext)
 		throws Exception {
 
-		_importedDLFolderIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				DLFolder.class);
-
-		if (MapUtil.isEmpty(_importedDLFolderIds)) {
-			return;
-		}
-
-		_processedDLFolderIds = new HashSet<>();
-
-		_processDLFolderIds(_importedDLFolderIds.values());
+		_cascadeDLFileEntryTypes(portletDataContext);
 	}
 
 	@Override
@@ -135,17 +124,7 @@ public class CascadeFileEntryTypesExportImportLifecycleListener
 			PortletDataContext portletDataContext)
 		throws Exception {
 
-		_importedDLFolderIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				DLFolder.class);
-
-		if (MapUtil.isEmpty(_importedDLFolderIds)) {
-			return;
-		}
-
-		_processedDLFolderIds = new HashSet<>();
-
-		_processDLFolderIds(_importedDLFolderIds.values());
+		_cascadeDLFileEntryTypes(portletDataContext);
 	}
 
 	@Override
@@ -205,34 +184,23 @@ public class CascadeFileEntryTypesExportImportLifecycleListener
 		PortletDataContext portletDataContext, StagedModel stagedModel) {
 	}
 
-	private DLFolder _getProcessableRootDLFolder(DLFolder dlFolder)
+	private void _cascadeDLFileEntryTypes(PortletDataContext portletDataContext)
 		throws Exception {
 
-		long dlFolderId = dlFolder.getFolderId();
+		Map<Long, Long> importedDLFolderIds =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				DLFolder.class);
 
-		if (_processedDLFolderIds.contains(dlFolderId)) {
-			return null;
+		if (MapUtil.isEmpty(importedDLFolderIds)) {
+			return;
 		}
 
-		_processedDLFolderIds.add(dlFolderId);
+		Set<Long> processedDLFolderIds = new HashSet<>();
 
-		DLFolder parentDLFolder = dlFolder.getParentFolder();
-
-		if ((parentDLFolder == null) ||
-			!_importedDLFolderIds.containsValue(parentDLFolder.getFolderId())) {
-
-			return dlFolder;
-		}
-
-		return _getProcessableRootDLFolder(parentDLFolder);
-	}
-
-	private void _processDLFolderIds(Collection<Long> dlFolderIds)
-		throws Exception {
-
-		for (Long dlFolderId : dlFolderIds) {
+		for (Long dlFolderId : importedDLFolderIds.values()) {
 			DLFolder rootDLFolder = _getProcessableRootDLFolder(
-				_dlFolderLocalService.fetchDLFolder(dlFolderId));
+				_dlFolderLocalService.fetchDLFolder(dlFolderId),
+				importedDLFolderIds, processedDLFolderIds);
 
 			if (rootDLFolder == null) {
 				continue;
@@ -243,13 +211,35 @@ public class CascadeFileEntryTypesExportImportLifecycleListener
 		}
 	}
 
+	private DLFolder _getProcessableRootDLFolder(
+			DLFolder dlFolder, Map<Long, Long> importedDLFolderIds,
+			Set<Long> processedDLFolderIds)
+		throws Exception {
+
+		long dlFolderId = dlFolder.getFolderId();
+
+		if (processedDLFolderIds.contains(dlFolderId)) {
+			return null;
+		}
+
+		processedDLFolderIds.add(dlFolderId);
+
+		DLFolder parentDLFolder = dlFolder.getParentFolder();
+
+		if ((parentDLFolder == null) ||
+			!importedDLFolderIds.containsValue(parentDLFolder.getFolderId())) {
+
+			return dlFolder;
+		}
+
+		return _getProcessableRootDLFolder(
+			parentDLFolder, importedDLFolderIds, processedDLFolderIds);
+	}
+
 	@Reference
 	private DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
 
 	@Reference
 	private DLFolderLocalService _dlFolderLocalService;
-
-	private Map<Long, Long> _importedDLFolderIds;
-	private Set<Long> _processedDLFolderIds;
 
 }

@@ -513,28 +513,7 @@ public class ExportImportDateUtil {
 		ExportImportConfiguration exportImportConfiguration) {
 
 		if (exportImportConfiguration.getType() ==
-				ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT) {
-
-			return RANGE_ALL;
-		}
-		else if (exportImportConfiguration.getType() ==
-					ExportImportConfigurationConstants.TYPE_EXPORT_PORTLET) {
-
-			return RANGE_ALL;
-		}
-		else if (exportImportConfiguration.getType() ==
-					ExportImportConfigurationConstants.TYPE_IMPORT_LAYOUT) {
-
-			return RANGE_ALL;
-		}
-		else if (exportImportConfiguration.getType() ==
-					ExportImportConfigurationConstants.TYPE_IMPORT_PORTLET) {
-
-			return RANGE_ALL;
-		}
-		else if (exportImportConfiguration.getType() ==
-					ExportImportConfigurationConstants.
-						TYPE_PUBLISH_LAYOUT_LOCAL) {
+				ExportImportConfigurationConstants.TYPE_PUBLISH_LAYOUT_LOCAL) {
 
 			return RANGE_FROM_LAST_PUBLISH_DATE;
 		}

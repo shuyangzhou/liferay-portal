@@ -303,6 +303,10 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 			List<DLFileEntryType> fileEntryTypes)
 		throws PortalException {
 
+		ModelResourcePermission<DLFileEntryType>
+			dlFileEntryTypeModelResourcePermission =
+				ModelResourcePermissionRegistryUtil.getModelResourcePermission(
+					DLFileEntryType.class.getName());
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		fileEntryTypes = ListUtil.copy(fileEntryTypes);
@@ -310,12 +314,6 @@ public class DLFileEntryTypeServiceImpl extends DLFileEntryTypeServiceBaseImpl {
 		Iterator<DLFileEntryType> iterator = fileEntryTypes.iterator();
 
 		while (iterator.hasNext()) {
-			ModelResourcePermission<DLFileEntryType>
-				dlFileEntryTypeModelResourcePermission =
-					ModelResourcePermissionRegistryUtil.
-						getModelResourcePermission(
-							DLFileEntryType.class.getName());
-
 			DLFileEntryType fileEntryType = iterator.next();
 
 			if ((fileEntryType.getFileEntryTypeId() <= 0) ||

@@ -63,8 +63,6 @@ public class CopyDLObjectsMVCRenderCommandTest {
 			_copyDLObjectsMVCRenderCommand, "_dlSizeLimitConfigurationProvider",
 			_dlSizeLimitConfigurationProvider);
 		ReflectionTestUtil.setFieldValue(
-			_copyDLObjectsMVCRenderCommand, "_language", _language);
-		ReflectionTestUtil.setFieldValue(
 			_copyDLObjectsMVCRenderCommand, "_portal", _portal);
 
 		DLFileEntry dlFileEntry = Mockito.mock(DLFileEntry.class);

@@ -45,13 +45,17 @@ public class BrowserModulesResolver {
 		BrowserModulesResolution browserModulesResolution =
 			new BrowserModulesResolution(_jsonFactory, explainResolutions);
 
+		AbsolutePortalURLBuilder absolutePortalURLBuilder =
+			_absolutePortalURLBuilderFactory.getAbsolutePortalURLBuilder(
+				httpServletRequest);
+
 		BrowserModulesMap browserModulesMap = new BrowserModulesMap(
 			browserModulesResolution, _npmRegistry);
 
 		for (String moduleName : moduleNames) {
 			_resolve(
-				browserModulesMap, moduleName, browserModulesResolution,
-				httpServletRequest);
+				absolutePortalURLBuilder, browserModulesMap,
+				browserModulesResolution, moduleName);
 		}
 
 		_populateMappedModuleNames(browserModulesResolution);
@@ -89,15 +93,15 @@ public class BrowserModulesResolver {
 		}
 	}
 
-	private boolean _processBrowserModule(
-		BrowserModulesMap browserModulesMap, BrowserModule browserModule,
-		BrowserModulesResolution browserModulesResolution,
-		HttpServletRequest httpServletRequest) {
+	private void _processBrowserModule(
+		AbsolutePortalURLBuilder absolutePortalURLBuilder,
+		BrowserModule browserModule, BrowserModulesMap browserModulesMap,
+		BrowserModulesResolution browserModulesResolution) {
 
 		String moduleName = browserModule.getName();
 
 		if (browserModulesResolution.isProcessedModuleName(moduleName)) {
-			return false;
+			return;
 		}
 
 		browserModulesResolution.addProcessedModuleName(moduleName);
@@ -125,8 +129,8 @@ public class BrowserModulesResolver {
 
 			if (dependencyBrowserModule != null) {
 				_processBrowserModule(
-					browserModulesMap, dependencyBrowserModule,
-					browserModulesResolution, httpServletRequest);
+					absolutePortalURLBuilder, dependencyBrowserModule,
+					browserModulesMap, browserModulesResolution);
 			}
 			else {
 				browserModulesResolution.addError(
@@ -148,10 +152,6 @@ public class BrowserModulesResolver {
 				moduleName, flagsJSONObject);
 		}
 
-		AbsolutePortalURLBuilder absolutePortalURLBuilder =
-			_absolutePortalURLBuilderFactory.getAbsolutePortalURLBuilder(
-				httpServletRequest);
-
 		browserModulesResolution.putPath(
 			moduleName,
 			absolutePortalURLBuilder.forBrowserModule(
@@ -159,17 +159,14 @@ public class BrowserModulesResolver {
 			).build());
 
 		browserModulesResolution.addResolvedModuleName(moduleName);
-
-		return true;
 	}
 
 	private void _resolve(
-		BrowserModulesMap browserModulesMap, String moduleName,
-		BrowserModulesResolution browserModulesResolution,
-		HttpServletRequest httpServletRequest) {
+		AbsolutePortalURLBuilder absolutePortalURLBuilder,
+		BrowserModulesMap browserModulesMap,
+		BrowserModulesResolution browserModulesResolution, String moduleName) {
 
-		String mappedModuleName = BrowserModuleNameMapper.mapModuleName(
-			_npmRegistry, moduleName);
+		String mappedModuleName = _npmRegistry.mapModuleName(moduleName);
 
 		BrowserModule browserModule = browserModulesMap.get(mappedModuleName);
 
@@ -187,8 +184,8 @@ public class BrowserModulesResolver {
 		}
 
 		_processBrowserModule(
-			browserModulesMap, browserModule, browserModulesResolution,
-			httpServletRequest);
+			absolutePortalURLBuilder, browserModule, browserModulesMap,
+			browserModulesResolution);
 	}
 
 	private final AbsolutePortalURLBuilderFactory

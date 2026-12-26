@@ -146,14 +146,6 @@ public class AnalyticsConfigurationRegistryImpl
 	}
 
 	@Override
-	public long getCompanyId(String pid) {
-		Map<String, Long> companyIdsMap =
-			_analyticsConfigurationManagedServiceFactory.getCompanyIdsMap();
-
-		return companyIdsMap.getOrDefault(pid, CompanyConstants.SYSTEM);
-	}
-
-	@Override
 	public boolean isActive() {
 		if (!_active && _hasConfiguration()) {
 			_active = true;
@@ -1064,8 +1056,6 @@ public class AnalyticsConfigurationRegistryImpl
 		@Override
 		protected void doUpdated(
 			long companyId, Dictionary<String, ?> dictionary, String pid) {
-
-			_unmapPid(companyId);
 
 			_updated(companyId, dictionary);
 

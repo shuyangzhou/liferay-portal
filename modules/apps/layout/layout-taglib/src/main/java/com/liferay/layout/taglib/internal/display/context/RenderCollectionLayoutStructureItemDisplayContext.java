@@ -304,22 +304,9 @@ public class RenderCollectionLayoutStructureItemDisplayContext {
 			return _numberOfRows;
 		}
 
-		_numberOfRows = (int)Math.ceil(
-			(double)getMaxNumberOfItemsPerPage() /
-				_collectionStyledLayoutStructureItem.getNumberOfColumns());
-
-		int numberOfItemsToDisplay = getTotalNumberOfItems();
-
-		if (CollectionPaginationUtil.isPaginationEnabled(
-				_collectionStyledLayoutStructureItem.getPaginationType())) {
-
-			numberOfItemsToDisplay = Math.min(
-				numberOfItemsToDisplay, _getNumberOfItemsPerPage());
-		}
-
-		_numberOfRows = (int)Math.ceil(
-			(double)numberOfItemsToDisplay /
-				_collectionStyledLayoutStructureItem.getNumberOfColumns());
+		_numberOfRows = Math.ceilDiv(
+			getNumberOfItemsToDisplay(),
+			_collectionStyledLayoutStructureItem.getNumberOfColumns());
 
 		return _numberOfRows;
 	}

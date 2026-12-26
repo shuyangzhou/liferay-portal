@@ -11,7 +11,10 @@ import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.ratings.kernel.RatingsType;
 import com.liferay.ratings.kernel.definition.PortletRatingsDefinitionUtil;
 import com.liferay.ratings.kernel.definition.PortletRatingsDefinitionValues;
@@ -56,23 +59,22 @@ public class RatingsDataTransformerUtil {
 
 			String propertyKey = getPropertyKey(className);
 
-			RatingsType fromRatingsType = RatingsType.parse(
-				oldPortletPreferences.getValue(propertyKey, StringPool.BLANK));
+			String toValue = unicodeProperties.getProperty(propertyKey);
 
-			if (fromRatingsType == null) {
-				PortletRatingsDefinitionValues portletRatingsDefinitionValues =
-					entry.getValue();
-
-				fromRatingsType =
-					portletRatingsDefinitionValues.getDefaultRatingsType();
+			if (Validator.isNull(toValue)) {
+				continue;
 			}
 
-			RatingsType toRatingsType = RatingsType.parse(
-				unicodeProperties.getProperty(propertyKey));
+			PortletRatingsDefinitionValues portletRatingsDefinitionValues =
+				entry.getValue();
 
 			_transformRatingsData(
-				"companyId", companyId, className, fromRatingsType,
-				toRatingsType, ratingsDataTransformer);
+				"companyId", companyId, className,
+				_getRatingsType(
+					portletRatingsDefinitionValues.getDefaultRatingsType(),
+					oldPortletPreferences.getValue(
+						propertyKey, StringPool.BLANK)),
+				RatingsType.parse(toValue), ratingsDataTransformer);
 		}
 	}
 
@@ -93,6 +95,9 @@ public class RatingsDataTransformerUtil {
 				PortletRatingsDefinitionUtil.
 					getPortletRatingsDefinitionValuesMap();
 
+		PortletPreferences companyPortletPreferences =
+			PrefsPropsUtil.getPreferences(CompanyThreadLocal.getCompanyId());
+
 		for (Map.Entry<String, PortletRatingsDefinitionValues> entry :
 				portletRatingsDefinitionValuesMap.entrySet()) {
 
@@ -100,24 +105,34 @@ public class RatingsDataTransformerUtil {
 
 			String propertyKey = getPropertyKey(className);
 
-			RatingsType fromRatingsType = RatingsType.parse(
-				oldUnicodeProperties.getProperty(propertyKey));
+			PortletRatingsDefinitionValues portletRatingsDefinitionValues =
+				entry.getValue();
 
-			if (fromRatingsType == null) {
-				PortletRatingsDefinitionValues portletRatingsDefinitionValues =
-					entry.getValue();
-
-				fromRatingsType =
-					portletRatingsDefinitionValues.getDefaultRatingsType();
-			}
-
-			RatingsType toRatingsType = RatingsType.parse(
-				unicodeProperties.getProperty(propertyKey));
+			RatingsType companyRatingsType = _getRatingsType(
+				portletRatingsDefinitionValues.getDefaultRatingsType(),
+				companyPortletPreferences.getValue(
+					propertyKey, StringPool.BLANK));
 
 			_transformRatingsData(
-				"groupId", groupId, className, fromRatingsType, toRatingsType,
+				"groupId", groupId, className,
+				_getRatingsType(
+					companyRatingsType,
+					oldUnicodeProperties.getProperty(propertyKey)),
+				_getRatingsType(
+					companyRatingsType,
+					unicodeProperties.getProperty(propertyKey)),
 				ratingsDataTransformer);
 		}
+	}
+
+	private static RatingsType _getRatingsType(
+		RatingsType defaultRatingsType, String value) {
+
+		if (Validator.isNull(value)) {
+			return defaultRatingsType;
+		}
+
+		return RatingsType.parse(value);
 	}
 
 	private static void _transformRatingsData(
@@ -126,7 +141,7 @@ public class RatingsDataTransformerUtil {
 			RatingsDataTransformer ratingsDataTransformer)
 		throws PortalException {
 
-		if ((toRatingsType == null) || fromRatingsType.equals(toRatingsType)) {
+		if (fromRatingsType.equals(toRatingsType)) {
 			return;
 		}
 

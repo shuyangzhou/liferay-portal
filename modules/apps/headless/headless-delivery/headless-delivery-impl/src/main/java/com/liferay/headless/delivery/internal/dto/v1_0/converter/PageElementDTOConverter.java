@@ -181,21 +181,10 @@ public class PageElementDTOConverter
 			LayoutStructureItem childLayoutStructureItem =
 				layoutStructure.getLayoutStructureItem(childItemId);
 
-			List<String> grandChildrenItemIds =
-				childLayoutStructureItem.getChildrenItemIds();
-
-			if (grandChildrenItemIds.isEmpty()) {
-				pageElements.add(
-					_toPageElement(
-						groupId, childLayoutStructureItem, saveInlineContent,
-						saveMappingConfiguration));
-			}
-			else {
-				pageElements.add(
-					_toPageElement(
-						groupId, layoutStructure, childLayoutStructureItem,
-						saveInlineContent, saveMappingConfiguration));
-			}
+			pageElements.add(
+				_toPageElement(
+					groupId, layoutStructure, childLayoutStructureItem,
+					saveInlineContent, saveMappingConfiguration));
 		}
 
 		PageElement pageElement = _toPageElement(

@@ -16,15 +16,11 @@ import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOpt
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import java.math.BigDecimal;
 
@@ -38,7 +34,7 @@ public class BaseCommerceShippingFixedOptionDisplayContext {
 		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		CommerceShippingFixedOptionService commerceShippingFixedOptionService,
 		CommerceShippingMethodService commerceShippingMethodService,
-		RenderRequest renderRequest, RenderResponse renderResponse) {
+		RenderRequest renderRequest) {
 
 		this.commerceChannelLocalService = commerceChannelLocalService;
 		this.commerceCurrencyLocalService = commerceCurrencyLocalService;
@@ -46,7 +42,6 @@ public class BaseCommerceShippingFixedOptionDisplayContext {
 			commerceShippingFixedOptionService;
 		this.commerceShippingMethodService = commerceShippingMethodService;
 		this.renderRequest = renderRequest;
-		this.renderResponse = renderResponse;
 	}
 
 	public String getCommerceCurrencyCode() throws PortalException {
@@ -121,56 +116,6 @@ public class BaseCommerceShippingFixedOptionDisplayContext {
 		return commerceShippingMethod.getCommerceShippingMethodId();
 	}
 
-	public PortletURL getPortletURL() throws PortalException {
-		return PortletURLBuilder.createRenderURL(
-			renderResponse
-		).setMVCRenderCommandName(
-			"/commerce_shipping_methods/edit_commerce_shipping_method"
-		).setParameter(
-			"commerceShippingMethodId",
-			() -> {
-				CommerceShippingMethod commerceShippingMethod =
-					getCommerceShippingMethod();
-
-				if (commerceShippingMethod != null) {
-					return commerceShippingMethod.getCommerceShippingMethodId();
-				}
-
-				return null;
-			}
-		).setParameter(
-			"delta",
-			() -> {
-				String delta = ParamUtil.getString(renderRequest, "delta");
-
-				if (Validator.isNotNull(delta)) {
-					return delta;
-				}
-
-				return null;
-			}
-		).setParameter(
-			"engineKey",
-			() -> {
-				String engineKey = ParamUtil.getString(
-					renderRequest, "engineKey");
-
-				if (Validator.isNotNull(engineKey)) {
-					return engineKey;
-				}
-
-				return null;
-			}
-		).setParameter(
-			"screenNavigationCategoryKey",
-			_getSelectedScreenNavigationCategoryKey()
-		).buildPortletURL();
-	}
-
-	public String getScreenNavigationCategoryKey() {
-		return "details";
-	}
-
 	public BigDecimal round(BigDecimal value) throws PortalException {
 		CommerceCurrency commerceCurrency = _getCommerceCurrency();
 
@@ -187,7 +132,6 @@ public class BaseCommerceShippingFixedOptionDisplayContext {
 		commerceShippingFixedOptionService;
 	protected final CommerceShippingMethodService commerceShippingMethodService;
 	protected final RenderRequest renderRequest;
-	protected final RenderResponse renderResponse;
 
 	private CommerceCurrency _getCommerceCurrency() throws PortalException {
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
@@ -231,12 +175,6 @@ public class BaseCommerceShippingFixedOptionDisplayContext {
 		}
 
 		return commerceShippingFixedOption;
-	}
-
-	private String _getSelectedScreenNavigationCategoryKey() {
-		return ParamUtil.getString(
-			renderRequest, "screenNavigationCategoryKey",
-			getScreenNavigationCategoryKey());
 	}
 
 	private CommerceShippingFixedOption _commerceShippingFixedOption;

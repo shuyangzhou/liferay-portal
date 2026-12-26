@@ -10,6 +10,7 @@ import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.URLItemSelectorReturnType;
 import com.liferay.item.selector.criteria.file.criterion.FileItemSelectorCriterion;
 import com.liferay.layout.item.selector.LayoutItemSelectorCriterion;
+import com.liferay.portal.kernel.editor.configuration.BaseEditorConfigContributor;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigContributor;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
@@ -60,11 +61,6 @@ public class DocumentsAndMediaURLEditorConfigContributor
 					requestBackedPortletURLFactory,
 					namespace + name + "selectItem", fileItemSelectorCriterion,
 					layoutItemSelectorCriterion)));
-	}
-
-	@Override
-	protected ItemSelector getItemSelector() {
-		return _itemSelector;
 	}
 
 	@Reference

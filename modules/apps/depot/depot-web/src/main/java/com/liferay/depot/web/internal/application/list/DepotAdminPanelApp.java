@@ -9,11 +9,8 @@ import com.liferay.application.list.BasePanelApp;
 import com.liferay.application.list.PanelApp;
 import com.liferay.application.list.constants.PanelCategoryKeys;
 import com.liferay.depot.constants.DepotPortletKeys;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
@@ -57,15 +54,6 @@ public class DepotAdminPanelApp extends BasePanelApp {
 		return _portal.getControlPanelPortletURL(
 			httpServletRequest, getGroup(httpServletRequest), getPortletId(), 0,
 			0, PortletRequest.RENDER_PHASE);
-	}
-
-	@Override
-	protected Group getGroup(HttpServletRequest httpServletRequest) {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		return themeDisplay.getControlPanelGroup();
 	}
 
 	@Reference

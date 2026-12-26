@@ -138,10 +138,8 @@ public class CommerceTaxCalculationImpl implements CommerceTaxCalculation {
 
 		BigDecimal taxAmount = BigDecimal.ZERO;
 
-		if (commerceTaxValues != null) {
-			for (CommerceTaxValue commerceTaxValue : commerceTaxValues) {
-				taxAmount = taxAmount.add(commerceTaxValue.getAmount());
-			}
+		for (CommerceTaxValue commerceTaxValue : commerceTaxValues) {
+			taxAmount = taxAmount.add(commerceTaxValue.getAmount());
 		}
 
 		return _commerceMoneyFactory.create(commerceCurrency, taxAmount);

@@ -18,19 +18,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 public class DDMStructurePermission {
 
 	public static boolean contains(
-			PermissionChecker permissionChecker,
-			com.liferay.dynamic.data.mapping.kernel.DDMStructure ddmStructure,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<DDMStructure> modelResourcePermission =
-			_ddmStructureModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, ddmStructure.getPrimaryKey(), actionId);
-	}
-
-	public static boolean contains(
 			PermissionChecker permissionChecker, DDMStructure ddmStructure,
 			String actionId)
 		throws PortalException {
@@ -40,18 +27,6 @@ public class DDMStructurePermission {
 
 		return modelResourcePermission.contains(
 			permissionChecker, ddmStructure, actionId);
-	}
-
-	public static boolean contains(
-			PermissionChecker permissionChecker, long ddmStructureId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<DDMStructure> modelResourcePermission =
-			_ddmStructureModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, ddmStructureId, actionId);
 	}
 
 	public static boolean containsAddDDMStructurePermission(

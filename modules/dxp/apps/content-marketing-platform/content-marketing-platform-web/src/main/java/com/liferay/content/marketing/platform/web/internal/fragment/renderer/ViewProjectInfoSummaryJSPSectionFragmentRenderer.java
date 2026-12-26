@@ -59,11 +59,6 @@ public class ViewProjectInfoSummaryJSPSectionFragmentRenderer
 	}
 
 	@Override
-	protected String getJSPPath() {
-		return "/view_project_info_summary.jsp";
-	}
-
-	@Override
 	protected String getLabelKey() {
 		return "project-info-summary";
 	}

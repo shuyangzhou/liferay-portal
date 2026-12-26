@@ -33,20 +33,13 @@ public class PortalSimpleDateFormat extends SimpleDateFormat {
 	public StringBuffer format(
 		Date date, StringBuffer toAppendToSB, FieldPosition fieldPosition) {
 
-		StringBuffer originalSB = super.format(
-			date, toAppendToSB, fieldPosition);
+		StringBuffer sb = super.format(date, toAppendToSB, fieldPosition);
 
-		if (!_iso8601Pattern) {
-			return originalSB;
+		if (_iso8601Pattern) {
+			sb.insert(sb.length() - 2, StringPool.COLON);
 		}
 
-		StringBuffer modifiedSB = new StringBuffer();
-
-		modifiedSB.append(originalSB.substring(0, 22));
-		modifiedSB.append(StringPool.COLON);
-		modifiedSB.append(originalSB.substring(22));
-
-		return modifiedSB;
+		return sb;
 	}
 
 	private final boolean _iso8601Pattern;

@@ -49,10 +49,6 @@ public class DDMFormValuesValidationException extends StorageException {
 			this(null, fieldName);
 		}
 
-		public LocalizedValue getFieldLabel() {
-			return _fieldLabel;
-		}
-
 		public String getFieldLabelValue(Locale locale) {
 			if (_fieldLabel == null) {
 				return StringPool.BLANK;
@@ -87,10 +83,6 @@ public class DDMFormValuesValidationException extends StorageException {
 
 		public MustSetValidAvailableLocales(String fieldName) {
 			this(null, fieldName);
-		}
-
-		public LocalizedValue getFieldLabel() {
-			return _fieldLabel;
 		}
 
 		public String getFieldLabelValue(Locale locale) {
@@ -128,10 +120,6 @@ public class DDMFormValuesValidationException extends StorageException {
 			this(null, fieldName);
 		}
 
-		public LocalizedValue getFieldLabel() {
-			return _fieldLabel;
-		}
-
 		public String getFieldLabelValue(Locale locale) {
 			if (_fieldLabel == null) {
 				return StringPool.BLANK;
@@ -163,10 +151,6 @@ public class DDMFormValuesValidationException extends StorageException {
 
 		public MustSetValidField(String fieldName) {
 			this(null, fieldName);
-		}
-
-		public LocalizedValue getFieldLabel() {
-			return _fieldLabel;
 		}
 
 		public String getFieldLabelValue(Locale locale) {
@@ -210,10 +194,6 @@ public class DDMFormValuesValidationException extends StorageException {
 			_fieldName = fieldName;
 		}
 
-		public LocalizedValue getFieldLabel() {
-			return _fieldLabel;
-		}
-
 		public String getFieldLabelValue(Locale locale) {
 			if (_fieldLabel == null) {
 				return StringPool.BLANK;
@@ -250,10 +230,6 @@ public class DDMFormValuesValidationException extends StorageException {
 			this(null, fieldName);
 		}
 
-		public LocalizedValue getFieldLabel() {
-			return _fieldLabel;
-		}
-
 		public String getFieldLabelValue(Locale locale) {
 			if (_fieldLabel == null) {
 				return StringPool.BLANK;
@@ -282,10 +258,6 @@ public class DDMFormValuesValidationException extends StorageException {
 
 		public RequiredValue(String fieldName) {
 			this(null, fieldName);
-		}
-
-		public LocalizedValue getFieldLabel() {
-			return _fieldLabel;
 		}
 
 		public String getFieldLabelValue(Locale locale) {

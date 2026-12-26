@@ -362,14 +362,9 @@ public class StructuredContentFolderResourceImpl
 		JournalFolder journalFolder = _journalFolderService.getFolder(
 			structuredContentFolderId);
 
-		return _toStructuredContentFolder(
-			_journalFolderService.updateFolder(
-				journalFolder.getGroupId(), structuredContentFolderId,
-				journalFolder.getParentFolderId(),
-				structuredContentFolder.getName(),
-				structuredContentFolder.getDescription(), false,
-				_createServiceContext(
-					journalFolder.getGroupId(), structuredContentFolder)));
+		return _updateStructuredContentFolder(
+			journalFolder.getGroupId(), structuredContentFolderId,
+			journalFolder.getParentFolderId(), structuredContentFolder);
 	}
 
 	@Override

@@ -218,10 +218,6 @@ public class OverviewResourceImpl extends BaseOverviewResourceImpl {
 
 		List<Object[]> results = _objectEntryLocalService.dslQuery(dslQuery);
 
-		if (results.isEmpty()) {
-			return new Object[] {0, 0, 0, 0};
-		}
-
 		return results.get(0);
 	}
 
@@ -329,10 +325,6 @@ public class OverviewResourceImpl extends BaseOverviewResourceImpl {
 		);
 
 		List<Object[]> results = _objectEntryLocalService.dslQuery(dslQuery);
-
-		if (results.isEmpty()) {
-			return 0;
-		}
 
 		return GetterUtil.getLong(results.get(0));
 	}

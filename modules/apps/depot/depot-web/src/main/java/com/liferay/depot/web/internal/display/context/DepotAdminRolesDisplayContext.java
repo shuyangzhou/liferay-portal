@@ -218,10 +218,6 @@ public class DepotAdminRolesDisplayContext {
 			iterator.remove();
 		}
 
-		if (_permissionChecker.isCompanyAdmin()) {
-			return filteredUserGroupRoles;
-		}
-
 		iterator = filteredUserGroupRoles.iterator();
 
 		while (iterator.hasNext()) {
@@ -258,22 +254,11 @@ public class DepotAdminRolesDisplayContext {
 	}
 
 	private boolean _isFilterManageableUserGroups() {
-		PortletDisplay portletDisplay = _themeDisplay.getPortletDisplay();
-
-		String myAccountPortletId = PortletProviderUtil.getPortletId(
-			PortalMyAccountApplicationType.MyAccount.CLASS_NAME,
-			PortletProvider.Action.VIEW);
-
-		if (Objects.equals(
-				portletDisplay.getPortletName(), myAccountPortletId)) {
-
-			return false;
-		}
-		else if (_permissionChecker.isCompanyAdmin()) {
-			return false;
+		if (isSelectable() && !_permissionChecker.isCompanyAdmin()) {
+			return true;
 		}
 
-		return true;
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

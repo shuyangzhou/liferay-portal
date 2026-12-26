@@ -35,16 +35,19 @@ public class KnowledgeBaseArticleFriendlyURLExceptionMapper
 	protected Problem getProblem(
 		KBArticleUrlTitleException kbArticleUrlTitleException) {
 
-		int statusCode = 400;
+		Response.Status status = null;
 
 		if (kbArticleUrlTitleException instanceof
 				KBArticleUrlTitleException.MustNotBeDuplicate) {
 
-			statusCode = 409;
+			status = Response.Status.CONFLICT;
+		}
+		else {
+			status = Response.Status.BAD_REQUEST;
 		}
 
 		return new Problem(
-			Response.Status.fromStatusCode(statusCode),
+			status,
 			StringUtil.replace(
 				kbArticleUrlTitleException.getMessage(), "URL title",
 				"Friendly URL"));

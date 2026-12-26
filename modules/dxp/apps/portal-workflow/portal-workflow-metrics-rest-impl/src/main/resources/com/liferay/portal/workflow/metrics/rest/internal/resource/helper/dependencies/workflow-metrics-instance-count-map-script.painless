@@ -1,31 +1,10 @@
 def instanceId = doc.instanceId.value;
 
-def instanceIdString = instanceId.toString();
-
-if (doc.uid.value.startsWith("WorkflowMetricsTask") &&
-	((state.assigneeIds == null) ||
-	 (((doc.assigneeIds.size() != 0) &&
-	  state.assigneeIds.contains(doc.assigneeIds.value)) || 
-	 (state.assigneeIds.contains(-1L) &&
-	  state.assigneeType.equals(doc.assigneeType.value))))) {
-
-	state.assigneeIdInstanceIds.add(instanceIdString);
-}
-
 if (doc.uid.value.startsWith("WorkflowMetricsInstance") &&
-	((state.completed == null) ||
-	 (state.completed == doc.completed.value)) &&
 	(((state.endDate == null) && (state.startDate == null)) ||
 	 (doc.completed.value &&
-	  (doc.completionDate.value.getMillis() <= state.endDate) &&
-	  (doc.completionDate.value.getMillis() >= state.startDate)))) {
+		(doc.completionDate.value.getMillis() <= state.endDate) &&
+		(doc.completionDate.value.getMillis() >= state.startDate)))) {
 
-	state.completedInstanceIds.add(instanceIdString);
-}
-
-if (doc.uid.value.startsWith("WorkflowMetricsTask") &&
-	((state.taskNames == null) ||
-	 state.taskNames.contains(doc.name.value))) {
-
-	state.taskNameInstanceIds.add(instanceIdString);
+	state.completedInstanceIds.add(instanceId.toString());
 }

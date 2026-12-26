@@ -40,14 +40,14 @@ public class AIHubCellMCPOAuth2ApplicationUtil {
 			serviceURL = serviceURL.substring(0, serviceURL.length() - 1);
 		}
 
+		List<String> redirectURIsList = Arrays.asList(
+			serviceURL + "/o/ai-hub-mcp/oauth2");
+
 		try {
 			OAuth2Application oAuth2Application =
 				oAuth2ApplicationLocalService.
 					fetchOAuth2ApplicationByExternalReferenceCode(
 						"AI-HUB-MCP", companyId);
-
-			List<String> redirectURIsList = Arrays.asList(
-				serviceURL + "/o/ai-hub-mcp/oauth2");
 
 			if (oAuth2Application != null) {
 				if (!Objects.equals(
@@ -93,7 +93,11 @@ public class AIHubCellMCPOAuth2ApplicationUtil {
 					fetchOAuth2ApplicationByExternalReferenceCode(
 						"AI-HUB-MCP", companyId);
 
-			if (oAuth2Application != null) {
+			if ((oAuth2Application != null) &&
+				Objects.equals(
+					oAuth2Application.getRedirectURIsList(),
+					redirectURIsList)) {
+
 				if (_log.isDebugEnabled()) {
 					_log.debug(
 						"OAuth 2 application with client ID \"ai-hub-mcp\" " +

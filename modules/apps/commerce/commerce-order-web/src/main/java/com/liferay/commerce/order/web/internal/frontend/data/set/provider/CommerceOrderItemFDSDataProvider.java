@@ -10,7 +10,6 @@ import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.frontend.model.ImageField;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
-import com.liferay.commerce.model.CommerceSubscriptionEntry;
 import com.liferay.commerce.order.web.internal.constants.CommerceOrderFDSNames;
 import com.liferay.commerce.order.web.internal.model.OrderItem;
 import com.liferay.commerce.price.CommerceOrderItemPrice;
@@ -18,21 +17,15 @@ import com.liferay.commerce.price.CommerceOrderPriceCalculation;
 import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
-import com.liferay.commerce.product.model.CPSubscriptionInfo;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
-import com.liferay.commerce.product.util.CPSubscriptionType;
-import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.commerce.service.CommerceOrderItemService;
-import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
 import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
@@ -41,9 +34,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -227,25 +218,9 @@ public class CommerceOrderItemFDSDataProvider
 						dateTimeFormat,
 						commerceOrderItem.getRequestedDeliveryDate()),
 					commerceOrderItem.getSku(),
-					_getSubscriptionDuration(
-						commerceOrderItem, httpServletRequest),
-					_getSubscriptionPeriod(
-						commerceOrderItem, httpServletRequest),
 					_getTotal(commerceOrderItemPrice, locale),
 					unitOfMeasureKey);
 			});
-	}
-
-	private String _getPeriodKey(
-		HttpServletRequest httpServletRequest, String period, boolean plural) {
-
-		if (plural) {
-			return _language.get(
-				httpServletRequest,
-				StringUtil.toLowerCase(period + CharPool.LOWER_CASE_S));
-		}
-
-		return _language.get(httpServletRequest, period);
 	}
 
 	private String _getPrice(
@@ -266,164 +241,6 @@ public class CommerceOrderItemFDSDataProvider
 		}
 
 		return dateTimeFormat.format(requestedDeliveryDate);
-	}
-
-	private String _getSubscriptionDuration(
-			CommerceOrderItem commerceOrderItem,
-			HttpServletRequest httpServletRequest)
-		throws Exception {
-
-		String subscriptionDuration = StringPool.BLANK;
-
-		if (commerceOrderItem.isSubscription()) {
-			CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
-
-			if (commerceOrder.isOpen()) {
-				CPInstance cpInstance = commerceOrderItem.fetchCPInstance();
-
-				if ((cpInstance == null) ||
-					(cpInstance.getCPSubscriptionInfo() == null)) {
-
-					return subscriptionDuration;
-				}
-
-				CPSubscriptionInfo cpSubscriptionInfo =
-					cpInstance.getCPSubscriptionInfo();
-
-				String period = StringPool.BLANK;
-
-				CPSubscriptionType cpSubscriptionType =
-					_cpSubscriptionTypeRegistry.getCPSubscriptionType(
-						cpSubscriptionInfo.getSubscriptionType());
-
-				if (cpSubscriptionType != null) {
-					period = cpSubscriptionType.getLabel(LocaleUtil.US);
-				}
-
-				long duration = cpSubscriptionInfo.getMaxSubscriptionCycles();
-
-				if (duration > 0) {
-					subscriptionDuration = _language.format(
-						httpServletRequest, "duration-x-x",
-						new Object[] {
-							duration,
-							_getPeriodKey(
-								httpServletRequest, period, duration != 1)
-						});
-				}
-			}
-			else {
-				CommerceSubscriptionEntry commerceSubscriptionEntry =
-					_commerceSubscriptionEntryLocalService.
-						fetchCommerceSubscriptionEntry(
-							commerceOrderItem.getCommerceOrderItemId());
-
-				if (commerceSubscriptionEntry == null) {
-					return subscriptionDuration;
-				}
-
-				String period = StringPool.BLANK;
-
-				CPSubscriptionType cpSubscriptionType =
-					_cpSubscriptionTypeRegistry.getCPSubscriptionType(
-						commerceSubscriptionEntry.getSubscriptionType());
-
-				if (cpSubscriptionType != null) {
-					period = cpSubscriptionType.getLabel(LocaleUtil.US);
-				}
-
-				long duration =
-					commerceSubscriptionEntry.getMaxSubscriptionCycles();
-
-				subscriptionDuration = _language.format(
-					httpServletRequest, "duration-x-x",
-					new Object[] {
-						duration,
-						_getPeriodKey(httpServletRequest, period, duration != 1)
-					});
-			}
-		}
-
-		return subscriptionDuration;
-	}
-
-	private String _getSubscriptionPeriod(
-			CommerceOrderItem commerceOrderItem,
-			HttpServletRequest httpServletRequest)
-		throws Exception {
-
-		String subscriptionPeriod = StringPool.BLANK;
-
-		if (commerceOrderItem.isSubscription()) {
-			CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
-
-			if (commerceOrder.isOpen()) {
-				CPInstance cpInstance = commerceOrderItem.fetchCPInstance();
-
-				if ((cpInstance == null) ||
-					(cpInstance.getCPSubscriptionInfo() == null)) {
-
-					return subscriptionPeriod;
-				}
-
-				CPSubscriptionInfo cpSubscriptionInfo =
-					cpInstance.getCPSubscriptionInfo();
-
-				String period = StringPool.BLANK;
-
-				CPSubscriptionType cpSubscriptionType =
-					_cpSubscriptionTypeRegistry.getCPSubscriptionType(
-						cpSubscriptionInfo.getSubscriptionType());
-
-				if (cpSubscriptionType != null) {
-					period = cpSubscriptionType.getLabel(LocaleUtil.US);
-				}
-
-				int subscriptionLength =
-					cpSubscriptionInfo.getSubscriptionLength();
-
-				subscriptionPeriod = _language.format(
-					httpServletRequest, "every-x-x",
-					new Object[] {
-						subscriptionLength,
-						_getPeriodKey(
-							httpServletRequest, period, subscriptionLength != 1)
-					});
-			}
-			else {
-				CommerceSubscriptionEntry commerceSubscriptionEntry =
-					_commerceSubscriptionEntryLocalService.
-						fetchCommerceSubscriptionEntry(
-							commerceOrderItem.getCommerceOrderItemId());
-
-				if (commerceSubscriptionEntry == null) {
-					return subscriptionPeriod;
-				}
-
-				String period = StringPool.BLANK;
-
-				CPSubscriptionType cpSubscriptionType =
-					_cpSubscriptionTypeRegistry.getCPSubscriptionType(
-						commerceSubscriptionEntry.getSubscriptionType());
-
-				if (cpSubscriptionType != null) {
-					period = cpSubscriptionType.getLabel(LocaleUtil.US);
-				}
-
-				int subscriptionLength =
-					commerceSubscriptionEntry.getSubscriptionLength();
-
-				subscriptionPeriod = _language.format(
-					httpServletRequest, "every-x-x",
-					new Object[] {
-						subscriptionLength,
-						_getPeriodKey(
-							httpServletRequest, period, subscriptionLength != 1)
-					});
-			}
-		}
-
-		return subscriptionPeriod;
 	}
 
 	private String _getTotal(
@@ -450,20 +267,10 @@ public class CommerceOrderItemFDSDataProvider
 	private CommerceOrderPriceCalculation _commerceOrderPriceCalculation;
 
 	@Reference
-	private CommerceSubscriptionEntryLocalService
-		_commerceSubscriptionEntryLocalService;
-
-	@Reference
 	private CPInstanceHelper _cpInstanceHelper;
 
 	@Reference
 	private CPInstanceUnitOfMeasureLocalService
 		_cpInstanceUnitOfMeasureLocalService;
-
-	@Reference
-	private CPSubscriptionTypeRegistry _cpSubscriptionTypeRegistry;
-
-	@Reference
-	private Language _language;
 
 }

@@ -11,7 +11,6 @@ import com.liferay.account.model.AccountGroupRelTable;
 import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.analytics.batch.exportimport.internal.dxp.entity.rest.dto.v1_0.converter.constants.DTOConverterConstants;
 import com.liferay.analytics.batch.exportimport.internal.engine.util.DTOConverterUtil;
-import com.liferay.analytics.batch.exportimport.internal.odata.entity.AccountEntryAnalyticsDXPEntityEntityModel;
 import com.liferay.analytics.dxp.entity.rest.dto.v1_0.DXPEntity;
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
@@ -28,7 +27,6 @@ import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 
 import java.io.Serializable;
@@ -50,13 +48,6 @@ import org.osgi.service.component.annotations.ServiceScope;
 )
 public class AccountEntryAnalyticsDXPEntityBatchEngineTaskItemDelegate
 	extends BaseAnalyticsDXPEntityBatchEngineTaskItemDelegate<DXPEntity> {
-
-	@Override
-	public EntityModel getEntityModel(Map<String, List<String>> multivaluedMap)
-		throws Exception {
-
-		return _entityModel;
-	}
 
 	@Override
 	protected Page<DXPEntity> doRead(
@@ -162,9 +153,6 @@ public class AccountEntryAnalyticsDXPEntityBatchEngineTaskItemDelegate
 			pagination.getPage() * pagination.getPageSize()
 		);
 	}
-
-	private static final EntityModel _entityModel =
-		new AccountEntryAnalyticsDXPEntityEntityModel();
 
 	@Reference
 	private AccountEntryLocalService _accountEntryLocalService;

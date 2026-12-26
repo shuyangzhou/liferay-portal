@@ -9,7 +9,6 @@ import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.document.library.constants.DLPortletKeys;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
@@ -39,55 +38,44 @@ public class DLUserNotificationHandler
 
 	@Override
 	protected String getTitle(
-		JSONObject jsonObject, AssetRenderer<?> assetRenderer,
-		UserNotificationEvent userNotificationEvent,
-		ServiceContext serviceContext) {
-
-		String message = StringPool.BLANK;
-
-		AssetRendererFactory<?> assetRendererFactory =
-			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
-				assetRenderer.getClassName());
-
-		String typeName = assetRendererFactory.getTypeName(
-			serviceContext.getLocale());
+			JSONObject jsonObject, AssetRenderer<?> assetRenderer,
+			UserNotificationEvent userNotificationEvent,
+			ServiceContext serviceContext)
+		throws Exception {
 
 		int notificationType = jsonObject.getInt("notificationType");
 
 		if (notificationType ==
-				UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY) {
-
-			message = "x-added-a-new-x";
-		}
-		else if (notificationType ==
-					UserNotificationDefinition.
-						NOTIFICATION_TYPE_EXPIRED_ENTRY) {
+				UserNotificationDefinition.NOTIFICATION_TYPE_EXPIRED_ENTRY) {
 
 			return _getFormattedMessage(
-				serviceContext, "x-has-expired", typeName);
+				assetRenderer, "x-has-expired", serviceContext);
 		}
 		else if (notificationType ==
 					UserNotificationDefinition.NOTIFICATION_TYPE_REVIEW_ENTRY) {
 
 			return _getFormattedMessage(
-				serviceContext, "x-needs-review", typeName);
-		}
-		else if (notificationType ==
-					UserNotificationDefinition.NOTIFICATION_TYPE_UPDATE_ENTRY) {
-
-			message = "x-updated-a-x";
+				assetRenderer, "x-needs-review", serviceContext);
 		}
 
-		return getFormattedMessage(
-			jsonObject, serviceContext, message, typeName);
+		return super.getTitle(
+			jsonObject, assetRenderer, userNotificationEvent, serviceContext);
 	}
 
 	private String _getFormattedMessage(
-		ServiceContext serviceContext, String message, String typeName) {
+		AssetRenderer<?> assetRenderer, String message,
+		ServiceContext serviceContext) {
+
+		AssetRendererFactory<?> assetRendererFactory =
+			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
+				assetRenderer.getClassName());
 
 		return _language.format(
 			serviceContext.getLocale(), message,
-			StringUtil.toLowerCase(HtmlUtil.escape(typeName)));
+			StringUtil.toLowerCase(
+				HtmlUtil.escape(
+					assetRendererFactory.getTypeName(
+						serviceContext.getLocale()))));
 	}
 
 	@Reference

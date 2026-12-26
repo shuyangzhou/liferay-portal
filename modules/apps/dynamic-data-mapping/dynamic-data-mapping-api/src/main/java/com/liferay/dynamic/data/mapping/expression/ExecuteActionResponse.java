@@ -5,17 +5,10 @@
 
 package com.liferay.dynamic.data.mapping.expression;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * @author Leonardo Barros
  */
 public final class ExecuteActionResponse {
-
-	public <T> T getOutput(String name) {
-		return (T)_output.get(name);
-	}
 
 	public static class Builder {
 
@@ -25,12 +18,6 @@ public final class ExecuteActionResponse {
 
 		public ExecuteActionResponse build() {
 			return _executeActionResponse;
-		}
-
-		public Builder withOutput(String name, Object value) {
-			_executeActionResponse._output.put(name, value);
-
-			return this;
 		}
 
 		private Builder(boolean success) {
@@ -45,7 +32,6 @@ public final class ExecuteActionResponse {
 	private ExecuteActionResponse() {
 	}
 
-	private final Map<String, Object> _output = new HashMap<>();
 	private boolean _success;
 
 }

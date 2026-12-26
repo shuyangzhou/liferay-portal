@@ -186,27 +186,33 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
 
-		CommerceAddress commerceAddress =
-			_commerceAddressService.addCommerceAddress(
-				StringPool.BLANK, AccountEntry.class.getName(),
-				commerceOrder.getCommerceAccountId(),
-				ParamUtil.getLong(actionRequest, "countryId"),
-				ParamUtil.getLong(actionRequest, "regionId"),
-				ParamUtil.getString(actionRequest, "city"),
-				ParamUtil.getString(actionRequest, "description"),
-				ParamUtil.getString(actionRequest, "name"),
-				ParamUtil.getString(actionRequest, "phoneNumber"),
-				ParamUtil.getString(actionRequest, "street1"),
-				ParamUtil.getString(actionRequest, "street2"),
-				ParamUtil.getString(actionRequest, "street3"), StringPool.BLANK,
-				CommerceAddressConstants.ADDRESS_TYPE_BILLING,
-				ParamUtil.getString(actionRequest, "zip"),
-				ServiceContextFactory.getInstance(
-					CommerceAddress.class.getName(), actionRequest));
+		CommerceAddress commerceAddress = _addCommerceAddress(
+			actionRequest, commerceOrder.getCommerceAccountId(),
+			CommerceAddressConstants.ADDRESS_TYPE_BILLING);
 
 		_commerceOrderService.updateBillingAddress(
 			commerceOrder.getCommerceOrderId(),
 			commerceAddress.getCommerceAddressId());
+	}
+
+	private CommerceAddress _addCommerceAddress(
+			ActionRequest actionRequest, long commerceAccountId, int type)
+		throws PortalException {
+
+		return _commerceAddressService.addCommerceAddress(
+			StringPool.BLANK, AccountEntry.class.getName(), commerceAccountId,
+			ParamUtil.getLong(actionRequest, "countryId"),
+			ParamUtil.getLong(actionRequest, "regionId"),
+			ParamUtil.getString(actionRequest, "city"),
+			ParamUtil.getString(actionRequest, "description"),
+			ParamUtil.getString(actionRequest, "name"),
+			ParamUtil.getString(actionRequest, "phoneNumber"),
+			ParamUtil.getString(actionRequest, "street1"),
+			ParamUtil.getString(actionRequest, "street2"),
+			ParamUtil.getString(actionRequest, "street3"), StringPool.BLANK,
+			type, ParamUtil.getString(actionRequest, "zip"),
+			ServiceContextFactory.getInstance(
+				CommerceAddress.class.getName(), actionRequest));
 	}
 
 	private CommerceShipment _addShipment(
@@ -229,23 +235,9 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
 
-		CommerceAddress commerceAddress =
-			_commerceAddressService.addCommerceAddress(
-				StringPool.BLANK, AccountEntry.class.getName(),
-				commerceOrder.getCommerceAccountId(),
-				ParamUtil.getLong(actionRequest, "countryId"),
-				ParamUtil.getLong(actionRequest, "regionId"),
-				ParamUtil.getString(actionRequest, "city"),
-				ParamUtil.getString(actionRequest, "description"),
-				ParamUtil.getString(actionRequest, "name"),
-				ParamUtil.getString(actionRequest, "phoneNumber"),
-				ParamUtil.getString(actionRequest, "street1"),
-				ParamUtil.getString(actionRequest, "street2"),
-				ParamUtil.getString(actionRequest, "street3"), StringPool.BLANK,
-				CommerceAddressConstants.ADDRESS_TYPE_SHIPPING,
-				ParamUtil.getString(actionRequest, "zip"),
-				ServiceContextFactory.getInstance(
-					CommerceAddress.class.getName(), actionRequest));
+		CommerceAddress commerceAddress = _addCommerceAddress(
+			actionRequest, commerceOrder.getCommerceAccountId(),
+			CommerceAddressConstants.ADDRESS_TYPE_SHIPPING);
 
 		_commerceOrderService.updateShippingAddress(
 			commerceOrder.getCommerceOrderId(),

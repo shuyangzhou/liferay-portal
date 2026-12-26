@@ -77,7 +77,7 @@ public class GetTotalReadsMVCResourceCommandTest {
 						TestPropsValues.getCompanyId())) {
 
 			ReflectionTestUtil.setFieldValue(
-				_mvcResourceCommand, "_http",
+				_mvcResourceCommand, "http",
 				new MockHttp(
 					HashMapBuilder.
 						<String, UnsafeSupplier<String, Exception>>put(
@@ -141,14 +141,14 @@ public class GetTotalReadsMVCResourceCommandTest {
 		}
 		finally {
 			ReflectionTestUtil.setFieldValue(
-				_mvcResourceCommand, "_http", _http);
+				_mvcResourceCommand, "http", _http);
 		}
 	}
 
 	@Test
 	public void testServeResponseWithError() throws Exception {
 		ReflectionTestUtil.setFieldValue(
-			_mvcResourceCommand, "_http",
+			_mvcResourceCommand, "http",
 			new MockHttp(
 				Collections.singletonMap(
 					"/api/1.0/pages/read-count",
@@ -183,7 +183,7 @@ public class GetTotalReadsMVCResourceCommandTest {
 		}
 		finally {
 			ReflectionTestUtil.setFieldValue(
-				_mvcResourceCommand, "_http", _http);
+				_mvcResourceCommand, "http", _http);
 		}
 	}
 

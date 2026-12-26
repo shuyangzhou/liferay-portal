@@ -465,6 +465,16 @@ public class AssetListEntryStagedModelDataHandler
 			String className = referenceElement.attributeValue("class-name");
 			long classPK = GetterUtil.getLong(
 				referenceElement.attributeValue("class-pk"));
+			long groupId = GetterUtil.getLong(
+				referenceElement.attributeValue("group-id"));
+
+			if (portletDataContext.hasPrimaryKey(
+					String.class,
+					ExportImportPathUtil.getModelPath(
+						groupId, className, classPK))) {
+
+				continue;
+			}
 
 			StagedModelDataHandlerUtil.importReferenceStagedModel(
 				portletDataContext, className, Long.valueOf(classPK));

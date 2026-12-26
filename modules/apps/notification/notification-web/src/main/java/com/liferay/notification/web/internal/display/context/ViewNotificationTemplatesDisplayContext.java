@@ -38,7 +38,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Gabriel Albuquerque
@@ -106,9 +105,7 @@ public class ViewNotificationTemplatesDisplayContext {
 					WebKeys.THEME_DISPLAY),
 				RequestBackedPortletURLFactoryUtil.create(httpServletRequest));
 
-		Map<String, Object> data = editorConfiguration.getData();
-
-		return data.get("editorConfig");
+		return editorConfiguration.getConfigJSONObject();
 	}
 
 	public List<FDSActionDropdownItem> getFDSActionDropdownItems()

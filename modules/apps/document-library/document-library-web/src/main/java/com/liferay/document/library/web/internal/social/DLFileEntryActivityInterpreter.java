@@ -10,7 +10,6 @@ import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.kernel.model.DLFileEntry;
-import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -89,13 +88,10 @@ public class DLFileEntryActivityInterpreter
 
 		sb.append(StringPool.SPACE);
 
-		String folderLink = _getFolderLink(fileEntry, serviceContext);
-
-		folderLink = addNoSuchEntryRedirect(
-			folderLink, DLFolder.class.getName(), fileEntry.getFolderId(),
-			serviceContext);
-
-		sb.append(wrapLink(folderLink, "go-to-folder", serviceContext));
+		sb.append(
+			wrapLink(
+				_getFolderLink(fileEntry, serviceContext), "go-to-folder",
+				serviceContext));
 
 		return sb.toString();
 	}

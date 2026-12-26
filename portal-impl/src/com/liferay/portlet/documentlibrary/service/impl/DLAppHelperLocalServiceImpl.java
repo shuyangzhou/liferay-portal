@@ -772,12 +772,11 @@ public class DLAppHelperLocalServiceImpl
 			boolean visible = false;
 
 			if (newStatus != WorkflowConstants.STATUS_IN_TRASH) {
-				List<DLFileVersion> approvedFileVersions =
-					_dlFileVersionPersistence.findByF_S(
-						fileEntry.getFileEntryId(),
-						WorkflowConstants.STATUS_APPROVED);
+				int count = _dlFileVersionPersistence.countByF_S(
+					fileEntry.getFileEntryId(),
+					WorkflowConstants.STATUS_APPROVED);
 
-				if (!approvedFileVersions.isEmpty()) {
+				if (count > 0) {
 					visible = true;
 				}
 			}

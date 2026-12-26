@@ -40,8 +40,8 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.trash.model.TrashEntry;
-import com.liferay.trash.model.TrashVersion;
 import com.liferay.trash.model.impl.TrashEntryImpl;
+import com.liferay.trash.service.TrashVersionLocalService;
 import com.liferay.trash.service.base.TrashEntryLocalServiceBaseImpl;
 import com.liferay.trash.service.persistence.TrashVersionPersistence;
 
@@ -135,17 +135,9 @@ public class TrashEntryLocalServiceImpl extends TrashEntryLocalServiceBaseImpl {
 
 		if (statusOVPs != null) {
 			for (ObjectValuePair<Long, Integer> statusOVP : statusOVPs) {
-				long versionId = counterLocalService.increment();
-
-				TrashVersion trashVersion = _trashVersionPersistence.create(
-					versionId);
-
-				trashVersion.setEntryId(entryId);
-				trashVersion.setClassNameId(classNameId);
-				trashVersion.setClassPK(statusOVP.getKey());
-				trashVersion.setStatus(statusOVP.getValue());
-
-				_trashVersionPersistence.update(trashVersion);
+				_trashVersionLocalService.addTrashVersion(
+					entryId, className, statusOVP.getKey(),
+					statusOVP.getValue(), null);
 			}
 		}
 
@@ -524,6 +516,9 @@ public class TrashEntryLocalServiceImpl extends TrashEntryLocalServiceBaseImpl {
 
 	@Reference
 	private SystemEventLocalService _systemEventLocalService;
+
+	@Reference
+	private TrashVersionLocalService _trashVersionLocalService;
 
 	@Reference
 	private TrashVersionPersistence _trashVersionPersistence;

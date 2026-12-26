@@ -23,9 +23,7 @@ import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -152,9 +150,6 @@ public class TemplateNode extends LinkedHashMap<String, Object> {
 			templateNode.appendChild(entry.getValue());
 		}
 
-		templateNode.appendOptions(getOptions());
-		templateNode.appendOptionsMap(getOptionsMap());
-
 		for (TemplateNode siblingTemplateNode : _siblingTemplateNodes) {
 			templateNode.appendSibling(siblingTemplateNode);
 		}
@@ -177,10 +172,7 @@ public class TemplateNode extends LinkedHashMap<String, Object> {
 	}
 
 	public Map<String, String> getAttributes() {
-		if (super.containsKey(_RANDOM_ID + "Attributes") ||
-			MapUtil.isNotEmpty(
-				(Map<String, String>)get(_RANDOM_ID + "Attributes"))) {
-
+		if (super.containsKey(_RANDOM_ID + "Attributes")) {
 			return (Map<String, String>)get(_RANDOM_ID + "Attributes");
 		}
 
@@ -253,9 +245,7 @@ public class TemplateNode extends LinkedHashMap<String, Object> {
 	}
 
 	public List<String> getOptions() {
-		if (super.containsKey(_RANDOM_ID + "Options") ||
-			ListUtil.isNotEmpty((List<String>)get(_RANDOM_ID + "Options"))) {
-
+		if (super.containsKey(_RANDOM_ID + "Options")) {
 			return (List<String>)get(_RANDOM_ID + "Options");
 		}
 
@@ -263,10 +253,7 @@ public class TemplateNode extends LinkedHashMap<String, Object> {
 	}
 
 	public Map<String, String> getOptionsMap() {
-		if (super.containsKey(_RANDOM_ID + "OptionsMap") ||
-			MapUtil.isNotEmpty(
-				(Map<String, String>)get(_RANDOM_ID + "OptionsMap"))) {
-
+		if (super.containsKey(_RANDOM_ID + "OptionsMap")) {
 			return (Map<String, String>)get(_RANDOM_ID + "OptionsMap");
 		}
 
@@ -278,9 +265,7 @@ public class TemplateNode extends LinkedHashMap<String, Object> {
 	}
 
 	public String getType() {
-		if (super.containsKey(_RANDOM_ID + "Type") ||
-			Validator.isNotNull((String)get(_RANDOM_ID + "Type"))) {
-
+		if (super.containsKey(_RANDOM_ID + "Type")) {
 			return (String)get(_RANDOM_ID + "Type");
 		}
 
@@ -389,9 +374,7 @@ public class TemplateNode extends LinkedHashMap<String, Object> {
 	}
 
 	private String _getData() {
-		if (super.containsKey(_RANDOM_ID + "Data") ||
-			Validator.isNotNull((String)get(_RANDOM_ID + "Data"))) {
-
+		if (super.containsKey(_RANDOM_ID + "Data")) {
 			return (String)get(_RANDOM_ID + "Data");
 		}
 

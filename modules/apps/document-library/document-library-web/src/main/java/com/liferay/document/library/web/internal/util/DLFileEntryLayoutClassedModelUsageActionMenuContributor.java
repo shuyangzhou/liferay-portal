@@ -6,8 +6,6 @@
 package com.liferay.document.library.web.internal.util;
 
 import com.liferay.asset.kernel.model.AssetRendererFactory;
-import com.liferay.document.library.kernel.model.DLFileEntry;
-import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
@@ -48,9 +46,6 @@ public class DLFileEntryLayoutClassedModelUsageActionMenuContributor
 		HttpServletRequest httpServletRequest,
 		LayoutClassedModelUsage layoutClassedModelUsage) {
 
-		DLFileEntry dlFileEntry = _dLFileEntryLocalService.fetchDLFileEntry(
-			layoutClassedModelUsage.getClassPK());
-
 		return DropdownItemListBuilder.add(
 			dropdownItem -> {
 				ThemeDisplay themeDisplay =
@@ -58,11 +53,7 @@ public class DLFileEntryLayoutClassedModelUsageActionMenuContributor
 						WebKeys.THEME_DISPLAY);
 
 				dropdownItem.setHref(
-					_getURL(
-						dlFileEntry, layoutClassedModelUsage,
-						AssetRendererFactory.TYPE_LATEST_APPROVED,
-						InfoItemIdentifier.VERSION_LATEST_APPROVED,
-						httpServletRequest));
+					_getURL(httpServletRequest, layoutClassedModelUsage));
 				dropdownItem.setLabel(
 					_language.get(themeDisplay.getLocale(), "view-in-page"));
 			}
@@ -70,9 +61,8 @@ public class DLFileEntryLayoutClassedModelUsageActionMenuContributor
 	}
 
 	private String _getURL(
-			DLFileEntry dlFileEntry,
-			LayoutClassedModelUsage layoutClassedModelUsage, int previewType,
-			String previewVersion, HttpServletRequest httpServletRequest)
+			HttpServletRequest httpServletRequest,
+			LayoutClassedModelUsage layoutClassedModelUsage)
 		throws PortalException {
 
 		ThemeDisplay themeDisplay =
@@ -96,9 +86,11 @@ public class DLFileEntryLayoutClassedModelUsageActionMenuContributor
 				layoutURL, "previewClassPK",
 				String.valueOf(layoutClassedModelUsage.getClassPK()));
 			layoutURL = HttpComponentsUtil.setParameter(
-				layoutURL, "previewType", String.valueOf(previewType));
+				layoutURL, "previewType",
+				String.valueOf(AssetRendererFactory.TYPE_LATEST_APPROVED));
 			layoutURL = HttpComponentsUtil.setParameter(
-				layoutURL, "previewVersion", previewVersion);
+				layoutURL, "previewVersion",
+				InfoItemIdentifier.VERSION_LATEST_APPROVED);
 		}
 		else {
 			layoutURL = PortletURLBuilder.create(
@@ -112,22 +104,19 @@ public class DLFileEntryLayoutClassedModelUsageActionMenuContributor
 			).setParameter(
 				"previewClassPK", layoutClassedModelUsage.getClassPK()
 			).setParameter(
-				"previewType", previewType
+				"previewType", AssetRendererFactory.TYPE_LATEST_APPROVED
 			).setParameter(
-				"previewVersion", previewVersion
+				"previewVersion", InfoItemIdentifier.VERSION_LATEST_APPROVED
 			).buildString();
 		}
 
 		String portletURLString = HttpComponentsUtil.addParameters(
 			layoutURL, "p_l_back_url", themeDisplay.getURLCurrent(),
-			"fileEntryId", dlFileEntry.getFileEntryId());
+			"fileEntryId", layoutClassedModelUsage.getClassPK());
 
 		return portletURLString + "#portlet_" +
 			layoutClassedModelUsage.getContainerKey();
 	}
-
-	@Reference
-	private DLFileEntryLocalService _dLFileEntryLocalService;
 
 	@Reference
 	private Language _language;

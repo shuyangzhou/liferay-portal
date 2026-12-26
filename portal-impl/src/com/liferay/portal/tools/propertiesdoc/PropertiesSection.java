@@ -16,10 +16,6 @@ import java.util.List;
  */
 public class PropertiesSection {
 
-	public PropertiesSection(String text) {
-		_text = text;
-	}
-
 	public List<String> getComments() {
 		return _comments;
 	}
@@ -34,10 +30,6 @@ public class PropertiesSection {
 
 	public List<PropertyComment> getPropertyComments() {
 		return _propertyComments;
-	}
-
-	public String getText() {
-		return _text;
 	}
 
 	public String getTitle() {
@@ -88,7 +80,6 @@ public class PropertiesSection {
 	private String _defaultProperties;
 	private String _exampleProperties;
 	private List<PropertyComment> _propertyComments = Collections.emptyList();
-	private final String _text;
 	private String _title;
 
 }

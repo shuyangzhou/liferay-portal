@@ -45,6 +45,23 @@ import java.util.Locale;
  */
 public class ExperimentUtil {
 
+	public static String getSegmentsExperienceKey(
+		SegmentsExperience segmentsExperience) {
+
+		UnicodeProperties typeSettingsUnicodeProperties =
+			segmentsExperience.getTypeSettingsUnicodeProperties();
+
+		String segmentsExperimentSegmentsExperienceKey =
+			typeSettingsUnicodeProperties.get(
+				"segmentsExperimentSegmentsExperienceKey");
+
+		if (Validator.isNotNull(segmentsExperimentSegmentsExperienceKey)) {
+			return segmentsExperimentSegmentsExperienceKey;
+		}
+
+		return segmentsExperience.getSegmentsExperienceKey();
+	}
+
 	public static Experiment toExperiment(
 			CompanyLocalService companyLocalService, String dataSourceId,
 			GroupLocalService groupLocalService, Layout layout, Locale locale,
@@ -128,7 +145,7 @@ public class ExperimentUtil {
 			 (segmentsExperiment.getWinnerSegmentsExperienceId() > 0))) {
 
 			experiment.setPublishedDXPVariantId(
-				_getSegmentsExperienceKey(
+				getSegmentsExperienceKey(
 					segmentsExperienceLocalService.getSegmentsExperience(
 						segmentsExperiment.getWinnerSegmentsExperienceId())));
 		}
@@ -138,7 +155,7 @@ public class ExperimentUtil {
 				segmentsExperiment.getSegmentsExperienceId());
 
 		experiment.setDXPExperienceId(
-			_getSegmentsExperienceKey(segmentsExperience));
+			getSegmentsExperienceKey(segmentsExperience));
 		experiment.setDXPExperienceName(segmentsExperience.getName(locale));
 
 		SegmentsEntry segmentsEntry = null;
@@ -223,23 +240,6 @@ public class ExperimentUtil {
 		return sb.toString();
 	}
 
-	private static String _getSegmentsExperienceKey(
-		SegmentsExperience segmentsExperience) {
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			segmentsExperience.getTypeSettingsUnicodeProperties();
-
-		String segmentsExperimentSegmentsExperienceKey =
-			typeSettingsUnicodeProperties.get(
-				"segmentsExperimentSegmentsExperienceKey");
-
-		if (Validator.isNotNull(segmentsExperimentSegmentsExperienceKey)) {
-			return segmentsExperimentSegmentsExperienceKey;
-		}
-
-		return segmentsExperience.getSegmentsExperienceKey();
-	}
-
 	private static Goal _toExperimentGoal(SegmentsExperiment segmentsExperiment)
 		throws SegmentsExperimentGoalException {
 
@@ -253,8 +253,7 @@ public class ExperimentUtil {
 			for (GoalMetric goalMetric : GoalMetric.values()) {
 				if (goalName.equals(goalMetric.name())) {
 					return new Goal(
-						GoalMetric.valueOf(goalName),
-						segmentsExperiment.getGoalTarget());
+						goalMetric, segmentsExperiment.getGoalTarget());
 				}
 			}
 		}

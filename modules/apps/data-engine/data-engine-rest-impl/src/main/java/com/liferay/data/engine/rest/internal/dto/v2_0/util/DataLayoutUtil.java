@@ -28,7 +28,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormRule;
 import com.liferay.dynamic.data.mapping.model.DDMStructureLayout;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.spi.converter.SPIDDMFormRuleConverter;
-import com.liferay.dynamic.data.mapping.spi.converter.model.SPIDDMFormRule;
 import com.liferay.dynamic.data.mapping.util.SettingsDDMFormFieldsUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.json.JSONException;
@@ -427,41 +426,37 @@ public class DataLayoutUtil {
 		List<DDMFormRule> ddmFormRules,
 		SPIDDMFormRuleConverter spiDDMFormRuleConverter) {
 
-		DataRule[] dataRules = new DataRule[0];
+		Gson gson = new Gson();
 
-		for (SPIDDMFormRule spiDDMFormRule :
-				spiDDMFormRuleConverter.convert(ddmFormRules)) {
+		return TransformUtil.transformToArray(
+			spiDDMFormRuleConverter.convert(ddmFormRules),
+			spiDDMFormRule -> {
+				DataRule dataRule = new DataRule();
 
-			DataRule dataRule = new DataRule();
+				dataRule.setActions(
+					() -> TransformUtil.transformToArray(
+						spiDDMFormRule.getSPIDDMFormRuleActions(),
+						spiDDMFormRuleAction -> gson.fromJson(
+							JSONFactoryUtil.looseSerializeDeep(
+								spiDDMFormRuleAction),
+							Map.class),
+						Map.class));
+				dataRule.setConditions(
+					() -> TransformUtil.transformToArray(
+						spiDDMFormRule.getSPIDDMFormRuleConditions(),
+						spiDDMFormRuleCondition -> gson.fromJson(
+							JSONFactoryUtil.looseSerializeDeep(
+								spiDDMFormRuleCondition),
+							Map.class),
+						Map.class));
+				dataRule.setLogicalOperator(spiDDMFormRule::getLogicalOperator);
+				dataRule.setName(
+					() -> LocalizedValueUtil.toLocalizedValuesMap(
+						spiDDMFormRule.getName()));
 
-			Gson gson = new Gson();
-
-			dataRule.setActions(
-				() -> TransformUtil.transformToArray(
-					spiDDMFormRule.getSPIDDMFormRuleActions(),
-					spiDDMFormRuleAction -> gson.fromJson(
-						JSONFactoryUtil.looseSerializeDeep(
-							spiDDMFormRuleAction),
-						Map.class),
-					Map.class));
-			dataRule.setConditions(
-				() -> TransformUtil.transformToArray(
-					spiDDMFormRule.getSPIDDMFormRuleConditions(),
-					spiDDMFormRuleCondition -> gson.fromJson(
-						JSONFactoryUtil.looseSerializeDeep(
-							spiDDMFormRuleCondition),
-						Map.class),
-					Map.class));
-
-			dataRule.setLogicalOperator(spiDDMFormRule::getLogicalOperator);
-			dataRule.setName(
-				() -> LocalizedValueUtil.toLocalizedValuesMap(
-					spiDDMFormRule.getName()));
-
-			dataRules = ArrayUtil.append(dataRules, dataRule);
-		}
-
-		return dataRules;
+				return dataRule;
+			},
+			DataRule.class);
 	}
 
 }

@@ -241,7 +241,7 @@ const Question = ({
 		const threadAnswers = answers.items || [];
 
 		const hasUserAnswered = threadAnswers.some(
-			(answer) => answer.creator.id === Number(context.userId)
+			(answer) => answer.creator?.id === Number(context.userId)
 		);
 		if (!context.trustedUser && hasUserAnswered) {
 			setIsModerate(true);

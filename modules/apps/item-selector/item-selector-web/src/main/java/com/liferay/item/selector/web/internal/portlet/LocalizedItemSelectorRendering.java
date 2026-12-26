@@ -44,11 +44,54 @@ public class LocalizedItemSelectorRendering {
 		for (ItemSelectorViewRenderer itemSelectorViewRenderer :
 				itemSelectorRendering.getItemSelectorViewRenderers()) {
 
-			add(itemSelectorViewRenderer);
+			_add(itemSelectorViewRenderer);
 		}
 	}
 
-	public void add(ItemSelectorViewRenderer itemSelectorViewRenderer) {
+	public NavigationItem getActiveNavigationItem() {
+		return _activeNavigationItem;
+	}
+
+	public List<NavigationItem> getNavigationItems() {
+		return _navigationItems;
+	}
+
+	public ItemSelectorViewRenderer getSelectedItemSelectorViewRenderer() {
+		return _itemSelectorViewRenderers.get(_selectedNavigationItemLabel);
+	}
+
+	public VerticalNavItemList getVerticalNavItemList() {
+		VerticalNavItemList verticalNavItemList = new VerticalNavItemList();
+
+		for (NavigationItem navigationItem : getNavigationItems()) {
+			verticalNavItemList.add(
+				verticalNavItem -> {
+					verticalNavItem.setActive(
+						GetterUtil.getBoolean(navigationItem.get("active")));
+					verticalNavItem.setHref(
+						GetterUtil.getString(navigationItem.get("href")));
+
+					Map<String, String> data =
+						(Map<String, String>)navigationItem.get("data");
+
+					verticalNavItem.setId(data.get("id"));
+
+					String name = GetterUtil.getString(
+						navigationItem.get("label"));
+
+					verticalNavItem.setLabel(name);
+				});
+		}
+
+		return verticalNavItemList;
+	}
+
+	public void store(PortletRequest portletRequest) {
+		portletRequest.setAttribute(
+			LocalizedItemSelectorRendering.class.getName(), this);
+	}
+
+	private void _add(ItemSelectorViewRenderer itemSelectorViewRenderer) {
 		ItemSelectorView<?> itemSelectorView =
 			itemSelectorViewRenderer.getItemSelectorView();
 
@@ -68,11 +111,7 @@ public class LocalizedItemSelectorRendering {
 					Map<String, String> data =
 						(Map<String, String>)navigationItem.get("data");
 
-					if ((data != null) && data.containsKey("id")) {
-						return curSelectedTab.equals(data.get("id"));
-					}
-
-					return curSelectedTab.equals(title);
+					return curSelectedTab.equals(data.get("id"));
 				});
 		}
 
@@ -95,54 +134,6 @@ public class LocalizedItemSelectorRendering {
 					itemSelectorViewRenderer.getPortletURL());
 				navigationItem.setLabel(title);
 			});
-	}
-
-	public NavigationItem getActiveNavigationItem() {
-		return _activeNavigationItem;
-	}
-
-	public List<NavigationItem> getNavigationItems() {
-		return _navigationItems;
-	}
-
-	public ItemSelectorViewRenderer getSelectedItemSelectorViewRenderer() {
-		return _itemSelectorViewRenderers.get(_selectedNavigationItemLabel);
-	}
-
-	public VerticalNavItemList getVerticalNavItemList() {
-		VerticalNavItemList verticalNavItemList = new VerticalNavItemList();
-
-		for (NavigationItem navigationItem : getNavigationItems()) {
-			verticalNavItemList.add(
-				verticalNavItem -> {
-					String name = GetterUtil.getString(
-						navigationItem.get("label"));
-
-					verticalNavItem.setActive(
-						GetterUtil.getBoolean(navigationItem.get("active")));
-					verticalNavItem.setHref(
-						GetterUtil.getString(navigationItem.get("href")));
-
-					Map<String, String> data =
-						(Map<String, String>)navigationItem.get("data");
-
-					if ((data != null) && data.containsKey("id")) {
-						verticalNavItem.setId(data.get("id"));
-					}
-					else {
-						verticalNavItem.setId(name);
-					}
-
-					verticalNavItem.setLabel(name);
-				});
-		}
-
-		return verticalNavItemList;
-	}
-
-	public void store(PortletRequest portletRequest) {
-		portletRequest.setAttribute(
-			LocalizedItemSelectorRendering.class.getName(), this);
 	}
 
 	private NavigationItem _activeNavigationItem;

@@ -27,33 +27,12 @@ public class PortletURLListenerFactory {
 			PortletURLListener portletURLListener)
 		throws PortletException {
 
-		return _portletURLListenerFactory._create(portletURLListener);
-	}
-
-	public static void destroy(PortletURLListener portletURLListener) {
-		_portletURLListenerFactory._destroy(portletURLListener);
-	}
-
-	private PortletURLListenerFactory() {
-	}
-
-	private PortletURLGenerationListener _create(
-			PortletURLListener portletURLListener)
-		throws PortletException {
-
 		PortletApp portletApp = portletURLListener.getPortletApp();
 
 		Map<String, PortletURLGenerationListener>
-			portletURLGenerationListeners = _pool.get(
-				portletApp.getServletContextName());
-
-		if (portletURLGenerationListeners == null) {
-			portletURLGenerationListeners = new ConcurrentHashMap<>();
-
-			_pool.put(
+			portletURLGenerationListeners = _pool.computeIfAbsent(
 				portletApp.getServletContextName(),
-				portletURLGenerationListeners);
-		}
+				key -> new ConcurrentHashMap<>());
 
 		PortletURLGenerationListener portletURLGenerationListener =
 			portletURLGenerationListeners.get(
@@ -90,7 +69,7 @@ public class PortletURLListenerFactory {
 		return portletURLGenerationListener;
 	}
 
-	private void _destroy(PortletURLListener portletURLListener) {
+	public static void destroy(PortletURLListener portletURLListener) {
 		PortletApp portletApp = portletURLListener.getPortletApp();
 
 		Map<String, PortletURLGenerationListener>
@@ -101,19 +80,11 @@ public class PortletURLListenerFactory {
 			return;
 		}
 
-		PortletURLGenerationListener portletURLGenerationListener =
-			portletURLGenerationListeners.get(
-				portletURLListener.getListenerClass());
-
-		if (portletURLGenerationListener == null) {
-			return;
-		}
-
 		portletURLGenerationListeners.remove(
 			portletURLListener.getListenerClass());
 	}
 
-	private PortletURLGenerationListener _init(
+	private static PortletURLGenerationListener _init(
 			ClassLoader classLoader, PortletURLListener portletURLListener,
 			PortletURLGenerationListener portletURLGenerationListener)
 		throws PortletException {
@@ -132,17 +103,17 @@ public class PortletURLListenerFactory {
 		return portletURLGenerationListener;
 	}
 
-	private PortletURLGenerationListener _init(
+	private static PortletURLGenerationListener _init(
 			PortletURLListener portletURLListener)
 		throws PortletException {
 
 		return _init(null, portletURLListener, null);
 	}
 
-	private static final PortletURLListenerFactory _portletURLListenerFactory =
-		new PortletURLListenerFactory();
+	private PortletURLListenerFactory() {
+	}
 
-	private final Map<String, Map<String, PortletURLGenerationListener>> _pool =
-		new ConcurrentHashMap<>();
+	private static final Map<String, Map<String, PortletURLGenerationListener>>
+		_pool = new ConcurrentHashMap<>();
 
 }

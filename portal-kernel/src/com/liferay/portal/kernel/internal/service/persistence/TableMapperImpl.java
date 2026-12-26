@@ -326,8 +326,8 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 		OrderByComparator<L> orderByComparator) {
 
 		return getBaseModels(
-			rightToLeftPortalCache, getLeftPrimaryKeysSqlQuery, rightPrimaryKey,
-			leftBasePersistence, start, end, orderByComparator);
+			getLeftPrimaryKeys(rightPrimaryKey), leftBasePersistence, start,
+			end, orderByComparator);
 	}
 
 	@Override
@@ -355,8 +355,8 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 		OrderByComparator<R> orderByComparator) {
 
 		return getBaseModels(
-			leftToRightPortalCache, getRightPrimaryKeysSqlQuery, leftPrimaryKey,
-			rightBasePersistence, start, end, orderByComparator);
+			getRightPrimaryKeys(leftPrimaryKey), rightBasePersistence, start,
+			end, orderByComparator);
 	}
 
 	@Override
@@ -465,13 +465,8 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 	}
 
 	protected static <T extends BaseModel<T>> List<T> getBaseModels(
-		PortalCache<Long, long[]> portalCache,
-		MappingSqlQuery<Long> mappingSqlQuery, long masterPrimaryKey,
-		BasePersistence<T> slaveBasePersistence, int start, int end,
-		OrderByComparator<T> orderByComparator) {
-
-		long[] slavePrimaryKeys = getPrimaryKeys(
-			portalCache, mappingSqlQuery, masterPrimaryKey, true);
+		long[] slavePrimaryKeys, BasePersistence<T> slaveBasePersistence,
+		int start, int end, OrderByComparator<T> orderByComparator) {
 
 		if (slavePrimaryKeys.length == 0) {
 			return Collections.emptyList();
@@ -635,17 +630,7 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 				throw new SystemException(exception);
 			}
 
-			if (counts.isEmpty()) {
-				return false;
-			}
-
-			int count = counts.get(0);
-
-			if (count == 0) {
-				return false;
-			}
-
-			return true;
+			return !counts.isEmpty();
 		}
 
 		long[] rightPrimaryKeys = getPrimaryKeys(

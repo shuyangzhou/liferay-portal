@@ -52,21 +52,20 @@ import java.util.List;
 public class ActionUtil {
 
 	public static List<FileEntry> getFileEntries(
-		HttpServletRequest httpServletRequest) {
+		PortletRequest portletRequest) {
 
 		return TransformUtil.transformToList(
-			ParamUtil.getLongValues(httpServletRequest, "rowIdsFileEntry"),
+			ParamUtil.getLongValues(
+				PortalUtil.getHttpServletRequest(portletRequest),
+				"rowIdsFileEntry"),
 			DLAppServiceUtil::fetchFileEntry);
 	}
 
-	public static List<FileEntry> getFileEntries(
-		PortletRequest portletRequest) {
-
-		return getFileEntries(PortalUtil.getHttpServletRequest(portletRequest));
-	}
-
-	public static FileEntry getFileEntry(HttpServletRequest httpServletRequest)
+	public static FileEntry getFileEntry(PortletRequest portletRequest)
 		throws PortalException {
+
+		HttpServletRequest httpServletRequest =
+			PortalUtil.getHttpServletRequest(portletRequest);
 
 		long fileEntryId = ParamUtil.getLong(httpServletRequest, "fileEntryId");
 
@@ -86,18 +85,11 @@ public class ActionUtil {
 		return fileEntry;
 	}
 
-	public static FileEntry getFileEntry(PortletRequest portletRequest)
-		throws PortalException {
-
-		return getFileEntry(PortalUtil.getHttpServletRequest(portletRequest));
-	}
-
-	public static FileShortcut getFileShortcut(
-			HttpServletRequest httpServletRequest)
+	public static FileShortcut getFileShortcut(PortletRequest portletRequest)
 		throws PortalException {
 
 		long fileShortcutId = ParamUtil.getLong(
-			httpServletRequest, "fileShortcutId");
+			PortalUtil.getHttpServletRequest(portletRequest), "fileShortcutId");
 
 		if (fileShortcutId <= 0) {
 			return null;
@@ -106,18 +98,13 @@ public class ActionUtil {
 		return DLAppServiceUtil.getFileShortcut(fileShortcutId);
 	}
 
-	public static FileShortcut getFileShortcut(PortletRequest portletRequest)
-		throws PortalException {
-
-		return getFileShortcut(
-			PortalUtil.getHttpServletRequest(portletRequest));
-	}
-
 	public static List<FileShortcut> getFileShortcuts(
-		HttpServletRequest httpServletRequest) {
+		PortletRequest portletRequest) {
 
 		return TransformUtil.transformToList(
-			ParamUtil.getLongValues(httpServletRequest, "rowIdsDLFileShortcut"),
+			ParamUtil.getLongValues(
+				PortalUtil.getHttpServletRequest(portletRequest),
+				"rowIdsDLFileShortcut"),
 			fileShortcutId -> {
 				try {
 					return DLAppServiceUtil.getFileShortcut(fileShortcutId);
@@ -134,15 +121,8 @@ public class ActionUtil {
 			});
 	}
 
-	public static List<FileShortcut> getFileShortcuts(
-		PortletRequest portletRequest) {
-
-		return getFileShortcuts(
-			PortalUtil.getHttpServletRequest(portletRequest));
-	}
-
 	public static FileVersion getFileVersion(
-			HttpServletRequest httpServletRequest, FileEntry fileEntry)
+			PortletRequest portletRequest, FileEntry fileEntry)
 		throws PortalException {
 
 		if (fileEntry == null) {
@@ -151,7 +131,8 @@ public class ActionUtil {
 
 		FileVersion fileVersion = null;
 
-		String version = ParamUtil.getString(httpServletRequest, "version");
+		String version = ParamUtil.getString(
+			PortalUtil.getHttpServletRequest(portletRequest), "version");
 
 		if (Validator.isNotNull(version)) {
 			fileVersion = fileEntry.getFileVersion(version);
@@ -169,14 +150,6 @@ public class ActionUtil {
 		}
 
 		return fileVersion;
-	}
-
-	public static FileVersion getFileVersion(
-			PortletRequest portletRequest, FileEntry fileEntry)
-		throws PortalException {
-
-		return getFileVersion(
-			PortalUtil.getHttpServletRequest(portletRequest), fileEntry);
 	}
 
 	public static Folder getFolder(HttpServletRequest httpServletRequest)
@@ -241,11 +214,11 @@ public class ActionUtil {
 		return getFolder(PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
-	public static List<Folder> getFolders(
-		HttpServletRequest httpServletRequest) {
-
+	public static List<Folder> getFolders(PortletRequest portletRequest) {
 		return TransformUtil.transformToList(
-			ParamUtil.getLongValues(httpServletRequest, "rowIdsFolder"),
+			ParamUtil.getLongValues(
+				PortalUtil.getHttpServletRequest(portletRequest),
+				"rowIdsFolder"),
 			folderId -> {
 				try {
 					return DLAppServiceUtil.getFolder(folderId);
@@ -260,13 +233,11 @@ public class ActionUtil {
 			});
 	}
 
-	public static List<Folder> getFolders(PortletRequest portletRequest) {
-		return getFolders(PortalUtil.getHttpServletRequest(portletRequest));
-	}
-
-	public static Repository getRepository(
-			HttpServletRequest httpServletRequest)
+	public static Repository getRepository(PortletRequest portletRequest)
 		throws PortalException {
+
+		HttpServletRequest httpServletRequest =
+			PortalUtil.getHttpServletRequest(portletRequest);
 
 		long repositoryId = ParamUtil.getLong(
 			httpServletRequest, "repositoryId");
@@ -284,12 +255,6 @@ public class ActionUtil {
 			ActionKeys.VIEW);
 
 		return null;
-	}
-
-	public static Repository getRepository(PortletRequest portletRequest)
-		throws PortalException {
-
-		return getRepository(PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
 	public static long getRootFolderId(HttpServletRequest httpServletRequest)

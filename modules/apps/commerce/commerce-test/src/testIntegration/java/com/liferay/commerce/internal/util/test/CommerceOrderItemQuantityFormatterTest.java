@@ -46,6 +46,15 @@ public class CommerceOrderItemQuantityFormatterTest {
 		_assertEquals("1234567,890", expectedParsedQuantity, LocaleUtil.ITALY);
 		_assertEquals("1234567.890", expectedParsedQuantity, LocaleUtil.ITALY);
 
+		_assertEquals("0,125", "0.125", LocaleUtil.ITALY);
+		_assertEquals("0,125", "0.125", LocaleUtil.US);
+		_assertEquals("0.125", "0.125", LocaleUtil.ITALY);
+		_assertEquals("0.125", "0.125", LocaleUtil.US);
+		_assertEquals("1,000", "1000", LocaleUtil.US);
+		_assertEquals("1.5", "1.5", LocaleUtil.fromLanguageId("ar_SA"));
+		_assertEquals(
+			"\u0661\u066b\u0665", "1.5", LocaleUtil.fromLanguageId("ar_SA"));
+
 		Assert.assertNotEquals(
 			expectedParsedQuantity,
 			String.valueOf(

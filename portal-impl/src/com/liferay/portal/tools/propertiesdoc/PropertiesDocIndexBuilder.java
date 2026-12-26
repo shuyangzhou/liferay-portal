@@ -15,7 +15,6 @@ import com.liferay.portal.tools.ArgumentsUtil;
 
 import java.io.File;
 import java.io.FileWriter;
-import java.io.IOException;
 import java.io.Writer;
 
 import java.util.ArrayList;
@@ -81,29 +80,17 @@ public class PropertiesDocIndexBuilder {
 			"releaseInfoVersion", ReleaseInfo.getVersion()
 		).build();
 
-		try {
-			String indexHTMLFileName = propertiesDirName + "/index.html";
+		File indexHTMLFile = new File(propertiesDirName + "/index.html");
 
-			File indexHTMLFile = new File(indexHTMLFileName);
+		System.out.println("Writing " + indexHTMLFile);
 
-			System.out.println("Writing " + indexHTMLFile);
-
-			Writer writer = new FileWriter(indexHTMLFile);
-
-			try {
-				FreeMarkerUtil.process(
-					"com/liferay/portal/tools/propertiesdoc/dependencies" +
-						"/index.ftl",
-					context, writer);
-			}
-			catch (Exception exception) {
-				_log.error(exception);
-			}
-
-			writer.flush();
+		try (Writer writer = new FileWriter(indexHTMLFile)) {
+			FreeMarkerUtil.process(
+				"com/liferay/portal/tools/propertiesdoc/dependencies/index.ftl",
+				context, writer);
 		}
-		catch (IOException ioException) {
-			_log.error(ioException);
+		catch (Exception exception) {
+			_log.error(exception);
 		}
 	}
 

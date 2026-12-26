@@ -980,17 +980,7 @@ public class Validator {
 	 *         <code>false</code> otherwise
 	 */
 	public static boolean isNumber(String number) {
-		if (isNull(number)) {
-			return false;
-		}
-
-		for (char c : number.toCharArray()) {
-			if (!isDigit(c)) {
-				return false;
-			}
-		}
-
-		return true;
+		return isDigit(number);
 	}
 
 	/**

@@ -74,7 +74,7 @@ public class GetHistoricalViewsMVCResourceCommandTest {
 						TestPropsValues.getCompanyId())) {
 
 			ReflectionTestUtil.setFieldValue(
-				_mvcResourceCommand, "_http",
+				_mvcResourceCommand, "http",
 				new MockHttp(
 					Collections.singletonMap(
 						"/api/1.0/pages/view-counts",
@@ -138,7 +138,7 @@ public class GetHistoricalViewsMVCResourceCommandTest {
 		}
 		finally {
 			ReflectionTestUtil.setFieldValue(
-				_mvcResourceCommand, "_http", _http);
+				_mvcResourceCommand, "http", _http);
 		}
 	}
 

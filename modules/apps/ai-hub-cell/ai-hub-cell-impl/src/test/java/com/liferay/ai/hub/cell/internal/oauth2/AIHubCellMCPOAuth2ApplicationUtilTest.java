@@ -44,6 +44,14 @@ public class AIHubCellMCPOAuth2ApplicationUtilTest {
 		OAuth2Application oAuth2Application = Mockito.mock(
 			OAuth2Application.class);
 
+		String serviceURL = "https://" + RandomTestUtil.randomString();
+
+		Mockito.when(
+			oAuth2Application.getRedirectURIsList()
+		).thenReturn(
+			Arrays.asList(serviceURL + "/o/ai-hub-mcp/oauth2")
+		);
+
 		Mockito.when(
 			oAuth2ApplicationLocalService.
 				fetchOAuth2ApplicationByExternalReferenceCode("AI-HUB-MCP", 1)
@@ -56,8 +64,7 @@ public class AIHubCellMCPOAuth2ApplicationUtilTest {
 				LoggerTestUtil.ERROR)) {
 
 			AIHubCellMCPOAuth2ApplicationUtil.addOrUpdateMCPOAuth2Application(
-				1, oAuth2ApplicationLocalService,
-				"https://" + RandomTestUtil.randomString(),
+				1, oAuth2ApplicationLocalService, serviceURL,
 				_getUserLocalService());
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();

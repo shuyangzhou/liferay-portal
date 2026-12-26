@@ -104,7 +104,7 @@ public class KBFolderUpgradeProcess extends UpgradeProcess {
 				title);
 		}
 
-		return title.substring(0, 75);
+		return title.substring(0, Math.min(title.length(), 75));
 	}
 
 	private void _updateKBFolder(

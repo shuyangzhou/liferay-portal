@@ -56,9 +56,7 @@ public class ArrayUtil {
 	}
 
 	public static boolean[] append(boolean[] array, boolean value) {
-		boolean[] newArray = new boolean[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		boolean[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -86,9 +84,7 @@ public class ArrayUtil {
 	}
 
 	public static byte[] append(byte[] array, byte value) {
-		byte[] newArray = new byte[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		byte[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -116,9 +112,7 @@ public class ArrayUtil {
 	}
 
 	public static char[] append(char[] array, char value) {
-		char[] newArray = new char[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		char[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -146,9 +140,7 @@ public class ArrayUtil {
 	}
 
 	public static double[] append(double[] array, double value) {
-		double[] newArray = new double[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		double[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -176,9 +168,7 @@ public class ArrayUtil {
 	}
 
 	public static float[] append(float[] array, float value) {
-		float[] newArray = new float[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		float[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -206,9 +196,7 @@ public class ArrayUtil {
 	}
 
 	public static int[] append(int[] array, int value) {
-		int[] newArray = new int[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		int[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -236,9 +224,7 @@ public class ArrayUtil {
 	}
 
 	public static long[] append(long[] array, long value) {
-		long[] newArray = new long[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		long[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -266,9 +252,7 @@ public class ArrayUtil {
 	}
 
 	public static short[] append(short[] array, short value) {
-		short[] newArray = new short[array.length + 1];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		short[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[newArray.length - 1] = value;
 
@@ -299,12 +283,7 @@ public class ArrayUtil {
 	}
 
 	public static <T> T[] append(T[] array, T value) {
-		Class<?> arrayClass = array.getClass();
-
-		T[] newArray = (T[])Array.newInstance(
-			arrayClass.getComponentType(), array.length + 1);
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
+		T[] newArray = Arrays.copyOf(array, array.length + 1);
 
 		newArray[array.length] = value;
 
@@ -312,12 +291,7 @@ public class ArrayUtil {
 	}
 
 	public static <T> T[] append(T[] array1, T[] array2) {
-		Class<?> array1Class = array1.getClass();
-
-		T[] newArray = (T[])Array.newInstance(
-			array1Class.getComponentType(), array1.length + array2.length);
-
-		System.arraycopy(array1, 0, newArray, 0, array1.length);
+		T[] newArray = Arrays.copyOf(array1, array1.length + array2.length);
 
 		System.arraycopy(array2, 0, newArray, array1.length, array2.length);
 
@@ -325,12 +299,7 @@ public class ArrayUtil {
 	}
 
 	public static <T> T[][] append(T[][] array1, T[] value) {
-		Class<?> array1Class = array1.getClass();
-
-		T[][] newArray = (T[][])Array.newInstance(
-			array1Class.getComponentType(), array1.length + 1);
-
-		System.arraycopy(array1, 0, newArray, 0, array1.length);
+		T[][] newArray = Arrays.copyOf(array1, array1.length + 1);
 
 		newArray[array1.length] = value;
 
@@ -338,23 +307,15 @@ public class ArrayUtil {
 	}
 
 	public static <T> T[][] append(T[][] array1, T[][] array2) {
-		Class<?> array1Class = array1.getClass();
+		T[][] newArray = Arrays.copyOf(array1, array1.length + array2.length);
 
-		T[][] newArray = (T[][])Array.newInstance(
-			array1Class.getComponentType(), array1.length + array2.length);
-
-		System.arraycopy(array1, 0, newArray, 0, array1.length);
 		System.arraycopy(array2, 0, newArray, array1.length, array2.length);
 
 		return newArray;
 	}
 
 	public static boolean[] clone(boolean[] array) {
-		boolean[] newArray = new boolean[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static boolean[] clone(boolean[] array, int from, int to) {
@@ -368,11 +329,7 @@ public class ArrayUtil {
 	}
 
 	public static byte[] clone(byte[] array) {
-		byte[] newArray = new byte[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static byte[] clone(byte[] array, int from, int to) {
@@ -386,11 +343,7 @@ public class ArrayUtil {
 	}
 
 	public static char[] clone(char[] array) {
-		char[] newArray = new char[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static char[] clone(char[] array, int from, int to) {
@@ -404,11 +357,7 @@ public class ArrayUtil {
 	}
 
 	public static double[] clone(double[] array) {
-		double[] newArray = new double[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static double[] clone(double[] array, int from, int to) {
@@ -422,11 +371,7 @@ public class ArrayUtil {
 	}
 
 	public static float[] clone(float[] array) {
-		float[] newArray = new float[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static float[] clone(float[] array, int from, int to) {
@@ -440,11 +385,7 @@ public class ArrayUtil {
 	}
 
 	public static int[] clone(int[] array) {
-		int[] newArray = new int[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static int[] clone(int[] array, int from, int to) {
@@ -458,11 +399,7 @@ public class ArrayUtil {
 	}
 
 	public static long[] clone(long[] array) {
-		long[] newArray = new long[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static long[] clone(long[] array, int from, int to) {
@@ -476,11 +413,7 @@ public class ArrayUtil {
 	}
 
 	public static short[] clone(short[] array) {
-		short[] newArray = new short[array.length];
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static short[] clone(short[] array, int from, int to) {
@@ -494,14 +427,7 @@ public class ArrayUtil {
 	}
 
 	public static <T> T[] clone(T[] array) {
-		Class<?> arrayClass = array.getClass();
-
-		T[] newArray = (T[])Array.newInstance(
-			arrayClass.getComponentType(), array.length);
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static <T> T[] clone(T[] array, int from, int to) {
@@ -518,14 +444,7 @@ public class ArrayUtil {
 	}
 
 	public static <T> T[][] clone(T[][] array) {
-		Class<?> arrayClass = array.getClass();
-
-		T[][] newArray = (T[][])Array.newInstance(
-			arrayClass.getComponentType(), array.length);
-
-		System.arraycopy(array, 0, newArray, 0, array.length);
-
-		return newArray;
+		return array.clone();
 	}
 
 	public static <T> T[][] clone(T[][] array, int from, int to) {

@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.util.RepositoryUtil;
 
@@ -42,10 +41,6 @@ public class FileEntryDisplayContextHelper {
 		return dlFileEntry.getDLFileEntryType();
 	}
 
-	public FileEntry getFileEntry() {
-		return _fileEntry;
-	}
-
 	public boolean hasDeletePermission() throws PortalException {
 		if (_hasDeletePermission == null) {
 			_hasDeletePermission = DLFileEntryPermission.contains(
@@ -62,16 +57,6 @@ public class FileEntryDisplayContextHelper {
 		}
 
 		return _hasDownloadPermission;
-	}
-
-	public boolean hasExportImportPermission() throws PortalException {
-		if (_hasExportImportPermission == null) {
-			_hasExportImportPermission = GroupPermissionUtil.contains(
-				_permissionChecker, _fileEntry.getGroupId(),
-				ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
-		}
-
-		return _hasExportImportPermission;
 	}
 
 	public boolean hasLock() {
@@ -146,14 +131,6 @@ public class FileEntryDisplayContextHelper {
 		}
 
 		return _checkedOut;
-	}
-
-	public boolean isCheckedOutByMe() {
-		if (isCheckedOut() && isLockedByMe()) {
-			return true;
-		}
-
-		return false;
 	}
 
 	public boolean isCheckedOutByOther() {
@@ -290,7 +267,6 @@ public class FileEntryDisplayContextHelper {
 		_dlFileEntry = true;
 		_hasDeletePermission = false;
 		_hasDownloadPermission = false;
-		_hasExportImportPermission = false;
 		_hasLock = false;
 		_hasOverrideCheckoutPermission = false;
 		_hasPermissionsPermission = true;
@@ -303,7 +279,6 @@ public class FileEntryDisplayContextHelper {
 	private final FileEntry _fileEntry;
 	private Boolean _hasDeletePermission;
 	private Boolean _hasDownloadPermission;
-	private Boolean _hasExportImportPermission;
 	private Boolean _hasLock;
 	private Boolean _hasOverrideCheckoutPermission;
 	private Boolean _hasPermissionsPermission;

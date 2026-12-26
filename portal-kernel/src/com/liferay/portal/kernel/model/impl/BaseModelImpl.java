@@ -46,7 +46,7 @@ public abstract class BaseModelImpl<T> implements BaseModel<T> {
 
 	@Override
 	public boolean isEscapedModel() {
-		return _ESCAPED_MODEL;
+		return false;
 	}
 
 	@Override
@@ -121,8 +121,6 @@ public abstract class BaseModelImpl<T> implements BaseModel<T> {
 
 		return locale;
 	}
-
-	private static final boolean _ESCAPED_MODEL = false;
 
 	private boolean _cachedModel;
 	private boolean _new;

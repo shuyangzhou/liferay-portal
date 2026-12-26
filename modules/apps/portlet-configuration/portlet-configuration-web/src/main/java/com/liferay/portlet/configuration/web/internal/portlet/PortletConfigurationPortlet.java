@@ -5,7 +5,6 @@
 
 package com.liferay.portlet.configuration.web.internal.portlet;
 
-import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.lang.CentralizedThreadLocal;
@@ -69,7 +68,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -77,7 +75,6 @@ import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portlet.configuration.kernel.util.PortletConfigurationUtil;
 import com.liferay.portlet.configuration.web.internal.constants.PortletConfigurationPortletKeys;
-import com.liferay.portlet.configuration.web.internal.constants.PortletConfigurationWebKeys;
 import com.liferay.portlet.configuration.web.internal.portlet.action.ActionUtil;
 import com.liferay.portlet.portletconfiguration.util.PublicRenderParameterConfiguration;
 import com.liferay.roles.admin.constants.RolesAdminWebKeys;
@@ -323,7 +320,7 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 		actionRequest = ActionUtil.getWrappedActionRequest(
 			actionRequest, portletPreferences);
 
-		updateAnyWebsite(actionRequest, portletPreferences);
+		_updateAnyWebsite(actionRequest, portletPreferences);
 		_updateFacebook(actionRequest, portletPreferences);
 		_updateFriends(actionRequest, portletPreferences);
 		_updateGoogleGadget(actionRequest, portletPreferences);
@@ -357,8 +354,7 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 		Portlet portlet = ActionUtil.getPortlet(actionRequest);
 
 		PortletPreferences portletPreferences =
-			ActionUtil.getLayoutPortletSetup(
-				actionRequest, ActionUtil.getPortlet(actionRequest));
+			ActionUtil.getLayoutPortletSetup(actionRequest, portlet);
 
 		actionRequest = ActionUtil.getWrappedActionRequest(
 			actionRequest, portletPreferences);
@@ -491,17 +487,6 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 		}
 
 		super.serveResource(resourceRequest, resourceResponse);
-	}
-
-	public void updateAnyWebsite(
-			ActionRequest actionRequest, PortletPreferences portletPreferences)
-		throws Exception {
-
-		boolean widgetShowAddAppLink = ParamUtil.getBoolean(
-			actionRequest, "widgetShowAddAppLink");
-
-		portletPreferences.setValue(
-			"lfrWidgetShowAddAppLink", String.valueOf(widgetShowAddAppLink));
 	}
 
 	public void updateArchivedSetup(
@@ -741,14 +726,6 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 
 				renderRequest = ActionUtil.getWrappedRenderRequest(
 					renderRequest, portletPreferences);
-
-				if (mvcPath.endsWith("edit_configuration_templates.jsp")) {
-					String moduleName = _npmResolver.resolveModuleName(
-						"portlet-configuration-web");
-
-					renderRequest.setAttribute(
-						PortletConfigurationWebKeys.MODULE_NAME, moduleName);
-				}
 			}
 
 			renderResponse.setTitle(
@@ -895,28 +872,28 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 		return configurationAction;
 	}
 
-	private Tuple _getNewScope(ActionRequest actionRequest) throws Exception {
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		Layout layout = themeDisplay.getLayout();
+	private String _getNewScopeName(ActionRequest actionRequest)
+		throws Exception {
 
 		String[] scopes = StringUtil.split(
 			ParamUtil.getString(actionRequest, "scope"));
 
 		String scopeType = scopes[0];
 
-		long scopeGroupId = 0;
+		if (Validator.isNull(scopeType)) {
+			return null;
+		}
+
 		String scopeName = null;
 
-		if (Validator.isNull(scopeType)) {
-			scopeGroupId = layout.getGroupId();
-		}
-		else if (scopeType.equals("company")) {
-			scopeGroupId = themeDisplay.getCompanyGroupId();
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		if (scopeType.equals("company")) {
 			scopeName = themeDisplay.translate("global");
 		}
 		else if (scopeType.equals("layout")) {
+			Layout layout = themeDisplay.getLayout();
 			String scopeLayoutUuid = scopes[1];
 
 			Layout scopeLayout = _layoutLocalService.getLayoutByUuidAndGroupId(
@@ -937,7 +914,6 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 					false, true, null);
 			}
 
-			scopeGroupId = scopeLayout.getGroupId();
 			scopeName = scopeLayout.getName(themeDisplay.getLocale());
 		}
 		else {
@@ -945,7 +921,7 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 				"Scope type " + scopeType + " is invalid");
 		}
 
-		return new Tuple(scopeGroupId, scopeName);
+		return scopeName;
 	}
 
 	private String _getOldScopeName(ActionRequest actionRequest)
@@ -1079,6 +1055,17 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 			renderRequest, portlet);
 	}
 
+	private void _updateAnyWebsite(
+			ActionRequest actionRequest, PortletPreferences portletPreferences)
+		throws Exception {
+
+		boolean widgetShowAddAppLink = ParamUtil.getBoolean(
+			actionRequest, "widgetShowAddAppLink");
+
+		portletPreferences.setValue(
+			"lfrWidgetShowAddAppLink", String.valueOf(widgetShowAddAppLink));
+	}
+
 	private void _updateFacebook(
 			ActionRequest actionRequest, PortletPreferences portletPreferences)
 		throws Exception {
@@ -1190,12 +1177,8 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 		String portletTitle = _getPortletTitle(
 			actionRequest, portlet, portletPreferences);
 
-		Tuple newScopeTuple = _getNewScope(actionRequest);
-
-		String newScopeName = (String)newScopeTuple.getObject(1);
-
 		String newPortletTitle = _portal.getNewPortletTitle(
-			portletTitle, oldScopeName, newScopeName);
+			portletTitle, oldScopeName, _getNewScopeName(actionRequest));
 
 		if (!newPortletTitle.equals(portletTitle)) {
 			portletPreferences.setValue(
@@ -1228,9 +1211,6 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
-
-	@Reference
-	private NPMResolver _npmResolver;
 
 	@Reference
 	private PermissionService _permissionService;

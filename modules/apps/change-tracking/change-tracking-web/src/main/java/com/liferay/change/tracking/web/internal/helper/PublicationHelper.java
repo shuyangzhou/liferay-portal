@@ -6,12 +6,12 @@
 package com.liferay.change.tracking.web.internal.helper;
 
 import com.liferay.change.tracking.configuration.CTCollectionEmailConfiguration;
-import com.liferay.change.tracking.constants.CTActionKeys;
 import com.liferay.change.tracking.constants.CTPortletKeys;
 import com.liferay.change.tracking.constants.PublicationRoleConstants;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.on.demand.user.ticket.generator.CTOnDemandUserTicketGenerator;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
+import com.liferay.change.tracking.web.internal.util.PublicationsRegularRolesUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -24,12 +24,12 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserGroupRole;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.notifications.NotificationEvent;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationManagerUtil;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
@@ -48,6 +48,8 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletRequest;
 
+import java.util.List;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -61,14 +63,6 @@ public class PublicationHelper {
 			CTCollection ctCollection, long[] publicationsUserRoleUserIds,
 			int[] roleValues, long[] userIds)
 		throws PortalException {
-
-		if (publicationsUserRoleUserIds.length > 0) {
-			Role publicationsUserRole = _roleLocalService.getRole(
-				ctCollection.getCompanyId(), RoleConstants.PUBLICATIONS_USER);
-
-			_userLocalService.addRoleUsers(
-				publicationsUserRole.getRoleId(), publicationsUserRoleUserIds);
-		}
 
 		Group group = getOrAddGroup(ctCollection);
 
@@ -93,37 +87,12 @@ public class PublicationHelper {
 				new String[] {"/change_tracking/view_changes"}
 			).build());
 
-		User ctCollectionUser = _userLocalService.getUser(
-			ctCollection.getUserId());
+		User senderUser = _userLocalService.getUser(ctCollection.getUserId());
 
-		for (int i = 0; i < userIds.length; i++) {
-			User user = _userLocalService.fetchUser(userIds[i]);
-
-			if ((user == null) || (roleValues[i] < 0)) {
-				continue;
-			}
-
-			Role role = getPublicationRole(
-				ctCollection.getCompanyId(), roleValues[i]);
-
-			if (_userGroupRoleLocalService.hasUserGroupRole(
-					user.getUserId(), group.getGroupId(), role.getRoleId())) {
-
-				continue;
-			}
-
-			_userGroupRoleLocalService.addUserGroupRole(
-				user.getUserId(), group.getGroupId(), role.getRoleId());
-
-			sendNotificationEvent(
-				ctCollection.getCtCollectionId(), ctCollectionUser,
-				user.getUserId(), roleValues[i]);
-
-			sendEmail(
-				ctCollection.getCompanyId(), ctCollection.getCtCollectionId(),
-				ctCollectionUser, portalURL, user.getUserId(), reviewChangesURL,
-				ServiceContextThreadLocal.getServiceContext());
-		}
+		updateCollaborators(
+			ctCollection.getCompanyId(), ctCollection.getCtCollectionId(),
+			group, portalURL, publicationsUserRoleUserIds, reviewChangesURL,
+			roleValues, senderUser, userIds);
 	}
 
 	public Group getOrAddGroup(CTCollection ctCollection)
@@ -151,32 +120,6 @@ public class PublicationHelper {
 			true, null);
 	}
 
-	public Role getPublicationRole(long companyId, int roleValue)
-		throws PortalException {
-
-		String name = PublicationRoleConstants.getRoleName(roleValue);
-
-		Role role = _roleLocalService.fetchRole(companyId, name);
-
-		if (role != null) {
-			return role;
-		}
-
-		role = _roleLocalService.addRole(
-			null, _userLocalService.getGuestUserId(companyId), null, 0, name,
-			null, null, RoleConstants.TYPE_PUBLICATIONS, null, null);
-
-		for (String actionId : _getModelResourceActions(roleValue)) {
-			_resourcePermissionLocalService.addResourcePermission(
-				companyId, CTCollection.class.getName(),
-				ResourceConstants.SCOPE_GROUP_TEMPLATE,
-				String.valueOf(GroupConstants.DEFAULT_PARENT_GROUP_ID),
-				role.getRoleId(), actionId);
-		}
-
-		return role;
-	}
-
 	public String getShareURL(
 			long ctCollectionId, PortletRequest portletRequest)
 		throws PortalException {
@@ -197,9 +140,104 @@ public class PublicationHelper {
 		return sb.toString();
 	}
 
-	public void sendEmail(
-			long companyId, long ctCollectionId, User ctCollectionUser,
-			String portalURL, long receiverUserId, String reviewChangesURL,
+	public void updateCollaborators(
+			long companyId, long ctCollectionId, Group group, String portalURL,
+			long[] publicationsUserRoleUserIds, String reviewChangesURL,
+			int[] roleValues, User senderUser, long[] userIds)
+		throws PortalException {
+
+		if (publicationsUserRoleUserIds.length > 0) {
+			Role publicationsUserRole = _roleLocalService.getRole(
+				companyId, RoleConstants.PUBLICATIONS_USER);
+
+			_userLocalService.addRoleUsers(
+				publicationsUserRole.getRoleId(), publicationsUserRoleUserIds);
+		}
+
+		for (int i = 0; i < userIds.length; i++) {
+			User user = _userLocalService.fetchUser(userIds[i]);
+
+			if (user == null) {
+				continue;
+			}
+
+			List<UserGroupRole> userGroupRoles =
+				_userGroupRoleLocalService.getUserGroupRoles(
+					user.getUserId(), group.getGroupId());
+
+			if (roleValues[i] < 0) {
+				for (UserGroupRole userGroupRole : userGroupRoles) {
+					_userGroupRoleLocalService.deleteUserGroupRole(
+						userGroupRole);
+				}
+
+				continue;
+			}
+
+			boolean addUserGroupRole = true;
+			Role role = _getOrAddPublicationRole(companyId, roleValues[i]);
+
+			for (UserGroupRole userGroupRole : userGroupRoles) {
+				if (userGroupRole.getRoleId() == role.getRoleId()) {
+					addUserGroupRole = false;
+				}
+				else {
+					_userGroupRoleLocalService.deleteUserGroupRole(
+						userGroupRole);
+				}
+			}
+
+			if (addUserGroupRole) {
+				_userGroupRoleLocalService.addUserGroupRole(
+					user.getUserId(), group.getGroupId(), role.getRoleId());
+			}
+
+			if (!userGroupRoles.isEmpty()) {
+				continue;
+			}
+
+			_sendNotificationEvent(
+				ctCollectionId, user.getUserId(), roleValues[i], senderUser);
+
+			_sendEmail(
+				companyId, ctCollectionId, portalURL, user.getUserId(),
+				reviewChangesURL, senderUser,
+				ServiceContextThreadLocal.getServiceContext());
+		}
+	}
+
+	private Role _getOrAddPublicationRole(long companyId, int roleValue)
+		throws PortalException {
+
+		String name = PublicationRoleConstants.getRoleName(roleValue);
+
+		Role role = _roleLocalService.fetchRole(companyId, name);
+
+		if (role != null) {
+			return role;
+		}
+
+		role = _roleLocalService.addRole(
+			null, _userLocalService.getGuestUserId(companyId), null, 0, name,
+			null, null, RoleConstants.TYPE_PUBLICATIONS, null, null);
+
+		for (String actionId :
+				PublicationsRegularRolesUtil.getModelResourceActions(
+					roleValue)) {
+
+			_resourcePermissionLocalService.addResourcePermission(
+				companyId, CTCollection.class.getName(),
+				ResourceConstants.SCOPE_GROUP_TEMPLATE,
+				String.valueOf(GroupConstants.DEFAULT_PARENT_GROUP_ID),
+				role.getRoleId(), actionId);
+		}
+
+		return role;
+	}
+
+	private void _sendEmail(
+			long companyId, long ctCollectionId, String portalURL,
+			long receiverUserId, String reviewChangesURL, User senderUser,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -218,13 +256,13 @@ public class PublicationHelper {
 		String fromName = ctCollectionEmailConfiguration.emailFromName();
 
 		if (Validator.isNull(fromName)) {
-			fromName = ctCollectionUser.getFullName();
+			fromName = senderUser.getFullName();
 		}
 
 		String fromAddress = ctCollectionEmailConfiguration.emailFromAddress();
 
 		if (Validator.isNull(fromAddress)) {
-			fromAddress = ctCollectionUser.getEmailAddress();
+			fromAddress = senderUser.getEmailAddress();
 		}
 
 		User receiverUser = _userLocalService.getUser(receiverUserId);
@@ -262,9 +300,9 @@ public class PublicationHelper {
 		subscriptionSender.flushNotificationsAsync();
 	}
 
-	public void sendNotificationEvent(
-			long ctCollectionId, User ctCollectionUser, long receiverUserId,
-			int roleValue)
+	private void _sendNotificationEvent(
+			long ctCollectionId, long receiverUserId, int roleValue,
+			User senderUser)
 		throws PortalException {
 
 		if (!UserNotificationManagerUtil.isDeliver(
@@ -285,9 +323,9 @@ public class PublicationHelper {
 			).put(
 				"roleValue", roleValue
 			).put(
-				"userId", ctCollectionUser.getUserId()
+				"userId", senderUser.getUserId()
 			).put(
-				"userName", ctCollectionUser.getFullName()
+				"userName", senderUser.getFullName()
 			));
 
 		notificationEvent.setDeliveryType(
@@ -295,25 +333,6 @@ public class PublicationHelper {
 
 		_userNotificationEventLocalService.addUserNotificationEvent(
 			receiverUserId, notificationEvent);
-	}
-
-	private String[] _getModelResourceActions(int role) {
-		if (role == PublicationRoleConstants.ROLE_ADMIN) {
-			return new String[] {
-				ActionKeys.DELETE, ActionKeys.PERMISSIONS, ActionKeys.UPDATE,
-				ActionKeys.VIEW, CTActionKeys.INVITE_USERS, CTActionKeys.PUBLISH
-			};
-		}
-		else if (role == PublicationRoleConstants.ROLE_EDITOR) {
-			return new String[] {ActionKeys.UPDATE, ActionKeys.VIEW};
-		}
-		else if (role == PublicationRoleConstants.ROLE_PUBLISHER) {
-			return new String[] {
-				ActionKeys.UPDATE, ActionKeys.VIEW, CTActionKeys.PUBLISH
-			};
-		}
-
-		return new String[] {ActionKeys.VIEW};
 	}
 
 	@Reference

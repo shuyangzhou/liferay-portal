@@ -6,15 +6,15 @@
 			<#list entries as curCommerceAddress>
 				<div class="col-md-4 text-left">
 					<#assign
-						editURL = commerceAddressDisplayContext.getEditCommerceAddressURL(curCommerceAddress.getCommerceAddressId())
+						country = curCommerceAddress.fetchCountry()!""
 
 						deleteURL = commerceAddressDisplayContext.getDeleteCommerceAddressURL(curCommerceAddress.getCommerceAddressId())
 
 						editButtonValue = languageUtil.get(request, "edit")
 
-						removeButtonValue = languageUtil.get(request, "remove")
+						editURL = commerceAddressDisplayContext.getEditCommerceAddressURL(curCommerceAddress.getCommerceAddressId())
 
-						commerceCountry = curCommerceAddress.getCommerceCountry()
+						removeButtonValue = languageUtil.get(request, "remove")
 					/>
 
 					<h2><strong>${htmlUtil.escape(curCommerceAddress.getName())}</strong></h2>
@@ -23,8 +23,8 @@
 
 					<h3>${htmlUtil.escape(curCommerceAddress.getZip())}, ${htmlUtil.escape(curCommerceAddress.getCity())}</h3>
 
-					<#if country??>
-						<h3>${htmlUtil.escape(country.getName(themeDisplay.getLanguageId()))}</h3>
+					<#if country?has_content>
+						<h3>${htmlUtil.escape(country.getTitle(themeDisplay.getLanguageId()))}</h3>
 					</#if>
 
 					<div class="pt-4 row">
@@ -57,14 +57,20 @@
 		</#if>
 	</div>
 
-	<div class="p-0 pb-1 pt-5 row">
-		<#assign addButtonValue = languageUtil.get(request, "add-address") />
+	<#if commerceAddressDisplayContext.getAccountEntry()??>
+		<div class="p-0 pb-1 pt-5 row">
+			<#assign addButtonValue = languageUtil.get(request, "add-address") />
 
-		<@liferay_aui.button
-			cssClass="btn-lg btn-primary"
-			href="${commerceAddressDisplayContext.getAddCommerceAddressURL()}"
-			name="addAddressButton"
-			value="${addButtonValue}"
-		/>
-	</div>
+			<@liferay_aui.button
+				cssClass="btn-lg btn-primary"
+				href="${commerceAddressDisplayContext.getAddCommerceAddressURL()}"
+				name="addAddressButton"
+				value="${addButtonValue}"
+			/>
+		</div>
+	<#else>
+		<div class="alert alert-info">
+			${languageUtil.get(request, "no-account-is-selected-for-this-site")}
+		</div>
+	</#if>
 </div>

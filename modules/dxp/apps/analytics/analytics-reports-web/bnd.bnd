@@ -2,3 +2,4 @@ Bundle-Name: Liferay Analytics Reports Web
 Bundle-SymbolicName: com.liferay.analytics.reports.web
 Bundle-Version: 2.0.131
 Web-ContextPath: /analytics-reports-web
+-dsannotations-options: inherit

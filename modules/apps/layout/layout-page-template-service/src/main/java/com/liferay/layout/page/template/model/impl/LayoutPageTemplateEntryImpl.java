@@ -39,10 +39,6 @@ public class LayoutPageTemplateEntryImpl
 			FileEntry fileEntry = PortletFileRepositoryUtil.getPortletFileEntry(
 				getPreviewFileEntryId());
 
-			if (fileEntry == null) {
-				return StringPool.BLANK;
-			}
-
 			return DLURLHelperUtil.getImagePreviewURL(fileEntry, themeDisplay);
 		}
 		catch (Exception exception) {

@@ -52,11 +52,6 @@ public class ViewTaskInfoSummaryJSPSectionFragmentRenderer
 	}
 
 	@Override
-	protected String getJSPPath() {
-		return "/view_task_info_summary.jsp";
-	}
-
-	@Override
 	protected String getLabelKey() {
 		return "task-info-summary";
 	}

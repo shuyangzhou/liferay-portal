@@ -25,7 +25,6 @@ import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.document.library.web.internal.constants.DLWebKeys;
 import com.liferay.document.library.web.internal.display.context.helper.DLPortletInstanceSettingsHelper;
 import com.liferay.document.library.web.internal.display.context.helper.DLRequestHelper;
-import com.liferay.document.library.web.internal.helper.DLTrashHelper;
 import com.liferay.document.library.web.internal.settings.DLPortletInstanceSettings;
 import com.liferay.frontend.taglib.clay.servlet.taglib.display.context.SearchContainerManagementToolbarDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
@@ -67,7 +66,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -75,7 +73,6 @@ import com.liferay.staging.StagingGroupHelper;
 import com.liferay.staging.StagingGroupHelperUtil;
 
 import jakarta.portlet.PortletException;
-import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -97,8 +94,8 @@ public class DLAdminManagementToolbarDisplayContext
 		AssetVocabularyService assetVocabularyService,
 		DLAdminDisplayContext dlAdminDisplayContext,
 		DLFileEntryTypeService dlFileEntryTypeService,
-		DLTrashHelper dlTrashHelper, HttpServletRequest httpServletRequest,
-		ItemSelector itemSelector, LiferayPortletRequest liferayPortletRequest,
+		HttpServletRequest httpServletRequest, ItemSelector itemSelector,
+		LiferayPortletRequest liferayPortletRequest,
 		LiferayPortletResponse liferayPortletResponse,
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider) {
 
@@ -109,17 +106,10 @@ public class DLAdminManagementToolbarDisplayContext
 		_assetVocabularyService = assetVocabularyService;
 		_dlAdminDisplayContext = dlAdminDisplayContext;
 		_dlFileEntryTypeService = dlFileEntryTypeService;
-		_dlTrashHelper = dlTrashHelper;
-		_httpServletRequest = httpServletRequest;
 		_itemSelector = itemSelector;
-		_liferayPortletRequest = liferayPortletRequest;
-		_liferayPortletResponse = liferayPortletResponse;
 		_siteConnectedGroupGroupProvider = siteConnectedGroupGroupProvider;
 
-		_currentURLObj = PortletURLUtil.getCurrent(
-			liferayPortletRequest, liferayPortletResponse);
-
-		_dlRequestHelper = new DLRequestHelper(_httpServletRequest);
+		_dlRequestHelper = new DLRequestHelper(httpServletRequest);
 
 		_dlPortletInstanceSettingsHelper = new DLPortletInstanceSettingsHelper(
 			_dlRequestHelper);
@@ -148,7 +138,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.setIcon("signature");
 				dropdownItem.setLabel(
 					LanguageUtil.get(
-						_httpServletRequest, "collect-digital-signature"));
+						httpServletRequest, "collect-digital-signature"));
 				dropdownItem.setQuickAction(true);
 			}
 		).add(
@@ -157,7 +147,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.putData("action", "download");
 				dropdownItem.setIcon("download");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "download"));
+					LanguageUtil.get(httpServletRequest, "download"));
 				dropdownItem.setQuickAction(true);
 			}
 		).add(
@@ -166,7 +156,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.putData("action", "move");
 				dropdownItem.setIcon("move-folder");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "move"));
+					LanguageUtil.get(httpServletRequest, "move"));
 				dropdownItem.setQuickAction(true);
 			}
 		).add(
@@ -175,7 +165,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.putData("action", "copy");
 				dropdownItem.setIcon("copy");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "copy-to"));
+					LanguageUtil.get(httpServletRequest, "copy-to"));
 				dropdownItem.setQuickAction(false);
 			}
 		).add(
@@ -190,7 +180,7 @@ public class DLAdminManagementToolbarDisplayContext
 
 				dropdownItem.setIcon("tag");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "edit-tags"));
+					LanguageUtil.get(httpServletRequest, "edit-tags"));
 				dropdownItem.setQuickAction(true);
 			}
 		).add(
@@ -207,7 +197,7 @@ public class DLAdminManagementToolbarDisplayContext
 
 				dropdownItem.setIcon("categories");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "edit-categories"));
+					LanguageUtil.get(httpServletRequest, "edit-categories"));
 				dropdownItem.setQuickAction(true);
 			}
 		).add(
@@ -216,7 +206,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.putData("action", "deleteEntries");
 				dropdownItem.setIcon("trash");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "delete"));
+					LanguageUtil.get(httpServletRequest, "delete"));
 				dropdownItem.setQuickAction(true);
 			}
 		).add(
@@ -225,7 +215,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.putData("action", "checkin");
 				dropdownItem.setIcon("unlock");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "checkin"));
+					LanguageUtil.get(httpServletRequest, "checkin"));
 				dropdownItem.setQuickAction(false);
 			}
 		).add(
@@ -234,8 +224,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.putData("action", "checkout");
 				dropdownItem.setIcon("lock");
 				dropdownItem.setLabel(
-					LanguageUtil.get(
-						_httpServletRequest, "checkout[document]"));
+					LanguageUtil.get(httpServletRequest, "checkout[document]"));
 				dropdownItem.setQuickAction(false);
 			}
 		).add(
@@ -244,7 +233,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.putData("action", "permissions");
 				dropdownItem.setIcon("password-policies");
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "permissions"));
+					LanguageUtil.get(httpServletRequest, "permissions"));
 				dropdownItem.setMultipleTypesBulkActionDisabled(true);
 				dropdownItem.setQuickAction(false);
 			}
@@ -254,7 +243,7 @@ public class DLAdminManagementToolbarDisplayContext
 	@Override
 	public String getClearResultsURL() {
 		return PortletURLBuilder.createRenderURL(
-			_liferayPortletResponse
+			liferayPortletResponse
 		).setMVCRenderCommandName(
 			"/document_library/view"
 		).setParameter(
@@ -264,7 +253,7 @@ public class DLAdminManagementToolbarDisplayContext
 
 	@Override
 	public String getComponentId() {
-		return _liferayPortletResponse.getNamespace() +
+		return liferayPortletResponse.getNamespace() +
 			"entriesManagementToolbar";
 	}
 
@@ -279,11 +268,11 @@ public class DLAdminManagementToolbarDisplayContext
 		}
 
 		PortletToolbarContributor dlPortletToolbarContributor =
-			(PortletToolbarContributor)_httpServletRequest.getAttribute(
+			(PortletToolbarContributor)httpServletRequest.getAttribute(
 				DLWebKeys.DOCUMENT_LIBRARY_PORTLET_TOOLBAR_CONTRIBUTOR);
 
 		List<Menu> menus = dlPortletToolbarContributor.getPortletTitleMenus(
-			_liferayPortletRequest, _liferayPortletResponse);
+			liferayPortletRequest, liferayPortletResponse);
 
 		if (menus.isEmpty()) {
 			return null;
@@ -342,7 +331,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					_getFilterNavigationDropdownItems());
 				dropdownGroupItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "filter-by"));
+					LanguageUtil.get(httpServletRequest, "filter-by"));
 			}
 		).build();
 	}
@@ -413,7 +402,7 @@ public class DLAdminManagementToolbarDisplayContext
 	public List<ViewTypeItem> getViewTypeItems() {
 		PortletURL renderURL = _getCurrentRenderURL();
 
-		int curEntry = ParamUtil.getInteger(_httpServletRequest, "curEntry");
+		int curEntry = ParamUtil.getInteger(httpServletRequest, "curEntry");
 
 		if (curEntry > 0) {
 			renderURL.setParameter("curEntry", String.valueOf(curEntry));
@@ -497,7 +486,7 @@ public class DLAdminManagementToolbarDisplayContext
 
 					if (assetCategory != null) {
 						title = assetCategory.getTitle(
-							_httpServletRequest.getLocale());
+							httpServletRequest.getLocale());
 					}
 
 					labelItem.setLabel(_getLabel("category", title));
@@ -568,7 +557,7 @@ public class DLAdminManagementToolbarDisplayContext
 				WebKeys.THEME_DISPLAY);
 
 		RequestBackedPortletURLFactory requestBackedPortletURLFactory =
-			RequestBackedPortletURLFactoryUtil.create(_liferayPortletRequest);
+			RequestBackedPortletURLFactoryUtil.create(liferayPortletRequest);
 
 		InfoItemItemSelectorCriterion itemSelectorCriterion =
 			new InfoItemItemSelectorCriterion();
@@ -582,8 +571,7 @@ public class DLAdminManagementToolbarDisplayContext
 			_itemSelector.getItemSelectorURL(
 				requestBackedPortletURLFactory, themeDisplay.getScopeGroup(),
 				themeDisplay.getScopeGroupId(),
-				_liferayPortletResponse.getNamespace() +
-					"selectedAssetCategory",
+				liferayPortletResponse.getNamespace() + "selectedAssetCategory",
 				itemSelectorCriterion)
 		).setParameter(
 			"selectedCategoryIds",
@@ -609,8 +597,8 @@ public class DLAdminManagementToolbarDisplayContext
 		return String.valueOf(
 			_itemSelector.getItemSelectorURL(
 				RequestBackedPortletURLFactoryUtil.create(
-					_liferayPortletRequest),
-				_liferayPortletResponse.getNamespace() + "selectTag",
+					liferayPortletRequest),
+				liferayPortletResponse.getNamespace() + "selectTag",
 				assetTagsItemSelectorCriterion));
 	}
 
@@ -658,7 +646,7 @@ public class DLAdminManagementToolbarDisplayContext
 
 	private String _getExtensionsItemSelectorURL() {
 		RequestBackedPortletURLFactory requestBackedPortletURLFactory =
-			RequestBackedPortletURLFactoryUtil.create(_liferayPortletRequest);
+			RequestBackedPortletURLFactoryUtil.create(liferayPortletRequest);
 
 		FileExtensionItemSelectorCriterion fileExtensionItemSelectorCriterion =
 			new FileExtensionItemSelectorCriterion();
@@ -668,18 +656,10 @@ public class DLAdminManagementToolbarDisplayContext
 		fileExtensionItemSelectorCriterion.setSelectedGroupIds(
 			new long[] {_themeDisplay.getScopeGroupId()});
 
-		PortletResponse portletResponse =
-			(PortletResponse)_httpServletRequest.getAttribute(
-				JavaConstants.JAKARTA_PORTLET_RESPONSE);
-
-		ItemSelector itemSelector =
-			(ItemSelector)_httpServletRequest.getAttribute(
-				ItemSelector.class.getName());
-
 		return PortletURLBuilder.create(
-			itemSelector.getItemSelectorURL(
+			_itemSelector.getItemSelectorURL(
 				requestBackedPortletURLFactory,
-				portletResponse.getNamespace() + "selectedFileExtension",
+				liferayPortletResponse.getNamespace() + "selectedFileExtension",
 				fileExtensionItemSelectorCriterion)
 		).setParameter(
 			"checkedFileExtensions", () -> _getExtensions()
@@ -709,7 +689,7 @@ public class DLAdminManagementToolbarDisplayContext
 					"removeLabelURL",
 					PortletURLBuilder.create(
 						PortletURLUtil.clone(
-							_currentURLObj, _liferayPortletResponse)
+							currentURLObj, liferayPortletResponse)
 					).setParameter(
 						"fileEntryTypeId", (String)null
 					).buildString());
@@ -717,7 +697,7 @@ public class DLAdminManagementToolbarDisplayContext
 				labelItem.setCloseable(true);
 
 				String fileEntryTypeName = LanguageUtil.get(
-					_httpServletRequest, "basic-document");
+					httpServletRequest, "basic-document");
 
 				if (fileEntryTypeId !=
 						DLFileEntryTypeConstants.
@@ -742,7 +722,7 @@ public class DLAdminManagementToolbarDisplayContext
 					"removeLabelURL",
 					PortletURLBuilder.create(
 						PortletURLUtil.clone(
-							_currentURLObj, _liferayPortletResponse)
+							currentURLObj, liferayPortletResponse)
 					).setNavigation(
 						(String)null
 					).buildString());
@@ -761,7 +741,7 @@ public class DLAdminManagementToolbarDisplayContext
 					"removeLabelURL",
 					PortletURLBuilder.create(
 						PortletURLUtil.clone(
-							_currentURLObj, _liferayPortletResponse)
+							currentURLObj, liferayPortletResponse)
 					).setNavigation(
 						(String)null
 					).buildString());
@@ -791,7 +771,7 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.setHref(
 					PortletURLBuilder.create(
 						PortletURLUtil.clone(
-							_currentURLObj, _liferayPortletResponse)
+							currentURLObj, liferayPortletResponse)
 					).setMVCRenderCommandName(
 						"/document_library/view"
 					).setNavigation(
@@ -808,7 +788,7 @@ public class DLAdminManagementToolbarDisplayContext
 						"fileEntryTypeId", (String)null
 					).buildPortletURL());
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "all"));
+					LanguageUtil.get(httpServletRequest, "all"));
 			}
 		).add(
 			dropdownItem -> {
@@ -817,14 +797,14 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.setHref(
 					PortletURLBuilder.create(
 						PortletURLUtil.clone(
-							_currentURLObj, _liferayPortletResponse)
+							currentURLObj, liferayPortletResponse)
 					).setMVCRenderCommandName(
 						"/document_library/view"
 					).setNavigation(
 						"recent"
 					).buildPortletURL());
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "recent[items]"));
+					LanguageUtil.get(httpServletRequest, "recent[items]"));
 			}
 		).add(
 			_themeDisplay::isSignedIn,
@@ -834,14 +814,14 @@ public class DLAdminManagementToolbarDisplayContext
 				dropdownItem.setHref(
 					PortletURLBuilder.create(
 						PortletURLUtil.clone(
-							_currentURLObj, _liferayPortletResponse)
+							currentURLObj, liferayPortletResponse)
 					).setMVCRenderCommandName(
 						"/document_library/view"
 					).setNavigation(
 						"mine"
 					).buildPortletURL());
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "mine"));
+					LanguageUtil.get(httpServletRequest, "mine"));
 			}
 		).add(
 			dropdownItem -> {
@@ -850,7 +830,7 @@ public class DLAdminManagementToolbarDisplayContext
 					"categoriesFilterURL", _getAssetCategorySelectorURL());
 				dropdownItem.setActive(!assetCategoryIdsIsEmpty);
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "categories"));
+					LanguageUtil.get(httpServletRequest, "categories"));
 			}
 		).add(
 			dropdownItem -> {
@@ -858,11 +838,11 @@ public class DLAdminManagementToolbarDisplayContext
 
 				dropdownItem.putData("action", "openDocumentTypesSelector");
 
-				String label = LanguageUtil.get(_httpServletRequest, "type");
+				String label = LanguageUtil.get(httpServletRequest, "type");
 
 				if (fileEntryTypeId != -1) {
 					String fileEntryTypeName = LanguageUtil.get(
-						_httpServletRequest, "basic-document");
+						httpServletRequest, "basic-document");
 
 					if (fileEntryTypeId !=
 							DLFileEntryTypeConstants.
@@ -873,7 +853,7 @@ public class DLAdminManagementToolbarDisplayContext
 								fileEntryTypeId);
 
 						fileEntryTypeName = fileEntryType.getName(
-							_httpServletRequest.getLocale());
+							httpServletRequest.getLocale());
 					}
 
 					label = String.format("%s: %s", label, fileEntryTypeName);
@@ -888,7 +868,7 @@ public class DLAdminManagementToolbarDisplayContext
 					"extensionsFilterURL", _getExtensionsItemSelectorURL());
 				dropdownItem.setActive(!extensionsIsEmpty);
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "extension[file]"));
+					LanguageUtil.get(httpServletRequest, "extension[file]"));
 			}
 		).add(
 			dropdownItem -> {
@@ -897,14 +877,14 @@ public class DLAdminManagementToolbarDisplayContext
 					"tagsFilterURL", _getAssetTagSelectorURL());
 				dropdownItem.setActive(!assetTagIdsIsEmpty);
 				dropdownItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "tags"));
+					LanguageUtil.get(httpServletRequest, "tags"));
 			}
 		).build();
 	}
 
 	private long _getFolderId() {
 		if (_isSearch()) {
-			return ParamUtil.getLong(_httpServletRequest, "folderId");
+			return ParamUtil.getLong(httpServletRequest, "folderId");
 		}
 
 		return _dlAdminDisplayContext.getFolderId();
@@ -934,7 +914,7 @@ public class DLAdminManagementToolbarDisplayContext
 
 	private String _getLabel(String key, String value) {
 		return String.format(
-			"%s: %s", LanguageUtil.get(_httpServletRequest, key),
+			"%s: %s", LanguageUtil.get(httpServletRequest, key),
 			HtmlUtil.escape(value));
 	}
 
@@ -987,7 +967,7 @@ public class DLAdminManagementToolbarDisplayContext
 								orderByCol);
 							dropdownItem.setLabel(
 								LanguageUtil.get(
-									_httpServletRequest,
+									httpServletRequest,
 									orderByColEntry.getValue()));
 						});
 				}
@@ -1002,7 +982,7 @@ public class DLAdminManagementToolbarDisplayContext
 		throws PortletException {
 
 		return PortletURLBuilder.create(
-			PortletURLUtil.clone(_currentURLObj, _liferayPortletResponse)
+			PortletURLUtil.clone(currentURLObj, liferayPortletResponse)
 		).setParameter(
 			key, valueUnsafeSupplier
 		).buildString();
@@ -1048,7 +1028,7 @@ public class DLAdminManagementToolbarDisplayContext
 	}
 
 	private boolean _isEnableOnBulk() {
-		long folderId = ParamUtil.getLong(_httpServletRequest, "folderId");
+		long folderId = ParamUtil.getLong(httpServletRequest, "folderId");
 
 		return !_hasWorkflowDefinitionLink(
 			folderId, DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_ALL);
@@ -1077,20 +1057,15 @@ public class DLAdminManagementToolbarDisplayContext
 		DLAdminManagementToolbarDisplayContext.class.getName());
 
 	private final AssetVocabularyService _assetVocabularyService;
-	private final PortletURL _currentURLObj;
 	private final DLAdminDisplayContext _dlAdminDisplayContext;
 	private final DLFileEntryTypeService _dlFileEntryTypeService;
 	private final DLPortletInstanceSettingsHelper
 		_dlPortletInstanceSettingsHelper;
 	private final DLRequestHelper _dlRequestHelper;
-	private final DLTrashHelper _dlTrashHelper;
 	private List<LabelItem> _filterLabelItems;
 	private long[] _groupIds;
 	private Boolean _hasValidAssetVocabularies;
-	private final HttpServletRequest _httpServletRequest;
 	private final ItemSelector _itemSelector;
-	private final LiferayPortletRequest _liferayPortletRequest;
-	private final LiferayPortletResponse _liferayPortletResponse;
 	private final SiteConnectedGroupGroupProvider
 		_siteConnectedGroupGroupProvider;
 	private final ThemeDisplay _themeDisplay;

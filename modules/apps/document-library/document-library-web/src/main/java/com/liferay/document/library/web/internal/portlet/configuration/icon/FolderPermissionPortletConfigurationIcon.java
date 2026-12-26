@@ -65,19 +65,10 @@ public class FolderPermissionPortletConfigurationIcon
 
 			Folder folder = ActionUtil.getFolder(portletRequest);
 
-			if (folder != null) {
-				return PermissionsURLTag.doTag(
-					null, DLFolderConstants.getClassName(),
-					HtmlUtil.unescape(folder.getName()), null,
-					String.valueOf(folder.getFolderId()),
-					LiferayWindowState.POP_UP.toString(), null,
-					themeDisplay.getRequest());
-			}
-
 			return PermissionsURLTag.doTag(
-				null, "com.liferay.document.library",
-				HtmlUtil.unescape(themeDisplay.getScopeGroupName()), null,
-				String.valueOf(themeDisplay.getScopeGroupId()),
+				null, DLFolderConstants.getClassName(),
+				HtmlUtil.unescape(folder.getName()), null,
+				String.valueOf(folder.getFolderId()),
 				LiferayWindowState.POP_UP.toString(), null,
 				themeDisplay.getRequest());
 		}

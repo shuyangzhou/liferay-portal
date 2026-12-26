@@ -6,10 +6,9 @@
 package com.liferay.content.marketing.platform.web.internal.fragment.renderer;
 
 import com.liferay.content.marketing.platform.web.internal.util.ActionUtil;
+import com.liferay.content.marketing.platform.web.internal.util.ObjectEntryUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
-import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryTable;
@@ -17,7 +16,6 @@ import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -75,22 +73,12 @@ public class TaskBreadcrumbComponentSectionFragmentRenderer
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
-			(LayoutDisplayPageObjectProvider<?>)httpServletRequest.getAttribute(
-				LayoutDisplayPageWebKeys.LAYOUT_DISPLAY_PAGE_OBJECT_PROVIDER);
+		ObjectEntry objectEntry =
+			ObjectEntryUtil.getLayoutDisplayPageObjectEntry(httpServletRequest);
 
-		if (layoutDisplayPageObjectProvider == null) {
+		if (objectEntry == null) {
 			return null;
 		}
-
-		Object displayObject =
-			layoutDisplayPageObjectProvider.getDisplayObject();
-
-		if (!(displayObject instanceof ObjectEntry)) {
-			return null;
-		}
-
-		ObjectEntry objectEntry = (ObjectEntry)displayObject;
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.fetchObjectDefinition(
@@ -114,19 +102,10 @@ public class TaskBreadcrumbComponentSectionFragmentRenderer
 						objectEntry, ActionKeys.UPDATE)) {
 
 					jsonArray.put(
-						JSONUtil.put(
-							"href",
-							StringBundler.concat(
-								ActionUtil.getBaseEditTaskURL(
-									objectDefinition, themeDisplay),
-								objectEntry.getObjectEntryId(), "?redirect=",
-								themeDisplay.getURLCurrent())
-						).put(
-							"label",
-							LanguageUtil.get(httpServletRequest, "edit")
-						).put(
-							"symbolLeft", "pencil"
-						));
+						getEditActionItemJSONObject(
+							ActionUtil.getBaseEditTaskURL(
+								objectDefinition, themeDisplay),
+							httpServletRequest, objectEntry, themeDisplay));
 				}
 
 				String viewTaskURL = ActionUtil.getBaseViewTaskURL(
@@ -151,40 +130,11 @@ public class TaskBreadcrumbComponentSectionFragmentRenderer
 						objectEntry, ActionKeys.DELETE)) {
 
 					jsonArray.put(
-						JSONUtil.put(
-							"className", "text-danger"
-						).put(
-							"confirmationMessage",
+						getDeleteActionItemJSONObject(
 							_getDeleteConfirmationMessage(
-								httpServletRequest, objectEntry, title)
-						).put(
-							"confirmationTitle",
-							LanguageUtil.format(
-								httpServletRequest,
-								"delete-asset-confirmation-title", title)
-						).put(
-							"href",
-							StringBundler.concat(
-								"/o", objectDefinition.getRESTContextPath(),
-								StringPool.SLASH,
-								objectEntry.getObjectEntryId())
-						).put(
-							"label",
-							LanguageUtil.get(httpServletRequest, "delete")
-						).put(
-							"redirect", ActionUtil.getProjectsURL(themeDisplay)
-						).put(
-							"successMessage",
-							LanguageUtil.format(
-								httpServletRequest,
-								"x-was-successfully-deleted",
-								StringBundler.concat(
-									"<strong>", title, "</strong>"))
-						).put(
-							"symbolLeft", "trash"
-						).put(
-							"target", "asyncDelete"
-						));
+								httpServletRequest, objectEntry, title),
+							httpServletRequest, objectDefinition, objectEntry,
+							themeDisplay, title));
 				}
 
 				if (jsonArray.length() == 0) {

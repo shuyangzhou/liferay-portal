@@ -5,6 +5,7 @@
 
 package com.liferay.portal.servlet.filters;
 
+import com.liferay.portal.kernel.servlet.PortalWebResourcesUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,24 +21,25 @@ public abstract class IgnoreModuleRequestFilter extends BasePortalFilter {
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse) {
 
-		if (isModuleRequest(httpServletRequest)) {
+		if (_isModuleRequest(httpServletRequest)) {
 			return false;
 		}
 
 		return super.isFilterEnabled(httpServletRequest, httpServletResponse);
 	}
 
-	protected boolean isModuleRequest(HttpServletRequest httpServletRequest) {
-		String contextPath = httpServletRequest.getContextPath();
-
+	private boolean _isModuleRequest(HttpServletRequest httpServletRequest) {
 		String requestURI = httpServletRequest.getRequestURI();
 
+		if (PortalWebResourcesUtil.hasContextPath(requestURI)) {
+			return false;
+		}
+
+		String contextPath = httpServletRequest.getContextPath();
 		String resourcePath = requestURI;
 
-		int index = requestURI.indexOf(contextPath);
-
-		if (index == 0) {
-			resourcePath = resourcePath.substring(contextPath.length());
+		if (requestURI.startsWith(contextPath)) {
+			resourcePath = requestURI.substring(contextPath.length());
 		}
 
 		return resourcePath.startsWith(_MODULE_REQUEST_PREFIX);

@@ -14,8 +14,6 @@ import com.liferay.document.library.kernel.service.DLFileEntryTypeService;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.template.TemplateHandler;
 import com.liferay.portal.kernel.template.TemplateVariableGroup;
@@ -54,19 +52,12 @@ public class IGPortletDisplayTemplateHandler
 
 	@Override
 	public Map<String, Object> getCustomContextObjects() {
-		Map<String, Object> contextObjects = HashMapBuilder.<String, Object>put(
+		return HashMapBuilder.<String, Object>put(
 			"dlFileEntryPreviewImageMimeTypes",
 			PropsUtil.getArray(PropsKeys.DL_FILE_ENTRY_PREVIEW_IMAGE_MIME_TYPES)
+		).put(
+			"dlUtil", DLUtil.getDL()
 		).build();
-
-		try {
-			contextObjects.put("dlUtil", DLUtil.getDL());
-		}
-		catch (SecurityException securityException) {
-			_log.error(securityException);
-		}
-
-		return contextObjects;
 	}
 
 	@Override
@@ -139,9 +130,6 @@ public class IGPortletDisplayTemplateHandler
 	protected String getTemplatesConfigPath() {
 		return _dlConfiguration.displayTemplatesConfig();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		IGPortletDisplayTemplateHandler.class);
 
 	private volatile DLConfiguration _dlConfiguration;
 

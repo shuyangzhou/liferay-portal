@@ -7,7 +7,6 @@ package com.liferay.portal.upgrade;
 
 import com.liferay.portal.kernel.util.LoggingTimer;
 import com.liferay.portal.kernel.util.ReleaseInfo;
-import com.liferay.portal.kernel.verify.model.VerifiableAuditedModel;
 import com.liferay.portal.kernel.verify.model.VerifiableUUIDModel;
 import com.liferay.portal.upgrade.v6_2_0.UpgradeAnnouncements;
 import com.liferay.portal.upgrade.v6_2_0.UpgradeBlogs;
@@ -187,13 +186,8 @@ public class UpgradeProcess_6_2_0 extends Pre7UpgradeProcess {
 
 	}
 
-	public class OrganizationVerifiableAuditedModel
-		implements VerifiableAuditedModel, VerifiableUUIDModel {
-
-		@Override
-		public String getJoinByTableName() {
-			return null;
-		}
+	public class OrganizationVerifiableUUIDModel
+		implements VerifiableUUIDModel {
 
 		@Override
 		public String getPrimaryKeyColumnName() {
@@ -201,28 +195,8 @@ public class UpgradeProcess_6_2_0 extends Pre7UpgradeProcess {
 		}
 
 		@Override
-		public String getRelatedModelName() {
-			return null;
-		}
-
-		@Override
-		public String getRelatedPKColumnName() {
-			return null;
-		}
-
-		@Override
 		public String getTableName() {
 			return "Organization_";
-		}
-
-		@Override
-		public boolean isAnonymousUserAllowed() {
-			return false;
-		}
-
-		@Override
-		public boolean isUpdateDates() {
-			return true;
 		}
 
 	}
@@ -338,7 +312,7 @@ public class UpgradeProcess_6_2_0 extends Pre7UpgradeProcess {
 				new MBThreadFlagVerifiableUUIDModel(),
 				new MBThreadVerifiableUUIDModel(),
 				new PollsVoteVerifiableUUIDModel(),
-				new OrganizationVerifiableAuditedModel(),
+				new OrganizationVerifiableUUIDModel(),
 				new PasswordPolicyVerifiableUUIDModel(),
 				new PhoneVerifiableUUIDModel(), new RoleVerifiableModel(),
 				new UserGroupVerifiableModel(),

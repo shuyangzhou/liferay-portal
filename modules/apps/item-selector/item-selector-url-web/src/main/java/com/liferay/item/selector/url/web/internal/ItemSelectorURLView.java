@@ -45,10 +45,6 @@ public class ItemSelectorURLView
 		return URLItemSelectorCriterion.class;
 	}
 
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
 	@Override
 	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
 		return _supportedItemSelectorReturnTypes;
@@ -66,13 +62,11 @@ public class ItemSelectorURLView
 			PortletURL portletURL, String itemSelectedEventName, boolean search)
 		throws IOException, ServletException {
 
-		ServletContext servletContext = getServletContext();
-
 		RequestDispatcher requestDispatcher =
-			servletContext.getRequestDispatcher("/url.jsp");
+			_servletContext.getRequestDispatcher("/url.jsp");
 
 		ItemSelectorURLViewDisplayContext itemSelectorURLViewDisplayContext =
-			new ItemSelectorURLViewDisplayContext(this, itemSelectedEventName);
+			new ItemSelectorURLViewDisplayContext(itemSelectedEventName);
 
 		servletRequest.setAttribute(
 			ITEM_SELECTOR_URL_VIEW_DISPLAY_CONTEXT,

@@ -7,9 +7,11 @@ package com.liferay.change.tracking.internal.reference;
 
 import com.liferay.change.tracking.internal.reference.builder.ChildTableReferenceInfoBuilderImpl;
 import com.liferay.change.tracking.internal.reference.builder.ParentTableReferenceInfoBuilderImpl;
+import com.liferay.change.tracking.internal.spi.reference.ExpandoTableReferenceAppender;
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
+import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 /**
  * @author Preston Crary
@@ -36,9 +38,11 @@ public class TableReferenceInfoFactory {
 		tableReferenceDefinition.defineChildTableReferences(
 			childTableReferenceInfoBuilderImpl);
 
-		TableReferenceAppenderRegistry.appendTableReferences(
-			tableReferenceDefinition, primaryKeyColumn,
-			parentTableReferenceInfoBuilderImpl,
+		BasePersistence<?> basePersistence =
+			tableReferenceDefinition.getBasePersistence();
+
+		ExpandoTableReferenceAppender.appendChildTableReferences(
+			basePersistence.getModelClass(), primaryKeyColumn,
 			childTableReferenceInfoBuilderImpl);
 
 		return new TableReferenceInfo<>(

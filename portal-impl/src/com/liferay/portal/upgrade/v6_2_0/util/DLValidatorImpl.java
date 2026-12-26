@@ -5,8 +5,6 @@
 
 package com.liferay.portal.upgrade.v6_2_0.util;
 
-import com.liferay.document.library.kernel.exception.FileExtensionException;
-import com.liferay.document.library.kernel.exception.FileMimeTypeException;
 import com.liferay.document.library.kernel.exception.FileNameException;
 import com.liferay.document.library.kernel.exception.FileSizeException;
 import com.liferay.document.library.kernel.exception.FolderNameException;
@@ -16,7 +14,6 @@ import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.document.library.kernel.util.DLValidator;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -128,52 +125,11 @@ public final class DLValidatorImpl implements DLValidator {
 	}
 
 	@Override
-	public void validateFileExtension(String fileName)
-		throws FileExtensionException {
-
-		boolean validFileExtension = false;
-
-		//String[] fileExtensions = PrefsPropsUtil.getStringArray(
-		//	PropsKeys.DL_FILE_EXTENSIONS, StringPool.COMMA);
-		String[] fileExtensions = {"*"};
-
-		for (String fileExtension : fileExtensions) {
-			if (StringPool.STAR.equals(fileExtension) ||
-				StringUtil.endsWith(fileName, fileExtension)) {
-
-				validFileExtension = true;
-
-				break;
-			}
-		}
-
-		if (!validFileExtension) {
-			throw new FileExtensionException.InvalidExtension(fileName);
-		}
+	public void validateFileExtension(String fileName) {
 	}
 
 	@Override
-	public void validateFileMimeType(long companyId, String mimeType)
-		throws PortalException {
-
-		boolean validFileMimeType = false;
-
-		String[] fileMimeTypes = {"*"};
-
-		for (String fileMimeType : fileMimeTypes) {
-			if (StringPool.STAR.equals(fileMimeType) ||
-				StringUtil.equalsIgnoreCase(mimeType, fileMimeType)) {
-
-				validFileMimeType = true;
-
-				break;
-			}
-		}
-
-		if (!validFileMimeType) {
-			throw new FileMimeTypeException(
-				"Invalid file mime type " + mimeType);
-		}
+	public void validateFileMimeType(long companyId, String mimeType) {
 	}
 
 	@Override
@@ -233,15 +189,7 @@ public final class DLValidatorImpl implements DLValidator {
 
 	@Override
 	public void validateFileSize(
-			long groupId, String fileName, String mimeType, long size)
-		throws FileSizeException {
-
-		//long maxSize = PrefsPropsUtil.getLong(PropsKeys.DL_FILE_MAX_SIZE);
-		long maxSize = 0;
-
-		if ((maxSize > 0) && (size > maxSize)) {
-			throw new FileSizeException(fileName);
-		}
+		long groupId, String fileName, String mimeType, long size) {
 	}
 
 	@Override

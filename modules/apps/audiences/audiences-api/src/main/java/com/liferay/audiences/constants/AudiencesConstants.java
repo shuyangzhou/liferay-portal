@@ -12,6 +12,4 @@ public class AudiencesConstants {
 
 	public static final String RESOURCE_NAME = "com.liferay.audiences";
 
-	public static final String SERVICE_NAME = "com.liferay.audiences";
-
 }

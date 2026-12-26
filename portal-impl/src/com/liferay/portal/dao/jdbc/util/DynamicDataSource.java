@@ -74,14 +74,6 @@ public class DynamicDataSource implements DataSource {
 		return dataSource.getParentLogger();
 	}
 
-	public DataSource getReadDataSource() {
-		return _readDataSource;
-	}
-
-	public DataSource getWriteDataSource() {
-		return _writeDataSource;
-	}
-
 	@Override
 	public boolean isWrapperFor(Class<?> clazz) throws SQLException {
 		DataSource dataSource = _getDataSource();

@@ -28,6 +28,7 @@ import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService
 import com.liferay.asset.list.util.comparator.ClassNameModelResourceComparator;
 import com.liferay.asset.list.web.internal.constants.AssetListWebKeys;
 import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
+import com.liferay.asset.list.web.internal.util.AssetListStagingUtil;
 import com.liferay.asset.list.web.internal.util.AssetListTypePropertiesUtil;
 import com.liferay.asset.tags.item.selector.AssetTagsItemSelectorCriterion;
 import com.liferay.asset.tags.item.selector.AssetTagsItemSelectorReturnType;
@@ -1177,25 +1178,8 @@ public class EditAssetListDisplayContext {
 			return _liveGroup;
 		}
 
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (group.isLayout()) {
-			group = group.getParentGroup();
-		}
-
-		StagingGroupHelper stagingGroupHelper =
-			StagingGroupHelperUtil.getStagingGroupHelper();
-
-		if (stagingGroupHelper.isLiveGroup(group) &&
-			stagingGroupHelper.isStagedPortlet(
-				group, AssetListPortletKeys.ASSET_LIST)) {
-
-			_liveGroup = true;
-
-			return _liveGroup;
-		}
-
-		_liveGroup = false;
+		_liveGroup = AssetListStagingUtil.isLiveGroup(
+			_themeDisplay.getScopeGroup());
 
 		return _liveGroup;
 	}

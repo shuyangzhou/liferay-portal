@@ -8,7 +8,6 @@ package com.liferay.depot.web.internal.item.selector;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.item.selector.DepotGroupItemSelectorCriterion;
 import com.liferay.item.selector.ItemSelectorView;
-import com.liferay.item.selector.criteria.group.criterion.GroupItemSelectorCriterion;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 
@@ -45,11 +44,6 @@ public class DesignLibraryDepotItemSelectorView
 		}
 
 		return super.isVisible(depotGroupItemSelectorCriterion, themeDisplay);
-	}
-
-	@Override
-	protected void customizeGroupItemSelectorCriterion(
-		GroupItemSelectorCriterion groupItemSelectorCriterion) {
 	}
 
 	@Override

@@ -42,7 +42,8 @@ public class GitUtil {
 			gitWorkingBranchName, "origin/" + gitWorkingBranchName,
 			"upstream/" + gitWorkingBranchName);
 
-		return _getAddedFileNames(baseDirName, gitWorkingBranchLatestCommitId);
+		return _getDiffFileNames(
+			baseDirName, gitWorkingBranchLatestCommitId, "A");
 	}
 
 	public static List<String> getCurrentBranchCommitMessages(
@@ -93,12 +94,7 @@ public class GitUtil {
 			gitWorkingBranchName, "origin/" + gitWorkingBranchName,
 			"upstream/" + gitWorkingBranchName);
 
-		List<String> deleteFileNames = new ArrayList<>();
-
-		deleteFileNames.addAll(
-			getDeletedFileNames(baseDirName, gitWorkingBranchLatestCommitId));
-
-		return deleteFileNames;
+		return getDeletedFileNames(baseDirName, gitWorkingBranchLatestCommitId);
 	}
 
 	public static String getCurrentBranchDiff(
@@ -181,8 +177,8 @@ public class GitUtil {
 			gitWorkingBranchName, "origin/" + gitWorkingBranchName,
 			"upstream/" + gitWorkingBranchName);
 
-		return _getRenamedFileNames(
-			baseDirName, gitWorkingBranchLatestCommitId);
+		return _getDiffFileNames(
+			baseDirName, gitWorkingBranchLatestCommitId, "R");
 	}
 
 	public static String getFileContent(String fileName) throws Exception {
@@ -450,26 +446,7 @@ public class GitUtil {
 			String baseDirName, String commitId)
 		throws Exception {
 
-		List<String> fileNames = new ArrayList<>();
-
-		UnsyncBufferedReader unsyncBufferedReader = getGitCommandReader(
-			StringBundler.concat(
-				"git diff --diff-filter=AMR --name-only ", commitId, " ",
-				getLatestCommitId()));
-
-		int gitLevel = getGitLevel(baseDirName);
-
-		String line = null;
-
-		while ((line = unsyncBufferedReader.readLine()) != null) {
-			if (StringUtil.count(line, CharPool.SLASH) < gitLevel) {
-				continue;
-			}
-
-			fileNames.add(getFileName(line, gitLevel));
-		}
-
-		return fileNames;
+		return _getDiffFileNames(baseDirName, commitId, "AMR");
 	}
 
 	protected static UnsyncBufferedReader getGitCommandReader(String gitCommand)
@@ -598,16 +575,16 @@ public class GitUtil {
 		}
 	}
 
-	private static List<String> _getAddedFileNames(
-			String baseDirName, String commitId)
+	private static List<String> _getDiffFileNames(
+			String baseDirName, String commitId, String diffFilter)
 		throws Exception {
 
 		List<String> fileNames = new ArrayList<>();
 
 		UnsyncBufferedReader unsyncBufferedReader = getGitCommandReader(
 			StringBundler.concat(
-				"git diff --diff-filter=A --name-only ", commitId, " ",
-				getLatestCommitId()));
+				"git diff --diff-filter=", diffFilter, " --name-only ",
+				commitId, " ", getLatestCommitId()));
 
 		int gitLevel = getGitLevel(baseDirName);
 
@@ -665,32 +642,6 @@ public class GitUtil {
 		}
 
 		return latestCommitId;
-	}
-
-	private static List<String> _getRenamedFileNames(
-			String baseDirName, String commitId)
-		throws Exception {
-
-		List<String> fileNames = new ArrayList<>();
-
-		UnsyncBufferedReader unsyncBufferedReader = getGitCommandReader(
-			StringBundler.concat(
-				"git diff --diff-filter=R --name-only ", commitId, " ",
-				getLatestCommitId()));
-
-		int gitLevel = getGitLevel(baseDirName);
-
-		String line = null;
-
-		while ((line = unsyncBufferedReader.readLine()) != null) {
-			if (StringUtil.count(line, CharPool.SLASH) < gitLevel) {
-				continue;
-			}
-
-			fileNames.add(getFileName(line, gitLevel));
-		}
-
-		return fileNames;
 	}
 
 }
