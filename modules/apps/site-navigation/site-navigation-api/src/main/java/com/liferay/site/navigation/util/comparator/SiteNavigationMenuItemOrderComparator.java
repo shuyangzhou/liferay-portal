@@ -39,17 +39,15 @@ public class SiteNavigationMenuItemOrderComparator
 		SiteNavigationMenuItem siteNavigationMenuItem1,
 		SiteNavigationMenuItem siteNavigationMenuItem2) {
 
-		int order1 = siteNavigationMenuItem1.getOrder();
-		int order2 = siteNavigationMenuItem2.getOrder();
+		int value = Integer.compare(
+			siteNavigationMenuItem1.getOrder(),
+			siteNavigationMenuItem2.getOrder());
 
-		if (order1 > order2) {
-			return 1;
-		}
-		else if (order2 > order1) {
-			return -1;
+		if (_ascending) {
+			return value;
 		}
 
-		return 0;
+		return -value;
 	}
 
 	@Override

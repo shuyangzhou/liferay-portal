@@ -19,6 +19,7 @@ import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.DiscountProduct;
 import com.liferay.headless.commerce.admin.pricing.internal.util.CatalogUtil;
+import com.liferay.headless.commerce.admin.pricing.internal.util.ProductUtil;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
@@ -44,16 +45,17 @@ public class DiscountProductUtil {
 		ServiceContext serviceContext =
 			serviceContextHelper.getServiceContext();
 
-		CProduct cProduct = _getCProduct(
-			cProductLocalService, commerceCatalogService,
-			commerceCurrencyService, cpDefinitionService, discountProduct,
-			serviceContext);
+		long cpDefinitionId = ProductUtil.getCPDefinitionId(
+			_getCProduct(
+				cProductLocalService, commerceCatalogService,
+				commerceCurrencyService, cpDefinitionService, discountProduct,
+				serviceContext),
+			cpDefinitionService);
 
 		CommerceDiscountRel commerceDiscountRel =
 			commerceDiscountRelService.fetchCommerceDiscountRel(
 				commerceDiscount.getCommerceDiscountId(),
-				CPDefinition.class.getName(),
-				cProduct.getPublishedCPDefinitionId());
+				CPDefinition.class.getName(), cpDefinitionId);
 
 		if (commerceDiscountRel != null) {
 			return commerceDiscountRel;
@@ -61,8 +63,7 @@ public class DiscountProductUtil {
 
 		return commerceDiscountRelService.addCommerceDiscountRel(
 			commerceDiscount.getCommerceDiscountId(),
-			CPDefinition.class.getName(), cProduct.getPublishedCPDefinitionId(),
-			null, serviceContext);
+			CPDefinition.class.getName(), cpDefinitionId, null, serviceContext);
 	}
 
 	private static CProduct _getCProduct(
@@ -91,7 +92,7 @@ public class DiscountProductUtil {
 
 		long productId = GetterUtil.getLong(discountProduct.getProductId());
 
-		if (productId > 0) {
+		if ((productId > 0) && !LazyReferencingThreadLocal.isEnabled()) {
 			cProduct = cProductLocalService.fetchCProduct(productId);
 
 			if ((cProduct != null) &&

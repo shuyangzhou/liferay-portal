@@ -5,6 +5,7 @@
 
 package com.liferay.content.marketing.platform.web.internal.fragment.renderer;
 
+import com.liferay.content.marketing.platform.web.internal.util.ActionUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.frontend.taglib.react.servlet.taglib.ComponentTag;
@@ -12,8 +13,10 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -21,6 +24,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.subscription.service.SubscriptionLocalService;
 import com.liferay.taglib.servlet.PageContextFactoryUtil;
 
@@ -134,7 +138,7 @@ public abstract class BaseComponentSectionFragmentRenderer
 					"successMessage",
 					LanguageUtil.format(
 						httpServletRequest, "you-are-successfully-watching-x",
-						StringBundler.concat("<strong>", title, "</strong>"))
+						"<strong>" + title + "</strong>")
 				).put(
 					"symbolLeft", "bell-on"
 				).put(
@@ -160,9 +164,61 @@ public abstract class BaseComponentSectionFragmentRenderer
 	protected abstract String getComponentName(
 		HttpServletRequest httpServletRequest);
 
+	protected JSONObject getDeleteActionItemJSONObject(
+		String confirmationMessage, HttpServletRequest httpServletRequest,
+		ObjectDefinition objectDefinition, ObjectEntry objectEntry,
+		ThemeDisplay themeDisplay, String title) {
+
+		return JSONUtil.put(
+			"className", "text-danger"
+		).put(
+			"confirmationMessage", confirmationMessage
+		).put(
+			"confirmationTitle",
+			LanguageUtil.format(
+				httpServletRequest, "delete-asset-confirmation-title", title)
+		).put(
+			"href",
+			StringBundler.concat(
+				"/o", objectDefinition.getRESTContextPath(), StringPool.SLASH,
+				objectEntry.getObjectEntryId())
+		).put(
+			"label", LanguageUtil.get(httpServletRequest, "delete")
+		).put(
+			"redirect", ActionUtil.getProjectsURL(themeDisplay)
+		).put(
+			"successMessage",
+			LanguageUtil.format(
+				httpServletRequest, "x-was-successfully-deleted",
+				"<strong>" + title + "</strong>")
+		).put(
+			"symbolLeft", "trash"
+		).put(
+			"target", "asyncDelete"
+		);
+	}
+
+	protected JSONObject getEditActionItemJSONObject(
+		String baseEditURL, HttpServletRequest httpServletRequest,
+		ObjectEntry objectEntry, ThemeDisplay themeDisplay) {
+
+		return JSONUtil.put(
+			"href",
+			StringBundler.concat(
+				baseEditURL, objectEntry.getObjectEntryId(), "?redirect=",
+				URLCodec.encodeURL(themeDisplay.getURLCurrent()))
+		).put(
+			"label", LanguageUtil.get(httpServletRequest, "edit")
+		).put(
+			"symbolLeft", "pencil"
+		);
+	}
+
 	protected abstract String getLabelKey();
 
-	protected abstract String getModuleName();
+	protected String getModuleName() {
+		return "content-marketing-platform-web";
+	}
 
 	protected abstract Map<String, Object> getProps(
 			FragmentRendererContext fragmentRendererContext,

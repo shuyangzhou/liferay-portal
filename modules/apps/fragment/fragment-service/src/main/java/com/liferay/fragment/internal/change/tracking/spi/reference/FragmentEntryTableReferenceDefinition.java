@@ -40,8 +40,8 @@ public class FragmentEntryTableReferenceDefinition
 				FragmentEntryLinkTable.INSTANCE.fragmentEntryERC.eq(
 					FragmentEntryTable.INSTANCE.externalReferenceCode
 				).and(
-					FragmentEntryLinkTable.INSTANCE.fragmentEntryScopeERC.eq(
-						(String)null)
+					FragmentEntryLinkTable.INSTANCE.fragmentEntryScopeERC.
+						isNull()
 				).and(
 					FragmentEntryLinkTable.INSTANCE.groupId.eq(
 						FragmentEntryTable.INSTANCE.groupId)

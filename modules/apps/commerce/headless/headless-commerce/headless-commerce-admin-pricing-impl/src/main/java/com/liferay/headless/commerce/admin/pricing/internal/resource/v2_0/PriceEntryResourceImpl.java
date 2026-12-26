@@ -43,6 +43,8 @@ import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.portal.vulcan.util.SearchUtil;
 
+import jakarta.validation.ValidationException;
+
 import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.math.BigDecimal;
@@ -257,6 +259,10 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 	private CommercePriceEntry _addOrUpdateCommercePriceEntry(
 			CommercePriceList commercePriceList, PriceEntry priceEntry)
 		throws Exception {
+
+		if (priceEntry.getPrice() == null) {
+			throw new ValidationException("\"price\" must not be null");
+		}
 
 		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
 			commercePriceList.getGroupId());

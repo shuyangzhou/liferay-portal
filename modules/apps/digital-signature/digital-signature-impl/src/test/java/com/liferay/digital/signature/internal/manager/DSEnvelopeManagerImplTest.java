@@ -5,6 +5,8 @@
 
 package com.liferay.digital.signature.internal.manager;
 
+import com.liferay.digital.signature.configuration.DigitalSignatureConfiguration;
+import com.liferay.digital.signature.configuration.DigitalSignatureConfigurationUtil;
 import com.liferay.digital.signature.exception.DSEnvelopeException;
 import com.liferay.digital.signature.internal.http.DSHttp;
 import com.liferay.digital.signature.manager.DSCustomFieldManager;
@@ -41,6 +43,7 @@ import org.junit.Rule;
 import org.junit.Test;
 
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
@@ -94,8 +97,7 @@ public class DSEnvelopeManagerImplTest {
 
 		SystemException systemException = Assert.assertThrows(
 			SystemException.class,
-			() -> _dsEnvelopeManagerImpl.addDSEnvelope(
-				companyId, groupId, new DSEnvelope()));
+			() -> _testAddDSEnvelope(companyId, true, groupId));
 
 		Assert.assertEquals(
 			"Unable to read digital signature envelope " + dsEnvelopeId,
@@ -123,8 +125,7 @@ public class DSEnvelopeManagerImplTest {
 
 		systemException = Assert.assertThrows(
 			SystemException.class,
-			() -> _dsEnvelopeManagerImpl.addDSEnvelope(
-				companyId, groupId, new DSEnvelope()));
+			() -> _testAddDSEnvelope(companyId, true, groupId));
 
 		Throwable[] suppressedThrowables = systemException.getSuppressed();
 
@@ -134,6 +135,15 @@ public class DSEnvelopeManagerImplTest {
 		Assert.assertEquals(
 			Arrays.toString(suppressedThrowables), 1,
 			suppressedThrowables.length);
+
+		UnsupportedOperationException unsupportedOperationException =
+			Assert.assertThrows(
+				UnsupportedOperationException.class,
+				() -> _testAddDSEnvelope(companyId, false, groupId));
+
+		Assert.assertEquals(
+			"Digital signature is not enabled for site " + groupId,
+			unsupportedOperationException.getMessage());
 	}
 
 	@Test
@@ -382,6 +392,36 @@ public class DSEnvelopeManagerImplTest {
 				}
 
 			});
+	}
+
+	private void _testAddDSEnvelope(
+		long companyId, boolean enabled, long groupId) {
+
+		DigitalSignatureConfiguration digitalSignatureConfiguration =
+			Mockito.mock(DigitalSignatureConfiguration.class);
+
+		Mockito.when(
+			digitalSignatureConfiguration.enabled()
+		).thenReturn(
+			enabled
+		);
+
+		try (MockedStatic<DigitalSignatureConfigurationUtil>
+				digitalSignatureConfigurationUtilMockedStatic =
+					Mockito.mockStatic(
+						DigitalSignatureConfigurationUtil.class)) {
+
+			digitalSignatureConfigurationUtilMockedStatic.when(
+				() ->
+					DigitalSignatureConfigurationUtil.
+						getDigitalSignatureConfiguration(companyId, groupId)
+			).thenReturn(
+				digitalSignatureConfiguration
+			);
+
+			_dsEnvelopeManagerImpl.addDSEnvelope(
+				companyId, groupId, new DSEnvelope());
+		}
 	}
 
 	private final DSEnvelopeManagerImpl _dsEnvelopeManagerImpl =

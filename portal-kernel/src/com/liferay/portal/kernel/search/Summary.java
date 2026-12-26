@@ -57,7 +57,7 @@ public class Summary {
 	}
 
 	public String getHighlightedContent() {
-		return _escapeAndHighlight(_content);
+		return _escapeAndHighlight(getContent());
 	}
 
 	public String getHighlightedTitle() {

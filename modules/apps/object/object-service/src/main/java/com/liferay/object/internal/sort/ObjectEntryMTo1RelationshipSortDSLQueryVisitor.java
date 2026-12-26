@@ -14,6 +14,7 @@ import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -61,11 +62,19 @@ public class ObjectEntryMTo1RelationshipSortDSLQueryVisitor
 		ObjectDefinition objectDefinition =
 			relationshipSort.getObjectDefinition();
 
+		String prefix = StringPool.BLANK;
+
+		if (!formatedRelationshipPathName.equals(
+				objectRelationship.getName())) {
+
+			prefix = StringUtil.removeLast(
+				formatedRelationshipPathName,
+				"_" + objectRelationship.getName());
+		}
+
 		DynamicObjectDefinitionTable dynamicObjectDefinitionTable =
 			(DynamicObjectDefinitionTable)getAliasedTable(
-				StringUtil.removeLast(
-					formatedRelationshipPathName,
-					"_" + objectRelationship.getName()),
+				prefix,
 				objectFieldLocalService.getTable(
 					objectDefinition.getObjectDefinitionId(), dbColumnName));
 

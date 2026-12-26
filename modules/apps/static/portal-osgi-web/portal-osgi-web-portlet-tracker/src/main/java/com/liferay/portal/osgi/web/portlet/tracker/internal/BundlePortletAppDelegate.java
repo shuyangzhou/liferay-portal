@@ -36,10 +36,17 @@ public class BundlePortletAppDelegate {
 		_eventDefinitions.add(eventDefinition);
 	}
 
-	public void addPortletURLListener(PortletURLListener portletURLListener) {
+	public synchronized void addPortletURLListener(
+		PortletURLListener portletURLListener) {
+
+		String listenerClass = portletURLListener.getListenerClass();
+
+		if (_portletURLListenersMap.containsKey(listenerClass)) {
+			return;
+		}
+
 		_portletURLListeners.add(portletURLListener);
-		_portletURLListenersMap.put(
-			portletURLListener.getListenerClass(), portletURLListener);
+		_portletURLListenersMap.put(listenerClass, portletURLListener);
 	}
 
 	public String getContextPath() {

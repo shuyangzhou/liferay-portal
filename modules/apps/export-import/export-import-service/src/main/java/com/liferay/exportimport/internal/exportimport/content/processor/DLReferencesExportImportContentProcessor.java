@@ -17,6 +17,8 @@ import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.report.constants.ExportImportReportEntryConstants;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
@@ -30,9 +32,11 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.repository.friendly.url.resolver.FileEntryFriendlyURLResolver;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
@@ -312,6 +316,29 @@ public class DLReferencesExportImportContentProcessor
 			false, false);
 	}
 
+	private boolean _hasNotExportableStatus(
+			FileEntry fileEntry, PortletDataContext portletDataContext)
+		throws Exception {
+
+		if (fileEntry.isInTrash()) {
+			return true;
+		}
+
+		if (portletDataContext.isInitialPublication()) {
+			return false;
+		}
+
+		FileVersion fileVersion = fileEntry.getFileVersion();
+
+		StagedModelDataHandler<?> stagedModelDataHandler =
+			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
+				fileEntry.getModelClassName());
+
+		return !ArrayUtil.contains(
+			stagedModelDataHandler.getExportableStatuses(),
+			fileVersion.getStatus());
+	}
+
 	private boolean _isSameFileEntry(
 		DocumentLibraryReference documentLibraryReference,
 		FileEntry fileEntry) {
@@ -368,7 +395,10 @@ public class DLReferencesExportImportContentProcessor
 				continue;
 			}
 
-			if (exportReferencedContent && !fileEntry.isInTrash()) {
+			boolean disposableDependency = _hasNotExportableStatus(
+				fileEntry, portletDataContext);
+
+			if (exportReferencedContent && !disposableDependency) {
 				StagedModelDataHandlerUtil.exportReferenceStagedModel(
 					portletDataContext, stagedModel, fileEntry,
 					PortletDataContext.REFERENCE_TYPE_DEPENDENCY);
@@ -380,7 +410,7 @@ public class DLReferencesExportImportContentProcessor
 				String referenceType =
 					PortletDataContext.REFERENCE_TYPE_DEPENDENCY;
 
-				if (fileEntry.isInTrash()) {
+				if (disposableDependency) {
 					referenceType =
 						PortletDataContext.REFERENCE_TYPE_DEPENDENCY_DISPOSABLE;
 				}
@@ -407,7 +437,7 @@ public class DLReferencesExportImportContentProcessor
 
 			exportedReferenceSB.append("$]");
 
-			if (fileEntry.isInTrash()) {
+			if (disposableDependency) {
 				String originalReference = sb.substring(
 					dlReference.getBeginPos(), dlReference.getEndPos());
 

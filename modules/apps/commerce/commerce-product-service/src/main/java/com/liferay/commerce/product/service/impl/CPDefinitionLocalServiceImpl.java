@@ -49,6 +49,7 @@ import com.liferay.commerce.product.model.CPDefinitionTable;
 import com.liferay.commerce.product.model.CPDisplayLayout;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceOptionValueRel;
+import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
@@ -80,6 +81,7 @@ import com.liferay.commerce.product.service.persistence.CPDefinitionSpecificatio
 import com.liferay.commerce.product.service.persistence.CPDisplayLayoutPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstanceOptionValueRelPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstancePersistence;
+import com.liferay.commerce.product.service.persistence.CPInstanceUnitOfMeasurePersistence;
 import com.liferay.commerce.product.service.persistence.CProductPersistence;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
@@ -866,12 +868,23 @@ public class CPDefinitionLocalServiceImpl
 
 			newCPInstance = _cpInstancePersistence.update(newCPInstance);
 
-			_addCommercePriceEntry(
-				newCPInstance, cpInstance.getCPInstanceUuid(),
-				CommercePriceListConstants.TYPE_PRICE_LIST, serviceContext);
-			_addCommercePriceEntry(
-				newCPInstance, cpInstance.getCPInstanceUuid(),
-				CommercePriceListConstants.TYPE_PROMOTION, serviceContext);
+			List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+				_cloneCPInstanceUnitOfMeasures(
+					cpInstance.getCPInstanceId(), cpInstanceId);
+
+			if (cpInstanceUnitOfMeasures.isEmpty()) {
+				_addCommercePriceEntries(
+					newCPInstance, cpInstance.getCPInstanceUuid(),
+					StringPool.BLANK, serviceContext);
+			}
+
+			for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+					cpInstanceUnitOfMeasures) {
+
+				_addCommercePriceEntries(
+					newCPInstance, cpInstance.getCPInstanceUuid(),
+					cpInstanceUnitOfMeasure.getKey(), serviceContext);
+			}
 		}
 
 		for (CommerceChannelRel commerceChannelRel :
@@ -1262,6 +1275,9 @@ public class CPDefinitionLocalServiceImpl
 			}
 
 			_cpInstancePersistence.update(newCPInstance);
+
+			_cloneCPInstanceUnitOfMeasures(
+				cpInstance.getCPInstanceId(), cpInstanceId);
 		}
 
 		for (CommerceChannelRel commerceChannelRel :
@@ -2912,9 +2928,24 @@ public class CPDefinitionLocalServiceImpl
 			cpDefinitionLocalization);
 	}
 
+	private void _addCommercePriceEntries(
+			CPInstance cpInstance, String cpInstanceUuid,
+			String unitOfMeasureKey, ServiceContext serviceContext)
+		throws PortalException {
+
+		_addCommercePriceEntry(
+			cpInstance, cpInstanceUuid,
+			CommercePriceListConstants.TYPE_PRICE_LIST, unitOfMeasureKey,
+			serviceContext);
+		_addCommercePriceEntry(
+			cpInstance, cpInstanceUuid,
+			CommercePriceListConstants.TYPE_PROMOTION, unitOfMeasureKey,
+			serviceContext);
+	}
+
 	private void _addCommercePriceEntry(
 			CPInstance cpInstance, String cpInstanceUuid, String type,
-			ServiceContext serviceContext)
+			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommercePriceEntryLocalService commercePriceEntryLocalService =
@@ -2930,7 +2961,7 @@ public class CPDefinitionLocalServiceImpl
 		CommercePriceEntry commercePriceEntry =
 			commercePriceEntryLocalService.fetchCommercePriceEntry(
 				commercePriceList.getCommercePriceListId(), cpInstanceUuid,
-				StringPool.BLANK);
+				unitOfMeasureKey);
 
 		if (commercePriceEntry == null) {
 			return;
@@ -2942,7 +2973,7 @@ public class CPDefinitionLocalServiceImpl
 			null, cpDefinition.getCProductId(), cpInstance.getCPInstanceUuid(),
 			commercePriceList.getCommercePriceListId(),
 			commercePriceEntry.getPrice(),
-			commercePriceEntry.isPriceOnApplication(), null, StringPool.BLANK,
+			commercePriceEntry.isPriceOnApplication(), null, unitOfMeasureKey,
 			serviceContext);
 	}
 
@@ -3235,6 +3266,31 @@ public class CPDefinitionLocalServiceImpl
 
 		_cpConfigurationEntrySettingPersistence.update(
 			newCPConfigurationEntrySetting);
+	}
+
+	private List<CPInstanceUnitOfMeasure> _cloneCPInstanceUnitOfMeasures(
+		long cpInstanceId, long newCPInstanceId) {
+
+		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+			_cpInstanceUnitOfMeasurePersistence.findByCPInstanceId(
+				cpInstanceId);
+
+		for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+				cpInstanceUnitOfMeasures) {
+
+			CPInstanceUnitOfMeasure newCPInstanceUnitOfMeasure =
+				(CPInstanceUnitOfMeasure)cpInstanceUnitOfMeasure.clone();
+
+			newCPInstanceUnitOfMeasure.setUuid(PortalUUIDUtil.generate());
+			newCPInstanceUnitOfMeasure.setCPInstanceUnitOfMeasureId(
+				counterLocalService.increment());
+			newCPInstanceUnitOfMeasure.setCPInstanceId(newCPInstanceId);
+
+			_cpInstanceUnitOfMeasurePersistence.update(
+				newCPInstanceUnitOfMeasure);
+		}
+
+		return cpInstanceUnitOfMeasures;
 	}
 
 	private Predicate _getAccountGroupPredicate(long[] accountGroupIds) {
@@ -3901,6 +3957,10 @@ public class CPDefinitionLocalServiceImpl
 
 	@Reference
 	private CPInstancePersistence _cpInstancePersistence;
+
+	@Reference
+	private CPInstanceUnitOfMeasurePersistence
+		_cpInstanceUnitOfMeasurePersistence;
 
 	@Reference
 	private CPSubscriptionTypeRegistry _cpSubscriptionTypeRegistry;

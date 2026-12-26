@@ -7,10 +7,8 @@ package com.liferay.user.groups.admin.item.selector.web.internal.display.context
 
 import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.model.UserGroup;
-import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.TeamLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserGroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -74,16 +72,7 @@ public class UserGroupSiteTeamItemSelectorViewDisplayContext {
 		LinkedHashMap<String, Object> userGroupParams =
 			LinkedHashMapBuilder.<String, Object>put(
 				UserGroupFinderConstants.PARAM_KEY_USER_GROUPS_GROUPS,
-				() -> {
-					Group group = GroupLocalServiceUtil.fetchGroup(
-						team.getGroupId());
-
-					if (group != null) {
-						group = StagingUtil.getLiveGroup(group.getGroupId());
-					}
-
-					return group.getGroupId();
-				}
+				StagingUtil.getLiveGroupId(team.getGroupId())
 			).build();
 
 		userGroupSearchContainer.setResultsAndTotal(

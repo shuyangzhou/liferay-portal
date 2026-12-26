@@ -190,6 +190,28 @@ public class KnowledgeBaseArticleResourceTest
 
 	@Override
 	@Test
+	public void testPutKnowledgeBaseArticle() throws Exception {
+		super.testPutKnowledgeBaseArticle();
+
+		KnowledgeBaseArticle randomKnowledgeBaseArticle =
+			randomKnowledgeBaseArticle();
+
+		randomKnowledgeBaseArticle.setDatePublished((Date)null);
+
+		KnowledgeBaseArticle postKnowledgeBaseArticle =
+			testPutKnowledgeBaseArticle_addKnowledgeBaseArticle();
+
+		KnowledgeBaseArticle putKnowledgeBaseArticle =
+			knowledgeBaseArticleResource.putKnowledgeBaseArticle(
+				postKnowledgeBaseArticle.getId(), randomKnowledgeBaseArticle);
+
+		Assert.assertEquals(
+			postKnowledgeBaseArticle.getDatePublished(),
+			putKnowledgeBaseArticle.getDatePublished());
+	}
+
+	@Override
+	@Test
 	public void testPutSiteKnowledgeBaseArticleSubscribe() throws Exception {
 		KnowledgeBaseArticle knowledgeBaseArticle =
 			testPutSiteKnowledgeBaseArticleSubscribe_addKnowledgeBaseArticle();

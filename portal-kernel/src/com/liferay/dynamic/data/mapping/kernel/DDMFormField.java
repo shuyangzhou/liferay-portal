@@ -163,10 +163,6 @@ public class DDMFormField implements Serializable {
 		_properties.put("fieldNamespace", fieldNamespace);
 	}
 
-	public void setFieldReference(String fieldReference) {
-		_properties.put("fieldReference", fieldReference);
-	}
-
 	public void setIndexType(String indexType) {
 		_properties.put("indexType", indexType);
 	}

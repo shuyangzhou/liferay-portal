@@ -1977,6 +1977,14 @@ public class ObjectDefinitionLocalServiceTest {
 				objectDefinition.getObjectDefinitionId(), "updateDeliveryType1",
 				ObjectActionTriggerConstants.KEY_ON_AFTER_ADD));
 
+		ObjectField actionRequiredObjectField =
+			_objectFieldLocalService.getObjectField(
+				objectDefinition.getObjectDefinitionId(), "actionRequired");
+
+		_objectDefinitionLocalService.updateTitleObjectFieldId(
+			objectDefinition.getObjectDefinitionId(),
+			actionRequiredObjectField.getObjectFieldId());
+
 		objectDefinition =
 			_objectDefinitionLocalService.addOrUpdateSystemObjectDefinition(
 				TestPropsValues.getCompanyId(), 0,
@@ -2123,6 +2131,11 @@ public class ObjectDefinitionLocalServiceTest {
 				});
 
 		Assert.assertEquals(2, objectDefinition.getVersion());
+
+		ObjectField titleObjectField = _objectFieldLocalService.getObjectField(
+			objectDefinition.getTitleObjectFieldId());
+
+		Assert.assertEquals("id", titleObjectField.getName());
 
 		try {
 			_objectFieldLocalService.getObjectField(
@@ -4726,6 +4739,47 @@ public class ObjectDefinitionLocalServiceTest {
 
 		ReflectionTestUtil.setFieldValue(
 			clusterExecutorSnapshot, "_serviceSupplier", serviceSupplier);
+	}
+
+	@Test
+	public void testUpdateCustomObjectDefinitionWithFriendlyURLSeparator()
+		throws Exception {
+
+		ObjectDefinition objectDefinition1 = _publishObjectDefinition();
+
+		String friendlyURLSeparator = StringUtil.toLowerCase(
+			"a" + StringUtil.randomId());
+
+		_updateCustomObjectDefinition(
+			objectDefinition1.getClassName(),
+			objectDefinition1.getDescriptionMap(), friendlyURLSeparator,
+			objectDefinition1, Collections.emptyList());
+
+		ObjectDefinition objectDefinition2 = _publishObjectDefinition();
+
+		objectDefinition2.setActive(false);
+
+		ObjectDefinition inactiveObjectDefinition =
+			_updateCustomObjectDefinition(
+				objectDefinition2.getClassName(),
+				objectDefinition2.getDescriptionMap(), friendlyURLSeparator,
+				objectDefinition2, Collections.emptyList());
+
+		inactiveObjectDefinition.setActive(true);
+
+		AssertUtils.assertFailure(
+			ObjectDefinitionFriendlyURLSeparatorException.class,
+			"Other asset types may use this prefix.",
+			() -> _updateCustomObjectDefinition(
+				inactiveObjectDefinition.getClassName(),
+				inactiveObjectDefinition.getDescriptionMap(),
+				friendlyURLSeparator, inactiveObjectDefinition,
+				Collections.emptyList()));
+
+		_objectDefinitionLocalService.deleteObjectDefinition(
+			objectDefinition1.getObjectDefinitionId());
+		_objectDefinitionLocalService.deleteObjectDefinition(
+			objectDefinition2.getObjectDefinitionId());
 	}
 
 	@Test

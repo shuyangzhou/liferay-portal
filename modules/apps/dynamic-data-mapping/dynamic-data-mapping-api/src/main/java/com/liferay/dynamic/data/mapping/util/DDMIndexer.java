@@ -62,8 +62,6 @@ public interface DDMIndexer {
 			Locale locale)
 		throws Exception;
 
-	public String encodeName(long ddmStructureId, String fieldReference);
-
 	public String encodeName(
 		long ddmStructureId, String fieldReference, Locale locale);
 

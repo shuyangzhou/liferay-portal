@@ -256,8 +256,9 @@ public class ShipmentItemResourceImpl extends BaseShipmentItemResourceImpl {
 					contextCompany.getCompanyId(), externalReferenceCode);
 
 		if (commerceShipment == null) {
-			commerceShipment = _commerceShipmentService.getCommerceShipment(
-				GetterUtil.getLong(shipmentItem.getShipmentId()));
+			throw new NoSuchShipmentException(
+				"Unable to find shipment with external reference code " +
+					externalReferenceCode);
 		}
 
 		return _toShipmentItem(

@@ -87,6 +87,10 @@ public class WabURLConnection extends URLConnection {
 		File processedFile = _wabGenerator.generate(
 			_classLoader, file, parameters);
 
+		if (processedFile == null) {
+			processedFile = file;
+		}
+
 		return new FileInputStream(processedFile) {
 
 			@Override

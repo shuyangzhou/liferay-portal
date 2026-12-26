@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.search.geolocation.GeoLocationPoint;
 /**
  * @author Michael C. Han
  */
-public class GeoDistanceFilter extends BaseFilter {
+public class GeoDistanceFilter implements Filter {
 
 	public GeoDistanceFilter(
 		String field, GeoLocationPoint pinGeoLocationPoint,

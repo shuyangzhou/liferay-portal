@@ -8,6 +8,7 @@ package com.liferay.dynamic.data.mapping.form.evaluator.internal.function;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunction;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 
 /**
  * @author Selton Guedes
@@ -20,7 +21,20 @@ public class PowFunction
 	@Override
 	public BigDecimal apply(Object number, Object exponent) {
 		BigDecimal bigDecimal1 = new BigDecimal(number.toString());
+
 		BigDecimal bigDecimal2 = new BigDecimal(exponent.toString());
+
+		BigDecimal fractionBigDecimal = bigDecimal2.remainder(BigDecimal.ONE);
+
+		if (fractionBigDecimal.signum() != 0) {
+			return BigDecimal.valueOf(
+				Math.pow(bigDecimal1.doubleValue(), bigDecimal2.doubleValue()));
+		}
+
+		if (bigDecimal2.signum() == -1) {
+			return bigDecimal1.pow(
+				bigDecimal2.intValue(), MathContext.DECIMAL128);
+		}
 
 		return bigDecimal1.pow(bigDecimal2.intValue());
 	}

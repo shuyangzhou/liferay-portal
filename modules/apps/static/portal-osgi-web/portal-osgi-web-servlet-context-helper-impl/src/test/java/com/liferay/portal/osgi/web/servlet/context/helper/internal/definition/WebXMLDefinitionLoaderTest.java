@@ -5,6 +5,7 @@
 
 package com.liferay.portal.osgi.web.servlet.context.helper.internal.definition;
 
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.osgi.web.servlet.context.helper.definition.FilterDefinition;
@@ -22,8 +23,10 @@ import jakarta.servlet.ServletContextListener;
 import java.net.URL;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Enumeration;
 import java.util.EventListener;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +77,29 @@ public class WebXMLDefinitionLoaderTest {
 	}
 
 	@Test
+	public void testLoadCustomWebAbsoluteOrdering3XML() throws Exception {
+		WebXMLDefinition webXMLDefinition = loadWebXMLDefinition(
+			"dependencies/custom-web-absolute-ordering-3.xml");
+
+		_testWebXMLDefinition(
+			webXMLDefinition, 0, 0, 0, null, null,
+			Arrays.asList(Order.OTHERS, "fragment1"));
+	}
+
+	@Test
+	public void testLoadCustomWebFilterOrderXML() throws Exception {
+		WebXMLDefinition webXMLDefinition = loadWebXMLDefinition(
+			"dependencies/custom-web-filter-order.xml");
+
+		Map<String, FilterDefinition> filterDefinitions =
+			webXMLDefinition.getFilterDefinitions();
+
+		Assert.assertEquals(
+			Arrays.asList("Mock Filter 3", "Mock Filter 1", "Mock Filter 2"),
+			new ArrayList<>(filterDefinitions.keySet()));
+	}
+
+	@Test
 	public void testLoadCustomWebFragment1XML() throws Exception {
 		WebXMLDefinition webXMLDefinition = loadWebXMLDefinition(
 			"dependencies/custom-web-fragment-1.xml");
@@ -113,6 +139,22 @@ public class WebXMLDefinitionLoaderTest {
 	}
 
 	@Test
+	public void testLoadCustomWebFragment6XML() throws Exception {
+		Order order = new Order();
+
+		EnumMap<Order.Path, String[]> routes = order.getRoutes();
+
+		routes.put(Order.Path.AFTER, new String[] {"fragment1", "fragment2"});
+		routes.put(Order.Path.BEFORE, new String[] {Order.OTHERS, "fragment3"});
+
+		WebXMLDefinition webXMLDefinition = loadWebXMLDefinition(
+			"dependencies/custom-web-fragment-6.xml");
+
+		_testWebXMLDefinition(
+			webXMLDefinition, 0, 0, 0, "fragment6", order, null);
+	}
+
+	@Test
 	public void testLoadCustomWebXML() throws Exception {
 		WebXMLDefinition webXMLDefinition = loadWebXMLDefinition(
 			"dependencies/custom-web.xml");
@@ -142,6 +184,8 @@ public class WebXMLDefinitionLoaderTest {
 				bundle.getEntry("WEB-INF/web.xml"));
 
 		_testWebXMLDefinition(webXMLDefinition, 0, 0, 0);
+
+		_testLoadWebXMLWithWebFragmentInitParameters();
 	}
 
 	@Test
@@ -401,6 +445,61 @@ public class WebXMLDefinitionLoaderTest {
 				classes);
 
 		return webXMLDefinitionLoader.loadWebXMLDefinition(testBundle.getURL());
+	}
+
+	private void _testLoadWebXMLWithWebFragmentInitParameters()
+		throws Exception {
+
+		Bundle bundle = new TestBundle(
+			"dependencies/custom-web-init-parameters.xml") {
+
+			@Override
+			public URL getEntry(String path) {
+				return getURL();
+			}
+
+			@Override
+			public Enumeration<URL> getResources(String name) {
+				TestBundle testBundle = new TestBundle(
+					"dependencies/custom-web-fragment-init-parameters.xml");
+
+				return Collections.enumeration(
+					Collections.singleton(testBundle.getURL()));
+			}
+
+		};
+
+		Set<Class<?>> classes = Collections.emptySet();
+
+		WebXMLDefinitionLoader webXMLDefinitionLoader =
+			new WebXMLDefinitionLoader(
+				bundle, null, SAXParserFactory.newInstance(), classes, classes);
+
+		WebXMLDefinition webXMLDefinition = webXMLDefinitionLoader.loadWebXML();
+
+		Map<String, FilterDefinition> filterDefinitions =
+			webXMLDefinition.getFilterDefinitions();
+
+		FilterDefinition filterDefinition = filterDefinitions.get(
+			"Mock Filter");
+
+		Map<String, String> initParameters = HashMapBuilder.put(
+			"name1", "web"
+		).put(
+			"name2", "fragment"
+		).build();
+
+		Assert.assertEquals(
+			initParameters, filterDefinition.getInitParameters());
+
+		Map<String, ServletDefinition> servletDefinitions =
+			webXMLDefinition.getServletDefinitions();
+
+		ServletDefinition servletDefinition = servletDefinitions.get(
+			"Mock Servlet");
+
+		Assert.assertEquals(
+			initParameters, servletDefinition.getInitParameters());
 	}
 
 	private void _testWebXMLDefinition(

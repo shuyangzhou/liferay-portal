@@ -7,6 +7,7 @@ package com.liferay.websocket.whiteboard.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.websocket.whiteboard.test.encode.client.EncodeWebSocketClient;
@@ -22,6 +23,9 @@ import jakarta.websocket.ContainerProvider;
 import jakarta.websocket.Decoder;
 import jakarta.websocket.Encoder;
 import jakarta.websocket.Endpoint;
+import jakarta.websocket.EndpointConfig;
+import jakarta.websocket.RemoteEndpoint;
+import jakarta.websocket.Session;
 import jakarta.websocket.WebSocketContainer;
 
 import java.net.URI;
@@ -46,6 +50,7 @@ import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
+import org.osgi.framework.Constants;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -170,6 +175,59 @@ public class WebSocketEndpointTest {
 
 		Assert.assertEquals("echo", example.getData());
 		Assert.assertEquals(2, example.getNumber());
+	}
+
+	@Test
+	public void testServiceRanking() throws Exception {
+		try (AutoCloseable autoCloseable1 = _registerEndpoint(10, "ranking 10");
+			AutoCloseable autoCloseable2 = _registerEndpoint(0, "ranking 0")) {
+
+			WebSocketContainer webSocketContainer =
+				ContainerProvider.getWebSocketContainer();
+
+			SynchronousQueue<String> synchronousQueue =
+				new SynchronousQueue<>();
+
+			URI uri = new URI(
+				"ws://localhost:" + PortalUtil.getPortalServerPort(false) +
+					"/o/websocket/ranking");
+
+			webSocketContainer.connectToServer(
+				new TextWebSocketClient(synchronousQueue), uri);
+
+			Assert.assertEquals(
+				"ranking 10", synchronousQueue.poll(1, TimeUnit.HOURS));
+		}
+	}
+
+	private AutoCloseable _registerEndpoint(int serviceRanking, String text) {
+		Bundle bundle = FrameworkUtil.getBundle(WebSocketEndpointTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		ServiceRegistration<Endpoint> serviceRegistration =
+			bundleContext.registerService(
+				Endpoint.class,
+				new Endpoint() {
+
+					@Override
+					public void onOpen(
+						Session session, EndpointConfig endpointConfig) {
+
+						RemoteEndpoint.Async async = session.getAsyncRemote();
+
+						async.sendText(text);
+					}
+
+				},
+				HashMapDictionaryBuilder.<String, Object>put(
+					Constants.SERVICE_RANKING, serviceRanking
+				).put(
+					"org.osgi.http.websocket.endpoint.path",
+					"/o/websocket/ranking"
+				).build());
+
+		return serviceRegistration::unregister;
 	}
 
 	private static ServiceRegistration<Endpoint> _endpointServiceRegistration;

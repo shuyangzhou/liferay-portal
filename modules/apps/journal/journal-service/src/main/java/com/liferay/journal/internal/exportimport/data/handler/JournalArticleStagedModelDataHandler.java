@@ -35,6 +35,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerControl;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.exportimport.kernel.staging.constants.StagingConstants;
@@ -70,6 +71,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ImageLocalService;
@@ -80,6 +82,7 @@ import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.trash.TrashHandler;
 import com.liferay.portal.kernel.trash.TrashHandlerRegistryUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -444,13 +447,18 @@ public class JournalArticleStagedModelDataHandler
 					JournalArticleConstants.
 						SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA) {
 
-				FileEntry fileEntry = _dlAppLocalService.getFileEntry(
+				FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(
 					article.getSmallImageId());
 
-				if (fileEntry != null) {
+				if ((fileEntry != null) &&
+					!_hasNotExportableStatus(fileEntry, portletDataContext)) {
+
 					StagedModelDataHandlerUtil.exportReferenceStagedModel(
 						portletDataContext, article, fileEntry,
 						PortletDataContext.REFERENCE_TYPE_DEPENDENCY);
+				}
+				else {
+					_removeSmallImage(article);
 				}
 			}
 			else if ((article.getSmallImageSource() ==
@@ -487,16 +495,7 @@ public class JournalArticleStagedModelDataHandler
 						smallImagePath, smallImage.getTextObj());
 				}
 				else {
-					if (_log.isWarnEnabled()) {
-						_log.warn(
-							StringBundler.concat(
-								"Unable to export small image ",
-								article.getSmallImageId(), " to article ",
-								article.getArticleId()));
-					}
-
-					article.setSmallImage(false);
-					article.setSmallImageId(0);
+					_removeSmallImage(article);
 				}
 			}
 		}
@@ -1445,6 +1444,29 @@ public class JournalArticleStagedModelDataHandler
 		return article.getResourcePrimKey();
 	}
 
+	private boolean _hasNotExportableStatus(
+			FileEntry fileEntry, PortletDataContext portletDataContext)
+		throws Exception {
+
+		if (fileEntry.isInTrash()) {
+			return true;
+		}
+
+		if (portletDataContext.isInitialPublication()) {
+			return false;
+		}
+
+		FileVersion fileVersion = fileEntry.getFileVersion();
+
+		StagedModelDataHandler<?> stagedModelDataHandler =
+			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
+				fileEntry.getModelClassName());
+
+		return !ArrayUtil.contains(
+			stagedModelDataHandler.getExportableStatuses(),
+			fileVersion.getStatus());
+	}
+
 	private void _importAssetDisplayPage(
 			PortletDataContext portletDataContext, JournalArticle article,
 			JournalArticle importedArticle)
@@ -1596,6 +1618,18 @@ public class JournalArticleStagedModelDataHandler
 		}
 
 		return false;
+	}
+
+	private void _removeSmallImage(JournalArticle article) {
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to export small image ", article.getSmallImageId(),
+					" to article ", article.getArticleId()));
+		}
+
+		article.setSmallImage(false);
+		article.setSmallImageId(0);
 	}
 
 	private void _renameDLFolder(

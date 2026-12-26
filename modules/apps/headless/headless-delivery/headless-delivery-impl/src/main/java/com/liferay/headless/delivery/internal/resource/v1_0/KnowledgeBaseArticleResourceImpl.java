@@ -29,6 +29,7 @@ import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.service.KBArticleService;
 import com.liferay.knowledge.base.service.KBFolderService;
+import com.liferay.knowledge.base.util.AdminHelper;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
@@ -531,6 +532,14 @@ public class KnowledgeBaseArticleResourceImpl
 		).build();
 	}
 
+	private Date _getFutureDate(Date date) {
+		if ((date != null) && date.after(new Date())) {
+			return date;
+		}
+
+		return null;
+	}
+
 	private Page<KnowledgeBaseArticle> _getKnowledgeBaseArticlesPage(
 			Map<String, Map<String, String>> actions,
 			UnsafeConsumer<BooleanQuery, Exception> booleanQueryUnsafeConsumer,
@@ -675,18 +684,30 @@ public class KnowledgeBaseArticleResourceImpl
 			taxonomyCategoryIds = new Long[0];
 		}
 
+		Date displayDate = knowledgeBaseArticle.getDatePublished();
+
+		if (displayDate == null) {
+			displayDate = kbArticle.getDisplayDate();
+		}
+
 		return _toKnowledgeBaseArticle(
 			_kbArticleService.updateKBArticle(
 				kbArticle.getResourcePrimKey(), knowledgeBaseArticle.getTitle(),
 				knowledgeBaseArticle.getArticleBody(),
-				knowledgeBaseArticle.getDescription(), null, null,
-				knowledgeBaseArticle.getDatePublished(), null, null, null, null,
+				knowledgeBaseArticle.getDescription(),
+				_adminHelper.unescapeSections(kbArticle.getSections()),
+				kbArticle.getSourceURL(), displayDate,
+				_getFutureDate(kbArticle.getExpirationDate()),
+				_getFutureDate(kbArticle.getReviewDate()), null, null,
 				_createServiceContext(
 					taxonomyCategoryIds,
 					GetterUtil.getStringValues(
 						knowledgeBaseArticle.getKeywords()),
 					kbArticle.getGroupId(), knowledgeBaseArticle)));
 	}
+
+	@Reference
+	private AdminHelper _adminHelper;
 
 	@Reference
 	private Aggregations _aggregations;

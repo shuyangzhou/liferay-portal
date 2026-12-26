@@ -74,6 +74,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -85,6 +86,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -113,6 +115,8 @@ import java.io.Serializable;
 import java.text.Format;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -438,7 +442,7 @@ public class ViewChangesDisplayContext {
 
 		CTClosure ctClosure = null;
 
-		Map<Long, Set<Long>> classNameIdClassPKsMap = new HashMap<>();
+		Map<Long, Map<Long, CTEntry>> ctEntryMaps = new HashMap<>();
 		Map<ModelInfoKey, ModelInfo> modelInfoMap = new HashMap<>();
 
 		List<CTEntry> ctEntries = _ctEntryLocalService.getCTCollectionCTEntries(
@@ -452,10 +456,10 @@ public class ViewChangesDisplayContext {
 					ctEntry.getModelClassNameId(), ctEntry.getModelClassPK()),
 				new ModelInfo(modelKeyCounter++));
 
-			Set<Long> classPKs = classNameIdClassPKsMap.computeIfAbsent(
-				ctEntry.getModelClassNameId(), key -> new HashSet<>());
+			Map<Long, CTEntry> ctEntryMap = ctEntryMaps.computeIfAbsent(
+				ctEntry.getModelClassNameId(), key -> new HashMap<>());
 
-			classPKs.add(ctEntry.getModelClassPK());
+			ctEntryMap.put(ctEntry.getModelClassPK(), ctEntry);
 		}
 
 		if ((_modelClassNameId != 0) && (_modelClassPK != 0) &&
@@ -472,11 +476,6 @@ public class ViewChangesDisplayContext {
 				if (modelInfoMap.get(selectedModelInfoKey) == null) {
 					modelInfoMap.put(
 						selectedModelInfoKey, new ModelInfo(modelKeyCounter++));
-
-					Set<Long> classPKs = classNameIdClassPKsMap.computeIfAbsent(
-						_modelClassNameId, key -> new HashSet<>());
-
-					classPKs.add(_modelClassPK);
 				}
 
 				for (Map.Entry<Long, List<Long>> entry :
@@ -496,12 +495,6 @@ public class ViewChangesDisplayContext {
 
 						modelInfoMap.put(
 							modelInfoKey, new ModelInfo(modelKeyCounter++));
-
-						Set<Long> classPKs =
-							classNameIdClassPKsMap.computeIfAbsent(
-								classNameId, key -> new HashSet<>());
-
-						classPKs.add(classPK);
 					}
 				}
 			}
@@ -510,9 +503,20 @@ public class ViewChangesDisplayContext {
 			}
 		}
 
+		Map<Long, Set<Long>> classNameIdClassPKsMap =
+			_getClassNameIdClassPKsMap(ctClosure);
+
+		List<Long> modelClassPKs = new ArrayList<>();
+
+		for (Set<Long> classPKs : classNameIdClassPKsMap.values()) {
+			modelClassPKs.addAll(classPKs);
+		}
+
 		Map<Long, Document> ctEntryDocuments =
 			DisplayContextUtil.getCTEntryDocuments(
-				_ctCollection.getCtCollectionId(), _themeDisplay);
+				_ctCollection.getCtCollectionId(),
+				ArrayUtil.toLongArray(classNameIdClassPKsMap.keySet()),
+				ArrayUtil.toLongArray(modelClassPKs), _themeDisplay);
 
 		Map<Long, String> typeNameCacheMap = new HashMap<>();
 
@@ -524,8 +528,11 @@ public class ViewChangesDisplayContext {
 			}
 
 			_populateEntryValues(
-				ctEntryDocuments, modelInfoMap, entry.getKey(),
-				entry.getValue(), typeNameCacheMap);
+				ctEntryDocuments,
+				ctEntryMaps.getOrDefault(
+					entry.getKey(), Collections.emptyMap()),
+				modelInfoMap, entry.getKey(), entry.getValue(),
+				typeNameCacheMap);
 		}
 
 		_reactData = HashMapBuilder.<String, Object>put(
@@ -1122,6 +1129,34 @@ public class ViewChangesDisplayContext {
 		).build();
 	}
 
+	private Map<Long, Set<Long>> _getClassNameIdClassPKsMap(
+		CTClosure ctClosure) {
+
+		Map<Long, Set<Long>> classNameIdClassPKsMap =
+			HashMapBuilder.<Long, Set<Long>>put(
+				_modelClassNameId, SetUtil.fromArray(_modelClassPK)
+			).build();
+
+		if (ctClosure == null) {
+			return classNameIdClassPKsMap;
+		}
+
+		List<Map<Long, List<Long>>> pksMaps = Arrays.asList(
+			ctClosure.getChildPKsMap(_modelClassNameId, _modelClassPK),
+			ctClosure.getParentPKsMap(_modelClassNameId, _modelClassPK));
+
+		for (Map<Long, List<Long>> pksMap : pksMaps) {
+			for (Map.Entry<Long, List<Long>> entry : pksMap.entrySet()) {
+				Set<Long> classPKs = classNameIdClassPKsMap.computeIfAbsent(
+					entry.getKey(), key -> new HashSet<>());
+
+				classPKs.addAll(entry.getValue());
+			}
+		}
+
+		return classNameIdClassPKsMap;
+	}
+
 	private JSONObject _getContextViewJSONObject(
 		CTClosure ctClosure, Map<ModelInfoKey, ModelInfo> modelInfoMap) {
 
@@ -1635,25 +1670,20 @@ public class ViewChangesDisplayContext {
 	}
 
 	private <T extends BaseModel<T>> void _populateEntryValues(
-			Map<Long, Document> ctEntryDocuments,
+			Map<Long, Document> ctEntryDocuments, Map<Long, CTEntry> ctEntryMap,
 			Map<ModelInfoKey, ModelInfo> modelInfoMap, long modelClassNameId,
 			Set<Long> classPKs, Map<Long, String> typeNameCacheMap)
 		throws Exception {
 
 		Map<Serializable, T> baseModelMap = null;
 
-		Map<Serializable, CTEntry> ctEntryMap = new HashMap<>();
-
-		for (CTEntry ctEntry :
-				_ctEntryLocalService.getCTEntries(
-					_ctCollection.getCtCollectionId(), modelClassNameId)) {
-
-			ctEntryMap.put(ctEntry.getModelClassPK(), ctEntry);
-		}
-
 		for (long classPK : classPKs) {
 			ModelInfo modelInfo = modelInfoMap.get(
 				new ModelInfoKey(modelClassNameId, classPK));
+
+			if (modelInfo == null) {
+				continue;
+			}
 
 			CTEntry ctEntry = ctEntryMap.get(classPK);
 

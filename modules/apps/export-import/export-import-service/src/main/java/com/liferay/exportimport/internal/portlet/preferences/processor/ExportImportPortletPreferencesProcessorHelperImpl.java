@@ -197,7 +197,7 @@ public class ExportImportPortletPreferencesProcessorHelperImpl
 			portletPreferences, key, importPortletPreferencesNewValueFunction);
 	}
 
-	private String _getRemoteGroupExternalReferenceCode(Group group) {
+	private String _fetchRemoteGroupExternalReferenceCode(Group group) {
 		UnicodeProperties typeSettingsUnicodeProperties =
 			group.getTypeSettingsProperties();
 
@@ -255,6 +255,23 @@ public class ExportImportPortletPreferencesProcessorHelperImpl
 		}
 
 		return null;
+	}
+
+	private String _getRemoteGroupExternalReferenceCode(Group group) {
+		PortletDataContext portletDataContext =
+			PortletDataContextThreadLocal.getPortletDataContext();
+
+		if (portletDataContext == null) {
+			return _fetchRemoteGroupExternalReferenceCode(group);
+		}
+
+		Map<Long, String> remoteGroupExternalReferenceCodes =
+			(Map<Long, String>)portletDataContext.getNewPrimaryKeysMap(
+				Group.class + ".remoteGroupExternalReferenceCode");
+
+		return remoteGroupExternalReferenceCodes.computeIfAbsent(
+			group.getGroupId(),
+			groupId -> _fetchRemoteGroupExternalReferenceCode(group));
 	}
 
 	private void _updateExportPortletPreferencesClassPKs(

@@ -45,6 +45,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
@@ -151,14 +152,18 @@ public class CommerceSubscriptionEntryLocalServiceImpl
 							deliverySubscriptionTypeSettingsUnicodeProperties));
 			commerceSubscriptionEntry.setDeliverySubscriptionStatus(
 				CommerceSubscriptionEntryConstants.SUBSCRIPTION_STATUS_ACTIVE);
+
+			UnicodeProperties deliveryDateUnicodeProperties =
+				_getDeliveryDateUnicodeProperties(
+					deliverySubscriptionTypeSettingsUnicodeProperties);
+
 			commerceSubscriptionEntry.setDeliveryNextIterationDate(
 				deliveryCPSubscriptionType.getSubscriptionNextIterationDate(
 					user.getTimeZone(), deliverySubscriptionLength,
-					deliverySubscriptionTypeSettingsUnicodeProperties, null));
+					deliveryDateUnicodeProperties, null));
 			commerceSubscriptionEntry.setDeliveryStartDate(
 				deliveryCPSubscriptionType.getSubscriptionStartDate(
-					user.getTimeZone(),
-					deliverySubscriptionTypeSettingsUnicodeProperties));
+					user.getTimeZone(), deliveryDateUnicodeProperties));
 		}
 		else {
 			commerceSubscriptionEntry.
@@ -268,8 +273,9 @@ public class CommerceSubscriptionEntryLocalServiceImpl
 			cpSubscriptionType.getSubscriptionNextIterationDate(
 				user.getTimeZone(),
 				commerceSubscriptionEntry.getDeliverySubscriptionLength(),
-				commerceSubscriptionEntry.
-					getDeliverySubscriptionTypeSettingsUnicodeProperties(),
+				_getDeliveryDateUnicodeProperties(
+					commerceSubscriptionEntry.
+						getDeliverySubscriptionTypeSettingsUnicodeProperties()),
 				commerceSubscriptionEntry.getDeliveryNextIterationDate());
 
 		commerceSubscriptionEntry.setDeliveryNextIterationDate(
@@ -616,6 +622,29 @@ public class CommerceSubscriptionEntryLocalServiceImpl
 		}
 
 		return commerceSubscriptionEntries;
+	}
+
+	private UnicodeProperties _getDeliveryDateUnicodeProperties(
+		UnicodeProperties deliverySubscriptionTypeSettingsUnicodeProperties) {
+
+		UnicodeProperties unicodeProperties = new UnicodeProperties(
+			deliverySubscriptionTypeSettingsUnicodeProperties, true);
+
+		for (String key :
+				deliverySubscriptionTypeSettingsUnicodeProperties.keySet()) {
+
+			if (!key.startsWith("delivery")) {
+				continue;
+			}
+
+			unicodeProperties.setProperty(
+				StringUtil.lowerCaseFirstLetter(
+					StringUtil.removeFirst(key, "delivery")),
+				deliverySubscriptionTypeSettingsUnicodeProperties.getProperty(
+					key));
+		}
+
+		return unicodeProperties;
 	}
 
 	private BaseModelSearchResult<CommerceSubscriptionEntry>

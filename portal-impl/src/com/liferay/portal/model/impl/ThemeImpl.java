@@ -200,11 +200,6 @@ public class ThemeImpl extends PluginBaseImpl implements Theme {
 	}
 
 	@Override
-	public boolean getLoadFromServletContext() {
-		return _loadFromServletContext;
-	}
-
-	@Override
 	public String getName() {
 		return _name;
 	}
@@ -280,19 +275,6 @@ public class ThemeImpl extends PluginBaseImpl implements Theme {
 		}
 
 		return value;
-	}
-
-	@Override
-	public String[] getSettingOptions(String key) {
-		String[] options = null;
-
-		ThemeSetting themeSetting = _themeSettingsMap.get(key);
-
-		if (themeSetting != null) {
-			options = themeSetting.getOptions();
-		}
-
-		return options;
 	}
 
 	@Override
@@ -393,11 +375,6 @@ public class ThemeImpl extends PluginBaseImpl implements Theme {
 	@Override
 	public String getVirtualPath() {
 		return _virtualPath;
-	}
-
-	@Override
-	public boolean getWARFile() {
-		return _warFile;
 	}
 
 	@Override
@@ -521,18 +498,6 @@ public class ThemeImpl extends PluginBaseImpl implements Theme {
 		}
 		else {
 			_warFile = false;
-		}
-	}
-
-	@Override
-	public void setSetting(String key, String value) {
-		ThemeSetting themeSetting = _themeSettingsMap.get(key);
-
-		if (themeSetting != null) {
-			themeSetting.setValue(value);
-		}
-		else {
-			addSetting(key, value, false, null, null, null);
 		}
 	}
 

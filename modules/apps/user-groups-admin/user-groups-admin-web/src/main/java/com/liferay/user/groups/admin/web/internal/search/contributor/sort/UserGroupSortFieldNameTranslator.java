@@ -24,13 +24,6 @@ public class UserGroupSortFieldNameTranslator
 
 	@Override
 	public String getSortFieldName(String orderByCol) {
-		if (orderByCol.equals("description")) {
-			return "description";
-		}
-		else if (orderByCol.equals("name")) {
-			return "name";
-		}
-
 		return orderByCol;
 	}
 

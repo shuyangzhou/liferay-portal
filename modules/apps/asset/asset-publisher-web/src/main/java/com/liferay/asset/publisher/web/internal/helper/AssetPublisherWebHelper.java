@@ -5,10 +5,13 @@
 
 package com.liferay.asset.publisher.web.internal.helper;
 
+import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.model.ClassType;
+import com.liferay.asset.kernel.model.ClassTypeField;
+import com.liferay.asset.kernel.model.ClassTypeReader;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
@@ -525,6 +528,53 @@ public class AssetPublisherWebHelper {
 			assetEntryQueryProcessor.processAssetEntryQuery(
 				user, portletPreferences, assetEntryQuery);
 		}
+	}
+
+	public void setDDMStructureFieldAttributes(
+			AssetEntryQuery assetEntryQuery,
+			PortletPreferences portletPreferences)
+		throws PortalException {
+
+		long[] classNameIds = assetEntryQuery.getClassNameIds();
+		long[] classTypeIds = assetEntryQuery.getClassTypeIds();
+		String ddmStructureFieldName = portletPreferences.getValue(
+			"ddmStructureFieldName", null);
+		String ddmStructureFieldValue = portletPreferences.getValue(
+			"ddmStructureFieldValue", null);
+
+		if (!GetterUtil.getBoolean(
+				portletPreferences.getValue(
+					"subtypeFieldsFilterEnabled", null)) ||
+			(classNameIds.length != 1) || (classTypeIds.length != 1) ||
+			Validator.isNull(ddmStructureFieldName) ||
+			Validator.isNull(ddmStructureFieldValue)) {
+
+			return;
+		}
+
+		AssetRendererFactory<?> assetRendererFactory =
+			AssetRendererFactoryRegistryUtil.
+				getAssetRendererFactoryByClassNameId(classNameIds[0]);
+
+		ClassTypeReader classTypeReader =
+			assetRendererFactory.getClassTypeReader();
+
+		Locale locale = LocaleUtil.getMostRelevantLocale();
+
+		ClassType classType = classTypeReader.getClassType(
+			classTypeIds[0], locale);
+
+		ClassTypeField classTypeField = classType.getClassTypeField(
+			ddmStructureFieldName);
+
+		assetEntryQuery.setAttribute(
+			"ddmStructureFieldName",
+			encodeName(
+				classTypeField.getClassTypeId(),
+				classTypeField.getFieldReference(), locale));
+
+		assetEntryQuery.setAttribute(
+			"ddmStructureFieldValue", ddmStructureFieldValue);
 	}
 
 	public void subscribe(

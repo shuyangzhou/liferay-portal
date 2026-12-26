@@ -1513,7 +1513,9 @@ public class PortletDataContextImpl implements PortletDataContext {
 			return false;
 		}
 
-		if (_missingReferences.isEmpty()) {
+		if (_importMissingReferences == null) {
+			_importMissingReferences = new HashSet<>();
+
 			List<Element> missingReferenceElements =
 				_missingReferencesElement.elements();
 
@@ -1533,14 +1535,14 @@ public class PortletDataContextImpl implements PortletDataContext {
 				String missingReferenceKey = _getReferenceKey(
 					missingReferenceClassName, missingReferenceClassPK);
 
-				_missingReferences.add(missingReferenceKey);
+				_importMissingReferences.add(missingReferenceKey);
 			}
 		}
 
 		String className = referenceElement.attributeValue("class-name");
 		String classPK = referenceElement.attributeValue("class-pk");
 
-		return _missingReferences.contains(
+		return _importMissingReferences.contains(
 			_getReferenceKey(className, classPK));
 	}
 
@@ -1710,6 +1712,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 
 	@Override
 	public void setMissingReferencesElement(Element missingReferencesElement) {
+		_importMissingReferences = null;
 		_missingReferencesElement = missingReferencesElement;
 	}
 
@@ -2886,6 +2889,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 	private Map<String, Map<String, List<Element>>> _importDataElementsMap;
 	private Map<String, Element> _importDataGroupElements;
 	private transient Element _importDataRootElement;
+	private transient Set<String> _importMissingReferences;
 	private transient long[] _layoutIds;
 	private String _layoutSetPrototypeUuid;
 	private final transient LockManager _lockManager;

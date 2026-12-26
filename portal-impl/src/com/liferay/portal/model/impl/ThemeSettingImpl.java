@@ -63,26 +63,6 @@ public class ThemeSettingImpl implements Serializable, ThemeSetting {
 	}
 
 	@Override
-	public void setConfigurable(boolean configurable) {
-		_configurable = configurable;
-	}
-
-	@Override
-	public void setOptions(String[] options) {
-		_options = options;
-	}
-
-	@Override
-	public void setScript(String script) {
-		_script = script;
-	}
-
-	@Override
-	public void setType(String type) {
-		_type = type;
-	}
-
-	@Override
 	public void setValue(String value) {
 		_value = value;
 	}
@@ -91,10 +71,10 @@ public class ThemeSettingImpl implements Serializable, ThemeSetting {
 
 	private static final long serialVersionUID = 1L;
 
-	private boolean _configurable;
-	private String[] _options;
-	private String _script;
-	private String _type;
+	private final boolean _configurable;
+	private final String[] _options;
+	private final String _script;
+	private final String _type;
 	private String _value;
 
 }

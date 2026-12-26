@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * @author Michael C. Han
  */
-public class GeoPolygonFilter extends BaseFilter {
+public class GeoPolygonFilter implements Filter {
 
 	public GeoPolygonFilter(String field) {
 		_field = field;

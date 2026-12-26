@@ -39,9 +39,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -190,37 +192,31 @@ public class TranslateObjectEntryCMSServlet extends BaseCMSServlet {
 			return;
 		}
 
-		File file = null;
+		List<File> files = new ArrayList<>();
 		Locale locale = portal.getLocale(httpServletRequest);
-		String zipFileName = StringPool.BLANK;
-		ZipWriter zipWriter = new ZipWriter();
 
-		for (Map.Entry<String, List<Long>> entry : objectEntryIds.entrySet()) {
-			file = _translationManager.getXLIFFZipFile(
-				entry.getKey(), ArrayUtil.toLongArray(entry.getValue()),
-				xliffMimeType, locale, sourceLanguageId, targetLanguageIds);
+		try {
+			for (Map.Entry<String, List<Long>> entry :
+					objectEntryIds.entrySet()) {
 
-			zipFileName = file.getName();
-
-			if (objectEntryIds.size() <= 1) {
-				continue;
+				files.add(
+					_translationManager.getXLIFFZipFile(
+						entry.getKey(), ArrayUtil.toLongArray(entry.getValue()),
+						xliffMimeType, locale, sourceLanguageId,
+						targetLanguageIds));
 			}
 
-			zipWriter.addEntry(
-				file.getName(), new AutoDeleteFileInputStream(file));
+			_sendFile(files, httpServletRequest, httpServletResponse);
 		}
+		finally {
+			for (File file : files) {
+				file.delete();
 
-		if (objectEntryIds.size() > 1) {
-			file = zipWriter.getFile();
-			zipFileName = "translations-" + Time.getTimestamp() + ".zip";
+				File directory = file.getParentFile();
+
+				directory.delete();
+			}
 		}
-
-		InputStream inputStream = new AutoDeleteFileInputStream(file);
-
-		ServletResponseUtil.sendFile(
-			httpServletRequest, httpServletResponse, zipFileName, inputStream,
-			0, ContentTypes.APPLICATION_ZIP,
-			HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT);
 	}
 
 	private Set<String> _getAllowedClassNames(long companyId) {
@@ -264,6 +260,36 @@ public class TranslateObjectEntryCMSServlet extends BaseCMSServlet {
 		}
 
 		return jsonArray;
+	}
+
+	private void _sendFile(
+			List<File> files, HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse)
+		throws IOException {
+
+		File file = files.get(0);
+
+		String fileName = file.getName();
+
+		if (files.size() > 1) {
+			ZipWriter zipWriter = new ZipWriter();
+
+			for (File curFile : files) {
+				try (InputStream inputStream = new FileInputStream(curFile)) {
+					zipWriter.addEntry(curFile.getName(), inputStream);
+				}
+			}
+
+			file = zipWriter.getFile();
+			fileName = "translations-" + Time.getTimestamp() + ".zip";
+		}
+
+		InputStream inputStream = new AutoDeleteFileInputStream(file);
+
+		ServletResponseUtil.sendFile(
+			httpServletRequest, httpServletResponse, fileName, inputStream, 0,
+			ContentTypes.APPLICATION_ZIP,
+			HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT);
 	}
 
 	private static final String[] _ALLOWED_OBJECT_ENTRY_ERCS = {

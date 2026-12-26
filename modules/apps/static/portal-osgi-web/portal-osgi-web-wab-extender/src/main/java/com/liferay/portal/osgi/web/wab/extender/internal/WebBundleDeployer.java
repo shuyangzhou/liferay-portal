@@ -19,7 +19,6 @@ import java.io.IOException;
 
 import java.net.URL;
 
-import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.Properties;
 import java.util.Set;
@@ -29,7 +28,6 @@ import java.util.concurrent.ConcurrentMap;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
-import org.osgi.framework.wiring.BundleRevision;
 
 /**
  * @author Raymond Augé
@@ -38,12 +36,10 @@ import org.osgi.framework.wiring.BundleRevision;
 public class WebBundleDeployer {
 
 	public WebBundleDeployer(
-		BundleContext bundleContext, JSPServletFactory jspServletFactory,
-		Dictionary<String, Object> properties) {
+		BundleContext bundleContext, JSPServletFactory jspServletFactory) {
 
 		_bundleContext = bundleContext;
 		_jspServletFactory = jspServletFactory;
-		_properties = properties;
 	}
 
 	public void close() {
@@ -123,22 +119,12 @@ public class WebBundleDeployer {
 		}
 	}
 
-	public boolean isFragmentBundle(Bundle bundle) {
-		BundleRevision bundleRevision = bundle.adapt(BundleRevision.class);
-
-		if ((bundleRevision.getTypes() & BundleRevision.TYPE_FRAGMENT) == 0) {
-			return false;
-		}
-
-		return true;
-	}
-
 	private void _initWabBundle(Bundle bundle) {
 		try {
 			WabBundleProcessor wabBundleProcessor = new WabBundleProcessor(
 				bundle, _jspServletFactory);
 
-			wabBundleProcessor.init(_properties);
+			wabBundleProcessor.init();
 
 			_wabBundleProcessors.put(bundle, wabBundleProcessor);
 		}
@@ -154,7 +140,6 @@ public class WebBundleDeployer {
 
 	private final BundleContext _bundleContext;
 	private final JSPServletFactory _jspServletFactory;
-	private final Dictionary<String, Object> _properties;
 	private final ConcurrentMap<Bundle, WabBundleProcessor>
 		_wabBundleProcessors = new ConcurrentHashMap<>();
 

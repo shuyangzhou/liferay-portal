@@ -83,20 +83,34 @@ public class SegmentsExperimentAnalyticsTopHeadDynamicInclude
 		sb.writeTo(httpServletResponse.getWriter());
 	}
 
+	private String _getSegmentsExperienceKey(long segmentsExperienceId) {
+		SegmentsExperience segmentsExperience =
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				segmentsExperienceId);
+
+		if (segmentsExperience == null) {
+			return SegmentsExperienceConstants.KEY_DEFAULT;
+		}
+
+		return segmentsExperience.getSegmentsExperienceKey();
+	}
+
 	private Map<String, String> _getValues(
 		Locale locale, long segmentsExperienceId,
 		SegmentsExperiment segmentsExperiment) {
 
 		String segmentsExperienceKey = SegmentsExperienceConstants.KEY_DEFAULT;
 		String segmentsExperienceName = LanguageUtil.get(locale, "default");
+
 		String segmentsExperimentId = StringPool.BLANK;
 		String segmentsVariantId = StringPool.BLANK;
 
 		if (segmentsExperiment != null) {
-			segmentsExperienceId = segmentsExperiment.getSegmentsExperienceId();
 			segmentsExperimentId =
 				segmentsExperiment.getSegmentsExperimentKey();
-			segmentsVariantId = segmentsExperienceKey;
+			segmentsVariantId = _getSegmentsExperienceKey(segmentsExperienceId);
+
+			segmentsExperienceId = segmentsExperiment.getSegmentsExperienceId();
 		}
 
 		SegmentsExperience segmentsExperience =

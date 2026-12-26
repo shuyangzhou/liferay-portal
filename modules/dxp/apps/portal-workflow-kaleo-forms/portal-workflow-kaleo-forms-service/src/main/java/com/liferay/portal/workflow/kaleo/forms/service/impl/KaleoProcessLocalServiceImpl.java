@@ -5,6 +5,7 @@
 
 package com.liferay.portal.workflow.kaleo.forms.service.impl;
 
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.dynamic.data.lists.constants.DDLRecordSetConstants;
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
@@ -340,6 +341,9 @@ public class KaleoProcessLocalServiceImpl
 			kaleoProcess.getDDLRecordSetId());
 
 		for (DDLRecord ddlRecord : ddlRecords) {
+			_assetEntryLocalService.deleteEntry(
+				KaleoProcess.class.getName(), ddlRecord.getRecordId());
+
 			_workflowInstanceLinkLocalService.deleteWorkflowInstanceLinks(
 				kaleoProcess.getCompanyId(), kaleoProcess.getGroupId(),
 				KaleoProcess.class.getName(), ddlRecord.getRecordId());
@@ -435,6 +439,9 @@ public class KaleoProcessLocalServiceImpl
 			throw new KaleoProcessDDMTemplateIdException();
 		}
 	}
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;

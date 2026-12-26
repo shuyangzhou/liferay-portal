@@ -12,6 +12,8 @@ SearchContainer<?> searchContainer = (SearchContainer)request.getAttribute("life
 
 ResultRow row = (ResultRow)request.getAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW);
 
+CPCatalogEntry cpCatalogEntry = (CPCatalogEntry)row.getObject();
+
 int productEntryOrder = searchContainer.getStart() + row.getPos();
 
 boolean last = productEntryOrder == (searchContainer.getTotal() - 1);
@@ -23,7 +25,7 @@ boolean last = productEntryOrder == (searchContainer.getTotal() - 1);
 	<c:when test="<%= (productEntryOrder > 0) && !last %>">
 
 		<%
-		String taglibDownURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionDown('" + productEntryOrder + "')";
+		String taglibDownURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionDown('" + cpCatalogEntry.getCPDefinitionId() + "')";
 		%>
 
 		<liferay-ui:icon
@@ -34,7 +36,7 @@ boolean last = productEntryOrder == (searchContainer.getTotal() - 1);
 		/>
 
 		<%
-		String taglibUpURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionUp('" + productEntryOrder + "')";
+		String taglibUpURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionUp('" + cpCatalogEntry.getCPDefinitionId() + "')";
 		%>
 
 		<liferay-ui:icon
@@ -47,7 +49,7 @@ boolean last = productEntryOrder == (searchContainer.getTotal() - 1);
 	<c:when test="<%= productEntryOrder == 0 %>">
 
 		<%
-		String taglibDownURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionDown('" + productEntryOrder + "')";
+		String taglibDownURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionDown('" + cpCatalogEntry.getCPDefinitionId() + "')";
 		%>
 
 		<liferay-ui:icon
@@ -60,7 +62,7 @@ boolean last = productEntryOrder == (searchContainer.getTotal() - 1);
 	<c:when test="<%= last %>">
 
 		<%
-		String taglibUpURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionUp('" + productEntryOrder + "')";
+		String taglibUpURL = "javascript:" + liferayPortletResponse.getNamespace() + "moveSelectionUp('" + cpCatalogEntry.getCPDefinitionId() + "')";
 		%>
 
 		<liferay-ui:icon

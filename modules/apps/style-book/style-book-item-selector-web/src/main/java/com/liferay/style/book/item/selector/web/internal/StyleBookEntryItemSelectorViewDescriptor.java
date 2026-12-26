@@ -10,7 +10,7 @@ import com.liferay.frontend.token.definition.FrontendTokenDefinition;
 import com.liferay.frontend.token.definition.FrontendTokenDefinitionRegistry;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
-import com.liferay.item.selector.criteria.AssetEntryItemSelectorReturnType;
+import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
@@ -74,7 +74,7 @@ public class StyleBookEntryItemSelectorViewDescriptor
 
 	@Override
 	public ItemSelectorReturnType getItemSelectorReturnType() {
-		return new AssetEntryItemSelectorReturnType();
+		return new UUIDItemSelectorReturnType();
 	}
 
 	@Override

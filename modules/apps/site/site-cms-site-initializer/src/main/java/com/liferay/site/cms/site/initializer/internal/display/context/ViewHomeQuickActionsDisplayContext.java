@@ -11,14 +11,9 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -38,11 +33,9 @@ import java.util.Objects;
 public class ViewHomeQuickActionsDisplayContext {
 
 	public ViewHomeQuickActionsDisplayContext(
-		GroupLocalService groupLocalService,
 		ObjectDefinitionService objectDefinitionService,
 		ThemeDisplay themeDisplay) {
 
-		_groupLocalService = groupLocalService;
 		_objectDefinitionService = objectDefinitionService;
 		_themeDisplay = themeDisplay;
 	}
@@ -81,36 +74,6 @@ public class ViewHomeQuickActionsDisplayContext {
 		).put(
 			"title", objectDefinition.getLabel(_themeDisplay.getLocale())
 		).build();
-	}
-
-	private JSONArray _getDepotEntriesJSONArray(List<Long> groupIds) {
-		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
-
-		for (Long groupId : groupIds) {
-			JSONObject jsonObject = _getJSONObject(groupId);
-
-			if (jsonObject == null) {
-				continue;
-			}
-
-			jsonArray.put(jsonObject);
-		}
-
-		return jsonArray;
-	}
-
-	private JSONObject _getJSONObject(long groupId) {
-		Group group = _groupLocalService.fetchGroup(groupId);
-
-		if (group == null) {
-			return null;
-		}
-
-		return JSONUtil.put(
-			"groupId", group.getGroupId()
-		).put(
-			"name", group.getName(_themeDisplay.getLocale())
-		);
 	}
 
 	private String _getObjectEntryFolderExternalReferenceCode(
@@ -161,10 +124,12 @@ public class ViewHomeQuickActionsDisplayContext {
 					});
 
 			for (ObjectDefinition objectDefinition : objectDefinitions) {
-				JSONArray depotEntriesJSONArray = _getDepotEntriesJSONArray(
-					ActionUtil.getAcceptedDepotEntryGroupIds(
-						depotEntryGroupIds,
-						objectDefinition.getObjectDefinitionId()));
+				JSONArray depotEntriesJSONArray =
+					SectionDisplayContextUtil.getDepotEntriesJSONArray(
+						ActionUtil.getAcceptedDepotEntryGroupIds(
+							depotEntryGroupIds,
+							objectDefinition.getObjectDefinitionId()),
+						_themeDisplay.getLocale());
 
 				if (depotEntriesJSONArray.length() == 0) {
 					continue;
@@ -230,7 +195,6 @@ public class ViewHomeQuickActionsDisplayContext {
 		"L_FILES", "document-default"
 	).build();
 
-	private final GroupLocalService _groupLocalService;
 	private final ObjectDefinitionService _objectDefinitionService;
 	private List<Map<String, Object>> _quickActions;
 	private final ThemeDisplay _themeDisplay;

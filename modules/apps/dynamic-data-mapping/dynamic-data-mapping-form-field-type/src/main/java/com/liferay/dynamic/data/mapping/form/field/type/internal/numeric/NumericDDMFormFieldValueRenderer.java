@@ -61,7 +61,8 @@ public class NumericDDMFormFieldValueRenderer
 			DecimalFormat decimalFormat =
 				NumericDDMFormFieldUtil.getDecimalFormat(locale);
 
-			return decimalFormat.parse(valueString);
+			return decimalFormat.parse(
+				NumericDDMFormFieldUtil.getFormattedValue(locale, valueString));
 		}
 		catch (ParseException parseException) {
 			if (_log.isDebugEnabled()) {

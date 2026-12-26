@@ -23,7 +23,6 @@ async function getReplaceItems({
 	const formData = new FormData();
 
 	const objectEntries = fdsItems.map((item) => ({
-		className: item.entryClassName,
 		objectEntryId: item.embedded.id,
 	}));
 

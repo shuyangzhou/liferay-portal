@@ -85,7 +85,7 @@ public class DiscountCategoryUtil {
 
 		long categoryId = GetterUtil.getLong(discountCategory.getCategoryId());
 
-		if (categoryId > 0) {
+		if ((categoryId > 0) && !LazyReferencingThreadLocal.isEnabled()) {
 			assetCategory = assetCategoryLocalService.fetchAssetCategory(
 				categoryId);
 

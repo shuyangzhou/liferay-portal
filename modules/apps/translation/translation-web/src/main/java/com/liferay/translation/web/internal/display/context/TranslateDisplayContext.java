@@ -9,16 +9,12 @@ import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.field.InfoFieldSetEntry;
 import com.liferay.info.field.InfoFieldValue;
-import com.liferay.info.field.type.HTMLInfoFieldType;
-import com.liferay.info.field.type.InfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.info.form.InfoForm;
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.CharPool;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -30,12 +26,8 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.sanitizer.SanitizerException;
-import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
@@ -44,16 +36,13 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceServiceUtil;
 import com.liferay.translation.constants.TranslationPortletKeys;
 import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.service.TranslationEntryLocalServiceUtil;
-import com.liferay.translation.util.TranslationInfoFieldCheckerUtil;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
@@ -61,8 +50,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -72,7 +59,7 @@ import java.util.Objects;
 /**
  * @author Alejandro Tardín
  */
-public class TranslateDisplayContext {
+public class TranslateDisplayContext extends BaseTranslationDisplayContext {
 
 	public TranslateDisplayContext(
 		List<String> availableSourceLanguageIds,
@@ -85,6 +72,8 @@ public class TranslateDisplayContext {
 		InfoItemFieldValues sourceInfoItemFieldValues, String sourceLanguageId,
 		InfoItemFieldValues targetInfoItemFieldValues,
 		String targetLanguageId) {
+
+		super(PortalUtil.getHttpServletRequest(liferayPortletRequest));
 
 		_availableSourceLanguageIds = availableSourceLanguageIds;
 		_availableTargetLanguageIds = availableTargetLanguageIds;
@@ -106,21 +95,11 @@ public class TranslateDisplayContext {
 		_sourceLocale = LocaleUtil.fromLanguageId(_sourceLanguageId);
 
 		_targetLocale = LocaleUtil.fromLanguageId(_targetLanguageId);
-
-		_themeDisplay = (ThemeDisplay)_httpServletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
 	}
 
 	public String getAutoTranslateURL() {
 		return PortalUtil.getPortalURL(_httpServletRequest) +
 			PortalUtil.getPathModule() + "/translation/auto_translate";
-	}
-
-	public boolean getBooleanValue(
-		InfoField<TextInfoFieldType> infoField,
-		InfoFieldType.Attribute<TextInfoFieldType, Boolean> attribute) {
-
-		return GetterUtil.getBoolean(infoField.getAttribute(attribute));
 	}
 
 	public String getInfoFieldLabel(InfoField infoField) {
@@ -174,7 +153,7 @@ public class TranslateDisplayContext {
 								"id", infoFieldId
 							).put(
 								"label",
-								infoField.getLabel(_themeDisplay.getLocale())
+								infoField.getLabel(themeDisplay.getLocale())
 							).put(
 								"multiline",
 								html ||
@@ -201,7 +180,7 @@ public class TranslateDisplayContext {
 				).put(
 					"legend",
 					getInfoFieldSetLabel(
-						infoFieldSetEntry, _themeDisplay.getLocale())
+						infoFieldSetEntry, themeDisplay.getLocale())
 				).build());
 		}
 
@@ -285,46 +264,15 @@ public class TranslateDisplayContext {
 		return null;
 	}
 
-	public List<InfoField> getInfoFields(InfoFieldSetEntry infoFieldSetEntry) {
-		if (infoFieldSetEntry instanceof InfoField) {
-			InfoField infoField = (InfoField)infoFieldSetEntry;
-
-			if (TranslationInfoFieldCheckerUtil.isTranslatable(infoField)) {
-				return Arrays.asList(infoField);
-			}
-		}
-		else if (infoFieldSetEntry instanceof InfoFieldSet) {
-			InfoFieldSet infoFieldSet = (InfoFieldSet)infoFieldSetEntry;
-
-			return ListUtil.filter(
-				infoFieldSet.getAllInfoFields(),
-				TranslationInfoFieldCheckerUtil::isTranslatable);
-		}
-
-		return Collections.emptyList();
-	}
-
-	public String getLanguageIdTitle(String languageId) {
-		return StringUtil.replace(
-			languageId, CharPool.UNDERLINE, CharPool.DASH);
-	}
-
 	public String getPublishButtonLabel() {
 		if (WorkflowDefinitionLinkLocalServiceUtil.hasWorkflowDefinitionLink(
-				_themeDisplay.getCompanyId(), _getGroupId(),
+				themeDisplay.getCompanyId(), _getGroupId(),
 				TranslationEntry.class.getName())) {
 
 			return "submit-for-workflow";
 		}
 
 		return "publish";
-	}
-
-	public String getSanitizedHTML(String html) throws SanitizerException {
-		return SanitizerUtil.sanitize(
-			_themeDisplay.getCompanyId(), _themeDisplay.getScopeGroupId(),
-			_themeDisplay.getUserId(), StringPool.BLANK, 0,
-			ContentTypes.TEXT_HTML, html);
 	}
 
 	public String getSaveButtonLabel() {
@@ -379,7 +327,7 @@ public class TranslateDisplayContext {
 
 	public String getTitle() {
 		if (_sourceInfoItemFieldValues == null) {
-			return LanguageUtil.get(_themeDisplay.getLocale(), "translation");
+			return LanguageUtil.get(themeDisplay.getLocale(), "translation");
 		}
 
 		InfoFieldValue<Object> infoFieldValue =
@@ -391,10 +339,10 @@ public class TranslateDisplayContext {
 		}
 
 		if (infoFieldValue == null) {
-			return LanguageUtil.get(_themeDisplay.getLocale(), "translation");
+			return LanguageUtil.get(themeDisplay.getLocale(), "translation");
 		}
 
-		return (String)infoFieldValue.getValue(_themeDisplay.getLocale());
+		return (String)infoFieldValue.getValue(themeDisplay.getLocale());
 	}
 
 	public Map<String, Object> getTranslateLanguagesSelectorData() {
@@ -436,14 +384,6 @@ public class TranslateDisplayContext {
 
 	public boolean isAutoTranslateEnabled() throws PortalException {
 		if (_booleanUnsafeSupplier.get() && hasTranslationPermission()) {
-			return true;
-		}
-
-		return false;
-	}
-
-	public boolean isHTMLInfoFieldType(InfoField infoField) {
-		if (infoField.getInfoFieldType() instanceof HTMLInfoFieldType) {
 			return true;
 		}
 
@@ -497,7 +437,7 @@ public class TranslateDisplayContext {
 			options.add(
 				HashMapBuilder.put(
 					"label",
-					segmentsExperience.getName(_themeDisplay.getLocale())
+					segmentsExperience.getName(themeDisplay.getLocale())
 				).put(
 					"value",
 					String.valueOf(segmentsExperience.getSegmentsExperienceId())
@@ -524,8 +464,7 @@ public class TranslateDisplayContext {
 		}
 		else {
 			_groupId = ParamUtil.getLong(
-				_httpServletRequest, "groupId",
-				_themeDisplay.getScopeGroupId());
+				_httpServletRequest, "groupId", themeDisplay.getScopeGroupId());
 		}
 
 		return _groupId;
@@ -535,7 +474,7 @@ public class TranslateDisplayContext {
 		String editorName = "ckeditor";
 
 		if (!FeatureFlagManagerUtil.isEnabled(
-				_themeDisplay.getCompanyId(), "LPD-11235")) {
+				themeDisplay.getCompanyId(), "LPD-11235")) {
 
 			editorName = "ckeditor5_classic";
 		}
@@ -556,7 +495,7 @@ public class TranslateDisplayContext {
 						return portletNamespace + infoFieldId;
 					}
 				).build(),
-				_themeDisplay,
+				themeDisplay,
 				RequestBackedPortletURLFactoryUtil.create(_httpServletRequest));
 
 		return editorConfiguration.getData();
@@ -608,7 +547,6 @@ public class TranslateDisplayContext {
 	private final InfoItemFieldValues _targetInfoItemFieldValues;
 	private final String _targetLanguageId;
 	private final Locale _targetLocale;
-	private final ThemeDisplay _themeDisplay;
 	private TranslationEntry _translationEntry;
 
 }

@@ -165,7 +165,7 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 			}
 		}
 		else if (isSelectionStyleManual()) {
-			List<CPCatalogEntry> catalogEntries = getCPCatalogEntries();
+			List<CPCatalogEntry> catalogEntries = getCPCatalogEntries(false);
 
 			if (catalogEntries == null) {
 				return null;

@@ -11,8 +11,10 @@ import com.liferay.commerce.discount.service.CommerceDiscountRelService;
 import com.liferay.commerce.product.exception.NoSuchCProductException;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
+import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.headless.commerce.admin.pricing.dto.v1_0.DiscountProduct;
+import com.liferay.headless.commerce.admin.pricing.internal.util.ProductUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Validator;
@@ -25,6 +27,7 @@ public class DiscountProductUtil {
 	public static CommerceDiscountRel addCommerceDiscountRel(
 			CProductLocalService cProductLocalService,
 			CommerceDiscountRelService commerceDiscountRelService,
+			CPDefinitionService cpDefinitionService,
 			DiscountProduct discountProduct, CommerceDiscount commerceDiscount,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -50,10 +53,21 @@ public class DiscountProductUtil {
 			}
 		}
 
+		long cpDefinitionId = ProductUtil.getCPDefinitionId(
+			cProduct, cpDefinitionService);
+
+		CommerceDiscountRel commerceDiscountRel =
+			commerceDiscountRelService.fetchCommerceDiscountRel(
+				commerceDiscount.getCommerceDiscountId(),
+				CPDefinition.class.getName(), cpDefinitionId);
+
+		if (commerceDiscountRel != null) {
+			return commerceDiscountRel;
+		}
+
 		return commerceDiscountRelService.addCommerceDiscountRel(
 			commerceDiscount.getCommerceDiscountId(),
-			CPDefinition.class.getName(), cProduct.getPublishedCPDefinitionId(),
-			null, serviceContext);
+			CPDefinition.class.getName(), cpDefinitionId, null, serviceContext);
 	}
 
 }

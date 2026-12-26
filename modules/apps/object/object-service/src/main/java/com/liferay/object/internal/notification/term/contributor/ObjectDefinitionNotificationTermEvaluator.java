@@ -135,8 +135,12 @@ public class ObjectDefinitionNotificationTermEvaluator
 			return null;
 		}
 
-		User user = _userLocalService.getUser(
+		User user = _userLocalService.fetchUser(
 			GetterUtil.getLong(termValues.get("creator")));
+
+		if (user == null) {
+			return StringPool.BLANK;
+		}
 
 		if (termName.equals("[%" + prefix + "_CREATOR%]")) {
 			if (context.equals(Context.RECIPIENT)) {
@@ -299,8 +303,8 @@ public class ObjectDefinitionNotificationTermEvaluator
 
 			User user = null;
 
-			if (objectDefinition.isSystem()) {
-				user = _userLocalService.getUser(
+			if (objectDefinition.isUnmodifiableSystemObject()) {
+				user = _userLocalService.fetchUser(
 					MapUtil.getLong(
 						_objectEntryLocalService.getSystemModelAttributes(
 							objectDefinition, primaryKey),
@@ -310,7 +314,11 @@ public class ObjectDefinitionNotificationTermEvaluator
 				ObjectEntry objectEntry =
 					_objectEntryLocalService.getObjectEntry(primaryKey);
 
-				user = _userLocalService.getUser(objectEntry.getUserId());
+				user = _userLocalService.fetchUser(objectEntry.getUserId());
+			}
+
+			if (user == null) {
+				return StringPool.BLANK;
 			}
 
 			return _getTermValue(
@@ -360,15 +368,6 @@ public class ObjectDefinitionNotificationTermEvaluator
 				relationshipObjectField =
 					_objectFieldLocalService.getObjectField(
 						objectRelationship.getObjectFieldId2());
-
-				if (Validator.isNull(
-						GetterUtil.getLong(
-							termValues.get(
-								relationshipObjectField.getName())))) {
-
-					return null;
-				}
-
 				parentObjectField = objectField;
 
 				break outerLoop;

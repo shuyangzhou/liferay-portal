@@ -421,7 +421,7 @@ public class TableJoinHolderFactory {
 	private static final Consumer<String> _emptyStringConsumer = string -> {
 	};
 	private static final Set<Operand> _validOperands = new HashSet<>(
-		Arrays.asList(Operand.AND, Operand.EQUAL, Operand.LIKE));
+		Arrays.asList(Operand.AND, Operand.EQUAL, Operand.IS, Operand.LIKE));
 	private static final FromStep _validationFromStep =
 		new ValidationFromStep();
 
@@ -466,12 +466,8 @@ public class TableJoinHolderFactory {
 			else if (astNode instanceof DefaultPredicate) {
 				DefaultPredicate defaultPredicate = (DefaultPredicate)astNode;
 
-				Operand operand = defaultPredicate.getOperand();
-
-				if (!_validOperands.contains(operand) &&
-					(_invalidOperand == null)) {
-
-					_invalidOperand = operand;
+				if ((_invalidOperand == null) && !_isValid(defaultPredicate)) {
+					_invalidOperand = defaultPredicate.getOperand();
 				}
 			}
 			else if (astNode instanceof From) {
@@ -510,6 +506,18 @@ public class TableJoinHolderFactory {
 
 		private JoinStepASTNodeListener(T table) {
 			_table = table;
+		}
+
+		private boolean _isValid(DefaultPredicate defaultPredicate) {
+			Operand operand = defaultPredicate.getOperand();
+
+			if ((operand == Operand.NOT_EQUAL) &&
+				(defaultPredicate.getRightExpression() instanceof Scalar)) {
+
+				return true;
+			}
+
+			return _validOperands.contains(operand);
 		}
 
 		private final Set<Table<?>> _columnTables = Collections.newSetFromMap(

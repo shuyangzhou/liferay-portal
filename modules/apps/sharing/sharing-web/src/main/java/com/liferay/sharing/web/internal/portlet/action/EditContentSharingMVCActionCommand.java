@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.sites.kernel.util.Sites;
 
@@ -67,27 +66,6 @@ public class EditContentSharingMVCActionCommand
 			typeSettingsUnicodeProperties.setProperty(
 				"contentSharingWithChildrenEnabled",
 				String.valueOf(contentSharingWithChildrenEnabled));
-
-			UnicodeProperties formTypeSettingsUnicodeProperties =
-				PropertiesParamUtil.getProperties(
-					actionRequest, "TypeSettingsProperties--");
-
-			typeSettingsUnicodeProperties.putAll(
-				formTypeSettingsUnicodeProperties);
-
-			if (liveGroup.hasStagingGroup()) {
-				Group stagingGroup = liveGroup.getStagingGroup();
-
-				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-					stagingGroup.getTypeSettingsProperties();
-
-				stagedGroupTypeSettingsUnicodeProperties.putAll(
-					formTypeSettingsUnicodeProperties);
-
-				_groupService.updateGroup(
-					stagingGroup.getGroupId(),
-					stagedGroupTypeSettingsUnicodeProperties.toString());
-			}
 
 			_groupService.updateGroup(
 				liveGroup.getGroupId(),

@@ -6,6 +6,8 @@
 package com.liferay.dynamic.data.lists.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.dynamic.data.lists.constants.DDLRecordConstants;
 import com.liferay.dynamic.data.lists.exception.RecordGroupIdException;
 import com.liferay.dynamic.data.lists.helper.DDLRecordSetTestHelper;
@@ -520,6 +522,34 @@ public class DDLRecordServiceTest {
 	}
 
 	@Test
+	public void testUpdateRecordDraftKeepsAssetEntry() throws Exception {
+		DDMForm ddmForm = createDDMForm();
+
+		ddmForm.addDDMFormField(createTextDDMFormField("Name", true, false));
+
+		DDMFormValues ddmFormValues = createDDMFormValues(ddmForm);
+
+		ddmFormValues.addDDMFormFieldValue(
+			createLocalizedDDMFormFieldValue("Name", "Joe Bloggs"));
+
+		DDLRecordTestHelper recordTestHelper = new DDLRecordTestHelper(
+			_group, addRecordSet(ddmForm));
+
+		DDLRecord record = recordTestHelper.addRecord(
+			ddmFormValues, WorkflowConstants.ACTION_PUBLISH);
+
+		updateRecord(
+			record.getRecordId(), record.getDDMFormValues(),
+			WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
+			record.getGroupId(), record.getUuid());
+
+		Assert.assertEquals(record.getRecordId(), assetEntry.getClassPK());
+		Assert.assertTrue(assetEntry.isVisible());
+	}
+
+	@Test
 	public void testUpdateRecordIncreaseRecordVersion() throws Exception {
 		DDMForm ddmForm = createDDMForm();
 
@@ -688,6 +718,9 @@ public class DDLRecordServiceTest {
 	}
 
 	private static Group _group;
+
+	@Inject
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Inject
 	private DDLRecordService _ddlRecordService;

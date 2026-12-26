@@ -14,10 +14,12 @@ import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.permission.CommerceProductViewPermission;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -42,8 +44,9 @@ import org.osgi.service.component.annotations.Reference;
 public class CPPublisherWebHelper {
 
 	public List<CPCatalogEntry> getCPCatalogEntries(
-			long commerceAccountId, long groupId,
-			PortletPreferences portletPreferences, ThemeDisplay themeDisplay)
+			long commerceAccountId, boolean deleteMissingCPCatalogEntries,
+			long groupId, PortletPreferences portletPreferences,
+			ThemeDisplay themeDisplay)
 		throws Exception {
 
 		List<CPCatalogEntry> cpCatalogEntries = new ArrayList<>();
@@ -58,10 +61,17 @@ public class CPPublisherWebHelper {
 				XMLUtil.getElementText(catalogEntryXml, "product-id"));
 
 			try {
+				if (!_commerceProductViewPermission.contains(
+						PermissionThreadLocal.getPermissionChecker(),
+						commerceAccountId, groupId, cpDefinitionId)) {
+
+					continue;
+				}
+
 				CPCatalogEntry cpCatalogEntry =
 					_cpDefinitionHelper.getCPCatalogEntry(
 						commerceAccountId, groupId, cpDefinitionId,
-						themeDisplay.getLocale());
+						themeDisplay.getLocale(), false);
 
 				if (cpCatalogEntry != null) {
 					cpCatalogEntries.add(cpCatalogEntry);
@@ -76,8 +86,10 @@ public class CPPublisherWebHelper {
 			}
 		}
 
-		removeAndStoreSelection(
-			missingAssetCPDefinitionIds, portletPreferences);
+		if (deleteMissingCPCatalogEntries) {
+			removeAndStoreSelection(
+				missingAssetCPDefinitionIds, portletPreferences);
+		}
 
 		return cpCatalogEntries;
 	}
@@ -297,6 +309,9 @@ public class CPPublisherWebHelper {
 
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;
+
+	@Reference
+	private CommerceProductViewPermission _commerceProductViewPermission;
 
 	@Reference
 	private CPDefinitionHelper _cpDefinitionHelper;

@@ -37,6 +37,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -120,7 +121,8 @@ public class TaskBreadcrumbComponentSectionFragmentRendererTest
 					_portal.getClassNameId(
 						_cmpTaskObjectDefinition.getClassName()),
 					StringPool.SLASH, _cmpTaskObjectEntry.getObjectEntryId(),
-					"?redirect=", themeDisplay.getURLCurrent())
+					"?redirect=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
 			).put(
 				"label", "Edit"
 			).put(

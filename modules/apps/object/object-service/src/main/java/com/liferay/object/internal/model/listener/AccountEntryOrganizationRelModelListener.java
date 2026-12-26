@@ -81,7 +81,8 @@ public class AccountEntryOrganizationRelModelListener
 		for (ObjectDefinition objectDefinition :
 				_objectDefinitionLocalService.getObjectDefinitions(true)) {
 
-			if ((objectDefinition.getCompanyId() !=
+			if (!objectDefinition.isActive() ||
+				(objectDefinition.getCompanyId() !=
 					accountEntryOrganizationRel.getCompanyId()) ||
 				!objectDefinition.isEnableIndexSearch() ||
 				objectDefinition.isUnmodifiableSystemObject()) {

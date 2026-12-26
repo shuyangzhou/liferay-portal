@@ -107,24 +107,6 @@ public class DDMUtil {
 	}
 
 	public static Fields getFields(
-			long ddmStructureId, long ddmTemplateId,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		return getDDM().getFields(
-			ddmStructureId, ddmTemplateId, serviceContext);
-	}
-
-	public static Fields getFields(
-			long ddmStructureId, long ddmTemplateId, String fieldNamespace,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		return getDDM().getFields(
-			ddmStructureId, ddmTemplateId, fieldNamespace, serviceContext);
-	}
-
-	public static Fields getFields(
 			long ddmStructureId, ServiceContext serviceContext)
 		throws PortalException {
 

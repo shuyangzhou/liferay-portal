@@ -147,6 +147,13 @@ public class ExportTranslationServlet extends HttpServlet {
 							file.getName(), inputStream,
 							ContentTypes.APPLICATION_ZIP);
 					}
+					finally {
+						file.delete();
+
+						File directory = file.getParentFile();
+
+						directory.delete();
+					}
 				}
 				finally {
 					ServiceContextThreadLocal.popServiceContext();

@@ -7,8 +7,6 @@ package com.liferay.portal.kernel.search;
 
 import com.liferay.portal.kernel.module.service.Snapshot;
 
-import java.util.List;
-
 /**
  * @author Brian Wing Shun Chan
  * @author Raymond Augé
@@ -57,12 +55,6 @@ public class SortFactoryUtil {
 		SortFactory sortFactory = _sortFactorySnapshot.get();
 
 		return sortFactory.getSort(clazz, orderByCol, orderByType);
-	}
-
-	public static Sort[] toArray(List<Sort> sorts) {
-		SortFactory sortFactory = _sortFactorySnapshot.get();
-
-		return sortFactory.toArray(sorts);
 	}
 
 	private static final Snapshot<SortFactory> _sortFactorySnapshot =

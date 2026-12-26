@@ -158,9 +158,7 @@ public class ObjectEntryKeywordQueryContributor
 			defaultLocale, searchContext.getQueryConfig(), searchContext);
 		_addTerm(booleanQuery, "extension", StringUtil.toLowerCase(keywords));
 
-		if (StringUtil.startsWith(keywords, CharPool.QUOTE) &&
-			StringUtil.endsWith(keywords, CharPool.QUOTE)) {
-
+		if (addObjectEntryTitle) {
 			if (defaultLocale != null) {
 				_addTerm(
 					booleanQuery, defaultLocalizedTitleFieldName, keywords);
@@ -171,17 +169,33 @@ public class ObjectEntryKeywordQueryContributor
 			}
 
 			_addTerm(booleanQuery, "objectEntryTitle", keywords);
+		}
+
+		if (StringUtil.startsWith(keywords, CharPool.QUOTE) &&
+			StringUtil.endsWith(keywords, CharPool.QUOTE)) {
 
 			try {
+				String unquotedKeywords = StringUtil.unquote(keywords);
+
 				for (ObjectField objectField : objectFields) {
 					if (_isTextField(objectField)) {
 						continue;
 					}
 
-					_contribute(
-						booleanQuery, defaultLocale, objectField,
-						Collections.singletonList(objectField.getName()),
-						searchContext, keywords);
+					if (objectField.compareBusinessType(
+							ObjectFieldConstants.BUSINESS_TYPE_ASSIGNEE)) {
+
+						_contribute(
+							booleanQuery, defaultLocale, objectField,
+							Collections.singletonList(objectField.getName()),
+							searchContext, keywords);
+					}
+					else {
+						_contribute(
+							booleanQuery, defaultLocale, objectField,
+							Collections.singletonList(objectField.getName()),
+							searchContext, unquotedKeywords);
+					}
 				}
 
 				_contributeTextObjectFields(
@@ -193,19 +207,6 @@ public class ObjectEntryKeywordQueryContributor
 			}
 		}
 		else {
-			if (addObjectEntryTitle) {
-				if (defaultLocale != null) {
-					_addTerm(
-						booleanQuery, defaultLocalizedTitleFieldName, keywords);
-				}
-
-				if (searchContext.getLocale() != null) {
-					_addTerm(booleanQuery, localizedTitleFieldName, keywords);
-				}
-
-				_addTerm(booleanQuery, "objectEntryTitle", keywords);
-			}
-
 			try {
 				_contributeTextObjectFields(
 					booleanQuery, defaultLocale, objectFields, searchContext,

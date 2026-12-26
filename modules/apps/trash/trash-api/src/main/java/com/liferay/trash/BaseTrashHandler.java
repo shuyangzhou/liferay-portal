@@ -10,11 +10,8 @@ import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ContainerModel;
 import com.liferay.portal.kernel.model.SystemEvent;
 import com.liferay.portal.kernel.model.SystemEventConstants;
@@ -300,15 +297,7 @@ public abstract class BaseTrashHandler implements TrashHandler {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		if (isRestorable(classPK)) {
-			restoreTrashEntry(userId, classPK);
-		}
-
-		Class<?> clazz = getClass();
-
-		_log.error("moveTrashEntry() is not implemented in " + clazz.getName());
-
-		throw new SystemException();
+		throw new UnsupportedOperationException();
 	}
 
 	@Override
@@ -328,8 +317,5 @@ public abstract class BaseTrashHandler implements TrashHandler {
 	protected abstract boolean hasPermission(
 			PermissionChecker permissionChecker, long classPK, String actionId)
 		throws PortalException;
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		BaseTrashHandler.class);
 
 }

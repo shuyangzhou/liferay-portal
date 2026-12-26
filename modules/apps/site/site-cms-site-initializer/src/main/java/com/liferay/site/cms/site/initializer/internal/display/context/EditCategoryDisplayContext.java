@@ -8,7 +8,6 @@ package com.liferay.site.cms.site.initializer.internal.display.context;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -17,7 +16,6 @@ import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -131,22 +129,10 @@ public class EditCategoryDisplayContext {
 			"isCreateNew", getCategoryId() == 0
 		).put(
 			"locales",
-			JSONUtil.toJSONArray(
+			SectionDisplayContextUtil.getLocalesJSONArray(
+				_themeDisplay.getLocale(),
 				_language.getCompanyAvailableLocales(
-					_themeDisplay.getCompanyId()),
-				locale -> {
-					String w3cLanguageId = LocaleUtil.toW3cLanguageId(locale);
-
-					return JSONUtil.put(
-						"id", LocaleUtil.toLanguageId(locale)
-					).put(
-						"label", w3cLanguageId
-					).put(
-						"name", locale.getDisplayName()
-					).put(
-						"symbol", StringUtil.toLowerCase(w3cLanguageId)
-					);
-				})
+					_themeDisplay.getCompanyId()))
 		).put(
 			"parentCategoryId", getParentCategoryId()
 		).put(

@@ -19,6 +19,7 @@ import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.PriceModifierProduct;
 import com.liferay.headless.commerce.admin.pricing.internal.util.CatalogUtil;
+import com.liferay.headless.commerce.admin.pricing.internal.util.ProductUtil;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
@@ -45,16 +46,17 @@ public class PriceModifierProductUtil {
 		ServiceContext serviceContext =
 			serviceContextHelper.getServiceContext();
 
-		CProduct cProduct = _getCProduct(
-			cProductLocalService, commerceCatalogService,
-			commerceCurrencyService, cpDefinitionService, priceModifierProduct,
-			serviceContext);
+		long cpDefinitionId = ProductUtil.getCPDefinitionId(
+			_getCProduct(
+				cProductLocalService, commerceCatalogService,
+				commerceCurrencyService, cpDefinitionService,
+				priceModifierProduct, serviceContext),
+			cpDefinitionService);
 
 		CommercePriceModifierRel commercePriceModifierRel =
 			commercePriceModifierRelService.fetchCommercePriceModifierRel(
 				commercePriceModifier.getCommercePriceModifierId(),
-				CPDefinition.class.getName(),
-				cProduct.getPublishedCPDefinitionId());
+				CPDefinition.class.getName(), cpDefinitionId);
 
 		if (commercePriceModifierRel != null) {
 			return commercePriceModifierRel;
@@ -62,8 +64,7 @@ public class PriceModifierProductUtil {
 
 		return commercePriceModifierRelService.addCommercePriceModifierRel(
 			commercePriceModifier.getCommercePriceModifierId(),
-			CPDefinition.class.getName(), cProduct.getPublishedCPDefinitionId(),
-			serviceContext);
+			CPDefinition.class.getName(), cpDefinitionId, serviceContext);
 	}
 
 	private static CProduct _getCProduct(
@@ -94,7 +95,7 @@ public class PriceModifierProductUtil {
 		long productId = GetterUtil.getLong(
 			priceModifierProduct.getProductId());
 
-		if (productId > 0) {
+		if ((productId > 0) && !LazyReferencingThreadLocal.isEnabled()) {
 			cProduct = cProductLocalService.fetchCProduct(productId);
 
 			if ((cProduct != null) &&

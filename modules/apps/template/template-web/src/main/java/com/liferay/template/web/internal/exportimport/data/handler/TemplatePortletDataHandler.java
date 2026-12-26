@@ -263,8 +263,7 @@ public class TemplatePortletDataHandler extends BasePortletDataHandler {
 				continue;
 			}
 
-			classNameIds.add(
-				_portal.getClassNameId(templateHandler.getClassName()));
+			classNameIds.add(className.getClassNameId());
 		}
 
 		return classNameIds;

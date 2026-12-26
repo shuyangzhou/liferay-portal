@@ -10,7 +10,7 @@ import com.liferay.portal.kernel.search.geolocation.GeoLocationPoint;
 /**
  * @author Michael C. Han
  */
-public class GeoBoundingBoxFilter extends BaseFilter {
+public class GeoBoundingBoxFilter implements Filter {
 
 	public GeoBoundingBoxFilter(
 		String field, GeoLocationPoint topLeftGeoLocationPoint,

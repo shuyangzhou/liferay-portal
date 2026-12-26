@@ -342,14 +342,25 @@ public class XLIFFTranslationSnapshotProvider
 		return LocaleUtil.fromLanguageId(sourceLanguageProperty.getValue());
 	}
 
-	private StartSubDocument _getStartSubdocument(List<Event> events) {
+	private StartSubDocument _getStartSubdocument(List<Event> events)
+		throws XLIFFFileException {
+
+		StartSubDocument startSubDocument = null;
+
 		for (Event event : events) {
-			if (event.isStartSubDocument()) {
-				return event.getStartSubDocument();
+			if (!event.isStartSubDocument()) {
+				continue;
 			}
+
+			if (startSubDocument != null) {
+				throw new XLIFFFileException.MustNotHaveMoreThanOne(
+					"Only one \"file\" element is allowed");
+			}
+
+			startSubDocument = event.getStartSubDocument();
 		}
 
-		return null;
+		return startSubDocument;
 	}
 
 	private Locale _getTargetLocale(StartSubDocument startSubDocument) {

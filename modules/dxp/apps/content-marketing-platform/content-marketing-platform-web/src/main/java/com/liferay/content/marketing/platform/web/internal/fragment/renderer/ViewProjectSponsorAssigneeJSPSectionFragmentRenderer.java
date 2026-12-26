@@ -10,7 +10,6 @@ import com.liferay.content.marketing.platform.web.internal.util.ObjectEntryUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -28,11 +27,6 @@ public class ViewProjectSponsorAssigneeJSPSectionFragmentRenderer
 	extends BaseJSPSectionFragmentRenderer {
 
 	@Override
-	public String getCollectionKey() {
-		return "project-sponsor-assignee";
-	}
-
-	@Override
 	protected Object getDisplayContext(HttpServletRequest httpServletRequest)
 		throws PortalException {
 
@@ -44,24 +38,16 @@ public class ViewProjectSponsorAssigneeJSPSectionFragmentRenderer
 		}
 
 		return new ViewProjectSponsorAssigneeSectionDisplayContext(
-			_language, objectEntry,
+			language, objectEntry,
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY),
 			_userLocalService);
 	}
 
 	@Override
-	protected String getJSPPath() {
-		return "/view_project_sponsor_assignee.jsp";
-	}
-
-	@Override
 	protected String getLabelKey() {
 		return "project-sponsor-assignee";
 	}
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private UserLocalService _userLocalService;

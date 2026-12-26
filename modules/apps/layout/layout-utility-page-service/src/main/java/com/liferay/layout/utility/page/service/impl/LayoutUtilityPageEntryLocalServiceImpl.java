@@ -545,6 +545,10 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 		externalReferenceCode = StringUtil.replace(
 			externalReferenceCode, CharPool.SPACE, CharPool.DASH);
 
+		externalReferenceCode = StringUtil.shorten(
+			externalReferenceCode, _EXTERNAL_REFERENCE_CODE_MAX_LENGTH,
+			StringPool.BLANK);
+
 		int count = 0;
 
 		while (true) {
@@ -556,8 +560,14 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 				return externalReferenceCode;
 			}
 
-			externalReferenceCode =
-				externalReferenceCode + CharPool.DASH + count++;
+			String suffix = StringPool.DASH + count++;
+
+			externalReferenceCode = StringUtil.shorten(
+				externalReferenceCode,
+				_EXTERNAL_REFERENCE_CODE_MAX_LENGTH - suffix.length(),
+				StringPool.BLANK);
+
+			externalReferenceCode = externalReferenceCode.concat(suffix);
 		}
 	}
 
@@ -632,6 +642,9 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 					" as a preview");
 		}
 	}
+
+	private static final int _EXTERNAL_REFERENCE_CODE_MAX_LENGTH =
+		75 - "-layout-draft-default".length();
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

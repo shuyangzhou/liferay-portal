@@ -9,18 +9,13 @@ import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 import com.liferay.translation.model.TranslationEntry;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -46,19 +41,6 @@ public class TranslationEntryModelDocumentContributor
 		document.addText(Field.TITLE, _getTitle(translationEntry));
 	}
 
-	private Locale _getLocale(TranslationEntry translationEntry)
-		throws PortalException {
-
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		if (serviceContext == null) {
-			return _portal.getSiteDefaultLocale(translationEntry.getGroupId());
-		}
-
-		return serviceContext.getLocale();
-	}
-
 	private String _getTitle(TranslationEntry translationEntry) {
 		try {
 			AssetRendererFactory<?> assetRendererFactory =
@@ -70,7 +52,8 @@ public class TranslationEntryModelDocumentContributor
 				assetRendererFactory.getAssetRenderer(
 					translationEntry.getTranslationEntryId());
 
-			return assetRenderer.getTitle(_getLocale(translationEntry));
+			return assetRenderer.getTitle(
+				_portal.getSiteDefaultLocale(translationEntry.getGroupId()));
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

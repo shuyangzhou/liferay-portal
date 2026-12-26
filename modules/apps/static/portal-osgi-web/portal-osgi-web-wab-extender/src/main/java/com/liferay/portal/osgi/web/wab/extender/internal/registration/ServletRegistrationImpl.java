@@ -53,10 +53,6 @@ public class ServletRegistrationImpl implements ServletRegistration.Dynamic {
 		return _jspFile;
 	}
 
-	public int getLoadOnStartup() {
-		return _loadOnStartup;
-	}
-
 	@Override
 	public Collection<String> getMappings() {
 		return _mappings;
@@ -87,18 +83,26 @@ public class ServletRegistrationImpl implements ServletRegistration.Dynamic {
 
 	@Override
 	public boolean setInitParameter(String name, String value) {
-		boolean exists = _initParameters.containsKey(name);
+		if (_initParameters.containsKey(name)) {
+			return false;
+		}
 
 		_initParameters.put(name, value);
 
-		return exists;
+		return true;
 	}
 
 	@Override
 	public Set<String> setInitParameters(Map<String, String> initParameters) {
-		_initParameters = initParameters;
+		Set<String> names = new HashSet<>(initParameters.keySet());
 
-		return new HashSet<>();
+		names.retainAll(_initParameters.keySet());
+
+		if (names.isEmpty()) {
+			_initParameters.putAll(initParameters);
+		}
+
+		return names;
 	}
 
 	public void setInstance(Servlet instance) {
@@ -111,7 +115,6 @@ public class ServletRegistrationImpl implements ServletRegistration.Dynamic {
 
 	@Override
 	public void setLoadOnStartup(int loadOnStartup) {
-		_loadOnStartup = loadOnStartup;
 	}
 
 	@Override
@@ -135,10 +138,9 @@ public class ServletRegistrationImpl implements ServletRegistration.Dynamic {
 
 	private boolean _asyncSupported;
 	private String _className;
-	private Map<String, String> _initParameters = new HashMap<>();
+	private final Map<String, String> _initParameters = new HashMap<>();
 	private Servlet _instance;
 	private String _jspFile;
-	private int _loadOnStartup;
 	private final Collection<String> _mappings = new HashSet<>();
 	private String _name;
 

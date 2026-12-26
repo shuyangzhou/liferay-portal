@@ -172,15 +172,6 @@ public class DDMFormValidationException extends PortalException {
 	public static class MustSetOptionsForField
 		extends DDMFormValidationException {
 
-		public MustSetOptionsForField(String fieldName) {
-			super(
-				String.format(
-					"At least one option must be set for field name %s",
-					fieldName));
-
-			_fieldName = fieldName;
-		}
-
 		public MustSetOptionsForField(String fieldLabel, String fieldName) {
 			super(
 				String.format(
@@ -199,7 +190,7 @@ public class DDMFormValidationException extends PortalException {
 			return _fieldName;
 		}
 
-		private String _fieldLabel;
+		private final String _fieldLabel;
 		private final String _fieldName;
 
 	}

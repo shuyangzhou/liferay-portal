@@ -5,6 +5,9 @@
 
 package com.liferay.headless.commerce.admin.shipment.internal.util.v1_0;
 
+import com.liferay.commerce.exception.DuplicateCommerceShipmentItemExternalReferenceCodeException;
+import com.liferay.commerce.exception.NoSuchOrderItemException;
+import com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -53,6 +56,14 @@ public class ShipmentItemUtil {
 		}
 
 		if (commerceShipmentItem != null) {
+			if (commerceShipmentItem.getCommerceShipmentId() !=
+					commerceShipment.getCommerceShipmentId()) {
+
+				throw new DuplicateCommerceShipmentItemExternalReferenceCodeException(
+					"Another shipment has an item with external reference " +
+						"code " + externalReferenceCode);
+			}
+
 			defaultOrderItemId = commerceShipmentItem.getCommerceOrderItemId();
 			defaultQuantity = commerceShipmentItem.getQuantity();
 			defaultWarehouseId =
@@ -97,6 +108,14 @@ public class ShipmentItemUtil {
 			return commerceInventoryWarehouse.getCommerceInventoryWarehouseId();
 		}
 
+		if (Validator.isNotNull(
+				shipmentItem.getWarehouseExternalReferenceCode())) {
+
+			throw new NoSuchInventoryWarehouseException(
+				"Unable to find warehouse with external reference code " +
+					shipmentItem.getWarehouseExternalReferenceCode());
+		}
+
 		return defaultCommerceInventoryWarehouseId;
 	}
 
@@ -120,6 +139,14 @@ public class ShipmentItemUtil {
 
 		if (commerceOrderItem != null) {
 			return commerceOrderItem.getCommerceOrderItemId();
+		}
+
+		if (Validator.isNotNull(
+				shipmentItem.getOrderItemExternalReferenceCode())) {
+
+			throw new NoSuchOrderItemException(
+				"Unable to find order item with external reference code " +
+					shipmentItem.getOrderItemExternalReferenceCode());
 		}
 
 		return defaultCommerceOrderItemId;

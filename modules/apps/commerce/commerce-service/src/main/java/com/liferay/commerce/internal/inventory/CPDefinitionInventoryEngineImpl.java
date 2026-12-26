@@ -15,6 +15,7 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.service.CPDAvailabilityEstimateLocalService;
 import com.liferay.commerce.service.CPDefinitionInventoryLocalService;
+import com.liferay.commerce.service.CommerceAvailabilityEstimateLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -75,6 +76,21 @@ public class CPDefinitionInventoryEngineImpl
 	public String getAvailabilityEstimate(
 			long cpConfigurationListId, CPInstance cpInstance, Locale locale)
 		throws PortalException {
+
+		CPConfigurationEntry cpConfigurationEntry = _fetchCPConfigurationEntry(
+			cpConfigurationListId, cpInstance);
+
+		if (cpConfigurationEntry != null) {
+			CommerceAvailabilityEstimate commerceAvailabilityEstimate =
+				_commerceAvailabilityEstimateLocalService.
+					fetchCommerceAvailabilityEstimate(
+						cpConfigurationEntry.
+							getCommerceAvailabilityEstimateId());
+
+			if (commerceAvailabilityEstimate != null) {
+				return commerceAvailabilityEstimate.getTitle(locale);
+			}
+		}
 
 		CPDefinition cpDefinition = cpInstance.getCPDefinition();
 
@@ -309,6 +325,10 @@ public class CPDefinitionInventoryEngineImpl
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CPDefinitionInventoryEngineImpl.class);
+
+	@Reference
+	private CommerceAvailabilityEstimateLocalService
+		_commerceAvailabilityEstimateLocalService;
 
 	@Reference
 	private CPDefinitionInventoryLocalService

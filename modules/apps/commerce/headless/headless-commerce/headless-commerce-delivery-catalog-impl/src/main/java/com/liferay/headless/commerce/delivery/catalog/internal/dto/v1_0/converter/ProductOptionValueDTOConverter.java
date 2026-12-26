@@ -501,13 +501,12 @@ public class ProductOptionValueDTOConverter
 			corEntryTypeItems.add(
 				new COREntryTypeItem(
 					commerceOptionValueCPInstance.getCPDefinitionId(),
-					commerceOptionValueCPInstance.getCPInstanceId(),
 					cpDefinitionOptionValueRel.getQuantity()));
 		}
 
 		corEntryTypeItems.add(
 			new COREntryTypeItem(
-				cpInstance.getCPDefinitionId(), cpInstance.getCPInstanceId(),
+				cpInstance.getCPDefinitionId(),
 				cpDefinitionOptionValueRel.getQuantity()));
 
 		COREntryType corEntryType = _corEntryTypeRegistry.getCOREntryType(

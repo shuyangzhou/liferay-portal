@@ -13,8 +13,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.style.book.constants.StyleBookPortletKeys;
-import com.liferay.style.book.exception.NoSuchEntryException;
-import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.service.StyleBookEntryLocalService;
 import com.liferay.style.book.service.StyleBookEntryService;
 
@@ -46,26 +44,9 @@ public class DiscardDraftStyleBookEntryMVCActionCommand
 			actionRequest, "styleBookEntryId");
 
 		try {
-			StyleBookEntry styleBookEntry =
-				_styleBookEntryLocalService.fetchStyleBookEntry(
-					styleBookEntryId);
-
-			if (styleBookEntry == null) {
-				throw new NoSuchEntryException();
-			}
-
-			long draftStyleBookEntryId = styleBookEntryId;
-
-			if (styleBookEntry.isHead()) {
-				StyleBookEntry draftStyleBookEntry =
-					_styleBookEntryLocalService.getDraft(styleBookEntryId);
-
-				draftStyleBookEntryId =
-					draftStyleBookEntry.getStyleBookEntryId();
-			}
-
 			_styleBookEntryService.discardDraftStyleBookEntry(
-				draftStyleBookEntryId);
+				DraftStyleBookEntryUtil.getDraftStyleBookEntryId(
+					styleBookEntryId, _styleBookEntryLocalService));
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {

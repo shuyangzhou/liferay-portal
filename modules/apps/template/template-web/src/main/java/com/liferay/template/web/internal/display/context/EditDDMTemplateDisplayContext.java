@@ -171,9 +171,7 @@ public class EditDDMTemplateDisplayContext {
 		else if (Validator.isNotNull(ddmTemplate.getSmallImageURL())) {
 			_smallImageSource = "url";
 		}
-		else if ((ddmTemplate.getSmallImageId() > 0) &&
-				 Validator.isNull(ddmTemplate.getSmallImageURL())) {
-
+		else if (ddmTemplate.getSmallImageId() > 0) {
 			_smallImageSource = "file";
 		}
 

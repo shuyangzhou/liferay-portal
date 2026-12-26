@@ -521,4 +521,4 @@ public interface ObjectDefinitionLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2085231753
+// LIFERAY-SERVICE-BUILDER-HASH:320267271

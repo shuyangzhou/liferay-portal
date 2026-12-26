@@ -52,6 +52,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -218,7 +219,7 @@ public class ExportFormInstanceMVCResourceCommandTest {
 		);
 
 		Mockito.when(
-			ddmFormInstanceRecord.getDDMFormValues()
+			ddmFormInstanceRecordVersion.getDDMFormValues()
 		).thenReturn(
 			ddmFormValues
 		);
@@ -270,6 +271,8 @@ public class ExportFormInstanceMVCResourceCommandTest {
 			ddmFormInstanceRecordWriter
 		);
 
+		TimeZone timeZone = TimeZone.getTimeZone("Asia/Tokyo");
+
 		String expectedContent = StringBundler.concat(
 			LinkedHashMapBuilder.put(
 				"reference1", "Campo 1"
@@ -294,7 +297,8 @@ public class ExportFormInstanceMVCResourceCommandTest {
 					"modifiedDate",
 					() -> {
 						Format dateTimeFormat =
-							FastDateFormatFactoryUtil.getDateTime(locale);
+							FastDateFormatFactoryUtil.getDateTime(
+								locale, timeZone);
 
 						return dateTimeFormat.format(statusDate);
 					}
@@ -308,9 +312,9 @@ public class ExportFormInstanceMVCResourceCommandTest {
 				_exportFormInstanceMVCResourceCommand, "_export",
 				new Class<?>[] {
 					long.class, Locale.class, OrderByComparator.class,
-					String.class
+					TimeZone.class, String.class
 				},
-				1L, locale, orderByComparator, "csv"));
+				1L, locale, orderByComparator, timeZone, "csv"));
 	}
 
 	@Test
@@ -387,7 +391,7 @@ public class ExportFormInstanceMVCResourceCommandTest {
 			Mockito.mock(DDMFormInstanceRecordVersion.class);
 
 		Mockito.when(
-			ddmFormInstanceRecord.getDDMFormValues()
+			ddmFormInstanceRecordVersion.getDDMFormValues()
 		).thenReturn(
 			ddmFormValues1
 		);
@@ -431,11 +435,15 @@ public class ExportFormInstanceMVCResourceCommandTest {
 			"aprovado"
 		);
 
+		TimeZone timeZone = TimeZone.getTimeZone("Asia/Tokyo");
+
 		List<Map<String, String>> ddmFormFieldValues =
 			ReflectionTestUtil.invoke(
 				_exportFormInstanceMVCResourceCommand, "_getDDMFormFieldValues",
-				new Class<?>[] {Map.class, List.class, Locale.class},
-				ddmFormFields, ddmFormInstanceRecords, locale);
+				new Class<?>[] {
+					Map.class, List.class, Locale.class, TimeZone.class
+				},
+				ddmFormFields, ddmFormInstanceRecords, locale, timeZone);
 
 		Map<String, String> valuesMap = ddmFormFieldValues.get(0);
 
@@ -443,7 +451,8 @@ public class ExportFormInstanceMVCResourceCommandTest {
 		Assert.assertEquals(
 			LocaleUtil.US.toString(), valuesMap.get("languageId"));
 
-		Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(locale);
+		Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(
+			locale, timeZone);
 
 		String modifiedDate = dateTimeFormat.format(statusDate);
 
@@ -459,6 +468,10 @@ public class ExportFormInstanceMVCResourceCommandTest {
 
 		inOrder.verify(
 			ddmFormInstanceRecord, Mockito.times(1)
+		).getFormInstanceRecordVersion();
+
+		inOrder.verify(
+			ddmFormInstanceRecordVersion, Mockito.times(1)
 		).getDDMFormValues();
 
 		inOrder.verify(
@@ -466,10 +479,6 @@ public class ExportFormInstanceMVCResourceCommandTest {
 		).render(
 			Mockito.any(DDMFormFieldValue.class), Mockito.any(Locale.class)
 		);
-
-		inOrder.verify(
-			ddmFormInstanceRecord, Mockito.times(1)
-		).getFormInstanceRecordVersion();
 
 		inOrder.verify(
 			ddmFormInstanceRecordVersion, Mockito.times(1)

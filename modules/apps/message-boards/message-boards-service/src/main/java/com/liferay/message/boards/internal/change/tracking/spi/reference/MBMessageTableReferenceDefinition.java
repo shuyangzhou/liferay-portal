@@ -9,6 +9,8 @@ import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
 import com.liferay.document.library.kernel.model.DLFileEntryTable;
+import com.liferay.message.boards.constants.MBCategoryConstants;
+import com.liferay.message.boards.model.MBCategoryTable;
 import com.liferay.message.boards.model.MBDiscussion;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBMessageTable;
@@ -124,6 +126,18 @@ public class MBMessageTableReferenceDefinition
 		).parentColumnReference(
 			MBMessageTable.INSTANCE.messageId,
 			MBMessageTable.INSTANCE.rootMessageId
+		).referenceInnerJoin(
+			fromStep -> fromStep.from(
+				MBCategoryTable.INSTANCE
+			).innerJoinON(
+				MBMessageTable.INSTANCE,
+				MBMessageTable.INSTANCE.categoryId.eq(
+					MBCategoryTable.INSTANCE.categoryId
+				).and(
+					MBMessageTable.INSTANCE.categoryId.neq(
+						MBCategoryConstants.DISCUSSION_CATEGORY_ID)
+				)
+			)
 		);
 	}
 

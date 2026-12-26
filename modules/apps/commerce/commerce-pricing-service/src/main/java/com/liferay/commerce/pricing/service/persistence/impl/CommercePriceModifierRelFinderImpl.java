@@ -89,7 +89,7 @@ public class CommercePriceModifierRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(AssetCategory.name)", StringPool.LIKE, true,
+					sql, "LOWER(AssetCategory.name)", StringPool.LIKE, true,
 					keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
@@ -156,7 +156,7 @@ public class CommercePriceModifierRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CPDefinitionLocalization.name)",
+					sql, "LOWER(CPDefinitionLocalization.name)",
 					StringPool.LIKE, true, keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
@@ -224,7 +224,7 @@ public class CommercePriceModifierRelFinderImpl
 
 			if (Validator.isNotNull(title)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CommercePricingClass.title)", StringPool.LIKE,
+					sql, "LOWER(CommercePricingClass.title)", StringPool.LIKE,
 					true, keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
@@ -293,7 +293,7 @@ public class CommercePriceModifierRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(AssetCategory.name)", StringPool.LIKE, true,
+					sql, "LOWER(AssetCategory.name)", StringPool.LIKE, true,
 					keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
@@ -354,7 +354,7 @@ public class CommercePriceModifierRelFinderImpl
 
 			if (Validator.isNotNull(name)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CPDefinitionLocalization.name)",
+					sql, "LOWER(CPDefinitionLocalization.name)",
 					StringPool.LIKE, true, keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}
@@ -416,7 +416,7 @@ public class CommercePriceModifierRelFinderImpl
 
 			if (Validator.isNotNull(title)) {
 				sql = _customSQL.replaceKeywords(
-					sql, "(LOWER(CommercePricingClass.title)", StringPool.LIKE,
+					sql, "LOWER(CommercePricingClass.title)", StringPool.LIKE,
 					true, keywords);
 				sql = _customSQL.replaceAndOperator(sql, false);
 			}

@@ -59,6 +59,7 @@ import com.liferay.object.service.ObjectStateLocalService;
 import com.liferay.object.system.JaxRsApplicationDescriptor;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.EagerServiceTrackerCustomizer;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
@@ -84,6 +85,7 @@ import com.liferay.portal.vulcan.extension.ExtensionProviderRegistry;
 import com.liferay.template.info.item.provider.TemplateInfoItemFieldSetProvider;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -116,6 +118,15 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 				_serviceTrackerList) {
 
 			_apply(company.getCompanyId(), systemObjectDefinitionManager);
+		}
+	}
+
+	@Override
+	public void portalInstanceUnregistered(Company company) throws Exception {
+		for (Map<Long, ActivationScope> activationScopes :
+				_activationScopesMap.values()) {
+
+			_close(activationScopes.remove(company.getCompanyId()));
 		}
 	}
 
@@ -177,6 +188,18 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 					SystemObjectDefinitionManager
 						systemObjectDefinitionManager) {
 
+					Map<Long, ActivationScope> activationScopes =
+						_activationScopesMap.remove(
+							systemObjectDefinitionManager);
+
+					if (activationScopes != null) {
+						for (ActivationScope activationScope :
+								activationScopes.values()) {
+
+							_close(activationScope);
+						}
+					}
+
 					bundleContext.ungetService(serviceReference);
 				}
 
@@ -229,29 +252,40 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 			String itemClassName = ObjectDefinitionUtil.getItemClassName(
 				objectDefinition);
 
-			_bundleContext.registerService(
-				InfoCollectionProvider.class,
-				new SystemObjectEntrySingleFormVariationInfoCollectionProvider(
-					itemClassName, objectDefinition,
-					systemObjectDefinitionManager),
-				HashMapDictionaryBuilder.<String, Object>put(
-					"class.name", objectDefinition.getClassName()
-				).put(
-					"company.id", objectDefinition.getCompanyId()
-				).put(
-					"item.class.name", itemClassName
-				).build());
-			_bundleContext.registerService(
-				InfoItemDetailsProvider.class,
-				new SystemObjectEntryInfoItemDetailsProvider(
-					itemClassName, objectDefinition),
-				HashMapDictionaryBuilder.<String, Object>put(
-					Constants.SERVICE_RANKING, 10
-				).put(
-					"company.id", objectDefinition.getCompanyId()
-				).put(
-					"item.class.name", itemClassName
-				).build());
+			Map<Long, ActivationScope> activationScopes =
+				_activationScopesMap.computeIfAbsent(
+					systemObjectDefinitionManager,
+					key -> new ConcurrentHashMap<>());
+
+			ActivationScope activationScope = new ActivationScope();
+
+			_close(activationScopes.put(companyId, activationScope));
+
+			activationScope.add(
+				_bundleContext.registerService(
+					InfoCollectionProvider.class,
+					new SystemObjectEntrySingleFormVariationInfoCollectionProvider(
+						itemClassName, objectDefinition,
+						systemObjectDefinitionManager),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"class.name", objectDefinition.getClassName()
+					).put(
+						"company.id", objectDefinition.getCompanyId()
+					).put(
+						"item.class.name", itemClassName
+					).build()));
+			activationScope.add(
+				_bundleContext.registerService(
+					InfoItemDetailsProvider.class,
+					new SystemObjectEntryInfoItemDetailsProvider(
+						itemClassName, objectDefinition),
+					HashMapDictionaryBuilder.<String, Object>put(
+						Constants.SERVICE_RANKING, 10
+					).put(
+						"company.id", objectDefinition.getCompanyId()
+					).put(
+						"item.class.name", itemClassName
+					).build()));
 
 			ObjectFieldInfoFieldConverter objectFieldInfoFieldConverter =
 				new ObjectFieldInfoFieldConverter(
@@ -263,134 +297,154 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 					_restContextPathResolverRegistry,
 					_systemObjectDefinitionManagerRegistry, _userLocalService);
 
-			_bundleContext.registerService(
-				InfoItemFieldValuesProvider.class,
-				new SystemObjectEntryInfoItemFieldValuesProvider(
-					_displayPageInfoItemFieldSetProvider, _dlAppLocalService,
-					_dlURLHelper, _dtoConverterRegistry,
-					_extensionProviderRegistry, _friendlyURLEntryLocalService,
-					_infoItemFieldReaderFieldSetProvider, itemClassName,
-					_listTypeEntryLocalService, _objectActionLocalService,
-					objectDefinition, _objectDefinitionLocalService,
-					_objectEntryLocalService, _objectEntryManagerRegistry,
-					_objectEntryService, objectFieldInfoFieldConverter,
-					_objectFieldLocalService, _objectRelationshipLocalService,
-					_objectScopeProviderRegistry, _portal,
-					systemObjectDefinitionManager,
-					_templateInfoItemFieldSetProvider),
-				HashMapDictionaryBuilder.<String, Object>put(
-					"company.id", objectDefinition.getCompanyId()
-				).put(
-					"item.class.name", itemClassName
-				).build());
-			_bundleContext.registerService(
-				InfoItemFormProvider.class,
-				new SystemObjectEntryInfoItemFormProvider(
-					_displayPageInfoItemFieldSetProvider,
-					_infoItemFieldReaderFieldSetProvider, itemClassName,
-					_objectActionLocalService, objectDefinition,
-					_objectDefinitionLocalService,
-					objectFieldInfoFieldConverter,
-					_objectRelationshipLocalService,
-					_templateInfoItemFieldSetProvider),
-				HashMapDictionaryBuilder.<String, Object>put(
-					Constants.SERVICE_RANKING, 10
-				).put(
-					"company.id", objectDefinition.getCompanyId()
-				).put(
-					"item.class.name", itemClassName
-				).build());
+			activationScope.add(
+				_bundleContext.registerService(
+					InfoItemFieldValuesProvider.class,
+					new SystemObjectEntryInfoItemFieldValuesProvider(
+						_displayPageInfoItemFieldSetProvider,
+						_dlAppLocalService, _dlURLHelper, _dtoConverterRegistry,
+						_extensionProviderRegistry,
+						_friendlyURLEntryLocalService,
+						_infoItemFieldReaderFieldSetProvider, itemClassName,
+						_listTypeEntryLocalService, _objectActionLocalService,
+						objectDefinition, _objectDefinitionLocalService,
+						_objectEntryLocalService, _objectEntryManagerRegistry,
+						_objectEntryService, objectFieldInfoFieldConverter,
+						_objectFieldLocalService,
+						_objectRelationshipLocalService,
+						_objectScopeProviderRegistry, _portal,
+						systemObjectDefinitionManager,
+						_templateInfoItemFieldSetProvider),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"company.id", objectDefinition.getCompanyId()
+					).put(
+						"item.class.name", itemClassName
+					).build()));
+			activationScope.add(
+				_bundleContext.registerService(
+					InfoItemFormProvider.class,
+					new SystemObjectEntryInfoItemFormProvider(
+						_displayPageInfoItemFieldSetProvider,
+						_infoItemFieldReaderFieldSetProvider, itemClassName,
+						_objectActionLocalService, objectDefinition,
+						_objectDefinitionLocalService,
+						objectFieldInfoFieldConverter,
+						_objectRelationshipLocalService,
+						_templateInfoItemFieldSetProvider),
+					HashMapDictionaryBuilder.<String, Object>put(
+						Constants.SERVICE_RANKING, 10
+					).put(
+						"company.id", objectDefinition.getCompanyId()
+					).put(
+						"item.class.name", itemClassName
+					).build()));
 
-			_bundleContext.registerService(
-				InfoItemObjectProvider.class,
-				new SystemObjectEntryInfoItemObjectProvider(
-					_dtoConverterRegistry,
-					objectDefinition.getObjectDefinitionId(),
-					systemObjectDefinitionManager),
-				HashMapDictionaryBuilder.<String, Object>put(
-					Constants.SERVICE_RANKING, 100
-				).put(
-					"company.id", objectDefinition.getCompanyId()
-				).put(
-					"info.item.identifier",
-					new String[] {
-						"com.liferay.info.item.ClassPKInfoItemIdentifier",
-						"com.liferay.info.item.ERCInfoItemIdentifier"
-					}
-				).put(
-					"item.class.name", itemClassName
-				).build());
+			activationScope.add(
+				_bundleContext.registerService(
+					InfoItemObjectProvider.class,
+					new SystemObjectEntryInfoItemObjectProvider(
+						_dtoConverterRegistry,
+						objectDefinition.getObjectDefinitionId(),
+						systemObjectDefinitionManager),
+					HashMapDictionaryBuilder.<String, Object>put(
+						Constants.SERVICE_RANKING, 100
+					).put(
+						"company.id", objectDefinition.getCompanyId()
+					).put(
+						"info.item.identifier",
+						new String[] {
+							"com.liferay.info.item.ClassPKInfoItemIdentifier",
+							"com.liferay.info.item.ERCInfoItemIdentifier"
+						}
+					).put(
+						"item.class.name", itemClassName
+					).build()));
 
-			_bundleContext.registerService(
-				ItemSelectorView.class,
-				new SystemObjectEntryItemSelectorView(
-					_dtoConverterRegistry, _itemSelector,
-					_itemSelectorViewDescriptorRenderer, objectDefinition,
-					_objectDefinitionLocalService, _objectFieldLocalService,
-					_objectRelatedModelsProviderRegistry, _portal,
-					_systemObjectDefinitionManagerRegistry),
-				HashMapDictionaryBuilder.<String, Object>put(
-					"item.selector.view.order", 500
-				).build());
-			_bundleContext.registerService(
-				NotificationTermEvaluator.class,
-				new ObjectDefinitionNotificationTermEvaluator(
-					_listTypeLocalService, objectDefinition,
-					_objectDefinitionLocalService,
-					_objectEntryFolderLocalService, _objectEntryLocalService,
-					_objectFieldLocalService, _objectRelationshipLocalService,
-					_userLocalService),
-				HashMapDictionaryBuilder.<String, Object>put(
-					"class.name", objectDefinition.getClassName()
-				).build());
-			_bundleContext.registerService(
-				NotificationHandler.class,
-				new ObjectDefinitionNotificationHandler(objectDefinition),
-				HashMapDictionaryBuilder.<String, Object>put(
-					"class.name", objectDefinition.getClassName()
-				).build());
+			activationScope.add(
+				_bundleContext.registerService(
+					ItemSelectorView.class,
+					new SystemObjectEntryItemSelectorView(
+						_dtoConverterRegistry, _itemSelector,
+						_itemSelectorViewDescriptorRenderer, objectDefinition,
+						_objectDefinitionLocalService, _objectFieldLocalService,
+						_objectRelatedModelsProviderRegistry, _portal,
+						_systemObjectDefinitionManagerRegistry),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"item.selector.view.order", 500
+					).build()));
+			activationScope.add(
+				_bundleContext.registerService(
+					NotificationTermEvaluator.class,
+					new ObjectDefinitionNotificationTermEvaluator(
+						_listTypeLocalService, objectDefinition,
+						_objectDefinitionLocalService,
+						_objectEntryFolderLocalService,
+						_objectEntryLocalService, _objectFieldLocalService,
+						_objectRelationshipLocalService, _userLocalService),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"class.name", objectDefinition.getClassName()
+					).build()));
+			activationScope.add(
+				_bundleContext.registerService(
+					NotificationHandler.class,
+					new ObjectDefinitionNotificationHandler(objectDefinition),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"class.name", objectDefinition.getClassName()
+					).build()));
 
 			JaxRsApplicationDescriptor jaxRsApplicationDescriptor =
 				systemObjectDefinitionManager.getJaxRsApplicationDescriptor();
 
-			_bundleContext.registerService(
-				RESTContextPathResolver.class,
-				new RESTContextPathResolverImpl(
-					"/o/" + jaxRsApplicationDescriptor.getRESTContextPath(),
-					_objectScopeProviderRegistry.getObjectScopeProvider(
-						objectDefinition.getScope()),
-					true),
-				HashMapDictionaryBuilder.<String, Object>put(
-					"model.class.name", objectDefinition.getClassName()
-				).build());
+			activationScope.add(
+				_bundleContext.registerService(
+					RESTContextPathResolver.class,
+					new RESTContextPathResolverImpl(
+						"/o/" + jaxRsApplicationDescriptor.getRESTContextPath(),
+						_objectScopeProviderRegistry.getObjectScopeProvider(
+							objectDefinition.getScope()),
+						true),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"model.class.name", objectDefinition.getClassName()
+					).build()));
 
-			ObjectRelatedModelsProviderRegistryUtil.register(
-				_bundleContext, objectDefinition,
-				new SystemObject1to1ObjectRelatedModelsProviderImpl(
-					_inlineSQLHelper, objectDefinition,
-					_objectDefinitionLocalService, _objectEntryLocalService,
-					_objectFieldLocalService, _objectRelationshipLocalService,
-					systemObjectDefinitionManager,
-					_systemObjectDefinitionManagerRegistry));
-			ObjectRelatedModelsProviderRegistryUtil.register(
-				_bundleContext, objectDefinition,
-				new SystemObject1toMObjectRelatedModelsProviderImpl(
-					_inlineSQLHelper, objectDefinition,
-					_objectDefinitionLocalService, _objectEntryLocalService,
-					_objectFieldLocalService, _objectRelationshipLocalService,
-					systemObjectDefinitionManager,
-					_systemObjectDefinitionManagerRegistry));
-			ObjectRelatedModelsProviderRegistryUtil.register(
-				_bundleContext, objectDefinition,
-				new SystemObjectMtoMObjectRelatedModelsProviderImpl(
-					_inlineSQLHelper, objectDefinition,
-					_objectDefinitionLocalService, _objectFieldLocalService,
-					_objectRelationshipLocalService,
-					systemObjectDefinitionManager,
-					_systemObjectDefinitionManagerRegistry));
+			activationScope.add(
+				ObjectRelatedModelsProviderRegistryUtil.register(
+					_bundleContext, objectDefinition,
+					new SystemObject1to1ObjectRelatedModelsProviderImpl(
+						_inlineSQLHelper, objectDefinition,
+						_objectDefinitionLocalService, _objectEntryLocalService,
+						_objectFieldLocalService,
+						_objectRelationshipLocalService,
+						systemObjectDefinitionManager,
+						_systemObjectDefinitionManagerRegistry)));
+			activationScope.add(
+				ObjectRelatedModelsProviderRegistryUtil.register(
+					_bundleContext, objectDefinition,
+					new SystemObject1toMObjectRelatedModelsProviderImpl(
+						_inlineSQLHelper, objectDefinition,
+						_objectDefinitionLocalService, _objectEntryLocalService,
+						_objectFieldLocalService,
+						_objectRelationshipLocalService,
+						systemObjectDefinitionManager,
+						_systemObjectDefinitionManagerRegistry)));
+			activationScope.add(
+				ObjectRelatedModelsProviderRegistryUtil.register(
+					_bundleContext, objectDefinition,
+					new SystemObjectMtoMObjectRelatedModelsProviderImpl(
+						_inlineSQLHelper, objectDefinition,
+						_objectDefinitionLocalService, _objectFieldLocalService,
+						_objectRelationshipLocalService,
+						systemObjectDefinitionManager,
+						_systemObjectDefinitionManagerRegistry)));
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
+		}
+	}
+
+	private void _close(ActivationScope activationScope) {
+		if (activationScope != null) {
+			activationScope.close();
 		}
 	}
 
@@ -403,6 +457,8 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 				getName() + "._opening",
 			() -> Boolean.FALSE);
 
+	private final Map<SystemObjectDefinitionManager, Map<Long, ActivationScope>>
+		_activationScopesMap = new ConcurrentHashMap<>();
 	private BundleContext _bundleContext;
 
 	@Reference

@@ -14,15 +14,29 @@ import com.liferay.object.definition.notification.term.util.ObjectDefinitionNoti
 import com.liferay.object.field.builder.LocationObjectFieldBuilder;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.relationship.util.ObjectRelationshipUtil;
+import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectFieldLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.object.test.util.ObjectEntryTestUtil;
+import com.liferay.object.test.util.ObjectRelationshipTestUtil;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -54,7 +68,71 @@ public class ObjectDefinitionNotificationTermEvaluatorTest {
 	}
 
 	@Test
-	public void testEvaluateWithLocationObjectField() throws Exception {
+	public void testEvaluate() throws Exception {
+		_testEvaluateWithDeletedAuthor();
+		_testEvaluateWithLocationObjectField();
+	}
+
+	private void _assertAuthorEmailAddress(
+			String emailAddress, String termNamePrefix,
+			Map<String, Object> termValues)
+		throws Exception {
+
+		Assert.assertEquals(
+			emailAddress,
+			_notificationTermEvaluator.evaluate(
+				NotificationTermEvaluator.Context.CONTENT, termValues,
+				ObjectDefinitionNotificationTermUtil.getObjectFieldTermName(
+					termNamePrefix, "AUTHOR_EMAIL_ADDRESS")));
+	}
+
+	private void _testEvaluateWithDeletedAuthor() throws Exception {
+		ObjectDefinition parentObjectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+
+		ObjectEntry parentObjectEntry = ObjectEntryTestUtil.addObjectEntry(
+			parentObjectDefinition);
+
+		User user = UserTestUtil.addUser();
+
+		parentObjectEntry.setUserId(user.getUserId());
+
+		parentObjectEntry = _objectEntryLocalService.updateObjectEntry(
+			parentObjectEntry);
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, parentObjectDefinition,
+				_objectDefinition);
+
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship.getObjectFieldId2());
+
+		Map<String, Object> termValues = HashMapBuilder.<String, Object>put(
+			"creator", user.getUserId()
+		).put(
+			objectField.getName(), parentObjectEntry.getObjectEntryId()
+		).build();
+
+		String parentTermNamePrefix =
+			ObjectRelationshipUtil.getNotificationTermNamePrefix(
+				parentObjectDefinition, objectRelationship);
+
+		_assertAuthorEmailAddress(
+			user.getEmailAddress(), _objectDefinition.getShortName(),
+			termValues);
+		_assertAuthorEmailAddress(
+			user.getEmailAddress(), parentTermNamePrefix, termValues);
+
+		_userLocalService.deleteUser(user);
+
+		_assertAuthorEmailAddress(
+			StringPool.BLANK, _objectDefinition.getShortName(), termValues);
+		_assertAuthorEmailAddress(
+			StringPool.BLANK, parentTermNamePrefix, termValues);
+	}
+
+	private void _testEvaluateWithLocationObjectField() throws Exception {
 		ObjectFieldUtil.addCustomObjectField(
 			new LocationObjectFieldBuilder(
 			).labelMap(
@@ -102,5 +180,17 @@ public class ObjectDefinitionNotificationTermEvaluatorTest {
 	private NotificationTermEvaluatorTracker _notificationTermEvaluatorTracker;
 
 	private ObjectDefinition _objectDefinition;
+
+	@Inject
+	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject
+	private ObjectFieldLocalService _objectFieldLocalService;
+
+	@Inject
+	private ObjectRelationshipLocalService _objectRelationshipLocalService;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }

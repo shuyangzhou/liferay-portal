@@ -5204,6 +5204,40 @@ public class ObjectEntryLocalServiceImpl
 		return null;
 	}
 
+	private long _getExtensionValuesCount(
+			long groupId, String languageId, ObjectDefinition objectDefinition,
+			Predicate predicate, long primaryKey)
+		throws PortalException {
+
+		DynamicObjectDefinitionLocalizationTable
+			dynamicObjectDefinitionLocalizationTable =
+				DynamicObjectDefinitionLocalizationTableFactory.create(
+					objectDefinition, _objectFieldLocalService);
+		DynamicObjectDefinitionTable dynamicObjectDefinitionTable =
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				true, objectDefinition, _objectFieldLocalService);
+
+		return objectEntryPersistence.dslQueryCount(
+			DSLQueryFactoryUtil.countDistinct(
+				dynamicObjectDefinitionTable.getPrimaryKeyColumn()
+			).from(
+				dynamicObjectDefinitionTable
+			).leftJoinOn(
+				dynamicObjectDefinitionLocalizationTable,
+				ObjectEntrySearchUtil.getLeftJoinLocalizationTablePredicate(
+					dynamicObjectDefinitionLocalizationTable,
+					dynamicObjectDefinitionTable,
+					_getDefaultLanguageId(languageId, groupId))
+			).where(
+				predicate.and(
+					dynamicObjectDefinitionTable.getPrimaryKeyColumn(
+					).neq(
+						primaryKey
+					))
+			),
+			false);
+	}
+
 	private DSLQuery _getFetchRelatedObjectEntryDSLQuery(
 			DynamicObjectDefinitionTable dynamicObjectDefinitionTable,
 			long groupId, ObjectRelationship objectRelationship,
@@ -9571,7 +9605,7 @@ public class ObjectEntryLocalServiceImpl
 
 		if (!values.containsKey(name)) {
 			if ((existingValues == null) || !partialUpdate ||
-				(status.equals(WorkflowConstants.STATUS_DRAFT) &&
+				(Objects.equals(status, WorkflowConstants.STATUS_DRAFT) &&
 				 Validator.isNull(MapUtil.getString(existingValues, name)))) {
 
 				throw new ObjectEntryValuesException.Required(
@@ -9654,7 +9688,7 @@ public class ObjectEntryLocalServiceImpl
 
 	private void _validateUniqueValues(
 			long groupId, ObjectDefinition objectDefinition, Long objectEntryId,
-			ObjectField objectField, long userId,
+			ObjectField objectField, long primaryKey, long userId,
 			List<ValidationError> validationErrors, Object value,
 			String valueLanguageId)
 		throws PortalException {
@@ -9689,8 +9723,15 @@ public class ObjectEntryLocalServiceImpl
 						objectEntry.getHeadObjectEntryId()));
 			}
 
-			objectEntriesCount = getObjectEntriesCount(
-				groupId, valueLanguageId, objectDefinition, predicate);
+			if (objectDefinition.isUnmodifiableSystemObject()) {
+				objectEntriesCount = _getExtensionValuesCount(
+					groupId, valueLanguageId, objectDefinition, predicate,
+					primaryKey);
+			}
+			else {
+				objectEntriesCount = getObjectEntriesCount(
+					groupId, valueLanguageId, objectDefinition, predicate);
+			}
 		}
 		catch (PortalException portalException) {
 			throw new RuntimeException(portalException);
@@ -9944,8 +9985,8 @@ public class ObjectEntryLocalServiceImpl
 
 		if (objectField.hasUniqueValues()) {
 			_validateUniqueValues(
-				groupId, objectDefinition, objectEntryId, objectField, userId,
-				validationErrors, value, valueLanguageId);
+				groupId, objectDefinition, objectEntryId, objectField,
+				primaryKey, userId, validationErrors, value, valueLanguageId);
 		}
 	}
 

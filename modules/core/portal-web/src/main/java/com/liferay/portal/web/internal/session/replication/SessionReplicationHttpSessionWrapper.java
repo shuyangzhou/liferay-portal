@@ -31,8 +31,20 @@ import java.util.logging.Logger;
  */
 public class SessionReplicationHttpSessionWrapper extends HttpSessionWrapper {
 
-	public SessionReplicationHttpSessionWrapper(HttpSession httpSession) {
+	public SessionReplicationHttpSessionWrapper(
+		HttpSession httpSession,
+		SessionReplicationHttpSessionWrapper
+			previousSessionReplicationHttpSessionWrapper) {
+
 		super(httpSession);
+
+		if (previousSessionReplicationHttpSessionWrapper == null) {
+			_transientValues = new ConcurrentHashMap<>();
+		}
+		else {
+			_transientValues =
+				previousSessionReplicationHttpSessionWrapper._transientValues;
+		}
 	}
 
 	@Override
@@ -67,32 +79,17 @@ public class SessionReplicationHttpSessionWrapper extends HttpSessionWrapper {
 
 	@Override
 	public void removeAttribute(String name) {
-		if (!_transientValues.isEmpty()) {
-			Object value = super.getAttribute(name);
-
-			if (value instanceof String) {
-				String string = (String)value;
-
-				if (string.startsWith(_TRANSIENT_VALUE_PREFIX)) {
-					_transientValues.remove((String)value);
-				}
-			}
-		}
+		_removeTransientValue(name);
 
 		super.removeAttribute(name);
 
-		Set<String> scrubbedNames = (Set<String>)super.getAttribute(
-			_SCRUBBED_NAMES_NAME);
-
-		if (scrubbedNames != null) {
-			scrubbedNames.remove(name);
-
-			super.setAttribute(_SCRUBBED_NAMES_NAME, scrubbedNames);
-		}
+		_removeScrubbedName(name);
 	}
 
 	@Override
 	public void setAttribute(String name, Object value) {
+		_removeTransientValue(name);
+
 		Object originalValue = value;
 
 		if (value instanceof TransientValue) {
@@ -136,6 +133,35 @@ public class SessionReplicationHttpSessionWrapper extends HttpSessionWrapper {
 		}
 
 		super.setAttribute(name, value);
+
+		if (originalValue == value) {
+			_removeScrubbedName(name);
+		}
+	}
+
+	private void _removeScrubbedName(String name) {
+		Set<String> scrubbedNames = (Set<String>)super.getAttribute(
+			_SCRUBBED_NAMES_NAME);
+
+		if ((scrubbedNames != null) && scrubbedNames.remove(name)) {
+			super.setAttribute(_SCRUBBED_NAMES_NAME, scrubbedNames);
+		}
+	}
+
+	private void _removeTransientValue(String name) {
+		if (_transientValues.isEmpty()) {
+			return;
+		}
+
+		Object value = super.getAttribute(name);
+
+		if (value instanceof String) {
+			String string = (String)value;
+
+			if (string.startsWith(_TRANSIENT_VALUE_PREFIX)) {
+				_transientValues.remove(string);
+			}
+		}
 	}
 
 	private static final String _SCRUBBED_NAMES_NAME =
@@ -152,7 +178,6 @@ public class SessionReplicationHttpSessionWrapper extends HttpSessionWrapper {
 			String.class.getClassLoader(), HttpSession.class.getClassLoader(),
 			Logger.class.getClassLoader()));
 
-	private final Map<String, TransientValue<?>> _transientValues =
-		new ConcurrentHashMap<>();
+	private final Map<String, TransientValue<?>> _transientValues;
 
 }

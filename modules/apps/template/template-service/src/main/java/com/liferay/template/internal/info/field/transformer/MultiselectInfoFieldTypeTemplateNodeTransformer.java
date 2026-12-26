@@ -55,13 +55,7 @@ public class MultiselectInfoFieldTypeTemplateNodeTransformer
 		return StringUtil.merge(
 			TransformUtil.transform(
 				JSONUtil.toStringList(selectedOptionValuesJSONArray),
-				key -> {
-					if (!optionsMap.containsKey(key)) {
-						return null;
-					}
-
-					return optionsMap.get(key);
-				}));
+				optionsMap::get));
 	}
 
 	@Override

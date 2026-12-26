@@ -16,6 +16,8 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import jakarta.validation.ValidationException;
+
 import java.math.BigDecimal;
 
 /**
@@ -28,6 +30,10 @@ public class TierPriceUtil {
 			TierPrice tierPrice, CommercePriceEntry commercePriceEntry,
 			ServiceContextHelper serviceContextHelper)
 		throws PortalException {
+
+		if (tierPrice.getPrice() == null) {
+			throw new ValidationException("\"price\" must not be null");
+		}
 
 		ServiceContext serviceContext =
 			serviceContextHelper.getServiceContext();

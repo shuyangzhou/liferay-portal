@@ -68,6 +68,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * @author Marco Leo
@@ -106,6 +108,15 @@ public class ObjectEntryModelDocumentContributor
 						objectEntry.getObjectEntryId(),
 					exception);
 			}
+		}
+	}
+
+	private void _addExtension(Set<String> extensions, long fileEntryId) {
+		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
+			fileEntryId);
+
+		if (dlFileEntry != null) {
+			extensions.add(dlFileEntry.getExtension());
 		}
 	}
 
@@ -516,6 +527,8 @@ public class ObjectEntryModelDocumentContributor
 		if (!nestedIndexedObjectFields.isEmpty()) {
 			values = objectEntry.getIndexedValues();
 
+			Set<String> extensions = new TreeSet<>();
+
 			for (ObjectField objectField : nestedIndexedObjectFields) {
 				if (objectField.compareBusinessType(
 						ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
@@ -524,7 +537,7 @@ public class ObjectEntryModelDocumentContributor
 						values.get(objectField.getName()));
 
 					if (fileEntryId != 0) {
-						_contributeFile(document, fileEntryId);
+						_addExtension(extensions, fileEntryId);
 					}
 				}
 
@@ -555,6 +568,8 @@ public class ObjectEntryModelDocumentContributor
 						textEmbeddingContentHelper);
 				}
 			}
+
+			document.addKeyword("extension", extensions.toArray(new String[0]));
 
 			Map<String, String> localizedContentMap =
 				textEmbeddingContentHelper.getLocalizedContentMap();
@@ -630,15 +645,6 @@ public class ObjectEntryModelDocumentContributor
 		}
 
 		textEmbeddingContentHelper.contribute(document);
-	}
-
-	private void _contributeFile(Document document, long fileEntryId) {
-		DLFileEntry fileEntry = DLFileEntryLocalServiceUtil.fetchDLFileEntry(
-			fileEntryId);
-
-		if (fileEntry != null) {
-			document.addKeyword("extension", fileEntry.getExtension());
-		}
 	}
 
 	private void _contributeObjectEntryFolder(

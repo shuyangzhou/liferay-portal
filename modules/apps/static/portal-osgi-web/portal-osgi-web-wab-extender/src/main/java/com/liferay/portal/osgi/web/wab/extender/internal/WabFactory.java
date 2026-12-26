@@ -17,7 +17,6 @@ import com.liferay.portal.osgi.web.servlet.JSPServletFactory;
 import com.liferay.portal.osgi.web.servlet.context.helper.ServletContextHelperFactory;
 import com.liferay.portal.osgi.web.wab.extender.internal.configuration.WabExtenderConfiguration;
 
-import java.util.Dictionary;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.FutureTask;
@@ -151,14 +150,11 @@ public class WabFactory
 
 		BundleContext bundleContext = componentContext.getBundleContext();
 
-		Dictionary<String, Object> properties =
-			componentContext.getProperties();
-
 		_wabExtenderConfiguration = ConfigurableUtil.createConfigurable(
-			WabExtenderConfiguration.class, properties);
+			WabExtenderConfiguration.class, componentContext.getProperties());
 
 		_webBundleDeployer = new WebBundleDeployer(
-			bundleContext, _jspServletFactory, properties);
+			bundleContext, _jspServletFactory);
 
 		_bundleTracker = new BundleTracker<>(
 			bundleContext, Bundle.ACTIVE, this);

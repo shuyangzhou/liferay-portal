@@ -46,45 +46,21 @@ public class FieldConstants {
 
 	public static final String DATETIME = "datetime";
 
-	public static final String DOCUMENT_LIBRARY = "document-library";
-
 	public static final String DOUBLE = "double";
 
-	public static final String EDITABLE = "editable";
-
 	public static final String FLOAT = "float";
-
-	public static final String HTML = "html";
 
 	public static final String IMAGE = "image";
 
 	public static final String INTEGER = "integer";
 
-	public static final String LABEL = "label";
-
 	public static final String LONG = "long";
-
-	public static final String NAME = "name";
 
 	public static final String NUMBER = "number";
 
-	public static final String PREDEFINED_VALUE = "predefinedValue";
-
-	public static final String PRIVATE = "private";
-
-	public static final String REQUIRED = "required";
-
 	public static final String SHORT = "short";
 
-	public static final String SHOW = "showLabel";
-
-	public static final String SORTABLE = "sortable";
-
 	public static final String STRING = "string";
-
-	public static final String TYPE = "type";
-
-	public static final String VALUE = "value";
 
 	public static Serializable getSerializable(
 		Locale defaultLocale, Locale locale, String type, String value) {

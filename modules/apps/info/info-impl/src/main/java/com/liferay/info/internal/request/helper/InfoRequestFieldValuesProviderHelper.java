@@ -6,6 +6,7 @@
 package com.liferay.info.internal.request.helper;
 
 import com.liferay.info.exception.InfoFormFileUploadException;
+import com.liferay.info.exception.InfoFormValidationException;
 import com.liferay.info.exception.NoSuchFormVariationException;
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
@@ -31,6 +32,7 @@ import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFormProvider;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.InfoFormException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -90,7 +92,7 @@ public class InfoRequestFieldValuesProviderHelper {
 
 	public Map<String, InfoFieldValue<Object>> getInfoFieldValues(
 			HttpServletRequest httpServletRequest, InfoForm infoForm)
-		throws InfoFormFileUploadException {
+		throws InfoFormException {
 
 		Map<String, InfoFieldValue<Object>> infoFieldValues = new HashMap<>();
 
@@ -165,7 +167,7 @@ public class InfoRequestFieldValuesProviderHelper {
 							InfoLocalizedValue.builder(
 							).defaultLocale(
 								themeDisplay.getSiteDefaultLocale()
-							).<InfoFormFileUploadException>value(
+							).<InfoFormException>value(
 								unsafeBiConsumer -> {
 									for (Locale locale : availableLocales) {
 										String languageId =
@@ -369,7 +371,7 @@ public class InfoRequestFieldValuesProviderHelper {
 			long groupId, InfoField<?> infoField, Locale locale,
 			Map<String, FileItem[]> multipartParameterMap, String name,
 			Map<String, List<String>> regularParameterMap, long userId)
-		throws InfoFormFileUploadException {
+		throws InfoFormException {
 
 		if ((infoField.getInfoFieldType() instanceof FileInfoFieldType) &&
 			multipartParameterMap.containsKey(name)) {
@@ -482,21 +484,33 @@ public class InfoRequestFieldValuesProviderHelper {
 		}
 
 		if (infoField.getInfoFieldType() instanceof NumberInfoFieldType) {
+			if (Validator.isBlank(value)) {
+				return StringPool.BLANK;
+			}
+
 			InfoField<NumberInfoFieldType> numberInfoFieldTypeInfoField =
 				(InfoField<NumberInfoFieldType>)infoField;
 
-			if (GetterUtil.getBoolean(
-					numberInfoFieldTypeInfoField.getAttribute(
-						NumberInfoFieldType.DECIMAL))) {
+			try {
+				BigDecimal bigDecimal = new BigDecimal(value.trim());
 
-				if (Validator.isBlank(value)) {
-					return StringPool.BLANK;
+				if (GetterUtil.getBoolean(
+						numberInfoFieldTypeInfoField.getAttribute(
+							NumberInfoFieldType.DECIMAL))) {
+
+					return bigDecimal;
 				}
 
-				return new BigDecimal(value);
+				return bigDecimal.longValueExact();
 			}
+			catch (ArithmeticException | NumberFormatException exception) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(exception);
+				}
 
-			return GetterUtil.getLong(value);
+				throw new InfoFormValidationException.InvalidInfoFieldValue(
+					infoField.getUniqueId());
+			}
 		}
 
 		if (infoField.getInfoFieldType() instanceof AssigneeInfoFieldType ||

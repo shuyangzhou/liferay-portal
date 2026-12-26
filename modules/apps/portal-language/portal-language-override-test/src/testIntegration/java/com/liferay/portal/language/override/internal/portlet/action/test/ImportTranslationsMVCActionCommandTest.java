@@ -12,11 +12,15 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
+import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
+import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.zip.ZipReader;
+import com.liferay.portal.language.override.constants.PLOPortletKeys;
 import com.liferay.portal.language.override.model.PLOEntry;
 import com.liferay.portal.language.override.service.PLOEntryLocalService;
 import com.liferay.portal.test.rule.Inject;
@@ -24,7 +28,11 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import jakarta.portlet.ActionRequest;
+import jakarta.portlet.Portlet;
+import jakarta.portlet.ResourceServingPortlet;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 
 import org.junit.Assert;
@@ -100,6 +108,54 @@ public class ImportTranslationsMVCActionCommandTest {
 	}
 
 	@Test
+	public void testImportTranslationsWithExportedFile() throws Exception {
+		String key = "language key:3";
+		String value = " C:\\new\nfolder = #1\\";
+
+		_ploEntryLocalService.addOrUpdatePLOEntry(
+			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
+			key, _LANGUAGE_ID, value);
+
+		MockLiferayResourceRequest mockLiferayResourceRequest =
+			new MockLiferayResourceRequest();
+
+		mockLiferayResourceRequest.setResourceID("exportPLOEntries");
+
+		MockLiferayResourceResponse mockLiferayResourceResponse =
+			new MockLiferayResourceResponse();
+
+		ResourceServingPortlet resourceServingPortlet =
+			(ResourceServingPortlet)_portlet;
+
+		resourceServingPortlet.serveResource(
+			mockLiferayResourceRequest, mockLiferayResourceResponse);
+
+		_ploEntryLocalService.deletePLOEntries(
+			TestPropsValues.getCompanyId(), key);
+
+		ByteArrayOutputStream byteArrayOutputStream =
+			(ByteArrayOutputStream)
+				mockLiferayResourceResponse.getPortletOutputStream();
+
+		File file = FileUtil.createTempFile(_TEMP_FILE_EXTENSION);
+
+		try (ZipReader zipReader = new ZipReader(
+				new ByteArrayInputStream(
+					byteArrayOutputStream.toByteArray()))) {
+
+			FileUtil.write(
+				file,
+				zipReader.getEntryAsByteArray(
+					"Language_" + _LANGUAGE_ID + ".properties"));
+		}
+
+		_importTranslations(
+			new MockLiferayPortletActionRequest(), file, _FILE_NAME);
+
+		_assertLanguageKey(value, key);
+	}
+
+	@Test
 	public void testImportTranslationsWithInvalidFileExtension()
 		throws Exception {
 
@@ -153,5 +209,10 @@ public class ImportTranslationsMVCActionCommandTest {
 
 	@Inject
 	private PLOEntryLocalService _ploEntryLocalService;
+
+	@Inject(
+		filter = "jakarta.portlet.name=" + PLOPortletKeys.PORTAL_LANGUAGE_OVERRIDE
+	)
+	private Portlet _portlet;
 
 }

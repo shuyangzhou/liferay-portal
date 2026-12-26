@@ -401,12 +401,12 @@ public class AssetPublisherDisplayContext {
 				_portletPreferences, _themeDisplay.getScopeGroupId(),
 				_themeDisplay.getLayout(), getAllAssetCategoryIds(),
 				getAllAssetTagNames(), getAllKeywords());
+
+			_assetPublisherWebHelper.setDDMStructureFieldAttributes(
+				_assetEntryQuery, _portletPreferences);
 		}
 
 		_assetEntryQuery.setEnablePermissions(isEnablePermissions());
-
-		_configureSubtypeFieldFilter(
-			_assetEntryQuery, LocaleUtil.getMostRelevantLocale());
 
 		_assetEntryQuery.setPaginationType(getPaginationType());
 
@@ -2158,44 +2158,6 @@ public class AssetPublisherDisplayContext {
 
 	public void setSelectionStyle(String selectionStyle) {
 		_selectionStyle = selectionStyle;
-	}
-
-	private void _configureSubtypeFieldFilter(
-			AssetEntryQuery assetEntryQuery, Locale locale)
-		throws Exception {
-
-		long[] classNameIds = getClassNameIds();
-		long[] classTypeIds = getClassTypeIds();
-
-		if (!isSubtypeFieldsFilterEnabled() || (classNameIds.length != 1) ||
-			(classTypeIds.length != 1) ||
-			Validator.isNull(getDDMStructureFieldName()) ||
-			Validator.isNull(getDDMStructureFieldValue())) {
-
-			return;
-		}
-
-		AssetRendererFactory<?> assetRendererFactory =
-			AssetRendererFactoryRegistryUtil.
-				getAssetRendererFactoryByClassNameId(classNameIds[0]);
-
-		ClassTypeReader classTypeReader =
-			assetRendererFactory.getClassTypeReader();
-
-		ClassType classType = classTypeReader.getClassType(
-			classTypeIds[0], locale);
-
-		ClassTypeField classTypeField = classType.getClassTypeField(
-			getDDMStructureFieldName());
-
-		assetEntryQuery.setAttribute(
-			"ddmStructureFieldName",
-			_assetPublisherWebHelper.encodeName(
-				classTypeField.getClassTypeId(),
-				classTypeField.getFieldReference(), locale));
-
-		assetEntryQuery.setAttribute(
-			"ddmStructureFieldValue", getDDMStructureFieldValue());
 	}
 
 	private List<AssetCategory> _filterAssetCategories(long[] categoryIds) {

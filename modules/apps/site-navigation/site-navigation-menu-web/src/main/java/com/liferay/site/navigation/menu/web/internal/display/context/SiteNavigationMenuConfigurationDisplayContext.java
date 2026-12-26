@@ -5,8 +5,6 @@
 
 package com.liferay.site.navigation.menu.web.internal.display.context;
 
-import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
-import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -42,7 +40,8 @@ public class SiteNavigationMenuConfigurationDisplayContext {
 		Layout layout = themeDisplay.getLayout();
 
 		if (scopeGroup.isPrivateLayoutsEnabled()) {
-			if (hasLayoutPageTemplateEntry() &&
+			if (_siteNavigationMenuDisplayContext.
+					hasLayoutPageTemplateEntry() &&
 				(scopeGroup.hasPublicLayouts() ||
 				 scopeGroup.hasPrivateLayouts())) {
 
@@ -64,7 +63,8 @@ public class SiteNavigationMenuConfigurationDisplayContext {
 		}
 
 		if (scopeGroup.hasPublicLayouts() &&
-			(hasLayoutPageTemplateEntry() || layout.isPublicLayout())) {
+			(_siteNavigationMenuDisplayContext.hasLayoutPageTemplateEntry() ||
+			 layout.isPublicLayout())) {
 
 			_layoutsLabel = "pages-hierarchy";
 		}
@@ -88,7 +88,9 @@ public class SiteNavigationMenuConfigurationDisplayContext {
 		Layout layout = themeDisplay.getLayout();
 
 		if (scopeGroup.isPrivateLayoutsEnabled()) {
-			if (!hasLayoutPageTemplateEntry()) {
+			if (!_siteNavigationMenuDisplayContext.
+					hasLayoutPageTemplateEntry()) {
+
 				if (scopeGroup.hasPublicLayouts() && layout.isPublicLayout()) {
 					_layoutsValue =
 						SiteNavigationConstants.TYPE_PUBLIC_PAGES_HIERARCHY;
@@ -109,7 +111,9 @@ public class SiteNavigationMenuConfigurationDisplayContext {
 		}
 
 		if (scopeGroup.hasPublicLayouts()) {
-			if (hasLayoutPageTemplateEntry()) {
+			if (_siteNavigationMenuDisplayContext.
+					hasLayoutPageTemplateEntry()) {
+
 				_layoutsValue = SiteNavigationConstants.TYPE_DEFAULT;
 			}
 			else if (layout.isPublicLayout()) {
@@ -125,37 +129,6 @@ public class SiteNavigationMenuConfigurationDisplayContext {
 		}
 
 		return _layoutsValue;
-	}
-
-	public boolean hasLayoutPageTemplateEntry() {
-		if (_hasLayoutPageTemplateEntry != null) {
-			return _hasLayoutPageTemplateEntry;
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		Layout layout = themeDisplay.getLayout();
-
-		long plid = layout.getPlid();
-
-		if (layout.isDraftLayout()) {
-			plid = layout.getClassPK();
-		}
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchLayoutPageTemplateEntryByPlid(plid);
-
-		if (layoutPageTemplateEntry != null) {
-			_hasLayoutPageTemplateEntry = true;
-		}
-		else {
-			_hasLayoutPageTemplateEntry = false;
-		}
-
-		return _hasLayoutPageTemplateEntry;
 	}
 
 	public boolean isLayoutsSelected() {
@@ -176,7 +149,6 @@ public class SiteNavigationMenuConfigurationDisplayContext {
 		return _layoutsSelected;
 	}
 
-	private Boolean _hasLayoutPageTemplateEntry;
 	private final HttpServletRequest _httpServletRequest;
 	private String _layoutsLabel;
 	private Boolean _layoutsSelected;

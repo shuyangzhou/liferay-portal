@@ -9,6 +9,9 @@ import com.liferay.asset.kernel.exception.AssetTagException;
 import com.liferay.asset.kernel.exception.DuplicateQueryRuleException;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
+import com.liferay.commerce.constants.CommerceWebKeys;
+import com.liferay.commerce.context.CommerceContext;
+import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.content.render.list.CPContentListRendererRegistry;
 import com.liferay.commerce.product.content.render.list.entry.CPContentListEntryRendererRegistry;
@@ -21,7 +24,9 @@ import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.type.CPTypeRegistry;
+import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.item.selector.ItemSelector;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -34,6 +39,7 @@ import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -42,6 +48,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+import com.liferay.portal.kernel.xml.XMLUtil;
 import com.liferay.portlet.display.template.portlet.action.BaseConfigurationAction;
 
 import jakarta.portlet.ActionRequest;
@@ -138,10 +145,10 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 			_addSelection(actionRequest, portletPreferences);
 		}
 		else if (cmd.equals("move-selection-down")) {
-			_moveSelectionDown(actionRequest, portletPreferences);
+			_moveSelection(actionRequest, 1, portletPreferences);
 		}
 		else if (cmd.equals("move-selection-up")) {
-			_moveSelectionUp(actionRequest, portletPreferences);
+			_moveSelection(actionRequest, -1, portletPreferences);
 		}
 		else if (cmd.equals("remove-selection")) {
 			_removeSelection(actionRequest, portletPreferences);
@@ -260,6 +267,21 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 		return xml;
 	}
 
+	private int _getProductEntryOrder(
+		String[] catalogEntryXmls, long cpDefinitionId) {
+
+		for (int i = 0; i < catalogEntryXmls.length; i++) {
+			long productId = GetterUtil.getLong(
+				XMLUtil.getElementText(catalogEntryXmls[i], "product-id"));
+
+			if (productId == cpDefinitionId) {
+				return i;
+			}
+		}
+
+		return -1;
+	}
+
 	private CPQueryRule _getQueryRule(ActionRequest actionRequest, int index) {
 		boolean contains = ParamUtil.getBoolean(
 			actionRequest, "queryContains" + index);
@@ -282,49 +304,49 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 		return new CPQueryRule(contains, andOperator, name, values);
 	}
 
-	private void _moveSelectionDown(
-			ActionRequest actionRequest, PortletPreferences portletPreferences)
+	private void _moveSelection(
+			ActionRequest actionRequest, int offset,
+			PortletPreferences portletPreferences)
 		throws Exception {
 
-		int productEntryOrder = ParamUtil.getInteger(
-			actionRequest, "productEntryOrder");
+		CommerceContext commerceContext =
+			(CommerceContext)actionRequest.getAttribute(
+				CommerceWebKeys.COMMERCE_CONTEXT);
 
-		String[] manualEntries = portletPreferences.getValues(
-			"catalogEntryXml", new String[0]);
+		long cpDefinitionId = ParamUtil.getLong(
+			actionRequest, "cpDefinitionId");
 
-		if ((productEntryOrder >= (manualEntries.length - 1)) ||
-			(productEntryOrder < 0)) {
+		List<Long> cpDefinitionIds = TransformUtil.transform(
+			_cpPublisherWebHelper.getCPCatalogEntries(
+				CommerceUtil.getCommerceAccountId(commerceContext), false,
+				commerceContext.getCommerceChannelGroupId(), portletPreferences,
+				(ThemeDisplay)actionRequest.getAttribute(
+					WebKeys.THEME_DISPLAY)),
+			CPCatalogEntry::getCPDefinitionId);
+
+		int index = cpDefinitionIds.indexOf(cpDefinitionId);
+
+		int newIndex = index + offset;
+
+		if ((index < 0) || (newIndex < 0) ||
+			(newIndex >= cpDefinitionIds.size())) {
 
 			return;
 		}
 
-		String temp = manualEntries[productEntryOrder + 1];
-
-		manualEntries[productEntryOrder + 1] = manualEntries[productEntryOrder];
-		manualEntries[productEntryOrder] = temp;
-
-		portletPreferences.setValues("catalogEntryXml", manualEntries);
-	}
-
-	private void _moveSelectionUp(
-			ActionRequest actionRequest, PortletPreferences portletPreferences)
-		throws Exception {
-
-		int productEntryOrder = ParamUtil.getInteger(
-			actionRequest, "productEntryOrder");
-
 		String[] manualEntries = portletPreferences.getValues(
 			"catalogEntryXml", new String[0]);
 
-		if ((productEntryOrder >= manualEntries.length) ||
-			(productEntryOrder <= 0)) {
+		int newProductEntryOrder = _getProductEntryOrder(
+			manualEntries, cpDefinitionIds.get(newIndex));
 
-			return;
-		}
+		int productEntryOrder = _getProductEntryOrder(
+			manualEntries, cpDefinitionId);
 
-		String temp = manualEntries[productEntryOrder - 1];
+		String temp = manualEntries[newProductEntryOrder];
 
-		manualEntries[productEntryOrder - 1] = manualEntries[productEntryOrder];
+		manualEntries[newProductEntryOrder] = manualEntries[productEntryOrder];
+
 		manualEntries[productEntryOrder] = temp;
 
 		portletPreferences.setValues("catalogEntryXml", manualEntries);
@@ -334,13 +356,13 @@ public class CPPublisherConfigurationAction extends BaseConfigurationAction {
 			ActionRequest actionRequest, PortletPreferences portletPreferences)
 		throws Exception {
 
-		int productEntryOrder = ParamUtil.getInteger(
-			actionRequest, "productEntryOrder");
-
 		String[] manualEntries = portletPreferences.getValues(
 			"catalogEntryXml", new String[0]);
 
-		if (productEntryOrder >= manualEntries.length) {
+		int productEntryOrder = _getProductEntryOrder(
+			manualEntries, ParamUtil.getLong(actionRequest, "cpDefinitionId"));
+
+		if (productEntryOrder < 0) {
 			return;
 		}
 

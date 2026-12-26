@@ -87,7 +87,7 @@ public class PriceModifierCategoryUtil {
 		long categoryId = GetterUtil.getLong(
 			priceModifierCategory.getCategoryId());
 
-		if (categoryId > 0) {
+		if ((categoryId > 0) && !LazyReferencingThreadLocal.isEnabled()) {
 			assetCategory = assetCategoryLocalService.fetchAssetCategory(
 				categoryId);
 

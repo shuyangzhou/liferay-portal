@@ -33,8 +33,6 @@ import com.liferay.site.navigation.type.SiteNavigationMenuItemTypeRegistry;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.Arrays;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -102,10 +100,11 @@ public class AddSiteNavigationMenuItemMVCActionCommand
 				actionRequest, "siteNavigationMenuItemsAdded",
 				_language.format(
 					themeDisplay.getLocale(), "x-x-was-added-to-this-menu",
-					Arrays.asList(
+					new Object[] {
 						1,
 						siteNavigationMenuItemType.getLabel(
-							themeDisplay.getLocale()))));
+							themeDisplay.getLocale())
+					}));
 		}
 		catch (SiteNavigationMenuItemNameException
 					siteNavigationMenuItemNameException) {

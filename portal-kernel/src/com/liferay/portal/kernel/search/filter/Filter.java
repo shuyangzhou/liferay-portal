@@ -12,14 +12,6 @@ public interface Filter {
 
 	public <T> T accept(FilterVisitor<T> filterVisitor);
 
-	public String getExecutionOption();
-
 	public int getSortOrder();
-
-	public Boolean isCached();
-
-	public void setCached(Boolean cached);
-
-	public void setExecutionOption(String executionOption);
 
 }

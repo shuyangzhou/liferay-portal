@@ -760,16 +760,11 @@ public class ObjectEntryVersionFieldValueResolverTest {
 			"First, Second",
 			_objectEntryVersionFieldValueResolver.toDisplayValue(
 				_LANGUAGE_ID, objectField, null,
-				new Object[] {firstKey, secondKey}));
-		Assert.assertEquals(
-			"First, Second",
-			_objectEntryVersionFieldValueResolver.toDisplayValue(
-				_LANGUAGE_ID, objectField, null,
 				Arrays.asList(firstKey, secondKey)));
 		Assert.assertEquals(
 			StringPool.BLANK,
 			_objectEntryVersionFieldValueResolver.toDisplayValue(
-				_LANGUAGE_ID, objectField, null, new Object[0]));
+				_LANGUAGE_ID, objectField, null, Collections.emptyList()));
 	}
 
 	private void _testToDisplayValueWithNonexistentFileEntry() {

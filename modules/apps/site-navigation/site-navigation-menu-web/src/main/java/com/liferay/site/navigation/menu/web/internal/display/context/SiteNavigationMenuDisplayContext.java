@@ -488,6 +488,33 @@ public class SiteNavigationMenuDisplayContext {
 		return _navigationMenuType;
 	}
 
+	public boolean hasLayoutPageTemplateEntry() {
+		if (_hasLayoutPageTemplateEntry != null) {
+			return _hasLayoutPageTemplateEntry;
+		}
+
+		Layout layout = _themeDisplay.getLayout();
+
+		long plid = layout.getPlid();
+
+		if (layout.isDraftLayout()) {
+			plid = layout.getClassPK();
+		}
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateEntryLocalServiceUtil.
+				fetchLayoutPageTemplateEntryByPlid(plid);
+
+		if (layoutPageTemplateEntry != null) {
+			_hasLayoutPageTemplateEntry = true;
+		}
+		else {
+			_hasLayoutPageTemplateEntry = false;
+		}
+
+		return _hasLayoutPageTemplateEntry;
+	}
+
 	public boolean isPreview() {
 		if (_preview != null) {
 			return _preview;
@@ -520,10 +547,9 @@ public class SiteNavigationMenuDisplayContext {
 	}
 
 	private int _calculateDefaultSelectSiteNavigationMenuType() {
-		Layout layout = _themeDisplay.getLayout();
 		Group scopeGroup = _themeDisplay.getScopeGroup();
 
-		if (_hasLayoutPageTemplateEntry(layout)) {
+		if (hasLayoutPageTemplateEntry()) {
 			if (scopeGroup.hasPublicLayouts()) {
 				return SiteNavigationConstants.TYPE_PUBLIC_PAGES_HIERARCHY;
 			}
@@ -533,6 +559,8 @@ public class SiteNavigationMenuDisplayContext {
 
 			return SiteNavigationConstants.TYPE_PRIMARY;
 		}
+
+		Layout layout = _themeDisplay.getLayout();
 
 		if (layout.isPrivateLayout() && scopeGroup.hasPrivateLayouts()) {
 			return SiteNavigationConstants.TYPE_PRIVATE_PAGES_HIERARCHY;
@@ -613,24 +641,6 @@ public class SiteNavigationMenuDisplayContext {
 		return siteNavigationMenu.getSiteNavigationMenuId();
 	}
 
-	private boolean _hasLayoutPageTemplateEntry(Layout layout) {
-		long plid = layout.getPlid();
-
-		if (layout.isDraftLayout()) {
-			plid = layout.getClassPK();
-		}
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchLayoutPageTemplateEntryByPlid(plid);
-
-		if (layoutPageTemplateEntry != null) {
-			return true;
-		}
-
-		return false;
-	}
-
 	private boolean _isShowAlert() {
 		Group scopeGroup = _themeDisplay.getScopeGroup();
 
@@ -668,6 +678,7 @@ public class SiteNavigationMenuDisplayContext {
 	private String _displayStyle;
 	private long _displayStyleGroupId;
 	private String _expandedLevels;
+	private Boolean _hasLayoutPageTemplateEntry;
 	private final HttpServletRequest _httpServletRequest;
 	private NavigationMenuMode _navigationMenuMode;
 	private Integer _navigationMenuType;

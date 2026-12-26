@@ -12,19 +12,13 @@ import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.field.InfoFieldSetEntry;
 import com.liferay.info.field.type.InfoFieldType;
 import com.liferay.info.form.InfoForm;
-import com.liferay.info.item.InfoItemClassDetails;
-import com.liferay.info.item.InfoItemFormVariation;
 import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.item.provider.InfoItemDetailsProvider;
 import com.liferay.info.item.provider.InfoItemFormProvider;
-import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.template.TemplateVariableCodeHandler;
 import com.liferay.portal.kernel.template.TemplateVariableGroup;
 import com.liferay.portal.kernel.templateparser.TemplateNode;
@@ -32,11 +26,11 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portlet.display.template.PortletDisplayTemplate;
 import com.liferay.template.model.TemplateEntry;
 import com.liferay.template.service.TemplateEntryLocalServiceUtil;
+import com.liferay.template.web.internal.util.TemplateDDMTemplateUtil;
 
 import java.util.Collection;
 import java.util.LinkedList;
@@ -64,70 +58,14 @@ public class InformationTemplatesEditDDMTemplateDisplayContext
 
 	@Override
 	public String getTemplateSubtypeLabel() {
-		TemplateEntry templateEntry = _getTemplateEntry();
-
-		if (Validator.isNull(templateEntry.getInfoItemFormVariationKey())) {
-			return StringPool.BLANK;
-		}
-
-		InfoItemFormVariationsProvider infoItemFormVariationsProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFormVariationsProvider.class,
-				templateEntry.getInfoItemClassName());
-
-		if (infoItemFormVariationsProvider == null) {
-			return StringPool.BLANK;
-		}
-
-		InfoItemFormVariation infoItemFormVariation =
-			infoItemFormVariationsProvider.getInfoItemFormVariation(
-				_themeDisplay.getScopeGroupId(),
-				templateEntry.getInfoItemFormVariationKey());
-
-		if (infoItemFormVariation == null) {
-			return StringPool.BLANK;
-		}
-
-		String label = infoItemFormVariation.getLabel(
-			_themeDisplay.getLocale());
-
-		if (label == null) {
-			return StringPool.BLANK;
-		}
-
-		return label;
+		return TemplateDDMTemplateUtil.getTemplateSubtypeLabel(
+			_infoItemServiceRegistry, _getTemplateEntry(), _themeDisplay);
 	}
 
 	@Override
 	public String getTemplateTypeLabel() {
-		TemplateEntry templateEntry = _getTemplateEntry();
-
-		String defaultValue = ResourceActionsUtil.getModelResource(
-			_themeDisplay.getLocale(), templateEntry.getInfoItemClassName());
-
-		InfoItemDetailsProvider infoItemDetailsProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemDetailsProvider.class,
-				templateEntry.getInfoItemClassName());
-
-		if (infoItemDetailsProvider == null) {
-			return defaultValue;
-		}
-
-		InfoItemClassDetails infoItemClassDetails =
-			infoItemDetailsProvider.getInfoItemClassDetails();
-
-		if (infoItemClassDetails == null) {
-			return defaultValue;
-		}
-
-		String label = infoItemClassDetails.getLabel(_themeDisplay.getLocale());
-
-		if (label == null) {
-			return defaultValue;
-		}
-
-		return label;
+		return TemplateDDMTemplateUtil.getTemplateTypeLabel(
+			_infoItemServiceRegistry, _getTemplateEntry(), _themeDisplay);
 	}
 
 	@Override

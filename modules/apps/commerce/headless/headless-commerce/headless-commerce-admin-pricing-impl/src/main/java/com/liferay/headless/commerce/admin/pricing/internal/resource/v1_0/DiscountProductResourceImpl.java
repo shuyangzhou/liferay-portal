@@ -11,6 +11,7 @@ import com.liferay.commerce.discount.model.CommerceDiscountRel;
 import com.liferay.commerce.discount.service.CommerceDiscountRelService;
 import com.liferay.commerce.discount.service.CommerceDiscountService;
 import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.headless.commerce.admin.pricing.dto.v1_0.DiscountProduct;
 import com.liferay.headless.commerce.admin.pricing.internal.util.v1_0.DiscountProductUtil;
@@ -117,7 +118,7 @@ public class DiscountProductResourceImpl
 		CommerceDiscountRel commerceDiscountRel =
 			DiscountProductUtil.addCommerceDiscountRel(
 				_cProductLocalService, _commerceDiscountRelService,
-				discountProduct, commerceDiscount,
+				_cpDefinitionService, discountProduct, commerceDiscount,
 				_serviceContextHelper.getServiceContext());
 
 		return _toDiscountProduct(
@@ -132,7 +133,7 @@ public class DiscountProductResourceImpl
 		CommerceDiscountRel commerceDiscountRel =
 			DiscountProductUtil.addCommerceDiscountRel(
 				_cProductLocalService, _commerceDiscountRelService,
-				discountProduct,
+				_cpDefinitionService, discountProduct,
 				_commerceDiscountService.getCommerceDiscount(id),
 				_serviceContextHelper.getServiceContext());
 
@@ -167,6 +168,9 @@ public class DiscountProductResourceImpl
 
 	@Reference
 	private CommerceDiscountService _commerceDiscountService;
+
+	@Reference
+	private CPDefinitionService _cpDefinitionService;
 
 	@Reference(
 		target = "(component.name=com.liferay.headless.commerce.admin.pricing.internal.dto.v1_0.converter.DiscountProductDTOConverter)"
