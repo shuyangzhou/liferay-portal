@@ -17,7 +17,9 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
+import com.liferay.message.boards.model.MBDiscussion;
 import com.liferay.message.boards.model.MBMessage;
+import com.liferay.message.boards.service.MBDiscussionLocalService;
 import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -130,6 +132,19 @@ public class CalendarBookingStagedModelDataHandler
 				PortletDataContext.REFERENCE_TYPE_PARENT);
 		}
 
+		if (!calendarBooking.isMasterRecurringBooking()) {
+			CalendarBooking recurringCalendarBooking =
+				_calendarBookingLocalService.fetchCalendarBooking(
+					calendarBooking.getRecurringCalendarBookingId());
+
+			if (recurringCalendarBooking != null) {
+				StagedModelDataHandlerUtil.exportReferenceStagedModel(
+					portletDataContext, calendarBooking,
+					recurringCalendarBooking,
+					PortletDataContext.REFERENCE_TYPE_PARENT);
+			}
+		}
+
 		Element calendarBookingElement =
 			portletDataContext.getExportDataElement(calendarBooking);
 
@@ -201,11 +216,11 @@ public class CalendarBookingStagedModelDataHandler
 
 		long[] childCalendarIds = new long[0];
 
-		if (!calendarBooking.isMasterBooking()) {
-			Map<Long, Long> calendarBookingIds =
-				(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-					CalendarBooking.class);
+		Map<Long, Long> calendarBookingIds =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				CalendarBooking.class);
 
+		if (!calendarBooking.isMasterBooking()) {
 			parentCalendarBookingId = MapUtil.getLong(
 				calendarBookingIds,
 				calendarBooking.getParentCalendarBookingId(),
@@ -220,8 +235,9 @@ public class CalendarBookingStagedModelDataHandler
 			CalendarBookingConstants.RECURRING_CALENDAR_BOOKING_ID_DEFAULT;
 
 		if (!calendarBooking.isMasterRecurringBooking()) {
-			recurringCalendarBookingId =
-				calendarBooking.getRecurringCalendarBookingId();
+			recurringCalendarBookingId = MapUtil.getLong(
+				calendarBookingIds,
+				calendarBooking.getRecurringCalendarBookingId());
 		}
 
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
@@ -307,12 +323,19 @@ public class CalendarBookingStagedModelDataHandler
 				calendarBooking, MBMessage.class);
 
 		if (ListUtil.isNotEmpty(mbMessageElements)) {
-			_mbMessageLocalService.addDiscussionMessage(
-				userId, importedCalendarBooking.getUserName(),
-				importedCalendarBooking.getGroupId(),
-				CalendarBooking.class.getName(),
-				importedCalendarBooking.getCalendarBookingId(),
-				WorkflowConstants.ACTION_PUBLISH);
+			MBDiscussion mbDiscussion =
+				_mbDiscussionLocalService.fetchDiscussion(
+					CalendarBooking.class.getName(),
+					importedCalendarBooking.getCalendarBookingId());
+
+			if (mbDiscussion == null) {
+				_mbMessageLocalService.addDiscussionMessage(
+					userId, importedCalendarBooking.getUserName(),
+					importedCalendarBooking.getGroupId(),
+					CalendarBooking.class.getName(),
+					importedCalendarBooking.getCalendarBookingId(),
+					WorkflowConstants.ACTION_PUBLISH);
+			}
 		}
 
 		portletDataContext.importClassedModel(
@@ -372,6 +395,9 @@ public class CalendarBookingStagedModelDataHandler
 
 	@Reference
 	private CalendarBookingLocalService _calendarBookingLocalService;
+
+	@Reference
+	private MBDiscussionLocalService _mbDiscussionLocalService;
 
 	@Reference
 	private MBMessageLocalService _mbMessageLocalService;

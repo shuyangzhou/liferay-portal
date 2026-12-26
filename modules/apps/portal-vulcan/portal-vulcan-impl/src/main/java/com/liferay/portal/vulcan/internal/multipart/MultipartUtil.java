@@ -31,7 +31,15 @@ public class MultipartUtil {
 			return null;
 		}
 
-		return header.substring(index + string.length(), header.length() - 1);
+		index += string.length();
+
+		int endIndex = header.indexOf("\";", index);
+
+		if (endIndex == -1) {
+			endIndex = header.length() - 1;
+		}
+
+		return header.substring(index, endIndex);
 	}
 
 	public static boolean isMultipartBody(Parameter parameter) {

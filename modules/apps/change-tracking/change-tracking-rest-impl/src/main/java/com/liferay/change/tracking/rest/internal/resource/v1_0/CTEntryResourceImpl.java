@@ -160,9 +160,19 @@ public class CTEntryResourceImpl extends BaseCTEntryResourceImpl {
 				}
 			},
 			sorts,
-			document -> _toCTEntry(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)),
-				document));
+			document -> {
+				long ctEntryId = GetterUtil.getLong(
+					document.get(Field.ENTRY_CLASS_PK));
+
+				if (_ctEntryLocalService.fetchCTEntry(ctEntryId) == null) {
+					_indexer.delete(
+						contextCompany.getCompanyId(), document.get(Field.UID));
+
+					return null;
+				}
+
+				return _toCTEntry(ctEntryId, document);
+			});
 	}
 
 	@Override

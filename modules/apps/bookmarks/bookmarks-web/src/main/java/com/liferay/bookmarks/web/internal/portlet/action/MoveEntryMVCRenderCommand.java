@@ -8,6 +8,7 @@ package com.liferay.bookmarks.web.internal.portlet.action;
 import com.liferay.bookmarks.constants.BookmarksPortletKeys;
 import com.liferay.bookmarks.constants.BookmarksWebKeys;
 import com.liferay.bookmarks.exception.NoSuchEntryException;
+import com.liferay.bookmarks.exception.NoSuchFolderException;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
@@ -58,6 +59,7 @@ public class MoveEntryMVCRenderCommand implements MVCRenderCommand {
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchEntryException ||
+				exception instanceof NoSuchFolderException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(renderRequest, exception.getClass());

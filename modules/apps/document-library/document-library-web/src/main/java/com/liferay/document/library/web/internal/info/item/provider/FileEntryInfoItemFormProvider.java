@@ -131,7 +131,7 @@ public class FileEntryInfoItemFormProvider
 				GetterUtil.getLong(formVariationKey), groupId),
 			ddmStructureId,
 			displayPageInfoItemFieldSetProvider.getInfoFieldSet(
-				FileEntry.class.getName(), String.valueOf(ddmStructureId),
+				FileEntry.class.getName(), formVariationKey,
 				FileEntry.class.getSimpleName(), groupId),
 			GetterUtil.getLong(formVariationKey));
 	}

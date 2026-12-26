@@ -68,10 +68,14 @@ public class ViewEntryMVCRenderCommand implements MVCRenderCommand {
 		}
 
 		try {
+			BlogsEntry entry = ActionUtil.getEntry(renderRequest);
+
+			if (entry == null) {
+				throw new NoSuchEntryException();
+			}
+
 			HttpServletRequest httpServletRequest =
 				_portal.getHttpServletRequest(renderRequest);
-
-			BlogsEntry entry = ActionUtil.getEntry(renderRequest);
 
 			CTTimelineUtil.setCTTimelineKeys(
 				renderRequest, BlogsEntry.class, entry.getPrimaryKey());
@@ -135,7 +139,7 @@ public class ViewEntryMVCRenderCommand implements MVCRenderCommand {
 
 			httpServletRequest.setAttribute(WebKeys.BLOGS_ENTRY, entry);
 
-			if (PropsValues.BLOGS_PINGBACK_ENABLED && (entry != null) &&
+			if (PropsValues.BLOGS_PINGBACK_ENABLED &&
 				entry.isAllowPingbacks()) {
 
 				HttpServletResponse httpServletResponse =

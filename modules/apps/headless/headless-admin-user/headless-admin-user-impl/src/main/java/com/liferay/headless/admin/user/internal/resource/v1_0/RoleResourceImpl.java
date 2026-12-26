@@ -519,6 +519,10 @@ public class RoleResourceImpl
 			String externalReferenceCode, Role role)
 		throws Exception {
 
+		if (Validator.isNull(role.getExternalReferenceCode())) {
+			role.setExternalReferenceCode(() -> externalReferenceCode);
+		}
+
 		com.liferay.portal.kernel.model.Role serviceBuilderRole =
 			_roleService.fetchRoleByExternalReferenceCode(
 				externalReferenceCode, contextCompany.getCompanyId());

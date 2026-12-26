@@ -76,7 +76,7 @@ public class MenuItemProvider {
 		return _aiCreatorOpenAIMenuItemFactory.
 			createAICreatorCreateImageMenuItem(
 				_getRepositoryId(folder, themeDisplay), folderId,
-				_getDefaultFileEntryTypeId(folderId), themeDisplay);
+				_getDefaultFileEntryTypeId(folder), themeDisplay);
 	}
 
 	public List<MenuItem> getAddDocumentTypesMenuItems(
@@ -142,7 +142,7 @@ public class MenuItemProvider {
 					return portletDisplay.getId();
 				}
 			).setParameter(
-				"fileEntryTypeId", _getDefaultFileEntryTypeId(folderId)
+				"fileEntryTypeId", _getDefaultFileEntryTypeId(folder)
 			).setParameter(
 				"folderId", folderId
 			).setParameter(
@@ -346,7 +346,13 @@ public class MenuItemProvider {
 		_activationScope.close();
 	}
 
-	private long _getDefaultFileEntryTypeId(long folderId) {
+	private long _getDefaultFileEntryTypeId(Folder folder) {
+		if ((folder != null) && !folder.isSupportsMetadata()) {
+			return DLFileEntryTypeConstants.COMPANY_ID_BASIC_DOCUMENT;
+		}
+
+		long folderId = _getFolderId(folder);
+
 		try {
 			return _dlFileEntryTypeLocalService.getDefaultFileEntryTypeId(
 				folderId);

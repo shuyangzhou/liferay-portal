@@ -22,6 +22,7 @@ import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -95,7 +96,7 @@ public class CTProcessResourceImpl extends BaseCTProcessResourceImpl {
 			com.liferay.change.tracking.model.CTProcess.class.getName(), search,
 			pagination,
 			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
+				Field.ENTRY_CLASS_PK, Field.UID),
 			searchContext -> {
 				searchContext.setAttribute("statuses", statuses);
 				searchContext.setCompanyId(contextCompany.getCompanyId());
@@ -105,8 +106,21 @@ public class CTProcessResourceImpl extends BaseCTProcessResourceImpl {
 				}
 			},
 			sorts,
-			document -> _toCTProcess(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+			document -> {
+				long ctProcessId = GetterUtil.getLong(
+					document.get(Field.ENTRY_CLASS_PK));
+
+				if (_ctProcessLocalService.fetchCTProcess(ctProcessId) ==
+						null) {
+
+					_indexer.delete(
+						contextCompany.getCompanyId(), document.get(Field.UID));
+
+					return null;
+				}
+
+				return _toCTProcess(ctProcessId);
+			});
 	}
 
 	@Override
@@ -248,6 +262,11 @@ public class CTProcessResourceImpl extends BaseCTProcessResourceImpl {
 
 	@Reference
 	private CTSchemaVersionLocalService _ctSchemaVersionLocalService;
+
+	@Reference(
+		target = "(indexer.class.name=com.liferay.change.tracking.model.CTProcess)"
+	)
+	private Indexer<?> _indexer;
 
 	@Reference
 	private Language _language;

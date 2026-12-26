@@ -32,9 +32,10 @@ import java.util.List;
 public class ActionUtil {
 
 	public static List<BookmarksEntry> getEntries(
-		HttpServletRequest httpServletRequest) {
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
-		return TransformUtil.transformToList(
+		return TransformUtil.unsafeTransformToList(
 			ParamUtil.getLongValues(httpServletRequest, "rowIdsBookmarksEntry"),
 			entryId -> BookmarksEntryServiceUtil.getEntry(entryId));
 	}
@@ -106,9 +107,10 @@ public class ActionUtil {
 	}
 
 	public static List<BookmarksFolder> getFolders(
-		HttpServletRequest httpServletRequest) {
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
-		return TransformUtil.transformToList(
+		return TransformUtil.unsafeTransformToList(
 			ParamUtil.getLongValues(
 				httpServletRequest, "rowIdsBookmarksFolder"),
 			folderId -> {

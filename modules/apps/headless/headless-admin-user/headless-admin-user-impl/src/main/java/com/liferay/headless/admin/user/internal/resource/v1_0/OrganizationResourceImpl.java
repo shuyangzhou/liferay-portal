@@ -717,6 +717,10 @@ public class OrganizationResourceImpl
 			String externalReferenceCode, Organization organization)
 		throws Exception {
 
+		if (Validator.isNull(organization.getExternalReferenceCode())) {
+			organization.setExternalReferenceCode(() -> externalReferenceCode);
+		}
+
 		com.liferay.portal.kernel.model.Organization
 			serviceBuilderOrganization =
 				_organizationLocalService.
@@ -724,11 +728,6 @@ public class OrganizationResourceImpl
 						externalReferenceCode, contextCompany.getCompanyId());
 
 		if (serviceBuilderOrganization == null) {
-			if (Validator.isNull(organization.getExternalReferenceCode())) {
-				organization.setExternalReferenceCode(
-					() -> externalReferenceCode);
-			}
-
 			return postOrganization(organization);
 		}
 

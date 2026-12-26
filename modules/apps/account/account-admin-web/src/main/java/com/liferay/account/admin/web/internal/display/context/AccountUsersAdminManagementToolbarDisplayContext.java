@@ -282,6 +282,10 @@ public class AccountUsersAdminManagementToolbarDisplayContext
 							AccountEntryLocalServiceUtil.fetchAccountEntry(
 								accountEntryId);
 
+						if (accountEntry == null) {
+							continue;
+						}
+
 						add(
 							labelItem -> {
 								PortletURL removeLabelURL = getPortletURL();
@@ -305,10 +309,7 @@ public class AccountUsersAdminManagementToolbarDisplayContext
 									removeLabelURL.toString());
 
 								labelItem.setCloseable(true);
-								labelItem.setLabel(
-									LanguageUtil.get(
-										httpServletRequest,
-										accountEntry.getName()));
+								labelItem.setLabel(accountEntry.getName());
 							});
 					}
 				}

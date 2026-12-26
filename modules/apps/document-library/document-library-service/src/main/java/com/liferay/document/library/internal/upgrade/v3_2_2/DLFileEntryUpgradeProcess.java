@@ -30,7 +30,14 @@ public class DLFileEntryUpgradeProcess extends UpgradeProcess {
 				"DLFileEntry where fileEntryId = ",
 				"DLFileShortcut.toFileEntryId)"));
 
-		_delete(DLFileEntry.class, "AssetEntry", "DLFileEntry", "fileEntryId");
+		runSQL(
+			StringBundler.concat(
+				"delete from AssetEntry where AssetEntry.classNameId = ",
+				_classNameLocalService.getClassNameId(DLFileEntry.class),
+				" and not exists (select * from DLFileEntry where fileEntryId ",
+				"= AssetEntry.classPK) and not exists (select * from ",
+				"DLFileVersion where fileVersionId = AssetEntry.classPK)"));
+
 		_delete(
 			DLFileEntry.class, "RatingsEntry", "DLFileEntry", "fileEntryId");
 		_delete(

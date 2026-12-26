@@ -28,11 +28,11 @@ import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 import java.io.InputStream;
 
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -290,8 +290,12 @@ public class CompanyCountriesUtil {
 		preparedStatement.setLong(3, regionId);
 		preparedStatement.setLong(4, companyId);
 		preparedStatement.setLong(5, userId);
-		preparedStatement.setDate(6, new Date(System.currentTimeMillis()));
-		preparedStatement.setDate(7, new Date(System.currentTimeMillis()));
+
+		Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+
+		preparedStatement.setTimestamp(6, timestamp);
+		preparedStatement.setTimestamp(7, timestamp);
+
 		preparedStatement.setLong(8, countryId);
 		preparedStatement.setBoolean(9, true);
 		preparedStatement.setString(10, name);

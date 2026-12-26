@@ -96,8 +96,8 @@ public class PageEntityExtensionWriterInterceptor implements WriterInterceptor {
 
 		writerInterceptorContext.setEntity(
 			Page.of(
-				page.getActions(), extendedEntities, pagination,
-				page.getTotalCount()));
+				page.getActions(), page.getFacets(), extendedEntities,
+				pagination, page.getTotalCount()));
 
 		writerInterceptorContext.setGenericType(
 			new GenericType<Page<ExtendedEntity>>() {

@@ -912,11 +912,9 @@ public class ViewChangesDisplayContext {
 									_httpServletRequest, "scheduled-by-x",
 									new Object[] {user.getFullName()}, false));
 						}
-
-						return description;
 					}
 
-					return StringPool.BLANK;
+					return description;
 				}
 
 				return _ctCollection.getDescription();

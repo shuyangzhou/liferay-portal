@@ -600,6 +600,10 @@ public class AccountResourceImpl
 			String externalReferenceCode, Account account)
 		throws Exception {
 
+		if (Validator.isNull(account.getExternalReferenceCode())) {
+			account.setExternalReferenceCode(() -> externalReferenceCode);
+		}
+
 		AccountEntry accountEntry =
 			_accountEntryService.fetchAccountEntryByExternalReferenceCode(
 				externalReferenceCode, contextCompany.getCompanyId());

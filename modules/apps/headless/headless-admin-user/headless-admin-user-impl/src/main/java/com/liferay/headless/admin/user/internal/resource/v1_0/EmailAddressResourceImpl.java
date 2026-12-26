@@ -256,13 +256,20 @@ public class EmailAddressResourceImpl extends BaseEmailAddressResourceImpl {
 					(serviceBuilderCurrentEmailAddress.getEmailAddressId() !=
 						serviceBuilderEmailAddress.getEmailAddressId())) {
 
-					_emailAddressService.updateEmailAddress(
-						serviceBuilderCurrentEmailAddress.
-							getExternalReferenceCode(),
-						serviceBuilderCurrentEmailAddress.getEmailAddressId(),
-						serviceBuilderCurrentEmailAddress.getAddress(),
-						serviceBuilderCurrentEmailAddress.getListTypeId(),
-						true);
+					serviceBuilderCurrentEmailAddress =
+						_emailAddressService.updateEmailAddress(
+							serviceBuilderCurrentEmailAddress.
+								getExternalReferenceCode(),
+							serviceBuilderCurrentEmailAddress.
+								getEmailAddressId(),
+							serviceBuilderCurrentEmailAddress.getAddress(),
+							serviceBuilderCurrentEmailAddress.getListTypeId(),
+							true);
+
+					if (serviceBuilderEmailAddresses.size() == 1) {
+						serviceBuilderEmailAddress =
+							serviceBuilderCurrentEmailAddress;
+					}
 
 					break;
 				}

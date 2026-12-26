@@ -66,6 +66,10 @@ public class AnalyticsConfigurationPreferencesUpgradeProcess
 				projectId = _getProjectId(liferayAnalyticsEndpointURL);
 			}
 
+			if (projectId == null) {
+				continue;
+			}
+
 			properties.put("liferayAnalyticsProjectId", projectId);
 
 			configuration.update(properties);

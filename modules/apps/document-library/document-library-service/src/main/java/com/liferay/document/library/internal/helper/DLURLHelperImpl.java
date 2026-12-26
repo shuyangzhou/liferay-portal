@@ -170,7 +170,7 @@ public class DLURLHelperImpl implements DLURLHelper {
 		if (ImageProcessorUtil.isSupported(fileVersion.getMimeType()) ||
 			ArrayUtil.contains(
 				PropsValues.DL_FILE_ENTRY_PREVIEW_IMAGE_MIME_TYPES,
-				fileEntry.getMimeType())) {
+				fileVersion.getMimeType())) {
 
 			previewQueryString = previewQueryString.concat("&imagePreview=1");
 		}

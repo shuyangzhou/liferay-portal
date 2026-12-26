@@ -24,6 +24,5 @@
 		<pattern>/{userIdAndInstanceId}/folder/{folderId:\d+}/{p_p_state}</pattern>
 		<implicit-parameter name="mvcRenderCommandName">/bookmarks/view_folder</implicit-parameter>
 		<implicit-parameter name="p_p_lifecycle">0</implicit-parameter>
-		<implicit-parameter name="p_p_state">normal</implicit-parameter>
 	</route>
 </routes>

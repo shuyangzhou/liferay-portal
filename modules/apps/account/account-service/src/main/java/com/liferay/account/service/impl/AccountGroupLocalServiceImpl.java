@@ -12,6 +12,7 @@ import com.liferay.account.model.AccountGroup;
 import com.liferay.account.model.AccountGroupRel;
 import com.liferay.account.service.base.AccountGroupLocalServiceBaseImpl;
 import com.liferay.account.service.persistence.AccountGroupRelPersistence;
+import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManagerUtil;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -159,6 +160,8 @@ public class AccountGroupLocalServiceImpl
 			accountGroup.getCompanyId(), AccountGroup.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			accountGroup.getAccountGroupId());
+
+		_expandoRowLocalService.deleteRows(accountGroup.getAccountGroupId());
 
 		return accountGroup;
 	}
@@ -405,6 +408,9 @@ public class AccountGroupLocalServiceImpl
 
 	@Reference
 	private EmptyModelManager _emptyModelManager;
+
+	@Reference
+	private ExpandoRowLocalService _expandoRowLocalService;
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;

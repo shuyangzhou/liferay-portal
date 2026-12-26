@@ -310,7 +310,9 @@ public class DLConfigurationUpgradeHelper {
 			DLSizeLimitConfiguration.class.getName(), StringPool.QUESTION);
 
 		configuration.update(
-			HashMapDictionaryBuilder.put(
+			HashMapDictionaryBuilder.<String, Object>putAll(
+				configuration.getProperties()
+			).put(
 				"fileMaxSize", fileMaxSize
 			).build());
 	}
