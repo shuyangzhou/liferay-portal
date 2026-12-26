@@ -15,12 +15,15 @@ import com.liferay.dynamic.data.lists.web.internal.configuration.DDLWebConfigura
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -84,15 +87,32 @@ public class ExportRecordSetMVCResourceCommand extends BaseMVCResourceCommand {
 		DDLExporter exporter = _ddlExporterFactory.getDDLExporter(
 			fileExtension);
 
-		byte[] bytes = exporter.export(
-			recordSetId, WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, new DDLRecordModifiedDateComparator(true),
-			themeDisplay.getLocale());
+		byte[] bytes = null;
+
+		try {
+			bytes = exporter.export(
+				recordSetId, WorkflowConstants.STATUS_APPROVED,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				new DDLRecordModifiedDateComparator(true),
+				themeDisplay.getLocale());
+		}
+		catch (Exception exception) {
+			_log.error("Unable to export record set " + recordSetId, exception);
+
+			_portal.sendError(
+				exception, _portal.getHttpServletRequest(resourceRequest),
+				_portal.getHttpServletResponse(resourceResponse));
+
+			return;
+		}
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, fileName, bytes,
 			MimeTypesUtil.getContentType(fileName));
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		ExportRecordSetMVCResourceCommand.class);
 
 	@Reference
 	private DDLExporterFactory _ddlExporterFactory;
@@ -101,5 +121,8 @@ public class ExportRecordSetMVCResourceCommand extends BaseMVCResourceCommand {
 	private DDLRecordSetService _ddlRecordSetService;
 
 	private volatile DDLWebConfiguration _ddlWebConfiguration;
+
+	@Reference
+	private Portal _portal;
 
 }

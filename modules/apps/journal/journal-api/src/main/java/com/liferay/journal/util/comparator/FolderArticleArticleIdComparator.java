@@ -14,9 +14,11 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class FolderArticleArticleIdComparator
 	extends OrderByComparator<Object> {
 
-	public static final String ORDER_BY_ASC = "articleId ASC";
+	public static final String ORDER_BY_ASC =
+		"modelFolder DESC, articleId ASC, modelFolderId ASC";
 
-	public static final String ORDER_BY_DESC = "articleId DESC";
+	public static final String ORDER_BY_DESC =
+		"modelFolder DESC, articleId DESC, modelFolderId ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"articleId"};
 

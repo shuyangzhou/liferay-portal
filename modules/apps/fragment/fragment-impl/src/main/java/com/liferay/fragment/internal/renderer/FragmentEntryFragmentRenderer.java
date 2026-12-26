@@ -206,8 +206,17 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		return fragmentEntry.isCacheable();
 	}
 
-	private boolean _isFragmentCacheHostAllowed(long companyId, String host)
+	private boolean _isFragmentCacheHostAllowed(
+			long companyId, HttpServletRequest httpServletRequest)
 		throws PortalException {
+
+		Boolean fragmentCacheHostAllowed =
+			(Boolean)httpServletRequest.getAttribute(
+				_FRAGMENT_CACHE_HOST_ALLOWED);
+
+		if (fragmentCacheHostAllowed != null) {
+			return fragmentCacheHostAllowed;
+		}
 
 		FragmentCacheConfiguration fragmentCacheConfiguration =
 			_configurationProvider.getCompanyConfiguration(
@@ -216,17 +225,28 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		String[] fragmentCacheHostsAllowed =
 			fragmentCacheConfiguration.fragmentCacheHostsAllowed();
 
-		if (ArrayUtil.isEmpty(fragmentCacheHostsAllowed) ||
-			ArrayUtil.contains(fragmentCacheHostsAllowed, host, true)) {
+		fragmentCacheHostAllowed =
+			ArrayUtil.isEmpty(fragmentCacheHostsAllowed) ||
+			ArrayUtil.contains(
+				fragmentCacheHostsAllowed,
+				_portal.getForwardedHost(httpServletRequest), true);
 
-			return true;
-		}
+		httpServletRequest.setAttribute(
+			_FRAGMENT_CACHE_HOST_ALLOWED, fragmentCacheHostAllowed);
 
-		return false;
+		return fragmentCacheHostAllowed;
 	}
 
 	private boolean _isJavaScriptModuleEnabled(
 		HttpServletRequest httpServletRequest) {
+
+		Boolean javaScriptModuleEnabled =
+			(Boolean)httpServletRequest.getAttribute(
+				_JAVA_SCRIPT_MODULE_ENABLED);
+
+		if (javaScriptModuleEnabled != null) {
+			return javaScriptModuleEnabled;
+		}
 
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
@@ -238,7 +258,13 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 					FragmentJavaScriptConfiguration.class,
 					themeDisplay.getCompanyId());
 
-			return fragmentJavaScriptConfiguration.javaScriptModuleEnabled();
+			javaScriptModuleEnabled =
+				fragmentJavaScriptConfiguration.javaScriptModuleEnabled();
+
+			httpServletRequest.setAttribute(
+				_JAVA_SCRIPT_MODULE_ENABLED, javaScriptModuleEnabled);
+
+			return javaScriptModuleEnabled;
 		}
 		catch (ConfigurationException configurationException) {
 			_log.error(configurationException);
@@ -247,8 +273,77 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		}
 	}
 
+	private boolean _isStyleLoadedOrAddStyle(
+		String css, FragmentEntryLink fragmentEntryLink,
+		HttpServletRequest httpServletRequest) {
+
+		OutputData outputData = (OutputData)httpServletRequest.getAttribute(
+			WebKeys.OUTPUT_DATA);
+
+		if (outputData == null) {
+			outputData = new OutputData();
+
+			httpServletRequest.setAttribute(WebKeys.OUTPUT_DATA, outputData);
+		}
+
+		Long groupId = ScopeUtil.getItemGroupId(
+			fragmentEntryLink.getCompanyId(),
+			fragmentEntryLink.getFragmentEntryScopeERC(),
+			fragmentEntryLink.getGroupId());
+
+		String outputKey = StringBundler.concat(
+			fragmentEntryLink.getFragmentEntryERC(), "_", groupId, "_CSS");
+
+		StringBundler cssSB = outputData.getDataSB(outputKey, StringPool.BLANK);
+
+		if (cssSB == null) {
+			Set<String> outputKeys = outputData.getOutputKeys();
+
+			if (outputKeys.contains(outputKey)) {
+				return true;
+			}
+		}
+		else if (Objects.equals(cssSB.toString(), css)) {
+			return true;
+		}
+
+		outputData.addOutputKey(outputKey);
+
+		outputData.setDataSB(
+			outputKey, StringPool.BLANK, new StringBundler(css));
+
+		return false;
+	}
+
+	private String _processCacheableContent(
+		String content, FragmentEntryLink fragmentEntryLink,
+		HttpServletRequest httpServletRequest) {
+
+		int start = content.indexOf(_STYLE_TAG_START);
+
+		if (start != -1) {
+			int end = content.indexOf(_STYLE_TAG_END, start);
+
+			String css = content.substring(
+				start + _STYLE_TAG_START.length(), end);
+
+			if (_isStyleLoadedOrAddStyle(
+					css, fragmentEntryLink, httpServletRequest)) {
+
+				content =
+					content.substring(0, start) +
+						content.substring(end + _STYLE_TAG_END.length());
+			}
+		}
+
+		return StringUtil.replace(
+			content, _NONCE,
+			ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(
+				httpServletRequest));
+	}
+
 	private String _renderFragmentEntry(
-		String configuration, String css,
+		boolean cacheable, String configuration, String css,
 		FragmentRendererContext fragmentRendererContext, String html,
 		HttpServletRequest httpServletRequest,
 		InputTemplateNode inputTemplateNode, String nonce) {
@@ -266,64 +361,17 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		FragmentEntryLink fragmentEntryLink =
 			fragmentRendererContext.getFragmentEntryLink();
 
-		if (Validator.isNotNull(css)) {
-			if (fragmentRendererContext.isEditMode() ||
-				fragmentRendererContext.isIndexMode()) {
+		if (Validator.isNotNull(css) &&
+			(cacheable || fragmentRendererContext.isEditMode() ||
+			 fragmentRendererContext.isIndexMode() ||
+			 !_isStyleLoadedOrAddStyle(
+				 css, fragmentEntryLink, httpServletRequest))) {
 
-				sb.append("<style ");
-				sb.append(nonce);
-				sb.append(StringPool.GREATER_THAN);
-				sb.append(css);
-				sb.append("</style>");
-			}
-			else {
-				Long groupId = ScopeUtil.getItemGroupId(
-					fragmentEntryLink.getCompanyId(),
-					fragmentEntryLink.getFragmentEntryScopeERC(),
-					fragmentEntryLink.getGroupId());
-
-				String outputKey = StringBundler.concat(
-					fragmentEntryLink.getFragmentEntryERC(), "_", groupId,
-					"_CSS");
-
-				OutputData outputData =
-					(OutputData)httpServletRequest.getAttribute(
-						WebKeys.OUTPUT_DATA);
-
-				boolean cssLoaded = false;
-
-				if (outputData != null) {
-					Set<String> outputKeys = outputData.getOutputKeys();
-
-					cssLoaded = outputKeys.contains(outputKey);
-
-					StringBundler cssSB = outputData.getDataSB(
-						outputKey, StringPool.BLANK);
-
-					if (cssSB != null) {
-						cssLoaded = Objects.equals(cssSB.toString(), css);
-					}
-				}
-				else {
-					outputData = new OutputData();
-				}
-
-				if (!cssLoaded) {
-					sb.append("<style ");
-					sb.append(nonce);
-					sb.append(StringPool.GREATER_THAN);
-					sb.append(css);
-					sb.append("</style>");
-
-					outputData.addOutputKey(outputKey);
-
-					outputData.setDataSB(
-						outputKey, StringPool.BLANK, new StringBundler(css));
-
-					httpServletRequest.setAttribute(
-						WebKeys.OUTPUT_DATA, outputData);
-				}
-			}
+			sb.append("<style ");
+			sb.append(nonce);
+			sb.append(StringPool.GREATER_THAN);
+			sb.append(css);
+			sb.append("</style>");
 		}
 
 		if (Validator.isNull(fragmentEntryLink.getJs())) {
@@ -400,8 +448,7 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 			fragmentRendererContext);
 
 		boolean fragmentCacheHostAllowed = _isFragmentCacheHostAllowed(
-			fragmentEntryLink.getCompanyId(),
-			_portal.getForwardedHost(httpServletRequest));
+			fragmentEntryLink.getCompanyId(), httpServletRequest);
 
 		if (fragmentCacheHostAllowed) {
 			cacheable = _isCacheable(
@@ -416,10 +463,8 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 				fragmentEntryLink, fragmentRendererContext.getLocale());
 
 			if (Validator.isNotNull(content)) {
-				return StringUtil.replace(
-					content, _NONCE,
-					ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(
-						httpServletRequest));
+				return _processCacheableContent(
+					content, fragmentEntryLink, httpServletRequest);
 			}
 		}
 		else {
@@ -513,6 +558,7 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		}
 
 		content = _renderFragmentEntry(
+			cacheable,
 			_toConfiguration(
 				fragmentCacheHostAllowed, fragmentEntryLink,
 				fragmentRendererContext),
@@ -526,10 +572,8 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		_fragmentEntryLinkCache.putFragmentEntryLinkContent(
 			content, fragmentEntryLink, fragmentRendererContext.getLocale());
 
-		return StringUtil.replace(
-			content, _NONCE,
-			ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(
-				httpServletRequest));
+		return _processCacheableContent(
+			content, fragmentEntryLink, httpServletRequest);
 	}
 
 	private String _toConfiguration(
@@ -544,9 +588,18 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 			return "{}";
 		}
 
+		boolean cacheable = false;
+
+		if (fragmentCacheHostAllowed &&
+			!configuration.contains("\"itemSelector\"") &&
+			!configuration.contains("\"url\"")) {
+
+			cacheable = true;
+		}
+
 		String key = null;
 
-		if (fragmentCacheHostAllowed) {
+		if (cacheable) {
 			key = String.valueOf(fragmentEntryLink.getFragmentEntryLinkId());
 
 			if (configuration.contains("localizable")) {
@@ -571,7 +624,7 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 				fragmentEntryLink.getEditableValuesJSONObject(),
 				fragmentRendererContext.getLocale()));
 
-		if (fragmentCacheHostAllowed) {
+		if (cacheable) {
 			_configurationPortalCache.put(
 				key,
 				new AbstractMap.SimpleImmutableEntry<>(
@@ -598,7 +651,19 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		return unsyncStringWriter.toString();
 	}
 
+	private static final String _FRAGMENT_CACHE_HOST_ALLOWED =
+		FragmentEntryFragmentRenderer.class.getName() +
+			"#FRAGMENT_CACHE_HOST_ALLOWED";
+
+	private static final String _JAVA_SCRIPT_MODULE_ENABLED =
+		FragmentEntryFragmentRenderer.class.getName() +
+			"#JAVA_SCRIPT_MODULE_ENABLED";
+
 	private static final String _NONCE = "data-lfr-nonce";
+
+	private static final String _STYLE_TAG_END = "</style>";
+
+	private static final String _STYLE_TAG_START = "<style " + _NONCE + ">";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentEntryFragmentRenderer.class);

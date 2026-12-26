@@ -61,6 +61,10 @@ public class JournalUtil {
 		Field.ARTICLE_ID, Field.COMPANY_ID, Field.GROUP_ID, Field.UID
 	};
 
+	public static String getArticleId(String name) {
+		return StringUtil.toUpperCase(StringUtil.trim(name));
+	}
+
 	public static String getJournalControlPanelLink(
 		long folderId, long groupId,
 		LiferayPortletResponse liferayPortletResponse) {

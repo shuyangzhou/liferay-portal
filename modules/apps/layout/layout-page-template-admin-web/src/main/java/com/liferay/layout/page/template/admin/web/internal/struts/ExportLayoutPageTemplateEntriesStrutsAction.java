@@ -44,32 +44,40 @@ public class ExportLayoutPageTemplateEntriesStrutsAction
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
-
-		File file = _layoutsExporter.exportLayoutPageTemplateEntries(groupId);
-
-		ZipWriter zipWriter = new ZipWriter(file);
-
-		List<FragmentCollection> fragmentCollections =
-			_fragmentCollectionService.getFragmentCollections(groupId);
-
-		for (FragmentCollection fragmentCollection : fragmentCollections) {
-			fragmentCollection.populateZipWriter(zipWriter, "fragments");
-		}
+		File file = null;
 
 		try {
-			file = zipWriter.getFile();
+			long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
 
-			try (InputStream inputStream = new FileInputStream(file)) {
+			file = _layoutsExporter.exportLayoutPageTemplateEntries(groupId);
+
+			ZipWriter zipWriter = new ZipWriter(file);
+
+			List<FragmentCollection> fragmentCollections =
+				_fragmentCollectionService.getFragmentCollections(groupId);
+
+			for (FragmentCollection fragmentCollection : fragmentCollections) {
+				fragmentCollection.populateZipWriter(zipWriter, "fragments");
+			}
+
+			File zipFile = zipWriter.getFile();
+
+			try (InputStream inputStream = new FileInputStream(zipFile)) {
 				ServletResponseUtil.sendFile(
 					httpServletRequest, httpServletResponse,
 					"page-templates-" + Time.getTimestamp() + ".zip",
-					inputStream, file.length(), ContentTypes.APPLICATION_ZIP);
+					inputStream, zipFile.length(),
+					ContentTypes.APPLICATION_ZIP);
 			}
 		}
 		catch (Exception exception) {
 			_portal.sendError(
 				exception, httpServletRequest, httpServletResponse);
+		}
+		finally {
+			if (file != null) {
+				file.delete();
+			}
 		}
 
 		return null;

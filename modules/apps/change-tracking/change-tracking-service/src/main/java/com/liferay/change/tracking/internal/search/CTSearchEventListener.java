@@ -61,7 +61,9 @@ public class CTSearchEventListener implements CTEventListener {
 								targetCTCollectionId)) {
 
 					for (Map.Entry<CTService<?>, List<CTEntry>> ctEntryEntry :
-							_getCTEntryEntries(targetCTCollectionId)) {
+							_getCTEntryEntries(
+								_ctEntryLocalService.getCTCollectionCTEntries(
+									targetCTCollectionId))) {
 
 						_reindex(
 							ctEntryEntry.getKey(), ctEntryEntry.getValue());
@@ -87,8 +89,12 @@ public class CTSearchEventListener implements CTEventListener {
 						CTCollectionThreadLocal.
 							setProductionModeWithSafeCloseable()) {
 
+					List<CTEntry> ctCollectionCTEntries =
+						_ctEntryLocalService.getCTCollectionCTEntries(
+							ctCollectionId);
+
 					for (Map.Entry<CTService<?>, List<CTEntry>> ctEntryEntry :
-							_getCTEntryEntries(ctCollectionId)) {
+							_getCTEntryEntries(ctCollectionCTEntries)) {
 
 						CTService<?> ctService = ctEntryEntry.getKey();
 
@@ -113,9 +119,9 @@ public class CTSearchEventListener implements CTEventListener {
 							indexer.isCommitImmediately());
 
 						_reindex(ctEntryEntry.getKey(), ctEntries);
-
-						_ctEntryIndexer.reindex(ctEntries);
 					}
+
+					_ctEntryIndexer.reindex(ctCollectionCTEntries);
 				}
 
 				return null;
@@ -134,7 +140,9 @@ public class CTSearchEventListener implements CTEventListener {
 		}
 
 		for (Map.Entry<CTService<?>, List<CTEntry>> ctEntryEntry :
-				_getCTEntryEntries(ctCollectionId)) {
+				_getCTEntryEntries(
+					_ctEntryLocalService.getCTCollectionCTEntries(
+						ctCollectionId))) {
 
 			CTService<?> ctService = ctEntryEntry.getKey();
 
@@ -171,14 +179,12 @@ public class CTSearchEventListener implements CTEventListener {
 	}
 
 	private Collection<Map.Entry<CTService<?>, List<CTEntry>>>
-		_getCTEntryEntries(long ctCollectionId) {
+		_getCTEntryEntries(List<CTEntry> ctCollectionCTEntries) {
 
 		Map<Long, Map.Entry<CTService<?>, List<CTEntry>>> ctEntryMap =
 			new HashMap<>();
 
-		for (CTEntry ctEntry :
-				_ctEntryLocalService.getCTCollectionCTEntries(ctCollectionId)) {
-
+		for (CTEntry ctEntry : ctCollectionCTEntries) {
 			Map.Entry<CTService<?>, List<CTEntry>> entry =
 				ctEntryMap.computeIfAbsent(
 					ctEntry.getModelClassNameId(),

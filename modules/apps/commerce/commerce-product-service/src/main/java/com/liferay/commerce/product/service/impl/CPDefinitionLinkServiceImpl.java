@@ -131,7 +131,7 @@ public class CPDefinitionLinkServiceImpl
 		_checkCommerceCatalog(
 			cpDefinitionLink.getCPDefinitionId(), ActionKeys.VIEW);
 
-		return cpDefinitionLinkPersistence.findByPrimaryKey(cpDefinitionLinkId);
+		return cpDefinitionLink;
 	}
 
 	@Override

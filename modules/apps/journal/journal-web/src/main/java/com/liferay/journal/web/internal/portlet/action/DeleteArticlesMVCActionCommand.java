@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -31,6 +32,7 @@ import jakarta.portlet.PortletURL;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -78,7 +80,8 @@ public class DeleteArticlesMVCActionCommand extends BaseMVCActionCommand {
 
 		List<TrashedModel> trashedModels = new ArrayList<>();
 
-		Arrays.sort(deleteArticleIds);
+		Arrays.sort(
+			deleteArticleIds, Comparator.comparingDouble(this::_getVersion));
 
 		for (String deleteArticleId : deleteArticleIds) {
 			int pos = deleteArticleId.lastIndexOf(
@@ -122,6 +125,18 @@ public class DeleteArticlesMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, themeDisplay.getPpid(), PortletRequest.RENDER_PHASE);
 
 		actionRequest.setAttribute(WebKeys.REDIRECT, portletURL.toString());
+	}
+
+	private double _getVersion(String articleId) {
+		int pos = articleId.lastIndexOf(JournalPortlet.VERSION_SEPARATOR);
+
+		if (pos == -1) {
+			return 0;
+		}
+
+		return GetterUtil.getDouble(
+			articleId.substring(
+				pos + JournalPortlet.VERSION_SEPARATOR.length()));
 	}
 
 	private boolean _hasArticle(ActionRequest actionRequest) {

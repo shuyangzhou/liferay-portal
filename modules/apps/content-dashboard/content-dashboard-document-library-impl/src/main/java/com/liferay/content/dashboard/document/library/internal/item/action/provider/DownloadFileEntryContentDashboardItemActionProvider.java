@@ -8,12 +8,13 @@ package com.liferay.content.dashboard.document.library.internal.item.action.prov
 import com.liferay.content.dashboard.document.library.internal.item.action.DownloadFileEntryContentDashboardItemAction;
 import com.liferay.content.dashboard.item.action.ContentDashboardItemAction;
 import com.liferay.content.dashboard.item.action.provider.ContentDashboardItemActionProvider;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
+import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,16 +33,24 @@ public class DownloadFileEntryContentDashboardItemActionProvider
 	public ContentDashboardItemAction getContentDashboardItemAction(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (!isShow(fileEntry, httpServletRequest)) {
+		if (ListUtil.isEmpty(
+				fileEntry.getFileVersions(
+					WorkflowConstants.STATUS_APPROVED, 0, 1))) {
+
 			return null;
 		}
 
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, FileEntry.class.getName());
+		ContentDashboardItemAction contentDashboardItemAction =
+			new DownloadFileEntryContentDashboardItemAction(
+				_dlURLHelper, fileEntry, _language,
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY));
 
-		return _getContentDashboardItemAction(
-			fileEntry, infoItemFieldValuesProvider);
+		if (Validator.isNull(contentDashboardItemAction.getURL())) {
+			return null;
+		}
+
+		return contentDashboardItemAction;
 	}
 
 	@Override
@@ -58,33 +67,18 @@ public class DownloadFileEntryContentDashboardItemActionProvider
 	public boolean isShow(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		if (ListUtil.isEmpty(
-				fileEntry.getFileVersions(WorkflowConstants.STATUS_APPROVED))) {
+		ContentDashboardItemAction contentDashboardItemAction =
+			getContentDashboardItemAction(fileEntry, httpServletRequest);
 
+		if (contentDashboardItemAction == null) {
 			return false;
 		}
 
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, FileEntry.class.getName());
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			_getContentDashboardItemAction(
-				fileEntry, infoItemFieldValuesProvider);
-
-		return Validator.isNotNull(contentDashboardItemAction.getURL());
-	}
-
-	private ContentDashboardItemAction _getContentDashboardItemAction(
-		FileEntry fileEntry,
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider) {
-
-		return new DownloadFileEntryContentDashboardItemAction(
-			fileEntry, infoItemFieldValuesProvider, _language);
+		return true;
 	}
 
 	@Reference
-	private InfoItemServiceRegistry _infoItemServiceRegistry;
+	private DLURLHelper _dlURLHelper;
 
 	@Reference
 	private Language _language;

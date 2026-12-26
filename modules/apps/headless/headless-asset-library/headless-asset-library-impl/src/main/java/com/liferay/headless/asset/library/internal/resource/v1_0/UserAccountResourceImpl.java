@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -95,6 +96,10 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 		Group group = _getGroup(assetLibraryExternalReferenceCode);
 
 		_checkAssetLibraryAdminOrAssetLibraryMember(group.getGroupId());
+
+		if (Validator.isNotNull(search)) {
+			keywords = search;
+		}
 
 		return _getUserAccountsPage(
 			group.getGroupId(), keywords, pagination, sorts);

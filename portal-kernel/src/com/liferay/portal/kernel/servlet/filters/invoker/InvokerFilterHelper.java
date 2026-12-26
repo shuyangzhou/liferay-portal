@@ -98,7 +98,7 @@ public class InvokerFilterHelper {
 			_readLiferayFilterWebXML(
 				servletContext, "/WEB-INF/liferay-web.xml");
 
-			_updateURLRegexFilterMappingsMap();
+			_updateDerivedFilterMappings();
 
 			String servletContextName = GetterUtil.getString(
 				servletContext.getServletContextName());
@@ -139,7 +139,7 @@ public class InvokerFilterHelper {
 		InvokerFilterChain invokerFilterChain = new InvokerFilterChain(
 			filterChain);
 
-		for (String filterName : _getFilterNames()) {
+		for (String filterName : _sortedFilterNames) {
 			FilterMapping[] filterMappings = _filterMappingsMap.get(filterName);
 
 			if (filterMappings == null) {
@@ -453,9 +453,44 @@ public class InvokerFilterHelper {
 		_dynamicPositionFilters.remove(filterName);
 		_filterNames.remove(filterName);
 
-		_updateURLRegexFilterMappingsMap();
+		_updateDerivedFilterMappings();
 
 		clearFilterChainsCache();
+	}
+
+	private synchronized void _updateDerivedFilterMappings() {
+		Map<Dispatcher, FilterMapping[]> urlRegexFilterMappingsMap =
+			new EnumMap<>(Dispatcher.class);
+
+		List<String> filterNames = _getFilterNames();
+
+		for (Dispatcher dispatcher : Dispatcher.values()) {
+			List<FilterMapping> urlRegexFilterMappings = new ArrayList<>();
+
+			for (String filterName : filterNames) {
+				FilterMapping[] filterMappings = _filterMappingsMap.get(
+					filterName);
+
+				if (filterMappings == null) {
+					continue;
+				}
+
+				for (FilterMapping filterMapping : filterMappings) {
+					if (!filterMapping.hasURLRegexPattern(dispatcher)) {
+						continue;
+					}
+
+					urlRegexFilterMappings.add(filterMapping);
+				}
+			}
+
+			urlRegexFilterMappingsMap.put(
+				dispatcher,
+				urlRegexFilterMappings.toArray(new FilterMapping[0]));
+		}
+
+		_sortedFilterNames = filterNames;
+		_urlRegexFilterMappingsMap = urlRegexFilterMappingsMap;
 	}
 
 	private void _updateFilterMappings(String filterName, Filter filter) {
@@ -488,40 +523,6 @@ public class InvokerFilterHelper {
 		}
 	}
 
-	private synchronized void _updateURLRegexFilterMappingsMap() {
-		Map<Dispatcher, FilterMapping[]> urlRegexFilterMappingsMap =
-			new EnumMap<>(Dispatcher.class);
-
-		List<String> filterNames = _getFilterNames();
-
-		for (Dispatcher dispatcher : Dispatcher.values()) {
-			List<FilterMapping> urlRegexFilterMappings = new ArrayList<>();
-
-			for (String filterName : filterNames) {
-				FilterMapping[] filterMappings = _filterMappingsMap.get(
-					filterName);
-
-				if (filterMappings == null) {
-					continue;
-				}
-
-				for (FilterMapping filterMapping : filterMappings) {
-					if (!filterMapping.hasURLRegexPattern(dispatcher)) {
-						continue;
-					}
-
-					urlRegexFilterMappings.add(filterMapping);
-				}
-			}
-
-			urlRegexFilterMappingsMap.put(
-				dispatcher,
-				urlRegexFilterMappings.toArray(new FilterMapping[0]));
-		}
-
-		_urlRegexFilterMappingsMap = urlRegexFilterMappingsMap;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		InvokerFilterHelper.class);
 
@@ -534,6 +535,7 @@ public class InvokerFilterHelper {
 	private final List<String> _filterNames = new CopyOnWriteArrayList<>();
 	private final List<InvokerFilter> _invokerFilters = new ArrayList<>();
 	private ServiceTracker<Filter, FilterMapping> _serviceTracker;
+	private volatile List<String> _sortedFilterNames;
 	private volatile Map<Dispatcher, FilterMapping[]>
 		_urlRegexFilterMappingsMap;
 
@@ -609,7 +611,7 @@ public class InvokerFilterHelper {
 				GetterUtil.getString(
 					serviceReference.getProperty("before-filter")));
 
-			_updateURLRegexFilterMappingsMap();
+			_updateDerivedFilterMappings();
 
 			clearFilterChainsCache();
 

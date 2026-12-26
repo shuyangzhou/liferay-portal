@@ -417,16 +417,25 @@ public class FragmentConfigurationFieldValuesUtil {
 			return null;
 		}
 
+		String className = itemExternalReference.getClassName();
+
+		if (!Objects.equals(className, AssetCategory.class.getName()) &&
+			!Objects.equals(className, AssetVocabulary.class.getName())) {
+
+			throw new IllegalArgumentException(
+				StringBundler.concat(
+					"The item external reference class name \"", className,
+					"\" is not supported for this fragment configuration ",
+					"field"));
+		}
+
 		Long groupId = ItemScopeUtil.getItemGroupId(
 			layoutStructureItemImporterContext.getCompanyId(),
 			itemExternalReference.getScope(),
 			layoutStructureItemImporterContext.getGroupId());
 
 		if (groupId == null) {
-			if (Objects.equals(
-					itemExternalReference.getClassName(),
-					AssetCategory.class.getName())) {
-
+			if (Objects.equals(className, AssetCategory.class.getName())) {
 				return _getCategoryTreeNodeMissingReferenceJSONObject(
 					"Category", layoutStructureItemImporterContext.getGroupId(),
 					itemExternalReference);
@@ -437,10 +446,7 @@ public class FragmentConfigurationFieldValuesUtil {
 				itemExternalReference);
 		}
 
-		if (Objects.equals(
-				itemExternalReference.getClassName(),
-				AssetCategory.class.getName())) {
-
+		if (Objects.equals(className, AssetCategory.class.getName())) {
 			AssetCategory assetCategory =
 				AssetCategoryLocalServiceUtil.
 					fetchAssetCategoryByExternalReferenceCode(
@@ -463,38 +469,26 @@ public class FragmentConfigurationFieldValuesUtil {
 				itemExternalReference);
 		}
 
-		if (Objects.equals(
-				itemExternalReference.getClassName(),
-				AssetVocabulary.class.getName())) {
+		AssetVocabulary assetVocabulary =
+			AssetVocabularyLocalServiceUtil.
+				fetchAssetVocabularyByExternalReferenceCode(
+					itemExternalReference.getExternalReferenceCode(), groupId);
 
-			AssetVocabulary assetVocabulary =
-				AssetVocabularyLocalServiceUtil.
-					fetchAssetVocabularyByExternalReferenceCode(
-						itemExternalReference.getExternalReferenceCode(),
-						groupId);
-
-			if (assetVocabulary != null) {
-				return JSONUtil.put(
-					"categoryTreeNodeId",
-					String.valueOf(assetVocabulary.getVocabularyId())
-				).put(
-					"categoryTreeNodeType", "Vocabulary"
-				).put(
-					"title",
-					assetVocabulary.getTitle(LocaleUtil.getMostRelevantLocale())
-				);
-			}
-
-			return _getCategoryTreeNodeMissingReferenceJSONObject(
-				"Vocabulary", layoutStructureItemImporterContext.getGroupId(),
-				itemExternalReference);
+		if (assetVocabulary != null) {
+			return JSONUtil.put(
+				"categoryTreeNodeId",
+				String.valueOf(assetVocabulary.getVocabularyId())
+			).put(
+				"categoryTreeNodeType", "Vocabulary"
+			).put(
+				"title",
+				assetVocabulary.getTitle(LocaleUtil.getMostRelevantLocale())
+			);
 		}
 
-		throw new IllegalArgumentException(
-			StringBundler.concat(
-				"The item external reference class name \"",
-				itemExternalReference.getClassName(),
-				"\" is not supported for this fragment configuration field"));
+		return _getCategoryTreeNodeMissingReferenceJSONObject(
+			"Vocabulary", layoutStructureItemImporterContext.getGroupId(),
+			itemExternalReference);
 	}
 
 	private static JSONObject _getCategoryTreeNodeMissingReferenceJSONObject(

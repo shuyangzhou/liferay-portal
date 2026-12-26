@@ -158,8 +158,13 @@ public class CommerceInventoryWarehouseItemFDSDataProvider
 					quantity = commerceInventoryWarehouseItemQuantity;
 				}
 
-				if (BigDecimalUtil.gt(maxShippableQuantity, quantity)) {
-					maxShippableQuantity = quantity;
+				BigDecimal availableQuantity = quantity.add(
+					shipmentItemWarehouseItemQuantity);
+
+				if (BigDecimalUtil.gt(
+						maxShippableQuantity, availableQuantity)) {
+
+					maxShippableQuantity = availableQuantity;
 				}
 
 				if (cpInstanceUnitOfMeasure != null) {

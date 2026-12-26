@@ -11,7 +11,6 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
-import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.KBFolderLocalService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -47,12 +46,19 @@ public class KBFolderStagedModelDataHandler
 			String uuid, long groupId, String className, String extraData)
 		throws PortalException {
 
-		KBFolder kbFolder = _kbFolderLocalService.fetchKBFolderByUuidAndGroupId(
-			uuid, groupId);
+		KBFolder kbFolder = fetchStagedModelByUuidAndGroupId(uuid, groupId);
 
 		if (kbFolder != null) {
 			deleteStagedModel(kbFolder);
 		}
+	}
+
+	@Override
+	public KBFolder fetchStagedModelByUuidAndGroupId(
+		String uuid, long groupId) {
+
+		return _kbFolderLocalService.fetchKBFolderByUuidAndGroupId(
+			uuid, groupId);
 	}
 
 	@Override
@@ -155,7 +161,7 @@ public class KBFolderStagedModelDataHandler
 		}
 
 		TrashHandler trashHandler = TrashHandlerRegistryUtil.getTrashHandler(
-			KBArticle.class.getName());
+			KBFolder.class.getName());
 
 		if (trashHandler.isRestorable(existingKBFolder.getKbFolderId())) {
 			trashHandler.restoreTrashEntry(

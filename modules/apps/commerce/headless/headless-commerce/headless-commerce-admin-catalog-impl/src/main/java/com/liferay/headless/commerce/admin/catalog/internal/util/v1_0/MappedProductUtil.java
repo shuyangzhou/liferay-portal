@@ -13,6 +13,7 @@ import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntry;
 import com.liferay.commerce.shop.by.diagram.service.CSDiagramEntryService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.MappedProduct;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -40,24 +41,6 @@ public class MappedProductUtil {
 			ServiceContextHelper serviceContextHelper)
 		throws PortalException {
 
-		long skuId = 0;
-
-		String skuExternalReferenceCode =
-			mappedProduct.getSkuExternalReferenceCode();
-
-		if (Validator.isNull(skuExternalReferenceCode)) {
-			skuId = GetterUtil.getLong(mappedProduct.getSkuId());
-		}
-		else {
-			CPInstance cpInstance =
-				cpInstanceService.fetchCPInstanceByExternalReferenceCode(
-					skuExternalReferenceCode, companyId);
-
-			if (cpInstance != null) {
-				skuId = cpInstance.getCPInstanceId();
-			}
-		}
-
 		long cProductId = getCProductId(
 			companyId, cpDefinitionService, groupId, mappedProduct);
 
@@ -68,7 +51,9 @@ public class MappedProductUtil {
 			getExpandoBridgeAttributes(companyId, locale, mappedProduct));
 
 		return csDiagramEntryService.addCSDiagramEntry(
-			cpDefinitionId, skuId, cProductId, isDiagram(null, mappedProduct),
+			cpDefinitionId,
+			_getCPInstanceId(companyId, cpInstanceService, 0, mappedProduct),
+			cProductId, isDiagram(null, mappedProduct),
 			GetterUtil.getInteger(mappedProduct.getQuantity()),
 			GetterUtil.getString(mappedProduct.getSequence()),
 			GetterUtil.getString(mappedProduct.getSku()), serviceContext);
@@ -95,8 +80,9 @@ public class MappedProductUtil {
 		}
 
 		return updateCSDiagramEntry(
-			companyId, csDiagramEntry, csDiagramEntryService, groupId, locale,
-			mappedProduct, serviceContextHelper);
+			companyId, cpDefinitionService, cpInstanceService, csDiagramEntry,
+			csDiagramEntryService, groupId, locale, mappedProduct,
+			serviceContextHelper);
 	}
 
 	public static long getCProductId(
@@ -151,11 +137,33 @@ public class MappedProductUtil {
 	}
 
 	public static CSDiagramEntry updateCSDiagramEntry(
-			long companyId, CSDiagramEntry csDiagramEntry,
+			long companyId, CPDefinitionService cpDefinitionService,
+			CPInstanceService cpInstanceService, CSDiagramEntry csDiagramEntry,
 			CSDiagramEntryService csDiagramEntryService, long groupId,
 			Locale locale, MappedProduct mappedProduct,
 			ServiceContextHelper serviceContextHelper)
 		throws PortalException {
+
+		long cpInstanceId = csDiagramEntry.getCPInstanceId();
+		long cProductId = csDiagramEntry.getCProductId();
+		String sku = csDiagramEntry.getSku();
+
+		if (mappedProduct.getType() == MappedProduct.Type.DIAGRAM) {
+			cpInstanceId = 0;
+			sku = StringPool.BLANK;
+		}
+		else if (mappedProduct.getType() == MappedProduct.Type.EXTERNAL) {
+			cpInstanceId = 0;
+			cProductId = 0;
+		}
+
+		if ((mappedProduct.getProductId() != null) ||
+			Validator.isNotNull(
+				mappedProduct.getProductExternalReferenceCode())) {
+
+			cProductId = getCProductId(
+				companyId, cpDefinitionService, groupId, mappedProduct);
+		}
 
 		ServiceContext serviceContext = serviceContextHelper.getServiceContext(
 			groupId);
@@ -165,17 +173,31 @@ public class MappedProductUtil {
 
 		return csDiagramEntryService.updateCSDiagramEntry(
 			csDiagramEntry.getCSDiagramEntryId(),
-			GetterUtil.get(
-				mappedProduct.getSkuId(), csDiagramEntry.getCPInstanceId()),
-			GetterUtil.get(
-				mappedProduct.getProductId(), csDiagramEntry.getCProductId()),
-			isDiagram(csDiagramEntry, mappedProduct),
+			_getCPInstanceId(
+				companyId, cpInstanceService, cpInstanceId, mappedProduct),
+			cProductId, isDiagram(csDiagramEntry, mappedProduct),
 			GetterUtil.get(
 				mappedProduct.getQuantity(), csDiagramEntry.getQuantity()),
 			GetterUtil.get(
 				mappedProduct.getSequence(), csDiagramEntry.getSequence()),
-			GetterUtil.get(mappedProduct.getSku(), csDiagramEntry.getSku()),
-			serviceContext);
+			GetterUtil.get(mappedProduct.getSku(), sku), serviceContext);
+	}
+
+	private static long _getCPInstanceId(
+			long companyId, CPInstanceService cpInstanceService,
+			long defaultCPInstanceId, MappedProduct mappedProduct)
+		throws PortalException {
+
+		CPInstance cpInstance =
+			cpInstanceService.fetchCPInstanceByExternalReferenceCode(
+				mappedProduct.getSkuExternalReferenceCode(), companyId);
+
+		if (cpInstance == null) {
+			return GetterUtil.get(
+				mappedProduct.getSkuId(), defaultCPInstanceId);
+		}
+
+		return cpInstance.getCPInstanceId();
 	}
 
 }

@@ -236,10 +236,12 @@ public class CPSpecificationOptionFacetsPortletSharedSearchContributor
 
 		for (TermCollector termCollector : facetCollector.getTermCollectors()) {
 			CPSpecificationOption cpSpecificationOption =
-				_cpSpecificationOptionLocalService.getCPSpecificationOption(
+				_cpSpecificationOptionLocalService.fetchCPSpecificationOption(
 					searchContext.getCompanyId(), termCollector.getTerm());
 
-			if (!cpSpecificationOption.isFacetable()) {
+			if ((cpSpecificationOption == null) ||
+				!cpSpecificationOption.isFacetable()) {
+
 				continue;
 			}
 

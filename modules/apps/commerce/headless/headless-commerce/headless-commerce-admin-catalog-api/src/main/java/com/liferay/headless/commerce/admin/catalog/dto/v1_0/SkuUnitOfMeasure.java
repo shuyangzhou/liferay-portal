@@ -389,7 +389,7 @@ public class SkuUnitOfMeasure implements Serializable {
 	private Supplier<Map<String, String>> _nameSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Number of decimal places allowed for quantities expressed in this unit of measure; required and used to scale `incrementalOrderQuantity`, `pricingQuantity`, and `rate` with half-up rounding.",
+		description = "Number of decimal places allowed for quantities expressed in this unit of measure; required and used to scale `incrementalOrderQuantity` and `pricingQuantity` with half-up rounding.",
 		example = "3"
 	)
 	public Integer getPrecision() {
@@ -426,7 +426,7 @@ public class SkuUnitOfMeasure implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Number of decimal places allowed for quantities expressed in this unit of measure; required and used to scale `incrementalOrderQuantity`, `pricingQuantity`, and `rate` with half-up rounding."
+		description = "Number of decimal places allowed for quantities expressed in this unit of measure; required and used to scale `incrementalOrderQuantity` and `pricingQuantity` with half-up rounding."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Integer precision;
@@ -625,7 +625,7 @@ public class SkuUnitOfMeasure implements Serializable {
 
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Conversion factor from this unit to the SKU's base unit; required, must be greater than zero, and scaled to `precision` with half-up rounding.",
+		description = "Conversion factor from this unit to the SKU's base unit; required and must be greater than zero.",
 		example = "1.5"
 	)
 	@Valid
@@ -663,7 +663,7 @@ public class SkuUnitOfMeasure implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Conversion factor from this unit to the SKU's base unit; required, must be greater than zero, and scaled to `precision` with half-up rounding."
+		description = "Conversion factor from this unit to the SKU's base unit; required and must be greater than zero."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected BigDecimal rate;
@@ -1097,4 +1097,4 @@ public class SkuUnitOfMeasure implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1804719649
+// LIFERAY-REST-BUILDER-HASH:-1545550523

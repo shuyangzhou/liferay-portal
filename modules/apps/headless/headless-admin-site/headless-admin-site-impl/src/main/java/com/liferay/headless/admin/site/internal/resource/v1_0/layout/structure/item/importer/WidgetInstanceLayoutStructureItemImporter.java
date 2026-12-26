@@ -134,7 +134,7 @@ public class WidgetInstanceLayoutStructureItemImporter
 			fragmentEntryLink.getFragmentEntryLinkId());
 		fragmentStyledLayoutStructureItem.setIndexed(
 			GetterUtil.getBoolean(
-				widgetInstancePageElementDefinition.getIndexed()));
+				widgetInstancePageElementDefinition.getIndexed(), true));
 		fragmentStyledLayoutStructureItem.setName(
 			widgetInstancePageElementDefinition.getName());
 

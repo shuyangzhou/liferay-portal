@@ -54,9 +54,21 @@ public class DropZoneLayoutStructureItemImporter
 			throw new IllegalArgumentException(message);
 		}
 
+		String externalReferenceCode = pageElement.getExternalReferenceCode();
+
+		LayoutStructureItem layoutStructureItem =
+			layoutStructure.getLayoutStructureItem(externalReferenceCode);
+
+		if ((layoutStructureItem != null) &&
+			!(layoutStructureItem instanceof DropZoneLayoutStructureItem)) {
+
+			throw new IllegalArgumentException(
+				"The page element \"" + externalReferenceCode +
+					"\" is not a drop zone");
+		}
+
 		DropZoneLayoutStructureItem dropZoneLayoutStructureItem =
-			(DropZoneLayoutStructureItem)layoutStructure.getLayoutStructureItem(
-				pageElement.getExternalReferenceCode());
+			(DropZoneLayoutStructureItem)layoutStructureItem;
 
 		if (dropZoneLayoutStructureItem == null) {
 			dropZoneLayoutStructureItem =

@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.service.impl;
 
+import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.dynamic.data.mapping.internal.search.util.DDMSearchUtil;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.security.permission.DDMPermissionSupport;
@@ -21,7 +22,6 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -420,7 +420,9 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 
 		ddmTemplates.addAll(
 			_getTemplates(
-				companyId, _portal.getAncestorSiteGroupIds(groupId),
+				companyId,
+				SiteConnectedGroupGroupProviderUtil.
+					getAncestorSiteAndDepotGroupIds(groupId, true),
 				classNameId, classPK, resourceClassNameId, null, null, status));
 
 		return ddmTemplates;
@@ -1148,8 +1150,5 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 	)
 	private ModelResourcePermission<DDMTemplate>
 		_ddmTemplateModelResourcePermission;
-
-	@Reference
-	private Portal _portal;
 
 }

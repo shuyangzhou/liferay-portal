@@ -27,8 +27,19 @@ public class CommerceOrderItemModelPreFilterContributor
 		BooleanFilter booleanFilter, ModelSearchSettings modelSearchSettings,
 		SearchContext searchContext) {
 
+		_filterByCPInstanceId(booleanFilter, searchContext);
 		_filterByCommerceOrderId(booleanFilter, searchContext);
 		_filterByParentCommerceOrderItemId(booleanFilter, searchContext);
+	}
+
+	private void _filterByCPInstanceId(
+		BooleanFilter booleanFilter, SearchContext searchContext) {
+
+		Long cpInstanceId = (Long)searchContext.getAttribute("CPInstanceId");
+
+		if (cpInstanceId != null) {
+			booleanFilter.addRequiredTerm("CPInstanceId", cpInstanceId);
+		}
 	}
 
 	private void _filterByCommerceOrderId(

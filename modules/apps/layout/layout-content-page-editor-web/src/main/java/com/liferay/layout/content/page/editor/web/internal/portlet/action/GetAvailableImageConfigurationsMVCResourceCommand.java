@@ -22,21 +22,16 @@ import com.liferay.dynamic.data.mapping.model.DDMFieldAttribute;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFieldLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
-import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.dynamic.data.mapping.util.comparator.StructureStructureKeyComparator;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
@@ -185,56 +180,28 @@ public class GetAvailableImageConfigurationsMVCResourceCommand
 				continue;
 			}
 
-			try {
-				DDMFormValues ddmFormValues =
-					_ddmStorageEngineManager.getDDMFormValues(
-						fileEntryMetadata.getDDMStorageId());
+			List<DDMField> ddmFields = _ddmFieldLocalService.getDDMFields(
+				fileEntryMetadata.getDDMStorageId(), "TIFF_IMAGE_WIDTH");
 
-				if (ddmFormValues == null) {
-					continue;
-				}
-
-				List<DDMField> ddmFields = _ddmFieldLocalService.getDDMFields(
-					fileEntryMetadata.getDDMStorageId(), "TIFF_IMAGE_WIDTH");
-
-				if (ListUtil.isEmpty(ddmFields)) {
-					return 0;
-				}
-
-				DDMField ddmField = ddmFields.get(0);
-
-				DDMFieldAttribute ddmFieldAttribute =
-					_ddmFieldLocalService.fetchDDMFieldAttribute(
-						ddmField.getFieldId(), StringPool.BLANK,
-						StringPool.BLANK);
-
-				if (ddmFieldAttribute == null) {
-					return 0;
-				}
-
-				return GetterUtil.getInteger(
-					ddmFieldAttribute.getAttributeValue());
+			if (ListUtil.isEmpty(ddmFields)) {
+				continue;
 			}
-			catch (PortalException portalException) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							"Unable to find dynamic data mapping form values ",
-							"for ", fileVersion.getFileVersionId(),
-							" in structure ", ddmStructure.getStructureKey()));
-				}
 
-				if (_log.isDebugEnabled()) {
-					_log.debug(portalException);
-				}
+			DDMField ddmField = ddmFields.get(0);
+
+			DDMFieldAttribute ddmFieldAttribute =
+				_ddmFieldLocalService.fetchDDMFieldAttribute(
+					ddmField.getFieldId(), StringPool.BLANK, StringPool.BLANK);
+
+			if (ddmFieldAttribute == null) {
+				continue;
 			}
+
+			return GetterUtil.getInteger(ddmFieldAttribute.getAttributeValue());
 		}
 
 		return 0;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		GetAvailableImageConfigurationsMVCResourceCommand.class);
 
 	@Reference
 	private AMImageConfigurationHelper _amImageConfigurationHelper;
@@ -247,9 +214,6 @@ public class GetAvailableImageConfigurationsMVCResourceCommand
 
 	@Reference
 	private DDMFieldLocalService _ddmFieldLocalService;
-
-	@Reference
-	private DDMStorageEngineManager _ddmStorageEngineManager;
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;

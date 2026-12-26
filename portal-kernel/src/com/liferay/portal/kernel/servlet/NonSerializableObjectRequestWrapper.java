@@ -102,10 +102,17 @@ public class NonSerializableObjectRequestWrapper
 	private void _setWebLogicClassLoaderFlag(String attributeName) {
 		ServletRequest servletRequest = getRequest();
 
+		Class<?> clazz = servletRequest.getClass();
+
+		String className = clazz.getName();
+
+		if (!className.startsWith("weblogic.")) {
+			return;
+		}
+
 		try {
 			Field servletRequestAttributesField =
-				ReflectionUtil.getDeclaredField(
-					servletRequest.getClass(), "attributes");
+				ReflectionUtil.getDeclaredField(clazz, "attributes");
 
 			Object servletRequestAttributes = servletRequestAttributesField.get(
 				servletRequest);

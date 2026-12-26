@@ -54,9 +54,11 @@ int totalImages = GetterUtil.getInteger(request.getAttribute(AMWebKeys.TOTAL_IMA
 		<portlet:actionURL name="/adaptive_media/delete_image_configuration_entry" var="deleteImageConfigurationEntryURL" />
 
 		<%
-		int optimizeImagesAllConfigurationsBackgroundTasksCount = BackgroundTaskManagerUtil.getBackgroundTasksCount(CompanyConstants.SYSTEM, OptimizeImagesAllConfigurationsBackgroundTaskExecutor.class.getName(), false);
+		long companyId = themeDisplay.getCompanyId();
 
-		List<BackgroundTask> optimizeImageSingleBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(CompanyConstants.SYSTEM, OptimizeImagesSingleConfigurationBackgroundTaskExecutor.class.getName(), BackgroundTaskConstants.STATUS_IN_PROGRESS);
+		int optimizeImagesAllConfigurationsBackgroundTasksCount = ListUtil.count(BackgroundTaskManagerUtil.getBackgroundTasks(CompanyConstants.SYSTEM, OptimizeImagesAllConfigurationsBackgroundTaskExecutor.class.getName(), false, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null), backgroundTask -> backgroundTask.getCompanyId() == companyId);
+
+		List<BackgroundTask> optimizeImageSingleBackgroundTasks = ListUtil.filter(BackgroundTaskManagerUtil.getBackgroundTasks(CompanyConstants.SYSTEM, OptimizeImagesSingleConfigurationBackgroundTaskExecutor.class.getName(), BackgroundTaskConstants.STATUS_IN_PROGRESS), backgroundTask -> backgroundTask.getCompanyId() == companyId);
 
 		request.setAttribute("view.jsp-optimizeImageSingleBackgroundTasks", optimizeImageSingleBackgroundTasks);
 

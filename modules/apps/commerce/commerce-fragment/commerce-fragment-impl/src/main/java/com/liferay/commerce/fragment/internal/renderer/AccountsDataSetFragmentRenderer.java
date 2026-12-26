@@ -44,7 +44,7 @@ public class AccountsDataSetFragmentRenderer
 
 		return new AccountsDataSetDisplayContext(
 			getConfigurationValuesMap(fragmentRendererContext),
-			httpServletRequest, language, portal);
+			httpServletRequest, language);
 	}
 
 	@Override

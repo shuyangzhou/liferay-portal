@@ -95,7 +95,8 @@ public class ContainerLayoutStructureItemImporter
 		}
 
 		containerStyledLayoutStructureItem.setIndexed(
-			GetterUtil.getBoolean(containerPageElementDefinition.getIndexed()));
+			GetterUtil.getBoolean(
+				containerPageElementDefinition.getIndexed(), true));
 
 		Layout layout = containerPageElementDefinition.getLayout();
 

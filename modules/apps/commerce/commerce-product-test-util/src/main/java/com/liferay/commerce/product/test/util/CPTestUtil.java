@@ -20,6 +20,8 @@ import com.liferay.commerce.price.list.service.CommercePriceListLocalServiceUtil
 import com.liferay.commerce.product.configuration.CPOptionConfiguration;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.constants.CPInstanceConstants;
+import com.liferay.commerce.product.model.CPConfigurationEntry;
+import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
@@ -30,6 +32,7 @@ import com.liferay.commerce.product.model.CPOptionCategory;
 import com.liferay.commerce.product.model.CPOptionValue;
 import com.liferay.commerce.product.model.CPSpecificationOption;
 import com.liferay.commerce.product.model.CommerceCatalog;
+import com.liferay.commerce.product.service.CPConfigurationEntryLocalServiceUtil;
 import com.liferay.commerce.product.service.CPDefinitionLocalServiceUtil;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalServiceUtil;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalServiceUtil;
@@ -60,6 +63,7 @@ import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Validator;
@@ -1061,17 +1065,7 @@ public class CPTestUtil {
 				telcoOrElectronics, urlTitleMap, weight, width,
 				WorkflowConstants.STATUS_DRAFT, serviceContext);
 
-		CPDefinitionInventory cpDefinitionInventory =
-			CPDefinitionInventoryLocalServiceUtil.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpDefinition.getCPDefinitionId());
-
-		if (cpDefinitionInventory != null) {
-			cpDefinitionInventory.setBackOrders(false);
-
-			CPDefinitionInventoryLocalServiceUtil.updateCPDefinitionInventory(
-				cpDefinitionInventory);
-		}
+		_disallowBackOrders(cpDefinition);
 
 		return cpDefinition;
 	}
@@ -1176,17 +1170,7 @@ public class CPTestUtil {
 				telcoOrElectronics, urlTitleMap, weight, width, status,
 				serviceContext);
 
-		CPDefinitionInventory cpDefinitionInventory =
-			CPDefinitionInventoryLocalServiceUtil.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpDefinition.getCPDefinitionId());
-
-		if (cpDefinitionInventory != null) {
-			cpDefinitionInventory.setBackOrders(false);
-
-			CPDefinitionInventoryLocalServiceUtil.updateCPDefinitionInventory(
-				cpDefinitionInventory);
-		}
+		_disallowBackOrders(cpDefinition);
 
 		return cpDefinition;
 	}
@@ -1273,17 +1257,7 @@ public class CPTestUtil {
 				null, null, taxExempt, telcoOrElectronics, urlTitleMap, weight,
 				width, WorkflowConstants.STATUS_DRAFT, serviceContext);
 
-		CPDefinitionInventory cpDefinitionInventory =
-			CPDefinitionInventoryLocalServiceUtil.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpDefinition.getCPDefinitionId());
-
-		if (cpDefinitionInventory != null) {
-			cpDefinitionInventory.setBackOrders(false);
-
-			CPDefinitionInventoryLocalServiceUtil.updateCPDefinitionInventory(
-				cpDefinitionInventory);
-		}
+		_disallowBackOrders(cpDefinition);
 
 		return cpDefinition;
 	}
@@ -1413,6 +1387,38 @@ public class CPTestUtil {
 			commercePriceList.getCommercePriceListId(), cpInstance.getPrice(),
 			false, null, null,
 			ServiceContextTestUtil.getServiceContext(cpInstance.getGroupId()));
+	}
+
+	private static void _disallowBackOrders(CPDefinition cpDefinition)
+		throws PortalException {
+
+		CPDefinitionInventory cpDefinitionInventory =
+			CPDefinitionInventoryLocalServiceUtil.
+				fetchCPDefinitionInventoryByCPDefinitionId(
+					cpDefinition.getCPDefinitionId());
+
+		if (cpDefinitionInventory == null) {
+			return;
+		}
+
+		cpDefinitionInventory.setBackOrders(false);
+
+		CPDefinitionInventoryLocalServiceUtil.updateCPDefinitionInventory(
+			cpDefinitionInventory);
+
+		CPConfigurationList cpConfigurationList =
+			cpDefinition.getMasterCPConfigurationList();
+
+		CPConfigurationEntry cpConfigurationEntry =
+			CPConfigurationEntryLocalServiceUtil.getCPConfigurationEntry(
+				PortalUtil.getClassNameId(CPDefinition.class),
+				cpDefinition.getCPDefinitionId(),
+				cpConfigurationList.getCPConfigurationListId());
+
+		cpConfigurationEntry.setBackOrders(false);
+
+		CPConfigurationEntryLocalServiceUtil.updateCPConfigurationEntry(
+			cpConfigurationEntry);
 	}
 
 	private static CPOptionConfiguration _getCPOptionConfiguration()

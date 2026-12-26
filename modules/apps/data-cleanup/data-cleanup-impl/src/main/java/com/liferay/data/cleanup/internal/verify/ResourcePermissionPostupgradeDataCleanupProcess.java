@@ -13,10 +13,7 @@ import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.upgrade.data.cleanup.util.DataCleanupLoggingUtil;
@@ -26,7 +23,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -71,36 +67,34 @@ public class ResourcePermissionPostupgradeDataCleanupProcess
 			escapeClause = "escape '\\' ";
 		}
 
-		Set<String> portletIds = new HashSet<>();
-
-		for (Portlet portlet : PortletLocalServiceUtil.getPortlets()) {
-			portletIds.add(portlet.getPortletId());
-		}
-
 		try (PreparedStatement preparedStatement = _connection.prepareStatement(
 				StringBundler.concat(
 					"select count(1) as count, name from ResourcePermission ",
 					"where name like 'com\\_liferay\\_%' ", escapeClause,
-					"and scope = ? group by name"))) {
+					"group by name"));
 
-			preparedStatement.setInt(1, ResourceConstants.SCOPE_INDIVIDUAL);
+			ResultSet resultSet = preparedStatement.executeQuery()) {
 
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				while (resultSet.next()) {
-					String name = resultSet.getString("name");
+			Set<String> portletIds =
+				PostUpgradeDataCleanupProcessUtil.getPortletIds();
 
-					if (portletIds.contains(name)) {
-						continue;
-					}
+			while (resultSet.next()) {
+				String name = resultSet.getString("name");
 
-					_resourcePermissionLocalService.deleteResourcePermissions(
-						name);
+				if (name.startsWith(
+						PostUpgradeDataCleanupProcessUtil.
+							PORTLET_ID_PREFIX_CLIENT_EXTENSION) ||
+					portletIds.contains(name)) {
 
-					DataCleanupLoggingUtil.logDelete(
-						_log, resultSet.getLong("count"),
-						_dbInspector.normalizeName("ResourcePermission"),
-						StringBundler.concat("\"", name, "\" was not found"));
+					continue;
 				}
+
+				_resourcePermissionLocalService.deleteResourcePermissions(name);
+
+				DataCleanupLoggingUtil.logDelete(
+					_log, resultSet.getLong("count"),
+					_dbInspector.normalizeName("ResourcePermission"),
+					"\"" + name + "\" was not found");
 			}
 		}
 

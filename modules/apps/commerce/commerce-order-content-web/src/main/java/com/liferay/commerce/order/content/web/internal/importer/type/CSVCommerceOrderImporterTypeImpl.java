@@ -12,9 +12,9 @@ import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.content.web.internal.importer.type.util.CommerceOrderImporterTypeUtil;
+import com.liferay.commerce.order.content.web.internal.item.CommerceOrderImporterItemImpl;
 import com.liferay.commerce.order.content.web.internal.portlet.action.ImportCSVMVCActionCommand;
 import com.liferay.commerce.order.importer.item.CommerceOrderImporterItem;
-import com.liferay.commerce.order.importer.item.CommerceOrderImporterItemImpl;
 import com.liferay.commerce.order.importer.type.CommerceOrderImporterType;
 import com.liferay.commerce.price.CommerceOrderPriceCalculation;
 import com.liferay.commerce.product.availability.CPAvailabilityChecker;
@@ -127,7 +127,7 @@ public class CSVCommerceOrderImporterTypeImpl
 			Object object)
 		throws Exception {
 
-		if ((object == null) || !(object instanceof FileEntry)) {
+		if (!(object instanceof FileEntry)) {
 			throw new CommerceOrderImporterTypeException();
 		}
 
@@ -290,15 +290,8 @@ public class CSVCommerceOrderImporterTypeImpl
 		if (cpInstance == null) {
 			Company company = _companyLocalService.getCompany(companyId);
 
-			if (Validator.isNotNull(sku)) {
-				commerceOrderImporterItemImpl.setNameMap(
-					Collections.singletonMap(company.getLocale(), sku));
-			}
-			else {
-				commerceOrderImporterItemImpl.setNameMap(
-					Collections.singletonMap(
-						company.getLocale(), String.valueOf(sku)));
-			}
+			commerceOrderImporterItemImpl.setNameMap(
+				Collections.singletonMap(company.getLocale(), sku));
 
 			commerceOrderImporterItemImpl.setErrorMessages(
 				new String[] {"the-product-is-no-longer-available"});

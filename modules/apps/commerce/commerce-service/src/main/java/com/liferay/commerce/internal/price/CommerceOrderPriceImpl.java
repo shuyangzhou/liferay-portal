@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.commerce.price;
+package com.liferay.commerce.internal.price;
 
 import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.discount.CommerceDiscountValue;
+import com.liferay.commerce.price.CommerceOrderPrice;
 
 /**
  * @author Alessio Antonio Rendina

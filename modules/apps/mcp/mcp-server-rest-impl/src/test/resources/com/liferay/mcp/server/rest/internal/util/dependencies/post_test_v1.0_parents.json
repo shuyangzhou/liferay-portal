@@ -21,7 +21,20 @@
 					],
 					"type": "object"
 				}
-			]
+			],
+			"properties": {
+				"kind": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"kind",
+				"name"
+			],
+			"type": "object"
 		}
 	},
 	"required": [

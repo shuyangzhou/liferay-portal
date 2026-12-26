@@ -8,13 +8,15 @@ package com.liferay.commerce.product.content.web.internal.info.item.provider;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.asset.info.item.provider.AssetEntryInfoItemFieldSetProvider;
 import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.model.AssetVocabularyConstants;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngine;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngineRegistry;
 import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
-import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.price.CommerceProductPriceCalculation;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.web.internal.info.CPDefinitionInfoItemFields;
@@ -137,32 +139,9 @@ public class CPDefinitionInfoItemFieldValuesProvider
 			return StringPool.BLANK;
 		}
 
-		CPDefinitionInventory cpDefinitionInventory =
-			_cpDefinitionInventoryLocalService.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpInstance.getCPDefinitionId());
-
+		long cpConfigurationListId = _getCPConfigurationListId(cpInstance);
 		CPDefinitionInventoryEngine cpDefinitionInventoryEngine =
-			_cpDefinitionInventoryEngineRegistry.getCPDefinitionInventoryEngine(
-				cpDefinitionInventory);
-
-		long cpConfigurationListId = 0;
-
-		CommerceContext commerceContext = CommerceContextThreadLocal.get();
-
-		if (commerceContext != null) {
-			cpConfigurationListId = commerceContext.getCPConfigurationListId(
-				cpInstance.getGroupId());
-		}
-		else {
-			CPDefinition cpDefinition = cpInstance.getCPDefinition();
-
-			CPConfigurationList masterCPConfigurationList =
-				cpDefinition.getMasterCPConfigurationList();
-
-			cpConfigurationListId =
-				masterCPConfigurationList.getCPConfigurationListId();
-		}
+			_getCPDefinitionInventoryEngine(cpInstance);
 
 		boolean displayAvailability =
 			cpDefinitionInventoryEngine.isDisplayAvailability(
@@ -178,6 +157,24 @@ public class CPDefinitionInfoItemFieldValuesProvider
 		}
 
 		return StringPool.BLANK;
+	}
+
+	private long _getCPConfigurationListId(CPInstance cpInstance)
+		throws PortalException {
+
+		CommerceContext commerceContext = CommerceContextThreadLocal.get();
+
+		if (commerceContext != null) {
+			return commerceContext.getCPConfigurationListId(
+				cpInstance.getGroupId());
+		}
+
+		CPDefinition cpDefinition = cpInstance.getCPDefinition();
+
+		CPConfigurationList masterCPConfigurationList =
+			cpDefinition.getMasterCPConfigurationList();
+
+		return masterCPConfigurationList.getCPConfigurationListId();
 	}
 
 	private List<InfoFieldValue<Object>> _getCPDefinitionInfoFieldValues(
@@ -220,23 +217,17 @@ public class CPDefinitionInfoItemFieldValuesProvider
 			}
 
 			List<AssetCategory> assetCategories =
-				_assetCategoryLocalService.getCategories(
-					CPDefinition.class.getName(),
-					cpDefinition.getCPDefinitionId());
+				_getNoninternalAssetCategories(cpDefinition);
 
 			if (ListUtil.isNotEmpty(assetCategories)) {
-				AssetCategory assetCategory = assetCategories.get(0);
-
 				cpDefinitionInfoFieldValues.add(
 					new InfoFieldValue<>(
 						CPDefinitionInfoItemFields.categoriesInfoField,
-						InfoLocalizedValue.<String>builder(
-						).defaultLocale(
-							LocaleUtil.fromLanguageId(
-								cpDefinition.getDefaultLanguageId())
-						).values(
-							assetCategory.getTitleMap()
-						).build()));
+						InfoLocalizedValue.function(
+							locale -> ListUtil.toString(
+								assetCategories,
+								assetCategory -> assetCategory.getTitle(locale),
+								StringPool.COMMA_AND_SPACE))));
 			}
 
 			cpDefinitionInfoFieldValues.add(
@@ -549,6 +540,16 @@ public class CPDefinitionInfoItemFieldValuesProvider
 		return cpDefinitionInfoFieldValues;
 	}
 
+	private CPDefinitionInventoryEngine _getCPDefinitionInventoryEngine(
+		CPInstance cpInstance) {
+
+		return _cpDefinitionInventoryEngineRegistry.
+			getCPDefinitionInventoryEngine(
+				_cpDefinitionInventoryLocalService.
+					fetchCPDefinitionInventoryByCPDefinitionId(
+						cpInstance.getCPDefinitionId()));
+	}
+
 	private String _getFinalPrice(
 			CPInstance cpInstance, ThemeDisplay themeDisplay)
 		throws PortalException {
@@ -577,36 +578,12 @@ public class CPDefinitionInfoItemFieldValuesProvider
 			return null;
 		}
 
-		CPDefinitionInventory cpDefinitionInventory =
-			_cpDefinitionInventoryLocalService.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpInstance.getCPDefinitionId());
-
 		CPDefinitionInventoryEngine cpDefinitionInventoryEngine =
-			_cpDefinitionInventoryEngineRegistry.getCPDefinitionInventoryEngine(
-				cpDefinitionInventory);
-
-		long cpConfigurationListId = 0;
-
-		CommerceContext commerceContext = CommerceContextThreadLocal.get();
-
-		if (commerceContext != null) {
-			cpConfigurationListId = commerceContext.getCPConfigurationListId(
-				cpInstance.getGroupId());
-		}
-		else {
-			CPDefinition cpDefinition = cpInstance.getCPDefinition();
-
-			CPConfigurationList masterCPConfigurationList =
-				cpDefinition.getMasterCPConfigurationList();
-
-			cpConfigurationListId =
-				masterCPConfigurationList.getCPConfigurationListId();
-		}
+			_getCPDefinitionInventoryEngine(cpInstance);
 
 		boolean displayStockQuantity =
 			cpDefinitionInventoryEngine.isDisplayStockQuantity(
-				cpConfigurationListId, cpInstance);
+				_getCPConfigurationListId(cpInstance), cpInstance);
 
 		if (!displayStockQuantity) {
 			return null;
@@ -620,6 +597,22 @@ public class CPDefinitionInfoItemFieldValuesProvider
 			cpInstance.getCompanyId(), _getAccountEntryId(),
 			cpInstance.getGroupId(), commerceChannelGroupId,
 			cpInstance.getSku(), StringPool.BLANK);
+	}
+
+	private List<AssetCategory> _getNoninternalAssetCategories(
+		CPDefinition cpDefinition) {
+
+		return ListUtil.filter(
+			_assetCategoryLocalService.getCategories(
+				CPDefinition.class.getName(), cpDefinition.getCPDefinitionId()),
+			assetCategory -> {
+				AssetVocabulary assetVocabulary =
+					_assetVocabularyLocalService.fetchAssetVocabulary(
+						assetCategory.getVocabularyId());
+
+				return assetVocabulary.getVisibilityType() !=
+					AssetVocabularyConstants.VISIBILITY_TYPE_INTERNAL;
+			});
 	}
 
 	private String _getSKU(CPInstance cpInstance) throws PortalException {
@@ -647,6 +640,9 @@ public class CPDefinitionInfoItemFieldValuesProvider
 	@Reference
 	private AssetEntryInfoItemFieldSetProvider
 		_assetEntryInfoItemFieldSetProvider;
+
+	@Reference
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;

@@ -442,7 +442,7 @@ public class SkuResourceImpl
 		int discontinuedDateDay = 0;
 		int discontinuedDateYear = 0;
 
-		if (cpInstance.getDiscontinuedDate() != null) {
+		if (sku.getDiscontinuedDate() != null) {
 			DateConfig discontinuedDateConfig = new DateConfig(
 				DateConfigUtil.convertDateToCalendar(
 					GetterUtil.getDate(
@@ -826,7 +826,9 @@ public class SkuResourceImpl
 		long replacementCProductId = 0;
 		String replacementCPInstanceUuid = StringPool.BLANK;
 
-		if (GetterUtil.getBoolean(sku.getDiscontinued())) {
+		if (GetterUtil.getBoolean(
+				sku.getDiscontinued(), cpInstance.isDiscontinued())) {
+
 			CPInstance discontinuedCPInstance = null;
 
 			if (Validator.isNotNull(
@@ -865,7 +867,9 @@ public class SkuResourceImpl
 		int discontinuedDateDay = 0;
 		int discontinuedDateYear = 0;
 
-		if (cpInstance.getDiscontinuedDate() != null) {
+		if ((sku.getDiscontinuedDate() != null) ||
+			(cpInstance.getDiscontinuedDate() != null)) {
+
 			DateConfig discontinuedDateConfig = new DateConfig(
 				DateConfigUtil.convertDateToCalendar(
 					GetterUtil.getDate(

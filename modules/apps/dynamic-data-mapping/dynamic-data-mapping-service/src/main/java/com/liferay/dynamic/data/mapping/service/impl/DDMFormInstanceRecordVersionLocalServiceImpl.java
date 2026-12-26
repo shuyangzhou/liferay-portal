@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.service.impl;
 
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.dynamic.data.mapping.exception.NoSuchFormInstanceRecordVersionException;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
@@ -29,6 +30,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -73,6 +75,14 @@ public class DDMFormInstanceRecordVersionLocalServiceImpl
 
 		_ddmStorageLinkLocalService.deleteClassStorageLink(
 			ddmFormInstanceRecordVersion.getStorageId());
+
+		if (!Objects.equals(
+				ddmFormInstanceRecordVersion.getVersion(), _VERSION_DEFAULT)) {
+
+			_assetEntryLocalService.deleteEntry(
+				DDMFormInstanceRecord.class.getName(),
+				ddmFormInstanceRecordVersion.getFormInstanceRecordVersionId());
+		}
 
 		_workflowInstanceLinkLocalService.deleteWorkflowInstanceLinks(
 			ddmFormInstanceRecordVersion.getCompanyId(),
@@ -179,6 +189,11 @@ public class DDMFormInstanceRecordVersionLocalServiceImpl
 
 		return ddmFormInstanceRecordVersions.get(0);
 	}
+
+	private static final String _VERSION_DEFAULT = "1.0";
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
 	private DDMStorageAdapterRegistry _ddmStorageAdapterRegistry;

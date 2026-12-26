@@ -34,7 +34,29 @@ public class SkuUnitOfMeasureUtil {
 			ServiceContext serviceContext)
 		throws Exception {
 
+		boolean defaultPrimary = false;
+
 		CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+			cpInstanceUnitOfMeasureService.fetchCPInstanceUnitOfMeasure(
+				cpInstance.getCPInstanceId(), skuUnitOfMeasure.getKey());
+
+		if (cpInstanceUnitOfMeasure == null) {
+			int count =
+				cpInstanceUnitOfMeasureService.getCPInstanceUnitOfMeasuresCount(
+					cpInstance.getCPInstanceId());
+
+			if (count == 0) {
+				defaultPrimary = true;
+			}
+			else if (skuUnitOfMeasure.getBasePrice() == null) {
+				throw new CommercePriceEntryPriceException();
+			}
+		}
+		else {
+			defaultPrimary = cpInstanceUnitOfMeasure.isPrimary();
+		}
+
+		cpInstanceUnitOfMeasure =
 			cpInstanceUnitOfMeasureService.addOrUpdateCPInstanceUnitOfMeasure(
 				cpInstance.getCPInstanceId(),
 				GetterUtil.get(skuUnitOfMeasure.getActive(), true),
@@ -45,23 +67,11 @@ public class SkuUnitOfMeasureUtil {
 				LanguageUtils.getLocalizedMap(skuUnitOfMeasure.getName()),
 				GetterUtil.getInteger(skuUnitOfMeasure.getPrecision()),
 				skuUnitOfMeasure.getPricingQuantity(),
-				GetterUtil.get(
-					skuUnitOfMeasure.getPrimary(),
-					_isDefaultPrimary(
-						cpInstanceUnitOfMeasureService,
-						cpInstance.getCPInstanceId())),
+				GetterUtil.get(skuUnitOfMeasure.getPrimary(), defaultPrimary),
 				GetterUtil.getDouble(skuUnitOfMeasure.getPriority()),
 				(BigDecimal)GetterUtil.getNumber(
 					skuUnitOfMeasure.getRate(), BigDecimal.ONE),
 				cpInstance.getSku());
-
-		int count =
-			cpInstanceUnitOfMeasureService.getCPInstanceUnitOfMeasuresCount(
-				cpInstance.getCPInstanceId());
-
-		if ((count > 1) && (skuUnitOfMeasure.getBasePrice() == null)) {
-			throw new CommercePriceEntryPriceException();
-		}
 
 		if (skuUnitOfMeasure.getBasePrice() != null) {
 			updateCommercePriceEntry(
@@ -118,22 +128,6 @@ public class SkuUnitOfMeasureUtil {
 				commercePriceEntry.getPromoPrice(),
 				cpInstanceUnitOfMeasure.getKey(), serviceContext);
 		}
-	}
-
-	private static boolean _isDefaultPrimary(
-			CPInstanceUnitOfMeasureService cpInstanceUnitOfMeasureService,
-			long cpInstanceId)
-		throws Exception {
-
-		int count =
-			cpInstanceUnitOfMeasureService.getCPInstanceUnitOfMeasuresCount(
-				cpInstanceId);
-
-		if (count > 0) {
-			return false;
-		}
-
-		return true;
 	}
 
 }

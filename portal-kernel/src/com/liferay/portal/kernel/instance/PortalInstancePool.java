@@ -94,11 +94,11 @@ public class PortalInstancePool {
 
 	public static long getDefaultCompanyId() {
 		if (_cacheEnabled) {
-			for (Map.Entry<Long, String> entry : _portalInstances.entrySet()) {
-				if (Objects.equals(
-						PropsUtil.get(PropsKeys.COMPANY_DEFAULT_WEB_ID),
-						entry.getValue())) {
+			String defaultWebId = PropsUtil.get(
+				PropsKeys.COMPANY_DEFAULT_WEB_ID);
 
+			for (Map.Entry<Long, String> entry : _portalInstances.entrySet()) {
+				if (Objects.equals(defaultWebId, entry.getValue())) {
 					return entry.getKey();
 				}
 			}

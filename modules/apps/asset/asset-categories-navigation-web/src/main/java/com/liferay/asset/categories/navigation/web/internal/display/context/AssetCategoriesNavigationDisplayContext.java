@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.util.KeyValuePairComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portlet.asset.util.comparator.AssetVocabularyGroupLocalizedTitleComparator;
 
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.RenderRequest;
@@ -96,9 +97,15 @@ public class AssetCategoriesNavigationDisplayContext {
 			_log.error(portalException);
 		}
 
-		_assetVocabularies = AssetVocabularyServiceUtil.getGroupVocabularies(
-			groupIds,
-			new int[] {AssetVocabularyConstants.VISIBILITY_TYPE_PUBLIC});
+		_assetVocabularies = new ArrayList<>(
+			AssetVocabularyServiceUtil.getGroupVocabularies(
+				groupIds,
+				new int[] {AssetVocabularyConstants.VISIBILITY_TYPE_PUBLIC}));
+
+		_assetVocabularies.sort(
+			new AssetVocabularyGroupLocalizedTitleComparator(
+				_themeDisplay.getScopeGroupId(), _themeDisplay.getLocale(),
+				true));
 
 		return _assetVocabularies;
 	}

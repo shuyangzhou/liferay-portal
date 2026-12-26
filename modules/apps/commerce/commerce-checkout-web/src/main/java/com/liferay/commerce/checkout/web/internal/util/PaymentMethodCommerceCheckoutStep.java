@@ -137,7 +137,8 @@ public class PaymentMethodCommerceCheckoutStep
 		}
 
 		commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
-			null, commerceOrder.getCommerceOrderId(),
+			commerceOrder.getExternalReferenceCode(),
+			commerceOrder.getCommerceOrderId(),
 			commerceOrder.getBillingAddressId(),
 			commerceOrder.getCommerceShippingMethodId(),
 			commerceOrder.getShippingAddressId(),

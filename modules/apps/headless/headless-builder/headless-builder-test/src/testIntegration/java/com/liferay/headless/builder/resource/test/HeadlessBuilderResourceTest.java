@@ -1430,6 +1430,43 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 	}
 
 	@Test
+	public void testGetWithPathOfTwoSegments() throws Exception {
+		String path = _API_APPLICATION_PATH_1 + _API_APPLICATION_PATH_2;
+
+		_addAPIApplication(
+			_API_APPLICATION_ERC_1, _API_ENDPOINT_ERC_1, _BASE_URL_1,
+			_objectDefinition1.getExternalReferenceCode(),
+			_objectRelationship1.getName(), _objectRelationship2.getName(),
+			path, null,
+			APIApplication.Endpoint.RetrieveType.COLLECTION.getValue(),
+			APIApplication.Endpoint.Scope.COMPANY);
+		_addAPIApplication(
+			_API_APPLICATION_ERC_2, _API_ENDPOINT_ERC_2, _BASE_URL_2,
+			_siteScopedObjectDefinition1.getExternalReferenceCode(),
+			_siteScopedObjectRelationship1.getName(),
+			_siteScopedObjectRelationship2.getName(), path, null,
+			APIApplication.Endpoint.RetrieveType.COLLECTION.getValue(),
+			APIApplication.Endpoint.Scope.SITE);
+
+		_publishAPIApplication(_API_APPLICATION_ERC_1);
+		_publishAPIApplication(_API_APPLICATION_ERC_2);
+
+		for (int i = 1; i <= 4; i++) {
+			_addCustomObjectEntry(
+				_group.getGroupId(), i, null, _siteScopedObjectDefinition1,
+				"value" + i, RandomTestUtil.randomString());
+			_addCustomObjectEntry(
+				i, null, _objectDefinition1, "value" + i,
+				RandomTestUtil.randomString());
+		}
+
+		_testGetWithPathOfTwoSegments("c/" + _BASE_URL_1 + path);
+		_testGetWithPathOfTwoSegments(
+			StringBundler.concat(
+				"c/", _BASE_URL_2, "/scopes/", _group.getGroupId(), path));
+	}
+
+	@Test
 	public void testGetWithPostEndpoint() throws Exception {
 		String apiSchemaExternalReferenceCode = RandomTestUtil.randomString();
 
@@ -4293,6 +4330,26 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 		ObjectRelationshipTestUtil.relateObjectEntries(
 			objectEntry1.getObjectEntryId(), objectEntry2.getObjectEntryId(),
 			objectRelationship, TestPropsValues.getUserId());
+	}
+
+	private void _testGetWithPathOfTwoSegments(String endpoint)
+		throws Exception {
+
+		JSONObject jsonObject = HTTPTestUtil.invokeToJSONObject(
+			null,
+			StringBundler.concat(
+				endpoint, "?filter=",
+				URLCodec.encodeURL("textProperty ne 'value3'"),
+				"&pageSize=2&sort=", URLCodec.encodeURL("textProperty:desc")),
+			Http.Method.GET);
+
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put("textProperty", "value4"),
+				JSONUtil.put("textProperty", "value2")
+			).toString(),
+			String.valueOf(jsonObject.getJSONArray("items")),
+			JSONCompareMode.STRICT_ORDER);
 	}
 
 	private void _testGetWithRecordProperty(

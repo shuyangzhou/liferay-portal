@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.net.SocketTimeoutException;
 
@@ -95,8 +94,10 @@ public class DSHttp {
 			DigitalSignatureConfigurationUtil.getSettingsLocator(
 				companyId, groupId));
 
-		if (Validator.isNotNull(jsonObject.getString("error"))) {
-			throw new PortalException(jsonObject.getString("error"));
+		if (jsonObject == null) {
+			throw new PortalException(
+				"Unable to get a DocuSign access token for company " +
+					companyId);
 		}
 
 		return jsonObject.getString("access_token");
@@ -156,8 +157,12 @@ public class DSHttp {
 				digitalSignatureConfiguration.apiAccountId(), "/", location));
 		options.setMethod(method);
 
-		int maxRetries = _getMaxRetries(
-			digitalSignatureConfiguration.httpTimeout());
+		int maxRetries = 0;
+
+		if (method != Http.Method.POST) {
+			maxRetries = _getMaxRetries(
+				digitalSignatureConfiguration.httpTimeout());
+		}
 
 		options.setTimeout(
 			digitalSignatureConfiguration.httpTimeout() / (maxRetries + 1));
@@ -169,7 +174,7 @@ public class DSHttp {
 						ReflectionUtil.throwException(exception);
 					}
 
-					if (_log.isWarnEnabled()) {
+					if (_log.isWarnEnabled() && (retryCount <= curMaxRetries)) {
 						_log.warn(
 							StringBundler.concat(
 								"Retrying DocuSign call ",

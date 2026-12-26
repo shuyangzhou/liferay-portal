@@ -13,9 +13,9 @@ import com.liferay.frontend.data.set.constants.FDSEntityFieldTypes;
 import com.liferay.frontend.data.set.filter.BaseSelectionFDSFilter;
 import com.liferay.frontend.data.set.filter.FDSFilter;
 import com.liferay.frontend.data.set.filter.SelectionFDSFilterItem;
+import com.liferay.portal.kernel.util.ArrayUtil;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -57,7 +57,8 @@ public class CommercePlacedOrdersOrderStatusSelectionFDSFilter
 		for (CommerceOrderStatus commerceOrderStatus :
 				_commerceOrderStatusRegistry.getCommerceOrderStatuses()) {
 
-			if (_commerceOrderOpenStatuses.contains(
+			if (ArrayUtil.contains(
+					CommerceOrderConstants.ORDER_STATUSES_OPEN,
 					commerceOrderStatus.getKey())) {
 
 				continue;
@@ -71,11 +72,6 @@ public class CommercePlacedOrdersOrderStatusSelectionFDSFilter
 
 		return selectionFDSFilterItems;
 	}
-
-	private static final List<Integer> _commerceOrderOpenStatuses =
-		Arrays.asList(
-			CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS,
-			CommerceOrderConstants.ORDER_STATUS_OPEN);
 
 	@Reference
 	private CommerceOrderStatusRegistry _commerceOrderStatusRegistry;

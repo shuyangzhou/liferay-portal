@@ -24,9 +24,7 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.CommerceOrderTypeService;
-import com.liferay.commerce.term.service.CommerceTermEntryService;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
-import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -80,12 +78,10 @@ public class CommerceOrderContentConfigurationAction
 						_commerceOrderTypeService,
 						_commercePaymentIntegrationRegistry,
 						_commercePaymentMethodGroupRelServiceService,
-						_commercePaymentMethodRegistry,
-						_commerceTermEntryService, _configurationProvider,
+						_commercePaymentMethodRegistry, _configurationProvider,
 						_dlAppLocalService, _groupLocalService,
-						httpServletRequest, _itemSelector,
-						_modelResourcePermission, _percentageFormatter,
-						_portletResourcePermission);
+						httpServletRequest, _modelResourcePermission,
+						_percentageFormatter, _portletResourcePermission);
 
 			httpServletRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -147,9 +143,6 @@ public class CommerceOrderContentConfigurationAction
 	private CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
 
 	@Reference
-	private CommerceTermEntryService _commerceTermEntryService;
-
-	@Reference
 	private ConfigurationProvider _configurationProvider;
 
 	@Reference
@@ -157,9 +150,6 @@ public class CommerceOrderContentConfigurationAction
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private ItemSelector _itemSelector;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"

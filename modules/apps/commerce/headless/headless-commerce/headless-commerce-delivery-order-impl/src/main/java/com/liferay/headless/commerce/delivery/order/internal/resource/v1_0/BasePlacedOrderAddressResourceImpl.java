@@ -87,7 +87,7 @@ public abstract class BasePlacedOrderAddressResourceImpl
 	 * curl -X 'GET' 'http://localhost:8080/o/headless-commerce-delivery-order/v1.0/placed-orders/by-externalReferenceCode/{externalReferenceCode}/placed-order-shipping-address'  -u 'test@liferay.com:test'
 	 */
 	@io.swagger.v3.oas.annotations.Operation(
-		description = "Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN. Returns 404 when the ERC does not resolve or the shipping address has been removed."
+		description = "Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN; when the shipping address is unset an empty PlacedOrderAddress is returned. Returns 404 when the ERC does not resolve."
 	)
 	@io.swagger.v3.oas.annotations.Parameters(
 		value = {
@@ -164,7 +164,7 @@ public abstract class BasePlacedOrderAddressResourceImpl
 	 * curl -X 'GET' 'http://localhost:8080/o/headless-commerce-delivery-order/v1.0/placed-orders/{placedOrderId}/placed-order-shipping-address'  -u 'test@liferay.com:test'
 	 */
 	@io.swagger.v3.oas.annotations.Operation(
-		description = "Returns the shipping address snapshot for the placed order addressed by ID. The order must not be OPEN. Returns 404 when the shipping address has been removed."
+		description = "Returns the shipping address snapshot for the placed order addressed by ID. The order must not be OPEN. When the shipping address is unset an empty PlacedOrderAddress is returned."
 	)
 	@io.swagger.v3.oas.annotations.Parameters(
 		value = {
@@ -641,4 +641,4 @@ public abstract class BasePlacedOrderAddressResourceImpl
 		LogFactoryUtil.getLog(BasePlacedOrderAddressResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1959082926
+// LIFERAY-REST-BUILDER-HASH:-798470531

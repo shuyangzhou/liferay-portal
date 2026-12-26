@@ -9,6 +9,7 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.headless.asset.library.dto.v1_0.AssetLibrary;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.odata.filter.InvalidFilterException;
 
 import java.util.Map;
 import java.util.Objects;
@@ -49,8 +50,15 @@ public class AssetLibraryUtil {
 	}
 
 	public static int getDepotEntryType(String assetLibraryTypeString) {
-		return _depotEntryTypes.get(
+		Integer depotEntryType = _depotEntryTypes.get(
 			StringUtil.toLowerCase(assetLibraryTypeString));
+
+		if (depotEntryType == null) {
+			throw new InvalidFilterException(
+				"Unknown asset library type: " + assetLibraryTypeString);
+		}
+
+		return depotEntryType;
 	}
 
 	private static final Map<String, Integer> _depotEntryTypes =

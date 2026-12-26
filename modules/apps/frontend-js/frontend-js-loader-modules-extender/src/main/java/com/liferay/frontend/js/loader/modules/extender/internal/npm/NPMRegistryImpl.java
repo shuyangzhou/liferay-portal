@@ -42,7 +42,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
@@ -75,7 +74,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 	}
 
 	public void finishUpdate() {
-		_setDataBagSupplier(() -> _createDataBag(null));
+		_dataBagDCLSingleton.destroy(null);
 
 		JSLoaderModulesUtil.updateETag();
 	}
@@ -299,10 +298,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 
 		_activation.set(Boolean.FALSE);
 
-		Map<Bundle, JSBundle> tracked = _bundleTracker.getTracked();
-
-		_setDataBagSupplier(() -> _createDataBag(tracked.values()));
-
 		_serviceTrackerList = _openServiceTrackerList();
 	}
 
@@ -317,13 +312,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 		_activation.set(Boolean.FALSE);
 	}
 
-	private DataBag _createDataBag(Collection<JSBundle> jsBundles) {
-		if (jsBundles == null) {
-			Map<Bundle, JSBundle> tracked = _bundleTracker.getTracked();
-
-			jsBundles = tracked.values();
-		}
-
+	private DataBag _createDataBag() {
 		Map<String, JSModule> jsModules = new HashMap<>();
 		Map<String, JSPackage> jsPackages = new HashMap<>();
 		List<JSPackageVersion> jsPackageVersions = new ArrayList<>();
@@ -331,7 +320,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 		Map<String, JSPackage> resolvedJSPackages = new HashMap<>();
 		Map<String, String> exactMatchMap = new HashMap<>();
 
-		for (JSBundle jsBundle : jsBundles) {
+		for (JSBundle jsBundle : _jsBundles.values()) {
 			for (JSPackage jsPackage : jsBundle.getJSPackages()) {
 				jsPackages.put(jsPackage.getId(), jsPackage);
 				jsPackageVersions.add(new JSPackageVersion(jsPackage));
@@ -375,7 +364,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 	}
 
 	private DataBag _getDataBag() {
-		return _dataBagDCLSingleton.getSingleton(_dataBagSupplier);
+		return _dataBagDCLSingleton.getSingleton(this::_createDataBag);
 	}
 
 	private ServiceTrackerList<JSConfigGeneratorPackage>
@@ -418,11 +407,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 			});
 	}
 
-	private void _setDataBagSupplier(Supplier<DataBag> dataBagSupplier) {
-		_dataBagSupplier = dataBagSupplier;
-		_dataBagDCLSingleton.destroy(null);
-	}
-
 	private static final JSPackage _NULL_JS_PACKAGE =
 		ProxyFactory.newDummyInstance(JSPackage.class);
 
@@ -435,11 +419,11 @@ public class NPMRegistryImpl implements NPMRegistry {
 	private BundleTracker<JSBundle> _bundleTracker;
 	private final DCLSingleton<DataBag> _dataBagDCLSingleton =
 		new DCLSingleton<>();
-	private volatile Supplier<DataBag> _dataBagSupplier;
 
 	@Reference
 	private JSBundleProcessor _jsBundleProcessor;
 
+	private final Map<Bundle, JSBundle> _jsBundles = new ConcurrentHashMap<>();
 	private ServiceTrackerList<JSConfigGeneratorPackage> _serviceTrackerList;
 
 	private static class DataBag {
@@ -498,15 +482,10 @@ public class NPMRegistryImpl implements NPMRegistry {
 				return null;
 			}
 
+			_jsBundles.put(bundle, jsBundle);
+
 			if (!_activation.get()) {
-				Map<Bundle, JSBundle> tracked = _bundleTracker.getTracked();
-
-				Collection<JSBundle> jsBundles = new ArrayList<>(
-					tracked.values());
-
-				jsBundles.add(jsBundle);
-
-				_setDataBagSupplier(() -> _createDataBag(jsBundles));
+				_dataBagDCLSingleton.destroy(null);
 
 				JSLoaderModulesUtil.updateETag();
 
@@ -526,8 +505,10 @@ public class NPMRegistryImpl implements NPMRegistry {
 		public void removedBundle(
 			Bundle bundle, BundleEvent bundleEvent, JSBundle jsBundle) {
 
+			_jsBundles.remove(bundle);
+
 			if (!_activation.get()) {
-				_setDataBagSupplier(() -> _createDataBag(null));
+				_dataBagDCLSingleton.destroy(null);
 
 				JSLoaderModulesUtil.updateETag();
 			}

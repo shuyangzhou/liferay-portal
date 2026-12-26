@@ -179,7 +179,7 @@ public abstract class BaseSQLTransformerLogic implements SQLTransformerLogic {
 				return sql;
 			}
 
-			StringBundler sb = new StringBundler(sql.length());
+			StringBundler sb = new StringBundler();
 
 			int y = 0;
 

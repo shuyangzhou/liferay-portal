@@ -683,7 +683,6 @@ public class OpenAPIUtil {
 		Map<String, Object> allOfSchemaMap = new LinkedHashMap<>();
 
 		Map<String, Object> properties = new LinkedHashMap<>();
-		Set<String> requiredPropertyNames = new HashSet<>();
 
 		for (String key : jsonObject.keySet()) {
 			if (key.equals("allOf") || _excludedSchemaKeys.contains(key) ||
@@ -700,6 +699,8 @@ public class OpenAPIUtil {
 		}
 
 		JSONArray allOfJSONArray = jsonObject.getJSONArray("allOf");
+		Set<String> requiredPropertyNames = new HashSet<>(
+			JSONUtil.toStringList(jsonObject.getJSONArray("required")));
 
 		for (int i = 0; i < allOfJSONArray.length(); i++) {
 			Object schemaObject = _getSchemaObject(
@@ -726,7 +727,7 @@ public class OpenAPIUtil {
 			for (Map.Entry<String, Object> entry : schemaMap.entrySet()) {
 				String key = entry.getKey();
 
-				if (allOfSchemaMap.containsKey(key) ||
+				if (allOfSchemaMap.containsKey(key) || key.equals("oneOf") ||
 					key.equals("properties") || key.equals("required")) {
 
 					continue;
@@ -1152,6 +1153,8 @@ public class OpenAPIUtil {
 		String excludedPropertyAttributeName, JSONObject jsonObject,
 		JSONObject openAPIJSONObject, String ref, Set<String> visitedRefs) {
 
+		Map<String, Object> schemaMap = new LinkedHashMap<>();
+
 		List<Object> oneOfSchemaObjects = new ArrayList<>();
 
 		JSONObject schemasJSONObject = JSONUtil.getValueAsJSONObject(
@@ -1207,29 +1210,27 @@ public class OpenAPIUtil {
 			}
 		}
 
-		if (oneOfSchemaObjects.isEmpty()) {
-			Map<String, Object> schemaMap = new LinkedHashMap<>();
+		for (String key : jsonObject.keySet()) {
+			if (_excludedSchemaKeys.contains(key) ||
+				key.equals("discriminator") || key.startsWith("x-")) {
 
-			for (String key : jsonObject.keySet()) {
-				if (_excludedSchemaKeys.contains(key) || key.startsWith("x-")) {
-					continue;
-				}
-
-				schemaMap.put(
-					key,
-					_getSchemaObject(
-						excludedPropertyAttributeName, openAPIJSONObject,
-						jsonObject.get(key), visitedRefs));
+				continue;
 			}
 
-			_filterProperties(excludedPropertyAttributeName, schemaMap);
-
-			return schemaMap;
+			schemaMap.put(
+				key,
+				_getSchemaObject(
+					excludedPropertyAttributeName, openAPIJSONObject,
+					jsonObject.get(key), visitedRefs));
 		}
 
-		return LinkedHashMapBuilder.<String, Object>put(
-			"oneOf", oneOfSchemaObjects
-		).build();
+		_filterProperties(excludedPropertyAttributeName, schemaMap);
+
+		if (!oneOfSchemaObjects.isEmpty()) {
+			schemaMap.put("oneOf", oneOfSchemaObjects);
+		}
+
+		return schemaMap;
 	}
 
 	private static Operation _getOperation(
@@ -1816,6 +1817,10 @@ public class OpenAPIUtil {
 
 	private static Map<String, Object> _toRequiredPropertySchema(
 		int depth, boolean objectToolSet, Map<String, Object> propertySchema) {
+
+		if (propertySchema.containsKey("oneOf")) {
+			return propertySchema;
+		}
 
 		Map<String, Object> requiredSchema = _toRequiredSchema(
 			depth + 1, objectToolSet, propertySchema);

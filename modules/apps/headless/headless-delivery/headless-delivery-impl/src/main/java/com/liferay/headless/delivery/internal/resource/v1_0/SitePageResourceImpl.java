@@ -141,9 +141,7 @@ public class SitePageResourceImpl
 
 	@Override
 	public SitePage getItem(Long id) throws Exception {
-		Layout layout = _layoutService.getLayout(id);
-
-		return getSiteSitePage(layout.getGroupId(), layout.getFriendlyURL());
+		return _toSitePage(true, _layoutService.getLayout(id));
 	}
 
 	@Override

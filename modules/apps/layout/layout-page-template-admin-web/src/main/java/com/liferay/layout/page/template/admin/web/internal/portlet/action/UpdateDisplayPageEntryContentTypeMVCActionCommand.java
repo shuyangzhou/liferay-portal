@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.lock.LockManager;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -60,6 +61,7 @@ public class UpdateDisplayPageEntryContentTypeMVCActionCommand
 
 		Layout draftLayout = null;
 		LayoutPageTemplateEntry layoutPageTemplateEntry = null;
+		boolean locked = false;
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
@@ -71,6 +73,12 @@ public class UpdateDisplayPageEntryContentTypeMVCActionCommand
 
 			draftLayout = _layoutLocalService.fetchDraftLayout(
 				layoutPageTemplateEntry.getPlid());
+
+			if (draftLayout != null) {
+				locked = _lockManager.hasLock(
+					themeDisplay.getUserId(), Layout.class.getName(),
+					draftLayout.getPlid());
+			}
 
 			_layoutLockManager.getLock(draftLayout, themeDisplay.getUserId());
 
@@ -144,7 +152,10 @@ public class UpdateDisplayPageEntryContentTypeMVCActionCommand
 					actionRequest, actionResponse, portalException);
 		}
 		finally {
-			_layoutLockManager.unlock(draftLayout, themeDisplay.getUserId());
+			if (!locked) {
+				_layoutLockManager.unlock(
+					draftLayout, themeDisplay.getUserId());
+			}
 		}
 	}
 
@@ -208,6 +219,9 @@ public class UpdateDisplayPageEntryContentTypeMVCActionCommand
 
 	@Reference
 	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
+
+	@Reference
+	private LockManager _lockManager;
 
 	@Reference
 	private Portal _portal;

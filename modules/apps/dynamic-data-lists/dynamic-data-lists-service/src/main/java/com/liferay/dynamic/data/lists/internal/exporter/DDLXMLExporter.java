@@ -13,9 +13,9 @@ import com.liferay.dynamic.data.lists.service.DDLRecordLocalService;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetService;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetVersionService;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
+import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStorageLink;
-import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldValueRendererRegistry;
 import com.liferay.dynamic.data.mapping.service.DDMStorageLinkLocalService;
@@ -33,6 +33,7 @@ import java.io.Serializable;
 
 import java.time.format.DateTimeFormatter;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -71,6 +72,7 @@ public class DDLXMLExporter extends BaseDDLExporter {
 			recordSetId, status, start, end, orderByComparator);
 
 		DateTimeFormatter dateTimeFormatter = getDateTimeFormatter(locale);
+		Map<Long, DDMForm> ddmForms = new HashMap<>();
 
 		for (DDLRecord ddlRecord : ddlRecords) {
 			Element fieldsElement = rootElement.addElement("fields");
@@ -81,15 +83,13 @@ public class DDLXMLExporter extends BaseDDLExporter {
 				_ddmStorageLinkLocalService.getClassStorageLink(
 					recordVersion.getDDMStorageId());
 
-			DDMStructureVersion ddmStructureVersion =
-				_ddmStructureVersionLocalService.getDDMStructureVersion(
-					ddmStorageLink.getStructureVersionId());
-
 			Map<String, DDMFormFieldRenderedValue> values = getRenderedValues(
 				ddmFormFields.values(),
 				_ddmStorageEngineManager.getDDMFormValues(
 					recordVersion.getDDMStorageId(),
-					ddmStructureVersion.getDDMForm()),
+					getDDMForm(
+						ddmForms, _ddmStructureVersionLocalService,
+						ddmStorageLink.getStructureVersionId())),
 				_htmlParser, locale, recordSet.getScope());
 
 			for (Map.Entry<String, DDMFormField> entry :

@@ -11,6 +11,8 @@ import com.liferay.commerce.product.constants.CPField;
 import com.liferay.commerce.product.exception.CPOptionKeyException;
 import com.liferay.commerce.product.exception.CPOptionSKUContributorException;
 import com.liferay.commerce.product.exception.RequiredCPOptionException;
+import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.service.CPOptionValueLocalService;
 import com.liferay.commerce.product.service.base.CPOptionLocalServiceBaseImpl;
@@ -270,6 +272,9 @@ public class CPOptionLocalServiceImpl extends CPOptionLocalServiceBaseImpl {
 		cpOption.setFacetable(facetable);
 		cpOption.setRequired(required);
 		cpOption.setSkuContributor(skuContributor);
+
+		String oldKey = cpOption.getKey();
+
 		cpOption.setKey(key);
 		cpOption.setStatus(
 			_emptyModelManager.solveEmptyModel(
@@ -278,7 +283,13 @@ public class CPOptionLocalServiceImpl extends CPOptionLocalServiceBaseImpl {
 				cpOption.getStatus(), () -> WorkflowConstants.STATUS_APPROVED));
 		cpOption.setExpandoBridgeAttributes(serviceContext);
 
-		return cpOptionPersistence.update(cpOption);
+		cpOption = cpOptionPersistence.update(cpOption);
+
+		if (!oldKey.equals(key)) {
+			_reindexCPDefinitions(cpOptionId);
+		}
+
+		return cpOption;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -383,6 +394,20 @@ public class CPOptionLocalServiceImpl extends CPOptionLocalServiceBaseImpl {
 		}
 
 		return nameMap;
+	}
+
+	private void _reindexCPDefinitions(long cpOptionId) throws PortalException {
+		Indexer<CPDefinition> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
+			CPDefinition.class);
+
+		for (CPDefinitionOptionRel cpDefinitionOptionRel :
+				_cpDefinitionOptionRelPersistence.findByCPOptionId(
+					cpOptionId)) {
+
+			indexer.reindex(
+				CPDefinition.class.getName(),
+				cpDefinitionOptionRel.getCPDefinitionId());
+		}
 	}
 
 	private BaseModelSearchResult<CPOption> _searchCPOptions(

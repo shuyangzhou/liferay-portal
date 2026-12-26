@@ -62,8 +62,9 @@ public class AvailabilityCommerceOrderValidatorImpl
 
 		if (!_cpAvailabilityChecker.isAvailable(
 				commerceOrder.getCommerceAccountId(),
-				commerceOrder.getGroupId(), cpInstance, StringPool.BLANK,
-				quantity)) {
+				commerceOrder.getGroupId(),
+				commerceOrder.getCommerceOrderTypeId(), cpInstance,
+				StringPool.BLANK, quantity)) {
 
 			return new CommerceOrderValidatorResult(
 				false,
@@ -98,7 +99,8 @@ public class AvailabilityCommerceOrderValidatorImpl
 		if ((commerceInventoryBookedQuantity == null) &&
 			!_cpAvailabilityChecker.isAvailable(
 				commerceOrder.getCommerceAccountId(),
-				commerceOrderItem.getGroupId(), cpInstance,
+				commerceOrderItem.getGroupId(),
+				commerceOrder.getCommerceOrderTypeId(), cpInstance,
 				commerceOrderItem.getUnitOfMeasureKey(), quantity)) {
 
 			return new CommerceOrderValidatorResult(

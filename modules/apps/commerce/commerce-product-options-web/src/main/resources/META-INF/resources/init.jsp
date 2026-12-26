@@ -33,6 +33,7 @@ page import="com.liferay.commerce.product.exception.DuplicateCPOptionExternalRef
 page import="com.liferay.commerce.product.exception.NoSuchCPOptionCategoryException" %><%@
 page import="com.liferay.commerce.product.exception.NoSuchCPOptionException" %><%@
 page import="com.liferay.commerce.product.exception.NoSuchCPOptionValueException" %><%@
+page import="com.liferay.commerce.product.exception.NoSuchCPSpecificationOptionException" %><%@
 page import="com.liferay.commerce.product.model.CPOption" %><%@
 page import="com.liferay.commerce.product.model.CPOptionCategory" %><%@
 page import="com.liferay.commerce.product.model.CPOptionValue" %><%@

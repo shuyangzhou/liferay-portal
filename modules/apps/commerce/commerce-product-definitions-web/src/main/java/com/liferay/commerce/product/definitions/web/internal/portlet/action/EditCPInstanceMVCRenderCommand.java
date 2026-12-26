@@ -60,6 +60,8 @@ public class EditCPInstanceMVCRenderCommand implements MVCRenderCommand {
 
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT, cpInstanceDisplayContext);
+
+			_actionHelper.getCPInstance(renderRequest);
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchCPInstanceException ||

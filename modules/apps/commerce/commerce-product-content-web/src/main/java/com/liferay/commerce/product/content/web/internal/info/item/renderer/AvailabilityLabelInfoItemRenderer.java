@@ -11,7 +11,6 @@ import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.frontend.helper.ProductHelper;
 import com.liferay.commerce.frontend.model.ProductSettingsModel;
 import com.liferay.commerce.helper.CommerceAccountHelper;
-import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.catalog.CPSku;
 import com.liferay.commerce.product.constants.CPContentContributorConstants;
@@ -19,7 +18,6 @@ import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
-import com.liferay.commerce.service.CPDefinitionInventoryLocalService;
 import com.liferay.info.item.renderer.InfoItemRenderer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -72,14 +70,15 @@ public class AvailabilityLabelInfoItemRenderer
 				_servletContext.getRequestDispatcher(
 					"/info/item/renderer/availability_label/page.jsp");
 
-			CPDefinitionInventory cpDefinitionInventory =
-				_cpDefinitionInventoryLocalService.
-					fetchCPDefinitionInventoryByCPDefinitionId(
-						cpDefinition.getCPDefinitionId());
+			ProductSettingsModel productSettingsModel =
+				_productHelper.getProductSettingsModel(
+					cpDefinition.getCPDefinitionId(),
+					(CommerceContext)httpServletRequest.getAttribute(
+						CommerceWebKeys.COMMERCE_CONTEXT));
 
 			httpServletRequest.setAttribute(
 				"liferay-commerce:availability-label:displayAvailability",
-				cpDefinitionInventory.isDisplayAvailability());
+				productSettingsModel.isShowAvailabilityDot());
 
 			String namespace = (String)httpServletRequest.getAttribute(
 				"liferay-commerce:availability-label:namespace");
@@ -111,29 +110,22 @@ public class AvailabilityLabelInfoItemRenderer
 
 			CPSku cpSku = _cpContentHelper.getDefaultCPSku(cpCatalogEntry);
 
-			if (cpSku != null) {
-				ProductSettingsModel productSettingsModel =
-					_productHelper.getProductSettingsModel(
-						cpDefinition.getCPDefinitionId(),
-						(CommerceContext)httpServletRequest.getAttribute(
-							CommerceWebKeys.COMMERCE_CONTEXT));
+			if ((cpSku != null) &&
+				productSettingsModel.isShowAvailabilityDot()) {
 
-				if (productSettingsModel.isShowAvailabilityDot()) {
-					JSONObject availabilityContentContributorValueJSONObject =
-						_cpContentHelper.
-							getAvailabilityContentContributorValueJSONObject(
-								cpCatalogEntry, httpServletRequest);
+				JSONObject availabilityContentContributorValueJSONObject =
+					_cpContentHelper.
+						getAvailabilityContentContributorValueJSONObject(
+							cpCatalogEntry, httpServletRequest);
 
-					availabilityLabel =
-						availabilityContentContributorValueJSONObject.getString(
-							CPContentContributorConstants.AVAILABILITY_NAME,
-							availabilityLabel);
-					labelType =
-						availabilityContentContributorValueJSONObject.getString(
-							CPContentContributorConstants.
-								AVAILABILITY_DISPLAY_TYPE,
-							labelType);
-				}
+				availabilityLabel =
+					availabilityContentContributorValueJSONObject.getString(
+						CPContentContributorConstants.AVAILABILITY_NAME,
+						availabilityLabel);
+				labelType =
+					availabilityContentContributorValueJSONObject.getString(
+						CPContentContributorConstants.AVAILABILITY_DISPLAY_TYPE,
+						labelType);
 			}
 
 			httpServletRequest.setAttribute(
@@ -178,10 +170,6 @@ public class AvailabilityLabelInfoItemRenderer
 
 	@Reference
 	private CPDefinitionHelper _cpDefinitionHelper;
-
-	@Reference
-	private CPDefinitionInventoryLocalService
-		_cpDefinitionInventoryLocalService;
 
 	@Reference
 	private Language _language;

@@ -34,6 +34,7 @@ page import="com.liferay.commerce.product.exception.CPAttachmentFileEntryExpirat
 page import="com.liferay.commerce.product.exception.CPDisplayLayoutEntryException" %><%@
 page import="com.liferay.commerce.product.exception.CPDisplayLayoutEntryUuidException" %><%@
 page import="com.liferay.commerce.product.exception.NoSuchCPAttachmentFileEntryException" %><%@
+page import="com.liferay.commerce.product.exception.NoSuchCPDisplayLayoutException" %><%@
 page import="com.liferay.commerce.product.model.CPAttachmentFileEntry" %><%@
 page import="com.liferay.commerce.product.model.CPDisplayLayout" %><%@
 page import="com.liferay.document.library.kernel.exception.NoSuchFileEntryException" %><%@

@@ -586,7 +586,7 @@ public class Attachment implements Serializable {
 	private Supplier<Long> _fileEntryIdSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on write.",
+		description = "When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on create.",
 		example = "true"
 	)
 	public Boolean getGalleryEnabled() {
@@ -623,7 +623,7 @@ public class Attachment implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on write."
+		description = "When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on create."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Boolean galleryEnabled;
@@ -677,7 +677,7 @@ public class Attachment implements Serializable {
 	private Supplier<Long> _idSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "When true the attachment never expires and `expirationDate` is ignored. Defaults to false on write.",
+		description = "When true the attachment never expires and `expirationDate` is ignored. Defaults to false on create; on update, defaults to true when neither the request nor the attachment has an `expirationDate`.",
 		example = "true"
 	)
 	public Boolean getNeverExpire() {
@@ -714,7 +714,7 @@ public class Attachment implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "When true the attachment never expires and `expirationDate` is ignored. Defaults to false on write."
+		description = "When true the attachment never expires and `expirationDate` is ignored. Defaults to false on create; on update, defaults to true when neither the request nor the attachment has an `expirationDate`."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Boolean neverExpire;
@@ -1451,4 +1451,4 @@ public class Attachment implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-143764274
+// LIFERAY-REST-BUILDER-HASH:1619543408

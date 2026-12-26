@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.service.TicketLocalService;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.List;
@@ -68,9 +69,7 @@ public class CTCollectionModelListener extends BaseModelListener<CTCollection> {
 			CTCollection originalCTCollection, CTCollection ctCollection)
 		throws ModelListenerException {
 
-		if (!Objects.equals(
-				originalCTCollection.getName(), ctCollection.getName())) {
-
+		if (_isReindexCTEntries(originalCTCollection, ctCollection)) {
 			try {
 				_indexer.reindex(
 					_ctEntryLocalService.getCTCollectionCTEntries(
@@ -108,6 +107,34 @@ public class CTCollectionModelListener extends BaseModelListener<CTCollection> {
 
 			_ticketLocalService.deleteTicket(ticket);
 		}
+	}
+
+	private boolean _isReindexCTEntries(
+		CTCollection originalCTCollection, CTCollection ctCollection) {
+
+		if (!Objects.equals(
+				originalCTCollection.getName(), ctCollection.getName())) {
+
+			return true;
+		}
+
+		int status = ctCollection.getStatus();
+
+		if ((status == WorkflowConstants.STATUS_APPROVED) ||
+			(status == WorkflowConstants.STATUS_PENDING)) {
+
+			return false;
+		}
+
+		if ((status != originalCTCollection.getStatus()) ||
+			!DateUtil.equals(
+				originalCTCollection.getScheduledDate(),
+				ctCollection.getScheduledDate())) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

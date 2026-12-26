@@ -189,7 +189,7 @@ public class ProductOptionResourceImpl extends BaseProductOptionResourceImpl {
 				cpDefinitionOptionRel.getCommerceOptionTypeKey()),
 			GetterUtil.get(
 				productOption.getInfoItemServiceKey(),
-				cpDefinitionOptionRel.getCommerceOptionTypeKey()),
+				cpDefinitionOptionRel.getInfoItemServiceKey()),
 			GetterUtil.get(
 				productOption.getPriority(),
 				cpDefinitionOptionRel.getPriority()),
@@ -341,7 +341,7 @@ public class ProductOptionResourceImpl extends BaseProductOptionResourceImpl {
 	private long _getOptionId(long defaultOptionId, ProductOption productOption)
 		throws Exception {
 
-		long optionId = productOption.getOptionId();
+		long optionId = GetterUtil.getLong(productOption.getOptionId());
 
 		if (optionId > 0) {
 			return optionId;

@@ -13,10 +13,16 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.model.impl.VirtualLayout;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -52,6 +58,24 @@ public class GetLayoutsTreeStrutsActionTest {
 
 		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
 
+		JSONArray itemsJSONArray = _getItemsJSONArray(group, layout);
+
+		JSONObject itemJSONObject = itemsJSONArray.getJSONObject(0);
+
+		Assert.assertEquals(
+			layout.getName(LocaleUtil.getSiteDefault()),
+			itemJSONObject.getString("name"));
+		Assert.assertEquals(layout.getPlid(), itemJSONObject.getLong("plid"));
+
+		Assert.assertEquals(
+			itemsJSONArray.toString(), 1, itemsJSONArray.length());
+
+		_testExecuteWithUserGroupLayout();
+	}
+
+	private JSONArray _getItemsJSONArray(Group group, Layout layout)
+		throws Exception {
+
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
@@ -76,16 +100,35 @@ public class GetLayoutsTreeStrutsActionTest {
 		JSONObject jsonObject = _jsonFactory.createJSONObject(
 			mockHttpServletResponse.getContentAsString());
 
-		JSONArray jsonArray = jsonObject.getJSONArray("items");
+		return jsonObject.getJSONArray("items");
+	}
 
-		JSONObject itemJSONObject = jsonArray.getJSONObject(0);
+	private void _testExecuteWithUserGroupLayout() throws Exception {
+		UserGroup userGroup = UserGroupTestUtil.addUserGroup();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			userGroup.getGroup());
+
+		LayoutTestUtil.addTypePortletLayout(
+			userGroup.getGroup(), layout.getPlid());
+
+		User user = UserTestUtil.addUser();
+
+		_userGroupLocalService.addUserUserGroup(
+			user.getUserId(), userGroup.getUserGroupId());
+
+		JSONArray itemsJSONArray = _getItemsJSONArray(
+			user.getGroup(), new VirtualLayout(layout, user.getGroup()));
+
+		JSONObject itemJSONObject = itemsJSONArray.getJSONObject(0);
+
+		JSONArray childrenJSONArray = itemJSONObject.getJSONArray("children");
 
 		Assert.assertEquals(
-			layout.getName(LocaleUtil.getSiteDefault()),
-			itemJSONObject.getString("name"));
-		Assert.assertEquals(layout.getPlid(), itemJSONObject.getLong("plid"));
+			childrenJSONArray.toString(), 1, childrenJSONArray.length());
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+		Assert.assertFalse(itemJSONObject.has("paginated"));
+		Assert.assertEquals(layout.getPlid(), itemJSONObject.getLong("plid"));
 	}
 
 	@Inject
@@ -96,5 +139,8 @@ public class GetLayoutsTreeStrutsActionTest {
 
 	@Inject
 	private JSONFactory _jsonFactory;
+
+	@Inject
+	private UserGroupLocalService _userGroupLocalService;
 
 }

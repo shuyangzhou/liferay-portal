@@ -26,11 +26,14 @@ import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalSe
 import com.liferay.commerce.payment.test.util.TestCommercePaymentMethod;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
+import com.liferay.commerce.product.model.CPConfigurationEntry;
+import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelRel;
+import com.liferay.commerce.product.service.CPConfigurationEntryLocalServiceUtil;
 import com.liferay.commerce.product.service.CPDefinitionLocalServiceUtil;
 import com.liferay.commerce.product.service.CPInstanceLocalServiceUtil;
 import com.liferay.commerce.product.service.CommerceCatalogLocalServiceUtil;
@@ -63,6 +66,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 
 import java.math.BigDecimal;
 
@@ -683,15 +687,28 @@ public class CommerceTestUtil {
 				fetchCPDefinitionInventoryByCPDefinitionId(
 					cpDefinition.getCPDefinitionId());
 
-		if (cpDefinitionInventory != null) {
-			cpDefinitionInventory.setBackOrders(true);
-
-			cpDefinitionInventory =
-				CPDefinitionInventoryLocalServiceUtil.
-					updateCPDefinitionInventory(cpDefinitionInventory);
+		if (cpDefinitionInventory == null) {
+			return null;
 		}
 
-		return cpDefinitionInventory;
+		CPConfigurationList cpConfigurationList =
+			cpDefinition.getMasterCPConfigurationList();
+
+		CPConfigurationEntry cpConfigurationEntry =
+			CPConfigurationEntryLocalServiceUtil.getCPConfigurationEntry(
+				PortalUtil.getClassNameId(CPDefinition.class),
+				cpDefinition.getCPDefinitionId(),
+				cpConfigurationList.getCPConfigurationListId());
+
+		cpConfigurationEntry.setBackOrders(true);
+
+		CPConfigurationEntryLocalServiceUtil.updateCPConfigurationEntry(
+			cpConfigurationEntry);
+
+		cpDefinitionInventory.setBackOrders(true);
+
+		return CPDefinitionInventoryLocalServiceUtil.
+			updateCPDefinitionInventory(cpDefinitionInventory);
 	}
 
 	private static Country _setUpCountry(ServiceContext serviceContext)

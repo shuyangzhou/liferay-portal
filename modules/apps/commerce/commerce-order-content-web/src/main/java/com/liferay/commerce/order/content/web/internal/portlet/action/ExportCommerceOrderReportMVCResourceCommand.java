@@ -166,9 +166,7 @@ public class ExportCommerceOrderReportMVCResourceCommand
 		).put(
 			"logoURL", _getLogoURL(themeDisplay)
 		).put(
-			"orderDate",
-			(commerceOrder.getOrderDate() == null) ? null :
-				commerceOrder.getOrderDate()
+			"orderDate", commerceOrder.getOrderDate()
 		).put(
 			"printedNote",
 			(commerceOrder.getPrintedNote() == null) ? StringPool.BLANK :
@@ -229,12 +227,6 @@ public class ExportCommerceOrderReportMVCResourceCommand
 				"shippingAddressStreet3", shippingCommerceAddress.getStreet3()
 			).put(
 				"shippingAddressZip", shippingCommerceAddress.getZip()
-			).put(
-				"shippingDiscountAmount",
-				_commercePriceFormatter.format(
-					commerceOrder.getCommerceCurrency(), true,
-					themeDisplay.getLocale(),
-					commerceOrder.getShippingDiscountAmount())
 			);
 		}
 

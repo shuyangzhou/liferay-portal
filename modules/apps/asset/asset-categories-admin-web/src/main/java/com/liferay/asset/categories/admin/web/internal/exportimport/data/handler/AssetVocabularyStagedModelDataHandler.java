@@ -17,6 +17,7 @@ import com.liferay.depot.service.DepotEntryService;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
+import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.petra.string.StringPool;
@@ -124,20 +125,14 @@ public class AssetVocabularyStagedModelDataHandler
 
 		validateMissingGroupReference(portletDataContext, referenceElement);
 
-		String uuid = referenceElement.attributeValue("uuid");
+		AssetVocabulary existingVocabulary = _fetchMissingReference(
+			portletDataContext, referenceElement);
 
-		Map<Long, Long> groupIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				Group.class);
+		if (existingVocabulary == null) {
+			return false;
+		}
 
-		long groupId = GetterUtil.getLong(
-			referenceElement.attributeValue("group-id"));
-
-		groupId = MapUtil.getLong(groupIds, groupId);
-
-		String displayName = referenceElement.attributeValue("display-name");
-
-		return _validateMissingReference(uuid, groupId, displayName);
+		return true;
 	}
 
 	protected ServiceContext createServiceContext(
@@ -193,12 +188,13 @@ public class AssetVocabularyStagedModelDataHandler
 
 	@Override
 	protected void doImportMissingReference(
-			PortletDataContext portletDataContext, String uuid, long groupId,
-			long vocabularyId)
-		throws Exception {
+			PortletDataContext portletDataContext, Element referenceElement)
+		throws PortletDataException {
 
-		AssetVocabulary existingVocabulary = fetchMissingReference(
-			uuid, groupId);
+		importMissingGroupReference(portletDataContext, referenceElement);
+
+		AssetVocabulary existingVocabulary = _fetchMissingReference(
+			portletDataContext, referenceElement);
 
 		if (existingVocabulary == null) {
 			return;
@@ -207,6 +203,9 @@ public class AssetVocabularyStagedModelDataHandler
 		Map<Long, Long> vocabularyIds =
 			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
 				AssetVocabulary.class);
+
+		long vocabularyId = GetterUtil.getLong(
+			referenceElement.attributeValue("class-pk"));
 
 		vocabularyIds.put(vocabularyId, existingVocabulary.getVocabularyId());
 	}
@@ -341,6 +340,29 @@ public class AssetVocabularyStagedModelDataHandler
 			assetVocabularySettingsExportHelper.getSettingsMetadata());
 	}
 
+	private AssetVocabulary _fetchMissingReference(
+		PortletDataContext portletDataContext, Element referenceElement) {
+
+		Map<Long, Long> groupIds =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				Group.class);
+
+		long groupId = GetterUtil.getLong(
+			referenceElement.attributeValue("group-id"));
+
+		groupId = MapUtil.getLong(groupIds, groupId);
+
+		AssetVocabulary existingVocabulary = fetchMissingReference(
+			referenceElement.attributeValue("uuid"), groupId);
+
+		if (existingVocabulary != null) {
+			return existingVocabulary;
+		}
+
+		return _assetVocabularyLocalService.fetchGroupVocabulary(
+			groupId, referenceElement.attributeValue("display-name"));
+	}
+
 	private String _getImportSettings(
 			PortletDataContext portletDataContext, AssetVocabulary vocabulary)
 		throws Exception {
@@ -467,25 +489,6 @@ public class AssetVocabularyStagedModelDataHandler
 			importedVocabularyId,
 			ListUtil.toLongArray(groupIds, Long::longValue),
 			DepotConstants.TYPE_SPACE);
-	}
-
-	private boolean _validateMissingReference(
-		String uuid, long groupId, String name) {
-
-		AssetVocabulary existingStagedModel = fetchMissingReference(
-			uuid, groupId);
-
-		if (existingStagedModel == null) {
-			existingStagedModel =
-				_assetVocabularyLocalService.fetchGroupVocabulary(
-					groupId, name);
-		}
-
-		if (existingStagedModel == null) {
-			return false;
-		}
-
-		return true;
 	}
 
 	private static final String _SETTINGS_METADATA = "settings-metadata";

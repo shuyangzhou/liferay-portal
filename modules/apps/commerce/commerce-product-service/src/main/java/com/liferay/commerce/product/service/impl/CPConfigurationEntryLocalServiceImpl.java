@@ -16,6 +16,7 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.service.CPConfigurationEntrySettingLocalService;
 import com.liferay.commerce.product.service.base.CPConfigurationEntryLocalServiceBaseImpl;
 import com.liferay.commerce.product.service.persistence.CPConfigurationEntrySettingPersistence;
+import com.liferay.commerce.product.service.persistence.CPConfigurationListPersistence;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -33,12 +34,14 @@ import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -123,11 +126,6 @@ public class CPConfigurationEntryLocalServiceImpl
 			_reindexCPDefinition(classPK);
 		}
 
-		_cpConfigurationEntrySettingLocalService.addCPConfigurationEntrySetting(
-			userId, groupId, cpConfigurationEntry.getCPConfigurationEntryId(),
-			CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS,
-			StringPool.BLANK);
-
 		JSONSerializer jsonSerializer = _jsonFactory.createJSONSerializer();
 
 		jsonSerializer.exclude(
@@ -141,30 +139,55 @@ public class CPConfigurationEntryLocalServiceImpl
 			CPConfigurationEntrySettingConstants.TYPE_CHANGE_LOG,
 			jsonSerializer.serializeDeep(cpConfigurationEntry));
 
-		if (cpConfigurationEntry.getParentCPConfigurationList() == null) {
-			return cpConfigurationEntry;
+		CPConfigurationEntrySetting parentCPConfigurationEntrySetting = null;
+
+		if (cpConfigurationEntry.getParentCPConfigurationList() != null) {
+			parentCPConfigurationEntrySetting =
+				_fetchCPConfigurationEntrySetting(cpConfigurationEntry);
 		}
 
-		CPConfigurationEntrySetting cpConfigurationEntrySetting =
-			_fetchCPConfigurationEntrySetting(cpConfigurationEntry);
+		List<Long> cpConfigurationListIds = new ArrayList<>();
 
-		cpConfigurationEntrySetting.setValue(
-			StringUtil.merge(
-				ArrayUtil.filter(
-					TransformUtil.transformToLongArray(
+		if (parentCPConfigurationEntrySetting != null) {
+			List<Long> parentCPConfigurationListIds = new ArrayList<>();
+
+			for (long curCPConfigurationListId :
+					TransformUtil.transform(
 						StringUtil.split(
-							cpConfigurationEntrySetting.getValue()),
-						Long::valueOf),
-					curCPConfigurationListId ->
-						curCPConfigurationListId != cpConfigurationListId),
-				StringPool.COMMA));
+							parentCPConfigurationEntrySetting.getValue()),
+						Long::valueOf)) {
 
-		cpConfigurationEntrySetting =
-			_cpConfigurationEntrySettingLocalService.
-				updateCPConfigurationEntrySetting(cpConfigurationEntrySetting);
+				if (curCPConfigurationListId == cpConfigurationListId) {
+					continue;
+				}
 
-		_reindexCPConfigurationEntry(
-			cpConfigurationEntrySetting.getCPConfigurationEntryId());
+				if (_isDescendantCPConfigurationList(
+						cpConfigurationListId, curCPConfigurationListId)) {
+
+					cpConfigurationListIds.add(curCPConfigurationListId);
+				}
+				else {
+					parentCPConfigurationListIds.add(curCPConfigurationListId);
+				}
+			}
+
+			parentCPConfigurationEntrySetting.setValue(
+				StringUtil.merge(
+					parentCPConfigurationListIds, StringPool.COMMA));
+
+			parentCPConfigurationEntrySetting =
+				_cpConfigurationEntrySettingLocalService.
+					updateCPConfigurationEntrySetting(
+						parentCPConfigurationEntrySetting);
+
+			_reindexCPConfigurationEntry(
+				parentCPConfigurationEntrySetting.getCPConfigurationEntryId());
+		}
+
+		_cpConfigurationEntrySettingLocalService.addCPConfigurationEntrySetting(
+			userId, groupId, cpConfigurationEntry.getCPConfigurationEntryId(),
+			CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS,
+			StringUtil.merge(cpConfigurationListIds, StringPool.COMMA));
 
 		return cpConfigurationEntry;
 	}
@@ -272,9 +295,13 @@ public class CPConfigurationEntryLocalServiceImpl
 				parentCPConfigurationEntrySettingValue, StringPool.COMMA,
 				value));
 
-		_cpConfigurationEntrySettingLocalService.
-			updateCPConfigurationEntrySetting(
-				parentCPConfigurationEntrySetting);
+		parentCPConfigurationEntrySetting =
+			_cpConfigurationEntrySettingLocalService.
+				updateCPConfigurationEntrySetting(
+					parentCPConfigurationEntrySetting);
+
+		_reindexCPConfigurationEntry(
+			parentCPConfigurationEntrySetting.getCPConfigurationEntryId());
 
 		return cpConfigurationEntry;
 	}
@@ -387,18 +414,13 @@ public class CPConfigurationEntryLocalServiceImpl
 			CPConfigurationEntry cpConfigurationEntry)
 		throws PortalException {
 
-		CPConfigurationEntrySetting cpConfigurationEntrySetting =
-			_cpConfigurationEntrySettingPersistence.fetchByC_T(
-				cpConfigurationEntry.getCPConfigurationEntryId(),
-				CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS);
-
 		CPConfigurationList parentCPConfigurationList =
 			cpConfigurationEntry.getParentCPConfigurationList();
 
-		if ((cpConfigurationEntrySetting != null) &&
-			(parentCPConfigurationList == null)) {
-
-			return cpConfigurationEntrySetting;
+		if (parentCPConfigurationList == null) {
+			return _cpConfigurationEntrySettingPersistence.fetchByC_T(
+				cpConfigurationEntry.getCPConfigurationEntryId(),
+				CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS);
 		}
 
 		long cpConfigurationListId =
@@ -430,6 +452,33 @@ public class CPConfigurationEntryLocalServiceImpl
 		return _cpConfigurationEntrySettingPersistence.fetchByC_T(
 			parentCPConfigurationEntry.getCPConfigurationEntryId(),
 			CPConfigurationEntrySettingConstants.TYPE_INDEX_IDS);
+	}
+
+	private boolean _isDescendantCPConfigurationList(
+		long ancestorCPConfigurationListId, long cpConfigurationListId) {
+
+		Set<Long> cpConfigurationListIds = new HashSet<>();
+
+		while ((cpConfigurationListId > 0) &&
+			   cpConfigurationListIds.add(cpConfigurationListId)) {
+
+			CPConfigurationList cpConfigurationList =
+				_cpConfigurationListPersistence.fetchByPrimaryKey(
+					cpConfigurationListId);
+
+			if (cpConfigurationList == null) {
+				return false;
+			}
+
+			cpConfigurationListId =
+				cpConfigurationList.getParentCPConfigurationListId();
+
+			if (cpConfigurationListId == ancestorCPConfigurationListId) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private void _reindexCPConfigurationEntry(long cpConfigurationEntryId)
@@ -491,6 +540,9 @@ public class CPConfigurationEntryLocalServiceImpl
 	@Reference
 	private CPConfigurationEntrySettingPersistence
 		_cpConfigurationEntrySettingPersistence;
+
+	@Reference
+	private CPConfigurationListPersistence _cpConfigurationListPersistence;
 
 	@Reference
 	private JSONFactory _jsonFactory;

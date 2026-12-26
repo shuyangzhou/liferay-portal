@@ -129,6 +129,7 @@ public class CartItemResourceImpl extends BaseCartItemResourceImpl {
 			searchContext -> {
 				searchContext.setAttribute(
 					"commerceOrderId", commerceOrder.getCommerceOrderId());
+				searchContext.setAttribute("CPInstanceId", skuId);
 				searchContext.setAttribute("parentCommerceOrderItemId", 0L);
 				searchContext.setCompanyId(contextCompany.getCompanyId());
 			},
@@ -191,6 +192,7 @@ public class CartItemResourceImpl extends BaseCartItemResourceImpl {
 			searchContext -> {
 				searchContext.setAttribute(
 					"commerceOrderId", commerceOrder.getCommerceOrderId());
+				searchContext.setAttribute("CPInstanceId", skuId);
 				searchContext.setAttribute("parentCommerceOrderItemId", 0L);
 				searchContext.setCompanyId(contextCompany.getCompanyId());
 			},

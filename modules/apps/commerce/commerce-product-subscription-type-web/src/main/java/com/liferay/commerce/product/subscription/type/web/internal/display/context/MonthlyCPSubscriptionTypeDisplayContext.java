@@ -6,7 +6,7 @@
 package com.liferay.commerce.product.subscription.type.web.internal.display.context;
 
 import com.liferay.commerce.product.subscription.type.web.internal.constants.CPSubscriptionTypeConstants;
-import com.liferay.commerce.util.CommerceSubscriptionTypeUtil;
+import com.liferay.commerce.product.subscription.type.web.internal.display.context.util.CommerceSubscriptionTypeUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 

@@ -157,13 +157,19 @@ public class EditImageConfigurationEntryMVCActionCommand
 				}
 			}
 			else {
+				boolean addHighResolution = ParamUtil.getBoolean(
+					actionRequest, "addHighResolution");
+
+				if (addHighResolution) {
+					_checkDuplicates(
+						themeDisplay.getCompanyId(), name.concat("-2x"),
+						newUuid.concat("-2x"));
+				}
+
 				amImageConfigurationEntry =
 					_amImageConfigurationHelper.addAMImageConfigurationEntry(
 						themeDisplay.getCompanyId(), name, description, newUuid,
 						properties);
-
-				boolean addHighResolution = ParamUtil.getBoolean(
-					actionRequest, "addHighResolution");
 
 				if (addHighResolution) {
 					AMImageConfigurationEntry
@@ -248,6 +254,25 @@ public class EditImageConfigurationEntryMVCActionCommand
 		return _amImageConfigurationHelper.addAMImageConfigurationEntry(
 			companyId, name.concat("-2x"), "2x " + description,
 			uuid.concat("-2x"), properties);
+	}
+
+	private void _checkDuplicates(long companyId, String name, String uuid)
+		throws AMImageConfigurationException {
+
+		for (AMImageConfigurationEntry amImageConfigurationEntry :
+				_amImageConfigurationHelper.getAMImageConfigurationEntries(
+					companyId, curAMImageConfigurationEntry -> true)) {
+
+			if (name.equals(amImageConfigurationEntry.getName())) {
+				throw new AMImageConfigurationException.
+					DuplicateAMImageConfigurationNameException();
+			}
+
+			if (uuid.equals(amImageConfigurationEntry.getUUID())) {
+				throw new AMImageConfigurationException.
+					DuplicateAMImageConfigurationUuidException();
+			}
+		}
 	}
 
 	private String _getAutomaticUuid(

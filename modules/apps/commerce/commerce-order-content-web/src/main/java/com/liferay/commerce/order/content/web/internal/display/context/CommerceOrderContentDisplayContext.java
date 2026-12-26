@@ -52,7 +52,6 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.CommerceOrderTypeService;
-import com.liferay.commerce.term.service.CommerceTermEntryService;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.util.DLURLHelperUtil;
@@ -61,7 +60,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemBuilder;
-import com.liferay.item.selector.ItemSelector;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -90,7 +88,6 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
-import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
@@ -146,11 +143,10 @@ public class CommerceOrderContentDisplayContext {
 			CommercePaymentMethodGroupRelLocalService
 				commercePaymentMethodGroupRelLocalService,
 			CommercePaymentMethodRegistry commercePaymentMethodRegistry,
-			CommerceTermEntryService commerceTermEntryService,
 			ConfigurationProvider configurationProvider,
 			DLAppLocalService dlAppLocalService,
 			GroupLocalService groupLocalService,
-			HttpServletRequest httpServletRequest, ItemSelector itemSelector,
+			HttpServletRequest httpServletRequest,
 			ModelResourcePermission<CommerceOrder> modelResourcePermission,
 			PercentageFormatter percentageFormatter,
 			PortletResourcePermission portletResourcePermission)
@@ -172,19 +168,15 @@ public class CommerceOrderContentDisplayContext {
 		_commercePaymentMethodGroupRelLocalService =
 			commercePaymentMethodGroupRelLocalService;
 		_commercePaymentMethodRegistry = commercePaymentMethodRegistry;
-		_commerceTermEntryService = commerceTermEntryService;
 		_configurationProvider = configurationProvider;
 		_dlAppLocalService = dlAppLocalService;
 		_groupLocalService = groupLocalService;
 		_httpServletRequest = httpServletRequest;
-		_itemSelector = itemSelector;
 		_modelResourcePermission = modelResourcePermission;
 		_percentageFormatter = percentageFormatter;
 		_portletResourcePermission = portletResourcePermission;
 
 		_cpRequestHelper = new CPRequestHelper(httpServletRequest);
-
-		_portletDisplay = _cpRequestHelper.getPortletDisplay();
 
 		_themeDisplay = _cpRequestHelper.getThemeDisplay();
 
@@ -207,8 +199,6 @@ public class CommerceOrderContentDisplayContext {
 
 		_commerceOrderNoteId = ParamUtil.getLong(
 			httpServletRequest, "commerceOrderNoteId");
-
-		_group = _themeDisplay.getScopeGroup();
 	}
 
 	public CommerceChannel fetchCommerceChannel() {
@@ -562,68 +552,16 @@ public class CommerceOrderContentDisplayContext {
 			return _displayStyleGroupId;
 		}
 
-		String displayStyleGroupExternalReferenceCode = null;
+		Group group = _fetchDisplayStyleGroup(portletId);
 
-		if (Validator.isNull(portletId)) {
-			return _cpRequestHelper.getScopeGroupId();
+		if (group == null) {
+			_displayStyleGroupId = _themeDisplay.getScopeGroupId();
 		}
-		else if (portletId.equals(
-					CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT)) {
-
-			OpenCommerceOrderContentPortletInstanceConfiguration
-				openCommerceOrderContentPortletInstanceConfiguration =
-					_configurationProvider.getPortletInstanceConfiguration(
-						OpenCommerceOrderContentPortletInstanceConfiguration.
-							class,
-						_themeDisplay);
-
-			displayStyleGroupExternalReferenceCode =
-				openCommerceOrderContentPortletInstanceConfiguration.
-					displayStyleGroupExternalReferenceCode();
-
-			if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-				_group = _groupLocalService.fetchGroupByExternalReferenceCode(
-					displayStyleGroupExternalReferenceCode,
-					_themeDisplay.getCompanyId());
-			}
-
-			if (_group != null) {
-				_displayStyleGroupId = _group.getGroupId();
-			}
-			else {
-				_displayStyleGroupId = _themeDisplay.getScopeGroupId();
-			}
-
-			return _displayStyleGroupId;
-		}
-		else if (portletId.equals(CommercePortletKeys.COMMERCE_ORDER_CONTENT)) {
-			CommerceOrderContentPortletInstanceConfiguration
-				commerceOrderContentPortletInstanceConfiguration =
-					_configurationProvider.getPortletInstanceConfiguration(
-						CommerceOrderContentPortletInstanceConfiguration.class,
-						_themeDisplay);
-
-			displayStyleGroupExternalReferenceCode =
-				commerceOrderContentPortletInstanceConfiguration.
-					displayStyleGroupExternalReferenceCode();
-
-			if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-				_group = _groupLocalService.fetchGroupByExternalReferenceCode(
-					displayStyleGroupExternalReferenceCode,
-					_themeDisplay.getCompanyId());
-			}
-
-			if (_group != null) {
-				_displayStyleGroupId = _group.getGroupId();
-			}
-			else {
-				_displayStyleGroupId = _themeDisplay.getScopeGroupId();
-			}
-
-			return _displayStyleGroupId;
+		else {
+			_displayStyleGroupId = group.getGroupId();
 		}
 
-		return _cpRequestHelper.getScopeGroupId();
+		return _displayStyleGroupId;
 	}
 
 	public String getDisplayStyleGroupKey(String portletId)
@@ -633,56 +571,13 @@ public class CommerceOrderContentDisplayContext {
 			return _displayStyleGroupKey;
 		}
 
-		String displayStyleGroupExternalReferenceCode = null;
+		Group group = _fetchDisplayStyleGroup(portletId);
 
-		if (portletId.equals(CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT)) {
-			OpenCommerceOrderContentPortletInstanceConfiguration
-				openCommerceOrderContentPortletInstanceConfiguration =
-					_configurationProvider.getPortletInstanceConfiguration(
-						OpenCommerceOrderContentPortletInstanceConfiguration.
-							class,
-						_themeDisplay);
-
-			displayStyleGroupExternalReferenceCode =
-				openCommerceOrderContentPortletInstanceConfiguration.
-					displayStyleGroupExternalReferenceCode();
-
-			if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-				_group = _groupLocalService.fetchGroupByExternalReferenceCode(
-					displayStyleGroupExternalReferenceCode,
-					_themeDisplay.getCompanyId());
-			}
-
-			if (_group != null) {
-				_displayStyleGroupKey = _group.getGroupKey();
-			}
-			else {
-				_displayStyleGroupKey = StringPool.BLANK;
-			}
+		if (group == null) {
+			_displayStyleGroupKey = StringPool.BLANK;
 		}
-		else if (portletId.equals(CommercePortletKeys.COMMERCE_ORDER_CONTENT)) {
-			CommerceOrderContentPortletInstanceConfiguration
-				commerceOrderContentPortletInstanceConfiguration =
-					_configurationProvider.getPortletInstanceConfiguration(
-						CommerceOrderContentPortletInstanceConfiguration.class,
-						_themeDisplay);
-
-			displayStyleGroupExternalReferenceCode =
-				commerceOrderContentPortletInstanceConfiguration.
-					displayStyleGroupExternalReferenceCode();
-
-			if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-				_group = _groupLocalService.fetchGroupByExternalReferenceCode(
-					displayStyleGroupExternalReferenceCode,
-					_themeDisplay.getCompanyId());
-			}
-
-			if (_group != null) {
-				_displayStyleGroupKey = _group.getGroupKey();
-			}
-			else {
-				_displayStyleGroupKey = StringPool.BLANK;
-			}
+		else {
+			_displayStyleGroupKey = group.getGroupKey();
 		}
 
 		return _displayStyleGroupKey;
@@ -1377,6 +1272,44 @@ public class CommerceOrderContentDisplayContext {
 		return !commerceOrderItems.isEmpty();
 	}
 
+	private Group _fetchDisplayStyleGroup(String portletId)
+		throws ConfigurationException {
+
+		String displayStyleGroupExternalReferenceCode = null;
+
+		if (portletId.equals(CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT)) {
+			OpenCommerceOrderContentPortletInstanceConfiguration
+				openCommerceOrderContentPortletInstanceConfiguration =
+					_configurationProvider.getPortletInstanceConfiguration(
+						OpenCommerceOrderContentPortletInstanceConfiguration.
+							class,
+						_themeDisplay);
+
+			displayStyleGroupExternalReferenceCode =
+				openCommerceOrderContentPortletInstanceConfiguration.
+					displayStyleGroupExternalReferenceCode();
+		}
+		else {
+			CommerceOrderContentPortletInstanceConfiguration
+				commerceOrderContentPortletInstanceConfiguration =
+					_configurationProvider.getPortletInstanceConfiguration(
+						CommerceOrderContentPortletInstanceConfiguration.class,
+						_themeDisplay);
+
+			displayStyleGroupExternalReferenceCode =
+				commerceOrderContentPortletInstanceConfiguration.
+					displayStyleGroupExternalReferenceCode();
+		}
+
+		if (Validator.isNull(displayStyleGroupExternalReferenceCode)) {
+			return _themeDisplay.getScopeGroup();
+		}
+
+		return _groupLocalService.fetchGroupByExternalReferenceCode(
+			displayStyleGroupExternalReferenceCode,
+			_themeDisplay.getCompanyId());
+	}
+
 	private CommerceOrderFieldsConfiguration
 			_getCommerceOrderFieldsConfiguration()
 		throws PortalException {
@@ -1490,21 +1423,17 @@ public class CommerceOrderContentDisplayContext {
 	private final CommercePaymentMethodGroupRelLocalService
 		_commercePaymentMethodGroupRelLocalService;
 	private final CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
-	private final CommerceTermEntryService _commerceTermEntryService;
 	private final ConfigurationProvider _configurationProvider;
 	private final CPRequestHelper _cpRequestHelper;
 	private final Format _dateFormat;
 	private Long _displayStyleGroupId;
 	private String _displayStyleGroupKey;
 	private final DLAppLocalService _dlAppLocalService;
-	private Group _group;
 	private final GroupLocalService _groupLocalService;
 	private final HttpServletRequest _httpServletRequest;
-	private final ItemSelector _itemSelector;
 	private final ModelResourcePermission<CommerceOrder>
 		_modelResourcePermission;
 	private final PercentageFormatter _percentageFormatter;
-	private final PortletDisplay _portletDisplay;
 	private final PortletResourcePermission _portletResourcePermission;
 	private SearchContainer<CommerceOrder> _searchContainer;
 	private final ThemeDisplay _themeDisplay;

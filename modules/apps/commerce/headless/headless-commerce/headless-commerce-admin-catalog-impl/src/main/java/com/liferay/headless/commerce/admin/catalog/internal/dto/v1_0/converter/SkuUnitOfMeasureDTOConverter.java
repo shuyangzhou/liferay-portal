@@ -111,9 +111,12 @@ public class SkuUnitOfMeasureDTOConverter
 							return null;
 						}
 
+						rate = rate.stripTrailingZeros();
+
 						return rate.setScale(
-							cpInstanceUnitOfMeasure.getPrecision(),
-							RoundingMode.HALF_UP);
+							Math.max(
+								cpInstanceUnitOfMeasure.getPrecision(),
+								rate.scale()));
 					});
 				setSku(cpInstanceUnitOfMeasure::getSku);
 				setSkuId(cpInstanceUnitOfMeasure::getCPInstanceId);

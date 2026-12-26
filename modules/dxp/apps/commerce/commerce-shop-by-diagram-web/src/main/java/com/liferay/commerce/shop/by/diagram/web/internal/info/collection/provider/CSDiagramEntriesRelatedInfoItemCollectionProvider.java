@@ -12,6 +12,7 @@ import com.liferay.info.collection.provider.CollectionQuery;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
 import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -47,10 +48,22 @@ public class CSDiagramEntriesRelatedInfoItemCollectionProvider
 		CPDefinition cpDefinition = (CPDefinition)relatedItem;
 
 		try {
-			List<CSDiagramEntry> csDiagramEntries =
+			List<CSDiagramEntry> csDiagramEntries = TransformUtil.transform(
 				_csDiagramEntryLocalService.
 					getCPDefinitionRelatedCSDiagramEntries(
-						cpDefinition.getCPDefinitionId());
+						cpDefinition.getCPDefinitionId()),
+				csDiagramEntry -> {
+					CPDefinition csDiagramCPDefinition =
+						csDiagramEntry.getCPDefinition();
+
+					if (!csDiagramCPDefinition.isApproved() ||
+						!csDiagramCPDefinition.isPublished()) {
+
+						return null;
+					}
+
+					return csDiagramEntry;
+				});
 
 			if (!csDiagramEntries.isEmpty()) {
 				return InfoPage.of(

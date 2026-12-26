@@ -13,9 +13,9 @@ import com.liferay.dynamic.data.lists.service.DDLRecordLocalService;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetService;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetVersionService;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
+import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStorageLink;
-import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldValueRendererRegistry;
 import com.liferay.dynamic.data.mapping.service.DDMStorageLinkLocalService;
@@ -23,8 +23,6 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -35,6 +33,7 @@ import java.time.format.DateTimeFormatter;
 
 import java.util.Collection;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -94,6 +93,8 @@ public class DDLXLSExporter extends BaseDDLExporter {
 			CellStyle cellStyle = _createCellStyle(
 				workbook, false, "Courier New", (short)12);
 
+			Map<Long, DDMForm> ddmForms = new HashMap<>();
+
 			while (iterator.hasNext()) {
 				DDLRecord record = iterator.next();
 
@@ -103,16 +104,14 @@ public class DDLXLSExporter extends BaseDDLExporter {
 					_ddmStorageLinkLocalService.getClassStorageLink(
 						recordVersion.getDDMStorageId());
 
-				DDMStructureVersion ddmStructureVersion =
-					_ddmStructureVersionLocalService.getDDMStructureVersion(
-						ddmStorageLink.getStructureVersionId());
-
 				Map<String, DDMFormFieldRenderedValue> values =
 					getRenderedValues(
 						ddmFormFields.values(),
 						_ddmStorageEngineManager.getDDMFormValues(
 							recordVersion.getDDMStorageId(),
-							ddmStructureVersion.getDDMForm()),
+							getDDMForm(
+								ddmForms, _ddmStructureVersionLocalService,
+								ddmStorageLink.getStructureVersionId())),
 						_htmlParser, locale, recordSet.getScope());
 
 				_createDataRow(
@@ -126,13 +125,6 @@ public class DDLXLSExporter extends BaseDDLExporter {
 			workbook.write(byteArrayOutputStream);
 
 			return byteArrayOutputStream.toByteArray();
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			return new byte[0];
 		}
 	}
 
@@ -254,8 +246,6 @@ public class DDLXLSExporter extends BaseDDLExporter {
 		cell.setCellStyle(cellStyle);
 		cell.setCellValue(_language.get(locale, "author"));
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(DDLXLSExporter.class);
 
 	@Reference
 	private DDLRecordLocalService _ddlRecordLocalService;

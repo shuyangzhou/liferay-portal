@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.commerce.order.importer.item;
+package com.liferay.commerce.order.content.web.internal.item;
 
+import com.liferay.commerce.order.importer.item.CommerceOrderImporterItem;
 import com.liferay.commerce.price.CommerceOrderItemPrice;
 import com.liferay.portal.kernel.util.ArrayUtil;
 

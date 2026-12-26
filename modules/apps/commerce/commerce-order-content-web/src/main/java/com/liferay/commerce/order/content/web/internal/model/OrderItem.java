@@ -15,18 +15,15 @@ import java.util.List;
 public class OrderItem {
 
 	public OrderItem(
-		long cpInstanceId, String discount, String[] errorMessages,
-		String formattedQuantity, String formattedSubscriptionPeriod,
+		long cpInstanceId, String discount, String formattedQuantity,
 		String name, String options, long orderId, long orderItemId,
 		List<OrderItem> orderItems, long parentOrderItemId, String price,
-		String promoPrice, BigDecimal shippedQuantity, String sku,
-		String thumbnail, String total, String unitOfMeasureKey) {
+		String promoPrice, BigDecimal shippedQuantity, String sku, String total,
+		String unitOfMeasureKey) {
 
 		_cpInstanceId = cpInstanceId;
 		_discount = discount;
-		_errorMessages = errorMessages;
 		_formattedQuantity = formattedQuantity;
-		_formattedSubscriptionPeriod = formattedSubscriptionPeriod;
 		_name = name;
 		_options = options;
 		_orderId = orderId;
@@ -37,7 +34,6 @@ public class OrderItem {
 		_promoPrice = promoPrice;
 		_shippedQuantity = shippedQuantity;
 		_sku = sku;
-		_thumbnail = thumbnail;
 		_total = total;
 		_unitOfMeasureKey = unitOfMeasureKey;
 	}
@@ -50,16 +46,8 @@ public class OrderItem {
 		return _discount;
 	}
 
-	public String[] getErrorMessages() {
-		return _errorMessages;
-	}
-
 	public String getFormattedQuantity() {
 		return _formattedQuantity;
-	}
-
-	public String getFormattedSubscriptionPeriod() {
-		return _formattedSubscriptionPeriod;
 	}
 
 	public String getName() {
@@ -102,10 +90,6 @@ public class OrderItem {
 		return _sku;
 	}
 
-	public String getThumbnail() {
-		return _thumbnail;
-	}
-
 	public String getTotal() {
 		return _total;
 	}
@@ -116,9 +100,7 @@ public class OrderItem {
 
 	private final long _cpInstanceId;
 	private final String _discount;
-	private final String[] _errorMessages;
 	private final String _formattedQuantity;
-	private final String _formattedSubscriptionPeriod;
 	private final String _name;
 	private final String _options;
 	private final long _orderId;
@@ -129,7 +111,6 @@ public class OrderItem {
 	private final String _promoPrice;
 	private final BigDecimal _shippedQuantity;
 	private final String _sku;
-	private final String _thumbnail;
 	private final String _total;
 	private final String _unitOfMeasureKey;
 

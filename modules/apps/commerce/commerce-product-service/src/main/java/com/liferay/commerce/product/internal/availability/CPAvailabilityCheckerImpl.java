@@ -10,8 +10,12 @@ import com.liferay.commerce.inventory.CPDefinitionInventoryEngineRegistry;
 import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
 import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.product.availability.CPAvailabilityChecker;
+import com.liferay.commerce.product.discovery.CPConfigurationListDiscovery;
+import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CPDefinitionInventoryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
@@ -50,6 +54,18 @@ public class CPAvailabilityCheckerImpl implements CPAvailabilityChecker {
 			CPInstance cpInstance, String unitOfMeasure, BigDecimal quantity)
 		throws PortalException {
 
+		return isAvailable(
+			accountEntryId, commerceChannelGroupId, 0, cpInstance,
+			unitOfMeasure, quantity);
+	}
+
+	@Override
+	public boolean isAvailable(
+			long accountEntryId, long commerceChannelGroupId,
+			long commerceOrderTypeId, CPInstance cpInstance,
+			String unitOfMeasure, BigDecimal quantity)
+		throws PortalException {
+
 		if (cpInstance == null) {
 			return false;
 		}
@@ -65,7 +81,12 @@ public class CPAvailabilityCheckerImpl implements CPAvailabilityChecker {
 			_cpDefinitionInventoryEngineRegistry.getCPDefinitionInventoryEngine(
 				cpDefinitionInventory);
 
-		if (cpDefinitionInventoryEngine.isBackOrderAllowed(0, cpInstance)) {
+		if (cpDefinitionInventoryEngine.isBackOrderAllowed(
+				_getCPConfigurationListId(
+					accountEntryId, commerceChannelGroupId, commerceOrderTypeId,
+					cpInstance),
+				cpInstance)) {
+
 			return true;
 		}
 
@@ -103,8 +124,36 @@ public class CPAvailabilityCheckerImpl implements CPAvailabilityChecker {
 		return true;
 	}
 
+	private long _getCPConfigurationListId(
+			long accountEntryId, long commerceChannelGroupId,
+			long commerceOrderTypeId, CPInstance cpInstance)
+		throws PortalException {
+
+		if (commerceChannelGroupId <= 0) {
+			return 0;
+		}
+
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.getCommerceChannelByGroupId(
+				commerceChannelGroupId);
+
+		CPConfigurationList cpConfigurationList =
+			_cpConfigurationListDiscovery.getCPConfigurationList(
+				cpInstance.getCompanyId(), cpInstance.getGroupId(),
+				accountEntryId, commerceChannel.getCommerceChannelId(),
+				commerceOrderTypeId);
+
+		return cpConfigurationList.getCPConfigurationListId();
+	}
+
+	@Reference
+	private CommerceChannelLocalService _commerceChannelLocalService;
+
 	@Reference
 	private CommerceInventoryEngine _commerceInventoryEngine;
+
+	@Reference
+	private CPConfigurationListDiscovery _cpConfigurationListDiscovery;
 
 	@Reference
 	private CPDefinitionInventoryEngineRegistry

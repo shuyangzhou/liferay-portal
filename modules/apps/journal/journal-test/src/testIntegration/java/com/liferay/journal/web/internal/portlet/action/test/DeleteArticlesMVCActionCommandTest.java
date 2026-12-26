@@ -10,6 +10,7 @@ import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.test.util.JournalTestUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -68,6 +69,33 @@ public class DeleteArticlesMVCActionCommandTest {
 			articleVersion1.getContent(), true, false,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
+		_deleteArticles(articleVersion1);
+
+		JournalArticle persistedJournalArticle =
+			_journalArticleLocalService.fetchArticle(
+				_group.getGroupId(), articleVersion1.getArticleId(),
+				articleVersion1.getVersion());
+
+		Assert.assertNull(persistedJournalArticle);
+
+		persistedJournalArticle = _journalArticleLocalService.getArticle(
+			_group.getGroupId(), articleVersion1.getArticleId());
+
+		Assert.assertFalse(persistedJournalArticle.isInTrash());
+
+		_deleteArticles(articleVersion2);
+
+		persistedJournalArticle =
+			_journalArticleLocalService.fetchLatestArticle(
+				articleVersion2.getResourcePrimKey(),
+				WorkflowConstants.STATUS_IN_TRASH);
+
+		Assert.assertNotNull(persistedJournalArticle);
+
+		_testDoProcessActionWithAllVersions();
+	}
+
+	private void _deleteArticles(JournalArticle... articles) throws Exception {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest() {
 
@@ -89,51 +117,47 @@ public class DeleteArticlesMVCActionCommandTest {
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		mockLiferayPortletActionRequest.setParameter(
-			"articleUrl", articleVersion1.getUrlTitle());
-		mockLiferayPortletActionRequest.setParameter(
-			"groupId", String.valueOf(articleVersion1.getGroupId()));
+			"groupId", String.valueOf(_group.getGroupId()));
 		mockLiferayPortletActionRequest.setParameter(
 			"rowIds",
-			new String[] {
-				articleVersion1.getArticleId() + "_version_" +
-					articleVersion1.getVersion()
-			});
+			TransformUtil.transform(
+				articles,
+				article ->
+					article.getArticleId() + "_version_" + article.getVersion(),
+				String.class));
 
 		_mvcActionCommand.processAction(
 			mockLiferayPortletActionRequest,
 			new MockLiferayPortletActionResponse());
+	}
 
-		JournalArticle persistedJournalArticle =
-			_journalArticleLocalService.fetchArticle(
-				_group.getGroupId(), articleVersion1.getArticleId(),
-				articleVersion1.getVersion());
+	private void _testDoProcessActionWithAllVersions() throws Exception {
+		JournalArticle articleVersion1 = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
 
-		Assert.assertNull(persistedJournalArticle);
+		articleVersion1.setVersion(9.9);
 
-		persistedJournalArticle = _journalArticleLocalService.getArticle(
-			_group.getGroupId(), articleVersion1.getArticleId());
+		articleVersion1 = _journalArticleLocalService.updateJournalArticle(
+			articleVersion1);
 
-		Assert.assertFalse(persistedJournalArticle.isInTrash());
+		JournalArticle articleVersion2 = JournalTestUtil.updateArticle(
+			articleVersion1, RandomTestUtil.randomString(),
+			articleVersion1.getContent(), true, false,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		mockLiferayPortletActionRequest.setParameter(
-			"articleUrl", articleVersion2.getUrlTitle());
-		mockLiferayPortletActionRequest.setParameter(
-			"rowIds",
-			new String[] {
-				articleVersion2.getArticleId() + "_version_" +
-					articleVersion2.getVersion()
-			});
+		Assert.assertEquals(10, articleVersion2.getVersion(), 0);
 
-		_mvcActionCommand.processAction(
-			mockLiferayPortletActionRequest,
-			new MockLiferayPortletActionResponse());
+		_deleteArticles(articleVersion1, articleVersion2);
 
-		persistedJournalArticle =
-			_journalArticleLocalService.fetchLatestArticle(
-				articleVersion2.getResourcePrimKey(),
-				WorkflowConstants.STATUS_IN_TRASH);
+		Assert.assertNull(
+			_journalArticleLocalService.fetchJournalArticle(
+				articleVersion1.getId()));
 
-		Assert.assertNotNull(persistedJournalArticle);
+		articleVersion2 = _journalArticleLocalService.getJournalArticle(
+			articleVersion2.getId());
+
+		Assert.assertTrue(articleVersion2.isInTrash());
 	}
 
 	@Inject

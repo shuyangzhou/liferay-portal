@@ -5,16 +5,17 @@
 
 package com.liferay.commerce.product.internal.site.provider;
 
-import com.liferay.friendly.url.model.FriendlyURLEntryLocalization;
-import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
+import com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Validator;
 
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
+import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 
@@ -24,11 +25,11 @@ import java.util.Map;
 public class SitemapURLProviderUtil {
 
 	protected static Map<Locale, String> getAlternateFriendlyURLs(
-		Map<Locale, String> alternateSiteURLs, List<String> languageIds) {
+		Map<Locale, String> alternateSiteURLs, Collection<String> languageIds) {
 
 		Map<Locale, String> alternateFriendlyURLs = new HashMap<>();
 
-		if (ListUtil.isEmpty(languageIds)) {
+		if (languageIds == null) {
 			return alternateFriendlyURLs;
 		}
 
@@ -47,31 +48,28 @@ public class SitemapURLProviderUtil {
 		return alternateFriendlyURLs;
 	}
 
-	protected static Map<Locale, String> getAlternateFriendlyURLs(
-		Map<Locale, String> alternateSiteURLs, long friendlyURLEntryId,
-		FriendlyURLEntryLocalService friendlyURLEntryLocalService) {
+	protected static String getUrlTitle(
+		FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles) {
 
-		Map<Locale, String> alternateFriendlyURLs = new HashMap<>();
+		String urlTitle = friendlyURLEntryUrlTitles.getUrlTitle(
+			StringPool.BLANK);
 
-		for (FriendlyURLEntryLocalization friendlyURLEntryLocalization :
-				friendlyURLEntryLocalService.getFriendlyURLEntryLocalizations(
-					friendlyURLEntryId)) {
-
-			String alternateSiteURL = alternateSiteURLs.get(
-				LocaleUtil.fromLanguageId(
-					friendlyURLEntryLocalization.getLanguageId()));
-
-			if (alternateSiteURL == null) {
-				continue;
-			}
-
-			alternateFriendlyURLs.put(
-				LocaleUtil.fromLanguageId(
-					friendlyURLEntryLocalization.getLanguageId()),
-				alternateSiteURL);
+		if (!Validator.isBlank(urlTitle)) {
+			return urlTitle;
 		}
 
-		return alternateFriendlyURLs;
+		Map<String, String> languageIdToUrlTitleMap =
+			friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap();
+
+		Collection<String> urlTitles = languageIdToUrlTitleMap.values();
+
+		Iterator<String> iterator = urlTitles.iterator();
+
+		if (iterator.hasNext()) {
+			return iterator.next();
+		}
+
+		return StringPool.BLANK;
 	}
 
 	protected static boolean hasPortletId(Layout layout, String portletId) {

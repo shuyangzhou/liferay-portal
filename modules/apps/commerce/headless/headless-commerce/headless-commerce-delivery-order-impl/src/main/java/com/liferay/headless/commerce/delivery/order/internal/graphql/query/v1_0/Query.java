@@ -441,7 +441,7 @@ public class Query {
 	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {placedOrderByExternalReferenceCodePlacedOrderShippingAddress(externalReferenceCode: ___){city, country, countryISOCode, description, externalReferenceCode, id, latitude, longitude, name, phoneNumber, region, regionISOCode, street1, street2, street3, subtype, type, typeId, vatNumber, zip}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField(
-		description = "Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN. Returns 404 when the ERC does not resolve or the shipping address has been removed."
+		description = "Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN; when the shipping address is unset an empty PlacedOrderAddress is returned. Returns 404 when the ERC does not resolve."
 	)
 	public PlacedOrderAddress
 			placedOrderByExternalReferenceCodePlacedOrderShippingAddress(
@@ -484,7 +484,7 @@ public class Query {
 	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {placedOrderPlacedOrderShippingAddress(placedOrderId: ___){city, country, countryISOCode, description, externalReferenceCode, id, latitude, longitude, name, phoneNumber, region, regionISOCode, street1, street2, street3, subtype, type, typeId, vatNumber, zip}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField(
-		description = "Returns the shipping address snapshot for the placed order addressed by ID. The order must not be OPEN. Returns 404 when the shipping address has been removed."
+		description = "Returns the shipping address snapshot for the placed order addressed by ID. The order must not be OPEN. When the shipping address is unset an empty PlacedOrderAddress is returned."
 	)
 	public PlacedOrderAddress placedOrderPlacedOrderShippingAddress(
 			@GraphQLName("placedOrderId") Long placedOrderId)
@@ -1213,7 +1213,7 @@ public class Query {
 		}
 
 		@GraphQLField(
-			description = "Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN. Returns 404 when the ERC does not resolve or the shipping address has been removed."
+			description = "Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN; when the shipping address is unset an empty PlacedOrderAddress is returned. Returns 404 when the ERC does not resolve."
 		)
 		public PlacedOrderAddress
 				byExternalReferenceCodePlacedOrderShippingAddress()
@@ -1947,4 +1947,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-647980906
+// LIFERAY-REST-BUILDER-HASH:-1230537060

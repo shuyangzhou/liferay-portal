@@ -140,14 +140,13 @@ public class PinResourceImpl extends BasePinResourceImpl {
 
 	@Override
 	public Pin patchPin(Long pinId, Pin pin) throws Exception {
-		CSDiagramPin csDiagramPin = _csDiagramPinService.getCSDiagramPin(pinId);
-
-		PinUtil.updateCSDiagramPin(csDiagramPin, _csDiagramPinService, pin);
+		CSDiagramPin csDiagramPin = PinUtil.updateCSDiagramPin(
+			_csDiagramPinService.getCSDiagramPin(pinId), _csDiagramPinService,
+			pin);
 
 		CPDefinition cpDefinition = csDiagramPin.getCPDefinition();
 
-		_addOrUpdateMappedProduct(
-			csDiagramPin.getCPDefinitionId(), cpDefinition.getGroupId(), pin);
+		_addOrUpdateMappedProduct(csDiagramPin, cpDefinition.getGroupId(), pin);
 
 		return _toPin(pinId);
 	}
@@ -187,12 +186,27 @@ public class PinResourceImpl extends BasePinResourceImpl {
 	}
 
 	private void _addOrUpdateMappedProduct(
-			long cpDefinitionId, long groupId, Pin pin)
+			CSDiagramPin csDiagramPin, long groupId, Pin pin)
 		throws Exception {
 
 		MappedProduct mappedProduct = pin.getMappedProduct();
 
 		if (mappedProduct != null) {
+			CSDiagramEntry csDiagramEntry =
+				_csDiagramEntryService.fetchCSDiagramEntry(
+					csDiagramPin.getCPDefinitionId(),
+					csDiagramPin.getSequence());
+
+			if (csDiagramEntry != null) {
+				MappedProductUtil.updateCSDiagramEntry(
+					contextCompany.getCompanyId(), _cpDefinitionService,
+					_cpInstanceService, csDiagramEntry, _csDiagramEntryService,
+					groupId, contextAcceptLanguage.getPreferredLocale(),
+					mappedProduct, _serviceContextHelper);
+
+				return;
+			}
+
 			long skuId = GetterUtil.getLong(mappedProduct.getSkuId());
 
 			CPInstance cpInstance =
@@ -216,28 +230,13 @@ public class PinResourceImpl extends BasePinResourceImpl {
 					contextCompany.getCompanyId(),
 					contextAcceptLanguage.getPreferredLocale(), mappedProduct));
 
-			CSDiagramEntry csDiagramEntry =
-				_csDiagramEntryService.fetchCSDiagramEntry(
-					cpDefinitionId, GetterUtil.getString(pin.getSequence()));
-
-			if (csDiagramEntry == null) {
-				_csDiagramEntryService.addCSDiagramEntry(
-					cpDefinitionId, skuId, cProductId,
-					MappedProductUtil.isDiagram(csDiagramEntry, mappedProduct),
-					GetterUtil.getInteger(mappedProduct.getQuantity()),
-					GetterUtil.getString(mappedProduct.getSequence()),
-					GetterUtil.getString(mappedProduct.getSku()),
-					serviceContext);
-			}
-			else {
-				_csDiagramEntryService.updateCSDiagramEntry(
-					csDiagramEntry.getCSDiagramEntryId(), skuId, cProductId,
-					MappedProductUtil.isDiagram(csDiagramEntry, mappedProduct),
-					GetterUtil.getInteger(mappedProduct.getQuantity()),
-					GetterUtil.getString(mappedProduct.getSequence()),
-					GetterUtil.getString(mappedProduct.getSku()),
-					serviceContext);
-			}
+			_csDiagramEntryService.addCSDiagramEntry(
+				csDiagramPin.getCPDefinitionId(), skuId, cProductId,
+				MappedProductUtil.isDiagram(null, mappedProduct),
+				GetterUtil.getInteger(mappedProduct.getQuantity()),
+				GetterUtil.get(
+					mappedProduct.getSequence(), csDiagramPin.getSequence()),
+				GetterUtil.getString(mappedProduct.getSku()), serviceContext);
 		}
 	}
 
@@ -247,7 +246,7 @@ public class PinResourceImpl extends BasePinResourceImpl {
 		CSDiagramPin csDiagramPin = PinUtil.addCSDiagramPin(
 			cpDefinitionId, _csDiagramPinService, pin);
 
-		_addOrUpdateMappedProduct(cpDefinitionId, groupId, pin);
+		_addOrUpdateMappedProduct(csDiagramPin, groupId, pin);
 
 		return _toPin(csDiagramPin.getCSDiagramPinId());
 	}

@@ -13,8 +13,11 @@ import com.liferay.layout.content.page.editor.web.internal.manager.FragmentEntry
 import com.liferay.layout.content.page.editor.web.internal.segments.SegmentsExperienceUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.layout.structure.LayoutStructureUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
+import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRelElementVariation;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
+import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelElementVariationLocalService;
 import com.liferay.layout.util.structure.LayoutStructure;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -29,7 +32,10 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 import com.liferay.segments.model.SegmentsExperience;
+import com.liferay.segments.model.SegmentsExperienceAudienceEntryRel;
+import com.liferay.segments.service.SegmentsExperienceAudienceEntryRelLocalService;
 import com.liferay.segments.service.SegmentsExperienceService;
 
 import jakarta.portlet.ActionRequest;
@@ -93,6 +99,23 @@ public class DuplicateSegmentsExperienceMVCActionCommand
 			duplicatedSegmentsExperience, className -> serviceContext,
 			themeDisplay.getUserId());
 
+		_copyLayoutPageTemplateStructureRelElementVariations(
+			serviceContext, segmentsExperience, duplicatedSegmentsExperience,
+			themeDisplay.getUserId());
+
+		_segmentsExperienceAudienceEntryRelLocalService.
+			updateSegmentsExperienceAudienceEntryRels(
+				themeDisplay.getUserId(),
+				duplicatedSegmentsExperience.getGroupId(),
+				TransformUtil.transformToArray(
+					_segmentsExperienceAudienceEntryRelLocalService.
+						getSegmentsExperienceAudienceEntryRels(
+							segmentsExperience.getGroupId(),
+							segmentsExperience.getExternalReferenceCode()),
+					SegmentsExperienceAudienceEntryRel::getAudienceEntryERC,
+					String.class),
+				duplicatedSegmentsExperience.getExternalReferenceCode());
+
 		return JSONUtil.put(
 			"fragmentEntryLinks",
 			_getFragmentEntryLinksJSONObject(
@@ -109,6 +132,45 @@ public class DuplicateSegmentsExperienceMVCActionCommand
 			SegmentsExperienceUtil.getSegmentsExperienceJSONObject(
 				duplicatedSegmentsExperience)
 		);
+	}
+
+	private void _copyLayoutPageTemplateStructureRelElementVariations(
+			ServiceContext serviceContext,
+			SegmentsExperience sourceSegmentsExperience,
+			SegmentsExperience targetSegmentsExperience, long userId)
+		throws Exception {
+
+		for (LayoutPageTemplateStructureRelElementVariation
+				layoutPageTemplateStructureRelElementVariation :
+					_layoutPageTemplateStructureRelElementVariationLocalService.
+						getLayoutPageTemplateStructureRelElementVariations(
+							sourceSegmentsExperience.getPlid(),
+							sourceSegmentsExperience.
+								getExternalReferenceCode())) {
+
+			List<String> audienceEntryERCs =
+				layoutPageTemplateStructureRelElementVariation.
+					getAudienceEntryERCs();
+
+			if (audienceEntryERCs.isEmpty()) {
+				continue;
+			}
+
+			_layoutPageTemplateStructureRelElementVariationLocalService.
+				addOrUpdateLayoutPageTemplateStructureRelElementVariation(
+					PortalUUIDUtil.generate(), userId,
+					targetSegmentsExperience.getGroupId(),
+					layoutPageTemplateStructureRelElementVariation.isActive(),
+					layoutPageTemplateStructureRelElementVariation.getHide(),
+					layoutPageTemplateStructureRelElementVariation.getHtmlMap(),
+					layoutPageTemplateStructureRelElementVariation.getJsMap(),
+					layoutPageTemplateStructureRelElementVariation.getName(),
+					targetSegmentsExperience.getPlid(),
+					targetSegmentsExperience.getExternalReferenceCode(),
+					layoutPageTemplateStructureRelElementVariation.
+						getTargetElement(),
+					audienceEntryERCs.toArray(new String[0]), serviceContext);
+		}
 	}
 
 	private JSONObject _getFragmentEntryLinksJSONObject(
@@ -173,10 +235,18 @@ public class DuplicateSegmentsExperienceMVCActionCommand
 		_layoutPageTemplateStructureLocalService;
 
 	@Reference
+	private LayoutPageTemplateStructureRelElementVariationLocalService
+		_layoutPageTemplateStructureRelElementVariationLocalService;
+
+	@Reference
 	private Portal _portal;
 
 	@Reference
 	private PortletRegistry _portletRegistry;
+
+	@Reference
+	private SegmentsExperienceAudienceEntryRelLocalService
+		_segmentsExperienceAudienceEntryRelLocalService;
 
 	@Reference
 	private SegmentsExperienceService _segmentsExperienceService;

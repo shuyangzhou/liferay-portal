@@ -9,11 +9,8 @@ import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.frontend.helper.ProductHelper;
-import com.liferay.commerce.frontend.model.PriceModel;
-import com.liferay.commerce.product.catalog.CPSku;
 import com.liferay.commerce.product.content.web.internal.constants.CPContentFDSNames;
 import com.liferay.commerce.product.content.web.internal.model.ReplacementSku;
-import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.permission.CommerceProductViewPermission;
@@ -38,7 +35,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.math.BigDecimal;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -90,21 +86,25 @@ public class ReplacementCPInstanceFDSDataProvider
 
 		Locale locale = _portal.getLocale(httpServletRequest);
 
-		return TransformUtil.transform(
-			_getReplacementCPSkus(
+		BaseModelSearchResult<CPInstance> cpInstanceBaseModelSearchResult =
+			_cpInstanceLocalService.searchCPInstances(
 				_portal.getCompanyId(httpServletRequest), cpInstanceUuid,
-				cProductId, fdsKeywords, fdsPagination, sort),
-			replacementCPSku -> {
-				CPInstance cpInstance = _cpInstanceLocalService.getCPInstance(
-					replacementCPSku.getCPInstanceId());
+				cProductId, fdsKeywords.getKeywords(),
+				WorkflowConstants.STATUS_APPROVED,
+				fdsPagination.getStartPosition(),
+				fdsPagination.getEndPosition(), sort);
 
+		return TransformUtil.transform(
+			cpInstanceBaseModelSearchResult.getBaseModels(),
+			cpInstance -> {
 				CPDefinition cpDefinition = cpInstance.getCPDefinition();
 
 				return new ReplacementSku(
 					cpDefinition.getName(LocaleUtil.toLanguageId(locale)),
-					_getPriceModel(
-						commerceContext, cpDefinition.getCPDefinitionId(),
-						cpInstance.getCPInstanceId(), StringPool.BLANK, locale),
+					_productHelper.getPriceModel(
+						cpInstance.getCPInstanceId(), StringPool.BLANK,
+						BigDecimal.ONE, StringPool.BLANK, commerceContext,
+						locale),
 					cpInstance.getCPInstanceId(), cpInstance.getSku());
 			});
 	}
@@ -150,44 +150,6 @@ public class ReplacementCPInstanceFDSDataProvider
 			commerceChannelGroupId, cpDefinition.getCPDefinitionId());
 	}
 
-	private PriceModel _getPriceModel(
-			CommerceContext commerceContext, long cpDefinitionId,
-			long cpInstanceId, String unitOfMeasureKey, Locale locale)
-		throws PortalException {
-
-		if (cpInstanceId > 0) {
-			return _productHelper.getPriceModel(
-				cpInstanceId, StringPool.BLANK, BigDecimal.ONE,
-				unitOfMeasureKey, commerceContext, locale);
-		}
-
-		return _productHelper.getMinPriceModel(
-			cpDefinitionId, commerceContext, locale);
-	}
-
-	private List<CPSku> _getReplacementCPSkus(
-			long companyId, String cpInstanceUuid, long cProductId,
-			FDSKeywords fdsKeywords, FDSPagination fdsPagination, Sort sort)
-		throws PortalException {
-
-		List<CPSku> cpSkus = new ArrayList<>();
-
-		BaseModelSearchResult<CPInstance> cpInstanceBaseModelSearchResult =
-			_cpInstanceLocalService.searchCPInstances(
-				companyId, cpInstanceUuid, cProductId,
-				fdsKeywords.getKeywords(), WorkflowConstants.STATUS_APPROVED,
-				fdsPagination.getStartPosition(),
-				fdsPagination.getEndPosition(), sort);
-
-		for (CPInstance replacementCPInstance :
-				cpInstanceBaseModelSearchResult.getBaseModels()) {
-
-			cpSkus.add(_cpInstanceHelper.toCPSku(replacementCPInstance));
-		}
-
-		return cpSkus;
-	}
-
 	@Reference
 	private AccountEntryService _accountEntryService;
 
@@ -199,9 +161,6 @@ public class ReplacementCPInstanceFDSDataProvider
 
 	@Reference
 	private CPDefinitionLocalService _cpDefinitionLocalService;
-
-	@Reference
-	private CPInstanceHelper _cpInstanceHelper;
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;

@@ -4042,7 +4042,7 @@ public class StringUtil {
 			return s;
 		}
 
-		StringBundler sb = new StringBundler(s.length());
+		StringBundler sb = new StringBundler();
 
 		int pos = 0;
 

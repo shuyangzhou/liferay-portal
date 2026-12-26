@@ -43,6 +43,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
@@ -67,6 +68,7 @@ import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
 import com.liferay.segments.model.SegmentsExperienceTable;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -448,6 +450,8 @@ public class CollectionUsageResolver {
 			QueriesUtil.term(Field.STATUS, WorkflowConstants.STATUS_APPROVED));
 
 		if (configJSONObject != null) {
+			Set<String> assetCategoryIds = new HashSet<>();
+
 			for (String fieldName : configJSONObject.keySet()) {
 				JSONArray fieldValuesJSONArray = configJSONObject.getJSONArray(
 					fieldName);
@@ -465,12 +469,29 @@ public class CollectionUsageResolver {
 					continue;
 				}
 
+				if (fieldName.equals(Field.ASSET_TAG_NAMES)) {
+					booleanQuery.addFilterQueryClauses(
+						CMSSearchUtil.getTermsQuery(
+							Field.ASSET_TAG_NAMES + ".raw",
+							JSONUtil.toStringArray(fieldValuesJSONArray)));
+
+					continue;
+				}
+
+				if (Validator.isNumber(fieldName)) {
+					Collections.addAll(
+						assetCategoryIds,
+						JSONUtil.toStringArray(fieldValuesJSONArray));
+
+					continue;
+				}
+
 				ObjectField objectField =
 					_objectFieldLocalService.fetchObjectField(
 						objectDefinition.getObjectDefinitionId(), fieldName);
 
 				if (objectField == null) {
-					return;
+					continue;
 				}
 
 				if (objectField.isIndexedAsKeyword()) {
@@ -497,6 +518,13 @@ public class CollectionUsageResolver {
 				else {
 					return;
 				}
+			}
+
+			if (!assetCategoryIds.isEmpty()) {
+				booleanQuery.addFilterQueryClauses(
+					CMSSearchUtil.getTermsQuery(
+						Field.ASSET_CATEGORY_IDS,
+						ArrayUtil.toStringArray(assetCategoryIds)));
 			}
 		}
 

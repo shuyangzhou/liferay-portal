@@ -8,12 +8,16 @@ package com.liferay.commerce.order.content.web.internal.importer.type.util;
 import com.liferay.commerce.configuration.CommerceOrderImporterTypeConfiguration;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
+import com.liferay.commerce.currency.model.CommerceCurrency;
+import com.liferay.commerce.currency.model.CommerceMoney;
+import com.liferay.commerce.currency.model.CommerceMoneyFactoryUtil;
 import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
+import com.liferay.commerce.order.content.web.internal.item.CommerceOrderImporterItemImpl;
 import com.liferay.commerce.order.importer.item.CommerceOrderImporterItem;
-import com.liferay.commerce.order.importer.item.CommerceOrderImporterItemImpl;
+import com.liferay.commerce.price.CommerceOrderItemPrice;
 import com.liferay.commerce.price.CommerceOrderPriceCalculation;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderService;
@@ -31,11 +35,13 @@ import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.io.IOException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.nio.charset.Charset;
 
@@ -130,9 +136,10 @@ public class CommerceOrderImporterTypeUtil {
 							commerceContext, serviceContext);
 
 					commerceOrderImporterItemImpl.setCommerceOrderItemPrice(
-						commerceOrderPriceCalculation.getCommerceOrderItemPrice(
+						_getCommerceOrderItemPrice(
 							tempCommerceOrder.getCommerceCurrency(),
-							commerceOrderItem));
+							commerceOrderItem, commerceOrderPriceCalculation,
+							commerceOrderImporterItemImpl.getQuantity()));
 				}
 				catch (Exception exception) {
 					if (exception instanceof CommerceOrderValidatorException) {
@@ -235,6 +242,38 @@ public class CommerceOrderImporterTypeUtil {
 		return csvFormat;
 	}
 
+	private static CommerceOrderItemPrice _getCommerceOrderItemPrice(
+			CommerceCurrency commerceCurrency,
+			CommerceOrderItem commerceOrderItem,
+			CommerceOrderPriceCalculation commerceOrderPriceCalculation,
+			BigDecimal quantity)
+		throws Exception {
+
+		CommerceOrderItemPrice commerceOrderItemPrice =
+			commerceOrderPriceCalculation.getCommerceOrderItemPrice(
+				commerceCurrency, commerceOrderItem);
+
+		CommerceMoney finalPriceCommerceMoney =
+			commerceOrderItemPrice.getFinalPrice();
+
+		BigDecimal finalPrice = finalPriceCommerceMoney.getPrice();
+
+		if (BigDecimalUtil.isZero(finalPrice)) {
+			return commerceOrderItemPrice;
+		}
+
+		finalPrice = finalPrice.multiply(quantity);
+
+		commerceOrderItemPrice.setFinalPrice(
+			CommerceMoneyFactoryUtil.create(
+				commerceCurrency,
+				finalPrice.divide(
+					commerceOrderItem.getQuantity(), _SCALE,
+					RoundingMode.valueOf(commerceCurrency.getRoundingMode()))));
+
+		return commerceOrderItemPrice;
+	}
+
 	private static ServiceContext _getServiceContext(
 			UserLocalService userLocalService)
 		throws Exception {
@@ -250,6 +289,8 @@ public class CommerceOrderImporterTypeUtil {
 
 		return serviceContext;
 	}
+
+	private static final int _SCALE = 10;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceOrderImporterTypeUtil.class);

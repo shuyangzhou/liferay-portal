@@ -163,7 +163,7 @@ test(
 			).toBeVisible();
 		});
 
-		await test.step('Edit UOM base unit quantity to invalid value and check the error message', async () => {
+		await test.step('Edit UOM base unit quantity to invalid values and check the error messages', async () => {
 			await (
 				await commerceAdminProductDetailsSkusPage.skuUOMTableRowAction(
 					uom2Name
@@ -174,9 +174,23 @@ test(
 				.skuUOMActionMenuItem('Edit')
 				.click();
 
-			await commerceAdminProductDetailsSkusPage.sidePanelNestedFrame
-				.getByLabel('Base Unit Quantity Required')
-				.fill('0');
+			const baseUnitQuantityInput =
+				commerceAdminProductDetailsSkusPage.sidePanelNestedFrame.getByLabel(
+					'Base Unit Quantity Required'
+				);
+
+			await baseUnitQuantityInput.fill('0');
+
+			await commerceAdminProductDetailsSkusPage.sidePanelNestedSaveButton.click();
+
+			await expect(
+				commerceAdminProductDetailsSkusPage.sidePanelNestedFrame.getByText(
+					'Please enter a value greater than 0.',
+					{exact: true}
+				)
+			).toBeVisible();
+
+			await baseUnitQuantityInput.fill('0.7555');
 
 			await commerceAdminProductDetailsSkusPage.sidePanelNestedSaveButton.click();
 

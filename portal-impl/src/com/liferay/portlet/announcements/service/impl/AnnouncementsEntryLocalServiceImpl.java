@@ -326,8 +326,6 @@ public class AnnouncementsEntryLocalServiceImpl
 
 		String toName = PropsValues.ANNOUNCEMENTS_EMAIL_TO_NAME;
 
-		long teamId = 0;
-
 		LinkedHashMap<String, Object> params =
 			LinkedHashMapBuilder.<String, Object>put(
 				"announcementsDeliveryEmailOrSms", entry.getType()
@@ -360,7 +358,8 @@ public class AnnouncementsEntryLocalServiceImpl
 					params.put("usersRoles", classPK);
 				}
 				else if (role.isTeam()) {
-					teamId = role.getClassPK();
+					params.put("inherit", Boolean.TRUE);
+					params.put("usersTeams", role.getClassPK());
 				}
 				else {
 					params.put("userGroupRole", new Long[] {0L, classPK});
@@ -390,43 +389,28 @@ public class AnnouncementsEntryLocalServiceImpl
 		else {
 			String toAddress = PropsValues.ANNOUNCEMENTS_EMAIL_TO_ADDRESS;
 
-			notifyUsers(entry, teamId, params, toName, toAddress, company);
+			notifyUsers(entry, params, toName, toAddress, company);
 		}
 	}
 
 	protected void notifyUsers(
-			AnnouncementsEntry entry, long teamId,
-			LinkedHashMap<String, Object> params, String toName,
-			String toAddress, Company company)
+			AnnouncementsEntry entry, LinkedHashMap<String, Object> params,
+			String toName, String toAddress, Company company)
 		throws PortalException {
 
-		int total = 0;
-
-		if (teamId > 0) {
-			total = _userLocalService.getTeamUsersCount(teamId);
-		}
-		else {
-			total = _userLocalService.searchCount(
-				company.getCompanyId(), null, WorkflowConstants.STATUS_APPROVED,
-				params);
-		}
+		int total = _userLocalService.searchCount(
+			company.getCompanyId(), null, WorkflowConstants.STATUS_APPROVED,
+			params);
 
 		IntervalActionProcessor<Void> intervalActionProcessor =
 			new IntervalActionProcessor<>(total);
 
 		intervalActionProcessor.setPerformIntervalActionMethod(
 			(start, end) -> {
-				List<User> users = null;
-
-				if (teamId > 0) {
-					users = _userLocalService.getTeamUsers(teamId, start, end);
-				}
-				else {
-					users = _userLocalService.search(
-						company.getCompanyId(), null,
-						WorkflowConstants.STATUS_APPROVED, params, start, end,
-						(OrderByComparator<User>)null);
-				}
+				List<User> users = _userLocalService.search(
+					company.getCompanyId(), null,
+					WorkflowConstants.STATUS_APPROVED, params, start, end,
+					(OrderByComparator<User>)null);
 
 				notifyUsers(
 					users, entry, company.getLocale(), toAddress, toName);

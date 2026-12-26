@@ -12,6 +12,9 @@ import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.util.AssetHelper;
 import com.liferay.asset.util.comparator.AssetRendererFactoryTypeNameComparator;
+import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.info.collection.provider.CollectionQuery;
 import com.liferay.info.collection.provider.ConfigurableInfoCollectionProvider;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
@@ -25,6 +28,8 @@ import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -79,11 +84,13 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 
 		AssetCategory assetCategory = (AssetCategory)relatedItem;
 
-		AssetEntryQuery assetEntryQuery = _getAssetEntryQuery(
-			assetCategory, collectionQuery);
-
 		try {
-			SearchContext searchContext = _getSearchContext();
+			long[] groupIds = _getGroupIds();
+
+			AssetEntryQuery assetEntryQuery = _getAssetEntryQuery(
+				assetCategory, collectionQuery, groupIds);
+
+			SearchContext searchContext = _getSearchContext(groupIds);
 
 			Hits hits = _assetHelper.search(
 				searchContext, assetEntryQuery, assetEntryQuery.getStart(),
@@ -128,7 +135,8 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 	}
 
 	private AssetEntryQuery _getAssetEntryQuery(
-		AssetCategory assetCategory, CollectionQuery collectionQuery) {
+		AssetCategory assetCategory, CollectionQuery collectionQuery,
+		long[] groupIds) {
 
 		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
 
@@ -143,12 +151,7 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 			assetEntryQuery.setEnd(pagination.getEnd());
 		}
 
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		assetEntryQuery.setGroupIds(
-			new long[] {serviceContext.getScopeGroupId()});
-
+		assetEntryQuery.setGroupIds(groupIds);
 		assetEntryQuery.setOrderByCol1(Field.MODIFIED_DATE);
 		assetEntryQuery.setOrderByType1("DESC");
 
@@ -186,6 +189,21 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 
 		return AssetRendererFactoryRegistryUtil.getIndexableClassNameIds(
 			serviceContext.getCompanyId(), true);
+	}
+
+	private long[] _getGroupIds() throws PortalException {
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		long scopeGroupId = serviceContext.getScopeGroupId();
+
+		return ArrayUtil.append(
+			new long[] {scopeGroupId},
+			ListUtil.toLongArray(
+				_depotEntryLocalService.getGroupConnectedDepotEntries(
+					scopeGroupId, DepotConstants.TYPE_SPACE, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS),
+				DepotEntry::getGroupId));
 	}
 
 	private InfoField _getItemTypesInfoField() {
@@ -238,13 +256,13 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 		return finalStep.build();
 	}
 
-	private SearchContext _getSearchContext() {
+	private SearchContext _getSearchContext(long[] groupIds) {
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
 		ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
 
-		return SearchContextFactory.getInstance(
+		SearchContext searchContext = SearchContextFactory.getInstance(
 			new long[0], new String[0],
 			HashMapBuilder.<String, Serializable>put(
 				Field.STATUS, WorkflowConstants.STATUS_APPROVED
@@ -253,6 +271,10 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 			).build(),
 			serviceContext.getCompanyId(), null, themeDisplay.getLayout(), null,
 			serviceContext.getScopeGroupId(), null, serviceContext.getUserId());
+
+		searchContext.setGroupIds(groupIds);
+
+		return searchContext;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -261,6 +283,9 @@ public class AssetEntriesWithSameAssetCategoryRelatedInfoItemCollectionProvider
 
 	@Reference
 	private AssetHelper _assetHelper;
+
+	@Reference
+	private DepotEntryLocalService _depotEntryLocalService;
 
 	@Reference
 	private Language _language;

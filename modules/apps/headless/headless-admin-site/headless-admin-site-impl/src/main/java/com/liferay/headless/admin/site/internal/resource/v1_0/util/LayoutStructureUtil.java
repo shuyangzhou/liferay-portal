@@ -65,6 +65,14 @@ public class LayoutStructureUtil {
 		}
 
 		for (PageElement childPageElement : pageElement.getPageElements()) {
+			if ((layoutStructureItem != null) &&
+				Validator.isNull(
+					childPageElement.getParentExternalReferenceCode())) {
+
+				childPageElement.setParentExternalReferenceCode(
+					layoutStructureItem::getItemId);
+			}
+
 			addLayoutStructureItem(
 				layoutStructure, layoutStructureItemImporterContext,
 				childPageElement);

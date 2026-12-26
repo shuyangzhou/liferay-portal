@@ -111,13 +111,16 @@ public class ImportSystemDataSetMVCResourceCommand
 		SystemFDSEntry systemFDSEntry =
 			_systemFDSEntryRegistry.getSystemFDSEntry(fdsName);
 
-		ObjectEntry objectEntry = _objectEntryService.addOrUpdateObjectEntry(
-			fdsName, 0, dataSetObjectDefinition.getObjectDefinitionId(),
+		ObjectEntry objectEntry = _objectEntryService.addObjectEntry(
+			0, dataSetObjectDefinition.getObjectDefinitionId(),
 			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null,
 			HashMapBuilder.<String, Serializable>put(
 				"defaultItemsPerPage", systemFDSEntry.getDefaultItemsPerPage()
 			).put(
 				"description", systemFDSEntry.getDescription()
+			).put(
+				"externalReferenceCode", fdsName
 			).put(
 				"hideManagementBarInEmptyState",
 				systemFDSEntry.getHideManagementBarInEmptyState()
