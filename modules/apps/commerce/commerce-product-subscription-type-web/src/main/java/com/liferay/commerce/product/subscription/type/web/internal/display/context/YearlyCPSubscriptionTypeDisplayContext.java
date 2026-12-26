@@ -7,8 +7,8 @@ package com.liferay.commerce.product.subscription.type.web.internal.display.cont
 
 import com.liferay.commerce.product.subscription.type.web.internal.constants.CPSubscriptionTypeConstants;
 import com.liferay.commerce.product.subscription.type.web.internal.display.context.helper.CPSubscriptionTypeRequestHelper;
+import com.liferay.commerce.product.subscription.type.web.internal.display.context.util.CommerceSubscriptionTypeUtil;
 import com.liferay.commerce.product.subscription.type.web.internal.display.context.util.comparator.YearlyCPSubscriptionTypeCalendarMonthsComparator;
-import com.liferay.commerce.util.CommerceSubscriptionTypeUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;

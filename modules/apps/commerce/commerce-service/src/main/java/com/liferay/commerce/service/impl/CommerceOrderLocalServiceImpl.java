@@ -1867,6 +1867,10 @@ public class CommerceOrderLocalServiceImpl
 	public void updateCommerceOrderAddresses(long addressId)
 		throws PortalException {
 
+		if (CommerceOrderThreadLocal.isDeleteInProcess()) {
+			return;
+		}
+
 		List<CommerceOrder> commerceOrders =
 			commerceOrderPersistence.findByBillingAddressId(addressId);
 
@@ -2411,6 +2415,42 @@ public class CommerceOrderLocalServiceImpl
 		queryConfig.setScoreEnabled(false);
 
 		return searchContext;
+	}
+
+	private long _copyCommerceAddress(
+			long commerceAddressId, CommerceOrder commerceOrder)
+		throws PortalException {
+
+		CommerceAddress commerceAddress =
+			_commerceAddressLocalService.getCommerceAddress(commerceAddressId);
+
+		if ((commerceAddress.fetchCountry() == null) ||
+			((commerceAddress.getRegionId() > 0) &&
+			 (commerceAddress.fetchRegion() == null)) ||
+			Validator.isNull(commerceAddress.getName()) ||
+			Validator.isNull(commerceAddress.getZip())) {
+
+			return 0;
+		}
+
+		long userId = _getUserId(commerceOrder);
+
+		if (_userLocalService.fetchUser(userId) == null) {
+			userId = _userLocalService.getGuestUserId(
+				commerceOrder.getCompanyId());
+		}
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setCompanyId(commerceOrder.getCompanyId());
+		serviceContext.setScopeGroupId(commerceOrder.getGroupId());
+		serviceContext.setUserId(userId);
+
+		commerceAddress = _commerceAddressLocalService.copyCommerceAddress(
+			commerceAddressId, commerceOrder.getModelClassName(),
+			commerceOrder.getCommerceOrderId(), serviceContext);
+
+		return commerceAddress.getCommerceAddressId();
 	}
 
 	private List<CommercePaymentMethodGroupRel>
@@ -3502,6 +3542,24 @@ public class CommerceOrderLocalServiceImpl
 		throws PortalException {
 
 		for (CommerceOrder commerceOrder : commerceOrders) {
+			if (!commerceOrder.isDraft() && !commerceOrder.isOpen()) {
+				long commerceAddressId = _copyCommerceAddress(
+					addressId, commerceOrder);
+
+				if (commerceOrder.getBillingAddressId() == addressId) {
+					commerceOrder.setBillingAddressId(commerceAddressId);
+				}
+
+				if (commerceOrder.getShippingAddressId() == addressId) {
+					commerceOrder.setShippingAddressId(commerceAddressId);
+				}
+
+				commerceOrder = commerceOrderLocalService.updateCommerceOrder(
+					commerceOrder);
+
+				continue;
+			}
+
 			long billingAddressId = commerceOrder.getBillingAddressId();
 			long shippingAddressId = commerceOrder.getShippingAddressId();
 
@@ -3523,7 +3581,8 @@ public class CommerceOrderLocalServiceImpl
 			}
 
 			commerceOrderLocalService.updateCommerceOrder(
-				null, commerceOrder.getCommerceOrderId(), billingAddressId,
+				commerceOrder.getExternalReferenceCode(),
+				commerceOrder.getCommerceOrderId(), billingAddressId,
 				commerceShippingMethodId, shippingAddressId,
 				commerceOrder.getAdvanceStatus(),
 				commerceOrder.getCommercePaymentMethodKey(), null,

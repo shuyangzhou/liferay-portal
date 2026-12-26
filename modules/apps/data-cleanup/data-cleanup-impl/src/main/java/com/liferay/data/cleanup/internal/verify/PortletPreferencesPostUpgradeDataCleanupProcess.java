@@ -12,10 +12,8 @@ import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.PortletLocalService;
-import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.upgrade.data.cleanup.DataCleanupPreupgradeProcess;
 import com.liferay.portal.kernel.upgrade.data.cleanup.TableOrphanReferencesDataCleanupPreupgradeProcess;
@@ -27,7 +25,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -62,11 +59,8 @@ public class PortletPreferencesPostUpgradeDataCleanupProcess
 			return;
 		}
 
-		Set<String> portletIds = new HashSet<>();
-
-		for (Portlet portlet : PortletLocalServiceUtil.getPortlets()) {
-			portletIds.add(portlet.getPortletId());
-		}
+		Set<String> portletIds =
+			PostUpgradeDataCleanupProcessUtil.getPortletIds();
 
 		try (PreparedStatement preparedStatement = _connection.prepareStatement(
 				"select id_, portletId from Portlet");
@@ -78,6 +72,9 @@ public class PortletPreferencesPostUpgradeDataCleanupProcess
 
 				if ((!portletId.startsWith("com.liferay.") &&
 					 !portletId.startsWith("com_liferay_")) ||
+					portletId.startsWith(
+						PostUpgradeDataCleanupProcessUtil.
+							PORTLET_ID_PREFIX_CLIENT_EXTENSION) ||
 					portletIds.contains(portletId)) {
 
 					continue;
@@ -163,8 +160,19 @@ public class PortletPreferencesPostUpgradeDataCleanupProcess
 							"portletId, '_USER_') - 1) ELSE ",
 							"[$SOURCE_TABLE_ALIAS$].portletId END")),
 					_readOnly,
-					"[$SOURCE_TABLE_ALIAS$].ownerType = " +
-						PortletKeys.PREFS_OWNER_TYPE_LAYOUT,
+					SQLTransformer.transform(
+						StringBundler.concat(
+							"[$SOURCE_TABLE_ALIAS$].ownerType = ",
+							PortletKeys.PREFS_OWNER_TYPE_LAYOUT,
+							" and SUBSTR([$SOURCE_TABLE_ALIAS$].portletId, 1, ",
+							"12) in ('com.liferay.', 'com_liferay_') and ",
+							"SUBSTR([$SOURCE_TABLE_ALIAS$].portletId, 1, ",
+							PostUpgradeDataCleanupProcessUtil.
+								PORTLET_ID_PREFIX_CLIENT_EXTENSION.length(),
+							") != '",
+							PostUpgradeDataCleanupProcessUtil.
+								PORTLET_ID_PREFIX_CLIENT_EXTENSION,
+							"'")),
 					"portletId", "PortletPreferences", "portletId",
 					_TEMP_TABLE_NAME));
 

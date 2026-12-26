@@ -34,200 +34,92 @@ public class Log4jLogContextLogWrapper extends LogWrapper {
 
 	@Override
 	public void debug(Object message) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.debug(message);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isDebugEnabled(), () -> super.debug(message));
 	}
 
 	@Override
 	public void debug(Object message, Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.debug(message, throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isDebugEnabled(), () -> super.debug(message, throwable));
 	}
 
 	@Override
 	public void debug(Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.debug(throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isDebugEnabled(), () -> super.debug(throwable));
 	}
 
 	@Override
 	public void error(Object message) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.error(message);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isErrorEnabled(), () -> super.error(message));
 	}
 
 	@Override
 	public void error(Object message, Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.error(message, throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isErrorEnabled(), () -> super.error(message, throwable));
 	}
 
 	@Override
 	public void error(Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.error(throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isErrorEnabled(), () -> super.error(throwable));
 	}
 
 	@Override
 	public void fatal(Object message) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.fatal(message);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isFatalEnabled(), () -> super.fatal(message));
 	}
 
 	@Override
 	public void fatal(Object message, Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.fatal(message, throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isFatalEnabled(), () -> super.fatal(message, throwable));
 	}
 
 	@Override
 	public void fatal(Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.fatal(throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isFatalEnabled(), () -> super.fatal(throwable));
 	}
 
 	@Override
 	public void info(Object message) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.info(message);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isInfoEnabled(), () -> super.info(message));
 	}
 
 	@Override
 	public void info(Object message, Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.info(message, throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isInfoEnabled(), () -> super.info(message, throwable));
 	}
 
 	@Override
 	public void info(Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.info(throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isInfoEnabled(), () -> super.info(throwable));
 	}
 
 	@Override
 	public void trace(Object message) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.trace(message);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isTraceEnabled(), () -> super.trace(message));
 	}
 
 	@Override
 	public void trace(Object message, Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.trace(message, throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isTraceEnabled(), () -> super.trace(message, throwable));
 	}
 
 	@Override
 	public void trace(Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.trace(throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isTraceEnabled(), () -> super.trace(throwable));
 	}
 
 	@Override
 	public void warn(Object message) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.warn(message);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isWarnEnabled(), () -> super.warn(message));
 	}
 
 	@Override
 	public void warn(Object message, Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.warn(message, throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isWarnEnabled(), () -> super.warn(message, throwable));
 	}
 
 	@Override
 	public void warn(Throwable throwable) {
-		Map<String, String> context = _getContext();
-
-		ThreadContext.putAll(context);
-
-		super.warn(throwable);
-
-		ThreadContext.removeAll(context.keySet());
+		_log(isWarnEnabled(), () -> super.warn(throwable));
 	}
 
 	private static ServiceTrackerList<LogContext> _createServiceTrackerList() {
@@ -271,6 +163,26 @@ public class Log4jLogContextLogWrapper extends LogWrapper {
 		}
 
 		return context;
+	}
+
+	private void _log(boolean enabled, Runnable runnable) {
+		if (!enabled) {
+			return;
+		}
+
+		Map<String, String> context = _getContext();
+
+		if (context.isEmpty()) {
+			runnable.run();
+
+			return;
+		}
+
+		ThreadContext.putAll(context);
+
+		runnable.run();
+
+		ThreadContext.removeAll(context.keySet());
 	}
 
 	private static final DCLSingleton<ServiceTrackerList<LogContext>>

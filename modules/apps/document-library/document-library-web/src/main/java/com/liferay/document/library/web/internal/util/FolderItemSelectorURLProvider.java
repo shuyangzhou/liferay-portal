@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.RepositoryLocalServiceUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletURL;
@@ -44,6 +45,8 @@ public class FolderItemSelectorURLProvider {
 		folderItemSelectorCriterion.setDesiredItemSelectorReturnTypes(
 			new FolderItemSelectorReturnType());
 		folderItemSelectorCriterion.setFolderId(folderId);
+		folderItemSelectorCriterion.setShowMountFolder(
+			ParamUtil.getBoolean(_httpServletRequest, "showMountFolder", true));
 
 		return String.valueOf(_getItemSelectorURL(folderItemSelectorCriterion));
 	}
@@ -71,7 +74,6 @@ public class FolderItemSelectorURLProvider {
 		folderItemSelectorCriterion.setSelectedFolderId(parentFolderId);
 		folderItemSelectorCriterion.setSelectedRepositoryId(repositoryId);
 		folderItemSelectorCriterion.setShowGroupSelector(true);
-		folderItemSelectorCriterion.setShowMountFolder(false);
 
 		return String.valueOf(
 			_getItemSelectorURL(repositoryId, folderItemSelectorCriterion));

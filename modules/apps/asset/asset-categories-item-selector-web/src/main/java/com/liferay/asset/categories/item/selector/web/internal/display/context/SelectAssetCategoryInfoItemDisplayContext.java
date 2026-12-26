@@ -13,6 +13,7 @@ import com.liferay.asset.kernel.model.AssetVocabularyConstants;
 import com.liferay.asset.kernel.service.AssetCategoryServiceUtil;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalServiceUtil;
 import com.liferay.asset.kernel.service.AssetVocabularyServiceUtil;
+import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.item.selector.criteria.info.item.criterion.InfoItemItemSelectorCriterion;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -103,7 +104,7 @@ public class SelectAssetCategoryInfoItemDisplayContext {
 		).build();
 	}
 
-	public List<Long> getVocabularyIds() {
+	public List<Long> getVocabularyIds() throws PortalException {
 		if (_vocabularyIds != null) {
 			return _vocabularyIds;
 		}
@@ -119,10 +120,9 @@ public class SelectAssetCategoryInfoItemDisplayContext {
 
 		List<AssetVocabulary> assetVocabularies =
 			AssetVocabularyServiceUtil.getGroupVocabularies(
-				new long[] {
-					_themeDisplay.getCompanyGroupId(),
-					_themeDisplay.getScopeGroupId()
-				},
+				SiteConnectedGroupGroupProviderUtil.
+					getCurrentAndAncestorSiteAndDepotGroupIds(
+						_themeDisplay.getScopeGroupId()),
 				new int[] {AssetVocabularyConstants.VISIBILITY_TYPE_PUBLIC});
 
 		if (assetVocabularies.isEmpty()) {

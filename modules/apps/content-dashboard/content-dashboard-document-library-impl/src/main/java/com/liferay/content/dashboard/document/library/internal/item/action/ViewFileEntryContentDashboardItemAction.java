@@ -24,7 +24,9 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * @author Alejandro Tardín
@@ -70,7 +72,7 @@ public class ViewFileEntryContentDashboardItemAction
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return _getViewURL(themeDisplay.getLocale(), themeDisplay);
+		return getURL(themeDisplay.getLocale());
 	}
 
 	@Override
@@ -79,7 +81,8 @@ public class ViewFileEntryContentDashboardItemAction
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return _getViewURL(locale, themeDisplay);
+		return _urls.computeIfAbsent(
+			locale, key -> _getViewURL(key, themeDisplay));
 	}
 
 	private String _getViewURL(Locale locale, ThemeDisplay themeDisplay) {
@@ -131,5 +134,6 @@ public class ViewFileEntryContentDashboardItemAction
 	private final FileEntry _fileEntry;
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
+	private final Map<Locale, String> _urls = new HashMap<>();
 
 }

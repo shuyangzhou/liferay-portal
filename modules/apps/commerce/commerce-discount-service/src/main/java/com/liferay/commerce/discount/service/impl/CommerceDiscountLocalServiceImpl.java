@@ -1382,21 +1382,18 @@ public class CommerceDiscountLocalServiceImpl
 				"Expiring " + commerceDiscounts.size() + " commerce discounts");
 		}
 
-		if ((commerceDiscounts != null) && !commerceDiscounts.isEmpty()) {
-			for (CommerceDiscount commerceDiscount : commerceDiscounts) {
-				long userId = _portal.getValidUserId(
-					commerceDiscount.getCompanyId(),
-					commerceDiscount.getUserId());
+		for (CommerceDiscount commerceDiscount : commerceDiscounts) {
+			long userId = _portal.getValidUserId(
+				commerceDiscount.getCompanyId(), commerceDiscount.getUserId());
 
-				ServiceContext serviceContext = new ServiceContext();
+			ServiceContext serviceContext = new ServiceContext();
 
-				serviceContext.setCommand(Constants.UPDATE);
+			serviceContext.setCommand(Constants.UPDATE);
 
-				commerceDiscountLocalService.updateStatus(
-					userId, commerceDiscount.getCommerceDiscountId(),
-					WorkflowConstants.STATUS_EXPIRED, serviceContext,
-					new HashMap<String, Serializable>());
-			}
+			commerceDiscountLocalService.updateStatus(
+				userId, commerceDiscount.getCommerceDiscountId(),
+				WorkflowConstants.STATUS_EXPIRED, serviceContext,
+				new HashMap<String, Serializable>());
 		}
 	}
 
@@ -1686,23 +1683,21 @@ public class CommerceDiscountLocalServiceImpl
 
 		long[] assetCategoryIds = _getAssetCategoryIds(cpDefinitionId);
 
-		if (assetCategoryIds != null) {
-			if (assetCategoryIds.length == 0) {
-				assetCategoryIds = new long[] {0};
-			}
-
-			predicate = predicate.or(
-				CommerceDiscountTable.INSTANCE.target.eq(
-					CommerceDiscountConstants.TARGET_CATEGORIES
-				).and(
-					CommerceDiscountRelTable.INSTANCE.classPK.in(
-						ArrayUtil.toArray(assetCategoryIds))
-				).and(
-					CommerceDiscountRelTable.INSTANCE.classNameId.eq(
-						_classNameLocalService.getClassNameId(
-							AssetCategory.class.getName()))
-				));
+		if (assetCategoryIds.length == 0) {
+			assetCategoryIds = new long[] {0};
 		}
+
+		predicate = predicate.or(
+			CommerceDiscountTable.INSTANCE.target.eq(
+				CommerceDiscountConstants.TARGET_CATEGORIES
+			).and(
+				CommerceDiscountRelTable.INSTANCE.classPK.in(
+					ArrayUtil.toArray(assetCategoryIds))
+			).and(
+				CommerceDiscountRelTable.INSTANCE.classNameId.eq(
+					_classNameLocalService.getClassNameId(
+						AssetCategory.class.getName()))
+			));
 
 		long[] commercePricingClasses =
 			_commercePricingClassLocalService.

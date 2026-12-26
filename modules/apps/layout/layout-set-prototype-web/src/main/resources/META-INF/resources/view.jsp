@@ -50,7 +50,7 @@
 					>
 
 						<%
-						Date createDate = layoutSetPrototype.getModifiedDate();
+						Date createDate = layoutSetPrototype.getCreateDate();
 						%>
 
 						<div class="h6 text-default">

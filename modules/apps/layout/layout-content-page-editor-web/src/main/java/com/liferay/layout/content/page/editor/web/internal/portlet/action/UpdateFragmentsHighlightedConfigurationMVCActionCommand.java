@@ -47,11 +47,11 @@ import jakarta.portlet.ActionResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -164,8 +164,7 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 			LayoutStructureUtil.getMasterDropZoneLayoutStructureItem(
 				themeDisplay.getLayout());
 
-		Map<String, JSONObject> highlightedFragmentJSONObjects =
-			new TreeMap<>();
+		List<JSONObject> highlightedFragmentJSONObjects = new ArrayList<>();
 
 		for (String key : highlightedFragmentEntryKeys) {
 			int pos = key.indexOf(StringPool.POUND);
@@ -200,12 +199,7 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 			Map<String, Object> layoutElementMap = layoutElementMaps.get(key);
 
 			if (layoutElementMap != null) {
-				String label = _language.get(
-					themeDisplay.getLocale(),
-					(String)layoutElementMap.get("languageKey"));
-
-				highlightedFragmentJSONObjects.put(
-					label,
+				highlightedFragmentJSONObjects.add(
 					JSONUtil.put(
 						"fragmentEntryKey", key
 					).put(
@@ -215,7 +209,10 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 					).put(
 						"itemType", (String)layoutElementMap.get("itemType")
 					).put(
-						"name", label
+						"name",
+						_language.get(
+							themeDisplay.getLocale(),
+							(String)layoutElementMap.get("languageKey"))
 					));
 			}
 
@@ -223,11 +220,7 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 				_fragmentRendererRegistry.getFragmentRenderer(key);
 
 			if (fragmentRenderer != null) {
-				String label = fragmentRenderer.getLabel(
-					themeDisplay.getLocale());
-
-				highlightedFragmentJSONObjects.put(
-					label,
+				highlightedFragmentJSONObjects.add(
 					JSONUtil.put(
 						"fragmentEntryKey", fragmentRenderer.getKey()
 					).put(
@@ -238,7 +231,8 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 						"imagePreviewURL",
 						fragmentRenderer.getImagePreviewURL(httpServletRequest)
 					).put(
-						"name", label
+						"name",
+						fragmentRenderer.getLabel(themeDisplay.getLocale())
 					));
 
 				continue;
@@ -249,8 +243,7 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 					groupId, key, themeDisplay.getLocale());
 
 			if (fragmentEntry != null) {
-				highlightedFragmentJSONObjects.put(
-					fragmentEntry.getName(),
+				highlightedFragmentJSONObjects.add(
 					JSONUtil.put(
 						"fragmentEntryKey", fragmentEntry.getFragmentEntryKey()
 					).put(
@@ -286,8 +279,7 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 				continue;
 			}
 
-			highlightedFragmentJSONObjects.put(
-				fragmentComposition.getName(),
+			highlightedFragmentJSONObjects.add(
 				JSONUtil.put(
 					"fragmentEntryKey",
 					fragmentComposition.getFragmentCompositionKey()
@@ -307,11 +299,13 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommand
 				));
 		}
 
-		List<JSONObject> sortedHighlightedFragments = new ArrayList<>(
-			highlightedFragmentJSONObjects.values());
+		highlightedFragmentJSONObjects.sort(
+			Comparator.comparing(
+				highlightedFragmentJSONObject ->
+					highlightedFragmentJSONObject.getString("name")));
 
 		return JSONUtil.putAll(
-			sortedHighlightedFragments.toArray(new JSONObject[0]));
+			highlightedFragmentJSONObjects.toArray(new JSONObject[0]));
 	}
 
 	private Map<String, Map<String, Object>> _getLayoutElementMaps(

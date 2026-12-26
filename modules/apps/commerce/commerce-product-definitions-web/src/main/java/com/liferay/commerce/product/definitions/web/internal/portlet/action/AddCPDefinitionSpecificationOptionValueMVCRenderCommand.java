@@ -7,7 +7,7 @@ package com.liferay.commerce.product.definitions.web.internal.portlet.action;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPDefinitionSpecificationOptionValueDisplayContext;
-import com.liferay.commerce.product.exception.NoSuchCPDefinitionSpecificationOptionValueException;
+import com.liferay.commerce.product.exception.NoSuchCPDefinitionException;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.service.CPOptionCategoryService;
 import com.liferay.list.type.service.ListTypeEntryService;
@@ -53,10 +53,11 @@ public class AddCPDefinitionSpecificationOptionValueMVCRenderCommand
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				cpDefinitionSpecificationOptionValueDisplayContext);
+
+			_actionHelper.getCPDefinition(renderRequest);
 		}
 		catch (Exception exception) {
-			if (exception instanceof
-					NoSuchCPDefinitionSpecificationOptionValueException ||
+			if (exception instanceof NoSuchCPDefinitionException ||
 				exception instanceof PrincipalException) {
 
 				SessionErrors.add(renderRequest, exception.getClass());

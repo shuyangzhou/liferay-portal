@@ -14,9 +14,7 @@ import com.liferay.commerce.exception.CommerceAddressTypeException;
 import com.liferay.commerce.exception.CommerceAddressZipException;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.impl.CommerceAddressImpl;
-import com.liferay.commerce.product.model.CommerceChannelRel;
 import com.liferay.commerce.product.model.CommerceChannelRelTable;
-import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.service.base.CommerceAddressLocalServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -46,11 +44,14 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -230,8 +231,9 @@ public class CommerceAddressLocalServiceImpl
 
 		return TransformUtil.transform(
 			_filterByCommerceChannel(
-				addressBaseModelSearchResult.getBaseModels(), commerceChannelId,
-				start, end),
+				addressBaseModelSearchResult.getBaseModels(),
+				CommerceAddressConstants.ADDRESS_TYPE_BILLING,
+				commerceChannelId, className, classPK, start, end),
 			CommerceAddressImpl::fromAddress);
 	}
 
@@ -280,8 +282,9 @@ public class CommerceAddressLocalServiceImpl
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 		return _filterByCommerceChannel(
-			addressBaseModelSearchResult.getBaseModels(), commerceChannelId, 0,
-			addressBaseModelSearchResult.getLength() - 1
+			addressBaseModelSearchResult.getBaseModels(),
+			CommerceAddressConstants.ADDRESS_TYPE_BILLING, commerceChannelId,
+			className, classPK, QueryUtil.ALL_POS, QueryUtil.ALL_POS
 		).size();
 	}
 
@@ -464,8 +467,9 @@ public class CommerceAddressLocalServiceImpl
 
 		return TransformUtil.transform(
 			_filterByCommerceChannel(
-				addressBaseModelSearchResult.getBaseModels(), commerceChannelId,
-				start, end),
+				addressBaseModelSearchResult.getBaseModels(),
+				CommerceAddressConstants.ADDRESS_TYPE_SHIPPING,
+				commerceChannelId, className, classPK, start, end),
 			CommerceAddressImpl::fromAddress);
 	}
 
@@ -491,8 +495,9 @@ public class CommerceAddressLocalServiceImpl
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 		return _filterByCommerceChannel(
-			addressBaseModelSearchResult.getBaseModels(), commerceChannelId, 0,
-			addressBaseModelSearchResult.getLength() - 1
+			addressBaseModelSearchResult.getBaseModels(),
+			CommerceAddressConstants.ADDRESS_TYPE_SHIPPING, commerceChannelId,
+			className, classPK, QueryUtil.ALL_POS, QueryUtil.ALL_POS
 		).size();
 	}
 
@@ -586,52 +591,46 @@ public class CommerceAddressLocalServiceImpl
 	}
 
 	private List<Address> _filterByCommerceChannel(
-		List<Address> addresses, long commerceChannelId, int start, int end) {
+			List<Address> addresses, int commerceAddressType,
+			long commerceChannelId, String className, long classPK, int start,
+			int end)
+		throws PortalException {
 
-		List<Address> filteredAddresses = new ArrayList<>();
+		if (commerceChannelId > 0) {
+			Set<Long> addressIds = new HashSet<>(
+				_addressLocalService.<List<Long>>dslQuery(
+					_getGroupByStep(
+						DSLQueryFactoryUtil.selectDistinct(
+							AddressTable.INSTANCE.addressId),
+						AddressTable.INSTANCE.listTypeId.eq(
+							CommerceAddressImpl.toAddressTypeId(
+								commerceAddressType)
+						).or(
+							AddressTable.INSTANCE.listTypeId.eq(
+								CommerceAddressImpl.toAddressTypeId(
+									CommerceAddressConstants.
+										ADDRESS_TYPE_BILLING_AND_SHIPPING))
+						),
+						commerceChannelId, className, classPK,
+						commerceAddressType ==
+							CommerceAddressConstants.ADDRESS_TYPE_BILLING,
+						commerceAddressType ==
+							CommerceAddressConstants.ADDRESS_TYPE_SHIPPING)));
 
-		long commerceChannelRelsCount =
-			_commerceChannelRelLocalService.getCommerceChannelRelsCount(
-				commerceChannelId);
-
-		if (commerceChannelRelsCount > 0) {
-			for (Address address : addresses) {
-				List<CommerceChannelRel> commerceChannelRels =
-					_commerceChannelRelLocalService.getCommerceChannelRels(
-						Address.class.getName(), address.getAddressId(),
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-
-				if (!commerceChannelRels.isEmpty()) {
-					for (CommerceChannelRel commerceChannelRel :
-							commerceChannelRels) {
-
-						if (commerceChannelRel.getCommerceChannelId() ==
-								commerceChannelId) {
-
-							filteredAddresses.add(address);
-
-							break;
-						}
-					}
-				}
-				else {
-					filteredAddresses.add(address);
-				}
-			}
-		}
-		else {
-			filteredAddresses = addresses;
+			addresses = ListUtil.filter(
+				addresses,
+				address -> addressIds.contains(address.getAddressId()));
 		}
 
-		if (end > filteredAddresses.size()) {
-			end = filteredAddresses.size();
+		if (end > addresses.size()) {
+			end = addresses.size();
 		}
 
 		if (end < 0) {
-			return filteredAddresses;
+			return addresses;
 		}
 
-		return filteredAddresses.subList(start, end);
+		return addresses.subList(start, end);
 	}
 
 	private OrderByComparator<Address> _getAddressOrderByComparator(
@@ -658,17 +657,30 @@ public class CommerceAddressLocalServiceImpl
 		long commerceChannelId, String className, long classPK,
 		boolean billingAllowed, boolean shippingAllowed) {
 
+		CommerceChannelRelTable addressCommerceChannelRel =
+			CommerceChannelRelTable.INSTANCE.as("addressCommerceChannelRel");
+		CommerceChannelRelTable countryCommerceChannelRel =
+			CommerceChannelRelTable.INSTANCE.as("countryCommerceChannelRel");
+
 		JoinStep joinStep = fromStep.from(
 			AddressTable.INSTANCE
 		).leftJoinOn(
 			CountryTable.INSTANCE,
 			AddressTable.INSTANCE.countryId.eq(CountryTable.INSTANCE.countryId)
 		).leftJoinOn(
-			CommerceChannelRelTable.INSTANCE,
-			CommerceChannelRelTable.INSTANCE.classPK.eq(
-				AddressTable.INSTANCE.addressId
-			).or(
-				CommerceChannelRelTable.INSTANCE.classPK.eq(
+			addressCommerceChannelRel,
+			addressCommerceChannelRel.classNameId.eq(
+				_classNameLocalService.getClassNameId(Address.class)
+			).and(
+				addressCommerceChannelRel.classPK.eq(
+					AddressTable.INSTANCE.addressId)
+			)
+		).leftJoinOn(
+			countryCommerceChannelRel,
+			countryCommerceChannelRel.classNameId.eq(
+				_classNameLocalService.getClassNameId(Country.class)
+			).and(
+				countryCommerceChannelRel.classPK.eq(
 					CountryTable.INSTANCE.countryId)
 			)
 		);
@@ -694,10 +706,7 @@ public class CommerceAddressLocalServiceImpl
 					CountryTable.INSTANCE.groupFilterEnabled.eq(true);
 
 				channelFilterPredicate = channelFilterPredicate.and(
-					CommerceChannelRelTable.INSTANCE.classNameId.eq(
-						_classNameLocalService.getClassNameId(Country.class)));
-				channelFilterPredicate = channelFilterPredicate.and(
-					CommerceChannelRelTable.INSTANCE.commerceChannelId.eq(
+					countryCommerceChannelRel.commerceChannelId.eq(
 						commerceChannelId));
 
 				groupFilterPredicate = groupFilterPredicate.or(
@@ -717,12 +726,11 @@ public class CommerceAddressLocalServiceImpl
 				}
 
 				Predicate addressFilterPredicate =
-					CommerceChannelRelTable.INSTANCE.commerceChannelId.eq(
+					addressCommerceChannelRel.commerceChannelId.eq(
 						commerceChannelId);
 
 				addressFilterPredicate = addressFilterPredicate.or(
-					CommerceChannelRelTable.INSTANCE.commerceChannelId.
-						isNull());
+					addressCommerceChannelRel.commerceChannelId.isNull());
 
 				return predicate.and(addressFilterPredicate.withParentheses());
 			});
@@ -763,9 +771,6 @@ public class CommerceAddressLocalServiceImpl
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
-
-	@Reference
-	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

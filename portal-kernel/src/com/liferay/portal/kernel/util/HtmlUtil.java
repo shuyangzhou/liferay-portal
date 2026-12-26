@@ -593,7 +593,7 @@ public class HtmlUtil {
 
 		text = stripComments(text);
 
-		StringBundler sb = new StringBundler(text.length());
+		StringBundler sb = new StringBundler();
 
 		int x = 0;
 		int y = text.indexOf("<");

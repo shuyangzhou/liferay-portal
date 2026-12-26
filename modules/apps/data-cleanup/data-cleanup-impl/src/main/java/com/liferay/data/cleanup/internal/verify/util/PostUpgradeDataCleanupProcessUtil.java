@@ -5,6 +5,14 @@
 
 package com.liferay.data.cleanup.internal.verify.util;
 
+import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.model.Portlet;
+import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
+
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.osgi.framework.Bundle;
@@ -16,6 +24,27 @@ import org.osgi.framework.wiring.BundleRevision;
  * @author Luis Ortiz
  */
 public class PostUpgradeDataCleanupProcessUtil {
+
+	public static final String PORTLET_ID_PREFIX_CLIENT_EXTENSION =
+		"com_liferay_client_extension_web_internal_portlet_" +
+			"ClientExtensionEntryPortlet_";
+
+	public static Set<String> getPortletIds() {
+		Set<String> portletIds = new HashSet<>();
+
+		for (ObjectDefinition objectDefinition :
+				ObjectDefinitionLocalServiceUtil.getObjectDefinitions(
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS)) {
+
+			portletIds.add(objectDefinition.getPortletId());
+		}
+
+		for (Portlet portlet : PortletLocalServiceUtil.getPortlets()) {
+			portletIds.add(portlet.getPortletId());
+		}
+
+		return portletIds;
+	}
 
 	public static boolean isEveryLiferayBundleActive() {
 		return _isEveryLiferayBundle(

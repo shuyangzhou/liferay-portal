@@ -131,7 +131,7 @@ public class LayoutPrototypeVerticalCard
 
 	@Override
 	public String getSubtitle() {
-		Date createDate = _layoutPrototype.getModifiedDate();
+		Date createDate = _layoutPrototype.getCreateDate();
 
 		String createdDateDescription = LanguageUtil.getTimeDescription(
 			_httpServletRequest,

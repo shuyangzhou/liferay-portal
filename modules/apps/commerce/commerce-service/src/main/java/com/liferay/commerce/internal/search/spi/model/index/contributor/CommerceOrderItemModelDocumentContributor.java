@@ -45,6 +45,8 @@ public class CommerceOrderItemModelDocumentContributor
 				"commerceOrderId", commerceOrderItem.getCommerceOrderId());
 			document.addKeyword(
 				"CPDefinitionId", commerceOrderItem.getCPDefinitionId());
+			document.addKeyword(
+				"CPInstanceId", commerceOrderItem.getCPInstanceId());
 			document.addNumber("finalPrice", commerceOrderItem.getFinalPrice());
 			document.addNumber(
 				"parentCommerceOrderItemId",

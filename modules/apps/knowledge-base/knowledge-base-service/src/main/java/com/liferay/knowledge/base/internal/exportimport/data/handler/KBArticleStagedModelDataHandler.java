@@ -243,8 +243,10 @@ public class KBArticleStagedModelDataHandler
 
 			if (existingKBArticle == null) {
 				importedKBArticle = _addKBArticle(
-					userId, parentResourceClassNameId, parentResourcePrimKey,
-					kbArticle, sections, serviceContext);
+					kbArticle.getExternalReferenceCode(), userId,
+					parentResourceClassNameId, parentResourcePrimKey,
+					kbArticle.getUrlTitle(), kbArticle, sections,
+					serviceContext);
 			}
 			else {
 				importedKBArticle = _updateKBArticle(
@@ -254,9 +256,17 @@ public class KBArticleStagedModelDataHandler
 			}
 		}
 		else {
-			if (resourcePrimaryKey == kbArticle.getResourcePrimKey()) {
+			if (resourcePrimaryKey ==
+					KBFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+
+				KBArticle existingKBArticle = _fetchKBArticleByUrlTitle(
+					portletDataContext, kbArticle);
+
 				importedKBArticle = _addKBArticle(
-					userId, parentResourceClassNameId, parentResourcePrimKey,
+					null, userId, parentResourceClassNameId,
+					parentResourcePrimKey,
+					(existingKBArticle == null) ? kbArticle.getUrlTitle() :
+						null,
 					kbArticle, sections, serviceContext);
 			}
 			else {
@@ -346,15 +356,15 @@ public class KBArticleStagedModelDataHandler
 	}
 
 	private KBArticle _addKBArticle(
-			long userId, long parentResourceClassNameId,
-			long parentResourcePrimKey, KBArticle kbArticle, String[] sections,
+			String externalReferenceCode, long userId,
+			long parentResourceClassNameId, long parentResourcePrimKey,
+			String urlTitle, KBArticle kbArticle, String[] sections,
 			ServiceContext serviceContext)
 		throws Exception {
 
 		KBArticle importedKBArticle = _kbArticleLocalService.addKBArticle(
-			kbArticle.getExternalReferenceCode(), userId,
-			parentResourceClassNameId, parentResourcePrimKey,
-			kbArticle.getTitle(), kbArticle.getUrlTitle(),
+			externalReferenceCode, userId, parentResourceClassNameId,
+			parentResourcePrimKey, kbArticle.getTitle(), urlTitle,
 			kbArticle.getContent(), kbArticle.getDescription(), sections,
 			kbArticle.getSourceURL(), kbArticle.getDisplayDate(),
 			kbArticle.getExpirationDate(), kbArticle.getReviewDate(), null,
@@ -385,6 +395,37 @@ public class KBArticleStagedModelDataHandler
 		}
 	}
 
+	private DLFileEntry _fetchImportedDLFileEntry(
+		PortletDataContext portletDataContext, FileEntry fileEntry) {
+
+		if (portletDataContext.isDataStrategyMirror()) {
+			return _dlFileEntryLocalService.fetchFileEntry(
+				fileEntry.getUuid(), portletDataContext.getScopeGroupId());
+		}
+
+		Map<Long, Long> dlFileEntryIds =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				DLFileEntry.class);
+
+		return _dlFileEntryLocalService.fetchDLFileEntry(
+			MapUtil.getLong(dlFileEntryIds, fileEntry.getFileEntryId()));
+	}
+
+	private KBArticle _fetchKBArticleByUrlTitle(
+		PortletDataContext portletDataContext, KBArticle kbArticle) {
+
+		Map<Long, Long> kbFolderIds =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				KBFolder.class);
+
+		long kbFolderId = MapUtil.getLong(
+			kbFolderIds, kbArticle.getKbFolderId(), kbArticle.getKbFolderId());
+
+		return _kbArticleLocalService.fetchLatestKBArticleByUrlTitle(
+			portletDataContext.getScopeGroupId(), kbFolderId,
+			kbArticle.getUrlTitle(), WorkflowConstants.STATUS_ANY);
+	}
+
 	private KBArticle _findExistingKBArticle(
 		PortletDataContext portletDataContext, long resourcePrimaryKey,
 		KBArticle kbArticle, ServiceContext serviceContext) {
@@ -413,16 +454,7 @@ public class KBArticleStagedModelDataHandler
 			return existingKBArticle;
 		}
 
-		Map<Long, Long> kbFolderIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				KBFolder.class);
-
-		long kbFolderId = MapUtil.getLong(
-			kbFolderIds, kbArticle.getKbFolderId(), kbArticle.getKbFolderId());
-
-		return _kbArticleLocalService.fetchLatestKBArticleByUrlTitle(
-			portletDataContext.getScopeGroupId(), kbFolderId,
-			kbArticle.getUrlTitle(), WorkflowConstants.STATUS_ANY);
+		return _fetchKBArticleByUrlTitle(portletDataContext, kbArticle);
 	}
 
 	private InputStream _getKBArticalAttachmentInputStream(
@@ -479,17 +511,12 @@ public class KBArticleStagedModelDataHandler
 			FileEntry fileEntry =
 				(FileEntry)portletDataContext.getZipEntryAsObject(path);
 
-			if (fileEntries.get(fileEntry.getUuid()) != null) {
-				fileEntries.remove(fileEntry.getUuid());
-
-				continue;
-			}
-
-			DLFileEntry importedFileEntry =
-				_dlFileEntryLocalService.fetchFileEntry(
-					fileEntry.getUuid(), portletDataContext.getScopeGroupId());
+			DLFileEntry importedFileEntry = _fetchImportedDLFileEntry(
+				portletDataContext, fileEntry);
 
 			if (importedFileEntry != null) {
+				fileEntries.remove(importedFileEntry.getUuid());
+
 				if (importedFileEntry.getFolderId() !=
 						importedKBArticle.getAttachmentsFolderId()) {
 

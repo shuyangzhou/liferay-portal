@@ -65,7 +65,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Calendar;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -682,13 +681,19 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
 
-		long billingAddressId = ParamUtil.getLong(
-			actionRequest, "billingAddressId");
-		String name = ParamUtil.getString(actionRequest, "name");
-		long shippingAddressId = ParamUtil.getLong(
-			actionRequest, "shippingAddressId");
+		long billingAddressId = GetterUtil.getLong(
+			ParamUtil.getString(
+				actionRequest, "billingAddressId",
+				String.valueOf(commerceOrder.getBillingAddressId())));
+		String name = ParamUtil.getString(
+			actionRequest, "name", commerceOrder.getName());
 		String purchaseOrderNumber = ParamUtil.getString(
-			actionRequest, "purchaseOrderNumber");
+			actionRequest, "purchaseOrderNumber",
+			commerceOrder.getPurchaseOrderNumber());
+		long shippingAddressId = GetterUtil.getLong(
+			ParamUtil.getString(
+				actionRequest, "shippingAddressId",
+				String.valueOf(commerceOrder.getShippingAddressId())));
 
 		_commerceOrderService.updateCommerceOrder(
 			commerceOrder.getExternalReferenceCode(), commerceOrderId,
@@ -762,16 +767,6 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, "requestedDeliveryDateDay");
 		int requestedDeliveryDateYear = ParamUtil.getInteger(
 			actionRequest, "requestedDeliveryDateYear");
-		int requestedDeliveryDateHour = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateHour");
-		int requestedDeliveryDateMinute = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateMinute");
-		int requestedDeliveryDateAmPm = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateAmPm");
-
-		if (requestedDeliveryDateAmPm == Calendar.PM) {
-			requestedDeliveryDateHour += 12;
-		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CommerceOrder.class.getName(), actionRequest);
@@ -779,8 +774,7 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 		_commerceOrderService.updateInfo(
 			commerceOrder.getCommerceOrderId(), commerceOrder.getPrintedNote(),
 			requestedDeliveryDateMonth, requestedDeliveryDateDay,
-			requestedDeliveryDateYear, requestedDeliveryDateHour,
-			requestedDeliveryDateMinute, serviceContext);
+			requestedDeliveryDateYear, 0, 0, serviceContext);
 	}
 
 	private void _updateShippingAddress(ActionRequest actionRequest)

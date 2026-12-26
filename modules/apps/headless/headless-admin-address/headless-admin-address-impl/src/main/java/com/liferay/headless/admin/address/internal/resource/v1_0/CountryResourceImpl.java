@@ -257,6 +257,21 @@ public class CountryResourceImpl
 				country.getSubjectToVAT(),
 				serviceBuilderCountry.isSubjectToVAT()));
 
+		if (country.getTitle_i18n() != null) {
+			_countryLocalService.updateCountryLocalizations(
+				serviceBuilderCountry,
+				HashMapBuilder.putAll(
+					serviceBuilderCountry.getLanguageIdToTitleMap()
+				).putAll(
+					country.getTitle_i18n()
+				).build());
+		}
+
+		if (country.getGroupFilterEnabled() != null) {
+			serviceBuilderCountry = _countryService.updateGroupFilterEnabled(
+				countryId, country.getGroupFilterEnabled());
+		}
+
 		return _toCountry(
 			_updateNestedResources(country, false, serviceBuilderCountry));
 	}
@@ -359,11 +374,22 @@ public class CountryResourceImpl
 				region.getExternalReferenceCode(),
 				contextCompany.getCompanyId());
 
-		if (serviceBuilderRegion != null) {
+		if ((serviceBuilderRegion != null) &&
+			(serviceBuilderRegion.getCountryId() ==
+				serviceBuilderCountry.getCountryId())) {
+
 			serviceBuilderRegion = _regionService.updateRegion(
 				region.getExternalReferenceCode(),
-				serviceBuilderRegion.getRegionId(), region.getActive(),
-				region.getName(), region.getPosition(), region.getRegionCode());
+				serviceBuilderRegion.getRegionId(),
+				GetterUtil.getBoolean(
+					region.getActive(), serviceBuilderRegion.isActive()),
+				GetterUtil.getString(
+					region.getName(), serviceBuilderRegion.getName()),
+				GetterUtil.getDouble(
+					region.getPosition(), serviceBuilderRegion.getPosition()),
+				GetterUtil.getString(
+					region.getRegionCode(),
+					serviceBuilderRegion.getRegionCode()));
 		}
 		else {
 			serviceBuilderRegion = _regionService.addRegion(
@@ -376,7 +402,12 @@ public class CountryResourceImpl
 
 		if (region.getTitle_i18n() != null) {
 			_regionLocalService.updateRegionLocalizations(
-				serviceBuilderRegion, region.getTitle_i18n());
+				serviceBuilderRegion,
+				HashMapBuilder.putAll(
+					serviceBuilderRegion.getLanguageIdToTitleMap()
+				).putAll(
+					region.getTitle_i18n()
+				).build());
 		}
 
 		return serviceBuilderRegion;

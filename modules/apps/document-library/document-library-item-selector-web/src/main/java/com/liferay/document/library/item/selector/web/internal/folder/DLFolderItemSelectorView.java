@@ -165,7 +165,8 @@ public class DLFolderItemSelectorView
 				(HttpServletRequest)servletRequest, portletURL, repositoryId,
 				itemSelectorCriterion.getSelectedFolderId(),
 				itemSelectorCriterion.getSelectedRepositoryId(),
-				itemSelectorCriterion.isShowGroupSelector()));
+				itemSelectorCriterion.isShowGroupSelector(),
+				itemSelectorCriterion.isShowMountFolder()));
 
 		requestDispatcher.include(servletRequest, servletResponse);
 	}

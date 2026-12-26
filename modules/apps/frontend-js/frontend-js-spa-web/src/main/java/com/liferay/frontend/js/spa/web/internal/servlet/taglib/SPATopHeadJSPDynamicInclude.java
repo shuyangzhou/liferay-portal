@@ -7,6 +7,7 @@ package com.liferay.frontend.js.spa.web.internal.servlet.taglib;
 
 import com.liferay.frontend.js.loader.modules.extender.esm.ESImportUtil;
 import com.liferay.frontend.js.spa.web.internal.configuration.SPAConfiguration;
+import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.osgi.util.StringPlus;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
@@ -170,6 +172,10 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 			_getNavigationExceptionSelectorTracker(bundleContext);
 
 		_navigationExceptionSelectorTracker.open();
+
+		_portletServiceTracker = ServiceTrackerFactory.open(
+			bundleContext, Portlet.class,
+			new PortletServiceTrackerCustomizer());
 	}
 
 	@Deactivate
@@ -179,6 +185,8 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 		}
 
 		_navigationExceptionSelectorTracker = null;
+
+		_portletServiceTracker.close();
 	}
 
 	private JSONArray _getExcludedPathsJSONArray(
@@ -395,7 +403,7 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 					portlet -> {
 						if (!portlet.isSinglePageApplication() &&
 							!portlet.isUndeployedPortlet() &&
-							portlet.isActive() && portlet.isReady()) {
+							portlet.isReady()) {
 
 							portletsBlacklistJSONArray.put(
 								portlet.getPortletId());
@@ -461,9 +469,46 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 	@Reference
 	private PortletLocalService _portletLocalService;
 
+	private ServiceTracker<Portlet, ServiceReference<Portlet>>
+		_portletServiceTracker;
 	private final Map<Long, JSONArray> _portletsBlacklistJSONArrays =
 		new ConcurrentHashMap<>();
 	private String _redirectParamName;
 	private JSONArray _validStatusCodesJSONArray;
+
+	private class PortletServiceTrackerCustomizer
+		implements ServiceTrackerCustomizer
+			<Portlet, ServiceReference<Portlet>> {
+
+		@Override
+		public ServiceReference<Portlet> addingService(
+			ServiceReference<Portlet> serviceReference) {
+
+			_clearPortletsBlacklists();
+
+			return serviceReference;
+		}
+
+		@Override
+		public void modifiedService(
+			ServiceReference<Portlet> serviceReference,
+			ServiceReference<Portlet> trackedServiceReference) {
+		}
+
+		@Override
+		public void removedService(
+			ServiceReference<Portlet> serviceReference,
+			ServiceReference<Portlet> trackedServiceReference) {
+
+			_clearPortletsBlacklists();
+		}
+
+		private void _clearPortletsBlacklists() {
+			_portletsBlacklistJSONArrays.clear();
+
+			_initScripts.clear();
+		}
+
+	}
 
 }

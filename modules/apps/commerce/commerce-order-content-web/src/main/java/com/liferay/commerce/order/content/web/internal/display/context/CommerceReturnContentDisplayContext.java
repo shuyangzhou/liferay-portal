@@ -641,33 +641,6 @@ public class CommerceReturnContentDisplayContext {
 		return StringPool.BLANK;
 	}
 
-	public String getReturnStatus() {
-		CommerceReturn commerceReturn = getCommerceReturn();
-
-		if (commerceReturn == null) {
-			return CommerceReturnConstants.RETURN_STATUS_DRAFT;
-		}
-
-		return commerceReturn.getReturnStatus();
-	}
-
-	public String getReturnStatusDisplayType() {
-		String returnStatus = getReturnStatus();
-
-		if (returnStatus.equals(
-				CommerceReturnConstants.RETURN_STATUS_COMPLETED)) {
-
-			return "success";
-		}
-		else if (returnStatus.equals(
-					CommerceReturnConstants.RETURN_STATUS_DRAFT)) {
-
-			return "info";
-		}
-
-		return StringPool.BLANK;
-	}
-
 	public Map<String, Object> getReturnableOrderItemsContextParams() {
 		try {
 			CommerceReturn commerceReturn = getCommerceReturn();

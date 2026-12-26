@@ -42,18 +42,17 @@ public class MoveAssetCategoryMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, "parentCategoryId");
 		long vocabularyId = ParamUtil.getLong(actionRequest, "vocabularyId");
 
-		if ((vocabularyId <= 0) && (parentCategoryId <= 0)) {
-			throw new NoSuchVocabularyException();
-		}
-
-		long categoryId = ParamUtil.getLong(actionRequest, "categoryId");
-
-		if (vocabularyId <= 0) {
-			AssetCategory parentCategory = _assetCategoryService.fetchCategory(
+		if (parentCategoryId > 0) {
+			AssetCategory parentCategory = _assetCategoryService.getCategory(
 				parentCategoryId);
 
 			vocabularyId = parentCategory.getVocabularyId();
 		}
+		else if (vocabularyId <= 0) {
+			throw new NoSuchVocabularyException();
+		}
+
+		long categoryId = ParamUtil.getLong(actionRequest, "categoryId");
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			AssetCategory.class.getName(), actionRequest);

@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.taglib.servlet.PageContextFactoryUtil;
@@ -65,15 +64,11 @@ public class LocalizationSelectFragmentRenderer implements FragmentRenderer {
 		FragmentRendererContext fragmentRendererContext) {
 
 		try {
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
+			return _jsonFactory.createJSONObject(
 				StringUtil.read(
 					LocalizationSelectFragmentRenderer.class.
 						getResourceAsStream(
 							"dependencies/configuration.json")));
-
-			return _fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
-				ResourceBundleUtil.getBundle("content.Language", getClass()));
 		}
 		catch (IOException | JSONException exception) {
 			if (_log.isDebugEnabled()) {

@@ -66,22 +66,9 @@ public class PlacedOrderItemResourceImpl
 					externalReferenceCode);
 		}
 
-		return SearchUtil.search(
-			null, booleanQuery -> booleanQuery.getPreBooleanFilter(), null,
-			CommerceOrderItem.class.getName(), search, pagination,
-			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
-			searchContext -> {
-				searchContext.setAttribute(
-					"commerceOrderId", commerceOrder.getCommerceOrderId());
-				searchContext.setAttribute("parentCommerceOrderItemId", 0L);
-				searchContext.setCompanyId(contextCompany.getCompanyId());
-			},
-			sorts,
-			document -> _toPlacedOrderItem(
-				commerceOrder.getCommerceAccountId(),
-				_commerceOrderItemService.getCommerceOrderItem(
-					GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)))));
+		return getPlacedOrderPlacedOrderItemsPage(
+			commerceOrder.getCommerceOrderId(), search, skuId, pagination,
+			sorts);
 	}
 
 	@Override
@@ -142,6 +129,7 @@ public class PlacedOrderItemResourceImpl
 			searchContext -> {
 				searchContext.setAttribute(
 					"commerceOrderId", commerceOrder.getCommerceOrderId());
+				searchContext.setAttribute("CPInstanceId", skuId);
 				searchContext.setAttribute("parentCommerceOrderItemId", 0L);
 				searchContext.setCompanyId(contextCompany.getCompanyId());
 			},

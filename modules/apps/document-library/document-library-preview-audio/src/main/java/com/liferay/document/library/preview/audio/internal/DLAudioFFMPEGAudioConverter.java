@@ -12,14 +12,13 @@ import com.liferay.petra.io.AutoDeleteFileInputStream;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.BufferedReader;
@@ -33,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
@@ -58,26 +58,33 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 
 		File destinationFile = FileUtil.createTempFile(format);
 
-		Properties audioProperties = PropsUtil.getProperties(
-			PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO, false);
+		try {
+			Properties audioProperties = PropsUtil.getProperties(
+				PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO, false);
 
-		_runFFMPEGCommand(
-			Arrays.asList(
-				"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:a",
-				String.valueOf(
-					_getProperty(
-						audioProperties,
-						PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_BIT_RATE, format,
-						_AUDIO_BIT_RATE_DEFAULT)),
-				"-ar",
-				String.valueOf(
-					_getProperty(
-						audioProperties,
-						PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_SAMPLE_RATE,
-						format, _AUDIO_SAMPLE_RATE_DEFAULT)),
-				destinationFile.getAbsolutePath()));
+			_runFFMPEGCommand(
+				Arrays.asList(
+					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:a",
+					String.valueOf(
+						_getProperty(
+							audioProperties,
+							PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_BIT_RATE,
+							format, _AUDIO_BIT_RATE_DEFAULT)),
+					"-ar",
+					String.valueOf(
+						_getProperty(
+							audioProperties,
+							PropsKeys.DL_FILE_ENTRY_PREVIEW_AUDIO_SAMPLE_RATE,
+							format, _AUDIO_SAMPLE_RATE_DEFAULT)),
+					destinationFile.getAbsolutePath()));
 
-		return new AutoDeleteFileInputStream(destinationFile);
+			return new AutoDeleteFileInputStream(destinationFile);
+		}
+		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
+			throw exception;
+		}
 	}
 
 	@Override
@@ -113,15 +120,21 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 				DLAudioFFMPEGAudioConverterConfiguration.class, properties);
 	}
 
-	private void _consumeProcessInputStream(InputStream inputStream)
+	private boolean _consumeProcessInputStream(InputStream inputStream)
 		throws IOException {
+
+		boolean consumed = false;
 
 		BufferedReader bufferedReader = new BufferedReader(
 			new InputStreamReader(inputStream));
 
 		while (bufferedReader.ready()) {
-			bufferedReader.readLine();
+			bufferedReader.read();
+
+			consumed = true;
 		}
+
+		return consumed;
 	}
 
 	private int _getProperty(
@@ -147,9 +160,24 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 
 		InputStream inputStream = process.getInputStream();
 
+		long lastOutputTime = System.currentTimeMillis();
+
 		while (true) {
 			try {
-				_consumeProcessInputStream(inputStream);
+				if (_consumeProcessInputStream(inputStream)) {
+					lastOutputTime = System.currentTimeMillis();
+				}
+				else if ((System.currentTimeMillis() - lastOutputTime) >
+							_TIMEOUT) {
+
+					process.destroyForcibly();
+
+					throw new TimeoutException(
+						StringBundler.concat(
+							"FFMPEG command ",
+							StringUtil.merge(ffmpegCommand, StringPool.SPACE),
+							" had no output for ", _TIMEOUT, " ms"));
+				}
 
 				if (!process.waitFor(5, TimeUnit.SECONDS)) {
 					continue;
@@ -166,9 +194,9 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 				return;
 			}
 			catch (InterruptedException interruptedException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(interruptedException);
-				}
+				process.destroyForcibly();
+
+				throw interruptedException;
 			}
 		}
 	}
@@ -177,8 +205,8 @@ public class DLAudioFFMPEGAudioConverter implements AudioConverter {
 
 	private static final int _AUDIO_SAMPLE_RATE_DEFAULT = 44100;
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		DLAudioFFMPEGAudioConverter.class);
+	private static final long _TIMEOUT = TimeUnit.SECONDS.toMillis(
+		PropsValues.DL_FILE_ENTRY_PREVIEW_GENERATION_TIMEOUT_GHOSTSCRIPT);
 
 	private volatile DLAudioFFMPEGAudioConverterConfiguration
 		_dlAudioFFMPEGAudioConverterConfiguration;

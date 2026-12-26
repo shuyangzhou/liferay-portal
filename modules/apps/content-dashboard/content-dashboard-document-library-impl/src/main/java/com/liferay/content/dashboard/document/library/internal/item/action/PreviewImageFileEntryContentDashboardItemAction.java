@@ -6,12 +6,10 @@
 package com.liferay.content.dashboard.document.library.internal.item.action;
 
 import com.liferay.content.dashboard.item.action.ContentDashboardItemAction;
-import com.liferay.info.field.InfoFieldValue;
-import com.liferay.info.item.InfoItemFieldValues;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
-import com.liferay.petra.string.StringPool;
+import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 
 import java.util.Locale;
 
@@ -22,13 +20,13 @@ public class PreviewImageFileEntryContentDashboardItemAction
 	implements ContentDashboardItemAction {
 
 	public PreviewImageFileEntryContentDashboardItemAction(
-		FileEntry fileEntry,
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider,
-		Language language) {
+		DLURLHelper dlURLHelper, FileEntry fileEntry, Language language,
+		ThemeDisplay themeDisplay) {
 
+		_dlURLHelper = dlURLHelper;
 		_fileEntry = fileEntry;
-		_infoItemFieldValuesProvider = infoItemFieldValuesProvider;
 		_language = language;
+		_themeDisplay = themeDisplay;
 	}
 
 	@Override
@@ -53,23 +51,18 @@ public class PreviewImageFileEntryContentDashboardItemAction
 
 	@Override
 	public String getURL() {
-		InfoItemFieldValues infoItemFieldValues =
-			_infoItemFieldValuesProvider.getInfoItemFieldValues(_fileEntry);
-
-		InfoFieldValue<Object> infoFieldValue =
-			infoItemFieldValues.getInfoFieldValue("previewImage");
-
-		if (infoFieldValue == null) {
-			return StringPool.BLANK;
+		if (_url != null) {
+			return _url;
 		}
 
-		Object value = infoFieldValue.getValue();
-
-		if (value == null) {
-			return StringPool.BLANK;
+		try {
+			_url = _dlURLHelper.getImagePreviewURL(_fileEntry, _themeDisplay);
+		}
+		catch (Exception exception) {
+			throw new RuntimeException(exception);
 		}
 
-		return value.toString();
+		return _url;
 	}
 
 	@Override
@@ -77,9 +70,10 @@ public class PreviewImageFileEntryContentDashboardItemAction
 		return getURL();
 	}
 
+	private final DLURLHelper _dlURLHelper;
 	private final FileEntry _fileEntry;
-	private final InfoItemFieldValuesProvider<FileEntry>
-		_infoItemFieldValuesProvider;
 	private final Language _language;
+	private final ThemeDisplay _themeDisplay;
+	private String _url;
 
 }

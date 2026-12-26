@@ -21,8 +21,10 @@ import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -73,15 +75,32 @@ public class
 	private List<CPDefinitionSpecificationOptionValue>
 		_getCPDefinitionSpecificationOptionValues(CPDefinition cpDefinition) {
 
-		List<CPDefinitionSpecificationOptionValue>
-			cpDefinitionSpecificationOptionValues = new ArrayList<>();
+		Map<Long, List<CPDefinitionSpecificationOptionValue>>
+			cpDefinitionSpecificationOptionValuesMap = new HashMap<>();
 
-		cpDefinitionSpecificationOptionValues.addAll(
-			_cpDefinitionSpecificationOptionValueLocalService.
-				getCPDefinitionSpecificationOptionValues(
-					cpDefinition.getCPDefinitionId(),
+		for (CPDefinitionSpecificationOptionValue
+				cpDefinitionSpecificationOptionValue :
+					_cpDefinitionSpecificationOptionValueLocalService.
+						getCPDefinitionSpecificationOptionValues(
+							cpDefinition.getCPDefinitionId(), true,
+							QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			List<CPDefinitionSpecificationOptionValue>
+				cpOptionCategoryCPDefinitionSpecificationOptionValues =
+					cpDefinitionSpecificationOptionValuesMap.computeIfAbsent(
+						cpDefinitionSpecificationOptionValue.
+							getCPOptionCategoryId(),
+						cpOptionCategoryId -> new ArrayList<>());
+
+			cpOptionCategoryCPDefinitionSpecificationOptionValues.add(
+				cpDefinitionSpecificationOptionValue);
+		}
+
+		List<CPDefinitionSpecificationOptionValue>
+			cpDefinitionSpecificationOptionValues = new ArrayList<>(
+				cpDefinitionSpecificationOptionValuesMap.getOrDefault(
 					CPOptionCategoryConstants.DEFAULT_CP_OPTION_CATEGORY_ID,
-					true));
+					Collections.emptyList()));
 
 		List<CPOptionCategory> cpOptionCategories =
 			_cpOptionCategoryLocalService.getCPOptionCategories(
@@ -90,10 +109,9 @@ public class
 
 		for (CPOptionCategory cpOptionCategory : cpOptionCategories) {
 			cpDefinitionSpecificationOptionValues.addAll(
-				_cpDefinitionSpecificationOptionValueLocalService.
-					getCPDefinitionSpecificationOptionValues(
-						cpDefinition.getCPDefinitionId(),
-						cpOptionCategory.getCPOptionCategoryId(), true));
+				cpDefinitionSpecificationOptionValuesMap.getOrDefault(
+					cpOptionCategory.getCPOptionCategoryId(),
+					Collections.emptyList()));
 		}
 
 		return cpDefinitionSpecificationOptionValues;

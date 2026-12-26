@@ -444,7 +444,7 @@ components:
                     type: integer
                 galleryEnabled:
                     description:
-                        When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on write.
+                        When true the attachment is exposed in the storefront product gallery. Defaults to true when omitted on create.
                     example: true
                     type: boolean
                 id:
@@ -456,7 +456,7 @@ components:
                     type: integer
                 neverExpire:
                     description:
-                        When true the attachment never expires and `expirationDate` is ignored. Defaults to false on write.
+                        When true the attachment never expires and `expirationDate` is ignored. Defaults to false on create; on update, defaults to true when neither the request nor the attachment has an `expirationDate`.
                     example: true
                     type: boolean
                 options:
@@ -3897,7 +3897,7 @@ components:
                     type: object
                 precision:
                     description:
-                        Number of decimal places allowed for quantities expressed in this unit of measure; required and used to scale `incrementalOrderQuantity`, `pricingQuantity`, and `rate` with half-up rounding.
+                        Number of decimal places allowed for quantities expressed in this unit of measure; required and used to scale `incrementalOrderQuantity` and `pricingQuantity` with half-up rounding.
                     example: 3
                     type: integer
                 pricingQuantity:
@@ -3928,7 +3928,7 @@ components:
                     type: number
                 rate:
                     description:
-                        Conversion factor from this unit to the SKU's base unit; required, must be greater than zero, and scaled to `precision` with half-up rounding.
+                        Conversion factor from this unit to the SKU's base unit; required and must be greater than zero.
                     example: 1.5
                     format: bigdecimal
                     minimum: 0

@@ -10,6 +10,7 @@ import com.liferay.headless.builder.constants.HeadlessBuilderConstants;
 import com.liferay.headless.builder.internal.application.endpoint.EndpointMatcher;
 import com.liferay.headless.builder.internal.helper.EndpointHelper;
 import com.liferay.petra.function.UnsafeFunction;
+import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
@@ -83,10 +84,16 @@ public class HeadlessBuilderResourceImpl {
 	@Produces({"application/json", "application/xml"})
 	public Response get(
 			@PathParam("path") String path,
-			@PathParam("parameter") String pathParameterValue)
+			@PathParam("parameter") String pathParameterValue,
+			@QueryParam("filter") String filterString,
+			@Context Pagination pagination,
+			@QueryParam("sort") String sortString)
 		throws Exception {
 
 		return _get(
+			() -> get(
+				filterString, pagination, path + "/" + pathParameterValue,
+				sortString),
 			path + "/" + pathParameterValue,
 			APIApplication.Endpoint.Scope.COMPANY,
 			endpoint -> _endpointHelper.getResponseEntityMap(
@@ -103,10 +110,16 @@ public class HeadlessBuilderResourceImpl {
 	public Response get(
 			@PathParam("scopeKey") String scopeKey,
 			@PathParam("path") String path,
-			@PathParam("parameter") String pathParameterValue)
+			@PathParam("parameter") String pathParameterValue,
+			@QueryParam("filter") String filterString,
+			@Context Pagination pagination,
+			@QueryParam("sort") String sortString)
 		throws Exception {
 
 		return _get(
+			() -> get(
+				filterString, pagination, path + "/" + pathParameterValue,
+				scopeKey, sortString),
 			path + "/" + pathParameterValue, APIApplication.Endpoint.Scope.SITE,
 			endpoint -> _endpointHelper.getResponseEntityMap(
 				_company.getCompanyId(), endpoint.getPathParameter(),
@@ -177,6 +190,27 @@ public class HeadlessBuilderResourceImpl {
 		return Response.ok(
 			successUnsafeFunction.apply(endpoint)
 		).build();
+	}
+
+	private <T> Response _get(
+			UnsafeSupplier<Response, Exception> collectionUnsafeSupplier,
+			String path, APIApplication.Endpoint.Scope scope,
+			UnsafeFunction<APIApplication.Endpoint, T, Exception>
+				successUnsafeFunction)
+		throws Exception {
+
+		APIApplication.Endpoint endpoint = _getEndpoint(
+			Http.Method.GET, path, scope);
+
+		if ((endpoint != null) &&
+			Objects.equals(
+				endpoint.getRetrieveType(),
+				APIApplication.Endpoint.RetrieveType.COLLECTION)) {
+
+			return collectionUnsafeSupplier.get();
+		}
+
+		return _get(path, scope, successUnsafeFunction);
 	}
 
 	private APIApplication.Endpoint _getEndpoint(

@@ -18,8 +18,6 @@ import com.liferay.layout.reports.web.internal.configuration.LayoutReportsGoogle
 import com.liferay.layout.reports.web.internal.configuration.provider.LayoutReportsGooglePageSpeedConfigurationProvider;
 import com.liferay.layout.reports.web.internal.data.provider.LayoutReportsDataProvider;
 import com.liferay.layout.seo.canonical.url.LayoutSEOCanonicalURLProvider;
-import com.liferay.layout.seo.kernel.LayoutSEOLink;
-import com.liferay.layout.seo.kernel.LayoutSEOLinkManager;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -49,7 +47,6 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -154,11 +151,8 @@ public class GetLayoutReportsGooglePageSpeedDataStrutsAction
 		ThemeDisplay themeDisplay) {
 
 		try {
-			LayoutSEOLink layoutSEOLink =
-				_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
-					layout, locale, canonicalURL, themeDisplay);
-
-			return layoutSEOLink.getHref();
+			return _layoutSEOCanonicalURLProvider.getCanonicalURL(
+				layout, locale, canonicalURL, themeDisplay);
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -235,6 +229,14 @@ public class GetLayoutReportsGooglePageSpeedDataStrutsAction
 		}
 	}
 
+	private String _getLanguageLabel(Locale locale, ThemeDisplay themeDisplay) {
+		return StringBundler.concat(
+			locale.getDisplayLanguage(themeDisplay.getLocale()),
+			StringPool.SPACE, StringPool.OPEN_PARENTHESIS,
+			locale.getDisplayCountry(themeDisplay.getLocale()),
+			StringPool.CLOSE_PARENTHESIS);
+	}
+
 	private String _getLayoutReportsIssuesURL(
 		Layout layout, ThemeDisplay themeDisplay, String url) {
 
@@ -243,25 +245,6 @@ public class GetLayoutReportsGooglePageSpeedDataStrutsAction
 				"/layout_reports/get_layout_reports_issues",
 			"groupId", String.valueOf(layout.getGroupId()), "p_l_id",
 			String.valueOf(layout.getPlid()), "url", url);
-	}
-
-	private String _getLocaleURL(
-		String canonicalURL, Locale defaultLocale, Layout layout, Locale locale,
-		ThemeDisplay themeDisplay) {
-
-		if (defaultLocale.equals(locale)) {
-			return _getCanonicalURL(canonicalURL, layout, locale, themeDisplay);
-		}
-
-		try {
-			return _layoutSEOCanonicalURLProvider.getCanonicalURL(
-				layout, locale, canonicalURL, themeDisplay);
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
-
-			return canonicalURL;
-		}
 	}
 
 	private JSONArray _getPageURLsJSONArray(
@@ -298,35 +281,20 @@ public class GetLayoutReportsGooglePageSpeedDataStrutsAction
 							return 1;
 						}
 
-						Locale locale = themeDisplay.getLocale();
+						String languageLabel1 = _getLanguageLabel(
+							locale1, themeDisplay);
 
-						String displayLanguage1 = locale1.getDisplayLanguage(
-							locale);
-						String displayLanguage2 = locale2.getDisplayLanguage(
-							locale);
-
-						if (StringUtil.equalsIgnoreCase(
-								displayLanguage1, displayLanguage2)) {
-
-							return -1;
-						}
-
-						return 1;
+						return languageLabel1.compareToIgnoreCase(
+							_getLanguageLabel(locale2, themeDisplay));
 					}),
 				locale -> {
-					String url = _getLocaleURL(
-						canonicalURL, defaultLocale, layout, locale,
-						themeDisplay);
+					String url = _getCanonicalURL(
+						canonicalURL, layout, locale, themeDisplay);
 
 					return HashMapBuilder.<String, Object>put(
 						"languageId", LocaleUtil.toW3cLanguageId(locale)
 					).put(
-						"languageLabel",
-						StringBundler.concat(
-							locale.getDisplayLanguage(themeDisplay.getLocale()),
-							StringPool.SPACE, StringPool.OPEN_PARENTHESIS,
-							locale.getDisplayCountry(themeDisplay.getLocale()),
-							StringPool.CLOSE_PARENTHESIS)
+						"languageLabel", _getLanguageLabel(locale, themeDisplay)
 					).put(
 						"layoutReportsIssuesURL",
 						_getLayoutReportsIssuesURL(layout, themeDisplay, url)
@@ -413,9 +381,6 @@ public class GetLayoutReportsGooglePageSpeedDataStrutsAction
 
 	@Reference
 	private LayoutSEOCanonicalURLProvider _layoutSEOCanonicalURLProvider;
-
-	@Reference
-	private LayoutSEOLinkManager _layoutSEOLinkManager;
 
 	@Reference
 	private Portal _portal;

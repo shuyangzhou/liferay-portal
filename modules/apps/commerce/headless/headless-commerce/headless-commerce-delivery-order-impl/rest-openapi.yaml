@@ -3214,7 +3214,7 @@ paths:
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/placed-order-shipping-address:
         get:
             description:
-                Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN. Returns 404 when the ERC does not resolve or the shipping address has been removed.
+                Returns the shipping address snapshot for the placed order addressed by ERC. The order must not be OPEN; when the shipping address is unset an empty PlacedOrderAddress is returned. Returns 404 when the ERC does not resolve.
             operationId: getPlacedOrderByExternalReferenceCodePlacedOrderShippingAddress
             parameters:
                 -   $ref: "#/components/parameters/externalReferenceCodePathParam"
@@ -4198,7 +4198,7 @@ paths:
     /placed-orders/{placedOrderId}/placed-order-shipping-address:
         get:
             description:
-                Returns the shipping address snapshot for the placed order addressed by ID. The order must not be OPEN. Returns 404 when the shipping address has been removed.
+                Returns the shipping address snapshot for the placed order addressed by ID. The order must not be OPEN. When the shipping address is unset an empty PlacedOrderAddress is returned.
             parameters:
                 -   $ref: "#/components/parameters/placedOrderIdPathParam"
             responses:

@@ -14,7 +14,8 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -29,22 +30,26 @@ public class AccountsDataSetDisplayContext extends BaseDisplayContext {
 
 	public AccountsDataSetDisplayContext(
 		Map<String, Object> configurationValues,
-		HttpServletRequest httpServletRequest, Language language,
-		Portal portal) {
+		HttpServletRequest httpServletRequest, Language language) {
 
 		super(configurationValues, httpServletRequest);
 
 		_language = language;
-		_portal = portal;
 
 		_commerceContext = (CommerceContext)httpServletRequest.getAttribute(
 			CommerceWebKeys.COMMERCE_CONTEXT);
 	}
 
 	public String getAPIURL() throws PortalException {
+		String accountEntryAllowedTypesString = StringUtil.merge(
+			_commerceContext.getAccountEntryAllowedTypes(), "', '");
+
 		return StringBundler.concat(
 			"/o/headless-commerce-delivery-catalog/v1.0/channels/",
-			_commerceContext.getCommerceChannelId(), "/accounts");
+			_commerceContext.getCommerceChannelId(), "/accounts?filter=",
+			URLCodec.encodeURL(
+				"type in ('" + accountEntryAllowedTypesString + "')", true),
+			"&sort=name:asc");
 	}
 
 	public Map<String, Object> getAdditionalProps() {
@@ -63,6 +68,5 @@ public class AccountsDataSetDisplayContext extends BaseDisplayContext {
 
 	private final CommerceContext _commerceContext;
 	private final Language _language;
-	private final Portal _portal;
 
 }

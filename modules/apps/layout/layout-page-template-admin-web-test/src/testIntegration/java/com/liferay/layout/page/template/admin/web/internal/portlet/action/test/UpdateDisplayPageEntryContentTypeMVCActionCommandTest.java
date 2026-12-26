@@ -27,6 +27,7 @@ import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.lock.LockManager;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -205,6 +206,45 @@ public class UpdateDisplayPageEntryContentTypeMVCActionCommandTest {
 
 		Assert.assertTrue(
 			SessionErrors.isEmpty(mockLiferayPortletActionRequest));
+	}
+
+	@Test
+	public void testUpdateDisplayPageEntryContentTypeWithOwnLock()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId());
+
+		DDMStructure ddmStructure = _addDDMStructure(serviceContext);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				null, serviceContext.getScopeGroupId(), 0, null,
+				_portal.getClassNameId(JournalArticle.class.getName()),
+				ddmStructure.getStructureKey(), RandomTestUtil.randomString(),
+				0, WorkflowConstants.STATUS_DRAFT, serviceContext);
+
+		Layout draftLayout = _layoutLocalService.fetchDraftLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_layoutLockManager.getLock(draftLayout, TestPropsValues.getUserId());
+
+		ReflectionTestUtil.invoke(
+			_mvcActionCommand, "doProcessAction",
+			new Class<?>[] {ActionRequest.class, ActionResponse.class},
+			_getMockLiferayPortletActionRequest(
+				layoutPageTemplateEntry, RandomTestUtil.randomString()),
+			new MockLiferayPortletActionResponse());
+
+		_assertLayoutPageTemplateEntry(
+			_portal.getClassNameId(AssetCategory.class.getName()), 0,
+			layoutPageTemplateEntry);
+
+		Assert.assertTrue(
+			_lockManager.hasLock(
+				TestPropsValues.getUserId(), Layout.class.getName(),
+				draftLayout.getPlid()));
 	}
 
 	@Test
@@ -440,6 +480,9 @@ public class UpdateDisplayPageEntryContentTypeMVCActionCommandTest {
 
 	@Inject
 	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
+
+	@Inject
+	private LockManager _lockManager;
 
 	@Inject(
 		filter = "mvc.command.name=/layout_page_template_admin/update_display_page_entry_content_type"

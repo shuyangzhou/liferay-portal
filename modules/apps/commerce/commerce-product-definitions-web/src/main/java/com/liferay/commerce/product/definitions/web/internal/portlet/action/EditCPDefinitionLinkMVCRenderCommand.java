@@ -7,11 +7,15 @@ package com.liferay.commerce.product.definitions.web.internal.portlet.action;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.definitions.web.internal.display.context.CPDefinitionLinkDisplayContext;
+import com.liferay.commerce.product.exception.NoSuchCPDefinitionLinkException;
 import com.liferay.commerce.product.links.CPDefinitionLinkTypeRegistry;
+import com.liferay.commerce.product.model.CPDefinitionLink;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.service.CPDefinitionLinkService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -39,14 +43,35 @@ public class EditCPDefinitionLinkMVCRenderCommand implements MVCRenderCommand {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 
-		CPDefinitionLinkDisplayContext cpDefinitionLinkDisplayContext =
-			new CPDefinitionLinkDisplayContext(
-				_actionHelper, _portal.getHttpServletRequest(renderRequest),
-				_cpDefinitionLinkService, _cpDefinitionLinkTypeRegistry,
-				_workflowDefinitionLinkLocalService);
+		try {
+			CPDefinitionLinkDisplayContext cpDefinitionLinkDisplayContext =
+				new CPDefinitionLinkDisplayContext(
+					_actionHelper, _portal.getHttpServletRequest(renderRequest),
+					_cpDefinitionLinkService, _cpDefinitionLinkTypeRegistry,
+					_workflowDefinitionLinkLocalService);
 
-		renderRequest.setAttribute(
-			WebKeys.PORTLET_DISPLAY_CONTEXT, cpDefinitionLinkDisplayContext);
+			renderRequest.setAttribute(
+				WebKeys.PORTLET_DISPLAY_CONTEXT,
+				cpDefinitionLinkDisplayContext);
+
+			CPDefinitionLink cpDefinitionLink =
+				_actionHelper.getCPDefinitionLink(renderRequest);
+
+			if (cpDefinitionLink == null) {
+				throw new NoSuchCPDefinitionLinkException();
+			}
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchCPDefinitionLinkException ||
+				exception instanceof PrincipalException) {
+
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
 
 		return "/edit_cp_definition_link.jsp";
 	}

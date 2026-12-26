@@ -121,6 +121,10 @@ public class PlacedOrderAddressResourceImpl
 			throw new NoSuchOrderException();
 		}
 
+		if (commerceOrder.getShippingAddressId() == 0) {
+			return new PlacedOrderAddress();
+		}
+
 		CommerceAddress commerceAddress =
 			_commerceAddressService.getCommerceAddress(
 				commerceOrder.getShippingAddressId());

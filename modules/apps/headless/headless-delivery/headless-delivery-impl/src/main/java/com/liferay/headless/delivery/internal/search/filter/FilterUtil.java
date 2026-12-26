@@ -83,7 +83,21 @@ public class FilterUtil {
 
 		@Override
 		public Filter visit(ExistsFilter existsFilter) {
-			return existsFilter;
+			return _createNestedQueryFilter(
+				existsFilter.getField(), existsFilter,
+				nestedFieldName -> {
+					BooleanQuery booleanQuery = new BooleanQuery();
+
+					BooleanFilter booleanFilter = new BooleanFilter();
+
+					booleanFilter.add(
+						new ExistsFilter(nestedFieldName),
+						BooleanClauseOccur.MUST);
+
+					booleanQuery.setPreBooleanFilter(booleanFilter);
+
+					return booleanQuery;
+				});
 		}
 
 		@Override

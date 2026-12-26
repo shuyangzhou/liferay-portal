@@ -48,7 +48,7 @@ public class AMCompanyThumbnailConfigurationUtil {
 		int dlFileEntryThumbnailMaxWidth = prefsProps.getInteger(
 			PropsKeys.DL_FILE_ENTRY_THUMBNAIL_MAX_WIDTH);
 
-		if ((dlFileEntryThumbnailMaxHeight > 0) &&
+		if ((dlFileEntryThumbnailMaxHeight > 0) ||
 			(dlFileEntryThumbnailMaxWidth > 0)) {
 
 			_createAMDocumentLibraryThumbnailConfiguration(
@@ -61,7 +61,7 @@ public class AMCompanyThumbnailConfigurationUtil {
 		int dlFileEntryThumbnailCustom1MaxWidth = prefsProps.getInteger(
 			PropsKeys.DL_FILE_ENTRY_THUMBNAIL_CUSTOM_1_MAX_WIDTH);
 
-		if ((dlFileEntryThumbnailCustom1MaxHeight > 0) &&
+		if ((dlFileEntryThumbnailCustom1MaxHeight > 0) ||
 			(dlFileEntryThumbnailCustom1MaxWidth > 0)) {
 
 			_createAMDocumentLibraryThumbnailConfiguration(
@@ -75,7 +75,7 @@ public class AMCompanyThumbnailConfigurationUtil {
 		int dlFileEntryThumbnailCustom2MaxWidth = prefsProps.getInteger(
 			PropsKeys.DL_FILE_ENTRY_THUMBNAIL_CUSTOM_2_MAX_WIDTH);
 
-		if ((dlFileEntryThumbnailCustom2MaxHeight > 0) &&
+		if ((dlFileEntryThumbnailCustom2MaxHeight > 0) ||
 			(dlFileEntryThumbnailCustom2MaxWidth > 0)) {
 
 			_createAMDocumentLibraryThumbnailConfiguration(

@@ -76,6 +76,11 @@ public class CollectionLayoutStructureItemImporter
 		String collectionItemItemId = PortalUUIDUtil.generate();
 
 		if (ArrayUtil.isNotEmpty(pageElements)) {
+			if (Validator.isNull(pageElements[0].getExternalReferenceCode())) {
+				pageElements[0].setExternalReferenceCode(
+					PortalUUIDUtil::generate);
+			}
+
 			collectionItemItemId = pageElements[0].getExternalReferenceCode();
 		}
 

@@ -281,7 +281,9 @@ public class PageElementDTOConverter
 		return _getPageElements(
 			DTOConverterContextUtil.getDTOConverterContext(
 				dtoConverterContext.isAcceptAllLanguages(),
-				HashMapBuilder.<String, Object>put(
+				HashMapBuilder.<String, Object>putAll(
+					dtoConverterContext.getAttributes()
+				).put(
 					"collectionInfoForm",
 					() -> {
 						Long scopeGroupId =
@@ -299,8 +301,6 @@ public class PageElementDTOConverter
 								layoutStructureItem,
 							scopeGroupId);
 					}
-				).putAll(
-					dtoConverterContext.getAttributes()
 				).build(),
 				dtoConverterContext.getDTOConverterRegistry(),
 				dtoConverterContext.getHttpServletRequest(),

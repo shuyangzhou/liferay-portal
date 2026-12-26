@@ -234,6 +234,16 @@ public class SegmentsEntryReindexMessageListenerTest {
 
 		Assert.assertEquals(
 			segmentsEntryRels.toString(), 1, segmentsEntryRels.size());
+
+		_roleLocalService.deleteUserRole(_user1.getUserId(), _role);
+
+		_invokeMessageListener();
+
+		segmentsEntryRels = _segmentsEntryRelLocalService.getSegmentsEntryRels(
+			_segmentsEntry.getSegmentsEntryId());
+
+		Assert.assertEquals(
+			segmentsEntryRels.toString(), 0, segmentsEntryRels.size());
 	}
 
 	private void _invokeMessageListener() throws Exception {

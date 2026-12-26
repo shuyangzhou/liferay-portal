@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.CopyLayoutThreadLocal;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
@@ -394,11 +395,21 @@ public class SegmentsExperienceUtil {
 	}
 
 	private static String _getSegmentsExperimentURL(
-		ThemeDisplay themeDisplay, String layoutFullURL,
-		long segmentsExperienceId) {
+			ThemeDisplay themeDisplay, String layoutFullURL,
+			long segmentsExperienceId)
+		throws Exception {
 
-		HttpComponentsUtil.addParameter(
-			layoutFullURL, "p_l_back_url", themeDisplay.getURLCurrent());
+		String backURL = themeDisplay.getURLCurrent();
+
+		if (themeDisplay.isLifecycleAction()) {
+			backURL = HttpComponentsUtil.addParameter(
+				PortalUtil.getLayoutRelativeURL(
+					themeDisplay.getLayout(), themeDisplay),
+				"p_l_mode", Constants.EDIT);
+		}
+
+		layoutFullURL = HttpComponentsUtil.addParameter(
+			layoutFullURL, "p_l_back_url", backURL);
 
 		return HttpComponentsUtil.addParameter(
 			layoutFullURL, "segmentsExperienceId", segmentsExperienceId);

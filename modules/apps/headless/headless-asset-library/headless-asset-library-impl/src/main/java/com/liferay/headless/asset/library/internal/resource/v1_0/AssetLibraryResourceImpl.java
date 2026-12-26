@@ -31,6 +31,7 @@ import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.DuplicateGroupExternalReferenceCodeException;
+import com.liferay.portal.kernel.exception.NoSuchGroupException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Company;
@@ -470,6 +471,12 @@ public class AssetLibraryResourceImpl
 
 		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 			groupExternalReferenceCode, contextCompany.getCompanyId());
+
+		if (group == null) {
+			throw new NoSuchGroupException(
+				"No group exists with external reference code " +
+					groupExternalReferenceCode);
+		}
 
 		return group.getGroupId();
 	}

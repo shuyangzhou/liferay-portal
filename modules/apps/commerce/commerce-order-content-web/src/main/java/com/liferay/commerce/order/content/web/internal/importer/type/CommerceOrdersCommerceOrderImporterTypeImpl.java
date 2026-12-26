@@ -10,8 +10,8 @@ import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.content.web.internal.importer.type.util.CommerceOrderImporterTypeUtil;
+import com.liferay.commerce.order.content.web.internal.item.CommerceOrderImporterItemImpl;
 import com.liferay.commerce.order.importer.item.CommerceOrderImporterItem;
-import com.liferay.commerce.order.importer.item.CommerceOrderImporterItemImpl;
 import com.liferay.commerce.order.importer.type.CommerceOrderImporterType;
 import com.liferay.commerce.price.CommerceOrderPriceCalculation;
 import com.liferay.commerce.product.availability.CPAvailabilityChecker;
@@ -85,7 +85,7 @@ public class CommerceOrdersCommerceOrderImporterTypeImpl
 			Object object)
 		throws Exception {
 
-		if ((object == null) || !(object instanceof CommerceOrder)) {
+		if (!(object instanceof CommerceOrder)) {
 			throw new CommerceOrderImporterTypeException();
 		}
 

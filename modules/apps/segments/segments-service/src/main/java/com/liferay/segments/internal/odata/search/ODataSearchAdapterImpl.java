@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.search.MatchAllQuery;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
+import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.TermRangeQuery;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
@@ -106,6 +107,7 @@ public class ODataSearchAdapterImpl implements ODataSearchAdapter {
 
 		try {
 			List<Long> primaryKeys = new ArrayList<>();
+			SearchContext searchContext = _createSearchContext(companyId);
 
 			_search(
 				_getBooleanQuery(
@@ -117,8 +119,15 @@ public class ODataSearchAdapterImpl implements ODataSearchAdapter {
 								document.get(primaryKeyFieldName)));
 					}
 				},
-				_indexerRegistry.getIndexer(className),
-				_createSearchContext(companyId), start, end);
+				_indexerRegistry.getIndexer(className), searchContext, start,
+				end);
+
+			String exceptionMessage = (String)searchContext.getAttribute(
+				"search.exception.message");
+
+			if (exceptionMessage != null) {
+				throw new SearchException(exceptionMessage);
+			}
 
 			return ArrayUtil.toLongArray(primaryKeys);
 		}

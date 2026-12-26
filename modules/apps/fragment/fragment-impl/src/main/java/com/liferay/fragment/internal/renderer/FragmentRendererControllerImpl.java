@@ -117,8 +117,10 @@ public class FragmentRendererControllerImpl
 					exception);
 			}
 
-			SessionErrors.add(
-				httpServletRequest, "fragmentEntryContentInvalid");
+			if (fragmentRendererContext.isEditMode()) {
+				SessionErrors.add(
+					httpServletRequest, "fragmentEntryContentInvalid");
+			}
 
 			if (fragmentRendererContext.isIndexMode() &&
 				(throwable.getCause() instanceof TemplateException)) {

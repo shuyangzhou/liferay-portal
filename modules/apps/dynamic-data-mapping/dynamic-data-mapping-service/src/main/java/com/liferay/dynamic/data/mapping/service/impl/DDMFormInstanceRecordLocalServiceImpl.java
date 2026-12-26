@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.service.impl;
 
+import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
@@ -574,6 +575,10 @@ public class DDMFormInstanceRecordLocalServiceImpl
 
 				formInstanceRecord = ddmFormInstanceRecordPersistence.update(
 					formInstanceRecord);
+
+				_mergeDraftAssetEntry(
+					userId, formInstanceRecord, formInstanceRecordVersion,
+					serviceContext.getLocale());
 			}
 		}
 		else {
@@ -753,6 +758,8 @@ public class DDMFormInstanceRecordLocalServiceImpl
 			DDMFormValues ddmFormValues, ServiceContext serviceContext)
 		throws PortalException {
 
+		_validate(ddmFormValues, serviceContext);
+
 		long recordId = counterLocalService.increment();
 
 		List<FileEntry> fileEntries = new ArrayList<>();
@@ -901,8 +908,6 @@ public class DDMFormInstanceRecordLocalServiceImpl
 			long ddmStructureVersionId, long groupId,
 			ServiceContext serviceContext)
 		throws PortalException {
-
-		_validate(ddmFormValues, serviceContext);
 
 		DDMFormInstance ddmFormInstance =
 			_ddmFormInstancePersistence.findByPrimaryKey(ddmFormInstanceId);
@@ -1126,6 +1131,45 @@ public class DDMFormInstanceRecordLocalServiceImpl
 		return lastAttributes.equals(latestAttributes);
 	}
 
+	private void _mergeDraftAssetEntry(
+			long userId, DDMFormInstanceRecord formInstanceRecord,
+			DDMFormInstanceRecordVersion formInstanceRecordVersion,
+			Locale locale)
+		throws PortalException {
+
+		if (Objects.equals(
+				formInstanceRecordVersion.getVersion(), _VERSION_DEFAULT)) {
+
+			return;
+		}
+
+		AssetEntry draftAssetEntry = _assetEntryLocalService.fetchEntry(
+			DDMFormInstanceRecord.class.getName(),
+			formInstanceRecordVersion.getFormInstanceRecordVersionId());
+
+		if (draftAssetEntry == null) {
+			return;
+		}
+
+		long[] assetCategoryIds = draftAssetEntry.getCategoryIds();
+
+		if (assetCategoryIds.length == 0) {
+			assetCategoryIds = null;
+		}
+
+		String[] assetTagNames = draftAssetEntry.getTagNames();
+
+		if (assetTagNames.length == 0) {
+			assetTagNames = null;
+		}
+
+		_updateAsset(
+			userId, formInstanceRecord, formInstanceRecordVersion,
+			assetCategoryIds, assetTagNames, locale, null);
+
+		_assetEntryLocalService.deleteEntry(draftAssetEntry);
+	}
+
 	private void _setIpAddress(
 		DDMFormInstanceRecord ddmFormInstanceRecord,
 		ServiceContext serviceContext) {
@@ -1246,8 +1290,6 @@ public class DDMFormInstanceRecordLocalServiceImpl
 			DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion,
 			DDMFormValues ddmFormValues, ServiceContext serviceContext)
 		throws PortalException {
-
-		_validate(ddmFormValues, serviceContext);
 
 		DDMFormInstance ddmFormInstance =
 			ddmFormInstanceRecordVersion.getFormInstance();

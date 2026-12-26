@@ -399,16 +399,11 @@ public class FragmentEntryFragmentRendererTest {
 
 		defaultFragmentRendererContext.setLocale(LocaleUtil.US);
 
-		HttpServletRequest httpServletRequest = new MockHttpServletRequest();
-
-		httpServletRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, _getThemeDisplay(httpServletRequest));
-
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
 
 		_fragmentRenderer.render(
-			defaultFragmentRendererContext, httpServletRequest,
+			defaultFragmentRendererContext, _getHttpServletRequest(),
 			mockHttpServletResponse);
 
 		String content = mockHttpServletResponse.getContentAsString();
@@ -427,7 +422,7 @@ public class FragmentEntryFragmentRendererTest {
 			mockHttpServletResponse = new MockHttpServletResponse();
 
 			_fragmentRenderer.render(
-				defaultFragmentRendererContext, httpServletRequest,
+				defaultFragmentRendererContext, _getHttpServletRequest(),
 				mockHttpServletResponse);
 
 			content = mockHttpServletResponse.getContentAsString();

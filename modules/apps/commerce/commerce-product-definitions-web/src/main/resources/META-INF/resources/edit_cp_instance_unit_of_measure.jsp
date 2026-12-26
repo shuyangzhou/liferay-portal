@@ -82,6 +82,12 @@ CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure = cpInstanceUnitOfMeasureDisplay
 									<aui:input helpMessage="base-unit-quantity-help" ignoreRequestValue="<%= true %>" label="base-unit-quantity" name="incrementalOrderQuantity" required="<%= true %>" type="text" value='<%= BeanParamUtil.getBigDecimalAsDouble(cpInstanceUnitOfMeasure, request, "incrementalOrderQuantity", CPInstanceUnitOfMeasure::getIncrementalOrderQuantity, BigDecimal.ZERO.doubleValue()) %>'>
 										<aui:validator name="number" />
 										<aui:validator name="min">0</aui:validator>
+
+										<aui:validator errorMessage='<%= LanguageUtil.format(request, "please-enter-a-value-greater-than-x", 0) %>' name="custom">
+											function(val) {
+												return /[1-9]/.test(val);
+											}
+										</aui:validator>
 									</aui:input>
 								</div>
 							</div>
@@ -132,6 +138,12 @@ CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure = cpInstanceUnitOfMeasureDisplay
 									<aui:input helpMessage="base-unit-quantity-help" ignoreRequestValue="<%= true %>" label="base-unit-quantity" name="incrementalOrderQuantity" required="<%= true %>" type="text" value='<%= BeanParamUtil.getBigDecimalAsDouble(cpInstanceUnitOfMeasure, request, "incrementalOrderQuantity", CPInstanceUnitOfMeasure::getIncrementalOrderQuantity, BigDecimal.ZERO.doubleValue()) %>'>
 										<aui:validator name="number" />
 										<aui:validator name="min">0</aui:validator>
+
+										<aui:validator errorMessage='<%= LanguageUtil.format(request, "please-enter-a-value-greater-than-x", 0) %>' name="custom">
+											function(val) {
+												return /[1-9]/.test(val);
+											}
+										</aui:validator>
 									</aui:input>
 								</div>
 

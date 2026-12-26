@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.navigation.taglib.servlet.taglib.NavigationMenuTag;
@@ -60,15 +59,7 @@ public class MenuDisplayFragmentRenderer implements FragmentRenderer {
 		FragmentRendererContext fragmentRendererContext) {
 
 		try {
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				StringUtil.read(
-					getClass(),
-					"/com/liferay/fragment/renderer/menu/display/internal" +
-						"/dependencies/configuration.json"));
-
-			return _fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
-				ResourceBundleUtil.getBundle("content.Language", getClass()));
+			return _jsonFactory.createJSONObject(_CONFIGURATION_JSON);
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {
@@ -204,11 +195,7 @@ public class MenuDisplayFragmentRenderer implements FragmentRenderer {
 		PrintWriter printWriter) {
 
 		String styles = StringUtil.replace(
-			StringUtil.read(
-				getClass(),
-				"/com/liferay/fragment/renderer/menu/display/internal" +
-					"/dependencies/styles.tmpl"),
-			"${", "}",
+			_TMPL_STYLES, "${", "}",
 			HashMapBuilder.put(
 				"fragmentElementId", fragmentElementId
 			).put(
@@ -234,6 +221,16 @@ public class MenuDisplayFragmentRenderer implements FragmentRenderer {
 
 		printWriter.write(styles);
 	}
+
+	private static final String _CONFIGURATION_JSON = StringUtil.read(
+		MenuDisplayFragmentRenderer.class,
+		"/com/liferay/fragment/renderer/menu/display/internal/dependencies" +
+			"/configuration.json");
+
+	private static final String _TMPL_STYLES = StringUtil.read(
+		MenuDisplayFragmentRenderer.class,
+		"/com/liferay/fragment/renderer/menu/display/internal/dependencies" +
+			"/styles.tmpl");
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		MenuDisplayFragmentRenderer.class);

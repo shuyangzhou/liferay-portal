@@ -8,7 +8,9 @@ package com.liferay.journal.internal.trash;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.journal.exception.ArticleIdException;
 import com.liferay.journal.internal.util.JournalUtil;
+import com.liferay.journal.internal.validation.JournalArticleModelValidator;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalArticleResource;
 import com.liferay.journal.model.JournalFolder;
@@ -39,6 +41,7 @@ import com.liferay.portal.kernel.trash.TrashHandler;
 import com.liferay.portal.kernel.trash.TrashRenderer;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.validation.ModelValidator;
 import com.liferay.trash.TrashHelper;
 import com.liferay.trash.constants.TrashActionKeys;
 import com.liferay.trash.constants.TrashEntryConstants;
@@ -295,21 +298,25 @@ public class JournalArticleTrashHandler extends BaseJournalTrashHandler {
 
 	@Override
 	public void updateTitle(long classPK, String name) throws PortalException {
-		JournalArticle article = _journalArticleLocalService.getLatestArticle(
-			classPK);
+		JournalArticleResource journalArticleResource =
+			_journalArticleResourceLocalService.getArticleResource(classPK);
 
-		article.setArticleId(name);
+		String articleId = JournalUtil.getArticleId(name);
 
-		article = _journalArticleLocalService.updateJournalArticle(article);
+		for (JournalArticle article :
+				_journalArticleLocalService.getArticles(
+					journalArticleResource.getGroupId(),
+					journalArticleResource.getArticleId())) {
 
-		JournalArticleResource articleResource =
-			_journalArticleResourceLocalService.getArticleResource(
-				article.getResourcePrimKey());
+			article.setArticleId(articleId);
 
-		articleResource.setArticleId(name);
+			_journalArticleLocalService.updateJournalArticle(article);
+		}
+
+		journalArticleResource.setArticleId(articleId);
 
 		_journalArticleResourceLocalService.updateJournalArticleResource(
-			articleResource);
+			journalArticleResource);
 	}
 
 	protected void checkDuplicateEntry(
@@ -356,6 +363,28 @@ public class JournalArticleTrashHandler extends BaseJournalTrashHandler {
 			long classPK, long trashEntryId, long containerModelId,
 			String originalTitle, String newName)
 		throws PortalException {
+
+		if (Validator.isNotNull(newName)) {
+			newName = JournalUtil.getArticleId(newName);
+
+			try {
+				JournalArticleModelValidator journalArticleModelValidator =
+					(JournalArticleModelValidator)_journalArticleModelValidator;
+
+				journalArticleModelValidator.validate(newName);
+			}
+			catch (ArticleIdException articleIdException) {
+				RestoreEntryException restoreEntryException =
+					new RestoreEntryException(
+						RestoreEntryException.INVALID_NAME, articleIdException);
+
+				restoreEntryException.setErrorMessage(
+					"please-enter-a-valid-name");
+				restoreEntryException.setTrashEntryId(trashEntryId);
+
+				throw restoreEntryException;
+			}
+		}
 
 		checkValidContainer(classPK, containerModelId);
 
@@ -415,6 +444,11 @@ public class JournalArticleTrashHandler extends BaseJournalTrashHandler {
 	)
 	private ModelResourcePermission<JournalArticle>
 		_journalArticleModelResourcePermission;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.journal.model.JournalArticle)"
+	)
+	private ModelValidator<JournalArticle> _journalArticleModelValidator;
 
 	@Reference
 	private JournalArticleResourceLocalService

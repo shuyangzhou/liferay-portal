@@ -130,14 +130,7 @@ public class BrowserModulesResolution {
 					return sortedErrors;
 				}
 			).put(
-				"explanation",
-				() -> {
-					if (_explanation != null) {
-						return _resolvedModuleNames;
-					}
-
-					return null;
-				}
+				"explanation", () -> _explanation
 			).put(
 				"moduleFlags", _flagsJSONObjects
 			).put(

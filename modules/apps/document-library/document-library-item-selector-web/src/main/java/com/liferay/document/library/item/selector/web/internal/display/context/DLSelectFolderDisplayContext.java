@@ -58,7 +58,7 @@ public class DLSelectFolderDisplayContext {
 		ModelResourcePermission<Folder> folderModelResourcePermission,
 		HttpServletRequest httpServletRequest, PortletURL portletURL,
 		long repositoryId, long selectedFolderId, long selectedRepositoryId,
-		boolean showGroupSelector) {
+		boolean showGroupSelector, boolean showMountFolder) {
 
 		_blockedFolderId = blockedFolderId;
 		_dlAppService = dlAppService;
@@ -71,6 +71,7 @@ public class DLSelectFolderDisplayContext {
 		_selectedFolderId = selectedFolderId;
 		_selectedRepositoryId = selectedRepositoryId;
 		_showGroupSelector = showGroupSelector;
+		_showMountFolder = showMountFolder;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -338,7 +339,7 @@ public class DLSelectFolderDisplayContext {
 
 	private boolean _isMountFolderVisible() {
 		return ParamUtil.getBoolean(
-			_httpServletRequest, "showMountFolder", true);
+			_httpServletRequest, "showMountFolder", _showMountFolder);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -356,6 +357,7 @@ public class DLSelectFolderDisplayContext {
 	private final long _selectedFolderId;
 	private final long _selectedRepositoryId;
 	private final boolean _showGroupSelector;
+	private final boolean _showMountFolder;
 	private final ThemeDisplay _themeDisplay;
 
 }

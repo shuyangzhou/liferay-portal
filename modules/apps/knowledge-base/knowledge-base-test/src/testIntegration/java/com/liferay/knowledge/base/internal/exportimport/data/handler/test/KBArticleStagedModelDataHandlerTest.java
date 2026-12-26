@@ -11,7 +11,11 @@ import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase
 import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.model.KBArticle;
+import com.liferay.knowledge.base.model.KBComment;
+import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
+import com.liferay.knowledge.base.service.KBCommentLocalService;
+import com.liferay.knowledge.base.service.KBFolderLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -28,6 +32,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -127,6 +132,63 @@ public class KBArticleStagedModelDataHandlerTest
 			_assertKBArticleAttachments(
 				new String[] {fileEntry1.getFileName()}, importedKBArticle);
 		}
+	}
+
+	@Test
+	public void testExportImportKBComment() throws Exception {
+		KBArticle kbArticle = _addKBArticle(
+			new Date(), KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			ClassNameLocalServiceUtil.getClassNameId(
+				KBFolderConstants.getClassName()),
+			_createServiceContext(stagingGroup));
+
+		KBComment kbComment = _kbCommentLocalService.addKBComment(
+			TestPropsValues.getUserId(),
+			ClassNameLocalServiceUtil.getClassNameId(
+				KBArticleConstants.getClassName()),
+			kbArticle.getResourcePrimKey(), StringUtil.randomString(),
+			_createServiceContext(stagingGroup));
+
+		exportImportStagedModel(kbComment);
+
+		KBArticle importedKBArticle = (KBArticle)getStagedModel(
+			kbArticle.getUuid(), liveGroup);
+
+		KBComment importedKBComment =
+			_kbCommentLocalService.getKBCommentByUuidAndGroupId(
+				kbComment.getUuid(), liveGroup.getGroupId());
+
+		Assert.assertEquals(
+			importedKBArticle.getResourcePrimKey(),
+			importedKBComment.getClassPK());
+	}
+
+	@Test
+	public void testExportImportKBFolderInRecycleBin() throws Exception {
+		KBFolder kbFolder = _kbFolderLocalService.addKBFolder(
+			null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+			ClassNameLocalServiceUtil.getClassNameId(
+				KBFolderConstants.getClassName()),
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			StringUtil.randomString(), StringUtil.randomString(),
+			_createServiceContext(stagingGroup));
+
+		exportImportStagedModel(kbFolder);
+
+		KBFolder importedKBFolder =
+			_kbFolderLocalService.getKBFolderByUuidAndGroupId(
+				kbFolder.getUuid(), liveGroup.getGroupId());
+
+		_kbFolderLocalService.moveKBFolderToTrash(
+			TestPropsValues.getUserId(), importedKBFolder.getKbFolderId());
+
+		exportImportStagedModel(kbFolder);
+
+		importedKBFolder = _kbFolderLocalService.getKBFolder(
+			importedKBFolder.getKbFolderId());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, importedKBFolder.getStatus());
 	}
 
 	@Test
@@ -312,5 +374,11 @@ public class KBArticleStagedModelDataHandlerTest
 
 	@Inject
 	private KBArticleLocalService _kbArticleLocalService;
+
+	@Inject
+	private KBCommentLocalService _kbCommentLocalService;
+
+	@Inject
+	private KBFolderLocalService _kbFolderLocalService;
 
 }

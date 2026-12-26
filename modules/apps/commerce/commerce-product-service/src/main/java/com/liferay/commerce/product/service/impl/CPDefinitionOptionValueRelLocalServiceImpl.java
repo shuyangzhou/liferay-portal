@@ -609,31 +609,24 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 			long cpDefinitionOptionRelId, long cpInstanceId)
 		throws PortalException {
 
-		List<CPInstanceOptionValueRel> cpInstanceCPInstanceOptionValueRels =
+		List<CPInstanceOptionValueRel> cpInstanceOptionValueRels =
 			_cpInstanceOptionValueRelPersistence.findByCDORI_CII(
 				cpDefinitionOptionRelId, cpInstanceId);
 
-		for (CPInstanceOptionValueRel cpInstanceCPInstanceOptionValueRel :
-				cpInstanceCPInstanceOptionValueRels) {
-
-			if (cpDefinitionOptionRelId !=
-					cpInstanceCPInstanceOptionValueRel.
-						getCPDefinitionOptionRelId()) {
-
-				continue;
-			}
-
-			return cpDefinitionOptionValueRelPersistence.findByPrimaryKey(
-				cpInstanceCPInstanceOptionValueRel.
-					getCPDefinitionOptionValueRelId());
+		if (cpInstanceOptionValueRels.isEmpty()) {
+			throw new NoSuchCPDefinitionOptionValueRelException(
+				String.format(
+					"Unable to find option value with commerce product " +
+						"definition option ID %d assigned to commerce " +
+							"product instance ID %d",
+					cpDefinitionOptionRelId, cpInstanceId));
 		}
 
-		throw new NoSuchCPDefinitionOptionValueRelException(
-			String.format(
-				"Unable to find option value with commerce product " +
-					"definition option ID %d assigned to commerce product " +
-						"instance ID %d",
-				cpDefinitionOptionRelId, cpInstanceId));
+		CPInstanceOptionValueRel cpInstanceOptionValueRel =
+			cpInstanceOptionValueRels.get(0);
+
+		return cpDefinitionOptionValueRelPersistence.findByPrimaryKey(
+			cpInstanceOptionValueRel.getCPDefinitionOptionValueRelId());
 	}
 
 	@Override

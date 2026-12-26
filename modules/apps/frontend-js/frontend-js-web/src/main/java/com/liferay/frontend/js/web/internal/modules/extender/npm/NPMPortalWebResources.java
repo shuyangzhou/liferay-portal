@@ -47,7 +47,8 @@ public class NPMPortalWebResources implements PortalWebResources {
 	protected void activate(BundleContext bundleContext) {
 		Bundle bundle = bundleContext.getBundle();
 
-		NPMJavaScriptLastModifiedUtil.setLastModified(bundle.getLastModified());
+		NPMJavaScriptLastModifiedUtil.updateLastModified(
+			bundle.getLastModified());
 	}
 
 	@Reference(target = "(osgi.web.symbolicname=com.liferay.frontend.js.web)")

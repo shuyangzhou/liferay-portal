@@ -43,7 +43,7 @@ public class ItemImportTaskPostAction implements ImportTaskPostAction {
 		if (importTaskContext.getOriginalUser() != null) {
 			User user = importTaskContext.getOriginalUser();
 
-			PrincipalThreadLocal.setName(user.getUserId());
+			PrincipalThreadLocal.setName(user.getUserId(), false);
 			batchEngineTaskItemDelegate.setContextUser(user);
 
 			importTaskContext.setOriginalUser(null);

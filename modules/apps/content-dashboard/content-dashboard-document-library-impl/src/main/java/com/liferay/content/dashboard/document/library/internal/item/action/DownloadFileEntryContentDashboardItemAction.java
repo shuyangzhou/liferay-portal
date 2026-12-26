@@ -6,12 +6,12 @@
 package com.liferay.content.dashboard.document.library.internal.item.action;
 
 import com.liferay.content.dashboard.item.action.ContentDashboardItemAction;
-import com.liferay.info.field.InfoFieldValue;
-import com.liferay.info.item.InfoItemFieldValues;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
+import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 
 import java.util.Locale;
@@ -24,13 +24,13 @@ public class DownloadFileEntryContentDashboardItemAction
 	implements ContentDashboardItemAction {
 
 	public DownloadFileEntryContentDashboardItemAction(
-		FileEntry fileEntry,
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider,
-		Language language) {
+		DLURLHelper dlURLHelper, FileEntry fileEntry, Language language,
+		ThemeDisplay themeDisplay) {
 
+		_dlURLHelper = dlURLHelper;
 		_fileEntry = fileEntry;
-		_infoItemFieldValuesProvider = infoItemFieldValuesProvider;
 		_language = language;
+		_themeDisplay = themeDisplay;
 	}
 
 	@Override
@@ -63,23 +63,20 @@ public class DownloadFileEntryContentDashboardItemAction
 			return StringPool.BLANK;
 		}
 
-		InfoItemFieldValues infoItemFieldValues =
-			_infoItemFieldValuesProvider.getInfoItemFieldValues(_fileEntry);
-
-		InfoFieldValue<Object> infoFieldValue =
-			infoItemFieldValues.getInfoFieldValue("downloadURL");
-
-		if (infoFieldValue == null) {
-			return StringPool.BLANK;
+		if (_url != null) {
+			return _url;
 		}
 
-		Object value = infoFieldValue.getValue();
-
-		if (value == null) {
-			return StringPool.BLANK;
+		try {
+			_url = _dlURLHelper.getDownloadURL(
+				_fileEntry, _fileEntry.getFileVersion(), _themeDisplay,
+				StringPool.BLANK);
+		}
+		catch (PortalException portalException) {
+			throw new RuntimeException(portalException);
 		}
 
-		return value.toString();
+		return _url;
 	}
 
 	@Override
@@ -87,9 +84,10 @@ public class DownloadFileEntryContentDashboardItemAction
 		return getURL();
 	}
 
+	private final DLURLHelper _dlURLHelper;
 	private final FileEntry _fileEntry;
-	private final InfoItemFieldValuesProvider<FileEntry>
-		_infoItemFieldValuesProvider;
 	private final Language _language;
+	private final ThemeDisplay _themeDisplay;
+	private String _url;
 
 }

@@ -517,27 +517,22 @@ public class AttachmentUtil {
 				ActionKeys.VIEW);
 		}
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			GetterUtil.getObject(
+				attachment.getDisplayDate(),
+				cpAttachmentFileEntry::getDisplayDate),
 			serviceContext.getTimeZone());
 
-		if (attachment.getDisplayDate() != null) {
-			displayCalendar = DateConfigUtil.convertDateToCalendar(
-				attachment.getDisplayDate());
+		Date expirationDate = attachment.getExpirationDate();
+
+		if ((expirationDate == null) &&
+			!LazyReferencingThreadLocal.isEnabled()) {
+
+			expirationDate = cpAttachmentFileEntry.getExpirationDate();
 		}
 
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		expirationCalendar.add(Calendar.MONTH, 1);
-
-		if (attachment.getExpirationDate() != null) {
-			expirationCalendar = DateConfigUtil.convertDateToCalendar(
-				attachment.getExpirationDate());
-		}
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			expirationDate, serviceContext.getTimeZone());
 
 		String options = _getJSON(
 			cpAttachmentFileEntry, cpDefinitionOptionRelService,
@@ -548,7 +543,10 @@ public class AttachmentUtil {
 			GetterUtil.getLong(
 				attachment.getId(),
 				cpAttachmentFileEntry.getCPAttachmentFileEntryId()),
-			fileEntryId, GetterUtil.get(attachment.getCdnEnabled(), false),
+			fileEntryId,
+			GetterUtil.get(
+				attachment.getCdnEnabled(),
+				cpAttachmentFileEntry.isCDNEnabled()),
 			GetterUtil.getString(
 				attachment.getCdnURL(), cpAttachmentFileEntry.getCDNURL()),
 			displayDateConfig.getMonth(), displayDateConfig.getDay(),
@@ -556,9 +554,10 @@ public class AttachmentUtil {
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			_isNeverExpire(
-				attachment.getExpirationDate(), attachment.getNeverExpire()),
-			GetterUtil.get(attachment.getGalleryEnabled(), true),
+			GetterUtil.get(attachment.getNeverExpire(), expirationDate == null),
+			GetterUtil.get(
+				attachment.getGalleryEnabled(),
+				cpAttachmentFileEntry.isGalleryEnabled()),
 			getTitleMap(cpAttachmentFileEntry, attachment.getTitle()), options,
 			GetterUtil.getDouble(
 				attachment.getPriority(), cpAttachmentFileEntry.getPriority()),

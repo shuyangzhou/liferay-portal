@@ -49,7 +49,6 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -137,8 +136,9 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 					fragmentsImportStrategy, marketplace);
 
 				_importResources(
-					userId, groupId, fragmentCollection, entry.getKey(),
-					zipFile, resourceReferences);
+					userId, groupId, fragmentCollection,
+					fragmentCollectionFolder.getFileName(), zipFile,
+					resourceReferences);
 
 				_importFragmentCompositions(
 					userId, groupId, zipFile,
@@ -585,15 +585,26 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 		return path;
 	}
 
-	private String _getFilePath(String fragmentCollectionKey, String path) {
-		path = StringUtil.removeFirst(
-			path, fragmentCollectionKey + StringPool.SLASH);
+	private String _getFragmentCollectionFileName(
+		String fileName, ZipFile zipFile) {
 
-		int index = path.indexOf("resources/");
+		int index = fileName.lastIndexOf(CharPool.SLASH);
 
-		path = path.substring(index);
+		while (true) {
+			String fragmentCollectionFileName =
+				fileName.substring(0, index + 1) +
+					FragmentExportImportConstants.FILE_NAME_COLLECTION;
 
-		return StringUtil.removeFirst(path, "resources/");
+			if (zipFile.getEntry(fragmentCollectionFileName) != null) {
+				return fragmentCollectionFileName;
+			}
+
+			if (index == -1) {
+				return null;
+			}
+
+			index = fileName.lastIndexOf(CharPool.SLASH, index - 1);
+		}
 	}
 
 	private Map<String, FragmentCollectionFolder>
@@ -643,35 +654,14 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 				continue;
 			}
 
-			String fragmentCollectionPath = fileName;
-
 			String fragmentCollectionKey = StringPool.BLANK;
 
-			while (fragmentCollectionPath.length() > 0) {
-				fragmentCollectionPath = fragmentCollectionPath.substring(
-					0,
-					fragmentCollectionPath.lastIndexOf(StringPool.SLASH) + 1);
+			String fragmentCollectionFileName = _getFragmentCollectionFileName(
+				fileName, zipFile);
 
-				String fragmentCollectionFileName =
-					fragmentCollectionPath +
-						FragmentExportImportConstants.FILE_NAME_COLLECTION;
-
-				ZipEntry fragmentCollectionZipEntry = zipFile.getEntry(
-					fragmentCollectionFileName);
-
-				if (fragmentCollectionZipEntry != null) {
-					fragmentCollectionKey = _getKey(
-						zipFile, groupId, fragmentCollectionFileName);
-
-					break;
-				}
-
-				if (Validator.isNull(fragmentCollectionPath)) {
-					break;
-				}
-
-				fragmentCollectionPath = fragmentCollectionPath.substring(
-					0, fragmentCollectionPath.lastIndexOf(StringPool.SLASH));
+			if (fragmentCollectionFileName != null) {
+				fragmentCollectionKey = _getKey(
+					zipFile, groupId, fragmentCollectionFileName);
 			}
 
 			if (Validator.isNull(fragmentCollectionKey) &&
@@ -1111,7 +1101,7 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 
 	private void _importResources(
 			long userId, long groupId, FragmentCollection fragmentCollection,
-			String fragmentCollectionKey, ZipFile zipFile,
+			String fragmentCollectionFileName, ZipFile zipFile,
 			Map<String, String> resourceReferences)
 		throws Exception {
 
@@ -1174,22 +1164,28 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 		Map<String, String> zipEntryNames = new HashMap<>();
 
 		for (ZipEntry zipEntry : zipEntries) {
-			String[] paths = StringUtil.split(
-				zipEntry.getName(), StringPool.FORWARD_SLASH);
-
 			String fileName = zipEntry.getName();
 
-			if (!ArrayUtil.contains(paths, "resources") ||
-				excludePaths.contains(zipEntry.getName()) ||
-				!fileName.contains(fragmentCollectionKey) ||
-				fileName.endsWith(StringPool.SLASH)) {
+			if (excludePaths.contains(fileName) ||
+				fileName.endsWith(StringPool.SLASH) ||
+				!fragmentCollectionFileName.equals(
+					_getFragmentCollectionFileName(fileName, zipFile))) {
 
 				continue;
 			}
 
+			int index = fragmentCollectionFileName.lastIndexOf(CharPool.SLASH);
+
+			String path = StringPool.SLASH + fileName.substring(index + 1);
+
+			index = path.indexOf(_PATH_RESOURCES);
+
+			if (index == -1) {
+				continue;
+			}
+
 			zipEntryNames.put(
-				_getFilePath(fragmentCollectionKey, zipEntry.getName()),
-				zipEntry.getName());
+				path.substring(index + _PATH_RESOURCES.length()), fileName);
 		}
 
 		Repository repository =
@@ -1365,6 +1361,8 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 	}
 
 	private static final String _FRAGMENT_COLLECTION_KEY_DEFAULT = "imported";
+
+	private static final String _PATH_RESOURCES = "/resources/";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentsImporterImpl.class);

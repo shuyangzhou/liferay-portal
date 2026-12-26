@@ -28,10 +28,6 @@ public class LayoutPageTemplateEntryModelListener
 	public void onAfterRemove(LayoutPageTemplateEntry layoutPageTemplateEntry)
 		throws ModelListenerException {
 
-		if (layoutPageTemplateEntry == null) {
-			return;
-		}
-
 		List<CPDisplayLayout> cpDisplayLayouts =
 			_cpDisplayLayoutLocalService.
 				getCPDisplayLayoutsByGroupIdAndLayoutPageTemplateEntryUuid(

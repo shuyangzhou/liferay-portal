@@ -287,10 +287,10 @@ public class CPOptionFacetsPortletSharedSearchContributor
 		FacetCollector facetCollector = facet.getFacetCollector();
 
 		for (TermCollector termCollector : facetCollector.getTermCollectors()) {
-			CPOption cpOption = _cpOptionLocalService.getCPOption(
+			CPOption cpOption = _cpOptionLocalService.fetchCPOption(
 				searchContext.getCompanyId(), termCollector.getTerm());
 
-			if (!cpOption.isFacetable()) {
+			if ((cpOption == null) || !cpOption.isFacetable()) {
 				continue;
 			}
 

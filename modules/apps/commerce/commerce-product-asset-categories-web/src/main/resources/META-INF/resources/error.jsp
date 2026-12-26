@@ -11,5 +11,6 @@
 
 <liferay-ui:error exception="<%= NoSuchCategoryException.class %>" message="the-category-could-not-be-found" />
 <liferay-ui:error exception="<%= NoSuchCPAttachmentFileEntryException.class %>" message="the-image-could-not-be-found" />
+<liferay-ui:error exception="<%= NoSuchCPDisplayLayoutException.class %>" message="the-display-page-could-not-be-found" />
 
 <liferay-ui:error-principal />

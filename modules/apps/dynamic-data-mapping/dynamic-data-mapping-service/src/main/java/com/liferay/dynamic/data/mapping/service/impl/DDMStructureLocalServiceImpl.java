@@ -24,6 +24,9 @@ import com.liferay.dynamic.data.mapping.internal.util.DDMFormTemplateSynchonizer
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
+import com.liferay.dynamic.data.mapping.io.DDMFormLayoutSerializer;
+import com.liferay.dynamic.data.mapping.io.DDMFormLayoutSerializerSerializeRequest;
+import com.liferay.dynamic.data.mapping.io.DDMFormLayoutSerializerSerializeResponse;
 import com.liferay.dynamic.data.mapping.io.DDMFormSerializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormSerializerSerializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormSerializerSerializeResponse;
@@ -53,6 +56,7 @@ import com.liferay.dynamic.data.mapping.service.persistence.DDMTemplatePersisten
 import com.liferay.dynamic.data.mapping.util.DDM;
 import com.liferay.dynamic.data.mapping.util.DDMDataDefinitionConverter;
 import com.liferay.dynamic.data.mapping.util.DDMFormFieldUtil;
+import com.liferay.dynamic.data.mapping.validator.DDMFormLayoutValidator;
 import com.liferay.dynamic.data.mapping.validator.DDMFormValidationException;
 import com.liferay.dynamic.data.mapping.validator.DDMFormValidator;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
@@ -1565,6 +1569,14 @@ public class DDMStructureLocalServiceImpl
 
 		structure = ddmStructurePersistence.update(structure);
 
+		latestStructureVersion.setParentStructureId(
+			structure.getParentStructureId());
+		latestStructureVersion.setName(structure.getName());
+		latestStructureVersion.setDescription(structure.getDescription());
+		latestStructureVersion.setDefinition(structure.getDefinition());
+
+		_ddmStructureVersionPersistence.update(latestStructureVersion);
+
 		_reindexStructure(structure, serviceContext);
 
 		return structure;
@@ -2010,6 +2022,18 @@ public class DDMStructureLocalServiceImpl
 		}
 	}
 
+	private String _serializeJSONDDMFormLayout(DDMFormLayout ddmFormLayout) {
+		DDMFormLayoutSerializerSerializeRequest.Builder builder =
+			DDMFormLayoutSerializerSerializeRequest.Builder.newBuilder(
+				ddmFormLayout);
+
+		DDMFormLayoutSerializerSerializeResponse
+			ddmFormLayoutSerializerSerializeResponse =
+				_jsonDDMFormLayoutSerializer.serialize(builder.build());
+
+		return ddmFormLayoutSerializerSerializeResponse.getContent();
+	}
+
 	private void _syncStructureTemplatesFields(DDMStructure structure) {
 		TransactionCallbackUtil.registerCommitCallback(
 			() -> {
@@ -2111,6 +2135,10 @@ public class DDMStructureLocalServiceImpl
 		DDMStructureVersion structureVersion;
 
 		if (updateVersion) {
+			latestStructureVersion.setParentStructureId(
+				structure.getParentStructureId());
+			latestStructureVersion.setName(structure.getName());
+			latestStructureVersion.setDescription(structure.getDescription());
 			latestStructureVersion.setDefinition(structure.getDefinition());
 			latestStructureVersion.setStatus(
 				GetterUtil.getInteger(
@@ -2135,10 +2163,28 @@ public class DDMStructureLocalServiceImpl
 
 		serviceContext.getUuid();
 
-		_ddmStructureLayoutLocalService.addStructureLayout(
-			structureVersion.getUserId(), structureVersion.getGroupId(),
-			structureVersion.getStructureVersionId(), ddmFormLayout,
-			serviceContext);
+		DDMStructureLayout structureLayout = null;
+
+		if (updateVersion) {
+			structureLayout =
+				_ddmStructureLayoutPersistence.fetchByStructureVersionId(
+					structureVersion.getStructureVersionId());
+		}
+
+		if (structureLayout == null) {
+			_ddmStructureLayoutLocalService.addStructureLayout(
+				structureVersion.getUserId(), structureVersion.getGroupId(),
+				structureVersion.getStructureVersionId(), ddmFormLayout,
+				serviceContext);
+		}
+		else {
+			_ddmFormLayoutValidator.validate(ddmFormLayout);
+
+			structureLayout.setDefinition(
+				_serializeJSONDDMFormLayout(ddmFormLayout));
+
+			_ddmStructureLayoutPersistence.update(structureLayout);
+		}
 
 		if (!structureVersion.isApproved() && structureVersion.isPending()) {
 			return structure;
@@ -2390,6 +2436,9 @@ public class DDMStructureLocalServiceImpl
 		_ddmDataProviderInstancePersistence;
 
 	@Reference
+	private DDMFormLayoutValidator _ddmFormLayoutValidator;
+
+	@Reference
 	private DDMFormValidator _ddmFormValidator;
 
 	@Reference
@@ -2418,6 +2467,9 @@ public class DDMStructureLocalServiceImpl
 
 	@Reference(target = "(ddm.form.deserializer.type=json)")
 	private DDMFormDeserializer _jsonDDMFormDeserializer;
+
+	@Reference(target = "(ddm.form.layout.serializer.type=json)")
+	private DDMFormLayoutSerializer _jsonDDMFormLayoutSerializer;
 
 	@Reference(target = "(ddm.form.serializer.type=json)")
 	private DDMFormSerializer _jsonDDMFormSerializer;

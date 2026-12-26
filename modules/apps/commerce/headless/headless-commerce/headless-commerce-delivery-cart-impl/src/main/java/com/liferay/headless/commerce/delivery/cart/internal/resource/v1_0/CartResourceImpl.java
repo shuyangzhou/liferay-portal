@@ -421,15 +421,8 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 					externalReferenceCode);
 		}
 
-		commerceOrder = _commerceOrderService.applyCouponCode(
-			commerceOrder.getCommerceOrderId(), couponCode.getCode(),
-			_commerceContextFactory.create(
-				commerceOrder.getCommerceAccountId(),
-				commerceOrder.getGroupId(), null,
-				commerceOrder.getCommerceOrderId(),
-				contextCompany.getCompanyId()));
-
-		return _toCart(commerceOrder.getCommerceOrderId(), true);
+		return postCartCouponCode(
+			commerceOrder.getCommerceOrderId(), couponCode);
 	}
 
 	@Override

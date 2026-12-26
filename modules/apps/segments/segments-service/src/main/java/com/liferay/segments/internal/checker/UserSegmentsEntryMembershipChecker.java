@@ -5,6 +5,7 @@
 
 package com.liferay.segments.internal.checker;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -32,8 +33,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import org.apache.commons.lang3.time.DateUtils;
 
 import org.codehaus.groovy.ast.ClassCodeVisitorSupport;
 import org.codehaus.groovy.ast.ClassNode;
@@ -64,12 +63,8 @@ public class UserSegmentsEntryMembershipChecker {
 		Class<?> clazz = _cachedScriptClasses.get(template);
 
 		if (clazz == null) {
-			Object lock = _locks.computeIfAbsent(template, o -> new Object());
-
-			synchronized (lock) {
-				clazz = _cachedScriptClasses.computeIfAbsent(
-					template, _groovyShell.getClassLoader()::parseClass);
-			}
+			clazz = _cachedScriptClasses.computeIfAbsent(
+				template, _groovyShell.getClassLoader()::parseClass);
 		}
 
 		Script script = null;
@@ -143,19 +138,6 @@ public class UserSegmentsEntryMembershipChecker {
 		return "def evaluate() {return " + expression + " }";
 	}
 
-	private static String _getDateValueString(String input) throws Exception {
-		Matcher matcher = _dateTimePattern.matcher(input);
-
-		if (matcher.find()) {
-			String group = matcher.group();
-
-			return _dateTimeFormat.format(
-				DateUtils.parseDate(group, _DATE_PATTERNS));
-		}
-
-		return null;
-	}
-
 	private static String _getFieldName(String key) {
 		String fieldName = _fieldNames.get(StringUtil.trim(key));
 
@@ -219,6 +201,14 @@ public class UserSegmentsEntryMembershipChecker {
 		}
 
 		return null;
+	}
+
+	private static Date _parseDate(String value) throws Exception {
+		DateFormat dateFormat = new SimpleDateFormat(
+			(value.indexOf(CharPool.UPPER_CASE_T) == -1) ? "yyyy-MM-dd" :
+				"yyyy-MM-dd'T'HH:mm:ss.SSSX");
+
+		return dateFormat.parse(value);
 	}
 
 	private static String _processContainsOperations(
@@ -311,16 +301,13 @@ public class UserSegmentsEntryMembershipChecker {
 				}
 
 				try {
-					if (_getDateValueString(value) != null) {
-						DateFormat dateFormat = new SimpleDateFormat(
-							"yyyy-MM-dd'T'HH:mm:ss.SSSX");
-
-						value = _addValue(dateFormat.parse(value), values);
-					}
-					else if (value.startsWith(StringPool.APOSTROPHE)) {
+					if (value.startsWith(StringPool.APOSTROPHE)) {
 						value = _addValue(
 							StringUtil.lowerCase(StringUtil.unquote(value)),
 							values);
+					}
+					else if (Character.isDigit(value.charAt(0))) {
+						value = _addValue(_parseDate(value), values);
 					}
 				}
 				catch (Exception exception) {
@@ -339,22 +326,12 @@ public class UserSegmentsEntryMembershipChecker {
 			});
 	}
 
-	private static final String[] _DATE_PATTERNS = {
-		"yyyy-MM-dd", "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
-		"yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
-	};
-
 	private static final Set<String> _allowedMethodNames = Set.of(
 		"indexOf", "toLowerCase");
 	private static final Map<String, Class<?>> _cachedScriptClasses =
 		new ConcurrentHashMap<>();
 	private static final Pattern _containsOperationPattern = Pattern.compile(
 		"contains\\(((?:customField/)?\\w*), '([^')]*)'\\)");
-	private static final DateFormat _dateTimeFormat = new SimpleDateFormat(
-		"yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-	private static final Pattern _dateTimePattern = Pattern.compile(
-		"\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.\\d{3}){0,1}((Z)|" +
-			"((\\+|-)(\\d*))){0,1}");
 	private static final Pattern _expressionPlaceholderPattern =
 		Pattern.compile("#(\\d+)#");
 	private static final Map<String, String> _fieldNames = HashMapBuilder.put(
@@ -399,7 +376,6 @@ public class UserSegmentsEntryMembershipChecker {
 	private static final Pattern _inOperationPattern = Pattern.compile(
 		"((?:customField/)?\\w+)\\s+in\\s+\\(\\s*" +
 			"('[^']*'(?:\\s*,\\s*'[^']*')*)\\s*\\)");
-	private static final Map<String, Object> _locks = new ConcurrentHashMap<>();
 	private static final Pattern _logicalExpressionPattern = Pattern.compile(
 		"(?:[\\s()!]|&&|\\|\\||#\\d+#)*");
 	private static final Pattern _logicalOperationPattern = Pattern.compile(

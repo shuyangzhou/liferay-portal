@@ -81,6 +81,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 	public void testIsMemberEquals() throws Exception {
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(birthDate eq 1984-12-25)", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00001_test eq 'test1 test1 %#*&')",
 				_userAttributes));
 		Assert.assertFalse(
@@ -97,6 +100,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 				"(firstName eq 'test\\u0027')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(jobTitle eq '1984-12-24')", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(jobTitle eq 'aaa')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
@@ -110,6 +116,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(userId eq '2')", _userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(birthDate eq 1984-12-24)", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00001_test eq 'custom test')", _userAttributes));
@@ -437,6 +446,13 @@ public class UserSegmentsEntryMembershipCheckerTest {
 			"assetCategoryIds", new long[] {1}
 		).put(
 			"assetTagIds", new long[] {1}
+		).put(
+			"birthDate",
+			() -> {
+				DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+				return dateFormat.parse("1984-12-24");
+			}
 		).put(
 			"classPK", 1
 		).put(

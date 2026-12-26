@@ -20,7 +20,9 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -32,6 +34,7 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -133,29 +136,16 @@ public class PortletExtenderConfigurationAction
 				ddmFormFieldValuesMap.entrySet()) {
 
 			DDMFormField ddmFormField = _ddmFormFieldsMap.get(entry.getKey());
+			String[] preferenceValues = new String[0];
 
-			String ddmFormFieldType = ddmFormField.getType();
+			for (DDMFormFieldValue ddmFormFieldValue : entry.getValue()) {
+				preferenceValues = ArrayUtil.append(
+					preferenceValues,
+					_toPreferenceValues(
+						ddmFormField, ddmFormFieldValue.getValue()));
+			}
 
-			setPreference(
-				actionRequest, entry.getKey(),
-				TransformUtil.transformToArray(
-					entry.getValue(),
-					ddmFormFieldValue -> {
-						Value value = ddmFormFieldValue.getValue();
-
-						String stringValue = value.getString(
-							value.getDefaultLocale());
-
-						if (ddmFormFieldType.equals(DDMFormFieldType.SELECT)) {
-							stringValue = StringUtil.removeSubstring(
-								stringValue, "[\"");
-							stringValue = StringUtil.removeSubstring(
-								stringValue, "\"]");
-						}
-
-						return stringValue;
-					},
-					String.class));
+			setPreference(actionRequest, entry.getKey(), preferenceValues);
 		}
 
 		super.processAction(portletConfig, actionRequest, actionResponse);
@@ -210,25 +200,6 @@ public class PortletExtenderConfigurationAction
 		_setDDMFormValues(ddmFormRenderingContext, themeDisplay);
 
 		return ddmFormRenderingContext;
-	}
-
-	private LocalizedValue _createLocalizedValue(
-		String fieldName, String value, Locale locale) {
-
-		LocalizedValue localizedValue = new LocalizedValue(locale);
-
-		DDMFormField ddmFormField = _ddmFormFieldsMap.get(fieldName);
-
-		String ddmFormFieldType = ddmFormField.getType();
-
-		if (ddmFormFieldType.equals(DDMFormFieldType.SELECT)) {
-			localizedValue.addString(locale, "[\"" + value + "\"]");
-		}
-		else {
-			localizedValue.addString(locale, value);
-		}
-
-		return localizedValue;
 	}
 
 	private String _getActionURL(
@@ -298,24 +269,72 @@ public class PortletExtenderConfigurationAction
 		for (Map.Entry<String, String[]> entry :
 				portletPreferencesMap.entrySet()) {
 
-			String fieldName = entry.getKey();
+			DDMFormField ddmFormField = _ddmFormFieldsMap.get(entry.getKey());
 
-			if (!_ddmFormFieldsMap.containsKey(fieldName)) {
+			if (ddmFormField == null) {
 				continue;
 			}
 
-			for (String value : entry.getValue()) {
+			for (String value : _toFormValues(ddmFormField, entry.getValue())) {
 				DDMFormFieldValue ddmFormFieldValue = new DDMFormFieldValue();
 
-				ddmFormFieldValue.setName(fieldName);
-				ddmFormFieldValue.setValue(
-					_createLocalizedValue(fieldName, value, locale));
+				ddmFormFieldValue.setName(entry.getKey());
+
+				LocalizedValue localizedValue = new LocalizedValue(locale);
+
+				localizedValue.addString(locale, value);
+
+				ddmFormFieldValue.setValue(localizedValue);
 
 				ddmFormValues.addDDMFormFieldValue(ddmFormFieldValue);
 			}
 		}
 
 		ddmFormRenderingContext.setDDMFormValues(ddmFormValues);
+	}
+
+	private String[] _toFormValues(DDMFormField ddmFormField, String[] values) {
+		String ddmFormFieldType = ddmFormField.getType();
+
+		if (!ddmFormFieldType.equals(DDMFormFieldType.SELECT)) {
+			return values;
+		}
+
+		if (ddmFormField.isRepeatable()) {
+			return TransformUtil.transform(
+				values, value -> _toJSON(value), String.class);
+		}
+
+		return new String[] {_toJSON(values)};
+	}
+
+	private String _toJSON(String... optionValues) {
+		if ((optionValues.length == 1) && optionValues[0].contains("\",\"")) {
+			return "[\"" + optionValues[0] + "\"]";
+		}
+
+		return JSONUtil.putAll(
+			(Object[])optionValues
+		).toString();
+	}
+
+	private String[] _toPreferenceValues(DDMFormField ddmFormField, Value value)
+		throws Exception {
+
+		String ddmFormFieldType = ddmFormField.getType();
+		String stringValue = value.getString(value.getDefaultLocale());
+
+		if (!ddmFormFieldType.equals(DDMFormFieldType.SELECT)) {
+			return new String[] {stringValue};
+		}
+
+		JSONArray jsonArray = JSONFactoryUtil.createJSONArray(stringValue);
+
+		if (jsonArray.length() == 0) {
+			return new String[] {StringPool.BLANK};
+		}
+
+		return JSONUtil.toStringArray(jsonArray);
 	}
 
 	private static final String _TPL_CONFIGURATION_FORM;

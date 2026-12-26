@@ -66,11 +66,7 @@ public class CommerceOrderInfoItemDetailsProvider
 		if (Objects.equals(
 				infoItemIdentifierClass, ClassPKInfoItemIdentifier.class)) {
 
-			return new InfoItemDetails(
-				getInfoItemClassDetails(),
-				new InfoItemReference(
-					CommerceOrder.class.getName(),
-					commerceOrder.getCommerceOrderId()));
+			return getInfoItemDetails(commerceOrder);
 		}
 
 		String scopeExternalReferenceCode = null;

@@ -19,6 +19,7 @@ import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldValueRendererRegistry;
+import com.liferay.dynamic.data.mapping.service.DDMStructureVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -28,10 +29,11 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.TimeZoneThreadLocal;
+import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 
@@ -43,6 +45,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TimeZone;
 
 /**
  * @author Marcellus Tavares
@@ -92,12 +95,39 @@ public abstract class BaseDDLExporter implements DDLExporter {
 	protected String formatDate(
 		Date date, DateTimeFormatter dateTimeFormatter) {
 
+		TimeZone timeZone = TimeZoneThreadLocal.getThemeDisplayTimeZone();
+
+		if (timeZone == null) {
+			timeZone = TimeZoneUtil.getDefault();
+		}
+
 		return dateTimeFormatter.format(
-			LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault()));
+			LocalDateTime.ofInstant(date.toInstant(), timeZone.toZoneId()));
 	}
 
 	protected abstract DDLRecordSetVersionService
 		getDDLRecordSetVersionService();
+
+	protected DDMForm getDDMForm(
+			Map<Long, DDMForm> ddmForms,
+			DDMStructureVersionLocalService ddmStructureVersionLocalService,
+			long structureVersionId)
+		throws Exception {
+
+		DDMForm ddmForm = ddmForms.get(structureVersionId);
+
+		if (ddmForm == null) {
+			DDMStructureVersion ddmStructureVersion =
+				ddmStructureVersionLocalService.getDDMStructureVersion(
+					structureVersionId);
+
+			ddmForm = ddmStructureVersion.getDDMForm();
+
+			ddmForms.put(structureVersionId, ddmForm);
+		}
+
+		return ddmForm;
+	}
 
 	protected abstract DDMFormFieldTypeServicesRegistry
 		getDDMFormFieldTypeServicesRegistry();
@@ -129,7 +159,7 @@ public abstract class BaseDDLExporter implements DDLExporter {
 
 			DDMForm ddmForm = ddmStructureVersion.getDDMForm();
 
-			ddmFormFields.putAll(ddmForm.getDDMFormFieldsMap(true));
+			ddmFormFields.putAll(ddmForm.getNontransientDDMFormFieldsMap(true));
 		}
 
 		return ddmFormFields;
@@ -143,7 +173,10 @@ public abstract class BaseDDLExporter implements DDLExporter {
 		Map<String, DDMFormFieldRenderedValue> values = new HashMap<>();
 
 		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
-			ddmFormValues.getDDMFormFieldValuesMap(false);
+			ddmFormValues.getDDMFormFieldValuesMap(true);
+
+		ddmFormFieldValuesMap.putAll(
+			ddmFormValues.getDDMFormFieldValuesMap(false));
 
 		for (DDMFormField ddmFormField : ddmFormFields) {
 			if (!ddmFormFieldValuesMap.containsKey(ddmFormField.getName())) {

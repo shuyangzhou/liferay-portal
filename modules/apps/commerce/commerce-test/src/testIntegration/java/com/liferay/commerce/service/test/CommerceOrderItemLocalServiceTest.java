@@ -24,7 +24,6 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemLocalService;
-import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -60,7 +59,6 @@ import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.test.util.CommerceProductTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.commerce.product.util.CPJSONUtil;
-import com.liferay.commerce.service.CPDefinitionInventoryLocalService;
 import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
@@ -254,8 +252,7 @@ public class CommerceOrderItemLocalServiceTest {
 			"Accept add to cart when the stock is zero but back order is " +
 				"enabled"
 		).given(
-			"A published SKU with no warehouse stock and back order enabled " +
-				"on its CPDefinitionInventory"
+			"A published SKU with no warehouse stock and back order enabled"
 		).when(
 			"I try to add the SKU to an order"
 		).then(
@@ -266,15 +263,8 @@ public class CommerceOrderItemLocalServiceTest {
 
 		_cpInstances.add(cpInstance);
 
-		CPDefinitionInventory cpDefinitionInventory =
-			_cpDefinitionInventoryLocalService.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpInstance.getCPDefinitionId());
-
-		cpDefinitionInventory.setBackOrders(true);
-
-		_cpDefinitionInventoryLocalService.updateCPDefinitionInventory(
-			cpDefinitionInventory);
+		CommerceTestUtil.updateBackOrderCPDefinitionInventory(
+			cpInstance.getCPDefinition());
 
 		CommerceOrderItem commerceOrderItem = _addCommerceOrderItemWithStock(
 			cpInstance, BigDecimal.ONE, BigDecimal.ZERO);
@@ -2885,10 +2875,6 @@ public class CommerceOrderItemLocalServiceTest {
 
 	@Inject
 	private CPConfigurationEntryLocalService _cpConfigurationEntryLocalService;
-
-	@Inject
-	private CPDefinitionInventoryLocalService
-		_cpDefinitionInventoryLocalService;
 
 	@Inject
 	private CPDefinitionOptionRelLocalService

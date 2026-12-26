@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.osgi.framework.BundleContext;
@@ -90,85 +91,45 @@ public class DDMFormValuesFactoryImpl implements DDMFormValuesFactory {
 	}
 
 	private void _checkDDMFormFieldParameterNames(
-		DDMForm ddmForm, Set<String> ddmFormFieldParameterNames) {
-
-		if (ddmFormFieldParameterNames.isEmpty()) {
-			ddmFormFieldParameterNames.addAll(
-				_createDefaultDDMFormFieldParameterNames(ddmForm));
-
-			return;
-		}
-
-		Set<String> checkedDDMFormFieldNames = new HashSet<>();
-
-		_checkDDMFormFieldParameterNames(
-			checkedDDMFormFieldNames, ddmForm.getDDMFormFields(),
-			StringPool.BLANK, ddmFormFieldParameterNames);
-	}
-
-	private void _checkDDMFormFieldParameterNames(
-		Set<String> checkedDDMFormFieldNames, List<DDMFormField> ddmFormFields,
+		List<DDMFormField> ddmFormFields,
 		String parentDDMFormFieldParameterName,
-		Set<String> ddmFormFieldParameterNames) {
+		SortedSet<String> ddmFormFieldParameterNames) {
 
 		for (DDMFormField ddmFormField : ddmFormFields) {
-			if (checkedDDMFormFieldNames.contains(ddmFormField.getName())) {
-				continue;
-			}
-
 			Set<String> filteredDDMFormFieldParameterNames =
 				_filterDDMFormFieldParameterNames(
-					ddmFormField, ddmFormFieldParameterNames);
-
-			boolean containsDefaultDDMFormFieldParameterName =
-				_containsDefaultDDMFormFieldParameterName(
-					filteredDDMFormFieldParameterNames,
+					ddmFormFieldParameterNames,
 					_getDDMFormFieldParameterPrefix(
 						ddmFormField, parentDDMFormFieldParameterName));
 
-			if (!containsDefaultDDMFormFieldParameterName) {
+			if (filteredDDMFormFieldParameterNames.isEmpty()) {
+				filteredDDMFormFieldParameterNames =
+					_filterDDMFormFieldParameterNames(
+						ddmFormFieldParameterNames,
+						_getDDMFormFieldParameterPrefix(
+							ddmFormField, StringPool.BLANK));
+			}
+
+			if (filteredDDMFormFieldParameterNames.isEmpty()) {
 				String defaultDDMFormFieldParameterName =
 					_createDefaultDDMFormFieldParameterName(
 						ddmFormField, parentDDMFormFieldParameterName);
 
 				ddmFormFieldParameterNames.add(
 					defaultDDMFormFieldParameterName);
-
-				_checkDDMFormFieldParameterNames(
-					checkedDDMFormFieldNames,
-					ddmFormField.getNestedDDMFormFields(), StringPool.BLANK,
-					ddmFormFieldParameterNames);
+				filteredDDMFormFieldParameterNames.add(
+					defaultDDMFormFieldParameterName);
 			}
 
 			for (String filteredDDMFormFieldParameterName :
 					filteredDDMFormFieldParameterNames) {
 
 				_checkDDMFormFieldParameterNames(
-					checkedDDMFormFieldNames,
 					ddmFormField.getNestedDDMFormFields(),
 					filteredDDMFormFieldParameterName,
 					ddmFormFieldParameterNames);
 			}
-
-			checkedDDMFormFieldNames.add(ddmFormField.getName());
 		}
-	}
-
-	private boolean _containsDefaultDDMFormFieldParameterName(
-		Set<String> filteredDDMFormFieldParameterNames,
-		String ddmFormFieldParameterPrefix) {
-
-		for (String filteredDDMFormFieldParameterName :
-				filteredDDMFormFieldParameterNames) {
-
-			if (filteredDDMFormFieldParameterName.startsWith(
-					ddmFormFieldParameterPrefix)) {
-
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	private DDMFormFieldValue _createDDMFormFieldValue(
@@ -263,18 +224,6 @@ public class DDMFormValuesFactoryImpl implements DDMFormValuesFactory {
 		return sb.toString();
 	}
 
-	private Set<String> _createDefaultDDMFormFieldParameterNames(
-		DDMForm ddmForm) {
-
-		Set<String> defaultDDMFormFieldParameterNames = new TreeSet<>();
-
-		_poupulateDefaultDDMFormFieldParameterNames(
-			ddmForm.getDDMFormFields(), StringPool.BLANK,
-			defaultDDMFormFieldParameterNames);
-
-		return defaultDDMFormFieldParameterNames;
-	}
-
 	private String _extractPrefix(String ddmFormFieldParameterName) {
 		return StringUtil.extractLast(
 			ddmFormFieldParameterName,
@@ -289,20 +238,26 @@ public class DDMFormValuesFactoryImpl implements DDMFormValuesFactory {
 	}
 
 	private Set<String> _filterDDMFormFieldParameterNames(
-		DDMFormField ddmFormField, Set<String> ddmFormFieldParameterNames) {
+		SortedSet<String> ddmFormFieldParameterNames,
+		String ddmFormFieldParameterPrefix) {
 
 		Set<String> filteredDDMFormFieldParameterNames = new HashSet<>();
 
-		for (String ddmFormFieldParameterName : ddmFormFieldParameterNames) {
-			String[] ddmFormFieldParameterNameParts =
-				DDMFormFieldParameterNameUtil.
-					getLastDDMFormFieldParameterNameParts(
-						ddmFormFieldParameterName);
+		for (String ddmFormFieldParameterName :
+				ddmFormFieldParameterNames.tailSet(
+					ddmFormFieldParameterPrefix)) {
 
-			String fieldName = ddmFormFieldParameterNameParts
-				[DDMFormFieldParameterNameUtil.DDM_FORM_FIELD_NAME_INDEX];
+			if (!ddmFormFieldParameterName.startsWith(
+					ddmFormFieldParameterPrefix)) {
 
-			if (!fieldName.equals(ddmFormField.getName())) {
+				break;
+			}
+
+			int pos = ddmFormFieldParameterName.indexOf(
+				DDMFormRendererConstants.DDM_FORM_FIELDS_SEPARATOR,
+				ddmFormFieldParameterPrefix.length());
+
+			if (pos != -1) {
 				continue;
 			}
 
@@ -315,7 +270,7 @@ public class DDMFormValuesFactoryImpl implements DDMFormValuesFactory {
 	private Set<String> _getDDMFormFieldParameterNames(
 		HttpServletRequest httpServletRequest, DDMForm ddmForm) {
 
-		Set<String> ddmFormFieldParameterNames = new TreeSet<>();
+		SortedSet<String> ddmFormFieldParameterNames = new TreeSet<>();
 
 		Map<String, String[]> parameterMap =
 			httpServletRequest.getParameterMap();
@@ -329,7 +284,9 @@ public class DDMFormValuesFactoryImpl implements DDMFormValuesFactory {
 				_getDDMFormFieldParameterNames(parameterName));
 		}
 
-		_checkDDMFormFieldParameterNames(ddmForm, ddmFormFieldParameterNames);
+		_checkDDMFormFieldParameterNames(
+			ddmForm.getDDMFormFields(), StringPool.BLANK,
+			ddmFormFieldParameterNames);
 
 		return ddmFormFieldParameterNames;
 	}
@@ -362,12 +319,15 @@ public class DDMFormValuesFactoryImpl implements DDMFormValuesFactory {
 		DDMFormField ddmFormField, String parentDDMFormFieldParameterName) {
 
 		if (Validator.isNull(parentDDMFormFieldParameterName)) {
-			return ddmFormField.getName();
+			return ddmFormField.getName() +
+				DDMFormRendererConstants.DDM_FORM_FIELD_PARTS_SEPARATOR;
 		}
 
 		return StringBundler.concat(
-			parentDDMFormFieldParameterName, StringPool.POUND,
-			ddmFormField.getName());
+			parentDDMFormFieldParameterName,
+			DDMFormRendererConstants.DDM_FORM_FIELDS_SEPARATOR,
+			ddmFormField.getName(),
+			DDMFormRendererConstants.DDM_FORM_FIELD_PARTS_SEPARATOR);
 	}
 
 	private String _getDDMFormFieldParameterValue(
@@ -444,26 +404,6 @@ public class DDMFormValuesFactoryImpl implements DDMFormValuesFactory {
 	private boolean _isDDMFormFieldParameter(String parameterName) {
 		return parameterName.startsWith(
 			DDMFormRendererConstants.DDM_FORM_FIELD_NAME_PREFIX);
-	}
-
-	private void _poupulateDefaultDDMFormFieldParameterNames(
-		List<DDMFormField> ddmFormFields,
-		String parentDefaultDDMFormFieldParameterName,
-		Set<String> defaultDDMFormFieldParameterNames) {
-
-		for (DDMFormField ddmFormField : ddmFormFields) {
-			String defaultDDMFormFieldParameterName =
-				_createDefaultDDMFormFieldParameterName(
-					ddmFormField, parentDefaultDDMFormFieldParameterName);
-
-			defaultDDMFormFieldParameterNames.add(
-				defaultDDMFormFieldParameterName);
-
-			_poupulateDefaultDDMFormFieldParameterNames(
-				ddmFormField.getNestedDDMFormFields(),
-				defaultDDMFormFieldParameterName,
-				defaultDDMFormFieldParameterNames);
-		}
 	}
 
 	private void _setDDMFormFieldValueLocalizedValue(

@@ -177,14 +177,15 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			cpInstanceId);
 
 		if ((cpInstance == null) || !cpInstance.isDiscontinued() ||
-			_cpAvailabilityChecker.check(
-				accountEntryId, commerceChannelGroupId, cpInstance,
-				StringPool.BLANK,
+			(_cpAvailabilityChecker.isAvailable(
+				accountEntryId, commerceChannelGroupId, commerceOrderTypeId,
+				cpInstance, StringPool.BLANK,
 				_cpDefinitionInventoryEngine.getMinOrderQuantity(
 					_getCPConfigurationListId(
 						accountEntryId, commerceChannelGroupId,
 						commerceOrderTypeId, cpInstance),
-					cpInstance))) {
+					cpInstance)) &&
+			 _cpAvailabilityChecker.isPurchasable(cpInstance))) {
 
 			return null;
 		}
@@ -878,14 +879,15 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 		throws PortalException {
 
 		if ((cpInstance == null) || !cpInstance.isDiscontinued() ||
-			_cpAvailabilityChecker.check(
-				accountEntryId, commerceChannelGroupId, cpInstance,
-				StringPool.BLANK,
+			(_cpAvailabilityChecker.isAvailable(
+				accountEntryId, commerceChannelGroupId, commerceOrderTypeId,
+				cpInstance, StringPool.BLANK,
 				_cpDefinitionInventoryEngine.getMinOrderQuantity(
 					_getCPConfigurationListId(
 						accountEntryId, commerceChannelGroupId,
 						commerceOrderTypeId, cpInstance),
-					cpInstance))) {
+					cpInstance)) &&
+			 _cpAvailabilityChecker.isPurchasable(cpInstance))) {
 
 			return cpInstance;
 		}

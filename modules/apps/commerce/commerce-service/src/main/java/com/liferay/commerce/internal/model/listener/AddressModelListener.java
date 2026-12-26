@@ -15,6 +15,8 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.util.GroupThreadLocal;
 
+import java.util.Objects;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -28,6 +30,20 @@ public class AddressModelListener extends BaseModelListener<Address> {
 	@Override
 	public void onAfterUpdate(Address originalAddress, Address address)
 		throws ModelListenerException {
+
+		if ((address.getCountryId() == originalAddress.getCountryId()) &&
+			(address.getRegionId() == originalAddress.getRegionId()) &&
+			Objects.equals(address.getCity(), originalAddress.getCity()) &&
+			Objects.equals(
+				address.getStreet1(), originalAddress.getStreet1()) &&
+			Objects.equals(
+				address.getStreet2(), originalAddress.getStreet2()) &&
+			Objects.equals(
+				address.getStreet3(), originalAddress.getStreet3()) &&
+			Objects.equals(address.getZip(), originalAddress.getZip())) {
+
+			return;
+		}
 
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {

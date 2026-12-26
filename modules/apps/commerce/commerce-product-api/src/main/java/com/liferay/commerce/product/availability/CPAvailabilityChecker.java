@@ -25,6 +25,12 @@ public interface CPAvailabilityChecker {
 			CPInstance cpInstance, String unitOfMeasure, BigDecimal quantity)
 		throws PortalException;
 
+	public boolean isAvailable(
+			long accountEntryId, long commerceChannelGroupId,
+			long commerceOrderTypeId, CPInstance cpInstance,
+			String unitOfMeasure, BigDecimal quantity)
+		throws PortalException;
+
 	public boolean isPurchasable(CPInstance cpInstance) throws PortalException;
 
 }

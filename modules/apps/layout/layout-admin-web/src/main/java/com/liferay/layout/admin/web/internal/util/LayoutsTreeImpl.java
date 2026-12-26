@@ -94,9 +94,12 @@ public class LayoutsTreeImpl implements LayoutsTree {
 			treeId, StringPool.COLON, groupId, StringPool.COLON, privateLayout,
 			":Pagination");
 
-		LayoutActionsHelper layoutActionsHelper = new LayoutActionsHelper(
-			_layoutConverter, _portletRegistry, themeDisplay,
-			_translationPermission);
+		LayoutActionProvider layoutActionProvider = new LayoutActionProvider(
+			_groupProvider, httpServletRequest, _language,
+			new LayoutActionsHelper(
+				_layoutConverter, _portletRegistry, themeDisplay,
+				_translationPermission),
+			_siteNavigationMenuLocalService);
 
 		String paginationJSON = SessionClicks.get(
 			httpServletRequest.getSession(), key, _jsonFactory.getNullJSON());
@@ -108,7 +111,7 @@ public class LayoutsTreeImpl implements LayoutsTree {
 			_getAncestorLayouts(httpServletRequest), false,
 			_getDuplicatedFriendlyURLPlids(groupId, privateLayout),
 			expandedLayoutIds, groupId, httpServletRequest, includeActions,
-			incomplete, layoutActionsHelper, loadMore,
+			incomplete, layoutActionProvider, loadMore,
 			_isPaginationEnabled(httpServletRequest), paginationJSONObject,
 			parentLayoutId, privateLayout, themeDisplay);
 
@@ -211,7 +214,7 @@ public class LayoutsTreeImpl implements LayoutsTree {
 			List<Long> duplicatedFriendlyURLPlids, Set<Long> expandedLayoutIds,
 			long groupId, HttpServletRequest httpServletRequest,
 			boolean includeActions, boolean incomplete,
-			LayoutActionsHelper layoutActionsHelper, boolean loadMore,
+			LayoutActionProvider layoutActionProvider, boolean loadMore,
 			boolean paginationEnabled, JSONObject paginationJSONObject,
 			long parentLayoutId, boolean privateLayout,
 			ThemeDisplay themeDisplay)
@@ -249,32 +252,27 @@ public class LayoutsTreeImpl implements LayoutsTree {
 		}
 
 		for (Layout layout : layouts) {
+			long childLayoutsGroupId = groupId;
+
+			if (layout instanceof VirtualLayout) {
+				VirtualLayout virtualLayout = (VirtualLayout)layout;
+
+				childLayoutsGroupId = virtualLayout.getSourceGroupId();
+			}
+
 			JSONArray childLayoutsJSONArray = null;
 
 			if (ancestorLayouts.contains(layout) ||
 				(SetUtil.isNotEmpty(expandedLayoutIds) &&
 				 expandedLayoutIds.contains(layout.getLayoutId()))) {
 
-				if (layout instanceof VirtualLayout) {
-					VirtualLayout virtualLayout = (VirtualLayout)layout;
-
-					childLayoutsJSONArray = _getLayoutsJSONArray(
-						ancestorLayouts, true, duplicatedFriendlyURLPlids,
-						expandedLayoutIds, virtualLayout.getSourceGroupId(),
-						httpServletRequest, includeActions, incomplete,
-						layoutActionsHelper, loadMore, paginationEnabled,
-						paginationJSONObject, virtualLayout.getLayoutId(),
-						virtualLayout.isPrivateLayout(), themeDisplay);
-				}
-				else {
-					childLayoutsJSONArray = _getLayoutsJSONArray(
-						ancestorLayouts, true, duplicatedFriendlyURLPlids,
-						expandedLayoutIds, groupId, httpServletRequest,
-						includeActions, incomplete, layoutActionsHelper,
-						loadMore, paginationEnabled, paginationJSONObject,
-						layout.getLayoutId(), layout.isPrivateLayout(),
-						themeDisplay);
-				}
+				childLayoutsJSONArray = _getLayoutsJSONArray(
+					ancestorLayouts, true, duplicatedFriendlyURLPlids,
+					expandedLayoutIds, childLayoutsGroupId, httpServletRequest,
+					includeActions, incomplete, layoutActionProvider, loadMore,
+					paginationEnabled, paginationJSONObject,
+					layout.getLayoutId(), layout.isPrivateLayout(),
+					themeDisplay);
 			}
 			else {
 				childLayoutsJSONArray = _jsonFactory.createJSONArray();
@@ -298,10 +296,11 @@ public class LayoutsTreeImpl implements LayoutsTree {
 				_toJSONObject(
 					afterDeleteSelectedLayout,
 					_layoutService.getLayoutsCount(
-						groupId, privateLayout, layout.getLayoutId()),
+						childLayoutsGroupId, privateLayout,
+						layout.getLayoutId()),
 					childLayoutsJSONArray, duplicatedFriendlyURLPlids,
 					httpServletRequest, includeActions, layout,
-					layoutActionsHelper, themeDisplay));
+					layoutActionProvider, themeDisplay));
 
 			if (!includeActions) {
 				continue;
@@ -386,7 +385,7 @@ public class LayoutsTreeImpl implements LayoutsTree {
 			JSONArray childLayoutsJSONArray,
 			List<Long> duplicatedFriendlyURLPlids,
 			HttpServletRequest httpServletRequest, boolean includeActions,
-			Layout layout, LayoutActionsHelper layoutActionsHelper,
+			Layout layout, LayoutActionProvider layoutActionProvider,
 			ThemeDisplay themeDisplay)
 		throws Exception {
 
@@ -419,11 +418,6 @@ public class LayoutsTreeImpl implements LayoutsTree {
 				if (!includeActions) {
 					return null;
 				}
-
-				LayoutActionProvider layoutActionProvider =
-					new LayoutActionProvider(
-						_groupProvider, httpServletRequest, _language,
-						layoutActionsHelper, _siteNavigationMenuLocalService);
 
 				return layoutActionProvider.getActionsJSONArray(
 					layout, afterDeleteSelectedLayout);

@@ -655,6 +655,9 @@ public class DDMFormValuesFactoryTest {
 		mockHttpServletRequest.addParameter(
 			"ddm$$fieldset$mah7$1#text$kamy$0$$en_US", "Bob");
 
+		mockHttpServletRequest.addParameter(
+			"ddm$$fieldset$qtlx$2#text$ovbn$0$$en_US", "Tom");
+
 		DDMFormValues actualDDMFormValues = _ddmFormValuesFactory.create(
 			mockHttpServletRequest, ddmForm);
 
@@ -683,8 +686,19 @@ public class DDMFormValuesFactoryTest {
 		assertEquals(
 			"false", fieldset2NestedDDMFormFieldValues.get(1), LocaleUtil.US);
 
+		DDMFormFieldValue fieldset3DDMFormFieldValue =
+			actualDDMFormFieldValues.get(2);
+
+		List<DDMFormFieldValue> fieldset3NestedDDMFormFieldValues =
+			fieldset3DDMFormFieldValue.getNestedDDMFormFieldValues();
+
+		assertEquals(
+			"Tom", fieldset3NestedDDMFormFieldValues.get(0), LocaleUtil.US);
+		assertEquals(
+			"false", fieldset3NestedDDMFormFieldValues.get(1), LocaleUtil.US);
+
 		Assert.assertEquals(
-			actualDDMFormFieldValues.toString(), 2,
+			actualDDMFormFieldValues.toString(), 3,
 			actualDDMFormFieldValues.size());
 	}
 

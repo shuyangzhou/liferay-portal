@@ -9,6 +9,7 @@ import com.liferay.announcements.constants.AnnouncementsPortletKeys;
 import com.liferay.announcements.kernel.model.AnnouncementsEntry;
 import com.liferay.announcements.kernel.model.AnnouncementsFlagConstants;
 import com.liferay.announcements.kernel.service.AnnouncementsEntryLocalServiceUtil;
+import com.liferay.announcements.web.internal.configuration.AnnouncementsPortletInstanceConfiguration;
 import com.liferay.announcements.web.internal.display.context.helper.AnnouncementsRequestHelper;
 import com.liferay.announcements.web.internal.util.AnnouncementsUtil;
 import com.liferay.petra.function.UnsafeBiFunction;
@@ -17,6 +18,7 @@ import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.UnsafeTriFunction;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
@@ -27,6 +29,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -55,7 +58,6 @@ import com.liferay.segments.context.RequestContextMapper;
 import com.liferay.segments.model.SegmentsEntryRole;
 import com.liferay.segments.service.SegmentsEntryRoleLocalServiceUtil;
 
-import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
@@ -210,13 +212,15 @@ public class AnnouncementsDisplayContext {
 			OrganizationPermissionUtil::contains);
 	}
 
-	public int getPageDelta() {
-		PortletPreferences portletPreferences =
-			_announcementsRequestHelper.getPortletPreferences();
+	public int getPageDelta() throws ConfigurationException {
+		AnnouncementsPortletInstanceConfiguration
+			announcementsPortletInstanceConfiguration =
+				ConfigurationProviderUtil.getPortletInstanceConfiguration(
+					AnnouncementsPortletInstanceConfiguration.class,
+					_themeDisplay);
 
 		return GetterUtil.getInteger(
-			portletPreferences.getValue(
-				"pageDelta", String.valueOf(SearchContainer.DEFAULT_DELTA)));
+			announcementsPortletInstanceConfiguration.pageDelta());
 	}
 
 	public List<Role> getRoles() throws PortalException {

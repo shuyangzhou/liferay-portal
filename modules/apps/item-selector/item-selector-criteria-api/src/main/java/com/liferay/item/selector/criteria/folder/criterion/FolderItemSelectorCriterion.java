@@ -83,6 +83,6 @@ public class FolderItemSelectorCriterion extends BaseItemSelectorCriterion {
 	private long _selectedFolderId;
 	private long _selectedRepositoryId;
 	private boolean _showGroupSelector;
-	private boolean _showMountFolder;
+	private boolean _showMountFolder = true;
 
 }

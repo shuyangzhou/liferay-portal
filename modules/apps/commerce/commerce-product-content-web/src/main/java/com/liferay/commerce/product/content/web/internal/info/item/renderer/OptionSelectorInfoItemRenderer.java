@@ -5,13 +5,19 @@
 
 package com.liferay.commerce.product.content.web.internal.info.item.renderer;
 
+import com.liferay.commerce.constants.CommerceWebKeys;
+import com.liferay.commerce.context.CommerceContext;
+import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.content.constants.CPContentWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
+import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.info.item.renderer.InfoItemRenderer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -47,7 +53,11 @@ public class OptionSelectorInfoItemRenderer
 		CPDefinition cpDefinition, HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse) {
 
-		if (cpDefinition == null) {
+		CommerceContext commerceContext =
+			(CommerceContext)httpServletRequest.getAttribute(
+				CommerceWebKeys.COMMERCE_CONTEXT);
+
+		if ((commerceContext == null) || (cpDefinition == null)) {
 			return;
 		}
 
@@ -76,7 +86,25 @@ public class OptionSelectorInfoItemRenderer
 			httpServletRequest.setAttribute(
 				"liferay-commerce:option-selector:namespace", namespace);
 
-			requestDispatcher.include(httpServletRequest, httpServletResponse);
+			Object cpCatalogEntry = httpServletRequest.getAttribute(
+				CPWebKeys.CP_CATALOG_ENTRY);
+
+			httpServletRequest.setAttribute(
+				CPWebKeys.CP_CATALOG_ENTRY,
+				_cpDefinitionHelper.getCPCatalogEntry(
+					CommerceUtil.getCommerceAccountId(commerceContext),
+					commerceContext.getCommerceChannelGroupId(),
+					cpDefinition.getCPDefinitionId(),
+					_portal.getLocale(httpServletRequest), false));
+
+			try {
+				requestDispatcher.include(
+					httpServletRequest, httpServletResponse);
+			}
+			finally {
+				httpServletRequest.setAttribute(
+					CPWebKeys.CP_CATALOG_ENTRY, cpCatalogEntry);
+			}
 		}
 		catch (Exception exception) {
 			throw new RuntimeException(exception);
@@ -87,7 +115,13 @@ public class OptionSelectorInfoItemRenderer
 	private CPContentHelper _cpContentHelper;
 
 	@Reference
+	private CPDefinitionHelper _cpDefinitionHelper;
+
+	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.content.web)"

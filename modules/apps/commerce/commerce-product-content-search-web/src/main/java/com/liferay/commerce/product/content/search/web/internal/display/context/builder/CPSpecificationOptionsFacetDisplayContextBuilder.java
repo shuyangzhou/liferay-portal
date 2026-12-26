@@ -187,10 +187,12 @@ public class CPSpecificationOptionsFacetDisplayContextBuilder
 
 		for (TermCollector termCollector : facetCollector.getTermCollectors()) {
 			CPSpecificationOption cpSpecificationOption =
-				_cpSpecificationOptionLocalService.getCPSpecificationOption(
+				_cpSpecificationOptionLocalService.fetchCPSpecificationOption(
 					themeDisplay.getCompanyId(), termCollector.getTerm());
 
-			if (!cpSpecificationOption.isFacetable()) {
+			if ((cpSpecificationOption == null) ||
+				!cpSpecificationOption.isFacetable()) {
+
 				continue;
 			}
 

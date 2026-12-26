@@ -14,8 +14,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.image.ImageToolUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -39,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
@@ -64,34 +63,41 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 
 		File destinationFile = FileUtil.createTempFile(containerType);
 
-		Properties videoProperties = PropsUtil.getProperties(
-			PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
+		try {
+			Properties videoProperties = PropsUtil.getProperties(
+				PropsKeys.DL_FILE_ENTRY_PREVIEW_VIDEO, false);
 
-		_runFFMPEGCommand(
-			Arrays.asList(
-				"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
-				String.valueOf(
-					_getVideoBitRate(videoProperties, containerType)),
-				"-vf",
-				String.format(
-					"scale=min(%d\\,iw):-2",
-					GetterUtil.getInteger(
-						PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH)),
-				"-r",
-				String.valueOf(
-					_getVideoFrameRate(videoProperties, containerType)),
-				destinationFile.getAbsolutePath()));
+			_runFFMPEGCommand(
+				Arrays.asList(
+					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-b:v",
+					String.valueOf(
+						_getVideoBitRate(videoProperties, containerType)),
+					"-vf",
+					String.format(
+						"scale=min(%d\\,iw):-2",
+						GetterUtil.getInteger(
+							PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH)),
+					"-r",
+					String.valueOf(
+						_getVideoFrameRate(videoProperties, containerType)),
+					destinationFile.getAbsolutePath()));
 
-		return new AutoDeleteFileInputStream(destinationFile);
+			return new AutoDeleteFileInputStream(destinationFile);
+		}
+		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
+			throw exception;
+		}
 	}
 
 	@Override
 	public InputStream generateVideoThumbnail(File file, String format)
 		throws Exception {
 
-		try {
-			File destinationFile = FileUtil.createTempFile(format);
+		File destinationFile = FileUtil.createTempFile(format);
 
+		try {
 			_runFFMPEGCommand(
 				Arrays.asList(
 					"ffmpeg", "-y", "-i", file.getAbsolutePath(), "-vf",
@@ -104,9 +110,11 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 			return new AutoDeleteFileInputStream(destinationFile);
 		}
 		catch (Exception exception) {
+			FileUtil.delete(destinationFile);
+
 			String message = exception.getMessage();
 
-			if (message.contains("FFMPEG command")) {
+			if ((message != null) && message.contains("FFMPEG command")) {
 				BufferedImage bufferedImage = new BufferedImage(
 					PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_WIDTH,
 					PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_HEIGHT,
@@ -160,15 +168,21 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 				DLVideoFFMPEGVideoConverterConfiguration.class, properties);
 	}
 
-	private void _consumeProcessInputStream(InputStream inputStream)
+	private boolean _consumeProcessInputStream(InputStream inputStream)
 		throws IOException {
+
+		boolean consumed = false;
 
 		BufferedReader bufferedReader = new BufferedReader(
 			new InputStreamReader(inputStream));
 
 		while (bufferedReader.ready()) {
-			bufferedReader.readLine();
+			bufferedReader.read();
+
+			consumed = true;
 		}
+
+		return consumed;
 	}
 
 	private int _getVideoBitRate(
@@ -219,9 +233,24 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 
 		InputStream inputStream = process.getInputStream();
 
+		long lastOutputTime = System.currentTimeMillis();
+
 		while (true) {
 			try {
-				_consumeProcessInputStream(inputStream);
+				if (_consumeProcessInputStream(inputStream)) {
+					lastOutputTime = System.currentTimeMillis();
+				}
+				else if ((System.currentTimeMillis() - lastOutputTime) >
+							_TIMEOUT) {
+
+					process.destroyForcibly();
+
+					throw new TimeoutException(
+						StringBundler.concat(
+							"FFMPEG command ",
+							StringUtil.merge(ffmpegCommand, StringPool.SPACE),
+							" had no output for ", _TIMEOUT, " ms"));
+				}
 
 				if (!process.waitFor(5, TimeUnit.SECONDS)) {
 					continue;
@@ -238,19 +267,19 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 				return;
 			}
 			catch (InterruptedException interruptedException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(interruptedException);
-				}
+				process.destroyForcibly();
+
+				throw interruptedException;
 			}
 		}
 	}
 
+	private static final long _TIMEOUT = TimeUnit.SECONDS.toMillis(
+		PropsValues.DL_FILE_ENTRY_PREVIEW_GENERATION_TIMEOUT_GHOSTSCRIPT);
+
 	private static final int _VIDEO_BIT_RATE_DEFAULT = 250000;
 
 	private static final int _VIDEO_BIT_RATE_MAX = 1200000;
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DLVideoFFMPEGVideoConverter.class);
 
 	private volatile DLVideoFFMPEGVideoConverterConfiguration
 		_dlVideoFFMPEGVideoConverterConfiguration;

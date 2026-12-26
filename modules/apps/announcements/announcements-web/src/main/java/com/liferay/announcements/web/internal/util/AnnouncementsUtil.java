@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.security.permission.UserBagFactoryUtil;
 import com.liferay.portal.service.permission.UserGroupPermissionUtil;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
@@ -128,7 +129,14 @@ public class AnnouncementsUtil {
 			}
 		}
 
-		List<Team> teams = TeamLocalServiceUtil.getUserTeams(userId);
+		List<Team> teams = new ArrayList<>(
+			TeamLocalServiceUtil.getUserTeams(userId));
+
+		for (UserGroup userGroup : userGroups) {
+			teams.addAll(
+				TeamLocalServiceUtil.getUserGroupTeams(
+					userGroup.getUserGroupId()));
+		}
 
 		long[] teamIds = ListUtil.toLongArray(teams, Team.TEAM_ID_ACCESSOR);
 

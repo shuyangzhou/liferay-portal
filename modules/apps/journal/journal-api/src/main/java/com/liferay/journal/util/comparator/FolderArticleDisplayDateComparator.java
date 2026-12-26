@@ -19,10 +19,10 @@ public class FolderArticleDisplayDateComparator
 	extends OrderByComparator<Object> {
 
 	public static final String ORDER_BY_ASC =
-		"modelFolder DESC, displayDate ASC";
+		"modelFolder DESC, displayDate ASC, modelFolderId ASC, articleId ASC";
 
 	public static final String ORDER_BY_DESC =
-		"modelFolder DESC, displayDate DESC";
+		"modelFolder DESC, displayDate DESC, modelFolderId ASC, articleId ASC";
 
 	public static final String[] ORDER_BY_FIELDS = {"displayDate"};
 
