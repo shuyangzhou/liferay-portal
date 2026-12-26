@@ -42,20 +42,4 @@ public class OrganizationRoleItemSelectorView
 		return RoleConstants.TYPE_ORGANIZATION;
 	}
 
-	@Override
-	protected long[] getCheckedRoleIds(
-		OrganizationRoleItemSelectorCriterion
-			organizationRoleItemSelectorCriterion) {
-
-		return organizationRoleItemSelectorCriterion.getCheckedRoleIds();
-	}
-
-	@Override
-	protected String[] getExcludedRoleNames(
-		OrganizationRoleItemSelectorCriterion
-			organizationRoleItemSelectorCriterion) {
-
-		return organizationRoleItemSelectorCriterion.getExcludedRoleNames();
-	}
-
 }

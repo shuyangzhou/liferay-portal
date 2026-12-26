@@ -26,7 +26,17 @@ public class ResourceActionRowChecker extends RowChecker {
 	@Override
 	public boolean isChecked(Object object) {
 		try {
-			return doIsChecked(object);
+			Object[] objArray = (Object[])object;
+
+			String actionId = (String)objArray[1];
+			String resourceName = (String)objArray[2];
+			Role role = (Role)objArray[0];
+			Integer scope = (Integer)objArray[4];
+
+			return ResourcePermissionLocalServiceUtil.
+				hasScopeResourcePermission(
+					role.getCompanyId(), resourceName, scope, role.getRoleId(),
+					actionId);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -35,19 +45,6 @@ public class ResourceActionRowChecker extends RowChecker {
 
 			return false;
 		}
-	}
-
-	protected boolean doIsChecked(Object object) throws Exception {
-		Object[] objArray = (Object[])object;
-
-		Role role = (Role)objArray[0];
-		String actionId = (String)objArray[1];
-		String resourceName = (String)objArray[2];
-		Integer scope = (Integer)objArray[4];
-
-		return ResourcePermissionLocalServiceUtil.hasScopeResourcePermission(
-			role.getCompanyId(), resourceName, scope, role.getRoleId(),
-			actionId);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

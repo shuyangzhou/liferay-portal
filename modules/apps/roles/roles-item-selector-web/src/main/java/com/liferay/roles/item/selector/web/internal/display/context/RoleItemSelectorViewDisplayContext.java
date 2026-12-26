@@ -52,11 +52,6 @@ public class RoleItemSelectorViewDisplayContext<T extends ItemSelectorCriterion>
 		return _itemSelectorCriterion;
 	}
 
-	@Override
-	public String getSearchActionURL() {
-		return String.valueOf(getPortletURL());
-	}
-
 	public SearchContainer<?> getSearchContainer() {
 		return searchContainer;
 	}

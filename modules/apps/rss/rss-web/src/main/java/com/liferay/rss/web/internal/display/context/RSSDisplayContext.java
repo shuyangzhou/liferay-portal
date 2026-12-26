@@ -42,14 +42,12 @@ public class RSSDisplayContext {
 		_httpServletRequest = httpServletRequest;
 		_rssWebCacheConfiguration = rssWebCacheConfiguration;
 
-		_rssPortletInstanceConfiguration =
-			ConfigurationProviderUtil.getPortletInstanceConfiguration(
-				RSSPortletInstanceConfiguration.class,
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY));
-
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+
+		_rssPortletInstanceConfiguration =
+			ConfigurationProviderUtil.getPortletInstanceConfiguration(
+				RSSPortletInstanceConfiguration.class, _themeDisplay);
 	}
 
 	public long getDisplayStyleGroupId() {
@@ -57,17 +55,7 @@ public class RSSDisplayContext {
 			return _displayStyleGroupId;
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_rssPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				_themeDisplay.getCompanyId());
-		}
+		Group group = _getDisplayStyleGroup();
 
 		if (group != null) {
 			_displayStyleGroupId = group.getGroupId();
@@ -84,17 +72,7 @@ public class RSSDisplayContext {
 			return _displayStyleGroupKey;
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_rssPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				_themeDisplay.getCompanyId());
-		}
+		Group group = _getDisplayStyleGroup();
 
 		if (group != null) {
 			_displayStyleGroupKey = group.getGroupKey();
@@ -148,15 +126,25 @@ public class RSSDisplayContext {
 	}
 
 	public boolean isShowConfigurationLink() throws PortalException {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)_httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+		PortletDisplay portletDisplay = _themeDisplay.getPortletDisplay();
 
 		return PortletPermissionUtil.contains(
-			themeDisplay.getPermissionChecker(), themeDisplay.getLayout(),
+			_themeDisplay.getPermissionChecker(), _themeDisplay.getLayout(),
 			portletDisplay.getId(), ActionKeys.CONFIGURATION);
+	}
+
+	private Group _getDisplayStyleGroup() {
+		String displayStyleGroupExternalReferenceCode =
+			_rssPortletInstanceConfiguration.
+				displayStyleGroupExternalReferenceCode();
+
+		if (Validator.isNull(displayStyleGroupExternalReferenceCode)) {
+			return _themeDisplay.getScopeGroup();
+		}
+
+		return GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
+			displayStyleGroupExternalReferenceCode,
+			_themeDisplay.getCompanyId());
 	}
 
 	private Long _displayStyleGroupId;
