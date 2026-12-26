@@ -9,6 +9,7 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.search.searcher.SearchRequest;
@@ -51,10 +52,7 @@ public class DepotSearchRequestContributor implements SearchRequestContributor {
 					TransformUtil.transformToLongArray(
 						_depotEntryGroupRelLocalService.
 							getSearchableDepotEntryGroupRels(
-								groupId, 0,
-								_depotEntryGroupRelLocalService.
-									getSearchableDepotEntryGroupRelsCount(
-										groupId)),
+								groupId, QueryUtil.ALL_POS, QueryUtil.ALL_POS),
 						depotEntryGroupRel -> {
 							DepotEntry depotEntry =
 								_depotEntryLocalService.fetchDepotEntry(

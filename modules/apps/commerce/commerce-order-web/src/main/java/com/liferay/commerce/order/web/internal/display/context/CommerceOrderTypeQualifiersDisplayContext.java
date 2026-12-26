@@ -16,11 +16,11 @@ import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -61,49 +61,31 @@ public class CommerceOrderTypeQualifiersDisplayContext
 			getCommerceOrderTypeChannelFDSActionDropdownItems()
 		throws PortalException {
 
-		return _getHeadlessFDSActionTemplates(
-			PortletURLBuilder.create(
-				PortletProviderUtil.getPortletURL(
-					httpServletRequest, CommerceChannel.class.getName(),
-					PortletProvider.Action.MANAGE)
-			).setMVCRenderCommandName(
-				"/commerce_channels/edit_commerce_channel"
-			).setRedirect(
-				commerceOrderRequestHelper.getCurrentURL()
-			).setParameter(
-				"commerceChannelId", "{channel.id}"
-			).buildString(),
-			false);
+		return ListUtil.fromArray(
+			new FDSActionDropdownItem(
+				PortletURLBuilder.create(
+					PortletProviderUtil.getPortletURL(
+						httpServletRequest, CommerceChannel.class.getName(),
+						PortletProvider.Action.MANAGE)
+				).setMVCRenderCommandName(
+					"/commerce_channels/edit_commerce_channel"
+				).setRedirect(
+					commerceOrderRequestHelper.getCurrentURL()
+				).setParameter(
+					"commerceChannelId", "{channel.id}"
+				).buildString(),
+				"pencil", "edit", LanguageUtil.get(httpServletRequest, "edit"),
+				"get", null, null),
+			new FDSActionDropdownItem(
+				null, "trash", "remove",
+				LanguageUtil.get(httpServletRequest, "remove"), "delete",
+				"delete", "headless"));
 	}
 
 	public String getCommerceOrderTypeChannelsApiURL() throws PortalException {
 		return "/o/headless-commerce-admin-order/v1.0/order-types/" +
 			getCommerceOrderTypeId() +
 				"/order-type-channels?nestedFields=channel";
-	}
-
-	private List<FDSActionDropdownItem> _getHeadlessFDSActionTemplates(
-		String portletURL, boolean sidePanel) {
-
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			portletURL, "pencil", "edit",
-			LanguageUtil.get(httpServletRequest, "edit"), "get", null, null);
-
-		if (sidePanel) {
-			fdsActionDropdownItem.setTarget("sidePanel");
-		}
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		fdsActionDropdownItems.add(
-			new FDSActionDropdownItem(
-				null, "trash", "remove",
-				LanguageUtil.get(httpServletRequest, "remove"), "delete",
-				"delete", "headless"));
-
-		return fdsActionDropdownItems;
 	}
 
 	private final CommerceOrderTypeRelService _commerceOrderTypeRelService;

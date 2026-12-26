@@ -19,14 +19,11 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 public class LayoutStructureItemImporterContext {
 
 	public LayoutStructureItemImporterContext(
-		long companyId,
 		FragmentEntryProcessorRegistry fragmentEntryProcessorRegistry,
-		long groupId, InfoItemServiceRegistry infoItemServiceRegistry,
-		Layout layout, long segmentsExperienceId, User user) {
+		InfoItemServiceRegistry infoItemServiceRegistry, Layout layout,
+		long segmentsExperienceId, User user) {
 
-		_companyId = companyId;
 		_fragmentEntryProcessorRegistry = fragmentEntryProcessorRegistry;
-		_groupId = groupId;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_layout = layout;
 		_segmentsExperienceId = segmentsExperienceId;
@@ -34,7 +31,7 @@ public class LayoutStructureItemImporterContext {
 	}
 
 	public long getCompanyId() {
-		return _companyId;
+		return _layout.getCompanyId();
 	}
 
 	public FragmentEntryProcessorRegistry getFragmentEntryProcessorRegistry() {
@@ -52,7 +49,7 @@ public class LayoutStructureItemImporterContext {
 	}
 
 	public long getGroupId() {
-		return _groupId;
+		return _layout.getGroupId();
 	}
 
 	public InfoItemServiceRegistry getInfoItemServiceRegistry() {
@@ -72,18 +69,12 @@ public class LayoutStructureItemImporterContext {
 	}
 
 	public long getUserId() {
-		if (_user == null) {
-			return 0;
-		}
-
 		return _user.getUserId();
 	}
 
-	private final long _companyId;
 	private final FragmentEntryProcessorRegistry
 		_fragmentEntryProcessorRegistry;
 	private Group _group;
-	private final long _groupId;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final Layout _layout;
 	private final long _segmentsExperienceId;

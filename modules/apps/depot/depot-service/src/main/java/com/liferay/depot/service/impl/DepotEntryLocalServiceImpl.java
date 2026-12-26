@@ -216,7 +216,7 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 		throws PortalException {
 
 		return deleteDepotEntry(
-			depotEntryPersistence.fetchByPrimaryKey(depotEntryId));
+			depotEntryPersistence.findByPrimaryKey(depotEntryId));
 	}
 
 	@Override
@@ -482,10 +482,6 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 	}
 
 	private boolean _isStaged(DepotEntry depotEntry) throws PortalException {
-		if (depotEntry == null) {
-			return false;
-		}
-
 		Group group = _groupLocalService.fetchGroup(depotEntry.getGroupId());
 
 		if (group == null) {

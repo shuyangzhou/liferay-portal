@@ -112,7 +112,6 @@ public class CTClosureFactoryImpl implements CTClosureFactory {
 		}
 
 		ctClosure = new CTClosureImpl(
-			ctCollectionId,
 			_buildClosureMap(
 				ctCollectionId, classNameId, combinedTableReferenceInfos));
 

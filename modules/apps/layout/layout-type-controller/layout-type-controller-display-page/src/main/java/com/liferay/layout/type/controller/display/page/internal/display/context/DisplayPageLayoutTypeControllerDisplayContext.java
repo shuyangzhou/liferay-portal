@@ -47,8 +47,14 @@ public class DisplayPageLayoutTypeControllerDisplayContext {
 		_layoutPageTemplateEntryModelResourcePermission =
 			layoutPageTemplateEntryModelResourcePermission;
 
+		AssetEntry assetEntry = null;
+
 		long assetEntryId = ParamUtil.getLong(
 			httpServletRequest, "assetEntryId");
+
+		if (assetEntryId > 0) {
+			assetEntry = AssetEntryLocalServiceUtil.fetchEntry(assetEntryId);
+		}
 
 		Object infoItem = httpServletRequest.getAttribute(
 			InfoDisplayWebKeys.INFO_ITEM);
@@ -56,11 +62,8 @@ public class DisplayPageLayoutTypeControllerDisplayContext {
 			(InfoItemDetails)httpServletRequest.getAttribute(
 				InfoDisplayWebKeys.INFO_ITEM_DETAILS);
 
-		if ((assetEntryId > 0) && (infoItem == null) &&
+		if ((assetEntry != null) && (infoItem == null) &&
 			(infoItemDetails == null)) {
-
-			AssetEntry assetEntry = AssetEntryLocalServiceUtil.fetchEntry(
-				assetEntryId);
 
 			String className = infoSearchClassMapperRegistry.getClassName(
 				assetEntry.getClassName());
@@ -71,30 +74,35 @@ public class DisplayPageLayoutTypeControllerDisplayContext {
 						InfoItemObjectProvider.class, className,
 						ClassPKInfoItemIdentifier.INFO_ITEM_SERVICE_FILTER);
 
-			InfoItemIdentifier infoItemIdentifier =
-				new ClassPKInfoItemIdentifier(
-					assetEntry.getClassPK(), InfoItemIdentifier.VERSION_LATEST);
+			if (infoItemObjectProvider != null) {
+				InfoItemIdentifier infoItemIdentifier =
+					new ClassPKInfoItemIdentifier(
+						assetEntry.getClassPK(),
+						InfoItemIdentifier.VERSION_LATEST);
 
-			infoItem = infoItemObjectProvider.getInfoItem(infoItemIdentifier);
+				infoItem = infoItemObjectProvider.getInfoItem(
+					infoItemIdentifier);
 
-			AssetRenderer<?> assetRenderer = assetEntry.getAssetRenderer();
+				AssetRenderer<?> assetRenderer = assetEntry.getAssetRenderer();
 
-			if (assetRenderer != null) {
-				InfoItemDetailsProvider infoItemDetailsProvider =
-					infoItemServiceRegistry.getFirstInfoItemService(
-						InfoItemDetailsProvider.class, className);
+				if (assetRenderer != null) {
+					InfoItemDetailsProvider infoItemDetailsProvider =
+						infoItemServiceRegistry.getFirstInfoItemService(
+							InfoItemDetailsProvider.class, className);
 
-				infoItemDetails = infoItemDetailsProvider.getInfoItemDetails(
-					assetRenderer.getAssetObject());
+					infoItemDetails =
+						infoItemDetailsProvider.getInfoItemDetails(
+							assetRenderer.getAssetObject());
+				}
+
+				httpServletRequest.setAttribute(
+					InfoDisplayWebKeys.INFO_ITEM, infoItem);
+				httpServletRequest.setAttribute(
+					WebKeys.LAYOUT_ASSET_ENTRY, assetEntry);
+
+				LinkedAssetEntryIdsUtil.addLinkedAssetEntryId(
+					httpServletRequest, assetEntry.getEntryId());
 			}
-
-			httpServletRequest.setAttribute(
-				InfoDisplayWebKeys.INFO_ITEM, infoItem);
-			httpServletRequest.setAttribute(
-				WebKeys.LAYOUT_ASSET_ENTRY, assetEntry);
-
-			LinkedAssetEntryIdsUtil.addLinkedAssetEntryId(
-				httpServletRequest, assetEntry.getEntryId());
 		}
 
 		_infoItem = infoItem;

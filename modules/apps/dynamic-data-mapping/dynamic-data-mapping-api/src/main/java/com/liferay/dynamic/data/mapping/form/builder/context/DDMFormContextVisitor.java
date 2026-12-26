@@ -19,20 +19,8 @@ public class DDMFormContextVisitor {
 		_pagesJSONArray = pagesJSONArray;
 	}
 
-	public void onVisitColumn(Consumer<JSONObject> columnConsumer) {
-		_columnConsumer = columnConsumer;
-	}
-
 	public void onVisitField(Consumer<JSONObject> fieldConsumer) {
 		_fieldConsumer = fieldConsumer;
-	}
-
-	public void onVisitPage(Consumer<JSONObject> pageConsumer) {
-		_pageConsumer = pageConsumer;
-	}
-
-	public void onVisitRow(Consumer<JSONObject> rowConsumer) {
-		_rowConsumer = rowConsumer;
 	}
 
 	public void visit() {
@@ -77,11 +65,14 @@ public class DDMFormContextVisitor {
 		}
 	}
 
-	private Consumer<JSONObject> _columnConsumer = new NOPJSONObjectConsumer();
+	private final Consumer<JSONObject> _columnConsumer =
+		new NOPJSONObjectConsumer();
 	private Consumer<JSONObject> _fieldConsumer = new NOPJSONObjectConsumer();
-	private Consumer<JSONObject> _pageConsumer = new NOPJSONObjectConsumer();
+	private final Consumer<JSONObject> _pageConsumer =
+		new NOPJSONObjectConsumer();
 	private final JSONArray _pagesJSONArray;
-	private Consumer<JSONObject> _rowConsumer = new NOPJSONObjectConsumer();
+	private final Consumer<JSONObject> _rowConsumer =
+		new NOPJSONObjectConsumer();
 
 	private static class NOPJSONObjectConsumer implements Consumer<JSONObject> {
 

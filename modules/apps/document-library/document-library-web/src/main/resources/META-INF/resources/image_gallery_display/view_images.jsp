@@ -174,7 +174,7 @@ DLPortletInstanceSettingsHelper dlPortletInstanceSettingsHelper = new DLPortletI
 	<liferay-ui:search-iterator
 		displayStyle="icon"
 		markupView="lexicon"
-		resultRowSplitter="<%= new IGResultRowSplitter() %>"
+		resultRowSplitter="<%= new DLResultRowSplitter(StringPool.BLANK, StringPool.BLANK) %>"
 		searchContainer="<%= igSearchContainer %>"
 	/>
 </liferay-ui:search-container>

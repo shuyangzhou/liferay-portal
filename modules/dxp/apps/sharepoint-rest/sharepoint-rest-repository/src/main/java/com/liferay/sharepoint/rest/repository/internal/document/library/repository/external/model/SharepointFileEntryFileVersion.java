@@ -5,7 +5,6 @@
 
 package com.liferay.sharepoint.rest.repository.internal.document.library.repository.external.model;
 
-import com.liferay.document.library.repository.external.ExtRepositoryFileEntry;
 import com.liferay.document.library.repository.external.ExtRepositoryFileVersion;
 
 import java.util.Date;
@@ -43,11 +42,6 @@ public class SharepointFileEntryFileVersion
 	@Override
 	public Date getCreateDate() {
 		return _sharepointFileEntry.getCreateDate();
-	}
-
-	@Override
-	public ExtRepositoryFileEntry getExtRepositoryFileEntry() {
-		return _sharepointFileEntry;
 	}
 
 	@Override

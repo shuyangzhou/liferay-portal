@@ -5,7 +5,6 @@
 
 package com.liferay.exportimport.web.internal.portlet.action;
 
-import com.liferay.document.library.kernel.exception.FileSizeException;
 import com.liferay.exportimport.kernel.exception.LARFileSizeException;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.staging.Staging;
@@ -19,7 +18,6 @@ import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadException;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
-import com.liferay.portal.kernel.upload.UploadRequestSizeException;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -32,8 +30,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.InputStream;
-
-import org.apache.commons.fileupload.FileUploadBase;
 
 import org.osgi.service.component.annotations.Reference;
 
@@ -63,32 +59,6 @@ public abstract class BaseMVCActionCommand
 			layoutService.addTempFileEntry(
 				groupId, folderName, sourceFileName, inputStream,
 				uploadPortletRequest.getContentType("file"));
-		}
-		catch (Exception exception) {
-			UploadException uploadException =
-				(UploadException)actionRequest.getAttribute(
-					WebKeys.UPLOAD_EXCEPTION);
-
-			if (uploadException != null) {
-				Throwable throwable = uploadException.getCause();
-
-				if (throwable instanceof FileUploadBase.IOFileUploadException) {
-					if (_log.isInfoEnabled()) {
-						_log.info("Temporary upload was cancelled");
-					}
-				}
-
-				if (uploadException.isExceededFileSizeLimit()) {
-					throw new FileSizeException(throwable);
-				}
-
-				if (uploadException.isExceededUploadRequestSizeLimit()) {
-					throw new UploadRequestSizeException(throwable);
-				}
-			}
-			else {
-				throw exception;
-			}
 		}
 	}
 

@@ -59,76 +59,61 @@ public class MultipleUploadResponseHandler implements UploadResponseHandler {
 		String message = StringPool.BLANK;
 		int status = 0;
 
-		if (portalException instanceof AntivirusScannerException ||
-			portalException instanceof DLStorageQuotaExceededException ||
-			portalException instanceof DuplicateFileEntryException ||
-			portalException instanceof FileExtensionException ||
-			portalException instanceof FileMimeTypeException ||
-			portalException instanceof FileNameException ||
-			portalException instanceof FileSizeException ||
-			portalException instanceof UploadRequestSizeException) {
+		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)portletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
+		if (portalException instanceof AntivirusScannerException) {
+			AntivirusScannerException antivirusScannerException =
+				(AntivirusScannerException)portalException;
 
-			if (portalException instanceof AntivirusScannerException) {
-				AntivirusScannerException antivirusScannerException =
-					(AntivirusScannerException)portalException;
+			message = themeDisplay.translate(
+				antivirusScannerException.getMessageKey());
 
-				message = themeDisplay.translate(
-					antivirusScannerException.getMessageKey());
+			status = ServletResponseConstants.SC_FILE_ANTIVIRUS_EXCEPTION;
+		}
+		else if (portalException instanceof DLStorageQuotaExceededException) {
+			message = themeDisplay.translate(
+				"you-have-exceeded-the-x-storage-quota-for-this-instance",
+				_language.formatStorageSize(
+					PropsValues.DATA_LIMIT_DL_STORAGE_MAX_SIZE,
+					themeDisplay.getLocale()));
+			status = ServletResponseConstants.SC_FILE_SIZE_EXCEPTION;
+		}
+		else if (portalException instanceof DuplicateFileEntryException) {
+			message = themeDisplay.translate(
+				"please-enter-a-unique-document-name");
+			status = ServletResponseConstants.SC_DUPLICATE_FILE_EXCEPTION;
+		}
+		else if (portalException instanceof FileExtensionException) {
+			message = themeDisplay.translate(
+				"please-enter-a-file-with-a-valid-extension-x",
+				_getAllowedFileExtensions());
+			status = ServletResponseConstants.SC_FILE_EXTENSION_EXCEPTION;
+		}
+		else if (portalException instanceof FileMimeTypeException) {
+			message = themeDisplay.translate(
+				"please-enter-a-file-with-a-valid-mime-type-x",
+				_getAllowedMimeTypes(themeDisplay));
+			status = ServletResponseConstants.SC_FILE_MIME_TYPE_EXCEPTION;
+		}
+		else if (portalException instanceof FileNameException) {
+			message = themeDisplay.translate(
+				"please-enter-a-file-with-a-valid-file-name");
+			status = ServletResponseConstants.SC_FILE_NAME_EXCEPTION;
+		}
+		else if (portalException instanceof FileSizeException) {
+			FileSizeException fileSizeException =
+				(FileSizeException)portalException;
 
-				status = ServletResponseConstants.SC_FILE_ANTIVIRUS_EXCEPTION;
-			}
+			message = themeDisplay.translate(
+				"please-enter-a-file-with-a-valid-file-size-no-larger-than-x",
+				_language.formatStorageSize(
+					fileSizeException.getMaxSize(), themeDisplay.getLocale()));
 
-			if (portalException instanceof DLStorageQuotaExceededException) {
-				message = themeDisplay.translate(
-					"you-have-exceeded-the-x-storage-quota-for-this-instance",
-					_language.formatStorageSize(
-						PropsValues.DATA_LIMIT_DL_STORAGE_MAX_SIZE,
-						themeDisplay.getLocale()));
-				status = ServletResponseConstants.SC_FILE_SIZE_EXCEPTION;
-			}
-			else if (portalException instanceof DuplicateFileEntryException) {
-				message = themeDisplay.translate(
-					"please-enter-a-unique-document-name");
-				status = ServletResponseConstants.SC_DUPLICATE_FILE_EXCEPTION;
-			}
-			else if (portalException instanceof FileExtensionException) {
-				message = themeDisplay.translate(
-					"please-enter-a-file-with-a-valid-extension-x",
-					_getAllowedFileExtensions());
-				status = ServletResponseConstants.SC_FILE_EXTENSION_EXCEPTION;
-			}
-			else if (portalException instanceof FileMimeTypeException) {
-				message = themeDisplay.translate(
-					"please-enter-a-file-with-a-valid-mime-type-x",
-					_getAllowedMimeTypes(themeDisplay));
-				status = ServletResponseConstants.SC_FILE_MIME_TYPE_EXCEPTION;
-			}
-			else if (portalException instanceof FileNameException) {
-				message = themeDisplay.translate(
-					"please-enter-a-file-with-a-valid-file-name");
-				status = ServletResponseConstants.SC_FILE_NAME_EXCEPTION;
-			}
-			else if (portalException instanceof FileSizeException) {
-				FileSizeException fileSizeException =
-					(FileSizeException)portalException;
-
-				message = themeDisplay.translate(
-					"please-enter-a-file-with-a-valid-file-size-no-larger-" +
-						"than-x",
-					_language.formatStorageSize(
-						fileSizeException.getMaxSize(),
-						themeDisplay.getLocale()));
-
-				status = ServletResponseConstants.SC_FILE_SIZE_EXCEPTION;
-			}
-			else if (portalException instanceof UploadRequestSizeException) {
-				status =
-					ServletResponseConstants.SC_UPLOAD_REQUEST_SIZE_EXCEPTION;
-			}
+			status = ServletResponseConstants.SC_FILE_SIZE_EXCEPTION;
+		}
+		else if (portalException instanceof UploadRequestSizeException) {
+			status = ServletResponseConstants.SC_UPLOAD_REQUEST_SIZE_EXCEPTION;
 		}
 
 		return JSONUtil.put(

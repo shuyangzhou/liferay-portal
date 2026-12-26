@@ -17,7 +17,6 @@ taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %><%@
 taglib uri="http://liferay.com/tld/util" prefix="liferay-util" %>
 
 <%@ page import="com.liferay.click.to.chat.web.internal.configuration.ClickToChatConfiguration" %><%@
-page import="com.liferay.click.to.chat.web.internal.configuration.ClickToChatConfigurationUtil" %><%@
 page import="com.liferay.click.to.chat.web.internal.constants.ClickToChatConstants" %><%@
 page import="com.liferay.click.to.chat.web.internal.constants.ClickToChatWebKeys" %><%@
 page import="com.liferay.click.to.chat.web.internal.util.ZendeskWebWidgetUtil" %><%@

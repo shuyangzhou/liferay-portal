@@ -71,8 +71,8 @@ public class CTTableMapperHelper {
 		}
 
 		return new CTMappingTableInfoImpl(
-			_tableName, _leftColumnName, _leftModelClass, _rightColumnName,
-			_rightModelClass, addedMappings, removedMappings);
+			_tableName, _leftModelClass, _rightModelClass, addedMappings,
+			removedMappings);
 	}
 
 	public Class<?> getLeftModelClass() {

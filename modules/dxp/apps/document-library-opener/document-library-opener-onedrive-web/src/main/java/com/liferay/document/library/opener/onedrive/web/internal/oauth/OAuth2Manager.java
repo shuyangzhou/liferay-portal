@@ -132,16 +132,9 @@ public class OAuth2Manager {
 			dlOneDriveCompanyConfiguration.clientId()
 		);
 
-		try (OAuth20Service oAuth20Service = serviceBuilderOAuth20.build(
-				MicrosoftAzureActiveDirectory20Api.custom(
-					dlOneDriveCompanyConfiguration.tenant()))) {
-
-			return oAuth20Service;
-		}
-		catch (Exception exception) {
-			throw new PortalException(
-				"Unable to create OAuth20Service", exception);
-		}
+		return serviceBuilderOAuth20.build(
+			MicrosoftAzureActiveDirectory20Api.custom(
+				dlOneDriveCompanyConfiguration.tenant()));
 	}
 
 	private DLOneDriveCompanyConfiguration _getDLOneDriveCompanyConfiguration(

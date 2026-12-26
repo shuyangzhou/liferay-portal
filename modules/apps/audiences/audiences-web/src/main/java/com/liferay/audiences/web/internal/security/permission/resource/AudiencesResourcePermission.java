@@ -7,7 +7,6 @@ package com.liferay.audiences.web.internal.security.permission.resource;
 
 import com.liferay.audiences.constants.AudiencesConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 
@@ -15,18 +14,6 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
  * @author Eudaldo Alonso
  */
 public class AudiencesResourcePermission {
-
-	public static void check(
-			PermissionChecker permissionChecker, long scopeGroupId,
-			String actionId)
-		throws PrincipalException {
-
-		PortletResourcePermission portletResourcePermission =
-			_portletResourcePermissionSnapshot.get();
-
-		portletResourcePermission.check(
-			permissionChecker, scopeGroupId, actionId);
-	}
 
 	public static boolean contains(
 		PermissionChecker permissionChecker, long groupId, String actionId) {

@@ -1751,6 +1751,12 @@ public class LanguageImpl implements Language, Serializable {
 			httpServletRequest, httpServletResponse);
 	}
 
+	protected static Locale getSuperLocale(long companyId, Locale locale) {
+		CompanyLocalesBag companyLocalesBag = _getCompanyLocalesBag(companyId);
+
+		return companyLocalesBag.getSuperLocale(locale);
+	}
+
 	private static CompanyLocalesBag _getCompanyLocalesBag() {
 		return _getCompanyLocalesBag(CompanyThreadLocal.getCompanyId());
 	}
@@ -2096,6 +2102,17 @@ public class LanguageImpl implements Language, Serializable {
 			return _languageCodeLocalesMap.get(languageCode);
 		}
 
+		public Locale getSuperLocale(Locale locale) {
+			Locale superLocale = _superLocales.computeIfAbsent(
+				locale, this::_getSuperLocale);
+
+			if (superLocale == _nullLocale) {
+				return null;
+			}
+
+			return superLocale;
+		}
+
 		public boolean isBetaLocale(Locale locale) {
 			return _localesBetaSet.contains(locale);
 		}
@@ -2207,12 +2224,54 @@ public class LanguageImpl implements Language, Serializable {
 				supportedLocalesSet);
 		}
 
+		private Locale _getSuperLocale(Locale locale) {
+			String variant = locale.getVariant();
+
+			if (variant.length() > 0) {
+				return Locale.of(locale.getLanguage(), locale.getCountry());
+			}
+
+			String country = locale.getCountry();
+
+			if (country.length() > 0) {
+				Locale priorityLocale = getByLanguageCode(locale.getLanguage());
+
+				if (priorityLocale != null) {
+					variant = priorityLocale.getVariant();
+				}
+
+				if ((priorityLocale != null) &&
+					!locale.equals(priorityLocale) && (variant.length() <= 0)) {
+
+					return Locale.of(
+						priorityLocale.getLanguage(),
+						priorityLocale.getCountry());
+				}
+
+				return LocaleUtil.fromLanguageId(
+					locale.getLanguage(), false, true);
+			}
+
+			String language = locale.getLanguage();
+
+			if (language.length() > 0) {
+				return _blankLocale;
+			}
+
+			return _nullLocale;
+		}
+
+		private static final Locale _blankLocale = Locale.of(StringPool.BLANK);
+		private static final Locale _nullLocale = new Locale(StringPool.BLANK);
+
 		private final Set<Locale> _availableLocales;
 		private final Set<String> _duplicateLanguageCodes;
 		private final Map<String, Locale> _languageCodeLocalesMap =
 			new HashMap<>();
 		private final Map<String, Locale> _languageIdLocalesMap;
 		private final Set<Locale> _localesBetaSet = new HashSet<>();
+		private final Map<Locale, Locale> _superLocales =
+			new ConcurrentHashMap<>();
 		private final Set<Locale> _supportedLocalesSet;
 
 	}

@@ -48,9 +48,4 @@ public class InvalidClientExtensionFDSFilter
 		return StringUtil.randomString();
 	}
 
-	@Override
-	public boolean isEnabled() {
-		return true;
-	}
-
 }

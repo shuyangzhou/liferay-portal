@@ -176,6 +176,18 @@ public class DDMFormFieldValueRendererTest extends BaseDDMTestCase {
 			ddmFormFieldValue, LocaleUtil.BRAZIL);
 
 		Assert.assertEquals("1,2", renderedValue);
+
+		ddmFormFieldValue = createDDMFormFieldValue(
+			"Decimal",
+			createLocalizedValue("12.34567", "12,34567", LocaleUtil.US));
+
+		Assert.assertEquals(
+			"12,34567",
+			ddmFormFieldValueRenderer.render(
+				ddmFormFieldValue, LocaleUtil.BRAZIL));
+		Assert.assertEquals(
+			"12.34567",
+			ddmFormFieldValueRenderer.render(ddmFormFieldValue, LocaleUtil.US));
 	}
 
 	@Test
@@ -190,7 +202,7 @@ public class DDMFormFieldValueRendererTest extends BaseDDMTestCase {
 		String renderedValue = ddmFormFieldValueRenderer.render(
 			ddmFormFieldValue, LocaleUtil.US);
 
-		Assert.assertEquals("0", renderedValue);
+		Assert.assertEquals(StringPool.BLANK, renderedValue);
 
 		renderedValue = ddmFormFieldValueRenderer.render(
 			ddmFormFieldValue, LocaleUtil.BRAZIL);

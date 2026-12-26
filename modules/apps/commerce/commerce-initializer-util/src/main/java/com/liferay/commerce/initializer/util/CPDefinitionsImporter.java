@@ -5,11 +5,6 @@
 
 package com.liferay.commerce.initializer.util;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.core.TreeNode;
-import com.fasterxml.jackson.databind.MappingJsonFactory;
-
 import com.liferay.account.model.AccountGroup;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.account.service.AccountGroupRelLocalService;
@@ -80,8 +75,6 @@ import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import java.io.File;
-
 import java.math.BigDecimal;
 
 import java.util.ArrayList;
@@ -103,53 +96,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = CPDefinitionsImporter.class)
 public class CPDefinitionsImporter {
-
-	public void importCPDefinitions(
-			File cpDefinitionsFile, String assetVocabularyName,
-			long catalogGroupId, long commerceChannelId,
-			long[] commerceInventoryWarehouseIds, ClassLoader classLoader,
-			String imageDependenciesPath, long scopeGroupId, long userId)
-		throws Exception {
-
-		MappingJsonFactory mappingJsonFactory = new MappingJsonFactory();
-
-		JsonParser jsonFactoryParser = mappingJsonFactory.createParser(
-			cpDefinitionsFile);
-
-		JsonToken jsonToken = jsonFactoryParser.nextToken();
-
-		if (jsonToken != JsonToken.START_ARRAY) {
-			throw new Exception("JSON Array Expected");
-		}
-
-		ServiceContext serviceContext = getServiceContext(scopeGroupId, userId);
-
-		int importCount = 0;
-
-		while (jsonFactoryParser.nextToken() != JsonToken.END_ARRAY) {
-			TreeNode treeNode = jsonFactoryParser.readValueAsTree();
-
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				treeNode.toString());
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(jsonObject);
-			}
-
-			_importCPDefinition(
-				jsonObject, assetVocabularyName, catalogGroupId,
-				commerceChannelId, commerceInventoryWarehouseIds, classLoader,
-				imageDependenciesPath, serviceContext);
-
-			importCount += 1;
-		}
-
-		if (_log.isInfoEnabled()) {
-			_log.info("Products import count: " + importCount);
-		}
-
-		jsonFactoryParser.close();
-	}
 
 	public List<CPDefinition> importCPDefinitions(
 			JSONArray jsonArray, String assetVocabularyName,

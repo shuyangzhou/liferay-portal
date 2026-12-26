@@ -381,6 +381,14 @@ public class DataDefinitionResourceTest
 
 	@Override
 	@Test
+	public void testPatchDataDefinition() throws Exception {
+		super.testPatchDataDefinition();
+
+		_testPatchDataDefinitionWithDataDefinitionFields();
+	}
+
+	@Override
+	@Test
 	public void testPostDataDefinitionByContentType() throws Exception {
 		super.testPostDataDefinitionByContentType();
 
@@ -1239,6 +1247,34 @@ public class DataDefinitionResourceTest
 		assertValid(page);
 
 		dataDefinitionResource.deleteDataDefinition(dataDefinition.getId());
+	}
+
+	private void _testPatchDataDefinitionWithDataDefinitionFields()
+		throws Exception {
+
+		DataDefinition postDataDefinition =
+			testPatchDataDefinition_addDataDefinition();
+
+		DataDefinition patchDataDefinition =
+			dataDefinitionResource.patchDataDefinition(
+				postDataDefinition.getId(),
+				new DataDefinition() {
+					{
+						dataDefinitionFields = new DataDefinitionField[] {
+							_getDataDefinitionField(postDataDefinition, "Text")
+						};
+					}
+				});
+
+		Assert.assertEquals(
+			Collections.singletonList("Text"),
+			TransformUtil.transformToList(
+				patchDataDefinition.getDataDefinitionFields(),
+				DataDefinitionField::getName));
+		Assert.assertEquals(
+			Collections.singletonList("Text"),
+			_getDataLayoutColumnFieldNames(
+				patchDataDefinition.getDefaultDataLayout()));
 	}
 
 	private void _testPostSiteDataDefinitionByContentTypeWithNestedFieldsets()

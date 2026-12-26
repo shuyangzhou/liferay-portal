@@ -16,15 +16,12 @@ import java.util.Map;
 public final class CTMappingTableInfoImpl implements CTMappingTableInfo {
 
 	public CTMappingTableInfoImpl(
-		String tableName, String leftColumnName, Class<?> leftModelClass,
-		String rightColumnName, Class<?> rightModelClass,
+		String tableName, Class<?> leftModelClass, Class<?> rightModelClass,
 		List<Map.Entry<Long, Long>> addedMappings,
 		List<Map.Entry<Long, Long>> removedMappings) {
 
 		_tableName = tableName;
-		_leftColumnName = leftColumnName;
 		_leftModelClass = leftModelClass;
-		_rightColumnName = rightColumnName;
 		_rightModelClass = rightModelClass;
 		_addedMappings = addedMappings;
 		_removedMappings = removedMappings;
@@ -33,11 +30,6 @@ public final class CTMappingTableInfoImpl implements CTMappingTableInfo {
 	@Override
 	public List<Map.Entry<Long, Long>> getAddedMappings() {
 		return _addedMappings;
-	}
-
-	@Override
-	public String getLeftColumnName() {
-		return _leftColumnName;
 	}
 
 	@Override
@@ -51,11 +43,6 @@ public final class CTMappingTableInfoImpl implements CTMappingTableInfo {
 	}
 
 	@Override
-	public String getRightColumnName() {
-		return _rightColumnName;
-	}
-
-	@Override
 	public Class<?> getRightModelClass() {
 		return _rightModelClass;
 	}
@@ -66,10 +53,8 @@ public final class CTMappingTableInfoImpl implements CTMappingTableInfo {
 	}
 
 	private final List<Map.Entry<Long, Long>> _addedMappings;
-	private final String _leftColumnName;
 	private final Class<?> _leftModelClass;
 	private final List<Map.Entry<Long, Long>> _removedMappings;
-	private final String _rightColumnName;
 	private final Class<?> _rightModelClass;
 	private final String _tableName;
 

@@ -5,9 +5,8 @@
 
 package com.liferay.dynamic.data.mapping.util.comparator;
 
+import com.liferay.document.library.kernel.util.comparator.VersionNumberComparator;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecordVersion;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Comparator;
 
@@ -22,7 +21,7 @@ public class FormInstanceRecordVersionVersionComparator
 	}
 
 	public FormInstanceRecordVersionVersionComparator(boolean ascending) {
-		_ascending = ascending;
+		_versionNumberComparator = new VersionNumberComparator(ascending);
 	}
 
 	@Override
@@ -30,47 +29,15 @@ public class FormInstanceRecordVersionVersionComparator
 		DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion1,
 		DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion2) {
 
-		int value = 0;
-
-		String version1 = ddmFormInstanceRecordVersion1.getVersion();
-		String version2 = ddmFormInstanceRecordVersion2.getVersion();
-
-		int[] versionParts1 = StringUtil.split(version1, StringPool.PERIOD, 0);
-		int[] versionParts2 = StringUtil.split(version2, StringPool.PERIOD, 0);
-
-		if ((versionParts1.length != 2) && (versionParts2.length != 2)) {
-			value = 0;
-		}
-		else if (versionParts1.length != 2) {
-			value = -1;
-		}
-		else if (versionParts2.length != 2) {
-			value = 1;
-		}
-		else if (versionParts1[0] > versionParts2[0]) {
-			value = 1;
-		}
-		else if (versionParts1[0] < versionParts2[0]) {
-			value = -1;
-		}
-		else if (versionParts1[1] > versionParts2[1]) {
-			value = 1;
-		}
-		else if (versionParts1[1] < versionParts2[1]) {
-			value = -1;
-		}
-
-		if (_ascending) {
-			return value;
-		}
-
-		return -value;
+		return _versionNumberComparator.compare(
+			ddmFormInstanceRecordVersion1.getVersion(),
+			ddmFormInstanceRecordVersion2.getVersion());
 	}
 
 	public boolean isAscending() {
-		return _ascending;
+		return _versionNumberComparator.isAscending();
 	}
 
-	private final boolean _ascending;
+	private final VersionNumberComparator _versionNumberComparator;
 
 }

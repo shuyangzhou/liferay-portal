@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -97,8 +96,7 @@ public class PaymentProcessCheckoutStepDisplayContextTest {
 			Assert.assertEquals(
 				StringPool.BLANK, _getCallbackURL(false, "shipping"));
 			Assert.assertEquals(
-				URLCodec.encodeURL("http://localhost/checkout"),
-				_getCallbackURL(true, "shipping"));
+				"http://localhost/checkout", _getCallbackURL(true, "shipping"));
 
 			Mockito.verify(
 				_liferayPortletURL

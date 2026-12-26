@@ -18,13 +18,9 @@ public interface CTMappingTableInfo {
 
 	public List<Map.Entry<Long, Long>> getAddedMappings();
 
-	public String getLeftColumnName();
-
 	public Class<?> getLeftModelClass();
 
 	public List<Map.Entry<Long, Long>> getRemovedMappings();
-
-	public String getRightColumnName();
 
 	public Class<?> getRightModelClass();
 

@@ -11,6 +11,7 @@ import com.liferay.commerce.discount.model.CommerceDiscountRel;
 import com.liferay.commerce.discount.service.CommerceDiscountRelService;
 import com.liferay.commerce.product.exception.NoSuchCPInstanceException;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CPInstanceService;
@@ -30,6 +31,7 @@ import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -58,7 +60,8 @@ public class DiscountSkuUtil {
 			serviceContext);
 
 		UnicodeProperties typeSettingsUnicodeProperties = null;
-		String unitOfMeasureKey = discountSku.getUnitOfMeasureKey();
+		String unitOfMeasureKey = _getUnitOfMeasureKey(
+			cpInstance, cpInstanceUnitOfMeasureLocalService, discountSku);
 
 		if (unitOfMeasureKey != null) {
 			if (!LazyReferencingThreadLocal.isEnabled() ||
@@ -159,6 +162,29 @@ public class DiscountSkuUtil {
 		}
 
 		return cpInstance;
+	}
+
+	private static String _getUnitOfMeasureKey(
+		CPInstance cpInstance,
+		CPInstanceUnitOfMeasureLocalService cpInstanceUnitOfMeasureLocalService,
+		DiscountSku discountSku) {
+
+		if (discountSku.getUnitOfMeasureKey() != null) {
+			return discountSku.getUnitOfMeasureKey();
+		}
+
+		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+			cpInstanceUnitOfMeasureLocalService.getCPInstanceUnitOfMeasures(
+				cpInstance.getCPInstanceId(), 0, 2, null);
+
+		if (cpInstanceUnitOfMeasures.size() != 1) {
+			return null;
+		}
+
+		CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+			cpInstanceUnitOfMeasures.get(0);
+
+		return cpInstanceUnitOfMeasure.getKey();
 	}
 
 }

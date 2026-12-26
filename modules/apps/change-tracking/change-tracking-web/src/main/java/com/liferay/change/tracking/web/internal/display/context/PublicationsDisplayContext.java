@@ -9,10 +9,8 @@ import com.liferay.change.tracking.constants.CTActionKeys;
 import com.liferay.change.tracking.constants.CTConstants;
 import com.liferay.change.tracking.constants.PublicationRoleConstants;
 import com.liferay.change.tracking.model.CTCollection;
-import com.liferay.change.tracking.model.CTPreferences;
 import com.liferay.change.tracking.model.CTRemote;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
-import com.liferay.change.tracking.service.CTPreferencesLocalService;
 import com.liferay.change.tracking.service.CTRemoteLocalService;
 import com.liferay.change.tracking.spi.display.CTDisplayRendererRegistry;
 import com.liferay.change.tracking.web.internal.helper.PublicationHelper;
@@ -56,7 +54,6 @@ public class PublicationsDisplayContext {
 	public PublicationsDisplayContext(
 		CTCollectionLocalService ctCollectionLocalService,
 		CTDisplayRendererRegistry ctDisplayRendererRegistry,
-		CTPreferencesLocalService ctPreferencesLocalService,
 		CTRemoteLocalService ctRemoteLocalService,
 		HttpServletRequest httpServletRequest, Language language,
 		PublicationHelper publicationHelper, RenderRequest renderRequest,
@@ -73,17 +70,6 @@ public class PublicationsDisplayContext {
 
 		_themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-
-		CTPreferences ctPreferences =
-			ctPreferencesLocalService.fetchCTPreferences(
-				_themeDisplay.getCompanyId(), _themeDisplay.getUserId());
-
-		if (ctPreferences == null) {
-			_ctCollectionId = CTConstants.CT_COLLECTION_ID_PRODUCTION;
-		}
-		else {
-			_ctCollectionId = ctPreferences.getCtCollectionId();
-		}
 	}
 
 	public String getAPIURL() {
@@ -368,10 +354,6 @@ public class PublicationsDisplayContext {
 		return creationMenuWrapper.build();
 	}
 
-	public long getCtCollectionId() {
-		return _ctCollectionId;
-	}
-
 	public CTDisplayRendererRegistry getCtDisplayRendererRegistry() {
 		return _ctDisplayRendererRegistry;
 	}
@@ -560,7 +542,6 @@ public class PublicationsDisplayContext {
 		).build();
 	}
 
-	private final long _ctCollectionId;
 	private final CTCollectionLocalService _ctCollectionLocalService;
 	private final CTDisplayRendererRegistry _ctDisplayRendererRegistry;
 	private final CTRemoteLocalService _ctRemoteLocalService;

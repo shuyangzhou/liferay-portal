@@ -48,15 +48,10 @@ public class EditPluginMVCActionCommand extends BaseMVCActionCommand {
 		try {
 			_updatePluginSetting(actionRequest);
 		}
-		catch (Exception exception) {
-			if (exception instanceof PrincipalException) {
-				SessionErrors.add(actionRequest, exception.getClass());
+		catch (PrincipalException principalException) {
+			SessionErrors.add(actionRequest, principalException.getClass());
 
-				sendRedirect(actionRequest, actionResponse, "/error.jsp");
-			}
-			else {
-				throw exception;
-			}
+			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
 		}
 	}
 

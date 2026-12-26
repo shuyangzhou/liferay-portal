@@ -10,10 +10,8 @@ import com.liferay.document.library.opener.google.drive.web.internal.constants.D
 import com.liferay.document.library.opener.model.DLOpenerFileEntryReference;
 import com.liferay.document.library.opener.service.DLOpenerFileEntryReferenceLocalService;
 import com.liferay.portal.kernel.exception.ModelListenerException;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.repository.liferayrepository.model.LiferayFileEntry;
 
 import org.osgi.service.component.annotations.Component;
@@ -29,26 +27,15 @@ public class DLFileEntryModelListener extends BaseModelListener<DLFileEntry> {
 	public void onAfterRemove(DLFileEntry dlFileEntry)
 		throws ModelListenerException {
 
-		try {
-			FileEntry fileEntry = new LiferayFileEntry(dlFileEntry);
+		DLOpenerFileEntryReference dlOpenerFileEntryReference =
+			_dlOpenerFileEntryReferenceLocalService.
+				fetchDLOpenerFileEntryReference(
+					DLOpenerGoogleDriveConstants.GOOGLE_DRIVE_REFERENCE_TYPE,
+					new LiferayFileEntry(dlFileEntry));
 
-			DLOpenerFileEntryReference dlOpenerFileEntryReference =
-				_dlOpenerFileEntryReferenceLocalService.
-					fetchDLOpenerFileEntryReference(
-						DLOpenerGoogleDriveConstants.
-							GOOGLE_DRIVE_REFERENCE_TYPE,
-						fileEntry);
-
-			if (dlOpenerFileEntryReference != null) {
-				_dlOpenerFileEntryReferenceLocalService.
-					deleteDLOpenerFileEntryReference(
-						DLOpenerGoogleDriveConstants.
-							GOOGLE_DRIVE_REFERENCE_TYPE,
-						fileEntry);
-			}
-		}
-		catch (PortalException portalException) {
-			throw new ModelListenerException(portalException);
+		if (dlOpenerFileEntryReference != null) {
+			_dlOpenerFileEntryReferenceLocalService.
+				deleteDLOpenerFileEntryReference(dlOpenerFileEntryReference);
 		}
 	}
 

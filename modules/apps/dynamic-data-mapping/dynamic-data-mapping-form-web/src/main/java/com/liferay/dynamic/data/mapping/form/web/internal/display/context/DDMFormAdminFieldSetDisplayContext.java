@@ -17,13 +17,11 @@ import com.liferay.dynamic.data.mapping.form.web.internal.configuration.DDMFormW
 import com.liferay.dynamic.data.mapping.form.web.internal.display.context.helper.FieldSetPermissionCheckerHelper;
 import com.liferay.dynamic.data.mapping.form.web.internal.search.FieldSetRowChecker;
 import com.liferay.dynamic.data.mapping.form.web.internal.search.FieldSetSearch;
-import com.liferay.dynamic.data.mapping.form.web.internal.search.FieldSetSearchTerms;
 import com.liferay.dynamic.data.mapping.io.exporter.DDMFormInstanceRecordWriterRegistry;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceSettings;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceService;
@@ -44,6 +42,7 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuil
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -86,7 +85,6 @@ public class DDMFormAdminFieldSetDisplayContext
 		DDMFormBuilderSettingsRetriever ddmFormBuilderSettingsRetriever,
 		DDMFormContextDeserializer<DDMFormValues> ddmFormContextToDDMFormValues,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
-		DDMFormInstanceLocalService ddmFormInstanceLocalService,
 		DDMFormInstanceRecordLocalService ddmFormInstanceRecordLocalService,
 		DDMFormInstanceRecordService ddmFormInstanceRecordService,
 		DDMFormInstanceRecordWriterRegistry ddmFormInstanceRecordWriterRegistry,
@@ -106,14 +104,14 @@ public class DDMFormAdminFieldSetDisplayContext
 		super(
 			renderRequest, renderResponse, ddmFormBuilderContextFactory,
 			ddmFormBuilderSettingsRetriever, ddmFormContextToDDMFormValues,
-			ddmFormFieldTypeServicesRegistry, ddmFormInstanceLocalService,
-			ddmFormInstanceRecordLocalService, ddmFormInstanceRecordService,
-			ddmFormInstanceRecordWriterRegistry, ddmFormInstanceService,
-			ddmFormInstanceVersionLocalService, ddmFormRenderer,
-			ddmFormTemplateContextFactory, ddmFormValuesFactory,
-			ddmFormWebConfiguration, ddmStorageAdapterRegistry,
-			ddmStructureLocalService, ddmStructureService, jsonFactory,
-			npmResolver, objectDefinitionLocalService, portal);
+			ddmFormFieldTypeServicesRegistry, ddmFormInstanceRecordLocalService,
+			ddmFormInstanceRecordService, ddmFormInstanceRecordWriterRegistry,
+			ddmFormInstanceService, ddmFormInstanceVersionLocalService,
+			ddmFormRenderer, ddmFormTemplateContextFactory,
+			ddmFormValuesFactory, ddmFormWebConfiguration,
+			ddmStorageAdapterRegistry, ddmStructureLocalService,
+			ddmStructureService, jsonFactory, npmResolver,
+			objectDefinitionLocalService, portal);
 
 		_fieldSetPermissionCheckerHelper = new FieldSetPermissionCheckerHelper(
 			ddmFormAdminRequestHelper);
@@ -339,6 +337,10 @@ public class DDMFormAdminFieldSetDisplayContext
 
 	@Override
 	public SearchContainer<?> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -361,8 +363,7 @@ public class DDMFormAdminFieldSetDisplayContext
 				getOrderByCol(), getOrderByType()));
 		fieldSetSearch.setOrderByType(getOrderByType());
 
-		FieldSetSearchTerms fieldSetSearchTerms =
-			(FieldSetSearchTerms)fieldSetSearch.getSearchTerms();
+		DisplayTerms displayTerms = fieldSetSearch.getDisplayTerms();
 
 		DDMStructureService ddmStructureService = getStructureService();
 
@@ -370,20 +371,20 @@ public class DDMFormAdminFieldSetDisplayContext
 			() -> ddmStructureService.search(
 				getCompanyId(), new long[] {getScopeGroupId()},
 				PortalUtil.getClassNameId(DDMFormInstance.class),
-				fieldSetSearchTerms.getKeywords(),
-				DDMStructureConstants.TYPE_FRAGMENT,
+				displayTerms.getKeywords(), DDMStructureConstants.TYPE_FRAGMENT,
 				WorkflowConstants.STATUS_ANY, fieldSetSearch.getStart(),
 				fieldSetSearch.getEnd(), fieldSetSearch.getOrderByComparator()),
 			ddmStructureService.searchCount(
 				getCompanyId(), new long[] {getScopeGroupId()},
 				PortalUtil.getClassNameId(DDMFormInstance.class),
-				fieldSetSearchTerms.getKeywords(),
-				DDMStructureConstants.TYPE_FRAGMENT,
+				displayTerms.getKeywords(), DDMStructureConstants.TYPE_FRAGMENT,
 				WorkflowConstants.STATUS_ANY));
 
 		fieldSetSearch.setRowChecker(new FieldSetRowChecker(renderResponse));
 
-		return fieldSetSearch;
+		_searchContainer = fieldSetSearch;
+
+		return _searchContainer;
 	}
 
 	@Override
@@ -443,6 +444,7 @@ public class DDMFormAdminFieldSetDisplayContext
 
 	private final FieldSetPermissionCheckerHelper
 		_fieldSetPermissionCheckerHelper;
+	private SearchContainer<?> _searchContainer;
 	private DDMStructure _structure;
 
 }

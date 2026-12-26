@@ -17,7 +17,6 @@ import com.liferay.expando.kernel.util.ExpandoUtil;
 import com.liferay.exportimport.internal.util.ExportImportPermissionUtil;
 import com.liferay.exportimport.internal.util.ManifestXMLFilePathUtil;
 import com.liferay.exportimport.internal.xstream.ConverterAdapter;
-import com.liferay.exportimport.internal.xstream.XStreamStagedModelTypeHierarchyPermission;
 import com.liferay.exportimport.internal.xstream.converter.TimestampConverter;
 import com.liferay.exportimport.kernel.exception.ExportImportIOException;
 import com.liferay.exportimport.kernel.lar.ExportImportClassedModelUtil;
@@ -2419,12 +2418,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 	private void _addWorkflowDefinitionLink(ClassedModel classedModel)
 		throws PortletDataException {
 
-		if (classedModel instanceof StagedGroupedModel ||
-			classedModel instanceof WorkflowedModel) {
-
-			StagedGroupedModel stagedGroupedModel =
-				(StagedGroupedModel)classedModel;
-
+		if (classedModel instanceof StagedGroupedModel stagedGroupedModel) {
 			List<WorkflowDefinitionLink> workflowDefinitionLinks =
 				WorkflowDefinitionLinkLocalServiceUtil.
 					fetchWorkflowDefinitionLinks(
@@ -2780,8 +2774,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 		// Add permissions
 
 		_xStream.addPermission(PrimitiveTypePermission.PRIMITIVES);
-		_xStream.addPermission(
-			XStreamStagedModelTypeHierarchyPermission.STAGED_MODELS);
+		_xStream.allowTypeHierarchy(StagedModel.class);
 
 		_xStream.allowTypes(_XSTREAM_DEFAULT_ALLOWED_TYPES);
 

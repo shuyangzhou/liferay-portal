@@ -78,14 +78,17 @@ public class CSSRTLConverterTest {
 		CSSRTLConverter cssRTLConverter = new CSSRTLConverter();
 
 		Assert.assertEquals(
-			"p{background-position:right top}",
-			cssRTLConverter.process("p{background-position:left top}"));
-		Assert.assertEquals(
-			"p{background-position:right 20px}",
-			cssRTLConverter.process("p{background-position:20px}"));
-		Assert.assertEquals(
 			"p{background-position:80% top}",
 			cssRTLConverter.process("p{background-position:20% top}"));
+		Assert.assertEquals(
+			"p{background-position:80%}",
+			cssRTLConverter.process("p{background-position:20%}"));
+		Assert.assertEquals(
+			"p{background-position:right 20px center}",
+			cssRTLConverter.process("p{background-position:20px}"));
+		Assert.assertEquals(
+			"p{background-position:right top}",
+			cssRTLConverter.process("p{background-position:left top}"));
 	}
 
 	@Test

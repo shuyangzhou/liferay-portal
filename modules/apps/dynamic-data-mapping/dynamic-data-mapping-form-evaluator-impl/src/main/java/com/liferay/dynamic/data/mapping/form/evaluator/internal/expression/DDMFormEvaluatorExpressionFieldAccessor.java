@@ -236,9 +236,19 @@ public class DDMFormEvaluatorExpressionFieldAccessor
 	}
 
 	private Object _getFieldValues(String fieldName) {
-		List<Object> list = TransformUtil.transform(
+		Set<DDMFormEvaluatorFieldContextKey> ddmFormEvaluatorFieldContextKeys =
 			_ddmFormEvaluatorFormValuesHelper.getDDMFormFieldContextKeys(
-				fieldName),
+				fieldName);
+
+		if (ddmFormEvaluatorFieldContextKeys.size() == 1) {
+			Iterator<DDMFormEvaluatorFieldContextKey> iterator =
+				ddmFormEvaluatorFieldContextKeys.iterator();
+
+			return getFieldValue(iterator.next());
+		}
+
+		List<Object> list = TransformUtil.transform(
+			ddmFormEvaluatorFieldContextKeys,
 			ddmFormEvaluatorFieldContextKey -> getFieldValue(
 				ddmFormEvaluatorFieldContextKey));
 

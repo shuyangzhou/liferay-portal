@@ -5,13 +5,10 @@
 
 package com.liferay.frontend.token.definition.internal.json;
 
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -22,7 +19,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
-import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,7 +31,7 @@ public class JSONLocalizer {
 
 	public JSONLocalizer(
 		String json, JSONFactory jsonFactory,
-		ResourceBundleLoader resourceBundleLoader, String themeId) {
+		ResourceBundleLoader resourceBundleLoader) {
 
 		try {
 			JSONObject jsonObject = jsonFactory.createJSONObject(json);
@@ -48,7 +44,6 @@ public class JSONLocalizer {
 
 		_jsonFactory = jsonFactory;
 		_resourceBundleLoader = resourceBundleLoader;
-		_themeId = themeId;
 	}
 
 	/**
@@ -76,10 +71,6 @@ public class JSONLocalizer {
 	}
 
 	private void _localize(JSONObject jsonObject, Locale locale) {
-		if (locale == null) {
-			return;
-		}
-
 		ResourceBundle resourceBundle =
 			_resourceBundleLoader.loadResourceBundle(locale);
 
@@ -94,23 +85,11 @@ public class JSONLocalizer {
 				String value = jsonObject.getString(key);
 
 				if (Validator.isNotNull(value)) {
-					try {
-						map.put(
-							key,
-							GetterUtil.getString(
-								ResourceBundleUtil.getString(
-									resourceBundle, value),
-								value));
-					}
-					catch (MissingResourceException missingResourceException) {
-						if (_log.isWarnEnabled()) {
-							_log.warn(
-								StringBundler.concat(
-									"Unable to find key ", key, " in theme ",
-									_themeId),
-								missingResourceException);
-						}
-					}
+					map.put(
+						key,
+						GetterUtil.getString(
+							ResourceBundleUtil.getString(resourceBundle, value),
+							value));
 				}
 			}
 			else {
@@ -140,8 +119,6 @@ public class JSONLocalizer {
 		}
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(JSONLocalizer.class);
-
 	private static final Set<String> _localizableKeys = new HashSet<>(
 		Arrays.asList("label"));
 
@@ -149,6 +126,5 @@ public class JSONLocalizer {
 	private final Map<?, ?> _jsonMap;
 	private final Map<Locale, Map<?, ?>> _jsonMaps = new ConcurrentHashMap<>();
 	private final ResourceBundleLoader _resourceBundleLoader;
-	private final String _themeId;
 
 }

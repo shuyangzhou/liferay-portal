@@ -6,6 +6,8 @@
 package com.liferay.dispatch.rest.internal.resource.v1_0;
 
 import com.liferay.dispatch.constants.DispatchConstants;
+import com.liferay.dispatch.exception.DispatchTriggerSchedulerException;
+import com.liferay.dispatch.executor.DispatchTaskClusterMode;
 import com.liferay.dispatch.rest.dto.v1_0.DispatchTrigger;
 import com.liferay.dispatch.rest.internal.dto.v1_0.util.DispatchTriggerUtil;
 import com.liferay.dispatch.rest.resource.v1_0.DispatchTriggerResource;
@@ -17,7 +19,14 @@ import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.vulcan.pagination.Page;
+
+import jakarta.ws.rs.BadRequestException;
+
+import java.util.Calendar;
+import java.util.TimeZone;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -47,14 +56,29 @@ public class DispatchTriggerResourceImpl
 	public DispatchTrigger postDispatchTrigger(DispatchTrigger dispatchTrigger)
 		throws Exception {
 
+		com.liferay.dispatch.model.DispatchTrigger
+			serviceBuilderDispatchTrigger =
+				_dispatchTriggerService.addDispatchTrigger(
+					dispatchTrigger.getExternalReferenceCode(),
+					contextUser.getUserId(),
+					dispatchTrigger.getDispatchTaskExecutorType(),
+					DispatchTriggerUtil.toSettingsUnicodeProperties(
+						dispatchTrigger.getDispatchTaskSettings()),
+					dispatchTrigger.getName());
+
+		if ((dispatchTrigger.getActive() != null) ||
+			(dispatchTrigger.getCronExpression() != null) ||
+			(dispatchTrigger.getDispatchTaskClusterMode() != null) ||
+			(dispatchTrigger.getOverlapAllowed() != null) ||
+			(dispatchTrigger.getTimeZoneId() != null)) {
+
+			serviceBuilderDispatchTrigger = _updateDispatchTrigger(
+				dispatchTrigger,
+				serviceBuilderDispatchTrigger.getDispatchTriggerId());
+		}
+
 		return DispatchTriggerUtil.toDispatchTrigger(
-			_dispatchTriggerService.addDispatchTrigger(
-				dispatchTrigger.getExternalReferenceCode(),
-				contextUser.getUserId(),
-				dispatchTrigger.getDispatchTaskExecutorType(),
-				DispatchTriggerUtil.toSettingsUnicodeProperties(
-					dispatchTrigger.getDispatchTaskSettings()),
-				dispatchTrigger.getName()));
+			serviceBuilderDispatchTrigger);
 	}
 
 	@Override
@@ -80,6 +104,39 @@ public class DispatchTriggerResourceImpl
 
 		_messageBus.sendMessage(
 			DispatchConstants.EXECUTOR_DESTINATION_NAME, message);
+	}
+
+	private com.liferay.dispatch.model.DispatchTrigger _updateDispatchTrigger(
+			DispatchTrigger dispatchTrigger, long dispatchTriggerId)
+		throws Exception {
+
+		try {
+			String timeZoneId = GetterUtil.getString(
+				dispatchTrigger.getTimeZoneId(), "UTC");
+
+			Calendar calendar = CalendarFactoryUtil.getCalendar(
+				TimeZone.getTimeZone(timeZoneId));
+
+			return _dispatchTriggerService.updateDispatchTrigger(
+				dispatchTriggerId,
+				GetterUtil.getBoolean(dispatchTrigger.getActive()),
+				dispatchTrigger.getCronExpression(),
+				DispatchTaskClusterMode.valueOf(
+					GetterUtil.getInteger(
+						dispatchTrigger.getDispatchTaskClusterMode())),
+				0, 0, 0, 0, 0, true,
+				GetterUtil.getBoolean(dispatchTrigger.getOverlapAllowed()),
+				calendar.get(Calendar.MONTH), calendar.get(Calendar.DATE),
+				calendar.get(Calendar.YEAR), calendar.get(Calendar.HOUR_OF_DAY),
+				calendar.get(Calendar.MINUTE), timeZoneId);
+		}
+		catch (DispatchTriggerSchedulerException
+					dispatchTriggerSchedulerException) {
+
+			throw new BadRequestException(
+				dispatchTriggerSchedulerException.getMessage(),
+				dispatchTriggerSchedulerException);
+		}
 	}
 
 	@Reference(

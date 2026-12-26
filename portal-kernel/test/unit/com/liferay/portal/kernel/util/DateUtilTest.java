@@ -11,6 +11,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
 import java.util.Date;
+import java.util.TimeZone;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -27,6 +28,25 @@ public class DateUtilTest {
 		Assert.assertEquals(
 			DateUtil.equals(null, new Date()),
 			DateUtil.equals(new Date(), null));
+	}
+
+	@Test
+	public void testGetDaysBetweenClockChange() throws Exception {
+		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+		TimeZone timeZone = TimeZone.getTimeZone("Europe/Berlin");
+
+		dateFormat.setTimeZone(timeZone);
+
+		Assert.assertEquals(
+			1,
+			DateUtil.getDaysBetween(
+				dateFormat.parse("2026-03-29 00:30"),
+				dateFormat.parse("2026-03-30 12:00"), timeZone));
+		Assert.assertEquals(
+			1,
+			DateUtil.getDaysBetween(
+				dateFormat.parse("2026-10-25 23:30"),
+				dateFormat.parse("2026-10-26 00:30"), timeZone));
 	}
 
 	@Test

@@ -7,6 +7,7 @@ package com.liferay.portal.kernel.security.auth;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -25,7 +26,9 @@ public class FamilyNameFirstFullNameGenerator extends DefaultFullNameGenerator {
 			return new String[] {firstName, middleName, lastName};
 		}
 
-		String[] name = StringUtil.split(fullName, StringPool.SPACE);
+		String[] name = ArrayUtil.filter(
+			StringUtil.split(fullName, StringPool.SPACE),
+			namePart -> !namePart.isEmpty());
 
 		if (name.length == 1) {
 			firstName = name[0];

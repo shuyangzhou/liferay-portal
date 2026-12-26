@@ -22,7 +22,7 @@ import com.liferay.headless.admin.site.dto.v1_0.SitemapSettings;
 import com.liferay.headless.admin.site.dto.v1_0.util.FileEntryUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.DTOConverterContextUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.SubtypeUtil;
-import com.liferay.headless.admin.site.internal.odata.entity.v1_0.DisplayPageTemplateEntityModel;
+import com.liferay.headless.admin.site.internal.odata.entity.v1_0.ExternalReferenceCodeEntityModel;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.DisplayPageTemplateActionUtil;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.DisplayPageTemplateFolderUtil;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.LayoutUtil;
@@ -1140,7 +1140,7 @@ public class DisplayPageTemplateResourceImpl
 	}
 
 	private static final EntityModel _entityModel =
-		new DisplayPageTemplateEntityModel();
+		new ExternalReferenceCodeEntityModel();
 
 	@Reference
 	private CETManager _cetManager;

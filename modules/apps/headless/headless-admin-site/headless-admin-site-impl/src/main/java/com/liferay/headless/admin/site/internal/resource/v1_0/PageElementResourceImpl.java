@@ -327,8 +327,7 @@ public class PageElementResourceImpl extends BasePageElementResourceImpl {
 				LayoutStructureUtil.addLayoutStructureItem(
 					layoutStructure,
 					new LayoutStructureItemImporterContext(
-						contextCompany.getCompanyId(),
-						_fragmentEntryProcessorRegistry, groupId,
+						_fragmentEntryProcessorRegistry,
 						_infoItemServiceRegistry, layout, segmentsExperienceId,
 						contextUser),
 					pageElement);

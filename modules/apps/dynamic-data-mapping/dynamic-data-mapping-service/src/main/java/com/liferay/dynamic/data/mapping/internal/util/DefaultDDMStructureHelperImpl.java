@@ -150,38 +150,6 @@ public class DefaultDDMStructureHelperImpl
 		}
 	}
 
-	@Override
-	public String getDynamicDDMStructureDefinition(
-			ClassLoader classLoader, String fileName,
-			String dynamicDDMStructureName, Locale locale)
-		throws Exception {
-
-		List<Element> structureElements = _getStructureElements(
-			classLoader, fileName, locale);
-
-		for (Element structureElement : structureElements) {
-			boolean dynamicStructure = GetterUtil.getBoolean(
-				structureElement.elementText("dynamic-structure"));
-
-			if (!dynamicStructure) {
-				continue;
-			}
-
-			String name = structureElement.elementText("name");
-
-			if (!name.equals(dynamicDDMStructureName)) {
-				continue;
-			}
-
-			Element structureElementRootElement = structureElement.element(
-				"root");
-
-			return structureElementRootElement.asXML();
-		}
-
-		return null;
-	}
-
 	protected DDMForm deserialize(
 		String content, DDMFormDeserializer ddmFormDeserializer) {
 

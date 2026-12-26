@@ -6,7 +6,6 @@
 package com.liferay.image.uploader.web.internal.portlet.action;
 
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
-import com.liferay.image.uploader.web.internal.constants.ImageUploaderPortletKeys;
 import com.liferay.image.uploader.web.internal.util.UploadImageUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.image.ImageToolUtil;
@@ -21,6 +20,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
 
 import jakarta.portlet.MimeResponse;
 import jakarta.portlet.ResourceRequest;
@@ -35,7 +35,7 @@ import org.osgi.service.component.annotations.Component;
  */
 @Component(
 	property = {
-		"jakarta.portlet.name=" + ImageUploaderPortletKeys.IMAGE_UPLOADER,
+		"jakarta.portlet.name=" + PortletKeys.IMAGE_UPLOADER,
 		"mvc.command.name=/image_uploader/upload_image"
 	},
 	service = MVCResourceCommand.class

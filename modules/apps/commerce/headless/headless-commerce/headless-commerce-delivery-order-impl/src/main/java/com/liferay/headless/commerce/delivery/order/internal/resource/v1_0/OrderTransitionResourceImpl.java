@@ -23,6 +23,8 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.pagination.Page;
 
+import jakarta.ws.rs.BadRequestException;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -125,6 +127,9 @@ public class OrderTransitionResourceImpl
 				commerceOrder.getCommerceOrderId(), comment,
 				newCommerceOrder.getCommerceOrderId(),
 				new ObjectValuePair<>(workflowTaskId, name));
+		}
+		else {
+			throw new BadRequestException("Invalid transition: " + name);
 		}
 
 		return _toOrderTransition(

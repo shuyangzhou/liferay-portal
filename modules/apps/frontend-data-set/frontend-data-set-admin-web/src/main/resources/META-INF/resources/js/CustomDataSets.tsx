@@ -657,7 +657,13 @@ const CustomDataSets = ({
 							body: formData,
 							method: 'POST',
 						})
-							.then(() => {
+							.then((response) => {
+								if (!response.ok) {
+									openDefaultFailureToast();
+
+									return;
+								}
+
 								openDefaultSuccessToast();
 
 								loadData();

@@ -30,7 +30,6 @@ import com.liferay.segments.service.SegmentsEntryLocalService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -143,7 +142,7 @@ public class AudiencesCriteriaProviderImpl
 	private AudiencesCriteriaType _getBrowserAttributesAudiencesCriteriaType(
 		Locale locale) {
 
-		List<AudiencesCriteria> audiencesCriterias = new ArrayList<>(
+		return new AudiencesCriteriaType(
 			Arrays.asList(
 				AudiencesCriteriaBuilder.setIcon(
 					"text"
@@ -269,46 +268,41 @@ public class AudiencesCriteriaProviderImpl
 					_language.get(locale, "request-parameters")
 				).setType(
 					AudiencesCriteria.Type.SET
-				).build()));
-
-		Collections.addAll(
-			audiencesCriterias,
-			AudiencesCriteriaBuilder.setIcon(
-				"text"
-			).setInputType(
-				AudiencesCriteria.InputType.TEXT
-			).setKey(
-				AudiencesCriteriaKeys.TIMEZONE
-			).setLabel(
-				_language.get(locale, "time-zone")
-			).setType(
-				AudiencesCriteria.Type.STRING
-			).build(),
-			AudiencesCriteriaBuilder.setIcon(
-				"text"
-			).setInputType(
-				AudiencesCriteria.InputType.TEXT
-			).setKey(
-				AudiencesCriteriaKeys.URL
-			).setLabel(
-				_language.get(locale, "url")
-			).setType(
-				AudiencesCriteria.Type.STRING
-			).build(),
-			AudiencesCriteriaBuilder.setIcon(
-				"text"
-			).setInputType(
-				AudiencesCriteria.InputType.TEXT
-			).setKey(
-				AudiencesCriteriaKeys.USER_AGENT
-			).setLabel(
-				_language.get(locale, "user-agent")
-			).setType(
-				AudiencesCriteria.Type.STRING
-			).build());
-
-		return new AudiencesCriteriaType(
-			audiencesCriterias, AudiencesCriteriaTypeKeys.BROWSER_ATTRIBUTES,
+				).build(),
+				AudiencesCriteriaBuilder.setIcon(
+					"text"
+				).setInputType(
+					AudiencesCriteria.InputType.TEXT
+				).setKey(
+					AudiencesCriteriaKeys.TIMEZONE
+				).setLabel(
+					_language.get(locale, "time-zone")
+				).setType(
+					AudiencesCriteria.Type.STRING
+				).build(),
+				AudiencesCriteriaBuilder.setIcon(
+					"text"
+				).setInputType(
+					AudiencesCriteria.InputType.TEXT
+				).setKey(
+					AudiencesCriteriaKeys.URL
+				).setLabel(
+					_language.get(locale, "url")
+				).setType(
+					AudiencesCriteria.Type.STRING
+				).build(),
+				AudiencesCriteriaBuilder.setIcon(
+					"text"
+				).setInputType(
+					AudiencesCriteria.InputType.TEXT
+				).setKey(
+					AudiencesCriteriaKeys.USER_AGENT
+				).setLabel(
+					_language.get(locale, "user-agent")
+				).setType(
+					AudiencesCriteria.Type.STRING
+				).build()),
+			AudiencesCriteriaTypeKeys.BROWSER_ATTRIBUTES,
 			_language.get(
 				locale, AudiencesCriteriaTypeKeys.BROWSER_ATTRIBUTES));
 	}

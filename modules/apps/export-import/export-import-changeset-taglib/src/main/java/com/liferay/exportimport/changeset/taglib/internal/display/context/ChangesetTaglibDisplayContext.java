@@ -19,29 +19,6 @@ import com.liferay.portal.kernel.util.ArrayUtil;
  */
 public class ChangesetTaglibDisplayContext {
 
-	public static boolean isShowExportMenuItem(Group group, String portletId) {
-		try {
-			if (group.isLayout()) {
-				return false;
-			}
-
-			if ((group.isStagingGroup() || group.isStagedRemotely()) &&
-				group.isStagedPortlet(portletId)) {
-
-				return false;
-			}
-
-			return true;
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			return false;
-		}
-	}
-
 	public static boolean isShowPublishMenuItem(Group group, String portletId) {
 		try {
 			if (group.isLayout()) {

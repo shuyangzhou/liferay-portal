@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.servlet.PortletServlet;
 import com.liferay.portal.kernel.util.ClassUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -332,10 +331,12 @@ public class InvokerPortletImpl
 
 		String remoteUser = renderRequest.getRemoteUser();
 
-		if ((remoteUser == null) || (_expCache == null) ||
-			(_expCache.intValue() == 0)) {
-
+		if ((remoteUser == null) || !_cacheEnabled) {
 			invokeRender(renderRequest, renderResponse);
+
+			if (_getExpCache(renderResponse) != 0) {
+				_cacheEnabled = true;
+			}
 		}
 		else {
 			RenderResponseImpl renderResponseImpl =
@@ -365,14 +366,14 @@ public class InvokerPortletImpl
 
 				response = new InvokerPortletResponse(
 					title, bufferCacheServletResponse.getString(),
-					now + (Time.SECOND * _expCache.intValue()));
+					_getExpirationTime(now, renderResponse));
 
 				sessionResponses.put(sessionResponseId, response);
 			}
-			else if ((response.getTime() < now) && (_expCache.intValue() > 0)) {
+			else if (response.getTime() <= now) {
 				response.setTitle(invokeRender(renderRequest, renderResponse));
 				response.setContent(bufferCacheServletResponse.getString());
-				response.setTime(now + (Time.SECOND * _expCache.intValue()));
+				response.setTime(_getExpirationTime(now, renderResponse));
 			}
 			else {
 				renderResponseImpl.setTitle(response.getTitle());
@@ -420,51 +421,7 @@ public class InvokerPortletImpl
 
 		stopWatch.start();
 
-		String remoteUser = headerRequest.getRemoteUser();
-
-		if ((remoteUser == null) || (_expCache == null) || (_expCache == 0)) {
-			invokeHeader(headerRequest, headerResponse);
-		}
-		else {
-			HeaderResponseImpl headerResponseImpl =
-				(HeaderResponseImpl)headerResponse;
-
-			BufferCacheServletResponse bufferCacheServletResponse =
-				(BufferCacheServletResponse)
-					headerResponseImpl.getHttpServletResponse();
-
-			long now = System.currentTimeMillis();
-
-			Layout layout = (Layout)headerRequest.getAttribute(WebKeys.LAYOUT);
-
-			Map<String, InvokerPortletResponse> sessionResponses =
-				InvokerPortletUtil.getResponses(
-					headerRequest.getPortletSession());
-
-			String sessionResponseId = InvokerPortletUtil.encodeResponseKey(
-				layout.getPlid(), _portletId,
-				LanguageUtil.getLanguageId(headerRequest));
-
-			InvokerPortletResponse response = sessionResponses.get(
-				sessionResponseId);
-
-			if (response == null) {
-				invokeHeader(headerRequest, headerResponse);
-			}
-			else if ((response.getTime() < now) && (_expCache > 0)) {
-				invokeHeader(headerRequest, headerResponse);
-
-				response.setContent(bufferCacheServletResponse.getString());
-			}
-			else {
-				headerResponseImpl.setTitle(response.getTitle());
-
-				PrintWriter printWriter =
-					bufferCacheServletResponse.getWriter();
-
-				printWriter.print(response.getContent());
-			}
-		}
+		invokeHeader(headerRequest, headerResponse);
 
 		if (_log.isDebugEnabled()) {
 			_log.debug(
@@ -580,19 +537,6 @@ public class InvokerPortletImpl
 		}
 
 		liferayPortletResponse.transferMarkupHeadElements();
-
-		Map<String, String[]> properties =
-			liferayPortletResponse.getProperties();
-
-		if (MapUtil.isNotEmpty(properties) && (_expCache != null)) {
-			String[] expCache = properties.get(RenderResponse.EXPIRATION_CACHE);
-
-			if ((expCache != null) && (expCache.length > 0) &&
-				(expCache[0] != null)) {
-
-				_expCache = Integer.valueOf(GetterUtil.getInteger(expCache[0]));
-			}
-		}
 	}
 
 	protected void invokeAction(
@@ -723,6 +667,34 @@ public class InvokerPortletImpl
 		}
 	}
 
+	private int _getExpCache(RenderResponse renderResponse) {
+		if (_expCache == null) {
+			return 0;
+		}
+
+		RenderResponseImpl renderResponseImpl =
+			(RenderResponseImpl)renderResponse;
+
+		String expCacheString = renderResponseImpl.getProperty(
+			RenderResponse.EXPIRATION_CACHE);
+
+		if (expCacheString == null) {
+			return _expCache;
+		}
+
+		return GetterUtil.getInteger(expCacheString);
+	}
+
+	private long _getExpirationTime(long now, RenderResponse renderResponse) {
+		int expCache = _getExpCache(renderResponse);
+
+		if (expCache < 0) {
+			return Long.MAX_VALUE;
+		}
+
+		return now + (Time.SECOND * expCache);
+	}
+
 	private void _initialize(
 		com.liferay.portal.kernel.model.Portlet portletModel, Portlet portlet,
 		PortletConfig portletConfig, PortletContext portletContext,
@@ -737,6 +709,11 @@ public class InvokerPortletImpl
 		_headerPortlet = headerPortlet;
 
 		_expCache = portletModel.getExpCache();
+
+		if ((_expCache != null) && (_expCache != 0)) {
+			_cacheEnabled = true;
+		}
+
 		_liferayPortletConfig = (LiferayPortletConfig)portletConfig;
 		_liferayPortletContext = (LiferayPortletContext)portletContext;
 
@@ -757,6 +734,7 @@ public class InvokerPortletImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		InvokerPortletImpl.class);
 
+	private volatile boolean _cacheEnabled;
 	private boolean _checkAuthToken;
 	private String _errorKey;
 	private Integer _expCache;

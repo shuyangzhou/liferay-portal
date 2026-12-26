@@ -239,6 +239,10 @@ public class EditCommerceCurrencyMVCActionCommand extends BaseMVCActionCommand {
 				minFractionDigits, roundingMode, primary, priority, active);
 		}
 		else {
+			if (primary) {
+				_commerceCurrencyService.setPrimary(commerceCurrencyId, true);
+			}
+
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				CommerceCurrency.class.getName(), actionRequest);
 

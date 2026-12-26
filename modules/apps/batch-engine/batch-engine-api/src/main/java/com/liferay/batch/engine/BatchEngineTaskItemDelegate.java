@@ -55,9 +55,17 @@ public interface BatchEngineTaskItemDelegate<T> {
 		return null;
 	}
 
-	public boolean hasCreateStrategy(String createStrategy);
+	public default boolean hasCreateStrategy(String createStrategy) {
+		Set<String> availableCreateStrategies = getAvailableCreateStrategies();
 
-	public boolean hasUpdateStrategy(String updateStrategy);
+		return availableCreateStrategies.contains(createStrategy);
+	}
+
+	public default boolean hasUpdateStrategy(String updateStrategy) {
+		Set<String> availableUpdateStrategies = getAvailableUpdateStrategies();
+
+		return availableUpdateStrategies.contains(updateStrategy);
+	}
 
 	public Page<T> read(
 			Filter filter, Pagination pagination, Sort[] sorts,

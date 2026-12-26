@@ -8,6 +8,49 @@ import {
 	viewReducer,
 } from '../../components/ObjectView/objectViewContext';
 
+describe('viewReducer ADD_OBJECT_VIEW', () => {
+	it('keeps the filter values as the server names them', () => {
+		const action = {
+			payload: {
+				creationLanguageId: 'en_US',
+				objectFields: [
+					{
+						businessType: 'Relationship',
+						label: {
+							en_US: 'Author',
+						},
+						name: 'r_author_c_authorId',
+					},
+				],
+				objectView: {
+					name: {
+						en_US: 'View',
+					},
+					objectViewColumns: [],
+					objectViewFilterColumns: [
+						{
+							filterType: 'includes',
+							json: '{"includes": ["1", "2", "3"]}',
+							objectFieldName: 'r_author_c_authorId',
+							valueSummary: 'Smith, John, Doe, Jane',
+						},
+					],
+					objectViewSortColumns: [],
+				},
+			},
+			type: 'ADD_OBJECT_VIEW',
+		} as any;
+
+		const result = viewReducer({} as any, action);
+
+		const [filterColumn] = result.objectView.objectViewFilterColumns;
+
+		expect(filterColumn.definition).toEqual({includes: ['1', '2', '3']});
+		expect(filterColumn.value).toBe('Smith, John, Doe, Jane');
+		expect(filterColumn.valueList).toBeUndefined();
+	});
+});
+
 describe('viewReducer ADD_OBJECT_VIEW_COLUMN', () => {
 	it('can add new object field', () => {
 		const state = {

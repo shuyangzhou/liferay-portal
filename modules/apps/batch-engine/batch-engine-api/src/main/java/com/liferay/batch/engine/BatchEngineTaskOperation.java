@@ -10,6 +10,6 @@ package com.liferay.batch.engine;
  */
 public enum BatchEngineTaskOperation {
 
-	CREATE, DELETE, READ, UPDATE
+	CREATE, DELETE, UPDATE
 
 }

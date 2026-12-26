@@ -6,6 +6,7 @@
 package com.liferay.dynamic.data.mapping.form.web.internal.search;
 
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 
 import jakarta.portlet.PortletRequest;
@@ -34,19 +35,9 @@ public class DDMFormInstanceSearch extends SearchContainer<DDMFormInstance> {
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
 		super(
-			portletRequest, new DDMFormInstanceDisplayTerms(portletRequest),
-			new DDMFormInstaceSearchTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
-
-		DDMFormInstanceDisplayTerms displayTerms =
-			(DDMFormInstanceDisplayTerms)getDisplayTerms();
-
-		iteratorURL.setParameter(
-			DDMFormInstanceDisplayTerms.DESCRIPTION,
-			displayTerms.getDescription());
-		iteratorURL.setParameter(
-			DDMFormInstanceDisplayTerms.NAME,
-			String.valueOf(displayTerms.getName()));
+			portletRequest, new DisplayTerms(portletRequest), null,
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL, headerNames,
+			EMPTY_RESULTS_MESSAGE);
 	}
 
 }

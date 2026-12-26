@@ -6,7 +6,7 @@
 package com.liferay.fragment.web.internal.frontend.taglib.clay.servlet.taglib;
 
 import com.liferay.fragment.model.FragmentComposition;
-import com.liferay.fragment.web.internal.servlet.taglib.util.ContributedFragmentCompositionActionDropdownItemsProvider;
+import com.liferay.fragment.web.internal.servlet.taglib.util.ContributedFragmentActionDropdownItemsProvider;
 import com.liferay.frontend.taglib.clay.servlet.taglib.BaseBaseClayCard;
 import com.liferay.frontend.taglib.clay.servlet.taglib.VerticalCard;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
@@ -43,13 +43,14 @@ public class ContributedFragmentCompositionVerticalCard
 
 	@Override
 	public List<DropdownItem> getActionDropdownItems() {
-		ContributedFragmentCompositionActionDropdownItemsProvider
-			contributedFragmentEntryActionDropdownItemsProvider =
-				new ContributedFragmentCompositionActionDropdownItemsProvider(
-					_fragmentComposition, _renderRequest, _renderResponse);
+		ContributedFragmentActionDropdownItemsProvider
+			contributedFragmentActionDropdownItemsProvider =
+				new ContributedFragmentActionDropdownItemsProvider(
+					_fragmentComposition.getFragmentCompositionKey(),
+					_renderRequest, _renderResponse);
 
 		try {
-			return contributedFragmentEntryActionDropdownItemsProvider.
+			return contributedFragmentActionDropdownItemsProvider.
 				getActionDropdownItems();
 		}
 		catch (Exception exception) {

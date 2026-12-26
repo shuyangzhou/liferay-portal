@@ -5,7 +5,6 @@
 
 package com.liferay.sharepoint.rest.repository.internal.document.library.repository.external.model;
 
-import com.liferay.document.library.repository.external.ExtRepositoryFileEntry;
 import com.liferay.document.library.repository.external.ExtRepositoryFileVersion;
 
 /**
@@ -16,7 +15,5 @@ public interface SharepointModel {
 	public ExtRepositoryFileVersion asFileVersion();
 
 	public String getCanonicalContentURL();
-
-	public ExtRepositoryFileEntry getExtRepositoryFileEntry();
 
 }

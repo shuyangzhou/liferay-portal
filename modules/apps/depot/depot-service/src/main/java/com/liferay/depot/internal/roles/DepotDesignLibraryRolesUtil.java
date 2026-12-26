@@ -40,60 +40,13 @@ public class DepotDesignLibraryRolesUtil {
 			UserLocalService userLocalService)
 		throws PortalException {
 
-		Role administratorRole = _getOrCreateRole(
-			companyId, language,
-			DepotRolesConstants.DESIGN_LIBRARY_ADMINISTRATOR, roleLocalService,
-			userLocalService);
-
-		List<String> administratorResourceActions =
-			ResourceActionsUtil.getResourceActions(DepotEntry.class.getName());
-
-		administratorResourceActions.remove(ActionKeys.ASSIGN_USER_ROLES);
-
-		resourcePermissionLocalService.setResourcePermissions(
-			companyId, DepotEntry.class.getName(),
-			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-			administratorRole.getRoleId(),
-			administratorResourceActions.toArray(new String[0]));
-
-		resourcePermissionLocalService.addResourcePermission(
-			companyId, "com.liferay.asset.tags",
-			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-			administratorRole.getRoleId(), ActionKeys.MANAGE_TAG);
-
-		Role contentReviewerRole = _getOrCreateRole(
-			companyId, language,
-			DepotRolesConstants.DESIGN_LIBRARY_CONTENT_REVIEWER,
-			roleLocalService, userLocalService);
-
-		resourcePermissionLocalService.addResourcePermission(
-			companyId, "com.liferay.asset.tags",
-			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-			contentReviewerRole.getRoleId(), ActionKeys.MANAGE_TAG);
-
-		Role memberRole = _getOrCreateRole(
-			companyId, language, DepotRolesConstants.DESIGN_LIBRARY_MEMBER,
-			roleLocalService, userLocalService);
-
-		resourcePermissionLocalService.addResourcePermission(
-			companyId, DepotEntry.class.getName(),
-			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
-			memberRole.getRoleId(), ActionKeys.VIEW);
-
-		for (String name : DepotRolesConstants.DESIGN_LIBRARY_ROLE_NAMES) {
-			Role role = _getOrCreateRole(
-				companyId, language, name, roleLocalService, userLocalService);
-
-			resourceLocalService.addResources(
-				companyId, 0, 0, Role.class.getName(), role.getRoleId(), false,
-				false, false);
-
-			resourcePermissionLocalService.setResourcePermissions(
-				companyId, Role.class.getName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(role.getRoleId()), administratorRole.getRoleId(),
-				new String[] {ActionKeys.VIEW});
-		}
+		setUpRoles(
+			DepotRolesConstants.DESIGN_LIBRARY_ADMINISTRATOR, companyId,
+			DepotRolesConstants.DESIGN_LIBRARY_CONTENT_REVIEWER, language,
+			DepotRolesConstants.DESIGN_LIBRARY_MEMBER, resourceLocalService,
+			resourcePermissionLocalService, roleLocalService,
+			DepotRolesConstants.DESIGN_LIBRARY_ROLE_NAMES,
+			DepotRolesConstants.SUBTYPE_DESIGN_LIBRARY, userLocalService);
 	}
 
 	public static void setUpResourcePermissions(
@@ -127,9 +80,73 @@ public class DepotDesignLibraryRolesUtil {
 		}
 	}
 
+	public static void setUpRoles(
+			String administratorRoleName, long companyId,
+			String contentReviewerRoleName, Language language,
+			String memberRoleName, ResourceLocalService resourceLocalService,
+			ResourcePermissionLocalService resourcePermissionLocalService,
+			RoleLocalService roleLocalService, String[] roleNames,
+			String subtype, UserLocalService userLocalService)
+		throws PortalException {
+
+		Role administratorRole = _getOrCreateRole(
+			companyId, language, administratorRoleName, roleLocalService,
+			subtype, userLocalService);
+
+		List<String> administratorResourceActions =
+			ResourceActionsUtil.getResourceActions(DepotEntry.class.getName());
+
+		administratorResourceActions.remove(ActionKeys.ASSIGN_USER_ROLES);
+
+		resourcePermissionLocalService.setResourcePermissions(
+			companyId, DepotEntry.class.getName(),
+			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
+			administratorRole.getRoleId(),
+			administratorResourceActions.toArray(new String[0]));
+
+		resourcePermissionLocalService.addResourcePermission(
+			companyId, "com.liferay.asset.tags",
+			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
+			administratorRole.getRoleId(), ActionKeys.MANAGE_TAG);
+
+		Role contentReviewerRole = _getOrCreateRole(
+			companyId, language, contentReviewerRoleName, roleLocalService,
+			subtype, userLocalService);
+
+		resourcePermissionLocalService.addResourcePermission(
+			companyId, "com.liferay.asset.tags",
+			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
+			contentReviewerRole.getRoleId(), ActionKeys.MANAGE_TAG);
+
+		Role memberRole = _getOrCreateRole(
+			companyId, language, memberRoleName, roleLocalService, subtype,
+			userLocalService);
+
+		resourcePermissionLocalService.addResourcePermission(
+			companyId, DepotEntry.class.getName(),
+			ResourceConstants.SCOPE_COMPANY, String.valueOf(companyId),
+			memberRole.getRoleId(), ActionKeys.VIEW);
+
+		for (String roleName : roleNames) {
+			Role role = _getOrCreateRole(
+				companyId, language, roleName, roleLocalService, subtype,
+				userLocalService);
+
+			resourceLocalService.addResources(
+				companyId, 0, 0, Role.class.getName(), role.getRoleId(), false,
+				false, false);
+
+			resourcePermissionLocalService.setResourcePermissions(
+				companyId, Role.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(role.getRoleId()), administratorRole.getRoleId(),
+				new String[] {ActionKeys.VIEW});
+		}
+	}
+
 	private static Role _getOrCreateRole(
 			long companyId, Language language, String name,
-			RoleLocalService roleLocalService,
+			RoleLocalService roleLocalService, String subtype,
 			UserLocalService userLocalService)
 		throws PortalException {
 
@@ -151,8 +168,7 @@ public class DepotDesignLibraryRolesUtil {
 				user.getUserId(), null, 0, name,
 				DepotRoleUtil.getTitleMap(language, name),
 				DepotRoleUtil.getDescriptionMap(language, name),
-				RoleConstants.TYPE_DEPOT,
-				DepotRolesConstants.SUBTYPE_DESIGN_LIBRARY, null);
+				RoleConstants.TYPE_DEPOT, subtype, null);
 		}
 		finally {
 			PermissionThreadLocal.setAddResource(addResource);

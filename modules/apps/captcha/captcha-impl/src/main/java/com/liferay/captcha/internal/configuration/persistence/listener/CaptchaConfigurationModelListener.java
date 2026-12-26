@@ -24,7 +24,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 import java.util.Dictionary;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.ResourceBundle;
 
@@ -67,14 +66,9 @@ public class CaptchaConfigurationModelListener
 	}
 
 	private ResourceBundle _getResourceBundle() {
-		if (_resourceBundle == null) {
-			Locale locale = LocaleThreadLocal.getThemeDisplayLocale();
-
-			return ResourceBundleUtil.getBundle(
-				"content.Language", locale, getClass());
-		}
-
-		return _resourceBundle;
+		return ResourceBundleUtil.getBundle(
+			"content.Language", LocaleThreadLocal.getThemeDisplayLocale(),
+			getClass());
 	}
 
 	private boolean _isAllowedURL(String url) {
@@ -211,7 +205,5 @@ public class CaptchaConfigurationModelListener
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CaptchaConfigurationModelListener.class);
-
-	private ResourceBundle _resourceBundle;
 
 }

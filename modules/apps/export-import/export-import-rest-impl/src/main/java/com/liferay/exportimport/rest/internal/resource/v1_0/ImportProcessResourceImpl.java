@@ -40,7 +40,6 @@ import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -86,15 +85,7 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 
 	@Override
 	public void deleteImportProcess(Long importProcessId) throws Exception {
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
-
-		PermissionUtil.checkImportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+		BackgroundTask backgroundTask = _getBackgroundTask(importProcessId);
 
 		if (backgroundTask.isInProgress()) {
 			throw new BadRequestException(
@@ -127,32 +118,14 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 	public ImportProcess getImportProcess(Long importProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
-
-		PermissionUtil.checkImportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
-
-		return _toImportProcess(backgroundTask);
+		return _toImportProcess(_getBackgroundTask(importProcessId));
 	}
 
 	@Override
 	public ProcessProgress getImportProcessProgress(Long importProcessId)
 		throws Exception {
 
-		BackgroundTask backgroundTask =
-			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
-
-		PermissionUtil.checkImportPermission(
-			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
-			PermissionUtil.getGroupActionId(backgroundTask));
-
-		BackgroundTaskUtil.checkTaskExecutorClassName(
-			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+		BackgroundTask backgroundTask = _getBackgroundTask(importProcessId);
 
 		return new ProcessProgress() {
 			{
@@ -288,6 +261,22 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 		if (tempFileEntryId > 0) {
 			PortletFileRepositoryUtil.deletePortletFileEntry(tempFileEntryId);
 		}
+	}
+
+	private BackgroundTask _getBackgroundTask(long importProcessId)
+		throws Exception {
+
+		BackgroundTask backgroundTask =
+			_backgroundTaskLocalService.getBackgroundTask(importProcessId);
+
+		PermissionUtil.checkImportPermission(
+			contextCompany.getCompanyId(), backgroundTask.getGroupId(),
+			PermissionUtil.getGroupActionId(backgroundTask));
+
+		BackgroundTaskUtil.checkTaskExecutorClassName(
+			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
+
+		return backgroundTask;
 	}
 
 	private List<BackgroundTask> _getBackgroundTasks(
@@ -671,9 +660,7 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 			exportImportConfiguration, fileTaskContextMap, false);
 	}
 
-	private ImportProcess _toImportProcess(BackgroundTask backgroundTask)
-		throws PortalException {
-
+	private ImportProcess _toImportProcess(BackgroundTask backgroundTask) {
 		return new ImportProcess() {
 			{
 				setCreator(

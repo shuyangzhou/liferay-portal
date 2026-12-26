@@ -59,80 +59,45 @@ public class AlloyEditorConfigContributor
 		);
 	}
 
-	protected JSONObject getStyleFormatJSONObject(
-		String styleFormatName, String element, String cssClass, int type) {
-
-		return JSONUtil.put(
-			"name", styleFormatName
-		).put(
-			"style", getStyleJSONObject(element, cssClass, type)
-		);
-	}
-
+	@Override
 	protected JSONArray getStyleFormatsJSONArray(Locale locale) {
 		return JSONUtil.putAll(
 			getStyleFormatJSONObject(
 				_language.get(locale, "normal"), "p", null,
-				_CKEDITOR_STYLE_BLOCK),
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.format(locale, "heading-x", "1"), "h1", null,
-				_CKEDITOR_STYLE_BLOCK),
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.format(locale, "heading-x", "2"), "h2", null,
-				_CKEDITOR_STYLE_BLOCK),
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.format(locale, "heading-x", "3"), "h3", null,
-				_CKEDITOR_STYLE_BLOCK),
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.format(locale, "heading-x", "4"), "h4", null,
-				_CKEDITOR_STYLE_BLOCK),
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.get(locale, "preformatted-text"), "pre", null,
-				_CKEDITOR_STYLE_BLOCK),
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.get(locale, "cited-work"), "cite", null,
-				_CKEDITOR_STYLE_INLINE),
+				CKEDITOR_STYLE_INLINE),
 			getStyleFormatJSONObject(
 				_language.get(locale, "computer-code"), "code", null,
-				_CKEDITOR_STYLE_INLINE),
+				CKEDITOR_STYLE_INLINE),
 			getStyleFormatJSONObject(
 				_language.get(locale, "info-message"), "div",
-				"overflow-auto portlet-msg-info", _CKEDITOR_STYLE_BLOCK),
+				"overflow-auto portlet-msg-info", CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.get(locale, "alert-message"), "div",
-				"overflow-auto portlet-msg-alert", _CKEDITOR_STYLE_BLOCK),
+				"overflow-auto portlet-msg-alert", CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.get(locale, "error-message"), "div",
-				"overflow-auto portlet-msg-error", _CKEDITOR_STYLE_BLOCK));
+				"overflow-auto portlet-msg-error", CKEDITOR_STYLE_BLOCK));
 	}
 
-	protected JSONObject getStyleFormatsJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"cfg", JSONUtil.put("styles", getStyleFormatsJSONArray(locale))
-		).put(
-			"name", "styles"
-		);
-	}
-
-	protected JSONObject getStyleJSONObject(
-		String element, String cssClass, int type) {
-
-		return JSONUtil.put(
-			"attributes",
-			() -> {
-				if (Validator.isNotNull(cssClass)) {
-					return JSONUtil.put("class", cssClass);
-				}
-
-				return null;
-			}
-		).put(
-			"element", element
-		).put(
-			"type", type
-		);
-	}
-
+	@Override
 	protected JSONObject getToolbarsAddJSONObject() {
 		return JSONUtil.put(
 			"buttons", toJSONArray("['image', 'video', 'table', 'hline']")
@@ -141,53 +106,13 @@ public class AlloyEditorConfigContributor
 		);
 	}
 
-	protected JSONObject getToolbarsJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"add", getToolbarsAddJSONObject()
-		).put(
-			"styles", getToolbarsStylesJSONObject(locale)
-		);
-	}
-
-	protected JSONObject getToolbarsStylesJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"selections", getToolbarsStylesSelectionsJSONArray(locale)
-		).put(
-			"tabIndex", 1
-		);
-	}
-
+	@Override
 	protected JSONArray getToolbarsStylesSelectionsJSONArray(Locale locale) {
 		return JSONUtil.putAll(
 			_getToolbarsStylesSelectionsEmbedURLJSONObject(),
 			getToolbarsStylesSelectionsLinkJSONObject(),
 			_getToolbarsStylesSelectionsImageJSONObject(),
-			getToolbarsStylesSelectionsTextJSONObject(locale));
-	}
-
-	protected JSONObject getToolbarsStylesSelectionsLinkJSONObject() {
-		return JSONUtil.put(
-			"buttons", toJSONArray("['linkEditBrowse']")
-		).put(
-			"name", "link"
-		).put(
-			"test", "AlloyEditor.SelectionTest.link"
-		);
-	}
-
-	protected JSONObject getToolbarsStylesSelectionsTextJSONObject(
-		Locale locale) {
-
-		return JSONUtil.put(
-			"buttons",
-			JSONUtil.putAll(
-				getStyleFormatsJSONObject(locale), "bold", "italic",
-				"underline", "ol", "ul", "linkBrowse")
-		).put(
-			"name", "text"
-		).put(
-			"test", "AlloyEditor.SelectionTest.text"
-		);
+			_getToolbarsStylesSelectionsTextJSONObject(locale));
 	}
 
 	private JSONObject _getToolbarsStylesSelectionsEmbedURLJSONObject() {
@@ -215,9 +140,20 @@ public class AlloyEditorConfigContributor
 		);
 	}
 
-	private static final int _CKEDITOR_STYLE_BLOCK = 1;
+	private JSONObject _getToolbarsStylesSelectionsTextJSONObject(
+		Locale locale) {
 
-	private static final int _CKEDITOR_STYLE_INLINE = 2;
+		return JSONUtil.put(
+			"buttons",
+			JSONUtil.putAll(
+				getStyleFormatsJSONObject(locale), "bold", "italic",
+				"underline", "ol", "ul", "linkBrowse")
+		).put(
+			"name", "text"
+		).put(
+			"test", "AlloyEditor.SelectionTest.text"
+		);
+	}
 
 	@Reference
 	private Language _language;

@@ -149,28 +149,6 @@ public class DDMFormLayoutFactoryHelper {
 		return StringUtil.extractLast(value, StringPool.PERCENT);
 	}
 
-	protected LocalizedValue getDDMFormLayoutPageTitle(String title) {
-		Locale defaultLocale = LocaleUtil.getDefault();
-
-		LocalizedValue localizedValue = new LocalizedValue(defaultLocale);
-
-		if (Validator.isNull(title)) {
-			return localizedValue;
-		}
-
-		if (isLocalizableValue(title)) {
-			String languageKey = extractLanguageKey(title);
-
-			localizedValue.addString(
-				defaultLocale, getLocalizedValue(defaultLocale, languageKey));
-		}
-		else {
-			localizedValue.addString(defaultLocale, title);
-		}
-
-		return localizedValue;
-	}
-
 	protected String getLocalizedValue(Locale locale, String value) {
 		return LanguageUtil.get(getResourceBundle(locale), value);
 	}

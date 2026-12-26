@@ -58,15 +58,7 @@ public class DDMFormEvaluatorFieldContextKey {
 		return HashUtil.hash(hash, _instanceId);
 	}
 
-	protected void setFieldName(String fieldName) {
-		_fieldName = fieldName;
-	}
-
-	protected void setInstanceId(String instanceId) {
-		_instanceId = instanceId;
-	}
-
-	private String _fieldName;
-	private String _instanceId;
+	private final String _fieldName;
+	private final String _instanceId;
 
 }

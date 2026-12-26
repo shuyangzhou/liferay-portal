@@ -88,7 +88,9 @@ public class DesignLibraryUtil {
 	public static boolean isConnectedDesignLibraryGroupId(
 		long designLibraryGroupId, long groupId) {
 
-		if (!isDesignLibraryScope(designLibraryGroupId)) {
+		DepotEntry depotEntry = _fetchGroupDepotEntry(designLibraryGroupId);
+
+		if (!_isDesignLibrary(depotEntry)) {
 			return false;
 		}
 
@@ -98,8 +100,6 @@ public class DesignLibraryUtil {
 		if (depotEntryGroupRelLocalService == null) {
 			return false;
 		}
-
-		DepotEntry depotEntry = _fetchGroupDepotEntry(designLibraryGroupId);
 
 		DepotEntryGroupRel depotEntryGroupRel =
 			depotEntryGroupRelLocalService.
@@ -122,16 +122,7 @@ public class DesignLibraryUtil {
 	}
 
 	public static boolean isDesignLibraryScope(long groupId) {
-		DepotEntry depotEntry = _fetchGroupDepotEntry(groupId);
-
-		if ((depotEntry == null) ||
-			(depotEntry.getType() != DepotConstants.TYPE_DESIGN_LIBRARY)) {
-
-			return false;
-		}
-
-		return FeatureFlagManagerUtil.isEnabled(
-			depotEntry.getCompanyId(), "LPD-57283");
+		return _isDesignLibrary(_fetchGroupDepotEntry(groupId));
 	}
 
 	private static DepotEntry _fetchGroupDepotEntry(long groupId) {
@@ -166,6 +157,17 @@ public class DesignLibraryUtil {
 				group.getGroupId(), DepotConstants.TYPE_DESIGN_LIBRARY,
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS),
 			DepotEntry::getGroupId);
+	}
+
+	private static boolean _isDesignLibrary(DepotEntry depotEntry) {
+		if ((depotEntry == null) ||
+			(depotEntry.getType() != DepotConstants.TYPE_DESIGN_LIBRARY)) {
+
+			return false;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			depotEntry.getCompanyId(), "LPD-57283");
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

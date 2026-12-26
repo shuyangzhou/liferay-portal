@@ -42,16 +42,8 @@ public class DDMFormContextDeserializerRequest {
 		_properties.put(key, value);
 	}
 
-	public DDMForm getDDMForm() {
-		return getProperty("ddmForm");
-	}
-
 	public <T> T getProperty(String name) {
 		return (T)_properties.get(name);
-	}
-
-	public String getSerializedFormContext() {
-		return getProperty("serializedFormContext");
 	}
 
 	public void setDDMForm(DDMForm ddmForm) {

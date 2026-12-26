@@ -10,7 +10,6 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -47,8 +46,7 @@ public class RestoreTrashEntriesMVCActionCommand extends BaseMVCActionCommand {
 				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
 
 			_trashEntryService.restoreEntry(
-				_portal.getClassName(modelClassNameId),
-				GetterUtil.getLong(modelClassPK));
+				_portal.getClassName(modelClassNameId), modelClassPK);
 		}
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");

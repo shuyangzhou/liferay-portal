@@ -26,11 +26,7 @@ import java.util.Map;
  */
 public class CTClosureImpl implements CTClosure {
 
-	public CTClosureImpl(
-		long ctCollectionId, Map<Node, Collection<Node>> closureMap) {
-
-		_ctCollectionId = ctCollectionId;
-
+	public CTClosureImpl(Map<Node, Collection<Node>> closureMap) {
 		for (Map.Entry<Node, Collection<Node>> entry : closureMap.entrySet()) {
 			Node node = entry.getKey();
 
@@ -105,11 +101,6 @@ public class CTClosureImpl implements CTClosure {
 		}
 
 		_nodeMap.remove(Node.ROOT_NODE);
-	}
-
-	@Override
-	public long getCTCollectionId() {
-		return _ctCollectionId;
 	}
 
 	@Override
@@ -234,7 +225,6 @@ public class CTClosureImpl implements CTClosure {
 		return map;
 	}
 
-	private final long _ctCollectionId;
 	private final Map<Node, Node> _nodeMap = new HashMap<>();
 	private final List<Node> _rootNodes = new ArrayList<>();
 

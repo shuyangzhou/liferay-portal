@@ -33,9 +33,7 @@ import java.util.regex.Pattern;
 
 /**
  * @author David Truong
- * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
  */
-@Deprecated
 public class CSSRTLConverter {
 
 	public CSSRTLConverter() {
@@ -108,35 +106,39 @@ public class CSSRTLConverter {
 		List<CSSExpressionMemberTermSimple> cssExpressionMemberTermSimples =
 			cssExpression.getAllSimpleMembers();
 
-		if (cssExpressionMemberTermSimples.size() == 1) {
-			CSSExpressionMemberTermSimple cssExpressionMemberTermSimple =
-				cssExpressionMemberTermSimples.get(0);
+		if (cssExpressionMemberTermSimples.isEmpty() ||
+			(cssExpressionMemberTermSimples.size() > 2)) {
 
-			String value = cssExpressionMemberTermSimple.getValue();
-
-			Matcher matcher = _percentOrLengthPattern.matcher(value);
-
-			if (matcher.matches()) {
-				cssExpression.addTermSimple(value);
-
-				cssExpressionMemberTermSimple.setValue("right");
-			}
+			return;
 		}
-		else if (cssExpressionMemberTermSimples.size() == 2) {
-			CSSExpressionMemberTermSimple cssExpressionMemberTermSimple =
-				cssExpressionMemberTermSimples.get(0);
 
-			String value = cssExpressionMemberTermSimple.getValue();
+		CSSExpressionMemberTermSimple cssExpressionMemberTermSimple =
+			cssExpressionMemberTermSimples.get(0);
 
-			Matcher matcher = _percentPattern.matcher(value);
+		String value = cssExpressionMemberTermSimple.getValue();
 
-			if (matcher.matches()) {
-				int delta = Integer.valueOf(value.replaceAll("[^\\d]", ""), 10);
+		Matcher percentMatcher = _percentPattern.matcher(value);
 
-				value = (100 - delta) + "%";
+		if (percentMatcher.matches()) {
+			int delta = Integer.valueOf(value.replaceAll("[^\\d]", ""), 10);
 
-				cssExpressionMemberTermSimple.setValue(value);
-			}
+			cssExpressionMemberTermSimple.setValue((100 - delta) + "%");
+
+			return;
+		}
+
+		Matcher lengthMatcher = _lengthPattern.matcher(value);
+
+		if ((cssExpressionMemberTermSimples.size() == 1) &&
+			lengthMatcher.matches()) {
+
+			cssExpressionMemberTermSimple.setValue("right");
+
+			int index = icssExpressionMembers.indexOf(
+				cssExpressionMemberTermSimple);
+
+			cssExpression.addTermSimple(index + 1, value);
+			cssExpression.addTermSimple(index + 2, "center");
 		}
 	}
 
@@ -450,8 +452,8 @@ public class CSSRTLConverter {
 		"cursor");
 	private static final List<String> _iconProperties = Arrays.asList(
 		"content");
-	private static final Pattern _percentOrLengthPattern = Pattern.compile(
-		"(\\d+)([a-z]{2}|%)");
+	private static final Pattern _lengthPattern = Pattern.compile(
+		"\\d+[a-z]{2}");
 	private static final Pattern _percentPattern = Pattern.compile("\\d+%");
 	private static final Map<String, String> _replacementIcons =
 		HashMapBuilder.put(

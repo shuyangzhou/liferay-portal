@@ -13,9 +13,11 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PrefsParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portlet.display.template.PortletDisplayTemplate;
 
 import jakarta.portlet.RenderRequest;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +41,17 @@ public class AssetTagsNavigationDisplayContext {
 
 	public List<AssetTag> getAssetTags() {
 		if (_assetTags != null) {
+			return _assetTags;
+		}
+
+		String displayStyle = PrefsParamUtil.getString(
+			_renderRequest.getPreferences(), _renderRequest, "displayStyle");
+
+		if (!displayStyle.startsWith(
+				PortletDisplayTemplate.DISPLAY_STYLE_PREFIX)) {
+
+			_assetTags = Collections.emptyList();
+
 			return _assetTags;
 		}
 

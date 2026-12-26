@@ -58,20 +58,12 @@ public class SitePageLayoutFriendlyURLExceptionProblemMapper
 			return "The friendly URL must begin with a slash";
 		}
 
-		if (type == LayoutFriendlyURLException.ENDS_WITH_DASH) {
-			return "The friendly URL must not end with a dash";
-		}
-
 		if (type == LayoutFriendlyURLException.ENDS_WITH_SLASH) {
 			return "The friendly URL must not end with a slash";
 		}
 
 		if (type == LayoutFriendlyURLException.INVALID_CHARACTERS) {
 			return "The friendly URL contains an invalid character";
-		}
-
-		if (type == LayoutFriendlyURLException.TOO_DEEP) {
-			return "The friendly URL has too many path segments";
 		}
 
 		if (type == LayoutFriendlyURLException.TOO_LONG) {

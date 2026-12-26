@@ -31,10 +31,6 @@ public class CommercePriceListDisplayDateComparator
 		return _INSTANCE_DESCENDING;
 	}
 
-	public CommercePriceListDisplayDateComparator(boolean ascending) {
-		_ascending = ascending;
-	}
-
 	@Override
 	public int compare(
 		CommercePriceList commercePriceList1,
@@ -68,6 +64,10 @@ public class CommercePriceListDisplayDateComparator
 	@Override
 	public boolean isAscending() {
 		return _ascending;
+	}
+
+	private CommercePriceListDisplayDateComparator(boolean ascending) {
+		_ascending = ascending;
 	}
 
 	private static final CommercePriceListDisplayDateComparator

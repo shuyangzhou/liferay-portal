@@ -12,7 +12,7 @@ import com.liferay.exportimport.constants.ExportImportConstants;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.admin.site.dto.v1_0.DisplayPageTemplateFolder;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.DTOConverterContextUtil;
-import com.liferay.headless.admin.site.internal.odata.entity.v1_0.DisplayPageTemplateFolderEntityModel;
+import com.liferay.headless.admin.site.internal.odata.entity.v1_0.ExternalReferenceCodeEntityModel;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.DisplayPageTemplateFolderActionUtil;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.DisplayPageTemplateFolderUtil;
 import com.liferay.headless.admin.site.internal.util.EnabledUtil;
@@ -497,7 +497,7 @@ public class DisplayPageTemplateFolderResourceImpl
 	}
 
 	private static final EntityModel _entityModel =
-		new DisplayPageTemplateFolderEntityModel();
+		new ExternalReferenceCodeEntityModel();
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;

@@ -9,8 +9,6 @@ import com.liferay.dispatch.executor.DispatchTaskExecutor;
 import com.liferay.dispatch.executor.DispatchTaskExecutorRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Set;
 
@@ -83,33 +81,14 @@ public class DispatchTaskExecutorRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, DispatchTaskExecutor.class, null,
-			(serviceReference, emitter) -> {
-				String dispatchTaskFeatureFlagKey =
-					(String)serviceReference.getProperty(
-						_KEY_DISPATCH_TASK_FEATURE_FLAG);
-
-				if (Validator.isNull(dispatchTaskFeatureFlagKey) ||
-					FeatureFlagManagerUtil.isEnabled(
-						dispatchTaskFeatureFlagKey)) {
-
-					emitter.emit(
-						(String)serviceReference.getProperty(
-							_KEY_DISPATCH_TASK_EXECUTOR_TYPE));
-				}
-			});
+			bundleContext, DispatchTaskExecutor.class,
+			"dispatch.task.executor.type");
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_serviceTrackerMap.close();
 	}
-
-	private static final String _KEY_DISPATCH_TASK_EXECUTOR_TYPE =
-		"dispatch.task.executor.type";
-
-	private static final String _KEY_DISPATCH_TASK_FEATURE_FLAG =
-		"dispatch.task.executor.feature.flag";
 
 	private ServiceTrackerMap<String, DispatchTaskExecutor> _serviceTrackerMap;
 

@@ -42,9 +42,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
-import com.liferay.portal.kernel.dao.orm.ORMException;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -60,14 +57,8 @@ import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserTable;
 import com.liferay.portal.kernel.model.WorkflowInstanceLink;
-import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.search.BooleanClause;
-import com.liferay.portal.kernel.search.BooleanClauseOccur;
-import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.search.filter.BooleanFilter;
-import com.liferay.portal.kernel.search.filter.ExistsFilter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -77,9 +68,8 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -93,12 +83,6 @@ import com.liferay.portal.kernel.workflow.WorkflowException;
 import com.liferay.portal.kernel.workflow.WorkflowTask;
 import com.liferay.portal.kernel.workflow.WorkflowTaskManager;
 import com.liferay.portal.search.document.Document;
-import com.liferay.portal.search.searcher.SearchRequestBuilder;
-import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
-import com.liferay.portal.search.searcher.SearchResponse;
-import com.liferay.portal.search.searcher.Searcher;
-import com.liferay.portal.search.sort.SortOrder;
-import com.liferay.portal.search.sort.Sorts;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.PortletURL;
@@ -116,7 +100,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -161,8 +144,6 @@ public class ViewChangesDisplayContext {
 		_userLocalService = userLocalService;
 		_workflowInstanceLinkLocalService = workflowInstanceLinkLocalService;
 		_workflowTaskManager = workflowTaskManager;
-
-		_groupClassNameId = portal.getClassNameId(Group.class);
 
 		_httpServletRequest = portal.getHttpServletRequest(renderRequest);
 
@@ -353,34 +334,37 @@ public class ViewChangesDisplayContext {
 		boolean showHideable = ParamUtil.getBoolean(
 			_renderRequest, "showHideable");
 
-		Map<Long, String> siteNames = HashMapBuilder.put(
+		Map<Long, Map<Long, Integer>> ctEntryCountsMap =
+			CTEntryAggregationUtil.getCTEntryCountsMap(
+				_themeDisplay.getCompanyId(), _ctCollection.getCtCollectionId(),
+				showHideable);
+
+		Map<Long, String> siteNames = LinkedHashMapBuilder.put(
 			-1L, _language.get(_httpServletRequest, "system")
 		).putAll(
 			DisplayContextUtil.getSiteNames(
 				_ctCollection.getCtCollectionId(), showHideable, _themeDisplay)
 		).build();
 
+		Map<Long, String> typeNames = CTEntryAggregationUtil.getTypeNamesMap(
+			ctEntryCountsMap.keySet(), _themeDisplay.getLocale());
+
 		JSONArray itemsOverviewJSONArray = JSONFactoryUtil.createJSONArray();
 
 		for (Map.Entry<Long, String> siteName : siteNames.entrySet()) {
-			Map<Long, ObjectValuePair<String, Integer>> objectValuePairs =
-				_getObjectValuePairs(
-					_ctCollection.getCtCollectionId(), siteName.getKey(),
-					showHideable, _themeDisplay);
-
-			if (objectValuePairs.isEmpty()) {
-				continue;
-			}
-
 			int siteCount = 0;
 			JSONArray typeNameAndCountJSONArray =
 				JSONFactoryUtil.createJSONArray();
 
-			for (Map.Entry<Long, ObjectValuePair<String, Integer>> entry :
-					objectValuePairs.entrySet()) {
+			for (Map.Entry<Long, String> typeName : typeNames.entrySet()) {
+				Map<Long, Integer> countsMap = ctEntryCountsMap.get(
+					typeName.getKey());
 
-				ObjectValuePair<String, Integer> objectValuePair =
-					entry.getValue();
+				Integer count = countsMap.get(siteName.getKey());
+
+				if (count == null) {
+					continue;
+				}
 
 				typeNameAndCountJSONArray.put(
 					JSONUtil.put(
@@ -394,18 +378,21 @@ public class ViewChangesDisplayContext {
 						).setParameter(
 							"groupId", siteName.getKey()
 						).setParameter(
-							"modelClassNameId", entry.getKey()
+							"modelClassNameId", typeName.getKey()
 						).setParameter(
 							"showHideable", showHideable
 						).buildString()
 					).put(
 						"label",
 						StringBundler.concat(
-							objectValuePair.getKey(), " (",
-							objectValuePair.getValue(), ") ")
+							typeName.getValue(), " (", count, ") ")
 					));
 
-				siteCount = siteCount + objectValuePair.getValue();
+				siteCount = siteCount + count;
+			}
+
+			if (siteCount == 0) {
+				continue;
 			}
 
 			itemsOverviewJSONArray.put(
@@ -1396,96 +1383,6 @@ public class ViewChangesDisplayContext {
 		return jsonArray;
 	}
 
-	private String _getMissingModelMessage(
-		long classPK, long modelClassNameId) {
-
-		return StringBundler.concat(
-			"Missing model from ", _ctCollection.getName(), ": {classPK=",
-			classPK, ", ctCollectionId=", _ctCollection.getCtCollectionId(),
-			", modelClassNameId=", modelClassNameId, "}");
-	}
-
-	private Map<Long, ObjectValuePair<String, Integer>> _getObjectValuePairs(
-		long ctCollectionId, long groupId, boolean showHideable,
-		ThemeDisplay themeDisplay) {
-
-		Map<Long, ObjectValuePair<String, Integer>> objectValuePairs =
-			new LinkedHashMap<>();
-
-		Searcher searcher = _searcherSnapshot.get();
-		Sorts sorts = _sortsSnapshot.get();
-
-		SearchRequestBuilderFactory searchRequestBuilderFactory =
-			_searchRequestBuilderFactorySnapshot.get();
-
-		SearchRequestBuilder searchRequestBuilder =
-			searchRequestBuilderFactory.builder(
-			).companyId(
-				themeDisplay.getCompanyId()
-			).entryClassNames(
-				CTEntry.class.getName()
-			).emptySearchEnabled(
-				true
-			).fields(
-				"modelClassNameId", "typeName"
-			).sorts(
-				sorts.field(
-					Field.getSortableFieldName(
-						"typeName_".concat(
-							LocaleUtil.toLanguageId(themeDisplay.getLocale()))),
-					SortOrder.ASC)
-			).withSearchContext(
-				searchContext -> {
-					searchContext.setAttribute(
-						"ctCollectionId", ctCollectionId);
-					searchContext.setAttribute("showHideable", showHideable);
-					searchContext.setEnd(QueryUtil.ALL_POS);
-					searchContext.setStart(QueryUtil.ALL_POS);
-
-					if (groupId == -1) {
-						BooleanQuery booleanQuery = new BooleanQuery();
-
-						BooleanFilter booleanFilter = new BooleanFilter();
-
-						booleanFilter.add(
-							new ExistsFilter(Field.GROUP_ID),
-							BooleanClauseOccur.MUST_NOT);
-
-						booleanQuery.setPreBooleanFilter(booleanFilter);
-
-						searchContext.setBooleanClauses(
-							new BooleanClause[] {
-								new BooleanClause<>(
-									booleanQuery, BooleanClauseOccur.MUST)
-							});
-					}
-					else {
-						searchContext.setAttribute(
-							Field.GROUP_ID, new long[] {groupId});
-					}
-				}
-			);
-
-		SearchResponse searchResponse = searcher.search(
-			searchRequestBuilder.build());
-
-		for (Document document : searchResponse.getDocuments()) {
-			ObjectValuePair<String, Integer> objectValuePair =
-				objectValuePairs.get(document.getLong("modelClassNameId"));
-
-			if (objectValuePair != null) {
-				objectValuePair.setValue(objectValuePair.getValue() + 1);
-			}
-			else {
-				objectValuePairs.put(
-					document.getLong("modelClassNameId"),
-					new ObjectValuePair(document.getString("typeName"), 1));
-			}
-		}
-
-		return objectValuePairs;
-	}
-
 	private <T extends BaseModel<T>> String _getTitle(
 		long ctCollectionId, CTSQLModeThreadLocal.CTSQLMode ctSQLMode,
 		Locale locale, T model, long modelClassNameId,
@@ -1565,35 +1462,6 @@ public class ViewChangesDisplayContext {
 		return _workflowTaskManager.getWorkflowTasksByWorkflowInstance(
 			workflowInstanceLink.getCompanyId(), null,
 			workflowInstanceLink.getWorkflowInstanceId(), null, 0, 1, null);
-	}
-
-	private boolean _isSite(CTEntry ctEntry) {
-		if (ctEntry == null) {
-			return false;
-		}
-
-		if (ctEntry.getModelClassNameId() == _groupClassNameId) {
-			Group group = _groupLocalService.fetchGroup(
-				ctEntry.getModelClassPK());
-
-			return _isSite(group);
-		}
-
-		return false;
-	}
-
-	private <T extends BaseModel<T>> boolean _isSite(T model) {
-		if (model instanceof Group) {
-			Group group = (Group)model;
-
-			if (group.isCompany()) {
-				return false;
-			}
-
-			return group.isSite();
-		}
-
-		return false;
 	}
 
 	private <T extends BaseModel<T>> boolean _isWorkflowTasksEmpty(
@@ -1697,8 +1565,6 @@ public class ViewChangesDisplayContext {
 						_themeDisplay.getLocale(), model, modelClassNameId,
 						typeNameCacheMap)
 				);
-
-				modelInfo._site = _isSite(model);
 			}
 			else {
 				Document document = ctEntryDocuments.get(
@@ -1782,37 +1648,8 @@ public class ViewChangesDisplayContext {
 						_ctDisplayRendererRegistry.getCTSQLMode(
 							ctCollectionId, ctEntry);
 
-					T model = null;
-
-					try {
-						model = _ctDisplayRendererRegistry.fetchCTModel(
-							ctCollectionId, ctSQLMode, modelClassNameId,
-							classPK);
-					}
-					catch (SystemException systemException) {
-						if (systemException.getCause() instanceof
-								ORMException) {
-
-							if (_ctCollection.getStatus() !=
-									WorkflowConstants.STATUS_EXPIRED) {
-
-								_log.error(
-									_getMissingModelMessage(
-										classPK, modelClassNameId),
-									systemException.getCause());
-							}
-							else if (_log.isDebugEnabled()) {
-								_log.debug(
-									_getMissingModelMessage(
-										classPK, modelClassNameId),
-									systemException.getCause());
-							}
-
-							continue;
-						}
-
-						throw systemException;
-					}
+					T model = _ctDisplayRendererRegistry.fetchCTModel(
+						ctCollectionId, ctSQLMode, modelClassNameId, classPK);
 
 					if (_ctDisplayRendererRegistry.isWorkflowEnabled(
 							ctEntry, model) &&
@@ -1828,22 +1665,12 @@ public class ViewChangesDisplayContext {
 								model));
 					}
 				}
-
-				modelInfo._site = _isSite(ctEntry);
 			}
 		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ViewChangesDisplayContext.class);
-
-	private static final Snapshot<SearchRequestBuilderFactory>
-		_searchRequestBuilderFactorySnapshot = new Snapshot<>(
-			ViewChangesDisplayContext.class, SearchRequestBuilderFactory.class);
-	private static final Snapshot<Searcher> _searcherSnapshot = new Snapshot<>(
-		ViewChangesDisplayContext.class, Searcher.class);
-	private static final Snapshot<Sorts> _sortsSnapshot = new Snapshot<>(
-		ViewChangesDisplayContext.class, Sorts.class);
 
 	private final long _activeCTCollectionId;
 	private final BasePersistenceRegistry _basePersistenceRegistry;
@@ -1853,7 +1680,6 @@ public class ViewChangesDisplayContext {
 	private final CTDisplayRendererRegistry _ctDisplayRendererRegistry;
 	private final CTEntryLocalService _ctEntryLocalService;
 	private final CTSchemaVersionLocalService _ctSchemaVersionLocalService;
-	private final long _groupClassNameId;
 	private final GroupLocalService _groupLocalService;
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
@@ -1882,7 +1708,6 @@ public class ViewChangesDisplayContext {
 		private boolean _ctEntry;
 		private JSONObject _jsonObject;
 		private final int _modelKey;
-		private boolean _site;
 
 	}
 

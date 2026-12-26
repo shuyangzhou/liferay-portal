@@ -8,8 +8,6 @@ package com.liferay.dynamic.data.mapping.util;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 
-import java.util.Set;
-
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
@@ -21,12 +19,6 @@ public class DDMDisplayRegistryUtil {
 
 	public static DDMDisplay getDDMDisplay(String portletId) {
 		return _serviceTrackerMap.getService(portletId);
-	}
-
-	public static String[] getPortletIds() {
-		Set<String> portletIds = _serviceTrackerMap.keySet();
-
-		return portletIds.toArray(new String[0]);
 	}
 
 	private static final ServiceTrackerMap<String, DDMDisplay>

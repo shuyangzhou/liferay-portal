@@ -29,13 +29,6 @@ public class FriendlyURLRedirectionConfigurationProviderImpl
 		return _getFriendlyURLRedirectionConfiguration(companyId);
 	}
 
-	@Override
-	public FriendlyURLRedirectionConfiguration
-		getSystemFriendlyURLRedirectionConfiguration() {
-
-		return _getFriendlyURLRedirectionConfiguration(CompanyConstants.SYSTEM);
-	}
-
 	private FriendlyURLRedirectionConfiguration
 		_getFriendlyURLRedirectionConfiguration(long companyId) {
 

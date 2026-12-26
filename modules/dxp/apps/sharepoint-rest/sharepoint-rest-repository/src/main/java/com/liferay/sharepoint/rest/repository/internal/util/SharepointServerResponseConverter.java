@@ -311,7 +311,7 @@ public class SharepointServerResponseConverter {
 
 		return new SharepointFileVersion(
 			extRepositoryModelKey, version, contentURL, createDate, changeLog,
-			mimeType, size, extRepositoryFileEntry);
+			mimeType, size);
 	}
 
 	private <T extends ExtRepositoryFolder> T _createFolder(

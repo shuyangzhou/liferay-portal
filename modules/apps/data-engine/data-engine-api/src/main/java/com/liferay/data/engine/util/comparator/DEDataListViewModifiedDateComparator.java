@@ -7,6 +7,7 @@ package com.liferay.data.engine.util.comparator;
 
 import com.liferay.data.engine.model.DEDataListView;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
+import com.liferay.portal.kernel.util.DateUtil;
 
 /**
  * @author Gabriel Albuquerque
@@ -23,8 +24,49 @@ public class DEDataListViewModifiedDateComparator
 	}
 
 	@Override
-	public String getOrderBy() {
-		return "DEDataListView." + super.getOrderBy();
+	public int compare(
+		DEDataListView deDataListView1, DEDataListView deDataListView2) {
+
+		int value = DateUtil.compareTo(
+			deDataListView1.getModifiedDate(),
+			deDataListView2.getModifiedDate());
+
+		if (value == 0) {
+			value = Long.compare(
+				deDataListView1.getDeDataListViewId(),
+				deDataListView2.getDeDataListViewId());
+		}
+
+		if (isAscending()) {
+			return value;
+		}
+
+		return -value;
 	}
+
+	@Override
+	public String getOrderBy() {
+		if (isAscending()) {
+			return _ORDER_BY_ASC;
+		}
+
+		return _ORDER_BY_DESC;
+	}
+
+	@Override
+	public String[] getOrderByFields() {
+		return _ORDER_BY_FIELDS;
+	}
+
+	private static final String _ORDER_BY_ASC =
+		"DEDataListView.modifiedDate ASC, DEDataListView.deDataListViewId ASC";
+
+	private static final String _ORDER_BY_DESC =
+		"DEDataListView.modifiedDate DESC, DEDataListView.deDataListViewId " +
+			"DESC";
+
+	private static final String[] _ORDER_BY_FIELDS = {
+		"modifiedDate", "deDataListViewId"
+	};
 
 }

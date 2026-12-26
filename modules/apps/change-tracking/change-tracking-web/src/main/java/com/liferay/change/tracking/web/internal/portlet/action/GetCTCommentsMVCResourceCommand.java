@@ -95,10 +95,10 @@ public class GetCTCommentsMVCResourceCommand extends BaseMVCResourceCommand {
 		List<CTComment> ctComments = ctCommentsMap.getOrDefault(
 			ctEntryId, Collections.emptyList());
 
-		for (CTComment ctComment : ctComments) {
-			Format format = FastDateFormatFactoryUtil.getDateTime(
-				themeDisplay.getLocale(), themeDisplay.getTimeZone());
+		Format format = FastDateFormatFactoryUtil.getDateTime(
+			themeDisplay.getLocale(), themeDisplay.getTimeZone());
 
+		for (CTComment ctComment : ctComments) {
 			Date createDate = ctComment.getCreateDate();
 
 			String timeDescription = language.getTimeDescription(

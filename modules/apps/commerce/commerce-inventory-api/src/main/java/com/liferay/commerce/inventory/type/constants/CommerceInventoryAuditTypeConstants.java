@@ -18,8 +18,6 @@ public class CommerceInventoryAuditTypeConstants {
 
 	public static final String ORDER_ITEM_ID = "orderItemId";
 
-	public static final String RESERVED = "reserved";
-
 	public static final String SHIPMENT_ID = "shipmentId";
 
 	public static final String SHIPMENT_ITEM_ID = "shipmentItemId";

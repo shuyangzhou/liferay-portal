@@ -76,7 +76,7 @@ public class HtmlUtil {
 		// http://www.owasp.org/index.php/Cross_Site_Scripting
 		// #How_to_Protect_Yourself
 
-		StringBundler sb = null;
+		StringBuilder sb = null;
 
 		int lastReplacementIndex = 0;
 
@@ -126,11 +126,11 @@ public class HtmlUtil {
 			}
 
 			if (sb == null) {
-				sb = new StringBundler();
+				sb = new StringBuilder(text.length() + 64);
 			}
 
 			if (i > lastReplacementIndex) {
-				sb.append(text.substring(lastReplacementIndex, i));
+				sb.append(text, lastReplacementIndex, i);
 			}
 
 			sb.append(replacement);
@@ -143,7 +143,7 @@ public class HtmlUtil {
 		}
 
 		if (lastReplacementIndex < text.length()) {
-			sb.append(text.substring(lastReplacementIndex));
+			sb.append(text, lastReplacementIndex, text.length());
 		}
 
 		return sb.toString();

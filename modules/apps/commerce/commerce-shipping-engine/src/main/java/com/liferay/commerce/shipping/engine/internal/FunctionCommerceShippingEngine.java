@@ -14,8 +14,6 @@ import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceShippingEngine;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.model.CommerceShippingOption;
-import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.shipping.engine.internal.configuration.FunctionCommerceShippingEngineConfiguration;
 import com.liferay.petra.string.StringPool;
@@ -32,9 +30,9 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
-import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -97,8 +95,7 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 			return _getCommerceShippingOptions(
 				commerceOrder,
 				_getJSONObject(
-					_getPayloadJSONObject(commerceContext, commerceOrder),
-					"options"));
+					_getPayloadJSONObject(commerceOrder), "options"));
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -132,8 +129,7 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 			return _getCommerceShippingOptions(
 				commerceOrder,
 				_getJSONObject(
-					_getPayloadJSONObject(commerceContext, commerceOrder),
-					"options-enabled"));
+					_getPayloadJSONObject(commerceOrder), "options-enabled"));
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -163,14 +159,26 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 	}
 
 	public UnicodeProperties getTypeSettingsUnicodeProperties() {
-		return UnicodePropertiesBuilder.create(
-			true
-		).putAll(
-			ObjectMapperUtil.readValue(
-				Map.class,
-				_functionCommerceShippingEngineConfiguration.
-					shippingEngineTypeSettings())
-		).build();
+		UnicodeProperties typeSettingsUnicodeProperties = new UnicodeProperties(
+			true);
+
+		String shippingEngineTypeSettingsJSON =
+			_functionCommerceShippingEngineConfiguration.
+				shippingEngineTypeSettings();
+
+		if (Validator.isNull(shippingEngineTypeSettingsJSON)) {
+			return typeSettingsUnicodeProperties;
+		}
+
+		Map<String, Object> typeSettings = ObjectMapperUtil.readValue(
+			Map.class, shippingEngineTypeSettingsJSON);
+
+		for (String key : typeSettings.keySet()) {
+			typeSettingsUnicodeProperties.put(
+				key, MapUtil.getString(typeSettings, key, null));
+		}
+
+		return typeSettingsUnicodeProperties;
 	}
 
 	@Activate
@@ -323,7 +331,11 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 						}
 					}
 					catch (Exception exception) {
-						_log.error(exception);
+						_log.error(
+							"Unable to use currency " + currencyCode,
+							exception);
+
+						return;
 					}
 				}
 
@@ -355,22 +367,21 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 				).get()));
 	}
 
-	private JSONObject _getPayloadJSONObject(
-			CommerceContext commerceContext, CommerceOrder commerceOrder)
+	private JSONObject _getPayloadJSONObject(CommerceOrder commerceOrder)
 		throws Exception {
 
 		JSONObject typeSettingsJSONObject = _jsonFactory.createJSONObject();
 
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.getCommerceChannel(
-				commerceContext.getCommerceChannelId());
-
 		CommerceShippingMethod commerceShippingMethod =
 			_commerceShippingMethodLocalService.fetchCommerceShippingMethod(
-				commerceChannel.getGroupId(), getKey());
+				commerceOrder.getGroupId(), getKey());
 
 		UnicodeProperties typeSettingsUnicodeProperties =
 			commerceShippingMethod.getTypeSettingsUnicodeProperties();
+
+		if (typeSettingsUnicodeProperties.isEmpty()) {
+			typeSettingsUnicodeProperties = getTypeSettingsUnicodeProperties();
+		}
 
 		typeSettingsUnicodeProperties.forEach(
 			(key, value) -> typeSettingsJSONObject.put(key, value));
@@ -384,9 +395,6 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FunctionCommerceShippingEngine.class);
-
-	@Reference
-	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;

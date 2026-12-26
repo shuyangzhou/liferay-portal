@@ -12,11 +12,8 @@ import java.math.BigDecimal;
  */
 public class COREntryTypeItem {
 
-	public COREntryTypeItem(
-		long cpDefinitionId, long cpInstanceId, BigDecimal quantity) {
-
+	public COREntryTypeItem(long cpDefinitionId, BigDecimal quantity) {
 		_cpDefinitionId = cpDefinitionId;
-		_cpInstanceId = cpInstanceId;
 		_quantity = quantity;
 	}
 
@@ -24,16 +21,11 @@ public class COREntryTypeItem {
 		return _cpDefinitionId;
 	}
 
-	public long getCPInstanceId() {
-		return _cpInstanceId;
-	}
-
 	public BigDecimal getQuantity() {
 		return _quantity;
 	}
 
 	private final long _cpDefinitionId;
-	private final long _cpInstanceId;
 	private final BigDecimal _quantity;
 
 }

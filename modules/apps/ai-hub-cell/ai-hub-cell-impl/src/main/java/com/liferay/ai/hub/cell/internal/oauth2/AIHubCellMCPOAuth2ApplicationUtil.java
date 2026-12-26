@@ -14,6 +14,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.Validator;
@@ -44,7 +45,7 @@ public class AIHubCellMCPOAuth2ApplicationUtil {
 			OAuth2Application oAuth2Application =
 				oAuth2ApplicationLocalService.
 					fetchOAuth2ApplicationByExternalReferenceCode(
-						"AI-HUB-MCP", companyId);
+						_EXTERNAL_REFERENCE_CODE, companyId);
 
 			List<String> redirectURIsList = Arrays.asList(
 				serviceURL + "/o/ai-hub-mcp/oauth2");
@@ -64,7 +65,7 @@ public class AIHubCellMCPOAuth2ApplicationUtil {
 			}
 
 			User user = userLocalService.fetchUserByScreenName(
-				companyId, "default-service-account");
+				companyId, UserConstants.SCREEN_NAME_DEFAULT_SERVICE_ACCOUNT);
 
 			if (user == null) {
 				if (_log.isWarnEnabled()) {
@@ -79,7 +80,8 @@ public class AIHubCellMCPOAuth2ApplicationUtil {
 			}
 
 			oAuth2ApplicationLocalService.addOrUpdateOAuth2Application(
-				"AI-HUB-MCP", user.getUserId(), user.getScreenName(),
+				_EXTERNAL_REFERENCE_CODE, user.getUserId(),
+				user.getScreenName(),
 				Arrays.asList(GrantType.AUTHORIZATION_CODE_PKCE), "none",
 				user.getUserId(), "ai-hub-mcp",
 				ClientProfile.USER_AGENT_APPLICATION.id(), null, null, null,
@@ -91,7 +93,7 @@ public class AIHubCellMCPOAuth2ApplicationUtil {
 			OAuth2Application oAuth2Application =
 				oAuth2ApplicationLocalService.
 					fetchOAuth2ApplicationByExternalReferenceCode(
-						"AI-HUB-MCP", companyId);
+						_EXTERNAL_REFERENCE_CODE, companyId);
 
 			if (oAuth2Application != null) {
 				if (_log.isDebugEnabled()) {
@@ -111,6 +113,8 @@ public class AIHubCellMCPOAuth2ApplicationUtil {
 				exception);
 		}
 	}
+
+	private static final String _EXTERNAL_REFERENCE_CODE = "AI-HUB-MCP";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		AIHubCellMCPOAuth2ApplicationUtil.class);

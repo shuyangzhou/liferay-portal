@@ -42,6 +42,8 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.pagination.Page;
 
+import jakarta.ws.rs.BadRequestException;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -193,6 +195,9 @@ public class CartTransitionResourceImpl extends BaseCartTransitionResourceImpl {
 			_commerceOrderEngine.transitionCommerceOrder(
 				commerceOrder, CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS,
 				contextUser.getUserId(), true);
+		}
+		else {
+			throw new BadRequestException("Invalid transition: " + name);
 		}
 
 		return _toCartTransition(

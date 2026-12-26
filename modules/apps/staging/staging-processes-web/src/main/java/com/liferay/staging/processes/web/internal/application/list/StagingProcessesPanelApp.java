@@ -21,18 +21,14 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.staging.constants.StagingProcessesPortletKeys;
 
 import java.util.Collections;
-import java.util.Map;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Levente Hudák
  */
 @Component(
-	configurationPid = "com.liferay.change.tracking.configuration.CTSettingsConfiguration",
 	property = {
 		"panel.app.order:Integer=100",
 		"panel.category.key=" + PanelCategoryKeys.SITE_ADMINISTRATION_PUBLISHING
@@ -60,13 +56,6 @@ public class StagingProcessesPanelApp extends BasePanelApp {
 		return super.isShow(permissionChecker, group);
 	}
 
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_defaultCTSettingsConfiguration = ConfigurableUtil.createConfigurable(
-			CTSettingsConfiguration.class, properties);
-	}
-
 	private CTSettingsConfiguration _getCTSettingsConfiguration(
 		long companyId) {
 
@@ -91,8 +80,6 @@ public class StagingProcessesPanelApp extends BasePanelApp {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	private volatile CTSettingsConfiguration _defaultCTSettingsConfiguration;
 
 	@Reference(
 		target = "(jakarta.portlet.name=" + StagingProcessesPortletKeys.STAGING_PROCESSES + ")"

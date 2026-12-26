@@ -31,7 +31,7 @@ public class LiferayIdentifyCmd extends IdentifyCmd {
 
 		LinkedList<String> arguments = new LinkedList<>();
 
-		arguments.addAll(_liferayIdentifyCmd.getCommand());
+		arguments.addAll(getCommand());
 		arguments.addAll(resourceLimits);
 		arguments.addAll(commandArguments);
 
@@ -51,8 +51,5 @@ public class LiferayIdentifyCmd extends IdentifyCmd {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LiferayIdentifyCmd.class);
-
-	private static final LiferayIdentifyCmd _liferayIdentifyCmd =
-		new LiferayIdentifyCmd();
 
 }

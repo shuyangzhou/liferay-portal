@@ -183,8 +183,7 @@ public class SegmentsExperienceUtil {
 
 		LayoutStructureItemImporterContext layoutStructureItemImporterContext =
 			new LayoutStructureItemImporterContext(
-				serviceContext.getCompanyId(), fragmentEntryProcessorRegistry,
-				layout.getGroupId(), infoItemServiceRegistry, layout,
+				fragmentEntryProcessorRegistry, infoItemServiceRegistry, layout,
 				segmentsExperienceId,
 				UserLocalServiceUtil.getUser(serviceContext.getUserId()));
 

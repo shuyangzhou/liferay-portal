@@ -128,22 +128,6 @@ public class VulcanBatchEngineTaskItemDelegateAdaptor<T>
 	}
 
 	@Override
-	public boolean hasCreateStrategy(String createStrategy) {
-		Set<String> createStrategies =
-			_vulcanBatchEngineTaskItemDelegate.getAvailableCreateStrategies();
-
-		return createStrategies.contains(createStrategy);
-	}
-
-	@Override
-	public boolean hasUpdateStrategy(String updateStrategy) {
-		Set<String> updateStrategies =
-			_vulcanBatchEngineTaskItemDelegate.getAvailableUpdateStrategies();
-
-		return updateStrategies.contains(updateStrategy);
-	}
-
-	@Override
 	public Page<T> read(
 			Filter filter, Pagination pagination, Sort[] sorts,
 			Map<String, Serializable> parameters, String search)

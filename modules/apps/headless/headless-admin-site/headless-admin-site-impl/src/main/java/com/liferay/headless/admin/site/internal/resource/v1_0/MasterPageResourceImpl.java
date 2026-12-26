@@ -15,7 +15,7 @@ import com.liferay.headless.admin.site.dto.v1_0.MasterPage;
 import com.liferay.headless.admin.site.dto.v1_0.PageSpecification;
 import com.liferay.headless.admin.site.dto.v1_0.util.FileEntryUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.DTOConverterContextUtil;
-import com.liferay.headless.admin.site.internal.odata.entity.v1_0.MasterPageEntityModel;
+import com.liferay.headless.admin.site.internal.odata.entity.v1_0.ExternalReferenceCodeEntityModel;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.LayoutUtil;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.MasterPageActionUtil;
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.PageSpecificationUtil;
@@ -802,7 +802,8 @@ public class MasterPageResourceImpl
 		}
 	}
 
-	private static final EntityModel _entityModel = new MasterPageEntityModel();
+	private static final EntityModel _entityModel =
+		new ExternalReferenceCodeEntityModel();
 
 	@Reference
 	private CETManager _cetManager;

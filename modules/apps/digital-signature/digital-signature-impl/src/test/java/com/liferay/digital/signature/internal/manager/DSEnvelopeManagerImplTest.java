@@ -6,6 +6,7 @@
 package com.liferay.digital.signature.internal.manager;
 
 import com.liferay.digital.signature.exception.DSEnvelopeException;
+import com.liferay.digital.signature.internal.exception.DSHttpException;
 import com.liferay.digital.signature.internal.http.DSHttp;
 import com.liferay.digital.signature.manager.DSCustomFieldManager;
 import com.liferay.digital.signature.model.DSDocument;
@@ -67,16 +68,14 @@ public class DSEnvelopeManagerImplTest {
 			Mockito.mock(DSCustomFieldManager.class));
 
 		DSHttp dsHttp = _mockDSHttp(JSONFactoryUtil.createJSONObject());
+		DSHttpException dsHttpException = new DSHttpException(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 
 		Mockito.when(
 			dsHttp.get(
 				Mockito.anyLong(), Mockito.anyLong(), Mockito.anyString())
-		).thenReturn(
-			JSONUtil.put(
-				"errorCode", "ENVELOPE_DOES_NOT_EXIST"
-			).put(
-				"message", RandomTestUtil.randomString()
-			)
+		).thenThrow(
+			dsHttpException
 		);
 
 		String dsEnvelopeId = RandomTestUtil.randomString();
@@ -97,9 +96,7 @@ public class DSEnvelopeManagerImplTest {
 			() -> _dsEnvelopeManagerImpl.addDSEnvelope(
 				companyId, groupId, new DSEnvelope()));
 
-		Assert.assertEquals(
-			"Unable to read digital signature envelope " + dsEnvelopeId,
-			systemException.getMessage());
+		Assert.assertSame(dsHttpException, systemException);
 
 		Mockito.verify(
 			dsHttp
@@ -113,12 +110,10 @@ public class DSEnvelopeManagerImplTest {
 			dsHttp.put(
 				Mockito.anyLong(), Mockito.anyLong(), Mockito.anyString(),
 				Mockito.any(JSONObject.class))
-		).thenReturn(
-			JSONUtil.put(
-				"errorCode", "ENVELOPE_CANNOT_VOID_INVALID_STATE"
-			).put(
-				"message", RandomTestUtil.randomString()
-			)
+		).thenThrow(
+			new DSHttpException(
+				"ENVELOPE_CANNOT_VOID_INVALID_STATE",
+				RandomTestUtil.randomString())
 		);
 
 		systemException = Assert.assertThrows(
@@ -256,14 +251,9 @@ public class DSEnvelopeManagerImplTest {
 				(List<DSEnvelope>)dsEnvelopesPage.getItems(),
 				DSEnvelope::getDSEnvelopeId));
 
-		_setDSHttp(
-			companyId, groupId,
-			JSONUtil.put(
-				"errorCode", "ENVELOPE_DOES_NOT_EXIST"
-			).put(
-				"message", RandomTestUtil.randomString()
-			),
-			locations);
+		_mockDSHttp(
+			new DSHttpException(
+				"ENVELOPE_DOES_NOT_EXIST", RandomTestUtil.randomString()));
 
 		dsEnvelopesPage = _dsEnvelopeManagerImpl.getDSEnvelopesPage(
 			companyId, groupId, null, false,
@@ -276,6 +266,17 @@ public class DSEnvelopeManagerImplTest {
 			TransformUtil.transform(
 				(List<DSEnvelope>)dsEnvelopesPage.getItems(),
 				DSEnvelope::getDSEnvelopeId));
+
+		_mockDSHttp(
+			new DSHttpException(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()));
+
+		Assert.assertThrows(
+			DSHttpException.class,
+			() -> _dsEnvelopeManagerImpl.getDSEnvelopesPage(
+				companyId, groupId, null, false,
+				"7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d", null,
+				Pagination.of(1, 2), null));
 	}
 
 	@Test
@@ -306,11 +307,9 @@ public class DSEnvelopeManagerImplTest {
 		Assert.assertEquals(voidedReason, jsonObject.getString("voidedReason"));
 
 		_mockDSHttp(
-			JSONUtil.put(
-				"errorCode", "ENVELOPE_CANNOT_VOID_INVALID_STATE"
-			).put(
-				"message", "Only envelopes in the sent state may be voided."
-			));
+			new DSHttpException(
+				"ENVELOPE_CANNOT_VOID_INVALID_STATE",
+				"Only envelopes in the sent state may be voided."));
 
 		DSEnvelopeException.MustBeVoidable mustBeVoidable = Assert.assertThrows(
 			DSEnvelopeException.MustBeVoidable.class,
@@ -324,11 +323,9 @@ public class DSEnvelopeManagerImplTest {
 			mustBeVoidable.getMessage());
 
 		_mockDSHttp(
-			JSONUtil.put(
-				"errorCode", "USER_AUTHENTICATION_FAILED"
-			).put(
-				"message", "One or both of Username and Password are invalid."
-			));
+			new DSHttpException(
+				RandomTestUtil.randomString(),
+				"One or both of Username and Password are invalid."));
 
 		PortalException portalException = Assert.assertThrows(
 			PortalException.class,
@@ -342,6 +339,17 @@ public class DSEnvelopeManagerImplTest {
 				"Unable to void digital signature envelope ", dsEnvelopeId,
 				": One or both of Username and Password are invalid."),
 			portalException.getMessage());
+	}
+
+	private void _mockDSHttp(DSHttpException dsHttpException) {
+		DSHttp dsHttp = Mockito.mock(
+			DSHttp.class,
+			invocationOnMock -> {
+				throw dsHttpException;
+			});
+
+		ReflectionTestUtil.setFieldValue(
+			_dsEnvelopeManagerImpl, "_dsHttp", dsHttp);
 	}
 
 	private DSHttp _mockDSHttp(JSONObject jsonObject) {

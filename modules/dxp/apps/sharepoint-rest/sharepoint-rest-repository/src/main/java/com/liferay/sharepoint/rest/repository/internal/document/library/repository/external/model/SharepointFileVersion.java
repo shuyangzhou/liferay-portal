@@ -5,7 +5,6 @@
 
 package com.liferay.sharepoint.rest.repository.internal.document.library.repository.external.model;
 
-import com.liferay.document.library.repository.external.ExtRepositoryFileEntry;
 import com.liferay.document.library.repository.external.ExtRepositoryFileVersion;
 import com.liferay.petra.string.StringPool;
 
@@ -19,8 +18,7 @@ public class SharepointFileVersion
 
 	public SharepointFileVersion(
 		String extRepositoryModelKey, String version, String contentURL,
-		Date createDate, String changeLog, String mimeType, long size,
-		ExtRepositoryFileEntry extRepositoryFileEntry) {
+		Date createDate, String changeLog, String mimeType, long size) {
 
 		_extRepositoryModelKey = extRepositoryModelKey;
 		_version = version;
@@ -29,7 +27,6 @@ public class SharepointFileVersion
 		_changeLog = changeLog;
 		_mimeType = mimeType;
 		_size = size;
-		_extRepositoryFileEntry = extRepositoryFileEntry;
 	}
 
 	@Override
@@ -50,11 +47,6 @@ public class SharepointFileVersion
 	@Override
 	public Date getCreateDate() {
 		return _createDate;
-	}
-
-	@Override
-	public ExtRepositoryFileEntry getExtRepositoryFileEntry() {
-		return _extRepositoryFileEntry;
 	}
 
 	@Override
@@ -85,7 +77,6 @@ public class SharepointFileVersion
 	private final String _changeLog;
 	private final String _contentURL;
 	private final Date _createDate;
-	private final ExtRepositoryFileEntry _extRepositoryFileEntry;
 	private final String _extRepositoryModelKey;
 	private final String _mimeType;
 	private final long _size;

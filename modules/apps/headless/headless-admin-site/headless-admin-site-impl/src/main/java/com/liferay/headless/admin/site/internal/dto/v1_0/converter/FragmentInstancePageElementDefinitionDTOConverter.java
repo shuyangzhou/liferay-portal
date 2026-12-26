@@ -366,12 +366,8 @@ public class FragmentInstancePageElementDefinitionDTOConverter
 
 		Object value = jsonObject.get(key);
 
-		if (value instanceof JSONObject) {
-			JSONObject valueJSONObject = (JSONObject)value;
-
-			i18nMap = LocalizedValueUtil.toLocalizedValues(
-				valueJSONObject,
-				languageId -> valueJSONObject.getString(languageId));
+		if (value instanceof JSONObject valueJSONObject) {
+			i18nMap = LocalizedValueUtil.toLocalizedValues(valueJSONObject);
 		}
 
 		if (MapUtil.isEmpty(i18nMap)) {

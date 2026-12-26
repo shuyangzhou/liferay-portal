@@ -110,16 +110,19 @@ public class LogUtil {
 			}
 		}
 
-		stackTraceElements = stackTraceElementsList.toArray(
-			new StackTraceElement[0]);
+		causeThrowable.setStackTrace(
+			stackTraceElementsList.toArray(new StackTraceElement[0]));
 
-		causeThrowable.setStackTrace(stackTraceElements);
-
-		if (Validator.isNotNull(message)) {
-			log.error(message, causeThrowable);
+		try {
+			if (Validator.isNotNull(message)) {
+				log.error(message, causeThrowable);
+			}
+			else {
+				log.error(causeThrowable);
+			}
 		}
-		else {
-			log.error(causeThrowable);
+		finally {
+			causeThrowable.setStackTrace(stackTraceElements);
 		}
 	}
 

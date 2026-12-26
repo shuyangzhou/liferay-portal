@@ -18,10 +18,6 @@ public class ClaySampleUserCard implements UserCard {
 
 	@Override
 	public List<DropdownItem> getActionDropdownItems() {
-		if (_actionDropdownItems != null) {
-			return _actionDropdownItems;
-		}
-
 		return DropdownItemListBuilder.add(
 			dropdownItem -> {
 				dropdownItem.setHref("#1");
@@ -37,10 +33,6 @@ public class ClaySampleUserCard implements UserCard {
 
 	@Override
 	public String getCssClass() {
-		if (_cssClass != null) {
-			return _cssClass;
-		}
-
 		return "custom-css-class";
 	}
 
@@ -60,10 +52,6 @@ public class ClaySampleUserCard implements UserCard {
 
 	@Override
 	public String getId() {
-		if (_id != null) {
-			return _id;
-		}
-
 		_currentIdNumber = _currentIdNumber + 1;
 
 		return "userCardId" + _currentIdNumber;
@@ -85,28 +73,16 @@ public class ClaySampleUserCard implements UserCard {
 
 	@Override
 	public String getInputName() {
-		if (_inputName != null) {
-			return _inputName;
-		}
-
 		return "user-card-input-name";
 	}
 
 	@Override
 	public String getInputValue() {
-		if (_inputValue != null) {
-			return _inputValue;
-		}
-
 		return "user-card-input-value";
 	}
 
 	@Override
 	public String getName() {
-		if (_name != null) {
-			return _name;
-		}
-
 		return "User Name";
 	}
 
@@ -143,14 +119,6 @@ public class ClaySampleUserCard implements UserCard {
 		return _selected;
 	}
 
-	public void setActionDropdownItems(List<DropdownItem> actionDropdownItems) {
-		_actionDropdownItems = actionDropdownItems;
-	}
-
-	public void setCssClass(String cssClass) {
-		_cssClass = cssClass;
-	}
-
 	public void setDisabled(boolean disabled) {
 		_disabled = disabled;
 	}
@@ -163,28 +131,12 @@ public class ClaySampleUserCard implements UserCard {
 		_icon = icon;
 	}
 
-	public void setId(String id) {
-		_id = id;
-	}
-
 	public void setImageAlt(String imageAlt) {
 		_imageAlt = imageAlt;
 	}
 
 	public void setImageSrc(String imageSrc) {
 		_imageSrc = imageSrc;
-	}
-
-	public void setInputName(String inputName) {
-		_inputName = inputName;
-	}
-
-	public void setInputValue(String inputValue) {
-		_inputValue = inputValue;
-	}
-
-	public void setName(String name) {
-		_name = name;
 	}
 
 	public void setSelectable(boolean selectable) {
@@ -203,18 +155,12 @@ public class ClaySampleUserCard implements UserCard {
 		_userColorClass = userColorClass;
 	}
 
-	private List<DropdownItem> _actionDropdownItems;
-	private String _cssClass;
 	private int _currentIdNumber;
 	private boolean _disabled;
 	private String _href;
 	private String _icon;
-	private String _id;
 	private String _imageAlt;
 	private String _imageSrc;
-	private String _inputName;
-	private String _inputValue;
-	private String _name;
 	private boolean _selectable = true;
 	private boolean _selected;
 	private String _subtitle;

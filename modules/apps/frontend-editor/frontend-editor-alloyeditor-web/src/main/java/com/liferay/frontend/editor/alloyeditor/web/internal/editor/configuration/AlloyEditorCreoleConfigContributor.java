@@ -103,53 +103,33 @@ public class AlloyEditorCreoleConfigContributor
 		);
 	}
 
-	protected JSONObject getStyleFormatJSONObject(
-		String styleFormatName, String element, int type) {
-
-		return JSONUtil.put(
-			"name", styleFormatName
-		).put(
-			"style",
-			JSONUtil.put(
-				"element", element
-			).put(
-				"type", type
-			)
-		);
-	}
-
+	@Override
 	protected JSONArray getStyleFormatsJSONArray(Locale locale) {
 		return JSONUtil.putAll(
 			getStyleFormatJSONObject(
-				_language.get(locale, "normal"), "p", _CKEDITOR_STYLE_BLOCK),
+				_language.get(locale, "normal"), "p", null,
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
-				_language.format(locale, "heading-x", "1"), "h1",
-				_CKEDITOR_STYLE_BLOCK),
+				_language.format(locale, "heading-x", "1"), "h1", null,
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
-				_language.format(locale, "heading-x", "2"), "h2",
-				_CKEDITOR_STYLE_BLOCK),
+				_language.format(locale, "heading-x", "2"), "h2", null,
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
-				_language.format(locale, "heading-x", "3"), "h3",
-				_CKEDITOR_STYLE_BLOCK),
+				_language.format(locale, "heading-x", "3"), "h3", null,
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
-				_language.format(locale, "heading-x", "4"), "h4",
-				_CKEDITOR_STYLE_BLOCK),
+				_language.format(locale, "heading-x", "4"), "h4", null,
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
-				_language.format(locale, "heading-x", "5"), "h5",
-				_CKEDITOR_STYLE_BLOCK),
+				_language.format(locale, "heading-x", "5"), "h5", null,
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
-				_language.format(locale, "heading-x", "6"), "h6",
-				_CKEDITOR_STYLE_BLOCK));
+				_language.format(locale, "heading-x", "6"), "h6", null,
+				CKEDITOR_STYLE_BLOCK));
 	}
 
-	protected JSONObject getStyleFormatsJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"cfg", JSONUtil.put("styles", getStyleFormatsJSONArray(locale))
-		).put(
-			"name", "styles"
-		);
-	}
-
+	@Override
 	protected JSONObject getToolbarsAddJSONObject() {
 		return JSONUtil.put(
 			"buttons",
@@ -168,30 +148,16 @@ public class AlloyEditorCreoleConfigContributor
 		);
 	}
 
-	protected JSONObject getToolbarsJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"add", getToolbarsAddJSONObject()
-		).put(
-			"styles", getToolbarsStylesJSONObject(locale)
-		);
-	}
-
-	protected JSONObject getToolbarsStylesJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"selections", getToolbarsStylesSelectionsJSONArray(locale)
-		).put(
-			"tabIndex", 1
-		);
-	}
-
+	@Override
 	protected JSONArray getToolbarsStylesSelectionsJSONArray(Locale locale) {
 		return JSONUtil.putAll(
 			_getToolbarsStylesSelectionsHeadingTextJSONObject(locale),
 			getToolbarsStylesSelectionsLinkJSONObject(),
-			getToolbarsStylesSelectionsTextJSONObject(locale),
-			getToolbarsStylesSelectionsTableJSONObject());
+			_getToolbarsStylesSelectionsTextJSONObject(locale),
+			_getToolbarsStylesSelectionsTableJSONObject());
 	}
 
+	@Override
 	protected JSONObject getToolbarsStylesSelectionsLinkJSONObject() {
 		return JSONUtil.put(
 			"buttons",
@@ -213,7 +179,19 @@ public class AlloyEditorCreoleConfigContributor
 		);
 	}
 
-	protected JSONObject getToolbarsStylesSelectionsTableJSONObject() {
+	private JSONObject _getToolbarsStylesSelectionsHeadingTextJSONObject(
+		Locale locale) {
+
+		return JSONUtil.put(
+			"buttons", JSONUtil.put(getStyleFormatsJSONObject(locale))
+		).put(
+			"name", "headertext"
+		).put(
+			"test", "AlloyEditor.SelectionTest.headingtext"
+		);
+	}
+
+	private JSONObject _getToolbarsStylesSelectionsTableJSONObject() {
 		return JSONUtil.put(
 			"buttons",
 			toJSONArray(
@@ -231,7 +209,7 @@ public class AlloyEditorCreoleConfigContributor
 		);
 	}
 
-	protected JSONObject getToolbarsStylesSelectionsTextJSONObject(
+	private JSONObject _getToolbarsStylesSelectionsTextJSONObject(
 		Locale locale) {
 
 		return JSONUtil.put(
@@ -245,20 +223,6 @@ public class AlloyEditorCreoleConfigContributor
 			"test", "AlloyEditor.SelectionTest.text"
 		);
 	}
-
-	private JSONObject _getToolbarsStylesSelectionsHeadingTextJSONObject(
-		Locale locale) {
-
-		return JSONUtil.put(
-			"buttons", JSONUtil.put(getStyleFormatsJSONObject(locale))
-		).put(
-			"name", "headertext"
-		).put(
-			"test", "AlloyEditor.SelectionTest.headingtext"
-		);
-	}
-
-	private static final int _CKEDITOR_STYLE_BLOCK = 1;
 
 	@Reference
 	private JSONFactory _jsonFactory;

@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.parsers.bbcode.BBCodeTranslatorUtil;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Locale;
 import java.util.Map;
@@ -83,56 +82,21 @@ public class AlloyEditorBBCodeConfigContributor
 		);
 	}
 
-	protected JSONObject getStyleFormatJSONObject(
-		String styleFormatName, String element, String cssClass, int type) {
-
-		return JSONUtil.put(
-			"name", styleFormatName
-		).put(
-			"style", getStyleJSONObject(element, cssClass, type)
-		);
-	}
-
+	@Override
 	protected JSONArray getStyleFormatsJSONArray(Locale locale) {
 		return JSONUtil.putAll(
 			getStyleFormatJSONObject(
 				_language.get(locale, "normal"), "p", null,
-				_CKEDITOR_STYLE_BLOCK),
+				CKEDITOR_STYLE_BLOCK),
 			getStyleFormatJSONObject(
 				_language.get(locale, "cited-work"), "cite", null,
-				_CKEDITOR_STYLE_INLINE),
+				CKEDITOR_STYLE_INLINE),
 			getStyleFormatJSONObject(
 				_language.get(locale, "computer-code"), "code", null,
-				_CKEDITOR_STYLE_INLINE));
+				CKEDITOR_STYLE_INLINE));
 	}
 
-	protected JSONObject getStyleFormatsJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"cfg", JSONUtil.put("styles", getStyleFormatsJSONArray(locale))
-		).put(
-			"name", "styles"
-		);
-	}
-
-	protected JSONObject getStyleJSONObject(
-		String element, String cssClass, int type) {
-
-		return JSONUtil.put(
-			"attributes",
-			() -> {
-				if (Validator.isNotNull(cssClass)) {
-					return JSONUtil.put("class", cssClass);
-				}
-
-				return null;
-			}
-		).put(
-			"element", element
-		).put(
-			"type", type
-		);
-	}
-
+	@Override
 	protected JSONObject getToolbarsAddJSONObject() {
 		return JSONUtil.put(
 			"buttons", JSONUtil.put("image")
@@ -141,39 +105,23 @@ public class AlloyEditorBBCodeConfigContributor
 		);
 	}
 
-	protected JSONObject getToolbarsJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"add", getToolbarsAddJSONObject()
-		).put(
-			"styles", getToolbarsStylesJSONObject(locale)
-		);
-	}
-
-	protected JSONObject getToolbarsStylesJSONObject(Locale locale) {
-		return JSONUtil.put(
-			"selections", getToolbarsStylesSelectionsJSONArray(locale)
-		).put(
-			"tabIndex", 1
-		);
-	}
-
+	@Override
 	protected JSONArray getToolbarsStylesSelectionsJSONArray(Locale locale) {
 		return JSONUtil.putAll(
 			getToolbarsStylesSelectionsLinkJSONObject(),
-			getToolbarsStylesSelectionsTextJSONObject(locale));
+			_getToolbarsStylesSelectionsTextJSONObject(locale));
 	}
 
-	protected JSONObject getToolbarsStylesSelectionsLinkJSONObject() {
+	private JSONObject _getLangJSONObject(
+		Map<String, Object> inputEditorTaglibAttributes) {
+
 		return JSONUtil.put(
-			"buttons", toJSONArray("['linkEditBrowse']")
-		).put(
-			"name", "link"
-		).put(
-			"test", "AlloyEditor.SelectionTest.link"
-		);
+			"code",
+			_language.get(
+				getContentsLocale(inputEditorTaglibAttributes), "code"));
 	}
 
-	protected JSONObject getToolbarsStylesSelectionsTextJSONObject(
+	private JSONObject _getToolbarsStylesSelectionsTextJSONObject(
 		Locale locale) {
 
 		return JSONUtil.put(
@@ -187,19 +135,6 @@ public class AlloyEditorBBCodeConfigContributor
 			"test", "AlloyEditor.SelectionTest.text"
 		);
 	}
-
-	private JSONObject _getLangJSONObject(
-		Map<String, Object> inputEditorTaglibAttributes) {
-
-		return JSONUtil.put(
-			"code",
-			_language.get(
-				getContentsLocale(inputEditorTaglibAttributes), "code"));
-	}
-
-	private static final int _CKEDITOR_STYLE_BLOCK = 1;
-
-	private static final int _CKEDITOR_STYLE_INLINE = 2;
 
 	@Reference
 	private Language _language;

@@ -5,8 +5,8 @@
 			classNameId = getterUtil.getLong(classNameId, 0)
 			scopedAssetCounts = assetTagsNavigationDisplayContext.getScopedAssetCounts()
 
-			maxCount = 1
-			minCount = 1
+			maxCount = 0
+			minCount = 2147483647
 		/>
 
 		<#list entries as entry>
@@ -39,7 +39,7 @@
 
 			<#if (assetCount > 0) || getterUtil.getBoolean(showZeroAssetCount)>
 				<li class="taglib-asset-tags-summary">
-					<#assign popularity = (maxCount - (maxCount - (assetCount - minCount))) * multiplier />
+					<#assign popularity = (assetCount - minCount) * multiplier />
 
 					<#if popularity < 1>
 						<#assign displayType = "success" />
