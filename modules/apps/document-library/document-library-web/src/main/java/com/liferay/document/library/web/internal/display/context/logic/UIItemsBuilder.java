@@ -221,7 +221,8 @@ public class UIItemsBuilder {
 
 	public DropdownItem createCompareToDropdownItem() throws PortalException {
 		PortletURL viewFileEntryURL = _getRenderURL(
-			"/document_library/view_file_entry", _getRedirect());
+			"/document_library/view_file_entry",
+			ParamUtil.getString(_httpServletRequest, "redirect"));
 
 		return DropdownItemBuilder.putData(
 			"action", "compareTo"
@@ -277,16 +278,14 @@ public class UIItemsBuilder {
 	}
 
 	public DropdownItem createDeleteDropdownItem() throws PortalException {
-		String cmd = null;
-
-		if (_isDeleteActionAvailable()) {
-			cmd = Constants.DELETE;
-		}
-		else if (_isMoveToTheRecycleBinActionAvailable()) {
-			cmd = Constants.MOVE_TO_TRASH;
-		}
-		else {
+		if (!isDeleteActionAvailable()) {
 			return null;
+		}
+
+		String cmd = Constants.DELETE;
+
+		if (_isTrashable()) {
+			cmd = Constants.MOVE_TO_TRASH;
 		}
 
 		String mvcActionCommandName = "/document_library/edit_file_entry";
@@ -763,13 +762,11 @@ public class UIItemsBuilder {
 	}
 
 	public boolean isDeleteActionAvailable() throws PortalException {
-		if (_isDeleteActionAvailable() ||
-			_isMoveToTheRecycleBinActionAvailable()) {
-
-			return true;
+		if (_fileShortcut == null) {
+			return _fileEntryDisplayContextHelper.isFileEntryDeletable();
 		}
 
-		return false;
+		return _fileShortcutDisplayContextHelper.isFileShortcutDeletable();
 	}
 
 	public boolean isDeleteVersionActionAvailable() throws PortalException {
@@ -870,7 +867,7 @@ public class UIItemsBuilder {
 	}
 
 	public boolean isPublishActionAvailable() throws PortalException {
-		if (!_isFileVersionExportable(true)) {
+		if (!_isLatestFileVersionExportable()) {
 			return false;
 		}
 
@@ -1190,14 +1187,6 @@ public class UIItemsBuilder {
 		return liferayPortletResponse.getNamespace();
 	}
 
-	private String _getRedirect() {
-		if (_redirect == null) {
-			_redirect = ParamUtil.getString(_httpServletRequest, "redirect");
-		}
-
-		return _redirect;
-	}
-
 	private PortletURL _getRenderURL(String mvcRenderCommandName) {
 		return _getRenderURL(mvcRenderCommandName, _getCurrentURL());
 	}
@@ -1232,20 +1221,6 @@ public class UIItemsBuilder {
 		return portletURL;
 	}
 
-	private boolean _isDeleteActionAvailable() throws PortalException {
-		if (((_fileShortcut != null) &&
-			 _fileShortcutDisplayContextHelper.isFileShortcutDeletable() &&
-			 !_isFileShortcutTrashable()) ||
-			((_fileShortcut == null) &&
-			 _fileEntryDisplayContextHelper.isFileEntryDeletable() &&
-			 !_isFileEntryTrashable())) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	private boolean _isFileEntryTrashable() throws PortalException {
 		if (_fileEntry.isRepositoryCapabilityProvided(TrashCapability.class) &&
 			_isTrashEnabled()) {
@@ -1272,17 +1247,13 @@ public class UIItemsBuilder {
 			ContentTypes.APPLICATION_VND_LIFERAY_VIDEO_EXTERNAL_SHORTCUT_HTML);
 	}
 
-	private boolean _isFileVersionExportable(boolean latestVersion) {
+	private boolean _isLatestFileVersionExportable() {
 		try {
-			FileVersion fileVersion = _fileVersion;
-
-			if (latestVersion) {
-				if (_fileEntry == null) {
-					return false;
-				}
-
-				fileVersion = _fileEntry.getLatestFileVersion();
+			if (_fileEntry == null) {
+				return false;
 			}
+
+			FileVersion fileVersion = _fileEntry.getLatestFileVersion();
 
 			if (fileVersion == null) {
 				return false;
@@ -1306,21 +1277,6 @@ public class UIItemsBuilder {
 		}
 	}
 
-	private boolean _isMoveToTheRecycleBinActionAvailable()
-		throws PortalException {
-
-		if (!_isDeleteActionAvailable() &&
-			(((_fileShortcut != null) &&
-			  _fileShortcutDisplayContextHelper.isFileShortcutDeletable()) ||
-			 ((_fileShortcut == null) &&
-			  _fileEntryDisplayContextHelper.isFileEntryDeletable()))) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	private boolean _isTrashEnabled() throws PortalException {
 		if (_trashEnabled != null) {
 			return _trashEnabled;
@@ -1336,6 +1292,14 @@ public class UIItemsBuilder {
 			_themeDisplay.getScopeGroupId(), _fileEntry.getRepositoryId());
 
 		return _trashEnabled;
+	}
+
+	private boolean _isTrashable() throws PortalException {
+		if (_fileShortcut == null) {
+			return _isFileEntryTrashable();
+		}
+
+		return _isFileShortcutTrashable();
 	}
 
 	private boolean _isValidDDMFormValues(FileVersion fileVersion)
@@ -1404,7 +1368,6 @@ public class UIItemsBuilder {
 		_fileShortcutDisplayContextHelper;
 	private final FileVersion _fileVersion;
 	private final HttpServletRequest _httpServletRequest;
-	private String _redirect;
 	private Boolean _subscribed;
 	private final ThemeDisplay _themeDisplay;
 	private Boolean _trashEnabled;

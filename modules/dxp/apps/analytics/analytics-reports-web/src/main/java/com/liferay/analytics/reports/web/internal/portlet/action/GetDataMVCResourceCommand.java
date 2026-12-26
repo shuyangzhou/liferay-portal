@@ -7,7 +7,6 @@ package com.liferay.analytics.reports.web.internal.portlet.action;
 
 import com.liferay.analytics.reports.info.item.AnalyticsReportsInfoItem;
 import com.liferay.analytics.reports.info.item.AnalyticsReportsInfoItemRegistry;
-import com.liferay.analytics.reports.info.item.ClassNameClassPKInfoItemIdentifier;
 import com.liferay.analytics.reports.info.item.provider.AnalyticsReportsInfoItemObjectProvider;
 import com.liferay.analytics.reports.web.internal.constants.AnalyticsReportsPortletKeys;
 import com.liferay.analytics.reports.web.internal.data.provider.AnalyticsReportsDataProvider;
@@ -15,9 +14,9 @@ import com.liferay.analytics.reports.web.internal.info.item.provider.util.Analyt
 import com.liferay.analytics.reports.web.internal.model.TimeRange;
 import com.liferay.analytics.reports.web.internal.model.TimeSpan;
 import com.liferay.analytics.reports.web.internal.util.AnalyticsReportsUtil;
+import com.liferay.analytics.reports.web.internal.util.InfoItemReferenceUtil;
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
-import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.type.WebImage;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -101,8 +100,8 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 			resourceRequest);
 
 		try {
-			InfoItemReference infoItemReference = _getInfoItemReference(
-				httpServletRequest);
+			InfoItemReference infoItemReference =
+				InfoItemReferenceUtil.getInfoItemReference(httpServletRequest);
 
 			AnalyticsReportsInfoItemObjectProvider<Object>
 				analyticsReportsInfoItemObjectProvider =
@@ -138,7 +137,8 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 				throw new PrincipalException.MustHavePermission(
 					themeDisplay.getPermissionChecker(),
 					infoItemReference.getClassName(),
-					_getClassPK(httpServletRequest), ActionKeys.VIEW);
+					InfoItemReferenceUtil.getClassPK(httpServletRequest),
+					ActionKeys.VIEW);
 			}
 
 			AnalyticsReportsInfoItem<Object> analyticsReportsInfoItem =
@@ -160,7 +160,7 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 						_getLocale(
 							httpServletRequest, themeDisplay.getLanguageId()),
 						analyticsReportsInfoItemObject, resourceRequest,
-						resourceResponse, _getTimeRange(resourceRequest))));
+						resourceResponse, TimeRange.of(resourceRequest))));
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -235,34 +235,6 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 		);
 	}
 
-	private String _getClassName(HttpServletRequest httpServletRequest) {
-		String className = ParamUtil.getString(httpServletRequest, "className");
-
-		if (Validator.isNull(className)) {
-			return Layout.class.getName();
-		}
-
-		return className;
-	}
-
-	private long _getClassPK(HttpServletRequest httpServletRequest) {
-		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
-
-		if (classPK == 0) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			return themeDisplay.getPlid();
-		}
-
-		return classPK;
-	}
-
-	private String _getClassTypeName(HttpServletRequest httpServletRequest) {
-		return ParamUtil.getString(httpServletRequest, "classTypeName");
-	}
-
 	private JSONObject _getEndpointsJSONObject(
 		AnalyticsReportsInfoItem<Object> analyticsReportsInfoItem,
 		String canonicalURL, Locale locale, ResourceRequest resourceRequest,
@@ -288,23 +260,6 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 		}
 
 		return jsonObject;
-	}
-
-	private InfoItemReference _getInfoItemReference(
-		HttpServletRequest httpServletRequest) {
-
-		String classTypeName = _getClassTypeName(httpServletRequest);
-
-		if (Validator.isNull(classTypeName)) {
-			return new InfoItemReference(
-				_getClassName(httpServletRequest),
-				_getClassPK(httpServletRequest));
-		}
-
-		return new InfoItemReference(
-			_getClassName(httpServletRequest),
-			new ClassNameClassPKInfoItemIdentifier(
-				classTypeName, _getClassPK(httpServletRequest)));
 	}
 
 	private JSONObject _getJSONObject(
@@ -399,45 +354,16 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 		LiferayPortletRequest liferayPortletRequest =
 			_portal.getLiferayPortletRequest(resourceRequest);
 
-		ResourceURL resourceURL =
+		ResourceURL resourceURL = InfoItemReferenceUtil.setParameters(
 			(ResourceURL)PortletURLBuilder.createLiferayPortletURL(
 				_portal.getLiferayPortletResponse(resourceResponse),
 				liferayPortletRequest.getPlid(),
 				liferayPortletRequest.getPortletName(),
 				PortletRequest.RESOURCE_PHASE, MimeResponse.Copy.PUBLIC
 			).setParameter(
-				"className", infoItemReference.getClassName()
-			).setParameter(
 				"languageId", LocaleUtil.toLanguageId(locale)
-			).buildPortletURL();
-
-		if (infoItemReference.getInfoItemIdentifier() instanceof
-				ClassNameClassPKInfoItemIdentifier) {
-
-			ClassNameClassPKInfoItemIdentifier
-				classNameClassPKInfoItemIdentifier =
-					(ClassNameClassPKInfoItemIdentifier)
-						infoItemReference.getInfoItemIdentifier();
-
-			resourceURL.setParameter(
-				"classPK",
-				String.valueOf(
-					classNameClassPKInfoItemIdentifier.getClassPK()));
-			resourceURL.setParameter(
-				"classTypeName",
-				classNameClassPKInfoItemIdentifier.getClassName());
-		}
-		else if (infoItemReference.getInfoItemIdentifier() instanceof
-					ClassPKInfoItemIdentifier) {
-
-			ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-				(ClassPKInfoItemIdentifier)
-					infoItemReference.getInfoItemIdentifier();
-
-			resourceURL.setParameter(
-				"classPK",
-				String.valueOf(classPKInfoItemIdentifier.getClassPK()));
-		}
+			).buildPortletURL(),
+			infoItemReference);
 
 		resourceURL.setResourceID(resourceID);
 
@@ -466,25 +392,6 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 		resourceURL.setResourceID(resourceID);
 
 		return resourceURL;
-	}
-
-	private TimeRange _getTimeRange(ResourceRequest resourceRequest) {
-		String timeSpanKey = ParamUtil.getString(
-			resourceRequest, "timeSpanKey", TimeSpan.defaultTimeSpanKey());
-
-		if (Validator.isNull(timeSpanKey)) {
-			TimeSpan defaultTimeSpan = TimeSpan.of(
-				TimeSpan.defaultTimeSpanKey());
-
-			return defaultTimeSpan.toTimeRange(0);
-		}
-
-		TimeSpan timeSpan = TimeSpan.of(timeSpanKey);
-
-		int timeSpanOffset = ParamUtil.getInteger(
-			resourceRequest, "timeSpanOffset");
-
-		return timeSpan.toTimeRange(timeSpanOffset);
 	}
 
 	private String _getTimeSpanKey(TimeRange timeRange) {

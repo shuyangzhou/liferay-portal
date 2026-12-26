@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -36,16 +35,11 @@ public class UpdateDDMStructuresAvailableMVCActionCommand
 	@Override
 	protected void doProcessAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
-		throws PortletException {
+		throws PortalException {
 
-		try {
-			_depotEntryGroupRelService.updateDDMStructuresAvailable(
-				ParamUtil.getLong(actionRequest, "depotEntryGroupRelId"),
-				ParamUtil.getBoolean(actionRequest, "ddmStructuresAvailable"));
-		}
-		catch (PortalException portalException) {
-			throw new PortletException(portalException);
-		}
+		_depotEntryGroupRelService.updateDDMStructuresAvailable(
+			ParamUtil.getLong(actionRequest, "depotEntryGroupRelId"),
+			ParamUtil.getBoolean(actionRequest, "ddmStructuresAvailable"));
 	}
 
 	@Reference

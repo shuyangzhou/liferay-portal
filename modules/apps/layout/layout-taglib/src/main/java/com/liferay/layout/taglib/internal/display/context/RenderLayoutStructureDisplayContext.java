@@ -466,12 +466,7 @@ public class RenderLayoutStructureDisplayContext {
 				sb.append("/portal/execute_info_item_action?p_l_mode=");
 				sb.append(getLayoutMode());
 				sb.append("&plid=");
-
-				ThemeDisplay themeDisplay =
-					(ThemeDisplay)_httpServletRequest.getAttribute(
-						WebKeys.THEME_DISPLAY);
-
-				sb.append(themeDisplay.getPlid());
+				sb.append(_themeDisplay.getPlid());
 
 				return sb.toString();
 			}
@@ -487,10 +482,6 @@ public class RenderLayoutStructureDisplayContext {
 			_httpServletRequest, "p_l_mode", Constants.VIEW);
 
 		return _layoutMode;
-	}
-
-	public LayoutStructure getLayoutStructure() {
-		return _layoutStructure;
 	}
 
 	public LayoutStructureRulesHelper.LayoutStructureRulesResult
@@ -605,13 +596,7 @@ public class RenderLayoutStructureDisplayContext {
 				sb.append(PortalUtil.getPortalURL(_httpServletRequest));
 				sb.append(_themeDisplay.getPathMain());
 				sb.append("/portal/evaluate_layout_structure_rules?plid=");
-
-				ThemeDisplay themeDisplay =
-					(ThemeDisplay)_httpServletRequest.getAttribute(
-						WebKeys.THEME_DISPLAY);
-
-				sb.append(themeDisplay.getPlid());
-
+				sb.append(_themeDisplay.getPlid());
 				sb.append("&segmentsExperienceId=");
 				sb.append(
 					SegmentsExperienceUtil.getSegmentsExperienceId(
@@ -770,10 +755,6 @@ public class RenderLayoutStructureDisplayContext {
 	}
 
 	private String _getBackgroundImage(JSONObject jsonObject) {
-		if (jsonObject == null) {
-			return StringPool.BLANK;
-		}
-
 		String value = _getFieldValue(jsonObject);
 
 		if (Validator.isNotNull(value)) {

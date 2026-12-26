@@ -18,7 +18,6 @@ import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
 import com.liferay.headless.delivery.dto.v1_0.BlogPosting;
 import com.liferay.headless.delivery.dto.v1_0.Image;
 import com.liferay.headless.delivery.dto.v1_0.Rating;
-import com.liferay.headless.delivery.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.headless.delivery.internal.dto.v1_0.util.DisplayPageRendererUtil;
 import com.liferay.headless.delivery.internal.dto.v1_0.util.RatingUtil;
 import com.liferay.headless.delivery.internal.odata.entity.v1_0.BlogPostingEntityModel;
@@ -308,16 +307,6 @@ public class BlogPostingResourceImpl extends BaseBlogPostingResourceImpl {
 						setImageId(image::getImageId);
 					}
 				});
-		}
-
-		TaxonomyCategoryBrief[] taxonomyCategoryBriefs =
-			blogPosting.getTaxonomyCategoryBriefs();
-
-		if (taxonomyCategoryBriefs != null) {
-			blogPosting.setTaxonomyCategoryIds(
-				() -> transform(
-					taxonomyCategoryBriefs,
-					TaxonomyCategoryBrief::getTaxonomyCategoryId, Long.class));
 		}
 	}
 

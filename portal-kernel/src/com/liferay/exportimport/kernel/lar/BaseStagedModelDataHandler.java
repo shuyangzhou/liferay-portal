@@ -147,12 +147,7 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 			PortletDataException portletDataException =
 				new PortletDataException(throwable.getMessage(), throwable);
 
-			portletDataException.setStagedModelDisplayName(
-				getDisplayName(stagedModel));
-			portletDataException.setStagedModelClassName(
-				stagedModel.getModelClassName());
-			portletDataException.setStagedModelClassPK(
-				GetterUtil.getString(stagedModel.getPrimaryKeyObj()));
+			_setStagedModelAttributes(portletDataException, stagedModel);
 
 			if (throwable instanceof NoSuchModelException) {
 				portletDataException.setType(
@@ -430,12 +425,7 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 			PortletDataException portletDataException =
 				new PortletDataException(throwable.getMessage(), throwable);
 
-			portletDataException.setStagedModelDisplayName(
-				getDisplayName(stagedModel));
-			portletDataException.setStagedModelClassName(
-				stagedModel.getModelClassName());
-			portletDataException.setStagedModelClassPK(
-				GetterUtil.getString(stagedModel.getPrimaryKeyObj()));
+			_setStagedModelAttributes(portletDataException, stagedModel);
 
 			if (throwable instanceof NoSuchModelException) {
 				portletDataException.setType(
@@ -471,12 +461,7 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 			PortletDataException portletDataException =
 				new PortletDataException(exception);
 
-			portletDataException.setStagedModelDisplayName(
-				getDisplayName(stagedModel));
-			portletDataException.setStagedModelClassName(
-				stagedModel.getModelClassName());
-			portletDataException.setStagedModelClassPK(
-				GetterUtil.getString(stagedModel.getPrimaryKeyObj()));
+			_setStagedModelAttributes(portletDataException, stagedModel);
 
 			throw portletDataException;
 		}
@@ -939,12 +924,7 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 					new PortletDataException(
 						PortletDataException.STATUS_IN_TRASH);
 
-				portletDataException.setStagedModelDisplayName(
-					getDisplayName(stagedModel));
-				portletDataException.setStagedModelClassName(
-					stagedModel.getModelClassName());
-				portletDataException.setStagedModelClassPK(
-					GetterUtil.getString(stagedModel.getPrimaryKeyObj()));
+				_setStagedModelAttributes(portletDataException, stagedModel);
 
 				throw portletDataException;
 			}
@@ -962,12 +942,7 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 					new PortletDataException(
 						PortletDataException.STATUS_UNAVAILABLE);
 
-				portletDataException.setStagedModelDisplayName(
-					getDisplayName(stagedModel));
-				portletDataException.setStagedModelClassName(
-					stagedModel.getModelClassName());
-				portletDataException.setStagedModelClassPK(
-					GetterUtil.getString(stagedModel.getPrimaryKeyObj()));
+				_setStagedModelAttributes(portletDataException, stagedModel);
 
 				throw portletDataException;
 			}
@@ -1009,6 +984,17 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 		}
 
 		return CompanyThreadLocal.getCompanyId();
+	}
+
+	private void _setStagedModelAttributes(
+		PortletDataException portletDataException, T stagedModel) {
+
+		portletDataException.setStagedModelDisplayName(
+			getDisplayName(stagedModel));
+		portletDataException.setStagedModelClassName(
+			stagedModel.getModelClassName());
+		portletDataException.setStagedModelClassPK(
+			GetterUtil.getString(stagedModel.getPrimaryKeyObj()));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

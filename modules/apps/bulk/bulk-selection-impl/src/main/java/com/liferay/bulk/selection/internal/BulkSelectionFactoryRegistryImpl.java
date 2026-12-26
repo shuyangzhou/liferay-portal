@@ -9,15 +9,11 @@ import com.liferay.bulk.selection.BulkSelectionFactory;
 import com.liferay.bulk.selection.BulkSelectionFactoryRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.ClassName;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
@@ -25,15 +21,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = BulkSelectionFactoryRegistry.class)
 public class BulkSelectionFactoryRegistryImpl
 	implements BulkSelectionFactoryRegistry {
-
-	@Override
-	public <T> BulkSelectionFactory<T> getBulkSelectionFactory(long classNameId)
-		throws PortalException {
-
-		ClassName className = _classNameLocalService.getClassName(classNameId);
-
-		return getBulkSelectionFactory(className.getClassName());
-	}
 
 	@Override
 	public <T> BulkSelectionFactory<T> getBulkSelectionFactory(
@@ -53,9 +40,6 @@ public class BulkSelectionFactoryRegistryImpl
 	protected void deactivate() {
 		_serviceTrackerMap.close();
 	}
-
-	@Reference
-	private ClassNameLocalService _classNameLocalService;
 
 	private ServiceTrackerMap<String, BulkSelectionFactory<?>>
 		_serviceTrackerMap;

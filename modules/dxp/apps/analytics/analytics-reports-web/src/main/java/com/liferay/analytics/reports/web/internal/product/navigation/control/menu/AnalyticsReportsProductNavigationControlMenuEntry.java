@@ -8,7 +8,6 @@ package com.liferay.analytics.reports.web.internal.product.navigation.control.me
 import com.liferay.analytics.reports.constants.AnalyticsReportsWebKeys;
 import com.liferay.analytics.reports.info.item.AnalyticsReportsInfoItem;
 import com.liferay.analytics.reports.info.item.AnalyticsReportsInfoItemRegistry;
-import com.liferay.analytics.reports.info.item.ClassNameClassPKInfoItemIdentifier;
 import com.liferay.analytics.reports.info.item.provider.AnalyticsReportsInfoItemObjectProvider;
 import com.liferay.analytics.reports.web.internal.constants.AnalyticsReportsPortletKeys;
 import com.liferay.analytics.reports.web.internal.constants.ProductNavigationControlMenuEntryConstants;
@@ -16,10 +15,10 @@ import com.liferay.analytics.reports.web.internal.events.LogoutPreAction;
 import com.liferay.analytics.reports.web.internal.info.item.provider.util.AnalyticsReportsInfoItemObjectProviderRegistryUtil;
 import com.liferay.analytics.reports.web.internal.template.AnalyticsReportsTemplateContextContributor;
 import com.liferay.analytics.reports.web.internal.util.AnalyticsReportsUtil;
+import com.liferay.analytics.reports.web.internal.util.InfoItemReferenceUtil;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.frontend.taglib.clay.servlet.taglib.ButtonTag;
 import com.liferay.frontend.taglib.clay.servlet.taglib.IconTag;
-import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.reflect.ReflectionUtil;
@@ -286,58 +285,16 @@ public class AnalyticsReportsProductNavigationControlMenuEntry
 	private String _getAnalyticsReportsURL(
 		HttpServletRequest httpServletRequest) {
 
-		InfoItemReference infoItemReference = _getInfoItemReference(
-			httpServletRequest);
-
-		if (infoItemReference.getInfoItemIdentifier() instanceof
-				ClassNameClassPKInfoItemIdentifier) {
-
-			ClassNameClassPKInfoItemIdentifier
-				classNameClassPKInfoItemIdentifier =
-					(ClassNameClassPKInfoItemIdentifier)
-						infoItemReference.getInfoItemIdentifier();
-
-			return PortletURLBuilder.create(
+		return PortletURLBuilder.create(
+			InfoItemReferenceUtil.setParameters(
 				_portletURLFactory.create(
 					httpServletRequest,
 					AnalyticsReportsPortletKeys.ANALYTICS_REPORTS,
-					PortletRequest.RESOURCE_PHASE)
-			).setParameter(
-				"className", infoItemReference.getClassName()
-			).setParameter(
-				"classPK", classNameClassPKInfoItemIdentifier.getClassPK()
-			).setParameter(
-				"classTypeName",
-				classNameClassPKInfoItemIdentifier.getClassName()
-			).setParameter(
-				"p_p_resource_id", "/analytics_reports/get_data"
-			).buildString();
-		}
-		else if (infoItemReference.getInfoItemIdentifier() instanceof
-					ClassPKInfoItemIdentifier) {
-
-			return PortletURLBuilder.create(
-				_portletURLFactory.create(
-					httpServletRequest,
-					AnalyticsReportsPortletKeys.ANALYTICS_REPORTS,
-					PortletRequest.RESOURCE_PHASE)
-			).setParameter(
-				"className", infoItemReference.getClassName()
-			).setParameter(
-				"classPK",
-				() -> {
-					ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-						(ClassPKInfoItemIdentifier)
-							infoItemReference.getInfoItemIdentifier();
-
-					return classPKInfoItemIdentifier.getClassPK();
-				}
-			).setParameter(
-				"p_p_resource_id", "/analytics_reports/get_data"
-			).buildString();
-		}
-
-		return StringPool.BLANK;
+					PortletRequest.RESOURCE_PHASE),
+				_getInfoItemReference(httpServletRequest))
+		).setParameter(
+			"p_p_resource_id", "/analytics_reports/get_data"
+		).buildString();
 	}
 
 	private InfoItemReference _getInfoItemReference(

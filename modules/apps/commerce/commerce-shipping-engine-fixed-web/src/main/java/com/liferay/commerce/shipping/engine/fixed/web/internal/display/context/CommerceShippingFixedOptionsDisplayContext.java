@@ -13,7 +13,6 @@ import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionService;
 import com.liferay.commerce.shipping.engine.fixed.web.internal.FixedCommerceShippingEngine;
-import com.liferay.commerce.shipping.engine.fixed.web.internal.constants.CommerceShippingFixedOptionScreenNavigationConstants;
 import com.liferay.frontend.data.set.model.FDSSortItemBuilder;
 import com.liferay.frontend.data.set.model.FDSSortItemList;
 import com.liferay.frontend.data.set.model.FDSSortItemListBuilder;
@@ -29,7 +28,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import java.util.ResourceBundle;
 
@@ -44,13 +42,12 @@ public class CommerceShippingFixedOptionsDisplayContext
 		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		CommerceShippingFixedOptionService commerceShippingFixedOptionService,
 		CommerceShippingMethodService commerceShippingMethodService,
-		Portal portal, RenderRequest renderRequest,
-		RenderResponse renderResponse) {
+		Portal portal, RenderRequest renderRequest) {
 
 		super(
 			commerceChannelLocalService, commerceCurrencyLocalService,
 			commerceShippingFixedOptionService, commerceShippingMethodService,
-			renderRequest, renderResponse);
+			renderRequest);
 
 		_portal = portal;
 	}
@@ -106,12 +103,6 @@ public class CommerceShippingFixedOptionsDisplayContext
 				"priority"
 			).build()
 		).build();
-	}
-
-	@Override
-	public String getScreenNavigationCategoryKey() {
-		return CommerceShippingFixedOptionScreenNavigationConstants.
-			CATEGORY_KEY_SHIPPING_OPTIONS;
 	}
 
 	public boolean isFixed() throws PortalException {

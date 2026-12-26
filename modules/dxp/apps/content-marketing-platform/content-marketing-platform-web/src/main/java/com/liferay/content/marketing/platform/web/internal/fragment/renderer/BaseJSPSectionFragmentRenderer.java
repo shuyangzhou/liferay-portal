@@ -7,7 +7,6 @@ package com.liferay.content.marketing.platform.web.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -53,7 +52,7 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 
 		try {
 			RequestDispatcher requestDispatcher =
-				servletContext.getRequestDispatcher(getJSPPath());
+				servletContext.getRequestDispatcher(_getJSPPath());
 
 			T displayContext = getDisplayContext(httpServletRequest);
 
@@ -75,11 +74,6 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 			HttpServletRequest httpServletRequest)
 		throws PortalException;
 
-	protected String getJSPPath() {
-		return StringBundler.concat(
-			"/", StringUtil.replace(getLabelKey(), '-', '_'), ".jsp");
-	}
-
 	protected abstract String getLabelKey();
 
 	@Reference
@@ -89,5 +83,9 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 		target = "(osgi.web.symbolicname=com.liferay.content.marketing.platform.web)"
 	)
 	protected ServletContext servletContext;
+
+	private String _getJSPPath() {
+		return "/view_" + StringUtil.replace(getLabelKey(), '-', '_') + ".jsp";
+	}
 
 }

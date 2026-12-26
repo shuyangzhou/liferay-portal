@@ -6,9 +6,8 @@
 package com.liferay.analytics.settings.rest.internal.resource.v1_0;
 
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
-import com.liferay.analytics.settings.rest.constants.FieldAccountConstants;
-import com.liferay.analytics.settings.rest.constants.FieldPeopleConstants;
 import com.liferay.analytics.settings.rest.dto.v1_0.FieldSummary;
+import com.liferay.analytics.settings.rest.internal.util.SyncedFieldNamesUtil;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.FieldSummaryResource;
 
@@ -35,36 +34,25 @@ public class FieldSummaryResourceImpl extends BaseFieldSummaryResourceImpl {
 			{
 				setAccount(
 					() -> {
-						String[] syncedAccountFieldNames = _getOrDefault(
-							FieldAccountConstants.FIELD_ACCOUNT_DEFAULTS,
-							analyticsConfiguration.syncedAccountFieldNames());
+						String[] accountFieldNames =
+							SyncedFieldNamesUtil.getAccountFieldNames(
+								analyticsConfiguration);
 
-						return syncedAccountFieldNames.length;
+						return accountFieldNames.length;
 					});
 				setPeople(
 					() -> {
-						String[] syncedContactFieldNames = _getOrDefault(
-							FieldPeopleConstants.FIELD_CONTACT_DEFAULTS,
-							analyticsConfiguration.syncedContactFieldNames());
-						String[] syncedUserFieldNames = _getOrDefault(
-							FieldPeopleConstants.FIELD_USER_DEFAULTS,
-							analyticsConfiguration.syncedUserFieldNames());
+						String[] contactFieldNames =
+							SyncedFieldNamesUtil.getContactFieldNames(
+								analyticsConfiguration);
+						String[] userFieldNames =
+							SyncedFieldNamesUtil.getUserFieldNames(
+								analyticsConfiguration);
 
-						return syncedContactFieldNames.length +
-							syncedUserFieldNames.length;
+						return contactFieldNames.length + userFieldNames.length;
 					});
 			}
 		};
-	}
-
-	private String[] _getOrDefault(
-		String[] defaultFieldNames, String[] fieldNames) {
-
-		if ((fieldNames != null) && (fieldNames.length > 0)) {
-			return fieldNames;
-		}
-
-		return defaultFieldNames;
 	}
 
 	@Reference

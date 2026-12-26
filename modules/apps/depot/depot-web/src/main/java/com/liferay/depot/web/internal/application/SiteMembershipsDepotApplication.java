@@ -21,9 +21,4 @@ public class SiteMembershipsDepotApplication implements DepotApplication {
 		return SiteMembershipsPortletKeys.SITE_MEMBERSHIPS_ADMIN;
 	}
 
-	@Override
-	public boolean isCustomizable() {
-		return false;
-	}
-
 }

@@ -109,12 +109,47 @@ public class TrashHelperImpl implements TrashHelper {
 
 	@Override
 	public String getOriginalTitle(String title) {
-		return _getOriginalTitle(title, "title", _TRASH_PREFIX);
+		return getOriginalTitle(title, "title");
 	}
 
 	@Override
 	public String getOriginalTitle(String title, String paramName) {
-		return _getOriginalTitle(title, paramName, _TRASH_PREFIX);
+		if (!title.startsWith(_TRASH_PREFIX)) {
+			return title;
+		}
+
+		title = title.substring(_TRASH_PREFIX.length());
+
+		long trashEntryId = GetterUtil.getLong(title);
+
+		if (trashEntryId <= 0) {
+			return title;
+		}
+
+		try {
+			TrashEntry trashEntry = _trashEntryLocalService.fetchEntry(
+				trashEntryId);
+
+			if (trashEntry == null) {
+				TrashVersion trashVersion =
+					_trashVersionLocalService.getTrashVersion(trashEntryId);
+
+				title = trashVersion.getTypeSettingsProperty(paramName);
+			}
+			else {
+				title = trashEntry.getTypeSettingsProperty(paramName);
+			}
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"No trash entry or trash version exists with ID " +
+						trashEntryId,
+					exception);
+			}
+		}
+
+		return title;
 	}
 
 	@Override
@@ -178,7 +213,7 @@ public class TrashHelperImpl implements TrashHelper {
 
 	@Override
 	public String getTrashTitle(long entryId) {
-		return _getTrashTitle(entryId, _TRASH_PREFIX);
+		return _TRASH_PREFIX.concat(String.valueOf(entryId));
 	}
 
 	@Override
@@ -342,55 +377,6 @@ public class TrashHelperImpl implements TrashHelper {
 
 	private String _getNewName(String oldName, String token) {
 		return StringBundler.concat(oldName, StringPool.SPACE, token);
-	}
-
-	private String _getOriginalTitle(
-		String title, String paramName, String prefix) {
-
-		if (!_isValidTrashTitle(title, prefix)) {
-			return title;
-		}
-
-		title = title.substring(prefix.length());
-
-		long trashEntryId = GetterUtil.getLong(title);
-
-		if (trashEntryId <= 0) {
-			return title;
-		}
-
-		try {
-			TrashEntry trashEntry = _trashEntryLocalService.fetchEntry(
-				trashEntryId);
-
-			if (trashEntry == null) {
-				TrashVersion trashVersion =
-					_trashVersionLocalService.getTrashVersion(trashEntryId);
-
-				title = trashVersion.getTypeSettingsProperty(paramName);
-			}
-			else {
-				title = trashEntry.getTypeSettingsProperty(paramName);
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No trash entry or trash version exists with ID " +
-						trashEntryId,
-					exception);
-			}
-		}
-
-		return title;
-	}
-
-	private String _getTrashTitle(long trashEntryId, String prefix) {
-		return prefix.concat(String.valueOf(trashEntryId));
-	}
-
-	private boolean _isValidTrashTitle(String title, String prefix) {
-		return title.startsWith(prefix);
 	}
 
 	private static final String _TRASH_PREFIX = StringPool.SLASH;

@@ -6,31 +6,21 @@
 package com.liferay.asset.categories.navigation.web.internal.exportimport.portlet.preferences.processor;
 
 import com.liferay.asset.categories.navigation.constants.AssetCategoriesNavigationPortletKeys;
-import com.liferay.asset.kernel.model.AssetVocabulary;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.portlet.preferences.processor.Capability;
 import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortletPreferencesProcessor;
 import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortletPreferencesProcessorHelper;
 import com.liferay.exportimport.portlet.preferences.processor.base.BaseExportImportPortletPreferencesProcessor;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.ReadOnlyException;
 
 import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -127,8 +117,7 @@ public class AssetCategoriesNavigationPortletPreferencesProcessor
 						getGroupImportPortletPreferencesExternalReferenceCode(
 							portletDataContext, groupExternalReferenceCode));
 
-			return _updateImportPortletPreferences(
-				portletDataContext, portletPreferences);
+			return portletPreferences;
 		}
 		catch (Exception exception) {
 			throw new PortletDataException(
@@ -144,30 +133,7 @@ public class AssetCategoriesNavigationPortletPreferencesProcessor
 			String className, long primaryKeyLong)
 		throws Exception {
 
-		String uuid = null;
-		long groupId = 0;
-
-		if (className.equals(AssetVocabulary.class.getName())) {
-			AssetVocabulary assetVocabulary =
-				_assetVocabularyLocalService.fetchAssetVocabulary(
-					primaryKeyLong);
-
-			if (assetVocabulary != null) {
-				uuid = assetVocabulary.getUuid();
-				groupId = assetVocabulary.getGroupId();
-
-				portletDataContext.addReferenceElement(
-					portlet, portletDataContext.getExportDataRootElement(),
-					assetVocabulary,
-					PortletDataContext.REFERENCE_TYPE_DEPENDENCY, true);
-			}
-		}
-
-		if (Validator.isNull(uuid)) {
-			return null;
-		}
-
-		return StringUtil.merge(new Object[] {uuid, groupId}, StringPool.POUND);
+		return null;
 	}
 
 	@Override
@@ -176,42 +142,6 @@ public class AssetCategoriesNavigationPortletPreferencesProcessor
 			long companyGroupId, Map<Long, Long> primaryKeys,
 			String portletPreferencesOldValue)
 		throws Exception {
-
-		if (Validator.isNumber(portletPreferencesOldValue)) {
-			long oldPrimaryKey = GetterUtil.getLong(portletPreferencesOldValue);
-
-			return MapUtil.getLong(primaryKeys, oldPrimaryKey, oldPrimaryKey);
-		}
-
-		String className = clazz.getName();
-
-		String[] oldValues = StringUtil.split(
-			portletPreferencesOldValue, StringPool.POUND);
-
-		long groupId = portletDataContext.getScopeGroupId();
-
-		if (oldValues.length > 1) {
-			Map<Long, Long> groupIds =
-				(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-					Group.class);
-
-			groupId = MapUtil.getLong(
-				groupIds, GetterUtil.getLong(oldValues[1]));
-		}
-
-		if (!className.equals(AssetVocabulary.class.getName())) {
-			return null;
-		}
-
-		String uuid = oldValues[0];
-
-		AssetVocabulary assetVocabulary =
-			_assetVocabularyLocalService.fetchAssetVocabularyByUuidAndGroupId(
-				uuid, groupId);
-
-		if (assetVocabulary != null) {
-			return assetVocabulary.getVocabularyId();
-		}
 
 		return null;
 	}
@@ -298,39 +228,6 @@ public class AssetCategoriesNavigationPortletPreferencesProcessor
 			"assetVocabularyGroupExternalReferenceCodes",
 			ArrayUtil.toStringArray(groupExternalReferenceCodes));
 	}
-
-	private PortletPreferences _updateImportPortletPreferences(
-			PortletDataContext portletDataContext,
-			PortletPreferences portletPreferences)
-		throws Exception {
-
-		Company company = _companyLocalService.getCompanyById(
-			portletDataContext.getCompanyId());
-
-		Group companyGroup = company.getGroup();
-
-		Enumeration<String> enumeration = portletPreferences.getNames();
-
-		while (enumeration.hasMoreElements()) {
-			String name = enumeration.nextElement();
-
-			if (!name.equals("assetVocabularyIds")) {
-				continue;
-			}
-
-			updateImportPortletPreferencesClassPKs(
-				portletDataContext, portletPreferences, name,
-				AssetVocabulary.class, companyGroup.getGroupId());
-		}
-
-		return portletPreferences;
-	}
-
-	@Reference
-	private AssetVocabularyLocalService _assetVocabularyLocalService;
-
-	@Reference
-	private CompanyLocalService _companyLocalService;
 
 	@Reference(target = "(name=PortletDisplayTemplateExporter)")
 	private Capability _exportCapability;

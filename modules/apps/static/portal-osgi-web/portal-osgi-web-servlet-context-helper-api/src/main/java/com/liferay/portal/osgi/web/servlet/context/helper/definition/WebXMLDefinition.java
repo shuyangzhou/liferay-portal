@@ -10,6 +10,7 @@ import com.liferay.portal.osgi.web.servlet.context.helper.order.Order;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -164,7 +165,8 @@ public class WebXMLDefinition {
 	private List<String> _absoluteOrderingNames = new ArrayList<>();
 	private Map<String, String> _contextParameters = new HashMap<>();
 	private Exception _exception;
-	private Map<String, FilterDefinition> _filterDefinitions = new HashMap<>();
+	private Map<String, FilterDefinition> _filterDefinitions =
+		new LinkedHashMap<>();
 	private String _fragmentName = StringPool.BLANK;
 	private final Map<String, String> _jspTaglibMappings = new HashMap<>();
 	private List<ListenerDefinition> _listenerDefinitions = new ArrayList<>();

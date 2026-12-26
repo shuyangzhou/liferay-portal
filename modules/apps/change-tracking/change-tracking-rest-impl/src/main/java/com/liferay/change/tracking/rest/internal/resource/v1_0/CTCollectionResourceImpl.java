@@ -6,7 +6,9 @@
 package com.liferay.change.tracking.rest.internal.resource.v1_0;
 
 import com.liferay.change.tracking.constants.CTActionKeys;
+import com.liferay.change.tracking.exception.CTCollectionStatusException;
 import com.liferay.change.tracking.mapping.CTMappingTableInfo;
+import com.liferay.change.tracking.model.CTPreferences;
 import com.liferay.change.tracking.on.demand.user.ticket.generator.CTOnDemandUserTicketGenerator;
 import com.liferay.change.tracking.rest.dto.v1_0.CTCollection;
 import com.liferay.change.tracking.rest.internal.odata.entity.v1_0.CTCollectionEntityModel;
@@ -245,9 +247,17 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 	public void postCTCollectionCheckout(Long ctCollectionId)
 		throws PortalException {
 
-		_ctPreferencesService.checkoutCTCollection(
-			contextCompany.getCompanyId(), contextUser.getUserId(),
-			ctCollectionId);
+		CTPreferences ctPreferences =
+			_ctPreferencesService.checkoutCTCollection(
+				contextCompany.getCompanyId(), contextUser.getUserId(),
+				ctCollectionId);
+
+		if (ctPreferences == null) {
+			_ctCollectionLocalService.getCTCollection(ctCollectionId);
+
+			throw new CTCollectionStatusException(
+				"Publication " + ctCollectionId + " is not in progress");
+		}
 	}
 
 	@Override

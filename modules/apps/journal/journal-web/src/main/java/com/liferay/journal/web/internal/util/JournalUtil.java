@@ -17,7 +17,6 @@ import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalArticleServiceUtil;
 import com.liferay.journal.service.JournalFolderLocalServiceUtil;
 import com.liferay.journal.util.comparator.ArticleVersionComparator;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -122,33 +121,8 @@ public class JournalUtil {
 		PortletRequest portletRequest, String emailFromAddress,
 		String emailFromName) {
 
-		return getEmailDefinitionTerms(
-			portletRequest, emailFromAddress, emailFromName, StringPool.BLANK);
-	}
-
-	public static Map<String, String> getEmailDefinitionTerms(
-		PortletRequest portletRequest, String emailFromAddress,
-		String emailFromName, String emailType) {
-
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-
-		String fromAddress = HtmlUtil.escape(emailFromAddress);
-		String fromName = HtmlUtil.escape(emailFromName);
-		String toAddress = LanguageUtil.get(
-			themeDisplay.getLocale(), "the-address-of-the-email-recipient");
-		String toName = LanguageUtil.get(
-			themeDisplay.getLocale(), "the-name-of-the-email-recipient");
-
-		if (emailType.equals("requested")) {
-			toName = fromName;
-			toAddress = fromAddress;
-
-			fromName = LanguageUtil.get(
-				themeDisplay.getLocale(), "the-name-of-the-email-sender");
-			fromAddress = LanguageUtil.get(
-				themeDisplay.getLocale(), "the-address-of-the-email-sender");
-		}
 
 		return LinkedHashMapBuilder.put(
 			"[$ARTICLE_CONTENT]",
@@ -173,9 +147,9 @@ public class JournalUtil {
 			LanguageUtil.get(
 				themeDisplay.getLocale(), "the-web-content-version")
 		).put(
-			"[$FROM_ADDRESS$]", fromAddress
+			"[$FROM_ADDRESS$]", HtmlUtil.escape(emailFromAddress)
 		).put(
-			"[$FROM_NAME$]", fromName
+			"[$FROM_NAME$]", HtmlUtil.escape(emailFromName)
 		).put(
 			"[$PORTAL_URL$]",
 			() -> {
@@ -192,9 +166,13 @@ public class JournalUtil {
 				return HtmlUtil.escape(portletDisplay.getTitle());
 			}
 		).put(
-			"[$TO_ADDRESS$]", toAddress
+			"[$TO_ADDRESS$]",
+			LanguageUtil.get(
+				themeDisplay.getLocale(), "the-address-of-the-email-recipient")
 		).put(
-			"[$TO_NAME$]", toName
+			"[$TO_NAME$]",
+			LanguageUtil.get(
+				themeDisplay.getLocale(), "the-name-of-the-email-recipient")
 		).build();
 	}
 
@@ -330,7 +308,7 @@ public class JournalUtil {
 	}
 
 	public static boolean isSubscribedToArticle(
-		long companyId, long groupId, long userId, long articleId) {
+		long companyId, long userId, long articleId) {
 
 		return SubscriptionLocalServiceUtil.isSubscribed(
 			companyId, userId, JournalArticle.class.getName(), articleId);

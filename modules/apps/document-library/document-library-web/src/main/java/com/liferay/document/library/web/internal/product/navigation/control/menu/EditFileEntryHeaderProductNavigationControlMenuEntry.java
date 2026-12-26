@@ -69,11 +69,10 @@ public class EditFileEntryHeaderProductNavigationControlMenuEntry
 			httpServletRequest,
 			portletDisplay.getNamespace() + "mvcRenderCommandName");
 
-		if ((portletDisplay == null) ||
-			(!StringUtil.equals(
+		if (!StringUtil.equals(
 				"/document_library/edit_file_entry", mvcRenderCommandName) &&
-			 !StringUtil.equals(
-				 "/document_library/view_file_entry", mvcRenderCommandName))) {
+			!StringUtil.equals(
+				"/document_library/view_file_entry", mvcRenderCommandName)) {
 
 			return false;
 		}

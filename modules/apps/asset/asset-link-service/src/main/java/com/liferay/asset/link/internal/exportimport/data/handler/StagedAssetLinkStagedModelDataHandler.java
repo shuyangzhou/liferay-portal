@@ -7,7 +7,6 @@ package com.liferay.asset.link.internal.exportimport.data.handler;
 
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
-import com.liferay.asset.link.internal.exportimport.staged.model.repository.StagedAssetLinkStagedModelRepositoryUtil;
 import com.liferay.asset.link.model.adapter.StagedAssetLink;
 import com.liferay.asset.util.StagingAssetEntryHelper;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
@@ -72,10 +71,10 @@ public class StagedAssetLinkStagedModelDataHandler
 		throws Exception {
 
 		StagedAssetLink existingStagedAssetLink =
-			StagedAssetLinkStagedModelRepositoryUtil.fetchExistingAssetLink(
-				portletDataContext.getScopeGroupId(),
-				stagedAssetLink.getEntry1Uuid(),
-				stagedAssetLink.getEntry2Uuid());
+			_stagedAssetLinkStagedModelRepository.
+				fetchStagedModelByUuidAndGroupId(
+					stagedAssetLink.getUuid(),
+					portletDataContext.getScopeGroupId());
 
 		if ((existingStagedAssetLink == null) ||
 			!portletDataContext.isDataStrategyMirror()) {

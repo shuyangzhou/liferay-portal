@@ -23,11 +23,6 @@ public class AssetTagsAdminDepotApplication implements DepotApplication {
 	}
 
 	@Override
-	public boolean isCustomizable() {
-		return false;
-	}
-
-	@Override
 	public boolean isDepotTypeSupported(int depotType) {
 		if (depotType != DepotConstants.TYPE_DESIGN_LIBRARY) {
 			return true;

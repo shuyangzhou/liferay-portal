@@ -8,10 +8,8 @@ package com.liferay.commerce.term.internal.entry.type;
 import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.entry.type.CommerceTermEntryType;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 /**
  * @author Alessio Antonio Rendina
@@ -30,11 +28,8 @@ public class PaymentTermsCommerceTermEntryType
 
 	@Override
 	public String getLabel(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
 		return _language.get(
-			resourceBundle, CommerceTermEntryConstants.TYPE_PAYMENT_TERMS);
+			locale, CommerceTermEntryConstants.TYPE_PAYMENT_TERMS);
 	}
 
 	private final Language _language;

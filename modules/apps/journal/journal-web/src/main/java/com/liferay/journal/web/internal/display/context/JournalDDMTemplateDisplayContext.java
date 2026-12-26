@@ -257,10 +257,6 @@ public class JournalDDMTemplateDisplayContext {
 		return _orderByType;
 	}
 
-	public boolean isSearch() {
-		return Validator.isNotNull(_getKeywords());
-	}
-
 	private long[] _getDDMTemplateClassPKs() {
 		if (getClassPK() > 0) {
 			return new long[] {getClassPK()};

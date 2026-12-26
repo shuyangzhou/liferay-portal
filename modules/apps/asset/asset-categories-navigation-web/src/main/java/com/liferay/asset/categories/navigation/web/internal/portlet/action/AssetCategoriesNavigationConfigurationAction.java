@@ -59,13 +59,6 @@ public class AssetCategoriesNavigationConfigurationAction
 
 		super.postProcess(companyId, portletRequest, portletPreferences);
 
-		boolean allAssetVocabularies = GetterUtil.getBoolean(
-			portletPreferences.getValue("allAssetVocabularies", null));
-
-		if (allAssetVocabularies) {
-			return;
-		}
-
 		String assetVocabularyIdsString = portletPreferences.getValue(
 			"assetVocabularyIds", null);
 
@@ -73,16 +66,23 @@ public class AssetCategoriesNavigationConfigurationAction
 			return;
 		}
 
-		long[] assetVocabularyIds = GetterUtil.getLongValues(
-			StringUtil.split(assetVocabularyIdsString, ','));
-
 		try {
+			portletPreferences.reset("assetVocabularyIds");
+
+			boolean allAssetVocabularies = GetterUtil.getBoolean(
+				portletPreferences.getValue("allAssetVocabularies", null));
+
+			if (allAssetVocabularies) {
+				return;
+			}
+
 			_resetPortletPreferences(portletPreferences);
 
 			_setPortletPreferences(
-				assetVocabularyIds, portletPreferences, portletRequest);
+				GetterUtil.getLongValues(
+					StringUtil.split(assetVocabularyIdsString, ',')),
+				portletPreferences, portletRequest);
 
-			portletPreferences.reset("assetVocabularyIds");
 			portletPreferences.reset("displayStyleGroupId");
 		}
 		catch (ReadOnlyException readOnlyException) {

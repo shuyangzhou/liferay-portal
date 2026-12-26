@@ -16,7 +16,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Riccardo Ferrari
  */
 @Component(
-	property = "dto.class.name=com.liferay.account.model.AccountGroup",
+	property = "dto.class.name=AnalyticsContactAccountGroup",
 	service = DTOConverter.class
 )
 public class ContactAccountGroupDTOConverter

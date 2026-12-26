@@ -11,6 +11,7 @@ import com.liferay.change.tracking.internal.reference.builder.ParentTableReferen
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
+import com.liferay.expando.kernel.model.ExpandoRowTable;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -24,10 +25,10 @@ import com.liferay.petra.sql.dsl.query.WhereStep;
 import com.liferay.petra.sql.dsl.spi.ast.DefaultASTNodeListener;
 import com.liferay.petra.sql.dsl.spi.expression.Scalar;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.ClassNameTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.portal.kernel.service.persistence.impl.BasePersistenceImpl;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -40,9 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-import org.junit.AfterClass;
 import org.junit.Assert;
-import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -75,20 +74,6 @@ public class TableReferenceInfoFactoryTest {
 
 			},
 			LiferayUnitTestRule.INSTANCE);
-
-	@BeforeClass
-	public static void setUpClass() {
-		_tableReferenceAppenders = ReflectionTestUtil.getAndSetFieldValue(
-			TableReferenceAppenderRegistry.class, "_tableReferenceAppenders",
-			Collections.emptyList());
-	}
-
-	@AfterClass
-	public static void tearDownClass() {
-		ReflectionTestUtil.getAndSetFieldValue(
-			TableReferenceAppenderRegistry.class, "_tableReferenceAppenders",
-			_tableReferenceAppenders);
-	}
 
 	@Test
 	public void testChildInnerJoin() {
@@ -148,7 +133,7 @@ public class TableReferenceInfoFactoryTest {
 			childJoinHolders.toString(), 1, childJoinHolders.size());
 
 		Assert.assertEquals(
-			childTableJoinHoldersMap.toString(), 1,
+			childTableJoinHoldersMap.toString(), 2,
 			childTableJoinHoldersMap.size());
 
 		Map<Table<?>, List<TableJoinHolder>> parentTableJoinHoldersMap =
@@ -414,7 +399,7 @@ public class TableReferenceInfoFactoryTest {
 			childTableJoinHolders.toString(), 1, childTableJoinHolders.size());
 
 		Assert.assertEquals(
-			childTableJoinHoldersMap.toString(), 1,
+			childTableJoinHoldersMap.toString(), 2,
 			childTableJoinHoldersMap.size());
 
 		Map<Table<?>, List<TableJoinHolder>> parentTableJoinHoldersMap =
@@ -849,9 +834,9 @@ public class TableReferenceInfoFactoryTest {
 		Map<Table<?>, List<TableJoinHolder>> childTableJoinHoldersMap =
 			tableReferenceInfo.getChildTableJoinHoldersMap();
 
-		Assert.assertTrue(
-			childTableJoinHoldersMap.toString(),
-			childTableJoinHoldersMap.isEmpty());
+		Assert.assertEquals(
+			Collections.singleton(ExpandoRowTable.INSTANCE),
+			childTableJoinHoldersMap.keySet());
 
 		Map<Table<?>, List<TableJoinHolder>> parentTableJoinHoldersMap =
 			tableReferenceInfo.getParentTableJoinHoldersMap();
@@ -893,8 +878,6 @@ public class TableReferenceInfoFactoryTest {
 			expectedDefaultASTNodeListener.getScalarValues(),
 			actualDefaultASTNodeListener.getScalarValues());
 	}
-
-	private static List<TableReferenceAppender> _tableReferenceAppenders;
 
 	private static class BridgeJoinExampleTable
 		extends BaseTable<BridgeJoinExampleTable> {
@@ -1111,6 +1094,12 @@ public class TableReferenceInfoFactoryTest {
 		@SuppressWarnings({"rawtypes", "unchecked"})
 		public BasePersistence<?> getBasePersistence() {
 			return new BasePersistenceImpl() {
+
+				@Override
+				public Class<?> getModelClass() {
+					return ClassName.class;
+				}
+
 			};
 		}
 

@@ -9,6 +9,8 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalServiceUtil;
 import com.liferay.info.constants.InfoDisplayWebKeys;
+import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
+import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.portal.kernel.model.GroupConstants;
 
@@ -18,6 +20,27 @@ import jakarta.servlet.http.HttpServletRequest;
  * @author Carolina Barbosa
  */
 public class ObjectEntryUtil {
+
+	public static ObjectEntry getLayoutDisplayPageObjectEntry(
+		HttpServletRequest httpServletRequest) {
+
+		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
+			(LayoutDisplayPageObjectProvider<?>)httpServletRequest.getAttribute(
+				LayoutDisplayPageWebKeys.LAYOUT_DISPLAY_PAGE_OBJECT_PROVIDER);
+
+		if (layoutDisplayPageObjectProvider == null) {
+			return null;
+		}
+
+		Object displayObject =
+			layoutDisplayPageObjectProvider.getDisplayObject();
+
+		if (!(displayObject instanceof ObjectEntry)) {
+			return null;
+		}
+
+		return (ObjectEntry)displayObject;
+	}
 
 	public static ObjectEntry getObjectEntry(
 		HttpServletRequest httpServletRequest) {

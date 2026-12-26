@@ -87,17 +87,6 @@ public class LocalizedMapUtil {
 		return Collections.unmodifiableMap(languageIdMap);
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
-	 *             #getI18nMap(boolean, Map)}
-	 */
-	@Deprecated
-	public static Map<String, String> getLocalizedMap(
-		boolean acceptAllLanguages, Map<Locale, String> localizedMap) {
-
-		return getI18nMap(acceptAllLanguages, localizedMap);
-	}
-
 	public static Map<Locale, String> getLocalizedMap(
 		Locale defaultLocale, String defaultValue,
 		Map<String, String> i18nMap) {

@@ -203,7 +203,7 @@ public class NotificationQueueEntryLocalServiceImpl
 			}
 		}
 
-		Repository repository = _getRepository(notificationQueueEntry);
+		Repository repository = _fetchRepository(notificationQueueEntry);
 
 		if (repository != null) {
 			try {
@@ -347,6 +347,10 @@ public class NotificationQueueEntryLocalServiceImpl
 			ObjectField objectField = _objectFieldLocalService.fetchObjectField(
 				notificationTemplateAttachment.getObjectFieldId());
 
+			if (objectField == null) {
+				continue;
+			}
+
 			DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
 				MapUtil.getLong(
 					notificationContext.getTermValues(),
@@ -374,6 +378,20 @@ public class NotificationQueueEntryLocalServiceImpl
 					fileEntry.getFileEntryId(),
 					notificationQueueEntry.getNotificationQueueEntryId());
 		}
+	}
+
+	private Repository _fetchRepository(
+		NotificationQueueEntry notificationQueueEntry) {
+
+		Group group = _groupLocalService.fetchCompanyGroup(
+			notificationQueueEntry.getCompanyId());
+
+		if (group == null) {
+			return null;
+		}
+
+		return _portletFileRepository.fetchPortletRepository(
+			group.getGroupId(), NotificationPortletKeys.NOTIFICATION_TEMPLATES);
 	}
 
 	private Repository _getRepository(

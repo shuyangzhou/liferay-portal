@@ -78,24 +78,7 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 
 	@Override
 	public Object getProperty(String key) {
-		Object value = null;
-
-		if (value == null) {
-			value = System.getProperty(_prefix.concat(key));
-		}
-
-		if (value == null) {
-			value = _globalCompositeConfiguration.getProperty(
-				_prefix.concat(key));
-		}
-
-		if (value == null) {
-			value = _globalCompositeConfiguration.getProperty(key);
-		}
-
-		if (value == null) {
-			value = _baseCompositeConfiguration.getProperty(key);
-		}
+		Object value = System.getProperty(_prefix.concat(key));
 
 		if (value == null) {
 			value = super.getProperty(key);
@@ -157,7 +140,7 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 		List<String> includeAndOverrides = new ArrayList<>();
 
 		Configuration configuration = _addPropertiesSource(
-			fileName, url, _baseCompositeConfiguration, includeAndOverrides);
+			fileName, url, includeAndOverrides);
 
 		if (configuration == null) {
 			throw new SystemException(
@@ -171,8 +154,7 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 	}
 
 	private Configuration _addFileProperties(
-		String fileName, CompositeConfiguration loadedCompositeConfiguration,
-		List<String> includeAndOverrides) {
+		String fileName, List<String> includeAndOverrides) {
 
 		URL url = ConfigurationUtils.locate(_fileSystem, null, fileName);
 
@@ -192,8 +174,7 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 				};
 
 			_addIncludedPropertiesSources(
-				newFileConfiguration, loadedCompositeConfiguration,
-				includeAndOverrides);
+				newFileConfiguration, includeAndOverrides);
 
 			return newFileConfiguration;
 		}
@@ -209,9 +190,7 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 	}
 
 	private void _addIncludedPropertiesSources(
-		Configuration newConfiguration,
-		CompositeConfiguration loadedCompositeConfiguration,
-		List<String> includeAndOverrides) {
+		Configuration newConfiguration, List<String> includeAndOverrides) {
 
 		CompositeConfiguration tempCompositeConfiguration =
 			new CompositeConfiguration();
@@ -244,36 +223,28 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 				url = _classLoader.getResource(fileName);
 			}
 
-			_addPropertiesSource(
-				fileName, url, loadedCompositeConfiguration,
-				includeAndOverrides);
+			_addPropertiesSource(fileName, url, includeAndOverrides);
 		}
 	}
 
 	private Configuration _addPropertiesSource(
-		String sourceName, URL url,
-		CompositeConfiguration loadedCompositeConfiguration,
-		List<String> includeAndOverrides) {
+		String sourceName, URL url, List<String> includeAndOverrides) {
 
 		try {
 			Configuration newConfiguration = null;
 
 			if (url != null) {
 				newConfiguration = _addURLProperties(
-					sourceName, url, loadedCompositeConfiguration,
-					includeAndOverrides);
+					sourceName, url, includeAndOverrides);
 			}
 			else {
 				newConfiguration = _addFileProperties(
-					sourceName, loadedCompositeConfiguration,
-					includeAndOverrides);
+					sourceName, includeAndOverrides);
 			}
 
 			if (newConfiguration == null) {
 				return newConfiguration;
 			}
-
-			loadedCompositeConfiguration.addConfiguration(newConfiguration);
 
 			super.addConfiguration(newConfiguration);
 
@@ -305,9 +276,7 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 	}
 
 	private Configuration _addURLProperties(
-		String sourceFileName, URL url,
-		CompositeConfiguration loadedCompositeConfiguration,
-		List<String> includeAndOverrides) {
+		String sourceFileName, URL url, List<String> includeAndOverrides) {
 
 		try {
 			PropertiesConfiguration propertiesConfiguration =
@@ -358,8 +327,7 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 			}
 
 			_addIncludedPropertiesSources(
-				propertiesConfiguration, loadedCompositeConfiguration,
-				includeAndOverrides);
+				propertiesConfiguration, includeAndOverrides);
 
 			return propertiesConfiguration;
 		}
@@ -423,12 +391,8 @@ public class ClassLoaderAggregateProperties extends CompositeConfiguration {
 		}
 	}
 
-	private final CompositeConfiguration _baseCompositeConfiguration =
-		new CompositeConfiguration();
 	private final ClassLoader _classLoader;
 	private final String _componentName;
-	private final CompositeConfiguration _globalCompositeConfiguration =
-		new CompositeConfiguration();
 	private final List<String> _loadedSources = new ArrayList<>();
 	private final String _prefix;
 	private final Configuration _prefixedSystemConfiguration;

@@ -176,8 +176,6 @@ public class UserContentRecommendationManagerImpl
 
 		searchSearchRequest.setQuery(booleanQuery);
 
-		searchSearchRequest.setSize(_SEARCH_SEARCH_REQUEST_SIZE);
-
 		Sort sort = SortFactoryUtil.create(
 			RecommendationField.SCORE, Sort.FLOAT_TYPE, true);
 
@@ -187,8 +185,6 @@ public class UserContentRecommendationManagerImpl
 
 		return searchSearchRequest;
 	}
-
-	private static final int _SEARCH_SEARCH_REQUEST_SIZE = 10;
 
 	@Reference
 	private IndexNameBuilder _indexNameBuilder;

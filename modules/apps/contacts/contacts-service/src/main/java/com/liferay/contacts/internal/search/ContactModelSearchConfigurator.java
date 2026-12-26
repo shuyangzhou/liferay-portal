@@ -5,12 +5,10 @@
 
 package com.liferay.contacts.internal.search;
 
-import com.liferay.contacts.internal.search.spi.model.result.contributor.ContactModelSummaryContributor;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.service.ContactLocalService;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchConfigurator;
-import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -35,11 +33,6 @@ public class ContactModelSearchConfigurator
 		return _modelIndexWriterContributor;
 	}
 
-	@Override
-	public ModelSummaryContributor getModelSummaryContributor() {
-		return _modelSummaryContributor;
-	}
-
 	@Activate
 	protected void activate() {
 		_modelIndexWriterContributor = new ModelIndexerWriterContributor<>(
@@ -50,7 +43,5 @@ public class ContactModelSearchConfigurator
 	private ContactLocalService _contactLocalService;
 
 	private ModelIndexerWriterContributor<Contact> _modelIndexWriterContributor;
-	private final ModelSummaryContributor _modelSummaryContributor =
-		new ContactModelSummaryContributor();
 
 }

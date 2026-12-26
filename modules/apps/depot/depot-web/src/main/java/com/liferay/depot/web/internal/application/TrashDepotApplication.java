@@ -21,9 +21,4 @@ public class TrashDepotApplication implements DepotApplication {
 		return TrashPortletKeys.TRASH;
 	}
 
-	@Override
-	public boolean isCustomizable() {
-		return false;
-	}
-
 }

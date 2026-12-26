@@ -17,41 +17,31 @@ import java.util.Map;
 public class BrowserModuleNameMapper {
 
 	public static String mapModuleName(
-		NPMRegistry npmRegistry, String moduleName) {
-
-		return mapModuleName(npmRegistry, moduleName, null);
-	}
-
-	public static String mapModuleName(
 		NPMRegistry npmRegistry, String moduleName,
 		Map<String, String> dependenciesMap) {
 
 		String mappedModuleName = moduleName;
 
 		if (dependenciesMap != null) {
-			mappedModuleName = _map(
-				moduleName, dependenciesMap, dependenciesMap);
+			mappedModuleName = _map(dependenciesMap, moduleName);
 		}
 
 		return npmRegistry.mapModuleName(mappedModuleName);
 	}
 
 	private static String _map(
-		String moduleName, Map<String, String> exactMatchMap,
-		Map<String, String> partialMatchMap) {
+		Map<String, String> dependenciesMap, String moduleName) {
 
-		String mappedModuleName = exactMatchMap.get(moduleName);
+		String mappedModuleName = dependenciesMap.get(moduleName);
 
 		if (Validator.isNotNull(mappedModuleName)) {
 			return mappedModuleName;
 		}
 
-		for (Map.Entry<String, String> entry : partialMatchMap.entrySet()) {
+		for (Map.Entry<String, String> entry : dependenciesMap.entrySet()) {
 			String resolvedId = entry.getKey();
 
-			if (resolvedId.equals(moduleName) ||
-				moduleName.startsWith(resolvedId + StringPool.SLASH)) {
-
+			if (moduleName.startsWith(resolvedId + StringPool.SLASH)) {
 				return entry.getValue() +
 					moduleName.substring(resolvedId.length());
 			}

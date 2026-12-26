@@ -5,7 +5,6 @@
 
 package com.liferay.depot.web.internal.frontend.taglib.clay.servlet.taglib;
 
-import com.liferay.depot.constants.DepotPortletKeys;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryGroupRelServiceUtil;
 import com.liferay.depot.web.internal.constants.DepotAdminWebKeys;
@@ -22,13 +21,9 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.PortletRequest;
 
 import java.util.List;
 
@@ -39,7 +34,8 @@ public class DepotEntryVerticalCard
 	extends BaseBaseClayCard implements VerticalCard {
 
 	public DepotEntryVerticalCard(
-			DepotEntry depotEntry, LiferayPortletRequest liferayPortletRequest,
+			DepotEntry depotEntry, String href,
+			LiferayPortletRequest liferayPortletRequest,
 			LiferayPortletResponse liferayPortletResponse,
 			RowChecker rowChecker)
 		throws PortalException {
@@ -47,6 +43,7 @@ public class DepotEntryVerticalCard
 		super(depotEntry, rowChecker);
 
 		_depotEntry = depotEntry;
+		_href = href;
 		_liferayPortletRequest = liferayPortletRequest;
 		_liferayPortletResponse = liferayPortletResponse;
 
@@ -72,21 +69,7 @@ public class DepotEntryVerticalCard
 
 	@Override
 	public String getHref() {
-		try {
-			return PortletURLBuilder.create(
-				PortalUtil.getControlPanelPortletURL(
-					_liferayPortletRequest, _depotEntry.getGroup(),
-					DepotPortletKeys.DEPOT_ADMIN, 0, 0,
-					PortletRequest.RENDER_PHASE)
-			).setMVCRenderCommandName(
-				"/depot/view_depot_dashboard"
-			).setParameter(
-				"depotEntryId", _depotEntry.getDepotEntryId()
-			).buildString();
-		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
-		}
+		return _href;
 	}
 
 	@Override
@@ -147,6 +130,7 @@ public class DepotEntryVerticalCard
 
 	private final DepotEntry _depotEntry;
 	private final Group _group;
+	private final String _href;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private final ThemeDisplay _themeDisplay;

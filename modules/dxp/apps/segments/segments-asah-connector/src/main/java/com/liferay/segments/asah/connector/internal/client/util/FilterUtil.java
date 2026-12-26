@@ -43,10 +43,6 @@ public class FilterUtil {
 		return StringBundler.concat(fieldName, operator, value);
 	}
 
-	public static String getNullFilter(String fieldName, String operator) {
-		return StringBundler.concat(fieldName, operator, StringPool.NULL);
-	}
-
 	private FilterUtil() {
 	}
 

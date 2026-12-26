@@ -73,17 +73,7 @@ public class FileEntryInfoItemFormVariationsProvider
 			return null;
 		}
 
-		return new InfoItemFormVariation(
-			dlFileEntryType.getFileEntryTypeKey(), groupId,
-			String.valueOf(dlFileEntryType.getFileEntryTypeId()),
-			InfoLocalizedValue.<String>builder(
-			).defaultLocale(
-				LocaleUtil.fromLanguageId(
-					dlFileEntryType.getDefaultLanguageId())
-			).values(
-				_localization.getLocalizationMap(
-					dlFileEntryType.getName(), true)
-			).build());
+		return _toInfoItemFormVariation(dlFileEntryType, groupId);
 	}
 
 	@Override
@@ -105,18 +95,8 @@ public class FileEntryInfoItemFormVariationsProvider
 					externalReferenceCode, groupId);
 
 			if (dlFileEntryType != null) {
-				return new InfoItemFormVariation(
-					dlFileEntryType.getFileEntryTypeKey(),
-					dlFileEntryType.getGroupId(),
-					String.valueOf(dlFileEntryType.getFileEntryTypeId()),
-					InfoLocalizedValue.<String>builder(
-					).defaultLocale(
-						LocaleUtil.fromLanguageId(
-							dlFileEntryType.getDefaultLanguageId())
-					).values(
-						_localization.getLocalizationMap(
-							dlFileEntryType.getName(), true)
-					).build());
+				return _toInfoItemFormVariation(
+					dlFileEntryType, dlFileEntryType.getGroupId());
 			}
 		}
 		catch (PortalException portalException) {
@@ -158,18 +138,8 @@ public class FileEntryInfoItemFormVariationsProvider
 				_dlFileEntryTypeLocalService.getFileEntryTypes(groupIds)) {
 
 			infoItemFormVariations.add(
-				new InfoItemFormVariation(
-					dlFileEntryType.getFileEntryTypeKey(),
-					dlFileEntryType.getGroupId(),
-					String.valueOf(dlFileEntryType.getFileEntryTypeId()),
-					InfoLocalizedValue.<String>builder(
-					).defaultLocale(
-						LocaleUtil.fromLanguageId(
-							dlFileEntryType.getDefaultLanguageId())
-					).values(
-						_localization.getLocalizationMap(
-							dlFileEntryType.getName(), true)
-					).build()));
+				_toInfoItemFormVariation(
+					dlFileEntryType, dlFileEntryType.getGroupId()));
 		}
 
 		return infoItemFormVariations;
@@ -188,18 +158,8 @@ public class FileEntryInfoItemFormVariationsProvider
 					companyId)) {
 
 			infoItemFormVariations.add(
-				new InfoItemFormVariation(
-					dlFileEntryType.getFileEntryTypeKey(),
-					dlFileEntryType.getGroupId(),
-					String.valueOf(dlFileEntryType.getFileEntryTypeId()),
-					InfoLocalizedValue.<String>builder(
-					).defaultLocale(
-						LocaleUtil.fromLanguageId(
-							dlFileEntryType.getDefaultLanguageId())
-					).values(
-						_localization.getLocalizationMap(
-							dlFileEntryType.getName(), true)
-					).build()));
+				_toInfoItemFormVariation(
+					dlFileEntryType, dlFileEntryType.getGroupId()));
 		}
 
 		return infoItemFormVariations;
@@ -242,6 +202,22 @@ public class FileEntryInfoItemFormVariationsProvider
 		}
 
 		return null;
+	}
+
+	private InfoItemFormVariation _toInfoItemFormVariation(
+		DLFileEntryType dlFileEntryType, long groupId) {
+
+		return new InfoItemFormVariation(
+			dlFileEntryType.getFileEntryTypeKey(), groupId,
+			String.valueOf(dlFileEntryType.getFileEntryTypeId()),
+			InfoLocalizedValue.<String>builder(
+			).defaultLocale(
+				LocaleUtil.fromLanguageId(
+					dlFileEntryType.getDefaultLanguageId())
+			).values(
+				_localization.getLocalizationMap(
+					dlFileEntryType.getName(), true)
+			).build());
 	}
 
 	@Reference

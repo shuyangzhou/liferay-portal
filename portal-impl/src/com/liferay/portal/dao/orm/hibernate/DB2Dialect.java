@@ -6,8 +6,6 @@
 package com.liferay.portal.dao.orm.hibernate;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import org.hibernate.dialect.pagination.AbstractLimitHandler;
 import org.hibernate.dialect.pagination.LimitHandler;
@@ -37,26 +35,15 @@ public class DB2Dialect extends org.hibernate.dialect.DB2Dialect {
 
 	@Override
 	public String getLimitString(String sql, int offset, int limit) {
-		boolean hasOffset = false;
+		if (offset <= 0) {
+			StringBundler sb = new StringBundler(4);
 
-		if ((offset > 0) || forceLimitUsage()) {
-			hasOffset = true;
-		}
-
-		StringBundler sb = null;
-
-		if (hasOffset) {
-			sb = new StringBundler(11);
-		}
-		else {
-			sb = new StringBundler(5);
-		}
-
-		if (!hasOffset) {
 			addQueryForLimitedRows(sb, sql, limit);
 
 			return sb.toString();
 		}
+
+		StringBundler sb = new StringBundler(10);
 
 		// Outer query
 
@@ -88,15 +75,10 @@ public class DB2Dialect extends org.hibernate.dialect.DB2Dialect {
 		StringBundler sb, String sql, int limit) {
 
 		sb.append(sql);
-		sb.append(StringPool.SPACE);
-		sb.append(
-			StringUtil.replace(
-				_SQL_FETCH_FIRST_LIMITED_ROWS_ONLY, "[$LIMIT$]",
-				String.valueOf(limit)));
+		sb.append(" FETCH FIRST ");
+		sb.append(limit);
+		sb.append(" ROWS ONLY");
 	}
-
-	private static final String _SQL_FETCH_FIRST_LIMITED_ROWS_ONLY =
-		"FETCH FIRST [$LIMIT$] ROWS ONLY";
 
 	private final DB2LimitHandler _db2LimitHandler = new DB2LimitHandler();
 

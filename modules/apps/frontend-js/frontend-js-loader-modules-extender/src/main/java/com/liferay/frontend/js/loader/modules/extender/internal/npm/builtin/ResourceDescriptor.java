@@ -25,11 +25,6 @@ public class ResourceDescriptor {
 		return _packagePath;
 	}
 
-	@Override
-	public String toString() {
-		return _jsPackage.getResolvedId() + _jsPackage;
-	}
-
 	private final JSPackage _jsPackage;
 	private final String _packagePath;
 

@@ -112,8 +112,9 @@ public abstract class BaseDepotItemSelectorView
 			depotSitesItemSelectorViewDisplayContext);
 	}
 
-	protected abstract void customizeGroupItemSelectorCriterion(
-		GroupItemSelectorCriterion groupItemSelectorCriterion);
+	protected void customizeGroupItemSelectorCriterion(
+		GroupItemSelectorCriterion groupItemSelectorCriterion) {
+	}
 
 	protected abstract String getTitleLanguageKey();
 

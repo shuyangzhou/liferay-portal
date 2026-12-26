@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -115,8 +114,7 @@ public class GetContentDashboardItemVersionsMVCResourceCommand
 			return _jsonFactory.createJSONObject();
 		}
 
-		long classPK = GetterUtil.getLong(
-			ParamUtil.getLong(resourceRequest, "classPK"));
+		long classPK = ParamUtil.getLong(resourceRequest, "classPK");
 
 		ContentDashboardItem<?> contentDashboardItem =
 			contentDashboardItemFactory.create(classPK);

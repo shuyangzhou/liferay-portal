@@ -5,7 +5,6 @@
 
 package com.liferay.change.tracking.spi.history.util;
 
-import com.liferay.change.tracking.spi.constants.CTTimelineKeys;
 import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.portlet.RenderRequest;

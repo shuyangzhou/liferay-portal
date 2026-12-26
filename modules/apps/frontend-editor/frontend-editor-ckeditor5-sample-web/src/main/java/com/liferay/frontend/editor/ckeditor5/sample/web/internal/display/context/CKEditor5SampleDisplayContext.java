@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.RenderRequest;
 
 import java.util.HashMap;
-import java.util.Map;
 
 /**
  * @author Miguel Arroyo
@@ -38,9 +37,7 @@ public class CKEditor5SampleDisplayContext {
 				RequestBackedPortletURLFactoryUtil.create(
 					_themeDisplay.getRequest()));
 
-		Map<String, Object> data = editorConfiguration.getData();
-
-		return data.get("editorConfig");
+		return editorConfiguration.getConfigJSONObject();
 	}
 
 	private final ThemeDisplay _themeDisplay;

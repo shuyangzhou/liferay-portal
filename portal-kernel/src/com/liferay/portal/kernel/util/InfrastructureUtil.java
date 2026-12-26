@@ -7,7 +7,6 @@ package com.liferay.portal.kernel.util;
 
 import com.liferay.petra.concurrent.DefaultNoticeableFuture;
 import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 
 import javax.sql.DataSource;
 
@@ -15,7 +14,6 @@ import javax.sql.DataSource;
  * @author Brian Wing Shun Chan
  * @author Michael Young
  */
-@OSGiBeanProperties(service = InfrastructureUtil.class)
 public class InfrastructureUtil {
 
 	public static DataSource getDataSource() {

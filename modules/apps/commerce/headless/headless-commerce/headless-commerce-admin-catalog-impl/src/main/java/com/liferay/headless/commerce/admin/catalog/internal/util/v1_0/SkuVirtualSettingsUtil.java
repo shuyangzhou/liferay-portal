@@ -19,6 +19,7 @@ import com.liferay.headless.commerce.admin.catalog.internal.util.FileEntryUtil;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleService;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupService;
@@ -251,33 +252,6 @@ public class SkuVirtualSettingsUtil {
 					CPInstance.class.getName(), cpInstance.getCPInstanceId());
 		}
 
-		long attachmentFileEntryId = 0;
-		String attachmentURL = _validateURL(skuVirtualSettings.getUrl());
-
-		if (Validator.isNull(attachmentURL)) {
-			List<CPDVirtualSettingFileEntry> cpdVirtualSettingFileEntries =
-				cpDefinitionVirtualSetting.getCPDVirtualSettingFileEntries();
-
-			CPDVirtualSettingFileEntry cpdVirtualSettingFileEntry =
-				cpdVirtualSettingFileEntries.get(0);
-
-			if (Validator.isNull(skuVirtualSettings.getAttachment())) {
-				attachmentURL = cpdVirtualSettingFileEntry.getUrl();
-			}
-			else {
-				attachmentFileEntryId = FileEntryUtil.getFileEntryId(
-					skuVirtualSettings.getAttachment(), attachmentURL,
-					cpInstance.getGroupId(), cpdVirtualSettingFileEntryService,
-					dlAppService, repositoryLocalService,
-					uniqueFileNameProvider, serviceContext);
-			}
-
-			if (attachmentFileEntryId == 0) {
-				attachmentFileEntryId =
-					cpdVirtualSettingFileEntry.getFileEntryId();
-			}
-		}
-
 		Long duration = skuVirtualSettings.getDuration();
 
 		if (duration != null) {
@@ -352,8 +326,8 @@ public class SkuVirtualSettingsUtil {
 
 		cpDefinitionVirtualSetting =
 			cpDefinitionVirtualSettingService.updateCPDefinitionVirtualSetting(
-				cpDefinitionVirtualSetting.getCPDefinitionVirtualSettingId(),
-				attachmentFileEntryId, attachmentURL,
+				cpDefinitionVirtualSetting.getCPDefinitionVirtualSettingId(), 0,
+				null,
 				_getActivationStatus(
 					GetterUtil.getInteger(
 						skuVirtualSettings.getActivationStatus(),
@@ -368,6 +342,44 @@ public class SkuVirtualSettingsUtil {
 				termsOfUseJournalArticleId, true, serviceContext);
 
 		if (skuVirtualSettings.getSkuVirtualSettingsFileEntries() == null) {
+			String attachmentURL = _validateURL(skuVirtualSettings.getUrl());
+
+			long attachmentFileEntryId = FileEntryUtil.getFileEntryId(
+				skuVirtualSettings.getAttachment(), attachmentURL,
+				cpInstance.getGroupId(), cpdVirtualSettingFileEntryService,
+				dlAppService, repositoryLocalService, uniqueFileNameProvider,
+				serviceContext);
+
+			if ((attachmentFileEntryId == 0) &&
+				Validator.isNull(attachmentURL)) {
+
+				return cpDefinitionVirtualSetting;
+			}
+
+			List<CPDVirtualSettingFileEntry> cpdVirtualSettingFileEntries =
+				cpDefinitionVirtualSetting.getCPDVirtualSettingFileEntries();
+
+			if (cpdVirtualSettingFileEntries.isEmpty()) {
+				cpdVirtualSettingFileEntryService.addCPDefinitionVirtualSetting(
+					cpDefinitionVirtualSetting.getGroupId(),
+					CPInstance.class.getName(),
+					cpDefinitionVirtualSetting.getClassPK(),
+					cpDefinitionVirtualSetting.
+						getCPDefinitionVirtualSettingId(),
+					attachmentFileEntryId, attachmentURL, StringPool.BLANK);
+			}
+			else {
+				CPDVirtualSettingFileEntry cpdVirtualSettingFileEntry =
+					cpdVirtualSettingFileEntries.get(0);
+
+				cpdVirtualSettingFileEntryService.
+					updateCPDefinitionVirtualSetting(
+						cpdVirtualSettingFileEntry.
+							getCPDefinitionVirtualSettingFileEntryId(),
+						attachmentFileEntryId, attachmentURL,
+						cpdVirtualSettingFileEntry.getVersion());
+			}
+
 			return cpDefinitionVirtualSetting;
 		}
 

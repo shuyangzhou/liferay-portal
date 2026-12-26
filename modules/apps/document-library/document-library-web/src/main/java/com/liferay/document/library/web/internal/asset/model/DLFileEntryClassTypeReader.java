@@ -9,12 +9,9 @@ import com.liferay.asset.kernel.model.ClassType;
 import com.liferay.asset.kernel.model.ClassTypeReader;
 import com.liferay.document.library.asset.DLFileEntryClassType;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
-import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
-import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeServiceUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 
 import java.util.List;
@@ -42,30 +39,12 @@ public class DLFileEntryClassTypeReader implements ClassTypeReader {
 	public ClassType getClassType(long classTypeId, Locale locale)
 		throws PortalException {
 
-		if (classTypeId ==
-				DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT) {
-
-			return getBasicDocumentClassType(locale);
-		}
-
 		DLFileEntryType dlFileEntryType =
 			DLFileEntryTypeServiceUtil.getFileEntryType(classTypeId);
 
 		return new DLFileEntryClassType(
 			dlFileEntryType.getFileEntryTypeId(),
 			dlFileEntryType.getName(locale), LocaleUtil.toLanguageId(locale));
-	}
-
-	protected ClassType getBasicDocumentClassType(Locale locale) {
-		DLFileEntryType basicDocumentDLFileEntryType =
-			DLFileEntryTypeLocalServiceUtil.fetchDLFileEntryType(
-				DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT);
-
-		return new DLFileEntryClassType(
-			basicDocumentDLFileEntryType.getFileEntryTypeId(),
-			LanguageUtil.get(
-				locale, DLFileEntryTypeConstants.NAME_BASIC_DOCUMENT),
-			LocaleUtil.toLanguageId(locale));
 	}
 
 }

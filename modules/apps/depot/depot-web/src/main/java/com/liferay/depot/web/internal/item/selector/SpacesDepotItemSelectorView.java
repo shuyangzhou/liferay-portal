@@ -8,7 +8,6 @@ package com.liferay.depot.web.internal.item.selector;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.criteria.group.criterion.GroupItemSelectorCriterion;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -25,14 +24,6 @@ public class SpacesDepotItemSelectorView
 	@Override
 	public Class<GroupItemSelectorCriterion> getItemSelectorCriterionClass() {
 		return GroupItemSelectorCriterion.class;
-	}
-
-	@Override
-	public boolean isVisible(
-		GroupItemSelectorCriterion groupItemSelectorCriterion,
-		ThemeDisplay themeDisplay) {
-
-		return super.isVisible(groupItemSelectorCriterion, themeDisplay);
 	}
 
 	@Override

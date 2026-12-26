@@ -158,10 +158,6 @@ public class FragmentLayoutStructureItemMapper
 		FragmentViewport[] pageWidgetInstanceDefinitionFragmentViewports,
 		String portletId) {
 
-		if (Validator.isNull(portletId)) {
-			return null;
-		}
-
 		return new PageWidgetInstanceDefinition() {
 			{
 				setCssClasses(

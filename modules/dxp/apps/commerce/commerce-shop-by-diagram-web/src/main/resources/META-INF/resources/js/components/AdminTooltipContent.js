@@ -6,7 +6,6 @@
 import ClayButton from '@clayui/button';
 import ClayForm, {ClayInput, ClaySelect} from '@clayui/form';
 import ClayLoadingIndicator from '@clayui/loading-indicator';
-import {FDS_EVENT} from '@liferay/frontend-data-set-web';
 import {useIsMounted} from '@liferay/frontend-js-react-web';
 import PropTypes from 'prop-types';
 import React, {useEffect, useMemo, useState} from 'react';
@@ -19,7 +18,6 @@ import {
 
 function AdminTooltipContent({
 	closeTooltip,
-	datasetDisplayId,
 	onDelete,
 	onSave,
 	productId,
@@ -65,12 +63,6 @@ function AdminTooltipContent({
 
 				closeTooltip();
 
-				if (datasetDisplayId) {
-					Liferay.fire(FDS_EVENT.FDS_UPDATE_DISPLAY, {
-						id: datasetDisplayId,
-					});
-				}
-
 				Liferay.fire(DIAGRAM_EVENTS.DIAGRAM_UPDATED, {
 					diagramProductId: productId,
 				});
@@ -94,12 +86,6 @@ function AdminTooltipContent({
 				setDeleting(false);
 
 				closeTooltip();
-
-				if (datasetDisplayId) {
-					Liferay.fire(FDS_EVENT.UPDATE_DISPLAY, {
-						id: datasetDisplayId,
-					});
-				}
 
 				Liferay.fire(DIAGRAM_EVENTS.DIAGRAM_UPDATED, {
 					diagramProductId: productId,
@@ -231,7 +217,6 @@ function AdminTooltipContent({
 
 AdminTooltipContent.propTypes = {
 	closeTooltip: PropTypes.func.isRequired,
-	datasetDisplayId: PropTypes.string,
 	onDelete: PropTypes.func.isRequired,
 	productId: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
 		.isRequired,

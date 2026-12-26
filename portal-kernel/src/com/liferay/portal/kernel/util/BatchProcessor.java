@@ -81,11 +81,7 @@ public class BatchProcessor<T> {
 		int flushSize = items.size();
 
 		if (flushSize > 0) {
-			int size = _queueSize.get();
-
-			while (!_queueSize.compareAndSet(size, size - flushSize)) {
-				size = _queueSize.get();
-			}
+			_queueSize.addAndGet(-flushSize);
 
 			_consumer.accept(items);
 		}

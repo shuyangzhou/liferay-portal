@@ -323,21 +323,11 @@ public class ItemSelectorRepositoryEntryManagementToolbarDisplayContext {
 		};
 	}
 
-	public boolean isDisabled() {
-		return false;
-	}
-
 	public boolean isShowCreationMenu() {
 		Set<String> allowedCreationMenuUIItemKeys =
 			_getAllowedCreationMenuUIItemKeys();
 
-		if ((allowedCreationMenuUIItemKeys == null) ||
-			!allowedCreationMenuUIItemKeys.isEmpty()) {
-
-			return true;
-		}
-
-		return false;
+		return !allowedCreationMenuUIItemKeys.isEmpty();
 	}
 
 	private Set<String> _getAllowedCreationMenuUIItemKeys() {

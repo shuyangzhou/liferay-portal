@@ -41,12 +41,6 @@ public class FindFileEntryStrutsAction extends FindStrutsAction {
 	}
 
 	@Override
-	public void setPrimaryKeyParameter(PortletURL portletURL, long primaryKey) {
-		portletURL.setParameter(
-			getPrimaryKeyParameterName(), String.valueOf(primaryKey));
-	}
-
-	@Override
 	protected void addRequiredParameters(
 		HttpServletRequest httpServletRequest, String portletId,
 		PortletURL portletURL) {

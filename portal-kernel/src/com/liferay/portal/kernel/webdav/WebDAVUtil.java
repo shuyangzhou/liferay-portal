@@ -187,9 +187,7 @@ public class WebDAVUtil {
 
 		// User
 
-		if (!user.isGuestUser()) {
-			groups.add(user.getGroup());
-		}
+		groups.add(user.getGroup());
 
 		List<Group> groupsList = new ArrayList<>(groups);
 

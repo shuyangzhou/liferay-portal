@@ -43,11 +43,6 @@ public class AdvancedZipBatchEngineUnitImpl implements BatchEngineUnit {
 	}
 
 	@Override
-	public InputStream getConfigurationInputStream() {
-		throw new UnsupportedOperationException();
-	}
-
-	@Override
 	public String getDataFileName() {
 		return _zipEntry.getName();
 	}

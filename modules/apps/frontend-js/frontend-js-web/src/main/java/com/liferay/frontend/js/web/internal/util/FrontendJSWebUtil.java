@@ -224,29 +224,6 @@ public class FrontendJSWebUtil {
 		return fileURI.substring(webContextPathEndIndex);
 	}
 
-	/**
-	 * Get the web context path part of a given file URI.
-	 *
-	 * Examples: from "/o/frontend-js-web/__liferay__/index.js" or
-	 * "/context/o/frontend-js-web/__liferay__/index.js" get
-	 * "/frontend-js-web".
-	 *
-	 * @review
-	 */
-	public static String getWebContextPathFromFileURI(
-		Portal portal, String fileURI) {
-
-		String portalContextPath = getPortalContextPath(portal);
-
-		int webContextPathStartIndex = portalContextPath.length() + 2;
-
-		int webContextPathEndIndex = fileURI.indexOf(
-			StringPool.SLASH, webContextPathStartIndex + 1);
-
-		return fileURI.substring(
-			webContextPathStartIndex, webContextPathEndIndex);
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		FrontendJSWebUtil.class);
 

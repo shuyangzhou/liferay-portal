@@ -131,10 +131,6 @@ public class CSDiagramSettingDisplayContext
 		return _csDiagramSettingImageConfiguration.imageMaxSize();
 	}
 
-	public double getRadius() {
-		return _csDiagramSettingImageConfiguration.radius();
-	}
-
 	@Override
 	public String getScreenNavigationCategoryKey() {
 		CPType cpType = null;

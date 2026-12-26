@@ -80,43 +80,36 @@ public class PropertiesDocBuilder {
 			"toc", GetterUtil.getBoolean(arguments.get("properties.toc"))
 		).build();
 
-		try {
-			StringBundler sb = new StringBundler(4);
+		StringBundler sb = new StringBundler(4);
 
-			String propertiesDestDirName = GetterUtil.getString(
-				arguments.get("properties.dest.dir"));
+		String propertiesDestDirName = GetterUtil.getString(
+			arguments.get("properties.dest.dir"));
 
-			sb.append(propertiesDestDirName);
+		sb.append(propertiesDestDirName);
 
-			sb.append(StringPool.SLASH);
-			sb.append(propertiesFileName);
-			sb.append(".html");
+		sb.append(StringPool.SLASH);
+		sb.append(propertiesFileName);
+		sb.append(".html");
 
-			String propertiesHTMLFileName = sb.toString();
+		String propertiesHTMLFileName = sb.toString();
 
-			File propertiesHTMLFile = new File(propertiesHTMLFileName);
+		File propertiesHTMLFile = new File(propertiesHTMLFileName);
 
-			System.out.println("Writing " + propertiesHTMLFile);
+		System.out.println("Writing " + propertiesHTMLFile);
 
-			Charset charset = Charset.forName("UTF-8");
+		Charset charset = Charset.forName("UTF-8");
 
-			Writer writer = new OutputStreamWriter(
-				new FileOutputStream(propertiesHTMLFile), charset.newEncoder());
+		try (Writer writer = new OutputStreamWriter(
+				new FileOutputStream(propertiesHTMLFile),
+				charset.newEncoder())) {
 
-			try {
-				FreeMarkerUtil.process(
-					"com/liferay/portal/tools/propertiesdoc/dependencies" +
-						"/properties.ftl",
-					context, writer);
-			}
-			catch (Exception exception) {
-				_log.error(exception);
-			}
-
-			writer.flush();
+			FreeMarkerUtil.process(
+				"com/liferay/portal/tools/propertiesdoc/dependencies" +
+					"/properties.ftl",
+				context, writer);
 		}
-		catch (IOException ioException) {
-			_log.error(ioException);
+		catch (Exception exception) {
+			_log.error(exception);
 		}
 	}
 
@@ -316,12 +309,6 @@ public class PropertiesDocBuilder {
 		return title.trim();
 	}
 
-	protected int getLineCount(String sectionString) {
-		String[] lines = sectionString.split("\r\n|\r|\n");
-
-		return lines.length;
-	}
-
 	protected List<PropertiesSection> getPropertiesSections(File propertiesFile)
 		throws IOException {
 
@@ -335,20 +322,17 @@ public class PropertiesDocBuilder {
 		for (String section : sections) {
 			section = StringUtil.trimLeading(section, CharPool.SPACE);
 
-			PropertiesSection propertiesSection = new PropertiesSection(
-				section);
+			PropertiesSection propertiesSection = new PropertiesSection();
 
 			String[] lines = section.split(StringPool.NEW_LINE);
 
 			if (section.startsWith("##")) {
-				int lineCount = getLineCount(section);
-
-				if (lineCount == 3) {
+				if (lines.length == 3) {
 					propertiesSection.setTitle(extractTitle(lines));
 
 					propertiesSections.add(propertiesSection);
 				}
-				else if (lineCount > 3) {
+				else if (lines.length > 3) {
 					propertiesSection.setComments(extractComments(lines));
 
 					propertiesSections.add(propertiesSection);

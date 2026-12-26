@@ -93,7 +93,7 @@ String scheduledDate = viewLaunchDisplayContext.getScheduledDate();
 	</div>
 
 	<liferay-frontend:screen-navigation
-		context="<%= new LaunchSet(viewLaunchDisplayContext.getLaunchSetId(), launchSetName) %>"
+		context="<%= new LaunchSet(viewLaunchDisplayContext.getLaunchSetId()) %>"
 		key="<%= LaunchScreenNavigationConstants.SCREEN_NAVIGATION_KEY_LAUNCH %>"
 		navCssClass="container-fluid-max-xxxl"
 		portletURL='<%=

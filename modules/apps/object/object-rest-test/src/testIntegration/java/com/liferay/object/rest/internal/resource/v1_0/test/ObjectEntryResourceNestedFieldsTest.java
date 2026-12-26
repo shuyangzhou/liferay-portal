@@ -33,6 +33,7 @@ import com.liferay.object.tree.Edge;
 import com.liferay.object.tree.Node;
 import com.liferay.object.tree.Tree;
 import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
@@ -47,6 +48,7 @@ import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -1497,17 +1499,19 @@ public class ObjectEntryResourceNestedFieldsTest
 				new ObjectEntryServiceWrapper(_objectEntryService) {
 
 					@Override
-					public List<ObjectEntry> getManyToManyObjectEntries(
+					public List<ObjectEntry> getRelatedObjectEntries(
 							long groupId, long objectRelationshipId,
-							long primaryKey, boolean related, boolean reverse,
-							String search, int start, int end)
+							Predicate predicate, boolean preferApproved,
+							long primaryKey, boolean related, String search,
+							int start, int end, Sort[] sorts)
 						throws PortalException {
 
 						atomicInteger.incrementAndGet();
 
-						return super.getManyToManyObjectEntries(
-							groupId, objectRelationshipId, primaryKey, related,
-							reverse, search, start, end);
+						return super.getRelatedObjectEntries(
+							groupId, objectRelationshipId, predicate,
+							preferApproved, primaryKey, related, search, start,
+							end, sorts);
 					}
 
 				},

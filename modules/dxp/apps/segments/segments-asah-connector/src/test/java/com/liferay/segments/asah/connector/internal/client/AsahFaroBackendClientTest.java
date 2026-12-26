@@ -206,39 +206,6 @@ public class AsahFaroBackendClientTest {
 	}
 
 	@Test
-	public void testGetIndividual() throws Exception {
-		AsahFaroBackendClient asahFaroBackendClient = new AsahFaroBackendClient(
-			_analyticsSettingsManager,
-			new MockHttp(
-				Collections.singletonMap(
-					"/api/1.0/individuals",
-					() -> JSONUtil.put(
-						"_embedded",
-						JSONUtil.put(
-							"individuals",
-							JSONUtil.putAll(JSONUtil.put("id", "1234567")))
-					).put(
-						"page",
-						JSONUtil.put(
-							"number", 0
-						).put(
-							"size", 100
-						).put(
-							"totalElements", 1
-						).put(
-							"totalPages", 1
-						)
-					).put(
-						"total", 0
-					).toString())));
-
-		Individual individual = asahFaroBackendClient.getIndividual(
-			RandomTestUtil.randomLong(), RandomTestUtil.randomString());
-
-		Assert.assertEquals("1234567", individual.getId());
-	}
-
-	@Test
 	public void testGetIndividualResults() throws Exception {
 		String individualSegmentId = RandomTestUtil.randomString();
 

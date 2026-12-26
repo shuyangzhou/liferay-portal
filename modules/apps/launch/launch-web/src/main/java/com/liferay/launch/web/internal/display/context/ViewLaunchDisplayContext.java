@@ -181,8 +181,7 @@ public class ViewLaunchDisplayContext {
 
 	public String getLaunchStatus() {
 		if (_launchStatus == null) {
-			_launchStatus = _getLaunchStatus(
-				_objectEntryLocalService.fetchObjectEntry(getLaunchSetId()));
+			_launchStatus = _getLaunchStatus(_fetchLaunchSetObjectEntry());
 		}
 
 		return _launchStatus;
@@ -249,8 +248,7 @@ public class ViewLaunchDisplayContext {
 	}
 
 	public String getScheduledDate() {
-		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
-			getLaunchSetId());
+		ObjectEntry objectEntry = _fetchLaunchSetObjectEntry();
 
 		if ((objectEntry == null) ||
 			(objectEntry.getStatus() != WorkflowConstants.STATUS_SCHEDULED)) {
@@ -298,6 +296,15 @@ public class ViewLaunchDisplayContext {
 		).buildString();
 	}
 
+	private ObjectEntry _fetchLaunchSetObjectEntry() {
+		if (_launchSetObjectEntry == null) {
+			_launchSetObjectEntry = _objectEntryLocalService.fetchObjectEntry(
+				getLaunchSetId());
+		}
+
+		return _launchSetObjectEntry;
+	}
+
 	private String _getItemSelectedEventName() {
 		String portletNamespace = PortalUtil.getPortletNamespace(
 			LaunchPortletKeys.LAUNCH);
@@ -328,19 +335,23 @@ public class ViewLaunchDisplayContext {
 	}
 
 	private List<LaunchEntryManager> _getLaunchEntryManagers() {
-		Locale locale = _getLocale();
+		if (_launchEntryManagers == null) {
+			Locale locale = _getLocale();
 
-		return ListUtil.sort(
-			ListUtil.filter(
-				_launchEntryManagerRegistry.getLaunchEntryManagers(),
-				launchEntryManager ->
-					launchEntryManager.getItemSelectorCriterion() != null),
-			(launchEntryManager1, launchEntryManager2) -> {
-				String label1 = launchEntryManager1.getLabel(locale);
-				String label2 = launchEntryManager2.getLabel(locale);
+			_launchEntryManagers = ListUtil.sort(
+				ListUtil.filter(
+					_launchEntryManagerRegistry.getLaunchEntryManagers(),
+					launchEntryManager ->
+						launchEntryManager.getItemSelectorCriterion() != null),
+				(launchEntryManager1, launchEntryManager2) -> {
+					String label1 = launchEntryManager1.getLabel(locale);
+					String label2 = launchEntryManager2.getLabel(locale);
 
-				return label1.compareTo(label2);
-			});
+					return label1.compareTo(label2);
+				});
+		}
+
+		return _launchEntryManagers;
 	}
 
 	private String _getLaunchStatus(ObjectEntry objectEntry) {
@@ -392,7 +403,9 @@ public class ViewLaunchDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final ItemSelector _itemSelector;
 	private final LaunchEntryManagerRegistry _launchEntryManagerRegistry;
+	private List<LaunchEntryManager> _launchEntryManagers;
 	private Long _launchSetId;
+	private ObjectEntry _launchSetObjectEntry;
 	private String _launchStatus;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private final ObjectEntryLocalService _objectEntryLocalService;

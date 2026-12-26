@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -35,16 +34,11 @@ public class UpdateSearchableMVCActionCommand extends BaseMVCActionCommand {
 	@Override
 	protected void doProcessAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
-		throws PortletException {
+		throws PortalException {
 
-		try {
-			_depotEntryGroupRelService.updateSearchable(
-				ParamUtil.getLong(actionRequest, "depotEntryGroupRelId"),
-				ParamUtil.getBoolean(actionRequest, "searchable"));
-		}
-		catch (PortalException portalException) {
-			throw new PortletException(portalException);
-		}
+		_depotEntryGroupRelService.updateSearchable(
+			ParamUtil.getLong(actionRequest, "depotEntryGroupRelId"),
+			ParamUtil.getBoolean(actionRequest, "searchable"));
 	}
 
 	@Reference

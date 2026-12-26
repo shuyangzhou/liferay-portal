@@ -8,7 +8,6 @@ package com.liferay.commerce.term.service.impl;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.model.CommerceOrderTypeTable;
 import com.liferay.commerce.term.exception.DuplicateCommerceTermEntryRelException;
-import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.model.CommerceTermEntryRel;
 import com.liferay.commerce.term.model.CommerceTermEntryRelTable;
 import com.liferay.commerce.term.model.CommerceTermEntryTable;
@@ -26,8 +25,6 @@ import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.search.Indexer;
-import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
@@ -73,12 +70,7 @@ public class CommerceTermEntryRelLocalServiceImpl
 		commerceTermEntryRel.setClassPK(classPK);
 		commerceTermEntryRel.setCommerceTermEntryId(commerceTermEntryId);
 
-		commerceTermEntryRel = commerceTermEntryRelPersistence.update(
-			commerceTermEntryRel);
-
-		_reindexCommerceTermEntry(commerceTermEntryId);
-
-		return commerceTermEntryRel;
+		return commerceTermEntryRelPersistence.update(commerceTermEntryRel);
 	}
 
 	@Override
@@ -87,12 +79,7 @@ public class CommerceTermEntryRelLocalServiceImpl
 			CommerceTermEntryRel commerceTermEntryRel)
 		throws PortalException {
 
-		commerceTermEntryRelPersistence.remove(commerceTermEntryRel);
-
-		_reindexCommerceTermEntry(
-			commerceTermEntryRel.getCommerceTermEntryId());
-
-		return commerceTermEntryRel;
+		return commerceTermEntryRelPersistence.remove(commerceTermEntryRel);
 	}
 
 	@Override
@@ -209,15 +196,6 @@ public class CommerceTermEntryRelLocalServiceImpl
 							_customSQL.keywords(keywords, true)));
 				}
 			));
-	}
-
-	private void _reindexCommerceTermEntry(long commerceTermEntryId)
-		throws PortalException {
-
-		Indexer<CommerceTermEntry> indexer =
-			IndexerRegistryUtil.nullSafeGetIndexer(CommerceTermEntry.class);
-
-		indexer.reindex(CommerceTermEntry.class.getName(), commerceTermEntryId);
 	}
 
 	private void _validate(

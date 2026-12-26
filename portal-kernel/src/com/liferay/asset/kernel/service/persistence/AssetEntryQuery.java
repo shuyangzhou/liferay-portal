@@ -399,12 +399,7 @@ public class AssetEntryQuery {
 	}
 
 	public void setAttributes(Map<String, Serializable> attributes) {
-		if (_attributes == null) {
-			_attributes = new HashMap<>();
-		}
-		else {
-			_attributes = attributes;
-		}
+		_attributes = attributes;
 	}
 
 	public void setClassName(String className) {

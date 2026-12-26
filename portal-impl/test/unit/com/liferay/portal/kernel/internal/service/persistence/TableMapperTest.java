@@ -2629,7 +2629,7 @@ public class TableMapperTest {
 				return Collections.singletonList(1);
 			}
 
-			return Collections.singletonList(0);
+			return Collections.emptyList();
 		}
 
 		public void setDatabaseError(boolean databaseError) {

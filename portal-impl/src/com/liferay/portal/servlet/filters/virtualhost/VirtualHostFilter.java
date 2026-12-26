@@ -425,18 +425,7 @@ public class VirtualHostFilter extends BasePortalFilter {
 					}
 
 					if (friendlyURL.equals(StringPool.SLASH)) {
-						if (layoutSet.isPrivateLayout()) {
-							if (layoutSetGroup.isUser()) {
-								sb.append(_PRIVATE_USER_SERVLET_MAPPING);
-							}
-							else {
-								sb.append(_PRIVATE_GROUP_SERVLET_MAPPING);
-							}
-						}
-						else {
-							sb.append(_PUBLIC_GROUP_SERVLET_MAPPING);
-						}
-
+						sb.append(_PUBLIC_GROUP_SERVLET_MAPPING);
 						sb.append(layoutSetGroup.getFriendlyURL());
 					}
 				}
@@ -501,13 +490,7 @@ public class VirtualHostFilter extends BasePortalFilter {
 
 		Map<String, String> languageIds = I18nServlet.getLanguageIdsMap();
 
-		String languageId = languageIds.get(lowerCaseLanguageId);
-
-		if (languageId == null) {
-			return null;
-		}
-
-		return languageId;
+		return languageIds.get(lowerCaseLanguageId);
 	}
 
 	private boolean _hasFriendlyURLLayout(long groupId, String friendlyURL)

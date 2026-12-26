@@ -11,7 +11,6 @@
 		"@clayui/slider": "^3.167.0",
 		"@clayui/sticker": "^3.167.0",
 		"@clayui/table": "^3.167.0",
-		"@liferay/frontend-data-set-web": "*",
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/frontend-js-state-web": "*",
 		"classnames": "2.3.1",

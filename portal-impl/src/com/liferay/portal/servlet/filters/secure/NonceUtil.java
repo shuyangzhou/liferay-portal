@@ -63,8 +63,6 @@ public class NonceUtil {
 	}
 
 	public static boolean verify(String nonce) {
-		_cleanUp();
-
 		if (_verifyInLocalNode(nonce) || _verifyInCluster(nonce)) {
 			return true;
 		}

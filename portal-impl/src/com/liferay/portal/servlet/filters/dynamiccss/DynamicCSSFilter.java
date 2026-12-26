@@ -10,17 +10,14 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.BufferCacheServletResponse;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.servlet.PortalWebResourcesUtil;
 import com.liferay.portal.kernel.servlet.ResourceUtil;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.URLUtil;
 import com.liferay.portal.servlet.filters.IgnoreModuleRequestFilter;
 import com.liferay.portal.servlet.filters.util.CacheFileNameGenerator;
@@ -40,9 +37,6 @@ import java.net.URL;
  * @author Raymond Augé
  */
 public class DynamicCSSFilter extends IgnoreModuleRequestFilter {
-
-	public static final boolean ENABLED = GetterUtil.getBoolean(
-		PropsUtil.get(DynamicCSSFilter.class.getName()));
 
 	@Override
 	public void init(FilterConfig filterConfig) {
@@ -214,17 +208,6 @@ public class DynamicCSSFilter extends IgnoreModuleRequestFilter {
 		}
 
 		return requestPath;
-	}
-
-	@Override
-	protected boolean isModuleRequest(HttpServletRequest httpServletRequest) {
-		if (PortalWebResourcesUtil.hasContextPath(
-				httpServletRequest.getRequestURI())) {
-
-			return false;
-		}
-
-		return super.isModuleRequest(httpServletRequest);
 	}
 
 	@Override

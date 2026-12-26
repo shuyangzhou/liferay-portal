@@ -32,8 +32,6 @@ public class EncryptedServletRequest extends HttpServletRequestWrapper {
 
 		super(httpServletRequest);
 
-		_key = key;
-
 		Map<String, String[]> parameters = httpServletRequest.getParameterMap();
 
 		for (Map.Entry<String, String[]> entry : parameters.entrySet()) {
@@ -47,7 +45,7 @@ public class EncryptedServletRequest extends HttpServletRequestWrapper {
 				}
 
 				try {
-					values[i] = EncryptorUtil.decrypt(_key, values[i]);
+					values[i] = EncryptorUtil.decrypt(key, values[i]);
 				}
 				catch (EncryptorException encryptorException) {
 					if (_log.isDebugEnabled()) {
@@ -86,7 +84,6 @@ public class EncryptedServletRequest extends HttpServletRequestWrapper {
 	private static final Log _log = LogFactoryUtil.getLog(
 		EncryptedServletRequest.class);
 
-	private final Key _key;
 	private final Map<String, String[]> _params = new HashMap<>();
 
 }

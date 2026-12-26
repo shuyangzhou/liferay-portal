@@ -408,12 +408,9 @@ public class DDMFormAdminDisplayContext {
 							RequestBackedPortletURLFactoryUtil.create(
 								httpServletRequest));
 
-					Map<String, Object> editorConfigurationData =
-						editorConfiguration.getData();
-
 					jsonObject.put(
 						"editorConfig",
-						editorConfigurationData.get("editorConfig"));
+						editorConfiguration.getConfigJSONObject());
 				}
 			}
 			catch (PortalException portalException) {

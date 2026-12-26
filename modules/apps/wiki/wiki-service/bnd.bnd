@@ -2,8 +2,6 @@ Bundle-Name: Liferay Wiki Service
 Bundle-SymbolicName: com.liferay.wiki.service
 Bundle-Version: 5.0.111
 Import-Package:\
-	!com.liferay.portal.tools.sql,\
-	\
 	!javax.activation.*,\
 	\
 	!javax.crypto.*,\

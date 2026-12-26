@@ -11,7 +11,6 @@ import com.liferay.document.library.web.internal.display.context.helper.DLReques
 import com.liferay.document.library.web.internal.portlet.action.ActionUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -62,10 +61,6 @@ public class DLAccessFromDesktopDisplayContext {
 		_randomNamespace = randomKey + StringPool.UNDERLINE;
 
 		return _randomNamespace;
-	}
-
-	public String getWebDAVHelpMessage() {
-		return LanguageUtil.get(_httpServletRequest, "webdav-help");
 	}
 
 	public String getWebDAVURL() throws PortalException {

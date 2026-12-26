@@ -72,9 +72,6 @@ import java.util.regex.Pattern;
  */
 public class AggregateFilter extends IgnoreModuleRequestFilter {
 
-	/**
-	 * @see DynamicCSSUtil#propagateQueryString(String, String)
-	 */
 	public static String aggregateCss(ServletPaths servletPaths, String content)
 		throws IOException {
 
@@ -115,8 +112,9 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 				int mediaQueryImportX = content.indexOf(
 					CharPool.CLOSE_PARENTHESIS,
 					importX + _CSS_IMPORT_BEGIN.length());
+
 				int mediaQueryImportY = content.indexOf(
-					CharPool.SEMICOLON, importX + _CSS_IMPORT_BEGIN.length());
+					CharPool.SEMICOLON, mediaQueryImportX);
 
 				String importFileName = null;
 
@@ -146,70 +144,61 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 					}
 				}
 
-				String importContent = null;
-
 				if (Validator.isUrl(normalizedImportFileName)) {
-					ServletPaths downServletPaths = servletPaths.down(
-						normalizedImportFileName);
+					sb.append(
+						content.substring(importX, mediaQueryImportY + 1));
 
-					importContent = downServletPaths.getContent();
+					pos = mediaQueryImportY + 1;
 
-					if (importContent == null) {
-						importContent =
-							_CSS_IMPORT_BEGIN + importFileName +
-								_CSS_IMPORT_END;
-					}
+					continue;
 				}
-				else {
-					int queryPos = importFileName.indexOf(CharPool.QUESTION);
 
-					if (queryPos != -1) {
-						importFileName = importFileName.substring(0, queryPos);
-					}
+				int queryPos = importFileName.indexOf(CharPool.QUESTION);
 
-					ServletPaths importFileServletPaths = servletPaths.down(
-						importFileName);
-
-					importContent = importFileServletPaths.getContent();
-
-					if (importContent == null) {
-						if (_log.isWarnEnabled()) {
-							_log.warn(
-								"File " +
-									importFileServletPaths.getResourcePath() +
-										" does not exist");
-						}
-
-						importContent = StringPool.BLANK;
-					}
-
-					String importDirName = StringPool.BLANK;
-
-					int slashPos = importFileName.lastIndexOf(CharPool.SLASH);
-
-					if (slashPos != -1) {
-						importDirName = importFileName.substring(
-							0, slashPos + 1);
-					}
-
-					ServletPaths importDirServletPaths = servletPaths.down(
-						importDirName);
-
-					importContent = aggregateCss(
-						importDirServletPaths, importContent);
-
-					// LEP-7540
-
-					String baseURL = _BASE_URL.concat(
-						importDirServletPaths.getResourcePath());
-
-					if (!baseURL.endsWith(StringPool.SLASH)) {
-						baseURL += StringPool.SLASH;
-					}
-
-					importContent = AggregateUtil.updateRelativeURLs(
-						importContent, baseURL);
+				if (queryPos != -1) {
+					importFileName = importFileName.substring(0, queryPos);
 				}
+
+				ServletPaths importFileServletPaths = servletPaths.down(
+					importFileName);
+
+				String importContent = importFileServletPaths.getContent();
+
+				if (importContent == null) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							"File " + importFileServletPaths.getResourcePath() +
+								" does not exist");
+					}
+
+					importContent = StringPool.BLANK;
+				}
+
+				String importDirName = StringPool.BLANK;
+
+				int slashPos = importFileName.lastIndexOf(CharPool.SLASH);
+
+				if (slashPos != -1) {
+					importDirName = importFileName.substring(0, slashPos + 1);
+				}
+
+				ServletPaths importDirServletPaths = servletPaths.down(
+					importDirName);
+
+				importContent = aggregateCss(
+					importDirServletPaths, importContent);
+
+				// LEP-7540
+
+				String baseURL = _BASE_URL.concat(
+					importDirServletPaths.getResourcePath());
+
+				if (!baseURL.endsWith(StringPool.SLASH)) {
+					baseURL += StringPool.SLASH;
+				}
+
+				importContent = AggregateUtil.updateRelativeURLs(
+					importContent, baseURL);
 
 				if (Validator.isNotNull(mediaQuery)) {
 					sb.append(_CSS_MEDIA_QUERY);
@@ -491,18 +480,37 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 
 				content = bufferCacheServletResponse.getString();
 
-				if (minifierType.equals("css")) {
-					content = getCssContent(
-						httpServletRequest, httpServletResponse, resourcePath,
-						content);
-				}
-
 				FileUtil.write(
 					cacheContentTypeFile,
 					bufferCacheServletResponse.getContentType());
 			}
 			else {
 				return null;
+			}
+
+			if (resourcePath.endsWith(_CSS_EXTENSION) ||
+				(resourcePath.endsWith(_JSP_EXTENSION) &&
+				 minifierType.equals("css"))) {
+
+				try {
+					content = getCssContent(
+						httpServletRequest, resourcePath, content);
+				}
+				catch (Exception exception) {
+					_log.error(
+						"Unable to replace tokens in CSS " + resourcePath,
+						exception);
+
+					if (_log.isDebugEnabled()) {
+						_log.debug(content);
+					}
+
+					httpServletResponse.setHeader(
+						HttpHeaders.CACHE_CONTROL,
+						HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE);
+
+					return content;
+				}
 			}
 
 			content = StringBundler.concat(
@@ -564,39 +572,6 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 	}
 
 	protected String getCssContent(
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse,
-		ServletContext cssServletContext, String resourcePath, String content) {
-
-		try {
-			content = DynamicCSSUtil.replaceToken(
-				cssServletContext, httpServletRequest, content);
-		}
-		catch (Exception exception) {
-			_log.error(
-				"Unable to replace tokens in CSS " + resourcePath, exception);
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(content);
-			}
-
-			httpServletResponse.setHeader(
-				HttpHeaders.CACHE_CONTROL,
-				HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE);
-		}
-
-		String browserId = ParamUtil.getString(httpServletRequest, "browserId");
-
-		if (!browserId.equals(BrowserSnifferUtil.BROWSER_ID_IE)) {
-			Matcher matcher = _pattern.matcher(content);
-
-			content = matcher.replaceAll(StringPool.BLANK);
-		}
-
-		return MinifierUtil.minifyCss(content);
-	}
-
-	protected String getCssContent(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, String resourcePath)
 		throws Exception {
@@ -625,54 +600,30 @@ public class AggregateFilter extends IgnoreModuleRequestFilter {
 		String content = _readResource(
 			httpServletRequest, httpServletResponse, resourcePath);
 
-		content = aggregateCss(
+		return aggregateCss(
 			new ServletPaths(cssServletContext, resourcePathRoot), content);
-
-		return getCssContent(
-			httpServletRequest, httpServletResponse, cssServletContext,
-			resourcePath, content);
 	}
 
 	protected String getCssContent(
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse, String resourcePath,
-		String content) {
+			HttpServletRequest httpServletRequest, String resourcePath,
+			String content)
+		throws Exception {
 
-		try {
-			ServletContext cssServletContext =
-				ResourceUtil.getPathServletContext(
-					resourcePath, httpServletRequest.getRequestURI(),
-					_servletContext);
+		content = DynamicCSSUtil.replaceToken(
+			ResourceUtil.getPathServletContext(
+				resourcePath, httpServletRequest.getRequestURI(),
+				_servletContext),
+			httpServletRequest, content);
 
-			return getCssContent(
-				httpServletRequest, httpServletResponse, cssServletContext,
-				resourcePath, content);
-		}
-		catch (Exception exception) {
-			_log.error(
-				"Unable to detect servlet context " + resourcePath, exception);
+		String browserId = ParamUtil.getString(httpServletRequest, "browserId");
 
-			if (_log.isDebugEnabled()) {
-				_log.debug(content);
-			}
+		if (!browserId.equals(BrowserSnifferUtil.BROWSER_ID_IE)) {
+			Matcher matcher = _pattern.matcher(content);
 
-			httpServletResponse.setHeader(
-				HttpHeaders.CACHE_CONTROL,
-				HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE);
-
-			return content;
-		}
-	}
-
-	@Override
-	protected boolean isModuleRequest(HttpServletRequest httpServletRequest) {
-		if (PortalWebResourcesUtil.hasContextPath(
-				httpServletRequest.getRequestURI())) {
-
-			return false;
+			content = matcher.replaceAll(StringPool.BLANK);
 		}
 
-		return super.isModuleRequest(httpServletRequest);
+		return MinifierUtil.minifyCss(content);
 	}
 
 	@Override

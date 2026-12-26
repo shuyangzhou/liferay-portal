@@ -30,11 +30,16 @@ public class Base64 {
 	}
 
 	public static String encode(byte[] raw) {
-		return _encode(raw, 0, raw.length, false);
+		java.util.Base64.Encoder encoder = java.util.Base64.getEncoder();
+
+		return encoder.encodeToString(raw);
 	}
 
 	public static String encodeToURL(byte[] raw) {
-		return _encode(raw, 0, raw.length, true);
+		java.util.Base64.Encoder encoder = java.util.Base64.getUrlEncoder();
+
+		return StringUtil.replace(
+			encoder.encodeToString(raw), CharPool.EQUAL, CharPool.STAR);
 	}
 
 	public static String objectToString(Object object) {
@@ -54,9 +59,7 @@ public class Base64 {
 			_log.error(exception);
 		}
 
-		return _encode(
-			unsyncByteArrayOutputStream.unsafeGetByteArray(), 0,
-			unsyncByteArrayOutputStream.size(), false);
+		return encode(unsyncByteArrayOutputStream.toByteArray());
 	}
 
 	public static Object stringToObject(String s) {
@@ -109,96 +112,6 @@ public class Base64 {
 		}
 
 		return raw;
-	}
-
-	private static String _encode(
-		byte[] raw, int offset, int length, boolean url) {
-
-		int lastIndex = Math.min(raw.length, offset + length);
-
-		char[] chars = new char[((lastIndex - offset + 2) / 3) * 4];
-
-		for (int i = offset; i < lastIndex; i += 3) {
-			_encodeBlock(raw, i, lastIndex, url, chars, ((i - offset) / 3) * 4);
-		}
-
-		return new String(chars);
-	}
-
-	private static void _encodeBlock(
-		byte[] raw, int offset, int lastIndex, boolean url, char[] chars,
-		int index) {
-
-		int block = 0;
-
-		int slack = lastIndex - offset - 1;
-
-		int end = (slack < 2) ? slack : 2;
-
-		for (int i = 0; i <= end; i++) {
-			byte b = raw[offset + i];
-
-			int neuter = (b >= 0) ? (int)b : b + 256;
-
-			block += neuter << (8 * (2 - i));
-		}
-
-		for (int i = 0; i < 4; i++) {
-			int sixbit = (block >>> (6 * (3 - i))) & 0x3f;
-
-			chars[index + i] = _getChar(sixbit, url);
-		}
-
-		if (url) {
-			if (slack < 1) {
-				chars[index + 2] = CharPool.STAR;
-			}
-
-			if (slack < 2) {
-				chars[index + 3] = CharPool.STAR;
-			}
-		}
-		else {
-			if (slack < 1) {
-				chars[index + 2] = CharPool.EQUAL;
-			}
-
-			if (slack < 2) {
-				chars[index + 3] = CharPool.EQUAL;
-			}
-		}
-	}
-
-	private static char _getChar(int sixbit, boolean url) {
-		if ((sixbit >= 0) && (sixbit <= 25)) {
-			return (char)(65 + sixbit);
-		}
-
-		if ((sixbit >= 26) && (sixbit <= 51)) {
-			return (char)(97 + (sixbit - 26));
-		}
-
-		if ((sixbit >= 52) && (sixbit <= 61)) {
-			return (char)(48 + (sixbit - 52));
-		}
-
-		if (sixbit == 62) {
-			if (url) {
-				return CharPool.MINUS;
-			}
-
-			return CharPool.PLUS;
-		}
-
-		if (sixbit != 63) {
-			return CharPool.QUESTION;
-		}
-
-		if (url) {
-			return CharPool.UNDERLINE;
-		}
-
-		return CharPool.SLASH;
 	}
 
 	private static int _getValue(String base64, int index, boolean url) {

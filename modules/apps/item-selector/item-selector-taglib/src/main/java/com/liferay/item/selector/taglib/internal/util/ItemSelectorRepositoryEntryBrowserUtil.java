@@ -26,12 +26,10 @@ import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ClassUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -91,30 +89,6 @@ public class ItemSelectorRepositoryEntryBrowserUtil {
 				folder.getFolderId(), httpServletRequest, folder.getName(),
 				portletURL);
 		}
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
-	 *             #addPortletBreadcrumbEntries(long, String,
-	 *             HttpServletRequest, LiferayPortletRequest,
-	 *             LiferayPortletResponse, PortletURL)}
-	 */
-	@Deprecated
-	public static void addPortletBreadcrumbEntries(
-			long folderId, String displayStyle,
-			HttpServletRequest httpServletRequest,
-			LiferayPortletResponse liferayPortletResponse,
-			PortletURL portletURL)
-		throws Exception {
-
-		PortletRequest portletRequest =
-			(PortletRequest)httpServletRequest.getAttribute(
-				JavaConstants.JAKARTA_PORTLET_REQUEST);
-
-		addPortletBreadcrumbEntries(
-			folderId, displayStyle, httpServletRequest,
-			PortalUtil.getLiferayPortletRequest(portletRequest),
-			liferayPortletResponse, portletURL);
 	}
 
 	public static JSONObject getItemMetadataJSONObject(

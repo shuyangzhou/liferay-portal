@@ -21,56 +21,30 @@ import java.util.concurrent.ConcurrentHashMap;
 public class FilterConfigFactory {
 
 	public static FilterConfig create(
-		PortletFilter portletFilter, PortletContext ctx) {
-
-		return _filterConfigFactory._create(portletFilter, ctx);
-	}
-
-	public static void destroy(PortletFilter portletFilter) {
-		_filterConfigFactory._destroy(portletFilter);
-	}
-
-	private FilterConfigFactory() {
-	}
-
-	private FilterConfig _create(
-		PortletFilter portletFilter, PortletContext ctx) {
+		PortletFilter portletFilter, PortletContext portletContext) {
 
 		PortletApp portletApp = portletFilter.getPortletApp();
 
-		Map<String, FilterConfig> filterConfigs = _pool.get(
-			portletApp.getServletContextName());
+		Map<String, FilterConfig> filterConfigs = _pool.computeIfAbsent(
+			portletApp.getServletContextName(),
+			servletContextName -> new ConcurrentHashMap<>());
 
-		if (filterConfigs == null) {
-			filterConfigs = new ConcurrentHashMap<>();
-
-			_pool.put(portletApp.getServletContextName(), filterConfigs);
-		}
-
-		FilterConfig filterConfig = filterConfigs.get(
-			portletFilter.getFilterName());
-
-		if (filterConfig == null) {
-			filterConfig = new FilterConfigImpl(
-				portletFilter.getFilterName(), ctx,
-				portletFilter.getInitParams());
-
-			filterConfigs.put(portletFilter.getFilterName(), filterConfig);
-		}
-
-		return filterConfig;
+		return filterConfigs.computeIfAbsent(
+			portletFilter.getFilterName(),
+			filterName -> new FilterConfigImpl(
+				filterName, portletContext, portletFilter.getInitParams()));
 	}
 
-	private void _destroy(PortletFilter portletFilter) {
+	public static void destroy(PortletFilter portletFilter) {
 		PortletApp portletApp = portletFilter.getPortletApp();
 
 		_pool.remove(portletApp.getServletContextName());
 	}
 
-	private static final FilterConfigFactory _filterConfigFactory =
-		new FilterConfigFactory();
+	private FilterConfigFactory() {
+	}
 
-	private final Map<String, Map<String, FilterConfig>> _pool =
+	private static final Map<String, Map<String, FilterConfig>> _pool =
 		new ConcurrentHashMap<>();
 
 }

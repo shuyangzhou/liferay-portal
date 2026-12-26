@@ -17,8 +17,6 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
-import java.net.URL;
-
 import java.nio.charset.StandardCharsets;
 
 import java.text.Normalizer;
@@ -27,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -525,40 +522,7 @@ public class StringUtil {
 	}
 
 	public static boolean equalsIgnoreCase(char c1, char c2) {
-		if (c1 == c2) {
-			return true;
-		}
-
-		// Fast fallback for non-acsii code.
-
-		if ((c1 > 127) || (c2 > 127)) {
-
-			// Georgian alphabet needs to check both upper and lower case
-
-			if ((Character.toLowerCase(c1) == Character.toLowerCase(c2)) ||
-				(Character.toUpperCase(c1) == Character.toUpperCase(c2))) {
-
-				return true;
-			}
-
-			return false;
-		}
-
-		// Fast fallback for non-letter ascii code
-
-		if ((c1 < CharPool.UPPER_CASE_A) || (c1 > CharPool.LOWER_CASE_Z) ||
-			(c2 < CharPool.UPPER_CASE_A) || (c2 > CharPool.LOWER_CASE_Z)) {
-
-			return false;
-		}
-
-		int delta = c1 - c2;
-
-		if ((delta != 32) && (delta != -32)) {
-			return false;
-		}
-
-		return true;
+		return com.liferay.petra.string.StringUtil.equalsIgnoreCase(c1, c2);
 	}
 
 	/**
@@ -570,21 +534,7 @@ public class StringUtil {
 	 *         <code>false</code> otherwise
 	 */
 	public static boolean equalsIgnoreCase(String s1, String s2) {
-		if (s1 == s2) {
-			return true;
-		}
-
-		if ((s1 == null) || (s2 == null) || (s1.length() != s2.length())) {
-			return false;
-		}
-
-		for (int i = 0; i < s1.length(); i++) {
-			if (!equalsIgnoreCase(s1.charAt(i), s2.charAt(i))) {
-				return false;
-			}
-		}
-
-		return true;
+		return com.liferay.petra.string.StringUtil.equalsIgnoreCase(s1, s2);
 	}
 
 	/**
@@ -2269,39 +2219,7 @@ public class StringUtil {
 	public static String read(ClassLoader classLoader, String name, boolean all)
 		throws IOException {
 
-		if (all) {
-			StringBundler sb = new StringBundler();
-
-			Enumeration<URL> enumeration = classLoader.getResources(name);
-
-			while (enumeration.hasMoreElements()) {
-				URL url = enumeration.nextElement();
-
-				try (InputStream inputStream = url.openStream()) {
-					String s = read(inputStream);
-
-					if (s != null) {
-						sb.append(s);
-						sb.append(StringPool.NEW_LINE);
-					}
-				}
-			}
-
-			String s = sb.toString();
-
-			return s.trim();
-		}
-
-		try (InputStream inputStream = classLoader.getResourceAsStream(name)) {
-			if (inputStream == null) {
-				throw new IOException(
-					StringBundler.concat(
-						"Unable to open resource ", name, " in class loader ",
-						classLoader));
-			}
-
-			return read(inputStream);
-		}
+		return com.liferay.petra.string.StringUtil.read(classLoader, name, all);
 	}
 
 	public static String read(InputStream inputStream) throws IOException {
@@ -2582,11 +2500,7 @@ public class StringUtil {
 	 *         original string is <code>null</code>
 	 */
 	public static String replace(String s, char oldSub, char newSub) {
-		if (s == null) {
-			return null;
-		}
-
-		return s.replace(oldSub, newSub);
+		return com.liferay.petra.string.StringUtil.replace(s, oldSub, newSub);
 	}
 
 	/**
@@ -2757,41 +2671,8 @@ public class StringUtil {
 	public static String replace(
 		String s, String oldSub, String newSub, int fromIndex) {
 
-		if (s == null) {
-			return null;
-		}
-
-		if ((oldSub == null) || oldSub.equals(StringPool.BLANK)) {
-			return s;
-		}
-
-		if (newSub == null) {
-			newSub = StringPool.BLANK;
-		}
-
-		int y = s.indexOf(oldSub, fromIndex);
-
-		if (y >= 0) {
-			StringBundler sb = new StringBundler();
-
-			int length = oldSub.length();
-			int x = 0;
-
-			while (x <= y) {
-				sb.append(s.substring(x, y));
-				sb.append(newSub);
-
-				x = y + length;
-
-				y = s.indexOf(oldSub, x);
-			}
-
-			sb.append(s.substring(x));
-
-			return sb.toString();
-		}
-
-		return s;
+		return com.liferay.petra.string.StringUtil.replace(
+			s, oldSub, newSub, fromIndex);
 	}
 
 	/**
@@ -4125,19 +4006,15 @@ public class StringUtil {
 	 *         appended parenthetical suffix
 	 */
 	public static String stripParentheticalSuffix(String s) {
-		int x = s.lastIndexOf(StringPool.OPEN_PARENTHESIS);
-		int y = s.lastIndexOf(StringPool.CLOSE_PARENTHESIS);
+		int index = s.lastIndexOf(StringPool.OPEN_PARENTHESIS);
 
-		if ((x <= 0) || (y == -1) || (x > y) ||
-			!s.endsWith(StringPool.CLOSE_PARENTHESIS) ||
-			(s.charAt(x - 1) != CharPool.SPACE)) {
+		if ((index <= 0) || !s.endsWith(StringPool.CLOSE_PARENTHESIS) ||
+			(s.charAt(index - 1) != CharPool.SPACE)) {
 
 			return s;
 		}
 
-		String part = s.substring(0, x - 1);
-
-		return part.concat(s.substring(y + 1));
+		return s.substring(0, index - 1);
 	}
 
 	/**

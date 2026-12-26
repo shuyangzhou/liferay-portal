@@ -9,7 +9,6 @@ import com.liferay.depot.constants.DepotPortletKeys;
 import com.liferay.depot.web.internal.constants.DepotAdminWebKeys;
 import com.liferay.depot.web.internal.display.context.DepotAdminSelectRoleDisplayContext;
 import com.liferay.depot.web.internal.display.context.DepotAdminSelectRoleManagementToolbarDisplayContext;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.util.Portal;
 
@@ -60,9 +59,6 @@ public class SelectDepotRoleMVCRenderCommand implements MVCRenderCommand {
 					step.getSearchContainer()));
 
 			return "/select_depot_role.jsp";
-		}
-		catch (PortalException portalException) {
-			throw new PortletException(portalException);
 		}
 		catch (Exception exception) {
 			throw new PortletException(exception);

@@ -48,21 +48,8 @@ public class DynamicQueryImpl implements DynamicQuery {
 		_criteria = HibernateCriteriaUtil.buildCriteria(
 			this, (org.hibernate.Session)session.getWrappedSession());
 
-		if ((_start == null) && (_end == null)) {
-			return;
-		}
-
-		int start = QueryUtil.ALL_POS;
-
-		if (_start != null) {
-			start = _start.intValue();
-		}
-
-		int end = QueryUtil.ALL_POS;
-
-		if (_end != null) {
-			end = _end.intValue();
-		}
+		int end = _end;
+		int start = _start;
 
 		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS)) {
 			return;
@@ -148,8 +135,8 @@ public class DynamicQueryImpl implements DynamicQuery {
 
 	@Override
 	public void setLimit(int start, int end) {
-		_start = Integer.valueOf(start);
-		_end = Integer.valueOf(end);
+		_start = start;
+		_end = end;
 	}
 
 	@Override
@@ -172,10 +159,10 @@ public class DynamicQueryImpl implements DynamicQuery {
 	private final Class<?> _clazz;
 	private Criteria _criteria;
 	private final List<Criterion> _criterions = new ArrayList<>();
-	private Integer _end;
+	private int _end = QueryUtil.ALL_POS;
 	private final List<Order> _orders = new ArrayList<>();
 	private Projection _projection;
 	private boolean _requiresProcessing = true;
-	private Integer _start;
+	private int _start = QueryUtil.ALL_POS;
 
 }

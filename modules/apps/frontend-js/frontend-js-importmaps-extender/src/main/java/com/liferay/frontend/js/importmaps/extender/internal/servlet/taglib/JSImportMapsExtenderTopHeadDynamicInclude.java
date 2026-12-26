@@ -61,29 +61,25 @@ public class JSImportMapsExtenderTopHeadDynamicInclude
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_jsImportMapsCache = new JSImportMapsCache(_portal);
 
 		_dynamicJSImportMapsContributorServiceTracker = new ServiceTracker<>(
 			bundleContext, DynamicJSImportMapsContributor.class,
 			new DynamicJSImportMapsContributorServiceTrackerCustomizer(
-				_bundleContext, _jsImportMapsCache));
+				bundleContext, _jsImportMapsCache));
 
 		_dynamicJSImportMapsContributorServiceTracker.open();
 
 		_jsImportMapsContributorServiceTracker = new ServiceTracker<>(
 			bundleContext, JSImportMapsContributor.class,
 			new JSImportMapsContributorServiceTrackerCustomizer(
-				_bundleContext, _jsImportMapsCache));
+				bundleContext, _jsImportMapsCache));
 
 		_jsImportMapsContributorServiceTracker.open();
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_bundleContext = null;
-
 		_dynamicJSImportMapsContributorServiceTracker.close();
 
 		_dynamicJSImportMapsContributorServiceTracker = null;
@@ -93,7 +89,6 @@ public class JSImportMapsExtenderTopHeadDynamicInclude
 		_jsImportMapsContributorServiceTracker = null;
 	}
 
-	private volatile BundleContext _bundleContext;
 	private ServiceTracker
 		<DynamicJSImportMapsContributor, JSImportMapsRegistration>
 			_dynamicJSImportMapsContributorServiceTracker;

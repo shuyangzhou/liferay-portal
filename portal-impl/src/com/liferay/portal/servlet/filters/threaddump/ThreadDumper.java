@@ -16,10 +16,6 @@ import com.liferay.portal.kernel.util.ThreadUtil;
  */
 public class ThreadDumper implements Runnable {
 
-	public boolean isExecuted() {
-		return _executed;
-	}
-
 	@Override
 	public void run() {
 		if (_log.isInfoEnabled()) {
@@ -34,12 +30,8 @@ public class ThreadDumper implements Runnable {
 				"Thread dumps require the log level to be at least INFO for " +
 					clazz.getName());
 		}
-
-		_executed = true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(ThreadDumper.class);
-
-	private boolean _executed;
 
 }

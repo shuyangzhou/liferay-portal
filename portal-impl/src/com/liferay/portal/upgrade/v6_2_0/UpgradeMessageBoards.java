@@ -20,11 +20,6 @@ import jakarta.portlet.PortletPreferences;
 public class UpgradeMessageBoards extends BaseUpgradePortletPreferences {
 
 	@Override
-	protected void doUpgrade() throws Exception {
-		super.doUpgrade();
-	}
-
-	@Override
 	protected String[] getPortletIds() {
 		return new String[] {"19"};
 	}

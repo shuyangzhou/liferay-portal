@@ -245,13 +245,9 @@ public abstract class BaseRequestHelper {
 	}
 
 	public long getUserId() {
-		if (_user == null) {
-			ThemeDisplay themeDisplay = getThemeDisplay();
+		User user = getUser();
 
-			_user = themeDisplay.getUser();
-		}
-
-		return _user.getUserId();
+		return user.getUserId();
 	}
 
 	private Company _company;

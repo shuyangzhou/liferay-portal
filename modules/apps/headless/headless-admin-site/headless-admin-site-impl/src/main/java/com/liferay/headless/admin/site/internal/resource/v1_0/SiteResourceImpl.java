@@ -128,14 +128,7 @@ public class SiteResourceImpl
 
 	@Override
 	public void deleteSite(String externalReferenceCode) throws Exception {
-		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
-			externalReferenceCode, contextCompany.getCompanyId());
-
-		if (group == null) {
-			throw new NoSuchGroupException(
-				"No site exists with external reference code " +
-					externalReferenceCode);
-		}
+		Group group = _getGroup(externalReferenceCode);
 
 		_groupService.deleteGroup(group.getGroupId());
 	}
@@ -257,8 +250,7 @@ public class SiteResourceImpl
 	public void putSiteActivate(String siteExternalReferenceCode)
 		throws Exception {
 
-		Group group = _groupLocalService.getGroupByExternalReferenceCode(
-			siteExternalReferenceCode, contextCompany.getCompanyId());
+		Group group = _getGroup(siteExternalReferenceCode);
 
 		GroupPermissionUtil.check(
 			PermissionThreadLocal.getPermissionChecker(), group,
@@ -275,8 +267,7 @@ public class SiteResourceImpl
 	public void putSiteDeactivate(String siteExternalReferenceCode)
 		throws Exception {
 
-		Group group = _groupLocalService.getGroupByExternalReferenceCode(
-			siteExternalReferenceCode, contextCompany.getCompanyId());
+		Group group = _getGroup(siteExternalReferenceCode);
 
 		GroupPermissionUtil.check(
 			PermissionThreadLocal.getPermissionChecker(), group,
@@ -306,8 +297,7 @@ public class SiteResourceImpl
 			throw new PrincipalException.MustBeCompanyAdmin(permissionChecker);
 		}
 
-		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
-			externalReferenceCode, contextCompany.getCompanyId());
+		Group group = _fetchGroup(externalReferenceCode);
 
 		if (group == null) {
 			group = _addGroup(
@@ -315,12 +305,6 @@ public class SiteResourceImpl
 				multipartBody.getValueAsInstance("site", Site.class));
 		}
 		else {
-			if (!group.isSite()) {
-				throw new IllegalArgumentException(
-					"No site exists with external reference code " +
-						externalReferenceCode);
-			}
-
 			GroupPermissionUtil.check(
 				PermissionThreadLocal.getPermissionChecker(), group,
 				ActionKeys.UPDATE);
@@ -559,8 +543,7 @@ public class SiteResourceImpl
 			throw new UnsupportedOperationException();
 		}
 
-		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
-			siteExternalReferenceCode, contextCompany.getCompanyId());
+		Group group = _fetchGroup(siteExternalReferenceCode);
 
 		if (group == null) {
 			group = _addGroup(siteExternalReferenceCode, site);
@@ -732,6 +715,19 @@ public class SiteResourceImpl
 		return group;
 	}
 
+	private Group _fetchGroup(String externalReferenceCode) {
+		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
+			externalReferenceCode, contextCompany.getCompanyId());
+
+		if ((group == null) || group.isSite()) {
+			return group;
+		}
+
+		throw new IllegalArgumentException(
+			"No site exists with external reference code " +
+				externalReferenceCode);
+	}
+
 	private Map<Locale, String> _getDescriptionMap(Site site) {
 		if (Validator.isNotNull(site.getDescription_i18n())) {
 			return LocalizedMapUtil.getLocalizedMap(site.getDescription_i18n());
@@ -782,6 +778,19 @@ public class SiteResourceImpl
 					() -> group.getTypeSettingsProperty("googleAnalyticsId"));
 			}
 		};
+	}
+
+	private Group _getGroup(String externalReferenceCode) throws Exception {
+		Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
+			externalReferenceCode, contextCompany.getCompanyId());
+
+		if ((group == null) || !group.isSite()) {
+			throw new NoSuchGroupException(
+				"No site exists with external reference code " +
+					externalReferenceCode);
+		}
+
+		return group;
 	}
 
 	private String[] _getGroupExternalReferenceCodes(

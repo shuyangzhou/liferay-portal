@@ -367,9 +367,8 @@ public class TrashEntryServiceImpl extends TrashEntryServiceBaseImpl {
 				TrashPermissionException.RESTORE);
 		}
 
-		TrashEntry trashEntry = ModelAdapterUtil.adapt(
-			TrashEntry.class,
-			_trashHelper.getTrashEntry(trashHandler.getTrashedModel(classPK)));
+		TrashEntry trashEntry = _trashHelper.getTrashEntry(
+			trashHandler.getTrashedModel(classPK));
 
 		if (trashEntry.isTrashEntry(className, classPK)) {
 			trashHandler.checkRestorableEntry(

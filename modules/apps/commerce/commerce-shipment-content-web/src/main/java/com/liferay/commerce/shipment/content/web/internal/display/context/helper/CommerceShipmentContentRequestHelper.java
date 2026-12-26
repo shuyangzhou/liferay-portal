@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * @author Alessio Antonio Rendina
@@ -22,9 +21,6 @@ public class CommerceShipmentContentRequestHelper extends BaseRequestHelper {
 
 	public CommerceShipmentContentRequestHelper(RenderRequest renderRequest) {
 		super(PortalUtil.getHttpServletRequest(renderRequest));
-
-		_httpServletResponse = PortalUtil.getHttpServletResponse(
-			getLiferayPortletResponse());
 	}
 
 	public CommerceContext getCommerceContext() {
@@ -33,11 +29,5 @@ public class CommerceShipmentContentRequestHelper extends BaseRequestHelper {
 		return (CommerceContext)httpServletRequest.getAttribute(
 			CommerceWebKeys.COMMERCE_CONTEXT);
 	}
-
-	public HttpServletResponse getHttpServletResponse() {
-		return _httpServletResponse;
-	}
-
-	private final HttpServletResponse _httpServletResponse;
 
 }

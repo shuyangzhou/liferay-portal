@@ -78,11 +78,6 @@ public class CompanyBatchEngineUnitWrapper implements BundleBatchEngineUnit {
 	}
 
 	@Override
-	public InputStream getConfigurationInputStream() throws IOException {
-		return _batchEngineUnit.getConfigurationInputStream();
-	}
-
-	@Override
 	public String getDataFileName() {
 		return _batchEngineUnit.getDataFileName();
 	}

@@ -25,55 +25,20 @@ public abstract class Account implements Serializable {
 	public static final String PROTOCOL_SMTPS = "smtps";
 
 	public static Account getInstance(String protocol, int port) {
-		Account account = null;
+		boolean secure = protocol.endsWith("s");
 
 		if (protocol.startsWith("imap")) {
-			boolean secure = false;
-			int defaultPort = 143;
-
-			if (protocol.endsWith("s")) {
-				secure = true;
-				defaultPort = 993;
-			}
-
-			if (port <= 0) {
-				port = defaultPort;
-			}
-
-			account = new IMAPAccount(protocol, secure, port);
-		}
-		else if (protocol.startsWith(PROTOCOL_POP)) {
-			boolean secure = false;
-			int defaultPort = 110;
-
-			if (protocol.endsWith("s")) {
-				secure = true;
-				defaultPort = 995;
-			}
-
-			if (port <= 0) {
-				port = defaultPort;
-			}
-
-			account = new POPAccount(protocol, secure, port);
-		}
-		else {
-			boolean secure = false;
-			int defaultPort = PORT_SMTP;
-
-			if (protocol.endsWith("s")) {
-				secure = true;
-				defaultPort = 465;
-			}
-
-			if (port <= 0) {
-				port = defaultPort;
-			}
-
-			account = new SMTPAccount(protocol, secure, port);
+			return new IMAPAccount(
+				protocol, secure, _getPort(143, 993, port, secure));
 		}
 
-		return account;
+		if (protocol.startsWith(PROTOCOL_POP)) {
+			return new POPAccount(
+				protocol, secure, _getPort(110, 995, port, secure));
+		}
+
+		return new SMTPAccount(
+			protocol, secure, _getPort(PORT_SMTP, 465, port, secure));
 	}
 
 	public String getHost() {
@@ -128,6 +93,20 @@ public abstract class Account implements Serializable {
 		_protocol = protocol;
 		_secure = secure;
 		_port = port;
+	}
+
+	private static int _getPort(
+		int defaultPort, int defaultSecurePort, int port, boolean secure) {
+
+		if (port > 0) {
+			return port;
+		}
+
+		if (secure) {
+			return defaultSecurePort;
+		}
+
+		return defaultPort;
 	}
 
 	private String _host;

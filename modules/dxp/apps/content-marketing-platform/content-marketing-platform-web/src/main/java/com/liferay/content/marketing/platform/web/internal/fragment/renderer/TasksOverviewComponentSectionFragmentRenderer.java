@@ -13,7 +13,6 @@ import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
-import com.liferay.object.service.ObjectEntryService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -48,11 +47,6 @@ public class TasksOverviewComponentSectionFragmentRenderer
 	}
 
 	@Override
-	protected String getModuleName() {
-		return "content-marketing-platform-web";
-	}
-
-	@Override
 	protected Map<String, Object> getProps(
 		FragmentRendererContext fragmentRendererContext,
 		HttpServletRequest httpServletRequest) {
@@ -77,7 +71,7 @@ public class TasksOverviewComponentSectionFragmentRenderer
 			"cmpProjectObjectEntryId", cmpProjectObjectEntry.getObjectEntryId()
 		).put(
 			"hasAddTaskPermission",
-			() -> _objectEntryService.hasPortletResourcePermission(
+			() -> objectEntryService.hasPortletResourcePermission(
 				cmpProjectObjectEntry.getGroupId(),
 				cmpTaskObjectDefinition.getObjectDefinitionId(),
 				ObjectActionKeys.ADD_OBJECT_ENTRY)
@@ -91,8 +85,5 @@ public class TasksOverviewComponentSectionFragmentRenderer
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
-
-	@Reference
-	private ObjectEntryService _objectEntryService;
 
 }

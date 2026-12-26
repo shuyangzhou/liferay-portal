@@ -245,7 +245,7 @@ public abstract class BaseUpgradeResourceBlock extends UpgradeProcess {
 	private void _upgradeIndividualScopePermissions(String className)
 		throws Exception {
 
-		StringBundler sb = new StringBundler(16);
+		StringBundler sb = new StringBundler(15);
 
 		sb.append("select ResourceBlock.companyId, ");
 
@@ -266,7 +266,6 @@ public abstract class BaseUpgradeResourceBlock extends UpgradeProcess {
 			sb.append(".userId, ");
 		}
 
-		sb.append("ResourceBlockPermission.resourceBlockPermissionId, ");
 		sb.append("ResourceBlockPermission.actionIds from ");
 		sb.append(tableName);
 		sb.append(" inner join ResourceBlock on ");

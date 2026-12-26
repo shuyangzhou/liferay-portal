@@ -38,12 +38,6 @@ import org.osgi.framework.FrameworkUtil;
 public class PanelCategoryRegistryUtil {
 
 	public static List<PanelCategory> getChildPanelCategories(
-		PanelCategory panelCategory) {
-
-		return getChildPanelCategories(panelCategory.getKey());
-	}
-
-	public static List<PanelCategory> getChildPanelCategories(
 		PanelCategory panelCategory, PermissionChecker permissionChecker,
 		Group group) {
 

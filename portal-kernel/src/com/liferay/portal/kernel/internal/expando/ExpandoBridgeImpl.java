@@ -23,8 +23,6 @@ import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.search.Indexer;
-import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.GuestOrUserUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -351,21 +349,6 @@ public class ExpandoBridgeImpl implements ExpandoBridge {
 		}
 
 		return HashUtil.hash(hash, getAttributeColumns());
-	}
-
-	public void reindex() {
-		if (_classPK <= 0) {
-			return;
-		}
-
-		Indexer<?> indexer = IndexerRegistryUtil.nullSafeGetIndexer(_className);
-
-		try {
-			indexer.reindex(_className, _classPK);
-		}
-		catch (Exception exception) {
-			ReflectionUtil.throwException(exception);
-		}
 	}
 
 	@Override

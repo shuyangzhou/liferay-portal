@@ -55,8 +55,17 @@ public class LiferayPropertyAccessor implements PropertyAccessStrategy {
 
 			_propertyAccessStrategy = propertyAccessStrategy;
 
-			_getter = _createGetter(clazz, propertyName);
-			_setter = _createSetter(clazz, propertyName);
+			LiferayPropertyMutator liferayPropertyMutator =
+				_getLiferayPropertyMutator(clazz, propertyName);
+
+			if (liferayPropertyMutator == null) {
+				_getter = _createGetter(clazz, propertyName);
+				_setter = _createSetter(clazz, propertyName);
+			}
+			else {
+				_getter = liferayPropertyMutator;
+				_setter = liferayPropertyMutator;
+			}
 		}
 
 		@Override
@@ -81,13 +90,6 @@ public class LiferayPropertyAccessor implements PropertyAccessStrategy {
 		@SuppressWarnings("unchecked")
 		private Getter _createGetter(Class<?> clazz, String propertyName)
 			throws PropertyNotFoundException {
-
-			LiferayPropertyMutator liferayPropertyMutator =
-				_getLiferayPropertyMutator(clazz, propertyName);
-
-			if (liferayPropertyMutator != null) {
-				return liferayPropertyMutator;
-			}
 
 			String methodNameSuffix = formatPropertyName(propertyName);
 
@@ -117,13 +119,6 @@ public class LiferayPropertyAccessor implements PropertyAccessStrategy {
 		@SuppressWarnings("unchecked")
 		private Setter _createSetter(Class<?> clazz, String propertyName)
 			throws PropertyNotFoundException {
-
-			LiferayPropertyMutator liferayPropertyMutator =
-				_getLiferayPropertyMutator(clazz, propertyName);
-
-			if (liferayPropertyMutator != null) {
-				return liferayPropertyMutator;
-			}
 
 			String methodNameSuffix = formatPropertyName(propertyName);
 

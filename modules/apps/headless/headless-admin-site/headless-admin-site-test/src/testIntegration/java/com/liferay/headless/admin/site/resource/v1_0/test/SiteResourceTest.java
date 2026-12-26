@@ -280,6 +280,7 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 		_testPutSitePreservesAssetCategoriesAndAssetTags();
 		_testPutSiteSystemSite();
 		_testPutSiteWithCreatorWithoutUpdatePermissionOnImport();
+		_testPutSiteWithDepotEntry();
 		_testPutSiteWithExcludedTypeSettings();
 		_testPutSiteWithInheritContent();
 		_testPutSiteWithMaintenanceMode();
@@ -2330,6 +2331,28 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 		Assert.assertEquals(user.getUserId(), group.getCreatorUserId());
 		Assert.assertEquals(
 			postSite.getName(), group.getName(LocaleUtil.getDefault()));
+	}
+
+	private void _testPutSiteWithDepotEntry() throws Exception {
+		DepotEntry depotEntry = _addDepotEntry();
+
+		Group group = depotEntry.getGroup();
+
+		try {
+			siteResource.putSite(
+				group.getExternalReferenceCode(), randomSite());
+
+			Assert.fail();
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			Assert.assertEquals("BAD_REQUEST", problem.getStatus());
+		}
+
+		group = _groupLocalService.getGroup(group.getGroupId());
+
+		Assert.assertTrue(group.isDepot());
 	}
 
 	private void _testPutSiteWithExcludedTypeSettings() throws Exception {

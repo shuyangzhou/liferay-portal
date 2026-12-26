@@ -322,8 +322,6 @@ public class EditFileEntryMVCActionCommand extends BaseMVCActionCommand {
 					sendRedirect(actionRequest, actionResponse, redirect);
 				}
 				else {
-					redirect = ParamUtil.getString(actionRequest, "redirect");
-
 					if (Validator.isNotNull(redirect)) {
 						String portletResource =
 							HttpComponentsUtil.getParameter(

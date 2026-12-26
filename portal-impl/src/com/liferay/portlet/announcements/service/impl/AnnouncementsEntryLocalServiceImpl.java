@@ -74,6 +74,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * @author Brian Wing Shun Chan
@@ -383,9 +384,7 @@ public class AnnouncementsEntryLocalServiceImpl
 				return;
 			}
 
-			notifyUsers(
-				ListUtil.fromArray(user), entry, company.getLocale(),
-				user.getEmailAddress(), user.getFullName());
+			notifyUsers(ListUtil.fromArray(user), entry, company, null, null);
 		}
 		else {
 			String toAddress = PropsValues.ANNOUNCEMENTS_EMAIL_TO_ADDRESS;
@@ -411,6 +410,8 @@ public class AnnouncementsEntryLocalServiceImpl
 				params);
 		}
 
+		AtomicBoolean notified = new AtomicBoolean();
+
 		IntervalActionProcessor<Void> intervalActionProcessor =
 			new IntervalActionProcessor<>(total);
 
@@ -428,8 +429,12 @@ public class AnnouncementsEntryLocalServiceImpl
 						(OrderByComparator<User>)null);
 				}
 
-				notifyUsers(
-					users, entry, company.getLocale(), toAddress, toName);
+				if (notifyUsers(
+						users, entry, company,
+						notified.get() ? null : toAddress, toName)) {
+
+					notified.set(true);
+				}
 
 				intervalActionProcessor.incrementStart(users.size());
 
@@ -439,8 +444,8 @@ public class AnnouncementsEntryLocalServiceImpl
 		intervalActionProcessor.performIntervalActions();
 	}
 
-	protected void notifyUsers(
-			List<User> users, AnnouncementsEntry entry, Locale locale,
+	protected boolean notifyUsers(
+			List<User> users, AnnouncementsEntry entry, Company company,
 			String toAddress, String toName)
 		throws PortalException {
 
@@ -470,7 +475,7 @@ public class AnnouncementsEntryLocalServiceImpl
 		}
 
 		if (notifyUsersFullNames.isEmpty()) {
-			return;
+			return false;
 		}
 
 		Class<?> clazz = getClass();
@@ -509,12 +514,11 @@ public class AnnouncementsEntryLocalServiceImpl
 				ioException);
 		}
 
-		Company company = _companyPersistence.findByPrimaryKey(
-			entry.getCompanyId());
-
-		_sendNotificationEmail(
-			fromAddress, fromName, toAddress, toName, subject, body, company,
-			entry);
+		if (toAddress != null) {
+			_sendNotificationEmail(
+				fromAddress, fromName, toAddress, toName, subject, body,
+				company, entry);
+		}
 
 		for (Map.Entry<String, String> curEntry :
 				notifyUsersFullNames.entrySet()) {
@@ -523,6 +527,8 @@ public class AnnouncementsEntryLocalServiceImpl
 				fromAddress, fromName, curEntry.getKey(), curEntry.getValue(),
 				subject, body, company, entry);
 		}
+
+		return true;
 	}
 
 	protected void validate(

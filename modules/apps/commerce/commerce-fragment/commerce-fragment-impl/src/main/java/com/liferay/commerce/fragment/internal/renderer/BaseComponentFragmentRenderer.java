@@ -16,7 +16,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -24,11 +23,6 @@ import java.util.Map;
  */
 public abstract class BaseComponentFragmentRenderer
 	extends BaseFragmentRenderer {
-
-	@Override
-	public String getLabel(Locale locale) {
-		return language.get(locale, getLabelKey());
-	}
 
 	@Override
 	public void render(

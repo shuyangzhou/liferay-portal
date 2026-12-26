@@ -97,10 +97,6 @@ public class JournalArticleAssetRenderer
 		_journalHelper = journalHelper;
 	}
 
-	public JournalArticle getArticle() {
-		return _article;
-	}
-
 	@Override
 	public JournalArticle getAssetObject() {
 		return _article;

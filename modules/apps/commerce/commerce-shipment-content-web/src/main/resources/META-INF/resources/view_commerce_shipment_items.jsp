@@ -40,10 +40,6 @@ if (commerceAddress != null) {
 }
 %>
 
-<portlet:actionURL name="/commerce_shipment/edit_commerce_shipment" var="editCommerceShipmentActionURL">
-	<portlet:param name="mvcRenderCommandName" value="/commerce_shipment/edit_commerce_shipment" />
-</portlet:actionURL>
-
 <div class="b2b-portlet-content-header">
 	<liferay-ui:icon
 		cssClass="header-back-to"
@@ -196,8 +192,6 @@ if (commerceAddress != null) {
 		</div>
 	</div>
 </div>
-
-<liferay-portlet:actionURL name="/commerce_open_order_content/edit_commerce_order_item" var="editCommerceOrderItemURL" />
 
 <liferay-ui:search-container
 	cssClass="shipment-details-table"

@@ -116,9 +116,9 @@ public class AssetListEntryLocalServiceImpl
 			assetListEntrySegmentsEntryRel =
 				_assetListEntrySegmentsEntryRelLocalService.
 					addAssetListEntrySegmentsEntryRel(
-						serviceContext.getUserId(),
-						serviceContext.getScopeGroupId(), assetListEntryId,
-						segmentsEntryId, StringPool.BLANK, serviceContext);
+						serviceContext.getUserId(), assetListEntry.getGroupId(),
+						assetListEntryId, segmentsEntryId, StringPool.BLANK,
+						serviceContext);
 		}
 
 		_addAssetEntrySelections(
@@ -421,9 +421,9 @@ public class AssetListEntryLocalServiceImpl
 		if (assetListEntrySegmentsEntryRel == null) {
 			_assetListEntrySegmentsEntryRelLocalService.
 				addAssetListEntrySegmentsEntryRel(
-					serviceContext.getUserId(),
-					serviceContext.getScopeGroupId(), assetListEntryId,
-					segmentsEntryId, typeSettings, serviceContext);
+					serviceContext.getUserId(), assetListEntry.getGroupId(),
+					assetListEntryId, segmentsEntryId, typeSettings,
+					serviceContext);
 		}
 		else {
 			_assetListEntrySegmentsEntryRelLocalService.

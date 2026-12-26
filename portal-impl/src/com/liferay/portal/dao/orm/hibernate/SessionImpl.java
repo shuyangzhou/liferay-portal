@@ -247,28 +247,13 @@ public class SessionImpl implements Session {
 	@Override
 	public void evict(Class<?> clazz, Serializable id) throws ORMException {
 		try {
-			EventSource eventSource = (EventSource)_session;
-
-			PersistenceContext persistenceContext =
-				eventSource.getPersistenceContext();
-
-			SessionFactoryImplementor sessionFactoryImplementor =
-				eventSource.getFactory();
-
-			MetamodelImplementor metamodelImplementor =
-				sessionFactoryImplementor.getMetamodel();
-
-			EntityPersister entityPersister =
-				metamodelImplementor.entityPersister(clazz);
-
-			Object object = persistenceContext.getEntity(
-				new EntityKey(id, entityPersister));
+			Object object = _getManagedObject(clazz, id);
 
 			if (object == null) {
 				return;
 			}
 
-			eventSource.evict(object);
+			_session.evict(object);
 		}
 		catch (Exception exception) {
 			throw ExceptionTranslator.translate(exception);
@@ -360,22 +345,7 @@ public class SessionImpl implements Session {
 		Class<?> clazz, Serializable id, Object object) {
 
 		try {
-			EventSource eventSource = (EventSource)_session;
-
-			PersistenceContext persistenceContext =
-				eventSource.getPersistenceContext();
-
-			SessionFactoryImplementor sessionFactoryImplementor =
-				eventSource.getFactory();
-
-			MetamodelImplementor metamodelImplementor =
-				sessionFactoryImplementor.getMetamodel();
-
-			EntityPersister entityPersister =
-				metamodelImplementor.entityPersister(clazz);
-
-			Object currentObject = persistenceContext.getEntity(
-				new EntityKey(id, entityPersister));
+			Object currentObject = _getManagedObject(clazz, id);
 
 			if (currentObject != null) {
 				return currentObject;
@@ -416,6 +386,22 @@ public class SessionImpl implements Session {
 		catch (Exception exception) {
 			throw ExceptionTranslator.translate(exception);
 		}
+	}
+
+	private Object _getManagedObject(Class<?> clazz, Serializable id) {
+		EventSource eventSource = (EventSource)_session;
+
+		SessionFactoryImplementor sessionFactoryImplementor =
+			eventSource.getFactory();
+
+		MetamodelImplementor metamodelImplementor =
+			sessionFactoryImplementor.getMetamodel();
+
+		PersistenceContext persistenceContext =
+			eventSource.getPersistenceContext();
+
+		return persistenceContext.getEntity(
+			new EntityKey(id, metamodelImplementor.entityPersister(clazz)));
 	}
 
 	private static final MethodHandle _autoFlushIfRequiredMethodHandle;

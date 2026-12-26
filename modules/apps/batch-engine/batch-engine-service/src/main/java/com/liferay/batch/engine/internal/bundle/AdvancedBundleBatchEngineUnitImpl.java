@@ -76,11 +76,6 @@ public class AdvancedBundleBatchEngineUnitImpl
 	}
 
 	@Override
-	public InputStream getConfigurationInputStream() throws IOException {
-		return _url.openStream();
-	}
-
-	@Override
 	public String getDataFileName() {
 		return _url.getPath();
 	}

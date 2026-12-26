@@ -24,6 +24,9 @@ AUI.add(
 
 		const REGEX_FRIENDLY_URL_MAPPING = /[A-Za-z0-9-_]*/;
 
+		const REGEX_LOCALIZED_NUMBER =
+			/^\p{Cf}*[+\-\u2212]?\p{Nd}+([.,\u066b\u066c]\p{Nd}+)*$/u;
+
 		const REGEX_NUMBER = /^[+-]?(\d+)([.|,]\d+)*([eE][+-]?\d+)?$/;
 
 		const REGEX_URL =
@@ -76,7 +79,13 @@ AUI.add(
 			return true;
 		};
 
-		const number = function (val, _node, _ruleValue) {
+		const number = function (val, node, _ruleValue) {
+			if (['currency', 'quantity'].includes(node.getAttribute('type'))) {
+				return (
+					REGEX_LOCALIZED_NUMBER.test(val) || REGEX_NUMBER.test(val)
+				);
+			}
+
 			return REGEX_NUMBER && REGEX_NUMBER.test(val);
 		};
 

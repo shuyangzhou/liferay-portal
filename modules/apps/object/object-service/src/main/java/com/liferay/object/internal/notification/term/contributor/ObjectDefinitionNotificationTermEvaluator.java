@@ -299,7 +299,7 @@ public class ObjectDefinitionNotificationTermEvaluator
 
 			User user = null;
 
-			if (objectDefinition.isSystem()) {
+			if (objectDefinition.isUnmodifiableSystemObject()) {
 				user = _userLocalService.getUser(
 					MapUtil.getLong(
 						_objectEntryLocalService.getSystemModelAttributes(
@@ -360,15 +360,6 @@ public class ObjectDefinitionNotificationTermEvaluator
 				relationshipObjectField =
 					_objectFieldLocalService.getObjectField(
 						objectRelationship.getObjectFieldId2());
-
-				if (Validator.isNull(
-						GetterUtil.getLong(
-							termValues.get(
-								relationshipObjectField.getName())))) {
-
-					return null;
-				}
-
 				parentObjectField = objectField;
 
 				break outerLoop;

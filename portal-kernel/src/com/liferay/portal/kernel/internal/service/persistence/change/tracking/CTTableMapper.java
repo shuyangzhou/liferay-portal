@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.dao.jdbc.ParamSetter;
 import com.liferay.portal.kernel.dao.jdbc.RowMapper;
 import com.liferay.portal.kernel.dao.jdbc.SqlUpdate;
 import com.liferay.portal.kernel.dao.jdbc.SqlUpdateFactoryUtil;
-import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.internal.service.persistence.ReverseTableMapper;
 import com.liferay.portal.kernel.internal.service.persistence.TableMapperImpl;
@@ -26,14 +25,11 @@ import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -249,23 +245,6 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 	}
 
 	@Override
-	public List<L> getLeftBaseModels(
-		long rightPrimaryKey, int start, int end,
-		OrderByComparator<L> orderByComparator) {
-
-		long ctCollectionId = CTCollectionThreadLocal.getCTCollectionId();
-
-		if (ctCollectionId == 0) {
-			return super.getLeftBaseModels(
-				rightPrimaryKey, start, end, orderByComparator);
-		}
-
-		return _getBaseModels(
-			_getCTLeftPrimaryKeysSqlQuery, rightPrimaryKey, ctCollectionId,
-			leftBasePersistence, start, end, orderByComparator);
-	}
-
-	@Override
 	public long[] getLeftPrimaryKeys(long rightPrimaryKey) {
 		long ctCollectionId = CTCollectionThreadLocal.getCTCollectionId();
 
@@ -291,23 +270,6 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 				_getCTLeftPrimaryKeysInSQL, CharPool.QUESTION,
 				String.valueOf(ctCollectionId)),
 			SetUtil.fromArray(rightPrimaryKeys));
-	}
-
-	@Override
-	public List<R> getRightBaseModels(
-		long leftPrimaryKey, int start, int end,
-		OrderByComparator<R> orderByComparator) {
-
-		long ctCollectionId = CTCollectionThreadLocal.getCTCollectionId();
-
-		if (ctCollectionId == 0) {
-			return super.getRightBaseModels(
-				leftPrimaryKey, start, end, orderByComparator);
-		}
-
-		return _getBaseModels(
-			_getCTRightPrimaryKeysSqlQuery, leftPrimaryKey, ctCollectionId,
-			rightBasePersistence, start, end, orderByComparator);
 	}
 
 	@Override
@@ -556,17 +518,7 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 			throw new SystemException(exception);
 		}
 
-		if (counts.isEmpty()) {
-			return false;
-		}
-
-		int count = counts.get(0);
-
-		if (count == 0) {
-			return false;
-		}
-
-		return true;
+		return !counts.isEmpty();
 	}
 
 	private void _deleteTableMapping(
@@ -677,37 +629,6 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 		}
 
 		return slavePrimaryKeys.length;
-	}
-
-	private <T extends BaseModel<T>> List<T> _getBaseModels(
-		MappingSqlQuery<Long> mappingSqlQuery, long masterPrimaryKey,
-		long ctCollectionId, BasePersistence<T> slaveBasePersistence, int start,
-		int end, OrderByComparator<T> orderByComparator) {
-
-		long[] slavePrimaryKeys = _getPrimaryKeys(
-			mappingSqlQuery, masterPrimaryKey, ctCollectionId);
-
-		if (slavePrimaryKeys.length == 0) {
-			return Collections.emptyList();
-		}
-
-		List<T> slaveBaseModels = new ArrayList<>(slavePrimaryKeys.length);
-
-		try {
-			for (long slavePrimaryKey : slavePrimaryKeys) {
-				slaveBaseModels.add(
-					slaveBasePersistence.findByPrimaryKey(slavePrimaryKey));
-			}
-		}
-		catch (NoSuchModelException noSuchModelException) {
-			throw new SystemException(noSuchModelException);
-		}
-
-		if (orderByComparator != null) {
-			slaveBaseModels.sort(orderByComparator);
-		}
-
-		return ListUtil.subList(slaveBaseModels, start, end);
 	}
 
 	private long[] _getPrimaryKeys(

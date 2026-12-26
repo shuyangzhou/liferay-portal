@@ -10,6 +10,7 @@ import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.analytics.settings.rest.constants.FieldAccountConstants;
 import com.liferay.analytics.settings.rest.constants.FieldPeopleConstants;
 import com.liferay.analytics.settings.rest.dto.v1_0.Field;
+import com.liferay.analytics.settings.rest.internal.util.SyncedFieldNamesUtil;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.resource.v1_0.FieldResource;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
@@ -64,9 +65,7 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 			FieldAccountConstants.FIELD_ACCOUNT_EXAMPLES,
 			FieldAccountConstants.FIELD_ACCOUNT_NAMES,
 			FieldAccountConstants.FIELD_ACCOUNT_REQUIRED_NAMES, "account",
-			_getOrDefault(
-				FieldAccountConstants.FIELD_ACCOUNT_DEFAULTS,
-				analyticsConfiguration.syncedAccountFieldNames()),
+			SyncedFieldNamesUtil.getAccountFieldNames(analyticsConfiguration),
 			FieldAccountConstants.FIELD_ACCOUNT_TYPES);
 
 		fields.addAll(
@@ -98,7 +97,7 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 			FieldPeopleConstants.FIELD_CONTACT_EXAMPLES,
 			FieldPeopleConstants.FIELD_CONTACT_NAMES,
 			FieldPeopleConstants.FIELD_CONTACT_REQUIRED_NAMES, "contact",
-			analyticsConfiguration.syncedContactFieldNames(),
+			SyncedFieldNamesUtil.getContactFieldNames(analyticsConfiguration),
 			FieldPeopleConstants.FIELD_CONTACT_TYPES);
 
 		fields.addAll(
@@ -106,7 +105,7 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 				FieldPeopleConstants.FIELD_USER_EXAMPLES,
 				FieldPeopleConstants.FIELD_USER_NAMES,
 				FieldPeopleConstants.FIELD_USER_REQUIRED_NAMES, "user",
-				analyticsConfiguration.syncedUserFieldNames(),
+				SyncedFieldNamesUtil.getUserFieldNames(analyticsConfiguration),
 				FieldPeopleConstants.FIELD_USER_TYPES));
 
 		fields.addAll(
@@ -303,16 +302,6 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 		}
 
 		return fields;
-	}
-
-	private String[] _getOrDefault(
-		String[] defaultFieldNames, String[] fieldNames) {
-
-		if ((fieldNames != null) && (fieldNames.length > 0)) {
-			return fieldNames;
-		}
-
-		return defaultFieldNames;
 	}
 
 	private List<Field> _sort(List<Field> fields, Sort[] sorts) {

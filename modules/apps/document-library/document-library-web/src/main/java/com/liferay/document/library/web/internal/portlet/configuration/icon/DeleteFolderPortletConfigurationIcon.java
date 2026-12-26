@@ -67,7 +67,9 @@ public class DeleteFolderPortletConfigurationIcon
 
 			Folder folder = ActionUtil.getFolder(portletRequest);
 
-			if (DLFolderUtil.isRepositoryRoot(folder)) {
+			boolean repositoryRoot = DLFolderUtil.isRepositoryRoot(folder);
+
+			if (repositoryRoot) {
 				portletURL.setParameter(
 					ActionRequest.ACTION_NAME,
 					"/document_library/edit_repository");
@@ -81,7 +83,7 @@ public class DeleteFolderPortletConfigurationIcon
 				(ThemeDisplay)portletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
 
-			if (DLFolderUtil.isRepositoryRoot(folder) ||
+			if (repositoryRoot ||
 				!_dlTrashHelper.isTrashEnabled(
 					themeDisplay.getScopeGroupId(), folder.getRepositoryId())) {
 
@@ -115,7 +117,7 @@ public class DeleteFolderPortletConfigurationIcon
 
 			portletURL.setParameter("redirect", redirectURL.toString());
 
-			if (DLFolderUtil.isRepositoryRoot(folder)) {
+			if (repositoryRoot) {
 				portletURL.setParameter(
 					"repositoryId", String.valueOf(folder.getRepositoryId()));
 			}

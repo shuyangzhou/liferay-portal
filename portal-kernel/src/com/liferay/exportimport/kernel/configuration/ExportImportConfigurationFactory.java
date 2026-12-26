@@ -23,7 +23,6 @@ import jakarta.portlet.PortletRequest;
 
 import java.io.Serializable;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -177,8 +176,8 @@ public class ExportImportConfigurationFactory {
 			ExportImportConfigurationParameterMapFactoryUtil.
 				buildParameterMap();
 
-		Map<String, String[]> requestParameterMap = new LinkedHashMap<>(
-			portletRequest.getParameterMap());
+		Map<String, String[]> requestParameterMap =
+			portletRequest.getParameterMap();
 
 		requestParameterMap.forEach(parameterMap::putIfAbsent);
 

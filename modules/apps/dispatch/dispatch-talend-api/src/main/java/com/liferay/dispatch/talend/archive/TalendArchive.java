@@ -41,10 +41,6 @@ public class TalendArchive {
 		return _jobDirectory;
 	}
 
-	public String getJobJarParentDirectory() {
-		return _jobJarParentDirectory;
-	}
-
 	public String getJobJarPath() {
 		return _jobJarPath;
 	}

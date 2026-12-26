@@ -6,13 +6,11 @@
 package com.liferay.asset.list.web.internal.display.context;
 
 import com.liferay.asset.list.constants.AssetListActionKeys;
-import com.liferay.asset.list.constants.AssetListEntryTypeConstants;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.web.internal.security.permission.resource.AssetListEntryPermission;
 import com.liferay.asset.list.web.internal.security.permission.resource.AssetListPermission;
 import com.liferay.frontend.taglib.clay.servlet.taglib.display.context.SearchContainerManagementToolbarDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.petra.string.StringPool;
@@ -22,7 +20,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -100,55 +97,17 @@ public class AssetListManagementToolbarDisplayContext
 
 	@Override
 	public CreationMenu getCreationMenu() {
-		PortletDisplay portletDisplay = _themeDisplay.getPortletDisplay();
+		CreationMenu creationMenu = new CreationMenu();
 
-		return CreationMenuBuilder.addPrimaryDropdownItem(
-			dropdownItem -> {
-				dropdownItem.putData("action", "addAssetListEntry");
-				dropdownItem.putData(
-					"addAssetListEntryURL",
-					PortletURLBuilder.createActionURL(
-						liferayPortletResponse
-					).setActionName(
-						"/asset_list/add_asset_list_entry"
-					).setParameter(
-						"backURLTitle", portletDisplay.getPortletDisplayName()
-					).setParameter(
-						"type", AssetListEntryTypeConstants.TYPE_MANUAL
-					).buildString());
-				dropdownItem.putData(
-					"title",
-					LanguageUtil.format(
-						httpServletRequest, "add-x-collection",
-						AssetListEntryTypeConstants.TYPE_MANUAL_LABEL, true));
-				dropdownItem.setHref("#");
-				dropdownItem.setLabel(
-					LanguageUtil.get(httpServletRequest, "manual-collection"));
-			}
-		).addPrimaryDropdownItem(
-			dropdownItem -> {
-				dropdownItem.putData("action", "addAssetListEntry");
-				dropdownItem.putData(
-					"addAssetListEntryURL",
-					PortletURLBuilder.createActionURL(
-						liferayPortletResponse
-					).setActionName(
-						"/asset_list/add_asset_list_entry"
-					).setParameter(
-						"backURLTitle", portletDisplay.getPortletDisplayName()
-					).setParameter(
-						"type", AssetListEntryTypeConstants.TYPE_DYNAMIC
-					).buildString());
-				dropdownItem.putData(
-					"title",
-					LanguageUtil.format(
-						httpServletRequest, "add-x-collection",
-						AssetListEntryTypeConstants.TYPE_DYNAMIC_LABEL, true));
-				dropdownItem.setHref("#");
-				dropdownItem.setLabel(
-					LanguageUtil.get(httpServletRequest, "dynamic-collection"));
-			}
-		).build();
+		for (DropdownItem dropdownItem :
+				_assetListDisplayContext.getAddAssetListEntryDropdownItems()) {
+
+			dropdownItem.setHref("#");
+
+			creationMenu.addPrimaryDropdownItem(dropdownItem);
+		}
+
+		return creationMenu;
 	}
 
 	@Override

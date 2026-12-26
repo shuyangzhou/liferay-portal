@@ -8,7 +8,6 @@ package com.liferay.analytics.reports.web.internal.portlet.action;
 import com.liferay.analytics.reports.web.internal.constants.AnalyticsReportsPortletKeys;
 import com.liferay.analytics.reports.web.internal.data.provider.AnalyticsReportsDataProvider;
 import com.liferay.analytics.reports.web.internal.model.TimeRange;
-import com.liferay.analytics.reports.web.internal.model.TimeSpan;
 import com.liferay.analytics.reports.web.internal.model.TrafficChannel;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -76,14 +75,6 @@ public class GetTrafficSourcesMVCResourceCommand
 			String canonicalURL = ParamUtil.getString(
 				resourceRequest, "canonicalURL");
 
-			String timeSpanKey = ParamUtil.getString(
-				resourceRequest, "timeSpanKey", TimeSpan.defaultTimeSpanKey());
-
-			TimeSpan timeSpan = TimeSpan.of(timeSpanKey);
-
-			int timeSpanOffset = ParamUtil.getInteger(
-				resourceRequest, "timeSpanOffset");
-
 			JSONObject jsonObject = JSONUtil.put(
 				"trafficSources",
 				_getTrafficSourcesJSONArray(
@@ -92,7 +83,7 @@ public class GetTrafficSourcesMVCResourceCommand
 					ParamUtil.getString(resourceRequest, "experienceId"),
 					_portal.getLiferayPortletRequest(resourceRequest),
 					_portal.getLiferayPortletResponse(resourceResponse),
-					timeSpan.toTimeRange(timeSpanOffset), resourceBundle));
+					TimeRange.of(resourceRequest), resourceBundle));
 
 			JSONPortletResponseUtil.writeJSON(
 				resourceRequest, resourceResponse, jsonObject);

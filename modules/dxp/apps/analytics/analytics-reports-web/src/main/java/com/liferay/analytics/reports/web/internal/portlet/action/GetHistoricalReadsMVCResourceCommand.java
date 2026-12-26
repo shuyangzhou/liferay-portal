@@ -8,27 +8,11 @@ package com.liferay.analytics.reports.web.internal.portlet.action;
 import com.liferay.analytics.reports.web.internal.constants.AnalyticsReportsPortletKeys;
 import com.liferay.analytics.reports.web.internal.data.provider.AnalyticsReportsDataProvider;
 import com.liferay.analytics.reports.web.internal.model.HistoricalMetric;
-import com.liferay.analytics.reports.web.internal.model.TimeSpan;
-import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
-import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
-import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
+import com.liferay.analytics.reports.web.internal.model.TimeRange;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.ResourceRequest;
-import jakarta.portlet.ResourceResponse;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author David Arques
@@ -41,74 +25,22 @@ import org.osgi.service.component.annotations.Reference;
 	service = MVCResourceCommand.class
 )
 public class GetHistoricalReadsMVCResourceCommand
-	extends BaseMVCResourceCommand {
+	extends BaseHistoricalMetricMVCResourceCommand {
 
 	@Override
-	protected void doServeResource(
-			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
-		throws Exception {
+	protected HistoricalMetric getHistoricalMetric(
+			AnalyticsReportsDataProvider analyticsReportsDataProvider,
+			String canonicalURL, long companyId, String experienceId,
+			TimeRange timeRange)
+		throws PortalException {
 
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
-
-		try {
-			AnalyticsReportsDataProvider analyticsReportsDataProvider =
-				new AnalyticsReportsDataProvider(
-					_analyticsSettingsManager, _http);
-
-			String timeSpanKey = ParamUtil.getString(
-				resourceRequest, "timeSpanKey", TimeSpan.defaultTimeSpanKey());
-
-			TimeSpan timeSpan = TimeSpan.of(timeSpanKey);
-
-			int timeSpanOffset = ParamUtil.getInteger(
-				resourceRequest, "timeSpanOffset");
-
-			String canonicalURL = ParamUtil.getString(
-				resourceRequest, "canonicalURL");
-
-			HistoricalMetric historicalMetric =
-				analyticsReportsDataProvider.getHistoricalReadsHistoricalMetric(
-					_portal.getCompanyId(resourceRequest),
-					ParamUtil.getString(resourceRequest, "experienceId"),
-					timeSpan.toTimeRange(timeSpanOffset), canonicalURL);
-
-			jsonObject.put(
-				"analyticsReportsHistoricalReads",
-				historicalMetric.toJSONObject());
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)resourceRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			jsonObject.put(
-				"error",
-				_language.get(
-					themeDisplay.getRequest(), "an-unexpected-error-occurred"));
-		}
-
-		JSONPortletResponseUtil.writeJSON(
-			resourceRequest, resourceResponse, jsonObject);
+		return analyticsReportsDataProvider.getHistoricalReadsHistoricalMetric(
+			companyId, experienceId, timeRange, canonicalURL);
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		GetHistoricalReadsMVCResourceCommand.class);
-
-	@Reference
-	private AnalyticsSettingsManager _analyticsSettingsManager;
-
-	@Reference
-	private Http _http;
-
-	@Reference
-	private JSONFactory _jsonFactory;
-
-	@Reference
-	private Language _language;
-
-	@Reference
-	private Portal _portal;
+	@Override
+	protected String getKey() {
+		return "analyticsReportsHistoricalReads";
+	}
 
 }

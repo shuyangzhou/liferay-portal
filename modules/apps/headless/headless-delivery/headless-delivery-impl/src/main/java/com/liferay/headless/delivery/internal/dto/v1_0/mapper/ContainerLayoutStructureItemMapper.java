@@ -35,6 +35,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * @author Jürgen Kappler
@@ -128,12 +129,6 @@ public class ContainerLayoutStructureItemMapper
 				setType(() -> Type.SECTION);
 			}
 		};
-	}
-
-	private Object _getStyleProperty(
-		JSONObject stylesJSONObject, String propertyKey) {
-
-		return stylesJSONObject.get(propertyKey);
 	}
 
 	private FragmentLink _toFragmentLink(
@@ -234,8 +229,8 @@ public class ContainerLayoutStructureItemMapper
 					});
 				setBorderColor(
 					() -> {
-						Object borderColor = _getStyleProperty(
-							stylesJSONObject, "borderColor");
+						Object borderColor = stylesJSONObject.get(
+							"borderColor");
 
 						if (Validator.isNull(borderColor)) {
 							return null;
@@ -245,8 +240,8 @@ public class ContainerLayoutStructureItemMapper
 					});
 				setBorderRadius(
 					() -> {
-						Object borderRadius = _getStyleProperty(
-							stylesJSONObject, "borderRadius");
+						Object borderRadius = stylesJSONObject.get(
+							"borderRadius");
 
 						if (Validator.isNull(borderRadius)) {
 							return null;
@@ -258,8 +253,8 @@ public class ContainerLayoutStructureItemMapper
 					});
 				setBorderWidth(
 					() -> {
-						Object borderWidth = _getStyleProperty(
-							stylesJSONObject, "borderWidth");
+						Object borderWidth = stylesJSONObject.get(
+							"borderWidth");
 
 						if (Validator.isNull(borderWidth) ||
 							(GetterUtil.getInteger(borderWidth) == 0)) {
@@ -308,77 +303,24 @@ public class ContainerLayoutStructureItemMapper
 							JustifyConverter.convertToExternalValue(justify));
 					});
 				setMarginBottom(
-					() -> {
-						Object marginBottom = _getStyleProperty(
-							stylesJSONObject, "marginBottom");
-
-						if (Validator.isNull(marginBottom) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(marginBottom)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							MarginConverter.convertToExternalValue(
-								GetterUtil.getString(marginBottom)));
-					});
+					() -> _toSpacing(
+						MarginConverter::convertToExternalValue, "marginBottom",
+						stylesJSONObject));
 				setMarginLeft(
-					() -> {
-						Object marginLeft = _getStyleProperty(
-							stylesJSONObject, "marginLeft");
-
-						if (Validator.isNull(marginLeft) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(marginLeft)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							MarginConverter.convertToExternalValue(
-								GetterUtil.getString(marginLeft)));
-					});
+					() -> _toSpacing(
+						MarginConverter::convertToExternalValue, "marginLeft",
+						stylesJSONObject));
 				setMarginRight(
-					() -> {
-						Object marginRight = _getStyleProperty(
-							stylesJSONObject, "marginRight");
-
-						if (Validator.isNull(marginRight) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(marginRight)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							MarginConverter.convertToExternalValue(
-								GetterUtil.getString(marginRight)));
-					});
+					() -> _toSpacing(
+						MarginConverter::convertToExternalValue, "marginRight",
+						stylesJSONObject));
 				setMarginTop(
-					() -> {
-						Object marginTop = _getStyleProperty(
-							stylesJSONObject, "marginTop");
-
-						if (Validator.isNull(marginTop) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(marginTop)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							MarginConverter.convertToExternalValue(
-								GetterUtil.getString(marginTop)));
-					});
+					() -> _toSpacing(
+						MarginConverter::convertToExternalValue, "marginTop",
+						stylesJSONObject));
 				setOpacity(
 					() -> {
-						Object opacity = _getStyleProperty(
-							stylesJSONObject, "opacity");
+						Object opacity = stylesJSONObject.get("opacity");
 
 						if (Validator.isNull(opacity) ||
 							Objects.equals(opacity, "100")) {
@@ -389,77 +331,24 @@ public class ContainerLayoutStructureItemMapper
 						return GetterUtil.getInteger(opacity, 100);
 					});
 				setPaddingBottom(
-					() -> {
-						Object paddingBottom = _getStyleProperty(
-							stylesJSONObject, "paddingBottom");
-
-						if (Validator.isNull(paddingBottom) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(paddingBottom)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							PaddingConverter.convertToExternalValue(
-								GetterUtil.getString(paddingBottom)));
-					});
+					() -> _toSpacing(
+						PaddingConverter::convertToExternalValue,
+						"paddingBottom", stylesJSONObject));
 				setPaddingLeft(
-					() -> {
-						Object paddingLeft = _getStyleProperty(
-							stylesJSONObject, "paddingLeft");
-
-						if (Validator.isNull(paddingLeft) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(paddingLeft)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							PaddingConverter.convertToExternalValue(
-								GetterUtil.getString(paddingLeft)));
-					});
+					() -> _toSpacing(
+						PaddingConverter::convertToExternalValue, "paddingLeft",
+						stylesJSONObject));
 				setPaddingRight(
-					() -> {
-						Object paddingRight = _getStyleProperty(
-							stylesJSONObject, "paddingRight");
-
-						if (Validator.isNull(paddingRight) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(paddingRight)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							PaddingConverter.convertToExternalValue(
-								GetterUtil.getString(paddingRight)));
-					});
+					() -> _toSpacing(
+						PaddingConverter::convertToExternalValue,
+						"paddingRight", stylesJSONObject));
 				setPaddingTop(
-					() -> {
-						Object paddingTop = _getStyleProperty(
-							stylesJSONObject, "paddingTop");
-
-						if (Validator.isNull(paddingTop) ||
-							Validator.isNull(
-								MarginConverter.convertToExternalValue(
-									GetterUtil.getString(paddingTop)))) {
-
-							return null;
-						}
-
-						return GetterUtil.getInteger(
-							PaddingConverter.convertToExternalValue(
-								GetterUtil.getString(paddingTop)));
-					});
+					() -> _toSpacing(
+						PaddingConverter::convertToExternalValue, "paddingTop",
+						stylesJSONObject));
 				setShadow(
 					() -> {
-						Object shadow = _getStyleProperty(
-							stylesJSONObject, "shadow");
+						Object shadow = stylesJSONObject.get("shadow");
 
 						if (Validator.isNull(shadow)) {
 							return null;
@@ -487,6 +376,25 @@ public class ContainerLayoutStructureItemMapper
 					});
 			}
 		};
+	}
+
+	private Integer _toSpacing(
+		Function<String, String> function, String propertyKey,
+		JSONObject stylesJSONObject) {
+
+		Object value = stylesJSONObject.get(propertyKey);
+
+		if (Validator.isNull(value)) {
+			return null;
+		}
+
+		String externalValue = function.apply(GetterUtil.getString(value));
+
+		if (Validator.isNull(externalValue)) {
+			return null;
+		}
+
+		return GetterUtil.getInteger(externalValue);
 	}
 
 }

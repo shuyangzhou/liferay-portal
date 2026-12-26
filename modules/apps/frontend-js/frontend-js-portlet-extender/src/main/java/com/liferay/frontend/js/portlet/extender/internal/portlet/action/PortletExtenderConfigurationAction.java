@@ -49,7 +49,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.InputStream;
 import java.io.PrintWriter;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -74,8 +73,6 @@ public class PortletExtenderConfigurationAction
 		_ddmForm = ddm.getDDMForm(preferencesJSONObject.toString());
 
 		_ddmFormFieldsMap = _ddmForm.getDDMFormFieldsMap(true);
-
-		_populateFieldNames();
 	}
 
 	@Override
@@ -263,17 +260,6 @@ public class PortletExtenderConfigurationAction
 		).buildString();
 	}
 
-	private void _populateFieldNames() {
-		JSONArray fieldsJSONArray = _preferencesJSONObject.getJSONArray(
-			"fields");
-
-		for (int i = 0; i < fieldsJSONArray.length(); i++) {
-			JSONObject fieldJSONObject = fieldsJSONArray.getJSONObject(i);
-
-			_fieldNames.add(fieldJSONObject.getString("name"));
-		}
-	}
-
 	private void _setDDMFormValues(
 			DDMFormRenderingContext ddmFormRenderingContext,
 			ThemeDisplay themeDisplay)
@@ -331,7 +317,6 @@ public class PortletExtenderConfigurationAction
 	private final Map<String, DDMFormField> _ddmFormFieldsMap;
 	private final DDMFormRenderer _ddmFormRenderer;
 	private final DDMFormValuesFactory _ddmFormValuesFactory;
-	private final Set<String> _fieldNames = new HashSet<>();
 	private final JSONObject _preferencesJSONObject;
 
 }

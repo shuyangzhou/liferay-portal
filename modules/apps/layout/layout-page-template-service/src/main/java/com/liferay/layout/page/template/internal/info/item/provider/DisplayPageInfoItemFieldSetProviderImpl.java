@@ -17,7 +17,6 @@ import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.field.InfoFieldSetEntry;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.type.DisplayPageInfoFieldType;
-import com.liferay.info.field.type.InfoFieldType;
 import com.liferay.info.field.type.URLInfoFieldType;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
@@ -217,22 +216,18 @@ public class DisplayPageInfoItemFieldSetProviderImpl
 			infoItemReference, object, themeDisplay);
 	}
 
-	private InfoField<InfoFieldType> _getDefaultDisplayPageURLInfoField(
-		String namespace) {
+	private InfoField<DisplayPageInfoFieldType>
+		_getDefaultDisplayPageURLInfoField(String namespace) {
 
 		return InfoField.builder(
 			namespace
 		).infoFieldType(
-			_getDisplayPageInfoFieldType()
+			DisplayPageInfoFieldType.INSTANCE
 		).name(
 			"displayPageURL"
 		).labelInfoLocalizedValue(
 			InfoLocalizedValue.localize(getClass(), "default")
 		).build();
-	}
-
-	private InfoFieldType _getDisplayPageInfoFieldType() {
-		return DisplayPageInfoFieldType.INSTANCE;
 	}
 
 	private String _getExternalUniqueId(String externalReferenceCode) {
@@ -296,7 +291,7 @@ public class DisplayPageInfoItemFieldSetProviderImpl
 			infoFieldSetEntries.add(
 				InfoField.builder(
 				).infoFieldType(
-					_getDisplayPageInfoFieldType()
+					DisplayPageInfoFieldType.INSTANCE
 				).uniqueId(
 					_getUniqueId(
 						String.valueOf(
@@ -328,7 +323,7 @@ public class DisplayPageInfoItemFieldSetProviderImpl
 						_portal.addPreservedParameters(
 							themeDisplay,
 							StringBundler.concat(
-								groupFriendlyURL + _getURLSeparator(),
+								groupFriendlyURL, _getURLSeparator(),
 								layout.getFriendlyURL(locale), StringPool.SLASH,
 								_portal.getClassNameId(
 									infoItemReference.getClassName()),

@@ -70,10 +70,6 @@ public class AssetVocabularyMetric {
 		return _assetCategoryMetrics;
 	}
 
-	public String getKey() {
-		return _key;
-	}
-
 	public String getName() {
 		return _name;
 	}

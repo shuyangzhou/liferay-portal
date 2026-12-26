@@ -188,6 +188,49 @@ public class DBBuilder {
 	private void _generateSQLFile(String sqlDir, String fileName)
 		throws IOException, SQLException {
 
+		String template = FileUtil.read(
+			StringBundler.concat(sqlDir, "/", fileName, ".sql"));
+
+		if (fileName.equals("portal")) {
+			StringBundler sb = new StringBundler();
+
+			try (UnsyncBufferedReader unsyncBufferedReader =
+					new UnsyncBufferedReader(
+						new UnsyncStringReader(template))) {
+
+				String line = null;
+
+				while ((line = unsyncBufferedReader.readLine()) != null) {
+					if (line.startsWith("@include ")) {
+						int pos = line.indexOf(" ");
+
+						String includeFileName = line.substring(pos + 1);
+
+						File includeFile = new File(
+							sqlDir + "/" + includeFileName);
+
+						if (!includeFile.exists()) {
+							continue;
+						}
+
+						sb.append(FileUtil.read(includeFile));
+
+						sb.append("\n\n");
+					}
+					else {
+						sb.append(line);
+						sb.append("\n");
+					}
+				}
+			}
+
+			template = sb.toString();
+		}
+
+		if (Validator.isNull(template)) {
+			return;
+		}
+
 		for (DBType dbType : _dbTypes) {
 			DB db = DBManagerUtil.getDB(dbType, null);
 
@@ -195,56 +238,11 @@ public class DBBuilder {
 				continue;
 			}
 
-			String template = FileUtil.read(
-				StringBundler.concat(sqlDir, "/", fileName, ".sql"));
-
-			if (fileName.equals("portal")) {
-				StringBundler sb = new StringBundler();
-
-				try (UnsyncBufferedReader unsyncBufferedReader =
-						new UnsyncBufferedReader(
-							new UnsyncStringReader(template))) {
-
-					String line = null;
-
-					while ((line = unsyncBufferedReader.readLine()) != null) {
-						if (line.startsWith("@include ")) {
-							int pos = line.indexOf(" ");
-
-							String includeFileName = line.substring(pos + 1);
-
-							File includeFile = new File(
-								sqlDir + "/" + includeFileName);
-
-							if (!includeFile.exists()) {
-								continue;
-							}
-
-							sb.append(FileUtil.read(includeFile));
-
-							sb.append("\n\n");
-						}
-						else {
-							sb.append(line);
-							sb.append("\n");
-						}
-					}
-				}
-
-				template = sb.toString();
-			}
-
-			if (Validator.isNull(template)) {
-				return;
-			}
-
-			template = db.buildSQL(template);
-
 			FileUtil.write(
 				StringBundler.concat(
 					sqlDir, "/", fileName, "/", fileName, "-", db.getDBType(),
 					".sql"),
-				template);
+				db.buildSQL(template));
 		}
 	}
 

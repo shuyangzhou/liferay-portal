@@ -39,7 +39,6 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.FallbackKeysSettingsUtil;
 import com.liferay.portal.kernel.settings.Settings;
@@ -99,7 +98,6 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.entity.FileEntity;
-import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
@@ -437,7 +435,7 @@ public class AnalyticsBatchExportImportManagerImpl
 		_checkOAuth2Application(analyticsConfiguration, companyId);
 
 		HttpUriRequest httpUriRequest = _buildHttpUriRequest(
-			null, analyticsConfiguration.liferayAnalyticsDataSourceId(),
+			analyticsConfiguration.liferayAnalyticsDataSourceId(),
 			_secretResolver.resolve(
 				companyId,
 				SecretContextFactory.fromSettings(
@@ -446,7 +444,7 @@ public class AnalyticsBatchExportImportManagerImpl
 						companyId, AnalyticsConfiguration.class.getName())),
 				analyticsConfiguration.
 					liferayAnalyticsFaroBackendSecuritySignature()),
-			HttpMethods.GET, analyticsConfiguration.liferayAnalyticsProjectId(),
+			analyticsConfiguration.liferayAnalyticsProjectId(),
 			analyticsConfiguration.liferayAnalyticsFaroBackendURL() +
 				"/api/1.0/data-sources/" +
 					analyticsConfiguration.liferayAnalyticsDataSourceId());
@@ -454,66 +452,27 @@ public class AnalyticsBatchExportImportManagerImpl
 		_execute(analyticsConfiguration, companyId, httpUriRequest);
 	}
 
-	@Reference
-	protected BatchEngineExportTaskExecutor batchEngineExportTaskExecutor;
-
 	private HttpUriRequest _buildHttpUriRequest(
-		String body, String dataSourceId, String faroBackendSecuritySignature,
-		String method, String projectId, String url) {
+		String dataSourceId, String faroBackendSecuritySignature,
+		String projectId, String url) {
 
-		HttpUriRequest httpUriRequest = null;
+		HttpUriRequest httpUriRequest = new HttpGet(url);
 
-		if (method.equals(HttpMethods.GET)) {
-			httpUriRequest = new HttpGet(url);
-		}
-		else if (method.equals(HttpMethods.POST)) {
-			HttpPost httpPost = new HttpPost(url);
-
-			if (Validator.isNotNull(body)) {
-				httpPost.setEntity(
-					new StringEntity(body, StandardCharsets.UTF_8));
-			}
-
-			httpUriRequest = httpPost;
-		}
-
-		if (httpUriRequest != null) {
-			httpUriRequest.setHeader("Content-Type", "application/json");
-			httpUriRequest.setHeader("OSB-Asah-Data-Source-ID", dataSourceId);
-			httpUriRequest.setHeader(
-				"OSB-Asah-Faro-Backend-Security-Signature",
-				faroBackendSecuritySignature);
-			httpUriRequest.setHeader("OSB-Asah-Project-ID", projectId);
-		}
+		httpUriRequest.setHeader("Content-Type", "application/json");
+		httpUriRequest.setHeader("OSB-Asah-Data-Source-ID", dataSourceId);
+		httpUriRequest.setHeader(
+			"OSB-Asah-Faro-Backend-Security-Signature",
+			faroBackendSecuritySignature);
+		httpUriRequest.setHeader("OSB-Asah-Project-ID", projectId);
 
 		return httpUriRequest;
 	}
 
 	private void _checkCompany(long companyId) {
-		if (_analyticsConfigurationRegistry.isActive()) {
-			return;
+		if (!_isEnabled(companyId)) {
+			throw new IllegalStateException(
+				"Analytics batch export/import is disabled");
 		}
-
-		if (_log.isDebugEnabled()) {
-			_log.debug("Analytics configuration tracker is inactive");
-		}
-
-		AnalyticsConfiguration analyticsConfiguration =
-			_analyticsConfigurationRegistry.getAnalyticsConfiguration(
-				companyId);
-
-		if (Validator.isNotNull(
-				analyticsConfiguration.liferayAnalyticsEndpointURL())) {
-
-			return;
-		}
-
-		if (_log.isDebugEnabled()) {
-			_log.debug("Analytics configuration endpoint URL is null");
-		}
-
-		throw new IllegalStateException(
-			"Analytics batch export/import is disabled");
 	}
 
 	private void _checkEndpoints(
@@ -705,7 +664,7 @@ public class AnalyticsBatchExportImportManagerImpl
 		return null;
 	}
 
-	private CloseableHttpResponse _execute(
+	private void _execute(
 			AnalyticsConfiguration analyticsConfiguration, long companyId,
 			HttpUriRequest httpUriRequest)
 		throws Exception {
@@ -727,17 +686,13 @@ public class AnalyticsBatchExportImportManagerImpl
 				GetterUtil.getString(responseJSONObject.getString("state")),
 				"DISCONNECTED");
 
-			if ((statusLine.getStatusCode() != HttpStatus.SC_FORBIDDEN) &&
-				!disconnected) {
+			if ((statusLine.getStatusCode() == HttpStatus.SC_FORBIDDEN) ||
+				disconnected) {
 
-				return closeableHttpResponse;
+				_processInvalidTokenMessage(
+					analyticsConfiguration, companyId, disconnected,
+					responseJSONObject.getString("message"));
 			}
-
-			_processInvalidTokenMessage(
-				analyticsConfiguration, companyId, disconnected,
-				responseJSONObject.getString("message"));
-
-			return closeableHttpResponse;
 		}
 		catch (UnknownHostException unknownHostException) {
 			_checkEndpoints(analyticsConfiguration, companyId);

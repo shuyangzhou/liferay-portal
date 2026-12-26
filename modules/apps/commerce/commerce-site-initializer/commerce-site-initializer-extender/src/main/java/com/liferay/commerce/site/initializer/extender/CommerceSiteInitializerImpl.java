@@ -973,10 +973,6 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 			cpDefinition.getCPDefinitionId(),
 			cpInstancePropertiesJSONObject.getString("cpInstanceSku"));
 
-		if (cpInstance == null) {
-			return;
-		}
-
 		String propertyType = cpInstancePropertiesJSONObject.getString(
 			"propertyType");
 

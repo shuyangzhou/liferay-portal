@@ -20,7 +20,7 @@ if (auditEventId > 0) {
 	if (auditEvent != null) {
 		auditEvent = auditEvent.toEscapedModel();
 
-		eventTypeAction = (String)PortalClassInvoker.invoke(new MethodKey(ClassResolverUtil.resolve("com.liferay.portal.kernel.security.permission.ResourceActionsUtil", PortalClassLoaderUtil.getClassLoader()), "getAction", HttpServletRequest.class, String.class), request, auditEvent.getEventType());
+		eventTypeAction = ResourceActionsUtil.getAction(request, auditEvent.getEventType());
 	}
 }
 
@@ -62,7 +62,7 @@ renderResponse.setTitle((auditEvent == null) ? "audit-event" : auditEvent.getEve
 			<aui:field-wrapper label="resource-name">
 				<%= auditEvent.getClassName() %>
 
-				(<%= (String)PortalClassInvoker.invoke(new MethodKey(ClassResolverUtil.resolve("com.liferay.portal.kernel.security.permission.ResourceActionsUtil", PortalClassLoaderUtil.getClassLoader()), "getModelResource", HttpServletRequest.class, String.class), request, auditEvent.getClassName()) %>)
+				(<%= ResourceActionsUtil.getModelResource(request, auditEvent.getClassName()) %>)
 			</aui:field-wrapper>
 
 			<aui:field-wrapper label="resource-action">

@@ -13,8 +13,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.Country;
@@ -32,14 +30,11 @@ import com.liferay.portal.kernel.service.PhoneLocalServiceUtil;
 import com.liferay.portal.kernel.service.RegionServiceUtil;
 import com.liferay.portal.kernel.service.WebsiteLocalServiceUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.social.kernel.model.SocialRequestConstants;
 import com.liferay.social.kernel.service.SocialRelationLocalServiceUtil;
 import com.liferay.social.kernel.service.SocialRequestLocalServiceUtil;
-
-import java.lang.reflect.Field;
 
 import java.util.List;
 
@@ -68,27 +63,6 @@ public class ContactsUtil {
 			ContactsConstants.FILTER_BY_GROUP.length());
 
 		return GetterUtil.getLong(groupIdString);
-	}
-
-	public static String[] getPortalPropsValue(String key) {
-		try {
-			ClassLoader portalClassLoader =
-				PortalClassLoaderUtil.getClassLoader();
-
-			Class<?> targetClass = portalClassLoader.loadClass(
-				"com.liferay.portal.kernel.util.PropsValues");
-
-			Field field = targetClass.getField(key);
-
-			return (String[])field.get((Object)null);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return null;
 	}
 
 	public static long getSocialRelationType(String filterBy) {
@@ -414,17 +388,11 @@ public class ContactsUtil {
 					_getVCardListTypeName(website.getListType())));
 
 			sb.append(StringPool.COLON);
-
-			String url = website.getUrl();
-
-			sb.append(url.replaceAll(StringPool.COLON, "\\:"));
-
+			sb.append(website.getUrl());
 			sb.append(StringPool.NEW_LINE);
 		}
 
 		return sb.toString();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(ContactsUtil.class);
 
 }

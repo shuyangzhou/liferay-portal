@@ -8,10 +8,8 @@ package com.liferay.commerce.tax.engine.remote.internal.frontend.taglib.servlet.
 import com.liferay.commerce.constants.CommerceTaxScreenNavigationConstants;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationCategory;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -34,10 +32,7 @@ public class RemoteCommerceTaxMethodConfigurationScreenNavigationCategory
 
 	@Override
 	public String getLabel(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return language.get(resourceBundle, "configuration");
+		return language.get(locale, "configuration");
 	}
 
 	@Override

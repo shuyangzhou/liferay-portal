@@ -67,9 +67,6 @@ public class ConfigurationImpl implements Configuration {
 
 			_configurationCache.put(key, value);
 		}
-		else if (_PRINT_DUPLICATE_CALLS_TO_GET) {
-			System.out.println("Duplicate call to get " + key);
-		}
 
 		if (value instanceof String) {
 			return (String)value;
@@ -82,22 +79,16 @@ public class ConfigurationImpl implements Configuration {
 	public String get(String key, Filter filter) {
 		FilterCacheKey filterCacheKey = new FilterCacheKey(key, filter);
 
-		Object value = null;
-
-		if (filterCacheKey != null) {
-			value = _configurationFilterCache.get(filterCacheKey);
-		}
+		Object value = _configurationFilterCache.get(filterCacheKey);
 
 		if (value == null) {
 			value = _classLoaderAggregateProperties.getString(key, filter);
 
-			if (filterCacheKey != null) {
-				if (value == null) {
-					value = _nullValue;
-				}
-
-				_configurationFilterCache.put(filterCacheKey, value);
+			if (value == null) {
+				value = _nullValue;
 			}
+
+			_configurationFilterCache.put(filterCacheKey, value);
 		}
 
 		if (value instanceof String) {
@@ -131,11 +122,7 @@ public class ConfigurationImpl implements Configuration {
 	public String[] getArray(String key, Filter filter) {
 		FilterCacheKey filterCacheKey = new FilterCacheKey(key, filter);
 
-		Object value = null;
-
-		if (filterCacheKey != null) {
-			value = _configurationFilterArrayCache.get(filterCacheKey);
-		}
+		Object value = _configurationFilterArrayCache.get(filterCacheKey);
 
 		if (value == null) {
 			String[] array = _classLoaderAggregateProperties.getStringArray(
@@ -143,9 +130,7 @@ public class ConfigurationImpl implements Configuration {
 
 			value = _fixArrayValue(array);
 
-			if (filterCacheKey != null) {
-				_configurationFilterArrayCache.put(filterCacheKey, value);
-			}
+			_configurationFilterArrayCache.put(filterCacheKey, value);
 		}
 
 		if (value instanceof String[]) {
@@ -230,11 +215,6 @@ public class ConfigurationImpl implements Configuration {
 		}
 	}
 
-	@SuppressWarnings("unchecked")
-	private Map<String, Object> _castPropertiesToMap(Properties properties) {
-		return (Map)properties;
-	}
-
 	private Object _fixArrayValue(String[] array) {
 		Object value = _nullValue;
 
@@ -262,8 +242,6 @@ public class ConfigurationImpl implements Configuration {
 	}
 
 	private static final String[] _EMPTY_ARRAY = new String[0];
-
-	private static final boolean _PRINT_DUPLICATE_CALLS_TO_GET = false;
 
 	private static final Object _nullValue = new Object();
 

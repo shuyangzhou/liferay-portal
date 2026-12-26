@@ -20,8 +20,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.io.Serializable;
 
 import java.lang.reflect.InvocationHandler;
@@ -74,15 +72,6 @@ public class LayoutStagingHandler implements InvocationHandler, Serializable {
 
 			if (methodName.equals("getLayoutType")) {
 				return _getLayoutType();
-			}
-
-			if (methodName.equals("getRegularURL")) {
-				Class<?> layoutRevisionClass = _layoutRevision.getClass();
-
-				method = layoutRevisionClass.getMethod(
-					methodName, HttpServletRequest.class);
-
-				return method.invoke(_layoutRevision, arguments);
 			}
 
 			if (methodName.equals("toEscapedModel")) {
@@ -289,15 +278,16 @@ public class LayoutStagingHandler implements InvocationHandler, Serializable {
 			"getCssText", "getDescription", "getDescriptionMap",
 			"getKeywordsMap", "getGroupId", "getHTMLTitle", "getIconImage",
 			"getIconImageId", "getKeywords", "getLayoutSet", "getModifiedDate",
-			"getName", "getNameMap", "getRobots", "getRobotsMap", "getTarget",
-			"getTheme", "getThemeId", "getThemeSetting", "getTitle",
-			"getTitleMap", "getTypeSettings", "getTypeSettingsProperties",
-			"getTypeSettingsProperty", "isContentDisplayPage", "isCustomizable",
-			"isEscapedModel", "isIconImage", "isInheritLookAndFeel",
-			"setColorSchemeId", "setCss", "setDescription", "setDescriptionMap",
-			"setEscapedModel", "setGroupId", "setIconImage", "setIconImageId",
-			"setKeywords", "setKeywordsMap", "setModifiedDate", "setName",
-			"setNameMap", "setRobots", "setRobotsMap", "setThemeId", "setTitle",
+			"getName", "getNameMap", "getRegularURL", "getRobots",
+			"getRobotsMap", "getTarget", "getTheme", "getThemeId",
+			"getThemeSetting", "getTitle", "getTitleMap", "getTypeSettings",
+			"getTypeSettingsProperties", "getTypeSettingsProperty",
+			"isContentDisplayPage", "isCustomizable", "isEscapedModel",
+			"isIconImage", "isInheritLookAndFeel", "setColorSchemeId", "setCss",
+			"setDescription", "setDescriptionMap", "setEscapedModel",
+			"setGroupId", "setIconImage", "setIconImageId", "setKeywords",
+			"setKeywordsMap", "setModifiedDate", "setName", "setNameMap",
+			"setRobots", "setRobotsMap", "setThemeId", "setTitle",
 			"setTitleMap", "setTypeSettings", "setTypeSettingsProperties"));
 
 	private final Layout _layout;

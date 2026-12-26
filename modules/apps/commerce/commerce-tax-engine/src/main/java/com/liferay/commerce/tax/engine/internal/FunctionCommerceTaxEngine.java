@@ -151,7 +151,7 @@ public class FunctionCommerceTaxEngine implements CommerceTaxEngine {
 		return JSONUtil.put(
 			"commerceTaxCalculateRequest",
 			_getCommerceTaxCalculateRequestJSONObject(
-				commerceChannel, commerceTaxCalculateRequest)
+				commerceChannel, commerceTaxCalculateRequest, commerceTaxMethod)
 		).put(
 			"typeSettings", jsonObject
 		);
@@ -159,7 +159,8 @@ public class FunctionCommerceTaxEngine implements CommerceTaxEngine {
 
 	private JSONObject _getCommerceTaxCalculateRequestJSONObject(
 			CommerceChannel commerceChannel,
-			CommerceTaxCalculateRequest commerceTaxCalculateRequest)
+			CommerceTaxCalculateRequest commerceTaxCalculateRequest,
+			CommerceTaxMethod commerceTaxMethod)
 		throws Exception {
 
 		JSONObject commerceTaxCalculateRequestJSONObject =
@@ -213,10 +214,6 @@ public class FunctionCommerceTaxEngine implements CommerceTaxEngine {
 
 		commerceTaxCalculateRequestJSONObject.put(
 			"shippingAddress", commerceShippingAddressJSONObject);
-
-		CommerceTaxMethod commerceTaxMethod =
-			_commerceTaxMethodLocalService.fetchCommerceTaxMethod(
-				commerceChannel.getGroupId(), getKey());
 
 		CommerceTaxCategoryMapping commerceTaxCategoryMapping =
 			_commerceTaxCategoryMappingLocalService.

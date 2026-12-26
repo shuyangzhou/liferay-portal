@@ -13,9 +13,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory
 import com.liferay.petra.reflect.GenericUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -35,11 +32,6 @@ public class AnalyticsReportsInfoItemRegistryImpl
 		}
 
 		return _serviceTrackerMap.getService(key);
-	}
-
-	@Override
-	public List<AnalyticsReportsInfoItem<?>> getAnalyticsReportsInfoItems() {
-		return new ArrayList<>(_serviceTrackerMap.values());
 	}
 
 	@Activate

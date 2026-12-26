@@ -126,7 +126,7 @@ public class TrashDisplayContext {
 		long classNameId = getClassNameId();
 
 		if (classNameId > 0) {
-			className = PortalUtil.getClassName(getClassNameId());
+			className = PortalUtil.getClassName(classNameId);
 		}
 
 		return className;
@@ -369,7 +369,7 @@ public class TrashDisplayContext {
 			portletURL.setParameter("displayStyle", displayStyle);
 		}
 
-		String keywords = ParamUtil.getString(_httpServletRequest, "keywords");
+		String keywords = getKeywords();
 
 		if (Validator.isNotNull(keywords)) {
 			portletURL.setParameter("keywords", keywords);
@@ -510,7 +510,7 @@ public class TrashDisplayContext {
 		long classPK = getClassPK();
 
 		if ((classPK > 0) && (trashHandler != null)) {
-			_trashRenderer = trashHandler.getTrashRenderer(getClassPK());
+			_trashRenderer = trashHandler.getTrashRenderer(classPK);
 		}
 
 		return _trashRenderer;

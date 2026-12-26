@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 import org.osgi.framework.Bundle;
@@ -32,8 +31,10 @@ public class NPMResolverImpl implements NPMResolver {
 
 		_npmRegistry = npmRegistry;
 
-		_jsPackageIdentifier = _resolveJSPackageIdentifier(
-			bundle, packageJSONObject);
+		_jsPackageIdentifier = StringBundler.concat(
+			bundle.getBundleId(), StringPool.SLASH,
+			packageJSONObject.getString("name"), StringPool.AT,
+			packageJSONObject.getString("version"));
 		_packageNamesMap = _loadPackageNamesMap(packagesJSONObject);
 	}
 
@@ -93,61 +94,21 @@ public class NPMResolverImpl implements NPMResolver {
 	private Map<String, String> _loadPackageNamesMap(
 		JSONObject packagesJSONObject) {
 
-		try {
-			Map<String, String> map = new HashMap<>();
+		Map<String, String> map = new HashMap<>();
 
-			Iterator<String> iterator = packagesJSONObject.keys();
+		for (String packageId : packagesJSONObject.keySet()) {
+			JSONObject packageJSONObject = packagesJSONObject.getJSONObject(
+				packageId);
 
-			while (iterator.hasNext()) {
-				String packageId = iterator.next();
+			JSONObject destJSONObject = packageJSONObject.getJSONObject("dest");
+			JSONObject srcJSONObject = packageJSONObject.getJSONObject("src");
 
-				JSONObject packageJSONObject = packagesJSONObject.getJSONObject(
-					packageId);
-
-				JSONObject srcJSONObject = packageJSONObject.getJSONObject(
-					"src");
-				JSONObject destJSONObject = packageJSONObject.getJSONObject(
-					"dest");
-
-				map.put(
-					srcJSONObject.getString("name"),
-					destJSONObject.getString("name"));
-			}
-
-			return map;
+			map.put(
+				srcJSONObject.getString("name"),
+				destJSONObject.getString("name"));
 		}
-		catch (IllegalStateException illegalStateException) {
-			throw illegalStateException;
-		}
-		catch (Exception exception) {
-			throw new RuntimeException(exception);
-		}
-	}
 
-	private String _resolveJSPackageIdentifier(
-		Bundle bundle, JSONObject packageJSONObject) {
-
-		try {
-			StringBundler sb = new StringBundler(5);
-
-			sb.append(bundle.getBundleId());
-			sb.append(StringPool.SLASH);
-
-			String name = packageJSONObject.getString("name");
-
-			sb.append(name);
-
-			sb.append(StringPool.AT);
-
-			String version = packageJSONObject.getString("version");
-
-			sb.append(version);
-
-			return sb.toString();
-		}
-		catch (Exception exception) {
-			throw new RuntimeException(exception);
-		}
+		return map;
 	}
 
 	private final String _jsPackageIdentifier;

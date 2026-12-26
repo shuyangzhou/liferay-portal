@@ -5,9 +5,7 @@
 
 package com.liferay.change.tracking.internal.spi.reference;
 
-import com.liferay.change.tracking.internal.reference.TableReferenceAppender;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
-import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
 import com.liferay.expando.kernel.model.ExpandoColumnTable;
 import com.liferay.expando.kernel.model.ExpandoRowTable;
 import com.liferay.expando.kernel.model.ExpandoTableTable;
@@ -24,10 +22,9 @@ import java.util.Set;
 /**
  * @author Preston Crary
  */
-public class ExpandoTableReferenceAppender implements TableReferenceAppender {
+public class ExpandoTableReferenceAppender {
 
-	@Override
-	public <T extends Table<T>> void appendChildTableReferences(
+	public static <T extends Table<T>> void appendChildTableReferences(
 		Class<? extends BaseModel<?>> modelClass,
 		Column<T, Long> primaryKeyColumn,
 		ChildTableReferenceInfoBuilder<T> childTableReferenceInfoBuilder) {
@@ -70,13 +67,6 @@ public class ExpandoTableReferenceAppender implements TableReferenceAppender {
 					ClassNameTable.INSTANCE.value.eq(modelClass.getName())
 				)
 			));
-	}
-
-	@Override
-	public <T extends Table<T>> void appendParentTableReferences(
-		Class<? extends BaseModel<?>> modelClass,
-		Column<T, Long> primaryKeyColumn,
-		ParentTableReferenceInfoBuilder<T> parentTableReferenceInfoBuilder) {
 	}
 
 	private static final Set<Table<?>> _excludeTables = new HashSet<>(

@@ -8,12 +8,10 @@ package com.liferay.portlet.documentlibrary.model.impl;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
-import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
@@ -86,13 +84,7 @@ public class DLFileShortcutImpl extends DLFileShortcutBaseImpl {
 				return false;
 			}
 
-			Repository repository = RepositoryLocalServiceUtil.getRepository(
-				repositoryId);
-
-			DLFolder dlFolder = DLFolderLocalServiceUtil.getFolder(
-				repository.getDlFolderId());
-
-			return dlFolder.isHidden();
+			return RepositoryLocalServiceUtil.isHidden(repositoryId);
 		}
 		catch (PortalException portalException) {
 			if (_log.isWarnEnabled()) {

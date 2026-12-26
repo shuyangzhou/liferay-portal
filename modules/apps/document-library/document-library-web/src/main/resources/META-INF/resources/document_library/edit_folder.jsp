@@ -77,7 +77,7 @@ renderResponse.setTitle(dlEditFolderDisplayContext.getHeaderTitle());
 
 						<aui:input disabled="<%= !dlEditFolderDisplayContext.hasUpdateDLFolderPermission() %>" name="name" />
 
-						<c:if test="<%= dlEditFolderDisplayContext.isShowDescription() %>">
+						<c:if test="<%= dlEditFolderDisplayContext.isSupportsMetadata() %>">
 							<aui:input disabled="<%= !dlEditFolderDisplayContext.hasUpdateDLFolderPermission() %>" name="description" />
 						</c:if>
 

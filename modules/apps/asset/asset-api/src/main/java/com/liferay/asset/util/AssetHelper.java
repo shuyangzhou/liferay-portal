@@ -91,11 +91,6 @@ public interface AssetHelper {
 	}
 
 	public Hits search(
-			HttpServletRequest httpServletRequest,
-			AssetEntryQuery assetEntryQuery, int start, int end)
-		throws Exception;
-
-	public Hits search(
 			SearchContext searchContext, AssetEntryQuery assetEntryQuery,
 			int start, int end)
 		throws Exception;

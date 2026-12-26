@@ -62,13 +62,6 @@ public class ExperimentSettingsUtilTest {
 
 		Assert.assertEquals(
 			dxpVariantsSettings.toString(), 1, dxpVariantsSettings.size());
-
-		Map<String, DXPVariantSettings> dxpVariantsSettingsMap =
-			experimentSettings.getDXPVariantsSettingsMap();
-
-		Assert.assertEquals(
-			dxpVariantsSettingsMap.toString(), 1,
-			dxpVariantsSettingsMap.size());
 	}
 
 }

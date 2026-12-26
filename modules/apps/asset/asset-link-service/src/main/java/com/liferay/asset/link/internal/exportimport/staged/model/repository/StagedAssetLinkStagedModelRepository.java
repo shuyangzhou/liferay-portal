@@ -23,7 +23,9 @@ import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 
 import java.util.Collections;
@@ -80,10 +82,8 @@ public class StagedAssetLinkStagedModelRepository
 			String uuid, long groupId, String className, String extraData)
 		throws PortalException {
 
-		StagedAssetLink stagedAssetLink =
-			StagedAssetLinkStagedModelRepositoryUtil.fetchExistingAssetLink(
-				groupId, _parseAssetEntry1Uuid(uuid),
-				_parseAssetEntry2Uuid(uuid));
+		StagedAssetLink stagedAssetLink = fetchStagedModelByUuidAndGroupId(
+			uuid, groupId);
 
 		if (stagedAssetLink != null) {
 			deleteStagedModel(stagedAssetLink);
@@ -102,7 +102,45 @@ public class StagedAssetLinkStagedModelRepository
 	public StagedAssetLink fetchStagedModelByUuidAndGroupId(
 		String uuid, long groupId) {
 
-		return null;
+		if (Validator.isNull(uuid)) {
+			return null;
+		}
+
+		try {
+			AssetEntry assetEntry1 = _stagingAssetEntryHelper.fetchAssetEntry(
+				groupId, _parseAssetEntry1Uuid(uuid));
+			AssetEntry assetEntry2 = _stagingAssetEntryHelper.fetchAssetEntry(
+				groupId, _parseAssetEntry2Uuid(uuid));
+
+			if ((assetEntry1 == null) || (assetEntry2 == null)) {
+				return null;
+			}
+
+			DynamicQuery dynamicQuery = _assetLinkLocalService.dynamicQuery();
+
+			Property entryId1IdProperty = PropertyFactoryUtil.forName(
+				"entryId1");
+
+			dynamicQuery.add(entryId1IdProperty.eq(assetEntry1.getEntryId()));
+
+			Property entryId2IdProperty = PropertyFactoryUtil.forName(
+				"entryId2");
+
+			dynamicQuery.add(entryId2IdProperty.eq(assetEntry2.getEntryId()));
+
+			List<AssetLink> assetLinks = _assetLinkLocalService.dynamicQuery(
+				dynamicQuery);
+
+			if (assetLinks.isEmpty()) {
+				return null;
+			}
+
+			return ModelAdapterUtil.adapt(
+				assetLinks.get(0), AssetLink.class, StagedAssetLink.class);
+		}
+		catch (PortalException portalException) {
+			throw new SystemException(portalException);
+		}
 	}
 
 	@Override

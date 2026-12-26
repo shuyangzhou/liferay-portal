@@ -390,35 +390,12 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 		for (SiteNavigationMenuItem siteNavigationMenuItem :
 				siteNavigationMenuItems) {
 
-			long parentSiteNavigationMenuItemId =
-				siteNavigationMenuItem.getParentSiteNavigationMenuItemId();
+			List<SiteNavigationMenuItem> childSiteNavigationMenuItems =
+				siteNavigationMenuItemsMap.computeIfAbsent(
+					siteNavigationMenuItem.getParentSiteNavigationMenuItemId(),
+					parentSiteNavigationMenuItemId -> new ArrayList<>());
 
-			if (siteNavigationMenuItemsMap.containsKey(
-					parentSiteNavigationMenuItemId)) {
-
-				continue;
-			}
-
-			for (SiteNavigationMenuItem childSiteNavigationMenuItem :
-					siteNavigationMenuItems) {
-
-				if (parentSiteNavigationMenuItemId !=
-						childSiteNavigationMenuItem.
-							getParentSiteNavigationMenuItemId()) {
-
-					continue;
-				}
-
-				List<SiteNavigationMenuItem> parentSiteNavigationMenuItems =
-					siteNavigationMenuItemsMap.getOrDefault(
-						parentSiteNavigationMenuItemId, new ArrayList<>());
-
-				parentSiteNavigationMenuItems.add(childSiteNavigationMenuItem);
-
-				siteNavigationMenuItemsMap.put(
-					parentSiteNavigationMenuItemId,
-					parentSiteNavigationMenuItems);
-			}
+			childSiteNavigationMenuItems.add(siteNavigationMenuItem);
 		}
 
 		return siteNavigationMenuItemsMap;

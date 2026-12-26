@@ -8,11 +8,15 @@ package com.liferay.notification.internal.scheduler;
 import com.liferay.notification.constants.NotificationConstants;
 import com.liferay.notification.constants.NotificationQueueEntryConstants;
 import com.liferay.notification.internal.configuration.NotificationQueueConfiguration;
+import com.liferay.notification.model.NotificationQueueEntry;
 import com.liferay.notification.service.NotificationQueueEntryLocalService;
 import com.liferay.notification.type.NotificationType;
 import com.liferay.notification.type.NotificationTypeServiceTracker;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
 import com.liferay.portal.kernel.scheduler.TimeUnit;
 import com.liferay.portal.kernel.scheduler.TriggerConfiguration;
@@ -55,7 +59,7 @@ public class CheckNotificationQueueEntrySchedulerJobConfiguration
 			long deleteInterval =
 				_notificationQueueConfiguration.deleteInterval() * Time.MINUTE;
 
-			_notificationQueueEntryLocalService.deleteNotificationQueueEntries(
+			_deleteNotificationQueueEntries(
 				new Date(System.currentTimeMillis() - deleteInterval));
 		};
 	}
@@ -71,6 +75,29 @@ public class CheckNotificationQueueEntrySchedulerJobConfiguration
 	protected void activate(Map<String, Object> properties) {
 		_notificationQueueConfiguration = ConfigurableUtil.createConfigurable(
 			NotificationQueueConfiguration.class, properties);
+	}
+
+	private void _deleteNotificationQueueEntries(Date date)
+		throws PortalException {
+
+		_notificationQueueEntryLocalService.deleteNotificationQueueEntries(
+			date);
+
+		ActionableDynamicQuery actionableDynamicQuery =
+			_notificationQueueEntryLocalService.getActionableDynamicQuery();
+
+		actionableDynamicQuery.setAddCriteriaMethod(
+			dynamicQuery -> {
+				dynamicQuery.add(RestrictionsFactoryUtil.isNull("sentDate"));
+				dynamicQuery.add(
+					RestrictionsFactoryUtil.lt("createDate", date));
+			});
+		actionableDynamicQuery.setPerformActionMethod(
+			(NotificationQueueEntry notificationQueueEntry) ->
+				_notificationQueueEntryLocalService.
+					deleteNotificationQueueEntry(notificationQueueEntry));
+
+		actionableDynamicQuery.performActions();
 	}
 
 	private volatile NotificationQueueConfiguration

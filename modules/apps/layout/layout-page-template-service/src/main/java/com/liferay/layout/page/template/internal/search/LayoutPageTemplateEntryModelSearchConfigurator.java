@@ -28,11 +28,6 @@ public class LayoutPageTemplateEntryModelSearchConfigurator
 	}
 
 	@Override
-	public long getCompanyId() {
-		return ModelSearchConfigurator.super.getCompanyId();
-	}
-
-	@Override
 	public String[] getDefaultSelectedFieldNames() {
 		return new String[] {
 			Field.COMPANY_ID, Field.ENTRY_CLASS_NAME, Field.ENTRY_CLASS_PK,

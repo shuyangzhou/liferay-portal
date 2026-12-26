@@ -12,8 +12,6 @@ public class ApplicationListWebKeys {
 
 	public static final String GROUP_PROVIDER = "GROUP_PROVIDER";
 
-	public static final String PANEL_APP = "PANEL_APP";
-
 	public static final String PANEL_APP_REGISTRY = "PANEL_APP_REGISTRY";
 
 	public static final String PANEL_CATEGORY = "PANEL_CATEGORY";

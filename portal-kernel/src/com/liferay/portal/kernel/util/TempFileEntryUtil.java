@@ -7,6 +7,7 @@ package com.liferay.portal.kernel.util;
 
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.util.DLAppHelperThreadLocal;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -62,10 +63,8 @@ public class TempFileEntryUtil {
 			InputStream inputStream, String mimeType)
 		throws PortalException {
 
-		boolean dlAppHelperEnabled = DLAppHelperThreadLocal.isEnabled();
-
-		try {
-			DLAppHelperThreadLocal.setEnabled(false);
+		try (SafeCloseable safeCloseable =
+				DLAppHelperThreadLocal.setEnabledWithSafeCloseable(false)) {
 
 			TemporaryFileEntriesCapability temporaryFileEntriesCapability =
 				_getTemporaryFileEntriesCapability(groupId);
@@ -73,9 +72,6 @@ public class TempFileEntryUtil {
 			return temporaryFileEntriesCapability.addTemporaryFileEntry(
 				new TemporaryFileEntriesScope(_UUID, userId, folderName),
 				fileName, mimeType, inputStream);
-		}
-		finally {
-			DLAppHelperThreadLocal.setEnabled(dlAppHelperEnabled);
 		}
 	}
 
@@ -85,10 +81,8 @@ public class TempFileEntryUtil {
 			String mimeType)
 		throws PortalException {
 
-		boolean dlAppHelperEnabled = DLAppHelperThreadLocal.isEnabled();
-
-		try {
-			DLAppHelperThreadLocal.setEnabled(false);
+		try (SafeCloseable safeCloseable =
+				DLAppHelperThreadLocal.setEnabledWithSafeCloseable(false)) {
 
 			TemporaryFileEntriesCapability temporaryFileEntriesCapability =
 				_getTemporaryFileEntriesCapability(groupId);
@@ -96,9 +90,6 @@ public class TempFileEntryUtil {
 			return temporaryFileEntriesCapability.addTemporaryFileEntry(
 				new TemporaryFileEntriesScope(_UUID, userId, folderName),
 				externalReferenceCode, fileName, mimeType, inputStream);
-		}
-		finally {
-			DLAppHelperThreadLocal.setEnabled(dlAppHelperEnabled);
 		}
 	}
 
@@ -121,10 +112,8 @@ public class TempFileEntryUtil {
 			long groupId, long userId, String folderName, String fileName)
 		throws PortalException {
 
-		boolean dlAppHelperEnabled = DLAppHelperThreadLocal.isEnabled();
-
-		try {
-			DLAppHelperThreadLocal.setEnabled(false);
+		try (SafeCloseable safeCloseable =
+				DLAppHelperThreadLocal.setEnabledWithSafeCloseable(false)) {
 
 			TemporaryFileEntriesCapability temporaryFileEntriesCapability =
 				_getTemporaryFileEntriesCapability(groupId);
@@ -132,9 +121,6 @@ public class TempFileEntryUtil {
 			temporaryFileEntriesCapability.deleteTemporaryFileEntry(
 				new TemporaryFileEntriesScope(_UUID, userId, folderName),
 				fileName);
-		}
-		finally {
-			DLAppHelperThreadLocal.setEnabled(dlAppHelperEnabled);
 		}
 	}
 
@@ -238,10 +224,8 @@ public class TempFileEntryUtil {
 		UnicodeProperties typeSettingsUnicodeProperties =
 			new UnicodeProperties();
 
-		boolean dlAppHelperEnabled = DLAppHelperThreadLocal.isEnabled();
-
-		try {
-			DLAppHelperThreadLocal.setEnabled(false);
+		try (SafeCloseable safeCloseable =
+				DLAppHelperThreadLocal.setEnabledWithSafeCloseable(false)) {
 
 			repository = RepositoryLocalServiceUtil.addRepository(
 				null, user.getUserId(), groupId, classNameId,
@@ -252,9 +236,6 @@ public class TempFileEntryUtil {
 
 			return RepositoryProviderUtil.getLocalRepository(
 				repository.getRepositoryId());
-		}
-		finally {
-			DLAppHelperThreadLocal.setEnabled(dlAppHelperEnabled);
 		}
 	}
 

@@ -122,17 +122,6 @@ public class FrontendJSWebUtilTest {
 				_mockPortal(cdnHost, contextPath, proxyPath)));
 	}
 
-	@Test
-	public void testGetWebContextPathFromFileURI() throws Exception {
-		FrontendJSWebUtil.clearCache();
-
-		Assert.assertEquals(
-			"/frontend-js-web",
-			FrontendJSWebUtil.getWebContextPathFromFileURI(
-				_mockPortal(cdnHost, contextPath, proxyPath),
-				contextPath + "/o/frontend-js-web/__liferay__/index.js"));
-	}
-
 	@Parameterized.Parameter(1)
 	public String cdnHost;
 

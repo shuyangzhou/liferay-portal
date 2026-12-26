@@ -8,13 +8,11 @@ package com.liferay.headless.delivery.internal.dto.v1_0.mapper.util;
 import com.liferay.headless.delivery.dto.v1_0.CustomCSSViewport;
 import com.liferay.layout.responsive.ViewportSize;
 import com.liferay.layout.util.structure.StyledLayoutStructureItem;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -59,58 +57,33 @@ public class StyledLayoutStructureItemUtil {
 			return null;
 		}
 
-		List<CustomCSSViewport> customCSSViewports = new ArrayList<>();
+		CustomCSSViewport[] customCSSViewports = TransformUtil.transform(
+			new ViewportSize[] {
+				ViewportSize.MOBILE_LANDSCAPE, ViewportSize.PORTRAIT_MOBILE,
+				ViewportSize.TABLET
+			},
+			viewportSize -> {
+				String viewportCustomCSS = customCSSViewportsMap.get(
+					viewportSize.getViewportSizeId());
 
-		String mobileLandscapeCustomCSS = customCSSViewportsMap.get(
-			ViewportSize.MOBILE_LANDSCAPE.getViewportSizeId());
+				if (Validator.isNull(viewportCustomCSS)) {
+					return null;
+				}
 
-		if (Validator.isNotNull(mobileLandscapeCustomCSS)) {
-			customCSSViewports.add(
-				new CustomCSSViewport() {
+				return new CustomCSSViewport() {
 					{
-						setCustomCSS(() -> mobileLandscapeCustomCSS);
-						setId(
-							() ->
-								ViewportSize.MOBILE_LANDSCAPE.
-									getViewportSizeId());
+						setCustomCSS(() -> viewportCustomCSS);
+						setId(viewportSize::getViewportSizeId);
 					}
-				});
-		}
+				};
+			},
+			CustomCSSViewport.class);
 
-		String portraitMobileCustomCSS = customCSSViewportsMap.get(
-			ViewportSize.PORTRAIT_MOBILE.getViewportSizeId());
-
-		if (Validator.isNotNull(portraitMobileCustomCSS)) {
-			customCSSViewports.add(
-				new CustomCSSViewport() {
-					{
-						setCustomCSS(() -> portraitMobileCustomCSS);
-						setId(
-							() ->
-								ViewportSize.PORTRAIT_MOBILE.
-									getViewportSizeId());
-					}
-				});
-		}
-
-		String tabletCustomCSS = customCSSViewportsMap.get(
-			ViewportSize.TABLET.getViewportSizeId());
-
-		if (Validator.isNotNull(tabletCustomCSS)) {
-			customCSSViewports.add(
-				new CustomCSSViewport() {
-					{
-						setCustomCSS(() -> tabletCustomCSS);
-						setId(() -> ViewportSize.TABLET.getViewportSizeId());
-					}
-				});
-		}
-
-		if (ListUtil.isEmpty(customCSSViewports)) {
+		if (ArrayUtil.isEmpty(customCSSViewports)) {
 			return null;
 		}
 
-		return customCSSViewports.toArray(new CustomCSSViewport[0]);
+		return customCSSViewports;
 	}
 
 }

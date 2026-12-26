@@ -137,7 +137,12 @@ export default withRouter(
 
 								<span className="text-secondary">
 									<EditedTimestamp
-										creator={answer.creator.name}
+										creator={
+											answer.creator?.name ||
+											Liferay.Language.get(
+												'anonymous-user-configuration-name'
+											)
+										}
 										dateCreated={answer.dateCreated}
 										dateModified={answer.dateModified}
 										operationText={Liferay.Language.get(

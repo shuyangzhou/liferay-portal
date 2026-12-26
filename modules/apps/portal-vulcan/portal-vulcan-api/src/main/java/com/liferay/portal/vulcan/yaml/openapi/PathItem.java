@@ -25,10 +25,6 @@ public class PathItem {
 		return _delete;
 	}
 
-	public String getDescription() {
-		return _description;
-	}
-
 	public Get getGet() {
 		return _get;
 	}
@@ -55,10 +51,6 @@ public class PathItem {
 
 	public void setDelete(Delete delete) {
 		_delete = delete;
-	}
-
-	public void setDescription(String description) {
-		_description = description;
 	}
 
 	public void setGet(Get get) {
@@ -103,7 +95,6 @@ public class PathItem {
 		).build();
 
 	private Delete _delete;
-	private String _description;
 	private Get _get;
 	private Head _head;
 	private Options _options;

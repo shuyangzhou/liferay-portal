@@ -11,7 +11,6 @@ import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortlet
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -338,6 +337,9 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				group.getCompanyId());
 
+		SegmentsExperiment segmentsExperiment = _fetchSegmentsExperiment(
+			layout, segmentsExperienceId);
+
 		return JSONUtil.put(
 			"analyticsData",
 			JSONUtil.put(
@@ -370,14 +372,8 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 		).put(
 			"initialSegmentsVariants",
 			() -> {
-				JSONArray segmentsExperimentRelsJSONArray =
-					_jsonFactory.createJSONArray();
-
-				SegmentsExperiment segmentsExperiment =
-					_fetchSegmentsExperiment(layout, segmentsExperienceId);
-
 				if (segmentsExperiment == null) {
-					return segmentsExperimentRelsJSONArray;
+					return _jsonFactory.createJSONArray();
 				}
 
 				return JSONUtil.toJSONArray(
@@ -411,8 +407,7 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 		).put(
 			"segmentsExperiment",
 			SegmentsExperimentUtil.toSegmentsExperimentJSONObject(
-				analyticsConfiguration, group, locale,
-				_fetchSegmentsExperiment(layout, segmentsExperienceId))
+				analyticsConfiguration, group, locale, segmentsExperiment)
 		).put(
 			"segmentsExperimentGoals",
 			JSONUtil.toJSONArray(
@@ -436,9 +431,6 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 		).put(
 			"winnerSegmentsVariantId",
 			() -> {
-				SegmentsExperiment segmentsExperiment =
-					_fetchSegmentsExperiment(layout, segmentsExperienceId);
-
 				if (segmentsExperiment == null) {
 					return StringPool.BLANK;
 				}

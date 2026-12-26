@@ -15,14 +15,11 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.url.CPFriendlyURL;
-import com.liferay.commerce.shop.by.diagram.configuration.CSDiagramSettingImageConfiguration;
 import com.liferay.commerce.shop.by.diagram.constants.CSDiagramWebKeys;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramSetting;
 import com.liferay.commerce.shop.by.diagram.type.CSDiagramType;
-import com.liferay.commerce.shop.by.diagram.web.internal.constants.CSDiagramFDSNames;
 import com.liferay.commerce.shop.by.diagram.web.internal.util.CSDiagramSettingUtil;
 import com.liferay.document.library.helper.DLURLHelper;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
@@ -33,7 +30,6 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -42,18 +38,14 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.ResourceBundle;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
  */
 @Component(
-	configurationPid = "com.liferay.commerce.shop.by.diagram.configuration.CSDiagramSettingImageConfiguration",
 	property = {
 		"commerce.product.definition.diagram.type.key=" + DefaultCSDiagramType.KEY,
 		"commerce.product.definition.diagram.type.order:Integer=100"
@@ -71,10 +63,7 @@ public class DefaultCSDiagramType implements CSDiagramType {
 
 	@Override
 	public String getLabel(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return _language.get(resourceBundle, "default");
+		return _language.get(locale, "default");
 	}
 
 	@Override
@@ -91,14 +80,6 @@ public class DefaultCSDiagramType implements CSDiagramType {
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/diagram_type/default.jsp", _servletContext);
-	}
-
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_csDiagramSettingImageConfiguration =
-			ConfigurableUtil.createConfigurable(
-				CSDiagramSettingImageConfiguration.class, properties);
 	}
 
 	private String _getProductBaseURL(ThemeDisplay themeDisplay) {
@@ -131,8 +112,6 @@ public class DefaultCSDiagramType implements CSDiagramType {
 
 		HashMapBuilder.HashMapWrapper<String, Object> hashMapWrapper =
 			HashMapBuilder.<String, Object>put(
-				"datasetDisplayId", CSDiagramFDSNames.MAPPED_PRODUCTS
-			).put(
 				"diagramId", csDiagramSetting.getCSDiagramSettingId()
 			).put(
 				"imageURL",
@@ -219,9 +198,6 @@ public class DefaultCSDiagramType implements CSDiagramType {
 
 	@Reference
 	private CPFriendlyURL _cpFriendlyURL;
-
-	private volatile CSDiagramSettingImageConfiguration
-		_csDiagramSettingImageConfiguration;
 
 	@Reference
 	private DLURLHelper _dlURLHelper;

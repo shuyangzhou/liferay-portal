@@ -314,8 +314,7 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 	}
 
 	private TermsAggregationResult _getInstanceTermsAggregationResult(
-		boolean completed, FieldSort fieldSort, Pagination pagination,
-		Set<Long> processIds) {
+		FieldSort fieldSort, Pagination pagination, Set<Long> processIds) {
 
 		SearchSearchRequest searchSearchRequest = new SearchSearchRequest();
 
@@ -334,9 +333,7 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 
 		termsAggregation.addChildrenAggregations(filterAggregation);
 
-		if ((fieldSort != null) &&
-			_isOrderByInstanceCount(fieldSort.getField())) {
-
+		if (_isOrderByInstanceCount(fieldSort.getField())) {
 			termsAggregation.addPipelineAggregation(
 				_resourceHelper.createBucketSortPipelineAggregation(
 					fieldSort, pagination));
@@ -350,7 +347,7 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 			_indexNameBuilder.getIndexName(contextCompany.getCompanyId()) +
 				WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE);
 		searchSearchRequest.setQuery(
-			_createInstanceBooleanQuery(completed, null, null, processIds));
+			_createInstanceBooleanQuery(false, null, null, processIds));
 
 		SearchSearchResponse searchSearchResponse =
 			_searchEngineAdapter.execute(searchSearchRequest);
@@ -384,8 +381,7 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 		termsAggregation.addChildrenAggregations(
 			onTimeFilterAggregation, overdueFilterAggregation,
 			_resourceHelper.creatInstanceCountScriptedMetricAggregation(
-				Collections.emptyList(), null, dateEnd, dateStart,
-				Collections.emptyList()));
+				dateEnd, dateStart));
 
 		termsAggregation.addPipelineAggregations(
 			_createBucketSelectorPipelineAggregation());
@@ -434,10 +430,10 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 
 		TermsAggregationResult instanceTermsAggregationResult =
 			_getInstanceTermsAggregationResult(
-				false, fieldSort, pagination, processMetricsMap.keySet());
+				fieldSort, pagination, processMetricsMap.keySet());
 		TermsAggregationResult slaTermsAggregationResult =
 			_getSLATermsAggregationResult(
-				false, fieldSort, pagination, processMetricsMap.keySet());
+				fieldSort, pagination, processMetricsMap.keySet());
 
 		if (_isOrderByInstanceCount(fieldSort.getField())) {
 			for (Bucket bucket : instanceTermsAggregationResult.getBuckets()) {
@@ -515,8 +511,7 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 	}
 
 	private TermsAggregationResult _getSLATermsAggregationResult(
-		boolean completed, FieldSort fieldSort, Pagination pagination,
-		Set<Long> processIds) {
+		FieldSort fieldSort, Pagination pagination, Set<Long> processIds) {
 
 		SearchSearchRequest searchSearchRequest = new SearchSearchRequest();
 
@@ -538,8 +533,7 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 		termsAggregation.addChildrenAggregations(
 			onTimeFilterAggregation, overdueFilterAggregation);
 
-		if ((fieldSort != null) &&
-			!_isOrderByInstanceCount(fieldSort.getField()) &&
+		if (!_isOrderByInstanceCount(fieldSort.getField()) &&
 			!_isOrderByTitle(fieldSort.getField())) {
 
 			termsAggregation.addPipelineAggregation(
@@ -556,7 +550,7 @@ public class ProcessMetricResourceImpl extends BaseProcessMetricResourceImpl {
 				WorkflowMetricsIndexNameConstants.SUFFIX_SLA_INSTANCE_RESULT);
 		searchSearchRequest.setQuery(
 			_createSLAInstanceResultsBooleanQuery(
-				completed, null, null, processIds));
+				false, null, null, processIds));
 
 		SearchSearchResponse searchSearchResponse =
 			_searchEngineAdapter.execute(searchSearchRequest);

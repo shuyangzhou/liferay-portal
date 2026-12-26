@@ -73,7 +73,9 @@ public class JournalArticleItemSelectorViewManagementToolbarDisplayContext
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
 						dropdownItem -> {
-							dropdownItem.setActive(_isEverywhereScopeFilter());
+							dropdownItem.setActive(
+								_journalArticleItemSelectorViewDisplayContext.
+									isSearchEverywhere());
 							dropdownItem.setHref(
 								getPortletURL(), "scope", "everywhere");
 							dropdownItem.setLabel(
@@ -82,7 +84,9 @@ public class JournalArticleItemSelectorViewManagementToolbarDisplayContext
 						}
 					).add(
 						dropdownItem -> {
-							dropdownItem.setActive(!_isEverywhereScopeFilter());
+							dropdownItem.setActive(
+								!_journalArticleItemSelectorViewDisplayContext.
+									isSearchEverywhere());
 							dropdownItem.setHref(
 								getPortletURL(), "scope", "current");
 							dropdownItem.setLabel(_getCurrentScopeLabel());
@@ -204,11 +208,6 @@ public class JournalArticleItemSelectorViewManagementToolbarDisplayContext
 		}
 
 		return _getCurrentScopeLabel();
-	}
-
-	private boolean _isEverywhereScopeFilter() {
-		return Objects.equals(
-			ParamUtil.getString(httpServletRequest, "scope"), "everywhere");
 	}
 
 	private final JournalArticleItemSelectorViewDisplayContext

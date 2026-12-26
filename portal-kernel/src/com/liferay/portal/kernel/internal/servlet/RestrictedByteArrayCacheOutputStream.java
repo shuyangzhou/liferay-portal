@@ -76,30 +76,6 @@ public class RestrictedByteArrayCacheOutputStream extends OutputStream {
 		index = 0;
 	}
 
-	public int size() {
-		return index;
-	}
-
-	public byte[] toByteArray() {
-		if (overflowed) {
-			throw new IllegalStateException("Cache overflowed");
-		}
-
-		byte[] newCache = new byte[index];
-
-		System.arraycopy(cache, 0, newCache, 0, index);
-
-		return newCache;
-	}
-
-	public byte[] unsafeGetByteArray() {
-		if (overflowed) {
-			throw new IllegalStateException("Cache overflowed");
-		}
-
-		return cache;
-	}
-
 	public ByteBuffer unsafeGetByteBuffer() {
 		if (overflowed) {
 			throw new IllegalStateException("Cache overflowed");

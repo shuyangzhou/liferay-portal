@@ -50,37 +50,7 @@ public class SessionTreeJSClicks {
 	public static void closeNode(
 		HttpServletRequest httpServletRequest, String treeId, String nodeId) {
 
-		while (true) {
-			try {
-				PortalPreferences portalPreferences =
-					PortletPreferencesFactoryUtil.getPortalPreferences(
-						httpServletRequest);
-
-				String openNodesString = portalPreferences.getValue(
-					SessionTreeJSClicks.class.getName(), treeId);
-
-				openNodesString = StringUtil.removeFromList(
-					openNodesString, nodeId);
-
-				portalPreferences.setValue(
-					SessionTreeJSClicks.class.getName(), treeId,
-					openNodesString);
-
-				return;
-			}
-			catch (ConcurrentModificationException
-						concurrentModificationException) {
-
-				if (_log.isDebugEnabled()) {
-					_log.debug(concurrentModificationException);
-				}
-			}
-			catch (Exception exception) {
-				_log.error(exception);
-
-				return;
-			}
-		}
+		closeNodes(httpServletRequest, treeId, new String[] {nodeId});
 	}
 
 	public static void closeNodes(
@@ -195,36 +165,7 @@ public class SessionTreeJSClicks {
 	public static void openNode(
 		HttpServletRequest httpServletRequest, String treeId, String nodeId) {
 
-		while (true) {
-			try {
-				PortalPreferences portalPreferences =
-					PortletPreferencesFactoryUtil.getPortalPreferences(
-						httpServletRequest);
-
-				String openNodesString = portalPreferences.getValue(
-					SessionTreeJSClicks.class.getName(), treeId);
-
-				openNodesString = StringUtil.add(openNodesString, nodeId);
-
-				portalPreferences.setValue(
-					SessionTreeJSClicks.class.getName(), treeId,
-					openNodesString);
-
-				return;
-			}
-			catch (ConcurrentModificationException
-						concurrentModificationException) {
-
-				if (_log.isDebugEnabled()) {
-					_log.debug(concurrentModificationException);
-				}
-			}
-			catch (Exception exception) {
-				_log.error(exception);
-
-				return;
-			}
-		}
+		openNodes(httpServletRequest, treeId, new String[] {nodeId});
 	}
 
 	public static void openNodes(

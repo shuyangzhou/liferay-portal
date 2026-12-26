@@ -3933,15 +3933,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			UnsafeRunnable<PortalException> unsafeRunnable)
 		throws PortalException {
 
-		boolean enabled = DLAppHelperThreadLocal.isEnabled();
-
-		try {
-			DLAppHelperThreadLocal.setEnabled(false);
+		try (SafeCloseable safeCloseable =
+				DLAppHelperThreadLocal.setEnabledWithSafeCloseable(false)) {
 
 			unsafeRunnable.run();
-		}
-		finally {
-			DLAppHelperThreadLocal.setEnabled(enabled);
 		}
 	}
 

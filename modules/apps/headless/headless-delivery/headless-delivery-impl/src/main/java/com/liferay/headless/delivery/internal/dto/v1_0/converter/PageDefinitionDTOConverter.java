@@ -144,6 +144,25 @@ public class PageDefinitionDTOConverter
 			companyId, clientExtensionEntryRel.getCETExternalReferenceCode());
 	}
 
+	private ClientExtension _getClientExtension(
+		long classNameId, DTOConverterContext dtoConverterContext,
+		Layout layout, String type) {
+
+		CET cet = _getCET(
+			classNameId, layout.getPlid(), layout.getCompanyId(), type);
+
+		if (cet == null) {
+			return null;
+		}
+
+		return new ClientExtension() {
+			{
+				setExternalReferenceCode(cet::getExternalReferenceCode);
+				setName(() -> cet.getName(dtoConverterContext.getLocale()));
+			}
+		};
+	}
+
 	private Map<String, String> _getClientExtensionConfig(
 		ClientExtensionEntryRel clientExtensionEntryRel) {
 
@@ -204,46 +223,6 @@ public class PageDefinitionDTOConverter
 		return clientExtensions;
 	}
 
-	private ClientExtension _getThemeCSSClientExtension(
-		long classNameId, Layout layout,
-		DTOConverterContext dtoConverterContext) {
-
-		CET cet = _getCET(
-			classNameId, layout.getPlid(), layout.getCompanyId(),
-			ClientExtensionEntryConstants.TYPE_THEME_CSS);
-
-		if (cet == null) {
-			return null;
-		}
-
-		return new ClientExtension() {
-			{
-				setExternalReferenceCode(cet::getExternalReferenceCode);
-				setName(() -> cet.getName(dtoConverterContext.getLocale()));
-			}
-		};
-	}
-
-	private ClientExtension _getThemeSpritemapClientExtension(
-		long classNameId, Layout layout,
-		DTOConverterContext dtoConverterContext) {
-
-		CET cet = _getCET(
-			classNameId, layout.getPlid(), layout.getCompanyId(),
-			ClientExtensionEntryConstants.TYPE_THEME_SPRITEMAP);
-
-		if (cet == null) {
-			return null;
-		}
-
-		return new ClientExtension() {
-			{
-				setExternalReferenceCode(cet::getExternalReferenceCode);
-				setName(() -> cet.getName(dtoConverterContext.getLocale()));
-			}
-		};
-	}
-
 	private Settings _toSettings(
 		DTOConverterContext dtoConverterContext, Layout layout) {
 
@@ -282,21 +261,12 @@ public class PageDefinitionDTOConverter
 					});
 				setFavIcon(
 					() -> {
-						CET cet = _getCET(
-							classNameId, layout.getPlid(),
-							layout.getCompanyId(),
+						ClientExtension clientExtension = _getClientExtension(
+							classNameId, dtoConverterContext, layout,
 							ClientExtensionEntryConstants.TYPE_THEME_FAVICON);
 
-						if (cet != null) {
-							return new ClientExtension() {
-								{
-									setExternalReferenceCode(
-										cet::getExternalReferenceCode);
-									setName(
-										() -> cet.getName(
-											dtoConverterContext.getLocale()));
-								}
-							};
+						if (clientExtension != null) {
+							return clientExtension;
 						}
 
 						String faviconFileEntryERC =
@@ -348,19 +318,7 @@ public class PageDefinitionDTOConverter
 						classNameId, dtoConverterContext, layout,
 						ClientExtensionEntryConstants.TYPE_GLOBAL_JS));
 				setJavascript(
-					() -> {
-						for (Map.Entry<String, String> entry :
-								unicodeProperties.entrySet()) {
-
-							String key = entry.getKey();
-
-							if (key.equals("javascript")) {
-								return entry.getValue();
-							}
-						}
-
-						return null;
-					});
+					() -> unicodeProperties.getProperty("javascript"));
 				setMasterPage(
 					() -> {
 						LayoutPageTemplateEntry layoutPageTemplateEntry =
@@ -404,8 +362,9 @@ public class PageDefinitionDTOConverter
 						};
 					});
 				setThemeCSSClientExtension(
-					() -> _getThemeCSSClientExtension(
-						classNameId, layout, dtoConverterContext));
+					() -> _getClientExtension(
+						classNameId, dtoConverterContext, layout,
+						ClientExtensionEntryConstants.TYPE_THEME_CSS));
 				setThemeName(
 					() -> {
 						Theme theme = layout.getTheme();
@@ -441,8 +400,9 @@ public class PageDefinitionDTOConverter
 						return themeSettingsUnicodeProperties;
 					});
 				setThemeSpritemapClientExtension(
-					() -> _getThemeSpritemapClientExtension(
-						classNameId, layout, dtoConverterContext));
+					() -> _getClientExtension(
+						classNameId, dtoConverterContext, layout,
+						ClientExtensionEntryConstants.TYPE_THEME_SPRITEMAP));
 			}
 		};
 	}

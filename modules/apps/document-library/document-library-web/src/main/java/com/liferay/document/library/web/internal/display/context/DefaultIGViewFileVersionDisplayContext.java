@@ -36,10 +36,8 @@ public class DefaultIGViewFileVersionDisplayContext
 			VersioningStrategy versioningStrategy)
 		throws PortalException {
 
-		_igRequestHelper = new IGRequestHelper(httpServletRequest);
-
 		_dlPortletInstanceSettingsHelper = new DLPortletInstanceSettingsHelper(
-			_igRequestHelper);
+			new IGRequestHelper(httpServletRequest));
 
 		if (fileShortcut == null) {
 			_uiItemsBuilder = new UIItemsBuilder(
@@ -122,7 +120,6 @@ public class DefaultIGViewFileVersionDisplayContext
 
 	private final DLPortletInstanceSettingsHelper
 		_dlPortletInstanceSettingsHelper;
-	private final IGRequestHelper _igRequestHelper;
 	private final UIItemsBuilder _uiItemsBuilder;
 
 }

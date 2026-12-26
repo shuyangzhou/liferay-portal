@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+
+<web-fragment
+	version="6.0"
+	xmlns="https://jakarta.ee/xml/ns/jakartaee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_0.xsd"
+>
+	<filter>
+		<filter-name>Mock Filter</filter-name>
+		<filter-class>com.liferay.portal.osgi.web.servlet.context.helper.internal.definition.MockFilter</filter-class>
+		<init-param>
+			<param-name>name1</param-name>
+			<param-value>fragment</param-value>
+		</init-param>
+		<init-param>
+			<param-name>name2</param-name>
+			<param-value>fragment</param-value>
+		</init-param>
+	</filter>
+	<servlet>
+		<servlet-name>Mock Servlet</servlet-name>
+		<servlet-class>com.liferay.portal.osgi.web.servlet.context.helper.internal.definition.MockServlet</servlet-class>
+		<init-param>
+			<param-name>name1</param-name>
+			<param-value>fragment</param-value>
+		</init-param>
+		<init-param>
+			<param-name>name2</param-name>
+			<param-value>fragment</param-value>
+		</init-param>
+	</servlet>
+</web-fragment>

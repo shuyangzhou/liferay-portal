@@ -28,18 +28,6 @@ public class DLFileEntryTypePermission {
 			permissionChecker, fileEntryType, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long fileEntryTypeId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<DLFileEntryType> modelResourcePermission =
-			_dlFileEntryTypeModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, fileEntryTypeId, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<DLFileEntryType>>
 		_dlFileEntryTypeModelResourcePermissionSnapshot = new Snapshot<>(
 			DLFileEntryTypePermission.class,

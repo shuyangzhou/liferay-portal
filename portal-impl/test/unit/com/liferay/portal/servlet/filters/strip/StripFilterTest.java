@@ -77,7 +77,7 @@ public class StripFilterTest {
 				StripFilter.class.getName(), LoggerTestUtil.WARN)) {
 
 			stripFilter.extractAndMinifyJavaScript(
-				"test.js", charBuffer, stringWriter, "script".toCharArray());
+				charBuffer, stringWriter, "script".toCharArray());
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
@@ -98,7 +98,7 @@ public class StripFilterTest {
 		stringWriter = new StringWriter();
 
 		stripFilter.extractAndMinifyJavaScript(
-			"test.js", charBuffer, stringWriter, "script".toCharArray());
+			charBuffer, stringWriter, "script".toCharArray());
 
 		Assert.assertEquals("script></script>", stringWriter.toString());
 
@@ -121,7 +121,7 @@ public class StripFilterTest {
 				StripFilter.class.getName(), LoggerTestUtil.WARN)) {
 
 			stripFilter.extractAndMinifyCSS(
-				null, null, charBuffer, stringWriter, styleOpenTag);
+				charBuffer, stringWriter, styleOpenTag);
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
@@ -141,8 +141,7 @@ public class StripFilterTest {
 		charBuffer = CharBuffer.wrap("style type=\"text/css\"></style>");
 		stringWriter = new StringWriter();
 
-		stripFilter.extractAndMinifyCSS(
-			null, null, charBuffer, stringWriter, styleOpenTag);
+		stripFilter.extractAndMinifyCSS(charBuffer, stringWriter, styleOpenTag);
 
 		Assert.assertEquals(
 			"style type=\"text/css\"></style>", stringWriter.toString());
@@ -154,8 +153,7 @@ public class StripFilterTest {
 		charBuffer = CharBuffer.wrap("style type=\"text/css\"> \r\t\n</style>");
 		stringWriter = new StringWriter();
 
-		stripFilter.extractAndMinifyCSS(
-			null, null, charBuffer, stringWriter, styleOpenTag);
+		stripFilter.extractAndMinifyCSS(charBuffer, stringWriter, styleOpenTag);
 
 		Assert.assertEquals(
 			"style type=\"text/css\"></style>", stringWriter.toString());
@@ -175,8 +173,7 @@ public class StripFilterTest {
 
 		stringWriter = new StringWriter();
 
-		stripFilter.extractAndMinifyCSS(
-			null, null, charBuffer, stringWriter, styleOpenTag);
+		stripFilter.extractAndMinifyCSS(charBuffer, stringWriter, styleOpenTag);
 
 		Assert.assertEquals(
 			"style type=\"text/css\">" + minifiedCode + "</style>",
@@ -190,8 +187,7 @@ public class StripFilterTest {
 			"style type=\"text/css\">" + code + "</style> \r\t\n");
 		stringWriter = new StringWriter();
 
-		stripFilter.extractAndMinifyCSS(
-			null, null, charBuffer, stringWriter, styleOpenTag);
+		stripFilter.extractAndMinifyCSS(charBuffer, stringWriter, styleOpenTag);
 
 		Assert.assertEquals(
 			"style type=\"text/css\">" + minifiedCode + "</style> ",

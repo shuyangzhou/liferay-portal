@@ -88,9 +88,7 @@ public class StripFilter extends BasePortalFilter {
 	}
 
 	protected void extractAndMinifyCSS(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, CharBuffer charBuffer,
-			Writer writer, char[] openTag)
+			CharBuffer charBuffer, Writer writer, char[] openTag)
 		throws Exception {
 
 		outputOpenTag(charBuffer, writer, openTag);
@@ -157,8 +155,7 @@ public class StripFilter extends BasePortalFilter {
 	}
 
 	protected void extractAndMinifyJavaScript(
-			String resourceName, CharBuffer charBuffer, Writer writer,
-			char[] openTag)
+			CharBuffer charBuffer, Writer writer, char[] openTag)
 		throws Exception {
 
 		int endPos = openTag.length + 1;
@@ -577,7 +574,7 @@ public class StripFilter extends BasePortalFilter {
 					new UnsyncByteArrayOutputStream();
 
 				strip(
-					httpServletRequest, httpServletResponse, oldCharBuffer,
+					oldCharBuffer,
 					new OutputStreamWriter(unsyncByteArrayOutputStream));
 
 				httpServletResponse.setContentLength(
@@ -587,9 +584,7 @@ public class StripFilter extends BasePortalFilter {
 					httpServletResponse.getOutputStream());
 			}
 			else if (!httpServletResponse.isCommitted()) {
-				strip(
-					httpServletRequest, httpServletResponse, oldCharBuffer,
-					httpServletResponse.getWriter());
+				strip(oldCharBuffer, httpServletResponse.getWriter());
 			}
 		}
 		else {
@@ -627,10 +622,7 @@ public class StripFilter extends BasePortalFilter {
 		return skipped;
 	}
 
-	protected void strip(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, CharBuffer charBuffer,
-			Writer writer)
+	protected void strip(CharBuffer charBuffer, Writer writer)
 		throws Exception {
 
 		skipWhiteSpace(charBuffer, writer, false);
@@ -658,15 +650,12 @@ public class StripFilter extends BasePortalFilter {
 				}
 				else if (hasMarker(charBuffer, _MARKER_SCRIPT_OPEN)) {
 					extractAndMinifyJavaScript(
-						String.valueOf(httpServletRequest.getRequestURL()),
 						charBuffer, writer, _MARKER_SCRIPT_OPEN);
 
 					continue;
 				}
 				else if (hasMarker(charBuffer, _MARKER_STYLE_OPEN)) {
-					extractAndMinifyCSS(
-						httpServletRequest, httpServletResponse, charBuffer,
-						writer, _MARKER_STYLE_OPEN);
+					extractAndMinifyCSS(charBuffer, writer, _MARKER_STYLE_OPEN);
 
 					continue;
 				}
@@ -675,8 +664,8 @@ public class StripFilter extends BasePortalFilter {
 							_MARKER_STYLE_DATA_SENNA_TRACK_PERMANENT)) {
 
 					extractAndMinifyCSS(
-						httpServletRequest, httpServletResponse, charBuffer,
-						writer, _MARKER_STYLE_DATA_SENNA_TRACK_PERMANENT);
+						charBuffer, writer,
+						_MARKER_STYLE_DATA_SENNA_TRACK_PERMANENT);
 
 					continue;
 				}
@@ -685,14 +674,11 @@ public class StripFilter extends BasePortalFilter {
 							_MARKER_STYLE_DATA_SENNA_TRACK_TEMPORARY)) {
 
 					extractAndMinifyCSS(
-						httpServletRequest, httpServletResponse, charBuffer,
-						writer, _MARKER_STYLE_DATA_SENNA_TRACK_TEMPORARY);
+						charBuffer, writer,
+						_MARKER_STYLE_DATA_SENNA_TRACK_TEMPORARY);
 
 					continue;
 				}
-			}
-			else if (c == CharPool.GREATER_THAN) {
-				skipWhiteSpace(charBuffer, writer, true);
 			}
 
 			skipWhiteSpace(charBuffer, writer, true);

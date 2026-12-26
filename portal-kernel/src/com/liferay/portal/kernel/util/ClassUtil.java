@@ -152,14 +152,8 @@ public class ClassUtil {
 			return false;
 		}
 
-		String name = a.getName();
-
-		if (name.equals(s)) {
-			return true;
-		}
-
 		for (Class<?> x = a; x != null; x = x.getSuperclass()) {
-			name = x.getName();
+			String name = x.getName();
 
 			if (name.equals(s)) {
 				return true;

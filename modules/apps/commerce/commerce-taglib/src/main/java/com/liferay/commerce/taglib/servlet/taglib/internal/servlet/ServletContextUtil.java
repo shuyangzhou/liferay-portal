@@ -5,14 +5,12 @@
 
 package com.liferay.commerce.taglib.servlet.taglib.internal.servlet;
 
-import com.liferay.application.list.PanelAppRegistry;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.helper.CommerceWorkflowedModelHelper;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.CommerceOrderValidatorRegistry;
 import com.liferay.commerce.order.status.CommerceOrderStatusRegistry;
 import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 
@@ -55,14 +53,6 @@ public class ServletContextUtil {
 		return _commercePriceListLocalServiceSnapshot.get();
 	}
 
-	public static ConfigurationProvider getConfigurationProvider() {
-		return _configurationProviderSnapshot.get();
-	}
-
-	public static PanelAppRegistry getPanelAppRegistry() {
-		return _panelAppRegistrySnapshot.get();
-	}
-
 	public static ServletContext getServletContext() {
 		return _servletContextSnapshot.get();
 	}
@@ -87,11 +77,6 @@ public class ServletContextUtil {
 	private static final Snapshot<CommerceWorkflowedModelHelper>
 		_commerceWorkflowedModelHelperSnapshot = new Snapshot<>(
 			ServletContextUtil.class, CommerceWorkflowedModelHelper.class);
-	private static final Snapshot<ConfigurationProvider>
-		_configurationProviderSnapshot = new Snapshot<>(
-			ServletContextUtil.class, ConfigurationProvider.class);
-	private static final Snapshot<PanelAppRegistry> _panelAppRegistrySnapshot =
-		new Snapshot<>(ServletContextUtil.class, PanelAppRegistry.class);
 	private static final Snapshot<ServletContext> _servletContextSnapshot =
 		new Snapshot<>(
 			ServletContextUtil.class, ServletContext.class,

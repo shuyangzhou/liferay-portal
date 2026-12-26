@@ -129,9 +129,7 @@ public class StructuredContentDTOConverter
 						journalArticle.getAvailableLanguageIds()));
 				setContentFields(
 					() -> _toContentFields(
-						_dlAppService, _dlURLHelper, dtoConverterContext,
-						journalArticle, _journalArticleService,
-						_layoutService));
+						dtoConverterContext, journalArticle));
 				setContentStructureId(ddmStructure::getStructureId);
 				setCreator(
 					() -> CreatorUtil.toCreator(
@@ -254,11 +252,8 @@ public class StructuredContentDTOConverter
 	}
 
 	private ContentField[] _toContentFields(
-			DLAppService dlAppService, DLURLHelper dlURLHelper,
 			DTOConverterContext dtoConverterContext,
-			JournalArticle journalArticle,
-			JournalArticleService journalArticleService,
-			LayoutService layoutService)
+			JournalArticle journalArticle)
 		throws Exception {
 
 		DDMFormValues ddmFormValues = journalArticle.getDDMFormValues();
@@ -266,8 +261,8 @@ public class StructuredContentDTOConverter
 		return TransformUtil.transformToArray(
 			ddmFormValues.getDDMFormFieldValues(),
 			ddmFormFieldValue -> ContentFieldUtil.toContentField(
-				ddmFormFieldValue, dlAppService, dlURLHelper,
-				dtoConverterContext, journalArticleService, layoutService),
+				ddmFormFieldValue, _dlAppService, _dlURLHelper,
+				dtoConverterContext, _journalArticleService, _layoutService),
 			ContentField.class);
 	}
 

@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.web.internal.display.context;
 
 import com.liferay.change.tracking.configuration.helper.CTSettingsConfigurationHelper;
+import com.liferay.change.tracking.constants.CTPortletKeys;
 import com.liferay.change.tracking.model.CTCollectionTemplate;
 import com.liferay.change.tracking.service.CTCollectionTemplateService;
 import com.liferay.change.tracking.web.internal.security.permission.resource.CTCollectionTemplatePermission;
@@ -18,12 +19,19 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.portlet.PortalPreferences;
+import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
+import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderRequest;
@@ -31,22 +39,20 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.ConcurrentModificationException;
 import java.util.Map;
 import java.util.Objects;
 
 /**
  * @author David Truong
  */
-public class ViewTemplatesDisplayContext
-	extends BasePublicationsDisplayContext {
+public class ViewTemplatesDisplayContext {
 
 	public ViewTemplatesDisplayContext(
 		CTCollectionTemplateService ctCollectionTemplateService,
 		CTSettingsConfigurationHelper ctSettingsConfigurationHelper,
 		HttpServletRequest httpServletRequest, Language language,
 		RenderRequest renderRequest, RenderResponse renderResponse) {
-
-		super(httpServletRequest);
 
 		_ctCollectionTemplateService = ctCollectionTemplateService;
 		_ctSettingsConfigurationHelper = ctSettingsConfigurationHelper;
@@ -57,6 +63,39 @@ public class ViewTemplatesDisplayContext
 
 		_themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+	}
+
+	public String getDisplayStyle() {
+		if (_displayStyle != null) {
+			return _displayStyle;
+		}
+
+		String displayStyle = ParamUtil.getString(
+			_httpServletRequest, "displayStyle");
+
+		PortalPreferences portalPreferences =
+			PortletPreferencesFactoryUtil.getPortalPreferences(
+				_httpServletRequest);
+
+		if (Validator.isNull(displayStyle)) {
+			displayStyle = portalPreferences.getValue(
+				CTPortletKeys.PUBLICATIONS, "templates-display-style", "list");
+		}
+
+		try {
+			portalPreferences.setValue(
+				CTPortletKeys.PUBLICATIONS, "templates-display-style",
+				displayStyle);
+		}
+		catch (ConcurrentModificationException
+					concurrentModificationException) {
+
+			_log.error(concurrentModificationException);
+		}
+
+		_displayStyle = displayStyle;
+
+		return _displayStyle;
 	}
 
 	public Map<String, Object> getDropdownReactData(
@@ -106,8 +145,14 @@ public class ViewTemplatesDisplayContext
 				_language.get(_httpServletRequest, "no-templates-were-found"));
 
 		searchContainer.setId("templates");
-		searchContainer.setOrderByCol(getOrderByCol());
-		searchContainer.setOrderByType(getOrderByType());
+		searchContainer.setOrderByCol(
+			SearchOrderByUtil.getOrderByCol(
+				_httpServletRequest, CTPortletKeys.PUBLICATIONS,
+				"templates-order-by-col", "name"));
+		searchContainer.setOrderByType(
+			SearchOrderByUtil.getOrderByType(
+				_httpServletRequest, CTPortletKeys.PUBLICATIONS,
+				"templates-order-by-type", "desc"));
 
 		DisplayTerms displayTerms = searchContainer.getDisplayTerms();
 
@@ -154,16 +199,6 @@ public class ViewTemplatesDisplayContext
 			isDefaultSandboxCTCollectionTemplate(
 				ctCollectionTemplate.getCompanyId(),
 				ctCollectionTemplate.getCtCollectionTemplateId());
-	}
-
-	@Override
-	protected String getDefaultOrderByCol() {
-		return "name";
-	}
-
-	@Override
-	protected String getPortalPreferencesPrefix() {
-		return "templates";
 	}
 
 	private JSONObject _getDeleteTemplateJSONObject(long ctCollectionTemplateId)
@@ -269,8 +304,12 @@ public class ViewTemplatesDisplayContext
 		);
 	}
 
+	private static final Log _log = LogFactoryUtil.getLog(
+		ViewTemplatesDisplayContext.class);
+
 	private final CTCollectionTemplateService _ctCollectionTemplateService;
 	private final CTSettingsConfigurationHelper _ctSettingsConfigurationHelper;
+	private String _displayStyle;
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
 	private final RenderRequest _renderRequest;

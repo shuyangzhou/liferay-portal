@@ -42,7 +42,6 @@ import com.liferay.portal.tools.WebXMLBuilder;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -65,8 +64,6 @@ import java.util.zip.ZipFile;
  * @author Sandeep Soni
  */
 public class BaseAutoDeployer implements AutoDeployer {
-
-	public static final String DEPLOY_TO_PREFIX = "DEPLOY_TO__";
 
 	public BaseAutoDeployer(String pluginType) {
 		_pluginType = pluginType;
@@ -98,7 +95,7 @@ public class BaseAutoDeployer implements AutoDeployer {
 			String preliminaryContext = specifiedContext;
 
 			// The order of priority of the context is: 1.) the specified
-			// context, 2.) if the file name starts with DEPLOY_TO_PREFIX, use
+			// context, 2.) if the file name starts with _DEPLOY_TO_PREFIX, use
 			// the file name after the prefix, or 3.) the recommended deployment
 			// context as specified in liferay-plugin-package.properties, or 4.)
 			// the file name.
@@ -106,10 +103,10 @@ public class BaseAutoDeployer implements AutoDeployer {
 			String srcFileName = srcFile.getName();
 
 			if (Validator.isNull(specifiedContext) &&
-				srcFileName.startsWith(DEPLOY_TO_PREFIX)) {
+				srcFileName.startsWith(_DEPLOY_TO_PREFIX)) {
 
 				displayName = srcFileName.substring(
-					DEPLOY_TO_PREFIX.length(), srcFileName.length() - 4);
+					_DEPLOY_TO_PREFIX.length(), srcFileName.length() - 4);
 
 				preliminaryContext = displayName;
 			}
@@ -275,26 +272,18 @@ public class BaseAutoDeployer implements AutoDeployer {
 		_deployDirectory(srcFile, null, null, displayName, pluginPackage);
 	}
 
-	public String getExtraContent(
-			double webXmlVersion, File srcFile, String displayName)
+	public String getExtraContent(File srcFile, String displayName)
 		throws Exception {
 
 		if (displayName.startsWith(StringPool.FORWARD_SLASH)) {
 			displayName = displayName.substring(1);
 		}
 
-		StringBundler sb = new StringBundler(77);
+		StringBundler sb = new StringBundler(73);
 
 		sb.append("<display-name>");
 		sb.append(displayName);
 		sb.append("</display-name>");
-
-		if (webXmlVersion < 2.4) {
-			sb.append("<context-param>");
-			sb.append("<param-name>liferay-invoker-enabled</param-name>");
-			sb.append("<param-value>false</param-value>");
-			sb.append("</context-param>");
-		}
 
 		if (PropsValues.SESSION_VERIFY_SERIALIZABLE_ATTRIBUTE) {
 			sb.append("<listener>");
@@ -317,7 +306,7 @@ public class BaseAutoDeployer implements AutoDeployer {
 			hasTaglib = true;
 		}
 
-		if (hasTaglib && (webXmlVersion > 2.3)) {
+		if (hasTaglib) {
 			sb.append("<jsp-config>");
 		}
 
@@ -406,30 +395,11 @@ public class BaseAutoDeployer implements AutoDeployer {
 			sb.append("</taglib>");
 		}
 
-		if (hasTaglib && (webXmlVersion > 2.3)) {
+		if (hasTaglib) {
 			sb.append("</jsp-config>");
 		}
 
 		return sb.toString();
-	}
-
-	public String getIgnoreFiltersContent(File srcFile) throws Exception {
-		boolean ignoreFiltersEnabled = true;
-
-		Properties properties = _getPluginPackageProperties(srcFile);
-
-		if (properties != null) {
-			ignoreFiltersEnabled = GetterUtil.getBoolean(
-				properties.getProperty("ignore-filters-enabled"), true);
-		}
-
-		if (ignoreFiltersEnabled) {
-			return FileUtil.read(
-				DeployUtil.getResourcePath(
-					tempDirPaths, "ignore-filters-web.xml"));
-		}
-
-		return StringPool.BLANK;
 	}
 
 	public String getPluginType() {
@@ -476,16 +446,9 @@ public class BaseAutoDeployer implements AutoDeployer {
 
 	private void _copyJars(File srcFile) throws Exception {
 		for (String jar : _jars) {
-			String jarFullName = DeployUtil.getResourcePath(tempDirPaths, jar);
-
-			String jarName = jarFullName.substring(
-				jarFullName.lastIndexOf("/") + 1);
-
-			if (!FileUtil.exists(jarFullName)) {
-				DeployUtil.getResourcePath(tempDirPaths, jarName);
-			}
-
-			FileUtil.copyFile(jarFullName, srcFile + "/WEB-INF/lib/" + jarName);
+			FileUtil.copyFile(
+				DeployUtil.getResourcePath(tempDirPaths, jar),
+				srcFile + "/WEB-INF/lib/" + jar);
 		}
 	}
 
@@ -1213,8 +1176,7 @@ public class BaseAutoDeployer implements AutoDeployer {
 		return document.compactString();
 	}
 
-	private String _updateLiferayWebXml(
-			double webXmlVersion, File srcFile, String webXmlContent)
+	private String _updateLiferayWebXml(File srcFile, String webXmlContent)
 		throws Exception {
 
 		boolean liferayWebXmlEnabled = true;
@@ -1239,7 +1201,7 @@ public class BaseAutoDeployer implements AutoDeployer {
 			y = x;
 		}
 		else {
-			if (liferayWebXmlEnabled && (webXmlVersion > 2.3)) {
+			if (liferayWebXmlEnabled) {
 				webXmlFiltersContent = webXmlContent.substring(x, y + 17);
 
 				y = y + 17;
@@ -1248,10 +1210,6 @@ public class BaseAutoDeployer implements AutoDeployer {
 				x = y + 17;
 				y = y + 17;
 			}
-		}
-
-		if (webXmlVersion < 2.4) {
-			return webXmlContent.substring(0, x) + webXmlContent.substring(y);
 		}
 
 		if (!webXmlFiltersContent.isEmpty()) {
@@ -1359,9 +1317,6 @@ public class BaseAutoDeployer implements AutoDeployer {
 
 		// Merge content
 
-		String extraContent = getExtraContent(
-			webXmlVersion, srcFile, displayName);
-
 		int pos = content.indexOf("<listener>");
 
 		if (pos == -1) {
@@ -1370,11 +1325,11 @@ public class BaseAutoDeployer implements AutoDeployer {
 
 		String newContent = StringBundler.concat(
 			content.substring(0, pos), pluginContextListenerContent,
-			extraContent, content.substring(pos));
+			getExtraContent(srcFile, displayName), content.substring(pos));
 
 		// Update liferay-web.xml
 
-		newContent = _updateLiferayWebXml(webXmlVersion, srcFile, newContent);
+		newContent = _updateLiferayWebXml(srcFile, newContent);
 
 		// Update web.xml
 
@@ -1396,6 +1351,8 @@ public class BaseAutoDeployer implements AutoDeployer {
 		return StringPool.CDATA_OPEN + string + StringPool.CDATA_CLOSE;
 	}
 
+	private static final String _DEPLOY_TO_PREFIX = "DEPLOY_TO__";
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseAutoDeployer.class);
 
@@ -1403,24 +1360,5 @@ public class BaseAutoDeployer implements AutoDeployer {
 		"util-bridges.jar", "util-java.jar");
 
 	private final String _pluginType;
-
-	private static class JarFileNameFilter implements FilenameFilter {
-
-		@Override
-		public boolean accept(File file, String fileName) {
-			if (fileName.startsWith(_prefix) && fileName.endsWith(".jar")) {
-				return true;
-			}
-
-			return false;
-		}
-
-		private JarFileNameFilter(String prefix) {
-			_prefix = prefix;
-		}
-
-		private final String _prefix;
-
-	}
 
 }

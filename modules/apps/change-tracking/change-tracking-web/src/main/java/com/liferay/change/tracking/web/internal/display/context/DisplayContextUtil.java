@@ -7,6 +7,8 @@ package com.liferay.change.tracking.web.internal.display.context;
 
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.spi.display.CTDisplayRendererRegistry;
+import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
+import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.Table;
@@ -18,6 +20,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
@@ -32,6 +35,7 @@ import com.liferay.portal.kernel.search.filter.ExistsFilter;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
@@ -39,6 +43,10 @@ import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.sort.SortOrder;
 import com.liferay.portal.search.sort.Sorts;
+
+import jakarta.portlet.RenderResponse;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -277,6 +285,45 @@ public class DisplayContextUtil {
 		}
 
 		return userInfoJSONObject;
+	}
+
+	public static List<NavigationItem> getViewNavigationItems(
+		HttpServletRequest httpServletRequest, Language language,
+		String mvcRenderCommandName, RenderResponse renderResponse) {
+
+		return NavigationItemListBuilder.add(
+			navigationItem -> {
+				navigationItem.setActive(
+					mvcRenderCommandName.equals(
+						"/change_tracking/view_publications"));
+				navigationItem.setHref(renderResponse.createRenderURL());
+				navigationItem.setLabel(
+					language.get(httpServletRequest, "ongoing"));
+			}
+		).add(
+			() -> PropsValues.SCHEDULER_ENABLED,
+			navigationItem -> {
+				navigationItem.setActive(
+					mvcRenderCommandName.equals(
+						"/change_tracking/view_scheduled"));
+				navigationItem.setHref(
+					renderResponse.createRenderURL(), "mvcRenderCommandName",
+					"/change_tracking/view_scheduled");
+				navigationItem.setLabel(
+					language.get(httpServletRequest, "scheduled"));
+			}
+		).add(
+			navigationItem -> {
+				navigationItem.setActive(
+					mvcRenderCommandName.equals(
+						"/change_tracking/view_history"));
+				navigationItem.setHref(
+					renderResponse.createRenderURL(), "mvcRenderCommandName",
+					"/change_tracking/view_history");
+				navigationItem.setLabel(
+					language.get(httpServletRequest, "history[record]"));
+			}
+		).build();
 	}
 
 	private DisplayContextUtil() {

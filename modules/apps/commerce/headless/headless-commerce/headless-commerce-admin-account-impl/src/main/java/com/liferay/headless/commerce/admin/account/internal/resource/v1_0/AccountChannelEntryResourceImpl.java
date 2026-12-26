@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -1248,7 +1249,12 @@ public class AccountChannelEntryResourceImpl
 		}
 
 		if (commerceChannel == null) {
-			if (type != CommerceChannelAccountEntryRelConstants.TYPE_PAYMENT) {
+			if ((type !=
+					CommerceChannelAccountEntryRelConstants.TYPE_PAYMENT) &&
+				(GetterUtil.getLong(accountChannelEntry.getChannelId()) == 0) &&
+				Validator.isNull(
+					accountChannelEntry.getChannelExternalReferenceCode())) {
+
 				return 0;
 			}
 
@@ -1292,19 +1298,6 @@ public class AccountChannelEntryResourceImpl
 			int type)
 		throws Exception {
 
-		Long channelId = accountChannelEntry.getChannelId();
-
-		accountChannelEntry.setChannelId(
-			() -> {
-				if (channelId != null) {
-					return _getCommerceChannelId(
-						accountChannelEntry,
-						commerceChannelAccountEntryRel.getType());
-				}
-
-				return commerceChannelAccountEntryRel.getCommerceChannelId();
-			});
-
 		long classPK = commerceChannelAccountEntryRel.getClassPK();
 
 		if ((accountChannelEntry.getClassPK() != null) ||
@@ -1313,12 +1306,23 @@ public class AccountChannelEntryResourceImpl
 			classPK = _getClassPK(accountChannelEntry, type);
 		}
 
+		long commerceChannelId =
+			commerceChannelAccountEntryRel.getCommerceChannelId();
+
+		if ((accountChannelEntry.getChannelId() != null) ||
+			Validator.isNotNull(
+				accountChannelEntry.getChannelExternalReferenceCode())) {
+
+			commerceChannelId = _getCommerceChannelId(
+				accountChannelEntry, commerceChannelAccountEntryRel.getType());
+		}
+
 		return _toAccountChannelEntry(
 			_commerceChannelAccountEntryRelService.
 				updateCommerceChannelAccountEntryRel(
 					commerceChannelAccountEntryRel.
 						getCommerceChannelAccountEntryRelId(),
-					accountChannelEntry.getChannelId(), classPK,
+					commerceChannelId, classPK,
 					GetterUtil.getBoolean(
 						accountChannelEntry.getOverrideEligibility(),
 						commerceChannelAccountEntryRel.isOverrideEligibility()),

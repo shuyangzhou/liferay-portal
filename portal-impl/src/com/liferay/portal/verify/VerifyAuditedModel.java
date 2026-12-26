@@ -5,6 +5,7 @@
 
 package com.liferay.portal.verify;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
@@ -30,7 +31,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 
@@ -43,45 +43,9 @@ public class VerifyAuditedModel extends VerifyProcess {
 	public void verify(VerifiableAuditedModel... verifiableAuditedModels)
 		throws Exception {
 
-		List<String> unverifiedTableNames = new ArrayList<>();
-
-		for (VerifiableAuditedModel verifiableAuditedModel :
-				verifiableAuditedModels) {
-
-			unverifiedTableNames.add(verifiableAuditedModel.getTableName());
-		}
-
 		List<VerifyAuditedModelCallable> verifyAuditedModelCallables =
-			new ArrayList<>(unverifiedTableNames.size());
-
-		while (!unverifiedTableNames.isEmpty()) {
-			int count = unverifiedTableNames.size();
-
-			for (VerifiableAuditedModel verifiableAuditedModel :
-					verifiableAuditedModels) {
-
-				if (unverifiedTableNames.contains(
-						verifiableAuditedModel.getJoinByTableName()) ||
-					!unverifiedTableNames.contains(
-						verifiableAuditedModel.getTableName())) {
-
-					continue;
-				}
-
-				VerifyAuditedModelCallable verifyAuditedModelCallable =
-					new VerifyAuditedModelCallable(verifiableAuditedModel);
-
-				verifyAuditedModelCallables.add(verifyAuditedModelCallable);
-
-				unverifiedTableNames.remove(
-					verifiableAuditedModel.getTableName());
-			}
-
-			if (unverifiedTableNames.size() == count) {
-				throw new VerifyException(
-					"Circular dependency detected " + unverifiedTableNames);
-			}
-		}
+			TransformUtil.transformToList(
+				verifiableAuditedModels, VerifyAuditedModelCallable::new);
 
 		doVerify(verifyAuditedModelCallables);
 	}

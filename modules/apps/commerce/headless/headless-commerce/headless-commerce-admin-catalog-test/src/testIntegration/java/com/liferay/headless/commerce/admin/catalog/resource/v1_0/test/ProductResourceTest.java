@@ -431,6 +431,7 @@ public class ProductResourceTest extends BaseProductResourceTestCase {
 		_testPatchProductWithNegativeValue("width");
 		_testPatchProductWithObjectField();
 		_testPatchProductWithProductVersioning();
+		_testPatchProductWithProductVirtualSettings();
 	}
 
 	@Override
@@ -1602,6 +1603,50 @@ public class ProductResourceTest extends BaseProductResourceTestCase {
 						CPDefinition.class.getName(), 0, 0, StringPool.BLANK);
 			}
 		}
+	}
+
+	private void _testPatchProductWithProductVirtualSettings()
+		throws Exception {
+
+		Product randomProduct = randomProduct();
+
+		randomProduct.setProductType(VirtualCPTypeConstants.NAME);
+		randomProduct.setProductVirtualSettings(
+			new ProductVirtualSettings() {
+				{
+					url = "https://liferay.com";
+				}
+			});
+
+		ProductResource productResource = _getProductResource(
+			"productVirtualSettings");
+
+		Product product = productResource.postProduct(randomProduct);
+
+		product = productResource.patchProduct(
+			product.getProductId(),
+			new Product() {
+				{
+					productVirtualSettings = new ProductVirtualSettings() {
+						{
+							url = "https://www.liferay.com";
+						}
+					};
+				}
+			});
+
+		ProductVirtualSettings productVirtualSettings =
+			product.getProductVirtualSettings();
+
+		Assert.assertEquals(
+			"https://www.liferay.com", productVirtualSettings.getUrl());
+
+		ProductVirtualSettingsFileEntry[] productVirtualSettingsFileEntries =
+			productVirtualSettings.getProductVirtualSettingsFileEntries();
+
+		Assert.assertEquals(
+			Arrays.toString(productVirtualSettingsFileEntries), 1,
+			productVirtualSettingsFileEntries.length);
 	}
 
 	private void _testPostProductAttachmentWithLazyReferencingEnabled()

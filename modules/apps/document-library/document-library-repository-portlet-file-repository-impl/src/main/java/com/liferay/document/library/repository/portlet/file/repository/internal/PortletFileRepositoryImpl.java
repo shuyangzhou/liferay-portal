@@ -217,8 +217,6 @@ public class PortletFileRepositoryImpl implements PortletFileRepository {
 					_repositoryProvider.getLocalRepository(repositoryId);
 
 				try {
-					DLAppHelperThreadLocal.setEnabled(false);
-
 					return localRepository.getFolder(
 						parentFolderId, folderName);
 				}
@@ -870,10 +868,8 @@ public class PortletFileRepositoryImpl implements PortletFileRepository {
 			Class<?> clazz, UnsafeSupplier<T, E> unsafeSupplier)
 		throws E {
 
-		boolean dlAppHelperEnabled = DLAppHelperThreadLocal.isEnabled();
-
-		try {
-			DLAppHelperThreadLocal.setEnabled(false);
+		try (SafeCloseable safeCloseable =
+				DLAppHelperThreadLocal.setEnabledWithSafeCloseable(false)) {
 
 			if (clazz != null) {
 				SystemEventHierarchyEntryThreadLocal.push(clazz);
@@ -885,8 +881,6 @@ public class PortletFileRepositoryImpl implements PortletFileRepository {
 			if (clazz != null) {
 				SystemEventHierarchyEntryThreadLocal.pop(clazz);
 			}
-
-			DLAppHelperThreadLocal.setEnabled(dlAppHelperEnabled);
 		}
 	}
 

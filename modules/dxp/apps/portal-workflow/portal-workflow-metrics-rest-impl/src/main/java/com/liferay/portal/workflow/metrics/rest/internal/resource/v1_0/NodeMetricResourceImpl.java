@@ -406,12 +406,9 @@ public class NodeMetricResourceImpl extends BaseNodeMetricResourceImpl {
 
 		termsAggregation.addPipelineAggregation(
 			_resourceHelper.createBucketScriptPipelineAggregation());
-
-		if (fieldSort != null) {
-			termsAggregation.addPipelineAggregation(
-				_resourceHelper.createBucketSortPipelineAggregation(
-					fieldSort, pagination));
-		}
+		termsAggregation.addPipelineAggregation(
+			_resourceHelper.createBucketSortPipelineAggregation(
+				fieldSort, pagination));
 
 		termsAggregation.setSize(nodeMetrics.size());
 
@@ -561,46 +558,6 @@ public class NodeMetricResourceImpl extends BaseNodeMetricResourceImpl {
 		return taskBucketsMap;
 	}
 
-	private boolean _isOrderByDurationAvg(String fieldName) {
-		if (StringUtil.equals(fieldName, "durationAvg") ||
-			StringUtil.equals(fieldName, "countFilter>durationAvg")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isOrderByInstanceCount(String fieldName) {
-		if (StringUtil.equals(fieldName, "instanceCount") ||
-			StringUtil.equals(fieldName, "countFilter>instanceCount")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isOrderByOnTimeInstanceCount(String fieldName) {
-		if (StringUtil.equals(fieldName, "onTimeInstanceCount") ||
-			StringUtil.equals(fieldName, "onTime>instanceCount.value")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isOrderByOverdueInstanceCount(String fieldName) {
-		if (StringUtil.equals(fieldName, "overdueInstanceCount") ||
-			StringUtil.equals(fieldName, "overdue>instanceCount.value")) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	private void _populateNodeMetricWithSLAMetrics(
 		Bucket bucket, boolean completed, NodeMetric nodeMetric) {
 
@@ -698,14 +655,13 @@ public class NodeMetricResourceImpl extends BaseNodeMetricResourceImpl {
 
 		String fieldName = sort.getFieldName();
 
-		if (_isOrderByDurationAvg(fieldName)) {
-			fieldName = "countFilter>durationAvg";
+		if (StringUtil.equals(fieldName, "durationAvg") ||
+			StringUtil.equals(fieldName, "instanceCount")) {
+
+			fieldName = "countFilter>" + fieldName;
 		}
-		else if (_isOrderByInstanceCount(fieldName)) {
-			fieldName = "countFilter>instanceCount";
-		}
-		else if (_isOrderByOnTimeInstanceCount(fieldName) ||
-				 _isOrderByOverdueInstanceCount(fieldName)) {
+		else if (StringUtil.equals(fieldName, "onTimeInstanceCount") ||
+				 StringUtil.equals(fieldName, "overdueInstanceCount")) {
 
 			fieldName =
 				StringUtil.extractFirst(fieldName, "InstanceCount") +

@@ -33,14 +33,11 @@ public class SetUtil {
 			return Collections.emptySet();
 		}
 
-		Set<T> set1 = new HashSet<>(collection1);
-		Set<T> set2 = new HashSet<>(collection2);
+		Set<T> set = new HashSet<>(collection1);
 
-		Set<T> symmetricDifferenceSet = symmetricDifference(set1, set2);
+		set.removeAll(new HashSet<>(collection2));
 
-		symmetricDifferenceSet.removeAll(set2);
-
-		return symmetricDifferenceSet;
+		return set;
 	}
 
 	public static Set<Boolean> fromArray(boolean[] array) {

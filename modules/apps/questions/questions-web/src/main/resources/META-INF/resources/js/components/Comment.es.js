@@ -63,7 +63,12 @@ export default withRouter(
 					>
 						<span className="d-flex text-secondary">
 							<EditedTimestamp
-								creator={comment.creator.name}
+								creator={
+									comment.creator?.name ||
+									Liferay.Language.get(
+										'anonymous-user-configuration-name'
+									)
+								}
 								dateCreated={comment.dateCreated}
 								dateModified={comment.dateModified}
 								operationText={Liferay.Language.get('replied')}

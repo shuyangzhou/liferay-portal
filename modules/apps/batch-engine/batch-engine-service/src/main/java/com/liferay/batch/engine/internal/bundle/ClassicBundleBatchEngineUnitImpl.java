@@ -67,11 +67,6 @@ public class ClassicBundleBatchEngineUnitImpl implements BundleBatchEngineUnit {
 	}
 
 	@Override
-	public InputStream getConfigurationInputStream() throws IOException {
-		return _configurationURL.openStream();
-	}
-
-	@Override
 	public String getDataFileName() {
 		return _dataURL.getPath();
 	}

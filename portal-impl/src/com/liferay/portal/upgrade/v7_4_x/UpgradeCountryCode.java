@@ -27,11 +27,11 @@ public class UpgradeCountryCode extends UpgradeProcess {
 		dropIndexes("Country", "name");
 
 		runSQL(
-			"update Country set idd_ = '242', name = 'congo' where a2 = 'CG'");
+			"update Country set idd_ = '242', name = 'republic-of-congo' " +
+				"where a2 = 'CG'");
 		runSQL(
 			"update Country set idd_ = '243', name = " +
 				"'democratic-republic-of-congo' where a2 = 'CD'");
-		runSQL("update Country set name = 'republic-of-congo' where a2 = 'CG'");
 
 		_upgradeCountry();
 

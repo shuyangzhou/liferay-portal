@@ -162,9 +162,7 @@ public class ConfigurationEnvBuilder {
 
 		@Override
 		public int hashCode() {
-			String string = toJSONObject().toString();
-
-			return string.hashCode();
+			return Objects.hashCode(name);
 		}
 
 		protected boolean isArray() {
@@ -525,19 +523,23 @@ public class ConfigurationEnvBuilder {
 			}
 
 			if (!Validator.isBlank(objectDef.extendsInterfaceName)) {
-				objectDefs.stream(
-				).filter(
-					objectDef::extendsObjectDef
-				).limit(
-					1
-				).flatMap(
-					objectDef1 -> objectDef1.attributeDefs.stream()
-				).filter(
-					attributeDef -> !objectDef.attributeDefs.contains(
-						attributeDef)
-				).forEach(
-					objectDef.attributeDefs::add
-				);
+				for (ObjectDef parentObjectDef : objectDefs) {
+					if (!objectDef.extendsObjectDef(parentObjectDef)) {
+						continue;
+					}
+
+					for (AttributeDef attributeDef :
+							parentObjectDef.attributeDefs) {
+
+						if (objectDef.attributeDefs.contains(attributeDef)) {
+							continue;
+						}
+
+						objectDef.attributeDefs.add(attributeDef);
+					}
+
+					break;
+				}
 			}
 
 			Collections.sort(objectDef.attributeDefs);

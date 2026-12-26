@@ -92,11 +92,7 @@ public class CartTotalCommerceDiscountRuleTypeImpl
 		}
 
 		try {
-			BigDecimal typeSettingsValue = new BigDecimal(typeSettings);
-
-			if (typeSettingsValue == null) {
-				return false;
-			}
+			new BigDecimal(typeSettings);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

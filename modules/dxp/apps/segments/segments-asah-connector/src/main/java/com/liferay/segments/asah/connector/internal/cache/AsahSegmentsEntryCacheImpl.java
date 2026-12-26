@@ -27,7 +27,7 @@ import org.osgi.service.component.annotations.Reference;
 public class AsahSegmentsEntryCacheImpl implements AsahSegmentsEntryCache {
 
 	public long[] getSegmentsEntryIds(String userId) {
-		return _portalCache.get(_generateCacheKey(userId));
+		return _portalCache.get(userId);
 	}
 
 	public void putSegmentsEntryIds(String userId, long[] segmentsEntryIds) {
@@ -48,8 +48,7 @@ public class AsahSegmentsEntryCacheImpl implements AsahSegmentsEntryCache {
 		}
 
 		_portalCache.put(
-			_generateCacheKey(userId), segmentsEntryIds,
-			anonymousTimeToLiveInSeconds);
+			userId, segmentsEntryIds, anonymousTimeToLiveInSeconds);
 	}
 
 	@Activate
@@ -62,12 +61,6 @@ public class AsahSegmentsEntryCacheImpl implements AsahSegmentsEntryCache {
 	protected void deactivate() {
 		_multiVMPool.removePortalCache(AsahSegmentsEntryCache.class.getName());
 	}
-
-	private String _generateCacheKey(String userId) {
-		return _CACHE_PREFIX + userId;
-	}
-
-	private static final String _CACHE_PREFIX = "segments-";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		AsahSegmentsEntryCacheImpl.class);

@@ -13,17 +13,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class DXPVariantSettings {
 
-	public DXPVariantSettings() {
-	}
-
-	public DXPVariantSettings(
-		boolean control, String dxpVariantId, Double trafficSplit) {
-
-		_control = control;
-		_dxpVariantId = dxpVariantId;
-		_trafficSplit = trafficSplit;
-	}
-
 	@JsonProperty("dxpVariantId")
 	public String getDXPVariantId() {
 		return _dxpVariantId;

@@ -39,13 +39,11 @@ long[] classNameIdValues = StringUtil.split(ParamUtil.getString(request, "classN
 
 			// Left list
 
-			MethodKey methodKey = new MethodKey(ClassResolverUtil.resolve("com.liferay.portal.kernel.security.permission.ResourceActionsUtil", PortalClassLoaderUtil.getClassLoader()), "getModelResource", HttpServletRequest.class, String.class);
-
 			List<KeyValuePair> leftList = new ArrayList<KeyValuePair>();
 
 			for (long classNameId : AssetRendererFactoryRegistryUtil.getClassNameIds(company.getCompanyId())) {
 				if (!ArrayUtil.contains(classNameIdValues, classNameId)) {
-					String value = (String)PortalClassInvoker.invoke(methodKey, request, PortalUtil.getClassName(classNameId));
+					String value = ResourceActionsUtil.getModelResource(request, PortalUtil.getClassName(classNameId));
 
 					leftList.add(new KeyValuePair(String.valueOf(classNameId), value));
 				}
@@ -56,7 +54,7 @@ long[] classNameIdValues = StringUtil.split(ParamUtil.getString(request, "classN
 			List<KeyValuePair> rightList = new ArrayList<KeyValuePair>();
 
 			for (long classNameId : classNameIdValues) {
-				String value = (String)PortalClassInvoker.invoke(methodKey, request, PortalUtil.getClassName(classNameId));
+				String value = ResourceActionsUtil.getModelResource(request, PortalUtil.getClassName(classNameId));
 
 				rightList.add(new KeyValuePair(String.valueOf(classNameId), value));
 			}

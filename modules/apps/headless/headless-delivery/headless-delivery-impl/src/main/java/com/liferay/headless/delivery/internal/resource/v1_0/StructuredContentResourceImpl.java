@@ -1117,12 +1117,8 @@ public class StructuredContentResourceImpl
 				expirationDateMonth = expirationCal.get(Calendar.MONTH);
 				expirationDateDay = expirationCal.get(Calendar.DATE);
 				expirationDateYear = expirationCal.get(Calendar.YEAR);
-				expirationDateHour = expirationCal.get(Calendar.HOUR);
+				expirationDateHour = expirationCal.get(Calendar.HOUR_OF_DAY);
 				expirationDateMinute = expirationCal.get(Calendar.MINUTE);
-
-				if (expirationCal.get(Calendar.AM_PM) == Calendar.PM) {
-					expirationDateHour += 12;
-				}
 			}
 			else {
 				throw new BadRequestException(

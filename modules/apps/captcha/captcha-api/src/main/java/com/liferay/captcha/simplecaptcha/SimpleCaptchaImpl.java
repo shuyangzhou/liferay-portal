@@ -335,10 +335,6 @@ public class SimpleCaptchaImpl implements Captcha {
 		return count;
 	}
 
-	protected void incrementCounter(PortletRequest portletRequest) {
-		incrementCounter(portal.getHttpServletRequest(portletRequest));
-	}
-
 	protected boolean validateChallenge(HttpServletRequest httpServletRequest)
 		throws CaptchaException {
 
@@ -357,12 +353,6 @@ public class SimpleCaptchaImpl implements Captcha {
 
 		return captchaText.equals(
 			ParamUtil.getString(httpServletRequest, "captchaText"));
-	}
-
-	protected boolean validateChallenge(PortletRequest portletRequest)
-		throws CaptchaException {
-
-		return validateChallenge(portal.getHttpServletRequest(portletRequest));
 	}
 
 	@Reference

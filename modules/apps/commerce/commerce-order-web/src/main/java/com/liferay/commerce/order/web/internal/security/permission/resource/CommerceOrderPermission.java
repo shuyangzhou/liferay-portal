@@ -29,19 +29,6 @@ public class CommerceOrderPermission {
 			permissionChecker, commerceOrder, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long commerceOrderId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<CommerceOrder>
-			commerceOrderModelResourcePermission =
-				_commerceOrderModelResourcePermissionSnapshot.get();
-
-		return commerceOrderModelResourcePermission.contains(
-			permissionChecker, commerceOrderId, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<CommerceOrder>>
 		_commerceOrderModelResourcePermissionSnapshot = new Snapshot<>(
 			CommerceOrderPermission.class,

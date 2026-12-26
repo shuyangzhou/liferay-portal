@@ -11,15 +11,11 @@ import com.liferay.commerce.product.model.CPDefinitionLink;
 import com.liferay.commerce.product.service.CPDefinitionLinkService;
 import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.RelatedProduct;
-import com.liferay.headless.commerce.admin.catalog.internal.util.DateConfigUtil;
 import com.liferay.headless.commerce.core.util.DateConfig;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
-
-import java.util.Calendar;
 
 /**
  * @author Alessio Antonio Rendina
@@ -66,12 +62,10 @@ public class RelatedProductUtil {
 				relatedProduct.getId());
 		}
 
-		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		DateConfig displayDateConfig = new DateConfig(displayCalendar);
-
 		if (cpDefinitionLink == null) {
+			DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+				null, serviceContext.getTimeZone());
+
 			return cpDefinitionLinkService.addCPDefinitionLink(
 				cpDefinitionId, cpDefinition.getCProductId(),
 				displayDateConfig.getMonth(), displayDateConfig.getDay(),
@@ -81,19 +75,10 @@ public class RelatedProductUtil {
 				relatedProduct.getType(), serviceContext);
 		}
 
-		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
-			serviceContext.getTimeZone());
-
-		boolean neverExpire = true;
-
-		if (cpDefinitionLink.getExpirationDate() != null) {
-			expirationCalendar = DateConfigUtil.convertDateToCalendar(
-				cpDefinitionLink.getExpirationDate());
-
-			neverExpire = false;
-		}
-
-		DateConfig expirationDateConfig = new DateConfig(expirationCalendar);
+		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
+			cpDefinitionLink.getDisplayDate(), serviceContext.getTimeZone());
+		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
+			cpDefinitionLink.getExpirationDate(), serviceContext.getTimeZone());
 
 		return cpDefinitionLinkService.updateCPDefinitionLink(
 			cpDefinitionLink.getCPDefinitionLinkId(),
@@ -102,7 +87,7 @@ public class RelatedProductUtil {
 			displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
 			expirationDateConfig.getDay(), expirationDateConfig.getYear(),
 			expirationDateConfig.getHour(), expirationDateConfig.getMinute(),
-			neverExpire,
+			cpDefinitionLink.getExpirationDate() == null,
 			GetterUtil.get(
 				relatedProduct.getPriority(), cpDefinitionLink.getPriority()),
 			serviceContext);

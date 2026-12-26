@@ -58,8 +58,7 @@ public class EditCommerceShippingFixedOptionMVCRenderCommand
 						_commerceChannelLocalService,
 						_commerceCurrencyLocalService,
 						_commerceShippingFixedOptionService,
-						_commerceShippingMethodService, _portal, renderRequest,
-						renderResponse);
+						_commerceShippingMethodService, _portal, renderRequest);
 
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,

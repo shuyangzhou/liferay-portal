@@ -962,9 +962,7 @@ public class PortletPreferencesFactoryImpl
 
 				ownerType = PortletKeys.PREFS_OWNER_TYPE_LAYOUT;
 
-				if (portlet.isPreferencesOwnedByGroup()) {
-				}
-				else {
+				if (!portlet.isPreferencesOwnedByGroup()) {
 					if ((userId <= 0) || modeEditGuest) {
 						userId = UserLocalServiceUtil.getGuestUserId(
 							layout.getCompanyId());

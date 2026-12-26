@@ -350,6 +350,9 @@ public class CTCollectionResourceTest extends BaseCTCollectionResourceTestCase {
 
 		Assert.assertEquals(
 			ctPreferences.getCtCollectionId(), (long)ctCollection.getId());
+
+		_testPostCTCollectionCheckoutWithClosedCTCollection();
+		_testPostCTCollectionCheckoutWithMissingCTCollection();
 	}
 
 	@Override
@@ -649,6 +652,36 @@ public class CTCollectionResourceTest extends BaseCTCollectionResourceTestCase {
 		for (CTCollection ctCollection : ctCollections) {
 			Assert.assertNotEquals(ctCollection1.getId(), ctCollection.getId());
 		}
+	}
+
+	private void _testPostCTCollectionCheckoutWithClosedCTCollection()
+		throws Exception {
+
+		CTCollection ctCollection =
+			testPostCTCollectionCheckout_addCTCollection();
+
+		com.liferay.change.tracking.model.CTCollection
+			serviceBuilderCTCollection =
+				_ctCollectionLocalService.getCTCollection(ctCollection.getId());
+
+		serviceBuilderCTCollection.setStatus(WorkflowConstants.STATUS_APPROVED);
+
+		_ctCollectionLocalService.updateCTCollection(
+			serviceBuilderCTCollection);
+
+		assertHttpResponseStatusCode(
+			Response.Status.BAD_REQUEST.getStatusCode(),
+			ctCollectionResource.postCTCollectionCheckoutHttpResponse(
+				ctCollection.getId()));
+	}
+
+	private void _testPostCTCollectionCheckoutWithMissingCTCollection()
+		throws Exception {
+
+		assertHttpResponseStatusCode(
+			Response.Status.NOT_FOUND.getStatusCode(),
+			ctCollectionResource.postCTCollectionCheckoutHttpResponse(
+				RandomTestUtil.nextLong()));
 	}
 
 	private void _testPostCTCollectionSchedulePublishReschedule()

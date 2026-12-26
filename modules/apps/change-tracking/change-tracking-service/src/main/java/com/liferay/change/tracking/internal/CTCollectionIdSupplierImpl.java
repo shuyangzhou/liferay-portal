@@ -73,6 +73,8 @@ public class CTCollectionIdSupplierImpl implements CTCollectionIdSupplier {
 					if (_log.isWarnEnabled()) {
 						_log.warn(portalException);
 					}
+
+					return CTConstants.CT_COLLECTION_ID_PRODUCTION;
 				}
 
 				ctPreferences = _ctPreferencesLocalService.getCTPreferences(

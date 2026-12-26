@@ -30,8 +30,6 @@ public class Version implements Comparable<Version> {
 			return new Version(0, 0, 0);
 		}
 
-		version = version.trim();
-
 		Matcher matcher = _versionPattern.matcher(version);
 
 		if (!matcher.matches()) {

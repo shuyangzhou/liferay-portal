@@ -50,10 +50,7 @@ public class EntryFinderImpl
 				companyId, keywords, keywords, keywords, keywords, keywords, 0,
 				null, false);
 
-			String[] fullNames = _customSQL.keywords(keywords);
-			String[] emailAddresses = _customSQL.keywords(keywords);
-
-			count += countByU_FN_EA(userId, fullNames, emailAddresses);
+			count += countByU_FN_EA(userId, keywords);
 
 			return count;
 		}
@@ -69,10 +66,7 @@ public class EntryFinderImpl
 	@Override
 	public int countByKeywords(long userId, String keywords) {
 		if (Validator.isNotNull(keywords)) {
-			String[] fullNames = _customSQL.keywords(keywords);
-			String[] emailAddresses = _customSQL.keywords(keywords);
-
-			return countByU_FN_EA(userId, fullNames, emailAddresses);
+			return countByU_FN_EA(userId, keywords);
 		}
 
 		return EntryUtil.countByUserId(userId);
@@ -99,12 +93,7 @@ public class EntryFinderImpl
 				start -= count;
 				end -= count;
 
-				String[] fullNames = _customSQL.keywords(keywords);
-				String[] emailAddresses = _customSQL.keywords(keywords);
-
-				baseModels.addAll(
-					findByU_FN_EA(
-						userId, fullNames, emailAddresses, start, end));
+				baseModels.addAll(findByU_FN_EA(userId, keywords, start, end));
 			}
 		}
 		else {
@@ -132,20 +121,15 @@ public class EntryFinderImpl
 		long userId, String keywords, int start, int end) {
 
 		if (Validator.isNotNull(keywords)) {
-			String[] fullNames = _customSQL.keywords(keywords);
-			String[] emailAddresses = _customSQL.keywords(keywords);
-
-			return findByU_FN_EA(userId, fullNames, emailAddresses, start, end);
+			return findByU_FN_EA(userId, keywords, start, end);
 		}
 
 		return EntryUtil.findByUserId(userId, start, end);
 	}
 
-	protected int countByU_FN_EA(
-		long userId, String[] fullNames, String[] emailAddresses) {
-
-		fullNames = _customSQL.keywords(fullNames, true);
-		emailAddresses = _customSQL.keywords(emailAddresses, true);
+	protected int countByU_FN_EA(long userId, String keywords) {
+		String[] keywordsArray = _customSQL.keywords(
+			_customSQL.keywords(keywords), true);
 
 		Session session = null;
 
@@ -155,10 +139,10 @@ public class EntryFinderImpl
 			String sql = _customSQL.get(getClass(), COUNT_BY_U_FN_EA);
 
 			sql = _customSQL.replaceKeywords(
-				sql, "LOWER(fullName)", StringPool.LIKE, false, fullNames);
+				sql, "LOWER(fullName)", StringPool.LIKE, false, keywordsArray);
 			sql = _customSQL.replaceKeywords(
 				sql, "LOWER(emailAddress)", StringPool.LIKE, true,
-				emailAddresses);
+				keywordsArray);
 			sql = _customSQL.replaceAndOperator(sql, false);
 
 			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
@@ -168,8 +152,8 @@ public class EntryFinderImpl
 			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
 
 			queryPos.add(userId);
-			queryPos.add(fullNames, 2);
-			queryPos.add(emailAddresses, 2);
+			queryPos.add(keywordsArray, 2);
+			queryPos.add(keywordsArray, 2);
 
 			Iterator<Long> iterator = sqlQuery.iterate();
 
@@ -192,11 +176,10 @@ public class EntryFinderImpl
 	}
 
 	protected List<Entry> findByU_FN_EA(
-		long userId, String[] fullNames, String[] emailAddresses, int start,
-		int end) {
+		long userId, String keywords, int start, int end) {
 
-		fullNames = _customSQL.keywords(fullNames, true);
-		emailAddresses = _customSQL.keywords(emailAddresses, true);
+		String[] keywordsArray = _customSQL.keywords(
+			_customSQL.keywords(keywords), true);
 
 		Session session = null;
 
@@ -206,10 +189,10 @@ public class EntryFinderImpl
 			String sql = _customSQL.get(getClass(), FIND_BY_U_FN_EA);
 
 			sql = _customSQL.replaceKeywords(
-				sql, "LOWER(fullName)", StringPool.LIKE, false, fullNames);
+				sql, "LOWER(fullName)", StringPool.LIKE, false, keywordsArray);
 			sql = _customSQL.replaceKeywords(
 				sql, "LOWER(emailAddress)", StringPool.LIKE, true,
-				emailAddresses);
+				keywordsArray);
 			sql = _customSQL.replaceAndOperator(sql, false);
 
 			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
@@ -219,8 +202,8 @@ public class EntryFinderImpl
 			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
 
 			queryPos.add(userId);
-			queryPos.add(fullNames, 2);
-			queryPos.add(emailAddresses, 2);
+			queryPos.add(keywordsArray, 2);
+			queryPos.add(keywordsArray, 2);
 
 			return (List<Entry>)QueryUtil.list(
 				sqlQuery, getDialect(), start, end);

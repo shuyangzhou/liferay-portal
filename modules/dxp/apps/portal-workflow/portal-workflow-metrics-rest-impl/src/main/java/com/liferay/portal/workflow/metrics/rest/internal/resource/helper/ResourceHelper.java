@@ -60,8 +60,7 @@ public class ResourceHelper {
 
 	public ScriptedMetricAggregation
 		creatInstanceCountScriptedMetricAggregation(
-			List<Long> assigneeIds, Boolean completed, Date dateEnd,
-			Date dateStart, List<String> taskNames) {
+			Date dateEnd, Date dateStart) {
 
 		ScriptedMetricAggregation scriptedMetricAggregation =
 			_aggregations.scriptedMetric("instanceCount");
@@ -74,20 +73,6 @@ public class ResourceHelper {
 			_workflowMetricsInstanceCountMapScript);
 		scriptedMetricAggregation.setParameters(
 			HashMapBuilder.<String, Object>put(
-				"assigneeIds",
-				() -> {
-					if (ListUtil.isEmpty(assigneeIds)) {
-						return null;
-					}
-
-					return TransformUtil.transform(
-						assigneeIds, String::valueOf);
-				}
-			).put(
-				"assigneeType", Role.class.getName()
-			).put(
-				"completed", () -> completed
-			).put(
 				"endDate",
 				() -> {
 					if (dateEnd == null) {
@@ -104,15 +89,6 @@ public class ResourceHelper {
 					}
 
 					return dateStart.getTime();
-				}
-			).put(
-				"taskNames",
-				() -> {
-					if (taskNames.isEmpty()) {
-						return null;
-					}
-
-					return taskNames;
 				}
 			).build());
 		scriptedMetricAggregation.setReduceScript(

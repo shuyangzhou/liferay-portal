@@ -9,7 +9,6 @@ import com.liferay.analytics.reports.web.internal.constants.AnalyticsReportsPort
 import com.liferay.analytics.reports.web.internal.data.provider.AnalyticsReportsDataProvider;
 import com.liferay.analytics.reports.web.internal.model.ReferringSocialMedia;
 import com.liferay.analytics.reports.web.internal.model.TimeRange;
-import com.liferay.analytics.reports.web.internal.model.TimeSpan;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -70,14 +69,6 @@ public class GetSocialTrafficSourcesMVCResourceCommand
 			String canonicalURL = ParamUtil.getString(
 				resourceRequest, "canonicalURL");
 
-			String timeSpanKey = ParamUtil.getString(
-				resourceRequest, "timeSpanKey", TimeSpan.defaultTimeSpanKey());
-
-			TimeSpan timeSpan = TimeSpan.of(timeSpanKey);
-
-			int timeSpanOffset = ParamUtil.getInteger(
-				resourceRequest, "timeSpanOffset");
-
 			JSONObject jsonObject = JSONUtil.put(
 				"referringSocialMedia",
 				_getReferringSocialMediaJSONArray(
@@ -85,7 +76,7 @@ public class GetSocialTrafficSourcesMVCResourceCommand
 						analyticsReportsDataProvider, canonicalURL,
 						themeDisplay.getCompanyId(),
 						ParamUtil.getString(resourceRequest, "experienceId"),
-						timeSpan.toTimeRange(timeSpanOffset)),
+						TimeRange.of(resourceRequest)),
 					resourceBundle));
 
 			JSONPortletResponseUtil.writeJSON(

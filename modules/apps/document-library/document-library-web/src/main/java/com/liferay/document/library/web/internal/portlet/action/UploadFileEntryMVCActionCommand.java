@@ -163,13 +163,15 @@ public class UploadFileEntryMVCActionCommand extends BaseMVCActionCommand {
 				curFileName -> _exists(
 					group.getGroupId(), folderId, curFileName));
 
+			FileEntry fileEntry = _fetchFileEntry(uploadPortletRequest);
+
 			return _dlAppService.addFileEntry(
 				null, group.getGroupId(), folderId, uniqueFileName,
 				uploadPortletRequest.getContentType(parameterName),
-				uniqueFileName, uniqueFileName,
-				_getDescription(uploadPortletRequest), StringPool.BLANK,
-				inputStream, uploadPortletRequest.getSize(parameterName), null,
-				null, null, _getServiceContext(uploadPortletRequest));
+				uniqueFileName, uniqueFileName, _getDescription(fileEntry),
+				StringPool.BLANK, inputStream,
+				uploadPortletRequest.getSize(parameterName), null, null, null,
+				_getServiceContext(fileEntry, uploadPortletRequest));
 		}
 
 		private FileEntry _editImageFileEntry(
@@ -225,12 +227,7 @@ public class UploadFileEntryMVCActionCommand extends BaseMVCActionCommand {
 			return _dlAppService.fetchFileEntry(fileEntryId);
 		}
 
-		private String _getDescription(
-				UploadPortletRequest uploadPortletRequest)
-			throws PortalException {
-
-			FileEntry fileEntry = _fetchFileEntry(uploadPortletRequest);
-
+		private String _getDescription(FileEntry fileEntry) {
 			if (fileEntry == null) {
 				return StringPool.BLANK;
 			}
@@ -253,26 +250,21 @@ public class UploadFileEntryMVCActionCommand extends BaseMVCActionCommand {
 		}
 
 		private ServiceContext _getServiceContext(
-				UploadPortletRequest uploadPortletRequest)
+				FileEntry fileEntry, UploadPortletRequest uploadPortletRequest)
 			throws PortalException {
-
-			FileEntry fileEntry = _fetchFileEntry(uploadPortletRequest);
-
-			if ((fileEntry == null) ||
-				!(fileEntry.getModel() instanceof DLFileEntry)) {
-
-				return _getServiceContextWithRestrictedGuestPermissions(
-					uploadPortletRequest);
-			}
 
 			ServiceContext serviceContext =
 				_getServiceContextWithRestrictedGuestPermissions(
 					uploadPortletRequest);
 
-			ExpandoBridge expandoBridge = fileEntry.getExpandoBridge();
+			if ((fileEntry != null) &&
+				(fileEntry.getModel() instanceof DLFileEntry)) {
 
-			serviceContext.setExpandoBridgeAttributes(
-				expandoBridge.getAttributes());
+				ExpandoBridge expandoBridge = fileEntry.getExpandoBridge();
+
+				serviceContext.setExpandoBridgeAttributes(
+					expandoBridge.getAttributes());
+			}
 
 			return serviceContext;
 		}

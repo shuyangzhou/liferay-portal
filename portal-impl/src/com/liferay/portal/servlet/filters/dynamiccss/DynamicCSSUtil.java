@@ -48,20 +48,6 @@ public class DynamicCSSUtil {
 			return content;
 		}
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		return replaceToken(
-			servletContext, httpServletRequest, themeDisplay, theme, content);
-	}
-
-	public static String replaceToken(
-			ServletContext servletContext,
-			HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay,
-			Theme theme, String parsedContent)
-		throws Exception {
-
 		String proxyPath = PortalUtil.getPathProxy();
 
 		String baseURL = proxyPath.concat(servletContext.getContextPath());
@@ -70,79 +56,17 @@ public class DynamicCSSUtil {
 			baseURL = baseURL.substring(0, baseURL.length() - 1);
 		}
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		return StringUtil.replace(
-			parsedContent,
+			content,
 			new String[] {"@base_url@", "@portal_ctx@", "@theme_image_path@"},
 			new String[] {
 				baseURL, PortalUtil.getPathContext(),
 				_getThemeImagesPath(httpServletRequest, themeDisplay, theme)
 			});
-	}
-
-	/**
-	 * @see com.liferay.portal.servlet.filters.aggregate.AggregateFilter#aggregateCss(
-	 *      com.liferay.portal.servlet.filters.aggregate.ServletPaths, String)
-	 */
-	protected static String propagateQueryString(
-		String content, String queryString) {
-
-		StringBundler sb = new StringBundler(content.length());
-
-		int pos = 0;
-
-		while (true) {
-			int importX = content.indexOf(_CSS_IMPORT_BEGIN, pos);
-
-			int importY = content.indexOf(
-				_CSS_IMPORT_END, importX + _CSS_IMPORT_BEGIN.length());
-
-			if ((importX == -1) || (importY == -1)) {
-				sb.append(content.substring(pos));
-
-				break;
-			}
-
-			sb.append(content.substring(pos, importX));
-			sb.append(_CSS_IMPORT_BEGIN);
-
-			String url = content.substring(
-				importX + _CSS_IMPORT_BEGIN.length(), importY);
-
-			char firstChar = url.charAt(0);
-
-			if (firstChar == CharPool.APOSTROPHE) {
-				sb.append(CharPool.APOSTROPHE);
-			}
-			else if (firstChar == CharPool.QUOTE) {
-				sb.append(CharPool.QUOTE);
-			}
-
-			url = StringUtil.unquote(url);
-
-			sb.append(url);
-
-			if (url.indexOf(CharPool.QUESTION) != -1) {
-				sb.append(CharPool.AMPERSAND);
-			}
-			else {
-				sb.append(CharPool.QUESTION);
-			}
-
-			sb.append(queryString);
-
-			if (firstChar == CharPool.APOSTROPHE) {
-				sb.append(CharPool.APOSTROPHE);
-			}
-			else if (firstChar == CharPool.QUOTE) {
-				sb.append(CharPool.QUOTE);
-			}
-
-			sb.append(_CSS_IMPORT_END);
-
-			pos = importY + _CSS_IMPORT_END.length();
-		}
-
-		return sb.toString();
 	}
 
 	private static Theme _getTheme(HttpServletRequest httpServletRequest) {
@@ -224,10 +148,6 @@ public class DynamicCSSUtil {
 
 		return themeImagesPath;
 	}
-
-	private static final String _CSS_IMPORT_BEGIN = "@import url(";
-
-	private static final String _CSS_IMPORT_END = ");";
 
 	private static final Log _log = LogFactoryUtil.getLog(DynamicCSSUtil.class);
 

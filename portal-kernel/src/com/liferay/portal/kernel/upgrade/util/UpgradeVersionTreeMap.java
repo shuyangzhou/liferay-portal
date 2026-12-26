@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.kernel.version.Version;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.TreeMap;
 
@@ -24,37 +23,25 @@ public class UpgradeVersionTreeMap
 	public List<UpgradeProcess> put(
 		Version key, List<UpgradeProcess> upgradeProcesses) {
 
-		_put(key, new ArrayList<>(upgradeProcesses));
+		super.put(key, new ArrayList<>(upgradeProcesses));
 
 		return upgradeProcesses;
 	}
 
 	public void put(Version key, UpgradeProcess... upgradeProcesses) {
-		List<UpgradeStep> upgradeStepList = new ArrayList<>();
+		List<UpgradeProcess> upgradeProcessList = new ArrayList<>();
 
 		for (UpgradeProcess upgradeProcess : upgradeProcesses) {
-			Collections.addAll(
-				upgradeStepList, upgradeProcess.getUpgradeSteps());
-		}
+			for (UpgradeStep upgradeStep : upgradeProcess.getUpgradeSteps()) {
+				if (!(upgradeStep instanceof UpgradeProcess)) {
+					continue;
+				}
 
-		_put(key, upgradeStepList);
-	}
-
-	private void _put(Version key, List<UpgradeStep> upgradeSteps) {
-		Version version = new Version(
-			key.getMajor(), key.getMinor(), key.getMicro(), key.getQualifier());
-
-		List<UpgradeProcess> upgradeProcesses = new ArrayList<>();
-
-		for (UpgradeStep upgradeStep : upgradeSteps) {
-			if (!(upgradeStep instanceof UpgradeProcess)) {
-				continue;
+				upgradeProcessList.add((UpgradeProcess)upgradeStep);
 			}
-
-			upgradeProcesses.add((UpgradeProcess)upgradeStep);
 		}
 
-		super.put(version, upgradeProcesses);
+		super.put(key, upgradeProcessList);
 	}
 
 }

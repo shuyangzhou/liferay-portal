@@ -244,7 +244,8 @@ public class SLAResourceImpl extends BaseSLAResourceImpl {
 						return new StartNodeKeys() {
 							{
 								setNodeKeys(() -> _toNodeKeys(nodeKeysString));
-								setStatus(() -> _toStatus(nodeKeysString));
+								setStatus(
+									() -> WorkflowConstants.STATUS_APPROVED);
 							}
 						};
 					});
@@ -261,20 +262,13 @@ public class SLAResourceImpl extends BaseSLAResourceImpl {
 						return new StopNodeKeys() {
 							{
 								setNodeKeys(() -> _toNodeKeys(nodeKeysString));
-								setStatus(() -> _toStatus(nodeKeysString));
+								setStatus(
+									() -> WorkflowConstants.STATUS_APPROVED);
 							}
 						};
 					});
 			}
 		};
-	}
-
-	private int _toStatus(String nodeKeysString) {
-		if (Validator.isNull(nodeKeysString)) {
-			return WorkflowConstants.STATUS_DRAFT;
-		}
-
-		return WorkflowConstants.STATUS_APPROVED;
 	}
 
 	private String[] _toStringArray(NodeKey[] nodeKeys) {

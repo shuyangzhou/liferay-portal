@@ -82,7 +82,7 @@ public class UpdatePortletTitleStrutsAction implements StrutsAction {
 
 		InvokerPortletUtil.clearResponse(
 			httpServletRequest.getSession(), layout.getPrimaryKey(), portletId,
-			_language.getLanguageId(httpServletRequest));
+			languageId);
 
 		return null;
 	}

@@ -145,26 +145,24 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			_bundleContext, ServletContext.class, null,
+			bundleContext, ServletContext.class, null,
 			ServiceReferenceMapperFactory.createFromFunction(
-				_bundleContext, ServletContext::getContextPath),
+				bundleContext, ServletContext::getContextPath),
 			new ServiceTrackerCustomizer<ServletContext, DataBag>() {
 
 				@Override
 				public DataBag addingService(
 					ServiceReference<ServletContext> serviceReference) {
 
-					ServletContext servletContext = _bundleContext.getService(
+					ServletContext servletContext = bundleContext.getService(
 						serviceReference);
 
 					Map<String, String> hashedFileURIs = _getHashedFileURIs(
 						servletContext);
 
 					if (hashedFileURIs.isEmpty()) {
-						_bundleContext.ungetService(serviceReference);
+						bundleContext.ungetService(serviceReference);
 
 						return null;
 					}
@@ -185,7 +183,7 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 					ServiceReference<ServletContext> serviceReference,
 					DataBag dataBag) {
 
-					_bundleContext.ungetService(serviceReference);
+					bundleContext.ungetService(serviceReference);
 				}
 
 			});
@@ -307,8 +305,6 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		HashedFilesRegistryImpl.class);
-
-	private BundleContext _bundleContext;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

@@ -185,10 +185,8 @@ public class CommentUtil {
 						RequestBackedPortletURLFactoryUtil.create(
 							httpServletRequest));
 
-				Map<String, Object> data =
-					contentItemCommentEditorConfiguration.getData();
-
-				return data.get("editorConfig");
+				return contentItemCommentEditorConfiguration.
+					getConfigJSONObject();
 			}
 		).put(
 			"getCommentsURL",

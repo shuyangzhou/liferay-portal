@@ -128,22 +128,23 @@ public class CopyDLObjectsMVCActionCommand extends BaseMVCActionCommand {
 			Group group, long size, ThemeDisplay themeDisplay)
 		throws Exception {
 
+		long companyMaxSizeToCopy =
+			_dlSizeLimitConfigurationProvider.getCompanyMaxSizeToCopy(
+				group.getCompanyId());
+		long groupMaxSizeToCopy =
+			_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(
+				group.getGroupId());
+		long systemMaxSizeToCopy =
+			_dlSizeLimitConfigurationProvider.getSystemMaxSizeToCopy();
+
 		if (!DLCopyValidationUtil.isCopyToAllowed(
-				_dlSizeLimitConfigurationProvider.getCompanyMaxSizeToCopy(
-					group.getCompanyId()),
-				_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(
-					group.getGroupId()),
-				_dlSizeLimitConfigurationProvider.getSystemMaxSizeToCopy(),
+				companyMaxSizeToCopy, groupMaxSizeToCopy, systemMaxSizeToCopy,
 				size)) {
 
 			throw new DLObjectSizeLimitExceededException(
 				DLCopyValidationUtil.getCopyToValidationMessage(
-					_dlSizeLimitConfigurationProvider.getCompanyMaxSizeToCopy(
-						group.getCompanyId()),
-					_dlSizeLimitConfigurationProvider.getGroupMaxSizeToCopy(
-						group.getGroupId()),
-					_dlSizeLimitConfigurationProvider.getSystemMaxSizeToCopy(),
-					size, themeDisplay.getLocale(), true));
+					companyMaxSizeToCopy, groupMaxSizeToCopy,
+					systemMaxSizeToCopy, size, themeDisplay.getLocale(), true));
 		}
 	}
 

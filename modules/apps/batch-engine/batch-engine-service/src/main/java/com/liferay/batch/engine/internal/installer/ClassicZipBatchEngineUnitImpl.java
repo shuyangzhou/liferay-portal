@@ -57,11 +57,6 @@ public class ClassicZipBatchEngineUnitImpl implements BatchEngineUnit {
 	}
 
 	@Override
-	public InputStream getConfigurationInputStream() throws IOException {
-		return _zipFile.getInputStream(_configurationZipEntry);
-	}
-
-	@Override
 	public String getDataFileName() {
 		return _dataZipEntry.getName();
 	}

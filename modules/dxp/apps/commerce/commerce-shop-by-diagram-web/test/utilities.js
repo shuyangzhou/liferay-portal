@@ -27,7 +27,6 @@ export const defaultDiagramProps = {
 	channelId: 'fake-channel-id',
 	commerceAccountId: '43615',
 	commerceCurrencyCode: 'USD',
-	datasetDisplayId: 'testDatasetDisplayId',
 	diagramId: 'fake-diagram-id',
 	imageURL: '/image/test-url.jpg',
 	orderUUID: '1c25ed61-0a41-b490-fb52-9df18f3f2f33',

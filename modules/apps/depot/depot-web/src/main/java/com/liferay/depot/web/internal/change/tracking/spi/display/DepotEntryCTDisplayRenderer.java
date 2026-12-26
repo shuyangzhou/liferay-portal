@@ -25,7 +25,6 @@ import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Date;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -139,16 +138,7 @@ public class DepotEntryCTDisplayRenderer
 		).display(
 			"create-date", depotEntry.getCreateDate()
 		).display(
-			"modified-date",
-			() -> {
-				Date date = depotEntry.getModifiedDate();
-
-				if (date != null) {
-					return date;
-				}
-
-				return null;
-			}
+			"modified-date", depotEntry::getModifiedDate
 		);
 	}
 

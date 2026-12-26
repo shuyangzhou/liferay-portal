@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portlet.configuration.kernel.util.PortletConfigurationUtil;
 import com.liferay.portlet.portletconfiguration.util.ConfigurationActionRequest;
-import com.liferay.portlet.portletconfiguration.util.ConfigurationPortletRequest;
 import com.liferay.portlet.portletconfiguration.util.ConfigurationRenderRequest;
 import com.liferay.portlet.portletconfiguration.util.ConfigurationResourceRequest;
 import com.liferay.portlet.portletconfiguration.util.PublicRenderParameterConfiguration;
@@ -140,23 +139,10 @@ public class ActionUtil {
 	public static void getPublicRenderParameterConfigurationList(
 		PortletRequest portletRequest, Portlet portlet) {
 
-		PortletPreferences portletPreferences = null;
-
-		if (portletRequest instanceof ConfigurationPortletRequest) {
-			portletPreferences = portletRequest.getPreferences();
-		}
-		else {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)portletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			portletPreferences =
-				PortletPreferencesFactoryUtil.getLayoutPortletSetup(
-					themeDisplay.getLayout(), portlet.getPortletId());
-		}
-
 		List<PublicRenderParameterConfiguration>
 			publicRenderParameterConfigurations = new ArrayList<>();
+
+		PortletPreferences portletPreferences = portletRequest.getPreferences();
 
 		for (PublicRenderParameter publicRenderParameter :
 				portlet.getPublicRenderParameters()) {
@@ -205,21 +191,8 @@ public class ActionUtil {
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		PortletPreferences portletPreferences = null;
-
-		if (renderRequest instanceof ConfigurationPortletRequest) {
-			portletPreferences = renderRequest.getPreferences();
-		}
-		else {
-			portletPreferences = getLayoutPortletSetup(renderRequest, portlet);
-
-			portletPreferences = getPortletSetup(
-				PortalUtil.getHttpServletRequest(renderRequest),
-				renderRequest.getPreferences(), portletPreferences);
-		}
-
 		String title = PortletConfigurationUtil.getPortletTitle(
-			portlet.getPortletId(), portletPreferences,
+			portlet.getPortletId(), renderRequest.getPreferences(),
 			themeDisplay.getLanguageId());
 
 		if (Validator.isNull(title)) {
@@ -296,27 +269,6 @@ public class ActionUtil {
 		}
 
 		return PortletPreferencesFactoryUtil.getPortletPreferences(
-			httpServletRequest, portletResource);
-	}
-
-	protected static PortletPreferences getPortletSetup(
-			HttpServletRequest httpServletRequest,
-			PortletPreferences portletConfigPortletPreferences,
-			PortletPreferences portletPreferences)
-		throws PortalException {
-
-		String portletResource = ParamUtil.getString(
-			httpServletRequest, "portletResource");
-
-		if (Validator.isNull(portletResource)) {
-			return portletConfigPortletPreferences;
-		}
-
-		if (portletPreferences != null) {
-			return portletPreferences;
-		}
-
-		return PortletPreferencesFactoryUtil.getPortletSetup(
 			httpServletRequest, portletResource);
 	}
 

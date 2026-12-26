@@ -37,10 +37,12 @@ import com.liferay.commerce.shipping.engine.fixed.exception.CommerceShippingFixe
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionRel;
 import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -156,27 +158,33 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 			price = BigDecimal.ZERO.toString();
 		}
 
-		_validatePrice(allowNegativeValue, className, price);
-
 		DecimalFormatSymbols decimalFormatSymbols =
 			DecimalFormatSymbols.getInstance(locale);
 
+		if (decimalFormatSymbols.getZeroDigit() != CharPool.NUMBER_0) {
+			return parse(
+				allowNegativeValue, className,
+				_toEnglishPrice(decimalFormatSymbols, price),
+				LocaleUtil.ENGLISH);
+		}
+
+		_validatePrice(allowNegativeValue, className, price);
+
 		if (Objects.equals(
 				decimalFormatSymbols.getDecimalSeparator(), CharPool.PERIOD) &&
-			_hasCommaDecimalPattern(allowNegativeValue, price)) {
+			_hasCommaDecimalPattern(allowNegativeValue, price) &&
+			!_hasLocalePattern(decimalFormatSymbols, price)) {
 
 			price = StringUtil.replace(
 				price, CharPool.PERIOD, StringPool.BLANK);
 
 			price = StringUtil.replace(price, CharPool.COMMA, CharPool.PERIOD);
 		}
-		else if ((Objects.equals(
+		else if (Objects.equals(
 					decimalFormatSymbols.getDecimalSeparator(),
-					CharPool.COMMA) ||
-				  Objects.equals(
-					  decimalFormatSymbols.getDecimalSeparator(),
-					  CharPool.ARABIC_DECIMAL_SEPARATOR)) &&
-				 _hasPeriodDecimalPattern(allowNegativeValue, price)) {
+					CharPool.COMMA) &&
+				 _hasPeriodDecimalPattern(allowNegativeValue, price) &&
+				 !_hasLocalePattern(decimalFormatSymbols, price)) {
 
 			price = StringUtil.replace(price, CharPool.COMMA, StringPool.BLANK);
 
@@ -266,6 +274,33 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 		return matcher.find();
 	}
 
+	private boolean _hasLocalePattern(
+		DecimalFormatSymbols decimalFormatSymbols, String price) {
+
+		Matcher matcher = _threeDigitsPattern.matcher(price);
+
+		if (!matcher.find()) {
+			return false;
+		}
+
+		char separator = price.charAt(matcher.start(2));
+
+		if (separator == decimalFormatSymbols.getDecimalSeparator()) {
+			return true;
+		}
+
+		String integerPart = matcher.group(1);
+
+		if ((separator == CharPool.COMMA) &&
+			(separator == decimalFormatSymbols.getGroupingSeparator()) &&
+			!integerPart.startsWith("0")) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private boolean _hasPeriodDecimalPattern(
 		boolean allowNegativeValue, String price) {
 
@@ -279,6 +314,32 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 		}
 
 		return matcher.find();
+	}
+
+	private String _toEnglishPrice(
+		DecimalFormatSymbols decimalFormatSymbols, String price) {
+
+		price = StringUtil.replace(
+			price, decimalFormatSymbols.getMinusSignString(), StringPool.DASH);
+
+		StringBundler sb = new StringBundler(price.length());
+
+		for (char c : price.toCharArray()) {
+			if (Character.isDigit(c)) {
+				sb.append(Character.digit(c, 10));
+			}
+			else if (c == decimalFormatSymbols.getDecimalSeparator()) {
+				sb.append(CharPool.PERIOD);
+			}
+			else if (c == decimalFormatSymbols.getGroupingSeparator()) {
+				sb.append(CharPool.COMMA);
+			}
+			else {
+				sb.append(c);
+			}
+		}
+
+		return sb.toString();
 	}
 
 	private void _validatePrice(
@@ -358,6 +419,8 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 	private static final Pattern _periodDecimalPattern = Pattern.compile(
 		"((^\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?$)|(^\\d{1,2}(?:,\\d{2})*" +
 			"(?:,\\d{3})(?:\\.\\d+)?$))|^\\d+(?:\\.\\d+)?$");
+	private static final Pattern _threeDigitsPattern = Pattern.compile(
+		"^-?(\\d{1,3})([,.])\\d{3}$");
 
 	private volatile RoundingTypeConfiguration _roundingTypeConfiguration;
 

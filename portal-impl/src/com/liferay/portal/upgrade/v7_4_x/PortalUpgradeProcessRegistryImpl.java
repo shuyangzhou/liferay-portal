@@ -734,8 +734,7 @@ public class PortalUpgradeProcessRegistryImpl
 				new String[] {"com.liferay.frontend.data.set.impl"}, null));
 
 		upgradeVersionTreeMap.put(
-			new Version(38, 2, 0),
-			new LayoutSetPrototypeReadyForPropagationUpgradeProcess());
+			new Version(38, 2, 0), new DummyUpgradeProcess());
 
 		upgradeVersionTreeMap.put(
 			new Version(38, 2, 1),

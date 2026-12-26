@@ -219,7 +219,7 @@ public class PortalInstancePool {
 			}
 		}
 
-		return ArrayUtil.toArray(companyIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(companyIds);
 	}
 
 	private static long _getDefaultCompanyIdBySQL() throws SQLException {

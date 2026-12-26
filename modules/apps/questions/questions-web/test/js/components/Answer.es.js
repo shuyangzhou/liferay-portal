@@ -91,6 +91,44 @@ const apolloMocks = [
 describe('Answer', () => {
 	afterEach(cleanup);
 
+	it('Shows an answer and a comment without an author', () => {
+		window.Liferay.ThemeDisplay.isSignedIn = jest.fn();
+
+		const {getAllByText, getByText} = renderComponent({
+			fetch,
+			ui: (
+				<Answer
+					answer={{
+						...mockAnswer,
+						creator: null,
+						creatorStatistics: null,
+						dateModified: '2020-07-30T09:44:49Z',
+						messageBoardMessages: {
+							items: [
+								{
+									actions: {},
+									articleBody: '<p>my comment</p>',
+									creator: null,
+									dateCreated: '2020-07-31T09:44:49Z',
+									dateModified: '2020-07-31T09:44:49Z',
+									encodingFormat: 'html',
+									friendlyUrlPath: 're-re-new-question',
+									id: 36802,
+								},
+							],
+						},
+					}}
+				/>
+			),
+		});
+
+		expect(getByText('my awesome answer')).toBeInTheDocument();
+		expect(getByText('my comment')).toBeInTheDocument();
+		expect(
+			getAllByText('anonymous-user-configuration-name').length
+		).toBeGreaterThan(0);
+	});
+
 	it('Show as a valid answer in the case that it is', async () => {
 		const mockIsSignedIn = jest.fn();
 		window.Liferay.ThemeDisplay.isSignedIn = mockIsSignedIn;
