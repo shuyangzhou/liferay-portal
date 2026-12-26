@@ -19,6 +19,4 @@ public interface ReloadablePersistenceManager extends PersistenceManager {
 
 	public Dictionary<?, ?> reload(String pid) throws IOException;
 
-	public String STORAGE_POLICY_KEY = ".persistenceManager.storagePolicy";
-
 }

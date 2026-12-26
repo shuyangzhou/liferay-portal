@@ -6,6 +6,7 @@
 package com.liferay.osgi.util.bundle;
 
 import com.liferay.petra.concurrent.DefaultNoticeableFuture;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 
 import java.util.Collections;
@@ -61,6 +62,12 @@ public class BundleStartLevelUtil {
 			bundle.start();
 		}
 		else {
+			int index = fragmentHost.indexOf(CharPool.SEMICOLON);
+
+			if (index != -1) {
+				fragmentHost = fragmentHost.substring(0, index);
+			}
+
 			for (Bundle installedBundle : bundleContext.getBundles()) {
 				if (!fragmentHost.equals(installedBundle.getSymbolicName())) {
 					continue;

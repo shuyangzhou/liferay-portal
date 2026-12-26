@@ -5,7 +5,6 @@
 
 package com.liferay.portal.configuration.metatype.util;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
@@ -27,18 +26,6 @@ public class ParameterMapUtil {
 
 	public static <T> T setParameterMap(
 			Class<T> clazz, T configurationBean,
-			Map<String, String[]> parameterMap)
-		throws ConfigurationException {
-
-		ParameterMapInvocationHandler<T> parameterMapInvocationHandler =
-			new ParameterMapInvocationHandler<>(
-				clazz, configurationBean, parameterMap);
-
-		return parameterMapInvocationHandler.createProxy();
-	}
-
-	public static <T> T setParameterMap(
-			Class<T> clazz, T configurationBean,
 			Map<String, String[]> parameterMap, String parameterPrefix,
 			String parameterSuffix)
 		throws ConfigurationException {
@@ -53,12 +40,6 @@ public class ParameterMapUtil {
 
 	private static class ParameterMapInvocationHandler<S>
 		implements InvocationHandler {
-
-		public ParameterMapInvocationHandler(
-			Class<?> clazz, Object bean, Map<String, String[]> parameterMap) {
-
-			this(clazz, bean, parameterMap, StringPool.BLANK, StringPool.BLANK);
-		}
 
 		public ParameterMapInvocationHandler(
 			Class<?> clazz, Object bean, Map<String, String[]> parameterMap,
@@ -163,7 +144,7 @@ public class ParameterMapUtil {
 					return null;
 				}
 
-				return Double.valueOf(_getMapValue(method.getName()));
+				return Double.valueOf(value);
 			}
 			else if (returnType.equals(float.class)) {
 				String value = _getMapValue(method.getName());
@@ -172,7 +153,7 @@ public class ParameterMapUtil {
 					return null;
 				}
 
-				return Float.valueOf(_getMapValue(method.getName()));
+				return Float.valueOf(value);
 			}
 			else if (returnType.equals(int.class)) {
 				String value = _getMapValue(method.getName());
@@ -181,7 +162,7 @@ public class ParameterMapUtil {
 					return null;
 				}
 
-				return Integer.valueOf(_getMapValue(method.getName()));
+				return Integer.valueOf(value);
 			}
 			else if (returnType.equals(LocalizedValuesMap.class)) {
 				return _getMapValue(method.getName());
@@ -193,7 +174,7 @@ public class ParameterMapUtil {
 					return null;
 				}
 
-				return Long.valueOf(_getMapValue(method.getName()));
+				return Long.valueOf(value);
 			}
 			else if (returnType.equals(String.class)) {
 				return _getMapValue(method.getName());

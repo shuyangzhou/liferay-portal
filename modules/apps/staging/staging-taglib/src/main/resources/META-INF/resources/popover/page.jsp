@@ -14,28 +14,4 @@
 			symbol="question-circle-full"
 		/>
 	</span>
-
-	<aui:script use="aui-base">
-		A.ready('aui-base', (A) => {
-			var popoverNode = A.one('#<%= domId %>');
-
-			var popover = popoverNode.one('.popover');
-
-			var arrow = popover.one('.arrow');
-
-			var dx = arrow.width();
-			var dy = arrow.height() / 2;
-
-			var iconHolderNode = popoverNode.one('.staging-taglib-popover-icon-holder');
-
-			iconHolderNode.on('hover', function alignPopoverToIcon(event) {
-				if ('visible' !== popover.get('visibility')) {
-					popover.setXY([
-						iconHolderNode.getX() + iconHolderNode.width() + dx,
-						iconHolderNode.getY() - dy,
-					]);
-				}
-			});
-		});
-	</aui:script>
 </c:if>

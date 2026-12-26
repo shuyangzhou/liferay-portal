@@ -70,13 +70,17 @@ public class BundleUtil {
 		Enumeration<URL> enumeration = bundle.findEntries(
 			dirName, fileName, false);
 
-		if ((enumeration == null) || !enumeration.hasMoreElements()) {
+		if (enumeration == null) {
 			return null;
 		}
 
-		List<URL> list = Collections.list(enumeration);
+		URL url = null;
 
-		return list.getLast();
+		while (enumeration.hasMoreElements()) {
+			url = enumeration.nextElement();
+		}
+
+		return url;
 	}
 
 	public static void installBundle(

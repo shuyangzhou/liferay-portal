@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -117,29 +118,9 @@ public class BundleBlacklist {
 
 			iterator.remove();
 
-			_removeFromBlacklistFile(symbolicName);
-		}
-	}
-
-	private void _addToBlacklistFile(
-			String symbolicName, UninstalledBundleData uninstalledBundleData)
-		throws IOException {
-
-		Properties blacklistProperties = new Properties();
-
-		if (_blacklistFile.exists()) {
-			try (InputStream inputStream = new FileInputStream(
-					_blacklistFile)) {
-
-				blacklistProperties.load(inputStream);
-			}
-		}
-
-		blacklistProperties.setProperty(
-			symbolicName, uninstalledBundleData.toString());
-
-		try (OutputStream outputStream = new FileOutputStream(_blacklistFile)) {
-			blacklistProperties.store(outputStream, null);
+			_updateBlacklistFile(
+				blacklistProperties -> blacklistProperties.remove(
+					symbolicName));
 		}
 	}
 
@@ -192,7 +173,9 @@ public class BundleBlacklist {
 			try {
 				bundle.uninstall();
 
-				_addToBlacklistFile(symbolicName, uninstalledBundleData);
+				_updateBlacklistFile(
+					blacklistProperties -> blacklistProperties.setProperty(
+						symbolicName, uninstalledBundleData.toString()));
 			}
 			catch (Exception exception) {
 				_log.error("Unable to uninstall " + bundle, exception);
@@ -204,26 +187,6 @@ public class BundleBlacklist {
 		}
 
 		return false;
-	}
-
-	private void _removeFromBlacklistFile(String symbolicName)
-		throws Exception {
-
-		Properties blacklistProperties = new Properties();
-
-		if (_blacklistFile.exists()) {
-			try (InputStream inputStream = new FileInputStream(
-					_blacklistFile)) {
-
-				blacklistProperties.load(inputStream);
-			}
-		}
-
-		blacklistProperties.remove(symbolicName);
-
-		try (OutputStream outputStream = new FileOutputStream(_blacklistFile)) {
-			blacklistProperties.store(outputStream, null);
-		}
 	}
 
 	private void _scanBundles(BundleContext bundleContext) {
@@ -241,6 +204,26 @@ public class BundleBlacklist {
 
 		if (!uninstalledBundles.isEmpty()) {
 			BundleUtil.refreshBundles(bundleContext, uninstalledBundles);
+		}
+	}
+
+	private void _updateBlacklistFile(Consumer<Properties> consumer)
+		throws IOException {
+
+		Properties blacklistProperties = new Properties();
+
+		if (_blacklistFile.exists()) {
+			try (InputStream inputStream = new FileInputStream(
+					_blacklistFile)) {
+
+				blacklistProperties.load(inputStream);
+			}
+		}
+
+		consumer.accept(blacklistProperties);
+
+		try (OutputStream outputStream = new FileOutputStream(_blacklistFile)) {
+			blacklistProperties.store(outputStream, null);
 		}
 	}
 

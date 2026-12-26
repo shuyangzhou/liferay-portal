@@ -178,8 +178,6 @@ public class ConfigurableUtil {
 
 			methodVisitor.visitCode();
 
-			method.setAccessible(true);
-
 			methodVisitor.visitVarInsn(Opcodes.ALOAD, 0);
 
 			methodVisitor.visitFieldInsn(
