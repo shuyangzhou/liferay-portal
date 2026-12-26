@@ -394,7 +394,12 @@ public class SitemapManagerTest {
 				_layoutClassNameId, null, _group.getGroupId(), 1, true,
 				_themeDisplay);
 
-			Assert.assertTrue(xml, xml.contains(_getLayoutCanonicalURL()));
+			Assert.assertTrue(
+				xml,
+				xml.contains(
+					_portal.getCanonicalURL(
+						_portal.getLayoutFullURL(_layout, _themeDisplay),
+						_themeDisplay, _layout)));
 
 			Assert.assertEquals(
 				xml,
@@ -1209,7 +1214,7 @@ public class SitemapManagerTest {
 			_setUpAssetCategoryDisplayPage();
 
 			_assertSitemap(
-				true, _group.getGroupId(), _layout.getUuid(),
+				_group.getGroupId(), _layout.getUuid(),
 				_getExpectedAssetCategoryUrls());
 		}
 	}
@@ -1303,7 +1308,7 @@ public class SitemapManagerTest {
 					layout.getUuid(), "&groupId=", _group.getGroupId())
 			};
 
-			_assertSitemap(false, _group.getGroupId(), StringPool.BLANK, urls);
+			_assertSitemap(_group.getGroupId(), StringPool.BLANK, urls);
 		}
 	}
 
@@ -1457,7 +1462,7 @@ public class SitemapManagerTest {
 			String spanishURL = alternateURLs.get(LocaleUtil.SPAIN);
 
 			_assertSitemap(
-				true, _group.getGroupId(), _layout.getUuid(), canonicalURL,
+				_group.getGroupId(), _layout.getUuid(), canonicalURL,
 				spanishURL);
 
 			String sourceURL = HttpComponentsUtil.getPath(spanishURL);
@@ -1465,7 +1470,7 @@ public class SitemapManagerTest {
 			_addRedirectEntry(sourceURL.substring(1));
 
 			_assertSitemap(
-				true, _group.getGroupId(), _layout.getUuid(), canonicalURL);
+				_group.getGroupId(), _layout.getUuid(), canonicalURL);
 		}
 	}
 
@@ -1500,7 +1505,7 @@ public class SitemapManagerTest {
 				_layout);
 
 			_assertSitemap(
-				true, _group.getGroupId(), _layout.getUuid(), canonicalURL);
+				_group.getGroupId(), _layout.getUuid(), canonicalURL);
 
 			String sourceURL = HttpComponentsUtil.getPath(canonicalURL);
 
@@ -1556,7 +1561,7 @@ public class SitemapManagerTest {
 				_themeDisplay, childLayout);
 
 			_assertSitemap(
-				true, _group.getGroupId(), childLayout.getUuid(), canonicalURL);
+				_group.getGroupId(), childLayout.getUuid(), canonicalURL);
 
 			String sourceURL = HttpComponentsUtil.getPath(canonicalURL);
 
@@ -1723,7 +1728,7 @@ public class SitemapManagerTest {
 				assetDisplayPageEntry.getPlid());
 
 			_assertSitemap(
-				true, _group.getGroupId(), layout.getUuid(),
+				_group.getGroupId(), layout.getUuid(),
 				_portal.getCanonicalURL(
 					StringBundler.concat(
 						_portal.getGroupFriendlyURL(
@@ -1771,7 +1776,7 @@ public class SitemapManagerTest {
 				assetDisplayPageEntry.getPlid());
 
 			_assertSitemap(
-				true, _group.getGroupId(), layout.getUuid(),
+				_group.getGroupId(), layout.getUuid(),
 				_portal.getCanonicalURL(
 					StringBundler.concat(
 						_portal.getGroupFriendlyURL(
@@ -1826,7 +1831,7 @@ public class SitemapManagerTest {
 			}
 
 			_assertSitemap(
-				false, _group.getGroupId(), StringPool.BLANK,
+				_group.getGroupId(), StringPool.BLANK,
 				ArrayUtil.toStringArray(urls));
 		}
 	}
@@ -1989,8 +1994,7 @@ public class SitemapManagerTest {
 						).build())) {
 
 			_assertSitemap(
-				false, _group.getGroupId(), StringPool.BLANK, categoriesURL,
-				pagesURL);
+				_group.getGroupId(), StringPool.BLANK, categoriesURL, pagesURL);
 		}
 
 		String webContentURL = _buildAssetTypeSitemapURL(
@@ -2011,8 +2015,7 @@ public class SitemapManagerTest {
 						).build())) {
 
 			_assertSitemap(
-				false, _group.getGroupId(), StringPool.BLANK, pagesURL,
-				webContentURL);
+				_group.getGroupId(), StringPool.BLANK, pagesURL, webContentURL);
 		}
 
 		try (CompanyConfigurationTemporarySwapper
@@ -2030,7 +2033,7 @@ public class SitemapManagerTest {
 						).build())) {
 
 			_assertSitemap(
-				false, _group.getGroupId(), StringPool.BLANK, categoriesURL,
+				_group.getGroupId(), StringPool.BLANK, categoriesURL,
 				webContentURL);
 		}
 
@@ -2052,7 +2055,7 @@ public class SitemapManagerTest {
 							SitemapConstants.INDEX_MODE_ASSET_TYPE
 						).build())) {
 
-			_assertSitemap(false, _group.getGroupId(), StringPool.BLANK);
+			_assertSitemap(_group.getGroupId(), StringPool.BLANK);
 		}
 	}
 
@@ -2477,16 +2480,14 @@ public class SitemapManagerTest {
 		_assertEmptySitemap(groupId, false, uuid);
 	}
 
-	private void _assertSitemap(
-			boolean encodeURL, long groupId, String uuid, String... urls)
+	private void _assertSitemap(long groupId, String uuid, String... urls)
 		throws Exception {
 
-		_assertSitemap(StringPool.BLANK, encodeURL, groupId, uuid, urls);
+		_assertSitemap(StringPool.BLANK, groupId, uuid, urls);
 	}
 
 	private void _assertSitemap(
-			String assetType, boolean encodeURL, long groupId, String uuid,
-			String... urls)
+			String assetType, long groupId, String uuid, String... urls)
 		throws Exception {
 
 		String xml = _sitemapManager.getSitemap(
@@ -2502,10 +2503,6 @@ public class SitemapManagerTest {
 		Assert.assertEquals(elements.toString(), urls.length, elements.size());
 
 		for (String url : urls) {
-			if (encodeURL) {
-				url = _sitemapManager.encodeXML(url);
-			}
-
 			Assert.assertNotNull(_getLocElement(elements, url));
 		}
 	}
@@ -2591,13 +2588,6 @@ public class SitemapManagerTest {
 		}
 
 		return ArrayUtil.toStringArray(urls);
-	}
-
-	private String _getLayoutCanonicalURL() throws Exception {
-		return _sitemapManager.encodeXML(
-			_portal.getCanonicalURL(
-				_portal.getLayoutFullURL(_layout, _themeDisplay), _themeDisplay,
-				_layout));
 	}
 
 	private Element _getLocElement(List<Element> elements, String url) {
@@ -2828,7 +2818,7 @@ public class SitemapManagerTest {
 							"includeWebContent", false
 						).build())) {
 
-			_assertSitemap(true, guestGroupId, null, urls);
+			_assertSitemap(guestGroupId, null, urls);
 		}
 	}
 
@@ -2925,7 +2915,7 @@ public class SitemapManagerTest {
 							"includeWebContent", false
 						).build())) {
 
-			_assertSitemap(true, groupId, uuid, urls);
+			_assertSitemap(groupId, uuid, urls);
 		}
 	}
 

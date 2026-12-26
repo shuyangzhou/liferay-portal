@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.io.File;
@@ -27,20 +26,6 @@ import java.util.List;
  * @author Alexander Chow
  */
 public class PortletFileRepositoryUtil {
-
-	public static void addPortletFileEntries(
-			long groupId, long userId, String className, long classPK,
-			String portletId, long folderId,
-			List<ObjectValuePair<String, InputStream>> inputStreamOVPs)
-		throws PortalException {
-
-		PortletFileRepository portletFileRepository =
-			_portletFileRepositorySnapshot.get();
-
-		portletFileRepository.addPortletFileEntries(
-			groupId, userId, className, classPK, portletId, folderId,
-			inputStreamOVPs);
-	}
 
 	public static FileEntry addPortletFileEntry(
 			long groupId, long userId, String className, long classPK,
@@ -221,17 +206,6 @@ public class PortletFileRepositoryUtil {
 			themeDisplay, fileEntry, queryString);
 	}
 
-	public static String getDownloadPortletFileEntryURL(
-		ThemeDisplay themeDisplay, FileEntry fileEntry, String queryString,
-		boolean absoluteURL) {
-
-		PortletFileRepository portletFileRepository =
-			_portletFileRepositorySnapshot.get();
-
-		return portletFileRepository.getDownloadPortletFileEntryURL(
-			themeDisplay, fileEntry, queryString, absoluteURL);
-	}
-
 	public static List<FileEntry> getPortletFileEntries(
 			long groupId, long folderId)
 		throws PortalException {
@@ -240,17 +214,6 @@ public class PortletFileRepositoryUtil {
 			_portletFileRepositorySnapshot.get();
 
 		return portletFileRepository.getPortletFileEntries(groupId, folderId);
-	}
-
-	public static List<FileEntry> getPortletFileEntries(
-			long groupId, long folderId, int status)
-		throws PortalException {
-
-		PortletFileRepository portletFileRepository =
-			_portletFileRepositorySnapshot.get();
-
-		return portletFileRepository.getPortletFileEntries(
-			groupId, folderId, status);
 	}
 
 	public static List<FileEntry> getPortletFileEntries(
@@ -383,10 +346,6 @@ public class PortletFileRepositoryUtil {
 			themeDisplay, fileEntry, queryString, absoluteURL);
 	}
 
-	public static PortletFileRepository getPortletFileRepository() {
-		return _portletFileRepositorySnapshot.get();
-	}
-
 	public static Folder getPortletFolder(long folderId)
 		throws PortalException {
 
@@ -405,16 +364,6 @@ public class PortletFileRepositoryUtil {
 
 		return portletFileRepository.getPortletFolder(
 			repositoryId, parentFolderId, folderName);
-	}
-
-	public static Repository getPortletRepository(
-			long groupId, String portletId)
-		throws PortalException {
-
-		PortletFileRepository portletFileRepository =
-			_portletFileRepositorySnapshot.get();
-
-		return portletFileRepository.getPortletRepository(groupId, portletId);
 	}
 
 	public static String getUniqueFileName(
@@ -438,17 +387,6 @@ public class PortletFileRepositoryUtil {
 			userId, fileEntryId);
 	}
 
-	public static FileEntry movePortletFileEntryToTrash(
-			long groupId, long userId, long folderId, String fileName)
-		throws PortalException {
-
-		PortletFileRepository portletFileRepository =
-			_portletFileRepositorySnapshot.get();
-
-		return portletFileRepository.movePortletFileEntryToTrash(
-			groupId, userId, folderId, fileName);
-	}
-
 	public static Folder movePortletFolder(
 			long groupId, long userId, long folderId, long parentFolderId,
 			ServiceContext serviceContext)
@@ -470,17 +408,6 @@ public class PortletFileRepositoryUtil {
 
 		portletFileRepository.restorePortletFileEntryFromTrash(
 			userId, fileEntryId);
-	}
-
-	public static void restorePortletFileEntryFromTrash(
-			long groupId, long userId, long folderId, String fileName)
-		throws PortalException {
-
-		PortletFileRepository portletFileRepository =
-			_portletFileRepositorySnapshot.get();
-
-		portletFileRepository.restorePortletFileEntryFromTrash(
-			groupId, userId, folderId, fileName);
 	}
 
 	public static Hits searchPortletFileEntries(

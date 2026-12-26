@@ -146,16 +146,6 @@ public class QueryConfig implements Serializable {
 		return selectedIndexNames;
 	}
 
-	public String[] getSelectedTypes() {
-		String[] selectedTypes = (String[])_attributes.get(_SELECTED_TYPES);
-
-		if (ArrayUtil.isEmpty(selectedTypes)) {
-			return StringPool.EMPTY_ARRAY;
-		}
-
-		return selectedTypes;
-	}
-
 	public boolean isAllFieldsSelected() {
 		String[] selectedFieldNames = getSelectedFieldNames();
 
@@ -330,10 +320,6 @@ public class QueryConfig implements Serializable {
 		_attributes.put(_SELECTED_INDEX_NAMES, selectedIndexNames);
 	}
 
-	public void setSelectedTypes(String... selectedTypes) {
-		_attributes.put(_SELECTED_TYPES, selectedTypes);
-	}
-
 	private static final String _ALTERNATE_UID_FIELD_NAME =
 		"alternateUidFieldName";
 
@@ -403,8 +389,6 @@ public class QueryConfig implements Serializable {
 	private static final String _SELECTED_FIELD_NAMES = "selectedFieldNames";
 
 	private static final String _SELECTED_INDEX_NAMES = "selectedIndexNames";
-
-	private static final String _SELECTED_TYPES = "selectedTypes";
 
 	private final Map<String, Serializable> _attributes = new HashMap<>();
 

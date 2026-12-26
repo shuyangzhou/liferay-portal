@@ -10,13 +10,11 @@ import com.liferay.frontend.data.set.view.FDSView;
 import com.liferay.frontend.data.set.view.table.BaseDateFDSTableSchemaField;
 import com.liferay.frontend.data.set.view.table.FDSTableSchema;
 import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilder;
-import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilderFactory;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
 
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Jan Brychta
@@ -57,9 +55,6 @@ public class TasksSectionCMSTableFDSView extends BaseCMSTableFDSView {
 			addDateFDSTableSchemaField("dateModified", "last-activity-date")
 		).build();
 	}
-
-	@Reference
-	protected FDSTableSchemaBuilderFactory fdsTableSchemaBuilderFactory;
 
 	private BaseDateFDSTableSchemaField _getDueDateFDSTableSchemaField() {
 		BaseDateFDSTableSchemaField baseDateFDSTableSchemaField =

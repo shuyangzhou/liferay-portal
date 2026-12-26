@@ -136,7 +136,8 @@ public class CMSDefaultPermissionUtilTest {
 
 		Assert.assertNull(objectEntry);
 
-		String externalReferenceCode = RandomTestUtil.randomString();
+		String externalReferenceCode =
+			RandomTestUtil.randomString() + StringPool.APOSTROPHE;
 
 		CMSDefaultPermissionUtil.addOrUpdateObjectEntry(
 			RandomTestUtil.randomString(), group.getCompanyId(),

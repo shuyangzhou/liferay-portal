@@ -51,7 +51,8 @@ public class CMSGroupedFDSFilters implements GroupedFDSFilters {
 				LanguageUtil.get(resourceBundle, "filter-by"),
 				JSONUtil.putAll(
 					"scopeGroupId", "objectDefinitionExternalReferenceCode",
-					"taxonomyCategoryIds", "keywords",
+					"taxonomyCategoryIds", "cmpPersonaCategoryIds",
+					"cmpFunnelStageCategoryIds", "keywords",
 					"cmpProjectObjectEntryIds", "extension", "creatorId",
 					"status")),
 			JSONUtil.put(

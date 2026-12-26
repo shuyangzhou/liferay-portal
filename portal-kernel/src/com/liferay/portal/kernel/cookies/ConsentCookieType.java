@@ -28,10 +28,6 @@ public class ConsentCookieType {
 		return _descriptionMap.get(locale);
 	}
 
-	public LocalizedValuesMap getDescriptionMap() {
-		return _descriptionMap;
-	}
-
 	public String getName() {
 		return _name;
 	}

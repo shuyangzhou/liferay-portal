@@ -17,6 +17,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -122,9 +123,14 @@ public class CMPObjectEntryUtil {
 				StringBundler.concat(
 					"className eq '", objectEntry.getModelClassName(),
 					"' and classExternalReferenceCode eq '",
-					objectEntry.getExternalReferenceCode(),
+					StringUtil.replace(
+						objectEntry.getExternalReferenceCode(),
+						CharPool.APOSTROPHE, StringPool.DOUBLE_APOSTROPHE),
 					"' and groupExternalReferenceCode eq '",
-					group.getExternalReferenceCode(), "'"),
+					StringUtil.replace(
+						group.getExternalReferenceCode(), CharPool.APOSTROPHE,
+						StringPool.DOUBLE_APOSTROPHE),
+					"'"),
 				objectDefinition),
 			false, null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}

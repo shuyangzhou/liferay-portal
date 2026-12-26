@@ -187,10 +187,6 @@ public class DDMFormField implements Serializable {
 		_properties.put("name", name);
 	}
 
-	public void setNestedDDMFormFields(List<DDMFormField> nestedDDMFormFields) {
-		_nestedDDMFormFields = nestedDDMFormFields;
-	}
-
 	public void setPredefinedValue(LocalizedValue predefinedValue) {
 		_properties.put("predefinedValue", predefinedValue);
 	}
@@ -228,7 +224,7 @@ public class DDMFormField implements Serializable {
 	}
 
 	private DDMForm _ddmForm;
-	private List<DDMFormField> _nestedDDMFormFields = new ArrayList<>();
+	private final List<DDMFormField> _nestedDDMFormFields = new ArrayList<>();
 	private final Map<String, Object> _properties = new LinkedHashMap<>();
 
 }

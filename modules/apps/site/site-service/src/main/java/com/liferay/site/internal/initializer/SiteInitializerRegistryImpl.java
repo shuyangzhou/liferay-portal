@@ -50,11 +50,6 @@ public class SiteInitializerRegistryImpl implements SiteInitializerRegistry {
 	}
 
 	@Override
-	public List<SiteInitializer> getSiteInitializers(long companyId) {
-		return getSiteInitializers(companyId, false);
-	}
-
-	@Override
 	public List<SiteInitializer> getSiteInitializers(
 		long companyId, boolean activeOnly) {
 

@@ -631,14 +631,7 @@ public class PortletTracker
 					name, uri, portletApp.getDefaultNamespace());
 
 				if (i == 0) {
-					String valueType = null;
-
-					if (parts.length == 3) {
-						valueType = parts[2];
-					}
-
-					eventDefinition = new EventDefinitionImpl(
-						qName, valueType, portletApp);
+					eventDefinition = new EventDefinitionImpl(qName);
 				}
 				else {
 					eventDefinition.addAliasQName(qName);

@@ -812,7 +812,10 @@ public class ObjectFieldLocalServiceImpl
 			!Objects.equals(readOnly, ObjectFieldConstants.READ_ONLY_FALSE)) {
 
 			_handleException(
-				new ObjectFieldReadOnlyException(), "readOnly", readOnly);
+				new ObjectFieldReadOnlyException(
+					"Object field cannot be read only because its business " +
+						"type is auto increment"),
+				"readOnly", readOnly);
 		}
 
 		if (!(Objects.equals(
@@ -875,7 +878,10 @@ public class ObjectFieldLocalServiceImpl
 			required) {
 
 			_handleException(
-				new ObjectFieldRequiredException(), "required", true);
+				new ObjectFieldRequiredException(
+					"Object field cannot be required because its business " +
+						"type is auto increment"),
+				"required", true);
 		}
 
 		if (oldObjectField == null) {
@@ -893,7 +899,10 @@ public class ObjectFieldLocalServiceImpl
 				 required) {
 
 			_handleException(
-				new ObjectFieldRequiredException(), "required", true);
+				new ObjectFieldRequiredException(
+					"Object field cannot become required when the object " +
+						"definition is published"),
+				"required", true);
 		}
 	}
 

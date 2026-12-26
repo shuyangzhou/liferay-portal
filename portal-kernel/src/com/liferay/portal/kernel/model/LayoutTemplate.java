@@ -23,8 +23,6 @@ public interface LayoutTemplate
 
 	public String getContent();
 
-	public String getContextPath();
-
 	public String getLayoutTemplateId();
 
 	public String getName();
@@ -32,8 +30,6 @@ public interface LayoutTemplate
 	public String getName(Locale locale);
 
 	public String getServletContextName();
-
-	public boolean getStandard();
 
 	public String getStaticResourcePath();
 
@@ -45,13 +41,7 @@ public interface LayoutTemplate
 
 	public String getUncachedContent() throws IOException;
 
-	public boolean getWARFile();
-
-	public boolean hasSetContent();
-
 	public boolean isStandard();
-
-	public boolean isWARFile();
 
 	public void setColumns(List<String> columns);
 

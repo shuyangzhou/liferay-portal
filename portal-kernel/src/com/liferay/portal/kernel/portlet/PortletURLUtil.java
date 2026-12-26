@@ -94,16 +94,6 @@ public class PortletURLUtil {
 	}
 
 	public static PortletURL clone(
-			PortletURL portletURL, String lifecycle,
-			LiferayPortletResponse liferayPortletResponse)
-		throws PortletException {
-
-		LiferayPortletURL liferayPortletURL = (LiferayPortletURL)portletURL;
-
-		return clone(liferayPortletURL, lifecycle, liferayPortletResponse);
-	}
-
-	public static PortletURL clone(
 			PortletURL portletURL, String lifecycle, MimeResponse mimeResponse)
 		throws PortletException {
 

@@ -131,15 +131,6 @@ public class WorkflowTaskManagerUtil {
 		return workflowTaskManager.getWorkflowTask(workflowTaskId);
 	}
 
-	public static int getWorkflowTaskCount(long companyId, Boolean completed)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.getWorkflowTaskCount(companyId, completed);
-	}
-
 	public static int getWorkflowTaskCountByRole(
 			long companyId, long roleId, Boolean completed)
 		throws WorkflowException {

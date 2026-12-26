@@ -19,7 +19,6 @@ import com.liferay.segments.service.SegmentsExperimentService;
 
 import java.math.RoundingMode;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -86,23 +85,6 @@ public class ExperimentRunResourceImpl extends BaseExperimentRunResourceImpl {
 		};
 	}
 
-	private ExperimentVariant[] _toExperimentVariants(
-		List<SegmentsExperimentRel> segmentsExperimentRels) {
-
-		List<ExperimentVariant> experimentVariants = new ArrayList<>();
-
-		for (SegmentsExperimentRel segmentsExperimentRel :
-				segmentsExperimentRels) {
-
-			ExperimentVariant experimentVariant = _toExperimentVariant(
-				segmentsExperimentRel);
-
-			experimentVariants.add(experimentVariant);
-		}
-
-		return experimentVariants.toArray(new ExperimentVariant[0]);
-	}
-
 	private ExperimentRun _toRunExperiment(
 			SegmentsExperiment segmentsExperiment)
 		throws Exception {
@@ -119,7 +101,10 @@ public class ExperimentRunResourceImpl extends BaseExperimentRunResourceImpl {
 			{
 				setConfidenceLevel(segmentsExperiment::getConfidenceLevel);
 				setExperimentVariants(
-					() -> _toExperimentVariants(segmentsExperimentRels));
+					() -> transformToArray(
+						segmentsExperimentRels,
+						ExperimentRunResourceImpl.this::_toExperimentVariant,
+						ExperimentVariant.class));
 				setStatus(segmentsExperimentConstantsStatus::toString);
 			}
 		};

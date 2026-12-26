@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -49,6 +50,7 @@ import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -279,13 +281,35 @@ public class LayoutsAdminDisplayContextTest {
 		AssetVocabulary assetVocabulary = _mockAssetVocabulary(
 			classNameId, true, RandomTestUtil.randomLong());
 
-		_testIsShowCategorization(assetVocabulary, 0, false);
-		_testIsShowCategorization(assetVocabulary, 1, true);
+		_testIsShowCategorization(
+			Collections.singletonMap(assetVocabulary, 0), false);
+		_testIsShowCategorization(
+			Collections.singletonMap(assetVocabulary, 1), true);
 
 		_testIsShowCategorization(
-			_mockAssetVocabulary(
-				classNameId, false, RandomTestUtil.randomLong()),
-			1, false);
+			Collections.singletonMap(
+				_mockAssetVocabulary(
+					classNameId, false, RandomTestUtil.randomLong()),
+				1),
+			false);
+
+		AssetVocabulary scopeGroupAssetVocabulary = _mockAssetVocabulary(
+			classNameId, true, _themeDisplay.getScopeGroupId());
+
+		_testIsShowCategorization(
+			HashMapBuilder.put(
+				assetVocabulary, 0
+			).put(
+				scopeGroupAssetVocabulary, 1
+			).build(),
+			false);
+		_testIsShowCategorization(
+			HashMapBuilder.put(
+				assetVocabulary, 1
+			).put(
+				scopeGroupAssetVocabulary, 0
+			).build(),
+			true);
 	}
 
 	private void _assertGetEditOrViewLayoutURL(Layout layout, String layoutMode)
@@ -540,7 +564,7 @@ public class LayoutsAdminDisplayContextTest {
 	}
 
 	private void _setUpAssetVocabularyServiceUtil(
-		AssetVocabulary assetVocabulary,
+		List<AssetVocabulary> assetVocabularies,
 		MockedStatic<AssetVocabularyServiceUtil>
 			assetVocabularyServiceUtilMockedStatic,
 		long[] groupIds) {
@@ -548,7 +572,7 @@ public class LayoutsAdminDisplayContextTest {
 		assetVocabularyServiceUtilMockedStatic.when(
 			() -> AssetVocabularyServiceUtil.getGroupVocabularies(groupIds)
 		).thenReturn(
-			Collections.singletonList(assetVocabulary)
+			assetVocabularies
 		);
 	}
 
@@ -869,8 +893,8 @@ public class LayoutsAdminDisplayContextTest {
 					AssetVocabularyServiceUtil.class)) {
 
 			_setUpAssetVocabularyServiceUtil(
-				assetVocabulary, assetVocabularyServiceUtilMockedStatic,
-				groupIds);
+				Collections.singletonList(assetVocabulary),
+				assetVocabularyServiceUtilMockedStatic, groupIds);
 
 			Assert.assertEquals(
 				expected,
@@ -879,11 +903,12 @@ public class LayoutsAdminDisplayContextTest {
 	}
 
 	private void _testIsShowCategorization(
-			AssetVocabulary assetVocabulary, int count, boolean expected)
+			Map<AssetVocabulary, Integer> assetVocabularyCategoriesCounts,
+			boolean expected)
 		throws Exception {
 
 		long[] groupIds = {
-			_themeDisplay.getScopeGroupId(), assetVocabulary.getGroupId()
+			_themeDisplay.getScopeGroupId(), RandomTestUtil.randomLong()
 		};
 
 		_mockSiteConnectedGroupGroupProvider(groupIds);
@@ -895,17 +920,23 @@ public class LayoutsAdminDisplayContextTest {
 				assetVocabularyServiceUtilMockedStatic = Mockito.mockStatic(
 					AssetVocabularyServiceUtil.class)) {
 
-			assetCategoryServiceUtilMockedStatic.when(
-				() -> AssetCategoryServiceUtil.getVocabularyCategoriesCount(
-					assetVocabulary.getGroupId(),
-					assetVocabulary.getVocabularyId())
-			).thenReturn(
-				count
-			);
+			for (Map.Entry<AssetVocabulary, Integer> entry :
+					assetVocabularyCategoriesCounts.entrySet()) {
+
+				AssetVocabulary assetVocabulary = entry.getKey();
+
+				assetCategoryServiceUtilMockedStatic.when(
+					() -> AssetCategoryServiceUtil.getVocabularyCategoriesCount(
+						assetVocabulary.getGroupId(),
+						assetVocabulary.getVocabularyId())
+				).thenReturn(
+					entry.getValue()
+				);
+			}
 
 			_setUpAssetVocabularyServiceUtil(
-				assetVocabulary, assetVocabularyServiceUtilMockedStatic,
-				groupIds);
+				new ArrayList<>(assetVocabularyCategoriesCounts.keySet()),
+				assetVocabularyServiceUtilMockedStatic, groupIds);
 
 			Assert.assertEquals(
 				expected, _layoutsAdminDisplayContext.isShowCategorization());

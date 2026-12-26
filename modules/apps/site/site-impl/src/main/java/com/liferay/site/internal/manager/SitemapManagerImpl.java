@@ -162,7 +162,7 @@ public class SitemapManagerImpl implements SitemapManager {
 
 		Element locElement = urlElement.addElement("loc");
 
-		locElement.addText(encodeXML(url));
+		locElement.addText(url);
 
 		if (modifiedDate != null) {
 			DateFormat iso8601DateFormat = DateUtil.getISO8601Format();
@@ -1726,6 +1726,10 @@ public class SitemapManagerImpl implements SitemapManager {
 		Lock lock = _lockRegenerateSitemap(assetTypeKey, companyId, groupId);
 
 		if ((lock == null) || !lock.isNew()) {
+			_siteSitemapRegenerationEntryLocalService.
+				addSiteSitemapRegenerationEntry(
+					assetTypeKey, companyId, groupId);
+
 			return;
 		}
 

@@ -14,11 +14,6 @@ import com.liferay.portal.kernel.model.Resource;
 public class ResourceImpl implements Resource {
 
 	@Override
-	public long getCodeId() {
-		return _codeId;
-	}
-
-	@Override
 	public long getCompanyId() {
 		return _companyId;
 	}
@@ -34,18 +29,8 @@ public class ResourceImpl implements Resource {
 	}
 
 	@Override
-	public long getResourceId() {
-		return _resourceId;
-	}
-
-	@Override
 	public int getScope() {
 		return _scope;
-	}
-
-	@Override
-	public void setCodeId(long codeId) {
-		_codeId = codeId;
 	}
 
 	@Override
@@ -64,11 +49,6 @@ public class ResourceImpl implements Resource {
 	}
 
 	@Override
-	public void setResourceId(long resourceId) {
-		_resourceId = resourceId;
-	}
-
-	@Override
 	public void setScope(int scope) {
 		_scope = scope;
 	}
@@ -80,11 +60,9 @@ public class ResourceImpl implements Resource {
 			", scope=", _scope, "}");
 	}
 
-	private long _codeId;
 	private long _companyId;
 	private String _name;
 	private String _primKey;
-	private long _resourceId;
 	private int _scope;
 
 }

@@ -66,6 +66,10 @@ public class LayoutStagingBackgroundTaskStatusMessageTranslator
 			backgroundTaskStatus.setAttribute(
 				"currentPortletModelAdditionCounters",
 				new HashMap<String, LongWrapper>());
+			backgroundTaskStatus.setAttribute(
+				"previousPortletsModelAdditionCountersTotal",
+				backgroundTaskStatus.getAttribute(
+					"currentModelAdditionCountersTotal"));
 		}
 	}
 

@@ -53,18 +53,6 @@ public class LockManagerImpl implements LockManager {
 	}
 
 	@Override
-	public Lock fetchLock(String className, String key) {
-		com.liferay.portal.lock.model.Lock lock = _lockLocalService.fetchLock(
-			className, key);
-
-		if (lock == null) {
-			return null;
-		}
-
-		return new LockImpl(lock);
-	}
-
-	@Override
 	public Lock getLock(String className, long key) throws PortalException {
 		try {
 			return new LockImpl(_lockLocalService.getLock(className, key));
@@ -99,11 +87,6 @@ public class LockManagerImpl implements LockManager {
 
 	@Override
 	public boolean hasLock(long userId, String className, long key) {
-		return _lockLocalService.hasLock(userId, className, key);
-	}
-
-	@Override
-	public boolean hasLock(long userId, String className, String key) {
 		return _lockLocalService.hasLock(userId, className, key);
 	}
 

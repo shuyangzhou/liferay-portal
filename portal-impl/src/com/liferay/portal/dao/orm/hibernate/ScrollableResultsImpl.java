@@ -41,39 +41,9 @@ public class ScrollableResultsImpl implements ScrollableResults {
 	}
 
 	@Override
-	public Object get(int i) throws ORMException {
-		try {
-			return _scrollableResults.get(i);
-		}
-		catch (Exception exception) {
-			throw ExceptionTranslator.translate(exception);
-		}
-	}
-
-	@Override
-	public boolean last() throws ORMException {
-		try {
-			return _scrollableResults.last();
-		}
-		catch (Exception exception) {
-			throw ExceptionTranslator.translate(exception);
-		}
-	}
-
-	@Override
 	public boolean next() throws ORMException {
 		try {
 			return _scrollableResults.next();
-		}
-		catch (Exception exception) {
-			throw ExceptionTranslator.translate(exception);
-		}
-	}
-
-	@Override
-	public boolean previous() throws ORMException {
-		try {
-			return _scrollableResults.previous();
 		}
 		catch (Exception exception) {
 			throw ExceptionTranslator.translate(exception);

@@ -223,7 +223,7 @@ public class AssetEntryFinderImpl
 	protected SQLQuery buildAssetQuerySQL(
 		AssetEntryQuery entryQuery, boolean count, Session session) {
 
-		StringBundler sb = new StringBundler(77);
+		StringBundler sb = new StringBundler(78);
 
 		if (count) {
 			sb.append("SELECT COUNT(DISTINCT AssetEntry.entryId) AS ");
@@ -458,6 +458,7 @@ public class AssetEntryFinderImpl
 				entryQuery.getPublishDate(), entryQuery.getExpirationDate()));
 		sb.append(getGroupIds(entryQuery.getGroupIds()));
 		sb.append(getClassNameIds(entryQuery.getClassNameIds()));
+		sb.append(getMimeTypes(entryQuery.getMimeTypes()));
 
 		if (!count) {
 			sb.append(") TEMP_TABLE_ASSET_ENTRY INNER JOIN ");
@@ -608,6 +609,7 @@ public class AssetEntryFinderImpl
 
 		queryPos.add(entryQuery.getGroupIds());
 		queryPos.add(entryQuery.getClassNameIds());
+		queryPos.add(entryQuery.getMimeTypes());
 
 		return sqlQuery;
 	}
@@ -795,6 +797,24 @@ public class AssetEntryFinderImpl
 
 		for (int i = 0; i < (groupIds.length - 1); i++) {
 			sb.append(" OR AssetEntry.groupId = ?");
+		}
+
+		sb.append(StringPool.CLOSE_PARENTHESIS);
+
+		return sb.toString();
+	}
+
+	protected String getMimeTypes(String[] mimeTypes) {
+		if (mimeTypes.length == 0) {
+			return StringPool.BLANK;
+		}
+
+		StringBundler sb = new StringBundler(mimeTypes.length + 1);
+
+		sb.append(" AND (AssetEntry.mimeType = ?");
+
+		for (int i = 0; i < (mimeTypes.length - 1); i++) {
+			sb.append(" OR AssetEntry.mimeType = ?");
 		}
 
 		sb.append(StringPool.CLOSE_PARENTHESIS);

@@ -89,13 +89,4 @@ public class SearchDisplayStyleUtil {
 			defaultValue);
 	}
 
-	public static String getDisplayStyle(
-		PortletRequest portletRequest, String portletName, String key,
-		String defaultValue, boolean clearCache) {
-
-		return getDisplayStyle(
-			PortalUtil.getHttpServletRequest(portletRequest), portletName, key,
-			defaultValue, clearCache);
-	}
-
 }

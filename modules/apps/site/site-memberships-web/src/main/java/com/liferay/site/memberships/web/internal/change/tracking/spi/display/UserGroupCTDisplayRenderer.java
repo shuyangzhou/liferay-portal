@@ -7,22 +7,23 @@ package com.liferay.site.memberships.web.internal.change.tracking.spi.display;
 
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.model.UserGroupGroupRole;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portlet.usersadmin.util.UsersAdminUtil;
 import com.liferay.user.groups.admin.constants.UserGroupsAdminPortletKeys;
 
 import jakarta.portlet.PortletRequest;
@@ -46,19 +47,9 @@ public class UserGroupCTDisplayRenderer
 			HttpServletRequest httpServletRequest, UserGroup userGroup)
 		throws PortalException {
 
-		Group group = _groupLocalService.getGroup(userGroup.getGroupId());
-
-		if (group.isCompany()) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			group = themeDisplay.getScopeGroup();
-		}
-
 		return PortletURLBuilder.create(
 			_portal.getControlPanelPortletURL(
-				httpServletRequest, group,
+				httpServletRequest, userGroup.getGroup(),
 				UserGroupsAdminPortletKeys.USER_GROUPS_ADMIN, 0, 0,
 				PortletRequest.RENDER_PHASE)
 		).setMVCPath(
@@ -109,16 +100,27 @@ public class UserGroupCTDisplayRenderer
 				).build())
 		).display(
 			"roles",
-			() -> ListUtil.toString(
-				_userGroupGroupRoleLocalService.getUserGroupGroupRoles(
-					userGroup.getUserGroupId(), userGroup.getGroupId()),
-				UsersAdminUtil.USER_GROUP_GROUP_ROLE_TITLE_ACCESSOR,
+			() -> StringUtil.merge(
+				ListUtil.sort(
+					TransformUtil.transform(
+						_userGroupGroupRoleLocalService.getUserGroupGroupRoles(
+							userGroup.getUserGroupId()),
+						userGroupGroupRole -> _getTitle(
+							displayBuilder.getLocale(), userGroupGroupRole))),
 				StringPool.COMMA_AND_SPACE)
 		);
 	}
 
-	@Reference
-	private GroupLocalService _groupLocalService;
+	private String _getTitle(
+			Locale locale, UserGroupGroupRole userGroupGroupRole)
+		throws PortalException {
+
+		Group group = userGroupGroupRole.getGroup();
+		Role role = userGroupGroupRole.getRole();
+
+		return StringBundler.concat(
+			role.getTitle(locale), " (", group.getDescriptiveName(locale), ")");
+	}
 
 	@Reference
 	private Portal _portal;

@@ -127,21 +127,6 @@ public abstract class BaseAssetRenderer<T> implements AssetRenderer<T> {
 	@Override
 	public PortletURL getURLEdit(
 			HttpServletRequest httpServletRequest, WindowState windowState,
-			PortletURL redirectURL)
-		throws Exception {
-
-		String redirect = null;
-
-		if (redirectURL != null) {
-			redirect = redirectURL.toString();
-		}
-
-		return getURLEdit(httpServletRequest, windowState, redirect);
-	}
-
-	@Override
-	public PortletURL getURLEdit(
-			HttpServletRequest httpServletRequest, WindowState windowState,
 			String redirect)
 		throws Exception {
 

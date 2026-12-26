@@ -28,9 +28,6 @@ import java.util.Locale;
  */
 public class SegmentsExperimentUtil {
 
-	public static final String ANALYTICS_CLOUD_TRIAL_URL =
-		"https://www.liferay.com/products/analytics-cloud/get-started";
-
 	public static JSONObject toGoalJSONObject(
 		Locale locale, UnicodeProperties typeSettingsUnicodeProperties) {
 
@@ -156,10 +153,6 @@ public class SegmentsExperimentUtil {
 	private static String _getViewSegmentsExperimentDetailsURL(
 		AnalyticsConfiguration analyticsConfiguration, Group group,
 		SegmentsExperiment segmentsExperiment) {
-
-		if (segmentsExperiment == null) {
-			return StringPool.BLANK;
-		}
 
 		String liferayAnalyticsURL =
 			analyticsConfiguration.liferayAnalyticsURL();

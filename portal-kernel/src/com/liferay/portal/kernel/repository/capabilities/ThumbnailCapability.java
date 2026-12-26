@@ -22,20 +22,9 @@ public interface ThumbnailCapability extends Capability {
 
 	public long getCustom2ImageId(FileEntry fileEntry);
 
-	public long getLargeImageId(FileEntry fileEntry);
-
 	public long getSmallImageId(FileEntry fileEntry);
 
-	public FileEntry setCustom1ImageId(FileEntry fileEntry, long imageId)
-		throws PortalException;
-
-	public FileEntry setCustom2ImageId(FileEntry fileEntry, long imageId)
-		throws PortalException;
-
 	public FileEntry setLargeImageId(FileEntry fileEntry, long imageId)
-		throws PortalException;
-
-	public FileEntry setSmallImageId(FileEntry fileEntry, long imageId)
 		throws PortalException;
 
 }

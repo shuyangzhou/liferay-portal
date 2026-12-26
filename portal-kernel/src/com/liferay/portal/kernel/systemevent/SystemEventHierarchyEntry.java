@@ -35,10 +35,6 @@ public class SystemEventHierarchyEntry {
 		return PortalUtil.getClassName(_classNameId);
 	}
 
-	public long getClassNameId() {
-		return _classNameId;
-	}
-
 	public String getExtraData() {
 		if (_extraDataJSONObject == null) {
 			return StringPool.BLANK;
@@ -73,14 +69,6 @@ public class SystemEventHierarchyEntry {
 
 	public boolean hasTypedModel(String className, long classPK) {
 		return hasTypedModel(PortalUtil.getClassNameId(className), classPK);
-	}
-
-	public void setClassName(String className) {
-		_classNameId = PortalUtil.getClassNameId(className);
-	}
-
-	public void setClassNameId(long classNameId) {
-		_classNameId = classNameId;
 	}
 
 	public void setExtraDataValue(String key, String value) {

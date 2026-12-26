@@ -48,13 +48,6 @@ public class LiferayBulkOperationCapability implements BulkOperationCapability {
 		_executeOnAllFolders(filter, repositoryModelOperation);
 	}
 
-	@Override
-	public void execute(RepositoryModelOperation repositoryModelOperation)
-		throws PortalException {
-
-		execute(null, repositoryModelOperation);
-	}
-
 	private void _executeOnAllFileEntries(
 			Filter<?> filter, RepositoryModelOperation repositoryModelOperation)
 		throws PortalException {

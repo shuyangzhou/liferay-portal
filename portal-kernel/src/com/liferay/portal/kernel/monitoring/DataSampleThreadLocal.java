@@ -26,10 +26,6 @@ public class DataSampleThreadLocal {
 		dataSampleThreadLocal._addDataSample(dataSample);
 	}
 
-	public static void clearDataSamples() {
-		_dataSampleThreadLocal.remove();
-	}
-
 	public static List<DataSample> getDataSamples() {
 		DataSampleThreadLocal dataSampleThreadLocal =
 			_dataSampleThreadLocal.get();
@@ -41,12 +37,7 @@ public class DataSampleThreadLocal {
 		_dataSampleThreadLocal.get();
 	}
 
-	public long getMonitorTime() {
-		return _monitorTime;
-	}
-
 	private DataSampleThreadLocal() {
-		_monitorTime = System.currentTimeMillis();
 	}
 
 	private void _addDataSample(DataSample dataSample) {
@@ -64,6 +55,5 @@ public class DataSampleThreadLocal {
 
 	private final Queue<DataSample> _dataSamples =
 		new ConcurrentLinkedQueue<>();
-	private final long _monitorTime;
 
 }

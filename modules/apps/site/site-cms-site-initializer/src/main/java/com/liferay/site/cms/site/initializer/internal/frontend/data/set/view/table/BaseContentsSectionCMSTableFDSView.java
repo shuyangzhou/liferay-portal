@@ -7,11 +7,8 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set.view.ta
 
 import com.liferay.frontend.data.set.view.table.FDSTableSchema;
 import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilder;
-import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilderFactory;
 
 import java.util.Locale;
-
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Roberto Díaz
@@ -58,8 +55,5 @@ public abstract class BaseContentsSectionCMSTableFDSView
 				"statusTableCellRenderer")
 		).build();
 	}
-
-	@Reference
-	protected FDSTableSchemaBuilderFactory fdsTableSchemaBuilderFactory;
 
 }

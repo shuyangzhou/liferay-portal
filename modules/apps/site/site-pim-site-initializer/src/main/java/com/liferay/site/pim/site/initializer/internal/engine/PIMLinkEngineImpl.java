@@ -131,7 +131,8 @@ public class PIMLinkEngineImpl implements PIMLinkEngine {
 
 		String predicateString = StringBundler.concat(
 			"sourceClassExternalReferenceCode eq '",
-			objectEntry.getExternalReferenceCode(),
+			StringUtil.replace(
+				objectEntry.getExternalReferenceCode(), '\'', "''"),
 			"' and sourceClassName eq '", objectEntry.getModelClassName(), "'");
 
 		if (Validator.isNotNull(filterString)) {

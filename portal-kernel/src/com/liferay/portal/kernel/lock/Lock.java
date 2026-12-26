@@ -22,8 +22,6 @@ public interface Lock {
 
 	public long getExpirationTime();
 
-	public boolean getInheritable();
-
 	public String getKey();
 
 	public long getLockId();

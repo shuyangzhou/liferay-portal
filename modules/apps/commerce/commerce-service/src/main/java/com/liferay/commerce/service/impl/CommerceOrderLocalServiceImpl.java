@@ -2114,33 +2114,23 @@ public class CommerceOrderLocalServiceImpl
 
 			commerceOrder.setShippingOptionName(commerceShippingOptionName);
 
-			CommerceShippingEngine commerceShippingEngine =
-				_commerceShippingEngineRegistry.getCommerceShippingEngine(
-					commerceShippingMethod.getEngineKey());
+			CommerceShippingOption commerceShippingOption =
+				_getCommerceShippingOption(
+					commerceContext, commerceOrder,
+					commerceShippingMethod.getEngineKey(), locale);
 
-			List<CommerceShippingOption> commerceShippingOptions =
-				commerceShippingEngine.getCommerceShippingOptions(
-					commerceContext, commerceOrder, locale);
+			if (commerceShippingOption != null) {
+				commerceOrder.setShippingAmount(
+					_getCommerceShippingOptionAmount(
+						commerceOrder, commerceShippingOption));
 
-			for (CommerceShippingOption commerceShippingOption :
-					commerceShippingOptions) {
-
-				if (Validator.isNotNull(commerceShippingOptionName) &&
-					commerceShippingOptionName.equals(
-						commerceShippingOption.getKey())) {
-
-					commerceOrder.setShippingAmount(
-						commerceShippingOption.getAmount());
-
-					break;
-				}
+				return commerceOrderPersistence.update(commerceOrder);
 			}
 		}
-		else {
-			commerceOrder.setCommerceShippingMethodId(commerceShippingMethodId);
-			commerceOrder.setShippingAmount(BigDecimal.ZERO);
-			commerceOrder.setShippingOptionName(commerceShippingOptionName);
-		}
+
+		commerceOrder.setCommerceShippingMethodId(0);
+		commerceOrder.setShippingAmount(BigDecimal.ZERO);
+		commerceOrder.setShippingOptionName(null);
 
 		return commerceOrderPersistence.update(commerceOrder);
 	}
@@ -2567,6 +2557,53 @@ public class CommerceOrderLocalServiceImpl
 		}
 
 		return commerceOrders;
+	}
+
+	private CommerceShippingOption _getCommerceShippingOption(
+			CommerceContext commerceContext, CommerceOrder commerceOrder,
+			String engineKey, Locale locale)
+		throws PortalException {
+
+		CommerceShippingEngine commerceShippingEngine =
+			_commerceShippingEngineRegistry.getCommerceShippingEngine(
+				engineKey);
+
+		if (commerceShippingEngine == null) {
+			return null;
+		}
+
+		for (CommerceShippingOption commerceShippingOption :
+				commerceShippingEngine.getCommerceShippingOptions(
+					commerceContext, commerceOrder, locale)) {
+
+			if (Objects.equals(
+					commerceOrder.getShippingOptionName(),
+					commerceShippingOption.getKey())) {
+
+				return commerceShippingOption;
+			}
+		}
+
+		return null;
+	}
+
+	private BigDecimal _getCommerceShippingOptionAmount(
+		CommerceOrder commerceOrder,
+		CommerceShippingOption commerceShippingOption) {
+
+		List<String> deliveryGroupNames = ListUtil.unique(
+			ListUtil.toList(
+				commerceOrder.getCommerceOrderItems(),
+				CommerceOrderItem::getDeliveryGroupName));
+
+		BigDecimal shippingAmount = commerceShippingOption.getAmount();
+
+		if (deliveryGroupNames.size() > 1) {
+			return shippingAmount.multiply(
+				BigDecimal.valueOf(deliveryGroupNames.size()));
+		}
+
+		return shippingAmount;
 	}
 
 	private GroupByStep _getGroupByStep(
@@ -3208,7 +3245,8 @@ public class CommerceOrderLocalServiceImpl
 			commerceOrder.setCommerceShippingMethodId(
 				commerceShippingMethod.getCommerceShippingMethodId());
 			commerceOrder.setShippingAmount(
-				defaultCommerceShippingOption.getAmount());
+				_getCommerceShippingOptionAmount(
+					commerceOrder, defaultCommerceShippingOption));
 			commerceOrder.setShippingOptionName(
 				defaultCommerceShippingOption.getKey());
 		}

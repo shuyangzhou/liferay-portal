@@ -126,8 +126,6 @@ public class FragmentEntryFragmentRendererReact implements FragmentRenderer {
 
 	@Activate
 	protected void activate() {
-		_jsPackage = _npmResolver.getJSPackage();
-
 		_fragmentEntryLinkJSModuleInitializerHelper.ensureInitialized();
 	}
 
@@ -153,7 +151,6 @@ public class FragmentEntryFragmentRendererReact implements FragmentRenderer {
 		if (fragmentEntry != null) {
 			fragmentEntryLink.setCss(fragmentEntry.getCss());
 			fragmentEntryLink.setHtml(fragmentEntry.getHtml());
-			fragmentEntryLink.setJs(fragmentEntry.getJs());
 			fragmentEntryLink.setType(fragmentEntry.getType());
 		}
 
@@ -166,6 +163,18 @@ public class FragmentEntryFragmentRendererReact implements FragmentRenderer {
 			Map<String, Object> data, HttpServletRequest httpServletRequest)
 		throws IOException {
 
+		JSPackage jsPackage = _npmResolver.getJSPackage();
+		String moduleName =
+			FragmentEntryFragmentRendererReactUtil.getModuleName(
+				fragmentEntryLink);
+
+		if ((fragmentEntryLink.getFragmentEntryLinkId() > 0) &&
+			(jsPackage.getJSModule(moduleName) == null)) {
+
+			_fragmentEntryLinkJSModuleInitializerHelper.registerJSModule(
+				fragmentEntryLink);
+		}
+
 		StringBundler sb = new StringBundler(11);
 
 		sb.append("<div id=\"");
@@ -177,10 +186,7 @@ public class FragmentEntryFragmentRendererReact implements FragmentRenderer {
 
 		_reactRenderer.renderReact(
 			new ComponentDescriptor(
-				ModuleNameUtil.getModuleResolvedId(
-					_jsPackage,
-					FragmentEntryFragmentRendererReactUtil.getModuleName(
-						fragmentEntryLink)),
+				ModuleNameUtil.getModuleResolvedId(jsPackage, moduleName),
 				"fragment" + fragmentEntryLink.getFragmentEntryLinkId(),
 				Collections.emptyList(), true),
 			data, httpServletRequest, writer);
@@ -268,8 +274,6 @@ public class FragmentEntryFragmentRendererReact implements FragmentRenderer {
 	@Reference
 	private FragmentEntryLinkJSModuleInitializerHelper
 		_fragmentEntryLinkJSModuleInitializerHelper;
-
-	private JSPackage _jsPackage;
 
 	@Reference
 	private JSONFactory _jsonFactory;

@@ -193,7 +193,16 @@ public class FragmentEntryMenuDisplayConfiguration {
 		}
 
 		if (siteNavigationMenuId == 0) {
-			Layout layout = LayoutLocalServiceUtil.fetchLayout(itemId);
+			Layout layout = null;
+
+			if (itemId > 0) {
+				layout = LayoutLocalServiceUtil.fetchLayout(itemId);
+			}
+			else {
+				layout =
+					LayoutLocalServiceUtil.fetchLayoutByExternalReferenceCode(
+						externalReferenceCode, groupId);
+			}
 
 			if (layout == null) {
 				return null;

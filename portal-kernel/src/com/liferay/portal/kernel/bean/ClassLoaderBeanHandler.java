@@ -26,10 +26,6 @@ public class ClassLoaderBeanHandler implements InvocationHandler {
 		return _bean;
 	}
 
-	public ClassLoader getClassLoader() {
-		return _classLoader;
-	}
-
 	@Override
 	public Object invoke(Object proxy, Method method, Object[] arguments)
 		throws Throwable {

@@ -61,14 +61,6 @@ public abstract class SettingsConfigurationAction
 	}
 
 	public String getLocalizedParameter(
-		PortletRequest portletRequest, String name) {
-
-		String languageId = ParamUtil.getString(portletRequest, "languageId");
-
-		return getLocalizedParameter(portletRequest, name, languageId);
-	}
-
-	public String getLocalizedParameter(
 		PortletRequest portletRequest, String name, String languageId) {
 
 		return getParameter(

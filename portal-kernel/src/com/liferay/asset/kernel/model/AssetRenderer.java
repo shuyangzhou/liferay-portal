@@ -35,13 +35,7 @@ public interface AssetRenderer<T> extends Renderer {
 
 	public static final String TEMPLATE_FULL_CONTENT = "full_content";
 
-	public static final String TEMPLATE_PREVIEW = "preview";
-
 	public T getAssetObject();
-
-	public default T getAssetObject(long versionClassPK) {
-		return getAssetObject();
-	}
 
 	public AssetRendererFactory<T> getAssetRendererFactory();
 
@@ -100,14 +94,6 @@ public interface AssetRenderer<T> extends Renderer {
 
 	public default PortletURL getURLEdit(
 			HttpServletRequest httpServletRequest, WindowState windowState,
-			PortletURL redirectURL)
-		throws Exception {
-
-		return null;
-	}
-
-	public default PortletURL getURLEdit(
-			HttpServletRequest httpServletRequest, WindowState windowState,
 			String redirect)
 		throws Exception {
 
@@ -154,12 +140,6 @@ public interface AssetRenderer<T> extends Renderer {
 		return getURLViewInContext(themeDisplay, StringPool.BLANK);
 	}
 
-	public default String getURLSharingNotification(ThemeDisplay themeDisplay)
-		throws Exception {
-
-		return getURLSharingNotification(false, themeDisplay);
-	}
-
 	public String getURLView(
 			LiferayPortletResponse liferayPortletResponse,
 			WindowState windowState)
@@ -179,13 +159,6 @@ public interface AssetRenderer<T> extends Renderer {
 	public String getURLViewInContext(
 			ThemeDisplay themeDisplay, String noSuchEntryRedirect)
 		throws Exception;
-
-	public default String getURLViewUsages(
-			HttpServletRequest httpServletRequest)
-		throws Exception {
-
-		return StringPool.BLANK;
-	}
 
 	public String getUrlTitle();
 

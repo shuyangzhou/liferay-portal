@@ -499,8 +499,6 @@ public class QuartzSchedulerEngine implements SchedulerEngine {
 				jobDataMap.getString(SchedulerEngine.STORAGE_TYPE)));
 
 		message.put(SchedulerEngine.END_TIME, trigger.getEndTime());
-		message.put(
-			SchedulerEngine.FINAL_FIRE_TIME, trigger.getFinalFireTime());
 		message.put(SchedulerEngine.NEXT_FIRE_TIME, trigger.getNextFireTime());
 		message.put(
 			SchedulerEngine.PREVIOUS_FIRE_TIME, trigger.getPreviousFireTime());

@@ -5,6 +5,7 @@
 
 import {FrameLocator, Locator, Page, expect} from '@playwright/test';
 
+import {clickAndExpectToBeHidden} from '../../utils/clickAndExpectToBeHidden';
 import {waitForAlert} from '../../utils/waitForAlert';
 
 export class DepotSitesPage {
@@ -41,9 +42,13 @@ export class DepotSitesPage {
 			.getByRole('searchbox', {name: 'Search for:'})
 			.press('Enter');
 
-		await this.selectSiteFrame
-			.getByRole('link', {exact: true, name: siteName})
-			.click();
+		await clickAndExpectToBeHidden({
+			target: this.page.locator('.modal-dialog'),
+			trigger: this.selectSiteFrame.getByRole('link', {
+				exact: true,
+				name: siteName,
+			}),
+		});
 
 		await waitForAlert(this.page);
 

@@ -100,7 +100,6 @@
 		</Logger>
 
 		<Logger level="ERROR" name="com.liferay.portal.kernel.lar" />
-		<Logger level="INFO" name="com.liferay.portal.kernel.messaging.config.DefaultMessagingConfigurator" />
 		<Logger level="ERROR" name="com.liferay.portal.kernel.model.Image" />
 		<Logger level="ERROR" name="com.liferay.portal.kernel.portlet.InvokerPortlet" />
 		<Logger level="ERROR" name="com.liferay.portal.kernel.portlet.RestrictPortletServletRequest" />

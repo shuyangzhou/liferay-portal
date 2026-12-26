@@ -170,26 +170,6 @@ public abstract class BaseFriendlyURLMapper implements FriendlyURLMapper {
 	}
 
 	/**
-	 * Adds a namespaced parameter of any type to the parameter map.
-	 *
-	 * @param namespace the namespace for portlet parameters. For instanceable
-	 *        portlets this must include the instance ID.
-	 * @param parameterMap the parameter map
-	 * @param name space the namespace for portlet parameters. For instanceable
-	 *        portlets this must include the instance ID.
-	 * @param value the value of the parameter
-	 * @see   #addParameter(String, Map, String, String)
-	 */
-	protected void addParameter(
-		String namespace, Map<String, String[]> parameterMap, String name,
-		Object value) {
-
-		addParameter(
-			namespace, parameterMap, name,
-			new String[] {String.valueOf(value)});
-	}
-
-	/**
 	 * Adds a namespaced string parameter to the parameter map.
 	 *
 	 * @param namespace the namespace for portlet parameters. For instanceable

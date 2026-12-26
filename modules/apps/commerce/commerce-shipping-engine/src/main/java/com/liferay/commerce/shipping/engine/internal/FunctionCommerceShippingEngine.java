@@ -318,7 +318,7 @@ public class FunctionCommerceShippingEngine implements CommerceShippingEngine {
 
 							amount = amount.multiply(
 								rate.divide(
-									commerceCurrency.getRate(),
+									commerceCurrency.getRate(), 10,
 									RoundingMode.HALF_UP));
 						}
 					}

@@ -7,17 +7,16 @@ package com.liferay.fragment.renderer.react.internal.model.listener;
 
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentEntryLink;
-import com.liferay.fragment.renderer.react.internal.helper.FragmentEntryLinkJSModuleInitializerHelper;
 import com.liferay.fragment.renderer.react.internal.util.FragmentEntryFragmentRendererReactUtil;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSPackage;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMRegistry;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMRegistryUpdate;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
+import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.cluster.ClusterExecutor;
 import com.liferay.portal.kernel.cluster.ClusterRequest;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -28,6 +27,7 @@ import com.liferay.portal.kernel.util.MethodHandler;
 import com.liferay.portal.kernel.util.MethodKey;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -59,11 +59,11 @@ public class FragmentEntryLinkModelListener
 
 	@Override
 	public void onAfterRemove(FragmentEntryLink fragmentEntryLink) {
-		if (!fragmentEntryLink.isTypeReact()) {
+		if (!CTCollectionThreadLocal.isProductionMode() ||
+			!fragmentEntryLink.isTypeReact()) {
+
 			return;
 		}
-
-		_fragmentEntryLinkJSModuleInitializerHelper.ensureInitialized();
 
 		_updateNPMRegistry(MethodType.REMOVE, fragmentEntryLink, null);
 
@@ -75,24 +75,11 @@ public class FragmentEntryLinkModelListener
 		FragmentEntryLink originalFragmentEntryLink,
 		FragmentEntryLink fragmentEntryLink) {
 
-		if (!fragmentEntryLink.isTypeReact()) {
-			return;
+		if (!Objects.equals(
+				originalFragmentEntryLink.getJs(), fragmentEntryLink.getJs())) {
+
+			onAfterCreate(fragmentEntryLink);
 		}
-
-		_fragmentEntryLinkJSModuleInitializerHelper.ensureInitialized();
-
-		_updateNPMRegistry(
-			MethodType.UPDATE, originalFragmentEntryLink, fragmentEntryLink);
-
-		_notifyCluster(
-			MethodType.UPDATE, originalFragmentEntryLink, fragmentEntryLink);
-	}
-
-	@Override
-	public void onBeforeCreate(FragmentEntryLink fragmentEntryLink)
-		throws ModelListenerException {
-
-		_fragmentEntryLinkJSModuleInitializerHelper.ensureInitialized();
 	}
 
 	@Deactivate
@@ -107,10 +94,8 @@ public class FragmentEntryLinkModelListener
 		NPMRegistryUpdate npmRegistryUpdate = _npmRegistry.update();
 
 		for (FragmentEntryLink fragmentEntryLink : fragmentEntryLinks) {
-			npmRegistryUpdate.unregisterJSModule(
-				jsPackage.getJSModule(
-					FragmentEntryFragmentRendererReactUtil.getModuleName(
-						fragmentEntryLink)));
+			FragmentEntryFragmentRendererReactUtil.unregisterJSModule(
+				fragmentEntryLink, jsPackage, npmRegistryUpdate);
 		}
 
 		npmRegistryUpdate.finish();
@@ -163,26 +148,13 @@ public class FragmentEntryLinkModelListener
 
 		JSPackage jsPackage = _npmResolver.getJSPackage();
 
-		if ((methodType == MethodType.REMOVE) ||
-			(methodType == MethodType.UPDATE)) {
-
-			npmRegistryUpdate.unregisterJSModule(
-				jsPackage.getJSModule(
-					FragmentEntryFragmentRendererReactUtil.getModuleName(
-						oldFragmentEntryLink)));
+		if (methodType == MethodType.REMOVE) {
+			FragmentEntryFragmentRendererReactUtil.unregisterJSModule(
+				oldFragmentEntryLink, jsPackage, npmRegistryUpdate);
 		}
-
-		if ((methodType == MethodType.ADD) ||
-			(methodType == MethodType.UPDATE)) {
-
-			npmRegistryUpdate.registerJSModule(
-				jsPackage,
-				FragmentEntryFragmentRendererReactUtil.getModuleName(
-					newFragmentEntryLink),
-				FragmentEntryFragmentRendererReactUtil.getDependencies(),
-				FragmentEntryFragmentRendererReactUtil.getJs(
-					newFragmentEntryLink, jsPackage),
-				null);
+		else {
+			FragmentEntryFragmentRendererReactUtil.registerJSModule(
+				newFragmentEntryLink, jsPackage, npmRegistryUpdate);
 		}
 
 		npmRegistryUpdate.finish();
@@ -199,10 +171,6 @@ public class FragmentEntryLinkModelListener
 	private ClusterExecutor _clusterExecutor;
 
 	@Reference
-	private FragmentEntryLinkJSModuleInitializerHelper
-		_fragmentEntryLinkJSModuleInitializerHelper;
-
-	@Reference
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 
 	@Reference
@@ -213,7 +181,7 @@ public class FragmentEntryLinkModelListener
 
 	private enum MethodType {
 
-		ADD, REMOVE, UPDATE
+		ADD, REMOVE
 
 	}
 

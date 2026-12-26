@@ -229,7 +229,7 @@ public class FixedCommerceShippingEngine implements CommerceShippingEngine {
 						commerceChannel.getCommerceCurrencyCode());
 
 				amount = amount.divide(
-					commerceChannelCommerceCurrency.getRate(),
+					commerceChannelCommerceCurrency.getRate(), 10,
 					RoundingMode.valueOf(
 						commerceChannelCommerceCurrency.getRoundingMode()));
 

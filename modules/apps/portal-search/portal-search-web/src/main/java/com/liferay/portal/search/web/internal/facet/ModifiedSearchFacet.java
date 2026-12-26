@@ -42,8 +42,6 @@ public class ModifiedSearchFacet extends BaseJSPSearchFacet {
 	public FacetConfiguration getDefaultConfiguration(long companyId) {
 		FacetConfiguration facetConfiguration = new FacetConfiguration();
 
-		facetConfiguration.setClassName(getFacetClassName());
-
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
 		for (int i = 0; i < _LABELS.length; i++) {

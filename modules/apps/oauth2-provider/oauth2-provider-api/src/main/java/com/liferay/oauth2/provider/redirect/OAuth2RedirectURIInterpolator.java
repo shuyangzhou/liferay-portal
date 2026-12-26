@@ -31,47 +31,44 @@ public class OAuth2RedirectURIInterpolator {
 		HttpServletRequest httpServletRequest, List<String> redirectURIsList,
 		Portal portal) {
 
+		boolean secure = false;
+
+		if (httpServletRequest != null) {
+			secure = portal.isSecure(httpServletRequest);
+		}
+		else if (Http.HTTPS.equals(
+					PropsUtil.get(PropsKeys.PORTAL_INSTANCE_PROTOCOL)) ||
+				 Http.HTTPS.equals(
+					 PropsUtil.get(PropsKeys.WEB_SERVER_PROTOCOL))) {
+
+			secure = true;
+		}
+
+		String protocol = Http.HTTP;
+
+		if (secure) {
+			protocol = Http.HTTPS;
+		}
+
+		String portWithColon = ":" + portal.getPortalLocalPort(secure);
+
+		if (httpServletRequest != null) {
+			portWithColon = ":" + portal.getForwardedPort(httpServletRequest);
+		}
+
+		if (Objects.equals(portWithColon, ":80") ||
+			(secure && Objects.equals(portWithColon, ":443"))) {
+
+			portWithColon = StringPool.BLANK;
+		}
+
+		String[] newSubs = {portWithColon, protocol};
+
 		return TransformUtil.transform(
 			redirectURIsList,
-			redirectURI -> {
-				boolean secure = false;
-
-				if (httpServletRequest != null) {
-					secure = portal.isSecure(httpServletRequest);
-				}
-				else if (Http.HTTPS.equals(
-							PropsUtil.get(
-								PropsKeys.PORTAL_INSTANCE_PROTOCOL)) ||
-						 Http.HTTPS.equals(
-							 PropsUtil.get(PropsKeys.WEB_SERVER_PROTOCOL))) {
-
-					secure = true;
-				}
-
-				String protocol = Http.HTTP;
-
-				if (secure) {
-					protocol = Http.HTTPS;
-				}
-
-				String portWithColon = ":" + portal.getPortalLocalPort(secure);
-
-				if (httpServletRequest != null) {
-					portWithColon =
-						":" + portal.getForwardedPort(httpServletRequest);
-				}
-
-				if (Objects.equals(portWithColon, ":80") ||
-					(secure && Objects.equals(portWithColon, ":443"))) {
-
-					portWithColon = StringPool.BLANK;
-				}
-
-				return StringUtil.replace(
-					redirectURI,
-					new String[] {TOKEN_PORT_WITH_COLON, TOKEN_PROTOCOL},
-					new String[] {portWithColon, protocol});
-			});
+			redirectURI -> StringUtil.replace(
+				redirectURI,
+				new String[] {TOKEN_PORT_WITH_COLON, TOKEN_PROTOCOL}, newSubs));
 	}
 
 }

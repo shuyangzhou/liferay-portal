@@ -60,11 +60,6 @@ public class PortletConfigFactoryImpl implements PortletConfigFactory {
 	}
 
 	@Override
-	public PortletConfig get(Portlet portlet) {
-		return get(portlet.getPortletId());
-	}
-
-	@Override
 	public PortletConfig get(String portletId) {
 		String rootPortletId = PortletIdCodec.decodePortletName(portletId);
 
@@ -75,26 +70,6 @@ public class PortletConfigFactoryImpl implements PortletConfigFactory {
 		}
 
 		return portletConfigs.get(portletId);
-	}
-
-	@Override
-	public PortletConfig update(Portlet portlet) {
-		Map<String, PortletConfig> portletConfigs = _pool.get(
-			portlet.getRootPortletId());
-
-		if (portletConfigs == null) {
-			return null;
-		}
-
-		PortletConfig portletConfig = portletConfigs.get(
-			portlet.getPortletId());
-
-		portletConfig = new PortletConfigImpl(
-			portlet, portletConfig.getPortletContext());
-
-		portletConfigs.put(portlet.getPortletId(), portletConfig);
-
-		return portletConfig;
 	}
 
 	private boolean _isSamePortletDeployedStatus(

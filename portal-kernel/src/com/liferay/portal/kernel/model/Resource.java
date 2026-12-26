@@ -11,27 +11,19 @@ package com.liferay.portal.kernel.model;
  */
 public interface Resource {
 
-	public long getCodeId();
-
 	public long getCompanyId();
 
 	public String getName();
 
 	public String getPrimKey();
 
-	public long getResourceId();
-
 	public int getScope();
-
-	public void setCodeId(long codeId);
 
 	public void setCompanyId(long companyId);
 
 	public void setName(String name);
 
 	public void setPrimKey(String primKey);
-
-	public void setResourceId(long resourceId);
 
 	public void setScope(int scope);
 

@@ -99,9 +99,9 @@ public abstract class BaseObjectBulkSelectionAction
 				}
 			}
 		}
-		catch (PortalException portalException) {
+		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
-				_log.warn(portalException);
+				_log.warn(exception);
 			}
 
 			executionStatus = BulkSelectionActionStatusConstants.FAILED;

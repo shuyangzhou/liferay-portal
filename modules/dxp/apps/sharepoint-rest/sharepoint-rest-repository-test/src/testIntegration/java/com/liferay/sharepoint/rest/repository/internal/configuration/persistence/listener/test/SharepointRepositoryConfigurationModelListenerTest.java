@@ -69,6 +69,40 @@ public class SharepointRepositoryConfigurationModelListenerTest {
 		}
 	}
 
+	@Test
+	public void testOnBeforeSave() throws Exception {
+		String pid = _addFactoryConfiguration(RandomTestUtil.randomString());
+
+		_updateFactoryConfiguration(RandomTestUtil.randomString(), pid);
+
+		ConfigurationTestUtil.deleteFactoryConfiguration(pid, _FACTORY_PID);
+	}
+
+	@Test
+	public void testOnBeforeSaveWithRepository() throws Exception {
+		String name = RandomTestUtil.randomString();
+
+		String pid = _addFactoryConfiguration(name);
+
+		Repository repository = _addRepository(name);
+
+		_updateFactoryConfiguration(name, pid);
+
+		try {
+			_updateFactoryConfiguration(RandomTestUtil.randomString(), pid);
+
+			Assert.fail();
+		}
+		catch (ConfigurationModelListenerException
+					configurationModelListenerException) {
+		}
+		finally {
+			_repositoryLocalService.deleteRepository(repository);
+
+			ConfigurationTestUtil.deleteFactoryConfiguration(pid, _FACTORY_PID);
+		}
+	}
+
 	private String _addFactoryConfiguration(String name) throws Exception {
 		return ConfigurationTestUtil.createFactoryConfiguration(
 			_FACTORY_PID,
@@ -93,6 +127,16 @@ public class SharepointRepositoryConfigurationModelListenerTest {
 				"site-absolute-url", "https://liferay.com"
 			).build(),
 			true, ServiceContextTestUtil.getServiceContext());
+	}
+
+	private void _updateFactoryConfiguration(String name, String pid)
+		throws Exception {
+
+		ConfigurationTestUtil.saveConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"name", name
+			).build());
 	}
 
 	private static final String _CLASS_NAME_SHAREPOINT_EXT_REPOSITORY =

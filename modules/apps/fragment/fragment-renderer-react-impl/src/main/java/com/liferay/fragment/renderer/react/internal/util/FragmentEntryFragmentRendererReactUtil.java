@@ -6,14 +6,16 @@
 package com.liferay.fragment.renderer.react.internal.util;
 
 import com.liferay.fragment.model.FragmentEntryLink;
+import com.liferay.frontend.js.loader.modules.extender.npm.JSModule;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSPackage;
 import com.liferay.frontend.js.loader.modules.extender.npm.ModuleNameUtil;
+import com.liferay.frontend.js.loader.modules.extender.npm.NPMRegistryUpdate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -21,11 +23,40 @@ import java.util.List;
  */
 public class FragmentEntryFragmentRendererReactUtil {
 
-	public static List<String> getDependencies() {
-		return _dependencies;
+	public static String getModuleName(FragmentEntryLink fragmentEntryLink) {
+		return StringBundler.concat(
+			"fragmentEntryLink/", fragmentEntryLink.getFragmentEntryLinkId(),
+			StringPool.DASH,
+			DigesterUtil.digestHex(
+				DigesterUtil.SHA_256, fragmentEntryLink.getJs()));
 	}
 
-	public static String getJs(
+	public static void registerJSModule(
+		FragmentEntryLink fragmentEntryLink, JSPackage jsPackage,
+		NPMRegistryUpdate npmRegistryUpdate) {
+
+		String moduleName = getModuleName(fragmentEntryLink);
+
+		if (jsPackage.getJSModule(moduleName) == null) {
+			npmRegistryUpdate.registerJSModule(
+				jsPackage, moduleName, _dependencies,
+				_getJs(fragmentEntryLink, jsPackage), null);
+		}
+	}
+
+	public static void unregisterJSModule(
+		FragmentEntryLink fragmentEntryLink, JSPackage jsPackage,
+		NPMRegistryUpdate npmRegistryUpdate) {
+
+		JSModule jsModule = jsPackage.getJSModule(
+			getModuleName(fragmentEntryLink));
+
+		if (jsModule != null) {
+			npmRegistryUpdate.unregisterJSModule(jsModule);
+		}
+	}
+
+	private static String _getJs(
 		FragmentEntryLink fragmentEntryLink, JSPackage jsPackage) {
 
 		return StringUtil.replace(
@@ -47,14 +78,6 @@ public class FragmentEntryFragmentRendererReactUtil {
 					StringPool.APOSTROPHE, _DEPENDENCY_PORTAL_REACT,
 					StringPool.APOSTROPHE)
 			});
-	}
-
-	public static String getModuleName(FragmentEntryLink fragmentEntryLink) {
-		Date modifiedDate = fragmentEntryLink.getModifiedDate();
-
-		return StringBundler.concat(
-			"fragmentEntryLink/", fragmentEntryLink.getFragmentEntryLinkId(),
-			StringPool.DASH, modifiedDate.getTime());
 	}
 
 	private static final String _DEPENDENCY_PORTAL_REACT =

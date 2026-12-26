@@ -189,11 +189,6 @@ public class CTMessageBusInterceptorTest {
 		}
 
 		@Override
-		public void close() {
-			_destination.close();
-		}
-
-		@Override
 		public void close(boolean force) {
 			_destination.close(force);
 		}

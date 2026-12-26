@@ -78,6 +78,9 @@ public class KaleoDefinitionModelListener
 					if (serviceContext == null) {
 						serviceContext = new ServiceContext();
 					}
+					else {
+						serviceContext = (ServiceContext)serviceContext.clone();
+					}
 
 					serviceContext.setAddGroupPermissions(true);
 					serviceContext.setAddGuestPermissions(true);

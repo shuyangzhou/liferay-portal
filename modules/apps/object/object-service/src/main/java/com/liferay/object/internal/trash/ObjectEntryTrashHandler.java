@@ -17,6 +17,8 @@ import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.TrashedModel;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.SystemEventLocalService;
 import com.liferay.trash.BaseTrashHandler;
 
@@ -80,6 +82,16 @@ public class ObjectEntryTrashHandler extends BaseTrashHandler {
 	@Override
 	public void restoreTrashEntry(long userId, long classPK)
 		throws PortalException {
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		if (serviceContext == null) {
+			serviceContext = new ServiceContext();
+		}
+
+		_objectEntryService.restoreObjectEntryFromTrash(
+			_objectEntryLocalService.getObjectEntry(classPK), serviceContext);
 	}
 
 	@Override

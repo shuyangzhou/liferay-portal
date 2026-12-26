@@ -9,8 +9,6 @@ import com.liferay.portal.kernel.util.Accessor;
 
 import java.io.Serializable;
 
-import java.util.Properties;
-
 /**
  * @author Brian Wing Shun Chan
  */
@@ -48,12 +46,6 @@ public interface ColorScheme extends Comparable<ColorScheme>, Serializable {
 
 	public String getName();
 
-	public String getSetting(String key);
-
-	public String getSettings();
-
-	public Properties getSettingsProperties();
-
 	public boolean isDefaultCs();
 
 	public void setColorSchemeImagesPath(String colorSchemeImagesPath);
@@ -63,9 +55,5 @@ public interface ColorScheme extends Comparable<ColorScheme>, Serializable {
 	public void setDefaultCs(boolean defaultCs);
 
 	public void setName(String name);
-
-	public void setSettings(String settings);
-
-	public void setSettingsProperties(Properties settingsProperties);
 
 }

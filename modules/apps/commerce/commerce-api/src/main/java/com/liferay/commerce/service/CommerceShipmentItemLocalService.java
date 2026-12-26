@@ -403,4 +403,4 @@ public interface CommerceShipmentItemLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-715230303
+// LIFERAY-SERVICE-BUILDER-HASH:74480564

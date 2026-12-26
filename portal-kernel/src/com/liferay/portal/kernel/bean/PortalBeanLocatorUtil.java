@@ -55,10 +55,6 @@ public class PortalBeanLocatorUtil {
 		}
 	}
 
-	public static void reset() {
-		setBeanLocator(null);
-	}
-
 	public static void setBeanLocator(BeanLocator beanLocator) {
 		if (_log.isDebugEnabled()) {
 			if (beanLocator == null) {

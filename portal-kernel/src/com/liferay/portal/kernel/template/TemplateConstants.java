@@ -19,8 +19,6 @@ public interface TemplateConstants {
 		TemplateConstants.LANG_TYPE_XML
 	};
 
-	public static final String BUNDLE_SEPARATOR = "_BUNDLE_CONTEXT_";
-
 	public static final String CLASS_LOADER_SEPARATOR =
 		"_CLASS_LOADER_CONTEXT_";
 
@@ -41,10 +39,6 @@ public interface TemplateConstants {
 	public static final String LANG_TYPE_VM = "vm";
 
 	public static final String LANG_TYPE_XML = "xml";
-
-	public static final String NAMESPACE = "namespace";
-
-	public static final String RENDER_STRICT = "render_strict";
 
 	public static final String SERVLET_SEPARATOR = "_SERVLET_CONTEXT_";
 

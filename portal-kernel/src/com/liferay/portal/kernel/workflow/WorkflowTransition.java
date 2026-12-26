@@ -6,7 +6,6 @@
 package com.liferay.portal.kernel.workflow;
 
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * @author Feliphe Marinho
@@ -14,8 +13,6 @@ import java.util.Map;
 public interface WorkflowTransition {
 
 	public String getLabel(Locale locale);
-
-	public Map<Locale, String> getLabelMap();
 
 	public String getName();
 

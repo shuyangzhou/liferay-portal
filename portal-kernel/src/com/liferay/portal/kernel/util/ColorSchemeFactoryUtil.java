@@ -7,14 +7,9 @@ package com.liferay.portal.kernel.util;
 
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ColorScheme;
 
-import java.io.IOException;
-
 import java.util.Objects;
-import java.util.Properties;
 
 /**
  * @author Vilmos Papp
@@ -44,9 +39,6 @@ public class ColorSchemeFactoryUtil {
 	public static String getDefaultRegularColorSchemeId() {
 		return PropsUtil.get(PropsKeys.DEFAULT_REGULAR_COLOR_SCHEME_ID);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		ColorSchemeFactoryUtil.class);
 
 	private static class ColorSchemeImpl implements ColorScheme {
 
@@ -141,29 +133,6 @@ public class ColorSchemeFactoryUtil {
 		}
 
 		@Override
-		public String getSetting(String key) {
-			//return _settingsProperties.getProperty(key);
-
-			// FIX ME
-
-			if (key.endsWith("-bg")) {
-				return "#FFFFFF";
-			}
-
-			return "#000000";
-		}
-
-		@Override
-		public String getSettings() {
-			return PropertiesUtil.toString(_settingsProperties);
-		}
-
-		@Override
-		public Properties getSettingsProperties() {
-			return _settingsProperties;
-		}
-
-		@Override
 		public int hashCode() {
 			return _colorSchemeId.hashCode();
 		}
@@ -193,33 +162,12 @@ public class ColorSchemeFactoryUtil {
 			_name = name;
 		}
 
-		@Override
-		public void setSettings(String settings) {
-			_settingsProperties.clear();
-
-			try {
-				PropertiesUtil.load(_settingsProperties, settings);
-
-				PropertiesUtil.trimKeys(_settingsProperties);
-			}
-			catch (IOException ioException) {
-				_log.error(
-					"Unable to load colors cheme properties", ioException);
-			}
-		}
-
-		@Override
-		public void setSettingsProperties(Properties settingsProperties) {
-			_settingsProperties = settingsProperties;
-		}
-
 		private final String _colorSchemeId;
 		private String _colorSchemeImagesPath =
 			"${images-path}/color_schemes/${css-class}";
 		private String _cssClass;
 		private boolean _defaultCs;
 		private String _name;
-		private Properties _settingsProperties = new SafeProperties();
 
 	}
 

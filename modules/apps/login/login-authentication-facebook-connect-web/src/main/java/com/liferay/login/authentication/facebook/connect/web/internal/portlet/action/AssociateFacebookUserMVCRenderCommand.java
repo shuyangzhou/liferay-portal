@@ -6,17 +6,14 @@
 package com.liferay.login.authentication.facebook.connect.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.facebook.FacebookConnect;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletException;
-import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
@@ -55,9 +52,7 @@ public class AssociateFacebookUserMVCRenderCommand implements MVCRenderCommand {
 			renderRequest, "userId");
 
 		if (facebookIncompleteUserId != 0) {
-			return _renderUpdateAccount(
-				renderRequest,
-				_userLocalService.fetchUser(facebookIncompleteUserId));
+			return "/update_account.jsp";
 		}
 
 		// This return statement may be used if the user presses the browser's
@@ -66,19 +61,7 @@ public class AssociateFacebookUserMVCRenderCommand implements MVCRenderCommand {
 		return "/login.jsp";
 	}
 
-	private String _renderUpdateAccount(
-			PortletRequest portletRequest, User user)
-		throws PortletException {
-
-		portletRequest.setAttribute("selUser", user);
-
-		return "/update_account.jsp";
-	}
-
 	@Reference
 	private FacebookConnect _facebookConnect;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }

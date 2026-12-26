@@ -52,10 +52,6 @@ public class SocialConfigurationUtil {
 		return _socialConfiguration.getActivityModelNames();
 	}
 
-	public static SocialConfiguration getSocialConfiguration() {
-		return _socialConfiguration;
-	}
-
 	public static List<Object> read(ClassLoader classLoader, String[] xmls)
 		throws Exception {
 

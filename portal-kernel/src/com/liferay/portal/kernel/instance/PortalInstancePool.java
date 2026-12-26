@@ -117,18 +117,6 @@ public class PortalInstancePool {
 		}
 	}
 
-	public static long getDefaultCompanyIdBySQL(Connection connection) {
-		try {
-			return _getDefaultCompanyIdBySQL(connection);
-		}
-		catch (SQLException sqlException) {
-			_log.error(
-				"Unable to get the default company ID by SQL", sqlException);
-
-			throw new RuntimeException(sqlException);
-		}
-	}
-
 	public static String getWebId(long companyId) {
 		if (_cacheEnabled) {
 			return _portalInstances.get(companyId);

@@ -40,51 +40,6 @@ import org.osgi.service.component.annotations.Reference;
 public class GroupURLProviderImpl implements GroupURLProvider {
 
 	@Override
-	public String getGroupAdministrationURL(
-		Group group, PortletRequest portletRequest) {
-
-		PanelCategoryHelper panelCategoryHelper = new PanelCategoryHelper(
-			_panelAppRegistry);
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		String portletId = panelCategoryHelper.getFirstPortletId(
-			PanelCategoryKeys.SITE_ADMINISTRATION,
-			themeDisplay.getPermissionChecker(), group);
-
-		if (Validator.isNotNull(portletId)) {
-			PortletURL groupAdministrationURL =
-				_portal.getControlPanelPortletURL(
-					portletRequest, group, portletId, 0, 0,
-					PortletRequest.RENDER_PHASE);
-
-			if (groupAdministrationURL != null) {
-				return groupAdministrationURL.toString();
-			}
-		}
-
-		return null;
-	}
-
-	@Override
-	public String getGroupLayoutsURL(
-		Group group, boolean privateLayout, PortletRequest portletRequest) {
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		String groupDisplayURL = group.getDisplayURL(
-			themeDisplay, privateLayout);
-
-		if (Validator.isNotNull(groupDisplayURL)) {
-			return groupDisplayURL;
-		}
-
-		return null;
-	}
-
-	@Override
 	public String getGroupURL(Group group, PortletRequest portletRequest) {
 		return getGroupURL(group, portletRequest, true);
 	}
@@ -144,7 +99,7 @@ public class GroupURLProviderImpl implements GroupURLProvider {
 			}
 		}
 
-		return getGroupAdministrationURL(group, portletRequest);
+		return _getGroupAdministrationURL(group, portletRequest);
 	}
 
 	private String _getDepotDashboardGroupURL(
@@ -176,6 +131,33 @@ public class GroupURLProviderImpl implements GroupURLProvider {
 
 			return null;
 		}
+	}
+
+	private String _getGroupAdministrationURL(
+		Group group, PortletRequest portletRequest) {
+
+		PanelCategoryHelper panelCategoryHelper = new PanelCategoryHelper(
+			_panelAppRegistry);
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		String portletId = panelCategoryHelper.getFirstPortletId(
+			PanelCategoryKeys.SITE_ADMINISTRATION,
+			themeDisplay.getPermissionChecker(), group);
+
+		if (Validator.isNotNull(portletId)) {
+			PortletURL groupAdministrationURL =
+				_portal.getControlPanelPortletURL(
+					portletRequest, group, portletId, 0, 0,
+					PortletRequest.RENDER_PHASE);
+
+			if (groupAdministrationURL != null) {
+				return groupAdministrationURL.toString();
+			}
+		}
+
+		return null;
 	}
 
 	private static final String _DEPOT_ADMIN_PORTLET_ID =

@@ -77,14 +77,6 @@ public class PortletURLFactoryUtil {
 
 	public static LiferayPortletURL create(
 		PortletRequest portletRequest, Portlet portlet, long plid,
-		String lifecycle) {
-
-		return _portletURLFactory.create(
-			portletRequest, portlet, plid, lifecycle);
-	}
-
-	public static LiferayPortletURL create(
-		PortletRequest portletRequest, Portlet portlet, long plid,
 		String lifecycle, MimeResponse.Copy copy) {
 
 		return _portletURLFactory.create(

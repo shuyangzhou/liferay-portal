@@ -2563,13 +2563,11 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 
 			Element qNameElement = eventDefinitionElement.element("qname");
 			Element nameElement = eventDefinitionElement.element("name");
-			String valueType = eventDefinitionElement.elementText("value-type");
 
 			QName qName = PortletQNameUtil.getQName(
 				qNameElement, nameElement, portletApp.getDefaultNamespace());
 
-			EventDefinition eventDefinition = new EventDefinitionImpl(
-				qName, valueType, portletApp);
+			EventDefinition eventDefinition = new EventDefinitionImpl(qName);
 
 			List<Element> aliases = eventDefinitionElement.elements("alias");
 

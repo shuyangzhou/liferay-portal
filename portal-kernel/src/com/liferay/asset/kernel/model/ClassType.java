@@ -19,9 +19,6 @@ public interface ClassType {
 
 	public List<ClassTypeField> getClassTypeFields() throws PortalException;
 
-	public List<ClassTypeField> getClassTypeFields(int start, int end)
-		throws PortalException;
-
 	public int getClassTypeFieldsCount() throws PortalException;
 
 	public long getClassTypeId();

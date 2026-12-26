@@ -11,7 +11,7 @@ import com.liferay.commerce.product.model.CPSpecificationOptionListTypeDefinitio
 import com.liferay.commerce.product.service.CPOptionCategoryLocalServiceUtil;
 import com.liferay.commerce.product.service.CPSpecificationOptionListTypeDefinitionRelLocalServiceUtil;
 import com.liferay.list.type.model.ListTypeDefinition;
-import com.liferay.list.type.service.ListTypeDefinitionServiceUtil;
+import com.liferay.list.type.service.ListTypeDefinitionLocalServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import java.util.ArrayList;
@@ -49,7 +49,7 @@ public class CPSpecificationOptionImpl extends CPSpecificationOptionBaseImpl {
 							getCPSpecificationOptionId())) {
 
 			ListTypeDefinition listTypeDefinition =
-				ListTypeDefinitionServiceUtil.getListTypeDefinition(
+				ListTypeDefinitionLocalServiceUtil.getListTypeDefinition(
 					cpSpecificationOptionListTypeDefinitionRel.
 						getListTypeDefinitionId());
 

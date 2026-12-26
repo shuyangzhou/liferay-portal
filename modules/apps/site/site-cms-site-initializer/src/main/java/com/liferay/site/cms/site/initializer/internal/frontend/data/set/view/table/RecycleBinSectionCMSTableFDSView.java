@@ -8,13 +8,11 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set.view.ta
 import com.liferay.frontend.data.set.view.FDSView;
 import com.liferay.frontend.data.set.view.table.FDSTableSchema;
 import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilder;
-import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilderFactory;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
 
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pedro Leite
@@ -53,8 +51,5 @@ public class RecycleBinSectionCMSTableFDSView extends BaseCMSTableFDSView {
 				"authorTableCellRenderer")
 		).build();
 	}
-
-	@Reference
-	protected FDSTableSchemaBuilderFactory fdsTableSchemaBuilderFactory;
 
 }

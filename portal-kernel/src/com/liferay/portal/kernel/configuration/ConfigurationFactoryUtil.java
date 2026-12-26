@@ -16,10 +16,6 @@ public class ConfigurationFactoryUtil {
 		return _configurationFactory.getConfiguration(classLoader, name);
 	}
 
-	public static ConfigurationFactory getConfigurationFactory() {
-		return _configurationFactory;
-	}
-
 	public static void setConfigurationFactory(
 		ConfigurationFactory configurationFactory) {
 

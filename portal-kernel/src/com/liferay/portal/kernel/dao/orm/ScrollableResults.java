@@ -14,13 +14,7 @@ public interface ScrollableResults {
 
 	public Object[] get() throws ORMException;
 
-	public Object get(int i) throws ORMException;
-
-	public boolean last() throws ORMException;
-
 	public boolean next() throws ORMException;
-
-	public boolean previous() throws ORMException;
 
 	public boolean scroll(int i) throws ORMException;
 

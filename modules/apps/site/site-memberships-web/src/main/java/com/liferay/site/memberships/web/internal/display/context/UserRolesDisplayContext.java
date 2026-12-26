@@ -68,18 +68,6 @@ public class UserRolesDisplayContext {
 		return _displayStyle;
 	}
 
-	public String getEventName() {
-		if (Validator.isNotNull(_eventName)) {
-			return _eventName;
-		}
-
-		_eventName = ParamUtil.getString(
-			_httpServletRequest, "eventName",
-			_renderResponse.getNamespace() + "selectUsersRoles");
-
-		return _eventName;
-	}
-
 	public String getOrderByCol() {
 		if (Validator.isNotNull(_orderByCol)) {
 			return _orderByCol;
@@ -282,7 +270,6 @@ public class UserRolesDisplayContext {
 
 	private Boolean _assignRoles;
 	private String _displayStyle;
-	private String _eventName;
 	private Long _groupId;
 	private final HttpServletRequest _httpServletRequest;
 	private String _orderByCol;

@@ -2270,23 +2270,26 @@ public class ActionUtil {
 			ObjectDefinition objectDefinition, ServiceContext serviceContext)
 		throws Exception {
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchDefaultLayoutPageTemplateEntry(
-					group.getGroupId(), classNameId, 0);
+		synchronized (_editContentLayoutLock) {
+			LayoutPageTemplateEntry layoutPageTemplateEntry =
+				LayoutPageTemplateEntryLocalServiceUtil.
+					fetchDefaultLayoutPageTemplateEntry(
+						group.getGroupId(), classNameId, 0);
 
-		if (layoutPageTemplateEntry == null) {
-			layoutPageTemplateEntry =
-				_addEditContentDefaultLayoutPageTemplateEntry(
-					classNameId, formManager, fragmentEntryLinkListenerRegistry,
-					fragmentEntryLinkService, fragmentRendererRegistry,
-					group.getGroupId(), infoItemServiceRegistry,
-					infoSearchClassMapperRegistry, objectDefinition.getName(),
-					serviceContext);
+			if (layoutPageTemplateEntry == null) {
+				layoutPageTemplateEntry =
+					_addEditContentDefaultLayoutPageTemplateEntry(
+						classNameId, formManager,
+						fragmentEntryLinkListenerRegistry,
+						fragmentEntryLinkService, fragmentRendererRegistry,
+						group.getGroupId(), infoItemServiceRegistry,
+						infoSearchClassMapperRegistry,
+						objectDefinition.getName(), serviceContext);
+			}
+
+			return LayoutLocalServiceUtil.fetchLayout(
+				layoutPageTemplateEntry.getPlid());
 		}
-
-		return LayoutLocalServiceUtil.fetchLayout(
-			layoutPageTemplateEntry.getPlid());
 	}
 
 	private static ObjectLayout _getGroupObjectLayout(
@@ -2369,25 +2372,28 @@ public class ActionUtil {
 			ObjectDefinition objectDefinition, ServiceContext serviceContext)
 		throws Exception {
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchLayoutPageTemplateEntry(
-					group.getGroupId(),
-					_TRANSLATION_LAYOUT_PAGE_TEMPLATE_ENTRY_KEY_PREFIX +
-						classNameId);
+		synchronized (_translateContentLayoutLock) {
+			LayoutPageTemplateEntry layoutPageTemplateEntry =
+				LayoutPageTemplateEntryLocalServiceUtil.
+					fetchLayoutPageTemplateEntry(
+						group.getGroupId(),
+						_TRANSLATION_LAYOUT_PAGE_TEMPLATE_ENTRY_KEY_PREFIX +
+							classNameId);
 
-		if (layoutPageTemplateEntry == null) {
-			layoutPageTemplateEntry =
-				_addTranslateContentDefaultLayoutPageTemplateEntry(
-					classNameId, formManager, fragmentEntryLinkListenerRegistry,
-					fragmentEntryLinkService, fragmentRendererRegistry,
-					group.getGroupId(), infoItemServiceRegistry,
-					infoSearchClassMapperRegistry, objectDefinition.getName(),
-					serviceContext);
+			if (layoutPageTemplateEntry == null) {
+				layoutPageTemplateEntry =
+					_addTranslateContentDefaultLayoutPageTemplateEntry(
+						classNameId, formManager,
+						fragmentEntryLinkListenerRegistry,
+						fragmentEntryLinkService, fragmentRendererRegistry,
+						group.getGroupId(), infoItemServiceRegistry,
+						infoSearchClassMapperRegistry,
+						objectDefinition.getName(), serviceContext);
+			}
+
+			return LayoutLocalServiceUtil.fetchLayout(
+				layoutPageTemplateEntry.getPlid());
 		}
-
-		return LayoutLocalServiceUtil.fetchLayout(
-			layoutPageTemplateEntry.getPlid());
 	}
 
 	private static String _getURLSeparator() {
@@ -2453,6 +2459,8 @@ public class ActionUtil {
 	private static final ServiceTrackerList<CMSObjectEntryFormContributor>
 		_cmsObjectEntryFormContributors;
 	private static final Object _compareContentLayoutLock = new Object();
+	private static final Object _editContentLayoutLock = new Object();
+	private static final Object _translateContentLayoutLock = new Object();
 
 	static {
 		Bundle bundle = FrameworkUtil.getBundle(ActionUtil.class);

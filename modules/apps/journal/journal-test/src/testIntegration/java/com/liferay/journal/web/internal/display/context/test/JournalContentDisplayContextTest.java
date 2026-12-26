@@ -6,6 +6,8 @@
 package com.liferay.journal.web.internal.display.context.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
 import com.liferay.journal.constants.JournalContentPortletKeys;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
@@ -34,6 +36,7 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -84,6 +87,40 @@ public class JournalContentDisplayContextTest {
 	public void testGetArticleGroupId() throws Exception {
 		_testGetArticleGroupIdFromRenderParameter();
 		_testGetArticleGroupIdFromPortletPreferencesRenderParameter();
+	}
+
+	@Test
+	public void testGetDDMTemplateKeyWithGlobalArticle() throws Exception {
+		_globalJournalArticle = JournalTestUtil.addArticle(
+			_company.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
+			_getMockLiferayPortletRenderRequest();
+
+		mockLiferayPortletRenderRequest.setParameter(
+			"articleResourcePrimKey",
+			String.valueOf(_globalJournalArticle.getResourcePrimKey()));
+
+		DDMTemplate ddmTemplate = DDMTemplateTestUtil.addTemplate(
+			_group.getGroupId(), _globalJournalArticle.getDDMStructureId(),
+			PortalUtil.getClassNameId(JournalArticle.class));
+
+		mockLiferayPortletRenderRequest.setParameter(
+			"ddmTemplateKey", ddmTemplate.getTemplateKey());
+
+		MVCPortlet mvcPortlet = (MVCPortlet)_portlet;
+
+		mvcPortlet.render(
+			mockLiferayPortletRenderRequest,
+			new MockLiferayPortletRenderResponse());
+
+		Assert.assertEquals(
+			ddmTemplate.getTemplateKey(),
+			ReflectionTestUtil.invoke(
+				mockLiferayPortletRenderRequest.getAttribute(
+					"JOURNAL_CONTENT_DISPLAY_CONTEXT#"),
+				"getDDMTemplateKey", new Class<?>[0]));
 	}
 
 	@Test
@@ -353,6 +390,9 @@ public class JournalContentDisplayContextTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@DeleteAfterTestRun
+	private JournalArticle _globalJournalArticle;
 
 	@DeleteAfterTestRun
 	private Group _group;

@@ -63,12 +63,6 @@ public class UserNotificationManagerUtil {
 		return _getUserNotificationDefinitions(true);
 	}
 
-	public static Map<String, List<UserNotificationDefinition>>
-		getUserNotificationDefinitions() {
-
-		return _getUserNotificationDefinitions(false);
-	}
-
 	public static boolean hasPermission(
 			long classPK, String portletId, String selector, User user)
 		throws PortalException {

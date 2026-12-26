@@ -16,11 +16,6 @@ import java.util.List;
  */
 public class ClusterEvent implements Serializable {
 
-	public static ClusterEvent depart(ClusterNode... clusterNodes) {
-		return new ClusterEvent(
-			ClusterEventType.DEPART, Arrays.asList(clusterNodes));
-	}
-
 	public static ClusterEvent depart(List<ClusterNode> clusterNodes) {
 		return new ClusterEvent(ClusterEventType.DEPART, clusterNodes);
 	}
@@ -28,10 +23,6 @@ public class ClusterEvent implements Serializable {
 	public static ClusterEvent join(ClusterNode... clusterNodes) {
 		return new ClusterEvent(
 			ClusterEventType.JOIN, Arrays.asList(clusterNodes));
-	}
-
-	public static ClusterEvent join(List<ClusterNode> clusterNodes) {
-		return new ClusterEvent(ClusterEventType.JOIN, clusterNodes);
 	}
 
 	public ClusterEvent(ClusterEventType clusterEventType) {

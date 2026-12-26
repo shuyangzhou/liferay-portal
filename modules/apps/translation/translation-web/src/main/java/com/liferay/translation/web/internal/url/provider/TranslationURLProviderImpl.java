@@ -118,23 +118,6 @@ public class TranslationURLProviderImpl implements TranslationURLProvider {
 		).buildPortletURL();
 	}
 
-	@Override
-	public PortletURL getTranslateURL(
-		long classNameId, long classPK,
-		RequestBackedPortletURLFactory requestBackedPortletURLFactory) {
-
-		return PortletURLBuilder.create(
-			requestBackedPortletURLFactory.createRenderURL(
-				TranslationPortletKeys.TRANSLATION)
-		).setMVCRenderCommandName(
-			"/translation/translate"
-		).setParameter(
-			"classNameId", classNameId
-		).setParameter(
-			"classPK", classPK
-		).buildPortletURL();
-	}
-
 	@Reference
 	private GroupLocalService _groupLocalService;
 

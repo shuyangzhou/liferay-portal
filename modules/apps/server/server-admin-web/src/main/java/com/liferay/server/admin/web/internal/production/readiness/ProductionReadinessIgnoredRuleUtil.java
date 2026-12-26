@@ -5,21 +5,26 @@
 
 package com.liferay.server.admin.web.internal.production.readiness;
 
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.server.admin.web.internal.configuration.ProductionReadinessConfiguration;
 
 import java.util.Set;
 
+import org.osgi.service.cm.Configuration;
+import org.osgi.service.cm.ConfigurationAdmin;
+
 /**
  * @author Lily Chi
  */
 public class ProductionReadinessIgnoredRuleUtil {
 
-	public static void addIgnoredRule(String ruleKey)
-		throws ConfigurationException {
+	public static synchronized void addIgnoredRule(String ruleKey)
+		throws Exception {
 
 		Set<String> ignoredRules = getIgnoredRules();
 
@@ -30,17 +35,26 @@ public class ProductionReadinessIgnoredRuleUtil {
 		_saveIgnoredRules(ignoredRules);
 	}
 
-	public static Set<String> getIgnoredRules() throws ConfigurationException {
+	public static Set<String> getIgnoredRules() throws Exception {
+		ConfigurationAdmin configurationAdmin =
+			_configurationAdminSnapshot.get();
+
+		Configuration[] configurations = configurationAdmin.listConfigurations(
+			"(service.pid=" + ProductionReadinessConfiguration.class.getName() +
+				")");
+
 		ProductionReadinessConfiguration productionReadinessConfiguration =
-			ConfigurationProviderUtil.getSystemConfiguration(
-				ProductionReadinessConfiguration.class);
+			ConfigurableUtil.createConfigurable(
+				ProductionReadinessConfiguration.class,
+				(configurations != null) ? configurations[0].getProperties() :
+					new HashMapDictionary<>());
 
 		return SetUtil.fromArray(
 			productionReadinessConfiguration.ignoredRules());
 	}
 
-	public static void removeIgnoredRule(String ruleKey)
-		throws ConfigurationException {
+	public static synchronized void removeIgnoredRule(String ruleKey)
+		throws Exception {
 
 		Set<String> ignoredRules = getIgnoredRules();
 
@@ -58,7 +72,7 @@ public class ProductionReadinessIgnoredRuleUtil {
 	}
 
 	private static void _saveIgnoredRules(Set<String> ignoredRules)
-		throws ConfigurationException {
+		throws Exception {
 
 		ConfigurationProviderUtil.saveSystemConfiguration(
 			ProductionReadinessConfiguration.class,
@@ -66,5 +80,9 @@ public class ProductionReadinessIgnoredRuleUtil {
 				"ignoredRules", ignoredRules.toArray(new String[0])
 			).build());
 	}
+
+	private static final Snapshot<ConfigurationAdmin>
+		_configurationAdminSnapshot = new Snapshot<>(
+			ProductionReadinessIgnoredRuleUtil.class, ConfigurationAdmin.class);
 
 }

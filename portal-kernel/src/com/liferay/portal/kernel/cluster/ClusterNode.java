@@ -58,10 +58,6 @@ public class ClusterNode implements Serializable {
 		return false;
 	}
 
-	public InetAddress getBindInetAddress() {
-		return _bindInetAddress;
-	}
-
 	public String getClusterNodeId() {
 		return _clusterNodeId;
 	}
@@ -72,10 +68,6 @@ public class ClusterNode implements Serializable {
 		}
 
 		return _portalInetSocketAddress.getAddress();
-	}
-
-	public InetSocketAddress getPortalInetSocketAddress() {
-		return _portalInetSocketAddress;
 	}
 
 	public int getPortalPort() {

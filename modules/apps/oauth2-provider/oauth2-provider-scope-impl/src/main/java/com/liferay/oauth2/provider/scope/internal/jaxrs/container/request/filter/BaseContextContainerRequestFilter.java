@@ -10,11 +10,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.ws.rs.container.ContainerRequestFilter;
-import jakarta.ws.rs.core.Application;
 import jakarta.ws.rs.core.Context;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
 
 /**
  * @author Tomas Polesovsky
@@ -22,16 +18,9 @@ import org.osgi.framework.FrameworkUtil;
 public abstract class BaseContextContainerRequestFilter
 	implements ContainerRequestFilter {
 
-	public Bundle getBundle() {
-		return FrameworkUtil.getBundle(application.getClass());
-	}
-
 	public long getCompanyId() {
 		return PortalUtil.getCompanyId(httpServletRequest);
 	}
-
-	@Context
-	protected Application application;
 
 	@Context
 	protected HttpServletRequest httpServletRequest;

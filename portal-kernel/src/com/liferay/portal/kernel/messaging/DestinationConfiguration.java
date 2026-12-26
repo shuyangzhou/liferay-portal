@@ -103,10 +103,6 @@ public class DestinationConfiguration implements Serializable {
 		return _destinationName.hashCode();
 	}
 
-	public void setDestinationType(String destinationType) {
-		_destinationType = destinationType;
-	}
-
 	public void setMaximumQueueSize(int maximumQueueSize) {
 		_maximumQueueSize = maximumQueueSize;
 	}
@@ -140,7 +136,7 @@ public class DestinationConfiguration implements Serializable {
 	private static final int _WORKERS_MAX_SIZE = 5;
 
 	private final String _destinationName;
-	private String _destinationType;
+	private final String _destinationType;
 	private int _maximumQueueSize = Integer.MAX_VALUE;
 	private RejectedExecutionHandler _rejectedExecutionHandler;
 	private int _workersCoreSize = _WORKERS_CORE_SIZE;

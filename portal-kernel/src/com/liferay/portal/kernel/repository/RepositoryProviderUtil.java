@@ -99,24 +99,6 @@ public class RepositoryProviderUtil {
 		return repositoryProvider.getGroupLocalRepositories(groupId);
 	}
 
-	public static List<Repository> getGroupRepositories(long groupId)
-		throws PortalException {
-
-		RepositoryProvider repositoryProvider =
-			_repositoryProviderSnapshot.get();
-
-		return repositoryProvider.getGroupRepositories(groupId);
-	}
-
-	public static LocalRepository getImageLocalRepository(long imageId)
-		throws PortalException {
-
-		RepositoryProvider repositoryProvider =
-			_repositoryProviderSnapshot.get();
-
-		return repositoryProvider.getImageLocalRepository(imageId);
-	}
-
 	public static Repository getImageRepository(long imageId)
 		throws PortalException {
 

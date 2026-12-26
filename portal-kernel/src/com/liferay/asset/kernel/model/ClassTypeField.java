@@ -21,12 +21,6 @@ public class ClassTypeField {
 		_type = type;
 	}
 
-	public ClassTypeField(
-		String label, String name, String type, long classTypeId) {
-
-		this(classTypeId, null, label, name, type);
-	}
-
 	public long getClassTypeId() {
 		return _classTypeId;
 	}

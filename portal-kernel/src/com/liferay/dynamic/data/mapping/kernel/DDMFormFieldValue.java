@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.io.Serializable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -73,10 +72,6 @@ public class DDMFormFieldValue implements Serializable {
 		return ddmFormFieldsMap.get(_name);
 	}
 
-	public DDMFormValues getDDMFormValues() {
-		return _ddmFormValues;
-	}
-
 	public String getFieldReference() {
 		if (Validator.isNotNull(_fieldReference)) {
 			return _fieldReference;
@@ -101,33 +96,6 @@ public class DDMFormFieldValue implements Serializable {
 
 	public List<DDMFormFieldValue> getNestedDDMFormFieldValues() {
 		return _nestedDDMFormFieldValues;
-	}
-
-	public Map<String, List<DDMFormFieldValue>>
-		getNestedDDMFormFieldValuesMap() {
-
-		Map<String, List<DDMFormFieldValue>> nestedDDMFormFieldValuesMap =
-			new HashMap<>();
-
-		for (DDMFormFieldValue nestedDDMFormFieldValue :
-				_nestedDDMFormFieldValues) {
-
-			List<DDMFormFieldValue> nestedDDMFormFieldValues =
-				nestedDDMFormFieldValuesMap.get(
-					nestedDDMFormFieldValue.getName());
-
-			if (nestedDDMFormFieldValues == null) {
-				nestedDDMFormFieldValues = new ArrayList<>();
-
-				nestedDDMFormFieldValuesMap.put(
-					nestedDDMFormFieldValue.getName(),
-					nestedDDMFormFieldValues);
-			}
-
-			nestedDDMFormFieldValues.add(nestedDDMFormFieldValue);
-		}
-
-		return nestedDDMFormFieldValuesMap;
 	}
 
 	public String getType() {
@@ -199,12 +167,6 @@ public class DDMFormFieldValue implements Serializable {
 		_name = name;
 	}
 
-	public void setNestedDDMFormFields(
-		List<DDMFormFieldValue> nestedDDMFormFieldValues) {
-
-		_nestedDDMFormFieldValues = nestedDDMFormFieldValues;
-	}
-
 	public void setValue(Value value) {
 		_value = value;
 	}
@@ -213,7 +175,7 @@ public class DDMFormFieldValue implements Serializable {
 	private String _fieldReference;
 	private String _instanceId;
 	private String _name;
-	private List<DDMFormFieldValue> _nestedDDMFormFieldValues =
+	private final List<DDMFormFieldValue> _nestedDDMFormFieldValues =
 		new ArrayList<>();
 	private Value _value;
 

@@ -80,24 +80,6 @@ public class LayoutTemplateImpl
 	}
 
 	@Override
-	public String getContextPath() {
-		if (!isWARFile()) {
-			return PortalUtil.getPathContext();
-		}
-
-		String servletContextName = getServletContextName();
-
-		ServletContext servletContext = ServletContextPool.get(
-			servletContextName);
-
-		if (servletContext != null) {
-			return servletContext.getContextPath();
-		}
-
-		return StringPool.SLASH.concat(servletContextName);
-	}
-
-	@Override
 	public String getLayoutTemplateId() {
 		return _layoutTemplateId;
 	}
@@ -135,21 +117,14 @@ public class LayoutTemplateImpl
 	}
 
 	@Override
-	public boolean getStandard() {
-		return _standard;
-	}
-
-	@Override
 	public String getStaticResourcePath() {
-		String contextPath = getContextPath();
-
-		if (!isWARFile()) {
-			return contextPath;
+		if (!_warFile) {
+			return PortalUtil.getPathContext();
 		}
 
 		String proxyPath = PortalUtil.getPathProxy();
 
-		return proxyPath.concat(contextPath);
+		return proxyPath.concat(_getContextPath());
 	}
 
 	@Override
@@ -197,23 +172,8 @@ public class LayoutTemplateImpl
 	}
 
 	@Override
-	public boolean getWARFile() {
-		return _warFile;
-	}
-
-	@Override
-	public boolean hasSetContent() {
-		return _setContent;
-	}
-
-	@Override
 	public boolean isStandard() {
 		return _standard;
-	}
-
-	@Override
-	public boolean isWARFile() {
-		return _warFile;
 	}
 
 	@Override
@@ -223,8 +183,6 @@ public class LayoutTemplateImpl
 
 	@Override
 	public void setContent(String content) {
-		_setContent = true;
-
 		_content = content;
 	}
 
@@ -270,6 +228,19 @@ public class LayoutTemplateImpl
 		_thumbnailPath = thumbnailPath;
 	}
 
+	private String _getContextPath() {
+		String servletContextName = getServletContextName();
+
+		ServletContext servletContext = ServletContextPool.get(
+			servletContextName);
+
+		if (servletContext != null) {
+			return servletContext.getContextPath();
+		}
+
+		return StringPool.SLASH.concat(servletContextName);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutTemplateImpl.class);
 
@@ -279,7 +250,6 @@ public class LayoutTemplateImpl
 	private String _name;
 	private transient ServletContext _servletContext;
 	private String _servletContextName = StringPool.BLANK;
-	private boolean _setContent;
 	private boolean _standard;
 	private String _templatePath;
 	private String _themeId;

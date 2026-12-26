@@ -15,7 +15,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -51,13 +50,6 @@ public class DDMStructureClassType implements ClassType {
 	@Override
 	public List<ClassTypeField> getClassTypeFields() throws PortalException {
 		return getClassTypeFields(getClassTypeId());
-	}
-
-	@Override
-	public List<ClassTypeField> getClassTypeFields(int start, int end)
-		throws PortalException {
-
-		return ListUtil.subList(getClassTypeFields(), start, end);
 	}
 
 	@Override

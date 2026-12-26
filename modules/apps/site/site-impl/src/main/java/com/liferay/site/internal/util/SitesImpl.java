@@ -382,23 +382,6 @@ public class SitesImpl implements Sites {
 	}
 
 	@Override
-	public boolean isLayoutSetMergeable(LayoutSet layoutSet)
-		throws PortalException {
-
-		if (!layoutSet.isLayoutSetPrototypeLinkActive()) {
-			return false;
-		}
-
-		Group group = layoutSet.getGroup();
-
-		if (group.isLayoutPrototype() || group.isLayoutSetPrototype()) {
-			return false;
-		}
-
-		return true;
-	}
-
-	@Override
 	public void mergeLayoutPrototypeLayout(Layout layout) throws Exception {
 		if (!layout.isPortletLayoutPageTemplateEntryLinkActive()) {
 			return;
@@ -548,7 +531,7 @@ public class SitesImpl implements Sites {
 		layoutSet = _layoutSetLocalService.fetchLayoutSet(
 			layoutSet.getLayoutSetId());
 
-		if (!isLayoutSetMergeable(layoutSet)) {
+		if (!_isLayoutSetMergeable(layoutSet)) {
 			return;
 		}
 
@@ -624,7 +607,7 @@ public class SitesImpl implements Sites {
 				_layoutSetLocalService.getLayoutSetsByLayoutSetPrototypeUuid(
 					layoutSetPrototype.getUuid())) {
 
-			if (!isLayoutSetMergeable(layoutSet)) {
+			if (!_isLayoutSetMergeable(layoutSet)) {
 				continue;
 			}
 
@@ -1153,6 +1136,22 @@ public class SitesImpl implements Sites {
 			PortletDataHandlerKeys.USER_ID_STRATEGY,
 			new String[] {UserIdStrategy.CURRENT_USER_ID}
 		).build();
+	}
+
+	private boolean _isLayoutSetMergeable(LayoutSet layoutSet)
+		throws Exception {
+
+		if (!layoutSet.isLayoutSetPrototypeLinkActive()) {
+			return false;
+		}
+
+		Group group = layoutSet.getGroup();
+
+		if (group.isLayoutPrototype() || group.isLayoutSetPrototype()) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private void _releaseLock(String className, long classPK, String owner) {

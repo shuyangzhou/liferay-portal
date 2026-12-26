@@ -1006,8 +1006,9 @@ public class ClusterGeneralTest implements Serializable {
 						Collections.singletonMap(
 							ClusterGeneralTest.class.getName(), "DEBUG"));
 
-					return Log4JUtil.getPriority(
-						ClusterGeneralTest.class.getName());
+					Map<String, String> priorities = Log4JUtil.getPriorities();
+
+					return priorities.get(ClusterGeneralTest.class.getName());
 				}));
 
 		// Assert the change in receiver node
@@ -1018,8 +1019,9 @@ public class ClusterGeneralTest implements Serializable {
 				() -> {
 					TestPropertyChangeListener.await();
 
-					return Log4JUtil.getPriority(
-						ClusterGeneralTest.class.getName());
+					Map<String, String> priorities = Log4JUtil.getPriorities();
+
+					return priorities.get(ClusterGeneralTest.class.getName());
 				}));
 
 		// Register listener for receiver node
@@ -1043,8 +1045,9 @@ public class ClusterGeneralTest implements Serializable {
 						Collections.singletonMap(
 							ClusterGeneralTest.class.getName(), "ERROR"));
 
-					return Log4JUtil.getPriority(
-						ClusterGeneralTest.class.getName());
+					Map<String, String> priorities = Log4JUtil.getPriorities();
+
+					return priorities.get(ClusterGeneralTest.class.getName());
 				}));
 
 		// Assert the change in receiver node
@@ -1055,8 +1058,9 @@ public class ClusterGeneralTest implements Serializable {
 				() -> {
 					TestPropertyChangeListener.await();
 
-					return Log4JUtil.getPriority(
-						ClusterGeneralTest.class.getName());
+					Map<String, String> priorities = Log4JUtil.getPriorities();
+
+					return priorities.get(ClusterGeneralTest.class.getName());
 				}));
 	}
 

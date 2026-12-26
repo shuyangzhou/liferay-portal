@@ -8,6 +8,9 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set.view.ta
 import com.liferay.frontend.data.set.constants.FDSTimeZoneBehaviorConstants;
 import com.liferay.frontend.data.set.view.table.BaseTableFDSView;
 import com.liferay.frontend.data.set.view.table.DateTimeFDSTableSchemaField;
+import com.liferay.frontend.data.set.view.table.FDSTableSchemaBuilderFactory;
+
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Bruno Carvalho
@@ -37,5 +40,8 @@ public abstract class BaseCMSTableFDSView extends BaseTableFDSView {
 
 		return dateFDSTableSchemaField;
 	}
+
+	@Reference
+	protected FDSTableSchemaBuilderFactory fdsTableSchemaBuilderFactory;
 
 }

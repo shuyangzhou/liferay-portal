@@ -41,11 +41,6 @@ public abstract class BaseWorkflowNode implements WorkflowNode {
 	}
 
 	@Override
-	public Map<Locale, String> getLabelMap() {
-		return _labelMap;
-	}
-
-	@Override
 	public String getName() {
 		return _name;
 	}

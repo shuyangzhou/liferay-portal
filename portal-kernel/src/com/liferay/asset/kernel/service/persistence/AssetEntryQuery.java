@@ -95,6 +95,7 @@ public class AssetEntryQuery {
 		setLayout(assetEntryQuery.getLayout());
 		setLinkedAssetEntryIds(assetEntryQuery.getLinkedAssetEntryIds());
 		setListable(assetEntryQuery.isListable());
+		setMimeTypes(assetEntryQuery.getMimeTypes());
 		setNotAllCategoryIds(assetEntryQuery.getNotAllCategoryIds());
 		setNotAllKeywords(assetEntryQuery.getNotAllKeywords());
 		setNotAllTagIdsArray(assetEntryQuery.getNotAllTagIdsArray());
@@ -258,6 +259,10 @@ public class AssetEntryQuery {
 
 	public long[] getLinkedAssetEntryIds() {
 		return _linkedAssetEntryIds;
+	}
+
+	public String[] getMimeTypes() {
+		return _mimeTypes;
 	}
 
 	public long[] getNotAllCategoryIds() {
@@ -482,6 +487,12 @@ public class AssetEntryQuery {
 		_listable = listable;
 	}
 
+	public void setMimeTypes(String[] mimeTypes) {
+		_mimeTypes = mimeTypes;
+
+		_toString = null;
+	}
+
 	public void setNotAllCategoryIds(long[] notAllCategoryIds) {
 		_notAllCategoryIds = notAllCategoryIds;
 
@@ -590,7 +601,7 @@ public class AssetEntryQuery {
 			return _toString;
 		}
 
-		StringBundler sb = new StringBundler(69);
+		StringBundler sb = new StringBundler(71);
 
 		sb.append("{allCategoryIds=");
 		sb.append(StringUtil.merge(_allCategoryIds));
@@ -632,6 +643,8 @@ public class AssetEntryQuery {
 		sb.append(StringUtil.merge(_linkedAssetEntryIds));
 		sb.append(", listable=");
 		sb.append(_listable);
+		sb.append(", mimeTypes=");
+		sb.append(StringUtil.merge(_mimeTypes));
 		sb.append(", notAllCategoryIds=");
 		sb.append(StringUtil.merge(_notAllCategoryIds));
 		sb.append(", notAllKeywords=");
@@ -714,6 +727,7 @@ public class AssetEntryQuery {
 	private Layout _layout;
 	private long[] _linkedAssetEntryIds;
 	private Boolean _listable = true;
+	private String[] _mimeTypes = new String[0];
 	private long[] _notAllCategoryIds = new long[0];
 	private String[] _notAllKeywords = new String[0];
 	private long[] _notAllTagIds = new long[0];
