@@ -8,7 +8,6 @@ package com.liferay.commerce.product.type;
 import aQute.bnd.annotation.ProviderType;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Marco Leo
@@ -17,8 +16,6 @@ import java.util.Set;
 public interface CPTypeRegistry {
 
 	public CPType getCPType(String name);
-
-	public Set<String> getCPTypeNames();
 
 	public List<CPType> getCPTypes();
 

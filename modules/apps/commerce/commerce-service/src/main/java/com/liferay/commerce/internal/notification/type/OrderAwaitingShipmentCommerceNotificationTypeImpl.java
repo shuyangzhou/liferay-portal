@@ -6,14 +6,9 @@
 package com.liferay.commerce.internal.notification.type;
 
 import com.liferay.commerce.constants.CommerceOrderConstants;
-import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.notification.type.CommerceNotificationType;
-import com.liferay.portal.kernel.language.Language;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Luca Pellizzon
@@ -26,41 +21,11 @@ import org.osgi.service.component.annotations.Reference;
 	service = CommerceNotificationType.class
 )
 public class OrderAwaitingShipmentCommerceNotificationTypeImpl
-	implements CommerceNotificationType {
-
-	@Override
-	public String getClassName(Object object) {
-		if (!(object instanceof CommerceOrder)) {
-			return null;
-		}
-
-		return CommerceOrder.class.getName();
-	}
-
-	@Override
-	public long getClassPK(Object object) {
-		if (!(object instanceof CommerceOrder)) {
-			return 0;
-		}
-
-		CommerceOrder commerceOrder = (CommerceOrder)object;
-
-		return commerceOrder.getCommerceOrderId();
-	}
+	extends BaseOrderCommerceNotificationTypeImpl {
 
 	@Override
 	public String getKey() {
 		return CommerceOrderConstants.ORDER_NOTIFICATION_AWAITING_SHIPMENT;
 	}
-
-	@Override
-	public String getLabel(Locale locale) {
-		return _language.get(
-			locale,
-			CommerceOrderConstants.ORDER_NOTIFICATION_AWAITING_SHIPMENT);
-	}
-
-	@Reference
-	private Language _language;
 
 }

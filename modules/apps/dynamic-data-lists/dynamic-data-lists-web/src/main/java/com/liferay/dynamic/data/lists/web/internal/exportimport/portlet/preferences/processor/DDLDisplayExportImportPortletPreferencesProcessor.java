@@ -77,6 +77,24 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 			PortletPreferences portletPreferences)
 		throws PortletDataException {
 
+		long recordSetId = GetterUtil.getLong(
+			portletPreferences.getValue("recordSetId", null));
+
+		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.fetchDDLRecordSet(
+			recordSetId);
+
+		if (ddlRecordSet != null) {
+			try {
+				portletPreferences.setValue(
+					"groupId", String.valueOf(ddlRecordSet.getGroupId()));
+			}
+			catch (ReadOnlyException readOnlyException) {
+				throw new PortletDataException(
+					"Unable to update portlet preferences during export",
+					readOnlyException);
+			}
+		}
+
 		if (!MapUtil.getBoolean(
 				portletDataContext.getParameterMap(),
 				PortletDataHandlerKeys.PORTLET_DATA) &&
@@ -96,29 +114,18 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 
 		String portletId = portletDataContext.getPortletId();
 
-		String recordSetId = portletPreferences.getValue("recordSetId", null);
-
-		if (recordSetId == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No record set ID found in preferences of portlet " +
-						portletId);
-			}
-
-			return portletPreferences;
-		}
-
-		long groupId = GetterUtil.getLong(
-			portletPreferences.getValue("groupId", StringPool.BLANK));
-
-		if (groupId == 0) {
-			if (_log.isWarnEnabled()) {
+		if (ddlRecordSet == null) {
+			if ((recordSetId > 0) && _log.isWarnEnabled()) {
 				_log.warn(
-					"No group ID found in preferences of portlet " + portletId);
+					StringBundler.concat(
+						"Portlet ", portletId,
+						" references invalid record set ID ", recordSetId));
 			}
 
 			return portletPreferences;
 		}
+
+		long groupId = ddlRecordSet.getGroupId();
 
 		Group group = _groupLocalService.fetchGroup(groupId);
 
@@ -146,22 +153,6 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 
 		if (groupId != scopeGroupId) {
 			portletDataContext.setScopeGroupId(groupId);
-		}
-
-		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.fetchRecordSet(
-			groupId, portletPreferences.getValue("recordSetKey", null));
-
-		if (ddlRecordSet == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Portlet ", portletId,
-						" references invalid record set ID ", recordSetId));
-			}
-
-			portletDataContext.setScopeGroupId(scopeGroupId);
-
-			return portletPreferences;
 		}
 
 		StagedModelDataHandlerUtil.exportReferenceStagedModel(
@@ -264,16 +255,22 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 				if (_log.isDebugEnabled()) {
 					_log.debug("No group found with group ID " + groupId);
 				}
-
-				return portletPreferences;
 			}
+			else if (!ExportImportThreadLocal.isStagingInProcess() ||
+					 group.isStagedPortlet(DDLPortletKeys.DYNAMIC_DATA_LISTS)) {
 
-			if (!ExportImportThreadLocal.isStagingInProcess() ||
-				group.isStagedPortlet(DDLPortletKeys.DYNAMIC_DATA_LISTS)) {
+				long oldRecordSetId = GetterUtil.getLong(recordSetId);
 
 				try {
 					portletPreferences.setValue(
 						"groupId", String.valueOf(groupId));
+
+					long defaultRecordSetId = 0;
+
+					if (MergeLayoutPrototypesThreadLocal.isInProgress()) {
+						defaultRecordSetId = oldRecordSetId;
+					}
+
 					portletPreferences.setValue(
 						"recordSetId",
 						String.valueOf(
@@ -281,7 +278,7 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 								(Map<Long, Long>)
 									portletDataContext.getNewPrimaryKeysMap(
 										DDLRecordSet.class),
-								GetterUtil.getLong(recordSetId))));
+								oldRecordSetId, defaultRecordSetId)));
 				}
 				catch (ReadOnlyException readOnlyException) {
 					throw new PortletDataException(

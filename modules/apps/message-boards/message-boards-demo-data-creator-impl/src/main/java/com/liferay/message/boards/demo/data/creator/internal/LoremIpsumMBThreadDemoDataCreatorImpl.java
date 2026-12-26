@@ -43,8 +43,6 @@ public class LoremIpsumMBThreadDemoDataCreatorImpl
 		MBMessage rootMessage = _mbMessageDemoDataCreator.create(
 			userId, categoryId);
 
-		MBThread thread = null;
-
 		for (int i = 0; i < firstLevelReplyCount; i++) {
 			userId = userIds.get(RandomUtil.nextInt(userIds.size()));
 
@@ -71,15 +69,9 @@ public class LoremIpsumMBThreadDemoDataCreatorImpl
 						secondLevelReplyMessage.getMessageId());
 				}
 			}
-
-			if (thread != null) {
-				continue;
-			}
-
-			thread = firstLevelReplyMessage.getThread();
 		}
 
-		return thread;
+		return rootMessage.getThread();
 	}
 
 	@Override

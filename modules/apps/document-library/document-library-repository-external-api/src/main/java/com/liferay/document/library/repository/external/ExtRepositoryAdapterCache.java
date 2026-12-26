@@ -26,22 +26,6 @@ public class ExtRepositoryAdapterCache implements Cloneable {
 		_extRepositoryAdapters.clear();
 	}
 
-	@Override
-	public ExtRepositoryAdapterCache clone() {
-		if (_log.isInfoEnabled()) {
-			Thread currentThread = Thread.currentThread();
-
-			_log.info("Create " + currentThread.getName());
-		}
-
-		try {
-			return (ExtRepositoryAdapterCache)super.clone();
-		}
-		catch (CloneNotSupportedException cloneNotSupportedException) {
-			throw new RuntimeException(cloneNotSupportedException);
-		}
-	}
-
 	public <T extends ExtRepositoryModelAdapter<?>> T get(
 		String extRepositoryModelKey) {
 

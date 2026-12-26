@@ -107,17 +107,6 @@ public class SkuCommerceMLForecastManagerImpl
 
 	@Override
 	public long getMonthlyQuantitySkuCommerceMLForecastsCount(
-			long companyId, String sku, Date actualDate, int historyLength,
-			int forecastLength)
-		throws PortalException {
-
-		return getMonthlyQuantitySkuCommerceMLForecastsCount(
-			companyId, new String[] {sku}, actualDate, historyLength,
-			forecastLength);
-	}
-
-	@Override
-	public long getMonthlyQuantitySkuCommerceMLForecastsCount(
 			long companyId, String[] skus, Date actualDate, int historyLength,
 			int forecastLength)
 		throws PortalException {

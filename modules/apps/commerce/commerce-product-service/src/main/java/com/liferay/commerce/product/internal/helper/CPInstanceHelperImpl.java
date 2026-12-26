@@ -207,63 +207,9 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 	}
 
 	@Override
-	public List<CPDefinitionOptionValueRel> filterCPDefinitionOptionValueRels(
-			long cpDefinitionOptionRelId,
-			List<Long> skuCombinationCPDefinitionOptionValueRelIds)
-		throws PortalException {
-
-		List<CPInstanceOptionValueRel> cpInstanceOptionValueRels =
-			_cpInstanceOptionValueRelLocalService.
-				getCPDefinitionOptionRelCPInstanceOptionValueRels(
-					cpDefinitionOptionRelId);
-
-		List<CPDefinitionOptionValueRel> filtered = new ArrayList<>();
-
-		for (CPInstanceOptionValueRel cpInstanceOptionValueRel :
-				cpInstanceOptionValueRels) {
-
-			if (!_hasCPInstanceCPDefinitionOptionValueRelIds(
-					cpInstanceOptionValueRel.getCPInstanceId(),
-					skuCombinationCPDefinitionOptionValueRelIds)) {
-
-				continue;
-			}
-
-			CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
-				_cpDefinitionOptionValueRelLocalService.
-					getCPInstanceCPDefinitionOptionValueRel(
-						cpDefinitionOptionRelId,
-						cpInstanceOptionValueRel.getCPInstanceId());
-
-			if (filtered.contains(cpDefinitionOptionValueRel)) {
-				continue;
-			}
-
-			filtered.add(cpDefinitionOptionValueRel);
-		}
-
-		Collections.sort(filtered);
-
-		return filtered;
-	}
-
-	@Override
 	public List<CPAttachmentFileEntry> getCPAttachmentFileEntries(
 			long commerceAccountId, long commerceChannelGroupId,
 			long cpDefinitionId, String serializedFormFieldValues, int type)
-		throws Exception {
-
-		return getCPAttachmentFileEntries(
-			commerceAccountId, commerceChannelGroupId, cpDefinitionId,
-			serializedFormFieldValues, type, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS);
-	}
-
-	@Override
-	public List<CPAttachmentFileEntry> getCPAttachmentFileEntries(
-			long commerceAccountId, long commerceChannelGroupId,
-			long cpDefinitionId, String serializedFormFieldValues, int type,
-			int start, int end)
 		throws Exception {
 
 		_commerceProductViewPermission.check(
@@ -271,7 +217,8 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 			commerceChannelGroupId, cpDefinitionId);
 
 		return _cpAttachmentFileEntryLocalService.getCPAttachmentFileEntries(
-			cpDefinitionId, true, serializedFormFieldValues, type, start, end);
+			cpDefinitionId, true, serializedFormFieldValues, type,
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 	}
 
 	@Override
@@ -930,25 +877,6 @@ public class CPInstanceHelperImpl implements CPInstanceHelper {
 		}
 
 		return topId;
-	}
-
-	private boolean _hasCPInstanceCPDefinitionOptionValueRelIds(
-		long cpInstanceId,
-		List<Long> skuCombinationCPDefinitionOptionValueRelIds) {
-
-		for (Long skuCombinationCPDefinitionOptionValueRelId :
-				skuCombinationCPDefinitionOptionValueRelIds) {
-
-			if (!_cpInstanceOptionValueRelLocalService.
-					hasCPInstanceCPDefinitionOptionValueRel(
-						skuCombinationCPDefinitionOptionValueRelId,
-						cpInstanceId)) {
-
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

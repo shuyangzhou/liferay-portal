@@ -39,7 +39,6 @@ import com.liferay.portal.kernel.portlet.url.builder.ResourceURLBuilder;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -111,11 +110,13 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 				return;
 			}
 
-			long classPK = GetterUtil.getLong(
-				ParamUtil.getLong(resourceRequest, "classPK"));
+			long classPK = ParamUtil.getLong(resourceRequest, "classPK");
 
 			ContentDashboardItem<?> contentDashboardItem =
 				contentDashboardItemFactory.create(classPK);
+
+			boolean showItemVersions = _isShowContentDashboardItemVersions(
+				contentDashboardItem, httpServletRequest);
 
 			JSONPortletResponseUtil.writeJSON(
 				resourceRequest, resourceResponse,
@@ -131,33 +132,23 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 					HtmlUtil.escape(contentDashboardItem.getDescription(locale))
 				).put(
 					"downloadURL",
-					_getDownloadURL(contentDashboardItem, httpServletRequest)
+					_getContentDashboardItemActionURL(
+						contentDashboardItem, httpServletRequest,
+						ContentDashboardItemAction.Type.DOWNLOAD)
 				).put(
 					"fetchSharingButtonURL",
-					_getFetchSharingButtonURL(
-						contentDashboardItem, httpServletRequest)
+					_getContentDashboardItemActionURL(
+						contentDashboardItem, httpServletRequest,
+						ContentDashboardItemAction.Type.SHARING_BUTTON)
 				).put(
 					"fetchSharingCollaboratorsURL",
-					_getFetchSharingCollaboratorsURL(
-						contentDashboardItem, httpServletRequest)
+					_getContentDashboardItemActionURL(
+						contentDashboardItem, httpServletRequest,
+						ContentDashboardItemAction.Type.SHARING_COLLABORATORS)
 				).put(
 					"getItemVersionsURL",
 					() -> {
-						if (!(contentDashboardItem instanceof
-								VersionableContentDashboardItem)) {
-
-							return null;
-						}
-
-						VersionableContentDashboardItem
-							versionableContentDashboardItem =
-								(VersionableContentDashboardItem)
-									contentDashboardItem;
-
-						if (!versionableContentDashboardItem.
-								isShowContentDashboardItemVersions(
-									httpServletRequest)) {
-
+						if (!showItemVersions) {
 							return null;
 						}
 
@@ -186,23 +177,7 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 					_getPreviewJSONObject(
 						contentDashboardItem, httpServletRequest)
 				).put(
-					"showItemVersions",
-					() -> {
-						if (!(contentDashboardItem instanceof
-								VersionableContentDashboardItem)) {
-
-							return false;
-						}
-
-						VersionableContentDashboardItem
-							versionableContentDashboardItem =
-								(VersionableContentDashboardItem)
-									contentDashboardItem;
-
-						return versionableContentDashboardItem.
-							isShowContentDashboardItemVersions(
-								httpServletRequest);
-					}
+					"showItemVersions", showItemVersions
 				).put(
 					"specificFields",
 					_getSpecificFieldsJSONArray(contentDashboardItem, locale)
@@ -358,13 +333,14 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 		return classPKInfoItemIdentifier.getClassPK();
 	}
 
-	private String _getDownloadURL(
-		ContentDashboardItem contentDashboardItem,
-		HttpServletRequest httpServletRequest) {
+	private JSONObject _getContentDashboardItemActionJSONObject(
+		ContentDashboardItem<?> contentDashboardItem,
+		HttpServletRequest httpServletRequest,
+		ContentDashboardItemAction.Type type) {
 
 		List<ContentDashboardItemAction> contentDashboardItemActions =
 			contentDashboardItem.getContentDashboardItemActions(
-				httpServletRequest, ContentDashboardItemAction.Type.DOWNLOAD);
+				httpServletRequest, type);
 
 		if (ListUtil.isEmpty(contentDashboardItemActions)) {
 			return null;
@@ -373,36 +349,27 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 		ContentDashboardItemAction contentDashboardItemAction =
 			contentDashboardItemActions.get(0);
 
-		return contentDashboardItemAction.getURL();
+		return JSONUtil.put(
+			"disabled", contentDashboardItemAction.isDisabled()
+		).put(
+			"icon", contentDashboardItemAction.getIcon()
+		).put(
+			"label",
+			contentDashboardItemAction.getLabel(
+				_portal.getLocale(httpServletRequest))
+		).put(
+			"url", contentDashboardItemAction.getURL()
+		);
 	}
 
-	private String _getFetchSharingButtonURL(
-		ContentDashboardItem contentDashboardItem,
-		HttpServletRequest httpServletRequest) {
+	private String _getContentDashboardItemActionURL(
+		ContentDashboardItem<?> contentDashboardItem,
+		HttpServletRequest httpServletRequest,
+		ContentDashboardItemAction.Type type) {
 
 		List<ContentDashboardItemAction> contentDashboardItemActions =
 			contentDashboardItem.getContentDashboardItemActions(
-				httpServletRequest,
-				ContentDashboardItemAction.Type.SHARING_BUTTON);
-
-		if (ListUtil.isEmpty(contentDashboardItemActions)) {
-			return null;
-		}
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			contentDashboardItemActions.get(0);
-
-		return contentDashboardItemAction.getURL();
-	}
-
-	private String _getFetchSharingCollaboratorsURL(
-		ContentDashboardItem contentDashboardItem,
-		HttpServletRequest httpServletRequest) {
-
-		List<ContentDashboardItemAction> contentDashboardItemActions =
-			contentDashboardItem.getContentDashboardItemActions(
-				httpServletRequest,
-				ContentDashboardItemAction.Type.SHARING_COLLABORATORS);
+				httpServletRequest, type);
 
 		if (ListUtil.isEmpty(contentDashboardItemActions)) {
 			return null;
@@ -431,53 +398,21 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 		return jsonArray;
 	}
 
-	private String _getPreviewImageURL(
-		ContentDashboardItem contentDashboardItem,
-		HttpServletRequest httpServletRequest) {
-
-		List<ContentDashboardItemAction> contentDashboardItemActions =
-			contentDashboardItem.getContentDashboardItemActions(
-				httpServletRequest,
-				ContentDashboardItemAction.Type.PREVIEW_IMAGE);
-
-		if (ListUtil.isEmpty(contentDashboardItemActions)) {
-			return null;
-		}
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			contentDashboardItemActions.get(0);
-
-		return contentDashboardItemAction.getURL();
-	}
-
 	private JSONObject _getPreviewJSONObject(
 		ContentDashboardItem contentDashboardItem,
 		HttpServletRequest httpServletRequest) {
 
 		return JSONUtil.put(
 			"imageURL",
-			_getPreviewImageURL(contentDashboardItem, httpServletRequest)
+			_getContentDashboardItemActionURL(
+				contentDashboardItem, httpServletRequest,
+				ContentDashboardItemAction.Type.PREVIEW_IMAGE)
 		).put(
-			"url", _getPreviewURL(contentDashboardItem, httpServletRequest)
+			"url",
+			_getContentDashboardItemActionURL(
+				contentDashboardItem, httpServletRequest,
+				ContentDashboardItemAction.Type.PREVIEW)
 		);
-	}
-
-	private String _getPreviewURL(
-		ContentDashboardItem contentDashboardItem,
-		HttpServletRequest httpServletRequest) {
-
-		List<ContentDashboardItemAction> contentDashboardItemActions =
-			contentDashboardItem.getContentDashboardItemActions(
-				httpServletRequest, ContentDashboardItemAction.Type.PREVIEW);
-
-		if (ListUtil.isEmpty(contentDashboardItemActions)) {
-			return null;
-		}
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			contentDashboardItemActions.get(0);
-
-		return contentDashboardItemAction.getURL();
 	}
 
 	private JSONArray _getSpecificFieldsJSONArray(
@@ -497,77 +432,21 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 		return jsonArray;
 	}
 
-	private JSONObject _getSubscribeContentDashboardItemActionJSONObject(
-		ContentDashboardItem contentDashboardItem,
-		HttpServletRequest httpServletRequest) {
-
-		List<ContentDashboardItemAction> contentDashboardItemActions =
-			contentDashboardItem.getContentDashboardItemActions(
-				httpServletRequest, ContentDashboardItemAction.Type.SUBSCRIBE);
-
-		if (ListUtil.isEmpty(contentDashboardItemActions)) {
-			return null;
-		}
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			contentDashboardItemActions.get(0);
-
-		return JSONUtil.put(
-			"disabled", contentDashboardItemAction.isDisabled()
-		).put(
-			"icon", contentDashboardItemAction.getIcon()
-		).put(
-			"label",
-			contentDashboardItemAction.getLabel(
-				_portal.getLocale(httpServletRequest))
-		).put(
-			"url", contentDashboardItemAction.getURL()
-		);
-	}
-
 	private JSONObject _getSubscribeJSONObject(
 		ContentDashboardItem contentDashboardItem,
 		HttpServletRequest httpServletRequest) {
 
-		JSONObject jsonObject =
-			_getSubscribeContentDashboardItemActionJSONObject(
-				contentDashboardItem, httpServletRequest);
+		JSONObject jsonObject = _getContentDashboardItemActionJSONObject(
+			contentDashboardItem, httpServletRequest,
+			ContentDashboardItemAction.Type.SUBSCRIBE);
 
 		if (jsonObject != null) {
 			return jsonObject;
 		}
 
-		return _getUnSubscribeContentDashboardItemActionJSONObject(
-			contentDashboardItem, httpServletRequest);
-	}
-
-	private JSONObject _getUnSubscribeContentDashboardItemActionJSONObject(
-		ContentDashboardItem contentDashboardItem,
-		HttpServletRequest httpServletRequest) {
-
-		List<ContentDashboardItemAction> contentDashboardItemActions =
-			contentDashboardItem.getContentDashboardItemActions(
-				httpServletRequest,
-				ContentDashboardItemAction.Type.UNSUBSCRIBE);
-
-		if (ListUtil.isEmpty(contentDashboardItemActions)) {
-			return null;
-		}
-
-		ContentDashboardItemAction contentDashboardItemAction =
-			contentDashboardItemActions.get(0);
-
-		return JSONUtil.put(
-			"disabled", contentDashboardItemAction.isDisabled()
-		).put(
-			"icon", contentDashboardItemAction.getIcon()
-		).put(
-			"label",
-			contentDashboardItemAction.getLabel(
-				_portal.getLocale(httpServletRequest))
-		).put(
-			"url", contentDashboardItemAction.getURL()
-		);
+		return _getContentDashboardItemActionJSONObject(
+			contentDashboardItem, httpServletRequest,
+			ContentDashboardItemAction.Type.UNSUBSCRIBE);
 	}
 
 	private JSONObject _getUserJSONObject(
@@ -643,6 +522,21 @@ public class GetContentDashboardItemInfoMVCResourceCommand
 		}
 
 		return jsonArray;
+	}
+
+	private boolean _isShowContentDashboardItemVersions(
+		ContentDashboardItem<?> contentDashboardItem,
+		HttpServletRequest httpServletRequest) {
+
+		if (!(contentDashboardItem instanceof
+				VersionableContentDashboardItem<?>
+					versionableContentDashboardItem)) {
+
+			return false;
+		}
+
+		return versionableContentDashboardItem.
+			isShowContentDashboardItemVersions(httpServletRequest);
 	}
 
 	private String _toString(Date date) {

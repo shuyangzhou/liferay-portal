@@ -17,7 +17,6 @@ import com.liferay.content.dashboard.web.internal.constants.ContentDashboardCons
 import com.liferay.content.dashboard.web.internal.item.filter.ContentDashboardItemFilterProviderRegistry;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalServiceUtil;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -96,59 +95,39 @@ public class ContentDashboardSearchContextBuilder {
 				new String[0], false);
 
 		if (ArrayUtil.isNotEmpty(contentDashboardItemSubtypePayloads)) {
-			searchContext.setClassTypeIds(
-				TransformUtil.transformToLongArray(
-					Arrays.asList(contentDashboardItemSubtypePayloads),
-					contentDashboardItemSubtypePayload -> {
-						try {
-							JSONObject jsonObject =
-								JSONFactoryUtil.createJSONObject(
-									contentDashboardItemSubtypePayload);
+			List<Long> classTypeIds = new ArrayList<>();
+			List<String> entryClassNames = new ArrayList<>();
 
-							if (jsonObject.isNull("classPK")) {
-								return null;
-							}
+			for (String contentDashboardItemSubtypePayload :
+					contentDashboardItemSubtypePayloads) {
 
-							return jsonObject.getLong("classPK");
-						}
-						catch (JSONException jsonException) {
-							_log.error(jsonException);
+				try {
+					JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+						contentDashboardItemSubtypePayload);
 
-							return null;
-						}
-					}));
+					if (!jsonObject.isNull("classPK")) {
+						classTypeIds.add(jsonObject.getLong("classPK"));
+					}
+
+					String entryClassName = jsonObject.getString(
+						Field.ENTRY_CLASS_NAME);
+
+					if (Validator.isNotNull(entryClassName)) {
+						entryClassNames.add(entryClassName);
+					}
+				}
+				catch (JSONException jsonException) {
+					_log.error(jsonException);
+				}
+			}
+
+			searchContext.setClassTypeIds(ArrayUtil.toLongArray(classTypeIds));
+			searchContext.setEntryClassNames(
+				ArrayUtil.toStringArray(entryClassNames));
 		}
 
 		if (_end != null) {
 			searchContext.setEnd(_end);
-		}
-
-		if (ArrayUtil.isNotEmpty(contentDashboardItemSubtypePayloads)) {
-			searchContext.setEntryClassNames(
-				TransformUtil.transform(
-					contentDashboardItemSubtypePayloads,
-					contentDashboardItemSubtypePayload -> {
-						try {
-							JSONObject jsonObject =
-								JSONFactoryUtil.createJSONObject(
-									contentDashboardItemSubtypePayload);
-
-							String entryClassName = jsonObject.getString(
-								Field.ENTRY_CLASS_NAME);
-
-							if (Validator.isNull(entryClassName)) {
-								return null;
-							}
-
-							return entryClassName;
-						}
-						catch (JSONException jsonException) {
-							_log.error(jsonException);
-
-							return null;
-						}
-					},
-					String.class));
 		}
 
 		long groupId = ParamUtil.getLong(_httpServletRequest, "scopeId");

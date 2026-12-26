@@ -70,25 +70,9 @@ public class AssetQueryRule {
 		return _contains;
 	}
 
-	public void setAndOperator(boolean andOperator) {
-		_andOperator = andOperator;
-	}
-
-	public void setContains(boolean contains) {
-		_contains = contains;
-	}
-
-	public void setName(String name) {
-		_name = name;
-	}
-
-	public void setValues(String[] values) {
-		_values = values;
-	}
-
 	private boolean _andOperator;
 	private boolean _contains;
-	private String _name;
-	private String[] _values;
+	private final String _name;
+	private final String[] _values;
 
 }

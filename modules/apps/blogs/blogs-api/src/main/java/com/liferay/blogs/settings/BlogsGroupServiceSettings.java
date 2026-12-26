@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.settings.LocalizedValuesMap;
 import com.liferay.portal.kernel.settings.ParameterMapSettings;
 import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.settings.TypedSettings;
-import com.liferay.portal.kernel.util.LocalizationUtil;
 
 import java.util.Map;
 
@@ -53,40 +52,16 @@ public class BlogsGroupServiceSettings {
 		return _typedSettings.getLocalizedValuesMap("emailEntryAddedBody");
 	}
 
-	@Settings.Property(ignore = true)
-	public String getEmailEntryAddedBodyXml() {
-		return LocalizationUtil.getXml(
-			getEmailEntryAddedBody(), "emailEntryAddedBody");
-	}
-
 	public LocalizedValuesMap getEmailEntryAddedSubject() {
 		return _typedSettings.getLocalizedValuesMap("emailEntryAddedSubject");
-	}
-
-	@Settings.Property(ignore = true)
-	public String getEmailEntryAddedSubjectXml() {
-		return LocalizationUtil.getXml(
-			getEmailEntryAddedSubject(), "emailEntryAddedSubject");
 	}
 
 	public LocalizedValuesMap getEmailEntryUpdatedBody() {
 		return _typedSettings.getLocalizedValuesMap("emailEntryUpdatedBody");
 	}
 
-	@Settings.Property(ignore = true)
-	public String getEmailEntryUpdatedBodyXml() {
-		return LocalizationUtil.getXml(
-			getEmailEntryUpdatedBody(), "emailEntryUpdatedBody");
-	}
-
 	public LocalizedValuesMap getEmailEntryUpdatedSubject() {
 		return _typedSettings.getLocalizedValuesMap("emailEntryUpdatedSubject");
-	}
-
-	@Settings.Property(ignore = true)
-	public String getEmailEntryUpdatedSubjectXml() {
-		return LocalizationUtil.getXml(
-			getEmailEntryUpdatedSubject(), "emailEntryUpdatedSubject");
 	}
 
 	public String getEmailFromAddress() {

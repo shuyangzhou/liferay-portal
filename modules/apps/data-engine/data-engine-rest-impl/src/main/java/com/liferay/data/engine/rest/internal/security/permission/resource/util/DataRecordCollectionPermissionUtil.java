@@ -27,7 +27,7 @@ public class DataRecordCollectionPermissionUtil {
 
 		if (!contains(permissionChecker, ddlRecordSet, actionId)) {
 			throw new PrincipalException.MustHavePermission(
-				permissionChecker, _getModelResourceName(ddlRecordSet),
+				permissionChecker, getModelResourceName(ddlRecordSet),
 				ddlRecordSet.getRecordSetId(), actionId);
 		}
 	}
@@ -49,11 +49,11 @@ public class DataRecordCollectionPermissionUtil {
 
 		return dataDefinitionContentType.hasPermission(
 			permissionChecker, ddlRecordSet.getCompanyId(),
-			ddlRecordSet.getGroupId(), _getModelResourceName(ddlRecordSet),
+			ddlRecordSet.getGroupId(), getModelResourceName(ddlRecordSet),
 			ddlRecordSet.getRecordSetId(), ddlRecordSet.getUserId(), actionId);
 	}
 
-	private static String _getModelResourceName(DDLRecordSet ddlRecordSet)
+	public static String getModelResourceName(DDLRecordSet ddlRecordSet)
 		throws PortalException {
 
 		DDMStructure ddmStructure = ddlRecordSet.getDDMStructure();

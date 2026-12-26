@@ -249,33 +249,28 @@ public class CommerceOrderEngineImpl implements CommerceOrderEngine {
 			CommerceContext commerceContext, boolean recalculatePrice)
 		throws PortalException {
 
-		try {
-			return _executeInTransaction(
-				() -> {
-					CommerceOrder updatedCommerceOrder =
-						_commerceOrderLocalService.updateCommerceOrder(
-							externalReferenceCode, commerceOrderId,
-							billingAddressId, commerceShippingMethodId,
-							shippingAddressId, advanceStatus,
-							commercePaymentMethodKey, name, purchaseOrderNumber,
-							shippingAmount, shippingOptionName,
-							shippingWithTaxAmount, subtotal,
-							subtotalWithTaxAmount, taxAmount, total,
-							totalDiscountAmount, totalWithTaxAmount);
+		return _executeInTransaction(
+			() -> {
+				CommerceOrder updatedCommerceOrder =
+					_commerceOrderLocalService.updateCommerceOrder(
+						externalReferenceCode, commerceOrderId,
+						billingAddressId, commerceShippingMethodId,
+						shippingAddressId, advanceStatus,
+						commercePaymentMethodKey, name, purchaseOrderNumber,
+						shippingAmount, shippingOptionName,
+						shippingWithTaxAmount, subtotal, subtotalWithTaxAmount,
+						taxAmount, total, totalDiscountAmount,
+						totalWithTaxAmount);
 
-					if (recalculatePrice) {
-						updatedCommerceOrder =
-							_commerceOrderLocalService.recalculatePrice(
-								updatedCommerceOrder.getCommerceOrderId(),
-								commerceContext);
-					}
+				if (recalculatePrice) {
+					updatedCommerceOrder =
+						_commerceOrderLocalService.recalculatePrice(
+							updatedCommerceOrder.getCommerceOrderId(),
+							commerceContext);
+				}
 
-					return updatedCommerceOrder;
-				});
-		}
-		catch (Throwable throwable) {
-			throw new PortalException(throwable);
-		}
+				return updatedCommerceOrder;
+			});
 	}
 
 	private void _bookQuantities(long commerceOrderId) throws Exception {

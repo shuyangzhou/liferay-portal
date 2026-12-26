@@ -87,6 +87,7 @@ public class GetContentDashboardItemsXlsMVCResourceCommandTest {
 	public void testServeResource() throws Exception {
 		_testServeResourceWithFileEntry();
 		_testServeResourceWithFullLastPage();
+		_testServeResourceWithItemsOnMultiplePages();
 		_testServeResourceWithJournalArticle();
 	}
 
@@ -226,6 +227,54 @@ public class GetContentDashboardItemsXlsMVCResourceCommandTest {
 		}
 
 		JournalArticleLocalServiceUtil.deleteArticle(journalArticle);
+	}
+
+	private void _testServeResourceWithItemsOnMultiplePages() throws Exception {
+		List<JournalArticle> journalArticles = ListUtil.fromArray(
+			JournalTestUtil.addArticle(
+				_group.getGroupId(),
+				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID),
+			JournalTestUtil.addArticle(
+				_group.getGroupId(),
+				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID),
+			JournalTestUtil.addArticle(
+				_group.getGroupId(),
+				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID));
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.portal.search.configuration." +
+						"DefaultSearchResultPermissionFilterConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"searchQueryResultWindowLimit", 2
+					).build())) {
+
+			ByteArrayOutputStream byteArrayOutputStream = _serveResource(
+				_group.getGroupId());
+
+			Workbook workbook = new HSSFWorkbook(
+				new ByteArrayInputStream(byteArrayOutputStream.toByteArray()));
+
+			Sheet sheet = workbook.getSheetAt(0);
+
+			Assert.assertEquals(journalArticles.size(), sheet.getLastRowNum());
+
+			for (int i = 0; i < journalArticles.size(); i++) {
+				JournalArticle journalArticle = journalArticles.get(i);
+
+				Row row = sheet.getRow(i + 1);
+
+				Cell cell = row.getCell(0);
+
+				Assert.assertEquals(
+					String.valueOf(journalArticle.getResourcePrimKey()),
+					cell.getStringCellValue());
+			}
+		}
+
+		for (JournalArticle journalArticle : journalArticles) {
+			JournalArticleLocalServiceUtil.deleteArticle(journalArticle);
+		}
 	}
 
 	private void _testServeResourceWithJournalArticle() throws Exception {

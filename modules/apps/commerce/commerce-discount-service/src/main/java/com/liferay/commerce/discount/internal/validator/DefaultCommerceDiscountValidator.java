@@ -17,8 +17,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 public class DefaultCommerceDiscountValidator
 	implements CommerceDiscountValidator {
 
-	public static final String KEY = "default";
-
 	@Override
 	public CommerceDiscountValidatorResult validate(
 			CommerceContext commerceContext, CommerceDiscount commerceDiscount)

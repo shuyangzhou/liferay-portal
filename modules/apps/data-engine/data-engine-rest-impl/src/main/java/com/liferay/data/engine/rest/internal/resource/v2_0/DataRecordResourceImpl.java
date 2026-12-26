@@ -95,12 +95,11 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 
 	@Override
 	public void deleteDataRecord(Long dataRecordId) throws Exception {
-		DataRecordPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddlRecordLocalService.getDDLRecord(dataRecordId),
-			DataActionKeys.DELETE_DATA_RECORD);
-
 		DDLRecord ddlRecord = _ddlRecordLocalService.getDDLRecord(dataRecordId);
+
+		DataRecordPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddlRecord,
+			DataActionKeys.DELETE_DATA_RECORD);
 
 		DDLRecordSet ddlRecordSet = ddlRecord.getRecordSet();
 
@@ -130,12 +129,13 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 
 	@Override
 	public DataRecord getDataRecord(Long dataRecordId) throws Exception {
+		DDLRecord ddlRecord = _ddlRecordLocalService.getDDLRecord(dataRecordId);
+
 		DataRecordPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddlRecordLocalService.getDDLRecord(dataRecordId),
+			PermissionThreadLocal.getPermissionChecker(), ddlRecord,
 			DataActionKeys.VIEW_DATA_RECORD);
 
-		return _toDataRecord(_ddlRecordLocalService.getDDLRecord(dataRecordId));
+		return _toDataRecord(ddlRecord);
 	}
 
 	@Override
@@ -162,13 +162,12 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 			Pagination pagination, Sort[] sorts)
 		throws Exception {
 
-		DataRecordCollectionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddlRecordSetLocalService.getDDLRecordSet(dataRecordCollectionId),
-			DataActionKeys.VIEW_DATA_RECORD);
-
 		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.getDDLRecordSet(
 			dataRecordCollectionId);
+
+		DataRecordCollectionPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddlRecordSet,
+			DataActionKeys.VIEW_DATA_RECORD);
 
 		return SearchUtil.search(
 			Collections.emptyMap(),
@@ -247,10 +246,6 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 			dataDefinitionId = ddmStructure.getStructureId();
 		}
 
-		if (dataDefinitionId <= 0) {
-			return new DataRecordEntityModel(Collections.emptyList());
-		}
-
 		DDMStructure ddmStructure = _ddmStructureLocalService.getDDMStructure(
 			dataDefinitionId);
 
@@ -275,13 +270,12 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 			Long dataRecordCollectionId, DataRecord dataRecord)
 		throws Exception {
 
-		DataRecordCollectionPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddlRecordSetLocalService.getDDLRecordSet(dataRecordCollectionId),
-			DataActionKeys.ADD_DATA_RECORD);
-
 		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.getRecordSet(
 			dataRecordCollectionId);
+
+		DataRecordCollectionPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddlRecordSet,
+			DataActionKeys.ADD_DATA_RECORD);
 
 		dataRecord.setDataRecordCollectionId(() -> dataRecordCollectionId);
 
@@ -315,12 +309,11 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 	public DataRecord putDataRecord(Long dataRecordId, DataRecord dataRecord)
 		throws Exception {
 
-		DataRecordPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(),
-			_ddlRecordLocalService.getDDLRecord(dataRecordId),
-			DataActionKeys.UPDATE_DATA_RECORD);
-
 		DDLRecord ddlRecord = _ddlRecordLocalService.getRecord(dataRecordId);
+
+		DataRecordPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddlRecord,
+			DataActionKeys.UPDATE_DATA_RECORD);
 
 		DDLRecordSet ddlRecordSet = ddlRecord.getRecordSet();
 

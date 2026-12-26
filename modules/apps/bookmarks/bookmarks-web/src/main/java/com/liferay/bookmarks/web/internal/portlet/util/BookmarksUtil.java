@@ -7,6 +7,7 @@ package com.liferay.bookmarks.web.internal.portlet.util;
 
 import com.liferay.bookmarks.constants.BookmarksConstants;
 import com.liferay.bookmarks.constants.BookmarksFolderConstants;
+import com.liferay.bookmarks.constants.BookmarksPortletKeys;
 import com.liferay.bookmarks.model.BookmarksEntry;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksEntryLocalServiceUtil;
@@ -17,6 +18,9 @@ import com.liferay.bookmarks.util.comparator.EntryNameComparator;
 import com.liferay.bookmarks.util.comparator.EntryPriorityComparator;
 import com.liferay.bookmarks.util.comparator.EntryURLComparator;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -141,6 +145,60 @@ public class BookmarksUtil {
 		addPortletBreadcrumbEntries(
 			BookmarksFolderLocalServiceUtil.getFolder(folderId),
 			httpServletRequest, renderResponse);
+	}
+
+	public static String getAbsolutePath(
+			PortletRequest portletRequest, long folderId)
+		throws PortalException {
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		if (folderId == BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+			return themeDisplay.translate("home");
+		}
+
+		BookmarksFolder folder =
+			BookmarksFolderLocalServiceUtil.fetchBookmarksFolder(folderId);
+
+		List<BookmarksFolder> folders = folder.getAncestors();
+
+		StringBundler sb = new StringBundler((folders.size() * 3) + 5);
+
+		sb.append(themeDisplay.translate("home"));
+		sb.append(StringPool.SPACE);
+
+		for (BookmarksFolder curFolder : folders.reversed()) {
+			sb.append(StringPool.RAQUO_CHAR);
+			sb.append(StringPool.SPACE);
+			sb.append(curFolder.getName());
+		}
+
+		sb.append(StringPool.RAQUO_CHAR);
+		sb.append(StringPool.SPACE);
+		sb.append(folder.getName());
+
+		return sb.toString();
+	}
+
+	public static String getControlPanelLink(
+			PortletRequest portletRequest, long folderId)
+		throws PortalException {
+
+		PortletURL portletURL = PortalUtil.getControlPanelPortletURL(
+			portletRequest, BookmarksPortletKeys.BOOKMARKS_ADMIN,
+			PortletRequest.RENDER_PHASE);
+
+		if (folderId == BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+			portletURL.setParameter("mvcRenderCommandName", "/bookmarks/view");
+		}
+		else {
+			portletURL.setParameter(
+				"mvcRenderCommandName", "/bookmarks/view_folder");
+			portletURL.setParameter("folderId", String.valueOf(folderId));
+		}
+
+		return portletURL.toString();
 	}
 
 	public static Map<String, String> getEmailDefinitionTerms(

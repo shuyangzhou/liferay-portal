@@ -5,14 +5,10 @@
 
 package com.liferay.content.dashboard.item.type;
 
-import java.util.Collection;
-
 /**
  * @author Cristina González
  */
 public interface ContentDashboardItemSubtypeFactoryRegistry {
-
-	public Collection<String> getClassNames();
 
 	public ContentDashboardItemSubtypeFactory
 		getContentDashboardItemSubtypeFactory(String className);

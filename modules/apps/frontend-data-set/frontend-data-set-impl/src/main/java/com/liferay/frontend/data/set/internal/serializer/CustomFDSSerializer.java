@@ -1725,8 +1725,18 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 		ListTypeDefinition listTypeDefinition =
 			_listTypeDefinitionLocalService.
-				getListTypeDefinitionByExternalReferenceCode(
+				fetchListTypeDefinitionByExternalReferenceCode(
 					source, PortalUtil.getCompanyId(httpServletRequest));
+
+		if (listTypeDefinition == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"No list type definition exists with the external " +
+						"reference code " + source);
+			}
+
+			return null;
+		}
 
 		List<ListTypeEntry> listTypeEntries =
 			_listTypeEntryLocalService.getListTypeEntries(

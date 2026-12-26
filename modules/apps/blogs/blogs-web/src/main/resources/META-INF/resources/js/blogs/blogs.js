@@ -92,8 +92,10 @@ export default class Blogs {
 				);
 			}
 
-			window[`${namespace}onChangeContentEditor`] = (html) => {
-				this.setDescription(html);
+			window[`${namespace}onChangeContentEditor`] = () => {
+				this.setDescription(
+					window[`${namespace}contentEditor`].getText()
+				);
 			};
 		});
 	}
@@ -531,12 +533,13 @@ export default class Blogs {
 			text = text.substring(0, descriptionLength);
 
 			if (STR_SUFFIX.length < descriptionLength) {
-				const spaceIndex = text.lastIndexOf(
-					' ',
-					descriptionLength - STR_SUFFIX.length
-				);
+				const endIndex = descriptionLength - STR_SUFFIX.length;
 
-				text = text.substring(0, spaceIndex).concat(STR_SUFFIX);
+				const spaceIndex = text.lastIndexOf(' ', endIndex);
+
+				text = text
+					.substring(0, spaceIndex > 0 ? spaceIndex : endIndex)
+					.concat(STR_SUFFIX);
 			}
 		}
 

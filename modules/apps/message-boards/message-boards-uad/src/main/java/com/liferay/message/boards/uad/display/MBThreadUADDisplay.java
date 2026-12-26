@@ -11,7 +11,6 @@ import com.liferay.message.boards.model.MBThread;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.user.associated.data.display.UADDisplay;
 
 import java.io.Serializable;
@@ -22,7 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Samuel Trong Tran
@@ -103,9 +101,6 @@ public class MBThreadUADDisplay extends BaseMBThreadUADDisplay {
 
 		return false;
 	}
-
-	@Reference
-	protected Portal portal;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		MBThreadUADDisplay.class);

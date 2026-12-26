@@ -5,8 +5,6 @@
 
 package com.liferay.commerce.discount.rule.type;
 
-import java.util.List;
-
 /**
  * @author Alessio Antonio Rendina
  */
@@ -14,8 +12,5 @@ public interface CommerceDiscountRuleTypeJSPContributorRegistry {
 
 	public CommerceDiscountRuleTypeJSPContributor
 		getCommerceDiscountRuleTypeJSPContributor(String key);
-
-	public List<CommerceDiscountRuleTypeJSPContributor>
-		getCommerceDiscountRuleTypeJSPContributors();
 
 }

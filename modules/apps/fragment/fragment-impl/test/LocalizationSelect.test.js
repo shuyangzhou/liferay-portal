@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -83,6 +83,81 @@ describe('LocalizationSelect', () => {
 			);
 
 			expect(screen.getByText('en-US')).toBeInTheDocument();
+		}
+		finally {
+			window.Liferay.ThemeDisplay = themeDisplay;
+		}
+	});
+
+	it('keeps the codes of a translated HTML field', async () => {
+		const themeDisplay = window.Liferay.ThemeDisplay;
+
+		global.fetch.mockImplementation(() =>
+			Promise.resolve({
+				json: () =>
+					Promise.resolve({
+						fields: {
+							content: '<p>&lt;b&gt;</p>',
+							title: 'preguntas &amp; respuestas',
+						},
+					}),
+			})
+		);
+
+		try {
+			window.Liferay.ThemeDisplay = {
+				...window.Liferay.ThemeDisplay,
+				getLanguageId: jest.fn(() => 'es_ES'),
+			};
+
+			render(
+				<>
+					<div data-field-type="html" data-localizable="true">
+						<input
+							defaultValue="<p>&lt;b&gt;</p>"
+							name="content_en_US"
+							type="hidden"
+						/>
+					</div>
+
+					<div data-field-type="text" data-localizable="true">
+						<input
+							defaultValue="questions & answers"
+							name="title_en_US"
+							type="hidden"
+						/>
+					</div>
+
+					<LocalizationSelect
+						allowLocalizationManagement
+						autoTranslateURL="/translate"
+						autoTranslationEnabled
+						defaultLanguageId="en_US"
+						editMode={false}
+						hideLanguageLabel={false}
+						locales={locales}
+					/>
+				</>
+			);
+
+			fireEvent.click(
+				screen.getByRole('button', {name: 'localization-actions'})
+			);
+			fireEvent.click(screen.getByText('auto-translate'));
+
+			await waitFor(() =>
+				expect(window.Liferay.fire).toHaveBeenCalledWith(
+					'localizationSelect:autoTranslate',
+					{
+						fields: {
+							content: '<p>&lt;b&gt;</p>',
+							title: 'preguntas & respuestas',
+						},
+						formId: undefined,
+						languageId: 'es_ES',
+					}
+				)
+			);
 		}
 		finally {
 			window.Liferay.ThemeDisplay = themeDisplay;

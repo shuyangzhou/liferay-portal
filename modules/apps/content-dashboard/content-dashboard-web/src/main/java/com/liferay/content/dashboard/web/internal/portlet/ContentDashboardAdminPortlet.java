@@ -112,7 +112,7 @@ public class ContentDashboardAdminPortlet extends MVCPortlet {
 
 		ContentDashboardItemSearchContainerFactory
 			contentDashboardItemSearchContainerFactory =
-				ContentDashboardItemSearchContainerFactory.getInstance(
+				new ContentDashboardItemSearchContainerFactory(
 					_assetCategoryLocalService, _assetVocabularyLocalService,
 					_contentDashboardItemFactoryRegistry,
 					_contentDashboardItemFilterProviderRegistry,

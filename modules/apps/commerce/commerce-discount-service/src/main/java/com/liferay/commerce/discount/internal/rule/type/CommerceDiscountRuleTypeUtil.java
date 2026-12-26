@@ -6,9 +6,7 @@
 package com.liferay.commerce.discount.internal.rule.type;
 
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
-import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -20,23 +18,14 @@ public class CommerceDiscountRuleTypeUtil {
 
 	public static String[] getCProductExternalReferenceCodes(
 			CommerceOrder commerceOrder,
-			CPDefinitionLocalService cpDefinitionLocalService,
 			CProductLocalService cProductLocalService)
 		throws PortalException {
 
 		return TransformUtil.transformToArray(
 			commerceOrder.getCommerceOrderItems(),
 			commerceOrderItem -> {
-				CPDefinition cpDefinition =
-					cpDefinitionLocalService.fetchCPDefinition(
-						commerceOrderItem.getCPDefinitionId());
-
-				if (cpDefinition == null) {
-					return null;
-				}
-
 				CProduct cProduct = cProductLocalService.fetchCProduct(
-					cpDefinition.getCProductId());
+					commerceOrderItem.getCProductId());
 
 				if (cProduct == null) {
 					return null;

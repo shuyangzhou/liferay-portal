@@ -7,10 +7,6 @@
 
 <%@ include file="/init.jsp" %>
 
-<%
-CommerceSubscriptionEntryDisplayContext commerceSubscriptionEntryDisplayContext = (CommerceSubscriptionEntryDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
-%>
-
 <div class="row">
 	<div class="col-12">
 		<commerce-ui:panel
@@ -20,7 +16,7 @@ CommerceSubscriptionEntryDisplayContext commerceSubscriptionEntryDisplayContext 
 			<frontend-data-set:classic-display
 				contextParams='<%=
 					HashMapBuilder.<String, String>put(
-						"commerceSubscriptionEntryId", String.valueOf(commerceSubscriptionEntryDisplayContext.getCommerceSubscriptionEntryId())
+						"commerceSubscriptionEntryId", String.valueOf(request.getAttribute("commerceSubscriptionEntryId"))
 					).build()
 				%>'
 				dataProviderKey="<%= CommerceSubscriptionFDSNames.SUBSCRIPTION_PAYMENTS %>"

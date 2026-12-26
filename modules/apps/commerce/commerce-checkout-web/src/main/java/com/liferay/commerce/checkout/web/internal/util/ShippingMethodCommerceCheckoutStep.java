@@ -33,9 +33,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.transaction.Propagation;
-import com.liferay.portal.kernel.transaction.TransactionConfig;
-import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -267,120 +264,102 @@ public class ShippingMethodCommerceCheckoutStep
 			commerceContext, commerceOrder, commerceShippingMethodId,
 			shippingOptionName, themeDisplay.getLocale());
 
-		try {
-			if ((commerceOrder.getCommerceShippingMethodId() !=
-					commerceShippingMethodId) ||
-				!StringUtil.equals(
-					commerceOrder.getShippingOptionName(),
-					shippingOptionName) ||
-				!Objects.equals(
-					commerceOrder.getShippingAmount(), shippingAmount)) {
+		if ((commerceOrder.getCommerceShippingMethodId() !=
+				commerceShippingMethodId) ||
+			!StringUtil.equals(
+				commerceOrder.getShippingOptionName(), shippingOptionName) ||
+			!Objects.equals(
+				commerceOrder.getShippingAmount(), shippingAmount)) {
 
-				CommerceOrder updateCommerceOrder =
-					TransactionInvokerUtil.invoke(
-						_transactionConfig,
-						() -> _commerceOrderLocalService.updateCommerceOrder(
-							commerceOrder.getUserId(),
-							commerceOrder.getExternalReferenceCode(),
-							commerceOrder.getCommerceOrderId(),
-							commerceOrder.getBillingAddressId(),
-							commerceOrder.getCommerceAccountId(),
-							commerceOrder.getCommerceCurrencyCode(),
-							commerceOrder.getCommerceOrderTypeId(),
-							commerceShippingMethodId,
-							commerceOrder.getDeliveryCommerceTermEntryId(),
-							commerceOrder.getPaymentCommerceTermEntryId(),
-							commerceOrder.getShippingAddressId(),
-							commerceOrder.getAdvanceStatus(),
-							commerceOrder.getCommercePaymentMethodKey(),
-							commerceOrder.getCouponCode(),
-							commerceOrder.
-								getDeliveryCommerceTermEntryDescription(),
-							commerceOrder.getDeliveryCommerceTermEntryName(),
-							commerceOrder.getLastPriceUpdateDate(),
-							commerceOrder.isManuallyAdjusted(), null,
-							commerceOrder.getOrderDate(),
-							commerceOrder.getOrderStatus(),
-							commerceOrder.
-								getPaymentCommerceTermEntryDescription(),
-							commerceOrder.getPaymentCommerceTermEntryName(),
-							commerceOrder.getPaymentStatus(),
-							commerceOrder.getPrintedNote(),
-							commerceOrder.getPurchaseOrderNumber(),
-							commerceOrder.getRequestedDeliveryDate(),
-							commerceOrder.isShippable(), shippingAmount,
-							commerceOrder.getShippingDiscountAmount(),
-							commerceOrder.getShippingDiscountPercentageLevel1(),
-							commerceOrder.getShippingDiscountPercentageLevel2(),
-							commerceOrder.getShippingDiscountPercentageLevel3(),
-							commerceOrder.getShippingDiscountPercentageLevel4(),
-							commerceOrder.
-								getShippingDiscountPercentageLevel1WithTaxAmount(),
-							commerceOrder.
-								getShippingDiscountPercentageLevel2WithTaxAmount(),
-							commerceOrder.
-								getShippingDiscountPercentageLevel3WithTaxAmount(),
-							commerceOrder.
-								getShippingDiscountPercentageLevel4WithTaxAmount(),
-							commerceOrder.getShippingDiscountWithTaxAmount(),
-							shippingOptionName,
-							commerceOrder.getShippingWithTaxAmount(),
-							commerceOrder.getSubtotal(),
-							commerceOrder.getSubtotalDiscountAmount(),
-							commerceOrder.getSubtotalDiscountPercentageLevel1(),
-							commerceOrder.getSubtotalDiscountPercentageLevel2(),
-							commerceOrder.getSubtotalDiscountPercentageLevel3(),
-							commerceOrder.getSubtotalDiscountPercentageLevel4(),
-							commerceOrder.
-								getSubtotalDiscountPercentageLevel1WithTaxAmount(),
-							commerceOrder.
-								getSubtotalDiscountPercentageLevel2WithTaxAmount(),
-							commerceOrder.
-								getSubtotalDiscountPercentageLevel3WithTaxAmount(),
-							commerceOrder.
-								getSubtotalDiscountPercentageLevel4WithTaxAmount(),
-							commerceOrder.getSubtotalDiscountWithTaxAmount(),
-							commerceOrder.getSubtotalWithTaxAmount(),
-							commerceOrder.getTaxAmount(),
-							commerceOrder.getTotal(),
-							commerceOrder.getTotalDiscountAmount(),
-							commerceOrder.getTotalDiscountPercentageLevel1(),
-							commerceOrder.getTotalDiscountPercentageLevel2(),
-							commerceOrder.getTotalDiscountPercentageLevel3(),
-							commerceOrder.getTotalDiscountPercentageLevel4(),
-							commerceOrder.
-								getTotalDiscountPercentageLevel1WithTaxAmount(),
-							commerceOrder.
-								getTotalDiscountPercentageLevel2WithTaxAmount(),
-							commerceOrder.
-								getTotalDiscountPercentageLevel3WithTaxAmount(),
-							commerceOrder.
-								getTotalDiscountPercentageLevel4WithTaxAmount(),
-							commerceOrder.getTotalDiscountWithTaxAmount(),
-							commerceOrder.getTotalWithTaxAmount(),
-							commerceOrder.getTransactionId(),
-							commerceOrder.getStatus(),
-							commerceOrder.getStatusByUserId(),
-							commerceOrder.getStatusByUserName(),
-							commerceOrder.getStatusDate(), true,
-							commerceContext));
+			CommerceOrder updateCommerceOrder =
+				_commerceOrderLocalService.updateCommerceOrder(
+					commerceOrder.getUserId(),
+					commerceOrder.getExternalReferenceCode(),
+					commerceOrder.getCommerceOrderId(),
+					commerceOrder.getBillingAddressId(),
+					commerceOrder.getCommerceAccountId(),
+					commerceOrder.getCommerceCurrencyCode(),
+					commerceOrder.getCommerceOrderTypeId(),
+					commerceShippingMethodId,
+					commerceOrder.getDeliveryCommerceTermEntryId(),
+					commerceOrder.getPaymentCommerceTermEntryId(),
+					commerceOrder.getShippingAddressId(),
+					commerceOrder.getAdvanceStatus(),
+					commerceOrder.getCommercePaymentMethodKey(),
+					commerceOrder.getCouponCode(),
+					commerceOrder.getDeliveryCommerceTermEntryDescription(),
+					commerceOrder.getDeliveryCommerceTermEntryName(),
+					commerceOrder.getLastPriceUpdateDate(),
+					commerceOrder.isManuallyAdjusted(), null,
+					commerceOrder.getOrderDate(),
+					commerceOrder.getOrderStatus(),
+					commerceOrder.getPaymentCommerceTermEntryDescription(),
+					commerceOrder.getPaymentCommerceTermEntryName(),
+					commerceOrder.getPaymentStatus(),
+					commerceOrder.getPrintedNote(),
+					commerceOrder.getPurchaseOrderNumber(),
+					commerceOrder.getRequestedDeliveryDate(),
+					commerceOrder.isShippable(), shippingAmount,
+					commerceOrder.getShippingDiscountAmount(),
+					commerceOrder.getShippingDiscountPercentageLevel1(),
+					commerceOrder.getShippingDiscountPercentageLevel2(),
+					commerceOrder.getShippingDiscountPercentageLevel3(),
+					commerceOrder.getShippingDiscountPercentageLevel4(),
+					commerceOrder.
+						getShippingDiscountPercentageLevel1WithTaxAmount(),
+					commerceOrder.
+						getShippingDiscountPercentageLevel2WithTaxAmount(),
+					commerceOrder.
+						getShippingDiscountPercentageLevel3WithTaxAmount(),
+					commerceOrder.
+						getShippingDiscountPercentageLevel4WithTaxAmount(),
+					commerceOrder.getShippingDiscountWithTaxAmount(),
+					shippingOptionName,
+					commerceOrder.getShippingWithTaxAmount(),
+					commerceOrder.getSubtotal(),
+					commerceOrder.getSubtotalDiscountAmount(),
+					commerceOrder.getSubtotalDiscountPercentageLevel1(),
+					commerceOrder.getSubtotalDiscountPercentageLevel2(),
+					commerceOrder.getSubtotalDiscountPercentageLevel3(),
+					commerceOrder.getSubtotalDiscountPercentageLevel4(),
+					commerceOrder.
+						getSubtotalDiscountPercentageLevel1WithTaxAmount(),
+					commerceOrder.
+						getSubtotalDiscountPercentageLevel2WithTaxAmount(),
+					commerceOrder.
+						getSubtotalDiscountPercentageLevel3WithTaxAmount(),
+					commerceOrder.
+						getSubtotalDiscountPercentageLevel4WithTaxAmount(),
+					commerceOrder.getSubtotalDiscountWithTaxAmount(),
+					commerceOrder.getSubtotalWithTaxAmount(),
+					commerceOrder.getTaxAmount(), commerceOrder.getTotal(),
+					commerceOrder.getTotalDiscountAmount(),
+					commerceOrder.getTotalDiscountPercentageLevel1(),
+					commerceOrder.getTotalDiscountPercentageLevel2(),
+					commerceOrder.getTotalDiscountPercentageLevel3(),
+					commerceOrder.getTotalDiscountPercentageLevel4(),
+					commerceOrder.
+						getTotalDiscountPercentageLevel1WithTaxAmount(),
+					commerceOrder.
+						getTotalDiscountPercentageLevel2WithTaxAmount(),
+					commerceOrder.
+						getTotalDiscountPercentageLevel3WithTaxAmount(),
+					commerceOrder.
+						getTotalDiscountPercentageLevel4WithTaxAmount(),
+					commerceOrder.getTotalDiscountWithTaxAmount(),
+					commerceOrder.getTotalWithTaxAmount(),
+					commerceOrder.getTransactionId(), commerceOrder.getStatus(),
+					commerceOrder.getStatusByUserId(),
+					commerceOrder.getStatusByUserName(),
+					commerceOrder.getStatusDate(), true, commerceContext);
 
-				_commerceOrderLocalService.resetTermsAndConditions(
-					commerceOrder.getCommerceOrderId(), true, false);
+			_commerceOrderLocalService.resetTermsAndConditions(
+				commerceOrder.getCommerceOrderId(), true, false);
 
-				actionRequest.setAttribute(
-					CommerceCheckoutWebKeys.COMMERCE_ORDER,
-					updateCommerceOrder);
-			}
-		}
-		catch (Throwable throwable) {
-			throw new PortalException(throwable);
+			actionRequest.setAttribute(
+				CommerceCheckoutWebKeys.COMMERCE_ORDER, updateCommerceOrder);
 		}
 	}
-
-	private static final TransactionConfig _transactionConfig =
-		TransactionConfig.Factory.create(
-			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 	@Reference
 	private CommerceCheckoutStepHttpHelper _commerceCheckoutStepHttpHelper;

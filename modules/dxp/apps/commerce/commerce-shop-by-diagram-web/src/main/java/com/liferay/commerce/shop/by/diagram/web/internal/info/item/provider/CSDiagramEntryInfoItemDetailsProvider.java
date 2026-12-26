@@ -69,11 +69,7 @@ public class CSDiagramEntryInfoItemDetailsProvider
 		if (Objects.equals(
 				infoItemIdentifierClass, ClassPKInfoItemIdentifier.class)) {
 
-			return new InfoItemDetails(
-				getInfoItemClassDetails(),
-				new InfoItemReference(
-					CSDiagramEntry.class.getName(),
-					csDiagramEntry.getCSDiagramEntryId()));
+			return getInfoItemDetails(csDiagramEntry);
 		}
 
 		String scopeExternalReferenceCode = null;

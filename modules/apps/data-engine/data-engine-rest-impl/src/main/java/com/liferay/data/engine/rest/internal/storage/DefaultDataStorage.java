@@ -6,11 +6,10 @@
 package com.liferay.data.engine.rest.internal.storage;
 
 import com.liferay.counter.kernel.service.CounterLocalService;
-import com.liferay.data.engine.rest.dto.v2_0.DataRecordCollection;
-import com.liferay.data.engine.rest.internal.dto.v2_0.util.DataRecordCollectionUtil;
 import com.liferay.data.engine.rest.internal.dto.v2_0.util.MapToDDMFormValuesConverterUtil;
 import com.liferay.data.engine.rest.internal.storage.util.DataStorageUtil;
 import com.liferay.data.engine.storage.DataStorage;
+import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetLocalService;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMFieldLocalService;
@@ -62,12 +61,11 @@ public class DefaultDataStorage implements DataStorage {
 			long siteId)
 		throws PortalException {
 
-		DataRecordCollection dataRecordCollection =
-			DataRecordCollectionUtil.toDataRecordCollection(
-				_ddlRecordSetLocalService.getRecordSet(dataRecordCollectionId));
+		DDLRecordSet ddlRecordSet = _ddlRecordSetLocalService.getRecordSet(
+			dataRecordCollectionId);
 
 		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
-			dataRecordCollection.getDataDefinitionId());
+			ddlRecordSet.getDDMStructureId());
 
 		long primaryKey = _counterLocalService.increment();
 

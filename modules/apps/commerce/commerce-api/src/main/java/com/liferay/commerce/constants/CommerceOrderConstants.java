@@ -199,36 +199,4 @@ public class CommerceOrderConstants {
 		return null;
 	}
 
-	public static String getOrderStatusLabelStyle(int orderStatus) {
-		if ((orderStatus == ORDER_STATUS_CANCELLED) ||
-			(orderStatus == ORDER_STATUS_DECLINED)) {
-
-			return "danger";
-		}
-		else if (orderStatus == ORDER_STATUS_COMPLETED) {
-			return "success";
-		}
-		else if ((orderStatus == ORDER_STATUS_ON_HOLD) ||
-				 (orderStatus == ORDER_STATUS_PARTIALLY_SHIPPED) ||
-				 (orderStatus == ORDER_STATUS_PENDING) ||
-				 (orderStatus == ORDER_STATUS_PROCESSING) ||
-				 (orderStatus == ORDER_STATUS_SHIPPED)) {
-
-			return "warning";
-		}
-
-		return "info";
-	}
-
-	public static String getStatusLabelStyle(int status) {
-		if (status == WorkflowConstants.STATUS_DENIED) {
-			return "danger";
-		}
-		else if (status == WorkflowConstants.STATUS_APPROVED) {
-			return "success";
-		}
-
-		return "info";
-	}
-
 }

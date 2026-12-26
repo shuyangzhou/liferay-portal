@@ -13,8 +13,6 @@ import com.liferay.commerce.term.service.CommerceTermEntryService;
 import com.liferay.commerce.term.web.internal.display.context.CommerceChannelAccountEntryRelDisplayContext;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
@@ -62,7 +60,7 @@ public class DefaultCommerceTermEntriesJSPDynamicInclude
 				commerceChannelAccountEntryRelDisplayContext);
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			throw new IOException(portalException);
 		}
 
 		super.include(httpServletRequest, httpServletResponse, key);
@@ -72,9 +70,6 @@ public class DefaultCommerceTermEntriesJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/default_commerce_term_entries.jsp";
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DefaultCommerceTermEntriesJSPDynamicInclude.class);
 
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,

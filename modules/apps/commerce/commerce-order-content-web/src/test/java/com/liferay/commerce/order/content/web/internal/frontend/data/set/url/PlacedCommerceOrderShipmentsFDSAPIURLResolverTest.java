@@ -60,7 +60,7 @@ public class PlacedCommerceOrderShipmentsFDSAPIURLResolverTest {
 	}
 
 	@Test
-	public void testResolve() {
+	public void testResolve() throws Exception {
 		Assert.assertEquals(
 			_placedCommerceOrderItemsFDSAPIURLResolver.resolve(
 				"/v1.0/placed-orders/by-externalReferenceCode" +

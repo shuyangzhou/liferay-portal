@@ -47,12 +47,33 @@ public class LinkbackConsumerImpl implements LinkbackConsumer {
 			String url = (String)tuple.getObject(1);
 			String entryUrl = (String)tuple.getObject(2);
 
-			verifyTrackback(commentId, url, entryUrl);
+			_verifyTrackback(commentId, url, entryUrl);
 		}
 	}
 
-	@Override
-	public void verifyTrackback(long commentId, String url, String entryURL) {
+	private boolean _isAllowedURL(String urlString) {
+		try {
+			URL url = new URL(urlString);
+
+			String protocol = url.getProtocol();
+
+			if (!protocol.equals(Http.HTTP) && !protocol.equals(Http.HTTPS)) {
+				return false;
+			}
+
+			return !InetAddressUtil.isLocalInetAddress(
+				InetAddressUtil.getInetAddressByName(url.getHost()));
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+		}
+
+		return false;
+	}
+
+	private void _verifyTrackback(long commentId, String url, String entryURL) {
 		try {
 			if (_isAllowedURL(url)) {
 				Http.Options options = new Http.Options();
@@ -80,28 +101,6 @@ public class LinkbackConsumerImpl implements LinkbackConsumer {
 			_log.error(
 				"Unable to delete trackback comment " + commentId, exception);
 		}
-	}
-
-	private boolean _isAllowedURL(String urlString) {
-		try {
-			URL url = new URL(urlString);
-
-			String protocol = url.getProtocol();
-
-			if (!protocol.equals(Http.HTTP) && !protocol.equals(Http.HTTPS)) {
-				return false;
-			}
-
-			return !InetAddressUtil.isLocalInetAddress(
-				InetAddressUtil.getInetAddressByName(url.getHost()));
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

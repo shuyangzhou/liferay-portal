@@ -126,109 +126,6 @@ public class AssetHelperImpl implements AssetHelper {
 	}
 
 	@Override
-	public PortletURL getAddPortletURL(
-			LiferayPortletRequest liferayPortletRequest,
-			LiferayPortletResponse liferayPortletResponse, long groupId,
-			String className, long classTypeId, long[] allAssetCategoryIds,
-			String[] allAssetTagNames, String redirect)
-		throws Exception {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)liferayPortletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		AssetRendererFactory<?> assetRendererFactory =
-			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
-				className);
-
-		if ((assetRendererFactory == null) ||
-			!assetRendererFactory.hasAddPermission(
-				themeDisplay.getPermissionChecker(), groupId, classTypeId)) {
-
-			return null;
-		}
-
-		if (groupId > 0) {
-			liferayPortletRequest.setAttribute(
-				WebKeys.ASSET_RENDERER_FACTORY_GROUP,
-				_groupLocalService.fetchGroup(groupId));
-		}
-
-		PortletURL addPortletURL = assetRendererFactory.getURLAdd(
-			liferayPortletRequest, liferayPortletResponse, classTypeId);
-
-		if (addPortletURL == null) {
-			return null;
-		}
-
-		if (redirect != null) {
-			addPortletURL.setParameter("redirect", redirect);
-		}
-
-		Layout layout = themeDisplay.getLayout();
-
-		addPortletURL.setParameter(
-			"backURLTitle", layout.getName(themeDisplay.getLocale()));
-
-		String referringPortletResource = ParamUtil.getString(
-			liferayPortletRequest, "portletResource");
-
-		if (Validator.isNotNull(referringPortletResource)) {
-			addPortletURL.setParameter(
-				"referringPortletResource", referringPortletResource);
-		}
-		else {
-			PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-			addPortletURL.setParameter(
-				"referringPortletResource", portletDisplay.getId());
-
-			if (allAssetCategoryIds != null) {
-				Map<Long, String> assetVocabularyAssetCategoryIds =
-					new HashMap<>();
-
-				for (long assetCategoryId : allAssetCategoryIds) {
-					AssetCategory assetCategory =
-						_assetCategoryLocalService.fetchAssetCategory(
-							assetCategoryId);
-
-					if (assetCategory == null) {
-						continue;
-					}
-
-					long assetVocabularyId = assetCategory.getVocabularyId();
-
-					assetVocabularyAssetCategoryIds.merge(
-						assetVocabularyId, String.valueOf(assetCategoryId),
-						(currentAssetCategoryIds, newAssetCategoryId) ->
-							currentAssetCategoryIds + StringPool.COMMA +
-								newAssetCategoryId);
-				}
-
-				for (Map.Entry<Long, String> entry :
-						assetVocabularyAssetCategoryIds.entrySet()) {
-
-					long assetVocabularyId = entry.getKey();
-					String assetCategoryIds = entry.getValue();
-
-					addPortletURL.setParameter(
-						"assetCategoryIds_" + assetVocabularyId,
-						assetCategoryIds);
-				}
-			}
-
-			if (allAssetTagNames != null) {
-				addPortletURL.setParameter(
-					"assetTagNames", StringUtil.merge(allAssetTagNames));
-			}
-		}
-
-		addPortletURL.setPortletMode(PortletMode.VIEW);
-
-		return addPortletURL;
-	}
-
-	@Override
 	public String getAddURLPopUp(
 		long groupId, long plid, PortletURL addPortletURL,
 		boolean addDisplayPageParameter, Layout layout) {
@@ -417,7 +314,7 @@ public class AssetHelperImpl implements AssetHelper {
 			}
 
 			if (classTypes.isEmpty()) {
-				PortletURL addPortletURL = getAddPortletURL(
+				PortletURL addPortletURL = _getAddPortletURL(
 					liferayPortletRequest, liferayPortletResponse, groupId,
 					className, 0, allAssetCategoryIds, allAssetTagNames,
 					redirect);
@@ -439,7 +336,7 @@ public class AssetHelperImpl implements AssetHelper {
 					continue;
 				}
 
-				PortletURL addPortletURL = getAddPortletURL(
+				PortletURL addPortletURL = _getAddPortletURL(
 					liferayPortletRequest, liferayPortletResponse, groupId,
 					className, classTypeId, allAssetCategoryIds,
 					allAssetTagNames, redirect);
@@ -612,27 +509,106 @@ public class AssetHelperImpl implements AssetHelper {
 		return baseSearcher.searchCount(searchContext);
 	}
 
-	@Override
-	public long searchCount(
-			SearchContext searchContext,
-			List<AssetEntryQuery> assetEntryQueries, int start, int end)
+	private PortletURL _getAddPortletURL(
+			LiferayPortletRequest liferayPortletRequest,
+			LiferayPortletResponse liferayPortletResponse, long groupId,
+			String className, long classTypeId, long[] allAssetCategoryIds,
+			String[] allAssetTagNames, String redirect)
 		throws Exception {
 
-		_prepareSearchContext(assetEntryQueries, end, searchContext, start);
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)liferayPortletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
-		SearchResponse searchResponse = _searcher.search(
-			new SearchRequestBuilder(
-				searchContext
-			).emptySearchEnabled(
-				true
-			).highlightEnabled(
-				false
-			).sorts(
-				_getSearchSorts(
-					assetEntryQueries.get(0), searchContext.getLocale())
-			).build());
+		AssetRendererFactory<?> assetRendererFactory =
+			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
+				className);
 
-		return searchResponse.getCount();
+		if ((assetRendererFactory == null) ||
+			!assetRendererFactory.hasAddPermission(
+				themeDisplay.getPermissionChecker(), groupId, classTypeId)) {
+
+			return null;
+		}
+
+		if (groupId > 0) {
+			liferayPortletRequest.setAttribute(
+				WebKeys.ASSET_RENDERER_FACTORY_GROUP,
+				_groupLocalService.fetchGroup(groupId));
+		}
+
+		PortletURL addPortletURL = assetRendererFactory.getURLAdd(
+			liferayPortletRequest, liferayPortletResponse, classTypeId);
+
+		if (addPortletURL == null) {
+			return null;
+		}
+
+		if (redirect != null) {
+			addPortletURL.setParameter("redirect", redirect);
+		}
+
+		Layout layout = themeDisplay.getLayout();
+
+		addPortletURL.setParameter(
+			"backURLTitle", layout.getName(themeDisplay.getLocale()));
+
+		String referringPortletResource = ParamUtil.getString(
+			liferayPortletRequest, "portletResource");
+
+		if (Validator.isNotNull(referringPortletResource)) {
+			addPortletURL.setParameter(
+				"referringPortletResource", referringPortletResource);
+		}
+		else {
+			PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+			addPortletURL.setParameter(
+				"referringPortletResource", portletDisplay.getId());
+
+			if (allAssetCategoryIds != null) {
+				Map<Long, String> assetVocabularyAssetCategoryIds =
+					new HashMap<>();
+
+				for (long assetCategoryId : allAssetCategoryIds) {
+					AssetCategory assetCategory =
+						_assetCategoryLocalService.fetchAssetCategory(
+							assetCategoryId);
+
+					if (assetCategory == null) {
+						continue;
+					}
+
+					long assetVocabularyId = assetCategory.getVocabularyId();
+
+					assetVocabularyAssetCategoryIds.merge(
+						assetVocabularyId, String.valueOf(assetCategoryId),
+						(currentAssetCategoryIds, newAssetCategoryId) ->
+							currentAssetCategoryIds + StringPool.COMMA +
+								newAssetCategoryId);
+				}
+
+				for (Map.Entry<Long, String> entry :
+						assetVocabularyAssetCategoryIds.entrySet()) {
+
+					long assetVocabularyId = entry.getKey();
+					String assetCategoryIds = entry.getValue();
+
+					addPortletURL.setParameter(
+						"assetCategoryIds_" + assetVocabularyId,
+						assetCategoryIds);
+				}
+			}
+
+			if (allAssetTagNames != null) {
+				addPortletURL.setParameter(
+					"assetTagNames", StringUtil.merge(allAssetTagNames));
+			}
+		}
+
+		addPortletURL.setPortletMode(PortletMode.VIEW);
+
+		return addPortletURL;
 	}
 
 	private String _getOrderByCol(String sortField, Locale locale) {

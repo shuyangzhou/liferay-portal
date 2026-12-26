@@ -224,16 +224,8 @@ public class POPNotificationsSchedulerJobConfiguration
 
 			Folder inboxFolder = _getInboxFolder(store);
 
-			if (inboxFolder == null) {
-				return;
-			}
-
 			try {
 				Message[] messages = inboxFolder.getMessages();
-
-				if (messages == null) {
-					return;
-				}
 
 				if (_log.isDebugEnabled()) {
 					_log.debug("Deleting messages");

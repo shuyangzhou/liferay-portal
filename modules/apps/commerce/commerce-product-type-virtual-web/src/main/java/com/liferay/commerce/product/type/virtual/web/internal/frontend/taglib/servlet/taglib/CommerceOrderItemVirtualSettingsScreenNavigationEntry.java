@@ -9,9 +9,7 @@ import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItem;
 import com.liferay.commerce.product.type.virtual.order.service.CommerceVirtualOrderItemLocalService;
 import com.liferay.commerce.product.type.virtual.web.internal.display.context.CommerceVirtualOrderItemEditDisplayContext;
-import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderService;
-import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -77,9 +75,9 @@ public class CommerceOrderItemVirtualSettingsScreenNavigationEntry
 			CommerceVirtualOrderItemEditDisplayContext
 				commerceVirtualOrderItemEditDisplayContext =
 					new CommerceVirtualOrderItemEditDisplayContext(
-						_commerceOrderService, _commerceOrderItemService,
+						_commerceOrderService,
 						_getCommerceVirtualOrderItem(httpServletRequest),
-						_dlAppService, _itemSelector, renderRequest);
+						_itemSelector, renderRequest);
 
 			httpServletRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -129,17 +127,11 @@ public class CommerceOrderItemVirtualSettingsScreenNavigationEntry
 		CommerceOrderItemVirtualSettingsScreenNavigationEntry.class);
 
 	@Reference
-	private CommerceOrderItemService _commerceOrderItemService;
-
-	@Reference
 	private CommerceOrderService _commerceOrderService;
 
 	@Reference
 	private CommerceVirtualOrderItemLocalService
 		_commerceVirtualOrderItemLocalService;
-
-	@Reference
-	private DLAppService _dlAppService;
 
 	@Reference
 	private ItemSelector _itemSelector;

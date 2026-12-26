@@ -98,8 +98,10 @@ public class ThemeDisplayContextProvider
 		if (plid > 0) {
 			Layout layout = _layoutLocalService.fetchLayout(plid);
 
-			themeDisplay.setLayout(layout);
-			themeDisplay.setPlid(layout.getPlid());
+			if (layout != null) {
+				themeDisplay.setLayout(layout);
+				themeDisplay.setPlid(layout.getPlid());
+			}
 
 			long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
 

@@ -53,20 +53,9 @@ public interface CPInstanceHelper {
 			long cProductId, String cpInstanceUuid)
 		throws PortalException;
 
-	public List<CPDefinitionOptionValueRel> filterCPDefinitionOptionValueRels(
-			long cpDefinitionOptionRelId,
-			List<Long> skuCombinationCPDefinitionOptionValueRelIds)
-		throws PortalException;
-
 	public List<CPAttachmentFileEntry> getCPAttachmentFileEntries(
 			long commerceAccountId, long commerceChannelGroupId,
 			long cpDefinitionId, String serializedFormFieldValues, int type)
-		throws Exception;
-
-	public List<CPAttachmentFileEntry> getCPAttachmentFileEntries(
-			long commerceAccountId, long commerceChannelGroupId,
-			long cpDefinitionId, String serializedFormFieldValues, int type,
-			int start, int end)
 		throws Exception;
 
 	public Map<CPDefinitionOptionRel, List<CPDefinitionOptionValueRel>>

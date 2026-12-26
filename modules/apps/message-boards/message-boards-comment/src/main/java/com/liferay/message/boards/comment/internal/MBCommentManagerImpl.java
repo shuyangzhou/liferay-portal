@@ -173,8 +173,7 @@ public class MBCommentManagerImpl implements CommentManager {
 		}
 
 		MBMessage newRootMBMessage = _copyRootMessage(
-			userId, groupId, className, classPK, newClassPK,
-			serviceContextFunction);
+			className, classPK, newClassPK);
 
 		List<Comment> rootComments = getRootComments(
 			className, classPK, WorkflowConstants.STATUS_ANY, 0,
@@ -464,26 +463,25 @@ public class MBCommentManagerImpl implements CommentManager {
 	}
 
 	private MBMessage _copyRootMessage(
-			long userId, long groupId, String className, long classPK,
-			long newClassPK,
-			Function<String, ServiceContext> serviceContextFunction)
+			String className, long classPK, long newClassPK)
 		throws PortalException {
 
-		Discussion discussion = getDiscussion(
-			userId, groupId, className, classPK, serviceContextFunction);
+		MBDiscussion mbDiscussion = _mbDiscussionLocalService.getDiscussion(
+			className, classPK);
 
-		DiscussionComment rootDiscussionComment =
-			discussion.getRootDiscussionComment();
+		MBThread mbThread = _mbThreadLocalService.getThread(
+			mbDiscussion.getThreadId());
+
+		MBMessage mbMessage = _mbMessageLocalService.getMessage(
+			mbThread.getRootMessageId());
 
 		MBMessage rootMBMessage = _mbMessageLocalService.addDiscussionMessage(
-			rootDiscussionComment.getUserId(),
-			rootDiscussionComment.getUserName(),
-			rootDiscussionComment.getGroupId(),
-			rootDiscussionComment.getClassName(), newClassPK,
+			mbMessage.getUserId(), mbMessage.getUserName(),
+			mbMessage.getGroupId(), mbMessage.getClassName(), newClassPK,
 			WorkflowConstants.ACTION_PUBLISH);
 
-		rootMBMessage.setCreateDate(rootDiscussionComment.getCreateDate());
-		rootMBMessage.setModifiedDate(rootDiscussionComment.getModifiedDate());
+		rootMBMessage.setCreateDate(mbMessage.getCreateDate());
+		rootMBMessage.setModifiedDate(mbMessage.getModifiedDate());
 
 		return _mbMessageLocalService.updateMBMessage(rootMBMessage);
 	}

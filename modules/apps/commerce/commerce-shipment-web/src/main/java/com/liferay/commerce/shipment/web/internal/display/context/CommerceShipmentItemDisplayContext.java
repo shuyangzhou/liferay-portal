@@ -13,10 +13,7 @@ import com.liferay.commerce.service.CommerceShipmentItemService;
 import com.liferay.commerce.shipment.web.internal.portlet.action.helper.ActionHelper;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -91,15 +88,6 @@ public class CommerceShipmentItemDisplayContext
 			commerceOrderItem.getUnitOfMeasureKey());
 
 		return outstandingQuantity.toString();
-	}
-
-	@Override
-	public PortletURL getPortletURL() throws PortalException {
-		return PortletURLBuilder.create(
-			super.getPortletURL()
-		).setMVCRenderCommandName(
-			"/commerce_shipment/edit_commerce_shipment"
-		).buildPortletURL();
 	}
 
 	public String getToSendQuantity() throws PortalException {

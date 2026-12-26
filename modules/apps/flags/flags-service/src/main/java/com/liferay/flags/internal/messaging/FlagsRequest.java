@@ -17,9 +17,6 @@ import java.io.Serializable;
  */
 public class FlagsRequest implements Serializable {
 
-	public FlagsRequest() {
-	}
-
 	public FlagsRequest(
 		String className, long classPK, String reporterEmailAddress,
 		long reportedUserId, String contentTitle, String contentURL,
@@ -41,10 +38,6 @@ public class FlagsRequest implements Serializable {
 
 	public long getClassPK() {
 		return _classPK;
-	}
-
-	public String getComments() {
-		return _comments;
 	}
 
 	public String getContentTitle() {
@@ -75,66 +68,28 @@ public class FlagsRequest implements Serializable {
 		return _serviceContext;
 	}
 
-	public void setClassName(String className) {
-		_className = className;
-	}
-
-	public void setClassPK(long classPK) {
-		_classPK = classPK;
-	}
-
-	public void setComments(String comments) {
-		_comments = comments;
-	}
-
-	public void setContentTitle(String contentTitle) {
-		_contentTitle = contentTitle;
-	}
-
-	public void setContentURL(String contentURL) {
-		_contentURL = contentURL;
-	}
-
-	public void setReason(String reason) {
-		_reason = reason;
-	}
-
-	public void setReportedUserId(long reportedUserId) {
-		_reportedUserId = reportedUserId;
-	}
-
 	public void setReportedUserURL(String reportedUserURL) {
 		_reportedUserURL = reportedUserURL;
-	}
-
-	public void setReporterEmailAddress(String reporterEmailAddress) {
-		_reporterEmailAddress = reporterEmailAddress;
-	}
-
-	public void setServiceContext(ServiceContext serviceContext) {
-		_serviceContext = serviceContext;
 	}
 
 	@Override
 	public String toString() {
 		return StringBundler.concat(
-			"{className=", _className, ", classPK=", _classPK, ", comments=",
-			_comments, ", contentTitle=", _contentTitle, ", contentURL=",
-			_contentURL, ", reason=", _reason, ", reportedUserId=",
-			_reportedUserId, ", reportedUserURL=", _reportedUserURL,
-			", reporterEmailAddress=", _reporterEmailAddress,
-			", serviceContext=", _serviceContext, "}");
+			"{className=", _className, ", classPK=", _classPK,
+			", contentTitle=", _contentTitle, ", contentURL=", _contentURL,
+			", reason=", _reason, ", reportedUserId=", _reportedUserId,
+			", reportedUserURL=", _reportedUserURL, ", reporterEmailAddress=",
+			_reporterEmailAddress, ", serviceContext=", _serviceContext, "}");
 	}
 
-	private String _className;
-	private long _classPK;
-	private String _comments;
-	private String _contentTitle;
-	private String _contentURL;
-	private String _reason;
-	private long _reportedUserId;
+	private final String _className;
+	private final long _classPK;
+	private final String _contentTitle;
+	private final String _contentURL;
+	private final String _reason;
+	private final long _reportedUserId;
 	private String _reportedUserURL = StringPool.BLANK;
-	private String _reporterEmailAddress;
-	private ServiceContext _serviceContext;
+	private final String _reporterEmailAddress;
+	private final ServiceContext _serviceContext;
 
 }

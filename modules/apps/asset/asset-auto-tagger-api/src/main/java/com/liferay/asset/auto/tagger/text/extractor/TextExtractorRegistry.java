@@ -5,15 +5,11 @@
 
 package com.liferay.asset.auto.tagger.text.extractor;
 
-import java.util.List;
-
 /**
  * @author Alejandro Tardín
  */
 public interface TextExtractorRegistry {
 
 	public TextExtractor<?> getTextExtractor(String className);
-
-	public List<TextExtractor<?>> getTextExtractors();
 
 }

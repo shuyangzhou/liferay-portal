@@ -200,13 +200,6 @@ public class DataRecordCollectionUtilTest {
 			DataRecordCollectionUtil.toDataRecordCollection(_ddlRecordSet));
 	}
 
-	@Test
-	public void testToDataRecordCollectionNullDDLRecordSet() {
-		Assert.assertEquals(
-			new DataRecordCollection(),
-			DataRecordCollectionUtil.toDataRecordCollection(null));
-	}
-
 	private final DDLRecordSet _ddlRecordSet = Mockito.mock(DDLRecordSet.class);
 
 }

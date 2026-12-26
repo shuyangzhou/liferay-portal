@@ -54,30 +54,18 @@ public class PunchOutLoginPostAction extends Action {
 		HttpServletResponse httpServletResponse) {
 
 		try {
-			Object punchOutAccessTokenObject = httpServletRequest.getAttribute(
-				"punchOutAccessToken");
-
-			Object punchOutUserIdObject = httpServletRequest.getAttribute(
-				"punchOutUserId");
-
-			if ((punchOutAccessTokenObject == null) ||
-				(punchOutUserIdObject == null)) {
-
-				return;
-			}
-
 			PunchOutAccessToken punchOutAccessToken =
 				(PunchOutAccessToken)httpServletRequest.getAttribute(
 					"punchOutAccessToken");
-
-			long punchOutUserId = (long)httpServletRequest.getAttribute(
+			Long punchOutUserId = (Long)httpServletRequest.getAttribute(
 				"punchOutUserId");
 
+			if ((punchOutAccessToken == null) || (punchOutUserId == null)) {
+				return;
+			}
+
 			_startNewPunchOutSession(
-				_portal.getCompanyId(httpServletRequest),
-				punchOutAccessToken.getGroupId(),
-				punchOutAccessToken.getCommerceAccountId(),
-				punchOutAccessToken.getCurrencyCode(), punchOutAccessToken,
+				_portal.getCompanyId(httpServletRequest), punchOutAccessToken,
 				punchOutUserId, httpServletRequest, httpServletResponse);
 
 			httpServletRequest.removeAttribute("punchOutAccessToken");
@@ -98,25 +86,18 @@ public class PunchOutLoginPostAction extends Action {
 	}
 
 	private void _startNewPunchOutSession(
-			long companyId, long groupId, long commerceAccountId,
-			String currencyCode, PunchOutAccessToken punchOutAccessToken,
+			long companyId, PunchOutAccessToken punchOutAccessToken,
 			long punchOutUserId, HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)
 		throws PortalException {
 
-		String commerceCurrencyCode = null;
-
 		CommerceCurrency commerceCurrency =
 			_commerceCurrencyLocalService.getCommerceCurrency(
-				companyId, currencyCode);
-
-		if (commerceCurrency != null) {
-			commerceCurrencyCode = commerceCurrency.getCode();
-		}
+				companyId, punchOutAccessToken.getCurrencyCode());
 
 		long commerceChannelGroupId =
 			_commerceChannelLocalService.getCommerceChannelGroupIdBySiteGroupId(
-				groupId);
+				punchOutAccessToken.getGroupId());
 
 		String commerceOrderUuid = punchOutAccessToken.getCommerceOrderUuid();
 
@@ -129,8 +110,9 @@ public class PunchOutLoginPostAction extends Action {
 		}
 		else {
 			commerceOrder = _commerceOrderLocalService.addCommerceOrder(
-				punchOutUserId, commerceChannelGroupId, commerceAccountId,
-				commerceCurrencyCode, 0);
+				punchOutUserId, commerceChannelGroupId,
+				punchOutAccessToken.getCommerceAccountId(),
+				commerceCurrency.getCode(), 0);
 
 			commerceOrder = _commerceOrderLocalService.updateStatus(
 				punchOutUserId, commerceOrder.getCommerceOrderId(),
@@ -138,8 +120,8 @@ public class PunchOutLoginPostAction extends Action {
 		}
 
 		CommerceContext commerceContext = _commerceContextFactory.create(
-			commerceAccountId, commerceChannelGroupId, null,
-			commerceOrder.getCommerceOrderId(), companyId);
+			punchOutAccessToken.getCommerceAccountId(), commerceChannelGroupId,
+			null, commerceOrder.getCommerceOrderId(), companyId);
 
 		httpServletRequest.setAttribute(
 			CommerceWebKeys.COMMERCE_CONTEXT, commerceContext);

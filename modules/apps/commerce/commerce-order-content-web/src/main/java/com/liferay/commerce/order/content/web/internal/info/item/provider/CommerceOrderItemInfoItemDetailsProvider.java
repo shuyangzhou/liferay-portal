@@ -9,18 +9,11 @@ import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemClassDetails;
-import com.liferay.info.item.InfoItemDetails;
-import com.liferay.info.item.InfoItemIdentifier;
-import com.liferay.info.item.InfoItemReference;
+import com.liferay.info.item.provider.BaseInfoItemDetailsProvider;
 import com.liferay.info.item.provider.InfoItemDetailsProvider;
-import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.service.GroupLocalService;
-
-import java.util.Objects;
 
 import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -33,7 +26,7 @@ import org.osgi.service.component.annotations.Reference;
 	service = InfoItemDetailsProvider.class
 )
 public class CommerceOrderItemInfoItemDetailsProvider
-	implements InfoItemDetailsProvider<CommerceOrderItem> {
+	extends BaseInfoItemDetailsProvider<CommerceOrderItem> {
 
 	@Override
 	public InfoItemClassDetails getInfoItemClassDetails() {
@@ -41,59 +34,29 @@ public class CommerceOrderItemInfoItemDetailsProvider
 	}
 
 	@Override
-	public InfoItemDetails getInfoItemDetails(
-		CommerceOrderItem commerceOrderItem) {
+	protected InfoItemIdentifierFactory<CommerceOrderItem>
+		getInfoItemIdentifierFactory() {
 
-		return new InfoItemDetails(
-			getInfoItemClassDetails(),
-			new InfoItemReference(
-				CommerceOrderItem.class.getName(),
-				commerceOrderItem.getCommerceOrderItemId()));
+		return new InfoItemIdentifierFactory<>() {
+
+			@Override
+			public ClassPKInfoItemIdentifier createClassPKInfoItemIdentifier(
+				CommerceOrderItem commerceOrderItem) {
+
+				return new ClassPKInfoItemIdentifier(
+					commerceOrderItem.getCommerceOrderItemId());
+			}
+
+			@Override
+			public ERCInfoItemIdentifier createERCInfoItemIdentifier(
+				String externalReferenceCode,
+				String scopeExternalReferenceCode) {
+
+				return new ERCInfoItemIdentifier(
+					externalReferenceCode, scopeExternalReferenceCode);
+			}
+
+		};
 	}
-
-	@Override
-	public InfoItemDetails getInfoItemDetails(
-		long groupId,
-		Class<? extends InfoItemIdentifier> infoItemIdentifierClass,
-		CommerceOrderItem commerceOrderItem) {
-
-		if (!Objects.equals(
-				infoItemIdentifierClass, ClassPKInfoItemIdentifier.class) &&
-			!Objects.equals(
-				infoItemIdentifierClass, ERCInfoItemIdentifier.class)) {
-
-			return null;
-		}
-
-		if (Objects.equals(
-				infoItemIdentifierClass, ClassPKInfoItemIdentifier.class)) {
-
-			return new InfoItemDetails(
-				getInfoItemClassDetails(),
-				new InfoItemReference(
-					CommerceOrderItem.class.getName(),
-					commerceOrderItem.getCommerceOrderItemId()));
-		}
-
-		String scopeExternalReferenceCode = null;
-
-		if (groupId != commerceOrderItem.getGroupId()) {
-			Group group = _groupLocalService.fetchGroup(
-				commerceOrderItem.getGroupId());
-
-			scopeExternalReferenceCode = group.getExternalReferenceCode();
-		}
-
-		return new InfoItemDetails(
-			getInfoItemClassDetails(),
-			new InfoItemReference(
-				CommerceOrderItem.class.getName(),
-				new ERCInfoItemIdentifier(
-					commerceOrderItem.getExternalReferenceCode(),
-					scopeExternalReferenceCode)));
-	}
-
-	@Reference
-	private GroupLocalService _groupLocalService;
 
 }

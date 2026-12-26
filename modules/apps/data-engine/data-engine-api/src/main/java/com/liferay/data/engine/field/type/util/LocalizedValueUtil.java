@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,20 +29,6 @@ import java.util.Map;
  * @author Leonardo Barros
  */
 public class LocalizedValueUtil {
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
-	 */
-	@Deprecated
-	public static Object getLocalizedValue(
-		Locale locale, Map<String, Object> localizedValues) {
-
-		if (MapUtil.isEmpty(localizedValues)) {
-			return null;
-		}
-
-		return localizedValues.get(LocaleUtil.toLanguageId(locale));
-	}
 
 	public static <V> JSONObject toJSONObject(Map<String, V> map) {
 		JSONObject jsonObject = JSONFactoryUtil.createJSONObject();
@@ -130,28 +115,6 @@ public class LocalizedValueUtil {
 		}
 
 		return localizedValue;
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
-	 */
-	@Deprecated
-	public static <V> Map<String, V> toLocalizedValues(JSONObject jsonObject) {
-		if (jsonObject == null) {
-			return Collections.emptyMap();
-		}
-
-		Map<String, V> localizedValues = new HashMap<>();
-
-		Iterator<String> iterator = jsonObject.keys();
-
-		while (iterator.hasNext()) {
-			String key = iterator.next();
-
-			localizedValues.put(key, (V)jsonObject.get(key));
-		}
-
-		return localizedValues;
 	}
 
 	public static Map<String, Object> toLocalizedValuesMap(

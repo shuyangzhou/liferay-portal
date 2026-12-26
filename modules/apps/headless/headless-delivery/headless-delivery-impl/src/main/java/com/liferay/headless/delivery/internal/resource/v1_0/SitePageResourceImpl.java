@@ -162,7 +162,7 @@ public class SitePageResourceImpl
 
 		return _toSitePage(
 			true, layout,
-			_segmentsExperienceService.fetchSegmentsExperience(
+			_segmentsExperienceService.getSegmentsExperience(
 				layout.getGroupId(), experienceKey, layout.getPlid()));
 	}
 

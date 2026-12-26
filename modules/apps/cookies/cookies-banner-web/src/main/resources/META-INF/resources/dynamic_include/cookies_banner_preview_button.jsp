@@ -7,10 +7,8 @@
 
 <%@ include file="/dynamic_include/init.jsp" %>
 
-<liferay-theme:defineObjects />
-
 <%
-String homeURL = themeDisplay.getURLHome();
+String homeURL = (String)request.getAttribute(CookiesBannerWebKeys.COOKIES_BANNER_PREVIEW_HOME_URL);
 %>
 
 <div class="alert alert-info align-items-center d-flex gap-3 justify-content-between mb-3">

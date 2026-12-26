@@ -10,10 +10,6 @@ package com.liferay.asset.list.constants;
  */
 public class AssetListFormConstants {
 
-	public static final String CATEGORY_KEY_GENERAL = "general";
-
-	public static final String ENTRY_KEY_ASSET_ENTRIES = "asset_entries";
-
 	public static final String ENTRY_KEY_FILTER = "filter";
 
 	public static final String ENTRY_KEY_ORDERING = "ordering";

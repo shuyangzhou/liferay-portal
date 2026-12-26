@@ -32,10 +32,6 @@ public class NotificationsPanelApp extends BasePanelApp {
 
 	@Override
 	public int getNotificationsCount(User user) {
-		if (_userNotificationEventLocalService == null) {
-			return 0;
-		}
-
 		return _userNotificationEventLocalService.
 			getDeliveredArchivedUserNotificationEventsCount(
 				user.getUserId(),

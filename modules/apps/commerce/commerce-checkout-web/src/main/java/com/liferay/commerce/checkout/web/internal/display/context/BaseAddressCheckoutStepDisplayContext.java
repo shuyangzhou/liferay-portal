@@ -62,6 +62,7 @@ public abstract class BaseAddressCheckoutStepDisplayContext {
 		CommerceAddressService commerceAddressService,
 		CommerceChannelAccountEntryRelLocalService
 			commerceChannelAccountEntryRelLocalService,
+		int commerceChannelAccountEntryRelType,
 		CommerceChannelLocalService commerceChannelLocalService,
 		HttpServletRequest httpServletRequest,
 		ListTypeLocalService listTypeLocalService,
@@ -74,6 +75,8 @@ public abstract class BaseAddressCheckoutStepDisplayContext {
 		this.commerceAddressService = commerceAddressService;
 		this.commerceChannelAccountEntryRelLocalService =
 			commerceChannelAccountEntryRelLocalService;
+		_commerceChannelAccountEntryRelType =
+			commerceChannelAccountEntryRelType;
 		this.commerceChannelLocalService = commerceChannelLocalService;
 		this.listTypeLocalService = listTypeLocalService;
 		this.portletResourcePermission = portletResourcePermission;
@@ -236,8 +239,12 @@ public abstract class BaseAddressCheckoutStepDisplayContext {
 		).build();
 	}
 
-	public abstract long getDefaultCommerceAddressId(long commerceChannelId)
-		throws PortalException;
+	public long getDefaultCommerceAddressId(long commerceChannelId)
+		throws PortalException {
+
+		return _getDefaultCommerceAddressId(
+			commerceChannelId, _commerceChannelAccountEntryRelType);
+	}
 
 	public abstract String getParamName();
 
@@ -306,70 +313,24 @@ public abstract class BaseAddressCheckoutStepDisplayContext {
 			return false;
 		}
 
-		AccountEntry accountEntry = _commerceOrder.getAccountEntry();
+		CommerceChannel commerceChannel =
+			commerceChannelLocalService.getCommerceChannelByOrderGroupId(
+				_commerceOrder.getGroupId());
 
-		CommerceAddress defaultBillingCommerceAddress = null;
-		CommerceAddress defaultShippingCommerceAddress = null;
-
-		if (accountEntry != null) {
-			CommerceChannel commerceChannel =
-				commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-					_commerceOrder.getGroupId());
-
-			CommerceChannelAccountEntryRel
-				billingAddressCommerceChannelAccountEntryRel =
-					commerceChannelAccountEntryRelLocalService.
-						fetchCommerceChannelAccountEntryRel(
-							accountEntry.getAccountEntryId(),
-							commerceChannel.getCommerceChannelId(),
-							CommerceChannelAccountEntryRelConstants.
-								TYPE_BILLING_ADDRESS);
-
-			if (billingAddressCommerceChannelAccountEntryRel != null) {
-				defaultBillingCommerceAddress =
-					commerceAddressService.getCommerceAddress(
-						billingAddressCommerceChannelAccountEntryRel.
-							getClassPK());
-			}
-
-			CommerceChannelAccountEntryRel
-				shippingAddressCommerceChannelAccountEntryRel =
-					commerceChannelAccountEntryRelLocalService.
-						fetchCommerceChannelAccountEntryRel(
-							accountEntry.getAccountEntryId(),
-							commerceChannel.getCommerceChannelId(),
-							CommerceChannelAccountEntryRelConstants.
-								TYPE_SHIPPING_ADDRESS);
-
-			if (shippingAddressCommerceChannelAccountEntryRel != null) {
-				defaultShippingCommerceAddress =
-					commerceAddressService.getCommerceAddress(
-						shippingAddressCommerceChannelAccountEntryRel.
-							getClassPK());
-			}
-		}
-
-		long defaultBillingCommerceAddressId = 0;
-		long defaultShippingCommerceAddressId = 0;
-
-		if (defaultBillingCommerceAddress != null) {
-			defaultBillingCommerceAddressId =
-				defaultBillingCommerceAddress.getCommerceAddressId();
-		}
-
-		if (defaultShippingCommerceAddress != null) {
-			defaultShippingCommerceAddressId =
-				defaultShippingCommerceAddress.getCommerceAddressId();
-		}
+		long defaultBillingCommerceAddressId = _getDefaultCommerceAddressId(
+			commerceChannel.getCommerceChannelId(),
+			CommerceChannelAccountEntryRelConstants.TYPE_BILLING_ADDRESS);
+		long defaultShippingCommerceAddressId = _getDefaultCommerceAddressId(
+			commerceChannel.getCommerceChannelId(),
+			CommerceChannelAccountEntryRelConstants.TYPE_SHIPPING_ADDRESS);
 
 		CommerceAddress billingCommerceAddress =
 			_commerceOrder.getBillingAddress();
 		CommerceAddress shippingCommerceAddress =
 			_commerceOrder.getShippingAddress();
 
-		if (((accountEntry != null) &&
-			 (defaultBillingCommerceAddressId ==
-				 defaultShippingCommerceAddressId) &&
+		if (((defaultBillingCommerceAddressId ==
+				defaultShippingCommerceAddressId) &&
 			 (billingCommerceAddress == null) &&
 			 (shippingCommerceAddress == null)) ||
 			((billingCommerceAddress != null) &&
@@ -405,6 +366,38 @@ public abstract class BaseAddressCheckoutStepDisplayContext {
 	protected final ListTypeLocalService listTypeLocalService;
 	protected PortletResourcePermission portletResourcePermission;
 
+	private long _getDefaultCommerceAddressId(
+			long commerceChannelId, int commerceChannelAccountEntryRelType)
+		throws PortalException {
+
+		AccountEntry accountEntry = _commerceOrder.getAccountEntry();
+
+		if (accountEntry == null) {
+			return 0;
+		}
+
+		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
+			commerceChannelAccountEntryRelLocalService.
+				fetchCommerceChannelAccountEntryRel(
+					accountEntry.getAccountEntryId(), commerceChannelId,
+					commerceChannelAccountEntryRelType);
+
+		if (commerceChannelAccountEntryRel == null) {
+			return 0;
+		}
+
+		CommerceAddress commerceAddress =
+			commerceAddressService.fetchCommerceAddress(
+				commerceChannelAccountEntryRel.getClassPK());
+
+		if (commerceAddress == null) {
+			return 0;
+		}
+
+		return commerceAddress.getCommerceAddressId();
+	}
+
+	private final int _commerceChannelAccountEntryRelType;
 	private final CommerceContext _commerceContext;
 	private final CommerceOrder _commerceOrder;
 	private final LiferayPortletResponse _liferayPortletResponse;

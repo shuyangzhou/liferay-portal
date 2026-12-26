@@ -10,7 +10,6 @@ import com.liferay.commerce.discount.constants.CommerceDiscountRuleConstants;
 import com.liferay.commerce.discount.model.CommerceDiscountRule;
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleType;
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -51,8 +50,7 @@ public class AddedAnyCommerceDiscountRuleTypeImpl
 
 		String[] commerceOrderCProductExternalReferenceCodes =
 			CommerceDiscountRuleTypeUtil.getCProductExternalReferenceCodes(
-				commerceOrder, _cpDefinitionLocalService,
-				_cProductLocalService);
+				commerceOrder, _cProductLocalService);
 
 		String[] cProductExternalReferenceCodes = StringUtil.split(
 			commerceDiscountRule.getSettingsProperty(
@@ -92,9 +90,6 @@ public class AddedAnyCommerceDiscountRuleTypeImpl
 
 	@Reference
 	private CProductLocalService _cProductLocalService;
-
-	@Reference
-	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 	@Reference
 	private Language _language;

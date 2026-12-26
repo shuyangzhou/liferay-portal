@@ -11,14 +11,12 @@ import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemIdentifier;
+import com.liferay.info.item.provider.BaseInfoItemObjectProvider;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.util.Validator;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -36,20 +34,10 @@ import org.osgi.service.component.annotations.Reference;
 	service = InfoItemObjectProvider.class
 )
 public class CommerceOrderInfoItemObjectProvider
-	implements InfoItemObjectProvider<CommerceOrder> {
-
-	public CommerceOrder getInfoItem(InfoItemIdentifier infoItemIdentifier)
-		throws NoSuchInfoItemException {
-
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		return getInfoItem(
-			serviceContext.getScopeGroupId(), infoItemIdentifier);
-	}
+	extends BaseInfoItemObjectProvider<CommerceOrder> {
 
 	@Override
-	public CommerceOrder getInfoItem(
+	protected CommerceOrder doGetInfoItem(
 			long groupId, InfoItemIdentifier infoItemIdentifier)
 		throws NoSuchInfoItemException {
 
@@ -76,38 +64,15 @@ public class CommerceOrderInfoItemObjectProvider
 			}
 		}
 
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if (group == null) {
+			throw new NoSuchInfoItemException(
+				"No group found with group ID " + groupId);
+		}
+
 		ERCInfoItemIdentifier ercInfoItemIdentifier =
 			(ERCInfoItemIdentifier)infoItemIdentifier;
-
-		Group group = null;
-
-		if (Validator.isNull(
-				ercInfoItemIdentifier.getScopeExternalReferenceCode())) {
-
-			group = _groupLocalService.fetchGroup(groupId);
-
-			if (group == null) {
-				throw new NoSuchInfoItemException(
-					"No group found with group ID " + groupId);
-			}
-		}
-		else {
-			ServiceContext serviceContext =
-				ServiceContextThreadLocal.getServiceContext();
-
-			group = _groupLocalService.fetchGroupByExternalReferenceCode(
-				ercInfoItemIdentifier.getScopeExternalReferenceCode(),
-				serviceContext.getCompanyId());
-
-			if (group == null) {
-				throw new NoSuchInfoItemException(
-					StringBundler.concat(
-						"No group found with company ID ",
-						serviceContext.getCompanyId(),
-						" and external reference code ",
-						ercInfoItemIdentifier.getScopeExternalReferenceCode()));
-			}
-		}
 
 		CommerceOrder commerceOrder = null;
 

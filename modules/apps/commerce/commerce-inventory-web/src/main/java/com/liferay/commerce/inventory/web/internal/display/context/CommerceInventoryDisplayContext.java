@@ -305,20 +305,6 @@ public class CommerceInventoryDisplayContext {
 		).buildString();
 	}
 
-	public PortletURL getTransitionInventoryPortletURL() {
-		return PortletURLBuilder.createActionURL(
-			_cpRequestHelper.getLiferayPortletResponse()
-		).setActionName(
-			"/commerce_inventory/edit_commerce_inventory_item"
-		).setCMD(
-			"transition"
-		).setRedirect(
-			_cpRequestHelper.getCurrentURL()
-		).setParameter(
-			"sku", _sku
-		).buildPortletURL();
-	}
-
 	public String getUnitOfMeasureKey() {
 		return _unitOfMeasureKey;
 	}

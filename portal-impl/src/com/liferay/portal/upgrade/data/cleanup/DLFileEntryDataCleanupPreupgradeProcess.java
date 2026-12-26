@@ -11,6 +11,7 @@ import com.liferay.document.library.kernel.model.DLFileShortcut;
 import com.liferay.document.library.kernel.processor.RawMetadataProcessor;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -181,18 +182,22 @@ public class DLFileEntryDataCleanupPreupgradeProcess
 			}
 		}
 
-		if (structureIds.isEmpty()) {
-			return new DataCleanupPreupgradeProcess();
-		}
+		List<DataCleanupPreupgradeProcess> dataCleanupPreupgradeProcesses =
+			new ArrayList<>();
+
+		DBInParametersUtil.forEach(
+			structureIds,
+			structureIdsBatch -> dataCleanupPreupgradeProcesses.add(
+				new TableOrphanReferencesDataCleanupPreupgradeProcess(
+					null,
+					"[$SOURCE_TABLE_ALIAS$].structureId in (" +
+						String.join(", ", structureIdsBatch) + ")",
+					"classPK", "DDMStorageLink", "DDMStorageId",
+					"DLFileEntryMetadata")));
 
 		return new DataCleanupPreupgradeProcess(
-			new TableOrphanReferencesDataCleanupPreupgradeProcess(
-				null,
-				StringBundler.concat(
-					"[$SOURCE_TABLE_ALIAS$].structureId in (",
-					String.join(", ", structureIds), ")"),
-				"classPK", "DDMStorageLink", "DDMStorageId",
-				"DLFileEntryMetadata"));
+			dataCleanupPreupgradeProcesses.toArray(
+				new DataCleanupPreupgradeProcess[0]));
 	}
 
 	private DataCleanupPreupgradeProcess

@@ -105,7 +105,7 @@ public class AccountEntryCommerceChannelDefaultsScreenNavigationEntry
 				commerceAccountDisplayContext);
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			throw new IOException(portalException);
 		}
 
 		RequestDispatcherUtil.include(

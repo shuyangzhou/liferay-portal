@@ -12,14 +12,11 @@ import com.liferay.commerce.constants.CommerceOrderActionKeys;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
+import com.liferay.commerce.util.CommerceOrderInfoItemUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.info.constants.InfoDisplayWebKeys;
-import com.liferay.info.item.ClassPKInfoItemIdentifier;
-import com.liferay.info.item.InfoItemReference;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -66,45 +63,18 @@ public class MultishippingFragmentRenderer implements FragmentRenderer {
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		CommerceOrder commerceOrder = null;
-
-		InfoItemReference infoItemReference =
-			(InfoItemReference)httpServletRequest.getAttribute(
-				InfoDisplayWebKeys.INFO_ITEM_REFERENCE);
-
-		if (infoItemReference != null) {
-			try {
-				ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-					(ClassPKInfoItemIdentifier)
-						infoItemReference.getInfoItemIdentifier();
-
-				commerceOrder = _commerceOrderService.getCommerceOrder(
-					classPKInfoItemIdentifier.getClassPK());
-			}
-			catch (PortalException portalException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(portalException);
-				}
-
-				return;
-			}
-		}
+		CommerceOrder commerceOrder =
+			CommerceOrderInfoItemUtil.getCommerceOrder(
+				_commerceOrderService, httpServletRequest);
 
 		if (commerceOrder == null) {
-			Object infoItem = httpServletRequest.getAttribute(
-				InfoDisplayWebKeys.INFO_ITEM);
-
-			if ((infoItem == null) || !(infoItem instanceof CommerceOrder)) {
-				if (_isEditMode(httpServletRequest)) {
-					_printPortletMessageInfo(
-						httpServletRequest, httpServletResponse,
-						"the-multishipping-component-will-be-shown-here");
-				}
-
-				return;
+			if (_isEditMode(httpServletRequest)) {
+				_printPortletMessageInfo(
+					httpServletRequest, httpServletResponse,
+					"the-multishipping-component-will-be-shown-here");
 			}
 
-			commerceOrder = (CommerceOrder)infoItem;
+			return;
 		}
 
 		if (!_isMultishippingEnabled(commerceOrder, httpServletRequest)) {
@@ -171,8 +141,7 @@ public class MultishippingFragmentRenderer implements FragmentRenderer {
 		CommerceOrder commerceOrder, HttpServletRequest httpServletRequest) {
 
 		try {
-			if ((commerceOrder == null) ||
-				!_commerceOrderModelResourcePermission.contains(
+			if (!_commerceOrderModelResourcePermission.contains(
 					PermissionThreadLocal.getPermissionChecker(), commerceOrder,
 					CommerceOrderActionKeys.
 						MANAGE_COMMERCE_ORDER_MULTISHIPPING)) {

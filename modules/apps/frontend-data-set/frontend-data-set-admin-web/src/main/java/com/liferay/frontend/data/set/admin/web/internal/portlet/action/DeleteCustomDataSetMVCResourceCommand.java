@@ -6,15 +6,15 @@
 package com.liferay.frontend.data.set.admin.web.internal.portlet.action;
 
 import com.liferay.frontend.data.set.constants.FDSAdminPortletKeys;
+import com.liferay.object.entry.util.ObjectEntryThreadLocal;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.rest.dto.v1_0.ObjectEntry;
 import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -26,8 +26,6 @@ import com.liferay.portal.vulcan.pagination.Page;
 
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
-
-import java.util.Collection;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -43,12 +41,16 @@ import org.osgi.service.component.annotations.Reference;
 	service = MVCResourceCommand.class
 )
 public class DeleteCustomDataSetMVCResourceCommand
-	extends BaseTransactionalMVCResourceCommand {
+	extends BaseDataSetMVCResourceCommand {
 
 	@Override
 	protected void doTransactionalCommand(
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
+
+		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
+			_objectEntryService.deleteObjectEntry(
+				ParamUtil.getLong(resourceRequest, "id"));
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -64,33 +66,33 @@ public class DeleteCustomDataSetMVCResourceCommand
 					objectDefinition.getCompanyId(),
 					objectDefinition.getStorageType()));
 
-		String fdsName = ParamUtil.getString(
-			resourceRequest, "externalReferenceCode");
+		ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
 
-		Page<ObjectEntry> page = objectEntryManager.getObjectEntries(
-			PortalUtil.getCompanyId(resourceRequest), objectDefinition, null,
-			null,
-			new DefaultDTOConverterContext(
-				false, null, null, null, null,
-				LocaleUtil.getMostRelevantLocale(), null, null),
-			StringBundler.concat(
-				"(creatorId eq ", PortalUtil.getUserId(resourceRequest),
-				" and fdsName eq '", fdsName, "')"),
-			null, null, null);
+		try {
+			Page<ObjectEntry> page = objectEntryManager.getObjectEntries(
+				PortalUtil.getCompanyId(resourceRequest), objectDefinition,
+				null, null,
+				new DefaultDTOConverterContext(
+					false, null, null, null, null,
+					LocaleUtil.getMostRelevantLocale(), null, null),
+				"fdsName eq '" +
+					serviceBuilderObjectEntry.getExternalReferenceCode() + "'",
+				null, null, null);
 
-		Collection<ObjectEntry> objectEntries = page.getItems();
-
-		for (ObjectEntry objectEntry : objectEntries) {
-			_objectEntryService.deleteObjectEntry(objectEntry.getId());
+			for (ObjectEntry objectEntry : page.getItems()) {
+				_objectEntryLocalService.deleteObjectEntry(objectEntry.getId());
+			}
 		}
-
-		long objectEntryId = ParamUtil.getLong(resourceRequest, "id");
-
-		_objectEntryService.deleteObjectEntry(objectEntryId);
+		finally {
+			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(false);
+		}
 	}
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Reference
+	private ObjectEntryLocalService _objectEntryLocalService;
 
 	@Reference
 	private ObjectEntryManagerRegistry _objectEntryManagerRegistry;

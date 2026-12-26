@@ -76,18 +76,6 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 		return destinationStatistics;
 	}
 
-	public int getMaximumQueueSize() {
-		return _maximumQueueSize;
-	}
-
-	public int getWorkersCoreSize() {
-		return _workersCoreSize;
-	}
-
-	public int getWorkersMaxSize() {
-		return _workersMaxSize;
-	}
-
 	@Override
 	public void open() {
 		if ((_noticeableThreadPoolExecutor != null) &&
@@ -194,32 +182,6 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 
 	public void setUserLocalService(UserLocalService userLocalService) {
 		this.userLocalService = userLocalService;
-	}
-
-	/**
-	 *   @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *          #setWorkersSize(int, int)}
-	 */
-	@Deprecated
-	public void setWorkersCoreSize(int workersCoreSize) {
-		_workersCoreSize = workersCoreSize;
-
-		if (_noticeableThreadPoolExecutor != null) {
-			_noticeableThreadPoolExecutor.setCorePoolSize(workersCoreSize);
-		}
-	}
-
-	/**
-	 *   @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *          #setWorkersSize(int, int)}
-	 */
-	@Deprecated
-	public void setWorkersMaxSize(int workersMaxSize) {
-		_workersMaxSize = workersMaxSize;
-
-		if (_noticeableThreadPoolExecutor != null) {
-			_noticeableThreadPoolExecutor.setMaximumPoolSize(workersMaxSize);
-		}
 	}
 
 	@Override

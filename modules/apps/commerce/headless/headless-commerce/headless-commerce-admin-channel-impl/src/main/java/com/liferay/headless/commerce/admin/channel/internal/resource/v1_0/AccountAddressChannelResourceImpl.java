@@ -11,7 +11,6 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelRel;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.commerce.product.service.CommerceChannelService;
-import com.liferay.headless.commerce.admin.channel.dto.v1_0.AccountAddress;
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.AccountAddressChannel;
 import com.liferay.headless.commerce.admin.channel.resource.v1_0.AccountAddressChannelResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
@@ -26,7 +25,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
-import com.liferay.portal.vulcan.fields.NestedField;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
@@ -43,7 +41,7 @@ import org.osgi.service.component.annotations.ServiceScope;
  */
 @Component(
 	properties = "OSGI-INF/liferay/rest/v1_0/account-address-channel.properties",
-	property = "nested.field.support=true", scope = ServiceScope.PROTOTYPE,
+	scope = ServiceScope.PROTOTYPE,
 	service = AccountAddressChannelResource.class
 )
 public class AccountAddressChannelResourceImpl
@@ -86,9 +84,6 @@ public class AccountAddressChannelResourceImpl
 			totalCount);
 	}
 
-	@NestedField(
-		parentClass = AccountAddress.class, value = "accountAddressChannels"
-	)
 	@Override
 	public Page<AccountAddressChannel>
 			getAccountAddressIdAccountAddressChannelsPage(

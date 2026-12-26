@@ -28,9 +28,9 @@ import com.liferay.dynamic.data.mapping.model.DDMFormRule;
 import com.liferay.dynamic.data.mapping.model.DDMStructureLayout;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.spi.converter.SPIDDMFormRuleConverter;
-import com.liferay.dynamic.data.mapping.spi.converter.model.SPIDDMFormRule;
 import com.liferay.dynamic.data.mapping.util.SettingsDDMFormFieldsUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -38,6 +38,8 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+
+import jakarta.validation.ValidationException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -186,6 +188,11 @@ public class DataLayoutUtil {
 
 		dataLayoutFields.forEach(
 			(key, value) -> {
+				if (!ddmFormFieldsMap.containsKey(key)) {
+					throw new ValidationException(
+						"Unknown data definition field: " + key);
+				}
+
 				DDMFormField ddmFormField = new DDMFormField();
 
 				ddmFormField.setName(key);
@@ -206,6 +213,13 @@ public class DataLayoutUtil {
 					(keyProperty, valueProperty) -> {
 						DDMFormField settingsDDMFormField =
 							settingsDDMFormFieldsMap.get(keyProperty);
+
+						if (settingsDDMFormField == null) {
+							throw new ValidationException(
+								StringBundler.concat(
+									"Unknown property of field ", key, ": ",
+									keyProperty));
+						}
 
 						if (settingsDDMFormField.isLocalizable()) {
 							properties.put(
@@ -427,41 +441,37 @@ public class DataLayoutUtil {
 		List<DDMFormRule> ddmFormRules,
 		SPIDDMFormRuleConverter spiDDMFormRuleConverter) {
 
-		DataRule[] dataRules = new DataRule[0];
+		Gson gson = new Gson();
 
-		for (SPIDDMFormRule spiDDMFormRule :
-				spiDDMFormRuleConverter.convert(ddmFormRules)) {
+		return TransformUtil.transformToArray(
+			spiDDMFormRuleConverter.convert(ddmFormRules),
+			spiDDMFormRule -> {
+				DataRule dataRule = new DataRule();
 
-			DataRule dataRule = new DataRule();
+				dataRule.setActions(
+					() -> TransformUtil.transformToArray(
+						spiDDMFormRule.getSPIDDMFormRuleActions(),
+						spiDDMFormRuleAction -> gson.fromJson(
+							JSONFactoryUtil.looseSerializeDeep(
+								spiDDMFormRuleAction),
+							Map.class),
+						Map.class));
+				dataRule.setConditions(
+					() -> TransformUtil.transformToArray(
+						spiDDMFormRule.getSPIDDMFormRuleConditions(),
+						spiDDMFormRuleCondition -> gson.fromJson(
+							JSONFactoryUtil.looseSerializeDeep(
+								spiDDMFormRuleCondition),
+							Map.class),
+						Map.class));
+				dataRule.setLogicalOperator(spiDDMFormRule::getLogicalOperator);
+				dataRule.setName(
+					() -> LocalizedValueUtil.toLocalizedValuesMap(
+						spiDDMFormRule.getName()));
 
-			Gson gson = new Gson();
-
-			dataRule.setActions(
-				() -> TransformUtil.transformToArray(
-					spiDDMFormRule.getSPIDDMFormRuleActions(),
-					spiDDMFormRuleAction -> gson.fromJson(
-						JSONFactoryUtil.looseSerializeDeep(
-							spiDDMFormRuleAction),
-						Map.class),
-					Map.class));
-			dataRule.setConditions(
-				() -> TransformUtil.transformToArray(
-					spiDDMFormRule.getSPIDDMFormRuleConditions(),
-					spiDDMFormRuleCondition -> gson.fromJson(
-						JSONFactoryUtil.looseSerializeDeep(
-							spiDDMFormRuleCondition),
-						Map.class),
-					Map.class));
-
-			dataRule.setLogicalOperator(spiDDMFormRule::getLogicalOperator);
-			dataRule.setName(
-				() -> LocalizedValueUtil.toLocalizedValuesMap(
-					spiDDMFormRule.getName()));
-
-			dataRules = ArrayUtil.append(dataRules, dataRule);
-		}
-
-		return dataRules;
+				return dataRule;
+			},
+			DataRule.class);
 	}
 
 }

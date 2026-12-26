@@ -6,8 +6,6 @@
 package com.liferay.commerce.shop.by.diagram.web.internal.display.context;
 
 import com.liferay.commerce.product.display.context.BaseCPDefinitionsDisplayContext;
-import com.liferay.commerce.product.exception.NoSuchCPAttachmentFileEntryException;
-import com.liferay.commerce.product.model.CPAttachmentFileEntry;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.type.CPType;
@@ -16,6 +14,7 @@ import com.liferay.commerce.shop.by.diagram.model.CSDiagramSetting;
 import com.liferay.commerce.shop.by.diagram.service.CSDiagramSettingService;
 import com.liferay.commerce.shop.by.diagram.type.CSDiagramType;
 import com.liferay.commerce.shop.by.diagram.type.CSDiagramTypeRegistry;
+import com.liferay.commerce.shop.by.diagram.web.internal.util.CSDiagramSettingUtil;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.criteria.FileEntryItemSelectorReturnType;
@@ -67,27 +66,7 @@ public class CSDiagramSettingDisplayContext
 	}
 
 	public FileEntry fetchFileEntry() throws PortalException {
-		CSDiagramSetting csDiagramSetting = fetchCSDiagramSetting();
-
-		if (csDiagramSetting == null) {
-			return null;
-		}
-
-		try {
-			CPAttachmentFileEntry cpAttachmentFileEntry =
-				csDiagramSetting.getCPAttachmentFileEntry();
-
-			return cpAttachmentFileEntry.fetchFileEntry();
-		}
-		catch (NoSuchCPAttachmentFileEntryException
-					noSuchCPAttachmentFileEntryException) {
-
-			if (_log.isInfoEnabled()) {
-				_log.info(noSuchCPAttachmentFileEntryException);
-			}
-
-			return null;
-		}
+		return CSDiagramSettingUtil.fetchFileEntry(fetchCSDiagramSetting());
 	}
 
 	public String getCSDiagramEntriesAPIURL() throws PortalException {
@@ -129,10 +108,6 @@ public class CSDiagramSettingDisplayContext
 
 	public long getImageMaxSize() {
 		return _csDiagramSettingImageConfiguration.imageMaxSize();
-	}
-
-	public double getRadius() {
-		return _csDiagramSettingImageConfiguration.radius();
 	}
 
 	@Override

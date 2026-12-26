@@ -464,7 +464,8 @@ public class DataLayoutBuilderTag extends BaseDataLayoutBuilderTag {
 
 			JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
 				StringUtil.replace(
-					dataDefinitionJSON, "defaultValue", "predefinedValue"));
+					dataDefinitionJSON, "\"defaultValue\":",
+					"\"predefinedValue\":"));
 
 			ddmStructure.setDefinition(
 				jsonObject.put(
@@ -501,10 +502,12 @@ public class DataLayoutBuilderTag extends BaseDataLayoutBuilderTag {
 				StringUtil.replace(
 					definition,
 					new String[] {
-						"columnSize", "dataLayoutColumns", "dataLayoutPages",
-						"dataLayoutRows"
+						"\"columnSize\":", "\"dataLayoutColumns\":",
+						"\"dataLayoutPages\":", "\"dataLayoutRows\":"
 					},
-					new String[] {"size", "columns", "pages", "rows"}));
+					new String[] {
+						"\"size\":", "\"columns\":", "\"pages\":", "\"rows\":"
+					}));
 
 			return _deserializeDDMFormLayout(jsonObject.toString());
 		}
@@ -954,11 +957,10 @@ public class DataLayoutBuilderTag extends BaseDataLayoutBuilderTag {
 			).put(
 				"rules",
 				() -> {
-					JSONObject dataLayoutConfigJSONObject =
-						_getDataLayoutConfigJSONObject(
-							getContentType(), httpServletRequest.getLocale());
+					DataLayoutBuilderDefinition dataLayoutBuilderDefinition =
+						_getDataLayoutBuilderDefinition(getContentType());
 
-					if (!dataLayoutConfigJSONObject.getBoolean("allowRules")) {
+					if (!dataLayoutBuilderDefinition.allowRules()) {
 						return null;
 					}
 

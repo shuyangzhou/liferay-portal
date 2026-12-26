@@ -23,7 +23,10 @@ import org.osgi.service.component.annotations.Reference;
  * @author Fabio Monaco
  */
 @Component(
-	property = "jakarta.portlet.name=" + CommercePortletKeys.COMMERCE_ORDER_CONTENT,
+	property = {
+		"jakarta.portlet.name=" + CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT,
+		"jakarta.portlet.name=" + CommercePortletKeys.COMMERCE_ORDER_CONTENT
+	},
 	service = ExportImportPortletPreferencesProcessor.class
 )
 public class CommerceOrderContentExportImportPortletPreferencesProcessor

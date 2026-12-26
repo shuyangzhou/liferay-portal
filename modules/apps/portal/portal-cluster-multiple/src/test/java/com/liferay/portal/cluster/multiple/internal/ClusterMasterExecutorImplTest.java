@@ -31,9 +31,11 @@ import java.io.Closeable;
 
 import java.lang.reflect.Field;
 
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -149,16 +151,6 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 					mockClusterMasterTokenTransitionListener);
 
 			Assert.assertTrue(clusterMasterTokenTransitionListeners.isEmpty());
-
-			// Test 3, set cluster master token transition listeners
-
-			clusterMasterExecutorImpl.setClusterMasterTokenTransitionListeners(
-				Collections.singleton(
-					mockClusterMasterTokenTransitionListener));
-
-			Assert.assertEquals(
-				clusterMasterTokenTransitionListeners.toString(), 1,
-				clusterMasterTokenTransitionListeners.size());
 		}
 	}
 
@@ -245,7 +237,7 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 		try (Closeable closeable = _activate(clusterMasterExecutorImpl)) {
 			Assert.assertEquals(
 				mockClusterExecutor.getLocalClusterNodeId(),
-				clusterMasterExecutorImpl.getMasterClusterNodeId(true));
+				clusterMasterExecutorImpl.getMasterClusterNodeId());
 			Assert.assertTrue(clusterMasterExecutorImpl.isMaster());
 
 			MockClusterMasterTokenTransitionListener
@@ -262,7 +254,15 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 
 			Assert.assertEquals(
 				mockClusterExecutor.getClusterNodeId(_TEST_ADDRESS),
-				clusterMasterExecutorImpl.getMasterClusterNodeId(true));
+				clusterMasterExecutorImpl.getMasterClusterNodeId());
+			Assert.assertTrue(clusterMasterExecutorImpl.isMaster());
+			Assert.assertFalse(
+				mockClusterMasterTokenTransitionListener.
+					isMasterTokenReleasedNotified());
+
+			mockClusterExecutor.fireClusterEvent(
+				new ClusterEvent(ClusterEventType.COORDINATOR_ADDRESS_UPDATE));
+
 			Assert.assertFalse(clusterMasterExecutorImpl.isMaster());
 			Assert.assertTrue(
 				mockClusterMasterTokenTransitionListener.
@@ -274,7 +274,15 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 
 			Assert.assertEquals(
 				mockClusterExecutor.getLocalClusterNodeId(),
-				clusterMasterExecutorImpl.getMasterClusterNodeId(true));
+				clusterMasterExecutorImpl.getMasterClusterNodeId());
+			Assert.assertFalse(clusterMasterExecutorImpl.isMaster());
+			Assert.assertFalse(
+				mockClusterMasterTokenTransitionListener.
+					isMasterTokenAcquiredNotified());
+
+			mockClusterExecutor.fireClusterEvent(
+				new ClusterEvent(ClusterEventType.COORDINATOR_ADDRESS_UPDATE));
+
 			Assert.assertTrue(clusterMasterExecutorImpl.isMaster());
 			Assert.assertTrue(
 				mockClusterMasterTokenTransitionListener.
@@ -331,7 +339,7 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 	}
 
 	@Test
-	public void testNotifyMasterTokenTransitionListeners() {
+	public void testNotifyMasterTokenTransitionListeners() throws Exception {
 
 		// Test 1, notify when master is required
 
@@ -372,6 +380,82 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 		Assert.assertTrue(
 			mockClusterMasterTokenTransitionListener.
 				isMasterTokenReleasedNotified());
+
+		// Test 3, notify in the order of the transitions
+
+		clusterMasterExecutorImpl = new ClusterMasterExecutorImpl();
+
+		MockClusterExecutor mockClusterExecutor = _getMockClusterExecutor();
+
+		ReflectionTestUtil.setFieldValue(
+			clusterMasterExecutorImpl, "_clusterExecutor", mockClusterExecutor);
+
+		try (Closeable closeable = _activate(clusterMasterExecutorImpl)) {
+			CountDownLatch enterCountDownLatch = new CountDownLatch(1);
+			CountDownLatch exitCountDownLatch = new CountDownLatch(1);
+			List<String> notifications = new CopyOnWriteArrayList<>();
+
+			clusterMasterExecutorImpl.addClusterMasterTokenTransitionListener(
+				new ClusterMasterTokenTransitionListener() {
+
+					@Override
+					public void masterTokenAcquired() {
+						notifications.add("acquired");
+					}
+
+					@Override
+					public void masterTokenReleased() {
+						enterCountDownLatch.countDown();
+
+						try {
+							exitCountDownLatch.await();
+						}
+						catch (InterruptedException interruptedException) {
+							ReflectionUtil.throwException(interruptedException);
+						}
+
+						notifications.add("released");
+					}
+
+				});
+
+			mockClusterExecutor.setCoordinatorAddress(_TEST_ADDRESS);
+
+			Runnable runnable = () -> mockClusterExecutor.fireClusterEvent(
+				new ClusterEvent(ClusterEventType.COORDINATOR_ADDRESS_UPDATE));
+
+			Thread thread1 = new Thread(runnable);
+
+			thread1.start();
+
+			enterCountDownLatch.await();
+
+			Assert.assertFalse(clusterMasterExecutorImpl.isMaster());
+
+			ClusterChannel clusterChannel =
+				mockClusterExecutor.getClusterChannel();
+
+			mockClusterExecutor.setCoordinatorAddress(
+				clusterChannel.getLocalAddress());
+
+			Thread thread2 = new Thread(runnable);
+
+			thread2.start();
+
+			while (!clusterMasterExecutorImpl.isMaster() ||
+				   (thread2.getState() == Thread.State.RUNNABLE)) {
+
+				Thread.sleep(10);
+			}
+
+			exitCountDownLatch.countDown();
+
+			thread1.join();
+			thread2.join();
+
+			Assert.assertEquals(
+				Arrays.asList("released", "acquired"), notifications);
+		}
 	}
 
 	private Closeable _activate(

@@ -139,6 +139,29 @@ public class PunchOutAccessTokenProviderImpl
 		while (_punchOutAccessTokenDelayQueue.poll() != null);
 	}
 
+	private static PunchOutAccessToken _getPunchOutAccessToken(String token) {
+		_cleanUp();
+
+		for (PunchOutAccessTokenDelayed punchOutAccessTokenDelayed :
+				_punchOutAccessTokenDelayQueue) {
+
+			PunchOutAccessToken punchOutAccessToken =
+				punchOutAccessTokenDelayed.getPunchOutAccessToken();
+
+			String tokenString = Base64.encodeToURL(
+				punchOutAccessToken.getToken());
+
+			if (MessageDigest.isEqual(
+					token.getBytes(StandardCharsets.UTF_8),
+					tokenString.getBytes(StandardCharsets.UTF_8))) {
+
+				return punchOutAccessToken;
+			}
+		}
+
+		return null;
+	}
+
 	private static void _putPunchOutAccessToken(
 		PunchOutAccessToken punchOutAccessToken) {
 
@@ -220,29 +243,6 @@ public class PunchOutAccessTokenProviderImpl
 		}
 
 		return bytes;
-	}
-
-	private PunchOutAccessToken _getPunchOutAccessToken(String token) {
-		_cleanUp();
-
-		for (PunchOutAccessTokenDelayed punchOutAccessTokenDelayed :
-				_punchOutAccessTokenDelayQueue) {
-
-			PunchOutAccessToken punchOutAccessToken =
-				punchOutAccessTokenDelayed.getPunchOutAccessToken();
-
-			String tokenString = Base64.encodeToURL(
-				punchOutAccessToken.getToken());
-
-			if (MessageDigest.isEqual(
-					token.getBytes(StandardCharsets.UTF_8),
-					tokenString.getBytes(StandardCharsets.UTF_8))) {
-
-				return punchOutAccessToken;
-			}
-		}
-
-		return null;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

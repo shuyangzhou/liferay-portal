@@ -10,7 +10,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
 import com.liferay.portal.search.indexer.IndexerWriter;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchConfigurator;
@@ -56,17 +55,11 @@ public class DDMFormInstanceModelSearchConfigurator
 		_modelIndexWriterContributor =
 			new DDMFormInstanceModelIndexerWriterContributor(
 				_ddmFormInstanceLocalService,
-				new DDMFormInstanceRecordBatchReindexer(
-					_indexerDocumentBuilder, _indexerWriter));
+				new DDMFormInstanceRecordBatchReindexer(_indexerWriter));
 	}
 
 	@Reference
 	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;
-
-	@Reference(
-		target = "(indexer.class.name=com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord)"
-	)
-	private IndexerDocumentBuilder _indexerDocumentBuilder;
 
 	@Reference(
 		target = "(indexer.class.name=com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord)"

@@ -108,7 +108,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -121,9 +121,12 @@ import org.osgi.service.component.annotations.Reference;
 public class DataCleanupRegistrator {
 
 	@Activate
-	protected void activate() throws Exception {
+	protected void activate(BundleContext bundleContext) throws Exception {
 		_registerModuleDataCleanups();
-		_registerSystemDataCleanups();
+
+		Bundle bundle = bundleContext.getBundle();
+
+		_registerSystemDataCleanups(bundle.getSymbolicName());
 	}
 
 	@Deactivate
@@ -131,16 +134,6 @@ public class DataCleanupRegistrator {
 		for (DataCleanup dataCleanup : _dataCleanups) {
 			DataCleanupUtil.unregisterDataCleanup(dataCleanup);
 		}
-	}
-
-	private String _getBundleSymbolicName(Class<?> clazz) {
-		Bundle bundle = FrameworkUtil.getBundle(clazz);
-
-		if (bundle == null) {
-			return null;
-		}
-
-		return bundle.getSymbolicName();
 	}
 
 	private String _getDataCleanupLabel(
@@ -391,12 +384,10 @@ public class DataCleanupRegistrator {
 				new OpenSocialUpgradeProcess(_expandoTableLocalService)));
 	}
 
-	private void _registerSystemDataCleanups() {
+	private void _registerSystemDataCleanups(String bundleSymbolicName) {
 		_registerDataCleanup(
 			DataCleanupAdapter.create(
-				"remove-class-name-orphan-data",
-				_getBundleSymbolicName(
-					ClassNamePostUpgradeDataCleanupProcess.class),
+				"remove-class-name-orphan-data", bundleSymbolicName,
 				DataCleanup.SYSTEM_DATA_CLEANUP,
 				new VerifyProcess() {
 
@@ -438,9 +429,7 @@ public class DataCleanupRegistrator {
 					_layoutPageTemplateStructureRelLocalService)));
 		_registerDataCleanup(
 			DataCleanupAdapter.create(
-				"remove-portlet-preferences-orphan-data",
-				_getBundleSymbolicName(
-					ClassNamePostUpgradeDataCleanupProcess.class),
+				"remove-portlet-preferences-orphan-data", bundleSymbolicName,
 				DataCleanup.SYSTEM_DATA_CLEANUP,
 				new VerifyProcess() {
 
@@ -471,9 +460,7 @@ public class DataCleanupRegistrator {
 					_ctsContentLocalService, _portal)));
 		_registerDataCleanup(
 			DataCleanupAdapter.create(
-				"remove-resource-action-orphan-data",
-				_getBundleSymbolicName(
-					ClassNamePostUpgradeDataCleanupProcess.class),
+				"remove-resource-action-orphan-data", bundleSymbolicName,
 				DataCleanup.SYSTEM_DATA_CLEANUP,
 				new VerifyProcess() {
 
@@ -492,9 +479,7 @@ public class DataCleanupRegistrator {
 				}));
 		_registerDataCleanup(
 			DataCleanupAdapter.create(
-				"remove-resource-permission-orphan-data",
-				_getBundleSymbolicName(
-					ClassNamePostUpgradeDataCleanupProcess.class),
+				"remove-resource-permission-orphan-data", bundleSymbolicName,
 				DataCleanup.SYSTEM_DATA_CLEANUP,
 				new VerifyProcess() {
 
@@ -512,9 +497,7 @@ public class DataCleanupRegistrator {
 				}));
 		_registerDataCleanup(
 			DataCleanupAdapter.create(
-				"remove-service-component-orphan-data",
-				_getBundleSymbolicName(
-					ClassNamePostUpgradeDataCleanupProcess.class),
+				"remove-service-component-orphan-data", bundleSymbolicName,
 				DataCleanup.SYSTEM_DATA_CLEANUP,
 				new VerifyProcess() {
 

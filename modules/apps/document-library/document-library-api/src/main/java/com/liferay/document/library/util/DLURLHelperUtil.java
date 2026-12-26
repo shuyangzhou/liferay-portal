@@ -150,18 +150,6 @@ public class DLURLHelperUtil {
 			officeExtensionRequired);
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static void setDLURLHelper(DLURLHelper dlURLHelper) {
-		if (_dlURLHelper != null) {
-			return;
-		}
-
-		_dlURLHelper = dlURLHelper;
-	}
-
 	private static DLURLHelper _dlURLHelper;
 	private static final Snapshot<DLURLHelper> _dlURLHelperSnapshot =
 		new Snapshot<>(DLURLHelperUtil.class, DLURLHelper.class);

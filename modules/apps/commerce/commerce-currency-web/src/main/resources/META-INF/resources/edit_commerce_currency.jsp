@@ -23,6 +23,7 @@ boolean primary = BeanParamUtil.getBoolean(commerceCurrency, request, "primary",
 <aui:form action="<%= editCommerceCurrencyActionURL %>" cssClass="container mt-4" method="post" name="fm" onSubmit='<%= "event.preventDefault(); " + liferayPortletResponse.getNamespace() + "saveCommerceCurrency();" %>'>
 	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= (commerceCurrency == null) ? Constants.ADD : Constants.UPDATE %>" />
 	<aui:input name="commerceCurrencyId" type="hidden" value="<%= (commerceCurrency == null) ? 0 : commerceCurrency.getCommerceCurrencyId() %>" />
+	<aui:input name="externalReferenceCode" type="hidden" value="<%= (commerceCurrency == null) ? StringPool.BLANK : commerceCurrency.getExternalReferenceCode() %>" />
 
 	<div class="lfr-form-content">
 		<liferay-ui:error exception="<%= CommerceCurrencyCodeException.class %>" message="please-enter-a-valid-code" />

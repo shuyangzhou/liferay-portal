@@ -30,8 +30,6 @@ public class CPField {
 
 	public static final String CHANNEL_IDS = "channelIds";
 
-	public static final String CHANNEL_NAMES = "channelNames";
-
 	public static final String CODE = "code";
 
 	public static final String COMMERCE_CATALOG_GROUP_ID =

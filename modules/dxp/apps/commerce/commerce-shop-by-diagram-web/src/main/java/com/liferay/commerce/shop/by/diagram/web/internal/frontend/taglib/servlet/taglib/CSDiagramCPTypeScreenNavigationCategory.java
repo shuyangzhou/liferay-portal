@@ -8,10 +8,8 @@ package com.liferay.commerce.shop.by.diagram.web.internal.frontend.taglib.servle
 import com.liferay.commerce.shop.by.diagram.constants.CSDiagramCPTypeConstants;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationCategory;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -34,10 +32,7 @@ public class CSDiagramCPTypeScreenNavigationCategory
 
 	@Override
 	public String getLabel(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return language.get(resourceBundle, CSDiagramCPTypeConstants.NAME);
+		return language.get(locale, CSDiagramCPTypeConstants.NAME);
 	}
 
 	@Override

@@ -38,6 +38,7 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -166,9 +167,21 @@ public class EditCPInstanceUnitOfMeasureMVCActionCommand
 			"pricingQuantity");
 		boolean primary = ParamUtil.getBoolean(actionRequest, "primary");
 		double priority = ParamUtil.getDouble(actionRequest, "priority");
-		BigDecimal rate = _commercePriceFormatter.parse(
-			actionRequest, false, CPInstanceUnitOfMeasure.class.getName(),
-			"rate");
+
+		String rateString = ParamUtil.getString(actionRequest, "rate");
+
+		if (Validator.isNull(rateString)) {
+			rateString = BigDecimal.ONE.toString();
+		}
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		BigDecimal rate = new BigDecimal(
+			_commercePriceFormatter.parse(
+				false, CPInstanceUnitOfMeasure.class.getName(), rateString,
+				themeDisplay.getLocale()));
+
 		String sku = ParamUtil.getString(actionRequest, "sku");
 
 		if (cpInstanceUnitOfMeasureId > 0) {

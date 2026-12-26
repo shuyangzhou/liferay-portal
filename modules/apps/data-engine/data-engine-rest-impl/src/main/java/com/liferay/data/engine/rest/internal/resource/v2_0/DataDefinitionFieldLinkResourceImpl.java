@@ -33,6 +33,7 @@ import com.liferay.portal.vulcan.pagination.Page;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -140,6 +141,15 @@ public class DataDefinitionFieldLinkResourceImpl
 
 			DataLayout[] dataLayouts = dataDefinitionFieldLink.getDataLayouts();
 
+			if (ArrayUtil.exists(
+					dataLayouts,
+					dataLayout -> Objects.equals(
+						dataLayout.getId(),
+						ddmStructureLayout.getStructureLayoutId()))) {
+
+				return;
+			}
+
 			dataDefinitionFieldLink.setDataLayouts(
 				() -> ArrayUtil.append(
 					dataLayouts,
@@ -181,14 +191,21 @@ public class DataDefinitionFieldLinkResourceImpl
 			DataListView[] dataListViews =
 				dataDefinitionFieldLink.getDataListViews();
 
+			if (ArrayUtil.exists(
+					dataListViews,
+					dataListView -> Objects.equals(
+						dataListView.getId(),
+						deDataListView.getDeDataListViewId()))) {
+
+				return;
+			}
+
 			dataDefinitionFieldLink.setDataListViews(
 				() -> ArrayUtil.append(
 					dataListViews,
 					new DataListView() {
 						{
-							setId(
-								deDataDefinitionFieldLink::
-									getDeDataDefinitionFieldLinkId);
+							setId(deDataListView::getDeDataListViewId);
 							setName(
 								() -> LocalizedValueUtil.toStringObjectMap(
 									deDataListView.getNameMap()));

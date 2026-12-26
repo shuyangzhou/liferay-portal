@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Plugin;
 import com.liferay.portal.kernel.plugin.PluginPackage;
 import com.liferay.portal.kernel.util.HashMapDictionary;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.osgi.web.servlet.JSPServletFactory;
@@ -833,8 +834,17 @@ public class WabBundleProcessor {
 				outputStream, StandardCharsets.UTF_8)) {
 
 			writer.write(
-				"last.modified=" + _bundle.getLastModified() +
-					StringPool.NEW_LINE);
+				StringBundler.concat(
+					"last.modified=", _bundle.getLastModified(),
+					"\nscanning.blacklist=",
+					StringUtil.merge(
+						PropsValues.
+							MODULE_FRAMEWORK_WEB_SERVLET_ANNOTATION_SCANNING_BLACKLIST),
+					"\nscanning.whitelist=",
+					StringUtil.merge(
+						PropsValues.
+							MODULE_FRAMEWORK_WEB_SERVLET_ANNOTATION_SCANNING_WHITELIST),
+					StringPool.NEW_LINE));
 
 			if (annotatedClasses.isEmpty()) {
 				writer.write("annotated.classes=\n");

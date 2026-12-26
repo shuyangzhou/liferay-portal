@@ -35,8 +35,6 @@ public class CommercePricingConstants {
 
 	public static final String TAX_INCLUDED_IN_PRICE = "tax-included";
 
-	public static final String VERSION_1_0 = "v1.0";
-
 	public static final String VERSION_2_0 = "v2.0";
 
 }

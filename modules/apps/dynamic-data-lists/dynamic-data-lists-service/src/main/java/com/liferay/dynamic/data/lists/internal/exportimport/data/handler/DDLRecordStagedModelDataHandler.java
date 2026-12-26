@@ -5,10 +5,12 @@
 
 package com.liferay.dynamic.data.lists.internal.exportimport.data.handler;
 
-import com.liferay.dynamic.data.lists.internal.exportimport.staged.model.repository.DDLRecordStagedModelRepositoryUtil;
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
+import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
+import com.liferay.dynamic.data.lists.service.DDLRecordLocalService;
 import com.liferay.dynamic.data.lists.service.DDLRecordSetLocalService;
+import com.liferay.dynamic.data.lists.service.DDLRecordVersionLocalService;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
@@ -27,12 +29,14 @@ import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.xml.Element;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -133,16 +137,15 @@ public class DDLRecordStagedModelDataHandler
 		if ((existingRecord == null) ||
 			!portletDataContext.isDataStrategyMirror()) {
 
-			importedRecord = DDLRecordStagedModelRepositoryUtil.addStagedModel(
+			importedRecord = _addDDLRecord(
 				portletDataContext, importedRecord, ddmFormValues);
 		}
 		else {
 			importedRecord.setMvccVersion(existingRecord.getMvccVersion());
 			importedRecord.setRecordId(existingRecord.getRecordId());
 
-			importedRecord =
-				DDLRecordStagedModelRepositoryUtil.updateStagedModel(
-					portletDataContext, importedRecord, ddmFormValues);
+			importedRecord = _updateDDLRecord(
+				portletDataContext, importedRecord, ddmFormValues);
 		}
 
 		portletDataContext.importClassedModel(record, importedRecord);
@@ -182,6 +185,28 @@ public class DDLRecordStagedModelDataHandler
 
 			throw portletDataException;
 		}
+	}
+
+	private DDLRecord _addDDLRecord(
+			PortletDataContext portletDataContext, DDLRecord ddlRecord,
+			DDMFormValues ddmFormValues)
+		throws Exception {
+
+		ServiceContext serviceContext = portletDataContext.createServiceContext(
+			ddlRecord);
+
+		if (portletDataContext.isDataStrategyMirror()) {
+			serviceContext.setUuid(ddlRecord.getUuid());
+		}
+
+		DDLRecord importedRecord = _ddlRecordLocalService.addRecord(
+			portletDataContext.getUserId(ddlRecord.getUserUuid()),
+			ddlRecord.getGroupId(), ddlRecord.getRecordSetId(),
+			ddlRecord.getDisplayIndex(), ddmFormValues, serviceContext);
+
+		_updateVersions(importedRecord, ddlRecord.getVersion());
+
+		return importedRecord;
 	}
 
 	private void _exportDDMFormValues(
@@ -242,6 +267,47 @@ public class DDLRecordStagedModelDataHandler
 		return ddmFormValuesSerializerSerializeResponse.getContent();
 	}
 
+	private DDLRecord _updateDDLRecord(
+			PortletDataContext portletDataContext, DDLRecord ddlRecord,
+			DDMFormValues ddmFormValues)
+		throws Exception {
+
+		ServiceContext serviceContext = portletDataContext.createServiceContext(
+			ddlRecord);
+
+		DDLRecord importedRecord = _ddlRecordLocalService.updateRecord(
+			portletDataContext.getUserId(ddlRecord.getUserUuid()),
+			ddlRecord.getRecordId(), false, ddlRecord.getDisplayIndex(),
+			ddmFormValues, serviceContext);
+
+		_updateVersions(importedRecord, ddlRecord.getVersion());
+
+		return importedRecord;
+	}
+
+	private void _updateVersions(DDLRecord importedRecord, String version)
+		throws Exception {
+
+		if (Objects.equals(importedRecord.getVersion(), version)) {
+			return;
+		}
+
+		DDLRecordVersion importedRecordVersion =
+			importedRecord.getRecordVersion();
+
+		importedRecordVersion.setVersion(version);
+
+		_ddlRecordVersionLocalService.updateDDLRecordVersion(
+			importedRecordVersion);
+
+		importedRecord.setVersion(version);
+
+		_ddlRecordLocalService.updateDDLRecord(importedRecord);
+	}
+
+	@Reference
+	private DDLRecordLocalService _ddlRecordLocalService;
+
 	@Reference
 	private DDLRecordSetLocalService _ddlRecordSetLocalService;
 
@@ -249,6 +315,9 @@ public class DDLRecordStagedModelDataHandler
 		target = "(model.class.name=com.liferay.dynamic.data.lists.model.DDLRecord)"
 	)
 	private StagedModelRepository<DDLRecord> _ddlRecordStagedModelRepository;
+
+	@Reference
+	private DDLRecordVersionLocalService _ddlRecordVersionLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.dynamic.data.mapping.storage.DDMFormValues)"

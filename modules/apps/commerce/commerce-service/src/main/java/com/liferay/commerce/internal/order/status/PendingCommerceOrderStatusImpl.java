@@ -57,26 +57,27 @@ public class PendingCommerceOrderStatusImpl implements CommerceOrderStatus {
 		commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
 			commerceOrder);
 
-		if (isWorkflowEnabled(commerceOrder)) {
-
-			// Commerce order
-
-			commerceOrder.setStatus(WorkflowConstants.STATUS_PENDING);
-
-			// Workflow
-
-			ServiceContext serviceContext = new ServiceContext();
-
-			serviceContext.setScopeGroupId(commerceOrder.getGroupId());
-			serviceContext.setUserId(userId);
-			serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
-
-			commerceOrder = WorkflowHandlerRegistryUtil.startWorkflowInstance(
-				commerceOrder.getCompanyId(), commerceOrder.getScopeGroupId(),
-				userId, CommerceOrder.class.getName(),
-				commerceOrder.getCommerceOrderId(), commerceOrder,
-				serviceContext, new HashMap<>());
+		if (!isWorkflowEnabled(commerceOrder)) {
+			return commerceOrder;
 		}
+
+		// Commerce order
+
+		commerceOrder.setStatus(WorkflowConstants.STATUS_PENDING);
+
+		// Workflow
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setScopeGroupId(commerceOrder.getGroupId());
+		serviceContext.setUserId(userId);
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
+
+		commerceOrder = WorkflowHandlerRegistryUtil.startWorkflowInstance(
+			commerceOrder.getCompanyId(), commerceOrder.getScopeGroupId(),
+			userId, CommerceOrder.class.getName(),
+			commerceOrder.getCommerceOrderId(), commerceOrder, serviceContext,
+			new HashMap<>());
 
 		return _commerceOrderLocalService.updateCommerceOrder(commerceOrder);
 	}

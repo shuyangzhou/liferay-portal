@@ -42,6 +42,9 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.configuration.DefaultSearchResultPermissionFilterConfiguration;
 import com.liferay.portal.search.constants.SearchContextAttributes;
+import com.liferay.portal.search.filter.ComplexQueryPart;
+import com.liferay.portal.search.query.QueriesUtil;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 
@@ -64,6 +67,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -259,6 +263,7 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 		ThemeDisplay themeDisplay, ResourceRequest resourceRequest,
 		WorkbookBuilder workbookBuilder) {
 
+		String createDate = null;
 		int searchQueryResultWindowLimit =
 			_defaultSearchResultPermissionFilterConfiguration.
 				searchQueryResultWindowLimit();
@@ -266,7 +271,8 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 
 		while (true) {
 			SearchResponse searchResponse = _getSearchResponse(
-				start + searchQueryResultWindowLimit, resourceRequest, start);
+				createDate, start + searchQueryResultWindowLimit,
+				resourceRequest, start);
 
 			List<Document> documents = searchResponse.getDocuments71();
 
@@ -275,6 +281,16 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 			}
 
 			for (Document document : documents) {
+				String documentCreateDate = document.get(
+					_CREATE_DATE_FIELD_NAME);
+
+				if (!documentCreateDate.equals(createDate)) {
+					createDate = documentCreateDate;
+					start = 0;
+				}
+
+				start++;
+
 				ContentDashboardItem<?> contentDashboardItem =
 					_toContentDashboardItem(document);
 
@@ -282,22 +298,27 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 					continue;
 				}
 
+				if (workbookBuilder.isFull()) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							"The content dashboard has more items than an " +
+								"XLS sheet has rows");
+					}
+
+					return;
+				}
+
 				workbookBuilder.row();
 
 				_addWorkbookCell(
 					contentDashboardItem, themeDisplay, workbookBuilder);
 			}
-
-			if (documents.size() < searchQueryResultWindowLimit) {
-				break;
-			}
-
-			start = start + searchQueryResultWindowLimit;
 		}
 	}
 
 	private SearchResponse _getSearchResponse(
-		int end, ResourceRequest resourceRequest, int start) {
+		String createDate, int end, ResourceRequest resourceRequest,
+		int start) {
 
 		SearchContext searchContext = new ContentDashboardSearchContextBuilder(
 			_portal.getHttpServletRequest(resourceRequest),
@@ -317,11 +338,25 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 			SearchContextAttributes.ATTRIBUTE_KEY_FALLBACK_TO_LAST_PAGE,
 			Boolean.FALSE);
 
-		return _searcher.search(
+		SearchRequestBuilder searchRequestBuilder =
 			ContentDashboardSearchRequestBuilderUtil.builder(
 				_contentDashboardItemFactoryRegistry,
-				_infoSearchClassMapperRegistry, searchContext
-			).build());
+				_infoSearchClassMapperRegistry, searchContext);
+
+		searchRequestBuilder.addSelectedFieldNames(_CREATE_DATE_FIELD_NAME);
+
+		if (createDate != null) {
+			searchRequestBuilder.addComplexQueryPart(
+				new ComplexQueryPart.Builder(
+				).occur(
+					"filter"
+				).query(
+					QueriesUtil.rangeTerm(
+						_CREATE_DATE_FIELD_NAME, true, true, createDate, null)
+				).build());
+		}
+
+		return _searcher.search(searchRequestBuilder.build());
 	}
 
 	private ContentDashboardItem<?> _toContentDashboardItem(Document document) {
@@ -383,6 +418,9 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 
 		return String.valueOf(value);
 	}
+
+	private static final String _CREATE_DATE_FIELD_NAME =
+		Field.getSortableFieldName(Field.CREATE_DATE);
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		GetContentDashboardItemsXlsMVCResourceCommand.class);
@@ -453,6 +491,14 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 			return this;
 		}
 
+		public boolean isFull() {
+			if (_rowIndex == SpreadsheetVersion.EXCEL97.getMaxRows()) {
+				return true;
+			}
+
+			return false;
+		}
+
 		public WorkbookBuilder localizedCell(String value) {
 			return cell(_language.get(_locale, value));
 		}
@@ -467,7 +513,7 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 		private int _cellIndex;
 		private final Locale _locale;
 		private Row _row;
-		private short _rowIndex;
+		private int _rowIndex;
 		private final Sheet _sheet;
 		private final Workbook _workbook = new HSSFWorkbook();
 

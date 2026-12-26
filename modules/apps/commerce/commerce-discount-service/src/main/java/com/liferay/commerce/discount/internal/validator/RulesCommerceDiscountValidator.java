@@ -24,8 +24,6 @@ import java.util.List;
 public class RulesCommerceDiscountValidator
 	implements CommerceDiscountValidator {
 
-	public static final String KEY = "rules";
-
 	public RulesCommerceDiscountValidator(
 		CommerceDiscountRuleLocalService commerceDiscountRuleLocalService,
 		CommerceDiscountRuleTypeRegistry commerceDiscountRuleTypeRegistry) {

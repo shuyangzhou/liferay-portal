@@ -11,27 +11,17 @@ package com.liferay.commerce.frontend.model;
  */
 public class HeaderActionModel {
 
-	public HeaderActionModel() {
-	}
-
 	public HeaderActionModel(
 		String additionalClasses, String href, String id, String label) {
 
-		_additionalClasses = additionalClasses;
-		_href = href;
-		_id = id;
-		_label = label;
+		this(additionalClasses, null, href, id, label, null);
 	}
 
 	public HeaderActionModel(
 		String additionalClasses, String formId, String href, String id,
 		String label) {
 
-		_additionalClasses = additionalClasses;
-		_formId = formId;
-		_href = href;
-		_id = id;
-		_label = label;
+		this(additionalClasses, formId, href, id, label, null);
 	}
 
 	public HeaderActionModel(
@@ -74,31 +64,11 @@ public class HeaderActionModel {
 		_additionalClasses = additionalClasses;
 	}
 
-	public void setFormId(String formId) {
-		_formId = formId;
-	}
-
-	public void setHref(String href) {
-		_href = href;
-	}
-
-	public void setId(String id) {
-		_id = id;
-	}
-
-	public void setLabel(String label) {
-		_label = label;
-	}
-
-	public void setSubmitButtonId(String submitButtonId) {
-		_submitButtonId = submitButtonId;
-	}
-
 	private String _additionalClasses;
-	private String _formId;
-	private String _href;
-	private String _id;
-	private String _label;
-	private String _submitButtonId;
+	private final String _formId;
+	private final String _href;
+	private final String _id;
+	private final String _label;
+	private final String _submitButtonId;
 
 }

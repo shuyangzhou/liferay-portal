@@ -11,7 +11,6 @@ import com.liferay.commerce.notification.CommerceNotificationSender;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.messaging.BaseMessageListener;
 import com.liferay.portal.kernel.messaging.DestinationNames;
@@ -33,8 +32,7 @@ public class CommerceSubscriptionStatusMessageListener
 
 	@Override
 	protected void doReceive(Message message) throws Exception {
-		JSONObject jsonObject = _jsonFactory.createJSONObject(
-			String.valueOf(message.getPayload()));
+		JSONObject jsonObject = (JSONObject)message.getPayload();
 
 		int subscriptionStatus = jsonObject.getInt("subscriptionStatus");
 
@@ -66,8 +64,5 @@ public class CommerceSubscriptionStatusMessageListener
 	@Reference
 	private CommerceSubscriptionEntryLocalService
 		_commerceSubscriptionEntryLocalService;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 }

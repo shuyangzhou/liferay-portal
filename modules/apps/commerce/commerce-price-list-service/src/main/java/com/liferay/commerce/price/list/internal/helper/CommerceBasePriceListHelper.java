@@ -66,17 +66,6 @@ public class CommerceBasePriceListHelper {
 			serviceContext);
 	}
 
-	public void deleteCatalogBaseCommercePriceList(
-			CommerceCatalog commerceCatalog)
-		throws PortalException {
-
-		_deleteCatalogBaseCommercePriceList(
-			commerceCatalog, CommercePriceListConstants.TYPE_PRICE_LIST);
-
-		_deleteCatalogBaseCommercePriceList(
-			commerceCatalog, CommercePriceListConstants.TYPE_PROMOTION);
-	}
-
 	private void _addCatalogBaseCommercePriceList(
 			CommerceCatalog commerceCatalog, String type, String name,
 			ServiceContext serviceContext)
@@ -96,21 +85,6 @@ public class CommerceBasePriceListHelper {
 			_commercePriceListLocalService.addCatalogBaseCommercePriceList(
 				serviceContext.getUserId(), commerceCatalog.getGroupId(),
 				commerceCurrency.getCode(), name, type, serviceContext);
-		}
-	}
-
-	private void _deleteCatalogBaseCommercePriceList(
-			CommerceCatalog commerceCatalog, String type)
-		throws PortalException {
-
-		CommercePriceList catalogBaseCommercePriceList =
-			_commercePriceListLocalService.
-				fetchCatalogBaseCommercePriceListByType(
-					commerceCatalog.getGroupId(), type);
-
-		if (catalogBaseCommercePriceList != null) {
-			_commercePriceListLocalService.forceDeleteCommercePriceList(
-				catalogBaseCommercePriceList);
 		}
 	}
 

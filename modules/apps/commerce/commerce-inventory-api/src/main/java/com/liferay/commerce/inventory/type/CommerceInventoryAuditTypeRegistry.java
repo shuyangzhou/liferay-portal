@@ -5,15 +5,11 @@
 
 package com.liferay.commerce.inventory.type;
 
-import java.util.List;
-
 /**
  * @author Alessio Antonio Rendina
  */
 public interface CommerceInventoryAuditTypeRegistry {
 
 	public CommerceInventoryAuditType getCommerceInventoryAuditType(String key);
-
-	public List<CommerceInventoryAuditType> getCommerceInventoryAuditTypes();
 
 }

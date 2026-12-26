@@ -1044,55 +1044,7 @@ public class CommerceOrderLocalServiceImpl
 
 		commerceOrder = getCommerceOrder(commerceOrderId);
 
-		CommerceMoney subtotalCommerceMoney = commerceOrderPrice.getSubtotal();
-		CommerceMoney shippingValueCommerceMoney =
-			commerceOrderPrice.getShippingValue();
-		CommerceMoney taxValueCommerceMoney = commerceOrderPrice.getTaxValue();
-		CommerceMoney totalCommerceMoney = commerceOrderPrice.getTotal();
-		CommerceMoney subtotalWithTaxAmountCommerceMoney =
-			commerceOrderPrice.getSubtotalWithTaxAmount();
-		CommerceMoney shippingValueWithTaxAmountCommerceMoney =
-			commerceOrderPrice.getShippingValueWithTaxAmount();
-		CommerceMoney totalWithTaxAmountCommerceMoney =
-			commerceOrderPrice.getTotalWithTaxAmount();
-
-		commerceOrder.setShippingAmount(shippingValueCommerceMoney.getPrice());
-		commerceOrder.setSubtotal(subtotalCommerceMoney.getPrice());
-		commerceOrder.setTaxAmount(taxValueCommerceMoney.getPrice());
-		commerceOrder.setTotal(totalCommerceMoney.getPrice());
-
-		if (subtotalWithTaxAmountCommerceMoney != null) {
-			commerceOrder.setSubtotalWithTaxAmount(
-				subtotalWithTaxAmountCommerceMoney.getPrice());
-		}
-
-		if (shippingValueWithTaxAmountCommerceMoney != null) {
-			commerceOrder.setShippingWithTaxAmount(
-				shippingValueWithTaxAmountCommerceMoney.getPrice());
-		}
-
-		if (totalWithTaxAmountCommerceMoney != null) {
-			commerceOrder.setTotalWithTaxAmount(
-				totalWithTaxAmountCommerceMoney.getPrice());
-		}
-
-		_setCommerceOrderSubtotalDiscountValue(
-			commerceOrder, commerceOrderPrice.getSubtotalDiscountValue(),
-			false);
-		_setCommerceOrderShippingDiscountValue(
-			commerceOrder, commerceOrderPrice.getShippingDiscountValue(),
-			false);
-		_setCommerceOrderTotalDiscountValue(
-			commerceOrder, commerceOrderPrice.getTotalDiscountValue(), false);
-		_setCommerceOrderSubtotalDiscountValue(
-			commerceOrder,
-			commerceOrderPrice.getSubtotalDiscountValueWithTaxAmount(), true);
-		_setCommerceOrderShippingDiscountValue(
-			commerceOrder,
-			commerceOrderPrice.getShippingDiscountValueWithTaxAmount(), true);
-		_setCommerceOrderTotalDiscountValue(
-			commerceOrder,
-			commerceOrderPrice.getTotalDiscountValueWithTaxAmount(), true);
+		_setCommerceOrderPrices(commerceOrder, commerceOrderPrice);
 
 		return commerceOrderLocalService.updateCommerceOrder(commerceOrder);
 	}
@@ -2731,55 +2683,7 @@ public class CommerceOrderLocalServiceImpl
 			_commerceOrderPriceCalculation.getCommerceOrderPrice(
 				commerceOrder, false, commerceContext);
 
-		CommerceMoney subtotalCommerceMoney = commerceOrderPrice.getSubtotal();
-		CommerceMoney shippingValueCommerceMoney =
-			commerceOrderPrice.getShippingValue();
-		CommerceMoney taxValueCommerceMoney = commerceOrderPrice.getTaxValue();
-		CommerceMoney totalCommerceMoney = commerceOrderPrice.getTotal();
-		CommerceMoney subtotalWithTaxAmountCommerceMoney =
-			commerceOrderPrice.getSubtotalWithTaxAmount();
-		CommerceMoney shippingValueWithTaxAmountCommerceMoney =
-			commerceOrderPrice.getShippingValueWithTaxAmount();
-		CommerceMoney totalWithTaxAmountCommerceMoney =
-			commerceOrderPrice.getTotalWithTaxAmount();
-
-		commerceOrder.setShippingAmount(shippingValueCommerceMoney.getPrice());
-		commerceOrder.setSubtotal(subtotalCommerceMoney.getPrice());
-		commerceOrder.setTaxAmount(taxValueCommerceMoney.getPrice());
-		commerceOrder.setTotal(totalCommerceMoney.getPrice());
-
-		if (subtotalWithTaxAmountCommerceMoney != null) {
-			commerceOrder.setSubtotalWithTaxAmount(
-				subtotalWithTaxAmountCommerceMoney.getPrice());
-		}
-
-		if (shippingValueWithTaxAmountCommerceMoney != null) {
-			commerceOrder.setShippingWithTaxAmount(
-				shippingValueWithTaxAmountCommerceMoney.getPrice());
-		}
-
-		if (totalWithTaxAmountCommerceMoney != null) {
-			commerceOrder.setTotalWithTaxAmount(
-				totalWithTaxAmountCommerceMoney.getPrice());
-		}
-
-		_setCommerceOrderSubtotalDiscountValue(
-			commerceOrder, commerceOrderPrice.getSubtotalDiscountValue(),
-			false);
-		_setCommerceOrderShippingDiscountValue(
-			commerceOrder, commerceOrderPrice.getShippingDiscountValue(),
-			false);
-		_setCommerceOrderTotalDiscountValue(
-			commerceOrder, commerceOrderPrice.getTotalDiscountValue(), false);
-		_setCommerceOrderSubtotalDiscountValue(
-			commerceOrder,
-			commerceOrderPrice.getSubtotalDiscountValueWithTaxAmount(), true);
-		_setCommerceOrderShippingDiscountValue(
-			commerceOrder,
-			commerceOrderPrice.getShippingDiscountValueWithTaxAmount(), true);
-		_setCommerceOrderTotalDiscountValue(
-			commerceOrder,
-			commerceOrderPrice.getTotalDiscountValueWithTaxAmount(), true);
+		_setCommerceOrderPrices(commerceOrder, commerceOrderPrice);
 
 		return commerceOrderPersistence.update(commerceOrder);
 	}
@@ -3255,6 +3159,60 @@ public class CommerceOrderLocalServiceImpl
 		commerceOrder.setTaxAmount(taxAmount);
 		commerceOrder.setTotal(total);
 		commerceOrder.setTotalWithTaxAmount(totalWithTaxAmount);
+	}
+
+	private void _setCommerceOrderPrices(
+		CommerceOrder commerceOrder, CommerceOrderPrice commerceOrderPrice) {
+
+		CommerceMoney subtotalCommerceMoney = commerceOrderPrice.getSubtotal();
+		CommerceMoney shippingValueCommerceMoney =
+			commerceOrderPrice.getShippingValue();
+		CommerceMoney taxValueCommerceMoney = commerceOrderPrice.getTaxValue();
+		CommerceMoney totalCommerceMoney = commerceOrderPrice.getTotal();
+		CommerceMoney subtotalWithTaxAmountCommerceMoney =
+			commerceOrderPrice.getSubtotalWithTaxAmount();
+		CommerceMoney shippingValueWithTaxAmountCommerceMoney =
+			commerceOrderPrice.getShippingValueWithTaxAmount();
+		CommerceMoney totalWithTaxAmountCommerceMoney =
+			commerceOrderPrice.getTotalWithTaxAmount();
+
+		commerceOrder.setShippingAmount(shippingValueCommerceMoney.getPrice());
+		commerceOrder.setSubtotal(subtotalCommerceMoney.getPrice());
+		commerceOrder.setTaxAmount(taxValueCommerceMoney.getPrice());
+		commerceOrder.setTotal(totalCommerceMoney.getPrice());
+
+		if (subtotalWithTaxAmountCommerceMoney != null) {
+			commerceOrder.setSubtotalWithTaxAmount(
+				subtotalWithTaxAmountCommerceMoney.getPrice());
+		}
+
+		if (shippingValueWithTaxAmountCommerceMoney != null) {
+			commerceOrder.setShippingWithTaxAmount(
+				shippingValueWithTaxAmountCommerceMoney.getPrice());
+		}
+
+		if (totalWithTaxAmountCommerceMoney != null) {
+			commerceOrder.setTotalWithTaxAmount(
+				totalWithTaxAmountCommerceMoney.getPrice());
+		}
+
+		_setCommerceOrderSubtotalDiscountValue(
+			commerceOrder, commerceOrderPrice.getSubtotalDiscountValue(),
+			false);
+		_setCommerceOrderShippingDiscountValue(
+			commerceOrder, commerceOrderPrice.getShippingDiscountValue(),
+			false);
+		_setCommerceOrderTotalDiscountValue(
+			commerceOrder, commerceOrderPrice.getTotalDiscountValue(), false);
+		_setCommerceOrderSubtotalDiscountValue(
+			commerceOrder,
+			commerceOrderPrice.getSubtotalDiscountValueWithTaxAmount(), true);
+		_setCommerceOrderShippingDiscountValue(
+			commerceOrder,
+			commerceOrderPrice.getShippingDiscountValueWithTaxAmount(), true);
+		_setCommerceOrderTotalDiscountValue(
+			commerceOrder,
+			commerceOrderPrice.getTotalDiscountValueWithTaxAmount(), true);
 	}
 
 	private void _setCommerceOrderShippingDiscountValue(

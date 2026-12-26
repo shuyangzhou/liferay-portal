@@ -70,7 +70,6 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.Theme;
-import com.liferay.portal.kernel.model.ThemeSetting;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
@@ -107,7 +106,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -245,8 +243,6 @@ public class SpeedwellSiteInitializer implements SiteInitializer {
 				_commerceCatalogLocalService.deleteCommerceCatalog(
 					commerceCatalog);
 			}
-
-			_setThemeSettings(serviceContext);
 		}
 		catch (InitializationException initializationException) {
 			throw initializationException;
@@ -433,11 +429,6 @@ public class SpeedwellSiteInitializer implements SiteInitializer {
 
 	private JSONArray _getJSONArray(String name) throws Exception {
 		return _jsonFactory.createJSONArray(
-			SpeedwellDependencyResolverUtil.getJSON(name));
-	}
-
-	private JSONObject _getJSONObject(String name) throws Exception {
-		return _jsonFactory.createJSONObject(
 			SpeedwellDependencyResolverUtil.getJSON(name));
 	}
 
@@ -941,23 +932,6 @@ public class SpeedwellSiteInitializer implements SiteInitializer {
 		}
 	}
 
-	private void _setThemeSettings(ServiceContext serviceContext)
-		throws Exception {
-
-		JSONObject themeSettingsJSONObject = _getJSONObject(
-			"theme-settings.json");
-
-		Iterator<String> iterator = themeSettingsJSONObject.keys();
-
-		while (iterator.hasNext()) {
-			String key = iterator.next();
-
-			String value = themeSettingsJSONObject.getString(key);
-
-			_updateThemeSetting(key, value, serviceContext);
-		}
-	}
-
 	private void _updateLogo(ServiceContext serviceContext) throws Exception {
 		ClassLoader classLoader =
 			SpeedwellDependencyResolverUtil.getImageClassLoader();
@@ -970,24 +944,6 @@ public class SpeedwellSiteInitializer implements SiteInitializer {
 
 		_cpFileImporter.updateLogo(file, false, true, serviceContext);
 		_cpFileImporter.updateLogo(file, true, true, serviceContext);
-	}
-
-	private void _updateThemeSetting(
-		String key, String value, ServiceContext serviceContext) {
-
-		Theme theme = _themeLocalService.fetchTheme(
-			serviceContext.getCompanyId(), _SPEEDWELL_THEME_ID);
-
-		if (theme == null) {
-			return;
-		}
-
-		Map<String, ThemeSetting> configurableSettings =
-			theme.getConfigurableSettings();
-
-		ThemeSetting themeSetting = configurableSettings.get(key);
-
-		themeSetting.setValue(value);
 	}
 
 	private void _updateUserRole(ServiceContext serviceContext)

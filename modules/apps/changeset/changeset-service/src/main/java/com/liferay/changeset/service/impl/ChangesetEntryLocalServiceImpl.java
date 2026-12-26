@@ -180,6 +180,10 @@ public class ChangesetEntryLocalServiceImpl
 	public long getChangesetEntriesCount(
 		long changesetCollectionId, long classNameId, Set<Long> classPKs) {
 
+		if (SetUtil.isEmpty(classPKs)) {
+			return 0;
+		}
+
 		DynamicQuery dynamicQuery = dynamicQuery();
 
 		dynamicQuery.add(
@@ -187,13 +191,7 @@ public class ChangesetEntryLocalServiceImpl
 				"changesetCollectionId", changesetCollectionId));
 		dynamicQuery.add(
 			RestrictionsFactoryUtil.eq("classNameId", classNameId));
-
-		if (SetUtil.isNotEmpty(classPKs)) {
-			dynamicQuery.add(RestrictionsFactoryUtil.in("classPK", classPKs));
-		}
-		else {
-			return 0;
-		}
+		dynamicQuery.add(RestrictionsFactoryUtil.in("classPK", classPKs));
 
 		return dynamicQueryCount(dynamicQuery);
 	}

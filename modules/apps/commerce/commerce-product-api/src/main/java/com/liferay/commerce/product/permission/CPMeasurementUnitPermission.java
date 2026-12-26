@@ -34,9 +34,4 @@ public interface CPMeasurementUnitPermission {
 			String actionId)
 		throws PortalException;
 
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] cpMeasurementUnitIds,
-			String actionId)
-		throws PortalException;
-
 }

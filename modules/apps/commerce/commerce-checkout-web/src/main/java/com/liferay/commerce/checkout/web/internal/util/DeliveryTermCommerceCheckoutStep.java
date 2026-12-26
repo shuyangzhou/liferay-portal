@@ -5,41 +5,16 @@
 
 package com.liferay.commerce.checkout.web.internal.util;
 
-import com.liferay.account.model.AccountEntry;
-import com.liferay.commerce.checkout.helper.CommerceCheckoutStepHttpHelper;
-import com.liferay.commerce.checkout.web.internal.display.context.TermCommerceCheckoutStepDisplayContext;
-import com.liferay.commerce.constants.CommerceCheckoutWebKeys;
 import com.liferay.commerce.constants.CommerceOrderActionKeys;
-import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
-import com.liferay.commerce.service.CommerceOrderLocalService;
-import com.liferay.commerce.service.CommerceShippingMethodLocalService;
-import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionLocalService;
-import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
-import com.liferay.commerce.util.BaseCommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStep;
-import com.liferay.commerce.util.CommerceShippingEngineRegistry;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
-import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
-import jakarta.portlet.ActionResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Luca Pellizzon
@@ -51,7 +26,8 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = CommerceCheckoutStep.class
 )
-public class DeliveryTermCommerceCheckoutStep extends BaseCommerceCheckoutStep {
+public class DeliveryTermCommerceCheckoutStep
+	extends BaseTermCommerceCheckoutStep {
 
 	public static final String NAME = "delivery-terms";
 
@@ -61,134 +37,39 @@ public class DeliveryTermCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 	}
 
 	@Override
-	public boolean isActive(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws Exception {
-
-		CommerceOrder commerceOrder =
-			(CommerceOrder)httpServletRequest.getAttribute(
-				CommerceCheckoutWebKeys.COMMERCE_ORDER);
-
-		boolean activeDeliveryTermCommerceCheckoutStep =
-			_commerceCheckoutStepHttpHelper.
-				isActiveDeliveryTermCommerceCheckoutStep(
-					httpServletRequest, commerceOrder,
-					_language.getLanguageId(
-						_portal.getLocale(httpServletRequest)));
-
-		commerceOrder = (CommerceOrder)httpServletRequest.getAttribute(
-			CommerceCheckoutWebKeys.COMMERCE_ORDER);
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		PermissionChecker permissionChecker =
-			PermissionCheckerFactoryUtil.create(themeDisplay.getUser());
-
-		AccountEntry accountEntry = commerceOrder.getAccountEntry();
-
-		if (commerceOrder.isGuestOrder() || accountEntry.isPersonalAccount() ||
-			_portletResourcePermission.contains(
-				permissionChecker, accountEntry.getAccountEntryGroup(),
-				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_DELIVERY_TERMS)) {
-
-			return activeDeliveryTermCommerceCheckoutStep;
-		}
-
-		return false;
+	protected String getActionKey() {
+		return CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_DELIVERY_TERMS;
 	}
 
 	@Override
-	public void processAction(
-			ActionRequest actionRequest, ActionResponse actionResponse)
+	protected String getJspPath() {
+		return "/checkout_step/delivery_term.jsp";
+	}
+
+	@Override
+	protected boolean isActive(
+			CommerceOrder commerceOrder, HttpServletRequest httpServletRequest,
+			String languageId)
 		throws Exception {
 
-		CommerceOrder commerceOrder = (CommerceOrder)actionRequest.getAttribute(
-			CommerceCheckoutWebKeys.COMMERCE_ORDER);
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
+		return commerceCheckoutStepHttpHelper.
+			isActiveDeliveryTermCommerceCheckoutStep(
+				httpServletRequest, commerceOrder, languageId);
+	}
 
-		_commerceOrderModelResourcePermission.check(
-			themeDisplay.getPermissionChecker(), commerceOrder,
-			ActionKeys.UPDATE);
+	@Override
+	protected CommerceOrder updateTermsAndConditions(
+			ActionRequest actionRequest, CommerceOrder commerceOrder,
+			String languageId)
+		throws Exception {
 
 		long deliveryCommerceTermEntryId = ParamUtil.getLong(
 			actionRequest, "deliveryCommerceTermEntryId",
 			commerceOrder.getDeliveryCommerceTermEntryId());
 
-		commerceOrder = _commerceOrderLocalService.updateTermsAndConditions(
+		return commerceOrderLocalService.updateTermsAndConditions(
 			commerceOrder.getCommerceOrderId(), deliveryCommerceTermEntryId, 0,
-			_language.getLanguageId(actionRequest.getLocale()));
-
-		actionRequest.setAttribute(
-			CommerceCheckoutWebKeys.COMMERCE_ORDER, commerceOrder);
+			languageId);
 	}
-
-	@Override
-	public void render(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws Exception {
-
-		TermCommerceCheckoutStepDisplayContext
-			termCommerceCheckoutStepDisplayContext =
-				new TermCommerceCheckoutStepDisplayContext(
-					_commercePaymentMethodGroupRelLocalService,
-					_commerceShippingEngineRegistry,
-					_commerceShippingFixedOptionLocalService,
-					_commerceShippingMethodLocalService,
-					_commerceTermEntryLocalService, httpServletRequest);
-
-		httpServletRequest.setAttribute(
-			CommerceCheckoutWebKeys.COMMERCE_CHECKOUT_STEP_DISPLAY_CONTEXT,
-			termCommerceCheckoutStepDisplayContext);
-
-		RequestDispatcherUtil.include(
-			httpServletRequest, httpServletResponse,
-			"/checkout_step/delivery_term.jsp");
-	}
-
-	@Reference
-	private CommerceCheckoutStepHttpHelper _commerceCheckoutStepHttpHelper;
-
-	@Reference
-	private CommerceOrderLocalService _commerceOrderLocalService;
-
-	@Reference(
-		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"
-	)
-	private ModelResourcePermission<CommerceOrder>
-		_commerceOrderModelResourcePermission;
-
-	@Reference
-	private CommercePaymentMethodGroupRelLocalService
-		_commercePaymentMethodGroupRelLocalService;
-
-	@Reference
-	private CommerceShippingEngineRegistry _commerceShippingEngineRegistry;
-
-	@Reference
-	private CommerceShippingFixedOptionLocalService
-		_commerceShippingFixedOptionLocalService;
-
-	@Reference
-	private CommerceShippingMethodLocalService
-		_commerceShippingMethodLocalService;
-
-	@Reference
-	private CommerceTermEntryLocalService _commerceTermEntryLocalService;
-
-	@Reference
-	private Language _language;
-
-	@Reference
-	private Portal _portal;
-
-	@Reference(
-		target = "(resource.name=" + CommerceOrderConstants.RESOURCE_NAME + ")"
-	)
-	private PortletResourcePermission _portletResourcePermission;
 
 }

@@ -48,10 +48,6 @@ public class AssetPublisherAddItemHolder
 		return _modelResource;
 	}
 
-	public String getName() {
-		return _name;
-	}
-
 	public String getPortletId() {
 		return _portletId;
 	}

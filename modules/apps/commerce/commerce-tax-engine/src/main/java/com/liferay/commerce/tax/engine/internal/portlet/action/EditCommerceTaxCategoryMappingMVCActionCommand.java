@@ -12,14 +12,12 @@ import com.liferay.commerce.tax.exception.NoSuchTaxCategoryMappingException;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxCategoryMappingService;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -52,7 +50,10 @@ public class EditCommerceTaxCategoryMappingMVCActionCommand
 				_updateCommerceTaxCategoryMapping(actionRequest);
 			}
 			else if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceTaxCategoryMappings(actionRequest);
+				_commerceTaxCategoryMappingService.
+					deleteCommerceTaxCategoryMapping(
+						ParamUtil.getLong(
+							actionRequest, "commerceTaxCategoryMappingId"));
 			}
 		}
 		catch (Exception exception) {
@@ -72,34 +73,6 @@ public class EditCommerceTaxCategoryMappingMVCActionCommand
 			else {
 				throw exception;
 			}
-		}
-	}
-
-	private void _deleteCommerceTaxCategoryMappings(ActionRequest actionRequest)
-		throws PortalException {
-
-		long[] deleteCommerceTaxCategoryMappingIds = null;
-
-		long commerceTaxCategoryMappingId = ParamUtil.getLong(
-			actionRequest, "commerceTaxCategoryMappingId");
-
-		if (commerceTaxCategoryMappingId > 0) {
-			deleteCommerceTaxCategoryMappingIds = new long[] {
-				commerceTaxCategoryMappingId
-			};
-		}
-		else {
-			deleteCommerceTaxCategoryMappingIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest, "deleteCommerceTaxCategoryMappingIds"),
-				0L);
-		}
-
-		for (long deleteCommerceTaxCategoryMappingId :
-				deleteCommerceTaxCategoryMappingIds) {
-
-			_commerceTaxCategoryMappingService.deleteCommerceTaxCategoryMapping(
-				deleteCommerceTaxCategoryMappingId);
 		}
 	}
 

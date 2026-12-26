@@ -13,8 +13,6 @@ import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
@@ -59,7 +57,7 @@ public class DefaultAddressesJSPDynamicInclude extends BaseJSPDynamicInclude {
 				commerceChannelAccountEntryRelDisplayContext);
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			throw new IOException(portalException);
 		}
 
 		super.include(httpServletRequest, httpServletResponse, key);
@@ -69,9 +67,6 @@ public class DefaultAddressesJSPDynamicInclude extends BaseJSPDynamicInclude {
 	protected String getJspPath() {
 		return "/dynamic_include/default_commerce_addresses.jsp";
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DefaultAddressesJSPDynamicInclude.class);
 
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,

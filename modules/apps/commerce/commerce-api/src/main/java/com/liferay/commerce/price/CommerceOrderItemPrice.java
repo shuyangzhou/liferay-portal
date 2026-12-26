@@ -102,10 +102,6 @@ public class CommerceOrderItemPrice {
 		_promoPrice = promoPrice;
 	}
 
-	public void setUnitPrice(CommerceMoney unitPrice) {
-		_unitPrice = unitPrice;
-	}
-
 	private CommerceMoney _discountAmount;
 	private BigDecimal _discountPercentage;
 	private BigDecimal _discountPercentageLevel1;
@@ -115,6 +111,6 @@ public class CommerceOrderItemPrice {
 	private CommerceMoney _finalPrice;
 	private boolean _priceOnApplication;
 	private CommerceMoney _promoPrice;
-	private CommerceMoney _unitPrice;
+	private final CommerceMoney _unitPrice;
 
 }

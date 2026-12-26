@@ -31,10 +31,10 @@ public class AssetTagsNavigationDisplayContext {
 		_classNameId = PrefsParamUtil.getLong(
 			renderRequest.getPreferences(), renderRequest, "classNameId");
 
-		_themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
+		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		_scopeGroupId = _themeDisplay.getScopeGroupId();
+		_scopeGroupId = themeDisplay.getScopeGroupId();
 	}
 
 	public List<AssetTag> getAssetTags() {
@@ -86,6 +86,5 @@ public class AssetTagsNavigationDisplayContext {
 	private final RenderRequest _renderRequest;
 	private final long _scopeGroupId;
 	private Map<String, Integer> _scopedAssetCounts;
-	private final ThemeDisplay _themeDisplay;
 
 }

@@ -7,14 +7,11 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.password;
 
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTemplateContextContributor;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
+import com.liferay.dynamic.data.mapping.form.field.type.internal.util.DDMFormFieldTypeUtil;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
-import com.liferay.dynamic.data.mapping.model.LocalizedValue;
-import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderingContext;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
-import java.util.Locale;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -36,40 +33,15 @@ public class PasswordDDMFormFieldTemplateContextContributor
 
 		return HashMapBuilder.<String, Object>put(
 			"placeholder",
-			_getPlaceholder(ddmFormField, ddmFormFieldRenderingContext)
+			DDMFormFieldTypeUtil.getPropertyValue(
+				ddmFormField, ddmFormFieldRenderingContext.getLocale(),
+				"placeholder")
 		).put(
-			"tooltip", _getTooltip(ddmFormField, ddmFormFieldRenderingContext)
+			"tooltip",
+			DDMFormFieldTypeUtil.getPropertyValue(
+				ddmFormField, ddmFormFieldRenderingContext.getLocale(),
+				"tooltip")
 		).build();
-	}
-
-	private String _getPlaceholder(
-		DDMFormField ddmFormField,
-		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
-
-		LocalizedValue placeholder = (LocalizedValue)ddmFormField.getProperty(
-			"placeholder");
-
-		return _getValueString(
-			placeholder, ddmFormFieldRenderingContext.getLocale());
-	}
-
-	private String _getTooltip(
-		DDMFormField ddmFormField,
-		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
-
-		LocalizedValue tooltip = (LocalizedValue)ddmFormField.getProperty(
-			"tooltip");
-
-		return _getValueString(
-			tooltip, ddmFormFieldRenderingContext.getLocale());
-	}
-
-	private String _getValueString(Value value, Locale locale) {
-		if (value != null) {
-			return value.getString(locale);
-		}
-
-		return StringPool.BLANK;
 	}
 
 }

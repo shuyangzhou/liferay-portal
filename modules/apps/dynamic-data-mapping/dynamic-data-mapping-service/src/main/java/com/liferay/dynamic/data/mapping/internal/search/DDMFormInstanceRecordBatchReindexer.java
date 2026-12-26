@@ -9,7 +9,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecord;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
-import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
 import com.liferay.portal.search.indexer.IndexerWriter;
 
 /**
@@ -18,10 +17,8 @@ import com.liferay.portal.search.indexer.IndexerWriter;
 public class DDMFormInstanceRecordBatchReindexer {
 
 	public DDMFormInstanceRecordBatchReindexer(
-		IndexerDocumentBuilder indexerDocumentBuilder,
 		IndexerWriter<DDMFormInstanceRecord> indexerWriter) {
 
-		_indexerDocumentBuilder = indexerDocumentBuilder;
 		_indexerWriter = indexerWriter;
 	}
 
@@ -37,13 +34,10 @@ public class DDMFormInstanceRecordBatchReindexer {
 				dynamicQuery.add(formInstanceIdProperty.eq(formInstanceId));
 			});
 		indexableActionableDynamicQuery.setCompanyId(companyId);
-		indexableActionableDynamicQuery.setPerformActionMethod(
-			_indexerDocumentBuilder::getDocument);
 
 		indexableActionableDynamicQuery.performActions();
 	}
 
-	private final IndexerDocumentBuilder _indexerDocumentBuilder;
 	private final IndexerWriter<DDMFormInstanceRecord> _indexerWriter;
 
 }

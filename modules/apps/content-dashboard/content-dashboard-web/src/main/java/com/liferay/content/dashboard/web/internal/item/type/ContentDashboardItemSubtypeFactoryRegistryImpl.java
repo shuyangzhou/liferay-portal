@@ -12,9 +12,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.reflect.GenericUtil;
 
-import java.util.Collection;
-import java.util.Collections;
-
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -26,11 +23,6 @@ import org.osgi.service.component.annotations.Deactivate;
 @Component(service = ContentDashboardItemSubtypeFactoryRegistry.class)
 public class ContentDashboardItemSubtypeFactoryRegistryImpl
 	implements ContentDashboardItemSubtypeFactoryRegistry {
-
-	@Override
-	public Collection<String> getClassNames() {
-		return Collections.unmodifiableCollection(_serviceTrackerMap.keySet());
-	}
 
 	@Override
 	public ContentDashboardItemSubtypeFactory

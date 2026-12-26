@@ -106,17 +106,7 @@ public class CommerceReturnItemObjectEntryValuesContributor
 							"commerceReturnId")));
 
 		if (originalObjectEntry == null) {
-			originalObjectEntry = _objectEntryLocalService.fetchObjectEntry(
-				GetterUtil.getString(
-					values.get(
-						"r_commerceReturnToCommerceReturnItems_l_" +
-							"commerceReturnERC")),
-				ObjectDefinitionConstants.GROUP_ID_DEFAULT,
-				objectEntryContext.getObjectDefinitionId());
-
-			if (originalObjectEntry == null) {
-				return;
-			}
+			return;
 		}
 
 		Map<String, Serializable> originalValues =

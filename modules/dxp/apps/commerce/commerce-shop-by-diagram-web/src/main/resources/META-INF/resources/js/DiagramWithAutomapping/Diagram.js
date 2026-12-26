@@ -40,7 +40,6 @@ function Diagram({
 	channelId,
 	commerceAccountId: initialAccountId,
 	commerceCurrencyCode,
-	datasetDisplayId,
 	guestOrderEnabled,
 	imageURL,
 	isAdmin,
@@ -391,7 +390,6 @@ function Diagram({
 					{isAdmin ? (
 						<AdminTooltipContent
 							closeTooltip={() => setTooltipData(null)}
-							datasetDisplayId={datasetDisplayId}
 							onDelete={handleMappedProductDelete}
 							onSave={handleMappedProductSave}
 							productId={productId}
@@ -430,7 +428,6 @@ Diagram.propTypes = {
 	channelId: PropTypes.string,
 	commerceAccountId: PropTypes.string,
 	commerceCurrencyCode: PropTypes.string,
-	datasetDisplayId: PropTypes.string,
 	diagramId: PropTypes.string.isRequired,
 	imageURL: PropTypes.string.isRequired,
 	isAdmin: PropTypes.bool.isRequired,

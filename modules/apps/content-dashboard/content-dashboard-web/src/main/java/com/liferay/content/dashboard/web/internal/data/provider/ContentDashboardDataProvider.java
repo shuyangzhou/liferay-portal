@@ -429,20 +429,15 @@ public class ContentDashboardDataProvider {
 		implements IncludeExcludeClause {
 
 		public IncludeExcludeClauseImpl(
-			String includeRegex, String excludeRegex) {
-
-			this(excludeRegex, null, includeRegex, null);
-		}
-
-		public IncludeExcludeClauseImpl(
 			String[] includedValues, String[] excludedValues) {
 
-			this(null, excludedValues, null, includedValues);
+			_includedValues = includedValues;
+			_excludedValues = excludedValues;
 		}
 
 		@Override
 		public String getExcludeRegex() {
-			return _excludeRegex;
+			return null;
 		}
 
 		@Override
@@ -452,7 +447,7 @@ public class ContentDashboardDataProvider {
 
 		@Override
 		public String getIncludeRegex() {
-			return _includeRegex;
+			return null;
 		}
 
 		@Override
@@ -460,19 +455,7 @@ public class ContentDashboardDataProvider {
 			return _includedValues;
 		}
 
-		private IncludeExcludeClauseImpl(
-			String excludeRegex, String[] excludedValues, String includeRegex,
-			String[] includedValues) {
-
-			_excludeRegex = excludeRegex;
-			_excludedValues = excludedValues;
-			_includeRegex = includeRegex;
-			_includedValues = includedValues;
-		}
-
-		private final String _excludeRegex;
 		private final String[] _excludedValues;
-		private final String _includeRegex;
 		private final String[] _includedValues;
 
 	}

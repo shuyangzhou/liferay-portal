@@ -30,12 +30,14 @@ public class SharingBlogsEntryContentDashboardItemAction
 
 	public SharingBlogsEntryContentDashboardItemAction(
 		BlogsEntry blogsEntry, HttpServletRequest httpServletRequest,
-		Language language, Portal portal) {
+		Language language, String mvcPath, Portal portal, Type type) {
 
 		_blogsEntry = blogsEntry;
 		_httpServletRequest = httpServletRequest;
 		_language = language;
+		_mvcPath = mvcPath;
 		_portal = portal;
+		_type = type;
 	}
 
 	@Override
@@ -55,7 +57,7 @@ public class SharingBlogsEntryContentDashboardItemAction
 
 	@Override
 	public Type getType() {
-		return Type.SHARING_BUTTON;
+		return _type;
 	}
 
 	@Override
@@ -70,7 +72,7 @@ public class SharingBlogsEntryContentDashboardItemAction
 				"com_liferay_content_dashboard_web_portlet_" +
 					"ContentDashboardAdminPortlet"
 			).setMVCPath(
-				"/sharing_button.jsp"
+				_mvcPath
 			).setParameter(
 				"className", BlogsEntry.class.getName()
 			).setParameter(
@@ -97,6 +99,8 @@ public class SharingBlogsEntryContentDashboardItemAction
 	private final BlogsEntry _blogsEntry;
 	private final HttpServletRequest _httpServletRequest;
 	private final Language _language;
+	private final String _mvcPath;
 	private final Portal _portal;
+	private final Type _type;
 
 }

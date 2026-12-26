@@ -43,8 +43,6 @@ public interface AssetPublisherCustomizer {
 	public boolean isShowEnableRelatedAssets(
 		HttpServletRequest httpServletRequest);
 
-	public boolean isShowScopeSelector(HttpServletRequest httpServletRequest);
-
 	public boolean isShowSubtypeFieldsFilter(
 		HttpServletRequest httpServletRequest);
 

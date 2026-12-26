@@ -127,18 +127,31 @@ public class ClientExtensionsServicePreAction extends Action {
 				_portal.getClassNameId(Layout.class), layout.getPlid(),
 				ClientExtensionEntryConstants.TYPE_THEME_CSS);
 
-		if ((clientExtensionEntryRels == null) ||
-			(clientExtensionEntryRels.size() != 1)) {
+		ThemeCSSCET registeredThemeCSSCET = null;
 
-			return null;
+		for (ClientExtensionEntryRel clientExtensionEntryRel :
+				clientExtensionEntryRels) {
+
+			CET cet = _cetManager.getCET(
+				layout.getCompanyId(),
+				clientExtensionEntryRel.getCETExternalReferenceCode());
+
+			if (!(cet instanceof ThemeCSSCET themeCSSCET) ||
+				!Objects.equals(themeCSSCET.getScope(), "controlPanel")) {
+
+				continue;
+			}
+
+			if ((registeredThemeCSSCET != null) &&
+				(registeredThemeCSSCET != themeCSSCET)) {
+
+				return null;
+			}
+
+			registeredThemeCSSCET = themeCSSCET;
 		}
 
-		ClientExtensionEntryRel clientExtensionEntryRel =
-			clientExtensionEntryRels.get(0);
-
-		return (ThemeCSSCET)_cetManager.getCET(
-			layout.getCompanyId(),
-			clientExtensionEntryRel.getCETExternalReferenceCode());
+		return registeredThemeCSSCET;
 	}
 
 	private String _getFaviconURL(

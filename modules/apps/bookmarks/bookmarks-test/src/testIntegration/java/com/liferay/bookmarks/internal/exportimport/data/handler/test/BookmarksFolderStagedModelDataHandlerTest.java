@@ -9,12 +9,16 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.bookmarks.model.BookmarksFolder;
 import com.liferay.bookmarks.service.BookmarksFolderLocalServiceUtil;
 import com.liferay.bookmarks.test.util.BookmarksTestUtil;
+import com.liferay.expando.kernel.model.ExpandoBridge;
+import com.liferay.expando.kernel.model.ExpandoTableConstants;
+import com.liferay.expando.kernel.service.ExpandoTableLocalServiceUtil;
 import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.HashMap;
@@ -24,6 +28,7 @@ import java.util.Map;
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
@@ -37,6 +42,28 @@ public class BookmarksFolderStagedModelDataHandlerTest
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Test
+	public void testDoImportStagedModelWithExpandoBridgeAttributes()
+		throws Exception {
+
+		BookmarksFolder folder = BookmarksTestUtil.addFolder(
+			stagingGroup.getGroupId(), RandomTestUtil.randomString());
+
+		ExpandoBridge expandoBridge = folder.getExpandoBridge();
+
+		String name = RandomTestUtil.randomString();
+
+		expandoBridge.addAttribute(name, false);
+
+		_testDoImportStagedModelWithExpandoBridgeAttributes(folder, name);
+		_testDoImportStagedModelWithExpandoBridgeAttributes(folder, name);
+
+		ExpandoTableLocalServiceUtil.deleteTable(
+			folder.getCompanyId(),
+			PortalUtil.getClassNameId(BookmarksFolder.class),
+			ExpandoTableConstants.DEFAULT_TABLE_NAME);
+	}
 
 	@Override
 	protected Map<String, List<StagedModel>> addDependentStagedModelsMap(
@@ -120,6 +147,26 @@ public class BookmarksFolderStagedModelDataHandlerTest
 		Assert.assertEquals(folder.getName(), importedFolder.getName());
 		Assert.assertEquals(
 			folder.getDescription(), importedFolder.getDescription());
+	}
+
+	private void _testDoImportStagedModelWithExpandoBridgeAttributes(
+			BookmarksFolder folder, String name)
+		throws Exception {
+
+		ExpandoBridge expandoBridge = folder.getExpandoBridge();
+		String value = RandomTestUtil.randomString();
+
+		expandoBridge.setAttribute(name, value, false);
+
+		exportImportStagedModel(folder);
+
+		BookmarksFolder importedFolder = (BookmarksFolder)getStagedModel(
+			folder.getUuid(), liveGroup);
+
+		ExpandoBridge importedExpandoBridge = importedFolder.getExpandoBridge();
+
+		Assert.assertEquals(
+			value, importedExpandoBridge.getAttribute(name, false));
 	}
 
 }

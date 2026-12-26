@@ -97,6 +97,83 @@ import java.util.Set;
  */
 public class AssetCategoriesDisplayContext {
 
+	public static String getAssetType(
+		AssetVocabulary assetVocabulary, long groupId, Locale locale,
+		String requiredMarker) {
+
+		long[] selectedClassNameIds = assetVocabulary.getSelectedClassNameIds();
+		long[] selectedClassTypePKs = assetVocabulary.getSelectedClassTypePKs();
+
+		StringBundler sb = new StringBundler();
+
+		for (int i = 0; i < selectedClassNameIds.length; i++) {
+			long classNameId = selectedClassNameIds[i];
+			long classTypePK = selectedClassTypePKs[i];
+
+			String name = LanguageUtil.get(locale, "all-asset-types");
+
+			if (classNameId != AssetCategoryConstants.ALL_CLASS_NAME_ID) {
+				if (classTypePK != -1) {
+					AssetRendererFactory<?> assetRendererFactory =
+						AssetRendererFactoryRegistryUtil.
+							getAssetRendererFactoryByClassNameId(classNameId);
+
+					ClassTypeReader classTypeReader =
+						assetRendererFactory.getClassTypeReader();
+
+					try {
+						ClassType classType = classTypeReader.getClassType(
+							classTypePK, locale);
+
+						name = classType.getName();
+					}
+					catch (PortalException portalException) {
+						if (_log.isDebugEnabled()) {
+							_log.debug(
+								"Unable to get asset type for class type " +
+									"primary key " + classTypePK,
+								portalException);
+						}
+
+						continue;
+					}
+				}
+				else {
+					try {
+						name = ResourceActionsUtil.getModelResource(
+							locale, PortalUtil.getClassName(classNameId));
+					}
+					catch (RuntimeException runtimeException) {
+						if (_log.isDebugEnabled()) {
+							_log.debug(
+								"Unable to get class type with class name ID " +
+									classNameId,
+								runtimeException);
+						}
+
+						continue;
+					}
+				}
+			}
+
+			sb.append(name);
+
+			if (assetVocabulary.isRequired(classNameId, classTypePK, groupId)) {
+				sb.append(requiredMarker);
+			}
+
+			sb.append(StringPool.COMMA_AND_SPACE);
+		}
+
+		if (sb.index() == 0) {
+			return StringPool.BLANK;
+		}
+
+		sb.setIndex(sb.index() - 1);
+
+		return sb.toString();
+	}
+
 	public AssetCategoriesDisplayContext(
 		HttpServletRequest httpServletRequest, RenderRequest renderRequest,
 		RenderResponse renderResponse) {
@@ -167,86 +244,11 @@ public class AssetCategoriesDisplayContext {
 	}
 
 	public String getAssetType(AssetVocabulary vocabulary) {
-		long[] selectedClassNameIds = vocabulary.getSelectedClassNameIds();
-		long[] selectedClassTypePKs = vocabulary.getSelectedClassTypePKs();
+		String required = LanguageUtil.get(_httpServletRequest, "required");
 
-		StringBundler sb = new StringBundler();
-
-		for (int i = 0; i < selectedClassNameIds.length; i++) {
-			long classNameId = selectedClassNameIds[i];
-			long classTypePK = selectedClassTypePKs[i];
-
-			String name = LanguageUtil.get(
-				_httpServletRequest, "all-asset-types");
-
-			if (classNameId != AssetCategoryConstants.ALL_CLASS_NAME_ID) {
-				if (classTypePK != -1) {
-					AssetRendererFactory<?> assetRendererFactory =
-						AssetRendererFactoryRegistryUtil.
-							getAssetRendererFactoryByClassNameId(classNameId);
-
-					ClassTypeReader classTypeReader =
-						assetRendererFactory.getClassTypeReader();
-
-					try {
-						ClassType classType = classTypeReader.getClassType(
-							classTypePK, _themeDisplay.getLocale());
-
-						name = classType.getName();
-					}
-					catch (PortalException portalException) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(
-								"Unable to get asset type for class type " +
-									"primary key " + classTypePK,
-								portalException);
-						}
-
-						continue;
-					}
-				}
-				else {
-					try {
-						name = ResourceActionsUtil.getModelResource(
-							_themeDisplay.getLocale(),
-							PortalUtil.getClassName(classNameId));
-					}
-					catch (RuntimeException runtimeException) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(
-								"Unable to get class type with class name ID " +
-									classNameId,
-								runtimeException);
-						}
-
-						continue;
-					}
-				}
-			}
-
-			sb.append(name);
-
-			if (vocabulary.isRequired(
-					classNameId, classTypePK,
-					_themeDisplay.getScopeGroupId())) {
-
-				sb.append(StringPool.SPACE);
-				sb.append(StringPool.STAR);
-				sb.append(StringPool.OPEN_PARENTHESIS);
-				sb.append(LanguageUtil.get(_httpServletRequest, "required"));
-				sb.append(StringPool.CLOSE_PARENTHESIS);
-			}
-
-			sb.append(StringPool.COMMA_AND_SPACE);
-		}
-
-		if (sb.index() == 0) {
-			return StringPool.BLANK;
-		}
-
-		sb.setIndex(sb.index() - 1);
-
-		return sb.toString();
+		return getAssetType(
+			vocabulary, _themeDisplay.getScopeGroupId(),
+			_themeDisplay.getLocale(), " *(" + required + ")");
 	}
 
 	public Set<Locale> getAvailableLocales() {

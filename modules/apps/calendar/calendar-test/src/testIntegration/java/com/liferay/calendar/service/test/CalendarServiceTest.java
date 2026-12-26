@@ -8,11 +8,15 @@ package com.liferay.calendar.service.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.calendar.exception.NoSuchResourceException;
 import com.liferay.calendar.model.Calendar;
+import com.liferay.calendar.model.CalendarBooking;
 import com.liferay.calendar.model.CalendarResource;
+import com.liferay.calendar.recurrence.Recurrence;
+import com.liferay.calendar.service.CalendarBookingLocalService;
 import com.liferay.calendar.service.CalendarLocalService;
 import com.liferay.calendar.service.CalendarResourceLocalService;
 import com.liferay.calendar.service.CalendarService;
 import com.liferay.calendar.test.util.CalendarStagingTestUtil;
+import com.liferay.calendar.test.util.CalendarTestUtil;
 import com.liferay.calendar.util.CalendarResourceUtil;
 import com.liferay.calendar.util.comparator.CalendarNameComparator;
 import com.liferay.petra.string.StringPool;
@@ -30,6 +34,8 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -101,6 +107,39 @@ public class CalendarServiceTest {
 
 			Assert.assertEquals(_liveGroup.getGroupId(), calendar.getGroupId());
 		}
+	}
+
+	@Test
+	public void testImportCalendarWithCancelledEvents() throws Exception {
+		_liveGroup = GroupTestUtil.addGroup();
+
+		Calendar calendar = CalendarTestUtil.addCalendar(_liveGroup);
+
+		_calendarService.importCalendar(
+			calendar.getCalendarId(),
+			StringUtil.read(
+				CalendarServiceTest.class, "dependencies/cancelled_events.ics"),
+			"ics");
+
+		List<CalendarBooking> calendarBookings =
+			_calendarBookingLocalService.getCalendarBookings(
+				calendar.getCalendarId(),
+				new int[] {WorkflowConstants.STATUS_APPROVED});
+
+		CalendarBooking calendarBooking = calendarBookings.get(0);
+
+		Assert.assertEquals("series", calendarBooking.getVEventUid());
+
+		Recurrence recurrence = calendarBooking.getRecurrenceObj();
+
+		List<java.util.Calendar> exceptionJCalendars =
+			recurrence.getExceptionJCalendars();
+
+		Assert.assertEquals(
+			exceptionJCalendars.toString(), 1, exceptionJCalendars.size());
+
+		Assert.assertEquals(
+			calendarBookings.toString(), 1, calendarBookings.size());
 	}
 
 	@Test
@@ -232,6 +271,9 @@ public class CalendarServiceTest {
 	}
 
 	private User _adminUser;
+
+	@Inject
+	private CalendarBookingLocalService _calendarBookingLocalService;
 
 	@Inject
 	private CalendarLocalService _calendarLocalService;

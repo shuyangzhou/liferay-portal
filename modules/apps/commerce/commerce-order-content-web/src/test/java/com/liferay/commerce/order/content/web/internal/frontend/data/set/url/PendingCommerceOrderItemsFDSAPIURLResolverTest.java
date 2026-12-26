@@ -60,7 +60,7 @@ public class PendingCommerceOrderItemsFDSAPIURLResolverTest {
 	}
 
 	@Test
-	public void testResolve() {
+	public void testResolve() throws Exception {
 		Assert.assertEquals(
 			_pendingCommerceOrderItemsFDSAPIURLResolver.resolve(
 				"/v1.0/carts/by-externalReferenceCode/{externalReferenceCode}" +

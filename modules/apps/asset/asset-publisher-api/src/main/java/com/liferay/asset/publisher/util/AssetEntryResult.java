@@ -17,7 +17,7 @@ import java.util.List;
 public class AssetEntryResult {
 
 	public AssetEntryResult(List<AssetEntry> assetEntries) {
-		_assetEntries = assetEntries;
+		this(null, assetEntries);
 	}
 
 	public AssetEntryResult(String title, List<AssetEntry> assetEntries) {
@@ -33,15 +33,7 @@ public class AssetEntryResult {
 		return _title;
 	}
 
-	public void setAssetEntries(List<AssetEntry> assetEntries) {
-		_assetEntries = assetEntries;
-	}
-
-	public void setTitle(String title) {
-		_title = title;
-	}
-
-	private List<AssetEntry> _assetEntries;
-	private String _title;
+	private final List<AssetEntry> _assetEntries;
+	private final String _title;
 
 }

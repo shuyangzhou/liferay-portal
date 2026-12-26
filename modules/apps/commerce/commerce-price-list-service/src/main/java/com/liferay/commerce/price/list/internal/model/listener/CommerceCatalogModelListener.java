@@ -68,19 +68,6 @@ public class CommerceCatalogModelListener
 		}
 	}
 
-	@Override
-	public void onBeforeRemove(CommerceCatalog commerceCatalog) {
-		try {
-			_commerceBasePriceListHelper.deleteCatalogBaseCommercePriceList(
-				commerceCatalog);
-		}
-		catch (PortalException portalException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(portalException);
-			}
-		}
-	}
-
 	private void _reindexCPInstances(CommerceCatalog commerceCatalog)
 		throws PortalException {
 

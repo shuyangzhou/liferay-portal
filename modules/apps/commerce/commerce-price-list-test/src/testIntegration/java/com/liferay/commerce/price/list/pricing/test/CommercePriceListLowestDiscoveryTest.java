@@ -13,6 +13,7 @@ import com.liferay.account.service.AccountGroupRelLocalServiceUtil;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
 import com.liferay.commerce.currency.model.CommerceCurrency;
+import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.price.list.constants.CommercePriceListConstants;
 import com.liferay.commerce.price.list.discovery.CommercePriceListDiscovery;
@@ -475,6 +476,41 @@ public class CommercePriceListLowestDiscoveryTest {
 	}
 
 	@Test
+	public void testRetrieveCorrectPromotionListInOtherCurrency()
+		throws Exception {
+
+		_commerceCurrency2.setRate(BigDecimal.valueOf(0.5));
+
+		_commerceCurrency2 =
+			_commerceCurrencyLocalService.updateCommerceCurrency(
+				_commerceCurrency2);
+
+		CommercePriceList commercePriceList = _addPromotion();
+
+		CPInstance cpInstance = CPTestUtil.addCPInstanceFromCatalog(
+			_commerceCatalog.getGroupId(), BigDecimal.valueOf(30));
+
+		CPDefinition cpDefinition = cpInstance.getCPDefinition();
+
+		CommercePriceEntryTestUtil.addCommercePriceEntry(
+			RandomTestUtil.randomString(), cpDefinition.getCProductId(),
+			cpInstance.getCPInstanceUuid(),
+			commercePriceList.getCommercePriceListId(), BigDecimal.TEN);
+
+		_addPromotion(
+			BigDecimal.valueOf(12),
+			CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE);
+
+		_assertPromotion(commercePriceList, cpInstance);
+
+		_assertPromotion(
+			_addPromotion(
+				BigDecimal.valueOf(-50),
+				CommercePriceModifierConstants.MODIFIER_TYPE_PERCENTAGE),
+			cpInstance);
+	}
+
+	@Test
 	public void testRetrieveCorrectPromotionListWithPriceModifications()
 		throws Exception {
 
@@ -559,6 +595,42 @@ public class CommercePriceListLowestDiscoveryTest {
 	@Rule
 	public FrutillaRule frutillaRule = new FrutillaRule();
 
+	private CommercePriceList _addPromotion() throws Exception {
+		return CommercePriceListTestUtil.addCommercePriceList(
+			_commerceCatalog.getGroupId(), false, _commerceCurrency2.getCode(),
+			CommercePriceListConstants.TYPE_PROMOTION, 1.0);
+	}
+
+	private CommercePriceList _addPromotion(BigDecimal amount, String type)
+		throws Exception {
+
+		CommercePriceList commercePriceList = _addPromotion();
+
+		CommercePriceModifierTestUtil.addCommercePriceModifier(
+			_commerceCatalog.getGroupId(), _user,
+			commercePriceList.getCommercePriceListId(), amount, type, true,
+			_serviceContext);
+
+		return commercePriceList;
+	}
+
+	private void _assertPromotion(
+			CommercePriceList commercePriceList, CPInstance cpInstance)
+		throws Exception {
+
+		CommercePriceList discoveredCommercePriceList =
+			_commercePriceListDiscovery.getCommercePriceList(
+				_commerceCatalog.getGroupId(),
+				_accountEntry.getAccountEntryId(),
+				_commerceChannel.getCommerceChannelId(), 0,
+				cpInstance.getCPInstanceUuid(), _commerceCurrency2.getCode(),
+				CommercePriceListConstants.TYPE_PROMOTION, StringPool.BLANK);
+
+		Assert.assertEquals(
+			commercePriceList.getCommercePriceListId(),
+			discoveredCommercePriceList.getCommercePriceListId());
+	}
+
 	private static final String _TYPE =
 		CommercePriceListConstants.TYPE_PRICE_LIST;
 
@@ -576,6 +648,9 @@ public class CommercePriceListLowestDiscoveryTest {
 
 	private CommerceCurrency _commerceCurrency1;
 	private CommerceCurrency _commerceCurrency2;
+
+	@Inject
+	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Inject(
 		filter = "component.name=com.liferay.commerce.price.list.internal.discovery.CommercePriceListLowestDiscoveryImpl"

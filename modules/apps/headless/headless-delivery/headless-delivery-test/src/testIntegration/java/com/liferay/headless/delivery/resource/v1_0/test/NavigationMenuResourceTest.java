@@ -243,6 +243,7 @@ public class NavigationMenuResourceTest
 			JournalArticle.class.getName(), false);
 
 		_testGetNavigationMenuWithChildNavigationMenusAndNavigationMenuItems();
+		_testGetNavigationMenuWithDefaultLanguage();
 		_testGetNavigationMenuWithNestedFields();
 		_testGetNavigationMenuWithoutNestedFields();
 		_testGetNavigationMenuWithoutViewPermission();
@@ -321,6 +322,14 @@ public class NavigationMenuResourceTest
 		super.testPostSiteNavigationMenu();
 
 		_testPostSiteNavigationMenuWithNavigationType();
+	}
+
+	@Override
+	@Test
+	public void testPutNavigationMenu() throws Exception {
+		super.testPutNavigationMenu();
+
+		_testPutNavigationMenuWithExternalReferenceCodes();
 	}
 
 	@Override
@@ -623,6 +632,23 @@ public class NavigationMenuResourceTest
 		return navigationMenu;
 	}
 
+	private NavigationMenuItem _randomNavigationMenuItem(
+		NavigationMenuItem... childNavigationMenuItems) {
+
+		return new NavigationMenuItem() {
+			{
+				externalReferenceCode = RandomTestUtil.randomString();
+				navigationMenuItems = childNavigationMenuItems;
+				type = "node";
+				typeSettings = HashMapBuilder.put(
+					"defaultLanguageId", "en_US"
+				).put(
+					"name_en_US", RandomTestUtil.randomString()
+				).build();
+			}
+		};
+	}
+
 	private NavigationMenuItem[] _randomNavigationMenuItems() {
 		return new NavigationMenuItem[] {
 			new NavigationMenuItem() {
@@ -900,6 +926,34 @@ public class NavigationMenuResourceTest
 				LocaleUtil.US.toLanguageTag(), layoutNameMap2.get(LocaleUtil.US)
 			).build(),
 			getNavigationMenu.getNavigationMenuItems()[4], "layout", false);
+	}
+
+	private void _testGetNavigationMenuWithDefaultLanguage() throws Exception {
+		NavigationMenu navigationMenu =
+			testGetNavigationMenu_addNavigationMenu();
+
+		String name = RandomTestUtil.randomString();
+
+		_addSiteNavigationMenuItem(
+			navigationMenu.getId(), "url",
+			UnicodePropertiesBuilder.create(
+				true
+			).put(
+				"defaultLanguageId", LocaleUtil.toLanguageId(LocaleUtil.SPAIN)
+			).put(
+				"name_" + LocaleUtil.toLanguageId(LocaleUtil.SPAIN), name
+			).buildString());
+
+		NavigationMenuResource navigationMenuResource =
+			_buildNavigationMenuResource(LocaleUtil.FRANCE);
+
+		navigationMenu = navigationMenuResource.getNavigationMenu(
+			navigationMenu.getId());
+
+		NavigationMenuItem navigationMenuItem =
+			navigationMenu.getNavigationMenuItems()[0];
+
+		Assert.assertEquals(name, navigationMenuItem.getName());
 	}
 
 	private void _testGetNavigationMenuWithNestedFields() throws Exception {
@@ -1294,6 +1348,70 @@ public class NavigationMenuResourceTest
 		Assert.assertEquals(
 			NavigationMenu.NavigationType.PRIMARY,
 			navigationMenu.getNavigationType());
+	}
+
+	private void _testPutNavigationMenuWithExternalReferenceCodes()
+		throws Exception {
+
+		NavigationMenuItem childNavigationMenuItem =
+			_randomNavigationMenuItem();
+
+		NavigationMenuItem navigationMenuItem1 = _randomNavigationMenuItem();
+		NavigationMenuItem navigationMenuItem2 = _randomNavigationMenuItem(
+			childNavigationMenuItem);
+
+		NavigationMenu navigationMenu = _randomNavigationMenu(false);
+
+		navigationMenu.setNavigationMenuItems(
+			new NavigationMenuItem[] {
+				navigationMenuItem1, navigationMenuItem2
+			});
+
+		NavigationMenu postNavigationMenu =
+			navigationMenuResource.postSiteNavigationMenu(
+				testGroup.getGroupId(), navigationMenu);
+
+		NavigationMenuItem[] postNavigationMenuItems =
+			postNavigationMenu.getNavigationMenuItems();
+
+		Assert.assertEquals(
+			navigationMenuItem1.getExternalReferenceCode(),
+			postNavigationMenuItems[0].getExternalReferenceCode());
+		Assert.assertEquals(
+			navigationMenuItem2.getExternalReferenceCode(),
+			postNavigationMenuItems[1].getExternalReferenceCode());
+
+		navigationMenuItem1.setNavigationMenuItems(
+			new NavigationMenuItem[] {childNavigationMenuItem});
+		navigationMenuItem2.setNavigationMenuItems(new NavigationMenuItem[0]);
+
+		NavigationMenu putNavigationMenu =
+			navigationMenuResource.putNavigationMenu(
+				postNavigationMenu.getId(), navigationMenu);
+
+		NavigationMenuItem[] putNavigationMenuItems =
+			putNavigationMenu.getNavigationMenuItems();
+
+		Assert.assertEquals(
+			postNavigationMenuItems[0].getId(),
+			putNavigationMenuItems[0].getId());
+		Assert.assertEquals(
+			postNavigationMenuItems[1].getId(),
+			putNavigationMenuItems[1].getId());
+
+		NavigationMenuItem[] childNavigationMenuItems =
+			putNavigationMenuItems[0].getNavigationMenuItems();
+
+		Assert.assertEquals(
+			childNavigationMenuItem.getExternalReferenceCode(),
+			childNavigationMenuItems[0].getExternalReferenceCode());
+
+		childNavigationMenuItems =
+			putNavigationMenuItems[1].getNavigationMenuItems();
+
+		Assert.assertEquals(
+			Arrays.toString(childNavigationMenuItems), 0,
+			childNavigationMenuItems.length);
 	}
 
 	@Inject
