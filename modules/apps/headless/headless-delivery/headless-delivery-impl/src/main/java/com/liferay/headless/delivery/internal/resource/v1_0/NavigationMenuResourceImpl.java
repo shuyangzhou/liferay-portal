@@ -47,6 +47,7 @@ import com.liferay.site.navigation.constants.SiteNavigationActionKeys;
 import com.liferay.site.navigation.constants.SiteNavigationConstants;
 import com.liferay.site.navigation.model.SiteNavigationMenu;
 import com.liferay.site.navigation.model.SiteNavigationMenuItem;
+import com.liferay.site.navigation.service.SiteNavigationMenuItemLocalService;
 import com.liferay.site.navigation.service.SiteNavigationMenuItemService;
 import com.liferay.site.navigation.service.SiteNavigationMenuLocalService;
 import com.liferay.site.navigation.service.SiteNavigationMenuService;
@@ -677,7 +678,10 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 							curSiteNavigationMenuItem.
 								getSiteNavigationMenuItemId())) {
 
-						siteNavigationMenuItem = curSiteNavigationMenuItem;
+						siteNavigationMenuItem =
+							_updateSiteNavigationMenuItemType(
+								curSiteNavigationMenuItem,
+								navigationMenuItem.getType());
 
 						break;
 					}
@@ -725,6 +729,19 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 		}
 	}
 
+	private SiteNavigationMenuItem _updateSiteNavigationMenuItemType(
+		SiteNavigationMenuItem siteNavigationMenuItem, String type) {
+
+		if ((type == null) || type.equals(siteNavigationMenuItem.getType())) {
+			return siteNavigationMenuItem;
+		}
+
+		siteNavigationMenuItem.setType(type);
+
+		return _siteNavigationMenuItemLocalService.updateSiteNavigationMenuItem(
+			siteNavigationMenuItem);
+	}
+
 	private static final EntityModel _entityModel =
 		new NavigationMenuEntityModel();
 
@@ -742,6 +759,10 @@ public class NavigationMenuResourceImpl extends BaseNavigationMenuResourceImpl {
 
 	@Reference
 	private ResourceActionLocalService _resourceActionLocalService;
+
+	@Reference
+	private SiteNavigationMenuItemLocalService
+		_siteNavigationMenuItemLocalService;
 
 	@Reference
 	private SiteNavigationMenuItemService _siteNavigationMenuItemService;

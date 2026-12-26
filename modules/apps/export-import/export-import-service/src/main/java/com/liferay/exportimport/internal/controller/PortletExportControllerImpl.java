@@ -866,14 +866,19 @@ public class PortletExportControllerImpl implements PortletExportController {
 				companyGroup.getExternalReferenceCode());
 		}
 
+		Group group = _groupLocalService.getGroup(
+			portletDataContext.getGroupId());
+
+		headerElement.addAttribute(
+			"group-external-reference-code", group.getExternalReferenceCode());
+
 		RemoteStagingGroupExporter remoteStagingGroupExporter =
 			new RemoteStagingGroupExporter(
 				_exportImportPortletPreferencesProcessorHelper,
 				_groupLocalService);
 
 		remoteStagingGroupExporter.addGroupExternalReferenceCodeMappingsElement(
-			_groupLocalService.getGroup(portletDataContext.getGroupId()),
-			headerElement);
+			group, headerElement);
 
 		headerElement.addAttribute("group-id", String.valueOf(scopeGroupId));
 		headerElement.addAttribute(

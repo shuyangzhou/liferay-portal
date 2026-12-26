@@ -24,14 +24,17 @@ public class PlacedOrderItemEntityModel implements EntityModel {
 			new IntegerEntityField(
 				"quantity", locale -> Field.getSortableFieldName("quantity")),
 			new StringEntityField(
-				"name", locale -> Field.getSortableFieldName(Field.NAME),
+				"name",
+				locale -> Field.getSortableFieldName(
+					Field.getLocalizedName(locale, Field.NAME)),
 				locale -> Field.NAME),
 			new StringEntityField(
 				"sku", locale -> Field.getSortableFieldName(CPField.SKU),
 				locale -> CPField.SKU),
 			new StringEntityField(
 				"unitOfMeasure",
-				locale -> Field.getSortableFieldName("cpInstanceUnitOfMeasure"),
+				locale -> Field.getSortableFieldName(
+					Field.getLocalizedName(locale, "cpInstanceUnitOfMeasure")),
 				locale -> "cpInstanceUnitOfMeasure"));
 	}
 

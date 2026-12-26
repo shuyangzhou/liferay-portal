@@ -22,13 +22,15 @@ public class UserGroupRoleModelListener
 
 	@Override
 	public void onAfterCreate(UserGroupRole userGroupRole) {
-		_clearCache(userGroupRole);
+		PermissionCacheUtil.clearCache(userGroupRole.getUserId());
+
 		_reindexUser(userGroupRole.getUserId());
 	}
 
 	@Override
 	public void onAfterRemove(UserGroupRole userGroupRole) {
-		_clearCache(userGroupRole);
+		PermissionCacheUtil.clearCache(userGroupRole.getUserId());
+
 		_reindexUser(userGroupRole.getUserId());
 	}
 
@@ -36,7 +38,8 @@ public class UserGroupRoleModelListener
 	public void onAfterUpdate(
 		UserGroupRole originalUserGroupRole, UserGroupRole userGroupRole) {
 
-		_clearCache(userGroupRole);
+		PermissionCacheUtil.clearCache(userGroupRole.getUserId());
+
 		_reindexUser(userGroupRole.getUserId());
 	}
 
@@ -52,12 +55,6 @@ public class UserGroupRoleModelListener
 
 		if (originalUserId != userGroupRoleModelImpl.getUserId()) {
 			PermissionCacheUtil.clearCache(originalUserId);
-		}
-	}
-
-	private void _clearCache(UserGroupRole userGroupRole) {
-		if (userGroupRole != null) {
-			PermissionCacheUtil.clearCache(userGroupRole.getUserId());
 		}
 	}
 

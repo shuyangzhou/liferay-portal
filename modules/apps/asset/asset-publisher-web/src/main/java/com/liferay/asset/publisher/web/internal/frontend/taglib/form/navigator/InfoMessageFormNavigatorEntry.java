@@ -43,6 +43,7 @@ public class InfoMessageFormNavigatorEntry
 	@Override
 	public boolean isVisible(User user, Object object) {
 		if (!FeatureFlagManagerUtil.isEnabled("LPD-39304") &&
+			isAssetPublisher() &&
 			(isDynamicAssetSelection() || isManualSelection())) {
 
 			return true;

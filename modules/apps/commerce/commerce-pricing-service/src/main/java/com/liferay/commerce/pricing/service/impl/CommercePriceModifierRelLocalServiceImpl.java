@@ -103,6 +103,22 @@ public class CommercePriceModifierRelLocalServiceImpl
 	}
 
 	@Override
+	public void deleteCommercePriceModifierRels(String className, long classPK)
+		throws PortalException {
+
+		List<CommercePriceModifierRel> commercePriceModifierRels =
+			commercePriceModifierRelPersistence.findByCN_CPK(
+				_classNameLocalService.getClassNameId(className), classPK);
+
+		for (CommercePriceModifierRel commercePriceModifierRel :
+				commercePriceModifierRels) {
+
+			commercePriceModifierRelLocalService.deleteCommercePriceModifierRel(
+				commercePriceModifierRel);
+		}
+	}
+
+	@Override
 	public long[] getClassPKs(long commercePriceModifierId, String className) {
 		return ListUtil.toLongArray(
 			commercePriceModifierRelPersistence.findByCPM_CN(

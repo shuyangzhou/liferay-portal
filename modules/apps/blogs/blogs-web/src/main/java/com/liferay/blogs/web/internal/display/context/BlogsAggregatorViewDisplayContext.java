@@ -112,7 +112,7 @@ public class BlogsAggregatorViewDisplayContext {
 	public SearchContainer<BlogsEntry> getSearchContainer()
 		throws PortalException {
 
-		_searchContainer = new SearchContainer(
+		SearchContainer<BlogsEntry> searchContainer = new SearchContainer<>(
 			_renderRequest, null, null, SearchContainer.DEFAULT_CUR_PARAM, 5,
 			getPortletURL(), null, null);
 
@@ -140,9 +140,9 @@ public class BlogsAggregatorViewDisplayContext {
 					WorkflowConstants.STATUS_APPROVED, getMax()));
 		}
 
-		_searchContainer.setResultsAndTotal(blogsEntries);
+		searchContainer.setResultsAndTotal(blogsEntries);
 
-		return _searchContainer;
+		return searchContainer;
 	}
 
 	public String getSelectionMethod() {
@@ -164,7 +164,6 @@ public class BlogsAggregatorViewDisplayContext {
 	private PortletURL _portletURL;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
-	private SearchContainer<BlogsEntry> _searchContainer;
 	private String _selectionMethod;
 	private final ThemeDisplay _themeDisplay;
 

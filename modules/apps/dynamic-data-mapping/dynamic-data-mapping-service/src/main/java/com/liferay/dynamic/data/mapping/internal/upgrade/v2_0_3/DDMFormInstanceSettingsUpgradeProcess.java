@@ -71,7 +71,7 @@ public class DDMFormInstanceSettingsUpgradeProcess extends UpgradeProcess {
 		}
 	}
 
-	private String _addNewSetting(
+	private void _addNewSetting(
 		JSONObject settingsJSONObject, String propertyName, String value) {
 
 		JSONArray fieldValuesJSONArray = settingsJSONObject.getJSONArray(
@@ -81,10 +81,6 @@ public class DDMFormInstanceSettingsUpgradeProcess extends UpgradeProcess {
 			propertyName, value);
 
 		fieldValuesJSONArray.put(settingJSONObject);
-
-		settingsJSONObject.put("fieldValues", fieldValuesJSONArray);
-
-		return settingsJSONObject.toString();
 	}
 
 	private void _convertToJSONArrayValue(

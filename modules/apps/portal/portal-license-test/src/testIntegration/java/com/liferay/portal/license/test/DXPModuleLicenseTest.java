@@ -72,7 +72,7 @@ public class DXPModuleLicenseTest extends BaseLicenseTestCase {
 
 	@Test
 	public void testLicenseFreeTierWithManualDeploy() throws Exception {
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		BundleContext bundleContext = BundleContextTestUtil.getBundleContext(
 			DXPModuleLicenseTest.class);
@@ -113,7 +113,7 @@ public class DXPModuleLicenseTest extends BaseLicenseTestCase {
 
 		deployFreeTierPortalLicense(Time.HOUR);
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		assertPortalLicenseRegistered();
 
@@ -169,7 +169,7 @@ public class DXPModuleLicenseTest extends BaseLicenseTestCase {
 			boolean dxpModulesAllowed)
 		throws Exception {
 
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		assertBundlesExisted(
 			_getDxpOnlyModuleSymbolicName(), _getEnterpriseAppSymbolicName());
@@ -179,9 +179,9 @@ public class DXPModuleLicenseTest extends BaseLicenseTestCase {
 		assertBundlesExisted(
 			_getDxpOnlyModuleSymbolicName(), _getEnterpriseAppSymbolicName());
 
-		File binaryFile = deployPortalLicenseUnsafeSupplier.get();
+		deployPortalLicenseUnsafeSupplier.get();
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		assertPortalLicenseRegistered();
 
@@ -195,19 +195,6 @@ public class DXPModuleLicenseTest extends BaseLicenseTestCase {
 				_getDxpOnlyModuleSymbolicName(),
 				_getEnterpriseAppSymbolicName());
 		}
-
-		binaryFile.delete();
-
-		checkLicense(getPortalProductId());
-
-		assertLicensePropertiesNotExisted(getPortalProductId());
-
-		resetLifecycleAction();
-
-		assertBundlesExisted(
-			_getDxpOnlyModuleSymbolicName(), _getEnterpriseAppSymbolicName());
-
-		assertPortalLicenseNotRegistered();
 	}
 
 	private static SafeCloseable _disableKeyValidatorSafeCloseable;

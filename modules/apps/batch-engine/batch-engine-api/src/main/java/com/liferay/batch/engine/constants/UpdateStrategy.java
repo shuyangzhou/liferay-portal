@@ -10,8 +10,8 @@ package com.liferay.batch.engine.constants;
  */
 public enum UpdateStrategy {
 
-	PARTIAL_UPDATE("PARTIAL_UPDATE", "update-changed-record-fields", false),
-	UPDATE("UPDATE", "overwrite-records", true);
+	PARTIAL_UPDATE("update-changed-record-fields", false),
+	UPDATE("overwrite-records", true);
 
 	public static UpdateStrategy getDefaultUpdateStrategy() {
 		for (UpdateStrategy updateStrategy : values()) {
@@ -24,7 +24,7 @@ public enum UpdateStrategy {
 	}
 
 	public String getDBOperation() {
-		return _dbOperation;
+		return name();
 	}
 
 	public String getLabel() {
@@ -35,15 +35,11 @@ public enum UpdateStrategy {
 		return _defaultStrategy;
 	}
 
-	private UpdateStrategy(
-		String dbOperation, String label, boolean defaultStrategy) {
-
-		_dbOperation = dbOperation;
+	private UpdateStrategy(String label, boolean defaultStrategy) {
 		_label = label;
 		_defaultStrategy = defaultStrategy;
 	}
 
-	private final String _dbOperation;
 	private final boolean _defaultStrategy;
 	private final String _label;
 

@@ -40,7 +40,7 @@ public class CommerceOrderAttachmentModelDocumentContributor
 			commerceOrderAttachment.getCommerceOrderAttachmentId());
 		document.addNumber(
 			"commerceOrderId", commerceOrderAttachment.getCommerceOrderId());
-		document.addKeyword(
+		document.addKeywordSortable(
 			"externalReferenceCode",
 			commerceOrderAttachment.getExternalReferenceCode());
 		document.addNumber(
@@ -51,7 +51,7 @@ public class CommerceOrderAttachmentModelDocumentContributor
 			"restricted",
 			String.valueOf(commerceOrderAttachment.isRestricted()));
 		document.addText("title", commerceOrderAttachment.getTitle());
-		document.addKeyword(
+		document.addKeywordSortable(
 			"type", StringUtil.toLowerCase(commerceOrderAttachment.getType()));
 
 		try {

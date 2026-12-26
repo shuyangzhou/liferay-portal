@@ -7,7 +7,7 @@
 
 <%@ include file="/init.jsp" %>
 
-<c:if test="<%= !assetPublisherDisplayContext.isSelectionStyleAssetList() %>">
+<c:if test="<%= !assetPublisherDisplayContext.isSelectionStyleAssetList() && Objects.equals(PortletIdCodec.decodePortletName(assetPublisherDisplayContext.getPortletResource()), AssetPublisherPortletKeys.ASSET_PUBLISHER) %>">
 
 	<%
 	String portletResource = ParamUtil.getString(request, "portletResource");

@@ -5,7 +5,10 @@
 
 package com.liferay.commerce.wish.list.internal.model.listener;
 
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.service.CPDefinitionLocalService;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.wish.list.service.CommerceWishListItemLocalService;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
@@ -21,6 +24,23 @@ public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
 
 	@Override
 	public void onBeforeRemove(CPInstance cpInstance) {
+		CPDefinition cpDefinition = _cpDefinitionLocalService.fetchCPDefinition(
+			cpInstance.getCPDefinitionId());
+
+		if (cpDefinition != null) {
+			CPInstance publishedCPInstance =
+				_cpInstanceLocalService.fetchCProductInstance(
+					cpDefinition.getCProductId(),
+					cpInstance.getCPInstanceUuid());
+
+			if ((publishedCPInstance != null) &&
+				(publishedCPInstance.getCPInstanceId() !=
+					cpInstance.getCPInstanceId())) {
+
+				return;
+			}
+		}
+
 		_commerceWishListItemLocalService.
 			deleteCommerceWishListItemsByCPInstanceId(
 				cpInstance.getCPInstanceId());
@@ -28,5 +48,11 @@ public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
 
 	@Reference
 	private CommerceWishListItemLocalService _commerceWishListItemLocalService;
+
+	@Reference
+	private CPDefinitionLocalService _cpDefinitionLocalService;
+
+	@Reference
+	private CPInstanceLocalService _cpInstanceLocalService;
 
 }

@@ -5,7 +5,9 @@
 
 package com.liferay.asset.publisher.web.internal.util;
 
+import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -35,7 +37,7 @@ public class AssetListTypeSettingsUtilTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Test
-	public void testGetTypeSettings() {
+	public void testGetTypeSettings() throws Exception {
 		String classNameIds =
 			RandomTestUtil.randomLong() + StringPool.COMMA +
 				RandomTestUtil.randomLong();
@@ -62,6 +64,8 @@ public class AssetListTypeSettingsUtilTest {
 			defaultGroupId + StringPool.COMMA + groupId,
 			unicodeProperties.getProperty("groupIds"));
 		Assert.assertNull(unicodeProperties.getProperty("scopeIds"));
+
+		_testGetTypeSettingsKeepsChildAndParentSites();
 	}
 
 	@Test
@@ -98,8 +102,50 @@ public class AssetListTypeSettingsUtilTest {
 
 		return UnicodePropertiesBuilder.load(
 			AssetListTypeSettingsUtil.getTypeSettings(
-				defaultGroupId, portletPreferences)
+				_assetPublisherHelper, defaultGroupId, portletPreferences)
 		).build();
 	}
+
+	private void _testGetTypeSettingsKeepsChildAndParentSites()
+		throws Exception {
+
+		long childGroupId = RandomTestUtil.randomLong();
+		long defaultGroupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_assetPublisherHelper.getGroupIdFromScopeId(
+				"ChildGroup_1", defaultGroupId, false)
+		).thenReturn(
+			childGroupId
+		);
+
+		long parentGroupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_assetPublisherHelper.getGroupIdFromScopeId(
+				"ParentGroup_2", defaultGroupId, false)
+		).thenReturn(
+			parentGroupId
+		);
+
+		Mockito.when(
+			_assetPublisherHelper.getGroupIdFromScopeId(
+				"ParentGroup_3", defaultGroupId, false)
+		).thenThrow(
+			new PortalException()
+		);
+
+		UnicodeProperties unicodeProperties = _getTypeSettingsUnicodeProperties(
+			defaultGroupId,
+			Collections.singletonMap(
+				"scopeIds", "ChildGroup_1,ParentGroup_2,ParentGroup_3"));
+
+		Assert.assertEquals(
+			childGroupId + StringPool.COMMA + parentGroupId,
+			unicodeProperties.getProperty("groupIds"));
+	}
+
+	private final AssetPublisherHelper _assetPublisherHelper = Mockito.mock(
+		AssetPublisherHelper.class);
 
 }

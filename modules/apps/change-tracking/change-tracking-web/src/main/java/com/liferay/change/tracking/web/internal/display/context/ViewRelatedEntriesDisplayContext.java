@@ -22,9 +22,7 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocal
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelLocalService;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
-import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
@@ -43,7 +41,6 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -59,7 +56,6 @@ import jakarta.portlet.ResourceURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -208,7 +204,7 @@ public class ViewRelatedEntriesDisplayContext {
 			DisplayContextUtil.getUserInfoJSONObject(
 				CTEntryTable.INSTANCE.userId.eq(UserTable.INSTANCE.userId),
 				CTEntryTable.INSTANCE, _themeDisplay, _userLocalService,
-				_getPredicate(new ArrayList<>(ctEntries)))
+				CTEntryTable.INSTANCE.ctCollectionId.eq(_ctCollectionId))
 		).build();
 	}
 
@@ -256,7 +252,7 @@ public class ViewRelatedEntriesDisplayContext {
 
 			selectOptions.add(
 				new SelectOption(
-					HtmlUtil.escape(ctCollection.getName()),
+					ctCollection.getName(),
 					String.valueOf(ctCollection.getCtCollectionId())));
 		}
 
@@ -337,23 +333,6 @@ public class ViewRelatedEntriesDisplayContext {
 
 	public boolean isShowHideable() {
 		return ParamUtil.getBoolean(_renderRequest, "showHideable");
-	}
-
-	private Predicate _getPredicate(List<CTEntry> ctEntries) {
-		Predicate predicate = null;
-
-		Long[] ctEntryIds = TransformUtil.transformToArray(
-			ctEntries, ctEntry -> ctEntry.getCtEntryId(), Long.class);
-
-		for (int i = 0; i < ctEntryIds.length; i += _BATCH_SIZE) {
-			Long[] curCTEntryIds = Arrays.copyOfRange(
-				ctEntryIds, i, Math.min(ctEntryIds.length, i + _BATCH_SIZE));
-
-			predicate = Predicate.or(
-				predicate, CTEntryTable.INSTANCE.ctEntryId.in(curCTEntryIds));
-		}
-
-		return predicate;
 	}
 
 	private Map<Long, List<CTEntry>> _getRelatedCTEntriesMap()
@@ -454,8 +433,6 @@ public class ViewRelatedEntriesDisplayContext {
 			return true;
 		}
 	}
-
-	private static final int _BATCH_SIZE = 1000;
 
 	private final long _ctCollectionId;
 	private final CTCollectionLocalService _ctCollectionLocalService;

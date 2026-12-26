@@ -131,6 +131,13 @@ public class CommercePriceModifierRelLocalServiceUtil {
 		getService().deleteCommercePriceModifierRels(commercePriceModifierId);
 	}
 
+	public static void deleteCommercePriceModifierRels(
+			String className, long classPK)
+		throws PortalException {
+
+		getService().deleteCommercePriceModifierRels(className, classPK);
+	}
+
 	/**
 	 * @throws PortalException
 	 */
@@ -345,4 +352,4 @@ public class CommercePriceModifierRelLocalServiceUtil {
 			CommercePriceModifierRelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:192425867
+// LIFERAY-SERVICE-BUILDER-HASH:-645127767

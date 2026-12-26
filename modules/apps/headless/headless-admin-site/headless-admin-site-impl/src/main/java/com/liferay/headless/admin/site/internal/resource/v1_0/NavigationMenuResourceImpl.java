@@ -736,6 +736,9 @@ public class NavigationMenuResourceImpl
 					groupId, navigationMenuItem, siteNavigationMenuId);
 
 			if (siteNavigationMenuItem != null) {
+				siteNavigationMenuItem = _updateSiteNavigationMenuItemType(
+					siteNavigationMenuItem, navigationMenuItem.getType());
+
 				UnicodeProperties unicodeProperties =
 					UnicodePropertiesBuilder.fastLoad(
 						_getTypeSettings(navigationMenuItem)
@@ -787,6 +790,19 @@ public class NavigationMenuResourceImpl
 				siteNavigationMenuItem.getSiteNavigationMenuItemId(),
 				siteNavigationMenuId, siteNavigationMenuItemIds);
 		}
+	}
+
+	private SiteNavigationMenuItem _updateSiteNavigationMenuItemType(
+		SiteNavigationMenuItem siteNavigationMenuItem, String type) {
+
+		if ((type == null) || type.equals(siteNavigationMenuItem.getType())) {
+			return siteNavigationMenuItem;
+		}
+
+		siteNavigationMenuItem.setType(type);
+
+		return _siteNavigationMenuItemLocalService.updateSiteNavigationMenuItem(
+			siteNavigationMenuItem);
 	}
 
 	private static final EntityModel _entityModel =

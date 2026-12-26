@@ -320,8 +320,7 @@ public class CounterFinderImpl implements CacheRegistryItem, CounterFinder {
 			incrementType = name;
 		}
 
-		Integer rangeSize = _rangeSizeMap.get(
-			DBPartitionUtil.getPartitionKey(incrementType));
+		Integer rangeSize = _rangeSizeMap.get(incrementType);
 
 		if (rangeSize == null) {
 			rangeSize = GetterUtil.getInteger(
@@ -329,8 +328,7 @@ public class CounterFinderImpl implements CacheRegistryItem, CounterFinder {
 					PropsKeys.COUNTER_INCREMENT_PREFIX + incrementType),
 				PropsValues.COUNTER_INCREMENT);
 
-			_rangeSizeMap.put(
-				DBPartitionUtil.getPartitionKey(incrementType), rangeSize);
+			_rangeSizeMap.put(incrementType, rangeSize);
 		}
 
 		return rangeSize.intValue();

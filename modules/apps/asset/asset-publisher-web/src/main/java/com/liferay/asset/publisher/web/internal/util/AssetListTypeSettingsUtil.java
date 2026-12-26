@@ -5,8 +5,11 @@
 
 package com.liferay.asset.publisher.web.internal.util;
 
+import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -23,7 +26,8 @@ import java.util.List;
 public class AssetListTypeSettingsUtil {
 
 	public static String getTypeSettings(
-		long defaultGroupId, PortletPreferences portletPreferences) {
+		AssetPublisherHelper assetPublisherHelper, long defaultGroupId,
+		PortletPreferences portletPreferences) {
 
 		UnicodeProperties unicodeProperties = new UnicodeProperties(true);
 
@@ -50,6 +54,13 @@ public class AssetListTypeSettingsUtil {
 				part -> {
 					if (part.equals("Group_default")) {
 						return defaultGroupId;
+					}
+
+					if (part.startsWith("ChildGroup_") ||
+						part.startsWith("ParentGroup_")) {
+
+						return _getGroupIdFromScopeId(
+							assetPublisherHelper, defaultGroupId, part);
 					}
 
 					if (!part.startsWith("Group_")) {
@@ -79,5 +90,25 @@ public class AssetListTypeSettingsUtil {
 
 		return unicodeProperties.toString();
 	}
+
+	private static Long _getGroupIdFromScopeId(
+		AssetPublisherHelper assetPublisherHelper, long defaultGroupId,
+		String scopeId) {
+
+		try {
+			return assetPublisherHelper.getGroupIdFromScopeId(
+				scopeId, defaultGroupId, false);
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+
+			return null;
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AssetListTypeSettingsUtil.class);
 
 }

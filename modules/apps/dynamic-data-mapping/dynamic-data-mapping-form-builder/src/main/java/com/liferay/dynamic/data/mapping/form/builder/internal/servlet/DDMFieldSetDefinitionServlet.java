@@ -53,10 +53,10 @@ public class DDMFieldSetDefinitionServlet extends BaseDDMFormBuilderServlet {
 			HttpServletResponse httpServletResponse)
 		throws IOException, ServletException {
 
-		long ddmStructureId = ParamUtil.getLong(
-			httpServletRequest, "ddmStructureId");
+		DDMStructure ddmStructure = _getDDMStructure(
+			ParamUtil.getLong(httpServletRequest, "ddmStructureId"));
 
-		if (ddmStructureId == 0) {
+		if (ddmStructure == null) {
 			httpServletResponse.sendError(HttpServletResponse.SC_BAD_REQUEST);
 
 			return;
@@ -71,8 +71,8 @@ public class DDMFieldSetDefinitionServlet extends BaseDDMFormBuilderServlet {
 
 		DDMFormBuilderContextRequest ddmFormBuilderContextRequest =
 			DDMFormBuilderContextRequest.with(
-				_getDDMStructure(ddmStructureId), httpServletRequest,
-				httpServletResponse, locale, true);
+				ddmStructure, httpServletRequest, httpServletResponse, locale,
+				true);
 
 		String portletNamespace = ParamUtil.getString(
 			httpServletRequest, "portletNamespace");
@@ -98,7 +98,9 @@ public class DDMFieldSetDefinitionServlet extends BaseDDMFormBuilderServlet {
 			return _ddmStructureService.getStructure(ddmStructureId);
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
 		}
 
 		return null;

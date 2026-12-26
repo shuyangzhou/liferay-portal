@@ -108,20 +108,6 @@ public class DDMSearchUtil {
 	}
 
 	public static SearchContext buildTemplateSearchContext(
-		DDMPermissionSupport ddmPermissionSupport, long companyId, long groupId,
-		long classNameId, long classPK, long resourceClassNameId, String name,
-		String description, String type, String mode, String language,
-		int status, int start, int end,
-		OrderByComparator<DDMTemplate> orderByComparator) {
-
-		return buildTemplateSearchContext(
-			ddmPermissionSupport, companyId, new long[] {groupId},
-			new long[] {classNameId}, new long[] {classPK}, resourceClassNameId,
-			name, description, type, mode, language, status, start, end,
-			orderByComparator);
-	}
-
-	public static SearchContext buildTemplateSearchContext(
 		DDMPermissionSupport ddmPermissionSupport, long companyId,
 		long[] groupIds, long userId, long[] classNameIds, long[] classPKs,
 		long resourceClassNameId, String name, String description, String type,
@@ -168,19 +154,6 @@ public class DDMSearchUtil {
 		}
 
 		return searchContext;
-	}
-
-	public static SearchContext buildTemplateSearchContext(
-		DDMPermissionSupport ddmPermissionSupport, long companyId,
-		long[] groupIds, long[] classNameIds, long[] classPKs,
-		long resourceClassNameId, String name, String description, String type,
-		String mode, String language, int status, int start, int end,
-		OrderByComparator<DDMTemplate> orderByComparator) {
-
-		return buildTemplateSearchContext(
-			ddmPermissionSupport, companyId, groupIds, 0, classNameIds,
-			classPKs, resourceClassNameId, name, description, type, mode,
-			language, status, start, end, orderByComparator);
 	}
 
 	public static <T> List<T> doSearch(

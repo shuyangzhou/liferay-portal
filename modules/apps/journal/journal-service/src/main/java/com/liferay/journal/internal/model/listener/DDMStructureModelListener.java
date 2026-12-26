@@ -56,11 +56,12 @@ public class DDMStructureModelListener extends BaseModelListener<DDMStructure> {
 			(Objects.equals(
 				originalDDMStructure.getStructureKey(),
 				ddmStructure.getStructureKey()) &&
-			 Objects.equals(
+			 (Objects.equals(
 				 originalDDMStructure.getDefinition(),
-				 ddmStructure.getDefinition())) ||
-			_hasModifiedPredefinedValue(
-				originalDDMStructure.getDDMForm(), ddmStructure.getDDMForm())) {
+				 ddmStructure.getDefinition()) ||
+			  _hasModifiedOnlyPredefinedValues(
+				  originalDDMStructure.getDDMForm(),
+				  ddmStructure.getDDMForm())))) {
 
 			return;
 		}
@@ -289,7 +290,7 @@ public class DDMStructureModelListener extends BaseModelListener<DDMStructure> {
 		return matchingDDMFormFieldValues;
 	}
 
-	private boolean _hasModifiedPredefinedValue(
+	private boolean _hasModifiedOnlyPredefinedValues(
 		DDMForm ddmForm1, DDMForm ddmForm2) {
 
 		Map<String, DDMFormField> ddmFormFieldsMap1 =
@@ -302,6 +303,8 @@ public class DDMStructureModelListener extends BaseModelListener<DDMStructure> {
 			return false;
 		}
 
+		boolean modifiedPredefinedValue = false;
+
 		for (Map.Entry<String, DDMFormField> entry :
 				ddmFormFieldsMap1.entrySet()) {
 
@@ -313,12 +316,21 @@ public class DDMStructureModelListener extends BaseModelListener<DDMStructure> {
 
 			DDMFormField ddmFormField1 = entry.getValue();
 
-			if (!Objects.equals(
+			if (Objects.equals(
 					ddmFormField1.getPredefinedValue(),
 					ddmFormField2.getPredefinedValue())) {
 
-				return true;
+				continue;
 			}
+
+			ddmFormField1.setPredefinedValue(
+				ddmFormField2.getPredefinedValue());
+
+			modifiedPredefinedValue = true;
+		}
+
+		if (modifiedPredefinedValue) {
+			return ddmForm1.equals(ddmForm2);
 		}
 
 		return false;

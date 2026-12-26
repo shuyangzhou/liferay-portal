@@ -36,28 +36,7 @@ public class ModelAdapterUtil {
 				adapteeModel, adapteeModelClass, adaptedModelClass));
 	}
 
-	public static <T, V> List<V> adapt(
-		List<T> adapteeModels, Class<V> adaptedModelClass) {
-
-		return TransformUtil.transform(
-			adapteeModels,
-			adapteeModel -> adapt(adapteeModel, adaptedModelClass));
-	}
-
 	public static <T, V> V adapt(
-		T adapteeModel, Class<T> adapteeModelClass,
-		Class<V> adaptedModelClass) {
-
-		return _adapt(adapteeModel, adapteeModelClass, adaptedModelClass);
-	}
-
-	public static <T, V> V adapt(T adapteeModel, Class<V> adaptedModelClass) {
-		Class<T> adapteeModelClass = (Class<T>)adapteeModel.getClass();
-
-		return _adapt(adapteeModel, adapteeModelClass, adaptedModelClass);
-	}
-
-	private static <T, V> V _adapt(
 		T adapteeModel, Class<T> adapteeModelClass,
 		Class<V> adaptedModelClass) {
 

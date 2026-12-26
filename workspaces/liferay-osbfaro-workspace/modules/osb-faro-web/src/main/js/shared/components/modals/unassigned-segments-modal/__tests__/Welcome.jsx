@@ -1,16 +1,14 @@
 import React from 'react';
 import Welcome from '../Welcome';
-import {cleanup, fireEvent, render} from '@testing-library/react';
+import {fireEvent, render} from '@testing-library/react';
 import {noop} from 'lodash';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('Welcome', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<WorkspacePage>
-				<Welcome onClose={noop} onNext={noop} />
+				<Welcome onNext={noop} />
 			</WorkspacePage>
 		);
 
@@ -22,7 +20,7 @@ describe('Welcome', () => {
 
 		const {queryByText} = render(
 			<WorkspacePage>
-				<Welcome onClose={noop} onNext={spy} />
+				<Welcome onNext={spy} />
 			</WorkspacePage>
 		);
 

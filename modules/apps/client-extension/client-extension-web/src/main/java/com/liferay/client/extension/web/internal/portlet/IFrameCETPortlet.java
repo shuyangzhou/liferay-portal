@@ -10,7 +10,6 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.RenderRequest;
@@ -28,13 +27,10 @@ import java.util.Properties;
  */
 public class IFrameCETPortlet extends BaseCETPortlet<IFrameCET> {
 
-	public IFrameCETPortlet(
-		IFrameCET iFrameCET, String portletId, Portal portal) {
-
+	public IFrameCETPortlet(IFrameCET iFrameCET, String portletId) {
 		super(iFrameCET);
 
 		_portletId = portletId;
-		_portal = portal;
 	}
 
 	@Override
@@ -92,7 +88,6 @@ public class IFrameCETPortlet extends BaseCETPortlet<IFrameCET> {
 
 	private static final String _ENCODED_DOUBLE_QUOTE = "%22";
 
-	private final Portal _portal;
 	private final String _portletId;
 
 }

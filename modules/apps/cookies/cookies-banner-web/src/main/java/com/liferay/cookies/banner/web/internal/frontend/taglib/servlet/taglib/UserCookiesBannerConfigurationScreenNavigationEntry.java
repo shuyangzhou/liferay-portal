@@ -14,7 +14,6 @@ import com.liferay.layout.utility.page.kernel.provider.LayoutUtilityPageEntryLay
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.users.admin.constants.UserScreenNavigationEntryConstants;
 
 import jakarta.servlet.RequestDispatcher;
@@ -26,7 +25,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -56,8 +54,7 @@ public class UserCookiesBannerConfigurationScreenNavigationEntry
 	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(
-			_getResourceBundle(locale),
-			"cookie-preference-handling-configuration-name");
+			locale, "cookie-preference-handling-configuration-name");
 	}
 
 	@Override
@@ -107,11 +104,6 @@ public class UserCookiesBannerConfigurationScreenNavigationEntry
 		catch (ServletException servletException) {
 			throw new IOException(servletException);
 		}
-	}
-
-	private ResourceBundle _getResourceBundle(Locale locale) {
-		return ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
 	}
 
 	@Reference

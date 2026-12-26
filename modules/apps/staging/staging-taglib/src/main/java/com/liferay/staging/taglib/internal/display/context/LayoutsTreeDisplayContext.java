@@ -219,7 +219,9 @@ public class LayoutsTreeDisplayContext {
 			dateRange = ExportImportDateUtil.getDateRange(
 				exportImportConfiguration);
 
-			range = ExportImportDateUtil.RANGE_FROM_LAST_PUBLISH_DATE;
+			range = MapUtil.getString(
+				getParameterMap(), ExportImportDateUtil.RANGE,
+				ExportImportDateUtil.RANGE_FROM_LAST_PUBLISH_DATE);
 		}
 
 		return PortletDataContextFactoryUtil.createPreparePortletDataContext(

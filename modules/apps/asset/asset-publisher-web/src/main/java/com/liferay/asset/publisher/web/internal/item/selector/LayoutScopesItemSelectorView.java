@@ -5,15 +5,17 @@
 
 package com.liferay.asset.publisher.web.internal.item.selector;
 
-import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.asset.publisher.web.internal.display.context.LayoutScopesItemSelectorViewDisplayContext;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.ItemSelectorViewDescriptorRenderer;
 import com.liferay.item.selector.criteria.GroupItemSelectorReturnType;
 import com.liferay.item.selector.criteria.group.criterion.GroupItemSelectorCriterion;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -71,12 +73,21 @@ public class LayoutScopesItemSelectorView
 
 		Layout layout = themeDisplay.getLayout();
 
-		int groupsCount = _groupLocalService.getGroupsCount(
-			themeDisplay.getCompanyId(), Layout.class.getName(),
-			layout.getGroupId());
+		for (Group group :
+				_groupLocalService.getGroups(
+					themeDisplay.getCompanyId(), Layout.class.getName(),
+					layout.getGroupId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS)) {
 
-		if (groupsCount > 0) {
-			return true;
+			Layout groupLayout = _layoutLocalService.fetchLayout(
+				group.getClassPK());
+
+			if ((groupLayout != null) &&
+				(groupLayout.isPrivateLayout() ==
+					groupItemSelectorCriterion.isPrivateLayout())) {
+
+				return true;
+			}
 		}
 
 		return false;
@@ -92,8 +103,8 @@ public class LayoutScopesItemSelectorView
 		LayoutScopesItemSelectorViewDisplayContext
 			layoutScopesItemSelectorViewDisplayContext =
 				new LayoutScopesItemSelectorViewDisplayContext(
-					(HttpServletRequest)servletRequest, _assetPublisherHelper,
-					groupItemSelectorCriterion, portletURL);
+					groupItemSelectorCriterion,
+					(HttpServletRequest)servletRequest, portletURL);
 
 		_itemSelectorViewDescriptorRenderer.renderHTML(
 			servletRequest, servletResponse, groupItemSelectorCriterion,
@@ -108,14 +119,14 @@ public class LayoutScopesItemSelectorView
 			new GroupItemSelectorReturnType());
 
 	@Reference
-	private AssetPublisherHelper _assetPublisherHelper;
-
-	@Reference
 	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private ItemSelectorViewDescriptorRenderer<GroupItemSelectorCriterion>
 		_itemSelectorViewDescriptorRenderer;
+
+	@Reference
+	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private Portal _portal;

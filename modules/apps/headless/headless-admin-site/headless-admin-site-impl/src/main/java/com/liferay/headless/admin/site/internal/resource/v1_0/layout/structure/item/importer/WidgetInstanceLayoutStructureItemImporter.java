@@ -245,6 +245,20 @@ public class WidgetInstanceLayoutStructureItemImporter
 		return namespace;
 	}
 
+	private boolean _isSamePage(Layout layout, long plid) {
+		if ((plid == layout.getClassPK()) || (plid == layout.getPlid())) {
+			return true;
+		}
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		if ((draftLayout != null) && (plid == draftLayout.getPlid())) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private FragmentEntryLink _updateFragmentEntryLink(
 			String draftWidgetInstanceExternalReferenceCode,
 			FragmentEntryLink fragmentEntryLink,
@@ -252,6 +266,20 @@ public class WidgetInstanceLayoutStructureItemImporter
 				layoutStructureItemImporterContext,
 			WidgetInstance widgetInstance)
 		throws Exception {
+
+		Layout layout = layoutStructureItemImporterContext.getLayout();
+
+		if (!_isSamePage(layout, fragmentEntryLink.getPlid()) ||
+			((fragmentEntryLink.getPlid() == layout.getPlid()) &&
+			 (fragmentEntryLink.getSegmentsExperienceId() !=
+				 layoutStructureItemImporterContext.
+					 getSegmentsExperienceId()))) {
+
+			throw new IllegalArgumentException(
+				"The widget instance with the external reference code \"" +
+					fragmentEntryLink.getExternalReferenceCode() +
+						"\" belongs to another page or page experience");
+		}
 
 		JSONObject editableValuesJSONObject =
 			fragmentEntryLink.getEditableValuesJSONObject();
@@ -266,8 +294,6 @@ public class WidgetInstanceLayoutStructureItemImporter
 
 		if (!StringUtil.equals(
 				fragmentEntryLinkPortletId, widgetInstancePortletId)) {
-
-			Layout layout = layoutStructureItemImporterContext.getLayout();
 
 			PortletPreferencesLocalServiceUtil.deletePortletPreferences(
 				PortletKeys.PREFS_OWNER_ID_DEFAULT,

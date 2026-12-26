@@ -306,9 +306,13 @@ public class CommerceOrderCommerceDefinitionTermContributor
 		AccountEntry accountEntry = commerceOrder.getAccountEntry();
 
 		if (accountEntry.isPersonalAccount()) {
-			User user = _userLocalService.getUser(accountEntry.getUserId());
+			List<User> users = accountEntry.fetchUsers();
 
-			return user.getFullName(true, true);
+			if (!users.isEmpty()) {
+				User user = users.get(0);
+
+				return user.getFullName(true, true);
+			}
 		}
 
 		return accountEntry.getName();
@@ -495,22 +499,24 @@ public class CommerceOrderCommerceDefinitionTermContributor
 
 			StringBuffer sb = new StringBuffer();
 
-			sb.append(company.getPortalURL(commerceOrder.getGroupId()));
+			sb.append(company.getPortalURL(commerceChannel.getSiteGroupId()));
 
-			Layout layout = null;
+			String mapping = "placed-order";
+			String portletId = CommercePortletKeys.COMMERCE_ORDER_CONTENT;
 
 			if (commerceOrder.isOpen()) {
-				layout = _layoutLocalService.getLayout(
-					_portal.getPlidFromPortletId(
-						commerceChannel.getSiteGroupId(),
-						CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT));
+				mapping = "pending-order";
+				portletId = CommercePortletKeys.COMMERCE_OPEN_ORDER_CONTENT;
 			}
-			else {
-				layout = _layoutLocalService.getLayout(
-					_portal.getPlidFromPortletId(
-						commerceChannel.getSiteGroupId(),
-						CommercePortletKeys.COMMERCE_ORDER_CONTENT));
+
+			long plid = _portal.getPlidFromPortletId(
+				commerceChannel.getSiteGroupId(), portletId);
+
+			if (plid <= 0) {
+				return portalURL;
 			}
+
+			Layout layout = _layoutLocalService.getLayout(plid);
 
 			if (layout.isPublicLayout()) {
 				sb.append(_portal.getPathFriendlyURLPublic());
@@ -527,7 +533,7 @@ public class CommerceOrderCommerceDefinitionTermContributor
 
 			sb.append(Portal.FRIENDLY_URL_SEPARATOR);
 
-			sb.append("placed-order");
+			sb.append(mapping);
 
 			sb.append(StringPool.FORWARD_SLASH);
 

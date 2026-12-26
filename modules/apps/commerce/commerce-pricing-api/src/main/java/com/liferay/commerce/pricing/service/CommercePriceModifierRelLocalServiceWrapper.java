@@ -137,6 +137,14 @@ public class CommercePriceModifierRelLocalServiceWrapper
 			commercePriceModifierId);
 	}
 
+	@Override
+	public void deleteCommercePriceModifierRels(String className, long classPK)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		_commercePriceModifierRelLocalService.deleteCommercePriceModifierRels(
+			className, classPK);
+	}
+
 	/**
 	 * @throws PortalException
 	 */
@@ -421,4 +429,4 @@ public class CommercePriceModifierRelLocalServiceWrapper
 		_commercePriceModifierRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1121860670
+// LIFERAY-SERVICE-BUILDER-HASH:1749578418

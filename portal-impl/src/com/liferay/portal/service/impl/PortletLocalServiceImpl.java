@@ -1011,7 +1011,9 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 
 		Set<String> liferayPortletIds = null;
 
-		PortletApp portletApp = getPortletApp(servletContextName);
+		PortletApp portletApp = new PortletAppImpl(servletContextName);
+
+		_portletApps.put(servletContextName, portletApp);
 
 		try {
 			Set<String> servletURLPatterns = readWebXML(xmls[3]);

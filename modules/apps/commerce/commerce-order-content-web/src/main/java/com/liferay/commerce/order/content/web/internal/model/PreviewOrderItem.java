@@ -13,14 +13,13 @@ import java.math.BigDecimal;
 public class PreviewOrderItem {
 
 	public PreviewOrderItem(
-		String externalReferenceCode, String importStatus, String options,
-		String productName, BigDecimal quantity, String replacingSKU,
+		String externalReferenceCode, String importStatus, String productName,
+		BigDecimal quantity, String replacingSKU,
 		String requestedDeliveryDateString, int rowNumber, String sku,
-		String totalPrice, String unitOfMeasureKey, String unitPrice) {
+		String totalPrice, String unitPrice) {
 
 		_externalReferenceCode = externalReferenceCode;
 		_importStatus = importStatus;
-		_options = options;
 		_productName = productName;
 		_quantity = quantity;
 		_replacingSKU = replacingSKU;
@@ -28,7 +27,6 @@ public class PreviewOrderItem {
 		_rowNumber = rowNumber;
 		_sku = sku;
 		_totalPrice = totalPrice;
-		_unitOfMeasureKey = unitOfMeasureKey;
 		_unitPrice = unitPrice;
 	}
 
@@ -38,10 +36,6 @@ public class PreviewOrderItem {
 
 	public String getImportStatus() {
 		return _importStatus;
-	}
-
-	public String getOptions() {
-		return _options;
 	}
 
 	public String getProductName() {
@@ -72,17 +66,12 @@ public class PreviewOrderItem {
 		return _totalPrice;
 	}
 
-	public String getUnitOfMeasureKey() {
-		return _unitOfMeasureKey;
-	}
-
 	public String getUnitPrice() {
 		return _unitPrice;
 	}
 
 	private final String _externalReferenceCode;
 	private final String _importStatus;
-	private final String _options;
 	private final String _productName;
 	private final BigDecimal _quantity;
 	private final String _replacingSKU;
@@ -90,7 +79,6 @@ public class PreviewOrderItem {
 	private final int _rowNumber;
 	private final String _sku;
 	private final String _totalPrice;
-	private final String _unitOfMeasureKey;
 	private final String _unitPrice;
 
 }

@@ -5,9 +5,9 @@
 
 package com.liferay.blogs.web.internal.struts;
 
-import com.liferay.blogs.constants.BlogsPortletKeys;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalService;
+import com.liferay.blogs.service.BlogsEntryService;
 import com.liferay.portal.kernel.portlet.PortletLayoutFinder;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.util.Validator;
@@ -42,14 +42,14 @@ public class FindEntryStrutsAction extends FindStrutsAction {
 	public void setPrimaryKeyParameter(PortletURL portletURL, long primaryKey)
 		throws Exception {
 
-		BlogsEntry entry = _blogsEntryLocalService.getEntry(primaryKey);
+		BlogsEntry blogsEntry = _blogsEntryService.getEntry(primaryKey);
 
-		if (Validator.isNotNull(entry.getUrlTitle())) {
-			portletURL.setParameter("urlTitle", entry.getUrlTitle());
+		if (Validator.isNotNull(blogsEntry.getUrlTitle())) {
+			portletURL.setParameter("urlTitle", blogsEntry.getUrlTitle());
 		}
 		else {
 			portletURL.setParameter(
-				"entryId", String.valueOf(entry.getEntryId()));
+				"entryId", String.valueOf(blogsEntry.getEntryId()));
 		}
 	}
 
@@ -58,16 +58,7 @@ public class FindEntryStrutsAction extends FindStrutsAction {
 		HttpServletRequest httpServletRequest, String portletId,
 		PortletURL portletURL) {
 
-		String mvcRenderCommandName = null;
-
-		if (portletId.equals(BlogsPortletKeys.BLOGS_ADMIN)) {
-			mvcRenderCommandName = "/blogs_admin/view_entry";
-		}
-		else {
-			mvcRenderCommandName = "/blogs/view_entry";
-		}
-
-		portletURL.setParameter("mvcRenderCommandName", mvcRenderCommandName);
+		portletURL.setParameter("mvcRenderCommandName", "/blogs/view_entry");
 	}
 
 	@Override
@@ -77,6 +68,9 @@ public class FindEntryStrutsAction extends FindStrutsAction {
 
 	@Reference
 	private BlogsEntryLocalService _blogsEntryLocalService;
+
+	@Reference
+	private BlogsEntryService _blogsEntryService;
 
 	@Reference(target = "(model.class.name=com.liferay.blogs.model.BlogsEntry)")
 	private PortletLayoutFinder _portletLayoutFinder;

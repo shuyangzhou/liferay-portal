@@ -20,14 +20,6 @@ public class CounterRegister {
 		_name = name;
 		_counterHolder = counterHolder;
 		_rangeSize = rangeSize;
-
-		_competeLatch = new CompeteLatch();
-	}
-
-	public CounterRegister(
-		String name, long rangeMin, long rangeMax, int rangeSize) {
-
-		this(name, new CounterHolder(rangeMin, rangeMax), rangeSize);
 	}
 
 	public CompeteLatch getCompeteLatch() {
@@ -54,7 +46,7 @@ public class CounterRegister {
 		_name = name;
 	}
 
-	private final CompeteLatch _competeLatch;
+	private final CompeteLatch _competeLatch = new CompeteLatch();
 	private volatile CounterHolder _counterHolder;
 	private String _name;
 	private final int _rangeSize;

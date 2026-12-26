@@ -290,7 +290,10 @@ public class GitUtil {
 			return fileNames;
 		}
 
-		return null;
+		throw new GitException(
+			StringBundler.concat(
+				"Unable to get the files of the last ", commitCount,
+				" commits because there are only ", count, " commits"));
 	}
 
 	public static List<String> getModifiedLastDayFileNames(String baseDirName)
@@ -662,6 +665,12 @@ public class GitUtil {
 
 			latestCommitId = parts[0];
 			latestTimestamp = timestamp;
+		}
+
+		if (latestCommitId == null) {
+			throw new GitException(
+				"Unable to find any of the branches " +
+					StringUtil.merge(branchNames, StringPool.COMMA_AND_SPACE));
 		}
 
 		return latestCommitId;

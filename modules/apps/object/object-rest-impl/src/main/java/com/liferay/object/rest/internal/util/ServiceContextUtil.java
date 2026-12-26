@@ -305,44 +305,33 @@ public class ServiceContextUtil {
 				}
 			}
 
-			try {
-				String parentTaxonomyCategoryExternalReferenceCode = null;
+			String parentTaxonomyCategoryExternalReferenceCode = null;
 
-				ParentTaxonomyCategory parentTaxonomyCategory =
-					taxonomyCategoryBrief.getParentTaxonomyCategory();
+			ParentTaxonomyCategory parentTaxonomyCategory =
+				taxonomyCategoryBrief.getParentTaxonomyCategory();
 
-				if (parentTaxonomyCategory != null) {
-					parentTaxonomyCategoryExternalReferenceCode =
-						parentTaxonomyCategory.getExternalReferenceCode();
-				}
-
-				String parentTaxonomyVocabularyExternalReferenceCode = null;
-
-				ParentTaxonomyVocabulary parentTaxonomyVocabulary =
-					taxonomyCategoryBrief.getParentTaxonomyVocabulary();
-
-				if (parentTaxonomyVocabulary != null) {
-					parentTaxonomyVocabularyExternalReferenceCode =
-						parentTaxonomyVocabulary.getExternalReferenceCode();
-				}
-
-				AssetCategory assetCategory =
-					AssetCategoryServiceUtil.getOrAddEmptyCategoryWithAncestors(
-						externalReferenceCode, scopeGroupId,
-						parentTaxonomyCategoryExternalReferenceCode,
-						parentTaxonomyVocabularyExternalReferenceCode);
-
-				assetCategoryIds.add(assetCategory.getCategoryId());
+			if (parentTaxonomyCategory != null) {
+				parentTaxonomyCategoryExternalReferenceCode =
+					parentTaxonomyCategory.getExternalReferenceCode();
 			}
-			catch (PortalException portalException) {
-				_log.error(
-					StringBundler.concat(
-						"Invalid asset category with external reference code  ",
-						externalReferenceCode, " and group ", scopeGroupId),
-					portalException);
 
-				throw new RuntimeException(portalException);
+			String parentTaxonomyVocabularyExternalReferenceCode = null;
+
+			ParentTaxonomyVocabulary parentTaxonomyVocabulary =
+				taxonomyCategoryBrief.getParentTaxonomyVocabulary();
+
+			if (parentTaxonomyVocabulary != null) {
+				parentTaxonomyVocabularyExternalReferenceCode =
+					parentTaxonomyVocabulary.getExternalReferenceCode();
 			}
+
+			AssetCategory assetCategory =
+				AssetCategoryServiceUtil.getOrAddEmptyCategoryWithAncestors(
+					externalReferenceCode, scopeGroupId,
+					parentTaxonomyCategoryExternalReferenceCode,
+					parentTaxonomyVocabularyExternalReferenceCode);
+
+			assetCategoryIds.add(assetCategory.getCategoryId());
 		}
 
 		if (SetUtil.isNotEmpty(assetCategoryIds)) {

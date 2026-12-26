@@ -62,7 +62,7 @@ public class FriendlyURLSeparatorSaveCompanyConfigurationMVCActionCommand
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
-		if (!permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			PrincipalException principalException =
 				new PrincipalException.MustBeCompanyAdmin(
 					permissionChecker.getUserId());
@@ -94,9 +94,10 @@ public class FriendlyURLSeparatorSaveCompanyConfigurationMVCActionCommand
 	}
 
 	private String _getFriendlyURLSeparators(
-		ActionRequest actionRequest,
-		JSONObject fieldsValidationErrorsJSONObject,
-		ThemeDisplay themeDisplay) {
+			ActionRequest actionRequest,
+			JSONObject fieldsValidationErrorsJSONObject,
+			ThemeDisplay themeDisplay)
+		throws Exception {
 
 		JSONObject friendlyURLSeparatorsJSONObject =
 			_jsonFactory.createJSONObject();
@@ -155,7 +156,12 @@ public class FriendlyURLSeparatorSaveCompanyConfigurationMVCActionCommand
 				});
 		}
 
-		return friendlyURLSeparatorsJSONObject.toString();
+		return String.valueOf(
+			JSONUtil.merge(
+				_friendlyURLSeparatorConfigurationManager.
+					getFriendlyURLSeparatorsJSONObject(
+						themeDisplay.getCompanyId()),
+				friendlyURLSeparatorsJSONObject));
 	}
 
 	private String _getRedirect(

@@ -131,7 +131,7 @@ public class DBPartitionPostgreSQLDB implements DBPartitionDB {
 	@Override
 	public String getCreateTableSQL(
 			Connection connection, String fromPartitionName,
-			String toPartitionName, String fromTableName, String toTableName)
+			String toPartitionName, String tableName)
 		throws SQLException {
 
 		StringBundler sb = new StringBundler();
@@ -139,8 +139,8 @@ public class DBPartitionPostgreSQLDB implements DBPartitionDB {
 		sb.append(
 			StringBundler.concat(
 				"create table if not exists ", toPartitionName,
-				StringPool.PERIOD, toTableName, " (like ", fromPartitionName,
-				StringPool.PERIOD, fromTableName,
+				StringPool.PERIOD, tableName, " (like ", fromPartitionName,
+				StringPool.PERIOD, tableName,
 				" including all excluding indexes);\n"));
 
 		DB db = DBManagerUtil.getDB();
@@ -149,11 +149,11 @@ public class DBPartitionPostgreSQLDB implements DBPartitionDB {
 				fromPartitionName)) {
 
 			String[] primaryKeyColumnNames = db.getPrimaryKeyColumnNames(
-				connection, fromTableName);
+				connection, tableName);
 
 			if (ArrayUtil.isNotEmpty(primaryKeyColumnNames)) {
 				sb.append("alter table ");
-				sb.append(toPartitionName + StringPool.PERIOD + toTableName);
+				sb.append(toPartitionName + StringPool.PERIOD + tableName);
 				sb.append(" add primary key (");
 
 				for (String columnName : primaryKeyColumnNames) {
@@ -167,17 +167,16 @@ public class DBPartitionPostgreSQLDB implements DBPartitionDB {
 			}
 
 			for (IndexMetadata indexMetadata :
-					db.getIndexMetadatas(
-						connection, fromTableName, null, false)) {
+					db.getIndexMetadatas(connection, tableName, null, false)) {
 
 				sb.append(StringPool.NEW_LINE);
 
 				sb.append(
 					StringUtil.replace(
-						indexMetadata.getCreateSQL(null), "on " + fromTableName,
+						indexMetadata.getCreateSQL(null), "on " + tableName,
 						StringBundler.concat(
 							"on ", toPartitionName, StringPool.PERIOD,
-							toTableName)));
+							tableName)));
 			}
 		}
 

@@ -2,3 +2,4 @@ Bundle-Name: Liferay Announcements Web
 Bundle-SymbolicName: com.liferay.announcements.web
 Bundle-Version: 6.0.88
 Web-ContextPath: /announcements-web
+-dsannotations-options: inherit

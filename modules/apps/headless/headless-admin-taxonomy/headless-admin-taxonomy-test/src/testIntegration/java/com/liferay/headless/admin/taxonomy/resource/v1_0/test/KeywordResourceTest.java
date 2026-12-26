@@ -132,6 +132,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 
 		super.testGetAssetLibraryKeywordByExternalReferenceCode();
 
+		_testGetAssetLibraryKeywordByExternalReferenceCodeWithRegularUser();
+
 		String externalReferenceCode = StringUtil.toLowerCase(
 			RandomTestUtil.randomString());
 
@@ -332,6 +334,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			Arrays.asList(keyword1, keyword2), (List<Keyword>)page.getItems());
 		assertValid(page, testGetKeywordsRankedPage_getExpectedActions());
 
+		_testGetKeywordsRankedPageWithRegularUser();
+
 		keywordResource.deleteKeyword(keyword1.getId());
 		keywordResource.deleteKeyword(keyword2.getId());
 	}
@@ -530,8 +534,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
 		DepotEntry space = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group spaceGroup = space.getGroup();
@@ -587,6 +591,7 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 		_testPutKeywordWithAssetLibraries();
 		_testPutKeywordWithEmptyProjects();
 		_testPutKeywordWithNullAssetLibraries();
+		_testPutKeywordWithNullExternalReferenceCode();
 		_testPutKeywordWithNullProjects();
 		_testPutKeywordWithUnknownProjects();
 		_testPutKeywordWithoutProjectManageTagPermission();
@@ -735,8 +740,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 
 	private Group _addDepotEntryGroup(int depotEntryType) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null, depotEntryType,
-			ServiceContextTestUtil.getServiceContext());
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, depotEntryType, ServiceContextTestUtil.getServiceContext());
 
 		return depotEntry.getGroup();
 	}
@@ -841,6 +846,64 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 		return _toAssetLibrary(_addDepotEntryGroup(DepotConstants.TYPE_SPACE));
 	}
 
+	private void _testGetAssetLibraryKeywordByExternalReferenceCodeWithRegularUser()
+		throws Exception {
+
+		Long assetLibraryId =
+			testGetAssetLibraryKeywordByExternalReferenceCode_getAssetLibraryId();
+
+		Keyword keyword = testPostAssetLibraryKeyword_addKeyword(
+			randomKeyword());
+
+		Keyword adminKeyword =
+			keywordResource.getAssetLibraryKeywordByExternalReferenceCode(
+				assetLibraryId, keyword.getExternalReferenceCode());
+
+		Assert.assertNotNull(adminKeyword.getCreator());
+
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.updatePassword(
+			user.getUserId(), "test", "test", false, true);
+
+		KeywordResource userKeywordResource = _getKeywordResource(user);
+
+		Keyword userKeyword =
+			userKeywordResource.getAssetLibraryKeywordByExternalReferenceCode(
+				assetLibraryId, keyword.getExternalReferenceCode());
+
+		Assert.assertNull(userKeyword.getCreator());
+
+		_userLocalService.deleteUser(user);
+	}
+
+	private void _testGetKeywordsRankedPageWithRegularUser() throws Exception {
+		Page<Keyword> page = keywordResource.getKeywordsRankedPage(
+			null, testGroup.getGroupId(), Pagination.of(1, 2));
+
+		for (Keyword keyword : page.getItems()) {
+			Assert.assertNotNull(keyword.getCreator());
+		}
+
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.updatePassword(
+			user.getUserId(), "test", "test", false, true);
+
+		KeywordResource userKeywordResource = _getKeywordResource(user);
+
+		page = userKeywordResource.getKeywordsRankedPage(
+			null, testGroup.getGroupId(), Pagination.of(1, 2));
+
+		Assert.assertEquals(2, page.getTotalCount());
+
+		for (Keyword keyword : page.getItems()) {
+			Assert.assertNull(keyword.getCreator());
+		}
+
+		_userLocalService.deleteUser(user);
+	}
+
 	private void _testGetSiteKeywordsPageWithProjectDepotEntry()
 		throws Exception {
 
@@ -881,8 +944,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group depotEntryGroup = depotEntry.getGroup();
@@ -1071,8 +1134,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
 		DepotEntry space = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group spaceGroup = space.getGroup();
@@ -1231,6 +1294,24 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			GroupConstants.ANY_PARENT_GROUP_ID);
 	}
 
+	private void _testPutKeywordWithNullExternalReferenceCode()
+		throws Exception {
+
+		Keyword randomKeyword = randomKeyword();
+
+		randomKeyword.setExternalReferenceCode((String)null);
+
+		Keyword postKeyword = keywordResource.postSiteKeyword(
+			testGroup.getGroupId(), randomKeyword());
+
+		Keyword putKeyword = keywordResource.putKeyword(
+			postKeyword.getId(), randomKeyword);
+
+		Assert.assertEquals(
+			postKeyword.getExternalReferenceCode(),
+			putKeyword.getExternalReferenceCode());
+	}
+
 	private void _testPutKeywordWithNullProjects() throws Exception {
 		Project project = _randomProject();
 
@@ -1261,15 +1342,15 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 		throws Exception {
 
 		DepotEntry space = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group spaceGroup = space.getGroup();
 
 		DepotEntry otherSpace = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		_spaceContentReviewerUser = _addSpaceContentReviewerUser(spaceGroup);

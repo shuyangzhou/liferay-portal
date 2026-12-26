@@ -341,14 +341,39 @@ export function PageTemplateModalContent({
 					method: 'POST',
 				});
 
-				const json = await response.json();
+				const {
+					error,
+					redirectURL,
+					url,
+				}: {
+					error?: string;
+					redirectURL?: string;
+					url: string;
+				} = await response.json();
+
+				if (redirectURL) {
+					window.location.href = redirectURL;
+
+					return;
+				}
+
+				if (error) {
+					setLoading(false);
+
+					openToast({
+						message: escapeHTML(error),
+						type: 'danger',
+					});
+
+					return;
+				}
 
 				openToast({
 					message: sub(
 						Liferay.Language.get(
 							'the-page-template-was-created-successfully.-you-can-view-it-here-x'
 						),
-						`<a href="${escapeHTML(json.url)}">${Liferay.Language.get(
+						`<a href="${escapeHTML(url)}">${Liferay.Language.get(
 							'see-in-page-templates'
 						)}</a>`
 					),

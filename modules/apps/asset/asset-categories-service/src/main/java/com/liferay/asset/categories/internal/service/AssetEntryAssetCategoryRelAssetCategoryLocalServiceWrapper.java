@@ -11,7 +11,6 @@ import com.liferay.asset.entry.rel.service.AssetEntryAssetCategoryRelLocalServic
 import com.liferay.asset.entry.rel.util.comparator.AssetEntryAssetCategoryRelAssetCategoryIdComparator;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetCategoryLocalServiceWrapper;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -19,12 +18,10 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageBus;
-import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceWrapper;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 
 import java.util.Collections;
 import java.util.List;
@@ -89,22 +86,20 @@ public class AssetEntryAssetCategoryRelAssetCategoryLocalServiceWrapper
 			String[] categoryProperties, ServiceContext serviceContext)
 		throws PortalException {
 
-		String name = titleMap.get(LocaleUtil.getSiteDefault());
+		AssetCategory assetCategory = getCategory(categoryId);
 
-		name = ModelHintsUtil.trimString(
-			AssetCategory.class.getName(), "name", name);
+		Map<Locale, String> oldTitleMap = assetCategory.getTitleMap();
 
-		AssetCategory category = _assetCategoryLocalService.getCategory(
-			categoryId);
-
-		if (!Objects.equals(category.getName(), name)) {
-			_reindexAssetCategoryAssetEntries(category.getCategoryId());
-		}
-
-		return super.updateCategory(
+		assetCategory = super.updateCategory(
 			externalReferenceCode, userId, categoryId, parentCategoryId,
 			titleMap, descriptionMap, vocabularyId, categoryProperties,
 			serviceContext);
+
+		if (!Objects.equals(assetCategory.getTitleMap(), oldTitleMap)) {
+			_reindexAssetCategoryAssetEntries(categoryId);
+		}
+
+		return assetCategory;
 	}
 
 	private List<AssetCategory> _getAssetCategoriesByEntryId(
@@ -146,9 +141,6 @@ public class AssetEntryAssetCategoryRelAssetCategoryLocalServiceWrapper
 				return null;
 			});
 	}
-
-	@Reference
-	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	@Reference
 	private AssetEntryAssetCategoryRelLocalService

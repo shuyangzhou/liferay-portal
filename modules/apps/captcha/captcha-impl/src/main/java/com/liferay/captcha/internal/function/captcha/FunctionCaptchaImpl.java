@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -76,28 +77,35 @@ public class FunctionCaptchaImpl extends SimpleCaptchaImpl {
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		PrintWriter printWriter = httpServletResponse.getWriter();
-
-		printWriter.write("<script");
-		printWriter.write(
-			ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(
-				httpServletRequest));
-		printWriter.write(" src=\"");
-
 		CustomElementCET customElementCET =
 			(CustomElementCET)_cetManager.getCET(
 				PortalUtil.getCompanyId(httpServletRequest),
 				_functionCaptchaImplConfiguration.
 					customElementExternalReferenceCode());
-
+		PrintWriter printWriter = httpServletResponse.getWriter();
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		printWriter.write(
-			themeDisplay.getPortalURL() + customElementCET.getURLs());
+		for (String url :
+				StringUtil.split(
+					customElementCET.getURLs(), CharPool.NEW_LINE)) {
 
-		printWriter.write("\" type=\"module\"></script><");
+			printWriter.write("<script");
+			printWriter.write(
+				ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(
+					httpServletRequest));
+			printWriter.write(" src=\"");
+
+			if (!HttpComponentsUtil.hasDomain(url)) {
+				printWriter.write(themeDisplay.getPortalURL());
+			}
+
+			printWriter.write(url);
+			printWriter.write("\" type=\"module\"></script>");
+		}
+
+		printWriter.write("<");
 		printWriter.write(customElementCET.getHTMLElementName());
 		printWriter.write(" liferaywebdavurl=\"");
 

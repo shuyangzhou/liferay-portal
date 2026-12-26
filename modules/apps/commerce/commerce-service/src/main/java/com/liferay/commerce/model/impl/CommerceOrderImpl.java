@@ -107,10 +107,6 @@ public class CommerceOrderImpl extends CommerceOrderBaseImpl {
 	public String getCommerceAccountName() throws PortalException {
 		AccountEntry accountEntry = getAccountEntry();
 
-		if (accountEntry.isPersonalAccount()) {
-			return accountEntry.getUserName();
-		}
-
 		return accountEntry.getName();
 	}
 
@@ -149,8 +145,8 @@ public class CommerceOrderImpl extends CommerceOrderBaseImpl {
 			return null;
 		}
 
-		return CommerceShippingMethodLocalServiceUtil.getCommerceShippingMethod(
-			commerceShippingMethodId);
+		return CommerceShippingMethodLocalServiceUtil.
+			fetchCommerceShippingMethod(commerceShippingMethodId);
 	}
 
 	@Override

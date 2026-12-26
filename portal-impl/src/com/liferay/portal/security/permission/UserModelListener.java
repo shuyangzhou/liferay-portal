@@ -34,9 +34,7 @@ public class UserModelListener extends BaseModelListener<User> {
 
 	@Override
 	public void onAfterRemove(User user) {
-		if (user != null) {
-			PermissionCacheUtil.clearCache(user.getUserId());
-		}
+		PermissionCacheUtil.clearCache(user.getUserId());
 	}
 
 	@Override

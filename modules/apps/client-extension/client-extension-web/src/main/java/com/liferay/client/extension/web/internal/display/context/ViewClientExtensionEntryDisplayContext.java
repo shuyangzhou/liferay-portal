@@ -50,10 +50,6 @@ public class ViewClientExtensionEntryDisplayContext<T extends CET> {
 		return _cet.getDescription();
 	}
 
-	public String getExternalReferenceCode() {
-		return _cet.getExternalReferenceCode();
-	}
-
 	public String getLabel(Method method) {
 		CETProperty cetProperty = method.getAnnotation(CETProperty.class);
 
@@ -114,12 +110,6 @@ public class ViewClientExtensionEntryDisplayContext<T extends CET> {
 		return _cet.getSourceCodeURL();
 	}
 
-	public String getTitle() {
-		ThemeDisplay themeDisplay = _getThemeDisplay();
-
-		return _cet.getName(themeDisplay.getLocale());
-	}
-
 	public String getType() {
 		return _cet.getType();
 	}
@@ -127,9 +117,7 @@ public class ViewClientExtensionEntryDisplayContext<T extends CET> {
 	public String getTypeLabel() {
 		ThemeDisplay themeDisplay = _getThemeDisplay();
 
-		return LanguageUtil.get(
-			_getHttpServletRequest(),
-			CETLabelUtil.getTypeLabel(themeDisplay.getLocale(), getType()));
+		return CETLabelUtil.getTypeLabel(themeDisplay.getLocale(), getType());
 	}
 
 	public <T> T getValue(Method method) {

@@ -17,6 +17,7 @@ import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.exception.CommerceOrderAccountLimitException;
+import com.liferay.commerce.exception.CommerceOrderStatusException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.helper.CommerceAccountHelper;
@@ -64,7 +65,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Calendar;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -478,6 +478,10 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 				orderStatus = CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS;
 			}
 
+			if (orderStatus == CommerceOrderConstants.ORDER_STATUS_PENDING) {
+				throw new CommerceOrderStatusException();
+			}
+
 			_commerceOrderEngine.transitionCommerceOrder(
 				commerceOrder, orderStatus, _portal.getUserId(actionRequest),
 				true);
@@ -757,16 +761,6 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, "requestedDeliveryDateDay");
 		int requestedDeliveryDateYear = ParamUtil.getInteger(
 			actionRequest, "requestedDeliveryDateYear");
-		int requestedDeliveryDateHour = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateHour");
-		int requestedDeliveryDateMinute = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateMinute");
-		int requestedDeliveryDateAmPm = ParamUtil.getInteger(
-			actionRequest, "requestedDeliveryDateAmPm");
-
-		if (requestedDeliveryDateAmPm == Calendar.PM) {
-			requestedDeliveryDateHour += 12;
-		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CommerceOrder.class.getName(), actionRequest);
@@ -774,8 +768,7 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 		_commerceOrderService.updateInfo(
 			commerceOrder.getCommerceOrderId(), commerceOrder.getPrintedNote(),
 			requestedDeliveryDateMonth, requestedDeliveryDateDay,
-			requestedDeliveryDateYear, requestedDeliveryDateHour,
-			requestedDeliveryDateMinute, serviceContext);
+			requestedDeliveryDateYear, 0, 0, serviceContext);
 	}
 
 	private void _updateShippingAddress(ActionRequest actionRequest)

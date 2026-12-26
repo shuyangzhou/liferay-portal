@@ -53,8 +53,8 @@ public class CommerceShipmentImpl extends CommerceShipmentBaseImpl {
 			return null;
 		}
 
-		return CommerceShippingMethodLocalServiceUtil.getCommerceShippingMethod(
-			commerceShippingMethodId);
+		return CommerceShippingMethodLocalServiceUtil.
+			fetchCommerceShippingMethod(commerceShippingMethodId);
 	}
 
 }

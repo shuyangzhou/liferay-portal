@@ -13,4 +13,3 @@ Import-Package:\
 	!javax.transaction.*,\
 	\
 	*
--fixupmessages: Classes found in the wrong directory: ...;is:=ignore

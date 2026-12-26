@@ -73,11 +73,6 @@ public class BillingAddressCheckoutStepDisplayContext
 	}
 
 	@Override
-	public String getCommerceCountrySelectionColumnName() {
-		return "billingAllowed";
-	}
-
-	@Override
 	public String getCommerceCountrySelectionMethodName() {
 		return "get-billing-countries";
 	}

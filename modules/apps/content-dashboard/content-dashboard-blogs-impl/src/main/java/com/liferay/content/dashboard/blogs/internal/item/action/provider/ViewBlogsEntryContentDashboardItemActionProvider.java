@@ -29,11 +29,20 @@ public class ViewBlogsEntryContentDashboardItemActionProvider
 	public ContentDashboardItemAction getContentDashboardItemAction(
 		BlogsEntry blogsEntry, HttpServletRequest httpServletRequest) {
 
-		if (!isShow(blogsEntry, httpServletRequest)) {
+		if (blogsEntry.isDraft() || blogsEntry.isInTrash()) {
 			return null;
 		}
 
-		return _getContentDashboardItemAction(httpServletRequest, blogsEntry);
+		ContentDashboardItemAction contentDashboardItemAction =
+			new ViewBlogsEntryContentDashboardItemAction(
+				_assetDisplayPageFriendlyURLProvider, blogsEntry,
+				httpServletRequest, _language);
+
+		if (Validator.isNull(contentDashboardItemAction.getURL())) {
+			return null;
+		}
+
+		return contentDashboardItemAction;
 	}
 
 	@Override
@@ -50,22 +59,14 @@ public class ViewBlogsEntryContentDashboardItemActionProvider
 	public boolean isShow(
 		BlogsEntry blogsEntry, HttpServletRequest httpServletRequest) {
 
-		if (blogsEntry.isDraft() || blogsEntry.isInTrash()) {
+		ContentDashboardItemAction contentDashboardItemAction =
+			getContentDashboardItemAction(blogsEntry, httpServletRequest);
+
+		if (contentDashboardItemAction == null) {
 			return false;
 		}
 
-		ContentDashboardItemAction contentDashboardItemAction =
-			_getContentDashboardItemAction(httpServletRequest, blogsEntry);
-
-		return Validator.isNotNull(contentDashboardItemAction.getURL());
-	}
-
-	private ContentDashboardItemAction _getContentDashboardItemAction(
-		HttpServletRequest httpServletRequest, BlogsEntry blogsEntry) {
-
-		return new ViewBlogsEntryContentDashboardItemAction(
-			_assetDisplayPageFriendlyURLProvider, blogsEntry,
-			httpServletRequest, _language);
+		return true;
 	}
 
 	@Reference

@@ -32,12 +32,21 @@ public class ViewJournalArticleContentDashboardItemActionProvider
 	public ContentDashboardItemAction getContentDashboardItemAction(
 		JournalArticle journalArticle, HttpServletRequest httpServletRequest) {
 
-		if (!isShow(journalArticle, httpServletRequest)) {
+		if (!journalArticle.hasApprovedVersion()) {
 			return null;
 		}
 
-		return _getContentDashboardItemAction(
-			httpServletRequest, journalArticle);
+		ContentDashboardItemAction contentDashboardItemAction =
+			new ViewJournalArticleContentDashboardItemAction(
+				httpServletRequest, journalArticle, _language,
+				_layoutDisplayPageProviderRegistry, _layoutLocalService,
+				_layoutSEOLinkManager, _portal);
+
+		if (Validator.isNull(contentDashboardItemAction.getURL())) {
+			return null;
+		}
+
+		return contentDashboardItemAction;
 	}
 
 	@Override
@@ -54,23 +63,14 @@ public class ViewJournalArticleContentDashboardItemActionProvider
 	public boolean isShow(
 		JournalArticle journalArticle, HttpServletRequest httpServletRequest) {
 
-		if (!journalArticle.hasApprovedVersion()) {
+		ContentDashboardItemAction contentDashboardItemAction =
+			getContentDashboardItemAction(journalArticle, httpServletRequest);
+
+		if (contentDashboardItemAction == null) {
 			return false;
 		}
 
-		ContentDashboardItemAction contentDashboardItemAction =
-			_getContentDashboardItemAction(httpServletRequest, journalArticle);
-
-		return Validator.isNotNull(contentDashboardItemAction.getURL());
-	}
-
-	private ContentDashboardItemAction _getContentDashboardItemAction(
-		HttpServletRequest httpServletRequest, JournalArticle journalArticle) {
-
-		return new ViewJournalArticleContentDashboardItemAction(
-			httpServletRequest, journalArticle, _language,
-			_layoutDisplayPageProviderRegistry, _layoutLocalService,
-			_layoutSEOLinkManager, _portal);
+		return true;
 	}
 
 	@Reference

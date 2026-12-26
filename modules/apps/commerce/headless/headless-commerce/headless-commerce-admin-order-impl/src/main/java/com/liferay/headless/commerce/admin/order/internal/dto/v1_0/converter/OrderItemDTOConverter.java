@@ -73,9 +73,8 @@ public class OrderItemDTOConverter
 		CPInstance cpInstance = commerceOrderItem.fetchCPInstance();
 		CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
 			_cpInstanceUnitOfMeasureLocalService.fetchCPInstanceUnitOfMeasure(
-				commerceOrderItem.getCompanyId(),
-				commerceOrderItem.getUnitOfMeasureKey(),
-				commerceOrderItem.getSku());
+				commerceOrderItem.getCPInstanceId(),
+				commerceOrderItem.getUnitOfMeasureKey());
 
 		return new OrderItem() {
 			{

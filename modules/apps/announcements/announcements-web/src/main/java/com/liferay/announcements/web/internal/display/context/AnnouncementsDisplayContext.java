@@ -47,7 +47,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PrefsParamUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.service.permission.UserGroupPermissionUtil;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
@@ -60,8 +59,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.text.DateFormat;
 import java.text.Format;
 
@@ -70,7 +67,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * @author Adolfo Pérez
@@ -80,23 +76,19 @@ public class AnnouncementsDisplayContext {
 
 	public AnnouncementsDisplayContext(
 		AnnouncementsRequestHelper announcementsRequestHelper,
-		HttpServletRequest httpServletRequest, String portletName,
 		RenderRequest renderRequest, RenderResponse renderResponse,
 		RequestContextMapper requestContextMapper,
 		SegmentsEntryRetriever segmentsEntryRetriever,
 		SegmentsConfigurationProvider segmentsConfigurationProvider) {
 
 		_announcementsRequestHelper = announcementsRequestHelper;
-		_httpServletRequest = httpServletRequest;
-		_portletName = portletName;
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
 		_requestContextMapper = requestContextMapper;
 		_segmentsEntryRetriever = segmentsEntryRetriever;
 		_segmentsConfigurationProvider = segmentsConfigurationProvider;
 
-		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
+		_themeDisplay = announcementsRequestHelper.getThemeDisplay();
 	}
 
 	public LinkedHashMap<Long, long[]> getAnnouncementScopes()
@@ -162,7 +154,8 @@ public class AnnouncementsDisplayContext {
 					_segmentsEntryRetriever.getSegmentsEntryIds(
 						_announcementsRequestHelper.getScopeGroupId(),
 						_themeDisplay.getUserId(),
-						_requestContextMapper.map(_httpServletRequest));
+						_requestContextMapper.map(
+							_announcementsRequestHelper.getRequest()));
 
 				for (long segmentsEntryId : segmentsEntryIds) {
 					List<SegmentsEntryRole> segmentsEntryRoles =
@@ -238,15 +231,16 @@ public class AnnouncementsDisplayContext {
 			_renderRequest, null, null, "cur1", getPageDelta(),
 			_getPortletURL(), null, "no-entries-were-found");
 
+		String portletName = _announcementsRequestHelper.getPortletName();
+
 		_searchContainer.setResultsAndTotal(
 			() -> AnnouncementsEntryLocalServiceUtil.getEntries(
 				_themeDisplay.getUserId(), getAnnouncementScopes(),
-				_portletName.equals(AnnouncementsPortletKeys.ALERTS),
-				_getFlag(), _searchContainer.getStart(),
-				_searchContainer.getEnd()),
+				portletName.equals(AnnouncementsPortletKeys.ALERTS), _getFlag(),
+				_searchContainer.getStart(), _searchContainer.getEnd()),
 			AnnouncementsEntryLocalServiceUtil.getEntriesCount(
 				_themeDisplay.getUserId(), getAnnouncementScopes(),
-				_portletName.equals(AnnouncementsPortletKeys.ALERTS),
+				portletName.equals(AnnouncementsPortletKeys.ALERTS),
 				_getFlag()));
 
 		return _searchContainer;
@@ -272,10 +266,6 @@ public class AnnouncementsDisplayContext {
 			(permissionChecker, userGroup, actionKey) ->
 				UserGroupPermissionUtil.contains(
 					permissionChecker, userGroup.getUserGroupId(), actionKey));
-	}
-
-	public UUID getUuid() {
-		return _UUID;
 	}
 
 	public boolean hasAddAnnouncementsEntryPermission() {
@@ -373,11 +363,10 @@ public class AnnouncementsDisplayContext {
 
 		try {
 			if (!portletName.equals(AnnouncementsPortletKeys.ALERTS) ||
-				(portletName.equals(AnnouncementsPortletKeys.ALERTS) &&
-				 PortletPermissionUtil.hasControlPanelAccessPermission(
-					 _announcementsRequestHelper.getPermissionChecker(),
-					 themeDisplay.getScopeGroupId(),
-					 AnnouncementsPortletKeys.ANNOUNCEMENTS_ADMIN))) {
+				PortletPermissionUtil.hasControlPanelAccessPermission(
+					_announcementsRequestHelper.getPermissionChecker(),
+					themeDisplay.getScopeGroupId(),
+					AnnouncementsPortletKeys.ANNOUNCEMENTS_ADMIN)) {
 
 				return true;
 			}
@@ -536,17 +525,12 @@ public class AnnouncementsDisplayContext {
 			UserGroupLocalServiceUtil::getUserGroupByExternalReferenceCode);
 	}
 
-	private static final UUID _UUID = UUID.fromString(
-		"CD705D0E-7DB4-430C-9492-F1FA25ACE02E");
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		AnnouncementsDisplayContext.class);
 
 	private LinkedHashMap<Long, long[]> _announcementScopes;
 	private final AnnouncementsRequestHelper _announcementsRequestHelper;
 	private Integer _flag;
-	private final HttpServletRequest _httpServletRequest;
-	private final String _portletName;
 	private PortletURL _portletURL;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;

@@ -11,6 +11,7 @@ import com.liferay.client.extension.type.CustomElementCET;
 import com.liferay.client.extension.type.JSImportMapsEntryCET;
 import com.liferay.frontend.js.importmaps.extender.JSImportMapsContributor;
 import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -125,8 +126,9 @@ public class CETDeployerImplTest {
 
 		cetDeployerImpl.activate(bundleContext);
 
-		ReflectionTestUtil.setFieldValue(
-			cetDeployerImpl, "_jsonFactory", new JSONFactoryImpl());
+		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
+
+		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
 
 		JSImportMapsEntryCET jsImportMapsEntryCET = Mockito.mock(
 			JSImportMapsEntryCET.class);

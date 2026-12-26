@@ -200,10 +200,8 @@ public class DefaultSiteMembershipPolicy extends BaseSiteMembershipPolicy {
 				continue;
 			}
 
-			for (long userId : userIds) {
-				UserLocalServiceUtil.unsetGroupUsers(
-					childrenGroup.getGroupId(), new long[] {userId}, null);
-			}
+			UserLocalServiceUtil.unsetGroupUsers(
+				childrenGroup.getGroupId(), userIds, null);
 		}
 	}
 

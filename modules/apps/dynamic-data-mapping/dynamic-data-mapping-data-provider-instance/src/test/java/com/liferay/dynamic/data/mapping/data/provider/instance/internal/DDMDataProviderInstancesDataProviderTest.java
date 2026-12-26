@@ -5,6 +5,7 @@
 
 package com.liferay.dynamic.data.mapping.data.provider.instance.internal;
 
+import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProviderRequest;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProviderResponse;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
@@ -13,6 +14,7 @@ import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.staging.StagingGroupHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,6 +50,8 @@ public class DDMDataProviderInstancesDataProviderTest {
 			ddmDataProviderInstanceLocalService =
 				_ddmDataProviderInstanceLocalService;
 		_ddmDataProviderInstancesDataProvider.portal = _portal;
+		_ddmDataProviderInstancesDataProvider.stagingGroupHelper =
+			_stagingGroupHelper;
 	}
 
 	@Test
@@ -56,8 +60,15 @@ public class DDMDataProviderInstancesDataProviderTest {
 			DDMDataProviderRequest.Builder.newBuilder();
 
 		DDMDataProviderRequest ddmDataProviderRequest = builder.withGroupId(
-			1
+			3
 		).build();
+
+		Mockito.when(
+			_stagingGroupHelper.getStagedPortletGroupId(
+				3, DDMPortletKeys.DYNAMIC_DATA_MAPPING_DATA_PROVIDER)
+		).thenReturn(
+			1L
+		);
 
 		long[] groups = {1, 2};
 
@@ -168,5 +179,7 @@ public class DDMDataProviderInstancesDataProviderTest {
 		_ddmDataProviderInstancesDataProvider;
 	private static final Locale _locale = Locale.of("pt", "BR");
 	private static final Portal _portal = Mockito.mock(Portal.class);
+	private static final StagingGroupHelper _stagingGroupHelper = Mockito.mock(
+		StagingGroupHelper.class);
 
 }

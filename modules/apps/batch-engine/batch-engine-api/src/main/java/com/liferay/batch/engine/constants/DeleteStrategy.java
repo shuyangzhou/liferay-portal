@@ -10,16 +10,10 @@ package com.liferay.batch.engine.constants;
  */
 public enum DeleteStrategy {
 
-	DELETE("DELETE"), DELETE_IF_EXISTS("DELETE_IF_EXISTS");
+	DELETE, DELETE_IF_EXISTS;
 
 	public String getDBOperation() {
-		return _dbOperation;
+		return name();
 	}
-
-	private DeleteStrategy(String dbOperation) {
-		_dbOperation = dbOperation;
-	}
-
-	private final String _dbOperation;
 
 }

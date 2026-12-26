@@ -188,7 +188,7 @@ PortletURL portletURL = PortletURLBuilder.createRenderURL(
 								Date startDate = dateRange.getStartDate();
 								Date endDate = dateRange.getEndDate();
 
-								PortletDataContext portletDataContext = PortletDataContextFactoryUtil.createPreparePortletDataContext(themeDisplay, startDate, endDate);
+								PortletDataContext portletDataContext = PortletDataContextFactoryUtil.createPreparePortletDataContext(themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId(), ParamUtil.getString(renderRequest, ExportImportDateUtil.RANGE, ExportImportDateUtil.RANGE_ALL), startDate, endDate);
 
 								portletDataHandler.prepareManifestSummary(portletDataContext, portletPreferences);
 

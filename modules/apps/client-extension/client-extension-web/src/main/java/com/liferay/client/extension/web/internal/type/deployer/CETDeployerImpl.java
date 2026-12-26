@@ -28,7 +28,6 @@ import com.liferay.frontend.js.importmaps.extender.JSImportMapsContributor;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigContributor;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
@@ -122,27 +121,12 @@ public class CETDeployerImpl implements CETDeployer {
 	private List<ServiceRegistration<?>> _deploy(
 		CustomElementCET customElementCET) {
 
-		List<ServiceRegistration<?>> serviceRegistrations = new ArrayList<>();
-
 		String portletId = _getPortletId(customElementCET);
 
-		serviceRegistrations.add(
-			_register(
-				ConfigurationAction.class,
-				new CETPortletConfigurationAction(
-					"/entry/configuration.jsp", portletId)));
-
-		String friendlyURLMapping = customElementCET.getFriendlyURLMapping();
-
-		if (!customElementCET.isInstanceable() &&
-			Validator.isNotNull(friendlyURLMapping)) {
-
-			serviceRegistrations.add(
-				_register(
-					FriendlyURLMapper.class,
-					new CETPortletFriendlyURLMapper(
-						friendlyURLMapping, portletId)));
-		}
+		List<ServiceRegistration<?>> serviceRegistrations =
+			_registerPortletServices(
+				customElementCET.getFriendlyURLMapping(),
+				customElementCET.isInstanceable(), portletId);
 
 		String panelCategoryKey = customElementCET.getPanelCategoryKey();
 
@@ -190,32 +174,16 @@ public class CETDeployerImpl implements CETDeployer {
 	}
 
 	private List<ServiceRegistration<?>> _deploy(IFrameCET iFrameCET) {
-		List<ServiceRegistration<?>> serviceRegistrations = new ArrayList<>();
-
 		String portletId = _getPortletId(iFrameCET);
 
-		serviceRegistrations.add(
-			_register(
-				ConfigurationAction.class,
-				new CETPortletConfigurationAction(
-					"/entry/configuration.jsp", portletId)));
-
-		String friendlyURLMapping = iFrameCET.getFriendlyURLMapping();
-
-		if (!iFrameCET.isInstanceable() &&
-			Validator.isNotNull(friendlyURLMapping)) {
-
-			serviceRegistrations.add(
-				_register(
-					FriendlyURLMapper.class,
-					new CETPortletFriendlyURLMapper(
-						friendlyURLMapping, portletId)));
-		}
+		List<ServiceRegistration<?>> serviceRegistrations =
+			_registerPortletServices(
+				iFrameCET.getFriendlyURLMapping(), iFrameCET.isInstanceable(),
+				portletId);
 
 		serviceRegistrations.add(
 			_register(
-				Portlet.class,
-				new IFrameCETPortlet(iFrameCET, portletId, _portal)));
+				Portlet.class, new IFrameCETPortlet(iFrameCET, portletId)));
 
 		return serviceRegistrations;
 	}
@@ -228,7 +196,7 @@ public class CETDeployerImpl implements CETDeployer {
 				JSImportMapsContributor.class,
 				new ClientExtensionJSImportMapsContributor(
 					jsImportMapsEntryCET.getBareSpecifier(),
-					jsImportMapsEntryCET.getCompanyId(), _jsonFactory,
+					jsImportMapsEntryCET.getCompanyId(),
 					jsImportMapsEntryCET.getURL())));
 	}
 
@@ -258,14 +226,32 @@ public class CETDeployerImpl implements CETDeployer {
 			clazz, registrable, registrable.getDictionary());
 	}
 
+	private List<ServiceRegistration<?>> _registerPortletServices(
+		String friendlyURLMapping, boolean instanceable, String portletId) {
+
+		List<ServiceRegistration<?>> serviceRegistrations = new ArrayList<>();
+
+		serviceRegistrations.add(
+			_register(
+				ConfigurationAction.class,
+				new CETPortletConfigurationAction(portletId)));
+
+		if (!instanceable && Validator.isNotNull(friendlyURLMapping)) {
+			serviceRegistrations.add(
+				_register(
+					FriendlyURLMapper.class,
+					new CETPortletFriendlyURLMapper(
+						friendlyURLMapping, portletId)));
+		}
+
+		return serviceRegistrations;
+	}
+
 	private static final Snapshot<CommerceCETDeployer>
 		_commerceCETDeployerSnapshot = new Snapshot<>(
 			CETDeployerImpl.class, CommerceCETDeployer.class);
 
 	private BundleContext _bundleContext;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private Portal _portal;

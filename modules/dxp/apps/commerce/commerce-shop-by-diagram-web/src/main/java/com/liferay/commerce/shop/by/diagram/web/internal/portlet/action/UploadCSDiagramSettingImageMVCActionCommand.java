@@ -240,7 +240,7 @@ public class UploadCSDiagramSettingImageMVCActionCommand
 						"message", errorMessage
 					));
 			}
-			else {
+			else if (!jsonObject.has("error")) {
 				throw portalException;
 			}
 

@@ -19,8 +19,7 @@ import java.util.Dictionary;
 public class CETPortletConfigurationAction
 	extends DefaultConfigurationAction implements Registrable {
 
-	public CETPortletConfigurationAction(String jspPath, String portletId) {
-		_jspPath = jspPath;
+	public CETPortletConfigurationAction(String portletId) {
 		_portletId = portletId;
 	}
 
@@ -33,10 +32,9 @@ public class CETPortletConfigurationAction
 
 	@Override
 	public String getJspPath(HttpServletRequest httpServletRequest) {
-		return _jspPath;
+		return "/entry/configuration.jsp";
 	}
 
-	private final String _jspPath;
 	private final String _portletId;
 
 }

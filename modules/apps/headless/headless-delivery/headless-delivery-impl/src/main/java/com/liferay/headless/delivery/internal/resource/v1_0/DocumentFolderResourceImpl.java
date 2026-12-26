@@ -410,10 +410,7 @@ public class DocumentFolderResourceImpl extends BaseDocumentFolderResourceImpl {
 		).permissions(
 			ModelPermissionsUtil.toModelPermissions(
 				contextCompany.getCompanyId(), documentFolder.getPermissions(),
-				getPermissionCheckerResourceId(documentFolder.getId()),
-				getPermissionCheckerResourceName(documentFolder.getId()),
-				resourceActionLocalService, resourcePermissionLocalService,
-				roleLocalService)
+				DLFolder.class.getName(), roleLocalService)
 		).build();
 	}
 
@@ -436,7 +433,8 @@ public class DocumentFolderResourceImpl extends BaseDocumentFolderResourceImpl {
 					if (GetterUtil.getBoolean(flatten)) {
 						booleanFilter.add(
 							new TermFilter(
-								field, String.valueOf(parentDocumentFolderId)),
+								Field.ENTRY_CLASS_PK,
+								String.valueOf(parentDocumentFolderId)),
 							BooleanClauseOccur.MUST_NOT);
 						field = Field.TREE_PATH;
 					}

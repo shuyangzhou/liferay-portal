@@ -13,7 +13,6 @@ import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetCategoryLocalServiceUtil;
 import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.blogs.configuration.BlogsFileUploadsConfiguration;
 import com.liferay.blogs.constants.BlogsPortletKeys;
 import com.liferay.blogs.item.selector.BlogsItemSelectorCriterion;
@@ -22,7 +21,6 @@ import com.liferay.blogs.service.BlogsEntryLocalServiceUtil;
 import com.liferay.blogs.settings.BlogsGroupServiceSettings;
 import com.liferay.blogs.web.internal.util.BlogsEntryUtil;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
-import com.liferay.depot.group.provider.SiteConnectedGroupGroupProvider;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalServiceUtil;
 import com.liferay.item.selector.ItemSelector;
@@ -30,7 +28,6 @@ import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.DownloadFileEntryItemSelectorReturnType;
 import com.liferay.item.selector.criteria.FileEntryItemSelectorReturnType;
 import com.liferay.item.selector.criteria.image.criterion.ImageItemSelectorCriterion;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanParamUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -39,7 +36,6 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
-import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
@@ -78,23 +74,19 @@ public class BlogsEditEntryDisplayContext {
 
 	public BlogsEditEntryDisplayContext(
 		AssetAutoTaggerConfiguration assetAutoTaggerConfiguration,
-		AssetVocabularyLocalService assetVocabularyLocalService,
 		BlogsEntry blogsEntry,
 		BlogsFileUploadsConfiguration blogsFileUploadsConfiguration,
 		BlogsGroupServiceSettings blogsGroupServiceSettings,
 		HttpServletRequest httpServletRequest, ItemSelector itemSelector,
-		LiferayPortletResponse liferayPortletResponse,
-		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider) {
+		LiferayPortletResponse liferayPortletResponse) {
 
 		_assetAutoTaggerConfiguration = assetAutoTaggerConfiguration;
-		_assetVocabularyLocalService = assetVocabularyLocalService;
 		_blogsEntry = blogsEntry;
 		_blogsFileUploadsConfiguration = blogsFileUploadsConfiguration;
 		_blogsGroupServiceSettings = blogsGroupServiceSettings;
 		_httpServletRequest = httpServletRequest;
 		_itemSelector = itemSelector;
 		_liferayPortletResponse = liferayPortletResponse;
-		_siteConnectedGroupGroupProvider = siteConnectedGroupGroupProvider;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -239,16 +231,6 @@ public class BlogsEditEntryDisplayContext {
 			BlogsEntry::getEntryId);
 
 		return _entryId;
-	}
-
-	public String getFriendlyURL() {
-		FriendlyURLEntry friendlyURLEntry = _getFriendlyURLEntry();
-
-		if (friendlyURLEntry != null) {
-			return friendlyURLEntry.getUrlTitle();
-		}
-
-		return StringPool.BLANK;
 	}
 
 	public String getFriendlyURLSeparatorCompanyConfigurationURL()
@@ -648,12 +630,6 @@ public class BlogsEditEntryDisplayContext {
 		RequestBackedPortletURLFactory requestBackedPortletURLFactory,
 		String itemSelectedEventName) {
 
-		ItemSelector itemSelector = _itemSelectorSnapshot.get();
-
-		if (itemSelector == null) {
-			return null;
-		}
-
 		ItemSelectorCriterion blogsItemSelectorCriterion =
 			new BlogsItemSelectorCriterion();
 
@@ -667,7 +643,7 @@ public class BlogsEditEntryDisplayContext {
 			new DownloadFileEntryItemSelectorReturnType());
 
 		return String.valueOf(
-			itemSelector.getItemSelectorURL(
+			_itemSelector.getItemSelectorURL(
 				requestBackedPortletURLFactory, itemSelectedEventName,
 				blogsItemSelectorCriterion, imageItemSelectorCriterion));
 	}
@@ -683,15 +659,10 @@ public class BlogsEditEntryDisplayContext {
 			));
 	}
 
-	private static final Snapshot<ItemSelector> _itemSelectorSnapshot =
-		new Snapshot<>(
-			BlogsEditEntryDisplayContext.class, ItemSelector.class, null, true);
-
 	private Boolean _allowPingbacks;
 	private Boolean _allowTrackbacks;
 	private final AssetAutoTaggerConfiguration _assetAutoTaggerConfiguration;
 	private long[] _assetCategoryIds;
-	private final AssetVocabularyLocalService _assetVocabularyLocalService;
 	private final BlogsEntry _blogsEntry;
 	private final BlogsFileUploadsConfiguration _blogsFileUploadsConfiguration;
 	private final BlogsGroupServiceSettings _blogsGroupServiceSettings;
@@ -707,8 +678,6 @@ public class BlogsEditEntryDisplayContext {
 	private final ItemSelector _itemSelector;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private String _redirect;
-	private final SiteConnectedGroupGroupProvider
-		_siteConnectedGroupGroupProvider;
 	private Long _smallImageFileEntryId;
 	private final ThemeDisplay _themeDisplay;
 	private String _title;

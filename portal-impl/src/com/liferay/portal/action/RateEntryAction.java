@@ -26,8 +26,8 @@ public class RateEntryAction extends JSONAction {
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		String className = getClassName(httpServletRequest);
-		long classPK = getClassPK(httpServletRequest);
+		String className = ParamUtil.getString(httpServletRequest, "className");
+		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
 		double score = ParamUtil.getDouble(httpServletRequest, "score");
 
 		if (score == -1) {
@@ -59,14 +59,6 @@ public class RateEntryAction extends JSONAction {
 		).put(
 			"totalScore", totalScore
 		).toString();
-	}
-
-	protected String getClassName(HttpServletRequest httpServletRequest) {
-		return ParamUtil.getString(httpServletRequest, "className");
-	}
-
-	protected long getClassPK(HttpServletRequest httpServletRequest) {
-		return ParamUtil.getLong(httpServletRequest, "classPK");
 	}
 
 }

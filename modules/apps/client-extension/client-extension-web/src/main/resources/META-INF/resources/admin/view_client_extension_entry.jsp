@@ -13,7 +13,7 @@ ViewClientExtensionEntryDisplayContext viewClientExtensionEntryDisplayContext = 
 portletDisplay.setShowBackIcon(true);
 portletDisplay.setURLBack(viewClientExtensionEntryDisplayContext.getRedirect());
 
-renderResponse.setTitle(viewClientExtensionEntryDisplayContext.getTitle());
+renderResponse.setTitle(viewClientExtensionEntryDisplayContext.getName());
 %>
 
 <liferay-frontend:edit-form>

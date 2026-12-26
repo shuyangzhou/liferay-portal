@@ -10,9 +10,8 @@ package com.liferay.batch.engine.constants;
  */
 public enum CreateStrategy {
 
-	INSERT("INSERT", "only-add-new-records", false),
-	UPDATE("UPDATE", "only-update-records", false),
-	UPSERT("UPSERT", "add-or-update-records", true);
+	INSERT("only-add-new-records", false), UPDATE("only-update-records", false),
+	UPSERT("add-or-update-records", true);
 
 	public static CreateStrategy getDefaultCreateStrategy() {
 		for (CreateStrategy createStrategy : values()) {
@@ -25,7 +24,7 @@ public enum CreateStrategy {
 	}
 
 	public String getDBOperation() {
-		return _dbOperation;
+		return name();
 	}
 
 	public String getLabel() {
@@ -36,15 +35,11 @@ public enum CreateStrategy {
 		return _defaultStrategy;
 	}
 
-	private CreateStrategy(
-		String dbOperation, String label, boolean defaultStrategy) {
-
-		_dbOperation = dbOperation;
+	private CreateStrategy(String label, boolean defaultStrategy) {
 		_label = label;
 		_defaultStrategy = defaultStrategy;
 	}
 
-	private final String _dbOperation;
 	private final boolean _defaultStrategy;
 	private final String _label;
 

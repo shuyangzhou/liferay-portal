@@ -163,8 +163,6 @@ public abstract class BaseAddressCheckoutStepDisplayContext {
 		return _commerceContext;
 	}
 
-	public abstract String getCommerceCountrySelectionColumnName();
-
 	public abstract String getCommerceCountrySelectionMethodName();
 
 	public CommerceOrder getCommerceOrder() {

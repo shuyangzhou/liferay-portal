@@ -1117,7 +1117,7 @@ public class DBPartitionUtil {
 				statement.executeUpdate(
 					_dbPartitionDB.getCreateTableSQL(
 						connection, sourcePartitionName, targetPartitionName,
-						fromTableName, fromTableName));
+						fromTableName));
 
 				if (StringUtil.equalsIgnoreCase(
 						fromTableName, "Configuration_") ||

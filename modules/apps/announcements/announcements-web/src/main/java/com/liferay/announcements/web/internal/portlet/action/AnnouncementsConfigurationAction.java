@@ -51,7 +51,6 @@ public class AnnouncementsConfigurationAction
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			new AnnouncementsDisplayContext(
 				new AnnouncementsRequestHelper(httpServletRequest),
-				httpServletRequest, AnnouncementsPortletKeys.ANNOUNCEMENTS,
 				(RenderRequest)httpServletRequest.getAttribute(
 					JavaConstants.JAKARTA_PORTLET_REQUEST),
 				(RenderResponse)httpServletRequest.getAttribute(

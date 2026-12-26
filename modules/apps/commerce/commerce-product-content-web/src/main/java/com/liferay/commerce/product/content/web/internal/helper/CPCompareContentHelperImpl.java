@@ -331,14 +331,11 @@ public class CPCompareContentHelperImpl implements CPCompareContentHelper {
 
 		List<CPSpecificationOption> cpSpecificationOptions = new ArrayList<>();
 
-		CPDefinition cpDefinition = _cpDefinitionLocalService.getCPDefinition(
-			cpCatalogEntry.getCPDefinitionId());
-
 		for (CPDefinitionSpecificationOptionValue
 				cpDefinitionSpecificationOptionValue :
 					_cpDefinitionSpecificationOptionValueLocalService.
 						getCPDefinitionSpecificationOptionValues(
-							cpDefinition.getCPDefinitionId(), true,
+							cpCatalogEntry.getCPDefinitionId(), true,
 							QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
 
 			CPSpecificationOption cpSpecificationOption =

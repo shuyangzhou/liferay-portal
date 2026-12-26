@@ -12,7 +12,7 @@ import com.liferay.headless.admin.site.dto.v1_0.PageNavigationMenuItemSettings;
 import com.liferay.headless.admin.site.dto.v1_0.URLNavigationMenuItemSettings;
 import com.liferay.headless.admin.site.dto.v1_0.VocabularyNavigationMenuItemSettings;
 import com.liferay.headless.admin.site.internal.constants.DisplayPageTypeSiteNavigationMenuItemTypeConstants;
-import com.liferay.headless.admin.site.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
@@ -67,9 +68,14 @@ public class NavigationMenuItemDTOConverter
 		UnicodeProperties unicodeProperties = _getUnicodeProperties(
 			siteNavigationMenuItem);
 
-		Layout layout = _layoutLocalService.fetchLayoutByExternalReferenceCode(
-			unicodeProperties.getProperty("externalReferenceCode"),
-			siteNavigationMenuItem.getGroupId());
+		Layout layout = _fetchLayout(siteNavigationMenuItem, unicodeProperties);
+
+		String navigationMenuItemDefaultLanguageId =
+			unicodeProperties.getProperty(
+				"defaultLanguageId",
+				LocaleUtil.toLanguageId(
+					_portal.getSiteDefaultLocale(
+						siteNavigationMenuItem.getGroupId())));
 
 		String navigationMenuItemType = _toType(
 			siteNavigationMenuItem.getType());
@@ -99,17 +105,7 @@ public class NavigationMenuItemDTOConverter
 						dtoConverterContext.getLocale()));
 				setDateCreated(siteNavigationMenuItem::getCreateDate);
 				setDateModified(siteNavigationMenuItem::getModifiedDate);
-				setDefaultLanguageId(
-					() -> {
-						String defaultLanguageId =
-							unicodeProperties.getProperty("defaultLanguageId");
-
-						if (defaultLanguageId != null) {
-							return defaultLanguageId;
-						}
-
-						return LocaleUtil.toLanguageId(LocaleUtil.getDefault());
-					});
+				setDefaultLanguageId(() -> navigationMenuItemDefaultLanguageId);
 				setDisplayIcon(
 					() -> unicodeProperties.getProperty("displayIcon"));
 				setExternalReferenceCode(
@@ -117,15 +113,15 @@ public class NavigationMenuItemDTOConverter
 				setId(siteNavigationMenuItem::getSiteNavigationMenuItemId);
 				setName(
 					() -> _getName(
-						layout, dtoConverterContext.getLocale(),
-						navigationMenuItemType, unicodeProperties,
-						getUseCustomName()));
+						navigationMenuItemDefaultLanguageId, layout,
+						dtoConverterContext.getLocale(), navigationMenuItemType,
+						unicodeProperties, getUseCustomName()));
 				setName_i18n(
 					() -> {
 						Map<Locale, String> localizedNames =
 							_getLocalizedNamesFromProperties(unicodeProperties);
 
-						if ((!useCustomName || localizedNames.isEmpty()) &&
+						if ((!getUseCustomName() || localizedNames.isEmpty()) &&
 							(layout != null)) {
 
 							localizedNames = layout.getNameMap();
@@ -183,6 +179,22 @@ public class NavigationMenuItemDTOConverter
 		};
 	}
 
+	private Layout _fetchLayout(
+		SiteNavigationMenuItem siteNavigationMenuItem,
+		UnicodeProperties unicodeProperties) {
+
+		if (!Objects.equals(
+				siteNavigationMenuItem.getType(),
+				SiteNavigationMenuItemTypeConstants.LAYOUT)) {
+
+			return null;
+		}
+
+		return _layoutLocalService.fetchLayoutByExternalReferenceCode(
+			unicodeProperties.getProperty("externalReferenceCode"),
+			siteNavigationMenuItem.getGroupId());
+	}
+
 	private Locale _getLocaleFromProperty(Map.Entry<String, String> property) {
 		return LocaleUtil.fromLanguageId(
 			StringUtil.removeSubstring(property.getKey(), "name_"));
@@ -225,12 +237,11 @@ public class NavigationMenuItemDTOConverter
 	}
 
 	private String _getName(
-			Layout layout, Locale preferredLocale, String type,
-			UnicodeProperties unicodeProperties, boolean useCustomName)
+			String defaultLanguageId, Layout layout, Locale preferredLocale,
+			String type, UnicodeProperties unicodeProperties,
+			boolean useCustomName)
 		throws JSONException {
 
-		String defaultLanguageId = LocaleUtil.toLanguageId(
-			LocaleUtil.getDefault());
 		String preferredLanguageId = LocaleUtil.toLanguageId(preferredLocale);
 
 		if (StringUtil.equals(type, "page")) {
@@ -388,6 +399,9 @@ public class NavigationMenuItemDTOConverter
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference
 	private SiteNavigationMenuItemTypeRegistry

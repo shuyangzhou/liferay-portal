@@ -498,6 +498,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 		String coverImageCaption = ParamUtil.getString(
 			actionRequest, "coverImageCaption");
 
+		BlogsEntry entry = null;
 		long oldCoverImageFileEntryId = 0;
 		String oldCoverImageURL = StringPool.BLANK;
 		long oldSmallImageFileEntryId = 0;
@@ -505,7 +506,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 		String oldSmallImageURL = StringPool.BLANK;
 
 		if (entryId != 0) {
-			BlogsEntry entry = _blogsEntryLocalService.getEntry(entryId);
+			entry = _blogsEntryLocalService.getEntry(entryId);
 
 			oldCoverImageFileEntryId = entry.getCoverImageFileEntryId();
 			oldCoverImageURL = entry.getCoverImageURL();
@@ -547,8 +548,6 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 			"updateAutoTags",
 			ParamUtil.getBoolean(actionRequest, "updateAutoTags"));
 
-		BlogsEntry entry = null;
-
 		if (entryId <= 0) {
 
 			// Add entry
@@ -585,8 +584,6 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 
 			serviceContext.setAttribute(
 				"emailEntryUpdatedComment", emailEntryUpdatedComment);
-
-			entry = _blogsEntryLocalService.getEntry(entryId);
 
 			content = _updateContent(entry, content, themeDisplay);
 

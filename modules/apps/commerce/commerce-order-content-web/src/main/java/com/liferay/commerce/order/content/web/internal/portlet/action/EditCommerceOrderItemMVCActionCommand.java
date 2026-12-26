@@ -15,12 +15,10 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderService;
-import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -52,33 +50,10 @@ public class EditCommerceOrderItemMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		CommerceContext commerceContext =
-			(CommerceContext)actionRequest.getAttribute(
-				CommerceWebKeys.COMMERCE_CONTEXT);
-
 		String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
 
-		long commerceOrderItemId = ParamUtil.getLong(
-			actionRequest, "commerceOrderItemId");
-
 		try {
-			if (cmd.equals(Constants.UPDATE)) {
-				CommerceOrderItem commerceOrderItem =
-					_commerceOrderItemService.getCommerceOrderItem(
-						commerceOrderItemId);
-
-				_commerceOrderItemService.updateCommerceOrderItem(
-					commerceOrderItem.getExternalReferenceCode(),
-					commerceOrderItem.getCommerceOrderItemId(),
-					commerceOrderItem.getJson(),
-					_commerceOrderItemQuantityFormatter.parse(
-						actionRequest, CommerceOrderItem.class.getName(),
-						"quantity"),
-					commerceContext,
-					ServiceContextFactory.getInstance(
-						CommerceOrderItem.class.getName(), actionRequest));
-			}
-			else if (cmd.equals(Constants.RESET)) {
+			if (cmd.equals(Constants.RESET)) {
 				_deleteCommerceOrderItems(actionRequest);
 
 				String orderDetailURL = ParamUtil.getString(
@@ -132,10 +107,6 @@ public class EditCommerceOrderItemMVCActionCommand
 				commerceOrderItem.getCommerceOrderItemId(), commerceContext);
 		}
 	}
-
-	@Reference
-	private CommerceOrderItemQuantityFormatter
-		_commerceOrderItemQuantityFormatter;
 
 	@Reference
 	private CommerceOrderItemService _commerceOrderItemService;

@@ -101,11 +101,6 @@ public class ReCaptchaImpl extends SimpleCaptchaImpl {
 		}
 
 		if (Validator.isBlank(reCaptchaResponse)) {
-			_log.error(
-				"CAPTCHA text is null. User " +
-					httpServletRequest.getRemoteUser() +
-						" may be trying to circumvent the CAPTCHA.");
-
 			throw new CaptchaException();
 		}
 

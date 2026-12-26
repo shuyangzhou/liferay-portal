@@ -5,26 +5,25 @@
 
 package com.liferay.portal.increment;
 
+import com.liferay.petra.lang.HashUtil;
 import com.liferay.portal.internal.increment.BufferedIncreasableEntry;
 import com.liferay.portal.internal.increment.BufferedIncrementProcessor;
 import com.liferay.portal.internal.increment.BufferedIncrementProcessorUtil;
 import com.liferay.portal.kernel.aop.AopMethodInvocation;
 import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
-import com.liferay.portal.kernel.cache.key.CacheKeyGenerator;
-import com.liferay.portal.kernel.cache.key.CacheKeyGeneratorUtil;
+import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.increment.BufferedIncrement;
 import com.liferay.portal.kernel.increment.Increment;
 import com.liferay.portal.kernel.increment.IncrementFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
-import com.liferay.portal.kernel.util.StringUtil;
-
-import java.io.Serializable;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 
+import java.util.Arrays;
 import java.util.Map;
 
 /**
@@ -68,23 +67,15 @@ public class BufferedIncrementAdvice extends ChainableMethodAdvice {
 
 		Object value = arguments[arguments.length - 1];
 
-		CacheKeyGenerator cacheKeyGenerator =
-			CacheKeyGeneratorUtil.getCacheKeyGenerator(
-				BufferedIncrementAdvice.class.getName());
-
-		for (int i = 0; i < (arguments.length - 1); i++) {
-			cacheKeyGenerator.append(StringUtil.toHexString(arguments[i]));
-		}
-
-		Serializable batchKey = cacheKeyGenerator.finish();
-
 		try {
 			Increment<?> increment = IncrementFactory.createIncrement(
 				incrementClass, value);
 
 			BufferedIncreasableEntry bufferedIncreasableEntry =
 				new BufferedIncreasableEntry(
-					aopMethodInvocation, arguments, batchKey, increment);
+					aopMethodInvocation, arguments,
+					new BatchKey(arguments, aopMethodInvocation.getMethod()),
+					increment);
 
 			TransactionCallbackUtil.registerCommitCallback(
 				() -> {
@@ -105,6 +96,49 @@ public class BufferedIncrementAdvice extends ChainableMethodAdvice {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BufferedIncrementAdvice.class);
+
+	private static class BatchKey {
+
+		@Override
+		public boolean equals(Object object) {
+			BatchKey batchKey = (BatchKey)object;
+
+			if ((_companyId == batchKey._companyId) &&
+				(_ctCollectionId == batchKey._ctCollectionId) &&
+				_method.equals(batchKey._method) &&
+				Arrays.equals(_arguments, batchKey._arguments)) {
+
+				return true;
+			}
+
+			return false;
+		}
+
+		@Override
+		public int hashCode() {
+			int hashCode = HashUtil.hash(
+				Arrays.hashCode(_arguments), _companyId);
+
+			hashCode = HashUtil.hash(hashCode, _ctCollectionId);
+
+			return HashUtil.hash(hashCode, _method);
+		}
+
+		private BatchKey(Object[] arguments, Method method) {
+			_method = method;
+
+			_arguments = Arrays.copyOf(arguments, arguments.length - 1);
+
+			_companyId = CompanyThreadLocal.getCompanyId();
+			_ctCollectionId = CTCollectionThreadLocal.getCTCollectionId();
+		}
+
+		private final Object[] _arguments;
+		private final long _companyId;
+		private final long _ctCollectionId;
+		private final Method _method;
+
+	}
 
 	private static class BufferedIncrementContext {
 

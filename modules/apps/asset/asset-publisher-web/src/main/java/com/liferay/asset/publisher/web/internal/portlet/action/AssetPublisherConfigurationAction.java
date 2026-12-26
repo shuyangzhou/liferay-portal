@@ -82,7 +82,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.apache.commons.lang.text.StrMatcher;
 import org.apache.commons.lang.text.StrTokenizer;
@@ -105,12 +104,6 @@ public class AssetPublisherConfigurationAction extends BaseConfigurationAction {
 
 	@Override
 	public String getJspPath(HttpServletRequest httpServletRequest) {
-		String cmd = ParamUtil.getString(httpServletRequest, Constants.CMD);
-
-		if (Objects.equals(cmd, "edit_query_rule")) {
-			return "/edit_query_rule.jsp";
-		}
-
 		return "/configuration.jsp";
 	}
 
@@ -286,9 +279,6 @@ public class AssetPublisherConfigurationAction extends BaseConfigurationAction {
 			}
 			else if (cmd.equals("remove-scope")) {
 				_removeScope(actionRequest, portletPreferences);
-			}
-			else if (cmd.equals("select-scope")) {
-				_setScopes(actionRequest, portletPreferences);
 			}
 			else if (cmd.equals("selection-style")) {
 				_setSelectionStyle(actionRequest, portletPreferences);
@@ -711,44 +701,27 @@ public class AssetPublisherConfigurationAction extends BaseConfigurationAction {
 		portletPreferences.setValues("assetEntryXml", newEntries);
 	}
 
-	private void _setScopes(
-			ActionRequest actionRequest, PortletPreferences portletPreferences)
-		throws Exception {
-
-		String[] scopeIds = StringUtil.split(
-			getParameter(actionRequest, "scopeIds"));
-
-		portletPreferences.setValues("scopeIds", scopeIds);
-	}
-
 	private void _setSelectionStyle(
 			ActionRequest actionRequest, PortletPreferences portletPreferences)
 		throws Exception {
 
 		String selectionStyle = getParameter(actionRequest, "selectionStyle");
-		String displayStyle = getParameter(actionRequest, "displayStyle");
 
 		portletPreferences.setValue("selectionStyle", selectionStyle);
 
-		if (selectionStyle.equals(
-				AssetPublisherSelectionStyleConstants.TYPE_MANUAL) ||
-			selectionStyle.equals("view-count")) {
+		if (!selectionStyle.equals(
+				AssetPublisherSelectionStyleConstants.TYPE_MANUAL)) {
 
-			portletPreferences.setValue("enableRss", Boolean.FALSE.toString());
-			portletPreferences.setValue(
-				"showQueryLogic", Boolean.FALSE.toString());
-
-			portletPreferences.reset("rssDelta");
-			portletPreferences.reset("rssDisplayStyle");
-			portletPreferences.reset("rssFormat");
-			portletPreferences.reset("rssName");
+			return;
 		}
 
-		if (!selectionStyle.equals("view-count") &&
-			displayStyle.equals("view-count-details")) {
+		portletPreferences.setValue("enableRss", Boolean.FALSE.toString());
+		portletPreferences.setValue("showQueryLogic", Boolean.FALSE.toString());
 
-			portletPreferences.setValue("displayStyle", "full-content");
-		}
+		portletPreferences.reset("rssDelta");
+		portletPreferences.reset("rssDisplayStyle");
+		portletPreferences.reset("rssFormat");
+		portletPreferences.reset("rssName");
 	}
 
 	private void _updateDefaultAssetPublisher(ActionRequest actionRequest)

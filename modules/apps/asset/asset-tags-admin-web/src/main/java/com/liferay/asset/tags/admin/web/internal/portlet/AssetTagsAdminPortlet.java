@@ -101,7 +101,11 @@ public class AssetTagsAdminPortlet extends MVCPortlet {
 
 			// Update tag
 
-			_assetTagService.updateTag(null, tagId, name, serviceContext);
+			AssetTag assetTag = _assetTagLocalService.getAssetTag(tagId);
+
+			_assetTagService.updateTag(
+				assetTag.getExternalReferenceCode(), tagId, name,
+				serviceContext);
 		}
 	}
 

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {openToast} from 'frontend-js-components-web';
+
 import {makeFetch} from '../../utils/fetch.es';
 
 export function elementSetAdded({
@@ -17,6 +19,15 @@ export function elementSetAdded({
 			method: 'GET',
 			url: `${definitionURL}?ddmStructureId=${elementSetId}&languageId=${editingLanguageId}&portletNamespace=${namespace}`,
 		});
+
+		if (!pages) {
+			openToast({
+				message: Liferay.Language.get('an-unexpected-error-occurred'),
+				type: 'danger',
+			});
+
+			return;
+		}
 
 		dispatch({
 			payload: {

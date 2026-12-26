@@ -904,28 +904,19 @@ public class DDMStructureLocalServiceImpl
 			boolean includeAncestorStructures)
 		throws PortalException {
 
-		structureKey = _getStructureKey(structureKey);
-
-		DDMStructure structure = ddmStructurePersistence.fetchByG_C_S(
-			groupId, classNameId, structureKey);
+		DDMStructure structure = fetchStructure(
+			groupId, classNameId, structureKey, includeAncestorStructures);
 
 		if (structure != null) {
 			return structure;
 		}
 
+		structureKey = _getStructureKey(structureKey);
+
 		if (!includeAncestorStructures) {
 			throw new NoSuchStructureException(
 				"No DDMStructure exists with the structure key " +
 					structureKey);
-		}
-
-		for (long curGroupId : _getAncestorSiteAndDepotGroupIds(groupId)) {
-			structure = ddmStructurePersistence.fetchByG_C_S(
-				curGroupId, classNameId, structureKey);
-
-			if (structure != null) {
-				return structure;
-			}
 		}
 
 		throw new NoSuchStructureException(

@@ -17,7 +17,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.configuration.Filter;
 import com.liferay.portal.kernel.cookies.CookiesManager;
-import com.liferay.portal.kernel.cookies.CookiesManagerUtil;
 import com.liferay.portal.kernel.cookies.UnsupportedCookieException;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -87,10 +86,12 @@ public class CookiesManagerImpl implements CookiesManager {
 		Cookie cookie, HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse, boolean secure) {
 
-		if (_internalCookies.get(cookie.getName()) != null) {
+		Integer consentType = _internalCookies.get(cookie.getName());
+
+		if (consentType != null) {
 			return addCookie(
-				_internalCookies.get(cookie.getName()), cookie,
-				httpServletRequest, httpServletResponse, secure);
+				consentType, cookie, httpServletRequest, httpServletResponse,
+				secure);
 		}
 
 		if (_log.isWarnEnabled()) {
@@ -99,7 +100,9 @@ public class CookiesManagerImpl implements CookiesManager {
 					"type: " + cookie.getName());
 		}
 
-		if (_knownCookies.get(cookie.getName()) != null) {
+		consentType = _knownCookies.get(cookie.getName());
+
+		if (consentType != null) {
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					"The cookie will be added with the consent type used " +
@@ -108,8 +111,8 @@ public class CookiesManagerImpl implements CookiesManager {
 			}
 
 			return addCookie(
-				_knownCookies.get(cookie.getName()), cookie, httpServletRequest,
-				httpServletResponse, secure);
+				consentType, cookie, httpServletRequest, httpServletResponse,
+				secure);
 		}
 
 		if (_log.isWarnEnabled()) {
@@ -119,8 +122,8 @@ public class CookiesManagerImpl implements CookiesManager {
 		}
 
 		return deleteCookies(
-			CookiesManagerUtil.getDomain(httpServletRequest),
-			httpServletRequest, httpServletResponse, cookie.getName());
+			getDomain(httpServletRequest), httpServletRequest,
+			httpServletResponse, cookie.getName());
 	}
 
 	@Override
@@ -192,19 +195,19 @@ public class CookiesManagerImpl implements CookiesManager {
 			cookiesMap.put(StringUtil.toUpperCase(cookie.getName()), cookie);
 		}
 
-		if (_log.isWarnEnabled() &&
-			(_knownCookies.get(cookie.getName()) != null) &&
-			(_knownCookies.get(cookie.getName()) != consentType)) {
+		Integer previousConsentType = _knownCookies.put(
+			cookie.getName(), consentType);
+
+		if (_log.isWarnEnabled() && (previousConsentType != null) &&
+			(previousConsentType != consentType)) {
 
 			_log.warn(
 				StringBundler.concat(
 					"The ", cookie.getName(),
 					" cookie was previously added with consent type ",
-					_knownCookies.get(cookie.getName()),
+					previousConsentType,
 					" and will now be modified to consent type ", consentType));
 		}
-
-		_knownCookies.put(cookie.getName(), consentType);
 
 		return true;
 	}

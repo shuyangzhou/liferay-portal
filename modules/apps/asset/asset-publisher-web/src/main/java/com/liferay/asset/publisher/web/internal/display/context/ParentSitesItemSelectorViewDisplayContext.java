@@ -5,7 +5,6 @@
 
 package com.liferay.asset.publisher.web.internal.display.context;
 
-import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.item.selector.criteria.group.criterion.GroupItemSelectorCriterion;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -28,10 +27,9 @@ public class ParentSitesItemSelectorViewDisplayContext
 
 	public ParentSitesItemSelectorViewDisplayContext(
 		GroupItemSelectorCriterion groupItemSelectorCriterion,
-		HttpServletRequest httpServletRequest,
-		AssetPublisherHelper assetPublisherHelper, PortletURL portletURL) {
+		HttpServletRequest httpServletRequest, PortletURL portletURL) {
 
-		super(httpServletRequest, assetPublisherHelper, portletURL);
+		super(httpServletRequest, portletURL);
 
 		_groupItemSelectorCriterion = groupItemSelectorCriterion;
 	}

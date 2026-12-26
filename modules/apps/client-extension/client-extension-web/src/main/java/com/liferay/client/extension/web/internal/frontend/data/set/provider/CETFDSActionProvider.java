@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletURL;
@@ -31,7 +30,6 @@ import jakarta.portlet.ResourceURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -97,7 +95,7 @@ public class CETFDSActionProvider implements FDSActionProvider {
 				"externalReferenceCode", cetFDSEntry.getExternalReferenceCode()
 			).buildString());
 		dropdownItem.setIcon("trash");
-		dropdownItem.setLabel(_getMessage(httpServletRequest, "delete"));
+		dropdownItem.setLabel(_language.get(httpServletRequest, "delete"));
 		dropdownItem.setTarget("async");
 	}
 
@@ -118,7 +116,7 @@ public class CETFDSActionProvider implements FDSActionProvider {
 				"externalReferenceCode", cetFDSEntry.getExternalReferenceCode()
 			).buildPortletURL());
 		dropdownItem.setIcon("pencil");
-		dropdownItem.setLabel(_getMessage(httpServletRequest, "edit"));
+		dropdownItem.setLabel(_language.get(httpServletRequest, "edit"));
 	}
 
 	private void _buildExportClientExtensionEntryAction(
@@ -135,7 +133,7 @@ public class CETFDSActionProvider implements FDSActionProvider {
 			).buildString());
 		dropdownItem.setIcon("export");
 		dropdownItem.setLabel(
-			_getMessage(httpServletRequest, "export-as-json"));
+			_language.get(httpServletRequest, "export-as-json"));
 	}
 
 	private void _buildViewClientExtensionEntryAction(
@@ -155,7 +153,7 @@ public class CETFDSActionProvider implements FDSActionProvider {
 				"externalReferenceCode", cetFDSEntry.getExternalReferenceCode()
 			).buildPortletURL());
 		dropdownItem.setIcon("view");
-		dropdownItem.setLabel(_getMessage(httpServletRequest, "view"));
+		dropdownItem.setLabel(_language.get(httpServletRequest, "view"));
 	}
 
 	private PortletURL _getActionURL(HttpServletRequest httpServletRequest) {
@@ -165,19 +163,6 @@ public class CETFDSActionProvider implements FDSActionProvider {
 			RequestBackedPortletURLFactoryUtil.create(httpServletRequest);
 
 		return requestBackedPortletURLFactory.createActionURL(portletId);
-	}
-
-	private String _getMessage(
-		HttpServletRequest httpServletRequest, String key) {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", themeDisplay.getLocale(), getClass());
-
-		return _language.get(resourceBundle, key);
 	}
 
 	private String _getPortletId(HttpServletRequest httpServletRequest) {

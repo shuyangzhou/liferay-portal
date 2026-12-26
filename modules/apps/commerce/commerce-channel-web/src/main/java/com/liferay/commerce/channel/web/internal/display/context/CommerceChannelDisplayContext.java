@@ -20,7 +20,6 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.frontend.model.HeaderActionModel;
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.product.channel.CommerceChannelHealthStatus;
 import com.liferay.commerce.product.channel.CommerceChannelHealthStatusRegistry;
 import com.liferay.commerce.product.constants.CPActionKeys;
@@ -39,7 +38,6 @@ import com.liferay.item.selector.criteria.FileEntryItemSelectorReturnType;
 import com.liferay.item.selector.criteria.file.criterion.FileItemSelectorCriterion;
 import com.liferay.marketplace.constants.MarketplaceActionKeys;
 import com.liferay.marketplace.constants.MarketplacePortletKeys;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -47,8 +45,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
-import com.liferay.portal.kernel.portlet.PortletProvider;
-import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -194,46 +190,6 @@ public class CommerceChannelDisplayContext
 		).setWindowState(
 			LiferayWindowState.POP_UP
 		).buildString();
-	}
-
-	public String getAddPaymentMethodURL(String commercePaymentMethodEngineKey)
-		throws Exception {
-
-		return PortletURLBuilder.create(
-			PortletProviderUtil.getPortletURL(
-				httpServletRequest,
-				CommercePaymentMethodGroupRel.class.getName(),
-				PortletProvider.Action.EDIT)
-		).setMVCRenderCommandName(
-			"/commerce_payment_methods/edit_commerce_payment_method_group_rel"
-		).setParameter(
-			"commerceChannelId", getCommerceChannelId()
-		).setParameter(
-			"commercePaymentMethodEngineKey", commercePaymentMethodEngineKey
-		).setWindowState(
-			LiferayWindowState.POP_UP
-		).buildString();
-	}
-
-	public String getChannelURL(CommerceChannel commerceChannel)
-		throws PortalException {
-
-		if (commerceChannel == null) {
-			return StringPool.BLANK;
-		}
-
-		PortletURL portletURL = _portal.getControlPanelPortletURL(
-			httpServletRequest, CPPortletKeys.COMMERCE_CHANNELS,
-			PortletRequest.RENDER_PHASE);
-
-		portletURL.setParameter("backURL", portletURL.toString());
-		portletURL.setParameter(
-			"commerceChannelId",
-			String.valueOf(commerceChannel.getCommerceChannelId()));
-		portletURL.setParameter(
-			"mvcRenderCommandName", "/commerce_channels/edit_commerce_channel");
-
-		return portletURL.toString();
 	}
 
 	public CommerceChannel getCommerceChannel() throws PortalException {
@@ -421,12 +377,6 @@ public class CommerceChannelDisplayContext
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, "name", false);
 
 		return baseModelSearchResult.getBaseModels();
-	}
-
-	public List<CPTaxCategory> getTaxCategories() {
-		return _cpTaxCategoryLocalService.getCPTaxCategories(
-			_commerceChannelRequestHelper.getCompanyId(), QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, null);
 	}
 
 	public WorkflowDefinitionLink getWorkflowDefinitionLink(long typePK)

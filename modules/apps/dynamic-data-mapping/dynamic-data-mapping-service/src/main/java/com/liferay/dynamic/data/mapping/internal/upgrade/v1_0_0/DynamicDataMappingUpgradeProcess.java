@@ -1946,26 +1946,6 @@ public class DynamicDataMappingUpgradeProcess extends UpgradeProcess {
 				String.class);
 		}
 
-		protected DDMFormFieldValue getDDMFormFieldValue(
-			Element dynamicElementElement) {
-
-			DDMFormFieldValue ddmFormFieldValue = new DDMFormFieldValue();
-
-			ddmFormFieldValue.setName(
-				dynamicElementElement.attributeValue("name"));
-
-			List<Element> dynamicContentElements =
-				dynamicElementElement.elements("dynamic-content");
-
-			ddmFormFieldValue.setValue(getValue(dynamicContentElements));
-
-			ddmFormFieldValue.setNestedDDMFormFields(
-				getDDMFormFieldValues(
-					dynamicElementElement.elements("dynamic-element")));
-
-			return ddmFormFieldValue;
-		}
-
 		protected String getDDMFormFieldValueValueString(
 			Element dynamicElementElement, Locale locale, int index) {
 
@@ -1973,18 +1953,6 @@ public class DynamicDataMappingUpgradeProcess extends UpgradeProcess {
 				dynamicElementElement, locale, index);
 
 			return dynamicContentElement.getTextTrim();
-		}
-
-		protected List<DDMFormFieldValue> getDDMFormFieldValues(
-			List<Element> dynamicElementElements) {
-
-			if (dynamicElementElements == null) {
-				return null;
-			}
-
-			return TransformUtil.transform(
-				dynamicElementElements,
-				dynamicElement -> getDDMFormFieldValue(dynamicElement));
 		}
 
 		protected Locale getDefaultLocale(Element dynamicElementElement) {
@@ -2060,23 +2028,6 @@ public class DynamicDataMappingUpgradeProcess extends UpgradeProcess {
 			}
 
 			return null;
-		}
-
-		protected Value getValue(List<Element> dynamicContentElements) {
-			Value value = new LocalizedValue();
-
-			for (Element dynamicContentElement : dynamicContentElements) {
-				String fieldValue = dynamicContentElement.getText();
-
-				String languageId = dynamicContentElement.attributeValue(
-					"language-id");
-
-				Locale locale = LocaleUtil.fromLanguageId(languageId);
-
-				value.addString(locale, fieldValue);
-			}
-
-			return value;
 		}
 
 		protected void setDDMFormValuesAvailableLocales(

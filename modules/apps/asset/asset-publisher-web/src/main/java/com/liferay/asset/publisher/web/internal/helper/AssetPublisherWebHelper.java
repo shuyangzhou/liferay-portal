@@ -15,8 +15,6 @@ import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
 import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherPortletInstanceConfiguration;
-import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherSelectionStyleConfigurationUtil;
-import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.asset.util.AssetEntryQueryProcessor;
 import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.dynamic.data.mapping.util.DDMIndexer;
@@ -39,7 +37,6 @@ import com.liferay.portal.kernel.model.LayoutTypePortletConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -56,7 +53,6 @@ import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
@@ -67,7 +63,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
-import com.liferay.portlet.StrictPortletPreferencesImpl;
 import com.liferay.subscription.service.SubscriptionLocalService;
 
 import jakarta.portlet.PortletPreferences;
@@ -93,51 +88,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = AssetPublisherWebHelper.class
 )
 public class AssetPublisherWebHelper {
-
-	public void addAndStoreSelection(
-			PortletRequest portletRequest, String className, long classPK,
-			int assetEntryOrder)
-		throws Exception {
-
-		String portletId = _portal.getPortletId(portletRequest);
-
-		String rootPortletId = PortletIdCodec.decodePortletName(portletId);
-
-		if (!rootPortletId.equals(AssetPublisherPortletKeys.ASSET_PUBLISHER)) {
-			return;
-		}
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		PortletPreferences portletPreferences =
-			PortletPreferencesFactoryUtil.getStrictPortletSetup(
-				_layoutLocalService.fetchLayout(themeDisplay.getPlid()),
-				portletId);
-
-		if (portletPreferences instanceof StrictPortletPreferencesImpl) {
-			return;
-		}
-
-		String selectionStyle = portletPreferences.getValue(
-			"selectionStyle",
-			AssetPublisherSelectionStyleConfigurationUtil.
-				defaultSelectionStyle());
-
-		if (selectionStyle.equals(
-				AssetPublisherSelectionStyleConstants.TYPE_DYNAMIC)) {
-
-			return;
-		}
-
-		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
-			className, classPK);
-
-		addSelection(
-			portletPreferences, assetEntry.getEntryId(), assetEntryOrder);
-
-		portletPreferences.store();
-	}
 
 	public void addSelection(
 			PortletPreferences portletPreferences, long assetEntryId,
@@ -171,18 +121,6 @@ public class AssetPublisherWebHelper {
 		catch (IOException ioException) {
 			throw new SystemException(ioException);
 		}
-	}
-
-	public void addSelection(
-			PortletRequest portletRequest,
-			PortletPreferences portletPreferences)
-		throws Exception {
-
-		long assetEntryId = ParamUtil.getLong(portletRequest, "assetEntryId");
-		int assetEntryOrder = ParamUtil.getInteger(
-			portletRequest, "assetEntryOrder");
-
-		addSelection(portletPreferences, assetEntryId, assetEntryOrder);
 	}
 
 	public String encodeName(

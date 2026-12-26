@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.model.Plugin;
 import com.liferay.portal.kernel.plugin.PluginPackage;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -27,6 +28,7 @@ import com.liferay.portal.tools.deploy.BaseAutoDeployer;
 import java.io.File;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Ivica Cardic
@@ -76,6 +78,49 @@ public class PortletAutoDeployer
 
 		copyDependencyXml(
 			"_servlet_context_include.jsp", srcFile + "/WEB-INF/jsp");
+
+		PluginAutoDeployListenerHelper pluginAutoDeployListenerHelper =
+			new PluginAutoDeployListenerHelper(srcFile);
+
+		if (pluginAutoDeployListenerHelper.isPortletPlugin() ||
+			!pluginAutoDeployListenerHelper.isMatchingFile(
+				"index_mvc.jsp", false)) {
+
+			return;
+		}
+
+		String pluginName = displayName;
+
+		if (pluginPackage != null) {
+			pluginName = pluginPackage.getName();
+		}
+
+		Map<String, String> filterMap = HashMapBuilder.put(
+			"friendly_url_mapper_class", ""
+		).put(
+			"friendly_url_mapping", ""
+		).put(
+			"friendly_url_routes", ""
+		).put(
+			"init_param_name_0", "view-jsp"
+		).put(
+			"init_param_value_0", "/index_mvc.jsp"
+		).put(
+			"portlet_class",
+			"com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet"
+		).put(
+			"portlet_name", pluginName
+		).put(
+			"portlet_title", pluginName
+		).put(
+			"restore_current_view", "false"
+		).build();
+
+		copyDependencyXml(
+			"liferay-display.xml", srcFile + "/WEB-INF", filterMap);
+		copyDependencyXml(
+			"liferay-portlet.xml", srcFile + "/WEB-INF", filterMap);
+		copyDependencyXml("portlet.xml", srcFile + "/WEB-INF", filterMap);
 	}
 
 	@Override

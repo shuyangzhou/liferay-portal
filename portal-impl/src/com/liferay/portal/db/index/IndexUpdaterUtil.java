@@ -373,8 +373,8 @@ public class IndexUpdaterUtil {
 					}
 				}
 				catch (Exception exception) {
-					String message = new String(
-						"Unable to update database indexes for " + tableName);
+					String message =
+						"Unable to update database indexes for " + tableName;
 
 					if (Validator.isNotNull(companyId)) {
 						message += " and company " + companyId;

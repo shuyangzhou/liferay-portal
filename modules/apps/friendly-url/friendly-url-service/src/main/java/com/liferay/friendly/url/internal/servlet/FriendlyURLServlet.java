@@ -612,9 +612,15 @@ public class FriendlyURLServlet extends HttpServlet {
 			}
 		}
 
-		return new Redirect(
-			actualURL, false,
-			!impersonated && _isPermanentRedirect(group.getCompanyId()));
+		Redirect redirect = new Redirect(actualURL);
+
+		if (impersonated || redirect.isValidForward() ||
+			!_isPermanentRedirect(group.getCompanyId())) {
+
+			return redirect;
+		}
+
+		return new Redirect(actualURL, false, true);
 	}
 
 	@Override

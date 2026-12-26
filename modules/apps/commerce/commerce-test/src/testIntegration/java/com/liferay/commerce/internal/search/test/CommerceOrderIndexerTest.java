@@ -235,6 +235,9 @@ public class CommerceOrderIndexerTest {
 		commerceOrder2 = _commerceOrderLocalService.updateCommerceOrder(
 			commerceOrder2);
 
+		address1 = _addressLocalService.getAddress(
+			commerceOrder1.getShippingAddressId());
+
 		Country country = address1.getCountry();
 
 		_assertSearch(country.getA2(), commerceOrder1);

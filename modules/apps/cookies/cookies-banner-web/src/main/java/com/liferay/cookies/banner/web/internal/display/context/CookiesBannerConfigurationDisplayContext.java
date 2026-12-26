@@ -6,17 +6,12 @@
 package com.liferay.cookies.banner.web.internal.display.context;
 
 import com.liferay.cookies.configuration.CookiesConfigurationProvider;
-import com.liferay.layout.utility.page.kernel.constants.LayoutUtilityPageEntryConstants;
 import com.liferay.layout.utility.page.kernel.provider.LayoutUtilityPageEntryLayoutProvider;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.settings.LocalizedValuesMap;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -64,28 +59,7 @@ public class CookiesBannerConfigurationDisplayContext
 	}
 
 	public String getCookiePolicyLink() throws PortalException {
-		String cookiePolicyLink =
-			cookiesConsentConfiguration.cookiePolicyLink();
-
-		if (Validator.isNotNull(cookiePolicyLink)) {
-			return cookiePolicyLink;
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		Layout layout =
-			layoutUtilityPageEntryLayoutProvider.
-				getDefaultLayoutUtilityPageEntryLayout(
-					themeDisplay.getScopeGroupId(),
-					LayoutUtilityPageEntryConstants.TYPE_COOKIE_POLICY);
-
-		if (layout != null) {
-			return PortalUtil.getLayoutURL(layout, themeDisplay);
-		}
-
-		return StringPool.POUND;
+		return getPolicyLink(cookiesConsentConfiguration.cookiePolicyLink());
 	}
 
 	public String getCookieTitle(

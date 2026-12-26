@@ -28,7 +28,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
  * @author Brian Wing Shun Chan
@@ -37,10 +36,6 @@ import java.util.Objects;
 @TemplateRestricted
 public class LayoutTemplateImpl
 	extends PluginBaseImpl implements LayoutTemplate {
-
-	public LayoutTemplateImpl() {
-		this(null, null);
-	}
 
 	public LayoutTemplateImpl(String layoutTemplateId) {
 		this(layoutTemplateId, null);
@@ -58,15 +53,6 @@ public class LayoutTemplateImpl
 		}
 
 		return getName().compareTo(layoutTemplate.getName());
-	}
-
-	public boolean equals(LayoutTemplate layoutTemplate) {
-		if (layoutTemplate == null) {
-			return false;
-		}
-
-		return Objects.equals(
-			getLayoutTemplateId(), layoutTemplate.getLayoutTemplateId());
 	}
 
 	@Override

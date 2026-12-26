@@ -8,7 +8,6 @@ package com.liferay.commerce.checkout.web.internal.frontend.taglib.servlet.tagli
 import com.liferay.commerce.checkout.web.internal.display.context.OrderSummaryCheckoutStepDisplayContext;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.order.CommerceOrderHttpHelper;
 import com.liferay.commerce.order.CommerceOrderValidatorRegistry;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.percentage.PercentageFormatter;
@@ -22,10 +21,10 @@ import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -50,11 +49,6 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceOrder> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceOrder commerceOrder) {
 		return true;
 	}
@@ -68,7 +62,7 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 		OrderSummaryCheckoutStepDisplayContext
 			orderSummaryCheckoutStepDisplayContext =
 				new OrderSummaryCheckoutStepDisplayContext(
-					_commerceChannelLocalService, _commerceOrderHttpHelper,
+					_commerceChannelLocalService,
 					_commerceOrderItemQuantityFormatter,
 					_commerceOrderPriceCalculation,
 					_commerceOrderValidatorRegistry, _commerceOptionValueHelper,
@@ -84,9 +78,10 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			orderSummaryCheckoutStepDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/checkout_step/view_order_summary_order_items.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/checkout_step/view_order_summary_order_items.jsp",
+			_servletContext);
 	}
 
 	@Reference
@@ -94,9 +89,6 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 
 	@Reference
 	private CommerceOptionValueHelper _commerceOptionValueHelper;
-
-	@Reference
-	private CommerceOrderHttpHelper _commerceOrderHttpHelper;
 
 	@Reference
 	private CommerceOrderItemQuantityFormatter
@@ -130,9 +122,6 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private PercentageFormatter _percentageFormatter;

@@ -29,13 +29,13 @@ import com.liferay.commerce.wish.list.model.CommerceWishListItem;
 import com.liferay.commerce.wish.list.service.CommerceWishListItemService;
 import com.liferay.commerce.wish.list.service.CommerceWishListService;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -92,7 +92,7 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			Object object)
 		throws Exception {
 
-		if ((object == null) || !(object instanceof CommerceWishList)) {
+		if (!(object instanceof CommerceWishList)) {
 			throw new CommerceOrderImporterTypeException();
 		}
 
@@ -103,8 +103,8 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 		return CommerceOrderImporterTypeUtil.getCommerceOrderImporterItems(
 			_commerceContextFactory, commerceOrder,
 			_getCommerceOrderImporterItemImpls(
-				commerceChannel.getGroupId(), commerceOrder,
-				(CommerceWishList)object, fdsPagination),
+				commerceChannel, commerceOrder, (CommerceWishList)object,
+				fdsPagination),
 			_commerceOrderItemService, _commerceOrderPriceCalculation,
 			_commerceOrderService, _userLocalService);
 	}
@@ -138,7 +138,7 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/pending_commerce_orders/importer_type/commerce_wish_lists.jsp");
 	}
@@ -149,13 +149,13 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/pending_commerce_orders/importer_type/common/preview.jsp");
 	}
 
 	private CommerceOrderImporterItemImpl[] _getCommerceOrderImporterItemImpls(
-			long commerceChannelGroupId, CommerceOrder commerceOrder,
+			CommerceChannel commerceChannel, CommerceOrder commerceOrder,
 			CommerceWishList commerceWishList, FDSPagination fdsPagination)
 		throws Exception {
 
@@ -171,12 +171,12 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			_commerceWishListItemService.getCommerceWishListItems(
 				commerceWishList.getCommerceWishListId(), start, end, null),
 			commerceWishListItem -> _toCommerceOrderImporterItemImpl(
-				commerceChannelGroupId, commerceOrder, commerceWishListItem),
+				commerceChannel, commerceOrder, commerceWishListItem),
 			CommerceOrderImporterItemImpl.class);
 	}
 
 	private CommerceOrderImporterItemImpl _toCommerceOrderImporterItemImpl(
-			long commerceChannelGroupId, CommerceOrder commerceOrder,
+			CommerceChannel commerceChannel, CommerceOrder commerceOrder,
 			CommerceWishListItem commerceWishListItem)
 		throws Exception {
 
@@ -201,7 +201,7 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			CPInstance firstAvailableReplacementCPInstance =
 				_cpInstanceHelper.fetchFirstAvailableReplacementCPInstance(
 					commerceOrder.getCommerceAccountId(),
-					commerceChannelGroupId,
+					commerceChannel.getGroupId(),
 					commerceOrder.getCommerceOrderTypeId(),
 					cpInstance.getCPInstanceId());
 
@@ -221,10 +221,6 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 			commerceOrderImporterItemImpl.setCPDefinitionId(
 				cpDefinition.getCPDefinitionId());
 			commerceOrderImporterItemImpl.setNameMap(cpDefinition.getNameMap());
-
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.getCommerceChannelByGroupId(
-					commerceOrder.getGroupId());
 
 			CPConfigurationList cpConfigurationList =
 				_cpConfigurationListDiscovery.getCPConfigurationList(
@@ -284,9 +280,6 @@ public class CommerceWishListsCommerceOrderImporterTypeImpl
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

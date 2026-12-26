@@ -702,8 +702,6 @@ public class ResourceActionsImpl implements ResourceActions {
 
 			_resourceReferences.remove(modelName);
 
-			_organizationModelResources.remove(modelName);
-
 			_modelResourceWeights.remove(modelName);
 
 			_portalModelResources.remove(modelName);
@@ -1155,12 +1153,6 @@ public class ResourceActionsImpl implements ResourceActions {
 			}
 
 			if (GetterUtil.getBoolean(
-					modelResourceElement.attributeValue("organization"))) {
-
-				_organizationModelResources.add(modelName);
-			}
-
-			if (GetterUtil.getBoolean(
 					modelResourceElement.attributeValue("portal"))) {
 
 				_portalModelResources.add(modelName);
@@ -1419,8 +1411,6 @@ public class ResourceActionsImpl implements ResourceActions {
 		ConcurrentHashMap.newKeySet();
 	private final Map<String, Double> _modelResourceWeights =
 		new ConcurrentHashMap<>();
-	private final Set<String> _organizationModelResources =
-		ConcurrentHashMap.newKeySet();
 	private final Set<String> _portalModelResources =
 		ConcurrentHashMap.newKeySet();
 	private final Map<String, String> _portletRootModelResources =

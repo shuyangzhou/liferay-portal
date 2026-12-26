@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.service.impl;
 
+import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.configuration.CommerceOrderConfiguration;
 import com.liferay.commerce.configuration.CommerceOrderFieldsConfiguration;
@@ -61,6 +62,7 @@ import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceAddressLocalService;
+import com.liferay.commerce.service.CommerceOrderAttachmentLocalService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteLocalService;
 import com.liferay.commerce.service.CommerceOrderPaymentLocalService;
@@ -81,6 +83,7 @@ import com.liferay.commerce.util.comparator.CommerceShippingMethodPriorityCompar
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.util.DLAppHelperThreadLocal;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
+import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
@@ -96,6 +99,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.DestinationNames;
@@ -297,9 +301,11 @@ public class CommerceOrderLocalServiceImpl
 
 		// Commerce order
 
-		_validateAccountLimit(groupId, commerceAccountId);
-		_validateCommerceChannelAccount(groupId, commerceAccountId);
-		_validateGuestOrders();
+		if (!LazyReferencingThreadLocal.isEnabled()) {
+			_validateAccountLimit(groupId, commerceAccountId);
+			_validateCommerceChannelAccount(groupId, commerceAccountId);
+			_validateGuestOrders();
+		}
 
 		if (Validator.isNull(commerceCurrencyCode)) {
 			CommerceCurrency commerceCurrency =
@@ -399,7 +405,15 @@ public class CommerceOrderLocalServiceImpl
 
 		commerceOrder.setOrderStatus(orderStatus);
 		commerceOrder.setPaymentStatus(paymentStatus);
-		commerceOrder.setStatus(WorkflowConstants.STATUS_DRAFT);
+
+		if (_emptyModelManager.isEmptyModel()) {
+			commerceOrder.setStatus(WorkflowConstants.STATUS_EMPTY);
+		}
+		else {
+			commerceOrder.setStatus(
+				_getStatus(serviceContext, WorkflowConstants.STATUS_DRAFT));
+		}
+
 		commerceOrder.setStatusByUserId(user.getUserId());
 		commerceOrder.setStatusByUserName(user.getFullName());
 		commerceOrder.setStatusDate(serviceContext.getModifiedDate(null));
@@ -419,6 +433,10 @@ public class CommerceOrderLocalServiceImpl
 			String.valueOf(commerceOrderId), StringPool.BLANK, serviceContext);
 
 		// Workflow
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			return commerceOrder;
+		}
 
 		return WorkflowHandlerRegistryUtil.startWorkflowInstance(
 			commerceOrder.getCompanyId(), commerceOrder.getScopeGroupId(),
@@ -470,6 +488,28 @@ public class CommerceOrderLocalServiceImpl
 		}
 
 		if (commerceOrder != null) {
+			int status = commerceOrder.getStatus();
+
+			if (status == WorkflowConstants.STATUS_EMPTY) {
+				User user = _userLocalService.fetchUser(userId);
+
+				if (user != null) {
+					commerceOrder.setUserId(user.getUserId());
+					commerceOrder.setUserName(user.getFullName());
+				}
+
+				commerceOrder.setCommerceAccountId(commerceAccountId);
+
+				if (Validator.isNotNull(commerceCurrencyCode)) {
+					commerceOrder.setCommerceCurrencyCode(commerceCurrencyCode);
+				}
+
+				commerceOrder.setCommerceOrderTypeId(commerceOrderTypeId);
+				commerceOrder.setName(name);
+
+				commerceOrder = commerceOrderPersistence.update(commerceOrder);
+			}
+
 			commerceOrder = commerceOrderLocalService.updateCommerceOrder(
 				externalReferenceCode, commerceOrder.getCommerceOrderId(),
 				billingAddressId, commerceShippingMethodId, shippingAddressId,
@@ -479,8 +519,13 @@ public class CommerceOrderLocalServiceImpl
 				taxAmount, total, commerceOrder.getTotalDiscountAmount(),
 				totalWithTaxAmount);
 
-			commerceOrder = commerceOrderLocalService.updatePaymentStatus(
-				userId, commerceOrder.getCommerceOrderId(), paymentStatus);
+			if (LazyReferencingThreadLocal.isEnabled()) {
+				commerceOrder.setPaymentStatus(paymentStatus);
+			}
+			else {
+				commerceOrder = commerceOrderLocalService.updatePaymentStatus(
+					userId, commerceOrder.getCommerceOrderId(), paymentStatus);
+			}
 
 			User user = _userLocalService.getUser(serviceContext.getUserId());
 
@@ -494,7 +539,31 @@ public class CommerceOrderLocalServiceImpl
 
 			commerceOrder.setOrderStatus(orderStatus);
 
-			return commerceOrderPersistence.update(commerceOrder);
+			if (status == WorkflowConstants.STATUS_EMPTY) {
+				commerceOrder.setStatus(
+					_emptyModelManager.solveEmptyModel(
+						externalReferenceCode, CommerceOrder.class.getName(),
+						commerceOrder.getCompanyId(), 0, status,
+						() -> _getStatus(
+							serviceContext, WorkflowConstants.STATUS_DRAFT)));
+			}
+			else {
+				commerceOrder.setStatus(_getStatus(serviceContext, status));
+			}
+
+			commerceOrder = commerceOrderPersistence.update(commerceOrder);
+
+			if ((status != WorkflowConstants.STATUS_EMPTY) ||
+				LazyReferencingThreadLocal.isEnabled()) {
+
+				return commerceOrder;
+			}
+
+			return WorkflowHandlerRegistryUtil.startWorkflowInstance(
+				commerceOrder.getCompanyId(), commerceOrder.getScopeGroupId(),
+				commerceOrder.getUserId(), CommerceOrder.class.getName(),
+				commerceOrder.getCommerceOrderId(), commerceOrder,
+				serviceContext, new HashMap<>());
 		}
 
 		// Add
@@ -604,6 +673,25 @@ public class CommerceOrderLocalServiceImpl
 
 		try {
 			CommerceOrderThreadLocal.setDeleteInProcess(true);
+
+			// Commerce order attachments
+
+			for (CommerceOrderAttachment commerceOrderAttachment :
+					_commerceOrderAttachmentPersistence.findByCommerceOrderId(
+						commerceOrder.getCommerceOrderId())) {
+
+				_commerceOrderAttachmentLocalService.
+					deleteCommerceOrderAttachment(commerceOrderAttachment);
+			}
+
+			LocalRepository localRepository =
+				commerceOrder.getLocalRepository();
+
+			Folder folder = commerceOrder.getFolder(localRepository);
+
+			if (folder != null) {
+				localRepository.deleteFolder(folder.getFolderId());
+			}
 
 			// Commerce order items
 
@@ -835,6 +923,40 @@ public class CommerceOrderLocalServiceImpl
 
 		return commerceOrderPersistence.countByCommerceAccountId(
 			commerceAccountId);
+	}
+
+	@Override
+	public CommerceOrder getOrAddEmptyCommerceOrder(
+			String externalReferenceCode, long companyId, long groupId,
+			long userId)
+		throws PortalException {
+
+		return _emptyModelManager.getOrAddEmptyModel(
+			CommerceOrder.class, companyId,
+			() -> {
+				ServiceContext serviceContext = new ServiceContext();
+
+				serviceContext.setCompanyId(companyId);
+
+				CommerceOrder commerceOrder =
+					commerceOrderLocalService.addCommerceOrder(
+						userId, groupId, 0,
+						AccountConstants.ACCOUNT_ENTRY_ID_GUEST, null, 0, 0, 0,
+						null, null, 0, 0, 0, 0, 0,
+						CommerceOrderConstants.ORDER_STATUS_PENDING,
+						CommerceOrderPaymentConstants.STATUS_PENDING, null,
+						BigDecimal.ZERO, null, BigDecimal.ZERO, BigDecimal.ZERO,
+						BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+						BigDecimal.ZERO, serviceContext);
+
+				commerceOrder.setExternalReferenceCode(externalReferenceCode);
+
+				return commerceOrderPersistence.update(commerceOrder);
+			},
+			externalReferenceCode,
+			this::fetchCommerceOrderByExternalReferenceCode,
+			this::getCommerceOrderByExternalReferenceCode,
+			CommerceOrder.class.getName());
 	}
 
 	@Override
@@ -2554,6 +2676,15 @@ public class CommerceOrderLocalServiceImpl
 			serviceContext);
 	}
 
+	private int _getStatus(ServiceContext serviceContext, int status) {
+		if (!LazyReferencingThreadLocal.isEnabled()) {
+			return status;
+		}
+
+		return GetterUtil.getInteger(
+			serviceContext.getAttribute("status"), status);
+	}
+
 	private long _getUserId(CommerceOrder commerceOrder) {
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
@@ -2783,9 +2914,13 @@ public class CommerceOrderLocalServiceImpl
 			_commerceTermEntryLocalService.fetchCommerceTermEntry(
 				commerceChannelAccountEntryRel.getClassPK());
 
-		if (commerceChannelAccountEntryRel.isOverrideEligibility() &&
-			(commerceTermEntry != null)) {
+		if ((commerceTermEntry == null) || !commerceTermEntry.isActive() ||
+			!commerceTermEntry.isApproved()) {
 
+			return;
+		}
+
+		if (commerceChannelAccountEntryRel.isOverrideEligibility()) {
 			commerceOrder.setDeliveryCommerceTermEntryId(
 				commerceTermEntry.getCommerceTermEntryId());
 			commerceOrder.setDeliveryCommerceTermEntryDescription(
@@ -2802,9 +2937,7 @@ public class CommerceOrderLocalServiceImpl
 					commerceOrder.getCompanyId(),
 					commerceOrder.getShippingOptionName());
 
-		if ((commerceShippingFixedOption == null) ||
-			(commerceTermEntry == null)) {
-
+		if (commerceShippingFixedOption == null) {
 			return;
 		}
 
@@ -2814,9 +2947,7 @@ public class CommerceOrderLocalServiceImpl
 				commerceOrder.getCommerceOrderTypeId(),
 				commerceShippingFixedOption.getCommerceShippingFixedOptionId());
 
-		if (!commerceTermEntry.isActive() ||
-			!deliveryCommerceTermEntries.contains(commerceTermEntry)) {
-
+		if (!deliveryCommerceTermEntries.contains(commerceTermEntry)) {
 			return;
 		}
 
@@ -2925,9 +3056,13 @@ public class CommerceOrderLocalServiceImpl
 			_commerceTermEntryLocalService.fetchCommerceTermEntry(
 				commerceChannelAccountEntryRel.getClassPK());
 
-		if (commerceChannelAccountEntryRel.isOverrideEligibility() &&
-			(commerceTermEntry != null)) {
+		if ((commerceTermEntry == null) || !commerceTermEntry.isActive() ||
+			!commerceTermEntry.isApproved()) {
 
+			return;
+		}
+
+		if (commerceChannelAccountEntryRel.isOverrideEligibility()) {
 			commerceOrder.setPaymentCommerceTermEntryId(
 				commerceTermEntry.getCommerceTermEntryId());
 			commerceOrder.setPaymentCommerceTermEntryDescription(
@@ -2944,9 +3079,7 @@ public class CommerceOrderLocalServiceImpl
 					commerceOrder.getGroupId(),
 					commerceOrder.getCommercePaymentMethodKey());
 
-		if ((commercePaymentMethodGroupRel == null) ||
-			(commerceTermEntry == null)) {
-
+		if (commercePaymentMethodGroupRel == null) {
 			return;
 		}
 
@@ -2957,9 +3090,7 @@ public class CommerceOrderLocalServiceImpl
 				commercePaymentMethodGroupRel.
 					getCommercePaymentMethodGroupRelId());
 
-		if (!commerceTermEntry.isActive() ||
-			!paymentCommerceTermEntries.contains(commerceTermEntry)) {
-
+		if (!paymentCommerceTermEntries.contains(commerceTermEntry)) {
 			return;
 		}
 
@@ -3056,6 +3187,14 @@ public class CommerceOrderLocalServiceImpl
 
 		for (CommerceShippingMethod commerceShippingMethod :
 				commerceShippingMethods) {
+
+			if (!Objects.equals(
+					commerceShippingMethod.getEngineKey(),
+					commerceShippingOptionAccountEntryRel.
+						getCommerceShippingMethodKey())) {
+
+				continue;
+			}
 
 			CommerceShippingEngine commerceShippingEngine =
 				_commerceShippingEngineRegistry.getCommerceShippingEngine(
@@ -3504,7 +3643,8 @@ public class CommerceOrderLocalServiceImpl
 			String currentCommercePaymentMethodKey, long groupId)
 		throws PortalException {
 
-		if (Validator.isNull(commercePaymentMethodKey) ||
+		if (LazyReferencingThreadLocal.isEnabled() ||
+			Validator.isNull(commercePaymentMethodKey) ||
 			commercePaymentMethodKey.equals(currentCommercePaymentMethodKey)) {
 
 			return;
@@ -3570,6 +3710,10 @@ public class CommerceOrderLocalServiceImpl
 	private CommerceModelAttributesProvider _commerceModelAttributesProvider;
 
 	@Reference
+	private CommerceOrderAttachmentLocalService
+		_commerceOrderAttachmentLocalService;
+
+	@Reference
 	private CommerceOrderAttachmentPersistence
 		_commerceOrderAttachmentPersistence;
 
@@ -3631,6 +3775,9 @@ public class CommerceOrderLocalServiceImpl
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;
+
+	@Reference
+	private EmptyModelManager _emptyModelManager;
 
 	@Reference
 	private ExpandoRowLocalService _expandoRowLocalService;

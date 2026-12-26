@@ -5,6 +5,7 @@
 
 package com.liferay.osb.faro.web.internal.helper;
 
+import com.liferay.document.library.kernel.exception.NoSuchFileVersionException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFileVersion;
@@ -20,6 +21,7 @@ import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 import com.liferay.petra.io.unsync.UnsyncBufferedWriter;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Repository;
@@ -29,7 +31,6 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import com.univocity.parsers.common.record.RecordMetaData;
 import com.univocity.parsers.csv.CsvParser;
@@ -47,11 +48,12 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -91,14 +93,16 @@ public class ContactsCSVHelper {
 			UnsyncBufferedWriter unsyncBufferedWriter =
 				new UnsyncBufferedWriter(writer)) {
 
-			List<String> previousHeaders = new ArrayList<>();
+			Map<String, Integer> headerIndexes = new HashMap<>();
+			Set<String> previousHeaders = new HashSet<>();
 
 			String[] headers = StringUtil.split(
 				unsyncBufferedReader.readLine());
 
 			for (int i = 0; i < headers.length; i++) {
 				unsyncBufferedWriter.write(
-					getNextHeaderName(previousHeaders, headers[i]));
+					getNextHeaderName(
+						headers[i], headerIndexes, previousHeaders));
 
 				if (i != (headers.length - 1)) {
 					unsyncBufferedWriter.write(StringPool.COMMA);
@@ -137,7 +141,8 @@ public class ContactsCSVHelper {
 	}
 
 	public List<DataSourceField> getDataSourceFields(
-		long fileVersionId, String fieldName, int count, boolean skipNull) {
+		long groupId, long fileVersionId, String fieldName, int count,
+		boolean skipNull) {
 
 		Map<String, DataSourceField> dataSourceFieldMap = new LinkedHashMap<>();
 
@@ -153,8 +158,8 @@ public class ContactsCSVHelper {
 		CsvParser csvParser = new CsvParser(csvParserSettings);
 
 		try {
-			DLFileVersion dlFileVersion =
-				_dlFileVersionLocalService.getDLFileVersion(fileVersionId);
+			DLFileVersion dlFileVersion = _getDLFileVersion(
+				groupId, fileVersionId);
 
 			csvParser.beginParsing(dlFileVersion.getContentStream(false));
 
@@ -169,7 +174,7 @@ public class ContactsCSVHelper {
 				headers = record.headers();
 			}
 
-			List<String> processedHeaders = new ArrayList<>();
+			Set<String> processedHeaders = new HashSet<>();
 
 			while (processedHeaders.size() != headers.length) {
 				String[] values = csvParser.parseNext();
@@ -214,58 +219,6 @@ public class ContactsCSVHelper {
 		}
 
 		return new ArrayList<>(dataSourceFieldMap.values());
-	}
-
-	public List<Map<String, Object>> getIndividualFieldsMaps(long fileVersionId)
-		throws Exception {
-
-		List<Map<String, Object>> individualMaps = new ArrayList<>();
-
-		CsvParserSettings csvParserSettings = new CsvParserSettings();
-
-		csvParserSettings.setHeaderExtractionEnabled(true);
-		csvParserSettings.setLineSeparatorDetectionEnabled(true);
-
-		CsvParser csvParser = new CsvParser(csvParserSettings);
-
-		DLFileVersion dlFileVersion =
-			_dlFileVersionLocalService.getDLFileVersion(fileVersionId);
-
-		List<String[]> rows = csvParser.parseAll(
-			dlFileVersion.getContentStream(false));
-
-		RecordMetaData record = csvParser.getRecordMetadata();
-
-		String[] headers = record.headers();
-
-		for (String[] row : rows) {
-			Map<String, Object> individualMap = new HashMap<>();
-
-			for (int i = 0; i < headers.length; i++) {
-				if (row[i] == null) {
-					continue;
-				}
-
-				individualMap.put(headers[i], row[i]);
-			}
-
-			individualMaps.add(individualMap);
-		}
-
-		return individualMaps;
-	}
-
-	public void updateFileEntry(
-			long userId, long fileVersionId, String dataSourceId)
-		throws Exception {
-
-		DLFileEntry dlFileEntry = _dlFileEntryLocalService.updateStatus(
-			userId, fileVersionId, WorkflowConstants.STATUS_APPROVED,
-			new ServiceContext(), Collections.emptyMap());
-
-		dlFileEntry.setTitle(dataSourceId);
-
-		_dlFileEntryLocalService.updateDLFileEntry(dlFileEntry);
 	}
 
 	public void validateCSV(File file) {
@@ -341,12 +294,15 @@ public class ContactsCSVHelper {
 		return dlFileEntry.getLatestFileVersion(true);
 	}
 
-	protected String getNextHeaderName(List<String> headers, String header) {
-		if (!headers.contains(header)) {
+	protected String getNextHeaderName(
+		String header, Map<String, Integer> headerIndexes,
+		Set<String> previousHeaders) {
+
+		if (!previousHeaders.contains(header)) {
 			return header;
 		}
 
-		for (int i = 2;; i++) {
+		for (int i = headerIndexes.getOrDefault(header, 2);; i++) {
 			StringBundler sb = new StringBundler(5);
 
 			sb.append(header);
@@ -355,10 +311,29 @@ public class ContactsCSVHelper {
 			sb.append(i);
 			sb.append(StringPool.CLOSE_PARENTHESIS);
 
-			if (!headers.contains(sb.toString())) {
+			if (!previousHeaders.contains(sb.toString())) {
+				headerIndexes.put(header, i);
+
 				return sb.toString();
 			}
 		}
+	}
+
+	private DLFileVersion _getDLFileVersion(long groupId, long fileVersionId)
+		throws PortalException {
+
+		DLFileVersion dlFileVersion =
+			_dlFileVersionLocalService.getDLFileVersion(fileVersionId);
+
+		Repository repository = _portletFileRepository.getPortletRepository(
+			groupId, ContactsConstants.SERVICE_NAME);
+
+		if (dlFileVersion.getRepositoryId() != repository.getRepositoryId()) {
+			throw new NoSuchFileVersionException(
+				"No file version exists with the primary key " + fileVersionId);
+		}
+
+		return dlFileVersion;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

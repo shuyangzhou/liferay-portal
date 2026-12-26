@@ -99,7 +99,7 @@ public class JournalContentExportImportTest
 			).build());
 
 		Assert.assertEquals(
-			group.getExternalReferenceCode(),
+			importedGroup.getExternalReferenceCode(),
 			portletPreferences.getValue("groupExternalReferenceCode", null));
 
 		JournalArticle article = JournalTestUtil.addArticle(
@@ -118,7 +118,7 @@ public class JournalContentExportImportTest
 			portletPreferences.getValue("articleExternalReferenceCode", null));
 		Assert.assertNull(portletPreferences.getValue("articleId", null));
 		Assert.assertEquals(
-			group.getExternalReferenceCode(),
+			importedGroup.getExternalReferenceCode(),
 			portletPreferences.getValue("groupExternalReferenceCode", null));
 		Assert.assertNull(portletPreferences.getValue("groupId", null));
 
@@ -138,7 +138,7 @@ public class JournalContentExportImportTest
 			portletPreferences.getValue("articleExternalReferenceCode", null));
 		Assert.assertNull(portletPreferences.getValue("articleId", null));
 		Assert.assertEquals(
-			group.getExternalReferenceCode(),
+			importedGroup.getExternalReferenceCode(),
 			portletPreferences.getValue("groupExternalReferenceCode", null));
 		Assert.assertNull(portletPreferences.getValue("groupId", null));
 

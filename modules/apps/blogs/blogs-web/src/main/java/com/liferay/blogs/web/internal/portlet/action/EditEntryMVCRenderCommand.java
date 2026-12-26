@@ -90,14 +90,12 @@ public class EditEntryMVCRenderCommand implements MVCRenderCommand {
 			renderRequest.setAttribute(
 				BlogsEditEntryDisplayContext.class.getName(),
 				new BlogsEditEntryDisplayContext(
-					_getAssetAutoTaggerConfiguration(renderRequest),
-					_assetVocabularyLocalService, entry,
+					_getAssetAutoTaggerConfiguration(renderRequest), entry,
 					_blogsFileUploadsConfiguration,
 					BlogsGroupServiceSettings.getInstance(
 						themeDisplay.getScopeGroupId()),
 					httpServletRequest, _itemSelector,
-					_portal.getLiferayPortletResponse(renderResponse),
-					_siteConnectedGroupGroupProvider));
+					_portal.getLiferayPortletResponse(renderResponse)));
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchEntryException ||

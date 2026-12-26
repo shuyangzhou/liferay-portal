@@ -42,12 +42,12 @@ public class DBPartitionMySQLDB implements DBPartitionDB {
 	@Override
 	public String getCreateTableSQL(
 		Connection connection, String fromPartitionName, String toPartitionName,
-		String fromTableName, String toTableName) {
+		String tableName) {
 
 		return StringBundler.concat(
 			"create table if not exists ", toPartitionName, StringPool.PERIOD,
-			toTableName, " like ", fromPartitionName, StringPool.PERIOD,
-			fromTableName);
+			tableName, " like ", fromPartitionName, StringPool.PERIOD,
+			tableName);
 	}
 
 	@Override

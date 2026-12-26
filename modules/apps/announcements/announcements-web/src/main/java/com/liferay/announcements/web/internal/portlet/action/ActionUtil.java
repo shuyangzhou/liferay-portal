@@ -9,34 +9,24 @@ import com.liferay.announcements.kernel.model.AnnouncementsEntry;
 import com.liferay.announcements.kernel.service.AnnouncementsEntryServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.portlet.PortletRequest;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * @author Raymond Augé
  */
 public class ActionUtil {
 
-	public static AnnouncementsEntry getEntry(
-			HttpServletRequest httpServletRequest)
+	public static AnnouncementsEntry getEntry(PortletRequest portletRequest)
 		throws PortalException {
 
-		long entryId = ParamUtil.getLong(httpServletRequest, "entryId");
+		long entryId = ParamUtil.getLong(portletRequest, "entryId");
 
 		if (entryId > 0) {
 			return AnnouncementsEntryServiceUtil.getEntry(entryId);
 		}
 
 		return null;
-	}
-
-	public static AnnouncementsEntry getEntry(PortletRequest portletRequest)
-		throws PortalException {
-
-		return getEntry(PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
 }

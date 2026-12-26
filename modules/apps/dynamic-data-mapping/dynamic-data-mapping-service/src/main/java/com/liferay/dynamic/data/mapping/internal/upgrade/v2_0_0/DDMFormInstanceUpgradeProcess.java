@@ -126,7 +126,6 @@ public class DDMFormInstanceUpgradeProcess extends UpgradeProcess {
 				preparedStatement2.setTimestamp(16, lastPublishDate);
 
 				_updateDDMStructure(structureId);
-				_updateDDMStructureLink(structureId);
 
 				_upgradeDDMFormInstanceVersion(
 					groupId, companyId, userId, userName, createDate,
@@ -275,21 +274,6 @@ public class DDMFormInstanceUpgradeProcess extends UpgradeProcess {
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
 				"update DDMStructure set classNameId = ? where structureId = " +
 					"?")) {
-
-			preparedStatement.setLong(
-				1,
-				_classNameLocalService.getClassNameId(
-					DDMFormInstance.class.getName()));
-			preparedStatement.setLong(2, ddmStructureId);
-
-			preparedStatement.executeUpdate();
-		}
-	}
-
-	private void _updateDDMStructureLink(long ddmStructureId) throws Exception {
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"update DDMStructureLink set classNameId = ? where " +
-					"structureId = ?")) {
 
 			preparedStatement.setLong(
 				1,

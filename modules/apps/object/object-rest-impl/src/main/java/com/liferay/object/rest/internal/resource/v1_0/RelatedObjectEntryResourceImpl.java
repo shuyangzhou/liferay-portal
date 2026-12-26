@@ -249,27 +249,6 @@ public class RelatedObjectEntryResourceImpl
 	}
 
 	private ObjectDefinition _getSystemObjectDefinition(String previousPath) {
-		long companyId = CompanyThreadLocal.getCompanyId();
-
-		SystemObjectDefinitionManager systemObjectDefinitionManager =
-			_getSystemObjectDefinitionManager(companyId, previousPath);
-
-		ObjectDefinition systemObjectDefinition =
-			_objectDefinitionLocalService.fetchObjectDefinition(
-				companyId, systemObjectDefinitionManager.getName());
-
-		if (systemObjectDefinition != null) {
-			return systemObjectDefinition;
-		}
-
-		throw new NotFoundException(
-			"No system object definition metadata for name \"" +
-				systemObjectDefinitionManager.getName() + "\"");
-	}
-
-	private SystemObjectDefinitionManager _getSystemObjectDefinitionManager(
-		long companyId, String previousPath) {
-
 		URI uri = _uriInfo.getBaseUri();
 
 		String path = uri.getPath();
@@ -285,12 +264,17 @@ public class RelatedObjectEntryResourceImpl
 
 		for (ObjectDefinition systemObjectDefinition :
 				_objectDefinitionLocalService.
-					getUnmodifiableSystemObjectDefinitions(companyId)) {
+					getUnmodifiableSystemObjectDefinitions(
+						CompanyThreadLocal.getCompanyId())) {
 
 			SystemObjectDefinitionManager systemObjectDefinitionManager =
 				_systemObjectDefinitionManagerRegistry.
 					getSystemObjectDefinitionManager(
 						systemObjectDefinition.getName());
+
+			if (systemObjectDefinitionManager == null) {
+				continue;
+			}
 
 			JaxRsApplicationDescriptor jaxRsApplicationDescriptor =
 				systemObjectDefinitionManager.getJaxRsApplicationDescriptor();
@@ -299,7 +283,7 @@ public class RelatedObjectEntryResourceImpl
 					jaxRsApplicationDescriptor.getRESTContextPath(),
 					restContextPath)) {
 
-				return systemObjectDefinitionManager;
+				return systemObjectDefinition;
 			}
 		}
 

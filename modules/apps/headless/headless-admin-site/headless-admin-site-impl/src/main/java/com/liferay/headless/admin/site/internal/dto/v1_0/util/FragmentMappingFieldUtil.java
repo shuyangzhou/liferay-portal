@@ -46,7 +46,8 @@ public class FragmentMappingFieldUtil {
 
 		if (Validator.isNotNull(jsonObject.getString("fieldId"))) {
 			return _getInstanceFieldKey(
-				infoItemServiceRegistry, jsonObject, scopeGroupId);
+				dtoConverterContext, infoItemServiceRegistry, jsonObject,
+				scopeGroupId);
 		}
 
 		String mappedField = jsonObject.getString("mappedField");
@@ -126,6 +127,7 @@ public class FragmentMappingFieldUtil {
 	}
 
 	private static String _getInstanceFieldKey(
+		DTOConverterContext dtoConverterContext,
 		InfoItemServiceRegistry infoItemServiceRegistry, JSONObject jsonObject,
 		long scopeGroupId) {
 
@@ -146,6 +148,16 @@ public class FragmentMappingFieldUtil {
 					jsonObject.getString("scopeExternalReferenceCode")));
 		}
 
+		String attributeName = InfoForm.class.getName() + infoItemReference;
+
+		InfoForm infoForm = (InfoForm)dtoConverterContext.getAttribute(
+			attributeName);
+
+		if (infoForm != null) {
+			return _getContextFieldKey(
+				infoForm, jsonObject.getString("fieldId"));
+		}
+
 		Object infoItem = _getInfoItem(
 			infoItemReference, infoItemServiceRegistry);
 
@@ -161,8 +173,6 @@ public class FragmentMappingFieldUtil {
 		if (infoItemFormProvider == null) {
 			return fieldName;
 		}
-
-		InfoForm infoForm = null;
 
 		ServiceContext serviceContext = new ServiceContext();
 
@@ -181,6 +191,8 @@ public class FragmentMappingFieldUtil {
 		if (infoForm == null) {
 			return fieldName;
 		}
+
+		dtoConverterContext.setAttribute(attributeName, infoForm);
 
 		InfoField<?> infoField = infoForm.getInfoField(fieldName);
 

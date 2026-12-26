@@ -133,6 +133,9 @@ public interface CommercePriceModifierRelLocalService
 	public void deleteCommercePriceModifierRels(long commercePriceModifierId)
 		throws PortalException;
 
+	public void deleteCommercePriceModifierRels(String className, long classPK)
+		throws PortalException;
+
 	/**
 	 * @throws PortalException
 	 */
@@ -309,4 +312,4 @@ public interface CommercePriceModifierRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-663347258
+// LIFERAY-SERVICE-BUILDER-HASH:-1425222458

@@ -316,7 +316,7 @@ public class LayoutTypePortletImpl
 		return TransformUtil.transform(
 			portlets,
 			portlet -> {
-				if (portlet.isSystem() && !includeSystem) {
+				if (portlet.isSystem()) {
 					return null;
 				}
 
@@ -852,20 +852,14 @@ public class LayoutTypePortletImpl
 
 	@Override
 	public boolean isCacheable() {
-		List<Portlet> portlets = new ArrayList<>();
-
 		for (String columnId : getColumns()) {
-			List<Portlet> columnPortlets = getAllPortlets(columnId);
-
-			for (Portlet portlet : columnPortlets) {
+			for (Portlet portlet : getAllPortlets(columnId)) {
 				Portlet rootPortlet = portlet.getRootPortlet();
 
 				if (!rootPortlet.isLayoutCacheable()) {
 					return false;
 				}
 			}
-
-			portlets.addAll(columnPortlets);
 		}
 
 		List<Portlet> staticPortlets = getStaticPortlets(
@@ -1033,11 +1027,7 @@ public class LayoutTypePortletImpl
 		UnicodeProperties typeSettingsUnicodeProperties) {
 
 		for (String columnId : getColumns()) {
-			if (!isColumnCustomizable(columnId) ||
-				!GetterUtil.getBoolean(
-					getTypeSettingsProperty(
-						CustomizedPages.namespaceColumnId(columnId)))) {
-
+			if (!isColumnCustomizable(columnId)) {
 				continue;
 			}
 
@@ -2158,9 +2148,6 @@ public class LayoutTypePortletImpl
 		UnicodeProperties typeSettingsUnicodeProperties =
 			getTypeSettingsProperties();
 
-		UnicodeProperties newTypeSettingsUnicodeProperties =
-			new UnicodeProperties();
-
 		StringBundler sb = new StringBundler(
 			typeSettingsUnicodeProperties.size() * 2);
 
@@ -2194,34 +2181,7 @@ public class LayoutTypePortletImpl
 			}
 		}
 
-		typeSettingsUnicodeProperties = getTypeSettingsProperties();
-
-		for (Map.Entry<String, String> entry :
-				typeSettingsUnicodeProperties.entrySet()) {
-
-			String key = entry.getKey();
-
-			if (key.startsWith(portletNamespace)) {
-				continue;
-			}
-
-			newTypeSettingsUnicodeProperties.setProperty(key, entry.getValue());
-		}
-
-		Layout layout = getLayout();
-
-		layout.setTypeSettingsProperties(newTypeSettingsUnicodeProperties);
-
-		String nestedColumnIds = GetterUtil.getString(
-			getTypeSettingsProperty(
-				LayoutTypePortletConstants.NESTED_COLUMN_IDS));
-
-		String[] nestedColumnIdsArray = ArrayUtil.removeByPrefix(
-			StringUtil.split(nestedColumnIds), portletNamespace);
-
-		setTypeSettingsProperty(
-			LayoutTypePortletConstants.NESTED_COLUMN_IDS,
-			StringUtil.merge(nestedColumnIdsArray));
+		removeNestedColumns(portletNamespace);
 	}
 
 	private static final boolean _HAS_STATIC_PORTLETS;
