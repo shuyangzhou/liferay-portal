@@ -57,7 +57,7 @@ public class UserAssignment extends Assignment {
 			return true;
 		}
 
-		return true;
+		return false;
 	}
 
 	public String getEmailAddress() {

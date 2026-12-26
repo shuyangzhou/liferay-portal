@@ -52,7 +52,7 @@ public class ClientExtensionEntryRelLocalServiceImpl
 		clientExtensionEntryRel.setCreateDate(
 			serviceContext.getCreateDate(new Date()));
 		clientExtensionEntryRel.setModifiedDate(
-			serviceContext.getCreateDate(new Date()));
+			serviceContext.getModifiedDate(new Date()));
 		clientExtensionEntryRel.setClassNameId(classNameId);
 		clientExtensionEntryRel.setClassPK(classPK);
 		clientExtensionEntryRel.setCETExternalReferenceCode(

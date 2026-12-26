@@ -29,7 +29,6 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -38,11 +37,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = DefinitionExporter.class)
 public class XMLDefinitionExporter implements DefinitionExporter {
-
-	@Override
-	public String export(Definition definition) throws PortalException {
-		return _export(definition);
-	}
 
 	@Override
 	public String export(long kaleoDefinitionId) throws PortalException {
@@ -62,17 +56,6 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 		return _export(definition);
 	}
 
-	public void setVersion(String version) {
-		_version = version;
-	}
-
-	@Activate
-	protected void activate() {
-		_namespace = "urn:liferay.com:liferay-workflow_" + _version;
-		_schemaVersion = StringUtil.replace(
-			_version, CharPool.PERIOD, CharPool.UNDERLINE);
-	}
-
 	private String _export(Definition definition)
 		throws KaleoDefinitionValidationException {
 
@@ -87,27 +70,29 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 			workflowDefinitionElement.addAttribute(
 				"xsi:schemaLocation",
 				StringBundler.concat(
-					"urn:liferay.com:liferay-workflow_", _version,
+					"urn:liferay.com:liferay-workflow_", _VERSION,
 					" http://www.liferay.com/dtd/liferay-workflow-definition_",
-					_schemaVersion, ".xsd"));
+					StringUtil.replace(
+						_VERSION, CharPool.PERIOD, CharPool.UNDERLINE),
+					".xsd"));
 			workflowDefinitionElement.addNamespace(
-				"", "urn:liferay.com:liferay-workflow_" + _version);
+				"", "urn:liferay.com:liferay-workflow_" + _VERSION);
 
 			Element nameElement = workflowDefinitionElement.addElement(
-				"name", _namespace);
+				"name", _NAMESPACE);
 
 			nameElement.addText(definition.getName());
 
 			if (Validator.isNotNull(definition.getDescription())) {
 				Element descriptionElement =
 					workflowDefinitionElement.addElement(
-						"description", _namespace);
+						"description", _NAMESPACE);
 
 				descriptionElement.addText(definition.getDescription());
 			}
 
 			Element versionElement = workflowDefinitionElement.addElement(
-				"version", _namespace);
+				"version", _NAMESPACE);
 
 			versionElement.addText(String.valueOf(definition.getVersion()));
 
@@ -118,7 +103,7 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 					node.getNodeType());
 
 				nodeExporter.exportNode(
-					node, workflowDefinitionElement, _namespace);
+					node, workflowDefinitionElement, _NAMESPACE);
 			}
 
 			return document.formattedString();
@@ -128,6 +113,11 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 				"Unable to export definition", ioException);
 		}
 	}
+
+	private static final String _NAMESPACE =
+		"urn:liferay.com:liferay-workflow_" + ReleaseInfo.getVersion();
+
+	private static final String _VERSION = ReleaseInfo.getVersion();
 
 	private static final Map<NodeType, NodeExporter> _nodeExporters;
 
@@ -144,9 +134,5 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 
 	@Reference
 	private DefinitionBuilder _definitionBuilder;
-
-	private String _namespace;
-	private String _schemaVersion;
-	private String _version = ReleaseInfo.getVersion();
 
 }
