@@ -163,7 +163,8 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 
 		if (Objects.equals(
 				decimalFormatSymbols.getDecimalSeparator(), CharPool.PERIOD) &&
-			_hasCommaDecimalPattern(allowNegativeValue, price)) {
+			_hasCommaDecimalPattern(allowNegativeValue, price) &&
+			!_hasLocalePattern(decimalFormatSymbols, price)) {
 
 			price = StringUtil.replace(
 				price, CharPool.PERIOD, StringPool.BLANK);
@@ -176,7 +177,8 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 				  Objects.equals(
 					  decimalFormatSymbols.getDecimalSeparator(),
 					  CharPool.ARABIC_DECIMAL_SEPARATOR)) &&
-				 _hasPeriodDecimalPattern(allowNegativeValue, price)) {
+				 _hasPeriodDecimalPattern(allowNegativeValue, price) &&
+				 !_hasLocalePattern(decimalFormatSymbols, price)) {
 
 			price = StringUtil.replace(price, CharPool.COMMA, StringPool.BLANK);
 
@@ -264,6 +266,33 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 		}
 
 		return matcher.find();
+	}
+
+	private boolean _hasLocalePattern(
+		DecimalFormatSymbols decimalFormatSymbols, String price) {
+
+		Matcher matcher = _threeDigitsPattern.matcher(price);
+
+		if (!matcher.find()) {
+			return false;
+		}
+
+		char separator = price.charAt(matcher.start(2));
+
+		if (separator == decimalFormatSymbols.getDecimalSeparator()) {
+			return true;
+		}
+
+		String integerPart = matcher.group(1);
+
+		if ((separator == CharPool.COMMA) &&
+			(separator == decimalFormatSymbols.getGroupingSeparator()) &&
+			!integerPart.startsWith("0")) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean _hasPeriodDecimalPattern(
@@ -358,6 +387,8 @@ public class CommercePriceFormatterImpl implements CommercePriceFormatter {
 	private static final Pattern _periodDecimalPattern = Pattern.compile(
 		"((^\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?$)|(^\\d{1,2}(?:,\\d{2})*" +
 			"(?:,\\d{3})(?:\\.\\d+)?$))|^\\d+(?:\\.\\d+)?$");
+	private static final Pattern _threeDigitsPattern = Pattern.compile(
+		"^-?(\\d{1,3})([,.])\\d{3}$");
 
 	private volatile RoundingTypeConfiguration _roundingTypeConfiguration;
 

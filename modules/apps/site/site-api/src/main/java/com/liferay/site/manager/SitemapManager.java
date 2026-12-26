@@ -51,8 +51,6 @@ public interface SitemapManager {
 			String canonicalURL, ThemeDisplay themeDisplay, Layout layout)
 		throws PortalException;
 
-	public long getAssetTypeClassNameId(String assetTypeKey);
-
 	public Map<Long, String> getAssetTypeKeys();
 
 	public Date getNextRegenerateSitemapDate(long companyId)

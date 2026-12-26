@@ -56,8 +56,12 @@ public class RoleUsersProvider implements UsersProvider {
 		Set<Long> userIds = new LinkedHashSet<>();
 
 		for (String value : values) {
-			Role role = _roleLocalService.getRole(
+			Role role = _roleLocalService.fetchRole(
 				notificationContext.getCompanyId(), value);
+
+			if (role == null) {
+				continue;
+			}
 
 			if ((role.getType() == RoleConstants.TYPE_ORGANIZATION) ||
 				(role.getType() == RoleConstants.TYPE_SITE)) {

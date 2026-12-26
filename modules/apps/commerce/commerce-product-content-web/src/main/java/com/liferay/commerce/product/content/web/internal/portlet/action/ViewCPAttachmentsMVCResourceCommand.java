@@ -72,9 +72,8 @@ public class ViewCPAttachmentsMVCResourceCommand
 
 			List<CPAttachmentFileEntry> cpAttachmentFileEntries =
 				_cpInstanceHelper.getCPAttachmentFileEntries(
-					commerceAccountId,
-					commerceContext.getCommerceChannelGroupId(), cpDefinitionId,
-					skuOptions, type);
+					commerceAccountId, _portal.getScopeGroupId(resourceRequest),
+					cpDefinitionId, skuOptions, type);
 
 			for (CPAttachmentFileEntry cpAttachmentFileEntry :
 					cpAttachmentFileEntries) {

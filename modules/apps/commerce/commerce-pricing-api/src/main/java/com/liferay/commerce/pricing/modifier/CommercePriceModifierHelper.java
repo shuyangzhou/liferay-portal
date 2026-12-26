@@ -8,15 +8,24 @@ package com.liferay.commerce.pricing.modifier;
 import aQute.bnd.annotation.ProviderType;
 
 import com.liferay.commerce.currency.model.CommerceMoney;
+import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import java.math.BigDecimal;
+
+import java.util.List;
 
 /**
  * @author Riccardo Alberti
  */
 @ProviderType
 public interface CommercePriceModifierHelper {
+
+	public BigDecimal applyCommercePriceModifier(
+			long commercePriceListId,
+			List<CommercePriceModifier> commercePriceModifiers,
+			CommerceMoney originalCommerceMoney)
+		throws PortalException;
 
 	public BigDecimal applyCommercePriceModifier(
 			long commercePriceListId, long cpDefinitionId,

@@ -158,16 +158,19 @@ public class RenderStateUtil {
 				for (PublicRenderParameter publicRenderParameter :
 						publicRenderParameters) {
 
-					String[] currentValue = currentPublicRenderParameters.get(
+					String publicRenderParameterName =
 						PortletQNameUtil.getPublicRenderParameterName(
-							publicRenderParameter.getQName()));
+							publicRenderParameter.getQName());
+
+					String[] currentValue = currentPublicRenderParameters.get(
+						publicRenderParameterName);
 
 					if (currentValue == null) {
 						continue;
 					}
 
 					changedPublicRenderParameters.put(
-						publicRenderParameter.getIdentifier(), currentValue);
+						publicRenderParameterName, currentValue);
 				}
 
 				continue;
@@ -192,7 +195,9 @@ public class RenderStateUtil {
 				}
 
 				changedPublicRenderParameters.put(
-					publicRenderParameter.getIdentifier(), values);
+					PortletQNameUtil.getPublicRenderParameterName(
+						publicRenderParameter.getQName()),
+					values);
 			}
 		}
 
@@ -344,7 +349,10 @@ public class RenderStateUtil {
 		String customPortletMode =
 			layoutTypePortlet.getAddedCustomPortletMode();
 
-		if (customPortletMode != null) {
+		if ((customPortletMode != null) &&
+			layoutTypePortlet.hasModeCustomPortletId(
+				portletId, customPortletMode)) {
+
 			return new PortletMode(customPortletMode);
 		}
 
@@ -394,7 +402,8 @@ public class RenderStateUtil {
 				publicRenderParameters) {
 
 			String[] values = changedPublicRenderParameters.get(
-				publicRenderParameter.getIdentifier());
+				PortletQNameUtil.getPublicRenderParameterName(
+					publicRenderParameter.getQName()));
 
 			if (values == null) {
 				continue;

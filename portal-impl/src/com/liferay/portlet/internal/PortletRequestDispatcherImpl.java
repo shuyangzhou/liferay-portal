@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletContext;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.servlet.URLEncoder;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -381,16 +382,21 @@ public class PortletRequestDispatcherImpl
 		for (String parameter :
 				StringUtil.split(queryString, CharPool.AMPERSAND)) {
 
-			String[] parameterArray = StringUtil.split(
-				parameter, CharPool.EQUAL);
-
-			String name = parameterArray[0];
-
-			String value = StringPool.BLANK;
-
-			if (parameterArray.length == 2) {
-				value = parameterArray[1];
+			if (parameter.isEmpty()) {
+				continue;
 			}
+
+			String name = parameter;
+			String value = StringPool.BLANK;
+			int index = parameter.indexOf(CharPool.EQUAL);
+
+			if (index != -1) {
+				name = parameter.substring(0, index);
+				value = HttpComponentsUtil.decodeURL(
+					parameter.substring(index + 1));
+			}
+
+			name = HttpComponentsUtil.decodeURL(name);
 
 			String[] values = parameterMap.get(name);
 

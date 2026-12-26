@@ -15,6 +15,8 @@ import com.liferay.commerce.shop.by.diagram.constants.CSDiagramCPTypeConstants;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramPin;
 import com.liferay.commerce.shop.by.diagram.service.CSDiagramPinLocalService;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.MappedProduct;
+import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
+import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -83,6 +85,8 @@ public class MappedProductResourceTest
 
 		assertEquals(expectedMappedProduct, getMappedProduct);
 		assertValid(getMappedProduct);
+
+		_testPatchMappedProductWithSearch();
 	}
 
 	@Override
@@ -232,6 +236,17 @@ public class MappedProductResourceTest
 			_cpDefinition.getCProductId(), mappedProduct);
 	}
 
+	private void _assertSearch(int expectedTotalCount, String search)
+		throws Exception {
+
+		Page<MappedProduct> page =
+			mappedProductResource.getProductIdMappedProductsPage(
+				_cpDefinition.getCProductId(), search, Pagination.of(1, 10),
+				null);
+
+		Assert.assertEquals(expectedTotalCount, page.getTotalCount());
+	}
+
 	private void _testDeleteMappedProductWithPins() throws Exception {
 		MappedProduct mappedProduct = _addMappedProduct(randomMappedProduct());
 
@@ -245,6 +260,20 @@ public class MappedProductResourceTest
 		Assert.assertNull(
 			_csDiagramPinLocalService.fetchCSDiagramPin(
 				csDiagramPin.getCSDiagramPinId()));
+	}
+
+	private void _testPatchMappedProductWithSearch() throws Exception {
+		MappedProduct mappedProduct = _addMappedProduct(randomMappedProduct());
+
+		_assertSearch(1, mappedProduct.getSku());
+
+		MappedProduct randomPatchMappedProduct = randomPatchMappedProduct();
+
+		mappedProductResource.patchMappedProduct(
+			mappedProduct.getId(), randomPatchMappedProduct);
+
+		_assertSearch(0, mappedProduct.getSku());
+		_assertSearch(1, randomPatchMappedProduct.getSku());
 	}
 
 	private CPDefinition _cpDefinition;

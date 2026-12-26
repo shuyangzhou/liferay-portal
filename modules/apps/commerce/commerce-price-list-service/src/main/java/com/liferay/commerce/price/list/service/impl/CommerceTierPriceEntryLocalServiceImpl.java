@@ -12,6 +12,7 @@ import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryExpiratio
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryMinQuantityException;
 import com.liferay.commerce.price.list.exception.DuplicateCommerceTierPriceEntryException;
 import com.liferay.commerce.price.list.exception.NoSuchPriceEntryException;
+import com.liferay.commerce.price.list.internal.util.CommercePriceValueUtil;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
@@ -113,6 +114,10 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		_validateMinQuantity(commercePriceEntry, minQuantity);
 		_validateCommercePriceEntryId(
 			0, commercePriceEntry.getCommercePriceEntryId(), minQuantity);
+
+		CommercePriceValueUtil.validatePrices(
+			price, discountLevel1, discountLevel2, discountLevel3,
+			discountLevel4);
 
 		Date expirationDate = null;
 		Date date = new Date();
@@ -559,6 +564,10 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		_validateCommercePriceEntryId(
 			commerceTierPriceEntryId,
 			commercePriceEntry.getCommercePriceEntryId(), minQuantity);
+
+		CommercePriceValueUtil.validatePrices(
+			price, discountLevel1, discountLevel2, discountLevel3,
+			discountLevel4);
 
 		Date expirationDate = null;
 		Date date = new Date();

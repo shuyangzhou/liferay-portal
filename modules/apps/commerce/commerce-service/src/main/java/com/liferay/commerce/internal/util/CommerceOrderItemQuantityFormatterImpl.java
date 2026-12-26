@@ -133,7 +133,8 @@ public class CommerceOrderItemQuantityFormatterImpl
 
 		if (Objects.equals(
 				decimalFormatSymbols.getDecimalSeparator(), CharPool.PERIOD) &&
-			_hasCommaDecimalPattern(quantity)) {
+			_hasCommaDecimalPattern(quantity) &&
+			!_hasLocalePattern(decimalFormatSymbols, quantity)) {
 
 			quantity = StringUtil.replace(
 				quantity, CharPool.PERIOD, StringPool.BLANK);
@@ -147,13 +148,15 @@ public class CommerceOrderItemQuantityFormatterImpl
 				  Objects.equals(
 					  decimalFormatSymbols.getDecimalSeparator(),
 					  CharPool.ARABIC_DECIMAL_SEPARATOR)) &&
-				 _hasPeriodDecimalPattern(quantity)) {
+				 _hasPeriodDecimalPattern(quantity) &&
+				 !_hasLocalePattern(decimalFormatSymbols, quantity)) {
 
 			quantity = StringUtil.replace(
 				quantity, CharPool.COMMA, StringPool.BLANK);
 
 			quantity = StringUtil.replace(
-				quantity, CharPool.PERIOD, CharPool.COMMA);
+				quantity, CharPool.PERIOD,
+				decimalFormatSymbols.getDecimalSeparator());
 		}
 
 		DecimalFormat decimalFormat = _getDecimalFormat(true, true, locale);
@@ -206,6 +209,33 @@ public class CommerceOrderItemQuantityFormatterImpl
 		Matcher matcher = _commaDecimalPattern.matcher(quantity);
 
 		return matcher.find();
+	}
+
+	private boolean _hasLocalePattern(
+		DecimalFormatSymbols decimalFormatSymbols, String quantity) {
+
+		Matcher matcher = _threeDigitsPattern.matcher(quantity);
+
+		if (!matcher.find()) {
+			return false;
+		}
+
+		char separator = quantity.charAt(matcher.start(2));
+
+		if (separator == decimalFormatSymbols.getDecimalSeparator()) {
+			return true;
+		}
+
+		String integerPart = matcher.group(1);
+
+		if ((separator == CharPool.COMMA) &&
+			(separator == decimalFormatSymbols.getGroupingSeparator()) &&
+			!integerPart.startsWith("0")) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean _hasPeriodDecimalPattern(String quantity) {
@@ -275,6 +305,8 @@ public class CommerceOrderItemQuantityFormatterImpl
 	private static final Pattern _periodDecimalPattern = Pattern.compile(
 		"((^\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?$)|(^\\d{1,2}(?:,\\d{2})*" +
 			"(?:,\\d{3})(?:\\.\\d+)?$))|^\\d+(?:\\.\\d+)?$");
+	private static final Pattern _threeDigitsPattern = Pattern.compile(
+		"^(\\d{1,3})([,.])\\d{3}$");
 
 	private volatile CommerceOrderItemDecimalQuantityConfiguration
 		_commerceOrderItemDecimalQuantityConfiguration;

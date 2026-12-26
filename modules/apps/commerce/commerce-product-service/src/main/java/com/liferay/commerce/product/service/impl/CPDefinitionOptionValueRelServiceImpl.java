@@ -195,8 +195,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 		_checkCommerceCatalog(
 			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
 
-		return cpDefinitionOptionValueRelPersistence.findByPrimaryKey(
-			cpDefinitionOptionValueRelId);
+		return cpDefinitionOptionValueRel;
 	}
 
 	@Override

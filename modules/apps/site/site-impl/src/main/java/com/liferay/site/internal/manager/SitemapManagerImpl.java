@@ -300,11 +300,6 @@ public class SitemapManagerImpl implements SitemapManager {
 	}
 
 	@Override
-	public long getAssetTypeClassNameId(String assetTypeKey) {
-		return GetterUtil.getLong(_assetTypeClassNameIds.get(assetTypeKey));
-	}
-
-	@Override
 	public Map<Long, String> getAssetTypeKeys() {
 		return _assetTypeKeys;
 	}
@@ -465,7 +460,7 @@ public class SitemapManagerImpl implements SitemapManager {
 		}
 
 		String xml = getSitemap(
-			getAssetTypeClassNameId(assetTypeKey), layoutUuid, groupId, page,
+			_getAssetTypeClassNameId(assetTypeKey), layoutUuid, groupId, page,
 			privateLayout, themeDisplay);
 
 		if (xml == null) {
@@ -510,7 +505,7 @@ public class SitemapManagerImpl implements SitemapManager {
 			return;
 		}
 
-		long assetTypeClassNameId = getAssetTypeClassNameId(childSitemapKey);
+		long assetTypeClassNameId = _getAssetTypeClassNameId(childSitemapKey);
 
 		if (assetTypeClassNameId <= 0) {
 			return;
@@ -994,6 +989,10 @@ public class SitemapManagerImpl implements SitemapManager {
 		finally {
 			_unsafeBiConsumerThreadLocal.remove();
 		}
+	}
+
+	private long _getAssetTypeClassNameId(String assetTypeKey) {
+		return GetterUtil.getLong(_assetTypeClassNameIds.get(assetTypeKey));
 	}
 
 	private Date _getAssetTypeModifiedDate(
@@ -2019,7 +2018,7 @@ public class SitemapManagerImpl implements SitemapManager {
 		if (!_isPageLayoutChildSitemapKey(childSitemapKey)) {
 			SitemapURLProvider sitemapURLProvider =
 				_serviceTrackerMap.getService(
-					getAssetTypeClassNameId(childSitemapKey));
+					_getAssetTypeClassNameId(childSitemapKey));
 
 			if ((sitemapURLProvider == null) ||
 				!sitemapURLProvider.isInclude(companyId, groupId)) {

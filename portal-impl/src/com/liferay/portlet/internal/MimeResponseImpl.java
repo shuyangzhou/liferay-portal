@@ -41,6 +41,10 @@ public abstract class MimeResponseImpl
 
 	@Override
 	public CacheControl getCacheControl() {
+		if (_cacheControl != null) {
+			return _cacheControl;
+		}
+
 		Portlet portlet = getPortlet();
 
 		int expirationTime = 0;
@@ -51,7 +55,10 @@ public abstract class MimeResponseImpl
 			expirationTime = expCache;
 		}
 
-		return new CacheControlImpl(null, expirationTime, false, false, this);
+		_cacheControl = new CacheControlImpl(
+			null, expirationTime, false, false, this);
+
+		return _cacheControl;
 	}
 
 	@Override
@@ -131,6 +138,8 @@ public abstract class MimeResponseImpl
 
 		httpServletResponse.reset();
 
+		_cacheControl = null;
+
 		clearHeaders();
 	}
 
@@ -176,6 +185,7 @@ public abstract class MimeResponseImpl
 		httpServletResponse.setContentType(contentType);
 	}
 
+	private CacheControl _cacheControl;
 	private boolean _calledFlushBuffer;
 	private boolean _calledGetPortletOutputStream;
 	private boolean _calledGetWriter;

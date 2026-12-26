@@ -546,7 +546,8 @@ public class ObjectDefinitionLocalServiceImpl
 			!PortalRunMode.isTestMode() &&
 			objectDefinition.isUnmodifiableSystemObject()) {
 
-			throw new RequiredObjectDefinitionException();
+			throw new RequiredObjectDefinitionException(
+				"Unmodifiable system object definitions cannot be deleted");
 		}
 
 		if (!PortalInstances.isCurrentCompanyInDeletionProcess() &&

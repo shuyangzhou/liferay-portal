@@ -5,6 +5,7 @@
 
 package com.liferay.headless.commerce.admin.catalog.internal.util.v1_0;
 
+import com.liferay.commerce.constants.CPDefinitionInventoryConstants;
 import com.liferay.commerce.exception.NoSuchAvailabilityEstimateException;
 import com.liferay.commerce.model.CPDAvailabilityEstimate;
 import com.liferay.commerce.model.CPDefinitionInventory;
@@ -121,6 +122,32 @@ public class ProductConfigurationUtil {
 		CPDefinitionInventory cpDefinitionInventory =
 			cpDefinitionInventoryService.
 				fetchCPDefinitionInventoryByCPDefinitionId(cpDefinitionId);
+
+		if (cpDefinitionInventory == null) {
+			return cpDefinitionInventoryService.addCPDefinitionInventory(
+				cpDefinitionId, productConfiguration.getInventoryEngine(),
+				productConfiguration.getLowStockAction(),
+				GetterUtil.getBoolean(
+					productConfiguration.getDisplayAvailability()),
+				GetterUtil.getBoolean(
+					productConfiguration.getDisplayStockQuantity()),
+				BigDecimalUtil.get(
+					productConfiguration.getMinStockQuantity(),
+					BigDecimal.ZERO),
+				GetterUtil.getBoolean(productConfiguration.getAllowBackOrder()),
+				BigDecimalUtil.get(
+					productConfiguration.getMinOrderQuantity(),
+					CPDefinitionInventoryConstants.DEFAULT_MIN_ORDER_QUANTITY),
+				BigDecimalUtil.get(
+					productConfiguration.getMaxOrderQuantity(),
+					CPDefinitionInventoryConstants.DEFAULT_MAX_ORDER_QUANTITY),
+				getAllowedOrderQuantities(
+					productConfiguration.getAllowedOrderQuantities(), null),
+				BigDecimalUtil.get(
+					productConfiguration.getMultipleOrderQuantity(),
+					CPDefinitionInventoryConstants.
+						DEFAULT_MULTIPLE_ORDER_QUANTITY));
+		}
 
 		return cpDefinitionInventoryService.updateCPDefinitionInventory(
 			cpDefinitionInventory.getCPDefinitionInventoryId(),

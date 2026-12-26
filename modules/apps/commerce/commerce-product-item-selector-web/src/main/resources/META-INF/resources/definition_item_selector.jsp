@@ -41,8 +41,6 @@ String itemSelectedEventName = cpDefinitionItemSelectorViewDisplayContext.getIte
 					"name", cpDefinition.getName(themeDisplay.getLanguageId())
 				).build());
 
-			CPType cpType = cpDefinitionItemSelectorViewDisplayContext.getCPType(cpDefinition.getProductTypeName());
-
 			String thumbnailSrc = cpDefinition.getDefaultImageThumbnailSrc(AccountConstants.ACCOUNT_ENTRY_ID_ADMIN);
 			%>
 
@@ -74,7 +72,7 @@ String itemSelectedEventName = cpDefinitionItemSelectorViewDisplayContext.getIte
 				cssClass="table-cell-expand"
 				name="type"
 			>
-				<%= HtmlUtil.escapeAttribute(cpType.getLabel(locale)) %>
+				<%= HtmlUtil.escapeAttribute(cpDefinitionItemSelectorViewDisplayContext.getCPTypeLabel(cpDefinition, locale)) %>
 			</liferay-ui:search-container-column-text>
 
 			<liferay-ui:search-container-column-text

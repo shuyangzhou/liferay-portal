@@ -99,6 +99,10 @@ public class RepositoryCTDisplayRenderer
 							repository.getCompanyId(),
 							repository.getClassName());
 
+				if (repositoryClassDefinition == null) {
+					return repository.getClassName();
+				}
+
 				return repositoryClassDefinition.getRepositoryTypeLabel(
 					displayBuilder.getLocale());
 			}

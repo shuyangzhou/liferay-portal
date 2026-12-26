@@ -28,10 +28,6 @@ public class GraphQLDTOProperty {
 		_typeClass = typeClass;
 	}
 
-	public GraphQLDTOProperty(String name, Class<?> typeClass) {
-		this(name, false, typeClass);
-	}
-
 	public String getName() {
 		return _name;
 	}

@@ -86,31 +86,34 @@ renderResponse.setTitle(headerTitle);
 									<liferay-ui:message key="repository-type" />
 								</dt>
 								<dd>
-									<%= repositoryClassDefinition.getRepositoryTypeLabel(locale) %>
+									<%= HtmlUtil.escape((repositoryClassDefinition == null) ? repository.getClassName() : repositoryClassDefinition.getRepositoryTypeLabel(locale)) %>
 								</dd>
 
-								<%
-								UnicodeProperties typeSettingsUnicodeProperties = repository.getTypeSettingsProperties();
+								<c:if test="<%= repositoryClassDefinition != null %>">
 
-								RepositoryConfiguration repositoryConfiguration = repositoryClassDefinition.getRepositoryConfiguration();
+									<%
+									UnicodeProperties typeSettingsUnicodeProperties = repository.getTypeSettingsProperties();
 
-								for (RepositoryConfiguration.Parameter repositoryConfigurationParameter : repositoryConfiguration.getParameters()) {
-									String parameterValue = typeSettingsUnicodeProperties.getProperty(repositoryConfigurationParameter.getName());
-								%>
+									RepositoryConfiguration repositoryConfiguration = repositoryClassDefinition.getRepositoryConfiguration();
 
-									<c:if test="<%= Validator.isNotNull(parameterValue) %>">
-										<dt>
-											<%= HtmlUtil.escape(repositoryConfigurationParameter.getLabel(locale)) %>
-										</dt>
-										<dd>
-											<%= HtmlUtil.escape(parameterValue) %>
-										</dd>
-									</c:if>
+									for (RepositoryConfiguration.Parameter repositoryConfigurationParameter : repositoryConfiguration.getParameters()) {
+										String parameterValue = typeSettingsUnicodeProperties.getProperty(repositoryConfigurationParameter.getName());
+									%>
 
-								<%
-								}
-								%>
+										<c:if test="<%= Validator.isNotNull(parameterValue) %>">
+											<dt>
+												<%= HtmlUtil.escape(repositoryConfigurationParameter.getLabel(locale)) %>
+											</dt>
+											<dd>
+												<%= HtmlUtil.escape(parameterValue) %>
+											</dd>
+										</c:if>
 
+									<%
+									}
+									%>
+
+								</c:if>
 							</div>
 						</c:otherwise>
 					</c:choose>

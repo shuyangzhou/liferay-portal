@@ -10,6 +10,7 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
+import com.liferay.knowledge.base.constants.KBConstants;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.exception.DuplicateKBArticleExternalReferenceCodeException;
@@ -45,6 +46,8 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.notifications.UserNotificationFeedEntry;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalServiceUtil;
@@ -1380,6 +1383,21 @@ public class KBArticleLocalServiceTest {
 		Assert.assertEquals(
 			kbArticleAndAllDescendantKBArticles.toString(), 5,
 			kbArticleAndAllDescendantKBArticles.size());
+	}
+
+	@Test
+	public void testGetAttachmentsFileEntriesWithoutAttachments()
+		throws Exception {
+
+		KBArticle kbArticle = _addKBArticle();
+
+		List<FileEntry> fileEntries = kbArticle.getAttachmentsFileEntries();
+
+		Assert.assertEquals(fileEntries.toString(), 0, fileEntries.size());
+
+		Assert.assertNull(
+			PortletFileRepositoryUtil.fetchPortletRepository(
+				_group.getGroupId(), KBConstants.SERVICE_NAME));
 	}
 
 	@Test

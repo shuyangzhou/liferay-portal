@@ -60,8 +60,15 @@ public class CPDefinitionItemSelectorViewDisplayContext
 		return ParamUtil.getLong(httpServletRequest, "cpDefinitionId");
 	}
 
-	public CPType getCPType(String name) {
-		return _cpTypeRegistry.getCPType(name);
+	public String getCPTypeLabel(CPDefinition cpDefinition, Locale locale) {
+		CPType cpType = _cpTypeRegistry.getCPType(
+			cpDefinition.getProductTypeName());
+
+		if (cpType == null) {
+			return cpDefinition.getProductTypeName();
+		}
+
+		return cpType.getLabel(locale);
 	}
 
 	public String getModifiedDate(

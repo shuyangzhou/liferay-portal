@@ -1203,24 +1203,6 @@ public class PortletExportControllerImpl implements PortletExportController {
 		rootElement.addAttribute("default-user", Boolean.FALSE.toString());
 		rootElement.addAttribute("service-name", serviceName);
 
-		if (ownerType == PortletKeys.PREFS_OWNER_TYPE_ARCHIVED) {
-			PortletItem portletItem = _portletItemLocalService.getPortletItem(
-				ownerId);
-
-			rootElement.addAttribute(
-				"archive-user-uuid", portletItem.getUserUuid());
-			rootElement.addAttribute("archive-name", portletItem.getName());
-		}
-		else if (ownerType == PortletKeys.PREFS_OWNER_TYPE_USER) {
-			User user = _userLocalService.fetchUserById(ownerId);
-
-			if (user == null) {
-				return;
-			}
-
-			rootElement.addAttribute("user-uuid", user.getUserUuid());
-		}
-
 		List<Node> nodes = document.selectNodes(
 			"/portlet-preferences/preference[name/text() = " +
 				"'last-publish-date']");

@@ -6,8 +6,11 @@
 package com.liferay.commerce.tax.engine.fixed.internal.model.listener;
 
 import com.liferay.commerce.product.model.CPTaxCategory;
+import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRateAddressRelTable;
+import com.liferay.commerce.tax.engine.fixed.model.CommerceTaxFixedRateTable;
 import com.liferay.commerce.tax.engine.fixed.service.CommerceTaxFixedRateAddressRelLocalService;
 import com.liferay.commerce.tax.engine.fixed.service.CommerceTaxFixedRateLocalService;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 
@@ -23,13 +26,37 @@ public class CPTaxCategoryModelListener
 
 	@Override
 	public void onBeforeRemove(CPTaxCategory cpTaxCategory) {
-		_commerceTaxFixedRateAddressRelLocalService.
-			deleteCommerceTaxFixedRateAddressRelsByCPTaxCategoryId(
-				cpTaxCategory.getCPTaxCategoryId());
+		int commerceTaxFixedRateAddressRelsCount =
+			_commerceTaxFixedRateAddressRelLocalService.dslQueryCount(
+				DSLQueryFactoryUtil.count(
+				).from(
+					CommerceTaxFixedRateAddressRelTable.INSTANCE
+				).where(
+					CommerceTaxFixedRateAddressRelTable.INSTANCE.
+						CPTaxCategoryId.eq(cpTaxCategory.getCPTaxCategoryId())
+				));
 
-		_commerceTaxFixedRateLocalService.
-			deleteCommerceTaxFixedRateByCPTaxCategoryId(
-				cpTaxCategory.getCPTaxCategoryId());
+		if (commerceTaxFixedRateAddressRelsCount > 0) {
+			_commerceTaxFixedRateAddressRelLocalService.
+				deleteCommerceTaxFixedRateAddressRelsByCPTaxCategoryId(
+					cpTaxCategory.getCPTaxCategoryId());
+		}
+
+		int commerceTaxFixedRatesCount =
+			_commerceTaxFixedRateLocalService.dslQueryCount(
+				DSLQueryFactoryUtil.count(
+				).from(
+					CommerceTaxFixedRateTable.INSTANCE
+				).where(
+					CommerceTaxFixedRateTable.INSTANCE.CPTaxCategoryId.eq(
+						cpTaxCategory.getCPTaxCategoryId())
+				));
+
+		if (commerceTaxFixedRatesCount > 0) {
+			_commerceTaxFixedRateLocalService.
+				deleteCommerceTaxFixedRateByCPTaxCategoryId(
+					cpTaxCategory.getCPTaxCategoryId());
+		}
 	}
 
 	@Reference

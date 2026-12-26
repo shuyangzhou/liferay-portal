@@ -27,7 +27,13 @@ export default function RepositoryBrowserComponent({
 			body: formData,
 			method: 'PUT',
 		})
-			.then(() => window.location.reload())
+			.then((response) => {
+				if (!response.ok && response.status !== 409) {
+					throw new Error();
+				}
+
+				window.location.reload();
+			})
 			.catch(() => {
 				openToast({
 					message: Liferay.Language.get(

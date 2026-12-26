@@ -259,8 +259,7 @@ public class PermissionImporterImpl implements PermissionImporter {
 					existingRoleIdsToActionIds, importedRoleIdsToActionIds);
 
 		ExportImportPermissionUtil.updateResourcePermissions(
-			companyId, groupId, resourceName, resourcePrimKey,
-			roleIdsToActionIds);
+			companyId, resourceName, resourcePrimKey, roleIdsToActionIds);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

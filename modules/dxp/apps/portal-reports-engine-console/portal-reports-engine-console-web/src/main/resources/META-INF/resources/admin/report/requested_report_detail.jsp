@@ -14,7 +14,7 @@ Entry entry = EntryLocalServiceUtil.getEntry(entryId);
 
 String status = entry.getStatus();
 
-Definition definition = DefinitionLocalServiceUtil.getDefinition(entry.getDefinitionId());
+Definition definition = DefinitionLocalServiceUtil.fetchDefinition(entry.getDefinitionId());
 
 portletDisplay.setShowBackIcon(true);
 
@@ -25,7 +25,9 @@ portletDisplay.setURLBack(
 		"/admin/view.jsp"
 	).buildString());
 
-renderResponse.setTitle(definition.getName(locale));
+if (definition != null) {
+	renderResponse.setTitle(definition.getName(locale));
+}
 %>
 
 <clay:container-fluid>
@@ -55,22 +57,24 @@ renderResponse.setTitle(definition.getName(locale));
 							<%= entry.getEntryId() %>
 						</aui:field-wrapper>
 
-						<aui:field-wrapper label="definition-name">
-							<%= HtmlUtil.escape(definition.getName(locale)) %>
-						</aui:field-wrapper>
+						<c:if test="<%= definition != null %>">
+							<aui:field-wrapper label="definition-name">
+								<%= HtmlUtil.escape(definition.getName(locale)) %>
+							</aui:field-wrapper>
 
-						<aui:field-wrapper label="description">
-							<%= HtmlUtil.escape(definition.getDescription(locale)) %>
-						</aui:field-wrapper>
+							<aui:field-wrapper label="description">
+								<%= HtmlUtil.escape(definition.getDescription(locale)) %>
+							</aui:field-wrapper>
 
-						<aui:field-wrapper label="data-source-name">
+							<aui:field-wrapper label="data-source-name">
 
-							<%
-							Source source = SourceLocalServiceUtil.fetchSource(definition.getSourceId());
-							%>
+								<%
+								Source source = SourceLocalServiceUtil.fetchSource(definition.getSourceId());
+								%>
 
-							<%= (source == null) ? ReportDataSourceType.PORTAL.getValue() : HtmlUtil.escape(source.getName(locale)) %>
-						</aui:field-wrapper>
+								<%= (source == null) ? ReportDataSourceType.PORTAL.getValue() : HtmlUtil.escape(source.getName(locale)) %>
+							</aui:field-wrapper>
+						</c:if>
 					</clay:col>
 
 					<clay:col

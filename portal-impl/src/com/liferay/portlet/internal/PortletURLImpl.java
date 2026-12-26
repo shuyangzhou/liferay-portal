@@ -142,13 +142,7 @@ public class PortletURLImpl
 	public Appendable append(Appendable appendable, boolean escapeXml)
 		throws IOException {
 
-		String toString = toString();
-
-		if (escapeXml && !_escapeXml) {
-			toString = HtmlUtil.escape(toString);
-		}
-
-		return appendable.append(toString);
+		return appendable.append(_toString(escapeXml));
 	}
 
 	public MutableActionParameters getActionParameters() {
@@ -395,6 +389,8 @@ public class PortletURLImpl
 		_removePublicRenderParameters.add(
 			PortletQNameUtil.getRemovePublicRenderParameterName(
 				publicRenderParameter.getQName()));
+
+		clearCache();
 	}
 
 	@Override
@@ -504,6 +500,8 @@ public class PortletURLImpl
 		if (_portletSpecMajorVersion < 3) {
 			_copyCurrentRenderParameters = copyCurrentRenderParameters;
 
+			clearCache();
+
 			return;
 		}
 
@@ -551,8 +549,6 @@ public class PortletURLImpl
 	@Override
 	public void setEscapeXml(boolean escapeXml) {
 		_escapeXml = escapeXml;
-
-		clearCache();
 	}
 
 	@Override
@@ -593,6 +589,8 @@ public class PortletURLImpl
 		if (_portletSpecMajorVersion < 3) {
 			if (value == null) {
 				_portletURLParameterMap.remove(name);
+
+				clearCache();
 
 				return;
 			}
@@ -840,41 +838,13 @@ public class PortletURLImpl
 		boolean windowStateRestoreCurrentView) {
 
 		_windowStateRestoreCurrentView = windowStateRestoreCurrentView;
+
+		clearCache();
 	}
 
 	@Override
 	public String toString() {
-		if (_isSearchMode()) {
-			return StringPool.BLANK;
-		}
-
-		if (_portletSpecMajorVersion < 3) {
-			if (_toString != null) {
-				return _toString;
-			}
-		}
-		else {
-			LiferayMutablePortletParameters mutableActionParameters =
-				(LiferayMutablePortletParameters)_mutableActionParametersImpl;
-
-			LiferayMutablePortletParameters mutableResourceParameters =
-				(LiferayMutablePortletParameters)_mutableResourceParametersImpl;
-
-			if (!_mutableRenderParametersImpl.isMutated() &&
-				(mutableActionParameters != null) &&
-				!mutableActionParameters.isMutated() &&
-				(mutableResourceParameters != null) &&
-				!mutableResourceParameters.isMutated() && (_toString != null)) {
-
-				return _toString;
-			}
-		}
-
-		_callPortletURLGenerationListener();
-
-		_toString = generateToString();
-
-		return _toString;
+		return _toString(_escapeXml);
 	}
 
 	@Override
@@ -923,13 +893,7 @@ public class PortletURLImpl
 
 	@Override
 	public void write(Writer writer, boolean escapeXml) throws IOException {
-		String toString = toString();
-
-		if (escapeXml && !_escapeXml) {
-			toString = HtmlUtil.escape(toString);
-		}
-
-		writer.write(toString);
+		writer.write(_toString(escapeXml));
 	}
 
 	protected void clearCache() {
@@ -1213,33 +1177,29 @@ public class PortletURLImpl
 				result, httpSession.getId());
 		}
 
-		if (!_escapeXml) {
-			result = HttpComponentsUtil.shortenURL(result);
-		}
+		result = HttpComponentsUtil.shortenURL(result);
 
-		if (PropsValues.PORTLET_URL_ANCHOR_ENABLE && _anchor &&
-			(_windowStateString != null) &&
-			!_windowStateString.equals(WindowState.MAXIMIZED.toString()) &&
-			!_windowStateString.equals(
-				LiferayWindowState.EXCLUSIVE.toString()) &&
-			!_windowStateString.equals(LiferayWindowState.POP_UP.toString())) {
+		String anchor = getAnchor();
 
-			sb.setIndex(0);
-
-			sb.append(result);
-			sb.append("#p_");
-			sb.append(URLCodec.encodeURL(_portlet.getPortletId()));
-
-			result = sb.toString();
-		}
-
-		if (_escapeXml) {
-			result = HtmlUtil.escape(result);
-
-			result = HttpComponentsUtil.shortenURL(result);
+		if (anchor != null) {
+			result = result + StringPool.POUND + anchor;
 		}
 
 		return result;
+	}
+
+	protected String getAnchor() {
+		if (!PropsValues.PORTLET_URL_ANCHOR_ENABLE || !_anchor ||
+			(_windowStateString == null) ||
+			_windowStateString.equals(WindowState.MAXIMIZED.toString()) ||
+			_windowStateString.equals(
+				LiferayWindowState.EXCLUSIVE.toString()) ||
+			_windowStateString.equals(LiferayWindowState.POP_UP.toString())) {
+
+			return null;
+		}
+
+		return "p_" + URLCodec.encodeURL(_portlet.getPortletId());
 	}
 
 	protected String getPublicRenderParameterName(String name) {
@@ -1314,6 +1274,10 @@ public class PortletURLImpl
 
 		if (lifecycle.equals(PortletRequest.RESOURCE_PHASE)) {
 			_copyCurrentRenderParameters = true;
+
+			if (portletRequest instanceof ResourceRequest resourceRequest) {
+				_cacheability = resourceRequest.getCacheability();
+			}
 		}
 
 		if (_portletSpecMajorVersion >= 3) {
@@ -1759,6 +1723,24 @@ public class PortletURLImpl
 		}
 
 		return mergedRenderParams;
+	}
+
+	private String _toString(boolean escapeXml) {
+		if (_isSearchMode()) {
+			return StringPool.BLANK;
+		}
+
+		if ((_portletSpecMajorVersion >= 3) || (_toString == null)) {
+			_callPortletURLGenerationListener();
+
+			_toString = generateToString();
+		}
+
+		if (escapeXml) {
+			return HtmlUtil.escape(_toString);
+		}
+
+		return _toString;
 	}
 
 	private static final String _ACTION_PARAMETER_NAMESPACE = "p_action_p_";

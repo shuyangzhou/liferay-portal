@@ -166,6 +166,12 @@ public class CommerceWishListItemLocalServiceWrapper
 			deleteCommerceWishListItemsByCPInstanceId(cpInstanceId);
 	}
 
+	@Override
+	public void deleteCommerceWishListItemsByCProductId(long cProductId) {
+		_commerceWishListItemLocalService.
+			deleteCommerceWishListItemsByCProductId(cProductId);
+	}
+
 	/**
 	 * @throws PortalException
 	 */
@@ -435,4 +441,4 @@ public class CommerceWishListItemLocalServiceWrapper
 	private CommerceWishListItemLocalService _commerceWishListItemLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:697667057
+// LIFERAY-SERVICE-BUILDER-HASH:-1448572333

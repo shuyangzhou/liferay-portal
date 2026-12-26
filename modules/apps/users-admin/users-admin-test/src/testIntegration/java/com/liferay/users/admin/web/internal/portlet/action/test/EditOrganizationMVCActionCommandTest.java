@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -49,6 +50,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
+
+import jakarta.portlet.PortletException;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -106,9 +109,17 @@ public class EditOrganizationMVCActionCommandTest {
 				_getMockLiferayPortletActionRequest(
 					fileEntry, organization, user);
 
-			_mvcActionCommand.processAction(
-				mockLiferayPortletActionRequest,
-				new MockLiferayPortletActionResponse());
+			try {
+				_mvcActionCommand.processAction(
+					mockLiferayPortletActionRequest,
+					new MockLiferayPortletActionResponse());
+
+				Assert.fail();
+			}
+			catch (PortletException portletException) {
+				Assert.assertTrue(
+					portletException.getCause() instanceof PrincipalException);
+			}
 
 			organization = _organizationLocalService.getOrganization(
 				organization.getOrganizationId());

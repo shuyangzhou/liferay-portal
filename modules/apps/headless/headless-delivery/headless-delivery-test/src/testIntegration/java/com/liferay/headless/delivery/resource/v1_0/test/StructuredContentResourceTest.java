@@ -721,6 +721,7 @@ public class StructuredContentResourceTest
 
 		_testPostSiteStructuredContentBatch();
 		_testPostSiteStructuredContentWithContentFieldName();
+		_testPostSiteStructuredContentWithDateTimeContentField();
 		_testPostSiteStructuredContentWithDefaultPriority();
 		_testPostSiteStructuredContentWithLocalizedDefaultLanguage();
 		_testPostSiteStructuredContentWithLocalizedDefaultLanguageOnly();
@@ -3482,6 +3483,42 @@ public class StructuredContentResourceTest
 			contentField.getContentFieldValue();
 
 		Assert.assertEquals(randomString, contentFieldValue.getData());
+	}
+
+	private void _testPostSiteStructuredContentWithDateTimeContentField()
+		throws Exception {
+
+		StructuredContent structuredContent = randomStructuredContent();
+
+		structuredContent.setContentFields(
+			new ContentField[] {
+				new ContentField() {
+					{
+						contentFieldValue = new ContentFieldValue() {
+							{
+								data = "2026-12-25T17:05:00Z";
+							}
+						};
+						name = "DateTime90775749";
+					}
+				}
+			});
+
+		DDMStructure ddmStructure = _addDDMStructure(
+			testGroup, "test-ddm-structure-datetime.json");
+
+		structuredContent.setContentStructureId(ddmStructure.getStructureId());
+
+		StructuredContent postStructuredContent =
+			structuredContentResource.postSiteStructuredContent(
+				testGroup.getGroupId(), structuredContent);
+
+		ContentField contentField = postStructuredContent.getContentFields()[0];
+
+		ContentFieldValue contentFieldValue =
+			contentField.getContentFieldValue();
+
+		Assert.assertEquals("2026-12-25 17:05", contentFieldValue.getData());
 	}
 
 	private void _testPostSiteStructuredContentWithDefaultPriority()

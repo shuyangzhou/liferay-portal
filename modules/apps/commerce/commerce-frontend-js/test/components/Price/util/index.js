@@ -31,7 +31,7 @@ describe('Price tests_utilities', () => {
 					CheckCPInstancePriceModel.cpInstance.prices
 				)
 			).toEqual({
-				discountPercentage: 0.0,
+				discountPercentage: '0',
 				discountPercentageLevel1: 0.0,
 				discountPercentageLevel2: 0.0,
 				discountPercentageLevel3: 0.0,
@@ -40,9 +40,31 @@ describe('Price tests_utilities', () => {
 				price: '$ 20.00',
 				priceFormatted: '$ 20.00',
 				priceOnApplication: false,
-				promoPrice: '1',
+				promoPrice: '$ 10.00',
 				promoPriceFormatted: '$ 10.00',
 			});
+		});
+
+		it.each([
+			['10.00%', '10'],
+			['12.50%', '12.5'],
+			['12,50 %', '12,5'],
+			['%12,50', '12,5'],
+			['١٢٫٥٠٪', '١٢٫٥'],
+		])('keeps the localized percentage %s', (percentage, expected) => {
+			const price = Pricetests_utilities.adaptLegacyPriceModel({
+				discountPercentage: percentage,
+				discountPercentages: ['12,50', '0,00', '0,00', '0,00'],
+				price: '$ 20.00',
+			});
+
+			expect(price.discountPercentage).toEqual(expected);
+			expect(Pricetests_utilities.collectDiscountLevels(price)).toEqual([
+				'12,50',
+				'0,00',
+				'0,00',
+				'0,00',
+			]);
 		});
 
 		it('does not transform the PriceModel if it already has a Price component compatible shape', () => {
@@ -99,6 +121,9 @@ describe('Price tests_utilities', () => {
 			expect(Pricetests_utilities.isNonnull(0)).toBe(false);
 			expect(Pricetests_utilities.isNonnull(1)).toBe(true);
 			expect(Pricetests_utilities.isNonnull(1.2, '3.1', 0)).toBe(true);
+			expect(Pricetests_utilities.isNonnull('$ 0.50')).toBe(true);
+			expect(Pricetests_utilities.isNonnull('٠٫٠٠')).toBe(false);
+			expect(Pricetests_utilities.isNonnull('١٢٫٥')).toBe(true);
 		});
 	});
 });

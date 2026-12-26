@@ -6,7 +6,9 @@
 package com.liferay.commerce.product.type.grouped.internal.model.listener;
 
 import com.liferay.commerce.product.model.CProduct;
+import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntryTable;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryLocalService;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 
@@ -21,9 +23,20 @@ public class CProductModelListener extends BaseModelListener<CProduct> {
 
 	@Override
 	public void onBeforeRemove(CProduct cProduct) {
-		_cpDefinitionGroupedEntryLocalService.
-			deleteCPDefinitionGroupedEntriesByEntryCProductId(
-				cProduct.getCProductId());
+		int count = _cpDefinitionGroupedEntryLocalService.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				CPDefinitionGroupedEntryTable.INSTANCE
+			).where(
+				CPDefinitionGroupedEntryTable.INSTANCE.entryCProductId.eq(
+					cProduct.getCProductId())
+			));
+
+		if (count > 0) {
+			_cpDefinitionGroupedEntryLocalService.
+				deleteCPDefinitionGroupedEntriesByEntryCProductId(
+					cProduct.getCProductId());
+		}
 	}
 
 	@Reference

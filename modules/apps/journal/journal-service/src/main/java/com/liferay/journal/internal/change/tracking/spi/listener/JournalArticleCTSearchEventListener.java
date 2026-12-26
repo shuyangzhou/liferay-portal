@@ -6,12 +6,12 @@
 package com.liferay.journal.internal.change.tracking.spi.listener;
 
 import com.liferay.change.tracking.model.CTEntry;
+import com.liferay.change.tracking.model.CTEntryTable;
 import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalArticleTable;
 import com.liferay.journal.service.JournalArticleLocalService;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
@@ -34,8 +34,10 @@ public class JournalArticleCTSearchEventListener implements CTEventListener {
 
 	@Override
 	public void onAfterPublish(long ctCollectionId) {
+		long classNameId = _portal.getClassNameId(JournalArticle.class);
+
 		List<CTEntry> ctEntries = _ctEntryLocalService.getCTEntries(
-			ctCollectionId, _portal.getClassNameId(JournalArticle.class));
+			ctCollectionId, classNameId);
 
 		if (ctEntries.isEmpty()) {
 			return;
@@ -60,10 +62,18 @@ public class JournalArticleCTSearchEventListener implements CTEventListener {
 								ctCollectionId
 							).and(
 								JournalArticleTable.INSTANCE.id.in(
-									TransformUtil.transformToArray(
-										ctEntries,
-										ctEntry -> ctEntry.getModelClassPK(),
-										Long.class))
+									DSLQueryFactoryUtil.select(
+										CTEntryTable.INSTANCE.modelClassPK
+									).from(
+										CTEntryTable.INSTANCE
+									).where(
+										CTEntryTable.INSTANCE.ctCollectionId.eq(
+											ctCollectionId
+										).and(
+											CTEntryTable.INSTANCE.
+												modelClassNameId.eq(classNameId)
+										)
+									))
 							)
 						));
 				}

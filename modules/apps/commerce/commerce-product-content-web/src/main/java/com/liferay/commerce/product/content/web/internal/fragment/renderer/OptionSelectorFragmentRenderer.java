@@ -92,7 +92,7 @@ public class OptionSelectorFragmentRenderer implements FragmentRenderer {
 				if (!_commerceProductViewPermission.contains(
 						themeDisplay.getPermissionChecker(),
 						CommerceUtil.getCommerceAccountId(commerceContext),
-						commerceContext.getCommerceChannelGroupId(),
+						themeDisplay.getScopeGroupId(),
 						cpDefinition.getCPDefinitionId())) {
 
 					return;

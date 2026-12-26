@@ -149,7 +149,9 @@ public class RadioCommerceOptionTypeImpl implements CommerceOptionType {
 				defaultDTOConverterContext);
 		}
 		else {
-			accountEntry = commerceContext.getAccountEntry();
+			if (commerceContext != null) {
+				accountEntry = commerceContext.getAccountEntry();
+			}
 
 			ProductSettingsModel productSettingsModel =
 				_productHelper.getProductSettingsModel(
@@ -170,7 +172,7 @@ public class RadioCommerceOptionTypeImpl implements CommerceOptionType {
 			productOption = _productOptionDTOConverter.toDTO(
 				defaultDTOConverterContext);
 
-			if (defaultCPInstanceId > 0) {
+			if ((commerceContext != null) && (defaultCPInstanceId > 0)) {
 				sku = _skuDTOConverter.toDTO(
 					new SkuDTOConverterContext(
 						commerceContext,

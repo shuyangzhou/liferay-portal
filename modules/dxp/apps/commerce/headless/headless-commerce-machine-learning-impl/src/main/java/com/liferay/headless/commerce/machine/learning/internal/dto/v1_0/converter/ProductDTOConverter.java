@@ -19,8 +19,6 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
-import com.liferay.commerce.product.type.CPType;
-import com.liferay.commerce.product.type.CPTypeRegistry;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
 import com.liferay.headless.commerce.machine.learning.dto.v1_0.Product;
@@ -144,13 +142,7 @@ public class ProductDTOConverter
 							_productSpecificationDTOConverter.toDTO(
 								cpDefinitionSpecificationOptionValue),
 						ProductSpecification.class));
-				setProductType(
-					() -> {
-						CPType cpType = _cpTypeRegistry.getCPType(
-							cpDefinition.getProductTypeName());
-
-						return cpType.getName();
-					});
+				setProductType(cpDefinition::getProductTypeName);
 				setSkus(
 					() -> TransformUtil.transformToArray(
 						cpDefinition.getCPInstances(),
@@ -186,9 +178,6 @@ public class ProductDTOConverter
 	@Reference
 	private CPDefinitionSpecificationOptionValueLocalService
 		_cpDefinitionSpecificationOptionValueLocalService;
-
-	@Reference
-	private CPTypeRegistry _cpTypeRegistry;
 
 	@Reference(
 		target = "(component.name=com.liferay.headless.commerce.machine.learning.internal.dto.v1_0.converter.ProductOptionDTOConverter)"

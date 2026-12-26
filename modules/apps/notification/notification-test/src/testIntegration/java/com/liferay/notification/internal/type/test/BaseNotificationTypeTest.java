@@ -246,7 +246,10 @@ public class BaseNotificationTypeTest {
 		).put(
 			"multipleRecipientsLongTextObjectField",
 			StringUtil.merge(
-				new long[] {user1.getUserId(), user2.getUserId()},
+				new long[] {
+					user1.getUserId(), RandomTestUtil.randomLong(),
+					user2.getUserId()
+				},
 				StringPool.COMMA)
 		).put(
 			"multiselectPicklistObjectField",

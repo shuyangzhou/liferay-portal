@@ -36,14 +36,10 @@ public class CommercePriceModifierHelperImpl
 
 	@Override
 	public BigDecimal applyCommercePriceModifier(
-			long commercePriceListId, long cpDefinitionId,
+			long commercePriceListId,
+			List<CommercePriceModifier> commercePriceModifiers,
 			CommerceMoney originalCommerceMoney)
 		throws PortalException {
-
-		List<CommercePriceModifier> commercePriceModifiers =
-			_commercePriceModifierLocalService.
-				getQualifiedCommercePriceModifiers(
-					commercePriceListId, cpDefinitionId);
 
 		BigDecimal lowestPrice = null;
 
@@ -123,6 +119,20 @@ public class CommercePriceModifierHelperImpl
 			originalCommerceCurrency.getRoundingMode());
 
 		return lowestPrice.setScale(_SCALE, roundingMode);
+	}
+
+	@Override
+	public BigDecimal applyCommercePriceModifier(
+			long commercePriceListId, long cpDefinitionId,
+			CommerceMoney originalCommerceMoney)
+		throws PortalException {
+
+		return applyCommercePriceModifier(
+			commercePriceListId,
+			_commercePriceModifierLocalService.
+				getQualifiedCommercePriceModifiers(
+					commercePriceListId, cpDefinitionId),
+			originalCommerceMoney);
 	}
 
 	@Override

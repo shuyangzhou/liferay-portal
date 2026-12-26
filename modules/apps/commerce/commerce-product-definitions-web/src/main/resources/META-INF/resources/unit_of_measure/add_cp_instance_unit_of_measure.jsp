@@ -111,13 +111,16 @@ CPInstance cpInstance = cpInstanceUnitOfMeasureDisplayContext.getCPInstance();
 		<div class="row">
 			<div class="col-6">
 				<aui:input label="base-price" name="basePrice" suffix="<%= HtmlUtil.escape(cpInstanceUnitOfMeasureDisplayContext.getCommerceCurrencyCode()) %>" type="text" value="<%= cpInstanceUnitOfMeasureDisplayContext.getPrice() %>">
-					<aui:validator name="min">0</aui:validator>
+					<aui:validator name="min"><%= CommercePriceConstants.PRICE_VALUE_MIN %></aui:validator>
+					<aui:validator name="max"><%= CommercePriceConstants.PRICE_VALUE_MAX %></aui:validator>
 					<aui:validator name="number" />
 				</aui:input>
 			</div>
 
 			<div class="col-6">
 				<aui:input label="base-promotion-price" name="promoPrice" suffix="<%= HtmlUtil.escape(cpInstanceUnitOfMeasureDisplayContext.getCommerceCurrencyCode()) %>" type="text" value="<%= cpInstanceUnitOfMeasureDisplayContext.getPromoPrice() %>">
+					<aui:validator name="min"><%= CommercePriceConstants.PRICE_VALUE_MIN %></aui:validator>
+					<aui:validator name="max"><%= CommercePriceConstants.PRICE_VALUE_MAX %></aui:validator>
 					<aui:validator name="number" />
 				</aui:input>
 			</div>

@@ -7,7 +7,9 @@
 
 <%@ include file="/dynamic_include/init.jsp" %>
 
-<liferay-util:include page='<%= "/dynamic_include/" + clickToChatChatProviderId + ".jsp" %>' servletContext="<%= application %>" />
+<c:if test="<%= clickToChatChatProviderId != null %>">
+	<liferay-util:include page='<%= "/dynamic_include/" + clickToChatChatProviderId + ".jsp" %>' servletContext="<%= application %>" />
+</c:if>
 
 <aui:script position="inline" type="text/javascript">
 	(function () {

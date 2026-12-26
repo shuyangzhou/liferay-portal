@@ -8,22 +8,16 @@ package com.liferay.digital.sales.room.web.internal.application.list;
 import com.liferay.application.list.BasePanelApp;
 import com.liferay.application.list.PanelApp;
 import com.liferay.digital.sales.room.web.internal.constants.DSRConstants;
-import com.liferay.digital.sales.room.web.internal.util.DSRUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletURLWrapper;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
-import com.liferay.portal.kernel.service.permission.PortalPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.model.impl.PortletImpl;
@@ -43,7 +37,7 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"panel.app.order:Integer=100",
-		"panel.category.key=commerce.digital_sales_room_management"
+		"panel.category.key=" + DigitalSalesRoomManagementPanelCategory.KEY
 	},
 	service = PanelApp.class
 )
@@ -66,7 +60,7 @@ public class DigitalSalesRoomManagementPanelApp extends BasePanelApp {
 
 	@Override
 	public String getPortletId() {
-		return "commerce.digital_sales_room_management";
+		return DigitalSalesRoomManagementPanelCategory.KEY;
 	}
 
 	@Override
@@ -94,25 +88,8 @@ public class DigitalSalesRoomManagementPanelApp extends BasePanelApp {
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 
-		group = _groupLocalService.fetchGroup(
-			permissionChecker.getCompanyId(), GroupConstants.DSR);
-
-		if ((group == null) || DSRUtil.isExpired()) {
-			return false;
-		}
-
-		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
-			group.getGroupId(), false, DSRConstants.DSR_HOME_FRIENDLY_URL);
-
-		if ((layout == null) ||
-			!LayoutPermissionUtil.contains(
-				permissionChecker, layout, ActionKeys.VIEW)) {
-
-			return false;
-		}
-
-		return PortalPermissionUtil.contains(
-			permissionChecker, ActionKeys.VIEW_CONTROL_PANEL);
+		return DigitalSalesRoomManagementPanelCategory.isShow(
+			_groupLocalService, _layoutLocalService, permissionChecker);
 	}
 
 	@Reference

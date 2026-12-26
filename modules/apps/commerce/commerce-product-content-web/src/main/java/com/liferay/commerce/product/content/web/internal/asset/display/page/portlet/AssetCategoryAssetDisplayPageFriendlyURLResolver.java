@@ -213,19 +213,7 @@ public class AssetCategoryAssetDisplayPageFriendlyURLResolver
 		if ((cpDisplayLayout == null) ||
 			Validator.isNull(cpDisplayLayout.getLayoutUuid())) {
 
-			CommerceChannel commerceChannel =
-				_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
-					groupId);
-
-			CPDisplayLayoutConfiguration cpDisplayLayoutConfiguration =
-				_configurationProvider.getConfiguration(
-					CPDisplayLayoutConfiguration.class,
-					new GroupServiceSettingsLocator(
-						commerceChannel.getGroupId(),
-						CPConstants.RESOURCE_NAME_CP_DISPLAY_LAYOUT));
-
-			String layoutUuid =
-				cpDisplayLayoutConfiguration.assetCategoryLayoutUuid();
+			String layoutUuid = _getAssetCategoryLayoutUuid(groupId);
 
 			if (Validator.isNotNull(layoutUuid)) {
 				Layout layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
@@ -256,6 +244,27 @@ public class AssetCategoryAssetDisplayPageFriendlyURLResolver
 		}
 
 		return layout;
+	}
+
+	private String _getAssetCategoryLayoutUuid(long groupId)
+		throws PortalException {
+
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
+				groupId);
+
+		if (commerceChannel == null) {
+			return null;
+		}
+
+		CPDisplayLayoutConfiguration cpDisplayLayoutConfiguration =
+			_configurationProvider.getConfiguration(
+				CPDisplayLayoutConfiguration.class,
+				new GroupServiceSettingsLocator(
+					commerceChannel.getGroupId(),
+					CPConstants.RESOURCE_NAME_CP_DISPLAY_LAYOUT));
+
+		return cpDisplayLayoutConfiguration.assetCategoryLayoutUuid();
 	}
 
 	private String _getBasicLayoutURL(

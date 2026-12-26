@@ -7,6 +7,7 @@ package com.liferay.commerce.product.internal.site.provider;
 
 import com.liferay.friendly.url.model.FriendlyURLEntryLocalization;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.Portlet;
@@ -51,27 +52,12 @@ public class SitemapURLProviderUtil {
 		Map<Locale, String> alternateSiteURLs, long friendlyURLEntryId,
 		FriendlyURLEntryLocalService friendlyURLEntryLocalService) {
 
-		Map<Locale, String> alternateFriendlyURLs = new HashMap<>();
-
-		for (FriendlyURLEntryLocalization friendlyURLEntryLocalization :
+		return getAlternateFriendlyURLs(
+			alternateSiteURLs,
+			TransformUtil.transform(
 				friendlyURLEntryLocalService.getFriendlyURLEntryLocalizations(
-					friendlyURLEntryId)) {
-
-			String alternateSiteURL = alternateSiteURLs.get(
-				LocaleUtil.fromLanguageId(
-					friendlyURLEntryLocalization.getLanguageId()));
-
-			if (alternateSiteURL == null) {
-				continue;
-			}
-
-			alternateFriendlyURLs.put(
-				LocaleUtil.fromLanguageId(
-					friendlyURLEntryLocalization.getLanguageId()),
-				alternateSiteURL);
-		}
-
-		return alternateFriendlyURLs;
+					friendlyURLEntryId),
+				FriendlyURLEntryLocalization::getLanguageId));
 	}
 
 	protected static boolean hasPortletId(Layout layout, String portletId) {

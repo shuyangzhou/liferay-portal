@@ -8,15 +8,12 @@ package com.liferay.redirect.web.internal.search;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.web.internal.constants.RedirectPortletKeys;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 import jakarta.portlet.PortletURL;
-
-import java.util.Map;
 
 /**
  * @author Alejandro Tardín
@@ -30,7 +27,6 @@ public class RedirectEntrySearch extends SearchContainer<RedirectEntry> {
 		super(portletRequest, iteratorURL, null, _EMPTY_RESULTS_MESSAGE);
 
 		setId(searchContainerId);
-		setOrderableHeaders(_orderableHeaders);
 		setOrderByCol(
 			SearchOrderByUtil.getOrderByCol(
 				portletRequest, RedirectPortletKeys.REDIRECT,
@@ -38,16 +34,11 @@ public class RedirectEntrySearch extends SearchContainer<RedirectEntry> {
 		setOrderByType(
 			SearchOrderByUtil.getOrderByType(
 				portletRequest, RedirectPortletKeys.REDIRECT,
-				"redirect-entries-order-by-type", "asc"));
+				"redirect-entries-order-by-type", "desc"));
 		setRowChecker(new EmptyOnClickRowChecker(portletResponse));
 	}
 
 	private static final String _EMPTY_RESULTS_MESSAGE =
 		"no-redirects-were-found";
-
-	private static final Map<String, String> _orderableHeaders =
-		HashMapBuilder.put(
-			"destinationURL", "sourceURL"
-		).build();
 
 }

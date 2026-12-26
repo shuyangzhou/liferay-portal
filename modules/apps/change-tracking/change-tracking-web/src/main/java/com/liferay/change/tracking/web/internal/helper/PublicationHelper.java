@@ -190,7 +190,7 @@ public class PublicationHelper {
 		StringBundler sb = new StringBundler(4);
 
 		sb.append(_portal.getPortalURL(portletRequest));
-		sb.append(Portal.PATH_MODULE);
+		sb.append(_portal.getPathModule());
 		sb.append("/change_tracking/review_changes?ticketKey=");
 		sb.append(ticket.getKey());
 

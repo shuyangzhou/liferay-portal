@@ -1343,6 +1343,22 @@ public class CPDefinitionLocalServiceImpl
 			CProduct cProduct = _cProductPersistence.findByPrimaryKey(
 				cpDefinition.getCProductId());
 
+			if (cProduct.getLatestVersion() == cpDefinition.getVersion()) {
+				List<CPDefinition> latestCPDefinitions = ListUtil.filter(
+					cpDefinitionPersistence.findByCProductId(
+						cProduct.getCProductId(), 0, 2,
+						CPDefinitionVersionComparator.getInstance(false)),
+					curCPDefinition ->
+						curCPDefinition.getCPDefinitionId() !=
+							cpDefinition.getCPDefinitionId());
+
+				CPDefinition latestCPDefinition = latestCPDefinitions.get(0);
+
+				cProduct.setLatestVersion(latestCPDefinition.getVersion());
+
+				cProduct = _cProductLocalService.updateCProduct(cProduct);
+			}
+
 			long publishedCPDefinitionId =
 				cProduct.getPublishedCPDefinitionId();
 
@@ -1376,8 +1392,6 @@ public class CPDefinitionLocalServiceImpl
 
 						cProduct.setPublishedCPDefinitionId(
 							lastApprovedCPDefinition.getCPDefinitionId());
-						cProduct.setLatestVersion(
-							lastApprovedCPDefinition.getVersion());
 
 						_cProductLocalService.updateCProduct(cProduct);
 
@@ -2632,9 +2646,8 @@ public class CPDefinitionLocalServiceImpl
 			if (_isVersioningEnabled(cpDefinition.getCompanyId())) {
 				CProduct cProduct = cpDefinition.getCProduct();
 
-				if ((status == WorkflowConstants.STATUS_APPROVED) &&
-					(cpDefinition.getCPDefinitionId() !=
-						cProduct.getPublishedCPDefinitionId())) {
+				if (cpDefinition.getCPDefinitionId() !=
+						cProduct.getPublishedCPDefinitionId()) {
 
 					CPDefinition publishedCPDefinition =
 						cpDefinitionPersistence.fetchByPrimaryKey(
@@ -2645,10 +2658,6 @@ public class CPDefinitionLocalServiceImpl
 
 						cpDefinitionPersistence.update(publishedCPDefinition);
 					}
-
-					_cProductLocalService.updatePublishedCPDefinitionId(
-						cProduct.getCProductId(),
-						cpDefinition.getCPDefinitionId());
 
 					TransactionCallbackUtil.registerCommitCallback(
 						() -> {

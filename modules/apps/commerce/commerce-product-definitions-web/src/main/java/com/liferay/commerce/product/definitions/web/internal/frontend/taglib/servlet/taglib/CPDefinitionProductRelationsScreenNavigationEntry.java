@@ -61,7 +61,7 @@ public class CPDefinitionProductRelationsScreenNavigationEntry
 			if (_commerceCatalogModelResourcePermission.contains(
 					permissionChecker, cpDefinition.getCommerceCatalog(),
 					ActionKeys.VIEW) &&
-				cpType.isProductRelationsEnabled()) {
+				(cpType != null) && cpType.isProductRelationsEnabled()) {
 
 				return true;
 			}

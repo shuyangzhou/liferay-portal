@@ -5,11 +5,8 @@
 
 package com.liferay.commerce.product.content.web.internal.fragment.renderer;
 
-import com.liferay.commerce.constants.CommerceWebKeys;
-import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
-import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
@@ -118,18 +115,12 @@ public class AddToCartFragmentRenderer implements FragmentRenderer {
 				_servletContext.getRequestDispatcher(
 					"/fragment/renderer/add_to_cart/page.jsp");
 
-			CommerceContext commerceContext =
-				(CommerceContext)httpServletRequest.getAttribute(
-					CommerceWebKeys.COMMERCE_CONTEXT);
-
 			CPDefinition cpDefinition = (CPDefinition)infoItem;
 
 			httpServletRequest.setAttribute(
 				"liferay-commerce:add-to-cart:cpCatalogEntry",
 				_cpDefinitionHelper.getCPCatalogEntry(
-					CommerceUtil.getCommerceAccountId(commerceContext),
-					commerceContext.getCommerceChannelGroupId(),
-					cpDefinition.getCPDefinitionId(),
+					0, 0, cpDefinition.getCPDefinitionId(),
 					_portal.getLocale(httpServletRequest), false));
 
 			FragmentEntryLink fragmentEntryLink =

@@ -12,7 +12,6 @@ import com.liferay.commerce.product.definitions.web.internal.constants.CommerceP
 import com.liferay.commerce.product.definitions.web.internal.model.ProductLink;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionLink;
-import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.service.CPDefinitionLinkService;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
@@ -78,11 +77,9 @@ public class CommerceProductDefinitionLinkFDSDataProvider
 					fdsPagination.getEndPosition());
 
 			for (CPDefinitionLink cpDefinitionLink : cpDefinitionLinks) {
-				CProduct cProduct = cpDefinitionLink.getCProduct();
-
 				CPDefinition cpDefinition =
-					_cpDefinitionLocalService.getCPDefinition(
-						cProduct.getPublishedCPDefinitionId());
+					_cpDefinitionLocalService.getCPDefinitionByCProductId(
+						cpDefinitionLink.getCProductId());
 
 				String name = cpDefinition.getName(
 					_language.getLanguageId(

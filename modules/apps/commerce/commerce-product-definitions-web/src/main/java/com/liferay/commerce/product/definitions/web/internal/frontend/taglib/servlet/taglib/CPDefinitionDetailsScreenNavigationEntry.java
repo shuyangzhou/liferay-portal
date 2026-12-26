@@ -67,7 +67,7 @@ public class CPDefinitionDetailsScreenNavigationEntry
 			if (_commerceCatalogModelResourcePermission.contains(
 					permissionChecker, cpDefinition.getCommerceCatalog(),
 					ActionKeys.VIEW) &&
-				cpType.isDetailsEnabled()) {
+				(cpType != null) && cpType.isDetailsEnabled()) {
 
 				return true;
 			}

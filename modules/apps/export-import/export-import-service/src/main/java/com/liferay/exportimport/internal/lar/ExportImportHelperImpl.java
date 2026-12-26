@@ -118,7 +118,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 
 import org.osgi.service.component.annotations.Activate;
@@ -439,9 +438,7 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 
 		List<Layout> layouts = new ArrayList<>();
 
-		Set<Map.Entry<Long, Boolean>> entries = layoutIdMap.entrySet();
-
-		for (Map.Entry<Long, Boolean> entry : entries) {
+		for (Map.Entry<Long, Boolean> entry : layoutIdMap.entrySet()) {
 			long plid = GetterUtil.getLong(String.valueOf(entry.getKey()));
 
 			Layout layout = null;
@@ -459,8 +456,6 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 				if (_log.isDebugEnabled()) {
 					_log.debug(noSuchLayoutException);
 				}
-
-				entries.remove(plid);
 
 				continue;
 			}

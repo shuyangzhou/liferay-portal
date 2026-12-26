@@ -124,18 +124,18 @@ public class ExportImportPermissionUtil {
 	}
 
 	public static void updateResourcePermissions(
-			long companyId, long groupId, String resourceName, long resourcePK,
+			long companyId, String resourceName, long resourcePK,
 			Map<Long, String[]> roleIdsToActionIds)
 		throws PortalException {
 
 		updateResourcePermissions(
-			companyId, groupId, resourceName, String.valueOf(resourcePK),
+			companyId, resourceName, String.valueOf(resourcePK),
 			roleIdsToActionIds);
 	}
 
 	public static void updateResourcePermissions(
-			long companyId, long groupId, String resourceName,
-			String resourcePK, Map<Long, String[]> roleIdsToActionIds)
+			long companyId, String resourceName, String resourcePK,
+			Map<Long, String[]> roleIdsToActionIds)
 		throws PortalException {
 
 		List<ResourcePermission> resourcePermissions =

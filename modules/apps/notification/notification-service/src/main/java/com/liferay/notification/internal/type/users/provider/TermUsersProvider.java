@@ -72,10 +72,10 @@ public class TermUsersProvider implements UsersProvider {
 		}
 
 		for (String screenName : screenNames) {
-			User user = _userLocalService.getUserByScreenName(
+			User user = _userLocalService.fetchUserByScreenName(
 				notificationContext.getCompanyId(), screenName);
 
-			if (usersMap.containsKey(user.getUserId()) ||
+			if ((user == null) || usersMap.containsKey(user.getUserId()) ||
 				!_hasViewPermission(user, notificationContext)) {
 
 				continue;
@@ -100,7 +100,7 @@ public class TermUsersProvider implements UsersProvider {
 				Matcher matcher = _numberPattern.matcher(termValue);
 
 				while (matcher.find()) {
-					long id = GetterUtil.getLong(Long.valueOf(matcher.group()));
+					long id = GetterUtil.getLong(matcher.group());
 
 					Role role = _roleLocalService.fetchRole(id);
 
@@ -121,9 +121,11 @@ public class TermUsersProvider implements UsersProvider {
 						continue;
 					}
 
-					User user = _userLocalService.getUser(id);
+					User user = _userLocalService.fetchUser(id);
 
-					if (!_hasViewPermission(user, notificationContext)) {
+					if ((user == null) ||
+						!_hasViewPermission(user, notificationContext)) {
+
 						continue;
 					}
 
@@ -146,7 +148,7 @@ public class TermUsersProvider implements UsersProvider {
 				notificationContext.getClassPK(), ActionKeys.VIEW));
 	}
 
-	private static final Pattern _numberPattern = Pattern.compile("\\d+");
+	private static final Pattern _numberPattern = Pattern.compile("\\b\\d+\\b");
 
 	private final NotificationTermEvaluatorTracker
 		_notificationTermEvaluatorTracker;

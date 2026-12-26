@@ -47,7 +47,7 @@ public class ExportImportLifecycleMessagingConfigurator {
 		}
 	}
 
-	private ServiceRegistration<Destination> _registerDestination(
+	private void _registerDestination(
 		BundleContext bundleContext, String destinationName,
 		String destinationType) {
 
@@ -67,8 +67,6 @@ public class ExportImportLifecycleMessagingConfigurator {
 				Destination.class, destination, dictionary);
 
 		_serviceRegistrations.add(serviceRegistration);
-
-		return serviceRegistration;
 	}
 
 	@Reference

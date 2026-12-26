@@ -95,7 +95,7 @@ public class CPDefinitionLinkLocalServiceImpl
 			cpDefinitionId);
 
 		_addCPDefinitionLinkByCProductId(
-			cProduct.getPublishedCPDefinitionId(), cpDefinition.getCProductId(),
+			_getLatestCPDefinitionId(cProduct), cpDefinition.getCProductId(),
 			displayDateMonth, displayDateDay, displayDateYear, displayDateHour,
 			displayDateMinute, expirationDateMonth, expirationDateDay,
 			expirationDateYear, expirationDateHour, expirationDateMinute,
@@ -122,23 +122,30 @@ public class CPDefinitionLinkLocalServiceImpl
 			_cpDefinitionLinkTypeRegistry.getCPDefinitionLinkType(
 				cpDefinitionLink.getType());
 
-		if ((cpDefinitionLink == null) ||
+		if ((cpDefinitionLinkType == null) ||
 			!cpDefinitionLinkType.isBiDirectional()) {
 
 			return cpDefinitionLink;
 		}
 
-		CProduct cProduct = _cProductPersistence.findByPrimaryKey(
+		CProduct cProduct = _cProductPersistence.fetchByPrimaryKey(
 			cpDefinitionLink.getCProductId());
+
+		if (cProduct == null) {
+			return cpDefinitionLink;
+		}
+
 		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
 			cpDefinitionLink.getCPDefinitionId());
 
 		CPDefinitionLink relatedCPDefinitionLink =
 			cpDefinitionLinkPersistence.fetchByC_C_T(
-				cProduct.getPublishedCPDefinitionId(),
+				_getLatestCPDefinitionId(cProduct),
 				cpDefinition.getCProductId(), cpDefinitionLink.getType());
 
-		_deleteCPDefinitionLink(relatedCPDefinitionLink);
+		if (relatedCPDefinitionLink != null) {
+			_deleteCPDefinitionLink(relatedCPDefinitionLink);
+		}
 
 		return cpDefinitionLink;
 	}
@@ -162,8 +169,13 @@ public class CPDefinitionLinkLocalServiceImpl
 			cpDefinitionLinkPersistence.findByCPDefinitionId(cpDefinitionId);
 
 		for (CPDefinitionLink cpDefinitionLink : cpDefinitionLinks) {
-			cpDefinitionLinkLocalService.deleteCPDefinitionLink(
-				cpDefinitionLink);
+			if (_hasPublishedCPDefinitionLink(cpDefinitionLink)) {
+				_deleteCPDefinitionLink(cpDefinitionLink);
+			}
+			else {
+				cpDefinitionLinkLocalService.deleteCPDefinitionLink(
+					cpDefinitionLink);
+			}
 		}
 	}
 
@@ -596,13 +608,17 @@ public class CPDefinitionLinkLocalServiceImpl
 					CPDefinitionLocalServiceCircularDependencyUtil.
 						copyCPDefinition(cpDefinitionLink.getCPDefinitionId());
 
-				cpDefinitionLink = cpDefinitionLinkPersistence.findByC_C_T(
+				cpDefinitionLink = cpDefinitionLinkPersistence.fetchByC_C_T(
 					newCPDefinition.getCPDefinitionId(),
 					cpDefinitionLink.getCProductId(),
 					cpDefinitionLink.getType());
 			}
 			catch (PortalException portalException) {
 				throw new SystemException(portalException);
+			}
+
+			if (cpDefinitionLink == null) {
+				return null;
 			}
 		}
 
@@ -625,6 +641,62 @@ public class CPDefinitionLinkLocalServiceImpl
 		_reindexCPDefinition(cpDefinitionLink.getCPDefinitionId());
 
 		return cpDefinitionLink;
+	}
+
+	private long _getLatestCPDefinitionId(CProduct cProduct) {
+		CPDefinition cpDefinition =
+			CPDefinitionLocalServiceCircularDependencyUtil.
+				fetchCPDefinitionByCProductId(cProduct.getCProductId(), false);
+
+		if (cpDefinition == null) {
+			return 0;
+		}
+
+		long cpDefinitionId = cpDefinition.getCPDefinitionId();
+
+		if (!CPDefinitionLocalServiceCircularDependencyUtil.isVersionable(
+				cpDefinitionId)) {
+
+			return cpDefinitionId;
+		}
+
+		cpDefinition = _cpDefinitionPersistence.fetchByC_S_First(
+			cProduct.getCProductId(), WorkflowConstants.STATUS_DRAFT, null);
+
+		if (cpDefinition == null) {
+			return cpDefinitionId;
+		}
+
+		return cpDefinition.getCPDefinitionId();
+	}
+
+	private boolean _hasPublishedCPDefinitionLink(
+			CPDefinitionLink cpDefinitionLink)
+		throws PortalException {
+
+		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
+			cpDefinitionLink.getCPDefinitionId());
+
+		CProduct cProduct = _cProductPersistence.fetchByPrimaryKey(
+			cpDefinition.getCProductId());
+
+		if ((cProduct == null) ||
+			(cProduct.getPublishedCPDefinitionId() ==
+				cpDefinition.getCPDefinitionId())) {
+
+			return false;
+		}
+
+		CPDefinitionLink publishedCPDefinitionLink =
+			cpDefinitionLinkPersistence.fetchByC_C_T(
+				cProduct.getPublishedCPDefinitionId(),
+				cpDefinitionLink.getCProductId(), cpDefinitionLink.getType());
+
+		if (publishedCPDefinitionLink == null) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private void _reindexCPDefinition(long cpDefinitionId)
@@ -657,11 +729,9 @@ public class CPDefinitionLinkLocalServiceImpl
 		Company company = _companyLocalService.getCompany(
 			serviceContext.getCompanyId());
 
-		CProduct cProduct = _cProductPersistence.findByPrimaryKey(
-			cpDefinitionLink.getCProductId());
-
-		CPDefinition cpDefinition = _cpDefinitionPersistence.findByPrimaryKey(
-			cProduct.getPublishedCPDefinitionId());
+		CPDefinition cpDefinition =
+			CPDefinitionLocalServiceCircularDependencyUtil.
+				getCPDefinitionByCProductId(cpDefinitionLink.getCProductId());
 
 		_assetEntryLocalService.updateEntry(
 			serviceContext.getUserId(), company.getGroupId(),

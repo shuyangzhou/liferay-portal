@@ -84,17 +84,6 @@ public class CustomField implements Serializable {
 		return attributeType;
 	}
 
-	@JsonIgnore
-	public String getAttributeTypeAsString() {
-		AttributeType attributeType = getAttributeType();
-
-		if (attributeType == null) {
-			return null;
-		}
-
-		return attributeType.toString();
-	}
-
 	@Schema(description = "The field's value.")
 	@Valid
 	public CustomValue getCustomValue() {

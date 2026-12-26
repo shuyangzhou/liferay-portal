@@ -145,10 +145,13 @@ public class ProductHelperImpl implements ProductHelper {
 			cpDefinitionId);
 
 		if (cpDefinition != null) {
-			CPConfigurationEntry cpConfigurationEntry =
-				cpDefinition.fetchCPConfigurationEntry(
+			CPConfigurationEntry cpConfigurationEntry = null;
+
+			if (commerceContext != null) {
+				cpConfigurationEntry = cpDefinition.fetchCPConfigurationEntry(
 					commerceContext.getCPConfigurationListId(
 						cpDefinition.getGroupId()));
+			}
 
 			if (cpConfigurationEntry == null) {
 				cpConfigurationEntry =

@@ -13,7 +13,6 @@ import com.liferay.commerce.media.CommerceCatalogDefaultImage;
 import com.liferay.commerce.media.CommerceMediaResolver;
 import com.liferay.commerce.product.catalog.CPCatalogEntry;
 import com.liferay.commerce.product.catalog.CPQuery;
-import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.content.render.list.CPContentListRendererRegistry;
 import com.liferay.commerce.product.content.render.list.entry.CPContentListEntryRendererRegistry;
@@ -45,8 +44,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.model.LayoutTypePortlet;
-import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.search.Field;
@@ -215,7 +212,7 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 		LiferayPortletResponse liferayPortletResponse =
 			cpContentRequestHelper.getLiferayPortletResponse();
 
-		if (_hasCPContentPortlet() || (_getCProductId() != 0)) {
+		if (_cProductId != 0) {
 			PortletURL portletURL = new PortletURLWrapper(
 				liferayPortletResponse.createRenderURL()) {
 
@@ -380,29 +377,6 @@ public class CPPublisherDisplayContext extends BaseCPPublisherDisplayContext {
 		ThemeDisplay themeDisplay = cpContentRequestHelper.getThemeDisplay();
 
 		return friendlyURLEntry.getUrlTitle(themeDisplay.getLanguageId());
-	}
-
-	private boolean _hasCPContentPortlet() {
-		boolean hasCPContentPortlet = false;
-
-		Layout layout = cpContentRequestHelper.getLayout();
-
-		LayoutTypePortlet layoutTypePortlet =
-			(LayoutTypePortlet)layout.getLayoutType();
-
-		List<Portlet> portlets = layoutTypePortlet.getAllPortlets();
-
-		for (Portlet portlet : portlets) {
-			String portletId = portlet.getPortletId();
-
-			if (portletId.startsWith(CPPortletKeys.CP_CONTENT_WEB)) {
-				hasCPContentPortlet = true;
-
-				break;
-			}
-		}
-
-		return hasCPContentPortlet;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

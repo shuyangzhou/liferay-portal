@@ -67,7 +67,7 @@ public class CPDefinitionVisibilityScreenNavigationEntry
 			if (_commerceCatalogModelResourcePermission.contains(
 					permissionChecker, cpDefinition.getCommerceCatalog(),
 					ActionKeys.VIEW) &&
-				cpType.isVisibilityEnabled()) {
+				(cpType != null) && cpType.isVisibilityEnabled()) {
 
 				return true;
 			}

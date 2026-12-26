@@ -9,6 +9,9 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.internal.dao.sql.transformer.SQLFunctionTransformer;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.function.Function;
@@ -28,9 +31,16 @@ public class OracleSQLTransformerLogic extends BaseSQLTransformerLogic {
 			getCastDecimalFunction(), getCastLongFunction(),
 			getCastTextFunction(), getConcatFunction(),
 			getDropTableIfExistsTextFunction(), getIntegerDivisionFunction(),
-			getNullDateFunction(), _getEscapeFunction(),
-			getTruncateTableFunction(), _getNotEqualsBlankStringFunction()
+			getNullDateFunction(), getTruncateTableFunction(),
+			_getNotEqualsBlankStringFunction()
 		};
+
+		if (GetterUtil.getBoolean(
+				PropsUtil.get(
+					PropsKeys.CUSTOM_SQL_AUTO_ESCAPE_WILDCARDS_ENABLED))) {
+
+			functions = ArrayUtil.append(functions, _getEscapeFunction());
+		}
 
 		if (!db.isSupportsStringCaseSensitiveQuery()) {
 			functions = ArrayUtil.append(functions, getLowerFunction());

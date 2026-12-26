@@ -193,6 +193,20 @@ public class CustomSQLTest {
 		testSQL("(  -1 = ?) ");
 	}
 
+	@Test
+	public void testKeywords() {
+		Assert.assertArrayEquals(
+			new String[] {null}, _customSQL.keywords("\""));
+		Assert.assertArrayEquals(
+			new String[] {null}, _customSQL.keywords("\"\""));
+		Assert.assertArrayEquals(
+			new String[] {"%a%", "%b c%"}, _customSQL.keywords("a  \"b c\""));
+		Assert.assertArrayEquals(
+			new String[] {"%a%", "%b c%"}, _customSQL.keywords("a \"b c\""));
+		Assert.assertArrayEquals(
+			new String[] {"%a%", "%b%"}, _customSQL.keywords("a b"));
+	}
+
 	protected void testSQL(String expected) {
 		Assert.assertEquals(expected, _customSQL.get("test", _queryDefinition));
 	}

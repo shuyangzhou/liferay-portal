@@ -652,7 +652,8 @@ public class ObjectFieldInfoFieldConverter {
 			ServiceContextThreadLocal.getServiceContext();
 
 		if ((serviceContext == null) || (serviceContext.getRequest() == null) ||
-			(relatedObjectDefinition == null)) {
+			(relatedObjectDefinition == null) ||
+			!relatedObjectDefinition.isActive()) {
 
 			return StringPool.BLANK;
 		}

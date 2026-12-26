@@ -53,9 +53,7 @@ import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProvider;
 import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
-import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -69,9 +67,7 @@ import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -184,7 +180,7 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 				layoutDisplayPageObjectProvider);
 			httpServletRequest.setAttribute(
 				LayoutDisplayPageWebKeys.LAYOUT_DISPLAY_PAGE_PROVIDER,
-				_getLayoutDisplayPageProvider(companyId, friendlyURL));
+				getLayoutDisplayPageProvider(companyId, friendlyURL));
 
 			AssetEntry assetEntry = _getAssetEntry(
 				layoutDisplayPageObjectProvider);
@@ -211,7 +207,8 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 		}
 
 		return _getBasicLayoutURL(
-			groupId, privateLayout, mainPath, requestContext, cpCatalogEntry);
+			groupId, privateLayout, mainPath, requestContext, cpCatalogEntry,
+			cpDisplayLayout);
 	}
 
 	@Override
@@ -271,7 +268,7 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 		}
 
 		Layout layout = _getProductLayout(
-			groupId, privateLayout, cpDefinition.getCPDefinitionId());
+			groupId, privateLayout, cpDisplayLayout);
 
 		return new LayoutFriendlyURLComposite(
 			layout,
@@ -328,7 +325,8 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 
 	private String _getBasicLayoutURL(
 			long groupId, boolean privateLayout, String mainPath,
-			Map<String, Object> requestContext, CPCatalogEntry cpCatalogEntry)
+			Map<String, Object> requestContext, CPCatalogEntry cpCatalogEntry,
+			CPDisplayLayout cpDisplayLayout)
 		throws PortalException {
 
 		HttpServletRequest httpServletRequest =
@@ -337,7 +335,7 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 		Locale locale = _portal.getLocale(httpServletRequest);
 
 		Layout layout = _getProductLayout(
-			groupId, privateLayout, cpCatalogEntry.getCPDefinitionId());
+			groupId, privateLayout, cpDisplayLayout);
 
 		String layoutActualURL = _portal.getLayoutActualURL(layout, mainPath);
 
@@ -420,19 +418,23 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 			}
 		}
 
-		long commerceAccountId = AccountConstants.ACCOUNT_ENTRY_ID_GUEST;
+		long commerceChannelGroupId =
+			_commerceChannelLocalService.getCommerceChannelGroupIdBySiteGroupId(
+				groupId);
+
+		if (commerceChannelGroupId == 0) {
+			return AccountConstants.ACCOUNT_ENTRY_ID_GUEST;
+		}
 
 		AccountEntry accountEntry =
 			_commerceAccountHelper.getCurrentAccountEntry(
-				_commerceChannelLocalService.
-					getCommerceChannelGroupIdBySiteGroupId(groupId),
-				httpServletRequest);
+				commerceChannelGroupId, httpServletRequest);
 
 		if (accountEntry != null) {
-			commerceAccountId = accountEntry.getAccountEntryId();
+			return accountEntry.getAccountEntryId();
 		}
 
-		return commerceAccountId;
+		return AccountConstants.ACCOUNT_ENTRY_ID_GUEST;
 	}
 
 	private Object _getInfoItem(
@@ -440,7 +442,7 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 			Map<String, String[]> params)
 		throws NoSuchInfoItemException {
 
-		String version = _getVersion(params);
+		String version = getVersion(params);
 
 		if (Validator.isNull(version)) {
 			return layoutDisplayPageObjectProvider.getDisplayObject();
@@ -474,26 +476,6 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 			infoItemReference);
 	}
 
-	private LayoutDisplayPageProvider<?> _getLayoutDisplayPageProvider(
-			long companyId, String friendlyURL)
-		throws PortalException {
-
-		String urlSeparator = _getURLSeparator(friendlyURL);
-
-		LayoutDisplayPageProvider<?> layoutDisplayPageProvider =
-			layoutDisplayPageProviderRegistry.
-				getLayoutDisplayPageProviderByURLSeparator(
-					companyId, urlSeparator);
-
-		if (layoutDisplayPageProvider == null) {
-			throw new PortalException(
-				"Info display contributor is not available for " +
-					urlSeparator);
-		}
-
-		return layoutDisplayPageProvider;
-	}
-
 	private String _getLoginURL(
 		long groupId, boolean privateLayout, String mainPath,
 		HttpServletRequest httpServletRequest) {
@@ -502,7 +484,7 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 			mainPath + "/portal/login", "redirect",
 			_portal.getCurrentURL(httpServletRequest));
 
-		Layout layout = _layoutLocalService.fetchDefaultLayout(
+		Layout layout = layoutLocalService.fetchDefaultLayout(
 			groupId, privateLayout);
 
 		if (layout == null) {
@@ -514,49 +496,44 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 	}
 
 	private Layout _getProductLayout(
-			long groupId, boolean privateLayout, long cpDefinitionId)
+			long groupId, boolean privateLayout,
+			CPDisplayLayout cpDisplayLayout)
 		throws PortalException {
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			layoutPageTemplateEntryService.
-				fetchLayoutPageTemplateEntryByUuidAndGroupId(
-					_cpDefinitionLocalService.getLayoutPageTemplateEntryUuid(
-						groupId, cpDefinitionId),
-					groupId);
+		if (cpDisplayLayout != null) {
+			LayoutPageTemplateEntry layoutPageTemplateEntry =
+				layoutPageTemplateEntryService.
+					fetchLayoutPageTemplateEntryByUuidAndGroupId(
+						cpDisplayLayout.getLayoutPageTemplateEntryUuid(),
+						groupId);
 
-		if (layoutPageTemplateEntry != null) {
-			return layoutLocalService.fetchLayout(
-				layoutPageTemplateEntry.getPlid());
+			if (layoutPageTemplateEntry != null) {
+				return layoutLocalService.fetchLayout(
+					layoutPageTemplateEntry.getPlid());
+			}
+
+			if (Validator.isNotNull(cpDisplayLayout.getLayoutUuid())) {
+				Layout layout = layoutLocalService.fetchLayoutByUuidAndGroupId(
+					cpDisplayLayout.getLayoutUuid(), groupId, privateLayout);
+
+				if (layout != null) {
+					return layout;
+				}
+
+				return layoutLocalService.getLayoutByUuidAndGroupId(
+					cpDisplayLayout.getLayoutUuid(), groupId, !privateLayout);
+			}
 		}
 
-		String layoutUuid = _cpDefinitionLocalService.getLayoutUuid(
-			groupId, cpDefinitionId);
+		String productLayoutUuid = _getProductLayoutUuid(groupId);
 
-		if (Validator.isNotNull(layoutUuid)) {
-			return _layoutLocalService.getLayoutByUuidAndGroupId(
-				layoutUuid, groupId, privateLayout);
-		}
-
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
-				groupId);
-
-		CPDisplayLayoutConfiguration cpDisplayLayoutConfiguration =
-			_configurationProvider.getConfiguration(
-				CPDisplayLayoutConfiguration.class,
-				new GroupServiceSettingsLocator(
-					commerceChannel.getGroupId(),
-					CPConstants.RESOURCE_NAME_CP_DISPLAY_LAYOUT));
-
-		layoutUuid = cpDisplayLayoutConfiguration.productLayoutUuid();
-
-		if (Validator.isNotNull(layoutUuid)) {
-			Layout layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
-				layoutUuid, groupId, false);
+		if (Validator.isNotNull(productLayoutUuid)) {
+			Layout layout = layoutLocalService.fetchLayoutByUuidAndGroupId(
+				productLayoutUuid, groupId, false);
 
 			if (layout == null) {
-				layout = _layoutLocalService.fetchLayoutByUuidAndGroupId(
-					layoutUuid, groupId, true);
+				layout = layoutLocalService.fetchLayoutByUuidAndGroupId(
+					productLayoutUuid, groupId, true);
 			}
 
 			if (layout != null) {
@@ -568,7 +545,7 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 			groupId, privateLayout, CPPortletKeys.CP_CONTENT_WEB);
 
 		try {
-			return _layoutLocalService.getLayout(plid);
+			return layoutLocalService.getLayout(plid);
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
@@ -579,20 +556,23 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 		}
 	}
 
-	private String _getURLSeparator(String friendlyURL) {
-		List<String> paths = StringUtil.split(friendlyURL, CharPool.SLASH);
+	private String _getProductLayoutUuid(long groupId) throws PortalException {
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.fetchCommerceChannelBySiteGroupId(
+				groupId);
 
-		return CharPool.SLASH + paths.get(0) + CharPool.SLASH;
-	}
-
-	private String _getVersion(Map<String, String[]> params) {
-		String[] versions = params.get("version");
-
-		if (ArrayUtil.isEmpty(versions)) {
-			return StringPool.BLANK;
+		if (commerceChannel == null) {
+			return null;
 		}
 
-		return versions[0];
+		CPDisplayLayoutConfiguration cpDisplayLayoutConfiguration =
+			_configurationProvider.getConfiguration(
+				CPDisplayLayoutConfiguration.class,
+				new GroupServiceSettingsLocator(
+					commerceChannel.getGroupId(),
+					CPConstants.RESOURCE_NAME_CP_DISPLAY_LAYOUT));
+
+		return cpDisplayLayoutConfiguration.productLayoutUuid();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -636,9 +616,6 @@ public class CPDefinitionAssetDisplayPageFriendlyURLResolver
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private Portal _portal;

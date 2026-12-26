@@ -298,7 +298,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		SegmentsExperience segmentsExperience =
 			SegmentsTestUtil.addSegmentsExperience(
-				testGroup.getGroupId(), draftLayout.getPlid());
+				testGroup.getGroupId(), layout.getPlid());
 
 		Assert.assertNotNull(
 			sitePageResource.getSiteSitePageExperienceExperienceKeyRenderedPage(

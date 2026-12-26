@@ -54,10 +54,8 @@ public class CPDefinitionLinkServiceImpl
 
 		_checkCommerceCatalog(cpDefinitionId, ActionKeys.UPDATE);
 
-		CProduct cProduct = _cProductPersistence.findByPrimaryKey(cProductId);
-
 		_checkCommerceCatalog(
-			cProduct.getPublishedCPDefinitionId(), ActionKeys.UPDATE);
+			_getCPDefinitionId(cProductId), ActionKeys.UPDATE);
 
 		return cpDefinitionLinkLocalService.addCPDefinitionLinkByCProductId(
 			cpDefinitionId, cProductId, displayDateMonth, displayDateDay,
@@ -77,10 +75,9 @@ public class CPDefinitionLinkServiceImpl
 		_checkCommerceCatalog(
 			cpDefinitionLink.getCPDefinitionId(), ActionKeys.UPDATE);
 
-		CProduct cProduct = cpDefinitionLink.getCProduct();
-
 		_checkCommerceCatalog(
-			cProduct.getPublishedCPDefinitionId(), ActionKeys.UPDATE);
+			_getCPDefinitionId(cpDefinitionLink.getCProductId()),
+			ActionKeys.UPDATE);
 
 		cpDefinitionLinkLocalService.deleteCPDefinitionLink(cpDefinitionLinkId);
 	}
@@ -96,10 +93,9 @@ public class CPDefinitionLinkServiceImpl
 			_checkCommerceCatalog(
 				cpDefinitionLink.getCPDefinitionId(), ActionKeys.VIEW);
 
-			CProduct cProduct = cpDefinitionLink.getCProduct();
-
 			_checkCommerceCatalog(
-				cProduct.getPublishedCPDefinitionId(), ActionKeys.VIEW);
+				_getCPDefinitionId(cpDefinitionLink.getCProductId()),
+				ActionKeys.VIEW);
 		}
 
 		return cpDefinitionLink;
@@ -123,15 +119,14 @@ public class CPDefinitionLinkServiceImpl
 		CPDefinitionLink cpDefinitionLink =
 			cpDefinitionLinkPersistence.findByPrimaryKey(cpDefinitionLinkId);
 
-		CProduct cProduct = cpDefinitionLink.getCProduct();
-
 		_checkCommerceCatalog(
-			cProduct.getPublishedCPDefinitionId(), ActionKeys.VIEW);
+			_getCPDefinitionId(cpDefinitionLink.getCProductId()),
+			ActionKeys.VIEW);
 
 		_checkCommerceCatalog(
 			cpDefinitionLink.getCPDefinitionId(), ActionKeys.VIEW);
 
-		return cpDefinitionLinkPersistence.findByPrimaryKey(cpDefinitionLinkId);
+		return cpDefinitionLink;
 	}
 
 	@Override
@@ -279,10 +274,9 @@ public class CPDefinitionLinkServiceImpl
 		_checkCommerceCatalog(
 			cpDefinitionLink.getCPDefinitionId(), ActionKeys.UPDATE);
 
-		CProduct cProduct = cpDefinitionLink.getCProduct();
-
 		_checkCommerceCatalog(
-			cProduct.getPublishedCPDefinitionId(), ActionKeys.UPDATE);
+			_getCPDefinitionId(cpDefinitionLink.getCProductId()),
+			ActionKeys.UPDATE);
 
 		return cpDefinitionLinkLocalService.updateCPDefinitionLink(
 			getUserId(), cpDefinitionLinkId, displayDateMonth, displayDateDay,
@@ -340,6 +334,19 @@ public class CPDefinitionLinkServiceImpl
 
 		_commerceCatalogModelResourcePermission.check(
 			getPermissionChecker(), commerceCatalog, actionId);
+	}
+
+	private long _getCPDefinitionId(long cProductId) throws PortalException {
+		CProduct cProduct = _cProductPersistence.findByPrimaryKey(cProductId);
+
+		if (cProduct.getPublishedCPDefinitionId() > 0) {
+			return cProduct.getPublishedCPDefinitionId();
+		}
+
+		CPDefinition cpDefinition = _cpDefinitionPersistence.findByC_V(
+			cProductId, cProduct.getLatestVersion());
+
+		return cpDefinition.getCPDefinitionId();
 	}
 
 	@Reference

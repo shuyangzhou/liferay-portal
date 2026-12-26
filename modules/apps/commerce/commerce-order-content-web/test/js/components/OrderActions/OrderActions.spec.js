@@ -4,18 +4,26 @@
  */
 
 import '@testing-library/jest-dom';
-import {cleanup, render, screen, waitFor} from '@testing-library/react';
-import {openModal} from 'frontend-js-components-web';
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from '@testing-library/react';
+import {openModal, openToast} from 'frontend-js-components-web';
 import React from 'react';
 
 import OrderActions from '../../../../src/main/resources/META-INF/resources/js/OrderActions';
 import {getOrder} from '../../../../src/main/resources/META-INF/resources/js/util';
 
+const mockCheckoutCartById = jest.fn();
 const mockGetCartTransitionsById = jest.fn();
 
 jest.mock('commerce-frontend-js', () => ({
 	CommerceServiceProvider: {
 		DeliveryCartAPI: () => ({
+			checkoutCartById: (...args) => mockCheckoutCartById(...args),
 			getCartTransitionsById: (...args) =>
 				mockGetCartTransitionsById(...args),
 		}),
@@ -106,5 +114,88 @@ describe('OrderActions', () => {
 		});
 
 		expect(openModal).not.toHaveBeenCalled();
+	});
+
+	describe('quick checkout', () => {
+		const originalLocation = window.location;
+
+		const checkOut = async (cart) => {
+			mockCheckoutCartById.mockResolvedValue(cart);
+
+			renderOrderActions();
+
+			const button = await screen.findByRole('button', {
+				name: 'quick-checkout',
+			});
+
+			await waitFor(() => {
+				fireEvent.click(button);
+
+				expect(mockCheckoutCartById).toHaveBeenCalledWith(38280);
+			});
+		};
+
+		beforeEach(() => {
+			Object.defineProperty(window, 'location', {
+				configurable: true,
+				value: {reload: jest.fn()},
+			});
+
+			mockGetCartTransitionsById.mockResolvedValue({
+				items: [{label: 'quick-checkout', name: 'quick-checkout'}],
+			});
+			getOrder.mockImplementation(
+				() =>
+					new Promise((resolve) => {
+						setTimeout(() => resolve({paymentMethodType: 2}));
+					})
+			);
+		});
+
+		afterEach(() => {
+			Object.defineProperty(window, 'location', {
+				configurable: true,
+				value: originalLocation,
+			});
+		});
+
+		it('reloads the page of a placed order', async () => {
+			await checkOut({id: 38280});
+
+			await waitFor(() => {
+				expect(window.location.reload).toHaveBeenCalled();
+			});
+
+			expect(openToast).not.toHaveBeenCalled();
+		});
+
+		it('shows the reasons of a refused order and does not reload the page', async () => {
+			await checkOut({
+				errorMessages: ['Invalid price', 'Invalid shipping address'],
+				valid: false,
+			});
+
+			await waitFor(() => {
+				expect(openToast).toHaveBeenCalledWith({
+					message: 'Invalid price Invalid shipping address',
+					type: 'danger',
+				});
+			});
+
+			expect(window.location.reload).not.toHaveBeenCalled();
+		});
+
+		it('shows an error for a refused order without a reason', async () => {
+			await checkOut({valid: false});
+
+			await waitFor(() => {
+				expect(openToast).toHaveBeenCalledWith({
+					message: 'an-unexpected-error-occurred',
+					type: 'danger',
+				});
+			});
+
+			expect(window.location.reload).not.toHaveBeenCalled();
+		});
 	});
 });

@@ -38,7 +38,7 @@ public class TimeRangeResourceImpl extends BaseTimeRangeResourceImpl {
 	private TimeRange _createTimeRange(int id) {
 		TimeRange timeRange = new TimeRange();
 
-		timeRange.setDefaultTimeRange(() -> _isDefault(id));
+		timeRange.setDefaultTimeRange(() -> id == 30);
 		timeRange.setDateEnd(
 			() -> TimeRangeUtil.getEndDate(id, contextUser.getTimeZoneId()));
 		timeRange.setDateStart(
@@ -50,62 +50,34 @@ public class TimeRangeResourceImpl extends BaseTimeRangeResourceImpl {
 	}
 
 	private String _getName(int id) {
-		if (id == 0) {
-			return _language.get(
-				ResourceBundleUtil.getModuleAndPortalResourceBundle(
-					contextAcceptLanguage.getPreferredLocale(),
-					TimeRangeResourceImpl.class),
-				"today");
-		}
-		else if (id == 1) {
-			return _language.get(
-				ResourceBundleUtil.getModuleAndPortalResourceBundle(
-					contextAcceptLanguage.getPreferredLocale(),
-					TimeRangeResourceImpl.class),
-				"yesterday");
-		}
-		else if (id == 7) {
-			return _language.get(
-				ResourceBundleUtil.getModuleAndPortalResourceBundle(
-					contextAcceptLanguage.getPreferredLocale(),
-					TimeRangeResourceImpl.class),
-				"last-7-days");
-		}
-		else if (id == 30) {
-			return _language.get(
-				ResourceBundleUtil.getModuleAndPortalResourceBundle(
-					contextAcceptLanguage.getPreferredLocale(),
-					TimeRangeResourceImpl.class),
-				"last-30-days");
-		}
-		else if (id == 90) {
-			return _language.get(
-				ResourceBundleUtil.getModuleAndPortalResourceBundle(
-					contextAcceptLanguage.getPreferredLocale(),
-					TimeRangeResourceImpl.class),
-				"last-90-days");
-		}
-		else if (id == 180) {
-			return _language.get(
-				ResourceBundleUtil.getModuleAndPortalResourceBundle(
-					contextAcceptLanguage.getPreferredLocale(),
-					TimeRangeResourceImpl.class),
-				"last-180-days");
-		}
-
 		return _language.get(
 			ResourceBundleUtil.getModuleAndPortalResourceBundle(
 				contextAcceptLanguage.getPreferredLocale(),
 				TimeRangeResourceImpl.class),
-			"last-year");
+			_getNameLanguageKey(id));
 	}
 
-	private boolean _isDefault(int id) {
-		if (id == 30) {
-			return true;
+	private String _getNameLanguageKey(int id) {
+		if (id == 0) {
+			return "today";
+		}
+		else if (id == 1) {
+			return "yesterday";
+		}
+		else if (id == 7) {
+			return "last-7-days";
+		}
+		else if (id == 30) {
+			return "last-30-days";
+		}
+		else if (id == 90) {
+			return "last-90-days";
+		}
+		else if (id == 180) {
+			return "last-180-days";
 		}
 
-		return false;
+		return "last-year";
 	}
 
 	@Reference

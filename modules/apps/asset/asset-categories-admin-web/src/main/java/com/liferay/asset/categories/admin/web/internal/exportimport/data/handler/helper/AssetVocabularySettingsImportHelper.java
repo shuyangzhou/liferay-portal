@@ -47,7 +47,7 @@ public class AssetVocabularySettingsImportHelper
 
 	private boolean _existClassName(long classNameId) {
 		if (classNameId == AssetCategoryConstants.ALL_CLASS_NAME_ID) {
-			return false;
+			return true;
 		}
 
 		JSONObject metadataJSONObject = _getMetadataJSONObject(classNameId);

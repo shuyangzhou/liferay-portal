@@ -5,14 +5,18 @@
 
 package com.liferay.client.extension.type.internal.factory;
 
+import com.liferay.client.extension.exception.ClientExtensionEntryTypeSettingsException;
 import com.liferay.client.extension.type.CET;
 import com.liferay.client.extension.type.annotation.CETProperty;
 import com.liferay.client.extension.type.factory.CETImplFactory;
+import com.liferay.portal.kernel.exception.PortalException;
 
 import java.lang.reflect.Method;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Iván Zaera Avellón
@@ -27,6 +31,19 @@ public abstract class BaseCETImplFactoryImpl<T extends CET>
 	@Override
 	public boolean isURLCETPropertyName(String name) {
 		return _urlCETPropertyNames.contains(name);
+	}
+
+	protected void validateFriendlyURLMapping(String friendlyURLMapping)
+		throws PortalException {
+
+		Matcher matcher = _friendlyURLMappingPattern.matcher(
+			friendlyURLMapping);
+
+		if (!matcher.matches()) {
+			throw new ClientExtensionEntryTypeSettingsException(
+				"Invalid friendly URL mapping: " + friendlyURLMapping,
+				"friendly-url-mapping-x-is-invalid", friendlyURLMapping);
+		}
 	}
 
 	private Set<String> _getURLCETPropertyNames(Class<? extends CET> cetClass) {
@@ -46,6 +63,9 @@ public abstract class BaseCETImplFactoryImpl<T extends CET>
 
 		return urlCETPropertyNames;
 	}
+
+	private static final Pattern _friendlyURLMappingPattern = Pattern.compile(
+		"[A-Za-z0-9-_]*");
 
 	private final Set<String> _urlCETPropertyNames;
 

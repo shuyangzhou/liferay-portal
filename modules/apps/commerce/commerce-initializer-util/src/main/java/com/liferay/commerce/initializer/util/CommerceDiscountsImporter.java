@@ -6,19 +6,27 @@
 package com.liferay.commerce.initializer.util;
 
 import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetCategoryConstants;
+import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.commerce.discount.constants.CommerceDiscountConstants;
 import com.liferay.commerce.discount.model.CommerceDiscount;
+import com.liferay.commerce.discount.model.CommerceDiscountRel;
 import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
 import com.liferay.commerce.discount.service.CommerceDiscountRelLocalService;
-import com.liferay.portal.kernel.dao.orm.Criterion;
-import com.liferay.portal.kernel.dao.orm.DynamicQuery;
-import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.math.BigDecimal;
 
@@ -50,11 +58,9 @@ public class CommerceDiscountsImporter {
 		}
 	}
 
-	private CommerceDiscount _addCommerceDiscount(
+	private CommerceDiscount _addOrUpdateCommerceDiscount(
 			JSONObject jsonObject, ServiceContext serviceContext)
 		throws Exception {
-
-		// Add Commerce Discount
 
 		String title = jsonObject.getString("title");
 
@@ -68,12 +74,13 @@ public class CommerceDiscountsImporter {
 
 		boolean active = jsonObject.getBoolean("active");
 
-		return _commerceDiscountLocalService.addCommerceDiscount(
-			serviceContext.getUserId(), title,
-			CommerceDiscountConstants.TARGET_CATEGORIES, useCouponCode,
-			couponCode, usePercentage, maximumDiscountAmount, levelType, level1,
-			BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-			CommerceDiscountConstants.LIMITATION_TYPE_UNLIMITED, 0, false,
+		return _commerceDiscountLocalService.addOrUpdateCommerceDiscount(
+			_friendlyURLNormalizer.normalize(title), serviceContext.getUserId(),
+			0, title, CommerceDiscountConstants.TARGET_CATEGORIES,
+			useCouponCode, couponCode, usePercentage, maximumDiscountAmount,
+			levelType, level1, BigDecimal.ZERO, BigDecimal.ZERO,
+			BigDecimal.ZERO,
+			CommerceDiscountConstants.LIMITATION_TYPE_UNLIMITED, 0, 0, false,
 			active, 1, 1, 2019, -1, -1, 0, 0, 0, 0, 0, true, serviceContext);
 	}
 
@@ -81,38 +88,52 @@ public class CommerceDiscountsImporter {
 			JSONObject jsonObject, ServiceContext serviceContext)
 		throws Exception {
 
-		CommerceDiscount commerceDiscount = _addCommerceDiscount(
+		CommerceDiscount commerceDiscount = _addOrUpdateCommerceDiscount(
 			jsonObject, serviceContext);
 
 		JSONArray categoriesJSONArray = jsonObject.getJSONArray("categories");
 
-		if (categoriesJSONArray.length() > 0) {
-			DynamicQuery dynamicQuery =
-				_assetCategoryLocalService.dynamicQuery();
+		if (JSONUtil.isEmpty(categoriesJSONArray)) {
+			return;
+		}
 
-			Criterion criterion = RestrictionsFactoryUtil.eq(
-				"companyId", serviceContext.getCompanyId());
+		Company company = _companyLocalService.getCompany(
+			serviceContext.getCompanyId());
 
-			List<AssetCategory> assetCategories =
-				_assetCategoryLocalService.dynamicQuery(
-					dynamicQuery.add(criterion));
+		Group group = serviceContext.getScopeGroup();
 
-			for (int i = 0; i < categoriesJSONArray.length(); i++) {
-				String category = categoriesJSONArray.getString(i);
+		String name = group.getName(LocaleUtil.getSiteDefault());
 
-				for (AssetCategory assetCategory : assetCategories) {
-					String name = assetCategory.getName();
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.getGroupVocabulary(
+				company.getGroupId(), StringUtil.toLowerCase(name.trim()));
 
-					if (!name.contains(category)) {
-						continue;
-					}
+		for (int i = 0; i < categoriesJSONArray.length(); i++) {
+			AssetCategory assetCategory =
+				_assetCategoryLocalService.fetchCategory(
+					company.getGroupId(),
+					AssetCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+					categoriesJSONArray.getString(i),
+					assetVocabulary.getVocabularyId());
 
-					_commerceDiscountRelLocalService.addCommerceDiscountRel(
-						commerceDiscount.getCommerceDiscountId(),
-						AssetCategory.class.getName(),
-						assetCategory.getPrimaryKey(), null, serviceContext);
-				}
+			if (assetCategory == null) {
+				continue;
 			}
+
+			List<CommerceDiscountRel> commerceDiscountRels =
+				_commerceDiscountRelLocalService.getCommerceDiscountRels(
+					commerceDiscount.getCommerceDiscountId(),
+					AssetCategory.class.getName(),
+					assetCategory.getCategoryId());
+
+			if (!commerceDiscountRels.isEmpty()) {
+				continue;
+			}
+
+			_commerceDiscountRelLocalService.addCommerceDiscountRel(
+				commerceDiscount.getCommerceDiscountId(),
+				AssetCategory.class.getName(), assetCategory.getCategoryId(),
+				null, serviceContext);
 		}
 	}
 
@@ -120,10 +141,19 @@ public class CommerceDiscountsImporter {
 	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	@Reference
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
+
+	@Reference
 	private CommerceDiscountLocalService _commerceDiscountLocalService;
 
 	@Reference
 	private CommerceDiscountRelLocalService _commerceDiscountRelLocalService;
+
+	@Reference
+	private CompanyLocalService _companyLocalService;
+
+	@Reference
+	private FriendlyURLNormalizer _friendlyURLNormalizer;
 
 	@Reference
 	private UserLocalService _userLocalService;

@@ -8,9 +8,7 @@ package com.liferay.commerce.product.internal.util;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 
-import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -41,14 +39,11 @@ public class SKUCombinationsIterator
 
 		int valuesIndex = 0;
 
-		List<CPDefinitionOptionRel> cpDefinitionOptionRels = new ArrayList<>(
-			cpDefinitionOptionRelMap.keySet());
-
-		for (CPDefinitionOptionRel cpDefinitionOptionRel :
-				cpDefinitionOptionRels) {
+		for (CPDefinitionOptionValueRel[] cpDefinitionOptionValueRels :
+				cpDefinitionOptionRelMap.values()) {
 
 			_cpDefinitionOptionValueRels[valuesIndex++] =
-				cpDefinitionOptionRelMap.get(cpDefinitionOptionRel);
+				cpDefinitionOptionValueRels;
 		}
 
 		for (int i = 0; i < _combinationLength; i++) {
@@ -58,7 +53,6 @@ public class SKUCombinationsIterator
 				return;
 			}
 
-			_currentIndexes[i] = 0;
 			_maxIndexes[i] = _cpDefinitionOptionValueRels[i].length - 1;
 		}
 	}

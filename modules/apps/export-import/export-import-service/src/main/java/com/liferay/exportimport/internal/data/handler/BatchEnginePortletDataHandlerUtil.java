@@ -20,10 +20,15 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.ExternalReferenceCodeModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.model.ResourcedModel;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -31,6 +36,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
 import com.liferay.portal.vulcan.util.GroupUtil;
 import com.liferay.staging.StagingGroupHelper;
 
@@ -264,11 +270,12 @@ public class BatchEnginePortletDataHandlerUtil {
 	}
 
 	private static void _addDateFilterStrings(
-		ChangesetEntryLocalService changesetEntryLocalService,
-		ClassNameLocalService classNameLocalService,
-		ExportImportVulcanBatchEngineTaskItemDelegate.ExportImportDescriptor
-			exportImportDescriptor,
-		List<String> filterStrings, PortletDataContext portletDataContext) {
+			ChangesetEntryLocalService changesetEntryLocalService,
+			ClassNameLocalService classNameLocalService,
+			ExportImportVulcanBatchEngineTaskItemDelegate.ExportImportDescriptor
+				exportImportDescriptor,
+			List<String> filterStrings, PortletDataContext portletDataContext)
+		throws PortalException {
 
 		if (ExportImportDateUtil.isRangeFromLastPublishDate(
 				portletDataContext) &&
@@ -304,6 +311,45 @@ public class BatchEnginePortletDataHandlerUtil {
 		}
 	}
 
+	private static String _getClassExternalReferenceCode(
+			ChangesetEntry changesetEntry,
+			ChangesetEntryLocalService changesetEntryLocalService,
+			String modelClassName)
+		throws PortalException {
+
+		if (!Validator.isBlank(
+				changesetEntry.getClassExternalReferenceCode())) {
+
+			return changesetEntry.getClassExternalReferenceCode();
+		}
+
+		PersistedModelLocalService persistedModelLocalService =
+			PersistedModelLocalServiceRegistryUtil.
+				getPersistedModelLocalService(modelClassName);
+
+		if (persistedModelLocalService == null) {
+			return null;
+		}
+
+		PersistedModel persistedModel =
+			persistedModelLocalService.fetchPersistedModel(
+				changesetEntry.getClassPK());
+
+		if ((persistedModel instanceof
+				ExternalReferenceCodeModel externalReferenceCodeModel) &&
+			!(persistedModel instanceof ResourcedModel)) {
+
+			changesetEntry =
+				changesetEntryLocalService.fetchOrAddChangesetEntry(
+					changesetEntry.getChangesetCollectionId(),
+					externalReferenceCodeModel.getExternalReferenceCode(),
+					changesetEntry.getClassNameId(),
+					changesetEntry.getClassPK());
+		}
+
+		return changesetEntry.getClassExternalReferenceCode();
+	}
+
 	private static String _getDateRangeFilterString(
 		PortletDataContext portletDataContext) {
 
@@ -328,9 +374,10 @@ public class BatchEnginePortletDataHandlerUtil {
 	}
 
 	private static String _getLastPublishDateFilterString(
-		ChangesetEntryLocalService changesetEntryLocalService,
-		ClassNameLocalService classNameLocalService, String modelClassName,
-		PortletDataContext portletDataContext) {
+			ChangesetEntryLocalService changesetEntryLocalService,
+			ClassNameLocalService classNameLocalService, String modelClassName,
+			PortletDataContext portletDataContext)
+		throws PortalException {
 
 		Set<String> externalReferenceCodes = new HashSet<>();
 
@@ -346,14 +393,16 @@ public class BatchEnginePortletDataHandlerUtil {
 					classNameLocalService.getClassNameId(modelClassName));
 
 			for (ChangesetEntry changesetEntry : changesetEntries) {
-				if (Validator.isBlank(
-						changesetEntry.getClassExternalReferenceCode())) {
+				String classExternalReferenceCode =
+					_getClassExternalReferenceCode(
+						changesetEntry, changesetEntryLocalService,
+						modelClassName);
 
+				if (Validator.isBlank(classExternalReferenceCode)) {
 					continue;
 				}
 
-				externalReferenceCodes.add(
-					changesetEntry.getClassExternalReferenceCode());
+				externalReferenceCodes.add(classExternalReferenceCode);
 			}
 		}
 

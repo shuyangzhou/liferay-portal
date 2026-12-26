@@ -6,8 +6,11 @@
 package com.liferay.portlet.internal;
 
 import com.liferay.portal.kernel.portlet.LiferayActionResponse;
+import com.liferay.portal.kernel.portlet.LiferayPortletURL;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 
 import jakarta.portlet.MimeResponse;
+import jakarta.portlet.MutableRenderParameters;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderURL;
 
@@ -32,12 +35,7 @@ public class ActionResponseImpl
 
 	@Override
 	public void sendRedirect(String location) throws IOException {
-		if ((location == null) ||
-			(!location.startsWith("/") && !location.contains("://"))) {
-
-			throw new IllegalArgumentException(
-				location + " is not a valid redirect");
-		}
+		_validateLocation(location);
 
 		if (isCalledSetRenderParameter()) {
 			throw new IllegalStateException(
@@ -50,6 +48,33 @@ public class ActionResponseImpl
 	@Override
 	public void sendRedirect(String location, String renderUrlParamName)
 		throws IOException {
+
+		_validateLocation(location);
+
+		LiferayPortletURL liferayPortletURL = createRenderURL(
+			getPortletName(), MimeResponse.Copy.NONE);
+
+		liferayPortletURL.setEscapeXml(false);
+
+		MutableRenderParameters mutableRenderParameters = getRenderParameters();
+
+		for (String name : mutableRenderParameters.getNames()) {
+			liferayPortletURL.setParameter(
+				name, mutableRenderParameters.getValues(name));
+		}
+
+		setRedirectLocation(
+			HttpComponentsUtil.addParameter(
+				location, renderUrlParamName, liferayPortletURL.toString()));
+	}
+
+	private void _validateLocation(String location) {
+		if ((location == null) ||
+			(!location.startsWith("/") && !location.contains("://"))) {
+
+			throw new IllegalArgumentException(
+				location + " is not a valid redirect");
+		}
 	}
 
 }

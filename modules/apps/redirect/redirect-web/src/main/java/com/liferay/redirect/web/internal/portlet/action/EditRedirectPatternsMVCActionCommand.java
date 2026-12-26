@@ -84,7 +84,7 @@ public class EditRedirectPatternsMVCActionCommand extends BaseMVCActionCommand {
 			if ((patterStrings.length != 0) &&
 				Validator.isNotNull(patterStrings[0])) {
 
-				patternString = patterStrings[0];
+				patternString = patterStrings[0].trim();
 			}
 
 			String destinationURL = null;

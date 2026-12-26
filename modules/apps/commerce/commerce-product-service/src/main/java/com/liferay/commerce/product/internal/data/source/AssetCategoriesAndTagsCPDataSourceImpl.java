@@ -13,8 +13,8 @@ import com.liferay.commerce.product.data.source.CPDataSource;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.List;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -52,23 +52,11 @@ public class AssetCategoriesAndTagsCPDataSourceImpl
 			CPDefinition.class.getName(), cpDefinitionId);
 
 		cpQuery.setAnyCategoryIds(assetEntry.getCategoryIds());
-		cpQuery.setAnyTagIds(_getTagIds(assetEntry));
+		cpQuery.setAnyTagIds(
+			ListUtil.toLongArray(
+				assetEntry.getTags(), AssetTag.TAG_ID_ACCESSOR));
 
 		return cpQuery;
-	}
-
-	private long[] _getTagIds(AssetEntry assetEntry) throws PortalException {
-		List<AssetTag> assetTags = assetEntry.getTags();
-
-		long[] tagIds = new long[assetTags.size()];
-
-		for (int i = 0; i < assetTags.size(); i++) {
-			AssetTag assetTag = assetTags.get(i);
-
-			tagIds[i] = assetTag.getTagId();
-		}
-
-		return tagIds;
 	}
 
 	@Reference

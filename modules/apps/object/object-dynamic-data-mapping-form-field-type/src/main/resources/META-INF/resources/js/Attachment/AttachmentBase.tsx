@@ -351,6 +351,10 @@ export default function AttachmentBase({
 
 		const fileUrlPath = response.contentURL || response.file?.link?.href;
 
+		if (!fileUrlPath) {
+			throw new Error(response.title);
+		}
+
 		const previewUrl = new URL(fileUrlPath, window.location.origin);
 
 		previewUrl.searchParams.delete('download');

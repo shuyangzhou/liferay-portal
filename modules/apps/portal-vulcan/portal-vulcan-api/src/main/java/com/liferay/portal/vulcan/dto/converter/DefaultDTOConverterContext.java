@@ -97,16 +97,6 @@ public class DefaultDTOConverterContext implements DTOConverterContext {
 	 */
 	@Deprecated
 	public DefaultDTOConverterContext(
-		Object id, Locale locale, UriInfo uriInfo) {
-
-		this(false, new HashMap<>(), null, id, locale, uriInfo, null);
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public DefaultDTOConverterContext(
 		Object id, Locale locale, UriInfo uriInfo, User user) {
 
 		this(false, new HashMap<>(), null, id, locale, uriInfo, user);

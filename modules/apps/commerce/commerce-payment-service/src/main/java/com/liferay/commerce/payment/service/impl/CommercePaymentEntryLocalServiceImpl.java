@@ -547,7 +547,7 @@ public class CommercePaymentEntryLocalServiceImpl
 
 		if (start != QueryUtil.ALL_POS) {
 			searchRequestBuilder.from(start);
-			searchRequestBuilder.size(end);
+			searchRequestBuilder.size(end - start);
 		}
 
 		return searchRequestBuilder.build();

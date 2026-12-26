@@ -1441,8 +1441,7 @@ public class PortletDataContextImpl implements PortletDataContext {
 					existingRoleIdsToActionIds, importedRoleIdsToActionIds);
 
 		ExportImportPermissionUtil.updateResourcePermissions(
-			_companyId, _groupId, resourceName, newResourcePK,
-			roleIdsToActionIds);
+			_companyId, resourceName, newResourcePK, roleIdsToActionIds);
 	}
 
 	@Override
@@ -2254,21 +2253,13 @@ public class PortletDataContextImpl implements PortletDataContext {
 		String referenceType, boolean missing) {
 
 		if (!missing) {
-			Element originalImportDataRootElement = getImportDataRootElement();
+			List<Element> referenceElements = getReferenceElements(
+				element,
+				ExportImportClassedModelUtil.getClassName(classedModel), 0,
+				null, classedModel.getPrimaryKeyObj(), null);
 
-			try {
-				setImportDataRootElement(element);
-
-				Element referenceElement = getReferenceElement(
-					ExportImportClassedModelUtil.getClassName(classedModel),
-					classedModel.getPrimaryKeyObj());
-
-				if (referenceElement != null) {
-					return referenceElement;
-				}
-			}
-			finally {
-				setImportDataRootElement(originalImportDataRootElement);
+			if (ListUtil.isNotEmpty(referenceElements)) {
+				return referenceElements.get(0);
 			}
 		}
 

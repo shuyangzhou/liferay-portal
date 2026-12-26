@@ -5,8 +5,6 @@
 
 package com.liferay.portlet.internal;
 
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
 
@@ -43,18 +41,17 @@ public class RenderURLImpl extends PortletURLImpl implements RenderURL {
 	@Override
 	public void setFragmentIdentifier(String fragmentIdentifier) {
 		_fragmentIdentifier = fragmentIdentifier;
+
+		clearCache();
 	}
 
 	@Override
-	public String toString() {
-		String toString = super.toString();
-
-		if (_fragmentIdentifier != null) {
-			toString = StringBundler.concat(
-				toString, StringPool.POUND, _fragmentIdentifier);
+	protected String getAnchor() {
+		if (_fragmentIdentifier == null) {
+			return super.getAnchor();
 		}
 
-		return toString;
+		return _fragmentIdentifier;
 	}
 
 	private String _fragmentIdentifier;

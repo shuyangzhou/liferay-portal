@@ -5,13 +5,11 @@
 
 package com.liferay.commerce.price.list.service.impl;
 
-import com.liferay.commerce.constants.CommercePriceConstants;
 import com.liferay.commerce.price.list.exception.CommercePriceEntryDisplayDateException;
 import com.liferay.commerce.price.list.exception.CommercePriceEntryExpirationDateException;
 import com.liferay.commerce.price.list.exception.CommercePriceEntryUnitOfMeasureKeyException;
-import com.liferay.commerce.price.list.exception.CommercePriceListMaxPriceValueException;
-import com.liferay.commerce.price.list.exception.CommercePriceListMinPriceValueException;
 import com.liferay.commerce.price.list.exception.NoSuchPriceEntryException;
+import com.liferay.commerce.price.list.internal.util.CommercePriceValueUtil;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceEntryTable;
 import com.liferay.commerce.price.list.model.CommercePriceList;
@@ -140,6 +138,10 @@ public class CommercePriceEntryLocalServiceImpl
 		if (!_isEmptyCPInstance(cpInstance)) {
 			_validateUnitOfMeasureKey(cpInstanceId, unitOfMeasureKey);
 		}
+
+		CommercePriceValueUtil.validatePrices(
+			price, discountLevel1, discountLevel2, discountLevel3,
+			discountLevel4);
 
 		Date expirationDate = null;
 		Date date = new Date();
@@ -665,7 +667,7 @@ public class CommercePriceEntryLocalServiceImpl
 			displayDateMinute, user.getTimeZone(),
 			CommercePriceEntryDisplayDateException.class);
 
-		_validatePrice(
+		CommercePriceValueUtil.validatePrices(
 			price, discountLevel1, discountLevel2, discountLevel3,
 			discountLevel4);
 
@@ -773,6 +775,8 @@ public class CommercePriceEntryLocalServiceImpl
 			boolean priceOnApplication, BigDecimal promoPrice,
 			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException {
+
+		CommercePriceValueUtil.validatePrices(price, promoPrice);
 
 		CommercePriceEntry commercePriceEntry =
 			commercePriceEntryPersistence.findByPrimaryKey(
@@ -942,13 +946,12 @@ public class CommercePriceEntryLocalServiceImpl
 				fetchCPInstanceUnitOfMeasure(cpInstanceId, unitOfMeasureKey);
 		}
 
-		int count =
-			_cpInstanceUnitOfMeasureLocalService.
-				getCPInstanceUnitOfMeasuresCount(cpInstanceId);
+		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+			_cpInstanceUnitOfMeasureLocalService.getCPInstanceUnitOfMeasures(
+				cpInstanceId, 0, 2, null);
 
-		if (count == 1) {
-			return _cpInstanceUnitOfMeasureLocalService.
-				fetchPrimaryCPInstanceUnitOfMeasure(cpInstanceId);
+		if (cpInstanceUnitOfMeasures.size() == 1) {
+			return cpInstanceUnitOfMeasures.get(0);
 		}
 
 		return null;
@@ -1085,45 +1088,6 @@ public class CommercePriceEntryLocalServiceImpl
 			CommercePriceEntry.class.getName(),
 			commercePriceEntry.getCommercePriceEntryId(), commercePriceEntry,
 			serviceContext, workflowContext);
-	}
-
-	private void _validatePrice(
-			BigDecimal price, BigDecimal discountLevel1,
-			BigDecimal discountLevel2, BigDecimal discountLevel3,
-			BigDecimal discountLevel4)
-		throws PortalException {
-
-		BigDecimal maxValue = BigDecimal.valueOf(
-			GetterUtil.getDouble(CommercePriceConstants.PRICE_VALUE_MAX));
-
-		if (((price != null) && (price.compareTo(maxValue) > 0)) ||
-			((discountLevel1 != null) &&
-			 (discountLevel1.compareTo(maxValue) > 0)) ||
-			((discountLevel2 != null) &&
-			 (discountLevel2.compareTo(maxValue) > 0)) ||
-			((discountLevel3 != null) &&
-			 (discountLevel3.compareTo(maxValue) > 0)) ||
-			((discountLevel4 != null) &&
-			 (discountLevel4.compareTo(maxValue) > 0))) {
-
-			throw new CommercePriceListMaxPriceValueException();
-		}
-
-		BigDecimal minValue = BigDecimal.valueOf(
-			GetterUtil.getDouble(CommercePriceConstants.PRICE_VALUE_MIN));
-
-		if (((price != null) && (price.compareTo(minValue) < 0)) ||
-			((discountLevel1 != null) &&
-			 (discountLevel1.compareTo(minValue) < 0)) ||
-			((discountLevel2 != null) &&
-			 (discountLevel2.compareTo(minValue) < 0)) ||
-			((discountLevel3 != null) &&
-			 (discountLevel3.compareTo(minValue) < 0)) ||
-			((discountLevel4 != null) &&
-			 (discountLevel4.compareTo(minValue) < 0))) {
-
-			throw new CommercePriceListMinPriceValueException();
-		}
 	}
 
 	private void _validateUnitOfMeasureKey(

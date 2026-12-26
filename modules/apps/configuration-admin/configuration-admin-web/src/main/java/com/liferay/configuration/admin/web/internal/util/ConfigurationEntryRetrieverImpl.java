@@ -437,8 +437,7 @@ public class ConfigurationEntryRetrieverImpl
 		}
 
 		private final List<String> _orderedConfigurationCategorySections =
-			ListUtil.fromArray(
-				"content", "social", "commerce", "platform", "security");
+			ListUtil.fromArray("commerce", "platform", "security");
 
 	}
 

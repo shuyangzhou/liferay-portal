@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -70,8 +71,12 @@ public class SalesAgentNotificationTermEvaluator
 			_commerceOrderLocalService.getCommerceOrder(
 				GetterUtil.getLong(termValues.get("id")));
 
-		Role salesAgentRole = _roleLocalService.getRole(
+		Role salesAgentRole = _roleLocalService.fetchRole(
 			commerceOrder.getCompanyId(), "Sales Agent");
+
+		if (salesAgentRole == null) {
+			return Collections.emptyList();
+		}
 
 		return TransformUtil.transform(
 			_userLocalService.getRoleUsers(salesAgentRole.getRoleId()),
