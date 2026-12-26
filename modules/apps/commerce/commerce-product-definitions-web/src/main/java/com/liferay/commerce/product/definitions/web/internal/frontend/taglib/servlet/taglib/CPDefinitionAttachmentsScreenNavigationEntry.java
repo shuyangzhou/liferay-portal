@@ -69,7 +69,7 @@ public class CPDefinitionAttachmentsScreenNavigationEntry
 			_portletResourcePermission.contains(
 				permissionChecker, cpDefinition.getGroupId(),
 				CPActionKeys.VIEW_COMMERCE_PRODUCT_IMAGES) &&
-			cpType.isMediaEnabled()) {
+			(cpType != null) && cpType.isMediaEnabled()) {
 
 			return true;
 		}

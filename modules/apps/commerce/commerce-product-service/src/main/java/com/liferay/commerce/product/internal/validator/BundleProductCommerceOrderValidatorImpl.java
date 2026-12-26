@@ -102,12 +102,12 @@ public class BundleProductCommerceOrderValidatorImpl
 				Objects::nonNull),
 			CPInstanceModel::getCPDefinitionId);
 
+		String languageId = LocaleUtil.toLanguageId(locale);
+
 		for (CommerceOptionValue commerceOptionValue : commerceOptionValues) {
 			if (commerceOptionValue.getCPInstanceId() <= 0) {
 				continue;
 			}
-
-			String languageId = LocaleUtil.toLanguageId(locale);
 
 			CPInstance commerceOptionValueCPInstance =
 				_cpInstanceLocalService.getCPInstance(
@@ -188,10 +188,6 @@ public class BundleProductCommerceOrderValidatorImpl
 
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			"content.Language", locale, getClass());
-
-		if (arguments == null) {
-			return _language.get(resourceBundle, key);
-		}
 
 		return _language.format(resourceBundle, key, arguments);
 	}

@@ -43,10 +43,11 @@ public class DefaultUsersProvider implements UsersProvider {
 		return TransformUtil.unsafeTransform(
 			values,
 			value -> {
-				User user = _userLocalService.getUserByScreenName(
+				User user = _userLocalService.fetchUserByScreenName(
 					notificationContext.getCompanyId(), value);
 
-				if (!ModelResourcePermissionUtil.contains(
+				if ((user == null) ||
+					!ModelResourcePermissionUtil.contains(
 						_permissionCheckerFactory.create(user),
 						notificationContext.getGroupId(),
 						notificationContext.getClassName(),

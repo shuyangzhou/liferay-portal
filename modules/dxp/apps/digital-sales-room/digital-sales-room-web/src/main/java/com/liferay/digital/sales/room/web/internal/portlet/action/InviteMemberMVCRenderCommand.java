@@ -6,7 +6,6 @@
 package com.liferay.digital.sales.room.web.internal.portlet.action;
 
 import com.liferay.digital.sales.room.constants.DSRPortletKeys;
-import com.liferay.digital.sales.room.constants.DSRTicketConstants;
 import com.liferay.digital.sales.room.web.internal.display.context.InviteMemberDisplayContext;
 import com.liferay.login.web.constants.LoginPortletKeys;
 import com.liferay.object.model.ObjectEntry;
@@ -33,7 +32,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -72,7 +70,8 @@ public class InviteMemberMVCRenderCommand implements MVCRenderCommand {
 		try {
 			String ticketKey = ParamUtil.getString(renderRequest, "ticketKey");
 
-			Ticket ticket = _getTicket(ticketKey);
+			Ticket ticket = InviteMemberTicketUtil.fetchTicket(
+				ticketKey, _ticketLocalService);
 
 			if (ticket == null) {
 				if (Validator.isNotNull(ticketKey)) {
@@ -82,23 +81,9 @@ public class InviteMemberMVCRenderCommand implements MVCRenderCommand {
 					return "/error.jsp";
 				}
 
-				HttpServletResponse httpServletResponse =
-					_portal.getHttpServletResponse(renderResponse);
-				Group group = themeDisplay.getSiteGroup();
-
-				httpServletResponse.sendRedirect(
-					PortletURLBuilder.create(
-						PortletURLFactoryUtil.create(
-							_portal.getHttpServletRequest(renderRequest),
-							LoginPortletKeys.LOGIN,
-							PortalUtil.getPlidFromPortletId(
-								group.getGroupId(), LoginPortletKeys.LOGIN),
-							PortletRequest.RENDER_PHASE)
-					).setRedirect(
-						group.getDisplayURL(themeDisplay) + "/onboarding"
-					).buildString());
-
-				return MVCRenderConstants.MVC_PATH_VALUE_SKIP_DISPATCH;
+				return _redirect(
+					themeDisplay.getSiteGroup(), renderRequest, renderResponse,
+					themeDisplay);
 			}
 
 			Group group = _groupLocalService.fetchGroup(ticket.getClassPK());
@@ -158,48 +143,35 @@ public class InviteMemberMVCRenderCommand implements MVCRenderCommand {
 				return "/invite_member.jsp";
 			}
 
-			HttpServletResponse httpServletResponse =
-				_portal.getHttpServletResponse(renderResponse);
-
-			httpServletResponse.sendRedirect(
-				PortletURLBuilder.create(
-					PortletURLFactoryUtil.create(
-						_portal.getHttpServletRequest(renderRequest),
-						LoginPortletKeys.LOGIN,
-						PortalUtil.getPlidFromPortletId(
-							group.getGroupId(), LoginPortletKeys.LOGIN),
-						PortletRequest.RENDER_PHASE)
-				).setRedirect(
-					group.getDisplayURL(themeDisplay) + "/onboarding"
-				).buildString());
-
-			return MVCRenderConstants.MVC_PATH_VALUE_SKIP_DISPATCH;
+			return _redirect(
+				group, renderRequest, renderResponse, themeDisplay);
 		}
 		catch (Exception exception) {
 			return ReflectionUtil.throwException(exception);
 		}
 	}
 
-	private Ticket _getTicket(String ticketKey) {
-		if (Validator.isNull(ticketKey)) {
-			return null;
-		}
+	private String _redirect(
+			Group group, RenderRequest renderRequest,
+			RenderResponse renderResponse, ThemeDisplay themeDisplay)
+		throws Exception {
 
-		Ticket ticket = _ticketLocalService.fetchTicket(ticketKey);
+		HttpServletResponse httpServletResponse =
+			_portal.getHttpServletResponse(renderResponse);
 
-		if ((ticket == null) ||
-			(ticket.getType() != DSRTicketConstants.TYPE_INVITE_MEMBER)) {
+		httpServletResponse.sendRedirect(
+			PortletURLBuilder.create(
+				PortletURLFactoryUtil.create(
+					_portal.getHttpServletRequest(renderRequest),
+					LoginPortletKeys.LOGIN,
+					_portal.getPlidFromPortletId(
+						group.getGroupId(), LoginPortletKeys.LOGIN),
+					PortletRequest.RENDER_PHASE)
+			).setRedirect(
+				group.getDisplayURL(themeDisplay) + "/onboarding"
+			).buildString());
 
-			return null;
-		}
-
-		if (!ticket.isExpired()) {
-			return ticket;
-		}
-
-		_ticketLocalService.deleteTicket(ticket);
-
-		return null;
+		return MVCRenderConstants.MVC_PATH_VALUE_SKIP_DISPATCH;
 	}
 
 	@Reference

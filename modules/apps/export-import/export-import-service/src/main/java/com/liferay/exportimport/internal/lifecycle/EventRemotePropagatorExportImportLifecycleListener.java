@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -28,13 +29,11 @@ import com.liferay.portlet.exportimport.service.http.StagingServiceHttp;
 
 import java.io.Serializable;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -55,39 +54,28 @@ public class EventRemotePropagatorExportImportLifecycleListener
 			ExportImportLifecycleEvent exportImportLifecycleEvent)
 		throws Exception {
 
-		if (_eventNeedsToBePropagated(exportImportLifecycleEvent)) {
-			_propagateEvent(exportImportLifecycleEvent);
-		}
-	}
-
-	@Activate
-	protected void activate() {
-		_propagatedEventTypes.add(
-			ExportImportLifecycleConstants.
-				EVENT_PUBLICATION_LAYOUT_REMOTE_FAILED);
-		_propagatedEventTypes.add(
-			ExportImportLifecycleConstants.
-				EVENT_PUBLICATION_LAYOUT_REMOTE_STARTED);
-		_propagatedEventTypes.add(
-			ExportImportLifecycleConstants.
-				EVENT_PUBLICATION_LAYOUT_REMOTE_SUCCEEDED);
-	}
-
-	private boolean _eventNeedsToBePropagated(
-		ExportImportLifecycleEvent exportImportLifecycleEvent) {
-
 		if (!_propagatedEventTypes.contains(
 				exportImportLifecycleEvent.getCode())) {
 
-			return false;
+			return;
 		}
+
+		List<Serializable> attributes =
+			exportImportLifecycleEvent.getAttributes();
 
 		ExportImportConfiguration exportImportConfiguration =
-			_getExportImportConfiguration(exportImportLifecycleEvent);
+			(ExportImportConfiguration)attributes.get(0);
 
-		if (exportImportConfiguration == null) {
-			return false;
+		if ((exportImportConfiguration != null) &&
+			_eventNeedsToBePropagated(exportImportConfiguration)) {
+
+			_propagateEvent(
+				exportImportConfiguration, exportImportLifecycleEvent);
 		}
+	}
+
+	private boolean _eventNeedsToBePropagated(
+		ExportImportConfiguration exportImportConfiguration) {
 
 		Map<String, Serializable> settingsMap =
 			exportImportConfiguration.getSettingsMap();
@@ -139,24 +127,8 @@ public class EventRemotePropagatorExportImportLifecycleListener
 			"localhost");
 	}
 
-	private ExportImportConfiguration _getExportImportConfiguration(
-		ExportImportLifecycleEvent exportImportLifecycleEvent) {
-
-		List<Serializable> attributes =
-			exportImportLifecycleEvent.getAttributes();
-
-		return (ExportImportConfiguration)attributes.get(0);
-	}
-
 	private HttpPrincipal _getHttpPrincipal(
-		ExportImportLifecycleEvent exportImportLifecycleEvent) {
-
-		ExportImportConfiguration exportImportConfiguration =
-			_getExportImportConfiguration(exportImportLifecycleEvent);
-
-		if (exportImportConfiguration == null) {
-			return null;
-		}
+		ExportImportConfiguration exportImportConfiguration) {
 
 		User user = _userLocalService.fetchUser(
 			MapUtil.getLong(
@@ -167,7 +139,7 @@ public class EventRemotePropagatorExportImportLifecycleListener
 		}
 
 		return _getHttpPrincipal(
-			user, _getRemoteURL(exportImportLifecycleEvent));
+			user, _stagingURLHelper.buildRemoteURL(exportImportConfiguration));
 	}
 
 	private HttpPrincipal _getHttpPrincipal(User user, String remoteURL) {
@@ -190,23 +162,12 @@ public class EventRemotePropagatorExportImportLifecycleListener
 		return httpPrincipal;
 	}
 
-	private String _getRemoteURL(
-		ExportImportLifecycleEvent exportImportLifecycleEvent) {
-
-		List<Serializable> attributes =
-			exportImportLifecycleEvent.getAttributes();
-
-		ExportImportConfiguration exportImportConfiguration =
-			(ExportImportConfiguration)attributes.get(0);
-
-		return _stagingURLHelper.buildRemoteURL(exportImportConfiguration);
-	}
-
 	private void _propagateEvent(
+		ExportImportConfiguration exportImportConfiguration,
 		ExportImportLifecycleEvent exportImportLifecycleEvent) {
 
 		HttpPrincipal httpPrincipal = _getHttpPrincipal(
-			exportImportLifecycleEvent);
+			exportImportConfiguration);
 
 		if (httpPrincipal == null) {
 			return;
@@ -230,10 +191,14 @@ public class EventRemotePropagatorExportImportLifecycleListener
 	private static final Log _log = LogFactoryUtil.getLog(
 		EventRemotePropagatorExportImportLifecycleListener.class);
 
+	private static final Set<Integer> _propagatedEventTypes = SetUtil.fromArray(
+		ExportImportLifecycleConstants.EVENT_PUBLICATION_LAYOUT_REMOTE_FAILED,
+		ExportImportLifecycleConstants.EVENT_PUBLICATION_LAYOUT_REMOTE_STARTED,
+		ExportImportLifecycleConstants.
+			EVENT_PUBLICATION_LAYOUT_REMOTE_SUCCEEDED);
+
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	private final Set<Integer> _propagatedEventTypes = new HashSet<>();
 
 	@Reference
 	private StagingURLHelper _stagingURLHelper;

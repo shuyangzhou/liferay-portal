@@ -11,6 +11,7 @@ import com.liferay.digital.sales.room.constants.DSRTicketConstants;
 import com.liferay.digital.sales.room.rest.dto.v1_0.UserAccount;
 import com.liferay.digital.sales.room.rest.internal.dto.v1_0.converter.UserAccountDTOConverterContext;
 import com.liferay.digital.sales.room.rest.internal.security.permission.util.DSRRoleAssignmentPermissionUtil;
+import com.liferay.digital.sales.room.rest.internal.util.DSRRoomResourceUtil;
 import com.liferay.digital.sales.room.rest.internal.util.TicketUtil;
 import com.liferay.digital.sales.room.rest.resource.v1_0.UserAccountResource;
 import com.liferay.digital.sales.room.util.DSRRoomUtil;
@@ -20,8 +21,6 @@ import com.liferay.notification.model.NotificationTemplate;
 import com.liferay.notification.service.NotificationTemplateLocalService;
 import com.liferay.notification.type.NotificationType;
 import com.liferay.notification.type.NotificationTypeServiceTracker;
-import com.liferay.object.exception.ObjectEntryExpirationDateException;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.petra.string.StringBundler;
@@ -41,15 +40,12 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.TicketLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.servlet.DummyHttpServletResponse;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -115,7 +111,8 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 			Long roomId, Pagination pagination)
 		throws Exception {
 
-		ObjectEntry objectEntry = _getObjectEntry(true, roomId);
+		ObjectEntry objectEntry = DSRRoomResourceUtil.getObjectEntry(
+			_objectEntryService, roomId);
 
 		Group group = _groupService.getGroup(
 			MapUtil.getLong(objectEntry.getValues(), "siteId"));
@@ -140,7 +137,8 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 
 		_checkPermission(group, userAccount.getRoleKey());
 
-		_validate(userAccount.getMembershipExpirationDate());
+		DSRRoomResourceUtil.validateExpirationDate(
+			userAccount.getMembershipExpirationDate());
 
 		User user = _userLocalService.getUser(userAccountId);
 
@@ -180,9 +178,11 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 			throw new ValidationException("Email Address is null");
 		}
 
-		_validate(userAccount.getMembershipExpirationDate());
+		DSRRoomResourceUtil.validateExpirationDate(
+			userAccount.getMembershipExpirationDate());
 
-		ObjectEntry objectEntry = _getObjectEntry(true, roomId);
+		ObjectEntry objectEntry = DSRRoomResourceUtil.getObjectEntry(
+			_objectEntryService, roomId);
 
 		if (DSRRoomUtil.isArchived(objectEntry)) {
 			throw new UnsupportedOperationException();
@@ -423,7 +423,8 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 	}
 
 	private Group _getGroup(long roomId) throws Exception {
-		ObjectEntry objectEntry = _getObjectEntry(true, roomId);
+		ObjectEntry objectEntry = DSRRoomResourceUtil.getObjectEntry(
+			_objectEntryService, roomId);
 
 		DSRRoomUtil.checkPermission(
 			objectEntry, PermissionThreadLocal.getPermissionChecker(),
@@ -431,39 +432,6 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 
 		return _groupService.getGroup(
 			MapUtil.getLong(objectEntry.getValues(), "siteId"));
-	}
-
-	private ObjectEntry _getObjectEntry(boolean checkPermissions, long roomId)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryService.getObjectEntry(roomId);
-
-		if (checkPermissions) {
-			ObjectDefinition objectDefinition =
-				objectEntry.getObjectDefinition();
-
-			ModelResourcePermission<ObjectEntry> modelResourcePermission =
-				ModelResourcePermissionRegistryUtil.getModelResourcePermission(
-					objectDefinition.getClassName());
-
-			PermissionChecker permissionChecker =
-				PermissionThreadLocal.getPermissionChecker();
-
-			if (!modelResourcePermission.contains(
-					permissionChecker, objectEntry, ActionKeys.UPDATE)) {
-
-				GroupPermissionUtil.check(
-					permissionChecker,
-					MapUtil.getLong(objectEntry.getValues(), "siteId"),
-					ActionKeys.ASSIGN_MEMBERS);
-			}
-		}
-		else {
-			_objectEntryService.checkModelResourcePermission(
-				objectEntry.getObjectDefinitionId(), roomId, ActionKeys.UPDATE);
-		}
-
-		return objectEntry;
 	}
 
 	private void _initThemeDisplay(long groupId) throws Exception {
@@ -504,14 +472,6 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 				contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
 				contextUser),
 			user);
-	}
-
-	private void _validate(Date expirationDate) throws Exception {
-		if ((expirationDate != null) && expirationDate.before(new Date())) {
-			throw new ObjectEntryExpirationDateException(
-				"Expiration date must be a future date",
-				"expiration-date-must-be-a-future-date");
-		}
 	}
 
 	@Reference

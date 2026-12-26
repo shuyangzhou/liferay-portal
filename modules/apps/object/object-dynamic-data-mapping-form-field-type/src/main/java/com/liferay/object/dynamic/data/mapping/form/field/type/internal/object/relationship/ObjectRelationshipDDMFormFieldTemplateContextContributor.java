@@ -184,7 +184,7 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 
 		ObjectDefinition objectDefinition = _getObjectDefinition(ddmFormField);
 
-		if (objectDefinition == null) {
+		if ((objectDefinition == null) || !objectDefinition.isActive()) {
 			return apiURL;
 		}
 
@@ -309,6 +309,10 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 	}
 
 	private String _getValueKey(ObjectDefinition objectDefinition) {
+		if (objectDefinition == null) {
+			return "id";
+		}
+
 		SystemObjectDefinitionManager systemObjectDefinitionManager =
 			_systemObjectDefinitionManagerRegistry.
 				getSystemObjectDefinitionManager(objectDefinition.getName());

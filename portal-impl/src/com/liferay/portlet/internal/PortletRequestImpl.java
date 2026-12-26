@@ -333,13 +333,19 @@ public abstract class PortletRequestImpl implements LiferayPortletRequest {
 
 	@Override
 	public PortletSession getPortletSession() {
-		return _portletSessionImpl;
+		return getPortletSession(true);
 	}
 
 	@Override
 	public PortletSession getPortletSession(boolean create) {
 		if (!create && !isRequestedSessionIdValid()) {
 			return null;
+		}
+
+		if (_portletSessionImpl.isInvalidated()) {
+			_portletSessionImpl = new PortletSessionImpl(
+				_httpServletRequest.getSession(), _portletContext, _portletName,
+				_plid);
 		}
 
 		return _portletSessionImpl;

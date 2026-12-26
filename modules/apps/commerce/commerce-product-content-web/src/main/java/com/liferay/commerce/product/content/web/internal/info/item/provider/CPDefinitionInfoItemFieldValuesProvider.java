@@ -14,7 +14,6 @@ import com.liferay.commerce.currency.model.CommerceMoney;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngine;
 import com.liferay.commerce.inventory.CPDefinitionInventoryEngineRegistry;
 import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
-import com.liferay.commerce.model.CPDefinitionInventory;
 import com.liferay.commerce.price.CommerceProductPriceCalculation;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.web.internal.info.CPDefinitionInfoItemFields;
@@ -137,32 +136,9 @@ public class CPDefinitionInfoItemFieldValuesProvider
 			return StringPool.BLANK;
 		}
 
-		CPDefinitionInventory cpDefinitionInventory =
-			_cpDefinitionInventoryLocalService.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpInstance.getCPDefinitionId());
-
+		long cpConfigurationListId = _getCPConfigurationListId(cpInstance);
 		CPDefinitionInventoryEngine cpDefinitionInventoryEngine =
-			_cpDefinitionInventoryEngineRegistry.getCPDefinitionInventoryEngine(
-				cpDefinitionInventory);
-
-		long cpConfigurationListId = 0;
-
-		CommerceContext commerceContext = CommerceContextThreadLocal.get();
-
-		if (commerceContext != null) {
-			cpConfigurationListId = commerceContext.getCPConfigurationListId(
-				cpInstance.getGroupId());
-		}
-		else {
-			CPDefinition cpDefinition = cpInstance.getCPDefinition();
-
-			CPConfigurationList masterCPConfigurationList =
-				cpDefinition.getMasterCPConfigurationList();
-
-			cpConfigurationListId =
-				masterCPConfigurationList.getCPConfigurationListId();
-		}
+			_getCPDefinitionInventoryEngine(cpInstance);
 
 		boolean displayAvailability =
 			cpDefinitionInventoryEngine.isDisplayAvailability(
@@ -178,6 +154,24 @@ public class CPDefinitionInfoItemFieldValuesProvider
 		}
 
 		return StringPool.BLANK;
+	}
+
+	private long _getCPConfigurationListId(CPInstance cpInstance)
+		throws PortalException {
+
+		CommerceContext commerceContext = CommerceContextThreadLocal.get();
+
+		if (commerceContext != null) {
+			return commerceContext.getCPConfigurationListId(
+				cpInstance.getGroupId());
+		}
+
+		CPDefinition cpDefinition = cpInstance.getCPDefinition();
+
+		CPConfigurationList masterCPConfigurationList =
+			cpDefinition.getMasterCPConfigurationList();
+
+		return masterCPConfigurationList.getCPConfigurationListId();
 	}
 
 	private List<InfoFieldValue<Object>> _getCPDefinitionInfoFieldValues(
@@ -549,6 +543,16 @@ public class CPDefinitionInfoItemFieldValuesProvider
 		return cpDefinitionInfoFieldValues;
 	}
 
+	private CPDefinitionInventoryEngine _getCPDefinitionInventoryEngine(
+		CPInstance cpInstance) {
+
+		return _cpDefinitionInventoryEngineRegistry.
+			getCPDefinitionInventoryEngine(
+				_cpDefinitionInventoryLocalService.
+					fetchCPDefinitionInventoryByCPDefinitionId(
+						cpInstance.getCPDefinitionId()));
+	}
+
 	private String _getFinalPrice(
 			CPInstance cpInstance, ThemeDisplay themeDisplay)
 		throws PortalException {
@@ -577,36 +581,12 @@ public class CPDefinitionInfoItemFieldValuesProvider
 			return null;
 		}
 
-		CPDefinitionInventory cpDefinitionInventory =
-			_cpDefinitionInventoryLocalService.
-				fetchCPDefinitionInventoryByCPDefinitionId(
-					cpInstance.getCPDefinitionId());
-
 		CPDefinitionInventoryEngine cpDefinitionInventoryEngine =
-			_cpDefinitionInventoryEngineRegistry.getCPDefinitionInventoryEngine(
-				cpDefinitionInventory);
-
-		long cpConfigurationListId = 0;
-
-		CommerceContext commerceContext = CommerceContextThreadLocal.get();
-
-		if (commerceContext != null) {
-			cpConfigurationListId = commerceContext.getCPConfigurationListId(
-				cpInstance.getGroupId());
-		}
-		else {
-			CPDefinition cpDefinition = cpInstance.getCPDefinition();
-
-			CPConfigurationList masterCPConfigurationList =
-				cpDefinition.getMasterCPConfigurationList();
-
-			cpConfigurationListId =
-				masterCPConfigurationList.getCPConfigurationListId();
-		}
+			_getCPDefinitionInventoryEngine(cpInstance);
 
 		boolean displayStockQuantity =
 			cpDefinitionInventoryEngine.isDisplayStockQuantity(
-				cpConfigurationListId, cpInstance);
+				_getCPConfigurationListId(cpInstance), cpInstance);
 
 		if (!displayStockQuantity) {
 			return null;

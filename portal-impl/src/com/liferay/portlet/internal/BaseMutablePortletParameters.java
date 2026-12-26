@@ -246,6 +246,10 @@ public abstract class BaseMutablePortletParameters
 		return oldValues;
 	}
 
+	protected void setMutated(boolean mutated) {
+		_mutated = mutated;
+	}
+
 	private boolean _mutated;
 
 }

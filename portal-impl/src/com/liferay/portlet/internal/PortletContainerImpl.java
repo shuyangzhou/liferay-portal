@@ -1088,6 +1088,22 @@ public class PortletContainerImpl implements PortletContainer {
 			PublicRenderParametersPool.get(
 				httpServletRequest, requestLayout.getPlid());
 
+		for (Map.Entry<String, QName> entry :
+				supportedPublicRenderParameterMap.entrySet()) {
+
+			String name = entry.getKey();
+
+			if (mutableRenderParameterMap.containsKey(name) ||
+				!mutableRenderParametersImpl.isMutated(name)) {
+
+				continue;
+			}
+
+			publicRenderParameterMap.remove(
+				PortletQNameUtil.getPublicRenderParameterName(
+					entry.getValue()));
+		}
+
 		Map<String, String[]> privateRenderParameterMap = new HashMap<>();
 
 		for (Map.Entry<String, String[]> entry :
@@ -1108,7 +1124,12 @@ public class PortletContainerImpl implements PortletContainer {
 			privateRenderParameterMap.put(key, entry.getValue());
 		}
 
-		if (!privateRenderParameterMap.isEmpty()) {
+		if (privateRenderParameterMap.isEmpty()) {
+			RenderParametersPool.clear(
+				httpServletRequest, requestLayout.getPlid(),
+				portlet.getPortletId());
+		}
+		else {
 			RenderParametersPool.put(
 				httpServletRequest, requestLayout.getPlid(),
 				portlet.getPortletId(), privateRenderParameterMap);

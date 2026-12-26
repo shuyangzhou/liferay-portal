@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.exception.NoSuchOrganizationException;
 import com.liferay.portal.kernel.exception.OrganizationCommentsException;
 import com.liferay.portal.kernel.exception.OrganizationNameException;
 import com.liferay.portal.kernel.exception.OrganizationParentException;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.RequiredOrganizationException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
@@ -161,7 +162,7 @@ public class EditOrganizationMVCActionCommand
 					if (Validator.isNotNull(redirect)) {
 						sendRedirect(actionRequest, actionResponse, redirect);
 
-						return;
+						throw exception;
 					}
 				}
 			}
@@ -170,6 +171,12 @@ public class EditOrganizationMVCActionCommand
 			}
 
 			actionResponse.setRenderParameter("mvcPath", mvcPath);
+
+			if (exception instanceof DataLimitExceededException) {
+				throw new PortalException(exception);
+			}
+
+			throw exception;
 		}
 	}
 

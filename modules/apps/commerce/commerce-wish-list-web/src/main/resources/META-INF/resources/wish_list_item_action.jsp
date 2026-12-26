@@ -14,15 +14,15 @@ ResultRow row = (ResultRow)request.getAttribute(WebKeys.SEARCH_CONTAINER_RESULT_
 
 CommerceWishListItem commerceWishListItem = (CommerceWishListItem)row.getObject();
 
+CPDefinition cpDefinition = commerceWishListItem.getCPDefinition();
 CPInstance cpInstance = commerceWishListItem.fetchCPInstance();
-CProduct cProduct = commerceWishListItem.getCProduct();
 %>
 
 <c:choose>
 	<c:when test="<%= cpInstance != null %>">
 		<commerce-ui:add-to-cart
 			alignment="left"
-			CPCatalogEntry="<%= commerceWishListDisplayContext.getCPCatalogEntry(cProduct.getPublishedCPDefinitionId()) %>"
+			CPCatalogEntry="<%= commerceWishListDisplayContext.getCPCatalogEntry(cpDefinition.getCPDefinitionId()) %>"
 			CPInstanceId="<%= cpInstance.getCPInstanceId() %>"
 			inline="<%= true %>"
 			size="md"
@@ -30,6 +30,6 @@ CProduct cProduct = commerceWishListItem.getCProduct();
 		/>
 	</c:when>
 	<c:otherwise>
-		<a class="commerce-button commerce-button--outline w-100" href="<%= commerceWishListDisplayContext.getCPDefinitionURL(cProduct.getPublishedCPDefinitionId(), themeDisplay) %>"><liferay-ui:message key="view-all-variants" /></a>
+		<a class="commerce-button commerce-button--outline w-100" href="<%= commerceWishListDisplayContext.getCPDefinitionURL(cpDefinition.getCPDefinitionId(), themeDisplay) %>"><liferay-ui:message key="view-all-variants" /></a>
 	</c:otherwise>
 </c:choose>

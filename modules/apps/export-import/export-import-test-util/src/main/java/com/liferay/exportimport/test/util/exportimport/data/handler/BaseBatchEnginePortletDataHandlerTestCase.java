@@ -194,6 +194,10 @@ public abstract class BaseBatchEnginePortletDataHandlerTestCase
 
 		addEntry(externalReferenceCode2, _getGroupId());
 
+		String externalReferenceCode3 = _getRandomExternalReferenceCode();
+
+		addEntry(externalReferenceCode3, _getGroupId());
+
 		ChangesetCollection changesetCollection =
 			_changesetCollectionLocalService.fetchOrAddChangesetCollection(
 				_getGroupId(),
@@ -205,6 +209,11 @@ public abstract class BaseBatchEnginePortletDataHandlerTestCase
 			_classNameLocalService.getClassNameId(
 				_exportImportDescriptor.getModelClassName()),
 			getPrimaryKey(externalReferenceCode1, _getGroupId()));
+		_changesetEntryLocalService.fetchOrAddChangesetEntry(
+			changesetCollection.getChangesetCollectionId(),
+			_classNameLocalService.getClassNameId(
+				_exportImportDescriptor.getModelClassName()),
+			getPrimaryKey(externalReferenceCode3, _getGroupId()));
 
 		_exportImport(
 			null,
@@ -218,6 +227,7 @@ public abstract class BaseBatchEnginePortletDataHandlerTestCase
 
 		Assert.assertTrue(hasEntry(externalReferenceCode1, targetGroupId));
 		Assert.assertFalse(hasEntry(externalReferenceCode2, targetGroupId));
+		Assert.assertTrue(hasEntry(externalReferenceCode3, targetGroupId));
 	}
 
 	@Test

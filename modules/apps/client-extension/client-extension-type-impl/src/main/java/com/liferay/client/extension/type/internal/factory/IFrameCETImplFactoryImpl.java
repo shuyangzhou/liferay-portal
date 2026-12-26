@@ -18,8 +18,6 @@ import jakarta.portlet.PortletRequest;
 
 import java.util.Date;
 import java.util.Properties;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * @author Iván Zaera Avellón
@@ -67,16 +65,7 @@ public class IFrameCETImplFactoryImpl
 	public void validate(IFrameCET newIFrameCET, IFrameCET oldIFrameCET)
 		throws PortalException {
 
-		String friendlyURLMapping = newIFrameCET.getFriendlyURLMapping();
-
-		Matcher matcher = _friendlyURLMappingPattern.matcher(
-			friendlyURLMapping);
-
-		if (!matcher.matches()) {
-			throw new ClientExtensionEntryTypeSettingsException(
-				"Invalid friendly URL mapping: " + friendlyURLMapping,
-				"friendly-url-mapping-x-is-invalid", friendlyURLMapping);
-		}
+		validateFriendlyURLMapping(newIFrameCET.getFriendlyURLMapping());
 
 		String url = newIFrameCET.getURL();
 
@@ -93,8 +82,5 @@ public class IFrameCETImplFactoryImpl
 				"the-instanceable-value-cannot-be-changed");
 		}
 	}
-
-	private static final Pattern _friendlyURLMappingPattern = Pattern.compile(
-		"[A-Za-z0-9-_]*");
 
 }

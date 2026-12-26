@@ -193,14 +193,14 @@ test('Ensure that 404 URLs can be ordered by number of requests', async ({
 	await redirectPage.orderBy('Ascending');
 
 	await redirectPage.assertNotFoundURLsOrder([
-		'non-existing-url',
 		'invalid-page',
+		'non-existing-url',
 	]);
 
 	await redirectPage.orderBy('Descending');
 
 	await redirectPage.assertNotFoundURLsOrder([
-		'invalid-page',
 		'non-existing-url',
+		'invalid-page',
 	]);
 });

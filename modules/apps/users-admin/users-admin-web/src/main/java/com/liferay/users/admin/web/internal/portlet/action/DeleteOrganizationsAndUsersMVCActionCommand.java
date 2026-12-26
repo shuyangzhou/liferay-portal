@@ -8,7 +8,7 @@ package com.liferay.users.admin.web.internal.portlet.action;
 import com.liferay.portal.kernel.exception.NoSuchOrganizationException;
 import com.liferay.portal.kernel.exception.RequiredOrganizationException;
 import com.liferay.portal.kernel.exception.RequiredUserException;
-import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.OrganizationService;
@@ -37,7 +37,7 @@ import org.osgi.service.component.annotations.Reference;
 	service = MVCActionCommand.class
 )
 public class DeleteOrganizationsAndUsersMVCActionCommand
-	extends BaseMVCActionCommand {
+	extends BaseTransactionalMVCActionCommand {
 
 	protected void deleteOrganizations(ActionRequest actionRequest)
 		throws Exception {
@@ -60,7 +60,7 @@ public class DeleteOrganizationsAndUsersMVCActionCommand
 	}
 
 	@Override
-	protected void doProcessAction(
+	protected void doTransactionalCommand(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
@@ -88,9 +88,8 @@ public class DeleteOrganizationsAndUsersMVCActionCommand
 					sendRedirect(actionRequest, actionResponse, redirect);
 				}
 			}
-			else {
-				throw exception;
-			}
+
+			throw exception;
 		}
 	}
 

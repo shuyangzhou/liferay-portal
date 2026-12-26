@@ -284,13 +284,7 @@ public class CustomSQL {
 					keywordsList.add(insertWildcard(keyword, wildcardMode));
 				}
 			}
-			else {
-				while (Character.isWhitespace(c)) {
-					i++;
-
-					c = keywords.charAt(i);
-				}
-
+			else if (!Character.isWhitespace(c)) {
 				int pos = i;
 
 				while (!Character.isWhitespace(c)) {
@@ -307,6 +301,10 @@ public class CustomSQL {
 
 				keywordsList.add(insertWildcard(keyword, wildcardMode));
 			}
+		}
+
+		if (keywordsList.isEmpty()) {
+			return new String[] {null};
 		}
 
 		return keywordsList.toArray(new String[0]);
@@ -802,6 +800,12 @@ public class CustomSQL {
 			char c = sb.charAt(i);
 
 			if (c == CharPool.BACK_SLASH) {
+				if (((i + 1) == sb.length()) ||
+					!_isEscapable(sb.charAt(i + 1))) {
+
+					sb.insert(i, CharPool.BACK_SLASH);
+				}
+
 				i++;
 
 				continue;
@@ -817,6 +821,16 @@ public class CustomSQL {
 		}
 
 		return sb.toString();
+	}
+
+	private boolean _isEscapable(char c) {
+		if ((c == CharPool.BACK_SLASH) || (c == CharPool.PERCENT) ||
+			(c == CharPool.UNDERLINE)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private void _read(

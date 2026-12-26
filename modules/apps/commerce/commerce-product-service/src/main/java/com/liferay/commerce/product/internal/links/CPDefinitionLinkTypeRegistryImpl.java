@@ -34,22 +34,7 @@ public class CPDefinitionLinkTypeRegistryImpl
 			return null;
 		}
 
-		List<CPDefinitionLinkType> cpDefinitionLinkTypes =
-			_serviceTrackerList.toList();
-
-		if (cpDefinitionLinkTypes.isEmpty()) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No commerce product definition link type registered " +
-						"with key " + key);
-			}
-
-			return null;
-		}
-
-		for (CPDefinitionLinkType cpDefinitionLinkType :
-				cpDefinitionLinkTypes) {
-
+		for (CPDefinitionLinkType cpDefinitionLinkType : _serviceTrackerList) {
 			if (key.equals(cpDefinitionLinkType.getType())) {
 				return cpDefinitionLinkType;
 			}

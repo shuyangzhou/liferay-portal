@@ -12,23 +12,14 @@ import java.util.Map;
  */
 public class Components {
 
-	public Map<String, Parameter> getParameters() {
-		return _parameters;
-	}
-
 	public Map<String, Schema> getSchemas() {
 		return _schemas;
-	}
-
-	public void setParameters(Map<String, Parameter> parameters) {
-		_parameters = parameters;
 	}
 
 	public void setSchemas(Map<String, Schema> schemas) {
 		_schemas = schemas;
 	}
 
-	private Map<String, Parameter> _parameters;
 	private Map<String, Schema> _schemas;
 
 }

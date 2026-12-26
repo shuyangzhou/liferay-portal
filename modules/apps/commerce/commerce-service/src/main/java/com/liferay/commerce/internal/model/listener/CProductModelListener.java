@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.internal.model.listener;
 
+import com.liferay.commerce.model.CPDAvailabilityEstimate;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.service.CPDAvailabilityEstimateLocalService;
@@ -43,8 +44,16 @@ public class CProductModelListener extends BaseModelListener<CProduct> {
 
 	@Override
 	public void onBeforeRemove(CProduct cProduct) {
-		_cpdAvailabilityEstimateLocalService.
-			deleteCPDAvailabilityEstimateByCProductId(cProduct.getCProductId());
+		CPDAvailabilityEstimate cpdAvailabilityEstimate =
+			_cpdAvailabilityEstimateLocalService.
+				fetchCPDAvailabilityEstimateByCProductId(
+					cProduct.getCProductId());
+
+		if (cpdAvailabilityEstimate != null) {
+			_cpdAvailabilityEstimateLocalService.
+				deleteCPDAvailabilityEstimateByCProductId(
+					cProduct.getCProductId());
+		}
 	}
 
 	private void _updateSiteNavigationMenuItem(

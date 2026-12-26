@@ -239,13 +239,13 @@ public class RedirectNotFoundEntriesDisplayContext {
 
 			return new Sort(
 				Field.getSortableFieldName(Field.MODIFIED_DATE), Sort.LONG_TYPE,
-				StringUtil.equals(
+				!StringUtil.equals(
 					_redirectNotFoundEntrySearch.getOrderByType(), "asc"));
 		}
 
 		return new Sort(
 			Field.getSortableFieldName("requestCount"), Sort.LONG_TYPE,
-			StringUtil.equals(
+			!StringUtil.equals(
 				_redirectNotFoundEntrySearch.getOrderByType(), "asc"));
 	}
 

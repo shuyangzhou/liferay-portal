@@ -15,8 +15,6 @@ import com.liferay.item.selector.criteria.URLItemSelectorReturnType;
 import com.liferay.item.selector.criteria.image.criterion.ImageItemSelectorCriterion;
 import com.liferay.message.boards.moderation.configuration.MBModerationGroupConfiguration;
 import com.liferay.message.boards.service.MBStatsUserLocalService;
-import com.liferay.petra.string.CharPool;
-import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -45,11 +43,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Objects;
-import java.util.Properties;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -97,31 +91,6 @@ public class QuestionsPortlet extends MVCPortlet {
 
 		renderRequest.setAttribute(
 			QuestionsWebKeys.COMPANY_NAME, company.getName());
-
-		Properties properties = _portal.getPortalProperties();
-
-		String ranks = properties.getProperty("message.boards.user.ranks");
-
-		if (ranks == null) {
-			throw new IllegalArgumentException(
-				"No value found for property \"message.boards.user.ranks\"");
-		}
-
-		String min = Collections.min(
-			StringUtil.split(ranks),
-			Comparator.comparing(
-				rank -> {
-					List<String> rankParts = StringUtil.split(
-						rank, CharPool.EQUAL);
-
-					return rankParts.get(1);
-				}));
-
-		List<String> minParts = StringUtil.split(min, CharPool.EQUAL);
-
-		String lowestRank = minParts.get(0);
-
-		renderRequest.setAttribute(QuestionsWebKeys.DEFAULT_RANK, lowestRank);
 
 		ItemSelectorCriterion itemSelectorCriterion =
 			new ImageItemSelectorCriterion();

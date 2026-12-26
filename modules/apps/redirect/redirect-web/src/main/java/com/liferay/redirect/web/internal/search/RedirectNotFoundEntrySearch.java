@@ -35,7 +35,7 @@ public class RedirectNotFoundEntrySearch
 		setOrderByType(
 			SearchOrderByUtil.getOrderByType(
 				portletRequest, RedirectPortletKeys.REDIRECT,
-				"redirect-not-found-entries-order-by-type", "asc"));
+				"redirect-not-found-entries-order-by-type", "desc"));
 		setRowChecker(new EmptyOnClickRowChecker(portletResponse));
 	}
 

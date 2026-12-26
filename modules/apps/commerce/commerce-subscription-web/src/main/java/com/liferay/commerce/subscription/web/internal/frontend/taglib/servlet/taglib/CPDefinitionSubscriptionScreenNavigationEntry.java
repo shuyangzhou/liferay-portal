@@ -61,7 +61,7 @@ public class CPDefinitionSubscriptionScreenNavigationEntry
 			if (_commerceCatalogModelResourcePermission.contains(
 					permissionChecker, cpDefinition.getCommerceCatalog(),
 					ActionKeys.VIEW) &&
-				cpType.isSubscriptionEnabled()) {
+				(cpType != null) && cpType.isSubscriptionEnabled()) {
 
 				return true;
 			}

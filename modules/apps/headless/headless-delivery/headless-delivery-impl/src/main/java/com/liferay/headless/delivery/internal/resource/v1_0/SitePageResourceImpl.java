@@ -600,7 +600,7 @@ public class SitePageResourceImpl
 			return _getUserSegmentsExperience(httpServletRequest, layout);
 		}
 
-		return _segmentsExperienceService.fetchSegmentsExperience(
+		return _segmentsExperienceService.getSegmentsExperience(
 			layout.getGroupId(), segmentsExperienceKey, layout.getPlid());
 	}
 

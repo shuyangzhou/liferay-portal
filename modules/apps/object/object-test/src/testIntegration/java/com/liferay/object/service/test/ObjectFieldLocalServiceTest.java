@@ -923,7 +923,9 @@ public class ObjectFieldLocalServiceTest {
 				"0123", null, ObjectFieldConstants.READ_ONLY_TRUE, false,
 				null));
 		AssertUtils.assertFailure(
-			ObjectFieldRequiredException.class, null,
+			ObjectFieldRequiredException.class,
+			"Object field cannot be required because its business type is " +
+				"auto increment",
 			() -> _addCustomObjectDefinitionWithAutoIncrementObjectField(
 				"0123", null, ObjectFieldConstants.READ_ONLY_FALSE, true,
 				null));
@@ -1331,7 +1333,9 @@ public class ObjectFieldLocalServiceTest {
 		ObjectField finalObjectField2 = objectField3;
 
 		AssertUtils.assertFailure(
-			ObjectFieldRequiredException.class, null,
+			ObjectFieldRequiredException.class,
+			"Object field cannot become required when the object definition " +
+				"is published",
 			() -> _addOrUpdateCustomObjectField(finalObjectField2));
 
 		_testAddOrUpdateCustomObjectFieldWithUnmodifiableSystemObjectDefinition();

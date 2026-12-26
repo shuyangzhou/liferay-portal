@@ -1779,17 +1779,7 @@ public class StagingImpl implements Staging {
 			return null;
 		}
 
-		Group group = _groupLocalService.fetchGroup(groupId);
-
-		if (group == null) {
-			return null;
-		}
-
-		if (group.isStagingGroup() && !group.isStagedRemotely()) {
-			return group.getLiveGroup();
-		}
-
-		return group;
+		return getLiveGroup(_groupLocalService.fetchGroup(groupId));
 	}
 
 	@Override
@@ -3535,30 +3525,6 @@ public class StagingImpl implements Staging {
 		}
 	}
 
-	protected boolean getBoolean(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getBoolean(
-			portletRequest, param,
-			GetterUtil.getBoolean(group.getTypeSettingsProperty(param)));
-	}
-
-	protected int getInteger(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getInteger(
-			portletRequest, param,
-			GetterUtil.getInteger(group.getTypeSettingsProperty(param)));
-	}
-
-	protected long getLong(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getLong(
-			portletRequest, param,
-			GetterUtil.getLong(group.getTypeSettingsProperty(param)));
-	}
-
 	protected long getRecentLayoutRevisionId(
 			long userId, long layoutSetBranchId, long plid)
 		throws PortalException {
@@ -3638,14 +3604,6 @@ public class StagingImpl implements Staging {
 		}
 
 		return 0;
-	}
-
-	protected String getString(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getString(
-			portletRequest, param,
-			GetterUtil.getString(group.getTypeSettingsProperty(param)));
 	}
 
 	protected long publishPortlet(
@@ -4099,7 +4057,6 @@ public class StagingImpl implements Staging {
 		}
 
 		group.setTypeSettingsProperties(typeSettingsUnicodeProperties);
-		group.setTypeSettings(typeSettingsUnicodeProperties.toString());
 
 		_groupLocalService.updateGroup(group);
 	}
@@ -4209,10 +4166,6 @@ public class StagingImpl implements Staging {
 
 		public Date getSchedulerEndDate() {
 			return _schedulerEndDate;
-		}
-
-		public Calendar getStartCalendar() {
-			return _startCalendar;
 		}
 
 		public Date getStartDate() {

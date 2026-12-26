@@ -120,7 +120,8 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 					infoFieldSetEntry.getUniqueId(),
 					new ArrayList<>(infoFieldValues));
 
-				numberOfRepeatableFields = infoFieldValues.size();
+				numberOfRepeatableFields = Math.max(
+					numberOfRepeatableFields, infoFieldValues.size());
 			}
 
 			for (int i = 0; i < numberOfRepeatableFields; i++) {
@@ -134,6 +135,10 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 					List<InfoFieldValue<Object>> currentInfoFieldValues =
 						infoFieldValuesByInfoFieldId.get(
 							infoFieldSetEntry.getUniqueId());
+
+					if (i >= currentInfoFieldValues.size()) {
+						continue;
+					}
 
 					infoFieldNames.add(infoFieldSetEntry.getUniqueId());
 					infoFieldValues.add(currentInfoFieldValues.get(i));

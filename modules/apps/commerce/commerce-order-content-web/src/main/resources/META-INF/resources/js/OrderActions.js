@@ -162,7 +162,11 @@ function OrderActions({
 			) {
 				CommerceServiceProvider.DeliveryCartAPI('v1')
 					.checkoutCartById(orderId)
-					.then(() => {
+					.then(({errorMessages, valid}) => {
+						if (valid === false) {
+							throw new Error(errorMessages?.join(' '));
+						}
+
 						window.location.reload();
 					})
 					.catch((error) => {

@@ -217,6 +217,8 @@ public abstract class StateAwareResponseImpl
 			publicRenderParameter.getQName());
 
 		_publicRenderParameters.remove(key);
+
+		_mutableRenderParametersImpl.removeParameter(name);
 	}
 
 	@Override
@@ -329,7 +331,7 @@ public abstract class StateAwareResponseImpl
 			throw new IllegalArgumentException();
 		}
 
-		_mutableRenderParametersImpl.clear();
+		_mutableRenderParametersImpl.clearPrivate();
 
 		for (Map.Entry<String, String[]> entry : params.entrySet()) {
 			String key = entry.getKey();
@@ -386,7 +388,7 @@ public abstract class StateAwareResponseImpl
 
 	protected void reset() {
 		_events.clear();
-		_mutableRenderParametersImpl.clear();
+		_mutableRenderParametersImpl.reset();
 
 		try {
 			setPortletMode(PortletMode.VIEW);
@@ -435,6 +437,12 @@ public abstract class StateAwareResponseImpl
 			PortletQNameUtil.getPublicRenderParameterName(
 				publicRenderParameter.getQName()),
 			values);
+
+		PortletApp portletApp = portlet.getPortletApp();
+
+		if (portletApp.getSpecMajorVersion() >= 3) {
+			_mutableRenderParametersImpl.setValues(name, values);
+		}
 
 		return true;
 	}

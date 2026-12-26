@@ -68,9 +68,13 @@ public class RenderedContentValueUtil {
 		}
 
 		JournalArticleDisplay journalArticleDisplay = journalContent.getDisplay(
-			journalArticle.getGroupId(), journalArticle.getArticleId(),
-			ddmTemplate.getTemplateKey(), null, LocaleUtil.toLanguageId(locale),
+			journalArticle, ddmTemplate.getTemplateKey(), null,
+			LocaleUtil.toLanguageId(locale), 1, null,
 			_getThemeDisplay(httpServletRequest, journalArticle));
+
+		if (journalArticleDisplay == null) {
+			return null;
+		}
 
 		String content = journalArticleDisplay.getContent();
 

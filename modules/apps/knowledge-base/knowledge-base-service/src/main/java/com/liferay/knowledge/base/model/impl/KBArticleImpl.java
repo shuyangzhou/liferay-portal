@@ -6,7 +6,9 @@
 package com.liferay.knowledge.base.model.impl;
 
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
+import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.document.library.kernel.util.comparator.RepositoryModelTitleComparator;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.constants.KBConstants;
@@ -34,6 +36,7 @@ import com.liferay.portal.kernel.view.count.ViewCountManagerUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
@@ -104,8 +107,14 @@ public class KBArticleImpl extends KBArticleBaseImpl {
 
 	@Override
 	public List<FileEntry> getAttachmentsFileEntries() throws PortalException {
+		long attachmentsFolderId = _fetchAttachmentsFolderId();
+
+		if (attachmentsFolderId == 0) {
+			return Collections.emptyList();
+		}
+
 		return PortletFileRepositoryUtil.getPortletFileEntries(
-			getGroupId(), getAttachmentsFolderId(),
+			getGroupId(), attachmentsFolderId,
 			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS, new RepositoryModelTitleComparator<>(true));
 	}
@@ -247,6 +256,32 @@ public class KBArticleImpl extends KBArticleBaseImpl {
 		}
 
 		return false;
+	}
+
+	private long _fetchAttachmentsFolderId() {
+		if (_attachmentsFolderId > 0) {
+			return _attachmentsFolderId;
+		}
+
+		Repository repository =
+			PortletFileRepositoryUtil.fetchPortletRepository(
+				getGroupId(), KBConstants.SERVICE_NAME);
+
+		if (repository == null) {
+			return 0;
+		}
+
+		DLFolder dlFolder = DLFolderLocalServiceUtil.fetchFolder(
+			getGroupId(), repository.getDlFolderId(),
+			String.valueOf(getResourcePrimKey()));
+
+		if (dlFolder == null) {
+			return 0;
+		}
+
+		_attachmentsFolderId = dlFolder.getFolderId();
+
+		return _attachmentsFolderId;
 	}
 
 	private <T> List<T> _getAncestors(Function<KBArticle, T> function)

@@ -30,7 +30,9 @@ import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
 import com.liferay.commerce.price.list.service.CommerceTierPriceEntryLocalService;
 import com.liferay.commerce.pricing.configuration.CommercePricingConfiguration;
 import com.liferay.commerce.pricing.constants.CommercePricingConstants;
+import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.modifier.CommercePriceModifierHelper;
+import com.liferay.commerce.pricing.service.CommercePriceModifierLocalService;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
@@ -138,7 +140,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		CommerceMoney pricingQuantityUnitPriceCommerceMoney =
 			_getPricingQuantityUnitPriceCommerceMoney(
-				unitCommercePriceEntry, commercePriceListId, commerceContext);
+				unitCommercePriceEntry, commerceContext);
 
 		boolean priceOnApplication =
 			unitPriceCommerceMoney.isPriceOnApplication();
@@ -844,19 +846,22 @@ public class CommerceProductPriceCalculationV2Impl
 			commercePriceEntry.getCProductId(),
 			commercePriceEntry.getCPInstanceUuid());
 
-		if ((cpInstance != null) && !commercePriceEntry.isHasTierPrice()) {
-			if ((commercePriceEntry.getCommercePriceListId() !=
-					commercePriceListId) &&
-				(commercePriceList.isNetPrice() ==
-					modifierCommercePriceList.isNetPrice())) {
+		if ((cpInstance != null) &&
+			(commercePriceEntry.getCommercePriceListId() !=
+				commercePriceListId) &&
+			(commercePriceList.isNetPrice() ==
+				modifierCommercePriceList.isNetPrice())) {
 
-				commercePrice =
-					_commercePriceModifierHelper.applyCommercePriceModifier(
-						commercePriceListId, cpInstance.getCPDefinitionId(),
-						commercePriceEntry.getPriceCommerceMoney(
-							commerceCurrency.getCommerceCurrencyId()));
-			}
+			commercePrice = _getCommercePrice(
+				commercePriceEntry.getCommercePriceListId(), commercePriceEntry,
+				quantity);
 
+			return _commercePriceModifierHelper.applyCommercePriceModifier(
+				commercePriceListId, cpInstance.getCPDefinitionId(),
+				commerceMoneyFactory.create(commerceCurrency, commercePrice));
+		}
+
+		if (!commercePriceEntry.isHasTierPrice()) {
 			return commercePrice;
 		}
 
@@ -867,32 +872,10 @@ public class CommerceProductPriceCalculationV2Impl
 						commercePriceEntry.getCommercePriceEntryId(), quantity);
 
 			if (commerceTierPriceEntry == null) {
-				return commercePriceEntry.getPrice();
-			}
-
-			if ((cpInstance != null) &&
-				(commercePriceEntry.getCommercePriceListId() !=
-					commercePriceListId) &&
-				(commercePriceList.isNetPrice() ==
-					modifierCommercePriceList.isNetPrice())) {
-
-				return _commercePriceModifierHelper.applyCommercePriceModifier(
-					commercePriceListId, cpInstance.getCPDefinitionId(),
-					commerceTierPriceEntry.getPriceCommerceMoney(
-						commerceCurrency.getCommerceCurrencyId()));
+				return commercePrice;
 			}
 
 			return commerceTierPriceEntry.getPrice();
-		}
-
-		if ((commercePriceEntry.getCommercePriceListId() !=
-				commercePriceListId) &&
-			(commercePriceList.isNetPrice() ==
-				modifierCommercePriceList.isNetPrice())) {
-
-			return _commercePriceModifierHelper.applyCommercePriceModifier(
-				commercePriceListId, cpInstance.getCPDefinitionId(),
-				commerceMoneyFactory.create(commerceCurrency, commercePrice));
 		}
 
 		List<CommerceTierPriceEntry> commerceTierPriceEntries =
@@ -959,27 +942,6 @@ public class CommerceProductPriceCalculationV2Impl
 			commerceCurrency.getRoundingMode());
 
 		return commercePrice.divide(quantity, _SCALE, roundingMode);
-	}
-
-	private BigDecimal _getCommercePrice(
-			long cpInstanceId, long commercePriceListId,
-			CommerceMoney unitPriceCommerceMoney)
-		throws PortalException {
-
-		CommercePriceList commercePriceList =
-			_commercePriceListLocalService.fetchCommercePriceList(
-				commercePriceListId);
-
-		if (commercePriceList == null) {
-			return null;
-		}
-
-		CPInstance cpInstance = cpInstanceLocalService.getCPInstance(
-			cpInstanceId);
-
-		return _commercePriceModifierHelper.applyCommercePriceModifier(
-			commercePriceListId, cpInstance.getCPDefinitionId(),
-			unitPriceCommerceMoney);
 	}
 
 	private CommercePriceList _getCommercePriceList(
@@ -1254,7 +1216,7 @@ public class CommerceProductPriceCalculationV2Impl
 	}
 
 	private CommerceMoney _getPricingQuantityUnitPriceCommerceMoney(
-			CommercePriceEntry commercePriceEntry, long commercePriceListId,
+			CommercePriceEntry commercePriceEntry,
 			CommerceContext commerceContext)
 		throws PortalException {
 
@@ -1288,7 +1250,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		CommercePriceList commercePriceList =
 			_commercePriceListLocalService.getCommercePriceList(
-				commercePriceListId);
+				commercePriceEntry.getCommercePriceListId());
 
 		if (!commercePriceList.isNetPrice()) {
 			CPInstance cpInstance =
@@ -1320,10 +1282,6 @@ public class CommerceProductPriceCalculationV2Impl
 		CPInstance cpInstance = cpInstanceLocalService.getCPInstance(
 			cpInstanceId);
 
-		CommercePriceList commercePriceList =
-			_commercePriceListLocalService.getCommercePriceList(
-				commercePriceListId);
-
 		CommercePriceEntry commercePriceEntry =
 			_commercePriceEntryLocalService.fetchCommercePriceEntry(
 				commercePriceListId, cpInstance.getCPInstanceUuid(),
@@ -1337,6 +1295,10 @@ public class CommerceProductPriceCalculationV2Impl
 			BigDecimal promoPrice = _getCommercePrice(
 				commercePriceListId, commercePriceEntry, quantity);
 
+			CommercePriceList commercePriceList =
+				_commercePriceListLocalService.getCommercePriceList(
+					commercePriceEntry.getCommercePriceListId());
+
 			if (!commercePriceList.isNetPrice()) {
 				promoPrice = getConvertedPrice(
 					cpInstance.getCPInstanceId(), promoPrice, true,
@@ -1344,13 +1306,16 @@ public class CommerceProductPriceCalculationV2Impl
 			}
 
 			return _getCommerceMoney(
-				commercePriceListId, commerceContext.getCommerceCurrency(),
-				promoPrice);
+				commercePriceEntry.getCommercePriceListId(),
+				commerceContext.getCommerceCurrency(), promoPrice);
 		}
 
-		if (!_commercePriceModifierHelper.hasCommercePriceModifiers(
-				commercePriceListId, cpInstance.getCPDefinitionId())) {
+		List<CommercePriceModifier> commercePriceModifiers =
+			_commercePriceModifierLocalService.
+				getQualifiedCommercePriceModifiers(
+					commercePriceListId, cpInstance.getCPDefinitionId());
 
+		if (commercePriceModifiers.isEmpty()) {
 			return commerceMoneyFactory.emptyCommerceMoney();
 		}
 
@@ -1362,8 +1327,22 @@ public class CommerceProductPriceCalculationV2Impl
 			return commerceMoneyFactory.priceOnApplicationCommerceMoney();
 		}
 
-		BigDecimal promoPrice = _getCommercePrice(
-			cpInstanceId, commercePriceListId, unitPriceCommerceMoney);
+		CommercePriceList commercePriceList =
+			_commercePriceListLocalService.getCommercePriceList(
+				commercePriceListId);
+
+		if (!commercePriceList.isNetPrice()) {
+			unitPriceCommerceMoney = commerceMoneyFactory.create(
+				commerceContext.getCommerceCurrency(),
+				getConvertedPrice(
+					cpInstance.getCPInstanceId(),
+					unitPriceCommerceMoney.getPrice(), false, commerceContext));
+		}
+
+		BigDecimal promoPrice =
+			_commercePriceModifierHelper.applyCommercePriceModifier(
+				commercePriceListId, commercePriceModifiers,
+				unitPriceCommerceMoney);
 
 		if (!commercePriceList.isNetPrice()) {
 			promoPrice = getConvertedPrice(
@@ -1395,7 +1374,7 @@ public class CommerceProductPriceCalculationV2Impl
 
 		CommercePriceList commercePriceList =
 			_commercePriceListLocalService.getCommercePriceList(
-				commercePriceListId);
+				commercePriceEntry.getCommercePriceListId());
 
 		if (!commercePriceList.isNetPrice()) {
 			CPInstance cpInstance =
@@ -1517,6 +1496,10 @@ public class CommerceProductPriceCalculationV2Impl
 
 	@Reference
 	private CommercePriceModifierHelper _commercePriceModifierHelper;
+
+	@Reference
+	private CommercePriceModifierLocalService
+		_commercePriceModifierLocalService;
 
 	@Reference
 	private CommerceTierPriceEntryLocalService

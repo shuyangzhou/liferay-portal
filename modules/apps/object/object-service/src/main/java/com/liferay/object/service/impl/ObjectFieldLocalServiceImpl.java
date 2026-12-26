@@ -875,7 +875,10 @@ public class ObjectFieldLocalServiceImpl
 			required) {
 
 			_handleException(
-				new ObjectFieldRequiredException(), "required", true);
+				new ObjectFieldRequiredException(
+					"Object field cannot be required because its business " +
+						"type is auto increment"),
+				"required", true);
 		}
 
 		if (oldObjectField == null) {
@@ -893,7 +896,10 @@ public class ObjectFieldLocalServiceImpl
 				 required) {
 
 			_handleException(
-				new ObjectFieldRequiredException(), "required", true);
+				new ObjectFieldRequiredException(
+					"Object field cannot become required when the object " +
+						"definition is published"),
+				"required", true);
 		}
 	}
 

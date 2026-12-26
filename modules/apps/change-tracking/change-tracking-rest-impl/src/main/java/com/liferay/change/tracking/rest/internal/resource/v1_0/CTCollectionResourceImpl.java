@@ -412,8 +412,8 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 
 		StringBundler sb = new StringBundler(4);
 
-		sb.append(contextUriInfo.getBaseUri());
-		sb.append(Portal.PATH_MODULE);
+		sb.append(_portal.getPortalURL(contextHttpServletRequest));
+		sb.append(_portal.getPathModule());
 		sb.append("/change_tracking/review_changes?ticketKey=");
 		sb.append(ticket.getKey());
 
@@ -542,6 +542,9 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 		target = "(indexer.class.name=com.liferay.change.tracking.model.CTCollection)"
 	)
 	private Indexer<?> _indexer;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference
 	private PublishScheduler _publishScheduler;

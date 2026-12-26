@@ -1,5 +1,5 @@
 /**
- * SPDX-FileCopyrightText: (c) 2023 Liferay, Inc. https://liferay.com
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
@@ -15,6 +15,7 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocal
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelLocalService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.RenderRequest;
@@ -24,33 +25,41 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 /**
- * @author Noor Najjar
+ * @author Samuel Trong Tran
  */
 @Component(
 	property = {
 		"jakarta.portlet.name=" + CTPortletKeys.PUBLICATIONS,
+		"mvc.command.name=/change_tracking/view_discard",
 		"mvc.command.name=/change_tracking/view_move_changes"
 	},
 	service = MVCRenderCommand.class
 )
-public class ViewMoveChangesMVCRenderCommand implements MVCRenderCommand {
+public class ViewRelatedEntriesMVCRenderCommand implements MVCRenderCommand {
 
 	@Override
 	public String render(
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
-		ViewRelatedEntriesDisplayContext viewRelatedEntriesDisplayContext =
+		renderRequest.setAttribute(
+			CTWebKeys.VIEW_RELATED_ENTRIES_DISPLAY_CONTEXT,
 			new ViewRelatedEntriesDisplayContext(
 				_ctCollectionLocalService, _ctDisplayRendererRegistry,
 				_ctEntryLocalService,
 				_portal.getHttpServletRequest(renderRequest),
 				_layoutPageTemplateStructureLocalService,
 				_layoutPageTemplateStructureRelLocalService, _portal,
-				renderRequest, renderResponse, _userLocalService);
+				renderRequest, renderResponse, _userLocalService));
 
-		renderRequest.setAttribute(
-			CTWebKeys.VIEW_RELATED_ENTRIES_DISPLAY_CONTEXT,
-			viewRelatedEntriesDisplayContext);
+		String mvcRenderCommandName = ParamUtil.getString(
+			renderRequest, "mvcRenderCommandName");
+
+		if (mvcRenderCommandName.equals("/change_tracking/view_discard")) {
+			renderRequest.setAttribute(
+				CTWebKeys.VIEW_RELATED_ENTRIES_ACTION_TYPE, "discard");
+
+			return "/publications/view_discard.jsp";
+		}
 
 		return "/publications/view_move_changes.jsp";
 	}

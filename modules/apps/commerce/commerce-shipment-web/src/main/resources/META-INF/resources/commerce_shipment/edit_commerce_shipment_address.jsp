@@ -13,6 +13,14 @@ CommerceShipmentDisplayContext commerceShipmentDisplayContext = (CommerceShipmen
 CommerceShipment commerceShipment = commerceShipmentDisplayContext.getCommerceShipment();
 
 CommerceAddress shippingAddress = commerceShipmentDisplayContext.getShippingAddress();
+
+long countryId = 0;
+long regionId = 0;
+
+if (shippingAddress != null) {
+	countryId = shippingAddress.getCountryId();
+	regionId = shippingAddress.getRegionId();
+}
 %>
 
 <portlet:actionURL name="/commerce_shipment/edit_commerce_shipment" var="editCommerceShipmentURL" />
@@ -43,7 +51,7 @@ CommerceAddress shippingAddress = commerceShipmentDisplayContext.getShippingAddr
 		for (Country country : commerceShipmentDisplayContext.getCountries()) {
 		%>
 
-			<aui:option label="<%= country.getTitle(locale) %>" selected="<%= shippingAddress.getCountryId() == country.getCountryId() %>" value="<%= country.getCountryId() %>" />
+			<aui:option label="<%= country.getTitle(locale) %>" selected="<%= countryId == country.getCountryId() %>" value="<%= country.getCountryId() %>" />
 
 		<%
 		}
@@ -54,10 +62,10 @@ CommerceAddress shippingAddress = commerceShipmentDisplayContext.getShippingAddr
 	<aui:select label="region" name="regionId" showEmptyOption="<%= true %>">
 
 		<%
-		for (Region region : commerceShipmentDisplayContext.getRegions(shippingAddress.getCountryId())) {
+		for (Region region : commerceShipmentDisplayContext.getRegions(countryId)) {
 		%>
 
-			<aui:option label="<%= region.getName() %>" selected="<%= shippingAddress.getRegionId() == region.getRegionId() %>" value="<%= shippingAddress.getRegionId() %>" />
+			<aui:option label="<%= region.getName() %>" selected="<%= regionId == region.getRegionId() %>" value="<%= region.getRegionId() %>" />
 
 		<%
 		}
@@ -86,7 +94,7 @@ CommerceAddress shippingAddress = commerceShipmentDisplayContext.getShippingAddr
 			selectDesc: 'nameCurrentValue',
 			selectId: 'countryId',
 			selectSort: '<%= true %>',
-			selectVal: '<%= shippingAddress.getCountryId() %>',
+			selectVal: '<%= countryId %>',
 		},
 		{
 			select: '<portlet:namespace />regionId',
@@ -102,7 +110,7 @@ CommerceAddress shippingAddress = commerceShipmentDisplayContext.getShippingAddr
 			},
 			selectDesc: 'name',
 			selectId: 'regionId',
-			selectVal: '<%= shippingAddress.getRegionId() %>',
+			selectVal: '<%= regionId %>',
 		},
 	]);
 </aui:script>

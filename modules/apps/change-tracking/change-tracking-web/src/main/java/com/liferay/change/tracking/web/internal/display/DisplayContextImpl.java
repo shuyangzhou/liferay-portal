@@ -13,7 +13,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -58,7 +58,7 @@ public class DisplayContextImpl<T> implements DisplayContext<T> {
 		StringBundler sb = new StringBundler(13);
 
 		sb.append(themeDisplay.getPortalURL());
-		sb.append(Portal.PATH_MODULE);
+		sb.append(PortalUtil.getPathModule());
 		sb.append("/change_tracking/documents/");
 		sb.append(_ctEntryId);
 		sb.append(StringPool.SLASH);

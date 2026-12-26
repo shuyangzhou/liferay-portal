@@ -163,7 +163,7 @@ public class SelectDateCommerceOptionTypeImpl implements CommerceOptionType {
 			productOption = _productOptionDTOConverter.toDTO(
 				defaultDTOConverterContext);
 
-			if (defaultCPInstanceId > 0) {
+			if ((commerceContext != null) && (defaultCPInstanceId > 0)) {
 				sku = _skuDTOConverter.toDTO(
 					new SkuDTOConverterContext(
 						commerceContext,
@@ -180,7 +180,8 @@ public class SelectDateCommerceOptionTypeImpl implements CommerceOptionType {
 			HashMapBuilder.<String, Object>put(
 				"accountId",
 				() -> {
-					if (CPPortletKeys.CP_DEFINITIONS.equals(
+					if ((commerceContext == null) ||
+						CPPortletKeys.CP_DEFINITIONS.equals(
 							portletDisplay.getPortletName())) {
 
 						return null;

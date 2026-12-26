@@ -265,7 +265,7 @@ public class RedirectEntriesDisplayContext {
 
 			return new RedirectComparator<>(
 				"RedirectEntry", "sourceURL", RedirectEntryModel::getSourceURL,
-				!orderByAsc);
+				orderByAsc);
 		}
 
 		if (Objects.equals(
@@ -273,7 +273,7 @@ public class RedirectEntriesDisplayContext {
 
 			return new RedirectComparator<>(
 				"RedirectEntry", "destinationURL",
-				RedirectEntryModel::getDestinationURL, !orderByAsc);
+				RedirectEntryModel::getDestinationURL, orderByAsc);
 		}
 
 		if (Objects.equals(
@@ -281,7 +281,7 @@ public class RedirectEntriesDisplayContext {
 
 			return new RedirectDateComparator<>(
 				"RedirectEntry", "lastOccurrenceDate",
-				RedirectEntryModel::getModifiedDate, !orderByAsc);
+				RedirectEntryModel::getLastOccurrenceDate, orderByAsc);
 		}
 
 		if (Objects.equals(
@@ -289,12 +289,12 @@ public class RedirectEntriesDisplayContext {
 
 			return new RedirectDateComparator<>(
 				"RedirectEntry", "modifiedDate",
-				RedirectEntryModel::getModifiedDate, !orderByAsc);
+				RedirectEntryModel::getModifiedDate, orderByAsc);
 		}
 
 		return new RedirectDateComparator<>(
 			"RedirectEntry", "createDate", RedirectEntryModel::getCreateDate,
-			!orderByAsc);
+			orderByAsc);
 	}
 
 	private PortletURL _getPortletURL() throws PortletException {

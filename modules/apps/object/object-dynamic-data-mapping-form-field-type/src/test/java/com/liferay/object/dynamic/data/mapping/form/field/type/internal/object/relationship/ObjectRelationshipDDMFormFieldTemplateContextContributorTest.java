@@ -63,7 +63,7 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributorTest
 			objectDefinitionLocalService.fetchObjectDefinition(
 				Mockito.anyLong())
 		).thenReturn(
-			Mockito.mock(ObjectDefinition.class)
+			_objectDefinition
 		);
 
 		ObjectScopeProviderRegistry objectScopeProviderRegistry = Mockito.mock(
@@ -138,6 +138,14 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributorTest
 
 	@Test
 	public void testGetParametersURL() {
+		Assert.assertEquals(_PORTAL_URL, _getAPIURL(StringPool.BLANK));
+
+		Mockito.when(
+			_objectDefinition.isActive()
+		).thenReturn(
+			true
+		);
+
 		String additionalAPIURLParameters = RandomTestUtil.randomString();
 
 		Assert.assertEquals(
@@ -226,6 +234,8 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributorTest
 	private final DDMFormField _ddmFormField = new DDMFormField(
 		RandomTestUtil.randomString(),
 		ObjectDDMFormFieldTypeConstants.OBJECT_RELATIONSHIP);
+	private final ObjectDefinition _objectDefinition = Mockito.mock(
+		ObjectDefinition.class);
 	private final ObjectEntryLocalService _objectEntryLocalService =
 		Mockito.mock(ObjectEntryLocalService.class);
 	private final ObjectRelationshipDDMFormFieldTemplateContextContributor

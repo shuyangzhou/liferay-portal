@@ -145,7 +145,15 @@ public class ChangesetEntryLocalServiceImpl
 			changesetCollectionId, classNameId, classPK);
 
 		if (changesetEntry != null) {
-			return changesetEntry;
+			if (Validator.isBlank(classExternalReferenceCode)) {
+				return changesetEntry;
+			}
+
+			changesetEntry.setClassExternalReferenceCode(
+				classExternalReferenceCode);
+
+			return changesetEntryLocalService.updateChangesetEntry(
+				changesetEntry);
 		}
 
 		ChangesetCollection changesetCollection =

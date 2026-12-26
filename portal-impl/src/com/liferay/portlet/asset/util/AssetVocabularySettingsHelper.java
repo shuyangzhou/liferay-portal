@@ -138,30 +138,6 @@ public class AssetVocabularySettingsHelper {
 			String classNameIdAndClassTypePK = getClassNameIdAndClassTypePK(
 				classNameId, classTypePK);
 
-			if (classNameIdAndClassTypePK.equals(
-					AssetCategoryConstants.
-						ALL_CLASS_NAME_IDS_AND_CLASS_TYPE_PKS) &&
-				(required || depotRequired)) {
-
-				if (required) {
-					requiredClassNameIds.clear();
-
-					requiredClassNameIds.add(classNameIdAndClassTypePK);
-				}
-
-				if (depotRequired) {
-					depotRequiredClassNameIds.clear();
-
-					depotRequiredClassNameIds.add(classNameIdAndClassTypePK);
-				}
-
-				selectedClassNameIds.clear();
-
-				selectedClassNameIds.add(classNameIdAndClassTypePK);
-
-				break;
-			}
-
 			if (depotRequired) {
 				depotRequiredClassNameIds.add(classNameIdAndClassTypePK);
 			}
@@ -173,6 +149,24 @@ public class AssetVocabularySettingsHelper {
 			selectedClassNameIds.add(classNameIdAndClassTypePK);
 		}
 
+		if (depotRequiredClassNameIds.contains(
+				AssetCategoryConstants.ALL_CLASS_NAME_IDS_AND_CLASS_TYPE_PKS)) {
+
+			depotRequiredClassNameIds.clear();
+
+			depotRequiredClassNameIds.add(
+				AssetCategoryConstants.ALL_CLASS_NAME_IDS_AND_CLASS_TYPE_PKS);
+		}
+
+		if (requiredClassNameIds.contains(
+				AssetCategoryConstants.ALL_CLASS_NAME_IDS_AND_CLASS_TYPE_PKS)) {
+
+			requiredClassNameIds.clear();
+
+			requiredClassNameIds.add(
+				AssetCategoryConstants.ALL_CLASS_NAME_IDS_AND_CLASS_TYPE_PKS);
+		}
+
 		if (selectedClassNameIds.contains(
 				AssetCategoryConstants.ALL_CLASS_NAME_IDS_AND_CLASS_TYPE_PKS)) {
 
@@ -181,6 +175,7 @@ public class AssetVocabularySettingsHelper {
 			selectedClassNameIds.add(
 				AssetCategoryConstants.ALL_CLASS_NAME_IDS_AND_CLASS_TYPE_PKS);
 
+			selectedClassNameIds.addAll(depotRequiredClassNameIds);
 			selectedClassNameIds.addAll(requiredClassNameIds);
 		}
 

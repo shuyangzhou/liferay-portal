@@ -24,6 +24,7 @@ import com.liferay.commerce.service.CommerceOrderLocalServiceUtil;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -374,14 +375,33 @@ public class CommercePaymentEntryDisplayContext {
 	}
 
 	public String getRefundAlreadyCompleted() throws PortalException {
+		BigDecimal refundedAmount = BigDecimal.ZERO;
+
+		List<CommercePaymentEntry> commercePaymentEntries =
+			_commercePaymentEntryService.getCommercePaymentEntries(
+				_relatedCommercePaymentEntry.getCompanyId(),
+				_portal.getClassNameId(CommercePaymentEntry.class),
+				_relatedCommercePaymentEntry.getCommercePaymentEntryId(),
+				CommercePaymentEntryConstants.TYPE_REFUND, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
+
+		for (CommercePaymentEntry commercePaymentEntry :
+				commercePaymentEntries) {
+
+			if (commercePaymentEntry.getPaymentStatus() !=
+					CommercePaymentEntryConstants.STATUS_REFUNDED) {
+
+				continue;
+			}
+
+			refundedAmount = refundedAmount.add(
+				commercePaymentEntry.getAmount());
+		}
+
 		return _commercePriceFormatter.format(
 			_getCommerceCurrency(
 				_relatedCommercePaymentEntry.getCurrencyCode()),
-			true, _commercePaymentRequestHelper.getLocale(),
-			_commercePaymentEntryService.getRefundedAmount(
-				_relatedCommercePaymentEntry.getCompanyId(),
-				_relatedCommercePaymentEntry.getClassNameId(),
-				_relatedCommercePaymentEntry.getClassPK()));
+			true, _commercePaymentRequestHelper.getLocale(), refundedAmount);
 	}
 
 	public String getRelatedToClassName() {

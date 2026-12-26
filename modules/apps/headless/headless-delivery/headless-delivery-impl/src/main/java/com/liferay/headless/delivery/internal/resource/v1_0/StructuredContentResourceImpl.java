@@ -130,6 +130,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 import com.liferay.ratings.kernel.service.RatingsEntryLocalService;
 
 import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.io.Serializable;
@@ -494,12 +495,19 @@ public class StructuredContentResourceImpl
 			Long structuredContentId, String templateId)
 		throws Exception {
 
-		return RenderedContentValueUtil.renderTemplate(
+		String content = RenderedContentValueUtil.renderTemplate(
 			_classNameLocalService, _ddmTemplateLocalService,
 			_groupLocalService, contextHttpServletRequest,
 			_journalArticleService, _journalContent,
 			contextAcceptLanguage.getPreferredLocale(), structuredContentId,
 			templateId, contextUriInfo);
+
+		if (content == null) {
+			throw new NotFoundException(
+				"Unable to display structured content " + structuredContentId);
+		}
+
+		return content;
 	}
 
 	@Override

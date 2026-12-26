@@ -556,6 +556,9 @@ public class UserNotificationTypeTest extends BaseNotificationTypeTest {
 							"userGroupName", userGroup1.getName()),
 					NotificationRecipientSettingUtil.
 						createNotificationRecipientSetting(
+							"userGroupName", RandomTestUtil.randomString()),
+					NotificationRecipientSettingUtil.
+						createNotificationRecipientSetting(
 							"userGroupName", userGroup2.getName())),
 				NotificationRecipientConstants.TYPE_USER_GROUP);
 

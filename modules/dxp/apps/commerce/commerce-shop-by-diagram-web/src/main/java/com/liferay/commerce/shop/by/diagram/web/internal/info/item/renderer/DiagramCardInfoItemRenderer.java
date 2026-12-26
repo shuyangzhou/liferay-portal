@@ -56,6 +56,9 @@ public class DiagramCardInfoItemRenderer
 			return;
 		}
 
+		Object currentCPCatalogEntry = httpServletRequest.getAttribute(
+			CPWebKeys.CP_CATALOG_ENTRY);
+
 		try {
 			long groupId = _portal.getScopeGroupId(httpServletRequest);
 
@@ -89,6 +92,10 @@ public class DiagramCardInfoItemRenderer
 		}
 		catch (Exception exception) {
 			throw new RuntimeException(exception);
+		}
+		finally {
+			httpServletRequest.setAttribute(
+				CPWebKeys.CP_CATALOG_ENTRY, currentCPCatalogEntry);
 		}
 	}
 

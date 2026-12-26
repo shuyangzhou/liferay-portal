@@ -1225,6 +1225,8 @@ public class CPDefinitionLocalServiceTest {
 				cProduct.getPublishedCPDefinitionId(),
 				cpDefinition1.getCPDefinitionId());
 		}
+
+		_testUpdateCProductLatestVersionWithDraftCPDefinition();
 	}
 
 	@Test
@@ -3063,6 +3065,58 @@ public class CPDefinitionLocalServiceTest {
 				_workflowDefinitionLinkLocalService.
 					deleteWorkflowDefinitionLink(workflowDefinitionLink);
 			}
+		}
+	}
+
+	private void _testUpdateCProductLatestVersionWithDraftCPDefinition()
+		throws Exception {
+
+		CPDefinition cpDefinition1 = CPTestUtil.addCPDefinitionFromCatalog(
+			_commerceCatalog.getGroupId(), SimpleCPTypeConstants.NAME, false,
+			false);
+
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						CProductVersionConfiguration.class.getName(),
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).put(
+							"versionThreshold", 2
+						).build())) {
+
+			CPDefinition cpDefinition2 =
+				_cpDefinitionLocalService.copyCPDefinition(
+					cpDefinition1.getCPDefinitionId());
+
+			_cpDefinitionLocalService.updateStatus(
+				_serviceContext.getUserId(), cpDefinition2.getCPDefinitionId(),
+				WorkflowConstants.STATUS_APPROVED, _serviceContext,
+				Collections.emptyMap());
+
+			_cpDefinitionLocalService.copyCPDefinition(
+				cpDefinition2.getCPDefinitionId());
+
+			_cpDefinitionLocalService.deleteCPDefinition(
+				cpDefinition2.getCPDefinitionId());
+
+			CProduct cProduct = cpDefinition1.getCProduct();
+
+			Assert.assertEquals(3, cProduct.getLatestVersion());
+
+			_cpDefinitionLocalService.updateStatus(
+				_serviceContext.getUserId(), cpDefinition1.getCPDefinitionId(),
+				WorkflowConstants.STATUS_EXPIRED, _serviceContext,
+				Collections.emptyMap());
+
+			_cpDefinitionLocalService.deleteCPDefinitions(
+				cProduct.getCProductId(), WorkflowConstants.STATUS_DRAFT);
+
+			Assert.assertEquals(
+				cpDefinition1,
+				_cpDefinitionLocalService.getCPDefinitionByCProductId(
+					cProduct.getCProductId()));
 		}
 	}
 

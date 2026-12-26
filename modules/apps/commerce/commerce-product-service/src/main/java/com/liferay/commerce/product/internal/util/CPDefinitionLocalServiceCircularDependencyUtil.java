@@ -27,6 +27,16 @@ public class CPDefinitionLocalServiceCircularDependencyUtil {
 		return cpDefinitionLocalService.copyCPDefinition(cpDefinitionId);
 	}
 
+	public static CPDefinition fetchCPDefinitionByCProductId(
+		long cProductId, boolean excludeDraft) {
+
+		CPDefinitionLocalService cpDefinitionLocalService =
+			_cpDefinitionLocalServiceSnapshot.get();
+
+		return cpDefinitionLocalService.fetchCPDefinitionByCProductId(
+			cProductId, excludeDraft);
+	}
+
 	public static CPDefinition getCPDefinition(long cpDefinitionId)
 		throws PortalException {
 
@@ -34,6 +44,15 @@ public class CPDefinitionLocalServiceCircularDependencyUtil {
 			_cpDefinitionLocalServiceSnapshot.get();
 
 		return cpDefinitionLocalService.getCPDefinition(cpDefinitionId);
+	}
+
+	public static CPDefinition getCPDefinitionByCProductId(long cProductId)
+		throws PortalException {
+
+		CPDefinitionLocalService cpDefinitionLocalService =
+			_cpDefinitionLocalServiceSnapshot.get();
+
+		return cpDefinitionLocalService.getCPDefinitionByCProductId(cProductId);
 	}
 
 	public static boolean isVersionable(long cpDefinitionId) {

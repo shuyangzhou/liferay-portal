@@ -14,7 +14,6 @@ import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFacto
 import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMapFactory;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
@@ -45,6 +44,7 @@ import jakarta.portlet.PreferencesValidator;
 import jakarta.servlet.ServletContext;
 
 import java.util.Dictionary;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -77,46 +77,6 @@ public class PortletBagImpl implements PortletBag {
 		_filterString =
 			"(|(jakarta.portlet.name=" + portletName +
 				")(jakarta.portlet.name=ALL))";
-		_resourceBundleLoaderSnapshot = new Snapshot<>(
-			PortletBagImpl.class, ResourceBundleLoader.class,
-			StringBundler.concat(
-				"(&(resource.bundle.base.name=", getResourceBundleBaseName(),
-				")(servlet.context.name=",
-				servletContext.getServletContextName(), "))"),
-			true);
-
-		_configurationActionSnapshot = new Snapshot<>(
-			PortletBagImpl.class, ConfigurationAction.class, _filterString,
-			true);
-		_controlPanelEntrySnapshot = new Snapshot<>(
-			PortletBagImpl.class, ControlPanelEntry.class, _filterString, true);
-		_methodSnapshot = new Snapshot<>(
-			PortletBagImpl.class, Method.class, _filterString, true);
-		_messageListenerSnapshot = new Snapshot<>(
-			PortletBagImpl.class, MessageListener.class, _filterString, true);
-		_openSearchSnapshot = new Snapshot<>(
-			PortletBagImpl.class, OpenSearch.class, _filterString, true);
-		_permissionPropagatorSnapshot = new Snapshot<>(
-			PortletBagImpl.class, PermissionPropagator.class, _filterString,
-			true);
-		_portletConfigurationListenerSnapshot = new Snapshot<>(
-			PortletBagImpl.class, PortletConfigurationListener.class,
-			_filterString, true);
-		_portletLayoutListenerSnapshot = new Snapshot<>(
-			PortletBagImpl.class, PortletLayoutListener.class, _filterString,
-			true);
-		_preferencesValidatorSnapshot = new Snapshot<>(
-			PortletBagImpl.class, PreferencesValidator.class, _filterString,
-			true);
-		_socialRequestInterpreterSnapshot = new Snapshot<>(
-			PortletBagImpl.class, SocialRequestInterpreter.class, _filterString,
-			true);
-		_templateHandlerSnapshot = new Snapshot<>(
-			PortletBagImpl.class, TemplateHandler.class, _filterString, true);
-		_urlEncoderSnapshot = new Snapshot<>(
-			PortletBagImpl.class, URLEncoder.class, _filterString, true);
-		_webDAVStorageSnapshot = new Snapshot<>(
-			PortletBagImpl.class, WebDAVStorage.class, _filterString, true);
 	}
 
 	@Override
@@ -128,17 +88,15 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public void destroy() {
-		if (_serviceRegistrations == null) {
-			return;
+		if (_serviceRegistrations != null) {
+			for (ServiceRegistration<?> serviceRegistration :
+					_serviceRegistrations) {
+
+				serviceRegistration.unregister();
+			}
+
+			_serviceRegistrations.clear();
 		}
-
-		for (ServiceRegistration<?> serviceRegistration :
-				_serviceRegistrations) {
-
-			serviceRegistration.unregister();
-		}
-
-		_serviceRegistrations.clear();
 
 		for (ServiceTrackerList<?> serviceTrackerList :
 				_serviceTrackerListMap.values()) {
@@ -149,7 +107,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public ConfigurationAction getConfigurationActionInstance() {
-		return _configurationActionSnapshot.get();
+		return _getService(ConfigurationAction.class, _filterString);
 	}
 
 	/**
@@ -164,7 +122,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public ControlPanelEntry getControlPanelEntryInstance() {
-		return _controlPanelEntrySnapshot.get();
+		return _getService(ControlPanelEntry.class, _filterString);
 	}
 
 	/**
@@ -189,7 +147,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public OpenSearch getOpenSearchInstance() {
-		return _openSearchSnapshot.get();
+		return _getService(OpenSearch.class, _filterString);
 	}
 
 	/**
@@ -204,7 +162,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public PermissionPropagator getPermissionPropagatorInstance() {
-		return _permissionPropagatorSnapshot.get();
+		return _getService(PermissionPropagator.class, _filterString);
 	}
 
 	/**
@@ -219,7 +177,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public MessageListener getPopMessageListenerInstance() {
-		return _messageListenerSnapshot.get();
+		return _getService(MessageListener.class, _filterString);
 	}
 
 	/**
@@ -236,7 +194,7 @@ public class PortletBagImpl implements PortletBag {
 	public PortletConfigurationListener
 		getPortletConfigurationListenerInstance() {
 
-		return _portletConfigurationListenerSnapshot.get();
+		return _getService(PortletConfigurationListener.class, _filterString);
 	}
 
 	/**
@@ -280,7 +238,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public PortletLayoutListener getPortletLayoutListenerInstance() {
-		return _portletLayoutListenerSnapshot.get();
+		return _getService(PortletLayoutListener.class, _filterString);
 	}
 
 	/**
@@ -300,7 +258,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public PreferencesValidator getPreferencesValidatorInstance() {
-		return _preferencesValidatorSnapshot.get();
+		return _getService(PreferencesValidator.class, _filterString);
 	}
 
 	/**
@@ -315,8 +273,12 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public ResourceBundle getResourceBundle(Locale locale) {
-		ResourceBundleLoader resourceBundleLoader =
-			_resourceBundleLoaderSnapshot.get();
+		ResourceBundleLoader resourceBundleLoader = _getService(
+			ResourceBundleLoader.class,
+			StringBundler.concat(
+				"(&(resource.bundle.base.name=", getResourceBundleBaseName(),
+				")(servlet.context.name=",
+				_servletContext.getServletContextName(), "))"));
 
 		if (resourceBundleLoader == null) {
 			return LanguageResources.getResourceBundle(locale);
@@ -351,7 +313,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public SocialRequestInterpreter getSocialRequestInterpreterInstance() {
-		return _socialRequestInterpreterSnapshot.get();
+		return _getService(SocialRequestInterpreter.class, _filterString);
 	}
 
 	/**
@@ -375,7 +337,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public TemplateHandler getTemplateHandlerInstance() {
-		return _templateHandlerSnapshot.get();
+		return _getService(TemplateHandler.class, _filterString);
 	}
 
 	/**
@@ -395,7 +357,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public URLEncoder getURLEncoderInstance() {
-		return _urlEncoderSnapshot.get();
+		return _getService(URLEncoder.class, _filterString);
 	}
 
 	/**
@@ -426,7 +388,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public WebDAVStorage getWebDAVStorageInstance() {
-		return _webDAVStorageSnapshot.get();
+		return _getService(WebDAVStorage.class, _filterString);
 	}
 
 	/**
@@ -446,7 +408,7 @@ public class PortletBagImpl implements PortletBag {
 
 	@Override
 	public Method getXmlRpcMethodInstance() {
-		return _methodSnapshot.get();
+		return _getService(Method.class, _filterString);
 	}
 
 	/**
@@ -469,16 +431,34 @@ public class PortletBagImpl implements PortletBag {
 		_portletName = portletName;
 	}
 
-	private final <T> List<T> _getList(Class<?> clazz) {
-		ServiceTrackerList<Class<?>> serviceTrackerList =
-			_serviceTrackerListMap.computeIfAbsent(
-				clazz,
-				key ->
-					(ServiceTrackerList<Class<?>>)
-						(ServiceTrackerList)ServiceTrackerListFactory.open(
-							_bundleContext, clazz, _filterString));
+	private <T> List<T> _getList(Class<?> clazz) {
+		ServiceTrackerList<T> serviceTrackerList = _getServiceTrackerList(
+			clazz, _filterString);
 
-		return (List<T>)serviceTrackerList.toList();
+		return serviceTrackerList.toList();
+	}
+
+	private <T> T _getService(Class<T> clazz, String filterString) {
+		ServiceTrackerList<T> serviceTrackerList = _getServiceTrackerList(
+			clazz, filterString);
+
+		Iterator<T> iterator = serviceTrackerList.iterator();
+
+		if (iterator.hasNext()) {
+			return iterator.next();
+		}
+
+		return null;
+	}
+
+	@SuppressWarnings("unchecked")
+	private <T> ServiceTrackerList<T> _getServiceTrackerList(
+		Class<?> clazz, String filterString) {
+
+		return (ServiceTrackerList<T>)_serviceTrackerListMap.computeIfAbsent(
+			clazz,
+			key -> ServiceTrackerListFactory.open(
+				_bundleContext, clazz, filterString));
 	}
 
 	private static final BundleContext _bundleContext =
@@ -497,31 +477,14 @@ public class PortletBagImpl implements PortletBag {
 	private static final ScopedServiceTrackerMap<PortletDataHandler>
 		_serviceTrackerMap;
 
-	private final Snapshot<ConfigurationAction> _configurationActionSnapshot;
-	private final Snapshot<ControlPanelEntry> _controlPanelEntrySnapshot;
 	private final String _filterString;
-	private final Snapshot<MessageListener> _messageListenerSnapshot;
-	private final Snapshot<Method> _methodSnapshot;
-	private final Snapshot<OpenSearch> _openSearchSnapshot;
-	private final Snapshot<PermissionPropagator> _permissionPropagatorSnapshot;
-	private final Snapshot<PortletConfigurationListener>
-		_portletConfigurationListenerSnapshot;
 	private Portlet _portletInstance;
-	private final Snapshot<PortletLayoutListener>
-		_portletLayoutListenerSnapshot;
 	private String _portletName;
-	private final Snapshot<PreferencesValidator> _preferencesValidatorSnapshot;
 	private final String _resourceBundleBaseName;
-	private final Snapshot<ResourceBundleLoader> _resourceBundleLoaderSnapshot;
 	private final List<ServiceRegistration<?>> _serviceRegistrations;
-	private final Map<Class<?>, ServiceTrackerList<Class<?>>>
-		_serviceTrackerListMap = new ConcurrentHashMap<>();
+	private final Map<Class<?>, ServiceTrackerList<?>> _serviceTrackerListMap =
+		new ConcurrentHashMap<>();
 	private final ServletContext _servletContext;
-	private final Snapshot<SocialRequestInterpreter>
-		_socialRequestInterpreterSnapshot;
-	private final Snapshot<TemplateHandler> _templateHandlerSnapshot;
-	private final Snapshot<URLEncoder> _urlEncoderSnapshot;
-	private final Snapshot<WebDAVStorage> _webDAVStorageSnapshot;
 
 	@SuppressWarnings("deprecation")
 	private static class PermissionPropagatorServiceTrackerCustomizer

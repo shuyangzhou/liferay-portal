@@ -85,7 +85,9 @@ public class DDMValueUtil {
 
 		if (Objects.equals(DDMFormFieldType.DATE, ddmFormField.getType()) ||
 			Objects.equals(
-				DDMFormFieldTypeConstants.DATE, ddmFormField.getType())) {
+				DDMFormFieldTypeConstants.DATE, ddmFormField.getType()) ||
+			Objects.equals(
+				DDMFormFieldTypeConstants.DATE_TIME, ddmFormField.getType())) {
 
 			return _toDateValue(
 				contentFieldValue, ddmFormField, localizedContentFieldValues,
@@ -231,18 +233,32 @@ public class DDMValueUtil {
 	}
 
 	private static String _toDateString(
-		ContentFieldValue contentFieldValue, Locale locale) {
+		ContentFieldValue contentFieldValue, DDMFormField ddmFormField,
+		Locale locale) {
 
-		if (Validator.isNull(contentFieldValue.getData())) {
+		String data = contentFieldValue.getData();
+
+		if (Validator.isNull(data)) {
 			return StringPool.BLANK;
+		}
+
+		String inputPattern = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+		String outputPattern = "yyyy-MM-dd";
+
+		if (Objects.equals(
+				DDMFormFieldTypeConstants.DATE_TIME, ddmFormField.getType())) {
+
+			outputPattern = "yyyy-MM-dd HH:mm";
+
+			if (!data.contains("T")) {
+				inputPattern = outputPattern;
+			}
 		}
 
 		try {
 			return DateUtil.getDate(
-				DateUtil.parseDate(
-					"yyyy-MM-dd'T'HH:mm:ss'Z'", contentFieldValue.getData(),
-					locale),
-				"yyyy-MM-dd", locale);
+				DateUtil.parseDate(inputPattern, data, locale), outputPattern,
+				locale);
 		}
 		catch (ParseException parseException) {
 			throw new BadRequestException(
@@ -260,11 +276,13 @@ public class DDMValueUtil {
 		if (ddmFormField.isLocalizable()) {
 			return _toLocalizedValue(
 				contentFieldValue, localizedContentFieldValues,
-				DDMValueUtil::_toDateString, preferredLocale);
+				(localizedContentFieldValue, locale) -> _toDateString(
+					localizedContentFieldValue, ddmFormField, locale),
+				preferredLocale);
 		}
 
 		return new UnlocalizedValue(
-			_toDateString(contentFieldValue, preferredLocale));
+			_toDateString(contentFieldValue, ddmFormField, preferredLocale));
 	}
 
 	private static Value _toDocumentLibraryValue(

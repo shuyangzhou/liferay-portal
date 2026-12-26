@@ -55,9 +55,9 @@ public class CommercePaymentEntryRefundTypeImpl
 
 		try {
 			if (JSONUtil.isJSONObject(value)) {
-				JSONObject jsonObject = _jsonFactory.createJSONObject(value);
+				JSONObject jsonObject = jsonFactory.createJSONObject(value);
 
-				value = jsonObject.getString(_language.getLanguageId(locale));
+				value = jsonObject.getString(language.getLanguageId(locale));
 			}
 		}
 		catch (JSONException jsonException) {
@@ -104,16 +104,16 @@ public class CommercePaymentEntryRefundTypeImpl
 				CommercePaymentEntryRefundTypeConfiguration.class, properties);
 	}
 
+	@Reference
+	protected JSONFactory jsonFactory;
+
+	@Reference
+	protected Language language;
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommercePaymentEntryRefundTypeImpl.class);
 
 	private volatile CommercePaymentEntryRefundTypeConfiguration
 		_commercePaymentEntryRefundTypeConfiguration;
-
-	@Reference
-	private JSONFactory _jsonFactory;
-
-	@Reference
-	private Language _language;
 
 }

@@ -6,14 +6,17 @@
 package com.liferay.dispatch.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.dispatch.executor.DispatchTaskClusterMode;
 import com.liferay.dispatch.executor.DispatchTaskExecutorRegistry;
 import com.liferay.dispatch.rest.client.dto.v1_0.DispatchTrigger;
+import com.liferay.dispatch.service.DispatchTriggerLocalService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
+import org.junit.Assert;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,6 +46,12 @@ public class DispatchTriggerResourceTest
 	@Test
 	public void testPostDispatchTrigger() throws Exception {
 		_addDispatchTrigger(randomDispatchTrigger());
+
+		_testPostDispatchTriggerWithDuplicateName();
+		_testPostDispatchTriggerWithInvalidDispatchTaskExecutorType();
+		_testPostDispatchTriggerWithInvalidName();
+		_testPostDispatchTriggerWithInvalidTimeZoneId();
+		_testPostDispatchTriggerWithSchedule();
 	}
 
 	@Override
@@ -63,11 +72,11 @@ public class DispatchTriggerResourceTest
 	protected DispatchTrigger randomDispatchTrigger() throws Exception {
 		return new DispatchTrigger() {
 			{
-				active = RandomTestUtil.randomBoolean();
+				active = false;
 				companyId = RandomTestUtil.randomLong();
-				cronExpression = StringUtil.toLowerCase(
-					RandomTestUtil.randomString());
-				dispatchTaskClusterMode = RandomTestUtil.randomInt();
+				cronExpression = "0 0 0 1 1 ?";
+				dispatchTaskClusterMode =
+					DispatchTaskClusterMode.NOT_APPLICABLE.getMode();
 				dispatchTaskExecutorType = SetUtil.randomElement(
 					_dispatchTaskExecutorRegistry.
 						getDispatchTaskExecutorTypes());
@@ -81,8 +90,7 @@ public class DispatchTriggerResourceTest
 				overlapAllowed = RandomTestUtil.randomBoolean();
 				startDate = RandomTestUtil.nextDate();
 				system = RandomTestUtil.randomBoolean();
-				timeZoneId = StringUtil.toLowerCase(
-					RandomTestUtil.randomString());
+				timeZoneId = "UTC";
 				userId = RandomTestUtil.randomLong();
 			}
 		};
@@ -102,7 +110,91 @@ public class DispatchTriggerResourceTest
 		return dispatchTriggerResource.postDispatchTrigger(dispatchTrigger);
 	}
 
+	private void _testPostDispatchTriggerWithDuplicateName() throws Exception {
+		DispatchTrigger postDispatchTrigger = _addDispatchTrigger(
+			randomDispatchTrigger());
+
+		DispatchTrigger randomDispatchTrigger = randomDispatchTrigger();
+
+		randomDispatchTrigger.setName(postDispatchTrigger.getName());
+
+		assertHttpResponseStatusCode(
+			409,
+			dispatchTriggerResource.postDispatchTriggerHttpResponse(
+				randomDispatchTrigger));
+	}
+
+	private void _testPostDispatchTriggerWithInvalidDispatchTaskExecutorType()
+		throws Exception {
+
+		DispatchTrigger randomDispatchTrigger = randomDispatchTrigger();
+
+		randomDispatchTrigger.setDispatchTaskExecutorType(
+			RandomTestUtil.randomString());
+
+		assertHttpResponseStatusCode(
+			400,
+			dispatchTriggerResource.postDispatchTriggerHttpResponse(
+				randomDispatchTrigger));
+	}
+
+	private void _testPostDispatchTriggerWithInvalidName() throws Exception {
+		DispatchTrigger randomDispatchTrigger = randomDispatchTrigger();
+
+		randomDispatchTrigger.setName("");
+
+		assertHttpResponseStatusCode(
+			400,
+			dispatchTriggerResource.postDispatchTriggerHttpResponse(
+				randomDispatchTrigger));
+	}
+
+	private void _testPostDispatchTriggerWithInvalidTimeZoneId()
+		throws Exception {
+
+		DispatchTrigger randomDispatchTrigger = randomDispatchTrigger();
+
+		randomDispatchTrigger.setTimeZoneId(RandomTestUtil.randomString());
+
+		assertHttpResponseStatusCode(
+			400,
+			dispatchTriggerResource.postDispatchTriggerHttpResponse(
+				randomDispatchTrigger));
+	}
+
+	private void _testPostDispatchTriggerWithSchedule() throws Exception {
+		DispatchTrigger randomDispatchTrigger = randomDispatchTrigger();
+
+		randomDispatchTrigger.setActive(true);
+		randomDispatchTrigger.setOverlapAllowed(true);
+		randomDispatchTrigger.setTimeZoneId("America/Los_Angeles");
+
+		DispatchTrigger postDispatchTrigger = _addDispatchTrigger(
+			randomDispatchTrigger);
+
+		try {
+			Assert.assertTrue(postDispatchTrigger.getActive());
+			Assert.assertEquals(
+				randomDispatchTrigger.getCronExpression(),
+				postDispatchTrigger.getCronExpression());
+			Assert.assertTrue(postDispatchTrigger.getOverlapAllowed());
+			Assert.assertEquals(
+				randomDispatchTrigger.getTimeZoneId(),
+				postDispatchTrigger.getTimeZoneId());
+			Assert.assertNotNull(
+				_dispatchTriggerLocalService.getNextFireDate(
+					postDispatchTrigger.getId()));
+		}
+		finally {
+			_dispatchTriggerLocalService.deleteDispatchTrigger(
+				postDispatchTrigger.getId());
+		}
+	}
+
 	@Inject
 	private DispatchTaskExecutorRegistry _dispatchTaskExecutorRegistry;
+
+	@Inject
+	private DispatchTriggerLocalService _dispatchTriggerLocalService;
 
 }

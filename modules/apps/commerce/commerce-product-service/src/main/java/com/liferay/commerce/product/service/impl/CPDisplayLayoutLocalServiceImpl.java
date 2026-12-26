@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -267,19 +266,10 @@ public class CPDisplayLayoutLocalServiceImpl
 		Indexer<CPDisplayLayout> indexer =
 			IndexerRegistryUtil.nullSafeGetIndexer(CPDisplayLayout.class);
 
-		for (int i = 0; i < 10; i++) {
-			Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
+		Hits hits = indexer.search(searchContext, _SELECTED_FIELD_NAMES);
 
-			List<CPDisplayLayout> cpDisplayLayouts = _getCPDisplayLayouts(hits);
-
-			if (cpDisplayLayouts != null) {
-				return new BaseModelSearchResult<>(
-					cpDisplayLayouts, hits.getLength());
-			}
-		}
-
-		throw new SearchException(
-			"Unable to fix the search index after 10 attempts");
+		return new BaseModelSearchResult<>(
+			_getCPDisplayLayouts(hits), hits.getLength());
 	}
 
 	private void _validate(

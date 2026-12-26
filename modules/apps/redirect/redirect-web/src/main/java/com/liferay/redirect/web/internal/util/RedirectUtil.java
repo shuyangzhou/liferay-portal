@@ -10,6 +10,8 @@ import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 
+import java.net.IDN;
+
 import java.util.NavigableMap;
 
 /**
@@ -26,11 +28,9 @@ public class RedirectUtil {
 
 		LayoutSet layoutSet = group.getPublicLayoutSet();
 
-		NavigableMap<String, String> virtualHostnames =
-			layoutSet.getVirtualHostnames();
-
-		if (virtualHostnames.isEmpty() ||
-			!_matchesHostname(groupBaseURL, virtualHostnames)) {
+		if (!_hasHostname(
+				HttpComponentsUtil.getDomain(themeDisplay.getPortalURL()),
+				layoutSet.getVirtualHostnames())) {
 
 			groupBaseURL.append(group.getPathFriendlyURL(false, themeDisplay));
 			groupBaseURL.append(
@@ -40,14 +40,14 @@ public class RedirectUtil {
 		return groupBaseURL.toString();
 	}
 
-	private static boolean _matchesHostname(
-		StringBuilder friendlyURLBase,
-		NavigableMap<String, String> virtualHostnames) {
+	private static boolean _hasHostname(
+		String hostname, NavigableMap<String, String> virtualHostnames) {
 
-		for (String virtualHostname : virtualHostnames.keySet()) {
-			if (friendlyURLBase.indexOf(virtualHostname) != -1) {
-				return true;
-			}
+		if (virtualHostnames.containsKey(hostname) ||
+			(hostname.contains("xn--") &&
+			 virtualHostnames.containsKey(IDN.toUnicode(hostname)))) {
+
+			return true;
 		}
 
 		return false;

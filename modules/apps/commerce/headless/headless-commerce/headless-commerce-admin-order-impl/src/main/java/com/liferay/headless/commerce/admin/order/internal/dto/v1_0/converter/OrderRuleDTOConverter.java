@@ -66,6 +66,7 @@ public class OrderRuleDTOConverter
 				setExternalReferenceCode(corEntry::getExternalReferenceCode);
 				setId(corEntry::getCOREntryId);
 				setName(corEntry::getName);
+				setPriority(() -> (double)corEntry.getPriority());
 				setType(corEntry::getType);
 				setTypeSettings(corEntry::getTypeSettings);
 				setWorkflowStatusInfo(

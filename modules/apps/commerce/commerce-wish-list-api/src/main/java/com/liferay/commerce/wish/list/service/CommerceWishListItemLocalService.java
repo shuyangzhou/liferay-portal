@@ -138,6 +138,8 @@ public interface CommerceWishListItemLocalService
 	@Deprecated
 	public void deleteCommerceWishListItemsByCPInstanceId(long cpInstanceId);
 
+	public void deleteCommerceWishListItemsByCProductId(long cProductId);
+
 	/**
 	 * @throws PortalException
 	 */
@@ -302,4 +304,4 @@ public interface CommerceWishListItemLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1398876964
+// LIFERAY-SERVICE-BUILDER-HASH:1723072592

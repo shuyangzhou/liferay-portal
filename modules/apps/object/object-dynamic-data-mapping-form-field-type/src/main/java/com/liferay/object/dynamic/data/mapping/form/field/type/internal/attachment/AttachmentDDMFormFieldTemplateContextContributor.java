@@ -53,6 +53,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -139,7 +140,7 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 			"fileEntryProperties",
 			_getFileEntryProperties(
 				ddmFormField, ddmFormFieldRenderingContext,
-				localizedObjectField, themeDisplay)
+				localizedObjectField, objectField, themeDisplay)
 		).put(
 			"fileSource", ddmFormField.getProperty("fileSource")
 		).put(
@@ -187,7 +188,8 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 	private Object _getFileEntryProperties(
 		DDMFormField ddmFormField,
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
-		boolean localizedObjectField, ThemeDisplay themeDisplay) {
+		boolean localizedObjectField, ObjectField objectField,
+		ThemeDisplay themeDisplay) {
 
 		if (localizedObjectField) {
 			JSONObject localizedValueJSONObject =
@@ -201,7 +203,7 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 				localizedValue.put(
 					entry.getKey(),
 					_getFileEntryProperties(
-						ddmFormField, themeDisplay,
+						ddmFormField, objectField, themeDisplay,
 						GetterUtil.getLong(entry.getValue())));
 			}
 
@@ -209,12 +211,17 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 		}
 
 		return _getFileEntryProperties(
-			ddmFormField, themeDisplay,
+			ddmFormField, objectField, themeDisplay,
 			GetterUtil.getLong(ddmFormFieldRenderingContext.getValue()));
 	}
 
 	private Map<String, String> _getFileEntryProperties(
-		DDMFormField ddmFormField, ThemeDisplay themeDisplay, long value) {
+		DDMFormField ddmFormField, ObjectField objectField,
+		ThemeDisplay themeDisplay, long value) {
+
+		if (value == 0) {
+			return Collections.emptyMap();
+		}
 
 		try {
 			FileEntry fileEntry = _dlAppLocalService.getFileEntry(value);
@@ -243,10 +250,7 @@ public class AttachmentDDMFormFieldTemplateContextContributor
 						GetterUtil.getString(
 							ddmFormField.getProperty(
 								"objectDefinitionExternalReferenceCode")),
-						objectEntry, _objectEntryService,
-						_objectFieldLocalService.fetchObjectField(
-							GetterUtil.getLong(
-								ddmFormField.getProperty("objectFieldId"))),
+						objectEntry, _objectEntryService, objectField,
 						_getPermissionChecker(themeDisplay), themeDisplay);
 				}
 			).put(

@@ -23,8 +23,6 @@ import jakarta.portlet.PortletRequest;
 import java.util.Date;
 import java.util.Properties;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * @author Iván Zaera Avellón
@@ -99,16 +97,7 @@ public class CustomElementCETImplFactoryImpl
 			}
 		}
 
-		String friendlyURLMapping = newCustomElementCET.getFriendlyURLMapping();
-
-		Matcher matcher = _friendlyURLMappingPattern.matcher(
-			friendlyURLMapping);
-
-		if (!matcher.matches()) {
-			throw new ClientExtensionEntryTypeSettingsException(
-				"Invalid friendly URL mapping: " + friendlyURLMapping,
-				"friendly-url-mapping-x-is-invalid", friendlyURLMapping);
-		}
+		validateFriendlyURLMapping(newCustomElementCET.getFriendlyURLMapping());
 
 		String htmlElementName = newCustomElementCET.getHTMLElementName();
 
@@ -183,9 +172,6 @@ public class CustomElementCETImplFactoryImpl
 				"the-instanceable-value-cannot-be-changed");
 		}
 	}
-
-	private static final Pattern _friendlyURLMappingPattern = Pattern.compile(
-		"[A-Za-z0-9-_]*");
 
 	private final Set<String> _reservedHTMLElementNames = SetUtil.fromArray(
 		"annotation-xml", "color-profile", "font-face", "font-face-format",

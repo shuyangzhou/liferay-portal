@@ -5,11 +5,8 @@
 
 package com.liferay.commerce.product.content.web.internal.fragment.renderer;
 
-import com.liferay.commerce.constants.CommerceWebKeys;
-import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
-import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.info.constants.InfoDisplayWebKeys;
@@ -76,18 +73,12 @@ public class RequestQuoteFragmentRenderer implements FragmentRenderer {
 				_servletContext.getRequestDispatcher(
 					"/fragment/renderer/request_quote/page.jsp");
 
-			CommerceContext commerceContext =
-				(CommerceContext)httpServletRequest.getAttribute(
-					CommerceWebKeys.COMMERCE_CONTEXT);
-
 			CPDefinition cpDefinition = (CPDefinition)infoItem;
 
 			httpServletRequest.setAttribute(
 				"liferay-commerce:request-quote:cpCatalogEntry",
 				_cpDefinitionHelper.getCPCatalogEntry(
-					CommerceUtil.getCommerceAccountId(commerceContext),
-					commerceContext.getCommerceChannelGroupId(),
-					cpDefinition.getCPDefinitionId(),
+					0, 0, cpDefinition.getCPDefinitionId(),
 					_portal.getLocale(httpServletRequest), false));
 
 			String namespace = (String)httpServletRequest.getAttribute(

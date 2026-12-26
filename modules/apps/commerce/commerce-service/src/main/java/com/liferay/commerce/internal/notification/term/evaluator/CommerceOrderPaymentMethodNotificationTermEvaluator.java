@@ -70,8 +70,12 @@ public class CommerceOrderPaymentMethodNotificationTermEvaluator
 
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
 			_commercePaymentMethodGroupRelLocalService.
-				getCommercePaymentMethodGroupRel(
+				fetchCommercePaymentMethodGroupRel(
 					commerceOrder.getGroupId(), paymentMethodKey);
+
+		if (commercePaymentMethodGroupRel == null) {
+			return null;
+		}
 
 		User user = _userLocalService.getUser(commerceOrder.getUserId());
 

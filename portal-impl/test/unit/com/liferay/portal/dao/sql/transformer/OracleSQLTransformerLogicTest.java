@@ -8,6 +8,8 @@ package com.liferay.portal.dao.sql.transformer;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.dao.orm.common.SQLTransformer;
 import com.liferay.portal.kernel.dao.db.DBType;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
@@ -46,9 +48,23 @@ public class OracleSQLTransformerLogicTest
 
 	@Test
 	public void testReplaceEscape() {
-		Assert.assertEquals(
-			"select foo from Foo where foo LIKE ? ESCAPE '\\'",
-			SQLTransformer.transform("select foo from Foo where foo LIKE ?"));
+		String sql = "select foo from Foo where foo LIKE ?";
+
+		Assert.assertEquals(sql, SQLTransformer.transform(sql));
+
+		PropsUtil.set(
+			PropsKeys.CUSTOM_SQL_AUTO_ESCAPE_WILDCARDS_ENABLED, "true");
+
+		try {
+			SQLTransformer.reloadSQLTransformer();
+
+			Assert.assertEquals(
+				sql + " ESCAPE '\\'", SQLTransformer.transform(sql));
+		}
+		finally {
+			PropsUtil.set(
+				PropsKeys.CUSTOM_SQL_AUTO_ESCAPE_WILDCARDS_ENABLED, "false");
+		}
 	}
 
 	@Override

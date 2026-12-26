@@ -173,8 +173,15 @@ public class ProductDTOConverter
 				setProductChannelFilter(cpDefinition::isChannelFilterEnabled);
 				setProductId(cProduct::getCProductId);
 				setProductStatus(cpDefinition::getStatus);
-				setProductType(cpType::getName);
-				setProductTypeI18n(() -> cpType.getLabel(locale));
+				setProductType(cpDefinition::getProductTypeName);
+				setProductTypeI18n(
+					() -> {
+						if (cpType == null) {
+							return null;
+						}
+
+						return cpType.getLabel(locale);
+					});
 				setShortDescription(
 					() -> LanguageUtils.getLanguageIdMap(
 						cpDefinition.getShortDescriptionMap()));

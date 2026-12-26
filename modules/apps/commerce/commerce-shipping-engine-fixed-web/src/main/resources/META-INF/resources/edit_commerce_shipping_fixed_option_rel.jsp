@@ -90,7 +90,7 @@ CommerceShippingFixedOptionRel commerceShippingFixedOptionRel = commerceShipping
 				<aui:validator name="number" />
 			</aui:input>
 
-			<aui:input label="price-per-unit-of-weight" name="rateUnitWeightPrice" suffix="<%= HtmlUtil.escape(commerceShippingFixedOptionRelsDisplayContext.getCommerceCurrencyCode()) %>" type="text" value="<%= (commerceShippingFixedOptionRel == null) ? BigDecimal.ZERO : commerceShippingFixedOptionRelsDisplayContext.round(commerceShippingFixedOptionRel.getRateUnitWeightPrice()) %>">
+			<aui:input label="price-per-unit-of-weight" name="rateUnitWeightPrice" suffix="<%= HtmlUtil.escape(commerceShippingFixedOptionRelsDisplayContext.getCommerceCurrencyCode()) %>" type="text" value="<%= commerceShippingFixedOptionRelsDisplayContext.getRateUnitWeightPrice() %>">
 				<aui:validator name="number" />
 			</aui:input>
 

@@ -187,7 +187,7 @@ public class CSDiagramEntryLocalServiceImpl
 		csDiagramEntry.setSku(sku);
 		csDiagramEntry.setExpandoBridgeAttributes(serviceContext);
 
-		return csDiagramEntryPersistence.update(csDiagramEntry);
+		return csDiagramEntryLocalService.updateCSDiagramEntry(csDiagramEntry);
 	}
 
 	private void _validate(

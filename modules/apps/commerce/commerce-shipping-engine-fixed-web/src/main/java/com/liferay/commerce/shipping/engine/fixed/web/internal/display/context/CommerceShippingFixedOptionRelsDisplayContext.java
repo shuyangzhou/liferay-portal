@@ -40,6 +40,8 @@ import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
+import java.math.BigDecimal;
+
 import java.util.List;
 
 /**
@@ -195,6 +197,22 @@ public class CommerceShippingFixedOptionRelsDisplayContext
 				dropdownItem.setTarget("sidePanel");
 			}
 		).build();
+	}
+
+	public String getRateUnitWeightPrice() throws PortalException {
+		CommerceShippingFixedOptionRel commerceShippingFixedOptionRel =
+			getCommerceShippingFixedOptionRel();
+
+		if (commerceShippingFixedOptionRel == null) {
+			return "0";
+		}
+
+		BigDecimal rateUnitWeightPrice =
+			commerceShippingFixedOptionRel.getRateUnitWeightPrice();
+
+		rateUnitWeightPrice = rateUnitWeightPrice.stripTrailingZeros();
+
+		return rateUnitWeightPrice.toPlainString();
 	}
 
 	public long getRegionId() throws PortalException {

@@ -25,9 +25,16 @@ public class BlogsEntryModelListener extends BaseModelListener<BlogsEntry> {
 	public void onBeforeRemove(BlogsEntry blogsEntry)
 		throws ModelListenerException {
 
-		_sharingEntryLocalService.deleteSharingEntries(
-			_classNameLocalService.getClassNameId(BlogsEntry.class.getName()),
-			blogsEntry.getEntryId());
+		long classNameId = _classNameLocalService.getClassNameId(
+			BlogsEntry.class.getName());
+
+		int count = _sharingEntryLocalService.getSharingEntriesCount(
+			classNameId, blogsEntry.getEntryId());
+
+		if (count > 0) {
+			_sharingEntryLocalService.deleteSharingEntries(
+				classNameId, blogsEntry.getEntryId());
+		}
 	}
 
 	@Reference

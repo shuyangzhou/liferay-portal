@@ -23,6 +23,7 @@ import jakarta.portlet.ResourceURL;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.Collection;
 import java.util.Locale;
 
 /**
@@ -88,6 +89,21 @@ public class ResourceResponseImpl
 	@Override
 	public String getLifecycle() {
 		return PortletRequest.RESOURCE_PHASE;
+	}
+
+	@Override
+	public String getProperty(String key) {
+		return httpServletResponse.getHeader(key);
+	}
+
+	@Override
+	public Collection<String> getPropertyNames() {
+		return httpServletResponse.getHeaderNames();
+	}
+
+	@Override
+	public Collection<String> getPropertyValues(String key) {
+		return httpServletResponse.getHeaders(key);
 	}
 
 	@Override

@@ -39,28 +39,22 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class DigitalSalesRoomManagementPanelCategory extends BasePanelCategory {
 
-	@Override
-	public String getKey() {
-		return _KEY;
-	}
+	public static final String KEY = "commerce.digital_sales_room_management";
 
-	@Override
-	public String getLabel(Locale locale) {
-		return _language.get(locale, "digital-sales-room-management");
-	}
-
-	@Override
-	public boolean isShow(PermissionChecker permissionChecker, Group group)
+	public static boolean isShow(
+			GroupLocalService groupLocalService,
+			LayoutLocalService layoutLocalService,
+			PermissionChecker permissionChecker)
 		throws PortalException {
 
-		group = _groupLocalService.fetchGroup(
+		Group group = groupLocalService.fetchGroup(
 			permissionChecker.getCompanyId(), GroupConstants.DSR);
 
 		if ((group == null) || DSRUtil.isExpired()) {
 			return false;
 		}
 
-		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
+		Layout layout = layoutLocalService.fetchLayoutByFriendlyURL(
 			group.getGroupId(), false, DSRConstants.DSR_HOME_FRIENDLY_URL);
 
 		if ((layout == null) ||
@@ -74,7 +68,23 @@ public class DigitalSalesRoomManagementPanelCategory extends BasePanelCategory {
 			permissionChecker, ActionKeys.VIEW_CONTROL_PANEL);
 	}
 
-	private static final String _KEY = "commerce.digital_sales_room_management";
+	@Override
+	public String getKey() {
+		return KEY;
+	}
+
+	@Override
+	public String getLabel(Locale locale) {
+		return _language.get(locale, "digital-sales-room-management");
+	}
+
+	@Override
+	public boolean isShow(PermissionChecker permissionChecker, Group group)
+		throws PortalException {
+
+		return isShow(
+			_groupLocalService, _layoutLocalService, permissionChecker);
+	}
 
 	@Reference
 	private GroupLocalService _groupLocalService;

@@ -5,6 +5,24 @@
 
 const DISCOUNT_LEVEL_PREFIX = 'discountPercentageLevel';
 
+const REGEX_DECIMALS = /[.,\u066b]\p{Nd}*$/u;
+
+const REGEX_NO_NUMBER = /[^\p{Nd}.,\u066b-]/gu;
+
+const REGEX_POSITIVE_NUMBER =
+	/^[^-]*(?![0\u0660\u06f0\u0966\u09e6\u1040])\p{Nd}/u;
+
+const REGEX_TRAILING_ZEROS = /[.,\u066b]?[0\u0660\u06f0\u0966\u09e6\u1040]+$/;
+
+function formatPercentage(percentage) {
+	return percentage
+		.toString()
+		.replace(REGEX_NO_NUMBER, '')
+		.replace(REGEX_DECIMALS, (decimals) =>
+			decimals.replace(REGEX_TRAILING_ZEROS, '')
+		);
+}
+
 export function adaptLegacyPriceModel(priceModel) {
 	if (`${DISCOUNT_LEVEL_PREFIX}1` in priceModel) {
 		return priceModel;
@@ -24,28 +42,19 @@ export function adaptLegacyPriceModel(priceModel) {
 	} = priceModel;
 
 	return {
-		discountPercentage: parseFloat(discountPercentage || 0),
+		discountPercentage: formatPercentage(discountPercentage || 0),
 		finalPriceFormatted: finalPrice || priceFormatted || price,
 		price,
 		priceFormatted: priceFormatted || price,
 		priceOnApplication: priceOnApplication || false,
 		pricingQuantityPrice,
 		pricingQuantityPriceFormatted,
-
-		/**
-		 * The following matches numbers in the
-		 * string value (e.g. "% 90.00" => "9")
-		 * and is solely needed to check
-		 * that the promoPrice value is non-null.
-		 *
-		 * Then the promoPriceFormatted must be used.
-		 */
-		promoPrice: promoPrice ? promoPrice.toString().match(/\d/gi)[0] : '0',
+		promoPrice: promoPrice || '0',
 		promoPriceFormatted: promoPriceFormatted || promoPrice,
-		...(discountPercentages || ['0', '0', '0', '0']).reduce(
+		...(discountPercentages || [0, 0, 0, 0]).reduce(
 			(discountLevels, percentage, i) => ({
 				...discountLevels,
-				[`${DISCOUNT_LEVEL_PREFIX}${i + 1}`]: parseFloat(percentage),
+				[`${DISCOUNT_LEVEL_PREFIX}${i + 1}`]: percentage,
 			}),
 			{}
 		),
@@ -55,7 +64,9 @@ export function adaptLegacyPriceModel(priceModel) {
 export function collectDiscountLevels(price) {
 	return Object.keys(price).reduce((levels, key) => {
 		if (key.startsWith(DISCOUNT_LEVEL_PREFIX)) {
-			levels.push(price[key].toFixed(2));
+			const level = price[key];
+
+			levels.push(typeof level === 'number' ? level.toFixed(2) : level);
 		}
 
 		return levels;
@@ -63,5 +74,5 @@ export function collectDiscountLevels(price) {
 }
 
 export function isNonnull(...values) {
-	return !!values.find((value) => parseFloat(value) > 0);
+	return values.some((value) => REGEX_POSITIVE_NUMBER.test(value));
 }

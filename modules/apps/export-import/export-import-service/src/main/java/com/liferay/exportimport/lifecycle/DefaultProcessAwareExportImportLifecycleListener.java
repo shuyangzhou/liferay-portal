@@ -52,19 +52,20 @@ public class DefaultProcessAwareExportImportLifecycleListener
 			if (code ==
 					ExportImportLifecycleConstants.EVENT_LAYOUT_EXPORT_FAILED) {
 
-				onProcessFailed(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessFailed(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_LAYOUT_EXPORT_STARTED) {
 
-				onProcessStarted(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessStarted(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_LAYOUT_EXPORT_SUCCEEDED) {
 
-				onProcessSucceeded(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessSucceeded(
+					exportImportLifecycleEvent);
 			}
 		}
 		else if (processFlag ==
@@ -74,19 +75,20 @@ public class DefaultProcessAwareExportImportLifecycleListener
 			if (code ==
 					ExportImportLifecycleConstants.EVENT_LAYOUT_IMPORT_FAILED) {
 
-				onProcessFailed(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessFailed(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_LAYOUT_IMPORT_STARTED) {
 
-				onProcessStarted(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessStarted(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_LAYOUT_IMPORT_SUCCEEDED) {
 
-				onProcessSucceeded(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessSucceeded(
+					exportImportLifecycleEvent);
 			}
 		}
 		else if (processFlag ==
@@ -100,7 +102,7 @@ public class DefaultProcessAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PUBLICATION_LAYOUT_REMOTE_FAILED)) {
 
-				onProcessFailed(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessFailed(exportImportLifecycleEvent);
 			}
 			else if ((code ==
 						ExportImportLifecycleConstants.
@@ -109,7 +111,7 @@ public class DefaultProcessAwareExportImportLifecycleListener
 						 ExportImportLifecycleConstants.
 							 EVENT_PUBLICATION_LAYOUT_REMOTE_STARTED)) {
 
-				onProcessStarted(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessStarted(exportImportLifecycleEvent);
 			}
 			else if ((code ==
 						ExportImportLifecycleConstants.
@@ -118,7 +120,8 @@ public class DefaultProcessAwareExportImportLifecycleListener
 						 ExportImportLifecycleConstants.
 							 EVENT_PUBLICATION_LAYOUT_REMOTE_SUCCEEDED)) {
 
-				onProcessSucceeded(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessSucceeded(
+					exportImportLifecycleEvent);
 			}
 		}
 		else if (processFlag ==
@@ -129,19 +132,20 @@ public class DefaultProcessAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PORTLET_EXPORT_FAILED) {
 
-				onProcessFailed(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessFailed(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_PORTLET_EXPORT_STARTED) {
 
-				onProcessStarted(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessStarted(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_PORTLET_EXPORT_SUCCEEDED) {
 
-				onProcessSucceeded(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessSucceeded(
+					exportImportLifecycleEvent);
 			}
 		}
 		else if (processFlag ==
@@ -152,65 +156,55 @@ public class DefaultProcessAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PORTLET_IMPORT_FAILED) {
 
-				onProcessFailed(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessFailed(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_PORTLET_IMPORT_STARTED) {
 
-				onProcessStarted(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessStarted(exportImportLifecycleEvent);
 			}
 			else if (code ==
 						ExportImportLifecycleConstants.
 							EVENT_PORTLET_IMPORT_SUCCEEDED) {
 
-				onProcessSucceeded(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessSucceeded(
+					exportImportLifecycleEvent);
 			}
 		}
 		else if (processFlag ==
 					ExportImportLifecycleConstants.
 						PROCESS_FLAG_PORTLET_STAGING_IN_PROCESS) {
 
-			if (code ==
+			if ((code ==
 					ExportImportLifecycleConstants.
-						EVENT_PUBLICATION_PORTLET_LOCAL_FAILED) {
+						EVENT_PUBLICATION_PORTLET_LOCAL_FAILED) ||
+				(code ==
+					ExportImportLifecycleConstants.
+						EVENT_PUBLICATION_PORTLET_REMOTE_FAILED)) {
 
-				onProcessFailed(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessFailed(exportImportLifecycleEvent);
 			}
-			else if (code ==
+			else if ((code ==
 						ExportImportLifecycleConstants.
-							EVENT_PUBLICATION_PORTLET_LOCAL_STARTED) {
+							EVENT_PUBLICATION_PORTLET_LOCAL_STARTED) ||
+					 (code ==
+						 ExportImportLifecycleConstants.
+							 EVENT_PUBLICATION_PORTLET_REMOTE_STARTED)) {
 
-				onProcessStarted(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessStarted(exportImportLifecycleEvent);
 			}
-			else if (code ==
+			else if ((code ==
 						ExportImportLifecycleConstants.
-							EVENT_PUBLICATION_PORTLET_LOCAL_SUCCEEDED) {
+							EVENT_PUBLICATION_PORTLET_LOCAL_SUCCEEDED) ||
+					 (code ==
+						 ExportImportLifecycleConstants.
+							 EVENT_PUBLICATION_PORTLET_REMOTE_SUCCEEDED)) {
 
-				onProcessSucceeded(exportImportLifecycleEvent);
+				_lifecycleListener.onProcessSucceeded(
+					exportImportLifecycleEvent);
 			}
 		}
-	}
-
-	protected void onProcessFailed(
-			ExportImportLifecycleEvent exportImportLifecycleEvent)
-		throws Exception {
-
-		_lifecycleListener.onProcessFailed(exportImportLifecycleEvent);
-	}
-
-	protected void onProcessStarted(
-			ExportImportLifecycleEvent exportImportLifecycleEvent)
-		throws Exception {
-
-		_lifecycleListener.onProcessStarted(exportImportLifecycleEvent);
-	}
-
-	protected void onProcessSucceeded(
-			ExportImportLifecycleEvent exportImportLifecycleEvent)
-		throws Exception {
-
-		_lifecycleListener.onProcessSucceeded(exportImportLifecycleEvent);
 	}
 
 	private final ProcessAwareExportImportLifecycleListener _lifecycleListener;

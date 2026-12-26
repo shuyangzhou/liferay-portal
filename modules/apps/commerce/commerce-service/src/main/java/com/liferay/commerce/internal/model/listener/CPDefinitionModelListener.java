@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.internal.model.listener;
 
+import com.liferay.commerce.constants.CPDefinitionInventoryConstants;
 import com.liferay.commerce.product.constants.CPConfigurationEntrySettingConstants;
 import com.liferay.commerce.product.model.CPConfigurationEntry;
 import com.liferay.commerce.product.model.CPConfigurationEntrySetting;
@@ -24,7 +25,10 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+
+import java.math.BigDecimal;
 
 import java.util.List;
 import java.util.Objects;
@@ -123,16 +127,33 @@ public class CPDefinitionModelListener extends BaseModelListener<CPDefinition> {
 				templateCPConfigurationEntry.isDisplayStockQuantity(),
 				templateCPConfigurationEntry.getMinStockQuantity(),
 				templateCPConfigurationEntry.isBackOrders(),
-				templateCPConfigurationEntry.getMinOrderQuantity(),
-				templateCPConfigurationEntry.getMaxOrderQuantity(),
+				_getOrderQuantity(
+					CPDefinitionInventoryConstants.DEFAULT_MIN_ORDER_QUANTITY,
+					templateCPConfigurationEntry.getMinOrderQuantity()),
+				_getOrderQuantity(
+					CPDefinitionInventoryConstants.DEFAULT_MAX_ORDER_QUANTITY,
+					templateCPConfigurationEntry.getMaxOrderQuantity()),
 				templateCPConfigurationEntry.getAllowedOrderQuantities(),
-				templateCPConfigurationEntry.getMultipleOrderQuantity());
+				_getOrderQuantity(
+					CPDefinitionInventoryConstants.
+						DEFAULT_MULTIPLE_ORDER_QUANTITY,
+					templateCPConfigurationEntry.getMultipleOrderQuantity()));
 		}
 		catch (PortalException portalException) {
 			if (_log.isWarnEnabled()) {
 				_log.warn(portalException);
 			}
 		}
+	}
+
+	private BigDecimal _getOrderQuantity(
+		BigDecimal defaultOrderQuantity, BigDecimal orderQuantity) {
+
+		if (BigDecimalUtil.gt(orderQuantity, BigDecimal.ZERO)) {
+			return orderQuantity;
+		}
+
+		return defaultOrderQuantity;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -6,6 +6,7 @@
 package com.liferay.portal.reports.engine.console.service.impl;
 
 import com.liferay.document.library.kernel.store.Store;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
@@ -26,6 +27,8 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.reports.engine.console.exception.DefinitionFileException;
 import com.liferay.portal.reports.engine.console.exception.DefinitionNameException;
 import com.liferay.portal.reports.engine.console.model.Definition;
+import com.liferay.portal.reports.engine.console.model.EntryTable;
+import com.liferay.portal.reports.engine.console.service.EntryLocalService;
 import com.liferay.portal.reports.engine.console.service.base.DefinitionLocalServiceBaseImpl;
 
 import java.io.InputStream;
@@ -108,6 +111,25 @@ public class DefinitionLocalServiceImpl extends DefinitionLocalServiceBaseImpl {
 		// Definition
 
 		definitionPersistence.remove(definition);
+
+		// Entries
+
+		List<Long> entryIds = _entryLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				EntryTable.INSTANCE.entryId
+			).from(
+				EntryTable.INSTANCE
+			).where(
+				EntryTable.INSTANCE.definitionId.eq(
+					definition.getDefinitionId()
+				).and(
+					EntryTable.INSTANCE.scheduleRequest.eq(true)
+				)
+			));
+
+		for (long entryId : entryIds) {
+			_entryLocalService.unscheduleEntry(entryId);
+		}
 
 		// Resources
 
@@ -256,6 +278,9 @@ public class DefinitionLocalServiceImpl extends DefinitionLocalServiceBaseImpl {
 			throw new DefinitionNameException.NullDefinitionFileName();
 		}
 	}
+
+	@Reference
+	private EntryLocalService _entryLocalService;
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;

@@ -218,14 +218,8 @@ public class LayoutReferencesExportImportContentProcessor
 
 						url = urlWithoutLocale;
 					}
-					else if ((urlWithoutLocale.indexOf(StringPool.SLASH, 1) ==
-								-1) &&
-							 !localePath.equals(
-								 _PRIVATE_GROUP_SERVLET_MAPPING) &&
-							 !localePath.equals(
-								 _PRIVATE_USER_SERVLET_MAPPING) &&
-							 !localePath.equals(
-								 _PUBLIC_GROUP_SERVLET_MAPPING)) {
+					else if (urlWithoutLocale.indexOf(StringPool.SLASH, 1) ==
+								-1) {
 
 						urlSB.append(localePath);
 
@@ -1016,12 +1010,7 @@ public class LayoutReferencesExportImportContentProcessor
 
 					url = urlWithoutLocale;
 				}
-				else if ((urlWithoutLocale.indexOf(StringPool.SLASH, 1) ==
-							-1) &&
-						 !localePath.equals(_PRIVATE_GROUP_SERVLET_MAPPING) &&
-						 !localePath.equals(_PRIVATE_USER_SERVLET_MAPPING) &&
-						 !localePath.equals(_PUBLIC_GROUP_SERVLET_MAPPING)) {
-
+				else if (urlWithoutLocale.indexOf(StringPool.SLASH, 1) == -1) {
 					urlSB.append(localePath);
 
 					url = urlWithoutLocale;

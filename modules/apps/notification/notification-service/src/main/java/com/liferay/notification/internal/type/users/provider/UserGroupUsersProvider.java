@@ -50,8 +50,12 @@ public class UserGroupUsersProvider implements UsersProvider {
 		Set<User> users = new LinkedHashSet<>();
 
 		for (String value : values) {
-			UserGroup userGroup = _userGroupLocalService.getUserGroup(
+			UserGroup userGroup = _userGroupLocalService.fetchUserGroup(
 				notificationContext.getCompanyId(), value);
+
+			if (userGroup == null) {
+				continue;
+			}
 
 			users.addAll(
 				_userLocalService.getUserGroupUsers(

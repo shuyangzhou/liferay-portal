@@ -110,6 +110,10 @@ public class DLImporter {
 
 		JSONArray dlFileEntriesJSONArray = jsonObject.getJSONArray("files");
 
+		if (dlFileEntriesJSONArray == null) {
+			return;
+		}
+
 		for (int i = 0; i < dlFileEntriesJSONArray.length(); i++) {
 			JSONObject fileJSONObject = dlFileEntriesJSONArray.getJSONObject(i);
 

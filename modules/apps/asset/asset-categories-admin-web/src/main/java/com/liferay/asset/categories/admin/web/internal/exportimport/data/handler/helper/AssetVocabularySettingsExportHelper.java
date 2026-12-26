@@ -55,6 +55,7 @@ public class AssetVocabularySettingsExportHelper
 
 		if (Validator.isNotNull(getSettings())) {
 			String[] classNameIdsAndClassTypePKs = ArrayUtil.append(
+				getDepotRequiredClassNameIdsAndClassTypePKs(),
 				getRequiredClassNameIdsAndClassTypePKs(),
 				getClassNameIdsAndClassTypePKs());
 

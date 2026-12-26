@@ -60,7 +60,7 @@ public class CPDefinitionPricingClassesRelationsScreenNavigationEntry
 			if (_commerceCatalogModelResourcePermission.contains(
 					permissionChecker, cpDefinition.getCommerceCatalog(),
 					ActionKeys.VIEW) &&
-				cpType.isProductGroupsEnabled()) {
+				(cpType != null) && cpType.isProductGroupsEnabled()) {
 
 				return true;
 			}
