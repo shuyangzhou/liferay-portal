@@ -61,15 +61,16 @@ public class ObjectLayoutTabScreenNavigationEntry
 
 	@Override
 	public boolean isVisible(User user, ObjectLayoutTab objectLayoutTab) {
-		ObjectLayout objectLayout =
-			ObjectLayoutLocalServiceUtil.fetchDefaultObjectLayout(
-				_objectDefinition.getObjectDefinitionId());
+		if (_objectLayoutTab == null) {
+			ObjectLayout objectLayout =
+				ObjectLayoutLocalServiceUtil.fetchDefaultObjectLayout(
+					_objectDefinition.getObjectDefinitionId());
 
-		if ((objectLayout != null) && (_objectLayoutTab == null)) {
-			return false;
+			if (objectLayout != null) {
+				return false;
+			}
 		}
-
-		if (_objectLayoutTab != null) {
+		else {
 			ObjectLayoutTab currentObjectLayoutTab =
 				ObjectLayoutTabLocalServiceUtil.fetchObjectLayoutTab(
 					_objectLayoutTab.getObjectLayoutTabId());

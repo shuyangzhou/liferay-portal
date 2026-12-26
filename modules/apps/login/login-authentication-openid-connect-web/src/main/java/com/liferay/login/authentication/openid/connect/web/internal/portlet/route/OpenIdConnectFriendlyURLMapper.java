@@ -17,7 +17,6 @@ import org.osgi.service.component.annotations.Component;
 @Component(
 	property = {
 		"com.liferay.portlet.friendly-url-routes=META-INF/friendly-url-routes/routes.xml",
-		"jakarta.portlet.name=" + PortletKeys.FAST_LOGIN,
 		"jakarta.portlet.name=" + PortletKeys.LOGIN
 	},
 	service = FriendlyURLMapper.class
@@ -27,11 +26,6 @@ public class OpenIdConnectFriendlyURLMapper extends DefaultFriendlyURLMapper {
 	@Override
 	public String getMapping() {
 		return _MAPPING;
-	}
-
-	@Override
-	public String getPortletId() {
-		return PortletKeys.LOGIN;
 	}
 
 	private static final String _MAPPING = "login";

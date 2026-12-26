@@ -64,6 +64,8 @@ public class EditObjectViewMVCRenderCommand implements MVCRenderCommand {
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/error.jsp";
 		}
 
 		return "/object_definitions/edit_object_view.jsp";

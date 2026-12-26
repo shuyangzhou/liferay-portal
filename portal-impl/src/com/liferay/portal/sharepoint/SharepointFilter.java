@@ -33,10 +33,6 @@ public class SharepointFilter extends BaseAuthFilter {
 			return false;
 		}
 
-		if (uri.endsWith("*.asmx")) {
-			return true;
-		}
-
 		for (String prefix : _PREFIXES) {
 			if (uri.startsWith(prefix)) {
 				return true;

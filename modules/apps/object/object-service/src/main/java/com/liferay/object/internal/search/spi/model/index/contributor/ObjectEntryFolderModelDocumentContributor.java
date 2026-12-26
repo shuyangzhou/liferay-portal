@@ -78,28 +78,8 @@ public class ObjectEntryFolderModelDocumentContributor
 			return null;
 		}
 
-		String externalReferenceCode =
-			objectEntryFolder.getExternalReferenceCode();
-
-		if (externalReferenceCode.equals(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS)) {
-
-			return "contents";
-		}
-
-		if (externalReferenceCode.equals(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES)) {
-
-			return "files";
-		}
-
-		if (externalReferenceCode.equals(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_PRODUCTS)) {
-
-			return "products";
-		}
-
-		return null;
+		return ObjectEntryModelDocumentContributor.getCMSSection(
+			objectEntryFolder.getExternalReferenceCode());
 	}
 
 	@Reference

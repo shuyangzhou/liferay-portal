@@ -367,8 +367,6 @@ public class ExpandoColumnLocalServiceImpl
 			return value;
 		}
 
-		value.setColumnId(columnId);
-
 		if (type == ExpandoColumnConstants.BOOLEAN) {
 			value.setBoolean((Boolean)defaultData);
 		}

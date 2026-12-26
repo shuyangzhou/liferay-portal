@@ -116,7 +116,7 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 			getPermissionChecker(), listTypeEntry.getListTypeDefinitionId(),
 			ActionKeys.VIEW);
 
-		return listTypeEntryPersistence.findByPrimaryKey(listTypeEntryId);
+		return listTypeEntry;
 	}
 
 	@Override

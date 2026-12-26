@@ -68,7 +68,7 @@ public class PortletServletResponse extends HttpServletResponseWrapper {
 
 			MimeResponse mimeResponse = _getMimeResponse();
 
-			mimeResponse.setProperty(name, value);
+			mimeResponse.addProperty(name, value);
 		}
 	}
 

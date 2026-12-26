@@ -82,24 +82,6 @@ public class SiteParamConverterProvider
 		return null;
 	}
 
-	public Long getDepotGroupId(String assetLibraryKey, long companyId) {
-		if (assetLibraryKey == null) {
-			return null;
-		}
-
-		return GroupUtil.getDepotGroupId(
-			assetLibraryKey, companyId, _depotEntryLocalService,
-			_groupLocalService);
-	}
-
-	public Long getGroupId(long companyId, String siteKey) {
-		if (siteKey == null) {
-			return null;
-		}
-
-		return GroupUtil.getGroupId(companyId, siteKey, _groupLocalService);
-	}
-
 	@Override
 	public String toString(Long parameter) {
 		return String.valueOf(parameter);
@@ -122,11 +104,14 @@ public class SiteParamConverterProvider
 		MultivaluedMap<String, String> multivaluedMap, String parameterValue) {
 
 		if (_contains("assetLibraryId", multivaluedMap, parameterValue)) {
-			return getDepotGroupId(parameterValue, _company.getCompanyId());
+			return GroupUtil.getDepotGroupId(
+				parameterValue, _company.getCompanyId(),
+				_depotEntryLocalService, _groupLocalService);
 		}
 
 		if (_contains("siteId", multivaluedMap, parameterValue)) {
-			return getGroupId(_company.getCompanyId(), parameterValue);
+			return GroupUtil.getGroupId(
+				_company.getCompanyId(), parameterValue, _groupLocalService);
 		}
 
 		return null;

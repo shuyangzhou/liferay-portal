@@ -41,6 +41,7 @@ import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -48,6 +49,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Ivica Cardic
@@ -275,10 +277,12 @@ public class LayoutTemplateLocalServiceImpl
 
 		if (themeId != null) {
 			if (standard) {
-				installedLayoutTemplates = _getThemesStandard(themeId);
+				installedLayoutTemplates = _standardThemes.computeIfAbsent(
+					themeId, key -> new LinkedHashMap<>());
 			}
 			else {
-				installedLayoutTemplates = _getThemesCustom(themeId);
+				installedLayoutTemplates = _customThemes.computeIfAbsent(
+					themeId, key -> new LinkedHashMap<>());
 			}
 		}
 		else if (servletContextName != null) {
@@ -472,7 +476,7 @@ public class LayoutTemplateLocalServiceImpl
 			}
 		}
 
-		themesStandard.clear();
+		_standardThemes.remove(themeId);
 
 		Map<String, LayoutTemplate> themesCustom = _getThemesCustom(themeId);
 
@@ -497,7 +501,7 @@ public class LayoutTemplateLocalServiceImpl
 			}
 		}
 
-		themesCustom.clear();
+		_customThemes.remove(themeId);
 	}
 
 	private List<String> _getColumns(
@@ -540,29 +544,11 @@ public class LayoutTemplateLocalServiceImpl
 	}
 
 	private Map<String, LayoutTemplate> _getThemesCustom(String themeId) {
-		Map<String, LayoutTemplate> layoutTemplates = _customThemes.get(
-			themeId);
-
-		if (layoutTemplates == null) {
-			layoutTemplates = new LinkedHashMap<>();
-
-			_customThemes.put(themeId, layoutTemplates);
-		}
-
-		return layoutTemplates;
+		return _customThemes.getOrDefault(themeId, Collections.emptyMap());
 	}
 
 	private Map<String, LayoutTemplate> _getThemesStandard(String themeId) {
-		Map<String, LayoutTemplate> layoutTemplates = _standardThemes.get(
-			themeId);
-
-		if (layoutTemplates == null) {
-			layoutTemplates = new LinkedHashMap<>();
-
-			_standardThemes.put(themeId, layoutTemplates);
-		}
-
-		return layoutTemplates;
+		return _standardThemes.getOrDefault(themeId, Collections.emptyMap());
 	}
 
 	private Set<LayoutTemplate> _readLayoutTemplates(
@@ -603,13 +589,13 @@ public class LayoutTemplateLocalServiceImpl
 		LayoutTemplateLocalServiceImpl.class);
 
 	private static final Map<String, Map<String, LayoutTemplate>>
-		_customThemes = new HashMap<>();
+		_customThemes = new ConcurrentHashMap<>();
 	private static final Map<String, LayoutTemplate> _portalCustom =
 		new LinkedHashMap<>();
 	private static final Map<String, LayoutTemplate> _portalStandard =
 		new HashMap<>();
 	private static final Map<String, Map<String, LayoutTemplate>>
-		_standardThemes = new HashMap<>();
+		_standardThemes = new ConcurrentHashMap<>();
 	private static final Map<String, LayoutTemplate> _warCustom =
 		new LinkedHashMap<>();
 	private static final Map<String, LayoutTemplate> _warStandard =

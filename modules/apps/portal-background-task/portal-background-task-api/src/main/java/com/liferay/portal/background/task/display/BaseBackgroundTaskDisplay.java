@@ -45,9 +45,14 @@ public abstract class BaseBackgroundTaskDisplay
 	public BaseBackgroundTaskDisplay(BackgroundTask backgroundTask) {
 		this.backgroundTask = backgroundTask;
 
-		backgroundTaskStatus =
-			BackgroundTaskStatusRegistryUtil.getBackgroundTaskStatus(
-				backgroundTask.getBackgroundTaskId());
+		if (backgroundTask.isInProgress()) {
+			backgroundTaskStatus =
+				BackgroundTaskStatusRegistryUtil.getBackgroundTaskStatus(
+					backgroundTask.getBackgroundTaskId());
+		}
+		else {
+			backgroundTaskStatus = null;
+		}
 	}
 
 	@Override

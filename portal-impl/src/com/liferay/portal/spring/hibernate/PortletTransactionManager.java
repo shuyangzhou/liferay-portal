@@ -17,10 +17,10 @@ import org.hibernate.Session;
 import org.hibernate.SessionBuilder;
 import org.hibernate.SessionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.engine.spi.SessionImplementor;
 import org.hibernate.internal.SessionCreationOptions;
 import org.hibernate.internal.SessionFactoryImpl;
 import org.hibernate.internal.SessionImpl;
-import org.hibernate.jdbc.Work;
 
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -54,35 +54,26 @@ public class PortletTransactionManager implements PlatformTransactionManager {
 	public void commit(TransactionStatus transactionStatus)
 		throws TransactionException {
 
-		if (!(transactionStatus instanceof TransactionStatusWrapper)) {
+		if (!(transactionStatus instanceof
+				TransactionStatusWrapper transactionStatusWrapper)) {
+
 			_portalTransactionManager.commit(transactionStatus);
 
 			return;
 		}
 
-		Throwable throwable1 = null;
-
 		try {
-			TransactionStatusWrapper transactionStatusWrapper =
-				(TransactionStatusWrapper)transactionStatus;
-
-			transactionStatus = transactionStatusWrapper._transactionStatus;
-
 			transactionStatusWrapper.reset(false);
 		}
-		catch (Throwable throwable2) {
-			throwable1 = throwable2;
+		catch (Throwable throwable) {
+			_portalTransactionManager.rollback(
+				transactionStatusWrapper._transactionStatus);
 
-			throw throwable2;
+			throw throwable;
 		}
-		finally {
-			if (throwable1 == null) {
-				_portalTransactionManager.commit(transactionStatus);
-			}
-			else {
-				_portalTransactionManager.rollback(transactionStatus);
-			}
-		}
+
+		_portalTransactionManager.commit(
+			transactionStatusWrapper._transactionStatus);
 	}
 
 	public SessionFactory getPortletSessionFactory() {
@@ -168,22 +159,20 @@ public class PortletTransactionManager implements PlatformTransactionManager {
 	public void rollback(TransactionStatus transactionStatus)
 		throws TransactionException {
 
-		if (!(transactionStatus instanceof TransactionStatusWrapper)) {
+		if (!(transactionStatus instanceof
+				TransactionStatusWrapper transactionStatusWrapper)) {
+
 			_portalTransactionManager.rollback(transactionStatus);
 
 			return;
 		}
 
 		try {
-			TransactionStatusWrapper transactionStatusWrapper =
-				(TransactionStatusWrapper)transactionStatus;
-
-			transactionStatus = transactionStatusWrapper._transactionStatus;
-
 			transactionStatusWrapper.reset(true);
 		}
 		finally {
-			_portalTransactionManager.rollback(transactionStatus);
+			_portalTransactionManager.rollback(
+				transactionStatusWrapper._transactionStatus);
 		}
 	}
 
@@ -221,38 +210,15 @@ public class PortletTransactionManager implements PlatformTransactionManager {
 	private Connection _getConnection(SessionHolder sessionHolder) {
 		Session session = sessionHolder.getSession();
 
-		ConnectionReference connectionHolder = new ConnectionReference();
+		SessionImplementor sessionImplementor = session.unwrap(
+			SessionImplementor.class);
 
-		session.doWork(
-			new Work() {
-
-				@Override
-				public void execute(Connection connection) {
-					connectionHolder.setConnection(connection);
-				}
-
-			});
-
-		return connectionHolder.getConnection();
+		return sessionImplementor.connection();
 	}
 
 	private final PortalTransactionManager _portalTransactionManager;
 	private final Supplier<SessionFactoryImplementor>
 		_portletSessionFactoryImplementorSupplier;
-
-	private static class ConnectionReference {
-
-		public Connection getConnection() {
-			return _connection;
-		}
-
-		public void setConnection(Connection connection) {
-			_connection = connection;
-		}
-
-		private Connection _connection;
-
-	}
 
 	private static class TransactionStatusWrapper implements TransactionStatus {
 

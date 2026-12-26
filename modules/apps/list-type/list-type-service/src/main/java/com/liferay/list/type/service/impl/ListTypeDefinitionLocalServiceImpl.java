@@ -40,7 +40,6 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.permission.ModelPermissions;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -96,8 +95,9 @@ public class ListTypeDefinitionLocalServiceImpl
 			WorkflowConstants.STATUS_APPROVED);
 
 		_addOrUpdateListTypeEntries(
-			userId, listTypeDefinition.getListTypeDefinitionId(),
-			listTypeEntries);
+			listTypeDefinition.getCompanyId(),
+			listTypeDefinition.getListTypeDefinitionId(), listTypeEntries,
+			userId);
 
 		_updateResourcePermissions(listTypeDefinition, serviceContext);
 
@@ -226,7 +226,8 @@ public class ListTypeDefinitionLocalServiceImpl
 			listTypeDefinition);
 
 		_addOrUpdateListTypeEntries(
-			userId, listTypeDefinitionId, listTypeEntries);
+			listTypeDefinition.getCompanyId(), listTypeDefinitionId,
+			listTypeEntries, userId);
 
 		_updateResourcePermissions(listTypeDefinition, serviceContext);
 
@@ -279,8 +280,8 @@ public class ListTypeDefinitionLocalServiceImpl
 	}
 
 	private void _addOrUpdateListTypeEntries(
-			long userId, long listTypeDefinitionId,
-			List<ListTypeEntry> listTypeEntries)
+			long companyId, long listTypeDefinitionId,
+			List<ListTypeEntry> listTypeEntries, long userId)
 		throws PortalException {
 
 		List<ListTypeEntry> existingListTypeEntries = new ArrayList<>(
@@ -308,8 +309,8 @@ public class ListTypeDefinitionLocalServiceImpl
 
 				existingListTypeEntry =
 					_listTypeEntryPersistence.fetchByERC_C_LTDI(
-						listTypeEntry.getExternalReferenceCode(),
-						listTypeEntry.getCompanyId(), listTypeDefinitionId);
+						listTypeEntry.getExternalReferenceCode(), companyId,
+						listTypeDefinitionId);
 			}
 
 			if ((existingListTypeEntry == null) &&
@@ -334,9 +335,7 @@ public class ListTypeDefinitionLocalServiceImpl
 				existingListTypeEntry.getListTypeEntryId(),
 				listTypeEntry.getNameMap(), listTypeEntry.getPriority());
 
-			existingListTypeEntries.removeIf(
-				listTypeEntry1 -> StringUtil.equals(
-					listTypeEntry1.getKey(), listTypeEntry.getKey()));
+			existingListTypeEntries.remove(existingListTypeEntry);
 		}
 
 		for (ListTypeEntry listTypeEntry : existingListTypeEntries) {

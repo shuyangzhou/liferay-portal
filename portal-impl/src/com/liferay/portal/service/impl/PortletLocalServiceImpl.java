@@ -241,6 +241,10 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 
 		_portletIdsByStrutsPath = null;
 
+		// Refresh friendly URL to portlet mapping for all portlets
+
+		_portletFriendlyURLMapperMatchPortalCache.removeAll();
+
 		// Refresh company portlets
 
 		portletLocalService.clearPortletsMap();

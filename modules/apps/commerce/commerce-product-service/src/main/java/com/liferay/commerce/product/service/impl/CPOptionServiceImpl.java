@@ -111,7 +111,7 @@ public class CPOptionServiceImpl extends CPOptionServiceBaseImpl {
 	public CPOption fetchCPOption(long companyId, String key)
 		throws PortalException {
 
-		CPOption cpOption = cpOptionPersistence.fetchByC_K(companyId, key);
+		CPOption cpOption = cpOptionLocalService.fetchCPOption(companyId, key);
 
 		if (cpOption != null) {
 			_cpOptionModelResourcePermission.check(

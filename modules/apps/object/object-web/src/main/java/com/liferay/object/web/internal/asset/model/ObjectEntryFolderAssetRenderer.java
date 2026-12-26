@@ -137,14 +137,18 @@ public class ObjectEntryFolderAssetRenderer
 	public boolean hasEditPermission(PermissionChecker permissionChecker)
 		throws PortalException {
 
-		return _hasPermission(permissionChecker, ActionKeys.UPDATE);
+		return _objectEntryFolderAssetRendererFactory.hasPermission(
+			permissionChecker, _objectEntryFolder.getObjectEntryFolderId(),
+			ActionKeys.UPDATE);
 	}
 
 	@Override
 	public boolean hasViewPermission(PermissionChecker permissionChecker)
 		throws PortalException {
 
-		return _hasPermission(permissionChecker, ActionKeys.VIEW);
+		return _objectEntryFolderAssetRendererFactory.hasPermission(
+			permissionChecker, _objectEntryFolder.getObjectEntryFolderId(),
+			ActionKeys.VIEW);
 	}
 
 	@Override
@@ -153,23 +157,6 @@ public class ObjectEntryFolderAssetRenderer
 		HttpServletResponse httpServletResponse, String template) {
 
 		return false;
-	}
-
-	private boolean _hasPermission(
-			PermissionChecker permissionChecker, String actionId)
-		throws PortalException {
-
-		try {
-			return _objectEntryFolderAssetRendererFactory.hasPermission(
-				permissionChecker, _objectEntryFolder.getObjectEntryFolderId(),
-				actionId);
-		}
-		catch (PortalException | RuntimeException exception) {
-			throw exception;
-		}
-		catch (Exception exception) {
-			throw new PortalException(exception);
-		}
 	}
 
 	private final AssetDisplayPageFriendlyURLProvider

@@ -64,10 +64,10 @@ public class RepositoryModelCreateDateComparator<T>
 				value = DateUtil.compareTo(createDate1, createDate2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
-				value = -1;
+				return -1;
 			}
 			else if (t2 instanceof DLFolder || t2 instanceof Folder) {
-				value = 1;
+				return 1;
 			}
 			else {
 				value = DateUtil.compareTo(createDate1, createDate2);

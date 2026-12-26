@@ -205,9 +205,8 @@ public class UpgradeReport {
 
 		List<MessagesPrinter> messagesPrinters = new ArrayList<>();
 
-		List<Map.Entry<String, Map<String, Integer>>> list = new ArrayList<>();
-
-		list.addAll(map1.entrySet());
+		List<Map.Entry<String, Map<String, Integer>>> list = new ArrayList<>(
+			map1.entrySet());
 
 		ListUtil.sort(
 			list,
@@ -362,16 +361,7 @@ public class UpgradeReport {
 				}
 			).put(
 				"expected.schema.version",
-				() -> {
-					String schemaVersion = String.valueOf(
-						PortalUpgradeProcess.getLatestSchemaVersion());
-
-					if (schemaVersion != null) {
-						return schemaVersion;
-					}
-
-					return "unable to determine";
-				}
+				String.valueOf(PortalUpgradeProcess.getLatestSchemaVersion())
 			).build()
 		).put(
 			"database.version",
@@ -1056,7 +1046,7 @@ public class UpgradeReport {
 							StringPool.BLANK));
 					sb.append(StringPool.NEW_LINE);
 
-					for (Object object : (Collection<Object>)value) {
+					for (Object object : objects) {
 						sb.append(object.toString());
 						sb.append(StringPool.NEW_LINE);
 					}
@@ -1086,11 +1076,7 @@ public class UpgradeReport {
 		try {
 			reportFile = _getReportFile(reportFileName);
 
-			FileUtil.write(
-				reportFile,
-				StringUtil.merge(
-					new String[] {sb.toString()},
-					StringPool.NEW_LINE + StringPool.NEW_LINE));
+			FileUtil.write(reportFile, sb.toString());
 
 			if (_log.isInfoEnabled()) {
 				_log.info(

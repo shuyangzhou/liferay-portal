@@ -5,11 +5,16 @@
 
 package com.liferay.commerce.warehouse.web.internal.portlet.action;
 
+import com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseException;
+import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -42,8 +47,25 @@ public class EditCommerceInventoryWarehouseMVCRenderCommand
 
 		_populatePortletDisplay(renderRequest);
 
-		return "/commerce_inventory_warehouse" +
-			"/edit_commerce_inventory_warehouse.jsp";
+		try {
+			_commerceInventoryWarehouseService.getCommerceInventoryWarehouse(
+				ParamUtil.getLong(
+					renderRequest, "commerceInventoryWarehouseId"));
+
+			return "/commerce_inventory_warehouse" +
+				"/edit_commerce_inventory_warehouse.jsp";
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchInventoryWarehouseException ||
+				exception instanceof PrincipalException) {
+
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
 	}
 
 	private void _populatePortletDisplay(RenderRequest renderRequest) {
@@ -60,6 +82,10 @@ public class EditCommerceInventoryWarehouseMVCRenderCommand
 					PortletRequest.RENDER_PHASE)
 			).buildString());
 	}
+
+	@Reference
+	private CommerceInventoryWarehouseService
+		_commerceInventoryWarehouseService;
 
 	@Reference
 	private Portal _portal;

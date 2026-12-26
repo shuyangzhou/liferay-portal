@@ -30,7 +30,7 @@ public class ThreadLocalCacheManager {
 				TransactionStatus transactionStatus) {
 
 				if (!transactionAttribute.isReadOnly()) {
-					enable(Lifecycle.REQUEST);
+					_closeWriteTransaction();
 				}
 			}
 
@@ -40,7 +40,7 @@ public class ThreadLocalCacheManager {
 				TransactionStatus transactionStatus) {
 
 				if (!transactionAttribute.isReadOnly()) {
-					disable(Lifecycle.REQUEST);
+					_openWriteTransaction();
 				}
 			}
 
@@ -50,7 +50,7 @@ public class ThreadLocalCacheManager {
 				TransactionStatus transactionStatus, Throwable throwable) {
 
 				if (!transactionAttribute.isReadOnly()) {
-					enable(Lifecycle.REQUEST);
+					_closeWriteTransaction();
 				}
 			}
 
@@ -139,6 +139,21 @@ public class ThreadLocalCacheManager {
 		return getThreadLocalCache(lifecycle, (Object)name);
 	}
 
+	private static void _closeWriteTransaction() {
+		ThreadLocalCaches threadLocalCaches = _getThreadLocalCaches(
+			Lifecycle.REQUEST);
+
+		if (threadLocalCaches == null) {
+			return;
+		}
+
+		threadLocalCaches._writeTransactionsCount--;
+
+		if (threadLocalCaches._writeTransactionsCount <= 0) {
+			enable(Lifecycle.REQUEST);
+		}
+	}
+
 	private static ThreadLocalCaches _getThreadLocalCaches(
 		Lifecycle lifecycle) {
 
@@ -151,6 +166,19 @@ public class ThreadLocalCacheManager {
 		}
 
 		return null;
+	}
+
+	private static void _openWriteTransaction() {
+		ThreadLocalCaches threadLocalCaches = _getThreadLocalCaches(
+			Lifecycle.REQUEST);
+
+		if (threadLocalCaches == null) {
+			return;
+		}
+
+		threadLocalCaches._writeTransactionsCount++;
+
+		disable(Lifecycle.REQUEST);
 	}
 
 	private static boolean _disabled;
@@ -200,6 +228,7 @@ public class ThreadLocalCacheManager {
 		private boolean _disabled;
 		private final Map<Object, ThreadLocalCache<?>> _threadLocalCacheMap =
 			new HashMap<>();
+		private int _writeTransactionsCount;
 
 	}
 

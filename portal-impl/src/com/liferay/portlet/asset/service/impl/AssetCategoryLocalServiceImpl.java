@@ -124,10 +124,6 @@ public class AssetCategoryLocalServiceImpl
 
 		Map<Locale, String> trimmedTitleMap = _getTrimmedTitleMap(titleMap);
 
-		if (categoryProperties == null) {
-			categoryProperties = new String[0];
-		}
-
 		Locale defaultLocale = PortalUtil.getSiteDefaultLocale(groupId);
 
 		String name = trimmedTitleMap.get(defaultLocale);
@@ -141,10 +137,6 @@ public class AssetCategoryLocalServiceImpl
 		if (parentCategoryId > 0) {
 			parentCategory = assetCategoryPersistence.findByPrimaryKey(
 				parentCategoryId);
-		}
-
-		if (vocabularyId != AssetVocabularyConstants.EMPTY_VOCABULARY_ID) {
-			_assetVocabularyPersistence.findByPrimaryKey(vocabularyId);
 		}
 
 		long categoryId = counterLocalService.increment();
@@ -735,13 +727,8 @@ public class AssetCategoryLocalServiceImpl
 		Locale defaultLocale = PortalUtil.getSiteDefaultLocale(
 			category.getGroupId());
 
-		String name = trimmedTitleMap.get(defaultLocale);
+		category.setName(trimmedTitleMap.get(defaultLocale));
 
-		if (categoryProperties == null) {
-			categoryProperties = new String[0];
-		}
-
-		category.setName(name);
 		category.setTitleMap(trimmedTitleMap);
 		category.setDescriptionMap(descriptionMap);
 		category.setStatus(

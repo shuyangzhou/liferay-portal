@@ -193,7 +193,7 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 							key, objectRelationship, paths, relatedSchemaName);
 					}
 
-					if (_addRelatedSchemas && (relatedSchemaName != null)) {
+					if (_addRelatedSchemas) {
 						objectDefinitionSchemaProperties.put(
 							objectRelationship.getName(),
 							_getSchema(objectRelationship, relatedSchemaName));
@@ -272,9 +272,15 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 		}
 
 		_setBatchUnsupportedFormats(objectDefinitionSchemaProperties);
-		_setFieldDescriptions(schemas);
-		_setFieldRefs(schemas);
-		_setReadOnlyProperties(schemas);
+
+		Map<String, ObjectField> objectFields =
+			ObjectFieldUtil.toObjectFieldsMap(
+				_objectFieldLocalService.getObjectFields(
+					_objectDefinition.getObjectDefinitionId()));
+
+		_setFieldDescriptions(objectFields, objectDefinitionSchemaProperties);
+		_setFieldRefs(objectFields, objectDefinitionSchemaProperties, schemas);
+		_setReadOnlyProperties(objectFields, objectDefinitionSchemaProperties);
 	}
 
 	private void _addObjectActionPathItem(
@@ -818,16 +824,8 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 		}
 	}
 
-	private void _setFieldDescriptions(Map<String, Schema> schemas) {
-		Map<String, ObjectField> objectFields =
-			ObjectFieldUtil.toObjectFieldsMap(
-				_objectFieldLocalService.getObjectFields(
-					_objectDefinition.getObjectDefinitionId()));
-
-		Schema objectDefinitionSchema = schemas.get(
-			_objectDefinition.getShortName());
-
-		Map<String, Schema> properties = objectDefinitionSchema.getProperties();
+	private void _setFieldDescriptions(
+		Map<String, ObjectField> objectFields, Map<String, Schema> properties) {
 
 		for (Map.Entry<String, Schema> entry : properties.entrySet()) {
 			ObjectField objectField = objectFields.get(entry.getKey());
@@ -844,16 +842,9 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 		}
 	}
 
-	private void _setFieldRefs(Map<String, Schema> schemas) {
-		Map<String, ObjectField> objectFields =
-			ObjectFieldUtil.toObjectFieldsMap(
-				_objectFieldLocalService.getObjectFields(
-					_objectDefinition.getObjectDefinitionId()));
-
-		Schema objectDefinitionSchema = schemas.get(
-			_objectDefinition.getShortName());
-
-		Map<String, Schema> properties = objectDefinitionSchema.getProperties();
+	private void _setFieldRefs(
+		Map<String, ObjectField> objectFields, Map<String, Schema> properties,
+		Map<String, Schema> schemas) {
 
 		for (Map.Entry<String, Schema> entry : properties.entrySet()) {
 			String key = entry.getKey();
@@ -959,24 +950,15 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 		}
 	}
 
-	private void _setReadOnlyProperties(Map<String, Schema> schemas) {
-		Map<String, ObjectField> objectFields =
-			ObjectFieldUtil.toObjectFieldsMap(
-				_objectFieldLocalService.getObjectFields(
-					_objectDefinition.getObjectDefinitionId()));
-
-		Schema objectDefinitionSchema = schemas.get(
-			_objectDefinition.getShortName());
-
-		Map<String, Schema> properties = objectDefinitionSchema.getProperties();
+	private void _setReadOnlyProperties(
+		Map<String, ObjectField> objectFields, Map<String, Schema> properties) {
 
 		for (Map.Entry<String, Schema> entry : properties.entrySet()) {
 			String key = entry.getKey();
-
-			objectDefinitionSchema = entry.getValue();
+			Schema schema = entry.getValue();
 
 			if (_readOnlyFieldNames.contains(key)) {
-				objectDefinitionSchema.readOnly(true);
+				schema.readOnly(true);
 
 				continue;
 			}
@@ -995,12 +977,12 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 					objectField.getReadOnly(),
 					ObjectFieldConstants.READ_ONLY_FALSE)) {
 
-				objectDefinitionSchema.readOnly(false);
+				schema.readOnly(false);
 
 				continue;
 			}
 
-			objectDefinitionSchema.readOnly(true);
+			schema.readOnly(true);
 		}
 	}
 

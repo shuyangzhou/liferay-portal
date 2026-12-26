@@ -5,6 +5,7 @@
 
 package com.liferay.object.admin.rest.resource.v1_0.test;
 
+import com.liferay.account.model.AccountEntry;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.object.admin.rest.client.dto.v1_0.ObjectRelationship;
 import com.liferay.object.admin.rest.client.pagination.Page;
@@ -14,7 +15,10 @@ import com.liferay.object.admin.rest.resource.v1_0.test.util.ObjectDefinitionTes
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.object.test.util.ObjectRelationshipTestUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -189,6 +193,7 @@ public class ObjectRelationshipResourceTest
 
 		_testPutObjectRelationshipDescription(Collections.emptyMap());
 		_testPutObjectRelationshipDescription(null);
+		_testPutObjectRelationshipParameterObjectFieldName();
 	}
 
 	@Override
@@ -473,6 +478,50 @@ public class ObjectRelationshipResourceTest
 			expectedDescriptionMap, objectRelationship.getDescription());
 	}
 
+	private void _testPutObjectRelationshipParameterObjectFieldName()
+		throws Exception {
+
+		com.liferay.object.model.ObjectRelationship
+			serviceBuilderAccountEntryObjectRelationship =
+				ObjectRelationshipTestUtil.addObjectRelationship(
+					_objectRelationshipLocalService,
+					_objectDefinitionLocalService.
+						fetchObjectDefinitionByClassName(
+							TestPropsValues.getCompanyId(),
+							AccountEntry.class.getName()),
+					_objectDefinition2);
+
+		com.liferay.object.model.ObjectRelationship
+			serviceBuilderAddressObjectRelationship =
+				ObjectRelationshipTestUtil.addObjectRelationship(
+					_objectRelationshipLocalService,
+					_objectDefinitionLocalService.
+						fetchObjectDefinitionByClassName(
+							TestPropsValues.getCompanyId(),
+							Address.class.getName()),
+					_objectDefinition2, TestPropsValues.getUserId(),
+					serviceBuilderAccountEntryObjectRelationship.
+						getObjectFieldId2());
+
+		ObjectRelationship objectRelationship =
+			objectRelationshipResource.getObjectRelationship(
+				serviceBuilderAddressObjectRelationship.
+					getObjectRelationshipId());
+
+		objectRelationship.setObjectDefinitionExternalReferenceCode2(
+			(String)null);
+		objectRelationship.setParameterObjectFieldId((Long)null);
+
+		objectRelationship = objectRelationshipResource.putObjectRelationship(
+			objectRelationship.getId(), objectRelationship);
+
+		Assert.assertEquals(
+			Long.valueOf(
+				serviceBuilderAccountEntryObjectRelationship.
+					getObjectFieldId2()),
+			objectRelationship.getParameterObjectFieldId());
+	}
+
 	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition1;
 
@@ -481,5 +530,8 @@ public class ObjectRelationshipResourceTest
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Inject
+	private ObjectRelationshipLocalService _objectRelationshipLocalService;
 
 }

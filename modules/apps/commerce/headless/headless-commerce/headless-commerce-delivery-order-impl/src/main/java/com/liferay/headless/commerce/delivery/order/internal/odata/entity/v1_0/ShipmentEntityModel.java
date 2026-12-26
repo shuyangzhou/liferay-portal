@@ -36,13 +36,13 @@ public class ShipmentEntityModel implements EntityModel {
 				"shippingDate",
 				locale -> Field.getSortableFieldName("shippingDate"),
 				locale -> "shippingDate"),
-			new IntegerEntityField(
-				"id",
-				locale -> Field.getSortableFieldName(Field.ENTRY_CLASS_PK)),
+			new IntegerEntityField("id", locale -> Field.ENTRY_CLASS_PK),
 			new StringEntityField(
-				"carrier", locale -> Field.getSortableFieldName("carrier"),
-				locale -> "carrier"),
-			new StringEntityField("tracking", locale -> "trackingNumber"));
+				"carrier",
+				locale -> Field.getSortableFieldName("carrier_String")),
+			new StringEntityField(
+				"tracking",
+				locale -> Field.getSortableFieldName("trackingNumber")));
 	}
 
 	@Override

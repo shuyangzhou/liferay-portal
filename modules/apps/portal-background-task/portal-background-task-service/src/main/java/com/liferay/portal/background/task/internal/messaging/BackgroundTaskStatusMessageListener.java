@@ -11,7 +11,6 @@ import com.liferay.portal.background.task.internal.BackgroundTaskImpl;
 import com.liferay.portal.background.task.internal.lock.helper.BackgroundTaskLockHelper;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
-import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutorRegistry;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatus;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusMessageTranslator;
@@ -54,7 +53,6 @@ public class BackgroundTaskStatusMessageListener extends BaseMessageListener {
 		UserLocalService userLocalService,
 		UserNotificationEventLocalService userNotificationEventLocalService) {
 
-		_backgroundTaskExecutorRegistry = backgroundTaskExecutorRegistry;
 		_backgroundTaskLocalService = backgroundTaskLocalService;
 		_backgroundTaskStatusRegistry = backgroundTaskStatusRegistry;
 		_roleLocalService = roleLocalService;
@@ -85,10 +83,15 @@ public class BackgroundTaskStatusMessageListener extends BaseMessageListener {
 			long backgroundTaskId = message.getLong(
 				BackgroundTaskConstants.MESSAGE_KEY_BACKGROUND_TASK_ID);
 
-			if (!_backgroundTaskLockHelper.isLockedBackgroundTask(
-					new BackgroundTaskImpl(
-						_backgroundTaskLocalService.fetchBackgroundTask(
-							backgroundTaskId)))) {
+			BackgroundTask backgroundTask =
+				_backgroundTaskLocalService.fetchBackgroundTask(
+					backgroundTaskId);
+
+			if ((backgroundTask != null) &&
+				_backgroundTaskLockHelper.hasBackgroundTaskExecutor(
+					backgroundTask.getTaskExecutorClassName()) &&
+				!_backgroundTaskLockHelper.isLockedBackgroundTask(
+					new BackgroundTaskImpl(backgroundTask))) {
 
 				_backgroundTaskLocalService.resumeBackgroundTask(
 					backgroundTaskId);
@@ -185,15 +188,10 @@ public class BackgroundTaskStatusMessageListener extends BaseMessageListener {
 				message.getLong(
 					BackgroundTaskConstants.MESSAGE_KEY_BACKGROUND_TASK_ID));
 
-		if (backgroundTask == null) {
-			return null;
-		}
+		if ((backgroundTask == null) ||
+			!_backgroundTaskLockHelper.hasBackgroundTaskExecutor(
+				backgroundTask.getTaskExecutorClassName())) {
 
-		BackgroundTaskExecutor backgroundTaskExecutor =
-			_backgroundTaskExecutorRegistry.getBackgroundTaskExecutor(
-				backgroundTask.getTaskExecutorClassName());
-
-		if (backgroundTaskExecutor == null) {
 			return null;
 		}
 
@@ -207,6 +205,10 @@ public class BackgroundTaskStatusMessageListener extends BaseMessageListener {
 
 		BackgroundTask backgroundTask =
 			_backgroundTaskLocalService.fetchBackgroundTask(backgroundTaskId);
+
+		if (backgroundTask == null) {
+			return;
+		}
 
 		User user = _userLocalService.fetchUser(backgroundTask.getUserId());
 
@@ -276,8 +278,6 @@ public class BackgroundTaskStatusMessageListener extends BaseMessageListener {
 	private static final Log _log = LogFactoryUtil.getLog(
 		BackgroundTaskStatusMessageListener.class);
 
-	private final BackgroundTaskExecutorRegistry
-		_backgroundTaskExecutorRegistry;
 	private final BackgroundTaskLocalService _backgroundTaskLocalService;
 	private final BackgroundTaskLockHelper _backgroundTaskLockHelper;
 	private final BackgroundTaskStatusRegistry _backgroundTaskStatusRegistry;

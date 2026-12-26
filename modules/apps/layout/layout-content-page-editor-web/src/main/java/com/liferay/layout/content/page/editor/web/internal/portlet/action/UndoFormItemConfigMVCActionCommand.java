@@ -30,6 +30,7 @@ import jakarta.portlet.ActionResponse;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -60,6 +61,8 @@ public class UndoFormItemConfigMVCActionCommand
 		JSONObject configJSONObject = _jsonFactory.createJSONObject(
 			ParamUtil.getString(actionRequest, "config"));
 		String itemId = ParamUtil.getString(actionRequest, "itemId");
+		FormItemManager.LayoutStructureItemChanges layoutStructureItemChanges =
+			new FormItemManager.LayoutStructureItemChanges();
 		JSONArray movedItemsJSONArray = _jsonFactory.createJSONArray(
 			ParamUtil.getString(actionRequest, "movedItemIds"));
 		String[] removedItemIds = ParamUtil.getStringValues(
@@ -117,13 +120,30 @@ public class UndoFormItemConfigMVCActionCommand
 
 					layoutStructureItem.updateItemConfig(configJSONObject);
 
-					for (int i = 0; i < movedItemsJSONArray.length(); i++) {
+					for (int i = movedItemsJSONArray.length() - 1; i >= 0;
+						 i--) {
+
 						JSONObject jsonObject =
 							movedItemsJSONArray.getJSONObject(i);
 
+						String movedItemId = jsonObject.getString("itemId");
+
+						LayoutStructureItem movedLayoutStructureItem =
+							layoutStructure.getLayoutStructureItem(movedItemId);
+
+						LayoutStructureItem parentLayoutStructureItem =
+							layoutStructure.getLayoutStructureItem(
+								movedLayoutStructureItem.getParentItemId());
+
+						List<String> parentChildrenItemIds =
+							parentLayoutStructureItem.getChildrenItemIds();
+
+						layoutStructureItemChanges.addMovedLayoutStructureItems(
+							movedLayoutStructureItem.clone(),
+							parentChildrenItemIds.indexOf(movedItemId));
+
 						layoutStructure.moveLayoutStructureItem(
-							jsonObject.getString("itemId"),
-							jsonObject.getString("parentId"),
+							movedItemId, jsonObject.getString("parentId"),
 							jsonObject.getInt("position"));
 					}
 
@@ -135,6 +155,9 @@ public class UndoFormItemConfigMVCActionCommand
 							addedItemId);
 					}
 				})
+		).put(
+			"movedItemIds",
+			layoutStructureItemChanges.getMovedLayoutStructureItemsJSONArray()
 		);
 	}
 

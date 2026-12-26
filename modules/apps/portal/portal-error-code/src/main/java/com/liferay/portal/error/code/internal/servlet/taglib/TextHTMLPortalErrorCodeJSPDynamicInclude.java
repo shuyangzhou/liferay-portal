@@ -7,25 +7,20 @@ package com.liferay.portal.error.code.internal.servlet.taglib;
 
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
-import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.Map;
-
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Carlos Sierra Andrés
  */
 @Component(
-	property = {
-		"dynamic.include.key=/errors/code.jsp#text/html", "mime.type=text/html"
-	},
+	property = "dynamic.include.key=/errors/code.jsp#text/html",
 	service = DynamicInclude.class
 )
 public class TextHTMLPortalErrorCodeJSPDynamicInclude
@@ -37,29 +32,14 @@ public class TextHTMLPortalErrorCodeJSPDynamicInclude
 			HttpServletResponse httpServletResponse, String key)
 		throws IOException {
 
-		httpServletResponse.setContentType(_contentType);
+		httpServletResponse.setContentType(ContentTypes.TEXT_HTML_UTF8);
 
 		super.include(httpServletRequest, httpServletResponse, key);
-	}
-
-	@Activate
-	protected void activate(Map<String, Object> properties) {
-		String mimeType = MapUtil.getString(properties, "mime.type", null);
-
-		if (mimeType == null) {
-			throw new IllegalArgumentException("Mime type is null");
-		}
-
-		_contentType = mimeType.concat(_CHARSET);
 	}
 
 	@Override
 	protected String getJspPath() {
 		return "/dynamic_include/text_html.jsp";
 	}
-
-	private static final String _CHARSET = "; charset=UTF-8";
-
-	private String _contentType;
 
 }

@@ -9,8 +9,6 @@ import com.liferay.portal.kernel.xml.Element;
 
 import java.io.InputStream;
 
-import java.util.List;
-
 /**
  * @author Bruno Farache
  */
@@ -37,10 +35,6 @@ public interface SharepointStorage {
 		throws Exception;
 
 	public Tree getFoldersTree(SharepointRequest sharepointRequest)
-		throws Exception;
-
-	public void getParentFolderIds(
-			long groupId, String path, List<Long> folderIds)
 		throws Exception;
 
 	public Tree[] moveDocument(SharepointRequest sharepointRequest)

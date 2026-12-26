@@ -26,16 +26,10 @@ public class EntityModelProviderImpl implements EntityModelProvider {
 
 	@Override
 	public EntityModel getEntityModel(ObjectDefinition objectDefinition) {
-		try {
-			return new ObjectEntryEntityModel(
-				objectDefinition,
-				_objectFieldLocalService.getObjectFields(
-					objectDefinition.getObjectDefinitionId()),
-				false);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
+		return getEntityModel(
+			objectDefinition,
+			_objectFieldLocalService.getObjectFields(
+				objectDefinition.getObjectDefinitionId()));
 	}
 
 	@Override

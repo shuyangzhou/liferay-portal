@@ -6,7 +6,6 @@
 package com.liferay.portal.spring.context;
 
 import com.liferay.petra.lang.ClassLoaderPool;
-import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.bean.BeanLocatorImpl;
@@ -20,7 +19,6 @@ import com.liferay.portal.kernel.concurrent.SystemExecutorServiceUtil;
 import com.liferay.portal.kernel.db.UpgradeExecutorServiceUtil;
 import com.liferay.portal.kernel.deploy.auto.AutoDeployDir;
 import com.liferay.portal.kernel.deploy.hot.HotDeployUtil;
-import com.liferay.portal.kernel.exception.LoggedExceptionInInitializerError;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.log4j.Log4JUtil;
@@ -51,21 +49,17 @@ import com.liferay.portal.util.PortalClassPathUtil;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 
-import java.beans.PropertyDescriptor;
-
 import java.io.File;
 import java.io.IOException;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
-import java.lang.reflect.Field;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -76,8 +70,6 @@ import javax.sql.DataSource;
 import org.hibernate.SessionFactory;
 
 import org.springframework.beans.CachedIntrospectionResults;
-import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
-import org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.context.ConfigurableWebApplicationContext;
 import org.springframework.web.context.ContextLoader;
@@ -179,23 +171,6 @@ public class PortalContextLoaderListener extends ContextLoaderListener {
 			_log.error(exception);
 
 			throw new RuntimeException(exception);
-		}
-	}
-
-	protected void clearFilteredPropertyDescriptorsCache(
-		AutowireCapableBeanFactory autowireCapableBeanFactory) {
-
-		try {
-			Map<Class<?>, PropertyDescriptor[]>
-				filteredPropertyDescriptorsCache =
-					(Map<Class<?>, PropertyDescriptor[]>)
-						_FILTERED_PROPERTY_DESCRIPTORS_CACHE_FIELD.get(
-							autowireCapableBeanFactory);
-
-			filteredPropertyDescriptorsCache.clear();
-		}
-		catch (Exception exception) {
-			_log.error(exception);
 		}
 	}
 
@@ -351,9 +326,6 @@ public class PortalContextLoaderListener extends ContextLoaderListener {
 			classLoader = classLoader.getParent();
 		}
 
-		clearFilteredPropertyDescriptorsCache(
-			applicationContext.getAutowireCapableBeanFactory());
-
 		DynamicProxyCreator dynamicProxyCreator =
 			DynamicProxyCreator.getDynamicProxyCreator();
 
@@ -422,24 +394,10 @@ public class PortalContextLoaderListener extends ContextLoaderListener {
 		_log.info(sb.toString());
 	}
 
-	private static final Field _FILTERED_PROPERTY_DESCRIPTORS_CACHE_FIELD;
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		PortalContextLoaderListener.class);
 
 	private static String _portalServletContextName = StringPool.BLANK;
 	private static String _portalServletContextPath = StringPool.SLASH;
-
-	static {
-		try {
-			_FILTERED_PROPERTY_DESCRIPTORS_CACHE_FIELD =
-				ReflectionUtil.getDeclaredField(
-					AbstractAutowireCapableBeanFactory.class,
-					"filteredPropertyDescriptorsCache");
-		}
-		catch (Exception exception) {
-			throw new LoggedExceptionInInitializerError(exception);
-		}
-	}
 
 }

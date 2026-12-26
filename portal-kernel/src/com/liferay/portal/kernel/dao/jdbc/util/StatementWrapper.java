@@ -256,6 +256,6 @@ public class StatementWrapper implements Statement {
 		return (T)this;
 	}
 
-	private volatile Statement _statement;
+	private final Statement _statement;
 
 }

@@ -47,6 +47,13 @@ public class BackgroundTaskLocalServiceImplTest {
 			_backgroundTaskLocalServiceImpl, "_backgroundTaskLockHelper",
 			_backgroundTaskLockHelper);
 
+		Mockito.when(
+			_backgroundTaskLockHelper.hasBackgroundTaskExecutor(
+				Mockito.anyString())
+		).thenReturn(
+			true
+		);
+
 		Mockito.doNothing(
 		).when(
 			_backgroundTaskLocalServiceImpl
@@ -196,6 +203,32 @@ public class BackgroundTaskLocalServiceImplTest {
 			_backgroundTaskPersistence, Mockito.never()
 		).update(
 			Mockito.any()
+		);
+	}
+
+	@Test
+	public void testCleanUpBackgroundTasksWithQueuedTaskWhenUnregistered() {
+		Mockito.when(
+			_backgroundTaskPersistence.findByCompleted(false)
+		).thenReturn(
+			ListUtil.fromArray(
+				_createBackgroundTask(
+					1L, BackgroundTaskConstants.STATUS_QUEUED))
+		);
+
+		Mockito.when(
+			_backgroundTaskLockHelper.hasBackgroundTaskExecutor(
+				Mockito.anyString())
+		).thenReturn(
+			false
+		);
+
+		_backgroundTaskLocalServiceImpl.cleanUpBackgroundTasks();
+
+		Mockito.verify(
+			_backgroundTaskLocalServiceImpl, Mockito.never()
+		).cleanUpBackgroundTask(
+			Mockito.anyLong(), Mockito.anyInt()
 		);
 	}
 

@@ -7,9 +7,7 @@ package com.liferay.object.internal.filter.parser;
 
 import com.liferay.object.model.ObjectFilter;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.vulcan.util.ObjectMapperUtil;
-
-import java.util.Map;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 
 /**
  * @author Gabriel Albuquerque
@@ -18,12 +16,9 @@ public class CurrentUserObjectFilterParser implements ObjectFilterParser {
 
 	@Override
 	public String parse(ObjectFilter objectFilter) {
-		Map<String, Object> map = ObjectMapperUtil.readValue(
-			Map.class, objectFilter.getJSON());
-
 		return StringBundler.concat(
-			"(", objectFilter.getFilterBy(), " eq '", map.get("currentUserId"),
-			"')");
+			"(", objectFilter.getFilterBy(), " eq '",
+			PrincipalThreadLocal.getUserId(), "')");
 	}
 
 }

@@ -51,6 +51,10 @@ public class PortalCacheClusterLink {
 
 		Priority[] priorities = portalCacheClusterConfiguration.priorities();
 
+		if (priorities.length == 0) {
+			priorities = new Priority[] {Priority.LEVEL1, Priority.LEVEL2};
+		}
+
 		List<PortalCacheClusterChannel> portalCacheClusterChannels =
 			new ArrayList<>(priorities.length);
 

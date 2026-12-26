@@ -14,8 +14,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -30,8 +28,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
-import jakarta.portlet.PortletURL;
-import jakarta.portlet.WindowStateException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -115,7 +111,7 @@ public class CommerceInventoryWarehouseFDSActionProvider
 
 		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
 
-		PortletURL portletURL = PortletURLBuilder.create(
+		return PortletURLBuilder.create(
 			PortletURLFactoryUtil.create(
 				themeDisplay.getRequest(), portletDisplay.getId(),
 				themeDisplay.getPlid(), PortletRequest.RENDER_PHASE)
@@ -125,16 +121,9 @@ public class CommerceInventoryWarehouseFDSActionProvider
 			themeDisplay.getURLCurrent()
 		).setParameter(
 			"commerceInventoryWarehouseItemId", commerceInventoryWarehouseItemId
-		).buildPortletURL();
-
-		try {
-			portletURL.setWindowState(LiferayWindowState.POP_UP);
-		}
-		catch (WindowStateException windowStateException) {
-			_log.error(windowStateException);
-		}
-
-		return portletURL.toString();
+		).setWindowState(
+			LiferayWindowState.POP_UP
+		).buildString();
 	}
 
 	private boolean _hasPermission(
@@ -145,9 +134,6 @@ public class CommerceInventoryWarehouseFDSActionProvider
 			PermissionThreadLocal.getPermissionChecker(),
 			commerceInventoryWarehouseId, actionId);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CommerceInventoryWarehouseFDSActionProvider.class);
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.inventory.model.CommerceInventoryWarehouse)"

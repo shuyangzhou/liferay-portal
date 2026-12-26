@@ -18,7 +18,6 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionServ
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.layout.validator.LayoutValidator;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.LockedLayoutException;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -34,6 +33,7 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
@@ -203,14 +203,23 @@ public class CreateLayoutPageTemplateEntryMVCActionCommand
 		return JSONUtil.put("error", errorMessage);
 	}
 
+	private String _getName(String layoutName, String suffix) {
+		int nameMaxLength = ModelHintsUtil.getMaxLength(
+			LayoutPageTemplateEntry.class.getName(), "name");
+
+		return StringUtil.shorten(layoutName, nameMaxLength - suffix.length()) +
+			suffix;
+	}
+
 	private String _getUniqueName(
 		Layout layout, long layoutPageTemplateCollectionId, Locale locale) {
 
 		String layoutName = LayoutValidator.replaceBlacklistedChars(
 			layout.getName(locale));
 
-		String name = StringBundler.concat(
-			layoutName, " - ", _language.get(locale, "page-template"));
+		String suffix = " - " + _language.get(locale, "page-template");
+
+		String name = _getName(layoutName, suffix);
 
 		for (int i = 2;; i++) {
 			LayoutPageTemplateEntry targetLayoutPageTemplateEntry =
@@ -223,9 +232,7 @@ public class CreateLayoutPageTemplateEntryMVCActionCommand
 				break;
 			}
 
-			name = StringBundler.concat(
-				layoutName, " - ", _language.get(locale, "page-template"),
-				StringPool.SPACE, i);
+			name = _getName(layoutName, suffix + StringPool.SPACE + i);
 		}
 
 		return name;

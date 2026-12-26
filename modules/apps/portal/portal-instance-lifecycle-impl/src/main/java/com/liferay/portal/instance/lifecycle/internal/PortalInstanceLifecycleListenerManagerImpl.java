@@ -444,8 +444,6 @@ public class PortalInstanceLifecycleListenerManagerImpl
 			}
 			catch (Exception exception) {
 				_log.error(exception);
-
-				return portalInstanceLifecycleListener;
 			}
 
 			return portalInstanceLifecycleListener;

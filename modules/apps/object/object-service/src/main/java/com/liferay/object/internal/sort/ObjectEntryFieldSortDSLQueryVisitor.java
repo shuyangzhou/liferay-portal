@@ -47,7 +47,7 @@ public class ObjectEntryFieldSortDSLQueryVisitor
 	public ObjectEntryFieldSortDSLQueryVisitor(
 		ObjectFieldLocalService objectFieldLocalService) {
 
-		super(objectFieldLocalService, null);
+		super(objectFieldLocalService);
 	}
 
 	@Override

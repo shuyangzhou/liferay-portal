@@ -23,11 +23,13 @@ if ((commercePriceModifier != null) && (commercePriceModifier.getExpirationDate(
 }
 
 String amountSuffix = HtmlUtil.escape(commerceCurrency.getCode());
+String modifierAmount = String.valueOf(commerceCurrency.round(commercePriceModifier.getModifierAmount()));
 
 String modifierType = ParamUtil.getString(request, "modifierType", commercePriceModifier.getModifierType());
 
 if (modifierType.equals(CommercePriceModifierConstants.MODIFIER_TYPE_PERCENTAGE)) {
 	amountSuffix = StringPool.PERCENT;
+	modifierAmount = CommercePricingUtil.formatPercentage(commerceCurrency, locale, commercePriceModifier.getModifierAmount());
 }
 %>
 
@@ -77,7 +79,7 @@ if (modifierType.equals(CommercePriceModifierConstants.MODIFIER_TYPE_PERCENTAGE)
 
 		</aui:select>
 
-		<aui:input ignoreRequestValue="<%= true %>" label='<%= LanguageUtil.get(request, "amount") %>' name="modifierAmount" suffix="<%= amountSuffix %>" type="text" value="<%= commerceCurrency.round(commercePriceModifier.getModifierAmount()) %>">
+		<aui:input ignoreRequestValue="<%= true %>" label='<%= LanguageUtil.get(request, "amount") %>' name="modifierAmount" suffix="<%= amountSuffix %>" type="text" value="<%= modifierAmount %>">
 			<aui:validator name="number" />
 		</aui:input>
 

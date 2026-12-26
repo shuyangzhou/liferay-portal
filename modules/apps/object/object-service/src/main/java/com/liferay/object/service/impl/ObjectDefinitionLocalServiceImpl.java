@@ -107,6 +107,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectEntryVersionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
+import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.object.service.ObjectFolderItemLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.service.ObjectLayoutLocalService;
@@ -165,6 +166,8 @@ import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolverRegistryUtil;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.security.RandomUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
@@ -179,7 +182,6 @@ import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.SystemEventLocalService;
-import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
@@ -390,7 +392,7 @@ public class ObjectDefinitionLocalServiceImpl
 				continue;
 			}
 
-			_objectFieldPersistence.remove(oldObjectField);
+			_deleteSystemObjectField(oldObjectField);
 		}
 
 		boolean updateVersion = true;
@@ -1088,8 +1090,7 @@ public class ObjectDefinitionLocalServiceImpl
 			_sharingModelResourcePermissionConfigurator,
 			_systemEventLocalService, _textEmbeddingDocumentContributor,
 			_workflowDefinitionLinkLocalService,
-			_workflowStatusModelPreFilterContributor,
-			_userGroupRoleLocalService);
+			_workflowStatusModelPreFilterContributor);
 
 		_companyLocalService.forEachCompanyId(
 			companyId -> {
@@ -2120,6 +2121,22 @@ public class ObjectDefinitionLocalServiceImpl
 		_ploEntryLocalService.deletePLOEntries(
 			objectDefinition.getCompanyId(),
 			"model.resource." + objectDefinition.getClassName());
+	}
+
+	private void _deleteSystemObjectField(ObjectField objectField)
+		throws PortalException {
+
+		objectField = _objectFieldPersistence.remove(objectField);
+
+		Indexer<ObjectField> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
+			ObjectField.class);
+
+		indexer.delete(objectField);
+
+		_objectFieldSettingLocalService.deleteObjectFieldObjectFieldSetting(
+			objectField);
+
+		_objectValidationRuleLocalService.unassociateObjectField(objectField);
 	}
 
 	private void _deploy(
@@ -4150,6 +4167,9 @@ public class ObjectDefinitionLocalServiceImpl
 	private ObjectFieldPersistence _objectFieldPersistence;
 
 	@Reference
+	private ObjectFieldSettingLocalService _objectFieldSettingLocalService;
+
+	@Reference
 	private ObjectFolderItemLocalService _objectFolderItemLocalService;
 
 	@Reference
@@ -4232,9 +4252,6 @@ public class ObjectDefinitionLocalServiceImpl
 
 	@Reference
 	private TrashEntryLocalService _trashEntryLocalService;
-
-	@Reference
-	private UserGroupRoleLocalService _userGroupRoleLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

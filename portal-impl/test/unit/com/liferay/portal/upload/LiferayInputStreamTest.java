@@ -82,6 +82,22 @@ public class LiferayInputStreamTest {
 	}
 
 	@Test
+	public void testGetCachedInputStreamWithUnknownLength() throws Exception {
+		_mockHttpServletRequest = new MockHttpServletRequest() {
+
+			@Override
+			public int getContentLength() {
+				return -1;
+			}
+
+		};
+
+		testGetCachedInputStream(true, _CACHEABLE_BYTES);
+
+		Assert.assertTrue(_file.exists());
+	}
+
+	@Test
 	public void testGetCachedInputStreamWithoutCopying() throws Exception {
 		testGetCachedInputStream(false, _UNCACHEABLE_BYTES);
 	}
@@ -201,7 +217,7 @@ public class LiferayInputStreamTest {
 
 	private java.io.File _file;
 	private LiferayInputStream _liferayInputStream;
-	private final MockHttpServletRequest _mockHttpServletRequest =
+	private MockHttpServletRequest _mockHttpServletRequest =
 		new MockHttpServletRequest();
 
 }

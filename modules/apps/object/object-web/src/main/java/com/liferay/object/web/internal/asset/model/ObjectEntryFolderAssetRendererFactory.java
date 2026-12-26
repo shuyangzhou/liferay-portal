@@ -70,7 +70,7 @@ public class ObjectEntryFolderAssetRendererFactory
 	@Override
 	public boolean hasPermission(
 			PermissionChecker permissionChecker, long classPK, String actionId)
-		throws Exception {
+		throws PortalException {
 
 		return _objectEntryFolderModelResourcePermission.contains(
 			permissionChecker, classPK, actionId);

@@ -215,7 +215,10 @@ public class ObjectEntryDisplayContextImpl
 
 				ObjectEntry objectEntry = _getObjectEntry();
 
-				externalReferenceCode = objectEntry.getExternalReferenceCode();
+				if (objectEntry != null) {
+					externalReferenceCode =
+						objectEntry.getExternalReferenceCode();
+				}
 			}
 
 			return _getAPIURL(externalReferenceCode, objectDefinition);
@@ -1671,13 +1674,6 @@ public class ObjectEntryDisplayContextImpl
 			return _objectEntry;
 		}
 
-		ObjectDefinition objectDefinition = getObjectDefinition1();
-
-		ObjectEntryManager objectEntryManager =
-			_objectEntryManagerRegistry.getObjectEntryManager(
-				objectDefinition.getCompanyId(),
-				objectDefinition.getStorageType());
-
 		String externalReferenceCode = ParamUtil.getString(
 			_objectRequestHelper.getRequest(), "externalReferenceCode");
 
@@ -1687,6 +1683,10 @@ public class ObjectEntryDisplayContextImpl
 
 			externalReferenceCode = (String)httpServletRequest.getAttribute(
 				ObjectWebKeys.OBJECT_ENTRY_EXTERNAL_REFERENCE_CODE);
+		}
+
+		if (Validator.isNull(externalReferenceCode)) {
+			return null;
 		}
 
 		HttpServletRequest httpServletRequest =
@@ -1699,6 +1699,13 @@ public class ObjectEntryDisplayContextImpl
 		if (groupId == 0) {
 			groupId = _getGroupId();
 		}
+
+		ObjectDefinition objectDefinition = getObjectDefinition1();
+
+		ObjectEntryManager objectEntryManager =
+			_objectEntryManagerRegistry.getObjectEntryManager(
+				objectDefinition.getCompanyId(),
+				objectDefinition.getStorageType());
 
 		ObjectRelationship objectRelationship =
 			_objectRelationshipLocalService.fetchObjectRelationship(

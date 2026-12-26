@@ -5,16 +5,13 @@
 
 package com.liferay.portal.webdav.methods;
 
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.InstanceFactory;
-import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.webdav.WebDAVException;
 import com.liferay.portal.kernel.webdav.methods.Method;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -27,9 +24,7 @@ public class MethodFactoryUtil {
 
 		String method = httpServletRequest.getMethod();
 
-		Map<String, Object> methods = MethodHolder._methods;
-
-		Method methodImpl = (Method)methods.get(StringUtil.toUpperCase(method));
+		Method methodImpl = _methods.get(StringUtil.toUpperCase(method));
 
 		if (methodImpl == null) {
 			throw new WebDAVException(
@@ -39,44 +34,31 @@ public class MethodFactoryUtil {
 		return methodImpl;
 	}
 
-	private static class MethodHolder {
-
-		private static final Map<String, Object> _methods =
-			new HashMap<String, Object>() {
-				{
-					try {
-						for (String methodName :
-								Method.SUPPORTED_METHOD_NAMES) {
-
-							String defaultClassName = methodName.substring(1);
-
-							defaultClassName = StringUtil.toLowerCase(
-								defaultClassName);
-							defaultClassName =
-								methodName.substring(0, 1) + defaultClassName;
-							defaultClassName =
-								"com.liferay.portal.webdav.methods." +
-									defaultClassName + "MethodImpl";
-
-							String className = GetterUtil.getString(
-								PropsUtil.get(
-									MethodFactoryUtil.class.getName() + "." +
-										methodName),
-								defaultClassName);
-
-							put(
-								methodName,
-								InstanceFactory.newInstance(
-									MethodFactoryUtil.class.getClassLoader(),
-									className));
-						}
-					}
-					catch (Exception exception) {
-						throw new ExceptionInInitializerError(exception);
-					}
-				}
-			};
-
-	}
+	private static final Map<String, Method> _methods =
+		HashMapBuilder.<String, Method>put(
+			Method.COPY, new CopyMethodImpl()
+		).put(
+			Method.DELETE, new DeleteMethodImpl()
+		).put(
+			Method.GET, new GetMethodImpl()
+		).put(
+			Method.HEAD, new HeadMethodImpl()
+		).put(
+			Method.LOCK, new LockMethodImpl()
+		).put(
+			Method.MKCOL, new MkcolMethodImpl()
+		).put(
+			Method.MOVE, new MoveMethodImpl()
+		).put(
+			Method.OPTIONS, new OptionsMethodImpl()
+		).put(
+			Method.PROPFIND, new PropfindMethodImpl()
+		).put(
+			Method.PROPPATCH, new ProppatchMethodImpl()
+		).put(
+			Method.PUT, new PutMethodImpl()
+		).put(
+			Method.UNLOCK, new UnlockMethodImpl()
+		).build();
 
 }

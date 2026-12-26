@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -470,6 +471,30 @@ public class FormItemManager {
 		if (numberOfSteps > 2) {
 			formStyledLayoutStructureItem.setNumberOfSteps(numberOfSteps - 1);
 
+			LayoutStructureItem formStepLayoutStructureItem =
+				layoutStructure.getLayoutStructureItem(itemId);
+
+			LayoutStructureItem parentLayoutStructureItem =
+				layoutStructure.getLayoutStructureItem(
+					formStepLayoutStructureItem.getParentItemId());
+
+			List<String> formStepItemIds =
+				parentLayoutStructureItem.getChildrenItemIds();
+
+			int index = formStepItemIds.indexOf(itemId);
+
+			if ((index > 0) && (index == (formStepItemIds.size() - 1))) {
+				String previousFormStepItemId = formStepItemIds.get(index - 1);
+
+				_moveFormButtons(
+					itemId, layoutStructure, layoutStructureItemChanges,
+					previousFormStepItemId, "submit");
+
+				_removeFormButtons(
+					previousFormStepItemId, layoutStructure,
+					layoutStructureItemChanges, "next");
+			}
+
 			layoutStructure.markLayoutStructureItemForDeletion(
 				Collections.singletonList(itemId), Collections.emptyList());
 
@@ -498,6 +523,10 @@ public class FormItemManager {
 				formStepContainerStyledLayoutStructureItem.getChildrenItemId(
 					0));
 
+		_removeFormButtons(
+			formStepLayoutStructureItem.getItemId(), layoutStructure,
+			layoutStructureItemChanges, "next", "previous");
+
 		for (String formStepLayoutStructureItemChildrenItemId :
 				new ArrayList<>(
 					formStepLayoutStructureItem.getChildrenItemIds())) {
@@ -521,6 +550,10 @@ public class FormItemManager {
 				formStepLayoutStructureItemChildrenItemId,
 				formStyledLayoutStructureItem.getItemId(), -1);
 		}
+
+		_moveFormButtons(
+			itemId, layoutStructure, layoutStructureItemChanges,
+			formStyledLayoutStructureItem.getItemId(), "submit");
 
 		layoutStructure.markLayoutStructureItemForDeletion(
 			initialFormChildrenItemIds, Collections.emptyList());
@@ -664,6 +697,11 @@ public class FormItemManager {
 
 			layoutStructureItems.add(
 				layoutStructure.getLayoutStructureItem(itemId));
+		}
+
+		if (ListUtil.isEmpty(initialRemovedItemIds)) {
+			formStyledLayoutStructureItem.setFormType("simple");
+			formStyledLayoutStructureItem.setNumberOfSteps(0);
 		}
 
 		return layoutStructureItems;
@@ -937,6 +975,38 @@ public class FormItemManager {
 		}
 	}
 
+	private List<String> _getFormButtonItemIds(
+		String itemId, LayoutStructure layoutStructure, String... types) {
+
+		List<String> itemIds = new ArrayList<>();
+
+		for (String childrenItemId :
+				LayoutStructureItemUtil.getChildrenItemIds(
+					itemId, layoutStructure)) {
+
+			LayoutStructureItem layoutStructureItem =
+				layoutStructure.getLayoutStructureItem(childrenItemId);
+
+			if (!(layoutStructureItem instanceof
+					FragmentStyledLayoutStructureItem
+						fragmentStyledLayoutStructureItem)) {
+
+				continue;
+			}
+
+			String type = _getFragmentEntryLinkFormButtonType(
+				fragmentStyledLayoutStructureItem.getFragmentEntryLinkId());
+
+			if (!ArrayUtil.contains(types, type)) {
+				continue;
+			}
+
+			itemIds.add(childrenItemId);
+		}
+
+		return itemIds;
+	}
+
 	private FragmentEntry _getFragmentEntry(
 		long companyId, JSONObject defaultInputFragmentEntryKeysJSONObject,
 		String name) {
@@ -1066,6 +1136,50 @@ public class FormItemManager {
 		}
 
 		return true;
+	}
+
+	private void _moveFormButtons(
+		String itemId, LayoutStructure layoutStructure,
+		LayoutStructureItemChanges layoutStructureItemChanges,
+		String parentItemId, String... types) {
+
+		for (String formButtonItemId :
+				_getFormButtonItemIds(itemId, layoutStructure, types)) {
+
+			LayoutStructureItem layoutStructureItem =
+				layoutStructure.getLayoutStructureItem(formButtonItemId);
+
+			LayoutStructureItem parentLayoutStructureItem =
+				layoutStructure.getLayoutStructureItem(
+					layoutStructureItem.getParentItemId());
+
+			List<String> parentChildrenItemIds =
+				parentLayoutStructureItem.getChildrenItemIds();
+
+			layoutStructureItemChanges.addMovedLayoutStructureItems(
+				layoutStructureItem.clone(),
+				parentChildrenItemIds.indexOf(formButtonItemId));
+
+			layoutStructure.moveLayoutStructureItem(
+				formButtonItemId, parentItemId, -1);
+		}
+	}
+
+	private void _removeFormButtons(
+		String itemId, LayoutStructure layoutStructure,
+		LayoutStructureItemChanges layoutStructureItemChanges,
+		String... types) {
+
+		for (String formButtonItemId :
+				_getFormButtonItemIds(itemId, layoutStructure, types)) {
+
+			layoutStructure.markLayoutStructureItemForDeletion(
+				Collections.singletonList(formButtonItemId),
+				Collections.emptyList());
+
+			layoutStructureItemChanges.addRemovedLayoutStructureItems(
+				layoutStructure.getLayoutStructureItem(formButtonItemId));
+		}
 	}
 
 	@Reference

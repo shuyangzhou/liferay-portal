@@ -218,8 +218,7 @@ public class ProductOptionValueResourceImpl
 		return _toProductOptionValue(
 			ProductOptionValueUtil.addOrUpdateCPDefinitionOptionValueRel(
 				_cpDefinitionOptionValueRelService, _cpInstanceService,
-				productOptionValue,
-				cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
+				productOptionValue, cpDefinitionOptionRel,
 				_serviceContextHelper.getServiceContext(
 					cpDefinitionOptionRel.getGroupId())));
 	}

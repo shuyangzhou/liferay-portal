@@ -62,7 +62,9 @@ public class LiferayInputStream extends ServletInputStreamAdapter {
 			httpServletRequest.getAttribute(COPY_MULTIPART_STREAM_TO_FILE),
 			Boolean.TRUE);
 
-		if ((_totalSize >= THRESHOLD_SIZE) && createTempFile) {
+		if (createTempFile &&
+			((_totalSize < 0) || (_totalSize >= THRESHOLD_SIZE))) {
+
 			_tempFile = FileUtil.createTempFile();
 		}
 		else {
@@ -99,7 +101,7 @@ public class LiferayInputStream extends ServletInputStreamAdapter {
 	}
 
 	public ServletInputStream getCachedInputStream() throws IOException {
-		if (_totalSize < THRESHOLD_SIZE) {
+		if ((_totalSize >= 0) && (_totalSize < THRESHOLD_SIZE)) {
 			return new ServletInputStreamAdapter(
 				new UnsyncByteArrayInputStream(
 					_unsyncByteArrayOutputStream.unsafeGetByteArray(), 0,
@@ -121,6 +123,12 @@ public class LiferayInputStream extends ServletInputStreamAdapter {
 			_totalRead += bytesRead;
 		}
 		else {
+			return bytesRead;
+		}
+
+		if (_totalSize < 0) {
+			_writeToTempFile(b, off, bytesRead);
+
 			return bytesRead;
 		}
 

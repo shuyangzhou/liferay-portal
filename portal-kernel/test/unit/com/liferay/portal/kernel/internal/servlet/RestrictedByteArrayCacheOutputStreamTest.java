@@ -19,6 +19,7 @@ import java.nio.charset.Charset;
 
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -175,6 +176,32 @@ public class RestrictedByteArrayCacheOutputStreamTest {
 					" is larger than cache capacity ", cacheCapacity / 2),
 				illegalArgumentException.getMessage());
 		}
+	}
+
+	@Test
+	public void testFlush() throws IOException {
+		AtomicInteger flushCount = new AtomicInteger();
+
+		RestrictedByteArrayCacheOutputStream
+			restrictedByteArrayCacheOutputStream =
+				new RestrictedByteArrayCacheOutputStream(
+					new DummyOutputStream() {
+
+						@Override
+						public void flush() {
+							flushCount.incrementAndGet();
+						}
+
+					},
+					1, 1, null);
+
+		restrictedByteArrayCacheOutputStream.write(new byte[2]);
+
+		Assert.assertEquals(0, flushCount.get());
+
+		restrictedByteArrayCacheOutputStream.flush();
+
+		Assert.assertEquals(1, flushCount.get());
 	}
 
 	@Test

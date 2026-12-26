@@ -64,11 +64,14 @@ public class SocialActivityLimitImpl extends SocialActivityLimitBaseImpl {
 		else if (limitPeriod ==
 					SocialActivityCounterDefinition.LIMIT_PERIOD_PERIOD) {
 
-			int activityDay = SocialCounterPeriodUtil.getActivityDay();
-
 			String[] periodParts = StringUtil.split(
 				valueParts[0], StringPool.DASH);
 
+			if (periodParts.length < 2) {
+				return 0;
+			}
+
+			int activityDay = SocialCounterPeriodUtil.getActivityDay();
 			int startPeriod = GetterUtil.getInteger(periodParts[0]);
 			int endPeriod = GetterUtil.getInteger(periodParts[1]);
 

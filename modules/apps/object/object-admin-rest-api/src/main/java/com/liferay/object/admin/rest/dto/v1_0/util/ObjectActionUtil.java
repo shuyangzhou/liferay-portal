@@ -170,6 +170,10 @@ public class ObjectActionUtil {
 		for (Map.Entry<String, ?> entry : parameters.entrySet()) {
 			Object value = entry.getValue();
 
+			if (value == null) {
+				continue;
+			}
+
 			if (value instanceof ArrayList || value instanceof Object[]) {
 				value = JSONFactoryUtil.looseSerialize(value);
 			}

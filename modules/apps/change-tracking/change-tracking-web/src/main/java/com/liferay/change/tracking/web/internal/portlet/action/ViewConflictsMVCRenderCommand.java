@@ -81,7 +81,11 @@ public class ViewConflictsMVCRenderCommand implements MVCRenderCommand {
 
 		try {
 			CTCollection ctCollection =
-				_ctCollectionLocalService.getCTCollection(ctCollectionId);
+				_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
+
+			if (ctCollection == null) {
+				return "/publications/view_publications.jsp";
+			}
 
 			if (ctCollection.getStatus() == WorkflowConstants.STATUS_APPROVED) {
 				HttpServletResponse httpServletResponse =

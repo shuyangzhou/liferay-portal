@@ -8,7 +8,6 @@ package com.liferay.layout.page.template.admin.web.internal.portlet.action;
 import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminPortletKeys;
 import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -83,12 +82,10 @@ public class
 				_log.debug(throwable, throwable);
 			}
 
-			SessionErrors.add(actionRequest, PortalException.class);
+			SessionErrors.add(actionRequest, throwable.getClass());
 		}
 
 		if (!SessionErrors.isEmpty(actionRequest)) {
-			hideDefaultErrorMessage(actionRequest);
-
 			sendRedirect(actionRequest, actionResponse);
 		}
 	}

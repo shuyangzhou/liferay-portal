@@ -6,10 +6,16 @@
 package com.liferay.commerce.catalog.web.internal.portlet.action;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
+import com.liferay.commerce.product.exception.NoSuchCatalogException;
+import com.liferay.commerce.product.model.CommerceCatalog;
+import com.liferay.commerce.product.service.CommerceCatalogService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -40,7 +46,28 @@ public class EditCommerceCatalogMVCRenderCommand implements MVCRenderCommand {
 
 		_populatePortletDisplay(renderRequest);
 
-		return "/edit_commerce_catalog.jsp";
+		try {
+			CommerceCatalog commerceCatalog =
+				_commerceCatalogService.fetchCommerceCatalog(
+					ParamUtil.getLong(renderRequest, "commerceCatalogId"));
+
+			if (commerceCatalog == null) {
+				throw new NoSuchCatalogException();
+			}
+
+			return "/edit_commerce_catalog.jsp";
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchCatalogException ||
+				exception instanceof PrincipalException) {
+
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
 	}
 
 	private void _populatePortletDisplay(RenderRequest renderRequest) {
@@ -57,6 +84,9 @@ public class EditCommerceCatalogMVCRenderCommand implements MVCRenderCommand {
 					PortletRequest.RENDER_PHASE)
 			).buildString());
 	}
+
+	@Reference
+	private CommerceCatalogService _commerceCatalogService;
 
 	@Reference
 	private Portal _portal;

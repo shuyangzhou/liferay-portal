@@ -373,11 +373,8 @@ public class HttpImpl implements Http {
 		try {
 			_cookies.set(null);
 
-			if (location == null) {
-				return null;
-			}
-			else if (!location.startsWith(Http.HTTP_WITH_SLASH) &&
-					 !location.startsWith(Http.HTTPS_WITH_SLASH)) {
+			if (!location.startsWith(Http.HTTP_WITH_SLASH) &&
+				!location.startsWith(Http.HTTPS_WITH_SLASH)) {
 
 				location = Http.HTTP_WITH_SLASH + location;
 

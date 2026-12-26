@@ -291,8 +291,6 @@ public class ExpandoPortlet extends MVCPortlet {
 
 		Serializable value = null;
 
-		String delimiter = StringPool.COMMA;
-
 		if (type == ExpandoColumnConstants.BOOLEAN) {
 			value = ParamUtil.getBoolean(portletRequest, name);
 		}
@@ -328,100 +326,58 @@ public class ExpandoPortlet extends MVCPortlet {
 			value = ParamUtil.getDouble(portletRequest, name);
 		}
 		else if (type == ExpandoColumnConstants.DOUBLE_ARRAY) {
-			String paramValue = ParamUtil.getString(portletRequest, name);
-
-			if (paramValue.contains(StringPool.NEW_LINE)) {
-				delimiter = StringPool.NEW_LINE;
-			}
-
-			String[] values = StringUtil.split(paramValue, delimiter);
-
-			value = GetterUtil.getDoubleValues(values);
+			value = GetterUtil.getDoubleValues(
+				_getValues(portletRequest, name));
 		}
 		else if (type == ExpandoColumnConstants.FLOAT) {
 			value = ParamUtil.getFloat(portletRequest, name);
 		}
 		else if (type == ExpandoColumnConstants.FLOAT_ARRAY) {
-			String paramValue = ParamUtil.getString(portletRequest, name);
-
-			if (paramValue.contains(StringPool.NEW_LINE)) {
-				delimiter = StringPool.NEW_LINE;
-			}
-
-			String[] values = StringUtil.split(paramValue, delimiter);
-
-			value = GetterUtil.getFloatValues(values);
+			value = GetterUtil.getFloatValues(_getValues(portletRequest, name));
 		}
 		else if (type == ExpandoColumnConstants.INTEGER) {
 			value = ParamUtil.getInteger(portletRequest, name);
 		}
 		else if (type == ExpandoColumnConstants.INTEGER_ARRAY) {
-			String paramValue = ParamUtil.getString(portletRequest, name);
-
-			if (paramValue.contains(StringPool.NEW_LINE)) {
-				delimiter = StringPool.NEW_LINE;
-			}
-
-			String[] values = StringUtil.split(paramValue, delimiter);
-
-			value = GetterUtil.getIntegerValues(values);
+			value = GetterUtil.getIntegerValues(
+				_getValues(portletRequest, name));
 		}
 		else if (type == ExpandoColumnConstants.LONG) {
 			value = ParamUtil.getLong(portletRequest, name);
 		}
 		else if (type == ExpandoColumnConstants.LONG_ARRAY) {
-			String paramValue = ParamUtil.getString(portletRequest, name);
-
-			if (paramValue.contains(StringPool.NEW_LINE)) {
-				delimiter = StringPool.NEW_LINE;
-			}
-
-			String[] values = StringUtil.split(paramValue, delimiter);
-
-			value = GetterUtil.getLongValues(values);
+			value = GetterUtil.getLongValues(_getValues(portletRequest, name));
 		}
 		else if (type == ExpandoColumnConstants.NUMBER) {
 			value = ParamUtil.getNumber(portletRequest, name);
 		}
 		else if (type == ExpandoColumnConstants.NUMBER_ARRAY) {
-			String paramValue = ParamUtil.getString(portletRequest, name);
-
-			if (paramValue.contains(StringPool.NEW_LINE)) {
-				delimiter = StringPool.NEW_LINE;
-			}
-
-			String[] values = StringUtil.split(paramValue, delimiter);
-
-			value = GetterUtil.getNumberValues(values);
+			value = GetterUtil.getNumberValues(
+				_getValues(portletRequest, name));
 		}
 		else if (type == ExpandoColumnConstants.SHORT) {
 			value = ParamUtil.getShort(portletRequest, name);
 		}
 		else if (type == ExpandoColumnConstants.SHORT_ARRAY) {
-			String paramValue = ParamUtil.getString(portletRequest, name);
-
-			if (paramValue.contains(StringPool.NEW_LINE)) {
-				delimiter = StringPool.NEW_LINE;
-			}
-
-			String[] values = StringUtil.split(paramValue, delimiter);
-
-			value = GetterUtil.getShortValues(values);
+			value = GetterUtil.getShortValues(_getValues(portletRequest, name));
 		}
 		else if (type == ExpandoColumnConstants.STRING_ARRAY) {
-			String paramValue = ParamUtil.getString(portletRequest, name);
-
-			if (paramValue.contains(StringPool.NEW_LINE)) {
-				delimiter = StringPool.NEW_LINE;
-			}
-
-			value = StringUtil.split(paramValue, delimiter);
+			value = _getValues(portletRequest, name);
 		}
 		else {
 			value = ParamUtil.getString(portletRequest, name);
 		}
 
 		return value;
+	}
+
+	private String[] _getValues(PortletRequest portletRequest, String name) {
+		String paramValue = ParamUtil.getString(portletRequest, name);
+
+		return StringUtil.split(
+			paramValue,
+			paramValue.contains(StringPool.NEW_LINE) ? StringPool.NEW_LINE :
+				StringPool.COMMA);
 	}
 
 	private void _updateProperties(

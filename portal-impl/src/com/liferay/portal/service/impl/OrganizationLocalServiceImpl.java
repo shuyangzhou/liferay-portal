@@ -65,6 +65,7 @@ import com.liferay.portal.kernel.service.WebsiteLocalService;
 import com.liferay.portal.kernel.service.persistence.CompanyPersistence;
 import com.liferay.portal.kernel.service.persistence.CountryPersistence;
 import com.liferay.portal.kernel.service.persistence.ListTypePersistence;
+import com.liferay.portal.kernel.service.persistence.OrgLaborPersistence;
 import com.liferay.portal.kernel.service.persistence.RegionPersistence;
 import com.liferay.portal.kernel.service.persistence.RolePersistence;
 import com.liferay.portal.kernel.service.persistence.UserFinder;
@@ -724,6 +725,11 @@ public class OrganizationLocalServiceImpl
 		// Expando
 
 		_expandoRowLocalService.deleteRows(organization.getOrganizationId());
+
+		// Organization labor
+
+		_orgLaborPersistence.removeByOrganizationId(
+			organization.getOrganizationId());
 
 		// Password policy relation
 
@@ -2573,6 +2579,9 @@ public class OrganizationLocalServiceImpl
 
 	@BeanReference(type = ListTypePersistence.class)
 	private ListTypePersistence _listTypePersistence;
+
+	@BeanReference(type = OrgLaborPersistence.class)
+	private OrgLaborPersistence _orgLaborPersistence;
 
 	@BeanReference(type = PasswordPolicyRelLocalService.class)
 	private PasswordPolicyRelLocalService _passwordPolicyRelLocalService;

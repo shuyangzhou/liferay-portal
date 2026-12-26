@@ -67,18 +67,13 @@ public class RelatedModelsFDSDataProvider
 			_objectScopeProviderRegistry.getObjectScopeProvider(
 				objectDefinition.getScope());
 
-		long groupId = objectScopeProvider.getGroupId(httpServletRequest);
-
-		if (!objectScopeProvider.isValidGroupId(groupId)) {
-			groupId = 0;
-		}
-
 		long objectEntryId = ParamUtil.getLong(
 			httpServletRequest, "objectEntryId");
 
 		return TransformUtil.transform(
 			(List<ObjectEntry>)objectRelatedModelsProvider.getRelatedModels(
-				groupId, objectRelationshipId, null, false, objectEntryId,
+				_getGroupId(httpServletRequest, objectScopeProvider),
+				objectRelationshipId, null, false, objectEntryId,
 				fdsKeywords.getKeywords(), fdsPagination.getStartPosition(),
 				fdsPagination.getEndPosition(), null),
 			objectEntry -> new RelatedModel(
@@ -115,9 +110,23 @@ public class RelatedModelsFDSDataProvider
 			httpServletRequest, "objectEntryId");
 
 		return objectRelatedModelsProvider.getRelatedModelsCount(
-			objectScopeProvider.getGroupId(httpServletRequest),
+			_getGroupId(httpServletRequest, objectScopeProvider),
 			objectRelationshipId, null, objectEntryId,
 			fdsKeywords.getKeywords());
+	}
+
+	private long _getGroupId(
+			HttpServletRequest httpServletRequest,
+			ObjectScopeProvider objectScopeProvider)
+		throws PortalException {
+
+		long groupId = objectScopeProvider.getGroupId(httpServletRequest);
+
+		if (objectScopeProvider.isValidGroupId(groupId)) {
+			return groupId;
+		}
+
+		return 0;
 	}
 
 	@Reference

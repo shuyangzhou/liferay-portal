@@ -65,10 +65,10 @@ public class RepositoryModelModifiedDateComparator<T>
 				value = DateUtil.compareTo(modifiedDate1, modifiedDate2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
-				value = -1;
+				return -1;
 			}
 			else if (t2 instanceof DLFolder || t2 instanceof Folder) {
-				value = 1;
+				return 1;
 			}
 			else {
 				value = DateUtil.compareTo(modifiedDate1, modifiedDate2);

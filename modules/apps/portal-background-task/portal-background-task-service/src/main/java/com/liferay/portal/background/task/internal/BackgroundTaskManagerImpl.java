@@ -561,6 +561,10 @@ public class BackgroundTaskManagerImpl implements BackgroundTaskManager {
 		<com.liferay.portal.background.task.model.BackgroundTask> _translate(
 			OrderByComparator<BackgroundTask> orderByComparator) {
 
+		if (orderByComparator == null) {
+			return null;
+		}
+
 		if (orderByComparator instanceof
 				BackgroundTaskCompletionDateComparator) {
 

@@ -6,6 +6,7 @@
 package com.liferay.portal.error.code.internal.servlet.taglib;
 
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
+import com.liferay.portal.kernel.util.ContentTypes;
 
 import java.io.PrintWriter;
 
@@ -15,14 +16,16 @@ import org.osgi.service.component.annotations.Component;
  * @author Carlos Sierra Andrés
  */
 @Component(
-	property = {
-		"dynamic.include.key=/errors/code.jsp#text/plain",
-		"mime.type=text/plain"
-	},
+	property = "dynamic.include.key=/errors/code.jsp#text/plain",
 	service = DynamicInclude.class
 )
 public class TextPlainPortalErrorCodeDynamicInclude
 	extends BasePortalErrorCodeDynamicInclude {
+
+	@Override
+	protected String getContentType() {
+		return ContentTypes.TEXT_PLAIN_UTF8;
+	}
 
 	@Override
 	protected void write(

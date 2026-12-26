@@ -575,9 +575,7 @@ public class ObjectEntryFolderResourceImpl
 		}
 
 		return _updateObjectEntryFolder(
-			objectEntryFolder,
-			_objectEntryFolderService.getObjectEntryFolder(
-				objectEntryFolderId));
+			objectEntryFolder, serviceBuilderObjectEntryFolder);
 	}
 
 	@Override

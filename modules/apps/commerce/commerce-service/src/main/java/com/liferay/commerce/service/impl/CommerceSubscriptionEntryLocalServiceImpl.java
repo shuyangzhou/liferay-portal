@@ -259,7 +259,9 @@ public class CommerceSubscriptionEntryLocalServiceImpl
 			currentSubscriptionCycle + 1);
 
 		User user = _userLocalService.getUser(
-			commerceSubscriptionEntry.getUserId());
+			_portal.getValidUserId(
+				commerceSubscriptionEntry.getCompanyId(),
+				commerceSubscriptionEntry.getUserId()));
 
 		commerceSubscriptionEntry.setDeliveryLastIterationDate(
 			commerceSubscriptionEntry.getDeliveryNextIterationDate());
@@ -325,7 +327,9 @@ public class CommerceSubscriptionEntryLocalServiceImpl
 		commerceSubscriptionEntry.setCurrentCycle(currentSubscriptionCycle + 1);
 
 		User user = _userLocalService.getUser(
-			commerceSubscriptionEntry.getUserId());
+			_portal.getValidUserId(
+				commerceSubscriptionEntry.getCompanyId(),
+				commerceSubscriptionEntry.getUserId()));
 
 		commerceSubscriptionEntry.setLastIterationDate(
 			commerceSubscriptionEntry.getNextIterationDate());
@@ -401,7 +405,9 @@ public class CommerceSubscriptionEntryLocalServiceImpl
 				commerceSubscriptionEntryId);
 
 		User user = _userLocalService.getUser(
-			commerceSubscriptionEntry.getUserId());
+			_portal.getValidUserId(
+				commerceSubscriptionEntry.getCompanyId(),
+				commerceSubscriptionEntry.getUserId()));
 
 		_validateSubscriptionStatus(
 			subscriptionStatus,

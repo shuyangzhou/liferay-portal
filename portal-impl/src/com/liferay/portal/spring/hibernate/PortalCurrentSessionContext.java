@@ -46,12 +46,10 @@ public class PortalCurrentSessionContext implements CurrentSessionContext {
 		Object value = TransactionSynchronizationManager.getResource(
 			_sessionFactoryImplementor);
 
-		if (value instanceof Session) {
-			return (Session)value;
+		if (value instanceof Session session) {
+			return session;
 		}
-		else if (value instanceof SessionHolder) {
-			SessionHolder sessionHolder = (SessionHolder)value;
-
+		else if (value instanceof SessionHolder sessionHolder) {
 			Session session = sessionHolder.getSession();
 
 			if (!sessionHolder.isSynchronizedWithTransaction() &&

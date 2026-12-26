@@ -32,6 +32,14 @@ public class SerialDestination extends BaseAsyncDestination {
 	}
 
 	@Override
+	public void applySizes(
+		int maximumQueueSize, int workersCoreSize, int workersMaxSize) {
+
+		super.applySizes(
+			maximumQueueSize, _WORKERS_CORE_SIZE, _WORKERS_MAX_SIZE);
+	}
+
+	@Override
 	protected void dispatch(
 		List<MessageListener> messageListeners, final Message message) {
 

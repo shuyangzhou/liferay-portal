@@ -298,11 +298,11 @@ public class PortalTransactionManager
 				hibernateException);
 		}
 		catch (PersistenceException persistenceException) {
-			Throwable throwable = persistenceException.getCause();
+			if (persistenceException.getCause() instanceof
+					HibernateException hibernateException) {
 
-			if (throwable instanceof HibernateException) {
 				throw SessionFactoryUtils.convertHibernateAccessException(
-					(HibernateException)throwable);
+					hibernateException);
 			}
 
 			throw persistenceException;
@@ -378,11 +378,11 @@ public class PortalTransactionManager
 				hibernateException);
 		}
 		catch (PersistenceException persistenceException) {
-			Throwable throwable = persistenceException.getCause();
+			if (persistenceException.getCause() instanceof
+					HibernateException hibernateException) {
 
-			if (throwable instanceof HibernateException) {
 				throw SessionFactoryUtils.convertHibernateAccessException(
-					(HibernateException)throwable);
+					hibernateException);
 			}
 
 			throw persistenceException;

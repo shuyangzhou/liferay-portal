@@ -32,7 +32,6 @@ import org.osgi.service.component.annotations.Component;
 		"jakarta.portlet.display-name=Report Display",
 		"jakarta.portlet.expiration-cache=0",
 		"jakarta.portlet.init-param.copy-request-parameters=true",
-		"jakarta.portlet.init-param.mvc-action-command-package-prefix=com.liferay.portal.reports.engine.console.web.admin.portlet.action",
 		"jakarta.portlet.init-param.view-template=/display/reports_display.jsp",
 		"jakarta.portlet.name=" + ReportsEngineConsolePortletKeys.DISPLAY_REPORTS,
 		"jakarta.portlet.portlet-info.keywords=Reports Display",

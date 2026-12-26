@@ -955,7 +955,7 @@ public class ObjectActionLocalServiceImpl
 				String type = GetterUtil.getString(
 					parametersUnicodeProperties.remove("type"));
 
-				if ((existingNotificationTemplate == null) && (type != null)) {
+				if (existingNotificationTemplate == null) {
 					User user = _userLocalService.getUser(userId);
 
 					if (!_portletResourcePermission.contains(
@@ -972,13 +972,11 @@ public class ObjectActionLocalServiceImpl
 								user.getUserId(), type);
 				}
 
-				if (existingNotificationTemplate != null) {
-					parametersUnicodeProperties.put(
-						"notificationTemplateId",
-						String.valueOf(
-							existingNotificationTemplate.
-								getNotificationTemplateId()));
-				}
+				parametersUnicodeProperties.put(
+					"notificationTemplateId",
+					String.valueOf(
+						existingNotificationTemplate.
+							getNotificationTemplateId()));
 			}
 
 			if (Objects.isNull(

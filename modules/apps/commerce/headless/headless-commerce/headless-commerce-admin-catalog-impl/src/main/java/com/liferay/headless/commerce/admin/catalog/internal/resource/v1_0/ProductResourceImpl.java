@@ -1565,8 +1565,7 @@ public class ProductResourceImpl
 				CPDefinitionOptionRel cpDefinitionOptionRel =
 					ProductOptionUtil.addOrUpdateCPDefinitionOptionRel(
 						_cpDefinitionOptionRelService, _cpOptionService,
-						productOption, cpDefinition.getCPDefinitionId(),
-						serviceContext);
+						productOption, cpDefinition, serviceContext);
 
 				serviceContext.setExpandoBridgeAttributes(null);
 
@@ -1584,8 +1583,7 @@ public class ProductResourceImpl
 						addOrUpdateCPDefinitionOptionValueRel(
 							_cpDefinitionOptionValueRelService,
 							_cpInstanceService, productOptionValue,
-							cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
-							serviceContext);
+							cpDefinitionOptionRel, serviceContext);
 				}
 			}
 		}

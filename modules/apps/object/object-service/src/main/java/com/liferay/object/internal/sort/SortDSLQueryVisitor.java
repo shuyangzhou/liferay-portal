@@ -30,7 +30,9 @@ public class SortDSLQueryVisitor extends BaseSortDSLQueryVisitor {
 		ObjectFieldLocalService objectFieldLocalService,
 		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
-		super(objectFieldLocalService, objectRelationshipLocalService);
+		super(objectFieldLocalService);
+
+		_objectRelationshipLocalService = objectRelationshipLocalService;
 	}
 
 	@Override
@@ -47,7 +49,7 @@ public class SortDSLQueryVisitor extends BaseSortDSLQueryVisitor {
 			String objectRelationshipName = objectRelationshipNames.get(i);
 
 			ObjectRelationship objectRelationship =
-				objectRelationshipLocalService.
+				_objectRelationshipLocalService.
 					getObjectRelationshipByObjectDefinitionId(
 						objectDefinition.getObjectDefinitionId(),
 						objectRelationshipName);
@@ -97,12 +99,12 @@ public class SortDSLQueryVisitor extends BaseSortDSLQueryVisitor {
 
 			baseSortDSLQueryVisitor =
 				new ObjectEntryMTo1RelationshipSortDSLQueryVisitor(
-					objectFieldLocalService, objectRelationshipLocalService);
+					objectFieldLocalService);
 		}
 		else {
 			baseSortDSLQueryVisitor =
 				new ObjectEntry1ToMRelationshipSortDSLQueryVisitor(
-					objectFieldLocalService, objectRelationshipLocalService);
+					objectFieldLocalService);
 		}
 
 		return baseSortDSLQueryVisitor.visit(
@@ -111,5 +113,8 @@ public class SortDSLQueryVisitor extends BaseSortDSLQueryVisitor {
 				objectDefinition, objectRelationship, path,
 				relatedObjectDefinition, sort));
 	}
+
+	private final ObjectRelationshipLocalService
+		_objectRelationshipLocalService;
 
 }

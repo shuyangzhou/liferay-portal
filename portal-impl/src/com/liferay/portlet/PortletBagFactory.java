@@ -329,8 +329,6 @@ public class PortletBagFactory {
 			AssetRendererFactory<?> assetRendererFactory = _newInstance(
 				AssetRendererFactory.class, assetRendererFactoryClass);
 
-			assetRendererFactory.setClassName(
-				assetRendererFactory.getClassName());
 			assetRendererFactory.setPortletId(portlet.getPortletId());
 
 			ServiceRegistration<?> serviceRegistration =

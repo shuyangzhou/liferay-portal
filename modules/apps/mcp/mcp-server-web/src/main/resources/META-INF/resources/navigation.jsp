@@ -7,6 +7,10 @@
 
 <%@ include file="/init.jsp" %>
 
+<%
+MCPServerNavigationDisplayContext mcpServerNavigationDisplayContext = new MCPServerNavigationDisplayContext(request, liferayPortletResponse);
+%>
+
 <clay:navigation-bar
 	inverted="<%= false %>"
 	navigationItems="<%= mcpServerNavigationDisplayContext.getNavigationItems() %>"

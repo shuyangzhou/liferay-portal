@@ -79,7 +79,6 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
-import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.object.service.ObjectLayoutLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.service.ObjectRelationshipService;
@@ -231,12 +230,9 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 				_assetEntryInfoItemFieldSetProvider,
 				_displayPageInfoItemFieldSetProvider, _groupLocalService,
 				objectDefinition, _infoItemFieldReaderFieldSetProvider,
-				_listTypeEntryLocalService, _objectActionLocalService,
-				_objectDefinitionLocalService, objectFieldInfoFieldConverter,
-				_objectFieldSettingLocalService,
-				_objectRelationshipLocalService, _objectScopeProviderRegistry,
-				_restContextPathResolverRegistry,
-				_templateInfoItemFieldSetProvider, _userLocalService);
+				_objectActionLocalService, _objectDefinitionLocalService,
+				objectFieldInfoFieldConverter, _objectRelationshipLocalService,
+				_templateInfoItemFieldSetProvider);
 
 		InfoItemFriendlyURLProvider infoItemFriendlyURLProvider =
 			new ObjectEntryInfoItemFriendlyURLProvider(
@@ -905,9 +901,6 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 	private ObjectFieldLocalService _objectFieldLocalService;
 
 	@Reference
-	private ObjectFieldSettingLocalService _objectFieldSettingLocalService;
-
-	@Reference
 	private ObjectLayoutLocalService _objectLayoutLocalService;
 
 	@Reference
@@ -984,7 +977,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 			long objectFieldId = ParamUtil.getLong(
 				uploadPortletRequest, "objectFieldId");
 
-			ObjectField objectField = _objectFieldLocalService.fetchObjectField(
+			ObjectField objectField = _objectFieldLocalService.getObjectField(
 				objectFieldId);
 
 			ObjectDefinition objectDefinition =

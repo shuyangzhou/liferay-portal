@@ -72,13 +72,6 @@ public class Transformer {
 		}
 	}
 
-	public Transformer(
-		String transformerListenerPropertyKey, String errorTemplatePropertyKey,
-		boolean restricted) {
-
-		this(errorTemplatePropertyKey, restricted);
-	}
-
 	public String transform(
 			ThemeDisplay themeDisplay, Map<String, Object> contextObjects,
 			String script, String langType,

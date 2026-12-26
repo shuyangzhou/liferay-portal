@@ -22,16 +22,10 @@ public class CustomSQLParam {
 	}
 
 	public void process(QueryPos queryPos) {
-		if (_value instanceof Long) {
-			Long valueLong = (Long)_value;
-
-			if (valueLong != null) {
-				queryPos.add(valueLong);
-			}
+		if (_value instanceof Long valueLong) {
+			queryPos.add(valueLong);
 		}
-		else if (_value instanceof Long[]) {
-			Long[] valueArray = (Long[])_value;
-
+		else if (_value instanceof Long[] valueArray) {
 			for (Long l : valueArray) {
 				if (l == null) {
 					continue;
@@ -40,16 +34,12 @@ public class CustomSQLParam {
 				queryPos.add(l);
 			}
 		}
-		else if (_value instanceof String) {
-			String valueString = (String)_value;
-
+		else if (_value instanceof String valueString) {
 			if (Validator.isNotNull(valueString)) {
 				queryPos.add(valueString);
 			}
 		}
-		else if (_value instanceof String[]) {
-			String[] valueArray = (String[])_value;
-
+		else if (_value instanceof String[] valueArray) {
 			for (String s : valueArray) {
 				if (Validator.isNull(s)) {
 					continue;

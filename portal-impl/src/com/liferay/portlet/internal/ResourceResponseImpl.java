@@ -149,6 +149,10 @@ public class ResourceResponseImpl
 				ExtraPortletAppConfigRegistry.getExtraPortletAppConfig(
 					portletApp.getServletContextName());
 
+			if (extraPortletAppConfig == null) {
+				return;
+			}
+
 			String characterEncoding = extraPortletAppConfig.getEncoding(
 				locale.toString());
 

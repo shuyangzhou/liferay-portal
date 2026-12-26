@@ -13,6 +13,9 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.expando.ExpandoBridgeIndexer;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
@@ -35,6 +38,11 @@ public class CommerceOrderItemModelDocumentContributor
 		Document document, CommerceOrderItem commerceOrderItem) {
 
 		try {
+			document.setSortableTextFields(
+				ArrayUtil.append(
+					PropsUtil.getArray(PropsKeys.INDEX_SORTABLE_TEXT_FIELDS),
+					CPField.SKU));
+
 			document.addKeyword(CPField.SKU, commerceOrderItem.getSku(), true);
 			document.addNumber(
 				Field.ENTRY_CLASS_PK,

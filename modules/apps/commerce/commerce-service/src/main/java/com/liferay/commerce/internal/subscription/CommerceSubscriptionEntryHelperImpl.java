@@ -14,11 +14,18 @@ import com.liferay.commerce.payment.engine.CommerceSubscriptionEngine;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPSubscriptionInfo;
+import com.liferay.commerce.product.util.CPSubscriptionType;
+import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceShipmentLocalService;
 import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
 import com.liferay.commerce.subscription.CommerceSubscriptionEntryHelper;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 
 import java.util.Date;
 import java.util.List;
@@ -105,7 +112,18 @@ public class CommerceSubscriptionEntryHelperImpl
 		for (CommerceSubscriptionEntry commerceSubscriptionEntry :
 				commerceSubscriptionEntries) {
 
-			checkDeliverySubscriptionStatus(commerceSubscriptionEntry);
+			try {
+				checkDeliverySubscriptionStatus(commerceSubscriptionEntry);
+			}
+			catch (Exception exception) {
+				long commerceSubscriptionEntryId =
+					commerceSubscriptionEntry.getCommerceSubscriptionEntryId();
+
+				_log.error(
+					"Unable to check the delivery of subscription entry " +
+						commerceSubscriptionEntryId,
+					exception);
+			}
 		}
 	}
 
@@ -137,12 +155,8 @@ public class CommerceSubscriptionEntryHelperImpl
 						SUBSCRIPTION_STATUS_CANCELLED,
 					commerceSubscriptionEntry.getSubscriptionStatus())) {
 
-				_addShipment(commerceOrderItem);
-
-				_commerceSubscriptionEntryLocalService.
-					incrementCommerceDeliverySubscriptionEntryCycle(
-						commerceSubscriptionEntry.
-							getCommerceSubscriptionEntryId());
+				_startDeliveryCycle(
+					commerceOrderItem, commerceSubscriptionEntry);
 			}
 			else {
 				_commerceSubscriptionEntryLocalService.
@@ -163,7 +177,18 @@ public class CommerceSubscriptionEntryHelperImpl
 		for (CommerceSubscriptionEntry commerceSubscriptionEntry :
 				commerceSubscriptionEntries) {
 
-			checkSubscriptionStatus(commerceSubscriptionEntry);
+			try {
+				checkSubscriptionStatus(commerceSubscriptionEntry);
+			}
+			catch (Exception exception) {
+				long commerceSubscriptionEntryId =
+					commerceSubscriptionEntry.getCommerceSubscriptionEntryId();
+
+				_log.error(
+					"Unable to check the payment of subscription entry " +
+						commerceSubscriptionEntryId,
+					exception);
+			}
 		}
 	}
 
@@ -207,14 +232,6 @@ public class CommerceSubscriptionEntryHelperImpl
 		}
 	}
 
-	private void _addShipment(CommerceOrderItem commerceOrderItem)
-		throws Exception {
-
-		_commerceShipmentLocalService.addDeliverySubscriptionCommerceShipment(
-			commerceOrderItem.getUserId(),
-			commerceOrderItem.getCommerceOrderItemId());
-	}
-
 	private boolean _isNewSubscription(CommerceOrderItem commerceOrderItem) {
 		CommerceSubscriptionEntry commerceSubscriptionEntry =
 			_commerceSubscriptionEntryLocalService.
@@ -228,6 +245,45 @@ public class CommerceSubscriptionEntryHelperImpl
 		return true;
 	}
 
+	private void _startDeliveryCycle(
+			CommerceOrderItem commerceOrderItem,
+			CommerceSubscriptionEntry commerceSubscriptionEntry)
+		throws Exception {
+
+		try {
+			TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> {
+					CPSubscriptionType cpSubscriptionType =
+						_cpSubscriptionTypeRegistry.getCPSubscriptionType(
+							commerceSubscriptionEntry.
+								getDeliverySubscriptionType());
+
+					if (cpSubscriptionType != null) {
+						_commerceShipmentLocalService.
+							addDeliverySubscriptionCommerceShipment(
+								commerceOrderItem.getUserId(),
+								commerceOrderItem.getCommerceOrderItemId());
+					}
+
+					return _commerceSubscriptionEntryLocalService.
+						incrementCommerceDeliverySubscriptionEntryCycle(
+							commerceSubscriptionEntry.
+								getCommerceSubscriptionEntryId());
+				});
+		}
+		catch (Throwable throwable) {
+			throw new PortalException(throwable);
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		CommerceSubscriptionEntryHelperImpl.class);
+
+	private static final TransactionConfig _transactionConfig =
+		TransactionConfig.Factory.create(
+			Propagation.REQUIRED, new Class<?>[] {Exception.class});
+
 	@Reference
 	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
 
@@ -240,5 +296,8 @@ public class CommerceSubscriptionEntryHelperImpl
 	@Reference
 	private CommerceSubscriptionEntryLocalService
 		_commerceSubscriptionEntryLocalService;
+
+	@Reference
+	private CPSubscriptionTypeRegistry _cpSubscriptionTypeRegistry;
 
 }

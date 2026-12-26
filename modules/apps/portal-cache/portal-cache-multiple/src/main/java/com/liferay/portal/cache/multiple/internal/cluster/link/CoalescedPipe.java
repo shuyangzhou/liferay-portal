@@ -28,7 +28,7 @@ public class CoalescedPipe<E> {
 
 		_notEmptyCondition = _takeLock.newCondition();
 
-		_headElementLink = new ElementLink<>(null);
+		_headElementLink = new ElementLink<>(null, null);
 
 		_lastElementLink = _headElementLink;
 	}
@@ -55,7 +55,8 @@ public class CoalescedPipe<E> {
 				return;
 			}
 
-			_lastElementLink._nextElementLink = new ElementLink<>(e);
+			_lastElementLink._nextElementLink = new ElementLink<>(
+				e, _lastElementLink);
 
 			_lastElementLink = _lastElementLink._nextElementLink;
 
@@ -96,6 +97,7 @@ public class CoalescedPipe<E> {
 			element = _headElementLink._element;
 
 			_headElementLink._element = null;
+			_headElementLink._previousElementLink = null;
 
 			int pendingElements = _pendingCount.getAndDecrement();
 
@@ -139,11 +141,10 @@ public class CoalescedPipe<E> {
 			_takeLock.lockInterruptibly();
 
 			try {
-				ElementLink<E> currentElementLink =
-					_headElementLink._nextElementLink;
+				ElementLink<E> currentElementLink = _lastElementLink;
 
 				if (_comparator != null) {
-					while (currentElementLink != null) {
+					while (currentElementLink != _headElementLink) {
 						int compare = _comparator.compare(
 							currentElementLink._element, e);
 
@@ -153,12 +154,16 @@ public class CoalescedPipe<E> {
 							return true;
 						}
 
+						if (compare > 0) {
+							return false;
+						}
+
 						currentElementLink =
-							currentElementLink._nextElementLink;
+							currentElementLink._previousElementLink;
 					}
 				}
 				else {
-					while (currentElementLink != null) {
+					while (currentElementLink != _headElementLink) {
 						if (currentElementLink._element.equals(e)) {
 							_coalescedCount.incrementAndGet();
 
@@ -166,7 +171,7 @@ public class CoalescedPipe<E> {
 						}
 
 						currentElementLink =
-							currentElementLink._nextElementLink;
+							currentElementLink._previousElementLink;
 					}
 				}
 			}
@@ -199,12 +204,14 @@ public class CoalescedPipe<E> {
 
 	private static class ElementLink<E> {
 
-		private ElementLink(E element) {
+		private ElementLink(E element, ElementLink<E> previousElementLink) {
 			_element = element;
+			_previousElementLink = previousElementLink;
 		}
 
 		private E _element;
 		private ElementLink<E> _nextElementLink;
+		private ElementLink<E> _previousElementLink;
 
 	}
 

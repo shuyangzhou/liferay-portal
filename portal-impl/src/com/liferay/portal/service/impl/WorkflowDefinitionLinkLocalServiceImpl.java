@@ -350,7 +350,7 @@ public class WorkflowDefinitionLinkLocalServiceImpl
 
 		WorkflowDefinitionLink serviceBuilderWorkflowDefinitionLink =
 			workflowDefinitionLinkPersistence.fetchByERC_G(
-				externalReferenceCode, groupId);
+				externalReferenceCode, StagingUtil.getLiveGroupId(groupId));
 
 		if (serviceBuilderWorkflowDefinitionLink == null) {
 			return addWorkflowDefinitionLink(
@@ -362,6 +362,8 @@ public class WorkflowDefinitionLinkLocalServiceImpl
 		serviceBuilderWorkflowDefinitionLink.setClassName(className);
 		serviceBuilderWorkflowDefinitionLink.setWorkflowDefinitionName(
 			workflowDefinitionName);
+		serviceBuilderWorkflowDefinitionLink.setWorkflowDefinitionVersion(
+			workflowDefinitionVersion);
 
 		return workflowDefinitionLinkPersistence.update(
 			serviceBuilderWorkflowDefinitionLink);

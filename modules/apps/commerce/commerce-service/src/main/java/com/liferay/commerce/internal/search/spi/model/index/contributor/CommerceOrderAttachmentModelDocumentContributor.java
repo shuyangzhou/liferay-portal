@@ -40,18 +40,16 @@ public class CommerceOrderAttachmentModelDocumentContributor
 			commerceOrderAttachment.getCommerceOrderAttachmentId());
 		document.addNumber(
 			"commerceOrderId", commerceOrderAttachment.getCommerceOrderId());
-		document.addKeyword(
+		document.addKeywordSortable(
 			"externalReferenceCode",
 			commerceOrderAttachment.getExternalReferenceCode());
 		document.addNumber(
 			"fileEntryId", commerceOrderAttachment.getFileEntryId());
-		document.addNumberSortable(
-			"priority", commerceOrderAttachment.getPriority());
-		document.addKeyword(
-			"restricted",
-			String.valueOf(commerceOrderAttachment.isRestricted()));
+		document.addNumber("priority", commerceOrderAttachment.getPriority());
+		document.addKeywordSortable(
+			"restricted", commerceOrderAttachment.isRestricted());
 		document.addText("title", commerceOrderAttachment.getTitle());
-		document.addKeyword(
+		document.addKeywordSortable(
 			"type", StringUtil.toLowerCase(commerceOrderAttachment.getType()));
 
 		try {

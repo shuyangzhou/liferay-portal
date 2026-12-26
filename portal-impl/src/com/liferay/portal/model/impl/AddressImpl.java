@@ -43,6 +43,10 @@ public class AddressImpl extends AddressBaseImpl {
 
 	@Override
 	public ListType getListType() {
+		if (getListTypeId() == 0) {
+			return new ListTypeImpl();
+		}
+
 		ListType listType = null;
 
 		try {

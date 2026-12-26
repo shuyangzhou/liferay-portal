@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.reports.engine.console.configuration.ReportsGroupServiceEmailConfiguration;
 import com.liferay.portal.reports.engine.console.constants.ReportsEngineConsoleConstants;
 
-import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,12 +32,6 @@ public class ReportsEngineRequestHelper extends BaseRequestHelper {
 
 		_renderRequest = (RenderRequest)httpServletRequest.getAttribute(
 			JavaConstants.JAKARTA_PORTLET_REQUEST);
-
-		_portletPreferences = _renderRequest.getPreferences();
-	}
-
-	public PortletPreferences getPortletPreferences() {
-		return _portletPreferences;
 	}
 
 	public RenderRequest getRenderRequest() {
@@ -80,7 +73,6 @@ public class ReportsEngineRequestHelper extends BaseRequestHelper {
 		return _reportsGroupServiceEmailConfiguration;
 	}
 
-	private final PortletPreferences _portletPreferences;
 	private final RenderRequest _renderRequest;
 	private ReportsGroupServiceEmailConfiguration
 		_reportsGroupServiceEmailConfiguration;

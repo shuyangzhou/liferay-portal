@@ -665,6 +665,11 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 			layoutPageTemplateEntry.getGroupId(),
 			targetLayoutPageTemplateCollectionId,
 			layoutPageTemplateEntry.getType());
+		_validate(
+			layoutPageTemplateEntry.getGroupId(),
+			targetLayoutPageTemplateCollectionId,
+			layoutPageTemplateEntry.getName(),
+			layoutPageTemplateEntry.getType());
 
 		layoutPageTemplateEntry.setLayoutPageTemplateCollectionId(
 			targetLayoutPageTemplateCollectionId);

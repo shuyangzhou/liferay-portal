@@ -18,35 +18,8 @@ public class TextImpl extends NodeImpl implements Text {
 		_text = text;
 	}
 
-	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof TextImpl)) {
-			return false;
-		}
-
-		TextImpl textImpl = (TextImpl)object;
-
-		org.dom4j.Text text = textImpl.getWrappedText();
-
-		return _text.equals(text);
-	}
-
 	public org.dom4j.Text getWrappedText() {
 		return _text;
-	}
-
-	@Override
-	public int hashCode() {
-		return _text.hashCode();
-	}
-
-	@Override
-	public String toString() {
-		return _text.toString();
 	}
 
 	private final org.dom4j.Text _text;

@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.transaction.TransactionDefinition;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.PropsValues;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.transaction.interceptor.NoRollbackRuleAttribute;
@@ -51,7 +50,8 @@ public class TransactionAttributeBuilder {
 		ruleBasedTransactionAttribute.setReadOnly(readOnly);
 		ruleBasedTransactionAttribute.setTimeout(timeout);
 
-		List<RollbackRuleAttribute> rollbackRuleAttributes = new ArrayList<>();
+		List<RollbackRuleAttribute> rollbackRuleAttributes =
+			ruleBasedTransactionAttribute.getRollbackRules();
 
 		for (Class<?> rollbackForClass : rollbackForClasses) {
 			RollbackRuleAttribute rollbackRuleAttribute =
@@ -80,11 +80,6 @@ public class TransactionAttributeBuilder {
 
 			rollbackRuleAttributes.add(noRollbackRuleAttribute);
 		}
-
-		List<RollbackRuleAttribute> ruleBasedRollbackRuleAttributes =
-			ruleBasedTransactionAttribute.getRollbackRules();
-
-		ruleBasedRollbackRuleAttributes.addAll(rollbackRuleAttributes);
 
 		return ruleBasedTransactionAttribute;
 	}

@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -113,12 +112,9 @@ public class AssetVocabularySettingsHelper {
 	public void setClassNameIdsAndClassTypePKs(
 		long[] classNameIds, long[] classTypePKs, boolean[] requireds) {
 
-		boolean[] depotRequireds = new boolean[requireds.length];
-
-		Arrays.fill(depotRequireds, false);
-
 		setClassNameIdsAndClassTypePKs(
-			classNameIds, classTypePKs, depotRequireds, requireds);
+			classNameIds, classTypePKs, new boolean[requireds.length],
+			requireds);
 	}
 
 	public void setClassNameIdsAndClassTypePKs(

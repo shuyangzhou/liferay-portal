@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -71,9 +70,7 @@ public class MoveLayoutPageTemplateEntryMVCActionCommand
 				_log.debug(portalException);
 			}
 
-			SessionErrors.add(
-				actionRequest, "moveLayoutPageTemplateEntryErrorMessage",
-				StringUtil.trim(portalException.getMessage()));
+			SessionErrors.add(actionRequest, portalException.getClass());
 		}
 
 		sendRedirect(actionRequest, actionResponse, redirect);

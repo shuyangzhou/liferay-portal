@@ -51,9 +51,7 @@ public class SessionFactoryUtils {
 	public static DataAccessException convertHibernateAccessException(
 		HibernateException hibernateException) {
 
-		if (hibernateException instanceof JDBCException) {
-			JDBCException jdbcException = (JDBCException)hibernateException;
-
+		if (hibernateException instanceof JDBCException jdbcException) {
 			String message = _getJDBCExceptionMessage(jdbcException);
 
 			if (hibernateException instanceof ConstraintViolationException) {

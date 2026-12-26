@@ -5,13 +5,8 @@
 
 package com.liferay.portal.template;
 
-import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.PortletConstants;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
-import com.liferay.portlet.PortletPreferencesImpl;
 import com.liferay.portlet.PreferencesValueUtil;
 
 import java.util.Collection;
@@ -81,25 +76,7 @@ public class TemplatePortletPreferences {
 
 	@Override
 	public String toString() {
-		PortletPreferencesImpl portletPreferencesImpl =
-			_portletPreferencesImplThreadLocal.get();
-
-		try {
-			return PortletPreferencesFactoryUtil.toXML(portletPreferencesImpl);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-
-			return PortletConstants.DEFAULT_PREFERENCES;
-		}
+		return PortletConstants.DEFAULT_PREFERENCES;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		TemplatePortletPreferences.class);
-
-	private final ThreadLocal<PortletPreferencesImpl>
-		_portletPreferencesImplThreadLocal = new CentralizedThreadLocal<>(
-			TemplatePortletPreferences.class.getName(),
-			PortletPreferencesImpl::new);
 
 }

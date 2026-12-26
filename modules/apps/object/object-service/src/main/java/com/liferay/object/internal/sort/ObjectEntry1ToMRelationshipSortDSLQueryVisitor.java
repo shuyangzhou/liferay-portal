@@ -10,7 +10,6 @@ import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTable;
 import com.liferay.object.relationship.util.ObjectRelationshipUtil;
 import com.liferay.object.service.ObjectFieldLocalService;
-import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.string.CharPool;
@@ -24,10 +23,9 @@ public class ObjectEntry1ToMRelationshipSortDSLQueryVisitor
 	extends BaseSortDSLQueryVisitor {
 
 	public ObjectEntry1ToMRelationshipSortDSLQueryVisitor(
-		ObjectFieldLocalService objectFieldLocalService,
-		ObjectRelationshipLocalService objectRelationshipLocalService) {
+		ObjectFieldLocalService objectFieldLocalService) {
 
-		super(objectFieldLocalService, objectRelationshipLocalService);
+		super(objectFieldLocalService);
 	}
 
 	@Override

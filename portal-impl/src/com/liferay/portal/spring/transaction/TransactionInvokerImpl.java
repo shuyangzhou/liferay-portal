@@ -15,6 +15,10 @@ import java.util.concurrent.Callable;
  */
 public class TransactionInvokerImpl implements TransactionInvoker {
 
+	public TransactionInvokerImpl(TransactionExecutor transactionExecutor) {
+		_transactionExecutor = transactionExecutor;
+	}
+
 	@Override
 	public <T> T invoke(
 			TransactionConfig transactionConfig, Callable<T> callable)
@@ -42,12 +46,6 @@ public class TransactionInvokerImpl implements TransactionInvoker {
 			callable::call);
 	}
 
-	public void setTransactionExecutor(
-		TransactionExecutor transactionExecutor) {
-
-		_transactionExecutor = transactionExecutor;
-	}
-
-	private static TransactionExecutor _transactionExecutor;
+	private final TransactionExecutor _transactionExecutor;
 
 }

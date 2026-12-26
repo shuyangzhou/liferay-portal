@@ -17,6 +17,10 @@ import com.liferay.portal.kernel.upgrade.data.cleanup.DataCleanupPreupgradeProce
 import com.liferay.portal.kernel.upgrade.data.cleanup.util.DataCleanupLoggingUtil;
 
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author Luis Ortiz
@@ -48,49 +52,20 @@ public class IllegalCharactersContentDataCleanupPreupgradeProcess
 			String columnName, DBInspector dbInspector, String tableName)
 		throws Exception {
 
-		DB db = DBManagerUtil.getDB();
+		String columnSentence = _getColumnSentence(columnName);
 
-		for (int charCode : _ILLEGAL_CHARACTER_CODES) {
-			if ((charCode == 0) &&
-				((db.getDBType() == DBType.DB2) ||
-				 (db.getDBType() == DBType.POSTGRESQL))) {
-
-				continue;
-			}
-
-			String charSentence = "CHAR(" + charCode + ")";
-
-			if ((db.getDBType() == DBType.DB2) ||
-				(db.getDBType() == DBType.ORACLE) ||
-				(db.getDBType() == DBType.POSTGRESQL)) {
-
-				charSentence = "CHR(" + charCode + ")";
-			}
-
-			String preColumnModificator = "";
-
-			if ((db.getDBType() == DBType.MARIADB) ||
-				(db.getDBType() == DBType.MYSQL)) {
-
-				preColumnModificator = "BINARY ";
-			}
-
-			String postColumnModificator = "";
-
-			if (db.getDBType() == DBType.SQLSERVER) {
-				postColumnModificator = " COLLATE Latin1_General_100_BIN2";
-			}
+		for (int charCode : _getCharCodes(columnSentence, tableName)) {
+			String charSentence = _getCharSentence(charCode);
 
 			try (PreparedStatement preparedStatement =
 					connection.prepareStatement(
 						SQLTransformer.transform(
 							StringBundler.concat(
 								"update ", tableName, " set ", columnName,
-								" = replace(", preColumnModificator, columnName,
-								postColumnModificator, ", ", charSentence,
-								", '') where INSTR(", preColumnModificator,
-								columnName, postColumnModificator, ", ",
-								charSentence, ") > 0")))) {
+								" = replace(", columnSentence, ", ",
+								charSentence, ", '') where INSTR(",
+								columnSentence, ", ", charSentence,
+								") > 0")))) {
 
 				int count = preparedStatement.executeUpdate();
 
@@ -135,6 +110,87 @@ public class IllegalCharactersContentDataCleanupPreupgradeProcess
 				dbInspector.normalizeName(columnName), null,
 				"it had invalid character sequence \"\\u0000\"");
 		}
+	}
+
+	private List<Integer> _getCharCodes(String columnSentence, String tableName)
+		throws Exception {
+
+		List<Integer> charCodes = new ArrayList<>();
+
+		DBType dbType = DBManagerUtil.getDBType();
+
+		StringBundler sb = new StringBundler(
+			(_ILLEGAL_CHARACTER_CODES.length * 6) + 2);
+
+		for (int charCode : _ILLEGAL_CHARACTER_CODES) {
+			if ((charCode == 0) &&
+				((dbType == DBType.DB2) || (dbType == DBType.POSTGRESQL))) {
+
+				continue;
+			}
+
+			charCodes.add(charCode);
+
+			if (sb.index() == 0) {
+				sb.append("select ");
+			}
+			else {
+				sb.append(", ");
+			}
+
+			sb.append("max(case when INSTR(");
+			sb.append(columnSentence);
+			sb.append(", ");
+			sb.append(_getCharSentence(charCode));
+			sb.append(") > 0 then 1 else 0 end)");
+		}
+
+		sb.append(" from ");
+		sb.append(tableName);
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				SQLTransformer.transform(sb.toString()));
+
+			ResultSet resultSet = preparedStatement.executeQuery()) {
+
+			resultSet.next();
+
+			for (int i = charCodes.size(); i > 0; i--) {
+				if (resultSet.getInt(i) > 0) {
+					continue;
+				}
+
+				charCodes.remove(i - 1);
+			}
+		}
+
+		return charCodes;
+	}
+
+	private String _getCharSentence(int charCode) {
+		DBType dbType = DBManagerUtil.getDBType();
+
+		if ((dbType == DBType.DB2) || (dbType == DBType.ORACLE) ||
+			(dbType == DBType.POSTGRESQL)) {
+
+			return "CHR(" + charCode + ")";
+		}
+
+		return "CHAR(" + charCode + ")";
+	}
+
+	private String _getColumnSentence(String columnName) {
+		DBType dbType = DBManagerUtil.getDBType();
+
+		if ((dbType == DBType.MARIADB) || (dbType == DBType.MYSQL)) {
+			return "BINARY " + columnName;
+		}
+
+		if (dbType == DBType.SQLSERVER) {
+			return columnName + " COLLATE Latin1_General_100_BIN2";
+		}
+
+		return columnName;
 	}
 
 	private static final int[] _ILLEGAL_CHARACTER_CODES = {

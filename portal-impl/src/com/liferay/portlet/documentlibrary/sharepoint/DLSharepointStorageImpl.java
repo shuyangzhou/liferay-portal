@@ -200,32 +200,6 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 	}
 
 	@Override
-	public void getParentFolderIds(
-			long groupId, String path, List<Long> folderIds)
-		throws Exception {
-
-		String[] pathArray = SharepointUtil.getPathArray(path);
-
-		if (pathArray.length == 0) {
-			return;
-		}
-
-		long parentFolderId = folderIds.getLast();
-
-		Folder folder = DLAppServiceUtil.getFolder(
-			groupId, parentFolderId,
-			HttpComponentsUtil.decodePath(pathArray[0]));
-
-		folderIds.add(folder.getFolderId());
-
-		if (pathArray.length > 1) {
-			path = removeFoldersFromPath(path, 1);
-
-			getParentFolderIds(groupId, path, folderIds);
-		}
-	}
-
-	@Override
 	public Tree[] moveDocument(SharepointRequest sharepointRequest)
 		throws Exception {
 
@@ -539,6 +513,32 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 		return getFolderTree(
 			folderPath, folder.getCreateDate(), folder.getModifiedDate(),
 			folder.getLastPostDate());
+	}
+
+	@Override
+	protected void getParentFolderIds(
+			long groupId, String path, List<Long> folderIds)
+		throws Exception {
+
+		String[] pathArray = SharepointUtil.getPathArray(path);
+
+		if (pathArray.length == 0) {
+			return;
+		}
+
+		long parentFolderId = folderIds.getLast();
+
+		Folder folder = DLAppServiceUtil.getFolder(
+			groupId, parentFolderId,
+			HttpComponentsUtil.decodePath(pathArray[0]));
+
+		folderIds.add(folder.getFolderId());
+
+		if (pathArray.length > 1) {
+			path = removeFoldersFromPath(path, 1);
+
+			getParentFolderIds(groupId, path, folderIds);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

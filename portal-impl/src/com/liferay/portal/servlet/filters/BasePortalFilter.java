@@ -14,17 +14,9 @@ import com.liferay.portal.kernel.util.PropsUtil;
  */
 public abstract class BasePortalFilter extends BaseFilter {
 
-	@Override
-	public boolean isFilterEnabled() {
-		return _filterEnabled;
+	public BasePortalFilter() {
+		setFilterEnabled(
+			GetterUtil.getBoolean(PropsUtil.get(getClass().getName()), true));
 	}
-
-	@Override
-	public void setFilterEnabled(boolean filterEnabled) {
-		_filterEnabled = filterEnabled;
-	}
-
-	private boolean _filterEnabled = GetterUtil.getBoolean(
-		PropsUtil.get(getClass().getName()), true);
 
 }

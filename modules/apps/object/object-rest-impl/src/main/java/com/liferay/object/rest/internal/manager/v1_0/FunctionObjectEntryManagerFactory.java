@@ -45,9 +45,7 @@ public class FunctionObjectEntryManagerFactory {
 
 	@Deactivate
 	protected void deactivate() {
-		if (_componentInstance != null) {
-			_componentInstance.dispose();
-		}
+		_componentInstance.dispose();
 	}
 
 	@Reference(

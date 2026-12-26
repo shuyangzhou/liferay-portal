@@ -199,6 +199,13 @@ public class ObjectDefinitionNotificationTermEvaluator
 	private String _evaluateObjectEntry(
 		Context context, String termName, Map<String, Object> termValues) {
 
+		if (!termName.equals("[%OBJECT_ENTRY_FOLDER_NAME%]") &&
+			!termName.equals("[%OBJECT_ENTRY_TITLE_FIELD%]") &&
+			!termName.equals("[%OBJECT_ENTRY_VERSION%]")) {
+
+			return null;
+		}
+
 		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
 			GetterUtil.getLong(termValues.get("id")));
 
@@ -238,11 +245,8 @@ public class ObjectDefinitionNotificationTermEvaluator
 
 			return _getObjectFieldValue(context, objectField, termValues);
 		}
-		else if (termName.equals("[%OBJECT_ENTRY_VERSION%]")) {
-			return String.valueOf(objectEntry.getVersion());
-		}
 
-		return null;
+		return String.valueOf(objectEntry.getVersion());
 	}
 
 	private String _evaluateObjectFields(

@@ -6,10 +6,16 @@
 package com.liferay.commerce.order.web.internal.portlet.action;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
+import com.liferay.commerce.exception.NoSuchOrderTypeException;
+import com.liferay.commerce.model.CommerceOrderType;
+import com.liferay.commerce.service.CommerceOrderTypeService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -40,7 +46,28 @@ public class EditCommerceOrderTypeMVCRenderCommand implements MVCRenderCommand {
 
 		_populatePortletDisplay(renderRequest);
 
-		return "/commerce_order_type/edit_commerce_order_type.jsp";
+		try {
+			CommerceOrderType commerceOrderType =
+				_commerceOrderTypeService.fetchCommerceOrderType(
+					ParamUtil.getLong(renderRequest, "commerceOrderTypeId"));
+
+			if (commerceOrderType == null) {
+				throw new NoSuchOrderTypeException();
+			}
+
+			return "/commerce_order_type/edit_commerce_order_type.jsp";
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchOrderTypeException ||
+				exception instanceof PrincipalException) {
+
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
 	}
 
 	private void _populatePortletDisplay(RenderRequest renderRequest) {
@@ -57,6 +84,9 @@ public class EditCommerceOrderTypeMVCRenderCommand implements MVCRenderCommand {
 					PortletRequest.RENDER_PHASE)
 			).buildString());
 	}
+
+	@Reference
+	private CommerceOrderTypeService _commerceOrderTypeService;
 
 	@Reference
 	private Portal _portal;

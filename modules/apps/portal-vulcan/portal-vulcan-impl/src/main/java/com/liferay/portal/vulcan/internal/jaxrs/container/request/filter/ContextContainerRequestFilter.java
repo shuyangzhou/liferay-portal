@@ -92,8 +92,14 @@ public class ContextContainerRequestFilter
 
 	@Override
 	public void filter(ContainerRequestContext containerRequestContext) {
-		handleMessage(
-			containerRequestContext, PhaseInterceptorChain.getCurrentMessage());
+		try {
+			_handleMessage(
+				containerRequestContext,
+				PhaseInterceptorChain.getCurrentMessage());
+		}
+		catch (Exception exception) {
+			throw new Fault(exception);
+		}
 	}
 
 	@Override
@@ -123,40 +129,6 @@ public class ContextContainerRequestFilter
 		}
 
 		ContextProviderUtil.releaseResourceInstance(message);
-	}
-
-	public void handleMessage(
-			ContainerRequestContext containerRequestContext, Message message)
-		throws Fault {
-
-		try {
-			_handleMessage(containerRequestContext, message);
-		}
-		catch (Exception exception) {
-			throw new Fault(exception);
-		}
-	}
-
-	private void _filterExcludedOperationIds(
-			ContainerRequestContext containerRequestContext,
-			HttpServletRequest httpServletRequest, Message message)
-		throws Exception {
-
-		Set<String> excludedOperationIds =
-			ConfigurationUtil.getExcludedOperationIds(
-				_portal.getCompanyId(httpServletRequest), _configurationAdmin,
-				_getPath(message));
-
-		Method method = (Method)message.get("org.apache.cxf.resource.method");
-
-		if (excludedOperationIds.contains(method.getName())) {
-			containerRequestContext.abortWith(
-				Response.status(
-					Response.Status.CONFLICT
-				).entity(
-					"Conflict with " + method.getName()
-				).build());
-		}
 	}
 
 	private String _getPath(Message message) {
@@ -191,8 +163,11 @@ public class ContextContainerRequestFilter
 			return;
 		}
 
-		_filterExcludedOperationIds(
-			containerRequestContext, httpServletRequest, message);
+		if (_isExcludedOperationAborted(
+				containerRequestContext, httpServletRequest, message)) {
+
+			return;
+		}
 
 		ContextDataInjector contextDataInjector =
 			new ContextDataInjector.Builder(
@@ -229,6 +204,32 @@ public class ContextContainerRequestFilter
 			).build();
 
 		contextDataInjector.inject(instance);
+	}
+
+	private boolean _isExcludedOperationAborted(
+			ContainerRequestContext containerRequestContext,
+			HttpServletRequest httpServletRequest, Message message)
+		throws Exception {
+
+		Set<String> excludedOperationIds =
+			ConfigurationUtil.getExcludedOperationIds(
+				_portal.getCompanyId(httpServletRequest), _configurationAdmin,
+				_getPath(message));
+
+		Method method = (Method)message.get("org.apache.cxf.resource.method");
+
+		if (!excludedOperationIds.contains(method.getName())) {
+			return false;
+		}
+
+		containerRequestContext.abortWith(
+			Response.status(
+				Response.Status.CONFLICT
+			).entity(
+				"Conflict with " + method.getName()
+			).build());
+
+		return true;
 	}
 
 	private final ConfigurationAdmin _configurationAdmin;

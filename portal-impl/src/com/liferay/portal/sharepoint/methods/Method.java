@@ -13,10 +13,6 @@ import com.liferay.portal.sharepoint.SharepointRequest;
  */
 public interface Method {
 
-	public static final String GET = "GET";
-
-	public static final String POST = "POST";
-
 	public String getMethodName();
 
 	public String getRootPath(SharepointRequest sharepointRequest);

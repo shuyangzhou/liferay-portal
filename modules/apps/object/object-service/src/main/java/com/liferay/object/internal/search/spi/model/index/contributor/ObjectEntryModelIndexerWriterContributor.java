@@ -40,6 +40,87 @@ import java.util.Map;
 public class ObjectEntryModelIndexerWriterContributor
 	extends ModelIndexerWriterContributor<ObjectEntry> {
 
+	public static void initObjectDefinition(
+		ObjectDefinition objectDefinition,
+		ObjectFieldLocalService objectFieldLocalService,
+		ObjectFolderLocalService objectFolderLocalService) {
+
+		Map<Long, ObjectFolder> objectFolders =
+			ReindexCacheThreadLocal.getGlobalReindexCache(
+				() -> -1,
+				ObjectEntryModelIndexerWriterContributor.class.getName() +
+					"#ObjectFolder",
+				count -> {
+					Map<Long, ObjectFolder> localObjectFolders =
+						new HashMap<>();
+
+					for (ObjectFolder objectFolder :
+							objectFolderLocalService.
+								<List<ObjectFolder>>dslQuery(
+									DSLQueryFactoryUtil.select(
+										ObjectFolderTable.INSTANCE
+									).from(
+										ObjectFolderTable.INSTANCE
+									).innerJoinON(
+										ObjectDefinitionTable.INSTANCE,
+										ObjectFolderTable.INSTANCE.
+											objectFolderId.eq(
+												ObjectDefinitionTable.INSTANCE.
+													objectFolderId)
+									),
+									false)) {
+
+						localObjectFolders.put(
+							objectFolder.getObjectFolderId(), objectFolder);
+					}
+
+					return localObjectFolders;
+				});
+
+		if (objectFolders != null) {
+			objectDefinition.setObjectFolder(
+				objectFolders.get(objectDefinition.getObjectFolderId()));
+		}
+
+		Map<Long, List<ObjectField>> objectFieldsMap =
+			ReindexCacheThreadLocal.getGlobalReindexCache(
+				() -> -1,
+				ObjectEntryModelIndexerWriterContributor.class.getName() +
+					"#ObjectFields",
+				count -> {
+					Map<Long, List<ObjectField>> localObjectFieldsMap =
+						new HashMap<>();
+
+					for (ObjectField objectField :
+							objectFieldLocalService.<List<ObjectField>>dslQuery(
+								DSLQueryFactoryUtil.select(
+									ObjectFieldTable.INSTANCE
+								).from(
+									ObjectFieldTable.INSTANCE
+								),
+								false)) {
+
+						List<ObjectField> objectFields =
+							localObjectFieldsMap.computeIfAbsent(
+								objectField.getObjectDefinitionId(),
+								key -> new ArrayList<>());
+
+						objectFields.add(objectField);
+					}
+
+					return localObjectFieldsMap;
+				});
+
+		if (objectFieldsMap != null) {
+			objectDefinition.setObjectFieldBag(
+				new ObjectFieldBag(
+					objectDefinition.isModifiableAndSystem(),
+					objectFieldsMap.getOrDefault(
+						objectDefinition.getObjectDefinitionId(),
+						Collections.emptyList())));
+		}
+	}
+
 	public ObjectEntryModelIndexerWriterContributor(
 		ObjectDefinition objectDefinition,
 		ObjectDefinitionLocalService objectDefinitionLocalService,
@@ -81,7 +162,9 @@ public class ObjectEntryModelIndexerWriterContributor
 			_objectDefinitionLocalService.fetchObjectDefinition(
 				_objectDefinitionId);
 
-		_initObjectDefinition(objectDefinition);
+		initObjectDefinition(
+			objectDefinition, _objectFieldLocalService,
+			_objectFolderLocalService);
 
 		indexableActionableDynamicQuery.setPerformActionMethod(
 			(ObjectEntry objectEntry) -> {
@@ -111,84 +194,6 @@ public class ObjectEntryModelIndexerWriterContributor
 		}
 
 		return false;
-	}
-
-	private void _initObjectDefinition(ObjectDefinition objectDefinition) {
-		Map<Long, ObjectFolder> objectFolders =
-			ReindexCacheThreadLocal.getGlobalReindexCache(
-				() -> -1,
-				ObjectEntryModelIndexerWriterContributor.class.getName() +
-					"#ObjectFolder",
-				count -> {
-					Map<Long, ObjectFolder> localObjectFolders =
-						new HashMap<>();
-
-					for (ObjectFolder objectFolder :
-							_objectFolderLocalService.
-								<List<ObjectFolder>>dslQuery(
-									DSLQueryFactoryUtil.select(
-										ObjectFolderTable.INSTANCE
-									).from(
-										ObjectFolderTable.INSTANCE
-									).innerJoinON(
-										ObjectDefinitionTable.INSTANCE,
-										ObjectFolderTable.INSTANCE.
-											objectFolderId.eq(
-												ObjectDefinitionTable.INSTANCE.
-													objectFolderId)
-									),
-									false)) {
-
-						localObjectFolders.put(
-							objectFolder.getObjectFolderId(), objectFolder);
-					}
-
-					return localObjectFolders;
-				});
-
-		if (objectFolders != null) {
-			objectDefinition.setObjectFolder(
-				objectFolders.get(objectDefinition.getObjectFolderId()));
-		}
-
-		Map<Long, List<ObjectField>> objectFieldsMap =
-			ReindexCacheThreadLocal.getGlobalReindexCache(
-				() -> -1,
-				ObjectEntryModelIndexerWriterContributor.class.getName() +
-					"#ObjectFields",
-				count -> {
-					Map<Long, List<ObjectField>> localObjectFieldsMap =
-						new HashMap<>();
-
-					for (ObjectField objectField :
-							_objectFieldLocalService.
-								<List<ObjectField>>dslQuery(
-									DSLQueryFactoryUtil.select(
-										ObjectFieldTable.INSTANCE
-									).from(
-										ObjectFieldTable.INSTANCE
-									),
-									false)) {
-
-						List<ObjectField> objectFields =
-							localObjectFieldsMap.computeIfAbsent(
-								objectField.getObjectDefinitionId(),
-								key -> new ArrayList<>());
-
-						objectFields.add(objectField);
-					}
-
-					return localObjectFieldsMap;
-				});
-
-		if (objectFieldsMap != null) {
-			objectDefinition.setObjectFieldBag(
-				new ObjectFieldBag(
-					objectDefinition.isModifiableAndSystem(),
-					objectFieldsMap.getOrDefault(
-						objectDefinition.getObjectDefinitionId(),
-						Collections.emptyList())));
-		}
 	}
 
 	private final long _companyId;

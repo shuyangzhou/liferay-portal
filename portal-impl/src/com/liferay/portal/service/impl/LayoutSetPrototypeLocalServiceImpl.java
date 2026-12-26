@@ -150,7 +150,8 @@ public class LayoutSetPrototypeLocalServiceImpl
 			layoutSetPrototypePersistence.findByPrimaryKey(
 				layoutSetPrototypeId);
 
-		return deleteLayoutSetPrototype(layoutSetPrototype);
+		return layoutSetPrototypeLocalService.deleteLayoutSetPrototype(
+			layoutSetPrototype);
 	}
 
 	@Override
@@ -167,7 +168,8 @@ public class LayoutSetPrototypeLocalServiceImpl
 				continue;
 			}
 
-			deleteLayoutSetPrototype(layoutSetPrototype);
+			layoutSetPrototypeLocalService.deleteLayoutSetPrototype(
+				layoutSetPrototype);
 		}
 	}
 

@@ -26,14 +26,6 @@ function undoAction({
 	const {form, movedItemIds, removedItemIds, stepperFragmentEntryLinkId} =
 		action;
 
-	const nextMovedItems: Array<{itemId: string; parentId: string}> = [];
-
-	for (const movedItem of movedItemIds) {
-		const item = store.layoutData.items[movedItem.itemId];
-
-		nextMovedItems.push({itemId: item.itemId, parentId: item.parentId});
-	}
-
 	return (dispatch: Dispatch) => {
 		return LayoutService.undoUpdateFormConfig({
 			addedItemIds: removedItemIds,
@@ -44,7 +36,7 @@ function undoAction({
 			removedItemIds: [],
 			segmentsExperienceId: store.segmentsExperienceId,
 			stepperFragmentEntryLinkId,
-		}).then(({fragmentEntryLinks, layoutData}) => {
+		}).then(({fragmentEntryLinks, layoutData, movedItemIds}) => {
 			dispatch(
 				updateFormItemConfig({
 					addedItemIds: removedItemIds,
@@ -52,8 +44,8 @@ function undoAction({
 					isMapping: false,
 					itemIds: [form.itemId],
 					layoutData,
-					movedItemIds: nextMovedItems,
-					removedFragmentEntryLinkIds: removedItemIds
+					movedItemIds,
+					restoredFragmentEntryLinkIds: removedItemIds
 						.map((itemId) => {
 							const item = layoutData.items[itemId];
 

@@ -10,15 +10,11 @@ import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.text.DLFileEntryTextProvider;
 import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
 import com.liferay.object.internal.search.spi.model.index.contributor.ObjectEntryModelDocumentContributor;
+import com.liferay.object.internal.search.spi.model.index.contributor.ObjectEntryModelIndexerWriterContributor;
 import com.liferay.object.internal.search.spi.model.result.contributor.ObjectEntryModelSummaryContributor;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectDefinitionTable;
 import com.liferay.object.model.ObjectEntry;
-import com.liferay.object.model.ObjectField;
-import com.liferay.object.model.ObjectFieldTable;
-import com.liferay.object.model.ObjectFolder;
-import com.liferay.object.model.ObjectFolderTable;
-import com.liferay.object.model.bag.ObjectFieldBag;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
@@ -39,8 +35,6 @@ import com.liferay.portal.search.spi.model.index.contributor.helper.IndexerWrite
 import com.liferay.portal.search.spi.model.registrar.ModelSearchConfigurator;
 import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -110,87 +104,6 @@ public class ObjectEntryModelSearchConfigurator
 		}
 	}
 
-	private void _initObjectDefinition(ObjectDefinition objectDefinition) {
-		Map<Long, ObjectFolder> objectFolders =
-			ReindexCacheThreadLocal.getGlobalReindexCache(
-				() -> -1,
-				ObjectEntryModelSearchConfigurator.class.getName() +
-					"#ObjectFolder",
-				count -> {
-					Map<Long, ObjectFolder> localObjectFolders =
-						new HashMap<>();
-
-					for (ObjectFolder objectFolder :
-							_objectFolderLocalService.
-								<List<ObjectFolder>>dslQuery(
-									DSLQueryFactoryUtil.select(
-										ObjectFolderTable.INSTANCE
-									).from(
-										ObjectFolderTable.INSTANCE
-									).innerJoinON(
-										ObjectDefinitionTable.INSTANCE,
-										ObjectFolderTable.INSTANCE.
-											objectFolderId.eq(
-												ObjectDefinitionTable.INSTANCE.
-													objectFolderId)
-									).where(
-										ObjectDefinitionTable.INSTANCE.
-											enableIndexSearch.eq(true)
-									),
-									false)) {
-
-						localObjectFolders.put(
-							objectFolder.getObjectFolderId(), objectFolder);
-					}
-
-					return localObjectFolders;
-				});
-
-		if (objectFolders != null) {
-			objectDefinition.setObjectFolder(
-				objectFolders.get(objectDefinition.getObjectFolderId()));
-		}
-
-		Map<Long, List<ObjectField>> objectFieldsMap =
-			ReindexCacheThreadLocal.getGlobalReindexCache(
-				() -> -1,
-				ObjectEntryModelSearchConfigurator.class.getName() +
-					"#ObjectFields",
-				count -> {
-					Map<Long, List<ObjectField>> localObjectFieldsMap =
-						new HashMap<>();
-
-					for (ObjectField objectField :
-							_objectFieldLocalService.
-								<List<ObjectField>>dslQuery(
-									DSLQueryFactoryUtil.select(
-										ObjectFieldTable.INSTANCE
-									).from(
-										ObjectFieldTable.INSTANCE
-									),
-									false)) {
-
-						List<ObjectField> objectFields =
-							localObjectFieldsMap.computeIfAbsent(
-								objectField.getObjectDefinitionId(),
-								key -> new ArrayList<>());
-
-						objectFields.add(objectField);
-					}
-
-					return localObjectFieldsMap;
-				});
-
-		if (objectFieldsMap != null) {
-			objectDefinition.setObjectFieldBag(
-				new ObjectFieldBag(
-					objectDefinition.isModifiableAndSystem(),
-					objectFieldsMap.getOrDefault(
-						objectDefinition.getObjectDefinitionId(),
-						Collections.emptyList())));
-		}
-	}
-
 	private Map<Long, ObjectDefinition> _loadObjectDefinitionsMap() {
 		Map<Long, ObjectDefinition> objectDefinitionsMap = new HashMap<>();
 
@@ -206,7 +119,9 @@ public class ObjectEntryModelSearchConfigurator
 					),
 					false)) {
 
-			_initObjectDefinition(objectDefinition);
+			ObjectEntryModelIndexerWriterContributor.initObjectDefinition(
+				objectDefinition, _objectFieldLocalService,
+				_objectFolderLocalService);
 
 			objectDefinitionsMap.put(
 				objectDefinition.getObjectDefinitionId(), objectDefinition);

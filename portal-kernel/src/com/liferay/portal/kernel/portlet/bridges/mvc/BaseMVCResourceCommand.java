@@ -65,12 +65,8 @@ public abstract class BaseMVCResourceCommand implements MVCResourceCommand {
 			String jspPath)
 		throws IOException, PortletException {
 
-		PortletConfig portletConfig = getPortletConfig(resourceRequest);
-
-		PortletContext portletContext = portletConfig.getPortletContext();
-
 		PortletRequestDispatcher portletRequestDispatcher =
-			portletContext.getRequestDispatcher(jspPath);
+			getPortletRequestDispatcher(resourceRequest, jspPath);
 
 		portletRequestDispatcher.include(resourceRequest, resourceResponse);
 	}

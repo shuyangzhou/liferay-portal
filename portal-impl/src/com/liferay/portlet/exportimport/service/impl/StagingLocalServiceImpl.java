@@ -24,6 +24,7 @@ import com.liferay.exportimport.kernel.service.ExportImportLocalService;
 import com.liferay.exportimport.kernel.staging.StagingURLHelperUtil;
 import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.exportimport.kernel.staging.constants.StagingConstants;
+import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.lang.SafeCloseable;
@@ -756,66 +757,9 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 			HttpPrincipal httpPrincipal, long remoteGroupId)
 		throws PortalException {
 
-		try {
-			GroupServiceHttp.enableStaging(httpPrincipal, remoteGroupId);
-		}
-		catch (NoSuchGroupException noSuchGroupException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchGroupException);
-			}
-
-			RemoteExportException remoteExportException =
-				new RemoteExportException(RemoteExportException.NO_GROUP);
-
-			remoteExportException.setGroupId(remoteGroupId);
-
-			throw remoteExportException;
-		}
-		catch (PrincipalException principalException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(principalException);
-			}
-
-			RemoteExportException remoteExportException =
-				new RemoteExportException(RemoteExportException.NO_PERMISSIONS);
-
-			remoteExportException.setGroupId(remoteGroupId);
-
-			throw remoteExportException;
-		}
-		catch (RemoteAuthException remoteAuthException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(remoteAuthException);
-			}
-
-			remoteAuthException.setURL(httpPrincipal.getUrl());
-
-			throw remoteAuthException;
-		}
-		catch (SystemException systemException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(systemException);
-			}
-
-			RemoteExportException remoteExportException =
-				new RemoteExportException(RemoteExportException.BAD_CONNECTION);
-
-			remoteExportException.setURL(httpPrincipal.getUrl());
-
-			throw remoteExportException;
-		}
+		_runRemotely(
+			httpPrincipal, remoteGroupId,
+			() -> GroupServiceHttp.enableStaging(httpPrincipal, remoteGroupId));
 	}
 
 	protected Group fetchRemoteGroup(HttpPrincipal httpPrincipal, long groupId)
@@ -1077,67 +1021,10 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 				key, typeSettingsUnicodeProperties.getProperty(key));
 		}
 
-		try {
-			GroupServiceHttp.updateStagedPortlets(
-				httpPrincipal, remoteGroupId, stagedPortletIds);
-		}
-		catch (NoSuchGroupException noSuchGroupException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchGroupException);
-			}
-
-			RemoteExportException remoteExportException =
-				new RemoteExportException(RemoteExportException.NO_GROUP);
-
-			remoteExportException.setGroupId(remoteGroupId);
-
-			throw remoteExportException;
-		}
-		catch (PrincipalException principalException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(principalException);
-			}
-
-			RemoteExportException remoteExportException =
-				new RemoteExportException(RemoteExportException.NO_PERMISSIONS);
-
-			remoteExportException.setGroupId(remoteGroupId);
-
-			throw remoteExportException;
-		}
-		catch (RemoteAuthException remoteAuthException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(remoteAuthException);
-			}
-
-			remoteAuthException.setURL(remoteURL);
-
-			throw remoteAuthException;
-		}
-		catch (SystemException systemException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(systemException);
-			}
-
-			RemoteExportException remoteExportException =
-				new RemoteExportException(RemoteExportException.BAD_CONNECTION);
-
-			remoteExportException.setURL(remoteURL);
-
-			throw remoteExportException;
-		}
+		_runRemotely(
+			httpPrincipal, remoteGroupId,
+			() -> GroupServiceHttp.updateStagedPortlets(
+				httpPrincipal, remoteGroupId, stagedPortletIds));
 	}
 
 	private String _buildRemoteURL(
@@ -1345,6 +1232,73 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 
 		return _groupLocalService.updateGroup(
 			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+	}
+
+	private void _runRemotely(
+			HttpPrincipal httpPrincipal, long remoteGroupId,
+			UnsafeRunnable<PortalException> unsafeRunnable)
+		throws PortalException {
+
+		try {
+			unsafeRunnable.run();
+		}
+		catch (NoSuchGroupException noSuchGroupException) {
+
+			// LPS-52675
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchGroupException);
+			}
+
+			RemoteExportException remoteExportException =
+				new RemoteExportException(RemoteExportException.NO_GROUP);
+
+			remoteExportException.setGroupId(remoteGroupId);
+
+			throw remoteExportException;
+		}
+		catch (PrincipalException principalException) {
+
+			// LPS-52675
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(principalException);
+			}
+
+			RemoteExportException remoteExportException =
+				new RemoteExportException(RemoteExportException.NO_PERMISSIONS);
+
+			remoteExportException.setGroupId(remoteGroupId);
+
+			throw remoteExportException;
+		}
+		catch (RemoteAuthException remoteAuthException) {
+
+			// LPS-52675
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(remoteAuthException);
+			}
+
+			remoteAuthException.setURL(httpPrincipal.getUrl());
+
+			throw remoteAuthException;
+		}
+		catch (SystemException systemException) {
+
+			// LPS-52675
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(systemException);
+			}
+
+			RemoteExportException remoteExportException =
+				new RemoteExportException(RemoteExportException.BAD_CONNECTION);
+
+			remoteExportException.setURL(httpPrincipal.getUrl());
+
+			throw remoteExportException;
+		}
 	}
 
 	private static final String _ASSEMBLED_LAR_PREFIX = "assembled_";

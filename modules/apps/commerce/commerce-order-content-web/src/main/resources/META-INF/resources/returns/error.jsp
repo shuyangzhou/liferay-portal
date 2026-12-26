@@ -7,7 +7,8 @@
 
 <%@ include file="/returns/init.jsp" %>
 
-<clay:alert
-	displayType="danger"
-	message="unavailable"
-/>
+<liferay-ui:error-header />
+
+<liferay-ui:error key="commentDoesNotExist" message="the-comment-could-not-be-found" />
+
+<liferay-ui:error-principal />

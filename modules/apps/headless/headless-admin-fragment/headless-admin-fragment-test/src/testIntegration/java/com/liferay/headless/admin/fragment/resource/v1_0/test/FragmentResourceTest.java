@@ -3392,7 +3392,7 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 
 		Assert.assertEquals("BAD_REQUEST", jsonObject.getString("status"));
 		Assert.assertEquals(
-			"Unable to map JSON path: fieldTypes.null",
+			"Unable to map JSON path: fieldTypes[0]",
 			jsonObject.getString("title"));
 	}
 

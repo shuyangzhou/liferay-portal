@@ -84,19 +84,25 @@ public abstract class BaseFilter implements LiferayFilter {
 
 	@Override
 	public void setFilterEnabled(boolean filterEnabled) {
-		if (filterEnabled != _filterEnabled) {
-			ServletContext servletContext = _filterConfig.getServletContext();
-
-			InvokerFilterHelper invokerFilterHelper =
-				(InvokerFilterHelper)servletContext.getAttribute(
-					InvokerFilterHelper.class.getName());
-
-			if (invokerFilterHelper != null) {
-				invokerFilterHelper.clearFilterChainsCache();
-			}
+		if (filterEnabled == _filterEnabled) {
+			return;
 		}
 
 		_filterEnabled = filterEnabled;
+
+		if (_filterConfig == null) {
+			return;
+		}
+
+		ServletContext servletContext = _filterConfig.getServletContext();
+
+		InvokerFilterHelper invokerFilterHelper =
+			(InvokerFilterHelper)servletContext.getAttribute(
+				InvokerFilterHelper.class.getName());
+
+		if (invokerFilterHelper != null) {
+			invokerFilterHelper.clearFilterChainsCache();
+		}
 	}
 
 	protected Log getLog() {

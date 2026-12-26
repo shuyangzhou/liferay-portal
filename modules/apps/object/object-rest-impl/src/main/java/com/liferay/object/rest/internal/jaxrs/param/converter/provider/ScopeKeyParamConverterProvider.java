@@ -17,7 +17,6 @@ import jakarta.ws.rs.InternalServerErrorException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.ext.ParamConverter;
 import jakarta.ws.rs.ext.ParamConverterProvider;
 import jakarta.ws.rs.ext.Provider;
@@ -123,8 +122,5 @@ public class ScopeKeyParamConverterProvider
 
 	@Context
 	private ObjectDefinition _objectDefinition;
-
-	@Context
-	private UriInfo _uriInfo;
 
 }

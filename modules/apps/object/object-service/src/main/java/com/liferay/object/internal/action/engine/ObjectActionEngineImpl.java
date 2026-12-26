@@ -39,8 +39,8 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -375,8 +375,7 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 		Map<String, Object> map = (Map<String, Object>)payloadJSONObject.get(
 			"objectEntry");
 
-		return GetterUtil.getLong(
-			map.get("id"), (long)map.get("objectEntryId"));
+		return MapUtil.getLong(map, "objectEntryId");
 	}
 
 	private void _updateObjectActionStatus(

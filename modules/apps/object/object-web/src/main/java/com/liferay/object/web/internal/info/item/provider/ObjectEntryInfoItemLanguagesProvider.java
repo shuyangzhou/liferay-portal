@@ -10,10 +10,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.translation.info.item.provider.InfoItemLanguagesProvider;
 
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Set;
-
 /**
  * @author Carolina Barbosa
  */
@@ -22,13 +18,7 @@ public class ObjectEntryInfoItemLanguagesProvider
 
 	@Override
 	public String[] getAvailableLanguageIds(ObjectEntry objectEntry) {
-		Set<String> availableLanguageIds = new HashSet<>();
-
-		for (Locale locale : LanguageUtil.getAvailableLocales()) {
-			availableLanguageIds.add(LocaleUtil.toLanguageId(locale));
-		}
-
-		return availableLanguageIds.toArray(new String[0]);
+		return LocaleUtil.toLanguageIds(LanguageUtil.getAvailableLocales());
 	}
 
 	@Override

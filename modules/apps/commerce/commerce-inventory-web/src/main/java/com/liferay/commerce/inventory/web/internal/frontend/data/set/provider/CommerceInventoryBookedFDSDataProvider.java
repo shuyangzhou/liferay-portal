@@ -93,8 +93,7 @@ public class CommerceInventoryBookedFDSDataProvider
 						commerceInventoryBookedQuantity.getCompanyId(),
 						bookedQuantity,
 						commerceInventoryBookedQuantity.getSku(),
-						commerceInventoryBookedQuantity.getUnitOfMeasureKey()),
-					commerceInventoryBookedQuantity.getUnitOfMeasureKey());
+						commerceInventoryBookedQuantity.getUnitOfMeasureKey()));
 			});
 	}
 

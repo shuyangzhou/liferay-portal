@@ -288,6 +288,7 @@ export default {
 		return draftServiceFetch<{
 			fragmentEntryLinks: FragmentEntryLinkMap;
 			layoutData: LayoutData;
+			movedItemIds: {itemId: string; parentId: string}[];
 		}>(
 			config.undoUpdateFormConfigURL,
 			{

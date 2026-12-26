@@ -64,10 +64,10 @@ public class RepositoryModelSizeComparator<T> extends OrderByComparator<T> {
 				value = size1.compareTo(size2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
-				value = -1;
+				return -1;
 			}
 			else if (t2 instanceof DLFolder || t2 instanceof Folder) {
-				value = 1;
+				return 1;
 			}
 			else {
 				value = size1.compareTo(size2);

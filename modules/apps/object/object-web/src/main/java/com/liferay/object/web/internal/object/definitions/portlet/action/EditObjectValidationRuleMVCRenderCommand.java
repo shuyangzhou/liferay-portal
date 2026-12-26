@@ -71,6 +71,8 @@ public class EditObjectValidationRuleMVCRenderCommand
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
+
+			return "/error.jsp";
 		}
 
 		return "/object_definitions/edit_object_validation.jsp";

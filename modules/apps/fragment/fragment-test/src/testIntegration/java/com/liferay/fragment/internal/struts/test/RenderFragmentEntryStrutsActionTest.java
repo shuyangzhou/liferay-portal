@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.servlet.PipingServletResponse;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -27,7 +28,6 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.URLUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.sharepoint.methods.Method;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -77,7 +77,7 @@ public class RenderFragmentEntryStrutsActionTest {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest(
-				Method.POST, "/portal/fragment/render_fragment_entry");
+				HttpMethods.POST, "/portal/fragment/render_fragment_entry");
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
@@ -134,7 +134,7 @@ public class RenderFragmentEntryStrutsActionTest {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest(
-				Method.POST, "/portal/fragment/render_fragment_entry");
+				HttpMethods.POST, "/portal/fragment/render_fragment_entry");
 
 		mockHttpServletRequest.setContentType(
 			"multipart/form-data;boundary=" + System.currentTimeMillis());
@@ -178,7 +178,7 @@ public class RenderFragmentEntryStrutsActionTest {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest(
-				Method.GET, "/portal/fragment/render_fragment_entry");
+				HttpMethods.GET, "/portal/fragment/render_fragment_entry");
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
@@ -202,7 +202,7 @@ public class RenderFragmentEntryStrutsActionTest {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest(
-				Method.POST, "/portal/fragment/render_fragment_entry");
+				HttpMethods.POST, "/portal/fragment/render_fragment_entry");
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();

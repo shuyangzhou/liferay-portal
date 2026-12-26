@@ -6,13 +6,19 @@
 package com.liferay.commerce.pricing.web.internal.portlet.action;
 
 import com.liferay.commerce.pricing.constants.CommercePricingPortletKeys;
+import com.liferay.commerce.pricing.exception.NoSuchPricingClassException;
+import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alec Sloan
@@ -32,7 +38,26 @@ public class EditCommercePricingClassMVCRenderCommand
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 
+		try {
+			_commercePricingClassService.getCommercePricingClass(
+				ParamUtil.getLong(renderRequest, "commercePricingClassId"));
+		}
+		catch (Exception exception) {
+			if (exception instanceof NoSuchPricingClassException ||
+				exception instanceof PrincipalException) {
+
+				SessionErrors.add(renderRequest, exception.getClass());
+
+				return "/error.jsp";
+			}
+
+			throw new PortletException(exception);
+		}
+
 		return "/commerce_pricing_class/edit_commerce_pricing_class.jsp";
 	}
+
+	@Reference
+	private CommercePricingClassService _commercePricingClassService;
 
 }

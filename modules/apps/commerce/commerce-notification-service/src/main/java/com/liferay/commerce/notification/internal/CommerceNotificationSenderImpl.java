@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.EmailAddressValidator;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -85,7 +84,7 @@ public class CommerceNotificationSenderImpl
 		throws PortalException {
 
 		User user = _userLocalService.getGuestUser(
-			CompanyThreadLocal.getCompanyId());
+			commerceNotificationTemplate.getCompanyId());
 
 		_commerceNotificationQueueEntryLocalService.
 			addCommerceNotificationQueueEntry(

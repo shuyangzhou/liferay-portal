@@ -5,8 +5,6 @@
 
 package com.liferay.portal.servlet.filters.secure;
 
-import jakarta.servlet.FilterConfig;
-
 /**
  * @author Mariano Álvaro Sáiz
  * @author Arthur Chan
@@ -14,15 +12,7 @@ import jakarta.servlet.FilterConfig;
 public class SecureFilter extends BaseAuthFilter {
 
 	@Override
-	public void init(FilterConfig filterConfig) {
-		super.init(filterConfig);
-
-		setFilterEnabled(true);
-	}
-
-	@Override
-	public boolean isFilterEnabled() {
-		return true;
+	public void setFilterEnabled(boolean filterEnabled) {
 	}
 
 }

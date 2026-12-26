@@ -120,15 +120,17 @@ public class ObjectActionDownloadTriggerMessageListener
 			return;
 		}
 
+		long userId = message.getLong("userId");
+
 		_objectActionEngine.executeObjectActions(
-			objectDefinition.getClassName(), message.getLong("companyId"),
+			objectDefinition.getClassName(), companyId,
 			ObjectActionTriggerConstants.KEY_ON_AFTER_ATTACHMENT_DOWNLOAD,
 			() -> ObjectEntryPayloadUtil.getPayloadJSONObject(
 				_dtoConverterRegistry, _jsonFactory,
 				ObjectActionTriggerConstants.KEY_ON_AFTER_ATTACHMENT_DOWNLOAD,
 				objectDefinition, objectEntry, null, null,
-				_userLocalService.getUser(message.getLong("userId"))),
-			message.getLong("userId"));
+				_userLocalService.getUser(userId)),
+			userId);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
