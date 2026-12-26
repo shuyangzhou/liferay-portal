@@ -402,7 +402,7 @@ public class LiferayFolder
 	@Override
 	public Folder toUnescapedModel() {
 		if (isEscapedModel()) {
-			return new LiferayFolder(_dlFolder.toUnescapedModel(), true);
+			return new LiferayFolder(_dlFolder.toUnescapedModel(), false);
 		}
 
 		return this;

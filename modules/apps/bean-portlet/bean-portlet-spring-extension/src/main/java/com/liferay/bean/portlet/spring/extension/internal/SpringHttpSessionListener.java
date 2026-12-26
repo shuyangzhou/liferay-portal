@@ -29,6 +29,10 @@ public class SpringHttpSessionListener implements HttpSessionListener {
 			(SpringBeanPortletExtension)servletContext.getAttribute(
 				SpringBeanPortletExtension.class.getName());
 
+		if (springBeanPortletExtension == null) {
+			return;
+		}
+
 		springBeanPortletExtension.step4SessionScopeBeforeDestroyed(
 			httpSession);
 	}

@@ -318,6 +318,7 @@ public class AssetCategoriesDisplayContext {
 			if (category == null) {
 				categoriesSearchContainer.setResultsAndTotal(
 					() -> AssetCategoryServiceUtil.getVocabularyCategories(
+						vocabulary.getGroupId(), null,
 						vocabulary.getVocabularyId(),
 						categoriesSearchContainer.getStart(),
 						categoriesSearchContainer.getEnd(),
@@ -328,7 +329,8 @@ public class AssetCategoriesDisplayContext {
 			else {
 				categoriesSearchContainer.setResultsAndTotal(
 					() -> AssetCategoryServiceUtil.getVocabularyCategories(
-						category.getCategoryId(), vocabulary.getVocabularyId(),
+						vocabulary.getGroupId(), category.getCategoryId(),
+						vocabulary.getVocabularyId(),
 						categoriesSearchContainer.getStart(),
 						categoriesSearchContainer.getEnd(),
 						assetCategoryTreePathComparator),

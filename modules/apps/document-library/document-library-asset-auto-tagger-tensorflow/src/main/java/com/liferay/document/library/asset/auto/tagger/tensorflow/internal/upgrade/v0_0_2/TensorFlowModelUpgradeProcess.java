@@ -20,12 +20,14 @@ import com.liferay.portal.kernel.util.URLUtil;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.InputStream;
 
 import java.net.URL;
 
 import java.nio.file.Paths;
 
 import java.util.Dictionary;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -48,6 +50,69 @@ public class TensorFlowModelUpgradeProcess extends UpgradeProcess {
 
 	@Override
 	protected void doUpgrade() throws Exception {
+		if (!_isEnabled()) {
+			return;
+		}
+
+		Configuration configuration = _configurationAdmin.getConfiguration(
+			TensorFlowImageAssetAutoTagProviderDownloadConfiguration.class.
+				getName(),
+			StringPool.QUESTION);
+
+		Dictionary<String, Object> dictionary = configuration.getProperties();
+
+		if (dictionary == null) {
+			dictionary = new HashMapDictionary<>();
+		}
+
+		TensorFlowImageAssetAutoTagProviderDownloadConfiguration
+			tensorFlowImageAssetAutoTagProviderDownloadConfiguration =
+				ConfigurableUtil.createConfigurable(
+					TensorFlowImageAssetAutoTagProviderDownloadConfiguration.
+						class,
+					dictionary);
+
+		_downloadFile(
+			"org.tensorflow.models.inception-5h.jar",
+			tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
+				modelDownloadURL(),
+			tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
+				modelDownloadSHA1());
+		_downloadFile(
+			"libtensorflow_jni-1.15.0.jar",
+			tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
+				nativeLibraryDownloadURL(),
+			tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
+				nativeLibraryDownloadSHA1());
+	}
+
+	private void _downloadFile(String fileName, String url, String sha1)
+		throws Exception {
+
+		File tempFile = FileUtil.createTempFile();
+
+		try {
+			URLUtil.download(new URL(url), tempFile.toPath(), sha1);
+
+			try (InputStream inputStream = new FileInputStream(tempFile)) {
+				_store.addFile(
+					0, CompanyConstants.SYSTEM,
+					String.valueOf(
+						Paths.get(
+							"com.liferay.document.library.asset.auto.tagger." +
+								"tensorflow",
+							fileName)),
+					Store.VERSION_DEFAULT, inputStream);
+			}
+		}
+		finally {
+			FileUtil.delete(tempFile);
+		}
+	}
+
+	private boolean _isEnabled() throws Exception {
+		AtomicBoolean enabled = new AtomicBoolean();
+
 		_companyLocalService.forEachCompanyId(
 			companyId -> {
 				TensorFlowImageAssetAutoTagProviderCompanyConfiguration
@@ -59,57 +124,11 @@ public class TensorFlowModelUpgradeProcess extends UpgradeProcess {
 				if (tensorFlowImageAssetAutoTagProviderCompanyConfiguration.
 						enabled()) {
 
-					Configuration configuration =
-						_configurationAdmin.getConfiguration(
-							TensorFlowImageAssetAutoTagProviderDownloadConfiguration.class.
-								getName(),
-							StringPool.QUESTION);
-
-					Dictionary<String, Object> dictionary =
-						configuration.getProperties();
-
-					if (dictionary == null) {
-						dictionary = new HashMapDictionary<>();
-					}
-
-					TensorFlowImageAssetAutoTagProviderDownloadConfiguration
-						tensorFlowImageAssetAutoTagProviderDownloadConfiguration =
-							ConfigurableUtil.createConfigurable(
-								TensorFlowImageAssetAutoTagProviderDownloadConfiguration.class,
-								dictionary);
-
-					_downloadFile(
-						"org.tensorflow.models.inception-5h.jar",
-						tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
-							modelDownloadURL(),
-						tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
-							modelDownloadSHA1());
-					_downloadFile(
-						"libtensorflow_jni-1.15.0.jar",
-						tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
-							nativeLibraryDownloadURL(),
-						tensorFlowImageAssetAutoTagProviderDownloadConfiguration.
-							nativeLibraryDownloadSHA1());
-
-					return;
+					enabled.set(true);
 				}
 			});
-	}
 
-	private void _downloadFile(String fileName, String url, String sha1)
-		throws Exception {
-
-		File tempFile = FileUtil.createTempFile();
-
-		URLUtil.download(new URL(url), tempFile.toPath(), sha1);
-
-		_store.addFile(
-			0, CompanyConstants.SYSTEM,
-			String.valueOf(
-				Paths.get(
-					"com.liferay.document.library.asset.auto.tagger.tensorflow",
-					fileName)),
-			Store.VERSION_DEFAULT, new FileInputStream(tempFile));
+		return enabled.get();
 	}
 
 	private final CompanyLocalService _companyLocalService;

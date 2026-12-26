@@ -20,6 +20,7 @@ import com.liferay.portal.spring.transaction.TransactionExecutor;
 import com.liferay.portal.spring.transaction.TransactionExecutorThreadLocal;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import java.sql.Connection;
@@ -198,9 +199,14 @@ public class VerifySessionFactoryWrapper implements SessionFactory {
 
 		@Override
 		public Object invoke(Object proxy, Method method, Object[] args)
-			throws ReflectiveOperationException {
+			throws Throwable {
 
-			return method.invoke(_session, args);
+			try {
+				return method.invoke(_session, args);
+			}
+			catch (InvocationTargetException invocationTargetException) {
+				throw invocationTargetException.getTargetException();
+			}
 		}
 
 		private SessionInvocationHandler(Session session) {

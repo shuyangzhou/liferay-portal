@@ -52,7 +52,7 @@ public class DDMPermissionSupportImpl implements DDMPermissionSupport {
 
 			ServiceWrapper<DDMStructurePermissionSupport>
 				structurePermissionSupportServiceWrapper =
-					_ddmStructurePermissionSupportServiceTrackerMap.getService(
+					_getDDMStructurePermissionSupportServiceWrapper(
 						_portal.getClassName(classNameId));
 
 			throw new PrincipalException.MustHavePermission(
@@ -103,7 +103,7 @@ public class DDMPermissionSupportImpl implements DDMPermissionSupport {
 
 		ServiceWrapper<DDMStructurePermissionSupport>
 			structurePermissionSupportServiceWrapper =
-				_ddmStructurePermissionSupportServiceTrackerMap.getService(
+				_getDDMStructurePermissionSupportServiceWrapper(
 					_portal.getClassName(classNameId));
 
 		return _contains(
@@ -322,6 +322,24 @@ public class DDMPermissionSupportImpl implements DDMPermissionSupport {
 		return MapUtil.getString(
 			templatePermissionSupportServiceWrapper.getProperties(),
 			"add.template.action.id", DDMActionKeys.ADD_TEMPLATE);
+	}
+
+	private ServiceWrapper<DDMStructurePermissionSupport>
+			_getDDMStructurePermissionSupportServiceWrapper(String className)
+		throws PortalException {
+
+		ServiceWrapper<DDMStructurePermissionSupport>
+			ddmStructurePermissionSupportServiceWrapper =
+				_ddmStructurePermissionSupportServiceTrackerMap.getService(
+					className);
+
+		if (ddmStructurePermissionSupportServiceWrapper == null) {
+			throw new PortalException(
+				"The model does not support DDMStructure permission checking " +
+					className);
+		}
+
+		return ddmStructurePermissionSupportServiceWrapper;
 	}
 
 	private ServiceWrapper<DDMTemplatePermissionSupport>

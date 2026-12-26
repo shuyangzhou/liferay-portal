@@ -144,6 +144,10 @@ public class CollectionPersistenceFinder
 			if ((_uniquePersistenceFinder != null) &&
 				_unwrapIfAllArrayableLengthOne(values)) {
 
+				if (start > 0) {
+					return Collections.emptyList();
+				}
+
 				T entity = _uniquePersistenceFinder.fetch(
 					finderCache, values, useFinderCache);
 

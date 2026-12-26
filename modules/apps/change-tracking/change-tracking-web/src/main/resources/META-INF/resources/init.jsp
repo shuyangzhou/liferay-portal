@@ -24,6 +24,7 @@ page import="com.liferay.change.tracking.constants.CTConstants" %><%@
 page import="com.liferay.change.tracking.exception.CTCollectionStatusException" %><%@
 page import="com.liferay.change.tracking.exception.CTLocalizedException" %><%@
 page import="com.liferay.change.tracking.exception.CTPublishConflictException" %><%@
+page import="com.liferay.change.tracking.exception.NoSuchCollectionException" %><%@
 page import="com.liferay.change.tracking.model.CTCollection" %><%@
 page import="com.liferay.change.tracking.model.CTCollectionTemplate" %><%@
 page import="com.liferay.change.tracking.model.CTRemote" %><%@

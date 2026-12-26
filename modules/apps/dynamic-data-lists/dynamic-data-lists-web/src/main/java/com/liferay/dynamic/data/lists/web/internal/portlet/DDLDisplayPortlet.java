@@ -7,6 +7,7 @@ package com.liferay.dynamic.data.lists.web.internal.portlet;
 
 import com.liferay.dynamic.data.lists.constants.DDLPortletKeys;
 import com.liferay.dynamic.data.lists.constants.DDLWebKeys;
+import com.liferay.dynamic.data.lists.exception.NoSuchRecordException;
 import com.liferay.dynamic.data.lists.exception.NoSuchRecordSetException;
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
@@ -136,6 +137,8 @@ public class DDLDisplayPortlet extends MVCPortlet {
 		throws IOException, PortletException {
 
 		if (SessionErrors.contains(
+				renderRequest, NoSuchRecordException.class.getName()) ||
+			SessionErrors.contains(
 				renderRequest, NoSuchRecordSetException.class.getName()) ||
 			SessionErrors.contains(
 				renderRequest,
@@ -152,7 +155,8 @@ public class DDLDisplayPortlet extends MVCPortlet {
 
 	@Override
 	protected boolean isSessionErrorException(Throwable throwable) {
-		if (throwable instanceof NoSuchRecordSetException ||
+		if (throwable instanceof NoSuchRecordException ||
+			throwable instanceof NoSuchRecordSetException ||
 			throwable instanceof PortletPreferencesException ||
 			throwable instanceof PrincipalException) {
 

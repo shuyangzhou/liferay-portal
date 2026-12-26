@@ -113,10 +113,8 @@ public class DepotAdminSelectRoleDisplayContext {
 		}
 	}
 
-	public PortletURL getPortletURL() throws PortalException {
-		return _getPortletURL(
-			_renderRequest, _renderResponse,
-			PortalUtil.getUser(_renderRequest));
+	public PortletURL getPortletURL() {
+		return _getPortletURL(_renderRequest, _renderResponse, _user);
 	}
 
 	public Step getStep() {

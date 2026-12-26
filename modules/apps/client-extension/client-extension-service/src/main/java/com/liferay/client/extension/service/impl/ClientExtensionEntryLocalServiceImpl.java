@@ -182,7 +182,8 @@ public class ClientExtensionEntryLocalServiceImpl
 			clientExtensionEntryPersistence.findByPrimaryKey(
 				clientExtensionEntryId);
 
-		return deleteClientExtensionEntry(clientExtensionEntry);
+		return clientExtensionEntryLocalService.deleteClientExtensionEntry(
+			clientExtensionEntry);
 	}
 
 	@Clusterable

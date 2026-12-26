@@ -89,7 +89,12 @@ public class RenderStateUtil {
 				portlet.getPortletId(), lifecycle, copy, layout, portlet,
 				httpServletRequest);
 
-		return liferayPortletURLPrivilegedAction.run();
+		LiferayPortletURL liferayPortletURL =
+			liferayPortletURLPrivilegedAction.run();
+
+		liferayPortletURL.setEscapeXml(false);
+
+		return liferayPortletURL;
 	}
 
 	private static String _createRenderURL(

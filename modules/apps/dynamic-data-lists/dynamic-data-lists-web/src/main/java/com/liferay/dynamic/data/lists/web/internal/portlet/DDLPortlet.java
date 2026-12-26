@@ -24,8 +24,6 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.PortletPreferencesException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -118,15 +116,6 @@ public class DDLPortlet extends MVCPortlet {
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT, ddlDisplayContext);
 		}
-		catch (NoSuchRecordException | NoSuchRecordSetException exception) {
-
-			// Let this slide because the user can manually input an record set
-			// key for a new record set that does not yet exist
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
 		}
@@ -214,8 +203,6 @@ public class DDLPortlet extends MVCPortlet {
 				SessionMessages.KEY_SUFFIX_CLOSE_REDIRECT,
 			closeRedirect);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(DDLPortlet.class);
 
 	@Reference
 	private DDL _ddl;

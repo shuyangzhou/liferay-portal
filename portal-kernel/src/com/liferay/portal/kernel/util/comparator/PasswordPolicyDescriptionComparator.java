@@ -14,12 +14,13 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class PasswordPolicyDescriptionComparator
 	extends OrderByComparator<PasswordPolicy> {
 
-	public static final String ORDER_BY_ASC = "PasswordPolicy.description ASC";
+	public static final String ORDER_BY_ASC =
+		"PasswordPolicy.description ASC, PasswordPolicy.name ASC";
 
 	public static final String ORDER_BY_DESC =
-		"PasswordPolicy.description DESC";
+		"PasswordPolicy.description DESC, PasswordPolicy.name DESC";
 
-	public static final String[] ORDER_BY_FIELDS = {"description"};
+	public static final String[] ORDER_BY_FIELDS = {"description", "name"};
 
 	public static PasswordPolicyDescriptionComparator getInstance(
 		boolean ascending) {
@@ -39,6 +40,13 @@ public class PasswordPolicyDescriptionComparator
 		String description2 = passwordPolicy2.getDescription();
 
 		int value = description1.compareTo(description2);
+
+		if (value == 0) {
+			String name1 = passwordPolicy1.getName();
+			String name2 = passwordPolicy2.getName();
+
+			value = name1.compareTo(name2);
+		}
 
 		if (_ascending) {
 			return value;

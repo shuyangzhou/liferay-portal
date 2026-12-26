@@ -633,8 +633,8 @@ public class CMISRepository extends BaseCmisRepository {
 		catch (NoSuchRepositoryEntryException noSuchRepositoryEntryException) {
 			throw new NoSuchFileEntryException(noSuchRepositoryEntryException);
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			_processException(exception);
@@ -1295,8 +1295,8 @@ public class CMISRepository extends BaseCmisRepository {
 				"No CMIS folder with {objectId=" + objectId + "}",
 				cmisObjectNotFoundException);
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			_processException(exception);
@@ -1678,8 +1678,8 @@ public class CMISRepository extends BaseCmisRepository {
 				"No CMIS file entry with {objectId=" + objectId + "}",
 				cmisObjectNotFoundException);
 		}
-		catch (SystemException systemException) {
-			throw systemException;
+		catch (PortalException | SystemException exception) {
+			throw exception;
 		}
 		catch (Exception exception) {
 			_processException(exception);

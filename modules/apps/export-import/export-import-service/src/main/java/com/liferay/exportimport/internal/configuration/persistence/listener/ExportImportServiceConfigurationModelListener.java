@@ -14,6 +14,7 @@ import com.liferay.portal.configuration.persistence.listener.ConfigurationModelL
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
@@ -56,9 +57,16 @@ public class ExportImportServiceConfigurationModelListener
 					_exportImportServiceConfigurationWhitelistedURLPatternsHelperSnapshot.
 						get();
 
-			exportImportServiceConfigurationWhitelistedURLPatternsHelper.
-				removeURLPatternMapper(
-					GetterUtil.getLong(properties.get("companyId")));
+			long companyId = GetterUtil.getLong(properties.get("companyId"));
+
+			if (companyId == CompanyConstants.SYSTEM) {
+				exportImportServiceConfigurationWhitelistedURLPatternsHelper.
+					removeURLPatternMappers();
+			}
+			else {
+				exportImportServiceConfigurationWhitelistedURLPatternsHelper.
+					removeURLPatternMapper(companyId);
+			}
 		}
 		catch (Exception exception) {
 			throw new ConfigurationModelListenerException(

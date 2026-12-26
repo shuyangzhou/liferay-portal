@@ -9,4 +9,6 @@
 
 <liferay-ui:error-header />
 
+<liferay-ui:error exception="<%= NoSuchCollectionException.class %>" message="this-publication-no-longer-exists" />
+
 <liferay-ui:error-principal />

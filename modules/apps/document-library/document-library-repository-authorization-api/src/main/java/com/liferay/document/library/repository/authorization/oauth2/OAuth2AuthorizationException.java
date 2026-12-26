@@ -30,8 +30,8 @@ public class OAuth2AuthorizationException extends AuthorizationException {
 
 		public AccessDenied(String description) {
 			super(
-				"The client is not authorized to request an authorization " +
-					"code using method: " + description);
+				"The resource owner or authorization server denied the " +
+					"request: " + description);
 		}
 
 	}
@@ -108,8 +108,8 @@ public class OAuth2AuthorizationException extends AuthorizationException {
 
 		public UnauthorizedClient(String description) {
 			super(
-				"The resource owner or authorization server denied the " +
-					"request: " + description);
+				"The client is not authorized to request an authorization " +
+					"code using method: " + description);
 		}
 
 	}

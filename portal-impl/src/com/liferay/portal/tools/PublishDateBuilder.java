@@ -269,9 +269,7 @@ public class PublishDateBuilder {
 	private String _getBundleSymbolicName(File file) {
 		Path path = Paths.get(file.getAbsolutePath());
 
-		try {
-			BufferedReader bufferedReader = Files.newBufferedReader(path);
-
+		try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
 			String content = null;
 
 			while ((content = bufferedReader.readLine()) != null) {
@@ -305,9 +303,7 @@ public class PublishDateBuilder {
 
 		Path path = Paths.get(gradleFile.getAbsolutePath());
 
-		try {
-			BufferedReader bufferedReader = Files.newBufferedReader(path);
-
+		try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
 			String content = null;
 
 			String artifactJar = StringUtil.extractLast(
@@ -434,15 +430,16 @@ public class PublishDateBuilder {
 			connection.setRequestMethod(HttpMethods.GET);
 
 			if (connection.getResponseCode() == HttpURLConnection.HTTP_OK) {
-				BufferedReader bufferedReader = new BufferedReader(
-					new InputStreamReader(connection.getInputStream()));
-
 				StringBuilder response = new StringBuilder();
 
-				String line = null;
+				try (BufferedReader bufferedReader = new BufferedReader(
+						new InputStreamReader(connection.getInputStream()))) {
 
-				while ((line = bufferedReader.readLine()) != null) {
-					response.append(line);
+					String line = null;
+
+					while ((line = bufferedReader.readLine()) != null) {
+						response.append(line);
+					}
 				}
 
 				mavenVersionDetailsJSONObject = new JSONObject(

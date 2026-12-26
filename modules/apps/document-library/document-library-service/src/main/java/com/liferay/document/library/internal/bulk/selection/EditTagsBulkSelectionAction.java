@@ -6,19 +6,17 @@
 package com.liferay.document.library.internal.bulk.selection;
 
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.util.AssetHelper;
 import com.liferay.bulk.selection.BulkSelection;
 import com.liferay.bulk.selection.BulkSelectionAction;
+import com.liferay.document.library.internal.bulk.selection.util.BulkSelectionActionUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 
@@ -56,7 +54,9 @@ public class EditTagsBulkSelectionAction
 		bulkSelection.forEach(
 			assetEntry -> {
 				try {
-					if (!_hasEditPermission(assetEntry, permissionChecker)) {
+					if (!BulkSelectionActionUtil.hasEditPermission(
+							assetEntry, permissionChecker)) {
+
 						return;
 					}
 
@@ -91,22 +91,6 @@ public class EditTagsBulkSelectionAction
 					}
 				}
 			});
-	}
-
-	private boolean _hasEditPermission(
-			AssetEntry assetEntry, PermissionChecker permissionChecker)
-		throws PortalException {
-
-		AssetRenderer<?> assetRenderer = assetEntry.getAssetRenderer();
-
-		if (assetRenderer != null) {
-			return assetRenderer.hasEditPermission(permissionChecker);
-		}
-
-		return ModelResourcePermissionUtil.contains(
-			permissionChecker, assetEntry.getGroupId(),
-			assetEntry.getClassName(), assetEntry.getClassPK(),
-			ActionKeys.UPDATE);
 	}
 
 	private Set<String> _toStringSet(

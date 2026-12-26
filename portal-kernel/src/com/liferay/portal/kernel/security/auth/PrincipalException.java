@@ -293,6 +293,7 @@ public class PrincipalException extends PortalException {
 		PrincipalException.class, PrincipalException.MustBeAuthenticated.class,
 		PrincipalException.MustBeCompanyAdmin.class,
 		PrincipalException.MustBeEnabled.class,
+		PrincipalException.MustBeGroupAdmin.class,
 		PrincipalException.MustBeInvokedUsingPost.class,
 		PrincipalException.MustBeOmniadmin.class,
 		PrincipalException.MustBePortletStrutsPath.class,

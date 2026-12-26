@@ -746,6 +746,10 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 				userSiteGroups.add(companyGroup);
 
 				if (userSiteGroups.size() == max) {
+					if (checkPermissions) {
+						return filterGroups(new ArrayList<>(userSiteGroups));
+					}
+
 					return new ArrayList<>(userSiteGroups);
 				}
 			}

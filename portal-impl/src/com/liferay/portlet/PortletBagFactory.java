@@ -61,7 +61,6 @@ import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.UnsecureSAXReaderUtil;
 import com.liferay.portal.kernel.xmlrpc.Method;
-import com.liferay.portal.notifications.UserNotificationHandlerImpl;
 import com.liferay.portal.util.JavaFieldsParser;
 import com.liferay.portlet.internal.PortletBagImpl;
 import com.liferay.social.kernel.model.SocialActivityInterpreter;
@@ -822,9 +821,6 @@ public class PortletBagFactory {
 				_newInstance(
 					UserNotificationHandler.class,
 					userNotificationHandlerClass);
-
-			userNotificationHandlerInstance = new UserNotificationHandlerImpl(
-				userNotificationHandlerInstance);
 
 			ServiceRegistration<?> serviceRegistration =
 				bundleContext.registerService(

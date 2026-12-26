@@ -184,17 +184,18 @@ public class AnalyticsRenderFragmentLayoutPostDynamicIncludeTest {
 
 		_include(mockHttpServletRequest, mockHttpServletResponse);
 
+		String label = HtmlUtil.escapeJS(
+			"model.resource." + MockObject.class.getCanonicalName());
+
 		Assert.assertEquals(
 			StringBundler.concat(
-				"<script type=\"text/javascript\">\nwindow.onload = ",
-				"function() {window.Analytics && ",
-				"window.Analytics.track(\"model.resource.",
-				MockObject.class.getCanonicalName(), " Viewed\", {'classPK': ",
+				"<script type=\"text/javascript\">\n",
+				"window.addEventListener('load', function() {",
+				"window.Analytics && window.Analytics.track(\"", label,
+				" Viewed\", {'classPK': ",
 				mockObjectLayoutDisplayPageObjectProvider.getClassPK(),
-				", 'title': '", HtmlUtil.escapeJS(title),
-				"', 'type': 'model.resource.",
-				MockObject.class.getCanonicalName(),
-				"'})};\n\n</script><script>\n\n</script>"),
+				", 'title': '", HtmlUtil.escapeJS(title), "', 'type': '", label,
+				"'})});\n\n</script><script>\n\n</script>"),
 			mockHttpServletResponse.getContentAsString());
 	}
 

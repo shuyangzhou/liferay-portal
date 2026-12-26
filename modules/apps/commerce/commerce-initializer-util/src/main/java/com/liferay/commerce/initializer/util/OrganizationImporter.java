@@ -56,23 +56,22 @@ public class OrganizationImporter {
 		Organization organization = _organizationLocalService.fetchOrganization(
 			serviceContext.getCompanyId(), name);
 
-		if (organization != null) {
-			return;
+		if (organization == null) {
+			String twoLetterISOCode = jsonObject.getString("twoLetterISOCode");
+
+			Country country = _countryService.getCountryByA2(
+				serviceContext.getCompanyId(), twoLetterISOCode);
+
+			organization = _organizationLocalService.addOrganization(
+				null, serviceContext.getUserId(), parentOrganizationId, name,
+				OrganizationConstants.TYPE_ORGANIZATION, 0,
+				country.getCountryId(),
+				_listTypeLocalService.getListTypeId(
+					serviceContext.getCompanyId(),
+					ListTypeConstants.ORGANIZATION_STATUS_DEFAULT,
+					ListTypeConstants.ORGANIZATION_STATUS),
+				StringPool.BLANK, false, serviceContext);
 		}
-
-		String twoLetterISOCode = jsonObject.getString("twoLetterISOCode");
-
-		Country country = _countryService.getCountryByA2(
-			serviceContext.getCompanyId(), twoLetterISOCode);
-
-		organization = _organizationLocalService.addOrganization(
-			null, serviceContext.getUserId(), parentOrganizationId, name,
-			OrganizationConstants.TYPE_ORGANIZATION, 0, country.getCountryId(),
-			_listTypeLocalService.getListTypeId(
-				serviceContext.getCompanyId(),
-				ListTypeConstants.ORGANIZATION_STATUS_DEFAULT,
-				ListTypeConstants.ORGANIZATION_STATUS),
-			StringPool.BLANK, false, serviceContext);
 
 		JSONArray suborganizationsJSONArray = jsonObject.getJSONArray(
 			"suborganizations");

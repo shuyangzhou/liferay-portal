@@ -12,6 +12,7 @@ import com.liferay.configuration.admin.web.internal.display.context.Configuratio
 import com.liferay.configuration.admin.web.internal.exporter.ConfigurationExporter;
 import com.liferay.configuration.admin.web.internal.model.ConfigurationModel;
 import com.liferay.configuration.admin.web.internal.util.ConfigurationModelRetriever;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition.Scope;
 import com.liferay.portal.configuration.metatype.definitions.ExtendedAttributeDefinition;
@@ -228,23 +229,9 @@ public class ExportConfigurationMVCResourceCommand
 			}
 		}
 
-		String fileName = "liferay-site-settings.zip";
-
-		if (Objects.equals(
-				ConfigurationAdminPortletKeys.INSTANCE_SETTINGS,
-				themeDisplay.getPpid())) {
-
-			fileName = "liferay-instance-settings.zip";
-		}
-		else if (Objects.equals(
-					ConfigurationAdminPortletKeys.SYSTEM_SETTINGS,
-					themeDisplay.getPpid())) {
-
-			fileName = "liferay-system-settings.zip";
-		}
-
 		PortletResponseUtil.sendFile(
-			resourceRequest, resourceResponse, fileName,
+			resourceRequest, resourceResponse,
+			_getArchiveName(themeDisplay.getPpid()) + ".zip",
 			new FileInputStream(zipWriter.getFile()),
 			ContentTypes.APPLICATION_ZIP);
 	}
@@ -296,9 +283,9 @@ public class ExportConfigurationMVCResourceCommand
 						configurationScopeDisplayContext.getScopePK())));
 		}
 
-		String fileName =
-			"liferay-system-settings-" +
-				factoryConfigurationModel.getFactoryPid() + ".zip";
+		String fileName = StringBundler.concat(
+			_getArchiveName(themeDisplay.getPpid()), "-",
+			factoryConfigurationModel.getFactoryPid(), ".zip");
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, fileName,
@@ -330,7 +317,23 @@ public class ExportConfigurationMVCResourceCommand
 					themeDisplay.getCompanyId(), factoryPid, languageId, pid,
 					configurationScopeDisplayContext.getScope(),
 					configurationScopeDisplayContext.getScopePK())),
-			ContentTypes.TEXT_XML_UTF8);
+			ContentTypes.TEXT_PLAIN_UTF8);
+	}
+
+	private String _getArchiveName(String portletId) {
+		if (Objects.equals(
+				ConfigurationAdminPortletKeys.INSTANCE_SETTINGS, portletId)) {
+
+			return "liferay-instance-settings";
+		}
+
+		if (Objects.equals(
+				ConfigurationAdminPortletKeys.SYSTEM_SETTINGS, portletId)) {
+
+			return "liferay-system-settings";
+		}
+
+		return "liferay-site-settings";
 	}
 
 	private String _getFileName(String factoryPid, String pid) {
