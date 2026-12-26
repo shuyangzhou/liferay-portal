@@ -10,6 +10,9 @@ import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOpt
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionQualifier;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionQualifierService;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionService;
+import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
+import com.liferay.commerce.term.exception.CommerceTermEntryTypeException;
+import com.liferay.commerce.term.exception.NoSuchTermEntryException;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.service.CommerceTermEntryService;
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.ShippingFixedOptionTerm;
@@ -25,6 +28,7 @@ import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -124,6 +128,19 @@ public class ShippingFixedOptionTermResourceImpl
 					fetchCommerceTermEntryByExternalReferenceCode(
 						contextCompany.getCompanyId(),
 						shippingFixedOptionTerm.getTermExternalReferenceCode());
+		}
+
+		if (commerceTerm == null) {
+			throw new NoSuchTermEntryException(
+				"Unable to find term with external reference code " +
+					shippingFixedOptionTerm.getTermExternalReferenceCode());
+		}
+
+		if (!Objects.equals(
+				commerceTerm.getType(),
+				CommerceTermEntryConstants.TYPE_DELIVERY_TERMS)) {
+
+			throw new CommerceTermEntryTypeException();
 		}
 
 		return commerceTerm;

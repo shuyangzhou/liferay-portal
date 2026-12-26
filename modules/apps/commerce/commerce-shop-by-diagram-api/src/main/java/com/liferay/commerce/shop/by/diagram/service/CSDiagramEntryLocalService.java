@@ -331,4 +331,4 @@ public interface CSDiagramEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:249229912
+// LIFERAY-SERVICE-BUILDER-HASH:-374861386

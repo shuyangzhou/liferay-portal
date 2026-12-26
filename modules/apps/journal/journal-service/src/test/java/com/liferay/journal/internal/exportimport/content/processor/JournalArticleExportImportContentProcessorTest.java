@@ -24,6 +24,13 @@ public class JournalArticleExportImportContentProcessorTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Test
+	public void testMultipleHTMLComments() {
+		_testExcludeHTMLComments(
+			"<p>Just a test</p>",
+			"<p>Just <!-- with -->a <!-- HTML comments -->test</p>");
+	}
+
+	@Test
 	public void testMultipleLinesHTMLComment() {
 		_testExcludeHTMLComments(
 			"<p>Just a test</p>",
@@ -33,7 +40,7 @@ public class JournalArticleExportImportContentProcessorTest {
 	@Test
 	public void testNestedHTMLComment() {
 		_testExcludeHTMLComments(
-			"<p>Just a test</p>",
+			"<p>Just  HTML comment -->a test</p>",
 			"<p>Just <!-- with a <!-- inside --> HTML comment -->a test</p>");
 	}
 

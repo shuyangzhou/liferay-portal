@@ -23,16 +23,18 @@ String ogvPreviewFileURL = null;
 
 for (String previewFileURL : previewFileURLs) {
 	if (Validator.isNotNull(previewFileURL)) {
-		if (previewFileURL.endsWith("mp3")) {
+		String typeParameter = HttpComponentsUtil.getParameter(previewFileURL, "type", false);
+
+		if (typeParameter.equals("mp3")) {
 			mp3PreviewFileURL = previewFileURL;
 		}
-		else if (previewFileURL.endsWith("mp4")) {
+		else if (typeParameter.equals("mp4")) {
 			mp4PreviewFileURL = previewFileURL;
 		}
-		else if (previewFileURL.endsWith("ogg")) {
+		else if (typeParameter.equals("ogg")) {
 			oggPreviewFileURL = previewFileURL;
 		}
-		else if (previewFileURL.endsWith("ogv")) {
+		else if (typeParameter.equals("ogv")) {
 			ogvPreviewFileURL = previewFileURL;
 		}
 	}

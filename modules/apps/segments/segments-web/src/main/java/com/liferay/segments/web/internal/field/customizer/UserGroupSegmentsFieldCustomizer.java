@@ -68,7 +68,7 @@ public class UserGroupSegmentsFieldCustomizer
 		UserGroup userGroup = _getUserGroup(fieldValue);
 
 		if (userGroup == null) {
-			return fieldValue;
+			return null;
 		}
 
 		return userGroup.getName();

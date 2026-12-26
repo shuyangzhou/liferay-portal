@@ -39,13 +39,18 @@ public class SegmentsEntryStagedModelRepository
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
 			segmentsEntry);
 
+		String externalReferenceCode = null;
+		String segmentsEntryKey = null;
+
 		if (portletDataContext.isDataStrategyMirror()) {
+			externalReferenceCode = segmentsEntry.getExternalReferenceCode();
+			segmentsEntryKey = segmentsEntry.getSegmentsEntryKey();
+
 			serviceContext.setUuid(segmentsEntry.getUuid());
 		}
 
 		return _segmentsEntryLocalService.addSegmentsEntry(
-			segmentsEntry.getExternalReferenceCode(),
-			segmentsEntry.getSegmentsEntryKey(), segmentsEntry.getNameMap(),
+			externalReferenceCode, segmentsEntryKey, segmentsEntry.getNameMap(),
 			segmentsEntry.getDescriptionMap(), segmentsEntry.isActive(),
 			segmentsEntry.getCriteria(), segmentsEntry.getSource(),
 			segmentsEntry.getType(), serviceContext);

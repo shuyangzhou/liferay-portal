@@ -80,9 +80,8 @@ public class AssetListEntrySegmentsEntryRelLocalServiceImpl
 		return assetListEntrySegmentsEntryRelLocalService.
 			addAssetListEntrySegmentsEntryRel(
 				userId, groupId, assetListEntryId,
-				assetListEntrySegmentsEntryRelPersistence.
-					countByAssetListEntryId(assetListEntryId),
-				segmentsEntryId, typeSettings, serviceContext);
+				_getNextPriority(assetListEntryId), segmentsEntryId,
+				typeSettings, serviceContext);
 	}
 
 	@Override
@@ -269,6 +268,20 @@ public class AssetListEntrySegmentsEntryRelLocalServiceImpl
 			updateAssetListEntrySegmentsEntryRel(
 				assetListEntrySegmentsEntryRel);
 		}
+	}
+
+	private int _getNextPriority(long assetListEntryId) {
+		int priority = 0;
+
+		for (AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel :
+				assetListEntrySegmentsEntryRelPersistence.
+					findByAssetListEntryId(assetListEntryId)) {
+
+			priority = Math.max(
+				priority, assetListEntrySegmentsEntryRel.getPriority() + 1);
+		}
+
+		return priority;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

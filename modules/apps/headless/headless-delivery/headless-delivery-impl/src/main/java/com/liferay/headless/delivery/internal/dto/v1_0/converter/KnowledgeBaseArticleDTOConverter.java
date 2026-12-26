@@ -10,6 +10,8 @@ import com.liferay.asset.kernel.service.AssetCategoryService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.link.service.AssetLinkLocalService;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.headless.delivery.dto.v1_0.KnowledgeBaseArticle;
 import com.liferay.headless.delivery.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
@@ -17,11 +19,13 @@ import com.liferay.headless.delivery.internal.dto.v1_0.util.AggregateRatingUtil;
 import com.liferay.headless.delivery.internal.dto.v1_0.util.ParentKnowledgeBaseFolderUtil;
 import com.liferay.headless.delivery.internal.dto.v1_0.util.RelatedContentUtil;
 import com.liferay.headless.delivery.internal.dto.v1_0.util.TaxonomyCategoryBriefUtil;
+import com.liferay.knowledge.base.constants.KBConstants;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.service.KBArticleService;
 import com.liferay.knowledge.base.service.KBFolderService;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.model.Repository;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -31,8 +35,6 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 import com.liferay.ratings.kernel.service.RatingsStatsLocalService;
 import com.liferay.subscription.service.SubscriptionLocalService;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -100,16 +102,7 @@ public class KnowledgeBaseArticleDTOConverter
 							KBArticle.class.getName(), kbArticle.getClassPK()),
 						AssetTag.NAME_ACCESSOR));
 				setNumberOfAttachments(
-					() -> {
-						List<FileEntry> fileEntries =
-							kbArticle.getAttachmentsFileEntries();
-
-						if (fileEntries != null) {
-							return fileEntries.size();
-						}
-
-						return 0;
-					});
+					() -> _getNumberOfAttachments(kbArticle));
 				setNumberOfKnowledgeBaseArticles(
 					() -> _kbArticleService.getKBArticlesCount(
 						kbArticle.getGroupId(), kbArticle.getResourcePrimKey(),
@@ -155,6 +148,27 @@ public class KnowledgeBaseArticleDTOConverter
 		};
 	}
 
+	private int _getNumberOfAttachments(KBArticle kbArticle) throws Exception {
+		Repository repository = _portletFileRepository.fetchPortletRepository(
+			kbArticle.getGroupId(), KBConstants.SERVICE_NAME);
+
+		if (repository == null) {
+			return 0;
+		}
+
+		DLFolder dlFolder = _dlFolderLocalService.fetchFolder(
+			kbArticle.getGroupId(), repository.getDlFolderId(),
+			String.valueOf(kbArticle.getResourcePrimKey()));
+
+		if (dlFolder == null) {
+			return 0;
+		}
+
+		return _portletFileRepository.getPortletFileEntriesCount(
+			kbArticle.getGroupId(), dlFolder.getFolderId(),
+			WorkflowConstants.STATUS_APPROVED);
+	}
+
 	@Reference
 	private AssetCategoryService _assetCategoryService;
 
@@ -168,6 +182,9 @@ public class KnowledgeBaseArticleDTOConverter
 	private AssetTagLocalService _assetTagLocalService;
 
 	@Reference
+	private DLFolderLocalService _dlFolderLocalService;
+
+	@Reference
 	private KBArticleService _kbArticleService;
 
 	@Reference
@@ -175,6 +192,9 @@ public class KnowledgeBaseArticleDTOConverter
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private PortletFileRepository _portletFileRepository;
 
 	@Reference
 	private RatingsStatsLocalService _ratingsStatsLocalService;

@@ -275,6 +275,37 @@ public class LayoutStructureTest {
 	}
 
 	@Test
+	public void testCopyLayoutStructureItemWithChildLayoutStructureItemAsParent()
+		throws Exception {
+
+		LayoutStructure layoutStructure = new LayoutStructure();
+
+		LayoutStructureItem rootLayoutStructureItem =
+			layoutStructure.addRootLayoutStructureItem();
+
+		LayoutStructureItem containerStyledLayoutStructureItem =
+			layoutStructure.addContainerStyledLayoutStructureItem(
+				rootLayoutStructureItem.getItemId(), 0);
+
+		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink();
+
+		LayoutStructureItem fragmentStyledLayoutStructureItem =
+			layoutStructure.addFragmentStyledLayoutStructureItem(
+				fragmentEntryLink.getFragmentEntryLinkId(),
+				containerStyledLayoutStructureItem.getItemId(), 0);
+
+		List<LayoutStructureItem> copiedLayoutStructureItems =
+			layoutStructure.copyLayoutStructureItems(
+				Collections.singletonList(
+					containerStyledLayoutStructureItem.getItemId()),
+				fragmentStyledLayoutStructureItem.getItemId());
+
+		_assertParentLayoutStructureItem(
+			2, 2, 1, copiedLayoutStructureItems,
+			containerStyledLayoutStructureItem);
+	}
+
+	@Test
 	public void testCopyLayoutStructureItemWithCollectionStyledLayoutStructureItemAsParent()
 		throws Exception {
 
@@ -783,6 +814,51 @@ public class LayoutStructureTest {
 
 		Assert.assertEquals(
 			1, childrenItemIds.indexOf(copiedLayoutStructureItem2.getItemId()));
+	}
+
+	@Test
+	public void testCopyMultipleLayoutStructureItemsWithContainerStyledLayoutStructureItem()
+		throws Exception {
+
+		LayoutStructure layoutStructure = new LayoutStructure();
+
+		LayoutStructureItem rootLayoutStructureItem =
+			layoutStructure.addRootLayoutStructureItem();
+
+		LayoutStructureItem containerStyledLayoutStructureItem =
+			layoutStructure.addContainerStyledLayoutStructureItem(
+				rootLayoutStructureItem.getItemId(), 0);
+
+		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink();
+
+		LayoutStructureItem fragmentStyledLayoutStructureItem =
+			layoutStructure.addFragmentStyledLayoutStructureItem(
+				fragmentEntryLink.getFragmentEntryLinkId(),
+				rootLayoutStructureItem.getItemId(), 1);
+
+		List<LayoutStructureItem> copiedLayoutStructureItems =
+			layoutStructure.copyLayoutStructureItems(
+				Arrays.asList(
+					containerStyledLayoutStructureItem.getItemId(),
+					fragmentStyledLayoutStructureItem.getItemId()),
+				containerStyledLayoutStructureItem.getItemId());
+
+		LayoutStructureItem copiedLayoutStructureItem1 =
+			copiedLayoutStructureItems.get(0);
+		LayoutStructureItem copiedLayoutStructureItem2 =
+			copiedLayoutStructureItems.get(1);
+
+		Assert.assertEquals(
+			Arrays.asList(
+				containerStyledLayoutStructureItem.getItemId(),
+				copiedLayoutStructureItem1.getItemId(),
+				copiedLayoutStructureItem2.getItemId(),
+				fragmentStyledLayoutStructureItem.getItemId()),
+			rootLayoutStructureItem.getChildrenItemIds());
+
+		Assert.assertEquals(
+			copiedLayoutStructureItems.toString(), 2,
+			copiedLayoutStructureItems.size());
 	}
 
 	@Test(expected = UnsupportedOperationException.class)

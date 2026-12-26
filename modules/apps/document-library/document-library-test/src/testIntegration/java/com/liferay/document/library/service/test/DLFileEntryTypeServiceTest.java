@@ -200,6 +200,40 @@ public class DLFileEntryTypeServiceTest {
 	}
 
 	@Test
+	public void testCascadeFileEntryTypes() throws Exception {
+		DLFileEntryType dlFileEntryType1 = _addFileEntryType(null);
+		Folder folder = _addFolder(DLFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_updateFolder(folder, dlFileEntryType1);
+
+		Folder restrictedSubfolder = _addFolder(folder.getFolderId());
+
+		_updateFolder(restrictedSubfolder, dlFileEntryType1);
+
+		Folder inheritingSubfolder = _addFolder(folder.getFolderId());
+
+		FileEntry fileEntry1 = _addFileEntry(inheritingSubfolder.getFolderId());
+
+		assertFileEntryType(fileEntry1, dlFileEntryType1);
+
+		FileEntry fileEntry2 = _addFileEntry(restrictedSubfolder.getFolderId());
+
+		assertFileEntryType(fileEntry2, dlFileEntryType1);
+
+		DLFileEntryType dlFileEntryType2 = _addFileEntryType(null);
+
+		_updateFolder(folder, dlFileEntryType2);
+
+		assertFileEntryType(
+			_dlAppService.getFileEntry(fileEntry1.getFileEntryId()),
+			dlFileEntryType2);
+
+		assertFileEntryType(
+			_dlAppService.getFileEntry(fileEntry2.getFileEntryId()),
+			dlFileEntryType1);
+	}
+
+	@Test
 	public void testDeleteFileEntryTypeByExternalReferenceCode()
 		throws Exception {
 
@@ -511,6 +545,16 @@ public class DLFileEntryTypeServiceTest {
 			dlFileEntryType.getPrimaryKey(), dlFileEntry.getFileEntryTypeId());
 	}
 
+	private FileEntry _addFileEntry(long folderId) throws Exception {
+		String name = RandomTestUtil.randomString();
+
+		return _dlAppService.addFileEntry(
+			null, _group.getGroupId(), folderId, name, ContentTypes.TEXT_PLAIN,
+			name, StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
+			_CONTENT.getBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+	}
+
 	private DLFileEntryType _addFileEntryType(String externalReferenceCode)
 		throws Exception {
 
@@ -524,6 +568,13 @@ public class DLFileEntryTypeServiceTest {
 			Collections.singletonMap(LocaleUtil.US, "New File Entry Type"),
 			ServiceContextTestUtil.getServiceContext(
 				_group, TestPropsValues.getUserId()));
+	}
+
+	private Folder _addFolder(long parentFolderId) throws Exception {
+		return _dlAppLocalService.addFolder(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			parentFolderId, RandomTestUtil.randomString(), StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
 	private ServiceContext _getFolderServiceContext(
@@ -544,6 +595,14 @@ public class DLFileEntryTypeServiceTest {
 			DLFolderConstants.RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW);
 
 		return serviceContext;
+	}
+
+	private void _updateFolder(Folder folder, DLFileEntryType dlFileEntryType)
+		throws Exception {
+
+		_dlAppLocalService.updateFolder(
+			folder.getFolderId(), folder.getParentFolderId(), folder.getName(),
+			folder.getDescription(), _getFolderServiceContext(dlFileEntryType));
 	}
 
 	private static final String _CONTENT =

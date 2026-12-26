@@ -43,19 +43,17 @@ public class NumericDDMFormFieldValueAccessor
 
 		Value value = ddmFormFieldValue.getValue();
 
-		return _getParsedValue(locale, value.getString(locale));
+		return _getParsedValue(
+			locale,
+			NumericDDMFormFieldUtil.getFormattedValue(
+				locale, value.getString(locale)));
 	}
 
 	@Override
 	public BigDecimal getValueForEvaluation(
 		DDMFormFieldValue ddmFormFieldValue, Locale locale) {
 
-		Value value = ddmFormFieldValue.getValue();
-
-		return _getParsedValue(
-			locale,
-			NumericDDMFormFieldUtil.getFormattedValue(
-				locale, value.getString(locale)));
+		return getValue(ddmFormFieldValue, locale);
 	}
 
 	private BigDecimal _getParsedValue(Locale locale, String value) {

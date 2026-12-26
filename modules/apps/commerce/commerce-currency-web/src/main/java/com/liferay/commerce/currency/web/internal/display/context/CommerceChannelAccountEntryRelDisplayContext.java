@@ -112,18 +112,6 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		return "all-channels";
 	}
 
-	public List<CommerceCurrency> getCommerceCurrencies()
-		throws PortalException {
-
-		if (CommerceChannelAccountEntryRelConstants.TYPE_CURRENCY == _type) {
-			return _commerceCurrencyService.getCommerceCurrencies(
-				_commerceCurrencyRequestHelper.getCompanyId(), true,
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-		}
-
-		return Collections.emptyList();
-	}
-
 	public CreationMenu getCreationMenu() throws Exception {
 		CreationMenu creationMenu = new CreationMenu();
 
@@ -160,6 +148,33 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		return _language.get(
 			_commerceCurrencyRequestHelper.getRequest(),
 			"set-default-currency");
+	}
+
+	public List<CommerceCurrency> getSelectableCommerceCurrencies()
+		throws PortalException {
+
+		List<CommerceCurrency> commerceCurrencies = _getCommerceCurrencies();
+
+		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
+			fetchCommerceChannelAccountEntryRel();
+
+		if (commerceChannelAccountEntryRel == null) {
+			return commerceCurrencies;
+		}
+
+		CommerceCurrency commerceCurrency =
+			_commerceCurrencyService.getCommerceCurrency(
+				commerceChannelAccountEntryRel.getClassPK());
+
+		if (commerceCurrency.isActive()) {
+			return commerceCurrencies;
+		}
+
+		commerceCurrencies = ListUtil.copy(commerceCurrencies);
+
+		commerceCurrencies.add(commerceCurrency);
+
+		return commerceCurrencies;
 	}
 
 	public int getType() {
@@ -210,6 +225,18 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		}
 
 		return false;
+	}
+
+	private List<CommerceCurrency> _getCommerceCurrencies()
+		throws PortalException {
+
+		if (CommerceChannelAccountEntryRelConstants.TYPE_CURRENCY == _type) {
+			return _commerceCurrencyService.getCommerceCurrencies(
+				_commerceCurrencyRequestHelper.getCompanyId(), true,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+		}
+
+		return Collections.emptyList();
 	}
 
 	private long[] _getFilteredCommerceChannelIds() throws PortalException {

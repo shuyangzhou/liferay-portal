@@ -53,14 +53,17 @@ public class TemplateEntryStagedModelRepository
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
 			templateEntry);
 
+		String externalReferenceCode = null;
+
 		if (portletDataContext.isDataStrategyMirror()) {
+			externalReferenceCode = templateEntry.getExternalReferenceCode();
+
 			serviceContext.setUuid(templateEntry.getUuid());
 		}
 
 		return _templateEntryLocalService.addTemplateEntry(
-			templateEntry.getExternalReferenceCode(), userId,
-			templateEntry.getGroupId(), ddmTemplateId,
-			templateEntry.getInfoItemClassName(),
+			externalReferenceCode, userId, templateEntry.getGroupId(),
+			ddmTemplateId, templateEntry.getInfoItemClassName(),
 			templateEntry.getInfoItemFormVariationKey(), serviceContext);
 	}
 

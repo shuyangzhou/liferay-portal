@@ -89,18 +89,23 @@ function handleBaseOptionRel(form, namespace) {
 
 function handleDateOptionRel(form, namespace) {
 	const dateInput = form.querySelector(`#${namespace}date`);
+	const dayInput = form.querySelector(`#${namespace}day`);
 	const durationInput = form.querySelector(`#${namespace}duration`);
 	const durationTypeInput = form.querySelector(`#${namespace}durationType`);
 	const labelInput = form.querySelector(
 		`#${namespace}optionValueSelectDateLabel`
 	);
+	const monthInput = form.querySelector(`#${namespace}month`);
 	const timeInput = form.querySelector(`#${namespace}time`);
 	const timeZoneInput = form.querySelector(`#${namespace}timeZone`);
+	const yearInput = form.querySelector(`#${namespace}year`);
 
 	const optionValueSelectDate = new OptionValueSelectDate();
 
 	const handleOnLabelInput = () => {
-		optionValueSelectDate.setDate(slugify(dateInput.value));
+		optionValueSelectDate.setDate(
+			`${Number(monthInput.value) + 1}-${dayInput.value}-${yearInput.value}`
+		);
 		optionValueSelectDate.setTime(slugify(timeInput.value));
 		optionValueSelectDate.setTimezone(timeZoneInput.value);
 		optionValueSelectDate.setDuration(durationInput.value);

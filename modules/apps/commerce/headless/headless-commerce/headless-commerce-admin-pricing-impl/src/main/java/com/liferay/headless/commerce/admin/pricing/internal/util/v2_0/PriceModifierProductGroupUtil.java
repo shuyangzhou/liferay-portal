@@ -10,14 +10,20 @@ import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.model.CommercePriceModifierRel;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePriceModifierRelService;
+import com.liferay.commerce.pricing.service.CommercePricingClassLocalService;
 import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.headless.commerce.admin.pricing.dto.v2_0.PriceModifierProductGroup;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
+
+import java.util.List;
+import java.util.Locale;
 
 /**
  * @author Riccardo Alberti
@@ -53,6 +59,53 @@ public class PriceModifierProductGroupUtil {
 			commercePriceModifier.getCommercePriceModifierId(),
 			CommercePricingClass.class.getName(),
 			commercePricingClass.getCommercePricingClassId(), serviceContext);
+	}
+
+	public static List<CommercePriceModifierRel> getCommercePriceModifierRels(
+			long commercePriceModifierId,
+			CommercePriceModifierRelService commercePriceModifierRelService,
+			CommercePricingClassLocalService commercePricingClassLocalService,
+			Locale locale, String search, int start, int end)
+		throws PortalException {
+
+		if (Validator.isNull(search)) {
+			return commercePriceModifierRelService.
+				getCommercePricingClassesCommercePriceModifierRels(
+					commercePriceModifierId, null, start, end);
+		}
+
+		return ListUtil.subList(
+			ProductGroupUtil.filterRelsByTitle(
+				CommercePriceModifierRel::getClassPK,
+				commercePricingClassLocalService, locale,
+				commercePriceModifierRelService.
+					getCommercePricingClassesCommercePriceModifierRels(
+						commercePriceModifierId, null, QueryUtil.ALL_POS,
+						QueryUtil.ALL_POS),
+				search),
+			start, end);
+	}
+
+	public static int getCommercePriceModifierRelsCount(
+			long commercePriceModifierId,
+			CommercePriceModifierRelService commercePriceModifierRelService,
+			CommercePricingClassLocalService commercePricingClassLocalService,
+			Locale locale, String search)
+		throws PortalException {
+
+		if (Validator.isNull(search)) {
+			return commercePriceModifierRelService.
+				getCommercePricingClassesCommercePriceModifierRelsCount(
+					commercePriceModifierId, null);
+		}
+
+		List<CommercePriceModifierRel> commercePriceModifierRels =
+			getCommercePriceModifierRels(
+				commercePriceModifierId, commercePriceModifierRelService,
+				commercePricingClassLocalService, locale, search,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+		return commercePriceModifierRels.size();
 	}
 
 	private static CommercePricingClass _getCommercePricingClass(

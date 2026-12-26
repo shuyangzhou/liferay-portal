@@ -10,6 +10,7 @@ import com.liferay.account.model.AccountGroup;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemCommerceInventoryWarehouseIdException;
+import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemQuantityException;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemSkuException;
 import com.liferay.commerce.inventory.exception.DuplicateCommerceInventoryWarehouseItemException;
 import com.liferay.commerce.inventory.exception.MVCCException;
@@ -91,6 +92,9 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			BigDecimal reservedQuantity, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
+		_validateStockQuantity(BigDecimal.ZERO, quantity);
+		_validateStockQuantity(BigDecimal.ZERO, reservedQuantity);
+
 		User user = _userLocalService.getUser(userId);
 
 		_validateSku(commerceInventoryWarehouseId, sku, unitOfMeasureKey);
@@ -152,6 +156,12 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 
 				throw new CommerceInventoryWarehouseItemCommerceInventoryWarehouseIdException();
 			}
+
+			_validateStockQuantity(
+				commerceInventoryWarehouseItem.getQuantity(), quantity);
+			_validateStockQuantity(
+				commerceInventoryWarehouseItem.getReservedQuantity(),
+				reservedQuantity);
 
 			return commerceInventoryWarehouseItemLocalService.
 				updateCommerceInventoryWarehouseItem(
@@ -904,6 +914,8 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				BigDecimal quantity)
 		throws PortalException {
 
+		_validateStockQuantity(BigDecimal.ZERO, quantity);
+
 		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
 			commerceInventoryWarehouseItemPersistence.findByPrimaryKey(
 				commerceInventoryWarehouseItemId);
@@ -940,41 +952,64 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			String sku, String unitOfMeasureKey)
 		throws PortalException {
 
+		if (quantity.compareTo(BigDecimal.ZERO) <= 0) {
+			throw new CommerceInventoryWarehouseItemQuantityException(
+				"The quantity to transfer must be greater than 0");
+		}
+
+		if (fromCommerceInventoryWarehouseId ==
+				toCommerceInventoryWarehouseId) {
+
+			throw new CommerceInventoryWarehouseItemCommerceInventoryWarehouseIdException();
+		}
+
 		CommerceInventoryWarehouseItem fromWarehouseItem =
-			commerceInventoryWarehouseItemPersistence.findByCIWI_S_U(
+			commerceInventoryWarehouseItemPersistence.fetchByCIWI_S_U(
 				fromCommerceInventoryWarehouseId, sku, unitOfMeasureKey);
+
+		if ((fromWarehouseItem == null) ||
+			BigDecimalUtil.gt(quantity, fromWarehouseItem.getQuantity())) {
+
+			throw new CommerceInventoryWarehouseItemQuantityException(
+				"The quantity to transfer is unavailable");
+		}
 
 		BigDecimal fromWarehouseItemQuantity = fromWarehouseItem.getQuantity();
 
-		if (quantity.compareTo(fromWarehouseItemQuantity) == 1) {
-			throw new PortalException("Quantity to transfer unavailable");
-		}
+		fromWarehouseItem.setQuantity(
+			fromWarehouseItemQuantity.subtract(quantity));
 
-		commerceInventoryWarehouseItemLocalService.
-			updateCommerceInventoryWarehouseItem(
-				userId, fromWarehouseItem.getCommerceInventoryWarehouseItemId(),
-				fromWarehouseItemQuantity.subtract(quantity),
-				fromWarehouseItem.getReservedQuantity(),
-				fromWarehouseItem.getUnitOfMeasureKey(),
-				fromWarehouseItem.getMvccVersion());
+		fromWarehouseItem =
+			commerceInventoryWarehouseItemLocalService.
+				updateCommerceInventoryWarehouseItem(fromWarehouseItem);
 
 		CommerceInventoryWarehouseItem toWarehouseItem =
-			commerceInventoryWarehouseItemPersistence.findByCIWI_S_U(
+			commerceInventoryWarehouseItemPersistence.fetchByCIWI_S_U(
 				toCommerceInventoryWarehouseId, sku, unitOfMeasureKey);
 
-		BigDecimal toWarehouseItemQuantity = toWarehouseItem.getQuantity();
+		if (toWarehouseItem == null) {
+			toWarehouseItem =
+				commerceInventoryWarehouseItemLocalService.
+					addCommerceInventoryWarehouseItem(
+						null, userId, toCommerceInventoryWarehouseId, quantity,
+						BigDecimal.ZERO, sku, unitOfMeasureKey);
+		}
+		else {
+			toWarehouseItem.setQuantity(
+				quantity.add(toWarehouseItem.getQuantity()));
 
-		commerceInventoryWarehouseItemLocalService.
-			updateCommerceInventoryWarehouseItem(
-				userId, toWarehouseItem.getCommerceInventoryWarehouseItemId(),
-				toWarehouseItemQuantity.add(quantity),
-				toWarehouseItem.getReservedQuantity(),
-				toWarehouseItem.getUnitOfMeasureKey(),
-				toWarehouseItem.getMvccVersion());
+			toWarehouseItem =
+				commerceInventoryWarehouseItemLocalService.
+					updateCommerceInventoryWarehouseItem(toWarehouseItem);
+		}
 
 		CommerceInventoryAuditType commerceInventoryAuditType =
 			_commerceInventoryAuditTypeRegistry.getCommerceInventoryAuditType(
 				CommerceInventoryConstants.AUDIT_TYPE_MOVE_QUANTITY);
+
+		CommerceInventoryWarehouseItem finalFromWarehouseItem =
+			fromWarehouseItem;
+		CommerceInventoryWarehouseItem finalToWarehouseItem = toWarehouseItem;
 
 		_commerceInventoryAuditLocalService.addCommerceInventoryAudit(
 			userId, commerceInventoryAuditType.getType(),
@@ -982,23 +1017,20 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				HashMapBuilder.put(
 					CommerceInventoryAuditTypeConstants.FROM,
 					() -> {
-						CommerceInventoryWarehouse
-							fromCommerceInventoryWarehouse =
-								fromWarehouseItem.
-									getCommerceInventoryWarehouse();
+						CommerceInventoryWarehouse commerceInventoryWarehouse =
+							finalFromWarehouseItem.
+								getCommerceInventoryWarehouse();
 
-						return String.valueOf(
-							fromCommerceInventoryWarehouse.getName());
+						return commerceInventoryWarehouse.getName();
 					}
 				).put(
 					CommerceInventoryAuditTypeConstants.TO,
 					() -> {
-						CommerceInventoryWarehouse
-							toCommerceInventoryWarehouse =
-								toWarehouseItem.getCommerceInventoryWarehouse();
+						CommerceInventoryWarehouse commerceInventoryWarehouse =
+							finalToWarehouseItem.
+								getCommerceInventoryWarehouse();
 
-						return String.valueOf(
-							toCommerceInventoryWarehouse.getName());
+						return commerceInventoryWarehouse.getName();
 					}
 				).build()),
 			quantity, sku, unitOfMeasureKey);
@@ -1047,7 +1079,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			commerceInventoryAuditType.getLog(
 				HashMapBuilder.put(
 					CommerceInventoryAuditTypeConstants.WAREHOUSE,
-					String.valueOf(commerceInventoryWarehouse.getName())
+					commerceInventoryWarehouse.getName()
 				).build()),
 			quantity, commerceInventoryWarehouseItem.getSku(),
 			commerceInventoryWarehouseItem.getUnitOfMeasureKey());
@@ -1119,6 +1151,17 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 
 		if (commerceInventoryWarehouseItem != null) {
 			throw new DuplicateCommerceInventoryWarehouseItemException();
+		}
+	}
+
+	private void _validateStockQuantity(
+			BigDecimal oldQuantity, BigDecimal quantity)
+		throws PortalException {
+
+		if (BigDecimalUtil.lt(quantity, BigDecimal.ZERO) &&
+			BigDecimalUtil.lt(quantity, oldQuantity)) {
+
+			throw new CommerceInventoryWarehouseItemQuantityException();
 		}
 	}
 

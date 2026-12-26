@@ -15,7 +15,6 @@ import com.liferay.layout.util.PortalPreferencesUtil;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -31,24 +30,18 @@ import com.liferay.portal.kernel.model.PortletApp;
 import com.liferay.portal.kernel.model.PortletCategory;
 import com.liferay.portal.kernel.model.PortletItem;
 import com.liferay.portal.kernel.model.PortletPreferences;
-import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.PortalPreferences;
 import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
-import com.liferay.portal.kernel.portlet.PortletProvider;
-import com.liferay.portal.kernel.portlet.PortletProviderUtil;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.PortletItemLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
-import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -60,7 +53,6 @@ import com.liferay.portal.kernel.util.comparator.PortletCategoryComparator;
 import com.liferay.portal.kernel.util.comparator.PortletTitleComparator;
 import com.liferay.portal.util.PortletCategoryUtil;
 import com.liferay.portal.util.WebAppPool;
-import com.liferay.portlet.configuration.kernel.util.PortletConfigurationApplicationType;
 import com.liferay.segments.model.SegmentsExperienceModel;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
@@ -113,9 +105,12 @@ public class PortletCategoryManagerImpl implements PortletCategoryManager {
 
 		Map<String, JSONObject> portletCategoryJSONObjectsMap =
 			_getPortletCategoryJSONObjectsMap(
+				_getFragmentEntryLinksPortletNames(true, themeDisplay),
+				_getFragmentEntryLinksPortletNames(false, themeDisplay),
 				_getHighlightedPortletIds(
 					httpServletRequest, highlightedPortletCategory),
-				httpServletRequest, portletCategory, themeDisplay);
+				httpServletRequest, _getLayoutDecodedPortletNames(themeDisplay),
+				portletCategory, themeDisplay);
 
 		List<String> sortedPortletCategoryKeys = _getSortedPortletCategoryKeys(
 			_portletPreferencesFactory.getPortalPreferences(
@@ -246,61 +241,17 @@ public class PortletCategoryManagerImpl implements PortletCategoryManager {
 		return layoutDecodedPortletNames;
 	}
 
-	private String _getPermissionsURL(HttpServletRequest httpServletRequest) {
-		try {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-			return PortletURLBuilder.create(
-				PortletProviderUtil.getPortletURL(
-					httpServletRequest,
-					PortletConfigurationApplicationType.PortletConfiguration.
-						CLASS_NAME,
-					PortletProvider.Action.VIEW)
-			).setMVCPath(
-				"/edit_permissions.jsp"
-			).setPortletResource(
-				portletDisplay.getId()
-			).setParameter(
-				"portletConfiguration", true
-			).setParameter(
-				"resourcePrimKey",
-				PortletPermissionUtil.getPrimaryKey(
-					themeDisplay.getPlid(), portletDisplay.getId())
-			).setParameter(
-				"returnToFullPageURL",
-				ParamUtil.getString(httpServletRequest, "returnToFullPageURL")
-			).setWindowState(
-				LiferayWindowState.POP_UP
-			).buildString();
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return StringPool.BLANK;
-	}
-
 	private Map<String, JSONObject> _getPortletCategoryJSONObjectsMap(
+			Set<String> deletedFragmentEntryLinksPortletNames,
+			Set<String> fragmentEntryLinksPortletNames,
 			Set<String> highlightedPortletIds,
 			HttpServletRequest httpServletRequest,
+			Set<String> layoutDecodedPortletNames,
 			PortletCategory portletCategory, ThemeDisplay themeDisplay)
 		throws Exception {
 
 		Map<String, JSONObject> portletCategoryJSONObjectsMap =
 			new LinkedHashMap<>();
-
-		Set<String> deletedFragmentEntryLinksPortletNames =
-			_getFragmentEntryLinksPortletNames(true, themeDisplay);
-		Set<String> fragmentEntryLinksPortletNames =
-			_getFragmentEntryLinksPortletNames(false, themeDisplay);
-		Set<String> layoutDecodedPortletNames = _getLayoutDecodedPortletNames(
-			themeDisplay);
 
 		List<PortletCategory> portletCategories = ListUtil.fromCollection(
 			portletCategory.getCategories());
@@ -320,7 +271,9 @@ public class PortletCategoryManagerImpl implements PortletCategoryManager {
 
 			Map<String, JSONObject> childPortletCategoryJSONObjectsMap =
 				_getPortletCategoryJSONObjectsMap(
-					highlightedPortletIds, httpServletRequest,
+					deletedFragmentEntryLinksPortletNames,
+					fragmentEntryLinksPortletNames, highlightedPortletIds,
+					httpServletRequest, layoutDecodedPortletNames,
 					currentPortletCategory, themeDisplay);
 
 			JSONArray childPortletCategoriesJSONArray = JSONUtil.toJSONArray(
@@ -523,8 +476,6 @@ public class PortletCategoryManagerImpl implements PortletCategoryManager {
 					highlightedPortletIds.contains(portlet.getPortletId())
 				).put(
 					"instanceable", portlet.isInstanceable()
-				).put(
-					"permissionsURL", _getPermissionsURL(httpServletRequest)
 				).put(
 					"portletId", portlet.getPortletId()
 				).put(

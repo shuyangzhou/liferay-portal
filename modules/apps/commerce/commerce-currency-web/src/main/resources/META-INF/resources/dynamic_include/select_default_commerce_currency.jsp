@@ -50,7 +50,7 @@ CommerceChannelAccountEntryRel commerceChannelAccountEntryRel = commerceChannelA
 		<aui:select label="currency" name="classPK" required="<%= true %>">
 
 			<%
-			for (CommerceCurrency commerceCurrency : commerceChannelAccountEntryRelDisplayContext.getCommerceCurrencies()) {
+			for (CommerceCurrency commerceCurrency : commerceChannelAccountEntryRelDisplayContext.getSelectableCommerceCurrencies()) {
 			%>
 
 				<aui:option label="<%= commerceCurrency.getName(locale) %>" selected="<%= commerceChannelAccountEntryRelDisplayContext.isCommerceCurrencySelected(commerceCurrency.getCommerceCurrencyId()) %>" value="<%= commerceCurrency.getCommerceCurrencyId() %>" />

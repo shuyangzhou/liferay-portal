@@ -5,13 +5,16 @@
 
 package com.liferay.headless.commerce.admin.catalog.internal.util.v1_0;
 
+import com.liferay.commerce.product.exception.DuplicateCPDefinitionOptionRelExternalReferenceCodeException;
 import com.liferay.commerce.product.exception.NoSuchCPOptionException;
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelService;
 import com.liferay.commerce.product.service.CPOptionService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductOption;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
@@ -34,7 +37,7 @@ public class ProductOptionUtil {
 	public static CPDefinitionOptionRel addOrUpdateCPDefinitionOptionRel(
 			CPDefinitionOptionRelService cpDefinitionOptionRelService,
 			CPOptionService cpOptionService, ProductOption productOption,
-			long cpDefinitionId, ServiceContext serviceContext)
+			CPDefinition cpDefinition, ServiceContext serviceContext)
 		throws PortalException {
 
 		CPOption cpOption = null;
@@ -79,7 +82,22 @@ public class ProductOptionUtil {
 		if (cpDefinitionOptionRel == null) {
 			cpDefinitionOptionRel =
 				cpDefinitionOptionRelService.fetchCPDefinitionOptionRel(
-					cpDefinitionId, cpOption.getCPOptionId());
+					cpDefinition.getCPDefinitionId(), cpOption.getCPOptionId());
+		}
+		else {
+			CPDefinition cpDefinitionOptionRelCPDefinition =
+				cpDefinitionOptionRel.getCPDefinition();
+
+			if (cpDefinitionOptionRelCPDefinition.getCProductId() !=
+					cpDefinition.getCProductId()) {
+
+				throw new DuplicateCPDefinitionOptionRelExternalReferenceCodeException(
+					StringBundler.concat(
+						"Product option ",
+						cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
+						" with external reference code ", externalReferenceCode,
+						" belongs to another product"));
+			}
 		}
 
 		Map<String, String> nameMap = productOption.getName();
@@ -111,7 +129,8 @@ public class ProductOptionUtil {
 		if (cpDefinitionOptionRel == null) {
 			cpDefinitionOptionRel =
 				cpDefinitionOptionRelService.addCPDefinitionOptionRel(
-					null, cpDefinitionId, cpOption.getCPOptionId(),
+					null, cpDefinition.getCPDefinitionId(),
+					cpOption.getCPOptionId(),
 					LanguageUtils.getLocalizedMap(nameMap),
 					LanguageUtils.getLocalizedMap(descriptionMap),
 					GetterUtil.get(

@@ -74,7 +74,7 @@ public class CPOptionsPortletUtil {
 		}
 		else if (Objects.equals(orderByCol, "priority")) {
 			sort = SortFactoryUtil.create(
-				Field.PRIORITY + "_sortable", reverse);
+				Field.PRIORITY, Sort.DOUBLE_TYPE, reverse);
 		}
 
 		return sort;
@@ -118,7 +118,7 @@ public class CPOptionsPortletUtil {
 
 		if (orderByCol.equals("group")) {
 			sort = SortFactoryUtil.create(
-				"cpOptionCategoryTitle", Sort.STRING_TYPE, reverse);
+				"cpOptionCategoryTitle_String_sortable", reverse);
 		}
 		else if (orderByCol.equals("label")) {
 			sort = SortFactoryUtil.create(
@@ -127,6 +127,10 @@ public class CPOptionsPortletUtil {
 		else if (orderByCol.equals("modified-date")) {
 			sort = SortFactoryUtil.create(
 				Field.MODIFIED_DATE + "_sortable", reverse);
+		}
+		else if (orderByCol.equals("priority")) {
+			sort = SortFactoryUtil.create(
+				Field.PRIORITY, Sort.DOUBLE_TYPE, reverse);
 		}
 
 		return sort;

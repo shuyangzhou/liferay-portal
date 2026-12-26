@@ -5,7 +5,9 @@
 
 package com.liferay.commerce.shop.by.diagram.service.impl;
 
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.shop.by.diagram.exception.DuplicateCSDiagramEntryException;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntry;
@@ -15,7 +17,6 @@ import com.liferay.commerce.shop.by.diagram.service.base.CSDiagramEntryLocalServ
 import com.liferay.commerce.shop.by.diagram.service.persistence.CSDiagramPinPersistence;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.portal.aop.AopService;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
@@ -99,8 +100,7 @@ public class CSDiagramEntryLocalServiceImpl
 
 		List<CSDiagramPin> csDiagramPins =
 			_csDiagramPinPersistence.findByCPDefinitionId(
-				csDiagramEntry.getCPDefinitionId(), QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS);
+				csDiagramEntry.getCPDefinitionId());
 
 		for (CSDiagramPin csDiagramPin : csDiagramPins) {
 			if ((csDiagramEntry.getCPDefinitionId() !=
@@ -134,6 +134,15 @@ public class CSDiagramEntryLocalServiceImpl
 		long cpDefinitionId) {
 
 		Set<CSDiagramEntry> csDiagramEntries = new HashSet<>();
+
+		CPDefinition cpDefinition = _cpDefinitionLocalService.fetchCPDefinition(
+			cpDefinitionId);
+
+		if (cpDefinition != null) {
+			csDiagramEntries.addAll(
+				csDiagramEntryPersistence.findByCProductId(
+					cpDefinition.getCProductId()));
+		}
 
 		List<CPInstance> cpInstances =
 			_cpInstanceLocalService.getCPDefinitionApprovedCPInstances(
@@ -179,6 +188,26 @@ public class CSDiagramEntryLocalServiceImpl
 
 		_validate(csDiagramEntry, csDiagramEntry.getCPDefinitionId(), sequence);
 
+		if (!Objects.equals(csDiagramEntry.getSequence(), sequence)) {
+			List<CSDiagramPin> csDiagramPins =
+				_csDiagramPinPersistence.findByCPDefinitionId(
+					csDiagramEntry.getCPDefinitionId());
+
+			for (CSDiagramPin csDiagramPin : csDiagramPins) {
+				if (!Objects.equals(
+						csDiagramEntry.getSequence(),
+						csDiagramPin.getSequence())) {
+
+					continue;
+				}
+
+				_csDiagramPinLocalService.updateCSDiagramPin(
+					csDiagramPin.getCSDiagramPinId(),
+					csDiagramPin.getPositionX(), csDiagramPin.getPositionY(),
+					sequence);
+			}
+		}
+
 		csDiagramEntry.setCPInstanceId(cpInstanceId);
 		csDiagramEntry.setCProductId(cProductId);
 		csDiagramEntry.setDiagram(diagram);
@@ -204,6 +233,9 @@ public class CSDiagramEntryLocalServiceImpl
 			throw new DuplicateCSDiagramEntryException();
 		}
 	}
+
+	@Reference
+	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;

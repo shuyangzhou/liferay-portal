@@ -184,6 +184,12 @@ public class DLFileEntryTypeLocalServiceImpl
 	public void cascadeFileEntryTypes(long userId, DLFolder dlFolder)
 		throws PortalException {
 
+		if (_getFileEntryTypesPrimaryFolderId(dlFolder.getFolderId()) ==
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+
+			return;
+		}
+
 		long[] groupIds = PortalUtil.getCurrentAndAncestorSiteGroupIds(
 			dlFolder.getGroupId());
 
@@ -682,7 +688,8 @@ public class DLFileEntryTypeLocalServiceImpl
 
 		for (DLFolder subfolder : subfolders) {
 			if (subfolder.getRestrictionType() ==
-					DLFolderConstants.RESTRICTION_TYPE_INHERIT) {
+					DLFolderConstants.
+						RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW) {
 
 				continue;
 			}

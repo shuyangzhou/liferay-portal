@@ -304,13 +304,7 @@ public class JournalArticleExportImportContentProcessor
 	private String _excludeHTMLComments(String content) {
 		Matcher matcher = _htmlCommentRegexPattern.matcher(content);
 
-		while (matcher.find()) {
-			content = matcher.replaceAll(StringPool.BLANK);
-
-			matcher = _htmlCommentRegexPattern.matcher(content);
-		}
-
-		return content;
+		return matcher.replaceAll(StringPool.BLANK);
 	}
 
 	private DDMStructure _fetchDDMStructure(
@@ -575,7 +569,7 @@ public class JournalArticleExportImportContentProcessor
 		JournalArticleExportImportContentProcessor.class);
 
 	private static final Pattern _htmlCommentRegexPattern = Pattern.compile(
-		"\\<!--([\\s\\S]*)--\\>");
+		"<!--[\\s\\S]*?-->");
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

@@ -6,10 +6,10 @@
 package com.liferay.headless.commerce.admin.pricing.internal.util.v2_0;
 
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
-import com.liferay.commerce.pricing.exception.NoSuchPricingClassException;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.model.CommercePriceModifierRel;
 import com.liferay.commerce.pricing.service.CommercePriceModifierRelService;
+import com.liferay.commerce.product.exception.NoSuchCProductException;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
@@ -105,7 +105,7 @@ public class PriceModifierProductUtil {
 		}
 
 		if (!LazyReferencingThreadLocal.isEnabled()) {
-			throw new NoSuchPricingClassException(
+			throw new NoSuchCProductException(
 				"Unable to find product with external reference code " +
 					productExternalReferenceCode);
 		}

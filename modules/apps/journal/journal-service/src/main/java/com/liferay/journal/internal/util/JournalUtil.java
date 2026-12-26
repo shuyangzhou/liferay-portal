@@ -202,6 +202,17 @@ public class JournalUtil {
 			JournalArticle.class.getName(), "urlTitle", title);
 	}
 
+	public static String getUrlTitle(String suffix, String urlTitle) {
+		int maxLength = ModelHintsUtil.getMaxLength(
+			JournalArticle.class.getName(), "urlTitle");
+
+		if ((urlTitle.length() + suffix.length()) > maxLength) {
+			urlTitle = urlTitle.substring(0, maxLength - suffix.length());
+		}
+
+		return urlTitle + suffix;
+	}
+
 	public static boolean isHead(JournalArticle article) {
 		JournalArticle latestArticle =
 			JournalArticleLocalServiceUtil.fetchLatestArticle(

@@ -65,7 +65,7 @@ public class OrganizationSegmentsFieldCustomizer
 		Organization organization = _getOrganization(fieldValue);
 
 		if (organization == null) {
-			return fieldValue;
+			return null;
 		}
 
 		return organization.getName();

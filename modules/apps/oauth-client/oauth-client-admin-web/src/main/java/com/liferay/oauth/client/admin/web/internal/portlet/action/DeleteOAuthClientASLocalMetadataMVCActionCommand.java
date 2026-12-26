@@ -41,8 +41,25 @@ public class DeleteOAuthClientASLocalMetadataMVCActionCommand
 			long oAuthClientASLocalMetadataId = ParamUtil.getLong(
 				actionRequest, "oAuthClientASLocalMetadataId");
 
-			_oAuthClientASLocalMetadataService.deleteOAuthClientASLocalMetadata(
-				oAuthClientASLocalMetadataId);
+			long[] deleteOAuthClientASLocalMetadataIds = null;
+
+			if (oAuthClientASLocalMetadataId > 0) {
+				deleteOAuthClientASLocalMetadataIds = new long[] {
+					oAuthClientASLocalMetadataId
+				};
+			}
+			else {
+				deleteOAuthClientASLocalMetadataIds = ParamUtil.getLongValues(
+					actionRequest, "oAuthClientASLocalMetadataIds");
+			}
+
+			for (long deleteOAuthClientASLocalMetadataId :
+					deleteOAuthClientASLocalMetadataIds) {
+
+				_oAuthClientASLocalMetadataService.
+					deleteOAuthClientASLocalMetadata(
+						deleteOAuthClientASLocalMetadataId);
+			}
 		}
 		catch (PortalException portalException) {
 			if (_log.isInfoEnabled()) {

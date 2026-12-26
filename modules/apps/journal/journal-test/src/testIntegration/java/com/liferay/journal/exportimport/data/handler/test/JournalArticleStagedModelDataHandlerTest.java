@@ -431,6 +431,42 @@ public class JournalArticleStagedModelDataHandlerTest
 	}
 
 	@Test
+	public void testArticleWithoutAssetDisplayPageEntry() throws Exception {
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			stagingGroup.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_publishArticle(journalArticle);
+
+		JournalArticle liveJournalArticle =
+			_journalArticleLocalService.fetchJournalArticleByUuidAndGroupId(
+				journalArticle.getUuid(), liveGroup.getGroupId());
+
+		long classNameId = _portal.getClassNameId(JournalArticle.class);
+
+		_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+			liveJournalArticle.getUserId(), liveGroup.getGroupId(), classNameId,
+			liveJournalArticle.getResourcePrimKey(),
+			RandomTestUtil.randomLong(),
+			AssetDisplayPageConstants.TYPE_SPECIFIC,
+			ServiceContextTestUtil.getServiceContext(liveGroup.getGroupId()));
+
+		try {
+			ExportImportThreadLocal.setPortletStagingInProcess(true);
+
+			_publishArticle(journalArticle);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletStagingInProcess(false);
+		}
+
+		Assert.assertNull(
+			_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
+				liveGroup.getGroupId(), classNameId,
+				liveJournalArticle.getResourcePrimKey()));
+	}
+
+	@Test
 	public void testArticlesWithSameResourceUUID() throws Exception {
 		initExport();
 

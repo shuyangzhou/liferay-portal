@@ -271,7 +271,7 @@ public class MBMessageStagedModelDataHandler
 		Element messageElement =
 			portletDataContext.getImportDataStagedModelElement(message);
 
-		if (threadId == 0) {
+		if ((threadId == 0) && portletDataContext.isDataStrategyMirror()) {
 			String threadUuid = messageElement.attributeValue("threadUuid");
 
 			MBThread thread =
@@ -370,8 +370,7 @@ public class MBMessageStagedModelDataHandler
 				}
 				else {
 					importedMessage = _mbMessageLocalService.addMessage(
-						message.getExternalReferenceCode(), userId,
-						message.getUserName(),
+						null, userId, message.getUserName(),
 						portletDataContext.getScopeGroupId(), parentCategoryId,
 						threadId, parentMessageId, message.getSubject(),
 						message.getBody(), message.getFormat(), inputStreamOVPs,
@@ -404,9 +403,11 @@ public class MBMessageStagedModelDataHandler
 
 			MBThread thread = importedMessage.getThread();
 
-			thread.setUuid(messageElement.attributeValue("threadUuid"));
+			if (portletDataContext.isDataStrategyMirror()) {
+				thread.setUuid(messageElement.attributeValue("threadUuid"));
 
-			thread = _mbThreadLocalService.updateMBThread(thread);
+				thread = _mbThreadLocalService.updateMBThread(thread);
+			}
 
 			if (importedMessage.getCategoryId() != parentCategoryId) {
 				_mbThreadLocalService.moveThread(

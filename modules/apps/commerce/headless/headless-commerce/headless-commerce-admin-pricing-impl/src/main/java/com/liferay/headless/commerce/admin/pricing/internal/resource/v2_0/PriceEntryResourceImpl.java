@@ -247,6 +247,14 @@ public class PriceEntryResourceImpl extends BasePriceEntryResourceImpl {
 		if (commercePriceEntry == null) {
 			priceEntry.setExternalReferenceCode(() -> externalReferenceCode);
 
+			if (Validator.isNull(
+					priceEntry.getPriceListExternalReferenceCode())) {
+
+				return postPriceListIdPriceEntry(
+					GetterUtil.getLong(priceEntry.getPriceListId()),
+					priceEntry);
+			}
+
 			return postPriceListByExternalReferenceCodePriceEntry(
 				priceEntry.getPriceListExternalReferenceCode(), priceEntry);
 		}

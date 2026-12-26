@@ -9,20 +9,16 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
-import com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.OrderByComparator;
-import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 
 import jakarta.portlet.PortletURL;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author Jorge García Jiménez
@@ -36,7 +32,7 @@ public class OAuthClientPRLocalMetadataManagementToolbarDisplayContext
 
 		super(
 			currentURLObj, liferayPortletRequest.getHttpServletRequest(),
-			liferayPortletRequest, liferayPortletResponse);
+			liferayPortletResponse);
 	}
 
 	public List<DropdownItem> getActionDropdownItems() {
@@ -77,31 +73,6 @@ public class OAuthClientPRLocalMetadataManagementToolbarDisplayContext
 						"add-oauth-client-pr-local-metadata"));
 			}
 		).build();
-	}
-
-	public OrderByComparator<OAuthClientPRLocalMetadata>
-		getOrderByComparator() {
-
-		String columnName = "createDate";
-
-		String orderByCol = getOrderByCol();
-
-		if (orderByCol.equals("protectedResourceURI")) {
-			columnName = "protectedResourceURI";
-		}
-
-		return OrderByComparatorFactoryUtil.create(
-			"OAuthClientPRLocalMetadata", columnName,
-			Objects.equals(getOrderByType(), "asc"));
-	}
-
-	public List<DropdownItem> getOrderByDropdownItems() {
-		return getOrderByDropdownItems(
-			HashMapBuilder.put(
-				"createDate", "createDate"
-			).put(
-				"protectedResourceURI", "protectedResourceURI"
-			).build());
 	}
 
 }

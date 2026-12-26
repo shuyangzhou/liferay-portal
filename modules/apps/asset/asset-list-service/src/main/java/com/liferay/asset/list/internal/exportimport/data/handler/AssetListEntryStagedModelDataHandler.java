@@ -154,12 +154,7 @@ public class AssetListEntryStagedModelDataHandler
 
 			importedAssetListEntry = _stagedModelRepository.updateStagedModel(
 				portletDataContext, importedAssetListEntry);
-		}
 
-		portletDataContext.importClassedModel(
-			assetListEntry, importedAssetListEntry);
-
-		if (existingAssetListEntry != null) {
 			_assetListEntryAssetEntryRelLocalService.
 				deleteAssetListEntryAssetEntryRelByAssetListEntryId(
 					existingAssetListEntry.getAssetListEntryId());
@@ -172,6 +167,9 @@ public class AssetListEntryStagedModelDataHandler
 				deleteAssetListEntrySegmentsEntryRelByAssetListEntryId(
 					existingAssetListEntry.getAssetListEntryId());
 		}
+
+		portletDataContext.importClassedModel(
+			assetListEntry, importedAssetListEntry);
 
 		_importAssetObjects(portletDataContext);
 

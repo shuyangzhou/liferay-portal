@@ -1195,6 +1195,10 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 			String key, String unitOfMeasureKey)
 		throws PortalException {
 
+		if (Validator.isBlank(key)) {
+			throw new CPDefinitionOptionValueRelKeyException("Key is null");
+		}
+
 		CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
 			cpDefinitionOptionValueRelPersistence.fetchByC_K(
 				cpDefinitionOptionRel.getCPDefinitionOptionRelId(), key);

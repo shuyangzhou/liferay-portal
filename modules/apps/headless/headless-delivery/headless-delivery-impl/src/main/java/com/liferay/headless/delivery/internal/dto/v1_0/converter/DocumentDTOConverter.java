@@ -24,10 +24,8 @@ import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalService;
-import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.document.library.util.DLFileEntryTypeUtil;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
@@ -226,7 +224,7 @@ public class DocumentDTOConverter
 					() -> DisplayPageRendererUtil.getRenderedContent(
 						BaseDocumentResourceImpl.class,
 						FileEntry.class.getName(), fileEntry.getFileEntryId(),
-						_getDDMStructureId(fileEntry), dtoConverterContext,
+						_getFileEntryTypeId(fileEntry), dtoConverterContext,
 						fileEntry.getGroupId(), fileEntry,
 						_infoItemServiceRegistry,
 						_layoutDisplayPageProviderRegistry, _layoutService,
@@ -298,27 +296,12 @@ public class DocumentDTOConverter
 		return ddmFormValues;
 	}
 
-	private long _getDDMStructureId(FileEntry fileEntry) throws Exception {
-		if (!(fileEntry.getModel() instanceof DLFileEntry)) {
-			return 0;
+	private long _getFileEntryTypeId(FileEntry fileEntry) {
+		if (fileEntry.getModel() instanceof DLFileEntry dlFileEntry) {
+			return dlFileEntry.getFileEntryTypeId();
 		}
 
-		DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
-
-		DLFileEntryType dlFileEntryType =
-			_dlFileEntryTypeLocalService.fetchDLFileEntryType(
-				dlFileEntry.getFileEntryTypeId());
-
-		if ((dlFileEntryType == null) ||
-			(dlFileEntryType.getDataDefinitionId() == 0)) {
-
-			return 0;
-		}
-
-		DDMStructure ddmStructure = _ddmStructureService.getStructure(
-			dlFileEntryType.getDataDefinitionId());
-
-		return ddmStructure.getStructureId();
+		return 0;
 	}
 
 	private AdaptedImage _toAdaptedImage(
@@ -452,16 +435,10 @@ public class DocumentDTOConverter
 	private DDMStorageEngineManager _ddmStorageEngineManager;
 
 	@Reference
-	private DDMStructureService _ddmStructureService;
-
-	@Reference
 	private DLAppService _dlAppService;
 
 	@Reference
 	private DLFileEntryMetadataLocalService _dlFileEntryMetadataLocalService;
-
-	@Reference
-	private DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
 
 	@Reference
 	private DLURLHelper _dlURLHelper;

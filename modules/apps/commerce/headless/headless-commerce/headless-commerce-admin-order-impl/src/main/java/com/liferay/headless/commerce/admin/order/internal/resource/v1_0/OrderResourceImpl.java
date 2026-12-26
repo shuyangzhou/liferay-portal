@@ -848,6 +848,14 @@ public class OrderResourceImpl
 					contextCompany.getCompanyId(), CommerceOrderItem.class,
 					commerceOrderItem.getPrimaryKey(), expandoAttributes);
 			}
+
+			commerceOrder = _commerceOrderService.recalculatePrice(
+				commerceOrder.getCommerceOrderId(),
+				_commerceContextFactory.create(
+					commerceOrder.getCommerceAccountId(),
+					commerceOrder.getGroupId(), null,
+					commerceOrder.getCommerceOrderId(),
+					contextCompany.getCompanyId()));
 		}
 
 		// Billing Address

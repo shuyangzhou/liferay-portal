@@ -1810,7 +1810,7 @@ components:
                     type: object
                 expirationDate:
                     description:
-                        ISO 8601 date-time when the product is hidden from the catalog; ignored when `neverExpire` is true (default).
+                        ISO 8601 date-time when the product is hidden from the catalog; ignored when `neverExpire` is true.
                     example: 2017-08-21T19:30:00Z
                     format: date-time
                     type: string
@@ -1899,7 +1899,7 @@ components:
                     type: object
                 neverExpire:
                     description:
-                        When true, `expirationDate` is ignored and the product never auto-expires; defaults to true on create when omitted; on update, defaults to true when no `expirationDate` is set on the current row.
+                        When true, `expirationDate` is ignored and the product never auto-expires; defaults to true when no expiration date is set, neither in the request nor, on PATCH, in the product.
                     example: true
                     type: boolean
                 pins:

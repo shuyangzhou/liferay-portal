@@ -6,9 +6,14 @@
 package com.liferay.asset.list.internal.model.listener;
 
 import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
+import com.liferay.asset.list.model.AssetListEntryAudienceEntryRelTable;
 import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRel;
+import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRelTable;
+import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -34,7 +39,8 @@ public class GroupModelListener extends BaseModelListener<Group> {
 	@Override
 	public void onBeforeRemove(Group group) throws ModelListenerException {
 		_deleteAssetListEntries(group.getGroupId());
-		_updateTypeSettings(group);
+		_updateAssetListEntryAudienceEntryRelTypeSettings(group);
+		_updateAssetListEntrySegmentsEntryRelTypeSettings(group);
 	}
 
 	private void _deleteAssetListEntries(long groupId) {
@@ -52,42 +58,105 @@ public class GroupModelListener extends BaseModelListener<Group> {
 		}
 	}
 
-	private void _updateTypeSettings(Group group) {
+	private String _removeGroupId(long groupId, String typeSettings) {
+		UnicodeProperties unicodeProperties = UnicodePropertiesBuilder.create(
+			true
+		).fastLoad(
+			typeSettings
+		).build();
+
+		String[] groupIds = StringUtil.split(
+			unicodeProperties.getProperty("groupIds", StringPool.BLANK));
+
+		if (!ArrayUtil.contains(groupIds, String.valueOf(groupId))) {
+			return null;
+		}
+
+		unicodeProperties.setProperty(
+			"groupIds",
+			StringUtil.merge(
+				ArrayUtil.remove(groupIds, String.valueOf(groupId))));
+
+		return unicodeProperties.toString();
+	}
+
+	private void _updateAssetListEntryAudienceEntryRelTypeSettings(
+		Group group) {
+
+		List<AssetListEntryAudienceEntryRel> assetListEntryAudienceEntryRels =
+			_assetListEntryAudienceEntryRelLocalService.dslQuery(
+				DSLQueryFactoryUtil.select(
+					AssetListEntryAudienceEntryRelTable.INSTANCE
+				).from(
+					AssetListEntryAudienceEntryRelTable.INSTANCE
+				).where(
+					AssetListEntryAudienceEntryRelTable.INSTANCE.companyId.eq(
+						group.getCompanyId()
+					).and(
+						AssetListEntryAudienceEntryRelTable.INSTANCE.
+							typeSettings.like("%" + group.getGroupId() + "%")
+					)
+				));
+
+		for (AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel :
+				assetListEntryAudienceEntryRels) {
+
+			String typeSettings = _removeGroupId(
+				group.getGroupId(),
+				assetListEntryAudienceEntryRel.getTypeSettings());
+
+			if (typeSettings == null) {
+				continue;
+			}
+
+			assetListEntryAudienceEntryRel.setTypeSettings(typeSettings);
+
+			_assetListEntryAudienceEntryRelLocalService.
+				updateAssetListEntryAudienceEntryRel(
+					assetListEntryAudienceEntryRel);
+		}
+	}
+
+	private void _updateAssetListEntrySegmentsEntryRelTypeSettings(
+		Group group) {
+
 		List<AssetListEntrySegmentsEntryRel> assetListEntrySegmentsEntryRels =
-			_assetListEntrySegmentsEntryRelLocalService.
-				fetchDynamicAssetListEntrySegmentsEntryRels(
-					group.getCompanyId());
+			_assetListEntrySegmentsEntryRelLocalService.dslQuery(
+				DSLQueryFactoryUtil.select(
+					AssetListEntrySegmentsEntryRelTable.INSTANCE
+				).from(
+					AssetListEntrySegmentsEntryRelTable.INSTANCE
+				).where(
+					AssetListEntrySegmentsEntryRelTable.INSTANCE.companyId.eq(
+						group.getCompanyId()
+					).and(
+						AssetListEntrySegmentsEntryRelTable.INSTANCE.
+							typeSettings.like("%" + group.getGroupId() + "%")
+					)
+				));
 
 		for (AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel :
 				assetListEntrySegmentsEntryRels) {
 
-			String groupId = String.valueOf(group.getGroupId());
+			String typeSettings = _removeGroupId(
+				group.getGroupId(),
+				assetListEntrySegmentsEntryRel.getTypeSettings());
 
-			UnicodeProperties unicodeProperties =
-				UnicodePropertiesBuilder.create(
-					true
-				).fastLoad(
-					assetListEntrySegmentsEntryRel.getTypeSettings()
-				).build();
-
-			String[] groupIds = StringUtil.split(
-				unicodeProperties.getProperty("groupIds", StringPool.BLANK));
-
-			if (!ArrayUtil.contains(groupIds, groupId)) {
+			if (typeSettings == null) {
 				continue;
 			}
-
-			unicodeProperties.setProperty(
-				"groupIds",
-				StringUtil.merge(ArrayUtil.remove(groupIds, groupId)));
 
 			_assetListEntrySegmentsEntryRelLocalService.
 				updateAssetListEntrySegmentsEntryRelTypeSettings(
 					assetListEntrySegmentsEntryRel.getAssetListEntryId(),
 					assetListEntrySegmentsEntryRel.getSegmentsEntryId(),
-					unicodeProperties.toString());
+					typeSettings);
 		}
 	}
+
+	@Reference
+	private AssetListEntryAudienceEntryRelLocalService
+		_assetListEntryAudienceEntryRelLocalService;
 
 	@Reference
 	private AssetListEntryLocalService _assetListEntryLocalService;

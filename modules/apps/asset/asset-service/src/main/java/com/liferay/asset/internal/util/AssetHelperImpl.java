@@ -767,6 +767,20 @@ public class AssetHelperImpl implements AssetHelper {
 			BooleanQuery innerBooleanQuery = baseSearcher.getFullQuery(
 				assetEntryQuerySearchContext);
 
+			BooleanClause<?>[] assetEntryQueryBooleanClauses =
+				(BooleanClause<?>[])assetEntryQuery.getAttribute(
+					"booleanClauses");
+
+			if (assetEntryQueryBooleanClauses != null) {
+				for (BooleanClause<?> booleanClause :
+						assetEntryQueryBooleanClauses) {
+
+					innerBooleanQuery.add(
+						(Query)booleanClause.getClause(),
+						booleanClause.getBooleanClauseOccur());
+				}
+			}
+
 			booleanQuery.add(innerBooleanQuery, BooleanClauseOccur.SHOULD);
 		}
 

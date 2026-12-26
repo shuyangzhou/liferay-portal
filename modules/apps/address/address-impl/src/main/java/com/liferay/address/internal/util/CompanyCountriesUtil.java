@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.model.RegionLocalization;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CountryLocalService;
+import com.liferay.portal.kernel.service.RegionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
@@ -81,7 +82,7 @@ public class CompanyCountriesUtil {
 
 			countryLocalService.updateCountryLocalizations(country, titleMap);
 
-			processCountryRegions(country, connection, counterLocalService);
+			_processCountryRegions(country, connection, counterLocalService);
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -146,7 +147,137 @@ public class CompanyCountriesUtil {
 		}
 	}
 
-	public static void processCountryRegions(
+	public static void updateCountryRegions(
+			Country country, RegionLocalService regionLocalService)
+		throws Exception {
+
+		JSONArray regionsJSONArray = getJSONArray(
+			"com/liferay/address/dependencies/regions/" + country.getA2() +
+				".json");
+
+		if (regionsJSONArray == null) {
+			return;
+		}
+
+		for (int i = 0; i < regionsJSONArray.length(); i++) {
+			JSONObject regionJSONObject = regionsJSONArray.getJSONObject(i);
+
+			String regionCode = regionJSONObject.getString("regionCode");
+
+			Region region = regionLocalService.fetchRegion(
+				country.getCountryId(), regionCode);
+
+			if (region == null) {
+				_addRegion(country, regionJSONObject, regionLocalService);
+
+				continue;
+			}
+
+			String name = regionJSONObject.getString("name");
+
+			if (name.equals(region.getName())) {
+				continue;
+			}
+
+			regionLocalService.updateRegion(
+				region.getExternalReferenceCode(), region.getRegionId(),
+				region.isActive(), name, region.getPosition(), regionCode);
+		}
+	}
+
+	public static void updateRegionCounter(
+			Connection connection, CounterLocalService counterLocalService)
+		throws Exception {
+
+		_updateCounter(
+			Region.class.getName(), connection, counterLocalService, "regionId",
+			"Region");
+	}
+
+	public static void updateRegionLocalizationCounter(
+			Connection connection, CounterLocalService counterLocalService)
+		throws Exception {
+
+		_updateCounter(
+			RegionLocalization.class.getName(), connection, counterLocalService,
+			"regionLocalizationId", "RegionLocalization");
+	}
+
+	private static void _addRegion(
+			Country country, JSONObject regionJSONObject,
+			RegionLocalService regionLocalService)
+		throws Exception {
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setCompanyId(country.getCompanyId());
+		serviceContext.setUserId(country.getUserId());
+
+		Region region = regionLocalService.addRegion(
+			null, country.getCountryId(), true,
+			regionJSONObject.getString("name"), 0,
+			regionJSONObject.getString("regionCode"), serviceContext);
+
+		Map<String, String> titleMap = new HashMap<>();
+
+		JSONObject localizationsJSONObject = regionJSONObject.getJSONObject(
+			"localizations");
+
+		if (localizationsJSONObject == null) {
+			for (Locale locale :
+					LanguageUtil.getCompanyAvailableLocales(
+						country.getCompanyId())) {
+
+				titleMap.put(
+					LanguageUtil.getLanguageId(locale), region.getName());
+			}
+		}
+		else {
+			for (String key : localizationsJSONObject.keySet()) {
+				titleMap.put(key, localizationsJSONObject.getString(key));
+			}
+		}
+
+		regionLocalService.updateRegionLocalizations(region, titleMap);
+	}
+
+	private static void _addRegionBatch(
+			PreparedStatement preparedStatement, long companyId, long countryId,
+			String externalReferenceCode, String name, String regionCode,
+			long regionId, long userId)
+		throws SQLException {
+
+		preparedStatement.setString(1, PortalUUIDUtil.generate());
+		preparedStatement.setString(2, externalReferenceCode);
+		preparedStatement.setLong(3, regionId);
+		preparedStatement.setLong(4, companyId);
+		preparedStatement.setLong(5, userId);
+		preparedStatement.setDate(6, new Date(System.currentTimeMillis()));
+		preparedStatement.setDate(7, new Date(System.currentTimeMillis()));
+		preparedStatement.setLong(8, countryId);
+		preparedStatement.setBoolean(9, true);
+		preparedStatement.setString(10, name);
+		preparedStatement.setString(11, regionCode);
+
+		preparedStatement.addBatch();
+	}
+
+	private static void _addRegionLocalizationBatch(
+			PreparedStatement preparedStatement, long companyId,
+			String languageId, long regionId, long regionLocalizationId,
+			String title)
+		throws SQLException {
+
+		preparedStatement.setLong(1, regionLocalizationId);
+		preparedStatement.setLong(2, companyId);
+		preparedStatement.setLong(3, regionId);
+		preparedStatement.setString(4, languageId);
+		preparedStatement.setString(5, title);
+
+		preparedStatement.addBatch();
+	}
+
+	private static void _processCountryRegions(
 			Country country, Connection connection,
 			CounterLocalService counterLocalService)
 		throws Exception {
@@ -259,60 +390,6 @@ public class CompanyCountriesUtil {
 		catch (Exception exception) {
 			_log.error(exception);
 		}
-	}
-
-	public static void updateRegionCounter(
-			Connection connection, CounterLocalService counterLocalService)
-		throws Exception {
-
-		_updateCounter(
-			Region.class.getName(), connection, counterLocalService, "regionId",
-			"Region");
-	}
-
-	public static void updateRegionLocalizationCounter(
-			Connection connection, CounterLocalService counterLocalService)
-		throws Exception {
-
-		_updateCounter(
-			RegionLocalization.class.getName(), connection, counterLocalService,
-			"regionLocalizationId", "RegionLocalization");
-	}
-
-	private static void _addRegionBatch(
-			PreparedStatement preparedStatement, long companyId, long countryId,
-			String externalReferenceCode, String name, String regionCode,
-			long regionId, long userId)
-		throws SQLException {
-
-		preparedStatement.setString(1, PortalUUIDUtil.generate());
-		preparedStatement.setString(2, externalReferenceCode);
-		preparedStatement.setLong(3, regionId);
-		preparedStatement.setLong(4, companyId);
-		preparedStatement.setLong(5, userId);
-		preparedStatement.setDate(6, new Date(System.currentTimeMillis()));
-		preparedStatement.setDate(7, new Date(System.currentTimeMillis()));
-		preparedStatement.setLong(8, countryId);
-		preparedStatement.setBoolean(9, true);
-		preparedStatement.setString(10, name);
-		preparedStatement.setString(11, regionCode);
-
-		preparedStatement.addBatch();
-	}
-
-	private static void _addRegionLocalizationBatch(
-			PreparedStatement preparedStatement, long companyId,
-			String languageId, long regionId, long regionLocalizationId,
-			String title)
-		throws SQLException {
-
-		preparedStatement.setLong(1, regionLocalizationId);
-		preparedStatement.setLong(2, companyId);
-		preparedStatement.setLong(3, regionId);
-		preparedStatement.setString(4, languageId);
-		preparedStatement.setString(5, title);
-
-		preparedStatement.addBatch();
 	}
 
 	private static void _updateCounter(

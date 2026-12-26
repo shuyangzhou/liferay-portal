@@ -64,7 +64,7 @@ import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.EveryNodeEveryStartup;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
@@ -83,25 +83,19 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.extension.ExtensionProviderRegistry;
 import com.liferay.template.info.item.provider.TemplateInfoItemFieldSetProvider;
 
-import java.util.Map;
-
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marco Leo
  * @author Brian Wing Shun Chan
  */
-@Component(
-	configurationPid = "com.liferay.object.configuration.ObjectConfiguration",
-	service = PortalInstanceLifecycleListener.class
-)
+@Component(service = PortalInstanceLifecycleListener.class)
 public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 	extends BasePortalInstanceLifecycleListener
 	implements EveryNodeEveryStartup {
@@ -120,14 +114,10 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
+	protected void activate(BundleContext bundleContext) {
 		if (_log.isDebugEnabled()) {
 			_log.debug("Activate " + bundleContext);
 		}
-
-		modified(properties);
 
 		_bundleContext = bundleContext;
 
@@ -190,12 +180,6 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 		_serviceTrackerList.close();
 	}
 
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		_objectConfiguration = ConfigurableUtil.createConfigurable(
-			ObjectConfiguration.class, properties);
-	}
-
 	private void _apply(
 		long companyId,
 		SystemObjectDefinitionManager systemObjectDefinitionManager) {
@@ -256,8 +240,10 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 			ObjectFieldInfoFieldConverter objectFieldInfoFieldConverter =
 				new ObjectFieldInfoFieldConverter(
 					_ddmExpressionFactory, _listTypeEntryLocalService,
-					_objectConfiguration, _objectDefinitionLocalService,
-					_objectFieldLocalService, _objectRelationshipLocalService,
+					_configurationProvider.getCompanyConfiguration(
+						ObjectConfiguration.class, companyId),
+					_objectDefinitionLocalService, _objectFieldLocalService,
+					_objectRelationshipLocalService,
 					_objectScopeProviderRegistry, _objectStateFlowLocalService,
 					_objectStateLocalService, _portal,
 					_restContextPathResolverRegistry,
@@ -409,6 +395,9 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 	private CompanyLocalService _companyLocalService;
 
 	@Reference
+	private ConfigurationProvider _configurationProvider;
+
+	@Reference
 	private DDMExpressionFactory _ddmExpressionFactory;
 
 	@Reference
@@ -452,8 +441,6 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 
 	@Reference
 	private ObjectActionLocalService _objectActionLocalService;
-
-	private volatile ObjectConfiguration _objectConfiguration;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

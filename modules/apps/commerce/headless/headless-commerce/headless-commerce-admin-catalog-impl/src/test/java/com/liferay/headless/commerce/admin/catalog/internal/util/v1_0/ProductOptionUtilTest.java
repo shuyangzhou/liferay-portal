@@ -5,6 +5,7 @@
 
 package com.liferay.headless.commerce.admin.catalog.internal.util.v1_0;
 
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelService;
@@ -58,6 +59,7 @@ public class ProductOptionUtilTest {
 		CPDefinitionOptionRelService cpDefinitionOptionRelService =
 			Mockito.mock(CPDefinitionOptionRelService.class);
 
+		CPDefinition cpDefinition = Mockito.mock(CPDefinition.class);
 		long cpDefinitionId = RandomTestUtil.randomLong();
 
 		CPDefinitionOptionRel cpDefinitionOptionRel = Mockito.mock(
@@ -77,13 +79,19 @@ public class ProductOptionUtilTest {
 			cpDefinitionOptionRel
 		);
 
+		Mockito.when(
+			cpDefinition.getCPDefinitionId()
+		).thenReturn(
+			cpDefinitionId
+		);
+
 		ProductOption productOption = new ProductOption();
 
 		productOption.setOptionExternalReferenceCode(externalReferenceCode);
 
 		ProductOptionUtil.addOrUpdateCPDefinitionOptionRel(
 			cpDefinitionOptionRelService, cpOptionService, productOption,
-			cpDefinitionId, serviceContext);
+			cpDefinition, serviceContext);
 
 		Mockito.verify(
 			cpDefinitionOptionRelService

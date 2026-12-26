@@ -19,14 +19,11 @@ OAuthClientASLocalMetadataManagementToolbarDisplayContext oAuthClientASLocalMeta
 	creationMenu="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getCreationMenu() %>"
 	disabled="<%= companyOAuthClientASLocalMetadatasCount == 0 %>"
 	itemsTotal="<%= companyOAuthClientASLocalMetadatasCount %>"
-	orderDropdownItems="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getOrderByDropdownItems() %>"
+	propsTransformer="{OAuthClientASLocalMetadatasManagementToolbarPropsTransformer} from oauth-client-admin-web"
 	searchContainerId="oAuthClientASLocalMetadataSearchContainer"
 	selectable="<%= true %>"
 	showCreationMenu="<%= true %>"
 	showSearch="<%= false %>"
-	sortingOrder="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getOrderByType() %>"
-	sortingURL="<%= String.valueOf(oAuthClientASLocalMetadataManagementToolbarDisplayContext.getSortingURL()) %>"
-	viewTypeItems="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getViewTypes() %>"
 />
 
 <c:choose>

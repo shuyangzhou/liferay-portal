@@ -615,10 +615,18 @@ while (manageableCalendarsIterator.hasNext()) {
 	%>
 
 	<c:if test="<%= Validator.isNotNull(titleCurrentValue) && ((calendarBooking == null) || !Objects.equals(titleCurrentValue, calendarBooking.getTitle(locale))) %>">
-		document.<portlet:namespace />fm.<portlet:namespace />title.value =
-			'<%= HtmlUtil.escapeJS(titleCurrentValue) %>';
-		document.<portlet:namespace />fm.<portlet:namespace />title_<%= LocaleUtil.toLanguageId(themeDisplay.getSiteDefaultLocale()) %>.value =
-			'<%= HtmlUtil.escapeJS(titleCurrentValue) %>';
+		Liferay.componentReady('<portlet:namespace />title').then(
+			(inputLocalized) => {
+				inputLocalized.selectFlag(
+					'<%= LocaleUtil.toLanguageId(((calendarBooking == null) || Validator.isNull(calendarBooking.getTitle(locale, false))) ? themeDisplay.getSiteDefaultLocale() : locale) %>'
+				);
+
+				const title = '<%= HtmlUtil.escapeJS(titleCurrentValue) %>';
+
+				inputLocalized.updateInput(title);
+				inputLocalized.updateInputLanguage(title);
+			}
+		);
 	</c:if>
 </aui:script>
 

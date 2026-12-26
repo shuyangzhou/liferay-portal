@@ -65,7 +65,7 @@ public class GroupSegmentsFieldCustomizer extends BaseSegmentsFieldCustomizer {
 		Group group = _getGroup(fieldValue);
 
 		if (group == null) {
-			return fieldValue;
+			return null;
 		}
 
 		try {

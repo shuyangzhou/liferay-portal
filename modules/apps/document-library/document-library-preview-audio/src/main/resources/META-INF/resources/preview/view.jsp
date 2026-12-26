@@ -31,10 +31,12 @@ List<String> previewFileURLs = (List<String>)request.getAttribute(DLPreviewAudio
 				String type = null;
 
 				if (Validator.isNotNull(previewFileURL)) {
-					if (previewFileURL.endsWith("mp3")) {
+					String typeParameter = HttpComponentsUtil.getParameter(previewFileURL, "type", false);
+
+					if (typeParameter.equals("mp3")) {
 						type = "audio/mp3";
 					}
-					else if (previewFileURL.endsWith("ogg")) {
+					else if (typeParameter.equals("ogg")) {
 						type = "audio/ogg";
 					}
 				}

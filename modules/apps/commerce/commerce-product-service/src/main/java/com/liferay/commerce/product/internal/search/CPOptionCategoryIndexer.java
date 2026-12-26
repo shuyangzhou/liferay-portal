@@ -88,6 +88,9 @@ public class CPOptionCategoryIndexer extends BaseIndexer<CPOptionCategory> {
 
 		Document document = getBaseModelDocument(CLASS_NAME, cpOptionCategory);
 
+		document.addNumberSortable(
+			Field.PRIORITY, cpOptionCategory.getPriority());
+
 		String cpOptionCategoryDefaultLanguageId =
 			_localization.getDefaultLanguageId(cpOptionCategory.getTitle());
 

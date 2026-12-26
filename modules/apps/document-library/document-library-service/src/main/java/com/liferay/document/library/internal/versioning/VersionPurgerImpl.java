@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -43,14 +44,16 @@ public class VersionPurgerImpl implements VersionPurger {
 		int numberOfVersions = fileEntry.getFileVersionsCount(status);
 
 		if (numberOfVersions > maximumNumberOfVersions) {
-			List<FileVersion> fileVersions = fileEntry.getFileVersions(status);
+			List<FileVersion> obsoleteFileVersions = _getObsoleteFileVersions(
+				fileEntry.getFileVersions(status));
 
-			int numberOfVersionsToPurge =
-				numberOfVersions - maximumNumberOfVersions;
+			int numberOfVersionsToPurge = Math.min(
+				numberOfVersions - maximumNumberOfVersions,
+				obsoleteFileVersions.size());
 
-			return fileVersions.subList(
-				fileVersions.size() - numberOfVersionsToPurge,
-				fileVersions.size());
+			return obsoleteFileVersions.subList(
+				obsoleteFileVersions.size() - numberOfVersionsToPurge,
+				obsoleteFileVersions.size());
 		}
 
 		return Collections.emptyList();
@@ -60,6 +63,27 @@ public class VersionPurgerImpl implements VersionPurger {
 	protected void activate(Map<String, Object> properties) {
 		_dlConfiguration = ConfigurableUtil.createConfigurable(
 			DLConfiguration.class, properties);
+	}
+
+	private List<FileVersion> _getObsoleteFileVersions(
+		List<FileVersion> fileVersions) {
+
+		List<FileVersion> obsoleteFileVersions = new ArrayList<>();
+
+		boolean approved = false;
+
+		for (FileVersion fileVersion : fileVersions) {
+			if (!approved) {
+				approved = fileVersion.isApproved();
+			}
+			else if (fileVersion.isApproved() || fileVersion.isExpired() ||
+					 fileVersion.isScheduled()) {
+
+				obsoleteFileVersions.add(fileVersion);
+			}
+		}
+
+		return obsoleteFileVersions;
 	}
 
 	private DLConfiguration _dlConfiguration;

@@ -19,15 +19,11 @@ OAuthClientPRLocalMetadataManagementToolbarDisplayContext oAuthClientPRLocalMeta
 	creationMenu="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getCreationMenu() %>"
 	disabled="<%= companyOAuthClientPRLocalMetadatasCount == 0 %>"
 	itemsTotal="<%= companyOAuthClientPRLocalMetadatasCount %>"
-	orderDropdownItems="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getOrderByDropdownItems() %>"
 	propsTransformer="{OAuthClientPRLocalMetadatasManagementToolbarPropsTransformer} from oauth-client-admin-web"
 	searchContainerId="oAuthClientPRLocalMetadataSearchContainer"
 	selectable="<%= true %>"
 	showCreationMenu="<%= true %>"
 	showSearch="<%= false %>"
-	sortingOrder="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getOrderByType() %>"
-	sortingURL="<%= String.valueOf(oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getSortingURL()) %>"
-	viewTypeItems="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getViewTypes() %>"
 />
 
 <clay:container-fluid

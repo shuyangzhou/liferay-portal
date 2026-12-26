@@ -56,6 +56,7 @@ import java.security.KeyStore;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -411,9 +412,11 @@ public class DDMRESTDataProvider implements DDMDataProvider {
 				absoluteURL, StringPool.QUESTION + uri.getQuery());
 		}
 
+		Date modifiedDate = ddmDataProviderInstance.getModifiedDate();
+
 		String portalCacheKey = String.format(
-			"%s@%s?", ddmDataProviderRequest.getDDMDataProviderId(),
-			absoluteURL);
+			"%s@%s@%s?", ddmDataProviderRequest.getDDMDataProviderId(),
+			modifiedDate.getTime(), absoluteURL);
 
 		for (Map.Entry<String, List<String>> entry : parametersMap.entrySet()) {
 			for (String value : entry.getValue()) {

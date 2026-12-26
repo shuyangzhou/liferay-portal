@@ -128,7 +128,7 @@ import com.liferay.object.web.internal.object.entries.portlet.action.UploadAttac
 import com.liferay.object.web.internal.sharing.servlet.taglib.ui.ObjectEntrySharingEntryDropdownItemContributor;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -137,6 +137,7 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
@@ -186,7 +187,6 @@ import java.io.InputStream;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import org.osgi.framework.BundleContext;
@@ -195,17 +195,13 @@ import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.ComponentServiceObjects;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferenceScope;
 
 /**
  * @author Brian Wing Shun Chan
  */
-@Component(
-	configurationPid = "com.liferay.object.configuration.ObjectConfiguration",
-	service = ObjectDefinitionDeployer.class
-)
+@Component(service = ObjectDefinitionDeployer.class)
 public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 
 	@Override
@@ -219,10 +215,10 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 		ObjectFieldInfoFieldConverter objectFieldInfoFieldConverter =
 			new ObjectFieldInfoFieldConverter(
 				_ddmExpressionFactory, _listTypeEntryLocalService,
-				_objectConfiguration, _objectDefinitionLocalService,
-				_objectFieldLocalService, _objectRelationshipLocalService,
-				_objectScopeProviderRegistry, _objectStateFlowLocalService,
-				_objectStateLocalService, _portal,
+				_getObjectConfiguration(objectDefinition.getCompanyId()),
+				_objectDefinitionLocalService, _objectFieldLocalService,
+				_objectRelationshipLocalService, _objectScopeProviderRegistry,
+				_objectStateFlowLocalService, _objectStateLocalService, _portal,
 				_restContextPathResolverRegistry,
 				_systemObjectDefinitionManagerRegistry, _userLocalService);
 
@@ -737,11 +733,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
-		modified(properties);
-
+	protected void activate(BundleContext bundleContext) {
 		_bundleContext = bundleContext;
 
 		_objectFieldFDSFilterFactoryRegistry =
@@ -750,10 +742,14 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 				_objectFieldLocalService);
 	}
 
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		_objectConfiguration = ConfigurableUtil.createConfigurable(
-			ObjectConfiguration.class, properties);
+	private ObjectConfiguration _getObjectConfiguration(long companyId) {
+		try {
+			return _configurationProvider.getCompanyConfiguration(
+				ObjectConfiguration.class, companyId);
+		}
+		catch (ConfigurationException configurationException) {
+			throw new RuntimeException(configurationException);
+		}
 	}
 
 	private PortletResourcePermission _getPortletResourcePermission(
@@ -805,6 +801,9 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 		_attachmentUploadResponseHandler =
 			new AttachmentUploadResponseHandler();
 	private BundleContext _bundleContext;
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private DDMExpressionFactory _ddmExpressionFactory;
@@ -870,8 +869,6 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 
 	@Reference
 	private ObjectActionLocalService _objectActionLocalService;
-
-	private volatile ObjectConfiguration _objectConfiguration;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

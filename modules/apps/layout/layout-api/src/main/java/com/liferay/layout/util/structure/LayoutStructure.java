@@ -525,99 +525,86 @@ public class LayoutStructure {
 					" cannot be selected as parent item"));
 		}
 
+		String currentParentItemId = parentItemId;
 		int position = 0;
+
+		if (itemIds.contains(parentItemId) ||
+			(parentLayoutStructureItem instanceof
+				FragmentStyledLayoutStructureItem) ||
+			(parentLayoutStructureItem instanceof
+				RowStyledLayoutStructureItem)) {
+
+			currentParentItemId = parentLayoutStructureItem.getParentItemId();
+
+			parentLayoutStructureItem = _layoutStructureItems.get(
+				currentParentItemId);
+
+			List<String> childrenItemIds =
+				parentLayoutStructureItem.getChildrenItemIds();
+
+			position = childrenItemIds.indexOf(parentItemId) + 1;
+		}
+		else if (parentLayoutStructureItem instanceof
+					CollectionStyledLayoutStructureItem) {
+
+			List<String> childrenItemIds =
+				parentLayoutStructureItem.getChildrenItemIds();
+
+			if (ListUtil.isEmpty(childrenItemIds)) {
+				throw new UnsupportedOperationException(
+					"Unable to copy items because collection does not have " +
+						"collection items");
+			}
+
+			currentParentItemId = childrenItemIds.get(0);
+		}
+		else if (_isMultistepFormTypeFormStyledLayoutStructureItem(
+					parentLayoutStructureItem)) {
+
+			List<String> childrenItemIds =
+				parentLayoutStructureItem.getChildrenItemIds();
+
+			if (ListUtil.isEmpty(childrenItemIds)) {
+				throw new UnsupportedOperationException(
+					"Unable to copy items because form step does not have a " +
+						"form step container");
+			}
+
+			for (String childItemId : childrenItemIds) {
+				LayoutStructureItem layoutStructureItem =
+					_layoutStructureItems.get(childItemId);
+
+				if (!(layoutStructureItem instanceof
+						FormStepContainerStyledLayoutStructureItem)) {
+
+					continue;
+				}
+
+				FormStepContainerStyledLayoutStructureItem
+					formStepContainerStyledLayoutStructureItem =
+						(FormStepContainerStyledLayoutStructureItem)
+							layoutStructureItem;
+
+				childrenItemIds =
+					formStepContainerStyledLayoutStructureItem.
+						getChildrenItemIds();
+
+				if (ListUtil.isEmpty(childrenItemIds)) {
+					throw new UnsupportedOperationException(
+						"Unable to copy items because form step does not " +
+							"have any step items");
+				}
+
+				currentParentItemId = childrenItemIds.get(0);
+
+				break;
+			}
+		}
 
 		List<LayoutStructureItem> copiedLayoutStructureItems =
 			new ArrayList<>();
 
 		for (String itemId : itemIds) {
-			if (Objects.equals(itemId, parentItemId)) {
-				parentLayoutStructureItem = _layoutStructureItems.get(
-					parentItemId);
-			}
-
-			String currentParentItemId = parentLayoutStructureItem.getItemId();
-
-			if (Objects.equals(itemId, parentItemId) ||
-				(parentLayoutStructureItem instanceof
-					FragmentStyledLayoutStructureItem) ||
-				(parentLayoutStructureItem instanceof
-					RowStyledLayoutStructureItem)) {
-
-				String oldParentItemId = parentLayoutStructureItem.getItemId();
-
-				currentParentItemId =
-					parentLayoutStructureItem.getParentItemId();
-
-				parentLayoutStructureItem = _layoutStructureItems.get(
-					currentParentItemId);
-
-				List<String> childrenItemIds =
-					parentLayoutStructureItem.getChildrenItemIds();
-
-				position = childrenItemIds.indexOf(oldParentItemId) + 1;
-			}
-			else if (parentLayoutStructureItem instanceof
-						CollectionStyledLayoutStructureItem) {
-
-				List<String> childrenItemIds =
-					parentLayoutStructureItem.getChildrenItemIds();
-
-				if (ListUtil.isEmpty(childrenItemIds)) {
-					throw new UnsupportedOperationException(
-						"Unable to copy items because collection does not " +
-							"have collection items");
-				}
-
-				currentParentItemId = childrenItemIds.get(0);
-
-				position = 0;
-			}
-			else if (_isMultistepFormTypeFormStyledLayoutStructureItem(
-						parentLayoutStructureItem)) {
-
-				List<String> childrenItemIds =
-					parentLayoutStructureItem.getChildrenItemIds();
-
-				if (ListUtil.isEmpty(childrenItemIds)) {
-					throw new UnsupportedOperationException(
-						"Unable to copy items because form step does not " +
-							"have a form step container");
-				}
-
-				for (String childItemId : childrenItemIds) {
-					LayoutStructureItem layoutStructureItem =
-						_layoutStructureItems.get(childItemId);
-
-					if (!(layoutStructureItem instanceof
-							FormStepContainerStyledLayoutStructureItem)) {
-
-						continue;
-					}
-
-					FormStepContainerStyledLayoutStructureItem
-						formStepContainerStyledLayoutStructureItem =
-							(FormStepContainerStyledLayoutStructureItem)
-								layoutStructureItem;
-
-					childrenItemIds =
-						formStepContainerStyledLayoutStructureItem.
-							getChildrenItemIds();
-
-					if (ListUtil.isEmpty(childrenItemIds)) {
-						throw new UnsupportedOperationException(
-							"Unable to copy items because form step does not " +
-								"have any step items");
-					}
-
-					currentParentItemId = childrenItemIds.get(0);
-
-					break;
-				}
-
-				position = 0;
-			}
-
 			List<String> childrenItemIds =
 				LayoutStructureItemUtil.getChildrenItemIds(itemId, this);
 
@@ -644,13 +631,11 @@ public class LayoutStructure {
 						" cannot be copied"));
 			}
 
-			List<LayoutStructureItem> duplicatedLayoutStructureItems =
+			copiedLayoutStructureItems.addAll(
 				_duplicateLayoutStructureItem(
-					itemId, currentParentItemId, position);
+					itemId, currentParentItemId, position));
 
-			copiedLayoutStructureItems.addAll(duplicatedLayoutStructureItems);
-
-			parentLayoutStructureItem = duplicatedLayoutStructureItems.get(0);
+			position++;
 		}
 
 		return copiedLayoutStructureItems;
@@ -1280,6 +1265,12 @@ public class LayoutStructure {
 		duplicatedLayoutStructureItems.add(newLayoutStructureItem);
 
 		for (String childrenItemId : layoutStructureItem.getChildrenItemIds()) {
+			if (Objects.equals(
+					childrenItemId, newLayoutStructureItem.getItemId())) {
+
+				continue;
+			}
+
 			duplicatedLayoutStructureItems.addAll(
 				_duplicateLayoutStructureItem(
 					childrenItemId, newLayoutStructureItem.getItemId(), -1));

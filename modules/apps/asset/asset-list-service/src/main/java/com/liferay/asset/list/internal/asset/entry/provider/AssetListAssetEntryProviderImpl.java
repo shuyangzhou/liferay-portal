@@ -80,7 +80,7 @@ import com.liferay.segments.constants.SegmentsEntryConstants;
 
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -406,9 +406,19 @@ public class AssetListAssetEntryProviderImpl
 					Pagination.of(end, start), hits.getLength());
 			}
 
+			for (AssetEntryQuery curAssetEntryQuery : assetEntryQueries) {
+				curAssetEntryQuery.setAttribute(
+					"booleanClauses",
+					ArrayUtil.append(
+						_getClassTypeIdsBooleanClauses(
+							curAssetEntryQuery.getClassTypeIds()),
+						_getFiltersBooleanClauses(
+							curAssetEntryQuery, companyId)));
+			}
+
 			SearchHits searchHits = _assetHelper.search(
 				_getDynamicSearchContext(
-					assetCategoryIds, assetEntryQueries.get(0), assetTagNames,
+					assetCategoryIds, new AssetEntryQuery(), assetTagNames,
 					companyId, keywords),
 				assetEntryQueries, start, end);
 
@@ -845,19 +855,19 @@ public class AssetListAssetEntryProviderImpl
 		AssetListEntry assetListEntry, long[] segmentsEntryIds) {
 
 		if (_assetListConfiguration.combineAssetsFromAllSegmentsManual()) {
-			Map<AssetListEntryAssetEntryRel, Long> groupIds = new HashMap<>();
+			Map<AssetListEntryAssetEntryRel, Long> groupIds =
+				new LinkedHashMap<>();
 
-			segmentsEntryIds = _sort(
-				assetListEntry,
-				_getCombinedSegmentsEntryIds(assetListEntry, segmentsEntryIds));
+			for (long segmentsEntryId :
+					_getCombinedSegmentsEntryIds(
+						assetListEntry, segmentsEntryIds)) {
 
-			for (long segmentId : segmentsEntryIds) {
 				groupIds.putAll(
 					_getGroupIds(
 						_assetListEntryAssetEntryRelLocalService.
 							getAssetListEntryAssetEntryRels(
 								assetListEntry.getAssetListEntryId(),
-								new long[] {segmentId}, QueryUtil.ALL_POS,
+								new long[] {segmentsEntryId}, QueryUtil.ALL_POS,
 								QueryUtil.ALL_POS)));
 			}
 
@@ -878,7 +888,7 @@ public class AssetListAssetEntryProviderImpl
 	private Map<AssetListEntryAssetEntryRel, Long> _getGroupIds(
 		List<AssetListEntryAssetEntryRel> assetListEntryAssetEntryRels) {
 
-		Map<AssetListEntryAssetEntryRel, Long> groupIds = new HashMap<>();
+		Map<AssetListEntryAssetEntryRel, Long> groupIds = new LinkedHashMap<>();
 
 		for (AssetListEntryAssetEntryRel assetListEntryAssetEntryRel :
 				assetListEntryAssetEntryRels) {
@@ -922,10 +932,7 @@ public class AssetListAssetEntryProviderImpl
 		}
 
 		List<Long> assetEntryIds = ListUtil.toList(
-			ListUtil.sort(
-				ListUtil.fromMapKeys(groupIds),
-				Comparator.comparing(
-					AssetListEntryAssetEntryRelModel::getPosition)),
+			ListUtil.fromMapKeys(groupIds),
 			AssetListEntryAssetEntryRelModel::getAssetEntryId);
 
 		try {
@@ -1103,23 +1110,6 @@ public class AssetListAssetEntryProviderImpl
 				groupIds,
 				AssetListFiltersUtil.getAssetTagNames(
 					false, false, filtersJSONArray)));
-	}
-
-	private long[] _sort(
-		AssetListEntry assetListEntry, long[] segmentsEntryIds) {
-
-		return TransformUtil.transformToLongArray(
-			ListUtil.sort(
-				TransformUtil.transformToList(
-					segmentsEntryIds,
-					segmentsEntryId ->
-						_assetListEntrySegmentsEntryRelLocalService.
-							fetchAssetListEntrySegmentsEntryRel(
-								assetListEntry.getAssetListEntryId(),
-								segmentsEntryId)),
-				Comparator.comparing(
-					AssetListEntrySegmentsEntryRel::getPriority)),
-			AssetListEntrySegmentsEntryRel::getSegmentsEntryId);
 	}
 
 	private String _toAssetEntryQueryOrderByColumn(String orderByColumn) {

@@ -113,17 +113,18 @@ public class JournalTransformer {
 			String script, ThemeDisplay themeDisplay, String viewMode)
 		throws Exception {
 
-		Set<String> transformedArticleIdAndDDMTemplateKeys =
-			_transformedArticleIdAndDDMTemplateKeys.get();
+		Set<String> transformedGroupIdAndArticleIdAndDDMTemplateKeys =
+			_transformedGroupIdAndArticleIdAndDDMTemplateKeys.get();
 
 		String articleId = article.getArticleId();
 		String ddmTemplateKey = _getDDMTemplateKey(ddmTemplate);
 
-		String articleIdAndDDMTemplateKey =
-			articleId + StringPool.POUND + ddmTemplateKey;
+		String groupIdAndArticleIdAndDDMTemplateKey = StringBundler.concat(
+			article.getGroupId(), StringPool.POUND, articleId, StringPool.POUND,
+			ddmTemplateKey);
 
-		if (!transformedArticleIdAndDDMTemplateKeys.add(
-				articleIdAndDDMTemplateKey)) {
+		if (!transformedGroupIdAndArticleIdAndDDMTemplateKeys.add(
+				groupIdAndArticleIdAndDDMTemplateKey)) {
 
 			if (_log.isWarnEnabled()) {
 				_log.warn(
@@ -144,8 +145,8 @@ public class JournalTransformer {
 				viewMode);
 		}
 		finally {
-			transformedArticleIdAndDDMTemplateKeys.remove(
-				articleIdAndDDMTemplateKey);
+			transformedGroupIdAndArticleIdAndDDMTemplateKeys.remove(
+				groupIdAndArticleIdAndDDMTemplateKey);
 		}
 	}
 
@@ -1171,9 +1172,10 @@ public class JournalTransformer {
 	private static final Log _logXmlBeforeListener = LogFactoryUtil.getLog(
 		JournalTransformer.class.getName() + ".XmlBeforeListener");
 	private static final ThreadLocal<Set<String>>
-		_transformedArticleIdAndDDMTemplateKeys = new CentralizedThreadLocal<>(
-			JournalTransformer.class.getName() +
-				"._transformedArticleIdAndDDMTemplateKeys",
-			HashSet::new);
+		_transformedGroupIdAndArticleIdAndDDMTemplateKeys =
+			new CentralizedThreadLocal<>(
+				JournalTransformer.class.getName() +
+					"._transformedGroupIdAndArticleIdAndDDMTemplateKeys",
+				HashSet::new);
 
 }

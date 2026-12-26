@@ -585,13 +585,10 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 		if ((document != null) &&
 			(document.getDocumentFolderExternalReferenceCode() != null)) {
 
-			Folder folder =
-				_dlAppLocalService.fetchFolderByExternalReferenceCode(
-					document.getDocumentFolderExternalReferenceCode(), groupId);
+			Folder folder = _dlAppService.getFolderByExternalReferenceCode(
+				document.getDocumentFolderExternalReferenceCode(), groupId);
 
-			if (folder != null) {
-				documentFolderId = folder.getFolderId();
-			}
+			documentFolderId = folder.getFolderId();
 		}
 
 		if (documentFolderId == null) {
@@ -998,14 +995,11 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 				document.getDocumentFolderExternalReferenceCode();
 
 			if (documentFolderExternalReferenceCode != null) {
-				Folder folder =
-					_dlAppLocalService.fetchFolderByExternalReferenceCode(
-						documentFolderExternalReferenceCode,
-						existingFileEntry.getGroupId());
+				Folder folder = _dlAppService.getFolderByExternalReferenceCode(
+					documentFolderExternalReferenceCode,
+					existingFileEntry.getGroupId());
 
-				if (folder != null) {
-					folderId = folder.getFolderId();
-				}
+				folderId = folder.getFolderId();
 			}
 			else if ((document.getDocumentFolderId() != null) &&
 					 (document.getDocumentFolderId() !=

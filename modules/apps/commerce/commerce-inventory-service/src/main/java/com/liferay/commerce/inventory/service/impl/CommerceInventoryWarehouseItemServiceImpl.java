@@ -6,6 +6,7 @@
 package com.liferay.commerce.inventory.service.impl;
 
 import com.liferay.commerce.inventory.constants.CommerceInventoryActionKeys;
+import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemQuantityException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.base.CommerceInventoryWarehouseItemServiceBaseImpl;
@@ -14,6 +15,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.util.BigDecimalUtil;
 
 import java.math.BigDecimal;
 
@@ -415,12 +417,29 @@ public class CommerceInventoryWarehouseItemServiceImpl
 				commerceInventoryWarehouseItem.
 					getCommerceInventoryWarehouseId(),
 				ActionKeys.UPDATE);
+
+			_validateStockQuantity(
+				commerceInventoryWarehouseItem.getQuantity(), quantity);
+			_validateStockQuantity(
+				commerceInventoryWarehouseItem.getReservedQuantity(),
+				reservedQuantity);
 		}
 
 		return commerceInventoryWarehouseItemLocalService.
 			updateCommerceInventoryWarehouseItem(
 				getUserId(), commerceInventoryWarehouseItemId, quantity,
 				reservedQuantity, unitOfMeasureKey, mvccVersion);
+	}
+
+	private void _validateStockQuantity(
+			BigDecimal oldQuantity, BigDecimal quantity)
+		throws PortalException {
+
+		if (BigDecimalUtil.lt(quantity, BigDecimal.ZERO) &&
+			BigDecimalUtil.lt(quantity, oldQuantity)) {
+
+			throw new CommerceInventoryWarehouseItemQuantityException();
+		}
 	}
 
 	@Reference(

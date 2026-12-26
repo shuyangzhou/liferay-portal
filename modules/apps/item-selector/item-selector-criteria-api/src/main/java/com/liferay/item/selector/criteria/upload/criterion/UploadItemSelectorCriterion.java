@@ -100,7 +100,7 @@ public class UploadItemSelectorCriterion extends BaseItemSelectorCriterion {
 	@Override
 	public String getMimeTypeRestriction() {
 		if (Validator.isNull(_mimeTypeRestriction)) {
-			super.getMimeTypeRestriction();
+			return super.getMimeTypeRestriction();
 		}
 
 		return _mimeTypeRestriction;

@@ -41,6 +41,7 @@ import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
+import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.MultivaluedMap;
 
@@ -321,6 +322,8 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			PermissionThreadLocal.getPermissionChecker(),
 			contextCompany.getCompanyId(), groupId, _className, objectEntryId);
 
+		_checkText(text);
+
 		if (parentCommentId != null) {
 			return CommentUtil.toComment(
 				() -> _commentManager.fetchComment(
@@ -341,6 +344,12 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 					StringPool.BLANK, StringBundler.concat("<p>", text, "</p>"),
 					_createServiceContextFunction())),
 			_commentManager, PortalUtil.getPortal());
+	}
+
+	private void _checkText(String text) {
+		if (Validator.isBlank(text)) {
+			throw new ClientErrorException("Comment text is null", 422);
+		}
 	}
 
 	private Function<String, ServiceContext> _createServiceContextFunction() {
@@ -579,6 +588,8 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		_discussionPermission.checkUpdatePermission(
 			PermissionThreadLocal.getPermissionChecker(),
 			kernelComment.getCommentId());
+
+		_checkText(comment.getText());
 
 		return CommentUtil.toComment(
 			() -> _commentManager.fetchComment(

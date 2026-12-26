@@ -7,9 +7,9 @@
 
 <%@ include file="/init.jsp" %>
 
-<clay:container-fluid
-	cssClass="closed"
->
+<aui:form action="<%= currentURLObj %>" cssClass="closed container-fluid container-fluid-max-xl" method="get" name="fm">
+	<aui:input name="oAuthClientASLocalMetadataIds" type="hidden" />
+
 	<liferay-ui:search-container
 		emptyResultsMessage="no-oauth-client-as-local-metadata-were-found"
 		id="oAuthClientASLocalMetadataSearchContainer"
@@ -24,7 +24,7 @@
 		<liferay-ui:search-container-row
 			className="com.liferay.oauth.client.persistence.model.OAuthClientASLocalMetadata"
 			escapedModel="<%= true %>"
-			keyPropertyName="OAuthASLocalWellKnownURI"
+			keyPropertyName="OAuthClientASLocalMetadataId"
 			modelVar="oAuthClientASLocalMetadata"
 		>
 			<portlet:renderURL var="editURL">
@@ -51,4 +51,4 @@
 			markupView="lexicon"
 		/>
 	</liferay-ui:search-container>
-</clay:container-fluid>
+</aui:form>

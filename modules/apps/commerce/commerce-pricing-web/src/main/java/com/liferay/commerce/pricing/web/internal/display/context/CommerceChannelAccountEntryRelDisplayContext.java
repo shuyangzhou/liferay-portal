@@ -21,6 +21,7 @@ import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
+import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -135,33 +136,6 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		return "all-channels";
 	}
 
-	public List<CommerceDiscount> getCommerceDiscounts()
-		throws PortalException {
-
-		if (CommerceChannelAccountEntryRelConstants.TYPE_DISCOUNT == _type) {
-			return _commerceDiscountService.getCommerceDiscounts(
-				_commercePricingRequestHelper.getCompanyId(),
-				CommerceDiscountConstants.LEVEL_L1, true,
-				WorkflowConstants.STATUS_APPROVED);
-		}
-
-		return Collections.emptyList();
-	}
-
-	public List<CommercePriceList> getCommercePriceLists()
-		throws PortalException {
-
-		if (CommerceChannelAccountEntryRelConstants.TYPE_PRICE_LIST == _type) {
-			return _commercePriceListService.getCommercePriceLists(
-				_commercePricingRequestHelper.getCompanyId(),
-				CommercePriceListConstants.TYPE_PRICE_LIST,
-				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, null);
-		}
-
-		return Collections.emptyList();
-	}
-
 	public CreationMenu getCreationMenu(int type) throws Exception {
 		CreationMenu creationMenu = new CreationMenu();
 
@@ -206,6 +180,22 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		}
 
 		return StringPool.BLANK;
+	}
+
+	public List<CommerceDiscount> getSelectableCommerceDiscounts()
+		throws PortalException {
+
+		return _getSelectableEntries(
+			_getCommerceDiscounts(),
+			_commerceDiscountService::getCommerceDiscount);
+	}
+
+	public List<CommercePriceList> getSelectableCommercePriceLists()
+		throws PortalException {
+
+		return _getSelectableEntries(
+			_getCommercePriceLists(),
+			_commercePriceListService::getCommercePriceList);
 	}
 
 	public int getType() {
@@ -256,6 +246,33 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 		return false;
 	}
 
+	private List<CommerceDiscount> _getCommerceDiscounts()
+		throws PortalException {
+
+		if (CommerceChannelAccountEntryRelConstants.TYPE_DISCOUNT == _type) {
+			return _commerceDiscountService.getCommerceDiscounts(
+				_commercePricingRequestHelper.getCompanyId(),
+				CommerceDiscountConstants.LEVEL_L1, true,
+				WorkflowConstants.STATUS_APPROVED);
+		}
+
+		return Collections.emptyList();
+	}
+
+	private List<CommercePriceList> _getCommercePriceLists()
+		throws PortalException {
+
+		if (CommerceChannelAccountEntryRelConstants.TYPE_PRICE_LIST == _type) {
+			return _commercePriceListService.getCommercePriceLists(
+				_commercePricingRequestHelper.getCompanyId(),
+				CommercePriceListConstants.TYPE_PRICE_LIST,
+				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
+		}
+
+		return Collections.emptyList();
+	}
+
 	private String _getDropdownItemLabel(int type) {
 		String key = StringPool.BLANK;
 
@@ -294,6 +311,32 @@ public class CommerceChannelAccountEntryRelDisplayContext {
 
 				return commerceChannelId;
 			});
+	}
+
+	private <T> List<T> _getSelectableEntries(
+			List<T> entries,
+			UnsafeFunction<Long, T, PortalException> unsafeFunction)
+		throws PortalException {
+
+		CommerceChannelAccountEntryRel commerceChannelAccountEntryRel =
+			fetchCommerceChannelAccountEntryRel();
+
+		if (commerceChannelAccountEntryRel == null) {
+			return entries;
+		}
+
+		T entry = unsafeFunction.apply(
+			commerceChannelAccountEntryRel.getClassPK());
+
+		if (entries.contains(entry)) {
+			return entries;
+		}
+
+		entries = ListUtil.copy(entries);
+
+		entries.add(entry);
+
+		return entries;
 	}
 
 	private final AccountEntry _accountEntry;

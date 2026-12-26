@@ -3122,10 +3122,7 @@ public class DefaultObjectEntryManagerImplTest
 			}
 		};
 
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				"com.liferay.object.rest.internal.util.ServiceContextUtil",
-				LoggerTestUtil.ERROR)) {
-
+		try {
 			_defaultObjectEntryManager.addObjectEntry(
 				_simpleDTOConverterContext, _objectDefinition1, objectEntry,
 				ObjectDefinitionConstants.SCOPE_COMPANY);
@@ -3133,8 +3130,7 @@ public class DefaultObjectEntryManagerImplTest
 			Assert.fail();
 		}
 		catch (Exception exception) {
-			Assert.assertTrue(
-				exception.getCause() instanceof NoSuchCategoryException);
+			Assert.assertTrue(exception instanceof NoSuchCategoryException);
 		}
 
 		// Lazy referencing enabled

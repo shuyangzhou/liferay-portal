@@ -297,7 +297,7 @@ public class ObjectEntryPayloadUtil {
 			}
 		}
 
-		return baseModel.getModelAttributes();
+		return modelAttributes;
 	}
 
 	private static Map<String, Object> _toDTO(

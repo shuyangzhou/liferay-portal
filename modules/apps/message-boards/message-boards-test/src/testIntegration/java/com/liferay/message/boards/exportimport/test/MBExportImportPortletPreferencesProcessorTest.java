@@ -132,9 +132,7 @@ public class MBExportImportPortletPreferencesProcessorTest {
 		Map<String, String[]> parameterMap =
 			_portletDataContextExport.getParameterMap();
 
-		Assert.assertEquals(
-			parameterMap.get(PortletDataHandlerKeys.RATINGS)[0],
-			Boolean.TRUE.toString());
+		Assert.assertNull(parameterMap.get(PortletDataHandlerKeys.RATINGS));
 
 		Set<String> primaryKeys = _portletDataContextExport.getPrimaryKeys();
 

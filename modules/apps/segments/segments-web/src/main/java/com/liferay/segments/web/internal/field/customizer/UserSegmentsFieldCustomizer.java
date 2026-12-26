@@ -65,7 +65,7 @@ public class UserSegmentsFieldCustomizer extends BaseSegmentsFieldCustomizer {
 		User user = _getUser(fieldValue);
 
 		if (user == null) {
-			return fieldValue;
+			return null;
 		}
 
 		return user.getFullName();

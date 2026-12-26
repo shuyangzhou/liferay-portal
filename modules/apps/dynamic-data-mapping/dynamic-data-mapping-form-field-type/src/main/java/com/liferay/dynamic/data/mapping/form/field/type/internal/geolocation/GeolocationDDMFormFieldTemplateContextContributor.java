@@ -56,7 +56,7 @@ public class GeolocationDDMFormFieldTemplateContextContributor
 		String mapProviderKey = GetterUtil.getString(
 			MapProviderHelperUtil.getMapProviderKey(
 				_groupLocalService, themeDisplay.getCompanyId(),
-				group.getGroupId()),
+				(group == null) ? 0 : group.getGroupId()),
 			"OpenStreetMap");
 
 		return HashMapBuilder.<String, Object>put(

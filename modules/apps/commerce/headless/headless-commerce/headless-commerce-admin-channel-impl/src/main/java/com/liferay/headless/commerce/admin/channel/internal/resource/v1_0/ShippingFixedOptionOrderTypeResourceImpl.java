@@ -5,6 +5,7 @@
 
 package com.liferay.headless.commerce.admin.channel.internal.resource.v1_0;
 
+import com.liferay.commerce.exception.NoSuchOrderTypeException;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.CommerceOrderTypeService;
 import com.liferay.commerce.shipping.engine.fixed.exception.NoSuchShippingFixedOptionException;
@@ -126,6 +127,16 @@ public class ShippingFixedOptionOrderTypeResourceImpl
 						shippingFixedOptionOrderType.
 							getOrderTypeExternalReferenceCode(),
 						contextCompany.getCompanyId());
+		}
+
+		if (commerceOrderType == null) {
+			String orderTypeExternalReferenceCode =
+				shippingFixedOptionOrderType.
+					getOrderTypeExternalReferenceCode();
+
+			throw new NoSuchOrderTypeException(
+				"Unable to find order type with external reference code " +
+					orderTypeExternalReferenceCode);
 		}
 
 		return commerceOrderType;

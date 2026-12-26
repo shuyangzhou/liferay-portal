@@ -15,6 +15,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
+import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.search.BaseIndexer;
@@ -224,8 +225,15 @@ public class KBArticleIndexer extends BaseIndexer<KBArticle> {
 
 	@Override
 	protected void doReindex(KBArticle kbArticle) throws Exception {
-		indexWriterHelper.updateDocument(
-			kbArticle.getCompanyId(), getDocument(kbArticle));
+		KBArticle indexableKBArticle = _fetchIndexableKBArticle(kbArticle);
+
+		if (indexableKBArticle == null) {
+			delete(kbArticle);
+		}
+		else {
+			indexWriterHelper.updateDocument(
+				kbArticle.getCompanyId(), getDocument(indexableKBArticle));
+		}
 
 		_reindexAttachments(kbArticle);
 	}
@@ -259,10 +267,16 @@ public class KBArticleIndexer extends BaseIndexer<KBArticle> {
 
 		indexableActionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
-				Property property = PropertyFactoryUtil.forName("status");
+				Property mainProperty = PropertyFactoryUtil.forName("main");
+				Property statusProperty = PropertyFactoryUtil.forName("status");
 
 				dynamicQuery.add(
-					property.eq(WorkflowConstants.STATUS_APPROVED));
+					RestrictionsFactoryUtil.or(
+						RestrictionsFactoryUtil.and(
+							mainProperty.eq(true),
+							statusProperty.eq(
+								WorkflowConstants.STATUS_APPROVED)),
+						statusProperty.eq(WorkflowConstants.STATUS_IN_TRASH)));
 			});
 
 		return indexableActionableDynamicQuery;
@@ -273,6 +287,25 @@ public class KBArticleIndexer extends BaseIndexer<KBArticle> {
 
 	@Reference
 	protected KBArticleLocalService kbArticleLocalService;
+
+	private KBArticle _fetchIndexableKBArticle(KBArticle kbArticle) {
+		if (kbArticle.isInTrash() ||
+			(kbArticle.isApproved() && kbArticle.isMain())) {
+
+			return kbArticle;
+		}
+
+		KBArticle approvedKBArticle =
+			kbArticleLocalService.fetchLatestKBArticle(
+				kbArticle.getResourcePrimKey(),
+				WorkflowConstants.STATUS_APPROVED);
+
+		if ((approvedKBArticle == null) || !approvedKBArticle.isMain()) {
+			return null;
+		}
+
+		return approvedKBArticle;
+	}
 
 	private void _reindexAttachments(KBArticle kbArticle) throws Exception {
 		Indexer<DLFileEntry> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
@@ -293,7 +326,14 @@ public class KBArticleIndexer extends BaseIndexer<KBArticle> {
 					kbArticle.getResourcePrimKey(),
 					WorkflowConstants.STATUS_ANY, null)) {
 
-			documents.add(getDocument(curKBArticle));
+			KBArticle indexableKBArticle = _fetchIndexableKBArticle(
+				curKBArticle);
+
+			if (indexableKBArticle == null) {
+				continue;
+			}
+
+			documents.add(getDocument(indexableKBArticle));
 		}
 
 		for (KBArticle curKBArticle :

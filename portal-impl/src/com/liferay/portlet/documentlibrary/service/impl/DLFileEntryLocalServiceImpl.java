@@ -3786,7 +3786,7 @@ public class DLFileEntryLocalServiceImpl
 			String oldStoreFileName = dlFileVersion.getStoreFileName();
 			String version = dlFileVersion.getVersion();
 
-			if (size == 0) {
+			if ((file == null) && (inputStream == null)) {
 				size = dlFileVersion.getSize();
 			}
 

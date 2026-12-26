@@ -155,7 +155,7 @@ public class FragmentEntryLinkServiceImpl
 
 		long layoutPageTemplateEntryPlid = plid;
 
-		Layout layout = _layoutLocalService.fetchLayout(plid);
+		Layout layout = _layoutLocalService.getLayout(plid);
 
 		if (layout.isDraftLayout()) {
 			layoutPageTemplateEntryPlid = layout.getClassPK();
