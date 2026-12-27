@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -50,7 +51,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -156,11 +156,9 @@ public class ClassNameLocalServiceTest {
 		Bundle bundle = FrameworkUtil.getBundle(
 			ClassNameLocalServiceTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		ServiceRegistration<ModelListener<ClassName>> serviceRegistration =
-			bundleContext.registerService(
-				(Class<ModelListener<ClassName>>)(Class<?>)ModelListener.class,
+			ModelListenerRegistrationUtil.register(
+				bundle.getBundleContext(),
 				new BaseModelListener<ClassName>() {
 
 					@Override

@@ -12,7 +12,7 @@ import com.liferay.audiences.web.internal.model.listener.GroupModelListener;
 import com.liferay.frontend.js.audiences.AudiencesDefinition;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.cache.PortalCache;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
@@ -47,11 +47,11 @@ public class AudiencesDefinitionCacheImpl implements AudiencesDefinitionCache {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_audiencesEntryModelListenerServiceRegistration =
-			bundleContext.registerService(
-				ModelListener.class, new AudiencesEntryModelListener(this),
-				null);
-		_groupModelListenerServiceRegistration = bundleContext.registerService(
-			ModelListener.class, new GroupModelListener(this), null);
+			ModelListenerRegistrationUtil.register(
+				bundleContext, new AudiencesEntryModelListener(this), null);
+		_groupModelListenerServiceRegistration =
+			ModelListenerRegistrationUtil.register(
+				bundleContext, new GroupModelListener(this), null);
 		_portalCache =
 			(PortalCache<Long, AudiencesDefinition>)_multiVMPool.getPortalCache(
 				AudiencesEntry.class.getName());

@@ -41,7 +41,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -81,15 +80,11 @@ public class OrderAttachmentsDataSetFragmentRenderer
 		FragmentRendererContext fragmentRendererContext) {
 
 		try {
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
+			return _jsonFactory.createJSONObject(
 				StringUtil.read(
 					getClass(),
 					"order_attachments_data_set/dependencies" +
 						"/configuration.json"));
-
-			return _fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
-				ResourceBundleUtil.getBundle("content.Language", getClass()));
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {

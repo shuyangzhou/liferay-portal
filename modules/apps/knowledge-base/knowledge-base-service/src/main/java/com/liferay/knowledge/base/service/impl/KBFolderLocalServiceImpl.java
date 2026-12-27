@@ -659,7 +659,7 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 		if (kbFolder.getGroupId() != parentKBFolder.getGroupId()) {
 			throw new NoSuchFolderException(
 				String.format(
-					"No KB folder with KB folder ID %s found in group %s",
+					"No KB folder with KB folder ID %s was found in group %s",
 					parentKBFolder.getKbFolderId(), kbFolder.getGroupId()));
 		}
 
@@ -699,7 +699,7 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 		if (parentKBFolder == null) {
 			throw new NoSuchFolderException(
 				String.format(
-					"No KB folder found with KB folder ID %",
+					"No KB folder was found with KB folder ID %s",
 					parentResourcePrimKey));
 		}
 

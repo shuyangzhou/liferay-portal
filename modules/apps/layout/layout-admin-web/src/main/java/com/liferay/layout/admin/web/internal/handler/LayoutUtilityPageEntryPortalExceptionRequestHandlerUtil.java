@@ -30,7 +30,9 @@ public class LayoutUtilityPageEntryPortalExceptionRequestHandlerUtil {
 			PortalException portalException)
 		throws Exception {
 
-		_handlePortalException(actionRequest, actionResponse, portalException);
+		JSONPortletResponseUtil.writeJSON(
+			actionRequest, actionResponse,
+			_createErrorJSONObject(actionRequest, portalException));
 	}
 
 	private static JSONObject _createErrorJSONObject(
@@ -88,18 +90,6 @@ public class LayoutUtilityPageEntryPortalExceptionRequestHandlerUtil {
 		}
 
 		return JSONUtil.put("error", errorMessage);
-	}
-
-	private static void _handlePortalException(
-			ActionRequest actionRequest, ActionResponse actionResponse,
-			PortalException portalException)
-		throws Exception {
-
-		JSONObject errorJSONObject = _createErrorJSONObject(
-			actionRequest, portalException);
-
-		JSONPortletResponseUtil.writeJSON(
-			actionRequest, actionResponse, errorJSONObject);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

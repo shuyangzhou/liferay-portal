@@ -362,11 +362,8 @@ public class PortletTracker
 			_collectJxPortletFeatures(serviceReference, portletModel);
 			_collectLiferayFeatures(serviceReference, portletModel);
 
-			PortletContextBag portletContextBag = new PortletContextBag(
-				portletApp.getServletContextName());
-
 			PortletContextBagPool.put(
-				portletApp.getServletContextName(), portletContextBag);
+				portletApp.getServletContextName(), new PortletContextBag());
 
 			PortletBagFactory portletBagFactory = new PortletBagFactory();
 

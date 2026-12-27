@@ -6,13 +6,11 @@
 package com.liferay.layout.admin.web.internal.display.context;
 
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
-import com.liferay.layout.admin.web.internal.product.navigation.control.menu.InformationMessagesProductNavigationControlMenuEntry;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -37,18 +35,9 @@ public class LayoutInformationMessagesDisplayContext {
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		boolean showLinkedLayoutMessage = GetterUtil.getBoolean(
-			_httpServletRequest.getAttribute(
-				InformationMessagesProductNavigationControlMenuEntry.
-					INFORMATION_MESSAGES_LINKED_LAYOUT));
-
 		return HashMapBuilder.<String, Object>put(
 			"linkedLayoutMessage",
 			() -> {
-				if (!showLinkedLayoutMessage) {
-					return null;
-				}
-
 				String message =
 					"this-page-is-linked-to-a-site-template-which-does-not-" +
 						"allow-modifications-to-it";
@@ -71,8 +60,6 @@ public class LayoutInformationMessagesDisplayContext {
 		).put(
 			"portletNamespace",
 			PortalUtil.getPortletNamespace(LayoutAdminPortletKeys.GROUP_PAGES)
-		).put(
-			"showLinkedLayoutMessage", showLinkedLayoutMessage
 		).build();
 	}
 

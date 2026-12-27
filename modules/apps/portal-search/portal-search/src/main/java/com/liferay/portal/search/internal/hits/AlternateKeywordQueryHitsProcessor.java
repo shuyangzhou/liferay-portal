@@ -47,7 +47,7 @@ public class AlternateKeywordQueryHitsProcessor implements HitsProcessor {
 
 		String spellCheckedKeywords = hits.getCollatedSpellCheckResult();
 
-		searchContext.overrideKeywords(spellCheckedKeywords);
+		searchContext.setKeywords(spellCheckedKeywords);
 
 		String[] querySuggestions =
 			IndexSearcherHelperUtil.suggestKeywordQueries(searchContext, 5);

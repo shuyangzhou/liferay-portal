@@ -69,14 +69,12 @@ import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.portal.vulcan.util.ContentLanguageUtil;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 import com.liferay.portal.vulcan.util.SearchUtil;
-import com.liferay.portlet.asset.model.impl.AssetCategoryImpl;
 import com.liferay.portlet.asset.service.permission.AssetCategoriesPermission;
 
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -941,17 +939,6 @@ public class TaxonomyCategoryResourceImpl
 					new String[] {"assetCount"}, new Type[] {Type.INTEGER}),
 				"assetCount"));
 		projectionList.add(ProjectionFactoryUtil.property("categoryId"));
-		projectionList.add(ProjectionFactoryUtil.property("companyId"));
-		projectionList.add(ProjectionFactoryUtil.property("createDate"));
-		projectionList.add(ProjectionFactoryUtil.property("description"));
-		projectionList.add(
-			ProjectionFactoryUtil.property("externalReferenceCode"));
-		projectionList.add(ProjectionFactoryUtil.property("groupId"));
-		projectionList.add(ProjectionFactoryUtil.property("modifiedDate"));
-		projectionList.add(ProjectionFactoryUtil.property("name"));
-		projectionList.add(ProjectionFactoryUtil.property("parentCategoryId"));
-		projectionList.add(ProjectionFactoryUtil.property("userId"));
-		projectionList.add(ProjectionFactoryUtil.property("vocabularyId"));
 
 		return projectionList;
 	}
@@ -1132,22 +1119,8 @@ public class TaxonomyCategoryResourceImpl
 		return _toTaxonomyCategory(assetCategory);
 	}
 
-	private AssetCategory _toAssetCategory(Object[] assetCategory) {
-		return new AssetCategoryImpl() {
-			{
-				setCategoryId((long)assetCategory[1]);
-				setCompanyId((long)assetCategory[2]);
-				setCreateDate((Date)assetCategory[3]);
-				setDescription((String)assetCategory[4]);
-				setExternalReferenceCode((String)assetCategory[5]);
-				setGroupId((long)assetCategory[6]);
-				setModifiedDate((Date)assetCategory[7]);
-				setName((String)assetCategory[8]);
-				setParentCategoryId((long)assetCategory[9]);
-				setUserId((long)assetCategory[10]);
-				setVocabularyId((long)assetCategory[11]);
-			}
-		};
+	private AssetCategory _toAssetCategory(Object[] values) throws Exception {
+		return _assetCategoryLocalService.getAssetCategory((long)values[1]);
 	}
 
 	private String[] _toStringArray(

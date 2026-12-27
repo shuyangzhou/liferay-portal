@@ -17,7 +17,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Marcos Martins
  */
-@Component(service = ModelListener.class)
+@Component(
+	property = "model.class.name=com.liferay.portal.kernel.model.UserGroup",
+	service = ModelListener.class
+)
 public class UserGroupModelListener
 	extends BaseAnalyticsDXPEntityModelListener<UserGroup> {
 

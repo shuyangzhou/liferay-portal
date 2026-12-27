@@ -87,7 +87,7 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 	public ContainerModel getParentContainerModel(long classPK)
 		throws PortalException {
 
-		JournalFolder folder = _getJournalFolder(classPK);
+		JournalFolder folder = _journalFolderLocalService.getFolder(classPK);
 
 		long parentFolderId = folder.getParentFolderId();
 
@@ -174,7 +174,7 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 
 	@Override
 	public boolean isMovable(long classPK) throws PortalException {
-		JournalFolder folder = _getJournalFolder(classPK);
+		JournalFolder folder = _journalFolderLocalService.getFolder(classPK);
 
 		if (folder.getParentFolderId() > 0) {
 			JournalFolder parentFolder = _journalFolderLocalService.fetchFolder(
@@ -190,7 +190,7 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 
 	@Override
 	public boolean isRestorable(long classPK) throws PortalException {
-		JournalFolder folder = _getJournalFolder(classPK);
+		JournalFolder folder = _journalFolderLocalService.getFolder(classPK);
 
 		if (folder.getParentFolderId() > 0) {
 			JournalFolder parentFolder = _journalFolderLocalService.fetchFolder(
@@ -317,12 +317,6 @@ public class JournalFolderTrashHandler extends BaseJournalTrashHandler {
 
 		return _journalFolderModelResourcePermission.contains(
 			permissionChecker, classPK, actionId);
-	}
-
-	private JournalFolder _getJournalFolder(long classPK)
-		throws PortalException {
-
-		return _journalFolderLocalService.getFolder(classPK);
 	}
 
 	@Reference

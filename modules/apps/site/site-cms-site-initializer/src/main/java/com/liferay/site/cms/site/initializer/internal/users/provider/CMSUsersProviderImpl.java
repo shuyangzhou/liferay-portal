@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
@@ -22,8 +21,10 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.site.cms.site.initializer.users.provider.CMSUsersProvider;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -65,13 +66,17 @@ public class CMSUsersProviderImpl implements CMSUsersProvider {
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
+		Set<Long> userDepotEntryGroupIds = new HashSet<>(
+			_depotEntryLocalService.getDepotEntryGroupIds(
+				CompanyThreadLocal.getCompanyId(),
+				PrincipalThreadLocal.getUserId(), DepotConstants.TYPE_SPACE));
+
 		List<Long> groupIds = TransformUtil.transform(
 			_depotEntryLocalService.getDepotEntryGroupIds(
 				CompanyThreadLocal.getCompanyId(), DepotConstants.TYPE_SPACE),
 			groupId -> {
-				if (permissionChecker.isGroupAdmin(groupId) ||
-					_groupLocalService.hasUserGroup(
-						PrincipalThreadLocal.getUserId(), groupId)) {
+				if (userDepotEntryGroupIds.contains(groupId) ||
+					permissionChecker.isGroupAdmin(groupId)) {
 
 					return groupId;
 				}
@@ -98,9 +103,6 @@ public class CMSUsersProviderImpl implements CMSUsersProvider {
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

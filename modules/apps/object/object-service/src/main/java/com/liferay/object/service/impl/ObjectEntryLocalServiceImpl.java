@@ -378,7 +378,8 @@ public class ObjectEntryLocalServiceImpl
 		if (!objectDefinition.isEnableObjectEntryDraft() ||
 			!objectDefinition.isEnableObjectEntryVersioning()) {
 
-			throw new ObjectEntryStatusException("Draft status is not allowed");
+			throw new ObjectEntryStatusException(
+				"Draft status is not allowed", "draft-status-is-not-allowed");
 		}
 
 		ObjectEntry draftObjectEntry = _addObjectEntry(
@@ -415,205 +416,18 @@ public class ObjectEntryLocalServiceImpl
 			Map<String, Serializable> values, ServiceContext serviceContext)
 		throws PortalException {
 
+		boolean strictAdd = serviceContext.isStrictAdd();
+
 		serviceContext.setStrictAdd(true);
 
-		TransactionCallbackUtil.registerCommitCallback(
-			() -> {
-				serviceContext.setStrictAdd(false);
-
-				return null;
-			});
-
-		ObjectDefinition objectDefinition =
-			_objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId);
-
-		_validateGroupId(groupId, objectDefinition);
-
-		_validateObjectEntryFolderId(groupId, objectEntryFolderId);
-
-		int status = _getStatus(
-			objectDefinition,
-			GetterUtil.getInteger(serviceContext.getAttribute("status")));
-
-		if (ExportImportThreadLocal.isImportInProcess()) {
-			if (status == WorkflowConstants.STATUS_DRAFT) {
-				serviceContext.setWorkflowAction(
-					WorkflowConstants.ACTION_SAVE_DRAFT);
-			}
-			else {
-				serviceContext.setWorkflowAction(
-					WorkflowConstants.ACTION_PUBLISH);
-			}
-		}
-
-		int workflowAction = serviceContext.getWorkflowAction();
-
-		_validateWorkflowAction(
-			objectDefinition.isEnableObjectEntryDraft(), objectDefinition, null,
-			workflowAction);
-
-		defaultLanguageId = _getDefaultLanguageId(defaultLanguageId, groupId);
-
-		_fillDefaultValue(defaultLanguageId, groupId, objectDefinition, values);
-
-		_contributeValues(groupId, objectDefinition, userId, values);
-
-		Map<ObjectField, Set<DLFileEntry>> dlFileEntriesMap = new HashMap<>();
-		long objectEntryId = counterLocalService.increment();
-		ObjectFieldBag objectFieldBag = objectDefinition.getObjectFieldBag();
-		User user = _userLocalService.getUser(userId);
-
-		_validateValues(
-			defaultLanguageId, dlFileEntriesMap, null, groupId,
-			user.isGuestUser(), objectDefinition, null,
-			objectFieldBag.getObjectFields(), false, objectEntryId,
-			serviceContext, null, userId, null, values);
-
-		_addDLFileEntries(
-			dlFileEntriesMap, groupId, objectDefinition, objectEntryId,
-			serviceContext, userId, values);
-
-		Map<String, Serializable> insertedValues = new HashMap<>();
-
-		_insertIntoLocalizationTable(
-			defaultLanguageId, insertedValues, objectDefinition, objectEntryId,
-			null, false, values);
-
-		boolean dynamicObjectDefinitionStaticValues = _insertIntoTable(
-			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
-				false, objectDefinition, objectFieldBag.getObjectFields()),
-			insertedValues, objectEntryId, false, values);
-		boolean extensionDynamicObjectDefinitionStaticValues = _insertIntoTable(
-			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
-				true, objectDefinition, objectFieldBag.getObjectFields()),
-			insertedValues, objectEntryId, false, values);
-
-		ObjectEntry objectEntry = objectEntryPersistence.create(objectEntryId);
-
-		objectEntry.setGroupId(groupId);
-		objectEntry.setCompanyId(user.getCompanyId());
-		objectEntry.setUserId(user.getUserId());
-		objectEntry.setUserName(user.getFullName());
-		objectEntry.setCreateDate(new Date());
-		objectEntry.setHeadObjectEntryId(objectEntryId);
-		objectEntry.setObjectDefinition(objectDefinition);
-		objectEntry.setObjectDefinitionId(objectDefinitionId);
-		objectEntry.setObjectEntryFolderId(objectEntryFolderId);
-		objectEntry.setDefaultLanguageId(defaultLanguageId);
-		objectEntry.setTreePath(objectEntry.buildTreePath());
-
-		_setExternalReferenceCode(objectEntry, values);
-
-		if (Validator.isNull(objectEntry.getExternalReferenceCode())) {
-			objectEntry.setExternalReferenceCode(objectEntry.getUuid());
-		}
-
-		_setRootObjectEntryId(objectDefinition, objectEntry, values);
-		_setDisplayDate(objectEntry, values);
-
-		boolean copy = StringUtil.equals(
-			GetterUtil.getString(serviceContext.getAttribute(Constants.ACTION)),
-			Constants.COPY);
-
-		if (ExportImportThreadLocal.isImportInProcess() || copy) {
-			if (status == WorkflowConstants.STATUS_EXPIRED) {
-				objectEntry.setExpirationDate(
-					(Date)values.get("expirationDate"));
-			}
-		}
-		else {
-			_setExpirationDate(objectEntry, values);
-		}
-
-		_setReviewDate(objectEntry, values);
-
-		objectEntry.setStatus(status);
-		objectEntry.setStatusByUserId(user.getUserId());
-		objectEntry.setStatusDate(serviceContext.getModifiedDate(null));
-
-		if (dynamicObjectDefinitionStaticValues &&
-			extensionDynamicObjectDefinitionStaticValues) {
-
-			_addObjectRelationshipERCFieldValue(
-				objectFieldBag.getObjectFields(), insertedValues);
-
-			objectEntry.setValues(insertedValues);
-		}
-
-		_addResourcePermissions(objectDefinition, objectEntry);
-
-		if (ExportImportThreadLocal.isImportInProcess() ||
-			objectEntry.isRootDescendantNode() ||
-			(workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT)) {
-
-			try {
-				if (workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT) {
-					ObjectEntryThreadLocal.setSkipObjectValidationRules(true);
-
-					if (objectDefinition.isCMS()) {
-						AssetVocabularyThreadLocal.
-							setSkipRequiredCategoryValidation(true);
-					}
-				}
-
-				objectEntry = objectEntryPersistence.update(objectEntry);
-
-				_updateAsset(
-					objectEntry, serviceContext, serviceContext.getUserId());
-			}
-			finally {
-				AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(
-					false);
-				ObjectEntryThreadLocal.setSkipObjectValidationRules(false);
-			}
-		}
-
-		_addFriendlyURLEntry(
-			objectDefinition, objectEntry, serviceContext, values);
-
-		try (SafeCloseable safeCloseable =
-				ObjectEntryThreadLocal.setObjectEntryFolderIdWithSafeCloseable(
-					objectEntryFolderId)) {
-
-			_startWorkflowInstance(userId, objectEntry, serviceContext, false);
-		}
-
-		_addOrUpdateComments(
-			groupId, userId, objectDefinition, objectEntry, serviceContext);
-
-		ObjectDefinitionResourcePermissionUtil.updateResourcePermissions(
-			objectDefinition.getCompanyId(), objectEntry.getGroupId(),
-			objectDefinition.getClassName(), objectEntry.getObjectEntryId(),
-			serviceContext);
-
-		if (!copy) {
-			_deleteTempFileEntries(dlFileEntriesMap);
-		}
-
-		objectEntry = _addObjectEntryVersion(
-			userId, objectDefinition, objectEntry);
-
-		boolean clearObjectEntryIdsMap =
-			ObjectActionThreadLocal.isClearObjectEntryIdsMap();
-
 		try {
-			if (clearObjectEntryIdsMap) {
-				ObjectActionThreadLocal.clearObjectEntryIdsMap();
-			}
-
-			ObjectActionThreadLocal.setClearObjectEntryIdsMap(false);
-
-			_executeObjectActions(
-				objectEntry.getCompanyId(),
-				ObjectActionTriggerConstants.KEY_ON_AFTER_ADD, objectDefinition,
-				objectEntry, null, serviceContext.getLanguageId(), user);
+			return _addObjectEntry(
+				defaultLanguageId, groupId, objectDefinitionId,
+				objectEntryFolderId, serviceContext, userId, values);
 		}
 		finally {
-			ObjectActionThreadLocal.setClearObjectEntryIdsMap(
-				clearObjectEntryIdsMap);
+			serviceContext.setStrictAdd(strictAdd);
 		}
-
-		return objectEntry;
 	}
 
 	@Override
@@ -726,30 +540,28 @@ public class ObjectEntryLocalServiceImpl
 					userId, objectEntry.getObjectEntryId(), objectEntryFolderId,
 					values, serviceContext);
 			}
+
+			values = HashMapBuilder.<String, Serializable>putAll(
+				values
+			).put(
+				"externalReferenceCode", externalReferenceCode
+			).build();
 		}
 
 		objectEntry = objectEntryLocalService.addObjectEntry(
 			groupId, userId, objectDefinitionId, objectEntryFolderId, null,
 			values, serviceContext);
 
-		if (Validator.isNotNull(externalReferenceCode)) {
-			objectEntry.setExternalReferenceCode(externalReferenceCode);
+		boolean strictAdd = serviceContext.isStrictAdd();
 
-			try {
-				if (serviceContext.getWorkflowAction() ==
-						WorkflowConstants.ACTION_SAVE_DRAFT) {
+		serviceContext.setStrictAdd(true);
 
-					ObjectEntryThreadLocal.setSkipObjectValidationRules(true);
-				}
-
-				objectEntry = objectEntryPersistence.update(objectEntry);
-			}
-			finally {
-				ObjectEntryThreadLocal.setSkipObjectValidationRules(false);
-			}
+		try {
+			_reindex(objectEntry);
 		}
-
-		_reindex(objectEntry);
+		finally {
+			serviceContext.setStrictAdd(strictAdd);
+		}
 
 		return objectEntry;
 	}
@@ -3285,6 +3097,204 @@ public class ObjectEntryLocalServiceImpl
 			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
 				true, objectDefinition, _objectFieldLocalService),
 			new HashMap<>(), objectEntry.getObjectEntryId(), false, values);
+
+		return objectEntry;
+	}
+
+	private ObjectEntry _addObjectEntry(
+			String defaultLanguageId, long groupId, long objectDefinitionId,
+			long objectEntryFolderId, ServiceContext serviceContext,
+			long userId, Map<String, Serializable> values)
+		throws PortalException {
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId);
+
+		_validateGroupId(groupId, objectDefinition);
+
+		_validateObjectEntryFolderId(groupId, objectEntryFolderId);
+
+		int status = _getStatus(
+			objectDefinition,
+			GetterUtil.getInteger(serviceContext.getAttribute("status")));
+
+		if (ExportImportThreadLocal.isImportInProcess()) {
+			if (status == WorkflowConstants.STATUS_DRAFT) {
+				serviceContext.setWorkflowAction(
+					WorkflowConstants.ACTION_SAVE_DRAFT);
+			}
+			else {
+				serviceContext.setWorkflowAction(
+					WorkflowConstants.ACTION_PUBLISH);
+			}
+		}
+
+		int workflowAction = serviceContext.getWorkflowAction();
+
+		_validateWorkflowAction(
+			objectDefinition.isEnableObjectEntryDraft(), objectDefinition, null,
+			workflowAction);
+
+		defaultLanguageId = _getDefaultLanguageId(defaultLanguageId, groupId);
+
+		_fillDefaultValue(defaultLanguageId, groupId, objectDefinition, values);
+
+		_contributeValues(groupId, objectDefinition, userId, values);
+
+		Map<ObjectField, Set<DLFileEntry>> dlFileEntriesMap = new HashMap<>();
+		long objectEntryId = counterLocalService.increment();
+		ObjectFieldBag objectFieldBag = objectDefinition.getObjectFieldBag();
+		User user = _userLocalService.getUser(userId);
+
+		_validateValues(
+			defaultLanguageId, dlFileEntriesMap, null, groupId,
+			user.isGuestUser(), objectDefinition, null,
+			objectFieldBag.getObjectFields(), false, objectEntryId,
+			serviceContext, null, userId, null, values);
+
+		_addDLFileEntries(
+			dlFileEntriesMap, groupId, objectDefinition, objectEntryId,
+			serviceContext, userId, values);
+
+		Map<String, Serializable> insertedValues = new HashMap<>();
+
+		_insertIntoLocalizationTable(
+			defaultLanguageId, insertedValues, objectDefinition, objectEntryId,
+			null, false, values);
+
+		boolean dynamicObjectDefinitionStaticValues = _insertIntoTable(
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				false, objectDefinition, objectFieldBag.getObjectFields()),
+			insertedValues, objectEntryId, false, values);
+		boolean extensionDynamicObjectDefinitionStaticValues = _insertIntoTable(
+			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
+				true, objectDefinition, objectFieldBag.getObjectFields()),
+			insertedValues, objectEntryId, false, values);
+
+		ObjectEntry objectEntry = objectEntryPersistence.create(objectEntryId);
+
+		objectEntry.setGroupId(groupId);
+		objectEntry.setCompanyId(user.getCompanyId());
+		objectEntry.setUserId(user.getUserId());
+		objectEntry.setUserName(user.getFullName());
+		objectEntry.setCreateDate(new Date());
+		objectEntry.setHeadObjectEntryId(objectEntryId);
+		objectEntry.setObjectDefinition(objectDefinition);
+		objectEntry.setObjectDefinitionId(objectDefinitionId);
+		objectEntry.setObjectEntryFolderId(objectEntryFolderId);
+		objectEntry.setDefaultLanguageId(defaultLanguageId);
+		objectEntry.setTreePath(objectEntry.buildTreePath());
+
+		_setExternalReferenceCode(objectEntry, values);
+
+		if (Validator.isNull(objectEntry.getExternalReferenceCode())) {
+			objectEntry.setExternalReferenceCode(objectEntry.getUuid());
+		}
+
+		_setRootObjectEntryId(objectDefinition, objectEntry, values);
+		_setDisplayDate(objectEntry, values);
+
+		boolean copy = StringUtil.equals(
+			GetterUtil.getString(serviceContext.getAttribute(Constants.ACTION)),
+			Constants.COPY);
+
+		if (ExportImportThreadLocal.isImportInProcess() || copy) {
+			if (status == WorkflowConstants.STATUS_EXPIRED) {
+				objectEntry.setExpirationDate(
+					(Date)values.get("expirationDate"));
+			}
+		}
+		else {
+			_setExpirationDate(objectEntry, values);
+		}
+
+		_setReviewDate(objectEntry, values);
+
+		objectEntry.setStatus(status);
+		objectEntry.setStatusByUserId(user.getUserId());
+		objectEntry.setStatusDate(serviceContext.getModifiedDate(null));
+
+		if (dynamicObjectDefinitionStaticValues &&
+			extensionDynamicObjectDefinitionStaticValues) {
+
+			_addObjectRelationshipERCFieldValue(
+				objectFieldBag.getObjectFields(), insertedValues);
+
+			objectEntry.setValues(insertedValues);
+		}
+
+		_addResourcePermissions(objectDefinition, objectEntry);
+
+		if (ExportImportThreadLocal.isImportInProcess() ||
+			objectEntry.isRootDescendantNode() ||
+			(workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT)) {
+
+			try {
+				if (workflowAction == WorkflowConstants.ACTION_SAVE_DRAFT) {
+					ObjectEntryThreadLocal.setSkipObjectValidationRules(true);
+
+					if (objectDefinition.isCMS()) {
+						AssetVocabularyThreadLocal.
+							setSkipRequiredCategoryValidation(true);
+					}
+				}
+
+				objectEntry = objectEntryPersistence.update(objectEntry);
+
+				_updateAsset(
+					objectEntry, serviceContext, serviceContext.getUserId());
+			}
+			finally {
+				AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(
+					false);
+				ObjectEntryThreadLocal.setSkipObjectValidationRules(false);
+			}
+		}
+
+		_addFriendlyURLEntry(
+			objectDefinition, objectEntry, serviceContext, values);
+
+		try (SafeCloseable safeCloseable =
+				ObjectEntryThreadLocal.setObjectEntryFolderIdWithSafeCloseable(
+					objectEntryFolderId)) {
+
+			_startWorkflowInstance(userId, objectEntry, serviceContext, false);
+		}
+
+		_addOrUpdateComments(
+			groupId, userId, objectDefinition, objectEntry, serviceContext);
+
+		ObjectDefinitionResourcePermissionUtil.updateResourcePermissions(
+			objectDefinition.getCompanyId(), objectEntry.getGroupId(),
+			objectDefinition.getClassName(), objectEntry.getObjectEntryId(),
+			serviceContext);
+
+		if (!copy) {
+			_deleteTempFileEntries(dlFileEntriesMap);
+		}
+
+		objectEntry = _addObjectEntryVersion(
+			userId, objectDefinition, objectEntry);
+
+		boolean clearObjectEntryIdsMap =
+			ObjectActionThreadLocal.isClearObjectEntryIdsMap();
+
+		try {
+			if (clearObjectEntryIdsMap) {
+				ObjectActionThreadLocal.clearObjectEntryIdsMap();
+			}
+
+			ObjectActionThreadLocal.setClearObjectEntryIdsMap(false);
+
+			_executeObjectActions(
+				objectEntry.getCompanyId(),
+				ObjectActionTriggerConstants.KEY_ON_AFTER_ADD, objectDefinition,
+				objectEntry, null, serviceContext.getLanguageId(), user);
+		}
+		finally {
+			ObjectActionThreadLocal.setClearObjectEntryIdsMap(
+				clearObjectEntryIdsMap);
+		}
 
 		return objectEntry;
 	}
@@ -8461,7 +8471,10 @@ public class ObjectEntryLocalServiceImpl
 							throw new ObjectEntryStatusException(
 								"Draft root descendant nodes cannot be added " +
 									"when the root node has incomplete " +
-										"workflow instance");
+										"workflow instance",
+								"this-entry-cannot-be-saved-as-a-draft-until-" +
+									"the-workflow-of-its-root-entry-is-" +
+										"completed");
 						}
 					}
 
@@ -9571,7 +9584,7 @@ public class ObjectEntryLocalServiceImpl
 
 		if (!values.containsKey(name)) {
 			if ((existingValues == null) || !partialUpdate ||
-				(status.equals(WorkflowConstants.STATUS_DRAFT) &&
+				(Objects.equals(status, WorkflowConstants.STATUS_DRAFT) &&
 				 Validator.isNull(MapUtil.getString(existingValues, name)))) {
 
 				throw new ObjectEntryValuesException.Required(
@@ -10038,7 +10051,8 @@ public class ObjectEntryLocalServiceImpl
 			((status != null) && (status != WorkflowConstants.STATUS_DRAFT) &&
 			 !objectDefinition.isEnableObjectEntryVersioning())) {
 
-			throw new ObjectEntryStatusException("Draft status is not allowed");
+			throw new ObjectEntryStatusException(
+				"Draft status is not allowed", "draft-status-is-not-allowed");
 		}
 	}
 

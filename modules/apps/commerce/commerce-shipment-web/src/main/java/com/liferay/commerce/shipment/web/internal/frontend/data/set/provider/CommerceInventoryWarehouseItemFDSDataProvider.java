@@ -24,6 +24,7 @@ import com.liferay.commerce.service.CommerceShipmentItemLocalService;
 import com.liferay.commerce.service.CommerceShipmentItemService;
 import com.liferay.commerce.shipment.web.internal.model.Warehouse;
 import com.liferay.commerce.shipment.web.internal.model.WarehouseItem;
+import com.liferay.commerce.shipment.web.internal.util.CommerceShipmentQuantityUtil;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
@@ -107,17 +108,15 @@ public class CommerceInventoryWarehouseItemFDSDataProvider
 			String inputName =
 				portletNamespace + commerceInventoryWarehouseId + "_quantity";
 
-			BigDecimal commerceOrderItemQuantity =
-				commerceOrderItem.getQuantity();
-
-			BigDecimal maxShippableQuantity =
-				commerceOrderItemQuantity.subtract(
-					commerceOrderItem.getShippedQuantity());
-
-			BigDecimal shipmentItemWarehouseItemQuantity = BigDecimal.ZERO;
-
 			long commerceShipmentId = ParamUtil.getLong(
 				httpServletRequest, "commerceShipmentId");
+
+			BigDecimal maxShippableQuantity =
+				CommerceShipmentQuantityUtil.getOutstandingQuantity(
+					commerceOrderItem, commerceShipmentId,
+					_commerceShipmentItemService);
+
+			BigDecimal shipmentItemWarehouseItemQuantity = BigDecimal.ZERO;
 
 			commerceShipmentItem =
 				_commerceShipmentItemLocalService.fetchCommerceShipmentItem(
@@ -158,8 +157,13 @@ public class CommerceInventoryWarehouseItemFDSDataProvider
 					quantity = commerceInventoryWarehouseItemQuantity;
 				}
 
-				if (BigDecimalUtil.gt(maxShippableQuantity, quantity)) {
-					maxShippableQuantity = quantity;
+				BigDecimal availableQuantity = quantity.add(
+					shipmentItemWarehouseItemQuantity);
+
+				if (BigDecimalUtil.gt(
+						maxShippableQuantity, availableQuantity)) {
+
+					maxShippableQuantity = availableQuantity;
 				}
 
 				if (cpInstanceUnitOfMeasure != null) {

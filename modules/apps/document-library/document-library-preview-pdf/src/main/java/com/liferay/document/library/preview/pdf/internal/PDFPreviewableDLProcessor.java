@@ -878,7 +878,7 @@ public class PDFPreviewableDLProcessor
 						PropsValues.DL_FILE_ENTRY_PREVIEW_DOCUMENT_DPI,
 						PropsValues.DL_FILE_ENTRY_PREVIEW_DOCUMENT_MAX_HEIGHT,
 						PropsValues.DL_FILE_ENTRY_PREVIEW_DOCUMENT_MAX_WIDTH,
-						generatePreview, generateThumbnail, previewFilesCount);
+						generatePreview, generateThumbnail);
 				}
 			}
 			catch (TimeoutException timeoutException) {
@@ -1173,7 +1173,7 @@ public class PDFPreviewableDLProcessor
 				LiferayPDFBoxUtil.generateImagesPB(
 					pdDocument, _thumbnailFile, _previewFiles, _extension,
 					_thumbnailExtension, _dpi, _height, _width,
-					_generatePreview, _generateThumbnail, _previewFiles.length);
+					_generatePreview, _generateThumbnail);
 			}
 			catch (Exception exception) {
 				throw new ProcessException(exception);

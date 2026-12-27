@@ -32,11 +32,6 @@ public abstract class SearchEntry
 	}
 
 	@Override
-	public int getIndex() {
-		return _index;
-	}
-
-	@Override
 	public String getValign() {
 		return _valign;
 	}
@@ -68,11 +63,6 @@ public abstract class SearchEntry
 	}
 
 	@Override
-	public void setIndex(int index) {
-		_index = index;
-	}
-
-	@Override
 	public void setTruncate(boolean truncate) {
 		_truncate = truncate;
 	}
@@ -85,7 +75,6 @@ public abstract class SearchEntry
 	private String _align = DEFAULT_ALIGN;
 	private int _colspan = DEFAULT_COLSPAN;
 	private String _cssClass = DEFAULT_CSS_CLASS;
-	private int _index;
 	private boolean _truncate;
 	private String _valign = DEFAULT_VALIGN;
 

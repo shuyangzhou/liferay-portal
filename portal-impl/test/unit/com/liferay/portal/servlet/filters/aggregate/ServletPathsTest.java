@@ -6,7 +6,6 @@
 package com.liferay.portal.servlet.filters.aggregate;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.servlet.ServletContextUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -78,8 +77,7 @@ public class ServletPathsTest {
 				"Resource path is null", illegalArgumentException.getMessage());
 		}
 
-		ServletContext servletContext = _prepareServletContext(
-			new MockServletContext());
+		ServletContext servletContext = new MockServletContext();
 
 		ServletPaths servletPaths = new ServletPaths(
 			servletContext, "/test1/test2/");
@@ -93,8 +91,7 @@ public class ServletPathsTest {
 
 	@Test
 	public void testDown() {
-		ServletContext servletContext = _prepareServletContext(
-			new MockServletContext());
+		ServletContext servletContext = new MockServletContext();
 
 		ServletPaths servletPaths1 = new ServletPaths(servletContext, "/test1");
 
@@ -159,8 +156,6 @@ public class ServletPathsTest {
 
 		};
 
-		servletContext = _prepareServletContext(servletContext);
-
 		ServletPaths servletPaths = new ServletPaths(servletContext, "test");
 
 		Assert.assertNull(servletPaths.getContent());
@@ -206,17 +201,6 @@ public class ServletPathsTest {
 		Assert.assertEquals("test1", ServletPaths.getParentPath("test1/test2"));
 		Assert.assertEquals("test1", ServletPaths.getParentPath("test1/"));
 		Assert.assertEquals("test1", ServletPaths.getParentPath("test1"));
-	}
-
-	private ServletContext _prepareServletContext(
-		ServletContext servletContext) {
-
-		File webINFFile = new File(_testDir, ServletContextUtil.PATH_WEB_INF);
-
-		servletContext.setAttribute(
-			ServletContextUtil.URI_ATTRIBUTE, webINFFile.toURI());
-
-		return servletContext;
 	}
 
 	private static final File _testDir = new File(

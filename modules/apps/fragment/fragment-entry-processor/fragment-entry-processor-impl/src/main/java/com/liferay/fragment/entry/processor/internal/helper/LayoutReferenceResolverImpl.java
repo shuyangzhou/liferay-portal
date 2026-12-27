@@ -27,16 +27,9 @@ public class LayoutReferenceResolverImpl implements LayoutReferenceResolver {
 		long companyId, JSONObject jsonObject, long scopeGroupId) {
 
 		if (jsonObject.has("layoutId")) {
-			long groupId = jsonObject.getLong("groupId");
-
-			Group group = _groupLocalService.fetchGroup(groupId);
-
-			if (group == null) {
-				return null;
-			}
-
 			return _layoutLocalService.fetchLayout(
-				groupId, jsonObject.getBoolean("privateLayout"),
+				jsonObject.getLong("groupId"),
+				jsonObject.getBoolean("privateLayout"),
 				jsonObject.getLong("layoutId"));
 		}
 

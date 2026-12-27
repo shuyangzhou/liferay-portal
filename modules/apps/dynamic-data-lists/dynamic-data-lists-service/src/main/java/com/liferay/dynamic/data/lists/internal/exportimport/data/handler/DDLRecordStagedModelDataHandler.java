@@ -5,6 +5,8 @@
 
 package com.liferay.dynamic.data.lists.internal.exportimport.data.handler;
 
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.dynamic.data.lists.internal.exportimport.staged.model.repository.DDLRecordStagedModelRepositoryUtil;
 import com.liferay.dynamic.data.lists.model.DDLRecord;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
@@ -143,6 +145,20 @@ public class DDLRecordStagedModelDataHandler
 			importedRecord =
 				DDLRecordStagedModelRepositoryUtil.updateStagedModel(
 					portletDataContext, importedRecord, ddmFormValues);
+
+			AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+				DDLRecord.class.getName(), importedRecord.getRecordId());
+
+			if (assetEntry != null) {
+				_assetEntryLocalService.updateEntry(
+					portletDataContext.getUserId(record.getUserUuid()),
+					portletDataContext.getScopeGroupId(),
+					DDLRecord.class.getName(), importedRecord.getRecordId(),
+					portletDataContext.getAssetCategoryIds(
+						DDLRecord.class, record.getRecordId()),
+					portletDataContext.getAssetTagNames(
+						DDLRecord.class, record.getRecordId()));
+			}
 		}
 
 		portletDataContext.importClassedModel(record, importedRecord);
@@ -241,6 +257,9 @@ public class DDLRecordStagedModelDataHandler
 
 		return ddmFormValuesSerializerSerializeResponse.getContent();
 	}
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
 	private DDLRecordSetLocalService _ddlRecordSetLocalService;

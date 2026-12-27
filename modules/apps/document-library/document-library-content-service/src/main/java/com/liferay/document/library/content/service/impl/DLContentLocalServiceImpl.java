@@ -7,18 +7,18 @@ package com.liferay.document.library.content.service.impl;
 
 import com.liferay.document.library.content.exception.NoSuchContentException;
 import com.liferay.document.library.content.model.DLContent;
+import com.liferay.document.library.content.model.DLContentTable;
 import com.liferay.document.library.content.service.base.DLContentLocalServiceBaseImpl;
-import com.liferay.document.library.content.util.comparator.DLContentVersionComparator;
+import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.jdbc.OutputBlob;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -137,17 +137,42 @@ public class DLContentLocalServiceImpl extends DLContentLocalServiceBaseImpl {
 		throws NoSuchContentException {
 
 		if (version.isEmpty()) {
-			OrderByComparator<DLContent> orderByComparator =
-				DLContentVersionComparator.getInstance(false);
+			List<Object[]> results = dlContentPersistence.dslQuery(
+				DSLQueryFactoryUtil.select(
+					DLContentTable.INSTANCE.contentId,
+					DLContentTable.INSTANCE.version
+				).from(
+					DLContentTable.INSTANCE
+				).where(
+					DLContentTable.INSTANCE.companyId.eq(
+						companyId
+					).and(
+						DLContentTable.INSTANCE.repositoryId.eq(repositoryId)
+					).and(
+						DLContentTable.INSTANCE.path.eq(path)
+					)
+				));
 
-			List<DLContent> dlContents = dlContentPersistence.findByC_R_P(
-				companyId, repositoryId, path, 0, 1, orderByComparator);
-
-			if (ListUtil.isEmpty(dlContents)) {
+			if (results.isEmpty()) {
 				throw new NoSuchContentException(path);
 			}
 
-			return dlContents.get(0);
+			Object[] headResult = results.get(0);
+
+			for (Object[] result : results) {
+				int compare = DLUtil.compareVersions(
+					(String)result[1], (String)headResult[1]);
+
+				if (compare <= 0) {
+					continue;
+				}
+
+				headResult = result;
+			}
+
+			long contentId = (Long)headResult[0];
+
+			return dlContentPersistence.findByPrimaryKey(contentId);
 		}
 
 		return dlContentPersistence.findByC_R_P_V(

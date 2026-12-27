@@ -37,6 +37,11 @@ public class SearchLocationDDMFormFieldValueAccessor
 	implements DDMFormFieldValueAccessor<String> {
 
 	@Override
+	public String[] getArrayGenericType() {
+		return new String[0];
+	}
+
+	@Override
 	public String getValue(DDMFormFieldValue ddmFormFieldValue, Locale locale) {
 		Value value = ddmFormFieldValue.getValue();
 

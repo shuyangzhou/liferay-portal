@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.util.PropsValues;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -43,15 +42,11 @@ public class ContainerLPKGUtil {
 
 				if (!name.endsWith(".lpkg")) {
 					if (properties != null) {
-						zipEntry = zipFile.getEntry(
-							"liferay-marketplace.properties");
+						Properties marketplaceProperties =
+							LPKGUtil.getMarketplaceProperties(zipFile);
 
-						if (zipEntry != null) {
-							try (InputStream inputStream =
-									zipFile.getInputStream(zipEntry)) {
-
-								properties.load(inputStream);
-							}
+						if (marketplaceProperties != null) {
+							properties.putAll(marketplaceProperties);
 						}
 					}
 

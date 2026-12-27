@@ -22,6 +22,4 @@ public interface DispatchFileRepository {
 
 	public FileEntry fetchFileEntry(long dispatchTriggerId);
 
-	public String fetchFileEntryName(long dispatchTriggerId);
-
 }

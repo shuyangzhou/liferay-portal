@@ -6,6 +6,7 @@
 package com.liferay.osgi.service.tracker.collections.internal.map;
 
 import com.liferay.osgi.service.tracker.collections.EagerServiceTrackerCustomizer;
+import com.liferay.osgi.service.tracker.collections.LazyServiceTrackerCustomizer;
 import com.liferay.osgi.service.tracker.collections.internal.ServiceTrackerManager;
 import com.liferay.osgi.service.tracker.collections.internal.ServiceTrackerUtil;
 import com.liferay.osgi.service.tracker.collections.map.KeyedServiceReferenceServiceTuple;
@@ -25,7 +26,6 @@ import java.util.concurrent.ConcurrentMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -41,14 +41,19 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		ServiceTrackerBucketFactory<SR, TS, R> serviceTrackerMapBucketFactory,
 		ServiceTrackerMapListener<K, TS, R> serviceTrackerMapListener) {
 
+		if ((serviceTrackerCustomizer instanceof
+				LazyServiceTrackerCustomizer) &&
+			(serviceTrackerMapListener != null)) {
+
+			throw new IllegalArgumentException(
+				"A lazy service tracker customizer cannot be used with a " +
+					"service tracker map listener");
+		}
+
 		_serviceReferenceMapper = serviceReferenceMapper;
 		_serviceTrackerCustomizer = serviceTrackerCustomizer;
 		_serviceTrackerMapBucketFactory = serviceTrackerMapBucketFactory;
 		_serviceTrackerMapListener = serviceTrackerMapListener;
-
-		_serviceTracker = ServiceTrackerUtil.createServiceTracker(
-			bundleContext, clazz, filterString,
-			new ServiceReferenceServiceTrackerCustomizer());
 
 		boolean trackAllServices = false;
 
@@ -57,7 +62,10 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		}
 
 		_serviceTrackerManager = new ServiceTrackerManager(
-			_serviceTracker, trackAllServices);
+			ServiceTrackerUtil.createServiceTracker(
+				bundleContext, clazz, filterString,
+				new ServiceReferenceServiceTrackerCustomizer()),
+			trackAllServices);
 
 		if (_serviceTrackerCustomizer instanceof
 				EagerServiceTrackerCustomizer) {
@@ -106,19 +114,46 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		return Collections.unmodifiableCollection(_getServices());
 	}
 
+	private void _addEmittedKey(
+		K key,
+		KeyedServiceReferenceServiceTuple<SR, TS, K>
+			keyedServiceReferenceServiceTuple) {
+
+		keyedServiceReferenceServiceTuple.addEmittedKey(key);
+
+		if (_serviceTrackerMapListener == null) {
+			return;
+		}
+
+		ServiceTrackerBucket<SR, TS, R> serviceTrackerBucket =
+			_serviceTrackerBuckets.get(key);
+
+		_serviceTrackerMapListener.keyEmitted(
+			ServiceTrackerMapImpl.this, key,
+			keyedServiceReferenceServiceTuple.getService(),
+			serviceTrackerBucket.getContent());
+	}
+
 	private Collection<R> _getServices() {
 		Collection<R> services = new ArrayList<>();
 
 		for (ServiceTrackerBucket<SR, TS, R> serviceTrackerBucket :
 				_serviceTrackerBuckets.values()) {
 
-			services.add(serviceTrackerBucket.getContent());
+			R content = serviceTrackerBucket.getContent();
+
+			if (content == null) {
+				continue;
+			}
+
+			services.add(content);
 		}
 
 		return services;
 	}
 
 	private void _removeKeys(
+		List<K> keptKeys,
 		KeyedServiceReferenceServiceTuple<SR, TS, K>
 			keyedServiceReferenceServiceTuple) {
 
@@ -133,10 +168,19 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 				continue;
 			}
 
-			serviceTrackerBucket.remove(keyedServiceReferenceServiceTuple);
+			if (!keptKeys.contains(emittedKey)) {
+				_serviceTrackerBuckets.computeIfPresent(
+					emittedKey,
+					(key, currentServiceTrackerBucket) -> {
+						currentServiceTrackerBucket.remove(
+							keyedServiceReferenceServiceTuple);
 
-			if (serviceTrackerBucket.isDisposable()) {
-				_serviceTrackerBuckets.remove(emittedKey);
+						if (currentServiceTrackerBucket.isDisposable()) {
+							return null;
+						}
+
+						return currentServiceTrackerBucket;
+					});
 			}
 
 			if (_serviceTrackerMapListener == null) {
@@ -157,29 +201,21 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		KeyedServiceReferenceServiceTuple<SR, TS, K>
 			keyedServiceReferenceServiceTuple) {
 
-		ServiceTrackerBucket<SR, TS, R> serviceTrackerBucket =
-			_serviceTrackerBuckets.get(key);
+		_serviceTrackerBuckets.compute(
+			key,
+			(currentKey, serviceTrackerBucket) -> {
+				if (serviceTrackerBucket == null) {
+					serviceTrackerBucket =
+						_serviceTrackerMapBucketFactory.create();
+				}
 
-		if (serviceTrackerBucket == null) {
-			ServiceTrackerBucket<SR, TS, R> newServiceTrackerBucket =
-				_serviceTrackerMapBucketFactory.create();
+				serviceTrackerBucket.store(keyedServiceReferenceServiceTuple);
 
-			serviceTrackerBucket = _serviceTrackerBuckets.putIfAbsent(
-				key, newServiceTrackerBucket);
-
-			if (serviceTrackerBucket == null) {
-				serviceTrackerBucket = newServiceTrackerBucket;
-			}
-		}
-
-		serviceTrackerBucket.store(keyedServiceReferenceServiceTuple);
-
-		keyedServiceReferenceServiceTuple.addEmittedKey(key);
+				return serviceTrackerBucket;
+			});
 	}
 
 	private final ServiceReferenceMapper<K, ? super SR> _serviceReferenceMapper;
-	private final ServiceTracker
-		<SR, KeyedServiceReferenceServiceTuple<SR, TS, K>> _serviceTracker;
 	private final ConcurrentMap<K, ServiceTrackerBucket<SR, TS, R>>
 		_serviceTrackerBuckets = new ConcurrentHashMap<>();
 	private final ServiceTrackerCustomizer<SR, TS> _serviceTrackerCustomizer;
@@ -198,7 +234,14 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		@Override
 		public void emit(K key) {
 			if (_keyedServiceReferenceServiceTuple == null) {
-				if (!_invokedServiceTrackerCustomizer) {
+				if (_serviceTrackerCustomizer instanceof
+						LazyServiceTrackerCustomizer) {
+
+					_keyedServiceReferenceServiceTuple =
+						new LazyKeyedServiceReferenceServiceTuple<>(
+							_serviceReference, _serviceTrackerCustomizer);
+				}
+				else if (!_invokedServiceTrackerCustomizer) {
 					TS service = _serviceTrackerCustomizer.addingService(
 						_serviceReference);
 
@@ -219,15 +262,7 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 
 			_storeKey(key, _keyedServiceReferenceServiceTuple);
 
-			if (_serviceTrackerMapListener != null) {
-				ServiceTrackerBucket<SR, TS, R> serviceTrackerBucket =
-					_serviceTrackerBuckets.get(key);
-
-				_serviceTrackerMapListener.keyEmitted(
-					ServiceTrackerMapImpl.this, key,
-					_keyedServiceReferenceServiceTuple.getService(),
-					serviceTrackerBucket.getContent());
-			}
+			_addEmittedKey(key, _keyedServiceReferenceServiceTuple);
 		}
 
 		public KeyedServiceReferenceServiceTuple<SR, TS, K>
@@ -265,25 +300,30 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 		@SuppressWarnings({"rawtypes", "unchecked"})
 		public void modifiedService(
 			ServiceReference<SR> serviceReference,
-			final KeyedServiceReferenceServiceTuple<SR, TS, K>
+			KeyedServiceReferenceServiceTuple<SR, TS, K>
 				keyedServiceReferenceServiceTuple) {
 
-			_removeKeys(keyedServiceReferenceServiceTuple);
+			TS service = keyedServiceReferenceServiceTuple.getService();
 
-			_serviceTrackerCustomizer.modifiedService(
-				serviceReference,
-				keyedServiceReferenceServiceTuple.getService());
+			if (service != null) {
+				_serviceTrackerCustomizer.modifiedService(
+					serviceReference, service);
+			}
+
+			List<K> keys = new ArrayList<>();
 
 			_serviceReferenceMapper.map(
-				(ServiceReference)serviceReference,
-				new ServiceReferenceMapper.Emitter<K>() {
+				(ServiceReference)serviceReference, keys::add);
 
-					@Override
-					public void emit(K key) {
-						_storeKey(key, keyedServiceReferenceServiceTuple);
-					}
+			for (K key : keys) {
+				_storeKey(key, keyedServiceReferenceServiceTuple);
+			}
 
-				});
+			_removeKeys(keys, keyedServiceReferenceServiceTuple);
+
+			for (K key : keys) {
+				_addEmittedKey(key, keyedServiceReferenceServiceTuple);
+			}
 		}
 
 		@Override
@@ -292,7 +332,22 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 			KeyedServiceReferenceServiceTuple<SR, TS, K>
 				keyedServiceReferenceServiceTuple) {
 
-			_removeKeys(keyedServiceReferenceServiceTuple);
+			_removeKeys(
+				Collections.emptyList(), keyedServiceReferenceServiceTuple);
+
+			if (keyedServiceReferenceServiceTuple instanceof
+					LazyKeyedServiceReferenceServiceTuple<SR, TS, K>
+						lazyKeyedServiceReferenceServiceTuple) {
+
+				TS service = lazyKeyedServiceReferenceServiceTuple.close();
+
+				if (service != null) {
+					_serviceTrackerCustomizer.removedService(
+						serviceReference, service);
+				}
+
+				return;
+			}
 
 			_serviceTrackerCustomizer.removedService(
 				serviceReference,

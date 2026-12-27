@@ -21,11 +21,15 @@ import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
 public class KaleoProcessCreateDateComparator
 	extends OrderByComparator<KaleoProcess> {
 
-	public static final String ORDER_BY_ASC = "KaleoProcess.createDate ASC";
+	public static final String ORDER_BY_ASC =
+		"KaleoProcess.createDate ASC, KaleoProcess.kaleoProcessId ASC";
 
-	public static final String ORDER_BY_DESC = "KaleoProcess.createDate DESC";
+	public static final String ORDER_BY_DESC =
+		"KaleoProcess.createDate DESC, KaleoProcess.kaleoProcessId DESC";
 
-	public static final String[] ORDER_BY_FIELDS = {"createDate"};
+	public static final String[] ORDER_BY_FIELDS = {
+		"createDate", "kaleoProcessId"
+	};
 
 	public static KaleoProcessCreateDateComparator getInstance(
 		boolean ascending) {
@@ -41,6 +45,12 @@ public class KaleoProcessCreateDateComparator
 	public int compare(KaleoProcess kaleoProcess1, KaleoProcess kaleoProcess2) {
 		int value = DateUtil.compareTo(
 			kaleoProcess1.getCreateDate(), kaleoProcess2.getCreateDate());
+
+		if (value == 0) {
+			value = Long.compare(
+				kaleoProcess1.getKaleoProcessId(),
+				kaleoProcess2.getKaleoProcessId());
+		}
 
 		if (_ascending) {
 			return value;

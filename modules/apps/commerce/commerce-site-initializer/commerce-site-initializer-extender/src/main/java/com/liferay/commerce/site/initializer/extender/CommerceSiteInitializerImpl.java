@@ -77,6 +77,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLUtil;
@@ -875,6 +876,14 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 						json);
 
 				continue;
+			}
+
+			Map<String, String> nameMap = orderType.getName();
+
+			if (nameMap != null) {
+				nameMap.putIfAbsent(
+					LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()),
+					orderType.getExternalReferenceCode());
 			}
 
 			CommerceOrderType serviceBuilderCommerceOrderType =

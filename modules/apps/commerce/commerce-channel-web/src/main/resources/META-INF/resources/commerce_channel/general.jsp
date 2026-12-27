@@ -281,8 +281,6 @@ Map<String, String> contextParams = HashMapBuilder.<String, String>put(
 
 						<aui:model-context bean="<%= fileEntry %>" model="<%= FileEntry.class %>" />
 
-						<portlet:actionURL name="/commerce_channels/upload_jrxml_template" var="uploadJRXMLTemplateURL" />
-
 						<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.IMPORT %>" />
 						<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 						<aui:input name="fileEntryId" type="hidden" />

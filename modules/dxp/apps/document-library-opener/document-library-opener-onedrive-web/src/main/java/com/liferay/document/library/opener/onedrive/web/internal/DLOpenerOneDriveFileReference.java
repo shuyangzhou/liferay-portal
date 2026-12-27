@@ -18,7 +18,7 @@ import java.io.File;
  * @author Cristina González Castellano
  * @review
  */
-public class DLOpenerOneDriveFileReference<E extends PortalException> {
+public class DLOpenerOneDriveFileReference {
 
 	/**
 	 * Creates a new {@code DLOpenerOneDriveFileReference}.
@@ -31,8 +31,9 @@ public class DLOpenerOneDriveFileReference<E extends PortalException> {
 	 * @review
 	 */
 	public DLOpenerOneDriveFileReference(
-		long fileEntryId, UnsafeSupplier<String, E> titleUnsafeSupplier,
-		UnsafeSupplier<File, E> fileUnsafeSupplier) {
+		long fileEntryId,
+		UnsafeSupplier<String, PortalException> titleUnsafeSupplier,
+		UnsafeSupplier<File, PortalException> fileUnsafeSupplier) {
 
 		this(fileEntryId, titleUnsafeSupplier, fileUnsafeSupplier, 0);
 	}
@@ -47,8 +48,10 @@ public class DLOpenerOneDriveFileReference<E extends PortalException> {
 	 * @review
 	 */
 	public DLOpenerOneDriveFileReference(
-		long fileEntryId, UnsafeSupplier<String, E> titleUnsafeSupplier,
-		UnsafeSupplier<File, E> fileUnsafeSupplier, long backgroundTaskId) {
+		long fileEntryId,
+		UnsafeSupplier<String, PortalException> titleUnsafeSupplier,
+		UnsafeSupplier<File, PortalException> fileUnsafeSupplier,
+		long backgroundTaskId) {
 
 		_fileEntryId = fileEntryId;
 		_titleUnsafeSupplier = titleUnsafeSupplier;
@@ -100,7 +103,7 @@ public class DLOpenerOneDriveFileReference<E extends PortalException> {
 
 	private final long _backgroundTaskId;
 	private final long _fileEntryId;
-	private final UnsafeSupplier<File, E> _fileUnsafeSupplier;
-	private final UnsafeSupplier<String, E> _titleUnsafeSupplier;
+	private final UnsafeSupplier<File, PortalException> _fileUnsafeSupplier;
+	private final UnsafeSupplier<String, PortalException> _titleUnsafeSupplier;
 
 }

@@ -105,4 +105,4 @@ public interface CSDiagramEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:157383040
+// LIFERAY-SERVICE-BUILDER-HASH:-539539084

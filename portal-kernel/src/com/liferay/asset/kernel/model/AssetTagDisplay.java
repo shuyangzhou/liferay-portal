@@ -16,9 +16,6 @@ import java.util.List;
  */
 public class AssetTagDisplay implements Serializable {
 
-	public AssetTagDisplay() {
-	}
-
 	public AssetTagDisplay(List<AssetTag> tags, int total, int start, int end) {
 		_tags = tags;
 		_total = total;
@@ -50,28 +47,12 @@ public class AssetTagDisplay implements Serializable {
 		return _total;
 	}
 
-	public void setEnd(int end) {
-		_end = end;
-	}
-
-	public void setStart(int start) {
-		_start = start;
-	}
-
-	public void setTags(List<AssetTag> tags) {
-		_tags = tags;
-	}
-
-	public void setTotal(int total) {
-		_total = total;
-	}
-
-	private int _end;
-	private int _start;
+	private final int _end;
+	private final int _start;
 
 	@JSON
-	private List<AssetTag> _tags;
+	private final List<AssetTag> _tags;
 
-	private int _total;
+	private final int _total;
 
 }

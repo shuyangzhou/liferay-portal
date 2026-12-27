@@ -95,6 +95,11 @@ public class SignatureRequestResourceImpl
 
 		_checkPermission(ActionKeys.UPDATE, dsRequest);
 
+		_dsRequestManager.resendDSRequestNotifications(
+			dsRequest.getDSRequestId());
+
+		dsRequest = _getDSRequest(signatureRequestId);
+
 		if (dsRequest.isTerminal()) {
 			throw new BadRequestException(
 				StringBundler.concat(
@@ -102,9 +107,6 @@ public class SignatureRequestResourceImpl
 					signatureRequestId, " with status \"",
 					dsRequest.getStatus(), "\""));
 		}
-
-		_dsRequestManager.sendDSRequestNotifications(
-			dsRequest.getDSRequestId());
 
 		return _toSignatureRequest(dsRequest);
 	}

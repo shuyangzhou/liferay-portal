@@ -134,12 +134,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TimeZone;
@@ -1227,6 +1229,22 @@ public class CalendarPortlet extends MVCPortlet {
 		return _baseSearcher.search(searchContext);
 	}
 
+	private String _serializeRecurrence(Recurrence recurrence) {
+		if (recurrence == null) {
+			return null;
+		}
+
+		recurrence = recurrence.clone();
+
+		recurrence.setExceptionJCalendars(Collections.emptyList());
+		recurrence.setPositionalWeekdays(
+			ListUtil.sort(
+				recurrence.getPositionalWeekdays(),
+				Comparator.comparing(PositionalWeekday::getWeekday)));
+
+		return RecurrenceSerializer.serialize(recurrence);
+	}
+
 	private void _serveCalendar(
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
@@ -1698,7 +1716,17 @@ public class CalendarPortlet extends MVCPortlet {
 				serviceContext);
 		}
 		else {
-			if (updateInstance) {
+			if (calendarBooking.isRecurring() &&
+				Validator.isNull(calendarBooking.getRecurrence()) &&
+				(allFollowing || !updateInstance)) {
+
+				calendarBooking = _updateCalendarBookingSeries(
+					calendarBooking, calendar, childCalendarIds, titleMap,
+					descriptionMap, location, startTime, endTime, allDay,
+					recurrence, reminders, remindersType, instanceIndex,
+					allFollowing, timeZone, serviceContext);
+			}
+			else if (updateInstance) {
 				calendarBooking =
 					_calendarBookingService.updateCalendarBookingInstance(
 						calendarBookingId, instanceIndex,
@@ -1760,6 +1788,55 @@ public class CalendarPortlet extends MVCPortlet {
 					childCalendarBooking.getUserId(), childCalendarBooking,
 					WorkflowConstants.STATUS_PENDING, serviceContext);
 			}
+		}
+
+		return calendarBooking;
+	}
+
+	private CalendarBooking _updateCalendarBookingSeries(
+			CalendarBooking calendarBooking, Calendar calendar,
+			long[] childCalendarIds, Map<Locale, String> titleMap,
+			Map<Locale, String> descriptionMap, String location, long startTime,
+			long endTime, boolean allDay, Recurrence recurrence,
+			long[] reminders, String[] remindersType, int instanceIndex,
+			boolean allFollowing, TimeZone timeZone,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		CalendarBooking lastInstanceCalendarBooking =
+			_calendarBookingService.getLastInstanceCalendarBooking(
+				calendarBooking.getCalendarBookingId());
+
+		Recurrence lastRecurrence = RecurrenceUtil.inTimeZone(
+			lastInstanceCalendarBooking.getRecurrenceObj(),
+			JCalendarUtil.getJCalendar(startTime, timeZone), timeZone);
+
+		if (allFollowing) {
+			calendarBooking =
+				_calendarBookingService.updateCalendarBookingInstance(
+					calendarBooking.getCalendarBookingId(), instanceIndex,
+					calendar.getCalendarId(), childCalendarIds, titleMap,
+					descriptionMap, location, startTime, endTime, allDay,
+					StringPool.BLANK, true, reminders[0], remindersType[0],
+					reminders[1], remindersType[1], serviceContext);
+		}
+		else {
+			calendarBooking =
+				_calendarBookingService.updateRecurringCalendarBooking(
+					calendarBooking.getCalendarBookingId(),
+					calendar.getCalendarId(), childCalendarIds, titleMap,
+					descriptionMap, location, startTime, endTime, allDay,
+					reminders[0], remindersType[0], reminders[1],
+					remindersType[1], serviceContext);
+		}
+
+		if (!Objects.equals(
+				_serializeRecurrence(lastRecurrence),
+				_serializeRecurrence(recurrence))) {
+
+			_calendarBookingService.updateLastInstanceCalendarBookingRecurrence(
+				calendarBooking.getCalendarBookingId(),
+				RecurrenceSerializer.serialize(recurrence));
 		}
 
 		return calendarBooking;

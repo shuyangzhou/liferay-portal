@@ -5,8 +5,10 @@
 
 package com.liferay.commerce.product.type.grouped.internal.util;
 
+import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntryTable;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryLocalService;
 import com.liferay.commerce.product.util.CPVersionContributor;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -23,14 +25,36 @@ public class CPDefinitionGroupedEntryCPVersionContributor
 
 	@Override
 	public void onDelete(long cpDefinitionId) {
-		_cpDefinitionGroupedEntryLocalService.deleteCPDefinitionGroupedEntries(
-			cpDefinitionId);
+		if (_hasCPDefinitionGroupedEntries(cpDefinitionId)) {
+			_cpDefinitionGroupedEntryLocalService.
+				deleteCPDefinitionGroupedEntries(cpDefinitionId);
+		}
 	}
 
 	@Override
 	public void onUpdate(long oldCPDefinitionId, long newCPDefinitionId) {
-		_cpDefinitionGroupedEntryLocalService.cloneCPDefinitionGroupedEntries(
-			oldCPDefinitionId, newCPDefinitionId);
+		if (_hasCPDefinitionGroupedEntries(oldCPDefinitionId)) {
+			_cpDefinitionGroupedEntryLocalService.
+				cloneCPDefinitionGroupedEntries(
+					oldCPDefinitionId, newCPDefinitionId);
+		}
+	}
+
+	private boolean _hasCPDefinitionGroupedEntries(long cpDefinitionId) {
+		int count = _cpDefinitionGroupedEntryLocalService.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				CPDefinitionGroupedEntryTable.INSTANCE
+			).where(
+				CPDefinitionGroupedEntryTable.INSTANCE.CPDefinitionId.eq(
+					cpDefinitionId)
+			));
+
+		if (count > 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference

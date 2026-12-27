@@ -10,6 +10,7 @@ import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.lock.exception.DuplicateLockException;
@@ -205,8 +206,8 @@ public class LockLocalServiceTest {
 		final CountDownLatch continueCountDownLatch = new CountDownLatch(1);
 
 		ServiceRegistration<ModelListener<Lock>> serviceRegistration =
-			bundleContext.registerService(
-				(Class<ModelListener<Lock>>)(Class<?>)ModelListener.class,
+			ModelListenerRegistrationUtil.register(
+				bundleContext,
 				new BaseModelListener<Lock>() {
 
 					@Override

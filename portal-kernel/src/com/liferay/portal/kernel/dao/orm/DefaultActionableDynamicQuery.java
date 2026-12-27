@@ -310,20 +310,8 @@ public class DefaultActionableDynamicQuery implements ActionableDynamicQuery {
 		}
 	}
 
-	protected long getCompanyId() {
-		return _companyId;
-	}
-
 	protected Projection getCountProjection() {
 		return ProjectionFactoryUtil.rowCount();
-	}
-
-	protected int getInterval() {
-		return _interval;
-	}
-
-	protected Class<?> getModelClass() {
-		return _modelClass;
 	}
 
 	protected void intervalCompleted(long startPrimaryKey, long endPrimaryKey)

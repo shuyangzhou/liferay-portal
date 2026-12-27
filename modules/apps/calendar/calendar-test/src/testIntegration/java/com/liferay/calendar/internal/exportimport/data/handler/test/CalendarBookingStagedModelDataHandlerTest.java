@@ -8,7 +8,6 @@ package com.liferay.calendar.internal.exportimport.data.handler.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarBooking;
-import com.liferay.calendar.model.CalendarBookingModel;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.CalendarBookingLocalService;
 import com.liferay.calendar.test.util.CalendarBookingTestUtil;
@@ -25,6 +24,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -57,65 +57,32 @@ public class CalendarBookingStagedModelDataHandlerTest
 
 		initExport();
 
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				stagingGroup, TestPropsValues.getUserId());
-
-		Calendar calendar = CalendarTestUtil.addCalendar(
-			stagingGroup, serviceContext);
-
-		CalendarBooking calendarBooking =
-			CalendarBookingTestUtil.addRecurringCalendarBooking(
-				TestPropsValues.getUser(), calendar,
-				RecurrenceTestUtil.getDailyRecurrence(), serviceContext);
+		CalendarBooking calendarBooking = _addRecurringCalendarBooking();
 
 		CalendarBooking calendarBookingInstance =
-			_calendarBookingLocalService.updateCalendarBookingInstance(
-				TestPropsValues.getUserId(),
-				calendarBooking.getCalendarBookingId(), 2,
-				calendar.getCalendarId(), calendarBooking.getTitleMap(),
-				calendarBooking.getDescriptionMap(),
-				calendarBooking.getLocation(),
-				calendarBooking.getStartTime() + (Time.DAY * 2),
-				calendarBooking.getEndTime() + (Time.DAY * 2),
-				calendarBooking.isAllDay(), null, false, 0, null, 0, null,
-				serviceContext);
-
-		Assert.assertEquals(
-			calendarBooking.getCalendarBookingId(),
-			calendarBookingInstance.getRecurringCalendarBookingId());
+			_updateCalendarBookingInstance(calendarBooking);
 
 		StagedModelDataHandlerUtil.exportStagedModel(
 			portletDataContext, calendarBooking);
 
-		try (SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
-			CalendarBooking exportedCalendarBooking =
-				(CalendarBooking)readExportedStagedModel(calendarBooking);
+		StagedModelDataHandlerUtil.exportStagedModel(
+			portletDataContext, calendarBookingInstance);
 
-			StagedModelDataHandlerUtil.importStagedModel(
-				portletDataContext, exportedCalendarBooking);
+		try (SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
+			CalendarBooking importedCalendarBookingInstance =
+				_importCalendarBooking(calendarBookingInstance);
 
 			CalendarBooking importedCalendarBooking =
 				(CalendarBooking)getStagedModel(
-					exportedCalendarBooking.getUuid(), liveGroup);
-
-			List<CalendarBooking> importedCalendarBookingInstances =
-				_calendarBookingLocalService.getRecurringCalendarBookings(
-					importedCalendarBooking);
-
-			CalendarBookingModel importedCalendarBookingInstance =
-				importedCalendarBookingInstances.get(0);
-
-			Assert.assertNotEquals(
-				calendarBooking.getCalendarBookingId(),
-				importedCalendarBookingInstance.
-					getRecurringCalendarBookingId());
+					calendarBooking.getUuid(), liveGroup);
 
 			Assert.assertEquals(
 				importedCalendarBooking.getCalendarBookingId(),
 				importedCalendarBookingInstance.
 					getRecurringCalendarBookingId());
 		}
+
+		_testImportedCalendarBookingOfPendingRecurringCalendarBooking();
 	}
 
 	@Override
@@ -219,6 +186,75 @@ public class CalendarBookingStagedModelDataHandlerTest
 	@Override
 	protected boolean isCommentableStagedModel() {
 		return true;
+	}
+
+	private CalendarBooking _addRecurringCalendarBooking() throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup, TestPropsValues.getUserId());
+
+		return CalendarBookingTestUtil.addRecurringCalendarBooking(
+			TestPropsValues.getUser(),
+			CalendarTestUtil.addCalendar(stagingGroup, serviceContext),
+			RecurrenceTestUtil.getDailyRecurrence(), serviceContext);
+	}
+
+	private CalendarBooking _importCalendarBooking(
+			CalendarBooking calendarBooking)
+		throws Exception {
+
+		StagedModelDataHandlerUtil.importStagedModel(
+			portletDataContext, readExportedStagedModel(calendarBooking));
+
+		return (CalendarBooking)getStagedModel(
+			calendarBooking.getUuid(), liveGroup);
+	}
+
+	private void _testImportedCalendarBookingOfPendingRecurringCalendarBooking()
+		throws Exception {
+
+		initExport();
+
+		CalendarBooking calendarBooking = _addRecurringCalendarBooking();
+
+		CalendarBooking calendarBookingInstance =
+			_updateCalendarBookingInstance(calendarBooking);
+
+		Assert.assertEquals(
+			calendarBooking.getCalendarBookingId(),
+			calendarBookingInstance.getRecurringCalendarBookingId());
+
+		_calendarBookingLocalService.updateStatus(
+			TestPropsValues.getUserId(), calendarBooking.getCalendarBookingId(),
+			WorkflowConstants.STATUS_PENDING,
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup, TestPropsValues.getUserId()));
+
+		StagedModelDataHandlerUtil.exportStagedModel(
+			portletDataContext, calendarBookingInstance);
+
+		try (SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
+			CalendarBooking importedCalendarBookingInstance =
+				_importCalendarBooking(calendarBookingInstance);
+
+			Assert.assertTrue(
+				importedCalendarBookingInstance.isMasterRecurringBooking());
+		}
+	}
+
+	private CalendarBooking _updateCalendarBookingInstance(
+			CalendarBooking calendarBooking)
+		throws Exception {
+
+		return _calendarBookingLocalService.updateCalendarBookingInstance(
+			TestPropsValues.getUserId(), calendarBooking.getCalendarBookingId(),
+			2, calendarBooking.getCalendarId(), calendarBooking.getTitleMap(),
+			calendarBooking.getDescriptionMap(), calendarBooking.getLocation(),
+			calendarBooking.getStartTime() + (Time.DAY * 2),
+			calendarBooking.getEndTime() + (Time.DAY * 2),
+			calendarBooking.isAllDay(), null, false, 0, null, 0, null,
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup, TestPropsValues.getUserId()));
 	}
 
 	@Inject

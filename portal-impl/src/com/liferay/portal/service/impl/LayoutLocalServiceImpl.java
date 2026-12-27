@@ -2268,9 +2268,8 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			return count;
 		}
 
-		User user = _userPersistence.findByPrimaryKey(group.getClassPK());
-
-		long[] userGroupIds = user.getUserGroupIds();
+		long[] userGroupIds = _userPersistence.getUserGroupPrimaryKeys(
+			group.getClassPK());
 
 		if (userGroupIds.length != 0) {
 			long userGroupClassNameId = _classNameLocalService.getClassNameId(
@@ -3015,11 +3014,11 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 
 		friendlyURL = layoutLocalServiceHelper.getFriendlyURL(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			StringPool.BLANK, friendlyURL, languageId);
+			StringPool.BLANK, friendlyURL);
 
 		layoutLocalServiceHelper.validateFriendlyURL(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			friendlyURL, languageId);
+			friendlyURL);
 
 		_layoutFriendlyURLLocalService.updateLayoutFriendlyURL(
 			userId, layout.getCompanyId(), layout.getGroupId(),

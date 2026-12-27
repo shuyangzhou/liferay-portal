@@ -603,10 +603,6 @@ public class UserGroupServiceImpl extends UserGroupServiceBaseImpl {
 			return true;
 		}
 
-		if (MapUtil.isEmpty(params)) {
-			return false;
-		}
-
 		for (String key : params.keySet()) {
 			if (ArrayUtil.contains(UserGroupFinderConstants.PARAM_KEYS, key)) {
 				return true;

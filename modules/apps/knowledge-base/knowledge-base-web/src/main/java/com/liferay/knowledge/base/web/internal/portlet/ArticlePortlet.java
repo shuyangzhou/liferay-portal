@@ -9,11 +9,9 @@ import com.liferay.knowledge.base.constants.KBActionKeys;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.exception.NoSuchArticleException;
-import com.liferay.knowledge.base.exception.NoSuchCommentException;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.web.internal.constants.KBWebKeys;
-import com.liferay.portal.kernel.exception.NoSuchSubscriptionException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -25,7 +23,6 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -112,27 +109,6 @@ public class ArticlePortlet extends BaseKBPortlet {
 		}
 
 		super.addSuccessMessage(actionRequest, actionResponse);
-	}
-
-	@Override
-	protected void doDispatch(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		if (SessionErrors.contains(
-				renderRequest, NoSuchArticleException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchCommentException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, NoSuchSubscriptionException.class.getName()) ||
-			SessionErrors.contains(
-				renderRequest, PrincipalException.getNestedClasses())) {
-
-			include("/admin/common/error.jsp", renderRequest, renderResponse);
-		}
-		else {
-			super.doDispatch(renderRequest, renderResponse);
-		}
 	}
 
 	@Override
@@ -273,12 +249,12 @@ public class ArticlePortlet extends BaseKBPortlet {
 
 		if (Validator.isNull(kbFolderUrlTitle)) {
 			kbArticle = _kbArticleLocalService.fetchKBArticleByUrlTitle(
-				_portal.getScopeGroupId(renderRequest),
+				portal.getScopeGroupId(renderRequest),
 				KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, urlTitle);
 		}
 		else {
 			kbArticle = _kbArticleLocalService.fetchKBArticleByUrlTitle(
-				_portal.getScopeGroupId(renderRequest), kbFolderUrlTitle,
+				portal.getScopeGroupId(renderRequest), kbFolderUrlTitle,
 				urlTitle);
 		}
 
@@ -297,9 +273,6 @@ public class ArticlePortlet extends BaseKBPortlet {
 	)
 	private ModelResourcePermission<KBArticle>
 		_kbArticleModelResourcePermission;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference(
 		target = "(&(release.bundle.symbolic.name=com.liferay.knowledge.base.web)(&(release.schema.version>=1.2.0)(!(release.schema.version>=2.0.0))))"

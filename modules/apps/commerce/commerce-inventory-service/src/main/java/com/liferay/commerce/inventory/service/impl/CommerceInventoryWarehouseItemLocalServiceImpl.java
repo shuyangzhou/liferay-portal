@@ -593,6 +593,17 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				ReplenishmentQuantityTable.INSTANCE.sumAwaitingColumn
 			).as(
 				ReplenishmentQuantityTable.INSTANCE.sumAwaitingColumn.getName()
+			),
+			DSLFunctionFactoryUtil.sum(
+				DSLFunctionFactoryUtil.caseWhenThen(
+					CommerceInventoryWarehouseTable.INSTANCE.active.eq(true),
+					CommerceInventoryWarehouseItemTable.INSTANCE.
+						reservedQuantity
+				).elseEnd(
+					CommerceInventoryWarehouseItemTable.INSTANCE.quantity
+				)
+			).as(
+				"SUM_RESERVED"
 			)
 		).from(
 			CommerceInventoryWarehouseItemTable.INSTANCE
@@ -719,10 +730,15 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 					stock[4], BigDecimal.ZERO);
 			}
 
-			ciWarehouseItems.add(
-				new CIWarehouseItem(
-					skuCode, unitOfMeasureKey, bookedQuantity,
-					replenishmentQuantity, stockQuantity));
+			CIWarehouseItem ciWarehouseItem = new CIWarehouseItem(
+				skuCode, unitOfMeasureKey, bookedQuantity,
+				replenishmentQuantity, stockQuantity);
+
+			if ((stock.length > 5) && (stock[5] != null)) {
+				ciWarehouseItem.setReservedQuantity((BigDecimal)stock[5]);
+			}
+
+			ciWarehouseItems.add(ciWarehouseItem);
 		}
 
 		return ciWarehouseItems;
@@ -920,10 +936,17 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			_commerceInventoryAuditTypeRegistry.getCommerceInventoryAuditType(
 				CommerceInventoryConstants.AUDIT_TYPE_INCREASE_QUANTITY);
 
+		CommerceInventoryWarehouse commerceInventoryWarehouse =
+			commerceInventoryWarehouseItem.getCommerceInventoryWarehouse();
+
 		_commerceInventoryAuditLocalService.addCommerceInventoryAudit(
 			userId, commerceInventoryAuditType.getType(),
-			commerceInventoryAuditType.getLog(null), quantity,
-			commerceInventoryWarehouseItem.getSku(),
+			commerceInventoryAuditType.getLog(
+				HashMapBuilder.put(
+					CommerceInventoryAuditTypeConstants.WAREHOUSE,
+					String.valueOf(commerceInventoryWarehouse.getName())
+				).build()),
+			quantity, commerceInventoryWarehouseItem.getSku(),
 			commerceInventoryWarehouseItem.getUnitOfMeasureKey());
 
 		return commerceInventoryWarehouseItem;
@@ -1088,20 +1111,27 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 			long companyId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
-		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
-			_cpInstanceUnitOfMeasureLocalService.getCPInstanceUnitOfMeasures(
-				companyId, sku);
-
-		if (Validator.isNull(unitOfMeasureKey) &&
-			(cpInstanceUnitOfMeasures.size() == 1)) {
-
-			CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
-				cpInstanceUnitOfMeasures.get(0);
-
-			return cpInstanceUnitOfMeasure.getKey();
+		if (Validator.isNotNull(unitOfMeasureKey)) {
+			return unitOfMeasureKey;
 		}
 
-		return unitOfMeasureKey;
+		String onlyUnitOfMeasureKey = unitOfMeasureKey;
+
+		for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+				_cpInstanceUnitOfMeasureLocalService.
+					getCPInstanceUnitOfMeasures(companyId, sku)) {
+
+			if (Validator.isNull(onlyUnitOfMeasureKey)) {
+				onlyUnitOfMeasureKey = cpInstanceUnitOfMeasure.getKey();
+			}
+			else if (!onlyUnitOfMeasureKey.equals(
+						cpInstanceUnitOfMeasure.getKey())) {
+
+				return unitOfMeasureKey;
+			}
+		}
+
+		return onlyUnitOfMeasureKey;
 	}
 
 	private void _validateSku(
@@ -1131,11 +1161,11 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 				getCPInstanceUnitOfMeasuresCount(companyId, sku);
 
 		if (Validator.isNull(unitOfMeasureKey)) {
-			if (cpInstanceUnitOfMeasuresCount == 1) {
-				return;
-			}
+			if ((cpInstanceUnitOfMeasuresCount > 0) &&
+				Validator.isNull(
+					_normalizeUnitOfMeasureKey(
+						companyId, sku, unitOfMeasureKey))) {
 
-			if (cpInstanceUnitOfMeasuresCount > 0) {
 				throw new CPInstanceUnitOfMeasureKeyException();
 			}
 		}

@@ -20,14 +20,6 @@ import org.osgi.framework.BundleContext;
  */
 public class OpenSearchRegistryUtil {
 
-	public static OpenSearch getOpenSearch(Class<?> clazz) {
-		return getOpenSearch(clazz.getName());
-	}
-
-	public static OpenSearch getOpenSearch(String className) {
-		return _openSearchs.getService(className);
-	}
-
 	public static List<OpenSearch> getOpenSearchInstances() {
 		List<OpenSearch> openSearchInstances = new ArrayList<>(
 			_openSearchs.values());

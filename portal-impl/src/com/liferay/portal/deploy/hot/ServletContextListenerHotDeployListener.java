@@ -12,8 +12,6 @@ import com.liferay.portal.kernel.servlet.SecurePluginContextListener;
 
 import jakarta.servlet.ServletContext;
 
-import java.lang.reflect.Method;
-
 /**
  * @author Brian Wing Shun Chan
  */
@@ -54,15 +52,13 @@ public class ServletContextListenerHotDeployListener
 
 		ServletContext servletContext = hotDeployEvent.getServletContext();
 
-		Object securePluginContextListener = servletContext.getAttribute(
+		Object object = servletContext.getAttribute(
 			SecurePluginContextListener.class.getName());
 
-		if (securePluginContextListener != null) {
-			Class<?> clazz = securePluginContextListener.getClass();
+		if (object instanceof
+				SecurePluginContextListener securePluginContextListener) {
 
-			Method method = clazz.getMethod("instantiatingListeners");
-
-			method.invoke(securePluginContextListener);
+			securePluginContextListener.instantiatingListeners();
 		}
 	}
 

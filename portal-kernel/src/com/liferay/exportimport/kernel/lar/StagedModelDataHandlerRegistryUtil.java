@@ -9,9 +9,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.osgi.framework.BundleContext;
 
 /**
@@ -35,15 +32,6 @@ public class StagedModelDataHandlerRegistryUtil {
 		String className) {
 
 		return _stagedModelDataHandlers.getService(className);
-	}
-
-	/**
-	 * Returns all the registered staged model data handlers.
-	 *
-	 * @return the registered staged model data handlers
-	 */
-	public static List<StagedModelDataHandler<?>> getStagedModelDataHandlers() {
-		return new ArrayList<>(_stagedModelDataHandlers.values());
 	}
 
 	private StagedModelDataHandlerRegistryUtil() {

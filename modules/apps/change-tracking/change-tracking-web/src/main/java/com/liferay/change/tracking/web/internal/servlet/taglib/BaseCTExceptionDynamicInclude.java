@@ -6,6 +6,8 @@
 package com.liferay.change.tracking.web.internal.servlet.taglib;
 
 import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.taglib.BaseDynamicInclude;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.taglib.aui.ScriptTag;
@@ -33,6 +35,10 @@ public abstract class BaseCTExceptionDynamicInclude extends BaseDynamicInclude {
 			HttpServletResponse httpServletResponse, String key)
 		throws IOException {
 
+		if (!SessionErrors.contains(httpServletRequest, getExceptionClass())) {
+			return;
+		}
+
 		try {
 			ScriptTag scriptTag = new ScriptTag();
 
@@ -48,9 +54,12 @@ public abstract class BaseCTExceptionDynamicInclude extends BaseDynamicInclude {
 		}
 	}
 
+	protected abstract Class<?> getExceptionClass();
+
 	protected abstract String getMessage(Locale locale);
 
-	protected abstract String getTitle(Locale locale);
+	@Reference
+	protected Language language;
 
 	@Reference
 	protected Portal portal;
@@ -69,7 +78,7 @@ public abstract class BaseCTExceptionDynamicInclude extends BaseDynamicInclude {
 			writer.write(getMessage(locale));
 
 			writer.write("', title: '");
-			writer.write(getTitle(locale));
+			writer.write(language.get(locale, "error"));
 			writer.write(":', type: 'danger',});");
 		}
 		catch (IOException ioException) {

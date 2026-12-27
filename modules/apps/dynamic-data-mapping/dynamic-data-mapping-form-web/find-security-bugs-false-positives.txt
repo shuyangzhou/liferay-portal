@@ -3,7 +3,6 @@ Lcom/liferay/portal/kernel/json/JSONObject;:SAFE
 com/liferay/dynamic/data/mapping/form/web/internal/display/context/DDMFormAdminDisplayContext.getAvailableLocales()[Ljava/util/Locale;:SAFE
 com/liferay/dynamic/data/mapping/form/web/internal/display/context/DDMFormAdminDisplayContext.getDDMFormHTML(Ljavax/portlet/RenderRequest;)Ljava/lang/String;:SAFE
 com/liferay/dynamic/data/mapping/form/web/internal/display/context/DDMFormAdminDisplayContext.getDefaultLanguageId()Ljava/lang/String;:SAFE
-com/liferay/dynamic/data/mapping/form/web/internal/display/context/DDMFormAdminDisplayContext.getPublishedFormURL()Ljava/lang/String;:SAFE
 com/liferay/dynamic/data/mapping/form/web/internal/display/context/DDMFormAdminDisplayContext.getPublishedFormURL(Lcom/liferay/dynamic/data/mapping/model/DDMFormInstance;)Ljava/lang/String;:SAFE
 com/liferay/dynamic/data/mapping/form/web/internal/display/context/DDMFormAdminDisplayContext.getRestrictedFormURL()Ljava/lang/String;:SAFE
 com/liferay/dynamic/data/mapping/form/web/internal/display/context/DDMFormAdminDisplayContext.getSharedFormURL()Ljava/lang/String;:SAFE

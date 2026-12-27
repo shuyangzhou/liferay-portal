@@ -18,10 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class PortalSessionContext {
 
-	public static int count() {
-		return _sessionPool.size();
-	}
-
 	public static HttpSession get(String sessionId) {
 		if (Validator.isNull(sessionId)) {
 			return null;

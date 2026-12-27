@@ -130,7 +130,7 @@ public class LiferayVersioningCapabilityTest {
 			actualDLFileVersions.size());
 
 		Collections.sort(
-			expectedDLFileVersions, new FileVersionVersionComparator());
+			expectedDLFileVersions, new FileVersionVersionComparator(false));
 
 		Assert.assertEquals(expectedDLFileVersions, actualDLFileVersions);
 	}
@@ -182,7 +182,7 @@ public class LiferayVersioningCapabilityTest {
 			actualDLFileVersions.size());
 
 		Collections.sort(
-			expectedDLFileVersions, new FileVersionVersionComparator());
+			expectedDLFileVersions, new FileVersionVersionComparator(false));
 
 		Assert.assertEquals(expectedDLFileVersions, actualDLFileVersions);
 	}

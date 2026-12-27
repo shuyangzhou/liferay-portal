@@ -45,7 +45,13 @@ public class MultiValueServiceTrackerBucketFactory<SR, TS>
 
 		@Override
 		public List<TS> getContent() {
-			return _services;
+			List<TS> services = _services;
+
+			if (services == null) {
+				return _fetchServices();
+			}
+
+			return services;
 		}
 
 		@Override
@@ -66,6 +72,8 @@ public class MultiValueServiceTrackerBucketFactory<SR, TS>
 		public synchronized void store(
 			ServiceReferenceServiceTuple<SR, TS> serviceReferenceServiceTuple) {
 
+			_serviceReferenceServiceTuples.remove(serviceReferenceServiceTuple);
+
 			int index = Collections.binarySearch(
 				_serviceReferenceServiceTuples, serviceReferenceServiceTuple,
 				_serviceReferenceServiceTupleComparator);
@@ -80,25 +88,82 @@ public class MultiValueServiceTrackerBucketFactory<SR, TS>
 			_rebuild();
 		}
 
+		private List<TS> _fetchServices() {
+			int modificationCount = 0;
+			List<ServiceReferenceServiceTuple<SR, TS>>
+				serviceReferenceServiceTuples = null;
+
+			synchronized (this) {
+				modificationCount = _modificationCount;
+				serviceReferenceServiceTuples = new ArrayList<>(
+					_serviceReferenceServiceTuples);
+			}
+
+			List<TS> services = new ArrayList<>(
+				serviceReferenceServiceTuples.size());
+
+			for (ServiceReferenceServiceTuple<SR, TS>
+					serviceReferenceServiceTuple :
+						serviceReferenceServiceTuples) {
+
+				TS service = LazyKeyedServiceReferenceServiceTuple.fetchService(
+					serviceReferenceServiceTuple);
+
+				if (service == null) {
+					continue;
+				}
+
+				services.add(service);
+			}
+
+			if (services.isEmpty()) {
+				return null;
+			}
+
+			services = Collections.unmodifiableList(services);
+
+			if (services.size() == serviceReferenceServiceTuples.size()) {
+				synchronized (this) {
+					if (modificationCount == _modificationCount) {
+						_services = services;
+					}
+				}
+			}
+
+			return services;
+		}
+
 		private void _rebuild() {
-			_services = new ArrayList<>(_serviceReferenceServiceTuples.size());
+			_modificationCount++;
+
+			List<TS> services = new ArrayList<>(
+				_serviceReferenceServiceTuples.size());
 
 			for (ServiceReferenceServiceTuple<SR, TS>
 					serviceReferenceServiceTuple :
 						_serviceReferenceServiceTuples) {
 
-				_services.add(serviceReferenceServiceTuple.getService());
+				TS service = serviceReferenceServiceTuple.getService();
+
+				if (service == null) {
+					_services = null;
+
+					return;
+				}
+
+				services.add(service);
 			}
 
-			_services = Collections.unmodifiableList(_services);
+			_services = Collections.unmodifiableList(services);
 		}
 
+		private int _modificationCount;
 		private final ServiceReferenceServiceTupleComparator<SR>
 			_serviceReferenceServiceTupleComparator =
 				new ServiceReferenceServiceTupleComparator<>(_comparator);
 		private final List<ServiceReferenceServiceTuple<SR, TS>>
 			_serviceReferenceServiceTuples = new ArrayList<>();
-		private List<TS> _services = new ArrayList<>();
+		private volatile List<TS> _services = new ArrayList<>();
 
 	}
 

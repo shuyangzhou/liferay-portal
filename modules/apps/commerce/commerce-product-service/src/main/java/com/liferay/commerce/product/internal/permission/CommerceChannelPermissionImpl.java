@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import java.util.List;
 
@@ -86,25 +85,6 @@ public class CommerceChannelPermissionImpl
 		}
 
 		return _contains(permissionChecker, commerceChannel, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] commerceChannelIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(commerceChannelIds)) {
-			return false;
-		}
-
-		for (long commerceChannelId : commerceChannelIds) {
-			if (!contains(permissionChecker, commerceChannelId, actionId)) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

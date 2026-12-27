@@ -103,7 +103,7 @@ public class GroupFinderImplTest {
 				CustomSQLUtil.class.getClassLoader());
 		}
 
-		SQLQuery sqlQuery = new SQLQueryImpl(null, true) {
+		SQLQuery sqlQuery = new SQLQueryImpl(null) {
 
 			@Override
 			public SQLQuery addScalar(String columnAlias, Type type) {

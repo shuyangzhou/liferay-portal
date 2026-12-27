@@ -19,6 +19,7 @@ import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.dao.orm.FinderCacheUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
@@ -31,6 +32,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -176,6 +178,8 @@ public class DLFileVersionConstraintResolverTest {
 
 		Assert.assertEquals(folder.getFolderId(), fileEntry1.getFolderId());
 		Assert.assertEquals("1.4", fileEntry1.getVersion());
+
+		_testResolveConflictKeepsFileVersions();
 	}
 
 	private FileEntry _addFileEntry(String fileName, String title)
@@ -196,6 +200,50 @@ public class DLFileVersionConstraintResolverTest {
 			ContentTypes.TEXT_PLAIN, title, StringPool.BLANK, StringPool.BLANK,
 			StringPool.BLANK, "liferay".getBytes(), null, null, null,
 			serviceContext);
+	}
+
+	private void _testResolveConflictKeepsFileVersions() throws Exception {
+		FileEntry fileEntry = _addFileEntry(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+		CTCollection ctCollection = _ctCollectionLocalService.addCTCollection(
+			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
+			0, RandomTestUtil.randomString(), null);
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					ctCollection.getCtCollectionId())) {
+
+			_updateFileEntry(fileEntry);
+		}
+
+		_updateFileEntry(fileEntry);
+
+		FinderCacheUtil.clearCache();
+
+		_ctCollectionLocalService.checkConflicts(ctCollection);
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					ctCollection.getCtCollectionId())) {
+
+			List<FileVersion> fileVersions = fileEntry.getFileVersions(
+				WorkflowConstants.STATUS_ANY);
+
+			Assert.assertEquals(
+				fileVersions.toString(), 3, fileVersions.size());
+		}
+	}
+
+	private void _updateFileEntry(FileEntry fileEntry) throws Exception {
+		_dlAppService.updateFileEntry(
+			fileEntry.getFileEntryId(), fileEntry.getFileName(),
+			fileEntry.getMimeType(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), fileEntry.getDescription(),
+			RandomTestUtil.randomString(), DLVersionNumberIncrease.MINOR, null,
+			fileEntry.getSize(), fileEntry.getDisplayDate(),
+			fileEntry.getExpirationDate(), fileEntry.getReviewDate(),
+			ServiceContextTestUtil.getServiceContext(fileEntry.getGroupId()));
 	}
 
 	@Inject

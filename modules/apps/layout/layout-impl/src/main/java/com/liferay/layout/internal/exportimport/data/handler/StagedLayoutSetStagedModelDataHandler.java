@@ -408,6 +408,10 @@ public class StagedLayoutSetStagedModelDataHandler
 				clientExtensionEntryRelsElement.attributeValue("uuid"));
 		}
 
+		Map<Long, Long> clientExtensionEntryRelIds =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				ClientExtensionEntryRel.class);
+
 		LayoutSet importedLayoutSet = importedStagedLayoutSet.getLayoutSet();
 
 		List<ClientExtensionEntryRel> clientExtensionEntryRels =
@@ -418,7 +422,11 @@ public class StagedLayoutSetStagedModelDataHandler
 		for (ClientExtensionEntryRel clientExtensionEntryRel :
 				clientExtensionEntryRels) {
 
-			if (importedUuids.contains(clientExtensionEntryRel.getUuid())) {
+			if (clientExtensionEntryRelIds.containsValue(
+					clientExtensionEntryRel.getClientExtensionEntryRelId()) ||
+				(portletDataContext.isDataStrategyMirror() &&
+				 importedUuids.contains(clientExtensionEntryRel.getUuid()))) {
+
 				continue;
 			}
 

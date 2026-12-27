@@ -5,14 +5,15 @@
 
 package com.liferay.commerce.price.list.internal.model.listener;
 
-import com.liferay.commerce.price.list.service.CommercePriceEntryLocalService;
+import com.liferay.commerce.price.list.model.CommercePriceEntryTable;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -21,7 +22,23 @@ import org.osgi.service.component.annotations.Reference;
  * @author Alessio Antonio Rendina
  */
 @Component(service = ModelListener.class)
-public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
+public class CPInstanceModelListener
+	extends BaseReindexCommercePriceEntriesModelListener<CPInstance> {
+
+	@Override
+	public void onAfterUpdate(
+		CPInstance originalCPInstance, CPInstance cpInstance) {
+
+		if (!Objects.equals(
+				originalCPInstance.getExternalReferenceCode(),
+				cpInstance.getExternalReferenceCode()) ||
+			!Objects.equals(originalCPInstance.getSku(), cpInstance.getSku())) {
+
+			reindexCommercePriceEntries(
+				CommercePriceEntryTable.INSTANCE.CPInstanceUuid.eq(
+					cpInstance.getCPInstanceUuid()));
+		}
+	}
 
 	@Override
 	public void onBeforeRemove(CPInstance cpInstance) {
@@ -30,7 +47,7 @@ public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
 				cpInstance.getCPInstanceUuid());
 
 			if (cpInstancesCount == 1) {
-				_commercePriceEntryLocalService.deleteCommercePriceEntries(
+				commercePriceEntryLocalService.deleteCommercePriceEntries(
 					cpInstance.getCPInstanceUuid());
 			}
 		}
@@ -43,9 +60,6 @@ public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CPInstanceModelListener.class);
-
-	@Reference
-	private CommercePriceEntryLocalService _commercePriceEntryLocalService;
 
 	@Reference
 	private CPInstanceLocalService _cpInstanceLocalService;

@@ -51,8 +51,18 @@ public class ClassicBundleBatchEngineUnitImpl implements BundleBatchEngineUnit {
 		try (InputStream inputStream = _configurationURL.openStream()) {
 			ObjectMapper objectMapper = new ObjectMapper();
 
-			return objectMapper.readValue(
-				inputStream, BatchEngineUnitConfiguration.class);
+			BatchEngineUnitConfiguration batchEngineUnitConfiguration =
+				objectMapper.readValue(
+					inputStream, BatchEngineUnitConfiguration.class);
+
+			if ((_batchEngineUnitMetaInfo != null) &&
+				(_batchEngineUnitMetaInfo.getCompanyId() > 0)) {
+
+				batchEngineUnitConfiguration.setCompanyId(
+					_batchEngineUnitMetaInfo.getCompanyId());
+			}
+
+			return batchEngineUnitConfiguration;
 		}
 	}
 

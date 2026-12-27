@@ -107,11 +107,14 @@ public class LayoutSetLocalServiceImpl extends LayoutSetLocalServiceBaseImpl {
 		_layoutLocalService.deleteLayouts(
 			groupId, privateLayout, serviceContext);
 
-		// Logo
+		// Layout set
 
-		if (group.isStagingGroup() || !group.isOrganization() ||
-			!group.isSite()) {
+		if (!group.isStagingGroup() && group.isOrganization() &&
+			group.isSite()) {
 
+			layoutSet = layoutSetPersistence.update(initLayoutSet(layoutSet));
+		}
+		else {
 			try {
 				_imageLocalService.deleteImage(layoutSet.getLogoId());
 			}
@@ -122,20 +125,7 @@ public class LayoutSetLocalServiceImpl extends LayoutSetLocalServiceBaseImpl {
 						noSuchImageException);
 				}
 			}
-		}
 
-		// Layout set
-
-		if (!group.isStagingGroup() && group.isOrganization() &&
-			group.isSite()) {
-
-			layoutSet = initLayoutSet(layoutSet);
-
-			layoutSet.setLogoId(layoutSet.getLogoId());
-
-			layoutSet = layoutSetPersistence.update(layoutSet);
-		}
-		else {
 			layoutSetPersistence.removeByG_P(groupId, privateLayout);
 		}
 

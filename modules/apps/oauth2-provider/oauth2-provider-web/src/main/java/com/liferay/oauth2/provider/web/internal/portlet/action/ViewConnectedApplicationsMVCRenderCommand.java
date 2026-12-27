@@ -24,15 +24,11 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
-
-import java.util.Collections;
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -59,28 +55,31 @@ public class ViewConnectedApplicationsMVCRenderCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		List<OAuth2Authorization> userOAuth2Authorizations =
-			Collections.emptyList();
+		OAuth2Authorization oAuth2Authorization = null;
+
+		long oAuth2AuthorizationId = ParamUtil.getLong(
+			renderRequest, "oAuth2AuthorizationId");
 
 		try {
-			userOAuth2Authorizations =
-				_oAuth2AuthorizationService.getUserOAuth2Authorizations(
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+			for (OAuth2Authorization userOAuth2Authorization :
+					_oAuth2AuthorizationService.getUserOAuth2Authorizations(
+						QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+				if (userOAuth2Authorization.getOAuth2AuthorizationId() ==
+						oAuth2AuthorizationId) {
+
+					oAuth2Authorization = userOAuth2Authorization;
+
+					break;
+				}
+			}
 		}
 		catch (PortalException portalException) {
 			_log.error(
 				"Unable to load user OAuth 2 authorizations", portalException);
 		}
 
-		long oAuth2AuthorizationId = ParamUtil.getLong(
-			renderRequest, "oAuth2AuthorizationId");
-
-		if (!ListUtil.exists(
-				userOAuth2Authorizations,
-				userOAuth2Authorization ->
-					userOAuth2Authorization.getOAuth2AuthorizationId() ==
-						oAuth2AuthorizationId)) {
-
+		if (oAuth2Authorization == null) {
 			OAuth2ConnectedApplicationsPortletDisplayContext
 				oAuth2ConnectedApplicationsPortletDisplayContext =
 					new OAuth2ConnectedApplicationsPortletDisplayContext(
@@ -92,20 +91,6 @@ public class ViewConnectedApplicationsMVCRenderCommand
 				oAuth2ConnectedApplicationsPortletDisplayContext);
 
 			return "/connected_applications/view.jsp";
-		}
-
-		OAuth2Authorization oAuth2Authorization = null;
-
-		for (OAuth2Authorization userOAuth2Authorization :
-				userOAuth2Authorizations) {
-
-			if (userOAuth2Authorization.getOAuth2AuthorizationId() ==
-					oAuth2AuthorizationId) {
-
-				oAuth2Authorization = userOAuth2Authorization;
-
-				break;
-			}
 		}
 
 		AssignableScopes assignableScopes = new AssignableScopes(

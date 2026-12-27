@@ -55,7 +55,7 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ListTypeConstants;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -129,7 +129,6 @@ import org.junit.rules.TestName;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -153,10 +152,8 @@ public class AccountEntryLocalServiceTest {
 		Bundle bundle = FrameworkUtil.getBundle(
 			AccountEntryLocalServiceTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		_serviceRegistration = bundleContext.registerService(
-			ModelListener.class, _testAccountEntryModelListener, null);
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			bundle.getBundleContext(), _testAccountEntryModelListener, null);
 	}
 
 	@AfterClass

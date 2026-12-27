@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.model;
 
-import com.liferay.portal.kernel.xml.QName;
-
 import jakarta.servlet.ServletContext;
 
 import java.io.Serializable;
@@ -34,8 +32,6 @@ public interface PortletApp extends Serializable {
 	public void addPublicRenderParameter(
 		PublicRenderParameter publicRenderParameter);
 
-	public void addPublicRenderParameter(String identifier, QName qName);
-
 	public void addServletURLPatterns(Set<String> servletURLPatterns);
 
 	public Map<String, String[]> getContainerRuntimeOptions();
@@ -51,8 +47,6 @@ public interface PortletApp extends Serializable {
 	public PortletFilter getPortletFilter(String filterName);
 
 	public Set<PortletFilter> getPortletFilters();
-
-	public PortletURLListener getPortletURLListener(String listenerClass);
 
 	public Set<PortletURLListener> getPortletURLListeners();
 

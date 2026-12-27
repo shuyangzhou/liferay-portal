@@ -60,10 +60,6 @@ public class BrowserModulesResolution {
 		_explanation.add(0, sb.toString());
 	}
 
-	public void addWarning(String warning) {
-		_warnings.add(warning);
-	}
-
 	public void dedentExplanation() {
 		_explainIndentation--;
 	}
@@ -146,19 +142,6 @@ public class BrowserModulesResolution {
 				"pathMap", _pathsMap
 			).put(
 				"resolvedModules", _resolvedModuleNames
-			).put(
-				"warnings",
-				() -> {
-					if (_warnings.isEmpty()) {
-						return null;
-					}
-
-					List<String> sortedWarnings = new ArrayList<>(_warnings);
-
-					Collections.sort(sortedWarnings);
-
-					return sortedWarnings;
-				}
 			).build());
 	}
 
@@ -173,6 +156,5 @@ public class BrowserModulesResolution {
 	private final Map<String, String> _pathsMap = new HashMap<>();
 	private final Set<String> _processedModuleNames = new HashSet<>();
 	private final List<String> _resolvedModuleNames = new ArrayList<>();
-	private final Set<String> _warnings = new HashSet<>();
 
 }

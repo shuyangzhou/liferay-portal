@@ -11,6 +11,9 @@ import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.account.service.AccountGroupRelLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
+import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
+import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
+import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemLocalService;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.service.CommercePriceEntryLocalService;
@@ -32,6 +35,7 @@ import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CPDefinitionSpecificationOptionValue;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceOptionValueRel;
+import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.model.CPSpecificationOption;
 import com.liferay.commerce.product.model.CProduct;
@@ -47,6 +51,7 @@ import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalServi
 import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueLocalService;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceOptionValueRelLocalService;
+import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalServiceUtil;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
@@ -57,6 +62,7 @@ import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.commerce.product.util.comparator.CPDefinitionModifiedDateComparator;
 import com.liferay.commerce.service.CPDefinitionInventoryLocalService;
+import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -642,6 +648,39 @@ public class CPDefinitionLocalServiceTest {
 	}
 
 	@Test
+	public void testCloneCPDefinitionCPInstanceUnitOfMeasures()
+		throws Exception {
+
+		frutillaRule.scenario(
+			"Duplicate a product whose SKU has units of measure"
+		).given(
+			"A SKU with a price and stock for each of its two units of measure"
+		).when(
+			"The product is duplicated"
+		).then(
+			"The SKU of the duplicate has the units of measure and their " +
+				"prices, and the stock is unchanged"
+		);
+
+		CPInstance cpInstance = _addCPInstanceWithCPInstanceUnitOfMeasures();
+
+		CPDefinition cpDefinition = _cpDefinitionLocalService.cloneCPDefinition(
+			TestPropsValues.getUserId(), cpInstance.getCPDefinitionId(),
+			cpInstance.getGroupId(), _serviceContext);
+
+		CPInstance clonedCPInstance = _cpInstanceLocalService.getCPInstance(
+			cpDefinition.getCPDefinitionId(), cpInstance.getSku());
+
+		Assert.assertNotEquals(
+			cpInstance.getCPInstanceUuid(),
+			clonedCPInstance.getCPInstanceUuid());
+
+		_assertCPInstanceUnitOfMeasures(clonedCPInstance);
+
+		_assertCPInstanceUnitOfMeasures(cpInstance);
+	}
+
+	@Test
 	public void testCloneCPDefinitionOptionRelExternalReferenceCodes()
 		throws Exception {
 
@@ -736,6 +775,7 @@ public class CPDefinitionLocalServiceTest {
 		_testCopyCPDefinitionDoesNotCopyDraftCPDefinition();
 		_testCopyCPDefinitionOptionRelExternalReferenceCodes();
 		_testCopyCPDefinitionReturnsExistingDraftCPDefinition();
+		_testCopyCPDefinitionWithCPInstanceUnitOfMeasures();
 		_testCopyCPDefinitionWithDifferentGroupId();
 		_testCopyCPDefinitionWithSKUCombinations();
 		_testCopyCPDefinitionWithVersioningDisabled();
@@ -1251,6 +1291,52 @@ public class CPDefinitionLocalServiceTest {
 			true, _serviceContext);
 	}
 
+	private CPInstance _addCPInstanceWithCPInstanceUnitOfMeasures()
+		throws Exception {
+
+		_commerceInventoryWarehouse =
+			CommerceInventoryTestUtil.addCommerceInventoryWarehouse(
+				_serviceContext);
+
+		CPInstance cpInstance = CPTestUtil.addCPInstanceWithRandomSku(
+			_commerceCatalog.getGroupId(), new BigDecimal(5));
+
+		CPTestUtil.addCPInstanceUnitOfMeasure(
+			cpInstance.getGroupId(), cpInstance.getCPInstanceId(), "piece",
+			BigDecimal.ONE, cpInstance.getSku());
+		CPTestUtil.addCPInstanceUnitOfMeasure(
+			cpInstance.getGroupId(), cpInstance.getCPInstanceId(), "box",
+			new BigDecimal(12), cpInstance.getSku());
+
+		CommercePriceList commercePriceList =
+			_commercePriceListLocalService.fetchCatalogBaseCommercePriceList(
+				cpInstance.getGroupId());
+
+		CommercePriceEntry commercePriceEntry =
+			_commercePriceEntryLocalService.fetchCommercePriceEntry(
+				commercePriceList.getCommercePriceListId(),
+				cpInstance.getCPInstanceUuid(), "box");
+
+		_commercePriceEntryLocalService.updatePricingInfo(
+			commercePriceEntry.getCommercePriceEntryId(),
+			commercePriceEntry.isBulkPricing(), new BigDecimal(50), false,
+			BigDecimal.ZERO, "box", _serviceContext);
+
+		_commerceInventoryWarehouseItemLocalService.
+			addOrUpdateCommerceInventoryWarehouseItem(
+				null, cpInstance.getCompanyId(), TestPropsValues.getUserId(),
+				_commerceInventoryWarehouse.getCommerceInventoryWarehouseId(),
+				new BigDecimal(20), BigDecimal.ZERO, cpInstance.getSku(),
+				"piece");
+		_commerceInventoryWarehouseItemLocalService.
+			addOrUpdateCommerceInventoryWarehouseItem(
+				null, cpInstance.getCompanyId(), TestPropsValues.getUserId(),
+				_commerceInventoryWarehouse.getCommerceInventoryWarehouseId(),
+				new BigDecimal(3), BigDecimal.ZERO, cpInstance.getSku(), "box");
+
+		return cpInstance;
+	}
+
 	private void _assertCPConfigurationEntry(
 		CPConfigurationEntry expectedCPConfigurationEntry,
 		CPConfigurationEntry actualCPConfigurationEntry) {
@@ -1274,6 +1360,68 @@ public class CPDefinitionLocalServiceTest {
 			BigDecimalUtil.eq(
 				expectedCPConfigurationEntry.getMaxOrderQuantity(),
 				actualCPConfigurationEntry.getMaxOrderQuantity()));
+	}
+
+	private void _assertCPInstanceUnitOfMeasure(
+		CPInstance cpInstance, BigDecimal expectedIncrementalOrderQuantity,
+		BigDecimal expectedPrice, int expectedPriceEntriesCount,
+		BigDecimal expectedStockQuantity, String key) {
+
+		CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+			_cpInstanceUnitOfMeasureLocalService.fetchCPInstanceUnitOfMeasure(
+				cpInstance.getCPInstanceId(), key);
+
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				expectedIncrementalOrderQuantity,
+				cpInstanceUnitOfMeasure.getIncrementalOrderQuantity()));
+
+		List<CommercePriceEntry> commercePriceEntries =
+			_commercePriceEntryLocalService.getCommercePriceEntries(
+				cpInstance.getCPInstanceUuid(),
+				expectedIncrementalOrderQuantity, key);
+
+		Assert.assertEquals(
+			commercePriceEntries.toString(), expectedPriceEntriesCount,
+			commercePriceEntries.size());
+
+		CommercePriceList commercePriceList =
+			_commercePriceListLocalService.fetchCatalogBaseCommercePriceList(
+				cpInstance.getGroupId());
+
+		CommercePriceEntry commercePriceEntry =
+			_commercePriceEntryLocalService.fetchCommercePriceEntry(
+				commercePriceList.getCommercePriceListId(),
+				cpInstance.getCPInstanceUuid(), key);
+
+		Assert.assertTrue(
+			BigDecimalUtil.eq(expectedPrice, commercePriceEntry.getPrice()));
+
+		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
+			_commerceInventoryWarehouseItemLocalService.
+				fetchCommerceInventoryWarehouseItem(
+					_commerceInventoryWarehouse.
+						getCommerceInventoryWarehouseId(),
+					cpInstance.getSku(), key);
+
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				expectedStockQuantity,
+				commerceInventoryWarehouseItem.getQuantity()));
+	}
+
+	private void _assertCPInstanceUnitOfMeasures(CPInstance cpInstance) {
+		Assert.assertEquals(
+			2,
+			_cpInstanceUnitOfMeasureLocalService.
+				getCPInstanceUnitOfMeasuresCount(cpInstance.getCPInstanceId()));
+
+		_assertCPInstanceUnitOfMeasure(
+			cpInstance, BigDecimal.ONE, new BigDecimal(5), 1,
+			new BigDecimal(20), "piece");
+		_assertCPInstanceUnitOfMeasure(
+			cpInstance, new BigDecimal(12), new BigDecimal(50), 2,
+			new BigDecimal(3), "box");
 	}
 
 	private void _assertPublished(CPDefinition cpDefinition) throws Exception {
@@ -1883,6 +2031,56 @@ public class CPDefinitionLocalServiceTest {
 				CPDefinitionTestUtil.getCProductCPDefinitionsCount(
 					cpDefinition1.getCProductId(),
 					WorkflowConstants.STATUS_DRAFT));
+		}
+	}
+
+	private void _testCopyCPDefinitionWithCPInstanceUnitOfMeasures()
+		throws Exception {
+
+		frutillaRule.scenario(
+			"Create a new version of a product whose SKU has units of measure"
+		).given(
+			"A SKU with a price and stock for each of its two units of measure"
+		).when(
+			"A new version of the product is created and published"
+		).then(
+			"The SKU of the new version has the units of measure, and their " +
+				"prices and stock are unchanged"
+		);
+
+		CPInstance cpInstance = _addCPInstanceWithCPInstanceUnitOfMeasures();
+
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						CProductVersionConfiguration.class.getName(),
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).put(
+							"versionThreshold", 5
+						).build())) {
+
+			CPDefinition cpDefinition =
+				_cpDefinitionLocalService.copyCPDefinition(
+					cpInstance.getCPDefinitionId(), cpInstance.getGroupId(),
+					WorkflowConstants.STATUS_DRAFT);
+
+			CPInstance copiedCPInstance = _cpInstanceLocalService.getCPInstance(
+				cpDefinition.getCPDefinitionId(), cpInstance.getSku());
+
+			Assert.assertEquals(
+				cpInstance.getCPInstanceUuid(),
+				copiedCPInstance.getCPInstanceUuid());
+
+			_assertCPInstanceUnitOfMeasures(copiedCPInstance);
+
+			_cpDefinitionLocalService.updateStatus(
+				TestPropsValues.getUserId(), cpDefinition.getCPDefinitionId(),
+				WorkflowConstants.STATUS_APPROVED, _serviceContext,
+				Collections.emptyMap());
+
+			_assertCPInstanceUnitOfMeasures(copiedCPInstance);
 		}
 	}
 
@@ -3304,6 +3502,13 @@ public class CPDefinitionLocalServiceTest {
 	@Inject
 	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
 
+	@DeleteAfterTestRun
+	private CommerceInventoryWarehouse _commerceInventoryWarehouse;
+
+	@Inject
+	private CommerceInventoryWarehouseItemLocalService
+		_commerceInventoryWarehouseItemLocalService;
+
 	@Inject
 	private CommercePriceEntryLocalService _commercePriceEntryLocalService;
 
@@ -3351,6 +3556,10 @@ public class CPDefinitionLocalServiceTest {
 	@Inject
 	private CPInstanceOptionValueRelLocalService
 		_cpInstanceOptionValueRelLocalService;
+
+	@Inject
+	private CPInstanceUnitOfMeasureLocalService
+		_cpInstanceUnitOfMeasureLocalService;
 
 	@DeleteAfterTestRun
 	private final List<CPOption> _cpOptions = new ArrayList<>();

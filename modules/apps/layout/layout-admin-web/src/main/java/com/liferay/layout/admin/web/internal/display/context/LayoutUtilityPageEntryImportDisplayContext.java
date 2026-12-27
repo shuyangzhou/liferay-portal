@@ -201,20 +201,12 @@ public class LayoutUtilityPageEntryImportDisplayContext {
 				layoutsImporterResultEntries) {
 
 			List<LayoutsImporterResultEntry>
-				statusLayoutsImporterResultEntries = new ArrayList<>();
-
-			LayoutsImporterResultEntry.Status status =
-				layoutsImporterResultEntry.getStatus();
-
-			if (layoutsImporterResultEntryMap.get(status) != null) {
 				statusLayoutsImporterResultEntries =
-					layoutsImporterResultEntryMap.get(status);
-			}
+					layoutsImporterResultEntryMap.computeIfAbsent(
+						layoutsImporterResultEntry.getStatus(),
+						status -> new ArrayList<>());
 
 			statusLayoutsImporterResultEntries.add(layoutsImporterResultEntry);
-
-			layoutsImporterResultEntryMap.put(
-				status, statusLayoutsImporterResultEntries);
 		}
 
 		_layoutsImporterResultEntryMap = layoutsImporterResultEntryMap;

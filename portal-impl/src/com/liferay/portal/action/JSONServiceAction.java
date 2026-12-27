@@ -12,8 +12,6 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.json.JSONSerializable;
-import com.liferay.portal.kernel.json.JSONSerializer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.access.control.AccessControlThreadLocal;
@@ -563,20 +561,6 @@ public class JSONServiceAction extends JSONAction {
 	@Override
 	protected String getReroutePath() {
 		return _REROUTE_PATH;
-	}
-
-	protected String getReturnValue(Object returnObject) {
-		if (returnObject instanceof JSONSerializable) {
-			JSONSerializable jsonSerializable = (JSONSerializable)returnObject;
-
-			return jsonSerializable.toJSONString();
-		}
-
-		JSONSerializer jsonSerializer = JSONFactoryUtil.createJSONSerializer();
-
-		jsonSerializer.exclude("*.class");
-
-		return jsonSerializer.serializeDeep(returnObject);
 	}
 
 	protected String[] getStringArrayFromJSON(

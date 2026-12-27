@@ -159,12 +159,14 @@ public class ObjectEntryInfoItemCreator
 						objectDefinition, objectEntry));
 			}
 
+			long objectEntryId = GetterUtil.getLong(objectEntry.getId());
+
 			ObjectEntry serviceBuilderObjectEntry =
-				_objectEntryLocalService.createObjectEntry(
-					GetterUtil.getLong(objectEntry.getId()));
+				_objectEntryLocalService.createObjectEntry(objectEntryId);
 
 			serviceBuilderObjectEntry.setExternalReferenceCode(
 				objectEntry.getExternalReferenceCode());
+			serviceBuilderObjectEntry.setHeadObjectEntryId(objectEntryId);
 			serviceBuilderObjectEntry.setObjectDefinitionId(
 				objectDefinition.getObjectDefinitionId());
 

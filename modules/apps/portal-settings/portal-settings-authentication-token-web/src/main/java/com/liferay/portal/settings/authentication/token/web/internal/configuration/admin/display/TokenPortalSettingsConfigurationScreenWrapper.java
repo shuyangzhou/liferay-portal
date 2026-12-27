@@ -7,7 +7,6 @@ package com.liferay.portal.settings.authentication.token.web.internal.configurat
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
@@ -30,9 +29,6 @@ public class TokenPortalSettingsConfigurationScreenWrapper
 		return _portalSettingsConfigurationScreenFactory.create(
 			new TokenPortalSettingsConfigurationScreenContributor());
 	}
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private PortalSettingsConfigurationScreenFactory
@@ -68,7 +64,7 @@ public class TokenPortalSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getName(Locale locale) {
-			return _language.get(locale, "token-configuration-name");
+			return "token-configuration-name";
 		}
 
 		@Override

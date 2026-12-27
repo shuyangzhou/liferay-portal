@@ -37,10 +37,6 @@ public class LongWrapper
 		return 0;
 	}
 
-	public long decrement() {
-		return --_value;
-	}
-
 	public long getValue() {
 		return _value;
 	}

@@ -43,6 +43,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -375,9 +376,12 @@ public class CommerceMediaServlet extends HttpServlet {
 					return;
 				}
 
+				PermissionChecker permissionChecker =
+					PermissionThreadLocal.getPermissionChecker();
+
 				if (!_commerceVirtualOrderItemFileEntryModelResourcePermission.
 						contains(
-							PermissionThreadLocal.getPermissionChecker(),
+							permissionChecker,
 							commerceVirtualOrderItemFileEntry,
 							CommerceVirtualOrderActionKeys.
 								DOWNLOAD_COMMERCE_VIRTUAL_ORDER_ITEM)) {
@@ -398,9 +402,15 @@ public class CommerceMediaServlet extends HttpServlet {
 					fileEntry.getMimeType(),
 					HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT);
 
-				_commerceVirtualOrderItemFileEntryLocalService.incrementUsages(
-					commerceVirtualOrderItemFileEntry.
-						getCommerceVirtualOrderItemFileEntryId());
+				if (!permissionChecker.isCompanyAdmin() &&
+					!permissionChecker.isGroupAdmin(
+						commerceVirtualOrderItemFileEntry.getGroupId())) {
+
+					_commerceVirtualOrderItemFileEntryLocalService.
+						incrementUsages(
+							commerceVirtualOrderItemFileEntry.
+								getCommerceVirtualOrderItemFileEntryId());
+				}
 
 				return;
 			}

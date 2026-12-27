@@ -7,15 +7,12 @@ package com.liferay.frontend.data.set.internal.provider.search;
 
 import com.liferay.frontend.data.set.provider.search.FDSKeywordsFactory;
 import com.liferay.frontend.data.set.provider.search.FDSKeywordsFactoryRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,24 +30,14 @@ public class FDSKeywordsFactoryRegistryImpl
 
 	@Override
 	public List<FDSKeywordsFactory> getFDSKeywordsFactories() {
-		List<FDSKeywordsFactory> filterFactories = new ArrayList<>();
-
-		List<ServiceWrapper<FDSKeywordsFactory>> filterFactoryServiceWrappers =
-			ListUtil.fromCollection(_serviceTrackerMap.values());
-
-		for (ServiceWrapper<FDSKeywordsFactory> filterFactoryServiceWrapper :
-				filterFactoryServiceWrappers) {
-
-			filterFactories.add(filterFactoryServiceWrapper.getService());
-		}
-
-		return Collections.unmodifiableList(filterFactories);
+		return Collections.unmodifiableList(
+			ListUtil.fromCollection(_serviceTrackerMap.values()));
 	}
 
 	@Override
 	public FDSKeywordsFactory getFDSKeywordsFactory(String fdsDataProviderKey) {
-		ServiceWrapper<FDSKeywordsFactory> fdsKeywordsFactory =
-			_serviceTrackerMap.getService(fdsDataProviderKey);
+		FDSKeywordsFactory fdsKeywordsFactory = _serviceTrackerMap.getService(
+			fdsDataProviderKey);
 
 		if (fdsKeywordsFactory == null) {
 			if (_log.isDebugEnabled()) {
@@ -62,15 +49,13 @@ public class FDSKeywordsFactoryRegistryImpl
 			return new FDSKeywordsFactoryImpl();
 		}
 
-		return fdsKeywordsFactory.getService();
+		return fdsKeywordsFactory;
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FDSKeywordsFactory.class, "fds.data.provider.key",
-			ServiceTrackerCustomizerFactory.<FDSKeywordsFactory>serviceWrapper(
-				bundleContext));
+			bundleContext, FDSKeywordsFactory.class, "fds.data.provider.key");
 	}
 
 	@Deactivate
@@ -81,7 +66,6 @@ public class FDSKeywordsFactoryRegistryImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSKeywordsFactoryRegistryImpl.class);
 
-	private ServiceTrackerMap<String, ServiceWrapper<FDSKeywordsFactory>>
-		_serviceTrackerMap;
+	private ServiceTrackerMap<String, FDSKeywordsFactory> _serviceTrackerMap;
 
 }

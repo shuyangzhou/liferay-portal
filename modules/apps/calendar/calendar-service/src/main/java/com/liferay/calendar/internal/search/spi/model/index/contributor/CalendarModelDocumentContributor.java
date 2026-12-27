@@ -11,10 +11,7 @@ import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.CalendarResourceLocalService;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -35,12 +32,6 @@ public class CalendarModelDocumentContributor
 			Field.DESCRIPTION, calendar.getDescriptionMap(), true);
 		document.addLocalizedKeyword(Field.NAME, calendar.getNameMap(), true);
 		document.addKeyword("calendarId", calendar.getCalendarId());
-
-		Locale defaultLocale = LocaleUtil.getSiteDefault();
-
-		String defaultLanguageId = LocaleUtil.toLanguageId(defaultLocale);
-
-		document.addText("defaultLanguageId", defaultLanguageId);
 
 		CalendarResource calendarResource =
 			calendarResourceLocalService.fetchCalendarResource(

@@ -16,10 +16,7 @@ import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.portal.kernel.exception.PortalException;
 
-import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletRequest;
-
-import java.io.IOException;
 
 import java.util.List;
 
@@ -28,10 +25,6 @@ import java.util.List;
  * @author Alessio Antonio Rendina
  */
 public interface ActionHelper {
-
-	public List<CPAttachmentFileEntry> getCPAttachmentFileEntries(
-			PortletRequest portletRequest)
-		throws PortalException;
 
 	public CPAttachmentFileEntry getCPAttachmentFileEntry(
 			PortletRequest portletRequest)
@@ -43,15 +36,7 @@ public interface ActionHelper {
 	public CPDefinitionLink getCPDefinitionLink(PortletRequest portletRequest)
 		throws PortalException;
 
-	public List<CPDefinitionLink> getCPDefinitionLinks(
-			PortletRequest portletRequest)
-		throws PortalException;
-
 	public CPDefinitionOptionRel getCPDefinitionOptionRel(
-			PortletRequest portletRequest)
-		throws PortalException;
-
-	public List<CPDefinitionOptionRel> getCPDefinitionOptionRels(
 			PortletRequest portletRequest)
 		throws PortalException;
 
@@ -59,25 +44,9 @@ public interface ActionHelper {
 			PortletRequest portletRequest)
 		throws PortalException;
 
-	public List<CPDefinitionOptionValueRel> getCPDefinitionOptionValueRels(
-			long cpDefinitionOptionRelId)
-		throws PortalException;
-
-	public List<CPDefinitionOptionValueRel> getCPDefinitionOptionValueRels(
-			PortletRequest portletRequest)
-		throws PortalException;
-
 	public CPDefinitionSpecificationOptionValue
 			getCPDefinitionSpecificationOptionValue(
 				PortletRequest portletRequest)
-		throws PortalException;
-
-	public List<CPDefinitionSpecificationOptionValue>
-			getCPDefinitionSpecificationOptionValues(
-				PortletRequest portletRequest)
-		throws PortalException;
-
-	public List<CPDefinition> getCPDefinitions(PortletRequest portletRequest)
 		throws PortalException;
 
 	public CPInstance getCPInstance(PortletRequest portletRequest)
@@ -87,20 +56,8 @@ public interface ActionHelper {
 			PortletRequest portletRequest)
 		throws PortalException;
 
-	public List<CPInstance> getCPInstances(PortletRequest portletRequest)
-		throws PortalException;
-
 	public CPType getCPType(String name);
 
 	public List<CPType> getCPTypes();
-
-	public List<CPDefinitionOptionRel> getSkuContributorCPDefinitionOptionRels(
-			long cpDefinitionId)
-		throws PortalException;
-
-	public void writeJSON(
-			PortletRequest portletRequest, ActionResponse actionResponse,
-			Object object)
-		throws IOException;
 
 }

@@ -139,8 +139,10 @@ public class DLOpenerGoogleDriveManagerTest {
 				Object dlOpenerGoogleDriveFileReference =
 					ReflectionTestUtil.invoke(
 						_dlOpenerGoogleDriveManager, "checkOut",
-						new Class<?>[] {long.class, FileEntry.class},
-						_user.getUserId(), fileEntry);
+						new Class<?>[] {
+							boolean.class, FileEntry.class, long.class
+						},
+						false, fileEntry, _user.getUserId());
 
 				Assert.assertEquals(
 					"\ufeff" + StringUtil.read(fileEntry.getContentStream()),

@@ -57,7 +57,6 @@ import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.sort.FieldSort;
 import com.liferay.portal.search.sort.NestedSort;
 import com.liferay.portal.search.sort.Sort;
-import com.liferay.portal.search.sort.SortBuilderFactory;
 import com.liferay.portal.search.sort.SortOrder;
 import com.liferay.portal.search.sort.Sorts;
 
@@ -315,11 +314,6 @@ public class DDMIndexerImpl implements DDMIndexer {
 	}
 
 	@Override
-	public String encodeName(long ddmStructureId, String fieldReference) {
-		return encodeName(ddmStructureId, fieldReference, null);
-	}
-
-	@Override
 	public String encodeName(
 		long ddmStructureId, String fieldReference, Locale locale) {
 
@@ -546,9 +540,6 @@ public class DDMIndexerImpl implements DDMIndexer {
 
 	@Reference
 	protected SearchEngineInformation searchEngineInformation;
-
-	@Reference
-	protected SortBuilderFactory sortBuilderFactory;
 
 	@Reference
 	protected Sorts sorts;
@@ -1121,7 +1112,7 @@ public class DDMIndexerImpl implements DDMIndexer {
 		String pattern = "yyyy-MM-dd";
 
 		if (type.equals(DDMFormFieldTypeConstants.DATE_TIME)) {
-			pattern = "yyyy-MM-dd hh:mm";
+			pattern = "yyyy-MM-dd HH:mm";
 		}
 
 		DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(

@@ -12,7 +12,6 @@ import java.io.Serializable;
 
 import java.math.BigDecimal;
 
-import java.util.Date;
 import java.util.Map;
 
 /**
@@ -23,10 +22,8 @@ public class CommerceReturnItem {
 	public CommerceReturnItem(ObjectEntry objectEntry) {
 		Map<String, Serializable> objectEntryValues = objectEntry.getValues();
 
-		_objectEntry = objectEntry;
+		_id = objectEntry.getPrimaryKey();
 
-		_amount = new BigDecimal(
-			String.valueOf(objectEntryValues.get("amount")));
 		_authorized = new BigDecimal(
 			String.valueOf(objectEntryValues.get("authorized")));
 		_authorizeReturnWithoutReturningProducts = GetterUtil.getBoolean(
@@ -35,11 +32,6 @@ public class CommerceReturnItem {
 					"authorizeReturnWithoutReturningProducts")));
 		_commerceOrderItemId = (long)objectEntryValues.get(
 			"r_commerceOrderItemToCommerceReturnItems_commerceOrderItemId");
-		_createDate = objectEntry.getCreateDate();
-		_currencyCode = (String)objectEntryValues.get("currencyCode");
-		_currencySymbol = (String)objectEntryValues.get("currencySymbol");
-		_externalReferenceCode = objectEntry.getExternalReferenceCode();
-		_id = objectEntry.getPrimaryKey();
 		_quantity = new BigDecimal(
 			String.valueOf(objectEntryValues.get("quantity")));
 		_received = new BigDecimal(
@@ -48,11 +40,6 @@ public class CommerceReturnItem {
 		_returnReason = (String)objectEntryValues.get("returnReason");
 		_returnResolutionMethod = (String)objectEntryValues.get(
 			"returnResolutionMethod");
-		_status = objectEntry.getStatus();
-	}
-
-	public BigDecimal getAmount() {
-		return _amount;
 	}
 
 	public BigDecimal getAuthorized() {
@@ -63,28 +50,8 @@ public class CommerceReturnItem {
 		return _commerceOrderItemId;
 	}
 
-	public Date getCreateDate() {
-		return _createDate;
-	}
-
-	public String getCurrencyCode() {
-		return _currencyCode;
-	}
-
-	public String getCurrencySymbol() {
-		return _currencySymbol;
-	}
-
-	public String getExternalReferenceCode() {
-		return _externalReferenceCode;
-	}
-
 	public long getId() {
 		return _id;
-	}
-
-	public ObjectEntry getObjectEntry() {
-		return _objectEntry;
 	}
 
 	public BigDecimal getQuantity() {
@@ -107,29 +74,18 @@ public class CommerceReturnItem {
 		return _returnResolutionMethod;
 	}
 
-	public int getStatus() {
-		return _status;
-	}
-
 	public Boolean isAuthorizeReturnWithoutReturningProducts() {
 		return _authorizeReturnWithoutReturningProducts;
 	}
 
-	private final BigDecimal _amount;
 	private final Boolean _authorizeReturnWithoutReturningProducts;
 	private final BigDecimal _authorized;
 	private final long _commerceOrderItemId;
-	private final Date _createDate;
-	private final String _currencyCode;
-	private final String _currencySymbol;
-	private final String _externalReferenceCode;
 	private final long _id;
-	private final ObjectEntry _objectEntry;
 	private final BigDecimal _quantity;
 	private final BigDecimal _received;
 	private final String _returnItemStatus;
 	private final String _returnReason;
 	private final String _returnResolutionMethod;
-	private final int _status;
 
 }

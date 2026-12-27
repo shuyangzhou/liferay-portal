@@ -219,12 +219,13 @@ public class DDMFormDisplayContext {
 			return null;
 		}
 
+		DDMForm ddmForm = getDDMForm(ddmFormInstance);
+
 		boolean maximumSubmissionLimitReached =
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				ddmFormInstance, _getHttpServletRequest(),
+				ddmForm, ddmFormInstance.getFormInstanceId(),
+				_getHttpServletRequest(),
 				_ddmFormWebConfiguration.guestUploadMaximumSubmissions());
-
-		DDMForm ddmForm = getDDMForm(ddmFormInstance);
 
 		Map<String, DDMFormField> ddmFormFieldsMap =
 			ddmForm.getDDMFormFieldsMap(true);
@@ -396,7 +397,14 @@ public class DDMFormDisplayContext {
 			DDMStructureVersion ddmStructureVersion =
 				latestApprovedDDMFormInstanceVersion.getStructureVersion();
 
-			if (Objects.equals(_ddmFormInstance.getSettings(), settings) &&
+			String description =
+				latestApprovedDDMFormInstanceVersion.getDescription();
+			String name = latestApprovedDDMFormInstanceVersion.getName();
+
+			if (Objects.equals(
+					_ddmFormInstance.getDescription(), description) &&
+				Objects.equals(_ddmFormInstance.getName(), name) &&
+				Objects.equals(_ddmFormInstance.getSettings(), settings) &&
 				(_ddmFormInstance.getStructureId() ==
 					ddmStructureVersion.getStructureId())) {
 
@@ -407,6 +415,8 @@ public class DDMFormDisplayContext {
 
 			_ddmFormInstance.setStructureId(
 				ddmStructureVersion.getStructureId());
+			_ddmFormInstance.setName(name);
+			_ddmFormInstance.setDescription(description);
 			_ddmFormInstance.setSettings(settings);
 		}
 		catch (PortalException portalException) {
@@ -417,7 +427,7 @@ public class DDMFormDisplayContext {
 				_log.debug(portalException);
 			}
 
-			return null;
+			_ddmFormInstance = null;
 		}
 
 		return _ddmFormInstance;
@@ -1006,8 +1016,6 @@ public class DDMFormDisplayContext {
 			ddmFormRenderingContext.setRedirectURL(redirectURL);
 		}
 
-		ddmFormRenderingContext.setSharedURL(isSharedURL());
-
 		if (Validator.isNull(redirectURL)) {
 			ddmFormRenderingContext.setShowCancelButton(false);
 		}
@@ -1020,35 +1028,36 @@ public class DDMFormDisplayContext {
 	}
 
 	protected DDMForm getDDMForm() throws PortalException {
-		DDMFormInstance ddmFormInstance = getFormInstance();
+		if (_ddmForm != null) {
+			return _ddmForm;
+		}
 
-		DDMStructure ddmStructure = ddmFormInstance.getStructure();
-
-		return ddmStructure.getDDMForm();
-	}
-
-	protected DDMForm getDDMForm(DDMFormInstance ddmFormInstance)
-		throws PortalException {
-
-		DDMForm ddmForm = null;
+		DDMStructureVersion ddmStructureVersion = null;
 
 		if (isPreview()) {
+			DDMFormInstance ddmFormInstance = getFormInstance();
+
 			DDMStructure ddmStructure = ddmFormInstance.getStructure();
 
-			DDMStructureVersion latestStructureVersion =
-				ddmStructure.getLatestStructureVersion();
-
-			ddmForm = latestStructureVersion.getDDMForm();
+			ddmStructureVersion = ddmStructure.getLatestStructureVersion();
 		}
 		else {
 			DDMFormInstanceVersion latestDDMFormInstanceVersion =
 				_getLatestApprovedDDMFormInstanceVersion();
 
-			DDMStructureVersion ddmStructureVersion =
+			ddmStructureVersion =
 				latestDDMFormInstanceVersion.getStructureVersion();
-
-			ddmForm = ddmStructureVersion.getDDMForm();
 		}
+
+		_ddmForm = ddmStructureVersion.getDDMForm();
+
+		return _ddmForm;
+	}
+
+	protected DDMForm getDDMForm(DDMFormInstance ddmFormInstance)
+		throws PortalException {
+
+		DDMForm ddmForm = new DDMForm(getDDMForm());
 
 		DDMFormDisplayContextUtil.addCaptchaDDMFormField(
 			ddmForm, ddmFormInstance.getSettingsModel(), _renderRequest);
@@ -1259,6 +1268,7 @@ public class DDMFormDisplayContext {
 
 	private Boolean _autosaveEnabled;
 	private final String _containerId;
+	private DDMForm _ddmForm;
 	private final DDMFormFieldOptionsFactory _ddmFormFieldOptionsFactory;
 	private final DDMFormFieldTypeServicesRegistry
 		_ddmFormFieldTypeServicesRegistry;

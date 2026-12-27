@@ -1257,8 +1257,12 @@ public class PatcherBuildUtil {
 		}
 
 		PatcherBuild childPatcherBuild =
-			PatcherBuildLocalServiceUtil.createPatcherBuild(0);
+			PatcherBuildLocalServiceUtil.createPatcherBuild(
+				CounterLocalServiceUtil.increment());
 
+		childPatcherBuild.setCompanyId(parentPatcherBuild.getCompanyId());
+		childPatcherBuild.setUserId(parentPatcherBuild.getUserId());
+		childPatcherBuild.setUserName(parentPatcherBuild.getUserName());
 		childPatcherBuild.setChildBuild(true);
 		childPatcherBuild.setName(patcherBuildName);
 		childPatcherBuild.setKey(key);
@@ -1453,7 +1457,7 @@ public class PatcherBuildUtil {
 
 		PatcherBuild latestKeyBuild = fetchPatcherBuildByLatestKeyBuild(key);
 
-		if (PatcherBuildRelUtil.hasParentPatcherBuilds(patcherBuild)) {
+		if (patcherBuild.isChildBuild()) {
 			if (latestKeyBuild != null) {
 				patcherBuild.setKeyVersion(
 					BigDecimalUtil.add(latestKeyBuild.getKeyVersion(), 0.1));
@@ -1505,7 +1509,7 @@ public class PatcherBuildUtil {
 
 				PatcherBuildLocalServiceUtil.updatePatcherBuild(
 					latestSupportTicketBuild.getPatcherBuildId(),
-					latestSupportTicketBuild.isLatestBuild(), false);
+					latestSupportTicketBuild.isLatestKeyBuild(), false);
 			}
 		}
 

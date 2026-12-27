@@ -176,20 +176,13 @@ public class LayoutSetPrototypeImportBackgroundTaskExecutor
 	}
 
 	protected boolean isCancelPropagationImportTask() {
-		try {
-			LayoutSetPrototypeConfiguration layoutSetPrototypeConfiguration =
-				_getLayoutSetPrototypeConfiguration();
+		LayoutSetPrototypeConfiguration layoutSetPrototypeConfiguration =
+			_getLayoutSetPrototypeConfiguration();
 
-			if ((layoutSetPrototypeConfiguration != null) &&
-				layoutSetPrototypeConfiguration.cancelPropagationImportTask()) {
+		if ((layoutSetPrototypeConfiguration != null) &&
+			layoutSetPrototypeConfiguration.cancelPropagationImportTask()) {
 
-				return true;
-			}
-
-			return false;
-		}
-		catch (Exception exception) {
-			_log.error(exception);
+			return true;
 		}
 
 		return false;

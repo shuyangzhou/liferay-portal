@@ -76,8 +76,7 @@ public class SiteNavigationBreadcrumbDisplayContextTest {
 
 		_groupLocalServiceUtilMockedStatic.verify(
 			() -> GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
-				group.getExternalReferenceCode(), 0L),
-			Mockito.times(2));
+				group.getExternalReferenceCode(), 0L));
 	}
 
 	private void _assertSiteNavigationBreadcrumbDisplayContext(

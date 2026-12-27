@@ -7,7 +7,6 @@ package com.liferay.portal.spring.aop;
 
 import com.liferay.portal.dao.orm.hibernate.SessionFactoryImpl;
 import com.liferay.portal.dao.orm.hibernate.VerifySessionFactoryWrapper;
-import com.liferay.portal.kernel.aop.SkipAop;
 import com.liferay.portal.kernel.dao.orm.SessionFactory;
 import com.liferay.portal.kernel.service.persistence.impl.BasePersistenceImpl;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -19,12 +18,8 @@ import com.liferay.portal.spring.hibernate.PortalTransactionManager;
 import com.liferay.portal.spring.hibernate.PortletHibernateConfiguration;
 import com.liferay.portal.spring.hibernate.PortletTransactionManager;
 import com.liferay.portal.spring.transaction.DefaultTransactionExecutor;
-import com.liferay.portal.spring.transaction.TransactionExecutor;
 import com.liferay.portal.spring.transaction.TransactionInvokerImpl;
 import com.liferay.portal.spring.transaction.TransactionManagerFactory;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.sql.DataSource;
 
@@ -51,23 +46,6 @@ public class AopConfigurableApplicationContextConfigurator
 		configurableApplicationContext.addBeanFactoryPostProcessor(
 			new AopBeanFactoryPostProcessor(
 				configurableApplicationContext.getClassLoader()));
-	}
-
-	public static class ServiceBeanMatcher implements BeanMatcher {
-
-		@Override
-		public boolean match(Class<?> beanClass, String beanName) {
-			if (beanName.endsWith(_SERVICE_SUFFIX) &&
-				(beanClass.getAnnotation(SkipAop.class) == null)) {
-
-				return true;
-			}
-
-			return false;
-		}
-
-		private static final String _SERVICE_SUFFIX = "Service";
-
 	}
 
 	private static class AopBeanFactoryPostProcessor
@@ -237,41 +215,6 @@ public class AopConfigurableApplicationContextConfigurator
 
 		private final DataSource _dataSource;
 		private final SessionFactory _sessionFactory;
-
-	}
-
-	private static class ServiceBeanAutoProxyCreator
-		extends BaseServiceBeanAutoProxyCreator {
-
-		public void destroy() {
-			for (AopInvocationHandler aopInvocationHandler :
-					_aopInvocationHandlers) {
-
-				AopCacheManager.destroy(aopInvocationHandler);
-			}
-		}
-
-		@Override
-		protected AopInvocationHandler createAopInvocationHandler(Object bean) {
-			AopInvocationHandler aopInvocationHandler = AopCacheManager.create(
-				bean, _transactionExecutor);
-
-			_aopInvocationHandlers.add(aopInvocationHandler);
-
-			return aopInvocationHandler;
-		}
-
-		private ServiceBeanAutoProxyCreator(
-			ClassLoader classLoader, TransactionExecutor transactionExecutor) {
-
-			super(new ServiceBeanMatcher(), classLoader);
-
-			_transactionExecutor = transactionExecutor;
-		}
-
-		private final List<AopInvocationHandler> _aopInvocationHandlers =
-			new ArrayList<>();
-		private final TransactionExecutor _transactionExecutor;
 
 	}
 

@@ -107,11 +107,6 @@ public class TestClusterChannel implements ClusterChannel {
 	}
 
 	@Override
-	public String getClusterName() {
-		return _clusterName;
-	}
-
-	@Override
 	public ClusterReceiver getClusterReceiver() {
 		return _clusterReceiver;
 	}

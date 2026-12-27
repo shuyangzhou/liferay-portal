@@ -664,7 +664,7 @@ const Sorting = ({
 			body: JSON.stringify({active: !item.active}),
 			headers: DEFAULT_FETCH_HEADERS,
 			method: 'PATCH',
-		});
+		}).finally(() => setToogleActiveDisabled(false));
 
 		if (!response.ok) {
 			openDefaultFailureToast();
@@ -690,8 +690,6 @@ const Sorting = ({
 		else {
 			openDefaultFailureToast();
 		}
-
-		setToogleActiveDisabled(false);
 	};
 
 	return (

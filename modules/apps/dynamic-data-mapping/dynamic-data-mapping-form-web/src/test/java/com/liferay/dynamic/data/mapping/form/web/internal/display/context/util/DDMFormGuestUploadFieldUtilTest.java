@@ -5,17 +5,10 @@
 
 package com.liferay.dynamic.data.mapping.form.web.internal.display.context.util;
 
-import com.liferay.dynamic.data.mapping.internal.io.DDMFormJSONDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
-import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
-import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.model.impl.DDMStructureImpl;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordLocalService;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
-import com.liferay.portal.json.JSONFactoryImpl;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -24,9 +17,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Dictionary;
 import java.util.HashMap;
-import java.util.Hashtable;
 import java.util.Map;
 
 import org.junit.After;
@@ -66,13 +57,6 @@ public class DDMFormGuestUploadFieldUtilTest {
 
 		_ddmForm = DDMFormTestUtil.createDDMForm();
 
-		Dictionary<String, Object> properties = new Hashtable<>();
-
-		properties.put("ddm.form.deserializer.type", "json");
-
-		_ddmFormDeserializerServiceRegistration = bundleContext.registerService(
-			DDMFormDeserializer.class, _ddmFormDeserializer, properties);
-
 		_ddmFormInstanceRecordLocalServiceServiceRegistration =
 			bundleContext.registerService(
 				DDMFormInstanceRecordLocalService.class,
@@ -81,8 +65,6 @@ public class DDMFormGuestUploadFieldUtilTest {
 
 	@AfterClass
 	public static void tearDownClass() {
-		_ddmFormDeserializerServiceRegistration.unregister();
-
 		_ddmFormInstanceRecordLocalServiceServiceRegistration.unregister();
 
 		_frameworkUtilMockedStatic.close();
@@ -102,7 +84,7 @@ public class DDMFormGuestUploadFieldUtilTest {
 
 		Assert.assertFalse(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_1, false),
 				_MAXIMUM_SUBMISSIONS));
 	}
@@ -115,7 +97,7 @@ public class DDMFormGuestUploadFieldUtilTest {
 
 		Assert.assertTrue(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_1, false),
 				_MAXIMUM_SUBMISSIONS));
 	}
@@ -132,12 +114,12 @@ public class DDMFormGuestUploadFieldUtilTest {
 
 		Assert.assertFalse(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_1, false),
 				_MAXIMUM_SUBMISSIONS));
 		Assert.assertFalse(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_2, false),
 				_MAXIMUM_SUBMISSIONS));
 
@@ -145,12 +127,12 @@ public class DDMFormGuestUploadFieldUtilTest {
 
 		Assert.assertFalse(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_1, false),
 				_MAXIMUM_SUBMISSIONS));
 		Assert.assertTrue(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_2, false),
 				_MAXIMUM_SUBMISSIONS));
 	}
@@ -160,8 +142,7 @@ public class DDMFormGuestUploadFieldUtilTest {
 		_addUploadField(true);
 
 		Assert.assertTrue(
-			DDMFormGuestUploadFieldUtil.hasGuestUploadField(
-				_mockDDMFormInstance()));
+			DDMFormGuestUploadFieldUtil.hasGuestUploadField(_ddmForm));
 	}
 
 	@Test
@@ -169,15 +150,13 @@ public class DDMFormGuestUploadFieldUtilTest {
 		_addUploadField(false);
 
 		Assert.assertFalse(
-			DDMFormGuestUploadFieldUtil.hasGuestUploadField(
-				_mockDDMFormInstance()));
+			DDMFormGuestUploadFieldUtil.hasGuestUploadField(_ddmForm));
 	}
 
 	@Test
 	public void testHasGuestUploadFieldWithNoUploadField() throws Exception {
 		Assert.assertFalse(
-			DDMFormGuestUploadFieldUtil.hasGuestUploadField(
-				_mockDDMFormInstance()));
+			DDMFormGuestUploadFieldUtil.hasGuestUploadField(_ddmForm));
 	}
 
 	@Test
@@ -186,7 +165,7 @@ public class DDMFormGuestUploadFieldUtilTest {
 
 		Assert.assertFalse(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_1, false),
 				_MAXIMUM_SUBMISSIONS));
 	}
@@ -195,12 +174,10 @@ public class DDMFormGuestUploadFieldUtilTest {
 	public void testMaxLimitWithSignedInUser() throws Exception {
 		Assert.assertFalse(
 			DDMFormGuestUploadFieldUtil.isMaximumSubmissionLimitReached(
-				_mockDDMFormInstance(),
+				_ddmForm, _DDM_FORM_INSTANCE_ID,
 				_mockHttpServletRequest(_IP_ADDRESS_1, true),
 				_MAXIMUM_SUBMISSIONS));
 	}
-
-	protected static final JSONFactory jsonFactory = new JSONFactoryImpl();
 
 	private void _addDDMFormInstanceRecordsCount(int count, String ipAddress) {
 		int ddmFormInstanceRecordsCount = _ddmFormInstanceRecordsCounts.merge(
@@ -221,28 +198,6 @@ public class DDMFormGuestUploadFieldUtilTest {
 		ddmFormField.setProperty("allowGuestUsers", allowGuestUsers);
 
 		_ddmForm.addDDMFormField(ddmFormField);
-	}
-
-	private DDMFormInstance _mockDDMFormInstance() throws Exception {
-		DDMFormInstance ddmFormInstance = Mockito.mock(DDMFormInstance.class);
-
-		Mockito.when(
-			ddmFormInstance.getFormInstanceId()
-		).thenReturn(
-			_DDM_FORM_INSTANCE_ID
-		);
-
-		DDMStructure ddmStructure = new DDMStructureImpl();
-
-		ddmStructure.setDDMForm(_ddmForm);
-
-		Mockito.when(
-			ddmFormInstance.getStructure()
-		).thenReturn(
-			ddmStructure
-		);
-
-		return ddmFormInstance;
 	}
 
 	private HttpServletRequest _mockHttpServletRequest(
@@ -284,10 +239,6 @@ public class DDMFormGuestUploadFieldUtilTest {
 	private static final int _MAXIMUM_SUBMISSIONS = 5;
 
 	private static DDMForm _ddmForm;
-	private static final DDMFormDeserializer _ddmFormDeserializer =
-		new DDMFormJSONDeserializer();
-	private static ServiceRegistration<DDMFormDeserializer>
-		_ddmFormDeserializerServiceRegistration;
 	private static final DDMFormInstanceRecordLocalService
 		_ddmFormInstanceRecordLocalService = Mockito.mock(
 			DDMFormInstanceRecordLocalService.class);

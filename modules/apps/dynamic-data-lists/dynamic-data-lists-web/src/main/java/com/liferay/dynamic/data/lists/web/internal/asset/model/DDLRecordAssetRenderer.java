@@ -5,7 +5,6 @@
 
 package com.liferay.dynamic.data.lists.web.internal.asset.model;
 
-import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.BaseJSPAssetRenderer;
 import com.liferay.asset.kernel.model.DDMFormValuesReader;
 import com.liferay.dynamic.data.lists.constants.DDLPortletKeys;
@@ -74,11 +73,6 @@ public class DDLRecordAssetRenderer extends BaseJSPAssetRenderer<DDLRecord> {
 	@Override
 	public DDLRecord getAssetObject() {
 		return _record;
-	}
-
-	@Override
-	public AssetRendererFactory<DDLRecord> getAssetRendererFactory() {
-		return new DDLRecordAssetRendererFactory();
 	}
 
 	@Override

@@ -48,7 +48,6 @@ import com.liferay.site.navigation.menu.item.asset.vocabulary.internal.constants
 import com.liferay.site.navigation.menu.item.asset.vocabulary.internal.display.context.AssetVocabularySiteNavigationMenuTypeDisplayContext;
 import com.liferay.site.navigation.menu.item.layout.constants.SiteNavigationMenuItemTypeConstants;
 import com.liferay.site.navigation.model.SiteNavigationMenuItem;
-import com.liferay.site.navigation.service.SiteNavigationMenuItemLocalService;
 import com.liferay.site.navigation.type.SiteNavigationMenuItemType;
 
 import jakarta.portlet.PortletURL;
@@ -162,16 +161,19 @@ public class AssetVocabularySiteNavigationMenuItemType
 				siteNavigationMenuItem.getTypeSettings()
 			).build();
 
+		String scopeExternalReferenceCode = typeSettingsUnicodeProperties.get(
+			"scopeExternalReferenceCode");
+
 		if (Objects.equals(
 				typeSettingsUnicodeProperties.get("type"),
 				"asset-vocabulary")) {
 
 			return _getChildrenSiteNavigationMenuItems(
-				0,
+				httpServletRequest, 0, scopeExternalReferenceCode,
+				siteNavigationMenuItem,
 				GetterUtil.getString(
-					typeSettingsUnicodeProperties.get("externalReferenceCode")),
-				httpServletRequest,
-				siteNavigationMenuItem.getSiteNavigationMenuItemId());
+					typeSettingsUnicodeProperties.get(
+						"externalReferenceCode")));
 		}
 
 		AssetCategory assetCategory =
@@ -180,17 +182,16 @@ public class AssetVocabularySiteNavigationMenuItemType
 				_getGroupId(
 					siteNavigationMenuItem.getCompanyId(),
 					siteNavigationMenuItem.getGroupId(),
-					typeSettingsUnicodeProperties.get(
-						"scopeExternalReferenceCode")));
+					scopeExternalReferenceCode));
 
 		AssetVocabulary assetVocabulary =
 			_assetVocabularyLocalService.getAssetVocabulary(
 				assetCategory.getVocabularyId());
 
 		return _getChildrenSiteNavigationMenuItems(
-			assetCategory.getCategoryId(),
-			assetVocabulary.getExternalReferenceCode(), httpServletRequest,
-			siteNavigationMenuItem.getSiteNavigationMenuItemId());
+			httpServletRequest, assetCategory.getCategoryId(),
+			scopeExternalReferenceCode, siteNavigationMenuItem,
+			assetVocabulary.getExternalReferenceCode());
 	}
 
 	@Override
@@ -287,9 +288,10 @@ public class AssetVocabularySiteNavigationMenuItemType
 		}
 
 		return _getChildrenSiteNavigationMenuItems(
-			0, typeSettingsUnicodeProperties.get("externalReferenceCode"),
-			httpServletRequest,
-			siteNavigationMenuItem.getSiteNavigationMenuItemId());
+			httpServletRequest, 0,
+			typeSettingsUnicodeProperties.get("scopeExternalReferenceCode"),
+			siteNavigationMenuItem,
+			typeSettingsUnicodeProperties.get("externalReferenceCode"));
 	}
 
 	@Override
@@ -299,27 +301,15 @@ public class AssetVocabularySiteNavigationMenuItemType
 				siteNavigationMenuItem.getTypeSettings()
 			).build();
 
-		long groupId = _getGroupId(
-			siteNavigationMenuItem.getCompanyId(),
-			siteNavigationMenuItem.getGroupId(),
-			typeSettingsUnicodeProperties.get("scopeExternalReferenceCode"));
-
-		if ((groupId == 0) ||
-			!hasModel(
-				siteNavigationMenuItem.getCompanyId(),
-				siteNavigationMenuItem.getGroupId(),
-				typeSettingsUnicodeProperties)) {
-
-			return "warning-full";
-		}
-
 		AssetVocabulary assetVocabulary =
 			_assetVocabularyLocalService.
 				fetchAssetVocabularyByExternalReferenceCode(
-					GetterUtil.getString(
+					typeSettingsUnicodeProperties.get("externalReferenceCode"),
+					_getGroupId(
+						siteNavigationMenuItem.getCompanyId(),
+						siteNavigationMenuItem.getGroupId(),
 						typeSettingsUnicodeProperties.get(
-							"externalReferenceCode")),
-					groupId);
+							"scopeExternalReferenceCode")));
 
 		if ((assetVocabulary != null) &&
 			(assetVocabulary.getCategoriesCount() > 0)) {
@@ -461,10 +451,6 @@ public class AssetVocabularySiteNavigationMenuItemType
 		String externalReferenceCode = GetterUtil.getString(
 			element.attributeValue("asset-vocabulary-external-reference-code"));
 
-		if (externalReferenceCode == null) {
-			return false;
-		}
-
 		AssetVocabulary assetVocabulary = null;
 
 		String scopeExternalReferenceCode = GetterUtil.getString(
@@ -564,9 +550,10 @@ public class AssetVocabularySiteNavigationMenuItemType
 	}
 
 	private List<SiteNavigationMenuItem> _getChildrenSiteNavigationMenuItems(
-			long parentCategoryId, String vocabularyExternalReferenceCode,
-			HttpServletRequest httpServletRequest,
-			long vocabularySiteNavigationMenuItemId)
+			HttpServletRequest httpServletRequest, long parentCategoryId,
+			String scopeExternalReferenceCode,
+			SiteNavigationMenuItem siteNavigationMenuItem,
+			String vocabularyExternalReferenceCode)
 		throws Exception {
 
 		ThemeDisplay themeDisplay =
@@ -580,25 +567,13 @@ public class AssetVocabularySiteNavigationMenuItemType
 		List<SiteNavigationMenuItem> siteNavigationMenuItems =
 			new ArrayList<>();
 
-		SiteNavigationMenuItem vocabularySiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.getSiteNavigationMenuItem(
-				vocabularySiteNavigationMenuItemId);
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.fastLoad(
-				vocabularySiteNavigationMenuItem.getTypeSettings()
-			).build();
-
-		String scopeExternalReferenceCode = typeSettingsUnicodeProperties.get(
-			"scopeExternalReferenceCode");
-
 		AssetVocabulary assetVocabulary =
 			_assetVocabularyLocalService.
 				getAssetVocabularyByExternalReferenceCode(
 					vocabularyExternalReferenceCode,
 					_getGroupId(
-						vocabularySiteNavigationMenuItem.getCompanyId(),
-						vocabularySiteNavigationMenuItem.getGroupId(),
+						siteNavigationMenuItem.getCompanyId(),
+						siteNavigationMenuItem.getGroupId(),
 						scopeExternalReferenceCode));
 
 		for (AssetCategory assetCategory :
@@ -614,14 +589,14 @@ public class AssetVocabularySiteNavigationMenuItemType
 			}
 
 			SiteNavigationMenuItem assetCategorySiteNavigationMenuItem =
-				vocabularySiteNavigationMenuItem.cloneWithOriginalValues();
+				(SiteNavigationMenuItem)siteNavigationMenuItem.clone();
 
 			assetCategorySiteNavigationMenuItem.setTypeSettings(
 				UnicodePropertiesBuilder.create(
 					true
 				).put(
 					"assetVocabularyExternalReferenceCode",
-					String.valueOf(assetVocabulary.getExternalReferenceCode())
+					assetVocabulary.getExternalReferenceCode()
 				).put(
 					"externalReferenceCode",
 					assetCategory.getExternalReferenceCode()
@@ -696,9 +671,5 @@ public class AssetVocabularySiteNavigationMenuItemType
 		unbind = "-"
 	)
 	private ServletContext _servletContext;
-
-	@Reference
-	private SiteNavigationMenuItemLocalService
-		_siteNavigationMenuItemLocalService;
 
 }

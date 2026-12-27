@@ -11,8 +11,7 @@ import com.liferay.portal.kernel.dao.search.SearchContainer;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collections;
 
 /**
  * @author Stefano Motta
@@ -22,19 +21,14 @@ public class PortalDefaultPermissionsSearch
 
 	public static final String EMPTY_RESULTS_MESSAGE = "no-entries-were-found";
 
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("className");
-		}
-	};
-
 	public PortalDefaultPermissionsSearch(
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
 		super(
 			portletRequest, new DisplayTerms(portletRequest),
 			new DisplayTerms(portletRequest), DEFAULT_CUR_PARAM, DEFAULT_DELTA,
-			iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
+			iteratorURL, Collections.singletonList("className"),
+			EMPTY_RESULTS_MESSAGE);
 	}
 
 }

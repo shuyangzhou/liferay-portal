@@ -91,6 +91,9 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 	public static final String JOIN_BY_NO_ORGANIZATIONS =
 		UserFinder.class.getName() + ".joinByNoOrganizations";
 
+	public static final String JOIN_BY_USER_GROUP_GROUP_ROLE =
+		UserFinder.class.getName() + ".joinByUserGroupGroupRole";
+
 	public static final String JOIN_BY_USER_GROUP_ROLE =
 		UserFinder.class.getName() + ".joinByUserGroupRole";
 
@@ -688,27 +691,25 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 				initialCapacity += 2;
 			}
 
-			if (initialCapacity > 0) {
-				StringBundler sb = new StringBundler(initialCapacity);
+			StringBundler sb = new StringBundler(initialCapacity);
 
-				for (int i = 0; i < paramsList.size(); i++) {
-					if (i == 0) {
-						sb.append(replaceJoinAndWhere(sql, paramsList.get(i)));
-					}
-					else {
-						sb.append(" UNION (");
-						sb.append(replaceJoinAndWhere(sql, paramsList.get(i)));
-						sb.append(StringPool.CLOSE_PARENTHESIS);
-					}
+			for (int i = 0; i < paramsList.size(); i++) {
+				if (i == 0) {
+					sb.append(replaceJoinAndWhere(sql, paramsList.get(i)));
 				}
-
-				if (orderByComparator != null) {
-					sb.append(" ORDER BY ");
-					sb.append(orderByComparator.toString());
+				else {
+					sb.append(" UNION (");
+					sb.append(replaceJoinAndWhere(sql, paramsList.get(i)));
+					sb.append(StringPool.CLOSE_PARENTHESIS);
 				}
-
-				sql = sb.toString();
 			}
+
+			if (orderByComparator != null) {
+				sb.append(" ORDER BY ");
+				sb.append(orderByComparator.toString());
+			}
+
+			sql = sb.toString();
 
 			sql = CustomSQLUtil.replaceAndOperator(sql, andOperator);
 
@@ -816,6 +817,9 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 		else if (key.equals("noOrganizations")) {
 			join = CustomSQLUtil.get(JOIN_BY_NO_ORGANIZATIONS);
 		}
+		else if (key.equals("userGroupGroupRole")) {
+			join = CustomSQLUtil.get(JOIN_BY_USER_GROUP_GROUP_ROLE);
+		}
 		else if (key.equals("userGroupRole")) {
 			join = CustomSQLUtil.get(JOIN_BY_USER_GROUP_ROLE);
 		}
@@ -900,6 +904,8 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 		LinkedHashMap<String, Object> params6 = null;
 
 		LinkedHashMap<String, Object> params7 = null;
+
+		LinkedHashMap<String, Object> params8 = null;
 
 		Long[] groupIds = null;
 
@@ -1102,6 +1108,19 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 			params7.put("userGroupsTeams", teamIds);
 		}
 
+		Long[] userGroupRole = (Long[])params.get("userGroupRole");
+
+		if (ArrayUtil.isEmpty(groupIds) &&
+			ArrayUtil.isNotEmpty(userGroupRole) && inherit &&
+			!socialRelationTypeUnionUserGroups) {
+
+			params8 = new LinkedHashMap<>(params1);
+
+			params8.remove("userGroupRole");
+
+			params8.put("userGroupGroupRole", userGroupRole);
+		}
+
 		if (socialRelationTypeUnionUserGroups) {
 			boolean hasSocialRelationTypes = Validator.isNotNull(
 				params.get("socialRelationType"));
@@ -1146,6 +1165,10 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 
 		if (params7 != null) {
 			paramsList.add(params7);
+		}
+
+		if (params8 != null) {
+			paramsList.add(params8);
 		}
 
 		return paramsList;
@@ -1248,6 +1271,16 @@ public class UserFinderImpl extends UserFinderBaseImpl implements UserFinder {
 		}
 		else if (key.equals("noOrganizations")) {
 			join = CustomSQLUtil.get(JOIN_BY_NO_ORGANIZATIONS);
+		}
+		else if (key.equals("userGroupGroupRole")) {
+			join = CustomSQLUtil.get(JOIN_BY_USER_GROUP_GROUP_ROLE);
+
+			Long[] valueArray = (Long[])value;
+
+			if (Validator.isNull(valueArray[0])) {
+				join = StringUtil.removeSubstring(
+					join, "(UserGroupGroupRole.groupId = ?) AND");
+			}
 		}
 		else if (key.equals("userGroupRole")) {
 			join = CustomSQLUtil.get(JOIN_BY_USER_GROUP_ROLE);

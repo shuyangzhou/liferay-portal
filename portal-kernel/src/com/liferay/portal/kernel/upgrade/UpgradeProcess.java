@@ -39,7 +39,6 @@ import java.sql.SQLException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -99,9 +98,7 @@ public abstract class UpgradeProcess
 
 		String message = "Completed upgrade process ";
 
-		String info =
-			(_upgradeInfo == null) ? ClassUtil.getClassName(this) :
-				_upgradeInfo;
+		String info = _getInfo();
 
 		try (Connection connection = getConnection()) {
 			this.connection = connection;
@@ -155,32 +152,6 @@ public abstract class UpgradeProcess
 
 	public void upgrade(UpgradeProcess upgradeProcess) throws UpgradeException {
 		upgradeProcess.upgrade();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public interface Alterable {
-
-		public static boolean containsIgnoreCase(
-			Collection<String> columnNames, String columnName) {
-
-			for (String curColumnName : columnNames) {
-				if (StringUtil.equalsIgnoreCase(curColumnName, columnName)) {
-					return true;
-				}
-			}
-
-			return false;
-		}
-
-		public String getSQL(String tableName);
-
-		public boolean shouldAddIndex(Collection<String> columnNames);
-
-		public boolean shouldDropIndex(Collection<String> columnNames);
-
 	}
 
 	protected abstract void doUpgrade() throws Exception;
@@ -343,6 +314,16 @@ public abstract class UpgradeProcess
 
 	protected boolean isSkipUpgradeProcess() throws Exception {
 		return false;
+	}
+
+	private String _getInfo() {
+		if (_upgradeInfo == null) {
+			return ClassUtil.getClassName(this);
+		}
+
+		return StringBundler.concat(
+			_sourceStackTraceElement.getClassName(), ":",
+			_sourceStackTraceElement.getLineNumber(), " - ", _upgradeInfo);
 	}
 
 	private StackTraceElement _getSourceStackTraceElement() {

@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,11 +69,30 @@ public class SimpleURLPatternMapperCorrectnessTest
 		}
 	}
 
+	@Test
+	public void testExactURLPattern() {
+		_testExactURLPattern("*", "");
+		_testExactURLPattern("*.a.b", "/test.a.b");
+		_testExactURLPattern("*.a/b", "/test.a/b");
+		_testExactURLPattern("*ab", "ab");
+		_testExactURLPattern("/ /*", "/ /test");
+		_testExactURLPattern("/%20/*", "/%20/test");
+	}
+
 	@Override
 	protected URLPatternMapper<Integer> createURLPatternMapper(
 		Map<String, Integer> values) {
 
 		return new SimpleURLPatternMapper<>(values);
+	}
+
+	private void _testExactURLPattern(String urlPattern, String otherURLPath) {
+		URLPatternMapper<Integer> urlPatternMapper = createURLPatternMapper(
+			Collections.singletonMap(urlPattern, 0));
+
+		Assert.assertNull(urlPatternMapper.getValue(otherURLPath));
+		Assert.assertEquals(
+			Integer.valueOf(0), urlPatternMapper.getValue(urlPattern));
 	}
 
 }

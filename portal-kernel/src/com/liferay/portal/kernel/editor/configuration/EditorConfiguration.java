@@ -18,6 +18,4 @@ public interface EditorConfiguration {
 
 	public Map<String, Object> getData();
 
-	public EditorOptions getEditorOptions();
-
 }

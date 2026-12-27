@@ -42,13 +42,6 @@ import org.osgi.service.component.annotations.Reference;
 public class MBMessageModelPreFilterContributor
 	implements ModelPreFilterContributor {
 
-	public void addRelatedClassNames(
-			BooleanFilter contextFilter, SearchContext searchContext)
-		throws Exception {
-
-		_relatedEntryIndexer.addRelatedClassNames(contextFilter, searchContext);
-	}
-
 	@Override
 	public void contribute(
 		BooleanFilter booleanFilter, ModelSearchSettings modelSearchSettings,
@@ -60,8 +53,10 @@ public class MBMessageModelPreFilterContributor
 					add(
 						new BooleanFilter() {
 							{
-								addWorkflowStatusFilter(
-									this, modelSearchSettings, searchContext);
+								workflowStatusModelPreFilterContributor.
+									contribute(
+										this, modelSearchSettings,
+										searchContext);
 							}
 						},
 						BooleanClauseOccur.SHOULD);
@@ -133,7 +128,8 @@ public class MBMessageModelPreFilterContributor
 
 		if (searchContext.isIncludeDiscussions()) {
 			try {
-				addRelatedClassNames(booleanFilter, searchContext);
+				_relatedEntryIndexer.addRelatedClassNames(
+					booleanFilter, searchContext);
 			}
 			catch (Exception exception) {
 				throw new SystemException(exception);
@@ -186,14 +182,6 @@ public class MBMessageModelPreFilterContributor
 					categoriesTermsFilter, BooleanClauseOccur.MUST);
 			}
 		}
-	}
-
-	protected void addWorkflowStatusFilter(
-		BooleanFilter booleanFilter, ModelSearchSettings modelSearchSettings,
-		SearchContext searchContext) {
-
-		workflowStatusModelPreFilterContributor.contribute(
-			booleanFilter, modelSearchSettings, searchContext);
 	}
 
 	@Reference

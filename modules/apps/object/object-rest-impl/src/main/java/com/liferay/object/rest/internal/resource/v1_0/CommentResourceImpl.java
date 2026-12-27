@@ -10,6 +10,7 @@ import com.liferay.headless.delivery.dto.v1_0.Creator;
 import com.liferay.headless.delivery.dto.v1_0.util.CommentUtil;
 import com.liferay.headless.delivery.resource.v1_0.util.CommentResourceUtil;
 import com.liferay.object.constants.ObjectDefinitionConstants;
+import com.liferay.object.exception.NoSuchObjectDefinitionException;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.rest.dto.v1_0.ObjectEntry;
 import com.liferay.object.rest.internal.odata.entity.v1_0.provider.CommentEntityModel;
@@ -57,7 +58,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		CommentManager commentManager,
 		DiscussionPermission discussionPermission,
 		DTOConverterRegistry dtoConverterRegistry,
-		ObjectDefinition objectDefinition,
+		Map<Long, Long> objectDefinitionIds,
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectEntryLocalService objectEntryLocalService,
 		ObjectEntryManagerRegistry objectEntryManagerRegistry) {
@@ -65,12 +66,10 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		_commentManager = commentManager;
 		_discussionPermission = discussionPermission;
 		_dtoConverterRegistry = dtoConverterRegistry;
+		_objectDefinitionIds = objectDefinitionIds;
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectEntryLocalService = objectEntryLocalService;
 		_objectEntryManagerRegistry = objectEntryManagerRegistry;
-
-		_className = objectDefinition.getClassName();
-		_objectDefinitionId = objectDefinition.getObjectDefinitionId();
 	}
 
 	@Override
@@ -81,7 +80,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		ObjectEntry objectEntry = _getObjectEntry(externalReferenceCode, null);
 
 		com.liferay.portal.kernel.comment.Comment kernelComment = _fetchComment(
-			_className, objectEntry.getId(), commentExternalReferenceCode,
+			_getClassName(), objectEntry.getId(), commentExternalReferenceCode,
 			_getNonzeroGroupId(objectEntry.getId()));
 
 		if (kernelComment == null) {
@@ -101,7 +100,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			externalReferenceCode, scopeKey);
 
 		com.liferay.portal.kernel.comment.Comment kernelComment = _fetchComment(
-			_className, objectEntry.getId(), commentExternalReferenceCode,
+			_getClassName(), objectEntry.getId(), commentExternalReferenceCode,
 			objectEntry.getScopeId());
 
 		if (kernelComment == null) {
@@ -204,7 +203,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		ObjectEntry objectEntry = _getObjectEntry(externalReferenceCode, null);
 
 		com.liferay.portal.kernel.comment.Comment kernelComment = _fetchComment(
-			_className, objectEntry.getId(), commentExternalReferenceCode,
+			_getClassName(), objectEntry.getId(), commentExternalReferenceCode,
 			_getNonzeroGroupId(objectEntry.getId()));
 
 		if (kernelComment == null) {
@@ -240,7 +239,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			externalReferenceCode, scopeKey);
 
 		com.liferay.portal.kernel.comment.Comment kernelComment = _fetchComment(
-			_className, objectEntry.getId(), commentExternalReferenceCode,
+			_getClassName(), objectEntry.getId(), commentExternalReferenceCode,
 			objectEntry.getScopeId());
 
 		if (kernelComment == null) {
@@ -264,7 +263,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		long groupId = _getNonzeroGroupId(objectEntry.getId());
 
 		com.liferay.portal.kernel.comment.Comment kernelComment = _fetchComment(
-			_className, objectEntry.getId(), commentExternalReferenceCode,
+			_getClassName(), objectEntry.getId(), commentExternalReferenceCode,
 			groupId);
 
 		if (kernelComment != null) {
@@ -286,7 +285,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			externalReferenceCode, scopeKey);
 
 		com.liferay.portal.kernel.comment.Comment kernelComment = _fetchComment(
-			_className, objectEntry.getId(), commentExternalReferenceCode,
+			_getClassName(), objectEntry.getId(), commentExternalReferenceCode,
 			objectEntry.getScopeId());
 
 		if (kernelComment != null) {
@@ -317,16 +316,18 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			Long parentCommentId, String text)
 		throws Exception {
 
+		String className = _getClassName();
+
 		_discussionPermission.checkAddPermission(
 			PermissionThreadLocal.getPermissionChecker(),
-			contextCompany.getCompanyId(), groupId, _className, objectEntryId);
+			contextCompany.getCompanyId(), groupId, className, objectEntryId);
 
 		if (parentCommentId != null) {
 			return CommentUtil.toComment(
 				() -> _commentManager.fetchComment(
 					_commentManager.addComment(
 						externalReferenceCode, PrincipalThreadLocal.getUserId(),
-						_className, objectEntryId, StringPool.BLANK,
+						className, objectEntryId, StringPool.BLANK,
 						parentCommentId, StringPool.BLANK,
 						StringBundler.concat("<p>", text, "</p>"),
 						_createServiceContextFunction())),
@@ -337,7 +338,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			() -> _commentManager.fetchComment(
 				_commentManager.addComment(
 					externalReferenceCode, PrincipalThreadLocal.getUserId(),
-					groupId, _className, objectEntryId, StringPool.BLANK,
+					groupId, className, objectEntryId, StringPool.BLANK,
 					StringPool.BLANK, StringBundler.concat("<p>", text, "</p>"),
 					_createServiceContextFunction())),
 			_commentManager, PortalUtil.getPortal());
@@ -416,6 +417,8 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		com.liferay.portal.kernel.comment.Comment kernelComment = _getComment(
 			commentExternalReferenceCode, groupId);
 
+		String className = _getClassName();
+
 		return CommentResourceUtil.getComments(
 			HashMapBuilder.put(
 				"add-discussion",
@@ -426,7 +429,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 						"postScopeScopeKeyByExternalReferenceCodeComment" +
 							"ChildComment"
 					},
-					creator.getId(), _className, scopeKey, groupId)
+					creator.getId(), className, scopeKey, groupId)
 			).put(
 				"get",
 				_addAction(
@@ -436,7 +439,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 						"getScopeScopeKeyByExternalReferenceCodeCommentChild" +
 							"CommentsPage"
 					},
-					creator.getId(), _className, scopeKey, groupId)
+					creator.getId(), className, scopeKey, groupId)
 			).build(),
 			kernelComment.getCommentId(), contextCompany.getCompanyId(),
 			_commentManager, search, aggregation, null, pagination,
@@ -459,8 +462,10 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			groupId = _getNonzeroGroupId(objectEntry.getId());
 		}
 
+		String className = _getClassName();
+
 		Discussion discussion = _commentManager.getDiscussion(
-			PrincipalThreadLocal.getUserId(), groupId, _className,
+			PrincipalThreadLocal.getUserId(), groupId, className,
 			objectEntry.getId(), _createServiceContextFunction());
 
 		DiscussionComment rootDiscussionComment =
@@ -475,7 +480,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 						"postByExternalReferenceCodeComment",
 						"postScopeScopeKeyByExternalReferenceCodeComment"
 					},
-					creator.getId(), _className, scopeKey, groupId)
+					creator.getId(), className, scopeKey, groupId)
 			).put(
 				"get",
 				_addAction(
@@ -484,11 +489,17 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 						"getByExternalReferenceCodeCommentsPage",
 						"getScopeScopeKeyByExternalReferenceCodeCommentsPage"
 					},
-					creator.getId(), _className, scopeKey, groupId)
+					creator.getId(), className, scopeKey, groupId)
 			).build(),
 			rootDiscussionComment.getCommentId(), contextCompany.getCompanyId(),
 			_commentManager, search, aggregation, null, pagination,
 			PortalUtil.getPortal(), sorts);
+	}
+
+	private String _getClassName() throws Exception {
+		ObjectDefinition objectDefinition = _getObjectDefinition();
+
+		return objectDefinition.getClassName();
 	}
 
 	private com.liferay.portal.kernel.comment.Comment _getComment(
@@ -523,13 +534,23 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		return objectEntry.getNonzeroGroupId();
 	}
 
+	private ObjectDefinition _getObjectDefinition() throws Exception {
+		Long objectDefinitionId = _objectDefinitionIds.get(
+			contextCompany.getCompanyId());
+
+		if (objectDefinitionId == null) {
+			throw new NoSuchObjectDefinitionException();
+		}
+
+		return _objectDefinitionLocalService.getObjectDefinition(
+			objectDefinitionId);
+	}
+
 	private ObjectEntry _getObjectEntry(
 			String objectEntryExternalReferenceCode, String scopeKey)
 		throws Exception {
 
-		ObjectDefinition objectDefinition =
-			_objectDefinitionLocalService.getObjectDefinition(
-				_objectDefinitionId);
+		ObjectDefinition objectDefinition = _getObjectDefinition();
 
 		if (!_isEnabled(objectDefinition)) {
 			throw new UnsupportedOperationException();
@@ -583,7 +604,7 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 		return CommentUtil.toComment(
 			() -> _commentManager.fetchComment(
 				_commentManager.updateComment(
-					PrincipalThreadLocal.getUserId(), _className,
+					PrincipalThreadLocal.getUserId(), _getClassName(),
 					kernelComment.getClassPK(), kernelComment.getCommentId(),
 					StringPool.BLANK,
 					StringBundler.concat("<p>", comment.getText(), "</p>"),
@@ -591,11 +612,10 @@ public class CommentResourceImpl extends BaseCommentResourceImpl {
 			_commentManager, PortalUtil.getPortal());
 	}
 
-	private final String _className;
 	private final CommentManager _commentManager;
 	private final DiscussionPermission _discussionPermission;
 	private final DTOConverterRegistry _dtoConverterRegistry;
-	private final long _objectDefinitionId;
+	private final Map<Long, Long> _objectDefinitionIds;
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;

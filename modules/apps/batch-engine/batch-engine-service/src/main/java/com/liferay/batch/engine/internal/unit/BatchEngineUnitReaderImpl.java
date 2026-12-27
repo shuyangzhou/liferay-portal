@@ -15,6 +15,7 @@ import com.liferay.batch.engine.unit.BatchEngineUnitReader;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.io.Deserializer;
 import com.liferay.petra.io.Serializer;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -24,6 +25,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.NaturalOrderStringComparator;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.File;
@@ -44,6 +46,7 @@ import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 import org.osgi.framework.Bundle;
@@ -100,7 +103,37 @@ public class BatchEngineUnitReaderImpl implements BatchEngineUnitReader {
 	private Collection<BatchEngineUnit> _getBatchEngineBundleUnitsCollection(
 		Bundle bundle, String batchPath) {
 
-		List<BatchEngineUnit> batchEngineUnits = _loadBatchEngineUnits(bundle);
+		long bundleCompanyId = -1;
+
+		Dictionary<String, String> headers = bundle.getHeaders(
+			StringPool.BLANK);
+
+		String liferayVirtualInstanceId = headers.get(
+			"Liferay-Virtual-Instance-Id");
+
+		if (Objects.equals(liferayVirtualInstanceId, "default")) {
+			liferayVirtualInstanceId = PropsValues.COMPANY_DEFAULT_WEB_ID;
+		}
+
+		if (liferayVirtualInstanceId != null) {
+			try {
+				Company company = _companyLocalService.getCompanyByWebId(
+					liferayVirtualInstanceId);
+
+				bundleCompanyId = company.getCompanyId();
+			}
+			catch (PortalException portalException) {
+				_log.error(
+					"Unable to get company ID by web ID " +
+						liferayVirtualInstanceId,
+					portalException);
+
+				return Collections.emptyList();
+			}
+		}
+
+		List<BatchEngineUnit> batchEngineUnits = _loadBatchEngineUnits(
+			bundle, bundleCompanyId);
 
 		if (batchEngineUnits != null) {
 			return batchEngineUnits;
@@ -131,29 +164,6 @@ public class BatchEngineUnitReaderImpl implements BatchEngineUnitReader {
 
 					return urls;
 				});
-		}
-
-		long bundleCompanyId = -1;
-
-		Dictionary<String, String> headers = bundle.getHeaders(
-			StringPool.BLANK);
-
-		String liferayVirtualInstanceId = headers.get(
-			"Liferay-Virtual-Instance-Id");
-
-		if (liferayVirtualInstanceId != null) {
-			try {
-				Company company = _companyLocalService.getCompanyByWebId(
-					liferayVirtualInstanceId);
-
-				bundleCompanyId = company.getCompanyId();
-			}
-			catch (PortalException portalException) {
-				_log.error(
-					"Unable to get company ID by web ID " +
-						liferayVirtualInstanceId,
-					portalException);
-			}
 		}
 
 		for (Map.Entry<String, List<URL>> entry :
@@ -191,10 +201,25 @@ public class BatchEngineUnitReaderImpl implements BatchEngineUnitReader {
 
 					batchEngineUnits.add(classicBundleBatchEngineUnitImpl);
 				}
+				else if (_log.isWarnEnabled()) {
+					for (URL url : urls) {
+						String path = url.getPath();
+
+						if (!path.endsWith("/batch-engine.json")) {
+							continue;
+						}
+
+						_log.warn(
+							StringBundler.concat(
+								"Ignoring ", path, " of ", bundle,
+								" because its directory does not have exactly ",
+								"one data file"));
+					}
+				}
 			}
 		}
 
-		_saveBatchEngineUnits(bundle, batchEngineUnits);
+		_saveBatchEngineUnits(batchEngineUnits, bundle, bundleCompanyId);
 
 		return batchEngineUnits;
 	}
@@ -217,7 +242,9 @@ public class BatchEngineUnitReaderImpl implements BatchEngineUnitReader {
 			BatchEngineTaskContentType.JSONT.getFileExtension());
 	}
 
-	private List<BatchEngineUnit> _loadBatchEngineUnits(Bundle bundle) {
+	private List<BatchEngineUnit> _loadBatchEngineUnits(
+		Bundle bundle, long bundleCompanyId) {
+
 		File file = bundle.getDataFile("batchEngineUnits.data");
 
 		if (!file.exists()) {
@@ -228,7 +255,9 @@ public class BatchEngineUnitReaderImpl implements BatchEngineUnitReader {
 			Deserializer deserializer = new Deserializer(
 				ByteBuffer.wrap(FileUtil.getBytes(file)));
 
-			if (deserializer.readLong() == bundle.getLastModified()) {
+			if ((deserializer.readLong() == bundleCompanyId) &&
+				(deserializer.readLong() == bundle.getLastModified())) {
+
 				List<BatchEngineUnit> batchEngineUnits = new ArrayList<>();
 
 				int size = deserializer.readInt();
@@ -252,10 +281,12 @@ public class BatchEngineUnitReaderImpl implements BatchEngineUnitReader {
 	}
 
 	private void _saveBatchEngineUnits(
-		Bundle bundle, List<BatchEngineUnit> batchEngineUnits) {
+		List<BatchEngineUnit> batchEngineUnits, Bundle bundle,
+		long bundleCompanyId) {
 
 		Serializer serializer = new Serializer();
 
+		serializer.writeLong(bundleCompanyId);
 		serializer.writeLong(bundle.getLastModified());
 		serializer.writeInt(batchEngineUnits.size());
 

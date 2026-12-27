@@ -15,8 +15,6 @@ public interface UpgradeColumn {
 
 	public Integer getNewColumnType(Integer defaultType);
 
-	public Object getNewValue();
-
 	public Object getNewValue(Object oldValue) throws Exception;
 
 	public Integer getOldColumnType(Integer defaultType);
@@ -24,8 +22,6 @@ public interface UpgradeColumn {
 	public Object getOldValue();
 
 	public boolean isApplicable(String name);
-
-	public void setNewValue(Object newValue);
 
 	public void setOldValue(Object oldValue);
 

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.workflow.kaleo.forms.web.internal.asset;
 
+import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.BaseJSPAssetRenderer;
 import com.liferay.dynamic.data.lists.constants.DDLWebKeys;
@@ -63,7 +64,8 @@ public class KaleoProcessAssetRenderer
 
 	@Override
 	public AssetRendererFactory<KaleoProcess> getAssetRendererFactory() {
-		return new KaleoProcessAssetRendererFactory();
+		return AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClass(
+			KaleoProcess.class);
 	}
 
 	@Override

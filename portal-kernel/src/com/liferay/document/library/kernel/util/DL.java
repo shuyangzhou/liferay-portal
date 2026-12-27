@@ -11,14 +11,12 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
-import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
 import jakarta.portlet.PortletRequest;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -65,15 +63,6 @@ public interface DL {
 		PortletRequest portletRequest, String emailFromAddress,
 		String emailFromName);
 
-	public Map<String, String> getEmailFromDefinitionTerms(
-		PortletRequest portletRequest, String emailFromAddress,
-		String emailFromName);
-
-	public List<FileEntry> getFileEntries(Hits hits);
-
-	public String getFileEntryImage(
-		FileEntry fileEntry, ThemeDisplay themeDisplay);
-
 	public String getFileIcon(String extension);
 
 	public String getFileIconCssClass(String extension);
@@ -112,13 +101,6 @@ public interface DL {
 	public String getTempFileId(long id, String version);
 
 	public String getTempFileId(long id, String version, String languageId);
-
-	public String getThumbnailStyle();
-
-	public String getThumbnailStyle(boolean max, int margin);
-
-	public String getThumbnailStyle(
-		boolean max, int margin, int height, int width);
 
 	public String getTitleWithExtension(FileEntry fileEntry);
 

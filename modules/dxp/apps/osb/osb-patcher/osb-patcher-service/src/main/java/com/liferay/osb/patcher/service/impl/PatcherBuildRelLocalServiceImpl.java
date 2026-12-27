@@ -35,7 +35,7 @@ public class PatcherBuildRelLocalServiceImpl
 		patcherBuildRel.setChildPatcherBuildId(childPatcherBuildId);
 		patcherBuildRel.setParentPatcherBuildId(parentPatcherBuildId);
 
-		return patcherBuildRel;
+		return patcherBuildRelPersistence.update(patcherBuildRel);
 	}
 
 	@Override

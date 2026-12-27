@@ -319,7 +319,7 @@ public class ObjectEntryInfoItemFieldValuesProvider
 							_portal.getClassNameId(
 								objectDefinition.getClassName()),
 							_friendlyURLEntryLocalService,
-							objectEntry.getObjectEntryId())));
+							objectEntry.getHeadObjectEntryId())));
 
 		for (ObjectRelationship objectRelationship :
 				_objectRelationshipLocalService.getObjectRelationships(
@@ -365,7 +365,7 @@ public class ObjectEntryInfoItemFieldValuesProvider
 							getMultipleRelationshipInfoFieldValue(
 								objectRelationship,
 								_objectDefinitionLocalService,
-								objectEntry.getObjectEntryId(),
+								objectEntry.getHeadObjectEntryId(),
 								_objectRelatedModelsProviderRegistry)));
 		}
 

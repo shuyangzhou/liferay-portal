@@ -18,7 +18,7 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
 import java.text.NumberFormat;
-import java.text.ParseException;
+import java.text.ParsePosition;
 
 import java.util.function.Function;
 
@@ -56,22 +56,25 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
 				if (rawType.equals(Integer.class) ||
 					rawType.equals(Integer.TYPE)) {
 
-					return _getNumber(value, number -> number.intValue());
+					return _getNumber(number -> number.intValue(), true, value);
 				}
 				else if (rawType.equals(Long.class) ||
 						 rawType.equals(Long.TYPE)) {
 
-					return _getNumber(value, number -> number.longValue());
+					return _getNumber(
+						number -> number.longValue(), true, value);
 				}
 				else if (rawType.equals(Double.class) ||
 						 rawType.equals(Double.TYPE)) {
 
-					return _getNumber(value, number -> number.doubleValue());
+					return _getNumber(
+						number -> number.doubleValue(), false, value);
 				}
 				else if (rawType.equals(Float.class) ||
 						 rawType.equals(Float.TYPE)) {
 
-					return _getNumber(value, number -> number.floatValue());
+					return _getNumber(
+						number -> number.floatValue(), false, value);
 				}
 				else if (rawType.equals(Boolean.class) ||
 						 rawType.equals(Boolean.TYPE)) {
@@ -99,7 +102,14 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
 			}
 
 			private T _getNumber(
-				String value, Function<Number, ?> getNumberFunction) {
+				Function<Number, Number> getNumberFunction,
+				boolean parseIntegerOnly, String value) {
+
+				String trimmedValue = value.trim();
+
+				if (trimmedValue.isEmpty()) {
+					return null;
+				}
 
 				ScopedBeanManager scopedBeanManager =
 					ScopedBeanManagerThreadLocal.getCurrentScopedBeanManager();
@@ -110,14 +120,29 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
 				NumberFormat numberFormat = NumberFormat.getInstance(
 					portletRequest.getLocale());
 
-				try {
-					Number number = numberFormat.parse(value);
+				numberFormat.setParseIntegerOnly(parseIntegerOnly);
 
-					return rawType.cast(getNumberFunction.apply(number));
+				ParsePosition parsePosition = new ParsePosition(0);
+
+				Number number = numberFormat.parse(trimmedValue, parsePosition);
+
+				if ((number == null) ||
+					(parsePosition.getIndex() < trimmedValue.length())) {
+
+					throw new IllegalArgumentException(
+						"Unparseable number: \"" + value + "\"");
 				}
-				catch (ParseException parseException) {
-					throw new IllegalArgumentException(parseException);
+
+				Number convertedNumber = getNumberFunction.apply(number);
+
+				if (parseIntegerOnly &&
+					!number.equals(convertedNumber.longValue())) {
+
+					throw new IllegalArgumentException(
+						"Number is out of range: \"" + value + "\"");
 				}
+
+				return rawType.cast(convertedNumber);
 			}
 
 		};

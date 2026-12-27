@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.settings.portlet.action.PortalSettingsFormContributor;
+import com.liferay.portal.settings.portlet.action.PortalSettingsParameterUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -84,17 +85,9 @@ public class SavePortalSettingsFormMVCActionCommand
 		throws Exception {
 	}
 
-	protected String getString(ActionRequest actionRequest, String name) {
-		return ParamUtil.getString(
-			actionRequest, _getParameterNamespace() + name);
-	}
-
-	private String _getParameterNamespace() {
-		return portalSettingsFormContributor.getParameterNamespace();
-	}
-
 	private String[] _getStrings(ActionRequest actionRequest, String name) {
-		String value = getString(actionRequest, name + "Indexes");
+		String value = PortalSettingsParameterUtil.getString(
+			actionRequest, portalSettingsFormContributor, name + "Indexes");
 
 		if (Validator.isNull(value)) {
 			return null;
@@ -102,7 +95,9 @@ public class SavePortalSettingsFormMVCActionCommand
 
 		return TransformUtil.transformToArray(
 			StringUtil.split(value),
-			index -> getString(actionRequest, name.concat(index)),
+			index -> PortalSettingsParameterUtil.getString(
+				actionRequest, portalSettingsFormContributor,
+				name.concat(index)),
 			String.class);
 	}
 
@@ -131,7 +126,8 @@ public class SavePortalSettingsFormMVCActionCommand
 				continue;
 			}
 
-			String value = getString(actionRequest, name);
+			String value = PortalSettingsParameterUtil.getString(
+				actionRequest, portalSettingsFormContributor, name);
 
 			if (value.equals(Portal.TEMP_OBFUSCATION_VALUE)) {
 				continue;

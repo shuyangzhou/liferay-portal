@@ -40,6 +40,11 @@ export default function ({
 			name: {[defaultLanguageId]: name},
 		};
 
+		if (defaultLanguageId !== Liferay.ThemeDisplay.getDefaultLanguageId()) {
+			orderTypeData.name[Liferay.ThemeDisplay.getDefaultLanguageId()] =
+				name;
+		}
+
 		return CommerceOrderTypeResource.addOrderType(orderTypeData)
 			.then((payload) => {
 				const redirectURL = createPortletURL(

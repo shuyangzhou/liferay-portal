@@ -11,14 +11,10 @@ import com.liferay.commerce.product.display.context.BaseCPDefinitionsDisplayCont
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
-import com.liferay.commerce.product.servlet.taglib.ui.constants.CPDefinitionScreenNavigationConstants;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.ParamUtil;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -53,24 +49,6 @@ public class CPDefinitionPricingClassDisplayContext
 
 		return _commercePricingClassService.fetchCommercePricingClass(
 			commercePricingClassId);
-	}
-
-	@Override
-	public PortletURL getPortletURL() throws PortalException {
-		return PortletURLBuilder.create(
-			super.getPortletURL()
-		).setMVCRenderCommandName(
-			"/cp_definitions/edit_cp_definition_pricing_class"
-		).setParameter(
-			"cpDefinitionId", getCPDefinitionId()
-		).setParameter(
-			"screenNavigationCategoryKey", getScreenNavigationCategoryKey()
-		).buildPortletURL();
-	}
-
-	@Override
-	public String getScreenNavigationCategoryKey() {
-		return CPDefinitionScreenNavigationConstants.CATEGORY_KEY_OPTIONS;
 	}
 
 	public boolean hasPermission(

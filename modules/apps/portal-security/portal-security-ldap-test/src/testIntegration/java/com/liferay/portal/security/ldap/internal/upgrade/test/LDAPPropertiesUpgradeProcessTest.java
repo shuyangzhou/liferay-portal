@@ -8,7 +8,7 @@ package com.liferay.portal.security.ldap.internal.upgrade.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.security.ldap.LDAPSettingsUtil;
+import com.liferay.portal.kernel.security.ldap.LDAPSettings;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
@@ -149,7 +149,7 @@ public class LDAPPropertiesUpgradeProcessTest {
 	private void _addLDAPServer(
 		UnicodeProperties unicodeProperties, long ldapServerId) {
 
-		String postfix = LDAPSettingsUtil.getPropertyPostfix(ldapServerId);
+		String postfix = _ldapSettings.getPropertyPostfix(ldapServerId);
 
 		unicodeProperties.put(
 			LegacyLDAPPropsKeys.LDAP_AUTH_SEARCH_FILTER + postfix,
@@ -586,5 +586,8 @@ public class LDAPPropertiesUpgradeProcessTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private LDAPSettings _ldapSettings;
 
 }

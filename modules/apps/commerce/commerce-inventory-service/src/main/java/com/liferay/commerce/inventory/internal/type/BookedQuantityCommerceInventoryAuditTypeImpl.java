@@ -6,39 +6,38 @@
 package com.liferay.commerce.inventory.internal.type;
 
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
-import com.liferay.commerce.inventory.type.CommerceInventoryAuditType;
 import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.service.UserLocalService;
 
 import java.math.BigDecimal;
 
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * @author Alessio Antonio Rendina
  * @author Luca Pellizzon
  */
 public class BookedQuantityCommerceInventoryAuditTypeImpl
-	implements CommerceInventoryAuditType {
+	extends BaseCommerceInventoryAuditTypeImpl {
 
 	public BookedQuantityCommerceInventoryAuditTypeImpl(
-		JSONFactory jsonFactory, Language language) {
+		JSONFactory jsonFactory, Language language,
+		UserLocalService userLocalService) {
 
-		_jsonFactory = jsonFactory;
-		_language = language;
+		super(jsonFactory, language, userLocalService);
 	}
 
 	@Override
 	public String formatLog(long userId, String context, Locale locale)
 		throws Exception {
 
-		JSONObject jsonObject = _jsonFactory.createJSONObject(context);
+		JSONObject jsonObject = jsonFactory.createJSONObject(context);
 
-		return _language.format(
+		return language.format(
 			locale, "x-placed-order-x-booking-quantity",
 			new Object[] {
 				jsonObject.get(
@@ -53,22 +52,8 @@ public class BookedQuantityCommerceInventoryAuditTypeImpl
 	}
 
 	@Override
-	public String getLog(Map<String, String> context) {
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
-
-		for (Map.Entry<String, String> entry : context.entrySet()) {
-			jsonObject.put(entry.getKey(), entry.getValue());
-		}
-
-		return jsonObject.toString();
-	}
-
-	@Override
 	public String getType() {
 		return CommerceInventoryConstants.AUDIT_TYPE_BOOKED_QUANTITY;
 	}
-
-	private final JSONFactory _jsonFactory;
-	private final Language _language;
 
 }

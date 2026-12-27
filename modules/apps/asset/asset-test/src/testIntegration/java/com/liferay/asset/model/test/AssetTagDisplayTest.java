@@ -7,7 +7,10 @@ package com.liferay.asset.model.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetTagDisplay;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.util.Collections;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -28,21 +31,16 @@ public class AssetTagDisplayTest {
 
 	@Test
 	public void testGetPage() {
-		AssetTagDisplay assetTagDisplay = new AssetTagDisplay();
+		_testGetPage(0, 20, 0);
+		_testGetPage(1, 0, 20);
+		_testGetPage(2, 20, 40);
+	}
 
-		assetTagDisplay.setStart(0);
-		assetTagDisplay.setEnd(20);
+	private void _testGetPage(int expectedPage, int start, int end) {
+		AssetTagDisplay assetTagDisplay = new AssetTagDisplay(
+			Collections.emptyList(), RandomTestUtil.randomInt(), start, end);
 
-		Assert.assertEquals(1, assetTagDisplay.getPage());
-
-		assetTagDisplay.setStart(20);
-		assetTagDisplay.setEnd(40);
-
-		Assert.assertEquals(2, assetTagDisplay.getPage());
-
-		assetTagDisplay.setEnd(0);
-
-		Assert.assertEquals(0, assetTagDisplay.getPage());
+		Assert.assertEquals(expectedPage, assetTagDisplay.getPage());
 	}
 
 }

@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.site.pim.site.initializer.connector.PIMConnector;
 import com.liferay.site.pim.site.initializer.connector.PIMConnectorRegistry;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.osgi.framework.BundleContext;
@@ -32,7 +33,9 @@ public class PIMConnectorRegistryImpl implements PIMConnectorRegistry {
 
 	@Override
 	public List<PIMConnector> getPIMConnectors(long companyId) {
-		return ListUtil.fromCollection(_serviceTrackerMap.values());
+		return ListUtil.filter(
+			new ArrayList<>(_serviceTrackerMap.values()),
+			pimConnector -> pimConnector.isActive(companyId));
 	}
 
 	@Activate

@@ -24,11 +24,7 @@ public class RequiredStructureException extends PortalException {
 					"Structure %s cannot be deleted because it is referenced " +
 						"by one or more structure links",
 					structureId));
-
-			this.structureId = structureId;
 		}
-
-		public long structureId;
 
 	}
 
@@ -41,11 +37,7 @@ public class RequiredStructureException extends PortalException {
 					"Structure %s cannot be deleted because it is referenced " +
 						"by one or more templates",
 					structureId));
-
-			this.structureId = structureId;
 		}
-
-		public long structureId;
 
 	}
 
@@ -58,11 +50,7 @@ public class RequiredStructureException extends PortalException {
 					"Structure %s cannot be deleted because it has child " +
 						"structures",
 					structureId));
-
-			this.structureId = structureId;
 		}
-
-		public long structureId;
 
 	}
 

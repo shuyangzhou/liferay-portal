@@ -111,7 +111,7 @@ else if (modePrint) {
 else {
 	String customPortletMode = layoutTypePortlet.getAddedCustomPortletMode();
 
-	if (customPortletMode != null) {
+	if ((customPortletMode != null) && layoutTypePortlet.hasModeCustomPortletId(portletId, customPortletMode)) {
 		portletMode = new PortletMode(customPortletMode);
 	}
 }

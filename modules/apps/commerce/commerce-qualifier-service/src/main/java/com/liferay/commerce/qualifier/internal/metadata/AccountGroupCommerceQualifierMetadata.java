@@ -7,7 +7,6 @@ package com.liferay.commerce.qualifier.internal.metadata;
 
 import com.liferay.account.model.AccountGroup;
 import com.liferay.account.model.AccountGroupTable;
-import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.qualifier.configuration.AccountGroupCommerceQualifierConfiguration;
 import com.liferay.commerce.qualifier.metadata.BaseCommerceQualifierMetadata;
 import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
@@ -15,7 +14,6 @@ import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
@@ -60,11 +58,6 @@ public class AccountGroupCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _accountGroupLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return AccountGroupTable.INSTANCE.accountGroupId;
 	}
@@ -82,9 +75,6 @@ public class AccountGroupCommerceQualifierMetadata
 			AccountGroupTable.INSTANCE.accountGroupId.descending()
 		};
 	}
-
-	@Reference
-	private AccountGroupLocalService _accountGroupLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.account.model.AccountGroup)"

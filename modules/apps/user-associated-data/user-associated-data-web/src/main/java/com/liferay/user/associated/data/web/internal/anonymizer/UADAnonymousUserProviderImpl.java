@@ -59,9 +59,10 @@ public class UADAnonymousUserProviderImpl implements UADAnonymousUserProvider {
 	@Override
 	public boolean isAnonymousUser(User user) {
 		try {
-			User anonymousUser = getAnonymousUser(user.getCompanyId());
+			Configuration configuration = AnonymousUserConfigurationUtil.get(
+				user.getCompanyId(), _configurationAdmin, user.getUserId());
 
-			if (user.getUserId() == anonymousUser.getUserId()) {
+			if (configuration != null) {
 				return true;
 			}
 

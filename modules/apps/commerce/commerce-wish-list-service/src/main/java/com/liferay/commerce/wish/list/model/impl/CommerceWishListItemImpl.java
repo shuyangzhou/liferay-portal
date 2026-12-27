@@ -28,10 +28,8 @@ public class CommerceWishListItemImpl extends CommerceWishListItemBaseImpl {
 
 	@Override
 	public CPDefinition getCPDefinition() throws PortalException {
-		CProduct cProduct = getCProduct();
-
-		return CPDefinitionLocalServiceUtil.getCPDefinition(
-			cProduct.getPublishedCPDefinitionId());
+		return CPDefinitionLocalServiceUtil.getCPDefinitionByCProductId(
+			getCProductId());
 	}
 
 	@Override

@@ -49,15 +49,6 @@ public class EditSXPBlueprintDisplayContext {
 		return HashMapBuilder.<String, Object>put(
 			"defaultLocale", LocaleUtil.toLanguageId(LocaleUtil.getDefault())
 		).put(
-			"fetchSitesURL",
-			ResourceURLBuilder.createResourceURL(
-				_renderResponse
-			).setCMD(
-				"getSitesJSONObject"
-			).setResourceID(
-				"/sxp_blueprint_admin/get_sites"
-			).buildString()
-		).put(
 			"getAssetSubtypesURL",
 			ResourceURLBuilder.createResourceURL(
 				_renderResponse

@@ -169,32 +169,6 @@ public class CommerceReturnObjectEntryValuesContributor
 			return;
 		}
 
-		if (CommerceReturnThreadLocal.isMarkAsProcessed()) {
-			CommerceReturnThreadLocal.setMarkAsProcessed(false);
-
-			for (ObjectEntry objectEntry :
-					returnItemStatusObjectEntriesMap.getOrDefault(
-						"toBeProcessedReturnItems", Collections.emptyList())) {
-
-				Map<String, Serializable> objectEntryValues =
-					objectEntry.getValues();
-
-				objectEntryValues.put(
-					"returnItemStatus",
-					CommerceReturnConstants.RETURN_ITEM_STATUS_PROCESSED);
-
-				CommerceReturnThreadLocal.setSkipCommerceReturnItemContributor(
-					true);
-
-				_objectEntryLocalService.updateObjectEntry(
-					objectEntry.getUserId(), objectEntry.getObjectEntryId(),
-					objectEntry.getObjectEntryFolderId(), objectEntryValues,
-					new ServiceContext());
-			}
-
-			return;
-		}
-
 		String nextReturnStatus = _getNextReturnStatus(
 			objectEntries.size(), currentReturnStatus,
 			returnItemStatusObjectEntriesMap);

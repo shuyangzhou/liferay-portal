@@ -6,16 +6,22 @@
 package com.liferay.wiki.engine.creole;
 
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.wiki.configuration.WikiGroupServiceConfiguration;
 import com.liferay.wiki.engine.creole.internal.antlrwiki.translator.XhtmlTranslator;
 import com.liferay.wiki.engine.creole.util.test.CreoleTestUtil;
 import com.liferay.wiki.model.WikiPage;
+import com.liferay.wiki.service.WikiPageLocalService;
+import com.liferay.wiki.service.WikiPageLocalServiceUtil;
 
 import java.util.Collections;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -31,6 +37,21 @@ public class XhtmlTranslatorTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Before
+	public void setUp() {
+		ReflectionTestUtil.setFieldValue(
+			WikiPageLocalServiceUtil.class, "_serviceSnapshot",
+			new Snapshot<WikiPageLocalService>(
+				WikiPageLocalServiceUtil.class, WikiPageLocalService.class) {
+
+				@Override
+				public WikiPageLocalService get() {
+					return _wikiPageLocalService;
+				}
+
+			});
+	}
 
 	@Test
 	@TestInfo("LPD-107145")
@@ -106,8 +127,56 @@ public class XhtmlTranslatorTest {
 			translation);
 	}
 
+	@Test
+	public void testTranslateLinkInTableOfContents() {
+		WikiPage wikiPage = Mockito.mock(WikiPage.class);
+
+		Mockito.when(
+			wikiPage.getTitle()
+		).thenReturn(
+			"test"
+		);
+
+		XhtmlTranslator xhtmlTranslator = new XhtmlTranslator(
+			_wikiGroupServiceConfiguration);
+
+		String translation = xhtmlTranslator.translate(
+			wikiPage, null, null, null,
+			CreoleTestUtil.getWikiPageNode(
+				"tableofcontents-4.creole", getClass()));
+
+		Assert.assertTrue(
+			translation.contains(
+				"#section-test-See+Pagethe+page\"> See the page </a>"));
+		Assert.assertTrue(
+			translation.contains("id=\"section-test-See+Pagethe+page\""));
+	}
+
+	@Test
+	public void testTranslateLinkWithoutAddress() {
+		WikiPage wikiPage = Mockito.mock(WikiPage.class);
+
+		Mockito.when(
+			_wikiPageLocalService.fetchPage(0, "JSPWikiLink")
+		).thenReturn(
+			wikiPage
+		);
+
+		XhtmlTranslator xhtmlTranslator = new XhtmlTranslator(
+			_wikiGroupServiceConfiguration);
+
+		Assert.assertEquals(
+			"<p><a href=\"http//localhost/test?param_title=JSPWikiLink\">" +
+				"JSPWikiLink</a> </p>",
+			xhtmlTranslator.translate(
+				wikiPage, new MockLiferayPortletURL(), null, null,
+				CreoleTestUtil.getWikiPageNode("link-5.creole", getClass())));
+	}
+
 	private final WikiGroupServiceConfiguration _wikiGroupServiceConfiguration =
 		ConfigurableUtil.createConfigurable(
 			WikiGroupServiceConfiguration.class, Collections.emptyMap());
+	private final WikiPageLocalService _wikiPageLocalService = Mockito.mock(
+		WikiPageLocalService.class);
 
 }

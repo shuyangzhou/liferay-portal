@@ -93,6 +93,19 @@ public class CPDefinitionGroupedEntryServiceImpl
 		_checkCommerceCatalog(
 			cpDefinitionGroupedEntry.getCPDefinitionId(), ActionKeys.UPDATE);
 
+		if (cpDefinitionLocalService.isVersionable(
+				cpDefinitionGroupedEntry.getCPDefinitionId())) {
+
+			CPDefinition newCPDefinition =
+				cpDefinitionLocalService.copyCPDefinition(
+					cpDefinitionGroupedEntry.getCPDefinitionId());
+
+			cpDefinitionGroupedEntry =
+				cpDefinitionGroupedEntryPersistence.findByC_E(
+					newCPDefinition.getCPDefinitionId(),
+					cpDefinitionGroupedEntry.getEntryCProductId());
+		}
+
 		return cpDefinitionGroupedEntryLocalService.
 			deleteCPDefinitionGroupedEntry(cpDefinitionGroupedEntry);
 	}
@@ -168,10 +181,12 @@ public class CPDefinitionGroupedEntryServiceImpl
 				OrderByComparator<CPDefinitionGroupedEntry> orderByComparator)
 		throws PortalException {
 
-		CProduct cProduct = cProductLocalService.getCProduct(entryCProductId);
+		CPDefinition cpDefinition =
+			cpDefinitionLocalService.getCPDefinitionByCProductId(
+				entryCProductId);
 
 		_checkCommerceCatalog(
-			cProduct.getPublishedCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinition.getCPDefinitionId(), ActionKeys.VIEW);
 
 		return cpDefinitionGroupedEntryPersistence.findByEntryCProductId(
 			entryCProductId, start, end, orderByComparator);
@@ -182,10 +197,12 @@ public class CPDefinitionGroupedEntryServiceImpl
 			long entryCProductId)
 		throws PortalException {
 
-		CProduct cProduct = cProductLocalService.getCProduct(entryCProductId);
+		CPDefinition cpDefinition =
+			cpDefinitionLocalService.getCPDefinitionByCProductId(
+				entryCProductId);
 
 		_checkCommerceCatalog(
-			cProduct.getPublishedCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinition.getCPDefinitionId(), ActionKeys.VIEW);
 
 		return cpDefinitionGroupedEntryPersistence.countByEntryCProductId(
 			entryCProductId);

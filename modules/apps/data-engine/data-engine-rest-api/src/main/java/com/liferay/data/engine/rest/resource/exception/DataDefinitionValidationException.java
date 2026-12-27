@@ -174,21 +174,6 @@ public class DataDefinitionValidationException extends PortalException {
 	public static class MustSetOptionsForField
 		extends DataDefinitionValidationException {
 
-		/**
-		 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-		 * 			#MustSetOptionsForField(String, String)}
-		 */
-		@Deprecated
-		public MustSetOptionsForField(String fieldName) {
-			super(
-				String.format(
-					"At least one option must be set for field %s", fieldName));
-
-			_fieldName = fieldName;
-
-			_fieldLabel = fieldName;
-		}
-
 		public MustSetOptionsForField(String fieldLabel, String fieldName) {
 			super(
 				String.format(

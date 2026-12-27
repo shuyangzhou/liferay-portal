@@ -6,7 +6,6 @@
 package com.liferay.digital.sales.room.web.internal.display.context;
 
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
-import com.liferay.object.model.ObjectDefinition;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -18,12 +17,9 @@ public class ViewAnalyticsRoomStatisticsAnalyticsSectionDisplayContext
 
 	public ViewAnalyticsRoomStatisticsAnalyticsSectionDisplayContext(
 		AnalyticsSettingsManager analyticsSettingsManager,
-		HttpServletRequest httpServletRequest,
-		ObjectDefinition objectDefinition) {
+		HttpServletRequest httpServletRequest) {
 
-		super(
-			analyticsSettingsManager, null, null, null, httpServletRequest,
-			objectDefinition);
+		super(analyticsSettingsManager, null, null, null, httpServletRequest);
 	}
 
 }

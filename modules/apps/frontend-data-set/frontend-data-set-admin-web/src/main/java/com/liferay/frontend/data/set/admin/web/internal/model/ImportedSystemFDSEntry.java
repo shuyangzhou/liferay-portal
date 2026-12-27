@@ -5,12 +5,10 @@
 
 package com.liferay.frontend.data.set.admin.web.internal.model;
 
-import com.liferay.frontend.data.set.SystemFDSEntry;
-
 /**
  * @author Miguel Arroyo
  */
-public class ImportedSystemFDSEntry implements SystemFDSEntry {
+public class ImportedSystemFDSEntry {
 
 	public ImportedSystemFDSEntry(
 		String additionalAPIURLParameters, int defaultItemsPerPage,

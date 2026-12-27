@@ -45,13 +45,13 @@ renderResponse.setTitle(LanguageUtil.get(request, "select-master-page"));
 
 					Map<String, Object> additionalProps = selectLayoutPageTemplateEntryMasterLayoutDisplayContext.getAdditionalProps();
 
-					SelectLayoutPageTemplateEntryMasterLayoutVerticalCard selectLayoutPageTemplateEntryMasterLayoutVerticalCard = new SelectLayoutPageTemplateEntryMasterLayoutVerticalCard(masterLayoutPageTemplateEntry, renderRequest, renderResponse);
+					SelectMasterLayoutVerticalCard selectMasterLayoutVerticalCard = new SelectMasterLayoutVerticalCard(masterLayoutPageTemplateEntry, renderRequest, renderResponse);
 					%>
 
 					<clay:vertical-card
 						additionalProps='<%=
 							HashMapBuilder.<String, Object>put(
-								"addLayoutPageTemplateEntryURL", selectLayoutPageTemplateEntryMasterLayoutVerticalCard.getAddLayoutPageTemplateEntryURL()
+								"addLayoutPageTemplateEntryURL", selectMasterLayoutVerticalCard.getAddURL("/layout_page_template_admin/add_layout_page_template_entry")
 							).put(
 								"dialogTitle", LanguageUtil.get(request, "add-page-template")
 							).put(
@@ -65,7 +65,7 @@ renderResponse.setTitle(LanguageUtil.get(request, "select-master-page"));
 							).build()
 						%>'
 						propsTransformer="{SelectLayoutPageTemplateEntryMasterLayoutVerticalCardPropsTransformer} from layout-page-template-admin-web"
-						verticalCard="<%= selectLayoutPageTemplateEntryMasterLayoutVerticalCard %>"
+						verticalCard="<%= selectMasterLayoutVerticalCard %>"
 					/>
 				</li>
 

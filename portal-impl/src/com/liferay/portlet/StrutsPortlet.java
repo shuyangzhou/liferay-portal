@@ -103,21 +103,4 @@ public class StrutsPortlet extends LiferayPortlet {
 		throws IOException, PortletException {
 	}
 
-	protected void include(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-	}
-
-	protected String aboutAction;
-	protected String configAction;
-	protected boolean copyRequestParameters;
-	protected String editAction;
-	protected String editDefaultsAction;
-	protected String editGuestAction;
-	protected String helpAction;
-	protected String previewAction;
-	protected String printAction;
-	protected String templatePath;
-	protected String viewAction;
-
 }

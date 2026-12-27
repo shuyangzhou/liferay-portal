@@ -6,8 +6,6 @@
 package com.liferay.account.admin.web.internal.portlet.action.util;
 
 import com.liferay.account.constants.AccountTicketConstants;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.service.TicketLocalService;
@@ -30,36 +28,27 @@ public class TicketUtil {
 			return null;
 		}
 
-		try {
-			Ticket ticket = ticketLocalService.fetchTicket(ticketKey);
+		Ticket ticket = ticketLocalService.fetchTicket(ticketKey);
 
-			if (ticket == null) {
-				return null;
-			}
-
-			int ticketType = ticket.getType();
-
-			if ((ticketType != AccountTicketConstants.TYPE_USER_INVITATION) &&
-				(ticketType != TicketConstants.TYPE_INVITE_COLLABORATOR)) {
-
-				return null;
-			}
-
-			if (!ticket.isExpired()) {
-				return ticket;
-			}
-
-			ticketLocalService.deleteTicket(ticket);
+		if (ticket == null) {
+			return null;
 		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+
+		int ticketType = ticket.getType();
+
+		if ((ticketType != AccountTicketConstants.TYPE_USER_INVITATION) &&
+			(ticketType != TicketConstants.TYPE_INVITE_COLLABORATOR)) {
+
+			return null;
 		}
+
+		if (!ticket.isExpired()) {
+			return ticket;
+		}
+
+		ticketLocalService.deleteTicket(ticket);
 
 		return null;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(TicketUtil.class);
 
 }

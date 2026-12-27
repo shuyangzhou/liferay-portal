@@ -11,6 +11,7 @@ import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.fragment.exception.DuplicateFragmentCollectionKeyException;
 import com.liferay.fragment.exception.FragmentCollectionNameException;
+import com.liferay.fragment.internal.util.FragmentKeyUtil;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentCollectionTable;
 import com.liferay.fragment.model.FragmentComposition;
@@ -26,13 +27,13 @@ import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.spi.expression.Scalar;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.RepositoryTable;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.SystemEventConstants;
@@ -107,8 +108,7 @@ public class FragmentCollectionLocalServiceImpl
 				groupId, name);
 		}
 
-		fragmentCollectionKey = _getFragmentCollectionKey(
-			fragmentCollectionKey);
+		fragmentCollectionKey = FragmentKeyUtil.getKey(fragmentCollectionKey);
 
 		_validateFragmentCollectionKey(groupId, fragmentCollectionKey);
 
@@ -214,32 +214,18 @@ public class FragmentCollectionLocalServiceImpl
 		long groupId, String fragmentCollectionKey) {
 
 		return fragmentCollectionPersistence.fetchByG_FCK(
-			groupId, _getFragmentCollectionKey(fragmentCollectionKey));
+			groupId, FragmentKeyUtil.getKey(fragmentCollectionKey));
 	}
 
 	@Override
 	public String generateFragmentCollectionKey(long groupId, String name) {
-		String fragmentCollectionKey = _getFragmentCollectionKey(name);
-
-		fragmentCollectionKey = StringUtil.replace(
-			fragmentCollectionKey, CharPool.SPACE, CharPool.DASH);
-
-		String curFragmentCollectionKey = fragmentCollectionKey;
-
-		int count = 0;
-
-		while (true) {
-			FragmentCollection fragmentCollection =
-				fragmentCollectionPersistence.fetchByG_FCK(
-					groupId, curFragmentCollectionKey);
-
-			if (fragmentCollection == null) {
-				return curFragmentCollectionKey;
-			}
-
-			curFragmentCollectionKey =
-				fragmentCollectionKey + CharPool.DASH + count++;
-		}
+		return FragmentKeyUtil.generateKey(
+			ModelHintsUtil.getMaxLength(
+				FragmentCollection.class.getName(), "fragmentCollectionKey"),
+			name,
+			key ->
+				fragmentCollectionPersistence.fetchByG_FCK(groupId, key) !=
+					null);
 	}
 
 	@Override
@@ -546,16 +532,6 @@ public class FragmentCollectionLocalServiceImpl
 		return fragmentCollectionPersistence.update(fragmentCollection);
 	}
 
-	private String _getFragmentCollectionKey(String fragmentCollectionKey) {
-		if (fragmentCollectionKey != null) {
-			fragmentCollectionKey = fragmentCollectionKey.trim();
-
-			return StringUtil.toLowerCase(fragmentCollectionKey);
-		}
-
-		return StringPool.BLANK;
-	}
-
 	private Predicate _getFragmentCompositionsPredicate() {
 		return FragmentCollectionTable.INSTANCE.fragmentCollectionId.in(
 			DSLQueryFactoryUtil.selectDistinct(
@@ -698,8 +674,7 @@ public class FragmentCollectionLocalServiceImpl
 			long groupId, String fragmentCollectionKey)
 		throws PortalException {
 
-		fragmentCollectionKey = _getFragmentCollectionKey(
-			fragmentCollectionKey);
+		fragmentCollectionKey = FragmentKeyUtil.getKey(fragmentCollectionKey);
 
 		FragmentCollection fragmentCollection =
 			fragmentCollectionPersistence.fetchByG_FCK(

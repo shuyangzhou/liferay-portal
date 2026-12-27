@@ -7,7 +7,6 @@ package com.liferay.commerce.qualifier.internal.metadata;
 
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountTable;
-import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
 import com.liferay.commerce.qualifier.configuration.CommerceDiscountCommerceQualifierConfiguration;
 import com.liferay.commerce.qualifier.metadata.BaseCommerceQualifierMetadata;
 import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
@@ -15,7 +14,6 @@ import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
@@ -62,11 +60,6 @@ public class CommerceDiscountCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _commerceDiscountLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return CommerceDiscountTable.INSTANCE.commerceDiscountId;
 	}
@@ -84,9 +77,6 @@ public class CommerceDiscountCommerceQualifierMetadata
 			CommerceDiscountTable.INSTANCE.commerceDiscountId.descending()
 		};
 	}
-
-	@Reference
-	private CommerceDiscountLocalService _commerceDiscountLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.discount.model.CommerceDiscount)"

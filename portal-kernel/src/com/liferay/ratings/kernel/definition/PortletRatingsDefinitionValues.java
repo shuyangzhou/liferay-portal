@@ -13,15 +13,10 @@ import com.liferay.ratings.kernel.RatingsType;
 public class PortletRatingsDefinitionValues {
 
 	public PortletRatingsDefinitionValues(
-		String[] classNames, RatingsType defaultRatingsType, String portletId) {
+		RatingsType defaultRatingsType, String portletId) {
 
-		_classNames = classNames;
 		_defaultRatingsType = defaultRatingsType;
 		_portletId = portletId;
-	}
-
-	public String[] getClassNames() {
-		return _classNames;
 	}
 
 	public RatingsType getDefaultRatingsType() {
@@ -32,7 +27,6 @@ public class PortletRatingsDefinitionValues {
 		return _portletId;
 	}
 
-	private final String[] _classNames;
 	private final RatingsType _defaultRatingsType;
 	private final String _portletId;
 

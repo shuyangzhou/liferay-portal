@@ -34,9 +34,4 @@ public interface COREntryPermission {
 			String actionId)
 		throws PortalException;
 
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] corEntryIds,
-			String actionId)
-		throws PortalException;
-
 }

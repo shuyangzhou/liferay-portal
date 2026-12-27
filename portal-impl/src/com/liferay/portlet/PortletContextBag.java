@@ -18,10 +18,6 @@ import java.util.Map;
  */
 public class PortletContextBag {
 
-	public PortletContextBag(String servletContextName) {
-		_servletContextName = servletContextName;
-	}
-
 	public Map<String, CustomUserAttributes> getCustomUserAttributes() {
 		return _customUserAttributes;
 	}
@@ -34,14 +30,9 @@ public class PortletContextBag {
 		return _urlListeners;
 	}
 
-	public String getServletContextName() {
-		return _servletContextName;
-	}
-
 	private final Map<String, CustomUserAttributes> _customUserAttributes =
 		new HashMap<>();
 	private final Map<String, PortletFilter> _portletFilters = new HashMap<>();
-	private final String _servletContextName;
 	private final Map<String, PortletURLGenerationListener> _urlListeners =
 		new HashMap<>();
 

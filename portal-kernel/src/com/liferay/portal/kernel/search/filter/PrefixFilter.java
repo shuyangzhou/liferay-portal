@@ -10,7 +10,7 @@ import com.liferay.petra.string.StringBundler;
 /**
  * @author Michael C. Han
  */
-public class PrefixFilter extends BaseFilter {
+public class PrefixFilter implements Filter {
 
 	public PrefixFilter(String field, String prefix) {
 		_field = field;
@@ -37,8 +37,7 @@ public class PrefixFilter extends BaseFilter {
 
 	@Override
 	public String toString() {
-		return StringBundler.concat(
-			"{(", _field, "=", _prefix, "), ", super.toString(), "}");
+		return StringBundler.concat("{(", _field, "=", _prefix, ")}");
 	}
 
 	private final String _field;

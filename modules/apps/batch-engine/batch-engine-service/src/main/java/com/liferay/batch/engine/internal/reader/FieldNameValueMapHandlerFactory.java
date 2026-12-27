@@ -5,7 +5,8 @@
 
 package com.liferay.batch.engine.internal.reader;
 
-import java.util.HashMap;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+
 import java.util.Map;
 
 /**
@@ -16,9 +17,7 @@ public class FieldNameValueMapHandlerFactory {
 	public static FieldNameValueMapHandler getFieldNameValueMapHandler(
 		String fieldName) {
 
-		if (fieldName.lastIndexOf(I18nFieldNameValueMapHandler._I18N_SUFFIX) >
-				-1) {
-
+		if (fieldName.contains(I18nFieldNameValueMapHandler._I18N_INFIX)) {
 			return _i18nFieldNameValueMapHandler;
 		}
 
@@ -70,22 +69,15 @@ public class FieldNameValueMapHandlerFactory {
 			String fieldName, Map<String, Object> fieldNameValueMap,
 			String value) {
 
-			String key = fieldName.substring(
-				fieldName.lastIndexOf(_I18N_SUFFIX) + 6);
-
-			Map<String, String> valueMap =
-				(Map<String, String>)fieldNameValueMap.get(fieldName);
-
-			if (valueMap == null) {
-				valueMap = new HashMap<>();
-
-				fieldNameValueMap.put(fieldName, valueMap);
-			}
-
-			valueMap.put(key, getValue(value));
+			fieldNameValueMap.put(
+				fieldName,
+				HashMapBuilder.put(
+					fieldName.substring(fieldName.lastIndexOf(_I18N_INFIX) + 6),
+					getValue(value)
+				).build());
 		}
 
-		private static final String _I18N_SUFFIX = "_i18n";
+		private static final String _I18N_INFIX = "_i18n_";
 
 	}
 

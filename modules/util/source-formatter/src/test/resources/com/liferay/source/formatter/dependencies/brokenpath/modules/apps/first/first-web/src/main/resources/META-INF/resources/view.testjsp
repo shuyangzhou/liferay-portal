@@ -1,0 +1,30 @@
+<%--
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+--%>
+
+<%@ include file="/init.jsp" %>
+
+<%@ include file="init.jsp" %>
+
+<%@ include file="missing_init.jspf" %>
+
+<portlet:actionURL name="/first/edit_first" var="editFirstURL" />
+
+<portlet:actionURL name="/first/missing_first" var="missingFirstURL" />
+
+<liferay-util:include page="/first_only.jsp" servletContext="<%= application %>" />
+
+<liferay-util:include page="/missing.jsp" servletContext="<%= application %>" />
+
+<liferay-util:include page="/first_only.jsp" />
+
+<liferay-util:include page="/html/common/first.jsp" />
+
+<liferay-util:include page='<%= "/tabs/" + tabs1 + "/page.jsp" %>' servletContext="<%= application %>" />
+
+<%
+liferayPortletResponse.createActionURL().setActionName("/first/" + actionName);
+%>

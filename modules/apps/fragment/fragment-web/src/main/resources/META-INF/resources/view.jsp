@@ -13,7 +13,6 @@ Map<String, List<FragmentCollection>> inheritedFragmentCollections = (Map<String
 List<FragmentCollection> systemFragmentCollections = (List<FragmentCollection>)request.getAttribute(FragmentWebKeys.SYSTEM_FRAGMENT_COLLECTIONS);
 
 List<FragmentCollectionContributor> fragmentCollectionContributors = fragmentDisplayContext.getFragmentCollectionContributors(locale);
-ImportDisplayContext importDisplayContext = new ImportDisplayContext(request, renderRequest, renderResponse);
 %>
 
 <liferay-ui:error embed="<%= false %>" exception="<%= DuplicateFragmentCollectionKeyException.class %>">
@@ -104,8 +103,6 @@ ImportDisplayContext importDisplayContext = new ImportDisplayContext(request, re
 													"deleteFragmentCollectionURL", fragmentCollectionsViewContext.get("deleteFragmentCollectionURL")
 												).put(
 													"exportFragmentCollectionsURL", fragmentCollectionsViewContext.get("exportFragmentCollectionsURL")
-												).put(
-													"importURL", fragmentCollectionsViewContext.get("importURL")
 												).put(
 													"viewDeleteFragmentCollectionsURL", fragmentCollectionsViewContext.get("viewDeleteFragmentCollectionsURL")
 												).put(
@@ -255,31 +252,3 @@ ImportDisplayContext importDisplayContext = new ImportDisplayContext(request, re
 
 <aui:form cssClass="hide" name="fm">
 </aui:form>
-
-<%
-List<String> draftFragmentsImporterResultEntries = importDisplayContext.getFragmentsImporterResultEntries(FragmentsImporterResultEntry.Status.IMPORTED_DRAFT);
-%>
-
-<aui:script>
-	<c:if test="<%= ListUtil.isNotEmpty(draftFragmentsImporterResultEntries) %>">
-		Liferay.Util.openToast({
-			message:
-				'<liferay-ui:message arguments='<%= "<strong>" + StringUtil.merge(draftFragmentsImporterResultEntries, StringPool.COMMA_AND_SPACE) + "</strong>" %>' key="the-following-fragments-have-validation-issues.-they-have-been-left-in-draft-status-x" />',
-			title: '<liferay-ui:message key="warning" />:',
-			type: 'warning',
-		});
-	</c:if>
-
-	<%
-	List<String> invalidFragmentsImporterResultEntries = importDisplayContext.getFragmentsImporterResultEntries(FragmentsImporterResultEntry.Status.INVALID);
-	%>
-
-	<c:if test="<%= ListUtil.isNotEmpty(invalidFragmentsImporterResultEntries) %>">
-		Liferay.Util.openToast({
-			message:
-				'<liferay-ui:message arguments='<%= "<strong>" + StringUtil.merge(invalidFragmentsImporterResultEntries, StringPool.COMMA_AND_SPACE) + "</strong>" %>' key="the-following-fragments-could-not-be-imported-x" />',
-			title: '<liferay-ui:message key="warning" />:',
-			type: 'warning',
-		});
-	</c:if>
-</aui:script>

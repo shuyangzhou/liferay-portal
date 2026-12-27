@@ -7,7 +7,6 @@ package com.liferay.frontend.data.set.internal.action;
 
 import com.liferay.frontend.data.set.action.FDSItemsActions;
 import com.liferay.frontend.data.set.action.FDSItemsActionsRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
@@ -28,38 +27,29 @@ public class FDSItemsActionsRegistryImpl implements FDSItemsActionsRegistry {
 	}
 
 	public FDSItemsActionsRegistryImpl(
-		ServiceTrackerMap
-			<String,
-			 ServiceTrackerCustomizerFactory.ServiceWrapper<FDSItemsActions>>
-				serviceTrackerMap) {
+		ServiceTrackerMap<String, FDSItemsActions> serviceTrackerMap) {
 
 		_serviceTrackerMap = serviceTrackerMap;
 	}
 
 	@Override
 	public FDSItemsActions getFDSItemsActions(String fdsName) {
-		ServiceTrackerCustomizerFactory.ServiceWrapper<FDSItemsActions>
-			serviceWrapper = _serviceTrackerMap.getService(fdsName);
+		FDSItemsActions fdsItemsActions = _serviceTrackerMap.getService(
+			fdsName);
 
-		if (serviceWrapper == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No frontend data set items actions are associated with " +
-						fdsName);
-			}
-
-			return null;
+		if ((fdsItemsActions == null) && _log.isDebugEnabled()) {
+			_log.debug(
+				"No frontend data set items actions are associated with " +
+					fdsName);
 		}
 
-		return serviceWrapper.getService();
+		return fdsItemsActions;
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FDSItemsActions.class, "frontend.data.set.name",
-			ServiceTrackerCustomizerFactory.<FDSItemsActions>serviceWrapper(
-				bundleContext));
+			bundleContext, FDSItemsActions.class, "frontend.data.set.name");
 	}
 
 	@Deactivate
@@ -70,9 +60,6 @@ public class FDSItemsActionsRegistryImpl implements FDSItemsActionsRegistry {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSItemsActionsRegistryImpl.class);
 
-	private ServiceTrackerMap
-		<String,
-		 ServiceTrackerCustomizerFactory.ServiceWrapper<FDSItemsActions>>
-			_serviceTrackerMap;
+	private ServiceTrackerMap<String, FDSItemsActions> _serviceTrackerMap;
 
 }

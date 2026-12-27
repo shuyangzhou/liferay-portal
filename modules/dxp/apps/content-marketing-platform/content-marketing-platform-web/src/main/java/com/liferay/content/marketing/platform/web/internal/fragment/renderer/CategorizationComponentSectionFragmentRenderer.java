@@ -15,7 +15,6 @@ import com.liferay.content.marketing.platform.web.internal.util.ObjectEntryUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.object.model.ObjectEntry;
-import com.liferay.object.service.ObjectEntryService;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -58,11 +57,6 @@ public class CategorizationComponentSectionFragmentRenderer
 	}
 
 	@Override
-	protected String getModuleName() {
-		return "content-marketing-platform-web";
-	}
-
-	@Override
 	protected Map<String, Object> getProps(
 		FragmentRendererContext fragmentRendererContext,
 		HttpServletRequest httpServletRequest) {
@@ -90,7 +84,7 @@ public class CategorizationComponentSectionFragmentRenderer
 			"hasUpdatePermission",
 			() -> {
 				ModelResourcePermission<ObjectEntry> modelResourcePermission =
-					_objectEntryService.getModelResourcePermission(
+					objectEntryService.getModelResourcePermission(
 						objectEntry.getObjectDefinitionId());
 
 				return modelResourcePermission.contains(
@@ -166,8 +160,5 @@ public class CategorizationComponentSectionFragmentRenderer
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private ObjectEntryService _objectEntryService;
 
 }

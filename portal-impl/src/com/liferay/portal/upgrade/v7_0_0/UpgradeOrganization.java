@@ -92,6 +92,12 @@ public class UpgradeOrganization extends UpgradeProcess {
 					"update Group_ set parentGroupId = ?, treePath = ? where " +
 						"groupId = ?")) {
 
+			Map<String, Long> groupIds = HashMapBuilder.put(
+				String.valueOf(
+					OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID),
+				GroupConstants.DEFAULT_PARENT_GROUP_ID
+			).build();
+
 			List<OrganizationGroup> organizationGroups = new ArrayList<>();
 
 			preparedStatement1.setLong(
@@ -99,11 +105,15 @@ public class UpgradeOrganization extends UpgradeProcess {
 
 			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
 				while (resultSet.next()) {
+					long groupId = resultSet.getLong("groupId");
+
+					groupIds.put(
+						String.valueOf(resultSet.getLong("organizationId")),
+						groupId);
+
 					organizationGroups.add(
 						new OrganizationGroup(
-							resultSet.getLong("groupId"),
-							resultSet.getLong("organizationId"),
-							resultSet.getString("treePath"),
+							groupId, resultSet.getString("treePath"),
 							resultSet.getLong("parentOrganizationId"),
 							resultSet.getBoolean("site")));
 				}
@@ -127,14 +137,18 @@ public class UpgradeOrganization extends UpgradeProcess {
 						continue;
 					}
 
-					sb.append(OrganizationGroup.getGroupId(organizationId));
+					long groupId = groupIds.get(organizationId);
+
+					sb.append(groupId);
+
 					sb.append(StringPool.SLASH);
 				}
 
 				preparedStatement2.setLong(
 					1,
-					OrganizationGroup.getGroupId(
-						organizationGroup._parentOrganizationId));
+					groupIds.get(
+						String.valueOf(
+							organizationGroup._parentOrganizationId)));
 				preparedStatement2.setString(2, sb.toString());
 				preparedStatement2.setLong(3, organizationGroup._groupId);
 
@@ -147,35 +161,17 @@ public class UpgradeOrganization extends UpgradeProcess {
 
 	private static class OrganizationGroup {
 
-		public static long getGroupId(long organizationId) {
-			return getGroupId(String.valueOf(organizationId));
-		}
-
-		public static long getGroupId(String organizationId) {
-			return _groupIds.get(organizationId);
-		}
-
 		public OrganizationGroup(
-			long groupId, long organizationId, String organizationTreePath,
+			long groupId, String organizationTreePath,
 			long parentOrganizationId, boolean site) {
 
 			_groupId = groupId;
-			_organizationId = organizationId;
 			_organizationTreePath = organizationTreePath;
 			_parentOrganizationId = parentOrganizationId;
 			_site = site;
-
-			_groupIds.put(String.valueOf(_organizationId), _groupId);
 		}
 
-		private static final Map<String, Long> _groupIds = HashMapBuilder.put(
-			String.valueOf(
-				OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID),
-			GroupConstants.DEFAULT_PARENT_GROUP_ID
-		).build();
-
 		private final long _groupId;
-		private final long _organizationId;
 		private final String _organizationTreePath;
 		private final long _parentOrganizationId;
 		private final boolean _site;

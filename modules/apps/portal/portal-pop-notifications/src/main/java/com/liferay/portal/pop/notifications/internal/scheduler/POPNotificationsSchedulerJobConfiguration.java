@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.scheduler.TriggerConfiguration;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.pop.notifications.internal.MessageListenerWrapper;
 
@@ -59,7 +60,15 @@ public class POPNotificationsSchedulerJobConfiguration
 					return;
 				}
 
-				_popNotifications(companyId);
+				try {
+					_popNotifications(companyId);
+				}
+				catch (Exception exception) {
+					_log.error(
+						"Unable to get POP notifications for company " +
+							companyId,
+						exception);
+				}
 			});
 	}
 
@@ -181,6 +190,35 @@ public class POPNotificationsSchedulerJobConfiguration
 		return store;
 	}
 
+	private void _notifyMessageListeners(Message message)
+		throws MessagingException {
+
+		if (_log.isDebugEnabled()) {
+			_log.debug("Message " + message);
+		}
+
+		String from = _getEmailAddress(message.getFrom());
+
+		List<String> recipients = _getEmailAddresses(
+			message.getRecipients(Message.RecipientType.TO));
+
+		if (_log.isDebugEnabled()) {
+			_log.debug("From " + from);
+			_log.debug("Recipients " + recipients.toString());
+		}
+
+		for (MessageListener messageListener : _messageListenerWrappers) {
+			try {
+				if (messageListener.accept(from, recipients, message)) {
+					messageListener.deliver(from, recipients, message);
+				}
+			}
+			catch (MessageListenerException messageListenerException) {
+				_log.error(messageListenerException);
+			}
+		}
+	}
+
 	private void _notifyMessageListeners(Message[] messages)
 		throws MessagingException {
 
@@ -189,29 +227,14 @@ public class POPNotificationsSchedulerJobConfiguration
 		}
 
 		for (Message message : messages) {
-			if (_log.isDebugEnabled()) {
-				_log.debug("Message " + message);
+			try {
+				_notifyMessageListeners(message);
 			}
-
-			String from = _getEmailAddress(message.getFrom());
-
-			List<String> recipients = _getEmailAddresses(
-				message.getRecipients(Message.RecipientType.TO));
-
-			if (_log.isDebugEnabled()) {
-				_log.debug("From " + from);
-				_log.debug("Recipients " + recipients.toString());
-			}
-
-			for (MessageListener messageListener : _messageListenerWrappers) {
-				try {
-					if (messageListener.accept(from, recipients, message)) {
-						messageListener.deliver(from, recipients, message);
-					}
-				}
-				catch (MessageListenerException messageListenerException) {
-					_log.error(messageListenerException);
-				}
+			catch (Exception exception) {
+				_log.error(
+					"Unable to process message " +
+						StringUtil.merge(message.getHeader("Message-ID")),
+					exception);
 			}
 		}
 	}
@@ -224,16 +247,8 @@ public class POPNotificationsSchedulerJobConfiguration
 
 			Folder inboxFolder = _getInboxFolder(store);
 
-			if (inboxFolder == null) {
-				return;
-			}
-
 			try {
 				Message[] messages = inboxFolder.getMessages();
-
-				if (messages == null) {
-					return;
-				}
 
 				if (_log.isDebugEnabled()) {
 					_log.debug("Deleting messages");

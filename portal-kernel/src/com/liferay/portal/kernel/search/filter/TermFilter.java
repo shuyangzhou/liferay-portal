@@ -10,7 +10,7 @@ import com.liferay.petra.string.StringBundler;
 /**
  * @author Michael C. Han
  */
-public class TermFilter extends BaseFilter {
+public class TermFilter implements Filter {
 
 	public TermFilter(String field, String value) {
 		_field = field;
@@ -37,8 +37,7 @@ public class TermFilter extends BaseFilter {
 
 	@Override
 	public String toString() {
-		return StringBundler.concat(
-			"{(", _field, "=", _value, "), ", super.toString(), "}");
+		return StringBundler.concat("{(", _field, "=", _value, ")}");
 	}
 
 	private final String _field;

@@ -6,29 +6,19 @@
 package com.liferay.exportimport.kernel.staging;
 
 import com.liferay.exportimport.kernel.lar.MissingReference;
-import com.liferay.exportimport.kernel.lar.PortletDataContext;
-import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutRevision;
-import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.service.Snapshot;
-import com.liferay.portal.kernel.security.auth.HttpPrincipal;
 import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.workflow.WorkflowTask;
-import com.liferay.portal.kernel.xml.Element;
-
-import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.io.File;
 
 import java.util.Locale;
 import java.util.Map;
@@ -37,32 +27,6 @@ import java.util.Map;
  * @author Raymond Augé
  */
 public class StagingUtil {
-
-	public static <T extends BaseModel> void addModelToChangesetCollection(
-			T model)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.addModelToChangesetCollection(model);
-	}
-
-	public static long copyFromLive(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.copyFromLive(portletRequest);
-	}
-
-	public static long copyFromLive(
-			PortletRequest portletRequest, Portlet portlet)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.copyFromLive(portletRequest, portlet);
-	}
 
 	public static long copyRemoteLayouts(
 			ExportImportConfiguration exportImportConfiguration)
@@ -81,38 +45,6 @@ public class StagingUtil {
 		return staging.copyRemoteLayouts(exportImportConfigurationId);
 	}
 
-	public static long copyRemoteLayouts(
-			long sourceGroupId, boolean privateLayout,
-			Map<Long, Boolean> layoutIdMap, Map<String, String[]> parameterMap,
-			String remoteAddress, int remotePort, String remotePathContext,
-			boolean secureConnection, long remoteGroupId,
-			boolean remotePrivateLayout)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.copyRemoteLayouts(
-			sourceGroupId, privateLayout, layoutIdMap, parameterMap,
-			remoteAddress, remotePort, remotePathContext, secureConnection,
-			remoteGroupId, remotePrivateLayout);
-	}
-
-	public static long copyRemoteLayouts(
-			long sourceGroupId, boolean privateLayout,
-			Map<Long, Boolean> layoutIdMap, String name,
-			Map<String, String[]> parameterMap, String remoteAddress,
-			int remotePort, String remotePathContext, boolean secureConnection,
-			long remoteGroupId, boolean remotePrivateLayout)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.copyRemoteLayouts(
-			sourceGroupId, privateLayout, layoutIdMap, name, parameterMap,
-			remoteAddress, remotePort, remotePathContext, secureConnection,
-			remoteGroupId, remotePrivateLayout);
-	}
-
 	public static void deleteLastImportSettings(
 			Group liveGroup, boolean privateLayout)
 		throws PortalException {
@@ -120,40 +52,6 @@ public class StagingUtil {
 		Staging staging = _getStaging();
 
 		staging.deleteLastImportSettings(liveGroup, privateLayout);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public static void deleteRecentLayoutRevisionId(
-		HttpServletRequest httpServletRequest, long layoutSetBranchId,
-		long plid) {
-
-		Staging staging = _getStaging();
-
-		staging.deleteRecentLayoutRevisionId(
-			httpServletRequest, layoutSetBranchId, plid);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public static void deleteRecentLayoutRevisionId(
-		long userId, long layoutSetBranchId, long plid) {
-
-		Staging staging = _getStaging();
-
-		staging.deleteRecentLayoutRevisionId(userId, layoutSetBranchId, plid);
-	}
-
-	public static JSONArray getErrorMessagesJSONArray(
-		Locale locale, Map<String, MissingReference> missingReferences) {
-
-		Staging staging = _getStaging();
-
-		return staging.getErrorMessagesJSONArray(locale, missingReferences);
 	}
 
 	public static JSONObject getExceptionMessagesJSONObject(
@@ -216,19 +114,6 @@ public class StagingUtil {
 		Staging staging = _getStaging();
 
 		return staging.getRecentLayoutRevisionId(user, layoutSetBranchId, plid);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public static long getRecentLayoutSetBranchId(
-		HttpServletRequest httpServletRequest, long layoutSetId) {
-
-		Staging staging = _getStaging();
-
-		return staging.getRecentLayoutSetBranchId(
-			httpServletRequest, layoutSetId);
 	}
 
 	/**
@@ -341,14 +226,6 @@ public class StagingUtil {
 		return staging.isGroupAccessible(group, fromGroup);
 	}
 
-	public static boolean isGroupAccessible(long groupId, long fromGroupId)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.isGroupAccessible(groupId, fromGroupId);
-	}
-
 	/**
 	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
 	 */
@@ -376,36 +253,6 @@ public class StagingUtil {
 
 		return staging.isRemoteLayoutHasPortletId(
 			userId, stagingGroupId, plid, portletId);
-	}
-
-	public static void populateLastPublishDateCounts(
-			PortletDataContext portletDataContext,
-			StagedModelType[] stagedModelTypes)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.populateLastPublishDateCounts(
-			portletDataContext, stagedModelTypes);
-	}
-
-	public static void populateLastPublishDateCounts(
-			PortletDataContext portletDataContext, String[] classNames)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.populateLastPublishDateCounts(portletDataContext, classNames);
-	}
-
-	public static long publishLayout(
-			long userId, long plid, long liveGroupId, boolean includeChildren)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.publishLayout(
-			userId, plid, liveGroupId, includeChildren);
 	}
 
 	public static long publishLayouts(
@@ -494,79 +341,6 @@ public class StagingUtil {
 			portletId, parameterMap);
 	}
 
-	public static long publishToLive(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.publishToLive(portletRequest);
-	}
-
-	public static long publishToLive(
-			PortletRequest portletRequest, Portlet portlet)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.publishToLive(portletRequest, portlet);
-	}
-
-	public static long publishToRemote(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		return staging.publishToRemote(portletRequest);
-	}
-
-	public static <T extends BaseModel> void removeModelFromChangesetCollection(
-			T model)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.removeModelFromChangesetCollection(model);
-	}
-
-	public static void scheduleCopyFromLive(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.scheduleCopyFromLive(portletRequest);
-	}
-
-	public static void schedulePublishToLive(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.schedulePublishToLive(portletRequest);
-	}
-
-	public static void schedulePublishToRemote(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.schedulePublishToRemote(portletRequest);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public static void setRecentLayoutBranchId(
-			HttpServletRequest httpServletRequest, long layoutSetBranchId,
-			long plid, long layoutBranchId)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.setRecentLayoutBranchId(
-			httpServletRequest, layoutSetBranchId, plid, layoutBranchId);
-	}
-
 	/**
 	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
 	 */
@@ -579,21 +353,6 @@ public class StagingUtil {
 
 		staging.setRecentLayoutBranchId(
 			user, layoutSetBranchId, plid, layoutBranchId);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public static void setRecentLayoutRevisionId(
-			HttpServletRequest httpServletRequest, long layoutSetBranchId,
-			long plid, long layoutRevisionId)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.setRecentLayoutRevisionId(
-			httpServletRequest, layoutSetBranchId, plid, layoutRevisionId);
 	}
 
 	/**
@@ -615,21 +374,6 @@ public class StagingUtil {
 	 */
 	@Deprecated
 	public static void setRecentLayoutSetBranchId(
-			HttpServletRequest httpServletRequest, long layoutSetId,
-			long layoutSetBranchId)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.setRecentLayoutSetBranchId(
-			httpServletRequest, layoutSetId, layoutSetBranchId);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public static void setRecentLayoutSetBranchId(
 			User user, long layoutSetId, long layoutSetBranchId)
 		throws PortalException {
 
@@ -639,81 +383,10 @@ public class StagingUtil {
 			user, layoutSetId, layoutSetBranchId);
 	}
 
-	public static void setRemoteSiteURL(
-			Group stagingGroup, boolean overrideRemoteSiteURL,
-			String remoteSiteURL)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.setRemoteSiteURL(
-			stagingGroup, overrideRemoteSiteURL, remoteSiteURL);
-	}
-
 	public static String stripProtocolFromRemoteAddress(String remoteAddress) {
 		Staging staging = _getStaging();
 
 		return staging.stripProtocolFromRemoteAddress(remoteAddress);
-	}
-
-	public static void transferFileToRemoteLive(
-			File file, long stagingRequestId, HttpPrincipal httpPrincipal)
-		throws Exception {
-
-		Staging staging = _getStaging();
-
-		staging.transferFileToRemoteLive(file, stagingRequestId, httpPrincipal);
-	}
-
-	public static void unscheduleCopyFromLive(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.unscheduleCopyFromLive(portletRequest);
-	}
-
-	public static void unschedulePublishToLive(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.unschedulePublishToLive(portletRequest);
-	}
-
-	public static void unschedulePublishToRemote(PortletRequest portletRequest)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.unschedulePublishToRemote(portletRequest);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public static void updateLastImportSettings(
-			Element layoutElement, Layout layout,
-			PortletDataContext portletDataContext)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.updateLastImportSettings(
-			layoutElement, layout, portletDataContext);
-	}
-
-	public static void validateRemoteGroupIsSame(
-			long groupId, long remoteGroupId, String remoteAddress,
-			int remotePort, String remotePathContext, boolean secureConnection)
-		throws PortalException {
-
-		Staging staging = _getStaging();
-
-		staging.validateRemoteGroupIsSame(
-			groupId, remoteGroupId, remoteAddress, remotePort,
-			remotePathContext, secureConnection);
 	}
 
 	private static Staging _getStaging() {

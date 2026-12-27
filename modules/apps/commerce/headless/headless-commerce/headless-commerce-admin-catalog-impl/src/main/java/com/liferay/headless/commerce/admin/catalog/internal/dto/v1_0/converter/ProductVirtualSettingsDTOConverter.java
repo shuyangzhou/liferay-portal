@@ -116,7 +116,7 @@ public class ProductVirtualSettingsDTOConverter
 						}
 
 						return FileEntryUtil.getBase64EncodedContent(
-							_dlAppLocalService.getFileEntry(fileEntryId));
+							_dlAppLocalService.fetchFileEntry(fileEntryId));
 					});
 				setDuration(
 					() -> TimeUnit.MILLISECONDS.toDays(
@@ -272,7 +272,7 @@ public class ProductVirtualSettingsDTOConverter
 								}
 
 								return FileEntryUtil.getBase64EncodedContent(
-									_dlAppLocalService.getFileEntry(
+									_dlAppLocalService.fetchFileEntry(
 										fileEntryId));
 							});
 						setSrc(

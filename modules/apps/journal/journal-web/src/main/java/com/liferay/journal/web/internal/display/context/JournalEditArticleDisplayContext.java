@@ -289,7 +289,8 @@ public class JournalEditArticleDisplayContext {
 			"sites",
 			() -> {
 				List<Group> groups = null;
-				int max = _MAX_SITES;
+				JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
+				List<Group> recentGroups = Collections.emptyList();
 
 				Group scopeGroup = _groupLocalService.getGroup(getGroupId());
 
@@ -306,11 +307,9 @@ public class JournalEditArticleDisplayContext {
 					RecentGroupManager recentGroupManager =
 						RecentGroupManagerUtil.getRecentGroupManager();
 
-					List<Group> recentGroups = ListUtil.subList(
+					recentGroups = ListUtil.subList(
 						recentGroupManager.getRecentGroups(_httpServletRequest),
 						0, _MAX_SITES);
-
-					JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
 					for (Group group : recentGroups) {
 						if (group.isCompany()) {
@@ -327,29 +326,23 @@ public class JournalEditArticleDisplayContext {
 							));
 					}
 
-					if (recentGroups.size() == _MAX_SITES) {
+					if (jsonArray.length() == _MAX_SITES) {
 						return jsonArray;
 					}
-
-					max = _MAX_SITES - recentGroups.size();
 
 					groups = GroupServiceUtil.getGroups(
 						_themeDisplay.getCompanyId(),
 						GroupConstants.DEFAULT_PARENT_GROUP_ID, true);
 				}
 
-				JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
-
 				for (Group group : groups) {
-					if (max < 0) {
+					if (jsonArray.length() == _MAX_SITES) {
 						break;
 					}
 
-					if (group.isCompany()) {
+					if (group.isCompany() || recentGroups.contains(group)) {
 						continue;
 					}
-
-					max -= 1;
 
 					jsonArray.put(
 						JSONUtil.put(
@@ -610,7 +603,7 @@ public class JournalEditArticleDisplayContext {
 			return _ddmTemplate;
 		}
 
-		if ((_article != null) || (_ddmTemplate != null)) {
+		if (_article != null) {
 			return null;
 		}
 
@@ -846,11 +839,7 @@ public class JournalEditArticleDisplayContext {
 						_themeDisplay.getCompanyId(), key),
 					excludedGroupIds));
 
-			if (groupIds.isEmpty() ||
-				((groupIds.size() <= 1) &&
-				 Objects.equals(
-					 groupIds.get(0), _themeDisplay.getScopeGroupId()))) {
-
+			if (groupIds.isEmpty()) {
 				continue;
 			}
 

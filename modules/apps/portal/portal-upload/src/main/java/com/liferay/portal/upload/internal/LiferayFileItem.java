@@ -97,11 +97,6 @@ public class LiferayFileItem extends DiskFileItem implements FileItem {
 	}
 
 	@Override
-	public String getFileNameExtension() {
-		return FileUtil.getExtension(_fileName);
-	}
-
-	@Override
 	public String getFullFileName() {
 		return _fileName;
 	}

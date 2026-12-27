@@ -32,7 +32,9 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.TrashedModel;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.repository.capabilities.TrashCapability;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.ServletResponseConstants;
@@ -138,13 +140,13 @@ public class EditPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 				_deleteTempAttachment(actionRequest, actionResponse);
 			}
 			else if (cmd.equals(Constants.EMPTY_TRASH)) {
-				emptyTrash(actionRequest);
+				_emptyTrash(actionRequest);
 			}
 			else if (cmd.equals(Constants.MOVE_TO_TRASH)) {
 				_deleteAttachment(actionRequest, true);
 			}
 			else if (cmd.equals(Constants.RESTORE)) {
-				restoreEntries(actionRequest);
+				_restoreEntries(actionRequest);
 
 				String redirect = ParamUtil.getString(
 					actionRequest, "redirect");
@@ -180,16 +182,27 @@ public class EditPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 			ActionRequest actionRequest, boolean moveToTrash)
 		throws Exception {
 
-		TrashedModel trashedModel = deleteAttachment(
-			actionRequest, moveToTrash);
+		long nodeId = ParamUtil.getLong(actionRequest, "nodeId");
+		String title = ParamUtil.getString(actionRequest, "title");
+		String attachment = ParamUtil.getString(actionRequest, "fileName");
 
-		if (moveToTrash && (trashedModel != null)) {
+		if (!moveToTrash) {
+			_wikiPageService.deletePageAttachment(nodeId, title, attachment);
+
+			return;
+		}
+
+		FileEntry fileEntry = _wikiPageService.movePageAttachmentToTrash(
+			nodeId, title, attachment);
+
+		if (fileEntry.isRepositoryCapabilityProvided(TrashCapability.class)) {
 			addDeleteSuccessData(
 				actionRequest,
 				HashMapBuilder.<String, Object>put(
 					Constants.CMD, Constants.REMOVE
 				).put(
-					"trashedModels", ListUtil.fromArray(trashedModel)
+					"trashedModels",
+					ListUtil.fromArray((TrashedModel)fileEntry.getModel())
 				).build());
 		}
 	}
@@ -227,6 +240,13 @@ public class EditPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 
 		JSONPortletResponseUtil.writeJSON(
 			actionRequest, actionResponse, jsonObject);
+	}
+
+	private void _emptyTrash(ActionRequest actionRequest) throws Exception {
+		long nodeId = ParamUtil.getLong(actionRequest, "nodeId");
+		String title = ParamUtil.getString(actionRequest, "title");
+
+		_wikiPageService.deleteTrashPageAttachments(nodeId, title);
 	}
 
 	/**
@@ -378,8 +398,7 @@ public class EditPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 				SessionErrors.add(actionRequest, exception.getClass());
 			}
 
-			actionResponse.setRenderParameter(
-				"mvcPath", "/html/porltet/document_library/error.jsp");
+			actionResponse.setRenderParameter("mvcPath", "/wiki/error.jsp");
 		}
 		else {
 			Throwable throwable = exception.getCause();
@@ -392,6 +411,15 @@ public class EditPageAttachmentMVCActionCommand extends BaseMVCActionCommand {
 				throw exception;
 			}
 		}
+	}
+
+	private void _restoreEntries(ActionRequest actionRequest) throws Exception {
+		long nodeId = ParamUtil.getLong(actionRequest, "nodeId");
+		String title = ParamUtil.getString(actionRequest, "title");
+		String fileName = ParamUtil.getString(actionRequest, "fileName");
+
+		_wikiPageService.restorePageAttachmentFromTrash(
+			nodeId, title, fileName);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

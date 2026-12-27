@@ -58,10 +58,9 @@ public class SetInvalidFunctionTest {
 
 		Assert.assertEquals("contact", updateFieldPropertyRequest.getField());
 
-		Assert.assertTrue("valid", properties.containsKey("valid"));
 		Assert.assertEquals(
-			"Custom error message",
-			updateFieldPropertyRequest.getProperty("errorMessage"));
+			"Custom error message", properties.get("errorMessage"));
+		Assert.assertTrue("valid", properties.containsKey("valid"));
 
 		Assert.assertFalse((boolean)properties.get("valid"));
 

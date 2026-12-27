@@ -150,19 +150,6 @@
 				(currentMessage.userId = ?)
 		]]>
 	</sql>
-	<sql id="com.liferay.message.boards.service.persistence.MBMessageFinder.countByG_U_C_A_S">
-		<![CDATA[
-			SELECT
-				COUNT(DISTINCT currentMessage.rootMessageId) AS COUNT_VALUE
-			FROM
-				MBMessage currentMessage
-			WHERE
-				(currentMessage.groupId = ?) AND
-				(currentMessage.categoryId = ?) AND
-				(currentMessage.userId = ?) AND
-				(currentMessage.anonymous = ?)
-		]]>
-	</sql>
 	<sql id="com.liferay.message.boards.service.persistence.MBMessageFinder.countByG_U_MD_C_A_S">
 		<![CDATA[
 			SELECT
@@ -223,24 +210,6 @@
 				(currentMessage.groupId = ?) AND
 				(currentMessage.categoryId = ?) AND
 				(currentMessage.userId = ?)
-			GROUP BY
-				currentMessage.threadId, currentMessage.rootMessageId
-			ORDER BY
-				MAX(currentMessage.priority) DESC,
-				MAX(currentMessage.modifiedDate) DESC
-		]]>
-	</sql>
-	<sql id="com.liferay.message.boards.service.persistence.MBMessageFinder.findByG_U_C_A_S">
-		<![CDATA[
-			SELECT
-				currentMessage.threadId, currentMessage.rootMessageId
-			FROM
-				MBMessage currentMessage
-			WHERE
-				(currentMessage.groupId = ?) AND
-				(currentMessage.categoryId = ?) AND
-				(currentMessage.userId = ?) AND
-				(currentMessage.anonymous = ?)
 			GROUP BY
 				currentMessage.threadId, currentMessage.rootMessageId
 			ORDER BY

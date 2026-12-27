@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.cms.site.initializer.internal.display.context.CMSSidebarDisplayContext;
@@ -64,13 +63,12 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 		FragmentRendererContext fragmentRendererContext) {
 
 		try {
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				StringUtil.read(
-					getClass(), "dependencies/cms_sidebar_configuration.json"));
+			if (_configurationJSON == null) {
+				_configurationJSON = StringUtil.read(
+					getClass(), "dependencies/cms_sidebar_configuration.json");
+			}
 
-			return _fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
-				ResourceBundleUtil.getBundle("content.Language", getClass()));
+			return _jsonFactory.createJSONObject(_configurationJSON);
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {
@@ -215,6 +213,8 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 
 	@Reference
 	private AssetLibraryResource.Factory _assetLibraryResourceFactory;
+
+	private volatile String _configurationJSON;
 
 	@Reference
 	private FragmentEntryConfigurationParser _fragmentEntryConfigurationParser;

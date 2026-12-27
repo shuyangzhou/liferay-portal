@@ -55,6 +55,7 @@ import com.liferay.portal.events.ThemeServicePreAction;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
@@ -367,14 +368,15 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 
 		FileEntry existingFileEntry = _dlAppService.getFileEntry(documentId);
 
+		FileVersion latestFileVersion =
+			existingFileEntry.getLatestFileVersion();
+
 		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
 
 		if (binaryFile == null) {
 			binaryFile = new BinaryFile(
-				existingFileEntry.getMimeType(),
-				existingFileEntry.getFileName(),
-				existingFileEntry.getContentStream(),
-				existingFileEntry.getSize());
+				latestFileVersion.getMimeType(),
+				latestFileVersion.getFileName(), null, 0);
 		}
 
 		Document document = multipartBody.getValueAsNullableInstance(
@@ -404,19 +406,19 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 		}
 
 		if (title == null) {
-			title = existingFileEntry.getTitle();
+			title = latestFileVersion.getTitle();
 		}
 
 		if (description == null) {
-			description = existingFileEntry.getDescription();
+			description = latestFileVersion.getDescription();
 		}
 
 		if (displayDate == null) {
-			displayDate = existingFileEntry.getDisplayDate();
+			displayDate = latestFileVersion.getDisplayDate();
 		}
 
 		if (expirationDate == null) {
-			expirationDate = existingFileEntry.getExpirationDate();
+			expirationDate = latestFileVersion.getExpirationDate();
 		}
 
 		return _toDocument(
@@ -424,7 +426,7 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 				documentId, fileName, binaryFile.getContentType(), title,
 				urlTitle, description, null, DLVersionNumberIncrease.AUTOMATIC,
 				binaryFile.getInputStream(), binaryFile.getSize(), displayDate,
-				expirationDate, existingFileEntry.getReviewDate(),
+				expirationDate, latestFileVersion.getReviewDate(),
 				_createServiceContext(
 					Constants.UPDATE,
 					() -> ArrayUtil.toArray(
@@ -1018,8 +1020,12 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 		if ((folderId != null) &&
 			(folderId != existingFileEntry.getFolderId())) {
 
+			ServiceContext serviceContext = new ServiceContext();
+
+			serviceContext.setScopeGroupId(existingFileEntry.getGroupId());
+
 			return _dlAppService.moveFileEntry(
-				documentId, folderId, new ServiceContext());
+				documentId, folderId, serviceContext);
 		}
 
 		return existingFileEntry;
@@ -1081,12 +1087,14 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 		Document document = multipartBody.getValueAsNullableInstance(
 			"document", Document.class);
 
+		FileVersion latestFileVersion = fileEntry.getLatestFileVersion();
+
 		BinaryFile binaryFile = multipartBody.getBinaryFile("file");
 
 		if (binaryFile == null) {
 			binaryFile = new BinaryFile(
-				fileEntry.getMimeType(), fileEntry.getFileName(),
-				fileEntry.getContentStream(), fileEntry.getSize());
+				latestFileVersion.getMimeType(),
+				latestFileVersion.getFileName(), null, 0);
 		}
 
 		fileEntry = _moveDocument(
@@ -1097,14 +1105,14 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 		String contentType = binaryFile.getContentType();
 
 		if (contentType == null) {
-			contentType = fileEntry.getMimeType();
+			contentType = latestFileVersion.getMimeType();
 		}
 
 		String title = null;
 		String urlTitle = null;
-		String description = fileEntry.getDescription();
-		Date displayDate = fileEntry.getDisplayDate();
-		Date expirationDate = fileEntry.getExpirationDate();
+		String description = latestFileVersion.getDescription();
+		Date displayDate = latestFileVersion.getDisplayDate();
+		Date expirationDate = latestFileVersion.getExpirationDate();
 
 		if (document != null) {
 			fileName = document.getFileName();
@@ -1120,11 +1128,11 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 		}
 
 		if (fileName == null) {
-			fileName = fileEntry.getFileName();
+			fileName = latestFileVersion.getFileName();
 		}
 
 		if (title == null) {
-			title = fileEntry.getTitle();
+			title = latestFileVersion.getTitle();
 		}
 
 		return _toDocument(
@@ -1132,7 +1140,7 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 				fileEntry.getFileEntryId(), fileName, contentType, title,
 				urlTitle, description, null, DLVersionNumberIncrease.AUTOMATIC,
 				binaryFile.getInputStream(), binaryFile.getSize(), displayDate,
-				expirationDate, fileEntry.getReviewDate(),
+				expirationDate, latestFileVersion.getReviewDate(),
 				_createServiceContext(
 					Constants.UPDATE, () -> new Long[0], () -> new String[0],
 					_getDLFileEntryType(

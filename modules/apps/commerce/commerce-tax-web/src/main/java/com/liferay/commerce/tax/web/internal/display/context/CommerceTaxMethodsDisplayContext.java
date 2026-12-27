@@ -12,12 +12,8 @@ import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.commerce.util.CommerceTaxEngineRegistry;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
@@ -32,15 +28,11 @@ public class CommerceTaxMethodsDisplayContext {
 
 	public CommerceTaxMethodsDisplayContext(
 		CommerceChannelLocalService commerceChannelLocalService,
-		ModelResourcePermission<CommerceChannel>
-			commerceChannelModelResourcePermission,
 		CommerceTaxEngineRegistry commerceTaxEngineRegistry,
 		CommerceTaxMethodService commerceTaxMethodService,
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
 		_commerceChannelLocalService = commerceChannelLocalService;
-		_commerceChannelModelResourcePermission =
-			commerceChannelModelResourcePermission;
 		_commerceTaxEngineRegistry = commerceTaxEngineRegistry;
 		_commerceTaxMethodService = commerceTaxMethodService;
 		_renderRequest = renderRequest;
@@ -132,24 +124,11 @@ public class CommerceTaxMethodsDisplayContext {
 		return ParamUtil.getString(_renderRequest, "screenNavigationEntryKey");
 	}
 
-	public boolean hasUpdateCommerceChannelPermission() throws PortalException {
-		ThemeDisplay themeDisplay = (ThemeDisplay)_renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		return _commerceChannelModelResourcePermission.contains(
-			themeDisplay.getPermissionChecker(),
-			_commerceChannelLocalService.getCommerceChannel(
-				getCommerceChannelId()),
-			ActionKeys.UPDATE);
-	}
-
 	private String _getNavigation() {
 		return ParamUtil.getString(_renderRequest, "navigation");
 	}
 
 	private final CommerceChannelLocalService _commerceChannelLocalService;
-	private final ModelResourcePermission<CommerceChannel>
-		_commerceChannelModelResourcePermission;
 	private final CommerceTaxEngineRegistry _commerceTaxEngineRegistry;
 	private CommerceTaxMethod _commerceTaxMethod;
 	private final CommerceTaxMethodService _commerceTaxMethodService;

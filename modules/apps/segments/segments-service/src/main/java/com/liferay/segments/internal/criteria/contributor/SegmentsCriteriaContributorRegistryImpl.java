@@ -35,7 +35,6 @@ public class SegmentsCriteriaContributorRegistryImpl
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerList = ServiceTrackerListFactory.open(
 			bundleContext, SegmentsCriteriaContributor.class,
-			"(segments.criteria.contributor.model.class.name=*)",
 			Collections.reverseOrder(
 				new PropertyServiceReferenceComparator<>(
 					"segments.criteria.contributor.priority")));

@@ -119,16 +119,4 @@ public class AudioProcessorUtil {
 		return audioProcessor.isSupported(mimeType);
 	}
 
-	public static void trigger(
-		FileVersion sourceFileVersion, FileVersion destinationFileVersion) {
-
-		AudioProcessor audioProcessor = getAudioProcessor();
-
-		if (audioProcessor == null) {
-			return;
-		}
-
-		audioProcessor.trigger(sourceFileVersion, destinationFileVersion);
-	}
-
 }

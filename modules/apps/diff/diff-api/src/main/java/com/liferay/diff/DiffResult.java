@@ -81,14 +81,6 @@ public class DiffResult {
 		return HashUtil.hash(hashCode, _changedLines);
 	}
 
-	public void setChangedLines(List<String> changedLines) {
-		_changedLines = changedLines;
-	}
-
-	public void setLineNumber(int lineNumber) {
-		_lineNumber = lineNumber;
-	}
-
 	@Override
 	public String toString() {
 		StringBundler sb = new StringBundler((2 * _changedLines.size()) + 3);
@@ -109,7 +101,7 @@ public class DiffResult {
 		return sb.toString();
 	}
 
-	private List<String> _changedLines;
-	private int _lineNumber;
+	private final List<String> _changedLines;
+	private final int _lineNumber;
 
 }

@@ -6,10 +6,9 @@
 package com.liferay.portal.search.opensearch2.internal.configuration.admin.definition;
 
 import com.liferay.configuration.admin.definition.ConfigurationFieldOptionsProvider;
-import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnection;
-import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionsHolder;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,38 +31,32 @@ public class ConnectionIdConfigurationFieldOptionsProvider
 
 	@Override
 	public List<Option> getOptions() {
-		List<Option> options = new ArrayList<>();
-
-		for (OpenSearchConnection openSearchConnection :
-				_openSearchConnectionsHolder.getOpenSearchConnections()) {
-
-			if (!openSearchConnection.isActive()) {
-				continue;
-			}
-
-			String connectionId = openSearchConnection.getConnectionId();
-
-			Option option = new Option() {
-
-				@Override
-				public String getLabel(Locale locale) {
-					return connectionId;
+		return TransformUtil.transform(
+			_openSearchConnectionManager.getOpenSearchConnections(),
+			openSearchConnection -> {
+				if (!openSearchConnection.isActive()) {
+					return null;
 				}
 
-				@Override
-				public String getValue() {
-					return connectionId;
-				}
+				String connectionId = openSearchConnection.getConnectionId();
 
-			};
+				return new Option() {
 
-			options.add(option);
-		}
+					@Override
+					public String getLabel(Locale locale) {
+						return connectionId;
+					}
 
-		return options;
+					@Override
+					public String getValue() {
+						return connectionId;
+					}
+
+				};
+			});
 	}
 
 	@Reference
-	private OpenSearchConnectionsHolder _openSearchConnectionsHolder;
+	private OpenSearchConnectionManager _openSearchConnectionManager;
 
 }

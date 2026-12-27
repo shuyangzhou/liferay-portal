@@ -26,6 +26,7 @@ import com.liferay.commerce.product.exception.NoSuchCPInstanceException;
 import com.liferay.commerce.product.exception.NoSuchSkuContributorCPDefinitionOptionRelException;
 import com.liferay.commerce.product.internal.util.CPDefinitionLocalServiceCircularDependencyUtil;
 import com.liferay.commerce.product.internal.util.SKUCombinationsIterator;
+import com.liferay.commerce.product.internal.util.comparator.CPDefinitionOptionRelComparator;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionRelTable;
@@ -38,6 +39,7 @@ import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalService;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalService;
 import com.liferay.commerce.product.service.CPInstanceOptionValueRelLocalService;
 import com.liferay.commerce.product.service.base.CPInstanceLocalServiceBaseImpl;
+import com.liferay.commerce.product.service.persistence.CPDefinitionOptionRelPersistence;
 import com.liferay.commerce.product.service.persistence.CPDefinitionOptionValueRelPersistence;
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstanceOptionValueRelPersistence;
@@ -47,6 +49,7 @@ import com.liferay.commerce.product.util.CPSubscriptionType;
 import com.liferay.commerce.product.util.CPSubscriptionTypeRegistry;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -101,8 +104,11 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -147,7 +153,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		throws PortalException {
 
 		_validate(cost, depth, height, price, promoPrice, weight, width);
-		_validateSku(cpDefinitionId, 0, sku);
 
 		User user = _userLocalService.getUser(serviceContext.getUserId());
 
@@ -192,7 +197,14 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 					cpDefinitionId);
 
 			cpDefinitionId = newCPDefinition.getCPDefinitionId();
+
+			cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds =
+				_getDraftCPDefinitionOptionRelIdCPDefinitionOptionValueRelIds(
+					cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
+					cpDefinitionId);
 		}
+
+		_validateSku(cpDefinitionId, 0, sku);
 
 		cpInstance.setExternalReferenceCode(externalReferenceCode);
 		cpInstance.setGroupId(groupId);
@@ -445,6 +457,9 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			expirationDateMinute = expirationDateCalendar.get(Calendar.MINUTE);
 		}
 
+		Set<Set<Long>> cpDefinitionOptionValueRelIdsSets =
+			_getSavedCPDefinitionOptionValueRelIdsSets(cpDefinitionId);
+
 		SKUCombinationsIterator iterator = _getSKUCombinationsIterator(
 			cpDefinitionId);
 
@@ -459,20 +474,23 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			CPDefinitionOptionValueRel[] cpDefinitionOptionValueRels =
 				iterator.next();
 
-			String sku = _getSKU(
-				cpDefinitionOptionValueRels, serviceContext.getLanguageId());
+			if (cpDefinitionOptionValueRelIdsSets.contains(
+					new HashSet<>(
+						TransformUtil.transformToList(
+							cpDefinitionOptionValueRels,
+							CPDefinitionOptionValueRel::
+								getCPDefinitionOptionValueRelId)))) {
 
-			CPInstance cpInstance = cpInstancePersistence.fetchByCPDI_S(
-				cpDefinitionId, sku);
-
-			if (cpInstance != null) {
 				continue;
 			}
 
 			cpInstances.add(
 				cpInstanceLocalService.addCPInstance(
-					null, cpDefinitionId, cpDefinition.getGroupId(), sku, null,
-					null, true,
+					null, cpDefinitionId, cpDefinition.getGroupId(),
+					_getSKU(
+						cpDefinitionId, cpDefinitionOptionValueRels,
+						serviceContext.getLanguageId()),
+					null, null, true,
 					_toCpDefinitionOptionRelIdCPDefinitionOptionValueRelIds(
 						cpDefinitionOptionValueRels),
 					cpDefinition.getWidth(), cpDefinition.getHeight(),
@@ -563,8 +581,13 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 			CPDefinitionLocalServiceCircularDependencyUtil.isVersionable(
 				cpInstance.getCPDefinitionId())) {
 
-			CPDefinitionLocalServiceCircularDependencyUtil.copyCPDefinition(
-				cpInstance.getCPDefinitionId());
+			CPDefinition newCPDefinition =
+				CPDefinitionLocalServiceCircularDependencyUtil.copyCPDefinition(
+					cpInstance.getCPDefinitionId());
+
+			cpInstance = cpInstancePersistence.findByC_C(
+				newCPDefinition.getCPDefinitionId(),
+				cpInstance.getCPInstanceUuid());
 		}
 
 		// Commerce product instance
@@ -574,13 +597,15 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		_cpInstanceOptionValueRelPersistence.removeByCPInstanceId(
 			cpInstance.getCPInstanceId());
 
-		CPDefinitionOptionValueRelLocalService
-			cpDefinitionOptionValueRelLocalService =
-				_cpDefinitionOptionValueRelLocalServiceSnapshot.get();
+		if (!_hasPublishedCPInstance(cpInstance)) {
+			CPDefinitionOptionValueRelLocalService
+				cpDefinitionOptionValueRelLocalService =
+					_cpDefinitionOptionValueRelLocalServiceSnapshot.get();
 
-		cpDefinitionOptionValueRelLocalService.
-			resetCPInstanceCPDefinitionOptionValueRels(
-				cpInstance.getCPInstanceUuid());
+			cpDefinitionOptionValueRelLocalService.
+				resetCPInstanceCPDefinitionOptionValueRels(
+					cpInstance.getCPInstanceUuid());
+		}
 
 		_cpInstanceUnitOfMeasurePersistence.removeByCPInstanceId(
 			cpInstance.getCPInstanceId());
@@ -1087,7 +1112,6 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		CPInstance cpInstance = cpInstancePersistence.findByPrimaryKey(
 			cpInstanceId);
 
-		_validateSku(cpInstance.getCPDefinitionId(), cpInstanceId, sku);
 		_validateReplacementCPInstance(
 			cpInstance, replacementCPInstanceUuid, replacementCProductId);
 
@@ -1151,6 +1175,9 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		else {
 			cpInstance.setExternalReferenceCode(externalReferenceCode);
 		}
+
+		_validateSku(
+			cpInstance.getCPDefinitionId(), cpInstance.getCPInstanceId(), sku);
 
 		cpInstance.setSku(sku);
 		cpInstance.setGtin(gtin);
@@ -1794,7 +1821,73 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		return cpInstances;
 	}
 
+	private Map<Long, List<Long>>
+			_getDraftCPDefinitionOptionRelIdCPDefinitionOptionValueRelIds(
+				Map<Long, List<Long>>
+					cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds,
+				long draftCPDefinitionId)
+		throws PortalException {
+
+		if (MapUtil.isEmpty(
+				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds)) {
+
+			return cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds;
+		}
+
+		Map<Long, List<Long>>
+			draftCPDefinitionOptionRelIdCPDefinitionOptionValueRelIds =
+				new HashMap<>();
+
+		for (Map.Entry<Long, List<Long>> entry :
+				cpDefinitionOptionRelIdCPDefinitionOptionValueRelIds.
+					entrySet()) {
+
+			CPDefinitionOptionRel cpDefinitionOptionRel =
+				_cpDefinitionOptionRelPersistence.findByPrimaryKey(
+					entry.getKey());
+
+			CPDefinitionOptionRel draftCPDefinitionOptionRel =
+				_cpDefinitionOptionRelPersistence.fetchByC_C(
+					draftCPDefinitionId, cpDefinitionOptionRel.getCPOptionId());
+
+			if (draftCPDefinitionOptionRel == null) {
+				continue;
+			}
+
+			long draftCPDefinitionOptionRelId =
+				draftCPDefinitionOptionRel.getCPDefinitionOptionRelId();
+
+			for (long cpDefinitionOptionValueRelId : entry.getValue()) {
+				CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
+					_cpDefinitionOptionValueRelPersistence.findByPrimaryKey(
+						cpDefinitionOptionValueRelId);
+
+				CPDefinitionOptionValueRel draftCPDefinitionOptionValueRel =
+					_cpDefinitionOptionValueRelPersistence.fetchByC_K(
+						draftCPDefinitionOptionRelId,
+						cpDefinitionOptionValueRel.getKey());
+
+				if (draftCPDefinitionOptionValueRel == null) {
+					continue;
+				}
+
+				List<Long> draftCPDefinitionOptionValueRelIds =
+					draftCPDefinitionOptionRelIdCPDefinitionOptionValueRelIds.
+						computeIfAbsent(
+							draftCPDefinitionOptionRelId,
+							key -> new ArrayList<>());
+
+				draftCPDefinitionOptionValueRelIds.add(
+					draftCPDefinitionOptionValueRel.
+						getCPDefinitionOptionValueRelId());
+			}
+		}
+
+		return draftCPDefinitionOptionRelIdCPDefinitionOptionValueRelIds;
+	}
+
 	private String _getSKU(
+		long cpDefinitionId,
 		CPDefinitionOptionValueRel[] cpDefinitionOptionValueRels,
 		String languageId) {
 
@@ -1809,7 +1902,20 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 					cpDefinitionOptionValueRel.getName(languageId)));
 		}
 
-		return skuSB.toString();
+		String sku = skuSB.toString();
+
+		String uniqueSKU = sku;
+
+		for (int i = 1;; i++) {
+			CPInstance cpInstance = cpInstancePersistence.fetchByCPDI_S(
+				cpDefinitionId, uniqueSKU);
+
+			if (cpInstance == null) {
+				return uniqueSKU;
+			}
+
+			uniqueSKU = sku + StringPool.DASH + i;
+		}
 	}
 
 	private SKUCombinationsIterator _getSKUCombinationsIterator(
@@ -1828,7 +1934,8 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		}
 
 		Map<CPDefinitionOptionRel, CPDefinitionOptionValueRel[]>
-			combinationGeneratorMap = new HashMap<>();
+			combinationGeneratorMap = new TreeMap<>(
+				new CPDefinitionOptionRelComparator());
 
 		for (CPDefinitionOptionRel cpDefinitionOptionRel :
 				cpDefinitionOptionRels) {
@@ -1849,6 +1956,44 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 		}
 
 		return new SKUCombinationsIterator(combinationGeneratorMap);
+	}
+
+	private Set<Set<Long>> _getSavedCPDefinitionOptionValueRelIdsSets(
+		long cpDefinitionId) {
+
+		Set<Set<Long>> cpDefinitionOptionValueRelIdsSets = new HashSet<>();
+
+		for (CPInstance cpInstance :
+				cpInstancePersistence.findByCPDefinitionId(cpDefinitionId)) {
+
+			cpDefinitionOptionValueRelIdsSets.add(
+				new HashSet<>(
+					TransformUtil.transform(
+						_cpInstanceOptionValueRelPersistence.findByCPInstanceId(
+							cpInstance.getCPInstanceId()),
+						CPInstanceOptionValueRel::
+							getCPDefinitionOptionValueRelId)));
+		}
+
+		return cpDefinitionOptionValueRelIdsSets;
+	}
+
+	private boolean _hasPublishedCPInstance(CPInstance cpInstance) {
+		CPDefinition cpDefinition = _cpDefinitionPersistence.fetchByPrimaryKey(
+			cpInstance.getCPDefinitionId());
+
+		if (cpDefinition == null) {
+			return false;
+		}
+
+		CPInstance publishedCPInstance = fetchCPInstance(
+			cpDefinition.getCProductId(), cpInstance.getCPInstanceUuid());
+
+		if (publishedCPInstance == null) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private void _inactivateCPDefinitionOptionRelCPInstances(
@@ -2165,6 +2310,9 @@ public class CPInstanceLocalServiceImpl extends CPInstanceLocalServiceBaseImpl {
 
 	@Reference
 	private CProductPersistence _cProductPersistence;
+
+	@Reference
+	private CPDefinitionOptionRelPersistence _cpDefinitionOptionRelPersistence;
 
 	@Reference
 	private CPDefinitionOptionValueRelPersistence

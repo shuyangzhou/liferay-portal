@@ -18,10 +18,6 @@ import java.util.Set;
  */
 public class PhraseSuggester extends BaseSuggester {
 
-	public PhraseSuggester(String name, String field) {
-		super(name, field);
-	}
-
 	public PhraseSuggester(String name, String field, String value) {
 		super(name, field, value);
 	}
@@ -164,10 +160,6 @@ public class PhraseSuggester extends BaseSuggester {
 			return _field.equals(candidateGenerator.getField());
 		}
 
-		public Float getAccuracy() {
-			return _accuracy;
-		}
-
 		public String getField() {
 			return _field;
 		}
@@ -208,14 +200,6 @@ public class PhraseSuggester extends BaseSuggester {
 			return _size;
 		}
 
-		public Sort getSort() {
-			return _sort;
-		}
-
-		public StringDistance getStringDistance() {
-			return _stringDistance;
-		}
-
 		public SuggestMode getSuggestMode() {
 			return _suggestMode;
 		}
@@ -223,10 +207,6 @@ public class PhraseSuggester extends BaseSuggester {
 		@Override
 		public int hashCode() {
 			return _field.hashCode();
-		}
-
-		public void setAccuracy(Float accuracy) {
-			_accuracy = accuracy;
 		}
 
 		public void setMaxEdits(Integer maxEdits) {
@@ -265,19 +245,10 @@ public class PhraseSuggester extends BaseSuggester {
 			_size = size;
 		}
 
-		public void setSort(Sort sort) {
-			_sort = sort;
-		}
-
-		public void setStringDistance(StringDistance stringDistance) {
-			_stringDistance = stringDistance;
-		}
-
 		public void setSuggestMode(SuggestMode suggestMode) {
 			_suggestMode = suggestMode;
 		}
 
-		private Float _accuracy;
 		private final String _field;
 		private Integer _maxEdits;
 		private Integer _maxInspections;
@@ -288,8 +259,6 @@ public class PhraseSuggester extends BaseSuggester {
 		private String _preFilterAnalyzer;
 		private Integer _prefixLength;
 		private Integer _size;
-		private Sort _sort;
-		private StringDistance _stringDistance;
 		private SuggestMode _suggestMode;
 
 	}

@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.type.virtual.internal.model.listener;
 
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.type.virtual.model.CPDefinitionVirtualSetting;
 import com.liferay.commerce.product.type.virtual.service.CPDefinitionVirtualSettingLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -23,6 +24,16 @@ public class CPInstanceModelListener extends BaseModelListener<CPInstance> {
 
 	@Override
 	public void onBeforeRemove(CPInstance cpInstance) {
+		CPDefinitionVirtualSetting cpDefinitionVirtualSetting =
+			_cpDefinitionVirtualSettingLocalService.
+				fetchCPDefinitionVirtualSetting(
+					cpInstance.getModelClassName(),
+					cpInstance.getCPInstanceId());
+
+		if (cpDefinitionVirtualSetting == null) {
+			return;
+		}
+
 		try {
 			_cpDefinitionVirtualSettingLocalService.
 				deleteCPDefinitionVirtualSetting(

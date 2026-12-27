@@ -15,6 +15,8 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -27,6 +29,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -390,8 +393,23 @@ public class KaleoFormsAdminPortlet extends MVCPortlet {
 		DDLExporter ddlExporter = _ddlExporterFactory.getDDLExporter(
 			fileExtension);
 
-		byte[] bytes = ddlExporter.export(
-			kaleoProcess.getDDLRecordSetId(), status, themeDisplay.getLocale());
+		byte[] bytes = null;
+
+		try {
+			bytes = ddlExporter.export(
+				kaleoProcess.getDDLRecordSetId(), status,
+				themeDisplay.getLocale());
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to export kaleo process " + kaleoProcessId, exception);
+
+			_portal.sendError(
+				exception, _portal.getHttpServletRequest(resourceRequest),
+				_portal.getHttpServletResponse(resourceResponse));
+
+			return;
+		}
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, fileName, bytes,
@@ -417,6 +435,9 @@ public class KaleoFormsAdminPortlet extends MVCPortlet {
 		renderRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, kaleoFormsAdminDisplayContext);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		KaleoFormsAdminPortlet.class);
 
 	@Reference
 	private DDLExporterFactory _ddlExporterFactory;
@@ -447,5 +468,8 @@ public class KaleoFormsAdminPortlet extends MVCPortlet {
 	private Language _language;
 
 	private final List<String> _parameterNames;
+
+	@Reference
+	private Portal _portal;
 
 }

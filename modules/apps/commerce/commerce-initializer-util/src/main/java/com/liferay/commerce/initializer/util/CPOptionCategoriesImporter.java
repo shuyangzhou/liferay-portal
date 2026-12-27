@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.TextFormatter;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.util.ObjectMapperUtil;
 
@@ -109,6 +110,12 @@ public class CPOptionCategoriesImporter {
 		for (Map.Entry<String, String> entry : valuesMap.entrySet()) {
 			map.put(
 				LocaleUtil.fromLanguageId(entry.getKey()), entry.getValue());
+		}
+
+		if (Validator.isNotNull(defaultValue)) {
+			map.putIfAbsent(
+				LocaleUtil.getSiteDefault(),
+				TextFormatter.format(defaultValue, TextFormatter.J));
 		}
 
 		return map;

@@ -6,13 +6,11 @@
 package com.liferay.commerce.tax.web.internal.portlet;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
-import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.commerce.tax.web.internal.display.context.CommerceTaxMethodsDisplayContext;
 import com.liferay.commerce.util.CommerceTaxEngineRegistry;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.Portlet;
@@ -58,10 +56,8 @@ public class CommerceTaxMethodPortlet extends MVCPortlet {
 
 		CommerceTaxMethodsDisplayContext commerceTaxMethodsDisplayContext =
 			new CommerceTaxMethodsDisplayContext(
-				_commerceChannelLocalService,
-				_commerceChannelModelResourcePermission,
-				_commerceTaxEngineRegistry, _commerceTaxMethodService,
-				renderRequest, renderResponse);
+				_commerceChannelLocalService, _commerceTaxEngineRegistry,
+				_commerceTaxMethodService, renderRequest, renderResponse);
 
 		renderRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, commerceTaxMethodsDisplayContext);
@@ -71,12 +67,6 @@ public class CommerceTaxMethodPortlet extends MVCPortlet {
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
-
-	@Reference(
-		target = "(model.class.name=com.liferay.commerce.product.model.CommerceChannel)"
-	)
-	private ModelResourcePermission<CommerceChannel>
-		_commerceChannelModelResourcePermission;
 
 	@Reference
 	private CommerceTaxEngineRegistry _commerceTaxEngineRegistry;

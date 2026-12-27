@@ -30,7 +30,6 @@ import org.osgi.service.component.annotations.ReferencePolicyOption;
 @Component(
 	property = {
 		"segments.criteria.contributor.key=" + ContextSegmentsCriteriaContributor.KEY,
-		"segments.criteria.contributor.model.class.name=*",
 		"segments.criteria.contributor.priority:Integer=30"
 	},
 	service = SegmentsCriteriaContributor.class

@@ -5,9 +5,7 @@
 
 package com.liferay.exportimport.internal.staging;
 
-import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.staging.LayoutStaging;
-import com.liferay.exportimport.kernel.staging.LayoutStagingUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -19,18 +17,12 @@ import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.LayoutSetBranch;
 import com.liferay.portal.kernel.model.LayoutSetStagingHandler;
 import com.liferay.portal.kernel.model.LayoutStagingHandler;
-import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
 import com.liferay.portal.kernel.service.LayoutSetBranchLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import java.lang.reflect.InvocationHandler;
-
-import java.util.Iterator;
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -176,35 +168,6 @@ public class LayoutStagingImpl implements LayoutStaging {
 	}
 
 	@Override
-	public Layout mergeLayoutRevisionIntoLayout(Layout layout) {
-		LayoutStagingHandler layoutStagingHandler = getLayoutStagingHandler(
-			layout);
-
-		if (layoutStagingHandler == null) {
-			return (Layout)layout.clone();
-		}
-
-		layout = layoutStagingHandler.getLayout();
-		layout = (Layout)layout.clone();
-
-		LayoutRevision layoutRevision =
-			layoutStagingHandler.getLayoutRevision();
-
-		layout.setName(layoutRevision.getName());
-		layout.setTitle(layoutRevision.getTitle());
-		layout.setDescription(layoutRevision.getDescription());
-		layout.setKeywords(layoutRevision.getKeywords());
-		layout.setRobots(layoutRevision.getRobots());
-		layout.setTypeSettings(layoutRevision.getTypeSettings());
-		layout.setIconImageId(layoutRevision.getIconImageId());
-		layout.setThemeId(layoutRevision.getThemeId());
-		layout.setColorSchemeId(layoutRevision.getColorSchemeId());
-		layout.setCss(layoutRevision.getCss());
-
-		return layout;
-	}
-
-	@Override
 	public LayoutSet mergeLayoutSetRevisionIntoLayoutSet(LayoutSet layoutSet) {
 		LayoutSetStagingHandler layoutSetStagingHandler =
 			getLayoutSetStagingHandler(layoutSet);
@@ -232,74 +195,8 @@ public class LayoutStagingImpl implements LayoutStaging {
 		return layoutSet;
 	}
 
-	@Override
-	public boolean prepareLayoutStagingHandler(
-		PortletDataContext portletDataContext, Layout layout) {
-
-		boolean exportLAR = MapUtil.getBoolean(
-			portletDataContext.getParameterMap(), "exportLAR");
-
-		if (exportLAR || !LayoutStagingUtil.isBranchingLayout(layout)) {
-			return true;
-		}
-
-		long layoutSetBranchId = MapUtil.getLong(
-			portletDataContext.getParameterMap(), "layoutSetBranchId");
-
-		if (layoutSetBranchId <= 0) {
-			return false;
-		}
-
-		List<LayoutRevision> layoutRevisions =
-			_layoutRevisionLocalService.getLayoutRevisions(
-				layoutSetBranchId, layout.getPlid(), true);
-
-		if (layoutRevisions.isEmpty()) {
-			return false;
-		}
-
-		LayoutRevision layoutRevision = null;
-
-		if (layoutRevisions.size() > 1) {
-			layoutRevision = getLayoutRevision(layout);
-
-			long layoutBranchId = GetterUtil.DEFAULT_LONG;
-
-			if (layoutRevision != null) {
-				layoutBranchId = layoutRevision.getLayoutBranchId();
-			}
-
-			Iterator<LayoutRevision> iterator = ListUtil.reverseIterator(
-				layoutRevisions);
-
-			while (iterator.hasNext()) {
-				LayoutRevision curLayoutRevision = iterator.next();
-
-				if (curLayoutRevision.getLayoutBranchId() == layoutBranchId) {
-					layoutRevision = curLayoutRevision;
-
-					break;
-				}
-			}
-		}
-
-		if (layoutRevision == null) {
-			layoutRevision = layoutRevisions.get(0);
-		}
-
-		LayoutStagingHandler layoutStagingHandler =
-			LayoutStagingUtil.getLayoutStagingHandler(layout);
-
-		layoutStagingHandler.setLayoutRevision(layoutRevision);
-
-		return true;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutStagingImpl.class);
-
-	@Reference
-	private LayoutRevisionLocalService _layoutRevisionLocalService;
 
 	@Reference
 	private LayoutSetBranchLocalService _layoutSetBranchLocalService;

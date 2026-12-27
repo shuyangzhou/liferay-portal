@@ -10,7 +10,6 @@ import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 
-import java.util.List;
 import java.util.Objects;
 
 import org.junit.After;
@@ -59,18 +58,6 @@ public class StagedModelDataHandlerRegistryUtilTest {
 			_stagedModelDataHandler,
 			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
 				_CLASS_NAME));
-	}
-
-	@Test
-	public void testGetStagedModelDataHandlers() {
-		List<StagedModelDataHandler<?>> stagedModelDataHandlers =
-			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandlers();
-
-		Assert.assertTrue(
-			_CLASS_NAME + " not found in " + stagedModelDataHandlers,
-			stagedModelDataHandlers.removeIf(
-				stagedModelDataHandler ->
-					_stagedModelDataHandler == stagedModelDataHandler));
 	}
 
 	private static final String _CLASS_NAME = "TestStagedModelDataHandler";

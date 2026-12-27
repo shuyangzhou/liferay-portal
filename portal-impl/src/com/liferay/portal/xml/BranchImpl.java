@@ -100,30 +100,8 @@ public class BranchImpl extends NodeImpl implements Branch {
 		return new ElementImpl(_branch.elementByID(elementID));
 	}
 
-	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof BranchImpl)) {
-			return false;
-		}
-
-		BranchImpl branchImpl = (BranchImpl)object;
-
-		org.dom4j.Branch branch = branchImpl.getWrappedBranch();
-
-		return _branch.equals(branch);
-	}
-
 	public org.dom4j.Branch getWrappedBranch() {
 		return _branch;
-	}
-
-	@Override
-	public int hashCode() {
-		return _branch.hashCode();
 	}
 
 	@Override
@@ -248,11 +226,6 @@ public class BranchImpl extends NodeImpl implements Branch {
 
 		_branch.setProcessingInstructions(
 			SAXReaderImpl.toOldProcessingInstructions(processingInstructions));
-	}
-
-	@Override
-	public String toString() {
-		return _branch.toString();
 	}
 
 	private final org.dom4j.Branch _branch;

@@ -43,10 +43,6 @@ public abstract class Query implements Serializable {
 		return _queryConfig;
 	}
 
-	public boolean hasChildren() {
-		return false;
-	}
-
 	public boolean isDefaultBoost() {
 		if (_boost == BOOST_DEFAULT) {
 			return true;

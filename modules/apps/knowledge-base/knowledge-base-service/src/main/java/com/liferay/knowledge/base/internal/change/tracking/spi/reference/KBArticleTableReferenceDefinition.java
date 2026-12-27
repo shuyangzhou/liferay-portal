@@ -10,7 +10,9 @@ import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfo
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBArticleTable;
+import com.liferay.knowledge.base.model.KBFolderTable;
 import com.liferay.knowledge.base.service.persistence.KBArticlePersistence;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
 import org.osgi.service.component.annotations.Component;
@@ -40,7 +42,30 @@ public class KBArticleTableReferenceDefinition
 		ParentTableReferenceInfoBuilder<KBArticleTable>
 			parentTableReferenceInfoBuilder) {
 
-		parentTableReferenceInfoBuilder.groupedModel(KBArticleTable.INSTANCE);
+		parentTableReferenceInfoBuilder.groupedModel(
+			KBArticleTable.INSTANCE
+		).referenceInnerJoin(
+			fromStep -> {
+				KBArticleTable aliasKBArticleTable = KBArticleTable.INSTANCE.as(
+					"aliasKBArticleTable");
+
+				return fromStep.from(
+					aliasKBArticleTable
+				).innerJoinON(
+					KBArticleTable.INSTANCE,
+					KBArticleTable.INSTANCE.parentResourcePrimKey.eq(
+						aliasKBArticleTable.resourcePrimKey
+					).and(
+						KBArticleTable.INSTANCE.parentResourceClassNameId.eq(
+							_classNameLocalService.getClassNameId(
+								KBArticle.class))
+					)
+				);
+			}
+		).singleColumnReference(
+			KBArticleTable.INSTANCE.kbFolderId,
+			KBFolderTable.INSTANCE.kbFolderId
+		);
 	}
 
 	@Override
@@ -52,6 +77,9 @@ public class KBArticleTableReferenceDefinition
 	public KBArticleTable getTable() {
 		return KBArticleTable.INSTANCE;
 	}
+
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
 
 	@Reference
 	private KBArticlePersistence _kbArticlePersistence;

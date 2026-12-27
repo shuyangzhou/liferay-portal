@@ -54,14 +54,6 @@ public class EntityCacheUtil {
 		return entityCache;
 	}
 
-	public static Serializable getLocalCacheResult(
-		Class<?> clazz, Serializable primaryKey) {
-
-		EntityCache entityCache = getEntityCache();
-
-		return entityCache.getLocalCacheResult(clazz, primaryKey);
-	}
-
 	public static PortalCache<Serializable, Serializable> getPortalCache(
 		Class<?> clazz) {
 
@@ -76,12 +68,6 @@ public class EntityCacheUtil {
 		EntityCache entityCache = getEntityCache();
 
 		return entityCache.getResult(clazz, primaryKey);
-	}
-
-	public static void invalidate() {
-		EntityCache entityCache = getEntityCache();
-
-		entityCache.invalidate();
 	}
 
 	public static void putResult(

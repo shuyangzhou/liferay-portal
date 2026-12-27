@@ -169,7 +169,9 @@ public class IFrameDisplayContext {
 
 		_iFrameSrc += (String)_request.getAttribute(IFrameWebKeys.IFRAME_SRC);
 
-		if (ListUtil.isNotEmpty(getIFrameVariables())) {
+		List<String> iFrameVariables = getIFrameVariables();
+
+		if (ListUtil.isNotEmpty(iFrameVariables)) {
 			if (_iFrameSrc.contains(StringPool.QUESTION)) {
 				_iFrameSrc += StringPool.AMPERSAND;
 			}
@@ -178,7 +180,7 @@ public class IFrameDisplayContext {
 			}
 
 			_iFrameSrc += StringUtil.merge(
-				getIFrameVariables(), StringPool.AMPERSAND);
+				iFrameVariables, StringPool.AMPERSAND);
 		}
 
 		return _iFrameSrc;

@@ -6,7 +6,6 @@
 package com.liferay.commerce.discount.internal.application.strategy;
 
 import com.liferay.commerce.discount.application.strategy.CommerceDiscountApplicationStrategy;
-import com.liferay.commerce.pricing.constants.CommercePricingConstants;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 
@@ -44,11 +43,6 @@ public class AdditionCommerceDiscountApplicationStrategyImpl
 		}
 
 		return discountedAmount;
-	}
-
-	@Override
-	public String getCommerceDiscountApplicationStrategyKey() {
-		return CommercePricingConstants.DISCOUNT_ADDITION_METHOD;
 	}
 
 	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);

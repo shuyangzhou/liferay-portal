@@ -201,10 +201,7 @@ public class PortletHotDeployListener extends BaseHotDeployListener {
 			_log.debug("Registering portlets for " + servletContextName);
 		}
 
-		PortletContextBag portletContextBag = new PortletContextBag(
-			servletContextName);
-
-		PortletContextBagPool.put(servletContextName, portletContextBag);
+		PortletContextBagPool.put(servletContextName, new PortletContextBag());
 
 		List<Portlet> portlets = PortletLocalServiceUtil.initWAR(
 			servletContextName, servletContext, xmls,

@@ -361,18 +361,21 @@ public class LayoutActionDropdownItemsProvider {
 				"are-you-sure-you-want-to-delete-the-page-x.-it-will-be-" +
 					"removed-immediately";
 
-			if (layout.hasChildren() && _hasScopeGroup(layout)) {
+			boolean children = layout.hasChildren();
+			boolean scopeGroup = _hasScopeGroup(layout);
+
+			if (children && scopeGroup) {
 				messageKey = StringBundler.concat(
 					"are-you-sure-you-want-to-delete-the-page-x.-this-page-",
 					"serves-as-a-scope-for-content-and-also-contains-child-",
 					"pages");
 			}
-			else if (layout.hasChildren()) {
+			else if (children) {
 				messageKey =
 					"are-you-sure-you-want-to-delete-the-page-x.-this-page-" +
 						"contains-child-pages-that-will-also-be-removed";
 			}
-			else if (_hasScopeGroup(layout)) {
+			else if (scopeGroup) {
 				messageKey =
 					"are-you-sure-you-want-to-delete-the-page-x.-this-page-" +
 						"serves-as-a-scope-for-content";

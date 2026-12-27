@@ -379,9 +379,9 @@ public class WikiPageAttachmentResourceTest
 		WikiPageAttachment wikiPageAttachment =
 			super.randomWikiPageAttachment();
 
-		_tempFileName = FileUtil.createTempFileName();
+		File file = FileUtil.createTempFile();
 
-		File file = new File(_tempFileName);
+		_tempFileName = file.getPath();
 
 		wikiPageAttachment.setTitle(file.getName());
 

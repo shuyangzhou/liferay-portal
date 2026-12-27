@@ -112,7 +112,7 @@ public class ExportLayoutPageTemplateEntriesMVCResourceCommandTest {
 				name2);
 
 		File file = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFile", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFile", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry1.getLayoutPageTemplateEntryId(),
 				layoutPageTemplateEntry2.getLayoutPageTemplateEntryId()
@@ -143,7 +143,7 @@ public class ExportLayoutPageTemplateEntriesMVCResourceCommandTest {
 	@Test
 	public void testGetFileNameMultiplePageTemplates() {
 		String fileName = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFileName", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFileName", new Class<?>[] {long[].class},
 			new long[] {
 				RandomTestUtil.randomLong(), RandomTestUtil.randomLong()
 			});
@@ -175,7 +175,7 @@ public class ExportLayoutPageTemplateEntriesMVCResourceCommandTest {
 				WorkflowConstants.STATUS_DRAFT, _serviceContext);
 
 		String fileName = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFileName", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFileName", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
 			});
@@ -209,7 +209,7 @@ public class ExportLayoutPageTemplateEntriesMVCResourceCommandTest {
 				name);
 
 		File file = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFile", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFile", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
 			});
@@ -255,7 +255,7 @@ public class ExportLayoutPageTemplateEntriesMVCResourceCommandTest {
 				WorkflowConstants.STATUS_DRAFT);
 
 		File file = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFile", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFile", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
 			});
@@ -270,7 +270,7 @@ public class ExportLayoutPageTemplateEntriesMVCResourceCommandTest {
 		long expectedLayoutPageTemplateEntryId = RandomTestUtil.randomLong();
 
 		long[] actualLayoutPageTemplateEntryIds = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getLayoutPageTemplateEntryIds",
+			_mvcResourceCommand, "_getLayoutPageTemplateEntryIds",
 			new Class<?>[] {ResourceRequest.class},
 			_getMockLiferayResourceRequest(expectedLayoutPageTemplateEntryId));
 

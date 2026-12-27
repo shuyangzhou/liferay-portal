@@ -140,14 +140,4 @@ public class VideoProcessorUtil {
 		return videoProcessor.isVideoSupported(mimeType);
 	}
 
-	public static void trigger(
-		FileVersion sourceFileVersion, FileVersion destinationFileVersion) {
-
-		VideoProcessor videoProcessor = getVideoProcessor();
-
-		if (videoProcessor != null) {
-			videoProcessor.trigger(sourceFileVersion, destinationFileVersion);
-		}
-	}
-
 }

@@ -542,8 +542,6 @@ public class JournalFolderLocalServiceImpl
 
 		_validateParentFolder(folder, parentFolderId);
 
-		parentFolderId = _getParentFolderId(folder, parentFolderId);
-
 		if (folder.getParentFolderId() == parentFolderId) {
 			return folder;
 		}

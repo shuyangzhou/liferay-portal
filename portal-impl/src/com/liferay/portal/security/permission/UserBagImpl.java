@@ -35,15 +35,10 @@ public class UserBagImpl implements UserBag {
 		Collection<UserGroup> userUserGroupIds, long[] userUserGroupGroupIds,
 		Collection<Role> userRoleIds) {
 
-		_userId = userId;
-		_userMvccVersion = userMvccVersion;
-		_userGroupIds = _toSortedLongArray(userGroupIds);
-		_userOrgIds = _toSortedLongArray(userOrgIds);
-		_userOrgGroupIds = _toSortedLongArray(
-			ArrayUtil.toLongArray(userOrgGroupIds));
-		_userUserGroupIds = _toSortedLongArray(userUserGroupIds);
-		_userUserGroupGroupIds = _toSortedLongArray(userUserGroupGroupIds);
-		_userRoleIds = _toSortedLongArray(userRoleIds);
+		this(
+			userId, userMvccVersion, userGroupIds, userOrgIds, userOrgGroupIds,
+			userUserGroupIds, userUserGroupGroupIds,
+			_toSortedLongArray(userRoleIds));
 	}
 
 	public UserBagImpl(
@@ -148,15 +143,7 @@ public class UserBagImpl implements UserBag {
 		return _search(_userOrgGroupIds, group.getGroupId());
 	}
 
-	private boolean _search(long[] ids, long id) {
-		if (Arrays.binarySearch(ids, id) >= 0) {
-			return true;
-		}
-
-		return false;
-	}
-
-	private long[] _toSortedLongArray(
+	private static long[] _toSortedLongArray(
 		Collection<? extends BaseModel<?>> baseModels) {
 
 		if ((baseModels == null) || baseModels.isEmpty()) {
@@ -176,7 +163,7 @@ public class UserBagImpl implements UserBag {
 		return array;
 	}
 
-	private long[] _toSortedLongArray(long[] ids) {
+	private static long[] _toSortedLongArray(long[] ids) {
 		if (ids.length == 0) {
 			return _EMPTY;
 		}
@@ -184,6 +171,14 @@ public class UserBagImpl implements UserBag {
 		Arrays.sort(ids);
 
 		return ids;
+	}
+
+	private boolean _search(long[] ids, long id) {
+		if (Arrays.binarySearch(ids, id) >= 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final long[] _EMPTY = {};

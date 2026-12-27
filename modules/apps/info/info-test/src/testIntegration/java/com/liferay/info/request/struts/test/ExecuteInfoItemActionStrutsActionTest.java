@@ -113,7 +113,11 @@ public class ExecuteInfoItemActionStrutsActionTest {
 
 		_errorMessageMap = LocalizedMapUtil.getLocalizedMap(
 			RandomTestUtil.randomString());
-		_fileName = _file.createTempFileName("action-executed-", "txt");
+
+		java.io.File file = _file.createTempFile("action-executed-", "txt");
+
+		_fileName = file.getPath();
+
 		_layout = _layoutLocalService.addLayout(
 			null, _user.getUserId(), _group.getGroupId(), false,
 			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, 0, 0,

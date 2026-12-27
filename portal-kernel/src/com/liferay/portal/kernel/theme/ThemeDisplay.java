@@ -1398,10 +1398,6 @@ public class ThemeDisplay
 		_companyLogoWidth = companyLogoWidth;
 	}
 
-	public void setContact(Contact contact) {
-		_contact = contact;
-	}
-
 	public void setDevice(Device device) {
 		_device = device;
 	}
@@ -1602,10 +1598,6 @@ public class ThemeDisplay
 
 	public void setMainJSURL(String mainJSURL) {
 		_mainJSURL = mainJSURL;
-	}
-
-	public void setNavItems(List<NavItem> navItems) {
-		_navItems = navItems;
 	}
 
 	public void setPathApplet(String pathApplet) {
@@ -1935,10 +1927,6 @@ public class ThemeDisplay
 		_urlHome = urlHome;
 	}
 
-	public void setURLLayoutTemplates(String urlLayoutTemplates) {
-		_urlLayoutTemplates = urlLayoutTemplates;
-	}
-
 	public void setURLPortal(String urlPortal) {
 		_urlPortal = urlPortal;
 	}
@@ -2200,7 +2188,6 @@ public class ThemeDisplay
 	private String _urlControlPanel = StringPool.BLANK;
 	private String _urlCurrent = StringPool.BLANK;
 	private String _urlHome = StringPool.BLANK;
-	private String _urlLayoutTemplates = StringPool.BLANK;
 	private transient PortletURL _urlMyAccount;
 	private String _urlPortal = StringPool.BLANK;
 	private transient PortletURL _urlPublishToLive;

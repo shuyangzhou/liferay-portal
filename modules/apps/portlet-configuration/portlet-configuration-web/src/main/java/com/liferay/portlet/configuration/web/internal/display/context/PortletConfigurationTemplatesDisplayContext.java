@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portlet.configuration.web.internal.constants.PortletConfigurationPortletKeys;
-import com.liferay.portlet.configuration.web.internal.constants.PortletConfigurationWebKeys;
 import com.liferay.portlet.configuration.web.internal.servlet.taglib.util.ArchivedSettingsActionDropdownItemsProvider;
 import com.liferay.portlet.configuration.web.internal.util.comparator.ArchivedSettingsModifiedDateComparator;
 import com.liferay.portlet.configuration.web.internal.util.comparator.ArchivedSettingsNameComparator;
@@ -49,9 +48,6 @@ public class PortletConfigurationTemplatesDisplayContext {
 		_httpServletRequest = httpServletRequest;
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
-
-		_moduleName = (String)renderRequest.getAttribute(
-			PortletConfigurationWebKeys.MODULE_NAME);
 	}
 
 	public List<DropdownItem> getActionDropdownItems(PortletItem portletItem) {
@@ -74,10 +70,6 @@ public class PortletConfigurationTemplatesDisplayContext {
 			PortletConfigurationPortletKeys.PORTLET_CONFIGURATION, "list");
 
 		return _displayStyle;
-	}
-
-	public String getModuleName() {
-		return _moduleName;
 	}
 
 	public String getOrderByCol() {
@@ -181,38 +173,11 @@ public class PortletConfigurationTemplatesDisplayContext {
 		).setPortletResource(
 			getPortletResource()
 		).setParameter(
-			"displayStyle",
-			() -> {
-				String displayStyle = getDisplayStyle();
-
-				if (Validator.isNotNull(displayStyle)) {
-					return displayStyle;
-				}
-
-				return null;
-			}
+			"displayStyle", getDisplayStyle()
 		).setParameter(
-			"orderByCol",
-			() -> {
-				String orderByCol = getOrderByCol();
-
-				if (Validator.isNotNull(orderByCol)) {
-					return orderByCol;
-				}
-
-				return null;
-			}
+			"orderByCol", getOrderByCol()
 		).setParameter(
-			"orderByType",
-			() -> {
-				String orderByType = getOrderByType();
-
-				if (Validator.isNotNull(orderByType)) {
-					return orderByType;
-				}
-
-				return null;
-			}
+			"orderByType", getOrderByType()
 		).setParameter(
 			"returnToFullPageURL", getReturnToFullPageURL()
 		).buildPortletURL();
@@ -241,7 +206,6 @@ public class PortletConfigurationTemplatesDisplayContext {
 
 	private String _displayStyle;
 	private final HttpServletRequest _httpServletRequest;
-	private final String _moduleName;
 	private String _orderByCol;
 	private String _orderByType;
 	private SearchContainer<PortletItem> _portletItemSearchContainer;

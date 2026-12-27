@@ -5,9 +5,6 @@
 
 package com.liferay.portal.dao.orm.hibernate;
 
-import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.dao.orm.CacheMode;
-import com.liferay.portal.kernel.dao.orm.LockMode;
 import com.liferay.portal.kernel.dao.orm.ORMException;
 import com.liferay.portal.kernel.dao.orm.Query;
 import com.liferay.portal.kernel.dao.orm.SQLQuery;
@@ -21,7 +18,6 @@ import java.math.BigDecimal;
 
 import java.sql.Timestamp;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -32,19 +28,8 @@ import java.util.List;
  */
 public class SQLQueryImpl implements SQLQuery {
 
-	public SQLQueryImpl(org.hibernate.SQLQuery sqlQuery, boolean strictName) {
+	public SQLQueryImpl(org.hibernate.SQLQuery sqlQuery) {
 		_sqlQuery = sqlQuery;
-		_strictName = strictName;
-
-		String[] names = null;
-
-		if (!_strictName) {
-			names = sqlQuery.getNamedParameters();
-
-			Arrays.sort(names);
-		}
-
-		_names = names;
 	}
 
 	@Override
@@ -122,31 +107,9 @@ public class SQLQueryImpl implements SQLQuery {
 	@Override
 	@SuppressWarnings("rawtypes")
 	public Iterator iterate() throws ORMException {
-		return iterate(true);
-	}
+		List<?> list = list(true);
 
-	@Override
-	@SuppressWarnings("rawtypes")
-	public Iterator iterate(boolean unmodifiable) throws ORMException {
-		try {
-			List<?> list = list(unmodifiable);
-
-			return list.iterator();
-		}
-		catch (Exception exception) {
-			throw ExceptionTranslator.translate(exception);
-		}
-	}
-
-	@Override
-	public Object iterateNext() throws ORMException {
-		Iterator<?> iterator = iterate(false);
-
-		if (iterator.hasNext()) {
-			return iterator.next();
-		}
-
-		return null;
+		return list.iterator();
 	}
 
 	@Override
@@ -198,17 +161,6 @@ public class SQLQueryImpl implements SQLQuery {
 	}
 
 	@Override
-	public Query setBigDecimal(String name, BigDecimal value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setBigDecimal(name, value);
-
-		return this;
-	}
-
-	@Override
 	public Query setBoolean(int pos, boolean value) {
 		_sqlQuery.setBoolean(pos, value);
 
@@ -216,51 +168,8 @@ public class SQLQueryImpl implements SQLQuery {
 	}
 
 	@Override
-	public Query setBoolean(String name, boolean value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setBoolean(name, value);
-
-		return this;
-	}
-
-	@Override
-	public Query setCacheMode(CacheMode cacheMode) {
-		_sqlQuery.setCacheMode(CacheModeTranslator.translate(cacheMode));
-
-		return this;
-	}
-
-	@Override
-	public Query setCacheRegion(String cacheRegion) {
-		_sqlQuery.setCacheRegion(cacheRegion);
-
-		return this;
-	}
-
-	@Override
-	public Query setCacheable(boolean cacheable) {
-		_sqlQuery.setCacheable(cacheable);
-
-		return this;
-	}
-
-	@Override
 	public Query setDouble(int pos, double value) {
 		_sqlQuery.setDouble(pos, value);
-
-		return this;
-	}
-
-	@Override
-	public Query setDouble(String name, double value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setDouble(name, value);
 
 		return this;
 	}
@@ -280,17 +189,6 @@ public class SQLQueryImpl implements SQLQuery {
 	}
 
 	@Override
-	public Query setFloat(String name, float value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setFloat(name, value);
-
-		return this;
-	}
-
-	@Override
 	public Query setInteger(int pos, int value) {
 		_sqlQuery.setInteger(pos, value);
 
@@ -298,37 +196,8 @@ public class SQLQueryImpl implements SQLQuery {
 	}
 
 	@Override
-	public Query setInteger(String name, int value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setInteger(name, value);
-
-		return this;
-	}
-
-	@Override
-	public Query setLockMode(String alias, LockMode lockMode) {
-		_sqlQuery.setLockMode(alias, LockModeTranslator.translate(lockMode));
-
-		return this;
-	}
-
-	@Override
 	public Query setLong(int pos, long value) {
 		_sqlQuery.setLong(pos, value);
-
-		return this;
-	}
-
-	@Override
-	public Query setLong(String name, long value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setLong(name, value);
 
 		return this;
 	}
@@ -348,30 +217,8 @@ public class SQLQueryImpl implements SQLQuery {
 	}
 
 	@Override
-	public Query setSerializable(String name, Serializable value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setSerializable(name, value);
-
-		return this;
-	}
-
-	@Override
 	public Query setShort(int pos, short value) {
 		_sqlQuery.setShort(pos, value);
-
-		return this;
-	}
-
-	@Override
-	public Query setShort(String name, short value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setShort(name, value);
 
 		return this;
 	}
@@ -384,17 +231,6 @@ public class SQLQueryImpl implements SQLQuery {
 	}
 
 	@Override
-	public Query setString(String name, String value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setString(name, value);
-
-		return this;
-	}
-
-	@Override
 	public Query setTimestamp(int pos, Timestamp value) {
 		_sqlQuery.setTimestamp(pos, value);
 
@@ -402,21 +238,8 @@ public class SQLQueryImpl implements SQLQuery {
 	}
 
 	@Override
-	public Query setTimestamp(String name, Timestamp value) {
-		if (!_strictName && (Arrays.binarySearch(_names, name) < 0)) {
-			return this;
-		}
-
-		_sqlQuery.setTimestamp(name, value);
-
-		return this;
-	}
-
-	@Override
 	public String toString() {
-		return StringBundler.concat(
-			"{names=", Arrays.toString(_names), ", _sqlQuery=", _sqlQuery,
-			", _strictName=", _strictName, "}");
+		return "{_sqlQuery=" + _sqlQuery + "}";
 	}
 
 	@Override
@@ -429,8 +252,6 @@ public class SQLQueryImpl implements SQLQuery {
 		}
 	}
 
-	private final String[] _names;
 	private final org.hibernate.SQLQuery _sqlQuery;
-	private final boolean _strictName;
 
 }

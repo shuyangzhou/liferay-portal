@@ -77,35 +77,21 @@ public class CPMeasurementUnitsDisplayContext {
 		ThemeDisplay themeDisplay = (ThemeDisplay)_renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		String toolbarItem = ParamUtil.getString(
-			_renderRequest, "toolbarItem",
-			"view-all-dimension-product-measurement-units");
-
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			"content.Language", themeDisplay.getLocale(), getClass());
 
 		navigationItems.add(
 			_getNavigationItem(
-				toolbarItem.equals(
-					"view-all-dimension-product-measurement-units"),
-				_getNavigationItemURL(
-					"view-all-dimension-product-measurement-units",
-					CPMeasurementUnitConstants.TYPE_DIMENSION),
-				LanguageUtil.get(resourceBundle, "dimensions")));
+				LanguageUtil.get(resourceBundle, "dimensions"),
+				CPMeasurementUnitConstants.TYPE_DIMENSION));
 		navigationItems.add(
 			_getNavigationItem(
-				toolbarItem.equals("view-all-unit-product-measurement-units"),
-				_getNavigationItemURL(
-					"view-all-unit-product-measurement-units",
-					CPMeasurementUnitConstants.TYPE_UNIT),
-				LanguageUtil.get(resourceBundle, "unit")));
+				LanguageUtil.get(resourceBundle, "unit"),
+				CPMeasurementUnitConstants.TYPE_UNIT));
 		navigationItems.add(
 			_getNavigationItem(
-				toolbarItem.equals("view-all-weight-product-measurement-units"),
-				_getNavigationItemURL(
-					"view-all-weight-product-measurement-units",
-					CPMeasurementUnitConstants.TYPE_WEIGHT),
-				LanguageUtil.get(resourceBundle, "weight")));
+				LanguageUtil.get(resourceBundle, "weight"),
+				CPMeasurementUnitConstants.TYPE_WEIGHT));
 
 		return navigationItems;
 	}
@@ -139,18 +125,6 @@ public class CPMeasurementUnitsDisplayContext {
 			"orderByCol", getOrderByCol()
 		).setParameter(
 			"orderByType", getOrderByType()
-		).setParameter(
-			"toolbarItem",
-			() -> {
-				String toolbarItem = ParamUtil.getString(
-					_renderRequest, "toolbarItem");
-
-				if (Validator.isNotNull(toolbarItem)) {
-					return toolbarItem;
-				}
-
-				return null;
-			}
 		).setParameter(
 			"type", getType()
 		).buildPortletURL();
@@ -243,28 +217,20 @@ public class CPMeasurementUnitsDisplayContext {
 		return 0;
 	}
 
-	private NavigationItem _getNavigationItem(
-		boolean active, String href, String label) {
-
+	private NavigationItem _getNavigationItem(String label, int type) {
 		return NavigationItemBuilder.setActive(
-			active
+			type == getType()
 		).setHref(
-			href
+			PortletURLBuilder.createRenderURL(
+				_renderResponse
+			).setMVCPath(
+				"/view.jsp"
+			).setParameter(
+				"type", type
+			).buildString()
 		).setLabel(
 			label
 		).build();
-	}
-
-	private String _getNavigationItemURL(String toolbarItem, int type) {
-		return PortletURLBuilder.createRenderURL(
-			_renderResponse
-		).setMVCPath(
-			"/view.jsp"
-		).setParameter(
-			"toolbarItem", toolbarItem
-		).setParameter(
-			"type", type
-		).buildString();
 	}
 
 	private RowChecker _getRowChecker() {

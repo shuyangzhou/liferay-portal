@@ -20,8 +20,6 @@ public interface ClusterChannel {
 
 	public InetAddress getBindInetAddress();
 
-	public String getClusterName();
-
 	public ClusterReceiver getClusterReceiver();
 
 	public Address getLocalAddress();

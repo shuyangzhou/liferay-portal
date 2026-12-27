@@ -20,6 +20,7 @@ import com.liferay.headless.admin.site.resource.v1_0.PageTemplateSetResource;
 import com.liferay.headless.common.spi.util.GroupUtil;
 import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminPortletKeys;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateCollectionTypeConstants;
+import com.liferay.layout.page.template.exception.NoSuchPageTemplateCollectionException;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionService;
 import com.liferay.petra.function.UnsafeFunction;
@@ -76,9 +77,13 @@ public class PageTemplateSetResourceImpl
 			String pageTemplateSetExternalReferenceCode)
 		throws Exception {
 
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			_getLayoutPageTemplateCollection(
+				pageTemplateSetExternalReferenceCode,
+				_getDesignLibraryGroupId(designLibraryExternalReferenceCode));
+
 		_layoutPageTemplateCollectionService.deleteLayoutPageTemplateCollection(
-			pageTemplateSetExternalReferenceCode,
-			_getDesignLibraryGroupId(designLibraryExternalReferenceCode));
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId());
 	}
 
 	@Override
@@ -87,10 +92,14 @@ public class PageTemplateSetResourceImpl
 			String pageTemplateSetExternalReferenceCode)
 		throws Exception {
 
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			_getLayoutPageTemplateCollection(
+				pageTemplateSetExternalReferenceCode,
+				GroupUtil.getStagingAwareGroupId(
+					contextCompany.getCompanyId(), siteExternalReferenceCode));
+
 		_layoutPageTemplateCollectionService.deleteLayoutPageTemplateCollection(
-			pageTemplateSetExternalReferenceCode,
-			GroupUtil.getStagingAwareGroupId(
-				contextCompany.getCompanyId(), siteExternalReferenceCode));
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId());
 	}
 
 	@Override
@@ -101,11 +110,9 @@ public class PageTemplateSetResourceImpl
 
 		return _toDesignLibraryPageTemplateSet(
 			designLibraryExternalReferenceCode,
-			_layoutPageTemplateCollectionService.
-				getLayoutPageTemplateCollection(
-					pageTemplateSetExternalReferenceCode,
-					_getDesignLibraryGroupId(
-						designLibraryExternalReferenceCode)));
+			_getLayoutPageTemplateCollection(
+				pageTemplateSetExternalReferenceCode,
+				_getDesignLibraryGroupId(designLibraryExternalReferenceCode)));
 	}
 
 	@Override
@@ -280,12 +287,11 @@ public class PageTemplateSetResourceImpl
 		throws Exception {
 
 		return _toPageTemplateSet(
-			_layoutPageTemplateCollectionService.
-				getLayoutPageTemplateCollection(
-					pageTemplateSetExternalReferenceCode,
-					GroupUtil.getGroupId(
-						true, contextCompany.getCompanyId(),
-						siteExternalReferenceCode)));
+			_getLayoutPageTemplateCollection(
+				pageTemplateSetExternalReferenceCode,
+				GroupUtil.getGroupId(
+					true, contextCompany.getCompanyId(),
+					siteExternalReferenceCode)));
 	}
 
 	@Override
@@ -335,6 +341,14 @@ public class PageTemplateSetResourceImpl
 					groupId, contextHttpServletRequest, pageTemplateSet));
 		}
 
+		if (layoutPageTemplateCollection.getType() !=
+				LayoutPageTemplateCollectionTypeConstants.BASIC) {
+
+			throw new IllegalArgumentException(
+				"The external reference code does not point to a page " +
+					"template set");
+		}
+
 		return _toPageTemplateSet(
 			_layoutPageTemplateCollectionService.
 				updateLayoutPageTemplateCollection(
@@ -373,6 +387,25 @@ public class PageTemplateSetResourceImpl
 		return GroupUtil.getDepotGroupId(
 			contextCompany.getCompanyId(), designLibraryExternalReferenceCode,
 			DepotConstants.TYPE_DESIGN_LIBRARY);
+	}
+
+	private LayoutPageTemplateCollection _getLayoutPageTemplateCollection(
+			String externalReferenceCode, long groupId)
+		throws Exception {
+
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			_layoutPageTemplateCollectionService.
+				getLayoutPageTemplateCollection(externalReferenceCode, groupId);
+
+		if (layoutPageTemplateCollection.getType() !=
+				LayoutPageTemplateCollectionTypeConstants.BASIC) {
+
+			throw new NoSuchPageTemplateCollectionException(
+				"No page template set exists with external reference code " +
+					externalReferenceCode);
+		}
+
+		return layoutPageTemplateCollection;
 	}
 
 	private Page<PageTemplateSet> _getPageTemplateSetsPage(

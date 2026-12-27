@@ -55,11 +55,6 @@ public class ViewAssigneeJSPSectionFragmentRenderer
 	}
 
 	@Override
-	protected String getJSPPath() {
-		return "/view_assignee.jsp";
-	}
-
-	@Override
 	protected String getLabelKey() {
 		return "assignee";
 	}

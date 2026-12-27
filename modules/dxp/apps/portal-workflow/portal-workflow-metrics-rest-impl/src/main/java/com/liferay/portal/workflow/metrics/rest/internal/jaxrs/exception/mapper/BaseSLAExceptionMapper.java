@@ -14,6 +14,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Reference;
@@ -33,6 +34,20 @@ public abstract class BaseSLAExceptionMapper<T extends PortalException>
 		).entity(
 			toGenericErrors(portalException)
 		).build();
+	}
+
+	protected List<GenericError> getGenericErrors(
+		String fieldName, String messageKey) {
+
+		return Collections.singletonList(
+			new GenericError() {
+				{
+					setFieldName(() -> fieldName);
+					setMessage(
+						() -> BaseSLAExceptionMapper.this.getMessage(
+							messageKey));
+				}
+			});
 	}
 
 	protected String getMessage(String key) {

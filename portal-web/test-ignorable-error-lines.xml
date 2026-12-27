@@ -309,7 +309,7 @@
 			<matches></matches>
 		</ignore-error>
 		<ignore-error description="LPS-150491 - temporarily ignore until fixed">
-			<contains>Unable to handle received message {destinationName=liferay/cache_replication, response=null, responseDestinationName=null, responseId=null, payload=</contains>
+			<contains>Unable to handle received message {destinationName=liferay/cache_replication, responseId=null, payload=</contains>
 			<matches></matches>
 		</ignore-error>
 		<ignore-error description="LPS-150714">

@@ -40,7 +40,12 @@ public class KBFolderTableReferenceDefinition
 		ParentTableReferenceInfoBuilder<KBFolderTable>
 			parentTableReferenceInfoBuilder) {
 
-		parentTableReferenceInfoBuilder.groupedModel(KBFolderTable.INSTANCE);
+		parentTableReferenceInfoBuilder.groupedModel(
+			KBFolderTable.INSTANCE
+		).parentColumnReference(
+			KBFolderTable.INSTANCE.kbFolderId,
+			KBFolderTable.INSTANCE.parentKBFolderId
+		);
 	}
 
 	@Override

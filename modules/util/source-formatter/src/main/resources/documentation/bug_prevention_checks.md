@@ -24,6 +24,7 @@ BNDBreakingChangeCommitMessageCheck | .bnd | Checks that commit message should c
 [BNDWebContextPathCheck](check/bnd_web_context_path_check.md#bndwebcontextpathcheck) | .bnd | Checks if the property value for `Web-ContextPath` matches the module directory. |
 BNDWebServiceTrackingCheck | .bnd | Finds missing `Web-ServiceTracking: false`. |
 BouncyCastleFIPSCheck | .gradle or .java | Finds non-FIPS BouncyCastle artifacts in `build.gradle` files. |
+[BrokenPathCheck](check/broken_path_check.md#brokenpathcheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds pages, MVC commands, and files of a portlet that do not exist. |
 CDNCheck | | Checks the URL in `artifact.properties` files. |
 CIMergeAndGitRepoFileCheck | .gitrepo or ci-merge | Checks that `ci-merge` and `.gitrepo` files can not be added or modified. |
 CQLKeywordCheck | .cql | Checks that Cassandra keywords are upper case. |

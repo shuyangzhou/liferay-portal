@@ -14,10 +14,6 @@ import java.util.Comparator;
  */
 public class FileVersionVersionComparator implements Comparator<FileVersion> {
 
-	public FileVersionVersionComparator() {
-		this(false);
-	}
-
 	public FileVersionVersionComparator(boolean ascending) {
 		_versionNumberComparator = new VersionNumberComparator(ascending);
 	}
@@ -26,10 +22,6 @@ public class FileVersionVersionComparator implements Comparator<FileVersion> {
 	public int compare(FileVersion fileVersion1, FileVersion fileVersion2) {
 		return _versionNumberComparator.compare(
 			fileVersion1.getVersion(), fileVersion2.getVersion());
-	}
-
-	public boolean isAscending() {
-		return _versionNumberComparator.isAscending();
 	}
 
 	private final VersionNumberComparator _versionNumberComparator;

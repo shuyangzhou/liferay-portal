@@ -64,14 +64,6 @@ public class PwdEncryptorException extends PortalException {
 
 	}
 
-	public static class UnsupportedEncoding extends PwdEncryptorException {
-
-		public UnsupportedEncoding(String msg, Throwable throwable) {
-			super(msg, throwable);
-		}
-
-	}
-
 	private PwdEncryptorException(String msg) {
 		super(msg);
 	}

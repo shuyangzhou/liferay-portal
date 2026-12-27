@@ -164,11 +164,6 @@ public class JGroupsClusterChannel extends BaseClusterChannel {
 	}
 
 	@Override
-	public String getClusterName() {
-		return _clusterName;
-	}
-
-	@Override
 	public ClusterReceiver getClusterReceiver() {
 		return _clusterReceiver;
 	}

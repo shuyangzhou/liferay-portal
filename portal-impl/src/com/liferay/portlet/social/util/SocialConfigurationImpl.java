@@ -27,11 +27,11 @@ import com.liferay.social.kernel.util.SocialConfiguration;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Zsolt Berentey
@@ -231,13 +231,8 @@ public class SocialConfigurationImpl implements SocialConfiguration {
 			activityElement.elementText("model-name"));
 
 		Map<Integer, SocialActivityDefinition> activityDefinitions =
-			_activityDefinitions.get(modelName);
-
-		if (activityDefinitions == null) {
-			activityDefinitions = new HashMap<>();
-
-			_activityDefinitions.put(modelName, activityDefinitions);
-		}
+			_activityDefinitions.computeIfAbsent(
+				modelName, key -> new ConcurrentHashMap<>());
 
 		int activityType = GetterUtil.getInteger(
 			activityElement.elementText("activity-type"));
@@ -432,6 +427,6 @@ public class SocialConfigurationImpl implements SocialConfiguration {
 		SocialConfigurationImpl.class);
 
 	private final Map<String, Map<Integer, SocialActivityDefinition>>
-		_activityDefinitions = new HashMap<>();
+		_activityDefinitions = new ConcurrentHashMap<>();
 
 }

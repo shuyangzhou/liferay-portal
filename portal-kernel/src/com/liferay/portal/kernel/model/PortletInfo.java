@@ -13,10 +13,6 @@ import java.io.Serializable;
  */
 public class PortletInfo implements Serializable {
 
-	public PortletInfo() {
-		this(null, null, null, null);
-	}
-
 	public PortletInfo(
 		String title, String shortTitle, String keywords, String description) {
 

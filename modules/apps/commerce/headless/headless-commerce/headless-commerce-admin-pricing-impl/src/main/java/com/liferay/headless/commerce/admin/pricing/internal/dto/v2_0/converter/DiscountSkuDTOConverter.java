@@ -108,9 +108,14 @@ public class DiscountSkuDTOConverter
 					cpInstance::getExternalReferenceCode);
 				setSkuId(cpInstance::getCPInstanceId);
 				setUnitOfMeasureKey(
-					() -> _getUnitOfMeasureKey(
-						commerceDiscountRel.
-							getTypeSettingsUnicodeProperties()));
+					() -> {
+						UnicodeProperties typeSettingsUnicodeProperties =
+							commerceDiscountRel.
+								getTypeSettingsUnicodeProperties();
+
+						return typeSettingsUnicodeProperties.getProperty(
+							"unitOfMeasureKey");
+					});
 			}
 		};
 	}
@@ -125,18 +130,6 @@ public class DiscountSkuDTOConverter
 		return _commerceCurrencyLocalService.fetchCommerceCurrency(
 			commerceCatalog.getCompanyId(),
 			commerceCatalog.getCommerceCurrencyCode());
-	}
-
-	private String _getUnitOfMeasureKey(
-		UnicodeProperties typeSettingsUnicodeProperties) {
-
-		if ((typeSettingsUnicodeProperties == null) ||
-			!typeSettingsUnicodeProperties.containsKey("unitOfMeasureKey")) {
-
-			return null;
-		}
-
-		return typeSettingsUnicodeProperties.getProperty("unitOfMeasureKey");
 	}
 
 	@Reference

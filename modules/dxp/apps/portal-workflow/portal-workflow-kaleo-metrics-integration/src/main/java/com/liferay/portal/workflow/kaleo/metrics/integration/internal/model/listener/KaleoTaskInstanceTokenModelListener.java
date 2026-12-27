@@ -13,7 +13,6 @@ import com.liferay.portal.workflow.kaleo.model.KaleoDefinitionVersion;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskAssignmentInstance;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskInstanceToken;
 import com.liferay.portal.workflow.kaleo.service.KaleoTaskAssignmentInstanceLocalService;
-import com.liferay.portal.workflow.kaleo.service.KaleoTaskInstanceTokenLocalService;
 import com.liferay.portal.workflow.metrics.model.CompleteTaskRequest;
 import com.liferay.portal.workflow.metrics.model.DeleteTaskRequest;
 import com.liferay.portal.workflow.metrics.model.UpdateTaskRequest;
@@ -125,11 +124,7 @@ public class KaleoTaskInstanceTokenModelListener
 			KaleoTaskInstanceToken kaleoTaskInstanceToken)
 		throws ModelListenerException {
 
-		KaleoTaskInstanceToken currentKaleoTaskInstanceToken =
-			_kaleoTaskInstanceTokenLocalService.fetchKaleoTaskInstanceToken(
-				kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId());
-
-		if (currentKaleoTaskInstanceToken.isCompleted() ||
+		if (originalKaleoTaskInstanceToken.isCompleted() ||
 			!kaleoTaskInstanceToken.isCompleted()) {
 
 			return;
@@ -171,10 +166,6 @@ public class KaleoTaskInstanceTokenModelListener
 	@Reference
 	private KaleoTaskAssignmentInstanceLocalService
 		_kaleoTaskAssignmentInstanceLocalService;
-
-	@Reference
-	private KaleoTaskInstanceTokenLocalService
-		_kaleoTaskInstanceTokenLocalService;
 
 	@Reference
 	private TaskWorkflowMetricsIndexer _taskWorkflowMetricsIndexer;

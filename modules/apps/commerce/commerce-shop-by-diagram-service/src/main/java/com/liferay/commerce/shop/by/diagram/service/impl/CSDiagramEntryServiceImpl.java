@@ -6,10 +6,11 @@
 package com.liferay.commerce.shop.by.diagram.service.impl;
 
 import com.liferay.commerce.product.model.CPDefinition;
-import com.liferay.commerce.product.model.CProduct;
-import com.liferay.commerce.product.service.CProductLocalService;
+import com.liferay.commerce.product.service.CPDefinitionLocalService;
+import com.liferay.commerce.shop.by.diagram.internal.util.CSDiagramEntryUtil;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntry;
 import com.liferay.commerce.shop.by.diagram.service.base.CSDiagramEntryServiceBaseImpl;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -91,13 +92,12 @@ public class CSDiagramEntryServiceImpl extends CSDiagramEntryServiceBaseImpl {
 			OrderByComparator<CSDiagramEntry> orderByComparator)
 		throws PortalException {
 
-		CProduct cProduct = _cProductLocalService.getCProduct(cProductId);
-
 		_cpDefinitionModelResourcePermission.check(
-			getPermissionChecker(), cProduct.getPublishedCPDefinitionId(),
+			getPermissionChecker(),
+			_cpDefinitionLocalService.getCPDefinitionByCProductId(cProductId),
 			ActionKeys.VIEW);
 
-		return csDiagramEntryPersistence.findByCProductId(
+		return csDiagramEntryLocalService.getCProductCSDiagramEntries(
 			cProductId, start, end, orderByComparator);
 	}
 
@@ -105,13 +105,14 @@ public class CSDiagramEntryServiceImpl extends CSDiagramEntryServiceBaseImpl {
 	public int getCProductCSDiagramEntriesCount(long cProductId)
 		throws PortalException {
 
-		CProduct cProduct = _cProductLocalService.getCProduct(cProductId);
-
 		_cpDefinitionModelResourcePermission.check(
-			getPermissionChecker(), cProduct.getPublishedCPDefinitionId(),
+			getPermissionChecker(),
+			_cpDefinitionLocalService.getCPDefinitionByCProductId(cProductId),
 			ActionKeys.VIEW);
 
-		return csDiagramEntryPersistence.countByCProductId(cProductId);
+		return csDiagramEntryPersistence.dslQueryCount(
+			CSDiagramEntryUtil.getGroupByStep(
+				DSLQueryFactoryUtil.count(), cProductId));
 	}
 
 	@Override
@@ -182,7 +183,7 @@ public class CSDiagramEntryServiceImpl extends CSDiagramEntryServiceBaseImpl {
 	}
 
 	@Reference
-	private CProductLocalService _cProductLocalService;
+	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.product.model.CPDefinition)"

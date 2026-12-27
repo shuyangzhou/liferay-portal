@@ -8,7 +8,6 @@ package com.liferay.portal.workflow.metrics.internal.background.task;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatus;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusMessageTranslator;
 import com.liferay.portal.kernel.messaging.Message;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.workflow.metrics.internal.background.task.constants.WorkflowMetricsReindexBackgroundTaskConstants;
@@ -25,11 +24,16 @@ public class WorkflowMetricsReindexBackgroundTaskStatusMessageTranslator
 	public void translate(
 		BackgroundTaskStatus backgroundTaskStatus, Message message) {
 
-		String phase = message.getString(
-			WorkflowMetricsReindexBackgroundTaskConstants.PHASE);
+		if (message.contains(
+				WorkflowMetricsReindexBackgroundTaskConstants.
+					INDEX_ENTITY_NAMES)) {
 
-		if (Validator.isNotNull(phase)) {
-			_setPhaseAttributes(backgroundTaskStatus, message);
+			backgroundTaskStatus.setAttribute(
+				WorkflowMetricsReindexBackgroundTaskConstants.
+					INDEX_ENTITY_NAMES,
+				(String[])message.get(
+					WorkflowMetricsReindexBackgroundTaskConstants.
+						INDEX_ENTITY_NAMES));
 
 			return;
 		}
@@ -89,33 +93,6 @@ public class WorkflowMetricsReindexBackgroundTaskStatusMessageTranslator
 			(indexerCount + indexerPercentage) / indexerTotal;
 
 		return (int)Math.min(Math.ceil(totalPercentage * 100), 100);
-	}
-
-	private void _setPhaseAttributes(
-		BackgroundTaskStatus backgroundTaskStatus, Message message) {
-
-		String[] indexEntityNames = (String[])message.get(
-			WorkflowMetricsReindexBackgroundTaskConstants.INDEX_ENTITY_NAMES);
-
-		backgroundTaskStatus.setAttribute(
-			WorkflowMetricsReindexBackgroundTaskConstants.COMPANY_ID,
-			message.getLong(
-				WorkflowMetricsReindexBackgroundTaskConstants.COMPANY_ID));
-
-		if (ArrayUtil.isNotEmpty(indexEntityNames)) {
-			backgroundTaskStatus.setAttribute(
-				WorkflowMetricsReindexBackgroundTaskConstants.INDEX_ENTITY_NAME,
-				indexEntityNames[0]);
-			backgroundTaskStatus.setAttribute(
-				WorkflowMetricsReindexBackgroundTaskConstants.
-					INDEX_ENTITY_NAMES,
-				indexEntityNames);
-		}
-
-		backgroundTaskStatus.setAttribute(
-			WorkflowMetricsReindexBackgroundTaskConstants.PHASE,
-			message.getString(
-				WorkflowMetricsReindexBackgroundTaskConstants.PHASE));
 	}
 
 }

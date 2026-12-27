@@ -21,10 +21,6 @@ public class CommercePaymentMethodPriorityComparator
 		_ascending = false;
 	}
 
-	public CommercePaymentMethodPriorityComparator(boolean ascending) {
-		_ascending = ascending;
-	}
-
 	@Override
 	public int compare(
 		CommercePaymentMethodGroupRel commercePaymentMethod1,

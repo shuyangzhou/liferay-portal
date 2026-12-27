@@ -33,9 +33,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -309,6 +307,10 @@ public class ContentDashboardItemSubtypeItemSelectorView
 			return;
 		}
 
+		DLFileEntryType googleDocsDLFileEntryType =
+			_dlFileEntryTypeLocalService.fetchFileEntryType(
+				themeDisplay.getCompanyGroupId(), "GOOGLE_DOCS");
+
 		Collection<InfoItemFormVariation> infoItemFormVariations =
 			infoItemFormVariationsProvider.getInfoItemFormVariationsByCompanyId(
 				themeDisplay.getCompanyId());
@@ -322,13 +324,6 @@ public class ContentDashboardItemSubtypeItemSelectorView
 				ContentDashboardItemSubtype<?> contentDashboardItemSubtype =
 					contentDashboardItemSubtypeFactory.create(
 						Long.valueOf(infoItemFormVariation.getKey()));
-
-				Company company = _companyLocalService.getCompany(
-					themeDisplay.getCompanyId());
-
-				DLFileEntryType googleDocsDLFileEntryType =
-					_dlFileEntryTypeLocalService.fetchFileEntryType(
-						company.getGroupId(), "GOOGLE_DOCS");
 
 				if (googleDocsDLFileEntryType != null) {
 					String fileEntryTypeIdString = String.valueOf(
@@ -399,9 +394,6 @@ public class ContentDashboardItemSubtypeItemSelectorView
 	private static final List<ItemSelectorReturnType>
 		_supportedItemSelectorReturnTypes = Collections.singletonList(
 			new UUIDItemSelectorReturnType());
-
-	@Reference
-	private CompanyLocalService _companyLocalService;
 
 	@Reference
 	private ContentDashboardItemFactoryRegistry

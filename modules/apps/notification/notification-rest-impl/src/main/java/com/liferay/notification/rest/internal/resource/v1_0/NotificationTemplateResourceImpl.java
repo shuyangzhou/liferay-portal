@@ -354,6 +354,21 @@ public class NotificationTemplateResourceImpl
 		notificationContext.setNotificationRecipientSettings(
 			notificationRecipientSettings);
 
+		notificationContext.setAttachmentObjectFieldIds(
+			transform(
+				_notificationTemplateAttachmentLocalService.
+					getNotificationTemplateAttachments(notificationTemplateId),
+				notificationTemplateAttachment -> {
+					ObjectField objectField =
+						_objectFieldLocalService.fetchObjectField(
+							notificationTemplateAttachment.getObjectFieldId());
+
+					if (objectField == null) {
+						return null;
+					}
+
+					return objectField.getObjectFieldId();
+				}));
 		notificationContext.setNotificationTemplate(notificationTemplate);
 		notificationContext.setType(notificationTemplate.getType());
 

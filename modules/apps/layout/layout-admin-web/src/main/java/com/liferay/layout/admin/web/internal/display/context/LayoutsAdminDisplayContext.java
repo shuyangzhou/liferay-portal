@@ -1423,16 +1423,18 @@ public class LayoutsAdminDisplayContext {
 		LayoutSet publicLayoutSet = LayoutSetLocalServiceUtil.fetchLayoutSet(
 			getSelGroupId(), false);
 
+		Layout selLayout = getSelLayout();
+		LayoutSet selLayoutSet = getSelLayoutSet();
 		String themeId = _getThemeId();
 
 		if (Validator.isNull(themeId) ||
 			Objects.equals(publicLayoutSet.getThemeId(), themeId) ||
-			((_selLayout == null) && !_selLayoutSet.isPrivateLayout())) {
+			((selLayout == null) && !selLayoutSet.isPrivateLayout())) {
 
 			return StringPool.BLANK;
 		}
 
-		if (_selLayout != null) {
+		if (selLayout != null) {
 			Group group = getGroup();
 
 			if (group.isPrivateLayoutsEnabled()) {
@@ -1455,7 +1457,7 @@ public class LayoutsAdminDisplayContext {
 		).setRedirect(
 			PortalUtil.getCurrentURL(httpServletRequest)
 		).setBackURL(
-			_backURL
+			getBackURL()
 		).setParameter(
 			"groupId", themeDisplay.getScopeGroupId()
 		).setParameter(
@@ -2077,25 +2079,7 @@ public class LayoutsAdminDisplayContext {
 			return false;
 		}
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchLayoutPageTemplateEntryByPlid(layout.getPlid());
-
-		if (layoutPageTemplateEntry == null) {
-			layoutPageTemplateEntry =
-				LayoutPageTemplateEntryLocalServiceUtil.
-					fetchLayoutPageTemplateEntryByPlid(layout.getClassPK());
-		}
-
-		if ((layoutPageTemplateEntry != null) &&
-			Objects.equals(
-				layoutPageTemplateEntry.getType(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT)) {
-
-			return false;
-		}
-
-		return true;
+		return hasEditableMasterLayout();
 	}
 
 	protected List<String> getAvailableActions(Layout layout)
@@ -2379,6 +2363,10 @@ public class LayoutsAdminDisplayContext {
 				themeDisplay.getCompanyId(),
 				clientExtensionEntryRel.getCETExternalReferenceCode());
 
+			if (cet == null) {
+				return null;
+			}
+
 			return LanguageUtil.format(
 				themeDisplay.getLocale(), "x-is-applied",
 				cet.getName(themeDisplay.getLocale()));
@@ -2574,11 +2562,15 @@ public class LayoutsAdminDisplayContext {
 		String themeId = ParamUtil.getString(httpServletRequest, "themeId");
 
 		if (Validator.isNull(themeId)) {
-			if (_selLayout == null) {
-				themeId = _selLayoutSet.getThemeId();
+			Layout selLayout = getSelLayout();
+
+			if (selLayout == null) {
+				LayoutSet selLayoutSet = getSelLayoutSet();
+
+				themeId = selLayoutSet.getThemeId();
 			}
 			else {
-				Theme theme = _selLayout.getTheme();
+				Theme theme = selLayout.getTheme();
 
 				themeId = theme.getThemeId();
 			}

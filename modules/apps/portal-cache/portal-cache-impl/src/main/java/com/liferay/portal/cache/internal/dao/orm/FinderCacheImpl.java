@@ -239,11 +239,6 @@ public class FinderCacheImpl
 	}
 
 	@Override
-	public void invalidate() {
-		clearCache();
-	}
-
-	@Override
 	public void notifyPortalCacheAdded(String portalCacheName) {
 	}
 

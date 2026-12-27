@@ -9,6 +9,7 @@ import com.liferay.bean.portlet.extension.ViewRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
+import jakarta.mvc.MvcContext;
 import jakarta.mvc.engine.ViewEngineContext;
 
 import jakarta.portlet.MimeResponse;
@@ -31,9 +32,9 @@ public abstract class BaseViewEngineContext implements ViewEngineContext {
 
 	@Override
 	public Locale getLocale() {
-		PortletRequest portletRequest = getPortletRequest();
+		MvcContext mvcContext = getMvcContext();
 
-		return portletRequest.getLocale();
+		return mvcContext.getLocale();
 	}
 
 	@Override
@@ -112,6 +113,8 @@ public abstract class BaseViewEngineContext implements ViewEngineContext {
 	}
 
 	protected abstract MimeResponse getMimeResponse();
+
+	protected abstract MvcContext getMvcContext();
 
 	protected abstract PortletRequest getPortletRequest();
 

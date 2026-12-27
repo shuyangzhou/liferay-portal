@@ -439,7 +439,7 @@ public abstract class BaseMessageBoardAttachmentResourceImpl
 	 * curl -X 'POST' 'http://localhost:8080/o/headless-delivery/v1.0/message-board-messages/{messageBoardMessageId}/message-board-attachments'  -u 'test@liferay.com:test'
 	 */
 	@io.swagger.v3.oas.annotations.Operation(
-		description = "Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`MessageBoardAttachment`) with the metadata.",
+		description = "Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`messageBoardAttachment`) with the metadata.",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @io.swagger.v3.oas.annotations.media.Content(mediaType = "multipart/form-data", schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = PostMessageBoardMessageMessageBoardAttachmentRequestBody.class)))
 	)
 	@io.swagger.v3.oas.annotations.Parameters(
@@ -1560,12 +1560,12 @@ public abstract class BaseMessageBoardAttachmentResourceImpl
 
 	private class PostMessageBoardMessageMessageBoardAttachmentRequestBody {
 
-		public MessageBoardAttachment MessageBoardAttachment;
-
 		@io.swagger.v3.oas.annotations.media.Schema(
 			description = "File", format = "binary", type = "string"
 		)
 		public String file;
+
+		public MessageBoardAttachment messageBoardAttachment;
 
 	}
 
@@ -1581,4 +1581,4 @@ public abstract class BaseMessageBoardAttachmentResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:885016732
+// LIFERAY-REST-BUILDER-HASH:-1973844112

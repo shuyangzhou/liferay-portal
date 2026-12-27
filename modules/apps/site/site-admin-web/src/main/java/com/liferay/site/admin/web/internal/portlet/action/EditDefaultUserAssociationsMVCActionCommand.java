@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.site.admin.web.internal.util.GroupTypeSettingsUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -70,23 +71,9 @@ public class EditDefaultUserAssociationsMVCActionCommand
 			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			if (liveGroup.hasStagingGroup()) {
-				Group stagingGroup = liveGroup.getStagingGroup();
-
-				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-					stagingGroup.getTypeSettingsProperties();
-
-				stagedGroupTypeSettingsUnicodeProperties.putAll(
-					formTypeSettingsUnicodeProperties);
-
-				_groupService.updateGroup(
-					stagingGroup.getGroupId(),
-					stagedGroupTypeSettingsUnicodeProperties.toString());
-			}
-
-			_groupService.updateGroup(
-				liveGroup.getGroupId(),
-				typeSettingsUnicodeProperties.toString());
+			GroupTypeSettingsUtil.updateTypeSettings(
+				formTypeSettingsUnicodeProperties, _groupService, liveGroup,
+				typeSettingsUnicodeProperties);
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();

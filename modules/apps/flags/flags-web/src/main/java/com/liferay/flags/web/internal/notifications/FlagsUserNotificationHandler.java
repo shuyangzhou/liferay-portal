@@ -56,7 +56,7 @@ public class FlagsUserNotificationHandler extends BaseUserNotificationHandler {
 							contextJSONObject.getJSONObject(
 								"[$CONTENT_TITLE$]")),
 						_getEscapedValue(
-							contextJSONObject.getJSONObject("[$REASON|uri$]")),
+							contextJSONObject.getJSONObject("[$REASON$]")),
 						_getEscapedValue(
 							contextJSONObject.getJSONObject(
 								"[$REPORTER_USER_NAME$]"))

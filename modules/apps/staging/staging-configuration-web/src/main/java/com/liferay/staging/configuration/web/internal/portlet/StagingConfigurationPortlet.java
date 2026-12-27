@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.AuthException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -165,6 +166,8 @@ public class StagingConfigurationPortlet extends MVCPortlet {
 				SessionErrors.add(
 					actionRequest, exception.getClass(), exception);
 
+				_logException(exception);
+
 				return;
 			}
 		}
@@ -210,9 +213,7 @@ public class StagingConfigurationPortlet extends MVCPortlet {
 					hideDefaultErrorMessage(actionRequest);
 				}
 
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
-				}
+				_logException(exception);
 
 				return;
 			}
@@ -333,6 +334,21 @@ public class StagingConfigurationPortlet extends MVCPortlet {
 		}
 
 		return _defaultCTSettingsConfiguration;
+	}
+
+	private void _logException(Exception exception) {
+		if (exception instanceof AuthException ||
+			exception instanceof LocaleException ||
+			exception instanceof RemoteExportException ||
+			exception instanceof RemoteOptionsException) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+		}
+		else {
+			_log.error(exception);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

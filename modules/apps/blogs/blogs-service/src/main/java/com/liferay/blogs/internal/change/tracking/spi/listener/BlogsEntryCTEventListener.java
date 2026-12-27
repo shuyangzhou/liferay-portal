@@ -10,12 +10,8 @@ import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
+import com.liferay.change.tracking.util.CTPreviewURLUtil;
 import com.liferay.portal.kernel.util.Portal;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -28,11 +24,6 @@ public class BlogsEntryCTEventListener implements CTEventListener {
 
 	@Override
 	public void onAfterPublish(long ctCollectionId) {
-		Pattern pattern = Pattern.compile(
-			StringBundler.concat(
-				"(\\?|&(?:amp;)?)previewCTCollectionId=", ctCollectionId,
-				"(?!\\d)(&(?:amp;)?)?"));
-
 		for (CTEntry ctEntry :
 				_ctEntryLocalService.getCTEntries(
 					ctCollectionId,
@@ -45,22 +36,15 @@ public class BlogsEntryCTEventListener implements CTEventListener {
 				continue;
 			}
 
-			Matcher matcher = pattern.matcher(blogsEntry.getContent());
+			String content = CTPreviewURLUtil.removePreviewCTCollectionId(
+				ctCollectionId, blogsEntry.getContent());
 
-			if (!matcher.find()) {
+			if (content.equals(blogsEntry.getContent())) {
 				continue;
 			}
 
-			blogsEntry.setContent(
-				matcher.replaceAll(
-					matchResult -> {
-						if (matchResult.group(2) == null) {
-							return StringPool.BLANK;
-						}
-
-						return matchResult.group(1);
-					}));
 			blogsEntry.setModifiedDate(blogsEntry.getModifiedDate());
+			blogsEntry.setContent(content);
 
 			_blogsEntryLocalService.updateBlogsEntry(blogsEntry);
 		}

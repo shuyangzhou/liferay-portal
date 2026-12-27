@@ -95,6 +95,11 @@ public class OrderTypeResourceTest extends BaseOrderTypeResourceTestCase {
 	}
 
 	@Override
+	protected String[] getIgnoredEntityFieldNames() {
+		return new String[] {"name"};
+	}
+
+	@Override
 	protected OrderType randomOrderType() {
 		return new OrderType() {
 			{

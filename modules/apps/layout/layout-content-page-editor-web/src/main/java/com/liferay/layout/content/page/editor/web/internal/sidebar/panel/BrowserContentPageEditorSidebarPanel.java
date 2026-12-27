@@ -8,9 +8,6 @@ package com.liferay.layout.content.page.editor.web.internal.sidebar.panel;
 import com.liferay.layout.content.page.editor.sidebar.panel.ContentPageEditorSidebarPanel;
 import com.liferay.layout.security.permission.resource.LayoutContentModelResourcePermission;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 
@@ -50,26 +47,10 @@ public class BrowserContentPageEditorSidebarPanel
 	public boolean isVisible(
 		PermissionChecker permissionChecker, long plid, int layoutType) {
 
-		try {
-			if (_layoutPermission.containsLayoutUpdatePermission(
-					permissionChecker, plid) ||
-				_modelResourcePermission.contains(
-					permissionChecker, plid, ActionKeys.UPDATE)) {
-
-				return true;
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return false;
+		return ContentPageEditorSidebarPanelUtil.containsUpdatePermission(
+			_layoutPermission, _modelResourcePermission, permissionChecker,
+			plid);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		BrowserContentPageEditorSidebarPanel.class);
 
 	private final Language _language;
 	private final LayoutPermission _layoutPermission;

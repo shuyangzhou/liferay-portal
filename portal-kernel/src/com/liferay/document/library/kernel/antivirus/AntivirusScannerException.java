@@ -36,18 +36,6 @@ public class AntivirusScannerException extends PortalException {
 		_type = type;
 	}
 
-	public AntivirusScannerException(String msg, Throwable throwable) {
-		super(msg, throwable);
-
-		_type = 0;
-	}
-
-	public AntivirusScannerException(Throwable throwable) {
-		super(throwable);
-
-		_type = 0;
-	}
-
 	public String getMessageKey() {
 		if (_type == PROCESS_FAILURE) {
 			return "unable-to-scan-file-for-viruses";

@@ -18,10 +18,6 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-
 import java.math.BigDecimal;
 
 import java.text.DateFormat;
@@ -123,52 +119,6 @@ public class DocumentImpl implements Document {
 		createSortableNumericField(name, true, datesTime);
 
 		addKeyword(name, datesString);
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	@Override
-	public void addFile(String name, byte[] bytes, String fileExt) {
-		throw new UnsupportedOperationException();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	@Override
-	public void addFile(String name, File file, String fileExt)
-		throws IOException {
-
-		throw new UnsupportedOperationException();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	@Override
-	public void addFile(String name, InputStream inputStream, String fileExt) {
-		throw new UnsupportedOperationException();
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	@Override
-	public void addFile(
-		String name, InputStream inputStream, String fileExt,
-		int maxStringLength) {
-
-		throw new UnsupportedOperationException();
-	}
-
-	@Override
-	public void addGeoLocation(double latitude, double longitude) {
-		addGeoLocation(Field.GEO_LOCATION, latitude, longitude);
 	}
 
 	@Override
@@ -480,9 +430,7 @@ public class DocumentImpl implements Document {
 			return;
 		}
 
-		Field field = createField(name, values);
-
-		field.setTokenized(true);
+		createField(name, values);
 	}
 
 	@Override
@@ -493,9 +441,7 @@ public class DocumentImpl implements Document {
 			return;
 		}
 
-		Field field = createField(name, values, sortable);
-
-		field.setTokenized(true);
+		createField(name, values, sortable);
 	}
 
 	@Override
@@ -680,10 +626,7 @@ public class DocumentImpl implements Document {
 			return;
 		}
 
-		Field field = createField(name, value);
-
-		field.setTokenized(true);
-
+		createField(name, value);
 		createSortableKeywordField(name, value);
 	}
 
@@ -693,10 +636,7 @@ public class DocumentImpl implements Document {
 			return;
 		}
 
-		Field field = createField(name, values);
-
-		field.setTokenized(true);
-
+		createField(name, values);
 		createSortableKeywordField(name, values);
 	}
 
@@ -706,10 +646,7 @@ public class DocumentImpl implements Document {
 			return;
 		}
 
-		Field field = createField(name, value);
-
-		field.setTokenized(true);
-
+		createField(name, value);
 		_createSortableTextField(name, true, value);
 	}
 
@@ -719,10 +656,7 @@ public class DocumentImpl implements Document {
 			return;
 		}
 
-		Field field = createField(name, values);
-
-		field.setTokenized(true);
-
+		createField(name, values);
 		_createSortableTextField(name, true, values);
 	}
 
@@ -734,16 +668,6 @@ public class DocumentImpl implements Document {
 	@Override
 	public void addUID(String portletId, long field1, String field2) {
 		addUID(portletId, String.valueOf(field1), field2);
-	}
-
-	@Override
-	public void addUID(String portletId, Long field1) {
-		addUID(portletId, field1.longValue());
-	}
-
-	@Override
-	public void addUID(String portletId, Long field1, String field2) {
-		addUID(portletId, field1.longValue(), field2);
 	}
 
 	@Override

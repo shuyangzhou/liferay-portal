@@ -70,14 +70,6 @@ public class ServiceHolder<S> implements Comparable<ServiceHolder<?>> {
 		return bundleWiring.getClassLoader();
 	}
 
-	public ServiceReference<S> getServiceReference() {
-		if (_serviceObjects == null) {
-			return null;
-		}
-
-		return _serviceObjects.getServiceReference();
-	}
-
 	public void release() {
 		if ((_serviceObjects != null) && (_service != null)) {
 			try {

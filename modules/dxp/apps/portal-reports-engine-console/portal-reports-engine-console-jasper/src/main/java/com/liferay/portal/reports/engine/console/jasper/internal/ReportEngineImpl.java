@@ -21,13 +21,8 @@ import com.liferay.portal.reports.engine.console.jasper.internal.compiler.Cached
 import com.liferay.portal.reports.engine.console.jasper.internal.compiler.DefaultReportCompiler;
 import com.liferay.portal.reports.engine.console.jasper.internal.compiler.ReportCompiler;
 import com.liferay.portal.reports.engine.console.jasper.internal.configuration.JasperReportCompilerConfiguration;
-import com.liferay.portal.reports.engine.console.jasper.internal.exporter.CsvReportFormatExporter;
-import com.liferay.portal.reports.engine.console.jasper.internal.exporter.HtmlReportFormatExporter;
-import com.liferay.portal.reports.engine.console.jasper.internal.exporter.PdfReportFormatExporter;
-import com.liferay.portal.reports.engine.console.jasper.internal.exporter.RtfReportFormatExporter;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.JRReportFormatExporter;
 import com.liferay.portal.reports.engine.console.jasper.internal.exporter.TxtReportFormatExporter;
-import com.liferay.portal.reports.engine.console.jasper.internal.exporter.XlsReportFormatExporter;
-import com.liferay.portal.reports.engine.console.jasper.internal.exporter.XmlReportFormatExporter;
 import com.liferay.portal.reports.engine.console.jasper.internal.fill.manager.CsvReportFillManager;
 import com.liferay.portal.reports.engine.console.jasper.internal.fill.manager.EmptyReportFillManager;
 import com.liferay.portal.reports.engine.console.jasper.internal.fill.manager.JdbcReportFillManager;
@@ -47,6 +42,12 @@ import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.JasperReportsContext;
 import net.sf.jasperreports.engine.SimpleJasperReportsContext;
+import net.sf.jasperreports.engine.export.HtmlExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRPdfExporter;
+import net.sf.jasperreports.engine.export.JRRtfExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXmlExporter;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -149,19 +150,19 @@ public class ReportEngineImpl implements ReportEngine {
 			ReportDataSourceType.XML, new XmlReportFillManager());
 
 		_reportFormatExporters.put(
-			ReportFormat.CSV, new CsvReportFormatExporter());
+			ReportFormat.CSV, new JRReportFormatExporter(JRCsvExporter::new));
 		_reportFormatExporters.put(
-			ReportFormat.HTML, new HtmlReportFormatExporter());
+			ReportFormat.HTML, new JRReportFormatExporter(HtmlExporter::new));
 		_reportFormatExporters.put(
-			ReportFormat.PDF, new PdfReportFormatExporter());
+			ReportFormat.PDF, new JRReportFormatExporter(JRPdfExporter::new));
 		_reportFormatExporters.put(
-			ReportFormat.RTF, new RtfReportFormatExporter());
+			ReportFormat.RTF, new JRReportFormatExporter(JRRtfExporter::new));
 		_reportFormatExporters.put(
 			ReportFormat.TXT, new TxtReportFormatExporter());
 		_reportFormatExporters.put(
-			ReportFormat.XLS, new XlsReportFormatExporter());
+			ReportFormat.XLS, new JRReportFormatExporter(JRXlsExporter::new));
 		_reportFormatExporters.put(
-			ReportFormat.XML, new XmlReportFormatExporter());
+			ReportFormat.XML, new JRReportFormatExporter(JRXmlExporter::new));
 
 		_updateReportCompiler(properties);
 	}

@@ -570,10 +570,6 @@ public class OrganizationFinderImpl
 		return sb.toString();
 	}
 
-	protected String getWhere(String key) {
-		return getWhere(key, null);
-	}
-
 	protected String getWhere(String key, Object value) {
 		String join = StringPool.BLANK;
 

@@ -127,15 +127,15 @@ public class WikiExportImportPortletPreferencesProcessor
 		Group group = _groupLocalService.fetchGroup(
 			portletDataContext.getGroupId());
 
-		String hiddenNodeNames = portletPreferences.getValue(
-			"hiddenNodes", null);
+		String hiddenNodeNames = StringUtil.merge(
+			portletPreferences.getValues("hiddenNodes", null));
 
 		for (String hiddenNodeName : StringUtil.split(hiddenNodeNames)) {
 			_exportNode(portletDataContext, group, hiddenNodeName);
 		}
 
-		String visibleNodeNames = portletPreferences.getValue(
-			"visibleNodes", null);
+		String visibleNodeNames = StringUtil.merge(
+			portletPreferences.getValues("visibleNodes", null));
 
 		for (String visibleNodeName : StringUtil.split(visibleNodeNames)) {
 			_exportNode(portletDataContext, group, visibleNodeName);

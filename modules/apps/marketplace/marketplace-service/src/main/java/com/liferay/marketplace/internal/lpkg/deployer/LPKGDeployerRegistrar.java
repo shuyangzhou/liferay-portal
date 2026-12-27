@@ -135,6 +135,7 @@ public class LPKGDeployerRegistrar {
 			 !Objects.equals(description, app.getDescription()) ||
 			 !Objects.equals(category, app.getCategory()) ||
 			 !Objects.equals(iconURL, app.getIconURL()) ||
+			 !Objects.equals(version, app.getVersion()) ||
 			 (required != app.isRequired()))) {
 
 			app = null;

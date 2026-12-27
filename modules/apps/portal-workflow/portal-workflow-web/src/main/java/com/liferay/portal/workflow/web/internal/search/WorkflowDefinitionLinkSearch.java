@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.dao.search.SearchContainer;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -19,15 +18,6 @@ import java.util.List;
 public class WorkflowDefinitionLinkSearch
 	extends SearchContainer<WorkflowDefinitionLinkSearchEntry> {
 
-	public static final String EMPTY_RESULTS_MESSAGE = "no-entries-were-found";
-
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("resource");
-			add("workflow");
-		}
-	};
-
 	public WorkflowDefinitionLinkSearch(
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
@@ -35,15 +25,15 @@ public class WorkflowDefinitionLinkSearch
 			portletRequest,
 			new WorkflowDefinitionLinkDisplayTerms(portletRequest),
 			new WorkflowDefinitionLinkSearchTerms(portletRequest),
-			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL, headerNames,
-			EMPTY_RESULTS_MESSAGE);
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL,
+			List.of("resource", "workflow"), "no-entries-were-found");
 
 		WorkflowDefinitionLinkDisplayTerms displayTerms =
 			(WorkflowDefinitionLinkDisplayTerms)getDisplayTerms();
 
 		iteratorURL.setParameter(
 			WorkflowDefinitionLinkDisplayTerms.RESOURCE,
-			String.valueOf(displayTerms.getResource()));
+			displayTerms.getResource());
 		iteratorURL.setParameter(
 			WorkflowDefinitionLinkDisplayTerms.WORKFLOW,
 			displayTerms.getWorkflow());

@@ -16,15 +16,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 public class LayoutPermissionUtil {
 
 	public static void check(
-			PermissionChecker permissionChecker, Layout layout,
-			boolean checkViewableGroup, String actionId)
-		throws PortalException {
-
-		_layoutPermission.check(
-			permissionChecker, layout, checkViewableGroup, actionId);
-	}
-
-	public static void check(
 			PermissionChecker permissionChecker, Layout layout, String actionId)
 		throws PortalException {
 
@@ -95,15 +86,6 @@ public class LayoutPermissionUtil {
 	}
 
 	public static boolean contains(
-			PermissionChecker permissionChecker, long groupId,
-			boolean privateLayout, long layoutId, String actionId)
-		throws PortalException {
-
-		return _layoutPermission.contains(
-			permissionChecker, groupId, privateLayout, layoutId, actionId);
-	}
-
-	public static boolean contains(
 			PermissionChecker permissionChecker, long plid, String actionId)
 		throws PortalException {
 
@@ -134,28 +116,12 @@ public class LayoutPermissionUtil {
 			permissionChecker, layout);
 	}
 
-	public static boolean containsLayoutRestrictedUpdatePermission(
-			PermissionChecker permissionChecker, long plid)
-		throws PortalException {
-
-		return _layoutPermission.containsLayoutRestrictedUpdatePermission(
-			permissionChecker, plid);
-	}
-
 	public static boolean containsLayoutUpdatePermission(
 			PermissionChecker permissionChecker, Layout layout)
 		throws PortalException {
 
 		return _layoutPermission.containsLayoutUpdatePermission(
 			permissionChecker, layout);
-	}
-
-	public static boolean containsLayoutUpdatePermission(
-			PermissionChecker permissionChecker, long plid)
-		throws PortalException {
-
-		return _layoutPermission.containsLayoutUpdatePermission(
-			permissionChecker, plid);
 	}
 
 	public static boolean containsWithoutViewableGroup(
@@ -165,14 +131,6 @@ public class LayoutPermissionUtil {
 
 		return _layoutPermission.containsWithoutViewableGroup(
 			permissionChecker, layout, checkLayoutUpdateable, actionId);
-	}
-
-	public static boolean containsWithoutViewableGroup(
-			PermissionChecker permissionChecker, Layout layout, String actionId)
-		throws PortalException {
-
-		return _layoutPermission.containsWithoutViewableGroup(
-			permissionChecker, layout, true, actionId);
 	}
 
 	public static LayoutPermission getLayoutPermission() {

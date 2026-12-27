@@ -16,6 +16,7 @@ import com.liferay.headless.commerce.admin.catalog.resource.v1_0.ProductConfigur
 import com.liferay.headless.commerce.admin.catalog.resource.v1_0.ProductConfigurationResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.headless.commerce.core.util.DateConfig;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
@@ -41,6 +42,7 @@ import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.io.Serializable;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -166,14 +168,13 @@ public class ProductConfigurationListResourceImpl
 					contextUser.getTimeZone()),
 				cpConfigurationList.getDisplayDate()),
 			serviceContext.getTimeZone());
+
+		Date expirationDate = GetterUtil.getObject(
+			productConfigurationList.getExpirationDate(),
+			cpConfigurationList::getExpirationDate);
+
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
-			GetterUtil.getDate(
-				productConfigurationList.getExpirationDate(),
-				DateFormatFactoryUtil.getDate(
-					contextAcceptLanguage.getPreferredLocale(),
-					contextUser.getTimeZone()),
-				cpConfigurationList.getExpirationDate()),
-			serviceContext.getTimeZone());
+			expirationDate, serviceContext.getTimeZone());
 
 		cpConfigurationList =
 			_cpConfigurationListService.updateCPConfigurationList(
@@ -197,7 +198,8 @@ public class ProductConfigurationListResourceImpl
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
 				GetterUtil.getBoolean(
-					productConfigurationList.getNeverExpire(), true),
+					productConfigurationList.getNeverExpire(),
+					expirationDate == null),
 				serviceContext);
 
 		ProductConfiguration[] productConfigurations =
@@ -265,23 +267,48 @@ public class ProductConfigurationListResourceImpl
 				CPConfigurationList.class.getName(),
 				productConfigurationList.getCustomFields()));
 
+		boolean defaultMaster = false;
+		String defaultName = StringPool.BLANK;
+		long defaultParentCPConfigurationListId = 0;
+		double defaultPriority = 0;
+		Date displayDate = productConfigurationList.getDisplayDate();
+
+		CPConfigurationList cpConfigurationList =
+			_cpConfigurationListService.
+				fetchCPConfigurationListByExternalReferenceCode(
+					productConfigurationList.getExternalReferenceCode(),
+					contextCompany.getCompanyId());
+
+		if (cpConfigurationList != null) {
+			defaultMaster = cpConfigurationList.isMaster();
+			defaultName = cpConfigurationList.getName();
+			defaultParentCPConfigurationListId =
+				cpConfigurationList.getParentCPConfigurationListId();
+			defaultPriority = cpConfigurationList.getPriority();
+			displayDate = GetterUtil.getObject(
+				displayDate, cpConfigurationList::getDisplayDate);
+		}
+
 		DateConfig displayDateConfig = DateConfig.toDisplayDateConfig(
-			productConfigurationList.getDisplayDate(),
-			serviceContext.getTimeZone());
+			displayDate, serviceContext.getTimeZone());
 		DateConfig expirationDateConfig = DateConfig.toExpirationDateConfig(
 			productConfigurationList.getExpirationDate(),
 			serviceContext.getTimeZone());
 
-		CPConfigurationList cpConfigurationList =
+		cpConfigurationList =
 			_cpConfigurationListService.addOrUpdateCPConfigurationList(
 				GetterUtil.getString(
 					productConfigurationList.getExternalReferenceCode()),
 				contextCompany.getCompanyId(), commerceCatalog.getGroupId(),
 				_getParentCPConfigurationListId(
-					productConfigurationList, commerceCatalog.getGroupId()),
-				GetterUtil.getBoolean(productConfigurationList.getMaster()),
-				GetterUtil.getString(productConfigurationList.getName()),
-				GetterUtil.getDouble(productConfigurationList.getPriority()),
+					defaultParentCPConfigurationListId,
+					commerceCatalog.getGroupId(), productConfigurationList),
+				GetterUtil.getBoolean(
+					productConfigurationList.getMaster(), defaultMaster),
+				GetterUtil.getString(
+					productConfigurationList.getName(), defaultName),
+				GetterUtil.getDouble(
+					productConfigurationList.getPriority(), defaultPriority),
 				displayDateConfig.getMonth(), displayDateConfig.getDay(),
 				displayDateConfig.getYear(), displayDateConfig.getHour(),
 				displayDateConfig.getMinute(), expirationDateConfig.getMonth(),
@@ -289,7 +316,8 @@ public class ProductConfigurationListResourceImpl
 				expirationDateConfig.getHour(),
 				expirationDateConfig.getMinute(),
 				GetterUtil.getBoolean(
-					productConfigurationList.getNeverExpire(), true),
+					productConfigurationList.getNeverExpire(),
+					productConfigurationList.getExpirationDate() == null),
 				serviceContext);
 
 		ProductConfiguration[] productConfigurations =
@@ -362,7 +390,8 @@ public class ProductConfigurationListResourceImpl
 	}
 
 	private long _getParentCPConfigurationListId(
-			ProductConfigurationList productConfigurationList, long groupId)
+			long defaultParentCPConfigurationListId, long groupId,
+			ProductConfigurationList productConfigurationList)
 		throws Exception {
 
 		String externalReferenceCode =
@@ -371,7 +400,8 @@ public class ProductConfigurationListResourceImpl
 
 		if (Validator.isNull(externalReferenceCode)) {
 			return GetterUtil.getLong(
-				productConfigurationList.getParentProductConfigurationListId());
+				productConfigurationList.getParentProductConfigurationListId(),
+				defaultParentCPConfigurationListId);
 		}
 
 		if (!LazyReferencingThreadLocal.isEnabled()) {

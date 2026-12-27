@@ -80,20 +80,7 @@ public class CMISFileEntry extends BaseCMISModel implements FileEntry {
 		CMISFileEntry cmisFileEntry = new CMISFileEntry(
 			_cmisRepository, _uuid, _fileEntryId, _document, _lockManager);
 
-		cmisFileEntry.setCompanyId(getCompanyId());
-		cmisFileEntry.setFileEntryId(getFileEntryId());
-		cmisFileEntry.setGroupId(getGroupId());
-
-		try {
-			cmisFileEntry.setParentFolder(getParentFolder());
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		cmisFileEntry.setPrimaryKey(getPrimaryKey());
+		cmisFileEntry.setParentFolder(getCachedParentFolder());
 
 		return cmisFileEntry;
 	}
@@ -280,19 +267,10 @@ public class CMISFileEntry extends BaseCMISModel implements FileEntry {
 
 	@Override
 	public Folder getFolder() {
-		Folder parentFolder = null;
+		Folder parentFolder = getCachedParentFolder();
 
-		try {
-			parentFolder = super.getParentFolder();
-
-			if (parentFolder != null) {
-				return parentFolder;
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+		if (parentFolder != null) {
+			return parentFolder;
 		}
 
 		try {

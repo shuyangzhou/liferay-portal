@@ -7,11 +7,9 @@ package com.liferay.headless.delivery.internal.resource.v1_0;
 
 import com.liferay.headless.delivery.dto.v1_0.Language;
 import com.liferay.headless.delivery.resource.v1_0.LanguageResource;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.Localization;
-import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.vulcan.pagination.Page;
 
 import java.util.HashMap;
@@ -43,7 +41,8 @@ public class LanguageResourceImpl extends BaseLanguageResourceImpl {
 	@Override
 	public Page<Language> getSiteLanguagesPage(Long siteId) throws Exception {
 		Set<Locale> availableLocales = _language.getAvailableLocales(siteId);
-		Locale defaultLocale = _getDefaultLocale(siteId);
+		Locale defaultLocale = _portal.getSiteDefaultLocale(
+			_groupService.getGroup(siteId));
 
 		return Page.of(
 			transform(
@@ -52,19 +51,6 @@ public class LanguageResourceImpl extends BaseLanguageResourceImpl {
 					contextAcceptLanguage.isAcceptAllLanguages(),
 					availableLocales, defaultLocale, availableLocale,
 					contextAcceptLanguage.getPreferredLocale())));
-	}
-
-	private Locale _getDefaultLocale(long groupId) throws Exception {
-		Group group = _groupService.getGroup(groupId);
-
-		String defaultLanguageId = _localization.getDefaultLanguageId(
-			group.getName());
-
-		if (Validator.isNotNull(defaultLanguageId)) {
-			return LocaleUtil.fromLanguageId(defaultLanguageId);
-		}
-
-		return LocaleUtil.getSiteDefault();
 	}
 
 	private Language _toLanguage(
@@ -120,6 +106,6 @@ public class LanguageResourceImpl extends BaseLanguageResourceImpl {
 	private com.liferay.portal.kernel.language.Language _language;
 
 	@Reference
-	private Localization _localization;
+	private Portal _portal;
 
 }

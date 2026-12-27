@@ -348,7 +348,7 @@ public class ViewResourcesDesignLibraryDisplayContextTest {
 				Collections.singletonMap("backURL", backURL), null));
 
 		List<Map<String, Object>> resourceTypes = _executeWithESImport(
-			new ESImport("/o/style-book-web/index.js", "Modal"),
+			new ESImport("Modal", "/o/style-book-web/index.js", "Modal"),
 			"{Modal} from style-book-web", this::_getResourceTypes);
 
 		Map<String, Object> resourceType = resourceTypes.get(0);
@@ -929,7 +929,7 @@ public class ViewResourcesDesignLibraryDisplayContextTest {
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
 			_executeWithESImport(
 				new ESImport(
-					"/o/layout-page-template-admin-web/index.js",
+					"RenameModal", "/o/layout-page-template-admin-web/index.js",
 					"RenameModal"),
 				"{RenameModal} from layout-page-template-admin-web",
 				_viewResourcesDesignLibraryDisplayContext::

@@ -11,7 +11,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.dao.db.DBType;
-import com.liferay.portal.kernel.dao.db.Index;
 import com.liferay.portal.kernel.dao.db.IndexMetadata;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.log.Log;
@@ -31,7 +30,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -163,36 +161,6 @@ public class OracleDB extends BaseDB {
 	}
 
 	@Override
-	public List<Index> getIndexes(Connection connection) throws SQLException {
-		List<Index> indexes = new ArrayList<>();
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				StringBundler.concat(
-					"select index_name, table_name, uniqueness from ",
-					"user_indexes where index_name like 'LIFERAY_%' or ",
-					"index_name like 'IX_%'"));
-
-			ResultSet resultSet = preparedStatement.executeQuery()) {
-
-			while (resultSet.next()) {
-				String indexName = resultSet.getString("index_name");
-				String tableName = resultSet.getString("table_name");
-				String uniqueness = resultSet.getString("uniqueness");
-
-				boolean unique = true;
-
-				if (StringUtil.equalsIgnoreCase(uniqueness, "NONUNIQUE")) {
-					unique = false;
-				}
-
-				indexes.add(new Index(indexName, tableName, unique));
-			}
-		}
-
-		return indexes;
-	}
-
-	@Override
 	public String getPopulateSQL(String databaseName, String sqlContent) {
 		return "connect &1/&2;\nset define off;\n\n" + sqlContent + "quit";
 	}
@@ -227,148 +195,6 @@ public class OracleDB extends BaseDB {
 		template[3] = StringUtil.replace(template[3], "%20", StringPool.SPACE);
 
 		return template;
-	}
-
-	@Override
-	protected void createSyncDeleteTrigger(
-			Connection connection, String sourceTableName,
-			String targetTableName, String triggerName,
-			String[] sourcePrimaryKeyColumnNames,
-			String[] targetPrimaryKeyColumnNames)
-		throws Exception {
-
-		StringBundler sb = new StringBundler();
-
-		sb.append("create trigger ");
-		sb.append(triggerName);
-		sb.append(" after delete on ");
-		sb.append(sourceTableName);
-		sb.append(" for each row delete from ");
-		sb.append(targetTableName);
-		sb.append(" where ");
-
-		for (int i = 0; i < sourcePrimaryKeyColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(" and ");
-			}
-
-			sb.append(targetPrimaryKeyColumnNames[i]);
-			sb.append(" = :old.");
-			sb.append(sourcePrimaryKeyColumnNames[i]);
-		}
-
-		runSQL(connection, sb.toString());
-	}
-
-	@Override
-	protected void createSyncInsertTrigger(
-			Connection connection, String sourceTableName,
-			String targetTableName, String triggerName,
-			String[] sourceColumnNames, String[] targetColumnNames,
-			String[] sourcePrimaryKeyColumnNames,
-			String[] targetPrimaryKeyColumnNames,
-			Map<String, String> defaultValuesMap)
-		throws Exception {
-
-		StringBundler sb = new StringBundler();
-
-		sb.append("create trigger ");
-		sb.append(triggerName);
-		sb.append(" after insert on ");
-		sb.append(sourceTableName);
-		sb.append(" for each row insert into ");
-		sb.append(targetTableName);
-		sb.append(" (");
-		sb.append(StringUtil.merge(targetColumnNames, ", "));
-		sb.append(") values (");
-
-		for (int i = 0; i < sourceColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(", ");
-			}
-
-			String defaultValue = defaultValuesMap.get(targetColumnNames[i]);
-
-			if (defaultValue != null) {
-				sb.append("COALESCE(");
-			}
-
-			sb.append(":new.");
-			sb.append(sourceColumnNames[i]);
-
-			if (defaultValue == null) {
-				continue;
-			}
-
-			sb.append(", ");
-			sb.append(defaultValue);
-			sb.append(")");
-		}
-
-		sb.append(")");
-
-		runSQL(connection, sb.toString());
-	}
-
-	@Override
-	protected void createSyncUpdateTrigger(
-			Connection connection, String sourceTableName,
-			String targetTableName, String triggerName,
-			String[] sourceColumnNames, String[] targetColumnNames,
-			String[] sourcePrimaryKeyColumnNames,
-			String[] targetPrimaryKeyColumnNames,
-			Map<String, String> defaultValuesMap)
-		throws Exception {
-
-		StringBundler sb = new StringBundler();
-
-		sb.append("create trigger ");
-		sb.append(triggerName);
-		sb.append(" after update on ");
-		sb.append(sourceTableName);
-		sb.append(" for each row update ");
-		sb.append(targetTableName);
-		sb.append(" set ");
-
-		for (int i = 0; i < sourceColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(", ");
-			}
-
-			sb.append(targetColumnNames[i]);
-			sb.append(" = ");
-
-			String defaultValue = defaultValuesMap.get(targetColumnNames[i]);
-
-			if (defaultValue != null) {
-				sb.append("COALESCE(");
-			}
-
-			sb.append(":new.");
-			sb.append(sourceColumnNames[i]);
-
-			if (defaultValue == null) {
-				continue;
-			}
-
-			sb.append(", ");
-			sb.append(defaultValue);
-			sb.append(")");
-		}
-
-		sb.append(" where ");
-
-		for (int i = 0; i < sourcePrimaryKeyColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(" and ");
-			}
-
-			sb.append(targetPrimaryKeyColumnNames[i]);
-			sb.append(" = :old.");
-			sb.append(sourcePrimaryKeyColumnNames[i]);
-		}
-
-		runSQL(connection, sb.toString());
 	}
 
 	@Override
@@ -444,6 +270,11 @@ public class OracleDB extends BaseDB {
 		).put(
 			"TEXT", SQL_SIZE_NONE
 		).build();
+	}
+
+	@Override
+	protected String getSyncTriggerRowPrefix() {
+		return StringPool.COLON;
 	}
 
 	@Override

@@ -10,6 +10,7 @@ import com.liferay.commerce.payment.exception.CommercePaymentMethodGroupRelEngin
 import com.liferay.commerce.payment.exception.CommercePaymentMethodGroupRelNameException;
 import com.liferay.commerce.payment.exception.NoSuchPaymentMethodGroupRelException;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
+import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelQualifierLocalService;
 import com.liferay.commerce.payment.service.base.CommercePaymentMethodGroupRelLocalServiceBaseImpl;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
 import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
@@ -168,6 +169,13 @@ public class CommercePaymentMethodGroupRelLocalServiceImpl
 		_commerceChannelAccountEntryRelLocalService.
 			deleteCommerceChannelAccountEntryRels(
 				CommercePaymentMethodGroupRel.class.getName(),
+				commercePaymentMethodGroupRel.
+					getCommercePaymentMethodGroupRelId());
+
+		// Commerce payment method group rel qualifiers
+
+		_commercePaymentMethodGroupRelQualifierLocalService.
+			deleteCommercePaymentMethodGroupRelQualifiers(
 				commercePaymentMethodGroupRel.
 					getCommercePaymentMethodGroupRelId());
 
@@ -400,6 +408,10 @@ public class CommercePaymentMethodGroupRelLocalServiceImpl
 	@Reference
 	private CommerceChannelAccountEntryRelLocalService
 		_commerceChannelAccountEntryRelLocalService;
+
+	@Reference
+	private CommercePaymentMethodGroupRelQualifierLocalService
+		_commercePaymentMethodGroupRelQualifierLocalService;
 
 	@Reference
 	private ImageLocalService _imageLocalService;

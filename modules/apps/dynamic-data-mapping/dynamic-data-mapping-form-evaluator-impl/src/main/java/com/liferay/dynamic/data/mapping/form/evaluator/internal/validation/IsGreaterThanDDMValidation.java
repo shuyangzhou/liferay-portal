@@ -6,13 +6,8 @@
 package com.liferay.dynamic.data.mapping.form.evaluator.internal.validation;
 
 import com.liferay.dynamic.data.mapping.form.validation.DDMValidation;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marcela Cunha
@@ -23,35 +18,10 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = DDMValidation.class
 )
-public class IsGreaterThanDDMValidation implements DDMValidation {
+public class IsGreaterThanDDMValidation extends BaseDDMValidation {
 
-	@Override
-	public String getLabel(Locale locale) {
-		return _language.get(
-			ResourceBundleUtil.getModuleAndPortalResourceBundle(
-				locale, getClass()),
-			"is-greater-than");
+	public IsGreaterThanDDMValidation() {
+		super("is-greater-than", "gt", "number", "{name} > {parameter}");
 	}
-
-	@Override
-	public String getName() {
-		return "gt";
-	}
-
-	@Override
-	public String getParameterMessage(Locale locale) {
-		return _language.get(
-			ResourceBundleUtil.getModuleAndPortalResourceBundle(
-				locale, getClass()),
-			"number");
-	}
-
-	@Override
-	public String getTemplate() {
-		return "{name} > {parameter}";
-	}
-
-	@Reference
-	private Language _language;
 
 }

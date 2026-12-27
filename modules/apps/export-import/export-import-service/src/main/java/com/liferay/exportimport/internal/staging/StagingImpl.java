@@ -169,7 +169,6 @@ import java.net.ConnectException;
 import java.net.MalformedURLException;
 import java.net.URL;
 
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -401,21 +400,6 @@ public class StagingImpl implements Staging {
 	@Override
 	public long copyRemoteLayouts(
 			long sourceGroupId, boolean privateLayout,
-			Map<Long, Boolean> layoutIdMap, Map<String, String[]> parameterMap,
-			String remoteAddress, int remotePort, String remotePathContext,
-			boolean secureConnection, long remoteGroupId,
-			boolean remotePrivateLayout)
-		throws PortalException {
-
-		return copyRemoteLayouts(
-			sourceGroupId, privateLayout, layoutIdMap, null, parameterMap,
-			remoteAddress, remotePort, remotePathContext, secureConnection,
-			remoteGroupId, remotePrivateLayout);
-	}
-
-	@Override
-	public long copyRemoteLayouts(
-			long sourceGroupId, boolean privateLayout,
 			Map<Long, Boolean> layoutIdMap, String name,
 			Map<String, String[]> parameterMap, String remoteAddress,
 			int remotePort, String remotePathContext, boolean secureConnection,
@@ -492,29 +476,6 @@ public class StagingImpl implements Staging {
 
 			_layoutLocalService.updateTypeSettings(
 				layout, typeSettingsUnicodeProperties.toString());
-		}
-	}
-
-	@Override
-	public void deleteRecentLayoutRevisionId(
-		HttpServletRequest httpServletRequest, long layoutSetBranchId,
-		long plid) {
-
-		deleteRecentLayoutRevisionId(
-			_portal.getUserId(httpServletRequest), layoutSetBranchId, plid);
-	}
-
-	@Override
-	public void deleteRecentLayoutRevisionId(
-		long userId, long layoutSetBranchId, long plid) {
-
-		RecentLayoutRevision recentLayoutRevision =
-			_recentLayoutRevisionLocalService.fetchRecentLayoutRevision(
-				userId, layoutSetBranchId, plid);
-
-		if (recentLayoutRevision != null) {
-			_recentLayoutRevisionLocalService.deleteRecentLayoutRevision(
-				recentLayoutRevision);
 		}
 	}
 
@@ -1779,17 +1740,7 @@ public class StagingImpl implements Staging {
 			return null;
 		}
 
-		Group group = _groupLocalService.fetchGroup(groupId);
-
-		if (group == null) {
-			return null;
-		}
-
-		if (group.isStagingGroup() && !group.isStagedRemotely()) {
-			return group.getLiveGroup();
-		}
-
-		return group;
+		return getLiveGroup(_groupLocalService.fetchGroup(groupId));
 	}
 
 	@Override
@@ -1862,21 +1813,6 @@ public class StagingImpl implements Staging {
 
 		return getRecentLayoutRevisionId(
 			user.getUserId(), layoutSetBranchId, plid);
-	}
-
-	@Override
-	public long getRecentLayoutSetBranchId(
-		HttpServletRequest httpServletRequest, long layoutSetId) {
-
-		RecentLayoutSetBranch recentLayoutSetBranch =
-			_recentLayoutSetBranchLocalService.fetchRecentLayoutSetBranch(
-				_portal.getUserId(httpServletRequest), layoutSetId);
-
-		if (recentLayoutSetBranch != null) {
-			return recentLayoutSetBranch.getLayoutSetBranchId();
-		}
-
-		return 0;
 	}
 
 	@Override
@@ -2199,15 +2135,6 @@ public class StagingImpl implements Staging {
 	}
 
 	@Override
-	public boolean isGroupAccessible(long groupId, long fromGroupId)
-		throws PortalException {
-
-		return isGroupAccessible(
-			_groupLocalService.getGroup(groupId),
-			_groupLocalService.getGroup(fromGroupId));
-	}
-
-	@Override
 	public boolean isIncomplete(Layout layout) {
 		LayoutRevision layoutRevision = LayoutStagingUtil.getLayoutRevision(
 			layout);
@@ -2336,57 +2263,6 @@ public class StagingImpl implements Staging {
 			manifestSummary.addModelDeletionCount(
 				stagedModelType, modelDeletionCount);
 		}
-	}
-
-	@Override
-	public void populateLastPublishDateCounts(
-			PortletDataContext portletDataContext, String[] classNames)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(classNames)) {
-			return;
-		}
-
-		StagedModelType[] stagedModelTypes =
-			new StagedModelType[classNames.length];
-
-		for (int i = 0; i < classNames.length; i++) {
-			stagedModelTypes[i] = new StagedModelType(classNames[i]);
-		}
-
-		populateLastPublishDateCounts(portletDataContext, stagedModelTypes);
-	}
-
-	@Override
-	public long publishLayout(
-			long userId, long plid, long liveGroupId, boolean includeChildren)
-		throws PortalException {
-
-		Map<String, String[]> parameterMap =
-			_exportImportConfigurationParameterMapFactory.buildParameterMap();
-
-		parameterMap.put(
-			PortletDataHandlerKeys.DELETE_MISSING_LAYOUTS,
-			new String[] {Boolean.FALSE.toString()});
-
-		Layout layout = _layoutLocalService.getLayout(plid);
-
-		List<Layout> layouts = new ArrayList<>();
-
-		layouts.add(layout);
-
-		List<Layout> parentLayouts =
-			_exportImportHelper.getMissingParentLayouts(layout, liveGroupId);
-
-		layouts.addAll(parentLayouts);
-
-		if (includeChildren) {
-			layouts.addAll(layout.getAllChildren());
-		}
-
-		return publishLayouts(
-			userId, layout.getGroupId(), liveGroupId, layout.isPrivateLayout(),
-			_exportImportHelper.getLayoutIds(layouts), parameterMap);
 	}
 
 	@Override
@@ -3535,30 +3411,6 @@ public class StagingImpl implements Staging {
 		}
 	}
 
-	protected boolean getBoolean(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getBoolean(
-			portletRequest, param,
-			GetterUtil.getBoolean(group.getTypeSettingsProperty(param)));
-	}
-
-	protected int getInteger(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getInteger(
-			portletRequest, param,
-			GetterUtil.getInteger(group.getTypeSettingsProperty(param)));
-	}
-
-	protected long getLong(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getLong(
-			portletRequest, param,
-			GetterUtil.getLong(group.getTypeSettingsProperty(param)));
-	}
-
 	protected long getRecentLayoutRevisionId(
 			long userId, long layoutSetBranchId, long plid)
 		throws PortalException {
@@ -3638,14 +3490,6 @@ public class StagingImpl implements Staging {
 		}
 
 		return 0;
-	}
-
-	protected String getString(
-		PortletRequest portletRequest, Group group, String param) {
-
-		return ParamUtil.getString(
-			portletRequest, param,
-			GetterUtil.getString(group.getTypeSettingsProperty(param)));
 	}
 
 	protected long publishPortlet(
@@ -3797,7 +3641,7 @@ public class StagingImpl implements Staging {
 					layoutSetBranchId, layoutBranchId, plid);
 
 			if (lastLayoutRevision.getLayoutRevisionId() == layoutRevisionId) {
-				deleteRecentLayoutRevisionId(userId, layoutSetBranchId, plid);
+				_deleteRecentLayoutRevision(userId, layoutSetBranchId, plid);
 			}
 			else {
 				RecentLayoutRevision recentLayoutRevision =
@@ -3925,6 +3769,19 @@ public class StagingImpl implements Staging {
 				new ServiceContext());
 
 		return backgroundTask.getBackgroundTaskId();
+	}
+
+	private void _deleteRecentLayoutRevision(
+		long userId, long layoutSetBranchId, long plid) {
+
+		RecentLayoutRevision recentLayoutRevision =
+			_recentLayoutRevisionLocalService.fetchRecentLayoutRevision(
+				userId, layoutSetBranchId, plid);
+
+		if (recentLayoutRevision != null) {
+			_recentLayoutRevisionLocalService.deleteRecentLayoutRevision(
+				recentLayoutRevision);
+		}
 	}
 
 	private long _getRecentLayoutBranchId(
@@ -4099,7 +3956,6 @@ public class StagingImpl implements Staging {
 		}
 
 		group.setTypeSettingsProperties(typeSettingsUnicodeProperties);
-		group.setTypeSettings(typeSettingsUnicodeProperties.toString());
 
 		_groupLocalService.updateGroup(group);
 	}
@@ -4209,10 +4065,6 @@ public class StagingImpl implements Staging {
 
 		public Date getSchedulerEndDate() {
 			return _schedulerEndDate;
-		}
-
-		public Calendar getStartCalendar() {
-			return _startCalendar;
 		}
 
 		public Date getStartDate() {

@@ -8,7 +8,6 @@ package com.liferay.portal.settings.web.internal.configuration.admin.display;
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
-import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
 import jakarta.servlet.ServletContext;
 
@@ -26,13 +25,10 @@ public class FieldsEditCompanyPortalSettingsConfigurationScreenWrapper
 
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
-		return _portalSettingsConfigurationScreenFactory.create(
-			new FieldsEditCompanyPortalSettingsConfigurationScreenContributor());
+		return new PortalSettingsConfigurationScreen(
+			new FieldsEditCompanyPortalSettingsConfigurationScreenContributor(),
+			_servletContext);
 	}
-
-	@Reference
-	private PortalSettingsConfigurationScreenFactory
-		_portalSettingsConfigurationScreenFactory;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.portal.settings.web)"

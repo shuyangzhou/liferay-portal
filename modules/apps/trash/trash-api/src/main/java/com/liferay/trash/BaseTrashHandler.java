@@ -181,11 +181,6 @@ public abstract class BaseTrashHandler implements TrashHandler {
 	}
 
 	@Override
-	public String getSubcontainerModelName() {
-		return StringPool.BLANK;
-	}
-
-	@Override
 	public String getSystemEventClassName() {
 		return getClassName();
 	}

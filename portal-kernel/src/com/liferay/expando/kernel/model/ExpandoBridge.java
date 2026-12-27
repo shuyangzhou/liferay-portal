@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import java.io.Serializable;
 
-import java.util.Collection;
 import java.util.Enumeration;
 import java.util.Map;
 
@@ -70,11 +69,6 @@ public interface ExpandoBridge {
 	public Map<String, Serializable> getAttributes();
 
 	public Map<String, Serializable> getAttributes(boolean secure);
-
-	public Map<String, Serializable> getAttributes(Collection<String> names);
-
-	public Map<String, Serializable> getAttributes(
-		Collection<String> names, boolean secure);
 
 	public String getClassName();
 

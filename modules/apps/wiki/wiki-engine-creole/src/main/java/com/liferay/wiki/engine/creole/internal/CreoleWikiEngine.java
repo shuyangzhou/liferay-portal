@@ -17,6 +17,7 @@ import com.liferay.wiki.constants.WikiConstants;
 import com.liferay.wiki.engine.BaseWikiEngine;
 import com.liferay.wiki.engine.WikiEngine;
 import com.liferay.wiki.engine.creole.internal.antlrwiki.translator.XhtmlTranslator;
+import com.liferay.wiki.engine.creole.internal.antlrwiki.translator.internal.UnformattedLinksTextVisitor;
 import com.liferay.wiki.engine.creole.internal.parser.ast.ASTNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.WikiPageNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.link.LinkNode;
@@ -107,6 +108,14 @@ public class CreoleWikiEngine extends BaseWikiEngine {
 				LinkNode linkNode = (LinkNode)astNode;
 
 				String title = linkNode.getLink();
+
+				if (title == null) {
+					UnformattedLinksTextVisitor unformattedLinksTextVisitor =
+						new UnformattedLinksTextVisitor();
+
+					title = unformattedLinksTextVisitor.getUnformattedText(
+						linkNode);
+				}
 
 				boolean existingLink = false;
 

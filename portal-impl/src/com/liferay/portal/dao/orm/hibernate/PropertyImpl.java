@@ -5,12 +5,9 @@
 
 package com.liferay.portal.dao.orm.hibernate;
 
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.Criterion;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Order;
-import com.liferay.portal.kernel.dao.orm.Projection;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.util.ListUtil;
 
@@ -33,22 +30,6 @@ public class PropertyImpl implements Property {
 	@Override
 	public Order asc() {
 		return new OrderImpl(true, _propertyName);
-	}
-
-	@Override
-	public Projection avg() {
-		return new ProjectionImpl(ProjectionType.AVG, _propertyName);
-	}
-
-	@Override
-	public Criterion between(Object min, Object max) {
-		return new CriterionImpl(
-			CriterionType.BETWEEN, _propertyName, min, max);
-	}
-
-	@Override
-	public Projection count() {
-		return new ProjectionImpl(ProjectionType.COUNT, _propertyName);
 	}
 
 	@Override
@@ -76,12 +57,8 @@ public class PropertyImpl implements Property {
 	public Criterion eqProperty(Property other) {
 		PropertyImpl propertyImpl = (PropertyImpl)other;
 
-		return eqProperty(propertyImpl._propertyName);
-	}
-
-	@Override
-	public Criterion eqProperty(String other) {
-		return new CriterionImpl(CriterionType.EQ, _propertyName, other);
+		return new CriterionImpl(
+			CriterionType.EQ, _propertyName, propertyImpl._propertyName);
 	}
 
 	@Override
@@ -104,12 +81,8 @@ public class PropertyImpl implements Property {
 	public Criterion geProperty(Property other) {
 		PropertyImpl propertyImpl = (PropertyImpl)other;
 
-		return geProperty(propertyImpl._propertyName);
-	}
-
-	@Override
-	public Criterion geProperty(String other) {
-		return new CriterionImpl(CriterionType.GE, _propertyName, other);
+		return new CriterionImpl(
+			CriterionType.GE, _propertyName, propertyImpl._propertyName);
 	}
 
 	@Override
@@ -118,20 +91,8 @@ public class PropertyImpl implements Property {
 			CriterionType.GE_SOME, subselect, _propertyName);
 	}
 
-	@Override
-	public Property getProperty(String propertyName) {
-		return new PropertyImpl(
-			StringBundler.concat(
-				_propertyName, StringPool.PERIOD, propertyName));
-	}
-
 	public String getPropertyName() {
 		return _propertyName;
-	}
-
-	@Override
-	public Projection group() {
-		return new PropertyImpl(true, _propertyName);
 	}
 
 	@Override
@@ -154,12 +115,8 @@ public class PropertyImpl implements Property {
 	public Criterion gtProperty(Property other) {
 		PropertyImpl propertyImpl = (PropertyImpl)other;
 
-		return gtProperty(propertyImpl._propertyName);
-	}
-
-	@Override
-	public Criterion gtProperty(String other) {
-		return new CriterionImpl(CriterionType.GT, _propertyName, other);
+		return new CriterionImpl(
+			CriterionType.GT, _propertyName, propertyImpl._propertyName);
 	}
 
 	@Override
@@ -214,18 +171,8 @@ public class PropertyImpl implements Property {
 		return in(ListUtil.fromArray(values));
 	}
 
-	@Override
-	public Criterion isEmpty() {
-		return new CriterionImpl(CriterionType.IS_EMPTY, _propertyName);
-	}
-
 	public boolean isGroup() {
 		return _group;
-	}
-
-	@Override
-	public Criterion isNotEmpty() {
-		return new CriterionImpl(CriterionType.IS_NOT_EMPTY, _propertyName);
 	}
 
 	@Override
@@ -258,12 +205,8 @@ public class PropertyImpl implements Property {
 	public Criterion leProperty(Property other) {
 		PropertyImpl propertyImpl = (PropertyImpl)other;
 
-		return leProperty(propertyImpl._propertyName);
-	}
-
-	@Override
-	public Criterion leProperty(String other) {
-		return new CriterionImpl(CriterionType.LE, _propertyName, other);
+		return new CriterionImpl(
+			CriterionType.LE, _propertyName, propertyImpl._propertyName);
 	}
 
 	@Override
@@ -297,28 +240,14 @@ public class PropertyImpl implements Property {
 	public Criterion ltProperty(Property other) {
 		PropertyImpl propertyImpl = (PropertyImpl)other;
 
-		return ltProperty(propertyImpl._propertyName);
-	}
-
-	@Override
-	public Criterion ltProperty(String other) {
-		return new CriterionImpl(CriterionType.LT, _propertyName, other);
+		return new CriterionImpl(
+			CriterionType.LT, _propertyName, propertyImpl._propertyName);
 	}
 
 	@Override
 	public Criterion ltSome(DynamicQuery subselect) {
 		return new CriterionImpl(
 			CriterionType.LT_SOME, subselect, _propertyName);
-	}
-
-	@Override
-	public Projection max() {
-		return new ProjectionImpl(ProjectionType.MAX, _propertyName);
-	}
-
-	@Override
-	public Projection min() {
-		return new ProjectionImpl(ProjectionType.MIN, _propertyName);
 	}
 
 	@Override
@@ -335,12 +264,8 @@ public class PropertyImpl implements Property {
 	public Criterion neProperty(Property other) {
 		PropertyImpl propertyImpl = (PropertyImpl)other;
 
-		return neProperty(propertyImpl._propertyName);
-	}
-
-	@Override
-	public Criterion neProperty(String other) {
-		return new CriterionImpl(CriterionType.NE, _propertyName, other);
+		return new CriterionImpl(
+			CriterionType.NE, _propertyName, propertyImpl._propertyName);
 	}
 
 	@Override

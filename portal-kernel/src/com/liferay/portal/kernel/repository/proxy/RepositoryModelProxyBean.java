@@ -6,7 +6,6 @@
 package com.liferay.portal.kernel.repository.proxy;
 
 import com.liferay.portal.kernel.bean.ClassLoaderBeanHandler;
-import com.liferay.portal.kernel.repository.LocalRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
 import com.liferay.portal.kernel.repository.model.FileVersion;
@@ -77,15 +76,6 @@ public abstract class RepositoryModelProxyBean {
 			folder, _folderProxyProviderFunction);
 
 		return new FolderProxyBean(folderProxy, _classLoader);
-	}
-
-	protected LocalRepositoryProxyBean newLocalRepositoryProxyBean(
-		LocalRepository localRepository) {
-
-		LocalRepository localRepositoryProxy = newProxyInstance(
-			localRepository, _localRepositoryProxyProviderFunction);
-
-		return new LocalRepositoryProxyBean(localRepositoryProxy, _classLoader);
 	}
 
 	protected Object newProxyBean(Object bean) {
@@ -206,9 +196,6 @@ public abstract class RepositoryModelProxyBean {
 	private static final Function<InvocationHandler, Folder>
 		_folderProxyProviderFunction = ProxyUtil.getProxyProviderFunction(
 			Folder.class);
-	private static final Function<InvocationHandler, LocalRepository>
-		_localRepositoryProxyProviderFunction =
-			ProxyUtil.getProxyProviderFunction(LocalRepository.class);
 
 	private final ClassLoader _classLoader;
 

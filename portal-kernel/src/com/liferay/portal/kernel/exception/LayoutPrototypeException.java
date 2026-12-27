@@ -37,12 +37,6 @@ public class LayoutPrototypeException extends PortalException {
 		return _missingLayoutPrototypes;
 	}
 
-	public void setMissingLayoutPrototypes(
-		List<Tuple> missingLayoutPrototypes) {
-
-		_missingLayoutPrototypes = missingLayoutPrototypes;
-	}
-
 	private List<Tuple> _missingLayoutPrototypes;
 
 }

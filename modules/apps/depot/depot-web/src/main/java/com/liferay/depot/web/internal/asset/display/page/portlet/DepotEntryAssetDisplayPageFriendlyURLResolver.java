@@ -7,19 +7,10 @@ package com.liferay.depot.web.internal.asset.display.page.portlet;
 
 import com.liferay.asset.display.page.portlet.BaseAssetDisplayPageFriendlyURLResolver;
 import com.liferay.depot.model.DepotEntry;
-import com.liferay.depot.service.DepotEntryLocalService;
-import com.liferay.layout.display.page.LayoutDisplayPageProvider;
-import com.liferay.petra.string.CharPool;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marco Leo
@@ -42,50 +33,5 @@ public class DepotEntryAssetDisplayPageFriendlyURLResolver
 	public boolean isURLSeparatorConfigurable() {
 		return true;
 	}
-
-	@Override
-	protected LayoutDisplayPageProvider<?> getLayoutDisplayPageProvider(
-			long companyId, String friendlyURL)
-		throws PortalException {
-
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		if (serviceContext == null) {
-			return super.getLayoutDisplayPageProvider(companyId, friendlyURL);
-		}
-
-		String[] parts = StringUtil.split(
-			StringUtil.removeFirst(friendlyURL, getURLSeparator()),
-			CharPool.SLASH);
-
-		if (parts.length == 1) {
-			return super.getLayoutDisplayPageProvider(companyId, friendlyURL);
-		}
-
-		DepotEntry depotEntry = _fetchDepotEntry(GetterUtil.getLong(parts[0]));
-
-		if (depotEntry == null) {
-			return super.getLayoutDisplayPageProvider(companyId, friendlyURL);
-		}
-
-		return layoutDisplayPageProviderRegistry.
-			getLayoutDisplayPageProviderByClassName(
-				companyId, DepotEntry.class.getName());
-	}
-
-	private DepotEntry _fetchDepotEntry(long classPK) {
-		DepotEntry depotEntry = _depotEntryLocalService.fetchDepotEntry(
-			classPK);
-
-		if (depotEntry != null) {
-			return depotEntry;
-		}
-
-		return _depotEntryLocalService.fetchGroupDepotEntry(classPK);
-	}
-
-	@Reference
-	private DepotEntryLocalService _depotEntryLocalService;
 
 }

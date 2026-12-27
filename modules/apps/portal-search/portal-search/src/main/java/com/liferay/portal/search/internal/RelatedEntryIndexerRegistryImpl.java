@@ -43,11 +43,6 @@ public class RelatedEntryIndexerRegistryImpl
 	}
 
 	@Override
-	public List<RelatedEntryIndexer> getRelatedEntryIndexers(Class<?> clazz) {
-		return serviceTrackerMap.getService(clazz.getName());
-	}
-
-	@Override
 	public List<RelatedEntryIndexer> getRelatedEntryIndexers(String className) {
 		return serviceTrackerMap.getService(className);
 	}

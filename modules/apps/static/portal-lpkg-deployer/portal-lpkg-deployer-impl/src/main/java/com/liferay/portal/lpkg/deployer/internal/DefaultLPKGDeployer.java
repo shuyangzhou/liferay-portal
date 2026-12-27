@@ -687,11 +687,7 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 
 		Attributes attributes = manifest.getMainAttributes();
 
-		Properties properties = new Properties();
-
-		properties.load(
-			zipFile.getInputStream(
-				zipFile.getEntry("liferay-marketplace.properties")));
+		Properties properties = LPKGUtil.getMarketplaceProperties(zipFile);
 
 		attributes.putValue(
 			Constants.BUNDLE_DESCRIPTION,

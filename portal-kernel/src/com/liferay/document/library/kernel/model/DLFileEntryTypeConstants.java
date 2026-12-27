@@ -20,9 +20,6 @@ public class DLFileEntryTypeConstants {
 
 	public static final String FILE_ENTRY_TYPE_KEY_CONTRACT = "CONTRACT";
 
-	public static final String FILE_ENTRY_TYPE_KEY_IG_IMAGE =
-		"IMAGE GALLERY IMAGE";
-
 	/**
 	 * @deprecated As of Mueller (7.2.x), with no direct replacement
 	 */

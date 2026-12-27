@@ -103,6 +103,71 @@ public class ClusterSchedulerEngineTest {
 	}
 
 	@Test
+	public void testChangeJobsBeforeMasterTokenAcquired()
+		throws SchedulerException {
+
+		_mockClusterMasterExecutor.reset(false, 4, 0);
+
+		_mockSchedulerEngine.resetJobs(0, 0);
+
+		_clusterSchedulerEngine.start();
+
+		_mockClusterMasterExecutor.reset(true, 0, 0);
+
+		_clusterSchedulerEngine.delete(
+			_TEST_JOB_NAME_0, _MEMORY_CLUSTER_TEST_GROUP_NAME,
+			StorageType.MEMORY_CLUSTERED);
+		_clusterSchedulerEngine.pause(
+			_TEST_JOB_NAME_PREFIX + "1", _MEMORY_CLUSTER_TEST_GROUP_NAME,
+			StorageType.MEMORY_CLUSTERED);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ClusterSchedulerEngine.class.getName(), LoggerTestUtil.OFF)) {
+
+			_clusterSchedulerEngine.schedule(
+				getTrigger(
+					_TEST_JOB_NAME_PREFIX + "2",
+					_MEMORY_CLUSTER_TEST_GROUP_NAME, _DEFAULT_INTERVAL * 2),
+				StringPool.BLANK, StringPool.BLANK, new Message(),
+				StorageType.MEMORY_CLUSTERED);
+
+			ClusterMasterTokenTransitionListener
+				clusterMasterTokenTransitionListener =
+					_mockClusterMasterExecutor.
+						getClusterMasterTokenTransitionListener();
+
+			clusterMasterTokenTransitionListener.masterTokenAcquired();
+		}
+
+		Assert.assertNull(
+			_clusterSchedulerEngine.getScheduledJob(
+				_TEST_JOB_NAME_0, _MEMORY_CLUSTER_TEST_GROUP_NAME,
+				StorageType.MEMORY_CLUSTERED));
+
+		_assertTriggerState(
+			_clusterSchedulerEngine.getScheduledJob(
+				_TEST_JOB_NAME_PREFIX + "1", _MEMORY_CLUSTER_TEST_GROUP_NAME,
+				StorageType.MEMORY_CLUSTERED),
+			TriggerState.PAUSED);
+
+		SchedulerResponse schedulerResponse =
+			_clusterSchedulerEngine.getScheduledJob(
+				_TEST_JOB_NAME_PREFIX + "2", _MEMORY_CLUSTER_TEST_GROUP_NAME,
+				StorageType.MEMORY_CLUSTERED);
+
+		MockTrigger mockTrigger = (MockTrigger)schedulerResponse.getTrigger();
+
+		Assert.assertEquals(_DEFAULT_INTERVAL * 2, mockTrigger.getInterval());
+
+		List<SchedulerResponse> schedulerResponses =
+			_clusterSchedulerEngine.getScheduledJobs(
+				StorageType.MEMORY_CLUSTERED);
+
+		Assert.assertEquals(
+			schedulerResponses.toString(), 3, schedulerResponses.size());
+	}
+
+	@Test
 	public void testDeleteOnMaster() throws SchedulerException {
 
 		// Test 1, MEMORY_CLUSTERED job by jobName and groupName
@@ -811,6 +876,16 @@ public class ClusterSchedulerEngineTest {
 		Assert.assertEquals(
 			_memoryClusteredJobs.toString(), 2, _memoryClusteredJobs.size());
 
+		_clusterSchedulerEngine.schedule(
+			getTrigger(
+				_TEST_JOB_NAME_PREFIX + "2", _MEMORY_CLUSTER_TEST_GROUP_NAME,
+				_DEFAULT_INTERVAL),
+			StringPool.BLANK, StringPool.BLANK, new Message(),
+			StorageType.MEMORY_CLUSTERED);
+
+		Assert.assertEquals(
+			_memoryClusteredJobs.toString(), 3, _memoryClusteredJobs.size());
+
 		ClusterInvokeThreadLocal.setEnabled(false);
 
 		Assert.assertTrue(
@@ -967,6 +1042,75 @@ public class ClusterSchedulerEngineTest {
 
 			Assert.assertTrue(_memoryClusteredJobs.isEmpty());
 		}
+
+		// Test 3, with an invalid job
+
+		_mockClusterMasterExecutor.reset(false, 4, 0);
+
+		_mockSchedulerEngine.resetJobs(0, 0);
+
+		_clusterSchedulerEngine.start();
+
+		String jobName = RandomTestUtil.randomString();
+
+		SchedulerResponse schedulerResponse = new SchedulerResponse();
+
+		schedulerResponse.setGroupName(_MEMORY_CLUSTER_TEST_GROUP_NAME);
+		schedulerResponse.setJobName(jobName);
+		schedulerResponse.setMessage(new Message());
+		schedulerResponse.setStorageType(StorageType.MEMORY_CLUSTERED);
+		schedulerResponse.setTrigger(
+			getTrigger(
+				jobName, _MEMORY_CLUSTER_TEST_GROUP_NAME, _DEFAULT_INTERVAL));
+
+		String fullName = StringBundler.concat(
+			_MEMORY_CLUSTER_TEST_GROUP_NAME, StringPool.PERIOD, jobName);
+
+		_memoryClusteredJobs.put(
+			fullName,
+			new ObjectValuePair<>(schedulerResponse, TriggerState.NORMAL));
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ClusterSchedulerEngine.class.getName(), LoggerTestUtil.ERROR)) {
+
+			_mockClusterMasterExecutor.reset(true, 0, 0);
+
+			ClusterMasterTokenTransitionListener
+				clusterMasterTokenTransitionListener =
+					_mockClusterMasterExecutor.
+						getClusterMasterTokenTransitionListener();
+
+			clusterMasterTokenTransitionListener.masterTokenAcquired();
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to start memory clustered job " + fullName,
+				logEntry.getMessage());
+
+			Throwable throwable = logEntry.getThrowable();
+
+			Assert.assertSame(SchedulerException.class, throwable.getClass());
+			Assert.assertEquals(
+				"Invalid job name " + jobName, throwable.getMessage());
+
+			logEntry = logEntries.get(1);
+
+			Assert.assertEquals(
+				"Unable to notify slave", logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
+		}
+
+		schedulerResponses = _clusterSchedulerEngine.getScheduledJobs(
+			StorageType.MEMORY_CLUSTERED);
+
+		Assert.assertEquals(
+			schedulerResponses.toString(), 4, schedulerResponses.size());
+
+		Assert.assertTrue(_memoryClusteredJobs.isEmpty());
 	}
 
 	@Test
@@ -1544,6 +1688,10 @@ public class ClusterSchedulerEngineTest {
 
 			SchedulerResponse schedulerResponse = getScheduledJob(
 				jobName, groupName, storageType);
+
+			if (schedulerResponse == null) {
+				return;
+			}
 
 			Message message = schedulerResponse.getMessage();
 

@@ -470,4 +470,4 @@ public interface ObjectFieldLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-701976169
+// LIFERAY-SERVICE-BUILDER-HASH:683869027

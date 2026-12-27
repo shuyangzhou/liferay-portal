@@ -46,12 +46,6 @@ public interface RepositoryProvider {
 	public List<LocalRepository> getGroupLocalRepositories(long groupId)
 		throws PortalException;
 
-	public List<Repository> getGroupRepositories(long groupId)
-		throws PortalException;
-
-	public LocalRepository getImageLocalRepository(long imageId)
-		throws PortalException;
-
 	public Repository getImageRepository(long imageId) throws PortalException;
 
 	public LocalRepository getLocalRepository(long repositoryId)

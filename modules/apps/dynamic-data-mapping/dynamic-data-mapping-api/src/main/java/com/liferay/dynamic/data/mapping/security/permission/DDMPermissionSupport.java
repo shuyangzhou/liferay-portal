@@ -36,11 +36,6 @@ public interface DDMPermissionSupport {
 			long resourceClassNameId)
 		throws PortalException;
 
-	public boolean containsAddTemplatePermission(
-			PermissionChecker permissionChecker, long groupId, long classNameId,
-			String resourceClassName)
-		throws PortalException;
-
 	public String getStructureModelResourceName(long classNameId)
 		throws PortalException;
 

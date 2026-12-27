@@ -50,7 +50,7 @@ public class CPDefinitionVirtualSettingImpl
 			return null;
 		}
 
-		return DLAppLocalServiceUtil.getFileEntry(getSampleFileEntryId());
+		return DLAppLocalServiceUtil.fetchFileEntry(getSampleFileEntryId());
 	}
 
 	@Override

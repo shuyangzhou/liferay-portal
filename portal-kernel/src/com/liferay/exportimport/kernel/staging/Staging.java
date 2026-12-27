@@ -57,14 +57,6 @@ public interface Staging {
 
 	public long copyRemoteLayouts(
 			long sourceGroupId, boolean privateLayout,
-			Map<Long, Boolean> layoutIdMap, Map<String, String[]> parameterMap,
-			String remoteAddress, int remotePort, String remotePathContext,
-			boolean secureConnection, long remoteGroupId,
-			boolean remotePrivateLayout)
-		throws PortalException;
-
-	public long copyRemoteLayouts(
-			long sourceGroupId, boolean privateLayout,
 			Map<Long, Boolean> layoutIdMap, String name,
 			Map<String, String[]> parameterMap, String remoteAddress,
 			int remotePort, String remotePathContext, boolean secureConnection,
@@ -73,21 +65,6 @@ public interface Staging {
 
 	public void deleteLastImportSettings(Group liveGroup, boolean privateLayout)
 		throws PortalException;
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public void deleteRecentLayoutRevisionId(
-		HttpServletRequest httpServletRequest, long layoutSetBranchId,
-		long plid);
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public void deleteRecentLayoutRevisionId(
-		long userId, long layoutSetBranchId, long plid);
 
 	public JSONArray getErrorMessagesJSONArray(
 		Locale locale, Map<String, MissingReference> missingReferences);
@@ -120,13 +97,6 @@ public interface Staging {
 	public long getRecentLayoutRevisionId(
 			User user, long layoutSetBranchId, long plid)
 		throws PortalException;
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public long getRecentLayoutSetBranchId(
-		HttpServletRequest httpServletRequest, long layoutSetId);
 
 	/**
 	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
@@ -171,9 +141,6 @@ public interface Staging {
 
 	public boolean isGroupAccessible(Group group, Group fromGroup);
 
-	public boolean isGroupAccessible(long groupId, long fromGroupId)
-		throws PortalException;
-
 	/**
 	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
 	 */
@@ -192,14 +159,6 @@ public interface Staging {
 	public void populateLastPublishDateCounts(
 			PortletDataContext portletDataContext,
 			StagedModelType[] stagedModelTypes)
-		throws PortalException;
-
-	public void populateLastPublishDateCounts(
-			PortletDataContext portletDataContext, String[] classNames)
-		throws PortalException;
-
-	public long publishLayout(
-			long userId, long plid, long liveGroupId, boolean includeChildren)
 		throws PortalException;
 
 	public long publishLayouts(

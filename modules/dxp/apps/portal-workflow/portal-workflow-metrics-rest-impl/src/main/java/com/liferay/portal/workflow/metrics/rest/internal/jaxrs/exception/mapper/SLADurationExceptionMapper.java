@@ -10,7 +10,6 @@ import com.liferay.portal.workflow.metrics.rest.dto.v1_0.GenericError;
 
 import jakarta.ws.rs.ext.ExceptionMapper;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -35,15 +34,7 @@ public class SLADurationExceptionMapper
 		WorkflowMetricsSLADefinitionDurationException
 			workflowMetricsSLADefinitionDurationException) {
 
-		return Collections.singletonList(
-			new GenericError() {
-				{
-					setFieldName(() -> "duration");
-					setMessage(
-						() -> SLADurationExceptionMapper.this.getMessage(
-							"a-duration-time-is-required"));
-				}
-			});
+		return getGenericErrors("duration", "a-duration-time-is-required");
 	}
 
 }

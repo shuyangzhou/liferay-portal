@@ -18,8 +18,7 @@ import com.liferay.message.boards.exception.MailingListOutUserNameException;
 import com.liferay.message.boards.exception.NoSuchCategoryException;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.service.MBCategoryService;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.captcha.CaptchaConfigurationException;
+import com.liferay.message.boards.web.internal.util.MBRequestUtil;
 import com.liferay.portal.kernel.captcha.CaptchaException;
 import com.liferay.portal.kernel.model.TrashedModel;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -102,20 +101,6 @@ public class EditCategoryMVCActionCommand extends BaseMVCActionCommand {
 			   MailingListOutUserNameException exception) {
 
 			SessionErrors.add(actionRequest, exception.getClass());
-		}
-	}
-
-	protected CaptchaConfiguration getCaptchaConfiguration(
-			ActionRequest actionRequest)
-		throws CaptchaConfigurationException {
-
-		try {
-			return _configurationProvider.getCompanyConfiguration(
-				CaptchaConfiguration.class,
-				_portal.getCompanyId(actionRequest));
-		}
-		catch (Exception exception) {
-			throw new CaptchaConfigurationException(exception);
 		}
 	}
 
@@ -237,8 +222,9 @@ public class EditCategoryMVCActionCommand extends BaseMVCActionCommand {
 			MBCategory.class.getName(), actionRequest);
 
 		if (categoryId <= 0) {
-			CaptchaConfiguration captchaConfiguration = getCaptchaConfiguration(
-				actionRequest);
+			CaptchaConfiguration captchaConfiguration =
+				MBRequestUtil.getCaptchaConfiguration(
+					_portal.getHttpServletRequest(actionRequest));
 
 			if (captchaConfiguration.messageBoardsEditMessageCaptchaEnabled()) {
 				CaptchaUtil.check(actionRequest);
@@ -269,9 +255,6 @@ public class EditCategoryMVCActionCommand extends BaseMVCActionCommand {
 				mergeWithParentCategory, serviceContext);
 		}
 	}
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private MBCategoryService _mbCategoryService;

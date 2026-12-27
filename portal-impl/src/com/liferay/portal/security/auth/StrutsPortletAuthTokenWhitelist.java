@@ -5,7 +5,6 @@
 
 package com.liferay.portal.security.auth;
 
-import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
@@ -14,7 +13,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.security.auth.BaseAuthTokenWhitelist;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
-import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.Validator;
@@ -57,7 +55,7 @@ public class StrutsPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 		}
 
 		if (_portletCSRFWhitelist.contains(strutsAction) &&
-			isValidStrutsAction(
+			InterruptedPortletRequestWhitelistUtil.isValidStrutsAction(
 				portlet.getCompanyId(),
 				PortletIdCodec.decodePortletName(portletId), strutsAction)) {
 
@@ -87,7 +85,7 @@ public class StrutsPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 		}
 
 		if (_portletInvocationWhitelist.contains(strutsAction) &&
-			isValidStrutsAction(
+			InterruptedPortletRequestWhitelistUtil.isValidStrutsAction(
 				portlet.getCompanyId(), portletId, strutsAction)) {
 
 			return true;
@@ -122,7 +120,9 @@ public class StrutsPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 			String rootPortletId = PortletIdCodec.decodePortletName(
 				liferayPortletURL.getPortletId());
 
-			if (isValidStrutsAction(0, rootPortletId, strutsAction)) {
+			if (InterruptedPortletRequestWhitelistUtil.isValidStrutsAction(
+					0, rootPortletId, strutsAction)) {
+
 				return true;
 			}
 		}
@@ -153,39 +153,10 @@ public class StrutsPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 				return false;
 			}
 
-			if (isValidStrutsAction(
+			if (InterruptedPortletRequestWhitelistUtil.isValidStrutsAction(
 					0, liferayPortletURL.getPortletId(), strutsAction)) {
 
 				return true;
-			}
-		}
-
-		return false;
-	}
-
-	protected boolean isValidStrutsAction(
-		long companyId, String portletId, String strutsAction) {
-
-		try {
-			Portlet portlet = PortletLocalServiceUtil.getPortletById(
-				companyId, portletId);
-
-			if (portlet == null) {
-				return false;
-			}
-
-			String strutsPath = strutsAction.substring(
-				1, strutsAction.lastIndexOf(CharPool.SLASH));
-
-			if (strutsPath.equals(portlet.getStrutsPath()) ||
-				strutsPath.equals(portlet.getParentStrutsPath())) {
-
-				return true;
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
 			}
 		}
 

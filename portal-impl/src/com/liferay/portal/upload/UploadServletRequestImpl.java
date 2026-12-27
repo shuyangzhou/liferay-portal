@@ -50,10 +50,6 @@ import java.util.TreeSet;
 public class UploadServletRequestImpl
 	extends HttpServletRequestWrapper implements UploadServletRequest {
 
-	public UploadServletRequestImpl(HttpServletRequest httpServletRequest) {
-		this(httpServletRequest, 0, null);
-	}
-
 	public UploadServletRequestImpl(
 		HttpServletRequest httpServletRequest, int fileSizeThreshold,
 		String location) {
@@ -378,43 +374,6 @@ public class UploadServletRequestImpl
 		}
 
 		return null;
-	}
-
-	@Override
-	public InputStream[] getFilesAsStream(String name) throws IOException {
-		return getFilesAsStream(name, true);
-	}
-
-	@Override
-	public InputStream[] getFilesAsStream(String name, boolean deleteOnClose)
-		throws IOException {
-
-		String[] fileNames = getFileNames(name);
-
-		if (fileNames == null) {
-			return null;
-		}
-
-		InputStream[] inputStreams = null;
-
-		FileItem[] liferayFileItems = _fileParameters.get(name);
-
-		if (ArrayUtil.isNotEmpty(liferayFileItems)) {
-			inputStreams = new InputStream[liferayFileItems.length];
-
-			for (int i = 0; i < liferayFileItems.length; i++) {
-				FileItem liferayFileItem = liferayFileItems[i];
-
-				if (Validator.isNull(liferayFileItem.getFileName())) {
-					continue;
-				}
-
-				inputStreams[i] = getInputStream(
-					liferayFileItem, deleteOnClose);
-			}
-		}
-
-		return inputStreams;
 	}
 
 	@Override

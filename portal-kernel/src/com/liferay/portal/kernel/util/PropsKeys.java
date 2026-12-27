@@ -104,9 +104,6 @@ public interface PropsKeys {
 	public static final String ADMIN_EMAIL_VERIFICATION_SUBJECT =
 		"admin.email.verification.subject";
 
-	public static final String ADMIN_LIFERAY_ANALYTICS_KEY =
-		"admin.liferay.analytics.key";
-
 	public static final String ADMIN_MAIL_HOST_NAMES = "admin.mail.host.names";
 
 	public static final String ADMIN_OBFUSCATED_PROPERTIES =
@@ -370,15 +367,6 @@ public interface PropsKeys {
 	public static final String CACHE_FILTER_INCLUDE_USER_AGENT =
 		"cache.filter.include.user.agent";
 
-	public static final String CALENDAR_EMAIL_EVENT_REMINDER_BODY =
-		"calendar.email.event.reminder.body";
-
-	public static final String CALENDAR_EMAIL_EVENT_REMINDER_ENABLED =
-		"calendar.email.event.reminder.enabled";
-
-	public static final String CALENDAR_EMAIL_EVENT_REMINDER_SUBJECT =
-		"calendar.email.event.reminder.subject";
-
 	public static final String CALENDAR_EMAIL_FROM_ADDRESS =
 		"calendar.email.from.address";
 
@@ -393,8 +381,6 @@ public interface PropsKeys {
 
 	public static final String CALENDAR_EVENT_RATINGS_ENABLED =
 		"calendar.event.ratings.enabled";
-
-	public static final String CALENDAR_EVENT_TYPES = "calendar.event.types";
 
 	public static final String CDN_DYNAMIC_RESOURCES_ENABLED =
 		"cdn.dynamic.resources.enabled";
@@ -459,9 +445,6 @@ public interface PropsKeys {
 		"combo.check.timestamp.interval";
 
 	public static final String COMBO_MAX_FILES = "combo.max.files";
-
-	public static final String COMMUNITIES_CONTROL_PANEL_MEMBERS_VISIBLE =
-		"communities.control.panel.members.visible";
 
 	public static final String COMPANY_DEFAULT_ADD_DEFAULT_ADMIN_USER =
 		"company.default.add.default.admin.user";
@@ -1589,9 +1572,6 @@ public interface PropsKeys {
 	public static final String MENU_MAX_DISPLAY_ITEMS =
 		"menu.max.display.items";
 
-	public static final String MESSAGE_BOARDS_ALLOW_ANONYMOUS_POSTING =
-		"message.boards.anonymous.posting.enabled";
-
 	public static final String MESSAGE_BOARDS_ANONYMOUS_POSTING_ENABLED =
 		"message.boards.anonymous.posting.enabled";
 
@@ -1775,10 +1755,6 @@ public interface PropsKeys {
 		"module.framework.web.generator.headers.";
 
 	public static final String
-		MODULE_FRAMEWORK_WEB_GENERATOR_JSP_COMPILER_DEPENDENCIES =
-			"module.framework.web.generator.jsp.compiler.dependencies";
-
-	public static final String
 		MODULE_FRAMEWORK_WEB_SERVLET_ANNOTATION_SCANNING_BLACKLIST =
 			"module.framework.web.servlet.annotation.scanning.blacklist";
 
@@ -1825,22 +1801,7 @@ public interface PropsKeys {
 
 	public static final String OPEN_ID_AUTH_ENABLED = "open.id.auth.enabled";
 
-	public static final String OPEN_ID_AX_SCHEMA = "open.id.ax.schema";
-
-	public static final String OPEN_ID_AX_TYPE_EMAIL = "open.id.ax.type.email";
-
-	public static final String OPEN_ID_AX_TYPE_FIRST_NAME =
-		"open.id.ax.type.firstname";
-
-	public static final String OPEN_ID_AX_TYPE_FULL_NAME =
-		"open.id.ax.type.fullname";
-
-	public static final String OPEN_ID_AX_TYPE_LAST_NAME =
-		"open.id.ax.type.lastname";
-
 	public static final String OPEN_ID_PROVIDERS = "open.id.providers";
-
-	public static final String OPEN_ID_URL = "open.id.url";
 
 	public static final String OPEN_SSO_AUTH_ENABLED = "open.sso.auth.enabled";
 

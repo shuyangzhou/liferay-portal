@@ -40,10 +40,6 @@ public class CMISRepositoryDetector {
 		return _nuxeo5_5OrHigher;
 	}
 
-	public boolean isNuxeo5_8OrHigher() {
-		return _nuxeo5_8OrHigher;
-	}
-
 	/**
 	 * Detects the version number for the Nuxeo repository.
 	 *
@@ -56,15 +52,10 @@ public class CMISRepositoryDetector {
 		int major = GetterUtil.getInteger(versionParts[0]);
 
 		if (major > 5) {
-			_nuxeo5_8OrHigher = true;
 			_nuxeo5_5OrHigher = true;
 		}
 		else if (major == 5) {
 			int minor = GetterUtil.getInteger(versionParts[1]);
-
-			if (minor >= 8) {
-				_nuxeo5_8OrHigher = true;
-			}
 
 			if (minor >= 5) {
 				_nuxeo5_5OrHigher = true;
@@ -96,6 +87,5 @@ public class CMISRepositoryDetector {
 	private boolean _nuxeo;
 	private boolean _nuxeo5_4;
 	private boolean _nuxeo5_5OrHigher;
-	private boolean _nuxeo5_8OrHigher;
 
 }

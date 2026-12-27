@@ -10,7 +10,6 @@ import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DBType;
-import com.liferay.portal.kernel.dao.db.Index;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -23,8 +22,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -93,40 +90,6 @@ public class PostgreSQLDB extends BaseDB {
 		}
 
 		return StringPool.BLANK;
-	}
-
-	@Override
-	public List<Index> getIndexes(Connection connection) throws SQLException {
-		List<Index> indexes = new ArrayList<>();
-
-		// https://issues.liferay.com/browse/LPS-136307
-		// https://www.postgresql.org/docs/13/catalog-pg-index.html
-		// https://www.postgresql.org/docs/13/catalog-pg-class.html
-		// https://www.postgresql.org/docs/13/view-pg-indexes.html
-
-		String sql = StringBundler.concat(
-			"select pg_indexes.indexname, pg_indexes.tablename, ",
-			"pg_index.indisunique from pg_indexes, pg_index, pg_class where ",
-			"pg_indexes.schemaname = current_schema() and ",
-			"(pg_indexes.indexname like 'liferay_%' or pg_indexes.indexname ",
-			"like 'ix_%') and pg_class.relname = pg_indexes.indexname and ",
-			"pg_index.indexrelid = pg_class.oid");
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				sql);
-
-			ResultSet resultSet = preparedStatement.executeQuery()) {
-
-			while (resultSet.next()) {
-				String indexName = resultSet.getString("indexname");
-				String tableName = resultSet.getString("tablename");
-				boolean unique = resultSet.getBoolean("indisunique");
-
-				indexes.add(new Index(indexName, tableName, unique));
-			}
-		}
-
-		return indexes;
 	}
 
 	@Override

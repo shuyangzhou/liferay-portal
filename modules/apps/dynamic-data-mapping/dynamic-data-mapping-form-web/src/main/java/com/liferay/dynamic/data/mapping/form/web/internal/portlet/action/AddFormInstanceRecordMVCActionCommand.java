@@ -33,6 +33,7 @@ import com.liferay.dynamic.data.mapping.service.DDMFormInstanceVersionLocalServi
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.MVCCModel;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -101,20 +102,23 @@ public class AddFormInstanceRecordMVCActionCommand
 		DDMFormInstance ddmFormInstance =
 			_ddmFormInstanceLocalService.getFormInstance(formInstanceId);
 
+		_validatePublishStatus(actionRequest, ddmFormInstance);
+
+		DDMFormInstanceVersion latestDDMFormInstanceVersion =
+			_ddmFormInstanceVersionLocalService.getLatestFormInstanceVersion(
+				ddmFormInstance.getFormInstanceId(),
+				WorkflowConstants.STATUS_APPROVED);
+
+		ddmFormInstance = _getApprovedDDMFormInstance(
+			ddmFormInstance, latestDDMFormInstanceVersion);
+
 		AddFormInstanceRecordMVCCommandUtil.validateExpirationStatus(
 			ddmFormInstance, actionRequest);
 		AddFormInstanceRecordMVCCommandUtil.validateSubmissionLimitStatus(
 			ddmFormInstance, _ddmFormInstanceRecordVersionLocalService,
 			actionRequest);
 
-		_validatePublishStatus(actionRequest, ddmFormInstance);
-
 		_validateCaptcha(actionRequest, ddmFormInstance);
-
-		DDMFormInstanceVersion latestDDMFormInstanceVersion =
-			_ddmFormInstanceVersionLocalService.getLatestFormInstanceVersion(
-				ddmFormInstance.getFormInstanceId(),
-				WorkflowConstants.STATUS_APPROVED);
 
 		DDMStructureVersion ddmStructureVersion =
 			latestDDMFormInstanceVersion.getStructureVersion();
@@ -256,6 +260,25 @@ public class AddFormInstanceRecordMVCActionCommand
 				_ddmFormFieldOptionsFactory.create(
 					ddmFormField, ddmFormFieldRenderingContext));
 		}
+	}
+
+	private DDMFormInstance _getApprovedDDMFormInstance(
+		DDMFormInstance ddmFormInstance,
+		DDMFormInstanceVersion ddmFormInstanceVersion) {
+
+		String settings = ddmFormInstanceVersion.getSettings();
+
+		if (Validator.isNull(settings) ||
+			Objects.equals(ddmFormInstance.getSettings(), settings)) {
+
+			return ddmFormInstance;
+		}
+
+		ddmFormInstance = MVCCModel.scratchClone(ddmFormInstance);
+
+		ddmFormInstance.setSettings(settings);
+
+		return ddmFormInstance;
 	}
 
 	private String _getTimeZoneId(ThemeDisplay themeDisplay) {

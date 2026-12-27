@@ -669,25 +669,13 @@ public class SourceFormatterUtil {
 	}
 
 	private static synchronized List<String> _getUntrackedFileNames() {
-		if (_untrackedFileNames != null) {
-			return _untrackedFileNames;
+		if (_untrackedFileNames == null) {
+			_untrackedFileNames = _scanForFileNames(
+				Arrays.asList(
+					"ls-files", "--exclude-standard", "--full-name", "--others",
+					"-z"),
+				_gitTopLevelFolder, new String[0]);
 		}
-
-		_untrackedFileNames = new ArrayList<>();
-
-		_executeGitCommand(
-			Arrays.asList("add", ".", "--dry-run", "--no-all"),
-			_gitTopLevelFolder,
-			line -> {
-				if (!line.startsWith("add ")) {
-					return;
-				}
-
-				line = line.substring(5, line.length() - 1);
-
-				_untrackedFileNames.add(
-					_gitTopLevelFolder + StringPool.SLASH + line);
-			});
 
 		return _untrackedFileNames;
 	}

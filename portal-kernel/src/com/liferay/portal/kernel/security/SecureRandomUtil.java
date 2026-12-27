@@ -23,16 +23,6 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public class SecureRandomUtil {
 
-	public static boolean nextBoolean() {
-		byte b = nextByte();
-
-		if (b < 0) {
-			return false;
-		}
-
-		return true;
-	}
-
 	public static byte nextByte() {
 		while (true) {
 			Buffer buffer = _readBufferAtomicReference.get();
@@ -41,48 +31,6 @@ public class SecureRandomUtil {
 
 			if (index < _BUFFER_SIZE) {
 				return buffer._bytes[index];
-			}
-
-			_swap(buffer);
-		}
-	}
-
-	public static double nextDouble() {
-		while (true) {
-			Buffer buffer = _readBufferAtomicReference.get();
-
-			int index = buffer.getAndAdd(8);
-
-			if ((index + 7) < _BUFFER_SIZE) {
-				return BigEndianCodec.getDouble(buffer._bytes, index);
-			}
-
-			_swap(buffer);
-		}
-	}
-
-	public static float nextFloat() {
-		while (true) {
-			Buffer buffer = _readBufferAtomicReference.get();
-
-			int index = buffer.getAndAdd(4);
-
-			if ((index + 3) < _BUFFER_SIZE) {
-				return BigEndianCodec.getFloat(buffer._bytes, index);
-			}
-
-			_swap(buffer);
-		}
-	}
-
-	public static int nextInt() {
-		while (true) {
-			Buffer buffer = _readBufferAtomicReference.get();
-
-			int index = buffer.getAndAdd(4);
-
-			if ((index + 3) < _BUFFER_SIZE) {
-				return BigEndianCodec.getInt(buffer._bytes, index);
 			}
 
 			_swap(buffer);

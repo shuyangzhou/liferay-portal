@@ -11,7 +11,6 @@ import com.liferay.commerce.product.service.CPOptionLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -70,25 +69,6 @@ public class CPOptionPermissionImpl implements CPOptionPermission {
 		}
 
 		return _contains(permissionChecker, cpOption, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] cpOptionIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(cpOptionIds)) {
-			return false;
-		}
-
-		for (long cpOptionId : cpOptionIds) {
-			if (!contains(permissionChecker, cpOptionId, actionId)) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

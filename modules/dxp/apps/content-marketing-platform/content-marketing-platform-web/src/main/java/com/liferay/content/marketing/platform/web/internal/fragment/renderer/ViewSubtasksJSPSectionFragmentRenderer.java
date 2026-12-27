@@ -67,11 +67,6 @@ public class ViewSubtasksJSPSectionFragmentRenderer
 			_roleService);
 	}
 
-	@Override
-	protected String getJSPPath() {
-		return "/view_subtasks.jsp";
-	}
-
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;
 

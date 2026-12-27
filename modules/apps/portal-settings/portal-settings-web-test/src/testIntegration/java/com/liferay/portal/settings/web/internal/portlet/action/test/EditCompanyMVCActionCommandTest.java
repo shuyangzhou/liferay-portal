@@ -6,9 +6,17 @@
 package com.liferay.portal.settings.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.CompanyVirtualHostException;
+import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.ListTypeConstants;
+import com.liferay.portal.kernel.model.Website;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.WebsiteLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
@@ -27,6 +35,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import jakarta.portlet.PortletPreferences;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.After;
@@ -101,6 +110,8 @@ public class EditCompanyMVCActionCommandTest {
 		Assert.assertNull(
 			PrefsPropsUtil.getString(
 				TestPropsValues.getCompanyId(), _LEGACY_KEY));
+
+		_testProcessActionWithWebsite();
 	}
 
 	private MockLiferayPortletActionRequest
@@ -141,6 +152,58 @@ public class EditCompanyMVCActionCommandTest {
 		return mockLiferayPortletActionRequest;
 	}
 
+	private void _testProcessActionWithWebsite() throws Exception {
+		List<ListType> listTypes = _listTypeLocalService.getListTypes(
+			TestPropsValues.getCompanyId(), ListTypeConstants.COMPANY_WEBSITE);
+
+		ListType listType = listTypes.get(0);
+
+		Website website = _websiteLocalService.addWebsite(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+			Company.class.getName(), TestPropsValues.getCompanyId(),
+			"http://" + RandomTestUtil.randomString() + ".example.com",
+			listType.getListTypeId(), false, new ServiceContext());
+
+		List<Website> websites = _updateWebsites(
+			"http://www.example.org", website);
+
+		Website updatedWebsite = websites.get(0);
+
+		Assert.assertEquals(
+			website.getExternalReferenceCode(),
+			updatedWebsite.getExternalReferenceCode());
+		Assert.assertEquals("http://www.example.org", updatedWebsite.getUrl());
+
+		Assert.assertEquals(websites.toString(), 1, websites.size());
+
+		websites = _updateWebsites(StringPool.BLANK, website);
+
+		Assert.assertEquals(websites.toString(), 0, websites.size());
+	}
+
+	private List<Website> _updateWebsites(String url, Website website)
+		throws Exception {
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			_getMockLiferayPortletActionRequest();
+
+		mockLiferayPortletActionRequest.addParameter(
+			"websiteId0", String.valueOf(website.getWebsiteId()));
+		mockLiferayPortletActionRequest.addParameter(
+			"websiteListTypeId0", String.valueOf(website.getListTypeId()));
+		mockLiferayPortletActionRequest.addParameter("websitesIndexes", "0");
+		mockLiferayPortletActionRequest.addParameter("websiteUrl0", url);
+
+		Assert.assertTrue(
+			_editCompanyMVCActionCommand.processAction(
+				mockLiferayPortletActionRequest,
+				new MockLiferayPortletActionResponse()));
+
+		return _websiteLocalService.getWebsites(
+			TestPropsValues.getCompanyId(), Company.class.getName(),
+			TestPropsValues.getCompanyId());
+	}
+
 	private static final String _LEGACY_KEY = "adminEmailUserAddedBody_en_US";
 
 	private static final String _LEGACY_VALUE = RandomTestUtil.randomString();
@@ -152,6 +215,12 @@ public class EditCompanyMVCActionCommandTest {
 	private LayoutLocalService _layoutLocalService;
 
 	@Inject
+	private ListTypeLocalService _listTypeLocalService;
+
+	@Inject
 	private Portal _portal;
+
+	@Inject
+	private WebsiteLocalService _websiteLocalService;
 
 }

@@ -113,22 +113,6 @@ public class EntityCacheImpl
 	}
 
 	@Override
-	public Serializable getLocalCacheResult(
-		Class<?> clazz, Serializable primaryKey) {
-
-		if (!_isLocalCacheEnabled()) {
-			return null;
-		}
-
-		Map<LocalCacheKey, Serializable> localCache = _localCache.get();
-
-		LocalCacheKey localCacheKey = new LocalCacheKey(
-			clazz.getName(), primaryKey);
-
-		return localCache.get(localCacheKey);
-	}
-
-	@Override
 	public PortalCache<Serializable, Serializable> getPortalCache(
 		Class<?> clazz) {
 
@@ -213,11 +197,6 @@ public class EntityCacheImpl
 
 	@Override
 	public void init() {
-	}
-
-	@Override
-	public void invalidate() {
-		clearCache();
 	}
 
 	@Override

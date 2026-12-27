@@ -323,7 +323,7 @@ public class WikiNodeLocalServiceImpl extends WikiNodeLocalServiceBaseImpl {
 
 		List<WikiNode> nodes = wikiNodePersistence.findByG_S(groupId, status);
 
-		if (nodes.isEmpty()) {
+		if (nodes.isEmpty() && (status == WorkflowConstants.STATUS_APPROVED)) {
 			nodes = _addDefaultNode(groupId);
 		}
 

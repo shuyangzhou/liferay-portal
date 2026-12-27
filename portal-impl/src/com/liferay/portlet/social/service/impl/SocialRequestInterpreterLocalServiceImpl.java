@@ -22,6 +22,8 @@ import com.liferay.social.kernel.model.SocialRequest;
 import com.liferay.social.kernel.model.SocialRequestInterpreter;
 import com.liferay.social.kernel.model.impl.SocialRequestInterpreterImpl;
 
+import java.util.function.Predicate;
+
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
@@ -77,25 +79,11 @@ public class SocialRequestInterpreterLocalServiceImpl
 	public void processConfirmation(
 		SocialRequest request, ThemeDisplay themeDisplay) {
 
-		String className = PortalUtil.getClassName(request.getClassNameId());
-
-		for (SocialRequestInterpreter requestInterpreter :
-				_serviceTrackerList) {
-
-			SocialRequestInterpreterImpl socialRequestInterpreterImpl =
-				(SocialRequestInterpreterImpl)requestInterpreter;
-
-			if (!matches(socialRequestInterpreterImpl, className, request)) {
-				continue;
-			}
-
-			boolean value = socialRequestInterpreterImpl.processConfirmation(
-				request, themeDisplay);
-
-			if (value) {
-				return;
-			}
-		}
+		_process(
+			socialRequestInterpreterImpl ->
+				socialRequestInterpreterImpl.processConfirmation(
+					request, themeDisplay),
+			request);
 	}
 
 	/**
@@ -117,25 +105,11 @@ public class SocialRequestInterpreterLocalServiceImpl
 	public void processRejection(
 		SocialRequest request, ThemeDisplay themeDisplay) {
 
-		String className = PortalUtil.getClassName(request.getClassNameId());
-
-		for (SocialRequestInterpreter requestInterpreter :
-				_serviceTrackerList) {
-
-			SocialRequestInterpreterImpl socialRequestInterpreterImpl =
-				(SocialRequestInterpreterImpl)requestInterpreter;
-
-			if (!matches(socialRequestInterpreterImpl, className, request)) {
-				continue;
-			}
-
-			boolean value = socialRequestInterpreterImpl.processRejection(
-				request, themeDisplay);
-
-			if (value) {
-				return;
-			}
-		}
+		_process(
+			socialRequestInterpreterImpl ->
+				socialRequestInterpreterImpl.processRejection(
+					request, themeDisplay),
+			request);
 	}
 
 	protected String getSocialRequestPortletId(SocialRequest request) {
@@ -172,6 +146,26 @@ public class SocialRequestInterpreterLocalServiceImpl
 		}
 
 		return false;
+	}
+
+	private void _process(
+		Predicate<SocialRequestInterpreterImpl> predicate,
+		SocialRequest request) {
+
+		String className = PortalUtil.getClassName(request.getClassNameId());
+
+		for (SocialRequestInterpreter requestInterpreter :
+				_serviceTrackerList) {
+
+			SocialRequestInterpreterImpl socialRequestInterpreterImpl =
+				(SocialRequestInterpreterImpl)requestInterpreter;
+
+			if (matches(socialRequestInterpreterImpl, className, request) &&
+				predicate.test(socialRequestInterpreterImpl)) {
+
+				return;
+			}
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

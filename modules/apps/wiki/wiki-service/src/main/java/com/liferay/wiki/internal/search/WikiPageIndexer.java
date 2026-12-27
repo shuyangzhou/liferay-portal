@@ -12,8 +12,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.search.BaseIndexer;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
@@ -30,7 +28,6 @@ import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.search.TermQuery;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
-import com.liferay.portal.kernel.search.filter.TermsFilter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -111,32 +108,8 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 
 		addStatus(contextBooleanFilter, searchContext);
 
-		long[] nodeIds = searchContext.getNodeIds();
-
-		if (ArrayUtil.isNotEmpty(nodeIds)) {
-			TermsFilter nodesIdTermsFilter = new TermsFilter(Field.NODE_ID);
-
-			for (long nodeId : nodeIds) {
-				try {
-					_wikiNodeService.getNode(nodeId);
-				}
-				catch (Exception exception) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(
-							"Unable to get wiki node " + nodeId, exception);
-					}
-
-					continue;
-				}
-
-				nodesIdTermsFilter.addValue(String.valueOf(nodeId));
-			}
-
-			if (!nodesIdTermsFilter.isEmpty()) {
-				contextBooleanFilter.add(
-					nodesIdTermsFilter, BooleanClauseOccur.MUST);
-			}
-		}
+		WikiNodeIdsFilterUtil.addNodeIdsFilter(
+			contextBooleanFilter, searchContext, _wikiNodeService);
 	}
 
 	@Override
@@ -278,18 +251,6 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 	}
 
 	@Override
-	protected void doReindexCompany(long companyId) throws Exception {
-		IndexableActionableDynamicQuery indexableActionableDynamicQuery =
-			getIndexableActionableDynamicQuery();
-
-		indexableActionableDynamicQuery.setCompanyId(companyId);
-		indexableActionableDynamicQuery.setPerformActionMethod(
-			this::safeGetDocument);
-
-		indexableActionableDynamicQuery.performActions();
-	}
-
-	@Override
 	protected IndexableActionableDynamicQuery
 		getIndexableActionableDynamicQuery() {
 
@@ -308,17 +269,6 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 
 	@Reference
 	protected UIDFactory uidFactory;
-
-	private void _deleteDocument(WikiPage wikiPage) {
-		try {
-			_indexWriterHelper.deleteDocument(
-				wikiPage.getCompanyId(), uidFactory.getUID(wikiPage),
-				isCommitImmediately());
-		}
-		catch (SearchException searchException) {
-			throw new RuntimeException(searchException);
-		}
-	}
 
 	private void _reindexAttachments(WikiPage wikiPage) throws Exception {
 		Indexer<DLFileEntry> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
@@ -350,13 +300,10 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 				doReindex(wikiPage);
 			}
 			else {
-				_deleteDocument(wikiPage);
+				doDelete(wikiPage);
 			}
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		WikiPageIndexer.class);
 
 	@Reference
 	private IndexWriterHelper _indexWriterHelper;

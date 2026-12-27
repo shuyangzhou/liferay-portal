@@ -282,8 +282,6 @@ if (fixedHeader) {
 						for (int j = 0; j < entries.size(); j++) {
 							com.liferay.portal.kernel.dao.search.SearchEntry entry = (com.liferay.portal.kernel.dao.search.SearchEntry)entries.get(j);
 
-							entry.setIndex(j);
-
 							request.setAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW_ENTRY, entry);
 
 							boolean truncate = false;

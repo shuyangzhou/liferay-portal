@@ -6,7 +6,6 @@
 package com.liferay.message.boards.internal.exportimport.data.handler;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
-import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
@@ -184,8 +183,6 @@ public class MBMessageStagedModelDataHandler
 				PortletDataContext.REFERENCE_TYPE_PARENT);
 		}
 
-		message.setPriority(message.getPriority());
-
 		MBThread thread = message.getThread();
 
 		Element messageElement = portletDataContext.getExportDataElement(
@@ -210,12 +207,6 @@ public class MBMessageStagedModelDataHandler
 				StagedModelDataHandlerUtil.exportReferenceStagedModel(
 					portletDataContext, message, fileEntry,
 					PortletDataContext.REFERENCE_TYPE_WEAK);
-			}
-
-			long folderId = message.getAttachmentsFolderId();
-
-			if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-				message.setAttachmentsFolderId(folderId);
 			}
 		}
 

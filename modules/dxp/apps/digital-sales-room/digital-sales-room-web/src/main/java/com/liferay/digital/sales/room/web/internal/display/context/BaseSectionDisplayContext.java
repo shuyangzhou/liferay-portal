@@ -7,20 +7,16 @@ package com.liferay.digital.sales.room.web.internal.display.context;
 
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 import java.util.Map;
-
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Stefano Motta
@@ -45,10 +41,6 @@ public abstract class BaseSectionDisplayContext {
 
 	public abstract String getAPIURL();
 
-	public List<DropdownItem> getBulkActionDropdownItems() {
-		return null;
-	}
-
 	public CreationMenu getCreationMenu() throws Exception {
 		return null;
 	}
@@ -71,12 +63,6 @@ public abstract class BaseSectionDisplayContext {
 	protected final Map<String, Object> configurationMap;
 	protected final HttpServletRequest httpServletRequest;
 	protected final ObjectDefinition objectDefinition;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.digital.sales.room.web)"
-	)
-	protected ServletContext servletContext;
-
 	protected final ThemeDisplay themeDisplay;
 
 	private final ObjectEntryService _objectEntryService;

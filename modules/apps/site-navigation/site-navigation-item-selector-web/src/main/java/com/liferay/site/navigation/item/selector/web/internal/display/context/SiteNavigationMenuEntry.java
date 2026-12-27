@@ -27,15 +27,7 @@ public class SiteNavigationMenuEntry {
 		return _url;
 	}
 
-	public void setName(String name) {
-		_name = name;
-	}
-
-	public void setURL(String url) {
-		_url = url;
-	}
-
-	private String _name;
-	private String _url;
+	private final String _name;
+	private final String _url;
 
 }

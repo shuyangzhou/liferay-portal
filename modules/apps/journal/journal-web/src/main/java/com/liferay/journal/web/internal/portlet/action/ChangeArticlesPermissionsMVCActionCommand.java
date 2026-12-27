@@ -15,18 +15,15 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.taglib.security.PermissionsURLTag;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -82,7 +79,7 @@ public class ChangeArticlesPermissionsMVCActionCommand
 				StringPool.BLANK, null, StringUtil.merge(resourcePrimKeys),
 				LiferayWindowState.POP_UP.toString(), null, httpServletRequest);
 
-			_hideDefaultSuccessMessage(actionRequest);
+			hideDefaultSuccessMessage(actionRequest);
 
 			sendRedirect(actionRequest, actionResponse, permissionsURL);
 		}
@@ -91,13 +88,6 @@ public class ChangeArticlesPermissionsMVCActionCommand
 
 			throw exception;
 		}
-	}
-
-	private void _hideDefaultSuccessMessage(PortletRequest portletRequest) {
-		SessionMessages.add(
-			portletRequest,
-			PortalUtil.getPortletId(portletRequest) +
-				SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_SUCCESS_MESSAGE);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

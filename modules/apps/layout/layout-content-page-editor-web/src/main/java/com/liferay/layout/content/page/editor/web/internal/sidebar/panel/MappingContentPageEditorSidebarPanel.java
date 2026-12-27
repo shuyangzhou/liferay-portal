@@ -51,17 +51,19 @@ public class MappingContentPageEditorSidebarPanel
 	public boolean isVisible(
 		PermissionChecker permissionChecker, long plid, int layoutType) {
 
+		if (layoutType != LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE) {
+			return false;
+		}
+
 		Layout layout = _layoutLocalService.fetchLayout(plid);
 
-		if ((layout == null) ||
-			(layoutType != LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE)) {
-
+		if (layout == null) {
 			return false;
 		}
 
 		try {
 			return _layoutPermission.containsLayoutRestrictedUpdatePermission(
-				permissionChecker, plid);
+				permissionChecker, layout);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

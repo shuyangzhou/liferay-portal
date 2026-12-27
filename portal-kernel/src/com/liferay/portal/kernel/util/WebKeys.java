@@ -197,8 +197,6 @@ public interface WebKeys {
 
 	public static final String FTL_VARIABLES = "FTL_VARIABLES";
 
-	public static final String GOOGLE_GADGET = "GOOGLE_GADGET";
-
 	public static final String GROUP = "GROUP";
 
 	public static final String GROUP_FRIENDLY_URL = "GROUP_FRIENDLY_URL";
@@ -407,8 +405,6 @@ public interface WebKeys {
 		"MESSAGE_BOARDS_TREE_WALKER_VIEWABLE_THREAD";
 
 	public static final String MFA_ENABLED = "MFA_ENABLED";
-
-	public static final String NETVIBES = "NETVIBES";
 
 	public static final String NOTES_LIST = "NOTES_LIST";
 

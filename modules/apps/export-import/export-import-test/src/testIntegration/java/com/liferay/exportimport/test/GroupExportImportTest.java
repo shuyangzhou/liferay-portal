@@ -38,7 +38,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.RoleConstants;
@@ -95,7 +95,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -926,11 +925,9 @@ public class GroupExportImportTest {
 
 		Bundle bundle = FrameworkUtil.getBundle(GroupExportImportTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		ServiceRegistration<?> serviceRegistration =
-			bundleContext.registerService(
-				ModelListener.class,
+			ModelListenerRegistrationUtil.register(
+				bundle.getBundleContext(),
 				new BaseModelListener<ExportImportReportEntry>() {
 
 					@Override

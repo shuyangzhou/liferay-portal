@@ -5,33 +5,9 @@
 
 package com.liferay.object.internal.field.setting.contributor;
 
-import com.liferay.object.model.ObjectFieldSetting;
-import com.liferay.object.service.ObjectStateTransitionLocalService;
-import com.liferay.portal.kernel.exception.PortalException;
-
 /**
  * @author Feliphe Marinho
  */
 public class StateFlowObjectFieldSettingContributor
 	implements ObjectFieldSettingContributor {
-
-	public StateFlowObjectFieldSettingContributor(
-		ObjectStateTransitionLocalService objectStateTransitionLocalService) {
-
-		_objectStateTransitionLocalService = objectStateTransitionLocalService;
-	}
-
-	@Override
-	public void updateObjectFieldSetting(
-			long oldObjectFieldSettingId,
-			ObjectFieldSetting newObjectFieldSetting)
-		throws PortalException {
-
-		_objectStateTransitionLocalService.updateObjectStateTransitions(
-			newObjectFieldSetting.getObjectStateFlow());
-	}
-
-	private final ObjectStateTransitionLocalService
-		_objectStateTransitionLocalService;
-
 }

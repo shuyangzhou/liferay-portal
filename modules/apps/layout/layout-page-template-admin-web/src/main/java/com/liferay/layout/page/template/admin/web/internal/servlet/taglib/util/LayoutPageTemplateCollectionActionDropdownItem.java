@@ -16,6 +16,7 @@ import com.liferay.layout.page.template.item.selector.LayoutPageTemplateCollecti
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
@@ -52,7 +53,12 @@ public class LayoutPageTemplateCollectionActionDropdownItem {
 			WebKeys.THEME_DISPLAY);
 	}
 
-	public List<DropdownItem> getActionDropdownItems() {
+	public List<DropdownItem> getActionDropdownItems() throws PortalException {
+		boolean hasUpdatePermission =
+			LayoutPageTemplateCollectionPermission.contains(
+				_themeDisplay.getPermissionChecker(),
+				_layoutPageTemplateCollection, ActionKeys.UPDATE);
+
 		return DropdownItemListBuilder.addGroup(
 			dropdownGroupItem -> {
 				dropdownGroupItem.setDropdownItems(
@@ -61,10 +67,7 @@ public class LayoutPageTemplateCollectionActionDropdownItem {
 							(_layoutPageTemplateCollection.getType() ==
 								LayoutPageTemplateCollectionTypeConstants.
 									BASIC) &&
-							LayoutPageTemplateCollectionPermission.contains(
-								_themeDisplay.getPermissionChecker(),
-								_layoutPageTemplateCollection,
-								ActionKeys.UPDATE),
+							hasUpdatePermission,
 						dropdownItem -> {
 							dropdownItem.setHref(
 								_getEditLayoutPageTemplateCollectionURL());
@@ -83,10 +86,7 @@ public class LayoutPageTemplateCollectionActionDropdownItem {
 							(_layoutPageTemplateCollection.getType() ==
 								LayoutPageTemplateCollectionTypeConstants.
 									DISPLAY_PAGE) &&
-							LayoutPageTemplateCollectionPermission.contains(
-								_themeDisplay.getPermissionChecker(),
-								_layoutPageTemplateCollection,
-								ActionKeys.UPDATE),
+							hasUpdatePermission,
 						dropdownItem -> {
 							dropdownItem.putData(
 								"action", "updateLayoutPageTemplateCollection");
@@ -110,10 +110,7 @@ public class LayoutPageTemplateCollectionActionDropdownItem {
 							(_layoutPageTemplateCollection.getType() ==
 								LayoutPageTemplateCollectionTypeConstants.
 									DISPLAY_PAGE) &&
-							LayoutPageTemplateCollectionPermission.contains(
-								_themeDisplay.getPermissionChecker(),
-								_layoutPageTemplateCollection,
-								ActionKeys.UPDATE),
+							hasUpdatePermission,
 						dropdownItem -> {
 							dropdownItem.putData(
 								"action", "copyLayoutPageTemplateCollection");
@@ -166,10 +163,7 @@ public class LayoutPageTemplateCollectionActionDropdownItem {
 							(_layoutPageTemplateCollection.getType() ==
 								LayoutPageTemplateCollectionTypeConstants.
 									DISPLAY_PAGE) &&
-							LayoutPageTemplateCollectionPermission.contains(
-								_themeDisplay.getPermissionChecker(),
-								_layoutPageTemplateCollection,
-								ActionKeys.UPDATE),
+							hasUpdatePermission,
 						dropdownItem -> {
 							dropdownItem.putData(
 								"action", "moveLayoutPageTemplateCollection");

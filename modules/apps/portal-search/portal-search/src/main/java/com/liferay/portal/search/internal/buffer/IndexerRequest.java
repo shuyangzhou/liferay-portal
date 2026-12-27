@@ -9,6 +9,8 @@ import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.ClassedModel;
 import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ClassUtil;
 
 import java.lang.reflect.Method;
@@ -30,6 +32,8 @@ public class IndexerRequest {
 		_indexer = new NoAutoCommitIndexer<>(indexer);
 
 		_modelPrimaryKey = (Long)classedModel.getPrimaryKeyObj();
+
+		_strictAdd = _isStrictAdd();
 	}
 
 	public IndexerRequest(
@@ -42,6 +46,7 @@ public class IndexerRequest {
 		_modelPrimaryKey = modelPrimaryKey;
 
 		_classedModel = null;
+		_strictAdd = _isStrictAdd();
 	}
 
 	@Override
@@ -72,13 +77,24 @@ public class IndexerRequest {
 	}
 
 	public void execute() throws Exception {
-		Class<?>[] parameterTypes = _method.getParameterTypes();
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
 
-		if (parameterTypes.length == 1) {
-			_method.invoke(_indexer, _classedModel);
+		if (!_strictAdd || (serviceContext == null) ||
+			serviceContext.isStrictAdd()) {
+
+			_execute();
+
+			return;
 		}
-		else {
-			_method.invoke(_indexer, _getModelClassName(), _modelPrimaryKey);
+
+		serviceContext.setStrictAdd(true);
+
+		try {
+			_execute();
+		}
+		finally {
+			serviceContext.setStrictAdd(false);
 		}
 	}
 
@@ -99,6 +115,17 @@ public class IndexerRequest {
 			", modelPrimaryKey=", _modelPrimaryKey, "}");
 	}
 
+	private void _execute() throws Exception {
+		Class<?>[] parameterTypes = _method.getParameterTypes();
+
+		if (parameterTypes.length == 1) {
+			_method.invoke(_indexer, _classedModel);
+		}
+		else {
+			_method.invoke(_indexer, _getModelClassName(), _modelPrimaryKey);
+		}
+	}
+
 	private String _getModelClassName() {
 		if (_modelClassName == null) {
 			_modelClassName = _classedModel.getModelClassName();
@@ -115,10 +142,22 @@ public class IndexerRequest {
 		return _classedModel.getClass();
 	}
 
+	private boolean _isStrictAdd() {
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		if ((serviceContext != null) && serviceContext.isStrictAdd()) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private final ClassedModel _classedModel;
 	private final Indexer<?> _indexer;
 	private final Method _method;
 	private String _modelClassName;
 	private final Long _modelPrimaryKey;
+	private final boolean _strictAdd;
 
 }

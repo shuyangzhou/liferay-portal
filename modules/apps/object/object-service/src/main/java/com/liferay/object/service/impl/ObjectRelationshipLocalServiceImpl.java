@@ -1694,7 +1694,7 @@ public class ObjectRelationshipLocalServiceImpl
 						predicate = Predicate.or(predicate, column.neq(0L));
 					}
 
-					return predicate;
+					return Predicate.withParentheses(predicate);
 				}
 			)
 		);

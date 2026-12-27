@@ -438,11 +438,9 @@ public class DLFileEntryFinderImpl
 		try {
 			session = openSession();
 
-			List<Long> repositoryIds = Collections.emptyList();
-
 			String sql = getFileEntriesSQL(
-				COUNT_BY_G_F_S, groupId, repositoryIds, folderIds, null,
-				queryDefinition, inlineSQLHelper);
+				COUNT_BY_G_F_S, groupId, folderIds, queryDefinition,
+				inlineSQLHelper);
 
 			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
 
@@ -661,69 +659,31 @@ public class DLFileEntryFinderImpl
 	}
 
 	protected String getFileEntriesSQL(
-		String id, long groupId, List<Long> repositoryIds, List<Long> folderIds,
-		String[] mimeTypes, QueryDefinition<DLFileEntry> queryDefinition,
-		boolean inlineSQLHelper) {
+		String id, long groupId, List<Long> folderIds,
+		QueryDefinition<DLFileEntry> queryDefinition, boolean inlineSQLHelper) {
 
-		String tableName = DLFileVersionImpl.TABLE_NAME;
-
-		String sql = CustomSQLUtil.get(id, queryDefinition, tableName);
-
-		if (queryDefinition.getStatus() == WorkflowConstants.STATUS_ANY) {
-			sql = StringUtil.removeSubstring(sql, "[$JOIN$]");
-
-			tableName = DLFileEntryImpl.TABLE_NAME;
-		}
-		else {
-			sql = StringUtil.replace(
-				sql, "[$JOIN$]",
-				CustomSQLUtil.get(
-					DLFolderFinderImpl.JOIN_FE_BY_DL_FILE_VERSION));
-		}
+		String sql = StringUtil.replace(
+			CustomSQLUtil.get(
+				id, queryDefinition, DLFileVersionImpl.TABLE_NAME),
+			"[$JOIN$]",
+			CustomSQLUtil.get(DLFolderFinderImpl.JOIN_FE_BY_DL_FILE_VERSION));
 
 		if (inlineSQLHelper && InlineSQLHelperUtil.isEnabled()) {
-			if (queryDefinition.getStatus() == WorkflowConstants.STATUS_ANY) {
-				sql = InlineSQLHelperUtil.replacePermissionCheck(
-					sql, DLFileEntry.class.getName(), "DLFileEntry.fileEntryId",
-					groupId);
-			}
-			else {
-				sql = InlineSQLHelperUtil.replacePermissionCheck(
-					sql, DLFileEntry.class.getName(),
-					"DLFileVersion.fileEntryId", groupId);
-			}
+			sql = InlineSQLHelperUtil.replacePermissionCheck(
+				sql, DLFileEntry.class.getName(), "DLFileVersion.fileEntryId",
+				groupId);
 		}
 
-		if (ListUtil.isNotEmpty(repositoryIds) ||
-			ListUtil.isNotEmpty(folderIds) || ArrayUtil.isNotEmpty(mimeTypes)) {
-
-			StringBundler sb = new StringBundler(12);
-
-			if (ListUtil.isNotEmpty(repositoryIds)) {
-				sb.append(WHERE_AND);
-				sb.append(StringPool.OPEN_PARENTHESIS);
-				sb.append(getRepositoryIds(repositoryIds, tableName));
-				sb.append(StringPool.CLOSE_PARENTHESIS);
-			}
-
-			if (ListUtil.isNotEmpty(folderIds)) {
-				sb.append(WHERE_AND);
-				sb.append(StringPool.OPEN_PARENTHESIS);
-				sb.append(getFolderIds(folderIds, tableName));
-				sb.append(StringPool.CLOSE_PARENTHESIS);
-			}
-
-			if (ArrayUtil.isNotEmpty(mimeTypes)) {
-				sb.append(WHERE_AND);
-				sb.append(StringPool.OPEN_PARENTHESIS);
-				sb.append(getMimeTypes(mimeTypes, tableName));
-				sb.append(StringPool.CLOSE_PARENTHESIS);
-			}
-
-			return StringUtil.replace(sql, "[$FOLDER_ID$]", sb.toString());
+		if (ListUtil.isEmpty(folderIds)) {
+			return StringUtil.removeSubstring(sql, "[$FOLDER_ID$]");
 		}
 
-		return StringUtil.removeSubstring(sql, "[$FOLDER_ID$]");
+		return StringUtil.replace(
+			sql, "[$FOLDER_ID$]",
+			StringBundler.concat(
+				WHERE_AND, StringPool.OPEN_PARENTHESIS,
+				getFolderIds(folderIds, DLFileVersionImpl.TABLE_NAME),
+				StringPool.CLOSE_PARENTHESIS));
 	}
 
 	protected String getFolderIds(List<Long> folderIds, String tableName) {
@@ -741,54 +701,6 @@ public class DLFileEntryFinderImpl
 			sb.append(folderIds.get(i));
 
 			if ((i + 1) == folderIds.size()) {
-				continue;
-			}
-
-			sb.append(WHERE_OR);
-		}
-
-		sb.append(StringPool.CLOSE_PARENTHESIS);
-
-		return sb.toString();
-	}
-
-	protected String getMimeTypes(String[] mimeTypes, String tableName) {
-		if (mimeTypes.length == 0) {
-			return StringPool.BLANK;
-		}
-
-		StringBundler sb = new StringBundler((mimeTypes.length * 3) - 1);
-
-		for (int i = 0; i < mimeTypes.length; i++) {
-			sb.append(tableName);
-			sb.append(".mimeType = ?");
-
-			if ((i + 1) == mimeTypes.length) {
-				continue;
-			}
-
-			sb.append(WHERE_OR);
-		}
-
-		return sb.toString();
-	}
-
-	protected String getRepositoryIds(
-		List<Long> repositoryIds, String tableName) {
-
-		if (repositoryIds.isEmpty()) {
-			return StringPool.BLANK;
-		}
-
-		StringBundler sb = new StringBundler((repositoryIds.size() * 3) + 1);
-
-		sb.append(StringPool.OPEN_PARENTHESIS);
-
-		for (int i = 0; i < repositoryIds.size(); i++) {
-			sb.append(tableName);
-			sb.append(".repositoryId = ? ");
-
-			if ((i + 1) == repositoryIds.size()) {
 				continue;
 			}
 

@@ -135,38 +135,23 @@ public class SessionImpl implements Session {
 
 	@Override
 	public Query createQuery(String queryString) throws ORMException {
-		return createQuery(queryString, true);
-	}
-
-	@Override
-	public Query createQuery(String queryString, boolean strictName)
-		throws ORMException {
-
 		if (_sessionFactoryClassLoader == null) {
-			return _createQuery(queryString, strictName);
+			return _createQuery(queryString);
 		}
 
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
 				_sessionFactoryClassLoader)) {
 
-			return _createQuery(queryString, strictName);
+			return _createQuery(queryString);
 		}
 	}
 
 	@Override
 	public SQLQuery createSQLQuery(String queryString) throws ORMException {
-		return createSQLQuery(queryString, true);
-	}
-
-	@Override
-	public SQLQuery createSQLQuery(String queryString, boolean strictName)
-		throws ORMException {
-
 		try {
 			queryString = SQLTransformer.transform(queryString);
 
-			return new SQLQueryImpl(
-				_session.createSQLQuery(queryString), strictName);
+			return new SQLQueryImpl(_session.createSQLQuery(queryString));
 		}
 		catch (Exception exception) {
 			throw ExceptionTranslator.translate(exception);
@@ -181,7 +166,7 @@ public class SessionImpl implements Session {
 			new DefaultASTNodeListener();
 
 		SQLQuery sqlQuery = createSynchronizedSQLQuery(
-			dslQuery.toSQL(defaultASTNodeListener), true,
+			dslQuery.toSQL(defaultASTNodeListener),
 			defaultASTNodeListener.getTableNames());
 
 		List<Object> scalarValues = defaultASTNodeListener.getScalarValues();
@@ -201,29 +186,20 @@ public class SessionImpl implements Session {
 	public SQLQuery createSynchronizedSQLQuery(String queryString)
 		throws ORMException {
 
-		return createSynchronizedSQLQuery(queryString, true);
-	}
-
-	@Override
-	public SQLQuery createSynchronizedSQLQuery(
-			String queryString, boolean strictName)
-		throws ORMException {
-
 		return createSynchronizedSQLQuery(
-			queryString, strictName,
-			SQLQueryTableNamesUtil.getTableNames(queryString));
+			queryString, SQLQueryTableNamesUtil.getTableNames(queryString));
 	}
 
 	@Override
 	public SQLQuery createSynchronizedSQLQuery(
-			String queryString, boolean strictName, String[] tableNames)
+			String queryString, String[] tableNames)
 		throws ORMException {
 
 		try {
 			queryString = SQLTransformer.transform(queryString);
 
 			SQLQuery sqlQuery = new SQLQueryImpl(
-				_session.createSQLQuery(queryString), strictName);
+				_session.createSQLQuery(queryString));
 
 			sqlQuery.addSynchronizedQuerySpaces(tableNames);
 
@@ -336,16 +312,6 @@ public class SessionImpl implements Session {
 	}
 
 	@Override
-	public Object load(Class<?> clazz, Serializable id) throws ORMException {
-		try {
-			return _session.load(clazz, id);
-		}
-		catch (Exception exception) {
-			throw ExceptionTranslator.translate(exception);
-		}
-	}
-
-	@Override
 	public Object merge(Object object) throws ORMException {
 		try {
 			return _session.merge(object);
@@ -405,13 +371,11 @@ public class SessionImpl implements Session {
 		return StringBundler.concat("{_session=", _session, "}");
 	}
 
-	private Query _createQuery(String queryString, boolean strictName)
-		throws ORMException {
-
+	private Query _createQuery(String queryString) throws ORMException {
 		try {
 			queryString = SQLTransformer.transformForHibernate(queryString);
 
-			return new QueryImpl(_session.createQuery(queryString), strictName);
+			return new QueryImpl(_session.createQuery(queryString));
 		}
 		catch (Exception exception) {
 			throw ExceptionTranslator.translate(exception);

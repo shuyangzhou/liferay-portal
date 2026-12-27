@@ -109,7 +109,10 @@ public class SearchResultsMVCRenderCommand implements MVCRenderCommand {
 						_getConfigurationModel(configurationModels, document);
 
 					if ((configurationModel == null) ||
-						!configurationModel.isGenerateUI()) {
+						!configurationModel.isGenerateUI() ||
+						!_configurationEntryRetriever.
+							isShowConfigurationCategory(
+								configurationModel.getCategory())) {
 
 						return null;
 					}
@@ -126,7 +129,10 @@ public class SearchResultsMVCRenderCommand implements MVCRenderCommand {
 							String.valueOf(
 								configurationScopeDisplayContext.getScope()),
 							configurationScreen.getScope()) ||
-						!configurationScreen.isVisible()) {
+						!configurationScreen.isVisible() ||
+						!_configurationEntryRetriever.
+							isShowConfigurationCategory(
+								configurationScreen.getCategoryKey())) {
 
 						return null;
 					}

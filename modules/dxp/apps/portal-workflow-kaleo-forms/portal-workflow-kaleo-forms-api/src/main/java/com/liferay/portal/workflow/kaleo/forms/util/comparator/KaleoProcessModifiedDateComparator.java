@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.kaleo.forms.util.comparator;
 
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
 
 /**
@@ -29,8 +30,45 @@ public class KaleoProcessModifiedDateComparator
 	}
 
 	@Override
-	public String getOrderBy() {
-		return "KaleoProcess." + super.getOrderBy();
+	public int compare(KaleoProcess kaleoProcess1, KaleoProcess kaleoProcess2) {
+		int value = DateUtil.compareTo(
+			kaleoProcess1.getModifiedDate(), kaleoProcess2.getModifiedDate());
+
+		if (value == 0) {
+			value = Long.compare(
+				kaleoProcess1.getKaleoProcessId(),
+				kaleoProcess2.getKaleoProcessId());
+		}
+
+		if (isAscending()) {
+			return value;
+		}
+
+		return -value;
 	}
+
+	@Override
+	public String getOrderBy() {
+		if (isAscending()) {
+			return _ORDER_BY_ASC;
+		}
+
+		return _ORDER_BY_DESC;
+	}
+
+	@Override
+	public String[] getOrderByFields() {
+		return _ORDER_BY_FIELDS;
+	}
+
+	private static final String _ORDER_BY_ASC =
+		"KaleoProcess.modifiedDate ASC, KaleoProcess.kaleoProcessId ASC";
+
+	private static final String _ORDER_BY_DESC =
+		"KaleoProcess.modifiedDate DESC, KaleoProcess.kaleoProcessId DESC";
+
+	private static final String[] _ORDER_BY_FIELDS = {
+		"modifiedDate", "kaleoProcessId"
+	};
 
 }

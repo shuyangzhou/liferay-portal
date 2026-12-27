@@ -59,6 +59,8 @@ public class KBArticleImporterUtil {
 						imageFileName,
 					kbArticleImportException);
 			}
+
+			return null;
 		}
 
 		try {

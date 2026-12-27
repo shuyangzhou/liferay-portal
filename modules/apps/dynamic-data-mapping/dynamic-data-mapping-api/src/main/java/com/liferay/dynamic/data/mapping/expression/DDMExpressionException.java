@@ -37,15 +37,7 @@ public class DDMExpressionException extends PortalException {
 				String.format(
 					"The functions \"%s\" were not defined",
 					StringUtil.merge(undefinedFunctionNames)));
-
-			_undefinedFunctionNames = undefinedFunctionNames;
 		}
-
-		public Set<String> getUndefinedFunctionNames() {
-			return _undefinedFunctionNames;
-		}
-
-		private final Set<String> _undefinedFunctionNames;
 
 	}
 

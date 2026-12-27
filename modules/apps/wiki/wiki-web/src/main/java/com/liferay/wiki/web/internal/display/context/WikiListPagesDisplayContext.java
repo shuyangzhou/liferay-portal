@@ -75,7 +75,15 @@ public class WikiListPagesDisplayContext {
 		_wikiRequestHelper = new WikiRequestHelper(httpServletRequest);
 	}
 
-	public List<DropdownItem> getActionDropdownItems(WikiPage wikiPage) {
+	public List<DropdownItem> getActionDropdownItems(WikiPage wikiPage)
+		throws PortalException {
+
+		boolean copyPasteEnabled = _isCopyPasteEnabled(wikiPage);
+
+		boolean subscribePermission = _hasSubscribePermission(wikiPage);
+
+		boolean subscribed = subscribePermission && _isSubscribed(wikiPage);
+
 		return DropdownItemListBuilder.add(
 			() -> WikiPagePermission.contains(
 				_wikiRequestHelper.getPermissionChecker(), wikiPage,
@@ -115,7 +123,7 @@ public class WikiListPagesDisplayContext {
 					LanguageUtil.get(_httpServletRequest, "permissions"));
 			}
 		).add(
-			() -> _isCopyPasteEnabled(wikiPage),
+			() -> copyPasteEnabled,
 			dropdownItem -> {
 				dropdownItem.setHref(
 					PortletURLBuilder.createRenderURL(
@@ -141,7 +149,7 @@ public class WikiListPagesDisplayContext {
 					LanguageUtil.get(_httpServletRequest, "make-a-copy"));
 			}
 		).add(
-			() -> _isCopyPasteEnabled(wikiPage),
+			() -> copyPasteEnabled,
 			dropdownItem -> {
 				dropdownItem.setHref(
 					PortletURLBuilder.createRenderURL(
@@ -189,7 +197,7 @@ public class WikiListPagesDisplayContext {
 					LanguageUtil.get(_httpServletRequest, "add-child-page"));
 			}
 		).add(
-			() -> _hasSubscribePermission(wikiPage) && _isSubscribed(wikiPage),
+			() -> subscribed,
 			dropdownItem -> {
 				dropdownItem.setHref(
 					PortletURLBuilder.createActionURL(
@@ -211,7 +219,7 @@ public class WikiListPagesDisplayContext {
 					LanguageUtil.get(_httpServletRequest, "unsubscribe"));
 			}
 		).add(
-			() -> _hasSubscribePermission(wikiPage) && !_isSubscribed(wikiPage),
+			() -> subscribePermission && !subscribed,
 			dropdownItem -> {
 				dropdownItem.setHref(
 					PortletURLBuilder.createActionURL(
@@ -289,6 +297,15 @@ public class WikiListPagesDisplayContext {
 						"nodeId", wikiPage.getNodeId()
 					).setParameter(
 						"title", HtmlUtil.unescape(wikiPage.getTitle())
+					).setParameter(
+						"version",
+						() -> {
+							if (wikiPage.isDraft() && !wikiPage.isHead()) {
+								return wikiPage.getVersion();
+							}
+
+							return null;
+						}
 					).buildString());
 				dropdownItem.putData(
 					"trashEnabled",
@@ -409,6 +426,11 @@ public class WikiListPagesDisplayContext {
 					PermissionChecker permissionChecker =
 						_wikiRequestHelper.getPermissionChecker();
 
+					boolean contentReviewer =
+						permissionChecker.isContentReviewer(
+							_wikiRequestHelper.getCompanyId(),
+							_wikiRequestHelper.getScopeGroupId());
+
 					return TransformUtil.transform(
 						WikiPageServiceUtil.getPages(
 							themeDisplay.getScopeGroupId(),
@@ -421,11 +443,6 @@ public class WikiListPagesDisplayContext {
 								searchContainer.getOrderByCol(),
 								searchContainer.getOrderByType())),
 						curPage -> {
-							boolean contentReviewer =
-								permissionChecker.isContentReviewer(
-									_wikiRequestHelper.getCompanyId(),
-									_wikiRequestHelper.getScopeGroupId());
-
 							if (!contentReviewer &&
 								!WikiPagePermission.contains(
 									permissionChecker, curPage,
@@ -659,7 +676,7 @@ public class WikiListPagesDisplayContext {
 		return true;
 	}
 
-	private Boolean _isSubscribed(WikiPage wikiPage) {
+	private boolean _isSubscribed(WikiPage wikiPage) {
 		User user = _wikiRequestHelper.getUser();
 
 		return SubscriptionLocalServiceUtil.isSubscribed(

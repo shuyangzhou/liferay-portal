@@ -38,6 +38,7 @@ import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminP
 import com.liferay.layout.page.template.constants.LayoutPageTemplateCollectionTypeConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
+import com.liferay.layout.page.template.exception.NoSuchPageTemplateEntryException;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionService;
@@ -111,11 +112,26 @@ public class PageTemplateResourceImpl
 			String pageTemplateExternalReferenceCode)
 		throws Exception {
 
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryService.
+				getLayoutPageTemplateEntryByExternalReferenceCode(
+					pageTemplateExternalReferenceCode,
+					GroupUtil.getGroupId(
+						true, false, contextCompany.getCompanyId(),
+						siteExternalReferenceCode));
+
+		if ((layoutPageTemplateEntry.getType() !=
+				LayoutPageTemplateEntryTypeConstants.BASIC) &&
+			(layoutPageTemplateEntry.getType() !=
+				LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE)) {
+
+			throw new NoSuchPageTemplateEntryException(
+				"No page template exists with external reference code " +
+					pageTemplateExternalReferenceCode);
+		}
+
 		_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
-			pageTemplateExternalReferenceCode,
-			GroupUtil.getGroupId(
-				true, false, contextCompany.getCompanyId(),
-				siteExternalReferenceCode));
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
 	}
 
 	@Override
@@ -515,10 +531,6 @@ public class PageTemplateResourceImpl
 	@Override
 	protected void preparePatch(
 		PageTemplate pageTemplate, PageTemplate existingPageTemplate) {
-
-		if (pageTemplate.getKeywords() != null) {
-			existingPageTemplate.setKeywords(pageTemplate::getKeywords);
-		}
 
 		if (pageTemplate.getPageSpecifications() != null) {
 			existingPageTemplate.setPageSpecifications(

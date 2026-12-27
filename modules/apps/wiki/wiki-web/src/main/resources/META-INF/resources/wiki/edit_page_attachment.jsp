@@ -18,32 +18,6 @@ DLConfiguration dlConfiguration = ConfigurationProviderUtil.getSystemConfigurati
 	<div class="lfr-upload-container" id="<portlet:namespace />fileUpload"></div>
 </div>
 
-<div class="hide lfr-fallback" id="<portlet:namespace />fallback">
-	<aui:input name="numOfFiles" type="hidden" value="3" />
-
-	<%
-	String acceptedExtensions = StringUtil.merge(dlConfiguration.fileExtensions(), StringPool.COMMA_AND_SPACE);
-	%>
-
-	<aui:input label='<%= LanguageUtil.get(request, "file") + " 1" %>' name="file1" type="file">
-		<aui:validator name="acceptFiles">
-			'<%= acceptedExtensions %>'
-		</aui:validator>
-	</aui:input>
-
-	<aui:input label='<%= LanguageUtil.get(request, "file") + " 2" %>' name="file2" type="file">
-		<aui:validator name="acceptFiles">
-			'<%= acceptedExtensions %>'
-		</aui:validator>
-	</aui:input>
-
-	<aui:input label='<%= LanguageUtil.get(request, "file") + " 3" %>' name="file3" type="file">
-		<aui:validator name="acceptFiles">
-			'<%= acceptedExtensions %>'
-		</aui:validator>
-	</aui:input>
-</div>
-
 <liferay-portlet:actionURL name="/wiki/edit_page_attachment" var="deleteURL">
 	<portlet:param name="<%= Constants.CMD %>" value="<%= Constants.DELETE_TEMP %>" />
 	<portlet:param name="redirect" value="<%= wikiRequestHelper.getCurrentURL() %>" />
@@ -61,7 +35,6 @@ DLConfiguration dlConfiguration = ConfigurationProviderUtil.getSystemConfigurati
 
 		decimalSeparator: '<%= decimalFormatSymbols.getDecimalSeparator() %>',
 		deleteFile: '<%= deleteURL.toString() %>',
-		fallback: '#<portlet:namespace />fallback',
 		fileDescription:
 			'<%= StringUtil.merge(dlConfiguration.fileExtensions()) %>',
 		maxFileSize:

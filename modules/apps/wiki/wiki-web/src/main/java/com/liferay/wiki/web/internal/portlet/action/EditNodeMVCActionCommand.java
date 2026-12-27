@@ -109,17 +109,6 @@ public class EditNodeMVCActionCommand extends BaseMVCActionCommand {
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		int nodesCount = _wikiNodeLocalService.getNodesCount(
-			themeDisplay.getScopeGroupId());
-
-		if (nodesCount == 1) {
-			SessionErrors.add(actionRequest, RequiredNodeException.class);
-
-			return;
-		}
-
-		List<TrashedModel> trashedModels = new ArrayList<>();
-
 		long[] deleteNodeIds = null;
 
 		long nodeId = ParamUtil.getLong(actionRequest, "nodeId");
@@ -132,8 +121,19 @@ public class EditNodeMVCActionCommand extends BaseMVCActionCommand {
 				actionRequest, "rowIdsWikiNode");
 		}
 
+		int nodesCount = _wikiNodeLocalService.getNodesCount(
+			themeDisplay.getScopeGroupId());
+
+		if (nodesCount <= deleteNodeIds.length) {
+			SessionErrors.add(actionRequest, RequiredNodeException.class);
+
+			return;
+		}
+
 		ModifiableSettings modifiableSettings = _getModifiableSettings(
 			actionRequest);
+
+		List<TrashedModel> trashedModels = new ArrayList<>();
 
 		for (long deleteNodeId : deleteNodeIds) {
 			WikiNode wikiNode = _wikiNodeService.getNode(deleteNodeId);

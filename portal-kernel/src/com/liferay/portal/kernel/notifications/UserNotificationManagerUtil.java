@@ -60,13 +60,21 @@ public class UserNotificationManagerUtil {
 	public static Map<String, List<UserNotificationDefinition>>
 		getActiveUserNotificationDefinitions() {
 
-		return _getUserNotificationDefinitions(true);
-	}
+		Map<String, List<UserNotificationDefinition>>
+			userNotificationDefinitionsMap = new ConcurrentHashMap<>();
 
-	public static Map<String, List<UserNotificationDefinition>>
-		getUserNotificationDefinitions() {
+		for (String portletId : _userNotificationDefinitions.keySet()) {
+			Portlet portlet = PortletLocalServiceUtil.getPortletById(portletId);
 
-		return _getUserNotificationDefinitions(false);
+			if (portlet == null) {
+				continue;
+			}
+
+			userNotificationDefinitionsMap.put(
+				portletId, _userNotificationDefinitions.getService(portletId));
+		}
+
+		return Collections.unmodifiableMap(userNotificationDefinitionsMap);
 	}
 
 	public static boolean hasPermission(
@@ -134,29 +142,6 @@ public class UserNotificationManagerUtil {
 
 	private static String _getKey(String selector, String portletId) {
 		return selector + StringPool.POUND + portletId;
-	}
-
-	private static Map<String, List<UserNotificationDefinition>>
-		_getUserNotificationDefinitions(boolean active) {
-
-		Map<String, List<UserNotificationDefinition>>
-			userNotificationDefinitionsMap = new ConcurrentHashMap<>();
-
-		for (String portletId : _userNotificationDefinitions.keySet()) {
-			if (active) {
-				Portlet portlet = PortletLocalServiceUtil.getPortletById(
-					portletId);
-
-				if (portlet == null) {
-					continue;
-				}
-			}
-
-			userNotificationDefinitionsMap.put(
-				portletId, _userNotificationDefinitions.getService(portletId));
-		}
-
-		return Collections.unmodifiableMap(userNotificationDefinitionsMap);
 	}
 
 	private static boolean _isDeliver(

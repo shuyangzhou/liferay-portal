@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.servlet.BufferCacheServletResponse;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.servlet.filters.BasePortalFilter;
 import com.liferay.portal.servlet.filters.strip.StripFilter;
@@ -16,9 +17,6 @@ import com.liferay.portal.servlet.filters.strip.StripFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * @author Ganesh Ram
@@ -40,18 +38,13 @@ public class ThemePreviewFilter extends BasePortalFilter {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		Pattern cssPattern = Pattern.compile(themeDisplay.getPathThemeCss());
-
-		Matcher cssMatcher = cssPattern.matcher(content);
-
-		content = cssMatcher.replaceAll("css");
-
-		Pattern imagePattern = Pattern.compile(
-			themeDisplay.getPathThemeImages());
-
-		Matcher imageMatcher = imagePattern.matcher(content);
-
-		return imageMatcher.replaceAll("images");
+		return StringUtil.replace(
+			content,
+			new String[] {
+				themeDisplay.getPathThemeCss(),
+				themeDisplay.getPathThemeImages()
+			},
+			new String[] {"css", "images"});
 	}
 
 	protected boolean isThemePreview(HttpServletRequest httpServletRequest) {

@@ -6,13 +6,11 @@
 package com.liferay.portal.kernel.util;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 
 import java.util.List;
-import java.util.Properties;
 
 /**
  * @author Brian Wing Shun Chan
@@ -34,13 +32,6 @@ public class FileUtil {
 		throws IOException {
 
 		_file.copyDirectory(source, destination);
-	}
-
-	public static void copyDirectory(
-			String sourceDirName, String destinationDirName)
-		throws IOException {
-
-		_file.copyDirectory(sourceDirName, destinationDirName);
 	}
 
 	public static void copyFile(File source, File destination)
@@ -73,22 +64,6 @@ public class FileUtil {
 		return _file.createTempFile(extension);
 	}
 
-	public static File createTempFile(String prefix, String extension) {
-		return _file.createTempFile(prefix, extension);
-	}
-
-	public static String createTempFileName() {
-		return _file.createTempFileName();
-	}
-
-	public static String createTempFileName(String extension) {
-		return _file.createTempFileName(extension);
-	}
-
-	public static String createTempFileName(String prefix, String extension) {
-		return _file.createTempFileName(prefix, extension);
-	}
-
 	public static File createTempFolder() throws IOException {
 		return _file.createTempFolder();
 	}
@@ -117,10 +92,6 @@ public class FileUtil {
 		return _file.encodeSafeFileName(fileName);
 	}
 
-	public static boolean exists(File file) {
-		return _file.exists(file);
-	}
-
 	public static boolean exists(String fileName) {
 		return _file.exists(fileName);
 	}
@@ -143,12 +114,6 @@ public class FileUtil {
 		return _file.getBytes(inputStream);
 	}
 
-	public static byte[] getBytes(InputStream inputStream, int bufferSize)
-		throws IOException {
-
-		return _file.getBytes(inputStream, bufferSize);
-	}
-
 	public static byte[] getBytes(
 			InputStream inputStream, int bufferSize, boolean cleanUpStream)
 		throws IOException {
@@ -158,10 +123,6 @@ public class FileUtil {
 
 	public static String getExtension(String fileName) {
 		return _file.getExtension(fileName);
-	}
-
-	public static com.liferay.portal.kernel.util.File getFile() {
-		return _file;
 	}
 
 	public static String getMD5Checksum(File file) throws IOException {
@@ -174,14 +135,6 @@ public class FileUtil {
 
 	public static String getShortFileName(String fullFileName) {
 		return _file.getShortFileName(fullFileName);
-	}
-
-	public static boolean isSameContent(File file, byte[] bytes, int length) {
-		return _file.isSameContent(file, bytes, length);
-	}
-
-	public static boolean isSameContent(File file, String s) {
-		return _file.isSameContent(file, s);
 	}
 
 	public static String[] listDirs(File file) {
@@ -212,18 +165,8 @@ public class FileUtil {
 		return _file.move(source, destination);
 	}
 
-	public static boolean move(
-		String sourceFileName, String destinationFileName) {
-
-		return _file.move(sourceFileName, destinationFileName);
-	}
-
 	public static String read(File file) throws IOException {
 		return _file.read(file);
-	}
-
-	public static String read(File file, boolean raw) throws IOException {
-		return _file.read(file, raw);
 	}
 
 	public static String read(String fileName) throws IOException {
@@ -234,40 +177,16 @@ public class FileUtil {
 		return _file.replaceSeparator(fileName);
 	}
 
-	public static File[] sortFiles(File[] files) {
-		return _file.sortFiles(files);
-	}
-
 	public static String stripExtension(String fileName) {
 		return _file.stripExtension(fileName);
-	}
-
-	public static String stripParentheticalSuffix(String fileName) {
-		return _file.stripParentheticalSuffix(fileName);
 	}
 
 	public static List<String> toList(Reader reader) {
 		return _file.toList(reader);
 	}
 
-	public static List<String> toList(String fileName) {
-		return _file.toList(fileName);
-	}
-
-	public static Properties toProperties(FileInputStream fileInputStream) {
-		return _file.toProperties(fileInputStream);
-	}
-
-	public static Properties toProperties(String fileName) {
-		return _file.toProperties(fileName);
-	}
-
 	public static void touch(File file) throws IOException {
 		_file.touch(file);
-	}
-
-	public static void touch(String fileName) throws IOException {
-		_file.touch(fileName);
 	}
 
 	public static void unzip(File source, File destination) {
@@ -319,16 +238,6 @@ public class FileUtil {
 		_file.write(file, s, lazy, append);
 	}
 
-	public static void write(String fileName, byte[] bytes) throws IOException {
-		_file.write(fileName, bytes);
-	}
-
-	public static void write(String fileName, InputStream inputStream)
-		throws IOException {
-
-		_file.write(fileName, inputStream);
-	}
-
 	public static void write(String fileName, String s) throws IOException {
 		_file.write(fileName, s);
 	}
@@ -339,32 +248,10 @@ public class FileUtil {
 		_file.write(fileName, s, lazy);
 	}
 
-	public static void write(
-			String fileName, String s, boolean lazy, boolean append)
-		throws IOException {
-
-		_file.write(fileName, s, lazy, append);
-	}
-
 	public static void write(String pathName, String fileName, String s)
 		throws IOException {
 
 		_file.write(pathName, fileName, s);
-	}
-
-	public static void write(
-			String pathName, String fileName, String s, boolean lazy)
-		throws IOException {
-
-		_file.write(pathName, fileName, s, lazy);
-	}
-
-	public static void write(
-			String pathName, String fileName, String s, boolean lazy,
-			boolean append)
-		throws IOException {
-
-		_file.write(pathName, fileName, s, lazy, append);
 	}
 
 	public void setFile(com.liferay.portal.kernel.util.File file) {

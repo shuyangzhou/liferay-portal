@@ -49,13 +49,6 @@ public class DDMStructureLinkManagerImpl implements DDMStructureLinkManager {
 	}
 
 	@Override
-	public List<DDMStructureLink> getStructureLinks(long structureId) {
-		return TransformUtil.transform(
-			_ddmStructureLinkLocalService.getStructureLinks(structureId),
-			ddmStructureLink -> new DDMStructureLinkImpl(ddmStructureLink));
-	}
-
-	@Override
 	public List<DDMStructureLink> getStructureLinks(
 		long classNameId, long classPK) {
 

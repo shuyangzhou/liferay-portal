@@ -7,10 +7,15 @@ package com.liferay.wiki.web.internal.portlet.action;
 
 import com.liferay.asset.kernel.exception.AssetCategoryException;
 import com.liferay.asset.kernel.exception.AssetTagException;
+import com.liferay.document.library.kernel.util.DLUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.TrashedModel;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.sanitizer.SanitizerException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -19,9 +24,11 @@ import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -32,6 +39,7 @@ import com.liferay.trash.model.TrashEntry;
 import com.liferay.trash.service.TrashEntryLocalService;
 import com.liferay.trash.service.TrashEntryService;
 import com.liferay.wiki.configuration.WikiGroupServiceConfiguration;
+import com.liferay.wiki.constants.WikiConstants;
 import com.liferay.wiki.constants.WikiPortletKeys;
 import com.liferay.wiki.exception.DuplicatePageException;
 import com.liferay.wiki.exception.NoSuchNodeException;
@@ -50,6 +58,9 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.filter.ActionResponseWrapper;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -160,6 +171,67 @@ public class EditPageMVCActionCommand extends BaseMVCActionCommand {
 		}
 	}
 
+	private void _addAttachments(ActionRequest actionRequest) throws Exception {
+		String[] selectUploadedFiles = ParamUtil.getParameterValues(
+			actionRequest, "selectUploadedFile");
+
+		if (selectUploadedFiles.length == 0) {
+			return;
+		}
+
+		long nodeId = ParamUtil.getLong(actionRequest, "nodeId");
+		String title = ParamUtil.getString(actionRequest, "title");
+
+		List<ObjectValuePair<String, InputStream>> inputStreamOVPs =
+			new ArrayList<>();
+		List<FileEntry> tempFileEntries = new ArrayList<>();
+
+		try {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
+			WikiPage wikiPage = _wikiPageService.getPage(nodeId, title);
+
+			for (String selectUploadedFile : selectUploadedFiles) {
+				FileEntry tempFileEntry = TempFileEntryUtil.getTempFileEntry(
+					themeDisplay.getScopeGroupId(), themeDisplay.getUserId(),
+					WikiConstants.TEMP_FOLDER_NAME, selectUploadedFile);
+
+				String uniqueFileName = DLUtil.getUniqueFileName(
+					wikiPage.getGroupId(), wikiPage.getAttachmentsFolderId(),
+					TempFileEntryUtil.getOriginalTempFileName(
+						tempFileEntry.getFileName()),
+					false);
+
+				inputStreamOVPs.add(
+					new ObjectValuePair<>(
+						uniqueFileName, tempFileEntry.getContentStream()));
+
+				tempFileEntries.add(tempFileEntry);
+			}
+
+			_wikiPageService.addPageAttachments(nodeId, title, inputStreamOVPs);
+		}
+		finally {
+			for (ObjectValuePair<String, InputStream> inputStreamOVP :
+					inputStreamOVPs) {
+
+				try (InputStream inputStream = inputStreamOVP.getValue()) {
+				}
+				catch (IOException ioException) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(ioException);
+					}
+				}
+			}
+
+			for (FileEntry tempFileEntry : tempFileEntries) {
+				TempFileEntryUtil.deleteTempFileEntry(
+					tempFileEntry.getFileEntryId());
+			}
+		}
+	}
+
 	private void _deletePage(ActionRequest actionRequest, boolean moveToTrash)
 		throws Exception {
 
@@ -192,7 +264,9 @@ public class EditPageMVCActionCommand extends BaseMVCActionCommand {
 						nodeId, deletePageTitle);
 				}
 
-				trashedModels.add(trashedWikiPage);
+				if (trashedWikiPage != null) {
+					trashedModels.add(trashedWikiPage);
+				}
 			}
 			else {
 				if (version > 0) {
@@ -333,7 +407,7 @@ public class EditPageMVCActionCommand extends BaseMVCActionCommand {
 
 		WikiPage page = null;
 
-		addAttachments(actionRequest);
+		_addAttachments(actionRequest);
 
 		if (cmd.equals(Constants.UPDATE)) {
 			double version = ParamUtil.getDouble(actionRequest, "version");
@@ -364,6 +438,9 @@ public class EditPageMVCActionCommand extends BaseMVCActionCommand {
 
 		return page;
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		EditPageMVCActionCommand.class);
 
 	@Reference
 	private Portal _portal;

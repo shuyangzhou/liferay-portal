@@ -222,10 +222,20 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 				hideDefaultErrorMessage(actionRequest);
 			}
 			else {
-				hideDefaultErrorMessage(actionRequest);
+				Class<?> clazz = exception.getClass();
+				Throwable throwable = exception.getCause();
+
+				if (throwable instanceof CommerceOrderStatusException) {
+					clazz = throwable.getClass();
+				}
+
+				if (clazz != PortalException.class) {
+					hideDefaultErrorMessage(actionRequest);
+				}
+
 				hideDefaultSuccessMessage(actionRequest);
 
-				SessionErrors.add(actionRequest, exception.getClass());
+				SessionErrors.add(actionRequest, clazz);
 
 				String redirect = ParamUtil.getString(
 					actionRequest, "redirect");

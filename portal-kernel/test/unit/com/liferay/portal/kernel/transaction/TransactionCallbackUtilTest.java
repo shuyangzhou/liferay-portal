@@ -432,18 +432,8 @@ public class TransactionCallbackUtilTest {
 		return new TransactionStatus() {
 
 			@Override
-			public boolean isCompleted() {
-				return false;
-			}
-
-			@Override
 			public boolean isNewTransaction() {
 				return newTransaction;
-			}
-
-			@Override
-			public boolean isRollbackOnly() {
-				return false;
 			}
 
 			@Override

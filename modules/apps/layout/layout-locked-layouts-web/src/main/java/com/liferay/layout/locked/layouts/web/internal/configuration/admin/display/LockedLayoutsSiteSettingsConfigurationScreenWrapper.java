@@ -10,7 +10,6 @@ import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
 import com.liferay.configuration.admin.util.ConfigurationFilterStringUtil;
 import com.liferay.layout.configuration.LockedLayoutsGroupConfiguration;
 import com.liferay.layout.locked.layouts.web.internal.display.context.LockedLayoutsConfigurationDisplayContext;
-import com.liferay.layout.locked.layouts.web.internal.display.context.LockedLayoutsSiteSettingsConfigurationDisplayContext;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -110,14 +109,20 @@ public class LockedLayoutsSiteSettingsConfigurationScreenWrapper
 					WebKeys.THEME_DISPLAY);
 
 			try {
-				httpServletRequest.setAttribute(
-					LockedLayoutsConfigurationDisplayContext.class.getName(),
-					new LockedLayoutsSiteSettingsConfigurationDisplayContext(
-						_hasConfiguration(
-							themeDisplay.getCompanyId(),
-							themeDisplay.getScopeGroupId()),
+				LockedLayoutsGroupConfiguration
+					lockedLayoutsGroupConfiguration =
 						_configurationProvider.getGroupConfiguration(
 							LockedLayoutsGroupConfiguration.class,
+							themeDisplay.getCompanyId(),
+							themeDisplay.getScopeGroupId());
+
+				httpServletRequest.setAttribute(
+					LockedLayoutsConfigurationDisplayContext.class.getName(),
+					new LockedLayoutsConfigurationDisplayContext(
+						lockedLayoutsGroupConfiguration.
+							allowAutomaticUnlockingProcess(),
+						lockedLayoutsGroupConfiguration.autosaveMinutes(),
+						_hasConfiguration(
 							themeDisplay.getCompanyId(),
 							themeDisplay.getScopeGroupId())));
 			}

@@ -30,16 +30,4 @@ public interface PortletFilter extends Serializable {
 
 	public PortletApp getPortletApp();
 
-	public void setFilterClass(String filterClass);
-
-	public void setFilterName(String filterName);
-
-	public void setInitParams(Map<String, String> initParams);
-
-	public void setLifecycles(Set<String> lifecycles);
-
-	public void setOrdinal(int ordinal);
-
-	public void setPortletApp(PortletApp portletApp);
-
 }

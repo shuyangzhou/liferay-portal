@@ -47,16 +47,8 @@ public class PortletStatistics
 			PortletRequestType.RESOURCE, _resourceRequestStatistics);
 	}
 
-	public RequestStatistics getActionRequestStatistics() {
-		return _actionRequestStatistics;
-	}
-
 	public String getDisplayName() {
 		return _displayName;
-	}
-
-	public RequestStatistics getEventRequestStatistics() {
-		return _eventRequestStatistics;
 	}
 
 	public String getPortletId() {
@@ -67,12 +59,10 @@ public class PortletStatistics
 		return _portletName;
 	}
 
-	public RequestStatistics getRenderRequestStatistics() {
-		return _renderRequestStatistics;
-	}
+	public RequestStatistics getRequestStatistics(
+		PortletRequestType portletRequestType) {
 
-	public RequestStatistics getResourceRequestStatistics() {
-		return _resourceRequestStatistics;
+		return _requestStatistics.get(portletRequestType);
 	}
 
 	@Override

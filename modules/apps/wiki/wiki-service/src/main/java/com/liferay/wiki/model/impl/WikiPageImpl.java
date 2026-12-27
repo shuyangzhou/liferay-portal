@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.DateUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -136,8 +137,8 @@ public class WikiPageImpl extends WikiPageBaseImpl {
 		for (FileEntry fileEntry :
 				PortletFileRepositoryUtil.getPortletFileEntries(
 					getGroupId(), attachmentsFolderId, mimeTypes,
-					WorkflowConstants.STATUS_APPROVED, start, end,
-					orderByComparator)) {
+					WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, orderByComparator)) {
 
 			int value = DateUtil.compareTo(
 				fileEntry.getModifiedDate(), getStatusDate());
@@ -149,20 +150,12 @@ public class WikiPageImpl extends WikiPageBaseImpl {
 			fileEntries.add(fileEntry);
 		}
 
-		return fileEntries;
+		return ListUtil.subList(fileEntries, start, end);
 	}
 
 	@Override
 	public int getAttachmentsFileEntriesCount() throws PortalException {
-		long attachmentsFolderId = getAttachmentsFolderId();
-
-		if (attachmentsFolderId == DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-			return 0;
-		}
-
-		return PortletFileRepositoryUtil.getPortletFileEntriesCount(
-			getGroupId(), attachmentsFolderId,
-			WorkflowConstants.STATUS_APPROVED);
+		return getAttachmentsFileEntriesCount(null);
 	}
 
 	@Override
@@ -175,9 +168,19 @@ public class WikiPageImpl extends WikiPageBaseImpl {
 			return 0;
 		}
 
-		return PortletFileRepositoryUtil.getPortletFileEntriesCount(
-			getGroupId(), attachmentsFolderId, mimeTypes,
-			WorkflowConstants.STATUS_APPROVED);
+		WikiPage latestWikiPage = WikiPageLocalServiceUtil.getLatestPage(
+			getResourcePrimKey(), WorkflowConstants.STATUS_ANY, false);
+
+		if (latestWikiPage.getPageId() == getPageId()) {
+			return PortletFileRepositoryUtil.getPortletFileEntriesCount(
+				getGroupId(), attachmentsFolderId, mimeTypes,
+				WorkflowConstants.STATUS_APPROVED);
+		}
+
+		List<FileEntry> fileEntries = getAttachmentsFileEntries(
+			mimeTypes, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+
+		return fileEntries.size();
 	}
 
 	@Override
@@ -210,11 +213,6 @@ public class WikiPageImpl extends WikiPageBaseImpl {
 
 			return _attachmentsFolderId;
 		}
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
 
 		Repository repository =
 			PortletFileRepositoryUtil.fetchPortletRepository(

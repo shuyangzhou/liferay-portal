@@ -225,7 +225,6 @@ public class TextEmbeddingDocumentContributorImpl
 
 		field.setNumeric(true);
 		field.setNumericClass(Double.class);
-		field.setTokenized(false);
 		field.setValues(ArrayUtil.toStringArray(textEmbedding));
 
 		document.add(field);

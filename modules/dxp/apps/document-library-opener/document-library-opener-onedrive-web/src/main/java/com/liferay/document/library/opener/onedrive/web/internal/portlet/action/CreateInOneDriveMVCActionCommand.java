@@ -10,7 +10,6 @@ import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.opener.constants.DLOpenerMimeTypes;
 import com.liferay.document.library.opener.onedrive.web.internal.DLOpenerOneDriveFileReference;
 import com.liferay.document.library.opener.onedrive.web.internal.DLOpenerOneDriveManager;
-import com.liferay.document.library.opener.onedrive.web.internal.constants.DLOpenerOneDriveMimeTypes;
 import com.liferay.document.library.opener.onedrive.web.internal.oauth.OAuth2Controller;
 import com.liferay.document.library.opener.onedrive.web.internal.oauth.OAuth2ControllerFactory;
 import com.liferay.document.library.opener.onedrive.web.internal.portlet.action.util.OneDriveURLUtil;
@@ -99,8 +98,8 @@ public class CreateInOneDriveMVCActionCommand extends BaseMVCActionCommand {
 			String title, ServiceContext serviceContext)
 		throws PortalException {
 
-		String mimeTypeExtension =
-			DLOpenerOneDriveMimeTypes.getMimeTypeExtension(mimeType);
+		String mimeTypeExtension = DLOpenerMimeTypes.getMimeTypeExtension(
+			mimeType);
 
 		String uniqueTitle = uniqueFileEntryTitleProvider.provide(
 			serviceContext.getScopeGroupId(), folderId, mimeTypeExtension,

@@ -5,7 +5,6 @@
 
 package com.liferay.portal.kernel.concurrent;
 
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.AbstractQueuedSynchronizer;
 
 /**
@@ -40,27 +39,6 @@ public class CompeteLatch {
 	}
 
 	/**
-	 * This method should only be called by a loser thread. If the latch is
-	 * locked, that means the winner is executing its job and all loser threads
-	 * that call this method will be blocked for the given waiting time. If the
-	 * latch is not locked, that means the winner has finished its job and all
-	 * the loser threads calling this method will return immediately. If the
-	 * winner thread calls this method before his job completed, then all
-	 * threads will deadlock.
-	 *
-	 * @param  timeout the timeout value
-	 * @param  timeUnit the time unit
-	 * @return <code>true</code> if the latch was open, <code>false</code> if
-	 *         the waiting time elapsed before the latch be opened.
-	 * @throws InterruptedException if the current thread is interrupted
-	 */
-	public boolean await(long timeout, TimeUnit timeUnit)
-		throws InterruptedException {
-
-		return _sync.tryAcquireSharedNanos(1, timeUnit.toNanos(timeout));
-	}
-
-	/**
 	 * Tells the current thread to join the competition. Return immediately
 	 * whether or not the current thread is the winner thread or a loser thread.
 	 * No matter how many threads join this competition, only one thread can be
@@ -89,20 +67,6 @@ public class CompeteLatch {
 		return _sync.releaseShared(1);
 	}
 
-	/**
-	 * Returns <code>true</code> if the latch is locked. This method should not
-	 * be used to test the latch before joining a competition because it is not
-	 * thread safe. The only purpose for this method is to give external systems
-	 * a way to monitor the latch which is usually be used for deadlock
-	 * detection.
-	 *
-	 * @return <code>true</code> if the latch is locked; <code>false</code>
-	 *         otherwise
-	 */
-	public boolean isLocked() {
-		return _sync._isLocked();
-	}
-
 	private final Sync _sync = new Sync();
 
 	private static class Sync extends AbstractQueuedSynchronizer {
@@ -119,14 +83,6 @@ public class CompeteLatch {
 		@Override
 		protected boolean tryReleaseShared(int arg) {
 			return compareAndSetState(1, 0);
-		}
-
-		private boolean _isLocked() {
-			if (getState() == 1) {
-				return true;
-			}
-
-			return false;
 		}
 
 		private boolean _tryInitAcquireShared() {

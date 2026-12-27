@@ -12,6 +12,7 @@ import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryExpiratio
 import com.liferay.commerce.price.list.exception.CommerceTierPriceEntryMinQuantityException;
 import com.liferay.commerce.price.list.exception.DuplicateCommerceTierPriceEntryException;
 import com.liferay.commerce.price.list.exception.NoSuchPriceEntryException;
+import com.liferay.commerce.price.list.internal.util.CommercePriceValueUtil;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
@@ -113,6 +114,10 @@ public class CommerceTierPriceEntryLocalServiceImpl
 		_validateMinQuantity(commercePriceEntry, minQuantity);
 		_validateCommercePriceEntryId(
 			0, commercePriceEntry.getCommercePriceEntryId(), minQuantity);
+
+		CommercePriceValueUtil.validatePrices(
+			price, discountLevel1, discountLevel2, discountLevel3,
+			discountLevel4);
 
 		Date expirationDate = null;
 		Date date = new Date();
@@ -560,6 +565,10 @@ public class CommerceTierPriceEntryLocalServiceImpl
 			commerceTierPriceEntryId,
 			commercePriceEntry.getCommercePriceEntryId(), minQuantity);
 
+		CommercePriceValueUtil.validatePrices(
+			price, discountLevel1, discountLevel2, discountLevel3,
+			discountLevel4);
+
 		Date expirationDate = null;
 		Date date = new Date();
 
@@ -753,9 +762,11 @@ public class CommerceTierPriceEntryLocalServiceImpl
 	private void _checkCommerceTierPriceEntriesByDisplayDate()
 		throws PortalException {
 
+		Date date = new Date();
+
 		List<CommerceTierPriceEntry> commerceTierPriceEntries =
 			commerceTierPriceEntryPersistence.findByLtD_S(
-				new Date(), WorkflowConstants.STATUS_SCHEDULED);
+				date, WorkflowConstants.STATUS_SCHEDULED);
 
 		for (CommerceTierPriceEntry commerceTierPriceEntry :
 				commerceTierPriceEntries) {
@@ -776,10 +787,14 @@ public class CommerceTierPriceEntryLocalServiceImpl
 
 			serviceContext.setScopeGroupId(commercePriceList.getGroupId());
 
+			Date expirationDate = commerceTierPriceEntry.getExpirationDate();
+
 			commerceTierPriceEntryLocalService.updateStatus(
 				userId, commerceTierPriceEntry.getCommerceTierPriceEntryId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				new HashMap<String, Serializable>());
+				((expirationDate != null) && expirationDate.before(date)) ?
+					WorkflowConstants.STATUS_EXPIRED :
+						WorkflowConstants.STATUS_APPROVED,
+				serviceContext, new HashMap<String, Serializable>());
 		}
 	}
 

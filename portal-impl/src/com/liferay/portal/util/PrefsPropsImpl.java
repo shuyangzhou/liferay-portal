@@ -15,7 +15,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.PortalPreferenceValue;
 import com.liferay.portal.kernel.model.PortalPreferences;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
@@ -46,7 +46,6 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 /**
@@ -55,11 +54,9 @@ import org.osgi.framework.ServiceRegistration;
 public class PrefsPropsImpl implements PrefsProps {
 
 	public void afterPropertiesSet() {
-		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
-
-		_serviceRegistration = bundleContext.registerService(
-			ModelListener.class, new PortalPreferenceValueModelListener(),
-			null);
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			SystemBundleUtil.getBundleContext(),
+			new PortalPreferenceValueModelListener(), null);
 	}
 
 	public void destroy() {

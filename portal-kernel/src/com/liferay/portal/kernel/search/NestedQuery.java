@@ -35,15 +35,6 @@ public class NestedQuery extends Query {
 		return _query;
 	}
 
-	@Override
-	public boolean hasChildren() {
-		if (_query == null) {
-			return true;
-		}
-
-		return false;
-	}
-
 	public boolean isInnerHitsEnabled() {
 		return _innerHitsEnabled;
 	}

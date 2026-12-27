@@ -103,15 +103,16 @@ public class CTCollectionTemplateServiceImpl
 			CTCollectionTemplateTable.INSTANCE.companyId.eq(
 				CompanyThreadLocal.getCompanyId()
 			).and(
-				Predicate.or(
-					_customSQL.getKeywordsPredicate(
-						DSLFunctionFactoryUtil.lower(
-							CTCollectionTemplateTable.INSTANCE.name),
-						keywordsArray),
-					_customSQL.getKeywordsPredicate(
-						DSLFunctionFactoryUtil.lower(
-							CTCollectionTemplateTable.INSTANCE.description),
-						keywordsArray))
+				Predicate.withParentheses(
+					Predicate.or(
+						_customSQL.getKeywordsPredicate(
+							DSLFunctionFactoryUtil.lower(
+								CTCollectionTemplateTable.INSTANCE.name),
+							keywordsArray),
+						_customSQL.getKeywordsPredicate(
+							DSLFunctionFactoryUtil.lower(
+								CTCollectionTemplateTable.INSTANCE.description),
+							keywordsArray)))
 			)
 		).orderBy(
 			CTCollectionTemplateTable.INSTANCE, orderByComparator
@@ -152,15 +153,16 @@ public class CTCollectionTemplateServiceImpl
 			CTCollectionTemplateTable.INSTANCE.companyId.eq(
 				CompanyThreadLocal.getCompanyId()
 			).and(
-				Predicate.or(
-					_customSQL.getKeywordsPredicate(
-						DSLFunctionFactoryUtil.lower(
-							CTCollectionTemplateTable.INSTANCE.name),
-						keywordsArray),
-					_customSQL.getKeywordsPredicate(
-						DSLFunctionFactoryUtil.lower(
-							CTCollectionTemplateTable.INSTANCE.description),
-						keywordsArray))
+				Predicate.withParentheses(
+					Predicate.or(
+						_customSQL.getKeywordsPredicate(
+							DSLFunctionFactoryUtil.lower(
+								CTCollectionTemplateTable.INSTANCE.name),
+							keywordsArray),
+						_customSQL.getKeywordsPredicate(
+							DSLFunctionFactoryUtil.lower(
+								CTCollectionTemplateTable.INSTANCE.description),
+							keywordsArray)))
 			)
 		);
 

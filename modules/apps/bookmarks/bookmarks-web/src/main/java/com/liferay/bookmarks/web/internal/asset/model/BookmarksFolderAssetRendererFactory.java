@@ -74,11 +74,6 @@ public class BookmarksFolderAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return BookmarksFolder.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "folder";
 	}

@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -43,7 +44,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -87,12 +87,9 @@ public class CommerceDiscountUsageEntryLocalServiceTest {
 		Bundle bundle = FrameworkUtil.getBundle(
 			CommerceDiscountUsageEntryLocalServiceTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		ServiceRegistration<ModelListener<CommerceDiscount>>
-			serviceRegistration = bundleContext.registerService(
-				(Class<ModelListener<CommerceDiscount>>)
-					(Class<?>)ModelListener.class,
+			serviceRegistration = ModelListenerRegistrationUtil.register(
+				bundle.getBundleContext(),
 				new BaseModelListener<CommerceDiscount>() {
 
 					@Override

@@ -98,22 +98,9 @@ public class GoogleCloudTranslator extends BaseTranslator {
 				"Translation between the selected languages is not supported");
 		}
 
-		Map<String, String> fieldsMap = translatorPacket.getFieldsMap();
-
-		List<Translation> translations = translate.translate(
-			new ArrayList<>(fieldsMap.values()),
-			Translate.TranslateOption.sourceLanguage(sourceLanguageCode),
-			Translate.TranslateOption.targetLanguage(targetLanguageCode));
-
-		Map<String, String> translationFieldsMap = new HashMap<>();
-
-		Iterator<Translation> iterator = translations.iterator();
-
-		for (String key : fieldsMap.keySet()) {
-			Translation translation = iterator.next();
-
-			translationFieldsMap.put(key, translation.getTranslatedText());
-		}
+		Map<String, String> translatedFieldsMap = _getTranslatedFieldsMap(
+			sourceLanguageCode, targetLanguageCode, translate,
+			translatorPacket);
 
 		return new TranslatorPacket() {
 
@@ -124,7 +111,7 @@ public class GoogleCloudTranslator extends BaseTranslator {
 
 			@Override
 			public Map<String, String> getFieldsMap() {
-				return translationFieldsMap;
+				return translatedFieldsMap;
 			}
 
 			@Override
@@ -180,6 +167,76 @@ public class GoogleCloudTranslator extends BaseTranslator {
 			).setCredentials(
 				googleCredentials
 			).build());
+	}
+
+	private Map<String, String> _getTranslatedFieldsMap(
+		String sourceLanguageCode, String targetLanguageCode,
+		Translate translate, TranslatorPacket translatorPacket) {
+
+		Map<String, String> translatedFieldsMap = new HashMap<>();
+
+		Map<String, String> fieldsMap = translatorPacket.getFieldsMap();
+		Map<String, Boolean> htmlMap = translatorPacket.getHTMLMap();
+		Map<String, List<String>> keysMap = new HashMap<>();
+
+		for (String key : fieldsMap.keySet()) {
+			List<String> keys = keysMap.computeIfAbsent(
+				Boolean.TRUE.equals(htmlMap.get(key)) ? "html" : "text",
+				format -> new ArrayList<>());
+
+			keys.add(key);
+		}
+
+		for (Map.Entry<String, List<String>> entry : keysMap.entrySet()) {
+			for (List<String> keys : _splitKeys(fieldsMap, entry.getValue())) {
+				List<Translation> translations = translate.translate(
+					TransformUtil.transform(keys, fieldsMap::get),
+					Translate.TranslateOption.format(entry.getKey()),
+					Translate.TranslateOption.sourceLanguage(
+						sourceLanguageCode),
+					Translate.TranslateOption.targetLanguage(
+						targetLanguageCode));
+
+				Iterator<Translation> iterator = translations.iterator();
+
+				for (String key : keys) {
+					Translation translation = iterator.next();
+
+					translatedFieldsMap.put(
+						key, translation.getTranslatedText());
+				}
+			}
+		}
+
+		return translatedFieldsMap;
+	}
+
+	private List<List<String>> _splitKeys(
+		Map<String, String> fieldsMap, List<String> keys) {
+
+		List<List<String>> keysList = new ArrayList<>();
+		int charactersCount = 0;
+		List<String> requestKeys = null;
+
+		for (String key : keys) {
+			String text = fieldsMap.get(key);
+
+			charactersCount += text.length();
+
+			if ((requestKeys == null) || (requestKeys.size() == 128) ||
+				(charactersCount > 30000)) {
+
+				charactersCount = text.length();
+
+				requestKeys = new ArrayList<>();
+
+				keysList.add(requestKeys);
+			}
+
+			requestKeys.add(key);
+		}
+
+		return keysList;
 	}
 
 	@Reference

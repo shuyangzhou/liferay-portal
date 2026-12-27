@@ -1947,9 +1947,7 @@ public class ResourcePermissionLocalServiceImpl
 
 			// Group permissions
 
-			if ((groupId > 0) && (serviceContext != null) &&
-				serviceContext.isAddGroupPermissions()) {
-
+			if ((groupId > 0) && serviceContext.isAddGroupPermissions()) {
 				List<String> actions = null;
 
 				if (portletActions) {
@@ -1983,8 +1981,7 @@ public class ResourcePermissionLocalServiceImpl
 
 			// Guest permissions
 
-			if ((serviceContext != null) &&
-				serviceContext.isAddGuestPermissions()) {
+			if (serviceContext.isAddGuestPermissions()) {
 
 				// Do not add guest permissions when you have already added
 				// group permissions and the given group is the guest group
@@ -2035,9 +2032,7 @@ public class ResourcePermissionLocalServiceImpl
 				PermissionCacheUtil.clearResourcePermissionCache(
 					ResourceConstants.SCOPE_INDIVIDUAL, name, primKey);
 
-				if ((serviceContext == null) ||
-					serviceContext.isIndexingEnabled()) {
-
+				if (serviceContext.isIndexingEnabled()) {
 					IndexWriterHelperUtil.updatePermissionFields(name, primKey);
 				}
 			}

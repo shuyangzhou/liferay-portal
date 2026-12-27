@@ -38,7 +38,9 @@ public class MutableRenderParametersImpl
 
 		Set<String> parameterNames = parameterMap.keySet();
 
-		parameterNames.retainAll(_publicRenderParameterNames);
+		if (parameterNames.retainAll(_publicRenderParameterNames)) {
+			setMutated(true);
+		}
 	}
 
 	@Override
@@ -47,7 +49,9 @@ public class MutableRenderParametersImpl
 
 		Set<String> parameterNames = parameterMap.keySet();
 
-		parameterNames.removeAll(_publicRenderParameterNames);
+		if (parameterNames.removeAll(_publicRenderParameterNames)) {
+			setMutated(true);
+		}
 	}
 
 	@Override
@@ -58,6 +62,15 @@ public class MutableRenderParametersImpl
 	@Override
 	public boolean isPublic(String name) {
 		return _publicRenderParameterNames.contains(name);
+	}
+
+	public void reset() {
+		Map<String, String[]> parameterMap = getParameterMap();
+
+		parameterMap.clear();
+		parameterMap.putAll(_originalParameterMap);
+
+		setMutated(false);
 	}
 
 	private final Map<String, String[]> _originalParameterMap;

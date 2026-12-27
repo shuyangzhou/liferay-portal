@@ -20,7 +20,6 @@ import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppHelperLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
-import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.service.persistence.DLFileEntryPersistence;
 import com.liferay.document.library.kernel.util.DLUtil;
@@ -534,8 +533,7 @@ public class DLFileEntryTypeLocalServiceImpl
 			}
 
 			DLFileEntryType dlFileEntryType =
-				DLFileEntryTypeLocalServiceUtil.fetchDLFileEntryType(
-					fileEntryTypeId);
+				dlFileEntryTypePersistence.fetchByPrimaryKey(fileEntryTypeId);
 
 			if (dlFileEntryType == null) {
 				if (_log.isWarnEnabled()) {

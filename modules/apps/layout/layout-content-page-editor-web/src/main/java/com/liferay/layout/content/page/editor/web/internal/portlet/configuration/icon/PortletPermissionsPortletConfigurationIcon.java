@@ -90,6 +90,21 @@ public class PortletPermissionsPortletConfigurationIcon
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
+		Layout layout = themeDisplay.getLayout();
+
+		if (layout.isEmbeddedPersonalApplication() ||
+			layout.isPortletLayoutPageTemplateEntryLinkActive() ||
+			layout.isTypeControlPanel()) {
+
+			return false;
+		}
+
+		Group group = themeDisplay.getScopeGroup();
+
+		if (!_STAGING_LIVE_GROUP_LOCKING_ENABLED && group.hasStagingGroup()) {
+			return false;
+		}
+
 		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
 
 		String portletId = portletDisplay.getId();
@@ -98,41 +113,21 @@ public class PortletPermissionsPortletConfigurationIcon
 			portletId = portletDisplay.getPortletResource();
 		}
 
-		boolean showPermissionsIcon = false;
+		try {
+			return PortletPermissionUtil.contains(
+				themeDisplay.getPermissionChecker(), layout, portletId,
+				ActionKeys.PERMISSIONS);
+		}
+		catch (PortalException portalException) {
 
-		Layout layout = themeDisplay.getLayout();
+			// LPS-52675
 
-		Group group = themeDisplay.getScopeGroup();
-
-		if (_STAGING_LIVE_GROUP_LOCKING_ENABLED || !group.hasStagingGroup()) {
-			try {
-				if (PortletPermissionUtil.contains(
-						themeDisplay.getPermissionChecker(), layout, portletId,
-						ActionKeys.PERMISSIONS)) {
-
-					showPermissionsIcon = true;
-				}
-			}
-			catch (PortalException portalException) {
-
-				// LPS-52675
-
-				if (_log.isDebugEnabled()) {
-					_log.debug(portalException);
-				}
-
-				showPermissionsIcon = false;
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
 			}
 		}
 
-		if (layout.isEmbeddedPersonalApplication() ||
-			layout.isPortletLayoutPageTemplateEntryLinkActive() ||
-			layout.isTypeControlPanel()) {
-
-			showPermissionsIcon = false;
-		}
-
-		return showPermissionsIcon;
+		return false;
 	}
 
 	@Override

@@ -204,28 +204,6 @@ public class FriendlyURLNormalizerImplTest {
 	}
 
 	@Test
-	public void testNormalizeWithPeriods() {
-		String friendlyURLPrefix = RandomTestUtil.randomString();
-		String friendlyURLSuffix = RandomTestUtil.randomString();
-
-		Assert.assertEquals(
-			_friendlyURLNormalizerImpl.normalize(
-				friendlyURLPrefix + friendlyURLSuffix),
-			_friendlyURLNormalizerImpl.normalizeWithPeriods(
-				friendlyURLPrefix + friendlyURLSuffix));
-		Assert.assertEquals(
-			_friendlyURLNormalizerImpl.normalize(
-				friendlyURLPrefix + StringPool.DASH + friendlyURLSuffix),
-			_friendlyURLNormalizerImpl.normalizeWithPeriods(
-				friendlyURLPrefix + StringPool.PERIOD + friendlyURLSuffix));
-		Assert.assertEquals(
-			_friendlyURLNormalizerImpl.normalize(
-				friendlyURLPrefix + StringPool.SLASH + friendlyURLSuffix),
-			_friendlyURLNormalizerImpl.normalizeWithPeriods(
-				friendlyURLPrefix + StringPool.SLASH + friendlyURLSuffix));
-	}
-
-	@Test
 	public void testNormalizeWithPeriodsAndSlashes() {
 		String friendlyURLPrefix = RandomTestUtil.randomString();
 		String friendlyURLSuffix = RandomTestUtil.randomString();

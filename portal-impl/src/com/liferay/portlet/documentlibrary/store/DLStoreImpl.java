@@ -98,34 +98,10 @@ public class DLStoreImpl implements DLStore {
 			DLStoreRequest dlStoreRequest, String toVersionLabel)
 		throws PortalException {
 
-		if (_isStoreAreaSupported()) {
-			StoreAreaProcessor storeAreaProcessor =
-				_storeAreaProcessorSnapshot.get();
-
-			StoreArea.tryRunWithStoreAreas(
-				sourceStoreArea -> storeAreaProcessor.copy(
-					sourceStoreArea.getPath(
-						dlStoreRequest.getCompanyId(),
-						dlStoreRequest.getRepositoryId(),
-						dlStoreRequest.getFileName(),
-						dlStoreRequest.getVersionLabel()),
-					StoreArea.NEW.getPath(
-						dlStoreRequest.getCompanyId(),
-						dlStoreRequest.getRepositoryId(),
-						dlStoreRequest.getFileName(), toVersionLabel)),
-				StoreArea.LIVE, StoreArea.NEW, StoreArea.DELETED);
-		}
-		else {
-			_wrappedStore.addFile(
-				dlStoreRequest.getCompanyId(), dlStoreRequest.getRepositoryId(),
-				dlStoreRequest.getFileName(), toVersionLabel,
-				_getNullSafeInputStream(
-					_wrappedStore.getFileAsStream(
-						dlStoreRequest.getCompanyId(),
-						dlStoreRequest.getRepositoryId(),
-						dlStoreRequest.getFileName(),
-						dlStoreRequest.getVersionLabel())));
-		}
+		copyFileVersion(
+			dlStoreRequest.getCompanyId(), dlStoreRequest.getRepositoryId(),
+			dlStoreRequest.getFileName(), dlStoreRequest.getVersionLabel(),
+			toVersionLabel);
 	}
 
 	@Override
@@ -327,25 +303,9 @@ public class DLStoreImpl implements DLStore {
 		_validate(fileName, null, null, false, fromVersionLabel);
 		_validate(fileName, null, null, false, toVersionLabel);
 
-		if (_isStoreAreaSupported()) {
-			StoreAreaProcessor storeAreaProcessor =
-				_storeAreaProcessorSnapshot.get();
-
-			StoreArea.tryRunWithStoreAreas(
-				sourceStoreArea -> storeAreaProcessor.copy(
-					sourceStoreArea.getPath(
-						companyId, repositoryId, fileName, fromVersionLabel),
-					StoreArea.NEW.getPath(
-						companyId, repositoryId, fileName, toVersionLabel)),
-				StoreArea.LIVE, StoreArea.NEW, StoreArea.DELETED);
-		}
-		else {
-			_wrappedStore.addFile(
-				companyId, repositoryId, fileName, toVersionLabel,
-				_getNullSafeInputStream(
-					_wrappedStore.getFileAsStream(
-						companyId, repositoryId, fileName, fromVersionLabel)));
-		}
+		copyFileVersion(
+			companyId, repositoryId, fileName, fromVersionLabel,
+			toVersionLabel);
 
 		_wrappedStore.deleteFile(
 			companyId, repositoryId, fileName, fromVersionLabel);

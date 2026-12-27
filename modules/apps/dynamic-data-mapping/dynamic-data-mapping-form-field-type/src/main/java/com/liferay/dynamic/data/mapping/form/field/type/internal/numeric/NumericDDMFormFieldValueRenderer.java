@@ -7,6 +7,7 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.numeric;
 
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueRenderer;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
+import com.liferay.dynamic.data.mapping.form.field.type.internal.util.NumericDDMFormFieldValueUtil;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.util.NumericDDMFormFieldUtil;
@@ -36,14 +37,20 @@ public class NumericDDMFormFieldValueRenderer
 	public String render(DDMFormFieldValue ddmFormFieldValue, Locale locale) {
 		Number number = getNumber(ddmFormFieldValue);
 
-		if (number != null) {
-			DecimalFormat decimalFormat =
-				NumericDDMFormFieldUtil.getDecimalFormat(locale);
-
-			return decimalFormat.format(number);
+		if (number == null) {
+			return StringPool.BLANK;
 		}
 
-		return StringPool.BLANK;
+		if (NumericDDMFormFieldValueUtil.hasLargeExponent(number)) {
+			Value value = ddmFormFieldValue.getValue();
+
+			return value.getString(value.getDefaultLocale());
+		}
+
+		DecimalFormat decimalFormat = NumericDDMFormFieldUtil.getDecimalFormat(
+			locale);
+
+		return decimalFormat.format(number);
 	}
 
 	protected Number getNumber(DDMFormFieldValue ddmFormFieldValue) {
@@ -61,7 +68,8 @@ public class NumericDDMFormFieldValueRenderer
 			DecimalFormat decimalFormat =
 				NumericDDMFormFieldUtil.getDecimalFormat(locale);
 
-			return decimalFormat.parse(valueString);
+			return decimalFormat.parse(
+				NumericDDMFormFieldUtil.getFormattedValue(locale, valueString));
 		}
 		catch (ParseException parseException) {
 			if (_log.isDebugEnabled()) {

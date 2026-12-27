@@ -7,7 +7,6 @@ package com.liferay.portal.settings.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
@@ -30,9 +29,6 @@ public class LegacyEditCompanyPortalSettingsConfigurationScreenWrapper
 		return _portalSettingsConfigurationScreenFactory.create(
 			new LegacyEditCompanyPortalSettingsConfigurationScreenContributor());
 	}
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private PortalSettingsConfigurationScreenFactory
@@ -63,7 +59,7 @@ public class LegacyEditCompanyPortalSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getName(Locale locale) {
-			return _language.get(locale, "general");
+			return "general";
 		}
 
 		@Override

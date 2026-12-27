@@ -173,7 +173,6 @@ public class CalendarIndexerIndexedFieldsTest
 		throws Exception {
 
 		map.put(Field.COMPANY_ID, String.valueOf(calendar.getCompanyId()));
-		map.put(Field.DEFAULT_LANGUAGE_ID, calendar.getDefaultLanguageId());
 		map.put(Field.ENTRY_CLASS_NAME, calendar.getModelClassName());
 		map.put(Field.ENTRY_CLASS_PK, String.valueOf(calendar.getCalendarId()));
 		map.put(Field.GROUP_ID, String.valueOf(calendar.getGroupId()));

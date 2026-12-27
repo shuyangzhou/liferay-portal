@@ -36,6 +36,11 @@ public class HighlightUtilTest {
 	@Test
 	public void testHighlight() {
 		assertHighlight(
+			"C++ in cafés and in a café", "[[C++]] in cafés and in a [[café]]",
+			"c++", "CAFÉ");
+		assertHighlight(
+			"Liferayの新規作成", "[[Liferay]]の[[新規]]作成", "liferay", "新規");
+		assertHighlight(
 			"open c:\\users now", "open [[c:\\users]] now", "c:\\users");
 		assertHighlight("price $5 total", "price [[$5]] total", "$5");
 

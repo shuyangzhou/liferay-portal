@@ -25,11 +25,6 @@ public class Fault implements Response {
 	}
 
 	@Override
-	public String getDescription() {
-		return _description;
-	}
-
-	@Override
 	public String toString() {
 		return StringBundler.concat("XML-RPC fault ", _code, " ", _description);
 	}

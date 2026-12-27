@@ -146,10 +146,6 @@ public class Fields implements Iterable<Field>, Serializable {
 		_fieldsMap.put(field.getName(), field);
 	}
 
-	public Field remove(String name) {
-		return _fieldsMap.remove(name);
-	}
-
 	protected List<Field> getFieldsList(boolean includePrivateFields) {
 		List<Field> fields = new ArrayList<>();
 

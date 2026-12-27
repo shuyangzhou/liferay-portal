@@ -61,7 +61,7 @@ public class CTConflictCheckerDispatchTaskExecutor
 				Map<Long, List<ConflictInfo>> conflictMap =
 					_ctCollectionLocalService.checkConflicts(ctCollection);
 
-				if (conflictMap.isEmpty()) {
+				if (!_hasUnresolvedConflictInfos(conflictMap)) {
 					return;
 				}
 
@@ -97,6 +97,20 @@ public class CTConflictCheckerDispatchTaskExecutor
 	@Override
 	public boolean isHiddenInUI() {
 		return true;
+	}
+
+	private boolean _hasUnresolvedConflictInfos(
+		Map<Long, List<ConflictInfo>> conflictMap) {
+
+		for (List<ConflictInfo> conflictInfos : conflictMap.values()) {
+			for (ConflictInfo conflictInfo : conflictInfos) {
+				if (!conflictInfo.isResolved()) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	@Reference

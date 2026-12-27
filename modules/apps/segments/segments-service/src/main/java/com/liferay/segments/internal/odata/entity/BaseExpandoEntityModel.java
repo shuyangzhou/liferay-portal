@@ -18,7 +18,7 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
@@ -106,8 +106,8 @@ public abstract class BaseExpandoEntityModel implements EntityModel {
 	protected ServiceComponentRuntime serviceComponentRuntime;
 
 	private Map<String, EntityField> _createEntityFieldsMap() {
-		_serviceRegistration = _bundleContext.registerService(
-			ModelListener.class, new ExpandoColumnModelListener(), null);
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			_bundleContext, new ExpandoColumnModelListener(), null);
 
 		return _createEntityFieldsMap(true);
 	}

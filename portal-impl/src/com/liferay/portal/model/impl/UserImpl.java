@@ -466,16 +466,7 @@ public class UserImpl extends UserBaseImpl {
 
 	@Override
 	public String getInitials() {
-		String initials = UserInitialsGeneratorUtil.getInitials(this);
-
-		if (initials == null) {
-			String firstInitial = StringUtil.shorten(getFirstName(), 1);
-			String lastInitial = StringUtil.shorten(getLastName(), 1);
-
-			initials = StringUtil.toUpperCase(firstInitial.concat(lastInitial));
-		}
-
-		return initials;
+		return UserInitialsGeneratorUtil.getInitials(this);
 	}
 
 	@Override

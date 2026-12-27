@@ -59,14 +59,19 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
 
 		DDMForm ddmForm = ddmFormField.getDDMForm();
+
 		ObjectDefinition objectDefinition = _getObjectDefinition(ddmFormField);
 
+		ObjectField objectField = _getObjectField(objectDefinition);
+
 		return HashMapBuilder.<String, Object>put(
-			"apiURL", _getAPIURL(ddmFormField, ddmFormFieldRenderingContext)
+			"apiURL",
+			_getAPIURL(
+				ddmFormField, ddmFormFieldRenderingContext, objectDefinition)
 		).put(
 			"inputName", ddmFormField.getName()
 		).put(
-			"labelKey", _getLabelKey(ddmFormField, objectDefinition)
+			"labelKey", _getLabelKey(ddmFormField, objectField)
 		).put(
 			"objectDefinitionDefaultLanguageId",
 			() -> {
@@ -84,8 +89,7 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 			GetterUtil.getLong(
 				ddmFormFieldRenderingContext.getProperty("objectEntryId"))
 		).put(
-			"objectFieldBusinessType",
-			_getObjectFieldBusinessType(objectDefinition)
+			"objectFieldBusinessType", _getObjectFieldBusinessType(objectField)
 		).put(
 			"parameterObjectFieldName",
 			GetterUtil.getString(
@@ -153,24 +157,10 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 		).build();
 	}
 
-	protected String getValue(String valueString) {
-		try {
-			JSONArray jsonArray = _jsonFactory.createJSONArray(valueString);
-
-			return GetterUtil.getString(jsonArray.get(0));
-		}
-		catch (JSONException jsonException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(jsonException);
-			}
-		}
-
-		return valueString;
-	}
-
 	private String _getAPIURL(
 		DDMFormField ddmFormField,
-		DDMFormFieldRenderingContext ddmFormFieldRenderingContext) {
+		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
+		ObjectDefinition objectDefinition) {
 
 		String apiURL = GetterUtil.getString(
 			ddmFormField.getProperty("apiURL"));
@@ -181,8 +171,6 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 
 		apiURL = _portal.getPortalURL(
 			ddmFormFieldRenderingContext.getHttpServletRequest());
-
-		ObjectDefinition objectDefinition = _getObjectDefinition(ddmFormField);
 
 		if (objectDefinition == null) {
 			return apiURL;
@@ -252,7 +240,7 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 	}
 
 	private String _getLabelKey(
-		DDMFormField ddmFormField, ObjectDefinition objectDefinition) {
+		DDMFormField ddmFormField, ObjectField objectField) {
 
 		String labelKey = GetterUtil.getString(
 			ddmFormField.getProperty("labelKey"));
@@ -260,8 +248,6 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 		if (Validator.isNotNull(labelKey)) {
 			return labelKey;
 		}
-
-		ObjectField objectField = _getObjectField(objectDefinition);
 
 		if (objectField == null) {
 			return "id";
@@ -280,7 +266,7 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 	private ObjectDefinition _getObjectDefinition(DDMFormField ddmFormField) {
 		return _objectDefinitionLocalService.fetchObjectDefinition(
 			GetterUtil.getLong(
-				getValue(
+				_getValue(
 					GetterUtil.getString(
 						ddmFormField.getProperty("objectDefinitionId")))));
 	}
@@ -296,16 +282,27 @@ public class ObjectRelationshipDDMFormFieldTemplateContextContributor
 			objectDefinition.getTitleObjectFieldId());
 	}
 
-	private String _getObjectFieldBusinessType(
-		ObjectDefinition objectDefinition) {
-
-		ObjectField objectField = _getObjectField(objectDefinition);
-
+	private String _getObjectFieldBusinessType(ObjectField objectField) {
 		if (objectField == null) {
 			return null;
 		}
 
 		return objectField.getBusinessType();
+	}
+
+	private String _getValue(String valueString) {
+		try {
+			JSONArray jsonArray = _jsonFactory.createJSONArray(valueString);
+
+			return GetterUtil.getString(jsonArray.get(0));
+		}
+		catch (JSONException jsonException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(jsonException);
+			}
+		}
+
+		return valueString;
 	}
 
 	private String _getValueKey(ObjectDefinition objectDefinition) {

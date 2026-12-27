@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -44,6 +44,9 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.portlet.test.MockLiferayPortletContext;
+
+import jakarta.portlet.Portlet;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -271,8 +274,15 @@ public class DispatchTriggerDisplayContextTest {
 		mockLiferayPortletRenderRequest.setAttribute(
 			JavaConstants.JAKARTA_PORTLET_RESPONSE,
 			mockLiferayPortletRenderResponse);
+		mockLiferayPortletRenderRequest.setAttribute(
+			MVCRenderConstants.
+				PORTLET_CONTEXT_OVERRIDE_REQUEST_ATTIBUTE_NAME_PREFIX +
+					"/view_dispatch_trigger.jsp",
+			new MockLiferayPortletContext("/view_dispatch_trigger.jsp"));
+		mockLiferayPortletRenderRequest.setParameter(
+			"mvcPath", "/view_dispatch_trigger.jsp");
 
-		_mvcRenderCommand.render(
+		_portlet.render(
 			mockLiferayPortletRenderRequest, mockLiferayPortletRenderResponse);
 
 		return mockLiferayPortletRenderRequest.getAttribute(
@@ -330,8 +340,8 @@ public class DispatchTriggerDisplayContextTest {
 	private MVCActionCommand _mvcActionCommand;
 
 	@Inject(
-		filter = "component.name=com.liferay.dispatch.web.internal.portlet.action.ViewDispatchTriggerMVCRenderCommand"
+		filter = "component.name=com.liferay.dispatch.web.internal.portlet.DispatchPortlet"
 	)
-	private MVCRenderCommand _mvcRenderCommand;
+	private Portlet _portlet;
 
 }

@@ -59,8 +59,8 @@ public class PortalWebResourcesUtil {
 		String requestURI, long defaultValue) {
 
 		for (String contextPath : _contextPathServiceTrackerMap.keySet()) {
-			if (requestURI.equals(Portal.PATH_MODULE) ||
-				contextPath.startsWith(requestURI)) {
+			if (requestURI.startsWith(contextPath + StringPool.SLASH) &&
+				!contextPath.endsWith(Portal.PATH_MODULE)) {
 
 				PortalWebResources portalWebResources =
 					_contextPathServiceTrackerMap.getService(contextPath);
@@ -70,19 +70,6 @@ public class PortalWebResourcesUtil {
 		}
 
 		return defaultValue;
-	}
-
-	public static String getPathResourceType(String path) {
-		for (String contextPath : _contextPathServiceTrackerMap.keySet()) {
-			if (path.contains(contextPath)) {
-				PortalWebResources portalWebResources =
-					_contextPathServiceTrackerMap.getService(contextPath);
-
-				return portalWebResources.getResourceType();
-			}
-		}
-
-		return null;
 	}
 
 	public static ServletContext getPathServletContext(String path) {

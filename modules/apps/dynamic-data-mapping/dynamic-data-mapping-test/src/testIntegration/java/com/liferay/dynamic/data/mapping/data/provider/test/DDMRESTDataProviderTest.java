@@ -55,6 +55,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.ws.rs.core.Application;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -182,9 +183,16 @@ public class DDMRESTDataProviderTest {
 
 		_ddmDataProvider.getData(ddmDataProviderRequest);
 
+		DDMDataProviderInstance ddmDataProviderInstance =
+			_ddmDataProviderInstanceLocalService.getDDMDataProviderInstance(
+				ddmDataProviderId);
+
+		Date modifiedDate = ddmDataProviderInstance.getModifiedDate();
+
 		String cacheKey = StringBundler.concat(
 			ddmDataProviderRequest.getDDMDataProviderId(), StringPool.AT,
-			_getCountryByNameURL, "?name=brazil");
+			modifiedDate.getTime(), StringPool.AT, _getCountryByNameURL,
+			"?name=brazil");
 
 		Class<?> clazz = _ddmDataProvider.getClass();
 

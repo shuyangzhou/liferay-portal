@@ -72,14 +72,6 @@ public class MenuItem implements Serializable {
 		return _externalURL;
 	}
 
-	public String getIcon() {
-		return _icon;
-	}
-
-	public String getId() {
-		return _id;
-	}
-
 	public String getName() {
 		return _name;
 	}
@@ -88,20 +80,8 @@ public class MenuItem implements Serializable {
 		return _url;
 	}
 
-	public void setChildren(List<MenuItem> children) {
-		_children = children;
-	}
-
 	public void setExternalURL(boolean externalURL) {
 		_externalURL = externalURL;
-	}
-
-	public void setIcon(String icon) {
-		_icon = icon;
-	}
-
-	public void setId(String id) {
-		_id = id;
 	}
 
 	public void setName(String name) {
@@ -134,8 +114,6 @@ public class MenuItem implements Serializable {
 
 			MenuItem menuItem = new MenuItem();
 
-			menuItem.setIcon("wiki-page");
-			menuItem.setId(String.valueOf(wikiPage.getPageId()));
 			menuItem.setName(title);
 			menuItem.setURL(portletURL.toString());
 
@@ -218,10 +196,8 @@ public class MenuItem implements Serializable {
 	private static final Pattern _pattern = Pattern.compile(
 		"(?:(?:==\\s(.*?)\\s==)*(?:\\Q[[\\E(.*?)\\Q]]\\E)*)*");
 
-	private List<MenuItem> _children = new LinkedList<>();
+	private final List<MenuItem> _children = new LinkedList<>();
 	private boolean _externalURL;
-	private String _icon;
-	private String _id;
 	private String _name;
 	private String _url;
 

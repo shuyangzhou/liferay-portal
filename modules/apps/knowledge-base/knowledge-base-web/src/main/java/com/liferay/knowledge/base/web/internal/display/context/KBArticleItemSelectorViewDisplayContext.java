@@ -73,11 +73,10 @@ public class KBArticleItemSelectorViewDisplayContext {
 	public KBArticleItemSelectorViewDisplayContext(
 		HttpServletRequest httpServletRequest,
 		InfoItemItemSelectorCriterion infoItemItemSelectorCriterion,
-		String itemSelectedEventName, PortletURL portletURL, boolean search) {
+		PortletURL portletURL, boolean search) {
 
 		_httpServletRequest = httpServletRequest;
 		_infoItemItemSelectorCriterion = infoItemItemSelectorCriterion;
-		_itemSelectedEventName = itemSelectedEventName;
 		_portletURL = portletURL;
 		_search = search;
 
@@ -563,7 +562,6 @@ public class KBArticleItemSelectorViewDisplayContext {
 	private String _displayStyle;
 	private final HttpServletRequest _httpServletRequest;
 	private final InfoItemItemSelectorCriterion _infoItemItemSelectorCriterion;
-	private final String _itemSelectedEventName;
 	private KBFolder _kbFolder;
 	private Long _kbFolderId;
 	private String _keywords;

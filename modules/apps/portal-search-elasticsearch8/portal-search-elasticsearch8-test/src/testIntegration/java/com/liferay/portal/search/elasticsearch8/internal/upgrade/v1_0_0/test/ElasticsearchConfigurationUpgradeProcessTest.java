@@ -7,6 +7,7 @@ package com.liferay.portal.search.elasticsearch8.internal.upgrade.v1_0_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
@@ -23,6 +24,8 @@ import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import java.util.Dictionary;
 import java.util.List;
 import java.util.Objects;
+
+import org.apache.felix.cm.PersistenceManager;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -49,11 +52,10 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 	@Before
 	public void setUp() throws Exception {
 		Configuration configuration = _getConfiguration(
-			ElasticsearchConfiguration.class.getName());
+			_CLASS_NAME_ELASTICSEARCH_CONFIGURATION);
 
-		_originalProperties = configuration.getProperties();
-
-		configuration.update(
+		ConfigurationTestUtil.saveConfiguration(
+			configuration,
 			HashMapDictionaryBuilder.putAll(
 				configuration.getProperties()
 			).put(
@@ -71,7 +73,9 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 			).build());
 
 		configuration = _getConfiguration(
-			_CLASS_NAME_ELASTICSEARCH_CONFIGURATION);
+			ElasticsearchConfiguration.class.getName());
+
+		_originalProperties = configuration.getProperties();
 
 		configuration.update(
 			HashMapDictionaryBuilder.putAll(
@@ -93,10 +97,8 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 
 	@After
 	public void tearDown() throws Exception {
-		Configuration configuration = _getConfiguration(
-			ElasticsearchConfiguration.class.getName());
-
-		configuration.update(_originalProperties);
+		ConfigurationTestUtil.saveConfiguration(
+			ElasticsearchConfiguration.class.getName(), _originalProperties);
 	}
 
 	@Test
@@ -137,6 +139,12 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 		Assert.assertEquals(
 			9202, GetterUtil.getInteger(properties.get("sidecarHttpPort")));
 		Assert.assertNull(properties.get("trackTotalHits"));
+
+		upgradeProcess.upgrade();
+
+		Assert.assertFalse(
+			_persistenceManager.exists(
+				_CLASS_NAME_ELASTICSEARCH_CONFIGURATION));
 	}
 
 	private Configuration _getConfiguration(String className) throws Exception {
@@ -177,6 +185,9 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 	private ConfigurationAdmin _configurationAdmin;
 
 	private Dictionary<String, Object> _originalProperties;
+
+	@Inject
+	private PersistenceManager _persistenceManager;
 
 	@Inject(
 		filter = "component.name=com.liferay.portal.search.elasticsearch8.internal.upgrade.registry.ElasticsearchUpgradeStepRegistrator"

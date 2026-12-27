@@ -175,10 +175,6 @@ public class JournalDDMStructuresDisplayContext {
 		return _orderByType;
 	}
 
-	public boolean isSearch() {
-		return Validator.isNotNull(_getKeywords());
-	}
-
 	private String _getKeywords() {
 		if (_keywords != null) {
 			return _keywords;

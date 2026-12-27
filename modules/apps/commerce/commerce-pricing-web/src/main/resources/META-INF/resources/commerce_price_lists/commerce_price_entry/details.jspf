@@ -62,7 +62,7 @@ boolean priceOnApplication = BeanParamUtil.getBoolean(commercePriceEntry, reques
 
 					<div class="row">
 						<div class="col-3">
-							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l1" name="discountLevel1" type="currency" value="<%= commercePriceEntryDisplayContext.getDiscountLevel1(commerceCurrency) %>" wrapperCssClass="discount-label-wrapper">
+							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l1" name="discountLevel1" type="currency" value="<%= commercePriceEntryDisplayContext.getFormattedDiscount(commerceCurrency, commercePriceEntry.getDiscountLevel1()) %>" wrapperCssClass="discount-label-wrapper">
 								<aui:validator name="min"><%= CommercePriceConstants.PRICE_VALUE_MIN %></aui:validator>
 								<aui:validator name="max"><%= CommercePriceConstants.PRICE_VALUE_MAX %></aui:validator>
 								<aui:validator name="number" />
@@ -70,7 +70,7 @@ boolean priceOnApplication = BeanParamUtil.getBoolean(commercePriceEntry, reques
 						</div>
 
 						<div class="col-3">
-							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l2" name="discountLevel2" type="currency" value="<%= commercePriceEntryDisplayContext.getDiscountLevel2(commerceCurrency) %>" wrapperCssClass="discount-label-wrapper">
+							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l2" name="discountLevel2" type="currency" value="<%= commercePriceEntryDisplayContext.getFormattedDiscount(commerceCurrency, commercePriceEntry.getDiscountLevel2()) %>" wrapperCssClass="discount-label-wrapper">
 								<aui:validator name="min"><%= CommercePriceConstants.PRICE_VALUE_MIN %></aui:validator>
 								<aui:validator name="max"><%= CommercePriceConstants.PRICE_VALUE_MAX %></aui:validator>
 								<aui:validator name="number" />
@@ -78,7 +78,7 @@ boolean priceOnApplication = BeanParamUtil.getBoolean(commercePriceEntry, reques
 						</div>
 
 						<div class="col-3">
-							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l3" name="discountLevel3" type="currency" value="<%= commercePriceEntryDisplayContext.getDiscountLevel3(commerceCurrency) %>" wrapperCssClass="discount-label-wrapper">
+							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l3" name="discountLevel3" type="currency" value="<%= commercePriceEntryDisplayContext.getFormattedDiscount(commerceCurrency, commercePriceEntry.getDiscountLevel3()) %>" wrapperCssClass="discount-label-wrapper">
 								<aui:validator name="min"><%= CommercePriceConstants.PRICE_VALUE_MIN %></aui:validator>
 								<aui:validator name="max"><%= CommercePriceConstants.PRICE_VALUE_MAX %></aui:validator>
 								<aui:validator name="number" />
@@ -86,7 +86,7 @@ boolean priceOnApplication = BeanParamUtil.getBoolean(commercePriceEntry, reques
 						</div>
 
 						<div class="col-3">
-							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l4" name="discountLevel4" type="currency" value="<%= commercePriceEntryDisplayContext.getDiscountLevel4(commerceCurrency) %>" wrapperCssClass="discount-label-wrapper">
+							<aui:input disabled="<%= discountDiscovery || priceOnApplication %>" ignoreRequestValue="<%= true %>" inlineField="<%= true %>" label="l4" name="discountLevel4" type="currency" value="<%= commercePriceEntryDisplayContext.getFormattedDiscount(commerceCurrency, commercePriceEntry.getDiscountLevel4()) %>" wrapperCssClass="discount-label-wrapper">
 								<aui:validator name="min"><%= CommercePriceConstants.PRICE_VALUE_MIN %></aui:validator>
 								<aui:validator name="max"><%= CommercePriceConstants.PRICE_VALUE_MAX %></aui:validator>
 								<aui:validator name="number" />

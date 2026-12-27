@@ -74,12 +74,6 @@ public class KBAttachmentItemSelectorViewDisplayContext {
 				_kbAttachmentItemSelectorView, FileEntry.class);
 	}
 
-	public KBAttachmentItemSelectorCriterion
-		getKBAttachmentItemSelectorCriterion() {
-
-		return _kbAttachmentItemSelectorCriterion;
-	}
-
 	public OrderByComparator<FileEntry> getOrderByComparator() {
 		return DLUtil.getRepositoryModelOrderByComparator(
 			RepositoryEntryBrowserTagUtil.getOrderByCol(_httpServletRequest),

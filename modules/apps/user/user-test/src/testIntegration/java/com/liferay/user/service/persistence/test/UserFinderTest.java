@@ -15,14 +15,18 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.TeamLocalService;
+import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
+import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.persistence.UserFinder;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -478,6 +482,35 @@ public class UserFinderTest {
 	}
 
 	@Test
+	public void testFindByKeywordsWithInheritedUserGroupRoles()
+		throws Exception {
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_SITE);
+
+		long[] roleIds = {role.getRoleId()};
+
+		_userGroupGroupRoleLocalService.addUserGroupGroupRoles(
+			_userGroup.getUserGroupId(), _group.getGroupId(), roleIds);
+		_userGroupRoleLocalService.addUserGroupRoles(
+			_groupUser.getUserId(), _group.getGroupId(), roleIds);
+
+		Assert.assertEquals(
+			ListUtil.fromArray(_groupUser, _userGroupUser),
+			_userFinder.findByKeywords(
+				TestPropsValues.getCompanyId(), null,
+				WorkflowConstants.STATUS_APPROVED,
+				LinkedHashMapBuilder.<String, Object>put(
+					"inherit", Boolean.TRUE
+				).put(
+					"userGroupRole", new Long[] {0L, role.getRoleId()}
+				).build(),
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				UserIdComparator.getInstance(true)));
+
+		_roleLocalService.deleteRole(role);
+	}
+
+	@Test
 	public void testFindBySocialUsers() throws Exception {
 		List<User> users = _userFinder.findBySocialUsers(
 			TestPropsValues.getCompanyId(), _groupUser.getUserId(),
@@ -540,5 +573,11 @@ public class UserFinderTest {
 
 	@Inject
 	private UserFinder _userFinder;
+
+	@Inject
+	private UserGroupGroupRoleLocalService _userGroupGroupRoleLocalService;
+
+	@Inject
+	private UserGroupRoleLocalService _userGroupRoleLocalService;
 
 }

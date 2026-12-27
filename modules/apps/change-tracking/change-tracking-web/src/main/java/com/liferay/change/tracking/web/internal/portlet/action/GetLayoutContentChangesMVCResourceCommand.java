@@ -103,8 +103,7 @@ public class GetLayoutContentChangesMVCResourceCommand
 
 			CTEntry ctEntry = _ctEntryLocalService.getCTEntry(ctEntryId);
 
-			if ((ctEntry == null) ||
-				!Objects.equals(
+			if (!Objects.equals(
 					_portal.getClassNameId(Layout.class),
 					ctEntry.getModelClassNameId())) {
 

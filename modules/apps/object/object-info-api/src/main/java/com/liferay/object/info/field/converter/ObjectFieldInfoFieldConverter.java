@@ -238,17 +238,12 @@ public class ObjectFieldInfoFieldConverter {
 
 			finalStep.attribute(
 				MultiselectInfoFieldType.OPTIONS,
-				TransformUtil.transform(
+				_getOptionInfoFieldTypes(
+					GetterUtil.getString(
+						ObjectFieldSettingUtil.getDefaultValue(
+							null, objectField, null)),
 					_listTypeEntryLocalService.getListTypeEntries(
-						objectField.getListTypeDefinitionId()),
-					listTypeEntry -> new OptionInfoFieldType(
-						Objects.equals(
-							ObjectFieldSettingUtil.getDefaultValue(
-								null, objectField, null),
-							listTypeEntry.getKey()),
-						new FunctionInfoLocalizedValue<>(
-							listTypeEntry::getName),
-						listTypeEntry.getKey())));
+						objectField.getListTypeDefinitionId())));
 		}
 		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PHONE_NUMBER)) {

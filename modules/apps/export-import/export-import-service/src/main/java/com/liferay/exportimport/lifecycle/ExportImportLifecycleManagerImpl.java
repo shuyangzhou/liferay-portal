@@ -28,25 +28,17 @@ public class ExportImportLifecycleManagerImpl
 		int code, int processFlag, String processId,
 		Serializable... arguments) {
 
-		ExportImportLifecycleEvent exportImportLifecycleEvent = _create(
-			code, processFlag, processId, arguments);
-
-		fireExportImportLifecycleEvent(exportImportLifecycleEvent);
-	}
-
-	protected void fireExportImportLifecycleEvent(
-		ExportImportLifecycleEvent exportImportLifecycleEvent) {
-
 		Message message = new Message();
 
-		message.put("exportImportLifecycleEvent", exportImportLifecycleEvent);
+		message.put(
+			"exportImportLifecycleEvent",
+			_create(code, processFlag, processId, arguments));
 
 		_messageBus.sendMessage(
 			DestinationNames.EXPORT_IMPORT_LIFECYCLE_EVENT_ASYNC,
 			message.clone());
 		_messageBus.sendMessage(
-			DestinationNames.EXPORT_IMPORT_LIFECYCLE_EVENT_SYNC,
-			message.clone());
+			DestinationNames.EXPORT_IMPORT_LIFECYCLE_EVENT_SYNC, message);
 	}
 
 	private ExportImportLifecycleEvent _create(

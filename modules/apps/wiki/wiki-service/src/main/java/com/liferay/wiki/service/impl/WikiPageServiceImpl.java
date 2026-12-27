@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Portal;
@@ -42,6 +43,7 @@ import com.liferay.wiki.constants.WikiConstants;
 import com.liferay.wiki.constants.WikiPageConstants;
 import com.liferay.wiki.constants.WikiPortletKeys;
 import com.liferay.wiki.engine.WikiEngineRenderer;
+import com.liferay.wiki.escape.WikiEscapeUtil;
 import com.liferay.wiki.exception.NoSuchPageException;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
@@ -250,7 +252,12 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 			nodeId, title, true, null);
 
 		if (page == null) {
-			return;
+			page = wikiPagePersistence.fetchByN_T_First(
+				nodeId, title, PageVersionComparator.getInstance(false));
+
+			if (page == null) {
+				return;
+			}
 		}
 
 		_wikiPageModelResourcePermission.check(
@@ -335,7 +342,14 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 		_wikiPageModelResourcePermission.check(
 			getPermissionChecker(), page, ActionKeys.DELETE);
 
-		wikiPagePersistence.remove(page);
+		if (wikiPagePersistence.countByN_T(nodeId, title) > 1) {
+			wikiPagePersistence.remove(page);
+		}
+		else {
+			_checkPermission(page);
+
+			wikiPageLocalService.deletePage(page);
+		}
 	}
 
 	/**
@@ -477,7 +491,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 		return _exportToRSS(
 			node.getName(), node.getDescription(), type, version, displayStyle,
-			feedURL, entryURL, attachmentURLPrefix, pages, false, null);
+			feedURL, entryURL, attachmentURLPrefix, pages, false,
+			LocaleUtil.getMostRelevantLocale());
 	}
 
 	@Override
@@ -772,7 +787,12 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 			nodeId, title, true, null);
 
 		if (page == null) {
-			return null;
+			page = wikiPagePersistence.fetchByN_T_First(
+				nodeId, title, PageVersionComparator.getInstance(false));
+
+			if (page == null) {
+				return null;
+			}
 		}
 
 		_wikiPageModelResourcePermission.check(
@@ -964,7 +984,9 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 			sb.append(entryURL);
 
 			if (entryURL.endsWith(StringPool.SLASH)) {
-				sb.append(URLCodec.encodeURL(page.getTitle()));
+				sb.append(
+					URLCodec.encodeURL(
+						WikiEscapeUtil.escapeName(page.getTitle())));
 			}
 
 			if (diff) {

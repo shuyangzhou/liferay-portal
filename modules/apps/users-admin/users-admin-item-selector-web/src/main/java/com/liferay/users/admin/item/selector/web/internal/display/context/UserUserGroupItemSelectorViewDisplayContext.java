@@ -16,14 +16,12 @@ import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.user.groups.admin.search.SetUserUserGroupChecker;
 import com.liferay.users.admin.item.selector.UserUserGroupItemSelectorCriterion;
 import com.liferay.users.admin.search.UserSearch;
-import com.liferay.users.admin.search.UserSearchTerms;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
@@ -56,32 +54,16 @@ public class UserUserGroupItemSelectorViewDisplayContext {
 			return _userSearch;
 		}
 
-		UserSearch userSearch = new UserSearch(_renderRequest, _portletURL);
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		UserSearchTerms searchTerms =
-			(UserSearchTerms)userSearch.getSearchTerms();
-
-		LinkedHashMap<String, Object> userParams = _getParams(themeDisplay);
-
-		userSearch.setResultsAndTotal(
-			() -> UserLocalServiceUtil.search(
-				themeDisplay.getCompanyId(), searchTerms.getKeywords(),
-				searchTerms.getStatus(), userParams, userSearch.getStart(),
-				userSearch.getEnd(), userSearch.getOrderByComparator()),
-			UserLocalServiceUtil.searchCount(
-				themeDisplay.getCompanyId(), searchTerms.getKeywords(),
-				searchTerms.getStatus(), userParams));
-
-		userSearch.setRowChecker(
+		_userSearch = UserSearchUtil.getUserSearch(
+			themeDisplay.getCompanyId(), _renderRequest, _portletURL,
 			new SetUserUserGroupChecker(
 				_renderResponse,
-				_userUserGroupItemSelectorCriterion.getUserGroupId()));
-
-		_userSearch = userSearch;
+				_userUserGroupItemSelectorCriterion.getUserGroupId()),
+			_getParams(themeDisplay));
 
 		return _userSearch;
 	}

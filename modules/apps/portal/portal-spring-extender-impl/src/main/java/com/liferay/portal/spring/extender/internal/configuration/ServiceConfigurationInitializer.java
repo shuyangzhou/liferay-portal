@@ -152,11 +152,6 @@ public class ServiceConfigurationInitializer {
 		implements ServiceComponentConfiguration {
 
 		@Override
-		public InputStream getHibernateInputStream() {
-			return _getInputStream("/META-INF/module-hbm.xml");
-		}
-
-		@Override
 		public InputStream getModelHintsExtInputStream() {
 			return _getInputStream("/META-INF/portlet-model-hints-ext.xml");
 		}
@@ -179,11 +174,6 @@ public class ServiceConfigurationInitializer {
 		@Override
 		public InputStream getSQLTablesInputStream() {
 			return _getInputStream("/META-INF/sql/tables.sql");
-		}
-
-		@Override
-		public String getServletContextName() {
-			return _bundle.getSymbolicName();
 		}
 
 		private InputStream _getInputStream(String location) {

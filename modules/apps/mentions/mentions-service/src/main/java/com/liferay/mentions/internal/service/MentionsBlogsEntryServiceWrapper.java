@@ -11,16 +11,19 @@ import com.liferay.blogs.service.BlogsEntryLocalServiceWrapper;
 import com.liferay.mentions.configuration.MentionsGroupServiceConfiguration;
 import com.liferay.mentions.util.MentionsNotifier;
 import com.liferay.mentions.util.MentionsUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceWrapper;
+import com.liferay.portal.kernel.servlet.taglib.ui.ImageSelector;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.io.Serializable;
 
+import java.util.Date;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -32,6 +35,31 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = ServiceWrapper.class)
 public class MentionsBlogsEntryServiceWrapper
 	extends BlogsEntryLocalServiceWrapper {
+
+	@Override
+	public BlogsEntry updateEntry(
+			long userId, long entryId, String title, String subtitle,
+			String urlTitle, String description, String content,
+			Date displayDate, boolean allowPingbacks, boolean allowTrackbacks,
+			String[] trackbacks, String coverImageCaption,
+			ImageSelector coverImageImageSelector,
+			ImageSelector smallImageImageSelector,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		BlogsEntry entry = _blogsEntryLocalService.getEntry(entryId);
+
+		if (entry.isApproved()) {
+			serviceContext.setAttribute("previousBody", entry.getContent());
+			serviceContext.setAttribute("previousBodyClassPK", entryId);
+		}
+
+		return super.updateEntry(
+			userId, entryId, title, subtitle, urlTitle, description, content,
+			displayDate, allowPingbacks, allowTrackbacks, trackbacks,
+			coverImageCaption, coverImageImageSelector, smallImageImageSelector,
+			serviceContext);
+	}
 
 	@Override
 	public BlogsEntry updateStatus(
@@ -47,7 +75,7 @@ public class MentionsBlogsEntryServiceWrapper
 		entry = super.updateStatus(
 			userId, entryId, status, serviceContext, workflowContext);
 
-		if ((status != WorkflowConstants.STATUS_APPROVED) ||
+		if (!entry.isApproved() ||
 			(oldStatus == WorkflowConstants.STATUS_IN_TRASH) ||
 			!MentionsUtil.isMentionsEnabled(
 				_portal.getSiteGroupId(entry.getGroupId()))) {
@@ -59,7 +87,8 @@ public class MentionsBlogsEntryServiceWrapper
 
 		if (Validator.isNull(contentURL)) {
 			serviceContext.setAttribute(
-				"contentURL", workflowContext.get("url"));
+				"contentURL",
+				_getContentURL(entry, serviceContext, workflowContext));
 		}
 
 		MentionsGroupServiceConfiguration mentionsGroupServiceConfiguration =
@@ -74,6 +103,24 @@ public class MentionsBlogsEntryServiceWrapper
 			serviceContext);
 
 		return entry;
+	}
+
+	private String _getContentURL(
+		BlogsEntry entry, ServiceContext serviceContext,
+		Map<String, Serializable> workflowContext) {
+
+		String contentURL = (String)workflowContext.get(
+			WorkflowConstants.CONTEXT_URL);
+
+		if (Validator.isNotNull(contentURL) ||
+			Validator.isNull(serviceContext.getLayoutFullURL())) {
+
+			return contentURL;
+		}
+
+		return StringBundler.concat(
+			serviceContext.getLayoutFullURL(), Portal.FRIENDLY_URL_SEPARATOR,
+			"blogs/", entry.getEntryId());
 	}
 
 	@Reference

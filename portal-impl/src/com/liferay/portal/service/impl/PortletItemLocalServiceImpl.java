@@ -6,13 +6,9 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.portal.kernel.bean.BeanReference;
-import com.liferay.portal.kernel.exception.NoSuchPortletItemException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.PortletItemNameException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.PortletItem;
-import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.persistence.UserPersistence;
@@ -84,33 +80,21 @@ public class PortletItemLocalServiceImpl
 			String className)
 		throws PortalException {
 
-		PortletItem portletItem = null;
+		PortletItem portletItem = portletItemPersistence.fetchByG_N_P_C(
+			groupId, name, portletId,
+			_classNameLocalService.getClassNameId(className));
 
-		try {
-			User user = _userPersistence.findByPrimaryKey(userId);
-
-			portletItem = getPortletItem(
-				groupId, name, portletId, PortletPreferences.class.getName());
-
-			portletItem.setUserId(userId);
-			portletItem.setUserName(user.getFullName());
-
-			portletItem = portletItemPersistence.update(portletItem);
-		}
-		catch (NoSuchPortletItemException noSuchPortletItemException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchPortletItemException);
-			}
-
-			portletItem = addPortletItem(
-				userId, groupId, name, portletId,
-				PortletPreferences.class.getName());
+		if (portletItem == null) {
+			return addPortletItem(userId, groupId, name, portletId, className);
 		}
 
-		return portletItem;
+		portletItem.setUserId(userId);
+
+		User user = _userPersistence.findByPrimaryKey(userId);
+
+		portletItem.setUserName(user.getFullName());
+
+		return portletItemPersistence.update(portletItem);
 	}
 
 	protected void validate(String name) throws PortalException {
@@ -118,9 +102,6 @@ public class PortletItemLocalServiceImpl
 			throw new PortletItemNameException();
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		PortletItemLocalServiceImpl.class);
 
 	@BeanReference(type = ClassNameLocalService.class)
 	private ClassNameLocalService _classNameLocalService;

@@ -238,6 +238,18 @@ public class DisplayPageTemplateResourceTest
 			() -> displayPageTemplateResource.deleteSiteDisplayPageTemplate(
 				irrelevantGroup.getExternalReferenceCode(),
 				liveGroupDisplayPageTemplate.getExternalReferenceCode()));
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateEntryTestUtil.getMasterLayoutPageTemplateEntry(
+				ServiceContextTestUtil.getServiceContext(
+					testGroup.getGroupId()),
+				WorkflowConstants.STATUS_APPROVED);
+
+		_assertProblemException(
+			"NOT_FOUND", null,
+			() -> displayPageTemplateResource.deleteSiteDisplayPageTemplate(
+				testGroup.getExternalReferenceCode(),
+				layoutPageTemplateEntry.getExternalReferenceCode()));
 	}
 
 	@Override
@@ -1907,7 +1919,9 @@ public class DisplayPageTemplateResourceTest
 		displayPageTemplateSettings.setOpenGraphSettings(
 			new DisplayPageTemplateOpenGraphSettings() {
 				{
-					setDescriptionTemplate(RandomTestUtil.randomString());
+					setDescriptionTemplate(
+						RandomTestUtil.randomString() + "\n" +
+							RandomTestUtil.randomString());
 					setImageAltTemplate(RandomTestUtil.randomString());
 					setImageTemplate(RandomTestUtil.randomString());
 					setTitleTemplate(RandomTestUtil.randomString());
@@ -1926,7 +1940,9 @@ public class DisplayPageTemplateResourceTest
 		displayPageTemplateSettings.setSeoSettings(
 			new DisplayPageTemplateSEOSettings() {
 				{
-					setDescriptionTemplate(RandomTestUtil.randomString());
+					setDescriptionTemplate(
+						RandomTestUtil.randomString() + "\n" +
+							RandomTestUtil.randomString());
 					setHtmlTitleTemplate(RandomTestUtil.randomString());
 					setRobots_i18n(
 						LocalizedMapUtil.getI18nMap(

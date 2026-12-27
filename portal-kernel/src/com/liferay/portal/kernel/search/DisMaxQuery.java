@@ -34,11 +34,6 @@ public class DisMaxQuery extends Query {
 		return _tieBreaker;
 	}
 
-	@Override
-	public boolean hasChildren() {
-		return !isEmpty();
-	}
-
 	public boolean isEmpty() {
 		return _queries.isEmpty();
 	}

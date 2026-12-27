@@ -11,7 +11,6 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureLinkLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLinkLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
-import com.liferay.dynamic.data.mapping.service.DDMTemplateVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
@@ -82,9 +81,6 @@ public class DDMCleanUpPortalInstanceLifecycleListener
 	}
 
 	private void _deleteDDMTemplate(DDMTemplate ddmTemplate) throws Exception {
-		_ddmTemplateVersionLocalService.deleteTemplateVersions(
-			ddmTemplate.getTemplateId());
-
 		_ddmTemplateLinkLocalService.deleteTemplateLinks(
 			ddmTemplate.getTemplateId());
 
@@ -105,8 +101,5 @@ public class DDMCleanUpPortalInstanceLifecycleListener
 
 	@Reference
 	private DDMTemplateLocalService _ddmTemplateLocalService;
-
-	@Reference
-	private DDMTemplateVersionLocalService _ddmTemplateVersionLocalService;
 
 }

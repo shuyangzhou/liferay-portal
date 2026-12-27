@@ -311,11 +311,6 @@ public class DBUpgrader {
 			new ServiceComponentConfiguration() {
 
 				@Override
-				public InputStream getHibernateInputStream() {
-					return null;
-				}
-
-				@Override
 				public InputStream getModelHintsExtInputStream() {
 					return null;
 				}
@@ -344,11 +339,6 @@ public class DBUpgrader {
 					return _classLoader.getResourceAsStream(
 						"com/liferay/portal/tools/sql/dependencies" +
 							"/portal-tables.sql");
-				}
-
-				@Override
-				public String getServletContextName() {
-					return ReleaseConstants.DEFAULT_SERVLET_CONTEXT_NAME;
 				}
 
 				private final ClassLoader _classLoader =

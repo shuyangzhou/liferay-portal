@@ -7,15 +7,8 @@ package com.liferay.layout.portlets.web.internal.portlet;
 
 import com.liferay.layout.portlets.web.internal.constants.LayoutsPortletsPortletKeys;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.servlet.SessionErrors;
 
 import jakarta.portlet.Portlet;
-import jakarta.portlet.PortletException;
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
-
-import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -44,20 +37,4 @@ import org.osgi.service.component.annotations.Component;
 	service = Portlet.class
 )
 public class LayoutPortletsPortlet extends MVCPortlet {
-
-	@Override
-	protected void doDispatch(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		if (SessionErrors.contains(
-				renderRequest, PrincipalException.getNestedClasses())) {
-
-			include("/error.jsp", renderRequest, renderResponse);
-		}
-		else {
-			super.doDispatch(renderRequest, renderResponse);
-		}
-	}
-
 }

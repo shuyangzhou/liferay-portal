@@ -20,6 +20,7 @@ import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.info.pagination.InfoPage;
+import com.liferay.info.pagination.Pagination;
 import com.liferay.info.type.WebImage;
 import com.liferay.layout.helper.LayoutWarningMessageHelper;
 import com.liferay.layout.list.retriever.DefaultLayoutListRetrieverContext;
@@ -76,18 +77,25 @@ public class LayoutWarningMessageHelperImpl
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		int totalCount = _getTotalCount(
-			collectionStyledLayoutStructureItem,
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY));
-
 		if (!Objects.equals(
 				collectionStyledLayoutStructureItem.getPaginationType(),
 				CollectionPaginationUtil.PAGINATION_TYPE_NONE) ||
 			(!collectionStyledLayoutStructureItem.isDisplayAllItems() &&
-			 (totalCount <= PropsValues.SEARCH_CONTAINER_PAGE_MAX_DELTA))) {
+			 (collectionStyledLayoutStructureItem.getNumberOfItems() <=
+				 PropsValues.SEARCH_CONTAINER_PAGE_MAX_DELTA))) {
 
 			return _jsonFactory.createJSONObject();
+		}
+
+		if (!collectionStyledLayoutStructureItem.isDisplayAllItems()) {
+			int totalCount = _getTotalCount(
+				collectionStyledLayoutStructureItem,
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY));
+
+			if (totalCount <= PropsValues.SEARCH_CONTAINER_PAGE_MAX_DELTA) {
+				return _jsonFactory.createJSONObject();
+			}
 		}
 
 		String mode = ParamUtil.getString(
@@ -373,6 +381,7 @@ public class LayoutWarningMessageHelperImpl
 
 		defaultLayoutListRetrieverContext.setConfiguration(
 			_getConfiguration(layoutObjectReferenceJSONObject));
+		defaultLayoutListRetrieverContext.setPagination(Pagination.of(1, 0));
 
 		Object infoItem = _getInfoItem(layoutObjectReferenceJSONObject);
 
@@ -391,9 +400,7 @@ public class LayoutWarningMessageHelperImpl
 				layoutObjectReferenceJSONObject),
 			defaultLayoutListRetrieverContext);
 
-		return Math.min(
-			collectionStyledLayoutStructureItem.getNumberOfItems(),
-			infoPage.getTotalCount());
+		return infoPage.getTotalCount();
 	}
 
 	private boolean _showWarningMessage(

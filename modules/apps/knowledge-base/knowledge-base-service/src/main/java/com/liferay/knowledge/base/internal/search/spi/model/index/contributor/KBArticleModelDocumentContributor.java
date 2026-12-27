@@ -40,8 +40,10 @@ public class KBArticleModelDocumentContributor
 
 	@Override
 	public void contribute(Document document, KBArticle kbArticle) {
-		document.addText(
-			Field.CONTENT, _htmlParser.extractText(kbArticle.getContent()));
+		String content = _htmlParser.extractText(kbArticle.getContent());
+
+		document.addText(Field.CONTENT, content);
+
 		document.addText(Field.DESCRIPTION, kbArticle.getDescription());
 		document.addKeyword(Field.FOLDER_ID, kbArticle.getKbFolderId());
 		document.addText(Field.TITLE, kbArticle.getTitle());
@@ -67,7 +69,7 @@ public class KBArticleModelDocumentContributor
 			document, kbArticle,
 			StringBundler.concat(
 				kbArticle.getTitle(), StringPool.PERIOD, StringPool.SPACE,
-				kbArticle.getContent()));
+				content));
 	}
 
 	@Reference

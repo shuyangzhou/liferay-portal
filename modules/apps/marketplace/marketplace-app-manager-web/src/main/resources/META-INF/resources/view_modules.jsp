@@ -24,9 +24,11 @@ portletDisplay.setURLBack(
 		"/view.jsp"
 	).buildString());
 
-renderResponse.setTitle(appDisplay.getDisplayTitle());
+if (appDisplay != null) {
+	renderResponse.setTitle(appDisplay.getDisplayTitle());
 
-MarketplaceAppManagerUtil.addPortletBreadcrumbEntry(appDisplay, request, renderResponse);
+	MarketplaceAppManagerUtil.addPortletBreadcrumbEntry(appDisplay, request, renderResponse);
+}
 %>
 
 <portlet:renderURL var="viewURL">

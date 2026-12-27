@@ -9,8 +9,6 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.Objects;
-
 /**
  * @author David Arques
  */
@@ -32,30 +30,6 @@ public class AssetCategoryMetric {
 		this(AssetVocabularyMetric.empty(), key, name, value);
 	}
 
-	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof AssetCategoryMetric)) {
-			return false;
-		}
-
-		AssetCategoryMetric assetCategoryMetric = (AssetCategoryMetric)object;
-
-		if (Objects.equals(
-				_assetVocabularyMetric,
-				assetCategoryMetric._assetVocabularyMetric) &&
-			Objects.equals(_key, assetCategoryMetric._key) &&
-			Objects.equals(_value, assetCategoryMetric._value)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	public AssetVocabularyMetric getAssetVocabularyMetric() {
 		return _assetVocabularyMetric;
 	}
@@ -70,11 +44,6 @@ public class AssetCategoryMetric {
 
 	public long getValue() {
 		return _value;
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(_assetVocabularyMetric, _key, _value);
 	}
 
 	public JSONObject toJSONObject(String vocabularyName) {

@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.monitoring.DataSampleProcessor;
 import com.liferay.portal.kernel.monitoring.MonitoringException;
+import com.liferay.portal.kernel.monitoring.PortletRequestType;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.monitoring.internal.statistics.RequestStatistics;
 
@@ -47,128 +48,55 @@ public class CompanyStatistics
 		}
 	}
 
-	public RequestStatistics getActionRequestStatistics(String portletId)
-		throws MonitoringException {
+	public RequestStatistics fetchRequestStatistics(
+		String portletId, PortletRequestType portletRequestType) {
 
 		PortletStatistics portletStatistics = _portletStatisticsByPortletId.get(
 			portletId);
 
 		if (portletStatistics == null) {
-			throw new MonitoringException(
-				"No statistics for portlet id " + portletId);
+			return null;
 		}
 
-		return portletStatistics.getActionRequestStatistics();
-	}
-
-	public Set<RequestStatistics> getActionRequestStatisticsSet() {
-		Set<RequestStatistics> actionStatisticsSet = new HashSet<>();
-
-		for (PortletStatistics portletStatistics :
-				_portletStatisticsByPortletId.values()) {
-
-			actionStatisticsSet.add(
-				portletStatistics.getActionRequestStatistics());
-		}
-
-		return actionStatisticsSet;
+		return portletStatistics.getRequestStatistics(portletRequestType);
 	}
 
 	public long getCompanyId() {
 		return _companyId;
 	}
 
-	public RequestStatistics getEventRequestStatistics(String portletId)
-		throws MonitoringException {
-
-		PortletStatistics portletStatistics = _portletStatisticsByPortletId.get(
-			portletId);
-
-		if (portletStatistics == null) {
-			throw new MonitoringException(
-				"No statistics for portlet id " + portletId);
-		}
-
-		return portletStatistics.getEventRequestStatistics();
-	}
-
-	public Set<RequestStatistics> getEventRequestStatisticsSet() {
-		Set<RequestStatistics> eventStatisticsSet = new HashSet<>();
-
-		for (PortletStatistics portletStatistics :
-				_portletStatisticsByPortletId.values()) {
-
-			eventStatisticsSet.add(
-				portletStatistics.getEventRequestStatistics());
-		}
-
-		return eventStatisticsSet;
-	}
-
-	public long getMaxTime() {
-		return _maxTime;
-	}
-
-	public long getMinTime() {
-		return _minTime;
-	}
-
 	public Collection<String> getPortletIds() {
 		return _portletStatisticsByPortletId.keySet();
 	}
 
-	public RequestStatistics getRenderRequestStatistics(String portletId)
+	public RequestStatistics getRequestStatistics(
+			String portletId, PortletRequestType portletRequestType)
 		throws MonitoringException {
 
-		PortletStatistics portletStatistics = _portletStatisticsByPortletId.get(
-			portletId);
+		RequestStatistics requestStatistics = fetchRequestStatistics(
+			portletId, portletRequestType);
 
-		if (portletStatistics == null) {
+		if (requestStatistics == null) {
 			throw new MonitoringException(
 				"No statistics for portlet id " + portletId);
 		}
 
-		return portletStatistics.getRenderRequestStatistics();
+		return requestStatistics;
 	}
 
-	public Set<RequestStatistics> getRenderRequestStatisticsSet() {
-		Set<RequestStatistics> renderStatisticsSet = new HashSet<>();
+	public Set<RequestStatistics> getRequestStatisticsSet(
+		PortletRequestType portletRequestType) {
+
+		Set<RequestStatistics> requestStatisticsSet = new HashSet<>();
 
 		for (PortletStatistics portletStatistics :
 				_portletStatisticsByPortletId.values()) {
 
-			renderStatisticsSet.add(
-				portletStatistics.getRenderRequestStatistics());
+			requestStatisticsSet.add(
+				portletStatistics.getRequestStatistics(portletRequestType));
 		}
 
-		return renderStatisticsSet;
-	}
-
-	public RequestStatistics getResourceRequestStatistics(String portletId)
-		throws MonitoringException {
-
-		PortletStatistics portletStatistics = _portletStatisticsByPortletId.get(
-			portletId);
-
-		if (portletStatistics == null) {
-			throw new MonitoringException(
-				"No statistics for portlet id " + portletId);
-		}
-
-		return portletStatistics.getResourceRequestStatistics();
-	}
-
-	public Set<RequestStatistics> getResourceRequestStatisticsSet() {
-		Set<RequestStatistics> resourceStatisticsSet = new HashSet<>();
-
-		for (PortletStatistics portletStatistics :
-				_portletStatisticsByPortletId.values()) {
-
-			resourceStatisticsSet.add(
-				portletStatistics.getResourceRequestStatistics());
-		}
-
-		return resourceStatisticsSet;
+		return requestStatisticsSet;
 	}
 
 	public String getWebId() {
@@ -198,21 +126,9 @@ public class CompanyStatistics
 		}
 
 		portletStatistics.processDataSample(portletRequestDataSample);
-
-		long duration = portletRequestDataSample.getDuration();
-
-		if (_maxTime < duration) {
-			_maxTime = duration;
-		}
-		else if (_minTime > duration) {
-			_minTime = duration;
-		}
 	}
 
 	public void reset() {
-		_maxTime = 0;
-		_minTime = 0;
-
 		for (PortletStatistics portletStatistics :
 				_portletStatisticsByPortletId.values()) {
 
@@ -221,8 +137,6 @@ public class CompanyStatistics
 	}
 
 	private final long _companyId;
-	private long _maxTime;
-	private long _minTime;
 	private final Map<String, PortletStatistics> _portletStatisticsByPortletId =
 		new ConcurrentHashMap<>();
 	private final String _webId;

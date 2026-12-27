@@ -183,6 +183,18 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 				() -> pageTemplateResource.deleteSitePageTemplate(
 					group.getExternalReferenceCode(),
 					RandomTestUtil.randomString())));
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateEntryTestUtil.getMasterLayoutPageTemplateEntry(
+				ServiceContextTestUtil.getServiceContext(
+					testGroup.getGroupId()),
+				WorkflowConstants.STATUS_APPROVED);
+
+		ProblemExceptionTestUtil.assertProblemException(
+			"NOT_FOUND", null,
+			() -> pageTemplateResource.deleteSitePageTemplate(
+				testGroup.getExternalReferenceCode(),
+				layoutPageTemplateEntry.getExternalReferenceCode()));
 	}
 
 	@Override
@@ -1451,6 +1463,16 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 			else {
 				Assert.assertNull(pageTemplate.getThumbnailURLReference());
 			}
+		}
+
+		_portletFileRepository.deletePortletFileEntry(
+			fileEntry.getFileEntryId());
+
+		page = pageTemplateResource.getSitePageTemplatesPage(
+			testGroup.getExternalReferenceCode(), null, null, null, null, null);
+
+		for (PageTemplate pageTemplate : page.getItems()) {
+			Assert.assertNull(pageTemplate.getThumbnailURLReference());
 		}
 	}
 

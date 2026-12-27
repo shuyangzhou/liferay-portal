@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.jazzy.InvalidWord;
 import com.liferay.portal.kernel.module.service.Snapshot;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Shinn Lok
@@ -28,20 +27,10 @@ public class WordsUtil {
 		return words.getDictionaryList();
 	}
 
-	public static Set<String> getDictionarySet() {
-		Words words = _wordsSnapshot.get();
-
-		return words.getDictionarySet();
-	}
-
 	public static String getRandomWord() {
 		Words words = _wordsSnapshot.get();
 
 		return words.getRandomWord();
-	}
-
-	public static Words getWords() {
-		return _wordsSnapshot.get();
 	}
 
 	public static boolean isDictionaryWord(String word) {

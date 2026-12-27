@@ -5,11 +5,9 @@
 
 package com.liferay.osgi.service.tracker.collections.map;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceReference;
 
 /**
  * @author Carlos Sierra Andrés
@@ -29,32 +27,6 @@ public final class ServiceReferenceMapperFactory {
 				bundleContext.ungetService(serviceReference);
 			}
 		};
-	}
-
-	public static <K, S> Function<BundleContext, ServiceReferenceMapper<K, S>>
-		createFromBiFunction(BiFunction<ServiceReference<S>, S, K> biFunction) {
-
-		return bundleContext -> (serviceReference, emitter) -> {
-			S service = bundleContext.getService(serviceReference);
-
-			try {
-				emitter.emit(biFunction.apply(serviceReference, service));
-			}
-			catch (Exception exception) {
-				bundleContext.ungetService(serviceReference);
-			}
-		};
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
-	 *             #createFromBiFunction(BiFunction)}
-	 */
-	@Deprecated
-	public static <K, S> Function<BundleContext, ServiceReferenceMapper<K, S>>
-		createFromFunction(BiFunction<ServiceReference<S>, S, K> biFunction) {
-
-		return createFromBiFunction(biFunction);
 	}
 
 	public static <K, S> ServiceReferenceMapper<K, S> createFromFunction(

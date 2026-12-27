@@ -13,11 +13,7 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface TransactionStatus {
 
-	public boolean isCompleted();
-
 	public boolean isNewTransaction();
-
-	public boolean isRollbackOnly();
 
 	public void suppressLifecycleListenerThrowable(Throwable throwable);
 

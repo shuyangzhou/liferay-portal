@@ -42,9 +42,7 @@ public class MonitoringMessageListener extends BaseMessageListener {
 
 		String namespace = dataSample.getNamespace();
 
-		Level level = _monitoringControl.getLevel(namespace);
-
-		if ((level != null) && level.equals(Level.OFF)) {
+		if (_monitoringControl.getLevel(namespace) == Level.OFF) {
 			return;
 		}
 

@@ -223,7 +223,7 @@ public class AdvancedFileSystemStore extends FileSystemStore {
 
 			String versionLabel = versionLabelFragment;
 
-			if (DLUtil.compareVersions(versionLabel, headVersionLabel) <= 0) {
+			if (DLUtil.compareVersions(versionLabel, headVersionLabel) < 0) {
 				continue;
 			}
 

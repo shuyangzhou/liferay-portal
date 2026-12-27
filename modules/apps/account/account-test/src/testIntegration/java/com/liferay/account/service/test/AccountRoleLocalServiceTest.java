@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -69,7 +70,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -316,12 +316,9 @@ public class AccountRoleLocalServiceTest {
 		Bundle bundle = FrameworkUtil.getBundle(
 			AccountRoleLocalServiceTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		ServiceRegistration<ModelListener<UserGroupRole>> serviceRegistration =
-			bundleContext.registerService(
-				(Class<ModelListener<UserGroupRole>>)
-					(Class<?>)ModelListener.class,
+			ModelListenerRegistrationUtil.register(
+				bundle.getBundleContext(),
 				new BaseModelListener<UserGroupRole>() {
 
 					@Override

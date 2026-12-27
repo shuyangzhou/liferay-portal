@@ -46,7 +46,6 @@ import com.liferay.portal.workflow.kaleo.model.KaleoNodeSetting;
 import com.liferay.portal.workflow.kaleo.model.KaleoTask;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskInstanceToken;
 import com.liferay.portal.workflow.kaleo.runtime.integration.internal.util.LazyWorkflowTaskAssigneeList;
-import com.liferay.portal.workflow.kaleo.runtime.integration.internal.util.WorkflowTaskAssigneesSupplier;
 import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionLocalService;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionLocalService;
@@ -76,10 +75,8 @@ public class KaleoWorkflowModelConverterImpl
 	public List<WorkflowTaskAssignee> getWorkflowTaskAssignees(
 		KaleoTaskInstanceToken kaleoTaskInstanceToken) {
 
-		WorkflowTaskAssigneesSupplier workflowTaskAssigneesSupplier =
-			new WorkflowTaskAssigneesSupplier(kaleoTaskInstanceToken);
-
-		return workflowTaskAssigneesSupplier.get();
+		return LazyWorkflowTaskAssigneeList.getWorkflowTaskAssignees(
+			kaleoTaskInstanceToken);
 	}
 
 	@Override

@@ -10,7 +10,6 @@ import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.service.ServiceContext;
 
 import java.util.List;
 import java.util.Locale;
@@ -80,28 +79,6 @@ public interface DDL {
 	public JSONArray getRecordsJSONArray(
 			List<DDLRecord> ddlRecords, boolean latestRecordVersion,
 			Locale locale)
-		throws Exception;
-
-	/**
-	 * Updates the record according to the form parameters passed in the
-	 * request. The request parameters are wrapped in the service context
-	 * parameter. If a record matching the record ID doesn't exist, a new record
-	 * is added. Otherwise, the existing record is updated.
-	 *
-	 * @param  recordId the record ID to update
-	 * @param  recordSetId the record set ID of the record
-	 * @param  mergeFields whether to perform the merge operation for the
-	 *         existing record. If <code>true</code>, all missing localized
-	 *         record values are updated for the existing record.
-	 * @param  checkPermission whether to use the permission checker to validate
-	 *         credentials
-	 * @param  serviceContext the service context to be applied
-	 * @return the record
-	 * @throws Exception if an unexpected exception occurred
-	 */
-	public DDLRecord updateRecord(
-			long recordId, long recordSetId, boolean mergeFields,
-			boolean checkPermission, ServiceContext serviceContext)
 		throws Exception;
 
 }

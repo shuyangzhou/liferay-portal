@@ -28,15 +28,10 @@ public interface EntityCache {
 	public <T extends CacheModel<?>> T fetchCacheModel(
 		Class<?> clazz, Serializable primaryKey, Class<T> cacheModelClass);
 
-	public Serializable getLocalCacheResult(
-		Class<?> clazz, Serializable primaryKey);
-
 	public PortalCache<Serializable, Serializable> getPortalCache(
 		Class<?> clazz);
 
 	public Serializable getResult(Class<?> clazz, Serializable primaryKey);
-
-	public void invalidate();
 
 	public void putResult(
 		Class<?> clazz, BaseModel<?> baseModel, boolean quiet,

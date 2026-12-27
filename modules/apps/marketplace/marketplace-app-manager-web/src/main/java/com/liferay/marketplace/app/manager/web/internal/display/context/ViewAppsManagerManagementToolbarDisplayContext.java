@@ -94,7 +94,7 @@ public class ViewAppsManagerManagementToolbarDisplayContext
 					String.format(
 						"%s: %s",
 						LanguageUtil.get(httpServletRequest, "category"),
-						LanguageUtil.get(httpServletRequest, category)));
+						getCategoryLabel(category)));
 			}
 		).add(
 			() -> !state.equals("all-statuses"),

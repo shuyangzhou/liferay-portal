@@ -50,8 +50,6 @@ public class MVCContextProducer {
 		_localeResolvers = BeanUtil.getBeanInstances(
 			_beanManager, LocaleResolver.class);
 
-		_localeResolvers.add(new LocaleResolverImpl());
-
 		Collections.sort(
 			_localeResolvers, new LocaleResolverPriorityComparator());
 	}

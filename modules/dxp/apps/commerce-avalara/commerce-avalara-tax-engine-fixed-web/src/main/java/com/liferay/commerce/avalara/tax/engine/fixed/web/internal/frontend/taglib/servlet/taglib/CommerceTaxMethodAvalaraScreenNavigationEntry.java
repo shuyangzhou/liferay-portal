@@ -28,9 +28,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -110,17 +107,14 @@ public class CommerceTaxMethodAvalaraScreenNavigationEntry
 	}
 
 	private void _setCompanies(HttpServletRequest httpServletRequest) {
-		Map<String, String> companies = new HashMap<>();
-
 		try {
-			companies = _commerceAvalaraConnector.getCompanyCodes();
+			httpServletRequest.setAttribute(
+				CommerceAvalaraWebKeys.AVALARA_COMPANIES,
+				_commerceAvalaraConnector.getCompanyCodes());
 		}
 		catch (Exception exception) {
 			_log.error(exception);
 		}
-
-		httpServletRequest.setAttribute(
-			CommerceAvalaraWebKeys.AVALARA_COMPANIES, companies);
 	}
 
 	private void _setJobPreviouslyRun(

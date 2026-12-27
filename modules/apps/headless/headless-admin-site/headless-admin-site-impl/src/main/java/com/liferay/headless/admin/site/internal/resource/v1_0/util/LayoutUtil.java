@@ -131,7 +131,7 @@ public class LayoutUtil {
 		throws Exception {
 
 		if (typeSettingsUnicodeProperties == null) {
-			typeSettingsUnicodeProperties = new UnicodeProperties();
+			typeSettingsUnicodeProperties = new UnicodeProperties(true);
 		}
 
 		if (pageSpecifications == null) {
@@ -449,6 +449,10 @@ public class LayoutUtil {
 			ServiceContext serviceContext)
 		throws Exception {
 
+		if (typeSettingsUnicodeProperties == null) {
+			typeSettingsUnicodeProperties = layout.getTypeSettingsProperties();
+		}
+
 		typeSettingsUnicodeProperties.putAll(
 			_getLastImportSettingsMap(serviceContext.getUserId()));
 
@@ -575,6 +579,10 @@ public class LayoutUtil {
 		throws Exception {
 
 		_setExpandoBridgeAttributes(pageSpecification, serviceContext);
+
+		if (typeSettingsUnicodeProperties == null) {
+			typeSettingsUnicodeProperties = layout.getTypeSettingsProperties();
+		}
 
 		typeSettingsUnicodeProperties.putAll(
 			_getLastImportSettingsMap(serviceContext.getUserId()));

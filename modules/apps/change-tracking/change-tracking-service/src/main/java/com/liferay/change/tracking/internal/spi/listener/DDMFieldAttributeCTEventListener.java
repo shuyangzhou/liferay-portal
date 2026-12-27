@@ -9,10 +9,10 @@ import com.liferay.change.tracking.internal.CTServiceRegistry;
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
+import com.liferay.change.tracking.util.CTPreviewURLUtil;
 import com.liferay.dynamic.data.mapping.model.DDMFieldAttribute;
 import com.liferay.portal.kernel.service.change.tracking.CTService;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.List;
 
@@ -50,21 +50,18 @@ public class DDMFieldAttributeCTEventListener implements CTEventListener {
 						continue;
 					}
 
-					String value = ddmFieldAttribute.getAttributeValue();
+					String attributeValue =
+						CTPreviewURLUtil.removePreviewCTCollectionId(
+							ctCollectionId,
+							ddmFieldAttribute.getAttributeValue());
 
-					String parameter =
-						"previewCTCollectionId=" + ctCollectionId;
+					if (attributeValue.equals(
+							ddmFieldAttribute.getAttributeValue())) {
 
-					while (value.contains(parameter)) {
-						int index = value.indexOf(parameter);
-
-						value = StringUtil.removeSubstring(
-							value,
-							value.substring(
-								index - 1, index + parameter.length()));
+						continue;
 					}
 
-					ddmFieldAttribute.setAttributeValue(value);
+					ddmFieldAttribute.setAttributeValue(attributeValue);
 
 					ddmFieldAttributeCTPersistence.update(ddmFieldAttribute);
 				}

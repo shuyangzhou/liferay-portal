@@ -80,8 +80,6 @@ public class RenameFragmentCompositionMVCActionCommand
 
 		return PortletURLBuilder.createRenderURL(
 			_portal.getLiferayPortletResponse(actionResponse)
-		).setMVCRenderCommandName(
-			"/fragment/view_fragment_entries"
 		).setParameter(
 			"fragmentCollectionId",
 			fragmentComposition.getFragmentCollectionId()

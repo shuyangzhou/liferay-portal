@@ -44,10 +44,8 @@ public class NumericDDMFormFieldUtil {
 			return value;
 		}
 
-		DecimalFormat decimalFormat = getDecimalFormat(locale);
-
 		DecimalFormatSymbols decimalFormatSymbols =
-			decimalFormat.getDecimalFormatSymbols();
+			DecimalFormatSymbols.getInstance(locale);
 
 		return StringUtil.replace(
 			value, value.charAt(NumberUtil.getDecimalSeparatorIndex(value)),

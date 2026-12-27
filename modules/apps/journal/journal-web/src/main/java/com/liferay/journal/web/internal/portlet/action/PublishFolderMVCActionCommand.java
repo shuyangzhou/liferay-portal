@@ -76,22 +76,21 @@ public class PublishFolderMVCActionCommand extends BaseMVCActionCommand {
 		List<StagedModel> stagedModels = new ArrayList<>();
 
 		try {
-			List<Object> childObjects =
-				_journalFolderLocalService.getFoldersAndArticles(
-					journalFolder.getGroupId(), journalFolder.getFolderId());
+			boolean includeVersionHistory =
+				JournalUtil.isIncludeVersionHistory();
+			StagedModelDataHandler<JournalArticle> stagedModelDataHandler =
+				_getStagedModelDataHandler();
 
-			for (Object childObject : childObjects) {
+			for (Object childObject :
+					_journalFolderLocalService.getFoldersAndArticles(
+						journalFolder.getGroupId(),
+						journalFolder.getFolderId())) {
+
 				if (childObject instanceof JournalFolder) {
 					stagedModels.add((JournalFolder)childObject);
 				}
 				else if (childObject instanceof JournalArticle) {
 					JournalArticle journalArticle = (JournalArticle)childObject;
-
-					boolean includeVersionHistory =
-						JournalUtil.isIncludeVersionHistory();
-
-					StagedModelDataHandler<JournalArticle>
-						stagedModelDataHandler = _getStagedModelDataHandler();
 
 					List<JournalArticle> journalArticles = new ArrayList<>();
 

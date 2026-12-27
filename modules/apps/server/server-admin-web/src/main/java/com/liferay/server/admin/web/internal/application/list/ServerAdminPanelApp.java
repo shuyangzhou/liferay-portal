@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.server.admin.web.internal.constants.ServerAdminNavigationEntryConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -53,7 +54,7 @@ public class ServerAdminPanelApp extends BasePanelApp {
 				WebKeys.THEME_DISPLAY);
 
 		return TransformUtil.unsafeTransformToList(
-			_TABS1_NAMES,
+			ServerAdminNavigationEntryConstants.TABS1_NAMES,
 			tabs1 -> new PanelAppNavigationItem(
 				_language.get(LocaleUtil.ENGLISH, tabs1),
 				PortletURLBuilder.create(
@@ -70,12 +71,6 @@ public class ServerAdminPanelApp extends BasePanelApp {
 	public Portlet getPortlet() {
 		return _portlet;
 	}
-
-	private static final String[] _TABS1_NAMES = {
-		"resources", "log-levels", "properties", "database-migration",
-		"document-migration", "external-services", "friendly-urls", "script",
-		"shutdown", "production-readiness"
-	};
 
 	@Reference
 	private Language _language;

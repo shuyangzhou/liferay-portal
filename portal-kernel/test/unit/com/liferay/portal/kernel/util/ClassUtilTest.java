@@ -7,16 +7,11 @@ package com.liferay.portal.kernel.util;
 
 import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
 
-import java.io.File;
-import java.io.IOException;
 import java.io.StringReader;
 
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import java.util.AbstractList;
 import java.util.ArrayList;
@@ -114,17 +109,8 @@ public class ClassUtilTest {
 		_testGetClasses("@interface A", "A");
 		_testGetClasses(" @%");
 		_testGetClasses("A");
-	}
 
-	@Test
-	public void testGetClassesWithFile() throws IOException {
-		_testGetClassesWithFile("TestClass.java", null);
-		_testGetClassesWithFile(
-			"TestClass.java", "@Annotation({A.class,B.class} TestClass", "A",
-			"B", "Annotation");
-		_testGetClassesWithFile(
-			"TestClass.txt", "@Annotation({A.class,B.class} TestClass", "A",
-			"B", "Annotation", "TestClass");
+		_testGetClassesWithClassName();
 	}
 
 	@Test
@@ -182,31 +168,12 @@ public class ClassUtilTest {
 		Assert.assertEquals(expectedClassNames, actualClassNames);
 	}
 
-	private void _testGetClassesWithFile(
-			String fileName, String fileContent, String... expectedClasses)
-		throws IOException {
-
-		Path tempDirPath = Files.createTempDirectory(
-			ClassUtilTest.class.getName());
-
-		File file = new File(tempDirPath.toFile(), fileName);
-
-		if (fileContent == null) {
-			file.createNewFile();
-		}
-		else {
-			Files.write(file.toPath(), Collections.singleton(fileContent));
-		}
-
-		Set<String> expectedClassNames = new HashSet<>();
-
-		if (expectedClasses != null) {
-			Collections.addAll(expectedClassNames, expectedClasses);
-		}
-
-		Set<String> actualClassNames = ClassUtil.getClasses(file);
-
-		Assert.assertEquals(expectedClassNames, actualClassNames);
+	private void _testGetClassesWithClassName() throws Exception {
+		Assert.assertEquals(
+			SetUtil.fromArray("A", "Annotation", "B"),
+			ClassUtil.getClasses(
+				new StringReader("@Annotation({A.class,B.class} TestClass"),
+				"TestClass"));
 	}
 
 }

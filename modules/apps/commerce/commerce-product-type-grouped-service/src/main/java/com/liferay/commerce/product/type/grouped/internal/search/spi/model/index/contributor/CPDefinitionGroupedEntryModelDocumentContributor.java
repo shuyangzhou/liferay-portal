@@ -46,7 +46,8 @@ public class CPDefinitionGroupedEntryModelDocumentContributor
 				"cpDefinitionId", cpDefinition.getCPDefinitionId());
 
 			CPDefinition entryCPDefinition =
-				cpDefinitionGroupedEntry.getEntryCPDefinition();
+				_cpDefinitionLocalService.fetchCPDefinitionByCProductId(
+					cpDefinitionGroupedEntry.getEntryCProductId(), false);
 
 			List<String> languageIds =
 				_cpDefinitionLocalService.
@@ -63,7 +64,7 @@ public class CPDefinitionGroupedEntryModelDocumentContributor
 			}
 
 			String cpDefinitionDefaultLanguageId =
-				_localization.getDefaultLanguageId(entryCPDefinition.getName());
+				entryCPDefinition.getDefaultLanguageId();
 
 			document.addText(
 				"entryCPDefinitionName",

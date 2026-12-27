@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.dao.orm.EntityCacheUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 import com.liferay.portal.model.impl.UserImpl;
 
 import java.util.Objects;
@@ -16,6 +17,9 @@ import java.util.Objects;
 /**
  * @author Preston Crary
  */
+@OSGiBeanProperties(
+	property = "model.class.name=com.liferay.portal.kernel.model.User"
+)
 public class UserModelListener extends BaseModelListener<User> {
 
 	@Override

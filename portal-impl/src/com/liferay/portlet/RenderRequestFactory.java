@@ -27,17 +27,6 @@ public class RenderRequestFactory {
 		HttpServletRequest httpServletRequest, Portlet portlet,
 		InvokerPortlet invokerPortlet, PortletContext portletContext,
 		WindowState windowState, PortletMode portletMode,
-		PortletPreferences portletPreferences) {
-
-		return create(
-			httpServletRequest, portlet, invokerPortlet, portletContext,
-			windowState, portletMode, portletPreferences, 0);
-	}
-
-	public static LiferayRenderRequest create(
-		HttpServletRequest httpServletRequest, Portlet portlet,
-		InvokerPortlet invokerPortlet, PortletContext portletContext,
-		WindowState windowState, PortletMode portletMode,
 		PortletPreferences portletPreferences, long plid) {
 
 		RenderRequestImpl renderRequestImpl = new RenderRequestImpl();

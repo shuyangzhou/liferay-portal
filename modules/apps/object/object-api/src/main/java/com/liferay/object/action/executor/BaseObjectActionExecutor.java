@@ -5,7 +5,11 @@
 
 package com.liferay.object.action.executor;
 
+import com.liferay.object.constants.ObjectActionConstants;
+import com.liferay.object.service.ObjectActionLocalServiceUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
@@ -23,9 +27,22 @@ public abstract class BaseObjectActionExecutor implements ObjectActionExecutor {
 
 		TransactionCallbackUtil.registerCommitCallback(
 			() -> {
-				doExecute(
-					companyId, objectActionId, parametersUnicodeProperties,
-					payloadJSONObject, userId);
+				try {
+					doExecute(
+						companyId, objectActionId, parametersUnicodeProperties,
+						payloadJSONObject, userId);
+				}
+				catch (Exception exception) {
+					_updateStatus(
+						objectActionId, ObjectActionConstants.STATUS_FAILED);
+
+					throw exception;
+				}
+
+				if (!isAsync()) {
+					_updateStatus(
+						objectActionId, ObjectActionConstants.STATUS_SUCCESS);
+				}
 
 				return null;
 			});
@@ -36,5 +53,24 @@ public abstract class BaseObjectActionExecutor implements ObjectActionExecutor {
 			UnicodeProperties parametersUnicodeProperties,
 			JSONObject payloadJSONObject, long userId)
 		throws Exception;
+
+	protected boolean isAsync() {
+		return false;
+	}
+
+	private void _updateStatus(long objectActionId, int status) {
+		try {
+			ObjectActionLocalServiceUtil.updateStatus(objectActionId, status);
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to update the status of object action " +
+					objectActionId,
+				exception);
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		BaseObjectActionExecutor.class);
 
 }

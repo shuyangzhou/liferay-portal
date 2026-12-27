@@ -35,14 +35,6 @@ public class UploadServletRequestConfigurationProviderUtil {
 		return getMaxSize() + _UPLOAD_MAX_SIZE_PADDING;
 	}
 
-	public static long getMaxTries() {
-		UploadServletRequestConfigurationProvider
-			uploadServletRequestConfigurationProvider =
-				_uploadServletRequestConfigurationProviderSnapshot.get();
-
-		return uploadServletRequestConfigurationProvider.getMaxTries();
-	}
-
 	public static String getTempDir() {
 		UploadServletRequestConfigurationProvider
 			uploadServletRequestConfigurationProvider =

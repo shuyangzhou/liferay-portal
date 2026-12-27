@@ -53,6 +53,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -1112,6 +1113,40 @@ public class WikiPageLocalServiceTest {
 	}
 
 	@Test
+	public void testRenamePageToUsedTitle() throws Exception {
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+		WikiPage usedTitlePage = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		Assert.assertThrows(
+			DuplicatePageException.class,
+			() -> _wikiPageLocalService.renamePage(
+				TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
+				usedTitlePage.getTitle(), true, serviceContext));
+
+		Assert.assertNotNull(
+			_wikiPageLocalService.fetchPage(
+				_node.getNodeId(), usedTitlePage.getTitle()));
+
+		_wikiPageLocalService.renamePage(
+			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
+			"New Title", true, serviceContext);
+		_wikiPageLocalService.renamePage(
+			TestPropsValues.getUserId(), _node.getNodeId(), "New Title",
+			page.getTitle(), true, serviceContext);
+
+		WikiPage renamedPage = _wikiPageLocalService.getPage(
+			_node.getNodeId(), page.getTitle());
+
+		Assert.assertEquals(
+			page.getResourcePrimKey(), renamedPage.getResourcePrimKey());
+	}
+
+	@Test
 	@TestInfo({"LPD-115329", "LPS-67282"})
 	public void testRenamePageWithDraftVersion() throws Exception {
 		WikiPage page = WikiTestUtil.addPage(
@@ -1177,6 +1212,57 @@ public class WikiPageLocalServiceTest {
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		WikiPageLocalServiceUtil.getPage(_node.getNodeId(), "New Title");
+	}
+
+	@Test
+	public void testRenamePageWithWorkflowRenamesPageAfterUpdateStatus()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		WikiPage page = WikiTestUtil.updatePage(
+			WikiTestUtil.addPage(_group.getGroupId(), _node.getNodeId(), true),
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			serviceContext);
+
+		_wikiPageLocalService.renamePage(
+			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
+			"New Title", true, serviceContext);
+
+		Assert.assertEquals(
+			2,
+			_wikiPageLocalService.getPagesCount(
+				_node.getNodeId(), page.getTitle()));
+		Assert.assertThrows(
+			PageVersionException.class,
+			() -> _wikiPageLocalService.renamePage(
+				TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
+				"Other Title", true, serviceContext));
+		Assert.assertThrows(
+			PageVersionException.class,
+			() -> WikiTestUtil.updatePage(
+				page, TestPropsValues.getUserId(),
+				RandomTestUtil.randomString(), serviceContext));
+
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
+
+		_wikiPageLocalService.updateStatus(
+			TestPropsValues.getUserId(),
+			_wikiPageLocalService.getLatestPage(
+				_node.getNodeId(), "New Title", WorkflowConstants.STATUS_ANY,
+				false),
+			WorkflowConstants.STATUS_APPROVED, serviceContext,
+			HashMapBuilder.<String, Serializable>put(
+				WorkflowConstants.CONTEXT_COMMAND, Constants.RENAME
+			).build());
+
+		Assert.assertEquals(
+			3,
+			_wikiPageLocalService.getPagesCount(
+				_node.getNodeId(), "New Title"));
 	}
 
 	@Test

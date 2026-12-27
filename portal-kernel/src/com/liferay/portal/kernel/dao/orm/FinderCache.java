@@ -28,8 +28,6 @@ public interface FinderCache {
 		FinderPath finderPath, Object[] args,
 		BasePersistence<?> basePersistence);
 
-	public void invalidate();
-
 	public default void putResult(
 		FinderPath finderPath, BaseModel<?> baseModel) {
 

@@ -24,7 +24,6 @@ import com.liferay.social.kernel.model.SocialActivityFeedEntry;
 import com.liferay.social.kernel.model.SocialActivityInterpreter;
 import com.liferay.social.kernel.model.SocialActivitySet;
 import com.liferay.social.kernel.model.impl.SocialActivityInterpreterImpl;
-import com.liferay.social.kernel.model.impl.SocialRequestInterpreterImpl;
 import com.liferay.social.kernel.service.SocialActivityLocalService;
 import com.liferay.social.kernel.service.SocialActivitySetLocalService;
 import com.liferay.social.kernel.service.persistence.SocialActivityPersistence;
@@ -74,20 +73,10 @@ public class SocialActivityInterpreterLocalServiceImpl
 					ServiceReference<SocialActivityInterpreter>
 						serviceReference) {
 
-					SocialActivityInterpreter activityInterpreter =
-						_bundleContext.getService(serviceReference);
-
-					if (!(activityInterpreter instanceof
-							SocialRequestInterpreterImpl)) {
-
-						String portletId = (String)serviceReference.getProperty(
-							"jakarta.portlet.name");
-
-						activityInterpreter = new SocialActivityInterpreterImpl(
-							portletId, activityInterpreter);
-					}
-
-					return activityInterpreter;
+					return new SocialActivityInterpreterImpl(
+						(String)serviceReference.getProperty(
+							"jakarta.portlet.name"),
+						_bundleContext.getService(serviceReference));
 				}
 
 				@Override

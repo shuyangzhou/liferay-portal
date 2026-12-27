@@ -35,12 +35,14 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.SubscriptionSender;
 
 import java.io.IOException;
+
+import java.text.Format;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -101,6 +103,16 @@ public class FlagsRequestMessageListener extends BaseMessageListener {
 
 		long companyId = serviceContext.getCompanyId();
 
+		// Configuration
+
+		FlagsGroupServiceConfiguration flagsGroupServiceConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				FlagsGroupServiceConfiguration.class, companyId);
+
+		if (!flagsGroupServiceConfiguration.emailEntryAddedEnabled()) {
+			return;
+		}
+
 		// Group
 
 		Layout layout = _layoutLocalService.getLayout(serviceContext.getPlid());
@@ -109,54 +121,15 @@ public class FlagsRequestMessageListener extends BaseMessageListener {
 
 		// Reporter user
 
-		String reporterUserName = null;
-		String reporterEmailAddress = null;
-
 		User reporterUser = _userLocalService.getUserById(
 			serviceContext.getUserId());
 
-		Locale locale = LocaleUtil.getDefault();
-
-		if (reporterUser.isGuestUser()) {
-			reporterUserName = _language.get(locale, "anonymous");
-		}
-		else {
-			reporterUserName = reporterUser.getFullName();
-			reporterEmailAddress = reporterUser.getEmailAddress();
-		}
-
 		// Reported user
-
-		String reportedUserName = StringPool.BLANK;
-		String reportedEmailAddress = StringPool.BLANK;
-		String reportedURL = StringPool.BLANK;
 
 		User reportedUser = _userLocalService.getUserById(
 			flagsRequest.getReportedUserId());
 
-		if (reportedUser.isGuestUser()) {
-			reportedUserName = group.getDescriptiveName();
-		}
-		else {
-			reportedUserName = reportedUser.getFullName();
-			reportedEmailAddress = reportedUser.getEmailAddress();
-			reportedURL = flagsRequest.getReportedUserURL();
-		}
-
-		// Content
-
-		String contentType = ResourceActionsUtil.getModelResource(
-			locale, flagsRequest.getClassName());
-
-		// Reason
-
-		String reason = _language.get(locale, flagsRequest.getReason());
-
 		// Email
-
-		FlagsGroupServiceConfiguration flagsGroupServiceConfiguration =
-			_configurationProvider.getCompanyConfiguration(
-				FlagsGroupServiceConfiguration.class, companyId);
 
 		String fromName = flagsGroupServiceConfiguration.emailFromName();
 		String fromAddress = flagsGroupServiceConfiguration.emailFromAddress();
@@ -176,13 +149,8 @@ public class FlagsRequestMessageListener extends BaseMessageListener {
 		for (User user : users) {
 			try {
 				_notify(
-					reporterUser.getUserId(), group, reporterEmailAddress,
-					reporterUserName, reportedEmailAddress, reportedUserName,
-					reportedURL, flagsRequest.getClassPK(),
-					flagsRequest.getContentTitle(), contentType,
-					flagsRequest.getContentURL(), reason, fromName, fromAddress,
-					user.getFullName(), user.getEmailAddress(), subject, body,
-					serviceContext);
+					body, flagsRequest, fromAddress, fromName, group,
+					reportedUser, reporterUser, subject, user);
 			}
 			catch (IOException ioException) {
 				if (_log.isWarnEnabled()) {
@@ -262,39 +230,75 @@ public class FlagsRequestMessageListener extends BaseMessageListener {
 	}
 
 	private void _notify(
-			long reporterUserId, Group group, String reporterEmailAddress,
-			String reporterUserName, String reportedEmailAddress,
-			String reportedUserName, String reportedUserURL, long contentId,
-			String contentTitle, String contentType, String contentURL,
-			String reason, String fromName, String fromAddress, String toName,
-			String toAddress, String subject, String body,
-			ServiceContext serviceContext)
+			String body, FlagsRequest flagsRequest, String fromAddress,
+			String fromName, Group group, User reportedUser, User reporterUser,
+			String subject, User user)
 		throws Exception {
 
-		Date date = new Date();
+		// Reporter user
+
+		Locale locale = user.getLocale();
+		String reporterEmailAddress = null;
+		String reporterUserName = null;
+
+		if (reporterUser.isGuestUser()) {
+			reporterUserName = _language.get(locale, "anonymous");
+		}
+		else {
+			reporterUserName = reporterUser.getFullName();
+			reporterEmailAddress = reporterUser.getEmailAddress();
+		}
+
+		// Reported user
+
+		String reportedEmailAddress = StringPool.BLANK;
+		String reportedUserName = StringPool.BLANK;
+		String reportedUserURL = StringPool.BLANK;
+		String siteName = _getGroupDescriptiveName(group, locale);
+
+		if (reportedUser.isGuestUser()) {
+			reportedUserName = siteName;
+		}
+		else {
+			reportedUserName = reportedUser.getFullName();
+			reportedEmailAddress = reportedUser.getEmailAddress();
+			reportedUserURL = flagsRequest.getReportedUserURL();
+		}
+
+		// Email
 
 		SubscriptionSender subscriptionSender = new SubscriptionSender();
 
 		subscriptionSender.setBody(body);
+
+		Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(
+			locale, user.getTimeZone());
+
 		subscriptionSender.setContextAttributes(
-			"[$CONTENT_ID$]", contentId, "[$CONTENT_TITLE$]", contentTitle,
-			"[$CONTENT_TYPE$]", contentType, "[$CONTENT_URL$]", contentURL,
-			"[$DATE$]", date.toString(), "[$REASON$]", reason,
+			"[$CONTENT_ID$]", flagsRequest.getClassPK(), "[$CONTENT_TITLE$]",
+			flagsRequest.getContentTitle(), "[$CONTENT_TYPE$]",
+			ResourceActionsUtil.getModelResource(
+				locale, flagsRequest.getClassName()),
+			"[$CONTENT_URL$]", flagsRequest.getContentURL(), "[$DATE$]",
+			dateTimeFormat.format(new Date()), "[$REASON$]",
+			_language.get(locale, flagsRequest.getReason()),
 			"[$REPORTED_USER_ADDRESS$]", reportedEmailAddress,
 			"[$REPORTED_USER_NAME$]", reportedUserName, "[$REPORTED_USER_URL$]",
 			reportedUserURL, "[$REPORTER_USER_ADDRESS$]", reporterEmailAddress,
-			"[$REPORTER_USER_NAME$]", reporterUserName);
-		subscriptionSender.setCreatorUserId(reporterUserId);
+			"[$REPORTER_USER_NAME$]", reporterUserName, "[$SITE_NAME$]",
+			siteName);
+
+		subscriptionSender.setCreatorUserId(reporterUser.getUserId());
 		subscriptionSender.setFrom(fromAddress, fromName);
 		subscriptionSender.setHtmlFormat(true);
-		subscriptionSender.setLocalizedContextAttributeWithFunction(
-			"[$SITE_NAME$]", locale -> _getGroupDescriptiveName(group, locale));
-		subscriptionSender.setMailId("flags_request", contentId);
+		subscriptionSender.setMailId(
+			"flags_request", flagsRequest.getClassPK());
 		subscriptionSender.setPortletId(PortletKeys.FLAGS);
-		subscriptionSender.setServiceContext(serviceContext);
+		subscriptionSender.setServiceContext(flagsRequest.getServiceContext());
 		subscriptionSender.setSubject(subject);
 
-		subscriptionSender.addRuntimeSubscribers(toAddress, toName);
+		subscriptionSender.addRuntimeSubscribers(
+			user.getEmailAddress(), user.getFullName());
 
 		subscriptionSender.flushNotificationsAsync();
 	}

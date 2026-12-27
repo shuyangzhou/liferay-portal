@@ -53,12 +53,6 @@ public class DDMStructureField {
 			type);
 	}
 
-	public static String getNestedFieldName() {
-		return StringBundler.concat(
-			DDMIndexer.DDM_FIELD_ARRAY, StringPool.PERIOD,
-			DDMIndexer.DDM_FIELD_NAME);
-	}
-
 	public String getDDMStructureFieldName() {
 		return StringBundler.concat(
 			DDMIndexer.DDM_FIELD_PREFIX, _indexType,

@@ -5,11 +5,8 @@
 
 package com.liferay.portal.kernel.util;
 
-import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StreamTokenizer;
@@ -35,17 +32,6 @@ public class ClassUtil {
 		Class<?> clazz = object.getClass();
 
 		return clazz.getName();
-	}
-
-	public static Set<String> getClasses(File file) throws IOException {
-		String fileName = file.getName();
-
-		if (fileName.endsWith(".java")) {
-			fileName = fileName.substring(0, fileName.length() - 5);
-		}
-
-		return getClasses(
-			new UnsyncBufferedReader(new FileReader(file)), fileName);
 	}
 
 	public static Set<String> getClasses(Reader reader, String className)

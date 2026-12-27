@@ -11,6 +11,8 @@ import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.workflow.constants.WorkflowDefinitionConstants;
+import com.liferay.portal.workflow.kaleo.model.KaleoDefinition;
+import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionLocalServiceUtil;
 
 import java.util.List;
 import java.util.Objects;
@@ -56,6 +58,22 @@ public class KaleoDefinitionScopeUtil {
 		}
 
 		return 0L;
+	}
+
+	public static boolean isAIScope(long kaleoDefinitionId) {
+		KaleoDefinition kaleoDefinition =
+			KaleoDefinitionLocalServiceUtil.fetchKaleoDefinition(
+				kaleoDefinitionId);
+
+		if ((kaleoDefinition != null) &&
+			Objects.equals(
+				WorkflowDefinitionConstants.SCOPE_AI,
+				kaleoDefinition.getScope())) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 }

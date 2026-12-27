@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstant
 import com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisplay;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.workflow.metrics.internal.background.task.constants.WorkflowMetricsReindexBackgroundTaskConstants;
 import com.liferay.portal.workflow.metrics.internal.petra.executor.WorkflowMetricsPortalExecutor;
@@ -63,10 +62,7 @@ public class WorkflowMetricsReindexBackgroundTaskExecutor
 
 		String[] indexEntityNames = _getIndexEntityNames(backgroundTask);
 
-		_sendStatusMessage(
-			backgroundTask.getCompanyId(),
-			WorkflowMetricsReindexBackgroundTaskConstants.START,
-			indexEntityNames);
+		_sendStatusMessage(indexEntityNames);
 
 		_workflowMetricsReindexStatusMessageSender.sendStatusMessage(
 			0, indexEntityNames.length, StringPool.BLANK);
@@ -102,10 +98,6 @@ public class WorkflowMetricsReindexBackgroundTaskExecutor
 			noticeableFuture.get();
 		}
 
-		_sendStatusMessage(
-			backgroundTask.getCompanyId(),
-			WorkflowMetricsReindexBackgroundTaskConstants.END);
-
 		return BackgroundTaskResult.SUCCESS;
 	}
 
@@ -137,29 +129,15 @@ public class WorkflowMetricsReindexBackgroundTaskExecutor
 		return indexEntityNames.toArray(new String[0]);
 	}
 
-	private void _sendStatusMessage(
-		long companyId, String phase, String... indexEntityNames) {
-
+	private void _sendStatusMessage(String[] indexEntityNames) {
 		Message message = new Message();
 
 		message.put(
 			BackgroundTaskConstants.MESSAGE_KEY_BACKGROUND_TASK_ID,
 			BackgroundTaskThreadLocal.getBackgroundTaskId());
 		message.put(
-			WorkflowMetricsReindexBackgroundTaskConstants.COMPANY_ID,
-			companyId);
-
-		if (ArrayUtil.isNotEmpty(indexEntityNames)) {
-			message.put(
-				WorkflowMetricsReindexBackgroundTaskConstants.INDEX_ENTITY_NAME,
-				indexEntityNames[0]);
-			message.put(
-				WorkflowMetricsReindexBackgroundTaskConstants.
-					INDEX_ENTITY_NAMES,
-				indexEntityNames);
-		}
-
-		message.put(WorkflowMetricsReindexBackgroundTaskConstants.PHASE, phase);
+			WorkflowMetricsReindexBackgroundTaskConstants.INDEX_ENTITY_NAMES,
+			indexEntityNames);
 		message.put("status", BackgroundTaskConstants.STATUS_IN_PROGRESS);
 
 		_backgroundTaskStatusMessageSender.sendBackgroundTaskStatusMessage(

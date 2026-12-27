@@ -9,7 +9,7 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.constants.CommerceOrderPaymentConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.model.CommerceMoney;
+import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
@@ -77,7 +77,10 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 		CommerceChannel commerceChannel =
 			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
 				commerceOrder.getGroupId());
-		CommerceCurrency commerceCurrency = commerceOrder.getCommerceCurrency();
+		CommerceCurrency commerceCurrency =
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
+				commerceOrder.getCompanyId(),
+				commerceOrder.getCommerceCurrencyCode());
 
 		Locale locale = dtoConverterContext.getLocale();
 
@@ -133,10 +136,23 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 
 						return user.getEmailAddress();
 					});
-				setCurrencyCode(commerceCurrency::getCode);
+				setCurrencyCode(commerceOrder::getCommerceCurrencyCode);
 				setCurrencyExternalReferenceCode(
-					commerceCurrency::getExternalReferenceCode);
-				setCurrencyId(commerceCurrency::getCommerceCurrencyId);
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getExternalReferenceCode();
+					});
+				setCurrencyId(
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getCommerceCurrencyId();
+					});
 				setCustomFields(
 					() -> {
 						ExpandoBridge expandoBridge =
@@ -238,27 +254,11 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 
 				setShippingAmount(commerceOrder::getShippingAmount);
 				setShippingAmountFormatted(
-					() -> {
-						CommerceMoney commerceOrderShippingAmountCommerceMoney =
-							commerceOrder.getShippingMoney();
-
-						return commerceOrderShippingAmountCommerceMoney.format(
-							locale);
-					});
+					() -> _formatPrice(
+						commerceOrder.getShippingAmount(), commerceCurrency,
+						locale));
 				setShippingAmountValue(
-					() -> {
-						CommerceMoney commerceOrderShippingAmountCommerceMoney =
-							commerceOrder.getShippingMoney();
-
-						BigDecimal commerceOrderShippingValue =
-							commerceOrderShippingAmountCommerceMoney.getPrice();
-
-						if (commerceOrderShippingValue == null) {
-							return null;
-						}
-
-						return commerceOrderShippingValue.doubleValue();
-					});
+					() -> _toDouble(commerceOrder.getShippingAmount()));
 				setShippingDiscountAmount(
 					commerceOrder::getShippingDiscountAmount);
 				setShippingDiscountAmountFormatted(
@@ -392,61 +392,12 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 						commerceOrder.getCommerceShippingMethod()));
 				setShippingOption(commerceOrder::getShippingOptionName);
 				setShippingWithTaxAmountFormatted(
-					() -> {
-						CommerceMoney
-							commerceOrderShippingWithTaxAmountCommerceMoney =
-								commerceOrder.getShippingWithTaxAmountMoney();
-
-						if (commerceOrderShippingWithTaxAmountCommerceMoney ==
-								null) {
-
-							return null;
-						}
-
-						return commerceOrderShippingWithTaxAmountCommerceMoney.
-							format(locale);
-					});
+					() -> _formatPrice(
+						commerceOrder.getShippingWithTaxAmount(),
+						commerceCurrency, locale));
 				setShippingWithTaxAmountValue(
-					() -> {
-						CommerceMoney
-							commerceOrderShippingWithTaxAmountCommerceMoney =
-								commerceOrder.getShippingWithTaxAmountMoney();
-
-						if (commerceOrderShippingWithTaxAmountCommerceMoney ==
-								null) {
-
-							return null;
-						}
-
-						BigDecimal commerceOrderShippingWithTaxAmountValue =
-							commerceOrderShippingWithTaxAmountCommerceMoney.
-								getPrice();
-
-						if (commerceOrderShippingWithTaxAmountValue == null) {
-							return null;
-						}
-
-						return commerceOrderShippingWithTaxAmountValue.
-							doubleValue();
-					});
-				setSubtotalAmount(
-					() -> {
-						CommerceMoney commerceOrderSubtotalCommerceMoney =
-							commerceOrder.getSubtotalMoney();
-
-						if (commerceOrderSubtotalCommerceMoney == null) {
-							return null;
-						}
-
-						BigDecimal commerceOrderSubtotalValue =
-							commerceOrderSubtotalCommerceMoney.getPrice();
-
-						if (commerceOrderSubtotalValue == null) {
-							return null;
-						}
-
-						return commerceOrderSubtotalValue.doubleValue();
-					});
+					() -> _toDouble(commerceOrder.getShippingWithTaxAmount()));
+				setSubtotalAmount(() -> _toDouble(commerceOrder.getSubtotal()));
 				setSubtotalDiscountAmount(
 					commerceOrder::getSubtotalDiscountAmount);
 				setSubtotalDiscountAmountFormatted(
@@ -573,55 +524,14 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 							locale);
 					});
 				setSubtotalFormatted(
-					() -> {
-						CommerceMoney commerceOrderSubtotalCommerceMoney =
-							commerceOrder.getSubtotalMoney();
-
-						if (commerceOrderSubtotalCommerceMoney == null) {
-							return null;
-						}
-
-						return commerceOrderSubtotalCommerceMoney.format(
-							locale);
-					});
+					() -> _formatPrice(
+						commerceOrder.getSubtotal(), commerceCurrency, locale));
 				setSubtotalWithTaxAmountFormatted(
-					() -> {
-						CommerceMoney
-							commerceOrderSubtotalWithTaxAmountCommerceMoney =
-								commerceOrder.getSubtotalWithTaxAmountMoney();
-
-						if (commerceOrderSubtotalWithTaxAmountCommerceMoney ==
-								null) {
-
-							return null;
-						}
-
-						return commerceOrderSubtotalWithTaxAmountCommerceMoney.
-							format(locale);
-					});
+					() -> _formatPrice(
+						commerceOrder.getSubtotalWithTaxAmount(),
+						commerceCurrency, locale));
 				setSubtotalWithTaxAmountValue(
-					() -> {
-						CommerceMoney
-							commerceOrderSubtotalWithTaxAmountCommerceMoney =
-								commerceOrder.getSubtotalWithTaxAmountMoney();
-
-						if (commerceOrderSubtotalWithTaxAmountCommerceMoney ==
-								null) {
-
-							return null;
-						}
-
-						BigDecimal commerceOrderSubtotalWithTaxAmountValue =
-							commerceOrderSubtotalWithTaxAmountCommerceMoney.
-								getPrice();
-
-						if (commerceOrderSubtotalWithTaxAmountValue == null) {
-							return null;
-						}
-
-						return commerceOrderSubtotalWithTaxAmountValue.
-							doubleValue();
-					});
+					() -> _toDouble(commerceOrder.getSubtotalWithTaxAmount()));
 				setTaxAmount(commerceOrder::getTaxAmount);
 				setTaxAmountFormatted(
 					() -> {
@@ -645,24 +555,7 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 						return taxAmount.doubleValue();
 					});
 				setTotal(commerceOrder::getTotal);
-				setTotalAmount(
-					() -> {
-						CommerceMoney commerceOrderTotalCommerceMoney =
-							commerceOrder.getTotalMoney();
-
-						if (commerceOrderTotalCommerceMoney == null) {
-							return null;
-						}
-
-						BigDecimal commerceOrderTotalValue =
-							commerceOrderTotalCommerceMoney.getPrice();
-
-						if (commerceOrderTotalValue == null) {
-							return null;
-						}
-
-						return commerceOrderTotalValue.doubleValue();
-					});
+				setTotalAmount(() -> _toDouble(commerceOrder.getTotal()));
 				setTotalDiscountAmount(commerceOrder::getTotalDiscountAmount);
 				setTotalDiscountAmountFormatted(
 					() -> {
@@ -784,47 +677,14 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 							locale);
 					});
 				setTotalFormatted(
-					() -> {
-						CommerceMoney commerceOrderTotalCommerceMoney =
-							commerceOrder.getTotalMoney();
-
-						if (commerceOrderTotalCommerceMoney == null) {
-							return null;
-						}
-
-						return commerceOrderTotalCommerceMoney.format(locale);
-					});
+					() -> _formatPrice(
+						commerceOrder.getTotal(), commerceCurrency, locale));
 				setTotalWithTaxAmountFormatted(
-					() -> {
-						CommerceMoney commerceOrderTotalWithTaxAmountMoney =
-							commerceOrder.getTotalWithTaxAmountMoney();
-
-						if (commerceOrderTotalWithTaxAmountMoney == null) {
-							return null;
-						}
-
-						return commerceOrderTotalWithTaxAmountMoney.format(
-							locale);
-					});
+					() -> _formatPrice(
+						commerceOrder.getTotalWithTaxAmount(), commerceCurrency,
+						locale));
 				setTotalWithTaxAmountValue(
-					() -> {
-						CommerceMoney commerceOrderTotalWithTaxAmountMoney =
-							commerceOrder.getTotalWithTaxAmountMoney();
-
-						if (commerceOrderTotalWithTaxAmountMoney == null) {
-							return null;
-						}
-
-						BigDecimal commerceOrderTotalWithTaxAmountValue =
-							commerceOrderTotalWithTaxAmountMoney.getPrice();
-
-						if (commerceOrderTotalWithTaxAmountValue == null) {
-							return null;
-						}
-
-						return commerceOrderTotalWithTaxAmountValue.
-							doubleValue();
-					});
+					() -> _toDouble(commerceOrder.getTotalWithTaxAmount()));
 				setTransactionId(commerceOrder::getTransactionId);
 				setWorkflowStatusInfo(
 					() -> _toStatus(
@@ -842,6 +702,10 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 	private String _formatPrice(
 			BigDecimal price, CommerceCurrency commerceCurrency, Locale locale)
 		throws Exception {
+
+		if (commerceCurrency == null) {
+			return null;
+		}
 
 		if (price == null) {
 			price = BigDecimal.ZERO;
@@ -965,6 +829,14 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 		return commerceShippingMethod.getExternalReferenceCode();
 	}
 
+	private Double _toDouble(BigDecimal bigDecimal) {
+		if (bigDecimal == null) {
+			return null;
+		}
+
+		return bigDecimal.doubleValue();
+	}
+
 	private Status _toStatus(
 		int orderStatus, String commerceOrderWorkflowStatusLabel,
 		String commerceOrderWorkflowStatusLabelI18n) {
@@ -980,6 +852,9 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
+
+	@Reference
+	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 	@Reference
 	private CommerceOrderLocalService _commerceOrderLocalService;

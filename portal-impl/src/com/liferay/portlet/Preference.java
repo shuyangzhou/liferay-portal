@@ -19,10 +19,6 @@ public class Preference implements Cloneable, Serializable {
 		this(name, new String[] {value});
 	}
 
-	public Preference(String name, String value, boolean readOnly) {
-		this(name, new String[] {value}, readOnly);
-	}
-
 	public Preference(String name, String[] values) {
 		this(name, values, false);
 	}
@@ -42,20 +38,12 @@ public class Preference implements Cloneable, Serializable {
 		return _name;
 	}
 
-	public boolean getReadOnly() {
-		return _readOnly;
-	}
-
 	public String[] getValues() {
 		return _values;
 	}
 
 	public boolean isReadOnly() {
 		return _readOnly;
-	}
-
-	public void setValues(String[] values) {
-		_values = values;
 	}
 
 	@Override
@@ -85,6 +73,6 @@ public class Preference implements Cloneable, Serializable {
 
 	private final String _name;
 	private final boolean _readOnly;
-	private String[] _values;
+	private final String[] _values;
 
 }

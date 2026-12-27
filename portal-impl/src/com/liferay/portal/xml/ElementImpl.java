@@ -316,34 +316,6 @@ public class ElementImpl extends BranchImpl implements Element {
 	}
 
 	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (object instanceof NodeImpl) {
-			NodeImpl nodeImpl = (NodeImpl)object;
-
-			if (nodeImpl.getWrappedNode() instanceof org.dom4j.Element) {
-				object = new ElementImpl(
-					(org.dom4j.Element)nodeImpl.getWrappedNode());
-			}
-			else {
-				return false;
-			}
-		}
-		else if (!(object instanceof ElementImpl)) {
-			return false;
-		}
-
-		ElementImpl elementImpl = (ElementImpl)object;
-
-		org.dom4j.Element element = elementImpl.getWrappedElement();
-
-		return _element.equals(element);
-	}
-
-	@Override
 	public Object getData() {
 		return _element.getData();
 	}
@@ -446,11 +418,6 @@ public class ElementImpl extends BranchImpl implements Element {
 	@Override
 	public boolean hasMixedContent() {
 		return _element.hasMixedContent();
-	}
-
-	@Override
-	public int hashCode() {
-		return _element.hashCode();
 	}
 
 	@Override
@@ -654,11 +621,6 @@ public class ElementImpl extends BranchImpl implements Element {
 				add(element);
 			}
 		}
-	}
-
-	@Override
-	public String toString() {
-		return _element.toString();
 	}
 
 	private final org.dom4j.Element _element;

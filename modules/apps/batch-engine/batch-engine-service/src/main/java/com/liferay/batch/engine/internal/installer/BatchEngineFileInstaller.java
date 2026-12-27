@@ -9,6 +9,7 @@ import com.liferay.batch.engine.BatchEngineTaskContentType;
 import com.liferay.batch.engine.unit.BatchEngineUnit;
 import com.liferay.batch.engine.unit.BatchEngineUnitConfiguration;
 import com.liferay.batch.engine.unit.BatchEngineUnitProcessor;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.file.install.FileInstaller;
 import com.liferay.portal.kernel.deploy.auto.AutoDeployException;
@@ -31,9 +32,9 @@ import java.io.IOException;
 
 import java.net.URL;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -179,8 +180,7 @@ public class BatchEngineFileInstaller implements FileInstaller {
 	private Collection<BatchEngineUnit> _getBatchEngineUnitsCollection(
 		ZipFile zipFile) {
 
-		Map<String, ZipEntry> batchEngineZipEntries = new HashMap<>();
-		Map<String, BatchEngineUnit> batchEngineUnits = new TreeMap<>(
+		Map<String, List<ZipEntry>> batchEngineZipEntries = new TreeMap<>(
 			new NaturalOrderStringComparator());
 		Enumeration<? extends ZipEntry> enumeration = zipFile.entries();
 
@@ -191,28 +191,52 @@ public class BatchEngineFileInstaller implements FileInstaller {
 				continue;
 			}
 
-			String key = _getBatchEngineZipEntryKey(zipEntry);
+			List<ZipEntry> zipEntries = batchEngineZipEntries.computeIfAbsent(
+				_getBatchEngineZipEntryKey(zipEntry), key -> new ArrayList<>());
 
-			ZipEntry complementZipEntry = batchEngineZipEntries.get(key);
-
-			if (complementZipEntry == null) {
-				batchEngineZipEntries.put(key, zipEntry);
-
-				batchEngineUnits.put(
-					key, new AdvancedZipBatchEngineUnitImpl(zipFile, zipEntry));
-
-				continue;
-			}
-
-			batchEngineUnits.put(
-				key,
-				new ClassicZipBatchEngineUnitImpl(
-					zipFile, zipEntry, complementZipEntry));
-
-			batchEngineZipEntries.remove(key);
+			zipEntries.add(zipEntry);
 		}
 
-		return batchEngineUnits.values();
+		List<BatchEngineUnit> batchEngineUnits = new ArrayList<>();
+
+		for (Map.Entry<String, List<ZipEntry>> entry :
+				batchEngineZipEntries.entrySet()) {
+
+			List<ZipEntry> zipEntries = entry.getValue();
+
+			BatchEngineUnit batchEngineUnit = new ClassicZipBatchEngineUnitImpl(
+				zipFile, zipEntries.toArray(new ZipEntry[0]));
+
+			if (zipEntries.size() == 1) {
+				batchEngineUnit = new AdvancedZipBatchEngineUnitImpl(
+					zipFile, zipEntries.get(0));
+			}
+
+			if (isBatchEngineTechnical(entry.getKey()) ||
+				batchEngineUnit.isValid()) {
+
+				batchEngineUnits.add(batchEngineUnit);
+			}
+			else if (_log.isWarnEnabled()) {
+				for (ZipEntry zipEntry : zipEntries) {
+					String zipEntryName = zipEntry.getName();
+
+					if (!Objects.equals(zipEntryName, "batch-engine.json") &&
+						!zipEntryName.endsWith("/batch-engine.json")) {
+
+						continue;
+					}
+
+					_log.warn(
+						StringBundler.concat(
+							"Ignoring ", zipEntryName, " of ",
+							zipFile.getName(), " because its directory does ",
+							"not have exactly one data file"));
+				}
+			}
+		}
+
+		return batchEngineUnits;
 	}
 
 	private String _getBatchEngineZipEntryKey(ZipEntry zipEntry) {

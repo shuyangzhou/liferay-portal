@@ -74,7 +74,7 @@ import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutPrototype;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.PersistedModel;
 import com.liferay.portal.kernel.model.Portlet;
@@ -103,7 +103,6 @@ import com.liferay.portal.kernel.security.auth.RemoteAuthException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.security.permission.RolePermissions;
 import com.liferay.portal.kernel.security.permission.UserBag;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -201,7 +200,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 /**
@@ -847,10 +845,8 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 	public void afterPropertiesSet() {
 		super.afterPropertiesSet();
 
-		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
-
-		_serviceRegistration = bundleContext.registerService(
-			ModelListener.class, new GroupModelListener(),
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			SystemBundleUtil.getBundleContext(), new GroupModelListener(),
 			MapUtil.singletonDictionary(
 				"persistence.test.rule.aware", Boolean.TRUE));
 	}
@@ -4082,17 +4078,14 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 
 		String groupKey = group.getGroupKey();
 
-		if (nameMap != null) {
-			nameMap = _normalizeNameMap(nameMap);
+		nameMap = _normalizeNameMap(nameMap);
 
-			if (Validator.isNotNull(
-					nameMap.get(
-						LocaleUtil.fromLanguageId(
-							group.getDefaultLanguageId())))) {
+		if (Validator.isNotNull(
+				nameMap.get(
+					LocaleUtil.fromLanguageId(group.getDefaultLanguageId())))) {
 
-				groupKey = nameMap.get(
-					LocaleUtil.fromLanguageId(group.getDefaultLanguageId()));
-			}
+			groupKey = nameMap.get(
+				LocaleUtil.fromLanguageId(group.getDefaultLanguageId()));
 		}
 
 		String originalFriendlyURL = friendlyURL;
@@ -5089,24 +5082,6 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		indexer.reindex(userGroupPersistence.getUsers(userGroupId));
 
 		reindexUserGroup(userGroupId);
-	}
-
-	protected void setCompanyPermissions(
-			Role role, String name, String[] actionIds)
-		throws PortalException {
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			role.getCompanyId(), name, ResourceConstants.SCOPE_COMPANY,
-			String.valueOf(role.getCompanyId()), role.getRoleId(), actionIds);
-	}
-
-	protected void setRolePermissions(Group group, Role role, String name)
-		throws PortalException {
-
-		List<String> actions = ResourceActionsUtil.getModelResourceActions(
-			name);
-
-		setRolePermissions(group, role, name, actions.toArray(new String[0]));
 	}
 
 	protected void setRolePermissions(

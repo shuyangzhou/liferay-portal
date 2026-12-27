@@ -20,6 +20,7 @@ import com.liferay.headless.admin.site.resource.v1_0.DisplayPageTemplateFolderRe
 import com.liferay.headless.common.spi.util.GroupUtil;
 import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminPortletKeys;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateCollectionTypeConstants;
+import com.liferay.layout.page.template.exception.NoSuchPageTemplateCollectionException;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
 import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionService;
 import com.liferay.petra.function.UnsafeFunction;
@@ -82,9 +83,13 @@ public class DisplayPageTemplateFolderResourceImpl
 			String displayPageTemplateFolderExternalReferenceCode)
 		throws Exception {
 
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			_getLayoutPageTemplateCollection(
+				displayPageTemplateFolderExternalReferenceCode,
+				_getDesignLibraryGroupId(designLibraryExternalReferenceCode));
+
 		_layoutPageTemplateCollectionService.deleteLayoutPageTemplateCollection(
-			displayPageTemplateFolderExternalReferenceCode,
-			_getDesignLibraryGroupId(designLibraryExternalReferenceCode));
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId());
 	}
 
 	@Override
@@ -93,10 +98,14 @@ public class DisplayPageTemplateFolderResourceImpl
 			String displayPageTemplateFolderExternalReferenceCode)
 		throws Exception {
 
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			_getLayoutPageTemplateCollection(
+				displayPageTemplateFolderExternalReferenceCode,
+				GroupUtil.getStagingAwareGroupId(
+					contextCompany.getCompanyId(), siteExternalReferenceCode));
+
 		_layoutPageTemplateCollectionService.deleteLayoutPageTemplateCollection(
-			displayPageTemplateFolderExternalReferenceCode,
-			GroupUtil.getStagingAwareGroupId(
-				contextCompany.getCompanyId(), siteExternalReferenceCode));
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId());
 	}
 
 	@Override
@@ -107,11 +116,9 @@ public class DisplayPageTemplateFolderResourceImpl
 
 		return _toDesignLibraryDisplayPageTemplateFolder(
 			designLibraryExternalReferenceCode,
-			_layoutPageTemplateCollectionService.
-				getLayoutPageTemplateCollection(
-					displayPageTemplateFolderExternalReferenceCode,
-					_getDesignLibraryGroupId(
-						designLibraryExternalReferenceCode)));
+			_getLayoutPageTemplateCollection(
+				displayPageTemplateFolderExternalReferenceCode,
+				_getDesignLibraryGroupId(designLibraryExternalReferenceCode)));
 	}
 
 	@Override
@@ -282,12 +289,11 @@ public class DisplayPageTemplateFolderResourceImpl
 		throws Exception {
 
 		return _toDisplayPageTemplateFolder(
-			_layoutPageTemplateCollectionService.
-				getLayoutPageTemplateCollection(
-					displayPageTemplateFolderExternalReferenceCode,
-					GroupUtil.getGroupId(
-						true, contextCompany.getCompanyId(),
-						siteExternalReferenceCode)));
+			_getLayoutPageTemplateCollection(
+				displayPageTemplateFolderExternalReferenceCode,
+				GroupUtil.getGroupId(
+					true, contextCompany.getCompanyId(),
+					siteExternalReferenceCode)));
 	}
 
 	@Override
@@ -335,6 +341,14 @@ public class DisplayPageTemplateFolderResourceImpl
 		if (layoutPageTemplateCollection == null) {
 			return _addDisplayPageTemplateFolder(
 				displayPageTemplateFolder, groupId);
+		}
+
+		if (layoutPageTemplateCollection.getType() !=
+				LayoutPageTemplateCollectionTypeConstants.DISPLAY_PAGE) {
+
+			throw new IllegalArgumentException(
+				"The external reference code does not point to a display " +
+					"page template folder");
 		}
 
 		long parentLayoutPageTemplateCollectionId =
@@ -437,6 +451,25 @@ public class DisplayPageTemplateFolderResourceImpl
 					fetchLayoutPageTemplateCollection(
 						GetterUtil.getLong(
 							document.get(Field.ENTRY_CLASS_PK)))));
+	}
+
+	private LayoutPageTemplateCollection _getLayoutPageTemplateCollection(
+			String externalReferenceCode, long groupId)
+		throws Exception {
+
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			_layoutPageTemplateCollectionService.
+				getLayoutPageTemplateCollection(externalReferenceCode, groupId);
+
+		if (layoutPageTemplateCollection.getType() !=
+				LayoutPageTemplateCollectionTypeConstants.DISPLAY_PAGE) {
+
+			throw new NoSuchPageTemplateCollectionException(
+				"No display page template folder exists with external " +
+					"reference code " + externalReferenceCode);
+		}
+
+		return layoutPageTemplateCollection;
 	}
 
 	private DisplayPageTemplateFolder _toDesignLibraryDisplayPageTemplateFolder(

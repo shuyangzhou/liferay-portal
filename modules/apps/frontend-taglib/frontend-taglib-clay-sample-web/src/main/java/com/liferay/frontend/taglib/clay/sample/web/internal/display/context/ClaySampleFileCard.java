@@ -68,10 +68,6 @@ public class ClaySampleFileCard implements FileCard {
 
 	@Override
 	public String getCssClass() {
-		if (_cssClass != null) {
-			return _cssClass;
-		}
-
 		return "custom-file-card-css-class";
 	}
 
@@ -95,10 +91,6 @@ public class ClaySampleFileCard implements FileCard {
 
 	@Override
 	public String getId() {
-		if (_id != null) {
-			return _id;
-		}
-
 		_currentIdNumber = _currentIdNumber + 1;
 
 		return "fileCardId" + _currentIdNumber;
@@ -106,19 +98,11 @@ public class ClaySampleFileCard implements FileCard {
 
 	@Override
 	public String getInputName() {
-		if (_inputName != null) {
-			return _inputName;
-		}
-
 		return "file-card-input-name";
 	}
 
 	@Override
 	public String getInputValue() {
-		if (_inputValue != null) {
-			return _inputValue;
-		}
-
 		return "file-card-input-value";
 	}
 
@@ -149,26 +133,6 @@ public class ClaySampleFileCard implements FileCard {
 	}
 
 	@Override
-	public String getStickerCssClass() {
-		return _stickerCssClass;
-	}
-
-	@Override
-	public String getStickerIcon() {
-		return _stickerIcon;
-	}
-
-	@Override
-	public String getStickerImageAlt() {
-		return _stickerImageAlt;
-	}
-
-	@Override
-	public String getStickerImageSrc() {
-		return _stickerImageSrc;
-	}
-
-	@Override
 	public String getStickerLabel() {
 		if (_stickerLabel != null) {
 			return _stickerLabel;
@@ -179,10 +143,6 @@ public class ClaySampleFileCard implements FileCard {
 
 	@Override
 	public String getStickerShape() {
-		if (_stickerShape != null) {
-			return _stickerShape;
-		}
-
 		return "";
 	}
 
@@ -228,14 +188,6 @@ public class ClaySampleFileCard implements FileCard {
 		return _selected;
 	}
 
-	public void setActionDropdownItems(List<DropdownItem> actionDropdownItems) {
-		_actionDropdownItems = actionDropdownItems;
-	}
-
-	public void setCssClass(String cssClass) {
-		_cssClass = cssClass;
-	}
-
 	public void setDisabled(boolean disabled) {
 		_disabled = disabled;
 	}
@@ -248,24 +200,8 @@ public class ClaySampleFileCard implements FileCard {
 		_icon = icon;
 	}
 
-	public void setId(String id) {
-		_id = id;
-	}
-
-	public void setInputName(String inputName) {
-		_inputName = inputName;
-	}
-
-	public void setInputValue(String inputValue) {
-		_inputValue = inputValue;
-	}
-
 	public void setLabels(int numItems) {
 		_labels = getLabels(numItems);
-	}
-
-	public void setLabels(List<LabelItem> labels) {
-		_labels = labels;
 	}
 
 	public void setSelectable(boolean selectable) {
@@ -276,28 +212,8 @@ public class ClaySampleFileCard implements FileCard {
 		_selected = selected;
 	}
 
-	public void setStickerCssClass(String stickerCssClass) {
-		_stickerCssClass = stickerCssClass;
-	}
-
-	public void setStickerIcon(String stickerIcon) {
-		_stickerIcon = stickerIcon;
-	}
-
-	public void setStickerImageAlt(String stickerImageAlt) {
-		_stickerImageAlt = stickerImageAlt;
-	}
-
-	public void setStickerImageSrc(String stickerImageSrc) {
-		_stickerImageSrc = stickerImageSrc;
-	}
-
 	public void setStickerLabel(String stickerLabel) {
 		_stickerLabel = stickerLabel;
-	}
-
-	public void setStickerShape(String stickerShape) {
-		_stickerShape = stickerShape;
 	}
 
 	public void setStickerStyle(String stickerStyle) {
@@ -313,23 +229,14 @@ public class ClaySampleFileCard implements FileCard {
 	}
 
 	private List<DropdownItem> _actionDropdownItems;
-	private String _cssClass;
 	private int _currentIdNumber;
 	private boolean _disabled;
 	private String _href;
 	private String _icon;
-	private String _id;
-	private String _inputName;
-	private String _inputValue;
 	private List<LabelItem> _labels;
 	private boolean _selectable = true;
 	private boolean _selected;
-	private String _stickerCssClass;
-	private String _stickerIcon;
-	private String _stickerImageAlt;
-	private String _stickerImageSrc;
 	private String _stickerLabel;
-	private String _stickerShape;
 	private String _stickerStyle;
 	private String _subtitle;
 	private String _title;

@@ -6,7 +6,6 @@
 package com.liferay.object.web.internal.object.definitions.portlet.action;
 
 import com.liferay.object.admin.rest.dto.v1_0.ObjectDefinition;
-import com.liferay.object.admin.rest.dto.v1_0.util.ObjectDefinitionUtil;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
 import com.liferay.object.constants.ObjectPortletKeys;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -14,13 +13,11 @@ import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.tree.Node;
 import com.liferay.object.tree.ObjectDefinitionTreeFactory;
 import com.liferay.object.tree.Tree;
-import com.liferay.object.web.internal.util.JSONObjectSanitizerUtil;
+import com.liferay.object.web.internal.util.ExportObjectDefinitionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.portlet.PortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
@@ -76,30 +73,11 @@ public class ExportBoundObjectDefinitionsMVCResourceCommand
 				continue;
 			}
 
-			ObjectDefinition objectDefinition =
-				objectDefinitionResource.getObjectDefinition(
-					node.getPrimaryKey());
-
-			ObjectDefinitionUtil.prepareObjectDefinitionForExport(
-				_jsonFactory, objectDefinition);
-
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				objectDefinition.toString());
-
-			if (!FeatureFlagManagerUtil.isEnabled("LPS-135430")) {
-				jsonObject.remove("storageType");
-			}
-
-			JSONObjectSanitizerUtil.sanitize(
-				jsonObject,
-				new String[] {
-					"dateCreated", "dateModified", "id", "listTypeDefinitionId",
-					"objectDefinitionId", "objectDefinitionId1",
-					"objectDefinitionId2", "objectFieldId",
-					"objectRelationshipId", "titleObjectFieldId"
-				});
-
-			jsonArray.put(jsonObject);
+			jsonArray.put(
+				ExportObjectDefinitionUtil.toJSONObject(
+					_jsonFactory,
+					objectDefinitionResource.getObjectDefinition(
+						node.getPrimaryKey())));
 		}
 
 		String json = jsonArray.toString();

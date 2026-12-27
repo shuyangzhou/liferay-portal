@@ -62,13 +62,13 @@ public class DepotAdminSitesDisplayContext {
 	}
 
 	public DropdownItemList getConnectedSiteDropdownItems(
-		DepotEntryGroupRel depotEntryGroupRel) {
+		DepotEntryGroupRel depotEntryGroupRel, boolean designLibrary,
+		Group group) {
 
 		return DropdownItemListBuilder.add(
 			dropdownItem -> {
 				dropdownItem.setDisabled(
-					_isDesignLibrary(depotEntryGroupRel) ||
-					_isLayoutSetPrototype(depotEntryGroupRel));
+					designLibrary || group.isLayoutSetPrototype());
 				dropdownItem.setHref(
 					String.valueOf(
 						DepotEntryURLUtil.getUpdateSearchableActionURL(
@@ -100,8 +100,7 @@ public class DepotAdminSitesDisplayContext {
 									_currentURL.toString(),
 									_liferayPortletResponse))
 					).build());
-				dropdownItem.setDisabled(
-					_isLayoutSetPrototype(depotEntryGroupRel));
+				dropdownItem.setDisabled(group.isLayoutSetPrototype());
 				dropdownItem.setLabel(
 					LanguageUtil.get(
 						PortalUtil.getHttpServletRequest(
@@ -139,6 +138,12 @@ public class DepotAdminSitesDisplayContext {
 	public List<DepotEntryGroupRel> getDepotEntryGroupRels() {
 		return DepotEntryGroupRelLocalServiceUtil.getDepotEntryGroupRels(
 			_getDepotEntry());
+	}
+
+	public Group getGroup(DepotEntryGroupRel depotEntryGroupRel)
+		throws PortalException {
+
+		return GroupServiceUtil.getGroup(depotEntryGroupRel.getToGroupId());
 	}
 
 	public PortletURL getItemSelectorURL() throws PortalException {
@@ -183,23 +188,20 @@ public class DepotAdminSitesDisplayContext {
 			siteItemSelectorCriterion, depotGroupItemSelectorCriterion);
 	}
 
-	public String getSiteName(DepotEntryGroupRel depotEntryGroupRel)
+	public String getSiteName(boolean designLibrary, Group group)
 		throws PortalException {
 
 		Locale locale = LocaleUtil.fromLanguageId(
 			LanguageUtil.getLanguageId(_liferayPortletRequest));
 
-		Group group = GroupServiceUtil.getGroup(
-			depotEntryGroupRel.getToGroupId());
-
 		StringBuilder sb = new StringBuilder();
 
 		sb.append(group.getDescriptiveName(locale));
 
-		if (_isLayoutSetPrototype(depotEntryGroupRel)) {
+		if (group.isLayoutSetPrototype()) {
 			_appendSuffix(sb, "site-template");
 		}
-		else if (_isDesignLibrary(depotEntryGroupRel)) {
+		else if (designLibrary) {
 			_appendSuffix(sb, "design-library");
 		}
 		else if (group.isStaged() && !group.isStagedRemotely() &&
@@ -209,6 +211,19 @@ public class DepotAdminSitesDisplayContext {
 		}
 
 		return sb.toString();
+	}
+
+	public boolean isDesignLibrary(DepotEntryGroupRel depotEntryGroupRel) {
+		DepotEntry depotEntry = DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
+			depotEntryGroupRel.getToGroupId());
+
+		if ((depotEntry != null) &&
+			(depotEntry.getType() == DepotConstants.TYPE_DESIGN_LIBRARY)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	public boolean isLiveDepotEntry() throws PortalException {
@@ -254,19 +269,6 @@ public class DepotAdminSitesDisplayContext {
 		return "make-searchable";
 	}
 
-	private boolean _isDesignLibrary(DepotEntryGroupRel depotEntryGroupRel) {
-		DepotEntry depotEntry = DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
-			depotEntryGroupRel.getToGroupId());
-
-		if ((depotEntry != null) &&
-			(depotEntry.getType() == DepotConstants.TYPE_DESIGN_LIBRARY)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
 	private boolean _isDesignLibraryConnectable(DepotEntry depotEntry)
 		throws PortalException {
 
@@ -286,15 +288,6 @@ public class DepotAdminSitesDisplayContext {
 		}
 
 		return false;
-	}
-
-	private boolean _isLayoutSetPrototype(DepotEntryGroupRel depotEntryGroupRel)
-		throws PortalException {
-
-		Group group = GroupServiceUtil.getGroup(
-			depotEntryGroupRel.getToGroupId());
-
-		return group.isLayoutSetPrototype();
 	}
 
 	private final PortletURL _currentURL;

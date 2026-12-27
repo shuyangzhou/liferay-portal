@@ -13,11 +13,14 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -157,6 +160,30 @@ public class DDMFormValuesMergerUtilTest {
 		Assert.assertEquals(
 			mergedDDMFormFieldValues.toString(), 1,
 			mergedDDMFormFieldValues.size());
+	}
+
+	@Test
+	public void testMergeNestedDDMFormFieldValues() {
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm();
+
+		DDMFormField ddmFormField = DDMFormTestUtil.createDDMFormField(
+			"group", "group", "fieldset", null, false, false, false);
+
+		ddmFormField.addNestedDDMFormField(
+			DDMFormTestUtil.createTextDDMFormField(
+				"text", false, false, false));
+
+		ddmForm.addDDMFormField(ddmFormField);
+
+		_testMergeNestedDDMFormFieldValues(
+			ddmForm,
+			DDMFormValuesTestUtil.createUnlocalizedDDMFormFieldValue(
+				"text", RandomTestUtil.randomString()),
+			"group", "text");
+		_testMergeNestedDDMFormFieldValues(
+			ddmForm,
+			_createGroupDDMFormFieldValue(RandomTestUtil.randomString()),
+			"group");
 	}
 
 	@Test
@@ -331,6 +358,46 @@ public class DDMFormValuesMergerUtilTest {
 		}
 
 		return ddmFormValues;
+	}
+
+	private DDMFormFieldValue _createGroupDDMFormFieldValue(String text) {
+		DDMFormFieldValue ddmFormFieldValue =
+			DDMFormValuesTestUtil.createUnlocalizedDDMFormFieldValue(
+				"group", null);
+
+		ddmFormFieldValue.addNestedDDMFormFieldValue(
+			DDMFormValuesTestUtil.createUnlocalizedDDMFormFieldValue(
+				"text", text));
+
+		return ddmFormFieldValue;
+	}
+
+	private void _testMergeNestedDDMFormFieldValues(
+		DDMForm ddmForm, DDMFormFieldValue existingDDMFormFieldValue,
+		String... expectedNames) {
+
+		String text = RandomTestUtil.randomString();
+
+		DDMFormValues ddmFormValues = DDMFormValuesMergerUtil.merge(
+			createDDMFormValues(ddmForm, _createGroupDDMFormFieldValue(text)),
+			createDDMFormValues(ddmForm, existingDDMFormFieldValue));
+
+		Assert.assertEquals(
+			Arrays.asList(expectedNames),
+			TransformUtil.transform(
+				ddmFormValues.getDDMFormFieldValues(),
+				DDMFormFieldValue::getName));
+
+		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
+			ddmFormValues.getDDMFormFieldValuesMap(true);
+
+		for (DDMFormFieldValue ddmFormFieldValue :
+				ddmFormFieldValuesMap.get("text")) {
+
+			Value value = ddmFormFieldValue.getValue();
+
+			Assert.assertEquals(text, value.getString(LocaleUtil.US));
+		}
 	}
 
 }

@@ -12,9 +12,9 @@ import com.liferay.portal.kernel.plugin.PluginPackageNameAndContextComparator;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Jorge Ferrer
@@ -37,6 +37,10 @@ public class LocalPluginPackageRepository {
 	}
 
 	public PluginPackage getPluginPackage(String context) {
+		if (context == null) {
+			return null;
+		}
+
 		return _pluginPackages.get(context);
 	}
 
@@ -61,16 +65,19 @@ public class LocalPluginPackageRepository {
 	}
 
 	public void removePluginPackage(PluginPackage pluginPackage) {
-		_pluginPackages.remove(pluginPackage.getContext());
+		unregisterPluginPackageInstallation(pluginPackage.getContext());
 	}
 
 	public void unregisterPluginPackageInstallation(String context) {
-		_pluginPackages.remove(context);
+		if (context != null) {
+			_pluginPackages.remove(context);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LocalPluginPackageRepository.class);
 
-	private final Map<String, PluginPackage> _pluginPackages = new HashMap<>();
+	private final Map<String, PluginPackage> _pluginPackages =
+		new ConcurrentHashMap<>();
 
 }

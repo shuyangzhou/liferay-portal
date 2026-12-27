@@ -85,10 +85,6 @@ public class MultiMatchQuery extends Query {
 		return _slop;
 	}
 
-	public Float getTieBreaker() {
-		return _tieBreaker;
-	}
-
 	public Type getType() {
 		return _type;
 	}
@@ -99,14 +95,6 @@ public class MultiMatchQuery extends Query {
 
 	public MatchQuery.ZeroTermsQuery getZeroTermsQuery() {
 		return _zeroTermsQuery;
-	}
-
-	public boolean isFieldBoostsEmpty() {
-		return _fieldsBoosts.isEmpty();
-	}
-
-	public boolean isFieldsEmpty() {
-		return _fields.isEmpty();
 	}
 
 	public Boolean isLenient() {
@@ -155,10 +143,6 @@ public class MultiMatchQuery extends Query {
 		_slop = slop;
 	}
 
-	public void setTieBreaker(Float tieBreaker) {
-		_tieBreaker = tieBreaker;
-	}
-
 	public void setType(Type type) {
 		_type = type;
 	}
@@ -169,7 +153,7 @@ public class MultiMatchQuery extends Query {
 
 	@Override
 	public String toString() {
-		StringBundler sb = new StringBundler(29);
+		StringBundler sb = new StringBundler(27);
 
 		sb.append("{analyzer=");
 		sb.append(_analyzer);
@@ -197,8 +181,6 @@ public class MultiMatchQuery extends Query {
 		sb.append(_prefixLength);
 		sb.append(", slop=");
 		sb.append(_slop);
-		sb.append(", tieBreaker=");
-		sb.append(_tieBreaker);
 		sb.append(", type=");
 		sb.append(_type);
 		sb.append(", value=");
@@ -226,7 +208,6 @@ public class MultiMatchQuery extends Query {
 	private MatchQuery.Operator _operator;
 	private Integer _prefixLength;
 	private Integer _slop;
-	private Float _tieBreaker;
 	private Type _type;
 	private final String _value;
 	private MatchQuery.ZeroTermsQuery _zeroTermsQuery;

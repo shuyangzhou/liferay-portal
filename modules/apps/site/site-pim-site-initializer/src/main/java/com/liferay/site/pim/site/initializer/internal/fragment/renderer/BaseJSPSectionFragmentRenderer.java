@@ -49,15 +49,25 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		try {
-			RequestDispatcher requestDispatcher =
-				_servletContext.getRequestDispatcher(getJSPPath());
+		if (fragmentRendererContext.isDisablePortletRender() ||
+			fragmentRendererContext.isIndexMode()) {
 
+			return;
+		}
+
+		try {
 			T displayContext = getDisplayContext(httpServletRequest);
+
+			if (displayContext == null) {
+				return;
+			}
 
 			Class<?> clazz = displayContext.getClass();
 
 			httpServletRequest.setAttribute(clazz.getName(), displayContext);
+
+			RequestDispatcher requestDispatcher =
+				_servletContext.getRequestDispatcher(getJSPPath());
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}

@@ -78,8 +78,7 @@ public class UserGroupGroupRoleLocalServiceImpl
 			userGroupGroupRoleFinder.findByGroupRoleType(groupId, roleType);
 
 		for (UserGroupGroupRole userGroupGroupRole : userGroupGroupRoles) {
-			userGroupGroupRolePersistence.removeByG_R(
-				groupId, userGroupGroupRole.getRoleId());
+			userGroupGroupRolePersistence.remove(userGroupGroupRole);
 		}
 	}
 

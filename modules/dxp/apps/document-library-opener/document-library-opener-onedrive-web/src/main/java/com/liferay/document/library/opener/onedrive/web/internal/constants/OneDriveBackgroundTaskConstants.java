@@ -14,6 +14,9 @@ package com.liferay.document.library.opener.onedrive.web.internal.constants;
  */
 public class OneDriveBackgroundTaskConstants {
 
+	public static final String CANCEL_CHECKOUT_ON_ERROR =
+		"cancelCheckoutOnError";
+
 	/**
 	 * Provides the ID of the file entry to link to the OneDrive file.
 	 *

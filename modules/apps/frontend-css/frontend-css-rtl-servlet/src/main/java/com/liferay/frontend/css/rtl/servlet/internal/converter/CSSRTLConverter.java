@@ -33,9 +33,7 @@ import java.util.regex.Pattern;
 
 /**
  * @author David Truong
- * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
  */
-@Deprecated
 public class CSSRTLConverter {
 
 	public CSSRTLConverter() {

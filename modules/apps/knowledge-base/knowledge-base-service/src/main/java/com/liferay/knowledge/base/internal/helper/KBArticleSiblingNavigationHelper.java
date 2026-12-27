@@ -5,7 +5,6 @@
 
 package com.liferay.knowledge.base.internal.helper;
 
-import com.liferay.knowledge.base.exception.NoSuchArticleException;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.service.persistence.KBArticlePersistence;
 import com.liferay.knowledge.base.util.comparator.KBArticlePriorityComparator;
@@ -61,13 +60,6 @@ public class KBArticleSiblingNavigationHelper
 			kbArticle.getGroupId(), kbArticle.getParentResourcePrimKey(), true,
 			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS, KBArticlePriorityComparator.getInstance(true));
-	}
-
-	@Override
-	protected KBArticle findKBArticle(long kbArticleId)
-		throws NoSuchArticleException {
-
-		return _kbArticlePersistence.findByPrimaryKey(kbArticleId);
 	}
 
 	private final KBArticlePersistence _kbArticlePersistence;

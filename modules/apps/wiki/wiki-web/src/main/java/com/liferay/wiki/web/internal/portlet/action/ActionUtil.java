@@ -16,8 +16,6 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -44,7 +42,6 @@ import com.liferay.wiki.service.WikiPageLocalServiceUtil;
 import com.liferay.wiki.service.WikiPageServiceUtil;
 import com.liferay.wiki.web.internal.configuration.WikiPortletInstanceConfiguration;
 import com.liferay.wiki.web.internal.display.context.helper.WikiRequestHelper;
-import com.liferay.wiki.web.internal.security.permission.resource.WikiNodePermission;
 import com.liferay.wiki.web.internal.util.WikiUtil;
 
 import jakarta.portlet.PortletException;
@@ -57,7 +54,6 @@ import jakarta.portlet.RenderResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -99,8 +95,6 @@ public class ActionUtil {
 			WebKeys.THEME_DISPLAY);
 
 		long groupId = themeDisplay.getScopeGroupId();
-		PermissionChecker permissionChecker =
-			themeDisplay.getPermissionChecker();
 
 		List<WikiNode> nodes = WikiNodeLocalServiceUtil.getNodes(groupId);
 
@@ -112,25 +106,11 @@ public class ActionUtil {
 				new PortletInstanceSettingsLocator(
 					themeDisplay.getLayout(), portletDisplay.getId()));
 
-		String[] visibleNodeNames =
-			wikiPortletInstanceConfiguration.visibleNodes();
-
-		nodes = WikiUtil.orderNodes(nodes, visibleNodeNames);
-
-		String[] hiddenNodes = wikiPortletInstanceConfiguration.hiddenNodes();
-
-		Arrays.sort(hiddenNodes);
-
-		for (WikiNode node : nodes) {
-			if ((Arrays.binarySearch(hiddenNodes, node.getName()) < 0) &&
-				WikiNodePermission.contains(
-					permissionChecker, node, ActionKeys.VIEW)) {
-
-				return node;
-			}
-		}
-
-		return null;
+		return WikiUtil.getFirstNode(
+			WikiUtil.orderNodes(
+				nodes, wikiPortletInstanceConfiguration.visibleNodes()),
+			wikiPortletInstanceConfiguration.hiddenNodes(),
+			themeDisplay.getPermissionChecker());
 	}
 
 	public static WikiNode getFirstVisibleNode(PortletRequest portletRequest)

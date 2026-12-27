@@ -183,17 +183,6 @@ public abstract class BasePortletDataHandler implements PortletDataHandler {
 	@Override
 	public PortletDataHandlerControl[]
 			getExportConfigurationPortletDataHandlerControls(
-				long companyId, long groupId, Portlet portlet,
-				boolean privateLayout)
-		throws Exception {
-
-		return getExportConfigurationPortletDataHandlerControls(
-			companyId, groupId, portlet, -1, privateLayout);
-	}
-
-	@Override
-	public PortletDataHandlerControl[]
-			getExportConfigurationPortletDataHandlerControls(
 				long companyId, long groupId, Portlet portlet, long plid,
 				boolean privateLayout)
 		throws Exception {
@@ -814,29 +803,12 @@ public abstract class BasePortletDataHandler implements PortletDataHandler {
 		_emptyControlsAllowed = emptyControlsAllowed;
 	}
 
-	protected void setExportMetadataPortletDataHandlerControls(
-		PortletDataHandlerControl... exportMetadataPortletDataHandlerControls) {
-
-		_exportMetadataPortletDataHandlerControls =
-			exportMetadataPortletDataHandlerControls;
-
-		setImportMetadataPortletDataHandlerControls(
-			exportMetadataPortletDataHandlerControls);
-	}
-
 	protected void setExportPortletDataHandlerControls(
 		PortletDataHandlerControl... exportPortletDataHandlerControls) {
 
 		_exportPortletDataHandlerControls = exportPortletDataHandlerControls;
 
 		setImportPortletDataHandlerControls(exportPortletDataHandlerControls);
-	}
-
-	protected void setImportMetadataPortletDataHandlerControls(
-		PortletDataHandlerControl... importMetadataPortletDataHandlerControls) {
-
-		_importMetadataPortletDataHandlerControls =
-			importMetadataPortletDataHandlerControls;
 	}
 
 	protected void setImportPortletDataHandlerControls(
@@ -897,12 +869,12 @@ public abstract class BasePortletDataHandler implements PortletDataHandler {
 	private StagedModelType[] _deletionSystemEventStagedModelTypes =
 		new StagedModelType[0];
 	private boolean _emptyControlsAllowed;
-	private PortletDataHandlerControl[]
+	private final PortletDataHandlerControl[]
 		_exportMetadataPortletDataHandlerControls =
 			new PortletDataHandlerControl[0];
 	private PortletDataHandlerControl[] _exportPortletDataHandlerControls =
 		new PortletDataHandlerControl[0];
-	private PortletDataHandlerControl[]
+	private final PortletDataHandlerControl[]
 		_importMetadataPortletDataHandlerControls =
 			new PortletDataHandlerControl[0];
 	private PortletDataHandlerControl[] _importPortletDataHandlerControls =

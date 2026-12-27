@@ -45,7 +45,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -207,9 +206,7 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 		List<Layout> layouts = new ArrayList<>();
 
 		if (layoutIdMap != null) {
-			Set<Map.Entry<Long, Boolean>> entries = layoutIdMap.entrySet();
-
-			for (Map.Entry<Long, Boolean> entry : entries) {
+			for (Map.Entry<Long, Boolean> entry : layoutIdMap.entrySet()) {
 				long plid = GetterUtil.getLong(String.valueOf(entry.getKey()));
 
 				Layout layout = null;
@@ -226,8 +223,6 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 					if (_log.isDebugEnabled()) {
 						_log.debug(noSuchLayoutException);
 					}
-
-					entries.remove(plid);
 
 					continue;
 				}

@@ -124,7 +124,7 @@ public class AssetLibraryResourceImpl
 	public void deleteAssetLibrary(String assetLibraryExternalReferenceCode)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -135,7 +135,7 @@ public class AssetLibraryResourceImpl
 	public void deleteAssetLibraryPin(String assetLibraryExternalReferenceCode)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -254,7 +254,7 @@ public class AssetLibraryResourceImpl
 			String assetLibraryExternalReferenceCode, AssetLibrary assetLibrary)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -290,9 +290,7 @@ public class AssetLibraryResourceImpl
 					group.getNameMap(),
 					contextAcceptLanguage.getPreferredLocale(), name,
 					assetLibrary.getName_i18n()),
-				_getServiceContext(), unicodeProperties,
-				_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
-					group.getGroupId())));
+				_getServiceContext(), unicodeProperties, null));
 
 		Permission[] permissions = assetLibrary.getPermissions();
 
@@ -319,7 +317,7 @@ public class AssetLibraryResourceImpl
 			String assetLibraryExternalReferenceCode)
 		throws Exception {
 
-		DepotEntry depotEntry = _getGroupDepotEntry(
+		DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
 			_getGroupIdByExternalReferenceCode(
 				assetLibraryExternalReferenceCode));
 
@@ -538,6 +536,11 @@ public class AssetLibraryResourceImpl
 				group = _groupLocalService.updateGroup(group);
 			}
 
+			if (unicodeProperties == null) {
+				mimeTypeSizeLimits = null;
+				unicodeProperties = new UnicodeProperties(true);
+			}
+
 			_store(group, "googleMapsAPIKey", unicodeProperties);
 
 			DepotEntry updatedDepotEntry = _depotEntryService.updateDepotEntry(
@@ -553,7 +556,7 @@ public class AssetLibraryResourceImpl
 				serviceContext);
 
 			_updateDLSizeLimitConfiguration(
-				assetLibrary, group.getGroupId(), mimeTypeSizeLimits);
+				assetLibrary, group, mimeTypeSizeLimits);
 
 			return updatedDepotEntry;
 		}
@@ -591,7 +594,7 @@ public class AssetLibraryResourceImpl
 		}
 
 		_updateDLSizeLimitConfiguration(
-			assetLibrary, group.getGroupId(), mimeTypeSizeLimits);
+			assetLibrary, group, mimeTypeSizeLimits);
 
 		if (assetLibrary.getType() == AssetLibrary.Type.SPACE) {
 			Company company = _companyLocalService.getCompanyById(
@@ -646,19 +649,6 @@ public class AssetLibraryResourceImpl
 		}
 
 		return depotAppCustomizationMap;
-	}
-
-	private DepotEntry _getGroupDepotEntry(Long assetLibraryId)
-		throws Exception {
-
-		DepotEntry depotEntry = _depotEntryService.fetchGroupDepotEntry(
-			assetLibraryId);
-
-		if (depotEntry != null) {
-			return depotEntry;
-		}
-
-		return _depotEntryService.getDepotEntry(assetLibraryId);
 	}
 
 	private String[] _getGroupExternalReferenceCodes(
@@ -1005,7 +995,7 @@ public class AssetLibraryResourceImpl
 	}
 
 	private void _updateDLSizeLimitConfiguration(
-			AssetLibrary assetLibrary, long groupId,
+			AssetLibrary assetLibrary, Group group,
 			Map<String, Long> mimeTypeSizeLimits)
 		throws Exception {
 
@@ -1013,9 +1003,24 @@ public class AssetLibraryResourceImpl
 
 		MimeTypeLimit[] mimeTypeLimits = settings.getMimeTypeLimits();
 
+		if ((mimeTypeLimits == null) && (mimeTypeSizeLimits == null)) {
+			return;
+		}
+
+		long fileMaxSize =
+			_dlSizeLimitConfigurationProvider.getGroupFileMaxSize(
+				group.getGroupId());
+
+		if (fileMaxSize ==
+				_dlSizeLimitConfigurationProvider.getCompanyFileMaxSize(
+					group.getCompanyId())) {
+
+			fileMaxSize = 0;
+		}
+
 		if (mimeTypeLimits == null) {
 			_dlSizeLimitConfigurationProvider.updateGroupSizeLimit(
-				groupId, 0L, 0L, mimeTypeSizeLimits);
+				group.getGroupId(), fileMaxSize, 0, mimeTypeSizeLimits);
 
 			return;
 		}
@@ -1034,7 +1039,7 @@ public class AssetLibraryResourceImpl
 		}
 
 		_dlSizeLimitConfigurationProvider.updateGroupSizeLimit(
-			groupId, 0L, 0L, mimeTypeSizeLimits);
+			group.getGroupId(), fileMaxSize, 0, mimeTypeSizeLimits);
 	}
 
 	private static final AssetLibraryEntityModel _assetLibraryEntityModel =

@@ -37,9 +37,6 @@ public class PortletServlet extends HttpServlet {
 	public static final String PORTLET_APP =
 		"com.liferay.portal.kernel.model.PortletApp";
 
-	public static final String PORTLET_SERVLET_CONFIG =
-		"com.liferay.portal.kernel.servlet.PortletServletConfig";
-
 	public static final String PORTLET_SERVLET_FILTER_CHAIN =
 		"com.liferay.portal.kernel.servlet.PortletServletFilterChain";
 
@@ -89,7 +86,6 @@ public class PortletServlet extends HttpServlet {
 		LiferayPortletSession portletSession =
 			(LiferayPortletSession)portletRequest.getPortletSession();
 
-		portletRequest.setAttribute(PORTLET_SERVLET_CONFIG, getServletConfig());
 		portletRequest.setAttribute(
 			PORTLET_SERVLET_REQUEST, httpServletRequest);
 		portletRequest.setAttribute(

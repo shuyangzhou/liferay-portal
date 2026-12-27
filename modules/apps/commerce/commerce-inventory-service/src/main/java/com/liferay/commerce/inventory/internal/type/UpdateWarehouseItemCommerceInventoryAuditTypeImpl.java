@@ -6,66 +6,63 @@
 package com.liferay.commerce.inventory.internal.type;
 
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
-import com.liferay.commerce.inventory.type.CommerceInventoryAuditType;
+import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
 import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * @author Luca Pellizzon
  */
 public class UpdateWarehouseItemCommerceInventoryAuditTypeImpl
-	implements CommerceInventoryAuditType {
+	extends BaseCommerceInventoryAuditTypeImpl {
 
 	public UpdateWarehouseItemCommerceInventoryAuditTypeImpl(
 		JSONFactory jsonFactory, Language language,
 		UserLocalService userLocalService) {
 
-		_jsonFactory = jsonFactory;
-		_language = language;
-		_userLocalService = userLocalService;
+		super(jsonFactory, language, userLocalService);
 	}
 
 	@Override
 	public String formatLog(long userId, String context, Locale locale)
 		throws Exception {
 
-		User user = _userLocalService.getUserById(userId);
+		String userFullName = getUserFullName(locale, userId);
 
-		return _language.format(
-			locale, "x-updated-the-quantity-on-hand", user.getFullName());
+		if (JSONUtil.isJSONObject(context)) {
+			String commerceInventoryWarehouseName =
+				getCommerceInventoryWarehouseName(
+					jsonFactory.createJSONObject(context),
+					CommerceInventoryAuditTypeConstants.WAREHOUSE, locale);
+
+			if (Validator.isNotNull(commerceInventoryWarehouseName)) {
+				return language.format(
+					locale, "x-updated-the-quantity-on-hand-in-x",
+					new Object[] {
+						userFullName, commerceInventoryWarehouseName
+					});
+			}
+		}
+
+		return language.format(
+			locale, "x-updated-the-quantity-on-hand", userFullName);
 	}
 
 	@Override
 	public String formatQuantity(BigDecimal quantity, Locale locale) {
-		return _language.format(locale, "set-to-x", quantity);
-	}
-
-	@Override
-	public String getLog(Map<String, String> context) {
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
-
-		for (Map.Entry<String, String> entry : context.entrySet()) {
-			jsonObject.put(entry.getKey(), entry.getValue());
-		}
-
-		return jsonObject.toString();
+		return language.format(locale, "set-to-x", quantity);
 	}
 
 	@Override
 	public String getType() {
 		return CommerceInventoryConstants.AUDIT_TYPE_UPDATE_WAREHOUSE_ITEM;
 	}
-
-	private final JSONFactory _jsonFactory;
-	private final Language _language;
-	private final UserLocalService _userLocalService;
 
 }

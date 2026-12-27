@@ -9,8 +9,6 @@ import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.service.MBCategoryLocalServiceUtil;
 import com.liferay.message.boards.service.MBCategoryServiceUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListTree;
 import com.liferay.portal.kernel.util.TreeNode;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -26,12 +24,36 @@ import java.util.Map;
 public class MBCategoryDisplay {
 
 	public MBCategoryDisplay(long scopeGroupId, long categoryId) {
-		try {
-			_init(scopeGroupId, categoryId);
+		_allCategories = MBCategoryServiceUtil.getCategories(
+			scopeGroupId, WorkflowConstants.STATUS_APPROVED);
+
+		MBCategory rootCategory = null;
+
+		if (categoryId != MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
+			rootCategory = MBCategoryLocalServiceUtil.fetchMBCategory(
+				categoryId);
 		}
-		catch (Exception exception) {
-			_log.error(exception);
+
+		_categoryTree = new ListTree<>(rootCategory);
+
+		Map<Long, List<MBCategory>> categoriesMap = new HashMap<>();
+
+		for (MBCategory category : _allCategories) {
+			Long parentCategoryId = category.getParentCategoryId();
+
+			List<MBCategory> curCategories = categoriesMap.get(
+				parentCategoryId);
+
+			if (curCategories == null) {
+				curCategories = new ArrayList<>();
+
+				categoriesMap.put(parentCategoryId, curCategories);
+			}
+
+			curCategories.add(category);
 		}
+
+		_populateCategoryNodesMap(_categoryTree.getRootNode(), categoriesMap);
 	}
 
 	public int getAllCategoriesCount() {
@@ -84,39 +106,6 @@ public class MBCategoryDisplay {
 		return count;
 	}
 
-	private void _init(long scopeGroupId, long categoryId) throws Exception {
-		_allCategories = MBCategoryServiceUtil.getCategories(
-			scopeGroupId, WorkflowConstants.STATUS_APPROVED);
-
-		if (categoryId != MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
-			_rootCategory = MBCategoryLocalServiceUtil.fetchMBCategory(
-				categoryId);
-		}
-
-		_categoryTree = new ListTree<>(_rootCategory);
-
-		_categoryNodesMap = new HashMap<>();
-
-		Map<Long, List<MBCategory>> categoriesMap = new HashMap<>();
-
-		for (MBCategory category : _allCategories) {
-			Long parentCategoryId = category.getParentCategoryId();
-
-			List<MBCategory> curCategories = categoriesMap.get(
-				parentCategoryId);
-
-			if (curCategories == null) {
-				curCategories = new ArrayList<>();
-
-				categoriesMap.put(parentCategoryId, curCategories);
-			}
-
-			curCategories.add(category);
-		}
-
-		_populateCategoryNodesMap(_categoryTree.getRootNode(), categoriesMap);
-	}
-
 	private void _populateCategoryNodesMap(
 		TreeNode<MBCategory> node, Map<Long, List<MBCategory>> categoriesMap) {
 
@@ -147,12 +136,9 @@ public class MBCategoryDisplay {
 		}
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		MBCategoryDisplay.class);
-
-	private List<MBCategory> _allCategories;
-	private Map<Long, TreeNode<MBCategory>> _categoryNodesMap;
-	private ListTree<MBCategory> _categoryTree;
-	private MBCategory _rootCategory;
+	private final List<MBCategory> _allCategories;
+	private final Map<Long, TreeNode<MBCategory>> _categoryNodesMap =
+		new HashMap<>();
+	private final ListTree<MBCategory> _categoryTree;
 
 }

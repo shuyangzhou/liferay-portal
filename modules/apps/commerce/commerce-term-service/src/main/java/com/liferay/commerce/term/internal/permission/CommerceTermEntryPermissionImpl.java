@@ -11,7 +11,6 @@ import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -75,25 +74,6 @@ public class CommerceTermEntryPermissionImpl
 		}
 
 		return _contains(permissionChecker, commerceTermEntry, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] commerceTermEntryIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(commerceTermEntryIds)) {
-			return false;
-		}
-
-		for (long commerceTermEntryId : commerceTermEntryIds) {
-			if (!contains(permissionChecker, commerceTermEntryId, actionId)) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

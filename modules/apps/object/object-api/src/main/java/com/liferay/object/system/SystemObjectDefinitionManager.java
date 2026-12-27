@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
-import com.liferay.portal.vulcan.util.ObjectMapperUtil;
 
 import java.io.Serializable;
 
@@ -217,14 +216,8 @@ public interface SystemObjectDefinitionManager {
 
 		Map<String, Object> variables = new HashMap<>();
 
-		if (object instanceof JSONObject) {
-			Map<String, Object> map = ObjectMapperUtil.readValue(
-				Map.class, object);
-
-			Map<String, Object> jsonObjectMap = (Map<String, Object>)map.get(
-				"_jsonObject");
-
-			variables.putAll((Map<String, Object>)jsonObjectMap.get("map"));
+		if (object instanceof JSONObject jsonObject) {
+			variables.putAll(jsonObject.toMap());
 		}
 		else if (object instanceof Map) {
 			variables.putAll((Map<String, Object>)object);

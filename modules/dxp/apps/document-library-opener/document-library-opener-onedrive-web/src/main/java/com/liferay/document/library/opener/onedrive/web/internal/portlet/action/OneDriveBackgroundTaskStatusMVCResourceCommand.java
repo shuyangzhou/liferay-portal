@@ -12,8 +12,8 @@ import com.liferay.document.library.opener.onedrive.web.internal.DLOpenerOneDriv
 import com.liferay.document.library.opener.onedrive.web.internal.constants.DLOpenerOneDriveConstants;
 import com.liferay.document.library.opener.onedrive.web.internal.exception.GraphServicePortalException;
 import com.liferay.document.library.opener.service.DLOpenerFileEntryReferenceLocalService;
-import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatus;
-import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusRegistry;
+import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
+import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -56,74 +55,69 @@ public class OneDriveBackgroundTaskStatusMVCResourceCommand
 		long backgroundTaskId = ParamUtil.getLong(
 			resourceRequest, "backgroundTaskId");
 
-		BackgroundTaskStatus backgroundTaskStatus =
-			_backgroundTaskStatusRegistry.getBackgroundTaskStatus(
-				backgroundTaskId);
+		BackgroundTask backgroundTask =
+			_backgroundTaskManager.fetchBackgroundTask(backgroundTaskId);
 
-		boolean complete = false;
-		boolean error = false;
+		if ((backgroundTask != null) && !backgroundTask.isCompleted()) {
+			JSONPortletResponseUtil.writeJSON(
+				resourceRequest, resourceResponse,
+				JSONUtil.put(
+					"complete", false
+				).put(
+					"error", false
+				));
+
+			return;
+		}
 
 		long fileEntryId = ParamUtil.getLong(resourceRequest, "fileEntryId");
 
-		FileEntry fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
+		DLOpenerFileEntryReference dlOpenerFileEntryReference = null;
+		FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(fileEntryId);
 
-		DLOpenerFileEntryReference dlOpenerFileEntryReference =
-			_dlOpenerFileEntryReferenceLocalService.
-				fetchDLOpenerFileEntryReference(
-					DLOpenerOneDriveConstants.ONE_DRIVE_REFERENCE_TYPE,
-					fileEntry);
-
-		if (backgroundTaskStatus == null) {
-			if (dlOpenerFileEntryReference == null) {
-				error = true;
-			}
-			else {
-				complete = true;
-			}
+		if (fileEntry != null) {
+			dlOpenerFileEntryReference =
+				_dlOpenerFileEntryReferenceLocalService.
+					fetchDLOpenerFileEntryReference(
+						DLOpenerOneDriveConstants.ONE_DRIVE_REFERENCE_TYPE,
+						fileEntry);
 		}
-		else {
-			complete = GetterUtil.getBoolean(
-				backgroundTaskStatus.getAttribute("complete"));
-			error = GetterUtil.getBoolean(
-				backgroundTaskStatus.getAttribute("error"));
+
+		boolean complete = false;
+
+		if ((dlOpenerFileEntryReference != null) &&
+			Validator.isNotNull(dlOpenerFileEntryReference.getReferenceKey())) {
+
+			complete = true;
 		}
 
 		JSONObject jsonObject = JSONUtil.put(
 			"complete", complete
 		).put(
-			"error", error
+			"error", !complete
 		);
 
-		if (complete && !error && (dlOpenerFileEntryReference != null)) {
-			if (Validator.isNull(
-					dlOpenerFileEntryReference.getReferenceKey())) {
+		if (complete) {
+			try {
+				String office365EditURL =
+					_dlOpenerOneDriveManager.getOneDriveFileURL(
+						_portal.getUserId(resourceRequest), fileEntry);
 
-				jsonObject.put("error", true);
+				jsonObject.put("office365EditURL", office365EditURL);
 			}
-			else {
-				try {
-					String office365EditURL =
-						_dlOpenerOneDriveManager.getOneDriveFileURL(
-							_portal.getUserId(resourceRequest), fileEntry);
-
-					jsonObject.put("office365EditURL", office365EditURL);
+			catch (GraphServicePortalException graphServicePortalException) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(graphServicePortalException);
 				}
-				catch (GraphServicePortalException
-							graphServicePortalException) {
 
-					if (_log.isDebugEnabled()) {
-						_log.debug(graphServicePortalException);
-					}
-
-					jsonObject.put(
-						"error", true
-					).put(
-						"errorMessage",
-						_language.get(
-							_portal.getHttpServletRequest(resourceRequest),
-							_getErrorMessageKey(graphServicePortalException))
-					);
-				}
+				jsonObject.put(
+					"error", true
+				).put(
+					"errorMessage",
+					_language.get(
+						_portal.getHttpServletRequest(resourceRequest),
+						_getErrorMessageKey(graphServicePortalException))
+				);
 			}
 		}
 
@@ -212,7 +206,7 @@ public class OneDriveBackgroundTaskStatusMVCResourceCommand
 		OneDriveBackgroundTaskStatusMVCResourceCommand.class);
 
 	@Reference
-	private BackgroundTaskStatusRegistry _backgroundTaskStatusRegistry;
+	private BackgroundTaskManager _backgroundTaskManager;
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

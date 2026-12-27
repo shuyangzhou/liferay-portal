@@ -183,8 +183,6 @@ Layout selLayout = layoutsSEODisplayContext.getSelLayout();
 							</div>
 						</div>
 
-						<portlet:actionURL name="/layout/upload_open_graph_image" var="uploadOpenGraphImageURL" />
-
 						<liferay-frontend:component
 							context='<%=
 								HashMapBuilder.<String, Object>put(

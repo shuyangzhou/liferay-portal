@@ -6,7 +6,6 @@
 package com.liferay.frontend.taglib.clay.servlet.taglib;
 
 import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag;
-import com.liferay.frontend.taglib.clay.internal.servlet.taglib.util.CssClassesBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.IconItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.VerticalNavItem;
@@ -170,28 +169,31 @@ public class VerticalNavTag extends BaseContainerTag {
 
 	@Override
 	protected String processCssClasses(Set<String> cssClasses) {
-		boolean sizeIsNull = Validator.isNull(_size);
+		cssClasses.add("menubar");
 
-		CssClassesBuilder cssClassesBuilder = new CssClassesBuilder(
-			cssClasses
-		).add(
-			"menubar"
-		).add(
-			"menubar-decorated", _decorated
-		).add(
-			"menubar-primary", _displayType.equals("primary")
-		).add(
-			"menubar-transparent", _displayType.equals("transparent")
-		).add(
-			"menubar-vertical-expand-lg", sizeIsNull && _large
-		).add(
-			"menubar-vertical-expand-md",
-			sizeIsNull && !_large && !_displayType.equals("primary")
-		).add(
-			String.format("menubar-vertical-expand-%s", _size), !sizeIsNull
-		);
+		if (_decorated) {
+			cssClasses.add("menubar-decorated");
+		}
 
-		return super.processCssClasses(cssClassesBuilder.build());
+		if (_displayType.equals("primary")) {
+			cssClasses.add("menubar-primary");
+		}
+
+		if (_displayType.equals("transparent")) {
+			cssClasses.add("menubar-transparent");
+		}
+
+		if (Validator.isNotNull(_size)) {
+			cssClasses.add("menubar-vertical-expand-" + _size);
+		}
+		else if (_large) {
+			cssClasses.add("menubar-vertical-expand-lg");
+		}
+		else if (!_displayType.equals("primary")) {
+			cssClasses.add("menubar-vertical-expand-md");
+		}
+
+		return super.processCssClasses(cssClasses);
 	}
 
 	@Override

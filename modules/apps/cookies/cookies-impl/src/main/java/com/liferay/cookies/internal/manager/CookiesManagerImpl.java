@@ -39,6 +39,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -608,7 +609,8 @@ public class CookiesManagerImpl implements CookiesManager {
 
 	private static final Map<String, Integer> _internalCookies =
 		new HashMap<>();
-	private static final Map<String, Integer> _knownCookies = new HashMap<>();
+	private static final Map<String, Integer> _knownCookies =
+		new ConcurrentHashMap<>();
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

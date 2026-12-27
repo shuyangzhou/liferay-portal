@@ -44,8 +44,8 @@ public class PortletDisplayTemplateManagerImpl
 		}
 
 		return _portletDisplayTemplate.renderDDMTemplate(
-			httpServletRequest, httpServletResponse,
-			ddmTemplate.getTemplateId(), entries, contextObjects);
+			httpServletRequest, httpServletResponse, ddmTemplate, entries,
+			contextObjects);
 	}
 
 	@Reference

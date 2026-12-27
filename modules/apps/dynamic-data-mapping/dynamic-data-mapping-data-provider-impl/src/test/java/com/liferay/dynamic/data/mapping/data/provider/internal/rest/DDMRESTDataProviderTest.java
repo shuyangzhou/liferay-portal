@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Date;
 import java.util.Map;
 
 import org.junit.After;
@@ -96,6 +97,12 @@ public class DDMRESTDataProviderTest {
 			ddmDataProviderInstance.getDataProviderInstanceId()
 		).thenReturn(
 			dataProviderInstanceId
+		);
+
+		Mockito.when(
+			ddmDataProviderInstance.getModifiedDate()
+		).thenReturn(
+			new Date()
 		);
 
 		Mockito.when(

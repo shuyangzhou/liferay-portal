@@ -86,7 +86,7 @@ public class BrowserSnifferFragmentEntryTemplateUpgradeProcessTest {
 					_ctCollection.getCtCollectionId())) {
 
 			_fragmentEntry.setHtml(
-				_read(".v3_0_1/updated-fragment-entry.html"));
+				_read(".v3_0_1/fragment-entry-browser-sniffer-content.html"));
 
 			_fragmentEntry = _fragmentEntryLocalService.updateFragmentEntry(
 				_fragmentEntry);
@@ -107,16 +107,22 @@ public class BrowserSnifferFragmentEntryTemplateUpgradeProcessTest {
 
 		_runTemplateUpgrade();
 
+		FragmentEntry fragmentEntry = _getFragmentEntry();
+
+		Assert.assertEquals(
+			_read(
+				".v3_0_1/expected-fragment-entry-browser-sniffer-content.html"),
+			fragmentEntry.getHtml());
+
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
 					_ctCollection.getCtCollectionId())) {
 
-			FragmentEntry fragmentEntry =
-				_fragmentEntryLocalService.getFragmentEntry(
-					_fragmentEntry.getFragmentEntryId());
+			fragmentEntry = _fragmentEntryLocalService.getFragmentEntry(
+				_fragmentEntry.getFragmentEntryId());
 
-			Assert.assertNotEquals(
-				fragmentEntry.getHtml(), _fragmentEntry.getHtml());
+			Assert.assertEquals(
+				_read(".v3_0_1/fragment-entry.html"), fragmentEntry.getHtml());
 		}
 	}
 

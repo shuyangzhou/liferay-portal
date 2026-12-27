@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -108,7 +109,7 @@ public class KBArticleImporter {
 
 		JSONArray tagsJSONArray = jsonObject.getJSONArray("tags");
 
-		if (tagsJSONArray.length() > 0) {
+		if (!JSONUtil.isEmpty(tagsJSONArray)) {
 			String[] assetTagNames = ArrayUtil.toStringArray(tagsJSONArray);
 
 			_kbArticleLocalService.updateKBArticleAsset(
@@ -117,21 +118,19 @@ public class KBArticleImporter {
 
 		JSONArray permissionsJSONArray = jsonObject.getJSONArray("permissions");
 
-		if ((permissionsJSONArray != null) &&
-			(permissionsJSONArray.length() > 0)) {
-
-			updatePermissions(
-				kbArticle.getCompanyId(), kbArticle.getModelClassName(),
-				String.valueOf(kbArticle.getResourcePrimKey()),
-				permissionsJSONArray);
-		}
-		else {
+		if (JSONUtil.isEmpty(permissionsJSONArray)) {
 
 			// Give site members view permissions
 
 			updatePermissions(
 				kbArticle.getCompanyId(), kbArticle.getModelClassName(),
 				String.valueOf(kbArticle.getResourcePrimKey()), null);
+		}
+		else {
+			updatePermissions(
+				kbArticle.getCompanyId(), kbArticle.getModelClassName(),
+				String.valueOf(kbArticle.getResourcePrimKey()),
+				permissionsJSONArray);
 		}
 	}
 

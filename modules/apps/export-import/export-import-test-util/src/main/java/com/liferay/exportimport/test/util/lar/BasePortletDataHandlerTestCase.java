@@ -6,6 +6,7 @@
 package com.liferay.exportimport.test.util.lar;
 
 import com.liferay.exportimport.kernel.lar.DataLevel;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.ManifestSummary;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataContextFactory;
@@ -250,7 +251,7 @@ public abstract class BasePortletDataHandlerTestCase {
 				false),
 			portletDataHandler.getExportConfigurationPortletDataHandlerControls(
 				portletDataContext.getCompanyId(),
-				portletDataContext.getGroupId(), portlet, false));
+				portletDataContext.getGroupId(), portlet, -1, false));
 
 		_assertPortletDataHandlerControls(
 			getExportConfigurationPortletDataHandlerControls(
@@ -259,7 +260,7 @@ public abstract class BasePortletDataHandlerTestCase {
 				true),
 			portletDataHandler.getExportConfigurationPortletDataHandlerControls(
 				portletDataContext.getCompanyId(),
-				portletDataContext.getGroupId(), portlet, true));
+				portletDataContext.getGroupId(), portlet, -1, true));
 
 		_assertPortletDataHandlerControls(
 			getExportConfigurationPortletDataHandlerControls(
@@ -414,8 +415,15 @@ public abstract class BasePortletDataHandlerTestCase {
 
 		manifestSummary.resetCounters();
 
-		portletDataHandler.exportData(
-			portletDataContext, portletId, new PortletPreferencesImpl());
+		ExportImportThreadLocal.setPortletExportInProcess(true);
+
+		try {
+			portletDataHandler.exportData(
+				portletDataContext, portletId, new PortletPreferencesImpl());
+		}
+		finally {
+			ExportImportThreadLocal.setPortletExportInProcess(false);
+		}
 
 		checkManifestSummary(expectedManifestSummary);
 	}

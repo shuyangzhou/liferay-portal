@@ -14,38 +14,12 @@ import java.io.Serializable;
  */
 public class Stats implements Serializable {
 
-	public static final Stats STANDARD_STATS = new Stats(
-		true, true, true, true, true);
-
-	public Stats() {
-	}
-
-	public Stats(
-		boolean min, boolean max, boolean sum, boolean count, boolean missing) {
-
-		_min = min;
-		_max = max;
-		_sum = sum;
-		_count = count;
-		_missing = missing;
-	}
-
 	public String getField() {
 		return _field;
 	}
 
 	public boolean isCount() {
 		return _count;
-	}
-
-	public boolean isEnabled() {
-		if (_count || _max || _mean || _min || _missing || _standardDeviation ||
-			_sum || _sumOfSquares) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	public boolean isMax() {
@@ -58,14 +32,6 @@ public class Stats implements Serializable {
 
 	public boolean isMin() {
 		return _min;
-	}
-
-	public boolean isMissing() {
-		return _missing;
-	}
-
-	public boolean isStandardDeviation() {
-		return _standardDeviation;
 	}
 
 	public boolean isSum() {
@@ -96,14 +62,6 @@ public class Stats implements Serializable {
 		_min = min;
 	}
 
-	public void setMissing(boolean missing) {
-		_missing = missing;
-	}
-
-	public void setStandardDeviation(boolean standardDeviation) {
-		_standardDeviation = standardDeviation;
-	}
-
 	public void setSum(boolean sum) {
 		_sum = sum;
 	}
@@ -116,9 +74,8 @@ public class Stats implements Serializable {
 	public String toString() {
 		return StringBundler.concat(
 			"{count=", _count, ", field=", _field, ", max=", _max, ", mean=",
-			_mean, ", min=", _min, ", missing=", _missing,
-			", standardDeviation=", _standardDeviation, ", sum=", _sum,
-			", sumOfSquares=", _sumOfSquares, "}");
+			_mean, ", min=", _min, ", sum=", _sum, ", sumOfSquares=",
+			_sumOfSquares, "}");
 	}
 
 	private boolean _count;
@@ -126,8 +83,6 @@ public class Stats implements Serializable {
 	private boolean _max;
 	private boolean _mean;
 	private boolean _min;
-	private boolean _missing;
-	private boolean _standardDeviation;
 	private boolean _sum;
 	private boolean _sumOfSquares;
 

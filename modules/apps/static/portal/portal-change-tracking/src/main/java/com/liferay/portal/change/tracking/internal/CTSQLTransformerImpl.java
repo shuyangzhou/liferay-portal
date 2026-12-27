@@ -316,7 +316,9 @@ public class CTSQLTransformerImpl implements CTSQLTransformer {
 			return sql;
 		}
 
-		return StringBundler.concat(ctCollectionId, StringPool.POUND, sql);
+		return StringBundler.concat(
+			ctCollectionId, StringPool.POUND,
+			CTSQLModeThreadLocal.getCTSQLMode(), StringPool.POUND, sql);
 	}
 
 	private void _readTransformedSQLsFile() {

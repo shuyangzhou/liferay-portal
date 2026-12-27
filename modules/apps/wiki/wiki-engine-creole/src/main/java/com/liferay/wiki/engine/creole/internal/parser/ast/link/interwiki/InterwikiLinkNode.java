@@ -14,7 +14,9 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
 public abstract class InterwikiLinkNode extends LinkNode {
 
 	@Override
-	public abstract void accept(ASTVisitor astVisitor);
+	public void accept(ASTVisitor astVisitor) {
+		astVisitor.visit(this);
+	}
 
 	public String getTitle() {
 		return _title;

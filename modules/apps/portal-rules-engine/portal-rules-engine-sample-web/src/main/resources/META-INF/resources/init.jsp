@@ -45,8 +45,7 @@ page import="com.liferay.portal.rules.engine.Fact" %><%@
 page import="com.liferay.portal.rules.engine.Query" %><%@
 page import="com.liferay.portal.rules.engine.RulesEngine" %><%@
 page import="com.liferay.portal.rules.engine.RulesLanguage" %><%@
-page import="com.liferay.portal.rules.engine.RulesResourceRetriever" %><%@
-page import="com.liferay.portal.rules.engine.sample.web.internal.util.PortletProps" %>
+page import="com.liferay.portal.rules.engine.RulesResourceRetriever" %>
 
 <%@ page import="java.util.ArrayList" %><%@
 page import="java.util.List" %><%@
@@ -71,7 +70,7 @@ String domainName = portletPreferences.getValue("domain-name", "Personalized Con
 
 Class<?> clazz = getClass();
 
-String rules = portletPreferences.getValue("rules", StringUtil.read(clazz.getClassLoader(), PortletProps.get("sample.drools.rules.personalized.content")));
+String rules = portletPreferences.getValue("rules", StringUtil.read(clazz.getClassLoader(), "dependencies/rules_user_address_content.drl"));
 
 String userCustomAttributeNames = portletPreferences.getValue("user-custom-attribute-names", StringPool.BLANK);
 long[] classNameIds = GetterUtil.getLongValues(portletPreferences.getValues("class-name-ids", null), AssetRendererFactoryRegistryUtil.getClassNameIds(company.getCompanyId()));

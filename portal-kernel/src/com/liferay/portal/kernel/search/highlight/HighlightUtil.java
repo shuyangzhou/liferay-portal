@@ -75,7 +75,8 @@ public class HighlightUtil {
 		}
 
 		Pattern pattern = Pattern.compile(
-			sb.toString(), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+			sb.toString(),
+			Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
 
 		return _highlight(s, pattern, highlight1, highlight2);
 	}
@@ -90,7 +91,8 @@ public class HighlightUtil {
 				highlight1 + matchResult.group() + highlight2));
 	}
 
-	private static final String _REGEXP_WORD_BOUNDARY = "\\b";
+	private static final String _REGEXP_WORD_BOUNDARY =
+		"(?![\\w&&[^\\p{IsHan}\\p{IsHangul}\\p{IsHiragana}\\p{IsKatakana}]])";
 
 	private static final Pattern _pattern = Pattern.compile(
 		HIGHLIGHT_TAG_OPEN + "(.*?)" + HIGHLIGHT_TAG_CLOSE);

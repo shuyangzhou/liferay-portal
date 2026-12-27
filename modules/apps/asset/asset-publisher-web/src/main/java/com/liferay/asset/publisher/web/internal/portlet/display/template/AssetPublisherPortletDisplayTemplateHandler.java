@@ -41,7 +41,13 @@ import org.osgi.service.component.annotations.Reference;
  * @author Juan Fernández
  */
 @Component(
-	property = "jakarta.portlet.name=" + AssetPublisherPortletKeys.ASSET_PUBLISHER,
+	property = {
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.ASSET_PUBLISHER,
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.HIGHEST_RATED_ASSETS,
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.MOST_VIEWED_ASSETS,
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.RECENT_CONTENT,
+		"jakarta.portlet.name=" + AssetPublisherPortletKeys.RELATED_ASSETS
+	},
 	service = TemplateHandler.class
 )
 public class AssetPublisherPortletDisplayTemplateHandler

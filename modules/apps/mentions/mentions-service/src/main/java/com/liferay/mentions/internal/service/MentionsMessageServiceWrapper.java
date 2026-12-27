@@ -19,13 +19,16 @@ import com.liferay.portal.kernel.service.ServiceWrapper;
 import com.liferay.portal.kernel.settings.LocalizedValuesMap;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
+import java.io.InputStream;
 import java.io.Serializable;
 
+import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -37,6 +40,26 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = ServiceWrapper.class)
 public class MentionsMessageServiceWrapper
 	extends MBMessageLocalServiceWrapper {
+
+	@Override
+	public MBMessage updateMessage(
+			long userId, long messageId, String subject, String body,
+			List<ObjectValuePair<String, InputStream>> inputStreamOVPs,
+			double priority, boolean allowPingbacks,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		MBMessage message = _mbMessageLocalService.getMessage(messageId);
+
+		if (message.isApproved()) {
+			serviceContext.setAttribute("previousBody", _getContent(message));
+			serviceContext.setAttribute("previousBodyClassPK", messageId);
+		}
+
+		return super.updateMessage(
+			userId, messageId, subject, body, inputStreamOVPs, priority,
+			allowPingbacks, serviceContext);
+	}
 
 	@Override
 	public MBMessage updateStatus(
@@ -60,11 +83,7 @@ public class MentionsMessageServiceWrapper
 			return message;
 		}
 
-		String content = message.getBody();
-
-		if (message.isFormatBBCode()) {
-			content = BBCodeTranslatorUtil.getHTML(content);
-		}
+		String content = _getContent(message);
 
 		String title = message.getSubject();
 
@@ -111,6 +130,16 @@ public class MentionsMessageServiceWrapper
 			subjectLocalizedValuesMap, bodyLocalizedValuesMap, serviceContext);
 
 		return message;
+	}
+
+	private String _getContent(MBMessage message) {
+		String content = message.getBody();
+
+		if (message.isFormatBBCode()) {
+			return BBCodeTranslatorUtil.getHTML(content);
+		}
+
+		return content;
 	}
 
 	@Reference

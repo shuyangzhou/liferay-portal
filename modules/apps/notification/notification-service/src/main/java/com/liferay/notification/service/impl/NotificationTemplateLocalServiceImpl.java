@@ -15,7 +15,7 @@ import com.liferay.notification.exception.NotificationTemplateEditorTypeExceptio
 import com.liferay.notification.exception.NotificationTemplateExternalReferenceCodeException;
 import com.liferay.notification.exception.NotificationTemplateNameException;
 import com.liferay.notification.exception.NotificationTemplateSubjectException;
-import com.liferay.notification.internal.template.util.NotificationTemplateUtil;
+import com.liferay.notification.exception.NotificationTemplateSystemException;
 import com.liferay.notification.model.NotificationQueueEntry;
 import com.liferay.notification.model.NotificationRecipient;
 import com.liferay.notification.model.NotificationRecipientSetting;
@@ -124,7 +124,7 @@ public class NotificationTemplateLocalServiceImpl
 		NotificationTemplate notificationTemplate =
 			notificationContext.getNotificationTemplate();
 
-		NotificationTemplateUtil.validateInvokerBundle(
+		_validateInvokerBundle(
 			"Only allowed bundles can add system notification templates",
 			notificationTemplate.isSystem());
 
@@ -322,7 +322,7 @@ public class NotificationTemplateLocalServiceImpl
 			NotificationTemplate notificationTemplate)
 		throws PortalException {
 
-		NotificationTemplateUtil.validateInvokerBundle(
+		_validateInvokerBundle(
 			"Only allowed bundles can delete system notification templates",
 			notificationTemplate.isSystem());
 
@@ -631,6 +631,16 @@ public class NotificationTemplateLocalServiceImpl
 		if (notificationType != null) {
 			notificationType.validateNotificationTemplate(notificationContext);
 		}
+	}
+
+	private void _validateInvokerBundle(String message, boolean system)
+		throws PortalException {
+
+		if (!system || ObjectDefinitionUtil.isInvokerBundleAllowed()) {
+			return;
+		}
+
+		throw new NotificationTemplateSystemException(message);
 	}
 
 	@Reference

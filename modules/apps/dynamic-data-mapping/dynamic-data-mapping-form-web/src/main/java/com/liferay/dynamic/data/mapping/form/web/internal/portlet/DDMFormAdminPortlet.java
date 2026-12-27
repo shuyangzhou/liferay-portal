@@ -20,7 +20,6 @@ import com.liferay.dynamic.data.mapping.form.web.internal.display.context.DDMFor
 import com.liferay.dynamic.data.mapping.io.exporter.DDMFormInstanceRecordWriterRegistry;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceService;
@@ -151,7 +150,6 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 					_ddmFormBuilderSettingsRetriever,
 					_ddmFormContextToDDMFormValues,
 					_ddmFormFieldTypeServicesRegistry,
-					_ddmFormInstanceLocalService,
 					_ddmFormInstanceRecordLocalService,
 					_ddmFormInstanceRecordService,
 					_ddmFormInstanceRecordWriterRegistry,
@@ -174,7 +172,6 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 					_ddmFormBuilderSettingsRetriever,
 					_ddmFormContextToDDMFormValues,
 					_ddmFormFieldTypeServicesRegistry,
-					_ddmFormInstanceLocalService,
 					_ddmFormInstanceRecordLocalService,
 					_ddmFormInstanceRecordService,
 					_ddmFormInstanceRecordWriterRegistry,
@@ -207,9 +204,6 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 
 	@Reference
 	private DDMFormFieldTypeServicesRegistry _ddmFormFieldTypeServicesRegistry;
-
-	@Reference
-	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;
 
 	@Reference
 	private DDMFormInstanceRecordLocalService

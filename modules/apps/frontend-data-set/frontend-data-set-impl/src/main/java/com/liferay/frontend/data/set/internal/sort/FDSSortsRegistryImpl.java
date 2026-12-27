@@ -7,7 +7,6 @@ package com.liferay.frontend.data.set.internal.sort;
 
 import com.liferay.frontend.data.set.sort.FDSSorts;
 import com.liferay.frontend.data.set.sort.FDSSortsRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
@@ -28,37 +27,27 @@ public class FDSSortsRegistryImpl implements FDSSortsRegistry {
 	}
 
 	public FDSSortsRegistryImpl(
-		ServiceTrackerMap
-			<String, ServiceTrackerCustomizerFactory.ServiceWrapper<FDSSorts>>
-				serviceTrackerMap) {
+		ServiceTrackerMap<String, FDSSorts> serviceTrackerMap) {
 
 		_serviceTrackerMap = serviceTrackerMap;
 	}
 
 	@Override
 	public FDSSorts getFDSSorts(String fdsName) {
-		ServiceTrackerCustomizerFactory.ServiceWrapper<FDSSorts>
-			serviceWrapper = _serviceTrackerMap.getService(fdsName);
+		FDSSorts fdsSorts = _serviceTrackerMap.getService(fdsName);
 
-		if (serviceWrapper == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No frontend data set sort list is associated with " +
-						fdsName);
-			}
-
-			return null;
+		if ((fdsSorts == null) && _log.isDebugEnabled()) {
+			_log.debug(
+				"No frontend data set sort list is associated with " + fdsName);
 		}
 
-		return serviceWrapper.getService();
+		return fdsSorts;
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FDSSorts.class, "frontend.data.set.name",
-			ServiceTrackerCustomizerFactory.<FDSSorts>serviceWrapper(
-				bundleContext));
+			bundleContext, FDSSorts.class, "frontend.data.set.name");
 	}
 
 	@Deactivate
@@ -69,8 +58,6 @@ public class FDSSortsRegistryImpl implements FDSSortsRegistry {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSSortsRegistryImpl.class);
 
-	private ServiceTrackerMap
-		<String, ServiceTrackerCustomizerFactory.ServiceWrapper<FDSSorts>>
-			_serviceTrackerMap;
+	private ServiceTrackerMap<String, FDSSorts> _serviceTrackerMap;
 
 }

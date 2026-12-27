@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.PortletURLFactory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -92,11 +93,15 @@ public class EditInOneDriveMVCActionCommand extends BaseMVCActionCommand {
 			long fileEntryId, ServiceContext serviceContext)
 		throws PortalException {
 
+		FileEntry fileEntry = dlAppService.getFileEntry(fileEntryId);
+
+		boolean checkedOut = fileEntry.isCheckedOut();
+
 		dlAppService.checkOutFileEntry(fileEntryId, serviceContext);
 
 		return dlOpenerOneDriveManager.checkOut(
-			serviceContext.getUserId(), dlAppService.getFileEntry(fileEntryId),
-			serviceContext.getLocale());
+			!checkedOut, dlAppService.getFileEntry(fileEntryId),
+			serviceContext.getLocale(), serviceContext.getUserId());
 	}
 
 	private JSONObject _executeCommand(PortletRequest portletRequest)
@@ -144,15 +149,12 @@ public class EditInOneDriveMVCActionCommand extends BaseMVCActionCommand {
 				(ThemeDisplay)portletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
 
-			DLOpenerOneDriveFileReference dlOpenerOneDriveFileReference =
-				dlOpenerOneDriveManager.requestEditAccess(
-					themeDisplay.getUserId(),
-					dlAppService.getFileEntry(fileEntryId));
-
 			String oneDriveBackgroundTaskStatusURL =
 				OneDriveURLUtil.getBackgroundTaskStatusURL(
-					dlOpenerOneDriveFileReference, portal, portletRequest,
-					portletURLFactory);
+					dlOpenerOneDriveManager.getDLOpenerOneDriveFileReference(
+						themeDisplay.getUserId(),
+						dlAppService.getFileEntry(fileEntryId)),
+					portal, portletRequest, portletURLFactory);
 
 			return JSONUtil.put(
 				"dialogMessage",

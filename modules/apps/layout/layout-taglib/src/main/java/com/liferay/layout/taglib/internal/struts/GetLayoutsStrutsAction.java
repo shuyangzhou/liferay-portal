@@ -47,8 +47,6 @@ public class GetLayoutsStrutsAction implements StrutsAction {
 			httpServletRequest, "privateLayout");
 		long parentLayoutId = ParamUtil.getLong(
 			httpServletRequest, "parentLayoutId");
-		String[] selectedLayoutUuids = ParamUtil.getStringValues(
-			httpServletRequest, "layoutUuid");
 		long selPlid = ParamUtil.getLong(
 			httpServletRequest, "selPlid", LayoutConstants.DEFAULT_PLID);
 
@@ -72,7 +70,7 @@ public class GetLayoutsStrutsAction implements StrutsAction {
 		JSONObject layoutsJSONObject = LayoutUtil.getLayoutsJSONObject(
 			checkDisplayPage, enableCurrentPage, groupId, httpServletRequest,
 			includeDraftLayouts, itemSelectorReturnType, privateLayout,
-			parentLayoutId, selectedLayoutUuids, selPlid, start, end);
+			parentLayoutId, selPlid, start, end);
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 

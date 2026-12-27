@@ -148,15 +148,15 @@ public class WorkflowDefinitionContentUtil {
 			JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
 			for (String line : content.split(StringPool.NEW_LINE)) {
-				jsonArray.put(
-					line.replaceAll(StringPool.TAB, StringPool.FOUR_SPACES));
+				jsonArray.put(line.replaceAll("\\G\t", StringPool.FOUR_SPACES));
 			}
 
 			jsonObject.put("#cdata-value", jsonArray);
 		}
 		else {
 			jsonObject.put(
-				"#value", content.replaceAll("[\n\t]", StringPool.BLANK));
+				"#value",
+				StringUtil.trim(content.replaceAll("\\s+", StringPool.SPACE)));
 		}
 	}
 
@@ -172,7 +172,7 @@ public class WorkflowDefinitionContentUtil {
 			for (int i = 0; i < jsonArray.length(); i++) {
 				String line = jsonArray.getString(i);
 
-				cdataSB.append(line.replaceAll("\\s\\s\\s\\s", StringPool.TAB));
+				cdataSB.append(line.replaceAll("\\G {4}", StringPool.TAB));
 
 				cdataSB.append(StringPool.NEW_LINE);
 			}

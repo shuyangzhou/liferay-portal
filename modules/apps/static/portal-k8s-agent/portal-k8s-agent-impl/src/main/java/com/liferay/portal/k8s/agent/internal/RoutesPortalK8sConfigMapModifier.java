@@ -16,7 +16,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -177,8 +177,8 @@ public class RoutesPortalK8sConfigMapModifier
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceRegistrations.add(
-			bundleContext.registerService(
-				ModelListener.class, new CompanyModelListener(), null));
+			ModelListenerRegistrationUtil.register(
+				bundleContext, new CompanyModelListener(), null));
 		_serviceRegistrations.add(
 			bundleContext.registerService(
 				PortalInetSocketAddressEventListener.class, this, null));

@@ -40,17 +40,11 @@ import org.osgi.framework.BundleContext;
 public class PortletConfigurationIconTracker {
 
 	public static List<PortletConfigurationIcon> getPortletConfigurationIcons(
-		String portletId, PortletRequest portletRequest) {
-
-		return _getPortletConfigurationIcons(portletId, portletRequest, false);
-	}
-
-	public static List<PortletConfigurationIcon> getPortletConfigurationIcons(
 		String portletId, PortletRequest portletRequest,
 		Comparator<?> comparator) {
 
 		List<PortletConfigurationIcon> portletConfigurationIcons =
-			_getPortletConfigurationIcons(portletId, portletRequest, true);
+			_getPortletConfigurationIcons(portletId, portletRequest);
 
 		Collections.sort(
 			portletConfigurationIcons,
@@ -102,7 +96,7 @@ public class PortletConfigurationIconTracker {
 	}
 
 	private static List<PortletConfigurationIcon> _getPortletConfigurationIcons(
-		String portletId, PortletRequest portletRequest, boolean filter) {
+		String portletId, PortletRequest portletRequest) {
 
 		List<PortletConfigurationIcon> portletConfigurationIcons =
 			new ArrayList<>();
@@ -143,14 +137,9 @@ public class PortletConfigurationIconTracker {
 				for (PortletConfigurationIcon portletConfigurationIcon :
 						portletPortletConfigurationIcons) {
 
-					if (Objects.equals(layoutMode, Constants.EDIT) &&
-						!portletConfigurationIcon.isShowInEditMode(
-							portletRequest)) {
-
-						continue;
-					}
-
-					if (filter &&
+					if ((Objects.equals(layoutMode, Constants.EDIT) &&
+						 !portletConfigurationIcon.isShowInEditMode(
+							 portletRequest)) ||
 						!portletConfigurationIcon.isShow(
 							portletRequestWrapper)) {
 
@@ -180,8 +169,7 @@ public class PortletConfigurationIconTracker {
 
 				if (portletConfigurationIcons.contains(
 						portletConfigurationIcon) ||
-					(filter &&
-					 !portletConfigurationIcon.isShow(portletRequestWrapper))) {
+					!portletConfigurationIcon.isShow(portletRequestWrapper)) {
 
 					continue;
 				}

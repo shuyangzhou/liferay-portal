@@ -14,8 +14,6 @@ import com.liferay.layout.util.structure.LayoutStructureRule;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.List;
@@ -26,7 +24,41 @@ import java.util.Objects;
  */
 public class PageRulesUtil {
 
-	public static PageRuleAction toPageRuleAction(JSONObject jsonObject) {
+	public static PageRule toPageRule(LayoutStructureRule layoutStructureRule) {
+		return new PageRule() {
+			{
+				setConditionType(
+					() -> ConditionType.create(
+						ConditionTypeConverter.convertToExternalValue(
+							layoutStructureRule.getConditionType())));
+				setId(layoutStructureRule::getId);
+				setName(layoutStructureRule::getName);
+				setPageRuleActions(
+					() -> JSONUtil.toArray(
+						layoutStructureRule.getActionsJSONArray(),
+						PageRulesUtil::_toPageRuleAction,
+						PageRuleAction.class));
+				setPageRuleConditions(
+					() -> JSONUtil.toArray(
+						layoutStructureRule.getConditionsJSONArray(),
+						PageRulesUtil::_toPageRuleCondition,
+						PageRuleCondition.class));
+			}
+		};
+	}
+
+	public static PageRule[] toPageRules(
+		List<LayoutStructureRule> layoutStructureRules) {
+
+		if (ListUtil.isEmpty(layoutStructureRules)) {
+			return null;
+		}
+
+		return TransformUtil.transformToArray(
+			layoutStructureRules, PageRulesUtil::toPageRule, PageRule.class);
+	}
+
+	private static PageRuleAction _toPageRuleAction(JSONObject jsonObject) {
 		return new PageRuleAction() {
 			{
 				setId(() -> jsonObject.getString("id"));
@@ -36,7 +68,9 @@ public class PageRulesUtil {
 		};
 	}
 
-	public static PageRuleCondition toPageRuleCondition(JSONObject jsonObject) {
+	private static PageRuleCondition _toPageRuleCondition(
+		JSONObject jsonObject) {
+
 		return new PageRuleCondition() {
 			{
 				setField(() -> jsonObject.getString("field"));
@@ -69,49 +103,5 @@ public class PageRulesUtil {
 			}
 		};
 	}
-
-	public static PageRule[] toPageRules(
-		List<LayoutStructureRule> layoutStructureRules) {
-
-		if (ListUtil.isEmpty(layoutStructureRules)) {
-			return null;
-		}
-
-		return TransformUtil.transformToArray(
-			layoutStructureRules,
-			layoutStructureRule -> new PageRule() {
-				{
-					setConditionType(
-						() -> ConditionType.create(
-							ConditionTypeConverter.convertToExternalValue(
-								layoutStructureRule.getConditionType())));
-					setId(layoutStructureRule::getId);
-					setName(layoutStructureRule::getName);
-					setPageRuleActions(
-						() -> JSONUtil.toArray(
-							layoutStructureRule.getActionsJSONArray(),
-							jsonObject -> toPageRuleAction(jsonObject),
-							exception -> {
-								if (_log.isWarnEnabled()) {
-									_log.warn(exception);
-								}
-							},
-							PageRuleAction.class));
-					setPageRuleConditions(
-						() -> JSONUtil.toArray(
-							layoutStructureRule.getConditionsJSONArray(),
-							jsonObject -> toPageRuleCondition(jsonObject),
-							exception -> {
-								if (_log.isWarnEnabled()) {
-									_log.warn(exception);
-								}
-							},
-							PageRuleCondition.class));
-				}
-			},
-			PageRule.class);
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(PageRulesUtil.class);
 
 }

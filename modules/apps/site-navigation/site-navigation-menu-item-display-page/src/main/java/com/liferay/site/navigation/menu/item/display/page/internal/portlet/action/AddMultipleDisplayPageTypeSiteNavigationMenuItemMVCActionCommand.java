@@ -131,7 +131,6 @@ public class AddMultipleDisplayPageTypeSiteNavigationMenuItemMVCActionCommand
 						infoItemReferences.get(i);
 
 					_addSiteNavigationMenuItem(
-						themeDisplay.getCompanyId(),
 						themeDisplay.getScopeGroupId(), infoItemReference,
 						jsonObjects, order + i, parentSiteNavigationMenuItemId,
 						serviceContext, siteNavigationMenuId,
@@ -197,7 +196,7 @@ public class AddMultipleDisplayPageTypeSiteNavigationMenuItemMVCActionCommand
 	}
 
 	private void _addSiteNavigationMenuItem(
-			long companyId, long groupId, InfoItemReference infoItemReference,
+			long groupId, InfoItemReference infoItemReference,
 			Map<Long, JSONObject> jsonObjects, int order,
 			long parentSiteNavigationMenuItemId, ServiceContext serviceContext,
 			long siteNavigationMenuId, String siteNavigationMenuItemType)
@@ -248,8 +247,7 @@ public class AddMultipleDisplayPageTypeSiteNavigationMenuItemMVCActionCommand
 					getChildrenHierarchicalInfoItemReferences()) {
 
 			_addSiteNavigationMenuItem(
-				companyId, groupId, childHierarchicalInfoItemReference,
-				jsonObjects, -1,
+				groupId, childHierarchicalInfoItemReference, jsonObjects, -1,
 				siteNavigationMenuItem.getSiteNavigationMenuItemId(),
 				serviceContext, siteNavigationMenuId,
 				siteNavigationMenuItemType);

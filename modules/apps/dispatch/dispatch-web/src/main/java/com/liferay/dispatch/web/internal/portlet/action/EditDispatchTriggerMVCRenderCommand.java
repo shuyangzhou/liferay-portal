@@ -6,19 +6,13 @@
 package com.liferay.dispatch.web.internal.portlet.action;
 
 import com.liferay.dispatch.constants.DispatchPortletKeys;
-import com.liferay.dispatch.executor.DispatchTaskExecutorRegistry;
-import com.liferay.dispatch.metadata.DispatchTriggerMetadataProvider;
-import com.liferay.dispatch.service.DispatchTriggerLocalService;
-import com.liferay.dispatch.web.internal.display.context.DispatchTriggerDisplayContext;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -37,24 +31,7 @@ public class EditDispatchTriggerMVCRenderCommand implements MVCRenderCommand {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 
-		DispatchTriggerDisplayContext dispatchTriggerDisplayContext =
-			new DispatchTriggerDisplayContext(
-				_dispatchTaskExecutorRegistry, _dispatchTriggerLocalService,
-				_dispatchTriggerMetadataProvider, renderRequest);
-
-		renderRequest.setAttribute(
-			WebKeys.PORTLET_DISPLAY_CONTEXT, dispatchTriggerDisplayContext);
-
 		return "/edit_dispatch_trigger.jsp";
 	}
-
-	@Reference
-	private DispatchTaskExecutorRegistry _dispatchTaskExecutorRegistry;
-
-	@Reference
-	private DispatchTriggerLocalService _dispatchTriggerLocalService;
-
-	@Reference
-	private DispatchTriggerMetadataProvider _dispatchTriggerMetadataProvider;
 
 }

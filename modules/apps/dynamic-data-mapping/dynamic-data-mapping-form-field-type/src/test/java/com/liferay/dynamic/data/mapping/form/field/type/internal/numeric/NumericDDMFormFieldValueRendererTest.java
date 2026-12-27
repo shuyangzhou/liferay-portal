@@ -122,6 +122,16 @@ public class NumericDDMFormFieldValueRendererTest {
 		Assert.assertEquals("111222333,25", ptRenderedValue);
 	}
 
+	@Test
+	public void testRenderWithLargeExponent() {
+		Assert.assertEquals(
+			"1E2000",
+			_numericDDMFormFieldValueRenderer.render(
+				DDMFormValuesTestUtil.createDDMFormFieldValue(
+					"Numeric", new UnlocalizedValue("1E2000")),
+				LocaleUtil.US));
+	}
+
 	private final NumericDDMFormFieldValueRenderer
 		_numericDDMFormFieldValueRenderer =
 			new NumericDDMFormFieldValueRenderer();

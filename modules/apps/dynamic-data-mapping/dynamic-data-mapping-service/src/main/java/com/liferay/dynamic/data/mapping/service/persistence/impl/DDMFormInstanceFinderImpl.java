@@ -53,7 +53,8 @@ public class DDMFormInstanceFinderImpl
 	public int filterCountByKeywords(
 		long companyId, long groupId, String keywords) {
 
-		return _countByKeywords(companyId, groupId, keywords);
+		return _countByKeywords(
+			companyId, groupId, keywords, WorkflowConstants.STATUS_ANY);
 	}
 
 	@Override
@@ -73,8 +74,9 @@ public class DDMFormInstanceFinderImpl
 		long companyId, long groupId, String[] names, String[] descriptions,
 		boolean andOperator) {
 
-		return _countByC_G_N_D(
-			companyId, groupId, names, descriptions, andOperator);
+		return _countByC_G_N_D_S(
+			companyId, groupId, names, descriptions,
+			WorkflowConstants.STATUS_ANY, andOperator);
 	}
 
 	@Override
@@ -122,8 +124,9 @@ public class DDMFormInstanceFinderImpl
 		boolean andOperator, int start, int end,
 		OrderByComparator<DDMFormInstance> orderByComparator) {
 
-		return _findByC_G_N_D(
-			companyId, groupId, names, descriptions, andOperator, start, end,
+		return _findByC_G_N_D_S(
+			companyId, groupId, names, descriptions,
+			WorkflowConstants.STATUS_ANY, andOperator, start, end,
 			orderByComparator, true);
 	}
 
@@ -155,16 +158,10 @@ public class DDMFormInstanceFinderImpl
 			andOperator = true;
 		}
 
-		return _findByC_G_N_D(
-			companyId, groupId, names, descriptions, andOperator, start, end,
+		return _findByC_G_N_D_S(
+			companyId, groupId, names, descriptions,
+			WorkflowConstants.STATUS_ANY, andOperator, start, end,
 			orderByComparator, false);
-	}
-
-	private int _countByKeywords(
-		long companyId, long groupId, String keywords) {
-
-		return _countByKeywords(
-			companyId, groupId, keywords, WorkflowConstants.STATUS_ANY);
 	}
 
 	private int _countByKeywords(
@@ -184,15 +181,6 @@ public class DDMFormInstanceFinderImpl
 
 		return _countByC_G_N_D_S(
 			companyId, groupId, names, descriptions, status, andOperator);
-	}
-
-	private int _countByC_G_N_D(
-		long companyId, long groupId, String[] names, String[] descriptions,
-		boolean andOperator) {
-
-		return _countByC_G_N_D_S(
-			companyId, groupId, names, descriptions,
-			WorkflowConstants.STATUS_ANY, andOperator);
 	}
 
 	private int _countByC_G_N_D_S(
@@ -269,18 +257,6 @@ public class DDMFormInstanceFinderImpl
 		finally {
 			closeSession(session);
 		}
-	}
-
-	private List<DDMFormInstance> _findByC_G_N_D(
-		long companyId, long groupId, String[] names, String[] descriptions,
-		boolean andOperator, int start, int end,
-		OrderByComparator<DDMFormInstance> orderByComparator,
-		boolean inlineSQLHelper) {
-
-		return _findByC_G_N_D_S(
-			companyId, groupId, names, descriptions,
-			WorkflowConstants.STATUS_ANY, andOperator, start, end,
-			orderByComparator, inlineSQLHelper);
 	}
 
 	private List<DDMFormInstance> _findByC_G_N_D_S(

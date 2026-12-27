@@ -11,10 +11,13 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
+import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
+import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -273,6 +276,7 @@ public class DocumentResourceTest extends BaseDocumentResourceTestCase {
 	public void testPatchDocument() throws Exception {
 		super.testPatchDocument();
 
+		_testPatchDocumentWithCheckedOutFileEntry();
 		_testPatchDocumentWithDates();
 		_testPatchDocumentWithFriendlyUrlPath();
 		_testPatchDocumentWithoutFriendlyUrlPath();
@@ -762,6 +766,42 @@ public class DocumentResourceTest extends BaseDocumentResourceTestCase {
 			document.getTaxonomyCategoryBriefs());
 	}
 
+	private void _testPatchDocumentWithCheckedOutFileEntry() throws Exception {
+		Document document = testPatchDocument_addDocument();
+
+		_dlFileEntryLocalService.checkOutFileEntry(
+			TestPropsValues.getUserId(), document.getId(),
+			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT,
+			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
+
+		DLFileVersion dlFileVersion =
+			_dlFileVersionLocalService.getLatestFileVersion(
+				document.getId(), false);
+
+		String title = RandomTestUtil.randomString();
+
+		dlFileVersion.setTitle(title);
+
+		_dlFileVersionLocalService.updateDLFileVersion(dlFileVersion);
+
+		documentResource.patchDocument(
+			document.getId(),
+			new Document() {
+				{
+					setKeywords(new String[] {RandomTestUtil.randomString()});
+				}
+			},
+			Collections.emptyMap());
+
+		dlFileVersion = _dlFileVersionLocalService.getLatestFileVersion(
+			document.getId(), false);
+
+		Assert.assertEquals(title, dlFileVersion.getTitle());
+
+		_dlFileEntryLocalService.cancelCheckOut(
+			TestPropsValues.getUserId(), document.getId());
+	}
+
 	private void _testPatchDocumentWithDates() throws Exception {
 		Document postDocument = testPatchDocument_addDocument();
 
@@ -1043,7 +1083,13 @@ public class DocumentResourceTest extends BaseDocumentResourceTestCase {
 	private DDMStructureLocalService _ddmStructureLocalService;
 
 	@Inject
+	private DLFileEntryLocalService _dlFileEntryLocalService;
+
+	@Inject
 	private DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
+
+	@Inject
+	private DLFileVersionLocalService _dlFileVersionLocalService;
 
 	@Inject
 	private DLFolderLocalService _dlFolderLocalService;

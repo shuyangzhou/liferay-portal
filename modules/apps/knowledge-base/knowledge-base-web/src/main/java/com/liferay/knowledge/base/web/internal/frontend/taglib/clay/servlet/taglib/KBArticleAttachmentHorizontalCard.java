@@ -5,9 +5,10 @@
 
 package com.liferay.knowledge.base.web.internal.frontend.taglib.clay.servlet.taglib;
 
+import com.liferay.document.library.display.context.DLMimeTypeDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.HorizontalCard;
-import com.liferay.knowledge.base.web.internal.display.context.DLMimeTypeDisplayContextUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
@@ -35,8 +36,11 @@ public class KBArticleAttachmentHorizontalCard implements HorizontalCard {
 
 	@Override
 	public String getCssClass() {
-		return DLMimeTypeDisplayContextUtil.getCssClassFileMimeType(
-			_fileVersion);
+		DLMimeTypeDisplayContext dlMimeTypeDisplayContext =
+			_dlMimeTypeDisplayContextSnapshot.get();
+
+		return dlMimeTypeDisplayContext.getCssClassFileMimeType(
+			_fileVersion.getMimeType());
 	}
 
 	@Override
@@ -48,7 +52,11 @@ public class KBArticleAttachmentHorizontalCard implements HorizontalCard {
 
 	@Override
 	public String getIcon() {
-		return DLMimeTypeDisplayContextUtil.getIconFileMimeType(_fileVersion);
+		DLMimeTypeDisplayContext dlMimeTypeDisplayContext =
+			_dlMimeTypeDisplayContextSnapshot.get();
+
+		return dlMimeTypeDisplayContext.getIconFileMimeType(
+			_fileVersion.getMimeType());
 	}
 
 	@Override
@@ -60,6 +68,11 @@ public class KBArticleAttachmentHorizontalCard implements HorizontalCard {
 	public boolean isSelectable() {
 		return false;
 	}
+
+	private static final Snapshot<DLMimeTypeDisplayContext>
+		_dlMimeTypeDisplayContextSnapshot = new Snapshot<>(
+			KBArticleAttachmentHorizontalCard.class,
+			DLMimeTypeDisplayContext.class);
 
 	private final FileEntry _fileEntry;
 	private final FileVersion _fileVersion;

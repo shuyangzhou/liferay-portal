@@ -12,13 +12,17 @@ import com.liferay.item.selector.criteria.URLItemSelectorReturnType;
 import com.liferay.item.selector.criteria.file.criterion.FileItemSelectorCriterion;
 import com.liferay.layout.item.selector.LayoutItemSelectorCriterion;
 import com.liferay.portal.kernel.editor.configuration.BaseEditorConfigContributor;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
+import java.util.Locale;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Reference;
@@ -83,8 +87,82 @@ public abstract class BaseAlloyEditorConfigContributor
 			name + "selectDocument");
 	}
 
+	protected JSONObject getStyleFormatJSONObject(
+		String styleFormatName, String element, String cssClass, int type) {
+
+		return JSONUtil.put(
+			"name", styleFormatName
+		).put(
+			"style", _getStyleJSONObject(element, cssClass, type)
+		);
+	}
+
+	protected abstract JSONArray getStyleFormatsJSONArray(Locale locale);
+
+	protected JSONObject getStyleFormatsJSONObject(Locale locale) {
+		return JSONUtil.put(
+			"cfg", JSONUtil.put("styles", getStyleFormatsJSONArray(locale))
+		).put(
+			"name", "styles"
+		);
+	}
+
+	protected abstract JSONObject getToolbarsAddJSONObject();
+
+	protected JSONObject getToolbarsJSONObject(Locale locale) {
+		return JSONUtil.put(
+			"add", getToolbarsAddJSONObject()
+		).put(
+			"styles", _getToolbarsStylesJSONObject(locale)
+		);
+	}
+
+	protected abstract JSONArray getToolbarsStylesSelectionsJSONArray(
+		Locale locale);
+
+	protected JSONObject getToolbarsStylesSelectionsLinkJSONObject() {
+		return JSONUtil.put(
+			"buttons", toJSONArray("['linkEditBrowse']")
+		).put(
+			"name", "link"
+		).put(
+			"test", "AlloyEditor.SelectionTest.link"
+		);
+	}
+
+	protected static final int CKEDITOR_STYLE_BLOCK = 1;
+
+	protected static final int CKEDITOR_STYLE_INLINE = 2;
+
 	@Reference
 	protected ItemSelector itemSelector;
+
+	private JSONObject _getStyleJSONObject(
+		String element, String cssClass, int type) {
+
+		return JSONUtil.put(
+			"attributes",
+			() -> {
+				if (Validator.isNotNull(cssClass)) {
+					return JSONUtil.put("class", cssClass);
+				}
+
+				return null;
+			}
+		).put(
+			"element", element
+		).put(
+			"type", type
+		);
+	}
+
+	private JSONObject _getToolbarsStylesJSONObject(Locale locale) {
+		return JSONUtil.put(
+			"selections", getToolbarsStylesSelectionsJSONArray(locale)
+		).put(
+			"tabIndex", 1
+		);
+	}
 
 	private void _populateFileBrowserURL(
 		JSONObject jsonObject,

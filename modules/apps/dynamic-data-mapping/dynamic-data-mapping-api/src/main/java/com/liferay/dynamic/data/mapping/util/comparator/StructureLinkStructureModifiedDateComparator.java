@@ -19,11 +19,15 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 public class StructureLinkStructureModifiedDateComparator
 	extends OrderByComparator<DDMStructureLink> {
 
-	public static final String ORDER_BY_ASC = "DDMStructure.modifiedDate ASC";
+	public static final String ORDER_BY_ASC =
+		"DDMStructure.modifiedDate ASC, DDMStructure.structureId ASC";
 
-	public static final String ORDER_BY_DESC = "DDMStructure.modifiedDate DESC";
+	public static final String ORDER_BY_DESC =
+		"DDMStructure.modifiedDate DESC, DDMStructure.structureId DESC";
 
-	public static final String[] ORDER_BY_FIELDS = {"modifiedDate"};
+	public static final String[] ORDER_BY_FIELDS = {
+		"modifiedDate", "structureId"
+	};
 
 	public static StructureLinkStructureModifiedDateComparator getInstance(
 		boolean ascending) {
@@ -47,6 +51,12 @@ public class StructureLinkStructureModifiedDateComparator
 			int value = DateUtil.compareTo(
 				ddmStructure1.getModifiedDate(),
 				ddmStructure2.getModifiedDate());
+
+			if (value == 0) {
+				value = Long.compare(
+					ddmStructure1.getStructureId(),
+					ddmStructure2.getStructureId());
+			}
 
 			if (_ascending) {
 				return value;

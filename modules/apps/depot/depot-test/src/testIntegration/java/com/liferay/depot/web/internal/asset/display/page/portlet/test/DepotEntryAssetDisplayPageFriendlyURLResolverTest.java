@@ -79,9 +79,11 @@ public class DepotEntryAssetDisplayPageFriendlyURLResolverTest {
 			long companyId, String friendlyURL)
 		throws Exception {
 
+		Class<?> clazz = _friendlyURLResolver.getClass();
+
 		Method method = ReflectionUtil.getDeclaredMethod(
-			_friendlyURLResolver.getClass(), "getLayoutDisplayPageProvider",
-			long.class, String.class);
+			clazz.getSuperclass(), "getLayoutDisplayPageProvider", long.class,
+			String.class);
 
 		return (LayoutDisplayPageProvider<?>)method.invoke(
 			_friendlyURLResolver, companyId, friendlyURL);

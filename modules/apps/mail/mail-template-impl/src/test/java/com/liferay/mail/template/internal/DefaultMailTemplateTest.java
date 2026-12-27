@@ -131,6 +131,24 @@ public class DefaultMailTemplateTest {
 			LocaleUtil.ENGLISH, _mailTemplateContext);
 
 		Assert.assertEquals("This template contains a replacement", result);
+
+		_testTemplateWithPlaceholderInValue();
+	}
+
+	private void _testTemplateWithPlaceholderInValue() throws Exception {
+		MailTemplateContextBuilder mailTemplateContextBuilder =
+			new DefaultMailTemplateContextBuilder();
+
+		mailTemplateContextBuilder.put("[$COMMENTS$]", "[$USER_NAME$]");
+		mailTemplateContextBuilder.put("[$USER_NAME$]", "[$COMMENTS$]");
+
+		MailTemplate mailTemplate = new DefaultMailTemplate(
+			"[$COMMENTS$] [$USER_NAME$]", false);
+
+		String result = mailTemplate.renderAsString(
+			LocaleUtil.ENGLISH, mailTemplateContextBuilder.build());
+
+		Assert.assertEquals("[$USER_NAME$] [$COMMENTS$]", result);
 	}
 
 	private MailTemplateContext _mailTemplateContext;

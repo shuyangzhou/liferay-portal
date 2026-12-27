@@ -109,15 +109,7 @@ public class UnsyncCharArrayWriter extends Writer {
 
 		int newIndex = _index + length;
 
-		if (newIndex > _buffer.length) {
-			int newBufferSize = Math.max(_buffer.length << 1, newIndex);
-
-			char[] newBuffer = new char[newBufferSize];
-
-			System.arraycopy(_buffer, 0, newBuffer, 0, _index);
-
-			_buffer = newBuffer;
-		}
+		_ensureCapacity(newIndex);
 
 		System.arraycopy(chars, offset, _buffer, _index, length);
 
@@ -128,15 +120,7 @@ public class UnsyncCharArrayWriter extends Writer {
 	public void write(int c) {
 		int newIndex = _index + 1;
 
-		if (newIndex > _buffer.length) {
-			int newBufferSize = Math.max(_buffer.length << 1, newIndex);
-
-			char[] newBuffer = new char[newBufferSize];
-
-			System.arraycopy(_buffer, 0, newBuffer, 0, _buffer.length);
-
-			_buffer = newBuffer;
-		}
+		_ensureCapacity(newIndex);
 
 		_buffer[_index] = (char)c;
 
@@ -158,15 +142,7 @@ public class UnsyncCharArrayWriter extends Writer {
 
 		int newIndex = _index + length;
 
-		if (newIndex > _buffer.length) {
-			int newBufferSize = Math.max(_buffer.length << 1, newIndex);
-
-			char[] newBuffer = new char[newBufferSize];
-
-			System.arraycopy(_buffer, 0, newBuffer, 0, _index);
-
-			_buffer = newBuffer;
-		}
+		_ensureCapacity(newIndex);
 
 		string.getChars(offset, offset + length, _buffer, _index);
 
@@ -206,6 +182,18 @@ public class UnsyncCharArrayWriter extends Writer {
 		writer.write(_buffer, 0, _index);
 
 		return _index;
+	}
+
+	private void _ensureCapacity(int minCapacity) {
+		if (minCapacity > _buffer.length) {
+			int newBufferSize = Math.max(_buffer.length << 1, minCapacity);
+
+			char[] newBuffer = new char[newBufferSize];
+
+			System.arraycopy(_buffer, 0, newBuffer, 0, _index);
+
+			_buffer = newBuffer;
+		}
 	}
 
 	private char[] _buffer;

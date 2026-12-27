@@ -42,7 +42,9 @@ public interface LayoutLockManager {
 
 	public void unlock(Layout layout, long userId);
 
-	public void unlockLayouts(long companyId, long autosaveMinutes)
+	public void unlockLayouts(
+			long companyId, boolean allowAutomaticUnlockingProcess,
+			long autosaveMinutes)
 		throws PortalException;
 
 	public void unlockLayoutsByUserId(long companyId, long userId)

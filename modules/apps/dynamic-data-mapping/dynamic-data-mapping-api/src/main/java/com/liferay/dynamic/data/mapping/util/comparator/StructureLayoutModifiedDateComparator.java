@@ -7,6 +7,7 @@ package com.liferay.dynamic.data.mapping.util.comparator;
 
 import com.liferay.dynamic.data.mapping.model.DDMStructureLayout;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
+import com.liferay.portal.kernel.util.DateUtil;
 
 /**
  * @author Gabriel Albuquerque
@@ -23,8 +24,51 @@ public class StructureLayoutModifiedDateComparator
 	}
 
 	@Override
-	public String getOrderBy() {
-		return "DDMStructureLayout." + super.getOrderBy();
+	public int compare(
+		DDMStructureLayout ddmStructureLayout1,
+		DDMStructureLayout ddmStructureLayout2) {
+
+		int value = DateUtil.compareTo(
+			ddmStructureLayout1.getModifiedDate(),
+			ddmStructureLayout2.getModifiedDate());
+
+		if (value == 0) {
+			value = Long.compare(
+				ddmStructureLayout1.getStructureLayoutId(),
+				ddmStructureLayout2.getStructureLayoutId());
+		}
+
+		if (isAscending()) {
+			return value;
+		}
+
+		return -value;
 	}
+
+	@Override
+	public String getOrderBy() {
+		if (isAscending()) {
+			return _ORDER_BY_ASC;
+		}
+
+		return _ORDER_BY_DESC;
+	}
+
+	@Override
+	public String[] getOrderByFields() {
+		return _ORDER_BY_FIELDS;
+	}
+
+	private static final String _ORDER_BY_ASC =
+		"DDMStructureLayout.modifiedDate ASC, " +
+			"DDMStructureLayout.structureLayoutId ASC";
+
+	private static final String _ORDER_BY_DESC =
+		"DDMStructureLayout.modifiedDate DESC, " +
+			"DDMStructureLayout.structureLayoutId DESC";
+
+	private static final String[] _ORDER_BY_FIELDS = {
+		"modifiedDate", "structureLayoutId"
+	};
 
 }

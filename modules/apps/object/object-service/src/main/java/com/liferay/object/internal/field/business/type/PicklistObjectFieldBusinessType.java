@@ -225,18 +225,16 @@ public class PicklistObjectFieldBusinessType
 				objectFieldSetting.getObjectStateFlow();
 
 			if (oldObjectField != null) {
-				ObjectStateFlow oldObjectStateFlow =
-					_objectStateFlowLocalService.
-						fetchObjectFieldObjectStateFlow(
-							oldObjectField.getObjectFieldId());
+				ObjectStateFlow objectStateFlow =
+					_objectStateFlowLocalService.updateDefaultObjectStateFlow(
+						newObjectField, oldObjectField);
 
-				_objectStateFlowLocalService.updateObjectStateFlow(
-					newObjectField.getUserId(),
-					oldObjectStateFlow.getObjectStateFlowId(),
-					newObjectStateFlow.getObjectStates());
-
-				_objectStateFlowLocalService.updateDefaultObjectStateFlow(
-					newObjectField, oldObjectField);
+				if (objectStateFlow != null) {
+					_objectStateFlowLocalService.updateObjectStateFlow(
+						newObjectField.getUserId(),
+						objectStateFlow.getObjectStateFlowId(),
+						newObjectStateFlow.getObjectStates());
+				}
 			}
 			else {
 				_objectStateFlowLocalService.addObjectStateFlow(
@@ -248,7 +246,14 @@ public class PicklistObjectFieldBusinessType
 			return;
 		}
 
-		_objectStateFlowLocalService.addDefaultObjectStateFlow(newObjectField);
+		if (oldObjectField == null) {
+			_objectStateFlowLocalService.addDefaultObjectStateFlow(
+				newObjectField);
+		}
+		else {
+			_objectStateFlowLocalService.updateDefaultObjectStateFlow(
+				newObjectField, oldObjectField);
+		}
 	}
 
 	@Override

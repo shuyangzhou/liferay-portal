@@ -109,6 +109,10 @@ public class ProductOptionValueDTOConverter
 				CPDefinitionOptionRelConfiguration.class,
 				cpDefinitionOptionRel.getCompanyId());
 
+		String infoMessage = _getInfoMessage(
+			cpDefinitionOptionRel, cpDefinitionOptionValueRel, cpInstance,
+			dtoConverterContext);
+
 		return new ProductOptionValue() {
 			{
 				setId(
@@ -116,75 +120,13 @@ public class ProductOptionValueDTOConverter
 						getCPDefinitionOptionValueRelId);
 				setInfoMessage(
 					() -> {
-						if ((cpInstance == null) ||
-							!cpDefinitionOptionRelConfiguration.
+						if (!cpDefinitionOptionRelConfiguration.
 								showUnselectableOptions()) {
 
 							return null;
 						}
 
-						Long skuId = (Long)dtoConverterContext.getAttribute(
-							"skuId");
-
-						if (Validator.isNull(skuId)) {
-							return null;
-						}
-
-						CPInstance selectedCPInstance =
-							_cpInstanceLocalService.fetchCPInstance(skuId);
-
-						if (selectedCPInstance == null) {
-							return null;
-						}
-
-						List<CommerceOptionValue> commerceOptionValues =
-							new ArrayList<>();
-
-						JSONArray jsonArray = _getSelectedSkuOptionsJSONArray(
-							cpDefinitionOptionRel, cpDefinitionOptionValueRel,
-							(SkuOption[])dtoConverterContext.getAttribute(
-								"skuOptions"));
-
-						if (jsonArray == null) {
-							jsonArray = _getClonedJSONArray(
-								cpDefinitionOptionRel,
-								cpDefinitionOptionValueRel,
-								selectedCPInstance.getCPInstanceId());
-						}
-
-						if (jsonArray != null) {
-							commerceOptionValues =
-								_commerceOptionValueHelper.
-									getCPDefinitionCommerceOptionValues(
-										cpDefinitionOptionRel.
-											getCPDefinitionId(),
-										jsonArray.toString());
-						}
-
-						CPDefinition cpDefinition =
-							cpInstance.getCPDefinition();
-
-						String corEntryInfoMessage = _getCOREntryInfoMessage(
-							commerceOptionValues, cpDefinitionOptionRel,
-							cpDefinitionOptionValueRel, cpInstance,
-							_getCProductExternalReferenceCode(cpDefinition),
-							dtoConverterContext);
-
-						if (Validator.isNotNull(corEntryInfoMessage)) {
-							return corEntryInfoMessage;
-						}
-
-						String cpDefinitionLinkInfoMessage =
-							_getCPDefinitionLinkInfoMessage(
-								commerceOptionValues,
-								cpDefinitionOptionValueRel.getKey(),
-								cpDefinition, dtoConverterContext);
-
-						if (Validator.isNotNull(cpDefinitionLinkInfoMessage)) {
-							return cpDefinitionLinkInfoMessage;
-						}
-
-						return null;
+						return infoMessage;
 					});
 				setKey(cpDefinitionOptionValueRel::getKey);
 				setName(
@@ -352,71 +294,7 @@ public class ProductOptionValueDTOConverter
 						return commerceMoney.format(
 							dtoConverterContext.getLocale());
 					});
-				setSelectable(
-					() -> {
-						if (cpInstance == null) {
-							return true;
-						}
-
-						Long skuId = (Long)dtoConverterContext.getAttribute(
-							"skuId");
-
-						if (Validator.isNull(skuId)) {
-							return true;
-						}
-
-						CPInstance selectedCPInstance =
-							_cpInstanceLocalService.fetchCPInstance(skuId);
-
-						if (selectedCPInstance == null) {
-							return true;
-						}
-
-						List<CommerceOptionValue> commerceOptionValues =
-							new ArrayList<>();
-
-						JSONArray jsonArray = _getSelectedSkuOptionsJSONArray(
-							cpDefinitionOptionRel, cpDefinitionOptionValueRel,
-							(SkuOption[])dtoConverterContext.getAttribute(
-								"skuOptions"));
-
-						if (jsonArray == null) {
-							jsonArray = _getClonedJSONArray(
-								cpDefinitionOptionRel,
-								cpDefinitionOptionValueRel,
-								selectedCPInstance.getCPInstanceId());
-						}
-
-						if (jsonArray != null) {
-							commerceOptionValues =
-								_commerceOptionValueHelper.
-									getCPDefinitionCommerceOptionValues(
-										cpDefinitionOptionRel.
-											getCPDefinitionId(),
-										jsonArray.toString());
-						}
-
-						CPDefinition cpDefinition =
-							cpInstance.getCPDefinition();
-
-						if (Validator.isNotNull(
-								_getCOREntryInfoMessage(
-									commerceOptionValues, cpDefinitionOptionRel,
-									cpDefinitionOptionValueRel, cpInstance,
-									_getCProductExternalReferenceCode(
-										cpDefinition),
-									dtoConverterContext)) ||
-							Validator.isNotNull(
-								_getCPDefinitionLinkInfoMessage(
-									commerceOptionValues,
-									cpDefinitionOptionValueRel.getKey(),
-									cpDefinition, dtoConverterContext))) {
-
-							return false;
-						}
-
-						return true;
-					});
+				setSelectable(() -> infoMessage == null);
 				setSkuId(
 					() -> {
 						if (cpInstance == null) {
@@ -606,20 +484,24 @@ public class ProductOptionValueDTOConverter
 				CPDefinitionLinkTypeConstants.REQUIRES_IN_BUNDLE,
 				WorkflowConstants.STATUS_APPROVED);
 
+		if (requiresInBundleCPDefinitionLinks.isEmpty()) {
+			return null;
+		}
+
+		List<Long> cpDefinitionIds = TransformUtil.transform(
+			ListUtil.filter(
+				TransformUtil.transform(
+					commerceOptionValues,
+					commerceOptionValue ->
+						_cpInstanceLocalService.fetchCPInstance(
+							commerceOptionValue.getCPInstanceId())),
+				Objects::nonNull),
+			CPInstanceModel::getCPDefinitionId);
+
 		for (CPDefinitionLink cpDefinitionLink :
 				requiresInBundleCPDefinitionLinks) {
 
 			CProduct cProduct = cpDefinitionLink.getCProduct();
-
-			List<Long> cpDefinitionIds = TransformUtil.transform(
-				ListUtil.filter(
-					TransformUtil.transform(
-						commerceOptionValues,
-						commerceOptionValue ->
-							_cpInstanceLocalService.fetchCPInstance(
-								commerceOptionValue.getCPInstanceId())),
-					Objects::nonNull),
-				CPInstanceModel::getCPDefinitionId);
 
 			if (!cpDefinitionIds.contains(
 					cProduct.getPublishedCPDefinitionId())) {
@@ -668,6 +550,71 @@ public class ProductOptionValueDTOConverter
 				cpDefinitionOptionValueRel.getKey(), clonedJSONArray)) {
 
 			return clonedJSONArray;
+		}
+
+		return null;
+	}
+
+	private String _getInfoMessage(
+			CPDefinitionOptionRel cpDefinitionOptionRel,
+			CPDefinitionOptionValueRel cpDefinitionOptionValueRel,
+			CPInstance cpInstance, DTOConverterContext dtoConverterContext)
+		throws Exception {
+
+		if (cpInstance == null) {
+			return null;
+		}
+
+		Long skuId = (Long)dtoConverterContext.getAttribute("skuId");
+
+		if (Validator.isNull(skuId)) {
+			return null;
+		}
+
+		CPInstance selectedCPInstance = _cpInstanceLocalService.fetchCPInstance(
+			skuId);
+
+		if (selectedCPInstance == null) {
+			return null;
+		}
+
+		List<CommerceOptionValue> commerceOptionValues = new ArrayList<>();
+
+		JSONArray jsonArray = _getSelectedSkuOptionsJSONArray(
+			cpDefinitionOptionRel, cpDefinitionOptionValueRel,
+			(SkuOption[])dtoConverterContext.getAttribute("skuOptions"));
+
+		if (jsonArray == null) {
+			jsonArray = _getClonedJSONArray(
+				cpDefinitionOptionRel, cpDefinitionOptionValueRel,
+				selectedCPInstance.getCPInstanceId());
+		}
+
+		if (jsonArray != null) {
+			commerceOptionValues =
+				_commerceOptionValueHelper.getCPDefinitionCommerceOptionValues(
+					cpDefinitionOptionRel.getCPDefinitionId(),
+					jsonArray.toString());
+		}
+
+		CPDefinition cpDefinition = cpInstance.getCPDefinition();
+
+		String corEntryInfoMessage = _getCOREntryInfoMessage(
+			commerceOptionValues, cpDefinitionOptionRel,
+			cpDefinitionOptionValueRel, cpInstance,
+			_getCProductExternalReferenceCode(cpDefinition),
+			dtoConverterContext);
+
+		if (Validator.isNotNull(corEntryInfoMessage)) {
+			return corEntryInfoMessage;
+		}
+
+		String cpDefinitionLinkInfoMessage = _getCPDefinitionLinkInfoMessage(
+			commerceOptionValues, cpDefinitionOptionValueRel.getKey(),
+			cpDefinition, dtoConverterContext);
+
+		if (Validator.isNotNull(cpDefinitionLinkInfoMessage)) {
+			return cpDefinitionLinkInfoMessage;
 		}
 
 		return null;

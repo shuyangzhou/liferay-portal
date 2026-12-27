@@ -6,14 +6,11 @@
 package com.liferay.portal.kernel.dao.orm;
 
 import java.util.Collection;
-import java.util.Map;
 
 /**
  * @author Raymond Augé
  */
 public interface RestrictionsFactory {
-
-	public Criterion allEq(Map<String, Criterion> propertyNameValues);
 
 	public Criterion and(Criterion lhs, Criterion rhs);
 
@@ -41,10 +38,6 @@ public interface RestrictionsFactory {
 
 	public Criterion in(String propertyName, Object[] values);
 
-	public Criterion isEmpty(String propertyName);
-
-	public Criterion isNotEmpty(String propertyName);
-
 	public Criterion isNotNull(String propertyName);
 
 	public Criterion isNull(String propertyName);
@@ -67,22 +60,8 @@ public interface RestrictionsFactory {
 
 	public Criterion or(Criterion lhs, Criterion rhs);
 
-	public Criterion sizeEq(String propertyName, int size);
-
-	public Criterion sizeGe(String propertyName, int size);
-
-	public Criterion sizeGt(String propertyName, int size);
-
-	public Criterion sizeLe(String propertyName, int size);
-
-	public Criterion sizeLt(String propertyName, int size);
-
-	public Criterion sizeNe(String propertyName, int size);
-
 	public Criterion sqlRestriction(String sql);
 
 	public Criterion sqlRestriction(String sql, Object value, Type type);
-
-	public Criterion sqlRestriction(String sql, Object[] values, Type[] types);
 
 }

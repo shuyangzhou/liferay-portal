@@ -6,6 +6,7 @@
 package com.liferay.headless.commerce.admin.pricing.internal.dto.v1_0.converter;
 
 import com.liferay.account.model.AccountGroup;
+import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.discount.model.CommerceDiscountCommerceAccountGroupRel;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListCommerceAccountGroupRel;
@@ -43,16 +44,25 @@ public class PriceListAccountGroupDTOConverter
 					getCommercePriceListCommerceAccountGroupRel(
 						(Long)dtoConverterContext.getId());
 
-		AccountGroup accountGroup =
-			commercePriceListCommerceAccountGroupRel.getAccountGroup();
+		AccountGroup accountGroup = _accountGroupLocalService.fetchAccountGroup(
+			commercePriceListCommerceAccountGroupRel.
+				getCommerceAccountGroupId());
 		CommercePriceList commercePriceList =
 			commercePriceListCommerceAccountGroupRel.getCommercePriceList();
 
 		return new PriceListAccountGroup() {
 			{
 				setAccountGroupExternalReferenceCode(
-					accountGroup::getExternalReferenceCode);
-				setAccountGroupId(accountGroup::getAccountGroupId);
+					() -> {
+						if (accountGroup == null) {
+							return null;
+						}
+
+						return accountGroup.getExternalReferenceCode();
+					});
+				setAccountGroupId(
+					commercePriceListCommerceAccountGroupRel::
+						getCommerceAccountGroupId);
 				setId(
 					commercePriceListCommerceAccountGroupRel::
 						getCommercePriceListCommerceAccountGroupRelId);
@@ -63,6 +73,9 @@ public class PriceListAccountGroupDTOConverter
 			}
 		};
 	}
+
+	@Reference
+	private AccountGroupLocalService _accountGroupLocalService;
 
 	@Reference
 	private CommercePriceListCommerceAccountGroupRelService

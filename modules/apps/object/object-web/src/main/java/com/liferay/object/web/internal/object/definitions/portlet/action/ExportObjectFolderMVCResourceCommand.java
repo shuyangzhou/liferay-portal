@@ -10,7 +10,7 @@ import com.liferay.object.admin.rest.dto.v1_0.ObjectFolderItem;
 import com.liferay.object.admin.rest.dto.v1_0.util.ObjectDefinitionUtil;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectFolderResource;
 import com.liferay.object.constants.ObjectPortletKeys;
-import com.liferay.object.web.internal.util.JSONObjectSanitizerUtil;
+import com.liferay.object.web.internal.util.ExportObjectDefinitionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -74,14 +74,7 @@ public class ExportObjectFolderMVCResourceCommand
 		JSONObject objectFolderJSONObject = _jsonFactory.createJSONObject(
 			objectFolder.toString());
 
-		JSONObjectSanitizerUtil.sanitize(
-			objectFolderJSONObject,
-			new String[] {
-				"dateCreated", "dateModified", "id", "listTypeDefinitionId",
-				"objectDefinitionId", "objectDefinitionId1",
-				"objectDefinitionId2", "objectFieldId", "objectRelationshipId",
-				"titleObjectFieldId"
-			});
+		ExportObjectDefinitionUtil.sanitize(objectFolderJSONObject);
 
 		String objectFolderJSON = objectFolderJSONObject.toString();
 

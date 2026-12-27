@@ -83,21 +83,6 @@ const ACTIONS = {
 		});
 	},
 
-	unmarkAsDefaultLayoutUtilityPageEntry({
-		unmarkAsDefaultLayoutUtilityPageEntryURL,
-	}) {
-		openConfirmModal({
-			message: Liferay.Language.get(
-				'are-you-sure-you-want-to-unmark-this'
-			),
-			onConfirm: (isConfirmed) => {
-				if (isConfirmed) {
-					send(unmarkAsDefaultLayoutUtilityPageEntryURL);
-				}
-			},
-		});
-	},
-
 	updateLayoutUtilityPageEntryPreview(
 		{itemSelectorURL, layoutUtilityPageEntryId},
 		namespace

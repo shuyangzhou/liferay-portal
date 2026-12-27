@@ -13,16 +13,8 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
  */
 public class ServerDetector {
 
-	public static final String JBOSS_ID = "jboss";
-
 	public static final String SYSTEM_PROPERTY_KEY_SERVER_DETECTOR_SERVER_ID =
 		"server.detector.server.id";
-
-	public static final String TOMCAT_ID = "tomcat";
-
-	public static final String WEBLOGIC_ID = "weblogic";
-
-	public static final String WILDFLY_ID = "wildfly";
 
 	public static String getServerId() {
 		return _serverType.getLowerCaseName();
@@ -33,22 +25,6 @@ public class ServerDetector {
 			return true;
 		}
 
-		return false;
-	}
-
-	public static boolean isSupported(String serverType) {
-		if (serverType.equals(ServerDetector.JBOSS_ID) ||
-			serverType.equals(ServerDetector.TOMCAT_ID) ||
-			serverType.equals(ServerDetector.WEBLOGIC_ID) ||
-			serverType.equals(ServerDetector.WILDFLY_ID)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	public static boolean isSupportsComet() {
 		return false;
 	}
 
@@ -111,10 +87,6 @@ public class ServerDetector {
 
 		if (_detect("/weblogic/Server.class")) {
 			return ServerType.WEBLOGIC;
-		}
-
-		if (_hasSystemProperty("jboss.home.dir")) {
-			return ServerType.WILDFLY;
 		}
 
 		if (_hasSystemProperty("catalina.base")) {

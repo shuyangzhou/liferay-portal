@@ -7,22 +7,10 @@ package com.liferay.portal.kernel.search;
 
 import com.liferay.portal.kernel.module.service.Snapshot;
 
-import java.util.List;
-import java.util.Map;
-
 /**
  * @author Michael C. Han
  */
 public class IndexSearcherHelperUtil {
-
-	public static String getQueryString(
-		SearchContext searchContext, Query query) {
-
-		IndexSearcherHelper indexSearcherHelper =
-			_indexSearcherHelperSnapshot.get();
-
-		return indexSearcherHelper.getQueryString(searchContext, query);
-	}
 
 	public static Hits search(SearchContext searchContext, Query query)
 		throws SearchException {
@@ -49,16 +37,6 @@ public class IndexSearcherHelperUtil {
 			_indexSearcherHelperSnapshot.get();
 
 		return indexSearcherHelper.spellCheckKeywords(searchContext);
-	}
-
-	public static Map<String, List<String>> spellCheckKeywords(
-			SearchContext searchContext, int max)
-		throws SearchException {
-
-		IndexSearcherHelper indexSearcherHelper =
-			_indexSearcherHelperSnapshot.get();
-
-		return indexSearcherHelper.spellCheckKeywords(searchContext, max);
 	}
 
 	public static String[] suggestKeywordQueries(

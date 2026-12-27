@@ -31,8 +31,6 @@ public interface SearchEntry {
 
 	public String getCssClass();
 
-	public int getIndex();
-
 	public String getValign();
 
 	public boolean isTruncate();
@@ -47,8 +45,6 @@ public interface SearchEntry {
 	public void setColspan(int colspan);
 
 	public void setCssClass(String cssClass);
-
-	public void setIndex(int index);
 
 	public void setTruncate(boolean truncate);
 

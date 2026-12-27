@@ -34,8 +34,6 @@ public interface FileItem {
 
 	public String getFileName();
 
-	public String getFileNameExtension();
-
 	public String getFullFileName();
 
 	public String getHeader(String name);

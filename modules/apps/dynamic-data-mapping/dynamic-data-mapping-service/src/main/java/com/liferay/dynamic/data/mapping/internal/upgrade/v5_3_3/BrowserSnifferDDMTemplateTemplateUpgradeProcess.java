@@ -54,15 +54,20 @@ public class BrowserSnifferDDMTemplateTemplateUpgradeProcess
 
 			try (ResultSet resultSet = selectPreparedStatement.executeQuery()) {
 				while (resultSet.next()) {
-					if (resultSet.getString("script") == null) {
+					String oldScript = resultSet.getString("script");
+
+					if (oldScript == null) {
 						continue;
 					}
 
-					updatePreparedStatement.setString(
-						1,
-						replaceDeprecatedClass(
-							Pattern.compile("\\<\\#assign\\s*\\/?\\>"),
-							resultSet.getString("script")));
+					String newScript = replaceDeprecatedClass(
+						_emptyAssignPattern, oldScript);
+
+					if (newScript.equals(oldScript)) {
+						continue;
+					}
+
+					updatePreparedStatement.setString(1, newScript);
 					updatePreparedStatement.setLong(
 						2, resultSet.getLong("ctCollectionId"));
 					updatePreparedStatement.setLong(
@@ -75,5 +80,8 @@ public class BrowserSnifferDDMTemplateTemplateUpgradeProcess
 			updatePreparedStatement.executeBatch();
 		}
 	}
+
+	private static final Pattern _emptyAssignPattern = Pattern.compile(
+		"\\<\\#assign\\s*\\/?\\>");
 
 }

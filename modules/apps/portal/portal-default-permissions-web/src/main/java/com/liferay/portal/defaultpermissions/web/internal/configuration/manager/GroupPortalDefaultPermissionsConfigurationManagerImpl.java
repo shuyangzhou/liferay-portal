@@ -69,10 +69,13 @@ public class GroupPortalDefaultPermissionsConfigurationManagerImpl
 		Map<String, Map<String, String[]>> defaultPermissions =
 			getDefaultPermissions(companyId, groupId);
 
-		if ((defaultPermissions != null) &&
-			(defaultPermissions.get(className) != null)) {
+		if (defaultPermissions != null) {
+			Map<String, String[]> classNameDefaultPermissions =
+				defaultPermissions.get(className);
 
-			return defaultPermissions.get(className);
+			if (classNameDefaultPermissions != null) {
+				return classNameDefaultPermissions;
+			}
 		}
 
 		return _companyPortalDefaultPermissionsConfigurationManager.

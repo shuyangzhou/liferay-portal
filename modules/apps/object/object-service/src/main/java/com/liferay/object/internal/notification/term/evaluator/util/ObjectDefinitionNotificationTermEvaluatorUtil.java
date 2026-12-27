@@ -12,6 +12,7 @@ import com.liferay.object.model.ObjectField;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.sql.Timestamp;
 
@@ -63,7 +64,11 @@ public class ObjectDefinitionNotificationTermEvaluatorUtil {
 								objectField.getListTypeDefinitionId(),
 								listTypeEntryKey);
 
-						return listTypeEntry.getNameCurrentValue();
+						if (listTypeEntry == null) {
+							return listTypeEntryKey;
+						}
+
+						return _getName(languageId, listTypeEntry);
 					},
 					String.class),
 				StringPool.COMMA_AND_SPACE);
@@ -76,15 +81,21 @@ public class ObjectDefinitionNotificationTermEvaluatorUtil {
 					objectField.getListTypeDefinitionId(), (String)value);
 
 			if (listTypeEntry != null) {
-				if (languageId != null) {
-					return listTypeEntry.getName(languageId, true);
-				}
-
-				return listTypeEntry.getNameCurrentValue();
+				return _getName(languageId, listTypeEntry);
 			}
 		}
 
 		return value;
+	}
+
+	private static String _getName(
+		String languageId, ListTypeEntry listTypeEntry) {
+
+		if (Validator.isNull(languageId)) {
+			return listTypeEntry.getNameCurrentValue();
+		}
+
+		return listTypeEntry.getName(languageId, true);
 	}
 
 }

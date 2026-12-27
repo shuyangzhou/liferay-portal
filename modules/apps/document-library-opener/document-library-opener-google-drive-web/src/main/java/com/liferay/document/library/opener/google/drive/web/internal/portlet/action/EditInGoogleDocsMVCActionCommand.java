@@ -114,12 +114,14 @@ public class EditInGoogleDocsMVCActionCommand extends BaseMVCActionCommand {
 
 		FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
-		if (!fileEntry.isCheckedOut()) {
+		boolean checkedOut = fileEntry.isCheckedOut();
+
+		if (!checkedOut) {
 			_dlAppService.checkOutFileEntry(fileEntryId, serviceContext);
 		}
 
 		return _dlOpenerGoogleDriveManager.checkOut(
-			serviceContext.getUserId(), fileEntry);
+			!checkedOut, fileEntry, serviceContext.getUserId());
 	}
 
 	private void _executeCommand(

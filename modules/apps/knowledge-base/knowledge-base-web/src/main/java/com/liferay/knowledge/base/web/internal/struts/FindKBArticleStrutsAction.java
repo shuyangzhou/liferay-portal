@@ -455,7 +455,7 @@ public class FindKBArticleStrutsAction implements StrutsAction {
 	private boolean _isParentFolder(long resourcePrimKey, long kbFolderId)
 		throws Exception {
 
-		if (resourcePrimKey == kbFolderId) {
+		if (resourcePrimKey == KBFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
 			return true;
 		}
 

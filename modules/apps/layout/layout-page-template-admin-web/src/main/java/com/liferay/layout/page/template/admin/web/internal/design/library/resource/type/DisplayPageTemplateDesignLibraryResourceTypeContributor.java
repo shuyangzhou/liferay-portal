@@ -167,7 +167,8 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributor
 				).buildString(),
 				"pencil", "edit", LanguageUtil.get(httpServletRequest, "edit"),
 				null, "get", "link"),
-			_getRenameFDSActionDropdownItem(httpServletRequest),
+			FDSActionDropdownItemUtil.getRenameFDSActionDropdownItem(
+				httpServletRequest, "rename-display-page-template"),
 			new FDSActionDropdownItem(
 				"{actions.markAsDefault.href}", "star", "markAsDefault",
 				LanguageUtil.get(httpServletRequest, "mark-as-default"), "post",
@@ -176,7 +177,9 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributor
 				"{actions.unmarkAsDefault.href}", "star-o", "unmarkAsDefault",
 				LanguageUtil.get(httpServletRequest, "unmark-as-default"),
 				"post", "unmarkAsDefault", "async"),
-			_getCopyMenuFDSActionDropdownItem(httpServletRequest),
+			FDSActionDropdownItemUtil.getCopyMenuFDSActionDropdownItem(
+				httpServletRequest, "display-page",
+				"display-page-with-permissions"),
 			new FDSActionDropdownItem(
 				PortletURLBuilder.create(
 					PortalUtil.getControlPanelPortletURL(
@@ -250,57 +253,6 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributor
 
 		return _portletResourcePermission.contains(
 			permissionChecker, depotEntry.getGroupId(), ActionKeys.VIEW);
-	}
-
-	private FDSActionDropdownItem _getCopyMenuFDSActionDropdownItem(
-		HttpServletRequest httpServletRequest) {
-
-		FDSActionDropdownItem copyMenuFDSActionDropdownItem =
-			new FDSActionDropdownItem();
-
-		copyMenuFDSActionDropdownItem.setFDSActionDropdownItems(
-			ListUtil.fromArray(
-				new FDSActionDropdownItem(
-					"{actions.copy.href}", null, "copy",
-					LanguageUtil.get(httpServletRequest, "display-page"),
-					"post", "copy", "async"),
-				new FDSActionDropdownItem(
-					"{actions.copyWithPermission.href}", null,
-					"copyWithPermission",
-					LanguageUtil.get(
-						httpServletRequest, "display-page-with-permissions"),
-					"post", "copyWithPermission", "async")));
-		copyMenuFDSActionDropdownItem.setIcon("copy");
-		copyMenuFDSActionDropdownItem.setId("copyMenu");
-		copyMenuFDSActionDropdownItem.setLabel(
-			LanguageUtil.get(httpServletRequest, "make-a-copy"));
-		copyMenuFDSActionDropdownItem.setType("contextual");
-
-		return copyMenuFDSActionDropdownItem;
-	}
-
-	private FDSActionDropdownItem _getRenameFDSActionDropdownItem(
-		HttpServletRequest httpServletRequest) {
-
-		FDSActionDropdownItem renameFDSActionDropdownItem =
-			new FDSActionDropdownItem(
-				null, null, "rename",
-				LanguageUtil.get(httpServletRequest, "rename"), null, "update",
-				null);
-
-		renameFDSActionDropdownItem.putData(
-			"module",
-			"{RenameLayoutPageTemplateEntryDesignLibraryModalContent} from " +
-				"layout-page-template-admin-web");
-		renameFDSActionDropdownItem.putData(
-			"moduleProps",
-			HashMapBuilder.<String, Object>put(
-				"title",
-				LanguageUtil.get(
-					httpServletRequest, "rename-display-page-template")
-			).build());
-
-		return renameFDSActionDropdownItem;
 	}
 
 	@Reference

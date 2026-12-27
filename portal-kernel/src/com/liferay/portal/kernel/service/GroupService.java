@@ -570,4 +570,4 @@ public interface GroupService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-932258006
+// LIFERAY-SERVICE-BUILDER-HASH:1840734907

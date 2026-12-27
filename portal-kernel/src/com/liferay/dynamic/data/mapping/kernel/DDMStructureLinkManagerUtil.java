@@ -43,13 +43,6 @@ public class DDMStructureLinkManagerUtil {
 		ddmStructureLinkManager.deleteStructureLinks(classNameId, classPK);
 	}
 
-	public static List<DDMStructureLink> getStructureLinks(long structureId) {
-		DDMStructureLinkManager ddmStructureLinkManager =
-			_ddmStructureLinkManagerSnapshot.get();
-
-		return ddmStructureLinkManager.getStructureLinks(structureId);
-	}
-
 	public static List<DDMStructureLink> getStructureLinks(
 		long classNameId, long classPK) {
 

@@ -88,7 +88,7 @@ public class EditAccountEntryCommerceShippingOptionMVCRenderCommand
 			if (exception instanceof PrincipalException) {
 				SessionErrors.add(renderRequest, exception.getClass());
 
-				return "/error.jsp";
+				return "/account_entries_admin/error.jsp";
 			}
 
 			throw new PortletException(exception);

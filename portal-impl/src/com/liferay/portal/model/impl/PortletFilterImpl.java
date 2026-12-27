@@ -66,36 +66,6 @@ public class PortletFilterImpl implements PortletFilter {
 		return _portletApp;
 	}
 
-	@Override
-	public void setFilterClass(String filterClass) {
-		_filterClass = filterClass;
-	}
-
-	@Override
-	public void setFilterName(String filterName) {
-		_filterName = filterName;
-	}
-
-	@Override
-	public void setInitParams(Map<String, String> initParams) {
-		_initParams = initParams;
-	}
-
-	@Override
-	public void setLifecycles(Set<String> lifecycles) {
-		_lifecycles = lifecycles;
-	}
-
-	@Override
-	public void setOrdinal(int ordinal) {
-		_ordinal = ordinal;
-	}
-
-	@Override
-	public void setPortletApp(PortletApp portletApp) {
-		_portletApp = portletApp;
-	}
-
 	private String _filterClass;
 	private String _filterName;
 	private Map<String, String> _initParams;

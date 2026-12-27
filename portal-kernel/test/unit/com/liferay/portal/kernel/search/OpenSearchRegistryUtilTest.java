@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.util.ProxyUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -32,14 +31,7 @@ public class OpenSearchRegistryUtilTest {
 
 		_openSearch = (OpenSearch)ProxyUtil.newProxyInstance(
 			OpenSearch.class.getClassLoader(),
-			new Class<?>[] {OpenSearch.class},
-			(proxy, method, args) -> {
-				if (Objects.equals(method.getName(), "getClassName")) {
-					return _CLASS_NAME;
-				}
-
-				return null;
-			});
+			new Class<?>[] {OpenSearch.class}, (proxy, method, args) -> null);
 
 		_serviceRegistration = bundleContext.registerService(
 			OpenSearch.class, _openSearch, null);
@@ -51,22 +43,13 @@ public class OpenSearchRegistryUtilTest {
 	}
 
 	@Test
-	public void testGetOpenSearch() {
-		Assert.assertSame(
-			_openSearch, OpenSearchRegistryUtil.getOpenSearch(_CLASS_NAME));
-	}
-
-	@Test
 	public void testGetOpenSearchInstances() {
 		List<OpenSearch> openSearches = new ArrayList<>(
 			OpenSearchRegistryUtil.getOpenSearchInstances());
 
 		Assert.assertTrue(
-			_CLASS_NAME + " not found in " + openSearches,
 			openSearches.removeIf(openSearch -> openSearch == _openSearch));
 	}
-
-	private static final String _CLASS_NAME = "TestOpenSearch";
 
 	private static OpenSearch _openSearch;
 	private static ServiceRegistration<OpenSearch> _serviceRegistration;

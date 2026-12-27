@@ -6,32 +6,16 @@
 package com.liferay.frontend.data.set.sample.web.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRenderer;
-import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.portal.template.react.renderer.ComponentDescriptor;
-import com.liferay.portal.template.react.renderer.ReactRenderer;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
-import java.io.PrintWriter;
-
-import java.util.HashMap;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marko Cikos
  */
 @Component(service = FragmentRenderer.class)
-public class ClassicSearchFDSFragmentRenderer implements FragmentRenderer {
-
-	@Override
-	public String getCollectionKey() {
-		return "sample";
-	}
+public class ClassicSearchFDSFragmentRenderer extends BaseFDSFragmentRenderer {
 
 	@Override
 	public String getIcon() {
@@ -49,21 +33,8 @@ public class ClassicSearchFDSFragmentRenderer implements FragmentRenderer {
 	}
 
 	@Override
-	public void render(
-			FragmentRendererContext fragmentRendererContext,
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws IOException {
-
-		PrintWriter printWriter = httpServletResponse.getWriter();
-
-		_reactRenderer.renderReact(
-			new ComponentDescriptor(
-				"{ClassicSearch} from frontend-data-set-sample-web"),
-			new HashMap<>(), httpServletRequest, printWriter);
+	protected String getModule() {
+		return "{ClassicSearch} from frontend-data-set-sample-web";
 	}
-
-	@Reference
-	private ReactRenderer _reactRenderer;
 
 }

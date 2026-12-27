@@ -395,7 +395,7 @@ public class BasePersistenceImpl
 			session = openSession();
 
 			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(
-				sb.toString(), true, tableNames);
+				sb.toString(), tableNames);
 
 			List<Object> scalarValues =
 				defaultASTNodeListener.getScalarValues();

@@ -6,11 +6,13 @@
 package com.liferay.commerce.inventory.internal.type;
 
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
-import com.liferay.commerce.inventory.type.CommerceInventoryAuditType;
+import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
@@ -21,23 +23,38 @@ import java.util.Map;
  * @author Alessio Antonio Rendina
  */
 public class IncreaseQuantityCommerceInventoryAuditTypeImpl
-	implements CommerceInventoryAuditType {
+	extends BaseCommerceInventoryAuditTypeImpl {
 
 	public IncreaseQuantityCommerceInventoryAuditTypeImpl(
-		Language language, UserLocalService userLocalService) {
+		JSONFactory jsonFactory, Language language,
+		UserLocalService userLocalService) {
 
-		_language = language;
-		_userLocalService = userLocalService;
+		super(jsonFactory, language, userLocalService);
 	}
 
 	@Override
 	public String formatLog(long userId, String context, Locale locale)
 		throws Exception {
 
-		User user = _userLocalService.getUserById(userId);
+		String userFullName = getUserFullName(locale, userId);
 
-		return _language.format(
-			locale, "x-increased-the-quantity-on-hand", user.getFullName());
+		if (JSONUtil.isJSONObject(context)) {
+			String commerceInventoryWarehouseName =
+				getCommerceInventoryWarehouseName(
+					jsonFactory.createJSONObject(context),
+					CommerceInventoryAuditTypeConstants.WAREHOUSE, locale);
+
+			if (Validator.isNotNull(commerceInventoryWarehouseName)) {
+				return language.format(
+					locale, "x-increased-the-quantity-on-hand-in-x",
+					new Object[] {
+						userFullName, commerceInventoryWarehouseName
+					});
+			}
+		}
+
+		return language.format(
+			locale, "x-increased-the-quantity-on-hand", userFullName);
 	}
 
 	@Override
@@ -47,15 +64,16 @@ public class IncreaseQuantityCommerceInventoryAuditTypeImpl
 
 	@Override
 	public String getLog(Map<String, String> context) {
-		return getType();
+		if (context == null) {
+			return getType();
+		}
+
+		return super.getLog(context);
 	}
 
 	@Override
 	public String getType() {
 		return CommerceInventoryConstants.AUDIT_TYPE_INCREASE_QUANTITY;
 	}
-
-	private final Language _language;
-	private final UserLocalService _userLocalService;
 
 }

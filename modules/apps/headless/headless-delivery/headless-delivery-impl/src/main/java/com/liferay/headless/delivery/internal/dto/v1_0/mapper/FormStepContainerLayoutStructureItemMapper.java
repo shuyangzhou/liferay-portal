@@ -6,7 +6,7 @@
 package com.liferay.headless.delivery.internal.dto.v1_0.mapper;
 
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
-import com.liferay.headless.delivery.dto.v1_0.PageFormDefinition;
+import com.liferay.headless.delivery.dto.v1_0.PageFormStepContainerDefinition;
 import com.liferay.headless.delivery.internal.dto.v1_0.mapper.util.StyledLayoutStructureItemUtil;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.util.structure.FormStepContainerStyledLayoutStructureItem;
@@ -38,7 +38,7 @@ public class FormStepContainerLayoutStructureItemMapper
 		return new PageElement() {
 			{
 				setDefinition(
-					() -> new PageFormDefinition() {
+					() -> new PageFormStepContainerDefinition() {
 						{
 							setCssClasses(
 								() ->

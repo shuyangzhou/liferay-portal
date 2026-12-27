@@ -13,8 +13,6 @@ import com.liferay.portal.kernel.messaging.MessageListenerRegistry;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.service.UserLocalService;
 
-import java.util.Collection;
-import java.util.Collections;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -44,12 +42,6 @@ public class DefaultDestinationFactory implements DestinationFactory {
 		}
 
 		return destinationPrototype.createDestination(destinationConfiguration);
-	}
-
-	@Override
-	public Collection<String> getDestinationTypes() {
-		return Collections.unmodifiableCollection(
-			_destinationPrototypes.keySet());
 	}
 
 	@Activate

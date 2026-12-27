@@ -19,6 +19,8 @@ import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionPro
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.RepeatableInfoFieldValue;
 import com.liferay.info.item.InfoItemFieldValues;
+import com.liferay.info.item.InfoItemReference;
+import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
 import com.liferay.journal.constants.JournalFolderConstants;
@@ -148,6 +150,49 @@ public class JournalRepeatableFieldsInfoCollectionProviderTest {
 	}
 
 	@Test
+	public void testRepeatableFieldInfoItemCollectionProviderWithRepeatableFieldInFieldset()
+		throws Exception {
+
+		JournalArticle journalArticle = _addJournalArticle(
+			StringUtil.replaceFirst(
+				_readFileToString("structure_with_repeatable_fieldset.json"),
+				"\"repeatable\": false", "\"repeatable\": true"),
+			_readFileToString(
+				"repeatable_fieldset_with_repeatable_field_content.xml"));
+
+		InfoPage<RepeatableInfoFieldValue> infoPage =
+			_repeatableFieldInfoItemCollectionProvider.getCollectionInfoPage(
+				_getCollectionQuery(
+					"Fieldset", journalArticle,
+					Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS)));
+
+		Assert.assertEquals(infoPage.toString(), 2, infoPage.getTotalCount());
+
+		List<? extends RepeatableInfoFieldValue> pageItems =
+			infoPage.getPageItems();
+
+		_assertInfoItemFieldValue(
+			"Text1", LocaleUtil.US, pageItems.get(0), "text1one");
+		_assertInfoItemFieldValue(
+			"Text2", LocaleUtil.US, pageItems.get(0), "text2one");
+		_assertInfoItemFieldValue(
+			"Text1", LocaleUtil.US, pageItems.get(1), "text1two");
+		_assertInfoItemFieldValue(
+			"Text2", LocaleUtil.US, pageItems.get(1), "text2two");
+
+		RepeatableInfoFieldValue repeatableInfoFieldValue = pageItems.get(1);
+
+		InfoItemReference infoItemReference =
+			repeatableInfoFieldValue.getInfoItemReference();
+
+		_assertInfoItemFieldValue(
+			"Text1", LocaleUtil.US,
+			_infoItemObjectProvider.getInfoItem(
+				infoItemReference.getInfoItemIdentifier()),
+			"text1two");
+	}
+
+	@Test
 	public void testRepeatableFieldInfoItemCollectionProviderWithRepeatableFieldset()
 		throws Exception {
 
@@ -265,6 +310,12 @@ public class JournalRepeatableFieldsInfoCollectionProviderTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject(
+		filter = "component.name=com.liferay.info.internal.item.provider.RepeatableInfoFieldValueInfoItemObjectProvider"
+	)
+	private InfoItemObjectProvider<RepeatableInfoFieldValue>
+		_infoItemObjectProvider;
 
 	@Inject(filter = "ddm.form.deserializer.type=json")
 	private DDMFormDeserializer _jsonDDMFormDeserializer;

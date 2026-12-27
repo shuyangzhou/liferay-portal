@@ -25,11 +25,7 @@ public class RequiredDataProviderInstanceException extends PortalException {
 						"is referenced by one or more data provider instance " +
 							"links",
 					dataProviderInstanceId));
-
-			this.dataProviderInstanceId = dataProviderInstanceId;
 		}
-
-		public long dataProviderInstanceId;
 
 	}
 

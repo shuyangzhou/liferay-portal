@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.model.PortletFilter;
 import com.liferay.portal.kernel.model.PortletURLListener;
 import com.liferay.portal.kernel.model.PublicRenderParameter;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.xml.QName;
 
 import jakarta.servlet.ServletContext;
 
@@ -64,8 +63,6 @@ public class PortletAppImpl implements PortletApp {
 	@Override
 	public void addPortletURLListener(PortletURLListener portletURLListener) {
 		_portletURLListeners.add(portletURLListener);
-		_portletURLListenersMap.put(
-			portletURLListener.getListenerClass(), portletURLListener);
 	}
 
 	@Override
@@ -74,14 +71,6 @@ public class PortletAppImpl implements PortletApp {
 
 		_publicRenderParametersMap.put(
 			publicRenderParameter.getIdentifier(), publicRenderParameter);
-	}
-
-	@Override
-	public void addPublicRenderParameter(String identifier, QName qName) {
-		PublicRenderParameter publicRenderParameter =
-			new PublicRenderParameterImpl(identifier, qName, this);
-
-		addPublicRenderParameter(publicRenderParameter);
 	}
 
 	@Override
@@ -122,11 +111,6 @@ public class PortletAppImpl implements PortletApp {
 	@Override
 	public Set<PortletFilter> getPortletFilters() {
 		return _portletFilters;
-	}
-
-	@Override
-	public PortletURLListener getPortletURLListener(String listenerClass) {
-		return _portletURLListenersMap.get(listenerClass);
 	}
 
 	@Override
@@ -224,8 +208,6 @@ public class PortletAppImpl implements PortletApp {
 		new HashMap<>();
 	private final Set<PortletURLListener> _portletURLListeners =
 		new LinkedHashSet<>();
-	private final Map<String, PortletURLListener> _portletURLListenersMap =
-		new HashMap<>();
 	private final Set<Portlet> _portlets = new LinkedHashSet<>();
 	private final Map<String, PublicRenderParameter>
 		_publicRenderParametersMap = new HashMap<>();

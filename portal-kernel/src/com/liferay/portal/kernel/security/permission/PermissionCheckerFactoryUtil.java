@@ -21,10 +21,6 @@ public class PermissionCheckerFactoryUtil {
 		return permissionCheckerFactory.create(user);
 	}
 
-	public static PermissionCheckerFactory getPermissionCheckerFactory() {
-		return _permissionCheckerFactorySnapshot.get();
-	}
-
 	private PermissionCheckerFactoryUtil() {
 	}
 

@@ -116,6 +116,11 @@ public class FileEntryWrapper implements FileEntry, ModelWrapper<FileEntry> {
 	}
 
 	@Override
+	public String getExternalReferenceCode() {
+		return _fileEntry.getExternalReferenceCode();
+	}
+
+	@Override
 	public long getFileEntryId() {
 		return _fileEntry.getFileEntryId();
 	}

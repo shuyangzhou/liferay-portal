@@ -30,10 +30,6 @@ public class LocaleThreadLocal {
 		return _themeDisplayLocale.get();
 	}
 
-	public static void removeDefaultLocale() {
-		_defaultLocale.remove();
-	}
-
 	public static void setDefaultLocale(Locale locale) {
 		_defaultLocale.set(locale);
 	}

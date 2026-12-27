@@ -363,6 +363,7 @@ public class AnnouncementsEntryLocalServiceImpl
 					teamId = role.getClassPK();
 				}
 				else {
+					params.put("inherit", Boolean.TRUE);
 					params.put("userGroupRole", new Long[] {0L, classPK});
 				}
 			}

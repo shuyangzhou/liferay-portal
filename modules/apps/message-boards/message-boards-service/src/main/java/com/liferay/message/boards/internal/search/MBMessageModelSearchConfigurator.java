@@ -13,6 +13,7 @@ import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.message.boards.service.MBThreadLocalService;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.util.Localization;
+import com.liferay.portal.search.index.UpdateDocumentIndexWriter;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchConfigurator;
 import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
@@ -69,7 +70,8 @@ public class MBMessageModelSearchConfigurator
 	protected void activate() {
 		_modelIndexWriterContributor =
 			new MBMessageModelIndexerWriterContributor(
-				_mbMessageLocalService, _mbThreadLocalService);
+				_mbMessageLocalService, _mbThreadLocalService,
+				_updateDocumentIndexWriter);
 		_modelSummaryContributor = new MBMessageModelSummaryContributor(
 			_localization);
 		_modelVisibilityContributor = new MBMessageModelVisibilityContributor(
@@ -89,5 +91,8 @@ public class MBMessageModelSearchConfigurator
 		_modelIndexWriterContributor;
 	private ModelSummaryContributor _modelSummaryContributor;
 	private ModelVisibilityContributor _modelVisibilityContributor;
+
+	@Reference
+	private UpdateDocumentIndexWriter _updateDocumentIndexWriter;
 
 }

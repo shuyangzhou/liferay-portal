@@ -10,7 +10,6 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
@@ -19,7 +18,6 @@ import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
@@ -93,40 +91,28 @@ public class SelectGlobalTemplatesVerticalCard implements VerticalCard {
 	private String _getAddLayoutURL() {
 		long selPlid = ParamUtil.getLong(_renderRequest, "selPlid");
 
-		PortletURL addLayoutURL = PortletURLBuilder.createRenderURL(
-			_renderResponse
-		).setMVCRenderCommandName(
-			"/layout_admin/add_layout"
-		).setBackURL(
-			ParamUtil.getString(_renderRequest, "redirect")
-		).setParameter(
-			"layoutPageTemplateEntryId",
-			_layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
-		).setParameter(
-			"layoutPrototypeId", _layoutPageTemplateEntry.getLayoutPrototypeId()
-		).setParameter(
-			"privateLayout",
-			ParamUtil.getBoolean(_renderRequest, "privateLayout")
-		).setParameter(
-			"selPlid", selPlid
-		).setWindowState(
-			LiferayWindowState.POP_UP
-		).buildPortletURL();
-
-		if (selPlid != LayoutConstants.DEFAULT_PLID) {
-			Layout layout = LayoutLocalServiceUtil.fetchLayout(selPlid);
-
-			if ((layout != null) && layout.isTypeEmpty()) {
-				addLayoutURL.setParameter(
-					"emptyLayout",
-					String.valueOf(
-						ParamUtil.getBoolean(_renderRequest, "emptyLayout")));
-				addLayoutURL.setParameter(
-					"externalReferenceCode", layout.getExternalReferenceCode());
-			}
-		}
-
-		return addLayoutURL.toString();
+		return AddLayoutURLUtil.getAddLayoutURL(
+			PortletURLBuilder.createRenderURL(
+				_renderResponse
+			).setMVCRenderCommandName(
+				"/layout_admin/add_layout"
+			).setBackURL(
+				ParamUtil.getString(_renderRequest, "redirect")
+			).setParameter(
+				"layoutPageTemplateEntryId",
+				_layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
+			).setParameter(
+				"layoutPrototypeId",
+				_layoutPageTemplateEntry.getLayoutPrototypeId()
+			).setParameter(
+				"privateLayout",
+				ParamUtil.getBoolean(_renderRequest, "privateLayout")
+			).setParameter(
+				"selPlid", selPlid
+			).setWindowState(
+				LiferayWindowState.POP_UP
+			).buildPortletURL(),
+			ParamUtil.getBoolean(_renderRequest, "emptyLayout"), selPlid);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -130,6 +130,10 @@ public class COREntryLocalServiceImpl extends COREntryLocalServiceBaseImpl {
 
 		_resourceLocalService.addModelResources(corEntry, serviceContext);
 
+		if (corEntry.isExpired()) {
+			return corEntry;
+		}
+
 		return _startWorkflowInstance(
 			user.getUserId(), corEntry, serviceContext);
 	}
@@ -418,6 +422,10 @@ public class COREntryLocalServiceImpl extends COREntryLocalServiceBaseImpl {
 
 		corEntry = corEntryPersistence.update(corEntry);
 
+		if (corEntry.isExpired()) {
+			return corEntry;
+		}
+
 		return _startWorkflowInstance(
 			user.getUserId(), corEntry, serviceContext);
 	}
@@ -495,8 +503,10 @@ public class COREntryLocalServiceImpl extends COREntryLocalServiceBaseImpl {
 	}
 
 	private void _checkCOREntriesByDisplayDate() throws PortalException {
+		Date date = new Date();
+
 		List<COREntry> corEntries = corEntryPersistence.findByLtD_S(
-			new Date(), WorkflowConstants.STATUS_SCHEDULED);
+			date, WorkflowConstants.STATUS_SCHEDULED);
 
 		for (COREntry corEntry : corEntries) {
 			long userId = _portal.getValidUserId(
@@ -506,9 +516,14 @@ public class COREntryLocalServiceImpl extends COREntryLocalServiceBaseImpl {
 
 			serviceContext.setCommand(Constants.UPDATE);
 
+			Date expirationDate = corEntry.getExpirationDate();
+
 			corEntryLocalService.updateStatus(
 				userId, corEntry.getCOREntryId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext);
+				((expirationDate != null) && expirationDate.before(date)) ?
+					WorkflowConstants.STATUS_EXPIRED :
+						WorkflowConstants.STATUS_APPROVED,
+				serviceContext);
 		}
 	}
 

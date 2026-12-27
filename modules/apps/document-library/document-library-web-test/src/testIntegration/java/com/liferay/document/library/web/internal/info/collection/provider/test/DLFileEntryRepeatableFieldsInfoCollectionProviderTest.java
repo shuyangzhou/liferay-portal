@@ -93,12 +93,13 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 	public void testRepeatableFieldInfoItemCollectionProviderWithRepeatableField()
 		throws Exception {
 
-		FileEntry fileEntry = _addFileEntry();
+		FileEntry fileEntry = _addFileEntry(
+			_getDDMFormValues(), "structure_with_repeatable_field.json");
 
 		InfoPage<RepeatableInfoFieldValue> infoPage =
 			_repeatableFieldInfoItemCollectionProvider.getCollectionInfoPage(
 				_getCollectionQuery(
-					fileEntry,
+					"Text1", fileEntry,
 					Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS)));
 
 		Assert.assertEquals(4, infoPage.getTotalCount());
@@ -117,14 +118,71 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 	}
 
 	@Test
-	public void testRepeatableFieldInfoItemCollectionProviderWithWithCustomCollectionQuery()
+	public void testRepeatableFieldInfoItemCollectionProviderWithRepeatableFieldInFieldset()
 		throws Exception {
 
-		FileEntry fileEntry = _addFileEntry();
+		DDMFormField ddmFormField = _createDDMFormField(
+			"Fieldset", "Fieldset", "fieldset", "", false, true, false);
+
+		ddmFormField.addNestedDDMFormField(
+			_createDDMFormField(
+				"Text1", "Text1", DDMFormFieldType.TEXT, "text", true, true,
+				false));
+		ddmFormField.addNestedDDMFormField(
+			_createDDMFormField(
+				"Text2", "Text2", DDMFormFieldType.TEXT, "text", true, false,
+				false));
+
+		FileEntry fileEntry = _addFileEntry(
+			_createDDMFormValues(
+				ddmFormField,
+				_createDDMFormFieldValue(
+					"Fieldset",
+					_createDDMFormFieldValue(
+						"Text1", "text1one", LocaleUtil.US),
+					_createDDMFormFieldValue(
+						"Text1", "text1second", LocaleUtil.US),
+					_createDDMFormFieldValue(
+						"Text2", "text2one", LocaleUtil.US)),
+				_createDDMFormFieldValue(
+					"Fieldset",
+					_createDDMFormFieldValue(
+						"Text1", "text1two", LocaleUtil.US),
+					_createDDMFormFieldValue(
+						"Text2", "text2two", LocaleUtil.US))),
+			"structure_with_repeatable_fieldset_with_repeatable_field.json");
 
 		InfoPage<RepeatableInfoFieldValue> infoPage =
 			_repeatableFieldInfoItemCollectionProvider.getCollectionInfoPage(
-				_getCollectionQuery(fileEntry, Pagination.of(2, 0)));
+				_getCollectionQuery(
+					"Fieldset", fileEntry,
+					Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS)));
+
+		Assert.assertEquals(2, infoPage.getTotalCount());
+
+		List<? extends RepeatableInfoFieldValue> pageItems =
+			infoPage.getPageItems();
+
+		_assertInfoItemFieldValue(
+			"Text1", LocaleUtil.US, pageItems.get(0), "text1one");
+		_assertInfoItemFieldValue(
+			"Text2", LocaleUtil.US, pageItems.get(0), "text2one");
+		_assertInfoItemFieldValue(
+			"Text1", LocaleUtil.US, pageItems.get(1), "text1two");
+		_assertInfoItemFieldValue(
+			"Text2", LocaleUtil.US, pageItems.get(1), "text2two");
+	}
+
+	@Test
+	public void testRepeatableFieldInfoItemCollectionProviderWithWithCustomCollectionQuery()
+		throws Exception {
+
+		FileEntry fileEntry = _addFileEntry(
+			_getDDMFormValues(), "structure_with_repeatable_field.json");
+
+		InfoPage<RepeatableInfoFieldValue> infoPage =
+			_repeatableFieldInfoItemCollectionProvider.getCollectionInfoPage(
+				_getCollectionQuery("Text1", fileEntry, Pagination.of(2, 0)));
 
 		Assert.assertEquals(4, infoPage.getTotalCount());
 
@@ -140,7 +198,7 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 
 		infoPage =
 			_repeatableFieldInfoItemCollectionProvider.getCollectionInfoPage(
-				_getCollectionQuery(fileEntry, Pagination.of(4, 2)));
+				_getCollectionQuery("Text1", fileEntry, Pagination.of(4, 2)));
 
 		Assert.assertEquals(4, infoPage.getTotalCount());
 
@@ -154,7 +212,10 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 		Assert.assertEquals(pageItems.toString(), 2, pageItems.size());
 	}
 
-	private FileEntry _addFileEntry() throws Exception {
+	private FileEntry _addFileEntry(
+			DDMFormValues ddmFormValues, String fileName)
+		throws Exception {
+
 		DDMStructureTestHelper ddmStructureTestHelper =
 			new DDMStructureTestHelper(
 				_portal.getClassNameId(DLFileEntryMetadata.class), _group);
@@ -162,8 +223,7 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 		DDMStructure ddmStructure = ddmStructureTestHelper.addStructure(
 			_portal.getClassNameId(DLFileEntryMetadata.class),
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			_deserialize(
-				_readFileToString("structure_with_repeatable_field.json")),
+			_deserialize(_readFileToString(fileName)),
 			StorageType.DEFAULT.getValue(), DDMStructureConstants.TYPE_DEFAULT);
 
 		ServiceContext serviceContext =
@@ -189,7 +249,7 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 			StringUtil.randomString(), RandomTestUtil.randomString(),
 			dlFileEntryType.getFileEntryTypeId(),
 			HashMapBuilder.put(
-				ddmStructure.getStructureKey(), _getDDMFormValues()
+				ddmStructure.getStructureKey(), ddmFormValues
 			).build(),
 			null, new UnsyncByteArrayInputStream(new byte[0]), 0, null, null,
 			null, serviceContext);
@@ -239,6 +299,23 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 	}
 
 	private DDMFormFieldValue _createDDMFormFieldValue(
+		String name, DDMFormFieldValue... nestedDDMFormFieldValues) {
+
+		DDMFormFieldValue ddmFormFieldValue = new DDMFormFieldValue();
+
+		ddmFormFieldValue.setName(name);
+
+		for (DDMFormFieldValue nestedDDMFormFieldValue :
+				nestedDDMFormFieldValues) {
+
+			ddmFormFieldValue.addNestedDDMFormFieldValue(
+				nestedDDMFormFieldValue);
+		}
+
+		return ddmFormFieldValue;
+	}
+
+	private DDMFormFieldValue _createDDMFormFieldValue(
 		String name, String valueString, Locale locale) {
 
 		DDMFormFieldValue ddmFormFieldValue = new DDMFormFieldValue();
@@ -252,6 +329,27 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 		ddmFormFieldValue.setValue(value);
 
 		return ddmFormFieldValue;
+	}
+
+	private DDMFormValues _createDDMFormValues(
+		DDMFormField ddmFormField, DDMFormFieldValue... ddmFormFieldValues) {
+
+		DDMForm ddmForm = new DDMForm();
+
+		ddmForm.addAvailableLocale(LocaleUtil.US);
+		ddmForm.addDDMFormField(ddmFormField);
+		ddmForm.setDefaultLocale(LocaleUtil.US);
+
+		DDMFormValues ddmFormValues = new DDMFormValues(ddmForm);
+
+		ddmFormValues.addAvailableLocale(LocaleUtil.US);
+		ddmFormValues.setDefaultLocale(LocaleUtil.US);
+
+		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
+			ddmFormValues.addDDMFormFieldValue(ddmFormFieldValue);
+		}
+
+		return ddmFormValues;
 	}
 
 	private com.liferay.dynamic.data.mapping.model.DDMForm _deserialize(
@@ -268,13 +366,13 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProviderTest {
 	}
 
 	private CollectionQuery _getCollectionQuery(
-		FileEntry fileEntry, Pagination pagination) {
+		String fieldName, FileEntry fileEntry, Pagination pagination) {
 
 		CollectionQuery collectionQuery = new CollectionQuery();
 
 		collectionQuery.setConfiguration(
 			HashMapBuilder.put(
-				"fieldNames", new String[] {"Text1"}
+				"fieldNames", new String[] {fieldName}
 			).build());
 
 		collectionQuery.setPagination(pagination);

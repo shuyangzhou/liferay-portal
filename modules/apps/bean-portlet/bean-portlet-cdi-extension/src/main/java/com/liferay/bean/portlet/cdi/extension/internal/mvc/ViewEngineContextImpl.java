@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import jakarta.mvc.Models;
+import jakarta.mvc.MvcContext;
 import jakarta.mvc.engine.ViewEngineContext;
 
 import jakarta.portlet.MimeResponse;
@@ -32,13 +33,13 @@ import java.util.Locale;
 public class ViewEngineContextImpl implements ViewEngineContext {
 
 	public ViewEngineContextImpl(
-		Configuration configuration, Locale locale, MimeResponse mimeResponse,
-		Models models, PortletRequest portletRequest) {
+		Configuration configuration, MimeResponse mimeResponse, Models models,
+		MvcContext mvcContext, PortletRequest portletRequest) {
 
 		_configuration = configuration;
-		_locale = locale;
 		_mimeResponse = mimeResponse;
 		_models = models;
+		_mvcContext = mvcContext;
 		_portletRequest = portletRequest;
 	}
 
@@ -49,7 +50,7 @@ public class ViewEngineContextImpl implements ViewEngineContext {
 
 	@Override
 	public Locale getLocale() {
-		return _locale;
+		return _mvcContext.getLocale();
 	}
 
 	@Override
@@ -130,10 +131,10 @@ public class ViewEngineContextImpl implements ViewEngineContext {
 		ViewEngineContextImpl.class);
 
 	private final Configuration _configuration;
-	private final Locale _locale;
 	private MediaType _mediaType;
 	private final MimeResponse _mimeResponse;
 	private final Models _models;
+	private final MvcContext _mvcContext;
 	private final PortletRequest _portletRequest;
 
 }

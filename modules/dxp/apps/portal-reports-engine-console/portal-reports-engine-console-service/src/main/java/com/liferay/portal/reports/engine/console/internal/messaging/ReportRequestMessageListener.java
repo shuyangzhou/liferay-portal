@@ -104,27 +104,17 @@ public class ReportRequestMessageListener extends BaseMessageListener {
 
 		try {
 			_reportEngine.execute(reportRequest, reportResultContainer);
+
+			_entryLocalService.updateEntry(
+				entryId, reportResultContainer.getReportName(),
+				reportResultContainer.getResults());
 		}
 		catch (ReportGenerationException reportGenerationException) {
 			_log.error("Unable to generate report", reportGenerationException);
 
-			reportResultContainer.setReportGenerationException(
-				reportGenerationException);
-		}
-		finally {
-			if (reportResultContainer.hasError()) {
-				ReportGenerationException reportGenerationException =
-					reportResultContainer.getReportGenerationException();
-
-				_entryLocalService.updateEntryStatus(
-					entryId, ReportStatus.ERROR,
-					reportGenerationException.getMessage());
-			}
-			else {
-				_entryLocalService.updateEntry(
-					entryId, reportResultContainer.getReportName(),
-					reportResultContainer.getResults());
-			}
+			_entryLocalService.updateEntryStatus(
+				entryId, ReportStatus.ERROR,
+				reportGenerationException.getMessage());
 		}
 	}
 

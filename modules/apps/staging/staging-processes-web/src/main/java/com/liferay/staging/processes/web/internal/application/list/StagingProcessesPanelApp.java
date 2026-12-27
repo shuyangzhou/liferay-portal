@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.staging.constants.StagingProcessesPortletKeys;
 
-import java.util.Collections;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
@@ -70,20 +69,15 @@ public class StagingProcessesPanelApp extends BasePanelApp {
 	private CTSettingsConfiguration _getCTSettingsConfiguration(
 		long companyId) {
 
-		CTSettingsConfiguration ctSettingsConfiguration =
-			ConfigurableUtil.createConfigurable(
-				CTSettingsConfiguration.class, Collections.emptyMap());
-
 		try {
-			ctSettingsConfiguration =
-				_configurationProvider.getCompanyConfiguration(
-					CTSettingsConfiguration.class, companyId);
+			return _configurationProvider.getCompanyConfiguration(
+				CTSettingsConfiguration.class, companyId);
 		}
 		catch (ConfigurationException configurationException) {
 			_log.error(configurationException);
 		}
 
-		return ctSettingsConfiguration;
+		return _defaultCTSettingsConfiguration;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

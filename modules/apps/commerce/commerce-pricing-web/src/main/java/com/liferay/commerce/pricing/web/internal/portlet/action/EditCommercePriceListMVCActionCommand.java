@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -71,9 +70,6 @@ public class EditCommercePriceListMVCActionCommand
 					actionRequest, commercePriceList);
 
 				sendRedirect(actionRequest, actionResponse, redirect);
-			}
-			else if (cmd.equals(Constants.DELETE)) {
-				_deleteCommercePriceLists(actionRequest);
 			}
 		}
 		catch (Exception exception) {
@@ -143,30 +139,6 @@ public class EditCommercePriceListMVCActionCommand
 			String.valueOf(commercePriceList.getCommercePriceListId()));
 
 		return portletURL.toString();
-	}
-
-	private void _deleteCommercePriceLists(ActionRequest actionRequest)
-		throws Exception {
-
-		long[] deleteCommercePriceListIds = null;
-
-		long commercePriceListId = ParamUtil.getLong(
-			actionRequest, "commercePriceListId");
-
-		if (commercePriceListId > 0) {
-			deleteCommercePriceListIds = new long[] {commercePriceListId};
-		}
-		else {
-			deleteCommercePriceListIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest, "deleteCommercePriceListIds"),
-				0L);
-		}
-
-		for (long deleteCommercePriceListId : deleteCommercePriceListIds) {
-			_commercePriceListService.deleteCommercePriceList(
-				deleteCommercePriceListId);
-		}
 	}
 
 	private CommercePriceList _updateCommercePriceList(

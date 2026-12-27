@@ -36,9 +36,4 @@ public interface CommerceAvailabilityEstimatePermission {
 			long commerceAvailabilityEstimateId, String actionId)
 		throws PortalException;
 
-	public boolean contains(
-			PermissionChecker permissionChecker,
-			long[] commerceAvailabilityEstimateIds, String actionId)
-		throws PortalException;
-
 }

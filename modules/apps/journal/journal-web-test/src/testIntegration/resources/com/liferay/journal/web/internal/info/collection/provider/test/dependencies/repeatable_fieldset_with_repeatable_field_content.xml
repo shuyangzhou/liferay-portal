@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+
+<root available-locales="en_US" default-locale="en_US" version="1.0">
+	<dynamic-element field-reference="Fieldset" index-type="" instance-id="kMFiEHdX" name="Fieldset" type="fieldset">
+		<dynamic-element field-reference="Text1" index-type="keyword" instance-id="MHMLbPs1" name="Text1" type="text">
+			<dynamic-content language-id="en_US"><![CDATA[text1one]]></dynamic-content>
+		</dynamic-element>
+		<dynamic-element field-reference="Text1" index-type="keyword" instance-id="rT5wQz8b" name="Text1" type="text">
+			<dynamic-content language-id="en_US"><![CDATA[text1second]]></dynamic-content>
+		</dynamic-element>
+		<dynamic-element field-reference="Text2" index-type="keyword" instance-id="o6SlNMBY" name="Text2" type="text">
+			<dynamic-content language-id="en_US"><![CDATA[text2one]]></dynamic-content>
+		</dynamic-element>
+	</dynamic-element>
+	<dynamic-element field-reference="Fieldset" index-type="" instance-id="usr27yce" name="Fieldset" type="fieldset">
+		<dynamic-element field-reference="Text1" index-type="keyword" instance-id="pqm3qtun" name="Text1" type="text">
+			<dynamic-content language-id="en_US"><![CDATA[text1two]]></dynamic-content>
+		</dynamic-element>
+		<dynamic-element field-reference="Text2" index-type="keyword" instance-id="0ivmgk92" name="Text2" type="text">
+			<dynamic-content language-id="en_US"><![CDATA[text2two]]></dynamic-content>
+		</dynamic-element>
+	</dynamic-element>
+</root>

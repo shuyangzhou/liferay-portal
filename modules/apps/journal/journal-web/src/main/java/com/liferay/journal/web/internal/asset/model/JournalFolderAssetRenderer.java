@@ -105,10 +105,6 @@ public class JournalFolderAssetRenderer
 
 	@Override
 	public String getTitle(Locale locale) {
-		if (_trashHelper == null) {
-			return _folder.getName();
-		}
-
 		return _trashHelper.getOriginalTitle(_folder.getName());
 	}
 

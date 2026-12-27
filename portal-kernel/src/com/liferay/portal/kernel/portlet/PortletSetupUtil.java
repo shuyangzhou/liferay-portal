@@ -41,28 +41,6 @@ public class PortletSetupUtil {
 		return _toJSONObject(portletPreferences, css);
 	}
 
-	public static String cssToJSONString(
-		PortletPreferences portletPreferences) {
-
-		String css = portletPreferences.getValue(
-			"portletSetupCss", StringPool.BLANK);
-
-		try {
-			JSONObject jsonObject = _toJSONObject(portletPreferences, css);
-
-			return jsonObject.toString();
-		}
-		catch (Exception exception) {
-			css = null;
-
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-		}
-
-		return css;
-	}
-
 	private static JSONObject _toJSONObject(
 			PortletPreferences portletPreferences, String css)
 		throws Exception {

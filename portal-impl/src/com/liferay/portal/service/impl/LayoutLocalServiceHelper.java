@@ -75,15 +75,6 @@ public class LayoutLocalServiceHelper implements IdentifiableOSGiService {
 			String friendlyURL)
 		throws PortalException {
 
-		return getFriendlyURL(
-			groupId, privateLayout, layoutId, name, friendlyURL, null);
-	}
-
-	public String getFriendlyURL(
-			long groupId, boolean privateLayout, long layoutId, String name,
-			String friendlyURL, String languageId)
-		throws PortalException {
-
 		friendlyURL = getFriendlyURL(friendlyURL);
 
 		if (Validator.isNotNull(friendlyURL)) {
@@ -100,7 +91,7 @@ public class LayoutLocalServiceHelper implements IdentifiableOSGiService {
 		for (int i = 1;; i++) {
 			try {
 				validateFriendlyURL(
-					groupId, privateLayout, layoutId, friendlyURL, languageId);
+					groupId, privateLayout, layoutId, friendlyURL);
 
 				LayoutFriendlyURLEntryValidator
 					layoutFriendlyURLEntryValidator =
@@ -160,8 +151,7 @@ public class LayoutLocalServiceHelper implements IdentifiableOSGiService {
 			}
 
 			friendlyURL = getFriendlyURL(
-				groupId, privateLayout, layoutId, name, friendlyURL,
-				locale.toString());
+				groupId, privateLayout, layoutId, name, friendlyURL);
 
 			newFriendlyURLMap.put(locale, friendlyURL);
 		}
@@ -360,15 +350,6 @@ public class LayoutLocalServiceHelper implements IdentifiableOSGiService {
 			String friendlyURL)
 		throws PortalException {
 
-		validateFriendlyURL(
-			groupId, privateLayout, layoutId, friendlyURL, null);
-	}
-
-	public void validateFriendlyURL(
-			long groupId, boolean privateLayout, long layoutId,
-			String friendlyURL, String languageId)
-		throws PortalException {
-
 		if (Validator.isNull(friendlyURL)) {
 			return;
 		}
@@ -552,12 +533,8 @@ public class LayoutLocalServiceHelper implements IdentifiableOSGiService {
 
 		for (Map.Entry<Locale, String> entry : friendlyURLMap.entrySet()) {
 			try {
-				String friendlyURL = entry.getValue();
-				Locale locale = entry.getKey();
-
 				validateFriendlyURL(
-					groupId, privateLayout, layoutId, friendlyURL,
-					locale.toString());
+					groupId, privateLayout, layoutId, entry.getValue());
 			}
 			catch (LayoutFriendlyURLException layoutFriendlyURLException) {
 				Locale locale = entry.getKey();

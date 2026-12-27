@@ -7,8 +7,8 @@ package com.liferay.commerce.inventory.internal.method;
 
 import com.liferay.commerce.inventory.constants.CommerceInventoryAvailabilityConstants;
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
-import com.liferay.commerce.inventory.exception.MVCCException;
 import com.liferay.commerce.inventory.method.CommerceInventoryMethod;
+import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryAuditLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
@@ -16,13 +16,13 @@ import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemLoca
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
 import com.liferay.commerce.inventory.type.CommerceInventoryAuditType;
 import com.liferay.commerce.inventory.type.CommerceInventoryAuditTypeRegistry;
+import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.math.BigDecimal;
@@ -57,9 +57,20 @@ public class DefaultCommerceInventoryMethodImpl
 					commerceInventoryBookedQuantityId, quantity);
 		}
 
-		decreaseStockQuantity(
-			userId, commerceInventoryWarehouseId, quantity, sku,
-			unitOfMeasureKey);
+		CommerceInventoryWarehouseItem commerceInventoryWarehouseItem =
+			_commerceInventoryWarehouseItemLocalService.
+				fetchCommerceInventoryWarehouseItem(
+					commerceInventoryWarehouseId, sku, unitOfMeasureKey);
+
+		BigDecimal commerceInventoryWarehouseItemQuantity =
+			commerceInventoryWarehouseItem.getQuantity();
+
+		commerceInventoryWarehouseItem.setQuantity(
+			commerceInventoryWarehouseItemQuantity.subtract(quantity));
+
+		_commerceInventoryWarehouseItemLocalService.
+			updateCommerceInventoryWarehouseItem(
+				commerceInventoryWarehouseItem);
 
 		CommerceInventoryAuditType commerceInventoryAuditType =
 			_commerceInventoryAuditTypeRegistry.getCommerceInventoryAuditType(
@@ -172,25 +183,15 @@ public class DefaultCommerceInventoryMethodImpl
 			return;
 		}
 
-		try {
-			BigDecimal commerceInventoryWarehouseItemQuantity =
-				commerceInventoryWarehouseItem.getQuantity();
+		BigDecimal commerceInventoryWarehouseItemQuantity =
+			commerceInventoryWarehouseItem.getQuantity();
 
-			_commerceInventoryWarehouseItemLocalService.
-				updateCommerceInventoryWarehouseItem(
-					userId,
-					commerceInventoryWarehouseItem.
-						getCommerceInventoryWarehouseItemId(),
-					commerceInventoryWarehouseItemQuantity.add(quantity),
-					commerceInventoryWarehouseItem.getReservedQuantity(),
-					commerceInventoryWarehouseItem.getUnitOfMeasureKey(),
-					commerceInventoryWarehouseItem.getMvccVersion());
-		}
-		catch (MVCCException mvccException) {
-			_log.error(mvccException);
+		commerceInventoryWarehouseItem.setQuantity(
+			commerceInventoryWarehouseItemQuantity.add(quantity));
 
-			throw mvccException;
-		}
+		_commerceInventoryWarehouseItemLocalService.
+			updateCommerceInventoryWarehouseItem(
+				commerceInventoryWarehouseItem);
 
 		CommerceInventoryAuditType commerceInventoryAuditType =
 			_commerceInventoryAuditTypeRegistry.getCommerceInventoryAuditType(
@@ -198,8 +199,18 @@ public class DefaultCommerceInventoryMethodImpl
 
 		_commerceInventoryAuditLocalService.addCommerceInventoryAudit(
 			userId, commerceInventoryAuditType.getType(),
-			commerceInventoryAuditType.getLog(null), quantity, sku,
-			unitOfMeasureKey);
+			commerceInventoryAuditType.getLog(
+				HashMapBuilder.put(
+					CommerceInventoryAuditTypeConstants.WAREHOUSE,
+					() -> {
+						CommerceInventoryWarehouse commerceInventoryWarehouse =
+							commerceInventoryWarehouseItem.
+								getCommerceInventoryWarehouse();
+
+						return commerceInventoryWarehouse.getName();
+					}
+				).build()),
+			quantity, sku, unitOfMeasureKey);
 	}
 
 	private String _getAvailabilityStatus(
@@ -221,9 +232,6 @@ public class DefaultCommerceInventoryMethodImpl
 
 		return availabilityStatus;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DefaultCommerceInventoryMethodImpl.class);
 
 	@Reference
 	private CommerceInventoryAuditLocalService

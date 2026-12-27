@@ -292,4 +292,4 @@ public interface CommerceTermEntryRelLocalService
 		CommerceTermEntryRel commerceTermEntryRel);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:452897165
+// LIFERAY-SERVICE-BUILDER-HASH:-1462116821

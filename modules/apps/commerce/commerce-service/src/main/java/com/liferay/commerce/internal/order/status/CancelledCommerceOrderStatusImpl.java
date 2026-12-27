@@ -6,13 +6,20 @@
 package com.liferay.commerce.internal.order.status;
 
 import com.liferay.commerce.constants.CommerceOrderConstants;
+import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
+import com.liferay.commerce.inventory.model.CommerceInventoryBookedQuantity;
+import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
+import com.liferay.commerce.inventory.type.CommerceInventoryAuditTypeRegistry;
+import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
 import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.status.CommerceOrderStatus;
 import com.liferay.commerce.order.status.CommerceOrderStatusRegistry;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.util.Locale;
 
@@ -53,6 +60,8 @@ public class CancelledCommerceOrderStatusImpl implements CommerceOrderStatus {
 				commerceOrder);
 		}
 
+		_deleteCommerceInventoryBookedQuantities(commerceOrder, userId);
+
 		return commerceOrder;
 	}
 
@@ -92,6 +101,51 @@ public class CancelledCommerceOrderStatusImpl implements CommerceOrderStatus {
 
 		return false;
 	}
+
+	private void _deleteCommerceInventoryBookedQuantities(
+			CommerceOrder commerceOrder, long userId)
+		throws PortalException {
+
+		for (CommerceOrderItem commerceOrderItem :
+				commerceOrder.getCommerceOrderItems()) {
+
+			long commerceInventoryBookedQuantityId =
+				commerceOrderItem.getCommerceInventoryBookedQuantityId();
+
+			if (commerceInventoryBookedQuantityId <= 0) {
+				continue;
+			}
+
+			CommerceInventoryBookedQuantity commerceInventoryBookedQuantity =
+				_commerceInventoryBookedQuantityLocalService.
+					fetchCommerceInventoryBookedQuantity(
+						commerceInventoryBookedQuantityId);
+
+			if (commerceInventoryBookedQuantity == null) {
+				continue;
+			}
+
+			_commerceInventoryBookedQuantityLocalService.
+				deleteCommerceInventoryBookedQuantity(
+					userId, commerceInventoryBookedQuantityId,
+					HashMapBuilder.put(
+						CommerceInventoryAuditTypeConstants.ORDER_ID,
+						String.valueOf(commerceOrder.getCommerceOrderId())
+					).build(),
+					_commerceInventoryAuditTypeRegistry.
+						getCommerceInventoryAuditType(
+							CommerceInventoryConstants.
+								AUDIT_TYPE_CANCEL_BOOKED_QUANTITY));
+		}
+	}
+
+	@Reference
+	private CommerceInventoryAuditTypeRegistry
+		_commerceInventoryAuditTypeRegistry;
+
+	@Reference
+	private CommerceInventoryBookedQuantityLocalService
+		_commerceInventoryBookedQuantityLocalService;
 
 	@Reference
 	private volatile CommerceOrderLocalService _commerceOrderLocalService;

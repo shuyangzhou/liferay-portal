@@ -129,6 +129,18 @@ public class WorkflowDefinitionContentUtilTest {
 		Assert.assertEquals(
 			contentLines[0], 0,
 			StringUtils.countMatches(contentLines[0], StringPool.TAB));
+
+		_testCDATAToJSONToXML();
+	}
+
+	@Test
+	public void testMultilineTagToJSON() throws Exception {
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			WorkflowDefinitionContentUtil.toJSON(
+				"<description>First line\n\t\tsecond line</description>"));
+
+		Assert.assertEquals(
+			"First line second line", jsonObject.getString("#value"));
 	}
 
 	@Test
@@ -242,6 +254,17 @@ public class WorkflowDefinitionContentUtilTest {
 		return StringUtil.read(
 			clazz.getResourceAsStream(
 				"dependencies/WorkflowDefinitionContentUtilTest." + fileName));
+	}
+
+	private void _testCDATAToJSONToXML() throws Exception {
+		String content =
+			"<?xml version=\"1.0\"?><script><![CDATA[\t\ta = \"1    2\t3\";\n" +
+				"]]></script>";
+
+		Assert.assertEquals(
+			content,
+			WorkflowDefinitionContentUtil.toXML(
+				WorkflowDefinitionContentUtil.toJSON(content)));
 	}
 
 	private Document _toDocument(String jsonFileName) throws Exception {

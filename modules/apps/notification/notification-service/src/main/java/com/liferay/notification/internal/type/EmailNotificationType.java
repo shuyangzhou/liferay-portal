@@ -66,11 +66,9 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
@@ -531,8 +529,8 @@ public class EmailNotificationType extends BaseNotificationType {
 			_accountEntryUserRelLocalService, _groupLocalService,
 			_objectDefinitionLocalService, _objectFieldLocalService,
 			_organizationLocalService, _permissionCheckerFactory,
-			_resourcePermissionLocalService, _roleLocalService,
-			_userGroupRoleLocalService, _userLocalService);
+			_resourcePermissionLocalService, roleLocalService,
+			_userGroupRoleLocalService, userLocalService);
 
 		_emailProviders.put(
 			NotificationRecipientConstants.TYPE_ROLE, roleEmailProvider);
@@ -541,17 +539,17 @@ public class EmailNotificationType extends BaseNotificationType {
 			NotificationRecipientConstants.TYPE_SUBSCRIBERS,
 			new SubscribersEmailProvider(
 				_objectEntryFolderLocalService, _objectEntryLocalService,
-				_subscriptionLocalService, _userLocalService));
+				_subscriptionLocalService, userLocalService));
 		_emailProviders.put(
 			NotificationRecipientConstants.TYPE_TERM,
 			new TermEmailProvider(
 				notificationTermEvaluatorTracker, _permissionCheckerFactory,
-				roleEmailProvider, _roleLocalService, _userLocalService));
+				roleEmailProvider, roleLocalService, userLocalService));
 		_emailProviders.put(
 			NotificationRecipientConstants.TYPE_USER_GROUP,
 			new UserGroupEmailProvider(
 				_permissionCheckerFactory, userGroupLocalService,
-				_userLocalService));
+				userLocalService));
 
 		_serviceTrackerList = ServiceTrackerListFactory.open(
 			bundleContext, TemplateContextContributor.class,
@@ -752,7 +750,7 @@ public class EmailNotificationType extends BaseNotificationType {
 				continue;
 			}
 
-			User user = _userLocalService.fetchUserByEmailAddress(
+			User user = userLocalService.fetchUserByEmailAddress(
 				companyId, emailAddress);
 
 			if ((user != null) && !user.isActive()) {
@@ -895,9 +893,6 @@ public class EmailNotificationType extends BaseNotificationType {
 	@Reference
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
 
-	@Reference
-	private RoleLocalService _roleLocalService;
-
 	private ServiceTrackerList<TemplateContextContributor> _serviceTrackerList;
 
 	@Reference
@@ -908,8 +903,5 @@ public class EmailNotificationType extends BaseNotificationType {
 
 	@Reference
 	private UserGroupRoleLocalService _userGroupRoleLocalService;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }

@@ -57,7 +57,7 @@ public class Summary {
 	}
 
 	public String getHighlightedContent() {
-		return _escapeAndHighlight(_content);
+		return _escapeAndHighlight(getContent());
 	}
 
 	public String getHighlightedTitle() {
@@ -72,24 +72,12 @@ public class Summary {
 		return _maxContentLength;
 	}
 
-	public String[] getQueryTerms() {
-		return _queryTerms;
-	}
-
 	public String getTitle() {
 		if (Validator.isNull(_title)) {
 			return StringPool.BLANK;
 		}
 
 		return _title;
-	}
-
-	public boolean isEscape() {
-		return _escape;
-	}
-
-	public boolean isHighlight() {
-		return _highlight;
 	}
 
 	public void setContent(String content) {

@@ -25,12 +25,11 @@ public class InviteMemberDisplayContext {
 
 	public InviteMemberDisplayContext(
 		String emailAddress, Group group, HttpServletRequest httpServletRequest,
-		long roomId, ThemeDisplay themeDisplay, String ticketKey) {
+		ThemeDisplay themeDisplay, String ticketKey) {
 
 		_emailAddress = emailAddress;
 		_group = group;
 		_httpServletRequest = httpServletRequest;
-		_roomId = roomId;
 		_themeDisplay = themeDisplay;
 		_ticketKey = ticketKey;
 
@@ -52,15 +51,11 @@ public class InviteMemberDisplayContext {
 			PortletURLFactoryUtil.create(
 				_httpServletRequest, LoginPortletKeys.LOGIN,
 				PortalUtil.getPlidFromPortletId(
-					_roomId, LoginPortletKeys.LOGIN),
+					_group.getGroupId(), LoginPortletKeys.LOGIN),
 				PortletRequest.RENDER_PHASE)
 		).setRedirect(
 			_group.getDisplayURL(_themeDisplay) + "/onboarding"
 		).buildString();
-	}
-
-	public long getRoomId() {
-		return _roomId;
 	}
 
 	public String getTicketKey() {
@@ -70,7 +65,6 @@ public class InviteMemberDisplayContext {
 	private final String _emailAddress;
 	private final Group _group;
 	private final HttpServletRequest _httpServletRequest;
-	private final long _roomId;
 	private final ThemeDisplay _themeDisplay;
 	private final String _ticketKey;
 

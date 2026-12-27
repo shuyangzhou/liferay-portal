@@ -56,7 +56,9 @@ public class PriceListDTOConverter
 				(Long)dtoConverterContext.getId());
 
 		CommerceCurrency commerceCurrency =
-			commercePriceList.getCommerceCurrency();
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
+				commercePriceList.getCompanyId(),
+				commercePriceList.getCommerceCurrencyCode());
 
 		CommerceCatalog commerceCatalog =
 			_commerceCatalogService.fetchCommerceCatalogByGroupId(
@@ -121,10 +123,23 @@ public class PriceListDTOConverter
 							_portal,
 							_userLocalService.fetchUser(
 								commercePriceList.getUserId()))));
-				setCurrencyCode(commerceCurrency::getCode);
+				setCurrencyCode(commercePriceList::getCommerceCurrencyCode);
 				setCurrencyExternalReferenceCode(
-					commerceCurrency::getExternalReferenceCode);
-				setCurrencyId(commerceCurrency::getCommerceCurrencyId);
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getExternalReferenceCode();
+					});
+				setCurrencyId(
+					() -> {
+						if (commerceCurrency == null) {
+							return null;
+						}
+
+						return commerceCurrency.getCommerceCurrencyId();
+					});
 				setCustomFields(
 					() -> {
 						ExpandoBridge expandoBridge =

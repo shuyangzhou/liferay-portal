@@ -81,15 +81,6 @@ public class DLOpenerMimeTypes {
 		"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 	/**
-	 * Misspelled MIME type for Microsoft Excel (xlsx) spreadsheets.
-	 *
-	 * @deprecated As of Mueller (7.2.x), replace by APPLICATION_VND_XLSX
-	 * @review
-	 */
-	@Deprecated
-	public static final String APPLICATION_VND_XSLX = APPLICATION_VND_XLSX;
-
-	/**
 	 * The MIME type for Tab Separated Values files.
 	 *
 	 * @review

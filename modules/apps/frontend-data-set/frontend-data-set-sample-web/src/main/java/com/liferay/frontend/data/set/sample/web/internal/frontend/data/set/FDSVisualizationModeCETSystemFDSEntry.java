@@ -19,7 +19,8 @@ import org.osgi.service.component.annotations.Component;
 	property = "frontend.data.set.name=" + FDSSampleFDSNames.FDS_VISUALIZATION_MODE_CET,
 	service = SystemFDSEntry.class
 )
-public class FDSVisualizationModeCETSystemFDSEntry implements SystemFDSEntry {
+public class FDSVisualizationModeCETSystemFDSEntry
+	extends BaseFDSSampleSystemFDSEntry {
 
 	@Override
 	public String getAdditionalAPIURLParameters(
@@ -42,21 +43,6 @@ public class FDSVisualizationModeCETSystemFDSEntry implements SystemFDSEntry {
 	@Override
 	public String getName() {
 		return FDSSampleFDSNames.FDS_VISUALIZATION_MODE_CET;
-	}
-
-	@Override
-	public String getRESTApplication() {
-		return "/c/fdssamples";
-	}
-
-	@Override
-	public String getRESTEndpoint() {
-		return "/";
-	}
-
-	@Override
-	public String getRESTSchema() {
-		return "FDSSample";
 	}
 
 	@Override

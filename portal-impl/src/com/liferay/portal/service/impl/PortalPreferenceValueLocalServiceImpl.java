@@ -39,29 +39,9 @@ public class PortalPreferenceValueLocalServiceImpl
 			return preferenceMap;
 		}
 
-		Map<PortalPreferenceKey, List<PortalPreferenceValue>>
-			portalPreferenceValuesMap = getPortalPreferenceValuesMap(
-				portalPreferenceValuePersistence, portalPreferencesId);
-
-		preferenceMap = new HashMap<>();
-
-		for (Map.Entry<PortalPreferenceKey, List<PortalPreferenceValue>> entry :
-				portalPreferenceValuesMap.entrySet()) {
-
-			List<PortalPreferenceValue> portalPreferenceValues =
-				entry.getValue();
-
-			String[] values = new String[portalPreferenceValues.size()];
-
-			for (int i = 0; i < portalPreferenceValues.size(); i++) {
-				PortalPreferenceValue portalPreferenceValue =
-					portalPreferenceValues.get(i);
-
-				values[i] = portalPreferenceValue.getValue();
-			}
-
-			preferenceMap.put(entry.getKey(), values);
-		}
+		preferenceMap = _getPreferenceMap(
+			getPortalPreferenceValuesMap(
+				portalPreferenceValuePersistence, portalPreferencesId));
 
 		PortalPreferencesCacheUtil.put(portalPreferencesId, preferenceMap);
 
@@ -103,34 +83,14 @@ public class PortalPreferenceValueLocalServiceImpl
 
 		for (Map.Entry
 				<Long, Map<PortalPreferenceKey, List<PortalPreferenceValue>>>
-					entry1 : portalPreferenceValuesMaps.entrySet()) {
+					entry : portalPreferenceValuesMaps.entrySet()) {
 
-			Map<PortalPreferenceKey, String[]> preferenceMap = new HashMap<>();
+			Map<PortalPreferenceKey, String[]> preferenceMap =
+				_getPreferenceMap(entry.getValue());
 
-			Map<PortalPreferenceKey, List<PortalPreferenceValue>>
-				portalPreferenceValuesMap = entry1.getValue();
+			preferenceMaps.put(entry.getKey(), preferenceMap);
 
-			for (Map.Entry<PortalPreferenceKey, List<PortalPreferenceValue>>
-					entry2 : portalPreferenceValuesMap.entrySet()) {
-
-				List<PortalPreferenceValue> portalPreferenceValues =
-					entry2.getValue();
-
-				String[] values = new String[portalPreferenceValues.size()];
-
-				for (int i = 0; i < portalPreferenceValues.size(); i++) {
-					PortalPreferenceValue portalPreferenceValue =
-						portalPreferenceValues.get(i);
-
-					values[i] = portalPreferenceValue.getValue();
-				}
-
-				preferenceMap.put(entry2.getKey(), values);
-			}
-
-			preferenceMaps.put(entry1.getKey(), preferenceMap);
-
-			PortalPreferencesCacheUtil.put(entry1.getKey(), preferenceMap);
+			PortalPreferencesCacheUtil.put(entry.getKey(), preferenceMap);
 		}
 
 		return preferenceMaps;
@@ -208,6 +168,33 @@ public class PortalPreferenceValueLocalServiceImpl
 		}
 
 		return portalPreferenceValuesMaps;
+	}
+
+	private static Map<PortalPreferenceKey, String[]> _getPreferenceMap(
+		Map<PortalPreferenceKey, List<PortalPreferenceValue>>
+			portalPreferenceValuesMap) {
+
+		Map<PortalPreferenceKey, String[]> preferenceMap = new HashMap<>();
+
+		for (Map.Entry<PortalPreferenceKey, List<PortalPreferenceValue>> entry :
+				portalPreferenceValuesMap.entrySet()) {
+
+			List<PortalPreferenceValue> portalPreferenceValues =
+				entry.getValue();
+
+			String[] values = new String[portalPreferenceValues.size()];
+
+			for (int i = 0; i < portalPreferenceValues.size(); i++) {
+				PortalPreferenceValue portalPreferenceValue =
+					portalPreferenceValues.get(i);
+
+				values[i] = portalPreferenceValue.getValue();
+			}
+
+			preferenceMap.put(entry.getKey(), values);
+		}
+
+		return preferenceMap;
 	}
 
 }

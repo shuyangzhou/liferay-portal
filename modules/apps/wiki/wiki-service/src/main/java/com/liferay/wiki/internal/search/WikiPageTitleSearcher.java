@@ -5,8 +5,6 @@
 
 package com.liferay.wiki.internal.search;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.BaseSearcher;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
@@ -15,8 +13,6 @@ import com.liferay.portal.kernel.search.MatchQuery;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
-import com.liferay.portal.kernel.search.filter.TermsFilter;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiNodeService;
@@ -56,32 +52,8 @@ public class WikiPageTitleSearcher extends BaseSearcher {
 
 		addStatus(contextBooleanFilter, searchContext);
 
-		long[] nodeIds = searchContext.getNodeIds();
-
-		if (ArrayUtil.isNotEmpty(nodeIds)) {
-			TermsFilter nodesIdTermsFilter = new TermsFilter(Field.NODE_ID);
-
-			for (long nodeId : nodeIds) {
-				try {
-					_wikiNodeService.getNode(nodeId);
-				}
-				catch (Exception exception) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(
-							"Unable to get wiki node " + nodeId, exception);
-					}
-
-					continue;
-				}
-
-				nodesIdTermsFilter.addValue(String.valueOf(nodeId));
-			}
-
-			if (!nodesIdTermsFilter.isEmpty()) {
-				contextBooleanFilter.add(
-					nodesIdTermsFilter, BooleanClauseOccur.MUST);
-			}
-		}
+		WikiNodeIdsFilterUtil.addNodeIdsFilter(
+			contextBooleanFilter, searchContext, _wikiNodeService);
 	}
 
 	@Override
@@ -105,9 +77,6 @@ public class WikiPageTitleSearcher extends BaseSearcher {
 
 		return Collections.emptyMap();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		WikiPageTitleSearcher.class);
 
 	@Reference
 	private WikiNodeService _wikiNodeService;

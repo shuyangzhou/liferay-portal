@@ -179,6 +179,19 @@ public class CTPreviewURLUtilTest {
 	}
 
 	@Test
+	public void testAddPreviewCTCollectionIdWithDataURL() {
+		Assert.assertEquals(
+			StringBundler.concat(
+				"<img srcset=\"data:image/png;base64,iVBOR 1x, /documents/20/0",
+				"/image.png/uuid?p_l_mode=preview&previewCTCollectionId=",
+				_CT_COLLECTION_ID, " 2x\" />"),
+			_addPreviewCTCollectionId(
+				_CT_COLLECTION_ID,
+				"<img srcset=\"data:image/png;base64,iVBOR 1x, /documents/20" +
+					"/0/image.png/uuid 2x\" />"));
+	}
+
+	@Test
 	public void testAddPreviewCTCollectionIdWithDocumentsInURL() {
 		String html = "<a href=\"/web/guest/documents/reports\">reports</a>";
 
@@ -329,9 +342,31 @@ public class CTPreviewURLUtilTest {
 				_CT_COLLECTION_ID));
 	}
 
+	@Test
+	public void testRemovePreviewCTCollectionId() {
+		_testRemovePreviewCTCollectionId("/a?b=2", "/a?b=2");
+		_testRemovePreviewCTCollectionId(
+			"/a?b=2", "/a?b=2&amp;previewCTCollectionId=1");
+		_testRemovePreviewCTCollectionId(
+			"/a?b=2", "/a?previewCTCollectionId=1&amp;b=2");
+		_testRemovePreviewCTCollectionId(
+			"/a?b=2&c=3", "/a?b=2&previewCTCollectionId=1&c=3");
+		_testRemovePreviewCTCollectionId(
+			"/a?previewCTCollectionId=11", "/a?previewCTCollectionId=11");
+		_testRemovePreviewCTCollectionId(null, null);
+	}
+
 	private String _addPreviewCTCollectionId(long ctCollectionId, String html) {
 		return CTPreviewURLUtil.addPreviewCTCollectionId(
 			_COMPANY_ID, ctCollectionId, html);
+	}
+
+	private void _testRemovePreviewCTCollectionId(
+		String expectedText, String text) {
+
+		Assert.assertEquals(
+			expectedText,
+			CTPreviewURLUtil.removePreviewCTCollectionId(1, text));
 	}
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();

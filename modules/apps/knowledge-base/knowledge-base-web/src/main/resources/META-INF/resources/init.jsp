@@ -71,6 +71,7 @@ page import="com.liferay.knowledge.base.exception.KBTemplateTitleException" %><%
 page import="com.liferay.knowledge.base.exception.LockedKBArticleException" %><%@
 page import="com.liferay.knowledge.base.exception.NoSuchArticleException" %><%@
 page import="com.liferay.knowledge.base.exception.NoSuchCommentException" %><%@
+page import="com.liferay.knowledge.base.exception.NoSuchFolderException" %><%@
 page import="com.liferay.knowledge.base.exception.NoSuchTemplateException" %><%@
 page import="com.liferay.knowledge.base.model.KBArticle" %><%@
 page import="com.liferay.knowledge.base.model.KBComment" %><%@

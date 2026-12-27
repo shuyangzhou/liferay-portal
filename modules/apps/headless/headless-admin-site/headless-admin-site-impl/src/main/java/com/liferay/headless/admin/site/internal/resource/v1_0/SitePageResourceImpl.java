@@ -545,6 +545,13 @@ public class SitePageResourceImpl
 					"page's privacy");
 		}
 
+		if ((sitePage.getType() == null) && !layout.isTypeEmpty()) {
+			SitePage.Type type = SitePageTypeUtil.toExternalType(
+				layout.getType());
+
+			sitePage.setType(() -> type);
+		}
+
 		ServiceContext serviceContext = _getServiceContext(
 			layout.getGroupId(), layout.isPrivateLayout(), sitePage);
 
@@ -561,10 +568,9 @@ public class SitePageResourceImpl
 				layout.getMasterLayoutPageTemplateEntryScopeERC(),
 				serviceContext);
 		}
-		else if ((sitePage.getType() != null) &&
-				 !Objects.equals(
-					 layout.getType(),
-					 SitePageTypeUtil.toInternalType(sitePage.getType()))) {
+		else if (!Objects.equals(
+					layout.getType(),
+					SitePageTypeUtil.toInternalType(sitePage.getType()))) {
 
 			throw new IllegalArgumentException(
 				"The site page type does not match the target site page type");
@@ -614,6 +620,10 @@ public class SitePageResourceImpl
 			String externalReferenceCode, long groupId, boolean privateLayout,
 			SitePage sitePage)
 		throws Exception {
+
+		if (sitePage.getType() == null) {
+			throw new IllegalArgumentException("A site page type is required");
+		}
 
 		if (sitePage.getExternalReferenceCode() == null) {
 			sitePage.setExternalReferenceCode(() -> externalReferenceCode);

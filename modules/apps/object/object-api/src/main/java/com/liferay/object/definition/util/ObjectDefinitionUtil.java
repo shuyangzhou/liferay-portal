@@ -16,12 +16,15 @@ import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
 import com.liferay.portal.kernel.portlet.FriendlyURLResolverRegistryUtil;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalRunMode;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.util.PortalInstances;
 
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Alejandro Tardín
@@ -123,29 +126,17 @@ public class ObjectDefinitionUtil {
 			return true;
 		}
 
-		String fileName = BatchEngineUnitThreadLocal.getFileName();
+		Matcher matcher = _invokerFileNamePattern.matcher(
+			BatchEngineUnitThreadLocal.getFileName());
 
-		for (String allowedInvokerBundleSymbolicName :
-				_ALLOWED_INVOKER_BUNDLE_SYMBOLIC_NAMES) {
+		if (matcher.matches() &&
+			ArrayUtil.contains(
+				_ALLOWED_INVOKER_BUNDLE_SYMBOLIC_NAMES, matcher.group(1))) {
 
-			if (fileName.matches(
-					_getInvokerFileNameRegex(
-						allowedInvokerBundleSymbolicName))) {
-
-				return true;
-			}
+			return true;
 		}
 
 		return false;
-	}
-
-	private static String _getInvokerFileNameRegex(
-		String allowedInvokerBundleSymbolicName) {
-
-		String invokerFileNameRegex = StringUtil.replace(
-			allowedInvokerBundleSymbolicName, '.', "\\.");
-
-		return invokerFileNameRegex + "_\\d+\\.\\d+\\.\\d+\\s+\\[\\d+\\]";
 	}
 
 	private static final String[] _ALLOWED_INVOKER_BUNDLE_SYMBOLIC_NAMES = {
@@ -295,5 +286,7 @@ public class ObjectDefinitionUtil {
 		).put(
 			"RemoteInstance", "/remote-instances"
 		).build();
+	private static final Pattern _invokerFileNamePattern = Pattern.compile(
+		"(.+)_\\d+\\.\\d+\\.\\d+\\s+\\[\\d+\\]");
 
 }

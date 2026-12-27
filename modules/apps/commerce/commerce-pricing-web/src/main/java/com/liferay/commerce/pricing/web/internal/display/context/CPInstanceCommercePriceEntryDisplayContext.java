@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.PortletURL;
@@ -83,8 +84,11 @@ public class CPInstanceCommercePriceEntryDisplayContext
 			return StringPool.DASH;
 		}
 
+		CommercePriceList instanceBaseCommercePriceList =
+			instanceBaseCommercePriceEntry.getCommercePriceList();
+
 		CommerceCurrency commerceCurrency =
-			commercePriceList.getCommerceCurrency();
+			instanceBaseCommercePriceList.getCommerceCurrency();
 
 		CommerceMoney priceCommerceMoney =
 			instanceBaseCommercePriceEntry.getPriceCommerceMoney(
@@ -259,7 +263,11 @@ public class CPInstanceCommercePriceEntryDisplayContext
 		).put(
 			"priceLists",
 			TransformUtil.transform(
-				commercePriceListBaseModelSearchResult.getBaseModels(),
+				ListUtil.filter(
+					commercePriceListBaseModelSearchResult.getBaseModels(),
+					commercePriceList ->
+						commercePriceList.getGroupId() ==
+							cpInstance.getGroupId()),
 				commercePriceList -> HashMapBuilder.<String, Object>put(
 					"currency",
 					() -> {

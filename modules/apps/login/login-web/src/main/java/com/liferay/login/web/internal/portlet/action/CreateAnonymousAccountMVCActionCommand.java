@@ -8,7 +8,6 @@ package com.liferay.login.web.internal.portlet.action;
 import com.liferay.captcha.configuration.CaptchaConfiguration;
 import com.liferay.captcha.util.CaptchaUtil;
 import com.liferay.login.web.constants.LoginPortletKeys;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.captcha.CaptchaConfigurationException;
 import com.liferay.portal.kernel.captcha.CaptchaException;
@@ -39,7 +38,6 @@ import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsKeys;
@@ -48,7 +46,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletConfig;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
@@ -64,7 +61,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + LoginPortletKeys.FAST_LOGIN,
-		"jakarta.portlet.name=" + LoginPortletKeys.LOGIN,
 		"mvc.command.name=/login/create_anonymous_account"
 	},
 	service = MVCActionCommand.class
@@ -75,28 +71,12 @@ public class CreateAnonymousAccountMVCActionCommand
 	@Override
 	protected void addSuccessMessage(
 		ActionRequest actionRequest, ActionResponse actionResponse) {
-
-		String portletId = (String)actionRequest.getAttribute(
-			WebKeys.PORTLET_ID);
-
-		if (!portletId.equals(LoginPortletKeys.FAST_LOGIN)) {
-			super.addSuccessMessage(actionRequest, actionResponse);
-		}
 	}
 
 	@Override
 	protected void doProcessAction(
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
-
-		PortletConfig portletConfig = (PortletConfig)actionRequest.getAttribute(
-			JavaConstants.JAKARTA_PORTLET_CONFIG);
-
-		String portletName = portletConfig.getPortletName();
-
-		if (!portletName.equals(LoginPortletKeys.FAST_LOGIN)) {
-			throw new PrincipalException("Unable to create anonymous account");
-		}
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -219,8 +199,6 @@ public class CreateAnonymousAccountMVCActionCommand
 		String screenName = null;
 		String emailAddress = ParamUtil.getString(
 			actionRequest, "emailAddress");
-		long facebookId = 0;
-		String openId = StringPool.BLANK;
 		String firstName = ParamUtil.getString(actionRequest, "firstName");
 		String lastName = ParamUtil.getString(actionRequest, "lastName");
 		long prefixListTypeId = 0;
@@ -255,7 +233,7 @@ public class CreateAnonymousAccountMVCActionCommand
 		try {
 			user = _userService.addUser(
 				themeDisplay.getCompanyId(), autoPassword, password1, password2,
-				autoScreenName, screenName, emailAddress, facebookId, openId,
+				autoScreenName, screenName, emailAddress,
 				themeDisplay.getLocale(), firstName, null, lastName,
 				prefixListTypeId, suffixListTypeId, male, birthdayMonth,
 				birthdayDay, birthdayYear, jobTitle, groupIds, organizationIds,
@@ -290,8 +268,6 @@ public class CreateAnonymousAccountMVCActionCommand
 		String screenName = null;
 		String emailAddress = ParamUtil.getString(
 			actionRequest, "emailAddress");
-		long facebookId = 0;
-		String openId = null;
 		String firstName = null;
 		String middleName = null;
 		String lastName = null;
@@ -310,11 +286,10 @@ public class CreateAnonymousAccountMVCActionCommand
 
 		User user = _userService.updateIncompleteUser(
 			themeDisplay.getCompanyId(), autoPassword, password1, password2,
-			autoScreenName, screenName, emailAddress, facebookId, openId,
-			themeDisplay.getLocale(), firstName, middleName, lastName,
-			prefixListTypeId, suffixListTypeId, male, birthdayMonth,
-			birthdayDay, birthdayYear, jobTitle, updateUserInformation,
-			sendEmail, serviceContext);
+			autoScreenName, screenName, emailAddress, themeDisplay.getLocale(),
+			firstName, middleName, lastName, prefixListTypeId, suffixListTypeId,
+			male, birthdayMonth, birthdayDay, birthdayYear, jobTitle,
+			updateUserInformation, sendEmail, serviceContext);
 
 		return JSONUtil.put(
 			"userStatus",

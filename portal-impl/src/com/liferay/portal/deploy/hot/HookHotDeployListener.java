@@ -35,6 +35,7 @@ import com.liferay.portal.kernel.lock.LockListener;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.plugin.PluginPackage;
 import com.liferay.portal.kernel.portlet.ControlPanelEntry;
@@ -1083,9 +1084,13 @@ public class HookHotDeployListener
 		ModelListener<?> modelListener = (ModelListener<?>)newInstance(
 			portletClassLoader, ModelListener.class, modelListenerClassName);
 
-		registerService(
-			servletContextName, modelListenerClassName, ModelListener.class,
-			modelListener);
+		Map<Object, ServiceRegistration<?>> serviceRegistrations =
+			getServiceRegistrations(servletContextName);
+
+		serviceRegistrations.put(
+			modelListenerClassName,
+			ModelListenerRegistrationUtil.register(
+				SystemBundleUtil.getBundleContext(), modelListener, null));
 	}
 
 	protected void initModelListeners(

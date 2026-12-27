@@ -6,9 +6,11 @@
 package com.liferay.portlet.documentlibrary.service.impl;
 
 import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.model.AssetVocabularyConstants;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.document.library.kernel.exception.DuplicateFolderNameException;
@@ -695,6 +697,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
 			fileEntryId);
 
+		long assetClassPK = _getAssetClassPK(
+			repository.getFileEntry(fileEntryId));
+
 		FileEntry fileEntry = repository.checkOutFileEntry(
 			fileEntryId, serviceContext);
 
@@ -705,7 +710,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			FileVersion fileVersion = fileEntry.getLatestFileVersion();
 
 			_dlAppHelperLocalService.updateFileEntry(
-				getUserId(), fileEntry, null, fileVersion, fileEntryId);
+				getUserId(), fileEntry, null, fileVersion, assetClassPK);
 		}
 	}
 
@@ -744,6 +749,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		Repository repository = RepositoryProviderUtil.getFileEntryRepository(
 			fileEntryId);
 
+		long assetClassPK = _getAssetClassPK(
+			repository.getFileEntry(fileEntryId));
+
 		FileEntry fileEntry = repository.checkOutFileEntry(
 			fileEntryId, owner, expirationTime, serviceContext);
 
@@ -754,7 +762,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			FileVersion fileVersion = fileEntry.getLatestFileVersion();
 
 			_dlAppHelperLocalService.updateFileEntry(
-				getUserId(), fileEntry, null, fileVersion, fileEntryId);
+				getUserId(), fileEntry, null, fileVersion, assetClassPK);
 		}
 
 		return fileEntry;
@@ -2721,7 +2729,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		FileEntry fileEntry = repository.getFileEntry(fileEntryId);
 
 		_dlAppHelperLocalService.updateFileEntry(
-			getUserId(), fileEntry, null, fileEntry.getFileVersion(),
+			getUserId(), fileEntry, null, fileEntry.getLatestFileVersion(),
 			serviceContext);
 	}
 
@@ -3204,7 +3212,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		FileEntry fileEntry = repository.getFileEntry(fileEntryId);
 
 		_dlAppHelperLocalService.updateFileEntry(
-			getUserId(), fileEntry, null, fileEntry.getFileVersion(),
+			getUserId(), fileEntry, null, fileEntry.getLatestFileVersion(),
 			serviceContext);
 
 		return fileEntry;
@@ -3236,7 +3244,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		FileEntry fileEntry = repository.getFileEntry(fileEntryId);
 
 		_dlAppHelperLocalService.updateFileEntry(
-			getUserId(), fileEntry, null, fileEntry.getFileVersion(),
+			getUserId(), fileEntry, null, fileEntry.getLatestFileVersion(),
 			serviceContext);
 
 		return fileEntry;
@@ -3824,6 +3832,22 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		return ArrayUtil.toLongArray(allowedAssetCategoryIds);
 	}
 
+	private long _getAssetClassPK(FileEntry fileEntry) throws PortalException {
+		FileVersion fileVersion = fileEntry.getLatestFileVersion();
+
+		if (!fileVersion.isApproved()) {
+			AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+				DLFileEntryConstants.getClassName(),
+				fileVersion.getFileVersionId());
+
+			if (assetEntry != null) {
+				return assetEntry.getClassPK();
+			}
+		}
+
+		return fileEntry.getFileEntryId();
+	}
+
 	private String[] _getAssetTagNames(
 		String className, long classPK, long[] groupIds) {
 
@@ -3950,6 +3974,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@BeanReference(type = AssetCategoryLocalService.class)
 	private AssetCategoryLocalService _assetCategoryLocalService;
+
+	@BeanReference(type = AssetEntryLocalService.class)
+	private AssetEntryLocalService _assetEntryLocalService;
 
 	@BeanReference(type = AssetTagLocalService.class)
 	private AssetTagLocalService _assetTagLocalService;

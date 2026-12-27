@@ -426,10 +426,6 @@ public class LiferayContextController {
 		return bundleContext.getService(_serviceReference);
 	}
 
-	public boolean matches(org.osgi.framework.Filter osgiFilter) {
-		return osgiFilter.match(_serviceReference);
-	}
-
 	public boolean matches(ServiceReference<?> serviceReference) {
 		String contextSelect = (String)serviceReference.getProperty(
 			HttpWhiteboardConstants.HTTP_WHITEBOARD_CONTEXT_SELECT);
@@ -448,7 +444,10 @@ public class LiferayContextController {
 		}
 
 		try {
-			return matches(FrameworkUtil.createFilter(contextSelect));
+			org.osgi.framework.Filter filter = FrameworkUtil.createFilter(
+				contextSelect);
+
+			return filter.match(_serviceReference);
 		}
 		catch (InvalidSyntaxException invalidSyntaxException) {
 			throw new IllegalArgumentException(invalidSyntaxException);

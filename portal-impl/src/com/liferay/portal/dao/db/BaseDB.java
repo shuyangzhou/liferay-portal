@@ -547,14 +547,6 @@ public abstract class BaseDB implements DB {
 	}
 
 	@Override
-	public List<Index> getIndexes(Connection connection) throws SQLException {
-		return TransformUtil.transform(
-			getIndexMetadatas(connection, null, null, false),
-			index -> new Index(
-				index.getIndexName(), index.getTableName(), index.isUnique()));
-	}
-
-	@Override
 	public List<QueryInfo> getLockedQueryInfos(Connection connection)
 		throws SQLException {
 
@@ -1225,6 +1217,7 @@ public abstract class BaseDB implements DB {
 		sb.append(triggerName);
 		sb.append(" after delete on ");
 		sb.append(sourceTableName);
+		sb.append(getSyncTriggerReferencing("delete"));
 		sb.append(" for each row delete from ");
 		sb.append(targetTableName);
 		sb.append(" where ");
@@ -1235,7 +1228,9 @@ public abstract class BaseDB implements DB {
 			}
 
 			sb.append(targetPrimaryKeyColumnNames[i]);
-			sb.append(" = old.");
+			sb.append(" = ");
+			sb.append(getSyncTriggerRowPrefix());
+			sb.append("old.");
 			sb.append(sourcePrimaryKeyColumnNames[i]);
 		}
 
@@ -1257,6 +1252,7 @@ public abstract class BaseDB implements DB {
 		sb.append(triggerName);
 		sb.append(" after insert on ");
 		sb.append(sourceTableName);
+		sb.append(getSyncTriggerReferencing("insert"));
 		sb.append(" for each row insert into ");
 		sb.append(targetTableName);
 		sb.append(" (");
@@ -1274,6 +1270,7 @@ public abstract class BaseDB implements DB {
 				sb.append("COALESCE(");
 			}
 
+			sb.append(getSyncTriggerRowPrefix());
 			sb.append("new.");
 			sb.append(sourceColumnNames[i]);
 
@@ -1306,6 +1303,7 @@ public abstract class BaseDB implements DB {
 		sb.append(triggerName);
 		sb.append(" after update on ");
 		sb.append(sourceTableName);
+		sb.append(getSyncTriggerReferencing("update"));
 		sb.append(" for each row update ");
 		sb.append(targetTableName);
 		sb.append(" set ");
@@ -1324,6 +1322,7 @@ public abstract class BaseDB implements DB {
 				sb.append("COALESCE(");
 			}
 
+			sb.append(getSyncTriggerRowPrefix());
 			sb.append("new.");
 			sb.append(sourceColumnNames[i]);
 
@@ -1344,7 +1343,9 @@ public abstract class BaseDB implements DB {
 			}
 
 			sb.append(targetPrimaryKeyColumnNames[i]);
-			sb.append(" = old.");
+			sb.append(" = ");
+			sb.append(getSyncTriggerRowPrefix());
+			sb.append("old.");
 			sb.append(sourcePrimaryKeyColumnNames[i]);
 		}
 
@@ -1607,6 +1608,14 @@ public abstract class BaseDB implements DB {
 		).put(
 			"TEXT", SQL_SIZE_NONE
 		).build();
+	}
+
+	protected String getSyncTriggerReferencing(String event) {
+		return StringPool.BLANK;
+	}
+
+	protected String getSyncTriggerRowPrefix() {
+		return StringPool.BLANK;
 	}
 
 	protected abstract String[] getTemplate();

@@ -53,11 +53,6 @@ public interface CommerceProductPriceCalculation {
 		throws PortalException;
 
 	public CommerceMoney getFinalPrice(
-			long cpInstanceId, BigDecimal quantity, boolean secure,
-			String unitOfMeasureKey, CommerceContext commerceContext)
-		throws PortalException;
-
-	public CommerceMoney getFinalPrice(
 			long cpInstanceId, BigDecimal quantity, String unitOfMeasureKey,
 			CommerceContext commerceContext)
 		throws PortalException;
@@ -71,21 +66,6 @@ public interface CommerceProductPriceCalculation {
 	public CommercePriceEntry getUnitCommercePriceEntry(
 			CommerceContext commerceContext, long cpInstanceId,
 			String unitOfMeasureKey)
-		throws PortalException;
-
-	public CommerceMoney getUnitMaxPrice(
-			long cpDefinitionId, BigDecimal quantity, boolean secure,
-			String unitOfMeasureKey, CommerceContext commerceContext)
-		throws PortalException;
-
-	public CommerceMoney getUnitMaxPrice(
-			long cpDefinitionId, BigDecimal quantity, String unitOfMeasureKey,
-			CommerceContext commerceContext)
-		throws PortalException;
-
-	public CommerceMoney getUnitMinPrice(
-			long cpDefinitionId, BigDecimal quantity, boolean secure,
-			CommerceContext commerceContext)
 		throws PortalException;
 
 	public CommerceMoney getUnitMinPrice(

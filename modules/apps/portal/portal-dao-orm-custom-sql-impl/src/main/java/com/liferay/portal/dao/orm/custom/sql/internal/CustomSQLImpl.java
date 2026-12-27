@@ -97,7 +97,7 @@ public class CustomSQLImpl implements CustomSQL {
 			criteria = criteria.concat(StringPool.SPACE);
 		}
 
-		int pos = sql.indexOf(_GROUP_BY_CLAUSE);
+		int pos = sql.indexOf(" GROUP BY ");
 
 		if (pos != -1) {
 			return StringBundler.concat(
@@ -401,35 +401,6 @@ public class CustomSQLImpl implements CustomSQL {
 	}
 
 	@Override
-	public String removeGroupBy(String sql) {
-		int x = sql.indexOf(_GROUP_BY_CLAUSE);
-
-		if (x != -1) {
-			int y = sql.indexOf(_ORDER_BY_CLAUSE);
-
-			if (y == -1) {
-				sql = sql.substring(0, x);
-			}
-			else {
-				sql = sql.substring(0, x) + sql.substring(y);
-			}
-		}
-
-		return sql;
-	}
-
-	@Override
-	public String removeOrderBy(String sql) {
-		int pos = sql.indexOf(_ORDER_BY_CLAUSE);
-
-		if (pos != -1) {
-			sql = sql.substring(0, pos);
-		}
-
-		return sql;
-	}
-
-	@Override
 	public String replaceAndOperator(String sql, boolean andOperator) {
 		String andOrConnector = "OR";
 		String andOrNullCheck = "AND ? IS NOT NULL";
@@ -463,44 +434,6 @@ public class CustomSQLImpl implements CustomSQL {
 	}
 
 	@Override
-	public String replaceGroupBy(String sql, String groupBy) {
-		if (groupBy == null) {
-			return sql;
-		}
-
-		int x = sql.indexOf(_GROUP_BY_CLAUSE);
-
-		if (x != -1) {
-			int y = sql.indexOf(_ORDER_BY_CLAUSE);
-
-			if (y == -1) {
-				sql = sql.substring(0, x + _GROUP_BY_CLAUSE.length());
-
-				sql = sql.concat(groupBy);
-			}
-			else {
-				sql = StringBundler.concat(
-					sql.substring(0, x + _GROUP_BY_CLAUSE.length()), groupBy,
-					sql.substring(y));
-			}
-		}
-		else {
-			int y = sql.indexOf(_ORDER_BY_CLAUSE);
-
-			if (y == -1) {
-				sql = StringBundler.concat(sql, _GROUP_BY_CLAUSE, groupBy);
-			}
-			else {
-				sql = StringBundler.concat(
-					sql.substring(0, y), _GROUP_BY_CLAUSE, groupBy,
-					sql.substring(y));
-			}
-		}
-
-		return sql;
-	}
-
-	@Override
 	public String replaceIsNull(String sql) {
 		if (Validator.isNotNull(_functionIsNull)) {
 			sql = StringUtil.replace(
@@ -509,98 +442,6 @@ public class CustomSQLImpl implements CustomSQL {
 		}
 
 		return sql;
-	}
-
-	@Override
-	public String replaceKeywords(
-		String sql, String field, boolean last, int[] values) {
-
-		if ((values != null) && (values.length == 1)) {
-			return sql;
-		}
-
-		StringBundler oldSqlSB = new StringBundler(4);
-
-		oldSqlSB.append(StringPool.OPEN_PARENTHESIS);
-		oldSqlSB.append(field);
-		oldSqlSB.append(" = ?)");
-
-		if (!last) {
-			oldSqlSB.append(" [$AND_OR_CONNECTOR$]");
-		}
-
-		if (ArrayUtil.isEmpty(values)) {
-			return StringUtil.removeSubstring(sql, oldSqlSB.toString());
-		}
-
-		StringBundler newSqlSB = new StringBundler((values.length * 4) + 3);
-
-		newSqlSB.append(StringPool.OPEN_PARENTHESIS);
-
-		for (int i = 0; i < values.length; i++) {
-			if (i > 0) {
-				newSqlSB.append(" OR ");
-			}
-
-			newSqlSB.append(StringPool.OPEN_PARENTHESIS);
-			newSqlSB.append(field);
-			newSqlSB.append(" = ?)");
-		}
-
-		newSqlSB.append(StringPool.CLOSE_PARENTHESIS);
-
-		if (!last) {
-			newSqlSB.append(" [$AND_OR_CONNECTOR$]");
-		}
-
-		return StringUtil.replace(
-			sql, oldSqlSB.toString(), newSqlSB.toString());
-	}
-
-	@Override
-	public String replaceKeywords(
-		String sql, String field, boolean last, long[] values) {
-
-		if ((values != null) && (values.length == 1)) {
-			return sql;
-		}
-
-		StringBundler oldSqlSB = new StringBundler(4);
-
-		oldSqlSB.append(StringPool.OPEN_PARENTHESIS);
-		oldSqlSB.append(field);
-		oldSqlSB.append(" = ?)");
-
-		if (!last) {
-			oldSqlSB.append(" [$AND_OR_CONNECTOR$]");
-		}
-
-		if (ArrayUtil.isEmpty(values)) {
-			return StringUtil.removeSubstring(sql, oldSqlSB.toString());
-		}
-
-		StringBundler newSqlSB = new StringBundler((values.length * 4) + 3);
-
-		newSqlSB.append(StringPool.OPEN_PARENTHESIS);
-
-		for (int i = 0; i < values.length; i++) {
-			if (i > 0) {
-				newSqlSB.append(" OR ");
-			}
-
-			newSqlSB.append(StringPool.OPEN_PARENTHESIS);
-			newSqlSB.append(field);
-			newSqlSB.append(" = ?)");
-		}
-
-		newSqlSB.append(StringPool.CLOSE_PARENTHESIS);
-
-		if (!last) {
-			newSqlSB.append(" [$AND_OR_CONNECTOR$]");
-		}
-
-		return StringUtil.replace(
-			sql, oldSqlSB.toString(), newSqlSB.toString());
 	}
 
 	@Override
@@ -910,8 +751,6 @@ public class CustomSQLImpl implements CustomSQL {
 	private static final boolean _CUSTOM_SQL_AUTO_ESCAPE_WILDCARDS_ENABLED =
 		GetterUtil.getBoolean(
 			PropsUtil.get(PropsKeys.CUSTOM_SQL_AUTO_ESCAPE_WILDCARDS_ENABLED));
-
-	private static final String _GROUP_BY_CLAUSE = " GROUP BY ";
 
 	private static final String _ORDER_BY_CLAUSE = " ORDER BY ";
 

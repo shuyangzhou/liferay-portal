@@ -345,23 +345,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			page.getResourcePrimKey(), WikiConstants.SERVICE_NAME,
 			folder.getFolderId(), file, fileName, mimeType, true);
 
-		if (userId == 0) {
-			userId = page.getUserId();
-		}
-
-		JSONObject extraDataJSONObject = JSONUtil.put(
-			"fileEntryId", fileEntry.getFileEntryId()
-		).put(
-			"fileEntryTitle", fileEntry.getTitle()
-		).put(
-			"title", page.getTitle()
-		).put(
-			"version", page.getVersion()
-		);
-
-		SocialActivityManagerUtil.addActivity(
-			userId, page, SocialActivityConstants.TYPE_ADD_ATTACHMENT,
-			extraDataJSONObject.toString(), 0);
+		_addAttachmentSocialActivity(userId, page, fileEntry);
 
 		return fileEntry;
 	}
@@ -384,23 +368,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			page.getResourcePrimKey(), WikiConstants.SERVICE_NAME,
 			folder.getFolderId(), inputStream, fileName, mimeType, true);
 
-		if (userId == 0) {
-			userId = page.getUserId();
-		}
-
-		JSONObject extraDataJSONObject = JSONUtil.put(
-			"fileEntryId", fileEntry.getFileEntryId()
-		).put(
-			"fileEntryTitle", fileEntry.getTitle()
-		).put(
-			"title", page.getTitle()
-		).put(
-			"version", page.getVersion()
-		);
-
-		SocialActivityManagerUtil.addActivity(
-			userId, page, SocialActivityConstants.TYPE_ADD_ATTACHMENT,
-			extraDataJSONObject.toString(), 0);
+		_addAttachmentSocialActivity(userId, page, fileEntry);
 
 		return fileEntry;
 	}
@@ -1644,6 +1612,12 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		String trashTitle = _trashHelper.getTrashTitle(trashEntry.getEntryId());
 
 		for (WikiPage pageVersion : pageVersions) {
+			if (pageVersion.getStatus() == WorkflowConstants.STATUS_PENDING) {
+				_workflowInstanceLinkLocalService.deleteWorkflowInstanceLink(
+					pageVersion.getCompanyId(), pageVersion.getGroupId(),
+					WikiPage.class.getName(), pageVersion.getPageId());
+			}
+
 			pageVersion.setTitle(trashTitle);
 			pageVersion.setStatus(WorkflowConstants.STATUS_IN_TRASH);
 
@@ -1729,7 +1703,10 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		WikiPage latestWikiPage = fetchLatestPage(
 			nodeId, title, WorkflowConstants.STATUS_ANY, false);
 
-		if ((latestWikiPage != null) && !latestWikiPage.isApproved()) {
+		if ((latestWikiPage != null) &&
+			(!latestWikiPage.isApproved() ||
+			 _isRenamePending(latestWikiPage))) {
+
 			throw new PageVersionException();
 		}
 
@@ -1746,19 +1723,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 			// Support moving back to a previously moved title
 
-			WikiPage page = getPage(nodeId, newTitle);
-
-			String content = page.getContent();
-
-			if (((page.getVersion() == WikiPageConstants.VERSION_DEFAULT) &&
-				 (content.length() < 200)) ||
-				!strict) {
-
-				deletePage(nodeId, newTitle);
-			}
-			else {
+			if (strict && !_isReplaceable(nodeId, newTitle)) {
 				throw new DuplicatePageException(newTitle);
 			}
+
+			deletePage(nodeId, newTitle);
 		}
 
 		WikiPage page = getPage(nodeId, title);
@@ -1781,19 +1750,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		String content = page.getContent();
 
 		if (wikiPageRenameContentProcessor != null) {
-			List<WikiPage> versionPages = wikiPagePersistence.findByN_T_H(
-				nodeId, title, false);
-
-			for (WikiPage curPage : versionPages) {
-				curPage.setTitle(newTitle);
-				curPage.setContent(
-					wikiPageRenameContentProcessor.processContent(
-						curPage.getNodeId(), title, newTitle,
-						curPage.getContent()));
-
-				wikiPagePersistence.update(curPage);
-			}
-
 			content = wikiPageRenameContentProcessor.processContent(
 				page.getNodeId(), title, newTitle, content);
 		}
@@ -1895,9 +1851,8 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		if (!page.isApproved() &&
 			(page.getVersion() != WikiPageConstants.VERSION_DEFAULT)) {
 
-			int approvedPagesCount = wikiPagePersistence.countByN_T_S(
-				page.getNodeId(), page.getTitle(),
-				WorkflowConstants.STATUS_APPROVED);
+			int approvedPagesCount = wikiPagePersistence.countByR_S(
+				page.getResourcePrimKey(), WorkflowConstants.STATUS_APPROVED);
 
 			if (approvedPagesCount > 0) {
 				addDraftAssetEntry = true;
@@ -1976,7 +1931,9 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			WikiPage oldPage = wikiPagePersistence.findByN_T_First(
 				nodeId, title, null);
 
-			if ((version > 0) && (version != oldPage.getVersion())) {
+			if (((version > 0) && (version != oldPage.getVersion())) ||
+				_isRenamePending(oldPage)) {
+
 				throw new PageVersionException();
 			}
 
@@ -2241,6 +2198,29 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		_portalCache.removeAll();
 	}
 
+	private void _addAttachmentSocialActivity(
+			long userId, WikiPage page, FileEntry fileEntry)
+		throws PortalException {
+
+		if (userId == 0) {
+			userId = page.getUserId();
+		}
+
+		JSONObject extraDataJSONObject = JSONUtil.put(
+			"fileEntryId", fileEntry.getFileEntryId()
+		).put(
+			"fileEntryTitle", fileEntry.getTitle()
+		).put(
+			"title", page.getTitle()
+		).put(
+			"version", page.getVersion()
+		);
+
+		SocialActivityManagerUtil.addActivity(
+			userId, page, SocialActivityConstants.TYPE_ADD_ATTACHMENT,
+			extraDataJSONObject.toString(), 0);
+	}
+
 	private void _clearPageCache() {
 		if (!WikiCacheThreadLocal.isClearCache()) {
 			return;
@@ -2413,6 +2393,36 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		Boolean link = links.get(StringUtil.toLowerCase(targetTitle));
 
 		if (link != null) {
+			return true;
+		}
+
+		return false;
+	}
+
+	private boolean _isRenamePending(WikiPage page) {
+		WikiPage latestPage = fetchLatestPage(
+			page.getResourcePrimKey(), page.getNodeId(),
+			WorkflowConstants.STATUS_ANY, false);
+
+		return !page.equals(latestPage);
+	}
+
+	private boolean _isReplaceable(long nodeId, String title)
+		throws PortalException {
+
+		WikiPage page = getLatestPage(
+			nodeId, title, WorkflowConstants.STATUS_ANY, false);
+
+		if ((page.getAttachmentsFileEntriesCount() > 0) ||
+			(getChildrenCount(nodeId, true, title) > 0)) {
+
+			return false;
+		}
+
+		if (Validator.isNotNull(page.getRedirectTitle()) ||
+			(Validator.isNull(page.getContent()) &&
+			 (page.getVersion() == WikiPageConstants.VERSION_DEFAULT))) {
+
 			return true;
 		}
 
@@ -2707,6 +2717,10 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 			if (versionPageOldStatus == WorkflowConstants.STATUS_PENDING) {
 				status = WorkflowConstants.STATUS_DRAFT;
+
+				_workflowInstanceLinkLocalService.deleteWorkflowInstanceLink(
+					versionPage.getCompanyId(), versionPage.getGroupId(),
+					WikiPage.class.getName(), versionPage.getPageId());
 			}
 
 			if (versionPageOldStatus == WorkflowConstants.STATUS_APPROVED) {
@@ -2747,14 +2761,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			_portalCache.removeAll();
 		}
 
-		// Workflow
-
-		if (oldStatus == WorkflowConstants.STATUS_PENDING) {
-			_workflowInstanceLinkLocalService.deleteWorkflowInstanceLink(
-				page.getCompanyId(), page.getGroupId(),
-				WikiPage.class.getName(), page.getResourcePrimKey());
-		}
-
 		// Child pages
 
 		_moveDependentChildPagesToTrash(
@@ -2788,6 +2794,10 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			page.getResourcePrimKey(), oldNodeId, false);
 
 		for (WikiPage pageVersion : pageVersions) {
+			if (pageVersion.equals(page)) {
+				continue;
+			}
+
 			pageVersion.setNodeId(newNodeId);
 			pageVersion.setTitle(originalTitle);
 			pageVersion.setParentTitle(newParentTitle);
@@ -2927,12 +2937,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			update = true;
 		}
 
-		if (!update && wikiGroupServiceConfiguration.emailPageAddedEnabled()) {
-		}
-		else if (update &&
-				 wikiGroupServiceConfiguration.emailPageUpdatedEnabled()) {
-		}
-		else {
+		if ((update &&
+			 !wikiGroupServiceConfiguration.emailPageUpdatedEnabled()) ||
+			(!update &&
+			 !wikiGroupServiceConfiguration.emailPageAddedEnabled())) {
+
 			return;
 		}
 
@@ -3094,7 +3103,18 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 				nodeId, title, WorkflowConstants.STATUS_ANY, false);
 		}
 
+		WikiPageRenameContentProcessor wikiPageRenameContentProcessor =
+			_serviceTrackerMap.getService(page.getFormat());
+
 		for (WikiPage versionPage : versionPages) {
+			if ((wikiPageRenameContentProcessor != null) &&
+				!versionPage.isHead()) {
+
+				versionPage.setContent(
+					wikiPageRenameContentProcessor.processContent(
+						nodeId, title, newTitle, versionPage.getContent()));
+			}
+
 			versionPage.setTitle(newTitle);
 			versionPage.setRedirectTitle(page.getRedirectTitle());
 
@@ -3262,10 +3282,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		serviceContext.validateModifiedDate(
 			oldPage, PageVersionException.class);
 
-		long resourcePrimKey =
-			_wikiPageResourceLocalService.getPageResourcePrimKey(
-				oldPage.getGroupId(), oldPage.getNodeId(), oldPage.getTitle());
-
 		Date date = new Date();
 
 		WikiPage page = oldPage;
@@ -3280,7 +3296,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			page.setUuid(serviceContext.getUuid());
 		}
 
-		page.setResourcePrimKey(resourcePrimKey);
+		page.setResourcePrimKey(oldPage.getResourcePrimKey());
 		page.setGroupId(oldPage.getGroupId());
 		page.setCompanyId(user.getCompanyId());
 		page.setUserId(oldPage.getUserId());

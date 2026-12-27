@@ -71,16 +71,14 @@ public class ClusterSchedulerEngine
 	public void delete(String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (storageType == StorageType.MEMORY_CLUSTERED) {
 				_removeMemoryClusteredJobs(groupName);
 			}
-			else {
+
+			if (!_isMemoryClusteredSlaveJob(storageType)) {
 				_schedulerEngine.delete(groupName, storageType);
 			}
 		}
@@ -97,16 +95,14 @@ public class ClusterSchedulerEngine
 			String jobName, String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (storageType == StorageType.MEMORY_CLUSTERED) {
 				_memoryClusteredJobs.remove(_getFullName(jobName, groupName));
 			}
-			else {
+
+			if (!_isMemoryClusteredSlaveJob(storageType)) {
 				_schedulerEngine.delete(jobName, groupName, storageType);
 			}
 		}
@@ -190,17 +186,15 @@ public class ClusterSchedulerEngine
 	public void pause(String jobName, String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (storageType == StorageType.MEMORY_CLUSTERED) {
 				_updateMemoryClusteredJob(
 					jobName, groupName, TriggerState.PAUSED);
 			}
-			else {
+
+			if (!_isMemoryClusteredSlaveJob(storageType)) {
 				_schedulerEngine.pause(jobName, groupName, storageType);
 			}
 		}
@@ -217,17 +211,15 @@ public class ClusterSchedulerEngine
 			String jobName, String groupName, StorageType storageType)
 		throws SchedulerException {
 
-		boolean memoryClusteredSlaveJob = _isMemoryClusteredSlaveJob(
-			storageType);
-
 		_readLock.lock();
 
 		try {
-			if (memoryClusteredSlaveJob) {
+			if (storageType == StorageType.MEMORY_CLUSTERED) {
 				_updateMemoryClusteredJob(
 					jobName, groupName, TriggerState.NORMAL);
 			}
-			else {
+
+			if (!_isMemoryClusteredSlaveJob(storageType)) {
 				_schedulerEngine.resume(jobName, groupName, storageType);
 			}
 		}
@@ -238,7 +230,6 @@ public class ClusterSchedulerEngine
 		setClusterableThreadLocal(storageType);
 	}
 
-	@Clusterable(acceptor = SchedulerClusterInvokeAcceptor.class)
 	@Override
 	public void run(
 			long companyId, String jobName, String groupName,
@@ -289,20 +280,15 @@ public class ClusterSchedulerEngine
 						trigger, description, destinationName, message,
 						storageType);
 
+					_memoryClusteredJobs.remove(
+						_getFullName(jobName, groupName));
+
 					if (_portalReady) {
-						SchedulerResponse schedulerResponse =
-							new SchedulerResponse();
-
-						schedulerResponse.setDescription(description);
-						schedulerResponse.setDestinationName(destinationName);
-						schedulerResponse.setGroupName(groupName);
-						schedulerResponse.setJobName(jobName);
-						schedulerResponse.setMessage(message);
-						schedulerResponse.setStorageType(storageType);
-						schedulerResponse.setTrigger(trigger);
-
 						_notifySlave(
-							_addMemoryClusteredJobMethodKey, schedulerResponse,
+							_addMemoryClusteredJobMethodKey,
+							_createSchedulerResponse(
+								description, destinationName, message,
+								storageType, trigger),
 							getOSGiServiceIdentifier());
 					}
 				}
@@ -319,6 +305,14 @@ public class ClusterSchedulerEngine
 						Future<SchedulerResponse> future =
 							_clusterMasterExecutor.executeOnMaster(
 								methodHandler);
+
+						_memoryClusteredJobs.put(
+							_getFullName(jobName, groupName),
+							new ObjectValuePair<>(
+								_createSchedulerResponse(
+									description, destinationName, message,
+									storageType, trigger),
+								TriggerState.NORMAL));
 
 						try {
 							SchedulerResponse schedulerResponse = future.get(
@@ -531,6 +525,23 @@ public class ClusterSchedulerEngine
 			new ObjectValuePair<>(schedulerResponse, triggerState));
 	}
 
+	private SchedulerResponse _createSchedulerResponse(
+		String description, String destinationName, Message message,
+		StorageType storageType, Trigger trigger) {
+
+		SchedulerResponse schedulerResponse = new SchedulerResponse();
+
+		schedulerResponse.setDescription(description);
+		schedulerResponse.setDestinationName(destinationName);
+		schedulerResponse.setGroupName(trigger.getGroupName());
+		schedulerResponse.setJobName(trigger.getJobName());
+		schedulerResponse.setMessage(message);
+		schedulerResponse.setStorageType(storageType);
+		schedulerResponse.setTrigger(trigger);
+
+		return schedulerResponse;
+	}
+
 	private String _getFullName(String jobName, String groupName) {
 		return StringBundler.concat(groupName, StringPool.PERIOD, jobName);
 	}
@@ -728,27 +739,40 @@ public class ClusterSchedulerEngine
 						continue;
 					}
 
-					Date startDate = oldTrigger.getFireDateAfter(new Date());
+					try {
+						Date startDate = oldTrigger.getFireDateAfter(
+							new Date());
 
-					Trigger newTrigger = _triggerFactory.createTrigger(
-						oldTrigger, startDate, oldTrigger.getEndDate());
+						Trigger newTrigger = _triggerFactory.createTrigger(
+							oldTrigger, startDate, oldTrigger.getEndDate());
 
-					_schedulerEngine.schedule(
-						newTrigger, schedulerResponse.getDescription(),
-						schedulerResponse.getDestinationName(),
-						schedulerResponse.getMessage(),
-						schedulerResponse.getStorageType());
+						_schedulerEngine.schedule(
+							newTrigger, schedulerResponse.getDescription(),
+							schedulerResponse.getDestinationName(),
+							schedulerResponse.getMessage(),
+							schedulerResponse.getStorageType());
 
-					TriggerState triggerState = memoryClusteredJob.getValue();
+						TriggerState triggerState =
+							memoryClusteredJob.getValue();
 
-					if (!triggerState.equals(TriggerState.PAUSED)) {
-						continue;
+						if (!triggerState.equals(TriggerState.PAUSED)) {
+							continue;
+						}
+
+						_schedulerEngine.pause(
+							schedulerResponse.getJobName(),
+							schedulerResponse.getGroupName(),
+							schedulerResponse.getStorageType());
 					}
+					catch (Exception exception) {
+						String fullName = _getFullName(
+							schedulerResponse.getJobName(),
+							schedulerResponse.getGroupName());
 
-					_schedulerEngine.pause(
-						schedulerResponse.getJobName(),
-						schedulerResponse.getGroupName(),
-						schedulerResponse.getStorageType());
+						_log.error(
+							"Unable to start memory clustered job " + fullName,
+							exception);
+					}
 				}
 
 				if (_log.isInfoEnabled()) {

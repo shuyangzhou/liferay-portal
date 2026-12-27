@@ -15,17 +15,11 @@ import com.liferay.portal.kernel.dao.orm.Type;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Collection;
-import java.util.Map;
 
 /**
  * @author Raymond Augé
  */
 public class RestrictionsFactoryImpl implements RestrictionsFactory {
-
-	@Override
-	public Criterion allEq(Map<String, Criterion> propertyNameValues) {
-		return new CriterionImpl(CriterionType.ALL_EQ, propertyNameValues);
-	}
 
 	@Override
 	public Criterion and(Criterion lhs, Criterion rhs) {
@@ -110,16 +104,6 @@ public class RestrictionsFactoryImpl implements RestrictionsFactory {
 	}
 
 	@Override
-	public Criterion isEmpty(String propertyName) {
-		return new CriterionImpl(CriterionType.IS_EMPTY, propertyName);
-	}
-
-	@Override
-	public Criterion isNotEmpty(String propertyName) {
-		return new CriterionImpl(CriterionType.IS_NOT_EMPTY, propertyName);
-	}
-
-	@Override
 	public Criterion isNotNull(String propertyName) {
 		return new CriterionImpl(CriterionType.IS_NOT_NULL, propertyName);
 	}
@@ -178,36 +162,6 @@ public class RestrictionsFactoryImpl implements RestrictionsFactory {
 	}
 
 	@Override
-	public Criterion sizeEq(String propertyName, int size) {
-		return new CriterionImpl(CriterionType.EQ, propertyName, size);
-	}
-
-	@Override
-	public Criterion sizeGe(String propertyName, int size) {
-		return new CriterionImpl(CriterionType.GE, propertyName, size);
-	}
-
-	@Override
-	public Criterion sizeGt(String propertyName, int size) {
-		return new CriterionImpl(CriterionType.GT, propertyName, size);
-	}
-
-	@Override
-	public Criterion sizeLe(String propertyName, int size) {
-		return new CriterionImpl(CriterionType.LE, propertyName, size);
-	}
-
-	@Override
-	public Criterion sizeLt(String propertyName, int size) {
-		return new CriterionImpl(CriterionType.LT, propertyName, size);
-	}
-
-	@Override
-	public Criterion sizeNe(String propertyName, int size) {
-		return new CriterionImpl(CriterionType.NE, propertyName, size);
-	}
-
-	@Override
 	public Criterion sqlRestriction(String sql) {
 		return new CriterionImpl(sql, null, null);
 	}
@@ -215,11 +169,6 @@ public class RestrictionsFactoryImpl implements RestrictionsFactory {
 	@Override
 	public Criterion sqlRestriction(String sql, Object value, Type type) {
 		return new CriterionImpl(sql, new Type[] {type}, new Object[] {value});
-	}
-
-	@Override
-	public Criterion sqlRestriction(String sql, Object[] values, Type[] types) {
-		return new CriterionImpl(sql, types, values);
 	}
 
 }

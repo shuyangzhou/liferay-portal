@@ -209,15 +209,20 @@ public class LayoutLockManagerImpl implements LayoutLockManager {
 	}
 
 	@Override
-	public void unlockLayouts(long companyId, long autosaveMinutes)
+	public void unlockLayouts(
+			long companyId, boolean allowAutomaticUnlockingProcess,
+			long autosaveMinutes)
 		throws PortalException {
 
-		Date companyLastAutosaveDate = new Date(
-			System.currentTimeMillis() - (autosaveMinutes * Time.MINUTE));
-		Map<Long, Date> lastAutosaveDateMap = new HashMap<>();
 		Map<Long, LockedLayoutsGroupConfiguration>
 			lockedLayoutsGroupConfigurations =
 				_getLockedLayoutsGroupConfigurations(companyId);
+
+		if (!allowAutomaticUnlockingProcess &&
+			lockedLayoutsGroupConfigurations.isEmpty()) {
+
+			return;
+		}
 
 		ActionableDynamicQuery actionableDynamicQuery =
 			_lockLocalService.getActionableDynamicQuery();
@@ -239,6 +244,11 @@ public class LayoutLockManagerImpl implements LayoutLockManager {
 									(autosaveMinutes * Time.MINUTE))));
 				}
 			});
+
+		Date companyLastAutosaveDate = new Date(
+			System.currentTimeMillis() - (autosaveMinutes * Time.MINUTE));
+		Map<Long, Date> lastAutosaveDateMap = new HashMap<>();
+
 		actionableDynamicQuery.setPerformActionMethod(
 			(com.liferay.portal.lock.model.Lock lock) -> {
 				if (lockedLayoutsGroupConfigurations.isEmpty()) {
@@ -252,12 +262,20 @@ public class LayoutLockManagerImpl implements LayoutLockManager {
 
 				if (layout == null) {
 					_lockManager.unlock(lock.getClassName(), lock.getKey());
+
+					return;
 				}
 
 				LockedLayoutsGroupConfiguration
 					lockedLayoutsGroupConfiguration =
 						lockedLayoutsGroupConfigurations.get(
 							layout.getGroupId());
+
+				if ((lockedLayoutsGroupConfiguration == null) &&
+					!allowAutomaticUnlockingProcess) {
+
+					return;
+				}
 
 				if ((lockedLayoutsGroupConfiguration != null) &&
 					!lockedLayoutsGroupConfiguration.

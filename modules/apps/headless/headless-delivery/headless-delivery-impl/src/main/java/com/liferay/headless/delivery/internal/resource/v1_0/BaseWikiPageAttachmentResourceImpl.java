@@ -367,7 +367,7 @@ public abstract class BaseWikiPageAttachmentResourceImpl
 	 * curl -X 'POST' 'http://localhost:8080/o/headless-delivery/v1.0/wiki-pages/{wikiPageId}/wiki-page-attachments'  -u 'test@liferay.com:test'
 	 */
 	@io.swagger.v3.oas.annotations.Operation(
-		description = "Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`WikiPageAttachment`) with the metadata.",
+		description = "Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`wikiPageAttachment`) with the metadata.",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @io.swagger.v3.oas.annotations.media.Content(mediaType = "multipart/form-data", schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = PostWikiPageWikiPageAttachmentRequestBody.class)))
 	)
 	@io.swagger.v3.oas.annotations.Parameters(
@@ -1265,14 +1265,14 @@ public abstract class BaseWikiPageAttachmentResourceImpl
 
 	private class PostWikiPageWikiPageAttachmentRequestBody {
 
-		public WikiPageAttachment WikiPageAttachment;
-
 		@io.swagger.v3.oas.annotations.media.Schema(
 			description = "File", format = "binary", type = "string"
 		)
 		public String file;
 
+		public WikiPageAttachment wikiPageAttachment;
+
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-353777589
+// LIFERAY-REST-BUILDER-HASH:2089005377

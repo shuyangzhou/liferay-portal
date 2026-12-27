@@ -34,9 +34,4 @@ public interface CommercePriceListPermission {
 			String actionId)
 		throws PortalException;
 
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] commercePriceListIds,
-			String actionId)
-		throws PortalException;
-
 }

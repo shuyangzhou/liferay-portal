@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -148,9 +149,11 @@ public abstract class BaseCommerceQualifierMetadata<T extends BaseModel<T>>
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_modelListenerServiceRegistration = bundleContext.registerService(
-			(Class<ModelListener<T>>)(Class<?>)ModelListener.class,
-			new CommerceQualifierMetadataModelListener(getModelClass()), null);
+		_modelListenerServiceRegistration =
+			ModelListenerRegistrationUtil.register(
+				bundleContext,
+				new CommerceQualifierMetadataModelListener(getModelClass()),
+				null);
 	}
 
 	@Deactivate

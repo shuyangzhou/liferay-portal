@@ -14,7 +14,6 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -100,26 +99,10 @@ public class BrokenLinkAssetSearcher {
 		SearchRequestBuilder searchRequestBuilder = _getSearchRequestBuilder(
 			companyId, groupIds, outboundLinkTokens);
 
-		searchRequestBuilder.addSelectedFieldNames(
-			"outboundLinks", Field.ENTRY_CLASS_PK, "objectDefinitionId",
-			"objectEntryTitle",
-			Field.getLocalizedName(languageId, "objectEntryTitle")
-		).from(
-			pagination.getStartPosition()
-		).size(
-			pagination.getPageSize()
-		);
-
-		if (ArrayUtil.isNotEmpty(sorts)) {
-			searchRequestBuilder.withSearchContext(
-				searchContext -> searchContext.setSorts(sorts));
-		}
-
-		if (search != null) {
-			searchRequestBuilder.queryString(search);
-		}
-
-		return _searcher.search(searchRequestBuilder.build());
+		return CMSSearchUtil.search(
+			languageId, pagination, search,
+			searchRequestBuilder.addSelectedFieldNames("outboundLinks"),
+			_searcher, sorts);
 	}
 
 	private Predicate _getDraftPredicate() {
@@ -254,24 +237,6 @@ public class BrokenLinkAssetSearcher {
 	}
 
 	private SearchRequestBuilder _getSearchRequestBuilder(
-		BooleanQuery booleanQuery, long companyId, Long[] groupIds) {
-
-		return _searchRequestBuilderFactory.builder(
-		).companyId(
-			companyId
-		).emptySearchEnabled(
-			true
-		).groupIds(
-			ArrayUtil.toArray(groupIds)
-		).query(
-			booleanQuery
-		).withSearchContext(
-			searchContext -> searchContext.setAttribute(
-				Field.STATUS, WorkflowConstants.STATUS_ANY)
-		);
-	}
-
-	private SearchRequestBuilder _getSearchRequestBuilder(
 		long companyId, Long[] groupIds, Set<String> outboundLinkTokens) {
 
 		BooleanQuery booleanQuery = CMSSearchUtil.getReferrersBooleanQuery();
@@ -279,7 +244,11 @@ public class BrokenLinkAssetSearcher {
 		booleanQuery.addFilterQueryClauses(
 			_getOutboundLinksBooleanQuery(outboundLinkTokens));
 
-		return _getSearchRequestBuilder(booleanQuery, companyId, groupIds);
+		return CMSSearchUtil.getSearchRequestBuilder(
+			booleanQuery, companyId, _searchRequestBuilderFactory
+		).groupIds(
+			ArrayUtil.toArray(groupIds)
+		);
 	}
 
 	private void _putBrokenLinkTargets(
@@ -315,9 +284,12 @@ public class BrokenLinkAssetSearcher {
 		CMSSearchUtil.addBucketKeys(
 			includeExcludeClause -> CMSSearchUtil.getTermsAggregationResult(
 				_aggregations, "outboundLinks", includeExcludeClause, _searcher,
-				_getSearchRequestBuilder(
+				CMSSearchUtil.getSearchRequestBuilder(
 					CMSSearchUtil.getReferrersBooleanQuery(), companyId,
-					selectedSpaceGroupIds),
+					_searchRequestBuilderFactory
+				).groupIds(
+					ArrayUtil.toArray(selectedSpaceGroupIds)
+				),
 				10000),
 			outboundLinks, _OBJECT_ENTRY_EXTERNAL_REFERENCE_CODE_TOKEN_PREFIX);
 

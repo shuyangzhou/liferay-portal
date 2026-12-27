@@ -200,36 +200,6 @@ public class MapUtil {
 		return GetterUtil.getLong(String.valueOf(value), defaultValue);
 	}
 
-	public static short getShort(Map<String, ?> map, String key) {
-		return getShort(map, key, GetterUtil.DEFAULT_SHORT);
-	}
-
-	public static short getShort(
-		Map<String, ?> map, String key, short defaultValue) {
-
-		Object value = map.get(key);
-
-		if (value == null) {
-			return defaultValue;
-		}
-
-		if (value instanceof Short) {
-			return (Short)value;
-		}
-
-		if (value instanceof String[]) {
-			String[] array = (String[])value;
-
-			if (array.length == 0) {
-				return defaultValue;
-			}
-
-			return GetterUtil.getShort(array[0], defaultValue);
-		}
-
-		return GetterUtil.getShort(String.valueOf(value), defaultValue);
-	}
-
 	public static <K, V> String getString(Map<K, V> map, K key) {
 		return getString(map, key, GetterUtil.DEFAULT_STRING);
 	}

@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.List;
@@ -99,28 +98,6 @@ public class CommerceInventoryWarehousePermissionImpl
 
 		return _contains(
 			permissionChecker, commerceInventoryWarehouse, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] commerceAccountIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(commerceAccountIds)) {
-			return false;
-		}
-
-		for (long commerceInventoryWarehouseId : commerceAccountIds) {
-			if (!contains(
-					permissionChecker, commerceInventoryWarehouseId,
-					actionId)) {
-
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

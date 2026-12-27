@@ -11,6 +11,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagListener;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.util.MapUtil;
 
 import java.util.ArrayList;
@@ -77,10 +78,27 @@ public class FeatureFlagBatchEngineUnitProcessor {
 				return;
 			}
 
-			List<UnsafeRunnable<Exception>> unsafeRunnables =
-				_unsafeRunnables.remove(Map.entry(companyId, featureFlagKey));
+			List<UnsafeRunnable<Exception>> unsafeRunnables = new ArrayList<>();
 
-			if (unsafeRunnables == null) {
+			for (Map.Entry<Long, String> entry : _unsafeRunnables.keySet()) {
+				if (((companyId != CompanyConstants.SYSTEM) &&
+					 (companyId != entry.getKey())) ||
+					!featureFlagKey.equals(entry.getValue())) {
+
+					continue;
+				}
+
+				List<UnsafeRunnable<Exception>> companyUnsafeRunnables =
+					_unsafeRunnables.remove(entry);
+
+				if (companyUnsafeRunnables == null) {
+					continue;
+				}
+
+				unsafeRunnables.addAll(companyUnsafeRunnables);
+			}
+
+			if (unsafeRunnables.isEmpty()) {
 				return;
 			}
 

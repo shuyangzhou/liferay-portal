@@ -11,7 +11,6 @@ import com.liferay.commerce.order.rule.service.COREntryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -70,25 +69,6 @@ public class COREntryPermissionImpl implements COREntryPermission {
 		}
 
 		return _contains(permissionChecker, corEntry, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] corEntryIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(corEntryIds)) {
-			return false;
-		}
-
-		for (long corEntryId : corEntryIds) {
-			if (!contains(permissionChecker, corEntryId, actionId)) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

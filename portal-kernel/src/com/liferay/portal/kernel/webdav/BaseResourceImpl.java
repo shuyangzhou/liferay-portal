@@ -27,14 +27,6 @@ import java.util.Date;
  */
 public class BaseResourceImpl implements Resource {
 
-	public BaseResourceImpl(String parentPath, long name, long displayName) {
-		this(parentPath, String.valueOf(name), String.valueOf(displayName));
-	}
-
-	public BaseResourceImpl(String parentPath, long name, String displayName) {
-		this(parentPath, String.valueOf(name), displayName);
-	}
-
 	public BaseResourceImpl(
 		String parentPath, String name, String displayName) {
 

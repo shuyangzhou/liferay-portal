@@ -9,7 +9,6 @@ import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
 import com.liferay.asset.publisher.util.AssetPublisherHelper;
 import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherWebConfiguration;
-import com.liferay.asset.util.AssetEntryQueryProcessor;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -90,13 +89,6 @@ public class DefaultAssetPublisherCustomizer
 	@Override
 	public boolean isSelectionStyleEnabled(
 		HttpServletRequest httpServletRequest) {
-
-		return true;
-	}
-
-	@Override
-	public boolean isShowAssetEntryQueryProcessor(
-		AssetEntryQueryProcessor assetEntryQueryProcessor) {
 
 		return true;
 	}

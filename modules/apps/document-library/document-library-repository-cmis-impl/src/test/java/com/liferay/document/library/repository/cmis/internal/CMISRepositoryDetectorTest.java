@@ -33,7 +33,6 @@ public class CMISRepositoryDetectorTest {
 
 		Assert.assertTrue(cmisRepositoryDetector.isNuxeo5_4());
 		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_5OrHigher());
-		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_8OrHigher());
 	}
 
 	@Test
@@ -43,7 +42,6 @@ public class CMISRepositoryDetectorTest {
 
 		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_4());
 		Assert.assertTrue(cmisRepositoryDetector.isNuxeo5_5OrHigher());
-		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_8OrHigher());
 	}
 
 	@Test
@@ -53,7 +51,6 @@ public class CMISRepositoryDetectorTest {
 
 		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_4());
 		Assert.assertTrue(cmisRepositoryDetector.isNuxeo5_5OrHigher());
-		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_8OrHigher());
 	}
 
 	@Test
@@ -63,7 +60,6 @@ public class CMISRepositoryDetectorTest {
 
 		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_4());
 		Assert.assertTrue(cmisRepositoryDetector.isNuxeo5_5OrHigher());
-		Assert.assertTrue(cmisRepositoryDetector.isNuxeo5_8OrHigher());
 	}
 
 	@Test
@@ -73,7 +69,6 @@ public class CMISRepositoryDetectorTest {
 
 		Assert.assertFalse(cmisRepositoryDetector.isNuxeo5_4());
 		Assert.assertTrue(cmisRepositoryDetector.isNuxeo5_5OrHigher());
-		Assert.assertTrue(cmisRepositoryDetector.isNuxeo5_8OrHigher());
 	}
 
 	protected CMISRepositoryDetector getCMISRepositoryDetector(

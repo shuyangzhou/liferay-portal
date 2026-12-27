@@ -122,7 +122,10 @@ public class VerifyLayoutResourcePermissionsTest
 		int count =
 			_resourcePermissionLocalService.getResourcePermissionsCount();
 
-		VerifyResourcePermissions.verify(new LayoutVerifiableResourcedModel());
+		VerifyResourcePermissions verifyResourcePermissions =
+			new VerifyResourcePermissions(new LayoutVerifiableResourcedModel());
+
+		verifyResourcePermissions.verify();
 
 		_assertResourcePermission(_guestActions, _guestRole, publicLayout2);
 		_assertResourcePermission(
@@ -178,8 +181,11 @@ public class VerifyLayoutResourcePermissionsTest
 		release = _releaseLocalService.updateRelease(release);
 
 		try {
-			VerifyResourcePermissions.verify(
-				new LayoutVerifiableResourcedModel());
+			VerifyResourcePermissions verifyResourcePermissions =
+				new VerifyResourcePermissions(
+					new LayoutVerifiableResourcedModel());
+
+			verifyResourcePermissions.verify();
 		}
 		finally {
 			release.setSchemaVersion(originalSchemaVersion);

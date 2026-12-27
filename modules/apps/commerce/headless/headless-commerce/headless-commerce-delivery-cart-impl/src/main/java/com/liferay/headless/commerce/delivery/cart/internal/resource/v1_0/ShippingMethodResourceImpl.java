@@ -58,25 +58,7 @@ public class ShippingMethodResourceImpl extends BaseShippingMethodResourceImpl {
 					externalReferenceCode);
 		}
 
-		CommerceAddress shippingCommerceAddress =
-			commerceOrder.getShippingAddress();
-
-		if (shippingCommerceAddress == null) {
-			return super.getCartByExternalReferenceCodeShippingMethodsPage(
-				commerceOrder.getExternalReferenceCode());
-		}
-
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.getCommerceChannelByOrderGroupId(
-				commerceOrder.getGroupId());
-
-		return Page.of(
-			transform(
-				_commerceShippingMethodLocalService.getCommerceShippingMethods(
-					commerceChannel.getGroupId(),
-					shippingCommerceAddress.getCountryId(), true),
-				shippingMethod -> _toShippingMethod(
-					shippingMethod, commerceChannel, commerceOrder)));
+		return getCartShippingMethodsPage(commerceOrder.getCommerceOrderId());
 	}
 
 	@Override
@@ -102,8 +84,19 @@ public class ShippingMethodResourceImpl extends BaseShippingMethodResourceImpl {
 				_commerceShippingMethodLocalService.getCommerceShippingMethods(
 					commerceChannel.getGroupId(),
 					shippingCommerceAddress.getCountryId(), true),
-				shippingMethod -> _toShippingMethod(
-					shippingMethod, commerceChannel, commerceOrder)));
+				commerceShippingMethod -> {
+					CommerceShippingEngine commerceShippingEngine =
+						_commerceShippingEngineRegistry.
+							getCommerceShippingEngine(
+								commerceShippingMethod.getEngineKey());
+
+					if (commerceShippingEngine == null) {
+						return null;
+					}
+
+					return _toShippingMethod(
+						commerceShippingMethod, commerceChannel, commerceOrder);
+				}));
 	}
 
 	private ShippingOption[] _getShippingOptions(
@@ -122,7 +115,7 @@ public class ShippingMethodResourceImpl extends BaseShippingMethodResourceImpl {
 
 		return transformToArray(
 			ListUtil.sort(
-				commerceShippingEngine.getCommerceShippingOptions(
+				commerceShippingEngine.getEnabledCommerceShippingOptions(
 					commerceContext, commerceOrder,
 					contextAcceptLanguage.getPreferredLocale()),
 				new CommerceShippingOptionPriorityComparator()),

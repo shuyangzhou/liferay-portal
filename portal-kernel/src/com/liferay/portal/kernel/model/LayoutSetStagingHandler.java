@@ -111,10 +111,6 @@ public class LayoutSetStagingHandler
 		}
 	}
 
-	public void setLayoutSetBranch(LayoutSetBranch layoutSetBranch) {
-		_layoutSetBranch = layoutSetBranch;
-	}
-
 	private Object _clone() {
 		return newProxyInstance(
 			new LayoutSetStagingHandler((LayoutSet)_layoutSet.clone()));

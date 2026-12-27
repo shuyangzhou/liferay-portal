@@ -10,17 +10,14 @@ import com.liferay.commerce.qualifier.metadata.BaseCommerceQualifierMetadata;
 import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOptionTable;
-import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Riccardo Alberti
@@ -62,11 +59,6 @@ public class CommerceShippingFixedOptionCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _commerceShippingFixedOptionLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return CommerceShippingFixedOptionTable.INSTANCE.
 			commerceShippingFixedOptionId;
@@ -85,9 +77,5 @@ public class CommerceShippingFixedOptionCommerceQualifierMetadata
 			CommerceShippingFixedOptionTable.INSTANCE.priority.descending()
 		};
 	}
-
-	@Reference
-	private CommerceShippingFixedOptionLocalService
-		_commerceShippingFixedOptionLocalService;
 
 }

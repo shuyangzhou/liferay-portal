@@ -30,16 +30,9 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		String actionId = ActionKeys.UPDATE;
-
-		if (Objects.equals(
-				className, "com.liferay.account.model.AccountEntry")) {
-
-			actionId = "MANAGE_ADDRESSES";
-		}
-
 		CommonPermissionUtil.check(
-			getPermissionChecker(), className, classPK, actionId);
+			getPermissionChecker(), className, classPK,
+			_getActionId(className));
 
 		return phoneLocalService.addPhone(
 			externalReferenceCode, getUserId(), className, classPK, number,
@@ -50,18 +43,9 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 	public void deletePhone(long phoneId) throws PortalException {
 		Phone phone = phonePersistence.findByPrimaryKey(phoneId);
 
-		String actionId = ActionKeys.UPDATE;
-
-		if (Objects.equals(
-				phone.getClassName(),
-				"com.liferay.account.model.AccountEntry")) {
-
-			actionId = "MANAGE_ADDRESSES";
-		}
-
 		CommonPermissionUtil.check(
 			getPermissionChecker(), phone.getClassNameId(), phone.getClassPK(),
-			actionId);
+			_getActionId(phone.getClassName()));
 
 		phoneLocalService.deletePhone(phone);
 	}
@@ -131,21 +115,22 @@ public class PhoneServiceImpl extends PhoneServiceBaseImpl {
 
 		Phone phone = phonePersistence.findByPrimaryKey(phoneId);
 
-		String actionId = ActionKeys.UPDATE;
-
-		if (Objects.equals(
-				phone.getClassName(),
-				"com.liferay.account.model.AccountEntry")) {
-
-			actionId = "MANAGE_ADDRESSES";
-		}
-
 		CommonPermissionUtil.check(
 			getPermissionChecker(), phone.getClassNameId(), phone.getClassPK(),
-			actionId);
+			_getActionId(phone.getClassName()));
 
 		return phoneLocalService.updatePhone(
 			externalReferenceCode, phoneId, number, extension, typeId, primary);
+	}
+
+	private String _getActionId(String className) {
+		if (Objects.equals(
+				className, "com.liferay.account.model.AccountEntry")) {
+
+			return "MANAGE_ADDRESSES";
+		}
+
+		return ActionKeys.UPDATE;
 	}
 
 	@BeanReference(type = ClassNameLocalService.class)

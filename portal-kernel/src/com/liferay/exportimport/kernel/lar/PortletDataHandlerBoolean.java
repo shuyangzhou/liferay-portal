@@ -56,15 +56,6 @@ public class PortletDataHandlerBoolean extends PortletDataHandlerControl {
 	}
 
 	public PortletDataHandlerBoolean(
-		String namespace, String name, boolean defaultState,
-		PortletDataHandlerControl[] childrenPortletDataHandlerControls) {
-
-		this(
-			namespace, name, defaultState, false,
-			childrenPortletDataHandlerControls);
-	}
-
-	public PortletDataHandlerBoolean(
 		String namespace, String name, String label, boolean defaultState,
 		boolean disabled,
 		PortletDataHandlerControl[] childrenPortletDataHandlerControls,

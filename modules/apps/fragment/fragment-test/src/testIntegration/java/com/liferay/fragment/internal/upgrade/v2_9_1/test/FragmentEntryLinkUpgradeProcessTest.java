@@ -186,6 +186,10 @@ public class FragmentEntryLinkUpgradeProcessTest
 			fragmentEntryLink.getFragmentEntryLinkId(),
 			JSONUtil.put(
 				FragmentEntryProcessorConstants.
+					KEY_BACKGROUND_IMAGE_FRAGMENT_ENTRY_PROCESSOR,
+				_jsonFactory.createJSONObject()
+			).put(
+				FragmentEntryProcessorConstants.
 					KEY_FREEMARKER_FRAGMENT_ENTRY_PROCESSOR,
 				JSONUtil.put(
 					RandomTestUtil.randomString(),

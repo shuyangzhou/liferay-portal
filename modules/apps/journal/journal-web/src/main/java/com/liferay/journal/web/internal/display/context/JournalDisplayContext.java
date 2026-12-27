@@ -17,7 +17,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.TabsItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.TabsItemList;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.TabsItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.VerticalNavItemList;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.VerticalNavItemListBuilder;
@@ -54,7 +53,6 @@ import com.liferay.journal.web.internal.servlet.taglib.util.JournalFolderActionD
 import com.liferay.journal.web.internal.util.DDMStructureUtil;
 import com.liferay.journal.web.internal.util.JournalPortletUtil;
 import com.liferay.journal.web.internal.util.JournalSearcherUtil;
-import com.liferay.journal.web.internal.util.JournalUtil;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.service.MBMessageLocalServiceUtil;
 import com.liferay.petra.string.StringBundler;
@@ -121,6 +119,8 @@ import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.servlet.BrowserSnifferUtil;
 import com.liferay.staging.StagingGroupHelper;
 import com.liferay.staging.StagingGroupHelperUtil;
+import com.liferay.translation.constants.TranslationActionKeys;
+import com.liferay.translation.security.permission.TranslationPermission;
 import com.liferay.trash.TrashHelper;
 
 import jakarta.portlet.PortletRequest;
@@ -140,6 +140,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author Eudaldo Alonso
@@ -232,7 +233,8 @@ public class JournalDisplayContext {
 					article, _liferayPortletRequest, _liferayPortletResponse,
 					_assetDisplayPageFriendlyURLProvider, _trashHelper);
 
-		return articleActionDropdownItemsProvider.getActionDropdownItems();
+		return articleActionDropdownItemsProvider.getActionDropdownItems(
+			_hasTranslatePermission(), _isSingleLanguageSite());
 	}
 
 	public JournalArticleDisplay getArticleDisplay() throws Exception {
@@ -415,60 +417,6 @@ public class JournalDisplayContext {
 		return Collections.singletonMap(
 			"trashEnabled",
 			_trashHelper.isTrashEnabled(_themeDisplay.getScopeGroupId()));
-	}
-
-	public List<TabsItem> getConfigurationTabsItems() {
-		TabsItemList tabsItemList = TabsItemListBuilder.add(
-			tabsItem -> {
-				tabsItem.setActive(true);
-				tabsItem.setLabel(
-					LanguageUtil.get(_httpServletRequest, "email-from"));
-			}
-		).add(
-			tabsItem -> tabsItem.setLabel(
-				LanguageUtil.get(
-					_httpServletRequest, "web-content-added-email"))
-		).add(
-			tabsItem -> tabsItem.setLabel(
-				LanguageUtil.get(
-					_httpServletRequest, "web-content-expired-email"))
-		).add(
-			tabsItem -> tabsItem.setLabel(
-				LanguageUtil.get(
-					_httpServletRequest, "web-content-moved-from-folder-email"))
-		).add(
-			tabsItem -> tabsItem.setLabel(
-				LanguageUtil.get(
-					_httpServletRequest, "web-content-moved-to-folder-email"))
-		).add(
-			tabsItem -> tabsItem.setLabel(
-				LanguageUtil.get(
-					_httpServletRequest, "web-content-review-email"))
-		).add(
-			tabsItem -> tabsItem.setLabel(
-				LanguageUtil.get(
-					_httpServletRequest, "web-content-updated-email"))
-		).build();
-
-		if (JournalUtil.hasWorkflowDefinitionsLinks(_themeDisplay)) {
-			tabsItemList.add(
-				tabsItem -> tabsItem.setLabel(
-					LanguageUtil.get(
-						_httpServletRequest,
-						"web-content-approval-denied-email")));
-			tabsItemList.add(
-				tabsItem -> tabsItem.setLabel(
-					LanguageUtil.get(
-						_httpServletRequest,
-						"web-content-approval-granted-email")));
-			tabsItemList.add(
-				tabsItem -> tabsItem.setLabel(
-					LanguageUtil.get(
-						_httpServletRequest,
-						"web-content-approval-requested-email")));
-		}
-
-		return tabsItemList;
 	}
 
 	public long getDDMStructureId() {
@@ -796,6 +744,10 @@ public class JournalDisplayContext {
 			return _orderByCol;
 		}
 
+		if (isNavigationRecent()) {
+			return "create-date";
+		}
+
 		_orderByCol = ParamUtil.getString(_httpServletRequest, "orderByCol");
 
 		if (Validator.isNull(_orderByCol)) {
@@ -1055,19 +1007,6 @@ public class JournalDisplayContext {
 		).put(
 			"searchURL", String.valueOf(_getBasePortletURL(getTab()))
 		).build();
-	}
-
-	public String getSearchResultsLabel() throws PortalException {
-		String searchResults = getTab();
-
-		if (Objects.equals(searchResults, "comments")) {
-			return LanguageUtil.get(_themeDisplay.getLocale(), "comments");
-		}
-		else if (Objects.equals(searchResults, "versions")) {
-			return LanguageUtil.get(_themeDisplay.getLocale(), "versions");
-		}
-
-		return LanguageUtil.get(_themeDisplay.getLocale(), "web-content");
 	}
 
 	public String getSelectDDMStructureURL() {
@@ -1414,14 +1353,6 @@ public class JournalDisplayContext {
 		return Objects.equals(getType(), "web-content");
 	}
 
-	public boolean isVersionsTabSelected() throws PortalException {
-		return Objects.equals(getTab(), "versions");
-	}
-
-	public boolean isWebContentTabSelected() throws PortalException {
-		return Objects.equals(getTab(), "web-content");
-	}
-
 	private JournalDisplayContext(
 		AssetDisplayPageFriendlyURLProvider assetDisplayPageFriendlyURLProvider,
 		ItemSelector itemSelector, JournalHelper journalHelper,
@@ -1498,10 +1429,6 @@ public class JournalDisplayContext {
 				new EntriesMover(
 					_trashHelper.isTrashEnabled(
 						_themeDisplay.getScopeGroupId())));
-		}
-
-		if (isNavigationRecent()) {
-			articleSearchContainer.setOrderByCol("create-date");
 		}
 
 		return articleSearchContainer;
@@ -1740,16 +1667,18 @@ public class JournalDisplayContext {
 		portletURL.setParameter(
 			"navigationRecent", String.valueOf(isNavigationRecent()));
 
-		String orderByCol = getOrderByCol();
+		if (!isNavigationRecent()) {
+			String orderByCol = getOrderByCol();
 
-		if (Validator.isNotNull(orderByCol)) {
-			portletURL.setParameter("orderByCol", orderByCol);
-		}
+			if (Validator.isNotNull(orderByCol)) {
+				portletURL.setParameter("orderByCol", orderByCol);
+			}
 
-		String orderByType = getOrderByType();
+			String orderByType = getOrderByType();
 
-		if (Validator.isNotNull(orderByType)) {
-			portletURL.setParameter("orderByType", orderByType);
+			if (Validator.isNotNull(orderByType)) {
+				portletURL.setParameter("orderByType", orderByType);
+			}
 		}
 
 		String status = ParamUtil.getString(_httpServletRequest, "status");
@@ -1816,7 +1745,7 @@ public class JournalDisplayContext {
 
 	private EntriesChecker _getEntriesChecker() {
 		EntriesChecker entriesChecker = new EntriesChecker(
-			_liferayPortletRequest, _liferayPortletResponse);
+			_liferayPortletResponse);
 
 		entriesChecker.setCssClass("entry-selector");
 		entriesChecker.setRememberCheckBoxStateURLRegex(
@@ -2053,12 +1982,60 @@ public class JournalDisplayContext {
 		return _articleVersionsSearchContainer;
 	}
 
+	private boolean _hasTranslatePermission() {
+		if (_translatePermission != null) {
+			return _translatePermission;
+		}
+
+		TranslationPermission translationPermission =
+			(TranslationPermission)_liferayPortletRequest.getAttribute(
+				TranslationPermission.class.getName());
+
+		for (Locale locale :
+				LanguageUtil.getAvailableLocales(
+					_themeDisplay.getScopeGroupId())) {
+
+			if (translationPermission.contains(
+					_themeDisplay.getPermissionChecker(),
+					_themeDisplay.getScopeGroupId(),
+					LanguageUtil.getLanguageId(locale),
+					TranslationActionKeys.TRANSLATE)) {
+
+				_translatePermission = true;
+
+				return _translatePermission;
+			}
+		}
+
+		_translatePermission = false;
+
+		return _translatePermission;
+	}
+
 	private boolean _isSearchInAllFields() {
 		return Objects.equals(_getSearchIn(), "all-fields");
 	}
 
 	private boolean _isSearchLocationCurrentFolder() {
 		return Objects.equals(_getSearchLocation(), "current-folder");
+	}
+
+	private boolean _isSingleLanguageSite() {
+		if (_singleLanguageSite != null) {
+			return _singleLanguageSite;
+		}
+
+		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales(
+			_themeDisplay.getSiteGroupId());
+
+		if (availableLocales.size() == 1) {
+			_singleLanguageSite = true;
+		}
+		else {
+			_singleLanguageSite = false;
+		}
+
+		return _singleLanguageSite;
 	}
 
 	private void _populateSearchContext(
@@ -2239,8 +2216,10 @@ public class JournalDisplayContext {
 	private SearchContainer<?> _searchContainer;
 	private String _searchIn;
 	private String _searchLocation;
+	private Boolean _singleLanguageSite;
 	private Integer _status;
 	private final ThemeDisplay _themeDisplay;
+	private Boolean _translatePermission;
 	private final TrashHelper _trashHelper;
 	private String _type;
 	private Boolean _updateJournalFolderPermission;

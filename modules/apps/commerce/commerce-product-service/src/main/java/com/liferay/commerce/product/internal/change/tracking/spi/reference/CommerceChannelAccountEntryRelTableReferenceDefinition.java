@@ -8,9 +8,13 @@ package com.liferay.commerce.product.internal.change.tracking.spi.reference;
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
+import com.liferay.commerce.price.list.model.CommercePriceList;
+import com.liferay.commerce.price.list.model.CommercePriceListTable;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRelTable;
 import com.liferay.commerce.product.model.CommerceChannelTable;
 import com.liferay.commerce.product.service.persistence.CommerceChannelAccountEntryRelPersistence;
+import com.liferay.portal.kernel.model.Address;
+import com.liferay.portal.kernel.model.AddressTable;
 import com.liferay.portal.kernel.model.CompanyTable;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 
@@ -35,7 +39,14 @@ public class CommerceChannelAccountEntryRelTableReferenceDefinition
 		ParentTableReferenceInfoBuilder<CommerceChannelAccountEntryRelTable>
 			parentTableReferenceInfoBuilder) {
 
-		parentTableReferenceInfoBuilder.singleColumnReference(
+		parentTableReferenceInfoBuilder.classNameReference(
+			CommerceChannelAccountEntryRelTable.INSTANCE.classPK,
+			AddressTable.INSTANCE.addressId, Address.class
+		).classNameReference(
+			CommerceChannelAccountEntryRelTable.INSTANCE.classPK,
+			CommercePriceListTable.INSTANCE.commercePriceListId,
+			CommercePriceList.class
+		).singleColumnReference(
 			CommerceChannelAccountEntryRelTable.INSTANCE.commerceChannelId,
 			CommerceChannelTable.INSTANCE.commerceChannelId
 		).singleColumnReference(

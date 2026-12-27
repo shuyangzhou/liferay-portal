@@ -40,7 +40,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormInstanceSettings;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
-import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceService;
@@ -144,7 +143,6 @@ public class DDMFormAdminDisplayContext {
 		DDMFormBuilderSettingsRetriever ddmFormBuilderSettingsRetriever,
 		DDMFormContextDeserializer<DDMFormValues> ddmFormContextToDDMFormValues,
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry,
-		DDMFormInstanceLocalService ddmFormInstanceLocalService,
 		DDMFormInstanceRecordLocalService ddmFormInstanceRecordLocalService,
 		DDMFormInstanceRecordService ddmFormInstanceRecordService,
 		DDMFormInstanceRecordWriterRegistry ddmFormInstanceRecordWriterRegistry,
@@ -165,7 +163,6 @@ public class DDMFormAdminDisplayContext {
 		_ddmFormBuilderSettingsRetriever = ddmFormBuilderSettingsRetriever;
 		_ddmFormContextToDDMFormValues = ddmFormContextToDDMFormValues;
 		_ddmFormFieldTypeServicesRegistry = ddmFormFieldTypeServicesRegistry;
-		_ddmFormInstanceLocalService = ddmFormInstanceLocalService;
 		_ddmFormInstanceRecordLocalService = ddmFormInstanceRecordLocalService;
 		_ddmFormInstanceRecordService = ddmFormInstanceRecordService;
 		_ddmFormInstanceRecordWriterRegistry =
@@ -1043,10 +1040,6 @@ public class DDMFormAdminDisplayContext {
 		).buildPortletURL();
 	}
 
-	public String getPublishedFormURL() throws PortalException {
-		return getPublishedFormURL(_ddmFormInstance);
-	}
-
 	public String getPublishedFormURL(DDMFormInstance ddmFormInstance)
 		throws PortalException {
 
@@ -1082,6 +1075,10 @@ public class DDMFormAdminDisplayContext {
 	}
 
 	public SearchContainer<?> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		PortletURL portletURL = PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
@@ -1116,7 +1113,9 @@ public class DDMFormAdminDisplayContext {
 		ddmFormInstanceSearch.setRowChecker(
 			new DDMFormInstanceRowChecker(renderResponse));
 
-		return ddmFormInstanceSearch;
+		_searchContainer = ddmFormInstanceSearch;
+
+		return _searchContainer;
 	}
 
 	public String getSearchContainerId() {
@@ -1852,7 +1851,6 @@ public class DDMFormAdminDisplayContext {
 	private final DDMFormFieldTypeServicesRegistry
 		_ddmFormFieldTypeServicesRegistry;
 	private DDMFormInstance _ddmFormInstance;
-	private final DDMFormInstanceLocalService _ddmFormInstanceLocalService;
 	private final DDMFormInstanceRecordLocalService
 		_ddmFormInstanceRecordLocalService;
 	private final DDMFormInstanceRecordService _ddmFormInstanceRecordService;
@@ -1877,5 +1875,6 @@ public class DDMFormAdminDisplayContext {
 	private String _orderByCol;
 	private String _orderByType;
 	private final Portal _portal;
+	private SearchContainer<?> _searchContainer;
 
 }

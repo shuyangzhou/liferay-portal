@@ -297,16 +297,9 @@ public abstract class SettingsConfigurationAction
 		Set<String> multiValuedKeys = settingsDescriptor.getMultiValuedKeys();
 
 		for (String multiValuedKey : multiValuedKeys) {
-			String multiValuedValue = getParameter(
-				actionRequest, multiValuedKey);
-
-			if (multiValuedValue == null) {
-				continue;
-			}
-
 			setPreference(
 				actionRequest, multiValuedKey,
-				StringUtil.split(multiValuedValue));
+				StringUtil.split(getParameter(actionRequest, multiValuedKey)));
 		}
 	}
 

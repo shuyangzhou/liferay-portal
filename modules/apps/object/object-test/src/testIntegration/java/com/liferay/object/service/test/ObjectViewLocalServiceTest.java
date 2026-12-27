@@ -469,6 +469,8 @@ public class ObjectViewLocalServiceTest {
 		_deleteObjectFields();
 
 		_objectViewLocalService.deleteObjectView(objectView.getObjectViewId());
+
+		_testUpdateObjectViewWithRenamedObjectField();
 	}
 
 	private ObjectDefinition _addObjectDefinition() throws Exception {
@@ -762,6 +764,26 @@ public class ObjectViewLocalServiceTest {
 		return objectField.getName();
 	}
 
+	private void _renameObjectField(String name, String newName)
+		throws Exception {
+
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			_objectDefinition.getObjectDefinitionId(), name);
+
+		_objectFieldLocalService.addOrUpdateCustomObjectField(
+			objectField.getExternalReferenceCode(),
+			objectField.getObjectFieldId(), objectField.getUserId(),
+			objectField.getListTypeDefinitionId(),
+			objectField.getObjectDefinitionId(), objectField.getBusinessType(),
+			objectField.getDBType(), objectField.getDescriptionMap(),
+			objectField.isIndexed(), objectField.isIndexedAsKeyword(),
+			objectField.getIndexedLanguageId(), objectField.getLabelMap(),
+			objectField.isLocalized(), newName, objectField.getReadOnly(),
+			objectField.getReadOnlyConditionExpression(),
+			objectField.isRequired(), objectField.isState(),
+			objectField.getObjectFieldSettings());
+	}
+
 	private void _testAddObjectViewRelationshipFilterColumn() throws Exception {
 		String externalReferenceCode = RandomTestUtil.randomString();
 
@@ -843,6 +865,49 @@ public class ObjectViewLocalServiceTest {
 								TestPropsValues.getCompanyId(),
 								User.class.getName())))),
 			Collections.emptyList());
+	}
+
+	private void _testUpdateObjectViewWithRenamedObjectField()
+		throws Exception {
+
+		_objectDefinitionLocalService.deleteObjectDefinition(_objectDefinition);
+
+		_objectDefinition = _addObjectDefinition();
+
+		_addObjectView();
+
+		_renameObjectField("able", "zebra");
+		_renameObjectField("country", "yankee");
+
+		ObjectView objectView = _objectViewLocalService.fetchDefaultObjectView(
+			_objectDefinition.getObjectDefinitionId());
+
+		Assert.assertEquals(
+			Arrays.asList("zebra", "baker", "charlie"),
+			ListUtil.toList(
+				objectView.getObjectViewColumns(),
+				ObjectViewColumn::getObjectFieldName));
+		Assert.assertEquals(
+			Arrays.asList("status", "yankee", "createDate"),
+			ListUtil.toList(
+				objectView.getObjectViewFilterColumns(),
+				ObjectViewFilterColumn::getObjectFieldName));
+		Assert.assertEquals(
+			Arrays.asList("zebra", "baker"),
+			ListUtil.toList(
+				objectView.getObjectViewSortColumns(),
+				ObjectViewSortColumn::getObjectFieldName));
+
+		_objectViewLocalService.updateObjectView(
+			null, objectView.getObjectViewId(),
+			objectView.isDefaultObjectView(), objectView.getNameMap(),
+			objectView.getObjectViewColumns(),
+			objectView.getObjectViewFilterColumns(),
+			objectView.getObjectViewSortColumns());
+
+		_deleteObjectFields();
+
+		_objectViewLocalService.deleteObjectView(objectView.getObjectViewId());
 	}
 
 	private static ObjectDefinition _objectDefinitionA;

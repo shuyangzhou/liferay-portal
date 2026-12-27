@@ -714,64 +714,41 @@ public class FragmentEntryProcessorHelperImpl
 		JSONObject editableValueJSONObject, Date date, String defaultPattern,
 		Locale locale, TimeZone timeZone) {
 
-		if (editableValueJSONObject == null) {
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				defaultPattern, locale, timeZone);
+		String pattern = null;
 
-			return dateFormat.format(date);
-		}
+		JSONObject dateFormatJSONObject = JSONUtil.getValueAsJSONObject(
+			editableValueJSONObject, "JSONObject/config",
+			"JSONObject/dateFormat");
 
-		JSONObject configJSONObject = editableValueJSONObject.getJSONObject(
-			"config");
-
-		if (configJSONObject == null) {
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				defaultPattern, locale, timeZone);
-
-			return dateFormat.format(date);
-		}
-
-		JSONObject dateFormatJSONObject = configJSONObject.getJSONObject(
-			"dateFormat");
-
-		if (dateFormatJSONObject == null) {
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				defaultPattern, locale, timeZone);
-
-			return dateFormat.format(date);
-		}
-
-		String pattern = dateFormatJSONObject.getString(
-			_language.getLanguageId(locale), null);
-
-		if (Validator.isNull(pattern)) {
+		if (dateFormatJSONObject != null) {
 			pattern = dateFormatJSONObject.getString(
-				_language.getLanguageId(LocaleUtil.getSiteDefault()), null);
-		}
+				_language.getLanguageId(locale), null);
 
-		if (Validator.isNull(pattern)) {
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				defaultPattern, locale, timeZone);
-
-			return dateFormat.format(date);
-		}
-
-		try {
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				pattern, locale, timeZone);
-
-			return dateFormat.format(date);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
+			if (Validator.isNull(pattern)) {
+				pattern = dateFormatJSONObject.getString(
+					_language.getLanguageId(LocaleUtil.getSiteDefault()), null);
 			}
-
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				defaultPattern, locale, timeZone);
-
-			return dateFormat.format(date);
 		}
+
+		if (Validator.isNotNull(pattern)) {
+			try {
+				DateFormat dateFormat =
+					DateFormatFactoryUtil.getSimpleDateFormat(
+						pattern, locale, timeZone);
+
+				return dateFormat.format(date);
+			}
+			catch (Exception exception) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(exception);
+				}
+			}
+		}
+
+		DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
+			defaultPattern, locale, timeZone);
+
+		return dateFormat.format(date);
 	}
 
 	private String _getDefaultPattern(Locale locale) {

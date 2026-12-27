@@ -39,11 +39,6 @@ public interface UploadRequest extends HttpServletRequest {
 
 	public File[] getFiles(String name);
 
-	public InputStream[] getFilesAsStream(String name) throws IOException;
-
-	public InputStream[] getFilesAsStream(String name, boolean deleteOnClose)
-		throws IOException;
-
 	public String getFullFileName(String name);
 
 	public Map<String, FileItem[]> getMultipartParameterMap();

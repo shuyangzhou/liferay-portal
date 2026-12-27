@@ -132,24 +132,6 @@ public class LiferayFileItemTest {
 	}
 
 	@Test
-	public void testGetFileNameExtension() {
-		LiferayFileItem liferayFileItem = _liferayFileItemFactory.createItem(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), false,
-			RandomTestUtil.randomString() + ".txt");
-
-		Assert.assertEquals("txt", liferayFileItem.getFileNameExtension());
-	}
-
-	@Test
-	public void testGetFileNameExtensionWithNullValue() {
-		LiferayFileItem liferayFileItem = _liferayFileItemFactory.createItem(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), false,
-			"theFile");
-
-		Assert.assertEquals("", liferayFileItem.getFileNameExtension());
-	}
-
-	@Test
 	public void testGetTempFile() {
 		LiferayFileItem liferayFileItem = _liferayFileItemFactory.createItem(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(), false,

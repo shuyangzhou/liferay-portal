@@ -10,7 +10,6 @@ import com.liferay.portal.workflow.metrics.rest.dto.v1_0.GenericError;
 
 import jakarta.ws.rs.ext.ExceptionMapper;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -34,15 +33,7 @@ public class SLANameExceptionMapper
 		WorkflowMetricsSLADefinitionNameException
 			workflowMetricsSLADefinitionNameException) {
 
-		return Collections.singletonList(
-			new GenericError() {
-				{
-					setFieldName(() -> "name");
-					setMessage(
-						() -> SLANameExceptionMapper.this.getMessage(
-							"a-name-is-required"));
-				}
-			});
+		return getGenericErrors("name", "a-name-is-required");
 	}
 
 }

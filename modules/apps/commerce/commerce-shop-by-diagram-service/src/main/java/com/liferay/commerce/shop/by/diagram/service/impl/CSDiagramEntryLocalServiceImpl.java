@@ -8,12 +8,15 @@ package com.liferay.commerce.shop.by.diagram.service.impl;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.shop.by.diagram.exception.DuplicateCSDiagramEntryException;
+import com.liferay.commerce.shop.by.diagram.internal.util.CSDiagramEntryUtil;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntry;
+import com.liferay.commerce.shop.by.diagram.model.CSDiagramEntryTable;
 import com.liferay.commerce.shop.by.diagram.model.CSDiagramPin;
 import com.liferay.commerce.shop.by.diagram.service.CSDiagramPinLocalService;
 import com.liferay.commerce.shop.by.diagram.service.base.CSDiagramEntryLocalServiceBaseImpl;
 import com.liferay.commerce.shop.by.diagram.service.persistence.CSDiagramPinPersistence;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -154,8 +157,23 @@ public class CSDiagramEntryLocalServiceImpl
 			OrderByComparator<CSDiagramEntry> orderByComparator)
 		throws PortalException {
 
-		return csDiagramEntryPersistence.findByCProductId(
-			cProductId, start, end, orderByComparator);
+		return dslQuery(
+			CSDiagramEntryUtil.getGroupByStep(
+				DSLQueryFactoryUtil.select(CSDiagramEntryTable.INSTANCE),
+				cProductId
+			).orderBy(
+				orderByStep -> {
+					if (orderByComparator == null) {
+						return orderByStep.orderBy(
+							CSDiagramEntryTable.INSTANCE.sequence.ascending());
+					}
+
+					return orderByStep.orderBy(
+						CSDiagramEntryTable.INSTANCE, orderByComparator);
+				}
+			).limit(
+				start, end
+			));
 	}
 
 	@Indexable(type = IndexableType.REINDEX)

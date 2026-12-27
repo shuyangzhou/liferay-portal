@@ -10,11 +10,10 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.vulcan.extension.EntityExtensionHandler;
+import com.liferay.portal.vulcan.internal.jaxrs.context.resolver.ContextResolverUtil;
 import com.liferay.portal.vulcan.jaxrs.extension.ExtendedEntity;
 
 import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.ext.ContextResolver;
 import jakarta.ws.rs.ext.Provider;
 import jakarta.ws.rs.ext.Providers;
 import jakarta.ws.rs.ext.WriterInterceptor;
@@ -33,9 +32,9 @@ public class EntityExtensionWriterInterceptor implements WriterInterceptor {
 		throws IOException {
 
 		EntityExtensionHandler entityExtensionHandler =
-			_getEntityExtensionHandler(
+			ContextResolverUtil.getEntityExtensionHandler(
 				writerInterceptorContext.getType(),
-				writerInterceptorContext.getMediaType());
+				writerInterceptorContext.getMediaType(), _providers);
 
 		if (entityExtensionHandler != null) {
 			_extendEntity(entityExtensionHandler, writerInterceptorContext);
@@ -66,20 +65,6 @@ public class EntityExtensionWriterInterceptor implements WriterInterceptor {
 
 			throw new IOException(exception);
 		}
-	}
-
-	private EntityExtensionHandler _getEntityExtensionHandler(
-		Class<?> clazz, MediaType mediaType) {
-
-		ContextResolver<EntityExtensionHandler> contextResolver =
-			_providers.getContextResolver(
-				EntityExtensionHandler.class, mediaType);
-
-		if (contextResolver == null) {
-			return null;
-		}
-
-		return contextResolver.getContext(clazz);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

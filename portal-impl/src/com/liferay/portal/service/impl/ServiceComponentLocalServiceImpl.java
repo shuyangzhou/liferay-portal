@@ -78,7 +78,6 @@ public class ServiceComponentLocalServiceImpl
 			throw new SystemException(exception);
 		}
 
-		long previousBuildNumber = 0;
 		ServiceComponent previousServiceComponent = null;
 
 		Map<String, ServiceComponent> serviceComponents =
@@ -99,7 +98,7 @@ public class ServiceComponentLocalServiceImpl
 			serviceComponent.setBuildDate(buildDate);
 		}
 		else {
-			previousBuildNumber = serviceComponent.getBuildNumber();
+			long previousBuildNumber = serviceComponent.getBuildNumber();
 
 			if (previousBuildNumber < buildNumber) {
 				List<ServiceComponent> currentServiceComponents =
@@ -182,11 +181,9 @@ public class ServiceComponentLocalServiceImpl
 			serviceComponent = serviceComponentPersistence.update(
 				serviceComponent);
 
-			if (((serviceComponentConfiguration instanceof
-					ServletServiceContextComponentConfiguration) &&
-				 (previousServiceComponent == null)) ||
-				((previousBuildNumber < buildNumber) &&
-				 (previousServiceComponent != null))) {
+			if ((previousServiceComponent != null) ||
+				(serviceComponentConfiguration instanceof
+					ServletServiceContextComponentConfiguration)) {
 
 				serviceComponentLocalService.upgradeDB(
 					classLoader, buildNamespace, buildNumber,

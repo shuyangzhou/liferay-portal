@@ -5,37 +5,24 @@
 
 package com.liferay.users.admin.item.selector.web.internal;
 
-import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorView;
-import com.liferay.item.selector.ItemSelectorViewDescriptorRenderer;
-import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.dao.search.SearchContainer;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.users.admin.item.selector.UserItemSelectorCriterion;
 import com.liferay.users.admin.item.selector.web.internal.display.context.UserItemSelectorViewDisplayContext;
 
 import jakarta.portlet.PortletURL;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.io.IOException;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
  */
 @Component(service = ItemSelectorView.class)
 public class UserItemSelectorView
-	implements ItemSelectorView<UserItemSelectorCriterion> {
+	extends BaseUserItemSelectorView<UserItemSelectorCriterion> {
 
 	@Override
 	public Class<UserItemSelectorCriterion> getItemSelectorCriterionClass() {
@@ -43,49 +30,16 @@ public class UserItemSelectorView
 	}
 
 	@Override
-	public List<ItemSelectorReturnType> getSupportedItemSelectorReturnTypes() {
-		return _supportedItemSelectorReturnTypes;
-	}
-
-	@Override
-	public String getTitle(Locale locale) {
-		return _language.get(locale, "users");
-	}
-
-	@Override
-	public void renderHTML(
-			ServletRequest servletRequest, ServletResponse servletResponse,
-			UserItemSelectorCriterion userItemSelectorCriterion,
-			PortletURL portletURL, String itemSelectedEventName, boolean search)
-		throws IOException, ServletException {
-
-		HttpServletRequest httpServletRequest =
-			(HttpServletRequest)servletRequest;
+	protected SearchContainer<User> getSearchContainer(
+		HttpServletRequest httpServletRequest,
+		UserItemSelectorCriterion userItemSelectorCriterion,
+		PortletURL portletURL) {
 
 		UserItemSelectorViewDisplayContext userItemSelectorViewDisplayContext =
 			new UserItemSelectorViewDisplayContext(
-				httpServletRequest, portletURL, _userLocalService);
+				httpServletRequest, portletURL);
 
-		_itemSelectorViewDescriptorRenderer.renderHTML(
-			httpServletRequest, servletResponse, userItemSelectorCriterion,
-			portletURL, itemSelectedEventName, search,
-			new UserItemSelectorViewDescriptor(
-				httpServletRequest, true,
-				userItemSelectorViewDisplayContext.getSearchContainer()));
+		return userItemSelectorViewDisplayContext.getSearchContainer();
 	}
-
-	private static final List<ItemSelectorReturnType>
-		_supportedItemSelectorReturnTypes = Collections.singletonList(
-			new UUIDItemSelectorReturnType());
-
-	@Reference
-	private ItemSelectorViewDescriptorRenderer<UserItemSelectorCriterion>
-		_itemSelectorViewDescriptorRenderer;
-
-	@Reference
-	private Language _language;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }

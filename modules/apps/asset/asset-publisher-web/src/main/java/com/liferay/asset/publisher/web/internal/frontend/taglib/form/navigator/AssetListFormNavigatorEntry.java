@@ -6,12 +6,9 @@
 package com.liferay.asset.publisher.web.internal.frontend.taglib.form.navigator;
 
 import com.liferay.asset.publisher.constants.AssetPublisherConstants;
-import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
-
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -37,7 +34,7 @@ public class AssetListFormNavigatorEntry
 
 	@Override
 	public boolean isVisible(User user, Object object) {
-		if (isAssetListSelection() || _isAssetListProviderSelection()) {
+		if (isAssetListSelection()) {
 			return true;
 		}
 
@@ -53,12 +50,6 @@ public class AssetListFormNavigatorEntry
 	@Override
 	protected String getJspPath() {
 		return "/configuration/asset_list.jsp";
-	}
-
-	private boolean _isAssetListProviderSelection() {
-		return Objects.equals(
-			getSelectionStyle(),
-			AssetPublisherSelectionStyleConstants.TYPE_ASSET_LIST_PROVIDER);
 	}
 
 }

@@ -9,7 +9,6 @@ import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
 import com.liferay.portal.kernel.terms.of.use.TermsOfUseContentProvider;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
-import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 import com.liferay.portal.settings.web.internal.constants.PortalSettingsWebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -28,13 +27,10 @@ public class TermsOfUseEditCompanyPortalSettingsConfigurationScreenWrapper
 
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
-		return _portalSettingsConfigurationScreenFactory.create(
-			new TermsOfUseEditCompanyPortalSettingsConfigurationScreenContributor());
+		return new PortalSettingsConfigurationScreen(
+			new TermsOfUseEditCompanyPortalSettingsConfigurationScreenContributor(),
+			_servletContext);
 	}
-
-	@Reference
-	private PortalSettingsConfigurationScreenFactory
-		_portalSettingsConfigurationScreenFactory;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.portal.settings.web)"

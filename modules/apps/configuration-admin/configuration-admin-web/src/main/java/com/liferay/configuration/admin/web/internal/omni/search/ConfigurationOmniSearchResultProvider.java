@@ -111,7 +111,10 @@ public class ConfigurationOmniSearchResultProvider
 
 			String name = configurationModelConfigurationEntry.getName(locale);
 
-			if (!_matchesName(lowerCaseKeywords, name)) {
+			if (!_matchesName(lowerCaseKeywords, name) ||
+				!_configurationEntryRetriever.isShowConfigurationCategory(
+					configurationModel.getCategory())) {
+
 				continue;
 			}
 
@@ -143,7 +146,10 @@ public class ConfigurationOmniSearchResultProvider
 
 			String name = configurationScreen.getName(locale);
 
-			if (!_matchesName(lowerCaseKeywords, name)) {
+			if (!_matchesName(lowerCaseKeywords, name) ||
+				!_configurationEntryRetriever.isShowConfigurationCategory(
+					configurationScreen.getCategoryKey())) {
+
 				continue;
 			}
 

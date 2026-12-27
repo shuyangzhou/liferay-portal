@@ -8,7 +8,6 @@ package com.liferay.change.tracking.web.internal.portlet;
 import com.liferay.change.tracking.configuration.helper.CTSettingsConfigurationHelper;
 import com.liferay.change.tracking.constants.CTPortletKeys;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
-import com.liferay.change.tracking.service.CTPreferencesLocalService;
 import com.liferay.change.tracking.service.CTRemoteLocalService;
 import com.liferay.change.tracking.spi.display.CTDisplayRendererRegistry;
 import com.liferay.change.tracking.web.internal.constants.CTWebKeys;
@@ -84,7 +83,7 @@ public class PublicationsPortlet extends MVCPortlet {
 		PublicationsDisplayContext publicationsDisplayContext =
 			new PublicationsDisplayContext(
 				_ctCollectionLocalService, _ctDisplayRendererRegistry,
-				_ctPreferencesLocalService, _ctRemoteLocalService,
+				_ctRemoteLocalService,
 				_portal.getHttpServletRequest(renderRequest), _language,
 				_publicationHelper, renderRequest, renderResponse);
 
@@ -126,9 +125,6 @@ public class PublicationsPortlet extends MVCPortlet {
 
 	@Reference
 	private CTDisplayRendererRegistry _ctDisplayRendererRegistry;
-
-	@Reference
-	private CTPreferencesLocalService _ctPreferencesLocalService;
 
 	@Reference
 	private CTRemoteLocalService _ctRemoteLocalService;

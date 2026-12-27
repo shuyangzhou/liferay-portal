@@ -5,8 +5,6 @@
 
 package com.liferay.product.analytics.web.internal.display.context;
 
-import com.liferay.layout.utility.page.kernel.provider.LayoutUtilityPageEntryLayoutProvider;
-
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
@@ -16,11 +14,9 @@ public class ProductAnalyticsConfigurationDisplayContext
 	extends BaseDisplayContext {
 
 	public ProductAnalyticsConfigurationDisplayContext(
-		HttpServletRequest httpServletRequest,
-		LayoutUtilityPageEntryLayoutProvider
-			layoutUtilityPageEntryLayoutProvider) {
+		HttpServletRequest httpServletRequest) {
 
-		super(httpServletRequest, layoutUtilityPageEntryLayoutProvider);
+		super(httpServletRequest);
 	}
 
 	public boolean getEnabled() {

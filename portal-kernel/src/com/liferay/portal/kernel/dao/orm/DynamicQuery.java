@@ -21,9 +21,6 @@ public interface DynamicQuery {
 	@SuppressWarnings("rawtypes")
 	public List list();
 
-	@SuppressWarnings("rawtypes")
-	public List list(boolean unmodifiable);
-
 	public void setLimit(int start, int end);
 
 	public DynamicQuery setProjection(Projection projection);

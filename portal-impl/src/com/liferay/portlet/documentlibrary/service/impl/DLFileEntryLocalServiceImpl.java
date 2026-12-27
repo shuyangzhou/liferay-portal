@@ -223,8 +223,8 @@ public class DLFileEntryLocalServiceImpl
 
 		User user = _userPersistence.findByPrimaryKey(userId);
 
-		folderId = DLFolderLocalServiceImpl.getFolderId(
-			_dlFolderPersistence, user.getCompanyId(), folderId);
+		folderId = _dlFolderLocalService.getFolderId(
+			user.getCompanyId(), folderId);
 
 		String name = String.valueOf(
 			counterLocalService.increment(DLFileEntry.class.getName()));
@@ -1090,14 +1090,8 @@ public class DLFileEntryLocalServiceImpl
 			return fileEntry;
 		}
 
-		fileEntry = dlFileEntryPersistence.fetchByCustom2ImageId_First(
+		return dlFileEntryPersistence.fetchByCustom2ImageId_First(
 			imageId, null);
-
-		if (fileEntry != null) {
-			return fileEntry;
-		}
-
-		return null;
 	}
 
 	@Override
@@ -3101,13 +3095,13 @@ public class DLFileEntryLocalServiceImpl
 	private void _notify(long userId, int emailType, DLFileVersion fileVersion)
 		throws PortalException {
 
+		String entryURL = _buildEntryURL(fileVersion);
+
 		_notifySubscribers(
-			userId, emailType, _buildEntryURL(fileVersion), fileVersion,
-			new ServiceContext());
+			userId, emailType, entryURL, fileVersion, new ServiceContext());
 
 		_notifyOwner(
-			userId, emailType, _buildEntryURL(fileVersion), fileVersion,
-			new ServiceContext());
+			userId, emailType, entryURL, fileVersion, new ServiceContext());
 	}
 
 	private void _notifyOwner(
@@ -3211,21 +3205,6 @@ public class DLFileEntryLocalServiceImpl
 			notificationType =
 				UserNotificationDefinition.NOTIFICATION_TYPE_EXPIRED_ENTRY;
 		}
-		else if (serviceContext.isCommandUpdate()) {
-			subjectLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryUpdatedSubject();
-			bodyLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryUpdatedBody();
-
-			notificationType =
-				UserNotificationDefinition.NOTIFICATION_TYPE_UPDATE_ENTRY;
-		}
-		else {
-			subjectLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryAddedSubject();
-			bodyLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryAddedBody();
-		}
 
 		subscriptionSender.setLocalizedBodyMap(
 			LocalizationUtil.getMap(bodyLocalizedValuesMap));
@@ -3314,21 +3293,6 @@ public class DLFileEntryLocalServiceImpl
 
 			notificationType =
 				UserNotificationDefinition.NOTIFICATION_TYPE_EXPIRED_ENTRY;
-		}
-		else if (serviceContext.isCommandUpdate()) {
-			subjectLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryUpdatedSubject();
-			bodyLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryUpdatedBody();
-
-			notificationType =
-				UserNotificationDefinition.NOTIFICATION_TYPE_UPDATE_ENTRY;
-		}
-		else {
-			subjectLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryAddedSubject();
-			bodyLocalizedValuesMap =
-				dlGroupServiceSettings.getEmailFileEntryAddedBody();
 		}
 
 		DLFileEntry fileEntry = fileVersion.getFileEntry();
@@ -3421,9 +3385,6 @@ public class DLFileEntryLocalServiceImpl
 		subscriptionSender.addPersistedSubscribers(
 			DLFileEntry.class.getName(), fileEntry.getFileEntryId());
 
-		subscriptionSender.setScopeGroupId(fileVersion.getGroupId());
-		subscriptionSender.setServiceContext(serviceContext);
-
 		subscriptionSender.flushNotificationsAsync();
 	}
 
@@ -3507,8 +3468,8 @@ public class DLFileEntryLocalServiceImpl
 		lastDLFileVersion.setReviewDate(latestDLFileVersion.getReviewDate());
 
 		ExpandoBridgeUtil.copyExpandoBridgeAttributes(
-			lastDLFileVersion.getExpandoBridge(),
-			latestDLFileVersion.getExpandoBridge());
+			latestDLFileVersion.getExpandoBridge(),
+			lastDLFileVersion.getExpandoBridge());
 
 		lastDLFileVersion = _dlFileVersionPersistence.update(lastDLFileVersion);
 
@@ -3539,12 +3500,16 @@ public class DLFileEntryLocalServiceImpl
 				latestDLFileVersion.getPrimaryKey());
 
 		if (latestDLFileVersionAssetEntry != null) {
-			_assetEntryLocalService.updateEntry(
-				lastDLFileVersion.getUserId(), lastDLFileVersion.getGroupId(),
-				DLFileEntryConstants.getClassName(),
-				lastDLFileVersion.getPrimaryKey(),
-				latestDLFileVersionAssetEntry.getCategoryIds(),
-				latestDLFileVersionAssetEntry.getTagNames());
+			DLFileVersion draftDLFileVersion =
+				(DLFileVersion)lastDLFileVersion.clone();
+
+			draftDLFileVersion.setStatus(WorkflowConstants.STATUS_DRAFT);
+
+			_dlAppHelperLocalService.updateAsset(
+				lastDLFileVersion.getUserId(),
+				new LiferayFileEntry(dlFileEntry),
+				new LiferayFileVersion(draftDLFileVersion),
+				latestDLFileVersionAssetEntry.getClassPK());
 		}
 
 		// File

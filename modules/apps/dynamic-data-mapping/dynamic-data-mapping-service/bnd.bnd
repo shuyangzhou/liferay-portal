@@ -3,18 +3,9 @@ Bundle-SymbolicName: com.liferay.dynamic.data.mapping.service
 Bundle-Version: 9.0.2
 Export-Package: com.liferay.dynamic.data.mapping.service.http
 Import-Package:\
-	!com.fasterxml.jackson.*,\
-	\
-	!com.google.gson.*,\
-	\
 	!com.graphbuilder.*,\
 	\
-	!jakarta.json.*,\
-	\
-	!org.apache.tapestry5.json.*,\
 	!org.apache.tools.ant.*,\
-	\
-	!org.codehaus.jettison.*,\
 	\
 	com.github.*;resolution:=optional,\
 	\

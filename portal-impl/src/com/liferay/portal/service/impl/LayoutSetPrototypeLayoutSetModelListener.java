@@ -14,20 +14,20 @@ import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalServiceUtil;
 import com.liferay.portal.kernel.service.persistence.LayoutSetPrototypeUtil;
+import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 
 /**
  * @author Raymond Augé
  */
+@OSGiBeanProperties(
+	property = "model.class.name=com.liferay.portal.kernel.model.LayoutSet"
+)
 public class LayoutSetPrototypeLayoutSetModelListener
 	extends BaseModelListener<LayoutSet> {
 
 	@Override
 	public void onAfterUpdate(
 		LayoutSet originalLayoutSet, LayoutSet layoutSet) {
-
-		if (layoutSet == null) {
-			return;
-		}
 
 		Group group = null;
 

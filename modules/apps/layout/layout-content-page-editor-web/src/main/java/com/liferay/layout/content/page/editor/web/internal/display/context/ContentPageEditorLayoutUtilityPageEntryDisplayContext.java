@@ -5,7 +5,6 @@
 
 package com.liferay.layout.content.page.editor.web.internal.display.context;
 
-import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.frontend.token.definition.FrontendTokenDefinitionRegistry;
 import com.liferay.info.item.InfoItemServiceRegistry;
@@ -25,7 +24,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.PortletURLFactory;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.util.Portal;
@@ -63,7 +61,6 @@ public class ContentPageEditorLayoutUtilityPageEntryDisplayContext
 		LaunchEntryPermission launchEntryPermission,
 		LayoutLocalService layoutLocalService,
 		LayoutLockManager layoutLockManager,
-		LayoutSetLocalService layoutSetLocalService,
 		LayoutPageTemplateEntryLocalService layoutPageTemplateEntryLocalService,
 		LayoutPageTemplateEntryService layoutPageTemplateEntryService,
 		LayoutPermission layoutPermission,
@@ -75,7 +72,7 @@ public class ContentPageEditorLayoutUtilityPageEntryDisplayContext
 		SegmentsExperienceManager segmentsExperienceManager,
 		SegmentsExperienceLocalService segmentsExperienceLocalService,
 		SegmentsExperimentRelLocalService segmentsExperimentRelLocalService,
-		SegmentsEntryService segmentsEntryService, Staging staging,
+		SegmentsEntryService segmentsEntryService,
 		StagingGroupHelper stagingGroupHelper,
 		WorkflowDefinitionLinkLocalService workflowDefinitionLinkLocalService) {
 
@@ -87,12 +84,12 @@ public class ContentPageEditorLayoutUtilityPageEntryDisplayContext
 			infoSearchClassMapperRegistry, itemSelector, jsonFactory, language,
 			launchEntryPermission, layoutLocalService, layoutLockManager,
 			layoutPageTemplateEntryLocalService, layoutPageTemplateEntryService,
-			layoutPermission, layoutSetLocalService, pageEditorConfiguration,
-			portal, portletRequest, portletResourcePermission,
-			portletURLFactory, renderResponse, segmentsConfigurationProvider,
-			segmentsExperienceManager, segmentsExperienceLocalService,
-			segmentsExperimentRelLocalService, segmentsEntryService, staging,
-			stagingGroupHelper, workflowDefinitionLinkLocalService);
+			layoutPermission, pageEditorConfiguration, portal, portletRequest,
+			portletResourcePermission, portletURLFactory, renderResponse,
+			segmentsConfigurationProvider, segmentsExperienceManager,
+			segmentsExperienceLocalService, segmentsExperimentRelLocalService,
+			segmentsEntryService, stagingGroupHelper,
+			workflowDefinitionLinkLocalService);
 	}
 
 	@Override

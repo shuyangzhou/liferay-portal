@@ -608,12 +608,6 @@ public class AssetEntriesCheckerHelper {
 		String portletId, PortletPreferences portletPreferences,
 		List<AssetEntry> assetEntries) {
 
-		if (!_assetPublisherWebHelper.getEmailAssetEntryAddedEnabled(
-				portletPreferences)) {
-
-			return;
-		}
-
 		Map<List<AssetEntry>, List<User>> assetEntriesToUsersMap =
 			new HashMap<>();
 

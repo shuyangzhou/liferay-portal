@@ -45,25 +45,6 @@ public class DDMStructureLinkFinderImpl
 		long classNameId, long classPK, long[] groupIds, String keywords,
 		String resourceClassName) {
 
-		return _countByKeywords(
-			classNameId, classPK, groupIds, keywords, resourceClassName);
-	}
-
-	@Override
-	public List<DDMStructureLink> filterFindByKeywords(
-		long classNameId, long classPK, long[] groupIds, String keywords,
-		String resourceClassName, int start, int end,
-		OrderByComparator<DDMStructureLink> orderByComparator) {
-
-		return _findByKeywords(
-			classNameId, classPK, groupIds, keywords, resourceClassName, start,
-			end, orderByComparator);
-	}
-
-	private int _countByKeywords(
-		long classNameId, long classPK, long[] groupIds, String keywords,
-		String resourceClassName) {
-
 		String[] names = null;
 		String[] descriptions = null;
 		boolean andOperator = false;
@@ -79,6 +60,29 @@ public class DDMStructureLinkFinderImpl
 		return _countByC_C_N_D(
 			classNameId, classPK, groupIds, names, descriptions,
 			resourceClassName, andOperator);
+	}
+
+	@Override
+	public List<DDMStructureLink> filterFindByKeywords(
+		long classNameId, long classPK, long[] groupIds, String keywords,
+		String resourceClassName, int start, int end,
+		OrderByComparator<DDMStructureLink> orderByComparator) {
+
+		String[] names = null;
+		String[] descriptions = null;
+		boolean andOperator = false;
+
+		if (Validator.isNotNull(keywords)) {
+			names = _customSQL.keywords(keywords);
+			descriptions = _customSQL.keywords(keywords, false);
+		}
+		else {
+			andOperator = true;
+		}
+
+		return _findByC_C_N_D(
+			classNameId, classPK, groupIds, names, descriptions,
+			resourceClassName, andOperator, start, end, orderByComparator);
 	}
 
 	private int _countByC_C_N_D(
@@ -139,28 +143,6 @@ public class DDMStructureLinkFinderImpl
 		finally {
 			closeSession(session);
 		}
-	}
-
-	private List<DDMStructureLink> _findByKeywords(
-		long classNameId, long classPK, long[] groupIds, String keywords,
-		String resourceClassName, int start, int end,
-		OrderByComparator<DDMStructureLink> orderByComparator) {
-
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			names = _customSQL.keywords(keywords);
-			descriptions = _customSQL.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
-		return _findByC_C_N_D(
-			classNameId, classPK, groupIds, names, descriptions,
-			resourceClassName, andOperator, start, end, orderByComparator);
 	}
 
 	private List<DDMStructureLink> _findByC_C_N_D(

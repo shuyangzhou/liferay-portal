@@ -70,7 +70,7 @@ public class ContentDashboardAdminConfigurationDisplayContext {
 		Arrays.sort(assetVocabularyIds);
 
 		List<AssetVocabulary> filteredAssetVocabularies = ListUtil.filter(
-			_getAvailableAssetVocabularies(),
+			_getAssetVocabularies(),
 			assetVocabulary -> {
 				int pos = Arrays.binarySearch(
 					assetVocabularyIds, assetVocabulary.getVocabularyId());
@@ -158,14 +158,6 @@ public class ContentDashboardAdminConfigurationDisplayContext {
 		}
 	}
 
-	private List<AssetVocabulary> _getAvailableAssetVocabularies() {
-		if (_availableAssetVocabularies == null) {
-			_availableAssetVocabularies = _getAssetVocabularies();
-		}
-
-		return _availableAssetVocabularies;
-	}
-
 	private JSONObject _toJSONObject(AssetVocabulary assetVocabulary) {
 		Group group = _groupLocalService.fetchGroup(
 			assetVocabulary.getGroupId());
@@ -187,7 +179,6 @@ public class ContentDashboardAdminConfigurationDisplayContext {
 	private List<AssetVocabulary> _assetVocabularies;
 	private final long[] _assetVocabularyIds;
 	private final AssetVocabularyLocalService _assetVocabularyLocalService;
-	private List<AssetVocabulary> _availableAssetVocabularies;
 	private final GroupLocalService _groupLocalService;
 	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;

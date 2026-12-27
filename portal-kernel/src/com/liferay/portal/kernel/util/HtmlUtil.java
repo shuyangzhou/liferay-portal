@@ -104,9 +104,6 @@ public class HtmlUtil {
 			else if (c == '\'') {
 				replacement = "&#39;";
 			}
-			else if (c == '\u00bb') {
-				replacement = "&#187;";
-			}
 			else if (c == '\u2013') {
 				replacement = "&#8211;";
 			}
@@ -783,10 +780,7 @@ public class HtmlUtil {
 	}
 
 	private static boolean _isUnicodeCompatibilityCharacter(char c) {
-		if (((c >= '\u007f') && (c <= '\u0084')) ||
-			((c >= '\u0086') && (c <= '\u009f')) ||
-			((c >= '\ufdd0') && (c <= '\ufdef'))) {
-
+		if ((c == '\u007f') || ((c >= '\ufdd0') && (c <= '\ufdef'))) {
 			return true;
 		}
 

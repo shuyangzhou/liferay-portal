@@ -14,16 +14,15 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.extension.EntityExtensionHandler;
 import com.liferay.portal.vulcan.extension.EntityExtensionThreadLocal;
+import com.liferay.portal.vulcan.internal.jaxrs.context.resolver.ContextResolverUtil;
 import com.liferay.portal.vulcan.internal.jaxrs.validation.ValidationUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.ws.rs.HttpMethod;
-import jakarta.ws.rs.InternalServerErrorException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
-import jakarta.ws.rs.ext.ContextResolver;
 import jakarta.ws.rs.ext.MessageBodyReader;
 import jakarta.ws.rs.ext.Providers;
 
@@ -72,12 +71,14 @@ public abstract class BaseMessageBodyReader
 
 		Object object = null;
 
-		ObjectMapper objectMapper = _getObjectMapper(clazz);
+		ObjectMapper objectMapper = ContextResolverUtil.getObjectMapper(
+			clazz, _contextType, _mediaType, _providers);
 
 		ObjectReader objectReader = objectMapper.readerFor(clazz);
 
 		EntityExtensionHandler entityExtensionHandler =
-			_getEntityExtensionHandler(clazz, mediaType);
+			ContextResolverUtil.getEntityExtensionHandler(
+				clazz, mediaType, _providers);
 
 		if (_isCreateOrUpdateMethod(_httpServletRequest.getMethod()) &&
 			(entityExtensionHandler != null)) {
@@ -116,20 +117,6 @@ public abstract class BaseMessageBodyReader
 		}
 
 		return object;
-	}
-
-	private EntityExtensionHandler _getEntityExtensionHandler(
-		Class<?> clazz, MediaType mediaType) {
-
-		ContextResolver<EntityExtensionHandler> contextResolver =
-			_providers.getContextResolver(
-				EntityExtensionHandler.class, mediaType);
-
-		if (contextResolver == null) {
-			return null;
-		}
-
-		return contextResolver.getContext(clazz);
 	}
 
 	private Map<String, Serializable> _getExtendedProperties(
@@ -194,22 +181,6 @@ public abstract class BaseMessageBodyReader
 		}
 
 		return null;
-	}
-
-	private ObjectMapper _getObjectMapper(Class<?> clazz) {
-		ContextResolver<? extends ObjectMapper> contextResolver =
-			_providers.getContextResolver(_contextType, _mediaType);
-
-		if (contextResolver != null) {
-			ObjectMapper objectMapper = contextResolver.getContext(clazz);
-
-			if (objectMapper != null) {
-				return objectMapper;
-			}
-		}
-
-		throw new InternalServerErrorException(
-			"Unable to generate object mapper for class " + clazz);
 	}
 
 	private boolean _isCreateOrUpdateMethod(String method) {

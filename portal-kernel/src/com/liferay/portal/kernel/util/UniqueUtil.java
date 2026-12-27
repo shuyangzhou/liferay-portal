@@ -16,7 +16,7 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 public class UniqueUtil {
 
 	public static String getUniqueValue(
-			String languageKey,
+			String languageKey, int maxLength,
 			UnsafeFunction<String, Boolean, PortalException> unsafeFunction,
 			String value)
 		throws PortalException {
@@ -24,17 +24,42 @@ public class UniqueUtil {
 		String languageValue = LanguageUtil.get(
 			LocaleUtil.getSiteDefault(), languageKey);
 
-		String uniqueValue = StringUtil.appendParentheticalSuffix(
-			value, languageValue);
+		String uniqueValue = _appendSuffix(maxLength, languageValue, value);
 
 		for (int i = 1;; i++) {
 			if (unsafeFunction.apply(uniqueValue)) {
 				return uniqueValue;
 			}
 
-			uniqueValue = StringUtil.appendParentheticalSuffix(
-				value, languageValue + StringPool.SPACE + i);
+			uniqueValue = _appendSuffix(
+				maxLength, languageValue + StringPool.SPACE + i, value);
 		}
+	}
+
+	public static String getUniqueValue(
+			String languageKey,
+			UnsafeFunction<String, Boolean, PortalException> unsafeFunction,
+			String value)
+		throws PortalException {
+
+		return getUniqueValue(
+			languageKey, Integer.MAX_VALUE, unsafeFunction, value);
+	}
+
+	private static String _appendSuffix(
+		int maxLength, String suffix, String value) {
+
+		String valueWithSuffix = StringUtil.appendParentheticalSuffix(
+			value, suffix);
+
+		int excessLength = valueWithSuffix.length() - maxLength;
+
+		if (excessLength <= 0) {
+			return valueWithSuffix;
+		}
+
+		return StringUtil.appendParentheticalSuffix(
+			value.substring(0, value.length() - excessLength), suffix);
 	}
 
 }

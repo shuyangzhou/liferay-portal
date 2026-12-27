@@ -105,11 +105,6 @@ public class LayoutRevisionAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return LayoutRevision.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "edit-layout";
 	}

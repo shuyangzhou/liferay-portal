@@ -47,7 +47,7 @@ public class BeanPortlet {
 		boolean asyncSupported,
 		Map<BeanPortletMethodType, List<BeanPortletMethod>> beanMethodMap,
 		Map<String, List<String>> containerRuntimeOptions,
-		Map<String, String> descriptions, String displayCategory,
+		Map<String, String> descriptions, Set<String> displayCategories,
 		Map<String, String> displayNames, int expirationCache,
 		Map<String, String> initParams, Map<String, String> keywords,
 		Map<String, Set<String>> liferayConfiguration,
@@ -67,7 +67,7 @@ public class BeanPortlet {
 		_beanMethodMap = beanMethodMap;
 		_containerRuntimeOptions = containerRuntimeOptions;
 		_descriptions = descriptions;
-		_displayCategory = displayCategory;
+		_displayCategories = displayCategories;
 		_displayNames = displayNames;
 		_expirationCache = expirationCache;
 		_initParams = initParams;
@@ -93,14 +93,15 @@ public class BeanPortlet {
 
 	public BeanPortlet(
 		Map<BeanPortletMethodType, List<BeanPortletMethod>> beanMethodMap,
-		String displayCategory, Map<String, Set<String>> liferayConfiguration,
-		String portletName, Set<QName> supportedProcessingEvents,
+		Set<String> displayCategories,
+		Map<String, Set<String>> liferayConfiguration, String portletName,
+		Set<QName> supportedProcessingEvents,
 		Set<QName> supportedPublishingEvents) {
 
 		this(
 			false, beanMethodMap, Collections.emptyMap(),
-			Collections.emptyMap(), displayCategory, Collections.emptyMap(), 0,
-			Collections.emptyMap(), Collections.emptyMap(),
+			Collections.emptyMap(), displayCategories, Collections.emptyMap(),
+			0, Collections.emptyMap(), Collections.emptyMap(),
 			liferayConfiguration, MultipartConfig.UNSUPPORTED, null,
 			Collections.emptySet(), portletName, Collections.emptyMap(), null,
 			null, Collections.emptyMap(), Collections.emptyMap(),
@@ -128,10 +129,6 @@ public class BeanPortlet {
 
 	public Map<String, String> getDescriptions() {
 		return _descriptions;
-	}
-
-	public String getDisplayCategory() {
-		return _displayCategory;
 	}
 
 	public Map<String, String> getDisplayNames() {
@@ -220,13 +217,6 @@ public class BeanPortlet {
 
 		// com.liferay
 
-		String displayCategory = getDisplayCategory();
-
-		if (displayCategory != null) {
-			dictionary.put(
-				"com.liferay.portlet.display-category", displayCategory);
-		}
-
 		Map<String, Set<String>> liferayConfiguration =
 			getLiferayConfiguration();
 
@@ -246,6 +236,11 @@ public class BeanPortlet {
 
 				dictionary.put(entry.getKey(), value);
 			}
+		}
+
+		if (_displayCategories != null) {
+			dictionary.put(
+				"com.liferay.portlet.display-category", _displayCategories);
 		}
 
 		// jakarta.portlet.async-supported
@@ -316,6 +311,10 @@ public class BeanPortlet {
 				String valueType = event.getValueType();
 
 				if (valueType != null) {
+					if (Validator.isNull(eventQName.getNamespaceURI())) {
+						eventDefinitionSB.append(";");
+					}
+
 					eventDefinitionSB.append(";");
 					eventDefinitionSB.append(valueType);
 				}
@@ -740,7 +739,7 @@ public class BeanPortlet {
 		_beanMethodMap;
 	private final Map<String, List<String>> _containerRuntimeOptions;
 	private final Map<String, String> _descriptions;
-	private final String _displayCategory;
+	private final Set<String> _displayCategories;
 	private final Map<String, String> _displayNames;
 	private final int _expirationCache;
 	private final Map<String, String> _initParams;

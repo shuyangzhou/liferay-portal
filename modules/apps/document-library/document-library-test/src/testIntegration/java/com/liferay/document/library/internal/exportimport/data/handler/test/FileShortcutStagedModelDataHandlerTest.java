@@ -13,9 +13,9 @@ import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLAppServiceUtil;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileShortcutLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
-import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -34,6 +35,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.HashMap;
@@ -110,16 +112,44 @@ public class FileShortcutStagedModelDataHandlerTest
 		FileShortcut fileShortcut = (FileShortcut)addStagedModel(
 			stagingGroup, dependentStagedModelsMap);
 
-		initExport();
+		exportImportStagedModel(fileShortcut);
 
-		StagedModelDataHandlerUtil.exportStagedModel(
-			portletDataContext, fileShortcut);
+		DLFileShortcut importedDLFileShortcut =
+			DLFileShortcutLocalServiceUtil.getDLFileShortcutByUuidAndGroupId(
+				fileShortcut.getUuid(), liveGroup.getGroupId());
+
+		FileEntry importedFileEntry =
+			DLAppLocalServiceUtil.getFileEntryByUuidAndGroupId(
+				fileEntry.getUuid(), liveGroup.getGroupId());
+
+		Assert.assertEquals(
+			importedFileEntry.getFileEntryId(),
+			importedDLFileShortcut.getToFileEntryId());
+	}
+
+	@Test
+	public void testFileEntryExpired() throws Exception {
+		FileEntry fileEntry = _addFileEntry();
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId(), TestPropsValues.getUserId());
+
+		FileShortcut fileShortcut = DLAppLocalServiceUtil.addFileShortcut(
+			null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			fileEntry.getFileEntryId(), serviceContext);
+
+		FileVersion fileVersion = fileEntry.getFileVersion();
+
+		DLFileEntryLocalServiceUtil.updateStatus(
+			TestPropsValues.getUserId(), fileVersion.getFileVersionId(),
+			WorkflowConstants.STATUS_EXPIRED, serviceContext, new HashMap<>());
+
+		exportStagedModel(fileShortcut);
 
 		try (SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
-			FileShortcut exportedFileShortcut =
-				(FileShortcut)readExportedStagedModel(fileShortcut);
-
-			Assert.assertNull(exportedFileShortcut);
+			Assert.assertNull(readExportedStagedModel(fileShortcut));
 		}
 	}
 

@@ -5,17 +5,10 @@
 
 package com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki;
 
-import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
-
 /**
  * @author Miguel Pastor
  */
 public class XWikiInterwikiLinkNode extends InterwikiLinkNode {
-
-	@Override
-	public void accept(ASTVisitor astVisitor) {
-		astVisitor.visit(this);
-	}
 
 	@Override
 	public String getBaseURL() {

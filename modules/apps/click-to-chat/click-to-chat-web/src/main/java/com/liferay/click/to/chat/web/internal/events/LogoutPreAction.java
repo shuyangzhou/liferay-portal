@@ -48,8 +48,7 @@ public class LogoutPreAction extends Action {
 			ClickToChatConfigurationUtil.getClickToChatConfiguration(
 				companyId, groupId);
 
-		if ((clickToChatConfiguration == null) ||
-			!clickToChatConfiguration.enabled() ||
+		if (!clickToChatConfiguration.enabled() ||
 			!StringUtil.equals(
 				clickToChatConfiguration.chatProviderId(), "intercom")) {
 

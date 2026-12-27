@@ -18,7 +18,7 @@ import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -176,8 +176,8 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 			oAuth2JSONWSConfiguration.sapEntryOAuth2Prefix();
 
 		_activationScope.add(
-			bundleContext.registerService(
-				ModelListener.class, new SAPEntryModelListener(this), null));
+			ModelListenerRegistrationUtil.register(
+				bundleContext, new SAPEntryModelListener(this), null));
 		_activationScope.add(
 			bundleContext.registerService(
 				PortalInstanceLifecycleListener.class,

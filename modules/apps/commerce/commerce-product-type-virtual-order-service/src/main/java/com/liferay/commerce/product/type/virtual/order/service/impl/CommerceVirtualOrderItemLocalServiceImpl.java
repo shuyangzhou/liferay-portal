@@ -48,6 +48,7 @@ import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.io.File;
@@ -56,11 +57,9 @@ import java.io.InputStream;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLConnection;
 
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -261,7 +260,7 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 				commerceVirtualOrderItemFileEntryId);
 
 		InputStream contentInputStream;
-		String extension = StringPool.BLANK;
+		String extension = null;
 
 		if (commerceVirtualOrderItemFileEntry.getFileEntryId() > 0) {
 			FileEntry fileEntry =
@@ -275,43 +274,40 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 			contentInputStream = _getContentInputStream(
 				commerceVirtualOrderItem.getCompanyId(),
 				commerceVirtualOrderItemFileEntry.getUrl());
-
-			String mimeType = URLConnection.guessContentTypeFromStream(
-				contentInputStream);
-
-			Set<String> extensions = MimeTypesUtil.getExtensions(mimeType);
-
-			if (!extensions.isEmpty()) {
-				Iterator<String> iterator = extensions.iterator();
-
-				extension = iterator.next();
-			}
 		}
 
-		CommerceOrderItem commerceOrderItem =
-			commerceVirtualOrderItem.getCommerceOrderItem();
+		File tempFolder = _file.createTempFolder();
 
-		String fileName = _file.getShortFileName(
-			commerceOrderItem.getNameCurrentValue() + StringPool.PERIOD +
-				extension);
+		try {
+			File tempFile = new File(tempFolder, tempFolder.getName());
 
-		File tempFile = _file.createTempFile(contentInputStream);
+			_file.write(tempFile, contentInputStream);
 
-		if (!Validator.isFileName(fileName)) {
+			if (extension == null) {
+				extension = _getExtension(
+					tempFile, commerceVirtualOrderItemFileEntry.getUrl());
+			}
+
+			CommerceOrderItem commerceOrderItem =
+				commerceVirtualOrderItem.getCommerceOrderItem();
+
+			String fileName = _file.getShortFileName(
+				commerceOrderItem.getNameCurrentValue() + StringPool.PERIOD +
+					extension);
+
+			File file = new File(tempFolder, fileName);
+
+			if (Validator.isFileName(fileName) && tempFile.renameTo(file)) {
+				return file;
+			}
+
 			return tempFile;
 		}
+		catch (Exception exception) {
+			_file.deltree(tempFolder);
 
-		File file = new File(tempFile.getParent(), fileName);
-
-		if (file.exists() && !file.delete()) {
-			throw new IOException();
+			throw exception;
 		}
-
-		if (!tempFile.renameTo(file)) {
-			file = tempFile;
-		}
-
-		return file;
 	}
 
 	@Override
@@ -569,6 +565,23 @@ public class CommerceVirtualOrderItemLocalServiceImpl
 		}
 
 		throw new CommerceVirtualOrderItemUrlException();
+	}
+
+	private String _getExtension(File file, String urlString) throws Exception {
+		URL url = new URL(urlString);
+
+		String path = StringUtil.toLowerCase(url.getPath());
+
+		Set<String> extensions = MimeTypesUtil.getExtensions(
+			MimeTypesUtil.getContentType(file, path));
+
+		for (String extension : extensions) {
+			if ((extensions.size() == 1) || path.endsWith(extension)) {
+				return extension.substring(1);
+			}
+		}
+
+		return StringPool.BLANK;
 	}
 
 	private DSLQuery _getOverrideCPInstanceIdsDSLQuery() {

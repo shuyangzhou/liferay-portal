@@ -134,6 +134,13 @@ public class URLBuilderTest {
 	@Test
 	public void testRemoveParameter() {
 		Assert.assertEquals(
+			"http://test.com?a=abc==&b=id=5",
+			URLBuilder.create(
+				"http://test.com?a=abc==&testKey=testValue&b=id=5"
+			).removeParameter(
+				"testKey"
+			).build());
+		Assert.assertEquals(
 			"http://test.com",
 			URLBuilder.create(
 				"http://test.com?testKey=testValue"
@@ -144,6 +151,13 @@ public class URLBuilderTest {
 
 	@Test
 	public void testRemoveParameterWithAnchor() {
+		Assert.assertEquals(
+			"http://test.com#/list?testKey=testValue",
+			URLBuilder.create(
+				"http://test.com#/list?testKey=testValue"
+			).removeParameter(
+				"testKey"
+			).build());
 		Assert.assertEquals(
 			"http://test.com#TestAnchor",
 			URLBuilder.create(

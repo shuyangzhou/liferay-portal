@@ -48,12 +48,6 @@ public class ExportImportPathUtil {
 	public static final String PATH_PREFIX_SERVICE = "service";
 
 	public static String getCompanyModelPath(
-		long companyId, String className, long classPK) {
-
-		return getCompanyModelPath(companyId, className, Long.valueOf(classPK));
-	}
-
-	public static String getCompanyModelPath(
 		long companyId, String className, Serializable classPK) {
 
 		return getModelPath(

@@ -846,9 +846,6 @@ public class AssetHelperImpl implements AssetHelper {
 
 			queryConfig.setScoreEnabled(false);
 		}
-		else {
-			searchContext.setLike(true);
-		}
 
 		new SearchRequestBuilder(
 			searchContext

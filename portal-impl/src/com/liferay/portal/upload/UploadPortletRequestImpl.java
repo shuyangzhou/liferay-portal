@@ -145,26 +145,6 @@ public class UploadPortletRequestImpl
 	}
 
 	@Override
-	public InputStream[] getFilesAsStream(String name) throws IOException {
-		return getFilesAsStream(name, true);
-	}
-
-	@Override
-	public InputStream[] getFilesAsStream(String name, boolean deleteOnClose)
-		throws IOException {
-
-		InputStream[] inputStreams = _uploadServletRequest.getFilesAsStream(
-			_namespace.concat(name), deleteOnClose);
-
-		if (inputStreams == null) {
-			inputStreams = _uploadServletRequest.getFilesAsStream(
-				name, deleteOnClose);
-		}
-
-		return inputStreams;
-	}
-
-	@Override
 	public String getFullFileName(String name) {
 		String fullFileName = _uploadServletRequest.getFullFileName(
 			_namespace.concat(name));

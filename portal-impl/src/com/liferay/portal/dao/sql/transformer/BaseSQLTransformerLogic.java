@@ -9,6 +9,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.internal.dao.sql.transformer.SQLFunctionTransformer;
+import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.function.Function;
@@ -40,6 +41,10 @@ public abstract class BaseSQLTransformerLogic implements SQLTransformerLogic {
 			new SQLFunctionTemplate(
 				StandardBasicTypes.STRING,
 				castClobTextFunction.apply("CAST_CLOB_TEXT(?1)")));
+	}
+
+	protected BaseSQLTransformerLogic(DB db) {
+		_db = db;
 	}
 
 	protected Function<String, String> getAggregationFunction() {
@@ -77,7 +82,7 @@ public abstract class BaseSQLTransformerLogic implements SQLTransformerLogic {
 	protected Function<String, String> getBooleanFunction() {
 		return (String sql) -> StringUtil.replace(
 			sql, new String[] {"[$FALSE$]", "[$TRUE$]"},
-			new String[] {"false", "true"});
+			new String[] {_db.getTemplateFalse(), _db.getTemplateTrue()});
 	}
 
 	protected Function<String, String> getCastClobTextFunction() {
@@ -360,6 +365,7 @@ public abstract class BaseSQLTransformerLogic implements SQLTransformerLogic {
 
 	private static final String _LOWER_OPEN = "lower(";
 
+	private final DB _db;
 	private Function[] _functions;
 
 }

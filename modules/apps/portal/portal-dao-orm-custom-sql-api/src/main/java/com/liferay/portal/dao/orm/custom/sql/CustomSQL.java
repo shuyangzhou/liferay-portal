@@ -56,21 +56,9 @@ public interface CustomSQL {
 
 	public String[] keywords(String[] keywordsArray, boolean lowerCase);
 
-	public String removeGroupBy(String sql);
-
-	public String removeOrderBy(String sql);
-
 	public String replaceAndOperator(String sql, boolean andOperator);
 
-	public String replaceGroupBy(String sql, String groupBy);
-
 	public String replaceIsNull(String sql);
-
-	public String replaceKeywords(
-		String sql, String field, boolean last, int[] values);
-
-	public String replaceKeywords(
-		String sql, String field, boolean last, long[] values);
 
 	public String replaceKeywords(
 		String sql, String field, String operator, boolean last,

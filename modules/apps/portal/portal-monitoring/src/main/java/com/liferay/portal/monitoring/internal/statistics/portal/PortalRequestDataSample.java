@@ -32,26 +32,6 @@ public class PortalRequestDataSample extends BaseDataSample {
 		setUser(user);
 	}
 
-	public String getReferer() {
-		return _referer;
-	}
-
-	public String getRemoteAddr() {
-		return _remoteAddr;
-	}
-
-	public String getRequestURL() {
-		return _requestURL;
-	}
-
-	public int getStatusCode() {
-		return _statusCode;
-	}
-
-	public String getUserAgent() {
-		return _userAgent;
-	}
-
 	public void setStatusCode(int statusCode) {
 		_statusCode = statusCode;
 	}

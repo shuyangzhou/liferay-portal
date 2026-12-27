@@ -17,17 +17,6 @@ import com.liferay.portal.reports.engine.console.model.Source;
 public class SourcePermissionChecker {
 
 	public static boolean contains(
-			PermissionChecker permissionChecker, long sourceId, String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<Source> modelResourcePermission =
-			_sourceModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, sourceId, actionId);
-	}
-
-	public static boolean contains(
 			PermissionChecker permissionChecker, Source source, String actionId)
 		throws PortalException {
 

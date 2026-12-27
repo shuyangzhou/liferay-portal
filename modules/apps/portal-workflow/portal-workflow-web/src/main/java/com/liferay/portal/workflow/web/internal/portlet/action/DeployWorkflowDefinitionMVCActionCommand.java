@@ -5,7 +5,6 @@
 
 package com.liferay.portal.workflow.web.internal.portlet.action;
 
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -22,7 +21,6 @@ import com.liferay.portal.kernel.workflow.WorkflowDefinitionTitleException;
 import com.liferay.portal.kernel.workflow.WorkflowException;
 import com.liferay.portal.workflow.constants.WorkflowPortletKeys;
 import com.liferay.portal.workflow.constants.WorkflowWebKeys;
-import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -83,7 +81,7 @@ public class DeployWorkflowDefinitionMVCActionCommand
 		}
 
 		WorkflowDefinition workflowDefinition =
-			unproxiedWorkflowDefinitionManager.deployWorkflowDefinition(
+			workflowDefinitionManager.deployWorkflowDefinition(
 				content.getBytes(), themeDisplay.getCompanyId(), null, name,
 				getTitle(titleMap), themeDisplay.getUserId());
 
@@ -96,8 +94,8 @@ public class DeployWorkflowDefinitionMVCActionCommand
 		long companyId, String name) {
 
 		try {
-			return unproxiedWorkflowDefinitionManager.
-				getLatestWorkflowDefinition(companyId, name);
+			return workflowDefinitionManager.getLatestWorkflowDefinition(
+				companyId, name);
 		}
 		catch (WorkflowException workflowException) {
 			if (_log.isDebugEnabled()) {
@@ -139,8 +137,7 @@ public class DeployWorkflowDefinitionMVCActionCommand
 		throws WorkflowDefinitionFileException {
 
 		try {
-			unproxiedWorkflowDefinitionManager.validateWorkflowDefinition(
-				bytes);
+			workflowDefinitionManager.validateWorkflowDefinition(bytes);
 		}
 		catch (WorkflowException workflowException) {
 			String message = language.get(
@@ -153,13 +150,7 @@ public class DeployWorkflowDefinitionMVCActionCommand
 	}
 
 	@Reference
-	protected Language language;
-
-	@Reference
 	protected Localization localization;
-
-	@Reference
-	protected WorkflowDefinitionManager unproxiedWorkflowDefinitionManager;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DeployWorkflowDefinitionMVCActionCommand.class);

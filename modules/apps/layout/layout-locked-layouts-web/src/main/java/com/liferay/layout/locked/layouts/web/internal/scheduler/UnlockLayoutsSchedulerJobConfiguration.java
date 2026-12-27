@@ -53,14 +53,11 @@ public class UnlockLayoutsSchedulerJobConfiguration
 					_configurationProvider.getCompanyConfiguration(
 						LockedLayoutsCompanyConfiguration.class, companyId);
 
-			if (!lockedLayoutsCompanyConfiguration.
-					allowAutomaticUnlockingProcess()) {
-
-				return;
-			}
-
 			_layoutLockManager.unlockLayouts(
-				companyId, lockedLayoutsCompanyConfiguration.autosaveMinutes());
+				companyId,
+				lockedLayoutsCompanyConfiguration.
+					allowAutomaticUnlockingProcess(),
+				lockedLayoutsCompanyConfiguration.autosaveMinutes());
 		};
 	}
 

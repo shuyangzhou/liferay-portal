@@ -100,12 +100,6 @@ public interface PortletDataHandler {
 
 	public PortletDataHandlerControl[]
 			getExportConfigurationPortletDataHandlerControls(
-				long companyId, long groupId, Portlet portlet,
-				boolean privateLayout)
-		throws Exception;
-
-	public PortletDataHandlerControl[]
-			getExportConfigurationPortletDataHandlerControls(
 				long companyId, long groupId, Portlet portlet, long plid,
 				boolean privateLayout)
 		throws Exception;

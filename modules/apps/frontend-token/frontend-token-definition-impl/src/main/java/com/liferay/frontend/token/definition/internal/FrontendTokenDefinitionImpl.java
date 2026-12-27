@@ -135,7 +135,7 @@ public class FrontendTokenDefinitionImpl implements FrontendTokenDefinition {
 	protected JSONLocalizer createJSONLocalizer(JSONObject jsonObject) {
 		return new JSONLocalizer(
 			_jsonFactory.looseSerializeDeep(jsonObject), _jsonFactory,
-			_resourceBundleLoader, _themeId);
+			_resourceBundleLoader);
 	}
 
 	private Map<String, String> _getCSSVariables() {

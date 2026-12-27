@@ -10,7 +10,7 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
@@ -46,7 +46,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 /**
@@ -363,13 +362,10 @@ public class RedirectNotFoundEntryLocalServiceTest {
 	}
 
 	private AutoCloseable _registerRedirectNotFoundEntryModelListener() {
-		BundleContext bundleContext = BundleContextTestUtil.getBundleContext(
-			RedirectNotFoundEntryLocalServiceTest.class);
-
 		ServiceRegistration<?> serviceRegistration =
-			bundleContext.registerService(
-				(Class<ModelListener<RedirectNotFoundEntry>>)
-					(Class<?>)ModelListener.class,
+			ModelListenerRegistrationUtil.register(
+				BundleContextTestUtil.getBundleContext(
+					RedirectNotFoundEntryLocalServiceTest.class),
 				new BaseModelListener<RedirectNotFoundEntry>() {
 
 					@Override

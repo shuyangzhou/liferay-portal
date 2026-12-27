@@ -5,11 +5,10 @@
 
 package com.liferay.document.library.web.internal.info.display.url.provider;
 
-import com.liferay.document.library.constants.DLPortletKeys;
+import com.liferay.document.library.web.internal.util.DLAdminPortletURLUtil;
 import com.liferay.info.display.url.provider.InfoEditURLProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -22,7 +21,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,20 +42,10 @@ public class FileEntryAssetInfoEditURLProvider
 	public String getURL(
 		FileEntry fileEntry, HttpServletRequest httpServletRequest) {
 
-		Group group = _groupLocalService.fetchGroup(fileEntry.getGroupId());
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (group.isCompany()) {
-			group = themeDisplay.getScopeGroup();
-		}
-
 		PortletURL portletURL = PortletURLBuilder.create(
-			_portal.getControlPanelPortletURL(
-				httpServletRequest, group, DLPortletKeys.DOCUMENT_LIBRARY_ADMIN,
-				0, 0, PortletRequest.RENDER_PHASE)
+			DLAdminPortletURLUtil.getPortletURL(
+				_groupLocalService.fetchGroup(fileEntry.getGroupId()),
+				httpServletRequest)
 		).setMVCRenderCommandName(
 			"/document_library/edit_file_entry"
 		).buildPortletURL();
@@ -65,6 +53,10 @@ public class FileEntryAssetInfoEditURLProvider
 		String redirect = ParamUtil.getString(httpServletRequest, "redirect");
 
 		if (Validator.isNull(redirect)) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
 			Layout layout = themeDisplay.getLayout();
 
 			if (layout.isTypeAssetDisplay()) {

@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.workflow.kaleo.metrics.integration.helper.IndexerHelper;
 import com.liferay.portal.workflow.kaleo.model.KaleoDefinitionVersion;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstance;
-import com.liferay.portal.workflow.kaleo.service.KaleoInstanceLocalService;
 import com.liferay.portal.workflow.metrics.search.index.InstanceWorkflowMetricsIndexer;
 
 import java.time.Duration;
@@ -61,11 +60,7 @@ public class KaleoInstanceModelListener
 	public void onBeforeUpdate(
 		KaleoInstance originalKaleoInstance, KaleoInstance kaleoInstance) {
 
-		KaleoInstance currentKaleoInstance =
-			_kaleoInstanceLocalService.fetchKaleoInstance(
-				kaleoInstance.getKaleoInstanceId());
-
-		if (!currentKaleoInstance.isCompleted() &&
+		if (!originalKaleoInstance.isCompleted() &&
 			kaleoInstance.isCompleted()) {
 
 			Date createDate = kaleoInstance.getCreateDate();
@@ -98,8 +93,5 @@ public class KaleoInstanceModelListener
 
 	@Reference
 	private InstanceWorkflowMetricsIndexer _instanceWorkflowMetricsIndexer;
-
-	@Reference
-	private KaleoInstanceLocalService _kaleoInstanceLocalService;
 
 }

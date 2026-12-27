@@ -18,30 +18,14 @@ import java.util.Comparator;
 public class CommerceShippingOptionPriorityComparator
 	implements Comparator<CommerceShippingOption>, Serializable {
 
-	public CommerceShippingOptionPriorityComparator() {
-		_ascending = false;
-	}
-
-	public CommerceShippingOptionPriorityComparator(boolean ascending) {
-		_ascending = ascending;
-	}
-
 	@Override
 	public int compare(
 		CommerceShippingOption commerceShippingOption1,
 		CommerceShippingOption commerceShippingOption2) {
 
-		int value = Double.compare(
-			commerceShippingOption1.getPriority(),
-			commerceShippingOption2.getPriority());
-
-		if (_ascending) {
-			return value;
-		}
-
-		return Math.negateExact(value);
+		return Double.compare(
+			commerceShippingOption2.getPriority(),
+			commerceShippingOption1.getPriority());
 	}
-
-	private final boolean _ascending;
 
 }

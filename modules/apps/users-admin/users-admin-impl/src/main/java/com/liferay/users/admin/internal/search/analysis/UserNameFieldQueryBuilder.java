@@ -12,14 +12,11 @@ import com.liferay.portal.kernel.search.MatchQuery;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.analysis.FieldQueryBuilder;
-import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.util.KeywordTokenizerUtil;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pei-Jung Lan
@@ -38,10 +35,7 @@ public class UserNameFieldQueryBuilder implements FieldQueryBuilder {
 		for (String token : tokens) {
 			token = StringUtil.removeChar(token, CharPool.PERCENT);
 
-			if (token.isEmpty() &&
-				!Objects.equals(
-					_searchEngineInformation.getVendorString(), "Solr")) {
-
+			if (token.isEmpty()) {
 				continue;
 			}
 
@@ -60,8 +54,5 @@ public class UserNameFieldQueryBuilder implements FieldQueryBuilder {
 
 		return matchQuery;
 	}
-
-	@Reference
-	private SearchEngineInformation _searchEngineInformation;
 
 }

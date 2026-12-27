@@ -221,6 +221,9 @@ public class WorkflowDefinitionResourceImpl
 			Boolean active, String scope, Pagination pagination, Sort[] sorts)
 		throws Exception {
 
+		String workflowDefinitionScope = GetterUtil.getString(
+			scope, WorkflowDefinitionConstants.SCOPE_ALL);
+
 		return Page.of(
 			HashMapBuilder.put(
 				"create",
@@ -258,13 +261,11 @@ public class WorkflowDefinitionResourceImpl
 					active, contextCompany.getCompanyId(),
 					pagination.getEndPosition(),
 					_toOrderByComparator((Sort)ArrayUtil.getValue(sorts, 0)),
-					GetterUtil.getString(
-						scope, WorkflowDefinitionConstants.SCOPE_ALL),
-					pagination.getStartPosition(), contextUser.getUserId()),
+					workflowDefinitionScope, pagination.getStartPosition(),
+					contextUser.getUserId()),
 				this::_toWorkflowDefinition),
 			pagination,
-			_workflowDefinitionManager.getLatestWorkflowDefinitionsCount(
-				active, contextCompany.getCompanyId()));
+			_getWorkflowDefinitionsCount(active, workflowDefinitionScope));
 	}
 
 	@Override
@@ -411,6 +412,21 @@ public class WorkflowDefinitionResourceImpl
 		return _localization.getXml(
 			workflowDefinition.getTitle_i18n(),
 			_language.getLanguageId(contextCompany.getLocale()), "title");
+	}
+
+	private int _getWorkflowDefinitionsCount(Boolean active, String scope) {
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setCompanyId(contextCompany.getCompanyId());
+		serviceContext.setUserId(contextUser.getUserId());
+
+		if (active == null) {
+			return _kaleoDefinitionLocalService.getScopeKaleoDefinitionsCount(
+				scope, serviceContext);
+		}
+
+		return _kaleoDefinitionLocalService.getScopeKaleoDefinitionsCount(
+			scope, active, serviceContext);
 	}
 
 	private OrderByComparator

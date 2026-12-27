@@ -28,18 +28,6 @@ public class DefinitionPermissionChecker {
 			permissionChecker, definition, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long definitionId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<Definition> modelResourcePermission =
-			_definitionModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, definitionId, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<Definition>>
 		_definitionModelResourcePermissionSnapshot = new Snapshot<>(
 			DefinitionPermissionChecker.class,

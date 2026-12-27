@@ -43,10 +43,8 @@ import com.liferay.portal.kernel.service.permission.UserGroupRolePermissionUtil;
 import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
 import com.liferay.portal.kernel.service.persistence.CompanyPersistence;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
@@ -1196,12 +1194,6 @@ public class GroupServiceImpl extends GroupServiceBaseImpl {
 
 				return null;
 			});
-	}
-
-	protected Map<Locale, String> getLocalizationMap(String value) {
-		return HashMapBuilder.put(
-			LocaleUtil.getDefault(), value
-		).build();
 	}
 
 	private void _checkDefaultSiteRoleIds(Group group, String typeSettings)

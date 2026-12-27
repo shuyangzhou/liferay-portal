@@ -108,13 +108,7 @@ public class FaviconServlet extends HttpServlet {
 			return faviconURL;
 		}
 
-		faviconURL = layoutSet.getFaviconURL();
-
-		if (Validator.isNotNull(faviconURL)) {
-			return faviconURL;
-		}
-
-		return null;
+		return layoutSet.getFaviconURL();
 	}
 
 	private LayoutSet _getLayoutSet(LayoutSet layoutSet, String path) {

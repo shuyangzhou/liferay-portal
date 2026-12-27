@@ -76,14 +76,6 @@ public class ExportImportConfigurationParameterMapFactoryImpl
 				PortletDataHandlerKeys.DATA_STRATEGY_MIRROR_OVERWRITE
 			});
 
-		/*if (!parameterMap.containsKey(
-				PortletDataHandlerKeys.DELETE_MISSING_LAYOUTS)) {
-
-			parameterMap.put(
-				PortletDataHandlerKeys.DELETE_MISSING_LAYOUTS,
-				new String[] {Boolean.TRUE.toString()});
-		}*/
-
 		parameterMap.putIfAbsent(
 			PortletDataHandlerKeys.DELETE_LAYOUTS,
 			new String[] {Boolean.FALSE.toString()});
@@ -252,16 +244,11 @@ public class ExportImportConfigurationParameterMapFactoryImpl
 				String.valueOf(layoutSetPrototypeLinkEnabledParameter)
 			});
 
-		boolean layoutSetPrototypeSettingsParameter = false;
-
-		if (layoutSetPrototypeLinkEnabled != null) {
-			layoutSetPrototypeSettingsParameter =
-				layoutSetPrototypeLinkEnabled.booleanValue();
-		}
-
 		parameterMap.put(
 			PortletDataHandlerKeys.LAYOUT_SET_PROTOTYPE_SETTINGS,
-			new String[] {String.valueOf(layoutSetPrototypeSettingsParameter)});
+			new String[] {
+				String.valueOf(layoutSetPrototypeLinkEnabledParameter)
+			});
 
 		boolean layoutSetSettingsParameter = false;
 

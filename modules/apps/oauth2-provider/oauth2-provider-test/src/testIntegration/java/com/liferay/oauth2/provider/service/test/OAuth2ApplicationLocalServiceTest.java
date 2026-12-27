@@ -397,8 +397,6 @@ public class OAuth2ApplicationLocalServiceTest {
 			ConfigurationTestUtil.saveConfiguration(
 				configuration,
 				HashMapDictionaryBuilder.<String, Object>put(
-					"_portalK8sConfigMapModifier.cardinality.minimum", 0
-				).put(
 					"baseURL", "http://" + RandomTestUtil.randomString()
 				).put(
 					"companyId", TestPropsValues.getCompanyId()

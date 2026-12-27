@@ -269,9 +269,7 @@ public class InfoFormUtil {
 				).put(
 					"typeOptions",
 					JSONUtil.put(
-						"inline",
-						() -> GetterUtil.getBoolean(
-							infoField.getAttribute(SelectInfoFieldType.INLINE))
+						"inline", false
 					).put(
 						"multiSelect", true
 					).put(

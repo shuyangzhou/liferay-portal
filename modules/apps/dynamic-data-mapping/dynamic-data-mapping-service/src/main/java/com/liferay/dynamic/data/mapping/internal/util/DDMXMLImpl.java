@@ -185,24 +185,10 @@ public class DDMXMLImpl implements DDMXML {
 		return getXML(null, fields);
 	}
 
-	public XMLSchema getXMLSchema() {
-		if (_xmlSchema == null) {
-			XMLSchemaImpl xmlSchemaImpl = new XMLSchemaImpl();
-
-			xmlSchemaImpl.setSchemaLanguage("http://www.w3.org/2001/XMLSchema");
-			xmlSchemaImpl.setSystemId(
-				"http://www.liferay.com/dtd/liferay-ddm-structure_6_2_0.xsd");
-
-			_xmlSchema = xmlSchemaImpl;
-		}
-
-		return _xmlSchema;
-	}
-
 	@Override
 	public String validateXML(String xml) throws PortalException {
 		try {
-			Document document = _saxReader.read(xml, getXMLSchema());
+			Document document = _saxReader.read(xml, _xmlSchema);
 
 			_validate(document);
 
@@ -312,6 +298,12 @@ public class DDMXMLImpl implements DDMXML {
 	@Reference
 	private SAXReader _saxReader;
 
-	private XMLSchema _xmlSchema;
+	private final XMLSchema _xmlSchema = new XMLSchemaImpl() {
+		{
+			setSchemaLanguage("http://www.w3.org/2001/XMLSchema");
+			setSystemId(
+				"http://www.liferay.com/dtd/liferay-ddm-structure_6_2_0.xsd");
+		}
+	};
 
 }

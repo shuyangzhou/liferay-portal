@@ -22,8 +22,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
@@ -93,10 +91,6 @@ public class LayoutDDMFormFieldTemplateContextContributor
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
 		HttpServletRequest httpServletRequest) {
 
-		if (_itemSelector == null) {
-			return null;
-		}
-
 		LayoutItemSelectorCriterion layoutItemSelectorCriterion =
 			new LayoutItemSelectorCriterion();
 
@@ -120,12 +114,7 @@ public class LayoutDDMFormFieldTemplateContextContributor
 
 		try {
 			JSONObject jsonObject = _jsonFactory.createJSONObject(value);
-
-			ServiceContext serviceContext =
-				ServiceContextThreadLocal.getServiceContext();
-
-			long groupId = GetterUtil.getLong(
-				defaultGroupId, serviceContext.getScopeGroupId());
+			long groupId = defaultGroupId;
 
 			if (jsonObject.has("groupId")) {
 				groupId = jsonObject.getLong("groupId");

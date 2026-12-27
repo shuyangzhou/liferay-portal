@@ -6,6 +6,7 @@
 package com.liferay.digital.signature.internal.manager;
 
 import com.liferay.digital.signature.exception.DSEnvelopeException;
+import com.liferay.digital.signature.internal.exception.DSHttpException;
 import com.liferay.digital.signature.internal.http.DSHttp;
 import com.liferay.digital.signature.manager.DSCustomFieldManager;
 import com.liferay.digital.signature.manager.DSEnvelopeManager;
@@ -84,16 +85,8 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 					}
 				});
 
-			DSEnvelope addedDSEnvelope = getDSEnvelope(
+			return getDSEnvelope(
 				companyId, groupId, dsEnvelopeId, "custom_fields,recipients");
-
-			if (Validator.isNull(addedDSEnvelope.getDSEnvelopeId())) {
-				throw new SystemException(
-					"Unable to read digital signature envelope " +
-						dsEnvelopeId);
-			}
-
-			return addedDSEnvelope;
 		}
 		catch (Exception exception1) {
 			try {
@@ -165,14 +158,22 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 		Matcher matcher = _pattern.matcher(GetterUtil.get(keywords, ""));
 
 		if (matcher.matches()) {
-			DSEnvelope dsEnvelope = getDSEnvelope(companyId, groupId, keywords);
-
-			if (Validator.isNull(dsEnvelope.getDSEnvelopeId())) {
-				return Page.of(Collections.emptyList(), pagination, 0);
+			try {
+				return Page.of(
+					Collections.singletonList(
+						getDSEnvelope(companyId, groupId, keywords)),
+					pagination, 1);
 			}
+			catch (DSHttpException dsHttpException) {
+				if (Objects.equals(
+						dsHttpException.getErrorCode(),
+						"ENVELOPE_DOES_NOT_EXIST")) {
 
-			return Page.of(
-				Collections.singletonList(dsEnvelope), pagination, 1);
+					return Page.of(Collections.emptyList(), pagination, 0);
+				}
+
+				throw dsHttpException;
+			}
 		}
 
 		String location = StringBundler.concat(
@@ -207,29 +208,29 @@ public class DSEnvelopeManagerImpl implements DSEnvelopeManager {
 			String voidedReason)
 		throws PortalException {
 
-		JSONObject jsonObject = _dsHttp.put(
-			companyId, groupId, "envelopes/" + dsEnvelopeId,
-			JSONUtil.put(
-				"status", "voided"
-			).put(
-				"voidedReason", voidedReason
-			));
-
-		String errorCode = jsonObject.getString("errorCode");
-
-		if (Validator.isNull(errorCode)) {
-			return;
+		try {
+			_dsHttp.put(
+				companyId, groupId, "envelopes/" + dsEnvelopeId,
+				JSONUtil.put(
+					"status", "voided"
+				).put(
+					"voidedReason", voidedReason
+				));
 		}
+		catch (DSHttpException dsHttpException) {
+			String message = StringBundler.concat(
+				"Unable to void digital signature envelope ", dsEnvelopeId,
+				": ", dsHttpException.getMessage());
 
-		String message = StringBundler.concat(
-			"Unable to void digital signature envelope ", dsEnvelopeId, ": ",
-			jsonObject.getString("message"));
+			if (Objects.equals(
+					dsHttpException.getErrorCode(),
+					"ENVELOPE_CANNOT_VOID_INVALID_STATE")) {
 
-		if (Objects.equals(errorCode, "ENVELOPE_CANNOT_VOID_INVALID_STATE")) {
-			throw new DSEnvelopeException.MustBeVoidable(message);
+				throw new DSEnvelopeException.MustBeVoidable(message);
+			}
+
+			throw new PortalException(message, dsHttpException);
 		}
-
-		throw new PortalException(message);
 	}
 
 	private List<DSDocument> _getDSDocuments(JSONArray jsonArray) {

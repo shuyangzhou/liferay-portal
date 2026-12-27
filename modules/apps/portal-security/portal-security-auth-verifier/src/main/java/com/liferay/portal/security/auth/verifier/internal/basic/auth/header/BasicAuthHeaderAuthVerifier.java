@@ -49,7 +49,6 @@ public class BasicAuthHeaderAuthVerifier implements AuthVerifier {
 				accessControlContext.getResponse());
 
 			if (credentials != null) {
-				authVerifierResult.setPassword(credentials[1]);
 				authVerifierResult.setPasswordBasedAuthentication(true);
 				authVerifierResult.setState(AuthVerifierResult.State.SUCCESS);
 				authVerifierResult.setUserId(Long.valueOf(credentials[0]));

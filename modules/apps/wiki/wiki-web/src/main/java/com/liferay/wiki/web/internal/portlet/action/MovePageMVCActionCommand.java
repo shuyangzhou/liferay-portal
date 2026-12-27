@@ -20,6 +20,7 @@ import com.liferay.wiki.exception.NoSuchNodeException;
 import com.liferay.wiki.exception.NoSuchPageException;
 import com.liferay.wiki.exception.PageContentException;
 import com.liferay.wiki.exception.PageTitleException;
+import com.liferay.wiki.exception.PageVersionException;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiPageService;
 
@@ -71,7 +72,8 @@ public class MovePageMVCActionCommand extends BaseMVCActionCommand {
 			}
 			else if (exception instanceof DuplicatePageException ||
 					 exception instanceof PageContentException ||
-					 exception instanceof PageTitleException) {
+					 exception instanceof PageTitleException ||
+					 exception instanceof PageVersionException) {
 
 				SessionErrors.add(actionRequest, exception.getClass());
 			}

@@ -62,9 +62,11 @@ import com.liferay.layout.list.retriever.ListObjectReferenceFactoryRegistry;
 import com.liferay.layout.manager.ContentManager;
 import com.liferay.layout.manager.LayoutLockManager;
 import com.liferay.layout.model.LayoutClassedModelUsage;
+import com.liferay.layout.model.LayoutClassedModelUsageTable;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRel;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
+import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelLocalService;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.layout.util.structure.CollectionStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.ContainerStyledLayoutStructureItem;
@@ -75,6 +77,7 @@ import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructureItemUtil;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -371,11 +374,6 @@ public class ContentManagerImpl implements ContentManager {
 	public void updateLayoutClassedModelUsage(
 		FragmentEntryLink fragmentEntryLink) {
 
-		_layoutClassedModelUsageLocalService.deleteLayoutClassedModelUsages(
-			String.valueOf(fragmentEntryLink.getFragmentEntryLinkId()),
-			_portal.getClassNameId(FragmentEntryLink.class.getName()),
-			fragmentEntryLink.getPlid());
-
 		Set<ClassedModelReference> classedModelReferences = new HashSet<>();
 
 		for (LayoutDisplayPageObjectProvider<?>
@@ -384,10 +382,7 @@ public class ContentManagerImpl implements ContentManager {
 						fragmentEntryLink)) {
 
 			classedModelReferences.add(
-				new ClassedModelReference(
-					layoutDisplayPageObjectProvider.getExternalReferenceCode(),
-					layoutDisplayPageObjectProvider.getClassNameId(),
-					layoutDisplayPageObjectProvider.getClassPK()));
+				_getClassedModelReference(layoutDisplayPageObjectProvider));
 		}
 
 		for (FragmentEntryLinkClassedModelReferenceContributor
@@ -398,15 +393,11 @@ public class ContentManagerImpl implements ContentManager {
 				classedModelReferences, fragmentEntryLink);
 		}
 
-		for (ClassedModelReference classedModelReference :
-				classedModelReferences) {
-
-			_addLayoutClassedModelUsage(
-				classedModelReference,
-				String.valueOf(fragmentEntryLink.getFragmentEntryLinkId()),
-				_portal.getClassNameId(FragmentEntryLink.class.getName()),
-				fragmentEntryLink.getGroupId(), fragmentEntryLink.getPlid());
-		}
+		_updateLayoutClassedModelUsages(
+			classedModelReferences,
+			String.valueOf(fragmentEntryLink.getFragmentEntryLinkId()),
+			_portal.getClassNameId(FragmentEntryLink.class.getName()),
+			fragmentEntryLink.getGroupId(), fragmentEntryLink.getPlid());
 	}
 
 	@Override
@@ -423,38 +414,38 @@ public class ContentManagerImpl implements ContentManager {
 			return;
 		}
 
-		String containerKey = String.valueOf(
-			layoutPageTemplateStructure.getLayoutPageTemplateStructureId());
+		Set<ClassedModelReference> classedModelReferences = new HashSet<>();
 
-		long containerTypeClassNameId = _portal.getClassNameId(
-			LayoutPageTemplateStructure.class.getName());
+		for (LayoutPageTemplateStructureRel curLayoutPageTemplateStructureRel :
+				_layoutPageTemplateStructureRelLocalService.
+					getLayoutPageTemplateStructureRels(
+						layoutPageTemplateStructure.
+							getLayoutPageTemplateStructureId())) {
 
-		_layoutClassedModelUsageLocalService.deleteLayoutClassedModelUsages(
-			containerKey, containerTypeClassNameId,
-			layoutPageTemplateStructure.getPlid());
+			if (curLayoutPageTemplateStructureRel.equals(
+					layoutPageTemplateStructureRel)) {
 
-		LayoutStructure layoutStructure = LayoutStructure.of(
-			layoutPageTemplateStructureRel.getData());
+				curLayoutPageTemplateStructureRel =
+					layoutPageTemplateStructureRel;
+			}
 
-		for (LayoutDisplayPageObjectProvider<?>
-				layoutDisplayPageObjectProvider :
-					_getLayoutMappedLayoutDisplayPageObjectProviders(
-						layoutPageTemplateStructure.getGroupId(),
-						layoutStructure)) {
+			LayoutStructure layoutStructure = LayoutStructure.of(
+				curLayoutPageTemplateStructureRel.getData());
 
-			_addLayoutClassedModelUsage(
-				new ClassedModelReference(
-					layoutDisplayPageObjectProvider.getExternalReferenceCode(),
-					layoutDisplayPageObjectProvider.getClassNameId(),
-					layoutDisplayPageObjectProvider.getClassPK()),
-				containerKey, containerTypeClassNameId,
-				layoutPageTemplateStructure.getGroupId(),
-				layoutPageTemplateStructure.getPlid());
+			classedModelReferences.addAll(
+				_getClassedModelReferences(
+					layoutPageTemplateStructure.getGroupId(), layoutStructure));
+
+			_addFormStyledLayoutStructureItemClassedModelReferences(
+				classedModelReferences, layoutStructure);
 		}
 
-		_addFormStyledLayoutStructureItemLayoutClassedModelUsages(
-			containerKey, containerTypeClassNameId,
-			layoutPageTemplateStructure.getGroupId(), layoutStructure,
+		_updateLayoutClassedModelUsages(
+			classedModelReferences,
+			String.valueOf(
+				layoutPageTemplateStructure.getLayoutPageTemplateStructureId()),
+			_portal.getClassNameId(LayoutPageTemplateStructure.class.getName()),
+			layoutPageTemplateStructure.getGroupId(),
 			layoutPageTemplateStructure.getPlid());
 	}
 
@@ -470,9 +461,9 @@ public class ContentManagerImpl implements ContentManager {
 		_serviceTrackerList.close();
 	}
 
-	private void _addFormStyledLayoutStructureItemLayoutClassedModelUsages(
-		String containerKey, long containerTypeClassNameId, long groupId,
-		LayoutStructure layoutStructure, long plid) {
+	private void _addFormStyledLayoutStructureItemClassedModelReferences(
+		Set<ClassedModelReference> classedModelReferences,
+		LayoutStructure layoutStructure) {
 
 		long classNameId = _portal.getClassNameId(
 			FormStyledLayoutStructureItem.class.getName());
@@ -487,41 +478,11 @@ public class ContentManagerImpl implements ContentManager {
 				continue;
 			}
 
-			_addLayoutClassedModelUsage(
+			classedModelReferences.add(
 				new ClassedModelReference(
-					null, classNameId,
-					formStyledLayoutStructureItem.getClassNameId()),
-				containerKey, containerTypeClassNameId, groupId, plid);
+					StringPool.BLANK, classNameId,
+					formStyledLayoutStructureItem.getClassNameId()));
 		}
-	}
-
-	private void _addLayoutClassedModelUsage(
-		ClassedModelReference classedModelReference, String containerKey,
-		long containerTypeClassNameId, long groupId, long plid) {
-
-		LayoutClassedModelUsage layoutClassedModelUsage =
-			_layoutClassedModelUsageLocalService.fetchLayoutClassedModelUsage(
-				groupId, classedModelReference.getClassExternalReferenceCode(),
-				classedModelReference.getClassNameId(),
-				classedModelReference.getClassPK(), containerKey,
-				containerTypeClassNameId, plid);
-
-		if (layoutClassedModelUsage != null) {
-			return;
-		}
-
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		if (serviceContext == null) {
-			serviceContext = new ServiceContext();
-		}
-
-		_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
-			groupId, classedModelReference.getClassExternalReferenceCode(),
-			classedModelReference.getClassNameId(),
-			classedModelReference.getClassPK(), containerKey,
-			containerTypeClassNameId, plid, serviceContext);
 	}
 
 	private LiferayRenderRequest _createRenderRequest(
@@ -972,6 +933,32 @@ public class ContentManagerImpl implements ContentManager {
 				themeDisplay));
 	}
 
+	private ClassedModelReference _getClassedModelReference(
+		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider) {
+
+		return new ClassedModelReference(
+			layoutDisplayPageObjectProvider.getExternalReferenceCode(),
+			layoutDisplayPageObjectProvider.getClassNameId(),
+			layoutDisplayPageObjectProvider.getClassPK());
+	}
+
+	private Set<ClassedModelReference> _getClassedModelReferences(
+		long groupId, LayoutStructure layoutStructure) {
+
+		Set<ClassedModelReference> classedModelReferences = new HashSet<>();
+
+		for (LayoutDisplayPageObjectProvider<?>
+				layoutDisplayPageObjectProvider :
+					_getLayoutMappedLayoutDisplayPageObjectProviders(
+						groupId, layoutStructure)) {
+
+			classedModelReferences.add(
+				_getClassedModelReference(layoutDisplayPageObjectProvider));
+		}
+
+		return classedModelReferences;
+	}
+
 	private Set<LayoutDisplayPageObjectProvider<?>>
 		_getFragmentEntryLinkMappedLayoutDisplayPageObjectProviders(
 			FragmentEntryLink fragmentEntryLink,
@@ -1176,6 +1163,14 @@ public class ContentManagerImpl implements ContentManager {
 
 		JSONArray mappedContentsJSONArray = _jsonFactory.createJSONArray();
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		Set<ClassedModelReference> classedModelReferences =
+			_getClassedModelReferences(
+				themeDisplay.getScopeGroupId(), layoutStructure);
+
 		Set<String> uniqueLayoutClassedModelUsageKeys = new HashSet<>();
 
 		List<String> restrictedPortletIds = _getRestrictedPortletIds(
@@ -1264,6 +1259,16 @@ public class ContentManagerImpl implements ContentManager {
 			if (layoutDisplayPageObjectProvider == null) {
 				_layoutClassedModelUsageLocalService.
 					deleteLayoutClassedModelUsage(layoutClassedModelUsage);
+
+				continue;
+			}
+
+			if ((layoutClassedModelUsage.getContainerType() ==
+					_portal.getClassNameId(
+						LayoutPageTemplateStructure.class.getName())) &&
+				!classedModelReferences.contains(
+					_getClassedModelReference(
+						layoutDisplayPageObjectProvider))) {
 
 				continue;
 			}
@@ -2021,14 +2026,8 @@ public class ContentManagerImpl implements ContentManager {
 			layoutStructure.getLayoutStructureItem(
 				assetListEntryUsage.getContainerKey());
 
-		if (layoutStructureItem == null) {
-			_assetListEntryUsageLocalService.deleteAssetListEntryUsage(
-				assetListEntryUsage);
-
-			return true;
-		}
-
-		if (layoutStructure.isItemMarkedForDeletion(
+		if ((layoutStructureItem == null) ||
+			layoutStructure.isItemMarkedForDeletion(
 				layoutStructureItem.getItemId()) ||
 			hiddenItemIds.contains(layoutStructureItem.getItemId())) {
 
@@ -2076,6 +2075,61 @@ public class ContentManagerImpl implements ContentManager {
 		}
 
 		return false;
+	}
+
+	private void _updateLayoutClassedModelUsages(
+		Set<ClassedModelReference> classedModelReferences, String containerKey,
+		long containerTypeClassNameId, long groupId, long plid) {
+
+		List<LayoutClassedModelUsage> layoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.dslQuery(
+				DSLQueryFactoryUtil.select(
+					LayoutClassedModelUsageTable.INSTANCE
+				).from(
+					LayoutClassedModelUsageTable.INSTANCE
+				).where(
+					LayoutClassedModelUsageTable.INSTANCE.containerKey.eq(
+						containerKey
+					).and(
+						LayoutClassedModelUsageTable.INSTANCE.containerType.eq(
+							containerTypeClassNameId)
+					).and(
+						LayoutClassedModelUsageTable.INSTANCE.plid.eq(plid)
+					)
+				));
+
+		for (LayoutClassedModelUsage layoutClassedModelUsage :
+				layoutClassedModelUsages) {
+
+			if (classedModelReferences.remove(
+					new ClassedModelReference(
+						layoutClassedModelUsage.getClassExternalReferenceCode(),
+						layoutClassedModelUsage.getClassNameId(),
+						layoutClassedModelUsage.getClassPK()))) {
+
+				continue;
+			}
+
+			_layoutClassedModelUsageLocalService.deleteLayoutClassedModelUsage(
+				layoutClassedModelUsage);
+		}
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		if (serviceContext == null) {
+			serviceContext = new ServiceContext();
+		}
+
+		for (ClassedModelReference classedModelReference :
+				classedModelReferences) {
+
+			_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
+				groupId, classedModelReference.getClassExternalReferenceCode(),
+				classedModelReference.getClassNameId(),
+				classedModelReference.getClassPK(), containerKey,
+				containerTypeClassNameId, plid, serviceContext);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -2150,6 +2204,10 @@ public class ContentManagerImpl implements ContentManager {
 	@Reference
 	private LayoutPageTemplateStructureLocalService
 		_layoutPageTemplateStructureLocalService;
+
+	@Reference
+	private LayoutPageTemplateStructureRelLocalService
+		_layoutPageTemplateStructureRelLocalService;
 
 	@Reference
 	private ListObjectReferenceFactoryRegistry

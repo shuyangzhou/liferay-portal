@@ -110,12 +110,16 @@ public class MoveKBFolderPortletConfigurationIcon
 	@Override
 	public boolean isShow(PortletRequest portletRequest) {
 		try {
+			KBFolder kbFolder = (KBFolder)portletRequest.getAttribute(
+				KBWebKeys.KNOWLEDGE_BASE_PARENT_KB_FOLDER);
+
+			if (kbFolder == null) {
+				return false;
+			}
+
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)portletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
-
-			KBFolder kbFolder = (KBFolder)portletRequest.getAttribute(
-				KBWebKeys.KNOWLEDGE_BASE_PARENT_KB_FOLDER);
 
 			return _kbFolderModelResourcePermission.contains(
 				themeDisplay.getPermissionChecker(), kbFolder,

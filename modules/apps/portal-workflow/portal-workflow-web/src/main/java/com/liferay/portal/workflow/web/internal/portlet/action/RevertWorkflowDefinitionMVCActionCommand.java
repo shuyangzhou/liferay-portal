@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.workflow.WorkflowDefinitionFileException;
 import com.liferay.portal.kernel.workflow.WorkflowException;
 import com.liferay.portal.workflow.constants.WorkflowPortletKeys;
 import com.liferay.portal.workflow.constants.WorkflowWebKeys;
-import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -31,7 +30,6 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Inácio Nery
@@ -68,7 +66,7 @@ public class RevertWorkflowDefinitionMVCActionCommand
 			actionRequest, "previousVersion");
 
 		WorkflowDefinition previousWorkflowDefinition =
-			_workflowDefinitionManager.liberalGetWorkflowDefinition(
+			workflowDefinitionManager.liberalGetWorkflowDefinition(
 				themeDisplay.getCompanyId(), previousName, previousVersion);
 
 		actionRequest.setAttribute(
@@ -157,8 +155,5 @@ public class RevertWorkflowDefinitionMVCActionCommand
 		return DateFormatFactoryUtil.getSimpleDateFormat(
 			"MMM d, yyyy, HH:mm", locale);
 	}
-
-	@Reference
-	private WorkflowDefinitionManager _workflowDefinitionManager;
 
 }

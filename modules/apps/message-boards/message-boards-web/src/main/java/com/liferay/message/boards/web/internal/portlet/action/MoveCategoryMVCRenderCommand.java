@@ -6,6 +6,8 @@
 package com.liferay.message.boards.web.internal.portlet.action;
 
 import com.liferay.message.boards.constants.MBPortletKeys;
+import com.liferay.message.boards.exception.BannedUserException;
+import com.liferay.message.boards.exception.NoSuchCategoryException;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -42,13 +44,17 @@ public class MoveCategoryMVCRenderCommand implements MVCRenderCommand {
 			renderRequest.setAttribute(
 				WebKeys.MESSAGE_BOARDS_CATEGORY, category);
 		}
+		catch (BannedUserException | NoSuchCategoryException |
+			   PrincipalException exception) {
+
+			SessionErrors.add(renderRequest, exception.getClass());
+
+			return "/message_boards/error.jsp";
+		}
+		catch (RuntimeException runtimeException) {
+			throw runtimeException;
+		}
 		catch (Exception exception) {
-			if (exception instanceof PrincipalException) {
-				SessionErrors.add(renderRequest, exception.getClass());
-
-				return "/message_boards/error.jsp";
-			}
-
 			throw new PortletException(exception);
 		}
 

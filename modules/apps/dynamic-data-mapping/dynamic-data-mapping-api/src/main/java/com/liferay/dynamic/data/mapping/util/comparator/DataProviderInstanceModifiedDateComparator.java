@@ -16,12 +16,16 @@ public class DataProviderInstanceModifiedDateComparator
 	extends OrderByComparator<DDMDataProviderInstance> {
 
 	public static final String ORDER_BY_ASC =
-		"DDMDataProviderInstance.modifiedDate ASC";
+		"DDMDataProviderInstance.modifiedDate ASC, " +
+			"DDMDataProviderInstance.dataProviderInstanceId ASC";
 
 	public static final String ORDER_BY_DESC =
-		"DDMDataProviderInstance.modifiedDate DESC";
+		"DDMDataProviderInstance.modifiedDate DESC, " +
+			"DDMDataProviderInstance.dataProviderInstanceId DESC";
 
-	public static final String[] ORDER_BY_FIELDS = {"modifiedDate"};
+	public static final String[] ORDER_BY_FIELDS = {
+		"modifiedDate", "dataProviderInstanceId"
+	};
 
 	public static DataProviderInstanceModifiedDateComparator getInstance(
 		boolean ascending) {
@@ -41,6 +45,12 @@ public class DataProviderInstanceModifiedDateComparator
 		int value = DateUtil.compareTo(
 			ddmDataProviderInstance1.getModifiedDate(),
 			ddmDataProviderInstance2.getModifiedDate());
+
+		if (value == 0) {
+			value = Long.compare(
+				ddmDataProviderInstance1.getDataProviderInstanceId(),
+				ddmDataProviderInstance2.getDataProviderInstanceId());
+		}
 
 		if (_ascending) {
 			return value;

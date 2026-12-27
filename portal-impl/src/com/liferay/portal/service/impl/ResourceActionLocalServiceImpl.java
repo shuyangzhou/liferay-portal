@@ -115,8 +115,6 @@ public class ResourceActionLocalServiceImpl
 			List<Object[]> keyActionIdAndBitwiseValues = null;
 
 			for (String actionId : actionIds) {
-				String key = encodeKey(name, actionId);
-
 				if (fetchResourceAction(name, actionId) != null) {
 					continue;
 				}
@@ -134,6 +132,8 @@ public class ResourceActionLocalServiceImpl
 							resourceAction.getActionId(), resourceAction);
 					}
 				}
+
+				String key = encodeKey(name, actionId);
 
 				ResourceAction resourceAction = resourceActionsMap.get(
 					actionId);
@@ -328,18 +328,19 @@ public class ResourceActionLocalServiceImpl
 
 	@Override
 	public ResourceAction fetchResourceAction(String name, String actionId) {
-		ResourceAction resourceAction = _resourceActions.get(
-			encodeKey(name, actionId));
+		String key = encodeKey(name, actionId);
+
+		ResourceAction resourceAction = _resourceActions.get(key);
 
 		if (resourceAction == null) {
 			resourceAction = resourceActionPersistence.fetchByN_A(
 				name, actionId);
 
 			if (resourceAction == null) {
-				_resourceActions.put(encodeKey(name, actionId), _NULL_HOLDER);
+				_resourceActions.put(key, _NULL_HOLDER);
 			}
 			else {
-				_resourceActions.put(encodeKey(name, actionId), resourceAction);
+				_resourceActions.put(key, resourceAction);
 			}
 		}
 

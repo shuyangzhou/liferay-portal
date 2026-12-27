@@ -16,10 +16,6 @@ import java.util.Comparator;
  */
 public class VersionNumberComparator implements Comparator<String> {
 
-	public VersionNumberComparator() {
-		this(false);
-	}
-
 	public VersionNumberComparator(boolean ascending) {
 		_ascending = ascending;
 	}

@@ -125,10 +125,6 @@ public class MBCategoryTrashHandler extends BaseTrashHandler {
 			containerModel = getContainerModel(
 				containerModel.getParentContainerModelId());
 
-			if (containerModel == null) {
-				break;
-			}
-
 			containerModels.add(containerModel);
 		}
 
@@ -175,11 +171,6 @@ public class MBCategoryTrashHandler extends BaseTrashHandler {
 
 	@Override
 	public String getRootContainerModelName() {
-		return "category";
-	}
-
-	@Override
-	public String getSubcontainerModelName() {
 		return "category";
 	}
 

@@ -33,15 +33,7 @@ public class StagingModelPreFilterContributor
 			return;
 		}
 
-		if (!searchContext.isIncludeLiveGroups() &&
-			searchContext.isIncludeStagingGroups()) {
-
-			booleanFilter.addTerm(
-				Field.STAGING_GROUP, "true", BooleanClauseOccur.MUST);
-		}
-		else if (searchContext.isIncludeLiveGroups() &&
-				 !searchContext.isIncludeStagingGroups()) {
-
+		if (!searchContext.isIncludeStagingGroups()) {
 			booleanFilter.addTerm(
 				Field.STAGING_GROUP, "true", BooleanClauseOccur.MUST_NOT);
 		}

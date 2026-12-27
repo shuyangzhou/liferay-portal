@@ -11,7 +11,6 @@ import com.liferay.commerce.service.CommerceAvailabilityEstimateLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -86,30 +85,6 @@ public class CommerceAvailabilityEstimatePermissionImpl
 
 		return _contains(
 			permissionChecker, commerceAvailabilityEstimate, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker,
-			long[] commerceAvailabilityEstimateIds, String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(commerceAvailabilityEstimateIds)) {
-			return false;
-		}
-
-		for (long commerceAvailabilityEstimateId :
-				commerceAvailabilityEstimateIds) {
-
-			if (!contains(
-					permissionChecker, commerceAvailabilityEstimateId,
-					actionId)) {
-
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

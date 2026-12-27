@@ -17,10 +17,6 @@ import java.util.LinkedList;
  */
 public class Element {
 
-	public Element(Element parentElement, String name) {
-		this(parentElement, name, null);
-	}
-
 	public Element(Element parentElement, String name, String text) {
 		this(
 			parentElement._elementStack, name, parentElement, parentElement._sb,
@@ -39,10 +35,6 @@ public class Element {
 
 	public Element(String name, boolean addHeader) {
 		this(name, null, addHeader);
-	}
-
-	public Element(String name, String text) {
-		this(name, text, true);
 	}
 
 	public Element(String name, String text, boolean addHeader) {
@@ -75,14 +67,6 @@ public class Element {
 		return addElement(name, String.valueOf(text));
 	}
 
-	public Element addElement(String name, double text) {
-		return addElement(name, String.valueOf(text));
-	}
-
-	public Element addElement(String name, float text) {
-		return addElement(name, String.valueOf(text));
-	}
-
 	public Element addElement(String name, int text) {
 		return addElement(name, String.valueOf(text));
 	}
@@ -95,32 +79,8 @@ public class Element {
 		return addElement(name, String.valueOf(text));
 	}
 
-	public Element addElement(String name, short text) {
-		return addElement(name, String.valueOf(text));
-	}
-
 	public Element addElement(String name, String text) {
 		return new Element(this, name, text);
-	}
-
-	public String getName() {
-		return _name;
-	}
-
-	public Element getParentElement() {
-		return _parentElement;
-	}
-
-	public String getText() {
-		return _text;
-	}
-
-	public boolean isRootElement() {
-		if (_parentElement == null) {
-			return true;
-		}
-
-		return false;
 	}
 
 	public String toXMLString() {

@@ -20,14 +20,10 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.search.Indexable;
-import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -69,7 +65,6 @@ public class CommerceNotificationQueueEntryLocalServiceImpl
 				bcc, subject, body, priority);
 	}
 
-	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public CommerceNotificationQueueEntry addCommerceNotificationQueueEntry(
 			long userId, long groupId, String className, long classPK,
@@ -108,9 +103,7 @@ public class CommerceNotificationQueueEntryLocalServiceImpl
 			commerceNotificationQueueEntry);
 	}
 
-	@Indexable(type = IndexableType.DELETE)
 	@Override
-	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public CommerceNotificationQueueEntry deleteCommerceNotificationQueue(
 			CommerceNotificationQueueEntry commerceNotificationQueueEntry)
 		throws PortalException {
@@ -280,12 +273,13 @@ public class CommerceNotificationQueueEntryLocalServiceImpl
 		for (CommerceNotificationQueueEntry commerceNotificationQueueEntry :
 				commerceNotificationQueueEntries) {
 
-			updateCommerceNotificationQueueEntry(
-				commerceNotificationQueueEntry, 0);
+			commerceNotificationQueueEntry.setCommerceNotificationTemplateId(0);
+
+			commerceNotificationQueueEntryPersistence.update(
+				commerceNotificationQueueEntry);
 		}
 	}
 
-	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public CommerceNotificationQueueEntry updateSent(
 			long commerceNotificationQueueEntryId, boolean sent)
@@ -303,19 +297,6 @@ public class CommerceNotificationQueueEntryLocalServiceImpl
 		else {
 			commerceNotificationQueueEntry.setSentDate(null);
 		}
-
-		return commerceNotificationQueueEntryPersistence.update(
-			commerceNotificationQueueEntry);
-	}
-
-	@Indexable(type = IndexableType.REINDEX)
-	protected CommerceNotificationQueueEntry
-		updateCommerceNotificationQueueEntry(
-			CommerceNotificationQueueEntry commerceNotificationQueueEntry,
-			long commerceNotificationTemplateId) {
-
-		commerceNotificationQueueEntry.setCommerceNotificationTemplateId(
-			commerceNotificationTemplateId);
 
 		return commerceNotificationQueueEntryPersistence.update(
 			commerceNotificationQueueEntry);

@@ -35,7 +35,7 @@ public class PatcherFixRelLocalServiceImpl
 		patcherFixRel.setChildPatcherFixId(childPatcherFixId);
 		patcherFixRel.setParentPatcherFixId(parentPatcherFixId);
 
-		return patcherFixRel;
+		return patcherFixRelPersistence.update(patcherFixRel);
 	}
 
 	@Override

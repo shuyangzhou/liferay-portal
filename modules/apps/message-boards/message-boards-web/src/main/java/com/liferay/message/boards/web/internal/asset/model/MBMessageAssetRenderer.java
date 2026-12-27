@@ -109,16 +109,6 @@ public class MBMessageAssetRenderer
 	}
 
 	@Override
-	public String getSearchSummary(Locale locale) {
-		if (_message.isFormatBBCode()) {
-			return _htmlParser.extractText(
-				BBCodeTranslatorUtil.getHTML(_message.getBody()));
-		}
-
-		return getSummary(null, null);
-	}
-
-	@Override
 	public int getStatus() {
 		return _message.getStatus();
 	}
@@ -126,6 +116,11 @@ public class MBMessageAssetRenderer
 	@Override
 	public String getSummary(
 		PortletRequest portletRequest, PortletResponse portletResponse) {
+
+		if (_message.isFormatBBCode()) {
+			return _htmlParser.extractText(
+				BBCodeTranslatorUtil.getHTML(_message.getBody()));
+		}
 
 		String summary = _message.getBody();
 

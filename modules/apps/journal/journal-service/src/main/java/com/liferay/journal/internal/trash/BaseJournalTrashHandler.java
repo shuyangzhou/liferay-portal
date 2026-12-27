@@ -96,11 +96,6 @@ public abstract class BaseJournalTrashHandler extends BaseTrashHandler {
 	}
 
 	@Override
-	public String getSubcontainerModelName() {
-		return "folder";
-	}
-
-	@Override
 	public String getTrashContainedModelName() {
 		return "article";
 	}

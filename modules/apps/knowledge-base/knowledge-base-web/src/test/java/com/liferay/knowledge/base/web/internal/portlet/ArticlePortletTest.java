@@ -58,7 +58,6 @@ public class ArticlePortletTest {
 		ReflectionTestUtil.setFieldValue(
 			_articlePortlet, "kbArticleService", _kbArticleService);
 		ReflectionTestUtil.setFieldValue(_articlePortlet, "portal", _portal);
-		ReflectionTestUtil.setFieldValue(_articlePortlet, "_portal", _portal);
 
 		Mockito.when(
 			_kbArticleLocalService.fetchLatestKBArticle(

@@ -9,7 +9,6 @@ import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
 import com.liferay.portal.kernel.model.CompanyTable;
-import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.ContactTable;
 import com.liferay.portal.kernel.model.ImageTable;
 import com.liferay.portal.kernel.model.UserTable;
@@ -31,10 +30,7 @@ public class UserTableReferenceDefinition
 		ChildTableReferenceInfoBuilder<UserTable>
 			childTableReferenceInfoBuilder) {
 
-		childTableReferenceInfoBuilder.classNameReference(
-			UserTable.INSTANCE.userId, ContactTable.INSTANCE.classPK,
-			Contact.class
-		).singleColumnReference(
+		childTableReferenceInfoBuilder.singleColumnReference(
 			UserTable.INSTANCE.contactId, ContactTable.INSTANCE.contactId
 		).singleColumnReference(
 			UserTable.INSTANCE.portraitId, ImageTable.INSTANCE.imageId

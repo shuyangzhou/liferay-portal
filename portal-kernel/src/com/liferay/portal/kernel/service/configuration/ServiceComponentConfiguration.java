@@ -15,8 +15,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface ServiceComponentConfiguration {
 
-	public InputStream getHibernateInputStream();
-
 	public InputStream getModelHintsExtInputStream();
 
 	public InputStream getModelHintsInputStream();
@@ -26,7 +24,5 @@ public interface ServiceComponentConfiguration {
 	public InputStream getSQLSequencesInputStream();
 
 	public InputStream getSQLTablesInputStream();
-
-	public String getServletContextName();
 
 }

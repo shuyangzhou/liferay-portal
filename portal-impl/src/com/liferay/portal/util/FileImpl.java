@@ -8,7 +8,6 @@ package com.liferay.portal.util;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
-import com.liferay.petra.nio.CharsetEncoderUtil;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -17,7 +16,6 @@ import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.DigesterUtil;
-import com.liferay.portal.kernel.util.FileComparator;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PwdGenerator;
@@ -29,7 +27,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -38,17 +35,12 @@ import java.io.RandomAccessFile;
 import java.io.Reader;
 import java.io.Writer;
 
-import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
-import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Properties;
 import java.util.Queue;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -149,13 +141,6 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public void copyDirectory(String sourceDirName, String destinationDirName)
-		throws IOException {
-
-		copyDirectory(new File(sourceDirName), new File(destinationDirName));
-	}
-
-	@Override
 	public void copyFile(File source, File destination) throws IOException {
 		if (!source.exists()) {
 			return;
@@ -197,26 +182,11 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 
 	@Override
 	public File createTempFile(String extension) {
-		return new File(createTempFileName(extension));
+		return createTempFile(null, extension);
 	}
 
 	@Override
 	public File createTempFile(String prefix, String extension) {
-		return new File(createTempFileName(prefix, extension));
-	}
-
-	@Override
-	public String createTempFileName() {
-		return createTempFileName(null, null);
-	}
-
-	@Override
-	public String createTempFileName(String extension) {
-		return createTempFileName(null, extension);
-	}
-
-	@Override
-	public String createTempFileName(String prefix, String extension) {
 		StringBundler sb = new StringBundler(7);
 
 		sb.append(SystemProperties.get(SystemProperties.TMP_DIR));
@@ -234,12 +204,12 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 			sb.append(extension);
 		}
 
-		return sb.toString();
+		return new File(sb.toString());
 	}
 
 	@Override
 	public File createTempFolder() throws IOException {
-		File file = new File(createTempFileName());
+		File file = createTempFile();
 
 		mkdirs(file);
 
@@ -321,13 +291,10 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public boolean exists(File file) {
-		return file.exists();
-	}
-
-	@Override
 	public boolean exists(String fileName) {
-		return exists(new File(fileName));
+		File file = new File(fileName);
+
+		return file.exists();
 	}
 
 	@Override
@@ -360,14 +327,7 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 
 	@Override
 	public byte[] getBytes(InputStream inputStream) throws IOException {
-		return getBytes(inputStream, -1);
-	}
-
-	@Override
-	public byte[] getBytes(InputStream inputStream, int bufferSize)
-		throws IOException {
-
-		return getBytes(inputStream, bufferSize, true);
+		return getBytes(inputStream, -1, true);
 	}
 
 	@Override
@@ -432,57 +392,6 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 		int y = fullFileName.lastIndexOf(CharPool.BACK_SLASH);
 
 		return fullFileName.substring(Math.max(x, y) + 1);
-	}
-
-	@Override
-	public boolean isSameContent(File file, byte[] bytes, int length) {
-		try (FileInputStream fileInputStream = new FileInputStream(file)) {
-			FileChannel fileChannel = fileInputStream.getChannel();
-
-			if (fileChannel.size() != length) {
-				return false;
-			}
-
-			byte[] buffer = new byte[1024];
-
-			ByteBuffer byteBuffer = ByteBuffer.wrap(buffer);
-
-			int bufferIndex = 0;
-			int bufferLength = -1;
-
-			while (((bufferLength = fileChannel.read(byteBuffer)) > 0) &&
-				   (bufferIndex < length)) {
-
-				for (int i = 0; i < bufferLength; i++) {
-					if (buffer[i] != bytes[bufferIndex++]) {
-						return false;
-					}
-				}
-
-				byteBuffer.clear();
-			}
-
-			if ((bufferIndex != length) || (bufferLength != -1)) {
-				return false;
-			}
-
-			return true;
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			return false;
-		}
-	}
-
-	@Override
-	public boolean isSameContent(File file, String s) {
-		ByteBuffer byteBuffer = CharsetEncoderUtil.encode(
-			StringPool.UTF8, CharBuffer.wrap(s));
-
-		return isSameContent(file, byteBuffer.array(), byteBuffer.limit());
 	}
 
 	@Override
@@ -589,31 +498,16 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public boolean move(String sourceFileName, String destinationFileName) {
-		return move(new File(sourceFileName), new File(destinationFileName));
-	}
-
-	@Override
 	public String read(File file) throws IOException {
-		return read(file, false);
-	}
-
-	@Override
-	public String read(File file, boolean raw) throws IOException {
 		byte[] bytes = getBytes(file);
 
 		if (bytes == null) {
 			return null;
 		}
 
-		String s = new String(bytes, StandardCharsets.UTF_8);
-
-		if (raw) {
-			return s;
-		}
-
 		return StringUtil.replace(
-			s, StringPool.RETURN_NEW_LINE, StringPool.NEW_LINE);
+			new String(bytes, StandardCharsets.UTF_8),
+			StringPool.RETURN_NEW_LINE, StringPool.NEW_LINE);
 	}
 
 	@Override
@@ -625,31 +519,6 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 	public String replaceSeparator(String fileName) {
 		return StringUtil.replace(
 			fileName, CharPool.BACK_SLASH, CharPool.SLASH);
-	}
-
-	@Override
-	public File[] sortFiles(File[] files) {
-		if (files == null) {
-			return null;
-		}
-
-		Arrays.sort(files, new FileComparator());
-
-		List<File> directoryList = new ArrayList<>();
-		List<File> fileList = new ArrayList<>();
-
-		for (File file : files) {
-			if (file.isDirectory()) {
-				directoryList.add(file);
-			}
-			else {
-				fileList.add(file);
-			}
-		}
-
-		directoryList.addAll(fileList);
-
-		return directoryList.toArray(new File[0]);
 	}
 
 	@Override
@@ -709,50 +578,6 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public List<String> toList(String fileName) {
-		try {
-			return toList(new FileReader(fileName));
-		}
-		catch (IOException ioException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(ioException);
-			}
-
-			return new ArrayList<>();
-		}
-	}
-
-	@Override
-	public Properties toProperties(FileInputStream fileInputStream) {
-		Properties properties = new Properties();
-
-		try {
-			properties.load(fileInputStream);
-		}
-		catch (IOException ioException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(ioException);
-			}
-		}
-
-		return properties;
-	}
-
-	@Override
-	public Properties toProperties(String fileName) {
-		try {
-			return toProperties(new FileInputStream(fileName));
-		}
-		catch (IOException ioException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(ioException);
-			}
-
-			return new Properties();
-		}
-	}
-
-	@Override
 	public void touch(File file) throws IOException {
 		if (file.exists()) {
 			file.setLastModified(System.currentTimeMillis());
@@ -760,11 +585,6 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 		else {
 			file.createNewFile();
 		}
-	}
-
-	@Override
-	public void touch(String fileName) throws IOException {
-		touch(new File(fileName));
 	}
 
 	@Override
@@ -889,18 +709,6 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public void write(String fileName, byte[] bytes) throws IOException {
-		write(new File(fileName), bytes);
-	}
-
-	@Override
-	public void write(String fileName, InputStream inputStream)
-		throws IOException {
-
-		write(new File(fileName), inputStream);
-	}
-
-	@Override
 	public void write(String fileName, String s) throws IOException {
 		write(new File(fileName), s);
 	}
@@ -913,33 +721,10 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public void write(String fileName, String s, boolean lazy, boolean append)
-		throws IOException {
-
-		write(new File(fileName), s, lazy, append);
-	}
-
-	@Override
 	public void write(String pathName, String fileName, String s)
 		throws IOException {
 
 		write(new File(pathName, fileName), s);
-	}
-
-	@Override
-	public void write(String pathName, String fileName, String s, boolean lazy)
-		throws IOException {
-
-		write(new File(pathName, fileName), s, lazy);
-	}
-
-	@Override
-	public void write(
-			String pathName, String fileName, String s, boolean lazy,
-			boolean append)
-		throws IOException {
-
-		write(new File(pathName, fileName), s, lazy, append);
 	}
 
 	protected void mkdirsParentFile(File file) {

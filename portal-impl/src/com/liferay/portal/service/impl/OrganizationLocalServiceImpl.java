@@ -8,7 +8,7 @@ package com.liferay.portal.service.impl;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManagerUtil;
-import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -1806,14 +1806,7 @@ public class OrganizationLocalServiceImpl
 	 */
 	@Override
 	public void unsetGroupOrganizations(long groupId, long[] organizationIds) {
-		groupPersistence.removeOrganizations(groupId, organizationIds);
-
-		try {
-			reindexUsers(organizationIds);
-		}
-		catch (PortalException portalException) {
-			throw new SystemException(portalException);
-		}
+		deleteGroupOrganizations(groupId, organizationIds);
 	}
 
 	/**
@@ -2049,18 +2042,8 @@ public class OrganizationLocalServiceImpl
 		if (!oldName.equals(name) ||
 			(oldParentOrganizationId != parentOrganizationId)) {
 
-			long[] reindexOrganizationIds = getReindexOrganizationIds(
+			List<Organization> reindexOrganizations = _updateTreePaths(
 				organization);
-
-			List<Organization> reindexOrganizations = new ArrayList<>(
-				reindexOrganizationIds.length);
-
-			for (long reindexOrganizationId : reindexOrganizationIds) {
-				Organization reindexOrganization = fetchOrganization(
-					reindexOrganizationId);
-
-				reindexOrganizations.add(reindexOrganization);
-			}
 
 			indexer.reindex(reindexOrganizations);
 
@@ -2260,42 +2243,6 @@ public class OrganizationLocalServiceImpl
 		}
 
 		return parentOrganizationId;
-	}
-
-	protected long[] getReindexOrganizationIds(Organization organization)
-		throws PortalException {
-
-		List<Organization> organizations =
-			organizationPersistence.findByC_LikeT(
-				organization.getCompanyId(),
-				CustomSQLUtil.keywords(
-					StringBundler.concat(
-						StringPool.FORWARD_SLASH,
-						organization.getOrganizationId(),
-						StringPool.FORWARD_SLASH))[0],
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				OrganizationNameComparator.getInstance(true));
-
-		long[] organizationIds = new long[organizations.size()];
-
-		for (int i = 0; i < organizations.size(); i++) {
-			Organization curOrganization = organizations.get(i);
-
-			curOrganization.setTreePath(curOrganization.buildTreePath());
-
-			curOrganization = organizationPersistence.update(curOrganization);
-
-			organizationIds[i] = curOrganization.getOrganizationId();
-		}
-
-		if (!ArrayUtil.contains(
-				organizationIds, organization.getOrganizationId())) {
-
-			organizationIds = ArrayUtil.append(
-				organizationIds, organization.getOrganizationId());
-		}
-
-		return organizationIds;
 	}
 
 	protected boolean isOrganizationGroup(long organizationId, long groupId) {
@@ -2531,6 +2478,31 @@ public class OrganizationLocalServiceImpl
 		catch (PortalException portalException) {
 			throw new SystemException(portalException);
 		}
+	}
+
+	private List<Organization> _updateTreePaths(Organization organization)
+		throws PortalException {
+
+		List<Organization> organizations = TransformUtil.unsafeTransform(
+			organizationPersistence.findByC_LikeT(
+				organization.getCompanyId(),
+				CustomSQLUtil.keywords(
+					StringPool.FORWARD_SLASH +
+						organization.getOrganizationId() +
+							StringPool.FORWARD_SLASH)[0],
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				OrganizationNameComparator.getInstance(true)),
+			curOrganization -> {
+				curOrganization.setTreePath(curOrganization.buildTreePath());
+
+				return organizationPersistence.update(curOrganization);
+			});
+
+		if (!organizations.contains(organization)) {
+			organizations.add(organization);
+		}
+
+		return organizations;
 	}
 
 	private static final String _TYPE_FIELD_NAME = Field.getSortableFieldName(

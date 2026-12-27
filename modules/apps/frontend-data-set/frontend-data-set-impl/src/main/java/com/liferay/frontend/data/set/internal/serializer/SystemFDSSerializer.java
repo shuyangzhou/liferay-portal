@@ -906,17 +906,9 @@ public class SystemFDSSerializer implements FDSSerializer {
 
 	private static final SystemFDSEntry _systemFDSEntry = new SystemFDSEntry() {
 
-		public int getDefaultItemsPerPage() {
-			return SystemFDSEntry.super.getDefaultItemsPerPage();
-		}
-
 		@Override
 		public String getDescription() {
 			return "";
-		}
-
-		public int[] getListOfItemsPerPage() {
-			return SystemFDSEntry.super.getListOfItemsPerPage();
 		}
 
 		@Override

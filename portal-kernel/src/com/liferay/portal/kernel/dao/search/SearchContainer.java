@@ -287,10 +287,6 @@ public class SearchContainer<R> {
 		return _orderByComparator;
 	}
 
-	public String getOrderByJS() {
-		return _orderByJS;
-	}
-
 	public String getOrderByType() {
 		return _orderByType;
 	}
@@ -355,14 +351,6 @@ public class SearchContainer<R> {
 		return _deltaConfigurable;
 	}
 
-	public boolean isForcePost() {
-		return _forcePost;
-	}
-
-	public boolean isHover() {
-		return _hover;
-	}
-
 	public boolean isRecalculateCur() {
 		if ((_total == 0) && (_cur == DEFAULT_CUR)) {
 			return false;
@@ -419,10 +407,6 @@ public class SearchContainer<R> {
 		_emptyResultsMessageCssClass = emptyResultsMessageCssClass;
 	}
 
-	public void setForcePost(boolean forcePost) {
-		_forcePost = forcePost;
-	}
-
 	public void setHeaderNames(List<String> headerNames) {
 		_headerNames = headerNames;
 
@@ -431,10 +415,6 @@ public class SearchContainer<R> {
 
 	public void setHelpMessages(Map<String, String> helpMessages) {
 		_helpMessages = helpMessages;
-	}
-
-	public void setHover(boolean hover) {
-		_hover = hover;
 	}
 
 	public void setId(String id) {
@@ -457,10 +437,6 @@ public class SearchContainer<R> {
 
 	public void setOrderByComparator(OrderByComparator<R> orderByComparator) {
 		_orderByComparator = orderByComparator;
-	}
-
-	public void setOrderByJS(String orderByJS) {
-		_orderByJS = orderByJS;
 	}
 
 	public void setOrderByType(String orderByType) {
@@ -595,17 +571,14 @@ public class SearchContainer<R> {
 	private String _emptyResultsMessage;
 	private String _emptyResultsMessageCssClass;
 	private int _end;
-	private boolean _forcePost = DEFAULT_FORCE_POST;
 	private List<String> _headerNames;
 	private Map<String, String> _helpMessages;
-	private boolean _hover = true;
 	private String _id;
 	private PortletURL _iteratorURL;
 	private List<String> _normalizedHeaderNames;
 	private String _orderByCol;
 	private String _orderByColParam = DEFAULT_ORDER_BY_COL_PARAM;
 	private OrderByComparator<R> _orderByComparator;
-	private String _orderByJS;
 	private String _orderByType;
 	private String _orderByTypeParam = DEFAULT_ORDER_BY_TYPE_PARAM;
 	private Map<String, String> _orderableHeaders;

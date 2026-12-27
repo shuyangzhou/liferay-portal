@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.search.index.UpdateDocumentIndexWriter;
 import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
 import com.liferay.portal.search.spi.model.index.contributor.helper.IndexerWriterMode;
@@ -35,12 +36,14 @@ public class MBMessageModelIndexerWriterContributor
 
 	public MBMessageModelIndexerWriterContributor(
 		MBMessageLocalService mbMessageLocalService,
-		MBThreadLocalService mbThreadLocalService) {
+		MBThreadLocalService mbThreadLocalService,
+		UpdateDocumentIndexWriter updateDocumentIndexWriter) {
 
 		super(mbMessageLocalService::getIndexableActionableDynamicQuery);
 
 		_mbMessageLocalService = mbMessageLocalService;
 		_mbThreadLocalService = mbThreadLocalService;
+		_updateDocumentIndexWriter = updateDocumentIndexWriter;
 	}
 
 	@Override
@@ -118,16 +121,25 @@ public class MBMessageModelIndexerWriterContributor
 			return;
 		}
 
-		Indexer<MBMessage> mbThreadIndexer =
+		MBThread mbThread = _mbThreadLocalService.fetchThread(
+			mbMessage.getThreadId());
+
+		MBMessage rootMBMessage = _mbMessageLocalService.fetchMBMessage(
+			mbThread.getRootMessageId());
+
+		if ((rootMBMessage == null) ||
+			(getIndexerWriterMode(rootMBMessage) != IndexerWriterMode.UPDATE)) {
+
+			return;
+		}
+
+		Indexer<MBMessage> mbMessageIndexer =
 			IndexerRegistryUtil.nullSafeGetIndexer(MBMessage.class);
 
 		try {
-			MBThread mbThread = _mbThreadLocalService.fetchThread(
-				mbMessage.getThreadId());
-
-			mbThreadIndexer.reindex(
-				_mbMessageLocalService.fetchMBMessage(
-					mbThread.getRootMessageId()));
+			_updateDocumentIndexWriter.updateDocument(
+				rootMBMessage.getCompanyId(),
+				mbMessageIndexer.getDocument(rootMBMessage));
 		}
 		catch (SearchException searchException) {
 			throw new SystemException(searchException);
@@ -139,5 +151,6 @@ public class MBMessageModelIndexerWriterContributor
 
 	private final MBMessageLocalService _mbMessageLocalService;
 	private final MBThreadLocalService _mbThreadLocalService;
+	private final UpdateDocumentIndexWriter _updateDocumentIndexWriter;
 
 }

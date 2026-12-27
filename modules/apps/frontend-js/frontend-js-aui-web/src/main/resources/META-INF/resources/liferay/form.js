@@ -14,6 +14,8 @@ AUI.add(
 
 		const defaultAcceptFiles = DEFAULTS_FORM_VALIDATOR.RULES.acceptFiles;
 
+		const defaultMin = DEFAULTS_FORM_VALIDATOR.RULES.min;
+
 		const TABS_SECTION_STR = 'TabsSection';
 
 		const REGEX_CUSTOM_ELEMENT_NAME =
@@ -23,6 +25,9 @@ AUI.add(
 			/^[\w!#$%&'*+/=?^_`{|}~-]+(?:\.[\w!#$%&'*+/=?^_`{|}~-]+)*@(?:[^\W_](?:[0-9A-Za-z-]*[^\W_])?\.)+([^\W_](?:[0-9A-Za-z-]*[^\W_]))$/;
 
 		const REGEX_FRIENDLY_URL_MAPPING = /[A-Za-z0-9-_]*/;
+
+		const REGEX_LOCALIZED_NUMBER =
+			/^\p{Cf}*[+\-\u2212]?\p{Nd}+([.,\u066b\u066c]\p{Nd}+)*$/u;
 
 		const REGEX_NUMBER = /^[+-]?(\d+)([.|,]\d+)*([eE][+-]?\d+)?$/;
 
@@ -76,8 +81,24 @@ AUI.add(
 			return true;
 		};
 
-		const number = function (val, _node, _ruleValue) {
-			return REGEX_NUMBER && REGEX_NUMBER.test(val);
+		const isLocalizedNumber = function (val, node) {
+			return (
+				['currency', 'quantity'].includes(node.getAttribute('type')) &&
+				!REGEX_NUMBER.test(val) &&
+				REGEX_LOCALIZED_NUMBER.test(val)
+			);
+		};
+
+		const min = function (val, node, ruleValue) {
+			if (isLocalizedNumber(val, node)) {
+				return true;
+			}
+
+			return defaultMin(val, node, ruleValue);
+		};
+
+		const number = function (val, node, _ruleValue) {
+			return REGEX_NUMBER.test(val) || isLocalizedNumber(val, node);
 		};
 
 		const url = function (val, _node, _ruleValue) {
@@ -98,6 +119,7 @@ AUI.add(
 				email,
 				friendlyURLMapping,
 				maxFileSize,
+				min,
 				number,
 				url,
 				urlAllowRelative,

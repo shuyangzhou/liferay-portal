@@ -13,8 +13,6 @@ import com.liferay.commerce.pricing.web.internal.display.context.CPInstanceComme
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -54,21 +52,16 @@ public class CPInstancePriceListsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		try {
-			CPInstanceCommercePriceEntryDisplayContext
-				cpInstanceCommercePriceEntryDisplayContext =
-					new CPInstanceCommercePriceEntryDisplayContext(
-						_actionHelper, _commercePriceEntryService,
-						_commercePriceFormatter, _commercePriceListActionHelper,
-						_commercePriceListService, httpServletRequest);
+		CPInstanceCommercePriceEntryDisplayContext
+			cpInstanceCommercePriceEntryDisplayContext =
+				new CPInstanceCommercePriceEntryDisplayContext(
+					_actionHelper, _commercePriceEntryService,
+					_commercePriceFormatter, _commercePriceListActionHelper,
+					_commercePriceListService, httpServletRequest);
 
-			httpServletRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				cpInstanceCommercePriceEntryDisplayContext);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
+		httpServletRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT,
+			cpInstanceCommercePriceEntryDisplayContext);
 
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
@@ -76,9 +69,6 @@ public class CPInstancePriceListsScreenNavigationEntry
 				"/cp_instance_commerce_price_lists.jsp",
 			_servletContext);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CPInstancePriceListsScreenNavigationEntry.class);
 
 	@Reference
 	private ActionHelper _actionHelper;

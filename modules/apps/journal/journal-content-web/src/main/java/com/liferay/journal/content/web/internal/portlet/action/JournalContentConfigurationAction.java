@@ -130,13 +130,20 @@ public class JournalContentConfigurationAction
 		String ddmTemplateKey = ParamUtil.getString(
 			actionRequest, "ddmTemplateKey");
 
+		DDMTemplate ddmTemplate = null;
 		String ddmTemplateExternalReferenceCode = StringPool.BLANK;
 
 		if (Validator.isNotNull(ddmTemplateKey)) {
-			DDMTemplate ddmTemplate = _ddmTemplateLocalService.fetchTemplate(
+			ddmTemplate = _ddmTemplateLocalService.fetchTemplate(
 				themeDisplay.getScopeGroupId(),
 				_portal.getClassNameId(DDMStructure.class), ddmTemplateKey,
 				true);
+
+			if (ddmTemplate == null) {
+				ddmTemplate = _ddmTemplateLocalService.fetchTemplate(
+					_getArticleGroupId(actionRequest),
+					_portal.getClassNameId(DDMStructure.class), ddmTemplateKey);
+			}
 
 			if (ddmTemplate != null) {
 				ddmTemplateExternalReferenceCode =
@@ -177,12 +184,13 @@ public class JournalContentConfigurationAction
 			actionRequest, "userToolAssetAddonEntryKeys",
 			StringUtil.merge(userToolAssetAddonEntryKeys));
 
-		_addDDMTemplateLinks(actionRequest);
+		_addDDMTemplateLinks(actionRequest, ddmTemplate);
 
 		super.processAction(portletConfig, actionRequest, actionResponse);
 	}
 
-	private void _addDDMTemplateLinks(ActionRequest actionRequest)
+	private void _addDDMTemplateLinks(
+			ActionRequest actionRequest, DDMTemplate ddmTemplate)
 		throws Exception {
 
 		JournalArticle journalArticle =
@@ -202,15 +210,13 @@ public class JournalContentConfigurationAction
 		_ddmTemplateLinkLocalService.deleteTemplateLink(
 			_portal.getClassNameId(compositeClassName), journalArticle.getId());
 
-		long ddmTemplateId = _getDDMTemplateId(actionRequest);
-
-		if (ddmTemplateId == 0) {
+		if (ddmTemplate == null) {
 			return;
 		}
 
 		_ddmTemplateLinkLocalService.addTemplateLink(
 			_portal.getClassNameId(compositeClassName), journalArticle.getId(),
-			ddmTemplateId);
+			ddmTemplate.getTemplateId());
 	}
 
 	private String _getArticleExternalReferenceCode(
@@ -260,26 +266,6 @@ public class JournalContentConfigurationAction
 		}
 
 		return assetEntry.getGroupId();
-	}
-
-	private long _getDDMTemplateId(PortletRequest portletRequest) {
-		String ddmTemplateExternalReferenceCode = getParameter(
-			portletRequest, "ddmTemplateExternalReferenceCode");
-
-		if (Validator.isNull(ddmTemplateExternalReferenceCode)) {
-			return 0;
-		}
-
-		DDMTemplate ddmTemplate =
-			_ddmTemplateLocalService.fetchDDMTemplateByExternalReferenceCode(
-				ddmTemplateExternalReferenceCode,
-				_getArticleGroupId(portletRequest), true);
-
-		if (ddmTemplate == null) {
-			return 0;
-		}
-
-		return ddmTemplate.getTemplateId();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

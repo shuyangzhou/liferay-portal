@@ -32,6 +32,10 @@ public class CIWarehouseItem {
 		return _replenishmentQuantity;
 	}
 
+	public BigDecimal getReservedQuantity() {
+		return _reservedQuantity;
+	}
+
 	public String getSkuCode() {
 		return _skuCode;
 	}
@@ -52,6 +56,10 @@ public class CIWarehouseItem {
 		_replenishmentQuantity = replenishmentQuantity;
 	}
 
+	public void setReservedQuantity(BigDecimal reservedQuantity) {
+		_reservedQuantity = reservedQuantity;
+	}
+
 	public void setSkuCode(String skuCode) {
 		_skuCode = skuCode;
 	}
@@ -66,6 +74,7 @@ public class CIWarehouseItem {
 
 	private BigDecimal _bookedQuantity;
 	private BigDecimal _replenishmentQuantity;
+	private BigDecimal _reservedQuantity = BigDecimal.ZERO;
 	private String _skuCode;
 	private BigDecimal _stockQuantity;
 	private String _unitOfMeasureKey;

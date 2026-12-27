@@ -31,11 +31,8 @@ import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 
 import java.math.BigDecimal;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -45,49 +42,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = CommerceTaxCalculation.class)
 public class CommerceTaxCalculationImpl implements CommerceTaxCalculation {
-
-	@Override
-	public List<CommerceTaxValue> getCommerceTaxValues(
-			CommerceOrder commerceOrder)
-		throws PortalException {
-
-		if (commerceOrder == null) {
-			return Collections.emptyList();
-		}
-
-		Map<String, CommerceTaxValue> taxValueMap = new HashMap<>();
-
-		for (CommerceOrderItem commerceOrderItem :
-				commerceOrder.getCommerceOrderItems()) {
-
-			List<CommerceTaxValue> commerceTaxValues = getCommerceTaxValues(
-				commerceOrder.getBillingAddressId(), commerceOrder.getGroupId(),
-				commerceOrder.getCommerceCurrencyCode(),
-				commerceOrder.getShippingAddressId(),
-				commerceOrderItem.getCPInstanceId(), false,
-				commerceOrderItem.getFinalPrice());
-
-			for (CommerceTaxValue commerceTaxValue : commerceTaxValues) {
-				CommerceTaxValue aggregatedCommerceTaxValue = taxValueMap.get(
-					commerceTaxValue.getName());
-
-				BigDecimal amount = commerceTaxValue.getAmount();
-
-				if (aggregatedCommerceTaxValue != null) {
-					amount = amount.add(aggregatedCommerceTaxValue.getAmount());
-				}
-
-				aggregatedCommerceTaxValue = new CommerceTaxValue(
-					commerceTaxValue.getName(), commerceTaxValue.getLabel(),
-					amount);
-
-				taxValueMap.put(
-					commerceTaxValue.getName(), aggregatedCommerceTaxValue);
-			}
-		}
-
-		return new ArrayList<>(taxValueMap.values());
-	}
 
 	@Override
 	public List<CommerceTaxValue> getCommerceTaxValues(
@@ -138,10 +92,8 @@ public class CommerceTaxCalculationImpl implements CommerceTaxCalculation {
 
 		BigDecimal taxAmount = BigDecimal.ZERO;
 
-		if (commerceTaxValues != null) {
-			for (CommerceTaxValue commerceTaxValue : commerceTaxValues) {
-				taxAmount = taxAmount.add(commerceTaxValue.getAmount());
-			}
+		for (CommerceTaxValue commerceTaxValue : commerceTaxValues) {
+			taxAmount = taxAmount.add(commerceTaxValue.getAmount());
 		}
 
 		return _commerceMoneyFactory.create(commerceCurrency, taxAmount);
@@ -154,11 +106,23 @@ public class CommerceTaxCalculationImpl implements CommerceTaxCalculation {
 
 		BigDecimal taxAmount = BigDecimal.ZERO;
 
-		List<CommerceTaxValue> commerceTaxValues = getCommerceTaxValues(
-			commerceOrder);
+		if (commerceOrder == null) {
+			return _commerceMoneyFactory.create(commerceCurrency, taxAmount);
+		}
 
-		for (CommerceTaxValue commerceTaxValue : commerceTaxValues) {
-			taxAmount = taxAmount.add(commerceTaxValue.getAmount());
+		for (CommerceOrderItem commerceOrderItem :
+				commerceOrder.getCommerceOrderItems()) {
+
+			List<CommerceTaxValue> commerceTaxValues = getCommerceTaxValues(
+				commerceOrder.getBillingAddressId(), commerceOrder.getGroupId(),
+				commerceOrder.getCommerceCurrencyCode(),
+				commerceOrder.getShippingAddressId(),
+				commerceOrderItem.getCPInstanceId(), false,
+				commerceOrderItem.getFinalPrice());
+
+			for (CommerceTaxValue commerceTaxValue : commerceTaxValues) {
+				taxAmount = taxAmount.add(commerceTaxValue.getAmount());
+			}
 		}
 
 		return _commerceMoneyFactory.create(commerceCurrency, taxAmount);

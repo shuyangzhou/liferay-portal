@@ -5,11 +5,6 @@
 
 package com.liferay.commerce.initializer.util;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.core.TreeNode;
-import com.fasterxml.jackson.databind.MappingJsonFactory;
-
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountEntryUserRel;
 import com.liferay.account.service.AccountEntryLocalService;
@@ -18,7 +13,6 @@ import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -67,49 +61,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = CommerceUsersImporter.class)
 public class CommerceUsersImporter {
-
-	public void importCommerceUsers(
-			File commerceUsersFile, ClassLoader classLoader,
-			String imageDependenciesPath, long scopeGroupId, long userId)
-		throws Exception {
-
-		MappingJsonFactory mappingJsonFactory = new MappingJsonFactory();
-
-		JsonParser jsonFactoryParser = mappingJsonFactory.createParser(
-			commerceUsersFile);
-
-		JsonToken jsonToken = jsonFactoryParser.nextToken();
-
-		if (jsonToken != JsonToken.START_ARRAY) {
-			throw new Exception("JSON Array Expected");
-		}
-
-		ServiceContext serviceContext = getServiceContext(scopeGroupId, userId);
-
-		int importCount = 0;
-
-		while (jsonFactoryParser.nextToken() != JsonToken.END_ARRAY) {
-			TreeNode treeNode = jsonFactoryParser.readValueAsTree();
-
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				treeNode.toString());
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(jsonObject);
-			}
-
-			_importCommerceUser(
-				jsonObject, classLoader, imageDependenciesPath, serviceContext);
-
-			importCount += 1;
-		}
-
-		if (_log.isInfoEnabled()) {
-			_log.info("Imported users count: " + importCount);
-		}
-
-		jsonFactoryParser.close();
-	}
 
 	public void importCommerceUsers(
 			JSONArray jsonArray, ClassLoader classLoader,
@@ -482,9 +433,6 @@ public class CommerceUsersImporter {
 
 	@Reference
 	private FriendlyURLNormalizer _friendlyURLNormalizer;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private Language _language;

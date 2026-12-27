@@ -64,11 +64,6 @@ public class JournalFolderAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return JournalFolder.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "folder";
 	}

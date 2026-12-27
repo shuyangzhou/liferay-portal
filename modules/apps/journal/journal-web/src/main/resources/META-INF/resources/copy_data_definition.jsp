@@ -22,7 +22,7 @@ renderResponse.setTitle(LanguageUtil.format(request, "copy-x", ddmStructure.getN
 %>
 
 <portlet:actionURL name="/journal/copy_data_definition" var="copyDDMStructureURL">
-	<portlet:param name="mvcPath" value="/copy_ddm_structure.jsp" />
+	<portlet:param name="mvcPath" value="/copy_data_definition.jsp" />
 </portlet:actionURL>
 
 <liferay-frontend:edit-form

@@ -12,7 +12,6 @@ import com.liferay.map.util.MapProviderHelperUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
-import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,13 +31,10 @@ public class MapsEditCompanyPortalSettingsConfigurationScreenWrapper
 
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
-		return _portalSettingsConfigurationScreenFactory.create(
-			new MapsEditCompanyPortalSettingsConfigurationScreenContributor());
+		return new PortalSettingsConfigurationScreen(
+			new MapsEditCompanyPortalSettingsConfigurationScreenContributor(),
+			_servletContext);
 	}
-
-	@Reference
-	private PortalSettingsConfigurationScreenFactory
-		_portalSettingsConfigurationScreenFactory;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.portal.settings.web)"

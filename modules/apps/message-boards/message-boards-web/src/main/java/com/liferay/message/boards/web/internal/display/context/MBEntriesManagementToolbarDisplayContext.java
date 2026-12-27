@@ -18,6 +18,7 @@ import com.liferay.message.boards.model.MBThread;
 import com.liferay.message.boards.util.comparator.CategoryModifiedDateComparator;
 import com.liferay.message.boards.util.comparator.CategoryTitleComparator;
 import com.liferay.message.boards.util.comparator.MBObjectsComparator;
+import com.liferay.message.boards.util.comparator.MBObjectsTitleComparator;
 import com.liferay.message.boards.util.comparator.ThreadModifiedDateComparator;
 import com.liferay.message.boards.util.comparator.ThreadTitleComparator;
 import com.liferay.message.boards.web.internal.security.permission.MBCategoryPermission;
@@ -312,8 +313,17 @@ public class MBEntriesManagementToolbarDisplayContext {
 			return _orderByType;
 		}
 
+		String defaultOrderByType = "asc";
+
+		if (Objects.equals(_getEntriesNavigation(), "all") &&
+			Objects.equals(getOrderByCol(), "modified-date")) {
+
+			defaultOrderByType = "desc";
+		}
+
 		_orderByType = SearchOrderByUtil.getOrderByType(
-			_httpServletRequest, MBPortletKeys.MESSAGE_BOARDS_ADMIN, "asc");
+			_httpServletRequest, MBPortletKeys.MESSAGE_BOARDS_ADMIN,
+			defaultOrderByType);
 
 		return _orderByType;
 	}
@@ -401,7 +411,13 @@ public class MBEntriesManagementToolbarDisplayContext {
 		String entriesNavigation = _getEntriesNavigation();
 
 		if (entriesNavigation.equals("all")) {
-			orderByComparator = MBObjectsComparator.getInstance(orderByAsc);
+			if (orderByCol.equals("modified-date")) {
+				orderByComparator = MBObjectsComparator.getInstance(orderByAsc);
+			}
+			else if (orderByCol.equals("title")) {
+				orderByComparator = MBObjectsTitleComparator.getInstance(
+					orderByAsc);
+			}
 		}
 		else if (entriesNavigation.equals("threads")) {
 			if (orderByCol.equals("modified-date")) {

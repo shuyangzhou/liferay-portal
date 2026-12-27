@@ -51,43 +51,42 @@ public class GroupSearchProvider {
 			GroupSearch groupSearch, PortletRequest portletRequest)
 		throws PortalException {
 
-		long parentGroupId = _getParentGroupId(portletRequest);
+		boolean filterManageableGroups = _isFilterManageableGroups(
+			portletRequest);
+		String keywords = ParamUtil.getString(portletRequest, "keywords");
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
+		long parentGroupId = _getParentGroupId(
+			filterManageableGroups, portletRequest);
+		boolean search = Validator.isNotNull(keywords);
 
-		if (!_isSearch(portletRequest) &&
-			_isFilterManageableGroups(portletRequest) && (parentGroupId <= 0)) {
-
+		if (!search && filterManageableGroups && (parentGroupId <= 0)) {
 			groupSearch.setResultsAndTotal(
 				ListUtil.sort(
 					_getAllGroups(actionId, classNames, portletRequest),
 					groupSearch.getOrderByComparator()));
-		}
-		else if (_isSearch(portletRequest)) {
-			long[] classNameIds = TransformUtil.transformToLongArray(
-				classNames, PortalUtil::getClassNameId);
 
+			return;
+		}
+
+		long[] classNameIds = TransformUtil.transformToLongArray(
+			classNames, PortalUtil::getClassNameId);
+		LinkedHashMap<String, Object> groupParams = _getGroupParams(
+			actionId, classNames, excludedGroupIds, filterManageableGroups,
+			parentGroupId, portletRequest, search);
+		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		if (search) {
 			groupSearch.setResultsAndTotal(
 				() -> GroupLocalServiceUtil.search(
-					themeDisplay.getCompanyId(), classNameIds,
-					_getKeywords(portletRequest),
-					_getGroupParams(
-						actionId, classNames, excludedGroupIds, portletRequest,
-						parentGroupId),
-					groupSearch.getStart(), groupSearch.getEnd(),
+					themeDisplay.getCompanyId(), classNameIds, keywords,
+					groupParams, groupSearch.getStart(), groupSearch.getEnd(),
 					groupSearch.getOrderByComparator()),
 				GroupLocalServiceUtil.searchCount(
-					themeDisplay.getCompanyId(), classNameIds,
-					_getKeywords(portletRequest),
-					_getGroupParams(
-						actionId, classNames, excludedGroupIds, portletRequest,
-						parentGroupId)));
+					themeDisplay.getCompanyId(), classNameIds, keywords,
+					new LinkedHashMap<>(groupParams)));
 		}
 		else {
-			long[] classNameIds = TransformUtil.transformToLongArray(
-				classNames, PortalUtil::getClassNameId);
-
 			long groupId = ParamUtil.getLong(
 				portletRequest, "groupId",
 				GroupConstants.DEFAULT_PARENT_GROUP_ID);
@@ -95,18 +94,11 @@ public class GroupSearchProvider {
 			groupSearch.setResultsAndTotal(
 				() -> GroupLocalServiceUtil.search(
 					themeDisplay.getCompanyId(), classNameIds, groupId,
-					_getKeywords(portletRequest),
-					_getGroupParams(
-						actionId, classNames, excludedGroupIds, portletRequest,
-						parentGroupId),
-					groupSearch.getStart(), groupSearch.getEnd(),
-					groupSearch.getOrderByComparator()),
+					keywords, groupParams, groupSearch.getStart(),
+					groupSearch.getEnd(), groupSearch.getOrderByComparator()),
 				GroupLocalServiceUtil.searchCount(
 					themeDisplay.getCompanyId(), classNameIds, groupId,
-					_getKeywords(portletRequest),
-					_getGroupParams(
-						actionId, classNames, excludedGroupIds, portletRequest,
-						parentGroupId)));
+					keywords, new LinkedHashMap<>(groupParams)));
 		}
 	}
 
@@ -156,7 +148,8 @@ public class GroupSearchProvider {
 
 	private static LinkedHashMap<String, Object> _getGroupParams(
 			String actionId, List<String> classNames, long[] excludedGroupIds,
-			PortletRequest portletRequest, long parentGroupId)
+			boolean filterManageableGroups, long parentGroupId,
+			PortletRequest portletRequest, boolean search)
 		throws PortalException {
 
 		LinkedHashMap<String, Object> groupParams =
@@ -168,44 +161,36 @@ public class GroupSearchProvider {
 				"site", Boolean.TRUE
 			).build();
 
-		if (_isSearch(portletRequest)) {
-			if (_isFilterManageableGroups(portletRequest)) {
-				groupParams.put(
-					"groupsTree",
-					_getAllGroups(actionId, classNames, portletRequest));
-			}
-			else if (parentGroupId > 0) {
-				List<Group> groupsTree = ListUtil.fromArray(
-					GroupLocalServiceUtil.getGroup(parentGroupId));
+		if (!search) {
+			return groupParams;
+		}
 
-				groupParams.put("groupsTree", groupsTree);
-			}
+		if (filterManageableGroups) {
+			groupParams.put(
+				"groupsTree",
+				_getAllGroups(actionId, classNames, portletRequest));
 
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)portletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
 
-			PermissionChecker permissionChecker =
-				themeDisplay.getPermissionChecker();
+			User user = themeDisplay.getUser();
 
-			if (!permissionChecker.isCompanyAdmin() &&
-				!GroupPermissionUtil.contains(
-					permissionChecker, ActionKeys.VIEW)) {
+			groupParams.put("usersGroups", user.getUserId());
+		}
+		else if (parentGroupId > 0) {
+			List<Group> groupsTree = ListUtil.fromArray(
+				GroupLocalServiceUtil.getGroup(parentGroupId));
 
-				User user = themeDisplay.getUser();
-
-				groupParams.put("usersGroups", user.getUserId());
-			}
+			groupParams.put("groupsTree", groupsTree);
 		}
 
 		return groupParams;
 	}
 
-	private static String _getKeywords(PortletRequest portletRequest) {
-		return ParamUtil.getString(portletRequest, "keywords");
-	}
+	private static long _getParentGroupId(
+		boolean filterManageableGroups, PortletRequest portletRequest) {
 
-	private static long _getParentGroupId(PortletRequest portletRequest) {
 		Group group = null;
 
 		long groupId = ParamUtil.getLong(
@@ -219,7 +204,7 @@ public class GroupSearchProvider {
 			return group.getGroupId();
 		}
 
-		if (_isFilterManageableGroups(portletRequest)) {
+		if (filterManageableGroups) {
 			return GroupConstants.ANY_PARENT_GROUP_ID;
 		}
 
@@ -242,10 +227,6 @@ public class GroupSearchProvider {
 		}
 
 		return true;
-	}
-
-	private static boolean _isSearch(PortletRequest portletRequest) {
-		return Validator.isNotNull(_getKeywords(portletRequest));
 	}
 
 }

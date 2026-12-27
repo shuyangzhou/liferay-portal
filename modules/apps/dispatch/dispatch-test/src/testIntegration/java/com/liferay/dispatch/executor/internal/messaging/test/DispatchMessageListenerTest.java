@@ -116,6 +116,40 @@ public class DispatchMessageListenerTest {
 			executeCount, false);
 	}
 
+	@Test
+	public void testDoReceiveOverlapNotAllowedWithDispatchLogInProgress()
+		throws Exception {
+
+		_testDoReceiveOverlapNotAllowedWithDispatchLogInProgress(
+			DispatchTaskClusterMode.ALL_NODES, DispatchTaskStatus.IN_PROGRESS);
+		_testDoReceiveOverlapNotAllowedWithDispatchLogInProgress(
+			DispatchTaskClusterMode.NOT_APPLICABLE, DispatchTaskStatus.FAILED);
+	}
+
+	private DispatchTrigger _addDispatchTrigger(
+			DispatchTaskClusterMode dispatchTaskClusterMode,
+			boolean overlapAllowed, String type)
+		throws Exception {
+
+		User user = UserTestUtil.addUser();
+
+		DispatchTrigger dispatchTrigger =
+			_dispatchTriggerLocalService.addDispatchTrigger(
+				null, user.getUserId(), type, null,
+				RandomTestUtil.randomString(), RandomTestUtil.randomBoolean());
+
+		Date date = new Date();
+
+		Calendar calendar = CalendarFactoryUtil.getCalendar(date.getTime());
+
+		return _dispatchTriggerLocalService.updateDispatchTrigger(
+			dispatchTrigger.getDispatchTriggerId(), false, _CRON_EXPRESSION,
+			dispatchTaskClusterMode, 0, 0, 0, 0, 0, true, overlapAllowed,
+			calendar.get(Calendar.MONTH), calendar.get(Calendar.DATE),
+			calendar.get(Calendar.YEAR), calendar.get(Calendar.HOUR),
+			calendar.get(Calendar.MINUTE), "UTC");
+	}
+
 	private void _assertExecutionSequence(
 		List<DispatchLog> dispatchLogs, int executeCount,
 		boolean overlapAllowed) {
@@ -214,23 +248,8 @@ public class DispatchMessageListenerTest {
 			boolean overlapAllowed, String type)
 		throws Exception {
 
-		User user = UserTestUtil.addUser();
-
-		DispatchTrigger dispatchTrigger =
-			_dispatchTriggerLocalService.addDispatchTrigger(
-				null, user.getUserId(), type, null,
-				RandomTestUtil.randomString(), RandomTestUtil.randomBoolean());
-
-		Date date = new Date();
-
-		Calendar calendar = CalendarFactoryUtil.getCalendar(date.getTime());
-
-		dispatchTrigger = _dispatchTriggerLocalService.updateDispatchTrigger(
-			dispatchTrigger.getDispatchTriggerId(), false, _CRON_EXPRESSION,
-			DispatchTaskClusterMode.NOT_APPLICABLE, 0, 0, 0, 0, 0, true,
-			overlapAllowed, calendar.get(Calendar.MONTH),
-			calendar.get(Calendar.DATE), calendar.get(Calendar.YEAR),
-			calendar.get(Calendar.HOUR), calendar.get(Calendar.MINUTE), "UTC");
+		DispatchTrigger dispatchTrigger = _addDispatchTrigger(
+			DispatchTaskClusterMode.NOT_APPLICABLE, overlapAllowed, type);
 
 		_execute(
 			dispatchTrigger.getDispatchTriggerId(), executeCount,
@@ -248,6 +267,32 @@ public class DispatchMessageListenerTest {
 			).toString());
 
 		return message;
+	}
+
+	private void _testDoReceiveOverlapNotAllowedWithDispatchLogInProgress(
+			DispatchTaskClusterMode dispatchTaskClusterMode,
+			DispatchTaskStatus expectedDispatchTaskStatus)
+		throws Exception {
+
+		DispatchTrigger dispatchTrigger = _addDispatchTrigger(
+			dispatchTaskClusterMode, false,
+			TestDispatchTaskExecutor.DISPATCH_TASK_EXECUTOR_TYPE_TEST);
+
+		_dispatchLogLocalService.addDispatchLog(
+			dispatchTrigger.getUserId(), dispatchTrigger.getDispatchTriggerId(),
+			null, null, null, new Date(), DispatchTaskStatus.IN_PROGRESS);
+
+		_messageListener.receive(
+			_getMessage(dispatchTrigger.getDispatchTriggerId()));
+
+		Assert.assertNotNull(
+			_dispatchLogLocalService.fetchLatestDispatchLog(
+				dispatchTrigger.getDispatchTriggerId(),
+				expectedDispatchTaskStatus));
+		Assert.assertNotNull(
+			_dispatchLogLocalService.fetchLatestDispatchLog(
+				dispatchTrigger.getDispatchTriggerId(),
+				DispatchTaskStatus.SUCCESSFUL));
 	}
 
 	private static final String _CRON_EXPRESSION = "0/1 * * * * ?";

@@ -44,6 +44,7 @@ import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 
@@ -521,7 +522,9 @@ public class CommerceOrderTypeLocalServiceImpl
 	}
 
 	private void _validate(Map<Locale, String> nameMap) throws PortalException {
-		if ((nameMap == null) || nameMap.isEmpty()) {
+		if ((nameMap == null) ||
+			Validator.isNull(nameMap.get(LocaleUtil.getSiteDefault()))) {
+
 			throw new CommerceOrderTypeNameException();
 		}
 	}

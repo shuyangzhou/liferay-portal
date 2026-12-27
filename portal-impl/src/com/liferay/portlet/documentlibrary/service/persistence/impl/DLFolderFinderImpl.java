@@ -662,40 +662,11 @@ public class DLFolderFinderImpl
 				queryPos.add(mimeTypes);
 			}
 
-			List<Object> models = new ArrayList<>();
-
-			Iterator<Object[]> iterator = (Iterator<Object[]>)QueryUtil.iterate(
-				sqlQuery, getDialect(), queryDefinition.getStart(),
-				queryDefinition.getEnd());
-
-			while (iterator.hasNext()) {
-				Object[] array = iterator.next();
-
-				long curFolderId = (Long)array[0];
-				//String title = (String)array[2];
-				long fileShortcutId = (Long)array[3];
-				long modelFolder = (Long)array[4];
-
-				Object object = null;
-
-				if (modelFolder == 1) {
-					object = DLFolderUtil.findByPrimaryKey(curFolderId);
-				}
-				else if (fileShortcutId > 0) {
-					object = DLFileShortcutUtil.findByPrimaryKey(
-						fileShortcutId);
-				}
-				else {
-					String name = (String)array[1];
-
-					object = DLFileEntryUtil.findByG_F_N(
-						groupId, curFolderId, name);
-				}
-
-				models.add(object);
-			}
-
-			return models;
+			return _getModels(
+				groupId,
+				(Iterator<Object[]>)QueryUtil.iterate(
+					sqlQuery, getDialect(), queryDefinition.getStart(),
+					queryDefinition.getEnd()));
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
@@ -816,40 +787,11 @@ public class DLFolderFinderImpl
 				queryPos.add(mimeTypes);
 			}
 
-			List<Object> models = new ArrayList<>();
-
-			Iterator<Object[]> iterator = (Iterator<Object[]>)QueryUtil.iterate(
-				sqlQuery, getDialect(), queryDefinition.getStart(),
-				queryDefinition.getEnd());
-
-			while (iterator.hasNext()) {
-				Object[] array = iterator.next();
-
-				long curFolderId = (Long)array[0];
-				//String title = (String)array[2];
-				long fileShortcutId = (Long)array[3];
-				long modelFolder = (Long)array[4];
-
-				Object object = null;
-
-				if (modelFolder == 1) {
-					object = DLFolderUtil.findByPrimaryKey(curFolderId);
-				}
-				else if (fileShortcutId > 0) {
-					object = DLFileShortcutUtil.findByPrimaryKey(
-						fileShortcutId);
-				}
-				else {
-					String name = (String)array[1];
-
-					object = DLFileEntryUtil.findByG_F_N(
-						groupId, curFolderId, name);
-				}
-
-				models.add(object);
-			}
-
-			return models;
+			return _getModels(
+				groupId,
+				(Iterator<Object[]>)QueryUtil.iterate(
+					sqlQuery, getDialect(), queryDefinition.getStart(),
+					queryDefinition.getEnd()));
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
@@ -967,40 +909,11 @@ public class DLFolderFinderImpl
 				queryPos.add(mimeTypes);
 			}
 
-			List<Object> models = new ArrayList<>();
-
-			Iterator<Object[]> iterator = (Iterator<Object[]>)QueryUtil.iterate(
-				sqlQuery, getDialect(), queryDefinition.getStart(),
-				queryDefinition.getEnd());
-
-			while (iterator.hasNext()) {
-				Object[] array = iterator.next();
-
-				long curFolderId = (Long)array[0];
-				//String title = (String)array[2];
-				long fileShortcutId = (Long)array[3];
-				long modelFolder = (Long)array[4];
-
-				Object object = null;
-
-				if (modelFolder == 1) {
-					object = DLFolderUtil.findByPrimaryKey(curFolderId);
-				}
-				else if (fileShortcutId > 0) {
-					object = DLFileShortcutUtil.findByPrimaryKey(
-						fileShortcutId);
-				}
-				else {
-					String name = (String)array[1];
-
-					object = DLFileEntryUtil.findByG_F_N(
-						groupId, curFolderId, name);
-				}
-
-				models.add(object);
-			}
-
-			return models;
+			return _getModels(
+				groupId,
+				(Iterator<Object[]>)QueryUtil.iterate(
+					sqlQuery, getDialect(), queryDefinition.getStart(),
+					queryDefinition.getEnd()));
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
@@ -1118,40 +1031,11 @@ public class DLFolderFinderImpl
 				queryPos.add(mimeTypes);
 			}
 
-			List<Object> models = new ArrayList<>();
-
-			Iterator<Object[]> iterator = (Iterator<Object[]>)QueryUtil.iterate(
-				sqlQuery, getDialect(), queryDefinition.getStart(),
-				queryDefinition.getEnd());
-
-			while (iterator.hasNext()) {
-				Object[] array = iterator.next();
-
-				long curFolderId = (Long)array[0];
-				//String title = (String)array[2];
-				long fileShortcutId = (Long)array[3];
-				long modelFolder = (Long)array[4];
-
-				Object object = null;
-
-				if (modelFolder == 1) {
-					object = DLFolderUtil.findByPrimaryKey(curFolderId);
-				}
-				else if (fileShortcutId > 0) {
-					object = DLFileShortcutUtil.findByPrimaryKey(
-						fileShortcutId);
-				}
-				else {
-					String name = (String)array[1];
-
-					object = DLFileEntryUtil.findByG_F_N(
-						groupId, curFolderId, name);
-				}
-
-				models.add(object);
-			}
-
-			return models;
+			return _getModels(
+				groupId,
+				(Iterator<Object[]>)QueryUtil.iterate(
+					sqlQuery, getDialect(), queryDefinition.getStart(),
+					queryDefinition.getEnd()));
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
@@ -1445,6 +1329,38 @@ public class DLFolderFinderImpl
 		}
 
 		return sql;
+	}
+
+	private List<Object> _getModels(long groupId, Iterator<Object[]> iterator)
+		throws PortalException {
+
+		List<Object> models = new ArrayList<>();
+
+		while (iterator.hasNext()) {
+			Object[] array = iterator.next();
+
+			long folderId = (Long)array[0];
+			long modelFolder = (Long)array[4];
+
+			if (modelFolder == 1) {
+				models.add(DLFolderUtil.findByPrimaryKey(folderId));
+
+				continue;
+			}
+
+			long fileShortcutId = (Long)array[3];
+
+			if (fileShortcutId > 0) {
+				models.add(DLFileShortcutUtil.findByPrimaryKey(fileShortcutId));
+			}
+			else {
+				models.add(
+					DLFileEntryUtil.findByG_F_N(
+						groupId, folderId, (String)array[1]));
+			}
+		}
+
+		return models;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

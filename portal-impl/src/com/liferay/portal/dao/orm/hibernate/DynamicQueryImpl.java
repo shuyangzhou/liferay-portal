@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.dao.orm.Order;
 import com.liferay.portal.kernel.dao.orm.Projection;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.Session;
-import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -123,27 +122,11 @@ public class DynamicQueryImpl implements DynamicQuery {
 	@Override
 	@SuppressWarnings("rawtypes")
 	public List list() {
-		return list(true);
-	}
-
-	@Override
-	@SuppressWarnings("rawtypes")
-	public List list(boolean unmodifiable) {
 		if (!_requiresProcessing) {
-			if (unmodifiable) {
-				return Collections.emptyList();
-			}
-
-			return new ArrayList<>();
+			return Collections.emptyList();
 		}
 
-		List list = _criteria.list();
-
-		if (unmodifiable) {
-			return Collections.unmodifiableList(list);
-		}
-
-		return ListUtil.copy(list);
+		return Collections.unmodifiableList(_criteria.list());
 	}
 
 	@Override

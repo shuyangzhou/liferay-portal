@@ -11,7 +11,6 @@ import com.liferay.commerce.product.service.CPMeasurementUnitLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -75,25 +74,6 @@ public class CPMeasurementUnitPermissionImpl
 		}
 
 		return _contains(permissionChecker, cpMeasurementUnit, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] cpMeasurementUnitIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(cpMeasurementUnitIds)) {
-			return false;
-		}
-
-		for (long cpMeasurementUnitId : cpMeasurementUnitIds) {
-			if (!contains(permissionChecker, cpMeasurementUnitId, actionId)) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

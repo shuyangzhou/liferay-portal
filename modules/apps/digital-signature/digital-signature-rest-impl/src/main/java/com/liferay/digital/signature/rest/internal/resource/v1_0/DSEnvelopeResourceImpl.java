@@ -37,7 +37,8 @@ public class DSEnvelopeResourceImpl extends BaseDSEnvelopeResourceImpl {
 
 		return DSEnvelopeUtil.toDSEnvelope(
 			_dsEnvelopeManager.getDSEnvelope(
-				contextCompany.getCompanyId(), siteId, dsEnvelopeId));
+				contextCompany.getCompanyId(), siteId, dsEnvelopeId),
+			siteId);
 	}
 
 	@Override
@@ -53,7 +54,7 @@ public class DSEnvelopeResourceImpl extends BaseDSEnvelopeResourceImpl {
 		return Page.of(
 			transform(
 				page.getItems(),
-				dsEnvelope -> DSEnvelopeUtil.toDSEnvelope(dsEnvelope)),
+				dsEnvelope -> DSEnvelopeUtil.toDSEnvelope(dsEnvelope, siteId)),
 			pagination, page.getTotalCount());
 	}
 
@@ -64,7 +65,8 @@ public class DSEnvelopeResourceImpl extends BaseDSEnvelopeResourceImpl {
 		return DSEnvelopeUtil.toDSEnvelope(
 			_dsEnvelopeManager.addDSEnvelope(
 				contextCompany.getCompanyId(), siteId,
-				_getDSEnvelope(siteId, dsEnvelope)));
+				_getDSEnvelope(siteId, dsEnvelope)),
+			siteId);
 	}
 
 	private com.liferay.digital.signature.model.DSEnvelope _getDSEnvelope(

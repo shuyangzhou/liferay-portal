@@ -11,6 +11,7 @@ import com.liferay.calendar.workflow.constants.CalendarBookingWorkflowConstants;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
 import com.liferay.portal.search.spi.model.index.contributor.ModelIndexerWriterContributor;
@@ -21,6 +22,11 @@ import com.liferay.portal.search.spi.model.index.contributor.helper.IndexerWrite
  */
 public class CalendarBookingModelIndexerWriterContributor
 	extends ModelIndexerWriterContributor<CalendarBooking> {
+
+	public static final int[] STATUSES = {
+		CalendarBookingWorkflowConstants.STATUS_MAYBE,
+		WorkflowConstants.STATUS_APPROVED, WorkflowConstants.STATUS_IN_TRASH
+	};
 
 	public CalendarBookingModelIndexerWriterContributor(
 		CalendarBookingLocalService calendarBookingLocalService) {
@@ -37,12 +43,7 @@ public class CalendarBookingModelIndexerWriterContributor
 			dynamicQuery -> {
 				Property statusProperty = PropertyFactoryUtil.forName("status");
 
-				dynamicQuery.add(
-					statusProperty.in(
-						new int[] {
-							WorkflowConstants.STATUS_APPROVED,
-							CalendarBookingWorkflowConstants.STATUS_MAYBE
-						}));
+				dynamicQuery.add(statusProperty.in(STATUSES));
 			});
 		indexableActionableDynamicQuery.setPerformActionMethod(
 			indexerDocumentBuilder::getDocument);
@@ -52,12 +53,7 @@ public class CalendarBookingModelIndexerWriterContributor
 	public IndexerWriterMode getIndexerWriterMode(
 		CalendarBooking calendarBooking) {
 
-		int status = calendarBooking.getStatus();
-
-		if ((status == WorkflowConstants.STATUS_APPROVED) ||
-			(status == CalendarBookingWorkflowConstants.STATUS_MAYBE) ||
-			(status == WorkflowConstants.STATUS_IN_TRASH)) {
-
+		if (ArrayUtil.contains(STATUSES, calendarBooking.getStatus())) {
 			return IndexerWriterMode.UPDATE;
 		}
 

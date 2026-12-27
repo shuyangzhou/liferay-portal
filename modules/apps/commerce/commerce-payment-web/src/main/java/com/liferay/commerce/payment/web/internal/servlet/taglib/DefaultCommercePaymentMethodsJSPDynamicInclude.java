@@ -11,8 +11,6 @@ import com.liferay.commerce.payment.web.internal.display.context.CommerceChannel
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.Portal;
@@ -57,7 +55,7 @@ public class DefaultCommercePaymentMethodsJSPDynamicInclude
 				commerceChannelAccountEntryRelDisplayContext);
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			throw new IOException(portalException);
 		}
 
 		super.include(httpServletRequest, httpServletResponse, key);
@@ -67,9 +65,6 @@ public class DefaultCommercePaymentMethodsJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/default_commerce_payment_methods.jsp";
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DefaultCommercePaymentMethodsJSPDynamicInclude.class);
 
 	@Reference
 	private AccountEntryService _accountEntryService;

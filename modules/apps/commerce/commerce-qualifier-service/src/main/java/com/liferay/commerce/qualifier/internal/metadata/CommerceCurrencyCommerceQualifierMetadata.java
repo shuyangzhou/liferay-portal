@@ -7,7 +7,6 @@ package com.liferay.commerce.qualifier.internal.metadata;
 
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.model.CommerceCurrencyTable;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.qualifier.configuration.CommerceCurrencyCommerceQualifierConfiguration;
 import com.liferay.commerce.qualifier.metadata.BaseCommerceQualifierMetadata;
 import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
@@ -15,12 +14,10 @@ import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Riccardo Alberti
@@ -62,11 +59,6 @@ public class CommerceCurrencyCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _commerceCurrencyLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return CommerceCurrencyTable.INSTANCE.commerceCurrencyId;
 	}
@@ -84,8 +76,5 @@ public class CommerceCurrencyCommerceQualifierMetadata
 			CommerceCurrencyTable.INSTANCE.priority.descending()
 		};
 	}
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
 }

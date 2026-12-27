@@ -377,7 +377,6 @@ public class AntivirusAsyncDLStore implements DLStore {
 		message.put("className", dlStoreRequest.getClassName());
 		message.put("classPK", dlStoreRequest.getClassPK());
 		message.put("companyId", dlStoreRequest.getCompanyId());
-		message.put("entryURL", dlStoreRequest.getEntryURL());
 		message.put("fileExtension", dlStoreRequest.getFileExtension());
 		message.put("fileName", dlStoreRequest.getFileName());
 		message.put(

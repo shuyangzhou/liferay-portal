@@ -123,7 +123,7 @@ public class ExportImportMasterLayoutsTest {
 			fileEntry.getFileEntryId());
 
 		File file = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFile", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFile", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry1.getLayoutPageTemplateEntryId()
 			});

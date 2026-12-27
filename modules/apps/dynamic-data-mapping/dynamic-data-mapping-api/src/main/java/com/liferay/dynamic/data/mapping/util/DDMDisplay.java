@@ -65,10 +65,6 @@ public interface DDMDisplay {
 
 	public long[] getTemplateClassNameIds(long classNameId);
 
-	public long[] getTemplateClassPKs(
-			long companyId, long classNameId, long classPK)
-		throws Exception;
-
 	public long[] getTemplateGroupIds(
 			ThemeDisplay themeDisplay, boolean includeAncestorTemplates)
 		throws Exception;
@@ -114,12 +110,6 @@ public interface DDMDisplay {
 	public boolean isShowConfirmSelectStructure();
 
 	public boolean isShowConfirmSelectTemplate();
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x)
-	 */
-	@Deprecated
-	public boolean isShowStructureSelector();
 
 	public boolean isVersioningEnabled();
 

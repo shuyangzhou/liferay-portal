@@ -44,10 +44,6 @@ public class UpgradePortletPreferences
 		return PortletPreferencesFactoryUtil.toXML(portletPreferences);
 	}
 
-	private String _getEmailSignatureSeparator() {
-		return StringPool.NEW_LINE;
-	}
-
 	private void _upgradeEmailSignature(
 			PortletPreferences portletPreferences,
 			String emailMessageBodyPortletPreferencesKey,
@@ -61,9 +57,7 @@ public class UpgradePortletPreferences
 			String emailMessageBody = portletPreferences.getValue(
 				emailMessageBodyPortletPreferencesKey, StringPool.BLANK);
 
-			String signatureSeparator = _getEmailSignatureSeparator();
-
-			emailMessageBody += signatureSeparator + emailMessageSignature;
+			emailMessageBody += StringPool.NEW_LINE + emailMessageSignature;
 
 			portletPreferences.setValue(
 				emailMessageBodyPortletPreferencesKey, emailMessageBody);

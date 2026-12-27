@@ -22,30 +22,26 @@ Calendar startDateCalendar = CalendarFactoryUtil.getCalendar();
 
 startDateCalendar.setTime(timeZoneStartDate);
 
-int endDateAmPm = endDateCalendar.get(Calendar.AM_PM);
-int endDateDay = endDateCalendar.get(Calendar.DATE);
-int endDateHour = endDateCalendar.get(Calendar.HOUR);
-int endDateMinute = endDateCalendar.get(Calendar.MINUTE);
-int endDateMonth = endDateCalendar.get(Calendar.MONTH);
-int endDateYear = endDateCalendar.get(Calendar.YEAR);
+int endDateAmPm = ParamUtil.getInteger(request, "endDateAmPm", endDateCalendar.get(Calendar.AM_PM));
+int endDateDay = ParamUtil.getInteger(request, "endDateDay", endDateCalendar.get(Calendar.DATE));
+int endDateHour = ParamUtil.getInteger(request, "endDateHour", endDateCalendar.get(Calendar.HOUR));
+int endDateMinute = ParamUtil.getInteger(request, "endDateMinute", endDateCalendar.get(Calendar.MINUTE));
+int endDateMonth = ParamUtil.getInteger(request, "endDateMonth", endDateCalendar.get(Calendar.MONTH));
+int endDateYear = ParamUtil.getInteger(request, "endDateYear", endDateCalendar.get(Calendar.YEAR));
 
-int startDateAmPm = startDateCalendar.get(Calendar.AM_PM);
-int startDateDay = startDateCalendar.get(Calendar.DATE);
-int startDateHour = startDateCalendar.get(Calendar.HOUR);
-int startDateMinute = startDateCalendar.get(Calendar.MINUTE);
-int startDateMonth = startDateCalendar.get(Calendar.MONTH);
-int startDateYear = startDateCalendar.get(Calendar.YEAR);
+int startDateAmPm = ParamUtil.getInteger(request, "startDateAmPm", startDateCalendar.get(Calendar.AM_PM));
+int startDateDay = ParamUtil.getInteger(request, "startDateDay", startDateCalendar.get(Calendar.DATE));
+int startDateHour = ParamUtil.getInteger(request, "startDateHour", startDateCalendar.get(Calendar.HOUR));
+int startDateMinute = ParamUtil.getInteger(request, "startDateMinute", startDateCalendar.get(Calendar.MINUTE));
+int startDateMonth = ParamUtil.getInteger(request, "startDateMonth", startDateCalendar.get(Calendar.MONTH));
+int startDateYear = ParamUtil.getInteger(request, "startDateYear", startDateCalendar.get(Calendar.YEAR));
 
-boolean neverEnd = ParamUtil.getBoolean(request, "neverEnd", true);
 boolean dispatchTaskExecutorReady = true;
+boolean neverEnd = ParamUtil.getBoolean(request, "neverEnd", (dispatchTrigger.getEndDate() == null) && Validator.isNull(ParamUtil.getString(request, "endDateDay")));
 
 DispatchTriggerDisplayContext dispatchTriggerDisplayContext = (DispatchTriggerDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 
 if (dispatchTrigger != null) {
-	if (dispatchTrigger.getEndDate() != null) {
-		neverEnd = false;
-	}
-
 	DispatchTriggerMetadata dispatchTriggerMetadata = dispatchTriggerDisplayContext.getDispatchTriggerMetadata(dispatchTrigger.getDispatchTriggerId());
 
 	dispatchTaskExecutorReady = dispatchTriggerMetadata.isDispatchTaskExecutorReady();
@@ -55,15 +51,20 @@ if (dispatchTrigger != null) {
 <portlet:actionURL name="/dispatch/edit_dispatch_trigger" var="editDispatchTriggerActionURL" />
 
 <aui:form action="<%= editDispatchTriggerActionURL %>" cssClass="container-fluid container-fluid-max-xl container-form-lg" method="post" name="fm">
-	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
+	<aui:input name="redirect" type="hidden" value="<%= Validator.isNull(ParamUtil.getString(request, Constants.CMD)) ? currentURL : redirect %>" />
 	<aui:input name="<%= Constants.CMD %>" type="hidden" value="schedule" />
 	<aui:input name="dispatchTriggerId" type="hidden" value="<%= String.valueOf(dispatchTrigger.getDispatchTriggerId()) %>" />
+	<aui:input name="screenNavigationCategoryKey" type="hidden" value="<%= DispatchScreenNavigationConstants.CATEGORY_KEY_DISPATCH_TRIGGER %>" />
 
 	<div class="alert alert-warning <%= dispatchTaskExecutorReady ? "hide":"" %>">
 		<liferay-ui:message key="task-executor-is-not-ready" />
 	</div>
 
 	<div class="sheet">
+		<liferay-ui:error exception="<%= DispatchTriggerEndDateException.class %>" message="please-enter-a-valid-end-date" />
+		<liferay-ui:error exception="<%= DispatchTriggerSchedulerException.class %>" message="please-enter-a-valid-cron-expression" />
+		<liferay-ui:error exception="<%= DispatchTriggerStartDateException.class %>" message="please-enter-a-valid-start-date" />
+
 		<div class="panel-group panel-group-flush">
 			<aui:fieldset disabled="<%= !dispatchTaskExecutorReady %>">
 				<aui:model-context bean="<%= dispatchTrigger %>" model="<%= DispatchTrigger.class %>" />

@@ -7,7 +7,6 @@ package com.liferay.portal.workflow.kaleo.designer.web.internal.permission;
 
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.service.Snapshot;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.workflow.kaleo.model.KaleoDefinitionVersion;
@@ -28,29 +27,6 @@ public class KaleoDefinitionVersionPermission {
 
 		return modelResourcePermission.contains(
 			permissionChecker, kaleoDefinitionVersion, actionId);
-	}
-
-	public static boolean hasViewPermission(
-			PermissionChecker permissionChecker,
-			KaleoDefinitionVersion kaleoDefinitionVersion, long companyGroupId)
-		throws PortalException {
-
-		if (contains(
-				permissionChecker, kaleoDefinitionVersion, ActionKeys.DELETE) ||
-			contains(
-				permissionChecker, kaleoDefinitionVersion,
-				ActionKeys.PERMISSIONS) ||
-			contains(
-				permissionChecker, kaleoDefinitionVersion, ActionKeys.UPDATE) ||
-			contains(
-				permissionChecker, kaleoDefinitionVersion, ActionKeys.VIEW) ||
-			KaleoDesignerPermission.contains(
-				permissionChecker, companyGroupId, ActionKeys.VIEW)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private static final Snapshot

@@ -5,8 +5,6 @@
 
 package com.liferay.change.tracking.util;
 
-import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.VirtualHost;
@@ -17,7 +15,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,26 +38,18 @@ public class CTPreviewURLUtil {
 				String value = matchResult.group(2);
 
 				if (Objects.equals(matchResult.group(1), "srcset")) {
-					List<String> candidates = TransformUtil.transformToList(
-						StringUtil.split(value),
-						candidate -> {
-							candidate = StringUtil.trim(candidate);
+					Matcher srcsetMatcher = _srcsetCandidatePattern.matcher(
+						value);
 
-							int index = candidate.indexOf(CharPool.SPACE);
-
-							if (index == -1) {
-								index = candidate.length();
-							}
-
+					value = srcsetMatcher.replaceAll(
+						srcsetMatchResult -> {
 							String previewURL = _getPreviewURL(
 								companyId, ctCollectionId,
-								candidate.substring(0, index));
+								srcsetMatchResult.group(1));
 
-							return previewURL + candidate.substring(index);
+							return Matcher.quoteReplacement(
+								previewURL + srcsetMatchResult.group(2));
 						});
-
-					value = StringUtil.merge(
-						candidates, StringPool.COMMA_AND_SPACE);
 				}
 				else {
 					value = _getPreviewURL(companyId, ctCollectionId, value);
@@ -107,6 +96,29 @@ public class CTPreviewURLUtil {
 		}
 
 		return false;
+	}
+
+	public static String removePreviewCTCollectionId(
+		long ctCollectionId, String text) {
+
+		if ((text == null) || !text.contains("previewCTCollectionId=")) {
+			return text;
+		}
+
+		Pattern pattern = Pattern.compile(
+			"(\\?|&(?:amp;)?)previewCTCollectionId=" + ctCollectionId +
+				"(?!\\d)(&(?:amp;)?)?");
+
+		Matcher matcher = pattern.matcher(text);
+
+		return matcher.replaceAll(
+			matchResult -> {
+				if (matchResult.group(2) == null) {
+					return StringPool.BLANK;
+				}
+
+				return matchResult.group(1);
+			});
 	}
 
 	private static Matcher _getDocumentURLMatcher(long companyId, String url) {
@@ -174,6 +186,8 @@ public class CTPreviewURLUtil {
 				"o/adaptive-media/image/\\d+/)");
 	private static final Pattern _removedImagePattern = Pattern.compile(
 		"<img\\b[^>]*\\bchangeType=\"diff-removed-image\"[^>]*>");
+	private static final Pattern _srcsetCandidatePattern = Pattern.compile(
+		"([^\\s,](?:\\S*[^\\s,])?)((?:\\s+[^\\s,][^,]*)?)");
 	private static final Pattern _urlAttributePattern = Pattern.compile(
 		"(href|src|srcset)=\"([^\"]*)\"");
 

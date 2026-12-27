@@ -362,6 +362,7 @@ public class SignatureRequestResourceTest
 		super.testPostSignatureRequestNotification();
 
 		_testPostSignatureRequestNotification();
+		_testPostSignatureRequestNotificationWithDeclinedDSEnvelope();
 		_testPostSignatureRequestNotificationWithTerminalSignatureRequest();
 		_testPostSignatureRequestNotificationWithoutUpdatePermission();
 		_testPostSignatureRequestNotificationWithoutViewPermission();
@@ -632,6 +633,15 @@ public class SignatureRequestResourceTest
 		).build();
 	}
 
+	private void _setDSEnvelope(String status) {
+		DSEnvelope dsEnvelope = new DSEnvelope();
+
+		dsEnvelope.setDSRecipients(new ArrayList<>());
+		dsEnvelope.setStatus(status);
+
+		_dsEnvelopeAtomicReference.set(dsEnvelope);
+	}
+
 	private void _testGetSiteSignatureRequestsPageWithSearch()
 		throws Exception {
 
@@ -686,6 +696,8 @@ public class SignatureRequestResourceTest
 	}
 
 	private void _testPostSignatureRequestNotification() throws Exception {
+		_setDSEnvelope(DSRequestConstants.STATUS_SENT);
+
 		User user = UserTestUtil.addUser();
 
 		ObjectEntry dsRequestObjectEntry = _addDSRequestObjectEntry(
@@ -700,6 +712,30 @@ public class SignatureRequestResourceTest
 
 		Assert.assertEquals(
 			notificationQueueEntries.toString(), 1,
+			notificationQueueEntries.size());
+	}
+
+	private void _testPostSignatureRequestNotificationWithDeclinedDSEnvelope()
+		throws Exception {
+
+		_setDSEnvelope(DSRequestConstants.STATUS_DECLINED);
+
+		User user = UserTestUtil.addUser();
+
+		ObjectEntry dsRequestObjectEntry = _addDSRequestObjectEntry(
+			user.getEmailAddress(), DSRequestConstants.STATUS_SENT);
+
+		_assertProblemException(
+			"BAD_REQUEST",
+			() -> signatureRequestResource.postSignatureRequestNotification(
+				dsRequestObjectEntry.getObjectEntryId()));
+
+		List<NotificationQueueEntry> notificationQueueEntries =
+			_getNotificationQueueEntries(
+				dsRequestObjectEntry.getObjectEntryId());
+
+		Assert.assertEquals(
+			notificationQueueEntries.toString(), 0,
 			notificationQueueEntries.size());
 	}
 

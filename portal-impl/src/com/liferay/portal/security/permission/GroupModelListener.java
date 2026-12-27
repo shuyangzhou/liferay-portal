@@ -8,10 +8,14 @@ package com.liferay.portal.security.permission;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 
 /**
  * @author Preston Crary
  */
+@OSGiBeanProperties(
+	property = "model.class.name=com.liferay.portal.kernel.model.Group"
+)
 public class GroupModelListener extends BaseModelListener<Group> {
 
 	@Override

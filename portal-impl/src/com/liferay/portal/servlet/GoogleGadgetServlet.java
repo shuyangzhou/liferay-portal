@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -49,9 +48,6 @@ public class GoogleGadgetServlet extends HttpServlet {
 					httpServletResponse);
 			}
 			else {
-				httpServletRequest.setAttribute(
-					WebKeys.GOOGLE_GADGET, Boolean.TRUE);
-
 				httpServletResponse.setContentType(ContentTypes.TEXT_XML);
 
 				ServletResponseUtil.write(httpServletResponse, content);

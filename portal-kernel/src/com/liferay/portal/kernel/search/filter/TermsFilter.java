@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * @author Michael C. Han
  */
-public class TermsFilter extends BaseFilter {
+public class TermsFilter implements Filter {
 
 	public TermsFilter(String field) {
 		_field = field;
@@ -52,8 +52,7 @@ public class TermsFilter extends BaseFilter {
 
 	@Override
 	public String toString() {
-		return StringBundler.concat(
-			"{(", _field, "=", _values, "), ", super.toString(), "}");
+		return StringBundler.concat("{(", _field, "=", _values, ")}");
 	}
 
 	private final String _field;

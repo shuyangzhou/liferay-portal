@@ -5,9 +5,6 @@
 
 package com.liferay.data.engine.rest.internal.resource.v2_0;
 
-import com.jayway.jsonpath.DocumentContext;
-import com.jayway.jsonpath.JsonPath;
-
 import com.liferay.data.engine.constants.DataActionKeys;
 import com.liferay.data.engine.content.type.DataDefinitionContentType;
 import com.liferay.data.engine.field.type.util.LocalizedValueUtil;
@@ -32,6 +29,9 @@ import com.liferay.dynamic.data.mapping.io.DDMFormLayoutSerializer;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
+import com.liferay.dynamic.data.mapping.model.DDMFormLayoutColumn;
+import com.liferay.dynamic.data.mapping.model.DDMFormLayoutPage;
+import com.liferay.dynamic.data.mapping.model.DDMFormLayoutRow;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMStructureLayout;
 import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
@@ -81,6 +81,7 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -397,7 +398,7 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 
 		_addDataDefinitionFieldLinks(
 			dataDefinitionId, ddmStructureLayout.getStructureLayoutId(),
-			ddmStructure.getDDMForm(), _getFieldNames(content),
+			ddmStructure.getDDMForm(), _getFieldNames(ddmStructureLayout),
 			ddmStructureLayout.getGroupId());
 
 		return DataLayoutUtil.toDataLayout(
@@ -538,11 +539,27 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 				_spiDDMFormRuleConverter));
 	}
 
-	private List<String> _getFieldNames(String content) {
-		DocumentContext documentContext = JsonPath.parse(content);
+	private List<String> _getFieldNames(DDMStructureLayout ddmStructureLayout) {
+		List<String> fieldNames = new ArrayList<>();
 
-		return documentContext.read(
-			"$[\"pages\"][*][\"rows\"][*][\"columns\"][*][\"fieldNames\"][*]");
+		DDMFormLayout ddmFormLayout = ddmStructureLayout.getDDMFormLayout();
+
+		for (DDMFormLayoutPage ddmFormLayoutPage :
+				ddmFormLayout.getDDMFormLayoutPages()) {
+
+			for (DDMFormLayoutRow ddmFormLayoutRow :
+					ddmFormLayoutPage.getDDMFormLayoutRows()) {
+
+				for (DDMFormLayoutColumn ddmFormLayoutColumn :
+						ddmFormLayoutRow.getDDMFormLayoutColumns()) {
+
+					fieldNames.addAll(
+						ddmFormLayoutColumn.getDDMFormFieldNames());
+				}
+			}
+		}
+
+		return fieldNames;
 	}
 
 	private void _initThemeDisplay(
@@ -689,7 +706,7 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 		_addDataDefinitionFieldLinks(
 			ddmStructure.getStructureId(),
 			ddmStructureLayout.getStructureLayoutId(),
-			ddmStructure.getDDMForm(), _getFieldNames(content),
+			ddmStructure.getDDMForm(), _getFieldNames(ddmStructureLayout),
 			ddmStructureLayout.getGroupId());
 
 		return DataLayoutUtil.toDataLayout(

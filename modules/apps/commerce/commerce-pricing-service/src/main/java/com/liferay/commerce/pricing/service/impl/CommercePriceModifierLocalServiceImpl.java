@@ -137,6 +137,10 @@ public class CommercePriceModifierLocalServiceImpl
 
 		// Workflow
 
+		if (commercePriceModifier.isExpired()) {
+			return commercePriceModifier;
+		}
+
 		return _startWorkflowInstance(
 			user.getUserId(), commercePriceModifier, serviceContext);
 	}
@@ -278,6 +282,14 @@ public class CommercePriceModifierLocalServiceImpl
 	public List<CommercePriceModifier> getQualifiedCommercePriceModifiers(
 		long commercePriceListId, long cpDefinitionId) {
 
+		List<CommercePriceModifier> commercePriceModifiers =
+			commercePriceModifierPersistence.findByCommercePriceListId(
+				commercePriceListId);
+
+		if (commercePriceModifiers.isEmpty()) {
+			return commercePriceModifiers;
+		}
+
 		return commercePriceModifierFinder.findByC_C_C_P(
 			commercePriceListId, cpDefinitionId,
 			_getAssetCategoryIds(cpDefinitionId),
@@ -356,6 +368,10 @@ public class CommercePriceModifierLocalServiceImpl
 		commercePriceModifier = commercePriceModifierPersistence.update(
 			commercePriceModifier);
 
+		if (commercePriceModifier.isExpired()) {
+			return commercePriceModifier;
+		}
+
 		return _startWorkflowInstance(
 			user.getUserId(), commercePriceModifier, serviceContext);
 	}
@@ -414,9 +430,11 @@ public class CommercePriceModifierLocalServiceImpl
 	private void _checkCommercePriceModifiersByDisplayDate()
 		throws PortalException {
 
+		Date date = new Date();
+
 		List<CommercePriceModifier> commercePriceModifiers =
 			commercePriceModifierPersistence.findByLtD_S(
-				new Date(), WorkflowConstants.STATUS_SCHEDULED);
+				date, WorkflowConstants.STATUS_SCHEDULED);
 
 		for (CommercePriceModifier commercePriceModifier :
 				commercePriceModifiers) {
@@ -430,10 +448,14 @@ public class CommercePriceModifierLocalServiceImpl
 			serviceContext.setCommand(Constants.UPDATE);
 			serviceContext.setScopeGroupId(commercePriceModifier.getGroupId());
 
+			Date expirationDate = commercePriceModifier.getExpirationDate();
+
 			commercePriceModifierLocalService.updateStatus(
 				userId, commercePriceModifier.getCommercePriceModifierId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				new HashMap<String, Serializable>());
+				((expirationDate != null) && expirationDate.before(date)) ?
+					WorkflowConstants.STATUS_EXPIRED :
+						WorkflowConstants.STATUS_APPROVED,
+				serviceContext, new HashMap<String, Serializable>());
 		}
 	}
 

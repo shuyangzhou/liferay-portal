@@ -23,7 +23,10 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.trash.TrashHandler;
+import com.liferay.portal.kernel.trash.TrashHandlerRegistryUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -33,6 +36,7 @@ import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiNodeLocalService;
 import com.liferay.wiki.service.WikiPageLocalService;
+import com.liferay.wiki.service.WikiPageResourceLocalService;
 import com.liferay.wiki.service.WikiPageService;
 import com.liferay.wiki.test.util.WikiTestUtil;
 
@@ -170,6 +174,35 @@ public class WikiPageServiceTest {
 				_node.getNodeId(), parentPage.getTitle()));
 
 		_testDeletePageAttachments();
+		_testDeletePageWithoutApprovedVersion();
+	}
+
+	@Test
+	public void testDiscardDraft() throws Exception {
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		WikiPage draftPage = WikiTestUtil.updatePage(
+			page, TestPropsValues.getUserId(), page.getTitle(),
+			RandomTestUtil.randomString(), false,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_wikiPageService.discardDraft(
+			page.getNodeId(), page.getTitle(), draftPage.getVersion());
+
+		Assert.assertEquals(
+			page,
+			_wikiPageLocalService.fetchLatestPage(
+				page.getResourcePrimKey(), WorkflowConstants.STATUS_ANY,
+				false));
+
+		page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), false);
+
+		_wikiPageService.discardDraft(
+			page.getNodeId(), page.getTitle(), page.getVersion());
+
+		_assertDeletedPage(page);
 	}
 
 	@Test
@@ -306,6 +339,8 @@ public class WikiPageServiceTest {
 			unapprovedDraftPage.getVersion());
 
 		Assert.assertFalse(currentPage.isInTrash());
+
+		_testMovePageToTrashWithoutApprovedVersion();
 	}
 
 	@Test
@@ -362,6 +397,16 @@ public class WikiPageServiceTest {
 				false, "creole", true, null, null,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 		}
+	}
+
+	private void _assertDeletedPage(WikiPage page) {
+		Assert.assertNull(
+			_wikiPageLocalService.fetchLatestPage(
+				page.getResourcePrimKey(), WorkflowConstants.STATUS_ANY,
+				false));
+		Assert.assertNull(
+			_wikiPageResourceLocalService.fetchWikiPageResource(
+				page.getResourcePrimKey()));
 	}
 
 	private void _copyPageAttachments(WikiPage page, WikiPage templatePage)
@@ -478,6 +523,50 @@ public class WikiPageServiceTest {
 		_deleteTrashPageAttachments(unapprovedPage);
 	}
 
+	private void _testDeletePageWithoutApprovedVersion() throws Exception {
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), false);
+
+		_wikiPageService.deletePage(page.getNodeId(), page.getTitle());
+
+		_assertDeletedPage(page);
+	}
+
+	private void _testMovePageToTrashWithoutApprovedVersion() throws Exception {
+		WikiPage parentPage = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		WikiPage page = WikiTestUtil.addPage(
+			TestPropsValues.getUserId(), _node.getNodeId(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			parentPage.getTitle(), false,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		WikiPage trashedPage = _wikiPageService.movePageToTrash(
+			page.getNodeId(), page.getTitle());
+
+		Assert.assertTrue(trashedPage.isInTrash());
+
+		TrashHandler trashHandler = TrashHandlerRegistryUtil.getTrashHandler(
+			WikiPage.class.getName());
+
+		Assert.assertEquals(
+			0,
+			trashHandler.getTrashContainedModelsCount(
+				page.getResourcePrimKey()));
+
+		trashHandler.restoreTrashEntry(
+			TestPropsValues.getUserId(), page.getResourcePrimKey());
+
+		WikiPage restoredPage = _wikiPageLocalService.getPage(
+			page.getNodeId(), page.getTitle(), page.getVersion());
+
+		Assert.assertEquals(
+			parentPage.getTitle(), restoredPage.getParentTitle());
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_DRAFT, restoredPage.getStatus());
+	}
+
 	private WikiPage _updateDraftPage(WikiPage page) throws Exception {
 		return WikiTestUtil.updatePage(
 			page, _user.getUserId(), page.getTitle(),
@@ -515,6 +604,9 @@ public class WikiPageServiceTest {
 
 	@Inject
 	private WikiPageLocalService _wikiPageLocalService;
+
+	@Inject
+	private WikiPageResourceLocalService _wikiPageResourceLocalService;
 
 	@Inject
 	private WikiPageService _wikiPageService;

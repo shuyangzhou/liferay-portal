@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
@@ -100,8 +99,6 @@ public class JournalConverterImpl implements JournalConverter {
 
 			Element rootElement = document.getRootElement();
 
-			String[] availableLanguageIds = StringUtil.split(
-				rootElement.attributeValue("available-locales"));
 			String defaultLanguageId = rootElement.attributeValue(
 				"default-locale");
 
@@ -109,8 +106,8 @@ public class JournalConverterImpl implements JournalConverter {
 
 			for (DDMFormField ddmFormField : ddmForm.getDDMFormFields()) {
 				_addDDMFields(
-					availableLanguageIds, defaultLanguageId, ddmFields,
-					ddmFormField, ddmStructure, rootElement, sb, rootElement);
+					defaultLanguageId, ddmFields, ddmFormField, ddmStructure,
+					rootElement, sb, rootElement);
 			}
 
 			fieldsDisplayField.setValue(sb.toString());
@@ -172,10 +169,9 @@ public class JournalConverterImpl implements JournalConverter {
 	}
 
 	private void _addDDMFields(
-			String[] availableLanguageIds, String defaultLanguageId,
-			Fields ddmFields, DDMFormField ddmFormField,
-			DDMStructure ddmStructure, Element element, StringBundler sb,
-			Element rootElement)
+			String defaultLanguageId, Fields ddmFields,
+			DDMFormField ddmFormField, DDMStructure ddmStructure,
+			Element element, StringBundler sb, Element rootElement)
 		throws PortalException {
 
 		String ddmFormFieldName = ddmFormField.getName();
@@ -209,8 +205,8 @@ public class JournalConverterImpl implements JournalConverter {
 			}
 
 			_addNestedDDMFields(
-				availableLanguageIds, defaultLanguageId, ddmFields,
-				ddmFormField, ddmStructure, element, sb, rootElement);
+				defaultLanguageId, ddmFields, ddmFormField, ddmStructure,
+				element, sb, rootElement);
 
 			return;
 		}
@@ -237,8 +233,8 @@ public class JournalConverterImpl implements JournalConverter {
 				}
 
 				Field ddmField = _getField(
-					availableLanguageIds, ddmStructure, defaultLanguageId,
-					dynamicElementElement, ddmFormFieldName);
+					ddmStructure, defaultLanguageId, dynamicElementElement,
+					ddmFormFieldName);
 
 				if (existingDDMField != null) {
 					for (Locale locale : ddmField.getAvailableLocales()) {
@@ -256,25 +252,23 @@ public class JournalConverterImpl implements JournalConverter {
 				dynamicElementElement.attributeValue("instance-id"), sb);
 
 			_addNestedDDMFields(
-				availableLanguageIds, defaultLanguageId, ddmFields,
-				ddmFormField, ddmStructure, dynamicElementElement, sb,
-				rootElement);
+				defaultLanguageId, ddmFields, ddmFormField, ddmStructure,
+				dynamicElementElement, sb, rootElement);
 		}
 	}
 
 	private void _addNestedDDMFields(
-			String[] availableLanguageIds, String defaultLanguageId,
-			Fields ddmFields, DDMFormField ddmFormField,
-			DDMStructure ddmStructure, Element element, StringBundler sb,
-			Element rootElement)
+			String defaultLanguageId, Fields ddmFields,
+			DDMFormField ddmFormField, DDMStructure ddmStructure,
+			Element element, StringBundler sb, Element rootElement)
 		throws PortalException {
 
 		for (DDMFormField nestedDDMFormField :
 				ddmFormField.getNestedDDMFormFields()) {
 
 			_addDDMFields(
-				availableLanguageIds, defaultLanguageId, ddmFields,
-				nestedDDMFormField, ddmStructure, element, sb, rootElement);
+				defaultLanguageId, ddmFields, nestedDDMFormField, ddmStructure,
+				element, sb, rootElement);
 		}
 	}
 
@@ -406,9 +400,8 @@ public class JournalConverterImpl implements JournalConverter {
 	}
 
 	private Field _getField(
-			String[] availableLanguageIds, DDMStructure ddmStructure,
-			String defaultLanguageId, Element dynamicElementElement,
-			String fieldName)
+			DDMStructure ddmStructure, String defaultLanguageId,
+			Element dynamicElementElement, String fieldName)
 		throws PortalException {
 
 		Field ddmField = new Field();
@@ -425,21 +418,9 @@ public class JournalConverterImpl implements JournalConverter {
 		}
 
 		ddmField.setDefaultLocale(defaultLocale);
-
-		if (!GetterUtil.getBoolean(
-				ddmStructure.getFieldProperty(fieldName, "localizable"))) {
-
-			availableLanguageIds = StringPool.EMPTY_ARRAY;
-		}
-
 		ddmField.setName(fieldName);
 
 		DDMFormField ddmFormField = ddmStructure.getDDMFormField(fieldName);
-
-		Set<String> missingLanguageIds = SetUtil.fromArray(
-			availableLanguageIds);
-
-		missingLanguageIds.remove(defaultLanguageId);
 
 		List<Element> dynamicContentElements = dynamicElementElement.elements(
 			"dynamic-content");
@@ -456,8 +437,6 @@ public class JournalConverterImpl implements JournalConverter {
 				if (locale == null) {
 					continue;
 				}
-
-				missingLanguageIds.remove(languageId);
 			}
 
 			Serializable serializable = _getFieldValue(

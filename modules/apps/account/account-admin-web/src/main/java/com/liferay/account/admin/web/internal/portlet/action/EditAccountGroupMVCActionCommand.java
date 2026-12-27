@@ -70,7 +70,7 @@ public class EditAccountGroupMVCActionCommand
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter(
-					"mvcPath", "/account_groups_admin/error.jsp");
+					"mvcPath", "/account_groups_admin/account_group/error.jsp");
 			}
 			else if (exception instanceof
 						DuplicateAccountGroupExternalReferenceCodeException) {

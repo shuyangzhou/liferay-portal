@@ -126,6 +126,9 @@ public class WorkflowMetricsSLADefinitionLocalServiceImpl
 		workflowMetricsSLADefinition.setVersion(_VERSION_DEFAULT);
 		workflowMetricsSLADefinition.setStatus(
 			WorkflowConstants.STATUS_APPROVED);
+		workflowMetricsSLADefinition.setStatusByUserId(user.getUserId());
+		workflowMetricsSLADefinition.setStatusByUserName(user.getFullName());
+		workflowMetricsSLADefinition.setStatusDate(date);
 
 		workflowMetricsSLADefinition =
 			workflowMetricsSLADefinitionPersistence.update(
@@ -150,13 +153,20 @@ public class WorkflowMetricsSLADefinitionLocalServiceImpl
 		workflowMetricsSLADefinition.setVersion(
 			_getNextVersion(workflowMetricsSLADefinition.getVersion()));
 
+		User user = _userLocalService.getUser(
+			serviceContext.getGuestOrUserId());
+
+		workflowMetricsSLADefinition.setStatusByUserId(user.getUserId());
+		workflowMetricsSLADefinition.setStatusByUserName(user.getFullName());
+
+		workflowMetricsSLADefinition.setStatusDate(new Date());
+
 		workflowMetricsSLADefinition =
 			workflowMetricsSLADefinitionPersistence.update(
 				workflowMetricsSLADefinition);
 
 		_addWorkflowMetricsSLADefinitionVersion(
-			_userLocalService.getUser(serviceContext.getGuestOrUserId()),
-			workflowMetricsSLADefinition);
+			user, workflowMetricsSLADefinition);
 
 		long companyId = workflowMetricsSLADefinition.getCompanyId();
 		long processId = workflowMetricsSLADefinition.getProcessId();
@@ -387,10 +397,6 @@ public class WorkflowMetricsSLADefinitionLocalServiceImpl
 			workflowMetricsSLADefinition.getWorkflowMetricsSLADefinitionId());
 		workflowMetricsSLADefinitionVersion.setStatus(
 			workflowMetricsSLADefinition.getStatus());
-
-		workflowMetricsSLADefinition.setStatusByUserId(user.getUserId());
-		workflowMetricsSLADefinition.setStatusByUserName(user.getFullName());
-		workflowMetricsSLADefinition.setStatusDate(date);
 
 		return _workflowMetricsSLADefinitionVersionPersistence.update(
 			workflowMetricsSLADefinitionVersion);

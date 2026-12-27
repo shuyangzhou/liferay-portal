@@ -18,6 +18,15 @@ import java.util.List;
  */
 public class DLResultRowSplitter implements ResultRowSplitter {
 
+	public DLResultRowSplitter() {
+		this("documents", "folders");
+	}
+
+	public DLResultRowSplitter(String documentsTitle, String foldersTitle) {
+		_documentsTitle = documentsTitle;
+		_foldersTitle = foldersTitle;
+	}
+
 	@Override
 	public List<ResultRowSplitterEntry> split(List<ResultRow> resultRows) {
 		List<ResultRowSplitterEntry> resultRowSplitterEntries =
@@ -39,15 +48,19 @@ public class DLResultRowSplitter implements ResultRowSplitter {
 
 		if (!folderResultRows.isEmpty()) {
 			resultRowSplitterEntries.add(
-				new ResultRowSplitterEntry("folders", folderResultRows));
+				new ResultRowSplitterEntry(_foldersTitle, folderResultRows));
 		}
 
 		if (!fileEntryResultRows.isEmpty()) {
 			resultRowSplitterEntries.add(
-				new ResultRowSplitterEntry("documents", fileEntryResultRows));
+				new ResultRowSplitterEntry(
+					_documentsTitle, fileEntryResultRows));
 		}
 
 		return resultRowSplitterEntries;
 	}
+
+	private final String _documentsTitle;
+	private final String _foldersTitle;
 
 }

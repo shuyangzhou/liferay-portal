@@ -128,11 +128,6 @@ public class WebDAVRequestImpl implements WebDAVRequest {
 	}
 
 	@Override
-	public boolean isLitmus() {
-		return _userAgent.contains("litmus");
-	}
-
-	@Override
 	public boolean isMac() {
 		return _userAgent.contains("WebDAVFS");
 	}
@@ -140,12 +135,6 @@ public class WebDAVRequestImpl implements WebDAVRequest {
 	@Override
 	public boolean isManualCheckInRequired() {
 		return _manualCheckInRequired;
-	}
-
-	@Override
-	public boolean isWindows() {
-		return _userAgent.contains(
-			"Microsoft Data Access Internet Publishing Provider");
 	}
 
 	private static final String _APPLE_DOUBLE_PREFIX = "._";

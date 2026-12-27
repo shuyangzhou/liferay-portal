@@ -7,7 +7,6 @@ package com.liferay.portal.kernel.portlet.configuration.icon;
 
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
@@ -20,7 +19,6 @@ import java.io.IOException;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.ResourceBundle;
 
 /**
  * @author Eudaldo Alonso
@@ -129,14 +127,6 @@ public abstract class BasePortletConfigurationIcon
 		PortletRequest portletRequest, PortletResponse portletResponse) {
 
 		return null;
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public ResourceBundle getResourceBundle(Locale locale) {
-		return PortalUtil.getResourceBundle(locale);
 	}
 
 	/**

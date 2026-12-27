@@ -227,16 +227,6 @@ public class DLStoreUtil {
 	}
 
 	/**
-	 * Returns the {@link DLStore} object. Used primarily by Spring and should
-	 * not be used by the client.
-	 *
-	 * @return Returns the {@link DLStore} object
-	 */
-	public static DLStore getStore() {
-		return _getDLStore();
-	}
-
-	/**
 	 * Returns <code>true</code> if the file exists.
 	 *
 	 * @param  companyId the primary key of the company

@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.tax.engine.internal.frontend.taglib.servlet.taglib;
 
+import com.liferay.commerce.constants.CommerceTaxScreenNavigationConstants;
 import com.liferay.commerce.tax.engine.internal.constants.FunctionCommerceTaxEngineScreenNavigationConstants;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationCategory;
 import com.liferay.portal.kernel.language.Language;
@@ -37,7 +38,7 @@ public class FunctionCommerceTaxMethodConfigurationScreenNavigationCategory
 
 	@Override
 	public String getScreenNavigationKey() {
-		return FunctionCommerceTaxEngineScreenNavigationConstants.
+		return CommerceTaxScreenNavigationConstants.
 			SCREEN_NAVIGATION_KEY_COMMERCE_TAX_METHOD;
 	}
 

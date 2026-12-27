@@ -46,9 +46,7 @@ public class LayoutURLFormNavigatorEntry extends BaseLayoutFormNavigatorEntry {
 			return false;
 		}
 
-		if (layout.isTypeAssetDisplay() ||
-			(layout.isTypeContent() && (layout.fetchDraftLayout() == null))) {
-
+		if (layout.isTypeContent() && (layout.fetchDraftLayout() == null)) {
 			return false;
 		}
 

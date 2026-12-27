@@ -50,11 +50,6 @@ public class JournalFeedAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return JournalFeed.class.getName();
-	}
-
-	@Override
 	public String getType() {
 		return TYPE;
 	}

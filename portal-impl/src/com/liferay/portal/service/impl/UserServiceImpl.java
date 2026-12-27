@@ -966,40 +966,12 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		long creatorUserId = 0;
-
-		try {
-			creatorUserId = getGuestOrUserId();
-		}
-		catch (PrincipalException principalException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to get guest or current user ID",
-					principalException);
-			}
-		}
-
-		checkAddUserPermission(
-			creatorUserId, companyId, emailAddress, groupIds, organizationIds,
-			roleIds, userGroupIds, serviceContext);
-
-		User user = userLocalService.addUserWithWorkflow(
-			creatorUserId, companyId, autoPassword, password1, password2,
-			autoScreenName, screenName, emailAddress, locale, firstName,
-			middleName, lastName, prefixListTypeId, suffixListTypeId, male,
-			birthdayMonth, birthdayDay, birthdayYear, jobTitle,
-			UserConstants.TYPE_REGULAR, groupIds, organizationIds, roleIds,
-			userGroupIds, sendEmail, serviceContext);
-
-		checkMembership(
-			new long[] {user.getUserId()}, groupIds, organizationIds, roleIds,
-			userGroupIds);
-
-		propagateMembership(
-			new long[] {user.getUserId()}, groupIds, organizationIds, roleIds,
-			userGroupIds);
-
-		return user;
+		return addUserWithWorkflow(
+			companyId, autoPassword, password1, password2, autoScreenName,
+			screenName, emailAddress, locale, firstName, middleName, lastName,
+			prefixListTypeId, suffixListTypeId, male, birthdayMonth,
+			birthdayDay, birthdayYear, jobTitle, groupIds, organizationIds,
+			roleIds, userGroupIds, sendEmail, serviceContext);
 	}
 
 	/**
@@ -1075,53 +1047,13 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 			boolean sendEmail, ServiceContext serviceContext)
 		throws PortalException {
 
-		boolean indexingEnabled = true;
-
-		if (serviceContext != null) {
-			indexingEnabled = serviceContext.isIndexingEnabled();
-
-			serviceContext.setIndexingEnabled(false);
-		}
-
-		try {
-			User user = addUserWithWorkflow(
-				companyId, autoPassword, password1, password2, autoScreenName,
-				screenName, emailAddress, facebookId, openId, locale, firstName,
-				middleName, lastName, prefixListTypeId, suffixListTypeId, male,
-				birthdayMonth, birthdayDay, birthdayYear, jobTitle, groupIds,
-				organizationIds, roleIds, userGroupIds, sendEmail,
-				serviceContext);
-
-			UsersAdminUtil.updateAddresses(
-				Contact.class.getName(), user.getContactId(), addresses,
-				ListTypeConstants.CONTACT_ADDRESS);
-
-			UsersAdminUtil.updateEmailAddresses(
-				Contact.class.getName(), user.getContactId(), emailAddresses);
-
-			UsersAdminUtil.updatePhones(
-				Contact.class.getName(), user.getContactId(), phones);
-
-			UsersAdminUtil.updateWebsites(
-				Contact.class.getName(), user.getContactId(), websites);
-
-			updateAnnouncementsDeliveries(
-				user.getUserId(), announcementsDelivers);
-
-			if (indexingEnabled) {
-				Indexer<User> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
-					User.class);
-
-				indexer.reindex(user);
-			}
-
-			return user;
-		}
-		finally {
-			if (serviceContext != null) {
-				serviceContext.setIndexingEnabled(indexingEnabled);
-			}
-		}
+		return addUserWithWorkflow(
+			companyId, autoPassword, password1, password2, autoScreenName,
+			screenName, emailAddress, locale, firstName, middleName, lastName,
+			prefixListTypeId, suffixListTypeId, male, birthdayMonth,
+			birthdayDay, birthdayYear, jobTitle, groupIds, organizationIds,
+			roleIds, userGroupIds, addresses, emailAddresses, phones, websites,
+			announcementsDelivers, sendEmail, serviceContext);
 	}
 
 	/**
@@ -2300,29 +2232,12 @@ public class UserServiceImpl extends UserServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		long creatorUserId = 0;
-
-		try {
-			creatorUserId = getGuestOrUserId();
-		}
-		catch (PrincipalException principalException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to get guest or current user ID",
-					principalException);
-			}
-		}
-
-		checkAddUserPermission(
-			creatorUserId, companyId, emailAddress, null, null, null, null,
-			serviceContext);
-
-		return userLocalService.updateIncompleteUser(
-			creatorUserId, companyId, autoPassword, password1, password2,
-			autoScreenName, screenName, emailAddress, locale, firstName,
-			middleName, lastName, prefixListTypeId, suffixListTypeId, male,
-			birthdayMonth, birthdayDay, birthdayYear, jobTitle,
-			updateUserInformation, sendEmail, serviceContext);
+		return updateIncompleteUser(
+			companyId, autoPassword, password1, password2, autoScreenName,
+			screenName, emailAddress, locale, firstName, middleName, lastName,
+			prefixListTypeId, suffixListTypeId, male, birthdayMonth,
+			birthdayDay, birthdayYear, jobTitle, updateUserInformation,
+			sendEmail, serviceContext);
 	}
 
 	@Override

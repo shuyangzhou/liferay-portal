@@ -19,6 +19,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.change.tracking.registry.CTModelRegistration;
 import com.liferay.portal.change.tracking.registry.CTModelRegistry;
 import com.liferay.portal.change.tracking.sql.CTSQLTransformer;
+import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
@@ -473,6 +474,29 @@ public class CTSQLTransformerTest {
 		_assertQuery(
 			"simple_count_in.sql", "simple_count_out_ct.sql",
 			_getCTCollectionId(1),
+			ps -> {
+			},
+			rs -> Assert.assertEquals(6, rs.getLong(1)));
+	}
+
+	@Test
+	public void testSimpleCountCTOnly() throws Exception {
+		long ctCollectionId = _getCTCollectionId(1);
+
+		try (SafeCloseable safeCloseable =
+				CTSQLModeThreadLocal.setCTSQLModeWithSafeCloseable(
+					CTSQLModeThreadLocal.CTSQLMode.CT_ONLY)) {
+
+			_assertQuery(
+				"simple_count_in.sql", "simple_count_out_ct_only.sql",
+				ctCollectionId,
+				ps -> {
+				},
+				rs -> Assert.assertEquals(1, rs.getLong(1)));
+		}
+
+		_assertQuery(
+			"simple_count_in.sql", "simple_count_out_ct.sql", ctCollectionId,
 			ps -> {
 			},
 			rs -> Assert.assertEquals(6, rs.getLong(1)));

@@ -61,6 +61,8 @@ public class PortalImplGetDefaultVirtualHostnameTest
 			_testGetDefaultVirtualHostname(
 				true, companyFallbackVirtualHostname);
 		}
+
+		_testGetDefaultVirtualHostnameWithLanguageVirtualHostnames();
 	}
 
 	@Test
@@ -160,6 +162,33 @@ public class PortalImplGetDefaultVirtualHostnameTest
 				companyFallback,
 				_layoutSetLocalService.getLayoutSet(
 					layoutSet.getLayoutSetId())));
+	}
+
+	private void _testGetDefaultVirtualHostnameWithLanguageVirtualHostnames()
+		throws Exception {
+
+		LayoutSet layoutSet = _layoutSetLocalService.getLayoutSet(
+			group.getGroupId(), false);
+
+		String virtualHostname = "a-" + RandomTestUtil.randomString();
+
+		_virtualHostLocalService.updateVirtualHosts(
+			company.getCompanyId(), layoutSet.getLayoutSetId(),
+			TreeMapBuilder.put(
+				virtualHostname, LocaleUtil.toLanguageId(LocaleUtil.US)
+			).put(
+				"z-" + RandomTestUtil.randomString(),
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN)
+			).build());
+
+		layoutSet = _layoutSetLocalService.getLayoutSet(
+			layoutSet.getLayoutSetId());
+
+		Assert.assertEquals(
+			virtualHostname,
+			portal.getDefaultVirtualHostname(false, layoutSet));
+		Assert.assertEquals(
+			virtualHostname, portal.getDefaultVirtualHostname(true, layoutSet));
 	}
 
 	@Inject

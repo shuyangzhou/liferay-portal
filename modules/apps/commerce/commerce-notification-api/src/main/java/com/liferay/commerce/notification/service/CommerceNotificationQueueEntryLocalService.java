@@ -14,12 +14,10 @@ import com.liferay.portal.kernel.dao.orm.Projection;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.PersistedModel;
-import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.BaseLocalService;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
-import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -82,7 +80,6 @@ public interface CommerceNotificationQueueEntryLocalService
 			String bcc, String subject, String body, double priority)
 		throws PortalException;
 
-	@Indexable(type = IndexableType.REINDEX)
 	public CommerceNotificationQueueEntry addCommerceNotificationQueueEntry(
 			long userId, long groupId, String className, long classPK,
 			long commerceNotificationTemplateId, String from, String fromName,
@@ -106,8 +103,6 @@ public interface CommerceNotificationQueueEntryLocalService
 	public PersistedModel createPersistedModel(Serializable primaryKeyObj)
 		throws PortalException;
 
-	@Indexable(type = IndexableType.DELETE)
-	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public CommerceNotificationQueueEntry deleteCommerceNotificationQueue(
 			CommerceNotificationQueueEntry commerceNotificationQueueEntry)
 		throws PortalException;
@@ -333,10 +328,9 @@ public interface CommerceNotificationQueueEntryLocalService
 	public CommerceNotificationQueueEntry updateCommerceNotificationQueueEntry(
 		CommerceNotificationQueueEntry commerceNotificationQueueEntry);
 
-	@Indexable(type = IndexableType.REINDEX)
 	public CommerceNotificationQueueEntry updateSent(
 			long commerceNotificationQueueEntryId, boolean sent)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1725648761
+// LIFERAY-SERVICE-BUILDER-HASH:172463117

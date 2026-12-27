@@ -28,63 +28,7 @@ public class MultiValueFacet extends BaseFacet {
 		super(searchContext);
 	}
 
-	public void setValues(boolean[] values) {
-		if (ArrayUtil.isEmpty(values)) {
-			return;
-		}
-
-		JSONArray valuesJSONArray = JSONFactoryUtil.createJSONArray();
-
-		for (boolean value : values) {
-			valuesJSONArray.put(value);
-		}
-
-		doSetValues(valuesJSONArray);
-	}
-
-	public void setValues(double[] values) {
-		if (ArrayUtil.isEmpty(values)) {
-			return;
-		}
-
-		JSONArray valuesJSONArray = JSONFactoryUtil.createJSONArray();
-
-		for (double value : values) {
-			valuesJSONArray.put(value);
-		}
-
-		doSetValues(valuesJSONArray);
-	}
-
-	public void setValues(int[] values) {
-		if (ArrayUtil.isEmpty(values)) {
-			return;
-		}
-
-		JSONArray valuesJSONArray = JSONFactoryUtil.createJSONArray();
-
-		for (int value : values) {
-			valuesJSONArray.put(value);
-		}
-
-		doSetValues(valuesJSONArray);
-	}
-
 	public void setValues(JSONArray valuesJSONArray) {
-		doSetValues(valuesJSONArray);
-	}
-
-	public void setValues(JSONObject[] values) {
-		if (ArrayUtil.isEmpty(values)) {
-			return;
-		}
-
-		JSONArray valuesJSONArray = JSONFactoryUtil.createJSONArray();
-
-		for (JSONObject valueJSONObject : values) {
-			valuesJSONArray.put(valueJSONObject);
-		}
-
 		doSetValues(valuesJSONArray);
 	}
 

@@ -124,7 +124,7 @@ public class PersonalApplicationURLUtil {
 
 			layout = new VirtualLayout(
 				LayoutLocalServiceUtil.getFriendlyURLLayout(
-					controlPanelGroup.getGroupId(), privateLayout,
+					controlPanelGroup.getGroupId(), true,
 					PropsValues.CONTROL_PANEL_LAYOUT_FRIENDLY_URL),
 				themeDisplay.getScopeGroup());
 		}

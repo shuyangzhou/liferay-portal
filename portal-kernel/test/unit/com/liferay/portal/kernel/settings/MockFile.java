@@ -6,14 +6,12 @@
 package com.liferay.portal.kernel.settings;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 
 import java.util.List;
-import java.util.Properties;
 
 /**
  * @author Iván Zaera
@@ -32,10 +30,6 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 
 	@Override
 	public void copyDirectory(File source, File destination) {
-	}
-
-	@Override
-	public void copyDirectory(String sourceDirName, String destinationDirName) {
 	}
 
 	@Override
@@ -68,21 +62,6 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 
 	@Override
 	public File createTempFile(String prefix, String extension) {
-		return null;
-	}
-
-	@Override
-	public String createTempFileName() {
-		return null;
-	}
-
-	@Override
-	public String createTempFileName(String extension) {
-		return null;
-	}
-
-	@Override
-	public String createTempFileName(String prefix, String extension) {
 		return null;
 	}
 
@@ -120,11 +99,6 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public boolean exists(File file) {
-		return false;
-	}
-
-	@Override
 	public boolean exists(String fileName) {
 		return false;
 	}
@@ -146,11 +120,6 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 
 	@Override
 	public byte[] getBytes(InputStream inputStream) {
-		return new byte[0];
-	}
-
-	@Override
-	public byte[] getBytes(InputStream inputStream, int bufferSize) {
 		return new byte[0];
 	}
 
@@ -179,16 +148,6 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 	@Override
 	public String getShortFileName(String fullFileName) {
 		return null;
-	}
-
-	@Override
-	public boolean isSameContent(File file, byte[] bytes, int length) {
-		return false;
-	}
-
-	@Override
-	public boolean isSameContent(File file, String s) {
-		return false;
 	}
 
 	@Override
@@ -225,17 +184,7 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public boolean move(String sourceFileName, String destinationFileName) {
-		return false;
-	}
-
-	@Override
 	public String read(File file) {
-		return null;
-	}
-
-	@Override
-	public String read(File file, boolean raw) {
 		return null;
 	}
 
@@ -247,11 +196,6 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 	@Override
 	public String replaceSeparator(String fileName) {
 		return null;
-	}
-
-	@Override
-	public File[] sortFiles(File[] files) {
-		return new File[0];
 	}
 
 	@Override
@@ -270,26 +214,7 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public List<String> toList(String fileName) {
-		return null;
-	}
-
-	@Override
-	public Properties toProperties(FileInputStream fileInputStream) {
-		return null;
-	}
-
-	@Override
-	public Properties toProperties(String fileName) {
-		return null;
-	}
-
-	@Override
 	public void touch(File file) {
-	}
-
-	@Override
-	public void touch(String fileName) {
 	}
 
 	@Override
@@ -341,14 +266,6 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public void write(String fileName, byte[] bytes) {
-	}
-
-	@Override
-	public void write(String fileName, InputStream inputStream) {
-	}
-
-	@Override
 	public void write(String fileName, String s) {
 	}
 
@@ -357,22 +274,7 @@ public class MockFile implements com.liferay.portal.kernel.util.File {
 	}
 
 	@Override
-	public void write(String fileName, String s, boolean lazy, boolean append) {
-	}
-
-	@Override
 	public void write(String pathName, String fileName, String s) {
-	}
-
-	@Override
-	public void write(
-		String pathName, String fileName, String s, boolean lazy) {
-	}
-
-	@Override
-	public void write(
-		String pathName, String fileName, String s, boolean lazy,
-		boolean append) {
 	}
 
 }

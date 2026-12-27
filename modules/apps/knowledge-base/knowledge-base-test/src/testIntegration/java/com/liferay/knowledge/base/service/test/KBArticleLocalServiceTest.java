@@ -1685,6 +1685,37 @@ public class KBArticleLocalServiceTest {
 			WorkflowConstants.STATUS_EXPIRED, kbArticle.getStatus());
 	}
 
+	@Test
+	public void testRevertKBArticle() throws Exception {
+		KBArticle kbArticle = _kbArticleLocalService.addKBArticle(
+			null, _user.getUserId(), _kbFolderClassNameId,
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			StringUtil.randomString(), StringUtil.randomString(),
+			StringUtil.randomString(), StringUtil.randomString(),
+			new String[] {StringUtil.randomString()}, null, new Date(), null,
+			null, null, _serviceContext);
+
+		kbArticle.setReviewDate(
+			new Date(System.currentTimeMillis() - Time.DAY));
+
+		kbArticle = _kbArticleLocalService.updateKBArticle(kbArticle);
+
+		_kbArticleLocalService.updateKBArticle(
+			_user.getUserId(), kbArticle.getResourcePrimKey(),
+			StringUtil.randomString(), StringUtil.randomString(),
+			StringUtil.randomString(), null, null, new Date(), null, null, null,
+			null, _serviceContext);
+
+		KBArticle revertedKBArticle = _kbArticleLocalService.revertKBArticle(
+			_user.getUserId(), kbArticle.getResourcePrimKey(),
+			kbArticle.getVersion(), _serviceContext);
+
+		Assert.assertNull(revertedKBArticle.getReviewDate());
+		Assert.assertEquals(
+			kbArticle.getSections(), revertedKBArticle.getSections());
+		Assert.assertEquals(kbArticle.getTitle(), revertedKBArticle.getTitle());
+	}
+
 	@FeatureFlag("LPD-11003")
 	@Test
 	public void testRevertKBArticleWithLock() throws PortalException {

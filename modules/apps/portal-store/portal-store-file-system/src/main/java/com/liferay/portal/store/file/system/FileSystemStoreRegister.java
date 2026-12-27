@@ -33,6 +33,16 @@ import org.osgi.service.component.annotations.Deactivate;
 )
 public class FileSystemStoreRegister {
 
+	protected static Store wrapStore(Store store) {
+		if (!GetterUtil.getBoolean(
+				PropsUtil.get("dl.store.file.system.lenient"))) {
+
+			return new SafeFileNameStore(store);
+		}
+
+		return new LenientStore(new SafeFileNameStore(store));
+	}
+
 	@Activate
 	protected void activate(
 		BundleContext bundleContext, Map<String, Object> properties) {
@@ -51,7 +61,7 @@ public class FileSystemStoreRegister {
 			fileSystemStoreConfiguration);
 
 		_serviceRegistration = bundleContext.registerService(
-			Store.class, _wrapStore(fileSystemStore),
+			Store.class, wrapStore(fileSystemStore),
 			HashMapDictionaryBuilder.<String, Object>put(
 				"rootDir", fileSystemStore.getRootDir()
 			).put(
@@ -62,16 +72,6 @@ public class FileSystemStoreRegister {
 	@Deactivate
 	protected void deactivate() {
 		_serviceRegistration.unregister();
-	}
-
-	private Store _wrapStore(Store store) {
-		if (!GetterUtil.getBoolean(
-				PropsUtil.get("dl.store.file.system.lenient"))) {
-
-			return new SafeFileNameStore(store);
-		}
-
-		return new LenientStore(new SafeFileNameStore(store));
 	}
 
 	private ServiceRegistration<Store> _serviceRegistration;

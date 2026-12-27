@@ -5,10 +5,8 @@
 
 package com.liferay.message.boards.internal.search.spi.model.index.contributor;
 
-import com.liferay.message.boards.model.MBDiscussion;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBThread;
-import com.liferay.message.boards.service.MBDiscussionLocalService;
 import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.message.boards.service.MBThreadLocalService;
 import com.liferay.petra.string.CharPool;
@@ -89,18 +87,7 @@ public class MBMessageModelDocumentContributor
 		}
 
 		document.addKeywordSortable("answer", mbMessage.isAnswer());
-
-		MBDiscussion discussion =
-			mbDiscussionLocalService.fetchThreadDiscussion(
-				mbMessage.getThreadId());
-
-		if (discussion == null) {
-			document.addKeyword("discussion", false);
-		}
-		else {
-			document.addKeyword("discussion", true);
-		}
-
+		document.addKeyword("discussion", mbMessage.isDiscussion());
 		document.addKeyword("parentMessageId", mbMessage.getParentMessageId());
 		document.addKeyword("threadId", mbMessage.getThreadId());
 		document.addKeywordSortable(
@@ -108,13 +95,14 @@ public class MBMessageModelDocumentContributor
 			HttpComponentsUtil.decodePath(mbMessage.getUrlSubject()));
 
 		if (mbMessage.getMessageId() == mbMessage.getRootMessageId()) {
+			List<MBMessage> childMBMessages =
+				_mbMessageLocalService.getChildMessages(
+					mbMessage.getMessageId(),
+					WorkflowConstants.STATUS_APPROVED);
+
 			boolean answered = false;
 
-			for (MBMessage childMBMessage :
-					_mbMessageLocalService.getChildMessages(
-						mbMessage.getMessageId(),
-						WorkflowConstants.STATUS_APPROVED)) {
-
+			for (MBMessage childMBMessage : childMBMessages) {
 				if (childMBMessage.isAnswer()) {
 					answered = true;
 
@@ -123,12 +111,7 @@ public class MBMessageModelDocumentContributor
 			}
 
 			document.addKeyword("answered", answered);
-
-			document.addKeyword(
-				"childMessagesCount",
-				_mbMessageLocalService.getChildMessagesCount(
-					mbMessage.getMessageId(),
-					WorkflowConstants.STATUS_APPROVED));
+			document.addKeyword("childMessagesCount", childMBMessages.size());
 
 			MBThread mbThread = mbThreadLocalService.fetchMBThread(
 				mbMessage.getThreadId());
@@ -180,9 +163,6 @@ public class MBMessageModelDocumentContributor
 
 	@Reference
 	protected CommentManager commentManager;
-
-	@Reference
-	protected MBDiscussionLocalService mbDiscussionLocalService;
 
 	@Reference
 	protected MBThreadLocalService mbThreadLocalService;

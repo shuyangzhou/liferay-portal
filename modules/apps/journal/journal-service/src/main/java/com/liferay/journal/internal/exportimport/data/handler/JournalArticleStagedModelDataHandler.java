@@ -86,6 +86,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlEscapableObject;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -514,8 +515,6 @@ public class JournalArticleStagedModelDataHandler
 					PortletDataContext.REFERENCE_TYPE_WEAK);
 			}
 		}
-
-		article.setStatusByUserUuid(article.getStatusByUserUuid());
 
 		String content =
 			_journalArticleExportImportContentProcessor.
@@ -1450,16 +1449,27 @@ public class JournalArticleStagedModelDataHandler
 			JournalArticle importedArticle)
 		throws PortalException {
 
+		Element articleElement =
+			portletDataContext.getImportDataStagedModelElement(article);
+
+		if (ExportImportThreadLocal.isStagingInProcess() &&
+			!GetterUtil.getBoolean(
+				articleElement.attributeValue("articleAdded")) &&
+			ListUtil.isEmpty(
+				portletDataContext.getReferenceElements(
+					article, AssetDisplayPageEntry.class))) {
+
+			_assetDisplayPageEntryLocalService.deleteAssetDisplayPageEntry(
+				importedArticle.getGroupId(),
+				_portal.getClassNameId(JournalArticle.class),
+				importedArticle.getResourcePrimKey());
+
+			return;
+		}
+
 		List<Element> assetDisplayPageEntryElements =
 			portletDataContext.getReferenceDataElements(
 				article, AssetDisplayPageEntry.class);
-
-		Map<Long, Long> articleNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				JournalArticle.class);
-
-		articleNewPrimaryKeys.put(
-			article.getResourcePrimKey(), importedArticle.getResourcePrimKey());
 
 		for (Element assetDisplayPageEntryElement :
 				assetDisplayPageEntryElements) {
@@ -1506,13 +1516,6 @@ public class JournalArticleStagedModelDataHandler
 		List<Element> friendlyURLEntryElements =
 			portletDataContext.getReferenceDataElements(
 				article, FriendlyURLEntry.class);
-
-		Map<Long, Long> articleNewPrimaryKeys =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				JournalArticle.class);
-
-		articleNewPrimaryKeys.put(
-			article.getResourcePrimKey(), importedArticle.getResourcePrimKey());
 
 		for (Element friendlyURLEntryElement : friendlyURLEntryElements) {
 			String path = friendlyURLEntryElement.attributeValue("path");

@@ -25,7 +25,6 @@ public class ServiceAccountUserPermissionCheckerWrapper
 
 		super(permissionChecker);
 
-		_permissionChecker = permissionChecker;
 		_userLocalService = userLocalService;
 	}
 
@@ -80,7 +79,7 @@ public class ServiceAccountUserPermissionCheckerWrapper
 			User user = _userLocalService.fetchUser(primKey);
 
 			if ((user != null) && user.isServiceAccountUser() &&
-				!_permissionChecker.isCompanyAdmin()) {
+				!permissionChecker.isCompanyAdmin()) {
 
 				return false;
 			}
@@ -89,7 +88,6 @@ public class ServiceAccountUserPermissionCheckerWrapper
 		return true;
 	}
 
-	private final PermissionChecker _permissionChecker;
 	private final UserLocalService _userLocalService;
 
 }

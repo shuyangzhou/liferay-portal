@@ -13,6 +13,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.BaseDestination;
+import com.liferay.portal.kernel.messaging.DestinationConfiguration;
 import com.liferay.portal.kernel.messaging.DestinationStatistics;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageListener;
@@ -34,6 +35,24 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author Shuyang Zhou
  */
 public abstract class BaseAsyncDestination extends BaseDestination {
+
+	public void applySizes(
+		int maximumQueueSize, int workersCoreSize, int workersMaxSize) {
+
+		if (_originalDestinationConfiguration == null) {
+			DestinationConfiguration destinationConfiguration =
+				new DestinationConfiguration(getDestinationType(), getName());
+
+			destinationConfiguration.setMaximumQueueSize(_maximumQueueSize);
+			destinationConfiguration.setWorkersCoreSize(_workersCoreSize);
+			destinationConfiguration.setWorkersMaxSize(_workersMaxSize);
+
+			_originalDestinationConfiguration = destinationConfiguration;
+		}
+
+		setMaximumQueueSize(maximumQueueSize);
+		setWorkersSize(workersCoreSize, workersMaxSize);
+	}
 
 	@Override
 	public void close(boolean force) {
@@ -76,18 +95,6 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 		return destinationStatistics;
 	}
 
-	public int getMaximumQueueSize() {
-		return _maximumQueueSize;
-	}
-
-	public int getWorkersCoreSize() {
-		return _workersCoreSize;
-	}
-
-	public int getWorkersMaxSize() {
-		return _workersMaxSize;
-	}
-
 	@Override
 	public void open() {
 		if ((_noticeableThreadPoolExecutor != null) &&
@@ -106,7 +113,18 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 		NoticeableThreadPoolExecutor noticeableThreadPoolExecutor =
 			new NoticeableThreadPoolExecutor(
 				_workersCoreSize, _workersMaxSize, 60L, TimeUnit.SECONDS,
-				new LinkedBlockingQueue<>(_maximumQueueSize),
+				new LinkedBlockingQueue<Runnable>() {
+
+					@Override
+					public synchronized boolean offer(Runnable runnable) {
+						if (size() >= _maximumQueueSize) {
+							return false;
+						}
+
+						return super.offer(runnable);
+					}
+
+				},
 				new NamedThreadFactory(
 					getName(), Thread.NORM_PRIORITY,
 					PortalClassLoaderUtil.getClassLoader()),
@@ -130,6 +148,20 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 		}
 
 		_noticeableThreadPoolExecutor = noticeableThreadPoolExecutor;
+	}
+
+	public void restoreSizes() {
+		if (_originalDestinationConfiguration == null) {
+			return;
+		}
+
+		setMaximumQueueSize(
+			_originalDestinationConfiguration.getMaximumQueueSize());
+		setWorkersSize(
+			_originalDestinationConfiguration.getWorkersCoreSize(),
+			_originalDestinationConfiguration.getWorkersMaxSize());
+
+		_originalDestinationConfiguration = null;
 	}
 
 	@Override
@@ -166,6 +198,11 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 	}
 
 	public void setMaximumQueueSize(int maximumQueueSize) {
+		if (maximumQueueSize < 1) {
+			throw new IllegalArgumentException(
+				"Maximum queue size must be greater than 0");
+		}
+
 		_maximumQueueSize = maximumQueueSize;
 	}
 
@@ -194,32 +231,6 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 
 	public void setUserLocalService(UserLocalService userLocalService) {
 		this.userLocalService = userLocalService;
-	}
-
-	/**
-	 *   @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *          #setWorkersSize(int, int)}
-	 */
-	@Deprecated
-	public void setWorkersCoreSize(int workersCoreSize) {
-		_workersCoreSize = workersCoreSize;
-
-		if (_noticeableThreadPoolExecutor != null) {
-			_noticeableThreadPoolExecutor.setCorePoolSize(workersCoreSize);
-		}
-	}
-
-	/**
-	 *   @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-	 *          #setWorkersSize(int, int)}
-	 */
-	@Deprecated
-	public void setWorkersMaxSize(int workersMaxSize) {
-		_workersMaxSize = workersMaxSize;
-
-		if (_noticeableThreadPoolExecutor != null) {
-			_noticeableThreadPoolExecutor.setMaximumPoolSize(workersMaxSize);
-		}
 	}
 
 	@Override
@@ -295,8 +306,9 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseAsyncDestination.class);
 
-	private int _maximumQueueSize = Integer.MAX_VALUE;
+	private volatile int _maximumQueueSize = Integer.MAX_VALUE;
 	private NoticeableThreadPoolExecutor _noticeableThreadPoolExecutor;
+	private DestinationConfiguration _originalDestinationConfiguration;
 	private PortalExecutorManager _portalExecutorManager;
 	private RejectedExecutionHandler _rejectedExecutionHandler;
 	private final AtomicLong _rejectedTaskCounter = new AtomicLong();

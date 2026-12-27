@@ -9,6 +9,8 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
+import java.util.Map;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -16,6 +18,18 @@ import org.junit.Test;
  * @author Alberto Chaparro
  */
 public class HttpComponentsUtilTest {
+
+	@Test
+	public void testGetParameter() {
+		Assert.assertEquals(
+			"1",
+			HttpComponentsUtil.getParameter(
+				"http://example.com?a=1&b=abc==", "a", false));
+		Assert.assertEquals(
+			"abc==",
+			HttpComponentsUtil.getParameter(
+				"http://example.com?a=1&b=abc==", "b", false));
+	}
 
 	@Test
 	@TestInfo("LPD-106200")
@@ -49,6 +63,18 @@ public class HttpComponentsUtilTest {
 			"/a", HttpComponentsUtil.normalizePath("/x/../../a"));
 		Assert.assertEquals(
 			"/a?b=c", HttpComponentsUtil.normalizePath("/x/y/../../../a?b=c"));
+	}
+
+	@Test
+	public void testParameterMapFromString() {
+		Map<String, String[]> parameterMap =
+			HttpComponentsUtil.parameterMapFromString("a&b=abc==&c=1&c=id=5");
+
+		Assert.assertArrayEquals(
+			new String[] {StringPool.BLANK}, parameterMap.get("a"));
+		Assert.assertArrayEquals(new String[] {"abc=="}, parameterMap.get("b"));
+		Assert.assertArrayEquals(
+			new String[] {"1", "id=5"}, parameterMap.get("c"));
 	}
 
 }

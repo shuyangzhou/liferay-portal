@@ -312,30 +312,6 @@ public class DisplayPageTypeSiteNavigationMenuTypeDisplayContext {
 		return _displayPageTypeContext.getLabel(_themeDisplay.getLocale());
 	}
 
-	public String getOriginalTitle() {
-		if (Validator.isNotNull(_originalTitle)) {
-			return _originalTitle;
-		}
-
-		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
-			_getLayoutDisplayPageObjectProvider();
-
-		if (layoutDisplayPageObjectProvider == null) {
-			UnicodeProperties typeSettingsUnicodeProperties =
-				UnicodePropertiesBuilder.fastLoad(
-					_siteNavigationMenuItem.getTypeSettings()
-				).build();
-
-			_originalTitle = typeSettingsUnicodeProperties.getProperty("title");
-		}
-		else {
-			_originalTitle = layoutDisplayPageObjectProvider.getTitle(
-				_themeDisplay.getLocale());
-		}
-
-		return _originalTitle;
-	}
-
 	public String getScopeExternalReferenceCode() {
 		if (_scopeExternalReferenceCode != null) {
 			return _scopeExternalReferenceCode;
@@ -442,7 +418,6 @@ public class DisplayPageTypeSiteNavigationMenuTypeDisplayContext {
 	private final ItemSelector _itemSelector;
 	private LayoutDisplayPageObjectProvider<?> _layoutDisplayPageObjectProvider;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private String _originalTitle;
 	private String _scopeExternalReferenceCode;
 	private final SiteNavigationMenuItem _siteNavigationMenuItem;
 	private final ThemeDisplay _themeDisplay;

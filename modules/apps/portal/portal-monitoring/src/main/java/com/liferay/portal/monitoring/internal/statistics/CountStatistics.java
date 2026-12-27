@@ -11,24 +11,12 @@ package com.liferay.portal.monitoring.internal.statistics;
  */
 public class CountStatistics extends BaseStatistics {
 
-	public CountStatistics(String name) {
-		super(name);
-	}
-
-	public void decrementCount() {
-		_count--;
-
-		setLastSampleTime(System.currentTimeMillis());
-	}
-
 	public long getCount() {
 		return _count;
 	}
 
 	public void incrementCount() {
 		_count++;
-
-		setLastSampleTime(System.currentTimeMillis());
 	}
 
 	@Override
@@ -36,12 +24,6 @@ public class CountStatistics extends BaseStatistics {
 		super.reset();
 
 		_count = 0;
-	}
-
-	public void setCount(long count) {
-		_count = count;
-
-		setLastSampleTime(System.currentTimeMillis());
 	}
 
 	private long _count;

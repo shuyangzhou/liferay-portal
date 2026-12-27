@@ -16,9 +16,6 @@ import java.util.List;
  */
 public class AssetCategoryDisplay implements Serializable {
 
-	public AssetCategoryDisplay() {
-	}
-
 	public AssetCategoryDisplay(
 		List<AssetCategory> categories, int total, int start, int end) {
 
@@ -52,27 +49,11 @@ public class AssetCategoryDisplay implements Serializable {
 		return _total;
 	}
 
-	public void setCategories(List<AssetCategory> categories) {
-		_categories = categories;
-	}
-
-	public void setEnd(int end) {
-		_end = end;
-	}
-
-	public void setStart(int start) {
-		_start = start;
-	}
-
-	public void setTotal(int total) {
-		_total = total;
-	}
-
 	@JSON
-	private List<AssetCategory> _categories;
+	private final List<AssetCategory> _categories;
 
-	private int _end;
-	private int _start;
-	private int _total;
+	private final int _end;
+	private final int _start;
+	private final int _total;
 
 }

@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.model.WorkflowInstanceLink;
@@ -498,8 +499,8 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 		long failingResourcePrimKey = failingKBArticle.getResourcePrimKey();
 
 		ServiceRegistration<ModelListener<KBArticle>> serviceRegistration =
-			bundleContext.registerService(
-				(Class<ModelListener<KBArticle>>)(Class<?>)ModelListener.class,
+			ModelListenerRegistrationUtil.register(
+				bundleContext,
 				new BaseModelListener<KBArticle>() {
 
 					@Override

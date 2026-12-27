@@ -22,7 +22,6 @@ import java.util.function.Consumer;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -35,7 +34,6 @@ public class ServiceTrackerListImpl<S, T> implements ServiceTrackerList<T> {
 		ServiceTrackerCustomizer<S, T> serviceTrackerCustomizer,
 		Comparator<ServiceReference<S>> comparator) {
 
-		_bundleContext = bundleContext;
 		_serviceTrackerCustomizer = serviceTrackerCustomizer;
 
 		if (comparator == null) {
@@ -46,12 +44,11 @@ public class ServiceTrackerListImpl<S, T> implements ServiceTrackerList<T> {
 				comparator);
 		}
 
-		_serviceTracker = ServiceTrackerUtil.createServiceTracker(
-			_bundleContext, clazz, filterString,
-			new ServiceReferenceServiceTrackerCustomizer());
-
 		_serviceTrackerManager = new ServiceTrackerManager(
-			_serviceTracker, false);
+			ServiceTrackerUtil.createServiceTracker(
+				bundleContext, clazz, filterString,
+				new ServiceReferenceServiceTrackerCustomizer()),
+			false);
 
 		if (_serviceTrackerCustomizer instanceof
 				EagerServiceTrackerCustomizer) {
@@ -108,9 +105,7 @@ public class ServiceTrackerListImpl<S, T> implements ServiceTrackerList<T> {
 		return list;
 	}
 
-	private final BundleContext _bundleContext;
 	private final Comparator<ServiceReferenceServiceTuple<S, ?>> _comparator;
-	private final ServiceTracker<S, T> _serviceTracker;
 	private final ServiceTrackerCustomizer<S, T> _serviceTrackerCustomizer;
 	private final ServiceTrackerManager _serviceTrackerManager;
 	private final List<ServiceReferenceServiceTuple<S, T>> _services =
@@ -130,11 +125,6 @@ public class ServiceTrackerListImpl<S, T> implements ServiceTrackerList<T> {
 				_iterator.next();
 
 			return serviceReferenceServiceTuple.getService();
-		}
-
-		@Override
-		public void remove() {
-			throw new UnsupportedOperationException();
 		}
 
 		private ServiceTrackerListIterator(

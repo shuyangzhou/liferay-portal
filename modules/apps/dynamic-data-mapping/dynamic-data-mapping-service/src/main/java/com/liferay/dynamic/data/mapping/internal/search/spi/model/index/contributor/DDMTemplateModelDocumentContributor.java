@@ -86,18 +86,6 @@ public class DDMTemplateModelDocumentContributor
 		document.addKeyword("type", ddmTemplate.getType());
 	}
 
-	protected String[] getLanguageIds(
-		String defaultLanguageId, String content) {
-
-		String[] languageIds = _localization.getAvailableLanguageIds(content);
-
-		if (languageIds.length == 0) {
-			languageIds = new String[] {defaultLanguageId};
-		}
-
-		return languageIds;
-	}
-
 	@Reference
 	protected DDMTemplateVersionLocalService ddmTemplateVersionLocalService;
 

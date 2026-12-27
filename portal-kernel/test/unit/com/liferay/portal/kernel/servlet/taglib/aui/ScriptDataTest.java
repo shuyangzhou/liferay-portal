@@ -109,7 +109,9 @@ public class ScriptDataTest {
 			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
-				Arrays.asList(new ESImport("frontend-js-web", "openDialog"))));
+				Arrays.asList(
+					new ESImport(
+						"openDialog", "frontend-js-web", "openDialog"))));
 
 		Writer writer = new CharArrayWriter();
 
@@ -128,7 +130,7 @@ public class ScriptDataTest {
 			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
-				Arrays.asList(new ESImport("module", "symbol"))));
+				Arrays.asList(new ESImport("symbol", "module", "symbol"))));
 
 		Writer writer = new CharArrayWriter();
 
@@ -210,10 +212,10 @@ public class ScriptDataTest {
 				Arrays.asList(new AMDRequire("frontend-js-web")), null,
 				"content1",
 				Arrays.asList(
-					new ESImport("frontend-js-web", "openDialog"),
+					new ESImport("openDialog", "frontend-js-web", "openDialog"),
 					new ESImport(
 						"myOpenDialog", "frontend-js-web", "openDialog"),
-					new ESImport("react", "react"))));
+					new ESImport("react", "react", "react"))));
 
 		scriptData.append(
 			portletId,
@@ -221,10 +223,10 @@ public class ScriptDataTest {
 				Arrays.asList(new AMDRequire("frontend-js-web")), null,
 				"content2",
 				Arrays.asList(
-					new ESImport("frontend-js-web", "openDialog"),
+					new ESImport("openDialog", "frontend-js-web", "openDialog"),
 					new ESImport(
 						"myOpenDialog2", "frontend-js-web", "openDialog"),
-					new ESImport("react", "react"))));
+					new ESImport("react", "react", "react"))));
 
 		scriptData.append(
 			RandomTestUtil.randomString(),
@@ -233,7 +235,7 @@ public class ScriptDataTest {
 					new AMDRequire("frontend-js-web"), new AMDRequire("react")),
 				null, "content3",
 				Arrays.asList(
-					new ESImport("frontend-js-web", "openDialog"),
+					new ESImport("openDialog", "frontend-js-web", "openDialog"),
 					new ESImport(
 						"myOpenDialog2", "frontend-js-web", "openDialog"))));
 
@@ -309,7 +311,9 @@ public class ScriptDataTest {
 			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
-				Arrays.asList(new ESImport("frontend-js-web", "openDialog"))));
+				Arrays.asList(
+					new ESImport(
+						"openDialog", "frontend-js-web", "openDialog"))));
 
 		Writer writer = new CharArrayWriter();
 

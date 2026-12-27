@@ -5,11 +5,9 @@
 
 package com.liferay.document.library.kernel.processor;
 
-import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
-import com.liferay.portal.kernel.xml.Element;
 
 /**
  * @author Mika Koivisto
@@ -28,17 +26,6 @@ public class DLProcessorHelperUtil {
 		dlProcessorHelper.cleanUp(fileVersion);
 	}
 
-	public static void exportGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			Element fileEntryElement)
-		throws Exception {
-
-		DLProcessorHelper dlProcessorHelper = _dlProcessorHelperSnapshot.get();
-
-		dlProcessorHelper.exportGeneratedFiles(
-			portletDataContext, fileEntry, fileEntryElement);
-	}
-
 	public static DLProcessor getDLProcessor(String dlProcessorType) {
 		DLProcessorHelper dlProcessorHelper = _dlProcessorHelperSnapshot.get();
 
@@ -49,17 +36,6 @@ public class DLProcessorHelperUtil {
 		DLProcessorHelper dlProcessorHelper = _dlProcessorHelperSnapshot.get();
 
 		return dlProcessorHelper.getPreviewableProcessorMaxSize(groupId);
-	}
-
-	public static void importGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			FileEntry importedFileEntry, Element fileEntryElement)
-		throws Exception {
-
-		DLProcessorHelper dlProcessorHelper = _dlProcessorHelperSnapshot.get();
-
-		dlProcessorHelper.importGeneratedFiles(
-			portletDataContext, fileEntry, importedFileEntry, fileEntryElement);
 	}
 
 	public static boolean isPreviewableSize(FileVersion fileVersion) {

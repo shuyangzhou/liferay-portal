@@ -31,7 +31,7 @@ public class IsEmptyFunction
 			Object[] values = (Object[])parameter;
 
 			for (Object value : values) {
-				if (Validator.isNotNull(value)) {
+				if (!apply(value)) {
 					return false;
 				}
 			}

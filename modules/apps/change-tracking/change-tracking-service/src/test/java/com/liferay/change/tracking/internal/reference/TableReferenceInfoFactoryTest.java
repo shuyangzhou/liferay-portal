@@ -8,6 +8,7 @@ package com.liferay.change.tracking.internal.reference;
 import com.liferay.change.tracking.internal.reference.builder.BaseTableReferenceInfoBuilder;
 import com.liferay.change.tracking.internal.reference.builder.ChildTableReferenceInfoBuilderImpl;
 import com.liferay.change.tracking.internal.reference.builder.ParentTableReferenceInfoBuilderImpl;
+import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
@@ -318,6 +319,8 @@ public class TableReferenceInfoFactoryTest {
 							0L)
 					)
 			));
+
+		_testMissingRequirementsWithClassName();
 	}
 
 	@Test
@@ -894,6 +897,70 @@ public class TableReferenceInfoFactoryTest {
 			actualDefaultASTNodeListener.getScalarValues());
 	}
 
+	private void _testMissingRequirementsWithClassName() {
+		TableReferenceInfo<MainExampleTable> tableReferenceInfo =
+			TableReferenceInfoFactory.create(
+				MainExampleTable.CLASS_NAME_ID,
+				MainExampleTable.INSTANCE.mainExampleIdColumn,
+				new ClassNameTableReferenceDefinition());
+
+		Map<Table<?>, List<TableJoinHolder>> parentTableJoinHoldersMap =
+			tableReferenceInfo.getParentTableJoinHoldersMap();
+
+		_assertMissingRequirementsSQL(
+			parentTableJoinHoldersMap.get(ReferenceExampleTable.INSTANCE),
+			DSLQueryFactoryUtil.select(
+				MainExampleTable.INSTANCE.mainExampleIdColumn,
+				new Scalar<>(ReferenceExampleTable.INSTANCE.getTableName())
+			).from(
+				MainExampleTable.INSTANCE
+			).leftJoinOn(
+				ClassNameTable.INSTANCE,
+				ClassNameTable.INSTANCE.value.eq(
+					CTEntry.class.getName()
+				).and(
+					ClassNameTable.INSTANCE.classNameId.eq(
+						MainExampleTable.INSTANCE.classNameIdColumn)
+				)
+			).leftJoinOn(
+				ReferenceExampleTable.INSTANCE,
+				ReferenceExampleTable.INSTANCE.referenceExampleIdColumn.eq(
+					MainExampleTable.INSTANCE.classPKColumn)
+			).where(
+				ReferenceExampleTable.INSTANCE.referenceExampleIdColumn.isNull(
+				).and(
+					ClassNameTable.INSTANCE.classNameId.isNotNull()
+				).and(
+					MainExampleTable.INSTANCE.classNameIdColumn.isNotNull()
+				).and(
+					MainExampleTable.INSTANCE.classNameIdColumn.neq(0L)
+				).and(
+					MainExampleTable.INSTANCE.classPKColumn.isNotNull()
+				).and(
+					MainExampleTable.INSTANCE.classPKColumn.neq(0L)
+				)
+			));
+		_assertMissingRequirementsSQL(
+			parentTableJoinHoldersMap.get(ClassNameTable.INSTANCE),
+			DSLQueryFactoryUtil.select(
+				MainExampleTable.INSTANCE.mainExampleIdColumn,
+				new Scalar<>(ClassNameTable.INSTANCE.getTableName())
+			).from(
+				MainExampleTable.INSTANCE
+			).leftJoinOn(
+				ClassNameTable.INSTANCE,
+				MainExampleTable.INSTANCE.classNameIdColumn.eq(
+					ClassNameTable.INSTANCE.classNameId)
+			).where(
+				ClassNameTable.INSTANCE.classNameId.isNull(
+				).and(
+					MainExampleTable.INSTANCE.classNameIdColumn.isNotNull()
+				).and(
+					MainExampleTable.INSTANCE.classNameIdColumn.neq(0L)
+				)
+			));
+	}
+
 	private static List<TableReferenceAppender> _tableReferenceAppenders;
 
 	private static class BridgeJoinExampleTable
@@ -915,6 +982,36 @@ public class TableReferenceInfoFactoryTest {
 
 		private BridgeJoinExampleTable() {
 			super("BridgeJoinExample", BridgeJoinExampleTable::new);
+		}
+
+	}
+
+	private static class ClassNameTableReferenceDefinition
+		extends TestTableReferenceDefinition<MainExampleTable> {
+
+		@Override
+		public void defineChildTableReferences(
+			ChildTableReferenceInfoBuilder<MainExampleTable>
+				childTableReferenceInfoBuilder) {
+		}
+
+		@Override
+		public void defineParentTableReferences(
+			ParentTableReferenceInfoBuilder<MainExampleTable>
+				parentTableReferenceInfoBuilder) {
+
+			parentTableReferenceInfoBuilder.classNameReference(
+				MainExampleTable.INSTANCE.classPKColumn,
+				ReferenceExampleTable.INSTANCE.referenceExampleIdColumn,
+				CTEntry.class
+			).singleColumnReference(
+				MainExampleTable.INSTANCE.classNameIdColumn,
+				ClassNameTable.INSTANCE.classNameId
+			);
+		}
+
+		private ClassNameTableReferenceDefinition() {
+			super(MainExampleTable.INSTANCE);
 		}
 
 	}

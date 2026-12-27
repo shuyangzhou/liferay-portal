@@ -6,6 +6,7 @@
 package com.liferay.dynamic.data.mapping.data.provider.web.internal.search;
 
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 
 import jakarta.portlet.PortletRequest;
@@ -34,19 +35,9 @@ public class DDMDataProviderSearch
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
 		super(
-			portletRequest, new DDMDataProviderDisplayTerms(portletRequest),
-			new DDMDataProviderSearchTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
-
-		DDMDataProviderDisplayTerms displayTerms =
-			(DDMDataProviderDisplayTerms)getDisplayTerms();
-
-		iteratorURL.setParameter(
-			DDMDataProviderDisplayTerms.DESCRIPTION,
-			displayTerms.getDescription());
-		iteratorURL.setParameter(
-			DDMDataProviderDisplayTerms.NAME,
-			String.valueOf(displayTerms.getName()));
+			portletRequest, new DisplayTerms(portletRequest), null,
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL, headerNames,
+			EMPTY_RESULTS_MESSAGE);
 	}
 
 }

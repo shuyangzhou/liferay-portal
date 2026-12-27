@@ -242,20 +242,16 @@ public class DDLDisplayExportImportPortletPreferencesProcessor
 			portletDataContext.setScopeType("company");
 		}
 
-		String recordSetId = portletPreferences.getValue("recordSetId", null);
-
 		groupId = MapUtil.getLong(
-			(Map<String, Long>)portletDataContext.getNewPrimaryKeysMap(
-				DDLRecordSet.class + ".groupId"),
-			recordSetId,
-			MapUtil.getLong(
-				(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-					Group.class),
-				groupId, groupId));
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				Group.class),
+			groupId, groupId);
 
 		long scopeGroupId = portletDataContext.getScopeGroupId();
 
 		portletDataContext.setScopeGroupId(groupId);
+
+		String recordSetId = portletPreferences.getValue("recordSetId", null);
 
 		if (Validator.isNotNull(recordSetId) && (groupId > 0)) {
 			Group group = _groupLocalService.fetchGroup(groupId);

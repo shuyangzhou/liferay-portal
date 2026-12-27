@@ -39,6 +39,7 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -84,26 +85,30 @@ public class SystemRelatedModelsFDSDataProvider
 		long objectEntryId = ParamUtil.getLong(
 			httpServletRequest, "objectEntryId");
 
-		return TransformUtil.transform(
+		List<BaseModel<?>> relatedModels =
 			(List<BaseModel<?>>)objectRelatedModelsProvider.getRelatedModels(
 				objectScopeProvider.getGroupId(httpServletRequest),
 				objectRelationshipId, null, false, objectEntryId,
 				fdsKeywords.getKeywords(), fdsPagination.getStartPosition(),
-				fdsPagination.getEndPosition(), null),
+				fdsPagination.getEndPosition(), null);
+
+		if (relatedModels.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		SystemObjectDefinitionManager systemObjectDefinitionManager =
+			_systemObjectDefinitionManagerRegistry.
+				getSystemObjectDefinitionManager(objectDefinition.getName());
+
+		Column<?, Long> primaryKeyColumn =
+			systemObjectDefinitionManager.getPrimaryKeyColumn();
+
+		ObjectField titleObjectField = _getTitleObjectField(objectDefinition);
+		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
+
+		return TransformUtil.transform(
+			relatedModels,
 			relatedModel -> {
-				ObjectField titleObjectField =
-					_objectFieldLocalService.fetchObjectField(
-						objectDefinition.getTitleObjectFieldId());
-
-				if (titleObjectField == null) {
-					titleObjectField =
-						_objectFieldLocalService.fetchObjectField(
-							objectDefinition.getObjectDefinitionId(), "id");
-				}
-
-				User user = _userLocalService.getUser(
-					PrincipalThreadLocal.getUserId());
-
 				Map<String, Object> values =
 					ObjectEntryDTOConverterUtil.toValues(
 						relatedModel, _dtoConverterRegistry,
@@ -121,14 +126,6 @@ public class SystemRelatedModelsFDSDataProvider
 				if (titleFieldValue == null) {
 					titleFieldValue = StringPool.BLANK;
 				}
-
-				SystemObjectDefinitionManager systemObjectDefinitionManager =
-					_systemObjectDefinitionManagerRegistry.
-						getSystemObjectDefinitionManager(
-							objectDefinition.getName());
-
-				Column<?, Long> primaryKeyColumn =
-					systemObjectDefinitionManager.getPrimaryKeyColumn();
 
 				return new RelatedModel(
 					objectDefinition.getClassName(),
@@ -170,6 +167,21 @@ public class SystemRelatedModelsFDSDataProvider
 			objectScopeProvider.getGroupId(httpServletRequest),
 			objectRelationshipId, null, objectEntryId,
 			fdsKeywords.getKeywords());
+	}
+
+	private ObjectField _getTitleObjectField(
+		ObjectDefinition objectDefinition) {
+
+		ObjectField titleObjectField =
+			_objectFieldLocalService.fetchObjectField(
+				objectDefinition.getTitleObjectFieldId());
+
+		if (titleObjectField != null) {
+			return titleObjectField;
+		}
+
+		return _objectFieldLocalService.fetchObjectField(
+			objectDefinition.getObjectDefinitionId(), "id");
 	}
 
 	@Reference

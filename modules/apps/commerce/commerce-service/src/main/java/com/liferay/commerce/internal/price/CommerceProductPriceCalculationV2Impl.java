@@ -364,12 +364,12 @@ public class CommerceProductPriceCalculationV2Impl
 
 	@Override
 	public CommerceMoney getFinalPrice(
-			long cpInstanceId, BigDecimal quantity, boolean secure,
-			String unitOfMeasureKey, CommerceContext commerceContext)
+			long cpInstanceId, BigDecimal quantity, String unitOfMeasureKey,
+			CommerceContext commerceContext)
 		throws PortalException {
 
 		CommerceProductPrice commerceProductPrice = getCommerceProductPrice(
-			cpInstanceId, quantity, secure, unitOfMeasureKey, commerceContext);
+			cpInstanceId, quantity, true, unitOfMeasureKey, commerceContext);
 
 		if (commerceProductPrice == null) {
 			return commerceMoneyFactory.emptyCommerceMoney();
@@ -380,16 +380,6 @@ public class CommerceProductPriceCalculationV2Impl
 		}
 
 		return commerceProductPrice.getFinalPrice();
-	}
-
-	@Override
-	public CommerceMoney getFinalPrice(
-			long cpInstanceId, BigDecimal quantity, String unitOfMeasureKey,
-			CommerceContext commerceContext)
-		throws PortalException {
-
-		return getFinalPrice(
-			cpInstanceId, quantity, true, unitOfMeasureKey, commerceContext);
 	}
 
 	@Override
@@ -449,51 +439,8 @@ public class CommerceProductPriceCalculationV2Impl
 	}
 
 	@Override
-	public CommerceMoney getUnitMaxPrice(
-			long cpDefinitionId, BigDecimal quantity, boolean secure,
-			String unitOfMeasureKey, CommerceContext commerceContext)
-		throws PortalException {
-
-		CommerceMoney commerceMoney = commerceMoneyFactory.emptyCommerceMoney();
-
-		List<CPInstance> cpInstances =
-			cpInstanceLocalService.getCPDefinitionInstances(
-				cpDefinitionId, WorkflowConstants.STATUS_APPROVED,
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-
-		for (CPInstance cpInstance : cpInstances) {
-			CommerceMoney cpInstanceCommerceMoney = getUnitPrice(
-				cpInstance.getCPInstanceId(), quantity,
-				commerceContext.getCommerceCurrency(), secure, unitOfMeasureKey,
-				commerceContext);
-
-			if (!commerceMoney.isEmpty() &&
-				!BigDecimalUtil.lt(
-					commerceMoney.getPrice(),
-					cpInstanceCommerceMoney.getPrice())) {
-
-				continue;
-			}
-
-			commerceMoney = cpInstanceCommerceMoney;
-		}
-
-		return commerceMoney;
-	}
-
-	@Override
-	public CommerceMoney getUnitMaxPrice(
-			long cpDefinitionId, BigDecimal quantity, String unitOfMeasureKey,
-			CommerceContext commerceContext)
-		throws PortalException {
-
-		return getUnitMaxPrice(
-			cpDefinitionId, quantity, true, unitOfMeasureKey, commerceContext);
-	}
-
-	@Override
 	public CommerceMoney getUnitMinPrice(
-			long cpDefinitionId, BigDecimal quantity, boolean secure,
+			long cpDefinitionId, BigDecimal quantity,
 			CommerceContext commerceContext)
 		throws PortalException {
 
@@ -515,7 +462,7 @@ public class CommerceProductPriceCalculationV2Impl
 					commerceMoney,
 					getUnitPrice(
 						cpInstance.getCPInstanceId(), quantity,
-						commerceContext.getCommerceCurrency(), secure,
+						commerceContext.getCommerceCurrency(), true,
 						StringPool.BLANK, commerceContext));
 			}
 			else {
@@ -526,22 +473,13 @@ public class CommerceProductPriceCalculationV2Impl
 						commerceMoney,
 						getUnitPrice(
 							cpInstance.getCPInstanceId(), quantity,
-							commerceContext.getCommerceCurrency(), secure,
+							commerceContext.getCommerceCurrency(), true,
 							cpInstanceUnitOfMeasure.getKey(), commerceContext));
 				}
 			}
 		}
 
 		return commerceMoney;
-	}
-
-	@Override
-	public CommerceMoney getUnitMinPrice(
-			long cpDefinitionId, BigDecimal quantity,
-			CommerceContext commerceContext)
-		throws PortalException {
-
-		return getUnitMinPrice(cpDefinitionId, quantity, true, commerceContext);
 	}
 
 	@Override

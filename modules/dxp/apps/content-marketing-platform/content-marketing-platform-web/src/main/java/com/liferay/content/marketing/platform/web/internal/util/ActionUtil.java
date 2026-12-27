@@ -11,6 +11,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 
 /**
  * @author Carolina Barbosa
@@ -24,7 +25,8 @@ public class ActionUtil {
 			themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 			GroupConstants.CMS_FRIENDLY_URL, "/add_project?objectDefinitionId=",
 			objectDefinition.getObjectDefinitionId(), "&plid=",
-			themeDisplay.getPlid(), "&redirect=", themeDisplay.getURLCurrent());
+			themeDisplay.getPlid(), "&redirect=",
+			URLCodec.encodeURL(themeDisplay.getURLCurrent()));
 	}
 
 	public static String getAddTaskURL(
@@ -36,7 +38,7 @@ public class ActionUtil {
 			GroupConstants.CMS_FRIENDLY_URL, "/add_task?objectDefinitionId=",
 			objectDefinition.getObjectDefinitionId(), "&plid=",
 			themeDisplay.getPlid(), "&projectGroupId=", groupId, "&projectId=",
-			objectEntryId, "&redirect=", redirect);
+			objectEntryId, "&redirect=", URLCodec.encodeURL(redirect));
 	}
 
 	public static String getAddTaskURL(

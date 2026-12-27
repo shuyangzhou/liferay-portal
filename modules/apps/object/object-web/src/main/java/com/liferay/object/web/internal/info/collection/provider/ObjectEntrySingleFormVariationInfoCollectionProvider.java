@@ -56,6 +56,7 @@ import com.liferay.object.service.ObjectLayoutLocalService;
 import com.liferay.object.web.internal.util.ObjectEntryUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -289,8 +290,6 @@ public class ObjectEntrySingleFormVariationInfoCollectionProvider
 
 		SearchContext searchContext = new SearchContext();
 
-		List<String> assetCategoryIds = new ArrayList<>();
-
 		Map<String, String[]> configuration =
 			collectionQuery.getConfiguration();
 
@@ -301,23 +300,8 @@ public class ObjectEntrySingleFormVariationInfoCollectionProvider
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
-		for (AssetVocabulary assetVocabulary :
-				_getAssetVocabularies(serviceContext)) {
-
-			String[] assetCategoryIdsArray = configuration.get(
-				String.valueOf(assetVocabulary.getVocabularyId()));
-
-			if ((assetCategoryIdsArray == null) ||
-				StringUtil.equals(assetCategoryIdsArray[0], "null")) {
-
-				continue;
-			}
-
-			Collections.addAll(assetCategoryIds, assetCategoryIdsArray);
-		}
-
 		searchContext.setAssetCategoryIds(
-			ListUtil.toLongArray(assetCategoryIds, Long::parseLong));
+			_getAssetCategoryIds(configuration, serviceContext));
 
 		String[] assetTagNames = configuration.get(Field.ASSET_TAG_NAMES);
 
@@ -360,6 +344,29 @@ public class ObjectEntrySingleFormVariationInfoCollectionProvider
 		queryConfig.setScoreEnabled(false);
 
 		return searchContext;
+	}
+
+	private long[] _getAssetCategoryIds(
+		Map<String, String[]> configuration, ServiceContext serviceContext) {
+
+		List<String> assetCategoryIds = new ArrayList<>();
+
+		for (AssetVocabulary assetVocabulary :
+				_getAssetVocabularies(serviceContext)) {
+
+			String[] assetCategoryIdsArray = configuration.get(
+				String.valueOf(assetVocabulary.getVocabularyId()));
+
+			if ((assetCategoryIdsArray == null) ||
+				StringUtil.equals(assetCategoryIdsArray[0], "null")) {
+
+				continue;
+			}
+
+			Collections.addAll(assetCategoryIds, assetCategoryIdsArray);
+		}
+
+		return ListUtil.toLongArray(assetCategoryIds, Long::parseLong);
 	}
 
 	private List<AssetVocabulary> _getAssetVocabularies(
@@ -622,6 +629,34 @@ public class ObjectEntrySingleFormVariationInfoCollectionProvider
 			}
 
 			sb.append(" and ");
+		}
+
+		String[] assetTagNames = configuration.get(Field.ASSET_TAG_NAMES);
+
+		if (ArrayUtil.isNotEmpty(assetTagNames) &&
+			Validator.isNotNull(assetTagNames[0])) {
+
+			sb.append("keywords/any(k:k in (");
+			sb.append(
+				StringUtil.merge(
+					TransformUtil.transformToList(
+						assetTagNames,
+						assetTagName -> StringUtil.quote(
+							StringUtil.replace(
+								assetTagName, CharPool.APOSTROPHE,
+								StringPool.DOUBLE_APOSTROPHE))),
+					StringPool.COMMA_AND_SPACE));
+			sb.append(")) and ");
+		}
+
+		long[] assetCategoryIds = _getAssetCategoryIds(
+			configuration, ServiceContextThreadLocal.getServiceContext());
+
+		if (ArrayUtil.isNotEmpty(assetCategoryIds)) {
+			sb.append("taxonomyCategoryIds/any(k:k in (");
+			sb.append(
+				StringUtil.merge(assetCategoryIds, StringPool.COMMA_AND_SPACE));
+			sb.append(")) and ");
 		}
 
 		return StringUtil.removeLast(sb.toString(), " and ");

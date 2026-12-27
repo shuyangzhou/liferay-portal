@@ -47,6 +47,10 @@ public class StateSelectorUtil {
 				listTypeEntry.getListTypeEntryId(), listTypeEntry);
 		}
 
+		ObjectStateFlow objectStateFlow =
+			ObjectStateFlowLocalServiceUtil.fetchObjectFieldObjectStateFlow(
+				objectField.getObjectFieldId());
+
 		for (ListTypeEntry listTypeEntry : listTypeEntries) {
 			jsonArray.put(
 				JSONUtil.put(
@@ -58,11 +62,6 @@ public class StateSelectorUtil {
 					() -> {
 						JSONArray nextStatesJSONArray =
 							JSONFactoryUtil.createJSONArray();
-
-						ObjectStateFlow objectStateFlow =
-							ObjectStateFlowLocalServiceUtil.
-								fetchObjectFieldObjectStateFlow(
-									objectField.getObjectFieldId());
 
 						ObjectState objectState =
 							ObjectStateLocalServiceUtil.

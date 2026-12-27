@@ -92,11 +92,6 @@ public class LayoutAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return Layout.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "page";
 	}

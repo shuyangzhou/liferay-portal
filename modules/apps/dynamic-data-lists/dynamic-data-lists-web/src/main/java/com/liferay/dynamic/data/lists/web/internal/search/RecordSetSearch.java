@@ -6,45 +6,26 @@
 package com.liferay.dynamic.data.lists.web.internal.search;
 
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
+import com.liferay.portal.kernel.dao.search.DisplayTerms;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
 /**
  * @author Marcellus Tavares
  */
 public class RecordSetSearch extends SearchContainer<DDLRecordSet> {
 
-	public static final String EMPTY_RESULTS_MESSAGE = "no-entries-were-found";
-
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("id");
-			add("name");
-			add("description");
-			add("modified-date");
-		}
-	};
-
 	public RecordSetSearch(
 		PortletRequest portletRequest, PortletURL iteratorURL) {
 
 		super(
-			portletRequest, new RecordSetDisplayTerms(portletRequest),
-			new RecordSetSearchTerms(portletRequest), DEFAULT_CUR_PARAM,
-			DEFAULT_DELTA, iteratorURL, headerNames, EMPTY_RESULTS_MESSAGE);
-
-		RecordSetDisplayTerms displayTerms =
-			(RecordSetDisplayTerms)getDisplayTerms();
-
-		iteratorURL.setParameter(
-			RecordSetDisplayTerms.DESCRIPTION, displayTerms.getDescription());
-		iteratorURL.setParameter(
-			RecordSetDisplayTerms.NAME, String.valueOf(displayTerms.getName()));
+			portletRequest, new DisplayTerms(portletRequest), null,
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL,
+			Arrays.asList("id", "name", "description", "modified-date"), null);
 	}
 
 }

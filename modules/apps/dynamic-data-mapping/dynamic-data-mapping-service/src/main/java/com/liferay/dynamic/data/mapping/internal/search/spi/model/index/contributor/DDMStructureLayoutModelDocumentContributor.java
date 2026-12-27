@@ -55,18 +55,6 @@ public class DDMStructureLayoutModelDocumentContributor
 			"structureVersionId", ddmStructureLayout.getStructureVersionId());
 	}
 
-	protected String[] getLanguageIds(
-		String defaultLanguageId, String content) {
-
-		String[] languageIds = _localization.getAvailableLanguageIds(content);
-
-		if (languageIds.length == 0) {
-			languageIds = new String[] {defaultLanguageId};
-		}
-
-		return languageIds;
-	}
-
 	@Reference
 	protected ClassNameLocalService classNameLocalService;
 

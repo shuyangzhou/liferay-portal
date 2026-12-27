@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -47,7 +48,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -99,11 +99,8 @@ public class DeleteDDMFormInstanceRecordBulkSelectionActionTest {
 		Bundle bundle = FrameworkUtil.getBundle(
 			DeleteDDMFormInstanceRecordBulkSelectionActionTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		_serviceRegistration = bundleContext.registerService(
-			(Class<ModelListener<DDMFormInstanceRecord>>)
-				(Class<?>)ModelListener.class,
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			bundle.getBundleContext(),
 			new BaseModelListener<DDMFormInstanceRecord>() {
 
 				@Override

@@ -77,6 +77,8 @@ public class DiscardDraftLayoutMVCActionCommand
 
 		Layout layout = _layoutLocalService.getLayout(draftLayout.getClassPK());
 
+		Layout sourceLayout = layout;
+
 		int fragmentEntryLinksCount =
 			_fragmentEntryLinkLocalService.getFragmentEntryLinksCountByPlid(
 				layout.getGroupId(), layout.getPlid());
@@ -90,19 +92,20 @@ public class DiscardDraftLayoutMVCActionCommand
 					fetchLayoutPageTemplateEntry(layout.getClassPK());
 
 			if (layoutPageTemplateEntry != null) {
-				layout = _layoutLocalService.getLayout(
+				sourceLayout = _layoutLocalService.getLayout(
 					layoutPageTemplateEntry.getPlid());
 			}
 		}
 
 		LayoutPermissionUtil.check(
-			themeDisplay.getPermissionChecker(), layout.getPlid(),
+			themeDisplay.getPermissionChecker(), sourceLayout.getPlid(),
 			ActionKeys.VIEW);
 
 		try {
 			boolean published = layout.isPublished();
 
-			draftLayout = _layoutService.copyLayoutContent(layout, draftLayout);
+			draftLayout = _layoutService.copyLayoutContent(
+				sourceLayout, draftLayout);
 
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				Layout.class.getName(), actionRequest);

@@ -39,7 +39,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -74,16 +73,12 @@ public class DynamicFieldFragmentRenderer implements FragmentRenderer {
 		FragmentRendererContext fragmentRendererContext) {
 
 		try {
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
+			return _jsonFactory.createJSONObject(
 				StringUtil.read(
 					getClass(),
 					"/com/liferay/commerce/product/content/web/internal" +
 						"/fragment/renderer/dynamic_field/dependencies" +
 							"/configuration.json"));
-
-			return _fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
-				ResourceBundleUtil.getBundle("content.Language", getClass()));
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {
@@ -152,9 +147,11 @@ public class DynamicFieldFragmentRenderer implements FragmentRenderer {
 				if (_isEditMode(httpServletRequest)) {
 					httpServletRequest.setAttribute(
 						"liferay-commerce:dynamic-field:fieldValue",
-						_getFieldLabel(
-							fragmentRendererContext.getFragmentEntryLink(),
-							field));
+						_language.get(
+							themeDisplay.getLocale(),
+							_getFieldLabel(
+								fragmentRendererContext.getFragmentEntryLink(),
+								field)));
 
 					requestDispatcher.include(
 						httpServletRequest, httpServletResponse);

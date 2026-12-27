@@ -340,6 +340,8 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 
 		String name = UniqueUtil.getUniqueValue(
 			"copy",
+			ModelHintsUtil.getMaxLength(
+				LayoutPageTemplateEntry.class.getName(), "name"),
 			uniqueValue -> {
 				LayoutPageTemplateEntry layoutPageTemplateEntry =
 					layoutPageTemplateEntryPersistence.fetchByG_L_N_T(
@@ -722,9 +724,16 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 		long previousPreviewFileEntryId =
 			layoutPageTemplateEntry.getPreviewFileEntryId();
 
-		if ((previewFileEntryId == 0) && (previousPreviewFileEntryId > 0)) {
-			_portletFileRepository.deletePortletFileEntry(
-				previousPreviewFileEntryId);
+		if ((previousPreviewFileEntryId > 0) &&
+			(previousPreviewFileEntryId != previewFileEntryId)) {
+
+			FileEntry previousPreviewFileEntry =
+				_dlAppLocalService.fetchFileEntry(previousPreviewFileEntryId);
+
+			if (previousPreviewFileEntry != null) {
+				_portletFileRepository.deletePortletFileEntry(
+					previousPreviewFileEntryId);
+			}
 		}
 
 		layoutPageTemplateEntry.setModifiedDate(new Date());
@@ -1088,6 +1097,10 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 
 		int count = 0;
 
+		int layoutPageTemplateEntryKeyMaxLength = ModelHintsUtil.getMaxLength(
+			LayoutPageTemplateEntry.class.getName(),
+			"layoutPageTemplateEntryKey");
+
 		while (true) {
 			LayoutPageTemplateEntry layoutPageTemplateEntry =
 				layoutPageTemplateEntryPersistence.fetchByG_LPTEK(
@@ -1097,8 +1110,14 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 				return curLayoutPageTemplateEntryKey;
 			}
 
+			String suffix = StringPool.DASH + count++;
+
+			int endIndex = Math.min(
+				layoutPageTemplateEntryKey.length(),
+				layoutPageTemplateEntryKeyMaxLength - suffix.length());
+
 			curLayoutPageTemplateEntryKey =
-				curLayoutPageTemplateEntryKey + CharPool.DASH + count++;
+				layoutPageTemplateEntryKey.substring(0, endIndex) + suffix;
 		}
 	}
 

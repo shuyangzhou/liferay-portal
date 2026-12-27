@@ -20,7 +20,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -148,11 +147,6 @@ public class ExportImportServiceConfigurationWhitelistedURLPatternsHelperImpl
 	@Override
 	public void removeURLPatternMappers() {
 		_urlPatternMappers.clear();
-	}
-
-	@Activate
-	protected void activate() {
-		removeURLPatternMappers();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

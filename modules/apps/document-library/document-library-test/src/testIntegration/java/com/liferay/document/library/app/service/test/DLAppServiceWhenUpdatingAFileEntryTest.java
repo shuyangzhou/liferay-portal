@@ -322,6 +322,24 @@ public class DLAppServiceWhenUpdatingAFileEntryTest extends BaseDLAppTestCase {
 	}
 
 	@Test
+	public void testFileEntryWithScheduledVersionShouldBeVisible()
+		throws Exception {
+
+		FileEntry fileEntry = DLAppServiceTestUtil.addFileEntry(
+			group.getGroupId(), parentFolder.getFolderId());
+
+		DLAppServiceTestUtil.updateFileEntry(
+			group.getGroupId(), fileEntry.getFileEntryId(),
+			RandomTestUtil.randomString(),
+			new Date(System.currentTimeMillis() + Time.DAY), null, null, false);
+
+		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
+			DLFileEntryConstants.getClassName(), fileEntry.getFileEntryId());
+
+		Assert.assertTrue(assetEntry.isVisible());
+	}
+
+	@Test
 	public void testShouldCallWorkflowHandler() throws Exception {
 		try (WorkflowHandlerInvocationCounter<DLFileEntry>
 				workflowHandlerInvocationCounter =

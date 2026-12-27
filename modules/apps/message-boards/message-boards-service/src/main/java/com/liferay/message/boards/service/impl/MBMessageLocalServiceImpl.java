@@ -66,7 +66,6 @@ import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.NoSuchClassNameException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
@@ -439,13 +438,8 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 
 		// Thread
 
-		if (parentMessageId != MBMessageConstants.DEFAULT_PARENT_MESSAGE_ID) {
-			MBMessage parentMessage = mbMessagePersistence.fetchByPrimaryKey(
-				parentMessageId);
-
-			if (parentMessage == null) {
-				parentMessageId = MBMessageConstants.DEFAULT_PARENT_MESSAGE_ID;
-			}
+		if (parentMBMessage == null) {
+			parentMessageId = MBMessageConstants.DEFAULT_PARENT_MESSAGE_ID;
 		}
 
 		MBThread thread = null;
@@ -685,32 +679,14 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 	@Override
 	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public MBMessage deleteMessage(MBMessage message) throws PortalException {
-
-		// Attachments
-
 		long folderId = message.getAttachmentsFolderId();
-
-		if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-			_portletFileRepository.deletePortletFolder(folderId);
-		}
 
 		// Thread
 
 		int count = mbMessagePersistence.countByThreadId(message.getThreadId());
 
 		if (count == 1) {
-
-			// Attachments
-
-			long threadAttachmentsFolderId =
-				message.getThreadAttachmentsFolderId();
-
-			if (threadAttachmentsFolderId !=
-					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-
-				_portletFileRepository.deletePortletFolder(
-					threadAttachmentsFolderId);
-			}
+			folderId = message.getThreadAttachmentsFolderId();
 
 			// Subscriptions
 
@@ -890,6 +866,12 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 		_workflowInstanceLinkLocalService.deleteWorkflowInstanceLinks(
 			message.getCompanyId(), message.getGroupId(),
 			message.getWorkflowClassName(), message.getMessageId());
+
+		// Attachments
+
+		if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+			_portletFileRepository.deletePortletFolder(folderId);
+		}
 
 		return message;
 	}
@@ -1087,8 +1069,6 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 			try {
 				String subject = String.valueOf(classPK);
 
-				//String body = subject;
-
 				if (CTCollectionThreadLocal.isProductionMode() ||
 					_ctEntryLocalService.hasCTEntry(
 						CTCollectionThreadLocal.getCTCollectionId(),
@@ -1112,20 +1092,6 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 							MBMessageConstants.DEFAULT_PARENT_MESSAGE_ID,
 							subject, subject, new ServiceContext());
 					}
-				}
-			}
-			catch (SystemException systemException) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						"Add failed, fetch {threadId=0, parentMessageId=" +
-							MBMessageConstants.DEFAULT_PARENT_MESSAGE_ID + "}");
-				}
-
-				message = mbMessagePersistence.fetchByT_P_First(
-					0, MBMessageConstants.DEFAULT_PARENT_MESSAGE_ID, null);
-
-				if (message == null) {
-					throw systemException;
 				}
 			}
 			finally {

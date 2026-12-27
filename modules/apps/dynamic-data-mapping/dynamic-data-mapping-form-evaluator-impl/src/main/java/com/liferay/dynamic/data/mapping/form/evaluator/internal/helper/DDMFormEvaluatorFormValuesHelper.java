@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -61,7 +62,7 @@ public class DDMFormEvaluatorFormValuesHelper {
 				ddmFormFieldValue.getName());
 
 		if (ddmFormFieldValuesMap == null) {
-			ddmFormFieldValuesMap = new HashMap<>();
+			ddmFormFieldValuesMap = new LinkedHashMap<>();
 
 			_ddmFormFieldValuesMap.put(
 				ddmFormFieldValue.getName(), ddmFormFieldValuesMap);

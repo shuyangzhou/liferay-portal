@@ -10,10 +10,9 @@ import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.InvokerFilterContainer;
 import com.liferay.portal.kernel.portlet.PortletInstanceFactory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.servlet.ServletContextClassLoaderPool;
 import com.liferay.portal.kernel.servlet.ServletContextPool;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.model.impl.PortletAppImpl;
 import com.liferay.portal.model.impl.PortletImpl;
@@ -63,9 +62,7 @@ public class InvokerFilterContainerImplTest {
 
 		_bundleContext = bundle.getBundleContext();
 
-		String servletContextName =
-			ServletContextClassLoaderPool.getServletContextName(
-				PortalClassLoaderUtil.getClassLoader());
+		String servletContextName = PortalUtil.getServletContextName();
 
 		PortletAppImpl portletAppImpl = new PortletAppImpl(servletContextName);
 

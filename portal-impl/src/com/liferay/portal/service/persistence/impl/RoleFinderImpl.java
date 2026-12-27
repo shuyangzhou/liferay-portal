@@ -116,8 +116,9 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 		long companyId, String[] names, String[] descriptions, Integer[] types,
 		LinkedHashMap<String, Object> params, boolean andOperator) {
 
-		return _countByC_N_D_T(
-			companyId, names, descriptions, types, params, andOperator);
+		return _count(
+			COUNT_BY_C_N_D_T, companyId, names, null, descriptions, types,
+			params, andOperator, false);
 	}
 
 	@Override
@@ -324,9 +325,9 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 		LinkedHashMap<String, Object> params, boolean andOperator, int start,
 		int end, OrderByComparator<Role> orderByComparator) {
 
-		return _findByC_N_D_T(
-			companyId, names, descriptions, types, params, andOperator, start,
-			end, orderByComparator);
+		return _find(
+			FIND_BY_C_N_D_T, companyId, names, null, descriptions, types,
+			params, andOperator, start, end, orderByComparator, false);
 	}
 
 	@Override
@@ -409,83 +410,10 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 		Integer[] types, LinkedHashMap<String, Object> params,
 		boolean andOperator, boolean inlineSQLHelper) {
 
-		names = CustomSQLUtil.keywords(names, true);
-		titles = CustomSQLUtil.keywords(titles, true);
-		descriptions = CustomSQLUtil.keywords(descriptions, true);
-
-		if (types == null) {
-			types = new Integer[0];
-		}
-
-		if (params == null) {
-			params = new LinkedHashMap<>();
-		}
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			String sql = CustomSQLUtil.get(COUNT_BY_C_N_T_D_T);
-
-			long classNameId = GetterUtil.getLong(
-				params.get("classNameId"),
-				ClassNameLocalServiceUtil.getClassNameId(Role.class));
-
-			sql = StringUtil.replace(
-				sql, "[$CLASS_NAME_ID$]", String.valueOf(classNameId));
-
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.name)", StringPool.LIKE, false, names);
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.title)", StringPool.LIKE, false, titles);
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.description)", StringPool.LIKE, true,
-				descriptions);
-			sql = StringUtil.replace(sql, "[$TYPE$]", getTypes(types.length));
-			sql = StringUtil.replace(sql, "[$JOIN$]", getJoin(params));
-			sql = StringUtil.replace(sql, "[$WHERE$]", getWhere(params));
-			sql = CustomSQLUtil.replaceAndOperator(sql, andOperator);
-
-			if (inlineSQLHelper &&
-				InlineSQLHelperUtil.isEnabled(companyId, 0)) {
-
-				sql = InlineSQLHelperUtil.replacePermissionCheck(
-					sql, Role.class.getName(), "Role_.roleId");
-			}
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
-
-			sqlQuery.addScalar(COUNT_COLUMN_NAME, Type.LONG);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			setJoin(queryPos, params);
-
-			queryPos.add(companyId);
-			queryPos.add(names, 2);
-			queryPos.add(titles, 2);
-			queryPos.add(descriptions, 2);
-			queryPos.add(types);
-
-			Iterator<Long> iterator = sqlQuery.iterate();
-
-			if (iterator.hasNext()) {
-				Long count = iterator.next();
-
-				if (count != null) {
-					return count.intValue();
-				}
-			}
-
-			return 0;
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
+		return _count(
+			COUNT_BY_C_N_T_D_T, companyId, names,
+			CustomSQLUtil.keywords(titles, true), descriptions, types, params,
+			andOperator, inlineSQLHelper);
 	}
 
 	protected List<Role> doFindByGroupRoleAndTeamRole(
@@ -530,75 +458,10 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 		boolean andOperator, int start, int end,
 		OrderByComparator<Role> orderByComparator, boolean inlineSQLHelper) {
 
-		names = CustomSQLUtil.keywords(names, true);
-		titles = CustomSQLUtil.keywords(titles, true);
-		descriptions = CustomSQLUtil.keywords(descriptions, true);
-
-		if (types == null) {
-			types = new Integer[0];
-		}
-
-		if (params == null) {
-			params = new LinkedHashMap<>();
-		}
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			String sql = CustomSQLUtil.get(FIND_BY_C_N_T_D_T);
-
-			long classNameId = GetterUtil.getLong(
-				params.get("classNameId"),
-				ClassNameLocalServiceUtil.getClassNameId(Role.class));
-
-			sql = StringUtil.replace(
-				sql, "[$CLASS_NAME_ID$]", String.valueOf(classNameId));
-
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.name)", StringPool.LIKE, false, names);
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.title)", StringPool.LIKE, false, titles);
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.description)", StringPool.LIKE, true,
-				descriptions);
-			sql = StringUtil.replace(sql, "[$TYPE$]", getTypes(types.length));
-			sql = StringUtil.replace(sql, "[$JOIN$]", getJoin(params));
-			sql = StringUtil.replace(sql, "[$WHERE$]", getWhere(params));
-			sql = CustomSQLUtil.replaceAndOperator(sql, andOperator);
-			sql = CustomSQLUtil.replaceOrderBy(sql, orderByComparator);
-
-			if (inlineSQLHelper &&
-				InlineSQLHelperUtil.isEnabled(companyId, 0)) {
-
-				sql = InlineSQLHelperUtil.replacePermissionCheck(
-					sql, Role.class.getName(), "Role_.roleId");
-			}
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
-
-			sqlQuery.addEntity("Role_", RoleImpl.class);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			setJoin(queryPos, params);
-
-			queryPos.add(companyId);
-			queryPos.add(names, 2);
-			queryPos.add(titles, 2);
-			queryPos.add(descriptions, 2);
-			queryPos.add(types);
-
-			return (List<Role>)QueryUtil.list(
-				sqlQuery, getDialect(), start, end);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
+		return _find(
+			FIND_BY_C_N_T_D_T, companyId, names,
+			CustomSQLUtil.keywords(titles, true), descriptions, types, params,
+			andOperator, start, end, orderByComparator, inlineSQLHelper);
 	}
 
 	protected String getJoin(LinkedHashMap<String, Object> params) {
@@ -731,57 +594,22 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 		}
 	}
 
-	private int _countByC_N_D_T(
-		long companyId, String[] names, String[] descriptions, Integer[] types,
-		LinkedHashMap<String, Object> params, boolean andOperator) {
-
-		names = CustomSQLUtil.keywords(names, true);
-		descriptions = CustomSQLUtil.keywords(descriptions, true);
-
-		if (types == null) {
-			types = new Integer[0];
-		}
-
-		if (params == null) {
-			params = new LinkedHashMap<>();
-		}
+	private int _count(
+		String id, long companyId, String[] names, String[] titles,
+		String[] descriptions, Integer[] types,
+		LinkedHashMap<String, Object> params, boolean andOperator,
+		boolean inlineSQLHelper) {
 
 		Session session = null;
 
 		try {
 			session = openSession();
 
-			String sql = CustomSQLUtil.get(COUNT_BY_C_N_D_T);
-
-			long classNameId = GetterUtil.getLong(
-				params.get("classNameId"),
-				ClassNameLocalServiceUtil.getClassNameId(Role.class));
-
-			sql = StringUtil.replace(
-				sql, "[$CLASS_NAME_ID$]", String.valueOf(classNameId));
-
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.name)", StringPool.LIKE, false, names);
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.description)", StringPool.LIKE, true,
-				descriptions);
-			sql = StringUtil.replace(sql, "[$TYPE$]", getTypes(types.length));
-			sql = StringUtil.replace(sql, "[$JOIN$]", getJoin(params));
-			sql = StringUtil.replace(sql, "[$WHERE$]", getWhere(params));
-			sql = CustomSQLUtil.replaceAndOperator(sql, andOperator);
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
+			SQLQuery sqlQuery = _createSQLQuery(
+				session, id, companyId, names, titles, descriptions, types,
+				params, andOperator, null, inlineSQLHelper);
 
 			sqlQuery.addScalar(COUNT_COLUMN_NAME, Type.LONG);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			setJoin(queryPos, params);
-
-			queryPos.add(companyId);
-			queryPos.add(names, 2);
-			queryPos.add(descriptions, 2);
-			queryPos.add(types);
 
 			Iterator<Long> iterator = sqlQuery.iterate();
 
@@ -803,10 +631,11 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 		}
 	}
 
-	private List<Role> _findByC_N_D_T(
-		long companyId, String[] names, String[] descriptions, Integer[] types,
-		LinkedHashMap<String, Object> params, boolean andOperator, int start,
-		int end, OrderByComparator<Role> orderByComparator) {
+	private SQLQuery _createSQLQuery(
+		Session session, String id, long companyId, String[] names,
+		String[] titles, String[] descriptions, Integer[] types,
+		LinkedHashMap<String, Object> params, boolean andOperator,
+		OrderByComparator<Role> orderByComparator, boolean inlineSQLHelper) {
 
 		names = CustomSQLUtil.keywords(names, true);
 		descriptions = CustomSQLUtil.keywords(descriptions, true);
@@ -819,43 +648,73 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 			params = new LinkedHashMap<>();
 		}
 
+		String sql = CustomSQLUtil.get(id);
+
+		long classNameId = GetterUtil.getLong(
+			params.get("classNameId"),
+			ClassNameLocalServiceUtil.getClassNameId(Role.class));
+
+		sql = StringUtil.replace(
+			sql, "[$CLASS_NAME_ID$]", String.valueOf(classNameId));
+
+		sql = CustomSQLUtil.replaceKeywords(
+			sql, "LOWER(Role_.name)", StringPool.LIKE, false, names);
+
+		if (titles != null) {
+			sql = CustomSQLUtil.replaceKeywords(
+				sql, "LOWER(Role_.title)", StringPool.LIKE, false, titles);
+		}
+
+		sql = CustomSQLUtil.replaceKeywords(
+			sql, "LOWER(Role_.description)", StringPool.LIKE, true,
+			descriptions);
+		sql = StringUtil.replace(sql, "[$TYPE$]", getTypes(types.length));
+		sql = StringUtil.replace(sql, "[$JOIN$]", getJoin(params));
+		sql = StringUtil.replace(sql, "[$WHERE$]", getWhere(params));
+		sql = CustomSQLUtil.replaceAndOperator(sql, andOperator);
+		sql = CustomSQLUtil.replaceOrderBy(sql, orderByComparator);
+
+		if (inlineSQLHelper && InlineSQLHelperUtil.isEnabled(companyId, 0)) {
+			sql = InlineSQLHelperUtil.replacePermissionCheck(
+				sql, Role.class.getName(), "Role_.roleId");
+		}
+
+		SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
+
+		QueryPos queryPos = QueryPos.getInstance(sqlQuery);
+
+		setJoin(queryPos, params);
+
+		queryPos.add(companyId);
+		queryPos.add(names, 2);
+
+		if (titles != null) {
+			queryPos.add(titles, 2);
+		}
+
+		queryPos.add(descriptions, 2);
+		queryPos.add(types);
+
+		return sqlQuery;
+	}
+
+	private List<Role> _find(
+		String id, long companyId, String[] names, String[] titles,
+		String[] descriptions, Integer[] types,
+		LinkedHashMap<String, Object> params, boolean andOperator, int start,
+		int end, OrderByComparator<Role> orderByComparator,
+		boolean inlineSQLHelper) {
+
 		Session session = null;
 
 		try {
 			session = openSession();
 
-			String sql = CustomSQLUtil.get(FIND_BY_C_N_D_T);
-
-			long classNameId = GetterUtil.getLong(
-				params.get("classNameId"),
-				ClassNameLocalServiceUtil.getClassNameId(Role.class));
-
-			sql = StringUtil.replace(
-				sql, "[$CLASS_NAME_ID$]", String.valueOf(classNameId));
-
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.name)", StringPool.LIKE, false, names);
-			sql = CustomSQLUtil.replaceKeywords(
-				sql, "LOWER(Role_.description)", StringPool.LIKE, true,
-				descriptions);
-			sql = StringUtil.replace(sql, "[$TYPE$]", getTypes(types.length));
-			sql = StringUtil.replace(sql, "[$JOIN$]", getJoin(params));
-			sql = StringUtil.replace(sql, "[$WHERE$]", getWhere(params));
-			sql = CustomSQLUtil.replaceAndOperator(sql, andOperator);
-			sql = CustomSQLUtil.replaceOrderBy(sql, orderByComparator);
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
+			SQLQuery sqlQuery = _createSQLQuery(
+				session, id, companyId, names, titles, descriptions, types,
+				params, andOperator, orderByComparator, inlineSQLHelper);
 
 			sqlQuery.addEntity("Role_", RoleImpl.class);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			setJoin(queryPos, params);
-
-			queryPos.add(companyId);
-			queryPos.add(names, 2);
-			queryPos.add(descriptions, 2);
-			queryPos.add(types);
 
 			return (List<Role>)QueryUtil.list(
 				sqlQuery, getDialect(), start, end);

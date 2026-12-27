@@ -46,36 +46,7 @@ import java.util.Objects;
  */
 public class ContentDashboardItemSearchContainerFactory {
 
-	public static ContentDashboardItemSearchContainerFactory getInstance(
-		AssetCategoryLocalService assetCategoryLocalService,
-		AssetVocabularyLocalService assetVocabularyLocalService,
-		ContentDashboardItemFactoryRegistry contentDashboardItemFactoryRegistry,
-		ContentDashboardItemFilterProviderRegistry
-			contentDashboardItemFilterProviderRegistry,
-		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
-		Portal portal, PortletRequest portletRequest,
-		PortletResponse portletResponse, Searcher searcher) {
-
-		return new ContentDashboardItemSearchContainerFactory(
-			assetCategoryLocalService, assetVocabularyLocalService,
-			contentDashboardItemFactoryRegistry,
-			contentDashboardItemFilterProviderRegistry,
-			infoSearchClassMapperRegistry, portal, portletRequest,
-			portletResponse, searcher);
-	}
-
-	public SearchContainer<ContentDashboardItem<?>> create()
-		throws PortletException {
-
-		SearchContainer<ContentDashboardItem<?>> searchContainer =
-			_getContentDashboardItemSearchContainer();
-
-		return _create(
-			searchContainer.getEnd(), searchContainer,
-			searchContainer.getStart());
-	}
-
-	private ContentDashboardItemSearchContainerFactory(
+	public ContentDashboardItemSearchContainerFactory(
 		AssetCategoryLocalService assetCategoryLocalService,
 		AssetVocabularyLocalService assetVocabularyLocalService,
 		ContentDashboardItemFactoryRegistry contentDashboardItemFactoryRegistry,
@@ -98,6 +69,17 @@ public class ContentDashboardItemSearchContainerFactory {
 		_searcher = searcher;
 
 		_locale = portal.getLocale(portletRequest);
+	}
+
+	public SearchContainer<ContentDashboardItem<?>> create()
+		throws PortletException {
+
+		SearchContainer<ContentDashboardItem<?>> searchContainer =
+			_getContentDashboardItemSearchContainer();
+
+		return _create(
+			searchContainer.getEnd(), searchContainer,
+			searchContainer.getStart());
 	}
 
 	private SearchContainer<ContentDashboardItem<?>> _create(

@@ -8,8 +8,6 @@ package com.liferay.configuration.admin.web.internal.util;
 import com.liferay.configuration.admin.web.internal.display.ConfigurationEntry;
 import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -19,19 +17,9 @@ import java.util.List;
 public class ConfigurationEntryIterator {
 
 	public ConfigurationEntryIterator(
-		Collection<ConfigurationEntry> configurationEntries) {
-
-		_configurationEntries = new ArrayList<>(configurationEntries);
-	}
-
-	public ConfigurationEntryIterator(
 		List<ConfigurationEntry> configurationEntries) {
 
 		_configurationEntries = configurationEntries;
-	}
-
-	public List<ConfigurationEntry> getResults() {
-		return _configurationEntries;
 	}
 
 	public List<ConfigurationEntry> getResults(int start, int end) {

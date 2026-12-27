@@ -9,10 +9,10 @@ import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.spi.exception.CTEventException;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
+import com.liferay.change.tracking.util.CTPreviewURLUtil;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -40,48 +40,15 @@ public class FragmentEntryLinkCTEventListener implements CTEventListener {
 			}
 
 			fragmentEntryLink.setHtml(
-				_removePreviewCTCollectionId(
+				CTPreviewURLUtil.removePreviewCTCollectionId(
 					ctCollectionId, fragmentEntryLink.getHtml()));
 			fragmentEntryLink.setEditableValues(
-				_removePreviewCTCollectionId(
+				CTPreviewURLUtil.removePreviewCTCollectionId(
 					ctCollectionId, fragmentEntryLink.getEditableValues()));
 
 			_fragmentEntryLinkLocalService.updateFragmentEntryLink(
 				fragmentEntryLink);
 		}
-	}
-
-	private String _removePreviewCTCollectionId(
-		long ctCollectionId, String string) {
-
-		String substring = "previewCTCollectionId=" + ctCollectionId;
-
-		while (string.contains(substring)) {
-			int index = string.indexOf(substring);
-
-			if (((index + substring.length()) < string.length()) &&
-				(string.charAt(index + substring.length()) == '&')) {
-
-				string = StringUtil.removeSubstring(
-					string,
-					string.substring(index, index + substring.length() + 1));
-			}
-			else if (((index - 1) >= 0) &&
-					 ((string.charAt(index - 1) == '?') ||
-					  (string.charAt(index - 1) == '&'))) {
-
-				string = StringUtil.removeSubstring(
-					string,
-					string.substring(index - 1, index + substring.length()));
-			}
-			else {
-				string = StringUtil.removeSubstring(
-					string,
-					string.substring(index, index + substring.length()));
-			}
-		}
-
-		return string;
 	}
 
 	@Reference

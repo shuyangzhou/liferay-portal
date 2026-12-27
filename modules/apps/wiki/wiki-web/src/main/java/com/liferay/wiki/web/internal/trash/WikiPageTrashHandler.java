@@ -216,7 +216,8 @@ public class WikiPageTrashHandler extends BaseWikiTrashHandler {
 	public int getTrashContainedModelsCount(long classPK)
 		throws PortalException {
 
-		WikiPage page = _wikiPageLocalService.getPage(classPK);
+		WikiPage page = _wikiPageLocalService.getLatestPage(
+			classPK, WorkflowConstants.STATUS_ANY, false);
 
 		return _wikiPageLocalService.getChildrenCount(
 			page.getNodeId(), true, page.getTitle(),
@@ -232,7 +233,8 @@ public class WikiPageTrashHandler extends BaseWikiTrashHandler {
 	public int getTrashContainerModelsCount(long classPK)
 		throws PortalException {
 
-		WikiPage page = _wikiPageLocalService.getPage(classPK);
+		WikiPage page = _wikiPageLocalService.getLatestPage(
+			classPK, WorkflowConstants.STATUS_ANY, false);
 
 		return _wikiPageLocalService.getChildrenCount(
 			page.getNodeId(), true, page.getTitle(),
@@ -245,7 +247,8 @@ public class WikiPageTrashHandler extends BaseWikiTrashHandler {
 			OrderByComparator<?> orderByComparator)
 		throws PortalException {
 
-		WikiPage page = _wikiPageLocalService.getPage(classPK);
+		WikiPage page = _wikiPageLocalService.getLatestPage(
+			classPK, WorkflowConstants.STATUS_ANY, false);
 
 		List<WikiPage> pages = _wikiPageLocalService.getChildren(
 			page.getNodeId(), true, page.getTitle(),
@@ -336,16 +339,13 @@ public class WikiPageTrashHandler extends BaseWikiTrashHandler {
 	public void restoreTrashEntry(long userId, long classPK)
 		throws PortalException {
 
-		WikiPage page = _wikiPageLocalService.getLatestPage(
-			classPK, WorkflowConstants.STATUS_ANY, false);
-
-		_wikiPageLocalService.restorePageFromTrash(userId, page);
+		_wikiPageLocalService.restorePageFromTrash(
+			userId, _getWikiPage(classPK));
 	}
 
 	@Override
 	public void updateTitle(long classPK, String name) throws PortalException {
-		WikiPage page = _wikiPageLocalService.getLatestPage(
-			classPK, WorkflowConstants.STATUS_ANY, false);
+		WikiPage page = _getWikiPage(classPK);
 
 		page.setTitle(name);
 
@@ -454,6 +454,17 @@ public class WikiPageTrashHandler extends BaseWikiTrashHandler {
 	@Override
 	protected boolean isInTrashExplicitly(WikiPage page) {
 		return _trashHelper.isInTrashExplicitly(page);
+	}
+
+	private WikiPage _getWikiPage(long classPK) throws PortalException {
+		WikiPage page = _wikiPageLocalService.fetchPage(classPK);
+
+		if (page != null) {
+			return page;
+		}
+
+		return _wikiPageLocalService.getLatestPage(
+			classPK, WorkflowConstants.STATUS_ANY, false);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

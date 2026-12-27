@@ -209,97 +209,9 @@ public class JournalFolderFinderImpl
 		long groupId, long folderId, long ddmStructureId,
 		QueryDefinition<?> queryDefinition, boolean inlineSQLHelper) {
 
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			String sql = updateSQL(
-				StringBundler.concat(
-					StringPool.OPEN_PARENTHESIS,
-					getFoldersSQL(
-						FIND_F_BY_G_F, groupId, queryDefinition,
-						inlineSQLHelper),
-					") UNION ALL (",
-					getArticlesSQL(
-						FIND_A_BY_G_U_F_DDMSI, groupId, queryDefinition,
-						inlineSQLHelper),
-					StringPool.CLOSE_PARENTHESIS),
-				folderId, ddmStructureId, null);
-
-			sql = _customSQL.replaceOrderBy(
-				sql, queryDefinition.getOrderByComparator());
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
-
-			sqlQuery.addScalar("modelFolderId", Type.LONG);
-			sqlQuery.addScalar("modelFolder", Type.LONG);
-			sqlQuery.addScalar("articleId", Type.STRING);
-			sqlQuery.addScalar("version", Type.DOUBLE);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			queryPos.add(groupId);
-			queryPos.add(queryDefinition.getStatus());
-
-			if (folderId >= 0) {
-				queryPos.add(folderId);
-			}
-
-			queryPos.add(groupId);
-
-			if (queryDefinition.getOwnerUserId() > 0) {
-				queryPos.add(queryDefinition.getOwnerUserId());
-				queryPos.add(WorkflowConstants.STATUS_IN_TRASH);
-			}
-
-			queryPos.add(queryDefinition.getStatus());
-
-			if (folderId >= 0) {
-				queryPos.add(folderId);
-			}
-
-			if (ddmStructureId > 0) {
-				queryPos.add(ddmStructureId);
-			}
-
-			List<Object> models = new ArrayList<>();
-
-			Iterator<Object[]> iterator = (Iterator<Object[]>)QueryUtil.iterate(
-				sqlQuery, getDialect(), queryDefinition.getStart(),
-				queryDefinition.getEnd());
-
-			while (iterator.hasNext()) {
-				Object[] array = iterator.next();
-
-				long modelFolder = (Long)array[1];
-
-				Object object = null;
-
-				if (modelFolder == 1) {
-					long curFolderId = (Long)array[0];
-
-					object = JournalFolderUtil.findByPrimaryKey(curFolderId);
-				}
-				else {
-					String articleId = (String)array[2];
-					double version = (Double)array[3];
-
-					object = JournalArticleUtil.findByG_A_V(
-						groupId, articleId, version);
-				}
-
-				models.add(object);
-			}
-
-			return models;
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
+		return _findF_A(
+			groupId, folderId, ddmStructureId, null, null, queryDefinition,
+			inlineSQLHelper, FIND_A_BY_G_U_F_DDMSI, FIND_F_BY_G_F);
 	}
 
 	protected List<Object> doFindF_A_ByG_F_DDMSI_L_NotS(
@@ -307,99 +219,10 @@ public class JournalFolderFinderImpl
 		int[] excludedStatuses, QueryDefinition<?> queryDefinition,
 		boolean inlineSQLHelper) {
 
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			String sql = updateSQL(
-				StringBundler.concat(
-					StringPool.OPEN_PARENTHESIS,
-					getFoldersSQL(
-						FIND_F_BY_G_F_L, groupId, queryDefinition,
-						inlineSQLHelper),
-					") UNION ALL (",
-					getArticlesSQL(
-						FIND_A_BY_G_U_F_DDMSI_L_NOT_S, groupId, queryDefinition,
-						inlineSQLHelper),
-					StringPool.CLOSE_PARENTHESIS),
-				folderId, ddmStructureId, excludedStatuses);
-
-			sql = _customSQL.replaceOrderBy(
-				sql, queryDefinition.getOrderByComparator());
-
-			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
-
-			sqlQuery.addScalar("modelFolderId", Type.LONG);
-			sqlQuery.addScalar("modelFolder", Type.LONG);
-			sqlQuery.addScalar("articleId", Type.STRING);
-			sqlQuery.addScalar("version", Type.DOUBLE);
-
-			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
-
-			queryPos.add(groupId);
-			queryPos.add(queryDefinition.getStatus());
-
-			if (folderId >= 0) {
-				queryPos.add(folderId);
-			}
-
-			queryPos.add(groupId);
-
-			if (queryDefinition.getOwnerUserId() > 0) {
-				queryPos.add(queryDefinition.getOwnerUserId());
-				queryPos.add(WorkflowConstants.STATUS_IN_TRASH);
-			}
-
-			queryPos.add(queryDefinition.getStatus());
-
-			if (folderId >= 0) {
-				queryPos.add(folderId);
-			}
-
-			if (ddmStructureId > 0) {
-				queryPos.add(ddmStructureId);
-			}
-
-			queryPos.add(LocaleUtil.toLanguageId(locale));
-
-			List<Object> models = new ArrayList<>();
-
-			Iterator<Object[]> iterator = (Iterator<Object[]>)QueryUtil.iterate(
-				sqlQuery, getDialect(), queryDefinition.getStart(),
-				queryDefinition.getEnd());
-
-			while (iterator.hasNext()) {
-				Object[] array = iterator.next();
-
-				long modelFolder = (Long)array[1];
-
-				Object object = null;
-
-				if (modelFolder == 1) {
-					long curFolderId = (Long)array[0];
-
-					object = JournalFolderUtil.findByPrimaryKey(curFolderId);
-				}
-				else {
-					String articleId = (String)array[2];
-					double version = (Double)array[3];
-
-					object = JournalArticleUtil.findByG_A_V(
-						groupId, articleId, version);
-				}
-
-				models.add(object);
-			}
-
-			return models;
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
+		return _findF_A(
+			groupId, folderId, ddmStructureId, LocaleUtil.toLanguageId(locale),
+			excludedStatuses, queryDefinition, inlineSQLHelper,
+			FIND_A_BY_G_U_F_DDMSI_L_NOT_S, FIND_F_BY_G_F_L);
 	}
 
 	protected String getArticlesSQL(
@@ -519,6 +342,108 @@ public class JournalFolderFinderImpl
 					excludedStatuses, JournalArticleImpl.TABLE_NAME),
 				getFolderId(folderId, JournalFolderImpl.TABLE_NAME)
 			});
+	}
+
+	private List<Object> _findF_A(
+		long groupId, long folderId, long ddmStructureId, String languageId,
+		int[] excludedStatuses, QueryDefinition<?> queryDefinition,
+		boolean inlineSQLHelper, String articlesSQLId, String foldersSQLId) {
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			String sql = updateSQL(
+				StringBundler.concat(
+					StringPool.OPEN_PARENTHESIS,
+					getFoldersSQL(
+						foldersSQLId, groupId, queryDefinition,
+						inlineSQLHelper),
+					") UNION ALL (",
+					getArticlesSQL(
+						articlesSQLId, groupId, queryDefinition,
+						inlineSQLHelper),
+					StringPool.CLOSE_PARENTHESIS),
+				folderId, ddmStructureId, excludedStatuses);
+
+			sql = _customSQL.replaceOrderBy(
+				sql, queryDefinition.getOrderByComparator());
+
+			SQLQuery sqlQuery = session.createSynchronizedSQLQuery(sql);
+
+			sqlQuery.addScalar("modelFolderId", Type.LONG);
+			sqlQuery.addScalar("modelFolder", Type.LONG);
+			sqlQuery.addScalar("articleId", Type.STRING);
+			sqlQuery.addScalar("version", Type.DOUBLE);
+
+			QueryPos queryPos = QueryPos.getInstance(sqlQuery);
+
+			queryPos.add(groupId);
+			queryPos.add(queryDefinition.getStatus());
+
+			if (folderId >= 0) {
+				queryPos.add(folderId);
+			}
+
+			queryPos.add(groupId);
+
+			if (queryDefinition.getOwnerUserId() > 0) {
+				queryPos.add(queryDefinition.getOwnerUserId());
+				queryPos.add(WorkflowConstants.STATUS_IN_TRASH);
+			}
+
+			queryPos.add(queryDefinition.getStatus());
+
+			if (folderId >= 0) {
+				queryPos.add(folderId);
+			}
+
+			if (ddmStructureId > 0) {
+				queryPos.add(ddmStructureId);
+			}
+
+			if (languageId != null) {
+				queryPos.add(languageId);
+			}
+
+			List<Object> models = new ArrayList<>();
+
+			Iterator<Object[]> iterator = (Iterator<Object[]>)QueryUtil.iterate(
+				sqlQuery, getDialect(), queryDefinition.getStart(),
+				queryDefinition.getEnd());
+
+			while (iterator.hasNext()) {
+				Object[] array = iterator.next();
+
+				long modelFolder = (Long)array[1];
+
+				Object object = null;
+
+				if (modelFolder == 1) {
+					long curFolderId = (Long)array[0];
+
+					object = JournalFolderUtil.findByPrimaryKey(curFolderId);
+				}
+				else {
+					String articleId = (String)array[2];
+					double version = (Double)array[3];
+
+					object = JournalArticleUtil.findByG_A_V(
+						groupId, articleId, version);
+				}
+
+				models.add(object);
+			}
+
+			return models;
+		}
+		catch (Exception exception) {
+			throw new SystemException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
 	}
 
 	@Reference

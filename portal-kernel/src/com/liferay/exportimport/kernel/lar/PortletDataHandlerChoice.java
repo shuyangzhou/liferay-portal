@@ -10,16 +10,6 @@ package com.liferay.exportimport.kernel.lar;
  */
 public class PortletDataHandlerChoice extends PortletDataHandlerControl {
 
-	public PortletDataHandlerChoice(String namespace, String name) {
-		this(namespace, name, 0, _DEFAULT_CHOICES);
-	}
-
-	public PortletDataHandlerChoice(
-		String namespace, String name, int defaultChoice) {
-
-		this(namespace, name, defaultChoice, _DEFAULT_CHOICES);
-	}
-
 	public PortletDataHandlerChoice(
 		String namespace, String name, int defaultChoice, String[] choices) {
 

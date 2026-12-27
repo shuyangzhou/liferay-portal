@@ -13,11 +13,7 @@ import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
-import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
-import com.liferay.commerce.inventory.model.CommerceInventoryBookedQuantity;
-import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
-import com.liferay.commerce.inventory.type.CommerceInventoryAuditTypeRegistry;
-import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
+import com.liferay.commerce.exception.CommerceOrderStatusException;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -47,7 +43,6 @@ import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -149,10 +144,20 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			}
 		}
 		catch (Exception exception) {
-			hideDefaultErrorMessage(actionRequest);
+			Class<?> clazz = exception.getClass();
+			Throwable throwable = exception.getCause();
+
+			if (throwable instanceof CommerceOrderStatusException) {
+				clazz = throwable.getClass();
+			}
+
+			if (clazz != PortalException.class) {
+				hideDefaultErrorMessage(actionRequest);
+			}
+
 			hideDefaultSuccessMessage(actionRequest);
 
-			SessionErrors.add(actionRequest, exception.getClass());
+			SessionErrors.add(actionRequest, clazz);
 
 			String redirect = ParamUtil.getString(actionRequest, "redirect");
 
@@ -309,46 +314,6 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 
 			int orderStatus = GetterUtil.getInteger(
 				transitionName, commerceOrder.getOrderStatus());
-
-			if (orderStatus == CommerceOrderConstants.ORDER_STATUS_CANCELLED) {
-				for (CommerceOrderItem commerceOrderItem :
-						commerceOrder.getCommerceOrderItems()) {
-
-					long commerceInventoryBookedQuantityId =
-						commerceOrderItem.
-							getCommerceInventoryBookedQuantityId();
-
-					if (commerceInventoryBookedQuantityId <= 0) {
-						continue;
-					}
-
-					CommerceInventoryBookedQuantity
-						commerceInventoryBookedQuantity =
-							_commerceInventoryBookedQuantityLocalService.
-								fetchCommerceInventoryBookedQuantity(
-									commerceOrderItem.
-										getCommerceInventoryBookedQuantityId());
-
-					if (commerceInventoryBookedQuantity == null) {
-						continue;
-					}
-
-					_commerceInventoryBookedQuantityLocalService.
-						deleteCommerceInventoryBookedQuantity(
-							_portal.getUserId(actionRequest),
-							commerceOrderItem.
-								getCommerceInventoryBookedQuantityId(),
-							HashMapBuilder.put(
-								CommerceInventoryAuditTypeConstants.ORDER_ID,
-								String.valueOf(
-									commerceOrderItem.getCommerceOrderId())
-							).build(),
-							_commerceInventoryAuditTypeRegistry.
-								getCommerceInventoryAuditType(
-									CommerceInventoryConstants.
-										AUDIT_TYPE_CANCEL_BOOKED_QUANTITY));
-				}
-			}
 
 			if ((orderStatus ==
 					CommerceOrderConstants.ORDER_STATUS_PARTIALLY_SHIPPED) &&
@@ -772,14 +737,6 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private CommerceAddressService _commerceAddressService;
-
-	@Reference
-	private CommerceInventoryAuditTypeRegistry
-		_commerceInventoryAuditTypeRegistry;
-
-	@Reference
-	private CommerceInventoryBookedQuantityLocalService
-		_commerceInventoryBookedQuantityLocalService;
 
 	@Reference
 	private CommerceOrderEngine _commerceOrderEngine;

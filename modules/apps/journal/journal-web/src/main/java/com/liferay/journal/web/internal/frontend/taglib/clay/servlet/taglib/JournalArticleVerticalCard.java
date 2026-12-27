@@ -5,7 +5,6 @@
 
 package com.liferay.journal.web.internal.frontend.taglib.clay.servlet.taglib;
 
-import com.liferay.asset.display.page.portlet.AssetDisplayPageFriendlyURLProvider;
 import com.liferay.frontend.taglib.clay.servlet.taglib.BaseVerticalCard;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
@@ -13,7 +12,6 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.web.internal.display.context.JournalDisplayContext;
 import com.liferay.journal.web.internal.security.permission.resource.JournalArticlePermission;
-import com.liferay.journal.web.internal.servlet.taglib.util.JournalArticleActionDropdownItemsProvider;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.RowChecker;
 import com.liferay.portal.kernel.log.Log;
@@ -30,7 +28,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.trash.TrashHelper;
 
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
@@ -48,15 +45,11 @@ public class JournalArticleVerticalCard extends BaseVerticalCard {
 	public JournalArticleVerticalCard(
 		BaseModel<?> baseModel, RenderRequest renderRequest,
 		RenderResponse renderResponse, RowChecker rowChecker,
-		AssetDisplayPageFriendlyURLProvider assetDisplayPageFriendlyURLProvider,
-		TrashHelper trashHelper, JournalDisplayContext journalDisplayContext) {
+		JournalDisplayContext journalDisplayContext) {
 
 		super(baseModel, renderRequest, rowChecker);
 
 		_renderResponse = renderResponse;
-		_assetDisplayPageFriendlyURLProvider =
-			assetDisplayPageFriendlyURLProvider;
-		_trashHelper = trashHelper;
 		_journalDisplayContext = journalDisplayContext;
 
 		_article = (JournalArticle)baseModel;
@@ -65,16 +58,9 @@ public class JournalArticleVerticalCard extends BaseVerticalCard {
 
 	@Override
 	public List<DropdownItem> getActionDropdownItems() {
-		JournalArticleActionDropdownItemsProvider
-			articleActionDropdownItemsProvider =
-				new JournalArticleActionDropdownItemsProvider(
-					_article,
-					PortalUtil.getLiferayPortletRequest(renderRequest),
-					PortalUtil.getLiferayPortletResponse(_renderResponse),
-					_assetDisplayPageFriendlyURLProvider, _trashHelper);
-
 		try {
-			return articleActionDropdownItemsProvider.getActionDropdownItems();
+			return _journalDisplayContext.getArticleActionDropdownItems(
+				_article);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -225,11 +211,8 @@ public class JournalArticleVerticalCard extends BaseVerticalCard {
 		JournalArticleVerticalCard.class);
 
 	private final JournalArticle _article;
-	private final AssetDisplayPageFriendlyURLProvider
-		_assetDisplayPageFriendlyURLProvider;
 	private final HttpServletRequest _httpServletRequest;
 	private final JournalDisplayContext _journalDisplayContext;
 	private final RenderResponse _renderResponse;
-	private final TrashHelper _trashHelper;
 
 }

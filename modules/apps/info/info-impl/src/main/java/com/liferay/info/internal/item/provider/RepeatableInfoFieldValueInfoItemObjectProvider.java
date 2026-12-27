@@ -5,18 +5,19 @@
 
 package com.liferay.info.internal.item.provider;
 
+import com.liferay.info.collection.provider.CollectionQuery;
+import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionProvider;
 import com.liferay.info.exception.NoSuchInfoItemException;
-import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.RepeatableInfoFieldValue;
-import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.RepeatableInfoFieldValueInfoItemIdentifier;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
+import com.liferay.info.pagination.InfoPage;
+import com.liferay.info.pagination.Pagination;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -73,32 +74,43 @@ public class RepeatableInfoFieldValueInfoItemObjectProvider
 					infoItemIdentifier);
 		}
 
-		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class,
-				objectInfoItemReference.getClassName());
+		CollectionQuery collectionQuery = new CollectionQuery();
 
-		InfoItemFieldValues infoItemFieldValues =
-			infoItemFieldValuesProvider.getInfoItemFieldValues(infoItem);
+		List<String> fieldNames =
+			repeatableInfoFieldValueInfoItemIdentifier.getFieldNames();
 
-		List<InfoFieldValue<Object>> finalInfoFieldValues = new ArrayList<>();
+		collectionQuery.setConfiguration(
+			Collections.singletonMap(
+				"fieldNames", fieldNames.toArray(new String[0])));
 
-		for (String fieldName :
-				repeatableInfoFieldValueInfoItemIdentifier.getFieldNames()) {
+		int iterationNumber =
+			repeatableInfoFieldValueInfoItemIdentifier.getIterationNumber();
 
-			List<InfoFieldValue<Object>> infoFieldValues = new ArrayList<>(
-				infoItemFieldValues.getInfoFieldValues(fieldName));
+		collectionQuery.setPagination(
+			Pagination.of(iterationNumber + 1, iterationNumber));
 
-			finalInfoFieldValues.add(
-				infoFieldValues.get(
-					repeatableInfoFieldValueInfoItemIdentifier.
-						getIterationNumber()));
+		collectionQuery.setRelatedItemObject(infoItem);
+
+		RepeatableFieldInfoItemCollectionProvider
+			repeatableFieldInfoItemCollectionProvider =
+				_infoItemServiceRegistry.getFirstInfoItemService(
+					RepeatableFieldInfoItemCollectionProvider.class,
+					objectInfoItemReference.getClassName());
+
+		InfoPage<RepeatableInfoFieldValue> infoPage =
+			repeatableFieldInfoItemCollectionProvider.getCollectionInfoPage(
+				collectionQuery);
+
+		List<? extends RepeatableInfoFieldValue> repeatableInfoFieldValues =
+			infoPage.getPageItems();
+
+		if (repeatableInfoFieldValues.isEmpty()) {
+			throw new NoSuchInfoItemException(
+				"Unable to get info item with info item identifier " +
+					infoItemIdentifier);
 		}
 
-		return new RepeatableInfoFieldValue(
-			repeatableInfoFieldValueInfoItemIdentifier.
-				getObjectInfoItemReference(),
-			finalInfoFieldValues);
+		return repeatableInfoFieldValues.get(0);
 	}
 
 	@Reference

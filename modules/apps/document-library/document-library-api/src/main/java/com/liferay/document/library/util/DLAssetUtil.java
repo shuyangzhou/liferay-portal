@@ -5,6 +5,8 @@
 
 package com.liferay.document.library.util;
 
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
@@ -34,6 +36,16 @@ public class DLAssetUtil {
 			fileEntry.isInTrash()) {
 
 			return fileEntry.getFileEntryId();
+		}
+
+		if (fileVersion.isScheduled()) {
+			AssetEntry assetEntry = AssetEntryLocalServiceUtil.fetchEntry(
+				DLFileEntryConstants.getClassName(),
+				fileVersion.getFileVersionId());
+
+			if (assetEntry == null) {
+				return fileEntry.getFileEntryId();
+			}
 		}
 
 		return fileVersion.getFileVersionId();

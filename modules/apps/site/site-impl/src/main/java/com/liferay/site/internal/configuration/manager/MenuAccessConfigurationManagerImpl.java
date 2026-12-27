@@ -8,7 +8,7 @@ package com.liferay.site.internal.configuration.manager;
 import com.liferay.configuration.admin.util.ConfigurationFilterStringUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -173,8 +173,8 @@ public class MenuAccessConfigurationManagerImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceRegistration = bundleContext.registerService(
-			ModelListener.class, new RoleModelListener(this), null);
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			bundleContext, new RoleModelListener(this), null);
 	}
 
 	@Deactivate

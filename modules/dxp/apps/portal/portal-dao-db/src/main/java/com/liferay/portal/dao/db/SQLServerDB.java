@@ -11,7 +11,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.dao.db.DBType;
-import com.liferay.portal.kernel.dao.db.Index;
 import com.liferay.portal.kernel.dao.db.IndexMetadata;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -27,7 +26,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -131,38 +129,6 @@ public class SQLServerDB extends BaseDB {
 		}
 
 		return columnDef;
-	}
-
-	@Override
-	public List<Index> getIndexes(Connection connection) throws SQLException {
-		List<Index> indexes = new ArrayList<>();
-
-		DatabaseMetaData databaseMetaData = connection.getMetaData();
-
-		if (databaseMetaData.getDatabaseMajorVersion() <= _SQL_SERVER_2000) {
-			return indexes;
-		}
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				StringBundler.concat(
-					"select sys.tables.name as table_name, sys.indexes.name ",
-					"as index_name, is_unique from sys.indexes inner join ",
-					"sys.tables on sys.tables.object_id = ",
-					"sys.indexes.object_id where sys.indexes.name like ",
-					"'LIFERAY_%' or sys.indexes.name like 'IX_%'"));
-
-			ResultSet resultSet = preparedStatement.executeQuery()) {
-
-			while (resultSet.next()) {
-				String indexName = resultSet.getString("index_name");
-				String tableName = resultSet.getString("table_name");
-				boolean unique = resultSet.getBoolean("is_unique");
-
-				indexes.add(new Index(indexName, tableName, unique));
-			}
-		}
-
-		return indexes;
 	}
 
 	@Override
@@ -627,8 +593,6 @@ public class SQLServerDB extends BaseDB {
 		" bigint", " nvarchar(4000)", " nvarchar(max)", " nvarchar",
 		"  identity(1,1)", "go"
 	};
-
-	private static final int _SQL_SERVER_2000 = 8;
 
 	private static final int _SQL_STRING_SIZE = 4000;
 

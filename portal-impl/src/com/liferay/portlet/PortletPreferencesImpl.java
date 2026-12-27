@@ -302,12 +302,6 @@ public class PortletPreferencesImpl
 		modifiedPreferences.put(key, new Preference(key, values));
 	}
 
-	public int size() {
-		Map<String, Preference> preferences = getPreferences();
-
-		return preferences.size();
-	}
-
 	@Override
 	public void store() throws IOException, ValidatorException {
 		if (_portletId == null) {

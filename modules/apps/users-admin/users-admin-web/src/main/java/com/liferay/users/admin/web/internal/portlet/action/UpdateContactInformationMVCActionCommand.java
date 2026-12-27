@@ -51,7 +51,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
 import com.liferay.users.admin.web.internal.manager.AddressContactInfoManager;
-import com.liferay.users.admin.web.internal.manager.ContactInfoManager;
+import com.liferay.users.admin.web.internal.manager.BaseContactInfoManager;
 import com.liferay.users.admin.web.internal.manager.EmailAddressContactInfoManager;
 import com.liferay.users.admin.web.internal.manager.OrgLaborContactInfoManager;
 import com.liferay.users.admin.web.internal.manager.PhoneContactInfoManager;
@@ -162,7 +162,7 @@ public class UpdateContactInformationMVCActionCommand
 		}
 	}
 
-	private ContactInfoManager _getContactInformationHelper(
+	private BaseContactInfoManager<?> _getContactInformationHelper(
 		String className, long classPK, String listType) {
 
 		if (listType.equals(ListTypeConstants.ADDRESS)) {
@@ -204,7 +204,7 @@ public class UpdateContactInformationMVCActionCommand
 
 		String listType = ParamUtil.getString(actionRequest, "listType");
 
-		ContactInfoManager contactInformationHelper =
+		BaseContactInfoManager<?> contactInformationHelper =
 			_getContactInformationHelper(className, classPK, listType);
 
 		if (contactInformationHelper == null) {

@@ -75,8 +75,6 @@ public class ServiceMonitoringControlImpl implements ServiceMonitoringControl {
 	protected void activate(
 		BundleContext bundleContext, Map<String, String> properties) {
 
-		_bundleContext = bundleContext;
-
 		MonitoringConfiguration monitoringConfiguration =
 			ConfigurableUtil.createConfigurable(
 				MonitoringConfiguration.class, properties);
@@ -94,7 +92,7 @@ public class ServiceMonitoringControlImpl implements ServiceMonitoringControl {
 			}
 
 			if (_serviceRegistration == null) {
-				_serviceRegistration = _bundleContext.registerService(
+				_serviceRegistration = bundleContext.registerService(
 					ChainableMethodAdvice.class,
 					new ServiceMonitorAdvice(this, _dataSampleFactory), null);
 			}
@@ -114,8 +112,6 @@ public class ServiceMonitoringControlImpl implements ServiceMonitoringControl {
 			_serviceRegistration.unregister();
 		}
 	}
-
-	private volatile BundleContext _bundleContext;
 
 	@Reference
 	private DataSampleFactory _dataSampleFactory;

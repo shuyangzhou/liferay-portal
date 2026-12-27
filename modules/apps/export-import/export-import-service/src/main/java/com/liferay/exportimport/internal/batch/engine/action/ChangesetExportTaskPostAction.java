@@ -93,9 +93,7 @@ public class ChangesetExportTaskPostAction implements ExportTaskPostAction {
 
 			Method method = clazz.getMethod("getExternalReferenceCode");
 
-			if (method.getParameterCount() == 0) {
-				return GetterUtil.getString(method.invoke(item));
-			}
+			return GetterUtil.getString(method.invoke(item));
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {

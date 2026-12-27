@@ -13,6 +13,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
+import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryLocalServiceUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
@@ -28,6 +29,7 @@ import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
@@ -175,6 +177,38 @@ public class CMSDefaultPermissionUtil {
 	}
 
 	public static JSONObject getCMSDefaultPermissionJSONObject(
+			FilterFactory<Predicate> filterFactory, long groupId,
+			GroupLocalService groupLocalService, long objectEntryFolderId,
+			ObjectEntryFolderLocalService objectEntryFolderLocalService)
+		throws PortalException {
+
+		if (objectEntryFolderId !=
+				ObjectEntryFolderConstants.
+					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT) {
+
+			ObjectEntryFolder objectEntryFolder =
+				objectEntryFolderLocalService.getObjectEntryFolder(
+					objectEntryFolderId);
+
+			JSONObject jsonObject = getJSONObject(
+				objectEntryFolder.getCompanyId(), objectEntryFolder.getUserId(),
+				objectEntryFolder.getExternalReferenceCode(),
+				objectEntryFolder.getModelClassName(), filterFactory);
+
+			if ((jsonObject != null) && !JSONUtil.isEmpty(jsonObject)) {
+				return jsonObject;
+			}
+		}
+
+		Group group = groupLocalService.getGroup(groupId);
+
+		return getJSONObject(
+			group.getCompanyId(), group.getCreatorUserId(),
+			group.getExternalReferenceCode(), DepotEntry.class.getName(),
+			filterFactory);
+	}
+
+	public static JSONObject getCMSDefaultPermissionJSONObject(
 			ObjectEntryFolder objectEntryFolder,
 			FilterFactory<Predicate> filterFactory)
 		throws PortalException {
@@ -196,32 +230,11 @@ public class CMSDefaultPermissionUtil {
 			return null;
 		}
 
-		if (objectEntryFolder.getParentObjectEntryFolderId() !=
-				ObjectEntryFolderConstants.
-					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT) {
-
-			ObjectEntryFolder parentObjectEntryFolder =
-				ObjectEntryFolderLocalServiceUtil.getObjectEntryFolder(
-					objectEntryFolder.getParentObjectEntryFolderId());
-
-			JSONObject jsonObject = getJSONObject(
-				parentObjectEntryFolder.getCompanyId(),
-				parentObjectEntryFolder.getUserId(),
-				parentObjectEntryFolder.getExternalReferenceCode(),
-				parentObjectEntryFolder.getModelClassName(), filterFactory);
-
-			if ((jsonObject != null) && !JSONUtil.isEmpty(jsonObject)) {
-				return jsonObject;
-			}
-		}
-
-		Group group = GroupLocalServiceUtil.getGroup(
-			objectEntryFolder.getGroupId());
-
-		return getJSONObject(
-			group.getCompanyId(), group.getCreatorUserId(),
-			group.getExternalReferenceCode(), DepotEntry.class.getName(),
-			filterFactory);
+		return getCMSDefaultPermissionJSONObject(
+			filterFactory, objectEntryFolder.getGroupId(),
+			GroupLocalServiceUtil.getService(),
+			objectEntryFolder.getParentObjectEntryFolderId(),
+			ObjectEntryFolderLocalServiceUtil.getService());
 	}
 
 	public static JSONObject getJSONObject(

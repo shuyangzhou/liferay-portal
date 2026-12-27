@@ -45,7 +45,7 @@ public class PriceListDiscountDTOConverter
 					(Long)dtoConverterContext.getId());
 
 		CommerceDiscount commerceDiscount =
-			_commerceDiscountService.getCommerceDiscount(
+			_commerceDiscountService.fetchCommerceDiscount(
 				commercePriceListDiscountRel.getCommerceDiscountId());
 		CommercePriceList commercePriceList =
 			commercePriceListDiscountRel.getCommercePriceList();
@@ -53,9 +53,23 @@ public class PriceListDiscountDTOConverter
 		return new PriceListDiscount() {
 			{
 				setDiscountExternalReferenceCode(
-					commerceDiscount::getExternalReferenceCode);
-				setDiscountId(commerceDiscount::getCommerceDiscountId);
-				setDiscountName(commerceDiscount::getTitle);
+					() -> {
+						if (commerceDiscount == null) {
+							return null;
+						}
+
+						return commerceDiscount.getExternalReferenceCode();
+					});
+				setDiscountId(
+					commercePriceListDiscountRel::getCommerceDiscountId);
+				setDiscountName(
+					() -> {
+						if (commerceDiscount == null) {
+							return null;
+						}
+
+						return commerceDiscount.getTitle();
+					});
 				setOrder(commercePriceListDiscountRel::getOrder);
 				setPriceListDiscountId(
 					commercePriceListDiscountRel::

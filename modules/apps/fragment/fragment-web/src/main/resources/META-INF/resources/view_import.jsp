@@ -14,7 +14,7 @@ portletDisplay.setURLBackTitle(portletDisplay.getPortletDisplayName());
 
 renderResponse.setTitle(LanguageUtil.get(request, "import[noun]"));
 
-ImportDisplayContext importDisplayContext = new ImportDisplayContext(request, renderRequest, renderResponse);
+ImportDisplayContext importDisplayContext = new ImportDisplayContext(request, renderResponse);
 %>
 
 <react:component

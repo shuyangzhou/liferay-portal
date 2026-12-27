@@ -45,11 +45,7 @@ public class ContactNameException extends PortalException {
 				String.format(
 					"Contact full name must validate with %s",
 					ClassUtil.getClassName(fullNameValidator)));
-
-			this.fullNameValidator = fullNameValidator;
 		}
-
-		public final FullNameValidator fullNameValidator;
 
 	}
 

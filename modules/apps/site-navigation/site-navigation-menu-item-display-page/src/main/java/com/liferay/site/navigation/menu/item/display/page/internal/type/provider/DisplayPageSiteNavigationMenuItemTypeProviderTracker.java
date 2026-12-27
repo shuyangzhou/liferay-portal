@@ -19,7 +19,6 @@ import com.liferay.petra.reflect.GenericUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.site.navigation.menu.item.display.page.internal.type.DisplayPageTypeContext;
 import com.liferay.site.navigation.menu.item.display.page.internal.type.DisplayPageTypeSiteNavigationMenuItemType;
@@ -89,9 +88,6 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 	private LayoutDisplayPageProviderRegistry
 		_layoutDisplayPageProviderRegistry;
 
-	@Reference
-	private Portal _portal;
-
 	private ServiceTracker
 		<InfoItemCapabilitiesProvider<?>,
 		 ServiceRegistration<SiteNavigationMenuItemType>> _serviceTracker;
@@ -153,7 +149,7 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 							_layoutDisplayPageMultiSelectionProviderRegistry,
 							_layoutDisplayPageProviderRegistry),
 						_groupLocalService, _infoItemServiceRegistry,
-						_itemSelector, _portal, _servletContext),
+						_itemSelector, _servletContext),
 					HashMapDictionaryBuilder.<String, Object>put(
 						Constants.SERVICE_RANKING, 300
 					).put(

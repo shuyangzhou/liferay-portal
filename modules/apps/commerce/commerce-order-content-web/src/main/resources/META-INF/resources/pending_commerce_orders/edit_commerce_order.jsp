@@ -91,6 +91,8 @@ List<String> errorMessages = (List<String>)request.getAttribute(CommerceWebKeys.
 		</c:choose>
 	</liferay-ui:error>
 
+	<liferay-ui:error embed="<%= false %>" exception="<%= CommerceOrderStatusException.class %>" message="this-order-cannot-be-transitioned" />
+
 	<liferay-ui:error exception="<%= CommerceOrderValidatorException.class %>">
 
 		<%

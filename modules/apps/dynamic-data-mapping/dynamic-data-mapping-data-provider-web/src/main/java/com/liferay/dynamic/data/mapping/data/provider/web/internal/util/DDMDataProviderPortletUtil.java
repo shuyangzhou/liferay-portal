@@ -5,9 +5,13 @@
 
 package com.liferay.dynamic.data.mapping.data.provider.web.internal.util;
 
+import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
+import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
+import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
+import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.util.comparator.DataProviderInstanceModifiedDateComparator;
 import com.liferay.dynamic.data.mapping.util.comparator.DataProviderInstanceNameComparator;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -21,6 +25,21 @@ import java.util.Set;
  * @author Leonardo Barros
  */
 public class DDMDataProviderPortletUtil {
+
+	public static DDMFormValues deserialize(
+		String content, DDMForm ddmForm,
+		DDMFormValuesDeserializer ddmFormValuesDeserializer) {
+
+		DDMFormValuesDeserializerDeserializeRequest.Builder builder =
+			DDMFormValuesDeserializerDeserializeRequest.Builder.newBuilder(
+				content, ddmForm);
+
+		DDMFormValuesDeserializerDeserializeResponse
+			ddmFormValuesDeserializerDeserializeResponse =
+				ddmFormValuesDeserializer.deserialize(builder.build());
+
+		return ddmFormValuesDeserializerDeserializeResponse.getDDMFormValues();
+	}
 
 	public static OrderByComparator<DDMDataProviderInstance>
 		getDDMDataProviderOrderByComparator(

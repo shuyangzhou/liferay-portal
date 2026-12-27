@@ -36,7 +36,6 @@ if (iteratorURL != null) {
 		delta="<%= searchContainer.getDelta() %>"
 		deltaConfigurable="<%= searchContainer.isDeltaConfigurable() %>"
 		deltaParam="<%= searchContainer.getDeltaParam() %>"
-		forcePost="<%= searchContainer.isForcePost() %>"
 		id="<%= id %>"
 		markupView="<%= markupView %>"
 		maxPages="<%= PropsValues.SEARCH_CONTAINER_PAGE_ITERATOR_MAX_PAGES %>"

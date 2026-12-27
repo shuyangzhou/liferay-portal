@@ -60,17 +60,16 @@ public class RandomUtilTest {
 
 	@Test
 	public void testShuffle() {
-		RandomUtil.setSupplier(() -> new PredictableRandom(_NUMBERS));
-
 		String inputString = "abcdefghij";
 
-		String shutffledString = RandomUtil.shuffle(inputString);
+		String shuffledString = RandomUtil.shuffle(
+			new PredictableRandom(_NUMBERS), inputString);
 
-		char[] shutffledChars = shutffledString.toCharArray();
+		char[] shuffledChars = shuffledString.toCharArray();
 
-		Arrays.sort(shutffledChars);
+		Arrays.sort(shuffledChars);
 
-		Assert.assertEquals(inputString, new String(shutffledChars));
+		Assert.assertEquals(inputString, new String(shuffledChars));
 	}
 
 	private static final int[] _NUMBERS = {5, 2, 7, 3, 5, 4, 2, 1, 0, 0};

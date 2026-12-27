@@ -15,11 +15,9 @@ import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
-import java.io.File;
-import java.io.FileInputStream;
+import java.io.InputStream;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -75,30 +73,23 @@ public class AddSalesforceConnectorInitialRequestPortalInstanceLifecycleListener
 		}
 
 		Class<?> clazz = getClass();
+		UnicodeProperties unicodeProperties = new UnicodeProperties();
 
-		File connectorArchiveFile = FileUtil.createTempFile(
-			clazz.getResourceAsStream("/" + name));
-
-		try (FileInputStream fileInputStream = new FileInputStream(
-				connectorArchiveFile)) {
-
-			UnicodeProperties unicodeProperties = new UnicodeProperties();
-
+		try (InputStream inputStream = clazz.getResourceAsStream("/" + name)) {
 			TalendArchiveParserUtil.updateUnicodeProperties(
-				fileInputStream, unicodeProperties);
+				inputStream, unicodeProperties);
+		}
 
-			long userId = _userLocalService.getGuestUserId(companyId);
+		long userId = _userLocalService.getGuestUserId(companyId);
 
-			dispatchTrigger = _dispatchTriggerLocalService.addDispatchTrigger(
-				null, userId, _dispatchTaskExecutor, "talend",
-				unicodeProperties, name, true);
+		dispatchTrigger = _dispatchTriggerLocalService.addDispatchTrigger(
+			null, userId, _dispatchTaskExecutor, "talend", unicodeProperties,
+			name, true);
 
+		try (InputStream inputStream = clazz.getResourceAsStream("/" + name)) {
 			_dispatchFileRepository.addFileEntry(
 				userId, dispatchTrigger.getDispatchTriggerId(), name, 0,
-				"application/zip", new FileInputStream(connectorArchiveFile));
-		}
-		finally {
-			FileUtil.delete(connectorArchiveFile);
+				"application/zip", inputStream);
 		}
 	}
 

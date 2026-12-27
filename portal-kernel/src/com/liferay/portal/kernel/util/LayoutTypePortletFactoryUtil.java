@@ -17,10 +17,6 @@ public class LayoutTypePortletFactoryUtil {
 		return _layoutTypePortletFactory.create(layout);
 	}
 
-	public static LayoutTypePortletFactory getLayoutTypePortletFactory() {
-		return _layoutTypePortletFactory;
-	}
-
 	public void setLayoutTypePortletFactory(
 		LayoutTypePortletFactory layoutTypePortletFactory) {
 

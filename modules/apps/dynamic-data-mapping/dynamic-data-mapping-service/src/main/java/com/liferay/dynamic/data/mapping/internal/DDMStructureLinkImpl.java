@@ -39,13 +39,6 @@ public class DDMStructureLinkImpl implements DDMStructureLink {
 		return _ddmStructureLink.getStructureId();
 	}
 
-	@Override
-	protected Object clone() {
-		return new DDMStructureLinkImpl(
-			(com.liferay.dynamic.data.mapping.model.DDMStructureLink)
-				_ddmStructureLink.clone());
-	}
-
 	private final com.liferay.dynamic.data.mapping.model.DDMStructureLink
 		_ddmStructureLink;
 

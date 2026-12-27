@@ -6,6 +6,7 @@
 package com.liferay.commerce.product.type.virtual.internal.util;
 
 import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.product.type.virtual.model.CPDefinitionVirtualSetting;
 import com.liferay.commerce.product.type.virtual.service.CPDefinitionVirtualSettingLocalService;
 import com.liferay.commerce.product.util.CPVersionContributor;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -25,15 +26,33 @@ public class CPDefinitionVirtualSettingCPVersionContributor
 
 	@Override
 	public void onDelete(long cpDefinitionId) throws PortalException {
-		_cpDefinitionVirtualSettingLocalService.
-			deleteCPDefinitionVirtualSetting(
-				CPDefinition.class.getName(), cpDefinitionId);
+		if (_hasCPDefinitionVirtualSetting(cpDefinitionId)) {
+			_cpDefinitionVirtualSettingLocalService.
+				deleteCPDefinitionVirtualSetting(
+					CPDefinition.class.getName(), cpDefinitionId);
+		}
 	}
 
 	@Override
 	public void onUpdate(long oldCPDefinitionId, long newCPDefinitionId) {
-		_cpDefinitionVirtualSettingLocalService.cloneCPDefinitionVirtualSetting(
-			oldCPDefinitionId, newCPDefinitionId);
+		if (_hasCPDefinitionVirtualSetting(oldCPDefinitionId)) {
+			_cpDefinitionVirtualSettingLocalService.
+				cloneCPDefinitionVirtualSetting(
+					oldCPDefinitionId, newCPDefinitionId);
+		}
+	}
+
+	private boolean _hasCPDefinitionVirtualSetting(long cpDefinitionId) {
+		CPDefinitionVirtualSetting cpDefinitionVirtualSetting =
+			_cpDefinitionVirtualSettingLocalService.
+				fetchCPDefinitionVirtualSetting(
+					CPDefinition.class.getName(), cpDefinitionId);
+
+		if (cpDefinitionVirtualSetting != null) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference

@@ -7,7 +7,7 @@ package com.liferay.fragment.service.impl;
 
 import com.liferay.fragment.constants.FragmentActionKeys;
 import com.liferay.fragment.constants.FragmentConstants;
-import com.liferay.fragment.internal.util.FragmentCompositionKeyUtil;
+import com.liferay.fragment.internal.util.FragmentKeyUtil;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentComposition;
 import com.liferay.fragment.service.base.FragmentCompositionServiceBaseImpl;
@@ -104,9 +104,7 @@ public class FragmentCompositionServiceImpl
 		long groupId, String fragmentCompositionKey) {
 
 		return fragmentCompositionPersistence.fetchByG_FCK(
-			groupId,
-			FragmentCompositionKeyUtil.getFragmentCompositionKey(
-				fragmentCompositionKey));
+			groupId, FragmentKeyUtil.getKey(fragmentCompositionKey));
 	}
 
 	@Override
@@ -115,9 +113,7 @@ public class FragmentCompositionServiceImpl
 		throws PortalException {
 
 		return fragmentCompositionPersistence.findByG_FCK(
-			groupId,
-			FragmentCompositionKeyUtil.getFragmentCompositionKey(
-				fragmentCompositionKey));
+			groupId, FragmentKeyUtil.getKey(fragmentCompositionKey));
 	}
 
 	@Override

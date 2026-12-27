@@ -79,7 +79,7 @@ boolean primary = BeanParamUtil.getBoolean(commerceCurrency, request, "primary",
 					%>
 
 					<div class="<%= primary ? "hide" : StringPool.BLANK %>" id="<portlet:namespace />rateOptions">
-						<aui:input label="<%= taglibLabel %>" name="rate" type="text" value="<%= (commerceCurrency == null) ? BigDecimal.ONE : commerceCurrency.round(commerceCurrency.getRate()) %>">
+						<aui:input label="<%= taglibLabel %>" name="rate" type="text" value="<%= (commerceCurrency == null) ? BigDecimal.ONE : BigDecimalUtil.stripTrailingZeros(commerceCurrency.getRate()) %>">
 							<aui:validator name="number" />
 						</aui:input>
 					</div>

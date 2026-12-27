@@ -138,10 +138,6 @@ public class ViewCountEntryLocalServiceImpl
 		ClassName className = _classNameLocalService.fetchClassName(
 			classNameId);
 
-		if (className == null) {
-			return;
-		}
-
 		ViewCountEntryModelListener viewCountIncrementListener =
 			_serviceTrackerMap.getService(className.getValue());
 

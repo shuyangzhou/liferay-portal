@@ -267,10 +267,6 @@ public class KnowledgeBaseFolderResourceImpl
 	private KnowledgeBaseFolder _toKnowledgeBaseFolder(KBFolder kbFolder)
 		throws Exception {
 
-		if (kbFolder == null) {
-			return null;
-		}
-
 		return new KnowledgeBaseFolder() {
 			{
 				setActions(

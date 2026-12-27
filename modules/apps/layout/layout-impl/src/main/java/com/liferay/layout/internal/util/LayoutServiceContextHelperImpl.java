@@ -47,6 +47,7 @@ import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsKeys;
@@ -54,6 +55,7 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.ProxyUtil;
+import com.liferay.portal.kernel.util.TimeZoneThreadLocal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.webserver.WebServerServletToken;
@@ -73,6 +75,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TimeZone;
 import java.util.TreeMap;
 import java.util.function.Function;
 
@@ -203,6 +206,12 @@ public class LayoutServiceContextHelperImpl
 			_originalPermissionChecker =
 				PermissionThreadLocal.getPermissionChecker();
 			_originalName = PrincipalThreadLocal.getName();
+			_originalSiteDefaultLocale =
+				LocaleThreadLocal.getSiteDefaultLocale();
+			_originalThemeDisplayLocale =
+				LocaleThreadLocal.getThemeDisplayLocale();
+			_originalThemeDisplayTimeZone =
+				TimeZoneThreadLocal.getThemeDisplayTimeZone();
 
 			if (user == null) {
 				_user = _userLocalService.fetchGuestUser(
@@ -261,6 +270,12 @@ public class LayoutServiceContextHelperImpl
 
 		@Override
 		public void close() {
+			LocaleThreadLocal.setSiteDefaultLocale(_originalSiteDefaultLocale);
+			LocaleThreadLocal.setThemeDisplayLocale(
+				_originalThemeDisplayLocale);
+			TimeZoneThreadLocal.setThemeDisplayTimeZone(
+				_originalThemeDisplayTimeZone);
+
 			PermissionThreadLocal.setPermissionChecker(
 				_originalPermissionChecker);
 			PrincipalThreadLocal.setName(_originalName, false);
@@ -825,6 +840,9 @@ public class LayoutServiceContextHelperImpl
 		private final Layout _layout;
 		private final String _originalName;
 		private final PermissionChecker _originalPermissionChecker;
+		private final Locale _originalSiteDefaultLocale;
+		private final Locale _originalThemeDisplayLocale;
+		private final TimeZone _originalThemeDisplayTimeZone;
 		private Map<String, String[]> _parameterMap = Collections.emptyMap();
 		private final PermissionChecker _permissionChecker;
 		private String _queryString;

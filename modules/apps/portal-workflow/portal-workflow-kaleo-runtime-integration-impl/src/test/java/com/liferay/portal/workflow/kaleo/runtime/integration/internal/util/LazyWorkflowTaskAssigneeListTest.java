@@ -185,6 +185,27 @@ public class LazyWorkflowTaskAssigneeListTest {
 		lazyWorkflowTaskAssigneeList.get(0);
 	}
 
+	@Test
+	public void testGetWhenIndexIsZeroAndWorkflowTaskAssigneesIsLoaded() {
+		LazyWorkflowTaskAssigneeList lazyWorkflowTaskAssigneeList =
+			new LazyWorkflowTaskAssigneeList(
+				_getKaleoTaskInstanceToken(
+					KaleoRuntimeTestUtil.mockKaleoTaskAssignmentInstance(
+						Role.class.getName(), 1),
+					KaleoRuntimeTestUtil.mockKaleoTaskAssignmentInstance(
+						User.class.getName(), 2)),
+				null);
+
+		lazyWorkflowTaskAssigneeList.initWorkflowTaskAssignees();
+
+		KaleoRuntimeTestUtil.assertWorkflowTaskAssignee(
+			Role.class.getName(), 1, lazyWorkflowTaskAssigneeList.get(0));
+
+		Assert.assertFalse(
+			_executedMethodsNames.contains(
+				"getFirstKaleoTaskAssignmentInstance"));
+	}
+
 	private KaleoTaskInstanceToken _getKaleoTaskInstanceToken(
 		KaleoTaskAssignmentInstance... kaleoTaskAssignmentInstances) {
 

@@ -8,7 +8,6 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.util;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderingContext;
-import com.liferay.dynamic.data.mapping.util.NumericDDMFormFieldUtil;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -16,7 +15,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 
 import java.util.HashMap;
@@ -123,11 +121,8 @@ public class NumericDDMFormFieldTypeUtil {
 	}
 
 	private static Map<String, Object> _getSymbols(Locale locale) {
-		DecimalFormat decimalFormat = NumericDDMFormFieldUtil.getDecimalFormat(
-			locale);
-
 		DecimalFormatSymbols decimalFormatSymbols =
-			decimalFormat.getDecimalFormatSymbols();
+			DecimalFormatSymbols.getInstance(locale);
 
 		return HashMapBuilder.<String, Object>put(
 			"decimalSymbol",

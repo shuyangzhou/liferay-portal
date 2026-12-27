@@ -23,10 +23,6 @@ public class CompletionSuggester extends BaseSuggester {
 		return _analyzer;
 	}
 
-	public Integer getShardSize() {
-		return _shardSize;
-	}
-
 	public Integer getSize() {
 		return _size;
 	}
@@ -35,16 +31,11 @@ public class CompletionSuggester extends BaseSuggester {
 		_analyzer = analyzer;
 	}
 
-	public void setShardSize(Integer shardSize) {
-		_shardSize = shardSize;
-	}
-
 	public void setSize(Integer size) {
 		_size = size;
 	}
 
 	private String _analyzer;
-	private Integer _shardSize;
 	private Integer _size;
 
 }

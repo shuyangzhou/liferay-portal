@@ -7,7 +7,6 @@ package com.liferay.commerce.qualifier.internal.metadata;
 
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseTable;
-import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseLocalService;
 import com.liferay.commerce.qualifier.configuration.CommerceInventoryWarehouseCommerceQualifierConfiguration;
 import com.liferay.commerce.qualifier.metadata.BaseCommerceQualifierMetadata;
 import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
@@ -15,7 +14,6 @@ import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
@@ -62,11 +60,6 @@ public class CommerceInventoryWarehouseCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _commerceInventoryWarehouseLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return CommerceInventoryWarehouseTable.INSTANCE.
 			commerceInventoryWarehouseId;
@@ -86,10 +79,6 @@ public class CommerceInventoryWarehouseCommerceQualifierMetadata
 				commerceInventoryWarehouseId.descending()
 		};
 	}
-
-	@Reference
-	private CommerceInventoryWarehouseLocalService
-		_commerceInventoryWarehouseLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.inventory.model.CommerceInventoryWarehouse)"

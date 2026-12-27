@@ -6,7 +6,7 @@
 package com.liferay.account.admin.web.internal.portlet.action;
 
 import com.liferay.account.admin.web.internal.manager.AddressContactInfoManager;
-import com.liferay.account.admin.web.internal.manager.ContactInfoManager;
+import com.liferay.account.admin.web.internal.manager.BaseContactInfoManager;
 import com.liferay.account.admin.web.internal.manager.EmailAddressContactInfoManager;
 import com.liferay.account.admin.web.internal.manager.PhoneContactInfoManager;
 import com.liferay.account.admin.web.internal.manager.WebsiteContactInfoManager;
@@ -82,7 +82,8 @@ public class UpdateContactInformationMVCActionCommand
 
 				SessionErrors.add(actionRequest, exception.getClass());
 
-				actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+				actionResponse.setRenderParameter(
+					"mvcPath", "/account_entries_admin/error.jsp");
 			}
 			else if (exception instanceof AddressCityException ||
 					 exception instanceof AddressStreetException ||
@@ -106,7 +107,10 @@ public class UpdateContactInformationMVCActionCommand
 				}
 				else {
 					actionResponse.setRenderParameter(
-						"mvcPath", "/edit_account_entry.jsp");
+						"accountEntryId", String.valueOf(classPK));
+					actionResponse.setRenderParameter(
+						"mvcRenderCommandName",
+						"/account_admin/edit_account_entry");
 				}
 			}
 			else {
@@ -115,7 +119,7 @@ public class UpdateContactInformationMVCActionCommand
 		}
 	}
 
-	private ContactInfoManager _getContactInfoManager(
+	private BaseContactInfoManager<?> _getContactInfoManager(
 		String className, long classPK, String listType) {
 
 		if (listType.equals(ListTypeConstants.ADDRESS)) {
@@ -145,7 +149,7 @@ public class UpdateContactInformationMVCActionCommand
 
 		String listType = ParamUtil.getString(actionRequest, "listType");
 
-		ContactInfoManager contactInfoManager = _getContactInfoManager(
+		BaseContactInfoManager<?> contactInfoManager = _getContactInfoManager(
 			className, classPK, listType);
 
 		if (contactInfoManager == null) {

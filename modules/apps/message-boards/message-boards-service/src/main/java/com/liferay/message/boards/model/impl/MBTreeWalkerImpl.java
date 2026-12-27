@@ -7,8 +7,6 @@ package com.liferay.message.boards.model.impl;
 
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBTreeWalker;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,27 +21,22 @@ public class MBTreeWalkerImpl implements MBTreeWalker {
 	public MBTreeWalkerImpl(List<MBMessage> messages) {
 		MBMessage rootMessage = null;
 
-		try {
-			for (int i = 0; i < messages.size(); i++) {
-				MBMessage curMessage = messages.get(i);
+		for (int i = 0; i < messages.size(); i++) {
+			MBMessage curMessage = messages.get(i);
 
-				if (curMessage.isRoot()) {
-					rootMessage = curMessage;
-				}
-
-				long parentMessageId = curMessage.getParentMessageId();
-
-				if (curMessage.isRoot() ||
-					_messageIdsMap.containsKey(parentMessageId)) {
-
-					continue;
-				}
-
-				_messageIdsMap.put(parentMessageId, i);
+			if (curMessage.isRoot()) {
+				rootMessage = curMessage;
 			}
-		}
-		catch (Exception exception) {
-			_log.error("Unable to initialize tree walker", exception);
+
+			long parentMessageId = curMessage.getParentMessageId();
+
+			if (curMessage.isRoot() ||
+				_messageIdsMap.containsKey(parentMessageId)) {
+
+				continue;
+			}
+
+			_messageIdsMap.put(parentMessageId, i);
 		}
 
 		_messages = messages;
@@ -114,9 +107,6 @@ public class MBTreeWalkerImpl implements MBTreeWalker {
 
 		return _odd;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		MBTreeWalkerImpl.class);
 
 	private final Map<Long, Integer> _messageIdsMap = new HashMap<>();
 	private final List<MBMessage> _messages;

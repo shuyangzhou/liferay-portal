@@ -1,0 +1,30 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.first.web.internal.portlet;
+
+import com.liferay.first.web.internal.constants.FirstPortletKeys;
+import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+
+import jakarta.portlet.Portlet;
+
+import org.osgi.service.component.annotations.Component;
+
+/**
+ * @author Shuyang Zhou
+ */
+@Component(
+	property = {
+		"com.liferay.portlet.footer-portlet-javascript=/o/second-web/js/main.js",
+		"com.liferay.portlet.footer-portlet-javascript=/o/third-web/js/main.js",
+		"com.liferay.portlet.header-portlet-css=/css/main.css",
+		"com.liferay.portlet.icon=/icons/missing.png",
+		"jakarta.portlet.init-param.view-template=/view.jsp",
+		"jakarta.portlet.name=" + FirstPortletKeys.FIRST
+	},
+	service = Portlet.class
+)
+public class FirstPortlet extends MVCPortlet {
+}

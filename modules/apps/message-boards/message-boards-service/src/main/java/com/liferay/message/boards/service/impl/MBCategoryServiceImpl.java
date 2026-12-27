@@ -22,7 +22,9 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -425,7 +427,18 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 		categoryIds.add(categoryId);
 
-		getSubcategoryIds(categoryIds, groupId, categoryId);
+		Map<Long, List<MBCategory>> categoriesMap = new HashMap<>();
+
+		for (MBCategory category :
+				mbCategoryPersistence.filterFindByGroupId(groupId)) {
+
+			List<MBCategory> categories = categoriesMap.computeIfAbsent(
+				category.getParentCategoryId(), key -> new ArrayList<>());
+
+			categories.add(category);
+		}
+
+		_addSubcategoryIds(categoriesMap, categoryId, categoryIds);
 
 		return ArrayUtil.toArray(categoryIds.toArray(new Long[0]));
 	}
@@ -473,10 +486,6 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
 
-		if (categoryIds.length == 0) {
-			return Collections.emptyList();
-		}
-
 		QueryDefinition<MBCategory> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY, start, end, null);
 
@@ -488,10 +497,6 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 	public int getSubscribedCategoriesCount(long groupId, long userId) {
 		long[] categoryIds = getCategoryIds(
 			groupId, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID);
-
-		if (categoryIds.length == 0) {
-			return 0;
-		}
 
 		QueryDefinition<MBCategory> queryDefinition = new QueryDefinition<>(
 			WorkflowConstants.STATUS_ANY);
@@ -608,6 +613,25 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 			outServerName, outServerPort, outUseSSL, outUserName, outPassword,
 			mailingListActive, allowAnonymousEmail, mergeWithParentCategory,
 			serviceContext);
+	}
+
+	private void _addSubcategoryIds(
+		Map<Long, List<MBCategory>> categoriesMap, long categoryId,
+		List<Long> categoryIds) {
+
+		for (MBCategory category :
+				categoriesMap.getOrDefault(
+					categoryId, Collections.emptyList())) {
+
+			if (category.isInTrash()) {
+				continue;
+			}
+
+			categoryIds.add(category.getCategoryId());
+
+			_addSubcategoryIds(
+				categoriesMap, category.getCategoryId(), categoryIds);
+		}
 	}
 
 	@Reference(

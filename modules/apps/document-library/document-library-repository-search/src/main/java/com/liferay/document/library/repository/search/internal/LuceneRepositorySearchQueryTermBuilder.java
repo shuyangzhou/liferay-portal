@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.TermQuery;
 import com.liferay.portal.kernel.search.WildcardQuery;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import org.apache.lucene.analysis.Analyzer;
@@ -27,7 +26,6 @@ import org.apache.lucene.index.Term;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.BooleanClause;
 import org.apache.lucene.search.FuzzyQuery;
-import org.apache.lucene.search.PhraseQuery;
 import org.apache.lucene.search.PrefixQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.TermRangeQuery;
@@ -63,12 +61,22 @@ public class LuceneRepositorySearchQueryTermBuilder
 			try {
 				query = queryParser.parse(value);
 			}
-			catch (Exception exception) {
+			catch (Exception exception1) {
 				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
+					_log.debug(exception1);
 				}
 
-				query = queryParser.parse(KeywordsUtil.escape(value));
+				try {
+					query = queryParser.parse(KeywordsUtil.escape(value));
+				}
+				catch (Exception exception2) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(exception2);
+					}
+
+					query = new org.apache.lucene.search.TermQuery(
+						new Term(field, value));
+				}
 			}
 
 			_translateQuery(
@@ -97,19 +105,6 @@ public class LuceneRepositorySearchQueryTermBuilder
 		return BooleanClauseOccur.SHOULD;
 	}
 
-	protected BooleanClause.Occur getBooleanClauseOccur(
-		BooleanClauseOccur occur) {
-
-		if (occur.equals(BooleanClauseOccur.MUST)) {
-			return BooleanClause.Occur.MUST;
-		}
-		else if (occur.equals(BooleanClauseOccur.MUST_NOT)) {
-			return BooleanClause.Occur.MUST_NOT;
-		}
-
-		return BooleanClause.Occur.SHOULD;
-	}
-
 	private void _translateQuery(
 			BooleanQuery booleanQuery, SearchContext searchContext, Query query,
 			BooleanClause.Occur occur)
@@ -117,9 +112,8 @@ public class LuceneRepositorySearchQueryTermBuilder
 
 		BooleanClauseOccur booleanClauseOccur = getBooleanClauseOccur(occur);
 
-		if (query instanceof org.apache.lucene.search.TermQuery) {
-			org.apache.lucene.search.TermQuery luceneTermQuery =
-				(org.apache.lucene.search.TermQuery)query;
+		if (query instanceof
+				org.apache.lucene.search.TermQuery luceneTermQuery) {
 
 			Term term = luceneTermQuery.getTerm();
 
@@ -127,45 +121,24 @@ public class LuceneRepositorySearchQueryTermBuilder
 
 			TermQuery termQuery = new TermQuery(term.field(), termValue);
 
-			booleanQuery.add(termQuery, getBooleanClauseOccur(occur));
+			booleanQuery.add(termQuery, booleanClauseOccur);
 		}
-		else if (query instanceof org.apache.lucene.search.BooleanQuery) {
-			org.apache.lucene.search.BooleanQuery curBooleanQuery =
-				(org.apache.lucene.search.BooleanQuery)query;
+		else if (query instanceof
+					org.apache.lucene.search.BooleanQuery luceneBooleanQuery) {
 
-			BooleanQuery conjunctionQuery = new BooleanQuery();
+			BooleanQuery subbooleanQuery = new BooleanQuery();
 
-			BooleanQuery disjunctionQuery = new BooleanQuery();
-
-			for (BooleanClause booleanClause : curBooleanQuery.clauses()) {
-				BooleanClauseOccur curBooleanClauseOccur =
-					getBooleanClauseOccur(booleanClause.getOccur());
-
-				BooleanQuery subbooleanQuery = null;
-
-				if (curBooleanClauseOccur.equals(BooleanClauseOccur.SHOULD)) {
-					subbooleanQuery = disjunctionQuery;
-				}
-				else {
-					subbooleanQuery = conjunctionQuery;
-				}
-
+			for (BooleanClause booleanClause : luceneBooleanQuery.clauses()) {
 				_translateQuery(
 					subbooleanQuery, searchContext, booleanClause.getQuery(),
 					booleanClause.getOccur());
 			}
 
-			if (conjunctionQuery.hasClauses()) {
-				booleanQuery.add(conjunctionQuery, BooleanClauseOccur.MUST);
-			}
-
-			if (disjunctionQuery.hasClauses()) {
-				booleanQuery.add(disjunctionQuery, BooleanClauseOccur.SHOULD);
+			if (subbooleanQuery.hasClauses()) {
+				booleanQuery.add(subbooleanQuery, booleanClauseOccur);
 			}
 		}
-		else if (query instanceof FuzzyQuery) {
-			FuzzyQuery fuzzyQuery = (FuzzyQuery)query;
-
+		else if (query instanceof FuzzyQuery fuzzyQuery) {
 			Term term = fuzzyQuery.getTerm();
 
 			String termText = term.text();
@@ -177,26 +150,7 @@ public class LuceneRepositorySearchQueryTermBuilder
 
 			booleanQuery.add(wildcardQuery, booleanClauseOccur);
 		}
-		else if (query instanceof PhraseQuery) {
-			PhraseQuery phraseQuery = (PhraseQuery)query;
-
-			Term[] terms = phraseQuery.getTerms();
-
-			StringBundler sb = new StringBundler(terms.length * 2);
-
-			for (Term term : terms) {
-				sb.append(term.text());
-				sb.append(StringPool.SPACE);
-			}
-
-			TermQuery termQuery = new TermQuery(
-				terms[0].field(), StringUtil.trim(sb.toString()));
-
-			booleanQuery.add(termQuery, booleanClauseOccur);
-		}
-		else if (query instanceof PrefixQuery) {
-			PrefixQuery prefixQuery = (PrefixQuery)query;
-
+		else if (query instanceof PrefixQuery prefixQuery) {
 			Term prefixTerm = prefixQuery.getPrefix();
 
 			String prefixTermText = prefixTerm.text();
@@ -208,19 +162,20 @@ public class LuceneRepositorySearchQueryTermBuilder
 
 			booleanQuery.add(wildcardQuery, booleanClauseOccur);
 		}
-		else if (query instanceof TermRangeQuery) {
-			TermRangeQuery termRangeQuery = (TermRangeQuery)query;
-
+		else if (query instanceof TermRangeQuery termRangeQuery) {
 			BytesRef lowerTerm = termRangeQuery.getLowerTerm();
 			BytesRef upperTerm = termRangeQuery.getUpperTerm();
 
-			booleanQuery.addRangeTerm(
-				termRangeQuery.getField(), lowerTerm.utf8ToString(),
-				upperTerm.utf8ToString());
+			booleanQuery.add(
+				new com.liferay.portal.kernel.search.TermRangeQuery(
+					termRangeQuery.getField(), lowerTerm.utf8ToString(),
+					upperTerm.utf8ToString(), termRangeQuery.includesLower(),
+					termRangeQuery.includesUpper()),
+				booleanClauseOccur);
 		}
-		else if (query instanceof org.apache.lucene.search.WildcardQuery) {
-			org.apache.lucene.search.WildcardQuery luceneWildcardQuery =
-				(org.apache.lucene.search.WildcardQuery)query;
+		else if (query instanceof
+					org.apache.lucene.search.WildcardQuery
+						luceneWildcardQuery) {
 
 			Term wildcardTerm = luceneWildcardQuery.getTerm();
 

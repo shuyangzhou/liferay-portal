@@ -8,8 +8,7 @@ package com.liferay.content.marketing.platform.web.internal.display.context;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.content.marketing.platform.web.internal.constants.CMPActionConstants;
 import com.liferay.content.marketing.platform.web.internal.frontend.data.set.filter.DueDateRangeFDSFilter;
-import com.liferay.content.marketing.platform.web.internal.frontend.data.set.filter.ProjectManagerSelectionFDSFilter;
-import com.liferay.content.marketing.platform.web.internal.frontend.data.set.filter.ProjectSponsorSelectionFDSFilter;
+import com.liferay.content.marketing.platform.web.internal.frontend.data.set.filter.ProjectUserSelectionFDSFilter;
 import com.liferay.content.marketing.platform.web.internal.frontend.data.set.filter.StateSelectionFDSFilter;
 import com.liferay.content.marketing.platform.web.internal.frontend.data.set.filter.TagSelectionFDSFilter;
 import com.liferay.content.marketing.platform.web.internal.util.ActionUtil;
@@ -24,14 +23,17 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.site.cms.site.initializer.users.provider.CMSUsersProvider;
+import com.liferay.site.cms.site.initializer.util.CMSUserUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author Gabriel Albuquerque
@@ -159,10 +161,14 @@ public class ViewProjectsSectionDisplayContext
 	}
 
 	public List<FDSFilter> getFDSFilters() {
+		Set<User> users = CMSUserUtil.getUsers(_cmsUsersProvider);
+
 		return ListUtil.fromArray(
 			new DueDateRangeFDSFilter(),
-			new ProjectManagerSelectionFDSFilter(_cmsUsersProvider),
-			new ProjectSponsorSelectionFDSFilter(_cmsUsersProvider),
+			new ProjectUserSelectionFDSFilter(
+				"cmpProjectManagerUserId", "manager", users),
+			new ProjectUserSelectionFDSFilter(
+				"cmpProjectSponsorUserId", "sponsor", users),
 			new StateSelectionFDSFilter(),
 			new TagSelectionFDSFilter(
 				_assetTagLocalService, objectDefinition,

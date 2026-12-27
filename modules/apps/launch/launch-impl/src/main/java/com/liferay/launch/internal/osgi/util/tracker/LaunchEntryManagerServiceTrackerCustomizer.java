@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.BaseModelListener;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.ResourcedModel;
 import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -50,8 +50,8 @@ public class LaunchEntryManagerServiceTrackerCustomizer
 	public ServiceRegistration<?> addingService(
 		ServiceReference<LaunchEntryManager> serviceReference) {
 
-		return _bundleContext.registerService(
-			ModelListener.class,
+		return ModelListenerRegistrationUtil.register(
+			_bundleContext,
 			new LaunchEntryModelListener<>(
 				GetterUtil.getString(
 					serviceReference.getProperty(

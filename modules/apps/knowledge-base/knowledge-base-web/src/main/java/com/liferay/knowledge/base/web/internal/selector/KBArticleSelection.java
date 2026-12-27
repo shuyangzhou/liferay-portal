@@ -38,11 +38,7 @@ public class KBArticleSelection {
 		return _exactMatch;
 	}
 
-	protected void setExactMatch(boolean exactMatch) {
-		_exactMatch = exactMatch;
-	}
-
-	private boolean _exactMatch;
+	private final boolean _exactMatch;
 	private final KBArticle _kbArticle;
 	private final String[] _keywords;
 

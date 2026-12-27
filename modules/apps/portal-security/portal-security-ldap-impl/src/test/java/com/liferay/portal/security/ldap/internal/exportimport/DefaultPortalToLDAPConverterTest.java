@@ -6,14 +6,24 @@
 package com.liferay.portal.security.ldap.internal.exportimport;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
+import com.liferay.expando.kernel.model.ExpandoColumnConstants;
+import com.liferay.expando.util.ExpandoConverterUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.model.impl.ContactImpl;
 import com.liferay.portal.model.impl.UserImpl;
 import com.liferay.portal.security.ldap.exportimport.Modifications;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.io.Serializable;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
@@ -25,6 +35,8 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import org.mockito.Mockito;
+
 /**
  * @author Shuyang Zhou
  */
@@ -34,6 +46,24 @@ public class DefaultPortalToLDAPConverterTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testGetLDAPContactModifications() throws Exception {
+		Date date = RandomTestUtil.nextDate();
+
+		_testGetLDAPContactModifications(
+			Collections.singletonList(
+				ExpandoConverterUtil.getStringFromAttribute(
+					ExpandoColumnConstants.DATE, date)),
+			ExpandoColumnConstants.DATE_ARRAY, new Date[] {date});
+
+		_testGetLDAPContactModifications(
+			Arrays.asList("1", "2"), ExpandoColumnConstants.INTEGER_ARRAY,
+			new int[] {1, 2});
+		_testGetLDAPContactModifications(
+			Arrays.asList("red", "blue"), ExpandoColumnConstants.STRING_ARRAY,
+			new String[] {"red", StringPool.BLANK, "blue"});
+	}
 
 	@Test
 	public void testGetLDAPUserModifications() throws Exception {
@@ -89,6 +119,47 @@ public class DefaultPortalToLDAPConverterTest {
 				"status", String.valueOf(status)
 			).build(),
 			values);
+	}
+
+	private void _testGetLDAPContactModifications(
+			List<String> attributeValues, int expandoAttributeType,
+			Serializable expandoAttributeValue)
+		throws Exception {
+
+		String expandoAttributeName = RandomTestUtil.randomString();
+		ExpandoBridge expandoBridge = Mockito.mock(ExpandoBridge.class);
+
+		Mockito.when(
+			expandoBridge.getAttributeType(expandoAttributeName)
+		).thenReturn(
+			expandoAttributeType
+		);
+
+		Properties contactExpandoMappings = new Properties();
+
+		contactExpandoMappings.put(
+			expandoAttributeName, RandomTestUtil.randomString());
+
+		Modifications modifications =
+			_defaultPortalToLDAPConverter.getLDAPContactModifications(
+				new ContactImpl() {
+
+					@Override
+					public ExpandoBridge getExpandoBridge() {
+						return expandoBridge;
+					}
+
+				},
+				Collections.singletonMap(
+					expandoAttributeName, expandoAttributeValue),
+				new Properties(), contactExpandoMappings);
+
+		ModificationItem[] modificationItems = modifications.getItems();
+
+		Attribute attribute = modificationItems[0].getAttribute();
+
+		Assert.assertEquals(
+			attributeValues, Collections.list(attribute.getAll()));
 	}
 
 	private final DefaultPortalToLDAPConverter _defaultPortalToLDAPConverter =

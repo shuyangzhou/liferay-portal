@@ -184,6 +184,10 @@ public class CommerceOrderNoteSystemObjectDefinitionManager
 		Map<String, Object> variables = super.getVariables(
 			contentType, objectDefinition, oldValues, payloadJSONObject);
 
+		if (variables == null) {
+			return null;
+		}
+
 		Object commerceOrderId = variables.get("commerceOrderId");
 
 		if (commerceOrderId != null) {

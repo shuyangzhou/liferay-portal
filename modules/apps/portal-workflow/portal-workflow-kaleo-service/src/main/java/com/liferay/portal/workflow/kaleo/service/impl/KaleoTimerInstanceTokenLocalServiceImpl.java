@@ -207,18 +207,16 @@ public class KaleoTimerInstanceTokenLocalServiceImpl
 		for (KaleoTimerInstanceToken kaleoTimerInstanceToken :
 				kaleoTimerInstanceTokens) {
 
-			if (kaleoTimerInstanceToken.isCompleted()) {
-				continue;
-			}
-
-			try {
-				_deleteScheduledTimer(kaleoTimerInstanceToken);
-			}
-			catch (PortalException portalException) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						"Unable to unschedule " + kaleoTimerInstanceToken,
-						portalException);
+			if (!kaleoTimerInstanceToken.isCompleted()) {
+				try {
+					_deleteScheduledTimer(kaleoTimerInstanceToken);
+				}
+				catch (PortalException portalException) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							"Unable to unschedule " + kaleoTimerInstanceToken,
+							portalException);
+					}
 				}
 			}
 

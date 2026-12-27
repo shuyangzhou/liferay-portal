@@ -5,7 +5,9 @@
 
 package com.liferay.portal.workflow.kaleo.runtime.integration.internal.util;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.workflow.WorkflowTaskAssignee;
+import com.liferay.portal.workflow.kaleo.model.KaleoTaskAssignmentInstance;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskInstanceToken;
 import com.liferay.portal.workflow.kaleo.service.KaleoTaskAssignmentInstanceLocalService;
 
@@ -19,6 +21,14 @@ import java.util.List;
 public class LazyWorkflowTaskAssigneeList
 	extends AbstractList<WorkflowTaskAssignee> {
 
+	public static List<WorkflowTaskAssignee> getWorkflowTaskAssignees(
+		KaleoTaskInstanceToken kaleoTaskInstanceToken) {
+
+		return TransformUtil.transform(
+			kaleoTaskInstanceToken.getKaleoTaskAssignmentInstances(),
+			LazyWorkflowTaskAssigneeList::_toWorkflowTaskAssignee);
+	}
+
 	public LazyWorkflowTaskAssigneeList(
 		KaleoTaskInstanceToken kaleoTaskInstanceToken,
 		KaleoTaskAssignmentInstanceLocalService
@@ -27,24 +37,19 @@ public class LazyWorkflowTaskAssigneeList
 		_kaleoTaskInstanceToken = kaleoTaskInstanceToken;
 		_kaleoTaskAssignmentInstanceLocalService =
 			kaleoTaskAssignmentInstanceLocalService;
-
-		_firstWorkflowTaskAssigneeSupplier =
-			new FirstWorkflowTaskAssigneeSupplier(kaleoTaskInstanceToken);
-		_workflowTaskAssigneesSupplier = new WorkflowTaskAssigneesSupplier(
-			kaleoTaskInstanceToken);
 	}
 
 	@Override
 	public WorkflowTaskAssignee get(int index) {
-		if (index == 0) {
-			WorkflowTaskAssignee workflowTaskAssignee =
-				_firstWorkflowTaskAssigneeSupplier.get();
+		if ((index == 0) && (_workflowTaskAssignees == null)) {
+			KaleoTaskAssignmentInstance kaleoTaskAssignmentInstance =
+				_kaleoTaskInstanceToken.getFirstKaleoTaskAssignmentInstance();
 
-			if (workflowTaskAssignee == null) {
+			if (kaleoTaskAssignmentInstance == null) {
 				throw new IndexOutOfBoundsException();
 			}
 
-			return workflowTaskAssignee;
+			return _toWorkflowTaskAssignee(kaleoTaskAssignmentInstance);
 		}
 
 		initWorkflowTaskAssignees();
@@ -72,16 +77,22 @@ public class LazyWorkflowTaskAssigneeList
 
 	protected void initWorkflowTaskAssignees() {
 		if (_workflowTaskAssignees == null) {
-			_workflowTaskAssignees = _workflowTaskAssigneesSupplier.get();
+			_workflowTaskAssignees = getWorkflowTaskAssignees(
+				_kaleoTaskInstanceToken);
 		}
 	}
 
-	private final FirstWorkflowTaskAssigneeSupplier
-		_firstWorkflowTaskAssigneeSupplier;
+	private static WorkflowTaskAssignee _toWorkflowTaskAssignee(
+		KaleoTaskAssignmentInstance kaleoTaskAssignmentInstance) {
+
+		return new WorkflowTaskAssignee(
+			kaleoTaskAssignmentInstance.getAssigneeClassName(),
+			kaleoTaskAssignmentInstance.getAssigneeClassPK());
+	}
+
 	private final KaleoTaskAssignmentInstanceLocalService
 		_kaleoTaskAssignmentInstanceLocalService;
 	private final KaleoTaskInstanceToken _kaleoTaskInstanceToken;
 	private List<WorkflowTaskAssignee> _workflowTaskAssignees;
-	private final WorkflowTaskAssigneesSupplier _workflowTaskAssigneesSupplier;
 
 }

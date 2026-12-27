@@ -186,17 +186,13 @@ public class PortletDisplayTemplateImpl implements PortletDisplayTemplate {
 		long groupId, long classNameId, String displayStyle,
 		boolean useDefault) {
 
+		String ddmTemplateKey = getDDMTemplateKey(displayStyle);
 		DDMTemplate portletDisplayDDMTemplate = null;
 
-		if (displayStyle.startsWith(DISPLAY_STYLE_PREFIX)) {
-			String ddmTemplateKey = getDDMTemplateKey(displayStyle);
-
-			if (Validator.isNotNull(ddmTemplateKey)) {
-				portletDisplayDDMTemplate =
-					_ddmTemplateLocalService.fetchTemplate(
-						getDDMTemplateGroupId(groupId), classNameId,
-						ddmTemplateKey, true);
-			}
+		if (Validator.isNotNull(ddmTemplateKey)) {
+			portletDisplayDDMTemplate = _ddmTemplateLocalService.fetchTemplate(
+				getDDMTemplateGroupId(groupId), classNameId, ddmTemplateKey,
+				true);
 		}
 
 		if ((portletDisplayDDMTemplate == null) && useDefault) {
@@ -507,7 +503,7 @@ public class PortletDisplayTemplateImpl implements PortletDisplayTemplate {
 		return httpServletRequest;
 	}
 
-	private Map<String, Object> _mergePortletPreferences(
+	private void _mergePortletPreferences(
 		PortletRequest portletRequest, Map<String, Object> contextObjects) {
 
 		PortletPreferences portletPreferences = portletRequest.getPreferences();
@@ -536,8 +532,6 @@ public class PortletDisplayTemplateImpl implements PortletDisplayTemplate {
 
 			contextObjects.put(entry.getKey(), value);
 		}
-
-		return contextObjects;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

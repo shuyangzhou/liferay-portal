@@ -15,11 +15,6 @@ public class DateRangeFilter implements Filter {
 		return filterVisitor.visit(this);
 	}
 
-	@Override
-	public String getExecutionOption() {
-		return null;
-	}
-
 	public String getFieldName() {
 		return _fieldName;
 	}
@@ -45,25 +40,12 @@ public class DateRangeFilter implements Filter {
 		return _to;
 	}
 
-	@Override
-	public Boolean isCached() {
-		return true;
-	}
-
 	public boolean isIncludeLower() {
 		return _includeLower;
 	}
 
 	public boolean isIncludeUpper() {
 		return _includeUpper;
-	}
-
-	@Override
-	public void setCached(Boolean cached) {
-	}
-
-	@Override
-	public void setExecutionOption(String executionOption) {
 	}
 
 	public static class Builder {

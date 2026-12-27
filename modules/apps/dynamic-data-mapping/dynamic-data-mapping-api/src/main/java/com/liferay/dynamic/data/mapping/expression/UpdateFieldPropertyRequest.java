@@ -26,10 +26,6 @@ public final class UpdateFieldPropertyRequest {
 		return Collections.unmodifiableMap(_properties);
 	}
 
-	public <T> T getProperty(String name) {
-		return (T)_properties.get(name);
-	}
-
 	public static class Builder {
 
 		public static Builder newBuilder(

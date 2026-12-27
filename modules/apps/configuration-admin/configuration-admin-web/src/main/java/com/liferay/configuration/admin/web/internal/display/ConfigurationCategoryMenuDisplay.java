@@ -12,8 +12,6 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -41,10 +39,8 @@ public class ConfigurationCategoryMenuDisplay {
 		return _configurationCategoryDisplay;
 	}
 
-	public Collection<ConfigurationScopeDisplay>
-		getConfigurationScopeDisplays() {
-
-		return Collections.singletonList(_configurationScopeDisplay);
+	public ConfigurationScopeDisplay getConfigurationScopeDisplay() {
+		return _configurationScopeDisplay;
 	}
 
 	public ConfigurationEntry getFirstConfigurationEntry() {

@@ -9,7 +9,6 @@ import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.digital.sales.room.util.DSRRoomUtil;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.util.configuration.FragmentEntryConfigurationParser;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -38,13 +37,12 @@ public class ViewAnalyticsNavigationAnalyticsSectionDisplayContext
 		JSONObject configurationJSONObject,
 		FragmentEntryConfigurationParser fragmentEntryConfigurationParser,
 		FragmentEntryLink fragmentEntryLink,
-		HttpServletRequest httpServletRequest,
-		ObjectDefinition objectDefinition) {
+		HttpServletRequest httpServletRequest) {
 
 		super(
 			analyticsSettingsManager, configurationJSONObject,
 			fragmentEntryConfigurationParser, fragmentEntryLink,
-			httpServletRequest, objectDefinition);
+			httpServletRequest);
 	}
 
 	public String getActiveTab() {

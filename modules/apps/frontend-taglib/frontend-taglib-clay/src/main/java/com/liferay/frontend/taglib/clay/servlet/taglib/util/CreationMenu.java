@@ -111,10 +111,6 @@ public class CreationMenu extends HashMap<String, Object> {
 		return super.isEmpty();
 	}
 
-	public void setCaption(String caption) {
-		put("caption", caption);
-	}
-
 	public void setHelpText(String helpText) {
 		put("helpText", helpText);
 	}
