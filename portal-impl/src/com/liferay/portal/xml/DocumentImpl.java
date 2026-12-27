@@ -42,23 +42,6 @@ public class DocumentImpl extends BranchImpl implements Document {
 	}
 
 	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof DocumentImpl)) {
-			return false;
-		}
-
-		DocumentImpl documentImpl = (DocumentImpl)object;
-
-		org.dom4j.Document document = documentImpl.getWrappedDocument();
-
-		return _document.equals(document);
-	}
-
-	@Override
 	public DocumentType getDocumentType() {
 		return new DocumentTypeImpl(_document.getDocType());
 	}
@@ -78,11 +61,6 @@ public class DocumentImpl extends BranchImpl implements Document {
 	}
 
 	@Override
-	public int hashCode() {
-		return _document.hashCode();
-	}
-
-	@Override
 	public void setRootElement(Element rootElement) {
 		ElementImpl rootElementImpl = (ElementImpl)rootElement;
 
@@ -92,11 +70,6 @@ public class DocumentImpl extends BranchImpl implements Document {
 	@Override
 	public void setXMLEncoding(String encoding) {
 		_document.setXMLEncoding(encoding);
-	}
-
-	@Override
-	public String toString() {
-		return _document.toString();
 	}
 
 	private final org.dom4j.Document _document;

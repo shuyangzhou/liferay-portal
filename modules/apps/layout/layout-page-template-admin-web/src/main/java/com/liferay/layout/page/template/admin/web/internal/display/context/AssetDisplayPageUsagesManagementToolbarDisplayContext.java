@@ -5,21 +5,17 @@
 
 package com.liferay.layout.page.template.admin.web.internal.display.context;
 
-import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
 import com.liferay.design.library.util.DesignLibraryUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.display.context.SearchContainerManagementToolbarDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
-import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,14 +29,18 @@ public class AssetDisplayPageUsagesManagementToolbarDisplayContext
 	extends SearchContainerManagementToolbarDisplayContext {
 
 	public AssetDisplayPageUsagesManagementToolbarDisplayContext(
+		AssetDisplayPageUsagesDisplayContext
+			assetDisplayPageUsagesDisplayContext,
 		HttpServletRequest httpServletRequest,
 		LiferayPortletRequest liferayPortletRequest,
-		LiferayPortletResponse liferayPortletResponse,
-		SearchContainer<AssetDisplayPageEntry> searchContainer) {
+		LiferayPortletResponse liferayPortletResponse) {
 
 		super(
 			httpServletRequest, liferayPortletRequest, liferayPortletResponse,
-			searchContainer);
+			assetDisplayPageUsagesDisplayContext.getSearchContainer());
+
+		_assetDisplayPageUsagesDisplayContext =
+			assetDisplayPageUsagesDisplayContext;
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -93,7 +93,8 @@ public class AssetDisplayPageUsagesManagementToolbarDisplayContext
 
 		_defaultLayoutPageTemplateEntry =
 			LayoutPageTemplateEntryUtil.fetchDefaultLayoutPageTemplateEntry(
-				_getClassNameId(), _getClassTypeId(),
+				_assetDisplayPageUsagesDisplayContext.getClassNameId(),
+				_assetDisplayPageUsagesDisplayContext.getClassTypeId(),
 				DesignLibraryUtil.fetchConnectedDesignLibraryGroupIds(
 					_themeDisplay.getScopeGroupId()),
 				_themeDisplay.getScopeGroupId());
@@ -114,26 +115,6 @@ public class AssetDisplayPageUsagesManagementToolbarDisplayContext
 	@Override
 	protected String[] getOrderByKeys() {
 		return new String[] {"modified-date"};
-	}
-
-	private long _getClassNameId() {
-		if (Validator.isNotNull(_classNameId)) {
-			return _classNameId;
-		}
-
-		_classNameId = ParamUtil.getLong(httpServletRequest, "classNameId");
-
-		return _classNameId;
-	}
-
-	private long _getClassTypeId() {
-		if (Validator.isNotNull(_classTypeId)) {
-			return _classTypeId;
-		}
-
-		_classTypeId = ParamUtil.getLong(httpServletRequest, "classTypeId");
-
-		return _classTypeId;
 	}
 
 	private String _getDeleteAssetDisplayPageEntryDropdownItemLabel() {
@@ -177,8 +158,8 @@ public class AssetDisplayPageUsagesManagementToolbarDisplayContext
 		).buildString();
 	}
 
-	private Long _classNameId;
-	private Long _classTypeId;
+	private final AssetDisplayPageUsagesDisplayContext
+		_assetDisplayPageUsagesDisplayContext;
 	private LayoutPageTemplateEntry _defaultLayoutPageTemplateEntry;
 	private final ThemeDisplay _themeDisplay;
 

@@ -65,7 +65,7 @@ public class PortletDescriptorParser {
 			Map<String, BeanFilter> beanFilters,
 			BeanPortletMethodFactory beanPortletMethodFactory,
 			Map<String, BeanPortlet> beanPortlets, Bundle bundle,
-			Map<String, String> displayDescriptorCategories,
+			Map<String, Set<String>> displayDescriptorCategories,
 			Map<String, Map<String, Set<String>>> liferayConfigurations,
 			Function<String, Set<BeanPortletMethod>> portletBeanMethodsFunction,
 			URL portletDescriptorURL,
@@ -157,7 +157,7 @@ public class PortletDescriptorParser {
 	private static void _populateBeanPortlets(
 		BeanApp beanApp, Map<String, BeanPortlet> beanPortlets, Bundle bundle,
 		BeanPortletMethodFactory beanPortletMethodFactory,
-		Map<String, String> displayDescriptorCategories,
+		Map<String, Set<String>> displayDescriptorCategories,
 		Map<String, Map<String, Set<String>>> liferayConfigurations,
 		Function<String, Set<BeanPortletMethod>> portletBeanMethodsFunction,
 		Function<String, String> preferencesValidatorFunction,
@@ -194,7 +194,8 @@ public class PortletDescriptorParser {
 			String preferencesValidator = preferencesValidatorFunction.apply(
 				portletName);
 
-			String categoryName = displayDescriptorCategories.get(portletName);
+			Set<String> displayCategories = displayDescriptorCategories.get(
+				portletName);
 
 			Map<String, Set<String>> liferayConfiguration =
 				liferayConfigurations.get(portletName);
@@ -202,9 +203,9 @@ public class PortletDescriptorParser {
 			beanPortlets.put(
 				portletName,
 				_readBeanPortlet(
-					beanApp, beanMethodMap, categoryName, liferayConfiguration,
-					portletClassName, portletElement, portletName,
-					preferencesValidator));
+					beanApp, beanMethodMap, displayCategories,
+					liferayConfiguration, portletClassName, portletElement,
+					portletName, preferencesValidator));
 		}
 	}
 
@@ -335,8 +336,9 @@ public class PortletDescriptorParser {
 	private static BeanPortlet _readBeanPortlet(
 		BeanApp beanApp,
 		Map<BeanPortletMethodType, List<BeanPortletMethod>> beanMethodMap,
-		String categoryName, Map<String, Set<String>> liferayConfiguration,
-		String portletClassName, Element portletElement, String portletName,
+		Set<String> displayCategories,
+		Map<String, Set<String>> liferayConfiguration, String portletClassName,
+		Element portletElement, String portletName,
 		String preferencesValidator) {
 
 		Map<String, String> displayNames = _toLocaleMap(
@@ -588,7 +590,7 @@ public class PortletDescriptorParser {
 
 		return new BeanPortlet(
 			asyncSupported, beanMethodMap, containerRuntimeOptions,
-			descriptions, categoryName, displayNames, expirationCache,
+			descriptions, displayCategories, displayNames, expirationCache,
 			initParams, keywords, liferayConfiguration, multipartConfig,
 			portletClassName, portletDependencies, portletName, preferences,
 			preferencesValidator, resourceBundle, securityRoleRefs, shortTitles,

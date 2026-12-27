@@ -93,11 +93,6 @@ public abstract class BaseBookmarksTrashHandler extends BaseTrashHandler {
 	}
 
 	@Override
-	public String getSubcontainerModelName() {
-		return "folder";
-	}
-
-	@Override
 	public String getTrashContainedModelName() {
 		return "bookmarks";
 	}

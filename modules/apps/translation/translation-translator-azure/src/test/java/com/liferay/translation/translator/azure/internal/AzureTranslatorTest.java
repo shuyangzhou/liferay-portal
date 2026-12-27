@@ -29,6 +29,7 @@ import com.liferay.translation.translator.azure.internal.configuration.AzureTran
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -172,6 +173,24 @@ public class AzureTranslatorTest {
 			_texts);
 
 		Assert.assertEquals(List.of("Liferay", "Liferay"), _userAgents);
+	}
+
+	@Test
+	public void testTranslateWhenFieldsExceedOneRequest() throws Exception {
+		Map<String, String> fieldsMap = new LinkedHashMap<>();
+
+		for (int i = 0; i < 1001; i++) {
+			fieldsMap.put("field" + i, "text" + i);
+		}
+
+		_testTranslateWhenFieldsExceedOneRequest(fieldsMap);
+
+		_testTranslateWhenFieldsExceedOneRequest(
+			LinkedHashMapBuilder.put(
+				"field1", RandomTestUtil.randomString(30000)
+			).put(
+				"field2", RandomTestUtil.randomString(30000)
+			).build());
 	}
 
 	@Test
@@ -392,6 +411,23 @@ public class AzureTranslatorTest {
 		).thenAnswer(
 			invocation -> new String[] {invocation.getArgument(0), ""}
 		);
+	}
+
+	private void _testTranslateWhenFieldsExceedOneRequest(
+			Map<String, String> fieldsMap)
+		throws Exception {
+
+		_texts.clear();
+		_userAgents.clear();
+
+		TranslatorPacket translatorPacket = _azureTranslator.translate(
+			_getTranslatorPacket(fieldsMap, Collections.emptyMap()));
+
+		Assert.assertEquals(fieldsMap, translatorPacket.getFieldsMap());
+
+		Assert.assertEquals(
+			Map.of("plain", new ArrayList<>(fieldsMap.values())), _texts);
+		Assert.assertEquals(List.of("Liferay", "Liferay"), _userAgents);
 	}
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();

@@ -6,6 +6,7 @@
 package com.liferay.portal.security.ldap.internal.exportimport;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
+import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.util.ExpandoConverterUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -45,9 +46,12 @@ import com.liferay.portal.security.ldap.exportimport.PortalToLDAPConverter;
 
 import java.io.Serializable;
 
+import java.lang.reflect.Array;
+
 import java.nio.charset.StandardCharsets;
 
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -513,6 +517,33 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 		return attributeValue;
 	}
 
+	private BasicAttribute _getBasicAttribute(
+		Object array, String attributeName) {
+
+		if (Validator.isNull(attributeName)) {
+			return null;
+		}
+
+		BasicAttribute basicAttribute = new BasicAttribute(attributeName);
+
+		for (int i = 0; i < Array.getLength(array); i++) {
+			Serializable element = (Serializable)Array.get(array, i);
+
+			String attributeValue = ExpandoConverterUtil.getStringFromAttribute(
+				element instanceof Date ? ExpandoColumnConstants.DATE :
+					ExpandoColumnConstants.STRING,
+				element);
+
+			if (Validator.isNull(attributeValue)) {
+				continue;
+			}
+
+			basicAttribute.add(attributeValue);
+		}
+
+		return basicAttribute;
+	}
+
 	private String _getEncryptedPasswordForLDAP(
 		User user, Properties userMappings) {
 
@@ -662,6 +693,16 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 			String ldapAttributeName = (String)entry.getValue();
 
 			try {
+				Class<?> clazz = fieldValue.getClass();
+
+				if (clazz.isArray()) {
+					_addModificationItem(
+						_getBasicAttribute(fieldValue, ldapAttributeName),
+						modifications);
+
+					continue;
+				}
+
 				int type = expandoBridge.getAttributeType(fieldName);
 
 				String value = ExpandoConverterUtil.getStringFromAttribute(

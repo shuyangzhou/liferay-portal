@@ -56,9 +56,7 @@ BackgroundTask lastCompletedInitialPublicationBackgroundTask = BackgroundTaskMan
 					<portlet:param name="mvcPath" value="/view.jsp" />
 				</portlet:actionURL>
 
-				<portlet:renderURL var="redirectURL">
-					<portlet:param name="mvcRenderCommandName" value="/staging_configuration/view" />
-				</portlet:renderURL>
+				<portlet:renderURL var="redirectURL" />
 
 				<aui:form action="<%= editStagingConfigurationURL %>" method="post" name="fm" onSubmit='<%= "event.preventDefault(); " + liferayPortletResponse.getNamespace() + "saveGroup();" %>'>
 					<aui:input name="redirect" type="hidden" value="<%= redirectURL %>" />

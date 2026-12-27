@@ -2096,10 +2096,6 @@ public class AssetPublisherDisplayContext {
 		return _subtypeFieldsFilterEnabled;
 	}
 
-	public void setDisplayStyle(String displayStyle) {
-		_displayStyle = displayStyle;
-	}
-
 	public void setLayoutAssetEntry(AssetEntry assetEntry)
 		throws PortalException {
 
@@ -2201,17 +2197,8 @@ public class AssetPublisherDisplayContext {
 	private List<AssetCategory> _filterAssetCategories(long[] categoryIds) {
 		return TransformUtil.transformToList(
 			categoryIds,
-			categoryId -> {
-				AssetCategory category =
-					AssetCategoryLocalServiceUtil.fetchAssetCategory(
-						categoryId);
-
-				if (category == null) {
-					return null;
-				}
-
-				return category;
-			});
+			categoryId -> AssetCategoryLocalServiceUtil.fetchAssetCategory(
+				categoryId));
 	}
 
 	private List<AssetEntry> _filterAssetCategoriesAssetEntries(

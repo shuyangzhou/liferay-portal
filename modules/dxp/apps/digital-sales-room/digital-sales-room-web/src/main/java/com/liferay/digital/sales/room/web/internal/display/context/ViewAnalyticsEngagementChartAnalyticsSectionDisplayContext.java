@@ -6,17 +6,12 @@
 package com.liferay.digital.sales.room.web.internal.display.context;
 
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
-import com.liferay.digital.sales.room.web.internal.constants.DSRSiteInitializerFDSNames;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.util.configuration.FragmentEntryConfigurationParser;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.util.Map;
 
 /**
  * @author Gianmarco Brunialti Masera
@@ -29,22 +24,12 @@ public class ViewAnalyticsEngagementChartAnalyticsSectionDisplayContext
 		JSONObject configurationJSONObject,
 		FragmentEntryConfigurationParser fragmentEntryConfigurationParser,
 		FragmentEntryLink fragmentEntryLink,
-		HttpServletRequest httpServletRequest,
-		ObjectDefinition objectDefinition) {
+		HttpServletRequest httpServletRequest) {
 
 		super(
 			analyticsSettingsManager, configurationJSONObject,
 			fragmentEntryConfigurationParser, fragmentEntryLink,
-			httpServletRequest, objectDefinition);
-	}
-
-	@Override
-	public Map<String, Object> getProps() {
-		return HashMapBuilder.<String, Object>putAll(
-			super.getProps()
-		).put(
-			"namespace", DSRSiteInitializerFDSNames.MOST_ACTIVE_VISITORS
-		).build();
+			httpServletRequest);
 	}
 
 	public String getType() {

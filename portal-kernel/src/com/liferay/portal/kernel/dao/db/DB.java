@@ -98,8 +98,6 @@ public interface DB {
 			Connection connection, String tableName, boolean onlyUnique)
 		throws SQLException;
 
-	public List<Index> getIndexes(Connection connection) throws SQLException;
-
 	public default List<QueryInfo> getLockedQueryInfos(Connection connection)
 		throws SQLException {
 

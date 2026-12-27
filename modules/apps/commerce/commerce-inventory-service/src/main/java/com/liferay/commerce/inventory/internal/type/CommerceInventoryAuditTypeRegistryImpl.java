@@ -62,7 +62,7 @@ public class CommerceInventoryAuditTypeRegistryImpl
 			HashMapBuilder.<String, CommerceInventoryAuditType>put(
 				CommerceInventoryConstants.AUDIT_TYPE_BOOKED_QUANTITY,
 				new BookedQuantityCommerceInventoryAuditTypeImpl(
-					_jsonFactory, _language)
+					_jsonFactory, _language, _userLocalService)
 			).put(
 				CommerceInventoryConstants.AUDIT_TYPE_CANCEL_BOOKED_QUANTITY,
 				new CancelBookedQuantityCommerceInventoryAuditTypeImpl(
@@ -78,7 +78,7 @@ public class CommerceInventoryAuditTypeRegistryImpl
 			).put(
 				CommerceInventoryConstants.AUDIT_TYPE_INCREASE_QUANTITY,
 				new IncreaseQuantityCommerceInventoryAuditTypeImpl(
-					_language, _userLocalService)
+					_jsonFactory, _language, _userLocalService)
 			).put(
 				CommerceInventoryConstants.AUDIT_TYPE_MOVE_QUANTITY,
 				new MoveQuantityCommerceInventoryAuditTypeImpl(

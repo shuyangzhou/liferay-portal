@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
-import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
@@ -35,13 +34,13 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.product.menu.constants.ProductNavigationProductMenuPortletKeys;
 import com.liferay.product.navigation.product.menu.display.context.ProductMenuDisplayContext;
 import com.liferay.product.navigation.site.administration.internal.application.list.SiteAdministrationPanelCategory;
 import com.liferay.product.navigation.site.administration.internal.constants.SiteAdministrationWebKeys;
+import com.liferay.product.navigation.site.administration.internal.util.SiteSelectorUtil;
 import com.liferay.site.manager.RecentGroupManager;
 import com.liferay.site.provider.GroupURLProvider;
 
@@ -52,7 +51,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.net.ConnectException;
 
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -245,23 +243,6 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 		return _logoURL;
 	}
 
-	public List<Group> getMySites() throws PortalException {
-		if (_mySites != null) {
-			return _mySites;
-		}
-
-		User user = _themeDisplay.getUser();
-
-		_mySites = user.getMySiteGroups(
-			new String[] {
-				Company.class.getName(), Group.class.getName(),
-				Organization.class.getName()
-			},
-			PropsValues.MY_SITES_MAX_ELEMENTS);
-
-		return _mySites;
-	}
-
 	public int getNotificationsCount() {
 		if (_notificationsCount != null) {
 			return _notificationsCount;
@@ -430,16 +411,9 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 	}
 
 	public boolean isShowSiteSelector() throws PortalException {
-		List<Group> mySites = getMySites();
-
-		if (!mySites.isEmpty()) {
-			return true;
-		}
-
-		List<Group> recentSites = _recentGroupManager.getRecentGroups(
-			PortalUtil.getHttpServletRequest(_portletRequest));
-
-		return !recentSites.isEmpty();
+		return SiteSelectorUtil.isShowSiteSelector(
+			PortalUtil.getHttpServletRequest(_portletRequest),
+			_recentGroupManager, _themeDisplay.getUser());
 	}
 
 	public boolean isShowStagingInfo() throws PortalException {
@@ -525,7 +499,6 @@ public class SiteAdministrationPanelCategoryDisplayContext {
 	private final GroupURLProvider _groupURLProvider;
 	private String _liveGroupURL;
 	private String _logoURL;
-	private List<Group> _mySites;
 	private Integer _notificationsCount;
 	private final PanelCategory _panelCategory;
 	private final PanelCategoryHelper _panelCategoryHelper;

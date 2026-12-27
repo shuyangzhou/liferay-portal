@@ -8,7 +8,6 @@ package com.liferay.portal.kernel.words;
 import com.liferay.portal.kernel.jazzy.InvalidWord;
 
 import java.util.List;
-import java.util.Set;
 
 import org.osgi.annotation.versioning.ProviderType;
 
@@ -21,8 +20,6 @@ public interface Words {
 	public List<InvalidWord> checkSpelling(String text);
 
 	public List<String> getDictionaryList();
-
-	public Set<String> getDictionarySet();
 
 	public String getRandomWord();
 

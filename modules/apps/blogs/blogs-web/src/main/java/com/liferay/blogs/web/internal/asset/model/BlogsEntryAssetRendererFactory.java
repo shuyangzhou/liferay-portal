@@ -92,11 +92,6 @@ public class BlogsEntryAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return BlogsEntry.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "blogs";
 	}

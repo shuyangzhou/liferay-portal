@@ -46,18 +46,6 @@ public class FragmentCollectionsDisplayContext {
 		_renderResponse = renderResponse;
 	}
 
-	public String getEventName() {
-		if (Validator.isNotNull(_eventName)) {
-			return _eventName;
-		}
-
-		_eventName = ParamUtil.getString(
-			_httpServletRequest, "eventName",
-			_renderResponse.getNamespace() + "selectCollections");
-
-		return _eventName;
-	}
-
 	public String getOrderByType() {
 		if (Validator.isNotNull(_orderByType)) {
 			return _orderByType;
@@ -213,8 +201,6 @@ public class FragmentCollectionsDisplayContext {
 				return null;
 			}
 		).setParameter(
-			"eventName", getEventName()
-		).setParameter(
 			"includeGlobalFragmentCollections",
 			_isIncludeGlobalFragmentCollections()
 		).setParameter(
@@ -271,7 +257,6 @@ public class FragmentCollectionsDisplayContext {
 		return Validator.isNotNull(_getKeywords());
 	}
 
-	private String _eventName;
 	private final boolean _exporting;
 	private final FragmentCollectionLocalService
 		_fragmentCollectionLocalService;

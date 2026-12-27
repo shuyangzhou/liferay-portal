@@ -71,10 +71,6 @@ public class OrderingFormNavigatorEntry
 			_assetPublisherCustomizerRegistry.getAssetPublisherCustomizer(
 				portlet.getRootPortletId());
 
-		if (assetPublisherCustomizer == null) {
-			return true;
-		}
-
 		return assetPublisherCustomizer.isOrderingAndGroupingEnabled(
 			serviceContext.getRequest());
 	}

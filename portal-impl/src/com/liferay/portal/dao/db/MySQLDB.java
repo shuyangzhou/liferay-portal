@@ -11,7 +11,6 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DBType;
-import com.liferay.portal.kernel.dao.db.Index;
 import com.liferay.portal.kernel.dao.db.IndexMetadata;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
@@ -124,32 +123,6 @@ public class MySQLDB extends BaseDB {
 		}
 
 		return StringPool.BLANK;
-	}
-
-	@Override
-	public List<Index> getIndexes(Connection connection) throws SQLException {
-		List<Index> indexes = new ArrayList<>();
-
-		String sql = StringBundler.concat(
-			"select distinct(index_name), table_name, non_unique from ",
-			"information_schema.statistics where index_schema = database() ",
-			"and (index_name like 'LIFERAY_%' or index_name like 'IX_%')");
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				sql);
-
-			ResultSet resultSet = preparedStatement.executeQuery()) {
-
-			while (resultSet.next()) {
-				String indexName = resultSet.getString("index_name");
-				String tableName = resultSet.getString("table_name");
-				boolean unique = !resultSet.getBoolean("non_unique");
-
-				indexes.add(new Index(indexName, tableName, unique));
-			}
-		}
-
-		return indexes;
 	}
 
 	@Override

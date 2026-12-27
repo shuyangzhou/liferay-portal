@@ -13,13 +13,15 @@ import com.google.api.client.json.jackson2.JacksonFactory;
 import com.google.api.services.drive.Drive;
 
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.document.library.opener.constants.DLOpenerFileEntryReferenceConstants;
 import com.liferay.document.library.opener.google.drive.web.internal.constants.DLOpenerGoogleDriveConstants;
 import com.liferay.document.library.opener.google.drive.web.internal.constants.DLOpenerGoogleDriveMimeTypes;
 import com.liferay.document.library.opener.google.drive.web.internal.constants.GoogleDriveBackgroundTaskConstants;
 import com.liferay.document.library.opener.google.drive.web.internal.oauth.OAuth2Manager;
+import com.liferay.document.library.opener.model.DLOpenerFileEntryReference;
 import com.liferay.document.library.opener.service.DLOpenerFileEntryReferenceLocalService;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
@@ -60,8 +62,6 @@ public class UploadGoogleDriveDocumentBackgroundTaskExecutor
 	extends BaseBackgroundTaskExecutor {
 
 	public UploadGoogleDriveDocumentBackgroundTaskExecutor() {
-		setBackgroundTaskStatusMessageTranslator(
-			new UploadGoogleDriveDocumentBackgroundTaskStatusMessageTranslator());
 		setIsolationLevel(BackgroundTaskConstants.ISOLATION_LEVEL_TASK_NAME);
 	}
 
@@ -91,13 +91,20 @@ public class UploadGoogleDriveDocumentBackgroundTaskExecutor
 		long userId = GetterUtil.getLong(
 			taskContextMap.get(GoogleDriveBackgroundTaskConstants.USER_ID));
 
-		if (cmd.equals(GoogleDriveBackgroundTaskConstants.CHECKOUT)) {
+		try {
 			_uploadGoogleDriveDocument(
-				backgroundTask.getCompanyId(), fileEntryId, userId, true);
+				backgroundTask.getCompanyId(), fileEntryId, userId,
+				cmd.equals(GoogleDriveBackgroundTaskConstants.CHECKOUT));
 		}
-		else {
-			_uploadGoogleDriveDocument(
-				backgroundTask.getCompanyId(), fileEntryId, userId, false);
+		catch (Exception exception) {
+			_cleanUp(
+				GetterUtil.getBoolean(
+					taskContextMap.get(
+						GoogleDriveBackgroundTaskConstants.
+							CANCEL_CHECKOUT_ON_ERROR)),
+				fileEntryId, userId);
+
+			throw exception;
 		}
 
 		_sendStatusMessage(
@@ -114,28 +121,37 @@ public class UploadGoogleDriveDocumentBackgroundTaskExecutor
 		return null;
 	}
 
-	@Override
-	public String handleException(
-		BackgroundTask backgroundTask, Exception exception) {
-
-		Map<String, Serializable> taskContextMap =
-			backgroundTask.getTaskContextMap();
-
-		long fileEntryId = GetterUtil.getLong(
-			taskContextMap.get(
-				GoogleDriveBackgroundTaskConstants.FILE_ENTRY_ID));
+	private void _cleanUp(
+		boolean cancelCheckOutOnError, long fileEntryId, long userId) {
 
 		try {
+			FileEntry fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
+
+			DLOpenerFileEntryReference dlOpenerFileEntryReference =
+				_dlOpenerFileEntryReferenceLocalService.
+					getDLOpenerFileEntryReference(
+						DLOpenerGoogleDriveConstants.
+							GOOGLE_DRIVE_REFERENCE_TYPE,
+						fileEntry);
+
 			_dlOpenerFileEntryReferenceLocalService.
-				deleteDLOpenerFileEntryReference(
-					DLOpenerGoogleDriveConstants.GOOGLE_DRIVE_REFERENCE_TYPE,
-					_dlAppLocalService.getFileEntry(fileEntryId));
+				deleteDLOpenerFileEntryReference(dlOpenerFileEntryReference);
+
+			FileVersion fileVersion = fileEntry.getLatestFileVersion(true);
+
+			if ((dlOpenerFileEntryReference.getType() ==
+					DLOpenerFileEntryReferenceConstants.TYPE_NEW) &&
+				(fileVersion.getSize() == 0)) {
+
+				_dlAppLocalService.deleteFileEntry(fileEntryId);
+			}
+			else if (cancelCheckOutOnError) {
+				_dlFileEntryLocalService.cancelCheckOut(userId, fileEntryId);
+			}
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
 		}
-
-		return StringPool.BLANK;
 	}
 
 	private Credential _getCredential(long companyId, long userId)
@@ -255,6 +271,9 @@ public class UploadGoogleDriveDocumentBackgroundTaskExecutor
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
+
+	@Reference
+	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference
 	private DLOpenerFileEntryReferenceLocalService

@@ -7,11 +7,14 @@ package com.liferay.object.internal.action.executor;
 
 import com.liferay.object.action.executor.BaseObjectActionExecutor;
 import com.liferay.object.action.executor.ObjectActionExecutor;
+import com.liferay.object.constants.ObjectActionConstants;
 import com.liferay.object.constants.ObjectActionExecutorConstants;
 import com.liferay.object.internal.configuration.FunctionObjectActionExecutorImplConfiguration;
 import com.liferay.object.scope.CompanyScoped;
 import com.liferay.object.scope.ObjectDefinitionScoped;
+import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.osgi.util.configuration.ConfigurationFactoryUtil;
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.catapult.PortalCatapult;
@@ -19,6 +22,7 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -26,6 +30,8 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -90,13 +96,57 @@ public class FunctionObjectActionExecutorImpl
 			JSONObject payloadJSONObject, long userId)
 		throws Exception {
 
-		_portalCatapult.launch(
+		Future<byte[]> future = _portalCatapult.launch(
 			_companyId, Http.Method.POST,
 			_functionObjectActionExecutorImplConfiguration.
 				oAuth2ApplicationExternalReferenceCode(),
 			payloadJSONObject,
 			_functionObjectActionExecutorImplConfiguration.resourcePath(),
 			userId);
+
+		ExecutorService executorService =
+			_portalExecutorManager.getPortalExecutor(
+				FunctionObjectActionExecutorImpl.class.getName());
+
+		executorService.submit(
+			new CompanyInheritableThreadLocalCallable<>(
+				() -> {
+					_updateStatus(future, objectActionId);
+
+					return null;
+				}));
+	}
+
+	@Override
+	protected boolean isAsync() {
+		return true;
+	}
+
+	private int _getStatus(Future<byte[]> future, long objectActionId) {
+		try {
+			future.get();
+
+			return ObjectActionConstants.STATUS_SUCCESS;
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to execute object action " + objectActionId, exception);
+
+			return ObjectActionConstants.STATUS_FAILED;
+		}
+	}
+
+	private void _updateStatus(Future<byte[]> future, long objectActionId) {
+		try {
+			_objectActionLocalService.updateStatus(
+				objectActionId, _getStatus(future, objectActionId));
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to update the status of object action " +
+					objectActionId,
+				exception);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -113,6 +163,12 @@ public class FunctionObjectActionExecutorImpl
 	private String _key;
 
 	@Reference
+	private ObjectActionLocalService _objectActionLocalService;
+
+	@Reference
 	private PortalCatapult _portalCatapult;
+
+	@Reference
+	private PortalExecutorManager _portalExecutorManager;
 
 }

@@ -8,8 +8,11 @@ package com.liferay.dynamic.data.mapping.web.internal.exportimport.data.handler.
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.data.engine.model.DEDataDefinitionFieldLink;
 import com.liferay.data.engine.service.DEDataDefinitionFieldLinkLocalServiceUtil;
+import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProvider;
 import com.liferay.dynamic.data.mapping.data.provider.configuration.DDMDataProviderConfiguration;
+import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
@@ -37,11 +40,13 @@ import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -56,10 +61,15 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.awt.image.BufferedImage;
+
+import java.io.ByteArrayOutputStream;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -68,6 +78,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+
+import javax.imageio.ImageIO;
 
 import org.junit.After;
 import org.junit.AfterClass;
@@ -250,6 +262,56 @@ public class DDMStructureStagedModelDataHandlerTest
 
 			Assert.assertNotNull(importedStagedModel);
 		}
+	}
+
+	@Test
+	public void testImportStructureWithDefaultImage() throws Exception {
+		ByteArrayOutputStream byteArrayOutputStream =
+			new ByteArrayOutputStream();
+
+		ImageIO.write(
+			new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png",
+			byteArrayOutputStream);
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".png",
+			MimeTypesUtil.getExtensionContentType("png"),
+			byteArrayOutputStream.toByteArray(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		DDMFormField ddmFormField = DDMFormTestUtil.createDDMFormField(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			DDMFormFieldTypeConstants.IMAGE, "image", true, false, false);
+
+		LocalizedValue localizedValue = ddmFormField.getPredefinedValue();
+
+		localizedValue.addString(
+			LocaleUtil.US,
+			JSONUtil.put(
+				"groupId", stagingGroup.getGroupId()
+			).put(
+				"uuid", fileEntry.getUuid()
+			).toString());
+
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm(
+			DDMFormTestUtil.createAvailableLocales(LocaleUtil.US),
+			LocaleUtil.US);
+
+		ddmForm.addDDMFormField(ddmFormField);
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			stagingGroup.getGroupId(), _CLASS_NAME, ddmForm);
+
+		_exportStructure(stagingGroup, ddmStructure);
+
+		_importStructure(stagingGroup, liveGroup, ddmStructure);
+
+		Assert.assertNotNull(
+			_dlAppLocalService.fetchFileEntryByUuidAndGroupId(
+				fileEntry.getUuid(), liveGroup.getGroupId()));
 	}
 
 	@Test
@@ -779,6 +841,9 @@ public class DDMStructureStagedModelDataHandlerTest
 	private DDMDataProvider _ddmDataProvider;
 
 	private Locale _defaultLocale;
+
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
 
 	@Inject(filter = "ddm.form.values.deserializer.type=json")
 	private DDMFormValuesDeserializer _jsonDDMFormValuesDeserializer;

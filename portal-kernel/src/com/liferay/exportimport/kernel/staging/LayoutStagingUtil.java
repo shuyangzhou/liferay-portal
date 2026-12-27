@@ -5,7 +5,6 @@
 
 package com.liferay.exportimport.kernel.staging;
 
-import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutRevision;
@@ -62,27 +61,12 @@ public class LayoutStagingUtil {
 		return layoutStaging.isBranchingLayoutSet(group, privateLayout);
 	}
 
-	public static Layout mergeLayoutRevisionIntoLayout(Layout layout) {
-		LayoutStaging layoutStaging = _layoutStagingSnapshot.get();
-
-		return layoutStaging.mergeLayoutRevisionIntoLayout(layout);
-	}
-
 	public static LayoutSet mergeLayoutSetRevisionIntoLayoutSet(
 		LayoutSet layoutSet) {
 
 		LayoutStaging layoutStaging = _layoutStagingSnapshot.get();
 
 		return layoutStaging.mergeLayoutSetRevisionIntoLayoutSet(layoutSet);
-	}
-
-	public static boolean prepareLayoutStagingHandler(
-		PortletDataContext portletDataContext, Layout layout) {
-
-		LayoutStaging layoutStaging = _layoutStagingSnapshot.get();
-
-		return layoutStaging.prepareLayoutStagingHandler(
-			portletDataContext, layout);
 	}
 
 	private static final Snapshot<LayoutStaging> _layoutStagingSnapshot =

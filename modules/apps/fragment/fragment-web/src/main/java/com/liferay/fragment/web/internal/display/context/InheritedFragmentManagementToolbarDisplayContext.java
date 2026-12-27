@@ -77,7 +77,9 @@ public class InheritedFragmentManagementToolbarDisplayContext
 
 	@Override
 	public Map<String, Object> getComponentContext() throws Exception {
-		return HashMapBuilder.<String, Object>put(
+		return HashMapBuilder.<String, Object>putAll(
+			fragmentDisplayContext.getAdditionalProps()
+		).put(
 			"copyFragmentEntryURL",
 			() -> {
 				ThemeDisplay themeDisplay =

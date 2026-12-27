@@ -128,6 +128,11 @@ public class CommerceWishListItemLocalServiceImpl
 	}
 
 	@Override
+	public void deleteCommerceWishListItemsByCProductId(long cProductId) {
+		commerceWishListItemPersistence.removeByCProductId(cProductId);
+	}
+
+	@Override
 	public CommerceWishListItem getCommerceWishListItem(
 			long commerceWishListId, String cpInstanceUuid, long cProductId)
 		throws PortalException {

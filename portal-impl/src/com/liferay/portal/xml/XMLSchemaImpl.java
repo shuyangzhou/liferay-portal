@@ -16,11 +16,6 @@ import org.xml.sax.InputSource;
 public class XMLSchemaImpl implements XMLSchema {
 
 	@Override
-	public String getPublicId() {
-		return _publicId;
-	}
-
-	@Override
 	public String getSchemaLanguage() {
 		return _schemaLanguage;
 	}
@@ -29,16 +24,7 @@ public class XMLSchemaImpl implements XMLSchema {
 	public InputSource getSchemaSource() {
 		EntityResolver entityResolver = new EntityResolver();
 
-		return entityResolver.resolveEntity(_publicId, _systemId);
-	}
-
-	@Override
-	public String getSystemId() {
-		return _systemId;
-	}
-
-	public void setPublicId(String publicId) {
-		_publicId = publicId;
+		return entityResolver.resolveEntity(null, _systemId);
 	}
 
 	public void setSchemaLanguage(String schemaLanguage) {
@@ -49,7 +35,6 @@ public class XMLSchemaImpl implements XMLSchema {
 		_systemId = systemId;
 	}
 
-	private String _publicId;
 	private String _schemaLanguage;
 	private String _systemId;
 

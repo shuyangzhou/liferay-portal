@@ -731,7 +731,7 @@ public class MediaWikiImporter {
 							fileName);
 
 					if (fileEntry == null) {
-						return matchResult.group();
+						return Matcher.quoteReplacement(matchResult.group());
 					}
 
 					String fileEntryURL =
@@ -744,8 +744,9 @@ public class MediaWikiImporter {
 						linkLabel = StringPool.PIPE + fileName;
 					}
 
-					return StringBundler.concat(
-						"[[", portalURL, fileEntryURL, linkLabel, "]]");
+					return Matcher.quoteReplacement(
+						StringBundler.concat(
+							"[[", portalURL, fileEntryURL, linkLabel, "]]"));
 				});
 		}
 		catch (PortalException portalException) {

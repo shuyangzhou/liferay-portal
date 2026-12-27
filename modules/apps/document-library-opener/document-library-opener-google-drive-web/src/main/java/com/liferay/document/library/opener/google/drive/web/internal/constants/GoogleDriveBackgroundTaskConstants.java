@@ -13,6 +13,9 @@ package com.liferay.document.library.opener.google.drive.web.internal.constants;
  */
 public class GoogleDriveBackgroundTaskConstants {
 
+	public static final String CANCEL_CHECKOUT_ON_ERROR =
+		"cancelCheckoutOnError";
+
 	/**
 	 * Defines the {@link #CMD} attribute's value. This tells the background
 	 * task that it should perform a checkout, copying the Documents and Media

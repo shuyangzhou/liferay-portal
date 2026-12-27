@@ -5,18 +5,8 @@
 
 package com.liferay.osb.patcher.web.internal.portlet.action;
 
-import com.liferay.osb.patcher.constants.PatcherActionKeys;
 import com.liferay.osb.patcher.constants.PatcherPortletKeys;
-import com.liferay.osb.patcher.permission.resource.PatcherPermission;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.WebKeys;
-
-import jakarta.portlet.PortletException;
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -30,35 +20,15 @@ import org.osgi.service.component.annotations.Component;
 	},
 	service = MVCRenderCommand.class
 )
-public class IndexAccountsMVCRenderCommand implements MVCRenderCommand {
+public class IndexAccountsMVCRenderCommand extends BaseIndexMVCRenderCommand {
 
 	@Override
-	public String render(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws PortletException {
+	protected String getController() {
+		return "ACCOUNTS";
+	}
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		try {
-			if (!PatcherPermission.contains(
-					themeDisplay.getPermissionChecker(), "ACCOUNTS",
-					PatcherActionKeys.INDEX)) {
-
-				throw new PrincipalException.MustHavePermission(
-					themeDisplay.getUserId());
-			}
-		}
-		catch (Exception exception) {
-			if (exception instanceof PrincipalException) {
-				SessionErrors.add(renderRequest, exception.getClass());
-
-				return "/osb_patcher/views/error.jsp";
-			}
-
-			throw new PortletException(exception);
-		}
-
+	@Override
+	protected String getPath() {
 		return "/osb_patcher/views/accounts/index.jsp";
 	}
 

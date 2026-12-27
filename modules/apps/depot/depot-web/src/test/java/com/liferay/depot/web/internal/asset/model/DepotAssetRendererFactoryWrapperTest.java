@@ -120,8 +120,9 @@ public class DepotAssetRendererFactoryWrapperTest {
 
 		DepotAssetRendererFactoryWrapper depotAssetRendererFactoryWrapper =
 			new DepotAssetRendererFactoryWrapper(
-				_assetRendererFactory, null, null, _groupLocalService, null,
-				null, _siteConnectedGroupGroupProvider);
+				_assetRendererFactory, null, _depotEntryLocalService,
+				_groupLocalService, null, null,
+				_siteConnectedGroupGroupProvider);
 
 		try (SafeCloseable safeCloseable =
 				GroupThreadLocal.setGroupIdWithSafeCloseable(groupId)) {
@@ -162,8 +163,9 @@ public class DepotAssetRendererFactoryWrapperTest {
 
 		DepotAssetRendererFactoryWrapper depotAssetRendererFactoryWrapper =
 			new DepotAssetRendererFactoryWrapper(
-				_assetRendererFactory, null, null, _groupLocalService, null,
-				null, _siteConnectedGroupGroupProvider);
+				_assetRendererFactory, null, _depotEntryLocalService,
+				_groupLocalService, null, null,
+				_siteConnectedGroupGroupProvider);
 
 		try (SafeCloseable safeCloseable =
 				GroupThreadLocal.setGroupIdWithSafeCloseable(-1)) {

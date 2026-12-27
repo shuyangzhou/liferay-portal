@@ -7,6 +7,7 @@ package com.liferay.account.admin.web.internal.portlet.action;
 
 import com.liferay.account.constants.AccountPortletKeys;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
+import com.liferay.portal.kernel.exception.RequiredUserException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -16,6 +17,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -52,16 +54,21 @@ public class EditAccountUsersMVCActionCommand extends BaseMVCActionCommand {
 			long[] accountUserIds = StringUtil.split(
 				ParamUtil.getString(actionRequest, "accountUserIds"), 0L);
 
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
+			if (!cmd.equals(Constants.RESTORE) &&
+				ArrayUtil.contains(accountUserIds, themeDisplay.getUserId())) {
+
+				throw new RequiredUserException();
+			}
+
 			if (cmd.equals(Constants.DEACTIVATE)) {
 				_updateUsers(
 					actionRequest, accountUserIds,
 					WorkflowConstants.STATUS_INACTIVE);
 			}
 			else if (cmd.equals(Constants.RESTORE)) {
-				ThemeDisplay themeDisplay =
-					(ThemeDisplay)actionRequest.getAttribute(
-						WebKeys.THEME_DISPLAY);
-
 				_userLocalService.validateMaxUsers(themeDisplay.getCompanyId());
 
 				_updateUsers(

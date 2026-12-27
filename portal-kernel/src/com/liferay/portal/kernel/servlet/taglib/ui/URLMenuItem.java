@@ -35,10 +35,6 @@ public class URLMenuItem extends MenuItem implements URLUIItem {
 		return _url;
 	}
 
-	public boolean isUseDialog() {
-		return _useDialog;
-	}
-
 	public void setData(Map<String, Object> data) {
 		_data = data;
 	}
@@ -57,16 +53,11 @@ public class URLMenuItem extends MenuItem implements URLUIItem {
 		_url = url;
 	}
 
-	public void setUseDialog(boolean useDialog) {
-		_useDialog = useDialog;
-	}
-
 	private static final String _TARGET_DEFAULT = "_self";
 
 	private Map<String, Object> _data;
 	private String _method;
 	private String _target = _TARGET_DEFAULT;
 	private String _url;
-	private boolean _useDialog;
 
 }

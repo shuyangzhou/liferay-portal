@@ -73,23 +73,19 @@ public class JournalContentCompatibilityConverterImpl
 			return document;
 		}
 
-		Document oldDocument = document.clone();
-
 		document = SAXReaderUtil.createDocument();
 
 		Element newRootElement = document.addElement("root");
 
-		Element oldRootElement = oldDocument.getRootElement();
-
 		newRootElement.addAttribute(
 			"available-locales",
-			oldRootElement.attributeValue("available-locales"));
+			rootElement.attributeValue("available-locales"));
 		newRootElement.addAttribute(
-			"default-locale", oldRootElement.attributeValue("default-locale"));
+			"default-locale", rootElement.attributeValue("default-locale"));
 
 		newRootElement.addAttribute("version", _LATEST_CONTENT_VERSION);
 
-		_convertNestedFields(newRootElement, oldDocument.getRootElement());
+		_convertNestedFields(newRootElement, rootElement);
 
 		return document;
 	}
@@ -327,13 +323,7 @@ public class JournalContentCompatibilityConverterImpl
 
 		String version = rootElement.attributeValue("version");
 
-		if (Validator.isNotNull(version) &&
-			Objects.equals(version, _LATEST_CONTENT_VERSION)) {
-
-			return true;
-		}
-
-		return false;
+		return Objects.equals(version, _LATEST_CONTENT_VERSION);
 	}
 
 	private static final String _LATEST_CONTENT_VERSION = "1.0";

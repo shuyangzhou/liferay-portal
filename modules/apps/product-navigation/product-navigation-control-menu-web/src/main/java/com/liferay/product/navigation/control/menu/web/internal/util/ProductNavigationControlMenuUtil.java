@@ -69,19 +69,18 @@ public class ProductNavigationControlMenuUtil {
 	private static boolean _hasCustomizePermission(ThemeDisplay themeDisplay)
 		throws PortalException {
 
-		Layout layout = themeDisplay.getLayout();
 		LayoutTypePortlet layoutTypePortlet =
 			themeDisplay.getLayoutTypePortlet();
 
-		if (!layout.isTypePortlet() || (layoutTypePortlet == null) ||
-			!layoutTypePortlet.isCustomizable() ||
+		if (!layoutTypePortlet.isCustomizable() ||
 			!layoutTypePortlet.isCustomizedView()) {
 
 			return false;
 		}
 
 		return LayoutPermissionUtil.contains(
-			themeDisplay.getPermissionChecker(), layout, ActionKeys.CUSTOMIZE);
+			themeDisplay.getPermissionChecker(), themeDisplay.getLayout(),
+			ActionKeys.CUSTOMIZE);
 	}
 
 	private static boolean _hasUpdateLayoutPermission(ThemeDisplay themeDisplay)

@@ -118,7 +118,7 @@ public class KBFolderAssetRenderer
 				liferayPortletRequest, group,
 				KBPortletKeys.KNOWLEDGE_BASE_ADMIN, 0, 0,
 				PortletRequest.RENDER_PHASE)
-		).setMVCRenderCommandName(
+		).setMVCPath(
 			"/admin/common/edit_kb_folder.jsp"
 		).setParameter(
 			"kbFolderId", _kbFolder.getKbFolderId()

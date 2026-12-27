@@ -164,6 +164,25 @@ public class CentralizedThreadLocalTest {
 	}
 
 	@Test
+	public void testGetShortLivedCentralizedThreadLocalKeys() {
+		CentralizedThreadLocal<Object> centralizedThreadLocal =
+			new CentralizedThreadLocal<>(
+				null, null,
+				value -> {
+					throw new UnsupportedOperationException();
+				},
+				true);
+
+		centralizedThreadLocal.set(new Object());
+
+		Assert.assertEquals(
+			Collections.singletonList(centralizedThreadLocal),
+			CentralizedThreadLocal.getShortLivedCentralizedThreadLocalKeys());
+
+		centralizedThreadLocal.remove();
+	}
+
+	@Test
 	public void testGetShortLivedCentralizedThreadLocals() {
 		CentralizedThreadLocal<?> centralizedThreadLocal =
 			new CentralizedThreadLocal<>(true);

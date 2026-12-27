@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,6 +22,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -56,8 +57,11 @@ public class StaticSiteExportDocument {
 		}
 
 		for (Element element : _document.select("[srcset]")) {
-			for (String candidate : _getSrcsetCandidates(element)) {
-				embeddedURLs.add(_getCandidateURL(candidate));
+			Matcher matcher = _srcsetCandidatePattern.matcher(
+				element.attr("srcset"));
+
+			while (matcher.find()) {
+				embeddedURLs.add(matcher.group(1));
 			}
 		}
 
@@ -171,21 +175,22 @@ public class StaticSiteExportDocument {
 		}
 
 		for (Element element : _document.select("[srcset]")) {
-			List<String> candidates = new ArrayList<>();
+			Matcher matcher = _srcsetCandidatePattern.matcher(
+				element.attr("srcset"));
 
-			for (String candidate : _getSrcsetCandidates(element)) {
-				String url = _getCandidateURL(candidate);
+			element.attr(
+				"srcset",
+				matcher.replaceAll(
+					matchResult -> {
+						String path = pathFunction.apply(matchResult.group(1));
 
-				String path = pathFunction.apply(url);
+						if (path == null) {
+							path = matchResult.group(1);
+						}
 
-				if (path != null) {
-					candidate = StringUtil.replaceFirst(candidate, url, path);
-				}
-
-				candidates.add(candidate);
-			}
-
-			element.attr("srcset", StringUtil.merge(candidates, ", "));
+						return Matcher.quoteReplacement(
+							path + matchResult.group(2));
+					}));
 		}
 
 		for (Element element : _document.select("script[type=importmap]")) {
@@ -220,12 +225,6 @@ public class StaticSiteExportDocument {
 		}
 	}
 
-	private String _getCandidateURL(String candidate) {
-		String[] candidateParts = StringUtil.split(candidate, CharPool.SPACE);
-
-		return candidateParts[0];
-	}
-
 	private JSONObject _getImportsJSONObject(Element element) {
 		JSONObject jsonObject = _getJSONObject(element);
 
@@ -247,18 +246,6 @@ public class StaticSiteExportDocument {
 
 			return null;
 		}
-	}
-
-	private List<String> _getSrcsetCandidates(Element element) {
-		List<String> candidates = new ArrayList<>();
-
-		for (String candidate :
-				StringUtil.split(element.attr("srcset"), CharPool.COMMA)) {
-
-			candidates.add(StringUtil.trim(candidate));
-		}
-
-		return candidates;
 	}
 
 	private boolean _isEmbedded(String attributeName, Element element) {
@@ -290,6 +277,9 @@ public class StaticSiteExportDocument {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		StaticSiteExportDocument.class);
+
+	private static final Pattern _srcsetCandidatePattern = Pattern.compile(
+		"([^\\s,](?:\\S*[^\\s,])?)((?:\\s+[^\\s,][^,]*)?)");
 
 	private final Document _document;
 	private final JSONFactory _jsonFactory;

@@ -15,12 +15,16 @@ import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutSetLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalServiceUtil;
+import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 
 import java.util.Date;
 
 /**
  * @author Raymond Augé
  */
+@OSGiBeanProperties(
+	property = "model.class.name=com.liferay.portal.kernel.model.Layout"
+)
 public class LayoutSetPrototypeLayoutModelListener
 	extends BaseModelListener<Layout> {
 
@@ -40,10 +44,6 @@ public class LayoutSetPrototypeLayoutModelListener
 	}
 
 	protected void updateLayoutSetPrototype(Layout layout, Date modifiedDate) {
-		if (layout == null) {
-			return;
-		}
-
 		Group group = GroupLocalServiceUtil.fetchGroup(layout.getGroupId());
 
 		if ((group == null) || !group.isLayoutSetPrototype()) {

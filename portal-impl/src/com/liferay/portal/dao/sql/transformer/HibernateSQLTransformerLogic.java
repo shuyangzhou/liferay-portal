@@ -6,6 +6,7 @@
 package com.liferay.portal.dao.sql.transformer;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -17,6 +18,8 @@ import java.util.regex.Pattern;
 public class HibernateSQLTransformerLogic extends BaseSQLTransformerLogic {
 
 	public HibernateSQLTransformerLogic() {
+		super(null);
+
 		setFunctions(
 			getBooleanFunction(), getCastDecimalFunction(),
 			getCastLongFunction(), getCastTextFunction(), getInstrFunction(),
@@ -32,6 +35,13 @@ public class HibernateSQLTransformerLogic extends BaseSQLTransformerLogic {
 				"INTEGER_DIV", getIntegerDivisionPattern()),
 			_getUnsupportedMacroFunction(
 				"TRUNCATE TABLE", getTruncateTablePattern()));
+	}
+
+	@Override
+	protected Function<String, String> getBooleanFunction() {
+		return (String sql) -> StringUtil.replace(
+			sql, new String[] {"[$FALSE$]", "[$TRUE$]"},
+			new String[] {"false", "true"});
 	}
 
 	@Override

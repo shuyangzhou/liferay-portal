@@ -1196,7 +1196,7 @@ public class DLAppLocalServiceImpl extends DLAppLocalServiceBaseImpl {
 			expirationDate, reviewDate, serviceContext);
 
 		_dlAppHelperLocalService.updateFileEntry(
-			userId, fileEntry, null, fileEntry.getFileVersion(),
+			userId, fileEntry, null, fileEntry.getLatestFileVersion(true),
 			serviceContext);
 
 		return fileEntry;
@@ -1291,7 +1291,7 @@ public class DLAppLocalServiceImpl extends DLAppLocalServiceBaseImpl {
 			displayDate, expirationDate, reviewDate, serviceContext);
 
 		_dlAppHelperLocalService.updateFileEntry(
-			userId, fileEntry, null, fileEntry.getFileVersion(),
+			userId, fileEntry, null, fileEntry.getLatestFileVersion(true),
 			serviceContext);
 
 		return fileEntry;

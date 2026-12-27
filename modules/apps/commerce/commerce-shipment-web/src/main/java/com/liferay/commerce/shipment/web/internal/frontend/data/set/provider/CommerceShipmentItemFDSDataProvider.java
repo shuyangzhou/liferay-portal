@@ -14,6 +14,7 @@ import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceShipmentItemService;
+import com.liferay.commerce.shipment.web.internal.util.CommerceShipmentQuantityUtil;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
@@ -95,21 +96,21 @@ public class CommerceShipmentItemFDSDataProvider
 					}
 				}
 
-				BigDecimal quantity = commerceOrderItem.getQuantity();
 				BigDecimal shipmentItemQuantity =
 					commerceShipmentItem.getQuantity();
-				BigDecimal shippedQuantity =
-					commerceOrderItem.getShippedQuantity();
 
 				return new ShipmentItem(
 					commerceShipmentItem.getExternalReferenceCode(),
 					commerceOrderItem.getCommerceOrderId(),
 					_commerceQuantityFormatter.format(
 						cpInstanceUnitOfMeasure,
-						quantity.subtract(shippedQuantity)),
+						CommerceShipmentQuantityUtil.getOutstandingQuantity(
+							commerceOrderItem, commerceShipmentId,
+							_commerceShipmentItemService)),
 					commerceShipmentItem.getCommerceShipmentItemId(),
 					_commerceQuantityFormatter.format(
-						cpInstanceUnitOfMeasure, shippedQuantity),
+						cpInstanceUnitOfMeasure,
+						commerceOrderItem.getShippedQuantity()),
 					commerceOrderItem.getSku(),
 					_commerceQuantityFormatter.format(
 						cpInstanceUnitOfMeasure, shipmentItemQuantity),

@@ -7,8 +7,6 @@ package com.liferay.layout.content.page.editor.web.internal.sidebar.panel;
 
 import com.liferay.layout.content.page.editor.sidebar.panel.ContentPageEditorSidebarPanel;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 
@@ -46,21 +44,10 @@ public class FragmentsContentPageEditorSidebarPanel
 	public boolean isVisible(
 		PermissionChecker permissionChecker, long plid, int layoutType) {
 
-		try {
-			return _layoutPermission.containsLayoutRestrictedUpdatePermission(
-				permissionChecker, plid);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return false;
+		return ContentPageEditorSidebarPanelUtil.
+			containsRestrictedUpdatePermission(
+				_layoutPermission, permissionChecker, plid);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		FragmentsContentPageEditorSidebarPanel.class);
 
 	private final Language _language;
 	private final LayoutPermission _layoutPermission;

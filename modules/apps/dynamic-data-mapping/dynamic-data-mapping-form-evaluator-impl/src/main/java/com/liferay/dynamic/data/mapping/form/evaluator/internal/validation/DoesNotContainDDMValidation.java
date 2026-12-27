@@ -6,13 +6,8 @@
 package com.liferay.dynamic.data.mapping.form.evaluator.internal.validation;
 
 import com.liferay.dynamic.data.mapping.form.validation.DDMValidation;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marcela Cunha
@@ -23,35 +18,12 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = DDMValidation.class
 )
-public class DoesNotContainDDMValidation implements DDMValidation {
+public class DoesNotContainDDMValidation extends BaseDDMValidation {
 
-	@Override
-	public String getLabel(Locale locale) {
-		return _language.get(
-			ResourceBundleUtil.getModuleAndPortalResourceBundle(
-				locale, getClass()),
-			"does-not-contain");
+	public DoesNotContainDDMValidation() {
+		super(
+			"does-not-contain", "notContains", "text",
+			"NOT(contains({name}, \"{parameter}\"))");
 	}
-
-	@Override
-	public String getName() {
-		return "notContains";
-	}
-
-	@Override
-	public String getParameterMessage(Locale locale) {
-		return _language.get(
-			ResourceBundleUtil.getModuleAndPortalResourceBundle(
-				locale, getClass()),
-			"text");
-	}
-
-	@Override
-	public String getTemplate() {
-		return "NOT(contains({name}, \"{parameter}\"))";
-	}
-
-	@Reference
-	private Language _language;
 
 }

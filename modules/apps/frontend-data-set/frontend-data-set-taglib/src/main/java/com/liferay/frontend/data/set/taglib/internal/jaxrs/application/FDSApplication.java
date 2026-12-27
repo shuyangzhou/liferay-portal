@@ -14,6 +14,7 @@ import com.liferay.frontend.data.set.provider.FDSActionProvider;
 import com.liferay.frontend.data.set.provider.FDSActionProviderRegistry;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.FDSDataProviderRegistry;
+import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSKeywordsFactory;
 import com.liferay.frontend.data.set.provider.search.FDSKeywordsFactoryRegistry;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
@@ -99,17 +100,19 @@ public class FDSApplication extends Application {
 				_fdsKeywordsFactoryRegistry.getFDSKeywordsFactory(
 					fdsDataProviderKey);
 
+			FDSKeywords fdsKeywords = fdsKeywordsFactory.create(
+				httpServletRequest);
+
 			return Response.ok(
 				_objectMapper.writeValueAsString(
 					new FDSResponse(
 						_getFDSTableRows(
 							fdsDataProvider.getItems(
-								fdsKeywordsFactory.create(httpServletRequest),
-								fdsPagination, httpServletRequest, sort),
+								fdsKeywords, fdsPagination, httpServletRequest,
+								sort),
 							tableName, httpServletRequest, groupId),
 						fdsDataProvider.getItemsCount(
-							fdsKeywordsFactory.create(httpServletRequest),
-							httpServletRequest))),
+							fdsKeywords, httpServletRequest))),
 				MediaType.APPLICATION_JSON
 			).build();
 		}

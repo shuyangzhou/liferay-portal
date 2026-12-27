@@ -16,13 +16,13 @@ DispatchTrigger dispatchTrigger = dispatchTriggerDisplayContext.getDispatchTrigg
 
 String cssClass = StringPool.BLANK;
 String dispatchTaskExecutorType = ParamUtil.getString(request, "dispatchTaskExecutorType");
-String dispatchTaskSettings = StringPool.BLANK;
+String dispatchTaskSettings = ParamUtil.getString(request, "dispatchTaskSettings");
 String readonly = StringPool.FALSE;
 
 if (dispatchTrigger != null) {
 	dispatchTriggerId = dispatchTrigger.getDispatchTriggerId();
 	dispatchTaskExecutorType = dispatchTrigger.getDispatchTaskExecutorType();
-	dispatchTaskSettings = dispatchTrigger.getDispatchTaskSettings();
+	dispatchTaskSettings = ParamUtil.getString(request, "dispatchTaskSettings", dispatchTrigger.getDispatchTaskSettings());
 
 	if (dispatchTrigger.isSystem()) {
 		cssClass = "disabled";
@@ -38,6 +38,9 @@ if (dispatchTrigger != null) {
 	id='<%= liferayPortletResponse.getNamespace() + "editDispatchTriggerId" %>'
 >
 	<div class="sheet">
+		<liferay-ui:error exception="<%= DispatchTriggerDispatchTaskExecutorTypeException.class %>" message="please-select-a-valid-type" />
+		<liferay-ui:error exception="<%= DispatchTriggerNameException.class %>" message="please-enter-a-valid-name" />
+		<liferay-ui:error exception="<%= DuplicateDispatchTriggerException.class %>" message="please-enter-a-unique-name" />
 		<liferay-ui:error exception="<%= NoSuchLogException.class %>" message="the-log-could-not-be-found" />
 		<liferay-ui:error exception="<%= NoSuchTriggerException.class %>" message="the-trigger-could-not-be-found" />
 
@@ -45,7 +48,7 @@ if (dispatchTrigger != null) {
 
 		<aui:form action="<%= editDispatchTriggerActionURL %>" cssClass="container-fluid container-fluid-max-xl" method="post" name="fm">
 			<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.UPDATE %>" />
-			<aui:input name="redirect" type="hidden" value="<%= (dispatchTrigger == null) ? redirect : currentURL %>" />
+			<aui:input name="redirect" type="hidden" value="<%= ((dispatchTrigger == null) || Validator.isNotNull(ParamUtil.getString(request, Constants.CMD))) ? redirect : currentURL %>" />
 			<aui:input name="dispatchTriggerId" type="hidden" value="<%= String.valueOf(dispatchTriggerId) %>" />
 			<aui:input name="dispatchTaskExecutorType" type="hidden" value="<%= dispatchTaskExecutorType %>" />
 			<aui:input name="dispatchTaskSettings" type="hidden" />

@@ -18,7 +18,6 @@ import com.liferay.change.tracking.service.CTCollectionTemplateLocalService;
 import com.liferay.change.tracking.service.CTPreferencesLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -178,21 +177,15 @@ public class SandboxHelperImpl implements SandboxHelper {
 					WorkflowConstants.STATUS_DRAFT,
 					WorkflowConstants.STATUS_INCOMPLETE
 				},
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				0, 1,
 				OrderByComparatorFactoryUtil.create(
 					"CTCollection", "modifiedDate", false));
 
-		for (CTCollection ctCollection : ctCollections) {
-			if ((ctCollection.getCtCollectionId() !=
-					ctPreferences.getCtCollectionId()) &&
-				(ctCollection.getCtCollectionId() !=
-					ctPreferences.getPreviousCtCollectionId())) {
-
-				return ctCollection;
-			}
+		if (ctCollections.isEmpty()) {
+			return null;
 		}
 
-		return null;
+		return ctCollections.get(0);
 	}
 
 	@Reference

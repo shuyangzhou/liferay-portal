@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
@@ -64,7 +65,7 @@ import org.osgi.service.component.annotations.Reference;
 public class DLOpenerGoogleDriveManager {
 
 	public DLOpenerGoogleDriveFileReference checkOut(
-			long userId, FileEntry fileEntry)
+			boolean cancelCheckOutOnError, FileEntry fileEntry, long userId)
 		throws PortalException {
 
 		_dlOpenerFileEntryReferenceLocalService.
@@ -74,7 +75,8 @@ public class DLOpenerGoogleDriveManager {
 				fileEntry, DLOpenerFileEntryReferenceConstants.TYPE_EDIT);
 
 		BackgroundTask backgroundTask = _addBackgroundTask(
-			GoogleDriveBackgroundTaskConstants.CHECKOUT, fileEntry, userId);
+			cancelCheckOutOnError, GoogleDriveBackgroundTaskConstants.CHECKOUT,
+			fileEntry, userId);
 
 		return new DLOpenerGoogleDriveFileReference(
 			fileEntry.getFileEntryId(),
@@ -95,7 +97,8 @@ public class DLOpenerGoogleDriveManager {
 				fileEntry, DLOpenerFileEntryReferenceConstants.TYPE_NEW);
 
 		BackgroundTask backgroundTask = _addBackgroundTask(
-			GoogleDriveBackgroundTaskConstants.CREATE, fileEntry, userId);
+			false, GoogleDriveBackgroundTaskConstants.CREATE, fileEntry,
+			userId);
 
 		return new DLOpenerGoogleDriveFileReference(
 			fileEntry.getFileEntryId(),
@@ -250,7 +253,7 @@ public class DLOpenerGoogleDriveManager {
 				DLOpenerGoogleDriveConstants.GOOGLE_DRIVE_REFERENCE_TYPE,
 				fileEntry);
 
-		return checkOut(userId, fileEntry);
+		return checkOut(false, fileEntry, userId);
 	}
 
 	public void setAuthorizationToken(
@@ -267,12 +270,16 @@ public class DLOpenerGoogleDriveManager {
 	}
 
 	private BackgroundTask _addBackgroundTask(
-			String cmd, FileEntry fileEntry, long userId)
+			boolean cancelCheckOutOnError, String cmd, FileEntry fileEntry,
+			long userId)
 		throws PortalException {
 
 		Map<String, Serializable> taskContextMap =
 			HashMapBuilder.<String, Serializable>put(
 				BackgroundTaskContextMapConstants.DELETE_ON_SUCCESS, true
+			).put(
+				GoogleDriveBackgroundTaskConstants.CANCEL_CHECKOUT_ON_ERROR,
+				cancelCheckOutOnError
 			).put(
 				GoogleDriveBackgroundTaskConstants.CMD, cmd
 			).put(
@@ -317,7 +324,22 @@ public class DLOpenerGoogleDriveManager {
 
 			Map<String, String> exportLinks = file.getExportLinks();
 
-			URL url = new URL(exportLinks.get(fileEntry.getMimeType()));
+			String mimeType = fileEntry.getMimeType();
+
+			if (mimeType.equals(ContentTypes.APPLICATION_TEXT) ||
+				mimeType.equals(ContentTypes.TEXT)) {
+
+				mimeType = ContentTypes.TEXT_PLAIN;
+			}
+
+			String exportLink = exportLinks.get(mimeType);
+
+			if (exportLink == null) {
+				throw new PortalException(
+					"Google Drive does not export files as " + mimeType);
+			}
+
+			URL url = new URL(exportLink);
 
 			if (!StringUtil.startsWith(url.getProtocol(), Http.HTTP)) {
 				throw new SecurityException(

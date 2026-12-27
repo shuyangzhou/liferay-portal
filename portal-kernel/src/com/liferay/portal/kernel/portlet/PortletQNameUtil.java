@@ -42,10 +42,6 @@ public class PortletQNameUtil {
 		return _portletQName.getQName(qNameEl, nameEl, defaultNamespace);
 	}
 
-	public static QName getQName(String publicRenderParameterName) {
-		return _portletQName.getQName(publicRenderParameterName);
-	}
-
 	public static String getRemovePublicRenderParameterName(QName qName) {
 		return _portletQName.getRemovePublicRenderParameterName(qName);
 	}

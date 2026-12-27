@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
-import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,13 +29,10 @@ public class DefaultPortletDecoratorPortalSettingsConfigurationScreenWrapper
 
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
-		return _portalSettingsConfigurationScreenFactory.create(
-			new DefaultPortletDecoratorPortalSettingsConfigurationScreenContributor());
+		return new PortalSettingsConfigurationScreen(
+			new DefaultPortletDecoratorPortalSettingsConfigurationScreenContributor(),
+			_servletContext);
 	}
-
-	@Reference
-	private PortalSettingsConfigurationScreenFactory
-		_portalSettingsConfigurationScreenFactory;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.portal.settings.web)"

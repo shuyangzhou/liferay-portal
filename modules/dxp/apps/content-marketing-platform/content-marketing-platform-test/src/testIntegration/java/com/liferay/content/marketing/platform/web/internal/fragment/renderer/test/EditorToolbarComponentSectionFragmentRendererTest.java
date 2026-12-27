@@ -84,7 +84,7 @@ public class EditorToolbarComponentSectionFragmentRendererTest
 				themeDisplay.getPlid(), "&projectGroupId=",
 				cmpProjectObjectEntry.getGroupId(), "&projectId=",
 				cmpProjectObjectEntry.getObjectEntryId(),
-				"&redirect=/redirect-url&action=createGlobalTask"),
+				"&redirect=%2Fredirect-url&action=createGlobalTask"),
 			MapUtil.getString(getProps(), "formSubmitURL"));
 		Assert.assertEquals(
 			"New Project", MapUtil.getString(getProps(), "title"));
@@ -153,7 +153,7 @@ public class EditorToolbarComponentSectionFragmentRendererTest
 					themeDisplay.getPlid(), "&projectGroupId=",
 					cmpTaskObjectEntry2.getGroupId(), "&projectId=",
 					cmpProjectObjectEntry.getObjectEntryId(),
-					"&redirect=/redirect-url&parentId=",
+					"&redirect=%2Fredirect-url&parentId=",
 					cmpTaskObjectEntry.getObjectEntryId())
 			).put(
 				"title",

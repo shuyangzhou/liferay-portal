@@ -6,14 +6,8 @@
 package com.liferay.dynamic.data.mapping.form.evaluator.internal.validation;
 
 import com.liferay.dynamic.data.mapping.form.validation.DDMValidation;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
-
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carolina Barbosa
@@ -24,33 +18,13 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = DDMValidation.class
 )
-public class DateRangeDDMValidation implements DDMValidation {
+public class DateRangeDDMValidation extends BaseDDMValidation {
 
-	@Override
-	public String getLabel(Locale locale) {
-		return _language.get(
-			ResourceBundleUtil.getModuleAndPortalResourceBundle(
-				locale, getClass()),
-			"range");
+	public DateRangeDDMValidation() {
+		super(
+			"range", "dateRange", null,
+			"futureDates({name}, \"{parameter}\") AND pastDates({name}, " +
+				"\"{parameter}\")");
 	}
-
-	@Override
-	public String getName() {
-		return "dateRange";
-	}
-
-	@Override
-	public String getParameterMessage(Locale locale) {
-		return StringPool.BLANK;
-	}
-
-	@Override
-	public String getTemplate() {
-		return "futureDates({name}, \"{parameter}\") AND pastDates({name}, " +
-			"\"{parameter}\")";
-	}
-
-	@Reference
-	private Language _language;
 
 }

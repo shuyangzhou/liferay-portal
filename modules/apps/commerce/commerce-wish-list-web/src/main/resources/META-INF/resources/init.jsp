@@ -18,7 +18,6 @@ taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 
 <%@ page import="com.liferay.commerce.product.model.CPDefinition" %><%@
 page import="com.liferay.commerce.product.model.CPInstance" %><%@
-page import="com.liferay.commerce.product.model.CProduct" %><%@
 page import="com.liferay.commerce.wish.list.exception.CommerceWishListNameException" %><%@
 page import="com.liferay.commerce.wish.list.exception.NoSuchWishListException" %><%@
 page import="com.liferay.commerce.wish.list.exception.NoSuchWishListItemException" %><%@

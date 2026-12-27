@@ -32,10 +32,6 @@ public class StatsRequestBuilderFactory {
 			stats.isMean()
 		).min(
 			stats.isMin()
-		).missing(
-			stats.isMissing()
-		).standardDeviation(
-			stats.isStandardDeviation()
 		).sum(
 			stats.isSum()
 		).sumOfSquares(

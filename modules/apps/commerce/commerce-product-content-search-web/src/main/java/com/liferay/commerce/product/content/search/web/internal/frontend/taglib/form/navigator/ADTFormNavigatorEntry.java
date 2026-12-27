@@ -5,18 +5,8 @@
 
 package com.liferay.commerce.product.content.search.web.internal.frontend.taglib.form.navigator;
 
-import com.liferay.commerce.product.content.search.web.internal.configuration.CPSearchResultsPortletInstanceConfiguration;
-import com.liferay.commerce.product.content.search.web.internal.constants.CPSearchResultsConstants;
-import com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 
 import java.util.Locale;
 
@@ -30,17 +20,8 @@ import org.osgi.service.component.annotations.Reference;
 	property = "form.navigator.entry.order:Integer=400",
 	service = FormNavigatorEntry.class
 )
-public class ADTFormNavigatorEntry extends BaseJSPFormNavigatorEntry<Void> {
-
-	@Override
-	public String getCategoryKey() {
-		return CPSearchResultsConstants.CATEGORY_KEY_RENDER_SELECTION;
-	}
-
-	@Override
-	public String getFormNavigatorId() {
-		return CPSearchResultsConstants.FORM_NAVIGATOR_ID_CONFIGURATION;
-	}
+public class ADTFormNavigatorEntry
+	extends BaseSelectionStyleFormNavigatorEntry {
 
 	@Override
 	public String getKey() {
@@ -53,45 +34,14 @@ public class ADTFormNavigatorEntry extends BaseJSPFormNavigatorEntry<Void> {
 	}
 
 	@Override
-	public boolean isVisible(User user, Void object) {
-		return _isSelectionStyleADT();
-	}
-
-	@Override
 	protected String getJspPath() {
 		return "/search_results/configuration/adt.jsp";
 	}
 
-	private boolean _isSelectionStyleADT() {
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.getServiceContext();
-
-		try {
-			CPSearchResultsPortletInstanceConfiguration
-				cpSearchResultsPortletInstanceConfiguration =
-					_configurationProvider.getPortletInstanceConfiguration(
-						CPSearchResultsPortletInstanceConfiguration.class,
-						serviceContext.getThemeDisplay());
-
-			String selectionStyle =
-				cpSearchResultsPortletInstanceConfiguration.selectionStyle();
-
-			return selectionStyle.equals(getKey());
-		}
-		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
-
-			return false;
-		}
+	@Override
+	protected String getSelectionStyle() {
+		return "adt";
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		ADTFormNavigatorEntry.class);
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private Language _language;

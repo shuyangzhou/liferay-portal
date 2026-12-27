@@ -9,7 +9,6 @@ import com.liferay.document.library.display.context.BaseDLViewFileVersionDisplay
 import com.liferay.document.library.display.context.DLUIItemKeys;
 import com.liferay.document.library.display.context.DLViewFileVersionDisplayContext;
 import com.liferay.document.library.opener.constants.DLOpenerFileEntryReferenceConstants;
-import com.liferay.document.library.opener.constants.DLOpenerMimeTypes;
 import com.liferay.document.library.opener.model.DLOpenerFileEntryReference;
 import com.liferay.document.library.opener.onedrive.web.internal.DLOpenerOneDriveManager;
 import com.liferay.document.library.opener.onedrive.web.internal.constants.DLOpenerOneDriveConstants;
@@ -113,19 +112,15 @@ public class DLOpenerOneDriveDLViewFileVersionDisplayContext
 		return dropdownItems;
 	}
 
-	private List<DropdownItem> _addEditInOffice365DropdownItem(
+	private void _addEditInOffice365DropdownItem(
 		List<DropdownItem> dropdownItems,
 		DropdownItem editInOffice365DropdownItem) {
 
-		if (_addEditInOffice365DropdownItemGroup(
+		if (!_addEditInOffice365DropdownItemGroup(
 				dropdownItems, editInOffice365DropdownItem)) {
 
-			return dropdownItems;
+			dropdownItems.add(editInOffice365DropdownItem);
 		}
-
-		dropdownItems.add(editInOffice365DropdownItem);
-
-		return dropdownItems;
 	}
 
 	private boolean _addEditInOffice365DropdownItemGroup(
@@ -167,59 +162,23 @@ public class DLOpenerOneDriveDLViewFileVersionDisplayContext
 		return DropdownItemBuilder.putData(
 			"action", "editOfficeDocument"
 		).putData(
-			"editURL", _getEditURL(cmd, "/document_library/edit_in_one_drive")
+			"editURL", _getActionURL("/document_library/edit_in_one_drive", cmd)
 		).setLabel(
-			LanguageUtil.get(_resourceBundle, _getLabelKey())
+			LanguageUtil.get(_resourceBundle, "edit-in-office365")
 		).build();
 	}
 
-	private String _getCancelCheckOutURL() throws PortalException {
+	private String _getActionURL(String actionName, String cmd)
+		throws PortalException {
+
 		return PortletURLBuilder.create(
 			PortletURLFactoryUtil.create(
 				request, _portal.getPortletId(request),
 				PortletRequest.ACTION_PHASE)
 		).setActionName(
-			"/document_library/cancel_check_out_in_one_drive"
-		).setParameter(
-			"fileEntryId", fileVersion.getFileEntryId()
-		).setParameter(
-			"folderId",
-			() -> {
-				FileEntry fileEntry = fileVersion.getFileEntry();
-
-				return fileEntry.getFolderId();
-			}
-		).buildString();
-	}
-
-	private String _getCheckInURL() throws PortalException {
-		return PortletURLBuilder.create(
-			PortletURLFactoryUtil.create(
-				request, _portal.getPortletId(request),
-				PortletRequest.ACTION_PHASE)
-		).setActionName(
-			"/document_library/check_in_in_one_drive"
-		).setParameter(
-			"fileEntryId", fileVersion.getFileEntryId()
-		).setParameter(
-			"folderId",
-			() -> {
-				FileEntry fileEntry = fileVersion.getFileEntry();
-
-				return fileEntry.getFolderId();
-			}
-		).buildString();
-	}
-
-	private String _getEditURL(String cmd, String url) throws PortalException {
-		return PortletURLBuilder.create(
-			PortletURLFactoryUtil.create(
-				request, _portal.getPortletId(request),
-				PortletRequest.ACTION_PHASE)
-		).setActionName(
-			url
+			actionName
 		).setCMD(
-			cmd
+			() -> cmd
 		).setParameter(
 			"fileEntryId", fileVersion.getFileEntryId()
 		).setParameter(
@@ -230,20 +189,6 @@ public class DLOpenerOneDriveDLViewFileVersionDisplayContext
 				return fileEntry.getFolderId();
 			}
 		).buildString();
-	}
-
-	private String _getLabelKey() {
-		String office365MimeType =
-			DLOpenerOneDriveMimeTypes.getOffice365MimeType(
-				fileVersion.getMimeType());
-
-		if (DLOpenerMimeTypes.APPLICATION_VND_PPTX.equals(office365MimeType) ||
-			DLOpenerMimeTypes.APPLICATION_VND_XLSX.equals(office365MimeType)) {
-
-			return "edit-in-office365";
-		}
-
-		return "edit-in-office365";
 	}
 
 	private boolean _isCheckedOutInOneDrive() throws PortalException {
@@ -284,22 +229,28 @@ public class DLOpenerOneDriveDLViewFileVersionDisplayContext
 					(List<DropdownItem>)dropdownItem.get("items"));
 			}
 			else if (DLUIItemKeys.CHECKIN.equals(dropdownItem.get("key"))) {
+				String checkInURL = _getActionURL(
+					"/document_library/check_in_in_one_drive", null);
+
 				if (_isCheckingInNewFile()) {
-					dropdownItem.setHref(_getCheckInURL());
+					dropdownItem.setHref(checkInURL);
 				}
 				else {
 					dropdownItem.setData(
 						HashMapBuilder.<String, Object>put(
 							"action", "checkin"
 						).put(
-							"checkinURL", _getCheckInURL()
+							"checkinURL", checkInURL
 						).build());
 				}
 			}
 			else if (DLUIItemKeys.CANCEL_CHECKOUT.equals(
 						dropdownItem.get("key"))) {
 
-				dropdownItem.setHref(_getCancelCheckOutURL());
+				dropdownItem.setHref(
+					_getActionURL(
+						"/document_library/cancel_check_out_in_one_drive",
+						null));
 			}
 		}
 	}

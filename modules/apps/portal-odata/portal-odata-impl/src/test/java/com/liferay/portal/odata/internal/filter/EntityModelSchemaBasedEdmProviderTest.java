@@ -5,16 +5,21 @@
 
 package com.liferay.portal.odata.internal.filter;
 
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.odata.entity.ComplexEntityField;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.entity.StringEntityField;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.olingo.commons.api.edm.EdmPrimitiveTypeKind;
+import org.apache.olingo.commons.api.edm.FullQualifiedName;
+import org.apache.olingo.commons.api.edm.provider.CsdlComplexType;
 import org.apache.olingo.commons.api.edm.provider.CsdlEntityType;
 import org.apache.olingo.commons.api.edm.provider.CsdlProperty;
 import org.apache.olingo.commons.api.edm.provider.CsdlSchema;
@@ -34,6 +39,64 @@ public class EntityModelSchemaBasedEdmProviderTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testGetComplexType() throws ODataException {
+		EntityModelSchemaBasedEdmProvider entityModelSchemaBasedEdmProvider =
+			new EntityModelSchemaBasedEdmProvider(
+				new EntityModel() {
+
+					@Override
+					public Map<String, EntityField> getEntityFieldsMap() {
+						return HashMapBuilder.<String, EntityField>put(
+							"address",
+							new ComplexEntityField(
+								"address",
+								Collections.singletonList(
+									new ComplexEntityField(
+										"country",
+										Collections.singletonList(
+											new StringEntityField(
+												"title", locale -> "title")))))
+						).build();
+					}
+
+					@Override
+					public String getName() {
+						return RandomTestUtil.randomString();
+					}
+
+				});
+
+		CsdlComplexType csdlComplexType =
+			entityModelSchemaBasedEdmProvider.getComplexType(
+				new FullQualifiedName("HypermediaRestApis", "address"));
+
+		CsdlProperty csdlProperty = csdlComplexType.getProperty("country");
+
+		Assert.assertEquals(
+			new FullQualifiedName("HypermediaRestApis", "country"),
+			csdlProperty.getTypeAsFQNObject());
+
+		csdlComplexType = entityModelSchemaBasedEdmProvider.getComplexType(
+			new FullQualifiedName("HypermediaRestApis", "country"));
+
+		csdlProperty = csdlComplexType.getProperty("title");
+
+		Assert.assertEquals(
+			EdmPrimitiveTypeKind.String.getFullQualifiedName(),
+			csdlProperty.getTypeAsFQNObject());
+
+		List<CsdlSchema> csdlSchemas =
+			entityModelSchemaBasedEdmProvider.getSchemas();
+
+		CsdlSchema csdlSchema = csdlSchemas.get(0);
+
+		List<CsdlComplexType> csdlComplexTypes = csdlSchema.getComplexTypes();
+
+		Assert.assertEquals(
+			csdlComplexTypes.toString(), 2, csdlComplexTypes.size());
+	}
 
 	@Test
 	public void testGetSchemas() throws ODataException {

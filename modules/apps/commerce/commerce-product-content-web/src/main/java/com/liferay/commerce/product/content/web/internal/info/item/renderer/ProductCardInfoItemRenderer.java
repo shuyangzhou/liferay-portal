@@ -5,17 +5,13 @@
 
 package com.liferay.commerce.product.content.web.internal.info.item.renderer;
 
-import com.liferay.account.model.AccountEntry;
-import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.content.constants.CPContentWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.info.item.renderer.CPContentInfoItemRendererRegistry;
 import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.info.item.renderer.InfoItemRenderer;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.Portal;
 
@@ -60,13 +56,10 @@ public class ProductCardInfoItemRenderer
 				_servletContext.getRequestDispatcher(
 					"/fragment/renderer/product_card/page.jsp");
 
-			long groupId = _portal.getScopeGroupId(httpServletRequest);
-
 			httpServletRequest.setAttribute(
 				CPWebKeys.CP_CATALOG_ENTRY,
 				_cpDefinitionHelper.getCPCatalogEntry(
-					_getAccountEntryId(groupId, httpServletRequest), groupId,
-					cpDefinition.getCPDefinitionId(),
+					0, 0, cpDefinition.getCPDefinitionId(),
 					_portal.getLocale(httpServletRequest), false));
 
 			httpServletRequest.setAttribute(
@@ -105,31 +98,6 @@ public class ProductCardInfoItemRenderer
 			throw new RuntimeException(exception);
 		}
 	}
-
-	private long _getAccountEntryId(
-			long groupId, HttpServletRequest httpServletRequest)
-		throws PortalException {
-
-		long accountEntryId = 0;
-
-		AccountEntry accountEntry =
-			_commerceAccountHelper.getCurrentAccountEntry(
-				_commerceChannelLocalService.
-					getCommerceChannelGroupIdBySiteGroupId(groupId),
-				httpServletRequest);
-
-		if (accountEntry != null) {
-			accountEntryId = accountEntry.getAccountEntryId();
-		}
-
-		return accountEntryId;
-	}
-
-	@Reference
-	private CommerceAccountHelper _commerceAccountHelper;
-
-	@Reference
-	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CPContentHelper _cpContentHelper;

@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -96,9 +97,13 @@ public class SystemObjectEntryInfoItemObjectProvider
 					PermissionThreadLocal.getPermissionChecker(),
 					classPKInfoItemIdentifier.getClassPK(), ActionKeys.VIEW);
 
+				Map<String, Object> values = ObjectMapperUtil.readValue(
+					Map.class, dto.toString());
+
 				return new SystemObjectEntry(
-					classPKInfoItemIdentifier.getClassPK(), StringPool.BLANK,
-					ObjectMapperUtil.readValue(Map.class, dto.toString()));
+					classPKInfoItemIdentifier.getClassPK(),
+					GetterUtil.getString(values.get("externalReferenceCode")),
+					values);
 			}
 			catch (Exception exception) {
 				if (_log.isDebugEnabled()) {
@@ -132,7 +137,8 @@ public class SystemObjectEntryInfoItemObjectProvider
 				_systemObjectDefinitionManager, themeDisplay.getUser());
 
 			return new SystemObjectEntry(
-				0L, ercInfoItemIdentifier.getExternalReferenceCode(),
+				(Long)baseModel.getPrimaryKeyObj(),
+				ercInfoItemIdentifier.getExternalReferenceCode(),
 				ObjectMapperUtil.readValue(Map.class, dto.toString()));
 		}
 		catch (Exception exception) {

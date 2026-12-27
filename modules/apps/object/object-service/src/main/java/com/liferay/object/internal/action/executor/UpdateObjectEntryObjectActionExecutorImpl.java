@@ -9,10 +9,8 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
 import com.liferay.object.action.executor.BaseObjectActionExecutor;
 import com.liferay.object.action.executor.ObjectActionExecutor;
 import com.liferay.object.action.util.ObjectActionThreadLocal;
-import com.liferay.object.constants.ObjectActionConstants;
 import com.liferay.object.constants.ObjectActionExecutorConstants;
 import com.liferay.object.entry.util.ObjectEntryThreadLocal;
-import com.liferay.object.internal.action.util.ObjectActionStatusUtil;
 import com.liferay.object.internal.action.util.ObjectEntryVariablesUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
@@ -21,7 +19,6 @@ import com.liferay.object.rest.dto.v1_0.Status;
 import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
-import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
@@ -69,7 +66,7 @@ public class UpdateObjectEntryObjectActionExecutorImpl
 		ObjectActionThreadLocal.setSkipObjectActionExecution(false);
 
 		_execute(
-			objectActionId, objectDefinition,
+			objectDefinition,
 			GetterUtil.getLong(payloadJSONObject.getLong("classPK")),
 			_userLocalService.getUser(userId),
 			_getValues(
@@ -80,8 +77,8 @@ public class UpdateObjectEntryObjectActionExecutorImpl
 	}
 
 	private void _execute(
-			long objectActionId, ObjectDefinition objectDefinition,
-			long primaryKey, User user, Map<String, Object> values)
+			ObjectDefinition objectDefinition, long primaryKey, User user,
+			Map<String, Object> values)
 		throws Exception {
 
 		if (objectDefinition.isUnmodifiableSystemObject()) {
@@ -137,17 +134,6 @@ public class UpdateObjectEntryObjectActionExecutorImpl
 					}
 				});
 		}
-		catch (Exception exception) {
-
-			// The write happens after the commit, so the rethrow below cannot
-			// undo it
-
-			ObjectActionStatusUtil.updateStatusAfterCommit(
-				_objectActionLocalService, objectActionId,
-				ObjectActionConstants.STATUS_FAILED);
-
-			throw exception;
-		}
 		finally {
 			ObjectActionThreadLocal.setClearObjectEntryIdsMap(true);
 			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(
@@ -196,9 +182,6 @@ public class UpdateObjectEntryObjectActionExecutorImpl
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;
-
-	@Reference
-	private ObjectActionLocalService _objectActionLocalService;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

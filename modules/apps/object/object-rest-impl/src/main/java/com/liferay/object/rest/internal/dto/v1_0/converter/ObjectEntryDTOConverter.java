@@ -1073,7 +1073,7 @@ public class ObjectEntryDTOConverter
 		}
 
 		return friendlyURLEntryUrlTitlesLoader.getURLTitle(
-			serviceBuilderObjectEntry.getObjectEntryId(),
+			serviceBuilderObjectEntry.getHeadObjectEntryId(),
 			dtoConverterContext.getLocale());
 	}
 
@@ -1090,7 +1090,7 @@ public class ObjectEntryDTOConverter
 		}
 
 		return friendlyURLEntryUrlTitlesLoader.getURLTitleMap(
-			serviceBuilderObjectEntry.getObjectEntryId());
+			serviceBuilderObjectEntry.getHeadObjectEntryId());
 	}
 
 	private User _getUser(

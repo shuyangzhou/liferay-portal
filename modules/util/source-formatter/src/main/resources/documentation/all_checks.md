@@ -44,6 +44,7 @@ BNDWhitespaceCheck | [Styling](styling_checks.md#styling-checks) | .bnd | Finds 
 [BlankPropertyToStringCheck](check/blank_property_to_string_check.md#blankpropertytostringcheck) | [Styling](styling_checks.md#styling-checks) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds cases where `StringUtil.merge` should be used (instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name). |
 BouncyCastleFIPSCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .gradle or .java | Finds non-FIPS BouncyCastle artifacts in `build.gradle` files. |
 BrandNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks the correct brand name. |
+[BrokenPathCheck](check/broken_path_check.md#brokenpathcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds pages, MVC commands, and files of a portlet that do not exist. |
 CDNCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | | Checks the URL in `artifact.properties` files. |
 CIMergeAndGitRepoFileCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .gitrepo or ci-merge | Checks that `ci-merge` and `.gitrepo` files can not be added or modified. |
 CQLKeywordCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .cql | Checks that Cassandra keywords are upper case. |

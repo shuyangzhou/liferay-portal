@@ -107,8 +107,6 @@ for (int i = 0; i < resultRowSplitterEntries.size(); i++) {
 				for (int k = 0; k < entries.size(); k++) {
 					com.liferay.portal.kernel.dao.search.SearchEntry entry = (com.liferay.portal.kernel.dao.search.SearchEntry)entries.get(k);
 
-					entry.setIndex(k);
-
 					request.setAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW_ENTRY, entry);
 
 					entry.print(pageContext.getOut(), request, response);

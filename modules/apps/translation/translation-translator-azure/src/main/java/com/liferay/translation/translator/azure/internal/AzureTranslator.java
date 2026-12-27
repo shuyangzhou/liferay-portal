@@ -80,10 +80,14 @@ public class AzureTranslator extends BaseTranslator {
 
 		try {
 			for (Map.Entry<Boolean, List<String>> entry : keysMap.entrySet()) {
-				translatedFieldsMap.putAll(
-					_translate(
-						azureTranslatorConfiguration, entry.getKey(),
-						entry.getValue(), translatorPacket));
+				for (List<String> keys :
+						_splitKeys(fieldsMap, entry.getValue())) {
+
+					translatedFieldsMap.putAll(
+						_translate(
+							azureTranslatorConfiguration, entry.getKey(), keys,
+							translatorPacket));
+				}
 			}
 		}
 		catch (IOException ioException) {
@@ -212,6 +216,34 @@ public class AzureTranslator extends BaseTranslator {
 		}
 
 		return _jsonFactory.createJSONArray(json);
+	}
+
+	private List<List<String>> _splitKeys(
+		Map<String, String> fieldsMap, List<String> keys) {
+
+		List<List<String>> keysList = new ArrayList<>();
+		int charactersCount = 0;
+		List<String> requestKeys = null;
+
+		for (String key : keys) {
+			String text = fieldsMap.get(key);
+
+			charactersCount += text.length();
+
+			if ((requestKeys == null) || (requestKeys.size() == 1000) ||
+				(charactersCount > 50000)) {
+
+				charactersCount = text.length();
+
+				requestKeys = new ArrayList<>();
+
+				keysList.add(requestKeys);
+			}
+
+			requestKeys.add(key);
+		}
+
+		return keysList;
 	}
 
 	private Map<String, String> _translate(

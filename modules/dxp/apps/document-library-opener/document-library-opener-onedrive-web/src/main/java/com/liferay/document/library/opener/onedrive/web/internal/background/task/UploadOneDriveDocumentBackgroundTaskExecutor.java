@@ -9,7 +9,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.document.library.opener.constants.DLOpenerFileEntryReferenceConstants;
 import com.liferay.document.library.opener.constants.DLOpenerMimeTypes;
+import com.liferay.document.library.opener.model.DLOpenerFileEntryReference;
 import com.liferay.document.library.opener.onedrive.web.internal.constants.DLOpenerOneDriveConstants;
 import com.liferay.document.library.opener.onedrive.web.internal.constants.OneDriveBackgroundTaskConstants;
 import com.liferay.document.library.opener.onedrive.web.internal.exception.mapper.GraphServiceExceptionPortalExceptionMapper;
@@ -18,7 +21,6 @@ import com.liferay.document.library.opener.onedrive.web.internal.oauth.AccessTok
 import com.liferay.document.library.opener.onedrive.web.internal.oauth.OAuth2Manager;
 import com.liferay.document.library.opener.service.DLOpenerFileEntryReferenceLocalService;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
@@ -33,6 +35,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -77,8 +80,6 @@ public class UploadOneDriveDocumentBackgroundTaskExecutor
 	extends BaseBackgroundTaskExecutor {
 
 	public UploadOneDriveDocumentBackgroundTaskExecutor() {
-		setBackgroundTaskStatusMessageTranslator(
-			new UploadOneDriveDocumentBackgroundTaskStatusMessageTranslator());
 		setIsolationLevel(BackgroundTaskConstants.ISOLATION_LEVEL_TASK_NAME);
 	}
 
@@ -94,16 +95,28 @@ public class UploadOneDriveDocumentBackgroundTaskExecutor
 		Map<String, Serializable> taskContextMap =
 			backgroundTask.getTaskContextMap();
 
-		_uploadFile(
-			GetterUtil.getLong(
-				taskContextMap.get(OneDriveBackgroundTaskConstants.USER_ID)),
-			_dlAppLocalService.getFileEntry(
-				GetterUtil.getLong(
+		long fileEntryId = GetterUtil.getLong(
+			taskContextMap.get(OneDriveBackgroundTaskConstants.FILE_ENTRY_ID));
+		long userId = GetterUtil.getLong(
+			taskContextMap.get(OneDriveBackgroundTaskConstants.USER_ID));
+
+		try {
+			_uploadFile(
+				userId, _dlAppLocalService.getFileEntry(fileEntryId),
+				(Locale)taskContextMap.getOrDefault(
+					OneDriveBackgroundTaskConstants.LOCALE,
+					LocaleUtil.getDefault()));
+		}
+		catch (Exception exception) {
+			_cleanUp(
+				GetterUtil.getBoolean(
 					taskContextMap.get(
-						OneDriveBackgroundTaskConstants.FILE_ENTRY_ID))),
-			(Locale)taskContextMap.getOrDefault(
-				OneDriveBackgroundTaskConstants.LOCALE,
-				LocaleUtil.getDefault()));
+						OneDriveBackgroundTaskConstants.
+							CANCEL_CHECKOUT_ON_ERROR)),
+				fileEntryId, userId);
+
+			throw exception;
+		}
 
 		return BackgroundTaskResult.SUCCESS;
 	}
@@ -115,31 +128,40 @@ public class UploadOneDriveDocumentBackgroundTaskExecutor
 		return null;
 	}
 
-	@Override
-	public String handleException(
-		BackgroundTask backgroundTask, Exception exception) {
+	@Reference
+	protected Language language;
 
-		Map<String, Serializable> taskContextMap =
-			backgroundTask.getTaskContextMap();
-
-		long fileEntryId = GetterUtil.getLong(
-			taskContextMap.get(OneDriveBackgroundTaskConstants.FILE_ENTRY_ID));
+	private void _cleanUp(
+		boolean cancelCheckOutOnError, long fileEntryId, long userId) {
 
 		try {
+			FileEntry fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
+
+			DLOpenerFileEntryReference dlOpenerFileEntryReference =
+				_dlOpenerFileEntryReferenceLocalService.
+					getDLOpenerFileEntryReference(
+						DLOpenerOneDriveConstants.ONE_DRIVE_REFERENCE_TYPE,
+						fileEntry);
+
 			_dlOpenerFileEntryReferenceLocalService.
-				deleteDLOpenerFileEntryReference(
-					DLOpenerOneDriveConstants.ONE_DRIVE_REFERENCE_TYPE,
-					_dlAppLocalService.getFileEntry(fileEntryId));
+				deleteDLOpenerFileEntryReference(dlOpenerFileEntryReference);
+
+			FileVersion fileVersion = fileEntry.getLatestFileVersion(true);
+
+			if ((dlOpenerFileEntryReference.getType() ==
+					DLOpenerFileEntryReferenceConstants.TYPE_NEW) &&
+				(fileVersion.getSize() == 0)) {
+
+				_dlAppLocalService.deleteFileEntry(fileEntryId);
+			}
+			else if (cancelCheckOutOnError) {
+				_dlFileEntryLocalService.cancelCheckOut(userId, fileEntryId);
+			}
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
 		}
-
-		return StringPool.BLANK;
 	}
-
-	@Reference
-	protected Language language;
 
 	private IProgressCallback _createIProgressCallback(FileEntry fileEntry) {
 		return new IProgressCallback<DriveItem>() {
@@ -311,6 +333,9 @@ public class UploadOneDriveDocumentBackgroundTaskExecutor
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
+
+	@Reference
+	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference
 	private DLOpenerFileEntryReferenceLocalService

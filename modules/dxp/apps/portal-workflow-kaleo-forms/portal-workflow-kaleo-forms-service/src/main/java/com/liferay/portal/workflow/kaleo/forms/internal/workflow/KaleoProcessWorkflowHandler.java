@@ -51,11 +51,7 @@ public class KaleoProcessWorkflowHandler
 		try {
 			DDLRecord ddlRecord = _ddlRecordLocalService.getDDLRecord(classPK);
 
-			KaleoProcess kaleoProcess =
-				_kaleoProcessLocalService.getDDLRecordSetKaleoProcess(
-					ddlRecord.getRecordSetId());
-
-			DDLRecordSet ddlRecordSet = kaleoProcess.getDDLRecordSet();
+			DDLRecordSet ddlRecordSet = ddlRecord.getRecordSet();
 
 			return ddlRecordSet.getName(locale);
 		}

@@ -37,10 +37,6 @@ public class IntegerWrapper
 		return 0;
 	}
 
-	public int decrement() {
-		return --_value;
-	}
-
 	public int getValue() {
 		return _value;
 	}

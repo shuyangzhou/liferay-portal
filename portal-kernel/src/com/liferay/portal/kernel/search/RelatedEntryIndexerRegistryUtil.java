@@ -22,15 +22,6 @@ public class RelatedEntryIndexerRegistryUtil {
 	}
 
 	public static List<RelatedEntryIndexer> getRelatedEntryIndexers(
-		Class<?> clazz) {
-
-		RelatedEntryIndexerRegistry relatedEntryIndexerRegistry =
-			_relatedEntryIndexerRegistrySnapshot.get();
-
-		return relatedEntryIndexerRegistry.getRelatedEntryIndexers(clazz);
-	}
-
-	public static List<RelatedEntryIndexer> getRelatedEntryIndexers(
 		String className) {
 
 		RelatedEntryIndexerRegistry relatedEntryIndexerRegistry =

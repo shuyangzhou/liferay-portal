@@ -8,12 +8,9 @@ package com.liferay.users.admin.item.selector.web.internal.display.context;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.users.admin.item.selector.web.internal.search.UserItemSelectorChecker;
-import com.liferay.users.admin.search.UserSearch;
-import com.liferay.users.admin.search.UserSearchTerms;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
@@ -27,11 +24,9 @@ import jakarta.servlet.http.HttpServletRequest;
 public class UserItemSelectorViewDisplayContext {
 
 	public UserItemSelectorViewDisplayContext(
-		HttpServletRequest httpServletRequest, PortletURL portletURL,
-		UserLocalService userLocalService) {
+		HttpServletRequest httpServletRequest, PortletURL portletURL) {
 
 		_portletURL = portletURL;
-		_userLocalService = userLocalService;
 
 		_portletRequest = (PortletRequest)httpServletRequest.getAttribute(
 			JavaConstants.JAKARTA_PORTLET_REQUEST);
@@ -44,26 +39,12 @@ public class UserItemSelectorViewDisplayContext {
 			return _searchContainer;
 		}
 
-		_searchContainer = new UserSearch(_portletRequest, _portletURL);
-
-		UserSearchTerms userSearchTerms =
-			(UserSearchTerms)_searchContainer.getSearchTerms();
-
-		_searchContainer.setResultsAndTotal(
-			() -> _userLocalService.search(
-				CompanyThreadLocal.getCompanyId(),
-				userSearchTerms.getKeywords(), userSearchTerms.getStatus(),
-				null, _searchContainer.getStart(), _searchContainer.getEnd(),
-				_searchContainer.getOrderByComparator()),
-			_userLocalService.searchCount(
-				CompanyThreadLocal.getCompanyId(),
-				userSearchTerms.getKeywords(), userSearchTerms.getStatus(),
-				null));
-
-		_searchContainer.setRowChecker(
+		_searchContainer = UserSearchUtil.getUserSearch(
+			CompanyThreadLocal.getCompanyId(), _portletRequest, _portletURL,
 			new UserItemSelectorChecker(
 				_renderResponse, _getCheckedUserIds(),
-				_isCheckedUseIdsEnable()));
+				_isCheckedUseIdsEnable()),
+			null);
 
 		return _searchContainer;
 	}
@@ -80,6 +61,5 @@ public class UserItemSelectorViewDisplayContext {
 	private final PortletURL _portletURL;
 	private final RenderResponse _renderResponse;
 	private SearchContainer<User> _searchContainer;
-	private final UserLocalService _userLocalService;
 
 }

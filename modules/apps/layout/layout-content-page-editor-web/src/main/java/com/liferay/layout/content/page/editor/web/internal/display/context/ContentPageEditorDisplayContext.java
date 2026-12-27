@@ -9,7 +9,6 @@ import com.liferay.asset.categories.item.selector.AssetCategoryTreeNodeItemSelec
 import com.liferay.asset.categories.item.selector.AssetCategoryTreeNodeItemSelectorReturnType;
 import com.liferay.audiences.service.AudiencesEntryLocalServiceUtil;
 import com.liferay.design.library.util.DesignLibraryUtil;
-import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.fragment.constants.FragmentActionKeys;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.fragment.model.FragmentCollection;
@@ -51,6 +50,7 @@ import com.liferay.layout.content.page.editor.web.internal.util.CodeEditorUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.MappingContentUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.MappingTypesUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.StyleBookEntryUtil;
+import com.liferay.layout.content.page.editor.web.internal.util.ViewportSizeUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.layout.structure.LayoutStructureUtil;
 import com.liferay.layout.converter.PaddingConverter;
 import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
@@ -63,7 +63,6 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.layout.page.template.util.comparator.LayoutPageTemplateEntryNameComparator;
-import com.liferay.layout.responsive.ViewportSize;
 import com.liferay.layout.util.structure.CommonStylesUtil;
 import com.liferay.layout.util.structure.DropZoneLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
@@ -105,7 +104,6 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
@@ -155,9 +153,7 @@ import jakarta.portlet.RenderResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -188,7 +184,6 @@ public class ContentPageEditorDisplayContext {
 		LayoutPageTemplateEntryLocalService layoutPageTemplateEntryLocalService,
 		LayoutPageTemplateEntryService layoutPageTemplateEntryService,
 		LayoutPermission layoutPermission,
-		LayoutSetLocalService layoutSetLocalService,
 		PageEditorConfiguration pageEditorConfiguration, Portal portal,
 		PortletRequest portletRequest,
 		PortletResourcePermission portletResourcePermission,
@@ -197,7 +192,7 @@ public class ContentPageEditorDisplayContext {
 		SegmentsExperienceManager segmentsExperienceManager,
 		SegmentsExperienceLocalService segmentsExperienceLocalService,
 		SegmentsExperimentRelLocalService segmentsExperimentRelLocalService,
-		SegmentsEntryService segmentsEntryService, Staging staging,
+		SegmentsEntryService segmentsEntryService,
 		StagingGroupHelper stagingGroupHelper,
 		WorkflowDefinitionLinkLocalService workflowDefinitionLinkLocalService) {
 
@@ -217,7 +212,6 @@ public class ContentPageEditorDisplayContext {
 			layoutPageTemplateEntryLocalService;
 		_layoutPageTemplateEntryService = layoutPageTemplateEntryService;
 		_layoutPermission = layoutPermission;
-		_layoutSetLocalService = layoutSetLocalService;
 		_pageEditorConfiguration = pageEditorConfiguration;
 		this.portal = portal;
 		_portletResourcePermission = portletResourcePermission;
@@ -228,7 +222,6 @@ public class ContentPageEditorDisplayContext {
 		this.segmentsExperienceLocalService = segmentsExperienceLocalService;
 		_segmentsExperimentRelLocalService = segmentsExperimentRelLocalService;
 		_segmentsEntryService = segmentsEntryService;
-		_staging = staging;
 		_workflowDefinitionLinkLocalService =
 			workflowDefinitionLinkLocalService;
 
@@ -310,7 +303,9 @@ public class ContentPageEditorDisplayContext {
 			).put(
 				"availableSegmentsEntries", _getAvailableSegmentsEntries()
 			).put(
-				"availableViewportSizes", _getAvailableViewportSizes()
+				"availableViewportSizes",
+				ViewportSizeUtil.getAvailableViewportSizesMap(
+					httpServletRequest)
 			).put(
 				"changeMasterLayoutURL",
 				getFragmentEntryActionURL(
@@ -1457,34 +1452,6 @@ public class ContentPageEditorDisplayContext {
 		return availableSegmentsEntries;
 	}
 
-	private Map<String, Map<String, Object>> _getAvailableViewportSizes() {
-		Map<String, Map<String, Object>> availableViewportSizesMap =
-			new LinkedHashMap<>();
-
-		for (ViewportSize viewportSize :
-				ListUtil.sort(
-					Arrays.asList(ViewportSize.values()),
-					Comparator.comparingInt(ViewportSize::getOrder))) {
-
-			availableViewportSizesMap.put(
-				viewportSize.getViewportSizeId(),
-				HashMapBuilder.<String, Object>put(
-					"icon", viewportSize.getIcon()
-				).put(
-					"label",
-					language.get(httpServletRequest, viewportSize.getLabel())
-				).put(
-					"maxWidth", viewportSize.getMaxWidth()
-				).put(
-					"minWidth", viewportSize.getMinWidth()
-				).put(
-					"sizeId", viewportSize.getViewportSizeId()
-				).build());
-		}
-
-		return availableViewportSizesMap;
-	}
-
 	private String _getBackURL() {
 		Group scopeGroup = themeDisplay.getScopeGroup();
 
@@ -2476,7 +2443,6 @@ public class ContentPageEditorDisplayContext {
 	private final LayoutPageTemplateEntryService
 		_layoutPageTemplateEntryService;
 	private final LayoutPermission _layoutPermission;
-	private final LayoutSetLocalService _layoutSetLocalService;
 	private LayoutStructure _layoutStructure;
 	private Integer _layoutType;
 	private Layout _masterLayout;
@@ -2494,7 +2460,6 @@ public class ContentPageEditorDisplayContext {
 	private final SegmentsExperimentRelLocalService
 		_segmentsExperimentRelLocalService;
 	private List<Map<String, Object>> _sidebarPanels;
-	private final Staging _staging;
 	private String _styleBookEntryERC;
 	private ItemSelectorCriterion _urlItemSelectorCriterion;
 	private final WorkflowDefinitionLinkLocalService

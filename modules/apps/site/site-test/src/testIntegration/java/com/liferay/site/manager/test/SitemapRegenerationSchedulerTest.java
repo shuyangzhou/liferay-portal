@@ -1113,6 +1113,10 @@ public class SitemapRegenerationSchedulerTest {
 					journalArticle.getDDMStructureKey(), true,
 					WorkflowConstants.STATUS_APPROVED);
 
+			_assetDisplayPageEntryLocalService.deleteAssetDisplayPageEntry(
+				_group.getGroupId(), classNameId,
+				journalArticle.getResourcePrimKey());
+
 			_deleteSiteSitemapRegenerationEntries();
 
 			_updateJournalArticle(journalArticle, layout2.getUuid());

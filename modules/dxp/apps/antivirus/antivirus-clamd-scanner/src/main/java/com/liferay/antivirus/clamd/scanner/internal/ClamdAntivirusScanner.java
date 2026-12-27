@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.util.Validator;
 import fi.solita.clamav.ClamAVClient;
 import fi.solita.clamav.ClamAVSizeLimitException;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -47,40 +48,13 @@ public class ClamdAntivirusScanner implements AntivirusScanner {
 
 	@Override
 	public void scan(byte[] bytes) throws AntivirusScannerException {
-		try {
-			byte[] reply = _clamdClient.scan(bytes);
-
-			if (!ClamAVClient.isCleanReply(reply)) {
-				throw new AntivirusVirusFoundException(
-					"Virus detected in byte array", _getVirusName(reply));
-			}
-		}
-		catch (ClamAVSizeLimitException clamAVSizeLimitException) {
-			throw new AntivirusScannerException(
-				AntivirusScannerException.SIZE_LIMIT_EXCEEDED,
-				clamAVSizeLimitException);
-		}
-		catch (IOException ioException) {
-			throw new AntivirusScannerException(
-				AntivirusScannerException.PROCESS_FAILURE, ioException);
-		}
+		_scan(new ByteArrayInputStream(bytes), "byte array");
 	}
 
 	@Override
 	public void scan(File file) throws AntivirusScannerException {
 		try (InputStream inputStream = new FileInputStream(file)) {
-			byte[] reply = _clamdClient.scan(inputStream);
-
-			if (!ClamAVClient.isCleanReply(reply)) {
-				throw new AntivirusVirusFoundException(
-					"Virus detected in " + file.getAbsolutePath(),
-					_getVirusName(reply));
-			}
-		}
-		catch (ClamAVSizeLimitException clamAVSizeLimitException) {
-			throw new AntivirusScannerException(
-				AntivirusScannerException.SIZE_LIMIT_EXCEEDED,
-				clamAVSizeLimitException);
+			_scan(inputStream, file.getAbsolutePath());
 		}
 		catch (IOException ioException) {
 			throw new AntivirusScannerException(
@@ -90,23 +64,7 @@ public class ClamdAntivirusScanner implements AntivirusScanner {
 
 	@Override
 	public void scan(InputStream inputStream) throws AntivirusScannerException {
-		try {
-			byte[] reply = _clamdClient.scan(inputStream);
-
-			if (!ClamAVClient.isCleanReply(reply)) {
-				throw new AntivirusVirusFoundException(
-					"Virus detected in stream", _getVirusName(reply));
-			}
-		}
-		catch (ClamAVSizeLimitException clamAVSizeLimitException) {
-			throw new AntivirusScannerException(
-				AntivirusScannerException.SIZE_LIMIT_EXCEEDED,
-				clamAVSizeLimitException);
-		}
-		catch (IOException ioException) {
-			throw new AntivirusScannerException(
-				AntivirusScannerException.PROCESS_FAILURE, ioException);
-		}
+		_scan(inputStream, "stream");
 	}
 
 	@Activate
@@ -132,6 +90,28 @@ public class ClamdAntivirusScanner implements AntivirusScanner {
 
 		return virusName.substring(
 			"stream: ".length(), virusName.length() - (" FOUND".length() + 1));
+	}
+
+	private void _scan(InputStream inputStream, String source)
+		throws AntivirusScannerException {
+
+		try {
+			byte[] reply = _clamdClient.scan(inputStream);
+
+			if (!ClamAVClient.isCleanReply(reply)) {
+				throw new AntivirusVirusFoundException(
+					"Virus detected in " + source, _getVirusName(reply));
+			}
+		}
+		catch (ClamAVSizeLimitException clamAVSizeLimitException) {
+			throw new AntivirusScannerException(
+				AntivirusScannerException.SIZE_LIMIT_EXCEEDED,
+				clamAVSizeLimitException);
+		}
+		catch (IOException ioException) {
+			throw new AntivirusScannerException(
+				AntivirusScannerException.PROCESS_FAILURE, ioException);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

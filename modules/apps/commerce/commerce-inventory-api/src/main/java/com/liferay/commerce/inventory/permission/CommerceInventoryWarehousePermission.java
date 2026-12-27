@@ -36,9 +36,4 @@ public interface CommerceInventoryWarehousePermission {
 			long commerceInventoryWarehouseId, String actionId)
 		throws PortalException;
 
-	public boolean contains(
-			PermissionChecker permissionChecker,
-			long[] commerceInventoryWarehouseIds, String actionId)
-		throws PortalException;
-
 }

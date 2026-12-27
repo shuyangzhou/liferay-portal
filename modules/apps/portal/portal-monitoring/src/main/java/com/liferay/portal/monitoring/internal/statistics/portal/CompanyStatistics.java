@@ -62,10 +62,6 @@ public class CompanyStatistics
 		return _requestStatistics;
 	}
 
-	public long getStartTime() {
-		return _START_TIME;
-	}
-
 	public long getUptime() {
 		return System.currentTimeMillis() - _START_TIME;
 	}
@@ -101,7 +97,8 @@ public class CompanyStatistics
 		if (_maxTime < duration) {
 			_maxTime = duration;
 		}
-		else if (_minTime > duration) {
+
+		if ((_minTime == 0) || (_minTime > duration)) {
 			_minTime = duration;
 		}
 	}

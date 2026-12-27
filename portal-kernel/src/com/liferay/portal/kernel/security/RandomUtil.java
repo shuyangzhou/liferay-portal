@@ -82,10 +82,6 @@ public class RandomUtil {
 		}
 	}
 
-	public static String shuffle(String s) {
-		return shuffle(_supplier.get(), s);
-	}
-
 	protected static void setSupplier(Supplier<Random> supplier) {
 		_supplier = supplier;
 	}

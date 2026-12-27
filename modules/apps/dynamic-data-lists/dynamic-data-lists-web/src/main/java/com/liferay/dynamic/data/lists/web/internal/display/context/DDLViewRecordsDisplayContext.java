@@ -208,10 +208,6 @@ public class DDLViewRecordsDisplayContext {
 		return _ddmFormFields;
 	}
 
-	public DDMStructure getDDMStructure() {
-		return _ddmStructure;
-	}
-
 	public String getDisplayStyle() {
 		return "list";
 	}

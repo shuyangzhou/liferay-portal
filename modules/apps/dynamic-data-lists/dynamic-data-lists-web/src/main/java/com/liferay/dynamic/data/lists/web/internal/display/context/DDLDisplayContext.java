@@ -22,7 +22,6 @@ import com.liferay.dynamic.data.lists.web.internal.search.RecordSetSearch;
 import com.liferay.dynamic.data.lists.web.internal.security.permission.resource.DDLPermission;
 import com.liferay.dynamic.data.lists.web.internal.security.permission.resource.DDLRecordSetPermission;
 import com.liferay.dynamic.data.lists.web.internal.security.permission.resource.DDMTemplatePermission;
-import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.security.permission.DDMPermissionSupport;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
@@ -130,22 +129,6 @@ public class DDLDisplayContext {
 
 		return ddmDisplay.getEditTemplateTitle(
 			_recordSet.getDDMStructure(), null, getLocale());
-	}
-
-	public String getAddRecordLabel() throws PortalException {
-		DDLRecordSet recordSet = getRecordSet();
-
-		String structureName = StringPool.BLANK;
-
-		if (recordSet != null) {
-			DDMStructure ddmStructure = recordSet.getDDMStructure();
-
-			structureName = ddmStructure.getName(_ddlRequestHelper.getLocale());
-		}
-
-		return LanguageUtil.format(
-			_ddlRequestHelper.getRequest(), "add-x",
-			HtmlUtil.escape(structureName), false);
 	}
 
 	public String getCSVExport() {
@@ -530,10 +513,6 @@ public class DDLDisplayContext {
 		return true;
 	}
 
-	public boolean isDisplayPortlet() {
-		return !isAdminPortlet();
-	}
-
 	public boolean isEditable() {
 		if (isAdminPortlet()) {
 			return true;
@@ -560,18 +539,6 @@ public class DDLDisplayContext {
 
 	public boolean isShowAddDDMFormTemplateIcon() throws PortalException {
 		return _isShowAddDDMTemplateIcon();
-	}
-
-	public boolean isShowAddRecordButton() throws PortalException {
-		if (isFormView() || isSpreadsheet()) {
-			return false;
-		}
-
-		if (isEditable() && _hasAddRecordPermission()) {
-			return true;
-		}
-
-		return false;
 	}
 
 	public boolean isShowAddRecordSetIcon() {
@@ -708,17 +675,6 @@ public class DDLDisplayContext {
 		return PrefsParamUtil.getBoolean(
 			_ddlRequestHelper.getPortletPreferences(),
 			_ddlRequestHelper.getRenderRequest(), "spreadsheet");
-	}
-
-	protected List<DropdownItem> getFilterNavigationDropdownItems() {
-		return DropdownItemListBuilder.add(
-			dropdownItem -> {
-				dropdownItem.setActive(true);
-				dropdownItem.setHref(getPortletURL(), "navigation", "all");
-				dropdownItem.setLabel(
-					LanguageUtil.get(_ddlRequestHelper.getRequest(), "all"));
-			}
-		).build();
 	}
 
 	protected String getKeywords() {

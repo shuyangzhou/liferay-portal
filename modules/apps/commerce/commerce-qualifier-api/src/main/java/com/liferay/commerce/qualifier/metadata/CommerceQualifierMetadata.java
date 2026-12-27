@@ -11,7 +11,6 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.model.ClassedModel;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
@@ -34,8 +33,6 @@ public interface CommerceQualifierMetadata<T extends ClassedModel> {
 
 	public OrderByExpression[] getOrderByExpressions(
 		Map<String, ?> targetAttributes);
-
-	public PersistedModelLocalService getPersistedModelLocalService();
 
 	public Column<?, Long> getPrimaryKeyColumn();
 

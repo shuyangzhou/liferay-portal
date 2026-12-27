@@ -17,7 +17,6 @@ import com.liferay.portal.osgi.web.servlet.jsp.compiler.internal.util.ClassPathU
 import java.io.File;
 import java.io.IOException;
 
-import java.net.MalformedURLException;
 import java.net.URL;
 
 import java.nio.file.DirectoryStream;
@@ -105,7 +104,7 @@ public class JavaFileObjectResolver {
 		if (protocol.equals("bundle") || protocol.equals("bundleresource")) {
 			return new BundleJavaFileObject(className, resourceURL);
 		}
-		else if (protocol.equals("jar")) {
+		else if (protocol.equals("jar") || protocol.equals("vfs")) {
 			try {
 				return new JarJavaFileObject(
 					className, ClassPathUtil.getFile(resourceURL),
@@ -113,15 +112,6 @@ public class JavaFileObjectResolver {
 			}
 			catch (IOException ioException) {
 				_log.error(ioException);
-			}
-		}
-		else if (protocol.equals("vfs")) {
-			try {
-				return new VfsJavaFileObject(
-					className, resourceURL, resourceName);
-			}
-			catch (MalformedURLException malformedURLException) {
-				_log.error(malformedURLException);
 			}
 		}
 

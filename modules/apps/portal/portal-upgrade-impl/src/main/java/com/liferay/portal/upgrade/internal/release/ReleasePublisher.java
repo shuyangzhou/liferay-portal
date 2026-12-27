@@ -8,7 +8,7 @@ package com.liferay.portal.upgrade.internal.release;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.model.ReleaseConstants;
 import com.liferay.portal.kernel.module.framework.ModuleServiceLifecycle;
@@ -128,8 +128,8 @@ public class ReleasePublisher {
 			publish(release, false);
 		}
 
-		_serviceRegistration = bundleContext.registerService(
-			ModelListener.class, new ReleaseModelListener(this), null);
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			bundleContext, new ReleaseModelListener(this), null);
 	}
 
 	@Deactivate

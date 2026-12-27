@@ -40,13 +40,13 @@ renderResponse.setTitle(LanguageUtil.get(request, "select-master-page"));
 				<li class="card-page-item card-page-item-asset">
 
 					<%
-					SelectDisplayPageMasterLayoutVerticalCard selectDisplayPageMasterLayoutVerticalCard = new SelectDisplayPageMasterLayoutVerticalCard(masterLayoutPageTemplateEntry, renderRequest, renderResponse);
+					SelectMasterLayoutVerticalCard selectMasterLayoutVerticalCard = new SelectMasterLayoutVerticalCard(masterLayoutPageTemplateEntry, renderRequest, renderResponse);
 					%>
 
 					<clay:vertical-card
 						additionalProps='<%=
 							HashMapBuilder.<String, Object>put(
-								"addDisplayPageURL", selectDisplayPageMasterLayoutVerticalCard.getAddDisplayPageURL()
+								"addDisplayPageURL", selectMasterLayoutVerticalCard.getAddURL("/layout_page_template_admin/add_display_page")
 							).put(
 								"mappingTypes", displayPageDisplayContext.getMappingTypesJSONArray()
 							).put(
@@ -54,7 +54,7 @@ renderResponse.setTitle(LanguageUtil.get(request, "select-master-page"));
 							).build()
 						%>'
 						propsTransformer="{SelectDisplayPageMasterLayoutVerticalCardPropsTransformer} from layout-page-template-admin-web"
-						verticalCard="<%= selectDisplayPageMasterLayoutVerticalCard %>"
+						verticalCard="<%= selectMasterLayoutVerticalCard %>"
 					/>
 				</li>
 

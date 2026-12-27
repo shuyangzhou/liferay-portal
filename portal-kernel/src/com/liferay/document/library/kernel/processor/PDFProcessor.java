@@ -5,11 +5,8 @@
 
 package com.liferay.document.library.kernel.processor;
 
-import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.portal.kernel.model.ImageConstants;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
-import com.liferay.portal.kernel.xml.Element;
 
 import java.io.InputStream;
 
@@ -21,11 +18,6 @@ public interface PDFProcessor {
 	public static final String PREVIEW_TYPE = ImageConstants.TYPE_PNG;
 
 	public static final String THUMBNAIL_TYPE = ImageConstants.TYPE_PNG;
-
-	public void exportGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			Element fileEntryElement)
-		throws Exception;
 
 	public void generateImages(
 			FileVersion sourceFileVersion, FileVersion destinationFileVersion)
@@ -49,18 +41,10 @@ public interface PDFProcessor {
 
 	public boolean hasImages(FileVersion fileVersion);
 
-	public void importGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			FileEntry importedFileEntry, Element fileEntryElement)
-		throws Exception;
-
 	public boolean isDocumentSupported(FileVersion fileVersion);
 
 	public boolean isDocumentSupported(String mimeType);
 
 	public boolean isSupported(String mimeType);
-
-	public void trigger(
-		FileVersion sourceFileVersion, FileVersion destinationFileVersion);
 
 }

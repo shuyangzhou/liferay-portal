@@ -9,8 +9,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.petra.string.CharPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.osgi.web.http.servlet.internal.HttpServletEndpointController;
 import com.liferay.portal.osgi.web.http.servlet.internal.Match;
 import com.liferay.portal.osgi.web.http.servlet.internal.constants.HttpServletConstants;
@@ -33,9 +31,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.framework.InvalidSyntaxException;
-import org.osgi.framework.ServiceReference;
 import org.osgi.service.http.runtime.dto.FilterDTO;
 
 /**
@@ -51,36 +46,11 @@ public class FilterRegistration
 
 		super(filterDTO, serviceHolder.get());
 
-		_classLoader = serviceHolder.getBundleClassLoader();
-
-		ServiceReference<Filter> serviceReference =
-			serviceHolder.getServiceReference();
-
-		String legacyContextFilter = (String)serviceReference.getProperty(
-			"equinox.context.select");
-
-		if (legacyContextFilter == null) {
-			_initDestroyWithContextController = true;
-		}
-		else {
-			org.osgi.framework.Filter filter = null;
-
-			try {
-				filter = FrameworkUtil.createFilter(legacyContextFilter);
-			}
-			catch (InvalidSyntaxException invalidSyntaxException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(invalidSyntaxException);
-				}
-			}
-
-			_initDestroyWithContextController =
-				(filter == null) || liferayContextController.matches(filter);
-		}
-
 		_liferayContextController = liferayContextController;
 		_priority = priority;
 		_serviceHolder = serviceHolder;
+
+		_classLoader = serviceHolder.getBundleClassLoader();
 
 		_patterns = _getPatterns(filterDTO);
 	}
@@ -117,10 +87,6 @@ public class FilterRegistration
 
 	@Override
 	public void destroy() {
-		if (!_initDestroyWithContextController) {
-			return;
-		}
-
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
 				_classLoader)) {
 
@@ -184,10 +150,6 @@ public class FilterRegistration
 	}
 
 	public void init(FilterConfig filterConfig) throws ServletException {
-		if (!_initDestroyWithContextController) {
-			return;
-		}
-
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
 				_classLoader)) {
 
@@ -308,11 +270,7 @@ public class FilterRegistration
 			filterDTO.regexs, Pattern::compile, Pattern.class);
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		FilterRegistration.class);
-
 	private final ClassLoader _classLoader;
-	private final boolean _initDestroyWithContextController;
 	private final LiferayContextController _liferayContextController;
 	private final Pattern[] _patterns;
 	private final int _priority;

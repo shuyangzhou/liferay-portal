@@ -63,15 +63,10 @@ public class DefaultUpgradeTableImpl
 
 					_upgradeColumns[i].setOldValue(oldValue);
 
-					Object newValue = _upgradeColumns[i].getNewValue(oldValue);
-
-					_upgradeColumns[i].setNewValue(newValue);
-
-					appendColumn(sb, newValue, last);
+					appendColumn(
+						sb, _upgradeColumns[i].getNewValue(oldValue), last);
 				}
 				catch (StagnantRowException stagnantRowException) {
-					_upgradeColumns[i].setNewValue(null);
-
 					throw new StagnantRowException(
 						StringBundler.concat(
 							"Column ", columns[i][0], " with value ",

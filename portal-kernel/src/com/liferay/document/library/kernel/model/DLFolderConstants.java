@@ -26,8 +26,6 @@ public class DLFolderConstants {
 
 	public static final long DEFAULT_PARENT_FOLDER_ID = 0;
 
-	public static final String NAME_GENERAL_RESTRICTIONS = "blank";
-
 	public static final int RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW = 1;
 
 	public static final int RESTRICTION_TYPE_INHERIT = 0;
@@ -49,17 +47,6 @@ public class DLFolderConstants {
 		}
 
 		return repositoryId;
-	}
-
-	/**
-	 * Determine the folder ID when no knowledge of it currently exists.
-	 */
-	public static long getFolderId(long groupId, long dataRepositoryId) {
-		if (groupId != dataRepositoryId) {
-			return dataRepositoryId;
-		}
-
-		return DEFAULT_PARENT_FOLDER_ID;
 	}
 
 	public static String getNameInvalidCharacters(String[] charBlacklist) {

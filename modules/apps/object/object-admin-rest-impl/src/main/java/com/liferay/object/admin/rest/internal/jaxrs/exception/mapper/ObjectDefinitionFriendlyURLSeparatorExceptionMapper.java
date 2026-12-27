@@ -7,11 +7,9 @@ package com.liferay.object.admin.rest.internal.jaxrs.exception.mapper;
 
 import com.liferay.object.exception.ObjectDefinitionFriendlyURLSeparatorException;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
 
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
@@ -48,8 +46,5 @@ public class ObjectDefinitionFriendlyURLSeparatorExceptionMapper
 			Response.Status.BAD_REQUEST, null,
 			ObjectDefinitionFriendlyURLSeparatorException.class.getName());
 	}
-
-	@Context
-	private AcceptLanguage _acceptLanguage;
 
 }

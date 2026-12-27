@@ -110,6 +110,90 @@ public class DDMFormValuesToPropertiesConverterTest extends Mockito {
 	}
 
 	@Test
+	public void testArrayNumberValues() {
+		DDMForm ddmForm = new DDMForm();
+
+		ddmForm.addAvailableLocale(_enLocale);
+		ddmForm.setDefaultLocale(_enLocale);
+
+		ddmForm.addDDMFormField(
+			DDMFormTestUtil.createDDMFormField(
+				"Double", "Double", DDMFormFieldType.TEXT, "double", false,
+				true, false));
+		ddmForm.addDDMFormField(
+			DDMFormTestUtil.createDDMFormField(
+				"Float", "Float", DDMFormFieldType.TEXT, "float", false, true,
+				false));
+		ddmForm.addDDMFormField(
+			DDMFormTestUtil.createDDMFormField(
+				"Integer", "Integer", DDMFormFieldType.TEXT, "integer", false,
+				true, false));
+
+		DDMFormValues ddmFormValues = new DDMFormValues(ddmForm);
+
+		ddmFormValues.addAvailableLocale(_enLocale);
+		ddmFormValues.setDefaultLocale(_enLocale);
+
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Double", "1", _enLocale));
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Double", "2.5", _enLocale));
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Float", "1", _enLocale));
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Float", "2.5", _enLocale));
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Integer", "1", _enLocale));
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Integer", "2", _enLocale));
+
+		ExtendedObjectClassDefinition extendedObjectClassDefinition = mock(
+			ExtendedObjectClassDefinition.class);
+
+		ExtendedAttributeDefinition extendedAttributeDefinition1 = mock(
+			ExtendedAttributeDefinition.class);
+
+		whenGetCardinality(extendedAttributeDefinition1, 3);
+		whenGetID(extendedAttributeDefinition1, "Double");
+
+		ExtendedAttributeDefinition extendedAttributeDefinition2 = mock(
+			ExtendedAttributeDefinition.class);
+
+		whenGetCardinality(extendedAttributeDefinition2, 3);
+		whenGetID(extendedAttributeDefinition2, "Float");
+
+		ExtendedAttributeDefinition extendedAttributeDefinition3 = mock(
+			ExtendedAttributeDefinition.class);
+
+		whenGetCardinality(extendedAttributeDefinition3, 3);
+		whenGetID(extendedAttributeDefinition3, "Integer");
+
+		whenGetAttributeDefinitions(
+			extendedObjectClassDefinition,
+			new ExtendedAttributeDefinition[] {
+				extendedAttributeDefinition1, extendedAttributeDefinition2,
+				extendedAttributeDefinition3
+			});
+
+		DDMFormValuesToPropertiesConverter ddmFormValuesToPropertiesConverter =
+			new DDMFormValuesToPropertiesConverter(
+				new ConfigurationModel(
+					null, null, mock(Configuration.class),
+					extendedObjectClassDefinition, false),
+				ddmFormValues, _jsonFactory, _enLocale);
+
+		Dictionary<String, Object> properties =
+			ddmFormValuesToPropertiesConverter.getProperties();
+
+		Assert.assertArrayEquals(
+			new Double[] {1.0, 2.5}, (Double[])properties.get("Double"));
+		Assert.assertArrayEquals(
+			new Float[] {1F, 2.5F}, (Float[])properties.get("Float"));
+		Assert.assertArrayEquals(
+			new Integer[] {1, 2}, (Integer[])properties.get("Integer"));
+	}
+
+	@Test
 	public void testEmptyStringValue() {
 		DDMForm ddmForm = new DDMForm();
 
@@ -160,6 +244,57 @@ public class DDMFormValuesToPropertiesConverterTest extends Mockito {
 
 		Assert.assertEquals(
 			Arrays.toString(stringValues), 0, stringValues.length);
+	}
+
+	@Test
+	public void testEmptyValueArrayLongValues() {
+		DDMForm ddmForm = new DDMForm();
+
+		ddmForm.addAvailableLocale(_enLocale);
+		ddmForm.setDefaultLocale(_enLocale);
+
+		DDMFormField longDDMFormField = DDMFormTestUtil.createDDMFormField(
+			"Long", "Long", DDMFormFieldType.TEXT, "long", false, true, false);
+
+		ddmForm.addDDMFormField(longDDMFormField);
+
+		DDMFormValues ddmFormValues = new DDMFormValues(ddmForm);
+
+		ddmFormValues.addAvailableLocale(_enLocale);
+		ddmFormValues.setDefaultLocale(_enLocale);
+
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Long", "1", _enLocale));
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Long", "", _enLocale));
+		ddmFormValues.addDDMFormFieldValue(
+			createDDMFormFieldValue("Long", "2", _enLocale));
+
+		ExtendedObjectClassDefinition extendedObjectClassDefinition = mock(
+			ExtendedObjectClassDefinition.class);
+
+		ExtendedAttributeDefinition extendedAttributeDefinition = mock(
+			ExtendedAttributeDefinition.class);
+
+		whenGetAttributeDefinitions(
+			extendedObjectClassDefinition,
+			new ExtendedAttributeDefinition[] {extendedAttributeDefinition});
+		whenGetCardinality(extendedAttributeDefinition, 3);
+		whenGetID(extendedAttributeDefinition, "Long");
+
+		ConfigurationModel configurationModel = new ConfigurationModel(
+			null, null, mock(Configuration.class),
+			extendedObjectClassDefinition, false);
+
+		DDMFormValuesToPropertiesConverter ddmFormValuesToPropertiesConverter =
+			new DDMFormValuesToPropertiesConverter(
+				configurationModel, ddmFormValues, _jsonFactory, _enLocale);
+
+		Dictionary<String, Object> properties =
+			ddmFormValuesToPropertiesConverter.getProperties();
+
+		Assert.assertArrayEquals(
+			new Long[] {1L, 2L}, (Long[])properties.get("Long"));
 	}
 
 	@Test

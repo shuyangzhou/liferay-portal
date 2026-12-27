@@ -28,16 +28,6 @@ public class TrashHelperImpl implements TrashHelper {
 	}
 
 	@Override
-	public String getOriginalTitle(String title, String paramName) {
-		return _trashHelper.getOriginalTitle(title, paramName);
-	}
-
-	@Override
-	public String getTrashTitle(long entryId) {
-		return _trashHelper.getTrashTitle(entryId);
-	}
-
-	@Override
 	public PortletURL getViewContentURL(
 			HttpServletRequest httpServletRequest, String className,
 			long classPK)
@@ -55,11 +45,6 @@ public class TrashHelperImpl implements TrashHelper {
 	@Override
 	public boolean isInTrashExplicitly(TrashedModel trashedModel) {
 		return _trashHelper.isInTrashExplicitly(trashedModel);
-	}
-
-	@Override
-	public boolean isInTrashImplicitly(TrashedModel trashedModel) {
-		return _trashHelper.isInTrashImplicitly(trashedModel);
 	}
 
 	@Reference

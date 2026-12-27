@@ -8,12 +8,31 @@ package com.liferay.layout.locked.layouts.web.internal.display.context;
 /**
  * @author Lourdes Fernández Besada
  */
-public interface LockedLayoutsConfigurationDisplayContext {
+public class LockedLayoutsConfigurationDisplayContext {
 
-	public int getAutosaveMinutes();
+	public LockedLayoutsConfigurationDisplayContext(
+		boolean allowAutomaticUnlockingProcess, int autosaveMinutes,
+		boolean hasConfiguration) {
 
-	public boolean hasConfiguration();
+		_allowAutomaticUnlockingProcess = allowAutomaticUnlockingProcess;
+		_autosaveMinutes = autosaveMinutes;
+		_hasConfiguration = hasConfiguration;
+	}
 
-	public boolean isAllowAutomaticUnlockingProcess();
+	public int getAutosaveMinutes() {
+		return _autosaveMinutes;
+	}
+
+	public boolean hasConfiguration() {
+		return _hasConfiguration;
+	}
+
+	public boolean isAllowAutomaticUnlockingProcess() {
+		return _allowAutomaticUnlockingProcess;
+	}
+
+	private final boolean _allowAutomaticUnlockingProcess;
+	private final int _autosaveMinutes;
+	private final boolean _hasConfiguration;
 
 }

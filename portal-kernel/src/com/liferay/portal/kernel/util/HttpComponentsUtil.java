@@ -325,9 +325,9 @@ public class HttpComponentsUtil {
 			}
 
 			for (String param : params) {
-				String[] kvp = StringUtil.split(param, CharPool.EQUAL);
+				String[] kvp = _splitParameter(param);
 
-				if ((kvp.length == 2) && kvp[0].equals(name)) {
+				if (kvp[0].equals(name) && !kvp[1].isEmpty()) {
 					return kvp[1];
 				}
 			}
@@ -663,32 +663,10 @@ public class HttpComponentsUtil {
 				continue;
 			}
 
-			String[] kvp = StringUtil.split(parameter, CharPool.EQUAL);
-
-			if (kvp.length == 0) {
-				continue;
-			}
+			String[] kvp = _splitParameter(parameter);
 
 			String key = kvp[0];
-
-			String value = StringPool.BLANK;
-
-			if (kvp.length > 1) {
-				try {
-					value = decodeURL(kvp[1]);
-				}
-				catch (IllegalArgumentException illegalArgumentException) {
-					if (_log.isInfoEnabled()) {
-						_log.info(
-							StringBundler.concat(
-								"Skipping parameter with key ", key,
-								" because of invalid value ", kvp[1]),
-							illegalArgumentException);
-					}
-
-					continue;
-				}
-			}
+			String value = decodeURL(kvp[1]);
 
 			String[] values = parameterMap.get(key);
 
@@ -824,6 +802,12 @@ public class HttpComponentsUtil {
 
 		String anchor = array[1];
 
+		pos = url.indexOf(CharPool.QUESTION);
+
+		if (pos == -1) {
+			return url + anchor;
+		}
+
 		StringBundler sb = new StringBundler();
 
 		sb.append(url.substring(0, pos + 1));
@@ -836,15 +820,9 @@ public class HttpComponentsUtil {
 				continue;
 			}
 
-			String[] kvp = StringUtil.split(parameter, CharPool.EQUAL);
+			String[] kvp = _splitParameter(parameter);
 
 			String key = kvp[0];
-
-			String value = StringPool.BLANK;
-
-			if (kvp.length > 1) {
-				value = kvp[1];
-			}
 
 			if (key.equals(name)) {
 				continue;
@@ -852,7 +830,7 @@ public class HttpComponentsUtil {
 
 			sb.append(key);
 			sb.append(StringPool.EQUAL);
-			sb.append(value);
+			sb.append(kvp[1]);
 			sb.append(StringPool.AMPERSAND);
 		}
 
@@ -1020,6 +998,12 @@ public class HttpComponentsUtil {
 
 		String anchor = array[1];
 
+		pos = url.indexOf(CharPool.QUESTION);
+
+		if (pos == -1) {
+			return url + anchor;
+		}
+
 		String queryString = url.substring(pos + 1);
 
 		if (Validator.isNull(queryString)) {
@@ -1114,6 +1098,20 @@ public class HttpComponentsUtil {
 		sb.setIndex(sb.index() - 1);
 
 		return sb.toString();
+	}
+
+	private static String[] _splitParameter(String parameter) {
+		parameter = parameter.trim();
+
+		int index = parameter.indexOf(CharPool.EQUAL);
+
+		if (index == -1) {
+			return new String[] {parameter, StringPool.BLANK};
+		}
+
+		return new String[] {
+			parameter.substring(0, index), parameter.substring(index + 1)
+		};
 	}
 
 	private static final String _TEMP_PLUS = "_LIFERAY_TEMP_PLUS_";

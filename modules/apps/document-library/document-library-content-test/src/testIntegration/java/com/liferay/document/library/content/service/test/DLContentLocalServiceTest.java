@@ -188,6 +188,19 @@ public class DLContentLocalServiceTest {
 			_companyId, _repositoryId, path, StringPool.BLANK);
 
 		Assert.assertEquals(addDLContent2, getDLContent2);
+
+		_dlContentLocalService.addContent(
+			_companyId, _repositoryId, path, "1.9",
+			new UnsyncByteArrayInputStream(_DATA_VERSION_1));
+
+		DLContent addDLContent3 = _dlContentLocalService.addContent(
+			_companyId, _repositoryId, path, "1.10",
+			new UnsyncByteArrayInputStream(_DATA_VERSION_2));
+
+		DLContent getDLContent3 = _dlContentLocalService.getContent(
+			_companyId, _repositoryId, path, StringPool.BLANK);
+
+		Assert.assertEquals(addDLContent3, getDLContent3);
 	}
 
 	@Test

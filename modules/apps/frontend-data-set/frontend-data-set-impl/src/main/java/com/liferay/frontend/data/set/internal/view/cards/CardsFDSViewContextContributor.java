@@ -11,8 +11,6 @@ import com.liferay.frontend.data.set.view.FDSViewContextContributor;
 import com.liferay.frontend.data.set.view.cards.BaseCardsFDSView;
 import com.liferay.frontend.data.set.view.cards.FDSCardSchema;
 import com.liferay.frontend.data.set.view.cards.FDSCardSchemaLabelField;
-import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -67,14 +65,9 @@ public class CardsFDSViewContextContributor
 						return null;
 					}
 
-					JSONArray jsonArray = JSONUtil.putAll();
-
-					TransformUtil.transform(
+					return JSONUtil.toJSONArray(
 						fdsCardSchemaLabelFieldList,
-						fdsCardSchemaLabelField -> jsonArray.put(
-							fdsCardSchemaLabelField.toJSONObject()));
-
-					return jsonArray;
+						FDSCardSchemaLabelField::toJSONObject);
 				}
 			).put(
 				"link", baseCardsFDSView.getLink()

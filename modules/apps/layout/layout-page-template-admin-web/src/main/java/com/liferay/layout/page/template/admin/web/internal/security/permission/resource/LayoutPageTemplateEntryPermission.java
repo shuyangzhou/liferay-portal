@@ -16,19 +16,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
  */
 public class LayoutPageTemplateEntryPermission {
 
-	public static void check(
-			PermissionChecker permissionChecker, long layoutPageTemplateEntryId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<LayoutPageTemplateEntry>
-			modelResourcePermission =
-				_layoutPageTemplateEntryModelResourcePermissionSnapshot.get();
-
-		modelResourcePermission.check(
-			permissionChecker, layoutPageTemplateEntryId, actionId);
-	}
-
 	public static boolean contains(
 			PermissionChecker permissionChecker,
 			LayoutPageTemplateEntry layoutPageTemplateEntry, String actionId)
@@ -40,19 +27,6 @@ public class LayoutPageTemplateEntryPermission {
 
 		return modelResourcePermission.contains(
 			permissionChecker, layoutPageTemplateEntry, actionId);
-	}
-
-	public static boolean contains(
-			PermissionChecker permissionChecker, long layoutPageTemplateEntryId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<LayoutPageTemplateEntry>
-			modelResourcePermission =
-				_layoutPageTemplateEntryModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, layoutPageTemplateEntryId, actionId);
 	}
 
 	private static final Snapshot

@@ -35,15 +35,11 @@ import com.liferay.portal.kernel.cookies.CookiesManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
-
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -230,22 +226,6 @@ public class CPCompareContentHelperImpl implements CPCompareContentHelper {
 
 		return _cpDefinitionHelper.getDefaultImageFileURL(
 			commerceAccountId, cpDefinitionId);
-	}
-
-	@Override
-	public String getDeleteCompareProductURL(
-		long cpDefinitionId, RenderRequest renderRequest,
-		RenderResponse renderResponse) {
-
-		return PortletURLBuilder.createActionURL(
-			renderResponse
-		).setActionName(
-			"/cp_compare_content_mini_web/delete_compare_product"
-		).setRedirect(
-			_portal.getCurrentURL(renderRequest)
-		).setParameter(
-			"cpDefinitionId", cpDefinitionId
-		).buildString();
 	}
 
 	@Override

@@ -260,9 +260,9 @@ public class KnowledgeBaseAttachmentResourceTest
 		KnowledgeBaseAttachment knowledgeBaseAttachment =
 			super.randomKnowledgeBaseAttachment();
 
-		_tempFileName = FileUtil.createTempFileName();
+		File file = FileUtil.createTempFile();
 
-		File file = new File(_tempFileName);
+		_tempFileName = file.getPath();
 
 		knowledgeBaseAttachment.setTitle(file.getName());
 

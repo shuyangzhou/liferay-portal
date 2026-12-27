@@ -26,8 +26,10 @@ import com.liferay.wiki.engine.BaseWikiEngine;
 import com.liferay.wiki.engine.WikiEngine;
 import com.liferay.wiki.exception.NoSuchNodeException;
 import com.liferay.wiki.exception.PageContentException;
+import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiNodeLocalService;
+import com.liferay.wiki.service.WikiPageLocalService;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -170,9 +172,22 @@ public class HtmlEngine extends BaseWikiEngine {
 			}
 
 			try {
-				_wikiNodeLocalService.getNode(page.getGroupId(), nodeName);
+				WikiNode wikiNode = _wikiNodeLocalService.getNode(
+					page.getGroupId(), nodeName);
 
-				links.put(StringUtil.toLowerCase(title), Boolean.TRUE);
+				if (wikiNode.getNodeId() != page.getNodeId()) {
+					continue;
+				}
+
+				int count = _wikiPageLocalService.getPagesCount(
+					page.getNodeId(), title, true);
+
+				if (count > 0) {
+					links.put(StringUtil.toLowerCase(title), Boolean.TRUE);
+				}
+				else {
+					links.put(title, Boolean.FALSE);
+				}
 			}
 			catch (NoSuchNodeException noSuchNodeException) {
 				if (_log.isWarnEnabled()) {
@@ -202,5 +217,8 @@ public class HtmlEngine extends BaseWikiEngine {
 
 	@Reference
 	private WikiNodeLocalService _wikiNodeLocalService;
+
+	@Reference
+	private WikiPageLocalService _wikiPageLocalService;
 
 }

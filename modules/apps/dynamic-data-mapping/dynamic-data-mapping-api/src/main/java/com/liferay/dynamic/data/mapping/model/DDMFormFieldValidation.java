@@ -65,16 +65,6 @@ public class DDMFormFieldValidation implements Serializable {
 		return _ddmFormFieldValidationExpression;
 	}
 
-	/**
-	 * @deprecated As of Mueller (7.2.x), replaced by {@link
-	 *             #getErrorMessageLocalizedValue()}
-	 */
-	@Deprecated
-	public String getErrorMessage() {
-		return _errorMessageLocalizedValue.getString(
-			_errorMessageLocalizedValue.getDefaultLocale());
-	}
-
 	public LocalizedValue getErrorMessageLocalizedValue() {
 		return _errorMessageLocalizedValue;
 	}
@@ -105,20 +95,6 @@ public class DDMFormFieldValidation implements Serializable {
 		DDMFormFieldValidationExpression ddmFormFieldValidationExpression) {
 
 		_ddmFormFieldValidationExpression = ddmFormFieldValidationExpression;
-	}
-
-	/**
-	 * @deprecated As of Mueller (7.2.x), replaced by {@link
-	 *             #setErrorMessageLocalizedValue(LocalizedValue)}
-	 */
-	@Deprecated
-	public void setErrorMessage(String errorMessage) {
-		LocalizedValue errorMessageLocalizedValue = new LocalizedValue();
-
-		errorMessageLocalizedValue.addString(
-			errorMessageLocalizedValue.getDefaultLocale(), errorMessage);
-
-		setErrorMessageLocalizedValue(errorMessageLocalizedValue);
 	}
 
 	public void setErrorMessageLocalizedValue(

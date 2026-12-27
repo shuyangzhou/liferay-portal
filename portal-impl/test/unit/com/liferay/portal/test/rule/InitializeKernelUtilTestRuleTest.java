@@ -33,7 +33,7 @@ public class InitializeKernelUtilTestRuleTest {
 
 	@Test
 	public void testFileUtil() {
-		Assert.assertNotNull(FileUtil.getFile());
+		Assert.assertEquals("txt", FileUtil.getExtension("test.txt"));
 	}
 
 	@Test

@@ -1009,6 +1009,19 @@
 				Users_Orgs.organizationId IS NULL
 		]]>
 	</sql>
+	<sql id="com.liferay.portal.kernel.service.persistence.UserFinder.joinByUserGroupGroupRole">
+		<![CDATA[
+			INNER JOIN
+				Users_UserGroups ON
+					Users_UserGroups.userId = User_.userId
+			INNER JOIN
+				UserGroupGroupRole ON
+					UserGroupGroupRole.userGroupId = Users_UserGroups.userGroupId
+			WHERE
+				(UserGroupGroupRole.groupId = ?) AND
+				(UserGroupGroupRole.roleId = ?)
+		]]>
+	</sql>
 	<sql id="com.liferay.portal.kernel.service.persistence.UserFinder.joinByUserGroupRole">
 		<![CDATA[
 			INNER JOIN

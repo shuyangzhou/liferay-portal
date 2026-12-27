@@ -109,21 +109,6 @@ public class AssetVocabularySettingsHelperTest {
 	}
 
 	@Test
-	public void testGetRequiredClassTypePKs() {
-		AssetVocabularySettingsHelper vocabularySettingsHelper =
-			getVocabularySettingsHelper(1, 2, false, true);
-
-		long[] classTypePKs =
-			vocabularySettingsHelper.getRequiredClassTypePKs();
-
-		Assert.assertNotNull(classTypePKs);
-		Assert.assertEquals(2, classTypePKs[0]);
-
-		Assert.assertEquals(
-			Arrays.toString(classTypePKs), 1, classTypePKs.length);
-	}
-
-	@Test
 	public void testHasClassNameIdAndClassTypePK() {
 		AssetVocabularySettingsHelper vocabularySettingsHelper =
 			getVocabularySettingsHelper(

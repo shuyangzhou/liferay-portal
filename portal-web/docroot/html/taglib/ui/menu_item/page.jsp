@@ -37,12 +37,6 @@ MenuItem menuItem = (MenuItem)request.getAttribute("liferay-ui:menu_item:menuIte
 			onClick="<%= javaScriptMenuItem.getOnClick() %>"
 			url="javascript:void(0);"
 		/>
-
-		<c:if test="<%= Validator.isNotNull(javaScriptMenuItem.getJavaScript()) %>">
-			<aui:script>
-				<%= javaScriptMenuItem.getJavaScript() %>
-			</aui:script>
-		</c:if>
 	</c:when>
 	<c:when test="<%= menuItem instanceof URLMenuItem %>">
 
@@ -57,7 +51,6 @@ MenuItem menuItem = (MenuItem)request.getAttribute("liferay-ui:menu_item:menuIte
 			method="<%= urlMenuItem.getMethod() %>"
 			target="<%= urlMenuItem.getTarget() %>"
 			url="<%= urlMenuItem.getURL() %>"
-			useDialog="<%= urlMenuItem.isUseDialog() %>"
 		/>
 	</c:when>
 </c:choose>

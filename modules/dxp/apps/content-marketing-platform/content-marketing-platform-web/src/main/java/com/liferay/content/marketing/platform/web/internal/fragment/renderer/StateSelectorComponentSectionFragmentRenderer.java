@@ -44,11 +44,6 @@ public class StateSelectorComponentSectionFragmentRenderer
 	}
 
 	@Override
-	protected String getModuleName() {
-		return "content-marketing-platform-web";
-	}
-
-	@Override
 	protected Map<String, Object> getProps(
 		FragmentRendererContext fragmentRendererContext,
 		HttpServletRequest httpServletRequest) {

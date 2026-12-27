@@ -46,20 +46,12 @@ public final class DLStoreRequest implements Serializable {
 		return _companyId;
 	}
 
-	public String getEntryURL() {
-		return _entryURL;
-	}
-
 	public String getFileExtension() {
 		return _fileExtension;
 	}
 
 	public String getFileName() {
 		return _fileName;
-	}
-
-	public long getNewRepositoryId() {
-		return _newRepositoryId;
 	}
 
 	public long getRepositoryId() {
@@ -103,9 +95,9 @@ public final class DLStoreRequest implements Serializable {
 			}
 
 			return new DLStoreRequest(
-				_className, _classPK, _companyId, _entryURL, _fileExtension,
-				_fileName, _newRepositoryId, _repositoryId, _size,
-				_sourceFileName, _validateFileExtension, _versionLabel);
+				_className, _classPK, _companyId, _fileExtension, _fileName,
+				_repositoryId, _size, _sourceFileName, _validateFileExtension,
+				_versionLabel);
 		}
 
 		public Builder className(Object object) {
@@ -134,20 +126,8 @@ public final class DLStoreRequest implements Serializable {
 			return this;
 		}
 
-		public Builder entryURL(String entryURL) {
-			_entryURL = entryURL;
-
-			return this;
-		}
-
 		public Builder fileExtension(String fileExtension) {
 			_fileExtension = fileExtension;
-
-			return this;
-		}
-
-		public Builder newRepositoryId(long newRepositoryId) {
-			_newRepositoryId = newRepositoryId;
 
 			return this;
 		}
@@ -185,10 +165,8 @@ public final class DLStoreRequest implements Serializable {
 		private String _className = StringPool.BLANK;
 		private long _classPK = -1;
 		private final long _companyId;
-		private String _entryURL = StringPool.BLANK;
 		private String _fileExtension;
 		private final String _fileName;
-		private long _newRepositoryId = -1;
 		private final long _repositoryId;
 		private long _size = -1;
 		private String _sourceFileName;
@@ -198,18 +176,15 @@ public final class DLStoreRequest implements Serializable {
 	}
 
 	private DLStoreRequest(
-		String className, long classPK, long companyId, String entryURL,
-		String fileExtension, String fileName, long newRepositoryId,
-		long repositoryId, long size, String sourceFileName,
+		String className, long classPK, long companyId, String fileExtension,
+		String fileName, long repositoryId, long size, String sourceFileName,
 		boolean validateFileExtension, String versionLabel) {
 
 		_className = className;
 		_classPK = classPK;
 		_companyId = companyId;
-		_entryURL = entryURL;
 		_fileExtension = fileExtension;
 		_fileName = fileName;
-		_newRepositoryId = newRepositoryId;
 		_repositoryId = repositoryId;
 		_size = size;
 		_sourceFileName = sourceFileName;
@@ -222,10 +197,8 @@ public final class DLStoreRequest implements Serializable {
 	private final String _className;
 	private final long _classPK;
 	private final long _companyId;
-	private final String _entryURL;
 	private final String _fileExtension;
 	private final String _fileName;
-	private final long _newRepositoryId;
 	private final long _repositoryId;
 	private final long _size;
 	private final String _sourceFileName;

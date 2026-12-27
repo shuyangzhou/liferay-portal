@@ -15,29 +15,6 @@ import java.util.Map;
  */
 public class LayoutsLocalPublisherRequest implements Serializable {
 
-	public static final String COMMAND_ALL_PAGES = "ALL_PAGES";
-
-	public static final String COMMAND_SELECTED_PAGES = "SELECTED_PAGES";
-
-	public LayoutsLocalPublisherRequest() {
-	}
-
-	public LayoutsLocalPublisherRequest(
-		String command, long userId, long sourceGroupId, long targetGroupId,
-		boolean privateLayout, Map<Long, Boolean> layoutIdMap,
-		Map<String, String[]> parameterMap, Date startDate, Date endDate) {
-
-		_command = command;
-		_userId = userId;
-		_sourceGroupId = sourceGroupId;
-		_targetGroupId = targetGroupId;
-		_privateLayout = privateLayout;
-		_layoutIdMap = layoutIdMap;
-		_parameterMap = parameterMap;
-		_startDate = startDate;
-		_endDate = endDate;
-	}
-
 	public String getCommand() {
 		return _command;
 	}

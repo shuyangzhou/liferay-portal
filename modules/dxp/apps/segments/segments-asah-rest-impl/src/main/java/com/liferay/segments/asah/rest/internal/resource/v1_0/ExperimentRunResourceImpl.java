@@ -5,11 +5,10 @@
 
 package com.liferay.segments.asah.rest.internal.resource.v1_0;
 
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.segments.asah.rest.dto.v1_0.ExperimentRun;
 import com.liferay.segments.asah.rest.dto.v1_0.ExperimentVariant;
+import com.liferay.segments.asah.rest.internal.util.ExperimentUtil;
 import com.liferay.segments.asah.rest.resource.v1_0.ExperimentRunResource;
 import com.liferay.segments.constants.SegmentsExperimentConstants;
 import com.liferay.segments.model.SegmentsExperiment;
@@ -55,16 +54,7 @@ public class ExperimentRunResourceImpl extends BaseExperimentRunResourceImpl {
 					RoundingMode.HALF_DOWN));
 		}
 
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.popServiceContext();
-
-		if (serviceContext == null) {
-			serviceContext = new ServiceContext();
-		}
-
-		serviceContext.setAttribute("updateAsah", Boolean.FALSE);
-
-		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+		ExperimentUtil.disableUpdateAsah();
 
 		return _toRunExperiment(
 			_segmentsExperimentService.runSegmentsExperiment(

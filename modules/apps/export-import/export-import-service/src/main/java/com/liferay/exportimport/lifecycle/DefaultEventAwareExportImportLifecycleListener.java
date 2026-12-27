@@ -57,7 +57,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 		int processFlag = exportImportLifecycleEvent.getProcessFlag();
 
 		if (code == ExportImportLifecycleConstants.EVENT_LAYOUT_EXPORT_FAILED) {
-			onLayoutExportFailed(
+			_lifecycleListener.onLayoutExportFailed(
 				getPortletDataContextAttribute(attributes),
 				getThrowableAttribute(attributes));
 		}
@@ -65,18 +65,20 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_LAYOUT_EXPORT_STARTED) {
 
-			onLayoutExportStarted(getPortletDataContextAttribute(attributes));
+			_lifecycleListener.onLayoutExportStarted(
+				getPortletDataContextAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
 						EVENT_LAYOUT_EXPORT_SUCCEEDED) {
 
-			onLayoutExportSucceeded(getPortletDataContextAttribute(attributes));
+			_lifecycleListener.onLayoutExportSucceeded(
+				getPortletDataContextAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.EVENT_LAYOUT_IMPORT_FAILED) {
 
-			onLayoutImportFailed(
+			_lifecycleListener.onLayoutImportFailed(
 				getPortletDataContextAttribute(attributes),
 				getThrowableAttribute(attributes));
 		}
@@ -84,7 +86,8 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_LAYOUT_IMPORT_STARTED) {
 
-			onLayoutImportStarted(getPortletDataContextAttribute(attributes));
+			_lifecycleListener.onLayoutImportStarted(
+				getPortletDataContextAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
@@ -97,11 +100,11 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						PROCESS_FLAG_LAYOUT_STAGING_IN_PROCESS)) {
 
-				onLayoutImportProcessFinished(
+				_lifecycleListener.onLayoutImportProcessFinished(
 					getPortletDataContextAttribute(attributes));
 			}
 			else {
-				onLayoutImportSucceeded(
+				_lifecycleListener.onLayoutImportSucceeded(
 					getPortletDataContextAttribute(attributes));
 			}
 		}
@@ -109,7 +112,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PORTLET_EXPORT_FAILED) {
 
-			onPortletExportFailed(
+			_lifecycleListener.onPortletExportFailed(
 				getPortletDataContextAttribute(attributes),
 				getThrowableAttribute(attributes));
 		}
@@ -117,20 +120,21 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PORTLET_EXPORT_STARTED) {
 
-			onPortletExportStarted(getPortletDataContextAttribute(attributes));
+			_lifecycleListener.onPortletExportStarted(
+				getPortletDataContextAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
 						EVENT_PORTLET_EXPORT_SUCCEEDED) {
 
-			onPortletExportSucceeded(
+			_lifecycleListener.onPortletExportSucceeded(
 				getPortletDataContextAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
 						EVENT_PORTLET_IMPORT_FAILED) {
 
-			onPortletImportFailed(
+			_lifecycleListener.onPortletImportFailed(
 				getPortletDataContextAttribute(attributes),
 				getThrowableAttribute(attributes));
 		}
@@ -138,7 +142,8 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PORTLET_IMPORT_STARTED) {
 
-			onPortletImportStarted(getPortletDataContextAttribute(attributes));
+			_lifecycleListener.onPortletImportStarted(
+				getPortletDataContextAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
@@ -151,11 +156,11 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						PROCESS_FLAG_PORTLET_STAGING_IN_PROCESS)) {
 
-				onPortletImportProcessFinished(
+				_lifecycleListener.onPortletImportProcessFinished(
 					getPortletDataContextAttribute(attributes));
 			}
 			else {
-				onPortletImportSucceeded(
+				_lifecycleListener.onPortletImportSucceeded(
 					getPortletDataContextAttribute(attributes));
 			}
 		}
@@ -163,7 +168,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PUBLICATION_LAYOUT_LOCAL_FAILED) {
 
-			onLayoutLocalPublicationFailed(
+			_lifecycleListener.onLayoutLocalPublicationFailed(
 				getExportImportConfigurationAttribute(attributes),
 				getThrowableAttribute(attributes));
 		}
@@ -171,21 +176,21 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PUBLICATION_LAYOUT_LOCAL_STARTED) {
 
-			onLayoutLocalPublicationStarted(
+			_lifecycleListener.onLayoutLocalPublicationStarted(
 				getExportImportConfigurationAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
 						EVENT_PUBLICATION_LAYOUT_LOCAL_SUCCEEDED) {
 
-			onLayoutLocalPublicationSucceeded(
+			_lifecycleListener.onLayoutLocalPublicationSucceeded(
 				getExportImportConfigurationAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
 						EVENT_PUBLICATION_LAYOUT_REMOTE_FAILED) {
 
-			onLayoutRemotePublicationFailed(
+			_lifecycleListener.onLayoutRemotePublicationFailed(
 				getExportImportConfigurationAttribute(attributes),
 				getThrowableAttribute(attributes));
 		}
@@ -193,43 +198,52 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_PUBLICATION_LAYOUT_REMOTE_STARTED) {
 
-			onLayoutRemotePublicationStarted(
+			_lifecycleListener.onLayoutRemotePublicationStarted(
 				getExportImportConfigurationAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
 						EVENT_PUBLICATION_LAYOUT_REMOTE_SUCCEEDED) {
 
-			onLayoutRemotePublicationSucceeded(
+			_lifecycleListener.onLayoutRemotePublicationSucceeded(
 				getExportImportConfigurationAttribute(attributes));
 		}
-		else if (code ==
+		else if ((code ==
 					ExportImportLifecycleConstants.
-						EVENT_PUBLICATION_PORTLET_LOCAL_FAILED) {
+						EVENT_PUBLICATION_PORTLET_LOCAL_FAILED) ||
+				 (code ==
+					 ExportImportLifecycleConstants.
+						 EVENT_PUBLICATION_PORTLET_REMOTE_FAILED)) {
 
-			onPortletPublicationFailed(
+			_lifecycleListener.onPortletPublicationFailed(
 				getExportImportConfigurationAttribute(attributes),
 				getThrowableAttribute(attributes));
 		}
-		else if (code ==
+		else if ((code ==
 					ExportImportLifecycleConstants.
-						EVENT_PUBLICATION_PORTLET_LOCAL_STARTED) {
+						EVENT_PUBLICATION_PORTLET_LOCAL_STARTED) ||
+				 (code ==
+					 ExportImportLifecycleConstants.
+						 EVENT_PUBLICATION_PORTLET_REMOTE_STARTED)) {
 
-			onPortletPublicationStarted(
+			_lifecycleListener.onPortletPublicationStarted(
 				getExportImportConfigurationAttribute(attributes));
 		}
-		else if (code ==
+		else if ((code ==
 					ExportImportLifecycleConstants.
-						EVENT_PUBLICATION_PORTLET_LOCAL_SUCCEEDED) {
+						EVENT_PUBLICATION_PORTLET_LOCAL_SUCCEEDED) ||
+				 (code ==
+					 ExportImportLifecycleConstants.
+						 EVENT_PUBLICATION_PORTLET_REMOTE_SUCCEEDED)) {
 
-			onPortletPublicationSucceeded(
+			_lifecycleListener.onPortletPublicationSucceeded(
 				getExportImportConfigurationAttribute(attributes));
 		}
 		else if (code ==
 					ExportImportLifecycleConstants.
 						EVENT_STAGED_MODEL_EXPORT_FAILED) {
 
-			onStagedModelExportFailed(
+			_lifecycleListener.onStagedModelExportFailed(
 				getPortletDataContextAttribute(attributes),
 				getStagedModelAttribute(attributes),
 				getThrowableAttribute(attributes));
@@ -238,7 +252,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_STAGED_MODEL_EXPORT_STARTED) {
 
-			onStagedModelExportStarted(
+			_lifecycleListener.onStagedModelExportStarted(
 				getPortletDataContextAttribute(attributes),
 				getStagedModelAttribute(attributes));
 		}
@@ -246,7 +260,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_STAGED_MODEL_EXPORT_SUCCEEDED) {
 
-			onStagedModelExportSucceeded(
+			_lifecycleListener.onStagedModelExportSucceeded(
 				getPortletDataContextAttribute(attributes),
 				getStagedModelAttribute(attributes));
 		}
@@ -254,7 +268,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_STAGED_MODEL_IMPORT_FAILED) {
 
-			onStagedModelImportFailed(
+			_lifecycleListener.onStagedModelImportFailed(
 				getPortletDataContextAttribute(attributes),
 				getStagedModelAttribute(attributes),
 				getThrowableAttribute(attributes));
@@ -263,7 +277,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_STAGED_MODEL_IMPORT_STARTED) {
 
-			onStagedModelImportStarted(
+			_lifecycleListener.onStagedModelImportStarted(
 				getPortletDataContextAttribute(attributes),
 				getStagedModelAttribute(attributes));
 		}
@@ -271,7 +285,7 @@ public class DefaultEventAwareExportImportLifecycleListener
 					ExportImportLifecycleConstants.
 						EVENT_STAGED_MODEL_IMPORT_SUCCEEDED) {
 
-			onStagedModelImportSucceeded(
+			_lifecycleListener.onStagedModelImportSucceeded(
 				getPortletDataContextAttribute(attributes),
 				getStagedModelAttribute(attributes));
 		}
@@ -318,225 +332,6 @@ public class DefaultEventAwareExportImportLifecycleListener
 
 	protected Throwable getThrowableAttribute(List<Serializable> attributes) {
 		return getAttributeByType(attributes, Throwable.class);
-	}
-
-	protected void onLayoutExportFailed(
-			PortletDataContext portletDataContext, Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onLayoutExportFailed(portletDataContext, throwable);
-	}
-
-	protected void onLayoutExportStarted(PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onLayoutExportStarted(portletDataContext);
-	}
-
-	protected void onLayoutExportSucceeded(
-			PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onLayoutExportSucceeded(portletDataContext);
-	}
-
-	protected void onLayoutImportFailed(
-			PortletDataContext portletDataContext, Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onLayoutImportFailed(portletDataContext, throwable);
-	}
-
-	protected void onLayoutImportProcessFinished(
-			PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onLayoutImportProcessFinished(portletDataContext);
-	}
-
-	protected void onLayoutImportStarted(PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onLayoutImportStarted(portletDataContext);
-	}
-
-	protected void onLayoutImportSucceeded(
-			PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onLayoutImportSucceeded(portletDataContext);
-	}
-
-	protected void onLayoutLocalPublicationFailed(
-			ExportImportConfiguration exportImportConfiguration,
-			Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onLayoutLocalPublicationFailed(
-			exportImportConfiguration, throwable);
-	}
-
-	protected void onLayoutLocalPublicationStarted(
-			ExportImportConfiguration exportImportConfiguration)
-		throws Exception {
-
-		_lifecycleListener.onLayoutLocalPublicationStarted(
-			exportImportConfiguration);
-	}
-
-	protected void onLayoutLocalPublicationSucceeded(
-			ExportImportConfiguration exportImportConfiguration)
-		throws Exception {
-
-		_lifecycleListener.onLayoutLocalPublicationSucceeded(
-			exportImportConfiguration);
-	}
-
-	protected void onLayoutRemotePublicationFailed(
-			ExportImportConfiguration exportImportConfiguration,
-			Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onLayoutRemotePublicationFailed(
-			exportImportConfiguration, throwable);
-	}
-
-	protected void onLayoutRemotePublicationStarted(
-			ExportImportConfiguration exportImportConfiguration)
-		throws Exception {
-
-		_lifecycleListener.onLayoutRemotePublicationStarted(
-			exportImportConfiguration);
-	}
-
-	protected void onLayoutRemotePublicationSucceeded(
-			ExportImportConfiguration exportImportConfiguration)
-		throws Exception {
-
-		_lifecycleListener.onLayoutRemotePublicationSucceeded(
-			exportImportConfiguration);
-	}
-
-	protected void onPortletExportFailed(
-			PortletDataContext portletDataContext, Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onPortletExportFailed(portletDataContext, throwable);
-	}
-
-	protected void onPortletExportStarted(PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onPortletExportStarted(portletDataContext);
-	}
-
-	protected void onPortletExportSucceeded(
-			PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onPortletExportSucceeded(portletDataContext);
-	}
-
-	protected void onPortletImportFailed(
-			PortletDataContext portletDataContext, Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onPortletImportFailed(portletDataContext, throwable);
-	}
-
-	protected void onPortletImportProcessFinished(
-			PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onPortletImportProcessFinished(portletDataContext);
-	}
-
-	protected void onPortletImportStarted(PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onPortletImportStarted(portletDataContext);
-	}
-
-	protected void onPortletImportSucceeded(
-			PortletDataContext portletDataContext)
-		throws Exception {
-
-		_lifecycleListener.onPortletImportSucceeded(portletDataContext);
-	}
-
-	protected void onPortletPublicationFailed(
-			ExportImportConfiguration exportImportConfiguration,
-			Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onPortletPublicationFailed(
-			exportImportConfiguration, throwable);
-	}
-
-	protected void onPortletPublicationStarted(
-			ExportImportConfiguration exportImportConfiguration)
-		throws Exception {
-
-		_lifecycleListener.onPortletPublicationStarted(
-			exportImportConfiguration);
-	}
-
-	protected void onPortletPublicationSucceeded(
-			ExportImportConfiguration exportImportConfiguration)
-		throws Exception {
-
-		_lifecycleListener.onPortletPublicationSucceeded(
-			exportImportConfiguration);
-	}
-
-	protected void onStagedModelExportFailed(
-			PortletDataContext portletDataContext, StagedModel stagedModel,
-			Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onStagedModelExportFailed(
-			portletDataContext, stagedModel, throwable);
-	}
-
-	protected void onStagedModelExportStarted(
-			PortletDataContext portletDataContext, StagedModel stagedModel)
-		throws Exception {
-
-		_lifecycleListener.onStagedModelExportStarted(
-			portletDataContext, stagedModel);
-	}
-
-	protected void onStagedModelExportSucceeded(
-			PortletDataContext portletDataContext, StagedModel stagedModel)
-		throws Exception {
-
-		_lifecycleListener.onStagedModelExportSucceeded(
-			portletDataContext, stagedModel);
-	}
-
-	protected void onStagedModelImportFailed(
-			PortletDataContext portletDataContext, StagedModel stagedModel,
-			Throwable throwable)
-		throws Exception {
-
-		_lifecycleListener.onStagedModelImportFailed(
-			portletDataContext, stagedModel, throwable);
-	}
-
-	protected void onStagedModelImportStarted(
-			PortletDataContext portletDataContext, StagedModel stagedModel)
-		throws Exception {
-
-		_lifecycleListener.onStagedModelImportStarted(
-			portletDataContext, stagedModel);
-	}
-
-	protected void onStagedModelImportSucceeded(
-			PortletDataContext portletDataContext, StagedModel stagedModel)
-		throws Exception {
-
-		_lifecycleListener.onStagedModelImportSucceeded(
-			portletDataContext, stagedModel);
 	}
 
 	private final EventAwareExportImportLifecycleListener _lifecycleListener;

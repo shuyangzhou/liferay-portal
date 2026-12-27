@@ -89,11 +89,6 @@ public class DDLRecordAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return DDLRecord.class.getName();
-	}
-
-	@Override
 	public ClassTypeReader getClassTypeReader() {
 		return new DDLRecordSetClassTypeReader();
 	}

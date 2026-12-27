@@ -24,7 +24,10 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.custom.field.CustomFieldsUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -33,6 +36,7 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -87,10 +91,11 @@ public class AttachmentDTOConverter
 					() -> {
 						Company company = _companyLocalService.getCompany(
 							cpAttachmentFileEntry.getCompanyId());
+						boolean secure = _isSecure();
 
 						String portalURL = _portal.getPortalURL(
 							company.getVirtualHostname(),
-							_portal.getPortalServerPort(false), true);
+							_portal.getPortalServerPort(secure), secure);
 
 						String downloadURL =
 							_commerceMediaResolver.getDownloadURL(
@@ -173,6 +178,19 @@ public class AttachmentDTOConverter
 		}
 
 		return options;
+	}
+
+	private boolean _isSecure() {
+		if (Objects.equals(
+				Http.HTTPS,
+				PropsUtil.get(PropsKeys.PORTAL_INSTANCE_PROTOCOL)) ||
+			Objects.equals(
+				Http.HTTPS, PropsUtil.get(PropsKeys.WEB_SERVER_PROTOCOL))) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference

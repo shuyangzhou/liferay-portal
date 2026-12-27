@@ -116,99 +116,11 @@ public class SecureRandomUtilTest {
 	}
 
 	@Test
-	public void testNextBoolean() throws Exception {
-		AtomicInteger counter = installPredictableRandom();
-
-		for (int i = 0; i < 4096; i++) {
-			byte b = (byte)i;
-
-			if (b < 0) {
-				Assert.assertFalse(SecureRandomUtil.nextBoolean());
-			}
-			else {
-				Assert.assertTrue(SecureRandomUtil.nextBoolean());
-			}
-		}
-
-		getNextBuffer(getBuffer());
-
-		Assert.assertEquals(6144, counter.get());
-	}
-
-	@Test
 	public void testNextByte() throws Exception {
 		AtomicInteger counter = installPredictableRandom();
 
 		for (int i = 0; i < 4096; i++) {
 			Assert.assertEquals((byte)i, SecureRandomUtil.nextByte());
-		}
-
-		getNextBuffer(getBuffer());
-
-		Assert.assertEquals(6144, counter.get());
-	}
-
-	@Test
-	public void testNextDouble() throws Exception {
-		AtomicInteger counter = installPredictableRandom();
-
-		for (int i = 0; i < 512; i++) {
-			byte b = (byte)(i * 8);
-
-			byte[] bytes = new byte[8];
-
-			for (int j = 0; j < 8; j++) {
-				bytes[j] = (byte)(b + j);
-			}
-
-			Assert.assertEquals(
-				BigEndianCodec.getDouble(bytes, 0),
-				SecureRandomUtil.nextDouble(), 0);
-		}
-
-		getNextBuffer(getBuffer());
-
-		Assert.assertEquals(6144, counter.get());
-	}
-
-	@Test
-	public void testNextFloat() throws Exception {
-		AtomicInteger counter = installPredictableRandom();
-
-		for (int i = 0; i < 1024; i++) {
-			byte b = (byte)(i * 4);
-
-			byte[] bytes = new byte[4];
-
-			for (int j = 0; j < 4; j++) {
-				bytes[j] = (byte)(b + j);
-			}
-
-			Assert.assertEquals(
-				BigEndianCodec.getFloat(bytes, 0), SecureRandomUtil.nextFloat(),
-				0);
-		}
-
-		getNextBuffer(getBuffer());
-
-		Assert.assertEquals(6144, counter.get());
-	}
-
-	@Test
-	public void testNextInt() throws Exception {
-		AtomicInteger counter = installPredictableRandom();
-
-		for (int i = 0; i < 1024; i++) {
-			byte b = (byte)(i * 4);
-
-			byte[] bytes = new byte[4];
-
-			for (int j = 0; j < 4; j++) {
-				bytes[j] = (byte)(b + j);
-			}
-
-			Assert.assertEquals(
-				BigEndianCodec.getInt(bytes, 0), SecureRandomUtil.nextInt());
 		}
 
 		getNextBuffer(getBuffer());

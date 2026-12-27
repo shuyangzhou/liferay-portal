@@ -323,14 +323,14 @@ class MBPortlet {
 					return;
 				}
 
-				if (attachments.deleted.length) {
+				if (attachments.deletedCount) {
 					viewRemovedAttachmentsLink.style.display = 'initial';
 					viewRemovedAttachmentsLink.innerText =
 						sub(
-							attachments.deleted.length > 1
+							attachments.deletedCount > 1
 								? RECENTLY_REMOVED_ATTACHMENTS.multiple
 								: RECENTLY_REMOVED_ATTACHMENTS.single,
-							attachments.deleted.length
+							attachments.deletedCount
 						) + ' &raquo';
 				}
 				else {

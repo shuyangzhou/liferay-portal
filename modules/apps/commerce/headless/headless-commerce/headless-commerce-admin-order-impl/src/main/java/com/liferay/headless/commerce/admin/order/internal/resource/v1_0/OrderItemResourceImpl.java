@@ -396,10 +396,7 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 
 		orderItem.setExternalReferenceCode(() -> externalReferenceCode);
 
-		return _addOrderItem(
-			_commerceOrderService.getCommerceOrder(
-				GetterUtil.getLong(orderItem.getOrderId())),
-			orderItem);
+		return _addOrderItem(_getCommerceOrder(orderItem), orderItem);
 	}
 
 	private OrderItem _addOrderItem(
@@ -506,6 +503,29 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 		}
 
 		return _toOrderItem(commerceOrderItem.getCommerceOrderItemId());
+	}
+
+	private CommerceOrder _getCommerceOrder(OrderItem orderItem)
+		throws Exception {
+
+		long orderId = GetterUtil.getLong(orderItem.getOrderId());
+
+		if (orderId > 0) {
+			return _commerceOrderService.getCommerceOrder(orderId);
+		}
+
+		CommerceOrder commerceOrder =
+			_commerceOrderService.fetchCommerceOrderByExternalReferenceCode(
+				orderItem.getOrderExternalReferenceCode(),
+				contextCompany.getCompanyId());
+
+		if (commerceOrder == null) {
+			throw new NoSuchOrderException(
+				"Unable to find order with external reference code " +
+					orderItem.getOrderExternalReferenceCode());
+		}
+
+		return commerceOrder;
 	}
 
 	private Map<String, Serializable> _getExpandoBridgeAttributes(

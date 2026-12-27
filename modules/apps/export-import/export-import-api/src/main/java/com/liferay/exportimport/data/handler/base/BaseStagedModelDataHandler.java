@@ -10,8 +10,6 @@ import com.liferay.changeset.model.ChangesetEntry;
 import com.liferay.changeset.service.ChangesetCollectionLocalServiceUtil;
 import com.liferay.changeset.service.ChangesetEntryLocalServiceUtil;
 import com.liferay.changeset.util.ChangesetThreadLocal;
-import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
-import com.liferay.exportimport.content.processor.ExportImportContentProcessorRegistryUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportClassedModelUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
@@ -200,13 +198,6 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 
 		stagedModelRepository.restoreStagedModel(
 			portletDataContext, stagedModel);
-	}
-
-	protected ExportImportContentProcessor<String>
-		getExportImportContentProcessor(Class<T> clazz) {
-
-		return ExportImportContentProcessorRegistryUtil.
-			getExportImportContentProcessor(clazz.getName());
 	}
 
 	protected StagedModelRepository<T> getStagedModelRepository() {

@@ -16,20 +16,12 @@ public class CommerceReturnThreadLocal {
 		return _markAsCompleted.get();
 	}
 
-	public static boolean isMarkAsProcessed() {
-		return _markAsProcessed.get();
-	}
-
 	public static boolean isSkipCommerceReturnItemContributor() {
 		return _skipCommerceReturnItemContributor.get();
 	}
 
 	public static void setMarkAsCompleted(boolean markAsCompleted) {
 		_markAsCompleted.set(markAsCompleted);
-	}
-
-	public static void setMarkAsProcessed(boolean markAsProcessed) {
-		_markAsProcessed.set(markAsProcessed);
 	}
 
 	public static void setSkipCommerceReturnItemContributor(
@@ -42,10 +34,6 @@ public class CommerceReturnThreadLocal {
 	private static final ThreadLocal<Boolean> _markAsCompleted =
 		new CentralizedThreadLocal<>(
 			CommerceReturnThreadLocal.class + "._markAsCompleted",
-			() -> Boolean.FALSE);
-	private static final ThreadLocal<Boolean> _markAsProcessed =
-		new CentralizedThreadLocal<>(
-			CommerceReturnThreadLocal.class + "._markAsProcessed",
 			() -> Boolean.FALSE);
 	private static final ThreadLocal<Boolean>
 		_skipCommerceReturnItemContributor = new CentralizedThreadLocal<>(

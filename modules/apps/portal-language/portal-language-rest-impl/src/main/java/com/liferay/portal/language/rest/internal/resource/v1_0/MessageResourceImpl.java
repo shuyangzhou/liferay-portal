@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.language.LanguageResources;
 import com.liferay.portal.language.override.model.PLOEntry;
-import com.liferay.portal.language.override.model.PLOEntryModel;
 import com.liferay.portal.language.override.service.PLOEntryService;
 import com.liferay.portal.language.rest.dto.v1_0.Message;
 import com.liferay.portal.language.rest.resource.v1_0.MessageResource;
@@ -35,12 +34,13 @@ import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -138,17 +138,25 @@ public class MessageResourceImpl extends BaseMessageResourceImpl {
 			Map<String, Serializable> parameters, String search)
 		throws Exception {
 
-		List<String> keys = transform(
-			_ploEntryService.getPLOEntries(), PLOEntryModel::getKey);
-
 		String languageId = GetterUtil.getString(parameters.get("languageId"));
+
+		Set<String> keySet = new TreeSet<>(
+			transform(
+				_ploEntryService.getPLOEntries(),
+				ploEntry -> {
+					if (languageId.equals(ploEntry.getLanguageId())) {
+						return ploEntry.getKey();
+					}
+
+					return null;
+				}));
 
 		ResourceBundle resourceBundle = LanguageResources.getResourceBundle(
 			LocaleUtil.fromLanguageId(languageId, true, true));
 
-		keys.addAll(resourceBundle.keySet());
+		keySet.addAll(resourceBundle.keySet());
 
-		Collections.sort(keys);
+		List<String> keys = new ArrayList<>(keySet);
 
 		List<Message> messages = new ArrayList<>();
 
@@ -166,10 +174,6 @@ public class MessageResourceImpl extends BaseMessageResourceImpl {
 				() -> ResourceBundleUtil.getString(resourceBundle, key));
 
 			messages.add(message);
-
-			if (i >= pagination.getEndPosition()) {
-				break;
-			}
 		}
 
 		return Page.of(messages, pagination, keys.size());

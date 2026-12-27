@@ -195,7 +195,7 @@ public class WikiNodeStagedModelDataHandler
 			}
 			else {
 				importedNode = _wikiNodeLocalService.addNode(
-					node.getExternalReferenceCode(), userId,
+					null, userId,
 					_getNodeName(portletDataContext, node, nodeName, 2),
 					node.getDescription(), serviceContext);
 			}

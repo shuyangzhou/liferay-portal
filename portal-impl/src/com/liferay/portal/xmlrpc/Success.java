@@ -20,11 +20,6 @@ public class Success implements Response {
 	}
 
 	@Override
-	public String getDescription() {
-		return _description;
-	}
-
-	@Override
 	public String toString() {
 		return "XML-RPC success " + _description;
 	}

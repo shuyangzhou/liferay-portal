@@ -6,6 +6,7 @@
 package com.liferay.osgi.service.tracker.collections.map.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.osgi.service.tracker.collections.LazyServiceTrackerCustomizer;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -13,15 +14,21 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizer
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.After;
@@ -322,6 +329,251 @@ public class ObjectServiceTrackerMapTest {
 			registerService(new TrackedOne(), "anotherTarget"));
 
 		Assert.assertNull(serviceTrackerMap.getService("aTarget"));
+	}
+
+	@Test
+	public void testGetServiceWithLazyServiceTrackerCustomizer() {
+		List<ServiceReference<?>> serviceReferences = new ArrayList<>();
+
+		BundleContextWrapper bundleContextWrapper = new BundleContextWrapper(
+			_bundleContext) {
+
+			@Override
+			public <S> S getService(ServiceReference<S> serviceReference) {
+				serviceReferences.add(serviceReference);
+
+				return super.getService(serviceReference);
+			}
+
+		};
+
+		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
+			bundleContextWrapper, TrackedOne.class, "target",
+			ServiceTrackerCustomizerFactory.<TrackedOne>lazyService(
+				bundleContextWrapper));
+
+		TrackedOne trackedOne1 = new TrackedOne();
+
+		ServiceRegistration<TrackedOne> serviceRegistration1 = registerService(
+			trackedOne1, 1);
+
+		TrackedOne trackedOne3 = new TrackedOne();
+
+		ServiceRegistration<TrackedOne> serviceRegistration3 = registerService(
+			trackedOne3, 3);
+
+		TrackedOne trackedOne2 = new TrackedOne();
+
+		ServiceRegistration<TrackedOne> serviceRegistration2 = registerService(
+			trackedOne2, 2);
+
+		Assert.assertTrue(_serviceTrackerMap.containsKey("aTarget"));
+		Assert.assertEquals(
+			serviceReferences.toString(), 0, serviceReferences.size());
+
+		Assert.assertSame(
+			trackedOne3, _serviceTrackerMap.getService("aTarget"));
+		Assert.assertSame(
+			trackedOne3, _serviceTrackerMap.getService("aTarget"));
+
+		ServiceReference<TrackedOne> serviceReference3 =
+			serviceRegistration3.getReference();
+
+		Assert.assertEquals(
+			Collections.singletonList(serviceReference3), serviceReferences);
+
+		serviceRegistration3.unregister();
+
+		Map<ServiceReference<?>, AtomicInteger> serviceReferenceCountsMap =
+			bundleContextWrapper.getServiceReferenceCountsMap();
+
+		AtomicInteger serviceReferenceCount = serviceReferenceCountsMap.get(
+			serviceReference3);
+
+		Assert.assertEquals(0, serviceReferenceCount.get());
+
+		Assert.assertEquals(
+			serviceReferences.toString(), 1, serviceReferences.size());
+
+		Assert.assertSame(
+			trackedOne2, _serviceTrackerMap.getService("aTarget"));
+		Assert.assertEquals(
+			Arrays.asList(
+				serviceReference3, serviceRegistration2.getReference()),
+			serviceReferences);
+
+		Dictionary<String, Object> properties = new Hashtable<>();
+
+		properties.put("service.ranking", 4);
+		properties.put("target", "aTarget");
+
+		serviceRegistration1.setProperties(properties);
+
+		Assert.assertEquals(
+			serviceReferences.toString(), 2, serviceReferences.size());
+
+		Assert.assertSame(
+			trackedOne1, _serviceTrackerMap.getService("aTarget"));
+		Assert.assertEquals(
+			Arrays.asList(
+				serviceReference3, serviceRegistration2.getReference(),
+				serviceRegistration1.getReference()),
+			serviceReferences);
+
+		serviceRegistration1.unregister();
+		serviceRegistration2.unregister();
+
+		Collection<AtomicInteger> serviceReferenceCounts =
+			serviceReferenceCountsMap.values();
+
+		Assert.assertEquals(
+			serviceReferenceCounts.toString(), 3,
+			serviceReferenceCounts.size());
+
+		for (AtomicInteger curServiceReferenceCount : serviceReferenceCounts) {
+			Assert.assertEquals(0, curServiceReferenceCount.get());
+		}
+	}
+
+	@Test
+	public void testGetServiceWithLazyServiceTrackerCustomizerInvokesCustomizerOnlyOnce() {
+		AtomicInteger atomicInteger = new AtomicInteger();
+
+		try (ServiceTrackerMap<String, TrackedTwo> serviceTrackerMap =
+				ServiceTrackerMapFactory.openSingleValueMap(
+					_bundleContext, TrackedOne.class, "(target=*)",
+					(serviceReference, emitter) -> {
+						emitter.emit("one");
+						emitter.emit("two");
+					},
+					new LazyServiceTrackerCustomizer<TrackedOne, TrackedTwo>() {
+
+						@Override
+						public TrackedTwo addingService(
+							ServiceReference<TrackedOne> serviceReference) {
+
+							atomicInteger.incrementAndGet();
+
+							return new TrackedTwo(
+								_bundleContext.getService(serviceReference));
+						}
+
+						@Override
+						public void modifiedService(
+							ServiceReference<TrackedOne> serviceReference,
+							TrackedTwo trackedTwo) {
+						}
+
+						@Override
+						public void removedService(
+							ServiceReference<TrackedOne> serviceReference,
+							TrackedTwo trackedTwo) {
+
+							_bundleContext.ungetService(serviceReference);
+						}
+
+					})) {
+
+			TrackedOne trackedOne = new TrackedOne();
+
+			_serviceRegistrations.add(registerService(trackedOne));
+
+			Assert.assertTrue(serviceTrackerMap.containsKey("one"));
+			Assert.assertTrue(serviceTrackerMap.containsKey("two"));
+			Assert.assertEquals(0, atomicInteger.get());
+
+			TrackedTwo trackedTwo = serviceTrackerMap.getService("one");
+
+			Assert.assertSame(trackedOne, trackedTwo.getTrackedOne());
+
+			Assert.assertSame(trackedTwo, serviceTrackerMap.getService("two"));
+
+			Assert.assertEquals(1, atomicInteger.get());
+		}
+	}
+
+	@Test
+	public void testGetServiceWithLazyServiceTrackerCustomizerReturningNull() {
+		AtomicBoolean atomicBoolean = new AtomicBoolean(true);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.osgi.service.tracker.collections.internal.map." +
+					"LazyKeyedServiceReferenceServiceTuple",
+				LoggerTestUtil.WARN);
+			ServiceTrackerMap<String, TrackedTwo> serviceTrackerMap =
+				ServiceTrackerMapFactory.openSingleValueMap(
+					_bundleContext, TrackedOne.class, "target",
+					new LazyServiceTrackerCustomizer<TrackedOne, TrackedTwo>() {
+
+						@Override
+						public TrackedTwo addingService(
+							ServiceReference<TrackedOne> serviceReference) {
+
+							if (Objects.equals(
+									serviceReference.getProperty(
+										"service.ranking"),
+									2) &&
+								atomicBoolean.compareAndSet(true, false)) {
+
+								return null;
+							}
+
+							return new TrackedTwo(
+								_bundleContext.getService(serviceReference));
+						}
+
+						@Override
+						public void modifiedService(
+							ServiceReference<TrackedOne> serviceReference,
+							TrackedTwo trackedTwo) {
+						}
+
+						@Override
+						public void removedService(
+							ServiceReference<TrackedOne> serviceReference,
+							TrackedTwo trackedTwo) {
+
+							_bundleContext.ungetService(serviceReference);
+						}
+
+					})) {
+
+			TrackedOne trackedOne1 = new TrackedOne();
+
+			_serviceRegistrations.add(registerService(trackedOne1, 1));
+
+			TrackedOne trackedOne2 = new TrackedOne();
+
+			ServiceRegistration<TrackedOne> serviceRegistration2 =
+				registerService(trackedOne2, 2);
+
+			_serviceRegistrations.add(serviceRegistration2);
+
+			TrackedTwo trackedTwo = serviceTrackerMap.getService("aTarget");
+
+			Assert.assertSame(trackedOne1, trackedTwo.getTrackedOne());
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to get service " + serviceRegistration2.getReference(),
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+
+			trackedTwo = serviceTrackerMap.getService("aTarget");
+
+			Assert.assertSame(trackedOne2, trackedTwo.getTrackedOne());
+
+			Assert.assertSame(
+				trackedTwo, serviceTrackerMap.getService("aTarget"));
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 	}
 
 	@Test

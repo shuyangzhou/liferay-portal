@@ -276,7 +276,7 @@ public class ObjectEntryImpl extends ObjectEntryBaseImpl {
 		FriendlyURLEntry friendlyURLEntry =
 			FriendlyURLEntryLocalServiceUtil.fetchMainFriendlyURLEntry(
 				ClassNameLocalServiceUtil.getClassNameId(getModelClassName()),
-				getObjectEntryId());
+				getHeadObjectEntryId());
 
 		if (friendlyURLEntry == null) {
 			return null;
@@ -290,7 +290,7 @@ public class ObjectEntryImpl extends ObjectEntryBaseImpl {
 		FriendlyURLEntry friendlyURLEntry =
 			FriendlyURLEntryLocalServiceUtil.fetchMainFriendlyURLEntry(
 				ClassNameLocalServiceUtil.getClassNameId(getModelClassName()),
-				getObjectEntryId());
+				getHeadObjectEntryId());
 
 		if (friendlyURLEntry == null) {
 			return null;

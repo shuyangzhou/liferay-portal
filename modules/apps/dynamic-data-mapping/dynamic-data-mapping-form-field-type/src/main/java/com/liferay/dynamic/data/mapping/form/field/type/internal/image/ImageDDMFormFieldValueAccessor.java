@@ -38,6 +38,11 @@ public class ImageDDMFormFieldValueAccessor
 	implements DDMFormFieldValueAccessor<JSONObject> {
 
 	@Override
+	public JSONObject[] getArrayGenericType() {
+		return new JSONObject[0];
+	}
+
+	@Override
 	public JSONObject getValue(
 		DDMFormFieldValue ddmFormFieldValue, Locale locale) {
 

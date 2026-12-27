@@ -36,6 +36,7 @@ import com.liferay.calendar.recurrence.RecurrenceSerializer;
 import com.liferay.calendar.service.base.CalendarBookingLocalServiceBaseImpl;
 import com.liferay.calendar.service.persistence.CalendarPersistence;
 import com.liferay.calendar.social.CalendarActivityKeys;
+import com.liferay.calendar.util.CalendarBookingIterator;
 import com.liferay.calendar.util.JCalendarUtil;
 import com.liferay.calendar.util.RecurrenceUtil;
 import com.liferay.calendar.workflow.constants.CalendarBookingWorkflowConstants;
@@ -102,6 +103,8 @@ import com.liferay.trash.exception.RestoreEntryException;
 import com.liferay.trash.exception.TrashEntryException;
 import com.liferay.trash.model.TrashEntry;
 import com.liferay.trash.service.TrashEntryLocalService;
+
+import java.text.ParseException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -1882,6 +1885,39 @@ public class CalendarBookingLocalServiceImpl
 		return WorkflowConstants.STATUS_PENDING;
 	}
 
+	private long _getNextStartTime(
+			CalendarBooking calendarBooking, long startTime)
+		throws PortalException {
+
+		calendarBooking = (CalendarBooking)calendarBooking.clone();
+
+		Recurrence recurrence = calendarBooking.getRecurrenceObj();
+
+		recurrence.setExceptionJCalendars(Collections.emptyList());
+
+		calendarBooking.setRecurrence(
+			RecurrenceSerializer.serialize(recurrence));
+
+		try {
+			CalendarBookingIterator calendarBookingIterator =
+				new CalendarBookingIterator(calendarBooking);
+
+			while (calendarBookingIterator.hasNext()) {
+				CalendarBooking calendarBookingInstance =
+					calendarBookingIterator.next();
+
+				if (calendarBookingInstance.getStartTime() >= startTime) {
+					return calendarBookingInstance.getStartTime();
+				}
+			}
+		}
+		catch (ParseException parseException) {
+			throw new PortalException(parseException);
+		}
+
+		return 0;
+	}
+
 	private Calendar _getNotLiveCalendar(Calendar calendar)
 		throws PortalException {
 
@@ -2263,7 +2299,8 @@ public class CalendarBookingLocalServiceImpl
 			matchResult -> {
 				String group = matchResult.group();
 
-				return group.replaceAll(_onAttributePattern.pattern(), "");
+				return Matcher.quoteReplacement(
+					group.replaceAll(_onAttributePattern.pattern(), ""));
 			});
 
 		return string.replaceAll(
@@ -2433,9 +2470,16 @@ public class CalendarBookingLocalServiceImpl
 						splitJCalendar, startTimeJCalendar,
 						recurringCalendarBooking.getTimeZone());
 
+				long nextStartTime = _getNextStartTime(
+					recurringCalendarBooking,
+					newStartTimeJCalendar.getTimeInMillis());
+
+				if (nextStartTime == 0) {
+					return null;
+				}
+
 				return _splitCalendarBookingInstance(
-					userId, recurringCalendarBooking,
-					newStartTimeJCalendar.getTimeInMillis(),
+					userId, recurringCalendarBooking, nextStartTime,
 					recurrenceSplit.getSecondRecurrence());
 			});
 	}
@@ -2682,12 +2726,21 @@ public class CalendarBookingLocalServiceImpl
 			return;
 		}
 
-		Recurrence recurrenceObj = RecurrenceSerializer.deserialize(
-			recurrence, startTimeJCalendar.getTimeZone());
+		Recurrence recurrenceObj = null;
 
-		if ((recurrenceObj.getUntilJCalendar() != null) &&
-			JCalendarUtil.isLaterDay(
-				startTimeJCalendar, recurrenceObj.getUntilJCalendar())) {
+		try {
+			recurrenceObj = RecurrenceSerializer.deserialize(
+				recurrence, startTimeJCalendar.getTimeZone());
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			throw new CalendarBookingRecurrenceException(
+				illegalArgumentException);
+		}
+
+		if ((recurrenceObj == null) ||
+			((recurrenceObj.getUntilJCalendar() != null) &&
+			 JCalendarUtil.isLaterDay(
+				 startTimeJCalendar, recurrenceObj.getUntilJCalendar()))) {
 
 			throw new CalendarBookingRecurrenceException();
 		}

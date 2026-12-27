@@ -55,7 +55,8 @@ public class VerifyMVCActionCommand extends BaseMVCActionCommand {
 		if (mfaUserId == 0) {
 			SessionErrors.add(actionRequest, "sessionExpired");
 
-			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+			actionResponse.setRenderParameter(
+				"mvcPath", "/mfa_verify/error.jsp");
 			actionResponse.setRenderParameter("mvcRenderCommandName", "/");
 
 			return;

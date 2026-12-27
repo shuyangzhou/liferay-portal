@@ -8,8 +8,9 @@ package com.liferay.portal.workflow.web.internal.portlet.tab;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
+import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -18,13 +19,10 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowInstance;
 import com.liferay.portal.kernel.workflow.WorkflowInstanceManagerUtil;
 import com.liferay.portal.workflow.comparator.WorkflowComparatorFactory;
-import com.liferay.portal.workflow.constants.WorkflowPortletKeys;
 import com.liferay.portal.workflow.constants.WorkflowWebKeys;
 import com.liferay.portal.workflow.manager.WorkflowLogManager;
 import com.liferay.portal.workflow.portlet.tab.BaseWorkflowPortletTab;
 import com.liferay.portal.workflow.portlet.tab.WorkflowPortletTab;
-import com.liferay.portal.workflow.web.internal.display.context.MyWorkflowInstanceEditDisplayContext;
-import com.liferay.portal.workflow.web.internal.display.context.MyWorkflowInstanceViewDisplayContext;
 import com.liferay.portal.workflow.web.internal.display.context.WorkflowInstanceEditDisplayContext;
 import com.liferay.portal.workflow.web.internal.display.context.WorkflowInstanceViewDisplayContext;
 import com.liferay.portal.workflow.web.internal.util.WorkflowPreprocessorUtil;
@@ -34,8 +32,6 @@ import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
-
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -95,6 +91,27 @@ public class WorkflowInstancePortletTab extends BaseWorkflowPortletTab {
 		}
 	}
 
+	protected WorkflowInstanceEditDisplayContext
+		createWorkflowInstanceEditDisplayContext(
+			LiferayPortletRequest liferayPortletRequest,
+			LiferayPortletResponse liferayPortletResponse) {
+
+		return new WorkflowInstanceEditDisplayContext(
+			liferayPortletRequest, liferayPortletResponse,
+			workflowComparatorFactory, workflowLogManager);
+	}
+
+	protected WorkflowInstanceViewDisplayContext
+			createWorkflowInstanceViewDisplayContext(
+				LiferayPortletRequest liferayPortletRequest,
+				LiferayPortletResponse liferayPortletResponse)
+		throws PortalException {
+
+		return new WorkflowInstanceViewDisplayContext(
+			liferayPortletRequest, liferayPortletResponse,
+			workflowComparatorFactory, workflowLogManager);
+	}
+
 	@Override
 	protected String getJspPath() {
 		return "/instance/view.jsp";
@@ -113,42 +130,19 @@ public class WorkflowInstancePortletTab extends BaseWorkflowPortletTab {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortalException {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
+		LiferayPortletRequest liferayPortletRequest =
+			portal.getLiferayPortletRequest(renderRequest);
+		LiferayPortletResponse liferayPortletResponse =
+			portal.getLiferayPortletResponse(renderResponse);
 
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		if (Objects.equals(
-				portletDisplay.getPortletName(),
-				WorkflowPortletKeys.USER_WORKFLOW)) {
-
-			renderRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				new MyWorkflowInstanceViewDisplayContext(
-					portal.getLiferayPortletRequest(renderRequest),
-					portal.getLiferayPortletResponse(renderResponse),
-					workflowComparatorFactory, workflowLogManager));
-			renderRequest.setAttribute(
-				WorkflowWebKeys.WORKFLOW_INSTANCE_EDIT_DISPLAY_CONTEXT,
-				new MyWorkflowInstanceEditDisplayContext(
-					portal.getLiferayPortletRequest(renderRequest),
-					portal.getLiferayPortletResponse(renderResponse),
-					workflowComparatorFactory, workflowLogManager));
-		}
-		else {
-			renderRequest.setAttribute(
-				WebKeys.PORTLET_DISPLAY_CONTEXT,
-				new WorkflowInstanceViewDisplayContext(
-					portal.getLiferayPortletRequest(renderRequest),
-					portal.getLiferayPortletResponse(renderResponse),
-					workflowComparatorFactory, workflowLogManager));
-			renderRequest.setAttribute(
-				WorkflowWebKeys.WORKFLOW_INSTANCE_EDIT_DISPLAY_CONTEXT,
-				new WorkflowInstanceEditDisplayContext(
-					portal.getLiferayPortletRequest(renderRequest),
-					portal.getLiferayPortletResponse(renderResponse),
-					workflowComparatorFactory, workflowLogManager));
-		}
+		renderRequest.setAttribute(
+			WebKeys.PORTLET_DISPLAY_CONTEXT,
+			createWorkflowInstanceViewDisplayContext(
+				liferayPortletRequest, liferayPortletResponse));
+		renderRequest.setAttribute(
+			WorkflowWebKeys.WORKFLOW_INSTANCE_EDIT_DISPLAY_CONTEXT,
+			createWorkflowInstanceEditDisplayContext(
+				liferayPortletRequest, liferayPortletResponse));
 	}
 
 	private void _setWorkflowInstanceRenderRequestAttribute(

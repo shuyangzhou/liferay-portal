@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.warehouse.web.internal.portlet.action;
 
-import com.liferay.commerce.exception.NoSuchWarehouseItemException;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemQuantityException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
@@ -54,9 +53,7 @@ public class EditCommerceInventoryWarehouseItemMVCActionCommand
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchWarehouseItemException ||
-				exception instanceof PrincipalException) {
-
+			if (exception instanceof PrincipalException) {
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");

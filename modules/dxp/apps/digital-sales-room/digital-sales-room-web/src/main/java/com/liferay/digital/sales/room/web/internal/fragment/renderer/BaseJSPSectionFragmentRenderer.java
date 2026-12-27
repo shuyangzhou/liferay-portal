@@ -7,8 +7,6 @@ package com.liferay.digital.sales.room.web.internal.fragment.renderer;
 
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 
 import jakarta.servlet.RequestDispatcher;
@@ -27,11 +25,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 public abstract class BaseJSPSectionFragmentRenderer<T>
 	extends BaseSectionFragmentRenderer {
-
-	@Override
-	public String getCollectionKey() {
-		return getLabelKey();
-	}
 
 	@Override
 	public String getLabel(Locale locale) {
@@ -80,10 +73,7 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 			HttpServletRequest httpServletRequest)
 		throws PortalException;
 
-	protected String getJSPPath() {
-		return StringBundler.concat(
-			"/", StringUtil.replace(getLabelKey(), '-', '_'), ".jsp");
-	}
+	protected abstract String getJSPPath();
 
 	protected abstract String getLabelKey();
 

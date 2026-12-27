@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.LocalizationUtil;
@@ -43,25 +42,18 @@ public class SiteNavigationMenuItemUtil {
 			PortletRequest portletRequest, String prefix)
 		throws PortalException {
 
-		Map<String, String[]> parameterMap = portletRequest.getParameterMap();
-
-		String[] localizableParameters = {};
-
-		for (String key : parameterMap.keySet()) {
-			if (key.startsWith(prefix)) {
-				continue;
-			}
-
-			localizableParameters = ArrayUtil.append(
-				localizableParameters, key);
-		}
-
 		UnicodeProperties unicodeProperties = PropertiesParamUtil.getProperties(
 			portletRequest, prefix);
 
-		for (String localizableParameter : localizableParameters) {
+		Map<String, String[]> parameterMap = portletRequest.getParameterMap();
+
+		for (String parameterName : parameterMap.keySet()) {
+			if (parameterName.startsWith(prefix)) {
+				continue;
+			}
+
 			Map<Locale, String> map = LocalizationUtil.getLocalizationMap(
-				portletRequest, localizableParameter);
+				portletRequest, parameterName);
 
 			if (MapUtil.isEmpty(map)) {
 				continue;
@@ -75,7 +67,7 @@ public class SiteNavigationMenuItemUtil {
 				}
 
 				String key =
-					localizableParameter + "_" +
+					parameterName + "_" +
 						LocaleUtil.toLanguageId(entry.getKey());
 
 				unicodeProperties.setProperty(key, value);

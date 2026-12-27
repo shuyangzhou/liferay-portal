@@ -7,11 +7,8 @@ package com.liferay.frontend.data.set.internal.provider;
 
 import com.liferay.frontend.data.set.provider.FDSActionProvider;
 import com.liferay.frontend.data.set.provider.FDSActionProviderRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
@@ -34,11 +31,10 @@ public class FDSActionProviderRegistryImpl
 	public List<FDSActionProvider> getFDSActionProviders(
 		String fdsActionProviderKey) {
 
-		List<ServiceWrapper<FDSActionProvider>>
-			fdsActionProviderServiceWrappers = _serviceTrackerMap.getService(
-				fdsActionProviderKey);
+		List<FDSActionProvider> fdsActionProviders =
+			_serviceTrackerMap.getService(fdsActionProviderKey);
 
-		if (fdsActionProviderServiceWrappers == null) {
+		if (fdsActionProviders == null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"No frontend data set action provider is associated with " +
@@ -48,18 +44,13 @@ public class FDSActionProviderRegistryImpl
 			return Collections.emptyList();
 		}
 
-		return TransformUtil.transform(
-			fdsActionProviderServiceWrappers,
-			tableActionProviderServiceWrapper ->
-				tableActionProviderServiceWrapper.getService());
+		return fdsActionProviders;
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, FDSActionProvider.class, "fds.data.provider.key",
-			ServiceTrackerCustomizerFactory.<FDSActionProvider>serviceWrapper(
-				bundleContext));
+			bundleContext, FDSActionProvider.class, "fds.data.provider.key");
 	}
 
 	@Deactivate
@@ -70,7 +61,7 @@ public class FDSActionProviderRegistryImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSActionProviderRegistryImpl.class);
 
-	private ServiceTrackerMap<String, List<ServiceWrapper<FDSActionProvider>>>
+	private ServiceTrackerMap<String, List<FDSActionProvider>>
 		_serviceTrackerMap;
 
 }

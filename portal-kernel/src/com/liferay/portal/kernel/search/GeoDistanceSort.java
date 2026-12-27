@@ -20,31 +20,14 @@ public class GeoDistanceSort extends Sort {
 		setType(GEO_DISTANCE_TYPE);
 	}
 
-	public void addGeoHash(String geoHash) {
-		_geoHashes.add(geoHash);
-	}
-
-	public void addGeoHash(String... geoHashes) {
-		Collections.addAll(_geoHashes, geoHashes);
-	}
-
-	public void addGeoLocationPoint(GeoLocationPoint geoLocationPoint) {
-		_geoLocationPoints.add(geoLocationPoint);
-	}
-
 	public void addGeoLocationPoints(GeoLocationPoint... geoLocationPoints) {
 		Collections.addAll(_geoLocationPoints, geoLocationPoints);
-	}
-
-	public List<String> getGeoHashes() {
-		return Collections.unmodifiableList(_geoHashes);
 	}
 
 	public List<GeoLocationPoint> getGeoLocationPoints() {
 		return Collections.unmodifiableList(_geoLocationPoints);
 	}
 
-	private final List<String> _geoHashes = new ArrayList<>();
 	private final List<GeoLocationPoint> _geoLocationPoints = new ArrayList<>();
 
 }

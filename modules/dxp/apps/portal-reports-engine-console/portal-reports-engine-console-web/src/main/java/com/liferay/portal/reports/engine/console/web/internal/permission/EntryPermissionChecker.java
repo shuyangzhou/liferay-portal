@@ -27,17 +27,6 @@ public class EntryPermissionChecker {
 			permissionChecker, entry, actionId);
 	}
 
-	public static boolean contains(
-			PermissionChecker permissionChecker, long entryId, String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<Entry> modelResourcePermission =
-			_entryModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, entryId, actionId);
-	}
-
 	private static final Snapshot<ModelResourcePermission<Entry>>
 		_entryModelResourcePermissionSnapshot = new Snapshot<>(
 			EntryPermissionChecker.class,

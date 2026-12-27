@@ -16,6 +16,7 @@ import com.liferay.exportimport.internal.data.handler.MissingPortlet;
 import com.liferay.exportimport.internal.util.ManifestXMLFilePathUtil;
 import com.liferay.exportimport.kernel.lar.DataLevel;
 import com.liferay.exportimport.kernel.lar.DefaultConfigurationPortletDataHandler;
+import com.liferay.exportimport.kernel.lar.ExportImportDateUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportGroup;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
@@ -118,7 +119,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 
 import org.osgi.service.component.annotations.Activate;
@@ -439,9 +439,7 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 
 		List<Layout> layouts = new ArrayList<>();
 
-		Set<Map.Entry<Long, Boolean>> entries = layoutIdMap.entrySet();
-
-		for (Map.Entry<Long, Boolean> entry : entries) {
+		for (Map.Entry<Long, Boolean> entry : layoutIdMap.entrySet()) {
 			long plid = GetterUtil.getLong(String.valueOf(entry.getKey()));
 
 			Layout layout = null;
@@ -459,8 +457,6 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 				if (_log.isDebugEnabled()) {
 					_log.debug(noSuchLayoutException);
 				}
-
-				entries.remove(plid);
 
 				continue;
 			}
@@ -1293,7 +1289,9 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 
 		dynamicQuery.add(typeProperty.eq(SystemEventConstants.TYPE_DELETE));
 
-		addCreateDateProperty(portletDataContext, dynamicQuery);
+		if (ExportImportDateUtil.isRangeDateRange(portletDataContext)) {
+			addCreateDateProperty(portletDataContext, dynamicQuery);
+		}
 	}
 
 	protected ZipWriter getZipWriter(String fileName) {

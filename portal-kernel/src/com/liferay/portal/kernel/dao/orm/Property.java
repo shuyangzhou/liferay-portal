@@ -14,12 +14,6 @@ public interface Property extends Projection {
 
 	public Order asc();
 
-	public Projection avg();
-
-	public Criterion between(Object min, Object max);
-
-	public Projection count();
-
 	public Order desc();
 
 	public Criterion eq(DynamicQuery subselect);
@@ -30,8 +24,6 @@ public interface Property extends Projection {
 
 	public Criterion eqProperty(Property other);
 
-	public Criterion eqProperty(String other);
-
 	public Criterion ge(DynamicQuery subselect);
 
 	public Criterion ge(Object value);
@@ -40,13 +32,7 @@ public interface Property extends Projection {
 
 	public Criterion geProperty(Property other);
 
-	public Criterion geProperty(String other);
-
 	public Criterion geSome(DynamicQuery subselect);
-
-	public Property getProperty(String propertyName);
-
-	public Projection group();
 
 	public Criterion gt(DynamicQuery subselect);
 
@@ -55,8 +41,6 @@ public interface Property extends Projection {
 	public Criterion gtAll(DynamicQuery subselect);
 
 	public Criterion gtProperty(Property other);
-
-	public Criterion gtProperty(String other);
 
 	public Criterion gtSome(DynamicQuery subselect);
 
@@ -78,10 +62,6 @@ public interface Property extends Projection {
 
 	public Criterion in(short[] values);
 
-	public Criterion isEmpty();
-
-	public Criterion isNotEmpty();
-
 	public Criterion isNotNull();
 
 	public Criterion isNull();
@@ -93,8 +73,6 @@ public interface Property extends Projection {
 	public Criterion leAll(DynamicQuery subselect);
 
 	public Criterion leProperty(Property other);
-
-	public Criterion leProperty(String other);
 
 	public Criterion leSome(DynamicQuery subselect);
 
@@ -108,21 +86,13 @@ public interface Property extends Projection {
 
 	public Criterion ltProperty(Property other);
 
-	public Criterion ltProperty(String other);
-
 	public Criterion ltSome(DynamicQuery subselect);
-
-	public Projection max();
-
-	public Projection min();
 
 	public Criterion ne(DynamicQuery subselect);
 
 	public Criterion ne(Object value);
 
 	public Criterion neProperty(Property other);
-
-	public Criterion neProperty(String other);
 
 	public Criterion notIn(DynamicQuery subselect);
 

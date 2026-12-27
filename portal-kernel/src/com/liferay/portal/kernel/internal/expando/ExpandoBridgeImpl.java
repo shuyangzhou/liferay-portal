@@ -37,7 +37,6 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import java.io.Serializable;
 
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
@@ -259,46 +258,6 @@ public class ExpandoBridgeImpl implements ExpandoBridge {
 					}
 
 					attributes.remove(column.getName());
-				}
-			}
-		}
-		catch (Exception exception) {
-			ReflectionUtil.throwException(exception);
-		}
-
-		return attributes;
-	}
-
-	@Override
-	public Map<String, Serializable> getAttributes(Collection<String> names) {
-		return getAttributes(names, _isSecure(false));
-	}
-
-	@Override
-	public Map<String, Serializable> getAttributes(
-		Collection<String> names, boolean secure) {
-
-		Map<String, Serializable> attributes = null;
-
-		try {
-			attributes = ExpandoValueLocalServiceUtil.getData(
-				_companyId, _className,
-				ExpandoTableConstants.DEFAULT_TABLE_NAME, names, _classPK);
-
-			if (secure) {
-				PermissionChecker permissionChecker =
-					GuestOrUserUtil.getPermissionChecker();
-
-				for (String name : names) {
-					if (ExpandoColumnPermissionUtil.contains(
-							permissionChecker, _companyId, _className,
-							ExpandoTableConstants.DEFAULT_TABLE_NAME, name,
-							ActionKeys.VIEW)) {
-
-						continue;
-					}
-
-					attributes.remove(name);
 				}
 			}
 		}

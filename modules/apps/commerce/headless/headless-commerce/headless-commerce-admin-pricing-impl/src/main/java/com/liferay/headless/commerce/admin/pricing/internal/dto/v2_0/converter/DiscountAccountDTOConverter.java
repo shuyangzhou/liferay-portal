@@ -6,6 +6,7 @@
 package com.liferay.headless.commerce.admin.pricing.internal.dto.v2_0.converter;
 
 import com.liferay.account.model.AccountEntry;
+import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountAccountRel;
 import com.liferay.commerce.discount.service.CommerceDiscountAccountRelService;
@@ -42,19 +43,31 @@ public class DiscountAccountDTOConverter
 			_commerceDiscountAccountRelService.getCommerceDiscountAccountRel(
 				(Long)dtoConverterContext.getId());
 
-		AccountEntry accountEntry =
-			commerceDiscountAccountRel.getAccountEntry();
+		AccountEntry accountEntry = _accountEntryLocalService.fetchAccountEntry(
+			commerceDiscountAccountRel.getCommerceAccountId());
 		CommerceDiscount commerceDiscount =
 			commerceDiscountAccountRel.getCommerceDiscount();
 
 		return new DiscountAccount() {
 			{
 				setAccountExternalReferenceCode(
-					accountEntry::getExternalReferenceCode);
-				setAccountId(accountEntry::getAccountEntryId);
+					() -> {
+						if (accountEntry == null) {
+							return null;
+						}
+
+						return accountEntry.getExternalReferenceCode();
+					});
+				setAccountId(commerceDiscountAccountRel::getCommerceAccountId);
 				setAccountType(
-					() -> DiscountAccount.AccountType.create(
-						accountEntry.getType()));
+					() -> {
+						if (accountEntry == null) {
+							return null;
+						}
+
+						return DiscountAccount.AccountType.create(
+							accountEntry.getType());
+					});
 				setActions(dtoConverterContext::getActions);
 				setDiscountAccountId(
 					commerceDiscountAccountRel::
@@ -65,6 +78,9 @@ public class DiscountAccountDTOConverter
 			}
 		};
 	}
+
+	@Reference
+	private AccountEntryLocalService _accountEntryLocalService;
 
 	@Reference
 	private CommerceDiscountAccountRelService

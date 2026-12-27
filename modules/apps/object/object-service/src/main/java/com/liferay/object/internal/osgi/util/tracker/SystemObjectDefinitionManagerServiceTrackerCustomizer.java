@@ -15,7 +15,7 @@ import com.liferay.object.service.ObjectValidationRuleLocalService;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 
@@ -44,8 +44,8 @@ public class SystemObjectDefinitionManagerServiceTrackerCustomizer
 		SystemObjectDefinitionManager systemObjectDefinitionManager =
 			_bundleContext.getService(serviceReference);
 
-		return _bundleContext.registerService(
-			ModelListener.class.getName(),
+		return ModelListenerRegistrationUtil.register(
+			_bundleContext,
 			new SystemObjectDefinitionManagerModelListener(
 				_ddmExpressionFactory, _dtoConverterRegistry, _jsonFactory,
 				systemObjectDefinitionManager.getModelClass(),

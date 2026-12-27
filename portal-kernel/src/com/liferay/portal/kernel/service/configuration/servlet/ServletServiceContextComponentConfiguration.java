@@ -24,12 +24,6 @@ public class ServletServiceContextComponentConfiguration
 	}
 
 	@Override
-	public InputStream getHibernateInputStream() {
-		return _servletContext.getResourceAsStream(
-			"/WEB-INF/classes/META-INF/portlet-hbm.xml");
-	}
-
-	@Override
 	public InputStream getModelHintsExtInputStream() {
 		return _servletContext.getResourceAsStream(
 			"/WEB-INF/classes/META-INF/portlet-model-hints-ext.xml");
@@ -55,11 +49,6 @@ public class ServletServiceContextComponentConfiguration
 	@Override
 	public InputStream getSQLTablesInputStream() {
 		return _servletContext.getResourceAsStream("/WEB-INF/sql/tables.sql");
-	}
-
-	@Override
-	public String getServletContextName() {
-		return _servletContext.getServletContextName();
 	}
 
 	private final ServletContext _servletContext;

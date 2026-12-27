@@ -80,8 +80,10 @@ public class RSSStrutsAction implements StrutsAction {
 				WebKeys.THEME_DISPLAY);
 
 		String title = ParamUtil.getString(httpServletRequest, "title");
-		int max = ParamUtil.getInteger(
-			httpServletRequest, "max", SearchContainer.DEFAULT_DELTA);
+		int max = Math.min(
+			ParamUtil.getInteger(
+				httpServletRequest, "max", SearchContainer.DEFAULT_DELTA),
+			SearchContainer.MAX_DELTA);
 		String type = ParamUtil.getString(
 			httpServletRequest, "type", RSSUtil.FORMAT_DEFAULT);
 		double version = ParamUtil.getDouble(
@@ -93,10 +95,9 @@ public class RSSStrutsAction implements StrutsAction {
 				themeDisplay.getScopeGroupId(), WikiPortletKeys.WIKI),
 			Portal.FRIENDLY_URL_SEPARATOR, "wiki/", nodeId);
 
-		String entryURL = feedURL + StringPool.SLASH + title;
-
 		String attachmentURLPrefix = WikiUtil.getAttachmentURLPrefix(
 			themeDisplay.getPathMain(), themeDisplay.getPlid(), nodeId, title);
+		String entryURL = feedURL + StringPool.SLASH;
 
 		if (Validator.isNotNull(title)) {
 			rss = _wikiPageService.getPagesRSS(

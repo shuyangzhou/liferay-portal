@@ -39,11 +39,6 @@ public interface UpgradeTable {
 
 	public String getTempFileName();
 
-	public boolean isAllowUniqueIndexes() throws Exception;
-
-	public void setAllowUniqueIndexes(boolean allowUniqueIndexes)
-		throws Exception;
-
 	public void setColumn(
 			PreparedStatement preparedStatement, int index, Integer type,
 			String value)

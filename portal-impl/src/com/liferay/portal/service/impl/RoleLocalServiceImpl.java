@@ -428,10 +428,6 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 		List<ResourcePermission> resourcePermissions =
 			_resourcePermissionPersistence.findByRoleId(sourceRole.getRoleId());
 
-		if (ListUtil.isEmpty(resourcePermissions)) {
-			return targetRole;
-		}
-
 		for (ResourcePermission resourcePermission : resourcePermissions) {
 			if (resourcePermission.getScope() ==
 					ResourceConstants.SCOPE_INDIVIDUAL) {
@@ -1204,8 +1200,6 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 			Groups_RolesTable.INSTANCE.roleId.eq(RoleTable.INSTANCE.roleId)
 		);
 
-		List<Role> groupRoles = new ArrayList<>();
-
 		int chunk = 2000;
 
 		for (int i = 0; i < groupIds.length; i += chunk) {
@@ -1213,14 +1207,6 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 			// We cannot use an "in" clause because more than 1000 items in
 			// a list causes a syntax error in Oracle. See LPS-173475 and
 			// ORA-01795.
-
-			/*groupRoles.addAll(
-				dslQuery(
-					joinStep.where(
-						Groups_RolesTable.INSTANCE.groupId.in(
-							ArrayUtil.toLongArray(
-								Arrays.copyOfRange(
-									groupIds, i, i + chunk))))));*/
 
 			Predicate predicate = null;
 
@@ -1233,16 +1219,7 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 					Groups_RolesTable.INSTANCE.groupId.eq(curGroupId));
 			}
 
-			if (predicate == null) {
-				continue;
-			}
-
-			groupRoles.addAll(
-				dslQuery(joinStep.where(predicate.withParentheses())));
-		}
-
-		if (!groupRoles.isEmpty()) {
-			roles.addAll(groupRoles);
+			roles.addAll(dslQuery(joinStep.where(predicate.withParentheses())));
 		}
 
 		return new ArrayList<>(roles);

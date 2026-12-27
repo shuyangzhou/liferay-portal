@@ -16,10 +16,4 @@ public class ModelHintsConstants {
 
 	public static final String TEXT_MAX_LENGTH = "75";
 
-	public static final String TEXTAREA_DISPLAY_HEIGHT = "100";
-
-	public static final String TEXTAREA_DISPLAY_WIDTH = "500";
-
-	public static final String TEXTAREA_MAX_LENGTH = "4000";
-
 }

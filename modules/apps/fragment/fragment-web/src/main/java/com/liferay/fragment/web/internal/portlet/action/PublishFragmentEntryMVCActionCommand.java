@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -67,8 +66,6 @@ public class PublishFragmentEntryMVCActionCommand
 				publishedFragmentEntry = fragmentEntry;
 			}
 			else {
-				draftFragmentEntry.setStatus(WorkflowConstants.STATUS_APPROVED);
-
 				publishedFragmentEntry = _fragmentEntryService.publishDraft(
 					draftFragmentEntry);
 			}
@@ -95,8 +92,6 @@ public class PublishFragmentEntryMVCActionCommand
 
 		return PortletURLBuilder.createRenderURL(
 			_portal.getLiferayPortletResponse(actionResponse)
-		).setMVCRenderCommandName(
-			"/fragment/view_fragment_entries"
 		).setParameter(
 			"fragmentCollectionId", fragmentEntry.getFragmentCollectionId()
 		).buildString();

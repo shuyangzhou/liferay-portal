@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.util.ArrayUtil;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -87,25 +86,6 @@ public class CommerceShipmentPermissionImpl
 		}
 
 		return _contains(permissionChecker, commerceShipment, actionId);
-	}
-
-	@Override
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] commerceShipmentIds,
-			String actionId)
-		throws PortalException {
-
-		if (ArrayUtil.isEmpty(commerceShipmentIds)) {
-			return false;
-		}
-
-		for (long commerceShipmentId : commerceShipmentIds) {
-			if (!contains(permissionChecker, commerceShipmentId, actionId)) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private boolean _contains(

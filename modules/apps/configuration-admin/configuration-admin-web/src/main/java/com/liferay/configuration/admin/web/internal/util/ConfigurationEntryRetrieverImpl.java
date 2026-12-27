@@ -21,7 +21,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
 
 import java.io.Serializable;
@@ -30,17 +29,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -64,8 +60,15 @@ public class ConfigurationEntryRetrieverImpl
 	public ConfigurationCategory getConfigurationCategory(
 		String configurationCategoryKey) {
 
-		return _configurationCategoryServiceTrackerMap.getService(
-			configurationCategoryKey);
+		ConfigurationCategory configurationCategory =
+			_configurationCategoryServiceTrackerMap.getService(
+				configurationCategoryKey);
+
+		if (configurationCategory == null) {
+			return new AdhocConfigurationCategory(configurationCategoryKey);
+		}
+
+		return configurationCategory;
 	}
 
 	@Override
@@ -79,8 +82,11 @@ public class ConfigurationEntryRetrieverImpl
 
 		return new ConfigurationCategoryMenuDisplay(
 			configurationCategoryDisplay,
-			getConfigurationEntries(
-				configurationCategory, languageId, scope, scopePK),
+			_getConfigurationEntries(
+				configurationCategory,
+				_configurationModelRetriever.getConfigurationModels(
+					configurationCategory, languageId, scope, scopePK),
+				scope),
 			scope);
 	}
 
@@ -100,7 +106,7 @@ public class ConfigurationEntryRetrieverImpl
 
 		for (ConfigurationCategorySectionDisplay
 				configurationCategorySectionDisplay :
-					_getConfigurationCategorySectionDisplays(
+					getConfigurationCategorySectionDisplays(
 						categorizedConfigurationModels.keySet(), scope)) {
 
 			for (ConfigurationCategoryDisplay configurationCategoryDisplay :
@@ -128,29 +134,40 @@ public class ConfigurationEntryRetrieverImpl
 	@Override
 	public List<ConfigurationCategorySectionDisplay>
 		getConfigurationCategorySectionDisplays(
-			ExtendedObjectClassDefinition.Scope scope, Serializable scopePK) {
+			Set<String> configurationCategoryKeys,
+			ExtendedObjectClassDefinition.Scope scope) {
 
-		Locale locale = LocaleThreadLocal.getThemeDisplayLocale();
+		Map<String, ConfigurationCategorySectionDisplay>
+			configurationCategorySectionDisplaysMap = new HashMap<>();
 
-		Map<String, Set<ConfigurationModel>> categorizedConfigurationModels =
-			_configurationModelRetriever.categorizeConfigurationModels(
-				_configurationModelRetriever.getConfigurationModels(
-					locale.getLanguage(), scope, scopePK));
+		for (String configurationCategoryKey : configurationCategoryKeys) {
+			_populateConfigurationCategorySectionDisplay(
+				configurationCategorySectionDisplaysMap,
+				configurationCategoryKey);
+		}
 
-		return _getConfigurationCategorySectionDisplays(
-			categorizedConfigurationModels.keySet(), scope);
-	}
+		for (ConfigurationScreen configurationScreen :
+				_configurationScreenServiceTrackerMap.values()) {
 
-	@Override
-	public Set<ConfigurationEntry> getConfigurationEntries(
-		String configurationCategory, String languageId,
-		ExtendedObjectClassDefinition.Scope scope, Serializable scopePK) {
+			if (!scope.equals(configurationScreen.getScope()) ||
+				!configurationScreen.isVisible()) {
 
-		return _getConfigurationEntries(
-			configurationCategory,
-			_configurationModelRetriever.getConfigurationModels(
-				configurationCategory, languageId, scope, scopePK),
-			scope);
+				continue;
+			}
+
+			_populateConfigurationCategorySectionDisplay(
+				configurationCategorySectionDisplaysMap,
+				configurationScreen.getCategoryKey());
+		}
+
+		Set<ConfigurationCategorySectionDisplay>
+			configurationCategorySectionDisplays = new TreeSet<>(
+				new ConfigurationCategorySectionDisplayComparator());
+
+		configurationCategorySectionDisplays.addAll(
+			configurationCategorySectionDisplaysMap.values());
+
+		return new ArrayList<>(configurationCategorySectionDisplays);
 	}
 
 	@Override
@@ -161,10 +178,35 @@ public class ConfigurationEntryRetrieverImpl
 			configurationScreenKey);
 	}
 
+	@Override
+	public boolean isShowConfigurationCategory(
+		String configurationCategoryKey) {
+
+		ConfigurationCategory configurationCategory = getConfigurationCategory(
+			configurationCategoryKey);
+
+		if (!_searchCapabilities.isCommerceSupported() &&
+			Objects.equals(
+				configurationCategory.getCategorySection(), "commerce")) {
+
+			return false;
+		}
+
+		for (ConfigurationCategoryShowFilter configurationCategoryShowFilter :
+				_configurationCategoryShowFilterServiceTrackerList) {
+
+			if (!configurationCategoryShowFilter.isShow(
+					configurationCategory)) {
+
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_configurationCategoryServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, ConfigurationCategory.class, null,
@@ -205,48 +247,6 @@ public class ConfigurationEntryRetrieverImpl
 		_configurationCategoryShowFilterServiceTrackerList.close();
 		_configurationScreenServiceTrackerMap.close();
 		_configurationScreensServiceTrackerMap.close();
-
-		_configurationCategoryServiceRegistrations.forEach(
-			configurationCategoryServiceRegistration ->
-				configurationCategoryServiceRegistration.unregister());
-	}
-
-	private List<ConfigurationCategorySectionDisplay>
-		_getConfigurationCategorySectionDisplays(
-			Set<String> configurationCategoryKeys,
-			ExtendedObjectClassDefinition.Scope scope) {
-
-		Map<String, ConfigurationCategorySectionDisplay>
-			configurationCategorySectionDisplaysMap = new HashMap<>();
-
-		for (String configurationCategoryKey : configurationCategoryKeys) {
-			_populateConfigurationCategorySectionDisplay(
-				configurationCategorySectionDisplaysMap,
-				configurationCategoryKey);
-		}
-
-		for (ConfigurationScreen configurationScreen :
-				_configurationScreenServiceTrackerMap.values()) {
-
-			if (!scope.equals(configurationScreen.getScope()) ||
-				!configurationScreen.isVisible()) {
-
-				continue;
-			}
-
-			_populateConfigurationCategorySectionDisplay(
-				configurationCategorySectionDisplaysMap,
-				configurationScreen.getCategoryKey());
-		}
-
-		Set<ConfigurationCategorySectionDisplay>
-			configurationCategorySectionDisplays = new TreeSet<>(
-				new ConfigurationCategorySectionDisplayComparator());
-
-		configurationCategorySectionDisplays.addAll(
-			configurationCategorySectionDisplaysMap.values());
-
-		return new ArrayList<>(configurationCategorySectionDisplays);
 	}
 
 	private Set<ConfigurationEntry> _getConfigurationEntries(
@@ -296,52 +296,17 @@ public class ConfigurationEntryRetrieverImpl
 		return new ConfigurationEntryComparator();
 	}
 
-	private boolean _isCategorySectionEnabled(String categorySection) {
-		if (!_searchCapabilities.isCommerceSupported() &&
-			Objects.equals(categorySection, "commerce")) {
-
-			return false;
-		}
-
-		return true;
-	}
-
-	private boolean _isShow(ConfigurationCategory configurationCategory) {
-		for (ConfigurationCategoryShowFilter configurationCategoryShowFilter :
-				_configurationCategoryShowFilterServiceTrackerList) {
-
-			if (!configurationCategoryShowFilter.isShow(
-					configurationCategory)) {
-
-				return false;
-			}
-		}
-
-		return true;
-	}
-
 	private void _populateConfigurationCategorySectionDisplay(
 		Map<String, ConfigurationCategorySectionDisplay>
 			configurationCategorySectionDisplaysMap,
 		String curConfigurationCategoryKey) {
 
-		ConfigurationCategory curConfigurationCategory =
-			_configurationCategoryServiceTrackerMap.getService(
-				curConfigurationCategoryKey);
-
-		if (curConfigurationCategory == null) {
-			curConfigurationCategory = new AdhocConfigurationCategory(
-				curConfigurationCategoryKey);
-
-			_registerConfigurationCategory(curConfigurationCategory);
-		}
-
-		if (!_isCategorySectionEnabled(
-				curConfigurationCategory.getCategorySection()) ||
-			!_isShow(curConfigurationCategory)) {
-
+		if (!isShowConfigurationCategory(curConfigurationCategoryKey)) {
 			return;
 		}
+
+		ConfigurationCategory curConfigurationCategory =
+			getConfigurationCategory(curConfigurationCategoryKey);
 
 		ConfigurationCategorySectionDisplay
 			configurationCategorySectionDisplay =
@@ -364,19 +329,6 @@ public class ConfigurationEntryRetrieverImpl
 		configurationCategorySectionDisplay.add(configurationCategoryDisplay);
 	}
 
-	private void _registerConfigurationCategory(
-		ConfigurationCategory configurationCategory) {
-
-		ServiceRegistration<ConfigurationCategory> serviceRegistration =
-			_bundleContext.registerService(
-				ConfigurationCategory.class, configurationCategory, null);
-
-		_configurationCategoryServiceRegistrations.add(serviceRegistration);
-	}
-
-	private BundleContext _bundleContext;
-	private final Set<ServiceRegistration<ConfigurationCategory>>
-		_configurationCategoryServiceRegistrations = new HashSet<>();
 	private ServiceTrackerMap<String, ConfigurationCategory>
 		_configurationCategoryServiceTrackerMap;
 	private ServiceTrackerList<ConfigurationCategoryShowFilter>

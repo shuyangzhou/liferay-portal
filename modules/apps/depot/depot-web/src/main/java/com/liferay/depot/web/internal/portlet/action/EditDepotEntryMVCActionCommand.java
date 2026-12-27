@@ -10,6 +10,9 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryService;
 import com.liferay.document.library.configuration.DLSizeLimitConfigurationProvider;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
+import com.liferay.portal.kernel.exception.DuplicateGroupException;
+import com.liferay.portal.kernel.exception.GroupKeyException;
+import com.liferay.portal.kernel.exception.LocaleException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -95,7 +98,12 @@ public class EditDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 				ParamUtil.getString(actionRequest, "redirect"));
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			if (!(portalException instanceof DuplicateGroupException) &&
+				!(portalException instanceof GroupKeyException) &&
+				!(portalException instanceof LocaleException)) {
+
+				_log.error(portalException);
+			}
 
 			SessionErrors.add(
 				actionRequest, portalException.getClass(), portalException);

@@ -9,8 +9,6 @@ import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProvider;
 import com.liferay.dynamic.data.mapping.data.provider.web.internal.util.DDMDataProviderPortletUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.Value;
@@ -21,6 +19,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -31,6 +30,7 @@ import jakarta.portlet.ActionResponse;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -55,44 +55,32 @@ public class UpdateDataProviderMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		long dataProviderInstanceId = ParamUtil.getLong(
 			actionRequest, "dataProviderInstanceId");
 
+		DDMDataProviderInstance dataProviderInstance =
+			ddmDataProviderInstanceService.getDataProviderInstance(
+				dataProviderInstanceId);
+
 		DDMFormValues ddmFormValues = getDDMFormValues(actionRequest);
 
-		_restorePasswordDDMFormFieldValues(
-			dataProviderInstanceId, ddmFormValues);
-
-		String name = ParamUtil.getString(actionRequest, "name");
-		String description = ParamUtil.getString(actionRequest, "description");
+		_restorePasswordDDMFormFieldValues(dataProviderInstance, ddmFormValues);
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			DDMDataProviderInstance.class.getName(), actionRequest);
 
 		ddmDataProviderInstanceService.updateDataProviderInstance(
 			dataProviderInstanceId,
-			getLocalizedMap(themeDisplay.getSiteDefaultLocale(), name),
-			getLocalizedMap(themeDisplay.getSiteDefaultLocale(), description),
+			_updateLocalizedMap(
+				actionRequest, dataProviderInstance.getNameMap(), "name"),
+			_updateLocalizedMap(
+				actionRequest, dataProviderInstance.getDescriptionMap(),
+				"description"),
 			ddmFormValues, serviceContext);
 	}
 
 	@Reference(target = "(ddm.form.values.deserializer.type=json)")
 	protected DDMFormValuesDeserializer jsonDDMFormValuesDeserializer;
-
-	private DDMFormValues _deserialize(String content, DDMForm ddmForm) {
-		DDMFormValuesDeserializerDeserializeRequest.Builder builder =
-			DDMFormValuesDeserializerDeserializeRequest.Builder.newBuilder(
-				content, ddmForm);
-
-		DDMFormValuesDeserializerDeserializeResponse
-			ddmFormValuesDeserializerDeserializeResponse =
-				jsonDDMFormValuesDeserializer.deserialize(builder.build());
-
-		return ddmFormValuesDeserializerDeserializeResponse.getDDMFormValues();
-	}
 
 	private DDMFormFieldValue _findStoredDDMFormFieldValue(
 		String name, String instanceId, DDMFormValues storedDDMFormValues) {
@@ -145,9 +133,9 @@ public class UpdateDataProviderMVCActionCommand
 		DDMForm dataProviderInstanceSettingsDDMForm,
 		String dataProviderInstanceDefinition) {
 
-		return _deserialize(
-			dataProviderInstanceDefinition,
-			dataProviderInstanceSettingsDDMForm);
+		return DDMDataProviderPortletUtil.deserialize(
+			dataProviderInstanceDefinition, dataProviderInstanceSettingsDDMForm,
+			jsonDDMFormValuesDeserializer);
 	}
 
 	private void _restoreDDMFormFieldValue(
@@ -205,12 +193,8 @@ public class UpdateDataProviderMVCActionCommand
 	}
 
 	private void _restorePasswordDDMFormFieldValues(
-			long dataProviderInstanceId, DDMFormValues ddmFormValues)
-		throws Exception {
-
-		DDMDataProviderInstance dataProviderInstance =
-			ddmDataProviderInstanceService.getDataProviderInstance(
-				dataProviderInstanceId);
+		DDMDataProviderInstance dataProviderInstance,
+		DDMFormValues ddmFormValues) {
 
 		DDMForm dataProviderInstanceSettingsDDMForm =
 			_getDataProviderInstanceSettingsDDMForm(dataProviderInstance);
@@ -224,6 +208,25 @@ public class UpdateDataProviderMVCActionCommand
 			_getStoredDDMFormValues(
 				dataProviderInstanceSettingsDDMForm,
 				dataProviderInstance.getDefinition()));
+	}
+
+	private Map<Locale, String> _updateLocalizedMap(
+		ActionRequest actionRequest, Map<Locale, String> localizedMap,
+		String parameterName) {
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		String value = ParamUtil.getString(actionRequest, parameterName);
+
+		localizedMap.putIfAbsent(themeDisplay.getSiteDefaultLocale(), value);
+
+		localizedMap.put(
+			LocaleUtil.fromLanguageId(
+				ParamUtil.getString(actionRequest, "languageId")),
+			value);
+
+		return localizedMap;
 	}
 
 }

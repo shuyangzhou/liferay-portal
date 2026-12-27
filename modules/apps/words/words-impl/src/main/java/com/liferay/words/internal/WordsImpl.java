@@ -58,11 +58,6 @@ public class WordsImpl implements Words {
 	}
 
 	@Override
-	public Set<String> getDictionarySet() {
-		return DictionaryListSetHolder._dictionarySet;
-	}
-
-	@Override
 	public String getRandomWord() {
 		List<String> dictionaryList = getDictionaryList();
 
@@ -75,9 +70,7 @@ public class WordsImpl implements Words {
 
 	@Override
 	public boolean isDictionaryWord(String word) {
-		Set<String> dictionarySet = getDictionarySet();
-
-		return dictionarySet.contains(word);
+		return DictionaryListSetHolder._dictionarySet.contains(word);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(WordsImpl.class);

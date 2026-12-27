@@ -12,7 +12,7 @@ import com.liferay.portal.kernel.dao.search.ResultRowSplitterEntry;
 import com.liferay.subscription.model.Subscription;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,7 +28,7 @@ public class MySubscriptionsResultRowSplitter implements ResultRowSplitter {
 
 	@Override
 	public List<ResultRowSplitterEntry> split(List<ResultRow> resultRows) {
-		Map<String, List<ResultRow>> rowMap = new HashMap<>();
+		Map<String, List<ResultRow>> rowMap = new LinkedHashMap<>();
 
 		for (ResultRow resultRow : resultRows) {
 			Subscription subscription = (Subscription)resultRow.getObject();

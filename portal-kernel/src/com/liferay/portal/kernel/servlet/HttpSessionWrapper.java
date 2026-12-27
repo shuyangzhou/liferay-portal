@@ -5,15 +5,10 @@
 
 package com.liferay.portal.kernel.servlet;
 
-import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.ProxyFactory;
-
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpSession;
-import jakarta.servlet.http.HttpSessionContext;
 
 import java.util.Enumeration;
-import java.util.List;
 
 /**
  * @author Brian Wing Shun Chan
@@ -70,33 +65,6 @@ public class HttpSessionWrapper implements HttpSession {
 		return _httpSession.getServletContext();
 	}
 
-	/**
-	 * @deprecated As of Bunyan (6.0.x)
-	 */
-	@Deprecated
-	public HttpSessionContext getSessionContext() {
-		return ProxyFactory.newDummyInstance(HttpSessionContext.class);
-	}
-
-	/**
-	 * @deprecated As of Bunyan (6.0.x)
-	 */
-	@Deprecated
-	public Object getValue(String name) {
-		return _httpSession.getAttribute(name);
-	}
-
-	/**
-	 * @deprecated As of Bunyan (6.0.x)
-	 */
-	@Deprecated
-	public String[] getValueNames() {
-		List<String> names = ListUtil.fromEnumeration(
-			_httpSession.getAttributeNames());
-
-		return names.toArray(new String[0]);
-	}
-
 	public HttpSession getWrappedSession() {
 		return _httpSession;
 	}
@@ -116,24 +84,8 @@ public class HttpSessionWrapper implements HttpSession {
 		return _httpSession.isNew();
 	}
 
-	/**
-	 * @deprecated As of Bunyan (6.0.x)
-	 */
-	@Deprecated
-	public void putValue(String name, Object value) {
-		_httpSession.setAttribute(name, value);
-	}
-
 	@Override
 	public void removeAttribute(String name) {
-		_httpSession.removeAttribute(name);
-	}
-
-	/**
-	 * @deprecated As of Bunyan (6.0.x)
-	 */
-	@Deprecated
-	public void removeValue(String name) {
 		_httpSession.removeAttribute(name);
 	}
 

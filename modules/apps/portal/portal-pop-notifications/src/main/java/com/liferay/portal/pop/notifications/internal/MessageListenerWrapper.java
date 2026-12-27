@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.util.ClassUtil;
 import jakarta.mail.Message;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author Brian Wing Shun Chan
@@ -59,34 +58,8 @@ public class MessageListenerWrapper implements MessageListener {
 	}
 
 	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof MessageListenerWrapper)) {
-			return false;
-		}
-
-		MessageListenerWrapper messageListener = (MessageListenerWrapper)object;
-
-		return Objects.equals(getId(), messageListener.getId());
-	}
-
-	@Override
 	public String getId() {
 		return _messageListener.getId();
-	}
-
-	public MessageListener getMessageListener() {
-		return _messageListener;
-	}
-
-	@Override
-	public int hashCode() {
-		String id = _messageListener.getId();
-
-		return id.hashCode();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

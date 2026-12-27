@@ -40,10 +40,6 @@ public class ScopeFormNavigatorEntry
 			return false;
 		}
 
-		if (isManualSelection()) {
-			return true;
-		}
-
 		return true;
 	}
 

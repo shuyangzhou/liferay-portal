@@ -7,8 +7,6 @@ package com.liferay.portal.kernel.search;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * @author Miguel Angelo Caldas Gallindo
@@ -19,18 +17,6 @@ public class FieldArray extends Field {
 		super(name);
 	}
 
-	public FieldArray(String name, Map<Locale, String> localizedValues) {
-		super(name, localizedValues);
-	}
-
-	public FieldArray(String name, String value) {
-		super(name, value);
-	}
-
-	public FieldArray(String name, String[] values) {
-		super(name, values);
-	}
-
 	@Override
 	public void addField(Field field) {
 		_fields.add(field);
@@ -39,11 +25,6 @@ public class FieldArray extends Field {
 	@Override
 	public List<Field> getFields() {
 		return _fields;
-	}
-
-	@Override
-	public boolean isArray() {
-		return true;
 	}
 
 	private final List<Field> _fields = new ArrayList<>();

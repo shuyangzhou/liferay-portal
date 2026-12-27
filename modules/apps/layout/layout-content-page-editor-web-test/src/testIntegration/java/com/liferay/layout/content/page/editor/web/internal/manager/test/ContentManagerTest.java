@@ -206,10 +206,7 @@ public class ContentManagerTest {
 			_group, _layout);
 
 		themeDisplay.setPermissionChecker(
-			PermissionCheckerFactoryUtil.getPermissionCheckerFactory(
-			).create(
-				user
-			));
+			PermissionCheckerFactoryUtil.create(user));
 		themeDisplay.setUser(user);
 
 		MockHttpServletRequest mockHttpServletRequest =

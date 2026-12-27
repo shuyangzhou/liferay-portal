@@ -48,11 +48,6 @@ public class FriendlyURLNormalizerImpl implements FriendlyURLNormalizer {
 	}
 
 	@Override
-	public String normalizeWithPeriods(String friendlyURL) {
-		return _normalize(friendlyURL, true, false);
-	}
-
-	@Override
 	public String normalizeWithPeriodsAndSlashes(String friendlyURL) {
 		return _normalize(friendlyURL, true, true);
 	}

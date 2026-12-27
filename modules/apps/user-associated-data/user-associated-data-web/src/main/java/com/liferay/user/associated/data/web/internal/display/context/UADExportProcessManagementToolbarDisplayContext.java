@@ -13,16 +13,11 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
-import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
-
-import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -43,11 +38,7 @@ public class UADExportProcessManagementToolbarDisplayContext
 		super(
 			httpServletRequest, liferayPortletRequest, liferayPortletResponse);
 
-		_liferayPortletResponse = liferayPortletResponse;
 		_searchContainer = searchContainer;
-
-		_currentURL = PortletURLUtil.getCurrent(
-			liferayPortletRequest, liferayPortletResponse);
 	}
 
 	@Override
@@ -111,20 +102,6 @@ public class UADExportProcessManagementToolbarDisplayContext
 	}
 
 	@Override
-	public PortletURL getPortletURL() {
-		try {
-			return PortletURLUtil.clone(_currentURL, _liferayPortletResponse);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-
-			return _liferayPortletResponse.createRenderURL();
-		}
-	}
-
-	@Override
 	public Boolean isSelectable() {
 		return false;
 	}
@@ -139,11 +116,6 @@ public class UADExportProcessManagementToolbarDisplayContext
 		return new String[] {"create-date", "name"};
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		UADExportProcessManagementToolbarDisplayContext.class);
-
-	private final PortletURL _currentURL;
-	private final LiferayPortletResponse _liferayPortletResponse;
 	private final SearchContainer<BackgroundTask> _searchContainer;
 
 }

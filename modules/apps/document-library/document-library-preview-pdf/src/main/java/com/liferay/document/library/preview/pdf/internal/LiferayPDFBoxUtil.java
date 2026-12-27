@@ -14,7 +14,6 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPageTree;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 
@@ -26,21 +25,12 @@ public class LiferayPDFBoxUtil {
 	public static void generateImagesPB(
 			PDDocument pdDocument, File thumbnailFile, File[] previewFiles,
 			String extension, String thumbnailExtension, int dpi, int height,
-			int width, boolean generatePreview, boolean generateThumbnail,
-			int maxNumberOfPages)
+			int width, boolean generatePreview, boolean generateThumbnail)
 		throws Exception {
 
 		PDFRenderer pdfRenderer = new PDFRenderer(pdDocument);
 
-		PDPageTree pdPageTree = pdDocument.getPages();
-
-		if ((maxNumberOfPages == 0) ||
-			(maxNumberOfPages > pdPageTree.getCount())) {
-
-			maxNumberOfPages = pdPageTree.getCount();
-		}
-
-		for (int i = 0; i < maxNumberOfPages; i++) {
+		for (int i = 0; i < previewFiles.length; i++) {
 			RenderedImage renderedImage = _toRenderedImage(
 				pdfRenderer, i, dpi, height, width);
 

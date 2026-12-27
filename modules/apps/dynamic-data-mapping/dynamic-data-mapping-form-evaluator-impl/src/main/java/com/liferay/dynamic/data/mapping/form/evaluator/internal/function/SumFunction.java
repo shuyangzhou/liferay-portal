@@ -6,6 +6,7 @@
 package com.liferay.dynamic.data.mapping.form.evaluator.internal.function;
 
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFunction;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
@@ -26,6 +27,10 @@ public class SumFunction
 		BigDecimal result = new BigDecimal(0);
 
 		for (Object value : values) {
+			if (Validator.isNull(value)) {
+				continue;
+			}
+
 			result = result.add(new BigDecimal(value.toString()));
 		}
 

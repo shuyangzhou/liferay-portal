@@ -7,8 +7,6 @@ package com.liferay.portal.kernel.util;
 
 import com.liferay.portal.kernel.module.service.Snapshot;
 
-import jakarta.servlet.http.Cookie;
-
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -102,32 +100,8 @@ public class HttpUtil {
 		return http.URLtoString(url);
 	}
 
-	public static Cookie[] getCookies() {
-		Http http = _httpSnapshot.get();
-
-		return http.getCookies();
-	}
-
 	public static Http getHttp() {
 		return _httpSnapshot.get();
-	}
-
-	public static boolean hasProxyConfig() {
-		Http http = _httpSnapshot.get();
-
-		return http.hasProxyConfig();
-	}
-
-	public static boolean isNonProxyHost(String host) {
-		Http http = _httpSnapshot.get();
-
-		return http.isNonProxyHost(host);
-	}
-
-	public static boolean isProxyHost(String host) {
-		Http http = _httpSnapshot.get();
-
-		return http.isProxyHost(host);
 	}
 
 	private static final Snapshot<Http> _httpSnapshot = new Snapshot<>(

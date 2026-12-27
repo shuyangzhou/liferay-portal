@@ -62,6 +62,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import java.io.ByteArrayInputStream;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -493,6 +494,23 @@ public class KBArticleServiceTest {
 	}
 
 	@Test
+	public void testGetKBArticlesWithPagination() throws Exception {
+		KBArticle kbArticle1 = _addKBArticle(new Date());
+		KBArticle kbArticle2 = _addKBArticle(new Date());
+
+		Assert.assertEquals(
+			Collections.singletonList(kbArticle1),
+			_kbArticleService.getKBArticles(
+				_group1.getGroupId(),
+				new long[] {
+					kbArticle1.getResourcePrimKey(),
+					kbArticle2.getResourcePrimKey()
+				},
+				WorkflowConstants.STATUS_APPROVED, 0, 1,
+				KBArticlePriorityComparator.getInstance(true)));
+	}
+
+	@Test
 	@TestInfo("LPD-114777")
 	public void testGetLatestKBArticle() throws Exception {
 		_testGetLatestKBArticleWithDraftKBArticle();
@@ -537,6 +555,21 @@ public class KBArticleServiceTest {
 					_group1.getGroupId(),
 					kbArticle.getExternalReferenceCode()));
 		}
+	}
+
+	@Test
+	public void testGetPreviousAndNextKBArticles() throws Exception {
+		KBArticle kbArticle1 = _addKBArticle(new Date());
+		KBArticle kbArticle2 = _addKBArticle(new Date());
+		KBArticle kbArticle3 = _addKBArticle(new Date());
+
+		KBArticle draftKBArticle = _updateKBArticle(
+			kbArticle2, WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		Assert.assertArrayEquals(
+			new KBArticle[] {kbArticle1, draftKBArticle, kbArticle3},
+			_kbArticleService.getPreviousAndNextKBArticles(
+				draftKBArticle.getKbArticleId()));
 	}
 
 	@Test

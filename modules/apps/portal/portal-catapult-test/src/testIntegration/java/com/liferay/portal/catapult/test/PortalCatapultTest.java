@@ -99,6 +99,18 @@ public class PortalCatapultTest {
 			new ServiceContext());
 	}
 
+	private void _assertErrorLogEntry(
+		ClientExtensionHttpServer clientExtensionHttpServer, LogEntry logEntry,
+		int statusCode) {
+
+		Assert.assertEquals(
+			clientExtensionHttpServer._getURL() +
+				"/resource answered with response code " + statusCode,
+			logEntry.getMessage());
+		Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+		Assert.assertNull(logEntry.getThrowable());
+	}
+
 	private void _launch(
 			ClientExtensionHttpServer clientExtensionHttpServer,
 			Http.Method method, JSONObject payloadJSONObject,
@@ -236,7 +248,11 @@ public class PortalCatapultTest {
 					clientExtensionHttpServer._getURL(), "/resource"),
 				logEntry.getMessage());
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+			_assertErrorLogEntry(
+				clientExtensionHttpServer, logEntries.get(1),
+				HttpURLConnection.HTTP_MOVED_TEMP);
+
+			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
 		}
 	}
 
@@ -245,7 +261,11 @@ public class PortalCatapultTest {
 
 		try (ClientExtensionHttpServer clientExtensionHttpServer =
 				new ClientExtensionHttpServer(
-					null, responseBody, HttpURLConnection.HTTP_CONFLICT)) {
+					null, responseBody, HttpURLConnection.HTTP_CONFLICT);
+
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.catapult.internal.PortalCatapultImpl",
+				LoggerTestUtil.ERROR)) {
 
 			ExecutionException executionException = Assert.assertThrows(
 				ExecutionException.class,
@@ -258,6 +278,14 @@ public class PortalCatapultTest {
 			Throwable throwable = executionException.getCause();
 
 			Assert.assertEquals(responseBody, throwable.getMessage());
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			_assertErrorLogEntry(
+				clientExtensionHttpServer, logEntries.get(0),
+				HttpURLConnection.HTTP_CONFLICT);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 
@@ -266,7 +294,11 @@ public class PortalCatapultTest {
 				new ClientExtensionHttpServer(
 					"/" + RandomTestUtil.randomString(),
 					RandomTestUtil.randomString(),
-					HttpURLConnection.HTTP_MOVED_TEMP)) {
+					HttpURLConnection.HTTP_MOVED_TEMP);
+
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.catapult.internal.PortalCatapultImpl",
+				LoggerTestUtil.ERROR)) {
 
 			String value = RandomTestUtil.randomString();
 
@@ -288,6 +320,14 @@ public class PortalCatapultTest {
 					(companyId, headers, homePageURL, location,
 					 oAuth2ApplicationFeatures, userId) -> {
 					}));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			_assertErrorLogEntry(
+				clientExtensionHttpServer, logEntries.get(0),
+				HttpURLConnection.HTTP_MOVED_TEMP);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 

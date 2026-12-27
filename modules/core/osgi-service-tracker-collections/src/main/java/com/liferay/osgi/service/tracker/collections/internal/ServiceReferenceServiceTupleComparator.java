@@ -9,6 +9,7 @@ import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple
 
 import java.util.Comparator;
 
+import org.osgi.framework.Constants;
 import org.osgi.framework.ServiceReference;
 
 /**
@@ -28,14 +29,6 @@ public class ServiceReferenceServiceTupleComparator<S>
 		ServiceReferenceServiceTuple<S, ?> serviceReferenceServiceTuple1,
 		ServiceReferenceServiceTuple<S, ?> serviceReferenceServiceTuple2) {
 
-		if (serviceReferenceServiceTuple1 == null) {
-			if (serviceReferenceServiceTuple2 == null) {
-				return 0;
-			}
-
-			return -1;
-		}
-
 		ServiceReference<S> serviceReference1 =
 			serviceReferenceServiceTuple1.getServiceReference();
 		ServiceReference<S> serviceReference2 =
@@ -44,10 +37,26 @@ public class ServiceReferenceServiceTupleComparator<S>
 		int value = _comparator.compare(serviceReference1, serviceReference2);
 
 		if (value == 0) {
+			value = Integer.compare(
+				_getServiceRanking(serviceReference2),
+				_getServiceRanking(serviceReference1));
+		}
+
+		if (value == 0) {
 			return serviceReference1.compareTo(serviceReference2);
 		}
 
 		return value;
+	}
+
+	private int _getServiceRanking(ServiceReference<S> serviceReference) {
+		if (serviceReference.getProperty(Constants.SERVICE_RANKING) instanceof
+				Integer serviceRanking) {
+
+			return serviceRanking;
+		}
+
+		return 0;
 	}
 
 	private final Comparator<ServiceReference<S>> _comparator;

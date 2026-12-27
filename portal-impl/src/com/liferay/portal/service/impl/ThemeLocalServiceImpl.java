@@ -89,13 +89,11 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 
 		List<ColorScheme> colorSchemes = theme.getColorSchemes();
 
-		if (!colorSchemes.isEmpty()) {
-			for (int i = colorSchemes.size() - 1; i >= 0; i--) {
-				colorScheme = colorSchemes.get(i);
+		for (int i = colorSchemes.size() - 1; i >= 0; i--) {
+			colorScheme = colorSchemes.get(i);
 
-				if (colorScheme.isDefaultCs()) {
-					return colorScheme;
-				}
+			if (colorScheme.isDefaultCs()) {
+				return colorScheme;
 			}
 		}
 
@@ -288,7 +286,7 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 		_themesPool.clear();
 	}
 
-	private List<ThemeCompanyId> _getCompanyLimitExcludes(Element element) {
+	private List<ThemeCompanyId> _getThemeCompanyIds(Element element) {
 		List<ThemeCompanyId> includes = new ArrayList<>();
 
 		if (element == null) {
@@ -320,11 +318,7 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 		return includes;
 	}
 
-	private List<ThemeCompanyId> _getCompanyLimitIncludes(Element element) {
-		return _getCompanyLimitExcludes(element);
-	}
-
-	private List<ThemeGroupId> _getGroupLimitExcludes(Element element) {
+	private List<ThemeGroupId> _getThemeGroupIds(Element element) {
 		List<ThemeGroupId> includes = new ArrayList<>();
 
 		if (element == null) {
@@ -354,10 +348,6 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 		}
 
 		return includes;
-	}
-
-	private List<ThemeGroupId> _getGroupLimitIncludes(Element element) {
-		return _getGroupLimitExcludes(element);
 	}
 
 	private Map<String, Theme> _getThemes(long companyId) {
@@ -574,7 +564,7 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 
 			if (companyIncludesElement != null) {
 				companyLimit.setIncludes(
-					_getCompanyLimitIncludes(companyIncludesElement));
+					_getThemeCompanyIds(companyIncludesElement));
 			}
 
 			Element companyExcludesElement = companyLimitElement.element(
@@ -582,7 +572,7 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 
 			if (companyExcludesElement != null) {
 				companyLimit.setExcludes(
-					_getCompanyLimitExcludes(companyExcludesElement));
+					_getThemeCompanyIds(companyExcludesElement));
 			}
 		}
 
@@ -597,16 +587,14 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 				"group-includes");
 
 			if (groupIncludesElement != null) {
-				groupLimit.setIncludes(
-					_getGroupLimitIncludes(groupIncludesElement));
+				groupLimit.setIncludes(_getThemeGroupIds(groupIncludesElement));
 			}
 
 			Element groupExcludesElement = groupLimitElement.element(
 				"group-excludes");
 
 			if (groupExcludesElement != null) {
-				groupLimit.setExcludes(
-					_getGroupLimitExcludes(groupExcludesElement));
+				groupLimit.setExcludes(_getThemeGroupIds(groupExcludesElement));
 			}
 		}
 
@@ -770,8 +758,6 @@ public class ThemeLocalServiceImpl extends ThemeLocalServiceBaseImpl {
 				}
 			}
 
-			_readColorSchemes(
-				themeElement, theme.getColorSchemesMap(), themeContextReplace);
 			_readColorSchemes(
 				themeElement, theme.getColorSchemesMap(), themeContextReplace);
 

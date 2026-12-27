@@ -5,13 +5,11 @@
 
 package com.liferay.portal.kernel.util;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 
 import java.util.List;
-import java.util.Properties;
 
 /**
  * @author Brian Wing Shun Chan
@@ -24,9 +22,6 @@ public interface File {
 	public String appendSuffix(String fileName, String suffix);
 
 	public void copyDirectory(java.io.File source, java.io.File destination)
-		throws IOException;
-
-	public void copyDirectory(String sourceDirName, String destinationDirName)
 		throws IOException;
 
 	public void copyFile(java.io.File source, java.io.File destination)
@@ -45,12 +40,6 @@ public interface File {
 
 	public java.io.File createTempFile(String prefix, String extension);
 
-	public String createTempFileName();
-
-	public String createTempFileName(String extension);
-
-	public String createTempFileName(String prefix, String extension);
-
 	public java.io.File createTempFolder() throws IOException;
 
 	public String decodeSafeFileName(String fileName);
@@ -65,8 +54,6 @@ public interface File {
 
 	public String encodeSafeFileName(String fileName);
 
-	public boolean exists(java.io.File file);
-
 	public boolean exists(String fileName);
 
 	public String getAbsolutePath(java.io.File file);
@@ -76,9 +63,6 @@ public interface File {
 	public byte[] getBytes(java.io.File file) throws IOException;
 
 	public byte[] getBytes(InputStream inputStream) throws IOException;
-
-	public byte[] getBytes(InputStream inputStream, int bufferSize)
-		throws IOException;
 
 	public byte[] getBytes(
 			InputStream inputStream, int bufferSize, boolean cleanUpStream)
@@ -91,10 +75,6 @@ public interface File {
 	public String getPath(String fullFileName);
 
 	public String getShortFileName(String fullFileName);
-
-	public boolean isSameContent(java.io.File file, byte[] bytes, int length);
-
-	public boolean isSameContent(java.io.File file, String s);
 
 	public String[] listDirs(java.io.File file);
 
@@ -110,17 +90,11 @@ public interface File {
 
 	public boolean move(java.io.File source, java.io.File destination);
 
-	public boolean move(String sourceFileName, String destinationFileName);
-
 	public String read(java.io.File file) throws IOException;
-
-	public String read(java.io.File file, boolean raw) throws IOException;
 
 	public String read(String fileName) throws IOException;
 
 	public String replaceSeparator(String fileName);
-
-	public java.io.File[] sortFiles(java.io.File[] files);
 
 	public String stripExtension(String fileName);
 
@@ -128,15 +102,7 @@ public interface File {
 
 	public List<String> toList(Reader reader);
 
-	public List<String> toList(String fileName);
-
-	public Properties toProperties(FileInputStream fileInputStream);
-
-	public Properties toProperties(String fileName);
-
 	public void touch(java.io.File file) throws IOException;
-
-	public void touch(String fileName) throws IOException;
 
 	public void unzip(java.io.File source, java.io.File destination);
 
@@ -164,28 +130,12 @@ public interface File {
 	public void write(java.io.File file, String s, boolean lazy, boolean append)
 		throws IOException;
 
-	public void write(String fileName, byte[] bytes) throws IOException;
-
-	public void write(String fileName, InputStream inputStream)
-		throws IOException;
-
 	public void write(String fileName, String s) throws IOException;
 
 	public void write(String fileName, String s, boolean lazy)
 		throws IOException;
 
-	public void write(String fileName, String s, boolean lazy, boolean append)
-		throws IOException;
-
 	public void write(String pathName, String fileName, String s)
-		throws IOException;
-
-	public void write(String pathName, String fileName, String s, boolean lazy)
-		throws IOException;
-
-	public void write(
-			String pathName, String fileName, String s, boolean lazy,
-			boolean append)
 		throws IOException;
 
 }

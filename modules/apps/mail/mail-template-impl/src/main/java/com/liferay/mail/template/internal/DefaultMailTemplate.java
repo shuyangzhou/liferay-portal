@@ -8,6 +8,7 @@ package com.liferay.mail.template.internal;
 import com.liferay.mail.kernel.template.MailTemplate;
 import com.liferay.mail.kernel.template.MailTemplateContext;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.EscapableLocalizableFunction;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -17,6 +18,9 @@ import java.io.Writer;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Adolfo Pérez
@@ -37,25 +41,11 @@ public class DefaultMailTemplate implements MailTemplate {
 		Map<String, EscapableLocalizableFunction> replacements =
 			mailTemplateContext.getReplacements();
 
-		String content = _template;
+		Matcher matcher = _placeholderPattern.matcher(_template);
 
-		for (Map.Entry<String, EscapableLocalizableFunction> replacement :
-				replacements.entrySet()) {
-
-			EscapableLocalizableFunction value = replacement.getValue();
-
-			String valueString;
-
-			if (_escapeHtml) {
-				valueString = value.getEscapedValue(locale);
-			}
-			else {
-				valueString = value.getOriginalValue(locale);
-			}
-
-			content = StringUtil.replace(
-				content, replacement.getKey(), valueString);
-		}
+		String content = matcher.replaceAll(
+			matchResult -> Matcher.quoteReplacement(
+				_getValue(locale, matchResult.group(), replacements)));
 
 		EscapableLocalizableFunction escapableLocalizableFunction =
 			replacements.get("[$PORTAL_URL$]");
@@ -87,6 +77,32 @@ public class DefaultMailTemplate implements MailTemplate {
 
 		return unsyncStringWriter.toString();
 	}
+
+	private String _getValue(
+		Locale locale, String placeholder,
+		Map<String, EscapableLocalizableFunction> replacements) {
+
+		EscapableLocalizableFunction escapableLocalizableFunction =
+			replacements.get(placeholder);
+
+		if (escapableLocalizableFunction == null) {
+			return placeholder;
+		}
+
+		String value = null;
+
+		if (_escapeHtml) {
+			value = escapableLocalizableFunction.getEscapedValue(locale);
+		}
+		else {
+			value = escapableLocalizableFunction.getOriginalValue(locale);
+		}
+
+		return Objects.toString(value, StringPool.BLANK);
+	}
+
+	private static final Pattern _placeholderPattern = Pattern.compile(
+		"\\[\\$[^\\[]*?\\$\\]");
 
 	private final boolean _escapeHtml;
 	private final String _template;

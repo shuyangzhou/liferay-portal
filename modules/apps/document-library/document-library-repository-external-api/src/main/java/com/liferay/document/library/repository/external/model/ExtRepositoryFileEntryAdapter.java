@@ -262,22 +262,13 @@ public class ExtRepositoryFileEntryAdapter
 		try {
 			fileVersion = getFileVersion(version);
 		}
-		catch (PortalException portalException) {
+		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					StringBundler.concat(
 						"Unable to obtain version ", version, " for external ",
 						"repository file entry ", getTitle()),
-					portalException);
-			}
-		}
-		catch (SystemException systemException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Unable to obtain version ", version, " for external ",
-						"repository file entry ", getTitle()),
-					systemException);
+					exception);
 			}
 		}
 

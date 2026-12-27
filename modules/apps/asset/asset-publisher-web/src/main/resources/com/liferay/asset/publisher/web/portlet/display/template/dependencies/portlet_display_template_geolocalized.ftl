@@ -20,9 +20,11 @@
 			value = ddmFormFieldValue.getValue()
 
 			coordinatesJSONObject = jsonFactoryUtil.createJSONObject(value.getString(locale))
-
-			coordinatesJSONObjects = coordinatesJSONObjects + [coordinatesJSONObject]
 		/>
+
+		<#if coordinatesJSONObject.has("lat") && coordinatesJSONObject.has("lng")>
+			<#assign coordinatesJSONObjects = coordinatesJSONObjects + [coordinatesJSONObject] />
+		</#if>
 	</#list>
 
 	<#list coordinatesJSONObjects as coordinatesJSONObject>

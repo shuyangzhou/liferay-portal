@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.scheduler.SchedulerEngineHelper;
 import com.liferay.portal.kernel.scheduler.SchedulerException;
@@ -581,6 +582,10 @@ public class LaunchSetPublisherTest {
 				LaunchEntryManager.class.getClassLoader(),
 				new Class<?>[] {LaunchEntryManager.class},
 				(proxy, method, arguments) -> {
+					if (Objects.equals(method.getName(), "getModelClass")) {
+						return JournalArticle.class;
+					}
+
 					if (Objects.equals(method.getName(), "publishDraft")) {
 						return unsafeSupplier.get();
 					}
@@ -1261,12 +1266,10 @@ public class LaunchSetPublisherTest {
 
 		Bundle bundle = FrameworkUtil.getBundle(LaunchSetPublisherTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		ServiceRegistration<ModelListener<ObjectEntry>>
 			modelListenerServiceRegistration =
-				(ServiceRegistration)bundleContext.registerService(
-					ModelListener.class,
+				ModelListenerRegistrationUtil.register(
+					bundle.getBundleContext(),
 					new BaseModelListener<ObjectEntry>() {
 
 						@Override

@@ -20,8 +20,6 @@ public interface DDMNavigationHelper {
 
 	public static final String SELECT_TEMPLATE = "SELECT_TEMPLATE";
 
-	public static final String VIEW_STRUCTURES = "VIEW_STRUCTURES";
-
 	public static final String VIEW_TEMPLATES = "VIEW_TEMPLATES";
 
 	public boolean isNavigationStartsOnEditStructure(
@@ -34,12 +32,6 @@ public interface DDMNavigationHelper {
 		LiferayPortletRequest liferayPortletRequest);
 
 	public boolean isNavigationStartsOnSelectTemplate(
-		LiferayPortletRequest liferayPortletRequest);
-
-	public boolean isNavigationStartsOnViewStructures(
-		LiferayPortletRequest liferayPortletRequest);
-
-	public boolean isNavigationStartsOnViewTemplates(
 		LiferayPortletRequest liferayPortletRequest);
 
 }

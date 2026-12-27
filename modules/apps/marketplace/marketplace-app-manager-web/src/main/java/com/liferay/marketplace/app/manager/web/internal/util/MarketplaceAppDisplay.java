@@ -26,16 +26,8 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class MarketplaceAppDisplay extends BaseAppDisplay {
 
-	public MarketplaceAppDisplay() {
-		_app = null;
-	}
-
 	public MarketplaceAppDisplay(App app) {
 		_app = app;
-	}
-
-	public App getApp() {
-		return _app;
 	}
 
 	@Override
@@ -52,11 +44,6 @@ public class MarketplaceAppDisplay extends BaseAppDisplay {
 		).setParameter(
 			"app", _app.getAppId()
 		).buildString();
-	}
-
-	@Override
-	public String getIconURL(HttpServletRequest httpServletRequest) {
-		return _app.getIconURL();
 	}
 
 	@Override

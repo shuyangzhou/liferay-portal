@@ -24,32 +24,8 @@ public class ProcessingInstructionImpl
 	}
 
 	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof ProcessingInstructionImpl)) {
-			return false;
-		}
-
-		ProcessingInstructionImpl processingInstructionImpl =
-			(ProcessingInstructionImpl)object;
-
-		org.dom4j.ProcessingInstruction processingInstruction =
-			processingInstructionImpl.getWrappedProcessingInstruction();
-
-		return _processingInstruction.equals(processingInstruction);
-	}
-
-	@Override
 	public String getTarget() {
 		return _processingInstruction.getTarget();
-	}
-
-	@Override
-	public String getText() {
-		return _processingInstruction.getText();
 	}
 
 	@Override
@@ -64,11 +40,6 @@ public class ProcessingInstructionImpl
 
 	public org.dom4j.ProcessingInstruction getWrappedProcessingInstruction() {
 		return _processingInstruction;
-	}
-
-	@Override
-	public int hashCode() {
-		return _processingInstruction.hashCode();
 	}
 
 	@Override
@@ -89,11 +60,6 @@ public class ProcessingInstructionImpl
 	@Override
 	public void setValues(Map<String, String> data) {
 		_processingInstruction.setValues(data);
-	}
-
-	@Override
-	public String toString() {
-		return _processingInstruction.toString();
 	}
 
 	private final org.dom4j.ProcessingInstruction _processingInstruction;

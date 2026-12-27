@@ -106,10 +106,6 @@ public class JournalArticleKeywordQueryContributor
 		BooleanQuery booleanQuery, SearchContext searchContext,
 		String fieldName) {
 
-		if (Validator.isBlank(fieldName)) {
-			return;
-		}
-
 		String value = GetterUtil.getString(
 			searchContext.getAttribute(fieldName));
 

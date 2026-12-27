@@ -140,7 +140,7 @@ const SelectSystemDataSetModalContent = ({
 	loadData: Function;
 	namespace: string;
 }) => {
-	const [createButtonDisabled, setCreateButtonDisabled] = useState(true);
+	const [createButtonDisabled, setCreateButtonDisabled] = useState(false);
 	const [selectedSystemDataSet, setSelectedSystemDataSet] =
 		useState<ISystemDataSet | null>(null);
 
@@ -158,9 +158,9 @@ const SelectSystemDataSetModalContent = ({
 		const response = await fetch(importSystemDataSetURL, {
 			body: formData,
 			method: 'POST',
-		});
+		}).catch(() => null);
 
-		if (response.ok) {
+		if (response?.ok) {
 			closeModal();
 
 			openDefaultSuccessToast();
@@ -222,7 +222,7 @@ const SelectSystemDataSetModalContent = ({
 
 						<ClayButton
 							disabled={
-								createButtonDisabled && !selectedSystemDataSet
+								createButtonDisabled || !selectedSystemDataSet
 							}
 							onClick={onCreateButtonClick}
 						>
@@ -306,7 +306,13 @@ const SystemDataSets = ({
 							headers: DEFAULT_FETCH_HEADERS,
 							method: itemData.actions.delete.method,
 						})
-							.then(() => {
+							.then((response) => {
+								if (!response.ok) {
+									openDefaultFailureToast();
+
+									return;
+								}
+
 								openDefaultSuccessToast();
 
 								loadData();
@@ -337,7 +343,7 @@ const SystemDataSets = ({
 			body: JSON.stringify({active: !itemData.active}),
 			headers: DEFAULT_FETCH_HEADERS,
 			method: 'PATCH',
-		});
+		}).finally(() => setToogleDisabled(false));
 
 		if (!response.ok) {
 			openDefaultFailureToast();
@@ -355,8 +361,6 @@ const SystemDataSets = ({
 		else {
 			openDefaultFailureToast();
 		}
-
-		setToogleDisabled(false);
 	};
 
 	const creationMenu = {

@@ -40,7 +40,6 @@ import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.scheduler.SchedulerEngineHelperUtil;
 import com.liferay.portal.kernel.scheduler.StorageType;
-import com.liferay.portal.kernel.scheduler.Trigger;
 import com.liferay.portal.kernel.scheduler.TriggerFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -1286,33 +1285,15 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 					user, sourceGroupId, targetGroupId, privateLayout,
 					layoutIds, parameterMap);
 
-		ExportImportConfiguration exportImportConfiguration =
+		_schedule(
+			cronText, description, DestinationNames.LAYOUTS_LOCAL_PUBLISHER,
 			_exportImportConfigurationLocalService.
 				addDraftExportImportConfiguration(
 					getUserId(), description,
 					ExportImportConfigurationConstants.
 						TYPE_SCHEDULED_PUBLISH_LAYOUT_LOCAL,
-					publishLayoutLocalSettingsMap);
-
-		long companyId = exportImportConfiguration.getCompanyId();
-
-		Trigger trigger = TriggerFactoryUtil.createTrigger(
-			StringBundler.concat(
-				PortalUUIDUtil.generate(), StringPool.AT, companyId),
-			groupName, schedulerStartDate, schedulerEndDate, cronText,
-			TimeZone.getTimeZone(
-				MapUtil.getString(parameterMap, "timeZoneId")));
-
-		Message message = new Message();
-
-		message.put("companyId", companyId);
-
-		message.setPayload(
-			exportImportConfiguration.getExportImportConfigurationId());
-
-		SchedulerEngineHelperUtil.schedule(
-			trigger, StorageType.PERSISTED, description,
-			DestinationNames.LAYOUTS_LOCAL_PUBLISHER, message);
+					publishLayoutLocalSettingsMap),
+			groupName, parameterMap, schedulerEndDate, schedulerStartDate);
 	}
 
 	/**
@@ -1367,33 +1348,15 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 					secureConnection, remoteGroupId, remotePrivateLayout,
 					user.getLocale(), user.getTimeZone());
 
-		ExportImportConfiguration exportImportConfiguration =
+		_schedule(
+			cronText, description, DestinationNames.LAYOUTS_REMOTE_PUBLISHER,
 			_exportImportConfigurationLocalService.
 				addDraftExportImportConfiguration(
 					getUserId(), description,
 					ExportImportConfigurationConstants.
 						TYPE_SCHEDULED_PUBLISH_LAYOUT_REMOTE,
-					publishLayoutRemoteSettingsMap);
-
-		long companyId = exportImportConfiguration.getCompanyId();
-
-		Trigger trigger = TriggerFactoryUtil.createTrigger(
-			StringBundler.concat(
-				PortalUUIDUtil.generate(), StringPool.AT, companyId),
-			groupName, schedulerStartDate, schedulerEndDate, cronText,
-			TimeZone.getTimeZone(
-				MapUtil.getString(parameterMap, "timeZoneId")));
-
-		Message message = new Message();
-
-		message.put("companyId", companyId);
-
-		message.setPayload(
-			exportImportConfiguration.getExportImportConfigurationId());
-
-		SchedulerEngineHelperUtil.schedule(
-			trigger, StorageType.PERSISTED, description,
-			DestinationNames.LAYOUTS_REMOTE_PUBLISHER, message);
+					publishLayoutRemoteSettingsMap),
+			groupName, parameterMap, schedulerEndDate, schedulerStartDate);
 	}
 
 	/**
@@ -1980,6 +1943,29 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 		}
 
 		return false;
+	}
+
+	private void _schedule(
+			String cronText, String description, String destinationName,
+			ExportImportConfiguration exportImportConfiguration,
+			String groupName, Map<String, String[]> parameterMap,
+			Date schedulerEndDate, Date schedulerStartDate)
+		throws PortalException {
+
+		long companyId = exportImportConfiguration.getCompanyId();
+		Message message = new Message();
+
+		message.put("companyId", companyId);
+		message.setPayload(
+			exportImportConfiguration.getExportImportConfigurationId());
+
+		SchedulerEngineHelperUtil.schedule(
+			TriggerFactoryUtil.createTrigger(
+				PortalUUIDUtil.generate() + StringPool.AT + companyId,
+				groupName, schedulerStartDate, schedulerEndDate, cronText,
+				TimeZone.getTimeZone(
+					MapUtil.getString(parameterMap, "timeZoneId"))),
+			StorageType.PERSISTED, description, destinationName, message);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

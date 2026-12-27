@@ -21,7 +21,7 @@ renderResponse.setTitle(LanguageUtil.get(request, "edit-comment"));
 />
 
 <portlet:actionURL name="/commerce_return/edit_commerce_return_item_comment" var="editCommerceReturnItemCommentActionURL">
-	<portlet:param name="mvcRenderCommandName" value="/commerce_return/edit_commerce_item_comment" />
+	<portlet:param name="mvcRenderCommandName" value="/commerce_return/edit_commerce_return_item_comment" />
 </portlet:actionURL>
 
 <aui:form action="<%= editCommerceReturnItemCommentActionURL %>" cssClass="container-fluid container-fluid-max-xl" method="post" name="fm" onSubmit='<%= "event.preventDefault(); " + liferayPortletResponse.getNamespace() + "saveComment();" %>'>

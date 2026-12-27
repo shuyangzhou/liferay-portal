@@ -52,7 +52,7 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -149,10 +149,10 @@ public class ObjectEntryResourceAttachmentTest
 		BundleContext bundleContext = bundle.getBundleContext();
 
 		_serviceRegistrations = Arrays.asList(
-			bundleContext.registerService(
-				ModelListener.class, _testDLFileEntryModelListener, null),
-			bundleContext.registerService(
-				ModelListener.class, _testObjectEntryModelListener, null));
+			ModelListenerRegistrationUtil.register(
+				bundleContext, _testDLFileEntryModelListener, null),
+			ModelListenerRegistrationUtil.register(
+				bundleContext, _testObjectEntryModelListener, null));
 
 		super.setUp();
 	}

@@ -5,7 +5,6 @@
 
 package com.liferay.wiki.web.internal.trash;
 
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -17,8 +16,6 @@ import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiNodeLocalServiceUtil;
 import com.liferay.wiki.service.WikiPageLocalServiceUtil;
-
-import java.util.List;
 
 /**
  * @author Roberto Díaz
@@ -79,62 +76,6 @@ public abstract class BaseWikiTrashHandler extends BaseTrashHandler {
 	}
 
 	@Override
-	public List<ContainerModel> getContainerModels(
-			long classPK, long containerModelId, int start, int end)
-		throws PortalException {
-
-		WikiPage page = null;
-
-		String parentTitle = StringPool.BLANK;
-
-		if (containerModelId > 0) {
-			page = WikiPageLocalServiceUtil.getPage(containerModelId);
-
-			if (page == null) {
-				return TransformUtil.transform(
-					WikiPageLocalServiceUtil.getPages(
-						containerModelId, start, end),
-					curPage -> curPage);
-			}
-
-			parentTitle = page.getTitle();
-		}
-		else {
-			page = WikiPageLocalServiceUtil.getPage(classPK);
-		}
-
-		return TransformUtil.transform(
-			WikiPageLocalServiceUtil.getChildren(
-				page.getNodeId(), true, parentTitle, start, end),
-			curPage -> curPage);
-	}
-
-	@Override
-	public int getContainerModelsCount(long classPK, long containerModelId)
-		throws PortalException {
-
-		WikiPage page = null;
-
-		String parentTitle = StringPool.BLANK;
-
-		if (containerModelId > 0) {
-			page = WikiPageLocalServiceUtil.fetchPage(containerModelId);
-
-			if (page == null) {
-				return WikiPageLocalServiceUtil.getPagesCount(containerModelId);
-			}
-
-			parentTitle = page.getTitle();
-		}
-		else {
-			page = WikiPageLocalServiceUtil.getPage(classPK);
-		}
-
-		return WikiPageLocalServiceUtil.getChildrenCount(
-			page.getNodeId(), true, parentTitle);
-	}
-
-	@Override
 	public long getDestinationContainerModelId(
 		long classPK, long destinationContainerModelId) {
 
@@ -147,11 +88,6 @@ public abstract class BaseWikiTrashHandler extends BaseTrashHandler {
 		}
 
 		return destinationContainerModelId;
-	}
-
-	@Override
-	public String getSubcontainerModelName() {
-		return "wiki-page";
 	}
 
 	@Override

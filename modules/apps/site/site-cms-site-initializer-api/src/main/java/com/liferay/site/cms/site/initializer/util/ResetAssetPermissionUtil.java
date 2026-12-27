@@ -5,7 +5,6 @@
 
 package com.liferay.site.cms.site.initializer.util;
 
-import com.liferay.depot.model.DepotEntry;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
@@ -19,7 +18,6 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -80,10 +78,11 @@ public class ResetAssetPermissionUtil {
 				return;
 			}
 
-			JSONObject jsonObject = _getCMSDefaultPermissionJSONObject(
-				objectEntry.getGroupId(), groupLocalService,
-				objectEntry.getObjectEntryFolderId(), filterFactory,
-				objectEntryFolderLocalService);
+			JSONObject jsonObject =
+				CMSDefaultPermissionUtil.getCMSDefaultPermissionJSONObject(
+					filterFactory, objectEntry.getGroupId(), groupLocalService,
+					objectEntry.getObjectEntryFolderId(),
+					objectEntryFolderLocalService);
 
 			JSONObject objectEntryJSONObject = jsonObject.getJSONObject(
 				rootObjectEntryFolder.getExternalReferenceCode());
@@ -106,10 +105,12 @@ public class ResetAssetPermissionUtil {
 				objectEntryFolder.getObjectEntryFolderId(),
 				ActionKeys.PERMISSIONS);
 
-			JSONObject jsonObject = _getCMSDefaultPermissionJSONObject(
-				objectEntryFolder.getGroupId(), groupLocalService,
-				objectEntryFolder.getParentObjectEntryFolderId(), filterFactory,
-				objectEntryFolderLocalService);
+			JSONObject jsonObject =
+				CMSDefaultPermissionUtil.getCMSDefaultPermissionJSONObject(
+					filterFactory, objectEntryFolder.getGroupId(),
+					groupLocalService,
+					objectEntryFolder.getParentObjectEntryFolderId(),
+					objectEntryFolderLocalService);
 
 			_setResourcePermissions(
 				objectEntryFolder.getModelClassName(),
@@ -121,35 +122,6 @@ public class ResetAssetPermissionUtil {
 		else {
 			throw new UnsupportedOperationException();
 		}
-	}
-
-	private static JSONObject _getCMSDefaultPermissionJSONObject(
-			long groupId, GroupLocalService groupLocalService,
-			long objectEntryFolderId, FilterFactory<Predicate> filterFactory,
-			ObjectEntryFolderLocalService objectEntryFolderLocalService)
-		throws Exception {
-
-		if (objectEntryFolderId != 0) {
-			ObjectEntryFolder objectEntryFolder =
-				objectEntryFolderLocalService.getObjectEntryFolder(
-					objectEntryFolderId);
-
-			JSONObject jsonObject = CMSDefaultPermissionUtil.getJSONObject(
-				objectEntryFolder.getCompanyId(), objectEntryFolder.getUserId(),
-				objectEntryFolder.getExternalReferenceCode(),
-				objectEntryFolder.getModelClassName(), filterFactory);
-
-			if ((jsonObject != null) && !JSONUtil.isEmpty(jsonObject)) {
-				return jsonObject;
-			}
-		}
-
-		Group group = groupLocalService.getGroup(groupId);
-
-		return CMSDefaultPermissionUtil.getJSONObject(
-			group.getCompanyId(), group.getCreatorUserId(),
-			group.getExternalReferenceCode(), DepotEntry.class.getName(),
-			filterFactory);
 	}
 
 	private static ObjectEntryFolder _getRootObjectEntryFolder(

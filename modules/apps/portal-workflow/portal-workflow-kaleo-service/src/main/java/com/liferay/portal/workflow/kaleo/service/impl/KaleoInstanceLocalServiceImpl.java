@@ -251,6 +251,13 @@ public class KaleoInstanceLocalServiceImpl
 				kaleoInstancePersistence.findByCompanyId(companyId)) {
 
 			kaleoInstanceLocalService.deleteKaleoInstance(kaleoInstance);
+
+			_kaleoTimerInstanceTokenLocalService.deleteKaleoTimerInstanceTokens(
+				kaleoInstance.getKaleoInstanceId());
+
+			_workflowInstanceLinkLocalService.
+				deleteWorkflowInstanceLinkByWorkflowInstanceId(
+					kaleoInstance.getKaleoInstanceId());
 		}
 
 		// Kaleo instance tokens
@@ -279,6 +286,13 @@ public class KaleoInstanceLocalServiceImpl
 					kaleoDefinitionVersionId)) {
 
 			kaleoInstanceLocalService.deleteKaleoInstance(kaleoInstance);
+
+			_kaleoTimerInstanceTokenLocalService.deleteKaleoTimerInstanceTokens(
+				kaleoInstance.getKaleoInstanceId());
+
+			_workflowInstanceLinkLocalService.
+				deleteWorkflowInstanceLinkByWorkflowInstanceId(
+					kaleoInstance.getKaleoInstanceId());
 		}
 
 		// Kaleo instance tokens

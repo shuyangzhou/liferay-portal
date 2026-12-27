@@ -68,14 +68,9 @@ public class ClickToChatBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 			ClickToChatConfigurationUtil.getClickToChatConfiguration(
 				themeDisplay.getCompanyId(), themeDisplay.getSiteGroupId());
 
-		if ((clickToChatConfiguration == null) ||
-			!clickToChatConfiguration.enabled()) {
-
-			return;
-		}
-
-		if (!clickToChatConfiguration.guestUsersAllowed() &&
-			!themeDisplay.isSignedIn()) {
+		if (!clickToChatConfiguration.enabled() ||
+			(!clickToChatConfiguration.guestUsersAllowed() &&
+			 !themeDisplay.isSignedIn())) {
 
 			return;
 		}

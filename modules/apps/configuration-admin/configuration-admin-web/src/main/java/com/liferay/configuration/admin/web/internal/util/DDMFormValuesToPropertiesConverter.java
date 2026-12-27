@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.settings.LocationVariableProtocol;
 import com.liferay.portal.kernel.settings.LocationVariableResolver;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -155,13 +156,6 @@ public class DDMFormValuesToPropertiesConverter {
 			}
 		}
 
-		if (valueString.equals(StringPool.BLANK)) {
-			String dataType = getDDMFormFieldDataType(
-				ddmFormFieldValue.getName());
-
-			valueString = _getDataTypeDefaultValue(dataType);
-		}
-
 		return valueString;
 	}
 
@@ -237,6 +231,13 @@ public class DDMFormValuesToPropertiesConverter {
 
 		Vector<Serializable> values = _toVectorValue(ddmFormFieldValues);
 
+		if (dataType.equals(FieldConstants.DOUBLE)) {
+			return values.toArray(new Double[0]);
+		}
+		else if (dataType.equals(FieldConstants.INTEGER)) {
+			return values.toArray(new Integer[0]);
+		}
+
 		return FieldConstants.getSerializable(dataType, values);
 	}
 
@@ -244,6 +245,10 @@ public class DDMFormValuesToPropertiesConverter {
 		String dataType = getDDMFormFieldDataType(ddmFormFieldValue.getName());
 
 		String valueString = _getDDMFormFieldValueString(ddmFormFieldValue);
+
+		if (valueString.equals(StringPool.BLANK)) {
+			valueString = _getDataTypeDefaultValue(dataType);
+		}
 
 		return FieldConstants.getSerializable(dataType, valueString);
 	}
@@ -254,14 +259,26 @@ public class DDMFormValuesToPropertiesConverter {
 		Vector<Serializable> values = new Vector<>();
 
 		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
-			Serializable simpleDDMFormFieldValue = _toSimpleValue(
-				ddmFormFieldValue);
+			String dataType = getDDMFormFieldDataType(
+				ddmFormFieldValue.getName());
+
+			Serializable simpleDDMFormFieldValue =
+				FieldConstants.getSerializable(
+					dataType, _getDDMFormFieldValueString(ddmFormFieldValue));
 
 			if (Validator.isBlank(simpleDDMFormFieldValue.toString())) {
 				continue;
 			}
 
-			values.add(simpleDDMFormFieldValue);
+			if (dataType.equals(FieldConstants.DOUBLE)) {
+				values.add(GetterUtil.getDouble(simpleDDMFormFieldValue));
+			}
+			else if (dataType.equals(FieldConstants.FLOAT)) {
+				values.add(GetterUtil.getFloat(simpleDDMFormFieldValue));
+			}
+			else {
+				values.add(simpleDDMFormFieldValue);
+			}
 		}
 
 		return values;

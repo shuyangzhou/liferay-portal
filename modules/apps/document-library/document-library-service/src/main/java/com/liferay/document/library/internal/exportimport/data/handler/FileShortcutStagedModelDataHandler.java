@@ -16,6 +16,7 @@ import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -26,10 +27,12 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.trash.TrashHandler;
 import com.liferay.portal.kernel.trash.TrashHandlerRegistryUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.repository.liferayrepository.model.LiferayFileShortcut;
@@ -122,7 +125,7 @@ public class FileShortcutStagedModelDataHandler
 		FileEntry fileEntry = _dlAppLocalService.getFileEntry(
 			fileShortcut.getToFileEntryId());
 
-		if (fileEntry.hasLock() || fileEntry.isCheckedOut()) {
+		if (_hasNotExportableStatus(fileEntry, portletDataContext)) {
 			return;
 		}
 
@@ -297,6 +300,29 @@ public class FileShortcutStagedModelDataHandler
 		}
 
 		return new LiferayFileShortcut(dlFileShortcut);
+	}
+
+	private boolean _hasNotExportableStatus(
+			FileEntry fileEntry, PortletDataContext portletDataContext)
+		throws Exception {
+
+		if (fileEntry.isInTrash()) {
+			return true;
+		}
+
+		if (portletDataContext.isInitialPublication()) {
+			return false;
+		}
+
+		FileVersion fileVersion = fileEntry.getFileVersion();
+
+		StagedModelDataHandler<?> stagedModelDataHandler =
+			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
+				fileEntry.getModelClassName());
+
+		return !ArrayUtil.contains(
+			stagedModelDataHandler.getExportableStatuses(),
+			fileVersion.getStatus());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

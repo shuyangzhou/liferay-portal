@@ -12,10 +12,9 @@ import com.liferay.fragment.exception.FragmentCompositionDescriptionException;
 import com.liferay.fragment.exception.FragmentCompositionGroupIdException;
 import com.liferay.fragment.exception.FragmentCompositionNameException;
 import com.liferay.fragment.exception.FragmentCompositionPreviewFileEntryIdException;
-import com.liferay.fragment.internal.util.FragmentCompositionKeyUtil;
+import com.liferay.fragment.internal.util.FragmentKeyUtil;
 import com.liferay.fragment.model.FragmentComposition;
 import com.liferay.fragment.service.base.FragmentCompositionLocalServiceBaseImpl;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -71,9 +70,7 @@ public class FragmentCompositionLocalServiceImpl
 				groupId, name);
 		}
 
-		fragmentCompositionKey =
-			FragmentCompositionKeyUtil.getFragmentCompositionKey(
-				fragmentCompositionKey);
+		fragmentCompositionKey = FragmentKeyUtil.getKey(fragmentCompositionKey);
 
 		_validateFragmentCompositionKey(groupId, fragmentCompositionKey);
 
@@ -160,35 +157,18 @@ public class FragmentCompositionLocalServiceImpl
 		long groupId, String fragmentCompositionKey) {
 
 		return fragmentCompositionPersistence.fetchByG_FCK(
-			groupId,
-			FragmentCompositionKeyUtil.getFragmentCompositionKey(
-				fragmentCompositionKey));
+			groupId, FragmentKeyUtil.getKey(fragmentCompositionKey));
 	}
 
 	@Override
 	public String generateFragmentCompositionKey(long groupId, String name) {
-		String fragmentCompositionKey =
-			FragmentCompositionKeyUtil.getFragmentCompositionKey(name);
-
-		fragmentCompositionKey = StringUtil.replace(
-			fragmentCompositionKey, CharPool.SPACE, CharPool.DASH);
-
-		String curFragmentCompositionKey = fragmentCompositionKey;
-
-		int count = 0;
-
-		while (true) {
-			FragmentComposition fragmentComposition =
-				fragmentCompositionPersistence.fetchByG_FCK(
-					groupId, curFragmentCompositionKey);
-
-			if (fragmentComposition == null) {
-				return curFragmentCompositionKey;
-			}
-
-			curFragmentCompositionKey =
-				fragmentCompositionKey + CharPool.DASH + count++;
-		}
+		return FragmentKeyUtil.generateKey(
+			ModelHintsUtil.getMaxLength(
+				FragmentComposition.class.getName(), "fragmentCompositionKey"),
+			name,
+			key ->
+				fragmentCompositionPersistence.fetchByG_FCK(groupId, key) !=
+					null);
 	}
 
 	@Override
@@ -361,9 +341,7 @@ public class FragmentCompositionLocalServiceImpl
 			long groupId, String fragmentCompositionKey)
 		throws PortalException {
 
-		fragmentCompositionKey =
-			FragmentCompositionKeyUtil.getFragmentCompositionKey(
-				fragmentCompositionKey);
+		fragmentCompositionKey = FragmentKeyUtil.getKey(fragmentCompositionKey);
 
 		FragmentComposition fragmentComposition =
 			fragmentCompositionPersistence.fetchByG_FCK(

@@ -5,15 +5,12 @@
 
 package com.liferay.portal.workflow.web.internal.portlet.action;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowDefinition;
-import com.liferay.portal.kernel.workflow.WorkflowException;
 import com.liferay.portal.workflow.constants.WorkflowPortletKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -48,10 +45,6 @@ public class DuplicateWorkflowDefinitionMVCActionCommand
 		String randomNamespace = ParamUtil.getString(
 			actionRequest, "randomNamespace");
 
-		WorkflowDefinition workflowDefinition = _getWorkflowDefinition(
-			themeDisplay,
-			ParamUtil.getString(actionRequest, "duplicatedDefinitionName"));
-
 		Map<Locale, String> titleMap = localization.getLocalizationMap(
 			actionRequest, randomNamespace + "title");
 
@@ -59,6 +52,10 @@ public class DuplicateWorkflowDefinitionMVCActionCommand
 
 		String name = ParamUtil.getString(actionRequest, "name");
 		String content = ParamUtil.getString(actionRequest, "content");
+
+		WorkflowDefinition workflowDefinition = getLatestWorkflowDefinition(
+			themeDisplay.getCompanyId(),
+			ParamUtil.getString(actionRequest, "duplicatedDefinitionName"));
 
 		if ((workflowDefinition != null) && workflowDefinition.isActive()) {
 			workflowDefinition =
@@ -87,24 +84,5 @@ public class DuplicateWorkflowDefinitionMVCActionCommand
 			getResourceBundle(actionRequest), "duplicated-from-x",
 			StringUtil.quote(duplicatedDefinitionTitle));
 	}
-
-	private WorkflowDefinition _getWorkflowDefinition(
-		ThemeDisplay themeDisplay, String name) {
-
-		try {
-			return workflowDefinitionManager.getLatestWorkflowDefinition(
-				themeDisplay.getCompanyId(), name);
-		}
-		catch (WorkflowException workflowException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(workflowException);
-			}
-
-			return null;
-		}
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DuplicateWorkflowDefinitionMVCActionCommand.class);
 
 }

@@ -47,8 +47,6 @@ public class SystemFDSEntryRegistryImpl implements SystemFDSEntryRegistry {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, SystemFDSEntry.class, "frontend.data.set.name");
 	}
@@ -58,7 +56,6 @@ public class SystemFDSEntryRegistryImpl implements SystemFDSEntryRegistry {
 		_serviceTrackerMap.close();
 	}
 
-	private BundleContext _bundleContext;
 	private ServiceTrackerMap<String, SystemFDSEntry> _serviceTrackerMap;
 
 }

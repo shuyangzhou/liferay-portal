@@ -37,7 +37,6 @@ public class AssetTagsSearchFacet extends BaseJSPSearchFacet {
 	public FacetConfiguration getDefaultConfiguration(long companyId) {
 		FacetConfiguration facetConfiguration = new FacetConfiguration();
 
-		facetConfiguration.setClassName(getFacetClassName());
 		facetConfiguration.setDataJSONObject(
 			JSONUtil.put(
 				"displayStyle", "list"

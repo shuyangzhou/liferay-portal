@@ -257,13 +257,17 @@ public class SocialActivityCounterLocalServiceImpl
 		if (!assetEntryUser.isGuestUser() && assetEntryUser.isActive() &&
 			assetEntry.isVisible()) {
 
-			assetActivitiesCounter = addAssetActivitiesCounter(activity);
+			assetActivitiesCounter = addActivityCounter(
+				activity.getGroupId(), user, activity,
+				_assetActivitiesActivityCounterDefinition);
 		}
 
 		SocialActivityCounter userActivitiesCounter = null;
 
 		if (!user.isGuestUser() && user.isActive()) {
-			userActivitiesCounter = addUserActivitiesCounter(activity);
+			userActivitiesCounter = addActivityCounter(
+				activity.getGroupId(), user, activity,
+				_userActivitiesActivityCounterDefinition);
 		}
 
 		for (SocialActivityCounter activityCounter : activityCounters) {
@@ -363,19 +367,8 @@ public class SocialActivityCounterLocalServiceImpl
 	public void deleteActivityCounters(String className, long classPK)
 		throws PortalException {
 
-		long classNameId = _classNameLocalService.getClassNameId(className);
-
-		if (!className.equals(User.class.getName())) {
-			AssetEntry assetEntry = _assetEntryPersistence.fetchByC_C(
-				classNameId, classPK);
-
-			deleteActivityCounters(assetEntry);
-		}
-		else {
-			socialActivityCounterPersistence.removeByC_C(classNameId, classPK);
-
-			_socialActivityLimitPersistence.removeByUserId(classPK);
-		}
+		deleteActivityCounters(
+			_classNameLocalService.getClassNameId(className), classPK);
 	}
 
 	/**
@@ -572,28 +565,6 @@ public class SocialActivityCounterLocalServiceImpl
 		return activityCounter;
 	}
 
-	protected SocialActivityCounter addAssetActivitiesCounter(
-			SocialActivity activity)
-		throws PortalException {
-
-		User user = _userPersistence.findByPrimaryKey(activity.getUserId());
-
-		return addActivityCounter(
-			activity.getGroupId(), user, activity,
-			_assetActivitiesActivityCounterDefinition);
-	}
-
-	protected SocialActivityCounter addUserActivitiesCounter(
-			SocialActivity activity)
-		throws PortalException {
-
-		User user = _userPersistence.findByPrimaryKey(activity.getUserId());
-
-		return addActivityCounter(
-			activity.getGroupId(), user, activity,
-			_userActivitiesActivityCounterDefinition);
-	}
-
 	protected void adjustUserContribution(AssetEntry assetEntry, boolean enable)
 		throws PortalException {
 
@@ -673,18 +644,12 @@ public class SocialActivityCounterLocalServiceImpl
 			return true;
 		}
 
-		long classPK = activity.getClassPK();
-
-		String name = activityCounterDefinition.getName();
-
-		if (name.equals(SocialActivityCounterConstants.NAME_PARTICIPATION)) {
-			classPK = 0;
-		}
-
 		SocialActivityLimit activityLimit =
 			_socialActivityLimitPersistence.findByG_U_C_C_A_A(
 				activity.getGroupId(), user.getUserId(),
-				activity.getClassNameId(), classPK, activity.getType(), name);
+				activity.getClassNameId(),
+				getLimitClassPK(activity, activityCounterDefinition),
+				activity.getType(), activityCounterDefinition.getName());
 
 		int count = activityLimit.getCount(
 			activityCounterDefinition.getLimitPeriod());

@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
-import com.liferay.portal.kernel.xml.Element;
 
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
@@ -53,15 +52,6 @@ public class MVCCVersionUpgradeProcess extends UpgradeProcess {
 
 	protected String[] getTableNames() {
 		return new String[] {"BackgroundTask", "Lock_"};
-	}
-
-	protected void upgradeMVCCVersion(
-			DatabaseMetaData databaseMetaData, Element classElement)
-		throws Exception {
-
-		String tableName = classElement.attributeValue("table");
-
-		upgradeMVCCVersion(databaseMetaData, tableName);
 	}
 
 	protected void upgradeModuleTableMVCCVersions() throws Exception {

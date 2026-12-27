@@ -31,7 +31,6 @@ import com.liferay.journal.util.comparator.FolderArticleTitleComparator;
 import com.liferay.journal.web.internal.asset.model.JournalArticleAssetRenderer;
 import com.liferay.journal.web.internal.configuration.JournalWebConfiguration;
 import com.liferay.journal.web.internal.dao.search.JournalArticleRowChecker;
-import com.liferay.journal.web.internal.item.selector.JournalArticleItemSelectorView;
 import com.liferay.journal.web.internal.util.JournalSearcherUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
@@ -101,7 +100,6 @@ public class JournalArticleItemSelectorViewDisplayContext {
 		HttpServletRequest httpServletRequest,
 		InfoItemItemSelectorCriterion infoItemItemSelectorCriterion,
 		String itemSelectedEventName,
-		JournalArticleItemSelectorView journalArticleItemSelectorView,
 		JournalWebConfiguration journalWebConfiguration, Portal portal,
 		PortletURL portletURL,
 		ResourcePermissionLocalService resourcePermissionLocalService,
@@ -111,7 +109,6 @@ public class JournalArticleItemSelectorViewDisplayContext {
 		_httpServletRequest = httpServletRequest;
 		_infoItemItemSelectorCriterion = infoItemItemSelectorCriterion;
 		_itemSelectedEventName = itemSelectedEventName;
-		_journalArticleItemSelectorView = journalArticleItemSelectorView;
 		_journalWebConfiguration = journalWebConfiguration;
 		_portal = portal;
 		_portletURL = portletURL;
@@ -493,7 +490,7 @@ public class JournalArticleItemSelectorViewDisplayContext {
 	}
 
 	public boolean isSearch() {
-		if (_isEverywhereScopeFilter()) {
+		if (isSearchEverywhere()) {
 			return true;
 		}
 
@@ -608,7 +605,7 @@ public class JournalArticleItemSelectorViewDisplayContext {
 	}
 
 	private long[] _getGroupIds() throws PortalException {
-		if (_isEverywhereScopeFilter()) {
+		if (isSearchEverywhere()) {
 			return SiteConnectedGroupGroupProviderUtil.
 				getCurrentAndAncestorSiteAndDepotGroupIds(
 					_getStagingAwareGroupId());
@@ -713,11 +710,6 @@ public class JournalArticleItemSelectorViewDisplayContext {
 		return classType.getName();
 	}
 
-	private boolean _isEverywhereScopeFilter() {
-		return Objects.equals(
-			ParamUtil.getString(_httpServletRequest, "scope"), "everywhere");
-	}
-
 	private void _populateSearchContext(
 			List<Long> folderIds, int start, int end,
 			SearchContext searchContext)
@@ -816,8 +808,6 @@ public class JournalArticleItemSelectorViewDisplayContext {
 	private final InfoItemItemSelectorCriterion _infoItemItemSelectorCriterion;
 	private final String _itemSelectedEventName;
 	private Long _journalArticleClassNameId;
-	private final JournalArticleItemSelectorView
-		_journalArticleItemSelectorView;
 	private final JournalWebConfiguration _journalWebConfiguration;
 	private String _keywords;
 	private String _orderByCol;

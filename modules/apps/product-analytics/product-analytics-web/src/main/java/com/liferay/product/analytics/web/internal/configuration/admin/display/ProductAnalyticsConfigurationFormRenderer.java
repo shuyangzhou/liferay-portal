@@ -6,7 +6,6 @@
 package com.liferay.product.analytics.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationFormRenderer;
-import com.liferay.layout.utility.page.kernel.provider.LayoutUtilityPageEntryLayoutProvider;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.product.analytics.web.internal.configuration.ProductAnalyticsConfiguration;
@@ -73,7 +72,7 @@ public class ProductAnalyticsConfigurationFormRenderer
 				ProductAnalyticsWebKeys.
 					PRODUCT_ANALYTICS_CONFIGURATION_DISPLAY_CONTEXT,
 				new ProductAnalyticsConfigurationDisplayContext(
-					httpServletRequest, _layoutUtilityPageEntryLayoutProvider));
+					httpServletRequest));
 
 			RequestDispatcher requestDispatcher =
 				_servletContext.getRequestDispatcher(
@@ -87,10 +86,6 @@ public class ProductAnalyticsConfigurationFormRenderer
 				exception);
 		}
 	}
-
-	@Reference
-	private LayoutUtilityPageEntryLayoutProvider
-		_layoutUtilityPageEntryLayoutProvider;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.product.analytics.web)"

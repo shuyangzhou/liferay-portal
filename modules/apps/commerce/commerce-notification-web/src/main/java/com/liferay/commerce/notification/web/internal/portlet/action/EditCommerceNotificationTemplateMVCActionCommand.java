@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -57,7 +56,10 @@ public class EditCommerceNotificationTemplateMVCActionCommand
 
 		try {
 			if (cmd.equals(Constants.DELETE)) {
-				_deleteCommerceNotificationTemplates(actionRequest);
+				_commerceNotificationTemplateService.
+					deleteCommerceNotificationTemplate(
+						ParamUtil.getLong(
+							actionRequest, "commerceNotificationTemplateId"));
 			}
 			else if (cmd.equals(Constants.ADD) ||
 					 cmd.equals(Constants.UPDATE)) {
@@ -95,37 +97,7 @@ public class EditCommerceNotificationTemplateMVCActionCommand
 		}
 	}
 
-	private void _deleteCommerceNotificationTemplates(
-			ActionRequest actionRequest)
-		throws PortalException {
-
-		long[] deleteCommerceNotificationTemplateIds = null;
-
-		long commerceNotificationTemplateId = ParamUtil.getLong(
-			actionRequest, "commerceNotificationTemplateId");
-
-		if (commerceNotificationTemplateId > 0) {
-			deleteCommerceNotificationTemplateIds = new long[] {
-				commerceNotificationTemplateId
-			};
-		}
-		else {
-			deleteCommerceNotificationTemplateIds = StringUtil.split(
-				ParamUtil.getString(
-					actionRequest, "deleteCommerceNotificationTemplateIds"),
-				0L);
-		}
-
-		for (long deleteCommerceNotificationTemplateId :
-				deleteCommerceNotificationTemplateIds) {
-
-			_commerceNotificationTemplateService.
-				deleteCommerceNotificationTemplate(
-					deleteCommerceNotificationTemplateId);
-		}
-	}
-
-	private CommerceNotificationTemplate _updateCommerceNotificationTemplate(
+	private void _updateCommerceNotificationTemplate(
 			ActionRequest actionRequest)
 		throws PortalException {
 
@@ -150,8 +122,6 @@ public class EditCommerceNotificationTemplateMVCActionCommand
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CommerceNotificationTemplate.class.getName(), actionRequest);
 
-		CommerceNotificationTemplate commerceNotificationTemplate = null;
-
 		if (commerceNotificationTemplateId <= 0) {
 			long commerceChannelId = ParamUtil.getLong(
 				actionRequest, "commerceChannelId");
@@ -159,23 +129,19 @@ public class EditCommerceNotificationTemplateMVCActionCommand
 			CommerceChannel commerceChannel =
 				_commerceChannelService.getCommerceChannel(commerceChannelId);
 
-			commerceNotificationTemplate =
-				_commerceNotificationTemplateService.
-					addCommerceNotificationTemplate(
-						commerceChannel.getGroupId(), name, description, from,
-						fromNameMap, to, cc, bcc, type, enabled, subjectMap,
-						bodyMap, serviceContext);
+			_commerceNotificationTemplateService.
+				addCommerceNotificationTemplate(
+					commerceChannel.getGroupId(), name, description, from,
+					fromNameMap, to, cc, bcc, type, enabled, subjectMap,
+					bodyMap, serviceContext);
 		}
 		else {
-			commerceNotificationTemplate =
-				_commerceNotificationTemplateService.
-					updateCommerceNotificationTemplate(
-						commerceNotificationTemplateId, name, description, from,
-						fromNameMap, to, cc, bcc, type, enabled, subjectMap,
-						bodyMap, serviceContext);
+			_commerceNotificationTemplateService.
+				updateCommerceNotificationTemplate(
+					commerceNotificationTemplateId, name, description, from,
+					fromNameMap, to, cc, bcc, type, enabled, subjectMap,
+					bodyMap, serviceContext);
 		}
-
-		return commerceNotificationTemplate;
 	}
 
 	@Reference

@@ -913,23 +913,16 @@ public class JournalTransformer {
 				_logXmlBeforeListener.debug(document);
 			}
 
-			if (transformerListener != null) {
-				document = transformerListener.onXml(
-					document, languageId, tokens);
+			document = transformerListener.onXml(document, languageId, tokens);
 
-				if (_logXmlAfterListener.isDebugEnabled()) {
-					_logXmlAfterListener.debug(document);
-				}
+			if (_logXmlAfterListener.isDebugEnabled()) {
+				_logXmlAfterListener.debug(document);
 			}
 
 			// Modify script
 
 			if (_logScriptBeforeListener.isDebugEnabled()) {
 				_logScriptBeforeListener.debug(script);
-			}
-
-			if (transformerListener == null) {
-				continue;
 			}
 
 			script = transformerListener.onScript(
@@ -944,17 +937,11 @@ public class JournalTransformer {
 
 		// Transform
 
-		long companyId = article.getCompanyId();
-		long companyGroupId = 0;
 		long articleGroupId = article.getGroupId();
-		long classNameId = 0;
 
-		if (tokens != null) {
-			companyGroupId = GetterUtil.getLong(tokens.get("company_group_id"));
-			classNameId = GetterUtil.getLong(
-				tokens.get(TemplateConstants.CLASS_NAME_ID));
-		}
-
+		long companyGroupId = GetterUtil.getLong(
+			tokens.get("company_group_id"));
+		long companyId = article.getCompanyId();
 		long scopeGroupId = 0;
 		long siteGroupId = 0;
 
@@ -1061,7 +1048,9 @@ public class JournalTransformer {
 			template.put("siteGroupId", siteGroupId);
 
 			String templatesPath = _getTemplatesPath(
-				companyId, articleGroupId, classNameId);
+				companyId, articleGroupId,
+				GetterUtil.getLong(
+					tokens.get(TemplateConstants.CLASS_NAME_ID)));
 
 			template.put("templatesPath", templatesPath);
 

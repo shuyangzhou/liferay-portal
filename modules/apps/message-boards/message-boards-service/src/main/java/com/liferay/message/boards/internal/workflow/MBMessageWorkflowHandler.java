@@ -7,10 +7,18 @@ package com.liferay.message.boards.internal.workflow;
 
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.service.MBMessageLocalService;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.workflow.BaseWorkflowHandler;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandler;
 
+import java.io.Serializable;
+
 import java.util.Locale;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -24,7 +32,7 @@ import org.osgi.service.component.annotations.Reference;
 	property = "model.class.name=com.liferay.message.boards.model.MBMessage",
 	service = WorkflowHandler.class
 )
-public class MBMessageWorkflowHandler extends BaseMBWorkflowHandler {
+public class MBMessageWorkflowHandler extends BaseWorkflowHandler<MBMessage> {
 
 	@Override
 	public String getClassName() {
@@ -37,8 +45,21 @@ public class MBMessageWorkflowHandler extends BaseMBWorkflowHandler {
 	}
 
 	@Override
-	protected MBMessageLocalService getMBMessageLocalService() {
-		return mbMessageLocalService;
+	public MBMessage updateStatus(
+			int status, Map<String, Serializable> workflowContext)
+		throws PortalException {
+
+		long userId = GetterUtil.getLong(
+			(String)workflowContext.get(WorkflowConstants.CONTEXT_USER_ID));
+		long classPK = GetterUtil.getLong(
+			(String)workflowContext.get(
+				WorkflowConstants.CONTEXT_ENTRY_CLASS_PK));
+
+		ServiceContext serviceContext = (ServiceContext)workflowContext.get(
+			"serviceContext");
+
+		return mbMessageLocalService.updateStatus(
+			userId, classPK, status, serviceContext, workflowContext);
 	}
 
 	@Reference

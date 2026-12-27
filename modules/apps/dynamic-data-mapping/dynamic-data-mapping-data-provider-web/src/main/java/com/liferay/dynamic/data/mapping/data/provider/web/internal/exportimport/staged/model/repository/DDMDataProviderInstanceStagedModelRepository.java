@@ -7,9 +7,8 @@ package com.liferay.dynamic.data.mapping.data.provider.web.internal.exportimport
 
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProvider;
 import com.liferay.dynamic.data.mapping.data.provider.DDMDataProviderRegistry;
+import com.liferay.dynamic.data.mapping.data.provider.web.internal.util.DDMDataProviderPortletUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.service.DDMDataProviderInstanceLocalService;
@@ -59,8 +58,9 @@ public class DDMDataProviderInstanceStagedModelRepository
 		DDMForm ddmForm = _getDataProviderSettingsDDMForm(
 			dataProviderInstance.getType());
 
-		DDMFormValues ddmFormValues = _deserialize(
-			dataProviderInstance.getDefinition(), ddmForm);
+		DDMFormValues ddmFormValues = DDMDataProviderPortletUtil.deserialize(
+			dataProviderInstance.getDefinition(), ddmForm,
+			_jsonDDMFormValuesDeserializer);
 
 		return _ddmDataProviderInstanceLocalService.addDataProviderInstance(
 			userId, dataProviderInstance.getGroupId(),
@@ -173,26 +173,15 @@ public class DDMDataProviderInstanceStagedModelRepository
 		DDMForm ddmForm = _getDataProviderSettingsDDMForm(
 			dataProviderInstance.getType());
 
-		DDMFormValues ddmFormValues = _deserialize(
-			dataProviderInstance.getDefinition(), ddmForm);
+		DDMFormValues ddmFormValues = DDMDataProviderPortletUtil.deserialize(
+			dataProviderInstance.getDefinition(), ddmForm,
+			_jsonDDMFormValuesDeserializer);
 
 		return _ddmDataProviderInstanceLocalService.updateDataProviderInstance(
 			userId, dataProviderInstance.getDataProviderInstanceId(),
 			dataProviderInstance.getNameMap(),
 			dataProviderInstance.getDescriptionMap(), ddmFormValues,
 			serviceContext);
-	}
-
-	private DDMFormValues _deserialize(String content, DDMForm ddmForm) {
-		DDMFormValuesDeserializerDeserializeRequest.Builder builder =
-			DDMFormValuesDeserializerDeserializeRequest.Builder.newBuilder(
-				content, ddmForm);
-
-		DDMFormValuesDeserializerDeserializeResponse
-			ddmFormValuesDeserializerDeserializeResponse =
-				_jsonDDMFormValuesDeserializer.deserialize(builder.build());
-
-		return ddmFormValuesDeserializerDeserializeResponse.getDDMFormValues();
 	}
 
 	private DDMForm _getDataProviderSettingsDDMForm(String type) {

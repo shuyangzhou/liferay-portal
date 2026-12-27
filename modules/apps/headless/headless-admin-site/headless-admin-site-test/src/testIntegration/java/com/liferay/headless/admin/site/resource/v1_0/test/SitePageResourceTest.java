@@ -146,7 +146,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.LayoutTypePortletConstants;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -224,7 +224,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -2427,11 +2426,8 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		ContentPageSpecification publishedContentPageSpecification,
 		Set<Integer> publishedLayoutStatuses) {
 
-		BundleContext bundleContext = BundleContextTestUtil.getBundleContext(
-			SitePageResourceTest.class);
-
-		return bundleContext.registerService(
-			ModelListener.class,
+		return ModelListenerRegistrationUtil.register(
+			BundleContextTestUtil.getBundleContext(SitePageResourceTest.class),
 			new BaseModelListener<Layout>() {
 
 				@Override

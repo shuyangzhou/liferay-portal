@@ -7,7 +7,6 @@ package com.liferay.change.tracking.web.internal.util;
 
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTCollectionTemplate;
-import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
@@ -18,8 +17,6 @@ import com.liferay.taglib.security.PermissionsURLTag;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderResponse;
-import jakarta.portlet.WindowState;
-import jakarta.portlet.WindowStateException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -92,17 +89,6 @@ public class PublicationsPortletURLUtil {
 			ctCollectionTemplate.getName(),
 			String.valueOf(ctCollectionTemplate.getCtCollectionTemplateId()),
 			language);
-	}
-
-	public static void setWindowState(
-		PortletURL portletURL, WindowState windowState) {
-
-		try {
-			portletURL.setWindowState(windowState);
-		}
-		catch (WindowStateException windowStateException) {
-			ReflectionUtil.throwException(windowStateException);
-		}
 	}
 
 	private static String _getPermissionsHref(

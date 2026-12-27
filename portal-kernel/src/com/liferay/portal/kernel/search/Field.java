@@ -16,7 +16,6 @@ import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -299,11 +298,6 @@ public class Field implements Serializable {
 		_name = name;
 	}
 
-	public Field(String name, Map<Locale, String> localizedValues) {
-		_name = name;
-		_localizedValues = localizedValues;
-	}
-
 	public Field(String name, String value) {
 		this(name, new String[] {value});
 	}
@@ -361,10 +355,6 @@ public class Field implements Serializable {
 		return !getFields().isEmpty();
 	}
 
-	public boolean isArray() {
-		return false;
-	}
-
 	public boolean isDate() {
 		if (_dates != null) {
 			return true;
@@ -395,10 +385,6 @@ public class Field implements Serializable {
 
 	public boolean isSortable() {
 		return _sortable;
-	}
-
-	public boolean isTokenized() {
-		return _tokenized;
 	}
 
 	public void setDates(Date[] dates) {
@@ -443,87 +429,12 @@ public class Field implements Serializable {
 		_sortable = sortable;
 	}
 
-	public void setTokenized(boolean tokenized) {
-		_tokenized = tokenized;
-	}
-
 	public void setValue(String value) {
 		setValues(new String[] {value});
 	}
 
 	public void setValues(String[] values) {
 		_values = values;
-	}
-
-	public static class NestedFieldBuilder {
-
-		public NestedFieldBuilder addNestedField(
-			String name, String... values) {
-
-			Field field = new Field(name);
-
-			field.addField(new Field("value", values));
-
-			_addField(field);
-
-			return this;
-		}
-
-		public NestedFieldBuilder endArray() {
-			return endField();
-		}
-
-		public NestedFieldBuilder endField() {
-			if (_nestedFieldsBuilderFields.size() > 1) {
-				_nestedFieldsBuilderFields.removeLast();
-			}
-
-			return this;
-		}
-
-		public Field getField() {
-			if (!_nestedFieldsBuilderFields.isEmpty()) {
-				return _nestedFieldsBuilderFields.getLast();
-			}
-
-			return null;
-		}
-
-		public NestedFieldBuilder startArray(String name) {
-			FieldArray fieldArray = new FieldArray(name);
-
-			return _startField(fieldArray);
-		}
-
-		public NestedFieldBuilder startField() {
-			return startField(null);
-		}
-
-		public NestedFieldBuilder startField(String name) {
-			Field field = new Field(name);
-
-			return _startField(field);
-		}
-
-		private void _addField(Field field) {
-			Field lastField = _nestedFieldsBuilderFields.getLast();
-
-			lastField.addField(field);
-		}
-
-		private NestedFieldBuilder _startField(Field field) {
-			if (!_nestedFieldsBuilderFields.isEmpty()) {
-				_addField(field);
-			}
-
-			_nestedFieldsBuilderFields.add(field);
-
-			return this;
-		}
-
-		private final LinkedList<Field> _nestedFieldsBuilderFields =
-			new LinkedList<>();
-
 	}
 
 	private static final String _SORTABLE_FIELD_SUFFIX = "_sortable";
@@ -541,7 +452,6 @@ public class Field implements Serializable {
 	private Class<? extends Number> _numericClass;
 	private Field _parentField;
 	private boolean _sortable;
-	private boolean _tokenized;
 	private String[] _values;
 
 }

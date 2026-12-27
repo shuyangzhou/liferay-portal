@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.workflow.WorkflowException;
 import com.liferay.portal.workflow.kaleo.designer.web.constants.KaleoDesignerPortletKeys;
 import com.liferay.portal.workflow.kaleo.designer.web.internal.constants.KaleoDesignerWebKeys;
 import com.liferay.portal.workflow.kaleo.model.KaleoDefinitionVersion;
-import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -83,7 +82,7 @@ public class PublishKaleoDefinitionVersionMVCActionCommand
 		}
 
 		WorkflowDefinition workflowDefinition =
-			unproxiedWorkflowDefinitionManager.deployWorkflowDefinition(
+			workflowDefinitionManager.deployWorkflowDefinition(
 				content.getBytes(), themeDisplay.getCompanyId(), null, name,
 				getTitle(titleMap), themeDisplay.getUserId());
 
@@ -102,8 +101,8 @@ public class PublishKaleoDefinitionVersionMVCActionCommand
 		long companyId, String name) {
 
 		try {
-			return unproxiedWorkflowDefinitionManager.
-				getLatestWorkflowDefinition(companyId, name);
+			return workflowDefinitionManager.getLatestWorkflowDefinition(
+				companyId, name);
 		}
 		catch (WorkflowException workflowException) {
 			if (_log.isDebugEnabled()) {
@@ -145,8 +144,7 @@ public class PublishKaleoDefinitionVersionMVCActionCommand
 		throws WorkflowDefinitionFileException {
 
 		try {
-			unproxiedWorkflowDefinitionManager.validateWorkflowDefinition(
-				bytes);
+			workflowDefinitionManager.validateWorkflowDefinition(bytes);
 		}
 		catch (WorkflowException workflowException) {
 			String message = language.get(
@@ -163,9 +161,6 @@ public class PublishKaleoDefinitionVersionMVCActionCommand
 
 	@Reference
 	protected Localization localization;
-
-	@Reference
-	protected WorkflowDefinitionManager unproxiedWorkflowDefinitionManager;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PublishKaleoDefinitionVersionMVCActionCommand.class);

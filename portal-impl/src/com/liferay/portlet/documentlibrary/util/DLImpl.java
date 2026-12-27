@@ -41,9 +41,6 @@ import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
-import com.liferay.portal.kernel.search.Document;
-import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalServiceUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
@@ -60,7 +57,6 @@ import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -78,7 +74,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -97,8 +92,8 @@ public class DLImpl implements DL {
 
 	@Override
 	public int compareVersions(String version1, String version2) {
-		int[] splitVersion1 = StringUtil.split(version1, StringPool.PERIOD, 0);
-		int[] splitVersion2 = StringUtil.split(version2, StringPool.PERIOD, 0);
+		int[] splitVersion1 = _getVersionParts(version1);
+		int[] splitVersion2 = _getVersionParts(version2);
 
 		if ((splitVersion1.length != 2) && (splitVersion2.length != 2)) {
 			return 0;
@@ -124,9 +119,6 @@ public class DLImpl implements DL {
 		}
 
 		return 0;
-	}
-
-	public void destroy() {
 	}
 
 	@Override
@@ -310,92 +302,6 @@ public class DLImpl implements DL {
 			LanguageUtil.get(
 				themeDisplay.getLocale(), "the-name-of-the-email-recipient")
 		).build();
-	}
-
-	@Override
-	public Map<String, String> getEmailFromDefinitionTerms(
-		PortletRequest portletRequest, String emailFromAddress,
-		String emailFromName) {
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		return LinkedHashMapBuilder.put(
-			"[$COMPANY_ID$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-company-id-associated-with-the-document")
-		).put(
-			"[$COMPANY_MX$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-company-mx-associated-with-the-document")
-		).put(
-			"[$COMPANY_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-company-name-associated-with-the-document")
-		).put(
-			"[$DOCUMENT_STATUS_BY_USER_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(), "the-user-who-updated-the-document")
-		).put(
-			"[$DOCUMENT_USER_ADDRESS$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-email-address-of-the-user-who-added-the-document")
-		).put(
-			"[$DOCUMENT_USER_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(), "the-user-who-added-the-document")
-		).put(
-			"[$PORTLET_NAME$]",
-			() -> {
-				PortletDisplay portletDisplay =
-					themeDisplay.getPortletDisplay();
-
-				return HtmlUtil.escape(portletDisplay.getTitle());
-			}
-		).put(
-			"[$SITE_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(),
-				"the-site-name-associated-with-the-document")
-		).build();
-	}
-
-	@Override
-	public List<FileEntry> getFileEntries(Hits hits) {
-		List<FileEntry> entries = new ArrayList<>();
-
-		for (Document document : hits.getDocs()) {
-			long fileEntryId = GetterUtil.getLong(
-				document.get(Field.ENTRY_CLASS_PK));
-
-			try {
-				entries.add(DLAppLocalServiceUtil.getFileEntry(fileEntryId));
-			}
-			catch (Exception exception) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						"Documents and Media search index is stale and " +
-							"contains file entry " + fileEntryId,
-						exception);
-				}
-			}
-		}
-
-		return entries;
-	}
-
-	@Override
-	public String getFileEntryImage(
-		FileEntry fileEntry, ThemeDisplay themeDisplay) {
-
-		return StringBundler.concat(
-			"<img src=\"", themeDisplay.getPathThemeImages(),
-			"/file_system/small/", fileEntry.getIcon(),
-			".png\" style=\"border-width: 0; text-align: left;\">");
 	}
 
 	@Override
@@ -604,54 +510,6 @@ public class DLImpl implements DL {
 
 		return StringBundler.concat(
 			id, StringPool.PERIOD, version, StringPool.PERIOD, languageId);
-	}
-
-	@Override
-	public String getThumbnailStyle() {
-		return getThumbnailStyle(true, 0);
-	}
-
-	@Override
-	public String getThumbnailStyle(boolean max, int margin) {
-		return getThumbnailStyle(
-			max, margin,
-			PrefsPropsUtil.getInteger(
-				PropsKeys.DL_FILE_ENTRY_THUMBNAIL_MAX_HEIGHT),
-			PrefsPropsUtil.getInteger(
-				PropsKeys.DL_FILE_ENTRY_THUMBNAIL_MAX_WIDTH));
-	}
-
-	@Override
-	public String getThumbnailStyle(
-		boolean max, int margin, int height, int width) {
-
-		StringBundler sb = new StringBundler(5);
-
-		if (max) {
-			sb.append("max-height: ");
-		}
-		else {
-			sb.append("height: ");
-		}
-
-		height = height + (2 * margin);
-
-		sb.append(height);
-
-		if (max) {
-			sb.append("px; max-width: ");
-		}
-		else {
-			sb.append("px; width: ");
-		}
-
-		width = width + (2 * margin);
-
-		sb.append(width);
-
-		sb.append("px;");
-
-		return sb.toString();
 	}
 
 	@Override
@@ -886,29 +744,6 @@ public class DLImpl implements DL {
 		return portletURL.toString();
 	}
 
-	protected String getImageSrc(
-		FileEntry fileEntry, FileVersion fileVersion, ThemeDisplay themeDisplay,
-		String queryString) {
-
-		return getImageSrc(
-			fileEntry, fileVersion, themeDisplay, queryString, true, true);
-	}
-
-	protected String getImageSrc(
-		FileEntry fileEntry, FileVersion fileVersion, ThemeDisplay themeDisplay,
-		String queryString, boolean appendVersion, boolean absoluteURL) {
-
-		String thumbnailSrc = StringPool.BLANK;
-
-		if (Validator.isNotNull(queryString)) {
-			thumbnailSrc = getPreviewURL(
-				fileEntry, fileVersion, themeDisplay, queryString,
-				appendVersion, absoluteURL);
-		}
-
-		return thumbnailSrc;
-	}
-
 	private static void _populateGenericNamesMap(String genericName) {
 		String[] extensions = PropsUtil.getArray(
 			PropsKeys.DL_FILE_GENERIC_EXTENSIONS, new Filter(genericName));
@@ -952,6 +787,26 @@ public class DLImpl implements DL {
 		}
 
 		return true;
+	}
+
+	private int[] _getVersionParts(String version) {
+		String[] parts = StringUtil.split(version, StringPool.PERIOD);
+
+		int[] versionParts = new int[parts.length];
+
+		for (int i = 0; i < parts.length; i++) {
+			String part = parts[i];
+
+			int index = part.indexOf(CharPool.TILDE);
+
+			if (index != -1) {
+				part = part.substring(0, index);
+			}
+
+			versionParts[i] = GetterUtil.getInteger(part);
+		}
+
+		return versionParts;
 	}
 
 	private String _stripVersionSuffix(String version) {

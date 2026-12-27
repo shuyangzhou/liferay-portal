@@ -11,6 +11,7 @@ import com.liferay.commerce.model.CommerceShipmentItem;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceShipmentItemService;
 import com.liferay.commerce.shipment.web.internal.portlet.action.helper.ActionHelper;
+import com.liferay.commerce.shipment.web.internal.util.CommerceShipmentQuantityUtil;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -83,11 +84,11 @@ public class CommerceShipmentItemDisplayContext
 	public String getOutstandingQuantity() throws PortalException {
 		CommerceOrderItem commerceOrderItem = getCommerceOrderItem();
 
-		BigDecimal quantity = commerceOrderItem.getQuantity();
-
 		BigDecimal outstandingQuantity = _commerceQuantityFormatter.format(
 			commerceOrderItem.getCPInstanceId(),
-			quantity.subtract(commerceOrderItem.getShippedQuantity()),
+			CommerceShipmentQuantityUtil.getOutstandingQuantity(
+				commerceOrderItem, getCommerceShipmentId(),
+				_commerceShipmentItemService),
 			commerceOrderItem.getUnitOfMeasureKey());
 
 		return outstandingQuantity.toString();

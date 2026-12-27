@@ -21,13 +21,6 @@ public class CommercePanelCategoryKeys {
 	public static final String COMMERCE_ORDER_MANAGEMENT =
 		"commerce.order_management";
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static final String COMMERCE_ORDERS_MANAGEMENT =
-		COMMERCE_ORDER_MANAGEMENT;
-
 	public static final String COMMERCE_PAYMENT_MANAGEMENT =
 		"commerce.payment_management";
 

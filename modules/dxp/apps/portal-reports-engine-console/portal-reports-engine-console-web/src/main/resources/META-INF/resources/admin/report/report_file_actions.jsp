@@ -44,7 +44,7 @@ String fileName = (String)row.getObject();
 		url="<%= downloadURL %>"
 	/>
 
-	<c:if test="<%= EntryPermissionChecker.contains(permissionChecker, entry.getEntryId(), ActionKeys.DELETE) %>">
+	<c:if test="<%= EntryPermissionChecker.contains(permissionChecker, entry, ActionKeys.DELETE) %>">
 		<portlet:actionURL name="/reports_admin/delete_report" var="deleteReportURL">
 			<portlet:param name="redirect" value="<%= currentURL %>" />
 			<portlet:param name="entryId" value="<%= String.valueOf(entry.getEntryId()) %>" />

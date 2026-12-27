@@ -5,13 +5,12 @@
 
 package com.liferay.portal.kernel.search.filter;
 
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.search.Query;
 
 /**
  * @author Michael C. Han
  */
-public class QueryFilter extends BaseFilter {
+public class QueryFilter implements Filter {
 
 	public QueryFilter(Query query) {
 		_query = query;
@@ -33,8 +32,7 @@ public class QueryFilter extends BaseFilter {
 
 	@Override
 	public String toString() {
-		return StringBundler.concat(
-			"{(query=", _query, "), ", super.toString(), "}");
+		return "{(query=" + _query + ")}";
 	}
 
 	private final Query _query;

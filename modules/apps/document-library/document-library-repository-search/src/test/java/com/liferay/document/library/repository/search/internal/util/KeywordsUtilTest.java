@@ -38,34 +38,4 @@ public class KeywordsUtilTest {
 		Assert.assertEquals("abc", KeywordsUtil.escape("abc"));
 	}
 
-	@Test
-	public void testToFuzzyFuzzyText() {
-		Assert.assertEquals("abc~", KeywordsUtil.toFuzzy("abc~"));
-	}
-
-	@Test
-	public void testToFuzzyNonfuzzyText() {
-		Assert.assertEquals("abc~", KeywordsUtil.toFuzzy("abc"));
-	}
-
-	@Test
-	public void testToFuzzyNullText() {
-		Assert.assertNull(KeywordsUtil.toFuzzy(null));
-	}
-
-	@Test
-	public void testToWildcardNullText() {
-		Assert.assertNull(KeywordsUtil.toWildcard(null));
-	}
-
-	@Test
-	public void testToWildcardSimpleText() {
-		Assert.assertEquals("abc*", KeywordsUtil.toWildcard("abc"));
-	}
-
-	@Test
-	public void testToWildcardWildcardText() {
-		Assert.assertEquals("abc*", KeywordsUtil.toWildcard("abc*"));
-	}
-
 }

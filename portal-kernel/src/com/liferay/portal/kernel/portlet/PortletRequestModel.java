@@ -661,26 +661,6 @@ public class PortletRequestModel implements Serializable {
 		return requestElement.toXMLString();
 	}
 
-	protected PortletRequestModel() {
-		_authType = null;
-		_contentType = null;
-		_contextPath = null;
-		_lifecycle = null;
-		_locale = null;
-		_portletMode = null;
-		_portletNamespace = null;
-		_portletRequest = null;
-		_portletResponse = null;
-		_portletSessionId = null;
-		_remoteUser = null;
-		_scheme = null;
-		_secure = false;
-		_serverName = null;
-		_serverPort = 0;
-		_themeDisplayModel = null;
-		_windowState = null;
-	}
-
 	protected Map<String, Object> filterInvalidAttributes(
 		Map<String, Object> map) {
 

@@ -19,6 +19,7 @@ import com.liferay.fragment.exception.DuplicateFragmentEntryKeyException;
 import com.liferay.fragment.exception.FragmentEntryNameException;
 import com.liferay.fragment.exception.FragmentEntryPreviewFileEntryIdException;
 import com.liferay.fragment.exception.RequiredFragmentEntryException;
+import com.liferay.fragment.internal.util.FragmentKeyUtil;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentCompositionTable;
 import com.liferay.fragment.model.FragmentEntry;
@@ -41,7 +42,6 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.petra.sql.dsl.spi.expression.Scalar;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -137,7 +137,7 @@ public class FragmentEntryLocalServiceImpl
 			fragmentEntryKey = generateFragmentEntryKey(groupId, name);
 		}
 
-		fragmentEntryKey = _getFragmentEntryKey(fragmentEntryKey);
+		fragmentEntryKey = FragmentKeyUtil.getKey(fragmentEntryKey);
 
 		_validate(name);
 		_validateFragmentEntryKey(groupId, fragmentEntryKey);
@@ -226,6 +226,7 @@ public class FragmentEntryLocalServiceImpl
 
 		String name = UniqueUtil.getUniqueValue(
 			"copy",
+			ModelHintsUtil.getMaxLength(FragmentEntry.class.getName(), "name"),
 			uniqueValue -> {
 				FragmentEntry existingFragmentEntry =
 					fragmentEntryPersistence.fetchByG_FCI_LikeN_First(
@@ -393,7 +394,7 @@ public class FragmentEntryLocalServiceImpl
 	public FragmentEntry fetchFragmentEntry(
 		long groupId, String fragmentEntryKey) {
 
-		fragmentEntryKey = _getFragmentEntryKey(fragmentEntryKey);
+		fragmentEntryKey = FragmentKeyUtil.getKey(fragmentEntryKey);
 
 		int fragmentEntryKeyMaxLength = ModelHintsUtil.getMaxLength(
 			FragmentEntry.class.getName(), "fragmentEntryKey");
@@ -435,25 +436,10 @@ public class FragmentEntryLocalServiceImpl
 
 	@Override
 	public String generateFragmentEntryKey(long groupId, String name) {
-		String fragmentEntryKey = _getFragmentEntryKey(name);
-
-		fragmentEntryKey = StringUtil.replace(
-			fragmentEntryKey, CharPool.SPACE, CharPool.DASH);
-
-		String curFragmentEntryKey = fragmentEntryKey;
-
-		int count = 0;
-
-		while (true) {
-			FragmentEntry fragmentEntry = fetchFragmentEntry(
-				groupId, curFragmentEntryKey);
-
-			if (fragmentEntry == null) {
-				return curFragmentEntryKey;
-			}
-
-			curFragmentEntryKey = fragmentEntryKey + CharPool.DASH + count++;
-		}
+		return FragmentKeyUtil.generateKey(
+			ModelHintsUtil.getMaxLength(
+				FragmentEntry.class.getName(), "fragmentEntryKey"),
+			name, key -> fetchFragmentEntry(groupId, key) != null);
 	}
 
 	@Override
@@ -695,6 +681,19 @@ public class FragmentEntryLocalServiceImpl
 		_copyFragmentEntryResources(
 			fragmentEntry, originalFragmentCollectionId, fragmentCollectionId);
 
+		FragmentEntry draftFragmentEntry =
+			fragmentEntry.fetchDraftFragmentEntry();
+
+		if (draftFragmentEntry != null) {
+			draftFragmentEntry.setFragmentCollectionId(fragmentCollectionId);
+
+			_copyFragmentEntryResources(
+				draftFragmentEntry, originalFragmentCollectionId,
+				fragmentCollectionId);
+
+			fragmentEntryLocalService.updateDraft(draftFragmentEntry);
+		}
+
 		return fragmentEntryPersistence.update(fragmentEntry);
 	}
 
@@ -918,6 +917,15 @@ public class FragmentEntryLocalServiceImpl
 		_validate(name);
 
 		fragmentEntry.setName(name);
+
+		FragmentEntry draftFragmentEntry =
+			fragmentEntry.fetchDraftFragmentEntry();
+
+		if (draftFragmentEntry != null) {
+			draftFragmentEntry.setName(name);
+
+			fragmentEntryLocalService.updateDraft(draftFragmentEntry);
+		}
 
 		return fragmentEntryPersistence.update(fragmentEntry);
 	}
@@ -1210,16 +1218,6 @@ public class FragmentEntryLocalServiceImpl
 		);
 	}
 
-	private String _getFragmentEntryKey(String fragmentEntryKey) {
-		if (fragmentEntryKey != null) {
-			fragmentEntryKey = fragmentEntryKey.trim();
-
-			return StringUtil.toLowerCase(fragmentEntryKey);
-		}
-
-		return StringPool.BLANK;
-	}
-
 	private Predicate _getFragmentEntryWherePredicate(
 		long groupId, long fragmentCollectionId, String name, int status) {
 
@@ -1477,7 +1475,7 @@ public class FragmentEntryLocalServiceImpl
 			long groupId, String fragmentEntryKey)
 		throws PortalException {
 
-		fragmentEntryKey = _getFragmentEntryKey(fragmentEntryKey);
+		fragmentEntryKey = FragmentKeyUtil.getKey(fragmentEntryKey);
 
 		FragmentEntry fragmentEntry = fetchFragmentEntry(
 			groupId, fragmentEntryKey);

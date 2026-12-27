@@ -21,10 +21,4 @@ public interface PortletURLListener extends Serializable {
 
 	public PortletApp getPortletApp();
 
-	public void setListenerClass(String listenerClass);
-
-	public void setOrdinal(int ordinal);
-
-	public void setPortletApp(PortletApp portletApp);
-
 }

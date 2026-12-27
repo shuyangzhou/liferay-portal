@@ -59,22 +59,8 @@ public class SessionWrapper implements Session {
 	}
 
 	@Override
-	public Query createQuery(String queryString, boolean strictName)
-		throws ORMException {
-
-		return session.createQuery(queryString, strictName);
-	}
-
-	@Override
 	public SQLQuery createSQLQuery(String queryString) throws ORMException {
 		return session.createSQLQuery(queryString);
-	}
-
-	@Override
-	public SQLQuery createSQLQuery(String queryString, boolean strictName)
-		throws ORMException {
-
-		return session.createSQLQuery(queryString, strictName);
 	}
 
 	@Override
@@ -93,19 +79,10 @@ public class SessionWrapper implements Session {
 
 	@Override
 	public SQLQuery createSynchronizedSQLQuery(
-			String queryString, boolean strictName)
+			String queryString, String[] tableNames)
 		throws ORMException {
 
-		return session.createSynchronizedSQLQuery(queryString, strictName);
-	}
-
-	@Override
-	public SQLQuery createSynchronizedSQLQuery(
-			String queryString, boolean strictName, String[] tableNames)
-		throws ORMException {
-
-		return session.createSynchronizedSQLQuery(
-			queryString, strictName, tableNames);
+		return session.createSynchronizedSQLQuery(queryString, tableNames);
 	}
 
 	@Override
@@ -148,11 +125,6 @@ public class SessionWrapper implements Session {
 	@Override
 	public boolean isDirty() throws ORMException {
 		return session.isDirty();
-	}
-
-	@Override
-	public Object load(Class<?> clazz, Serializable id) throws ORMException {
-		return session.load(clazz, id);
 	}
 
 	@Override

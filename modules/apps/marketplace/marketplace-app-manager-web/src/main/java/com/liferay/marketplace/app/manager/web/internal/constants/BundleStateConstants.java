@@ -26,16 +26,6 @@ public class BundleStateConstants {
 
 	public static final String INSTALLED_LABEL = "installed";
 
-	// Ordered from fully operational to unoperational
-
-	public static final int[] INSTALLED_STATES = {
-		ACTIVE, BundleStateConstants.RESOLVED, INSTALLED
-	};
-
-	public static final String[] INSTALLED_STATES_LABEL = {
-		ACTIVE_LABEL, BundleStateConstants.RESOLVED_LABEL, INSTALLED_LABEL
-	};
-
 	public static final int RESOLVED = Bundle.RESOLVED;
 
 	public static final String RESOLVED_LABEL = "resolved";

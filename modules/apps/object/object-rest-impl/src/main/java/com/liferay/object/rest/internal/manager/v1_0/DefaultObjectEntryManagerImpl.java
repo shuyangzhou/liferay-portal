@@ -1579,11 +1579,14 @@ public class DefaultObjectEntryManagerImpl
 		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
 			objectEntryLocalService.createObjectEntry(0L);
 
+		long groupId = getGroupId(objectDefinition, scopeKey);
+
+		serviceBuilderObjectEntry.setGroupId(groupId);
+
 		serviceBuilderObjectEntry.setObjectDefinitionId(
 			objectDefinition.getObjectDefinitionId());
 		serviceBuilderObjectEntry.setDefaultLanguageId(
-			_language.getLanguageId(
-				_portal.getSiteDefaultLocale(GetterUtil.getLong(scopeKey))));
+			_language.getLanguageId(_portal.getSiteDefaultLocale(groupId)));
 		serviceBuilderObjectEntry.setStatus(WorkflowConstants.STATUS_APPROVED);
 		serviceBuilderObjectEntry.setValues(
 			_toObjectValues(
@@ -1594,7 +1597,7 @@ public class DefaultObjectEntryManagerImpl
 					scopeKey)));
 
 		_objectEntryService.validate(
-			getGroupId(objectDefinition, scopeKey), serviceBuilderObjectEntry,
+			groupId, serviceBuilderObjectEntry,
 			objectValidationRuleExternalReferenceCodes,
 			_createServiceContext(
 				dtoConverterContext, objectDefinition, objectEntry, scopeKey));
@@ -2763,11 +2766,15 @@ public class DefaultObjectEntryManagerImpl
 				_assetEntryLocalService, _assetTagLocalService,
 				_assetVocabularyLocalService, classNameId,
 				objectDefinition.getCompanyId(), objectEntryIds));
+
 		dtoConverterContext.setAttribute(
 			"friendlyURLEntryUrlTitlesLoader",
 			new FriendlyURLEntryUrlTitlesLoader(
-				classNameId, _friendlyURLEntryLocalService, objectEntryIds));
-
+				classNameId, _friendlyURLEntryLocalService,
+				TransformUtil.transformToLongArray(
+					serviceBuilderObjectEntries,
+					com.liferay.object.model.ObjectEntry::
+						getHeadObjectEntryId)));
 		dtoConverterContext.setAttribute(
 			"usersLoader",
 			new UsersLoader(
@@ -4421,7 +4428,7 @@ public class DefaultObjectEntryManagerImpl
 					if (Validator.isNull(defaultLanguageId)) {
 						defaultLanguageId = _language.getLanguageId(
 							_portal.getSiteDefaultLocale(
-								GetterUtil.getLong(scopeKey)));
+								getGroupId(objectDefinition, scopeKey)));
 					}
 
 					values.put(

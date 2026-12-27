@@ -125,15 +125,8 @@ public class KBDropdownItemsProvider {
 					).add(
 						() ->
 							_isSubscriptionEnabled() &&
-							_hasSubscriptionPermission(kbArticle) &&
-							_hasSubscription(kbArticle),
-						_getUnsubscribeActionUnsafeConsumer(kbArticle)
-					).add(
-						() ->
-							_isSubscriptionEnabled() &&
-							_hasSubscriptionPermission(kbArticle) &&
-							!_hasSubscription(kbArticle),
-						_getSubscribeActionUnsafeConsumer(kbArticle)
+							_hasSubscriptionPermission(kbArticle),
+						_getSubscriptionActionUnsafeConsumer(kbArticle)
 					).add(
 						() ->
 							_isHistoryEnabled() &&
@@ -149,7 +142,7 @@ public class KBDropdownItemsProvider {
 						() -> _hasRSSPermission(kbArticle),
 						_getRSSActionUnsafeConsumer(kbArticle)
 					).add(
-						() -> _isPrintEnabled() && _hasPrintPermission(),
+						this::_isPrintEnabled,
 						_getPrintActionUnsafeConsumer(kbArticle)
 					).add(
 						() -> _hasMovePermission(kbArticle),
@@ -222,15 +215,8 @@ public class KBDropdownItemsProvider {
 					() -> _hasMovePermission(kbFolder),
 					_getMoveActionUnsafeConsumer(kbFolder)
 				).add(
-					() ->
-						_hasSubscriptionPermission(kbFolder) &&
-						!_hasSubscription(),
-					_getGroupSubscribeActionUnsafeConsumer()
-				).add(
-					() ->
-						_hasSubscriptionPermission(kbFolder) &&
-						_hasSubscription(),
-					_getGroupUnsubscribeActionUnsafeConsumer()
+					() -> _hasSubscriptionPermission(kbFolder),
+					_getGroupSubscriptionActionUnsafeConsumer()
 				).build())
 		).addGroup(
 			dropdownGroupItem -> {
@@ -710,6 +696,21 @@ public class KBDropdownItemsProvider {
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
+		_getGroupSubscriptionActionUnsafeConsumer() {
+
+		return dropdownItem -> {
+			UnsafeConsumer<DropdownItem, Exception> unsafeConsumer =
+				_getGroupSubscribeActionUnsafeConsumer();
+
+			if (_hasSubscription()) {
+				unsafeConsumer = _getGroupUnsubscribeActionUnsafeConsumer();
+			}
+
+			unsafeConsumer.accept(dropdownItem);
+		};
+	}
+
+	private UnsafeConsumer<DropdownItem, Exception>
 		_getGroupUnsubscribeActionUnsafeConsumer() {
 
 		return dropdownItem -> {
@@ -1032,6 +1033,21 @@ public class KBDropdownItemsProvider {
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>
+		_getSubscriptionActionUnsafeConsumer(KBArticle kbArticle) {
+
+		return dropdownItem -> {
+			UnsafeConsumer<DropdownItem, Exception> unsafeConsumer =
+				_getSubscribeActionUnsafeConsumer(kbArticle);
+
+			if (_hasSubscription(kbArticle)) {
+				unsafeConsumer = _getUnsubscribeActionUnsafeConsumer(kbArticle);
+			}
+
+			unsafeConsumer.accept(dropdownItem);
+		};
+	}
+
+	private UnsafeConsumer<DropdownItem, Exception>
 		_getUnsubscribeActionUnsafeConsumer(KBArticle kbArticle) {
 
 		return dropdownItem -> {
@@ -1273,10 +1289,6 @@ public class KBDropdownItemsProvider {
 		return KBTemplatePermission.contains(
 			_themeDisplay.getPermissionChecker(), kbTemplate,
 			KBActionKeys.PERMISSIONS);
-	}
-
-	private Boolean _hasPrintPermission() {
-		return true;
 	}
 
 	private Boolean _hasRSSPermission(KBArticle kbArticle) {

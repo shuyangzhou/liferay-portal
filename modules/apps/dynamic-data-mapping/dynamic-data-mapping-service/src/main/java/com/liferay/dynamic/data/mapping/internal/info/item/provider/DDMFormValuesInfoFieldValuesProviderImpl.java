@@ -18,6 +18,7 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.constants.FieldConstants;
 import com.liferay.dynamic.data.mapping.util.DDMFormFieldInfoFieldConverterUtil;
+import com.liferay.dynamic.data.mapping.util.NumericDDMFormFieldUtil;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
@@ -50,6 +51,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.text.DateFormat;
+import java.text.DecimalFormat;
 import java.text.NumberFormat;
 
 import java.util.ArrayList;
@@ -271,7 +273,7 @@ public class DDMFormValuesInfoFieldValuesProviderImpl
 				}
 
 				return DateUtil.parseDate(
-					"yyyy-MM-dd hh:mm", valueString, locale);
+					"yyyy-MM-dd HH:mm", valueString, locale);
 			}
 
 			if (Objects.equals(
@@ -283,8 +285,14 @@ public class DDMFormValuesInfoFieldValuesProviderImpl
 					return null;
 				}
 
+				if (locale.equals(LocaleUtil.ROOT)) {
+					locale = LocaleUtil.getSiteDefault();
+				}
+
 				NumberFormat numberFormat = NumberFormat.getNumberInstance(
 					locale);
+
+				numberFormat.setMaximumFractionDigits(Integer.MAX_VALUE);
 
 				DDMFormField ddmFormField = ddmFormFieldValue.getDDMFormField();
 
@@ -296,7 +304,13 @@ public class DDMFormValuesInfoFieldValuesProviderImpl
 					numberFormat.setMinimumFractionDigits(1);
 				}
 
-				return numberFormat.format(numberFormat.parse(valueString));
+				DecimalFormat decimalFormat =
+					NumericDDMFormFieldUtil.getDecimalFormat(locale);
+
+				return numberFormat.format(
+					decimalFormat.parse(
+						NumericDDMFormFieldUtil.getFormattedValue(
+							locale, valueString)));
 			}
 
 			if (Objects.equals(

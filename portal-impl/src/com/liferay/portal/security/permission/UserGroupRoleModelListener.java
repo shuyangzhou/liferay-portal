@@ -12,11 +12,15 @@ import com.liferay.portal.kernel.model.UserGroupRole;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.SearchException;
+import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 import com.liferay.portal.model.impl.UserGroupRoleModelImpl;
 
 /**
  * @author Preston Crary
  */
+@OSGiBeanProperties(
+	property = "model.class.name=com.liferay.portal.kernel.model.UserGroupRole"
+)
 public class UserGroupRoleModelListener
 	extends BaseModelListener<UserGroupRole> {
 

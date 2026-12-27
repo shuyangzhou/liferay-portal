@@ -286,148 +286,6 @@ public class DB2DB extends BaseDB {
 	}
 
 	@Override
-	protected void createSyncDeleteTrigger(
-			Connection connection, String sourceTableName,
-			String targetTableName, String triggerName,
-			String[] sourcePrimaryKeyColumnNames,
-			String[] targetPrimaryKeyColumnNames)
-		throws Exception {
-
-		StringBundler sb = new StringBundler();
-
-		sb.append("create trigger ");
-		sb.append(triggerName);
-		sb.append(" after delete on ");
-		sb.append(sourceTableName);
-		sb.append(" referencing old as old for each row delete from ");
-		sb.append(targetTableName);
-		sb.append(" where ");
-
-		for (int i = 0; i < sourcePrimaryKeyColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(" and ");
-			}
-
-			sb.append(targetPrimaryKeyColumnNames[i]);
-			sb.append(" = old.");
-			sb.append(sourcePrimaryKeyColumnNames[i]);
-		}
-
-		runSQL(connection, sb.toString());
-	}
-
-	@Override
-	protected void createSyncInsertTrigger(
-			Connection connection, String sourceTableName,
-			String targetTableName, String triggerName,
-			String[] sourceColumnNames, String[] targetColumnNames,
-			String[] sourcePrimaryKeyColumnNames,
-			String[] targetPrimaryKeyColumnNames,
-			Map<String, String> defaultValuesMap)
-		throws Exception {
-
-		StringBundler sb = new StringBundler();
-
-		sb.append("create trigger ");
-		sb.append(triggerName);
-		sb.append(" after insert on ");
-		sb.append(sourceTableName);
-		sb.append(" referencing new as new for each row insert into ");
-		sb.append(targetTableName);
-		sb.append(" (");
-		sb.append(StringUtil.merge(targetColumnNames, ", "));
-		sb.append(") values (");
-
-		for (int i = 0; i < sourceColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(", ");
-			}
-
-			String defaultValue = defaultValuesMap.get(targetColumnNames[i]);
-
-			if (defaultValue != null) {
-				sb.append("COALESCE(");
-			}
-
-			sb.append("new.");
-			sb.append(sourceColumnNames[i]);
-
-			if (defaultValue == null) {
-				continue;
-			}
-
-			sb.append(", ");
-			sb.append(defaultValue);
-			sb.append(")");
-		}
-
-		sb.append(")");
-
-		runSQL(connection, sb.toString());
-	}
-
-	@Override
-	protected void createSyncUpdateTrigger(
-			Connection connection, String sourceTableName,
-			String targetTableName, String triggerName,
-			String[] sourceColumnNames, String[] targetColumnNames,
-			String[] sourcePrimaryKeyColumnNames,
-			String[] targetPrimaryKeyColumnNames,
-			Map<String, String> defaultValuesMap)
-		throws Exception {
-
-		StringBundler sb = new StringBundler();
-
-		sb.append("create trigger ");
-		sb.append(triggerName);
-		sb.append(" after update on ");
-		sb.append(sourceTableName);
-		sb.append(" referencing old as old new as new for each row update ");
-		sb.append(targetTableName);
-		sb.append(" set ");
-
-		for (int i = 0; i < sourceColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(", ");
-			}
-
-			sb.append(targetColumnNames[i]);
-			sb.append(" = ");
-
-			String defaultValue = defaultValuesMap.get(targetColumnNames[i]);
-
-			if (defaultValue != null) {
-				sb.append("COALESCE(");
-			}
-
-			sb.append("new.");
-			sb.append(sourceColumnNames[i]);
-
-			if (defaultValue == null) {
-				continue;
-			}
-
-			sb.append(", ");
-			sb.append(defaultValue);
-			sb.append(")");
-		}
-
-		sb.append(" where ");
-
-		for (int i = 0; i < sourcePrimaryKeyColumnNames.length; i++) {
-			if (i > 0) {
-				sb.append(" and ");
-			}
-
-			sb.append(targetPrimaryKeyColumnNames[i]);
-			sb.append(" = old.");
-			sb.append(sourcePrimaryKeyColumnNames[i]);
-		}
-
-		runSQL(connection, sb.toString());
-	}
-
-	@Override
 	protected String getCopyTableStructureSQL(
 		String tableName, String newTableName) {
 
@@ -491,6 +349,19 @@ public class DB2DB extends BaseDB {
 		).put(
 			"TEXT", SQL_SIZE_NONE
 		).build();
+	}
+
+	@Override
+	protected String getSyncTriggerReferencing(String event) {
+		if (event.equals("delete")) {
+			return " referencing old as old";
+		}
+
+		if (event.equals("insert")) {
+			return " referencing new as new";
+		}
+
+		return " referencing old as old new as new";
 	}
 
 	@Override

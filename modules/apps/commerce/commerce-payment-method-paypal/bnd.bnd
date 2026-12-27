@@ -6,3 +6,4 @@ Import-Package:\
 	\
 	*
 Web-ContextPath: /commerce-payment-method-paypal
+-dsannotations-options: inherit

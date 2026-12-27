@@ -5,15 +5,9 @@
 
 package com.liferay.commerce.payment.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.commerce.payment.integration.CommercePaymentIntegrationRegistry;
-import com.liferay.commerce.payment.method.CommercePaymentMethodRegistry;
-import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
-import com.liferay.commerce.payment.web.internal.display.context.CommercePaymentMethodGroupRelsDisplayContext;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,36 +35,10 @@ public class CommerceChannelPaymentRestrictionsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		CommercePaymentMethodGroupRelsDisplayContext
-			commercePaymentMethodGroupRelsDisplayContext =
-				new CommercePaymentMethodGroupRelsDisplayContext(
-					_commerceChannelLocalService,
-					_commercePaymentMethodGroupRelService,
-					_commercePaymentMethodRegistry,
-					_commercePaymentIntegrationRegistry, httpServletRequest);
-
-		httpServletRequest.setAttribute(
-			WebKeys.PORTLET_DISPLAY_CONTEXT,
-			commercePaymentMethodGroupRelsDisplayContext);
-
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_payment_method/restrictions.jsp", _servletContext);
 	}
-
-	@Reference
-	private CommerceChannelLocalService _commerceChannelLocalService;
-
-	@Reference
-	private CommercePaymentIntegrationRegistry
-		_commercePaymentIntegrationRegistry;
-
-	@Reference
-	private CommercePaymentMethodGroupRelService
-		_commercePaymentMethodGroupRelService;
-
-	@Reference
-	private CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.payment.web)"

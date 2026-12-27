@@ -7,7 +7,6 @@ package com.liferay.commerce.qualifier.internal.metadata;
 
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRelTable;
-import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.qualifier.configuration.CommercePaymentMethodGroupRelCommerceQualifierConfiguration;
 import com.liferay.commerce.qualifier.metadata.BaseCommerceQualifierMetadata;
 import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
@@ -15,12 +14,10 @@ import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Riccardo Alberti
@@ -63,11 +60,6 @@ public class CommercePaymentMethodGroupRelCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _commercePaymentMethodGroupRelLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return CommercePaymentMethodGroupRelTable.INSTANCE.
 			commercePaymentMethodGroupRelId;
@@ -86,9 +78,5 @@ public class CommercePaymentMethodGroupRelCommerceQualifierMetadata
 			CommercePaymentMethodGroupRelTable.INSTANCE.priority.descending()
 		};
 	}
-
-	@Reference
-	private CommercePaymentMethodGroupRelLocalService
-		_commercePaymentMethodGroupRelLocalService;
 
 }

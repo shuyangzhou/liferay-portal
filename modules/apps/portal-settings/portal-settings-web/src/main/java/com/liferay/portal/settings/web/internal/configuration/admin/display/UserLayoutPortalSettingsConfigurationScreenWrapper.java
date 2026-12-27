@@ -7,16 +7,9 @@ package com.liferay.portal.settings.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.PrefsPropsUtil;
-import com.liferay.portal.kernel.util.PropsKeys;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
-import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -31,13 +24,10 @@ public class UserLayoutPortalSettingsConfigurationScreenWrapper
 
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
-		return _portalSettingsConfigurationScreenFactory.create(
-			new UserLayoutPortalSettingsConfigurationScreenContributor());
+		return new PortalSettingsConfigurationScreen(
+			new UserLayoutPortalSettingsConfigurationScreenContributor(),
+			_servletContext);
 	}
-
-	@Reference
-	private PortalSettingsConfigurationScreenFactory
-		_portalSettingsConfigurationScreenFactory;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.portal.settings.web)"
@@ -70,37 +60,6 @@ public class UserLayoutPortalSettingsConfigurationScreenWrapper
 		@Override
 		public ServletContext getServletContext() {
 			return _servletContext;
-		}
-
-		@Override
-		public void setAttributes(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse) {
-
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			httpServletRequest.setAttribute(
-				PropsKeys.LAYOUT_USER_PRIVATE_LAYOUTS_AUTO_CREATE,
-				PrefsPropsUtil.getBoolean(
-					themeDisplay.getCompanyId(),
-					PropsKeys.LAYOUT_USER_PRIVATE_LAYOUTS_AUTO_CREATE));
-			httpServletRequest.setAttribute(
-				PropsKeys.LAYOUT_USER_PRIVATE_LAYOUTS_ENABLED,
-				PrefsPropsUtil.getBoolean(
-					themeDisplay.getCompanyId(),
-					PropsKeys.LAYOUT_USER_PRIVATE_LAYOUTS_ENABLED));
-			httpServletRequest.setAttribute(
-				PropsKeys.LAYOUT_USER_PUBLIC_LAYOUTS_AUTO_CREATE,
-				PrefsPropsUtil.getBoolean(
-					themeDisplay.getCompanyId(),
-					PropsKeys.LAYOUT_USER_PUBLIC_LAYOUTS_AUTO_CREATE));
-			httpServletRequest.setAttribute(
-				PropsKeys.LAYOUT_USER_PUBLIC_LAYOUTS_ENABLED,
-				PrefsPropsUtil.getBoolean(
-					themeDisplay.getCompanyId(),
-					PropsKeys.LAYOUT_USER_PUBLIC_LAYOUTS_ENABLED));
 		}
 
 	}

@@ -129,22 +129,6 @@ public class DDMPermissionSupportImpl implements DDMPermissionSupport {
 	}
 
 	@Override
-	public boolean containsAddTemplatePermission(
-			PermissionChecker permissionChecker, long groupId, long classNameId,
-			String resourceClassName)
-		throws PortalException {
-
-		ServiceWrapper<DDMTemplatePermissionSupport>
-			templatePermissionSupportServiceWrapper =
-				_getDDMTemplatePermissionSupportServiceWrapper(
-					resourceClassName);
-
-		return _containsAddTemplatePermission(
-			permissionChecker, groupId, classNameId,
-			templatePermissionSupportServiceWrapper);
-	}
-
-	@Override
 	public String getStructureModelResourceName(long classNameId)
 		throws PortalException {
 

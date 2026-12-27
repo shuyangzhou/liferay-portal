@@ -156,28 +156,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 		Company company = companyLocalService.addDBPartitionCompany(
 			companyId, name, virtualHost, webId);
 
-		if (AuditRouterUtil.isDeployed()) {
-			long userId = getUserId();
-
-			try {
-				AuditRouterUtil.route(
-					new AuditMessage(
-						0, company.getCompanyId(), userId,
-						PortalUtil.getUserName(userId, StringPool.BLANK), null,
-						JSONUtil.put(
-							"virtualHostname", company.getVirtualHostname()
-						).put(
-							"webId", company.getWebId()
-						),
-						Company.class.getName(),
-						String.valueOf(company.getCompanyId()), "ADD", null));
-			}
-			catch (AuditException auditException) {
-				if (_log.isWarnEnabled()) {
-					_log.warn("Unable to route audit message", auditException);
-				}
-			}
-		}
+		_routeAuditMessage(company, "ADD");
 
 		return company;
 	}
@@ -198,28 +177,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 		Company company = companyLocalService.copyDBPartitionCompany(
 			fromCompanyId, toCompanyId, name, virtualHost, webId);
 
-		if (AuditRouterUtil.isDeployed()) {
-			long userId = getUserId();
-
-			try {
-				AuditRouterUtil.route(
-					new AuditMessage(
-						0, company.getCompanyId(), userId,
-						PortalUtil.getUserName(userId, StringPool.BLANK), null,
-						JSONUtil.put(
-							"virtualHostname", company.getVirtualHostname()
-						).put(
-							"webId", company.getWebId()
-						),
-						Company.class.getName(),
-						String.valueOf(company.getCompanyId()), "COPY", null));
-			}
-			catch (AuditException auditException) {
-				if (_log.isWarnEnabled()) {
-					_log.warn("Unable to route audit message", auditException);
-				}
-			}
-		}
+		_routeAuditMessage(company, "COPY");
 
 		return company;
 	}
@@ -263,29 +221,7 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 
 		Company company = companyLocalService.exportCompany(companyId);
 
-		if (AuditRouterUtil.isDeployed()) {
-			long userId = getUserId();
-
-			try {
-				AuditRouterUtil.route(
-					new AuditMessage(
-						0, company.getCompanyId(), userId,
-						PortalUtil.getUserName(userId, StringPool.BLANK), null,
-						JSONUtil.put(
-							"virtualHostname", company.getVirtualHostname()
-						).put(
-							"webId", company.getWebId()
-						),
-						Company.class.getName(),
-						String.valueOf(company.getCompanyId()), "EXPORT",
-						null));
-			}
-			catch (AuditException auditException) {
-				if (_log.isWarnEnabled()) {
-					_log.warn("Unable to route audit message", auditException);
-				}
-			}
-		}
+		_routeAuditMessage(company, "EXPORT");
 
 		return company;
 	}
@@ -698,6 +634,35 @@ public class CompanyServiceImpl extends CompanyServiceBaseImpl {
 		companyLocalService.updateSecurity(
 			companyId, authType, autoLogin, sendPassword, strangers,
 			strangersWithMx, strangersVerify, siteLogo);
+	}
+
+	private void _routeAuditMessage(Company company, String eventType)
+		throws PortalException {
+
+		if (!AuditRouterUtil.isDeployed()) {
+			return;
+		}
+
+		try {
+			long userId = getUserId();
+
+			AuditRouterUtil.route(
+				new AuditMessage(
+					0, company.getCompanyId(), userId,
+					PortalUtil.getUserName(userId, StringPool.BLANK), null,
+					JSONUtil.put(
+						"virtualHostname", company.getVirtualHostname()
+					).put(
+						"webId", company.getWebId()
+					),
+					Company.class.getName(),
+					String.valueOf(company.getCompanyId()), eventType, null));
+		}
+		catch (AuditException auditException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn("Unable to route audit message", auditException);
+			}
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -8,7 +8,6 @@ package com.liferay.exportimport.internal.lifecycle;
 import com.liferay.exportimport.kernel.lar.ExportImportClassedModelUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lifecycle.EventAwareExportImportLifecycleListener;
-import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleEvent;
 import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleListener;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.petra.string.StringBundler;
@@ -52,12 +51,6 @@ public class LoggerExportImportLifecycleListener
 	@Override
 	public boolean isParallel() {
 		return false;
-	}
-
-	@Override
-	public void onExportImportLifecycleEvent(
-			ExportImportLifecycleEvent exportImportLifecycleEvent)
-		throws Exception {
 	}
 
 	@Override

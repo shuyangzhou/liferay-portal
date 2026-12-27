@@ -9,6 +9,7 @@ ArrayUtilCheck | [Styling](styling_checks.md#styling-checks) | Checks for utiliz
 [AvoidNestedBlocksCheck](https://checkstyle.sourceforge.io/checks/blocks/avoidnestedblocks.html) | [Styling](styling_checks.md#styling-checks) | Finds nested blocks (blocks that are used freely in the code). |
 [BlankPropertyToStringCheck](check/blank_property_to_string_check.md#blankpropertytostringcheck) | [Styling](styling_checks.md#styling-checks) | Finds cases where `StringUtil.merge` should be used (instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name). |
 BrandNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks the correct brand name. |
+[BrokenPathCheck](check/broken_path_check.md#brokenpathcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds pages, MVC commands, and files of a portlet that do not exist. |
 [CamelCaseNameCheck](check/camel_case_name_check.md#camelcasenamecheck) | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks variable names for correct use of `CamelCase`. |
 CapsNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks the correct caps name. |
 ChainingCheck | [Styling](styling_checks.md#styling-checks) | Checks that method chaining can be used when possible. |

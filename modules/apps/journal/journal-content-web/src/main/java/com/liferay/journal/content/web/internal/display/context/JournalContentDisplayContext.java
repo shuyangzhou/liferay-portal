@@ -385,6 +385,14 @@ public class JournalContentDisplayContext {
 						ddmTemplateExternalReferenceCode,
 						_themeDisplay.getScopeGroupId(), true);
 
+			if (ddmTemplate == null) {
+				ddmTemplate =
+					_ddmTemplateLocalService.
+						fetchDDMTemplateByExternalReferenceCode(
+							ddmTemplateExternalReferenceCode,
+							getArticleGroupId(), false);
+			}
+
 			if (ddmTemplate != null) {
 				ddmTemplateKey = ddmTemplate.getTemplateKey();
 			}
@@ -1107,9 +1115,17 @@ public class JournalContentDisplayContext {
 			return null;
 		}
 
-		return _ddmTemplateLocalService.fetchTemplate(
+		DDMTemplate ddmTemplate = _ddmTemplateLocalService.fetchTemplate(
 			_themeDisplay.getScopeGroupId(),
 			_portal.getClassNameId(DDMStructure.class), ddmTemplateKey, true);
+
+		if (ddmTemplate != null) {
+			return ddmTemplate;
+		}
+
+		return _ddmTemplateLocalService.fetchTemplate(
+			article.getGroupId(), _portal.getClassNameId(DDMStructure.class),
+			ddmTemplateKey);
 	}
 
 	private Group _getGroup() {

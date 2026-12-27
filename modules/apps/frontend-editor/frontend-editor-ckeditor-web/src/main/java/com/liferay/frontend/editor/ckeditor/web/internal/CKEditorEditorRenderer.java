@@ -13,7 +13,10 @@ import org.osgi.service.component.annotations.Component;
  * @author João Victor Alves
  */
 @Component(
-	property = "name=" + CKEditorEditor.EDITOR_NAME,
+	property = {
+		"name=" + CKEditorCreoleEditor.EDITOR_NAME,
+		"name=" + CKEditorEditor.EDITOR_NAME
+	},
 	service = EditorRenderer.class
 )
 public class CKEditorEditorRenderer extends BaseCKEditorRenderer {

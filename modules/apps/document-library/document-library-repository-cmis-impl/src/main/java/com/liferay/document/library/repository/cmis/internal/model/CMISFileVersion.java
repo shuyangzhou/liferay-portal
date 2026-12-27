@@ -60,20 +60,7 @@ public class CMISFileVersion extends BaseCMISModel implements FileVersion {
 		CMISFileVersion cmisFileVersion = new CMISFileVersion(
 			_cmisRepository, _fileEntry, _uuid, _fileVersionId, _document);
 
-		cmisFileVersion.setCompanyId(getCompanyId());
-		cmisFileVersion.setFileVersionId(getFileVersionId());
-		cmisFileVersion.setGroupId(getGroupId());
-
-		try {
-			cmisFileVersion.setParentFolder(getParentFolder());
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		cmisFileVersion.setPrimaryKey(getPrimaryKey());
+		cmisFileVersion.setParentFolder(getCachedParentFolder());
 
 		return cmisFileVersion;
 	}

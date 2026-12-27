@@ -36,13 +36,6 @@ public class DocumentConversionUtil {
 		return documentConversion.getConversions(extension);
 	}
 
-	public static String getFilePath(String id, String targetExtension) {
-		DocumentConversion documentConversion =
-			_documentConversionSnapshot.get();
-
-		return documentConversion.getFilePath(id, targetExtension);
-	}
-
 	public static boolean isComparableVersion(String extension) {
 		DocumentConversion documentConversion =
 			_documentConversionSnapshot.get();

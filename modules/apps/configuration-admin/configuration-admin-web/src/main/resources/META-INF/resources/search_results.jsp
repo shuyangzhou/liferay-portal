@@ -75,25 +75,10 @@ renderResponse.setTitle(LanguageUtil.get(request, "search-results"));
 			>
 
 				<%
-				ConfigurationCategory configurationCategory = configurationEntryRetriever.getConfigurationCategory(configurationEntry.getCategory());
-
-				String categorySection = null;
-				String category = null;
-
-				if (configurationCategory != null) {
-					ConfigurationCategoryDisplay configurationCategoryDisplay = new ConfigurationCategoryDisplay(configurationCategory);
-
-					category = HtmlUtil.escape(configurationCategoryDisplay.getCategoryLabel(locale));
-
-					categorySection = configurationCategoryDisplay.getSectionLabel(locale);
-				}
-				else {
-					categorySection = LanguageUtil.get(request, "other");
-					category = configurationEntry.getCategory();
-				}
+				ConfigurationCategoryDisplay configurationCategoryDisplay = new ConfigurationCategoryDisplay(configurationEntryRetriever.getConfigurationCategory(configurationEntry.getCategory()));
 				%>
 
-				<liferay-ui:message key="<%= categorySection %>" /> &gt; <liferay-ui:message key="<%= category %>" />
+				<liferay-ui:message key="<%= configurationCategoryDisplay.getSectionLabel(locale) %>" /> &gt; <liferay-ui:message key="<%= HtmlUtil.escape(configurationCategoryDisplay.getCategoryLabel(locale)) %>" />
 			</liferay-ui:search-container-column-text>
 
 			<liferay-ui:search-container-column-text

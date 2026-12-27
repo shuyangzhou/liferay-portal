@@ -169,6 +169,7 @@ public class StyleBookEntryLocalServiceImpl
 
 		String name = UniqueUtil.getUniqueValue(
 			"copy",
+			ModelHintsUtil.getMaxLength(StyleBookEntry.class.getName(), "name"),
 			uniqueValue -> {
 				StyleBookEntry existingStyleBookEntry =
 					styleBookEntryPersistence.fetchByG_LikeN_First(

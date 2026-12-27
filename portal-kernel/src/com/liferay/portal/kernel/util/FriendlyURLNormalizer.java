@@ -19,8 +19,6 @@ public interface FriendlyURLNormalizer {
 
 	public String normalizeWithEncodingPeriodsAndSlashes(String friendlyURL);
 
-	public String normalizeWithPeriods(String friendlyURL);
-
 	public String normalizeWithPeriodsAndSlashes(String friendlyURL);
 
 }

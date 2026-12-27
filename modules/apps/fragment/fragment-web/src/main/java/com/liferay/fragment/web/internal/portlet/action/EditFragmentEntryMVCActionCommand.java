@@ -65,16 +65,8 @@ public class EditFragmentEntryMVCActionCommand
 			draftFragmentEntry = fragmentEntry;
 		}
 		else {
-			draftFragmentEntry = _fragmentEntryService.fetchDraft(
+			draftFragmentEntry = _fragmentEntryService.getDraft(
 				fragmentEntryId);
-
-			if (draftFragmentEntry == null) {
-				draftFragmentEntry = _fragmentEntryService.getDraft(
-					fragmentEntryId);
-
-				draftFragmentEntry = _fragmentEntryService.updateDraft(
-					draftFragmentEntry);
-			}
 		}
 
 		UploadPortletRequest uploadPortletRequest =
@@ -86,7 +78,6 @@ public class EditFragmentEntryMVCActionCommand
 		String js = _read("jsContent", uploadPortletRequest);
 		String configuration = ParamUtil.getString(
 			actionRequest, "configurationContent");
-		int status = ParamUtil.getInteger(actionRequest, "status");
 
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
@@ -110,8 +101,6 @@ public class EditFragmentEntryMVCActionCommand
 
 			draftFragmentEntry.setTypeOptions(typeOptionsJSONObject.toString());
 		}
-
-		draftFragmentEntry.setStatus(status);
 
 		try {
 			_fragmentEntryService.updateDraft(draftFragmentEntry);

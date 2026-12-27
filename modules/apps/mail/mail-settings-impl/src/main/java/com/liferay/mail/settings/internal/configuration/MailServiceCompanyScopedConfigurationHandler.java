@@ -10,8 +10,10 @@ import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.util.Map;
 
+import org.osgi.service.component.ComponentConstants;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
@@ -27,6 +29,18 @@ public class MailServiceCompanyScopedConfigurationHandler {
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) {
+		_mailService.clearSession(
+			GetterUtil.getLong(properties.get("companyId")));
+	}
+
+	@Deactivate
+	protected void deactivate(Map<String, Object> properties, Integer reason) {
+		if (reason !=
+				ComponentConstants.DEACTIVATION_REASON_CONFIGURATION_DELETED) {
+
+			return;
+		}
+
 		_mailService.clearSession(
 			GetterUtil.getLong(properties.get("companyId")));
 	}

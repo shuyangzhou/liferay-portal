@@ -85,8 +85,8 @@ public class AddTempAttachmentMVCActionCommand extends BaseMVCActionCommand {
 				KBWebKeys.TEMP_FOLDER_NAME, inputStream, mimeType);
 		}
 		catch (AntivirusScannerException | DuplicateFileEntryException |
-			   FileExtensionException | FileNameException | FileSizeException |
-			   UploadRequestSizeException exception) {
+			   FileExtensionException | FileNameException | FileSizeException
+				   exception) {
 
 			_writeJSON(
 				actionResponse,

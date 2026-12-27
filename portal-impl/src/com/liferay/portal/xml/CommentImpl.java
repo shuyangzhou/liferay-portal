@@ -18,35 +18,8 @@ public class CommentImpl extends NodeImpl implements Comment {
 		_comment = comment;
 	}
 
-	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof CommentImpl)) {
-			return false;
-		}
-
-		CommentImpl commentImpl = (CommentImpl)object;
-
-		org.dom4j.Comment comment = commentImpl.getWrappedComment();
-
-		return _comment.equals(comment);
-	}
-
 	public org.dom4j.Comment getWrappedComment() {
 		return _comment;
-	}
-
-	@Override
-	public int hashCode() {
-		return _comment.hashCode();
-	}
-
-	@Override
-	public String toString() {
-		return _comment.toString();
 	}
 
 	private final org.dom4j.Comment _comment;

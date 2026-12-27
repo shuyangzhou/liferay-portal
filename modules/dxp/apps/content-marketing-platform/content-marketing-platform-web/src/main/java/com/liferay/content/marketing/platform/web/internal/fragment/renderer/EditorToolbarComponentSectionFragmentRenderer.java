@@ -7,10 +7,9 @@ package com.liferay.content.marketing.platform.web.internal.fragment.renderer;
 
 import com.liferay.content.marketing.platform.web.internal.constants.CMPActionConstants;
 import com.liferay.content.marketing.platform.web.internal.util.ActionUtil;
+import com.liferay.content.marketing.platform.web.internal.util.ObjectEntryUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
-import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -63,16 +62,12 @@ public class EditorToolbarComponentSectionFragmentRenderer
 	}
 
 	@Override
-	protected String getModuleName() {
-		return "content-marketing-platform-web";
-	}
-
-	@Override
 	protected Map<String, Object> getProps(
 		FragmentRendererContext fragmentRendererContext,
 		HttpServletRequest httpServletRequest) {
 
-		ObjectEntry objectEntry = _getObjectEntry(httpServletRequest);
+		ObjectEntry objectEntry =
+			ObjectEntryUtil.getLayoutDisplayPageObjectEntry(httpServletRequest);
 
 		if (objectEntry == null) {
 			return Collections.emptyMap();
@@ -238,25 +233,6 @@ public class EditorToolbarComponentSectionFragmentRenderer
 				return baseViewTaskURL + objectEntry.getObjectEntryId();
 			}
 		).build();
-	}
-
-	private ObjectEntry _getObjectEntry(HttpServletRequest httpServletRequest) {
-		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
-			(LayoutDisplayPageObjectProvider<?>)httpServletRequest.getAttribute(
-				LayoutDisplayPageWebKeys.LAYOUT_DISPLAY_PAGE_OBJECT_PROVIDER);
-
-		if (layoutDisplayPageObjectProvider == null) {
-			return null;
-		}
-
-		Object displayObject =
-			layoutDisplayPageObjectProvider.getDisplayObject();
-
-		if (!(displayObject instanceof ObjectEntry)) {
-			return null;
-		}
-
-		return (ObjectEntry)displayObject;
 	}
 
 	private ObjectEntry _getParentCMPTaskObjectEntry(

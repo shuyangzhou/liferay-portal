@@ -13,6 +13,7 @@ import com.liferay.headless.commerce.admin.account.dto.v1_0.User;
 import com.liferay.headless.commerce.admin.account.internal.util.v1_0.AccountMemberUtil;
 import com.liferay.headless.commerce.admin.account.resource.v1_0.UserResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
+import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -90,8 +91,11 @@ public class UserResourceImpl extends BaseUserResourceImpl {
 			Calendar calendar = CalendarFactoryUtil.getCalendar(
 				birthday.getTime(), invitedUser.getTimeZone());
 
+			Contact contact = invitedUser.getContact();
+
 			invitedUser = _userService.updateUser(
-				invitedUser.getUserId(), null, null, null, false,
+				invitedUser.getUserId(), null, null, null,
+				invitedUser.isPasswordReset(),
 				invitedUser.getReminderQueryQuestion(),
 				invitedUser.getReminderQueryAnswer(),
 				invitedUser.getScreenName(),
@@ -101,11 +105,14 @@ public class UserResourceImpl extends BaseUserResourceImpl {
 				user.getFirstName(),
 				GetterUtil.get(
 					user.getMiddleName(), invitedUser.getMiddleName()),
-				user.getLastName(), 0L, 0L,
+				user.getLastName(), contact.getPrefixListTypeId(),
+				contact.getSuffixListTypeId(),
 				GetterUtil.get(user.getMale(), invitedUser.isMale()),
 				calendar.get(Calendar.MONTH),
 				calendar.get(Calendar.DAY_OF_MONTH),
-				calendar.get(Calendar.YEAR), null, null, null, null, null,
+				calendar.get(Calendar.YEAR), contact.getSmsSn(),
+				contact.getFacebookSn(), contact.getJabberSn(),
+				contact.getSkypeSn(), contact.getTwitterSn(),
 				GetterUtil.get(user.getJobTitle(), invitedUser.getJobTitle()),
 				invitedUser.getGroupIds(), invitedUser.getOrganizationIds(),
 				invitedUser.getRoleIds(), null, invitedUser.getUserGroupIds(),

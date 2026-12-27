@@ -45,8 +45,6 @@ public class MergeLayoutPrototypesThreadLocal {
 		Set<MethodKey> methodKeys = _mergeComplete.get();
 
 		methodKeys.add(new MethodKey(methodName, arguments));
-
-		setInProgress(false);
 	}
 
 	private static final ThreadLocal<Boolean> _inProgress =

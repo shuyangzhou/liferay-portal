@@ -310,47 +310,35 @@ public class OAuthClientASLocalMetadataLocalServiceImpl
 			oAuthClientASLocalMetadataPersistence.findByPrimaryKey(
 				oAuthClientASLocalMetadataId);
 
-		String oldLocalWellKnownURI =
-			oAuthClientASLocalMetadata.getLocalWellKnownURI();
+		String localWellKnownURI = _generateLocalWellKnownURI(
+			issuer, tokenEndpoint, "openid-configuration");
+		String oAuthASLocalWellKnownURI = _generateLocalWellKnownURI(
+			issuer, null, "oauth-authorization-server");
 
-		if (!issuer.equals(oAuthClientASLocalMetadata.getIssuer()) ||
-			oldLocalWellKnownURI.contains("openid-configuration")) {
+		_validate(
+			oAuthClientASLocalMetadata,
+			oAuthClientASLocalMetadata.getCompanyId(), authorizationEndpoint,
+			issuer, jwksURI, localWellKnownURI, oAuthASLocalWellKnownURI,
+			registrationEndpoint, tokenEndpoint, userInfoEndpoint);
 
-			String localWellKnownURI = _generateLocalWellKnownURI(
-				issuer, tokenEndpoint, "openid-configuration");
-			String oAuthASLocalWellKnownURI = _generateLocalWellKnownURI(
-				issuer, null, "oauth-authorization-server");
+		oAuthClientASLocalMetadata.setIssuer(issuer);
+		oAuthClientASLocalMetadata.setLocalWellKnownEnabled(
+			localWellKnownEnabled);
+		oAuthClientASLocalMetadata.setLocalWellKnownURI(localWellKnownURI);
+		oAuthClientASLocalMetadata.setMetadataJSON(
+			_generateMetadataJSON(
+				authorizationEndpoint, issuer, jwksURI, supportedGrantTypes,
+				supportedScopes, supportedSubjectTypes, tokenEndpoint,
+				userInfoEndpoint));
+		oAuthClientASLocalMetadata.setOAuthASLocalWellKnownURI(
+			oAuthASLocalWellKnownURI);
+		oAuthClientASLocalMetadata.setOAuthASMetadataJSON(
+			_generateAuthorizationServerMetadataJSON(
+				authorizationEndpoint, issuer, jwksURI, registrationEndpoint,
+				supportedScopes, supportedGrantTypes, tokenEndpoint));
 
-			_validate(
-				oAuthClientASLocalMetadata,
-				oAuthClientASLocalMetadata.getCompanyId(),
-				authorizationEndpoint, issuer, jwksURI, localWellKnownURI,
-				oAuthASLocalWellKnownURI, registrationEndpoint, tokenEndpoint,
-				userInfoEndpoint);
-
-			oAuthClientASLocalMetadata.setIssuer(issuer);
-			oAuthClientASLocalMetadata.setLocalWellKnownEnabled(
-				localWellKnownEnabled);
-			oAuthClientASLocalMetadata.setLocalWellKnownURI(localWellKnownURI);
-			oAuthClientASLocalMetadata.setMetadataJSON(
-				_generateMetadataJSON(
-					authorizationEndpoint, issuer, jwksURI, supportedGrantTypes,
-					supportedScopes, supportedSubjectTypes, tokenEndpoint,
-					userInfoEndpoint));
-			oAuthClientASLocalMetadata.setOAuthASLocalWellKnownURI(
-				oAuthASLocalWellKnownURI);
-			oAuthClientASLocalMetadata.setOAuthASMetadataJSON(
-				_generateAuthorizationServerMetadataJSON(
-					authorizationEndpoint, issuer, jwksURI,
-					registrationEndpoint, supportedScopes, supportedGrantTypes,
-					tokenEndpoint));
-
-			oAuthClientASLocalMetadata =
-				oAuthClientASLocalMetadataPersistence.update(
-					oAuthClientASLocalMetadata);
-		}
-
-		return oAuthClientASLocalMetadata;
+		return oAuthClientASLocalMetadataPersistence.update(
+			oAuthClientASLocalMetadata);
 	}
 
 	private String _generateAuthorizationServerMetadataJSON(

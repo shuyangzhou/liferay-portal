@@ -10,7 +10,6 @@ import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
-import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -18,7 +17,6 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -75,24 +73,6 @@ public class DLUtil {
 
 		return _dl.getEmailDefinitionTerms(
 			renderRequest, emailFromAddress, emailFromName);
-	}
-
-	public static Map<String, String> getEmailFromDefinitionTerms(
-		RenderRequest renderRequest, String emailFromAddress,
-		String emailFromName) {
-
-		return _dl.getEmailFromDefinitionTerms(
-			renderRequest, emailFromAddress, emailFromName);
-	}
-
-	public static List<FileEntry> getFileEntries(Hits hits) {
-		return _dl.getFileEntries(hits);
-	}
-
-	public static String getFileEntryImage(
-		FileEntry fileEntry, ThemeDisplay themeDisplay) {
-
-		return _dl.getFileEntryImage(fileEntry, themeDisplay);
 	}
 
 	public static String getFileIcon(String extension) {
@@ -162,20 +142,6 @@ public class DLUtil {
 		long id, String version, String languageId) {
 
 		return _dl.getTempFileId(id, version, languageId);
-	}
-
-	public static String getThumbnailStyle() {
-		return _dl.getThumbnailStyle();
-	}
-
-	public static String getThumbnailStyle(boolean max, int margin) {
-		return _dl.getThumbnailStyle(max, margin);
-	}
-
-	public static String getThumbnailStyle(
-		boolean max, int margin, int height, int width) {
-
-		return _dl.getThumbnailStyle(max, margin, height, width);
 	}
 
 	public static String getTitleWithExtension(FileEntry fileEntry) {

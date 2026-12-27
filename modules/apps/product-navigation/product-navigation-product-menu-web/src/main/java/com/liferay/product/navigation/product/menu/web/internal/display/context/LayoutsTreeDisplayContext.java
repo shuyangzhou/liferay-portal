@@ -515,7 +515,7 @@ public class LayoutsTreeDisplayContext {
 		).setBackURL(
 			_getBackURL()
 		).setParameter(
-			"selPpid", this::_getSelPlid
+			"selPlid", this::_getSelPlid
 		).setWindowState(
 			LiferayWindowState.EXCLUSIVE
 		).buildString();
@@ -579,21 +579,20 @@ public class LayoutsTreeDisplayContext {
 				_liferayPortletRequest, "selPlid",
 				LayoutConstants.DEFAULT_PLID);
 
-			if (selPlid > 0) {
-				layout = _layoutLocalService.fetchLayout(selPlid);
-
-				if (layout != null) {
-					return layout.getLayoutId();
-				}
+			if (selPlid <= 0) {
+				return LayoutConstants.DEFAULT_PLID;
 			}
 
-			return LayoutConstants.DEFAULT_PLID;
+			layout = _layoutLocalService.fetchLayout(selPlid);
+		}
+		else if (layout.isSystem() && layout.isTypeContent()) {
+			layout = _layoutLocalService.fetchLayout(layout.getClassPK());
 		}
 
-		if (layout.isSystem() && layout.isTypeContent()) {
-			layout = _layoutLocalService.fetchLayout(layout.getClassPK());
+		if ((layout == null) ||
+			(layout.isPrivateLayout() != _isPrivateLayout())) {
 
-			return layout.getLayoutId();
+			return LayoutConstants.DEFAULT_PLID;
 		}
 
 		return layout.getLayoutId();
@@ -608,7 +607,9 @@ public class LayoutsTreeDisplayContext {
 
 		Layout layout = _layoutLocalService.fetchLayout(selPlid);
 
-		if ((selPlid <= 0) || (layout == null)) {
+		if ((selPlid <= 0) || (layout == null) ||
+			(layout.isPrivateLayout() != _isPrivateLayout())) {
+
 			return selectedLayoutPath;
 		}
 

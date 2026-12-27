@@ -38,13 +38,7 @@ public interface Session {
 
 	public Query createQuery(String queryString) throws ORMException;
 
-	public Query createQuery(String queryString, boolean strictName)
-		throws ORMException;
-
 	public SQLQuery createSQLQuery(String queryString) throws ORMException;
-
-	public SQLQuery createSQLQuery(String queryString, boolean strictName)
-		throws ORMException;
 
 	public SQLQuery createSynchronizedSQLQuery(DSLQuery dslQuery)
 		throws ORMException;
@@ -53,11 +47,7 @@ public interface Session {
 		throws ORMException;
 
 	public SQLQuery createSynchronizedSQLQuery(
-			String queryString, boolean strictName)
-		throws ORMException;
-
-	public SQLQuery createSynchronizedSQLQuery(
-			String queryString, boolean strictName, String[] tableNames)
+			String queryString, String[] tableNames)
 		throws ORMException;
 
 	public void delete(Object object) throws ORMException;
@@ -76,8 +66,6 @@ public interface Session {
 	public Object getWrappedSession() throws ORMException;
 
 	public boolean isDirty() throws ORMException;
-
-	public Object load(Class<?> clazz, Serializable id) throws ORMException;
 
 	public Object merge(Object object) throws ORMException;
 

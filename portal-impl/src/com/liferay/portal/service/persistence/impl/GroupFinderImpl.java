@@ -735,17 +735,15 @@ public class GroupFinderImpl
 			}
 		}
 
-		if (orderByComparator != null) {
-			GroupTable tempGroupTable = GroupTable.INSTANCE.as("tempGroup");
+		GroupTable tempGroupTable = GroupTable.INSTANCE.as("tempGroup");
 
-			dslQuery = DSLQueryFactoryUtil.select(
-				tempGroupTable.groupId
-			).from(
-				dslQuery.as("tempGroup")
-			).orderBy(
-				_getOrderByExpressions(orderByComparator, tempGroupTable)
-			);
-		}
+		dslQuery = DSLQueryFactoryUtil.select(
+			tempGroupTable.groupId
+		).from(
+			dslQuery.as("tempGroup")
+		).orderBy(
+			_getOrderByExpressions(orderByComparator, tempGroupTable)
+		);
 
 		Session session = null;
 
@@ -1715,10 +1713,6 @@ public class GroupFinderImpl
 
 	private OrderByExpression[] _getOrderByExpressions(
 		OrderByComparator<Group> orderByComparator, GroupTable groupTable) {
-
-		if (orderByComparator == null) {
-			return new OrderByExpression[0];
-		}
 
 		String[] orderByFields = orderByComparator.getOrderByFields();
 

@@ -40,6 +40,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.sql.dsl.expression.Predicate;
@@ -470,6 +471,12 @@ public class DSRequestManagerTest {
 	}
 
 	@Test
+	public void testResendDSRequestNotifications() throws Exception {
+		_testUpdateDSRequestWithSentDSRecipient(
+			_dsRequestManager::resendDSRequestNotifications);
+	}
+
+	@Test
 	public void testSendDSRequestNotifications() throws Exception {
 		User user = UserTestUtil.addUser();
 
@@ -579,7 +586,11 @@ public class DSRequestManagerTest {
 		_testUpdateDSRequestWithDifferentDSRecipientStatuses();
 		_testUpdateDSRequestWithDSRequestDocumentObjectEntry();
 		_testUpdateDSRequestWithInvalidSignedDocument();
-		_testUpdateDSRequestWithSentDSRecipient();
+		_testUpdateDSRequestWithSentDSRecipient(
+			dsRequestId -> {
+				_dsRequestManager.updateDSRequest(dsRequestId);
+				_dsRequestManager.updateDSRequest(dsRequestId);
+			});
 		_testUpdateDSRequestWithWorkflowFolder();
 	}
 
@@ -2122,7 +2133,10 @@ public class DSRequestManagerTest {
 		Assert.assertEquals("2.0", fileEntry2.getVersion());
 	}
 
-	private void _testUpdateDSRequestWithSentDSRecipient() throws Exception {
+	private void _testUpdateDSRequestWithSentDSRecipient(
+			UnsafeConsumer<Long, Exception> unsafeConsumer)
+		throws Exception {
+
 		DSRecipient dsRecipient1 = _createDSRecipient(UserTestUtil.addUser());
 
 		dsRecipient1.setStatus(DSRequestConstants.STATUS_SENT);
@@ -2151,8 +2165,7 @@ public class DSRequestManagerTest {
 					(proxy, method, arguments) -> dsEnvelope));
 
 		try {
-			_dsRequestManager.updateDSRequest(dsRequest.getDSRequestId());
-			_dsRequestManager.updateDSRequest(dsRequest.getDSRequestId());
+			unsafeConsumer.accept(dsRequest.getDSRequestId());
 		}
 		finally {
 			ReflectionTestUtil.setFieldValue(

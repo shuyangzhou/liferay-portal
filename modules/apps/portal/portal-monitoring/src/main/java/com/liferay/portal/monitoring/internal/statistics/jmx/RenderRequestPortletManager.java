@@ -5,8 +5,9 @@
 
 package com.liferay.portal.monitoring.internal.statistics.jmx;
 
+import com.liferay.portal.kernel.monitoring.PortletRequestType;
 import com.liferay.portal.monitoring.internal.statistics.portlet.PortletSummaryStatistics;
-import com.liferay.portal.monitoring.internal.statistics.portlet.RenderRequestSummaryStatistics;
+import com.liferay.portal.monitoring.internal.statistics.portlet.PortletSummaryStatisticsImpl;
 
 import javax.management.DynamicMBean;
 import javax.management.NotCompliantMBeanException;
@@ -33,8 +34,8 @@ public class RenderRequestPortletManager extends BasePortletManager {
 
 	@Activate
 	protected void activate() {
-		_portletSummaryStatistics = new RenderRequestSummaryStatistics(
-			serverStatisticsHelper);
+		_portletSummaryStatistics = new PortletSummaryStatisticsImpl(
+			PortletRequestType.RENDER, serverStatisticsHelper);
 	}
 
 	@Override

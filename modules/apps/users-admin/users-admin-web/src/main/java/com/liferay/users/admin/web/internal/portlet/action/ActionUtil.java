@@ -97,10 +97,19 @@ public class ActionUtil {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		Organization organization = null;
-
 		long organizationId = ParamUtil.getLong(
 			httpServletRequest, "organizationId");
+
+		Organization organization =
+			(Organization)httpServletRequest.getAttribute(WebKeys.ORGANIZATION);
+
+		if ((organization != null) &&
+			(organization.getOrganizationId() == organizationId)) {
+
+			return organization;
+		}
+
+		organization = null;
 
 		if (organizationId > 0) {
 			organization = OrganizationServiceUtil.getOrganization(

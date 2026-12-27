@@ -11,14 +11,13 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.vulcan.extension.EntityExtensionHandler;
+import com.liferay.portal.vulcan.internal.jaxrs.context.resolver.ContextResolverUtil;
 import com.liferay.portal.vulcan.jaxrs.extension.ExtendedEntity;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.ext.ContextResolver;
 import jakarta.ws.rs.ext.Provider;
 import jakarta.ws.rs.ext.Providers;
 import jakarta.ws.rs.ext.WriterInterceptor;
@@ -52,8 +51,9 @@ public class PageEntityExtensionWriterInterceptor implements WriterInterceptor {
 			Type entityType = parameterizedType.getActualTypeArguments()[0];
 
 			EntityExtensionHandler entityExtensionHandler =
-				_getEntityExtensionHandler(
-					(Class)entityType, writerInterceptorContext.getMediaType());
+				ContextResolverUtil.getEntityExtensionHandler(
+					(Class)entityType, writerInterceptorContext.getMediaType(),
+					_providers);
 
 			if (entityExtensionHandler != null) {
 				_extendPageEntities(
@@ -102,20 +102,6 @@ public class PageEntityExtensionWriterInterceptor implements WriterInterceptor {
 		writerInterceptorContext.setGenericType(
 			new GenericType<Page<ExtendedEntity>>() {
 			}.getType());
-	}
-
-	private EntityExtensionHandler _getEntityExtensionHandler(
-		Class<?> clazz, MediaType mediaType) {
-
-		ContextResolver<EntityExtensionHandler> contextResolver =
-			_providers.getContextResolver(
-				EntityExtensionHandler.class, mediaType);
-
-		if (contextResolver == null) {
-			return null;
-		}
-
-		return contextResolver.getContext(clazz);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

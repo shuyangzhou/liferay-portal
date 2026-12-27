@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.search;
 
-import java.util.List;
-
 /**
  * @author Brian Wing Shun Chan
  * @author Raymond Augé
@@ -27,7 +25,5 @@ public interface SortFactory {
 		Class<?> clazz, int type, String orderByCol, String orderByType);
 
 	public Sort getSort(Class<?> clazz, String orderByCol, String orderByType);
-
-	public Sort[] toArray(List<Sort> sorts);
 
 }

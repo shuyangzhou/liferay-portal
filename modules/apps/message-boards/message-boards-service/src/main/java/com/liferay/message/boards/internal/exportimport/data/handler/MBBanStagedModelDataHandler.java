@@ -75,10 +75,7 @@ public class MBBanStagedModelDataHandler
 		throws Exception {
 
 		Element userBanElement = portletDataContext.getExportDataElement(ban);
-
-		ban.setBanUserUuid(ban.getBanUserUuid());
-
-		User bannedUser = _userLocalService.getUser(ban.getUserId());
+		User bannedUser = _userLocalService.getUser(ban.getBanUserId());
 
 		portletDataContext.addReferenceElement(
 			ban, userBanElement, bannedUser,

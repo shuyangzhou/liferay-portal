@@ -42,11 +42,6 @@ public class AssetVocabularyUtil {
 			String assetVocabularyName, int visibilityType)
 		throws PortalException {
 
-		if (assetVocabularyName == null) {
-			throw new IllegalArgumentException(
-				"assetVocabularyName should not be null");
-		}
-
 		AssetVocabulary assetVocabulary =
 			assetVocabularyLocalService.fetchGroupVocabulary(
 				company.getGroupId(),
@@ -101,19 +96,17 @@ public class AssetVocabularyUtil {
 		assetVocabularySettingsHelper.setRegisteredClassNameIds(
 			ArrayUtil.toLongArray(classNameIds));
 
-		if (classNameIds != null) {
-			long[] classTypePKs = new long[classNameIds.size()];
-			boolean[] requireds = new boolean[classNameIds.size()];
+		long[] classTypePKs = new long[classNameIds.size()];
+		boolean[] requireds = new boolean[classNameIds.size()];
 
-			for (int i = 0; i < classNameIds.size(); i++) {
-				classTypePKs[i] = AssetCategoryConstants.ALL_CLASS_TYPE_PK;
-				requireds[i] = false;
-			}
-
-			assetVocabularySettingsHelper.setClassNameIdsAndClassTypePKs(
-				ArrayUtil.toArray(classNameIds.toArray(new Long[0])),
-				classTypePKs, requireds);
+		for (int i = 0; i < classNameIds.size(); i++) {
+			classTypePKs[i] = AssetCategoryConstants.ALL_CLASS_TYPE_PK;
+			requireds[i] = false;
 		}
+
+		assetVocabularySettingsHelper.setClassNameIdsAndClassTypePKs(
+			ArrayUtil.toArray(classNameIds.toArray(new Long[0])), classTypePKs,
+			requireds);
 
 		ServiceContext serviceContext = new ServiceContext();
 

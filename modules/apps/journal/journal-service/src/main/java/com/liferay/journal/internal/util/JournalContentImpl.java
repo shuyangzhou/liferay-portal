@@ -466,36 +466,6 @@ public class JournalContentImpl implements JournalContent {
 		}
 	}
 
-	protected JournalArticleDisplay getArticleDisplay(
-		long groupId, String articleId, String ddmTemplateKey, String viewMode,
-		String languageId, int page, PortletRequestModel portletRequestModel,
-		ThemeDisplay themeDisplay) {
-
-		try {
-			if (_log.isInfoEnabled()) {
-				_log.info(
-					StringBundler.concat(
-						"Get article display {", groupId, ", ", articleId, ", ",
-						ddmTemplateKey, "}"));
-			}
-
-			return _journalArticleLocalService.getArticleDisplay(
-				groupId, articleId, ddmTemplateKey, viewMode, languageId, page,
-				portletRequestModel, themeDisplay);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Unable to get display for ", groupId, StringPool.SPACE,
-						articleId, StringPool.SPACE, languageId),
-					exception);
-			}
-
-			return null;
-		}
-	}
-
 	protected static final String CACHE_NAME = JournalContent.class.getName();
 
 	private static void _clearCache(long groupId, String articleId) {

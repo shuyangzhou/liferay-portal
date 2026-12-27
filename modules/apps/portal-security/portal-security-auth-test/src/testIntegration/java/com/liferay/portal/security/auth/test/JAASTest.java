@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.IntegerWrapper;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -38,16 +36,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Date;
-
-import javax.security.auth.callback.Callback;
-import javax.security.auth.callback.CallbackHandler;
-import javax.security.auth.callback.NameCallback;
-import javax.security.auth.callback.PasswordCallback;
-import javax.security.auth.callback.UnsupportedCallbackException;
-import javax.security.auth.login.AppConfigurationEntry;
-import javax.security.auth.login.AppConfigurationEntry.LoginModuleControlFlag;
-import javax.security.auth.login.Configuration;
-import javax.security.auth.login.LoginContext;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -81,14 +69,10 @@ public class JAASTest {
 	public static void setUpClass() {
 		_originalPortalJAASEnable = ReflectionTestUtil.getAndSetFieldValue(
 			PropsValues.class, "PORTAL_JAAS_ENABLE", true);
-
-		Configuration.setConfiguration(new JAASConfiguration());
 	}
 
 	@AfterClass
 	public static void tearDownClass() {
-		Configuration.setConfiguration(null);
-
 		ReflectionTestUtil.setFieldValue(
 			PropsValues.class, "PORTAL_JAAS_ENABLE", _originalPortalJAASEnable);
 	}
@@ -153,46 +137,6 @@ public class JAASTest {
 	}
 
 	@Test
-	public void testLoginEmailAddressWithScreenName() throws Exception {
-		_testLoginFail(_user.getEmailAddress(), "screenName");
-	}
-
-	@Test
-	public void testLoginEmailAddressWithUserId() throws Exception {
-		_testLoginFail(_user.getEmailAddress(), "userId");
-	}
-
-	@Test
-	public void testLoginScreenNameWithEmailAddress() throws Exception {
-		_testLoginFail(_user.getScreenName(), "emailAddress");
-	}
-
-	@Test
-	public void testLoginScreenNameWithLogin() throws Exception {
-		_testLoginFail(_user.getScreenName(), "login");
-	}
-
-	@Test
-	public void testLoginScreenNameWithUserId() throws Exception {
-		_testLoginFail(_user.getScreenName(), "userId");
-	}
-
-	@Test
-	public void testLoginUserIdWithEmailAddress() throws Exception {
-		_testLoginFail(String.valueOf(_user.getUserId()), "emailAddress");
-	}
-
-	@Test
-	public void testLoginUserIdWithLogin() throws Exception {
-		_testLoginFail(String.valueOf(_user.getUserId()), "login");
-	}
-
-	@Test
-	public void testLoginUserIdWithScreenName() throws Exception {
-		_testLoginFail(String.valueOf(_user.getUserId()), "screenName");
-	}
-
-	@Test
 	public void testProcessLoginEvents() throws Exception {
 		Date lastLoginDate = _user.getLastLoginDate();
 
@@ -249,28 +193,6 @@ public class JAASTest {
 		}
 	}
 
-	private LoginContext _getLoginContext(String name, String password)
-		throws Exception {
-
-		return new LoginContext(
-			"PortalRealm", new JAASCallbackHandler(name, password));
-	}
-
-	private void _testLoginFail(String name, String authType) throws Exception {
-		LoginContext loginContext = _getLoginContext(name, _user.getPassword());
-
-		try (SafeCloseable safeCloseable =
-				PropsValuesTestUtil.swapWithSafeCloseable(
-					"PORTAL_JAAS_AUTH_TYPE", authType)) {
-
-			loginContext.login();
-
-			Assert.fail();
-		}
-		catch (Exception exception) {
-		}
-	}
-
 	private static Boolean _originalPortalJAASEnable;
 
 	private User _user;
@@ -293,61 +215,6 @@ public class JAASTest {
 		}
 
 		private boolean _ran;
-
-	}
-
-	private static class JAASCallbackHandler implements CallbackHandler {
-
-		public JAASCallbackHandler(String name, String password) {
-			_name = name;
-			_password = password;
-		}
-
-		@Override
-		public void handle(Callback[] callbacks)
-			throws UnsupportedCallbackException {
-
-			for (Callback callback : callbacks) {
-				if (callback instanceof NameCallback) {
-					NameCallback nameCallback = (NameCallback)callback;
-
-					nameCallback.setName(_name);
-				}
-				else if (callback instanceof PasswordCallback) {
-					String password = GetterUtil.getString(_password);
-
-					PasswordCallback passwordCallback =
-						(PasswordCallback)callback;
-
-					passwordCallback.setPassword(password.toCharArray());
-				}
-				else {
-					throw new UnsupportedCallbackException(callback);
-				}
-			}
-		}
-
-		private final String _name;
-		private final String _password;
-
-	}
-
-	private static class JAASConfiguration extends Configuration {
-
-		@Override
-		public AppConfigurationEntry[] getAppConfigurationEntry(String name) {
-			AppConfigurationEntry[] appConfigurationEntries =
-				new AppConfigurationEntry[1];
-
-			appConfigurationEntries[0] = new AppConfigurationEntry(
-				"com.liferay.portal.kernel.security.jaas.PortalLoginModule",
-				LoginModuleControlFlag.REQUIRED,
-				HashMapBuilder.<String, Object>put(
-					"debug", Boolean.TRUE
-				).build());
-
-			return appConfigurationEntries;
-		}
 
 	}
 

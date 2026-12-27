@@ -20,10 +20,6 @@ import java.util.List;
 public interface CommerceTaxCalculation {
 
 	public List<CommerceTaxValue> getCommerceTaxValues(
-			CommerceOrder commerceOrder)
-		throws PortalException;
-
-	public List<CommerceTaxValue> getCommerceTaxValues(
 			long commerceBillingAddressId, long commerceChannelGroupId,
 			String commerceCurrencyCode, long commerceShippingAddressId,
 			long cpInstanceId, boolean includeTax, BigDecimal price)

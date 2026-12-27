@@ -9,10 +9,7 @@ import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.LayoutBranchNameException;
-import com.liferay.portal.kernel.exception.NoSuchLayoutBranchException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.LayoutBranch;
 import com.liferay.portal.kernel.model.LayoutBranchConstants;
 import com.liferay.portal.kernel.model.LayoutRevision;
@@ -221,27 +218,16 @@ public class LayoutBranchLocalServiceImpl
 				LayoutBranchNameException.TOO_LONG);
 		}
 
-		try {
-			LayoutBranch layoutBranch = layoutBranchPersistence.findByL_P_N(
-				layoutSetBranchId, plid, name);
+		LayoutBranch layoutBranch = layoutBranchPersistence.fetchByL_P_N(
+			layoutSetBranchId, plid, name);
 
-			if (layoutBranch.getLayoutBranchId() != layoutBranchId) {
-				throw new LayoutBranchNameException(
-					LayoutBranchNameException.DUPLICATE);
-			}
-		}
-		catch (NoSuchLayoutBranchException noSuchLayoutBranchException) {
+		if ((layoutBranch != null) &&
+			(layoutBranch.getLayoutBranchId() != layoutBranchId)) {
 
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchLayoutBranchException);
-			}
+			throw new LayoutBranchNameException(
+				LayoutBranchNameException.DUPLICATE);
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		LayoutBranchLocalServiceImpl.class);
 
 	@BeanReference(type = LayoutRevisionLocalService.class)
 	private LayoutRevisionLocalService _layoutRevisionLocalService;

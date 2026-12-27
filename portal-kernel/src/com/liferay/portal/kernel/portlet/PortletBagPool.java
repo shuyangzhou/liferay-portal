@@ -25,10 +25,6 @@ public class PortletBagPool {
 		return _portletBagPool.remove(portletId);
 	}
 
-	public static void reset() {
-		_portletBagPool.clear();
-	}
-
 	private PortletBagPool() {
 	}
 

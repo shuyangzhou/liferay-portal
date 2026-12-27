@@ -28,7 +28,6 @@ import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -72,8 +71,7 @@ public class COREntryQualifiersDisplayContext extends COREntryDisplayContext {
 				corEntryRequestHelper.getCurrentURL()
 			).setParameter(
 				"accountEntryId", "{account.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getAccountGroupCOREntriesAPIURL() throws PortalException {
@@ -145,7 +143,7 @@ public class COREntryQualifiersDisplayContext extends COREntryDisplayContext {
 			getCommerceChannelCOREntryFDSActionDropdownItems()
 		throws PortalException {
 
-		return _getHeadlessFDSActionTemplates(
+		return _getFDSActionTemplates(
 			PortletURLBuilder.create(
 				PortletProviderUtil.getPortletURL(
 					httpServletRequest, CommerceChannel.class.getName(),
@@ -156,8 +154,7 @@ public class COREntryQualifiersDisplayContext extends COREntryDisplayContext {
 				corEntryRequestHelper.getCurrentURL()
 			).setParameter(
 				"commerceChannelId", "{channel.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	public String getCommerceOrderTypeCOREntriesAPIURL()
@@ -182,56 +179,21 @@ public class COREntryQualifiersDisplayContext extends COREntryDisplayContext {
 				corEntryRequestHelper.getCurrentURL()
 			).setParameter(
 				"commerceOrderTypeId", "{orderType.id}"
-			).buildString(),
-			false);
+			).buildString());
 	}
 
 	private List<FDSActionDropdownItem> _getFDSActionTemplates(
-		String portletURL, boolean sidePanel) {
+		String portletURL) {
 
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			portletURL, "pencil", "edit",
-			LanguageUtil.get(httpServletRequest, "edit"), "get", null, null);
-
-		if (sidePanel) {
-			fdsActionDropdownItem.setTarget("sidePanel");
-		}
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		fdsActionDropdownItems.add(
+		return ListUtil.fromArray(
+			new FDSActionDropdownItem(
+				portletURL, "pencil", "edit",
+				LanguageUtil.get(httpServletRequest, "edit"), "get", null,
+				null),
 			new FDSActionDropdownItem(
 				null, "trash", "remove",
 				LanguageUtil.get(httpServletRequest, "remove"), "delete",
 				"delete", "headless"));
-
-		return fdsActionDropdownItems;
-	}
-
-	private List<FDSActionDropdownItem> _getHeadlessFDSActionTemplates(
-		String portletURL, boolean sidePanel) {
-
-		List<FDSActionDropdownItem> fdsActionDropdownItems = new ArrayList<>();
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			portletURL, "pencil", "edit",
-			LanguageUtil.get(httpServletRequest, "edit"), "get", null, null);
-
-		if (sidePanel) {
-			fdsActionDropdownItem.setTarget("sidePanel");
-		}
-
-		fdsActionDropdownItems.add(fdsActionDropdownItem);
-
-		fdsActionDropdownItems.add(
-			new FDSActionDropdownItem(
-				null, "trash", "remove",
-				LanguageUtil.get(httpServletRequest, "remove"), "delete",
-				"delete", "headless"));
-
-		return fdsActionDropdownItems;
 	}
 
 	private final COREntryRelService _corEntryRelService;

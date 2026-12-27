@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.payment.web.internal.portlet.action;
 
-import com.liferay.commerce.exception.NoSuchPaymentMethodException;
 import com.liferay.commerce.payment.exception.CommercePaymentMethodGroupRelNameException;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
@@ -67,9 +66,7 @@ public class EditCommercePaymentMethodGroupRelMVCActionCommand
 			}
 		}
 		catch (Exception exception) {
-			if (exception instanceof NoSuchPaymentMethodException ||
-				exception instanceof PrincipalException) {
-
+			if (exception instanceof PrincipalException) {
 				SessionErrors.add(actionRequest, exception.getClass());
 
 				actionResponse.setRenderParameter("mvcPath", "/error.jsp");

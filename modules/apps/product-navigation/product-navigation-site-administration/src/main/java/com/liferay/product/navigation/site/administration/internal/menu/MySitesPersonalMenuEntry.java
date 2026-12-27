@@ -12,17 +12,13 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.Organization;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilder;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilderFactory;
 import com.liferay.product.navigation.personal.menu.PersonalMenuEntry;
+import com.liferay.product.navigation.site.administration.internal.util.SiteSelectorUtil;
 import com.liferay.site.item.selector.SiteItemSelectorCriterion;
 import com.liferay.site.manager.RecentGroupManager;
 import com.liferay.taglib.aui.AUIUtil;
@@ -32,7 +28,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.List;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -105,23 +100,9 @@ public class MySitesPersonalMenuEntry implements PersonalMenuEntry {
 			PortletRequest portletRequest, PermissionChecker permissionChecker)
 		throws PortalException {
 
-		User user = permissionChecker.getUser();
-
-		List<Group> mySiteGroups = user.getMySiteGroups(
-			new String[] {
-				Company.class.getName(), Group.class.getName(),
-				Organization.class.getName()
-			},
-			PropsValues.MY_SITES_MAX_ELEMENTS);
-
-		if (!mySiteGroups.isEmpty()) {
-			return true;
-		}
-
-		List<Group> recentGroups = _recentGroupManager.getRecentGroups(
-			_portal.getHttpServletRequest(portletRequest));
-
-		return !recentGroups.isEmpty();
+		return SiteSelectorUtil.isShowSiteSelector(
+			_portal.getHttpServletRequest(portletRequest), _recentGroupManager,
+			permissionChecker.getUser());
 	}
 
 	@Reference

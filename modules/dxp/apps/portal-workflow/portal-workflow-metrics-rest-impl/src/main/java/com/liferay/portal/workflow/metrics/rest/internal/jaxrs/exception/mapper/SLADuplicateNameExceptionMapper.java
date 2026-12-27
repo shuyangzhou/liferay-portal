@@ -10,7 +10,6 @@ import com.liferay.portal.workflow.metrics.rest.dto.v1_0.GenericError;
 
 import jakarta.ws.rs.ext.ExceptionMapper;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -35,15 +34,8 @@ public class SLADuplicateNameExceptionMapper
 		WorkflowMetricsSLADefinitionDuplicateNameException
 			workflowMetricsSLADefinitionDuplicateNameException) {
 
-		return Collections.singletonList(
-			new GenericError() {
-				{
-					setFieldName(() -> "name");
-					setMessage(
-						() -> SLADuplicateNameExceptionMapper.this.getMessage(
-							"an-sla-with-the-same-name-already-exists"));
-				}
-			});
+		return getGenericErrors(
+			"name", "an-sla-with-the-same-name-already-exists");
 	}
 
 }

@@ -8,8 +8,6 @@ package com.liferay.layout.page.template.admin.web.internal.frontend.taglib.clay
 import com.liferay.frontend.taglib.clay.servlet.taglib.BaseVerticalCard;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder;
-import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.page.template.admin.web.internal.security.permission.resource.LayoutPageTemplateEntryPermission;
 import com.liferay.layout.page.template.admin.web.internal.servlet.taglib.util.LayoutPageTemplateEntryActionDropdownItemsProvider;
 import com.liferay.layout.page.template.admin.web.internal.util.LayoutPageTemplatePortletUtil;
@@ -28,10 +26,8 @@ import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutPrototypeServiceUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
@@ -56,6 +52,9 @@ public class LayoutPageTemplateEntryVerticalCard extends BaseVerticalCard {
 
 		_layoutPageTemplateEntry = (LayoutPageTemplateEntry)baseModel;
 		_httpServletRequest = PortalUtil.getHttpServletRequest(renderRequest);
+
+		_draftLayout = LayoutLocalServiceUtil.fetchDraftLayout(
+			_layoutPageTemplateEntry.getPlid());
 	}
 
 	@Override
@@ -112,10 +111,7 @@ public class LayoutPageTemplateEntryVerticalCard extends BaseVerticalCard {
 			}
 
 			return HttpComponentsUtil.addParameters(
-				PortalUtil.getLayoutFullURL(
-					LayoutLocalServiceUtil.fetchDraftLayout(
-						_layoutPageTemplateEntry.getPlid()),
-					themeDisplay),
+				PortalUtil.getLayoutFullURL(_draftLayout, themeDisplay),
 				"p_l_back_url",
 				LayoutPageTemplatePortletUtil.getBackURL(
 					_renderResponse, themeDisplay),
@@ -150,25 +146,11 @@ public class LayoutPageTemplateEntryVerticalCard extends BaseVerticalCard {
 
 	@Override
 	public List<LabelItem> getLabels() {
-		Layout draftLayout = LayoutLocalServiceUtil.fetchDraftLayout(
-			_layoutPageTemplateEntry.getPlid());
-
-		if (draftLayout == null) {
+		if (_draftLayout == null) {
 			return super.getLabels();
 		}
 
-		if (!GetterUtil.getBoolean(
-				draftLayout.getTypeSettingsProperty(
-					LayoutTypeSettingsConstants.KEY_PUBLISHED))) {
-
-			return LabelItemListBuilder.add(
-				labelItem -> labelItem.setStatus(WorkflowConstants.STATUS_DRAFT)
-			).build();
-		}
-
-		return LabelItemListBuilder.add(
-			labelItem -> labelItem.setStatus(draftLayout.getStatus())
-		).build();
+		return DraftLayoutLabelItemUtil.getLabelItems(_draftLayout);
 	}
 
 	@Override
@@ -192,6 +174,7 @@ public class LayoutPageTemplateEntryVerticalCard extends BaseVerticalCard {
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutPageTemplateEntryVerticalCard.class);
 
+	private final Layout _draftLayout;
 	private final HttpServletRequest _httpServletRequest;
 	private final LayoutPageTemplateEntry _layoutPageTemplateEntry;
 	private final RenderResponse _renderResponse;

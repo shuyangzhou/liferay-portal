@@ -6,9 +6,6 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.portal.kernel.bean.BeanReference;
-import com.liferay.portal.kernel.exception.NoSuchPasswordPolicyRelException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.PasswordPolicyRel;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.service.base.PasswordPolicyRelLocalServiceBaseImpl;
@@ -77,21 +74,12 @@ public class PasswordPolicyRelLocalServiceImpl
 
 	@Override
 	public void deletePasswordPolicyRel(String className, long classPK) {
-		try {
-			PasswordPolicyRel passwordPolicyRel =
-				passwordPolicyRelPersistence.findByC_C(
-					_classNameLocalService.getClassNameId(className), classPK);
+		PasswordPolicyRel passwordPolicyRel =
+			passwordPolicyRelPersistence.fetchByC_C(
+				_classNameLocalService.getClassNameId(className), classPK);
 
+		if (passwordPolicyRel != null) {
 			deletePasswordPolicyRel(passwordPolicyRel);
-		}
-		catch (NoSuchPasswordPolicyRelException
-					noSuchPasswordPolicyRelException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchPasswordPolicyRelException);
-			}
 		}
 	}
 
@@ -139,9 +127,6 @@ public class PasswordPolicyRelLocalServiceImpl
 
 		return false;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		PasswordPolicyRelLocalServiceImpl.class);
 
 	@BeanReference(type = ClassNameLocalService.class)
 	private ClassNameLocalService _classNameLocalService;

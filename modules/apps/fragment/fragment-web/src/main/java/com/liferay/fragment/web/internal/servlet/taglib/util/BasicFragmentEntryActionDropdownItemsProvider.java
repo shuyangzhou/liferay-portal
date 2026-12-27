@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.upload.configuration.UploadServletRequestConfigurationProviderUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -332,8 +331,6 @@ public class BasicFragmentEntryActionDropdownItemsProvider {
 				new FileEntryItemSelectorReturnType()
 			).extensions(
 				_fragmentPortletConfiguration.thumbnailExtensions()
-			).maxFileSize(
-				UploadServletRequestConfigurationProviderUtil.getMaxSize()
 			).portletId(
 				FragmentPortletKeys.FRAGMENT
 			).repositoryName(
@@ -345,9 +342,6 @@ public class BasicFragmentEntryActionDropdownItemsProvider {
 					"/fragment/upload_fragment_entry_preview"
 				).buildString()
 			).build();
-
-		itemSelectorCriterion.setDesiredItemSelectorReturnTypes(
-			new FileEntryItemSelectorReturnType());
 
 		return PortletURLBuilder.create(
 			_itemSelector.getItemSelectorURL(

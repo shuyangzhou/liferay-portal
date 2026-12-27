@@ -30,23 +30,18 @@ public class ModerationUtil {
 			long scopeGroupId, int start, int end)
 		throws PortalException {
 
-		DynamicQuery dynamicQuery = _buildMBMessageDynamicQuery(
-			scopeGroupId, false);
-
-		return MBMessageLocalServiceUtil.dynamicQuery(dynamicQuery, start, end);
+		return MBMessageLocalServiceUtil.dynamicQuery(
+			_buildMBMessageDynamicQuery(scopeGroupId), start, end);
 	}
 
 	public static int getMBMessagesCount(long scopeGroupId)
 		throws PortalException {
 
-		DynamicQuery dynamicQuery = _buildMBMessageDynamicQuery(
-			scopeGroupId, false);
-
-		return (int)MBMessageLocalServiceUtil.dynamicQueryCount(dynamicQuery);
+		return (int)MBMessageLocalServiceUtil.dynamicQueryCount(
+			_buildMBMessageDynamicQuery(scopeGroupId));
 	}
 
-	private static DynamicQuery _buildMBMessageDynamicQuery(
-			long scopeGroupId, boolean discussion)
+	private static DynamicQuery _buildMBMessageDynamicQuery(long scopeGroupId)
 		throws PortalException {
 
 		MBMessageLocalService mbMessageLocalService =
@@ -69,16 +64,8 @@ public class ModerationUtil {
 
 		Property categoryIdProperty = PropertyFactoryUtil.forName("categoryId");
 
-		if (discussion) {
-			dynamicQuery.add(
-				categoryIdProperty.eq(
-					MBCategoryConstants.DISCUSSION_CATEGORY_ID));
-		}
-		else {
-			dynamicQuery.add(
-				categoryIdProperty.ne(
-					MBCategoryConstants.DISCUSSION_CATEGORY_ID));
-		}
+		dynamicQuery.add(
+			categoryIdProperty.ne(MBCategoryConstants.DISCUSSION_CATEGORY_ID));
 
 		Property statusProperty = PropertyFactoryUtil.forName("status");
 

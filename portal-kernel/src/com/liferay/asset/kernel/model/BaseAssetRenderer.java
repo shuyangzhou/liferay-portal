@@ -338,12 +338,6 @@ public abstract class BaseAssetRenderer<T> implements AssetRenderer<T> {
 		return PortalUtil.getControlPanelPlid(liferayPortletRequest);
 	}
 
-	protected long getControlPanelPlid(ThemeDisplay themeDisplay)
-		throws PortalException {
-
-		return PortalUtil.getControlPanelPlid(themeDisplay.getCompanyId());
-	}
-
 	protected Locale getLocale(PortletRequest portletRequest) {
 		if (portletRequest != null) {
 			return portletRequest.getLocale();

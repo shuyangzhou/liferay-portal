@@ -212,6 +212,8 @@ public class FragmentEntryLocalServiceTest {
 		Assert.assertEquals(
 			targetFragmentCollection.getFragmentCollectionId(),
 			fragmentEntry.getFragmentCollectionId());
+
+		_testMoveFragmentEntryWithDraft();
 	}
 
 	@Test
@@ -227,6 +229,7 @@ public class FragmentEntryLocalServiceTest {
 		_testUpdateFragmentEntryName();
 		_testUpdateFragmentEntryNameCssHtmlJsConfigurationAndStatus();
 		_testUpdateFragmentEntryNameCssHtmlJsConfigurationPreviewFileEntryIdAndStatus();
+		_testUpdateFragmentEntryNameWithDraft();
 		_testUpdateFragmentEntryPreviewFileEntryId();
 		_testUpdateFragmentEntryPreviewFileEntryIdWithPreviewFileEntryFromPublishedFragmentEntry();
 		_testUpdateFragmentEntryVersions();
@@ -1197,6 +1200,30 @@ public class FragmentEntryLocalServiceTest {
 			originalFragmentEntries.size() + 2, actualFragmentEntries.size());
 	}
 
+	private void _testMoveFragmentEntryWithDraft() throws Exception {
+		FragmentEntry fragmentEntry =
+			FragmentEntryTestUtil.addFragmentEntryByStatus(
+				_fragmentCollection.getFragmentCollectionId(),
+				WorkflowConstants.STATUS_APPROVED);
+
+		_fragmentEntryLocalService.getDraft(fragmentEntry);
+
+		FragmentCollection targetFragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		_fragmentEntryLocalService.moveFragmentEntry(
+			fragmentEntry.getFragmentEntryId(),
+			targetFragmentCollection.getFragmentCollectionId());
+
+		fragmentEntry = _fragmentEntryLocalService.publishDraft(
+			_fragmentEntryLocalService.getDraft(
+				fragmentEntry.getFragmentEntryId()));
+
+		Assert.assertEquals(
+			targetFragmentCollection.getFragmentCollectionId(),
+			fragmentEntry.getFragmentCollectionId());
+	}
+
 	private void _testPublishDraftWithPreviewFileEntryId() throws Exception {
 		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
 			_fragmentCollection.getFragmentCollectionId());
@@ -1345,6 +1372,24 @@ public class FragmentEntryLocalServiceTest {
 		Assert.assertEquals(
 			previewFileEntryId, fragmentEntry.getPreviewFileEntryId());
 		Assert.assertEquals(status, fragmentEntry.getStatus());
+	}
+
+	private void _testUpdateFragmentEntryNameWithDraft() throws Exception {
+		FragmentEntry fragmentEntry =
+			FragmentEntryTestUtil.addFragmentEntryByStatus(
+				_fragmentCollection.getFragmentCollectionId(),
+				WorkflowConstants.STATUS_APPROVED);
+
+		_fragmentEntryLocalService.getDraft(fragmentEntry);
+
+		_fragmentEntryLocalService.updateFragmentEntry(
+			fragmentEntry.getFragmentEntryId(), "Fragment Name Updated");
+
+		fragmentEntry = _fragmentEntryLocalService.publishDraft(
+			_fragmentEntryLocalService.getDraft(
+				fragmentEntry.getFragmentEntryId()));
+
+		Assert.assertEquals("Fragment Name Updated", fragmentEntry.getName());
 	}
 
 	private void _testUpdateFragmentEntryPreviewFileEntryId() throws Exception {

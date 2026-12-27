@@ -17,7 +17,8 @@ import org.osgi.service.component.annotations.Component;
 	property = "frontend.data.set.name=" + FDSSampleFDSNames.CUSTOM_INTERNAL_VIEW,
 	service = SystemFDSEntry.class
 )
-public class CustomInternalViewSystemFDSEntry implements SystemFDSEntry {
+public class CustomInternalViewSystemFDSEntry
+	extends BaseFDSSampleSystemFDSEntry {
 
 	@Override
 	public String getDescription() {
@@ -34,21 +35,6 @@ public class CustomInternalViewSystemFDSEntry implements SystemFDSEntry {
 	public String getPropsTransformer() {
 		return "{CustomInternalViewPropsTransformer} from frontend-data-set-" +
 			"sample-web";
-	}
-
-	@Override
-	public String getRESTApplication() {
-		return "/c/fdssamples";
-	}
-
-	@Override
-	public String getRESTEndpoint() {
-		return "/";
-	}
-
-	@Override
-	public String getRESTSchema() {
-		return "FDSSample";
 	}
 
 	@Override

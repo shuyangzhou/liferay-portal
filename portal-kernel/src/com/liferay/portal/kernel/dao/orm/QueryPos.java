@@ -365,10 +365,6 @@ public class QueryPos {
 		}
 	}
 
-	public int getPos() {
-		return _pos;
-	}
-
 	private QueryPos(Query query) {
 		_query = query;
 	}

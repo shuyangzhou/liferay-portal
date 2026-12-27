@@ -54,9 +54,6 @@ public class AuthenticateUserMVCResourceCommand extends BaseMVCResourceCommand {
 				status = HttpServletResponse.SC_OK;
 			}
 		}
-		catch (Exception exception) {
-			throw exception;
-		}
 		finally {
 			resourceResponse.setProperty(
 				ResourceResponse.HTTP_STATUS_CODE, String.valueOf(status));

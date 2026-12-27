@@ -225,14 +225,6 @@ public class KBConfigurationDisplayContext {
 		return _portletURL;
 	}
 
-	public PortletURL getRedirect() {
-		return PortletURLBuilder.create(
-			getPortletURL()
-		).setNavigation(
-			getNavigation()
-		).buildPortletURL();
-	}
-
 	public VerticalNavItemList getSettingsVerticalNavItemList() {
 		return VerticalNavItemListBuilder.add(
 			_getVerticalNavItemUnsafeConsumer("rss")

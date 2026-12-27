@@ -24,24 +24,6 @@ public class RowMover {
 		_rowMoverDropTargets.add(rowMoverDropTarget);
 	}
 
-	public List<RowMoverDropTarget> getRowMoverDropTargets() {
-		return _rowMoverDropTargets;
-	}
-
-	public String getRowSelector() {
-		return _rowSelector;
-	}
-
-	public void setRowMoverDropTargets(
-		List<RowMoverDropTarget> rowMoverDropTargets) {
-
-		_rowMoverDropTargets = rowMoverDropTargets;
-	}
-
-	public void setRowSelector(String rowSelector) {
-		_rowSelector = rowSelector;
-	}
-
 	public String toJSON() throws PortalException {
 		JSONArray rowMoverDropTargetsJSONArray =
 			JSONFactoryUtil.createJSONArray();
@@ -59,11 +41,11 @@ public class RowMover {
 		return JSONUtil.put(
 			"dropTargets", rowMoverDropTargetsJSONArray
 		).put(
-			"rowSelector", _rowSelector
+			"rowSelector", StringPool.BLANK
 		).toString();
 	}
 
-	private List<RowMoverDropTarget> _rowMoverDropTargets = new ArrayList<>();
-	private String _rowSelector = StringPool.BLANK;
+	private final List<RowMoverDropTarget> _rowMoverDropTargets =
+		new ArrayList<>();
 
 }

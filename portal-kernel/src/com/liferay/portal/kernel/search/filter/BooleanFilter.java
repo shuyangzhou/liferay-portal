@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * @author Michael C. Han
  */
-public class BooleanFilter extends BaseFilter {
+public class BooleanFilter implements Filter {
 
 	@Override
 	public <T> T accept(FilterVisitor<T> filterVisitor) {
@@ -53,43 +53,10 @@ public class BooleanFilter extends BaseFilter {
 		return add(rangeTermFilter, BooleanClauseOccur.SHOULD);
 	}
 
-	public Filter addRangeTerm(
-		String field, Integer startValue, Integer endValue) {
-
-		return addRangeTerm(field, startValue.intValue(), endValue.intValue());
-	}
-
 	public Filter addRangeTerm(String field, long startValue, long endValue) {
 		RangeTermFilter rangeTermFilter = new RangeTermFilter(
 			field, true, true, String.valueOf(startValue),
 			String.valueOf(endValue));
-
-		return add(rangeTermFilter, BooleanClauseOccur.SHOULD);
-	}
-
-	public Filter addRangeTerm(String field, Long startValue, Long endValue) {
-		return addRangeTerm(
-			field, startValue.longValue(), endValue.longValue());
-	}
-
-	public Filter addRangeTerm(String field, short startValue, short endValue) {
-		RangeTermFilter rangeTermFilter = new RangeTermFilter(
-			field, true, true, String.valueOf(startValue),
-			String.valueOf(endValue));
-
-		return add(rangeTermFilter, BooleanClauseOccur.SHOULD);
-	}
-
-	public Filter addRangeTerm(String field, Short startValue, Short endValue) {
-		return addRangeTerm(
-			field, startValue.shortValue(), endValue.shortValue());
-	}
-
-	public Filter addRangeTerm(
-		String field, String startValue, String endValue) {
-
-		RangeTermFilter rangeTermFilter = new RangeTermFilter(
-			field, true, true, startValue, endValue);
 
 		return add(rangeTermFilter, BooleanClauseOccur.SHOULD);
 	}
@@ -99,14 +66,6 @@ public class BooleanFilter extends BaseFilter {
 	}
 
 	public Filter addRequiredTerm(String field, Boolean value) {
-		return addRequiredTerm(field, String.valueOf(value));
-	}
-
-	public Filter addRequiredTerm(String field, double value) {
-		return addRequiredTerm(field, String.valueOf(value));
-	}
-
-	public Filter addRequiredTerm(String field, Double value) {
 		return addRequiredTerm(field, String.valueOf(value));
 	}
 
@@ -126,14 +85,6 @@ public class BooleanFilter extends BaseFilter {
 		return addRequiredTerm(field, String.valueOf(value));
 	}
 
-	public Filter addRequiredTerm(String field, short value) {
-		return addRequiredTerm(field, String.valueOf(value));
-	}
-
-	public Filter addRequiredTerm(String field, Short value) {
-		return addRequiredTerm(field, String.valueOf(value));
-	}
-
 	public Filter addRequiredTerm(String field, String value) {
 		return add(new TermFilter(field, value), BooleanClauseOccur.MUST);
 	}
@@ -143,14 +94,6 @@ public class BooleanFilter extends BaseFilter {
 	}
 
 	public Filter addTerm(String field, Boolean value) {
-		return addTerm(field, String.valueOf(value));
-	}
-
-	public Filter addTerm(String field, double value) {
-		return addTerm(field, String.valueOf(value));
-	}
-
-	public Filter addTerm(String field, Double value) {
 		return addTerm(field, String.valueOf(value));
 	}
 
@@ -167,14 +110,6 @@ public class BooleanFilter extends BaseFilter {
 	}
 
 	public Filter addTerm(String field, Long value) {
-		return addTerm(field, String.valueOf(value));
-	}
-
-	public Filter addTerm(String field, short value) {
-		return addTerm(field, String.valueOf(value));
-	}
-
-	public Filter addTerm(String field, Short value) {
 		return addTerm(field, String.valueOf(value));
 	}
 
@@ -221,8 +156,7 @@ public class BooleanFilter extends BaseFilter {
 		return StringBundler.concat(
 			"{MUST(", getBooleanClauseString(_mustBooleanClauses),
 			"), MUST_NOT(", getBooleanClauseString(_mustNotBooleanClauses),
-			"), SHOULD(", getBooleanClauseString(_shouldBooleanClauses), "), ",
-			super.toString(), "}");
+			"), SHOULD(", getBooleanClauseString(_shouldBooleanClauses), ")}");
 	}
 
 	protected String getBooleanClauseString(

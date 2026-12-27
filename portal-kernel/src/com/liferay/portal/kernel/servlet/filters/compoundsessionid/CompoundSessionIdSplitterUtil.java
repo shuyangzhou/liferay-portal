@@ -20,10 +20,6 @@ import com.liferay.portal.kernel.util.Validator;
  */
 public class CompoundSessionIdSplitterUtil {
 
-	public static String getSessionIdDelimiter() {
-		return _SESSION_ID_DELIMITER;
-	}
-
 	public static boolean hasSessionDelimiter() {
 		if (_SESSION_ID_DELIMITER == null) {
 			return false;

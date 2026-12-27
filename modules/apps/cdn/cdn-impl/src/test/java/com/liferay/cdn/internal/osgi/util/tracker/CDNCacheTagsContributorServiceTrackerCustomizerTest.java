@@ -14,6 +14,8 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Objects;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -69,8 +71,11 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 		Mockito.verify(
 			_bundleContext, Mockito.times(1)
 		).registerService(
-			Mockito.eq(ModelListener.class.getName()),
-			Mockito.any(CDNPurgeModelListener.class), Mockito.isNull()
+			Mockito.eq(ModelListener.class),
+			Mockito.any(CDNPurgeModelListener.class),
+			Mockito.argThat(
+				properties -> Objects.equals(
+					Layout.class.getName(), properties.get("model.class.name")))
 		);
 
 		_testAddingServiceWithInvalidModelClass(Object.class);
@@ -88,8 +93,8 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 		).when(
 			_bundleContext
 		).registerService(
-			Mockito.eq(ModelListener.class.getName()),
-			Mockito.any(CDNPurgeModelListener.class), Mockito.isNull()
+			Mockito.eq(ModelListener.class),
+			Mockito.any(CDNPurgeModelListener.class), Mockito.any()
 		);
 
 		ServiceReference<CDNCacheTagsContributor<?>> firstServiceReference =
@@ -181,7 +186,8 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 		Mockito.verify(
 			_bundleContext, Mockito.never()
 		).registerService(
-			Mockito.anyString(), Mockito.any(), Mockito.any()
+			Mockito.eq(ModelListener.class),
+			Mockito.any(CDNPurgeModelListener.class), Mockito.any()
 		);
 	}
 

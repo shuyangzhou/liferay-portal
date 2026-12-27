@@ -70,6 +70,32 @@ public class DisplayPortletTest {
 	}
 
 	@Test
+	public void testDoRenderWithNonexistentResourcePrimKey() throws Exception {
+		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
+			_getMockLiferayPortletRenderRequest();
+
+		KBArticle kbArticle = _addKBArticle(0);
+
+		mockLiferayPortletRenderRequest.setParameter(
+			"resourcePrimKey",
+			String.valueOf(kbArticle.getResourcePrimKey() + 1));
+
+		_displayPortlet.render(
+			mockLiferayPortletRenderRequest,
+			new MockLiferayPortletRenderResponse());
+
+		Assert.assertFalse(
+			GetterUtil.getBoolean(
+				mockLiferayPortletRenderRequest.getAttribute(
+					_KNOWLEDGE_BASE_EXACT_MATCH),
+				true));
+		Assert.assertEquals(
+			kbArticle,
+			mockLiferayPortletRenderRequest.getAttribute(
+				_KNOWLEDGE_BASE_KB_ARTICLE));
+	}
+
+	@Test
 	public void testDoRenderWithResourcePrimKey() throws Exception {
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
 			_getMockLiferayPortletRenderRequest();

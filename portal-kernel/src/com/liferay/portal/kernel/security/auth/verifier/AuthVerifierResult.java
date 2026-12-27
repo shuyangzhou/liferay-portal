@@ -15,10 +15,6 @@ import java.util.Map;
  */
 public class AuthVerifierResult {
 
-	public String getPassword() {
-		return _password;
-	}
-
 	public Map<String, Object> getSettings() {
 		return _settings;
 	}
@@ -33,10 +29,6 @@ public class AuthVerifierResult {
 
 	public boolean isPasswordBasedAuthentication() {
 		return _passwordBasedAuthentication;
-	}
-
-	public void setPassword(String password) {
-		_password = password;
 	}
 
 	public void setPasswordBasedAuthentication(
@@ -70,7 +62,6 @@ public class AuthVerifierResult {
 
 	}
 
-	private String _password;
 	private boolean _passwordBasedAuthentication;
 	private Map<String, Object> _settings = new HashMap<>();
 	private State _state = State.NOT_APPLICABLE;

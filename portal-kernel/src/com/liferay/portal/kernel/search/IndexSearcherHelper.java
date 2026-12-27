@@ -5,15 +5,10 @@
 
 package com.liferay.portal.kernel.search;
 
-import java.util.List;
-import java.util.Map;
-
 /**
  * @author Michael C. Han
  */
 public interface IndexSearcherHelper {
-
-	public String getQueryString(SearchContext searchContext, Query query);
 
 	public Hits search(SearchContext searchContext, Query query)
 		throws SearchException;
@@ -22,10 +17,6 @@ public interface IndexSearcherHelper {
 		throws SearchException;
 
 	public String spellCheckKeywords(SearchContext searchContext)
-		throws SearchException;
-
-	public Map<String, List<String>> spellCheckKeywords(
-			SearchContext searchContext, int max)
 		throws SearchException;
 
 	public String[] suggestKeywordQueries(SearchContext searchContext, int max)

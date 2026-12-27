@@ -37,24 +37,14 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = PunchOutSessionHelper.class)
 public class PunchOutSessionHelper {
 
-	public HttpSession getHttpSession(HttpServletRequest httpServletRequest) {
+	public String getPunchOutReturnURL(HttpServletRequest httpServletRequest) {
 		HttpServletRequest originalHttpServletRequest =
 			_portal.getOriginalServletRequest(httpServletRequest);
 
-		return originalHttpServletRequest.getSession();
-	}
+		HttpSession httpSession = originalHttpServletRequest.getSession();
 
-	public String getPunchOutReturnURL(HttpServletRequest httpServletRequest) {
-		HttpSession httpSession = getHttpSession(httpServletRequest);
-
-		Object punchOutReturnUrlObject = httpSession.getAttribute(
+		return (String)httpSession.getAttribute(
 			PunchOutConstants.PUNCH_OUT_RETURN_URL_ATTRIBUTE_NAME);
-
-		if (punchOutReturnUrlObject == null) {
-			return null;
-		}
-
-		return (String)punchOutReturnUrlObject;
 	}
 
 	public boolean punchOutAllowed(HttpServletRequest httpServletRequest) {

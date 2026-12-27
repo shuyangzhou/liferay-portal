@@ -57,16 +57,6 @@ public class IllegalImportsCheck extends BaseFileCheck {
 				});
 		}
 
-		// com.liferay.portal.kernel.util.CookieKeys
-
-		if (isAttributeValue(_ENFORCE_COOKIES_MANAGER_UTIL_KEY, absolutePath)) {
-			_checkImport(
-				fileName, content, "com.liferay.portal.kernel.util.CookieKeys",
-				"Use com.liferay.portal.kernel.cookies.CookiesManagerUtil " +
-					"instead of com.liferay.portal.kernel.util.CookieKeys, " +
-						"see LPS-164101");
-		}
-
 		// com.liferay.portal.kernel.util.UnmodifiableList
 
 		_checkImport(
@@ -308,9 +298,6 @@ public class IllegalImportsCheck extends BaseFileCheck {
 	private static final String[] _CORE_REFLECTION_METHOD_HANDLE_CLASS_NAMES = {
 		"java.lang.invoke.MethodHandle", "java.lang.invoke.MethodType"
 	};
-
-	private static final String _ENFORCE_COOKIES_MANAGER_UTIL_KEY =
-		"enforceCookiesManagerUtil";
 
 	private static final String _ENFORCE_JAVA_UTIL_FUNCTION_IMPORTS_KEY =
 		"enforceJavaUtilFunctionImports";

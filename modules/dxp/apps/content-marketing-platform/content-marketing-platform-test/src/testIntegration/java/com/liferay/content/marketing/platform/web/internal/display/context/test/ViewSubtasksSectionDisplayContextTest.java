@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -105,7 +106,7 @@ public class ViewSubtasksSectionDisplayContextTest
 				themeDisplay.getPlid(), "&projectGroupId=",
 				_cmpTaskObjectEntry.getGroupId(), "&projectId=",
 				_cmpProjectObjectEntry.getObjectEntryId(), "&redirect=",
-				themeDisplay.getURLCurrent(), "&parentId=",
+				URLCodec.encodeURL(themeDisplay.getURLCurrent()), "&parentId=",
 				_cmpTaskObjectEntry.getObjectEntryId()),
 			getValue(dropdownItem, "redirect"));
 

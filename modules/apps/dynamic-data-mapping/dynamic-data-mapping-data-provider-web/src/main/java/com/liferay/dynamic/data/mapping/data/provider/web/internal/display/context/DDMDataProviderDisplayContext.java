@@ -18,8 +18,6 @@ import com.liferay.dynamic.data.mapping.data.provider.web.internal.util.DDMDataP
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderer;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderingContext;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
-import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
 import com.liferay.dynamic.data.mapping.model.DDMDataProviderInstance;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormLayout;
@@ -183,8 +181,10 @@ public class DDMDataProviderDisplayContext {
 			_createDDMFormRenderingContext();
 
 		if (_ddmDataProviderInstance != null) {
-			DDMFormValues ddmFormValues = _deserialize(
-				ddmDataProviderInstance.getDefinition(), ddmForm);
+			DDMFormValues ddmFormValues =
+				DDMDataProviderPortletUtil.deserialize(
+					ddmDataProviderInstance.getDefinition(), ddmForm,
+					_ddmFormValuesDeserializer);
 
 			_obfuscateDDMFormFieldValues(
 				DDMDataProviderPortletUtil.getDDMFormFieldNamesByType(
@@ -601,18 +601,6 @@ public class DDMDataProviderDisplayContext {
 		ddmFormRenderingContext.setShowRequiredFieldsWarning(false);
 
 		return ddmFormRenderingContext;
-	}
-
-	private DDMFormValues _deserialize(String content, DDMForm ddmForm) {
-		DDMFormValuesDeserializerDeserializeRequest.Builder builder =
-			DDMFormValuesDeserializerDeserializeRequest.Builder.newBuilder(
-				content, ddmForm);
-
-		DDMFormValuesDeserializerDeserializeResponse
-			ddmFormValuesDeserializerDeserializeResponse =
-				_ddmFormValuesDeserializer.deserialize(builder.build());
-
-		return ddmFormValuesDeserializerDeserializeResponse.getDDMFormValues();
 	}
 
 	private UnsafeConsumer<DropdownItem, Exception>

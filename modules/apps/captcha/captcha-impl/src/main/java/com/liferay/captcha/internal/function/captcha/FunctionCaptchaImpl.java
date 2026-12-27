@@ -39,8 +39,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.portlet.PortletRequest;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
@@ -183,12 +181,6 @@ public class FunctionCaptchaImpl extends SimpleCaptchaImpl {
 						user.getUserId()
 					).get()));
 
-			if (jsonObject == null) {
-				throw new CaptchaConfigurationException(
-					_functionCaptchaImplConfiguration.captchaName() +
-						" did not return a result");
-			}
-
 			if (jsonObject.getBoolean("success")) {
 				return true;
 			}
@@ -231,14 +223,6 @@ public class FunctionCaptchaImpl extends SimpleCaptchaImpl {
 
 			throw new CaptchaConfigurationException(exception);
 		}
-	}
-
-	@Override
-	protected boolean validateChallenge(PortletRequest portletRequest)
-		throws CaptchaException {
-
-		return validateChallenge(
-			PortalUtil.getHttpServletRequest(portletRequest));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

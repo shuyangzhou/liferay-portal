@@ -104,7 +104,9 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLCodec;
@@ -732,10 +734,28 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 			CommerceChannelConfigurationUtil.validateGuestCheckout(
 				commerceOrder.getCommerceOrderId());
 
-			_commerceOrderItemService.deleteCommerceOrderItems(
-				commerceOrder.getCommerceOrderId());
+			List<CartItem> cartItems = ListUtil.fromArray(orderItems);
 
-			for (CartItem cartItem : orderItems) {
+			for (CommerceOrderItem commerceOrderItem :
+					commerceOrder.getCommerceOrderItems()) {
+
+				if (commerceOrderItem.hasParentCommerceOrderItem()) {
+					continue;
+				}
+
+				CartItem cartItem = _fetchCartItem(
+					cartItems, commerceOrderItem);
+
+				if (cartItem == null) {
+					_commerceOrderItemService.deleteCommerceOrderItem(
+						commerceOrderItem.getCommerceOrderItemId());
+				}
+				else {
+					cartItems.remove(cartItem);
+				}
+			}
+
+			for (CartItem cartItem : cartItems) {
 				_addOrUpdateCommerceOrderItem(
 					cartItem, commerceOrder, commerceContext, serviceContext);
 			}
@@ -950,6 +970,49 @@ public class CartResourceImpl extends BaseCartResourceImpl {
 		}
 
 		return cart;
+	}
+
+	private CartItem _fetchCartItem(
+		List<CartItem> cartItems, CommerceOrderItem commerceOrderItem) {
+
+		for (CartItem cartItem : cartItems) {
+			if ((GetterUtil.getLong(cartItem.getShippingAddressId()) == 0) &&
+				Validator.isNotNull(
+					cartItem.getShippingAddressExternalReferenceCode())) {
+
+				continue;
+			}
+
+			SkuUnitOfMeasure skuUnitOfMeasure = cartItem.getSkuUnitOfMeasure();
+
+			if (BigDecimalUtil.eq(
+					cartItem.getQuantity(), commerceOrderItem.getQuantity()) &&
+				DateUtil.equals(
+					cartItem.getRequestedDeliveryDate(),
+					commerceOrderItem.getRequestedDeliveryDate()) &&
+				Objects.equals(
+					cartItem.getDeliveryGroupName(),
+					commerceOrderItem.getDeliveryGroupName()) &&
+				Objects.equals(
+					cartItem.getOptions(), commerceOrderItem.getJson()) &&
+				Objects.equals(
+					cartItem.getReplacedSkuId(),
+					commerceOrderItem.getReplacedCPInstanceId()) &&
+				Objects.equals(
+					cartItem.getShippingAddressId(),
+					commerceOrderItem.getShippingAddressId()) &&
+				Objects.equals(
+					cartItem.getSkuId(), commerceOrderItem.getCPInstanceId()) &&
+				Objects.equals(
+					(skuUnitOfMeasure == null) ? StringPool.BLANK :
+						skuUnitOfMeasure.getKey(),
+					commerceOrderItem.getUnitOfMeasureKey())) {
+
+				return cartItem;
+			}
+		}
+
+		return null;
 	}
 
 	private long[] _getCommerceAccountIds(long groupId) throws PortalException {

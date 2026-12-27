@@ -117,6 +117,22 @@ public class WikiUtil {
 		return new DiffVersionsInfo(diffVersions, nextVersion, previousVersion);
 	}
 
+	public static WikiNode getFirstNode(
+			List<WikiNode> nodes, String[] hiddenNodes,
+			PermissionChecker permissionChecker)
+		throws PortalException {
+
+		Arrays.sort(hiddenNodes);
+
+		for (WikiNode node : nodes) {
+			if (_isVisible(hiddenNodes, node, permissionChecker)) {
+				return node;
+			}
+		}
+
+		return null;
+	}
+
 	public static String getFormatLabel(
 		WikiEngineRenderer wikiEngineRenderer, String format, Locale locale) {
 
@@ -180,15 +196,7 @@ public class WikiUtil {
 		Iterator<WikiNode> iterator = nodes.iterator();
 
 		while (iterator.hasNext()) {
-			WikiNode node = iterator.next();
-
-			ModelResourcePermission<WikiNode> wikiNodeModelResourcePermission =
-				_wikiNodeModelResourcePermissionSnapshot.get();
-
-			if ((Arrays.binarySearch(hiddenNodes, node.getName()) < 0) &&
-				wikiNodeModelResourcePermission.contains(
-					permissionChecker, node, ActionKeys.VIEW)) {
-
+			if (_isVisible(hiddenNodes, iterator.next(), permissionChecker)) {
 				continue;
 			}
 
@@ -265,6 +273,24 @@ public class WikiUtil {
 		StringBundler sb = unsyncStringWriter.getStringBundler();
 
 		writer.write(sb.toString());
+	}
+
+	private static boolean _isVisible(
+			String[] hiddenNodes, WikiNode node,
+			PermissionChecker permissionChecker)
+		throws PortalException {
+
+		ModelResourcePermission<WikiNode> wikiNodeModelResourcePermission =
+			_wikiNodeModelResourcePermissionSnapshot.get();
+
+		if ((Arrays.binarySearch(hiddenNodes, node.getName()) < 0) &&
+			wikiNodeModelResourcePermission.contains(
+				permissionChecker, node, ActionKeys.VIEW)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final Snapshot<ModelResourcePermission<WikiNode>>

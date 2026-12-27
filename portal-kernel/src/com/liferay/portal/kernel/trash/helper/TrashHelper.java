@@ -22,10 +22,6 @@ public interface TrashHelper {
 
 	public String getOriginalTitle(String title);
 
-	public String getOriginalTitle(String title, String paramName);
-
-	public String getTrashTitle(long entryId);
-
 	public PortletURL getViewContentURL(
 			HttpServletRequest httpServletRequest, String className,
 			long classPK)
@@ -34,7 +30,5 @@ public interface TrashHelper {
 	public boolean isInTrashContainer(TrashedModel trashedModel);
 
 	public boolean isInTrashExplicitly(TrashedModel trashedModel);
-
-	public boolean isInTrashImplicitly(TrashedModel trashedModel);
 
 }

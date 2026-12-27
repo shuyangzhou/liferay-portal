@@ -31,8 +31,6 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.SessionTreeJSClicks;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.staging.constants.StagingProcessesPortletKeys;
@@ -40,8 +38,6 @@ import com.liferay.trash.service.TrashEntryService;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import java.net.ConnectException;
 
@@ -78,7 +74,7 @@ public class EditPublishConfigurationMVCActionCommand
 
 		try {
 			if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
-				setLayoutIdMap(actionRequest);
+				ActionUtil.setLayoutIdMap(actionRequest, _exportImportHelper);
 
 				_updatePublishConfiguration(actionRequest);
 			}
@@ -118,24 +114,6 @@ public class EditPublishConfigurationMVCActionCommand
 
 			SessionErrors.add(actionRequest, exception.getClass(), exception);
 		}
-	}
-
-	protected void setLayoutIdMap(ActionRequest actionRequest) {
-		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
-			actionRequest);
-
-		long groupId = ParamUtil.getLong(actionRequest, "groupId");
-		boolean privateLayout = ParamUtil.getBoolean(
-			actionRequest, "privateLayout");
-
-		String treeId = ParamUtil.getString(actionRequest, "treeId");
-
-		actionRequest.setAttribute(
-			"layoutIdMap",
-			_exportImportHelper.getSelectedLayoutsJSON(
-				groupId, privateLayout,
-				SessionTreeJSClicks.getOpenNodes(
-					httpServletRequest, treeId + "SelectedNode")));
 	}
 
 	private void _deleteExportImportConfiguration(
@@ -283,9 +261,6 @@ public class EditPublishConfigurationMVCActionCommand
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private Staging _staging;

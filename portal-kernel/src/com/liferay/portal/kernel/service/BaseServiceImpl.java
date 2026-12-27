@@ -49,10 +49,4 @@ public abstract class BaseServiceImpl implements BaseService {
 		return GuestOrUserUtil.getUserId();
 	}
 
-	protected ClassLoader getClassLoader() {
-		Class<?> clazz = getClass();
-
-		return clazz.getClassLoader();
-	}
-
 }

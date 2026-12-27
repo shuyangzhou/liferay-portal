@@ -5,13 +5,8 @@
 
 package com.liferay.portal.kernel.util;
 
-import com.liferay.petra.concurrent.NoticeableFuture;
-import com.liferay.petra.process.CollectorOutputProcessor;
-import com.liferay.petra.process.ProcessUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.util.Date;
 import java.util.Map;
@@ -49,45 +44,7 @@ public class ThreadUtil {
 	}
 
 	public static String threadDump() {
-		String threadDump = _getThreadDumpFromJstack();
-
-		if (Validator.isNull(threadDump)) {
-			threadDump = _getThreadDumpFromStackTrace();
-		}
-
-		return "\n\n".concat(threadDump);
-	}
-
-	private static String _getThreadDumpFromJstack() {
-		String vendorURL = System.getProperty("java.vendor.url");
-
-		if ((!vendorURL.equals("http://java.oracle.com/") &&
-			 !vendorURL.equals("http://java.sun.com/")) ||
-			!HeapUtil.isSupported()) {
-
-			return StringPool.BLANK;
-		}
-
-		try {
-			NoticeableFuture<Map.Entry<byte[], byte[]>> noticeableFuture =
-				ProcessUtil.execute(
-					CollectorOutputProcessor.INSTANCE, "jstack", "-l",
-					String.valueOf(HeapUtil.getProcessId()));
-
-			Map.Entry<byte[], byte[]> entry = noticeableFuture.get();
-
-			return new String(entry.getKey());
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to use jstack to get thread dump for process " +
-						HeapUtil.getProcessId(),
-					exception);
-			}
-
-			return StringPool.BLANK;
-		}
+		return "\n\n".concat(_getThreadDumpFromStackTrace());
 	}
 
 	private static String _getThreadDumpFromStackTrace() {
@@ -142,7 +99,5 @@ public class ThreadUtil {
 
 		return sb.toString();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(ThreadUtil.class);
 
 }

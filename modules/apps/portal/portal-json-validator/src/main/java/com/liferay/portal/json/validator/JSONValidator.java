@@ -16,7 +16,6 @@ import java.io.InputStream;
 
 import java.net.URL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.everit.json.schema.Schema;
@@ -46,43 +45,36 @@ public class JSONValidator {
 				_schemaDCLSingleton.getSingleton(this::_createSchema),
 				new JSONObject(json));
 		}
-		catch (Exception exception) {
-			if (exception instanceof JSONException) {
-				JSONException jsonException = (JSONException)exception;
+		catch (JSONException jsonException) {
+			throw new JSONValidatorException(
+				jsonException.getMessage(), jsonException);
+		}
+		catch (ValidationException validationException) {
+			List<String> messages = validationException.getAllMessages();
 
+			if (messages.isEmpty()) {
 				throw new JSONValidatorException(
-					jsonException.getMessage(), jsonException);
-			}
-			else if (exception instanceof ValidationException) {
-				ValidationException validationException =
-					(ValidationException)exception;
-
-				String errorMessage = validationException.getErrorMessage();
-
-				List<String> messages = validationException.getAllMessages();
-
-				if (!messages.isEmpty()) {
-					List<String> formattedMessages = new ArrayList<>();
-
-					messages.forEach(
-						message -> {
-							if (message.startsWith("#: ")) {
-								message = message.substring(3);
-							}
-							else if (message.startsWith("#")) {
-								message = message.substring(1);
-							}
-
-							formattedMessages.add(message);
-						});
-
-					errorMessage = StringUtil.merge(
-						formattedMessages, StringPool.NEW_LINE);
-				}
-
-				throw new JSONValidatorException(errorMessage, exception);
+					validationException.getErrorMessage(), validationException);
 			}
 
+			throw new JSONValidatorException(
+				StringUtil.merge(
+					messages,
+					message -> {
+						if (message.startsWith("#: ")) {
+							return message.substring(3);
+						}
+
+						if (message.startsWith("#")) {
+							return message.substring(1);
+						}
+
+						return message;
+					},
+					StringPool.NEW_LINE),
+				validationException);
+		}
+		catch (Exception exception) {
 			throw new JSONValidatorException(exception);
 		}
 	}

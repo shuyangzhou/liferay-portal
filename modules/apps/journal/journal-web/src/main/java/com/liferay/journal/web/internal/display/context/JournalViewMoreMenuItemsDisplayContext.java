@@ -187,16 +187,6 @@ public class JournalViewMoreMenuItemsDisplayContext {
 		).buildPortletURL();
 	}
 
-	public String getRedirect() {
-		if (_redirect != null) {
-			return _redirect;
-		}
-
-		_redirect = ParamUtil.getString(_renderRequest, "redirect");
-
-		return _redirect;
-	}
-
 	private String _getKeywords() {
 		if (_keywords != null) {
 			return _keywords;
@@ -232,7 +222,6 @@ public class JournalViewMoreMenuItemsDisplayContext {
 	private String _keywords;
 	private String _orderByCol;
 	private String _orderByType;
-	private String _redirect;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
 	private final int _restrictionType;

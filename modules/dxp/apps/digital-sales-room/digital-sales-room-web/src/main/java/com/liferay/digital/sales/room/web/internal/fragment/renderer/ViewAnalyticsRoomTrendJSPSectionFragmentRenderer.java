@@ -8,14 +8,10 @@ package com.liferay.digital.sales.room.web.internal.fragment.renderer;
 import com.liferay.digital.sales.room.web.internal.display.context.ViewAnalyticsRoomTrendAnalyticsSectionDisplayContext;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.object.service.ObjectDefinitionLocalService;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Gianmarco Brunialti Masera
@@ -46,23 +42,13 @@ public class ViewAnalyticsRoomTrendJSPSectionFragmentRenderer
 			FragmentRendererContext fragmentRendererContext,
 			HttpServletRequest httpServletRequest) {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		return new ViewAnalyticsRoomTrendAnalyticsSectionDisplayContext(
-			analyticsSettingsManager, httpServletRequest,
-			_objectDefinitionLocalService.
-				fetchObjectDefinitionByExternalReferenceCode(
-					"L_DSR_ROOM", themeDisplay.getCompanyId()));
+			analyticsSettingsManager, httpServletRequest);
 	}
 
 	@Override
 	protected String getJSPPath() {
 		return "/view_analytics_room_trend.jsp";
 	}
-
-	@Reference
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 }

@@ -8,7 +8,6 @@ package com.liferay.content.marketing.platform.web.internal.frontend.data.set.fi
 import com.liferay.frontend.data.set.constants.FDSEntityFieldTypes;
 import com.liferay.frontend.data.set.filter.BaseSelectionFDSFilter;
 import com.liferay.frontend.data.set.filter.SelectionFDSFilterItem;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.List;
@@ -40,15 +39,8 @@ public class WorkflowTaskSLAStatusSelectionFDSFilter
 		Locale locale) {
 
 		return ListUtil.fromArray(
-			new SelectionFDSFilterItem(
-				LanguageUtil.get(locale, "breached"), "true"),
-			new SelectionFDSFilterItem(
-				LanguageUtil.get(locale, "not-breached"), "false"));
-	}
-
-	@Override
-	public boolean isAutocompleteEnabled() {
-		return false;
+			new SelectionFDSFilterItem("breached", "true"),
+			new SelectionFDSFilterItem("not-breached", "false"));
 	}
 
 	@Override

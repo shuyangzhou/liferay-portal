@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * @author Iván Zaera
  */
-public class ExtRepositoryAdapterCache implements Cloneable {
+public class ExtRepositoryAdapterCache {
 
 	public static ExtRepositoryAdapterCache getInstance() {
 		return _extRepositoryAdapter.get();
@@ -24,22 +24,6 @@ public class ExtRepositoryAdapterCache implements Cloneable {
 
 	public void clear() {
 		_extRepositoryAdapters.clear();
-	}
-
-	@Override
-	public ExtRepositoryAdapterCache clone() {
-		if (_log.isInfoEnabled()) {
-			Thread currentThread = Thread.currentThread();
-
-			_log.info("Create " + currentThread.getName());
-		}
-
-		try {
-			return (ExtRepositoryAdapterCache)super.clone();
-		}
-		catch (CloneNotSupportedException cloneNotSupportedException) {
-			throw new RuntimeException(cloneNotSupportedException);
-		}
 	}
 
 	public <T extends ExtRepositoryModelAdapter<?>> T get(

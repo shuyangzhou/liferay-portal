@@ -10,6 +10,7 @@ import com.liferay.commerce.product.exception.NoSuchCPAttachmentFileEntryExcepti
 import com.liferay.commerce.product.model.CPAttachmentFileEntry;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
+import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.shop.by.diagram.configuration.CSDiagramSettingImageConfiguration;
 import com.liferay.commerce.shop.by.diagram.constants.CSDiagramSettingsConstants;
 import com.liferay.commerce.shop.by.diagram.exception.NoSuchCSDiagramEntryException;
@@ -37,6 +38,7 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -152,7 +154,16 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 			long cpDefinitionId)
 		throws Exception {
 
+		CPAttachmentFileEntry cpAttachmentFileEntry = null;
 		long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
+
+		if (csDiagramSetting != null) {
+			cpAttachmentFileEntry = csDiagramSetting.getCPAttachmentFileEntry();
+
+			if (cpAttachmentFileEntry.getFileEntryId() == fileEntryId) {
+				return cpAttachmentFileEntry;
+			}
+		}
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			CPAttachmentFileEntry.class.getName(), actionRequest);
@@ -162,7 +173,9 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 		Calendar expirationCalendar = CalendarFactoryUtil.getCalendar(
 			serviceContext.getTimeZone());
 
-		if (csDiagramSetting == null) {
+		if ((cpAttachmentFileEntry == null) ||
+			(cpAttachmentFileEntry.getClassPK() != cpDefinitionId)) {
+
 			return _cpAttachmentFileEntryService.addCPAttachmentFileEntry(
 				serviceContext.getScopeGroupId(),
 				_portal.getClassNameId(CPDefinition.class), cpDefinitionId,
@@ -178,13 +191,6 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 				expirationCalendar.get(Calendar.MINUTE), true, true,
 				Collections.emptyMap(), null, 0D,
 				CSDiagramSettingsConstants.TYPE_DIAGRAM, serviceContext);
-		}
-
-		CPAttachmentFileEntry cpAttachmentFileEntry =
-			csDiagramSetting.getCPAttachmentFileEntry();
-
-		if (cpAttachmentFileEntry.getFileEntryId() == fileEntryId) {
-			return cpAttachmentFileEntry;
 		}
 
 		return _cpAttachmentFileEntryService.updateCPAttachmentFileEntry(
@@ -203,6 +209,24 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 			CSDiagramSettingsConstants.TYPE_DIAGRAM, serviceContext);
 	}
 
+	private boolean _hasFileEntry(
+			CSDiagramSetting csDiagramSetting, long fileEntryId)
+		throws Exception {
+
+		if (csDiagramSetting == null) {
+			return false;
+		}
+
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			csDiagramSetting.getCPAttachmentFileEntry();
+
+		if (cpAttachmentFileEntry.getFileEntryId() == fileEntryId) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private CSDiagramSetting _updateCSDiagramSetting(
 			ActionRequest actionRequest)
 		throws Exception {
@@ -213,6 +237,26 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 		CSDiagramSetting csDiagramSetting =
 			_csDiagramSettingService.fetchCSDiagramSettingByCPDefinitionId(
 				cpDefinitionId);
+
+		if (!_hasFileEntry(
+				csDiagramSetting,
+				ParamUtil.getLong(actionRequest, "fileEntryId"))) {
+
+			CPDefinition cpDefinition = _cpDefinitionService.getCPDefinition(
+				cpDefinitionId);
+
+			if (_cpDefinitionService.isVersionable(cpDefinition)) {
+				cpDefinition = _cpDefinitionService.copyCPDefinition(
+					cpDefinitionId, cpDefinition.getGroupId(),
+					WorkflowConstants.STATUS_DRAFT);
+
+				cpDefinitionId = cpDefinition.getCPDefinitionId();
+
+				csDiagramSetting =
+					_csDiagramSettingService.
+						fetchCSDiagramSettingByCPDefinitionId(cpDefinitionId);
+			}
+		}
 
 		CPAttachmentFileEntry cpAttachmentFileEntry =
 			_addOrUpdateCPAttachmentFileEntry(
@@ -256,6 +300,9 @@ public class EditCSDiagramSettingMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private CPAttachmentFileEntryService _cpAttachmentFileEntryService;
+
+	@Reference
+	private CPDefinitionService _cpDefinitionService;
 
 	private volatile CSDiagramSettingImageConfiguration
 		_csDiagramSettingImageConfiguration;

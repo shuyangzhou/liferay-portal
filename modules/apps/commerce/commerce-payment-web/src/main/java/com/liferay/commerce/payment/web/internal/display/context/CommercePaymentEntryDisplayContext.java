@@ -6,6 +6,7 @@
 package com.liferay.commerce.payment.web.internal.display.context;
 
 import com.liferay.commerce.constants.CommercePaymentEntryConstants;
+import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
@@ -27,6 +28,8 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
@@ -196,8 +199,8 @@ public class CommercePaymentEntryDisplayContext {
 				_relatedCommercePaymentEntry.getClassPK());
 
 		return _commercePriceFormatter.format(
-			commerceOrder.getCommerceCurrency(), true,
-			_commercePaymentRequestHelper.getLocale(),
+			_fetchCommerceCurrency(commerceOrder.getCommerceCurrencyCode()),
+			true, _commercePaymentRequestHelper.getLocale(),
 			commerceOrder.getShippingAmount());
 	}
 
@@ -375,7 +378,7 @@ public class CommercePaymentEntryDisplayContext {
 
 	public String getRefundAlreadyCompleted() throws PortalException {
 		return _commercePriceFormatter.format(
-			_getCommerceCurrency(
+			_fetchCommerceCurrency(
 				_relatedCommercePaymentEntry.getCurrencyCode()),
 			true, _commercePaymentRequestHelper.getLocale(),
 			_commercePaymentEntryService.getRefundedAmount(
@@ -426,7 +429,7 @@ public class CommercePaymentEntryDisplayContext {
 		}
 
 		return _commercePriceFormatter.format(
-			_getCommerceCurrency(
+			_fetchCommerceCurrency(
 				_relatedCommercePaymentEntry.getCurrencyCode()),
 			true, _commercePaymentRequestHelper.getLocale(),
 			_relatedCommercePaymentEntry.getAmount());
@@ -475,12 +478,24 @@ public class CommercePaymentEntryDisplayContext {
 			CommerceOrder.class.getName());
 	}
 
-	private CommerceCurrency _getCommerceCurrency(String currencyCode)
+	private CommerceCurrency _fetchCommerceCurrency(String currencyCode)
 		throws PortalException {
 
-		return _commerceCurrencyService.getCommerceCurrency(
-			_commercePaymentRequestHelper.getCompanyId(), currencyCode);
+		try {
+			return _commerceCurrencyService.getCommerceCurrency(
+				_commercePaymentRequestHelper.getCompanyId(), currencyCode);
+		}
+		catch (NoSuchCurrencyException noSuchCurrencyException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchCurrencyException);
+			}
+
+			return null;
+		}
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		CommercePaymentEntryDisplayContext.class);
 
 	private final CommerceChannelService _commerceChannelService;
 	private final CommerceCurrencyService _commerceCurrencyService;

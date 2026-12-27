@@ -63,7 +63,7 @@ public class BlogsEntryModelDocumentContributor
 				document, languageId, blogsEntry,
 				StringBundler.concat(
 					blogsEntry.getTitle(), StringPool.PERIOD, StringPool.SPACE,
-					blogsEntry.getContent()));
+					content));
 		}
 	}
 

@@ -11,12 +11,9 @@ import com.liferay.mentions.constants.MentionsWebKeys;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.PrefsParamUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -131,17 +128,12 @@ public class MentionsSiteSettingsConfigurationScreenWrapper
 
 		@Override
 		public boolean isVisible(Group group) {
-			ServiceContext serviceContext =
-				ServiceContextThreadLocal.getServiceContext();
-
-			ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
-
 			PortletPreferences companyPortletPreferences =
 				PrefsPropsUtil.getPreferences(group.getCompanyId());
 
-			return PrefsParamUtil.getBoolean(
-				companyPortletPreferences, themeDisplay.getRequest(),
-				"mentionsEnabled", true);
+			return GetterUtil.getBoolean(
+				companyPortletPreferences.getValue("mentionsEnabled", null),
+				true);
 		}
 
 		@Override

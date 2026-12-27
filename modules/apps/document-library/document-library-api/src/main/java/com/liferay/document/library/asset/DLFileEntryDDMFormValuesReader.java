@@ -8,15 +8,19 @@ package com.liferay.document.library.asset;
 import com.liferay.asset.kernel.model.BaseDDMFormValuesReader;
 import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
 import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalServiceUtil;
+import com.liferay.dynamic.data.mapping.kernel.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.dynamic.data.mapping.kernel.StorageEngineManagerUtil;
+import com.liferay.dynamic.data.mapping.kernel.Value;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.Validator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,6 +33,54 @@ public class DLFileEntryDDMFormValuesReader extends BaseDDMFormValuesReader {
 
 		_fileEntry = fileEntry;
 		_fileVersion = fileVersion;
+	}
+
+	@Override
+	public List<DDMFormFieldValue> getDDMFormFieldValues(
+			String ddmFormFieldType)
+		throws PortalException {
+
+		List<DDMFormFieldValue> ddmFormFieldValues = new ArrayList<>();
+
+		long classNameId = PortalUtil.getClassNameId(DLFileEntryMetadata.class);
+
+		for (DLFileEntryMetadata dlFileEntryMetadata :
+				DLFileEntryMetadataLocalServiceUtil.
+					getFileVersionFileEntryMetadatas(
+						_fileVersion.getFileVersionId())) {
+
+			DDMStructure ddmStructure =
+				DDMStructureLocalServiceUtil.fetchDDMStructure(
+					dlFileEntryMetadata.getDDMStructureId());
+
+			if ((ddmStructure == null) ||
+				(ddmStructure.getClassNameId() != classNameId)) {
+
+				continue;
+			}
+
+			DDMFormValues ddmFormValues =
+				StorageEngineManagerUtil.getDDMFormValues(
+					dlFileEntryMetadata.getDDMStorageId());
+
+			addDDMFormFieldValuesByType(
+				ddmFormValues.getDDMFormFieldValues(), ddmFormFieldValues,
+				ddmFormFieldType);
+		}
+
+		ddmFormFieldValues.removeIf(
+			ddmFormFieldValue -> {
+				Value value = ddmFormFieldValue.getValue();
+
+				if (value == null) {
+					return true;
+				}
+
+				return Validator.isNull(
+					value.getString(value.getDefaultLocale()));
+			});
+
+		return ddmFormFieldValues;
 	}
 
 	@Override

@@ -21,16 +21,8 @@ public class QuickAccessEntry {
 		return _bodySB.toString();
 	}
 
-	public String getData() {
-		return _data;
-	}
-
 	public String getId() {
 		return _id;
-	}
-
-	public String getLabel() {
-		return _label;
 	}
 
 	public String getOnClick() {
@@ -43,10 +35,6 @@ public class QuickAccessEntry {
 
 	public void setBody(StringBundler bodySB) {
 		_bodySB = bodySB;
-	}
-
-	public void setData(String data) {
-		_data = data;
 	}
 
 	public void setId(String id) {
@@ -66,7 +54,6 @@ public class QuickAccessEntry {
 	}
 
 	private StringBundler _bodySB;
-	private String _data;
 	private String _id;
 	private String _label;
 	private String _onClick;

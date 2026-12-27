@@ -49,6 +49,7 @@ import com.liferay.commerce.product.model.CPDefinitionTable;
 import com.liferay.commerce.product.model.CPDisplayLayout;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceOptionValueRel;
+import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.model.CommerceChannelAccountEntryRel;
@@ -80,6 +81,7 @@ import com.liferay.commerce.product.service.persistence.CPDefinitionSpecificatio
 import com.liferay.commerce.product.service.persistence.CPDisplayLayoutPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstanceOptionValueRelPersistence;
 import com.liferay.commerce.product.service.persistence.CPInstancePersistence;
+import com.liferay.commerce.product.service.persistence.CPInstanceUnitOfMeasurePersistence;
 import com.liferay.commerce.product.service.persistence.CProductPersistence;
 import com.liferay.commerce.product.type.CPType;
 import com.liferay.commerce.product.type.CPTypeRegistry;
@@ -493,14 +495,16 @@ public class CPDefinitionLocalServiceImpl
 						telcoOrElectronics, urlTitleMap, weight, width,
 						serviceContext);
 
-				return cpDefinitionLocalService.updateSubscriptionInfo(
-					cpDefinition.getCPDefinitionId(), subscriptionEnabled,
-					subscriptionLength, subscriptionType,
-					subscriptionTypeSettingsUnicodeProperties,
+				_setSubscriptionInfo(
+					cpDefinition, subscriptionEnabled, subscriptionLength,
+					subscriptionType, subscriptionTypeSettingsUnicodeProperties,
 					maxSubscriptionCycles, deliverySubscriptionEnabled,
 					deliverySubscriptionLength, deliverySubscriptionType,
 					deliverySubscriptionTypeSettingsUnicodeProperties,
 					deliveryMaxSubscriptionCycles);
+
+				return cpDefinitionLocalService.updateCPDefinition(
+					cpDefinition);
 			}
 		}
 		else {
@@ -866,12 +870,23 @@ public class CPDefinitionLocalServiceImpl
 
 			newCPInstance = _cpInstancePersistence.update(newCPInstance);
 
-			_addCommercePriceEntry(
-				newCPInstance, cpInstance.getCPInstanceUuid(),
-				CommercePriceListConstants.TYPE_PRICE_LIST, serviceContext);
-			_addCommercePriceEntry(
-				newCPInstance, cpInstance.getCPInstanceUuid(),
-				CommercePriceListConstants.TYPE_PROMOTION, serviceContext);
+			List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+				_cloneCPInstanceUnitOfMeasures(
+					cpInstance.getCPInstanceId(), cpInstanceId);
+
+			if (cpInstanceUnitOfMeasures.isEmpty()) {
+				_addCommercePriceEntries(
+					newCPInstance, cpInstance.getCPInstanceUuid(),
+					StringPool.BLANK, serviceContext);
+			}
+
+			for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+					cpInstanceUnitOfMeasures) {
+
+				_addCommercePriceEntries(
+					newCPInstance, cpInstance.getCPInstanceUuid(),
+					cpInstanceUnitOfMeasure.getKey(), serviceContext);
+			}
 		}
 
 		for (CommerceChannelRel commerceChannelRel :
@@ -1262,6 +1277,9 @@ public class CPDefinitionLocalServiceImpl
 			}
 
 			_cpInstancePersistence.update(newCPInstance);
+
+			_cloneCPInstanceUnitOfMeasures(
+				cpInstance.getCPInstanceId(), cpInstanceId);
 		}
 
 		for (CommerceChannelRel commerceChannelRel :
@@ -2353,6 +2371,13 @@ public class CPDefinitionLocalServiceImpl
 			cpDefinition = cpDefinitionLocalService.copyCPDefinition(
 				cpDefinitionId, groupId, WorkflowConstants.STATUS_APPROVED);
 		}
+		else if ((serviceContext.getWorkflowAction() !=
+					WorkflowConstants.ACTION_PUBLISH) &&
+				 cpDefinitionLocalService.isVersionable(cpDefinition)) {
+
+			cpDefinition = cpDefinitionLocalService.copyCPDefinition(
+				cpDefinitionId);
+		}
 
 		cpDefinition.setCPTaxCategoryId(cpTaxCategoryId);
 		cpDefinition.setAccountGroupFilterEnabled(accountGroupFilterEnabled);
@@ -2460,7 +2485,7 @@ public class CPDefinitionLocalServiceImpl
 			cpDefinitionId = cpDefinition.getCPDefinitionId();
 		}
 
-		updateStatus(
+		cpDefinition = updateStatus(
 			serviceContext.getUserId(), cpDefinitionId,
 			cpDefinition.getStatus(), serviceContext,
 			new HashMap<String, Serializable>());
@@ -2476,7 +2501,7 @@ public class CPDefinitionLocalServiceImpl
 			serviceContext.getAssetCategoryIds(),
 			serviceContext.getAssetTagNames());
 
-		return cpDefinitionPersistence.update(cpDefinition);
+		return cpDefinition;
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -2712,36 +2737,6 @@ public class CPDefinitionLocalServiceImpl
 			long deliveryMaxSubscriptionCycles)
 		throws PortalException {
 
-		if (!subscriptionEnabled) {
-			subscriptionLength = 1;
-			subscriptionType = null;
-			subscriptionTypeSettingsUnicodeProperties = null;
-			maxSubscriptionCycles = 0L;
-		}
-		else {
-			_validateSubscriptionLength(subscriptionLength, "length");
-			_validateSubscriptionCycles(
-				maxSubscriptionCycles, "subscriptionCycles");
-			_validateSubscriptionTypeSettingsUnicodeProperties(
-				subscriptionType, subscriptionTypeSettingsUnicodeProperties);
-		}
-
-		if (!deliverySubscriptionEnabled) {
-			deliverySubscriptionLength = 1;
-			deliverySubscriptionType = null;
-			deliverySubscriptionTypeSettingsUnicodeProperties = null;
-			deliveryMaxSubscriptionCycles = 0L;
-		}
-		else {
-			_validateSubscriptionLength(
-				deliverySubscriptionLength, "deliverySubscriptionLength");
-			_validateSubscriptionCycles(
-				deliveryMaxSubscriptionCycles, "deliverySubscriptionCycles");
-			_validateDeliverySubscriptionTypeSettingsUnicodeProperties(
-				deliverySubscriptionType,
-				deliverySubscriptionTypeSettingsUnicodeProperties);
-		}
-
 		CPDefinition cpDefinition = cpDefinitionPersistence.findByPrimaryKey(
 			cpDefinitionId);
 
@@ -2750,20 +2745,13 @@ public class CPDefinitionLocalServiceImpl
 				cpDefinitionId);
 		}
 
-		cpDefinition.setDeliveryMaxSubscriptionCycles(
+		_setSubscriptionInfo(
+			cpDefinition, subscriptionEnabled, subscriptionLength,
+			subscriptionType, subscriptionTypeSettingsUnicodeProperties,
+			maxSubscriptionCycles, deliverySubscriptionEnabled,
+			deliverySubscriptionLength, deliverySubscriptionType,
+			deliverySubscriptionTypeSettingsUnicodeProperties,
 			deliveryMaxSubscriptionCycles);
-		cpDefinition.setDeliverySubscriptionEnabled(
-			deliverySubscriptionEnabled);
-		cpDefinition.setDeliverySubscriptionLength(deliverySubscriptionLength);
-		cpDefinition.setDeliverySubscriptionType(deliverySubscriptionType);
-		cpDefinition.setDeliverySubscriptionTypeSettingsUnicodeProperties(
-			deliverySubscriptionTypeSettingsUnicodeProperties);
-		cpDefinition.setMaxSubscriptionCycles(maxSubscriptionCycles);
-		cpDefinition.setSubscriptionEnabled(subscriptionEnabled);
-		cpDefinition.setSubscriptionLength(subscriptionLength);
-		cpDefinition.setSubscriptionType(subscriptionType);
-		cpDefinition.setSubscriptionTypeSettingsUnicodeProperties(
-			subscriptionTypeSettingsUnicodeProperties);
 
 		return cpDefinitionPersistence.update(cpDefinition);
 	}
@@ -2912,9 +2900,24 @@ public class CPDefinitionLocalServiceImpl
 			cpDefinitionLocalization);
 	}
 
+	private void _addCommercePriceEntries(
+			CPInstance cpInstance, String cpInstanceUuid,
+			String unitOfMeasureKey, ServiceContext serviceContext)
+		throws PortalException {
+
+		_addCommercePriceEntry(
+			cpInstance, cpInstanceUuid,
+			CommercePriceListConstants.TYPE_PRICE_LIST, unitOfMeasureKey,
+			serviceContext);
+		_addCommercePriceEntry(
+			cpInstance, cpInstanceUuid,
+			CommercePriceListConstants.TYPE_PROMOTION, unitOfMeasureKey,
+			serviceContext);
+	}
+
 	private void _addCommercePriceEntry(
 			CPInstance cpInstance, String cpInstanceUuid, String type,
-			ServiceContext serviceContext)
+			String unitOfMeasureKey, ServiceContext serviceContext)
 		throws PortalException {
 
 		CommercePriceEntryLocalService commercePriceEntryLocalService =
@@ -2930,7 +2933,7 @@ public class CPDefinitionLocalServiceImpl
 		CommercePriceEntry commercePriceEntry =
 			commercePriceEntryLocalService.fetchCommercePriceEntry(
 				commercePriceList.getCommercePriceListId(), cpInstanceUuid,
-				StringPool.BLANK);
+				unitOfMeasureKey);
 
 		if (commercePriceEntry == null) {
 			return;
@@ -2942,7 +2945,7 @@ public class CPDefinitionLocalServiceImpl
 			null, cpDefinition.getCProductId(), cpInstance.getCPInstanceUuid(),
 			commercePriceList.getCommercePriceListId(),
 			commercePriceEntry.getPrice(),
-			commercePriceEntry.isPriceOnApplication(), null, StringPool.BLANK,
+			commercePriceEntry.isPriceOnApplication(), null, unitOfMeasureKey,
 			serviceContext);
 	}
 
@@ -3235,6 +3238,31 @@ public class CPDefinitionLocalServiceImpl
 
 		_cpConfigurationEntrySettingPersistence.update(
 			newCPConfigurationEntrySetting);
+	}
+
+	private List<CPInstanceUnitOfMeasure> _cloneCPInstanceUnitOfMeasures(
+		long cpInstanceId, long newCPInstanceId) {
+
+		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
+			_cpInstanceUnitOfMeasurePersistence.findByCPInstanceId(
+				cpInstanceId);
+
+		for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+				cpInstanceUnitOfMeasures) {
+
+			CPInstanceUnitOfMeasure newCPInstanceUnitOfMeasure =
+				(CPInstanceUnitOfMeasure)cpInstanceUnitOfMeasure.clone();
+
+			newCPInstanceUnitOfMeasure.setUuid(PortalUUIDUtil.generate());
+			newCPInstanceUnitOfMeasure.setCPInstanceUnitOfMeasureId(
+				counterLocalService.increment());
+			newCPInstanceUnitOfMeasure.setCPInstanceId(newCPInstanceId);
+
+			_cpInstanceUnitOfMeasurePersistence.update(
+				newCPInstanceUnitOfMeasure);
+		}
+
+		return cpInstanceUnitOfMeasures;
 	}
 
 	private Predicate _getAccountGroupPredicate(long[] accountGroupIds) {
@@ -3535,6 +3563,62 @@ public class CPDefinitionLocalServiceImpl
 
 		throw new SearchException(
 			"Unable to fix the search index after 10 attempts");
+	}
+
+	private void _setSubscriptionInfo(
+			CPDefinition cpDefinition, boolean subscriptionEnabled,
+			int subscriptionLength, String subscriptionType,
+			UnicodeProperties subscriptionTypeSettingsUnicodeProperties,
+			long maxSubscriptionCycles, boolean deliverySubscriptionEnabled,
+			int deliverySubscriptionLength, String deliverySubscriptionType,
+			UnicodeProperties deliverySubscriptionTypeSettingsUnicodeProperties,
+			long deliveryMaxSubscriptionCycles)
+		throws PortalException {
+
+		if (!subscriptionEnabled) {
+			subscriptionLength = 1;
+			subscriptionType = null;
+			subscriptionTypeSettingsUnicodeProperties = null;
+			maxSubscriptionCycles = 0;
+		}
+		else {
+			_validateSubscriptionLength(subscriptionLength, "length");
+			_validateSubscriptionCycles(
+				maxSubscriptionCycles, "subscriptionCycles");
+			_validateSubscriptionTypeSettingsUnicodeProperties(
+				subscriptionType, subscriptionTypeSettingsUnicodeProperties);
+		}
+
+		if (!deliverySubscriptionEnabled) {
+			deliverySubscriptionLength = 1;
+			deliverySubscriptionType = null;
+			deliverySubscriptionTypeSettingsUnicodeProperties = null;
+			deliveryMaxSubscriptionCycles = 0;
+		}
+		else {
+			_validateSubscriptionLength(
+				deliverySubscriptionLength, "deliverySubscriptionLength");
+			_validateSubscriptionCycles(
+				deliveryMaxSubscriptionCycles, "deliverySubscriptionCycles");
+			_validateDeliverySubscriptionTypeSettingsUnicodeProperties(
+				deliverySubscriptionType,
+				deliverySubscriptionTypeSettingsUnicodeProperties);
+		}
+
+		cpDefinition.setDeliveryMaxSubscriptionCycles(
+			deliveryMaxSubscriptionCycles);
+		cpDefinition.setDeliverySubscriptionEnabled(
+			deliverySubscriptionEnabled);
+		cpDefinition.setDeliverySubscriptionLength(deliverySubscriptionLength);
+		cpDefinition.setDeliverySubscriptionType(deliverySubscriptionType);
+		cpDefinition.setDeliverySubscriptionTypeSettingsUnicodeProperties(
+			deliverySubscriptionTypeSettingsUnicodeProperties);
+		cpDefinition.setMaxSubscriptionCycles(maxSubscriptionCycles);
+		cpDefinition.setSubscriptionEnabled(subscriptionEnabled);
+		cpDefinition.setSubscriptionLength(subscriptionLength);
+		cpDefinition.setSubscriptionType(subscriptionType);
+		cpDefinition.setSubscriptionTypeSettingsUnicodeProperties(
+			subscriptionTypeSettingsUnicodeProperties);
 	}
 
 	private CPDefinition _startWorkflowInstance(
@@ -3901,6 +3985,10 @@ public class CPDefinitionLocalServiceImpl
 
 	@Reference
 	private CPInstancePersistence _cpInstancePersistence;
+
+	@Reference
+	private CPInstanceUnitOfMeasurePersistence
+		_cpInstanceUnitOfMeasurePersistence;
 
 	@Reference
 	private CPSubscriptionTypeRegistry _cpSubscriptionTypeRegistry;

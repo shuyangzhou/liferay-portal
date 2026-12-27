@@ -31,6 +31,15 @@ public class LayoutPageTemplateStructureRelModelListener
 	}
 
 	@Override
+	public void onAfterRemove(
+			LayoutPageTemplateStructureRel layoutPageTemplateStructureRel)
+		throws ModelListenerException {
+
+		_contentManager.updateLayoutClassedModelUsage(
+			layoutPageTemplateStructureRel);
+	}
+
+	@Override
 	public void onAfterUpdate(
 			LayoutPageTemplateStructureRel
 				originalLayoutPageTemplateStructureRel,

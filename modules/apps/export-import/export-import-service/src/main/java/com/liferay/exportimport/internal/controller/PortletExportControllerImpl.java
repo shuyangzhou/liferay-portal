@@ -866,14 +866,19 @@ public class PortletExportControllerImpl implements PortletExportController {
 				companyGroup.getExternalReferenceCode());
 		}
 
+		Group group = _groupLocalService.getGroup(
+			portletDataContext.getGroupId());
+
+		headerElement.addAttribute(
+			"group-external-reference-code", group.getExternalReferenceCode());
+
 		RemoteStagingGroupExporter remoteStagingGroupExporter =
 			new RemoteStagingGroupExporter(
 				_exportImportPortletPreferencesProcessorHelper,
 				_groupLocalService);
 
 		remoteStagingGroupExporter.addGroupExternalReferenceCodeMappingsElement(
-			_groupLocalService.getGroup(portletDataContext.getGroupId()),
-			headerElement);
+			group, headerElement);
 
 		headerElement.addAttribute("group-id", String.valueOf(scopeGroupId));
 		headerElement.addAttribute(
@@ -1202,24 +1207,6 @@ public class PortletExportControllerImpl implements PortletExportController {
 		rootElement.addAttribute("owner-type", String.valueOf(ownerType));
 		rootElement.addAttribute("default-user", Boolean.FALSE.toString());
 		rootElement.addAttribute("service-name", serviceName);
-
-		if (ownerType == PortletKeys.PREFS_OWNER_TYPE_ARCHIVED) {
-			PortletItem portletItem = _portletItemLocalService.getPortletItem(
-				ownerId);
-
-			rootElement.addAttribute(
-				"archive-user-uuid", portletItem.getUserUuid());
-			rootElement.addAttribute("archive-name", portletItem.getName());
-		}
-		else if (ownerType == PortletKeys.PREFS_OWNER_TYPE_USER) {
-			User user = _userLocalService.fetchUserById(ownerId);
-
-			if (user == null) {
-				return;
-			}
-
-			rootElement.addAttribute("user-uuid", user.getUserUuid());
-		}
 
 		List<Node> nodes = document.selectNodes(
 			"/portlet-preferences/preference[name/text() = " +

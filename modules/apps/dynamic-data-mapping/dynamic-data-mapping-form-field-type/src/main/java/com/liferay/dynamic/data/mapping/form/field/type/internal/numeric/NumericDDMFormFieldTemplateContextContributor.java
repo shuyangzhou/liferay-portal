@@ -9,6 +9,7 @@ import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTemplateCont
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.form.field.type.internal.util.DDMFormFieldTypeUtil;
 import com.liferay.dynamic.data.mapping.form.field.type.internal.util.NumericDDMFormFieldTypeUtil;
+import com.liferay.dynamic.data.mapping.form.field.type.internal.util.NumericDDMFormFieldValueUtil;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderingContext;
@@ -142,10 +143,16 @@ public class NumericDDMFormFieldTemplateContextContributor
 		if (GetterUtil.getBoolean(
 				ddmFormFieldRenderingContext.getProperty("valueChanged"))) {
 
+			Number number = GetterUtil.getNumber(value);
+
+			if (NumericDDMFormFieldValueUtil.hasLargeExponent(number)) {
+				return value;
+			}
+
 			DecimalFormat decimalFormat =
 				NumericDDMFormFieldUtil.getDecimalFormat(locale);
 
-			return decimalFormat.format(GetterUtil.getNumber(value));
+			return decimalFormat.format(number);
 		}
 
 		return value;

@@ -6,14 +6,19 @@
 package com.liferay.segments.context.vocabulary.internal.configuration.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.segments.field.customizer.SegmentsFieldCustomizerRegistry;
 
 import java.util.Dictionary;
 import java.util.Locale;
@@ -90,6 +95,41 @@ public class SegmentsContextVocabularyConfigurationTest {
 	}
 
 	@Test
+	public void testGetSegmentsFieldCustomizerOfCompany() throws Exception {
+		long companyId = RandomTestUtil.randomLong();
+		String entityFieldName = RandomTestUtil.randomString();
+
+		String pid = ConfigurationTestUtil.createFactoryConfiguration(
+			"com.liferay.segments.context.vocabulary.internal.configuration." +
+				"SegmentsContextVocabularyCompanyConfiguration.scoped",
+			HashMapDictionaryBuilder.<String, Object>put(
+				"assetVocabularyName", RandomTestUtil.randomString()
+			).put(
+				"companyId", companyId
+			).put(
+				"entityFieldName", entityFieldName
+			).build());
+
+		try {
+			Assert.assertNull(
+				_segmentsFieldCustomizerRegistry.getSegmentsFieldCustomizer(
+					"Context", entityFieldName));
+
+			try (SafeCloseable safeCloseable =
+					CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+						companyId)) {
+
+				Assert.assertNotNull(
+					_segmentsFieldCustomizerRegistry.getSegmentsFieldCustomizer(
+						"Context", entityFieldName));
+			}
+		}
+		finally {
+			ConfigurationTestUtil.deleteConfiguration(pid);
+		}
+	}
+
+	@Test
 	public void testUpdateCompanySegmentsContextVocabularyConfiguration()
 		throws Exception {
 
@@ -155,6 +195,9 @@ public class SegmentsContextVocabularyConfigurationTest {
 
 	@Inject
 	private ConfigurationAdmin _configurationAdmin;
+
+	@Inject
+	private SegmentsFieldCustomizerRegistry _segmentsFieldCustomizerRegistry;
 
 	private Locale _themeDisplayLocale;
 

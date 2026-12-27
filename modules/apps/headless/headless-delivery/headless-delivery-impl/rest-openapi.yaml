@@ -11437,7 +11437,7 @@ paths:
                 -   MessageBoardAttachment
         post:
             description:
-                Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`MessageBoardAttachment`) with the metadata.
+                Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`messageBoardAttachment`) with the metadata.
             operationId: postMessageBoardMessageMessageBoardAttachment
             parameters:
                 -   in: path
@@ -11451,11 +11451,11 @@ paths:
                     multipart/form-data:
                         schema:
                             properties:
-                                MessageBoardAttachment:
-                                    $ref: "#/components/schemas/MessageBoardAttachment"
                                 file:
                                     format: binary
                                     type: string
+                                messageBoardAttachment:
+                                    $ref: "#/components/schemas/MessageBoardAttachment"
                             type: object
             responses:
                 200:
@@ -19784,7 +19784,7 @@ paths:
                 -   WikiPageAttachment
         post:
             description:
-                Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`WikiPageAttachment`) with the metadata.
+                Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`wikiPageAttachment`) with the metadata.
             operationId: postWikiPageWikiPageAttachment
             parameters:
                 -   in: path
@@ -19798,11 +19798,11 @@ paths:
                     multipart/form-data:
                         schema:
                             properties:
-                                WikiPageAttachment:
-                                    $ref: "#/components/schemas/WikiPageAttachment"
                                 file:
                                     format: binary
                                     type: string
+                                wikiPageAttachment:
+                                    $ref: "#/components/schemas/WikiPageAttachment"
                             type: object
             responses:
                 200:

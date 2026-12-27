@@ -5,14 +5,17 @@
 
 package com.liferay.staging.processes.web.internal.portlet.action;
 
+import com.liferay.exportimport.kernel.lar.ExportImportHelper;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.SessionTreeJSClicks;
 import com.liferay.portal.kernel.util.WebKeys;
 
+import jakarta.portlet.ActionRequest;
 import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,6 +53,24 @@ public class ActionUtil {
 		throws Exception {
 
 		return getGroup(PortalUtil.getHttpServletRequest(portletRequest));
+	}
+
+	public static void setLayoutIdMap(
+		ActionRequest actionRequest, ExportImportHelper exportImportHelper) {
+
+		long groupId = ParamUtil.getLong(actionRequest, "groupId");
+		boolean privateLayout = ParamUtil.getBoolean(
+			actionRequest, "privateLayout");
+
+		String treeId = ParamUtil.getString(actionRequest, "treeId");
+
+		actionRequest.setAttribute(
+			"layoutIdMap",
+			exportImportHelper.getSelectedLayoutsJSON(
+				groupId, privateLayout,
+				SessionTreeJSClicks.getOpenNodes(
+					PortalUtil.getHttpServletRequest(actionRequest),
+					treeId + "SelectedNode")));
 	}
 
 }

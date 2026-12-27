@@ -13,8 +13,6 @@ package com.liferay.portal.kernel.servlet;
  */
 public interface HttpMethods {
 
-	public static final String CONNECT = "CONNECT";
-
 	public static final String DELETE = "DELETE";
 
 	public static final String GET = "GET";
@@ -26,7 +24,5 @@ public interface HttpMethods {
 	public static final String POST = "POST";
 
 	public static final String PUT = "PUT";
-
-	public static final String TRACE = "TRACE";
 
 }

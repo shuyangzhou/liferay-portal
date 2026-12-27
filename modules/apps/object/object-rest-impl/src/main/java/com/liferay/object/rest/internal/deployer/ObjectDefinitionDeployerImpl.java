@@ -228,8 +228,9 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 
 		return new CommentResourceImpl(
 			_commentManager, _discussionPermission, _dtoConverterRegistry,
-			objectDefinition, _objectDefinitionLocalService,
-			_objectEntryLocalService, _objectEntryManagerRegistry);
+			_objectDefinitionIdsMap.get(objectDefinition.getRESTContextPath()),
+			_objectDefinitionLocalService, _objectEntryLocalService,
+			_objectEntryManagerRegistry);
 	}
 
 	private ObjectEntryResourceImpl _createObjectEntryResourceImpl(
@@ -1101,6 +1102,9 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 					restContextPath, _collaboratorResourcePropertiesMap,
 					(Map)_collaboratorResourceServiceRegistrationsMap);
 				_updateServiceRegistrationProperties(
+					restContextPath, _commentResourcePropertiesMap,
+					(Map)_commentResourceServiceRegistrations);
+				_updateServiceRegistrationProperties(
 					restContextPath, _objectEntryResourcePropertiesMap,
 					(Map)_objectEntryResourceServiceRegistrationsMap);
 			}
@@ -1169,6 +1173,13 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 		serviceRegistration1 =
 			_collaboratorResourceServiceRegistrationsMap.remove(
 				restContextPath);
+
+		if (serviceRegistration1 != null) {
+			serviceRegistration1.unregister();
+		}
+
+		serviceRegistration1 = _commentResourceServiceRegistrations.remove(
+			restContextPath);
 
 		if (serviceRegistration1 != null) {
 			serviceRegistration1.unregister();

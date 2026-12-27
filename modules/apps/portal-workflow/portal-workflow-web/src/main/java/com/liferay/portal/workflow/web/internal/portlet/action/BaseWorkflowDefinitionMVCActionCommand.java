@@ -7,7 +7,7 @@ package com.liferay.portal.workflow.web.internal.portlet.action;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NoSuchRoleException;
-import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
@@ -105,7 +105,7 @@ public abstract class BaseWorkflowDefinitionMVCActionCommand
 	}
 
 	protected String getSuccessMessage(ActionRequest actionRequest) {
-		return LanguageUtil.get(
+		return language.get(
 			getResourceBundle(actionRequest), "workflow-updated-successfully");
 	}
 
@@ -116,7 +116,7 @@ public abstract class BaseWorkflowDefinitionMVCActionCommand
 
 		String value = StringPool.BLANK;
 
-		for (Locale locale : LanguageUtil.getAvailableLocales()) {
+		for (Locale locale : language.getAvailableLocales()) {
 			String languageId = LocaleUtil.toLanguageId(locale);
 			String title = titleMap.get(locale);
 
@@ -162,6 +162,9 @@ public abstract class BaseWorkflowDefinitionMVCActionCommand
 
 		actionRequest.setAttribute(WebKeys.REDIRECT, portletURL.toString());
 	}
+
+	@Reference
+	protected Language language;
 
 	@Reference
 	protected Portal portal;

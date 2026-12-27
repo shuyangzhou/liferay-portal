@@ -101,12 +101,15 @@ public class DDMFieldAttributeUpgradeProcess extends UpgradeProcess {
 					while (resultSet.next()) {
 						long companyId = resultSet.getLong("companyId");
 
+						String oldLargeAttributeValue = resultSet.getString(
+							"largeAttributeValue");
+						String oldSmallAttributeValue = resultSet.getString(
+							"smallAttributeValue");
+
 						String largeAttributeValue = _transform(
-							companyId,
-							resultSet.getString("largeAttributeValue"));
+							companyId, oldLargeAttributeValue);
 						String smallAttributeValue = _transform(
-							companyId,
-							resultSet.getString("smallAttributeValue"));
+							companyId, oldSmallAttributeValue);
 
 						if ((smallAttributeValue != null) &&
 							(smallAttributeValue.length() > 255)) {
@@ -114,6 +117,14 @@ public class DDMFieldAttributeUpgradeProcess extends UpgradeProcess {
 							largeAttributeValue = smallAttributeValue;
 
 							smallAttributeValue = null;
+						}
+
+						if (Objects.equals(
+								largeAttributeValue, oldLargeAttributeValue) &&
+							Objects.equals(
+								smallAttributeValue, oldSmallAttributeValue)) {
+
+							continue;
 						}
 
 						preparedStatement2.setString(1, largeAttributeValue);

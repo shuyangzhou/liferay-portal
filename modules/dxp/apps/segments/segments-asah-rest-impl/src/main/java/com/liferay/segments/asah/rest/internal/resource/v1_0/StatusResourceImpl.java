@@ -5,13 +5,11 @@
 
 package com.liferay.segments.asah.rest.internal.resource.v1_0;
 
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.segments.asah.rest.dto.v1_0.Experiment;
 import com.liferay.segments.asah.rest.dto.v1_0.Status;
+import com.liferay.segments.asah.rest.internal.util.ExperimentUtil;
 import com.liferay.segments.asah.rest.resource.v1_0.StatusResource;
 import com.liferay.segments.constants.SegmentsExperimentConstants;
-import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.service.SegmentsExperimentService;
 
 import jakarta.ws.rs.ClientErrorException;
@@ -34,16 +32,7 @@ public class StatusResourceImpl extends BaseStatusResourceImpl {
 			Long segmentsExperimentKey, Status status)
 		throws Exception {
 
-		ServiceContext serviceContext =
-			ServiceContextThreadLocal.popServiceContext();
-
-		if (serviceContext == null) {
-			serviceContext = new ServiceContext();
-		}
-
-		serviceContext.setAttribute("updateAsah", Boolean.FALSE);
-
-		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+		ExperimentUtil.disableUpdateAsah();
 
 		SegmentsExperimentConstants.Status segmentsExperimentConstantsStatus =
 			SegmentsExperimentConstants.Status.parse(status.getStatus());
@@ -52,35 +41,11 @@ public class StatusResourceImpl extends BaseStatusResourceImpl {
 			throw new ClientErrorException("Experiment status is invalid", 422);
 		}
 
-		return _toExperiment(
+		return ExperimentUtil.toExperiment(
 			_segmentsExperimentService.updateSegmentsExperimentStatus(
 				String.valueOf(segmentsExperimentKey),
 				status.getWinnerVariantId(),
 				segmentsExperimentConstantsStatus.getValue()));
-	}
-
-	private Experiment _toExperiment(SegmentsExperiment segmentsExperiment) {
-		return new Experiment() {
-			{
-				setDateCreated(segmentsExperiment::getCreateDate);
-				setDateModified(segmentsExperiment::getModifiedDate);
-				setDescription(segmentsExperiment::getDescription);
-				setId(segmentsExperiment::getSegmentsExperimentKey);
-				setName(segmentsExperiment::getName);
-				setSiteId(segmentsExperiment::getGroupId);
-				setStatus(
-					() -> {
-						SegmentsExperimentConstants.Status
-							segmentsExperimentConstantsStatus =
-								SegmentsExperimentConstants.Status.valueOf(
-									segmentsExperiment.getStatus());
-
-						return segmentsExperimentConstantsStatus.toString();
-					});
-				setWinnerVariantId(
-					segmentsExperiment::getWinnerSegmentsExperienceId);
-			}
-		};
 	}
 
 	@Reference

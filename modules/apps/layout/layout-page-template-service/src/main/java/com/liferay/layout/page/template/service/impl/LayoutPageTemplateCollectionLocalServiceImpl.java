@@ -18,6 +18,7 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServ
 import com.liferay.layout.page.template.service.base.LayoutPageTemplateCollectionLocalServiceBaseImpl;
 import com.liferay.layout.validator.LayoutValidator;
 import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
@@ -391,6 +392,8 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 
 		return UniqueUtil.getUniqueValue(
 			"copy",
+			ModelHintsUtil.getMaxLength(
+				LayoutPageTemplateEntry.class.getName(), "name"),
 			uniqueValue -> {
 				LayoutPageTemplateCollection layoutPageTemplateCollection =
 					layoutPageTemplateCollectionPersistence.fetchByG_P_N_T(
@@ -505,6 +508,11 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 
 		int count = 0;
 
+		int layoutPageTemplateCollectionKeyMaxLength =
+			ModelHintsUtil.getMaxLength(
+				LayoutPageTemplateCollection.class.getName(),
+				"layoutPageTemplateCollectionKey");
+
 		while (true) {
 			LayoutPageTemplateCollection layoutPageTemplateCollection =
 				layoutPageTemplateCollectionPersistence.fetchByG_LPTCK_T(
@@ -514,8 +522,14 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 				return curLayoutPageTemplateCollectionKey;
 			}
 
+			String suffix = StringPool.DASH + count++;
+
+			int endIndex = Math.min(
+				layoutPageTemplateCollectionKey.length(),
+				layoutPageTemplateCollectionKeyMaxLength - suffix.length());
+
 			curLayoutPageTemplateCollectionKey =
-				curLayoutPageTemplateCollectionKey + CharPool.DASH + count++;
+				layoutPageTemplateCollectionKey.substring(0, endIndex) + suffix;
 		}
 	}
 

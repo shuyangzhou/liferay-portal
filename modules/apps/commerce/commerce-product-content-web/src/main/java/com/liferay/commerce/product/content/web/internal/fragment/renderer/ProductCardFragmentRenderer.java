@@ -5,10 +5,8 @@
 
 package com.liferay.commerce.product.content.web.internal.fragment.renderer;
 
-import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.constants.CommerceWebKeys;
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.helper.CommerceAccountHelper;
 import com.liferay.commerce.product.constants.CPWebKeys;
 import com.liferay.commerce.product.content.constants.CPContentWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
@@ -17,7 +15,6 @@ import com.liferay.commerce.product.helper.CPDefinitionHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.permission.CommerceProductViewPermission;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
@@ -39,7 +36,6 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -72,16 +68,12 @@ public class ProductCardFragmentRenderer implements FragmentRenderer {
 		FragmentRendererContext fragmentRendererContext) {
 
 		try {
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
+			return _jsonFactory.createJSONObject(
 				StringUtil.read(
 					getClass(),
 					"/com/liferay/commerce/product/content/web/internal" +
 						"/fragment/renderer/product_card/dependencies" +
 							"/configuration.json"));
-
-			return _fragmentEntryConfigurationParser.translateConfiguration(
-				jsonObject,
-				ResourceBundleUtil.getBundle("content.Language", getClass()));
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {
@@ -171,13 +163,10 @@ public class ProductCardFragmentRenderer implements FragmentRenderer {
 				_servletContext.getRequestDispatcher(
 					"/fragment/renderer/product_card/page.jsp");
 
-			long groupId = _portal.getScopeGroupId(httpServletRequest);
-
 			httpServletRequest.setAttribute(
 				CPWebKeys.CP_CATALOG_ENTRY,
 				_cpDefinitionHelper.getCPCatalogEntry(
-					_getAccountEntryId(groupId, httpServletRequest), groupId,
-					cpDefinition.getCPDefinitionId(),
+					0, 0, cpDefinition.getCPDefinitionId(),
 					_portal.getLocale(httpServletRequest), false));
 
 			httpServletRequest.setAttribute(
@@ -259,25 +248,6 @@ public class ProductCardFragmentRenderer implements FragmentRenderer {
 		}
 	}
 
-	private long _getAccountEntryId(
-			long groupId, HttpServletRequest httpServletRequest)
-		throws PortalException {
-
-		long accountEntryId = 0;
-
-		AccountEntry accountEntry =
-			_commerceAccountHelper.getCurrentAccountEntry(
-				_commerceChannelLocalService.
-					getCommerceChannelGroupIdBySiteGroupId(groupId),
-				httpServletRequest);
-
-		if (accountEntry != null) {
-			accountEntryId = accountEntry.getAccountEntryId();
-		}
-
-		return accountEntryId;
-	}
-
 	private boolean _isEditMode(HttpServletRequest httpServletRequest) {
 		HttpServletRequest originalHttpServletRequest =
 			_portal.getOriginalServletRequest(httpServletRequest);
@@ -303,12 +273,6 @@ public class ProductCardFragmentRenderer implements FragmentRenderer {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ProductCardFragmentRenderer.class);
-
-	@Reference
-	private CommerceAccountHelper _commerceAccountHelper;
-
-	@Reference
-	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommerceProductViewPermission _commerceProductViewPermission;

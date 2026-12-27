@@ -7,7 +7,6 @@ package com.liferay.digital.sales.room.web.internal.display.context;
 
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.digital.sales.room.web.internal.constants.DSRSiteInitializerFDSNames;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,12 +21,9 @@ public class ViewAnalyticsDocumentsStatisticsAnalyticsSectionDisplayContext
 
 	public ViewAnalyticsDocumentsStatisticsAnalyticsSectionDisplayContext(
 		AnalyticsSettingsManager analyticsSettingsManager,
-		HttpServletRequest httpServletRequest,
-		ObjectDefinition objectDefinition) {
+		HttpServletRequest httpServletRequest) {
 
-		super(
-			analyticsSettingsManager, null, null, null, httpServletRequest,
-			objectDefinition);
+		super(analyticsSettingsManager, null, null, null, httpServletRequest);
 	}
 
 	@Override

@@ -39,12 +39,8 @@ public interface WebDAVRequest {
 
 	public boolean isAppleDoubleRequest();
 
-	public boolean isLitmus();
-
 	public boolean isMac();
 
 	public boolean isManualCheckInRequired();
-
-	public boolean isWindows();
 
 }

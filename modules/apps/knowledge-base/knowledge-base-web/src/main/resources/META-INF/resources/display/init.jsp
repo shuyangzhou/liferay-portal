@@ -8,8 +8,6 @@
 <%@ include file="/init.jsp" %>
 
 <%
-PortalPreferences portalPreferences = PortletPreferencesFactoryUtil.getPortalPreferences(liferayPortletRequest);
-
 String portletResource = ParamUtil.getString(request, "portletResource");
 
 KBDisplayPortletInstanceConfiguration kbDisplayPortletInstanceConfiguration = ConfigurationProviderUtil.getPortletInstanceConfiguration(KBDisplayPortletInstanceConfiguration.class, themeDisplay);

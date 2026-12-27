@@ -52,14 +52,18 @@ public abstract class BaseJSPSectionFragmentRenderer<T>
 		}
 
 		try {
-			RequestDispatcher requestDispatcher =
-				servletContext.getRequestDispatcher(getJSPPath());
-
 			T displayContext = getDisplayContext(httpServletRequest);
+
+			if (displayContext == null) {
+				return;
+			}
 
 			Class<?> clazz = displayContext.getClass();
 
 			httpServletRequest.setAttribute(clazz.getName(), displayContext);
+
+			RequestDispatcher requestDispatcher =
+				servletContext.getRequestDispatcher(getJSPPath());
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}

@@ -49,7 +49,6 @@ import org.osgi.service.component.annotations.Reference;
 	property = {
 		"jakarta.portlet.name=" + BlogsPortletKeys.BLOGS,
 		"jakarta.portlet.name=" + BlogsPortletKeys.BLOGS_ADMIN,
-		"jakarta.portlet.name=" + BlogsPortletKeys.BLOGS_AGGREGATOR,
 		"mvc.command.name=/blogs/edit_entry"
 	},
 	service = MVCRenderCommand.class

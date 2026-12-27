@@ -102,7 +102,12 @@ public class PunchOutSessionResourceImpl
 			commerceChannel.getGroupId(),
 			PunchOutActionKeys.START_PUNCH_OUT_SESSION);
 
-		if (!_punchOutEnabled(commerceChannel.getGroupId())) {
+		PunchOutConfiguration punchOutConfiguration = _getPunchOutConfiguration(
+			commerceChannel.getGroupId());
+
+		if ((punchOutConfiguration == null) ||
+			!punchOutConfiguration.enabled()) {
+
 			_log.error(
 				"Punch out request is not allowed. Punch out is disabled for " +
 					"channel " + commerceChannel.getName());
@@ -209,8 +214,8 @@ public class PunchOutSessionResourceImpl
 
 		punchOutSession.setPunchOutStartURL(
 			() -> {
-				String punchOutStartURL = _getPunchOutStartURL(
-					commerceChannel.getGroupId());
+				String punchOutStartURL =
+					punchOutConfiguration.punchOutStartURL();
 
 				String url = URLEncoder.encode(
 					Base64.encodeToURL(punchOutAccessToken.getToken()),
@@ -373,17 +378,6 @@ public class PunchOutSessionResourceImpl
 		return null;
 	}
 
-	private String _getPunchOutStartURL(long commerceChannelGroupId) {
-		PunchOutConfiguration punchOutConfiguration = _getPunchOutConfiguration(
-			commerceChannelGroupId);
-
-		if (punchOutConfiguration == null) {
-			return null;
-		}
-
-		return punchOutConfiguration.punchOutStartURL();
-	}
-
 	private void _mergeCartItems(Cart cart, long groupId) throws Exception {
 		CommerceOrder commerceOrder =
 			_commerceOrderLocalService.fetchCommerceOrder(cart.getId());
@@ -404,29 +398,27 @@ public class PunchOutSessionResourceImpl
 			contextCompany.getCompanyId());
 
 		for (CartItem cartItem : cartItems) {
-			if (!commerceOrderItems.isEmpty()) {
-				boolean found = false;
+			boolean found = false;
 
-				for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
-					if (cartItem.getId() ==
-							commerceOrderItem.getCommerceOrderItemId()) {
+			for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
+				if (cartItem.getId() ==
+						commerceOrderItem.getCommerceOrderItemId()) {
 
-						found = true;
+					found = true;
 
-						_commerceOrderItemLocalService.updateCommerceOrderItem(
-							commerceOrder.getUserId(),
-							commerceOrderItem.getCommerceOrderItemId(),
-							BigDecimal.valueOf(cartItem.getQuantity()),
-							commerceContext,
-							_serviceContextHelper.getServiceContext(groupId));
+					_commerceOrderItemLocalService.updateCommerceOrderItem(
+						commerceOrder.getUserId(),
+						commerceOrderItem.getCommerceOrderItemId(),
+						BigDecimal.valueOf(cartItem.getQuantity()),
+						commerceContext,
+						_serviceContextHelper.getServiceContext(groupId));
 
-						break;
-					}
+					break;
 				}
+			}
 
-				if (found) {
-					continue;
-				}
+			if (found) {
+				continue;
 			}
 
 			_commerceOrderItemLocalService.addCommerceOrderItem(
@@ -439,39 +431,26 @@ public class PunchOutSessionResourceImpl
 		}
 
 		for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
-			if (cartItems.length > 0) {
-				boolean found = false;
+			boolean found = false;
 
-				for (CartItem cartItem : cartItems) {
-					if (cartItem.getId() ==
-							commerceOrderItem.getCommerceOrderItemId()) {
+			for (CartItem cartItem : cartItems) {
+				if (cartItem.getId() ==
+						commerceOrderItem.getCommerceOrderItemId()) {
 
-						found = true;
+					found = true;
 
-						break;
-					}
+					break;
 				}
+			}
 
-				if (found) {
-					continue;
-				}
+			if (found) {
+				continue;
 			}
 
 			_commerceOrderItemLocalService.deleteCommerceOrderItem(
 				commerceOrder.getUserId(),
 				commerceOrderItem.getCommerceOrderItemId());
 		}
-	}
-
-	private boolean _punchOutEnabled(long commerceChannelGroupId) {
-		PunchOutConfiguration punchOutConfiguration = _getPunchOutConfiguration(
-			commerceChannelGroupId);
-
-		if (punchOutConfiguration == null) {
-			return false;
-		}
-
-		return punchOutConfiguration.enabled();
 	}
 
 	private boolean _userBelongsToCart(long userId, long cartId) {

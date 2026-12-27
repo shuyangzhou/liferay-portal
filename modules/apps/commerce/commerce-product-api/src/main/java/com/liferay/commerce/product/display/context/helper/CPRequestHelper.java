@@ -29,12 +29,18 @@ public class CPRequestHelper extends BaseRequestHelper {
 		if (portletRequest instanceof RenderRequest) {
 			_renderRequest = (RenderRequest)portletRequest;
 		}
+		else {
+			_renderRequest = null;
+		}
 
 		Object portletResponse = httpServletRequest.getAttribute(
 			JavaConstants.JAKARTA_PORTLET_RESPONSE);
 
 		if (portletResponse instanceof RenderResponse) {
 			_renderResponse = (RenderResponse)portletResponse;
+		}
+		else {
+			_renderResponse = null;
 		}
 	}
 
@@ -51,15 +57,7 @@ public class CPRequestHelper extends BaseRequestHelper {
 		return _renderResponse;
 	}
 
-	public void setRenderRequest(RenderRequest renderRequest) {
-		_renderRequest = renderRequest;
-	}
-
-	public void setRenderResponse(RenderResponse renderResponse) {
-		_renderResponse = renderResponse;
-	}
-
-	private RenderRequest _renderRequest;
-	private RenderResponse _renderResponse;
+	private final RenderRequest _renderRequest;
+	private final RenderResponse _renderResponse;
 
 }

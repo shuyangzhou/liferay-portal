@@ -46,6 +46,10 @@ import com.liferay.object.model.ObjectEntryTable;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectFieldSetting;
 import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.model.ObjectView;
+import com.liferay.object.model.ObjectViewColumn;
+import com.liferay.object.model.ObjectViewFilterColumn;
+import com.liferay.object.model.ObjectViewSortColumn;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionLocalizationTable;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionLocalizationTableFactory;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTable;
@@ -55,7 +59,6 @@ import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.object.service.ObjectFilterLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.service.ObjectStateFlowLocalService;
-import com.liferay.object.service.ObjectStateTransitionLocalService;
 import com.liferay.object.service.ObjectValidationRuleLocalService;
 import com.liferay.object.service.ObjectViewLocalService;
 import com.liferay.object.service.base.ObjectFieldLocalServiceBaseImpl;
@@ -65,6 +68,10 @@ import com.liferay.object.service.persistence.ObjectFieldSettingPersistence;
 import com.liferay.object.service.persistence.ObjectLayoutColumnPersistence;
 import com.liferay.object.service.persistence.ObjectRelationshipPersistence;
 import com.liferay.object.service.persistence.ObjectValidationRuleSettingPersistence;
+import com.liferay.object.service.persistence.ObjectViewColumnPersistence;
+import com.liferay.object.service.persistence.ObjectViewFilterColumnPersistence;
+import com.liferay.object.service.persistence.ObjectViewPersistence;
+import com.liferay.object.service.persistence.ObjectViewSortColumnPersistence;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -909,8 +916,7 @@ public class ObjectFieldLocalServiceImpl
 				_objectFilterLocalService));
 		_objectFieldSettingContributors.put(
 			ObjectFieldSettingConstants.NAME_STATE_FLOW,
-			new StateFlowObjectFieldSettingContributor(
-				_objectStateTransitionLocalService));
+			new StateFlowObjectFieldSettingContributor());
 	}
 
 	private ObjectField _addObjectField(
@@ -1757,6 +1763,8 @@ public class ObjectFieldLocalServiceImpl
 		newObjectField.setName(name);
 		newObjectField.setState(state);
 
+		_updateObjectViews(newObjectField, oldObjectField);
+
 		newObjectField = objectFieldPersistence.update(newObjectField);
 
 		_addOrUpdateObjectFieldSettings(
@@ -1764,6 +1772,54 @@ public class ObjectFieldLocalServiceImpl
 			objectFieldSettings, oldObjectField);
 
 		return newObjectField;
+	}
+
+	private void _updateObjectViews(
+		ObjectField newObjectField, ObjectField oldObjectField) {
+
+		if (Objects.equals(
+				newObjectField.getName(), oldObjectField.getName())) {
+
+			return;
+		}
+
+		for (ObjectView objectView :
+				_objectViewPersistence.findByObjectDefinitionId(
+					newObjectField.getObjectDefinitionId())) {
+
+			for (ObjectViewColumn objectViewColumn :
+					_objectViewColumnPersistence.findByOVI_OFN(
+						objectView.getObjectViewId(),
+						oldObjectField.getName())) {
+
+				objectViewColumn.setObjectFieldName(newObjectField.getName());
+
+				_objectViewColumnPersistence.update(objectViewColumn);
+			}
+
+			for (ObjectViewFilterColumn objectViewFilterColumn :
+					_objectViewFilterColumnPersistence.findByOVI_OFN(
+						objectView.getObjectViewId(),
+						oldObjectField.getName())) {
+
+				objectViewFilterColumn.setObjectFieldName(
+					newObjectField.getName());
+
+				_objectViewFilterColumnPersistence.update(
+					objectViewFilterColumn);
+			}
+
+			for (ObjectViewSortColumn objectViewSortColumn :
+					_objectViewSortColumnPersistence.findByOVI_OFN(
+						objectView.getObjectViewId(),
+						oldObjectField.getName())) {
+
+				objectViewSortColumn.setObjectFieldName(
+					newObjectField.getName());
+
+				_objectViewSortColumnPersistence.update(objectViewSortColumn);
+			}
+		}
 	}
 
 	private void _updateResourcePermission(
@@ -2246,10 +2302,6 @@ public class ObjectFieldLocalServiceImpl
 	private ObjectStateFlowLocalService _objectStateFlowLocalService;
 
 	@Reference
-	private ObjectStateTransitionLocalService
-		_objectStateTransitionLocalService;
-
-	@Reference
 	private ObjectValidationRuleLocalService _objectValidationRuleLocalService;
 
 	@Reference
@@ -2257,7 +2309,20 @@ public class ObjectFieldLocalServiceImpl
 		_objectValidationRuleSettingPersistence;
 
 	@Reference
+	private ObjectViewColumnPersistence _objectViewColumnPersistence;
+
+	@Reference
+	private ObjectViewFilterColumnPersistence
+		_objectViewFilterColumnPersistence;
+
+	@Reference
 	private ObjectViewLocalService _objectViewLocalService;
+
+	@Reference
+	private ObjectViewPersistence _objectViewPersistence;
+
+	@Reference
+	private ObjectViewSortColumnPersistence _objectViewSortColumnPersistence;
 
 	@Reference
 	private PLOEntryLocalService _ploEntryLocalService;

@@ -39,18 +39,6 @@ public class MBCategoryPermission {
 	}
 
 	public static boolean contains(
-			PermissionChecker permissionChecker, long categoryId,
-			String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<MBCategory> modelResourcePermission =
-			_categoryModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, categoryId, actionId);
-	}
-
-	public static boolean contains(
 			PermissionChecker permissionChecker, MBCategory category,
 			String actionId)
 		throws PortalException {

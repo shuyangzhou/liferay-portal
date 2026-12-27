@@ -83,6 +83,30 @@ public class PortalInstanceBatchEngineImportTaskExceptionHandler
 			batchEngineImportTask.getUserId());
 	}
 
+	private String _getCompanyErrorMessageKey(Exception exception) {
+		Throwable throwable = exception.getCause();
+
+		if ((exception instanceof CompanyNameException) ||
+			(throwable instanceof CompanyNameException)) {
+
+			return "please-enter-a-valid-name";
+		}
+
+		if ((exception instanceof CompanyVirtualHostException) ||
+			(throwable instanceof CompanyVirtualHostException)) {
+
+			return "please-enter-a-valid-virtual-host";
+		}
+
+		if ((exception instanceof CompanyWebIdException) ||
+			(throwable instanceof CompanyWebIdException)) {
+
+			return "please-enter-a-valid-web-id";
+		}
+
+		return null;
+	}
+
 	private String _getCopyErrorMessageKey(Exception exception) {
 		if (exception instanceof IllegalArgumentException) {
 			String message = GetterUtil.getString(exception.getMessage());
@@ -108,27 +132,7 @@ public class PortalInstanceBatchEngineImportTaskExceptionHandler
 			return null;
 		}
 
-		Throwable throwable = exception.getCause();
-
-		if ((exception instanceof CompanyNameException) ||
-			(throwable instanceof CompanyNameException)) {
-
-			return "please-enter-a-valid-name";
-		}
-
-		if ((exception instanceof CompanyVirtualHostException) ||
-			(throwable instanceof CompanyVirtualHostException)) {
-
-			return "please-enter-a-valid-virtual-host";
-		}
-
-		if ((exception instanceof CompanyWebIdException) ||
-			(throwable instanceof CompanyWebIdException)) {
-
-			return "please-enter-a-valid-web-id";
-		}
-
-		return null;
+		return _getCompanyErrorMessageKey(exception);
 	}
 
 	private String _getErrorMessageKey(
@@ -275,27 +279,7 @@ public class PortalInstanceBatchEngineImportTaskExceptionHandler
 			return null;
 		}
 
-		Throwable throwable = exception.getCause();
-
-		if ((exception instanceof CompanyNameException) ||
-			(throwable instanceof CompanyNameException)) {
-
-			return "please-enter-a-valid-name";
-		}
-
-		if ((exception instanceof CompanyVirtualHostException) ||
-			(throwable instanceof CompanyVirtualHostException)) {
-
-			return "please-enter-a-valid-virtual-host";
-		}
-
-		if ((exception instanceof CompanyWebIdException) ||
-			(throwable instanceof CompanyWebIdException)) {
-
-			return "please-enter-a-valid-web-id";
-		}
-
-		return null;
+		return _getCompanyErrorMessageKey(exception);
 	}
 
 	private String _getOperationType(

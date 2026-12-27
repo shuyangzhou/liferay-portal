@@ -46,16 +46,8 @@ public class DummyHttpServletResponse implements HttpServletResponse {
 		return null;
 	}
 
-	public String encodeRedirectUrl(String url) {
-		return null;
-	}
-
 	@Override
 	public String encodeURL(String url) {
-		return null;
-	}
-
-	public String encodeUrl(String url) {
 		return null;
 	}
 
@@ -176,9 +168,6 @@ public class DummyHttpServletResponse implements HttpServletResponse {
 
 	@Override
 	public void setStatus(int status) {
-	}
-
-	public void setStatus(int status, String message) {
 	}
 
 }

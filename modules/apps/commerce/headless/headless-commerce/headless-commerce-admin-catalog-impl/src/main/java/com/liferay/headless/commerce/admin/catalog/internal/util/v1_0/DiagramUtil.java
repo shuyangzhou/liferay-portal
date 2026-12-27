@@ -48,7 +48,7 @@ public class DiagramUtil {
 			UniqueFileNameProvider uniqueFileNameProvider)
 		throws Exception {
 
-		diagram = _addOrUpdateDiagramImage(
+		cpDefinitionId = _addOrUpdateDiagramImage(
 			ClassNameLocalServiceUtil.getClassNameId(
 				CPDefinition.class.getName()),
 			cpDefinitionId, companyId, cpAttachmentFileEntryService,
@@ -56,11 +56,8 @@ public class DiagramUtil {
 			cpOptionService, diagram, groupId, locale, serviceContextHelper,
 			uniqueFileNameProvider);
 
-		return csDiagramSettingService.addCSDiagramSetting(
-			cpDefinitionId, GetterUtil.getLong(diagram.getImageId()),
-			GetterUtil.getString(diagram.getColor()),
-			GetterUtil.getDouble(diagram.getRadius()),
-			GetterUtil.getString(diagram.getType(), "diagram.type.default"));
+		return _addCSDiagramSetting(
+			cpDefinitionId, csDiagramSettingService, diagram);
 	}
 
 	public static CSDiagramSetting addOrUpdateCSDiagramSetting(
@@ -107,13 +104,24 @@ public class DiagramUtil {
 			UniqueFileNameProvider uniqueFileNameProvider)
 		throws Exception {
 
-		diagram = _addOrUpdateDiagramImage(
+		long cpDefinitionId = _addOrUpdateDiagramImage(
 			ClassNameLocalServiceUtil.getClassNameId(
 				CPDefinition.class.getName()),
 			csDiagramSetting.getCPDefinitionId(), companyId,
 			cpAttachmentFileEntryService, cpDefinitionOptionRelService,
 			cpDefinitionOptionValueRelService, cpOptionService, diagram,
 			groupId, locale, serviceContextHelper, uniqueFileNameProvider);
+
+		if (csDiagramSetting.getCPDefinitionId() != cpDefinitionId) {
+			csDiagramSetting =
+				csDiagramSettingService.fetchCSDiagramSettingByCPDefinitionId(
+					cpDefinitionId);
+
+			if (csDiagramSetting == null) {
+				return _addCSDiagramSetting(
+					cpDefinitionId, csDiagramSettingService, diagram);
+			}
+		}
 
 		return csDiagramSettingService.updateCSDiagramSetting(
 			csDiagramSetting.getCSDiagramSettingId(),
@@ -128,7 +136,19 @@ public class DiagramUtil {
 				diagram.getType(), csDiagramSetting.getType()));
 	}
 
-	private static Diagram _addOrUpdateDiagramImage(
+	private static CSDiagramSetting _addCSDiagramSetting(
+			long cpDefinitionId,
+			CSDiagramSettingService csDiagramSettingService, Diagram diagram)
+		throws Exception {
+
+		return csDiagramSettingService.addCSDiagramSetting(
+			cpDefinitionId, GetterUtil.getLong(diagram.getImageId()),
+			GetterUtil.getString(diagram.getColor()),
+			GetterUtil.getDouble(diagram.getRadius()),
+			GetterUtil.getString(diagram.getType(), "diagram.type.default"));
+	}
+
+	private static long _addOrUpdateDiagramImage(
 			long classNameId, long classPK, long companyId,
 			CPAttachmentFileEntryService cpAttachmentFileEntryService,
 			CPDefinitionOptionRelService cpDefinitionOptionRelService,
@@ -153,7 +173,7 @@ public class DiagramUtil {
 					diagram.setImageId(() -> 0L);
 				}
 
-				return diagram;
+				return classPK;
 			}
 
 			CPAttachmentFileEntry cpAttachmentFileEntry =
@@ -169,27 +189,21 @@ public class DiagramUtil {
 					cpAttachmentFileEntry::getCPAttachmentFileEntryId);
 			}
 
-			return diagram;
+			return classPK;
 		}
 
-		diagram.setImageId(
-			() -> {
-				CPAttachmentFileEntry cpAttachmentFileEntry =
-					AttachmentUtil.addOrUpdateCPAttachmentFileEntry(
-						cpAttachmentFileEntryService,
-						cpDefinitionOptionRelService,
-						cpDefinitionOptionValueRelService, cpOptionService,
-						uniqueFileNameProvider, diagram.getAttachmentBase64(),
-						classNameId, classPK,
-						CSDiagramSettingsConstants.TYPE_DIAGRAM,
-						_getDiagramServiceContext(
-							companyId, diagram, groupId, locale,
-							serviceContextHelper));
+		CPAttachmentFileEntry cpAttachmentFileEntry =
+			AttachmentUtil.addOrUpdateCPAttachmentFileEntry(
+				cpAttachmentFileEntryService, cpDefinitionOptionRelService,
+				cpDefinitionOptionValueRelService, cpOptionService,
+				uniqueFileNameProvider, diagram.getAttachmentBase64(),
+				classNameId, classPK, CSDiagramSettingsConstants.TYPE_DIAGRAM,
+				_getDiagramServiceContext(
+					companyId, diagram, groupId, locale, serviceContextHelper));
 
-				return cpAttachmentFileEntry.getCPAttachmentFileEntryId();
-			});
+		diagram.setImageId(cpAttachmentFileEntry::getCPAttachmentFileEntryId);
 
-		return diagram;
+		return cpAttachmentFileEntry.getClassPK();
 	}
 
 	private static ServiceContext _getDiagramServiceContext(

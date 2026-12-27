@@ -39,7 +39,7 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.PasswordPolicy;
 import com.liferay.portal.kernel.model.RememberMeToken;
@@ -2436,8 +2436,8 @@ public class UserLocalServiceTest {
 				sessionID);
 
 			ServiceRegistration<?> serviceRegistration =
-				_bundleContext.registerService(
-					ModelListener.class,
+				ModelListenerRegistrationUtil.register(
+					_bundleContext,
 					new BaseModelListener<User>() {
 
 						@Override

@@ -10,7 +10,6 @@ import com.liferay.portal.workflow.metrics.rest.dto.v1_0.GenericError;
 
 import jakarta.ws.rs.ext.ExceptionMapper;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
@@ -35,15 +34,8 @@ public class SLAStopNodeKeysExceptionMapper
 		WorkflowMetricsSLADefinitionStopNodeKeysException
 			workflowMetricsSLADefinitionStopNodeKeysException) {
 
-		return Collections.singletonList(
-			new GenericError() {
-				{
-					setFieldName(() -> "stopNodeKeys");
-					setMessage(
-						() -> SLAStopNodeKeysExceptionMapper.this.getMessage(
-							"the-stop-node-field-cannot-be-empty"));
-				}
-			});
+		return getGenericErrors(
+			"stopNodeKeys", "the-stop-node-field-cannot-be-empty");
 	}
 
 }

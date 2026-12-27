@@ -65,11 +65,6 @@ public class ViewAllTasksJSPSectionFragmentRenderer
 			_objectStateLocalService, _roleService);
 	}
 
-	@Override
-	protected String getJSPPath() {
-		return "/view_all_tasks.jsp";
-	}
-
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;
 

@@ -5,6 +5,7 @@
 
 package com.liferay.bean.portlet.registration.portlet.xml;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.DocumentException;
 import com.liferay.portal.kernel.xml.Element;
@@ -13,34 +14,50 @@ import com.liferay.portal.kernel.xml.UnsecureSAXReaderUtil;
 import java.net.URL;
 
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author Neil Griffin
  */
 public class DisplayDescriptorParser {
 
-	public static Map<String, String> parse(URL displayDescriptorURL)
+	public static Map<String, Set<String>> parse(URL displayDescriptorURL)
 		throws DocumentException {
 
-		Map<String, String> displayCategoryMap = new HashMap<>();
+		Map<String, Set<String>> displayCategoriesMap = new HashMap<>();
 
 		Document document = UnsecureSAXReaderUtil.read(
 			displayDescriptorURL, true);
 
-		Element rootElement = document.getRootElement();
+		_collectDisplayCategories(
+			displayCategoriesMap, document.getRootElement(), StringPool.BLANK);
 
-		for (Element categoryElement : rootElement.elements("category")) {
-			String categoryName = categoryElement.attributeValue("name");
+		return displayCategoriesMap;
+	}
+
+	private static void _collectDisplayCategories(
+		Map<String, Set<String>> displayCategoriesMap, Element element,
+		String parentPath) {
+
+		for (Element categoryElement : element.elements("category")) {
+			String categoryPath =
+				parentPath + categoryElement.attributeValue("name");
 
 			for (Element portletElement : categoryElement.elements("portlet")) {
-				String portletId = portletElement.attributeValue("id");
+				Set<String> displayCategories =
+					displayCategoriesMap.computeIfAbsent(
+						portletElement.attributeValue("id"),
+						portletId -> new LinkedHashSet<>());
 
-				displayCategoryMap.put(portletId, categoryName);
+				displayCategories.add(categoryPath);
 			}
-		}
 
-		return displayCategoryMap;
+			_collectDisplayCategories(
+				displayCategoriesMap, categoryElement,
+				categoryPath + StringPool.DOUBLE_SLASH);
+		}
 	}
 
 }

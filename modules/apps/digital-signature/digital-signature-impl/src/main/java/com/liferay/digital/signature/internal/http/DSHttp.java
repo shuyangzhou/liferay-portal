@@ -8,6 +8,7 @@ package com.liferay.digital.signature.internal.http;
 import com.liferay.digital.signature.configuration.DigitalSignatureConfiguration;
 import com.liferay.digital.signature.configuration.DigitalSignatureConfigurationUtil;
 import com.liferay.digital.signature.constants.DigitalSignatureConstants;
+import com.liferay.digital.signature.internal.exception.DSHttpException;
 import com.liferay.digital.signature.internal.web.cache.DSAccessTokenWebCacheItem;
 import com.liferay.petra.function.RetryableUnsafeSupplier;
 import com.liferay.petra.reflect.ReflectionUtil;
@@ -16,13 +17,14 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.kernel.util.Validator;
 
+import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 
 import org.osgi.service.component.annotations.Component;
@@ -95,8 +97,10 @@ public class DSHttp {
 			DigitalSignatureConfigurationUtil.getSettingsLocator(
 				companyId, groupId));
 
-		if (Validator.isNotNull(jsonObject.getString("error"))) {
-			throw new PortalException(jsonObject.getString("error"));
+		if (jsonObject == null) {
+			throw new PortalException(
+				"Unable to get a DocuSign access token for company " +
+					companyId);
 		}
 
 		return jsonObject.getString("access_token");
@@ -156,8 +160,12 @@ public class DSHttp {
 				digitalSignatureConfiguration.apiAccountId(), "/", location));
 		options.setMethod(method);
 
-		int maxRetries = _getMaxRetries(
-			digitalSignatureConfiguration.httpTimeout());
+		int maxRetries = 0;
+
+		if (method != Http.Method.POST) {
+			maxRetries = _getMaxRetries(
+				digitalSignatureConfiguration.httpTimeout());
+		}
 
 		options.setTimeout(
 			digitalSignatureConfiguration.httpTimeout() / (maxRetries + 1));
@@ -169,7 +177,7 @@ public class DSHttp {
 						ReflectionUtil.throwException(exception);
 					}
 
-					if (_log.isWarnEnabled()) {
+					if (_log.isWarnEnabled() && (retryCount <= curMaxRetries)) {
 						_log.warn(
 							StringBundler.concat(
 								"Retrying DocuSign call ",
@@ -180,7 +188,11 @@ public class DSHttp {
 				},
 				true, maxRetries, 0, () -> _http.URLtoByteArray(options));
 
-		return retryableUnsafeSupplier.get();
+		byte[] bytes = retryableUnsafeSupplier.get();
+
+		_validateResponse(bytes, options.getResponse());
+
+		return bytes;
 	}
 
 	private boolean _isSocketTimeout(Throwable throwable) {
@@ -193,6 +205,29 @@ public class DSHttp {
 		}
 
 		return false;
+	}
+
+	private void _validateResponse(byte[] bytes, Http.Response response)
+		throws Exception {
+
+		if (response.getResponseCode() < HttpURLConnection.HTTP_BAD_REQUEST) {
+			return;
+		}
+
+		String body = (bytes == null) ? null : new String(bytes);
+
+		if (!JSONUtil.isJSONObject(body)) {
+			throw new DSHttpException(
+				null,
+				"DocuSign answered with status " + response.getResponseCode());
+		}
+
+		JSONObject jsonObject = _jsonFactory.createJSONObject(body);
+
+		String errorCode = jsonObject.getString("errorCode");
+
+		throw new DSHttpException(
+			errorCode, errorCode + ": " + jsonObject.getString("message"));
 	}
 
 	private static final int _MAX_RETRIES = 2;

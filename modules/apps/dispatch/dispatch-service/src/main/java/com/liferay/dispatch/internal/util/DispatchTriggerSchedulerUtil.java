@@ -6,11 +6,13 @@
 package com.liferay.dispatch.internal.util;
 
 import com.liferay.dispatch.constants.DispatchConstants;
+import com.liferay.dispatch.exception.DispatchTriggerEndDateException;
 import com.liferay.dispatch.exception.DispatchTriggerSchedulerException;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cluster.ClusterableContextThreadLocal;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.Message;
@@ -202,6 +204,53 @@ public class DispatchTriggerSchedulerUtil {
 		}
 
 		return true;
+	}
+
+	public static void validateSchedulerJob(
+			DispatchTrigger dispatchTrigger, TriggerFactory triggerFactory)
+		throws PortalException {
+
+		Date date = new Date();
+		Date endDate = dispatchTrigger.getEndDate();
+		Date startDate = dispatchTrigger.getStartDate();
+
+		if ((endDate != null) &&
+			(!endDate.after(date) || !endDate.after(startDate))) {
+
+			throw new DispatchTriggerEndDateException(
+				StringBundler.concat(
+					"End date ", endDate, " of dispatch trigger ",
+					dispatchTrigger.getDispatchTriggerId(),
+					" must be in the future and after start date ", startDate));
+		}
+
+		Trigger trigger = null;
+
+		try {
+			trigger = triggerFactory.createTrigger(
+				_getJobName(dispatchTrigger), _getGroupName(dispatchTrigger),
+				startDate, endDate, dispatchTrigger.getCronExpression(),
+				TimeZone.getTimeZone(dispatchTrigger.getTimeZoneId()));
+		}
+		catch (RuntimeException runtimeException) {
+			throw new DispatchTriggerSchedulerException(
+				StringBundler.concat(
+					"Invalid cron expression \"",
+					dispatchTrigger.getCronExpression(),
+					"\" for dispatch trigger ",
+					dispatchTrigger.getDispatchTriggerId()),
+				runtimeException);
+		}
+
+		if (trigger.getFireDateAfter(date) == null) {
+			throw new DispatchTriggerSchedulerException(
+				StringBundler.concat(
+					"Cron expression \"", dispatchTrigger.getCronExpression(),
+					"\" for dispatch trigger ",
+					dispatchTrigger.getDispatchTriggerId(),
+					" has no fire date between start date ", startDate,
+					" and end date ", endDate));
+		}
 	}
 
 	private static String _getGroupName(DispatchTrigger dispatchTrigger) {

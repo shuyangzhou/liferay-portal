@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.portlet.PortletBag;
 import com.liferay.portal.kernel.portlet.PortletBagPool;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.util.JavaConstants;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -27,17 +26,11 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
 
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Set;
-import java.util.jar.JarEntry;
-import java.util.jar.JarInputStream;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
@@ -48,22 +41,6 @@ import org.osgi.framework.FrameworkUtil;
  * @author James Lefeu
  */
 public class ServletContextUtil {
-
-	public static final String PATH_WEB_INF = "/WEB-INF";
-
-	public static final String URI_ATTRIBUTE =
-		ServletContextUtil.class.getName() + ".rootURI";
-
-	public static Set<String> getClassNames(ServletContext servletContext)
-		throws IOException {
-
-		Set<String> classNames = new HashSet<>();
-
-		_getClassNames(servletContext, "/WEB-INF/classes", classNames);
-		_getClassNames(servletContext, "/WEB-INF/lib", classNames);
-
-		return classNames;
-	}
 
 	public static long getLastModified(ServletContext servletContext) {
 		return getLastModified(servletContext, StringPool.SLASH);
@@ -103,60 +80,6 @@ public class ServletContextUtil {
 		return lastModified;
 	}
 
-	public static String getResourcePath(URL url) throws URISyntaxException {
-		URI uri = getResourceURI(url);
-
-		return uri.toString();
-	}
-
-	public static URI getResourceURI(URL url) throws URISyntaxException {
-		return new URI(url.getProtocol(), url.getPath(), null);
-	}
-
-	public static String getRootPath(ServletContext servletContext)
-		throws MalformedURLException {
-
-		return String.valueOf(getRootURI(servletContext));
-	}
-
-	public static URI getRootURI(ServletContext servletContext)
-		throws MalformedURLException {
-
-		URI rootURI = (URI)servletContext.getAttribute(URI_ATTRIBUTE);
-
-		if (rootURI != null) {
-			return rootURI;
-		}
-
-		try {
-			URL rootURL = servletContext.getResource(PATH_WEB_INF);
-
-			String path = rootURL.getPath();
-
-			int index = path.indexOf(PATH_WEB_INF);
-
-			if (index < 0) {
-				throw new MalformedURLException("Invalid URL " + rootURL);
-			}
-
-			if (index == 0) {
-				path = StringPool.SLASH;
-			}
-			else {
-				path = path.substring(0, index);
-			}
-
-			rootURI = new URI(rootURL.getProtocol(), path, null);
-
-			servletContext.setAttribute(URI_ATTRIBUTE, rootURI);
-		}
-		catch (URISyntaxException uriSyntaxException) {
-			throw new MalformedURLException(uriSyntaxException.getMessage());
-		}
-
-		return rootURI;
-	}
-
 	public static ServletContext getServletContext(Class<?> clazz) {
 		Snapshot<ServletContext> servletContextSnapshot =
 			_servletContextSnapshotClassValue.get(clazz);
@@ -184,69 +107,6 @@ public class ServletContextUtil {
 				liferayPortletConfig.getPortletId()));
 
 		return portletBag.getServletContext();
-	}
-
-	private static String _getClassName(String rootPath, String path) {
-		String className = path.substring(
-			0, path.length() - _EXT_CLASS.length());
-
-		if (rootPath != null) {
-			className = className.substring(rootPath.length() + 1);
-		}
-
-		return StringUtil.replace(className, CharPool.SLASH, CharPool.PERIOD);
-	}
-
-	private static void _getClassNames(
-			ServletContext servletContext, String rootPath,
-			Set<String> classNames)
-		throws IOException {
-
-		_getClassNames(
-			servletContext, rootPath, servletContext.getResourcePaths(rootPath),
-			classNames);
-	}
-
-	private static void _getClassNames(
-			ServletContext servletContext, String rootPath, Set<String> paths,
-			Set<String> classNames)
-		throws IOException {
-
-		if (paths == null) {
-			return;
-		}
-
-		for (String path : paths) {
-			if (path.endsWith(_EXT_CLASS)) {
-				classNames.add(_getClassName(rootPath, path));
-			}
-			else if (path.endsWith(_EXT_JAR)) {
-				try (JarInputStream jarInputStream = new JarInputStream(
-						servletContext.getResourceAsStream(path))) {
-
-					while (true) {
-						JarEntry jarEntry = jarInputStream.getNextJarEntry();
-
-						if (jarEntry == null) {
-							break;
-						}
-
-						String jarEntryName = jarEntry.getName();
-
-						if (!jarEntryName.endsWith(_EXT_CLASS)) {
-							continue;
-						}
-
-						classNames.add(_getClassName(null, jarEntryName));
-					}
-				}
-			}
-			else if (path.endsWith(StringPool.SLASH)) {
-				_getClassNames(
-					servletContext, rootPath,
-					servletContext.getResourcePaths(path), classNames);
-			}
-		}
 	}
 
 	private static long _getLastModified(
@@ -340,10 +200,6 @@ public class ServletContextUtil {
 
 		return lastModified;
 	}
-
-	private static final String _EXT_CLASS = ".class";
-
-	private static final String _EXT_JAR = ".jar";
 
 	private static final String _LIFERAY_WAB_BUNDLE_RESOURCES_LAST_MODIFIED =
 		"LIFERAY_WAB_BUNDLE_RESOURCES_LAST_MODIFIED";

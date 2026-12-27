@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -39,13 +38,11 @@ public class RequestAdminAccessMVCActionCommand extends BaseMVCActionCommand {
 
 		long companyId = ParamUtil.getLong(actionRequest, "companyId");
 
-		String loginURL = _onDemandAdminManager.getLoginURL(
-			_companyLocalService.getCompany(companyId), actionRequest,
-			_portal.getUserId(actionRequest));
-
-		if (Validator.isNotNull(loginURL)) {
-			sendRedirect(actionRequest, actionResponse, loginURL);
-		}
+		sendRedirect(
+			actionRequest, actionResponse,
+			_onDemandAdminManager.getLoginURL(
+				_companyLocalService.getCompany(companyId), actionRequest,
+				_portal.getUserId(actionRequest)));
 	}
 
 	@Reference

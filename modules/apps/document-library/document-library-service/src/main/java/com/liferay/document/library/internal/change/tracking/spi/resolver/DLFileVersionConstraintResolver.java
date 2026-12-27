@@ -20,7 +20,6 @@ import com.liferay.document.library.kernel.util.comparator.DLFileVersionVersionC
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
-import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -94,12 +93,9 @@ public class DLFileVersionConstraintResolver
 
 		List<DLFileVersion> dlFileVersions = null;
 
-		try (SafeCloseable safeCloseable1 =
+		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
-					dlFileVersion.getCtCollectionId());
-			SafeCloseable safeCloseable2 =
-				CTSQLModeThreadLocal.setCTSQLModeWithSafeCloseable(
-					CTSQLModeThreadLocal.CTSQLMode.CT_ONLY)) {
+					dlFileVersion.getCtCollectionId())) {
 
 			dlFileVersions = _dlFileVersionLocalService.getFileVersions(
 				dlFileVersion.getFileEntryId(), WorkflowConstants.STATUS_ANY);

@@ -1,0 +1,43 @@
+{
+	"availableLanguageIds": [
+		"en_US"
+	],
+	"defaultLanguageId": "en_US",
+	"definitionSchemaVersion": "2.0",
+	"fields": [
+		{
+			"fieldReference": "Fieldset",
+			"label": {
+				"en_US": "Fieldset"
+			},
+			"localizable": false,
+			"name": "Fieldset",
+			"nestedFields": [
+				{
+					"dataType": "string",
+					"fieldReference": "Text1",
+					"label": {
+						"en_US": "Text1"
+					},
+					"localizable": true,
+					"name": "Text1",
+					"repeatable": true,
+					"type": "text"
+				},
+				{
+					"dataType": "string",
+					"fieldReference": "Text2",
+					"label": {
+						"en_US": "Text2"
+					},
+					"localizable": true,
+					"name": "Text2",
+					"repeatable": false,
+					"type": "text"
+				}
+			],
+			"repeatable": true,
+			"type": "fieldset"
+		}
+	]
+}

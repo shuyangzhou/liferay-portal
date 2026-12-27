@@ -16,9 +16,6 @@ import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.transaction.Propagation;
-import com.liferay.portal.kernel.transaction.TransactionConfig;
-import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -31,8 +28,6 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -58,14 +53,10 @@ public class EditSegmentsExperimentMVCActionCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		Callable<JSONObject> callable = new EditSegmentsExperimentCallable(
-			actionRequest);
-
 		JSONObject jsonObject = null;
 
 		try {
-			jsonObject = TransactionInvokerUtil.invoke(
-				_transactionConfig, callable);
+			jsonObject = _editSegmentsExperiment(actionRequest);
 		}
 		catch (Throwable throwable) {
 			_log.error(throwable, throwable);
@@ -119,10 +110,6 @@ public class EditSegmentsExperimentMVCActionCommand
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditSegmentsExperimentMVCActionCommand.class);
 
-	private static final TransactionConfig _transactionConfig =
-		TransactionConfig.Factory.create(
-			Propagation.REQUIRED, new Class<?>[] {Exception.class});
-
 	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
@@ -134,21 +121,5 @@ public class EditSegmentsExperimentMVCActionCommand
 
 	@Reference
 	private SegmentsExperimentService _segmentsExperimentService;
-
-	private class EditSegmentsExperimentCallable
-		implements Callable<JSONObject> {
-
-		@Override
-		public JSONObject call() throws Exception {
-			return _editSegmentsExperiment(_actionRequest);
-		}
-
-		private EditSegmentsExperimentCallable(ActionRequest actionRequest) {
-			_actionRequest = actionRequest;
-		}
-
-		private final ActionRequest _actionRequest;
-
-	}
 
 }

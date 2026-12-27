@@ -1226,14 +1226,9 @@ public class CTCollectionLocalServiceImpl
 		CTCollection ctCollection = ctCollectionPersistence.findByPrimaryKey(
 			ctCollectionId);
 
-		Date modifiedDate = new Date();
-
-		ctCollection.setModifiedDate(modifiedDate);
-
+		ctCollection.setModifiedDate(new Date());
 		ctCollection.setName(name);
 		ctCollection.setDescription(description);
-		ctCollection.setStatusByUserId(userId);
-		ctCollection.setStatusDate(modifiedDate);
 
 		return ctCollectionPersistence.update(ctCollection);
 	}

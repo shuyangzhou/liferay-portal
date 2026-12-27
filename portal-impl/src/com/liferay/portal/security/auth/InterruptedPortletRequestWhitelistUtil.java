@@ -32,9 +32,38 @@ public class InterruptedPortletRequestWhitelistUtil {
 
 		if (Validator.isNotNull(strutsAction) &&
 			_portletInvocationWhitelistActions.contains(strutsAction) &&
-			_isValidStrutsAction(companyId, portletId, strutsAction)) {
+			isValidStrutsAction(companyId, portletId, strutsAction)) {
 
 			return true;
+		}
+
+		return false;
+	}
+
+	public static boolean isValidStrutsAction(
+		long companyId, String portletId, String strutsAction) {
+
+		try {
+			Portlet portlet = PortletLocalServiceUtil.getPortletById(
+				companyId, portletId);
+
+			if (portlet == null) {
+				return false;
+			}
+
+			String strutsPath = strutsAction.substring(
+				1, strutsAction.lastIndexOf(CharPool.SLASH));
+
+			if (strutsPath.equals(portlet.getStrutsPath()) ||
+				strutsPath.equals(portlet.getParentStrutsPath())) {
+
+				return true;
+			}
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
 		}
 
 		return false;
@@ -68,35 +97,6 @@ public class InterruptedPortletRequestWhitelistUtil {
 		}
 
 		return _portletInvocationWhitelistActions;
-	}
-
-	private static boolean _isValidStrutsAction(
-		long companyId, String portletId, String strutsAction) {
-
-		try {
-			Portlet portlet = PortletLocalServiceUtil.getPortletById(
-				companyId, portletId);
-
-			if (portlet == null) {
-				return false;
-			}
-
-			String strutsPath = strutsAction.substring(
-				1, strutsAction.lastIndexOf(CharPool.SLASH));
-
-			if (strutsPath.equals(portlet.getStrutsPath()) ||
-				strutsPath.equals(portlet.getParentStrutsPath())) {
-
-				return true;
-			}
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

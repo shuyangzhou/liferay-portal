@@ -70,7 +70,9 @@ public class InviteMemberMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		Ticket ticket = _getTicket(actionRequest);
+		Ticket ticket = InviteMemberTicketUtil.fetchTicket(
+			ParamUtil.getString(actionRequest, "ticketKey"),
+			_ticketLocalService);
 
 		if (ticket == null) {
 			SessionErrors.add(actionRequest, NoSuchTicketException.class);
@@ -89,7 +91,6 @@ public class InviteMemberMVCActionCommand
 					jsonObject.getString("emailAddress"),
 					_groupLocalService.getGroup(ticket.getClassPK()),
 					_portal.getHttpServletRequest(actionRequest),
-					ticket.getClassPK(),
 					(ThemeDisplay)actionRequest.getAttribute(
 						WebKeys.THEME_DISPLAY),
 					ticket.getKey());
@@ -205,30 +206,6 @@ public class InviteMemberMVCActionCommand
 		}
 
 		return user;
-	}
-
-	private Ticket _getTicket(ActionRequest actionRequest) {
-		String ticketKey = ParamUtil.getString(actionRequest, "ticketKey");
-
-		if (Validator.isNull(ticketKey)) {
-			return null;
-		}
-
-		Ticket ticket = _ticketLocalService.fetchTicket(ticketKey);
-
-		if ((ticket == null) ||
-			(ticket.getType() != DSRTicketConstants.TYPE_INVITE_MEMBER)) {
-
-			return null;
-		}
-
-		if (!ticket.isExpired()) {
-			return ticket;
-		}
-
-		_ticketLocalService.deleteTicket(ticket);
-
-		return null;
 	}
 
 	@Reference

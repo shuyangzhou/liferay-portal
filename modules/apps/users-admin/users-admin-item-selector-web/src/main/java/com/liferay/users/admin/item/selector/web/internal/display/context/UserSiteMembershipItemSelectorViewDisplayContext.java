@@ -11,13 +11,11 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
-import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.users.admin.item.selector.UserSiteMembershipItemSelectorCriterion;
 import com.liferay.users.admin.item.selector.web.internal.search.UserSiteMembershipChecker;
 import com.liferay.users.admin.search.UserSearch;
-import com.liferay.users.admin.search.UserSearchTerms;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
@@ -55,13 +53,8 @@ public class UserSiteMembershipItemSelectorViewDisplayContext {
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		UserSearch userSearch = new UserSearch(_renderRequest, _portletURL);
-
 		Group group = GroupLocalServiceUtil.fetchGroup(
 			_userSiteMembershipItemSelectorCriterion.getGroupId());
-
-		UserSearchTerms searchTerms =
-			(UserSearchTerms)userSearch.getSearchTerms();
 
 		LinkedHashMap<String, Object> userParams = new LinkedHashMap<>();
 
@@ -79,18 +72,10 @@ public class UserSiteMembershipItemSelectorViewDisplayContext {
 				PermissionThreadLocal.setPermissionChecker(null);
 			}
 
-			userSearch.setResultsAndTotal(
-				() -> UserLocalServiceUtil.search(
-					themeDisplay.getCompanyId(), searchTerms.getKeywords(),
-					searchTerms.getStatus(), userParams, userSearch.getStart(),
-					userSearch.getEnd(), userSearch.getOrderByComparator()),
-				UserLocalServiceUtil.searchCount(
-					themeDisplay.getCompanyId(), searchTerms.getKeywords(),
-					searchTerms.getStatus(), userParams));
-			userSearch.setRowChecker(
-				new UserSiteMembershipChecker(_renderResponse, group));
-
-			_userSearch = userSearch;
+			_userSearch = UserSearchUtil.getUserSearch(
+				themeDisplay.getCompanyId(), _renderRequest, _portletURL,
+				new UserSiteMembershipChecker(_renderResponse, group),
+				userParams);
 		}
 		finally {
 			PermissionThreadLocal.setPermissionChecker(permissionChecker);

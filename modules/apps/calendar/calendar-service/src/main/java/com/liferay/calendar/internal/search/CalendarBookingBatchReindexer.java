@@ -5,12 +5,11 @@
 
 package com.liferay.calendar.internal.search;
 
+import com.liferay.calendar.internal.search.spi.model.index.contributor.CalendarBookingModelIndexerWriterContributor;
 import com.liferay.calendar.model.CalendarBooking;
-import com.liferay.calendar.workflow.constants.CalendarBookingWorkflowConstants;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.indexer.IndexerDocumentBuilder;
 import com.liferay.portal.search.indexer.IndexerWriter;
 
@@ -42,10 +41,7 @@ public class CalendarBookingBatchReindexer {
 
 				dynamicQuery.add(
 					statusProperty.in(
-						new int[] {
-							WorkflowConstants.STATUS_APPROVED,
-							CalendarBookingWorkflowConstants.STATUS_MAYBE
-						}));
+						CalendarBookingModelIndexerWriterContributor.STATUSES));
 			});
 		indexableActionableDynamicQuery.setCompanyId(companyId);
 		indexableActionableDynamicQuery.setPerformActionMethod(

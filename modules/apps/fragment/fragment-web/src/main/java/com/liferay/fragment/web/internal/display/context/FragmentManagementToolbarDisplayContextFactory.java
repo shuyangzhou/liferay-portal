@@ -31,18 +31,13 @@ public class FragmentManagementToolbarDisplayContextFactory {
 				FragmentDisplayContext fragmentDisplayContext)
 		throws PortalException {
 
-		String type = fragmentDisplayContext.getFragmentType();
+		if (Objects.equals(
+				fragmentDisplayContext.getFragmentType(),
+				FragmentTypeConstants.BASIC_FRAGMENT_TYPE)) {
 
-		if (Objects.equals(type, FragmentTypeConstants.BASIC_FRAGMENT_TYPE)) {
 			return new BasicFragmentManagementToolbarDisplayContext(
 				httpServletRequest, liferayPortletRequest,
 				liferayPortletResponse, fragmentDisplayContext);
-		}
-
-		if (!Objects.equals(
-				type, FragmentTypeConstants.INHERITED_FRAGMENT_TYPE)) {
-
-			return null;
 		}
 
 		return new InheritedFragmentManagementToolbarDisplayContext(

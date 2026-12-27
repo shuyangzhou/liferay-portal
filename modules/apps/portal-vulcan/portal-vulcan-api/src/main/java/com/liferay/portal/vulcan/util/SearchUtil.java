@@ -8,8 +8,6 @@ package com.liferay.portal.vulcan.util;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.dao.orm.QueryDefinition;
-import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.search.BooleanClause;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
@@ -29,8 +27,6 @@ import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 import com.liferay.portal.search.aggregation.AggregationResult;
 import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -49,27 +45,6 @@ import java.util.Map;
  * @author Brian Wing Shun Chan
  */
 public class SearchUtil {
-
-	public static <T extends BaseModel<T>> QueryDefinition<T>
-		getQueryDefinition(
-			Class<T> clazz, Pagination pagination, Sort[] sorts) {
-
-		QueryDefinition<T> queryDefinition = new QueryDefinition<>();
-
-		queryDefinition.setEnd(pagination.getEndPosition());
-
-		Object[] orderByComparatorColumns = _getOrderByComparatorColumns(sorts);
-
-		if (orderByComparatorColumns != null) {
-			queryDefinition.setOrderByComparator(
-				OrderByComparatorFactoryUtil.create(
-					clazz.getSimpleName(), orderByComparatorColumns));
-		}
-
-		queryDefinition.setStart(pagination.getStartPosition());
-
-		return queryDefinition;
-	}
 
 	public static <T> Page<T> search(
 			Map<String, Map<String, String>> actions,
@@ -293,23 +268,6 @@ public class SearchUtil {
 		}
 
 		return facets;
-	}
-
-	private static Object[] _getOrderByComparatorColumns(Sort[] sorts) {
-		if (ArrayUtil.isEmpty(sorts)) {
-			return null;
-		}
-
-		Object[] sortsByComparatorColumns = new Object[sorts.length * 2];
-
-		for (int i = 0; i < sorts.length; i++) {
-			Sort sort = sorts[i];
-
-			sortsByComparatorColumns[i * 2] = sort.getFieldName();
-			sortsByComparatorColumns[(i * 2) + 1] = !sort.isReverse();
-		}
-
-		return sortsByComparatorColumns;
 	}
 
 }

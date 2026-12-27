@@ -75,11 +75,6 @@ public class BookmarksEntryAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return BookmarksEntry.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "bookmarks";
 	}

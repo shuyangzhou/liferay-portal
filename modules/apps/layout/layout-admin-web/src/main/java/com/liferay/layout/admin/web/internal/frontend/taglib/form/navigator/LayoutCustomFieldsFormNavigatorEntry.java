@@ -7,13 +7,8 @@ package com.liferay.layout.admin.web.internal.frontend.taglib.form.navigator;
 
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.frontend.taglib.form.navigator.constants.FormNavigatorConstants;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.taglib.util.CustomAttributesUtil;
 
 import org.osgi.service.component.annotations.Component;
@@ -45,40 +40,14 @@ public class LayoutCustomFieldsFormNavigatorEntry
 
 	@Override
 	public boolean isVisible(User user, Layout layout) {
-		boolean hasCustomAttributesAvailable = false;
-
-		try {
-			ServiceContext serviceContext =
-				ServiceContextThreadLocal.getServiceContext();
-
-			ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
-
-			long classPK = 0;
-
-			if (layout != null) {
-				classPK = layout.getPlid();
-			}
-
-			hasCustomAttributesAvailable =
-				CustomAttributesUtil.hasCustomAttributes(
-					themeDisplay.getCompanyId(), Layout.class.getName(),
-					classPK, null);
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-		}
-
-		return hasCustomAttributesAvailable;
+		return CustomAttributesUtil.hasCustomAttributes(
+			layout.getCompanyId(), Layout.class.getName(), layout.getPlid(),
+			null);
 	}
 
 	@Override
 	protected String getJspPath() {
 		return "/layout/custom_fields.jsp";
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		LayoutCustomFieldsFormNavigatorEntry.class);
 
 }

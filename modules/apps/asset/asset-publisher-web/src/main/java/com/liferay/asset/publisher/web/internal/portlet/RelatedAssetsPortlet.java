@@ -9,10 +9,8 @@ import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
 import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherWebConfiguration;
 import com.liferay.asset.publisher.web.internal.util.AssetPublisherCustomizerRegistry;
 import com.liferay.asset.util.LinkedAssetEntryIdsUtil;
-import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletException;
@@ -27,7 +25,6 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eudaldo Alonso
@@ -69,7 +66,7 @@ public class RelatedAssetsPortlet extends AssetPublisherPortlet {
 		throws IOException, PortletException {
 
 		long assetEntryId = ParamUtil.getLong(
-			_portal.getHttpServletRequest(renderRequest), "assetEntryId");
+			portal.getHttpServletRequest(renderRequest), "assetEntryId");
 
 		if (assetEntryId > 0) {
 			LinkedAssetEntryIdsUtil.addLinkedAssetEntryId(
@@ -89,22 +86,16 @@ public class RelatedAssetsPortlet extends AssetPublisherPortlet {
 		assetPublisherCustomizerRegistry = new AssetPublisherCustomizerRegistry(
 			assetPublisherHelper, assetPublisherWebConfiguration);
 
-		_portletRegistry.registerAlias(
+		portletRegistry.registerAlias(
 			_ALIAS, AssetPublisherPortletKeys.RELATED_ASSETS);
 	}
 
 	@Deactivate
 	@Override
 	protected void deactivate() {
-		_portletRegistry.unregisterAlias(_ALIAS);
+		portletRegistry.unregisterAlias(_ALIAS);
 	}
 
 	private static final String _ALIAS = "related-assets";
-
-	@Reference
-	private Portal _portal;
-
-	@Reference
-	private PortletRegistry _portletRegistry;
 
 }

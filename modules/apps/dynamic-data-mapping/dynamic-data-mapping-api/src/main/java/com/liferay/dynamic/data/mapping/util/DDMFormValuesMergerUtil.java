@@ -23,20 +23,33 @@ public class DDMFormValuesMergerUtil {
 		DDMForm ddmForm, DDMFormValues newDDMFormValues,
 		DDMFormValues existingDDMFormValues) {
 
+		List<DDMFormFieldValue> existingDDMFormFieldValues =
+			existingDDMFormValues.getDDMFormFieldValues();
 		List<DDMFormFieldValue> newDDMFormFieldValues = new ArrayList<>(
 			newDDMFormValues.getDDMFormFieldValues());
 
 		for (DDMFormFieldValue ddmFormFieldValue :
 				newDDMFormValues.getDDMFormFieldValues()) {
 
-			newDDMFormFieldValues.addAll(
-				ddmFormFieldValue.getNestedDDMFormFieldValues());
+			for (DDMFormFieldValue nestedDDMFormFieldValue :
+					ddmFormFieldValue.getNestedDDMFormFieldValues()) {
+
+				DDMFormFieldValue existingDDMFormFieldValue =
+					_getDDMFormFieldValueByName(
+						existingDDMFormFieldValues,
+						nestedDDMFormFieldValue.getName());
+
+				if (existingDDMFormFieldValue == null) {
+					continue;
+				}
+
+				newDDMFormFieldValues.add(nestedDDMFormFieldValue);
+			}
 		}
 
 		List<DDMFormFieldValue> mergedDDMFormFieldValues =
 			_mergeDDMFormFieldValues(
-				ddmForm, newDDMFormFieldValues,
-				existingDDMFormValues.getDDMFormFieldValues());
+				ddmForm, newDDMFormFieldValues, existingDDMFormFieldValues);
 
 		existingDDMFormValues.setDDMFormFieldValues(mergedDDMFormFieldValues);
 

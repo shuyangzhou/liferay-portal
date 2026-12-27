@@ -13,7 +13,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -67,8 +67,8 @@ public class CDNCacheTagsContributorServiceTrackerCustomizer
 		if (count == 1) {
 			_serviceRegistrations.put(
 				modelClassName,
-				_bundleContext.registerService(
-					ModelListener.class.getName(),
+				ModelListenerRegistrationUtil.register(
+					_bundleContext,
 					_createCDNPurgeModelListener(cdnCacheTagsContributor),
 					null));
 		}

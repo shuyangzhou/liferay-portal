@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Brian Wing Shun Chan
@@ -23,7 +22,7 @@ public class CriterionImpl implements Criterion {
 	public CriterionImpl(CriterionType criterionType, Criterion... criterions) {
 		this(
 			criterionType, ListUtil.fromArray(criterions), null, null, null,
-			null, null, null, null, null);
+			null, null, null);
 	}
 
 	public CriterionImpl(
@@ -32,38 +31,17 @@ public class CriterionImpl implements Criterion {
 
 		this(
 			criterionType, null, dynamicQuery, propertyName, null, null, null,
-			null, null, null);
-	}
-
-	public CriterionImpl(
-		CriterionType criterionType,
-		Map<String, Criterion> propertyNameValues) {
-
-		this(
-			criterionType, null, null, null, propertyNameValues, null, null,
-			null, null, null);
+			null);
 	}
 
 	public CriterionImpl(CriterionType criterionType, String propertyName) {
-		this(
-			criterionType, null, null, propertyName, null, null, null, null,
-			null, null);
-	}
-
-	public CriterionImpl(
-		CriterionType criterionType, String propertyName, int size) {
-
-		this(
-			criterionType, null, null, propertyName, null, size, null, null,
-			null, null);
+		this(criterionType, null, null, propertyName, null, null, null, null);
 	}
 
 	public CriterionImpl(
 		CriterionType criterionType, String propertyName, Object... values) {
 
-		this(
-			criterionType, null, null, propertyName, null, null, null, null,
-			null, values);
+		this(criterionType, null, null, propertyName, null, null, null, values);
 	}
 
 	public CriterionImpl(
@@ -71,14 +49,14 @@ public class CriterionImpl implements Criterion {
 		String targetPropertyName) {
 
 		this(
-			criterionType, null, null, propertyName, null, null, null, null,
+			criterionType, null, null, propertyName, null, null,
 			targetPropertyName, null);
 	}
 
 	public CriterionImpl(String sql, Type[] sqlTypes, Object[] values) {
 		this(
-			CriterionType.SQL_RESTRICTION, null, null, null, null, null, sql,
-			sqlTypes, null, values);
+			CriterionType.SQL_RESTRICTION, null, null, null, sql, sqlTypes,
+			null, values);
 	}
 
 	public CriterionType getCriterionType() {
@@ -97,20 +75,12 @@ public class CriterionImpl implements Criterion {
 		return _propertyName;
 	}
 
-	public Map<String, Criterion> getPropertyNameValues() {
-		return _propertyNameValues;
-	}
-
 	public String getSQL() {
 		return _sql;
 	}
 
 	public Type[] getSQLTypes() {
 		return _sqlTypes;
-	}
-
-	public Integer getSize() {
-		return _size;
 	}
 
 	public String getTargetPropertyName() {
@@ -225,33 +195,7 @@ public class CriterionImpl implements Criterion {
 			return "{criterionType=" + _criterionType + "}";
 		}
 
-		if (_size != null) {
-			if (_criterionType == CriterionType.EQ) {
-				return StringBundler.concat(_propertyName, ".size=", _size);
-			}
-			else if (_criterionType == CriterionType.GE) {
-				return StringBundler.concat(_propertyName, ".size>=", _size);
-			}
-			else if (_criterionType == CriterionType.GT) {
-				return StringBundler.concat(_propertyName, ".size>", _size);
-			}
-			else if (_criterionType == CriterionType.LE) {
-				return StringBundler.concat(_propertyName, ".size<=", _size);
-			}
-			else if (_criterionType == CriterionType.LT) {
-				return StringBundler.concat(_propertyName, ".size<", _size);
-			}
-			else if (_criterionType == CriterionType.NE) {
-				return StringBundler.concat(_propertyName, ".size<>", _size);
-			}
-
-			return "{criterionType=" + _criterionType + "}";
-		}
-
-		if (_criterionType == CriterionType.ALL_EQ) {
-			return String.valueOf(_propertyNameValues);
-		}
-		else if (_criterionType == CriterionType.AND) {
+		if (_criterionType == CriterionType.AND) {
 			return StringBundler.concat(
 				_criterions.get(0), " and ", _criterions.get(1));
 		}
@@ -274,12 +218,6 @@ public class CriterionImpl implements Criterion {
 		else if (_criterionType == CriterionType.IN) {
 			return StringBundler.concat(
 				_propertyName, " in (", StringUtil.merge(_values, ", "), ")");
-		}
-		else if (_criterionType == CriterionType.IS_EMPTY) {
-			return _propertyName + " is empty";
-		}
-		else if (_criterionType == CriterionType.IS_NOT_EMPTY) {
-			return _propertyName + " is not empty";
 		}
 		else if (_criterionType == CriterionType.IS_NOT_NULL) {
 			return _propertyName + " is not null";
@@ -315,16 +253,13 @@ public class CriterionImpl implements Criterion {
 
 	private CriterionImpl(
 		CriterionType criterionType, List<Criterion> criterions,
-		DynamicQuery dynamicQuery, String propertyName,
-		Map<String, Criterion> propertyNameValues, Integer size, String sql,
+		DynamicQuery dynamicQuery, String propertyName, String sql,
 		Type[] sqlTypes, String targetPropertyName, Object[] values) {
 
 		_criterionType = criterionType;
 		_criterions = criterions;
 		_dynamicQuery = dynamicQuery;
 		_propertyName = propertyName;
-		_propertyNameValues = propertyNameValues;
-		_size = size;
 		_sql = sql;
 		_sqlTypes = sqlTypes;
 		_targetPropertyName = targetPropertyName;
@@ -335,8 +270,6 @@ public class CriterionImpl implements Criterion {
 	private final List<Criterion> _criterions;
 	private final DynamicQuery _dynamicQuery;
 	private final String _propertyName;
-	private final Map<String, Criterion> _propertyNameValues;
-	private final Integer _size;
 	private final String _sql;
 	private final Type[] _sqlTypes;
 	private final String _targetPropertyName;

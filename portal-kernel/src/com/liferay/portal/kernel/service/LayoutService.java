@@ -911,4 +911,4 @@ public interface LayoutService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1318629669
+// LIFERAY-SERVICE-BUILDER-HASH:-259237144

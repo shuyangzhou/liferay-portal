@@ -2361,6 +2361,12 @@ public class PortalImpl implements Portal {
 			}
 		}
 
+		if (!virtualHostnames.isEmpty() &&
+			Validator.isNull(layoutSet.getCompanyFallbackVirtualHostname())) {
+
+			return virtualHostnames.firstKey();
+		}
+
 		if (companyFallback) {
 			return layoutSet.getCompanyFallbackVirtualHostname();
 		}

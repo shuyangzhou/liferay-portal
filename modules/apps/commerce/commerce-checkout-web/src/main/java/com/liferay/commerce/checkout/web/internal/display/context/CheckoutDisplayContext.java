@@ -69,8 +69,7 @@ public class CheckoutDisplayContext {
 
 		if ((commerceCheckoutStep == null) && (_commerceOrder != null)) {
 			List<CommerceCheckoutStep> commerceCheckoutSteps =
-				commerceCheckoutStepRegistry.getCommerceCheckoutSteps(
-					_httpServletRequest, _httpServletResponse, true);
+				getCommerceCheckoutSteps();
 
 			commerceCheckoutStep = commerceCheckoutSteps.get(0);
 		}
@@ -81,8 +80,15 @@ public class CheckoutDisplayContext {
 	public List<CommerceCheckoutStep> getCommerceCheckoutSteps()
 		throws Exception {
 
-		return _commerceCheckoutStepRegistry.getCommerceCheckoutSteps(
-			_httpServletRequest, _httpServletResponse, true);
+		if (_commerceCheckoutSteps != null) {
+			return _commerceCheckoutSteps;
+		}
+
+		_commerceCheckoutSteps =
+			_commerceCheckoutStepRegistry.getCommerceCheckoutSteps(
+				_httpServletRequest, _httpServletResponse, true);
+
+		return _commerceCheckoutSteps;
 	}
 
 	public String getCommerceOrderUuid() {
@@ -94,14 +100,20 @@ public class CheckoutDisplayContext {
 	}
 
 	public String getPreviousCheckoutStepName() throws Exception {
-		CommerceCheckoutStep commerceCheckoutStep =
-			_commerceCheckoutStepRegistry.getPreviousCommerceCheckoutStep(
-				_commerceCheckoutStep.getName(), _httpServletRequest,
-				_httpServletResponse);
+		List<CommerceCheckoutStep> commerceCheckoutSteps =
+			getCommerceCheckoutSteps();
 
-		if ((commerceCheckoutStep == null) ||
-			(_commerceCheckoutStep.isOrder() &&
-			 !commerceCheckoutStep.isOrder())) {
+		int index = commerceCheckoutSteps.indexOf(_commerceCheckoutStep);
+
+		if (index <= 0) {
+			return null;
+		}
+
+		CommerceCheckoutStep commerceCheckoutStep = commerceCheckoutSteps.get(
+			index - 1);
+
+		if (_commerceCheckoutStep.isOrder() &&
+			!commerceCheckoutStep.isOrder()) {
 
 			return null;
 		}
@@ -184,6 +196,7 @@ public class CheckoutDisplayContext {
 
 	private final CommerceCheckoutStep _commerceCheckoutStep;
 	private final CommerceCheckoutStepRegistry _commerceCheckoutStepRegistry;
+	private List<CommerceCheckoutStep> _commerceCheckoutSteps;
 	private final CommerceOrder _commerceOrder;
 	private final ConfigurationProvider _configurationProvider;
 	private final HttpServletRequest _httpServletRequest;

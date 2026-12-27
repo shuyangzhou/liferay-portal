@@ -6,8 +6,6 @@
 package com.liferay.exportimport.internal.lar;
 
 import com.liferay.exportimport.kernel.lar.UserIdStrategy;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -27,23 +25,15 @@ public class CurrentUserIdStrategy implements UserIdStrategy {
 			return _user.getUserId();
 		}
 
-		try {
-			User user = UserLocalServiceUtil.getUserByUuidAndCompanyId(
-				userUuid, _user.getCompanyId());
+		User user = UserLocalServiceUtil.fetchUserByUuidAndCompanyId(
+			userUuid, _user.getCompanyId());
 
-			return user.getUserId();
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
+		if (user == null) {
 			return _user.getUserId();
 		}
-	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		CurrentUserIdStrategy.class);
+		return user.getUserId();
+	}
 
 	private final User _user;
 

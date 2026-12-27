@@ -40,6 +40,9 @@ public class EqualsFunctionTest {
 		Assert.assertTrue(equalsFunction.apply(1, new BigDecimal(1)));
 		Assert.assertTrue(equalsFunction.apply(1.0D, new BigDecimal(1)));
 		Assert.assertTrue(equalsFunction.apply(1L, new BigDecimal(1)));
+		Assert.assertTrue(
+			equalsFunction.apply(
+				new BigDecimal("1.5"), new BigDecimal("1.50")));
 	}
 
 }

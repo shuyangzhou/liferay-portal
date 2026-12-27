@@ -163,6 +163,7 @@ public class WorkflowInstanceManagerImplTest
 			BlogsEntry.class.getName(), 0, 0, null);
 
 		int completedCount = 0;
+		List<Long> kaleoInstanceTokenIds = new ArrayList<>();
 		int notCompletedCount = 0;
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext();
@@ -181,6 +182,8 @@ public class WorkflowInstanceManagerImplTest
 				long kaleoInstanceTokenId =
 					kaleoInstanceToken.getKaleoInstanceTokenId();
 
+				kaleoInstanceTokenIds.add(kaleoInstanceTokenId);
+
 				completedCount +=
 					_kaleoTimerInstanceTokenLocalService.
 						getKaleoTimerInstanceTokensCount(
@@ -196,9 +199,19 @@ public class WorkflowInstanceManagerImplTest
 				workflowInstance.getWorkflowInstanceId());
 		}
 
+		int remainingCount = 0;
+
+		for (long kaleoInstanceTokenId : kaleoInstanceTokenIds) {
+			remainingCount +=
+				_kaleoTimerInstanceTokenLocalService.
+					getKaleoTimerInstanceTokensCount(
+						kaleoInstanceTokenId, false, true, serviceContext);
+		}
+
 		Assert.assertEquals(1, completedCount);
 		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		Assert.assertEquals(0, notCompletedCount);
+		Assert.assertEquals(0, remainingCount);
 		Assert.assertEquals(
 			workflowInstances.toString(), 1, workflowInstances.size());
 	}

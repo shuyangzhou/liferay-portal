@@ -11,13 +11,11 @@ import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
 import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.model.CommerceTermEntryTable;
-import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
@@ -70,11 +68,6 @@ public class CommerceDeliveryTermCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _commerceTermEntryLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return CommerceTermEntryTable.INSTANCE.commerceTermEntryId;
 	}
@@ -92,9 +85,6 @@ public class CommerceDeliveryTermCommerceQualifierMetadata
 			CommerceTermEntryTable.INSTANCE.commerceTermEntryId.descending()
 		};
 	}
-
-	@Reference
-	private CommerceTermEntryLocalService _commerceTermEntryLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.term.model.CommerceTermEntry)"

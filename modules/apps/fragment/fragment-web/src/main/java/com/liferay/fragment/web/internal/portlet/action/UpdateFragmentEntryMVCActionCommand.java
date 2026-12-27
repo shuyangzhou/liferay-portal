@@ -78,8 +78,6 @@ public class UpdateFragmentEntryMVCActionCommand extends BaseMVCActionCommand {
 
 		return PortletURLBuilder.createRenderURL(
 			_portal.getLiferayPortletResponse(actionResponse)
-		).setMVCRenderCommandName(
-			"/fragment/view_fragment_entries"
 		).setParameter(
 			"fragmentCollectionId", fragmentEntry.getFragmentCollectionId()
 		).buildString();

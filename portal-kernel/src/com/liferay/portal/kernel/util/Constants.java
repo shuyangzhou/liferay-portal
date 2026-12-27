@@ -34,8 +34,6 @@ public interface Constants {
 
 	public static final String CHANGE_PARENT = "change_parent";
 
-	public static final String CHECK = "check";
-
 	public static final String CHECKIN = "checkin";
 
 	public static final String CHECKOUT = "checkout";
@@ -51,10 +49,6 @@ public interface Constants {
 	public static final String DELETE_ANSWER = "delete_answer";
 
 	public static final String DELETE_TEMP = "delete_temp";
-
-	public static final String DELETE_TRANSLATION = "delete_translation";
-
-	public static final String DELETE_VERSIONS = "delete_versions";
 
 	public static final String EDIT = "edit";
 
@@ -72,8 +66,6 @@ public interface Constants {
 
 	public static final String LOCK = "lock";
 
-	public static final String MAIL_ACCOUNT = "mail_account";
-
 	public static final String MANAGE = "manage";
 
 	public static final String MERGE = "merge";
@@ -90,8 +82,6 @@ public interface Constants {
 
 	public static final String PRINT = "print";
 
-	public static final String PROGRESS_ID = "progressId";
-
 	public static final String PUBLISH = "publish";
 
 	public static final String PUBLISH_TO_LIVE = "publish_to_live";
@@ -99,8 +89,6 @@ public interface Constants {
 	public static final String PUBLISH_TO_REMOTE = "publish_to_remote";
 
 	public static final String READ = "read";
-
-	public static final String REDO = "redo";
 
 	public static final String REJECT = "reject";
 
@@ -122,8 +110,6 @@ public interface Constants {
 
 	public static final String SEND = "send";
 
-	public static final String SIGNAL = "signal";
-
 	public static final String SKIP = "skip";
 
 	public static final String SUBSCRIBE = "subscribe";
@@ -133,8 +119,6 @@ public interface Constants {
 	public static final String TEST = "test";
 
 	public static final String TRANSLATE = "translate";
-
-	public static final String UNDO = "undo";
 
 	public static final String UNLOCK = "unlock";
 
@@ -154,7 +138,5 @@ public interface Constants {
 	public static final String VIEW = "view";
 
 	public static final String VOTE = "vote";
-
-	public static final String WRITE = "write";
 
 }

@@ -104,15 +104,14 @@ public class WikiNodeIndexer extends BaseIndexer<WikiNode> {
 
 	@Override
 	protected void doReindex(WikiNode wikiNode) throws Exception {
-		Document document = getDocument(wikiNode);
-
 		if (wikiNode.isInTrash()) {
-			_deleteDocument(wikiNode);
+			doDelete(wikiNode);
 
 			return;
 		}
 
-		_indexWriterHelper.updateDocument(wikiNode.getCompanyId(), document);
+		_indexWriterHelper.updateDocument(
+			wikiNode.getCompanyId(), getDocument(wikiNode));
 	}
 
 	@Override
@@ -135,12 +134,6 @@ public class WikiNodeIndexer extends BaseIndexer<WikiNode> {
 
 	@Reference
 	protected UIDFactory uidFactory;
-
-	private void _deleteDocument(WikiNode wikiNode) throws Exception {
-		_indexWriterHelper.deleteDocument(
-			wikiNode.getCompanyId(), uidFactory.getUID(wikiNode),
-			isCommitImmediately());
-	}
 
 	@Reference
 	private IndexWriterHelper _indexWriterHelper;

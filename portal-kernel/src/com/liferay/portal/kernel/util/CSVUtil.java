@@ -27,7 +27,9 @@ public class CSVUtil {
 			return s;
 		}
 
-		if (s.startsWith(enclosingChar) && s.endsWith(enclosingChar)) {
+		if ((s.length() > 1) && s.startsWith(enclosingChar) &&
+			s.endsWith(enclosingChar)) {
+
 			return StringUtil.replace(
 				s.substring(1, s.length() - 1), enclosingChar + enclosingChar,
 				enclosingChar);

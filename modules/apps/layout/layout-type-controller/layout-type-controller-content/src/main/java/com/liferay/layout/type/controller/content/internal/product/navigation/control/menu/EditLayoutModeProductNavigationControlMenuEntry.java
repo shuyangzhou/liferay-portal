@@ -186,7 +186,7 @@ public class EditLayoutModeProductNavigationControlMenuEntry
 			return false;
 		}
 
-		if (layout.isSystem() && layout.isTypeContent()) {
+		if (layout.isSystem()) {
 			layout = _layoutLocalService.getLayout(layout.getClassPK());
 		}
 

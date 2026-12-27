@@ -52,7 +52,8 @@ public class EditAccountAddressQualifiersMVCActionCommand
 		catch (Exception exception) {
 			SessionErrors.add(actionRequest, exception.getClass());
 
-			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+			actionResponse.setRenderParameter(
+				"mvcPath", "/account_entries_admin/error.jsp");
 		}
 	}
 

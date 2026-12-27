@@ -21,23 +21,6 @@ public class AttributeImpl extends NodeImpl implements Attribute {
 	}
 
 	@Override
-	public boolean equals(Object object) {
-		if (this == object) {
-			return true;
-		}
-
-		if (!(object instanceof AttributeImpl)) {
-			return false;
-		}
-
-		AttributeImpl attributeImpl = (AttributeImpl)object;
-
-		org.dom4j.Attribute attribute = attributeImpl.getWrappedAttribute();
-
-		return _attribute.equals(attribute);
-	}
-
-	@Override
 	public Object getData() {
 		return _attribute.getData();
 	}
@@ -89,11 +72,6 @@ public class AttributeImpl extends NodeImpl implements Attribute {
 	}
 
 	@Override
-	public int hashCode() {
-		return _attribute.hashCode();
-	}
-
-	@Override
 	public void setData(Object data) {
 		_attribute.setData(data);
 	}
@@ -108,11 +86,6 @@ public class AttributeImpl extends NodeImpl implements Attribute {
 	@Override
 	public void setValue(String value) {
 		_attribute.setValue(value);
-	}
-
-	@Override
-	public String toString() {
-		return _attribute.toString();
 	}
 
 	private final org.dom4j.Attribute _attribute;

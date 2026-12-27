@@ -36,11 +36,6 @@ public class EditorConfigurationImpl implements EditorConfiguration {
 		).build();
 	}
 
-	@Override
-	public EditorOptions getEditorOptions() {
-		return _editorOptions;
-	}
-
 	private final JSONObject _configJSONObject;
 	private final EditorOptions _editorOptions;
 

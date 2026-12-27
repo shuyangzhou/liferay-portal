@@ -26,6 +26,7 @@ import com.liferay.petra.sql.dsl.spi.query.Join;
 import com.liferay.petra.sql.dsl.spi.query.JoinType;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.ClassNameTable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -171,6 +172,18 @@ public class TableJoinHolderFactory {
 						bridgePredicate._predicate);
 
 				iterator.remove();
+			}
+
+			for (BridgePredicate bridgePredicate : bridgePredicates) {
+				if (!bridgePredicate.isClassNameReference(
+						primaryKeyColumn.getTable(), fromPKColumn.getTable())) {
+
+					continue;
+				}
+
+				missingRequirementWherePredicate =
+					missingRequirementWherePredicate.and(
+						ClassNameTable.INSTANCE.classNameId.isNotNull());
 			}
 
 			missingRequirementWhereStep = _getMissingRequirementWhereStep(
@@ -435,6 +448,19 @@ public class TableJoinHolderFactory {
 			}
 
 			return true;
+		}
+
+		public boolean isClassNameReference(
+			Table<?> childTable, Table<?> parentTable) {
+
+			if ((parentTable != ClassNameTable.INSTANCE) &&
+				_tables.contains(childTable) &&
+				_tables.contains(ClassNameTable.INSTANCE)) {
+
+				return true;
+			}
+
+			return false;
 		}
 
 		private BridgePredicate(Set<Table<?>> tables, Predicate predicate) {

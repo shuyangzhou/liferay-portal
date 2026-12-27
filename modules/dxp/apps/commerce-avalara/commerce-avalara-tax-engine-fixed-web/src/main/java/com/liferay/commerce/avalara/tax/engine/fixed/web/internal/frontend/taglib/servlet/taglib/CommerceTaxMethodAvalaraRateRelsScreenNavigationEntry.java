@@ -6,16 +6,11 @@
 package com.liferay.commerce.avalara.tax.engine.fixed.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.commerce.avalara.tax.engine.fixed.web.internal.display.context.CommerceAvalaraTaxRateRelsDisplayContext;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
-import com.liferay.commerce.percentage.PercentageFormatter;
-import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -66,10 +61,8 @@ public class CommerceTaxMethodAvalaraRateRelsScreenNavigationEntry
 		CommerceAvalaraTaxRateRelsDisplayContext
 			commerceTaxAvalaraRelsDisplayContext =
 				new CommerceAvalaraTaxRateRelsDisplayContext(
-					_commerceChannelLocalService,
-					_commerceChannelModelResourcePermission,
-					_commerceCurrencyLocalService, _commerceTaxMethodService,
-					_cpTaxCategoryService, _percentageFormatter, renderRequest);
+					_commerceChannelLocalService, _commerceTaxMethodService,
+					renderRequest);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -83,23 +76,8 @@ public class CommerceTaxMethodAvalaraRateRelsScreenNavigationEntry
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
 
-	@Reference(
-		target = "(model.class.name=com.liferay.commerce.product.model.CommerceChannel)"
-	)
-	private ModelResourcePermission<CommerceChannel>
-		_commerceChannelModelResourcePermission;
-
-	@Reference
-	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
-
 	@Reference
 	private CommerceTaxMethodService _commerceTaxMethodService;
-
-	@Reference
-	private CPTaxCategoryService _cpTaxCategoryService;
-
-	@Reference
-	private PercentageFormatter _percentageFormatter;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.avalara.tax.engine.fixed.web)"

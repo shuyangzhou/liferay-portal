@@ -110,8 +110,7 @@ public class CommerceTaxMethodServiceImpl
 
 		_checkCommerceChannel(commerceTaxMethod.getGroupId());
 
-		return commerceTaxMethodPersistence.findByPrimaryKey(
-			commerceTaxMethodId);
+		return commerceTaxMethod;
 	}
 
 	@Override

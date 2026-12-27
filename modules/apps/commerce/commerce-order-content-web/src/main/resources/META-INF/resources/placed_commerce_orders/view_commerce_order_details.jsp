@@ -41,6 +41,8 @@ if (commerceOrder != null) {
 }
 %>
 
+<liferay-ui:error embed="<%= false %>" exception="<%= CommerceOrderStatusException.class %>" message="this-order-cannot-be-transitioned" />
+
 <liferay-ui:error exception="<%= CommerceOrderValidatorException.class %>">
 
 	<%

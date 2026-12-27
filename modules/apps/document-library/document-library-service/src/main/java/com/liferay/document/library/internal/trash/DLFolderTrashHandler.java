@@ -155,11 +155,6 @@ public class DLFolderTrashHandler extends BaseDLTrashHandler {
 	}
 
 	@Override
-	public String getSubcontainerModelName() {
-		return "folder";
-	}
-
-	@Override
 	public String getSystemEventClassName() {
 		return DLFolderConstants.getClassName();
 	}

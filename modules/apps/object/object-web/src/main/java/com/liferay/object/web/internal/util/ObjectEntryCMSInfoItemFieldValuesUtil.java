@@ -152,6 +152,19 @@ public class ObjectEntryCMSInfoItemFieldValuesUtil {
 		return GetterUtil.getLong(values.get("file"));
 	}
 
+	private static ObjectDefinition _fetchRelatedObjectDefinition(
+		long companyId, InfoField<?> infoField) {
+
+		String[] parts = StringUtil.split(
+			StringUtil.removeLast(
+				infoField.getUniqueId(),
+				StringPool.UNDERLINE + infoField.getName()),
+			StringPool.POUND);
+
+		return ObjectDefinitionLocalServiceUtil.fetchObjectDefinition(
+			companyId, parts[1]);
+	}
+
 	private static String _getObjectEntryFolderExternalReferenceCode(
 			ObjectEntry objectEntry, ObjectField objectField,
 			ServiceContext serviceContext)
@@ -208,24 +221,12 @@ public class ObjectEntryCMSInfoItemFieldValuesUtil {
 				infoField.getUniqueId(),
 				ObjectRelationship.class.getSimpleName() + StringPool.POUND)) {
 
-			String[] parts = StringUtil.split(
-				StringUtil.removeLast(
-					infoField.getUniqueId(),
-					StringPool.UNDERLINE + infoField.getName()),
-				StringPool.POUND);
+			objectDefinition = _fetchRelatedObjectDefinition(
+				objectDefinition.getCompanyId(), infoField);
 
-			ObjectDefinition relatedObjectDefinition =
-				ObjectDefinitionLocalServiceUtil.fetchObjectDefinition(
-					objectDefinition.getCompanyId(), parts[1]);
-
-			if (relatedObjectDefinition == null) {
+			if (objectDefinition == null) {
 				return null;
 			}
-
-			ObjectFieldBag objectFieldBag =
-				relatedObjectDefinition.getObjectFieldBag();
-
-			return objectFieldBag.getObjectField(infoField.getName());
 		}
 
 		ObjectFieldBag objectFieldBag = objectDefinition.getObjectFieldBag();
@@ -352,15 +353,9 @@ public class ObjectEntryCMSInfoItemFieldValuesUtil {
 				ServiceContext serviceContext)
 		throws Exception {
 
-		String[] parts = StringUtil.split(
-			StringUtil.removeLast(
-				relationshipInfoField.getUniqueId(),
-				StringPool.UNDERLINE + relationshipInfoField.getName()),
-			StringPool.POUND);
-
 		ObjectDefinition relatedObjectDefinition =
-			ObjectDefinitionLocalServiceUtil.fetchObjectDefinition(
-				objectDefinition.getCompanyId(), parts[1]);
+			_fetchRelatedObjectDefinition(
+				objectDefinition.getCompanyId(), relationshipInfoField);
 
 		if (relatedObjectDefinition == null) {
 			return (RelatedInfoFieldValue<Object>)relatedInfoFieldValue;

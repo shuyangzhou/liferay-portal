@@ -33,6 +33,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -126,14 +127,21 @@ public class CommerceOrderItemQuantityFormatterImpl
 			quantity = BigDecimal.ZERO.toString();
 		}
 
-		_validateQuantity(className, quantity);
-
 		DecimalFormatSymbols decimalFormatSymbols =
 			DecimalFormatSymbols.getInstance(locale);
 
+		if (decimalFormatSymbols.getZeroDigit() != CharPool.NUMBER_0) {
+			return parse(
+				className, _toEnglishQuantity(decimalFormatSymbols, quantity),
+				LocaleUtil.ENGLISH);
+		}
+
+		_validateQuantity(className, quantity);
+
 		if (Objects.equals(
 				decimalFormatSymbols.getDecimalSeparator(), CharPool.PERIOD) &&
-			_hasCommaDecimalPattern(quantity)) {
+			_hasCommaDecimalPattern(quantity) &&
+			!_hasLocalePattern(decimalFormatSymbols, quantity)) {
 
 			quantity = StringUtil.replace(
 				quantity, CharPool.PERIOD, StringPool.BLANK);
@@ -141,19 +149,18 @@ public class CommerceOrderItemQuantityFormatterImpl
 			quantity = StringUtil.replace(
 				quantity, CharPool.COMMA, CharPool.PERIOD);
 		}
-		else if ((Objects.equals(
+		else if (Objects.equals(
 					decimalFormatSymbols.getDecimalSeparator(),
-					CharPool.COMMA) ||
-				  Objects.equals(
-					  decimalFormatSymbols.getDecimalSeparator(),
-					  CharPool.ARABIC_DECIMAL_SEPARATOR)) &&
-				 _hasPeriodDecimalPattern(quantity)) {
+					CharPool.COMMA) &&
+				 _hasPeriodDecimalPattern(quantity) &&
+				 !_hasLocalePattern(decimalFormatSymbols, quantity)) {
 
 			quantity = StringUtil.replace(
 				quantity, CharPool.COMMA, StringPool.BLANK);
 
 			quantity = StringUtil.replace(
-				quantity, CharPool.PERIOD, CharPool.COMMA);
+				quantity, CharPool.PERIOD,
+				decimalFormatSymbols.getDecimalSeparator());
 		}
 
 		DecimalFormat decimalFormat = _getDecimalFormat(true, true, locale);
@@ -208,10 +215,60 @@ public class CommerceOrderItemQuantityFormatterImpl
 		return matcher.find();
 	}
 
+	private boolean _hasLocalePattern(
+		DecimalFormatSymbols decimalFormatSymbols, String quantity) {
+
+		Matcher matcher = _threeDigitsPattern.matcher(quantity);
+
+		if (!matcher.find()) {
+			return false;
+		}
+
+		char separator = quantity.charAt(matcher.start(2));
+
+		if (separator == decimalFormatSymbols.getDecimalSeparator()) {
+			return true;
+		}
+
+		String integerPart = matcher.group(1);
+
+		if ((separator == CharPool.COMMA) &&
+			(separator == decimalFormatSymbols.getGroupingSeparator()) &&
+			!integerPart.startsWith("0")) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private boolean _hasPeriodDecimalPattern(String quantity) {
 		Matcher matcher = _periodDecimalPattern.matcher(quantity);
 
 		return matcher.find();
+	}
+
+	private String _toEnglishQuantity(
+		DecimalFormatSymbols decimalFormatSymbols, String quantity) {
+
+		StringBundler sb = new StringBundler(quantity.length());
+
+		for (char c : quantity.toCharArray()) {
+			if (Character.isDigit(c)) {
+				sb.append(Character.digit(c, 10));
+			}
+			else if (c == decimalFormatSymbols.getDecimalSeparator()) {
+				sb.append(CharPool.PERIOD);
+			}
+			else if (c == decimalFormatSymbols.getGroupingSeparator()) {
+				sb.append(CharPool.COMMA);
+			}
+			else {
+				sb.append(c);
+			}
+		}
+
+		return sb.toString();
 	}
 
 	private void _validateQuantity(String className, String quantity)
@@ -275,6 +332,8 @@ public class CommerceOrderItemQuantityFormatterImpl
 	private static final Pattern _periodDecimalPattern = Pattern.compile(
 		"((^\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?$)|(^\\d{1,2}(?:,\\d{2})*" +
 			"(?:,\\d{3})(?:\\.\\d+)?$))|^\\d+(?:\\.\\d+)?$");
+	private static final Pattern _threeDigitsPattern = Pattern.compile(
+		"^(\\d{1,3})([,.])\\d{3}$");
 
 	private volatile CommerceOrderItemDecimalQuantityConfiguration
 		_commerceOrderItemDecimalQuantityConfiguration;

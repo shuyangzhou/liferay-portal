@@ -38,32 +38,8 @@ public class DigesterUtil {
 
 	public static final String SHA_256 = "SHA-256";
 
-	public static String digest(ByteBuffer byteBuffer) {
-		return digest(_getDefaultAlgorithm(), byteBuffer);
-	}
-
-	public static String digest(InputStream inputStream) {
-		return digest(_getDefaultAlgorithm(), inputStream);
-	}
-
 	public static String digest(String text) {
 		return digest(_getDefaultAlgorithm(), text);
-	}
-
-	public static String digest(String algorithm, ByteBuffer byteBuffer) {
-		if (_BASE_64) {
-			return digestBase64(algorithm, byteBuffer);
-		}
-
-		return digestHex(algorithm, byteBuffer);
-	}
-
-	public static String digest(String algorithm, InputStream inputStream) {
-		if (_BASE_64) {
-			return digestBase64(algorithm, inputStream);
-		}
-
-		return digestHex(algorithm, inputStream);
 	}
 
 	public static String digest(String algorithm, String... text) {
@@ -74,22 +50,12 @@ public class DigesterUtil {
 		return digestHex(algorithm, text);
 	}
 
-	public static String digestBase64(ByteBuffer byteBuffer) {
-		return digestBase64(_getDefaultAlgorithm(), byteBuffer);
-	}
-
 	public static String digestBase64(InputStream inputStream) {
 		return digestBase64(_getDefaultAlgorithm(), inputStream);
 	}
 
 	public static String digestBase64(String text) {
 		return digestBase64(_getDefaultAlgorithm(), text);
-	}
-
-	public static String digestBase64(String algorithm, ByteBuffer byteBuffer) {
-		byte[] bytes = digestRaw(algorithm, byteBuffer);
-
-		return Base64.encode(bytes);
 	}
 
 	public static String digestBase64(
@@ -106,22 +72,8 @@ public class DigesterUtil {
 		return Base64.encode(bytes);
 	}
 
-	public static String digestHex(ByteBuffer byteBuffer) {
-		return digestHex(_getDefaultAlgorithm(), byteBuffer);
-	}
-
-	public static String digestHex(InputStream inputStream) {
-		return digestHex(_getDefaultAlgorithm(), inputStream);
-	}
-
 	public static String digestHex(String text) {
 		return digestHex(_getDefaultAlgorithm(), text);
-	}
-
-	public static String digestHex(String algorithm, ByteBuffer byteBuffer) {
-		byte[] bytes = digestRaw(algorithm, byteBuffer);
-
-		return StringUtil.bytesToHexString(bytes);
 	}
 
 	public static String digestHex(String algorithm, InputStream inputStream) {
@@ -134,10 +86,6 @@ public class DigesterUtil {
 		byte[] bytes = digestRaw(algorithm, text);
 
 		return StringUtil.bytesToHexString(bytes);
-	}
-
-	public static byte[] digestRaw(ByteBuffer byteBuffer) {
-		return digestRaw(_getDefaultAlgorithm(), byteBuffer);
 	}
 
 	public static byte[] digestRaw(String text) {

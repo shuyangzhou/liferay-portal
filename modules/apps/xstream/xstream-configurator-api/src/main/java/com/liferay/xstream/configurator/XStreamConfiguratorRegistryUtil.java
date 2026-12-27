@@ -5,7 +5,6 @@
 
 package com.liferay.xstream.configurator;
 
-import com.liferay.exportimport.kernel.xstream.XStreamAlias;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.util.AggregateClassLoader;
@@ -37,14 +36,6 @@ public class XStreamConfiguratorRegistryUtil {
 			classLoaders.add(clazz.getClassLoader());
 		}
 
-		// Temporary code to fetch class loaders from the old framework too
-
-		for (XStreamAlias xStreamAlias : _xStreamAliases) {
-			Class<?> clazz = xStreamAlias.getClazz();
-
-			classLoaders.add(clazz.getClassLoader());
-		}
-
 		return AggregateClassLoader.getAggregateClassLoader(
 			masterClassLoader, classLoaders.toArray(new ClassLoader[0]));
 	}
@@ -58,7 +49,6 @@ public class XStreamConfiguratorRegistryUtil {
 	}
 
 	private static final AtomicLong _modifiedCount = new AtomicLong(0);
-	private static final ServiceTrackerList<XStreamAlias> _xStreamAliases;
 	private static final ServiceTrackerList<XStreamConfigurator>
 		_xStreamConfigurators;
 
@@ -68,8 +58,6 @@ public class XStreamConfiguratorRegistryUtil {
 
 		BundleContext bundleContext = bundle.getBundleContext();
 
-		_xStreamAliases = ServiceTrackerListFactory.open(
-			bundleContext, XStreamAlias.class);
 		_xStreamConfigurators = ServiceTrackerListFactory.open(
 			bundleContext, XStreamConfigurator.class, null,
 			new ServiceTrackerCustomizer

@@ -64,7 +64,10 @@ public class EditCTRemoteMVCActionCommand extends BaseMVCActionCommand {
 
 			_portal.copyRequestParameters(actionRequest, actionResponse);
 
-			actionResponse.setRenderParameter("mvcPath", "/edit_ct_remote.jsp");
+			actionResponse.setRenderParameter(
+				"mvcRenderCommandName", "/change_tracking/edit_ct_remote");
+
+			return;
 		}
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");

@@ -13,10 +13,6 @@ import com.liferay.portal.kernel.json.JSONObject;
  */
 public class FacetConfiguration {
 
-	public String getClassName() {
-		return _className;
-	}
-
 	public JSONObject getData() {
 		if (_dataJSONObject == null) {
 			_dataJSONObject = JSONFactoryUtil.createJSONObject();
@@ -49,10 +45,6 @@ public class FacetConfiguration {
 		return _static;
 	}
 
-	public void setClassName(String className) {
-		_className = className;
-	}
-
 	public void setDataJSONObject(JSONObject dataJSONObject) {
 		_dataJSONObject = dataJSONObject;
 	}
@@ -77,7 +69,6 @@ public class FacetConfiguration {
 		_weight = weight;
 	}
 
-	private String _className;
 	private JSONObject _dataJSONObject;
 	private String _fieldName;
 	private String _label;

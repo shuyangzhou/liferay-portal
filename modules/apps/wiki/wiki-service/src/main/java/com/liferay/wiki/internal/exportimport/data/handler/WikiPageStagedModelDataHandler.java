@@ -195,7 +195,13 @@ public class WikiPageStagedModelDataHandler
 		ServiceContext serviceContext = portletDataContext.createServiceContext(
 			page);
 
-		serviceContext.setUuid(page.getUuid());
+		String externalReferenceCode = null;
+
+		if (portletDataContext.isDataStrategyMirror()) {
+			externalReferenceCode = page.getExternalReferenceCode();
+
+			serviceContext.setUuid(page.getUuid());
+		}
 
 		Map<Long, Long> nodeIds =
 			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
@@ -229,23 +235,25 @@ public class WikiPageStagedModelDataHandler
 			nodeId, page.getTitle());
 
 		if (existingPage == null) {
-			existingPage = fetchStagedModelByUuidAndGroupId(
-				page.getUuid(), portletDataContext.getScopeGroupId());
+			existingPage = _fetchExistingWikiPage(
+				nodeId, page, portletDataContext);
 
 			WikiPageResource importedPageResource = null;
 
 			if (existingPage == null) {
 				importedPage = _wikiPageLocalService.addPage(
-					page.getExternalReferenceCode(), userId, nodeId,
-					page.getTitle(), page.getVersion(), page.getContent(),
-					page.getSummary(), page.isMinorEdit(), page.getFormat(),
-					page.isHead(), page.getParentTitle(),
-					page.getRedirectTitle(), serviceContext);
+					externalReferenceCode, userId, nodeId, page.getTitle(),
+					page.getVersion(), page.getContent(), page.getSummary(),
+					page.isMinorEdit(), page.getFormat(), page.isHead(),
+					page.getParentTitle(), page.getRedirectTitle(),
+					serviceContext);
 
 				String pageResourceUuid = GetterUtil.getString(
 					pageElement.attributeValue("page-resource-uuid"));
 
-				if (Validator.isNotNull(pageResourceUuid)) {
+				if (portletDataContext.isDataStrategyMirror() &&
+					Validator.isNotNull(pageResourceUuid)) {
+
 					WikiPageResource wikiPageResource =
 						_wikiPageResourceLocalService.
 							fetchWikiPageResourceByUuidAndGroupId(
@@ -294,8 +302,8 @@ public class WikiPageStagedModelDataHandler
 			}
 		}
 		else {
-			existingPage = fetchStagedModelByUuidAndGroupId(
-				page.getUuid(), portletDataContext.getScopeGroupId());
+			existingPage = _fetchExistingWikiPage(
+				nodeId, page, portletDataContext);
 
 			if (existingPage == null) {
 				existingPage = _wikiPageLocalService.fetchPage(
@@ -321,8 +329,8 @@ public class WikiPageStagedModelDataHandler
 		}
 
 		if (page.isHead()) {
-			existingPage = fetchStagedModelByUuidAndGroupId(
-				page.getUuid(), portletDataContext.getScopeGroupId());
+			existingPage = _fetchExistingWikiPage(
+				nodeId, page, portletDataContext);
 
 			if (existingPage != null) {
 				for (FileEntry attachmentFileEntry :
@@ -368,12 +376,6 @@ public class WikiPageStagedModelDataHandler
 		}
 
 		portletDataContext.importClassedModel(page, importedPage);
-
-		Map<Long, Long> pageIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				WikiPage.class + ".pageId");
-
-		pageIds.put(page.getPageId(), importedPage.getPageId());
 	}
 
 	@Override
@@ -411,6 +413,21 @@ public class WikiPageStagedModelDataHandler
 				portletDataContext.getUserId(page.getUserUuid()),
 				existingPage1.getResourcePrimKey());
 		}
+	}
+
+	private WikiPage _fetchExistingWikiPage(
+		long nodeId, WikiPage page, PortletDataContext portletDataContext) {
+
+		WikiPage existingPage = fetchStagedModelByUuidAndGroupId(
+			page.getUuid(), portletDataContext.getScopeGroupId());
+
+		if ((existingPage != null) && (existingPage.getNodeId() != nodeId) &&
+			!portletDataContext.isDataStrategyMirror()) {
+
+			return null;
+		}
+
+		return existingPage;
 	}
 
 	private InputStream _getPageAttachmentInputStream(

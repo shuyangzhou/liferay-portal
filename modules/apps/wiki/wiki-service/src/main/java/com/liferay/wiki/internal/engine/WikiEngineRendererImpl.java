@@ -140,22 +140,20 @@ public class WikiEngineRendererImpl implements WikiEngineRenderer {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
 		_portalCache = _multiVMPool.getPortalCache(
 			WikiPageDisplay.class.getName());
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
 			bundleContext, WikiEngine.class, null,
 			(serviceReference, emitter) -> {
-				WikiEngine wikiEngine = _bundleContext.getService(
+				WikiEngine wikiEngine = bundleContext.getService(
 					serviceReference);
 
 				try {
 					emitter.emit(wikiEngine.getFormat());
 				}
 				finally {
-					_bundleContext.ungetService(serviceReference);
+					bundleContext.ungetService(serviceReference);
 				}
 			},
 			new ServiceTrackerMapListener
@@ -191,16 +189,9 @@ public class WikiEngineRendererImpl implements WikiEngineRenderer {
 
 	private String _convertURLs(String url, Matcher matcher) {
 		return matcher.replaceAll(
-			matchResult -> {
-				if (matchResult.groupCount() >= 1) {
-					String encodedTitle = URLCodec.encodeURL(
-						HtmlUtil.unescape(matchResult.group(1)));
-
-					return StringUtil.replace(url, "$1", encodedTitle);
-				}
-
-				return url;
-			});
+			matchResult -> StringUtil.replace(
+				url, "$1",
+				URLCodec.encodeURL(HtmlUtil.unescape(matchResult.group(1)))));
 	}
 
 	private String _replaceAttachments(
@@ -219,8 +210,6 @@ public class WikiEngineRendererImpl implements WikiEngineRenderer {
 			"\\[\\$END_PAGE_TITLE_EDIT\\$\\]");
 	private static final Pattern _viewPageURLPattern = Pattern.compile(
 		"\\[\\$BEGIN_PAGE_TITLE\\$\\](.*?)\\[\\$END_PAGE_TITLE\\$\\]");
-
-	private BundleContext _bundleContext;
 
 	@Reference
 	private MultiVMPool _multiVMPool;

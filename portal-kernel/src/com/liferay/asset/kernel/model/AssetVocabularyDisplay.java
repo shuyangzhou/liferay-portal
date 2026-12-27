@@ -16,9 +16,6 @@ import java.util.List;
  */
 public class AssetVocabularyDisplay implements Serializable {
 
-	public AssetVocabularyDisplay() {
-	}
-
 	public AssetVocabularyDisplay(
 		List<AssetVocabulary> vocabularies, int total, int start, int end) {
 
@@ -52,27 +49,11 @@ public class AssetVocabularyDisplay implements Serializable {
 		return _vocabularies;
 	}
 
-	public void setEnd(int end) {
-		_end = end;
-	}
-
-	public void setStart(int start) {
-		_start = start;
-	}
-
-	public void setTotal(int total) {
-		_total = total;
-	}
-
-	public void setVocabularies(List<AssetVocabulary> vocabularies) {
-		_vocabularies = vocabularies;
-	}
-
-	private int _end;
-	private int _start;
-	private int _total;
+	private final int _end;
+	private final int _start;
+	private final int _total;
 
 	@JSON
-	private List<AssetVocabulary> _vocabularies;
+	private final List<AssetVocabulary> _vocabularies;
 
 }

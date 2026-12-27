@@ -5,8 +5,6 @@
 
 package com.liferay.portal.odata.internal.filter;
 
-import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.odata.entity.CollectionEntityField;
 import com.liferay.portal.odata.entity.ComplexEntityField;
 import com.liferay.portal.odata.entity.EntityField;
@@ -68,25 +66,20 @@ public class EntityModelSchemaBasedEdmProvider extends SchemaBasedEdmProvider {
 		return csdlProperty;
 	}
 
-	private CsdlComplexType _createCsdlComplexType(
-		int depth, EntityField entityField, String namespace,
-		Map<String, ObjectValuePair<Integer, CsdlComplexType>>
-			objectValuePairs) {
+	private void _createCsdlComplexType(
+		EntityField entityField, String namespace) {
 
 		if (!Objects.equals(entityField.getType(), EntityField.Type.COMPLEX)) {
-			return null;
+			return;
 		}
 
 		ComplexEntityField complexEntityField = (ComplexEntityField)entityField;
 
-		CsdlComplexType csdlComplexType = _csdlComplexTypes.get(
-			complexEntityField.getTypeKey());
-
-		if (csdlComplexType != null) {
-			return csdlComplexType;
+		if (_csdlComplexTypes.containsKey(complexEntityField.getTypeKey())) {
+			return;
 		}
 
-		csdlComplexType = new CsdlComplexType();
+		CsdlComplexType csdlComplexType = new CsdlComplexType();
 
 		_csdlComplexTypes.put(complexEntityField.getTypeKey(), csdlComplexType);
 
@@ -108,50 +101,20 @@ public class EntityModelSchemaBasedEdmProvider extends SchemaBasedEdmProvider {
 
 			csdlProperties.add(csdlProperty);
 
-			if (!Objects.equals(
-					curEntityField.getType(), EntityField.Type.COMPLEX)) {
-
-				continue;
-			}
-
-			ComplexEntityField curComplexEntityField =
-				(ComplexEntityField)curEntityField;
-
-			_handleComplexType(
-				_createCsdlComplexType(
-					depth++, curComplexEntityField, _NAMESPACE,
-					objectValuePairs),
-				depth, objectValuePairs);
-
-			depth--;
+			_createCsdlComplexType(curEntityField, namespace);
 		}
 
 		csdlComplexType.setProperties(csdlProperties);
-
-		return csdlComplexType;
 	}
 
 	private List<CsdlComplexType> _createCsdlComplexTypes(
 		Map<String, EntityField> entityFieldsMap, String namespace) {
 
-		Map<String, ObjectValuePair<Integer, CsdlComplexType>>
-			objectValuePairs = new HashMap<>();
-
 		for (EntityField entityField : entityFieldsMap.values()) {
-			CsdlComplexType csdlComplexType = _createCsdlComplexType(
-				1, entityField, namespace, objectValuePairs);
-
-			if (csdlComplexType == null) {
-				continue;
-			}
-
-			objectValuePairs.put(
-				csdlComplexType.getName(),
-				new ObjectValuePair<>(0, csdlComplexType));
+			_createCsdlComplexType(entityField, namespace);
 		}
 
-		return TransformUtil.transform(
-			objectValuePairs.values(), ObjectValuePair::getValue);
+		return new ArrayList<>(_csdlComplexTypes.values());
 	}
 
 	private CsdlEntityContainer _createCsdlEntityContainer(
@@ -348,22 +311,6 @@ public class EntityModelSchemaBasedEdmProvider extends SchemaBasedEdmProvider {
 
 	private FullQualifiedName _getFullQualifiedName(EntityModel entityModel) {
 		return new FullQualifiedName(_NAMESPACE + "." + entityModel.getName());
-	}
-
-	private void _handleComplexType(
-		CsdlComplexType csdlComplexType, int depth,
-		Map<String, ObjectValuePair<Integer, CsdlComplexType>>
-			objectValuePairs) {
-
-		objectValuePairs.compute(
-			csdlComplexType.getName(),
-			(key, value) -> {
-				if ((value == null) || (value.getKey() >= depth)) {
-					return new ObjectValuePair<>(depth, csdlComplexType);
-				}
-
-				return value;
-			});
 	}
 
 	private static final String _NAMESPACE = "HypermediaRestApis";

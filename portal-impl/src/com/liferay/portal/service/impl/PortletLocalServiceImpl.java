@@ -187,11 +187,7 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 						value = new HashSet<>();
 					}
 
-					Set<String> set = SetUtil.intersect(modelResources, value);
-
-					if (!set.isEmpty()) {
-						modelResources.removeAll(set);
-					}
+					modelResources.removeAll(value);
 
 					value.addAll(modelResources);
 
@@ -839,10 +835,10 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 
 			String portletId = portlet.getPortletId();
 
-			if (showPortal && portletId.equals(PortletKeys.PORTAL)) {
-			}
-			else if (!showPortal && portletId.equals(PortletKeys.PORTAL)) {
-				iterator.remove();
+			if (portletId.equals(PortletKeys.PORTAL)) {
+				if (!showPortal) {
+					iterator.remove();
+				}
 			}
 			else if (!showSystem && portlet.isSystem()) {
 				iterator.remove();
@@ -868,26 +864,11 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 	@Override
 	@Transactional(enabled = false)
 	public boolean hasPortlet(long companyId, String portletId) {
-		portletId = PortalUtil.getJsSafePortletId(portletId);
-
-		Portlet portlet = null;
-
 		Map<String, Portlet> companyPortletsMap = getPortletsMap(companyId);
 
-		String rootPortletId = PortletIdCodec.decodePortletName(portletId);
-
-		if (portletId.equals(rootPortletId)) {
-			portlet = companyPortletsMap.get(portletId);
-		}
-		else {
-			portlet = companyPortletsMap.get(rootPortletId);
-		}
-
-		if (portlet == null) {
-			return false;
-		}
-
-		return true;
+		return companyPortletsMap.containsKey(
+			PortletIdCodec.decodePortletName(
+				PortalUtil.getJsSafePortletId(portletId)));
 	}
 
 	@Override
@@ -1404,12 +1385,6 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 				servletContextName, categoryElement, curPortletCategory,
 				portletIds);
 		}
-	}
-
-	protected PortletCategory readLiferayDisplayXML(String xml)
-		throws Exception {
-
-		return readLiferayDisplayXML(null, xml);
 	}
 
 	protected PortletCategory readLiferayDisplayXML(

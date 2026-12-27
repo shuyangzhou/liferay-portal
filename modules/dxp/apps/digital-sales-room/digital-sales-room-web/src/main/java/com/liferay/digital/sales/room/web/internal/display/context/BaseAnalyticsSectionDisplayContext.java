@@ -9,7 +9,6 @@ import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.digital.sales.room.web.internal.constants.DSRWebKeys;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.util.configuration.FragmentEntryConfigurationParser;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
@@ -34,8 +33,7 @@ public abstract class BaseAnalyticsSectionDisplayContext {
 		JSONObject configurationJSONObject,
 		FragmentEntryConfigurationParser fragmentEntryConfigurationParser,
 		FragmentEntryLink fragmentEntryLink,
-		HttpServletRequest httpServletRequest,
-		ObjectDefinition objectDefinition) {
+		HttpServletRequest httpServletRequest) {
 
 		this.analyticsSettingsManager = analyticsSettingsManager;
 		this.configurationJSONObject = configurationJSONObject;
@@ -43,7 +41,6 @@ public abstract class BaseAnalyticsSectionDisplayContext {
 			fragmentEntryConfigurationParser;
 		this.fragmentEntryLink = fragmentEntryLink;
 		this.httpServletRequest = httpServletRequest;
-		this.objectDefinition = objectDefinition;
 
 		themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -88,7 +85,6 @@ public abstract class BaseAnalyticsSectionDisplayContext {
 		fragmentEntryConfigurationParser;
 	protected final FragmentEntryLink fragmentEntryLink;
 	protected final HttpServletRequest httpServletRequest;
-	protected final ObjectDefinition objectDefinition;
 	protected final ThemeDisplay themeDisplay;
 
 	private boolean _isAnalyticsEnabled() {

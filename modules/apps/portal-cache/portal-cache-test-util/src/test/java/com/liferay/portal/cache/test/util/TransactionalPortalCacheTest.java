@@ -211,8 +211,7 @@ public class TransactionalPortalCacheTest {
 
 		TransactionAttribute transactionAttribute = builder.build();
 
-		TransactionStatus transactionStatus = new TestTrasactionStatus(
-			true, false, false);
+		TransactionStatus transactionStatus = new TestTrasactionStatus(true);
 
 		TransactionAttribute.Builder savepointBuilder =
 			new TransactionAttribute.Builder();
@@ -223,7 +222,7 @@ public class TransactionalPortalCacheTest {
 			savepointBuilder.build();
 
 		TransactionStatus savepointTransactionStatus = new TestTrasactionStatus(
-			false, false, false);
+			false);
 
 		transactionLifecycleListener.created(
 			transactionAttribute, transactionStatus);
@@ -871,8 +870,7 @@ public class TransactionalPortalCacheTest {
 
 		TransactionAttribute transactionAttribute = builder.build();
 
-		TransactionStatus transactionStatus = new TestTrasactionStatus(
-			true, false, false);
+		TransactionStatus transactionStatus = new TestTrasactionStatus(true);
 
 		TransactionAttribute.Builder savepointBuilder =
 			new TransactionAttribute.Builder();
@@ -883,7 +881,7 @@ public class TransactionalPortalCacheTest {
 			savepointBuilder.build();
 
 		TransactionStatus savepointTransactionStatus = new TestTrasactionStatus(
-			false, false, false);
+			false);
 
 		transactionLifecycleListener.created(
 			transactionAttribute, transactionStatus);
@@ -1226,8 +1224,7 @@ public class TransactionalPortalCacheTest {
 
 		TransactionAttribute transactionAttribute = builder.build();
 
-		TransactionStatus transactionStatus = new TestTrasactionStatus(
-			false, false, false);
+		TransactionStatus transactionStatus = new TestTrasactionStatus(false);
 
 		transactionLifecycleListener.created(
 			transactionAttribute, transactionStatus);
@@ -1264,7 +1261,7 @@ public class TransactionalPortalCacheTest {
 		TransactionAttribute outerTransactionAttribute = builder.build();
 
 		TransactionStatus outerTransactionStatus = new TestTrasactionStatus(
-			true, false, false);
+			true);
 
 		TransactionAttribute.Builder savepointBuilder =
 			new TransactionAttribute.Builder();
@@ -1275,7 +1272,7 @@ public class TransactionalPortalCacheTest {
 			savepointBuilder.build();
 
 		TransactionStatus savepointTransactionStatus = new TestTrasactionStatus(
-			false, false, false);
+			false);
 
 		// A committed savepoint merges its entries into the outer transaction
 
@@ -1340,8 +1337,7 @@ public class TransactionalPortalCacheTest {
 		// A nested transaction with no enclosing transaction commits to the
 		// cache directly
 
-		TransactionStatus newTransactionStatus = new TestTrasactionStatus(
-			true, false, false);
+		TransactionStatus newTransactionStatus = new TestTrasactionStatus(true);
 
 		transactionLifecycleListener.created(
 			savepointTransactionAttribute, newTransactionStatus);
@@ -1452,7 +1448,7 @@ public class TransactionalPortalCacheTest {
 			requiresNewBuilder.build();
 
 		TransactionStatus requiresNewTransactionStatus =
-			new TestTrasactionStatus(true, false, false);
+			new TestTrasactionStatus(true);
 
 		transactionLifecycleListener.created(
 			outerTransactionAttribute, outerTransactionStatus);
@@ -2186,7 +2182,7 @@ public class TransactionalPortalCacheTest {
 		TransactionAttribute parentTransactionAttribute = parentBuilder.build();
 
 		TransactionStatus parentTransactionStatus = new TestTrasactionStatus(
-			true, false, false);
+			true);
 
 		transactionLifecycleListener.created(
 			parentTransactionAttribute, parentTransactionStatus);
@@ -2203,7 +2199,7 @@ public class TransactionalPortalCacheTest {
 		TransactionAttribute childTransactionAttribute = childBuilder.build();
 
 		TransactionStatus childTransactionStatus = new TestTrasactionStatus(
-			true, false, false);
+			true);
 
 		transactionLifecycleListener.created(
 			childTransactionAttribute, childTransactionStatus);
@@ -2219,7 +2215,7 @@ public class TransactionalPortalCacheTest {
 			grandchildBuilder.build();
 
 		TransactionStatus grandchildTransactionStatus =
-			new TestTrasactionStatus(true, false, false);
+			new TestTrasactionStatus(true);
 
 		transactionLifecycleListener.created(
 			grandchildTransactionAttribute, grandchildTransactionStatus);
@@ -2292,7 +2288,7 @@ public class TransactionalPortalCacheTest {
 		TransactionAttribute parentTransactionAttribute = parentBuilder.build();
 
 		TransactionStatus parentTransactionStatus = new TestTrasactionStatus(
-			true, false, false);
+			true);
 
 		transactionLifecycleListener.created(
 			parentTransactionAttribute, parentTransactionStatus);
@@ -2309,7 +2305,7 @@ public class TransactionalPortalCacheTest {
 		TransactionAttribute childTransactionAttribute = parentBuilder.build();
 
 		TransactionStatus childTransactionStatus = new TestTrasactionStatus(
-			true, false, false);
+			true);
 
 		transactionLifecycleListener.created(
 			childTransactionAttribute, childTransactionStatus);
@@ -2755,35 +2751,19 @@ public class TransactionalPortalCacheTest {
 	private static class TestTrasactionStatus implements TransactionStatus {
 
 		@Override
-		public boolean isCompleted() {
-			return _completed;
-		}
-
-		@Override
 		public boolean isNewTransaction() {
 			return _newTransaction;
-		}
-
-		@Override
-		public boolean isRollbackOnly() {
-			return _rollbackOnly;
 		}
 
 		@Override
 		public void suppressLifecycleListenerThrowable(Throwable throwable) {
 		}
 
-		private TestTrasactionStatus(
-			boolean newTransaction, boolean rollbackOnly, boolean completed) {
-
+		private TestTrasactionStatus(boolean newTransaction) {
 			_newTransaction = newTransaction;
-			_rollbackOnly = rollbackOnly;
-			_completed = completed;
 		}
 
-		private final boolean _completed;
 		private final boolean _newTransaction;
-		private final boolean _rollbackOnly;
 
 	}
 

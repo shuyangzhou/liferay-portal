@@ -48,6 +48,9 @@ public interface DSRequestManager {
 			String actionId)
 		throws PortalException;
 
+	public void resendDSRequestNotifications(long dsRequestId)
+		throws PortalException;
+
 	public void sendDSRequestNotifications(long dsRequestId)
 		throws PortalException;
 

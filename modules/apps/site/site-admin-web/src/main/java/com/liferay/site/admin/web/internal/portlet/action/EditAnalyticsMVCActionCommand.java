@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.site.admin.web.internal.util.GroupTypeSettingsUtil;
 import com.liferay.sites.kernel.util.Sites;
 
 import jakarta.portlet.ActionRequest;
@@ -127,22 +128,9 @@ public class EditAnalyticsMVCActionCommand
 
 		typeSettingsUnicodeProperties.putAll(formTypeSettingsUnicodeProperties);
 
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
-
-			UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-				stagingGroup.getTypeSettingsProperties();
-
-			stagedGroupTypeSettingsUnicodeProperties.putAll(
-				formTypeSettingsUnicodeProperties);
-
-			_groupService.updateGroup(
-				stagingGroup.getGroupId(),
-				stagedGroupTypeSettingsUnicodeProperties.toString());
-		}
-
-		_groupService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+		GroupTypeSettingsUtil.updateTypeSettings(
+			formTypeSettingsUnicodeProperties, _groupService, liveGroup,
+			typeSettingsUnicodeProperties);
 	}
 
 	@Reference

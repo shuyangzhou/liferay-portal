@@ -859,8 +859,8 @@ public class DDMFormEvaluatorHelperTest {
 			_createDDMFormField("field1", "numeric", FieldConstants.DOUBLE));
 		ddmForm.addDDMFormRule(
 			new DDMFormRule(
-				"equals(sum(getValue('field0'), 10), 28)",
-				"setValue('field1', getValue('field0'))"));
+				Arrays.asList("setValue('field1', getValue('field0'))"),
+				"equals(sum(getValue('field0'), 10), 28)"));
 
 		DDMFormValues ddmFormValues = DDMFormValuesTestUtil.createDDMFormValues(
 			ddmForm);

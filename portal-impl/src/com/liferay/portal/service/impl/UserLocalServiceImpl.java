@@ -90,7 +90,6 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.module.util.ServiceLatch;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.Indexable;
@@ -3395,48 +3394,13 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		LinkedHashMap<String, Object> params, int start, int end,
 		Sort[] sorts) {
 
-		String firstName = null;
-		String middleName = null;
-		String lastName = null;
-		String fullName = null;
-		String screenName = null;
-		String street = null;
-		String city = null;
-		String zip = null;
-		String region = null;
-		String country = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			firstName = keywords;
-			middleName = keywords;
-			lastName = keywords;
-			fullName = keywords;
-			screenName = keywords;
-			street = keywords;
-			city = keywords;
-			zip = keywords;
-			region = keywords;
-			country = keywords;
-		}
-		else {
-			andOperator = true;
-		}
-
-		if (params != null) {
-			params.put("keywords", keywords);
-		}
-
 		try {
 			Indexer<User> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
 				User.class);
 
-			SearchContext searchContext = buildSearchContext(
-				companyId, firstName, middleName, lastName, fullName,
-				screenName, null, street, city, zip, region, country, status,
-				params, andOperator, start, end, sorts);
-
-			return indexer.search(searchContext);
+			return indexer.search(
+				_buildSearchContext(
+					companyId, keywords, status, params, start, end, sorts));
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
@@ -3695,45 +3659,10 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 
 		try {
-			String firstName = null;
-			String middleName = null;
-			String lastName = null;
-			String fullName = null;
-			String screenName = null;
-			String street = null;
-			String city = null;
-			String zip = null;
-			String region = null;
-			String country = null;
-			boolean andOperator = false;
-
-			if (Validator.isNotNull(keywords)) {
-				firstName = keywords;
-				middleName = keywords;
-				lastName = keywords;
-				fullName = keywords;
-				screenName = keywords;
-				street = keywords;
-				city = keywords;
-				zip = keywords;
-				region = keywords;
-				country = keywords;
-			}
-			else {
-				andOperator = true;
-			}
-
-			if (params != null) {
-				params.put("keywords", keywords);
-			}
-
-			SearchContext searchContext = buildSearchContext(
-				companyId, firstName, middleName, lastName, fullName,
-				screenName, null, street, city, zip, region, country, status,
-				params, andOperator, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				null);
-
-			return (int)indexer.searchCount(searchContext);
+			return (int)indexer.searchCount(
+				_buildSearchContext(
+					companyId, keywords, status, params, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
@@ -4103,9 +4032,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		if ((passwordPolicy != null) && passwordPolicy.isChangeable()) {
 			Date expirationDate = null;
 
-			if ((passwordPolicy != null) &&
-				(passwordPolicy.getResetTicketMaxAge() > 0)) {
-
+			if (passwordPolicy.getResetTicketMaxAge() > 0) {
 				expirationDate = new Date(
 					System.currentTimeMillis() +
 						(passwordPolicy.getResetTicketMaxAge() * 1000));
@@ -4696,9 +4623,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 		validateEmailAddress(user, emailAddress1, emailAddress2);
 
-		setEmailAddress(
-			user, password, user.getFirstName(), user.getMiddleName(),
-			user.getLastName(), emailAddress1);
+		_setEmailAddress(user, emailAddress1);
 
 		user = userPersistence.update(user);
 
@@ -4747,9 +4672,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			sendEmailAddressVerification(user, emailAddress1, serviceContext);
 		}
 		else {
-			setEmailAddress(
-				user, password, user.getFirstName(), user.getMiddleName(),
-				user.getLastName(), emailAddress1);
+			_setEmailAddress(user, emailAddress1);
 
 			user = userPersistence.update(user);
 
@@ -5561,7 +5484,6 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 		// User
 
-		String password = oldPassword;
 		screenName = getLogin(screenName);
 		emailAddress = StringUtil.toLowerCase(StringUtil.trim(emailAddress));
 		facebookSn = StringUtil.toLowerCase(StringUtil.trim(facebookSn));
@@ -5599,8 +5521,6 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 			user = updatePassword(
 				userId, newPassword1, newPassword2, passwordReset);
-
-			password = newPassword1;
 		}
 
 		if (user.getContactId() <= 0) {
@@ -5632,8 +5552,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			sendEmailAddressVerification = true;
 		}
 		else {
-			setEmailAddress(
-				user, password, firstName, middleName, lastName, emailAddress);
+			_setEmailAddress(user, emailAddress);
 		}
 
 		if (serviceContext != null) {
@@ -5842,9 +5761,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 					user.getCompanyId(), user.getUserId(), emailAddress);
 			}
 
-			setEmailAddress(
-				user, StringPool.BLANK, user.getFirstName(),
-				user.getMiddleName(), user.getLastName(), emailAddress);
+			_setEmailAddress(user, emailAddress);
 
 			Contact contact = user.getContact();
 
@@ -5863,7 +5780,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 	protected void addDefaultRolesAndTeams(long groupId, long[] userIds)
 		throws PortalException {
 
-		List<Role> defaultSiteRoles = new ArrayList<>();
+		Set<Long> roleIds = new HashSet<>();
 
 		Group group = _groupLocalService.getGroup(groupId);
 
@@ -5886,10 +5803,10 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 				continue;
 			}
 
-			defaultSiteRoles.add(defaultSiteRole);
+			roleIds.add(defaultSiteRoleId);
 		}
 
-		List<Team> defaultTeams = new ArrayList<>();
+		Set<Long> teamIds = new HashSet<>();
 
 		long[] defaultTeamIds = StringUtil.split(
 			typeSettingsUnicodeProperties.getProperty("defaultTeamIds"), 0L);
@@ -5905,36 +5822,22 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 				continue;
 			}
 
-			defaultTeams.add(defaultTeam);
+			teamIds.add(defaultTeamId);
 		}
 
-		if (!defaultSiteRoles.isEmpty()) {
+		if (!roleIds.isEmpty()) {
+			long[] userRoleIds = ArrayUtil.toLongArray(roleIds);
+
 			for (long userId : userIds) {
-				Set<Long> userRoleIdsSet = new HashSet<>();
-
-				for (Role role : defaultSiteRoles) {
-					userRoleIdsSet.add(role.getRoleId());
-				}
-
-				long[] userRoleIds = ArrayUtil.toArray(
-					userRoleIdsSet.toArray(new Long[0]));
-
 				_userGroupRoleLocalService.addUserGroupRoles(
 					userId, groupId, userRoleIds);
 			}
 		}
 
-		if (!defaultTeams.isEmpty()) {
+		if (!teamIds.isEmpty()) {
+			long[] userTeamIds = ArrayUtil.toLongArray(teamIds);
+
 			for (long userId : userIds) {
-				Set<Long> userTeamIdsSet = new HashSet<>();
-
-				for (Team team : defaultTeams) {
-					userTeamIdsSet.add(team.getTeamId());
-				}
-
-				long[] userTeamIds = ArrayUtil.toArray(
-					userTeamIdsSet.toArray(new Long[0]));
-
 				userPersistence.addTeams(userId, userTeamIds);
 			}
 		}
@@ -6750,27 +6653,6 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		return user;
 	}
 
-	protected BaseModelSearchResult<User> searchUsers(
-			SearchContext searchContext)
-		throws PortalException {
-
-		Indexer<User> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
-			User.class);
-
-		for (int i = 0; i < 10; i++) {
-			Hits hits = indexer.search(searchContext);
-
-			List<User> users = UsersAdminUtil.getUsers(hits);
-
-			if (users != null) {
-				return new BaseModelSearchResult<>(users, hits.getLength());
-			}
-		}
-
-		throw new SearchException(
-			"Unable to fix the search index after 10 attempts");
-	}
-
 	protected void sendPasswordNotification(
 		User user, long companyId, String newPassword, String passwordResetURL,
 		String fromName, String fromAddress, String subject, String body,
@@ -6872,17 +6754,6 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		catch (PortalException portalException) {
 			ReflectionUtil.throwException(portalException);
 		}
-	}
-
-	protected void setEmailAddress(
-		User user, String password, String firstName, String middleName,
-		String lastName, String emailAddress) {
-
-		if (StringUtil.equalsIgnoreCase(emailAddress, user.getEmailAddress())) {
-			return;
-		}
-
-		user.setEmailAddress(emailAddress);
 	}
 
 	protected void trackPassword(User user) throws PortalException {
@@ -7398,6 +7269,27 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 	}
 
+	private SearchContext _buildSearchContext(
+		long companyId, String keywords, int status,
+		LinkedHashMap<String, Object> params, int start, int end,
+		Sort[] sorts) {
+
+		if (params != null) {
+			params.put("keywords", keywords);
+		}
+
+		if (Validator.isNull(keywords)) {
+			return buildSearchContext(
+				companyId, null, null, null, null, null, null, null, null, null,
+				null, null, status, params, true, start, end, sorts);
+		}
+
+		return buildSearchContext(
+			companyId, keywords, keywords, keywords, keywords, keywords, null,
+			keywords, keywords, keywords, keywords, keywords, status, params,
+			false, start, end, sorts);
+	}
+
 	private User _checkPasswordPolicy(User user) throws PortalException {
 
 		// Check password policy to see if the is account locked out or if the
@@ -7652,6 +7544,14 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 					user.getUserId(),
 				exception);
 		}
+	}
+
+	private void _setEmailAddress(User user, String emailAddress) {
+		if (StringUtil.equalsIgnoreCase(emailAddress, user.getEmailAddress())) {
+			return;
+		}
+
+		user.setEmailAddress(emailAddress);
 	}
 
 	private Timestamp _toSQLTimestamp(Date date) {

@@ -45,7 +45,9 @@ import com.microsoft.graph.options.HeaderOption;
 import com.microsoft.graph.requests.extensions.GraphServiceClient;
 import com.microsoft.graph.requests.extensions.IDriveItemCreateLinkRequest;
 import com.microsoft.graph.requests.extensions.IDriveItemRequest;
+import com.microsoft.graph.requests.extensions.IDriveItemRequestBuilder;
 import com.microsoft.graph.requests.extensions.IDriveItemStreamRequest;
+import com.microsoft.graph.requests.extensions.IDriveItemStreamRequestBuilder;
 import com.microsoft.graph.requests.extensions.IUserRequest;
 
 import java.io.File;
@@ -66,15 +68,16 @@ import org.osgi.service.component.annotations.Reference;
 public class DLOpenerOneDriveManager {
 
 	public DLOpenerOneDriveFileReference checkOut(
-			long userId, FileEntry fileEntry, Locale locale)
+			boolean cancelCheckOutOnError, FileEntry fileEntry, Locale locale,
+			long userId)
 		throws PortalException {
 
 		BackgroundTask backgroundTask = _addBackgroundTask(
-			userId, fileEntry, locale);
+			cancelCheckOutOnError, fileEntry, locale, userId);
 
 		_addPlaceholderDLOpenerFileEntryReference(fileEntry, userId);
 
-		return new DLOpenerOneDriveFileReference<>(
+		return new DLOpenerOneDriveFileReference(
 			fileEntry.getFileEntryId(),
 			new CachingUnsafeSupplier<>(
 				() -> _getOneDriveFileTitle(userId, fileEntry)),
@@ -87,14 +90,14 @@ public class DLOpenerOneDriveManager {
 		throws PortalException {
 
 		BackgroundTask backgroundTask = _addBackgroundTask(
-			userId, fileEntry, locale);
+			false, fileEntry, locale, userId);
 
 		_dlOpenerFileEntryReferenceLocalService.
 			addPlaceholderDLOpenerFileEntryReference(
 				userId, DLOpenerOneDriveConstants.ONE_DRIVE_REFERENCE_TYPE,
 				fileEntry, DLOpenerFileEntryReferenceConstants.TYPE_NEW);
 
-		return new DLOpenerOneDriveFileReference<>(
+		return new DLOpenerOneDriveFileReference(
 			fileEntry.getFileEntryId(),
 			new CachingUnsafeSupplier<>(
 				() -> _getOneDriveFileTitle(userId, fileEntry)),
@@ -105,21 +108,13 @@ public class DLOpenerOneDriveManager {
 	public void deleteFile(long userId, FileEntry fileEntry)
 		throws PortalException {
 
-		AccessToken accessToken = _getAccessToken(
-			fileEntry.getCompanyId(), userId);
+		IDriveItemRequestBuilder iDriveItemRequestBuilder =
+			_getIDriveItemRequestBuilder(userId, fileEntry);
 
-		IGraphServiceClient iGraphServiceClientBuilder =
-			GraphServiceClient.fromConfig(
-				DefaultClientConfig.createWithAuthenticationProvider(
-					new IAuthenticationProviderImpl(accessToken)));
-
-		IDriveItemRequest iDriveItemRequest = iGraphServiceClientBuilder.me(
-		).drive(
-		).items(
-			_getOneDriveReferenceKey(fileEntry)
-		).buildRequest(
-			Arrays.asList(new HeaderOption("Prefer", "bypass-shared-lock"))
-		);
+		IDriveItemRequest iDriveItemRequest =
+			iDriveItemRequestBuilder.buildRequest(
+				Arrays.asList(
+					new HeaderOption("Prefer", "bypass-shared-lock")));
 
 		try {
 			iDriveItemRequest.delete();
@@ -151,7 +146,7 @@ public class DLOpenerOneDriveManager {
 			long userId, FileEntry fileEntry)
 		throws PortalException {
 
-		if (Validator.isNull(_getOneDriveFileId(fileEntry))) {
+		if (Validator.isNull(_getOneDriveReferenceKey(fileEntry))) {
 			throw new IllegalArgumentException(
 				StringBundler.concat(
 					"File entry ", fileEntry.getFileEntryId(),
@@ -160,7 +155,7 @@ public class DLOpenerOneDriveManager {
 
 		_getAccessToken(fileEntry.getCompanyId(), userId);
 
-		return new DLOpenerOneDriveFileReference<>(
+		return new DLOpenerOneDriveFileReference(
 			fileEntry.getFileEntryId(),
 			new CachingUnsafeSupplier<>(
 				() -> _getOneDriveFileTitle(userId, fileEntry)),
@@ -170,20 +165,11 @@ public class DLOpenerOneDriveManager {
 	public String getOneDriveFileURL(long userId, FileEntry fileEntry)
 		throws PortalException {
 
-		AccessToken accessToken = _getAccessToken(
-			fileEntry.getCompanyId(), userId);
-
-		IGraphServiceClient iGraphServiceClientBuilder =
-			GraphServiceClient.fromConfig(
-				DefaultClientConfig.createWithAuthenticationProvider(
-					new IAuthenticationProviderImpl(accessToken)));
+		IDriveItemRequestBuilder iDriveItemRequestBuilder =
+			_getIDriveItemRequestBuilder(userId, fileEntry);
 
 		IDriveItemCreateLinkRequest iDriveItemCreateLinkRequest =
-			iGraphServiceClientBuilder.me(
-			).drive(
-			).items(
-				_getOneDriveReferenceKey(fileEntry)
-			).createLink(
+			iDriveItemRequestBuilder.createLink(
 				"edit", "organization"
 			).buildRequest();
 
@@ -202,9 +188,7 @@ public class DLOpenerOneDriveManager {
 
 	public User getUser(AccessToken accessToken) {
 		IGraphServiceClient iGraphServiceClientBuilder =
-			GraphServiceClient.fromConfig(
-				DefaultClientConfig.createWithAuthenticationProvider(
-					new IAuthenticationProviderImpl(accessToken)));
+			_getIGraphServiceClient(accessToken);
 
 		IUserRequest iUserRequest = iGraphServiceClientBuilder.me(
 		).buildRequest();
@@ -242,28 +226,9 @@ public class DLOpenerOneDriveManager {
 		return false;
 	}
 
-	public DLOpenerOneDriveFileReference requestEditAccess(
-			long userId, FileEntry fileEntry)
-		throws PortalException {
-
-		if (Validator.isNull(_getOneDriveFileId(fileEntry))) {
-			throw new IllegalArgumentException(
-				StringBundler.concat(
-					"File entry ", fileEntry.getFileEntryId(),
-					" is not a OneDrive file"));
-		}
-
-		_getAccessToken(fileEntry.getCompanyId(), userId);
-
-		return new DLOpenerOneDriveFileReference<>(
-			fileEntry.getFileEntryId(),
-			new CachingUnsafeSupplier<>(
-				() -> _getOneDriveFileTitle(userId, fileEntry)),
-			() -> _getContentFile(userId, fileEntry));
-	}
-
 	private BackgroundTask _addBackgroundTask(
-			long userId, FileEntry fileEntry, Locale locale)
+			boolean cancelCheckOutOnError, FileEntry fileEntry, Locale locale,
+			long userId)
 		throws PortalException {
 
 		return _backgroundTaskManager.addBackgroundTask(
@@ -276,6 +241,9 @@ public class DLOpenerOneDriveManager {
 				3
 			).put(
 				BackgroundTaskContextMapConstants.DELETE_ON_SUCCESS, true
+			).put(
+				OneDriveBackgroundTaskConstants.CANCEL_CHECKOUT_ON_ERROR,
+				cancelCheckOutOnError
 			).put(
 				OneDriveBackgroundTaskConstants.FILE_ENTRY_ID,
 				fileEntry.getFileEntryId()
@@ -325,21 +293,14 @@ public class DLOpenerOneDriveManager {
 		throws PortalException {
 
 		try {
-			AccessToken accessToken = _getAccessToken(
-				fileEntry.getCompanyId(), userId);
+			IDriveItemRequestBuilder iDriveItemRequestBuilder =
+				_getIDriveItemRequestBuilder(userId, fileEntry);
 
-			IGraphServiceClient iGraphServiceClientBuilder =
-				GraphServiceClient.fromConfig(
-					DefaultClientConfig.createWithAuthenticationProvider(
-						new IAuthenticationProviderImpl(accessToken)));
+			IDriveItemStreamRequestBuilder iDriveItemStreamRequestBuilder =
+				iDriveItemRequestBuilder.content();
 
 			IDriveItemStreamRequest iDriveItemStreamRequest =
-				iGraphServiceClientBuilder.me(
-				).drive(
-				).items(
-					_getOneDriveReferenceKey(fileEntry)
-				).content(
-				).buildRequest();
+				iDriveItemStreamRequestBuilder.buildRequest();
 
 			try (InputStream inputStream = iDriveItemStreamRequest.get()) {
 				return FileUtil.createTempFile(inputStream);
@@ -354,35 +315,38 @@ public class DLOpenerOneDriveManager {
 		}
 	}
 
-	private String _getOneDriveFileId(FileEntry fileEntry)
+	private IDriveItemRequestBuilder _getIDriveItemRequestBuilder(
+			long userId, FileEntry fileEntry)
 		throws PortalException {
 
-		DLOpenerFileEntryReference dlOpenerFileEntryReference =
-			_dlOpenerFileEntryReferenceLocalService.
-				getDLOpenerFileEntryReference(
-					DLOpenerOneDriveConstants.ONE_DRIVE_REFERENCE_TYPE,
-					fileEntry);
+		IGraphServiceClient iGraphServiceClientBuilder =
+			_getIGraphServiceClient(
+				_getAccessToken(fileEntry.getCompanyId(), userId));
 
-		return dlOpenerFileEntryReference.getReferenceKey();
+		return iGraphServiceClientBuilder.me(
+		).drive(
+		).items(
+			_getOneDriveReferenceKey(fileEntry)
+		);
+	}
+
+	private IGraphServiceClient _getIGraphServiceClient(
+		AccessToken accessToken) {
+
+		return GraphServiceClient.fromConfig(
+			DefaultClientConfig.createWithAuthenticationProvider(
+				new IAuthenticationProviderImpl(accessToken)));
 	}
 
 	private String _getOneDriveFileTitle(long userId, FileEntry fileEntry)
 		throws PortalException {
 
 		try {
-			AccessToken accessToken = _getAccessToken(
-				fileEntry.getCompanyId(), userId);
+			IDriveItemRequestBuilder iDriveItemRequestBuilder =
+				_getIDriveItemRequestBuilder(userId, fileEntry);
 
-			IGraphServiceClient iGraphServiceClientBuilder =
-				GraphServiceClient.fromConfig(
-					DefaultClientConfig.createWithAuthenticationProvider(
-						new IAuthenticationProviderImpl(accessToken)));
-
-			IDriveItemRequest iDriveItemRequest = iGraphServiceClientBuilder.me(
-			).drive(
-			).items(
-				_getOneDriveReferenceKey(fileEntry)
-			).buildRequest();
+			IDriveItemRequest iDriveItemRequest =
+				iDriveItemRequestBuilder.buildRequest();
 
 			DriveItem driveItem = iDriveItemRequest.get();
 

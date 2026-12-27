@@ -18,6 +18,7 @@ import com.liferay.exportimport.controller.PortletImportController;
 import com.liferay.exportimport.internal.lar.DeletionSystemEventImporter;
 import com.liferay.exportimport.internal.lar.PortletDataContextThreadLocal;
 import com.liferay.exportimport.internal.lar.PortletLayoutListenerHelper;
+import com.liferay.exportimport.internal.util.SchemaVersionUtil;
 import com.liferay.exportimport.kernel.controller.ExportImportController;
 import com.liferay.exportimport.kernel.exception.ExportImportDocumentException;
 import com.liferay.exportimport.kernel.exception.LARFileException;
@@ -73,7 +74,6 @@ import com.liferay.portal.kernel.model.PortletItem;
 import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.model.PortletPreferencesIds;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.plugin.Version;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
@@ -113,8 +113,6 @@ import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.function.BiPredicate;
 
 import org.apache.commons.lang.time.StopWatch;
 
@@ -561,8 +559,6 @@ public class PortletImportControllerImpl implements PortletImportController {
 			parameterMap.put(
 				"portletPreferencePlid",
 				new String[] {String.valueOf(elementPlid)});
-
-			portletDataContext.setParameterMap(parameterMap);
 
 			if ((ownerType == PortletKeys.PREFS_OWNER_TYPE_LAYOUT) &&
 				(ownerId != PortletKeys.PREFS_OWNER_ID_DEFAULT) &&
@@ -1118,43 +1114,10 @@ public class PortletImportControllerImpl implements PortletImportController {
 				new Object[] {importBuildNumber, ReleaseInfo.getBuildNumber()});
 		}
 
-		BiPredicate<Version, Version> majorVersionBiPredicate =
-			(currentVersion, importVersion) -> Objects.equals(
-				currentVersion.getMajor(), importVersion.getMajor());
-
-		BiPredicate<Version, Version> minorVersionBiPredicate =
-			(currentVersion, importVersion) -> {
-				int currentMinorVersion = GetterUtil.getInteger(
-					currentVersion.getMinor(), -1);
-				int importedMinorVersion = GetterUtil.getInteger(
-					importVersion.getMinor(), -1);
-
-				if (((currentMinorVersion == -1) &&
-					 (importedMinorVersion == -1)) ||
-					(currentMinorVersion < importedMinorVersion)) {
-
-					return false;
-				}
-
-				return true;
-			};
-
-		BiPredicate<Version, Version> manifestVersionBiPredicate =
-			(currentVersion, importVersion) -> {
-				BiPredicate<Version, Version> versionBiPredicate =
-					majorVersionBiPredicate.and(minorVersionBiPredicate);
-
-				return versionBiPredicate.test(currentVersion, importVersion);
-			};
-
 		String importSchemaVersion = GetterUtil.getString(
 			headerElement.attributeValue("schema-version"), "1.0.0");
 
-		if (!manifestVersionBiPredicate.test(
-				Version.getInstance(
-					ExportImportConstants.EXPORT_IMPORT_SCHEMA_VERSION),
-				Version.getInstance(importSchemaVersion))) {
-
+		if (!SchemaVersionUtil.isCompatible(importSchemaVersion)) {
 			throw new LayoutImportException(
 				LayoutImportException.TYPE_WRONG_LAR_SCHEMA_VERSION,
 				new Object[] {
@@ -1209,6 +1172,7 @@ public class PortletImportControllerImpl implements PortletImportController {
 		// Available locales
 
 		if (portletDataHandler.isDataLocalized()) {
+			long siteGroupId = _portal.getSiteGroupId(groupId);
 			String[] sourceAvailableLanguageIds = StringUtil.split(
 				headerElement.attributeValue("available-locales"));
 
@@ -1216,8 +1180,7 @@ public class PortletImportControllerImpl implements PortletImportController {
 					sourceAvailableLanguageIds) {
 
 				if (!_language.isAvailableLocale(
-						_portal.getSiteGroupId(groupId),
-						sourceAvailableLanguageId)) {
+						siteGroupId, sourceAvailableLanguageId)) {
 
 					LocaleException localeException = new LocaleException(
 						LocaleException.TYPE_EXPORT_IMPORT);
@@ -1225,8 +1188,7 @@ public class PortletImportControllerImpl implements PortletImportController {
 					localeException.setSourceAvailableLanguageIds(
 						Arrays.asList(sourceAvailableLanguageIds));
 					localeException.setTargetAvailableLocales(
-						_language.getAvailableLocales(
-							_portal.getSiteGroupId(groupId)));
+						_language.getAvailableLocales(siteGroupId));
 
 					throw localeException;
 				}

@@ -82,6 +82,14 @@ public class LinkedProductResourceTest
 	}
 
 	@Override
+	@Test
+	public void testGetProductIdLinkedProductsPage() throws Exception {
+		super.testGetProductIdLinkedProductsPage();
+
+		_testGetProductIdLinkedProductsPageWithUnpublishedProduct();
+	}
+
+	@Override
 	protected LinkedProduct
 			testGetProductByExternalReferenceCodeLinkedProductsPage_addLinkedProduct(
 				String externalReferenceCode, LinkedProduct linkedProduct)
@@ -176,6 +184,23 @@ public class LinkedProductResourceTest
 
 		Assert.assertEquals(
 			linkedProducts.toString(), 1, linkedProducts.size());
+	}
+
+	private void _testGetProductIdLinkedProductsPageWithUnpublishedProduct()
+		throws Exception {
+
+		CProduct cProduct = _addCProduct();
+
+		_addLinkedProduct(cProduct.getExternalReferenceCode());
+
+		_cProductLocalService.updatePublishedCPDefinitionId(
+			cProduct.getCProductId(), 0);
+
+		Page<LinkedProduct> linkedProductsPage =
+			linkedProductResource.getProductIdLinkedProductsPage(
+				cProduct.getCProductId(), Pagination.of(1, 10));
+
+		Assert.assertEquals(1, linkedProductsPage.getTotalCount());
 	}
 
 	@Inject

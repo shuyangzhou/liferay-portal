@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.List;
 
@@ -72,8 +73,9 @@ public class KBFolderServiceImpl extends KBFolderServiceBaseImpl {
 			OrderByComparator<KBFolder> orderByComparator)
 		throws PortalException {
 
-		List<KBFolder> kbFolders = kbFolderPersistence.filterFindByG_P(
-			groupId, kbFolderId, 0, 1, orderByComparator);
+		List<KBFolder> kbFolders = kbFolderPersistence.filterFindByG_P_S(
+			groupId, kbFolderId, WorkflowConstants.STATUS_APPROVED, 0, 1,
+			orderByComparator);
 
 		if (kbFolders.isEmpty()) {
 			return null;
@@ -102,7 +104,7 @@ public class KBFolderServiceImpl extends KBFolderServiceBaseImpl {
 		KBFolder kbFolder = kbFolderLocalService.fetchKBFolderByUrlTitle(
 			groupId, parentKbFolderId, urlTitle);
 
-		if (kbFolder == null) {
+		if ((kbFolder == null) || kbFolder.isInTrash()) {
 			return null;
 		}
 
@@ -153,8 +155,9 @@ public class KBFolderServiceImpl extends KBFolderServiceBaseImpl {
 			long groupId, long parentKBFolderId, int start, int end)
 		throws PortalException {
 
-		return kbFolderPersistence.filterFindByG_P(
-			groupId, parentKBFolderId, start, end);
+		return kbFolderPersistence.filterFindByG_P_S(
+			groupId, parentKBFolderId, WorkflowConstants.STATUS_APPROVED, start,
+			end);
 	}
 
 	@Override
@@ -183,7 +186,8 @@ public class KBFolderServiceImpl extends KBFolderServiceBaseImpl {
 	public int getKBFoldersCount(long groupId, long parentKBFolderId)
 		throws PortalException {
 
-		return kbFolderPersistence.filterCountByG_P(groupId, parentKBFolderId);
+		return kbFolderPersistence.filterCountByG_P_S(
+			groupId, parentKBFolderId, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override

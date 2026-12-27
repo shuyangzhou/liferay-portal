@@ -17,7 +17,9 @@ import com.liferay.wiki.service.WikiPageLocalService;
 
 import jakarta.portlet.ActionRequest;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -51,7 +53,13 @@ public class WikiPermissionPropagatorImpl extends BasePermissionPropagator {
 		List<WikiPage> wikiPages = _wikiPageLocalService.getPages(
 			nodeId, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
+		Set<Long> resourcePrimKeys = new HashSet<>();
+
 		for (WikiPage wikiPage : wikiPages) {
+			if (!resourcePrimKeys.add(wikiPage.getResourcePrimKey())) {
+				continue;
+			}
+
 			for (long roleId : roleIds) {
 				propagateRolePermissions(
 					actionRequest, roleId, WikiNode.class.getName(), nodeId,

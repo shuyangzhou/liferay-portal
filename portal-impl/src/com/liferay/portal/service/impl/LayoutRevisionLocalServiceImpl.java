@@ -256,21 +256,8 @@ public class LayoutRevisionLocalServiceImpl
 
 	@Override
 	public LayoutRevision fetchLastLayoutRevision(long plid, boolean head) {
-		try {
-			return layoutRevisionPersistence.findByH_P_First(
-				head, plid,
-				LayoutRevisionCreateDateComparator.getInstance(false));
-		}
-		catch (NoSuchLayoutRevisionException noSuchLayoutRevisionException) {
-
-			// LPS-52675
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchLayoutRevisionException);
-			}
-
-			return null;
-		}
+		return layoutRevisionPersistence.fetchByH_P_First(
+			head, plid, LayoutRevisionCreateDateComparator.getInstance(false));
 	}
 
 	@Override

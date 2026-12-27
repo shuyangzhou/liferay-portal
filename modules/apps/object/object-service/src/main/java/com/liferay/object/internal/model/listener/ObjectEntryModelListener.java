@@ -25,6 +25,7 @@ import com.liferay.object.model.ObjectFieldTable;
 import com.liferay.object.model.ObjectRelationshipTable;
 import com.liferay.object.model.ObjectViewFilterColumn;
 import com.liferay.object.model.ObjectViewFilterColumnTable;
+import com.liferay.object.model.ObjectViewTable;
 import com.liferay.object.model.bag.ObjectFieldBag;
 import com.liferay.object.model.listener.RelevantObjectEntryModelListener;
 import com.liferay.object.rest.dto.v1_0.Assignee;
@@ -640,9 +641,17 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 				).from(
 					ObjectViewFilterColumnTable.INSTANCE
 				).innerJoinON(
+					ObjectViewTable.INSTANCE,
+					ObjectViewTable.INSTANCE.objectViewId.eq(
+						ObjectViewFilterColumnTable.INSTANCE.objectViewId)
+				).innerJoinON(
 					ObjectFieldTable.INSTANCE,
 					ObjectFieldTable.INSTANCE.name.eq(
-						ObjectViewFilterColumnTable.INSTANCE.objectFieldName)
+						ObjectViewFilterColumnTable.INSTANCE.objectFieldName
+					).and(
+						ObjectFieldTable.INSTANCE.objectDefinitionId.eq(
+							ObjectViewTable.INSTANCE.objectDefinitionId)
+					)
 				).innerJoinON(
 					ObjectRelationshipTable.INSTANCE,
 					ObjectRelationshipTable.INSTANCE.objectFieldId2.eq(
@@ -657,23 +666,28 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 
 			JSONArray valueJSONArray = objectViewFilterColumn.getJSONArray();
 
+			if ((valueJSONArray == null) ||
+				!JSONUtil.hasValue(
+					valueJSONArray, objectEntry.getExternalReferenceCode())) {
+
+				continue;
+			}
+
 			JSONArray newValueJSONArray = new JSONArrayImpl();
 
-			if (valueJSONArray != null) {
-				for (int i = 0; i < valueJSONArray.length(); i++) {
-					if (StringUtil.equals(
-							(String)valueJSONArray.get(i),
-							objectEntry.getExternalReferenceCode())) {
+			for (int i = 0; i < valueJSONArray.length(); i++) {
+				if (StringUtil.equals(
+						(String)valueJSONArray.get(i),
+						objectEntry.getExternalReferenceCode())) {
 
-						if (!StringUtil.equals(
-								externalReferenceCode, StringPool.BLANK)) {
+					if (!StringUtil.equals(
+							externalReferenceCode, StringPool.BLANK)) {
 
-							newValueJSONArray.put(externalReferenceCode);
-						}
+						newValueJSONArray.put(externalReferenceCode);
 					}
-					else {
-						newValueJSONArray.put((String)valueJSONArray.get(i));
-					}
+				}
+				else {
+					newValueJSONArray.put((String)valueJSONArray.get(i));
 				}
 			}
 

@@ -185,14 +185,4 @@ public class ImageProcessorUtil {
 		}
 	}
 
-	public static void trigger(
-		FileVersion sourceFileVersion, FileVersion destinationFileVersion) {
-
-		ImageProcessor imageProcessor = getImageProcessor();
-
-		if (imageProcessor != null) {
-			imageProcessor.trigger(sourceFileVersion, destinationFileVersion);
-		}
-	}
-
 }

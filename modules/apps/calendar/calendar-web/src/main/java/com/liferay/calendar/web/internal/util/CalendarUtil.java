@@ -193,111 +193,8 @@ public class CalendarUtil {
 			TimeZone timeZone)
 		throws PortalException {
 
-		JSONObject jsonObject = JSONUtil.put(
-			"allDay", calendarBooking.isAllDay()
-		).put(
-			"calendarBookingId", calendarBooking.getCalendarBookingId()
-		).put(
-			"calendarId", calendarBooking.getCalendarId()
-		).put(
-			"calendarResourceName",
-			() -> {
-				CalendarResourceLocalService calendarResourceLocalService =
-					_calendarResourceLocalServiceSnapshot.get();
-
-				CalendarResource calendarResource =
-					calendarResourceLocalService.getCalendarResource(
-						calendarBooking.getCalendarResourceId());
-
-				return HtmlUtil.escape(
-					calendarResource.getName(themeDisplay.getLocale()));
-			}
-		).put(
-			"description",
-			calendarBooking.getDescription(themeDisplay.getLocale())
-		);
-
-		java.util.Calendar endTimeJCalendar = JCalendarUtil.getJCalendar(
-			calendarBooking.getEndTime(), timeZone);
-
-		_addTimeProperties(jsonObject, "endTime", endTimeJCalendar);
-
-		jsonObject.put(
-			"firstReminder", calendarBooking.getFirstReminder()
-		).put(
-			"firstReminderType", calendarBooking.getFirstReminderType()
-		).put(
-			"hasChildCalendarBookings",
-			() -> {
-				List<CalendarBooking> childCalendarBookings =
-					calendarBooking.getChildCalendarBookings();
-
-				return childCalendarBookings.size() > 1;
-			}
-		).put(
-			"hasWorkflowInstanceLink",
-			() -> {
-				WorkflowInstanceLinkLocalService
-					workflowInstanceLinkLocalService =
-						_workflowInstanceLinkLocalServiceSnapshot.get();
-
-				return workflowInstanceLinkLocalService.hasWorkflowInstanceLink(
-					themeDisplay.getCompanyId(), calendarBooking.getGroupId(),
-					CalendarBooking.class.getName(),
-					calendarBooking.getCalendarBookingId());
-			}
-		).put(
-			"instanceIndex", calendarBooking.getInstanceIndex()
-		).put(
-			"location", calendarBooking.getLocation()
-		).put(
-			"parentCalendarBookingId",
-			calendarBooking.getParentCalendarBookingId()
-		);
-
-		java.util.Calendar startTimeJCalendar = JCalendarUtil.getJCalendar(
-			calendarBooking.getStartTime(), timeZone);
-
-		jsonObject.put(
-			"recurrence",
-			() -> {
-				CalendarBookingService calendarBookingService =
-					_calendarBookingServiceSnapshot.get();
-
-				CalendarBooking lastInstanceCalendarBooking =
-					calendarBookingService.getLastInstanceCalendarBooking(
-						calendarBooking.getCalendarBookingId());
-
-				String recurrence = lastInstanceCalendarBooking.getRecurrence();
-
-				if (Validator.isNotNull(recurrence)) {
-					Recurrence recurrenceObj = RecurrenceUtil.inTimeZone(
-						lastInstanceCalendarBooking.getRecurrenceObj(),
-						startTimeJCalendar, timeZone);
-
-					return RecurrenceSerializer.serialize(recurrenceObj);
-				}
-
-				return recurrence;
-			}
-		).put(
-			"recurringCalendarBookingId",
-			calendarBooking.getRecurringCalendarBookingId()
-		).put(
-			"secondReminder", calendarBooking.getSecondReminder()
-		).put(
-			"secondReminderType", calendarBooking.getSecondReminder()
-		);
-
-		_addTimeProperties(jsonObject, "startTime", startTimeJCalendar);
-
-		jsonObject.put(
-			"status", calendarBooking.getStatus()
-		).put(
-			"title", calendarBooking.getTitle(themeDisplay.getLocale())
-		);
-
-		return jsonObject;
+		return _toCalendarBookingJSONObject(
+			calendarBooking, new HashMap<>(), themeDisplay, timeZone);
 	}
 
 	public static JSONArray toCalendarBookingsJSONArray(
@@ -327,6 +224,9 @@ public class CalendarUtil {
 
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
+		Map<Long, CalendarBooking> lastInstanceCalendarBookings =
+			new HashMap<>();
+
 		for (CalendarBooking calendarBooking : calendarBookings) {
 			if ((calendarBooking.getStatus() ==
 					WorkflowConstants.STATUS_DRAFT) &&
@@ -335,8 +235,8 @@ public class CalendarUtil {
 				continue;
 			}
 
-			JSONObject jsonObject = toCalendarBookingJSONObject(
-				themeDisplay, calendarBooking,
+			JSONObject jsonObject = _toCalendarBookingJSONObject(
+				calendarBooking, lastInstanceCalendarBookings, themeDisplay,
 				calendarBooking.isAllDay() ?
 					TimeZoneUtil.getTimeZone(StringPool.UTC) : timeZone);
 
@@ -500,6 +400,133 @@ public class CalendarUtil {
 				permissionChecker, calendar,
 				CalendarActionKeys.VIEW_BOOKING_DETAILS)
 		);
+	}
+
+	private static JSONObject _toCalendarBookingJSONObject(
+			CalendarBooking calendarBooking,
+			Map<Long, CalendarBooking> lastInstanceCalendarBookings,
+			ThemeDisplay themeDisplay, TimeZone timeZone)
+		throws PortalException {
+
+		JSONObject jsonObject = JSONUtil.put(
+			"allDay", calendarBooking.isAllDay()
+		).put(
+			"calendarBookingId", calendarBooking.getCalendarBookingId()
+		).put(
+			"calendarId", calendarBooking.getCalendarId()
+		).put(
+			"calendarResourceName",
+			() -> {
+				CalendarResourceLocalService calendarResourceLocalService =
+					_calendarResourceLocalServiceSnapshot.get();
+
+				CalendarResource calendarResource =
+					calendarResourceLocalService.getCalendarResource(
+						calendarBooking.getCalendarResourceId());
+
+				return HtmlUtil.escape(
+					calendarResource.getName(themeDisplay.getLocale()));
+			}
+		).put(
+			"description",
+			calendarBooking.getDescription(themeDisplay.getLocale())
+		);
+
+		java.util.Calendar endTimeJCalendar = JCalendarUtil.getJCalendar(
+			calendarBooking.getEndTime(), timeZone);
+
+		_addTimeProperties(jsonObject, "endTime", endTimeJCalendar);
+
+		jsonObject.put(
+			"firstReminder", calendarBooking.getFirstReminder()
+		).put(
+			"firstReminderType", calendarBooking.getFirstReminderType()
+		).put(
+			"hasChildCalendarBookings",
+			() -> {
+				List<CalendarBooking> childCalendarBookings =
+					calendarBooking.getChildCalendarBookings();
+
+				return childCalendarBookings.size() > 1;
+			}
+		).put(
+			"hasWorkflowInstanceLink",
+			() -> {
+				WorkflowInstanceLinkLocalService
+					workflowInstanceLinkLocalService =
+						_workflowInstanceLinkLocalServiceSnapshot.get();
+
+				return workflowInstanceLinkLocalService.hasWorkflowInstanceLink(
+					themeDisplay.getCompanyId(), calendarBooking.getGroupId(),
+					CalendarBooking.class.getName(),
+					calendarBooking.getCalendarBookingId());
+			}
+		).put(
+			"instanceIndex", calendarBooking.getInstanceIndex()
+		).put(
+			"location", calendarBooking.getLocation()
+		).put(
+			"parentCalendarBookingId",
+			calendarBooking.getParentCalendarBookingId()
+		);
+
+		java.util.Calendar startTimeJCalendar = JCalendarUtil.getJCalendar(
+			calendarBooking.getStartTime(), timeZone);
+
+		jsonObject.put(
+			"recurrence",
+			() -> {
+				if (!calendarBooking.isRecurring()) {
+					return calendarBooking.getRecurrence();
+				}
+
+				CalendarBooking lastInstanceCalendarBooking =
+					lastInstanceCalendarBookings.get(
+						calendarBooking.getCalendarBookingId());
+
+				if (lastInstanceCalendarBooking == null) {
+					CalendarBookingService calendarBookingService =
+						_calendarBookingServiceSnapshot.get();
+
+					lastInstanceCalendarBooking =
+						calendarBookingService.getLastInstanceCalendarBooking(
+							calendarBooking.getCalendarBookingId());
+
+					lastInstanceCalendarBookings.put(
+						calendarBooking.getCalendarBookingId(),
+						lastInstanceCalendarBooking);
+				}
+
+				String recurrence = lastInstanceCalendarBooking.getRecurrence();
+
+				if (Validator.isNotNull(recurrence)) {
+					Recurrence recurrenceObj = RecurrenceUtil.inTimeZone(
+						lastInstanceCalendarBooking.getRecurrenceObj(),
+						startTimeJCalendar, timeZone);
+
+					return RecurrenceSerializer.serialize(recurrenceObj);
+				}
+
+				return recurrence;
+			}
+		).put(
+			"recurringCalendarBookingId",
+			calendarBooking.getRecurringCalendarBookingId()
+		).put(
+			"secondReminder", calendarBooking.getSecondReminder()
+		).put(
+			"secondReminderType", calendarBooking.getSecondReminder()
+		);
+
+		_addTimeProperties(jsonObject, "startTime", startTimeJCalendar);
+
+		jsonObject.put(
+			"status", calendarBooking.getStatus()
+		).put(
+			"title", calendarBooking.getTitle(themeDisplay.getLocale())
+		);
+
+		return jsonObject;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(CalendarUtil.class);

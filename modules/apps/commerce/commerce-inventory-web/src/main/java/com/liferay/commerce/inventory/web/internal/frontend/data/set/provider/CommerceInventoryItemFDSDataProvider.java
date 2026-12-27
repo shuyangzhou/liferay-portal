@@ -62,6 +62,7 @@ public class CommerceInventoryItemFDSDataProvider
 				ciWarehouseItem.getUnitOfMeasureKey(),
 				ciWarehouseItem.getBookedQuantity(),
 				ciWarehouseItem.getReplenishmentQuantity(),
+				ciWarehouseItem.getReservedQuantity(),
 				ciWarehouseItem.getStockQuantity()));
 	}
 

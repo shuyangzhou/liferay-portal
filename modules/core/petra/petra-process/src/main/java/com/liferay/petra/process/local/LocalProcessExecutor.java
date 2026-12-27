@@ -62,6 +62,8 @@ public class LocalProcessExecutor implements ProcessExecutor {
 
 			ProcessBuilder processBuilder = new ProcessBuilder(commands);
 
+			processBuilder.redirectError(ProcessBuilder.Redirect.INHERIT);
+
 			Map<String, String> environment = processConfig.getEnvironment();
 
 			if (environment != null) {

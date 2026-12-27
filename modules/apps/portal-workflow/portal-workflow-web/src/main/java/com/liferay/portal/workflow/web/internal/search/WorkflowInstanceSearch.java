@@ -16,7 +16,6 @@ import com.liferay.portal.workflow.web.internal.util.WorkflowInstancePortletUtil
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,24 +23,17 @@ import java.util.List;
  */
 public class WorkflowInstanceSearch extends SearchContainer<WorkflowInstance> {
 
-	public static List<String> headerNames = new ArrayList<String>() {
-		{
-			add("asset-title");
-			add("asset-type");
-			add("status");
-			add("definition");
-			add("last-activity-date");
-			add("end-date");
-		}
-	};
-
 	public WorkflowInstanceSearch(
 		PortletRequest portletRequest, PortletURL iteratorURL,
 		WorkflowComparatorFactory workflowComparatorFactory) {
 
 		super(
 			portletRequest, new DisplayTerms(portletRequest), null,
-			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL, headerNames, null);
+			DEFAULT_CUR_PARAM, DEFAULT_DELTA, iteratorURL,
+			List.of(
+				"asset-title", "asset-type", "status", "definition",
+				"last-activity-date", "end-date"),
+			null);
 
 		String orderByCol = SearchOrderByUtil.getOrderByCol(
 			portletRequest, WorkflowPortletKeys.USER_WORKFLOW,

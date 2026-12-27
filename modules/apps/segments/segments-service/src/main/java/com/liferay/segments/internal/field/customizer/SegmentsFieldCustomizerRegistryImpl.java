@@ -7,16 +7,21 @@ package com.liferay.segments.internal.field.customizer;
 
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.osgi.util.StringPlus;
-import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizer;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizerRegistry;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
@@ -35,15 +40,32 @@ public class SegmentsFieldCustomizerRegistryImpl
 	public SegmentsFieldCustomizer getSegmentsFieldCustomizer(
 		String entityName, String fieldName) {
 
-		List<SegmentsFieldCustomizer> segmentsFieldCustomizers =
-			_getSegmentsFieldCustomizers(entityName);
-
-		if (ListUtil.isEmpty(segmentsFieldCustomizers)) {
+		if (Validator.isNull(entityName)) {
 			return null;
 		}
 
-		for (SegmentsFieldCustomizer segmentsFieldCustomizer :
-				segmentsFieldCustomizers) {
+		List<ServiceWrapper<SegmentsFieldCustomizer>> serviceWrappers =
+			_serviceTrackerMap.getService(entityName);
+
+		if (serviceWrappers == null) {
+			return null;
+		}
+
+		for (ServiceWrapper<SegmentsFieldCustomizer> serviceWrapper :
+				serviceWrappers) {
+
+			Map<String, Object> properties = serviceWrapper.getProperties();
+
+			long companyId = GetterUtil.getLong(properties.get("companyId"));
+
+			if ((companyId != CompanyConstants.SYSTEM) &&
+				(companyId != CompanyThreadLocal.getCompanyId())) {
+
+				continue;
+			}
+
+			SegmentsFieldCustomizer segmentsFieldCustomizer =
+				serviceWrapper.getService();
 
 			List<String> fieldNames = segmentsFieldCustomizer.getFieldNames();
 
@@ -61,6 +83,7 @@ public class SegmentsFieldCustomizerRegistryImpl
 			bundleContext, SegmentsFieldCustomizer.class,
 			"(segments.field.customizer.entity.name=*)",
 			new FieldCustomizerServiceReferenceMapper(),
+			ServiceTrackerCustomizerFactory.serviceWrapper(bundleContext),
 			Collections.reverseOrder(
 				new PropertyServiceReferenceComparator<>(
 					"segments.field.customizer.priority")));
@@ -71,25 +94,9 @@ public class SegmentsFieldCustomizerRegistryImpl
 		_serviceTrackerMap.close();
 	}
 
-	private List<SegmentsFieldCustomizer> _getSegmentsFieldCustomizers(
-		String name) {
-
-		if (Validator.isNull(name)) {
-			return null;
-		}
-
-		List<SegmentsFieldCustomizer> segmentsFieldCustomizers =
-			_serviceTrackerMap.getService(name);
-
-		if (segmentsFieldCustomizers == null) {
-			return Collections.emptyList();
-		}
-
-		return segmentsFieldCustomizers;
-	}
-
-	private ServiceTrackerMap<String, List<SegmentsFieldCustomizer>>
-		_serviceTrackerMap;
+	private ServiceTrackerMap
+		<String, List<ServiceWrapper<SegmentsFieldCustomizer>>>
+			_serviceTrackerMap;
 
 	private class FieldCustomizerServiceReferenceMapper
 		implements ServiceReferenceMapper<String, SegmentsFieldCustomizer> {

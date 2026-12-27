@@ -8,7 +8,6 @@ package com.liferay.portal.security.permission.converter;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Permission;
 import com.liferay.portal.kernel.model.Role;
-import com.liferay.portal.kernel.security.permission.PermissionConversionFilter;
 
 import java.util.List;
 
@@ -18,10 +17,6 @@ import java.util.List;
 public interface PermissionConverter {
 
 	public List<Permission> convertPermissions(Role role)
-		throws PortalException;
-
-	public List<Permission> convertPermissions(
-			Role role, PermissionConversionFilter permissionConversionFilter)
 		throws PortalException;
 
 }

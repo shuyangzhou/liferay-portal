@@ -6,15 +6,12 @@
 package com.liferay.object.web.internal.object.definitions.portlet.action;
 
 import com.liferay.object.admin.rest.dto.v1_0.ObjectDefinition;
-import com.liferay.object.admin.rest.dto.v1_0.util.ObjectDefinitionUtil;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
 import com.liferay.object.constants.ObjectPortletKeys;
-import com.liferay.object.web.internal.util.JSONObjectSanitizerUtil;
+import com.liferay.object.web.internal.util.ExportObjectDefinitionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.portlet.PortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
@@ -65,26 +62,9 @@ public class ExportObjectDefinitionMVCResourceCommand
 		ObjectDefinition objectDefinition =
 			objectDefinitionResource.getObjectDefinition(objectDefinitionId);
 
-		ObjectDefinitionUtil.prepareObjectDefinitionForExport(
-			_jsonFactory, objectDefinition);
-
-		JSONObject objectDefinitionJSONObject = _jsonFactory.createJSONObject(
-			objectDefinition.toString());
-
-		if (!FeatureFlagManagerUtil.isEnabled("LPS-135430")) {
-			objectDefinitionJSONObject.remove("storageType");
-		}
-
-		JSONObjectSanitizerUtil.sanitize(
-			objectDefinitionJSONObject,
-			new String[] {
-				"dateCreated", "dateModified", "id", "listTypeDefinitionId",
-				"objectDefinitionId", "objectDefinitionId1",
-				"objectDefinitionId2", "objectFieldId", "objectRelationshipId",
-				"titleObjectFieldId"
-			});
-
-		String objectDefinitionJSON = objectDefinitionJSONObject.toString();
+		String objectDefinitionJSON = String.valueOf(
+			ExportObjectDefinitionUtil.toJSONObject(
+				_jsonFactory, objectDefinition));
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse,

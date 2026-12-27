@@ -18,9 +18,7 @@ import com.liferay.portal.kernel.model.AddressTable;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.ListTypeLocalService;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,11 +74,6 @@ public class CommerceBillingAddressCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _addressLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return AddressTable.INSTANCE.addressId;
 	}
@@ -116,9 +109,6 @@ public class CommerceBillingAddressCommerceQualifierMetadata
 
 		return listTypeIds.toArray(new Long[0]);
 	}
-
-	@Reference
-	private AddressLocalService _addressLocalService;
 
 	@Reference
 	private ListTypeLocalService _listTypeLocalService;

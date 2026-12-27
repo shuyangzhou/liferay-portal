@@ -5,16 +5,12 @@
 
 package com.liferay.portal.kernel.messaging;
 
-import com.liferay.petra.io.Deserializer;
-import com.liferay.petra.io.Serializer;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.TransientValue;
 
 import java.io.Serializable;
-
-import java.nio.ByteBuffer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -25,22 +21,12 @@ import java.util.Map;
  */
 public class Message implements Cloneable, Serializable {
 
-	public static Message fromByteArray(byte[] bytes)
-		throws ClassNotFoundException {
-
-		Deserializer deserializer = new Deserializer(ByteBuffer.wrap(bytes));
-
-		return deserializer.readObject();
-	}
-
 	@Override
 	public Message clone() {
 		Message message = new Message();
 
 		message._destinationName = _destinationName;
 		message._payload = _payload;
-		message._response = _response;
-		message._responseDestinationName = _responseDestinationName;
 		message._responseId = _responseId;
 
 		if (_values != null) {
@@ -56,30 +42,6 @@ public class Message implements Cloneable, Serializable {
 		}
 
 		return _values.containsKey(key);
-	}
-
-	public void copyFrom(Message message) {
-		_destinationName = message._destinationName;
-		_payload = message._payload;
-		_response = message._response;
-		_responseDestinationName = message._responseDestinationName;
-		_responseId = message._responseId;
-
-		if (message._values != null) {
-			_values = new HashMap<>(message._values);
-		}
-	}
-
-	public void copyTo(Message message) {
-		message._destinationName = _destinationName;
-		message._payload = _payload;
-		message._response = _response;
-		message._responseDestinationName = _responseDestinationName;
-		message._responseId = _responseId;
-
-		if (_values != null) {
-			message._values = new HashMap<>(_values);
-		}
 	}
 
 	public Object get(String key) {
@@ -120,23 +82,6 @@ public class Message implements Cloneable, Serializable {
 		return _destinationName;
 	}
 
-	public double getDouble(String key) {
-		double value = 0;
-
-		Object object = get(key);
-
-		if (object instanceof Number) {
-			Number number = (Number)object;
-
-			value = number.doubleValue();
-		}
-		else {
-			value = GetterUtil.getDouble((String)object);
-		}
-
-		return value;
-	}
-
 	public int getInteger(String key) {
 		int value = 0;
 
@@ -173,14 +118,6 @@ public class Message implements Cloneable, Serializable {
 
 	public Object getPayload() {
 		return _payload;
-	}
-
-	public Object getResponse() {
-		return _response;
-	}
-
-	public String getResponseDestinationName() {
-		return _responseDestinationName;
 	}
 
 	public String getResponseId() {
@@ -229,14 +166,6 @@ public class Message implements Cloneable, Serializable {
 		_payload = payload;
 	}
 
-	public void setResponse(Object response) {
-		_response = response;
-	}
-
-	public void setResponseDestinationName(String responseDestinationName) {
-		_responseDestinationName = responseDestinationName;
-	}
-
 	public void setResponseId(String responseId) {
 		_responseId = responseId;
 	}
@@ -245,29 +174,16 @@ public class Message implements Cloneable, Serializable {
 		_values = values;
 	}
 
-	public byte[] toByteArray() {
-		Serializer serializer = new Serializer();
-
-		serializer.writeObject(this);
-
-		ByteBuffer byteBuffer = serializer.toByteBuffer();
-
-		return byteBuffer.array();
-	}
-
 	@Override
 	public String toString() {
 		return StringBundler.concat(
-			"{destinationName=", _destinationName, ", response=", _response,
-			", responseDestinationName=", _responseDestinationName,
-			", responseId=", _responseId, ", payload=", _payload, ", values=",
+			"{destinationName=", _destinationName, ", responseId=", _responseId,
+			", payload=", _payload, ", values=",
 			MapUtil.toString(_values, null, ".*[pP]assword.*"), "}");
 	}
 
 	private String _destinationName;
 	private Object _payload;
-	private Object _response;
-	private String _responseDestinationName;
 	private String _responseId;
 	private Map<String, Object> _values;
 

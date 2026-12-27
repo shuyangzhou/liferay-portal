@@ -62,7 +62,6 @@ import org.osgi.service.component.annotations.Reference;
 	property = {
 		"com.liferay.portlet.add-default-resource=true",
 		"com.liferay.portlet.display-category=category.hidden",
-		"com.liferay.portlet.icon=/icons/mentions.png",
 		"jakarta.portlet.display-name=Mentions",
 		"jakarta.portlet.expiration-cache=0",
 		"jakarta.portlet.name=" + MentionsPortletKeys.MENTIONS,

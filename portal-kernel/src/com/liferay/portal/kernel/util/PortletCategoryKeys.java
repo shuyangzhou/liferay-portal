@@ -33,8 +33,6 @@ public class PortletCategoryKeys {
 	public static final String CONTROL_PANEL_WORKFLOW =
 		"control_panel.workflow";
 
-	public static final String CURRENT_SITE = "current_site";
-
 	public static final String PORTLET = "portlet";
 
 	public static final String SITE_ADMINISTRATION = "site_administration.";

@@ -112,7 +112,7 @@ public class ExportMasterLayoutsMVCResourceCommandTest {
 			fileEntry.getFileEntryId());
 
 		File file = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFile", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFile", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
 			});
@@ -149,7 +149,7 @@ public class ExportMasterLayoutsMVCResourceCommandTest {
 				WorkflowConstants.STATUS_DRAFT, _serviceContext);
 
 		File file = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFile", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFile", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
 			});
@@ -162,7 +162,7 @@ public class ExportMasterLayoutsMVCResourceCommandTest {
 	@Test
 	public void testGetFileNameMultipleMasterPages() {
 		String fileName = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFileName", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFileName", new Class<?>[] {long[].class},
 			new long[] {
 				RandomTestUtil.randomLong(), RandomTestUtil.randomLong()
 			});
@@ -181,7 +181,7 @@ public class ExportMasterLayoutsMVCResourceCommandTest {
 				WorkflowConstants.STATUS_DRAFT, _serviceContext);
 
 		String fileName = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getFileName", new Class<?>[] {long[].class},
+			_mvcResourceCommand, "_getFileName", new Class<?>[] {long[].class},
 			new long[] {
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
 			});
@@ -199,7 +199,7 @@ public class ExportMasterLayoutsMVCResourceCommandTest {
 		long expectedLayoutPageTemplateEntryId = RandomTestUtil.randomLong();
 
 		long[] actualLayoutPageTemplateEntryIds = ReflectionTestUtil.invoke(
-			_mvcResourceCommand, "getLayoutPageTemplateEntryIds",
+			_mvcResourceCommand, "_getLayoutPageTemplateEntryIds",
 			new Class<?>[] {ResourceRequest.class},
 			_getMockLiferayResourceRequest(expectedLayoutPageTemplateEntryId));
 

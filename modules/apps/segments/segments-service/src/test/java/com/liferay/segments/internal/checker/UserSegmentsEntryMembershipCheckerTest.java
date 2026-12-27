@@ -81,6 +81,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 	public void testIsMemberEquals() throws Exception {
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(birthDate eq 1984-12-25)", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00001_test eq 'test1 test1 %#*&')",
 				_userAttributes));
 		Assert.assertFalse(
@@ -97,6 +100,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 				"(firstName eq 'test\\u0027')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(jobTitle eq '1984-12-24')", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(jobTitle eq 'aaa')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
@@ -110,6 +116,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(userId eq '2')", _userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(birthDate eq 1984-12-24)", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00001_test eq 'custom test')", _userAttributes));
@@ -406,6 +415,53 @@ public class UserSegmentsEntryMembershipCheckerTest {
 	}
 
 	@Test
+	public void testIsMemberWithCustomFieldTypes() throws Exception {
+		Map<String, Object> userAttributes = HashMapBuilder.<String, Object>put(
+			"customField/_00005_test", -5
+		).put(
+			"customField/_00006_test", new double[] {1.5, 20}
+		).put(
+			"customField/_00007_test", new String[] {"First", "Second"}
+		).put(
+			"customField/_00008_test", StringPool.BLANK
+		).build();
+
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00005_test gt -5)", userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00006_test gt 20)", userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00007_test eq 'first,second')", userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00008_test lt 2020-01-01)", userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00008_test lt 5)", userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(contains(customField/_00007_test, 'sec'))", userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00005_test lt -4.5)", userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00006_test eq 1.50)", userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00006_test ge 20)", userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00006_test le 2)", userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00007_test eq 'second')", userAttributes));
+	}
+
+	@Test
 	public void testIsMemberWithDisallowedMethodCall() throws Exception {
 		Assert.assertThrows(
 			Exception.class,
@@ -437,6 +493,13 @@ public class UserSegmentsEntryMembershipCheckerTest {
 			"assetCategoryIds", new long[] {1}
 		).put(
 			"assetTagIds", new long[] {1}
+		).put(
+			"birthDate",
+			() -> {
+				DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+				return dateFormat.parse("1984-12-24");
+			}
 		).put(
 			"classPK", 1
 		).put(

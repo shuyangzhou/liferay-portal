@@ -102,12 +102,9 @@ public class AuthorizeNetCommercePaymentMethod
 			CommercePaymentRequest commercePaymentRequest)
 		throws Exception {
 
-		AuthorizeNetCommercePaymentRequest authorizeNetCommercePaymentRequest =
-			(AuthorizeNetCommercePaymentRequest)commercePaymentRequest;
-
 		return new CommercePaymentResult(
 			commercePaymentRequest.getTransactionId(),
-			authorizeNetCommercePaymentRequest.getCommerceOrderId(),
+			commercePaymentRequest.getCommerceOrderId(),
 			CommerceOrderPaymentConstants.STATUS_COMPLETED, false, null, null,
 			Collections.emptyList(), true);
 	}
@@ -221,9 +218,7 @@ public class AuthorizeNetCommercePaymentMethod
 			String redirectURL =
 				AuthorizeNetCommercePaymentMethodConstants.SANDBOX_REDIRECT_URL;
 
-			String environmentName = environment.name();
-
-			if (environmentName.equals(Environment.PRODUCTION.name())) {
+			if (environment == Environment.PRODUCTION) {
 				redirectURL =
 					AuthorizeNetCommercePaymentMethodConstants.
 						PRODUCTION_REDIRECT_URL;

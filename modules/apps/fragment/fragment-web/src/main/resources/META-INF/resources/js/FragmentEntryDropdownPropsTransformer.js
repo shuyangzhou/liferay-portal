@@ -34,13 +34,14 @@ const ACTIONS = {
 	},
 
 	copyToFragmentEntry(
-		{copyFragmentEntryURL, fragmentEntryId},
+		{addFragmentCollectionURL, copyFragmentEntryURL, fragmentEntryId},
 		portletNamespace,
 		fragmentCollections
 	) {
 		render(
 			FragmentSetModal,
 			{
+				addFragmentCollectionURL,
 				copyFragmentEntriesURL: copyFragmentEntryURL,
 				fragmentCollections,
 				fragmentEntryIds: [fragmentEntryId],

@@ -6,14 +6,13 @@
 package com.liferay.oauth2.provider.shortcut.internal.spi.scope.finder;
 
 import com.liferay.oauth2.provider.scope.spi.scope.finder.ScopeFinder;
+import com.liferay.oauth2.provider.shortcut.internal.constants.OAuth2ProviderShortcutConstants;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.security.service.access.policy.model.SAPEntry;
 import com.liferay.portal.security.service.access.policy.service.SAPEntryLocalService;
 
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 
 /**
  * @author Shinn Lok
@@ -31,11 +30,11 @@ public class OAuth2ProviderShortcutScopeFinder implements ScopeFinder {
 		Long companyId = CompanyThreadLocal.getCompanyId();
 
 		if (companyId == null) {
-			return _scopeAliasesList;
+			return OAuth2ProviderShortcutConstants.scopeAliases;
 		}
 
 		return TransformUtil.transform(
-			_scopeAliasesList,
+			OAuth2ProviderShortcutConstants.scopeAliases,
 			scopeAlias -> {
 				SAPEntry sapEntry = _sapEntryLocalService.fetchSAPEntry(
 					companyId, "OAUTH2_" + scopeAlias);
@@ -47,9 +46,6 @@ public class OAuth2ProviderShortcutScopeFinder implements ScopeFinder {
 				return null;
 			});
 	}
-
-	private static final List<String> _scopeAliasesList = Arrays.asList(
-		"analytics.read", "analytics.write");
 
 	private final SAPEntryLocalService _sapEntryLocalService;
 

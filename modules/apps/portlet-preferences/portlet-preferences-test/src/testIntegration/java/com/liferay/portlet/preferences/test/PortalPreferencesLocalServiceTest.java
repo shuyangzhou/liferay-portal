@@ -10,7 +10,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.PortalPreferenceValue;
 import com.liferay.portal.kernel.model.PortalPreferences;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -129,8 +129,8 @@ public class PortalPreferencesLocalServiceTest {
 
 			thread.start();
 
-			serviceRegistration = _bundleContext.registerService(
-				ModelListener.class,
+			serviceRegistration = ModelListenerRegistrationUtil.register(
+				_bundleContext,
 				new BaseModelListener<PortalPreferenceValue>() {
 
 					@Override

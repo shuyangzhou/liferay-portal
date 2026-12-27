@@ -5,7 +5,9 @@
 
 package com.liferay.message.boards.model.impl;
 
+import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.constants.MBConstants;
 import com.liferay.message.boards.model.MBCategory;
@@ -76,11 +78,6 @@ public class MBThreadImpl extends MBThreadBaseImpl {
 			return _attachmentsFolderId;
 		}
 
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-
 		Repository repository =
 			PortletFileRepositoryUtil.fetchPortletRepository(
 				getGroupId(), MBConstants.SERVICE_NAME);
@@ -89,18 +86,12 @@ public class MBThreadImpl extends MBThreadBaseImpl {
 			return DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 		}
 
-		try {
-			Folder folder = PortletFileRepositoryUtil.getPortletFolder(
-				repository.getRepositoryId(),
-				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-				String.valueOf(getThreadId()));
+		DLFolder dlFolder = DLFolderLocalServiceUtil.fetchFolder(
+			getGroupId(), repository.getDlFolderId(),
+			String.valueOf(getThreadId()));
 
-			_attachmentsFolderId = folder.getFolderId();
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
+		if (dlFolder != null) {
+			_attachmentsFolderId = dlFolder.getFolderId();
 		}
 
 		return _attachmentsFolderId;

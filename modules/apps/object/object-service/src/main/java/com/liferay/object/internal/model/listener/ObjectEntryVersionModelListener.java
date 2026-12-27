@@ -5,10 +5,17 @@
 
 package com.liferay.object.internal.model.listener;
 
+import com.liferay.asset.categories.thread.local.AssetVocabularyThreadLocal;
+import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetTag;
+import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryVersion;
 import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.rest.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.object.rest.manager.v1_0.ObjectRelationshipElementsParser;
 import com.liferay.object.rest.manager.v1_0.ObjectRelationshipElementsParserRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -17,6 +24,7 @@ import com.liferay.object.service.ObjectEntryVersionLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.util.comparator.ObjectEntryVersionVersionComparator;
 import com.liferay.petra.function.UnsafeBiConsumer;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.audit.AuditRouter;
 import com.liferay.portal.kernel.exception.ModelListenerException;
@@ -24,11 +32,18 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.BaseModelListener;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
 import com.liferay.portal.security.audit.event.generators.util.AuditMessageBuilder;
+import com.liferay.portal.vulcan.scope.Scope;
 
 import java.io.Serializable;
 
@@ -88,10 +103,78 @@ public class ObjectEntryVersionModelListener
 		}
 	}
 
+	private void _addAssetEntry(
+			com.liferay.object.rest.dto.v1_0.ObjectEntry dtoObjectEntry,
+			ObjectDefinition objectDefinition, ObjectEntry objectEntry)
+		throws Exception {
+
+		if (!objectDefinition.isEnableCategorization()) {
+			return;
+		}
+
+		long groupId = objectEntry.getNonzeroGroupId();
+
+		if (objectDefinition.isCMS()) {
+			Group group = _groupLocalService.fetchGroup(
+				objectEntry.getCompanyId(), GroupConstants.CMS);
+
+			if (group != null) {
+				groupId = group.getGroupId();
+			}
+		}
+
+		long assetTagScopeGroupId = _portal.getSiteGroupId(groupId);
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setAttribute(
+			"assetTagScopeGroupId", assetTagScopeGroupId);
+		serviceContext.setIndexingEnabled(false);
+
+		boolean skipRequiredCategoryValidation =
+			AssetVocabularyThreadLocal.isSkipRequiredCategoryValidation();
+
+		try {
+			AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(true);
+
+			_assetEntryLocalService.updateEntry(
+				objectEntry.getUserId(), objectEntry.getNonzeroGroupId(),
+				objectEntry.getCreateDate(), objectEntry.getModifiedDate(),
+				objectDefinition.getClassName(), objectEntry.getObjectEntryId(),
+				objectEntry.getUuid(), 0,
+				ArrayUtil.toArray(
+					TransformUtil.transform(
+						dtoObjectEntry.getTaxonomyCategoryBriefs(),
+						taxonomyCategoryBrief -> _fetchAssetCategoryId(
+							objectEntry, taxonomyCategoryBrief),
+						Long.class)),
+				TransformUtil.transform(
+					dtoObjectEntry.getKeywords(),
+					keyword -> {
+						AssetTag assetTag = _assetTagLocalService.fetchTag(
+							assetTagScopeGroupId, keyword);
+
+						if (assetTag == null) {
+							return null;
+						}
+
+						return assetTag.getName();
+					},
+					String.class),
+				true, false, null, null, null, null, null, null, null, null,
+				null, null, 0, 0, null, serviceContext);
+		}
+		finally {
+			AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(
+				skipRequiredCategoryValidation);
+		}
+	}
+
 	private void _addLatestApprovedObjectEntry(
-			String defaultLanguageId, long headObjectEntryId,
-			ObjectDefinition objectDefinition, long objectEntryFolderId,
-			ObjectEntry rootObjectEntry, Map<String, ?> values, int version)
+			String defaultLanguageId,
+			com.liferay.object.rest.dto.v1_0.ObjectEntry dtoObjectEntry,
+			long headObjectEntryId, ObjectDefinition objectDefinition,
+			long objectEntryFolderId, ObjectEntry rootObjectEntry,
+			Map<String, ?> values, int version)
 		throws Exception {
 
 		if ((headObjectEntryId == 0) || (values == null)) {
@@ -107,10 +190,13 @@ public class ObjectEntryVersionModelListener
 		if (((headObjectEntry == null) || !headObjectEntry.isApproved()) &&
 			(latestApprovedObjectEntry == null)) {
 
-			_objectEntryLocalService.addLatestApprovedObjectEntry(
-				null, rootObjectEntry.getGroupId(), rootObjectEntry.getUserId(),
-				headObjectEntryId, objectDefinition, objectEntryFolderId,
-				defaultLanguageId, version, (Map<String, Serializable>)values);
+			_addAssetEntry(
+				dtoObjectEntry, objectDefinition,
+				_objectEntryLocalService.addLatestApprovedObjectEntry(
+					null, rootObjectEntry.getGroupId(),
+					rootObjectEntry.getUserId(), headObjectEntryId,
+					objectDefinition, objectEntryFolderId, defaultLanguageId,
+					version, (Map<String, Serializable>)values));
 		}
 	}
 
@@ -167,15 +253,26 @@ public class ObjectEntryVersionModelListener
 			_deleteLatestApprovedObjectEntry(objectEntryVersion);
 		}
 
+		com.liferay.object.rest.dto.v1_0.ObjectEntry
+			latestApprovedDTOObjectEntry =
+				com.liferay.object.rest.dto.v1_0.ObjectEntry.unsafeToDTO(
+					latestApprovedObjectEntryVersion.getContent());
+
+		Map<String, Object> latestApprovedProperties =
+			latestApprovedDTOObjectEntry.getProperties();
+
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.getObjectDefinition(
 				objectEntryVersion.getObjectDefinitionId());
-		Map<String, ?> values = _getValues(latestApprovedObjectEntryVersion);
+
+		Map<String, ?> values = (Map<String, ?>)latestApprovedProperties.get(
+			"properties");
 
 		_addLatestApprovedObjectEntry(
-			objectEntry.getDefaultLanguageId(), objectEntry.getObjectEntryId(),
-			objectDefinition, objectEntry.getObjectEntryFolderId(), objectEntry,
-			values, latestApprovedObjectEntryVersion.getVersion());
+			objectEntry.getDefaultLanguageId(), latestApprovedDTOObjectEntry,
+			objectEntry.getObjectEntryId(), objectDefinition,
+			objectEntry.getObjectEntryFolderId(), objectEntry, values,
+			latestApprovedObjectEntryVersion.getVersion());
 
 		if (!FeatureFlagManagerUtil.isEnabled(
 				objectEntry.getCompanyId(), "LPD-116183")) {
@@ -189,7 +286,7 @@ public class ObjectEntryVersionModelListener
 				Map<String, Object> properties = dtoObjectEntry.getProperties();
 
 				_addLatestApprovedObjectEntry(
-					dtoObjectEntry.getDefaultLanguageId(),
+					dtoObjectEntry.getDefaultLanguageId(), dtoObjectEntry,
 					GetterUtil.getLong(dtoObjectEntry.getId()),
 					relatedObjectDefinition,
 					GetterUtil.getLong(dtoObjectEntry.getObjectEntryFolderId()),
@@ -253,6 +350,37 @@ public class ObjectEntryVersionModelListener
 		}
 
 		_objectEntryLocalService.deleteObjectEntry(latestApprovedObjectEntry);
+	}
+
+	private Long _fetchAssetCategoryId(
+		ObjectEntry objectEntry, TaxonomyCategoryBrief taxonomyCategoryBrief) {
+
+		long groupId = objectEntry.getGroupId();
+		Scope scope = taxonomyCategoryBrief.getScope();
+
+		if (scope != null) {
+			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
+				scope.getExternalReferenceCode(), objectEntry.getCompanyId());
+
+			if (group == null) {
+				return null;
+			}
+
+			groupId = group.getGroupId();
+		}
+
+		AssetCategory assetCategory =
+			_assetCategoryLocalService.
+				fetchAssetCategoryByExternalReferenceCode(
+					taxonomyCategoryBrief.
+						getTaxonomyCategoryExternalReferenceCode(),
+					groupId);
+
+		if (assetCategory == null) {
+			return null;
+		}
+
+		return assetCategory.getCategoryId();
 	}
 
 	private void _forEachRootDescendantNodeObjectEntry(
@@ -343,7 +471,19 @@ public class ObjectEntryVersionModelListener
 	}
 
 	@Reference
+	private AssetCategoryLocalService _assetCategoryLocalService;
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
+
+	@Reference
+	private AssetTagLocalService _assetTagLocalService;
+
+	@Reference
 	private AuditRouter _auditRouter;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private JSONFactory _jsonFactory;
@@ -363,5 +503,8 @@ public class ObjectEntryVersionModelListener
 
 	@Reference
 	private ObjectRelationshipLocalService _objectRelationshipLocalService;
+
+	@Reference
+	private Portal _portal;
 
 }

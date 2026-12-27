@@ -102,28 +102,10 @@ public class UnlinkedAssetSearcher {
 		CollectionUsages collectionUsages, long companyId, Long[] groupIds,
 		String languageId, Pagination pagination, String search, Sort[] sorts) {
 
-		SearchRequestBuilder searchRequestBuilder = _getSearchRequestBuilder(
-			collectionUsages, companyId, groupIds);
-
-		searchRequestBuilder.addSelectedFieldNames(
-			Field.ENTRY_CLASS_PK, "objectDefinitionId", "objectEntryTitle",
-			Field.getLocalizedName(languageId, "objectEntryTitle")
-		).from(
-			pagination.getStartPosition()
-		).size(
-			pagination.getPageSize()
-		);
-
-		if (ArrayUtil.isNotEmpty(sorts)) {
-			searchRequestBuilder.withSearchContext(
-				searchContext -> searchContext.setSorts(sorts));
-		}
-
-		if (search != null) {
-			searchRequestBuilder.queryString(search);
-		}
-
-		return _searcher.search(searchRequestBuilder.build());
+		return CMSSearchUtil.search(
+			languageId, pagination, search,
+			_getSearchRequestBuilder(collectionUsages, companyId, groupIds),
+			_searcher, sorts);
 	}
 
 	private void _addAssetLinkObjectEntryIds(
@@ -301,8 +283,9 @@ public class UnlinkedAssetSearcher {
 		CMSSearchUtil.addBucketKeys(
 			includeExcludeClause -> CMSSearchUtil.getTermsAggregationResult(
 				_aggregations, "outboundLinks", includeExcludeClause, _searcher,
-				_getSearchRequestBuilder(
-					CMSSearchUtil.getReferrersBooleanQuery(), companyId),
+				CMSSearchUtil.getSearchRequestBuilder(
+					CMSSearchUtil.getReferrersBooleanQuery(), companyId,
+					_searchRequestBuilderFactory),
 				10000),
 			outboundLinks, outboundLinkPrefix);
 	}
@@ -365,8 +348,9 @@ public class UnlinkedAssetSearcher {
 				includeExcludeClause -> CMSSearchUtil.getTermsAggregationResult(
 					_aggregations, Field.ENTRY_CLASS_PK, includeExcludeClause,
 					_searcher,
-					_getSearchRequestBuilder(
-						_getBaseBooleanQuery(), companyId
+					CMSSearchUtil.getSearchRequestBuilder(
+						_getBaseBooleanQuery(), companyId,
+						_searchRequestBuilderFactory
 					).groupIds(
 						ArrayUtil.toArray(groupIds)
 					).withSearchContext(
@@ -438,22 +422,6 @@ public class UnlinkedAssetSearcher {
 		}
 
 		return clausesCount;
-	}
-
-	private SearchRequestBuilder _getSearchRequestBuilder(
-		BooleanQuery booleanQuery, long companyId) {
-
-		return _searchRequestBuilderFactory.builder(
-		).companyId(
-			companyId
-		).emptySearchEnabled(
-			true
-		).query(
-			booleanQuery
-		).withSearchContext(
-			searchContext -> searchContext.setAttribute(
-				Field.STATUS, WorkflowConstants.STATUS_ANY)
-		);
 	}
 
 	private SearchRequestBuilder _getSearchRequestBuilder(
@@ -553,8 +521,8 @@ public class UnlinkedAssetSearcher {
 
 		booleanQuery.addMustNotQueryClauses(queries.toArray(new Query[0]));
 
-		return _getSearchRequestBuilder(
-			booleanQuery, companyId
+		return CMSSearchUtil.getSearchRequestBuilder(
+			booleanQuery, companyId, _searchRequestBuilderFactory
 		).groupIds(
 			ArrayUtil.toArray(groupIds)
 		);

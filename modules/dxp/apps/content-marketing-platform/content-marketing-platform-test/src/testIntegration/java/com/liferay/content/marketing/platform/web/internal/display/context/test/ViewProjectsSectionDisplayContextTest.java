@@ -17,6 +17,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -83,7 +84,7 @@ public class ViewProjectsSectionDisplayContextTest
 				"/add_project?objectDefinitionId=",
 				objectDefinition.getObjectDefinitionId(), "&plid=",
 				themeDisplay.getPlid(), "&redirect=",
-				themeDisplay.getURLCurrent()),
+				URLCodec.encodeURL(themeDisplay.getURLCurrent())),
 			getValue(dropdownItem, "redirect"));
 		Assert.assertEquals("Project", getValue(dropdownItem, "title"));
 

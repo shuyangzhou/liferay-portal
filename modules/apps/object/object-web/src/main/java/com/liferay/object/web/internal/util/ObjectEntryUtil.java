@@ -360,8 +360,22 @@ public class ObjectEntryUtil {
 
 		serviceBuilderObjectEntry.setExternalReferenceCode(
 			objectEntry.getExternalReferenceCode());
-		serviceBuilderObjectEntry.setObjectEntryId(
-			GetterUtil.getLong(objectEntry.getId()));
+
+		long objectEntryId = GetterUtil.getLong(objectEntry.getId());
+
+		serviceBuilderObjectEntry.setObjectEntryId(objectEntryId);
+		serviceBuilderObjectEntry.setHeadObjectEntryId(objectEntryId);
+
+		if (objectDefinition.isDefaultStorageType()) {
+			ObjectEntry storedObjectEntry =
+				ObjectEntryLocalServiceUtil.fetchObjectEntry(objectEntryId);
+
+			if (storedObjectEntry != null) {
+				serviceBuilderObjectEntry.setHeadObjectEntryId(
+					storedObjectEntry.getHeadObjectEntryId());
+			}
+		}
+
 		serviceBuilderObjectEntry.setGroupId(
 			GetterUtil.getLong(objectEntry.getScopeId()));
 

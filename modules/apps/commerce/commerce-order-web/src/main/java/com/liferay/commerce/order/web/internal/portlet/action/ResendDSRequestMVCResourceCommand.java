@@ -90,7 +90,8 @@ public class ResendDSRequestMVCResourceCommand extends BaseMVCResourceCommand {
 					commerceOrderAttachment.getCommerceOrderAttachmentId());
 			}
 
-			_dsRequestManager.updateDSRequest(dsRequest.getDSRequestId());
+			_dsRequestManager.resendDSRequestNotifications(
+				dsRequest.getDSRequestId());
 
 			dsRequest = _dsRequestManager.fetchDSRequest(
 				commerceOrderAttachment.getCompanyId(),
@@ -100,9 +101,6 @@ public class ResendDSRequestMVCResourceCommand extends BaseMVCResourceCommand {
 				throw new DSRequestException.MustBeActive(
 					dsRequest.getDSRequestId());
 			}
-
-			_dsRequestManager.sendDSRequestNotifications(
-				dsRequest.getDSRequestId());
 
 			JSONPortletResponseUtil.writeJSON(
 				resourceRequest, resourceResponse,

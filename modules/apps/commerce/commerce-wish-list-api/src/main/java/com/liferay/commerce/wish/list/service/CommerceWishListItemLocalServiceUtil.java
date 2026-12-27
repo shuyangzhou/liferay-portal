@@ -152,6 +152,12 @@ public class CommerceWishListItemLocalServiceUtil {
 		getService().deleteCommerceWishListItemsByCPInstanceId(cpInstanceId);
 	}
 
+	public static void deleteCommerceWishListItemsByCProductId(
+		long cProductId) {
+
+		getService().deleteCommerceWishListItemsByCProductId(cProductId);
+	}
+
 	/**
 	 * @throws PortalException
 	 */
@@ -367,4 +373,4 @@ public class CommerceWishListItemLocalServiceUtil {
 			CommerceWishListItemLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:540598323
+// LIFERAY-SERVICE-BUILDER-HASH:-1039657226

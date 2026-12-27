@@ -7,15 +7,17 @@ package com.liferay.site.llms.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSet;
+import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.configuration.manager.LLMSConfigurationManager;
-import com.liferay.site.llms.web.internal.display.context.LLMSGroupConfigurationDisplayContext;
+import com.liferay.site.llms.web.internal.display.context.LLMSConfigurationDisplayContext;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenContributor;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenFactory;
 
@@ -64,7 +66,7 @@ public class LLMSSiteSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getJspPath() {
-			return "/configuration/llms_group_configuration.jsp";
+			return "/configuration/llms_configuration.jsp";
 		}
 
 		@Override
@@ -114,12 +116,24 @@ public class LLMSSiteSettingsConfigurationScreenWrapper
 			SiteSettingsConfigurationScreenContributor.super.setAttributes(
 				httpServletRequest, httpServletResponse);
 
-			httpServletRequest.setAttribute(
-				LLMSGroupConfigurationDisplayContext.class.getName(),
-				new LLMSGroupConfigurationDisplayContext(
-					_llmsConfigurationManager,
+			try {
+				ThemeDisplay themeDisplay =
 					(ThemeDisplay)httpServletRequest.getAttribute(
-						WebKeys.THEME_DISPLAY)));
+						WebKeys.THEME_DISPLAY);
+
+				httpServletRequest.setAttribute(
+					LLMSConfigurationDisplayContext.class.getName(),
+					new LLMSConfigurationDisplayContext(
+						_llmsConfigurationManager.getGroupContent(
+							themeDisplay.getCompanyId(),
+							themeDisplay.getScopeGroupId()),
+						_llmsConfigurationManager.isGroupEnabled(
+							themeDisplay.getCompanyId(),
+							themeDisplay.getScopeGroupId())));
+			}
+			catch (ConfigurationException configurationException) {
+				ReflectionUtil.throwException(configurationException);
+			}
 		}
 
 	}

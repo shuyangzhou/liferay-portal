@@ -10,8 +10,6 @@ package com.liferay.portal.kernel.util;
  */
 public interface ContentTypes {
 
-	public static final String APPLICATION_ATOM_XML = "application/atom+xml";
-
 	public static final String APPLICATION_GZIP = "application/gzip";
 
 	public static final String APPLICATION_JAVASCRIPT =
@@ -69,21 +67,9 @@ public interface ContentTypes {
 
 	public static final String IMAGE_SVG_XML = "image/svg+xml";
 
-	public static final String IMAGE_X_MS_BMP = "image/x-ms-bmp";
-
-	public static final String MESSAGE_RFC822 = "message/rfc822";
-
-	public static final String MULTIPART = "multipart/";
-
-	public static final String MULTIPART_ALTERNATIVE = "multipart/alternative";
-
 	public static final String MULTIPART_FORM_DATA = "multipart/form-data";
 
-	public static final String MULTIPART_MIXED = "multipart/mixed";
-
 	public static final String TEXT = "text";
-
-	public static final String TEXT_CALENDAR = "text/calendar";
 
 	public static final String TEXT_CSS = "text/css";
 
@@ -106,13 +92,9 @@ public interface ContentTypes {
 
 	public static final String TEXT_PLAIN_UTF8 = "text/plain; charset=UTF-8";
 
-	public static final String TEXT_WML = "text/wml";
-
 	public static final String TEXT_X_JAVA_SOURCE = "text/x-java-source";
 
 	public static final String TEXT_X_JSP = "text/x-jsp";
-
-	public static final String TEXT_XMATLAB = "text/x-matlab";
 
 	public static final String TEXT_XML = "text/xml";
 

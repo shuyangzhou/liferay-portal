@@ -50,20 +50,9 @@ public class DLFileEntryTypeFinderImpl
 		long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType) {
 
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			names = CustomSQLUtil.keywords(keywords);
-			descriptions = CustomSQLUtil.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return doCountByC_G_N_D_S(
-			companyId, groupIds, names, descriptions, andOperator,
+			companyId, groupIds, CustomSQLUtil.keywords(keywords),
+			CustomSQLUtil.keywords(keywords, false), Validator.isNull(keywords),
 			includeBasicFileEntryType, false);
 	}
 
@@ -72,20 +61,9 @@ public class DLFileEntryTypeFinderImpl
 		long companyId, long folderId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType, boolean inherited) {
 
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			names = CustomSQLUtil.keywords(keywords);
-			descriptions = CustomSQLUtil.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return doCountByC_F_G_N_D_S(
-			companyId, folderId, groupIds, names, descriptions, andOperator,
+			companyId, folderId, groupIds, CustomSQLUtil.keywords(keywords),
+			CustomSQLUtil.keywords(keywords, false), Validator.isNull(keywords),
 			includeBasicFileEntryType, inherited, true);
 	}
 
@@ -94,20 +72,9 @@ public class DLFileEntryTypeFinderImpl
 		long companyId, long[] groupIds, String keywords,
 		boolean includeBasicFileEntryType) {
 
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			names = CustomSQLUtil.keywords(keywords);
-			descriptions = CustomSQLUtil.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return doCountByC_G_N_D_S(
-			companyId, groupIds, names, descriptions, andOperator,
+			companyId, groupIds, CustomSQLUtil.keywords(keywords),
+			CustomSQLUtil.keywords(keywords, false), Validator.isNull(keywords),
 			includeBasicFileEntryType, true);
 	}
 
@@ -117,20 +84,9 @@ public class DLFileEntryTypeFinderImpl
 		boolean includeBasicFileEntryType, boolean inherited, int start,
 		int end) {
 
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			names = CustomSQLUtil.keywords(keywords);
-			descriptions = CustomSQLUtil.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return doFindByC_F_G_N_D_S(
-			companyId, folderId, groupIds, names, descriptions, andOperator,
+			companyId, folderId, groupIds, CustomSQLUtil.keywords(keywords),
+			CustomSQLUtil.keywords(keywords, false), Validator.isNull(keywords),
 			includeBasicFileEntryType, inherited, start, end, true);
 	}
 
@@ -140,20 +96,9 @@ public class DLFileEntryTypeFinderImpl
 		boolean includeBasicFileEntryType, int start, int end,
 		OrderByComparator<DLFileEntryType> orderByComparator) {
 
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			names = CustomSQLUtil.keywords(keywords);
-			descriptions = CustomSQLUtil.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return doFindByC_G_N_D_S(
-			companyId, groupIds, names, descriptions, andOperator,
+			companyId, groupIds, CustomSQLUtil.keywords(keywords),
+			CustomSQLUtil.keywords(keywords, false), Validator.isNull(keywords),
 			includeBasicFileEntryType, start, end, orderByComparator, true);
 	}
 
@@ -163,20 +108,9 @@ public class DLFileEntryTypeFinderImpl
 		boolean includeBasicFileEntryType, int start, int end,
 		OrderByComparator<DLFileEntryType> orderByComparator) {
 
-		String[] names = null;
-		String[] descriptions = null;
-		boolean andOperator = false;
-
-		if (Validator.isNotNull(keywords)) {
-			names = CustomSQLUtil.keywords(keywords);
-			descriptions = CustomSQLUtil.keywords(keywords, false);
-		}
-		else {
-			andOperator = true;
-		}
-
 		return doFindByC_G_N_D_S(
-			companyId, groupIds, names, descriptions, andOperator,
+			companyId, groupIds, CustomSQLUtil.keywords(keywords),
+			CustomSQLUtil.keywords(keywords, false), Validator.isNull(keywords),
 			includeBasicFileEntryType, start, end, orderByComparator, false);
 	}
 

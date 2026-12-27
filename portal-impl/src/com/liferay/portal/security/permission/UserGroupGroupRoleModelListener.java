@@ -7,10 +7,14 @@ package com.liferay.portal.security.permission;
 
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.UserGroupGroupRole;
+import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 
 /**
  * @author Preston Crary
  */
+@OSGiBeanProperties(
+	property = "model.class.name=com.liferay.portal.kernel.model.UserGroupGroupRole"
+)
 public class UserGroupGroupRoleModelListener
 	extends BaseModelListener<UserGroupGroupRole> {
 

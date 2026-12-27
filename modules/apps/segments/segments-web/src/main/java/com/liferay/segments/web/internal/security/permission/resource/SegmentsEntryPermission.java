@@ -17,17 +17,6 @@ import com.liferay.segments.model.SegmentsEntry;
 public class SegmentsEntryPermission {
 
 	public static boolean contains(
-			PermissionChecker permissionChecker, long entryId, String actionId)
-		throws PortalException {
-
-		ModelResourcePermission<SegmentsEntry> modelResourcePermission =
-			_segmentsEntryModelResourcePermissionSnapshot.get();
-
-		return modelResourcePermission.contains(
-			permissionChecker, entryId, actionId);
-	}
-
-	public static boolean contains(
 			PermissionChecker permissionChecker, SegmentsEntry segmentsEntry,
 			String actionId)
 		throws PortalException {

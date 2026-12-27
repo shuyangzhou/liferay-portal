@@ -5,13 +5,11 @@
 
 package com.liferay.headless.cms.internal.field;
 
-import com.liferay.portal.kernel.search.Field;
+import com.liferay.headless.cms.internal.util.CMSSearchUtil;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
-import com.liferay.portal.search.query.TermsQuery;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -49,26 +47,11 @@ public class MissingRequiredFieldsAssetSearcher {
 		SearchRequestBuilder searchRequestBuilder = _getSearchRequestBuilder(
 			companyId, groupIds);
 
-		searchRequestBuilder.addSelectedFieldNames(
-			Field.ENTRY_CLASS_PK, "missingRequiredFieldsCount",
-			"objectDefinitionId", "objectEntryTitle",
-			Field.getLocalizedName(languageId, "objectEntryTitle")
-		).from(
-			pagination.getStartPosition()
-		).size(
-			pagination.getPageSize()
-		);
-
-		if (ArrayUtil.isNotEmpty(sorts)) {
-			searchRequestBuilder.withSearchContext(
-				searchContext -> searchContext.setSorts(sorts));
-		}
-
-		if (search != null) {
-			searchRequestBuilder.queryString(search);
-		}
-
-		return _searcher.search(searchRequestBuilder.build());
+		return CMSSearchUtil.search(
+			languageId, pagination, search,
+			searchRequestBuilder.addSelectedFieldNames(
+				"missingRequiredFieldsCount"),
+			_searcher, sorts);
 	}
 
 	private SearchRequestBuilder _getSearchRequestBuilder(
@@ -76,26 +59,15 @@ public class MissingRequiredFieldsAssetSearcher {
 
 		BooleanQuery booleanQuery = QueriesUtil.booleanQuery();
 
-		TermsQuery termsQuery = QueriesUtil.terms("cms_section");
-
-		termsQuery.addValues("contents", "files");
-
 		booleanQuery.addFilterQueryClauses(
-			termsQuery, QueriesUtil.exists("missingRequiredFieldsCount"),
+			CMSSearchUtil.getTermsQuery("cms_section", "contents", "files"),
+			QueriesUtil.exists("missingRequiredFieldsCount"),
 			QueriesUtil.term("rootDescendantNode", false));
 
-		return _searchRequestBuilderFactory.builder(
-		).companyId(
-			companyId
-		).emptySearchEnabled(
-			true
+		return CMSSearchUtil.getSearchRequestBuilder(
+			booleanQuery, companyId, _searchRequestBuilderFactory
 		).groupIds(
 			ArrayUtil.toArray(groupIds)
-		).query(
-			booleanQuery
-		).withSearchContext(
-			searchContext -> searchContext.setAttribute(
-				Field.STATUS, WorkflowConstants.STATUS_ANY)
 		);
 	}
 

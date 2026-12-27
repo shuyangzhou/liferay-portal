@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.lpkg.deployer.LPKGDeployer;
 
 import java.io.File;
-import java.io.InputStream;
 
 import java.net.URL;
 
@@ -28,7 +27,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import org.osgi.framework.Bundle;
@@ -103,19 +101,14 @@ public class LPKGArtifactInstaller implements FileInstaller {
 		Map<Bundle, List<Bundle>> lpkgBundles = new HashMap<>();
 
 		for (File file : lpkgFiles) {
-			Properties properties = new Properties();
+			Properties properties = null;
 
 			try (ZipFile zipFile = new ZipFile(file)) {
-				ZipEntry zipEntry = zipFile.getEntry(
-					"liferay-marketplace.properties");
+				properties = LPKGUtil.getMarketplaceProperties(zipFile);
+			}
 
-				if (zipEntry != null) {
-					try (InputStream inputStream = zipFile.getInputStream(
-							zipEntry)) {
-
-						properties.load(inputStream);
-					}
-				}
+			if (properties == null) {
+				properties = new Properties();
 			}
 
 			List<Bundle> bundles = _install(file, properties);
@@ -221,20 +214,7 @@ public class LPKGArtifactInstaller implements FileInstaller {
 
 	private Properties _readMarketplaceProperties(File file) {
 		try (ZipFile zipFile = new ZipFile(file)) {
-			ZipEntry zipEntry = zipFile.getEntry(
-				"liferay-marketplace.properties");
-
-			if (zipEntry == null) {
-				return null;
-			}
-
-			Properties properties = new Properties();
-
-			try (InputStream inputStream = zipFile.getInputStream(zipEntry)) {
-				properties.load(inputStream);
-			}
-
-			return properties;
+			return LPKGUtil.getMarketplaceProperties(zipFile);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

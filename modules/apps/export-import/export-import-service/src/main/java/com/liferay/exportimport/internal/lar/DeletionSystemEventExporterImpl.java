@@ -64,25 +64,37 @@ public class DeletionSystemEventExporterImpl
 			PortletDataContext portletDataContext)
 		throws Exception {
 
-		Set<StagedModelType> deletionSystemEventStagedModelTypes =
-			portletDataContext.getDeletionSystemEventStagedModelTypes();
 		List<SystemEvent> systemEvents = null;
 
-		if (!deletionSystemEventStagedModelTypes.isEmpty() &&
-			MapUtil.getBoolean(
-				portletDataContext.getParameterMap(),
-				PortletDataHandlerKeys.DELETIONS)) {
+		Set<StagedModelType> deletionSystemEventStagedModelTypes =
+			portletDataContext.getDeletionSystemEventStagedModelTypes();
+		Map<String, String[]> parameterMap =
+			portletDataContext.getParameterMap();
+
+		if (MapUtil.getBoolean(
+				parameterMap, PortletDataHandlerKeys.DELETIONS)) {
 
 			if (!MapUtil.getBoolean(
-					portletDataContext.getParameterMap(),
-					PortletDataHandlerKeys.DELETE_LAYOUTS)) {
+					parameterMap, PortletDataHandlerKeys.DELETE_LAYOUTS)) {
 
 				deletionSystemEventStagedModelTypes.remove(
 					new StagedModelType(Layout.class));
 			}
 
-			systemEvents = _getDeletionSystemEvents(
-				portletDataContext, deletionSystemEventStagedModelTypes);
+			if (!MapUtil.getBoolean(
+					parameterMap, PortletDataHandlerKeys.DELETE_LAYOUTS,
+					true)) {
+
+				deletionSystemEventStagedModelTypes.remove(
+					new StagedModelType(
+						Layout.class.getName(),
+						StagedModelType.REFERRER_CLASS_NAME_ALL));
+			}
+
+			if (!deletionSystemEventStagedModelTypes.isEmpty()) {
+				systemEvents = _getDeletionSystemEvents(
+					portletDataContext, deletionSystemEventStagedModelTypes);
+			}
 		}
 
 		Document document = SAXReaderUtil.createDocument();

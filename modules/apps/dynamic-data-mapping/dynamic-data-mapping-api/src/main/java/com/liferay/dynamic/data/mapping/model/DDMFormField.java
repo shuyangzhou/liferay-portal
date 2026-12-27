@@ -216,10 +216,6 @@ public class DDMFormField implements Serializable {
 		return _ddmFormFieldValidation;
 	}
 
-	public DDMFormLayout getDDMFormLayout() {
-		return _ddmFormLayout;
-	}
-
 	public String getDataSourceType() {
 		Object propertyDataSourceType = _properties.get("dataSourceType");
 
@@ -490,10 +486,6 @@ public class DDMFormField implements Serializable {
 		_ddmFormFieldValidation = ddmFormFieldValidation;
 	}
 
-	public void setDDMFormLayout(DDMFormLayout ddmFormLayout) {
-		_ddmFormLayout = ddmFormLayout;
-	}
-
 	public void setDataType(String dataType) {
 		dataType = GetterUtil.getString(dataType);
 
@@ -708,8 +700,6 @@ public class DDMFormField implements Serializable {
 
 	@Property("validation")
 	private DDMFormFieldValidation _ddmFormFieldValidation;
-
-	private DDMFormLayout _ddmFormLayout;
 
 	@Property
 	private String _fieldNamespace = StringPool.BLANK;

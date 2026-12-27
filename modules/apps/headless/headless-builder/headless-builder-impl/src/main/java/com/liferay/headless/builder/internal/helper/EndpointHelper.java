@@ -402,10 +402,11 @@ public class EndpointHelper {
 			return null;
 		}
 
+		EntityModel entityModel = _getEntityModel(companyId, responseSchema);
+
 		return SortUtil.getSorts(
-			acceptLanguage, _getEntityModel(companyId, responseSchema),
-			_sortParserProvider.provide(
-				_getEntityModel(companyId, responseSchema)),
+			acceptLanguage, entityModel,
+			_sortParserProvider.provide(entityModel),
 			sort.getODataSortString());
 	}
 

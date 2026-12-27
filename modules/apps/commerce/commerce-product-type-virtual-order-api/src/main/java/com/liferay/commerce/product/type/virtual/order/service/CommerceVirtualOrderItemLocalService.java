@@ -388,4 +388,4 @@ public interface CommerceVirtualOrderItemLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-434996262
+// LIFERAY-SERVICE-BUILDER-HASH:1384650652

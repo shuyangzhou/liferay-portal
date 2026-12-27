@@ -333,6 +333,10 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 								getCommerceShippingEngine(
 									commerceShippingMethod.getEngineKey());
 
+						if (commerceShippingEngine == null) {
+							return commerceOrder.getShippingOptionName();
+						}
+
 						return commerceShippingEngine.
 							getCommerceShippingOptionLabel(
 								commerceOrder.getShippingOptionName(), locale);

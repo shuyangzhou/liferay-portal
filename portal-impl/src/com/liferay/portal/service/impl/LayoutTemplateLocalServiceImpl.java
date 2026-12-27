@@ -215,7 +215,7 @@ public class LayoutTemplateLocalServiceImpl
 				continue;
 			}
 
-			customLayoutTemplates.add(_warCustom.get(layoutTemplateId));
+			customLayoutTemplates.add(entry.getValue());
 		}
 
 		for (Map.Entry<String, LayoutTemplate> entry :
@@ -229,7 +229,7 @@ public class LayoutTemplateLocalServiceImpl
 				continue;
 			}
 
-			customLayoutTemplates.add(themesCustom.get(layoutTemplateId));
+			customLayoutTemplates.add(entry.getValue());
 		}
 
 		return customLayoutTemplates;

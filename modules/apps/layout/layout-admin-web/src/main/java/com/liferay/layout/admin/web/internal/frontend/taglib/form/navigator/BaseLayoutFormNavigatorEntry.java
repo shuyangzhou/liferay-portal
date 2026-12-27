@@ -10,12 +10,8 @@ import com.liferay.frontend.taglib.form.navigator.constants.FormNavigatorConstan
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.util.Portal;
 
 import java.util.Locale;
-
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pei-Jung Lan
@@ -37,11 +33,5 @@ public abstract class BaseLayoutFormNavigatorEntry
 	public String getLabel(Locale locale) {
 		return LanguageUtil.get(locale, getKey());
 	}
-
-	@Reference
-	protected LayoutLocalService layoutLocalService;
-
-	@Reference
-	protected Portal portal;
 
 }

@@ -7,9 +7,11 @@ package com.liferay.layout.test.util;
 
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
+import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
+import com.liferay.fragment.service.FragmentCollectionLocalServiceUtil;
 import com.liferay.fragment.service.FragmentEntryLinkLocalServiceUtil;
 import com.liferay.fragment.service.FragmentEntryLinkServiceUtil;
 import com.liferay.fragment.service.FragmentEntryLocalServiceUtil;
@@ -323,16 +325,24 @@ public class ContentLayoutTestUtil {
 			int position, long segmentsExperienceId)
 		throws Exception {
 
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				layout.getGroupId(), TestPropsValues.getUserId());
+
+		FragmentCollection fragmentCollection =
+			FragmentCollectionLocalServiceUtil.addFragmentCollection(
+				null, TestPropsValues.getUserId(), layout.getGroupId(),
+				StringUtil.randomString(), StringPool.BLANK, serviceContext);
+
 		FragmentEntry fragmentEntry =
 			FragmentEntryLocalServiceUtil.addFragmentEntry(
-				null, TestPropsValues.getUserId(), layout.getGroupId(), 0,
+				null, TestPropsValues.getUserId(), layout.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(),
 				StringUtil.randomString(), StringUtil.randomString(),
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 				RandomTestUtil.randomString(), false, "{fieldSets: []}", null,
 				0, false, false, FragmentConstants.TYPE_COMPONENT, null,
-				WorkflowConstants.STATUS_APPROVED,
-				ServiceContextTestUtil.getServiceContext(
-					layout.getGroupId(), TestPropsValues.getUserId()));
+				WorkflowConstants.STATUS_APPROVED, serviceContext);
 
 		return addFragmentEntryLinkToLayout(
 			editableValues, fragmentEntry.getCss(),

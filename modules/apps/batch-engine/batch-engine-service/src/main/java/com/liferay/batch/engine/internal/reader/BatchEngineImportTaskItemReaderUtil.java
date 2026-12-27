@@ -23,6 +23,7 @@ import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.CSVUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -249,10 +250,9 @@ public class BatchEngineImportTaskItemReaderUtil {
 			JsonDeserialize.class);
 
 		if (ArrayUtil.isEmpty(jsonDeserializes)) {
-			if (Objects.equals(
-					batchEngineImportTask.getContentType(),
-					BatchEngineTaskContentType.CSV.getFileExtension()) &&
-				_isCSVMapColumn(field.getType(), value)) {
+			if (_isCSVMapColumn(
+					field.getType(), batchEngineImportTask.getContentType(),
+					value)) {
 
 				return _csvMapObjectMapper;
 			}
@@ -275,24 +275,19 @@ public class BatchEngineImportTaskItemReaderUtil {
 		};
 	}
 
-	private static boolean _isCSVMapColumn(Class<?> clazz, Object value) {
-		if (!Map.class.isAssignableFrom(clazz)) {
+	private static boolean _isCSVMapColumn(
+		Class<?> clazz, String contentType, Object value) {
+
+		if (!_columnContentTypes.contains(contentType) ||
+			!Map.class.isAssignableFrom(clazz) ||
+			!(value instanceof String string)) {
+
 			return false;
 		}
 
-		String string = value.toString();
+		Matcher matcher = _csvMapEntryPattern.matcher(string);
 
-		if ((string == null) || string.isEmpty()) {
-			return false;
-		}
-
-		for (String line : string.split(StringPool.RETURN_NEW_LINE)) {
-			if (!line.contains(StringPool.COLON)) {
-				return false;
-			}
-		}
-
-		return true;
+		return matcher.lookingAt();
 	}
 
 	private static void _processFieldNameValueMap(
@@ -399,6 +394,16 @@ public class BatchEngineImportTaskItemReaderUtil {
 		map.put(name, value);
 	}
 
+	private static final Set<String> _columnContentTypes = SetUtil.fromArray(
+		BatchEngineTaskContentType.CSV.toString(),
+		BatchEngineTaskContentType.XLS.toString(),
+		BatchEngineTaskContentType.XLSX.toString());
+	private static final Pattern _csvMapEntryPattern = Pattern.compile(
+		"((?:\"[^\"]*+\")++|[^,:\"\\r\\n]*+):((?:\"[^\"]*+\")*+.*?)" +
+			"(?:(?:,\\s*|[\\r\\n]+)(?=(?:(?:\"[^\"]*+\")++|" +
+				"[^,:\"\\r\\n]*+):)|\\z)",
+		Pattern.DOTALL);
+
 	private static final ObjectMapper _csvMapObjectMapper = new ObjectMapper() {
 		{
 			SimpleModule simpleModule = new SimpleModule();
@@ -436,12 +441,11 @@ public class BatchEngineImportTaskItemReaderUtil {
 
 			Map<String, Object> map = new LinkedHashMap<>();
 
-			String string = jsonParser.getValueAsString();
+			Matcher matcher = _csvMapEntryPattern.matcher(
+				jsonParser.getValueAsString());
 
-			for (String line : string.split(StringPool.RETURN_NEW_LINE)) {
-				String[] lineParts = line.split(StringPool.COLON);
-
-				map.put(lineParts[0], lineParts[1]);
+			while (matcher.find()) {
+				map.put(_decode(matcher.group(1)), _decode(matcher.group(2)));
 			}
 
 			return map;
@@ -449,6 +453,10 @@ public class BatchEngineImportTaskItemReaderUtil {
 
 		protected MapStdCSVDeserializer(Class<?> clazz) {
 			super(clazz);
+		}
+
+		private String _decode(String s) {
+			return CSVUtil.decode(StringPool.QUOTE, StringPool.COMMA, s);
 		}
 
 	}

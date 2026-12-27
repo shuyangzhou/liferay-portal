@@ -6,11 +6,10 @@
 package com.liferay.portal.search.elasticsearch9.internal.configuration.admin.definition;
 
 import com.liferay.configuration.admin.definition.ConfigurationFieldOptionsProvider;
-import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchConnection;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchConnectionManager;
 import com.liferay.portal.search.elasticsearch9.internal.connection.constants.ConnectionConstants;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,39 +31,31 @@ public class ConnectionIdConfigurationFieldOptionsProvider
 
 	@Override
 	public List<Option> getOptions() {
-		List<Option> options = new ArrayList<>();
+		return TransformUtil.transform(
+			elasticsearchConnectionManager.getActiveConnectionIds(),
+			connectionId -> {
+				if (connectionId.equals(
+						ConnectionConstants.REMOTE_CONNECTION_ID) ||
+					connectionId.equals(
+						ConnectionConstants.SIDECAR_CONNECTION_ID)) {
 
-		for (ElasticsearchConnection elasticsearchConnection :
-				elasticsearchConnectionManager.getElasticsearchConnections()) {
-
-			String connectionId = elasticsearchConnection.getConnectionId();
-
-			if (connectionId.equals(ConnectionConstants.REMOTE_CONNECTION_ID) ||
-				connectionId.equals(
-					ConnectionConstants.SIDECAR_CONNECTION_ID) ||
-				!elasticsearchConnection.isActive()) {
-
-				continue;
-			}
-
-			Option option = new Option() {
-
-				@Override
-				public String getLabel(Locale locale) {
-					return connectionId;
+					return null;
 				}
 
-				@Override
-				public String getValue() {
-					return connectionId;
-				}
+				return new Option() {
 
-			};
+					@Override
+					public String getLabel(Locale locale) {
+						return connectionId;
+					}
 
-			options.add(option);
-		}
+					@Override
+					public String getValue() {
+						return connectionId;
+					}
 
-		return options;
+				};
+			});
 	}
 
 	@Reference

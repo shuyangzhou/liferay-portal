@@ -148,29 +148,17 @@ if (iteratorURL != null) {
 							<div class="table-sort-liner">
 
 								<%
-								String orderByJS = searchContainer.getOrderByJS();
-
 								String sortLinkTitle = LanguageUtil.format(resourceBundle, "sort-by-x", new Object[] {headerName});
 
 								if (orderCurrentHeader) {
 									sortLinkTitle = LanguageUtil.get(resourceBundle, sortedActionMessageKey);
 								}
+
+								url = HttpComponentsUtil.setParameter(url, namespace + searchContainer.getOrderByColParam(), orderKey);
+								url = HttpComponentsUtil.setParameter(url, namespace + searchContainer.getOrderByTypeParam(), orderByType);
 								%>
 
-								<c:choose>
-									<c:when test="<%= Validator.isNull(orderByJS) %>">
-
-										<%
-										url = HttpComponentsUtil.setParameter(url, namespace + searchContainer.getOrderByColParam(), orderKey);
-										url = HttpComponentsUtil.setParameter(url, namespace + searchContainer.getOrderByTypeParam(), orderByType);
-										%>
-
-										<a href="<%= url %>" title="<%= sortLinkTitle %>">
-									</c:when>
-									<c:otherwise>
-										<a href="<%= StringUtil.replace(orderByJS, new String[] {"orderKey", "orderByType"}, new String[] {orderKey, orderByType}) %>" title="<%= sortLinkTitle %>">
-									</c:otherwise>
-								</c:choose>
+								<a href="<%= url %>" title="<%= sortLinkTitle %>">
 						</c:if>
 
 							<%
@@ -266,8 +254,6 @@ if (iteratorURL != null) {
 				if (Validator.isNull(normalizedHeaderName)) {
 					normalizedHeaderName = String.valueOf(j + 1);
 				}
-
-				entry.setIndex(j);
 
 				request.setAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW_ENTRY, entry);
 

@@ -54,8 +54,9 @@ public class XmlRpcUtilTest {
 
 		Fault faultResponse = (Fault)response;
 
-		Assert.assertEquals("Fault", faultResponse.getDescription());
 		Assert.assertEquals(1234, faultResponse.getCode());
+		Assert.assertEquals(
+			"XML-RPC fault 1234 Fault", faultResponse.toString());
 	}
 
 	@Test
@@ -68,7 +69,8 @@ public class XmlRpcUtilTest {
 			Fault fault = (Fault)response;
 
 			Assert.assertEquals(4, fault.getCode());
-			Assert.assertEquals("Too many parameters.", fault.getDescription());
+			Assert.assertEquals(
+				"XML-RPC fault 4 Too many parameters.", fault.toString());
 		}
 	}
 
@@ -162,7 +164,8 @@ public class XmlRpcUtilTest {
 
 		Success successResponse = (Success)response;
 
-		Assert.assertEquals("Success", successResponse.getDescription());
+		Assert.assertEquals(
+			"XML-RPC success Success", successResponse.toString());
 	}
 
 	@Test
@@ -171,7 +174,8 @@ public class XmlRpcUtilTest {
 			Response response = XmlRpcUtil.parseResponse(xml);
 
 			Assert.assertTrue(response instanceof Success);
-			Assert.assertEquals("South Dakota", response.getDescription());
+			Assert.assertEquals(
+				"XML-RPC success South Dakota", response.toString());
 		}
 	}
 

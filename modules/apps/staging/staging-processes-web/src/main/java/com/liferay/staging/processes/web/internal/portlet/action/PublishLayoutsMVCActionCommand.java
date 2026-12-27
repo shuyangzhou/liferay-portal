@@ -23,14 +23,11 @@ import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.SessionTreeJSClicks;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.staging.constants.StagingProcessesPortletKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -65,12 +62,12 @@ public class PublishLayoutsMVCActionCommand extends BaseMVCActionCommand {
 
 		try {
 			if (cmd.equals("copy_from_live")) {
-				setLayoutIdMap(actionRequest);
+				ActionUtil.setLayoutIdMap(actionRequest, _exportImportHelper);
 
 				_staging.copyFromLive(actionRequest);
 			}
 			else if (cmd.equals(Constants.PUBLISH_TO_LIVE)) {
-				setLayoutIdMap(actionRequest);
+				ActionUtil.setLayoutIdMap(actionRequest, _exportImportHelper);
 
 				hideDefaultSuccessMessage(actionRequest);
 
@@ -79,22 +76,22 @@ public class PublishLayoutsMVCActionCommand extends BaseMVCActionCommand {
 			else if (cmd.equals(Constants.PUBLISH_TO_REMOTE)) {
 				hideDefaultSuccessMessage(actionRequest);
 
-				setLayoutIdMap(actionRequest);
+				ActionUtil.setLayoutIdMap(actionRequest, _exportImportHelper);
 
 				_staging.publishToRemote(actionRequest);
 			}
 			else if (cmd.equals("schedule_copy_from_live")) {
-				setLayoutIdMap(actionRequest);
+				ActionUtil.setLayoutIdMap(actionRequest, _exportImportHelper);
 
 				_staging.scheduleCopyFromLive(actionRequest);
 			}
 			else if (cmd.equals("schedule_publish_to_live")) {
-				setLayoutIdMap(actionRequest);
+				ActionUtil.setLayoutIdMap(actionRequest, _exportImportHelper);
 
 				_staging.schedulePublishToLive(actionRequest);
 			}
 			else if (cmd.equals("schedule_publish_to_remote")) {
-				setLayoutIdMap(actionRequest);
+				ActionUtil.setLayoutIdMap(actionRequest, _exportImportHelper);
 
 				_staging.schedulePublishToRemote(actionRequest);
 			}
@@ -145,24 +142,6 @@ public class PublishLayoutsMVCActionCommand extends BaseMVCActionCommand {
 				throw exception;
 			}
 		}
-	}
-
-	protected void setLayoutIdMap(ActionRequest actionRequest) {
-		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
-			actionRequest);
-
-		long groupId = ParamUtil.getLong(actionRequest, "groupId");
-		boolean privateLayout = ParamUtil.getBoolean(
-			actionRequest, "privateLayout");
-
-		String treeId = ParamUtil.getString(actionRequest, "treeId");
-
-		actionRequest.setAttribute(
-			"layoutIdMap",
-			_exportImportHelper.getSelectedLayoutsJSON(
-				groupId, privateLayout,
-				SessionTreeJSClicks.getOpenNodes(
-					httpServletRequest, treeId + "SelectedNode")));
 	}
 
 	@Reference

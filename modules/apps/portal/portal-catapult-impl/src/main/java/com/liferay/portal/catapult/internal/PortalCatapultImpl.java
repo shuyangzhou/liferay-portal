@@ -136,6 +136,11 @@ public class PortalCatapultImpl implements PortalCatapult {
 						(response.getResponseCode() <
 							HttpURLConnection.HTTP_OK)) {
 
+						_log.error(
+							options.getLocation() +
+								" answered with response code " +
+									response.getResponseCode());
+
 						throw new PortalException(new String(bytes));
 					}
 

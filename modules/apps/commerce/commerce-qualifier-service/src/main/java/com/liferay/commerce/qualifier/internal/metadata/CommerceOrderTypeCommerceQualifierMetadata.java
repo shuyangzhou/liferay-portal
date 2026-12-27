@@ -10,12 +10,10 @@ import com.liferay.commerce.model.CommerceOrderTypeTable;
 import com.liferay.commerce.qualifier.configuration.CommerceOrderTypeCommerceQualifierConfiguration;
 import com.liferay.commerce.qualifier.metadata.BaseCommerceQualifierMetadata;
 import com.liferay.commerce.qualifier.metadata.CommerceQualifierMetadata;
-import com.liferay.commerce.service.CommerceOrderTypeLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
 import com.liferay.petra.sql.dsl.query.sort.OrderByExpression;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.PersistedModelLocalService;
 
 import java.util.Map;
 
@@ -62,11 +60,6 @@ public class CommerceOrderTypeCommerceQualifierMetadata
 	}
 
 	@Override
-	public PersistedModelLocalService getPersistedModelLocalService() {
-		return _commerceOrderTypeLocalService;
-	}
-
-	@Override
 	public Column<?, Long> getPrimaryKeyColumn() {
 		return CommerceOrderTypeTable.INSTANCE.commerceOrderTypeId;
 	}
@@ -84,9 +77,6 @@ public class CommerceOrderTypeCommerceQualifierMetadata
 			CommerceOrderTypeTable.INSTANCE.commerceOrderTypeId.descending()
 		};
 	}
-
-	@Reference
-	private CommerceOrderTypeLocalService _commerceOrderTypeLocalService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrderType)"

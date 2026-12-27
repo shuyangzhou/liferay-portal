@@ -6,16 +6,11 @@
 package com.liferay.portal.kernel.dao.orm;
 
 import java.util.Collection;
-import java.util.Map;
 
 /**
  * @author Raymond Augé
  */
 public class RestrictionsFactoryUtil {
-
-	public static Criterion allEq(Map<String, Criterion> propertyNameValues) {
-		return _restrictionsFactory.allEq(propertyNameValues);
-	}
 
 	public static Criterion and(Criterion lhs, Criterion rhs) {
 		return _restrictionsFactory.and(lhs, rhs);
@@ -79,14 +74,6 @@ public class RestrictionsFactoryUtil {
 		return _restrictionsFactory.in(propertyName, values);
 	}
 
-	public static Criterion isEmpty(String propertyName) {
-		return _restrictionsFactory.isEmpty(propertyName);
-	}
-
-	public static Criterion isNotEmpty(String propertyName) {
-		return _restrictionsFactory.isNotEmpty(propertyName);
-	}
-
 	public static Criterion isNotNull(String propertyName) {
 		return _restrictionsFactory.isNotNull(propertyName);
 	}
@@ -137,30 +124,6 @@ public class RestrictionsFactoryUtil {
 		return _restrictionsFactory.or(lhs, rhs);
 	}
 
-	public static Criterion sizeEq(String propertyName, int size) {
-		return _restrictionsFactory.sizeEq(propertyName, size);
-	}
-
-	public static Criterion sizeGe(String propertyName, int size) {
-		return _restrictionsFactory.sizeGe(propertyName, size);
-	}
-
-	public static Criterion sizeGt(String propertyName, int size) {
-		return _restrictionsFactory.sizeGt(propertyName, size);
-	}
-
-	public static Criterion sizeLe(String propertyName, int size) {
-		return _restrictionsFactory.sizeLe(propertyName, size);
-	}
-
-	public static Criterion sizeLt(String propertyName, int size) {
-		return _restrictionsFactory.sizeLt(propertyName, size);
-	}
-
-	public static Criterion sizeNe(String propertyName, int size) {
-		return _restrictionsFactory.sizeNe(propertyName, size);
-	}
-
 	public static Criterion sqlRestriction(String sql) {
 		return _restrictionsFactory.sqlRestriction(sql);
 	}
@@ -169,12 +132,6 @@ public class RestrictionsFactoryUtil {
 		String sql, Object value, Type type) {
 
 		return _restrictionsFactory.sqlRestriction(sql, value, type);
-	}
-
-	public static Criterion sqlRestriction(
-		String sql, Object[] values, Type[] types) {
-
-		return _restrictionsFactory.sqlRestriction(sql, values, types);
 	}
 
 	public void setRestrictionsFactory(

@@ -5,29 +5,20 @@
 
 package com.liferay.users.admin.internal.configuration.settings;
 
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.users.admin.configuration.UserFileUploadsConfiguration;
 import com.liferay.users.admin.kernel.file.uploads.UserFileUploadsSettings;
 
-import java.util.Map;
-
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Drew Brokke
  */
-@Component(
-	configurationPid = "com.liferay.users.admin.configuration.UserFileUploadsConfiguration",
-	service = UserFileUploadsSettings.class
-)
+@Component(service = UserFileUploadsSettings.class)
 public class UserFileUploadsSettingsImpl implements UserFileUploadsSettings {
 
 	@Override
@@ -62,13 +53,6 @@ public class UserFileUploadsSettingsImpl implements UserFileUploadsSettings {
 		return userFileUploadsConfiguration.imageCheckToken();
 	}
 
-	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_userFileUploadsConfiguration = ConfigurableUtil.createConfigurable(
-			UserFileUploadsConfiguration.class, properties);
-	}
-
 	private UserFileUploadsConfiguration _getUserFileUploadsConfiguration() {
 		try {
 			return _configurationProvider.getCompanyConfiguration(
@@ -76,18 +60,11 @@ public class UserFileUploadsSettingsImpl implements UserFileUploadsSettings {
 				CompanyThreadLocal.getCompanyId());
 		}
 		catch (ConfigurationException configurationException) {
-			_log.error(configurationException);
+			throw new SystemException(configurationException);
 		}
-
-		return _userFileUploadsConfiguration;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		UserFileUploadsSettingsImpl.class.getName());
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	private volatile UserFileUploadsConfiguration _userFileUploadsConfiguration;
 
 }

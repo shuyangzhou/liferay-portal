@@ -498,6 +498,24 @@ public class DSRequestManagerImpl implements DSRequestManager {
 	}
 
 	@Override
+	public void resendDSRequestNotifications(long dsRequestId)
+		throws PortalException {
+
+		ObjectEntry objectEntry = _getDSRequestObjectEntry(dsRequestId);
+
+		if (!_isEnabled(
+				objectEntry.getCompanyId(),
+				MapUtil.getLong(objectEntry.getValues(), "siteGroupId"))) {
+
+			return;
+		}
+
+		_updateDSRequest(objectEntry);
+
+		sendDSRequestNotifications(dsRequestId);
+	}
+
+	@Override
 	public void sendDSRequestNotifications(long dsRequestId)
 		throws PortalException {
 

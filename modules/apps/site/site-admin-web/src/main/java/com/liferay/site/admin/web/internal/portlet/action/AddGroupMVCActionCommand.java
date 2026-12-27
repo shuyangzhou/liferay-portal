@@ -60,9 +60,9 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.liveusers.LiveUsers;
 import com.liferay.portal.security.permission.PermissionCacheUtil;
-import com.liferay.ratings.kernel.RatingsType;
 import com.liferay.site.admin.web.internal.constants.SiteAdminConstants;
 import com.liferay.site.admin.web.internal.constants.SiteAdminPortletKeys;
+import com.liferay.site.admin.web.internal.util.GroupTypeSettingsUtil;
 import com.liferay.site.initializer.SiteInitializer;
 import com.liferay.site.initializer.SiteInitializerRegistry;
 import com.liferay.sites.kernel.util.Sites;
@@ -530,29 +530,8 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			UnicodeProperties ratingsTypeUnicodeProperties =
-				PropertiesParamUtil.getProperties(
-					actionRequest, "RatingsType--");
-
-			for (String propertyKey : ratingsTypeUnicodeProperties.keySet()) {
-				String newRatingsType =
-					ratingsTypeUnicodeProperties.getProperty(propertyKey);
-
-				String oldRatingsType =
-					typeSettingsUnicodeProperties.getProperty(propertyKey);
-
-				if (newRatingsType.equals(oldRatingsType)) {
-					continue;
-				}
-
-				if (RatingsType.isValid(newRatingsType)) {
-					typeSettingsUnicodeProperties.put(
-						propertyKey, newRatingsType);
-				}
-				else {
-					typeSettingsUnicodeProperties.remove(propertyKey);
-				}
-			}
+			GroupTypeSettingsUtil.setRatingsTypes(
+				actionRequest, typeSettingsUnicodeProperties);
 
 			// Virtual hosts
 

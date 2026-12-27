@@ -10,17 +10,23 @@
 <%
 String app = ParamUtil.getString(request, "app");
 
+ViewModuleManagementToolbarDisplayContext viewModuleManagementToolbarDisplayContext = new ViewModuleManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse);
+
+AppDisplay appDisplay = null;
+
+if (Validator.isNotNull(app)) {
+	appDisplay = viewModuleManagementToolbarDisplayContext.getAppDisplay();
+}
+
 PortletURL backURL = renderResponse.createRenderURL();
 
-if (Validator.isNull(app)) {
+if (appDisplay == null) {
 	backURL.setParameter("mvcPath", "/view.jsp");
 }
 else {
 	backURL.setParameter("mvcPath", "/view_modules.jsp");
 	backURL.setParameter("app", app);
 }
-
-ViewModuleManagementToolbarDisplayContext viewModuleManagementToolbarDisplayContext = new ViewModuleManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse);
 
 Bundle bundle = viewModuleManagementToolbarDisplayContext.getBundle();
 String pluginType = viewModuleManagementToolbarDisplayContext.getPluginType();
@@ -29,13 +35,17 @@ SearchContainer<Object> searchContainer = viewModuleManagementToolbarDisplayCont
 portletDisplay.setShowBackIcon(true);
 portletDisplay.setURLBack(backURL.toString());
 
-Dictionary<String, String> headers = bundle.getHeaders(StringPool.BLANK);
+String bundleName = ParamUtil.getString(request, "symbolicName");
 
-String bundleName = GetterUtil.getString(headers.get(Constants.BUNDLE_NAME));
+if (bundle != null) {
+	Dictionary<String, String> headers = bundle.getHeaders(StringPool.BLANK);
+
+	bundleName = GetterUtil.getString(headers.get(Constants.BUNDLE_NAME));
+}
 
 renderResponse.setTitle(bundleName);
 
-if (Validator.isNull(app)) {
+if (appDisplay == null) {
 	PortalUtil.addPortletBreadcrumbEntry(
 		request, LanguageUtil.get(request, "app-manager"),
 		PortletURLBuilder.createRenderURL(
@@ -47,7 +57,7 @@ if (Validator.isNull(app)) {
 	PortalUtil.addPortletBreadcrumbEntry(request, bundleName, null);
 }
 else {
-	MarketplaceAppManagerUtil.addPortletBreadcrumbEntry(viewModuleManagementToolbarDisplayContext.getAppDisplay(), bundle, request, renderResponse);
+	MarketplaceAppManagerUtil.addPortletBreadcrumbEntry(appDisplay, bundleName, request, renderResponse);
 }
 %>
 
@@ -134,7 +144,7 @@ else {
 					<%= name %>
 				</h2>
 
-				<c:if test="Validator.isNotNull(description)">
+				<c:if test="<%= Validator.isNotNull(description) %>">
 					<p class="list-group-text"><%= description %></p>
 				</c:if>
 			</liferay-ui:search-container-column-text>

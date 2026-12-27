@@ -5,12 +5,9 @@
 
 package com.liferay.message.boards.internal.workflow;
 
-import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
-import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.message.boards.model.MBDiscussion;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -19,7 +16,6 @@ import com.liferay.portal.kernel.workflow.WorkflowHandler;
 
 import java.io.Serializable;
 
-import java.util.Locale;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -35,20 +31,8 @@ import org.osgi.service.component.annotations.Reference;
 public class MBDiscussionWorkflowHandler extends MBMessageWorkflowHandler {
 
 	@Override
-	@SuppressWarnings("rawtypes")
-	public AssetRendererFactory getAssetRendererFactory() {
-		return AssetRendererFactoryRegistryUtil.
-			getAssetRendererFactoryByClassName(getClassName());
-	}
-
-	@Override
 	public String getClassName() {
 		return MBDiscussion.class.getName();
-	}
-
-	@Override
-	public String getType(Locale locale) {
-		return ResourceActionsUtil.getModelResource(locale, getClassName());
 	}
 
 	@Override

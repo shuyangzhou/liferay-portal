@@ -170,8 +170,7 @@ public class FlagsUserNotificationHandlerTest {
 			"[$CONTENT_URL$]",
 			new HtmlEscapableObject<>(StringUtil.randomString())
 		).put(
-			"[$REASON|uri$]",
-			new HtmlEscapableObject<>(StringUtil.randomString())
+			"[$REASON$]", new HtmlEscapableObject<>(StringUtil.randomString())
 		).put(
 			"[$REPORTER_USER_NAME$]", new HtmlEscapableObject<>(userName)
 		).put(

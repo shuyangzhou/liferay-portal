@@ -9,6 +9,7 @@ import com.liferay.dynamic.data.mapping.expression.CreateExpressionRequest;
 import com.liferay.dynamic.data.mapping.expression.DDMExpression;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
 import com.liferay.object.action.engine.ObjectActionEngine;
+import com.liferay.object.action.executor.BaseObjectActionExecutor;
 import com.liferay.object.action.executor.ObjectActionExecutor;
 import com.liferay.object.action.executor.ObjectActionExecutorRegistry;
 import com.liferay.object.action.trigger.ObjectActionTrigger;
@@ -346,8 +347,10 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 				objectAction.getParametersUnicodeProperties(),
 				payloadJSONObject, userId);
 
-			_updateObjectActionStatus(
-				objectAction, ObjectActionConstants.STATUS_SUCCESS);
+			if (!(objectActionExecutor instanceof BaseObjectActionExecutor)) {
+				_updateObjectActionStatus(
+					objectAction, ObjectActionConstants.STATUS_SUCCESS);
+			}
 		}
 		catch (Exception exception) {
 			_updateObjectActionStatus(

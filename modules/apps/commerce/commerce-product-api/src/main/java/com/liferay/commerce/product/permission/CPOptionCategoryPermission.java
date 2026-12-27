@@ -34,9 +34,4 @@ public interface CPOptionCategoryPermission {
 			String actionId)
 		throws PortalException;
 
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] cpOptionCategoryIds,
-			String actionId)
-		throws PortalException;
-
 }

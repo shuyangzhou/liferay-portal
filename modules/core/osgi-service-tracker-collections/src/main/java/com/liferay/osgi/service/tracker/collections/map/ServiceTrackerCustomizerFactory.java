@@ -5,6 +5,7 @@
 
 package com.liferay.osgi.service.tracker.collections.map;
 
+import com.liferay.osgi.service.tracker.collections.LazyServiceTrackerCustomizer;
 import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 
 import java.util.HashMap;
@@ -18,6 +19,31 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
  * @author Carlos Sierra Andrés
  */
 public class ServiceTrackerCustomizerFactory {
+
+	public static <S> LazyServiceTrackerCustomizer<S, S> lazyService(
+		BundleContext bundleContext) {
+
+		return new LazyServiceTrackerCustomizer<S, S>() {
+
+			@Override
+			public S addingService(ServiceReference<S> serviceReference) {
+				return bundleContext.getService(serviceReference);
+			}
+
+			@Override
+			public void modifiedService(
+				ServiceReference<S> serviceReference, S service) {
+			}
+
+			@Override
+			public void removedService(
+				ServiceReference<S> serviceReference, S service) {
+
+				bundleContext.ungetService(serviceReference);
+			}
+
+		};
+	}
 
 	public static <S>
 		ServiceTrackerCustomizer<S, ServiceReferenceServiceTuple<S, S>>

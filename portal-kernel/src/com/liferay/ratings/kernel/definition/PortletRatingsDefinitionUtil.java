@@ -109,19 +109,13 @@ public class PortletRatingsDefinitionUtil {
 						ServiceReference<PortletRatingsDefinition>
 							serviceReference) {
 
-						String[] classNames = null;
-
 						Object modelClassName = serviceReference.getProperty(
 							"model.class.name");
 
-						if (modelClassName instanceof Object[]) {
-							classNames = (String[])modelClassName;
-						}
-						else {
-							classNames = new String[] {(String)modelClassName};
-						}
+						if ((modelClassName instanceof
+								Object[] modelClassNames) &&
+							ArrayUtil.isEmpty(modelClassNames)) {
 
-						if (ArrayUtil.isEmpty(classNames)) {
 							if (_log.isWarnEnabled()) {
 								_log.warn(
 									"Property \"model.class.name\" is not set");
@@ -160,7 +154,7 @@ public class PortletRatingsDefinitionUtil {
 						}
 
 						return new PortletRatingsDefinitionValues(
-							classNames, defaultRatingsType, portletId);
+							defaultRatingsType, portletId);
 					}
 
 					@Override

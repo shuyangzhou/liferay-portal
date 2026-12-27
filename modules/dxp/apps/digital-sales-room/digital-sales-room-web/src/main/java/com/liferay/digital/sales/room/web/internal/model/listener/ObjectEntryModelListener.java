@@ -487,11 +487,7 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 			return;
 		}
 
-		Group group = _groupLocalService.fetchGroup(
-			objectEntry.getCompanyId(),
-			_classNameLocalService.getClassNameId(
-				objectDefinition.getClassName()),
-			objectEntry.getObjectEntryId());
+		Group group = _fetchGroup(objectDefinition, objectEntry);
 
 		if (group != null) {
 			_groupLocalService.deleteGroup(group);

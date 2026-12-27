@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -168,7 +169,7 @@ public abstract class BaseTasksSectionDisplayContextTestCase
 				"/add_project?objectDefinitionId=",
 				cmpProjectObjectDefinition.getObjectDefinitionId(), "&plid=",
 				themeDisplay.getPlid(), "&redirect=",
-				themeDisplay.getURLCurrent(),
+				URLCodec.encodeURL(themeDisplay.getURLCurrent()),
 				"&action=createProjectGlobalTask"),
 			getValue(dropdownItem, "addProjectURL"));
 		Assert.assertEquals(
@@ -178,7 +179,7 @@ public abstract class BaseTasksSectionDisplayContextTestCase
 				"/add_task?objectDefinitionId=",
 				objectDefinition.getObjectDefinitionId(), "&plid=",
 				themeDisplay.getPlid(), "&projectGroupId=0&projectId=0",
-				"&redirect=", themeDisplay.getURLCurrent(),
+				"&redirect=", URLCodec.encodeURL(themeDisplay.getURLCurrent()),
 				"&action=createGlobalTask"),
 			getValue(dropdownItem, "addTaskURL"));
 		Assert.assertEquals(
@@ -196,7 +197,7 @@ public abstract class BaseTasksSectionDisplayContextTestCase
 				objectDefinition.getObjectDefinitionId(), "&plid=",
 				themeDisplay.getPlid(), "&projectGroupId=",
 				assetEntry.getGroupId(), "&projectId=", assetEntry.getClassPK(),
-				"&redirect=", themeDisplay.getURLCurrent()),
+				"&redirect=", URLCodec.encodeURL(themeDisplay.getURLCurrent())),
 			getValue(dropdownItem, "redirect"));
 		Assert.assertEquals("Task", getValue(dropdownItem, "title"));
 

@@ -8,7 +8,6 @@ package com.liferay.depot.internal.security.permission.wrapper;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
-import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.wrapper.PermissionCheckerWrapperFactory;
@@ -36,8 +35,7 @@ public class PermissionCheckerWrapperFactoryImpl
 		return new DepotPermissionCheckerWrapper(
 			_depotEntryGroupRelLocalService, _depotEntryLocalService,
 			_groupLocalService, _depotEntryModelResourcePermission,
-			_roleModelResourcePermission, permissionChecker, _roleLocalService,
-			_userGroupRoleLocalService);
+			permissionChecker, _roleLocalService, _userGroupRoleLocalService);
 	}
 
 	@Reference
@@ -55,11 +53,6 @@ public class PermissionCheckerWrapperFactoryImpl
 
 	@Reference
 	private RoleLocalService _roleLocalService;
-
-	@Reference(
-		target = "(model.class.name=com.liferay.portal.kernel.model.Role)"
-	)
-	private ModelResourcePermission<Role> _roleModelResourcePermission;
 
 	@Reference
 	private UserGroupRoleLocalService _userGroupRoleLocalService;

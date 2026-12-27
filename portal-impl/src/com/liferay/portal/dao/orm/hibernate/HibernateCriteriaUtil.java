@@ -121,14 +121,6 @@ public class HibernateCriteriaUtil {
 				criterionImpl.getPropertyName());
 		}
 
-		Integer size = criterionImpl.getSize();
-
-		if (size != null) {
-			return _toCriterion(
-				criterionImpl.getCriterionType(),
-				criterionImpl.getPropertyName(), size);
-		}
-
 		String targetPropertyName = criterionImpl.getTargetPropertyName();
 
 		if (targetPropertyName != null) {
@@ -154,16 +146,7 @@ public class HibernateCriteriaUtil {
 		CriterionImpl criterionImpl, CriterionType criterionType,
 		String propertyName) {
 
-		if (criterionType == CriterionType.ALL_EQ) {
-			return Restrictions.allEq(criterionImpl.getPropertyNameValues());
-		}
-		else if (criterionType == CriterionType.IS_EMPTY) {
-			return Restrictions.isEmpty(propertyName);
-		}
-		else if (criterionType == CriterionType.IS_NOT_EMPTY) {
-			return Restrictions.isNotEmpty(propertyName);
-		}
-		else if (criterionType == CriterionType.IS_NOT_NULL) {
+		if (criterionType == CriterionType.IS_NOT_NULL) {
 			return Restrictions.isNotNull(propertyName);
 		}
 		else if (criterionType == CriterionType.IS_NULL) {
@@ -305,32 +288,6 @@ public class HibernateCriteriaUtil {
 					_toCriterion(criterions.get(0)),
 					_toCriterion(criterions.get(1)));
 			}
-		}
-
-		throw new IllegalStateException(
-			"Unexpected criterion type: " + criterionType);
-	}
-
-	private static org.hibernate.criterion.Criterion _toCriterion(
-		CriterionType criterionType, String propertyName, int size) {
-
-		if (criterionType == CriterionType.EQ) {
-			return Restrictions.sizeEq(propertyName, size);
-		}
-		else if (criterionType == CriterionType.GE) {
-			return Restrictions.sizeGe(propertyName, size);
-		}
-		else if (criterionType == CriterionType.GT) {
-			return Restrictions.sizeGt(propertyName, size);
-		}
-		else if (criterionType == CriterionType.LE) {
-			return Restrictions.sizeLe(propertyName, size);
-		}
-		else if (criterionType == CriterionType.LT) {
-			return Restrictions.sizeLt(propertyName, size);
-		}
-		else if (criterionType == CriterionType.NE) {
-			return Restrictions.sizeNe(propertyName, size);
 		}
 
 		throw new IllegalStateException(

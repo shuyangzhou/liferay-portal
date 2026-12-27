@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.discount.internal.model.listener;
 
+import com.liferay.commerce.discount.model.CommerceDiscountRel;
 import com.liferay.commerce.discount.service.CommerceDiscountRelLocalService;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -12,6 +13,9 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
+
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -24,6 +28,15 @@ public class CPDefinitionModelListener extends BaseModelListener<CPDefinition> {
 
 	@Override
 	public void onBeforeRemove(CPDefinition cpDefinition) {
+		List<CommerceDiscountRel> commerceDiscountRels =
+			_commerceDiscountRelLocalService.getCommerceDiscountRels(
+				_classNameLocalService.getClassNameId(CPDefinition.class),
+				cpDefinition.getCPDefinitionId());
+
+		if (commerceDiscountRels.isEmpty()) {
+			return;
+		}
+
 		try {
 			_commerceDiscountRelLocalService.deleteCommerceDiscountRels(
 				cpDefinition.getModelClassName(),
@@ -38,6 +51,9 @@ public class CPDefinitionModelListener extends BaseModelListener<CPDefinition> {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CPDefinitionModelListener.class);
+
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
 
 	@Reference
 	private CommerceDiscountRelLocalService _commerceDiscountRelLocalService;

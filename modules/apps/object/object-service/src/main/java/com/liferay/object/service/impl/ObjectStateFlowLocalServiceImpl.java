@@ -151,10 +151,19 @@ public class ObjectStateFlowLocalServiceImpl
 			return addDefaultObjectStateFlow(newObjectField);
 		}
 
-		if (oldObjectField.getListTypeDefinitionId() ==
-				newObjectField.getListTypeDefinitionId()) {
+		ObjectStateFlow objectStateFlow =
+			objectStateFlowPersistence.fetchByObjectFieldId(
+				oldObjectField.getObjectFieldId());
 
-			return null;
+		if ((objectStateFlow != null) &&
+			(oldObjectField.getListTypeDefinitionId() ==
+				newObjectField.getListTypeDefinitionId())) {
+
+			_addOrUpdateObjectFieldSetting(
+				newObjectField.getUserId(), newObjectField.getObjectFieldId(),
+				objectStateFlow.getObjectStateFlowId());
+
+			return objectStateFlow;
 		}
 
 		deleteObjectFieldObjectStateFlow(oldObjectField.getObjectFieldId());

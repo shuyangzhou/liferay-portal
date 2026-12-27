@@ -92,9 +92,7 @@ public abstract class BasePortletManager
 
 	@Override
 	public long[] getCompanyIds() {
-		Set<Long> companyIds = serverStatisticsHelper.getCompanyIds();
-
-		return ArrayUtil.toArray(companyIds.toArray(new Long[0]));
+		return ArrayUtil.toLongArray(serverStatisticsHelper.getCompanyIds());
 	}
 
 	@Override

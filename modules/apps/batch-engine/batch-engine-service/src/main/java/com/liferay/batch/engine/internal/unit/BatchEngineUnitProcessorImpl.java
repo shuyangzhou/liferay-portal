@@ -31,6 +31,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -98,15 +99,19 @@ public class BatchEngineUnitProcessorImpl implements BatchEngineUnitProcessor {
 				BatchEngineUnitMetaInfo batchEngineUnitMetaInfo =
 					batchEngineUnit.getBatchEngineUnitMetaInfo();
 
+				long companyId = batchEngineUnitMetaInfo.getCompanyId();
+
+				if (companyId == 0) {
+					companyId = PortalInstancePool.getDefaultCompanyId();
+				}
+
 				String featureFlagKey =
 					batchEngineUnitMetaInfo.getFeatureFlagKey();
 
-				if (_isFeatureFlagDisabled(featureFlagKey)) {
+				if (_isFeatureFlagDisabled(companyId, featureFlagKey)) {
 					List<BatchEngineUnit> featureFlagBatchEngineUnits =
 						featureFlagBatchEngineUnitsMap.computeIfAbsent(
-							Map.entry(
-								batchEngineUnitMetaInfo.getCompanyId(),
-								featureFlagKey),
+							Map.entry(companyId, featureFlagKey),
 							key -> new ArrayList<>());
 
 					featureFlagBatchEngineUnits.add(batchEngineUnit);
@@ -497,9 +502,11 @@ public class BatchEngineUnitProcessorImpl implements BatchEngineUnitProcessor {
 				"."));
 	}
 
-	private boolean _isFeatureFlagDisabled(String featureFlagKey) {
+	private boolean _isFeatureFlagDisabled(
+		long companyId, String featureFlagKey) {
+
 		if (Validator.isNotNull(featureFlagKey) &&
-			!FeatureFlagManagerUtil.isEnabled(featureFlagKey)) {
+			!FeatureFlagManagerUtil.isEnabled(companyId, featureFlagKey)) {
 
 			return true;
 		}

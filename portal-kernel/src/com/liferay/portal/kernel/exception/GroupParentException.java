@@ -17,11 +17,7 @@ public class GroupParentException extends PortalException {
 			super(
 				String.format(
 					"Site %s cannot be its own parent site", groupId));
-
-			this.groupId = groupId;
 		}
-
-		public long groupId;
 
 	}
 
@@ -32,13 +28,7 @@ public class GroupParentException extends PortalException {
 				String.format(
 					"Site %s cannot have a child site %s as its parent site",
 					groupId, parentGroupId));
-
-			this.groupId = groupId;
-			this.parentGroupId = parentGroupId;
 		}
-
-		public long groupId;
-		public long parentGroupId;
 
 	}
 
@@ -49,13 +39,7 @@ public class GroupParentException extends PortalException {
 				String.format(
 					"Site %s cannot have a staging site %s as its parent site",
 					groupId, parentGroupId));
-
-			this.groupId = groupId;
-			this.parentGroupId = parentGroupId;
 		}
-
-		public long groupId;
-		public long parentGroupId;
 
 	}
 

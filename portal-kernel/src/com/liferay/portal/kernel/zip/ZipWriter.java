@@ -58,6 +58,8 @@ public class ZipWriter {
 		FinalizeManager.register(
 			_file, new DeleteFileFinalizeAction(_file.getAbsolutePath()),
 			FinalizeManager.PHANTOM_REFERENCE_FACTORY);
+
+		_buffered = true;
 	}
 
 	public ZipWriter(File file) {
@@ -80,7 +82,7 @@ public class ZipWriter {
 			return;
 		}
 
-		if (ExportImportThreadLocal.isExportInProcess()) {
+		if (_buffered || ExportImportThreadLocal.isExportInProcess()) {
 			if (_exportEntries == null) {
 				_exportEntries = new LinkedList<>();
 			}
@@ -125,6 +127,10 @@ public class ZipWriter {
 			return;
 		}
 
+		if (_exportEntries != null) {
+			_writeExportEntries();
+		}
+
 		try (FileSystem fileSystem = FileSystems.newFileSystem(
 				_uri, Collections.emptyMap())) {
 
@@ -164,6 +170,8 @@ public class ZipWriter {
 		if (_exportEntries != null) {
 			_writeExportEntries();
 		}
+
+		_buffered = false;
 
 		return _file;
 	}
@@ -265,6 +273,7 @@ public class ZipWriter {
 
 	private static final Log _log = LogFactoryUtil.getLog(ZipWriter.class);
 
+	private boolean _buffered;
 	private List<Map.Entry<String, byte[]>> _exportEntries;
 	private long _exportEntriesBytes;
 	private final File _file;

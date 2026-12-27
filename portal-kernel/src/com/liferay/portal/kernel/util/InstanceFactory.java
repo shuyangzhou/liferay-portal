@@ -22,16 +22,6 @@ public class InstanceFactory {
 	}
 
 	public static Object newInstance(
-			ClassLoader classLoader, String className, Class<?> parameterType,
-			Object argument)
-		throws Exception {
-
-		return newInstance(
-			classLoader, className, new Class<?>[] {parameterType},
-			new Object[] {argument});
-	}
-
-	public static Object newInstance(
 			ClassLoader classLoader, String className,
 			Class<?>[] parameterTypes, Object[] arguments)
 		throws Exception {
@@ -62,22 +52,6 @@ public class InstanceFactory {
 
 	public static Object newInstance(String className) throws Exception {
 		return newInstance(null, className);
-	}
-
-	public static Object newInstance(
-			String className, Class<?> parameterType, Object argument)
-		throws Exception {
-
-		return newInstance(
-			null, className, new Class<?>[] {parameterType},
-			new Object[] {argument});
-	}
-
-	public static Object newInstance(
-			String className, Class<?>[] parameterTypes, Object[] arguments)
-		throws Exception {
-
-		return newInstance(null, className, parameterTypes, arguments);
 	}
 
 }

@@ -8,15 +8,12 @@ package com.liferay.portal.kernel.servlet;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
-import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpSession;
-import jakarta.servlet.http.HttpSessionContext;
 
 import java.util.Collections;
 import java.util.Enumeration;
@@ -116,32 +113,6 @@ public class SharedSession implements HttpSession {
 		return httpSession.getServletContext();
 	}
 
-	/**
-	 * @deprecated As of Paton (6.1.x)
-	 */
-	@Deprecated
-	public HttpSessionContext getSessionContext() {
-		return ProxyFactory.newDummyInstance(HttpSessionContext.class);
-	}
-
-	/**
-	 * @deprecated As of Wilberforce (7.0.x)
-	 */
-	@Deprecated
-	public Object getValue(String name) {
-		return getAttribute(name);
-	}
-
-	/**
-	 * @deprecated As of Wilberforce (7.0.x)
-	 */
-	@Deprecated
-	public String[] getValueNames() {
-		List<String> names = ListUtil.fromEnumeration(getAttributeNames());
-
-		return names.toArray(new String[0]);
-	}
-
 	@Override
 	public void invalidate() {
 		HttpSession httpSession = getSessionDelegate();
@@ -156,27 +127,11 @@ public class SharedSession implements HttpSession {
 		return httpSession.isNew();
 	}
 
-	/**
-	 * @deprecated As of Wilberforce (7.0.x)
-	 */
-	@Deprecated
-	public void putValue(String name, Object value) {
-		setAttribute(name, value);
-	}
-
 	@Override
 	public void removeAttribute(String name) {
 		HttpSession httpSession = getSessionDelegate(name);
 
 		httpSession.removeAttribute(name);
-	}
-
-	/**
-	 * @deprecated As of Wilberforce (7.0.x)
-	 */
-	@Deprecated
-	public void removeValue(String name) {
-		removeAttribute(name);
 	}
 
 	@Override
@@ -294,32 +249,6 @@ public class SharedSession implements HttpSession {
 			return _servletContext;
 		}
 
-		/**
-		 * @deprecated As of Bunyan (6.0.x)
-		 */
-		@Deprecated
-		public HttpSessionContext getSessionContext() {
-			return null;
-		}
-
-		/**
-		 * @deprecated As of Wilberforce (7.0.x)
-		 */
-		@Deprecated
-		public Object getValue(String name) {
-			return getAttribute(name);
-		}
-
-		/**
-		 * @deprecated As of Wilberforce (7.0.x)
-		 */
-		@Deprecated
-		public String[] getValueNames() {
-			List<String> names = ListUtil.fromEnumeration(getAttributeNames());
-
-			return names.toArray(new String[0]);
-		}
-
 		@Override
 		public void invalidate() {
 			_attributes.clear();
@@ -330,25 +259,9 @@ public class SharedSession implements HttpSession {
 			return _new;
 		}
 
-		/**
-		 * @deprecated As of Wilberforce (7.0.x)
-		 */
-		@Deprecated
-		public void putValue(String name, Object value) {
-			setAttribute(name, value);
-		}
-
 		@Override
 		public void removeAttribute(String name) {
 			_attributes.remove(name);
-		}
-
-		/**
-		 * @deprecated As of Wilberforce (7.0.x)
-		 */
-		@Deprecated
-		public void removeValue(String name) {
-			removeAttribute(name);
 		}
 
 		@Override

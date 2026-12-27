@@ -14,31 +14,6 @@ import java.util.Map;
 public class LayoutsRemotePublisherRequest
 	extends LayoutsLocalPublisherRequest {
 
-	public LayoutsRemotePublisherRequest() {
-	}
-
-	public LayoutsRemotePublisherRequest(
-		long userId, long sourceGroupId, boolean privateLayout,
-		Map<Long, Boolean> layoutIdMap, Map<String, String[]> parameterMap,
-		String remoteAddress, int remotePort, String remotePathContext,
-		boolean secureConnection, long remoteGroupId,
-		boolean remotePrivateLayout, Date startDate, Date endDate) {
-
-		_userId = userId;
-		_sourceGroupId = sourceGroupId;
-		_privateLayout = privateLayout;
-		_layoutIdMap = layoutIdMap;
-		_parameterMap = parameterMap;
-		_remoteAddress = remoteAddress;
-		_remotePort = remotePort;
-		_remotePathContext = remotePathContext;
-		_secureConnection = secureConnection;
-		_remoteGroupId = remoteGroupId;
-		_remotePrivateLayout = remotePrivateLayout;
-		_startDate = startDate;
-		_endDate = endDate;
-	}
-
 	@Override
 	public String getCronText() {
 		return _cronText;

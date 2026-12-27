@@ -8,9 +8,9 @@ package com.liferay.digital.sales.room.rest.internal.resource.v1_0;
 import com.liferay.digital.sales.room.constants.DSRTicketConstants;
 import com.liferay.digital.sales.room.rest.dto.v1_0.InvitedMember;
 import com.liferay.digital.sales.room.rest.internal.security.permission.util.DSRRoleAssignmentPermissionUtil;
+import com.liferay.digital.sales.room.rest.internal.util.DSRRoomResourceUtil;
 import com.liferay.digital.sales.room.rest.resource.v1_0.InvitedMemberResource;
 import com.liferay.digital.sales.room.util.DSRRoomUtil;
-import com.liferay.object.exception.ObjectEntryExpirationDateException;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryService;
@@ -54,7 +54,8 @@ public class InvitedMemberResourceImpl extends BaseInvitedMemberResourceImpl {
 	public void deleteRoomInvitedMember(Long roomId, Long invitedMemberId)
 		throws Exception {
 
-		ObjectEntry objectEntry = _getObjectEntry(roomId);
+		ObjectEntry objectEntry = DSRRoomResourceUtil.getObjectEntry(
+			_objectEntryService, roomId);
 
 		DSRRoomUtil.checkPermission(
 			objectEntry, PermissionThreadLocal.getPermissionChecker(),
@@ -72,7 +73,8 @@ public class InvitedMemberResourceImpl extends BaseInvitedMemberResourceImpl {
 	public Page<InvitedMember> getRoomInvitedMembersPage(Long roomId)
 		throws Exception {
 
-		ObjectEntry objectEntry = _getObjectEntry(roomId);
+		ObjectEntry objectEntry = DSRRoomResourceUtil.getObjectEntry(
+			_objectEntryService, roomId);
 
 		Group group = _groupService.getGroup(
 			MapUtil.getLong(objectEntry.getValues(), "siteId"));
@@ -90,7 +92,8 @@ public class InvitedMemberResourceImpl extends BaseInvitedMemberResourceImpl {
 			Long roomId, Long invitedMemberId, InvitedMember invitedMember)
 		throws Exception {
 
-		ObjectEntry objectEntry = _getObjectEntry(roomId);
+		ObjectEntry objectEntry = DSRRoomResourceUtil.getObjectEntry(
+			_objectEntryService, roomId);
 
 		DSRRoomUtil.checkPermission(
 			objectEntry, PermissionThreadLocal.getPermissionChecker(),
@@ -112,11 +115,7 @@ public class InvitedMemberResourceImpl extends BaseInvitedMemberResourceImpl {
 
 		Date expirationDate = invitedMember.getMembershipExpirationDate();
 
-		if ((expirationDate != null) && expirationDate.before(new Date())) {
-			throw new ObjectEntryExpirationDateException(
-				"Expiration date must be a future date",
-				"expiration-date-must-be-a-future-date");
-		}
+		DSRRoomResourceUtil.validateExpirationDate(expirationDate);
 
 		JSONObject jsonObject = _jsonFactory.createJSONObject(
 			ticket.getExtraInfo());
@@ -138,30 +137,6 @@ public class InvitedMemberResourceImpl extends BaseInvitedMemberResourceImpl {
 		ticket = _ticketLocalService.updateTicket(ticket);
 
 		return _toInvitedMember(ticket);
-	}
-
-	private ObjectEntry _getObjectEntry(long roomId) throws Exception {
-		ObjectEntry objectEntry = _objectEntryService.getObjectEntry(roomId);
-
-		ObjectDefinition objectDefinition = objectEntry.getObjectDefinition();
-
-		ModelResourcePermission<ObjectEntry> modelResourcePermission =
-			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
-				objectDefinition.getClassName());
-
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		if (!modelResourcePermission.contains(
-				permissionChecker, objectEntry, ActionKeys.UPDATE)) {
-
-			GroupPermissionUtil.check(
-				permissionChecker,
-				MapUtil.getLong(objectEntry.getValues(), "siteId"),
-				ActionKeys.ASSIGN_MEMBERS);
-		}
-
-		return objectEntry;
 	}
 
 	private Ticket _getTicket(

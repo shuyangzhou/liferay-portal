@@ -24,22 +24,12 @@ public class LocaleException extends PortalException {
 
 	public static final int TYPE_EXPORT_IMPORT = 2;
 
-	public LocaleException() {
-		_type = 0;
-	}
-
 	public LocaleException(int type) {
 		_type = type;
 	}
 
 	public LocaleException(int type, String msg) {
 		super(msg);
-
-		_type = type;
-	}
-
-	public LocaleException(int type, String msg, Throwable throwable) {
-		super(msg, throwable);
 
 		_type = type;
 	}
@@ -71,23 +61,7 @@ public class LocaleException extends PortalException {
 	}
 
 	public Collection<String> getTargetAvailableLanguageIds() {
-		if (_targetAvailableLanguageIds != null) {
-			return _targetAvailableLanguageIds;
-		}
-
-		_targetAvailableLanguageIds = _toLanguageIds(_targetAvailableLocales);
-
 		return _targetAvailableLanguageIds;
-	}
-
-	public Collection<Locale> getTargetAvailableLocales() {
-		if (_targetAvailableLocales != null) {
-			return _targetAvailableLocales;
-		}
-
-		_targetAvailableLocales = _toLocales(_targetAvailableLanguageIds);
-
-		return _targetAvailableLocales;
 	}
 
 	public int getType() {
@@ -112,14 +86,12 @@ public class LocaleException extends PortalException {
 		Collection<String> targetAvailableLanguageIds) {
 
 		_targetAvailableLanguageIds = targetAvailableLanguageIds;
-		_targetAvailableLocales = null;
 	}
 
 	public void setTargetAvailableLocales(
 		Collection<Locale> targetAvailableLocales) {
 
-		_targetAvailableLanguageIds = null;
-		_targetAvailableLocales = targetAvailableLocales;
+		_targetAvailableLanguageIds = _toLanguageIds(targetAvailableLocales);
 	}
 
 	private Collection<String> _toLanguageIds(Collection<Locale> locales) {
@@ -153,7 +125,6 @@ public class LocaleException extends PortalException {
 	private Collection<String> _sourceAvailableLanguageIds;
 	private Collection<Locale> _sourceAvailableLocales;
 	private Collection<String> _targetAvailableLanguageIds;
-	private Collection<Locale> _targetAvailableLocales;
 	private final int _type;
 
 }

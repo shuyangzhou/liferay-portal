@@ -76,6 +76,7 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 		String discussionClassName = null;
 		long discussionClassPK = 0;
 		Set<Long> mentionedUserGroupIds = new HashSet<>();
+		String previousBody = null;
 		Set<Long> previousMentionedUserGroupIds = new HashSet<>();
 		Set<Long> previousMentionedUserIds = new HashSet<>();
 
@@ -89,35 +90,37 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 			discussionClassPK = discussionClassPKNumber.longValue();
 			mentionedUserGroupIds = _getMentionedUserGroupIds(
 				user.getCompanyId(), content);
+			previousBody = (String)serviceContext.getAttribute("previousBody");
+		}
+		else if ((serviceContext.getAttribute("previousBodyClassPK") instanceof
+					Number previousBodyClassPK) &&
+				 (previousBodyClassPK.longValue() == classPK)) {
 
-			String previousBody = (String)serviceContext.getAttribute(
-				"previousBody");
+			previousBody = (String)serviceContext.getAttribute("previousBody");
+		}
 
-			if (previousBody != null) {
-				for (String previousMentionedUserScreenName :
-						_getMentionedUsersScreenNames(userId, previousBody)) {
+		if (previousBody != null) {
+			for (String previousMentionedUserScreenName :
+					_getMentionedUsersScreenNames(userId, previousBody)) {
 
-					mentionedUsersScreenNames.remove(
-						previousMentionedUserScreenName);
+				mentionedUsersScreenNames.remove(
+					previousMentionedUserScreenName);
 
-					User previousMentionedUser =
-						_userLocalService.fetchUserByScreenName(
-							user.getCompanyId(),
-							previousMentionedUserScreenName);
+				User previousMentionedUser =
+					_userLocalService.fetchUserByScreenName(
+						user.getCompanyId(), previousMentionedUserScreenName);
 
-					if (previousMentionedUser == null) {
-						continue;
-					}
-
-					previousMentionedUserIds.add(
-						previousMentionedUser.getUserId());
+				if (previousMentionedUser == null) {
+					continue;
 				}
 
-				previousMentionedUserGroupIds = _getMentionedUserGroupIds(
-					user.getCompanyId(), previousBody);
-
-				mentionedUserGroupIds.removeAll(previousMentionedUserGroupIds);
+				previousMentionedUserIds.add(previousMentionedUser.getUserId());
 			}
+
+			previousMentionedUserGroupIds = _getMentionedUserGroupIds(
+				user.getCompanyId(), previousBody);
+
+			mentionedUserGroupIds.removeAll(previousMentionedUserGroupIds);
 		}
 
 		if (mentionedUsersScreenNames.isEmpty() &&

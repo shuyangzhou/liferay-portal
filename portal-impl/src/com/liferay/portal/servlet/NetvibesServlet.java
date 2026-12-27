@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -52,8 +51,6 @@ public class NetvibesServlet extends HttpServlet {
 					httpServletResponse);
 			}
 			else {
-				httpServletRequest.setAttribute(WebKeys.NETVIBES, Boolean.TRUE);
-
 				httpServletResponse.setContentType(ContentTypes.TEXT_HTML);
 
 				ServletResponseUtil.write(httpServletResponse, content);

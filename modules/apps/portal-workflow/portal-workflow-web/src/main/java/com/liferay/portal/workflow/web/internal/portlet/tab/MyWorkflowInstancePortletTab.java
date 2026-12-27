@@ -5,8 +5,15 @@
 
 package com.liferay.portal.workflow.web.internal.portlet.tab;
 
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
+import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.workflow.constants.WorkflowWebKeys;
 import com.liferay.portal.workflow.portlet.tab.WorkflowPortletTab;
+import com.liferay.portal.workflow.web.internal.display.context.MyWorkflowInstanceEditDisplayContext;
+import com.liferay.portal.workflow.web.internal.display.context.MyWorkflowInstanceViewDisplayContext;
+import com.liferay.portal.workflow.web.internal.display.context.WorkflowInstanceEditDisplayContext;
+import com.liferay.portal.workflow.web.internal.display.context.WorkflowInstanceViewDisplayContext;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -22,6 +29,29 @@ public class MyWorkflowInstancePortletTab extends WorkflowInstancePortletTab {
 	@Override
 	public String getName() {
 		return WorkflowWebKeys.WORKFLOW_TAB_MY_SUBMISSIONS;
+	}
+
+	@Override
+	protected WorkflowInstanceEditDisplayContext
+		createWorkflowInstanceEditDisplayContext(
+			LiferayPortletRequest liferayPortletRequest,
+			LiferayPortletResponse liferayPortletResponse) {
+
+		return new MyWorkflowInstanceEditDisplayContext(
+			liferayPortletRequest, liferayPortletResponse,
+			workflowComparatorFactory, workflowLogManager);
+	}
+
+	@Override
+	protected WorkflowInstanceViewDisplayContext
+			createWorkflowInstanceViewDisplayContext(
+				LiferayPortletRequest liferayPortletRequest,
+				LiferayPortletResponse liferayPortletResponse)
+		throws PortalException {
+
+		return new MyWorkflowInstanceViewDisplayContext(
+			liferayPortletRequest, liferayPortletResponse,
+			workflowComparatorFactory, workflowLogManager);
 	}
 
 }

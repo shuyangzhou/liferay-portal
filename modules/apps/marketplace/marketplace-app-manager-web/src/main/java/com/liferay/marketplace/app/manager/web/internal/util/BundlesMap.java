@@ -7,6 +7,8 @@ package com.liferay.marketplace.app.manager.web.internal.util;
 
 import com.liferay.marketplace.model.Module;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -15,40 +17,28 @@ import org.osgi.framework.Bundle;
 /**
  * @author Ryan Park
  */
-public class BundlesMap extends HashMap<String, Bundle> {
-
-	public static String getKey(Bundle bundle) {
-		return bundle.getSymbolicName();
-	}
-
-	public static String getKey(Module module) {
-		return module.getBundleSymbolicName();
-	}
+public class BundlesMap extends HashMap<String, List<Bundle>> {
 
 	public BundlesMap(int initialCapacity) {
 		super(initialCapacity);
 	}
 
-	public Bundle getBundle(Bundle bundle) {
-		return get(getKey(bundle));
-	}
-
-	public Bundle getBundle(Module module) {
-		return get(getKey(module));
+	public List<Bundle> getBundles(Module module) {
+		return getOrDefault(
+			module.getBundleSymbolicName(), Collections.emptyList());
 	}
 
 	public void load(List<Bundle> bundles) {
 		for (Bundle bundle : bundles) {
-			put(getKey(bundle), bundle);
+			List<Bundle> curBundles = computeIfAbsent(
+				bundle.getSymbolicName(), key -> new ArrayList<>());
+
+			curBundles.add(bundle);
 		}
 	}
 
-	public Bundle removeBundle(Bundle bundle) {
-		return remove(getKey(bundle));
-	}
-
-	public Bundle removeBundle(Module module) {
-		return remove(getKey(module));
+	public void removeBundles(Bundle bundle) {
+		remove(bundle.getSymbolicName());
 	}
 
 }

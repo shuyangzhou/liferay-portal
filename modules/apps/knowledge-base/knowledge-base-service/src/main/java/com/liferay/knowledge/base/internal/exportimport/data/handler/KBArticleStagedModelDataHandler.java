@@ -20,11 +20,11 @@ import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
+import com.liferay.knowledge.base.internal.util.KBSectionEscapeUtil;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.model.KBFolder;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.service.KBFolderLocalService;
-import com.liferay.knowledge.base.util.AdminHelper;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -197,8 +197,7 @@ public class KBArticleStagedModelDataHandler
 			KBArticleConstants.getClassName());
 
 		if (kbArticleClassNameId == kbArticle.getParentResourceClassNameId()) {
-			parentResourceClassNameId = _classNameLocalService.getClassNameId(
-				KBArticleConstants.getClassName());
+			parentResourceClassNameId = kbArticleClassNameId;
 			parentResourcePrimKey = MapUtil.getLong(
 				kbArticleResourcePrimKeys, kbArticle.getParentResourcePrimKey(),
 				KBFolderConstants.DEFAULT_PARENT_FOLDER_ID);
@@ -215,7 +214,7 @@ public class KBArticleStagedModelDataHandler
 				KBFolderConstants.DEFAULT_PARENT_FOLDER_ID);
 		}
 
-		String[] sections = _adminHelper.unescapeSections(
+		String[] sections = KBSectionEscapeUtil.unescapeSections(
 			kbArticle.getSections());
 
 		String content =
@@ -576,9 +575,6 @@ public class KBArticleStagedModelDataHandler
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		KBArticleStagedModelDataHandler.class);
-
-	@Reference
-	private AdminHelper _adminHelper;
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;

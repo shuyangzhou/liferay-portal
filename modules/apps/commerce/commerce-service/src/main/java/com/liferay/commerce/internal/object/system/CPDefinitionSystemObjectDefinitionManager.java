@@ -350,6 +350,10 @@ public class CPDefinitionSystemObjectDefinitionManager
 		Map<String, Object> variables = super.getVariables(
 			contentType, objectDefinition, oldValues, payloadJSONObject);
 
+		if (variables == null) {
+			return null;
+		}
+
 		Object cProductId = variables.get("CProductId");
 
 		if (cProductId != null) {

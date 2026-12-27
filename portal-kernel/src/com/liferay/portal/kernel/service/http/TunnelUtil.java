@@ -89,8 +89,8 @@ public class TunnelUtil {
 			_log.debug("Return object " + returnObject);
 		}
 
-		if ((returnObject != null) && (returnObject instanceof Exception)) {
-			throw (Exception)returnObject;
+		if (returnObject instanceof Exception exception) {
+			throw exception;
 		}
 
 		return returnObject;
@@ -98,10 +98,6 @@ public class TunnelUtil {
 
 	private static HttpURLConnection _getConnection(HttpPrincipal httpPrincipal)
 		throws Exception {
-
-		if ((httpPrincipal == null) || (httpPrincipal.getUrl() == null)) {
-			return null;
-		}
 
 		URL url = new URL(httpPrincipal.getUrl() + "/api/liferay/do");
 

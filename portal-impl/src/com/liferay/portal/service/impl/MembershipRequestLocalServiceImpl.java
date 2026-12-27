@@ -316,8 +316,6 @@ public class MembershipRequestLocalServiceImpl
 			PropsKeys.SITES_EMAIL_FROM_ADDRESS,
 			PropsKeys.ADMIN_EMAIL_FROM_ADDRESS);
 
-		String toAddress = user.getEmailAddress();
-
 		String subject = PrefsPropsUtil.getContent(
 			membershipRequest.getCompanyId(), subjectProperty);
 
@@ -388,7 +386,7 @@ public class MembershipRequestLocalServiceImpl
 			"[$USER_NAME$]", new EscapableObject<>(user.getFullName()));
 
 		_sendNotificationEmail(
-			fromAddress, fromName, toAddress, user, subject, body,
+			company, fromAddress, fromName, user, subject, body,
 			membershipRequest, mailTemplateContextBuilder.build());
 	}
 
@@ -439,7 +437,7 @@ public class MembershipRequestLocalServiceImpl
 	}
 
 	private void _sendNotificationEmail(
-			String fromAddress, String fromName, String toAddress, User toUser,
+			Company company, String fromAddress, String fromName, User toUser,
 			String subject, String body, MembershipRequest membershipRequest,
 			MailTemplateContext mailTemplateContext)
 		throws PortalException {
@@ -453,15 +451,13 @@ public class MembershipRequestLocalServiceImpl
 
 			MailMessage mailMessage = new MailMessage(
 				new InternetAddress(fromAddress, fromName),
-				new InternetAddress(toAddress, toUser.getFullName()),
+				new InternetAddress(
+					toUser.getEmailAddress(), toUser.getFullName()),
 				subjectTemplate.renderAsString(
 					toUser.getLocale(), mailTemplateContext),
 				bodyTemplate.renderAsString(
 					toUser.getLocale(), mailTemplateContext),
 				true);
-
-			Company company = _companyPersistence.findByPrimaryKey(
-				toUser.getCompanyId());
 
 			mailMessage.setMessageId(
 				MailServiceUtil.getMailId(

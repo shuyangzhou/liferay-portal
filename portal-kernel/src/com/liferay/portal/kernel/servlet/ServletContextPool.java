@@ -21,26 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ServletContextPool {
 
-	public static void clear() {
-		_servletContexts.clear();
-	}
-
-	public static boolean containsKey(String servletContextName) {
-		if (servletContextName == null) {
-			return false;
-		}
-
-		boolean value = _servletContexts.containsKey(servletContextName);
-
-		if (_log.isDebugEnabled()) {
-			_log.debug(
-				StringBundler.concat(
-					"Contains key ", servletContextName, " ", value));
-		}
-
-		return value;
-	}
-
 	public static ServletContext get(String servletContextName) {
 		ServletContext servletContext = _servletContexts.get(
 			servletContextName);

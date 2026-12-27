@@ -9,6 +9,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -21,8 +22,10 @@ import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.TermsQuery;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
+import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
+import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.site.cms.site.initializer.constants.CMSWorkflowConstants;
 
 import java.util.Collection;
@@ -92,6 +95,23 @@ public class CMSSearchUtil {
 		return booleanQuery;
 	}
 
+	public static SearchRequestBuilder getSearchRequestBuilder(
+		BooleanQuery booleanQuery, long companyId,
+		SearchRequestBuilderFactory searchRequestBuilderFactory) {
+
+		return searchRequestBuilderFactory.builder(
+		).companyId(
+			companyId
+		).emptySearchEnabled(
+			true
+		).query(
+			booleanQuery
+		).withSearchContext(
+			searchContext -> searchContext.setAttribute(
+				Field.STATUS, WorkflowConstants.STATUS_ANY)
+		);
+	}
+
 	public static TermsAggregationResult getTermsAggregationResult(
 		Aggregations aggregations, String fieldName,
 		IncludeExcludeClause includeExcludeClause, Searcher searcher,
@@ -120,6 +140,32 @@ public class CMSSearchUtil {
 		termsQuery.addValues(values);
 
 		return termsQuery;
+	}
+
+	public static SearchResponse search(
+		String languageId, Pagination pagination, String search,
+		SearchRequestBuilder searchRequestBuilder, Searcher searcher,
+		Sort[] sorts) {
+
+		searchRequestBuilder.addSelectedFieldNames(
+			Field.ENTRY_CLASS_PK, "objectDefinitionId", "objectEntryTitle",
+			Field.getLocalizedName(languageId, "objectEntryTitle")
+		).from(
+			pagination.getStartPosition()
+		).size(
+			pagination.getPageSize()
+		);
+
+		if (ArrayUtil.isNotEmpty(sorts)) {
+			searchRequestBuilder.withSearchContext(
+				searchContext -> searchContext.setSorts(sorts));
+		}
+
+		if (search != null) {
+			searchRequestBuilder.queryString(search);
+		}
+
+		return searcher.search(searchRequestBuilder.build());
 	}
 
 	private static String _escapeRegex(String value) {

@@ -130,10 +130,6 @@ public class CollectionPersistenceFinderTest {
 			}
 
 			@Override
-			public void invalidate() {
-			}
-
-			@Override
 			public void putResult(
 				FinderPath finderPath, Object[] args, Object result) {
 			}

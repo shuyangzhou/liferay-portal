@@ -48,6 +48,7 @@ public class CommerceCurrencyModelDocumentContributor
 			commerceCurrency.getExternalReferenceCode(), true);
 		document.addNumberSortable(
 			Field.PRIORITY, commerceCurrency.getPriority());
+		document.addKeyword("primary", commerceCurrency.isPrimary());
 
 		String[] languageIds = _localization.getAvailableLanguageIds(
 			commerceCurrency.getName());

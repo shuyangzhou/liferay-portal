@@ -58,12 +58,6 @@ public class FinderCacheUtil {
 		return finderCache.getResult(finderPath, args, basePersistence);
 	}
 
-	public static void invalidate() {
-		FinderCache finderCache = getFinderCache();
-
-		finderCache.invalidate();
-	}
-
 	public static void putResult(
 		FinderPath finderPath, BaseModel<?> baseModel) {
 

@@ -9,6 +9,7 @@ import com.liferay.bean.portlet.extension.ScopedBean;
 
 import jakarta.enterprise.context.spi.CreationalContext;
 import jakarta.enterprise.inject.spi.Bean;
+import jakarta.enterprise.inject.spi.PassivationCapable;
 
 import jakarta.mvc.RedirectScoped;
 
@@ -278,9 +279,14 @@ public class ScopedBeanManager {
 		String attributeName = bean.getName();
 
 		if ((attributeName == null) || attributeName.isEmpty()) {
-			Class<?> beanClass = bean.getBeanClass();
+			if (bean instanceof PassivationCapable passivationCapable) {
+				attributeName = passivationCapable.getId();
+			}
+			else {
+				Class<?> beanClass = bean.getBeanClass();
 
-			attributeName = beanClass.getName();
+				attributeName = beanClass.getName();
+			}
 		}
 
 		return _ATTRIBUTE_NAME_PREFIX.concat(attributeName);

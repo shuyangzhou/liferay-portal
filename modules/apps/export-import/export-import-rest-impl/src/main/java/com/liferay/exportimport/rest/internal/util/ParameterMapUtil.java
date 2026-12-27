@@ -318,6 +318,12 @@ public class ParameterMapUtil {
 					GetterUtil.getBoolean(publishProcessRequest.getComments()))
 			});
 		parameterMap.put(
+			PortletDataHandlerKeys.DELETE_LAYOUTS,
+			new String[] {
+				String.valueOf(
+					GetterUtil.getBoolean(publishProcessRequest.getDeletions()))
+			});
+		parameterMap.put(
 			PortletDataHandlerKeys.DELETIONS,
 			new String[] {
 				String.valueOf(

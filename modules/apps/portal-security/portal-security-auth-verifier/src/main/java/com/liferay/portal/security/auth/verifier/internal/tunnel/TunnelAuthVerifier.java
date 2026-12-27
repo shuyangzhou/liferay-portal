@@ -51,7 +51,6 @@ public class TunnelAuthVerifier implements AuthVerifier {
 			String[] credentials = verify(accessControlContext.getRequest());
 
 			if (credentials != null) {
-				authVerifierResult.setPassword(credentials[1]);
 				authVerifierResult.setState(AuthVerifierResult.State.SUCCESS);
 				authVerifierResult.setUserId(Long.valueOf(credentials[0]));
 

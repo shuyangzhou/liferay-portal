@@ -61,7 +61,6 @@ import org.osgi.service.component.annotations.Reference;
 		"com.liferay.portlet.add-default-resource=true",
 		"com.liferay.portlet.css-class-wrapper=portlet-layout-templates-admin",
 		"com.liferay.portlet.header-portlet-css=/css/main.css",
-		"com.liferay.portlet.icon=/icons/group_pages.png",
 		"com.liferay.portlet.preferences-owned-by-group=true",
 		"com.liferay.portlet.preferences-unique-per-layout=false",
 		"com.liferay.portlet.private-request-attributes=false",
@@ -114,8 +113,9 @@ public class LayoutPageTemplatesPortlet extends MVCPortlet {
 
 		try {
 			List<LayoutPrototype> layoutPrototypes =
-				_layoutPrototypeLocalService.getLayoutPrototypes(
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+				_layoutPrototypeLocalService.search(
+					themeDisplay.getCompanyId(), null, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null);
 
 			for (LayoutPrototype layoutPrototype : layoutPrototypes) {
 				LayoutPageTemplateEntry layoutPageTemplateEntry =

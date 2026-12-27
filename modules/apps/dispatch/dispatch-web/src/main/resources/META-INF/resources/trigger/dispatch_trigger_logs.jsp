@@ -35,6 +35,8 @@ SearchContainer<DispatchLog> dispatchLogSearchContainer = DispatchLogSearchConta
 			<aui:input name="redirect" type="hidden" value="<%= portletURL.toString() %>" />
 			<aui:input name="deleteDispatchLogIds" type="hidden" />
 
+			<liferay-ui:error exception="<%= DispatchLogStatusException.class %>" message="the-log-cannot-be-deleted-while-its-task-is-in-progress" />
+
 			<div class="trigger-lists-container" id="<portlet:namespace />entriesContainer">
 				<liferay-ui:search-container
 					id="dispatchLogs"

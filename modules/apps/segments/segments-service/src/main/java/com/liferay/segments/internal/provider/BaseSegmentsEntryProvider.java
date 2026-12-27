@@ -60,6 +60,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Reference;
@@ -459,14 +460,11 @@ public abstract class BaseSegmentsEntryProvider
 				String key = "customField/" + encodedName;
 
 				if (expandoValue != null) {
-					if (expandoColumn.getType() ==
-							ExpandoColumnConstants.BOOLEAN) {
-
-						expandoValues.put(key, expandoValue.getBoolean());
-					}
-					else {
-						expandoValues.put(key, expandoValue.getData());
-					}
+					expandoValues.put(
+						key,
+						_getValue(
+							expandoValue, user.getLocale(),
+							expandoColumn.getType()));
 				}
 				else {
 					expandoValues.put(key, StringPool.BLANK);
@@ -534,6 +532,20 @@ public abstract class BaseSegmentsEntryProvider
 		).build();
 	}
 
+	private Object _getValue(ExpandoValue expandoValue, Locale locale, int type)
+		throws Exception {
+
+		if (ArrayUtil.contains(_TYPED_EXPANDO_COLUMN_TYPES, type)) {
+			return expandoValue.getSerializable();
+		}
+
+		if (type == ExpandoColumnConstants.STRING_LOCALIZED) {
+			return expandoValue.getString(locale);
+		}
+
+		return expandoValue.getData();
+	}
+
 	private boolean _isValidModelFilterString(String modelFilterString) {
 		EntityModel entityModel = userEntityModel;
 
@@ -560,6 +572,16 @@ public abstract class BaseSegmentsEntryProvider
 			return false;
 		}
 	}
+
+	private static final int[] _TYPED_EXPANDO_COLUMN_TYPES = {
+		ExpandoColumnConstants.BOOLEAN, ExpandoColumnConstants.DATE,
+		ExpandoColumnConstants.DOUBLE, ExpandoColumnConstants.DOUBLE_ARRAY,
+		ExpandoColumnConstants.FLOAT, ExpandoColumnConstants.FLOAT_ARRAY,
+		ExpandoColumnConstants.INTEGER, ExpandoColumnConstants.INTEGER_ARRAY,
+		ExpandoColumnConstants.LONG, ExpandoColumnConstants.LONG_ARRAY,
+		ExpandoColumnConstants.SHORT, ExpandoColumnConstants.SHORT_ARRAY,
+		ExpandoColumnConstants.STRING_ARRAY
+	};
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseSegmentsEntryProvider.class);

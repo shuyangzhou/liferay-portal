@@ -144,11 +144,6 @@ public class TestTrashHandler implements TrashHandler {
 	}
 
 	@Override
-	public String getSubcontainerModelName() {
-		return null;
-	}
-
-	@Override
 	public String getSystemEventClassName() {
 		return null;
 	}

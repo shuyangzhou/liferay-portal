@@ -16,9 +16,9 @@ import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
-import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldValueRendererRegistry;
+import com.liferay.dynamic.data.mapping.service.DDMStructureVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -28,10 +28,11 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.TimeZoneThreadLocal;
+import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 
@@ -43,6 +44,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TimeZone;
 
 /**
  * @author Marcellus Tavares
@@ -92,12 +94,39 @@ public abstract class BaseDDLExporter implements DDLExporter {
 	protected String formatDate(
 		Date date, DateTimeFormatter dateTimeFormatter) {
 
+		TimeZone timeZone = TimeZoneThreadLocal.getThemeDisplayTimeZone();
+
+		if (timeZone == null) {
+			timeZone = TimeZoneUtil.getDefault();
+		}
+
 		return dateTimeFormatter.format(
-			LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault()));
+			LocalDateTime.ofInstant(date.toInstant(), timeZone.toZoneId()));
 	}
 
 	protected abstract DDLRecordSetVersionService
 		getDDLRecordSetVersionService();
+
+	protected DDMForm getDDMForm(
+			Map<Long, DDMForm> ddmForms,
+			DDMStructureVersionLocalService ddmStructureVersionLocalService,
+			long structureVersionId)
+		throws Exception {
+
+		DDMForm ddmForm = ddmForms.get(structureVersionId);
+
+		if (ddmForm == null) {
+			DDMStructureVersion ddmStructureVersion =
+				ddmStructureVersionLocalService.getDDMStructureVersion(
+					structureVersionId);
+
+			ddmForm = ddmStructureVersion.getDDMForm();
+
+			ddmForms.put(structureVersionId, ddmForm);
+		}
+
+		return ddmForm;
+	}
 
 	protected abstract DDMFormFieldTypeServicesRegistry
 		getDDMFormFieldTypeServicesRegistry();
@@ -129,35 +158,35 @@ public abstract class BaseDDLExporter implements DDLExporter {
 
 			DDMForm ddmForm = ddmStructureVersion.getDDMForm();
 
-			ddmFormFields.putAll(ddmForm.getDDMFormFieldsMap(true));
+			ddmFormFields.putAll(ddmForm.getNontransientDDMFormFieldsMap(true));
 		}
 
 		return ddmFormFields;
 	}
 
-	protected Map<String, DDMFormFieldRenderedValue> getRenderedValues(
+	protected Map<String, String> getRenderedValues(
 			Collection<DDMFormField> ddmFormFields, DDMFormValues ddmFormValues,
 			HtmlParser htmlParser, Locale locale, int scope)
 		throws Exception {
 
-		Map<String, DDMFormFieldRenderedValue> values = new HashMap<>();
+		Map<String, String> values = new HashMap<>();
 
 		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
-			ddmFormValues.getDDMFormFieldValuesMap(false);
+			ddmFormValues.getDDMFormFieldValuesMap(true);
+
+		ddmFormFieldValuesMap.putAll(
+			ddmFormValues.getDDMFormFieldValuesMap(false));
 
 		for (DDMFormField ddmFormField : ddmFormFields) {
 			if (!ddmFormFieldValuesMap.containsKey(ddmFormField.getName())) {
 				continue;
 			}
 
-			DDMFormFieldRenderedValue ddmFormFieldRenderedValue =
-				_getDDMFormFieldRenderedValue(
-					ddmFormField, ddmFormFieldValuesMap, htmlParser, locale,
-					scope);
-
 			values.put(
-				ddmFormFieldRenderedValue.getFieldName(),
-				ddmFormFieldRenderedValue);
+				ddmFormField.getName(),
+				_getRenderedValue(
+					ddmFormField, ddmFormFieldValuesMap, htmlParser, locale,
+					scope));
 		}
 
 		return values;
@@ -168,35 +197,7 @@ public abstract class BaseDDLExporter implements DDLExporter {
 			locale, WorkflowConstants.getStatusLabel(status));
 	}
 
-	protected static class DDMFormFieldRenderedValue {
-
-		protected DDMFormFieldRenderedValue(
-			String fieldName, LocalizedValue label, String value) {
-
-			_fieldName = fieldName;
-			_label = label;
-			_value = value;
-		}
-
-		protected String getFieldName() {
-			return _fieldName;
-		}
-
-		protected LocalizedValue getLabel() {
-			return _label;
-		}
-
-		protected String getValue() {
-			return _value;
-		}
-
-		private final String _fieldName;
-		private final LocalizedValue _label;
-		private final String _value;
-
-	}
-
-	private DDMFormFieldRenderedValue _getDDMFormFieldRenderedValue(
+	private String _getRenderedValue(
 		DDMFormField ddmFormField,
 		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap,
 		HtmlParser htmlParser, Locale locale, int scope) {
@@ -240,10 +241,7 @@ public abstract class BaseDDLExporter implements DDLExporter {
 			}
 		}
 
-		valueString = htmlParser.render(valueString);
-
-		return new DDMFormFieldRenderedValue(
-			ddmFormField.getName(), ddmFormField.getLabel(), valueString);
+		return htmlParser.render(valueString);
 	}
 
 }

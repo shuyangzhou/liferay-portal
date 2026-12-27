@@ -3513,7 +3513,6 @@ com/liferay/commerce/product/content/web/internal/display/context/CPPublisherCon
 com/liferay/commerce/product/content/web/internal/display/context/CPPublisherDisplayContext.getPortletURL()Ljavax/portlet/PortletURL;:SAFE
 com/liferay/commerce/product/content/web/internal/helper/CPCompareContentHelperImpl.getClearCompareProductsURL(Ljavax/portlet/RenderRequest;Ljavax/portlet/RenderResponse;)Ljava/lang/String;:SAFE
 com/liferay/commerce/product/content/web/internal/helper/CPCompareContentHelperImpl.getCompareProductsURL(Lcom/liferay/portal/kernel/theme/ThemeDisplay;)Ljava/lang/String;:SAFE
-com/liferay/commerce/product/content/web/internal/helper/CPCompareContentHelperImpl.getDeleteCompareProductURL(JLjavax/portlet/RenderRequest;Ljavax/portlet/RenderResponse;)Ljava/lang/String;:SAFE
 com/liferay/commerce/product/content/web/internal/helper/CPContentHelperImpl._filterByInventoryAvailability(Ljava/util/Map;)Ljava/util/Map;:0
 com/liferay/commerce/product/content/web/internal/helper/CPContentHelperImpl.getCPAttachmentFileEntries(JLcom/liferay/portal/kernel/theme/ThemeDisplay;)Ljava/util/List;:SAFE
 com/liferay/commerce/product/content/web/internal/helper/CPContentHelperImpl.getFriendlyURL(Lcom/liferay/commerce/product/catalog/CPCatalogEntry;Lcom/liferay/portal/kernel/theme/ThemeDisplay;)Ljava/lang/String;:SAFE
@@ -5413,8 +5412,6 @@ com/liferay/commerce/util/comparator/CommerceAddressCreateDateComparator.getOrde
 com/liferay/commerce/util/comparator/CommerceAddressCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceAddressNameComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceAddressNameComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceAddressRestrictionCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceAddressRestrictionCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceAvailabilityEstimatePriorityComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceAvailabilityEstimatePriorityComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceCountryNameComparator.getOrderBy()Ljava/lang/String;:SAFE
@@ -5437,14 +5434,8 @@ com/liferay/commerce/util/comparator/CommerceRegionPriorityComparator.getOrderBy
 com/liferay/commerce/util/comparator/CommerceRegionPriorityComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceShipmentCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceShipmentCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceShipmentExpectedDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceShipmentExpectedDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceShipmentIdComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceShipmentIdComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceShipmentItemCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceShipmentItemCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceShipmentShippingDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/util/comparator/CommerceShipmentShippingDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceSubscriptionEntryCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/util/comparator/CommerceSubscriptionEntryCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/warehouse/web/internal/application/list/CommerceInventoryWarehousePanelApp.getPortletId()Ljava/lang/String;:SAFE

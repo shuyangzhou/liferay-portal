@@ -7,9 +7,17 @@ package com.liferay.knowledge.base.change.tracking.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.change.tracking.test.util.BaseTableReferenceDefinitionTestCase;
+import com.liferay.knowledge.base.model.KBFolder;
+import com.liferay.knowledge.base.service.KBArticleLocalService;
 import com.liferay.knowledge.base.test.util.KBTestUtil;
 import com.liferay.portal.kernel.model.change.tracking.CTModel;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
@@ -33,7 +41,29 @@ public class KBFolderTableReferenceDefinitionTest
 
 	@Override
 	protected CTModel<?> addCTModel() throws Exception {
-		return KBTestUtil.addKBFolder(group.getGroupId());
+		KBFolder kbFolder = KBTestUtil.addKBFolder(group.getGroupId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+
+		_kbArticleLocalService.addKBArticle(
+			null, TestPropsValues.getUserId(),
+			_classNameLocalService.getClassNameId(KBFolder.class),
+			kbFolder.getKbFolderId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), null, null,
+			RandomTestUtil.nextDate(), null, null, null, serviceContext);
+
+		KBTestUtil.addKBFolder(
+			group.getGroupId(), kbFolder.getKbFolderId(), serviceContext);
+
+		return kbFolder;
 	}
+
+	@Inject
+	private ClassNameLocalService _classNameLocalService;
+
+	@Inject
+	private KBArticleLocalService _kbArticleLocalService;
 
 }

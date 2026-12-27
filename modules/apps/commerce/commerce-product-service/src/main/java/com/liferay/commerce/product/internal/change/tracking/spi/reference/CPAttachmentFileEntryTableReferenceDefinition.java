@@ -5,6 +5,8 @@
 
 package com.liferay.commerce.product.internal.change.tracking.spi.reference;
 
+import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetCategoryTable;
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
 import com.liferay.change.tracking.spi.reference.builder.ChildTableReferenceInfoBuilder;
 import com.liferay.change.tracking.spi.reference.builder.ParentTableReferenceInfoBuilder;
@@ -71,6 +73,9 @@ public class CPAttachmentFileEntryTableReferenceDefinition
 			parentTableReferenceInfoBuilder) {
 
 		parentTableReferenceInfoBuilder.classNameReference(
+			CPAttachmentFileEntryTable.INSTANCE.classPK,
+			AssetCategoryTable.INSTANCE.categoryId, AssetCategory.class
+		).classNameReference(
 			CPAttachmentFileEntryTable.INSTANCE.classPK,
 			CPDefinitionTable.INSTANCE.CPDefinitionId, CPDefinition.class
 		).groupedModel(

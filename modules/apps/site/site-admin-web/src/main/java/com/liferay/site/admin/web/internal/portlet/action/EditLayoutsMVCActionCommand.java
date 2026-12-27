@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.site.admin.web.internal.helper.LayoutSetPrototypeLinkHelper;
+import com.liferay.site.admin.web.internal.util.GroupTypeSettingsUtil;
 import com.liferay.sites.kernel.util.Sites;
 
 import jakarta.portlet.ActionRequest;
@@ -86,23 +87,9 @@ public class EditLayoutsMVCActionCommand
 			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			if (liveGroup.hasStagingGroup()) {
-				Group stagingGroup = liveGroup.getStagingGroup();
-
-				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-					stagingGroup.getTypeSettingsProperties();
-
-				stagedGroupTypeSettingsUnicodeProperties.putAll(
-					formTypeSettingsUnicodeProperties);
-
-				_groupService.updateGroup(
-					stagingGroup.getGroupId(),
-					stagedGroupTypeSettingsUnicodeProperties.toString());
-			}
-
-			liveGroup = _groupService.updateGroup(
-				liveGroup.getGroupId(),
-				typeSettingsUnicodeProperties.toString());
+			liveGroup = GroupTypeSettingsUtil.updateTypeSettings(
+				formTypeSettingsUnicodeProperties, _groupService, liveGroup,
+				typeSettingsUnicodeProperties);
 
 			long privateLayoutSetPrototypeId = ParamUtil.getLong(
 				actionRequest, "privateLayoutSetPrototypeId");

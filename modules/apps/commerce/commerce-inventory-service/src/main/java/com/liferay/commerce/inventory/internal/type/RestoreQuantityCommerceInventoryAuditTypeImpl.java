@@ -6,48 +6,41 @@
 package com.liferay.commerce.inventory.internal.type;
 
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
-import com.liferay.commerce.inventory.type.CommerceInventoryAuditType;
 import com.liferay.commerce.inventory.type.constants.CommerceInventoryAuditTypeConstants;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
 
 import java.math.BigDecimal;
 
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * @author Alec Sloan
  * @author Luca Pellizzon
  */
 public class RestoreQuantityCommerceInventoryAuditTypeImpl
-	implements CommerceInventoryAuditType {
+	extends BaseCommerceInventoryAuditTypeImpl {
 
 	public RestoreQuantityCommerceInventoryAuditTypeImpl(
 		JSONFactory jsonFactory, Language language,
 		UserLocalService userLocalService) {
 
-		_jsonFactory = jsonFactory;
-		_language = language;
-		_userLocalService = userLocalService;
+		super(jsonFactory, language, userLocalService);
 	}
 
 	@Override
 	public String formatLog(long userId, String context, Locale locale)
 		throws Exception {
 
-		JSONObject jsonObject = _jsonFactory.createJSONObject(context);
+		JSONObject jsonObject = jsonFactory.createJSONObject(context);
 
-		User user = _userLocalService.getUserById(userId);
-
-		return _language.format(
+		return language.format(
 			locale, "x-restocked-the-quantity-from-shipment-x",
 			new Object[] {
-				user.getFullName(),
+				getUserFullName(locale, userId),
 				jsonObject.get(CommerceInventoryAuditTypeConstants.SHIPMENT_ID)
 			});
 	}
@@ -58,23 +51,8 @@ public class RestoreQuantityCommerceInventoryAuditTypeImpl
 	}
 
 	@Override
-	public String getLog(Map<String, String> context) {
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
-
-		for (Map.Entry<String, String> entry : context.entrySet()) {
-			jsonObject.put(entry.getKey(), entry.getValue());
-		}
-
-		return jsonObject.toString();
-	}
-
-	@Override
 	public String getType() {
 		return CommerceInventoryConstants.AUDIT_TYPE_RESTORE_QUANTITY;
 	}
-
-	private final JSONFactory _jsonFactory;
-	private final Language _language;
-	private final UserLocalService _userLocalService;
 
 }

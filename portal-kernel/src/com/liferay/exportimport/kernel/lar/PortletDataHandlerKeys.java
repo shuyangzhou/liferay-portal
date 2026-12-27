@@ -52,11 +52,6 @@ public class PortletDataHandlerKeys {
 
 	public static final String LAYOUTS_IMPORT_MODE = "LAYOUTS_IMPORT_MODE";
 
-	public static final String LAYOUTS_IMPORT_MODE_ADD_AS_NEW = "ADD_AS_NEW";
-
-	public static final String LAYOUTS_IMPORT_MODE_ADD_AS_NEW_PROTOTYPE =
-		"ADD_AS_NEW_PROTOTYPE";
-
 	public static final String LAYOUTS_IMPORT_MODE_CREATED_FROM_PROTOTYPE =
 		"CREATED_FROM_PROTOTYPE";
 
@@ -111,8 +106,6 @@ public class PortletDataHandlerKeys {
 	public static final String PORTLETS_MERGE_MODE_REPLACE = "REPLACE";
 
 	public static final String RATINGS = "RATINGS";
-
-	public static final String SELECTED_LAYOUTS = "SELECTED_LAYOUTS";
 
 	public static final String THEME_REFERENCE = "THEME_REFERENCE";
 

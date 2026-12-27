@@ -5,6 +5,7 @@
 
 package com.liferay.journal.content.web.internal.portlet.toolbar.contributor;
 
+import com.liferay.depot.group.provider.SiteConnectedGroupGroupProvider;
 import com.liferay.dynamic.data.mapping.item.selector.DDMStructureItemSelectorCriterion;
 import com.liferay.dynamic.data.mapping.item.selector.DDMStructureItemSelectorReturnType;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -108,9 +109,10 @@ public class JournalContentPortletToolbarContributor
 
 		List<DDMStructure> ddmStructures = null;
 
-		long[] currentAndAncestorSiteGroupIds =
-			_portal.getCurrentAndAncestorSiteGroupIds(
-				themeDisplay.getScopeGroupId());
+		long[] currentAndAncestorSiteAndDepotGroupIds =
+			_siteConnectedGroupGroupProvider.
+				getCurrentAndAncestorSiteAndDepotGroupIds(
+					themeDisplay.getScopeGroupId(), false, true);
 
 		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
 
@@ -143,7 +145,8 @@ public class JournalContentPortletToolbarContributor
 
 			ddmStructures = ListUtil.sort(
 				_ddmStructureService.getStructures(
-					themeDisplay.getCompanyId(), currentAndAncestorSiteGroupIds,
+					themeDisplay.getCompanyId(),
+					currentAndAncestorSiteAndDepotGroupIds,
 					_portal.getClassNameId(JournalArticle.class),
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					StructureCreateDateComparator.getInstance(false)),
@@ -155,7 +158,8 @@ public class JournalContentPortletToolbarContributor
 		}
 		else {
 			ddmStructures = _ddmStructureService.getStructures(
-				themeDisplay.getCompanyId(), currentAndAncestorSiteGroupIds,
+				themeDisplay.getCompanyId(),
+				currentAndAncestorSiteAndDepotGroupIds,
 				_portal.getClassNameId(JournalArticle.class), 0,
 				_DEFAULT_MAX_DISPLAY_ITEMS,
 				StructureCreateDateComparator.getInstance(false));
@@ -192,7 +196,7 @@ public class JournalContentPortletToolbarContributor
 		}
 
 		int count = _ddmStructureService.getStructuresCount(
-			themeDisplay.getCompanyId(), currentAndAncestorSiteGroupIds,
+			themeDisplay.getCompanyId(), currentAndAncestorSiteAndDepotGroupIds,
 			_portal.getClassNameId(JournalArticle.class));
 
 		if (count > _DEFAULT_MAX_DISPLAY_ITEMS) {
@@ -329,5 +333,8 @@ public class JournalContentPortletToolbarContributor
 		target = "(resource.name=" + JournalConstants.RESOURCE_NAME + ")"
 	)
 	private PortletResourcePermission _portletResourcePermission;
+
+	@Reference
+	private SiteConnectedGroupGroupProvider _siteConnectedGroupGroupProvider;
 
 }

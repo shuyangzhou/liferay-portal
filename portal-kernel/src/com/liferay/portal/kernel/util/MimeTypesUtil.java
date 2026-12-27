@@ -111,10 +111,6 @@ public class MimeTypesUtil {
 		return mimeTypes.getExtensions(contentType);
 	}
 
-	public static MimeTypes getMimeTypes() {
-		return _mimeTypesSnapshot.get();
-	}
-
 	private static final Snapshot<MimeTypes> _mimeTypesSnapshot =
 		new Snapshot<>(MimeTypesUtil.class, MimeTypes.class);
 

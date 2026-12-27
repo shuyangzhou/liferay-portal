@@ -76,22 +76,6 @@ public class Range {
 		return result;
 	}
 
-	public void setEnd(long end) {
-		_end = end;
-	}
-
-	public void setLength(long length) {
-		_length = length;
-	}
-
-	public void setStart(long start) {
-		_start = start;
-	}
-
-	public void setTotal(long total) {
-		_total = total;
-	}
-
 	private static final int _PRIME = 31;
 
 	private long _end;

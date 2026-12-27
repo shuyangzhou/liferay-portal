@@ -10,8 +10,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
-import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 
 import org.junit.Assert;
@@ -73,17 +71,8 @@ public class ConfigurationCategoryMenuDisplayTest extends Mockito {
 					groupConfigurationEntry, systemConfigurationEntry),
 				scope);
 
-		Collection<ConfigurationScopeDisplay> configurationScopeDisplays =
-			configurationCategoryMenuDisplay.getConfigurationScopeDisplays();
-
-		Assert.assertEquals(
-			configurationScopeDisplays.toString(), 1,
-			configurationScopeDisplays.size());
-
-		Iterator<ConfigurationScopeDisplay> iterator =
-			configurationScopeDisplays.iterator();
-
-		ConfigurationScopeDisplay configurationScopeDisplay = iterator.next();
+		ConfigurationScopeDisplay configurationScopeDisplay =
+			configurationCategoryMenuDisplay.getConfigurationScopeDisplay();
 
 		Assert.assertEquals(
 			scope.toString(), configurationScopeDisplay.getScope());

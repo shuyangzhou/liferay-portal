@@ -205,6 +205,4 @@ FormInstancePermissionCheckerHelper formInstancePermissionCheckerHelper = ddmFor
 	</aui:form>
 </clay:container-fluid>
 
-<%@ include file="/admin/copy_form_publish_url.jspf" %>
-
 <%@ include file="/admin/export_form_instance.jspf" %>

@@ -17,7 +17,6 @@ import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.criteria.UUIDItemSelectorReturnType;
 import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
 import com.liferay.layout.admin.web.internal.item.selector.MasterLayoutPageTemplateEntryItemSelectorCriterion;
-import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
 import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
@@ -381,35 +380,7 @@ public class LayoutLookAndFeelDisplayContext {
 	}
 
 	public boolean hasEditableMasterLayout() {
-		if (_hasEditableMasterLayout != null) {
-			return _hasEditableMasterLayout;
-		}
-
-		boolean hasEditableMasterLayout = false;
-
-		Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchLayoutPageTemplateEntryByPlid(selLayout.getPlid());
-
-		if (layoutPageTemplateEntry == null) {
-			layoutPageTemplateEntry =
-				LayoutPageTemplateEntryLocalServiceUtil.
-					fetchLayoutPageTemplateEntryByPlid(selLayout.getClassPK());
-		}
-
-		if ((layoutPageTemplateEntry == null) ||
-			!Objects.equals(
-				layoutPageTemplateEntry.getType(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT)) {
-
-			hasEditableMasterLayout = true;
-		}
-
-		_hasEditableMasterLayout = hasEditableMasterLayout;
-
-		return _hasEditableMasterLayout;
+		return _layoutsAdminDisplayContext.hasEditableMasterLayout();
 	}
 
 	public boolean hasMasterLayout() {
@@ -431,31 +402,7 @@ public class LayoutLookAndFeelDisplayContext {
 	}
 
 	public boolean isIconSelectorVisible() {
-		Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
-
-		if (selLayout.isTypeAssetDisplay()) {
-			return false;
-		}
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			LayoutPageTemplateEntryLocalServiceUtil.
-				fetchLayoutPageTemplateEntryByPlid(selLayout.getPlid());
-
-		if (layoutPageTemplateEntry == null) {
-			layoutPageTemplateEntry =
-				LayoutPageTemplateEntryLocalServiceUtil.
-					fetchLayoutPageTemplateEntryByPlid(selLayout.getClassPK());
-		}
-
-		if ((layoutPageTemplateEntry != null) &&
-			Objects.equals(
-				layoutPageTemplateEntry.getType(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT)) {
-
-			return false;
-		}
-
-		return true;
+		return _layoutsAdminDisplayContext.isURLAdvancedSettingsVisible();
 	}
 
 	private JSONObject _getCETJSONObject(
@@ -619,7 +566,6 @@ public class LayoutLookAndFeelDisplayContext {
 		return _styleBookEntry;
 	}
 
-	private Boolean _hasEditableMasterLayout;
 	private Boolean _hasMasterLayout;
 	private final HttpServletRequest _httpServletRequest;
 	private final ItemSelector _itemSelector;

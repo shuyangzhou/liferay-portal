@@ -67,7 +67,7 @@ public class SegmentsContextVocabularySegmentsFieldCompanyCustomizer
 
 	@Override
 	public String getLabel(String fieldName, Locale locale) {
-		return _language.get(
+		return language.get(
 			locale, "field." + CamelCaseUtil.fromCamelCase(fieldName));
 	}
 
@@ -81,10 +81,10 @@ public class SegmentsContextVocabularySegmentsFieldCompanyCustomizer
 
 		String assetVocabulary = _assetVocabulary;
 
-		Group group = _groupLocalService.fetchCompanyGroup(companyId);
+		Group group = groupLocalService.fetchCompanyGroup(companyId);
 
 		AssetVocabulary groupAssetVocabulary =
-			_assetVocabularyLocalService.fetchGroupVocabulary(
+			assetVocabularyLocalService.fetchGroupVocabulary(
 				group.getGroupId(), assetVocabulary);
 
 		if (groupAssetVocabulary == null) {
@@ -120,20 +120,19 @@ public class SegmentsContextVocabularySegmentsFieldCompanyCustomizer
 			segmentsContextVocabularyCompanyConfiguration.assetVocabularyName();
 	}
 
+	@Reference
+	protected AssetVocabularyLocalService assetVocabularyLocalService;
+
+	@Reference
+	protected GroupLocalService groupLocalService;
+
+	@Reference
+	protected Language language;
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		SegmentsContextVocabularySegmentsFieldCompanyCustomizer.class);
 
 	private volatile String _assetVocabulary;
-
-	@Reference
-	private AssetVocabularyLocalService _assetVocabularyLocalService;
-
 	private volatile String _entityField;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private Language _language;
 
 }

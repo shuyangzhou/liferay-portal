@@ -5,15 +5,11 @@
 
 package com.liferay.layout.type.controller.content.internal.servlet.taglib;
 
+import com.liferay.layout.type.controller.content.internal.util.HistoryLayoutModeUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.servlet.taglib.BaseDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.taglib.servlet.taglib.ProductNavigationControlMenuTag;
 import com.liferay.taglib.servlet.PageContextFactoryUtil;
 
@@ -41,25 +37,7 @@ public class HistoryLayoutModeControlMenuBodyTopDynamicInclude
 			HttpServletResponse httpServletResponse, String key)
 		throws IOException {
 
-		String layoutMode = ParamUtil.getString(httpServletRequest, "p_l_mode");
-
-		if (!Constants.HISTORY.equals(layoutMode)) {
-			return;
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (themeDisplay == null) {
-			return;
-		}
-
-		Layout layout = themeDisplay.getLayout();
-
-		if ((layout == null) || !layout.isDraftLayout() ||
-			!layout.isTypeContent()) {
-
+		if (!HistoryLayoutModeUtil.isHistoryLayoutMode(httpServletRequest)) {
 			return;
 		}
 

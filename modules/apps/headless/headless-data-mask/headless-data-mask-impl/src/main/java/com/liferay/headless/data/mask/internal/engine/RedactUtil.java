@@ -36,15 +36,6 @@ public class RedactUtil {
 			text);
 	}
 
-	public static String redact(
-		String detectionRegex, String replacementRegex, String replacementValue,
-		String text) {
-
-		return redact(
-			newDeadline(), detectionRegex, replacementRegex, replacementValue,
-			text);
-	}
-
 	public static String redactWithoutCaching(
 		String detectionRegex, String replacementRegex, String replacementValue,
 		String text) {

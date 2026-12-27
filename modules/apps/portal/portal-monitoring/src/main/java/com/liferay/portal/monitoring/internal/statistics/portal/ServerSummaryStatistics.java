@@ -9,8 +9,6 @@ import com.liferay.portal.kernel.monitoring.MonitoringException;
 import com.liferay.portal.monitoring.internal.statistics.RequestStatistics;
 import com.liferay.portal.monitoring.internal.statistics.SummaryStatistics;
 
-import java.util.Set;
-
 /**
  * @author Michael C. Han
  * @author Brian Wing Shun Chan
@@ -25,23 +23,29 @@ public class ServerSummaryStatistics implements SummaryStatistics {
 
 	@Override
 	public long getAverageTime() {
-		Set<CompanyStatistics> companyStatisticsSet =
-			_serverStatisticsHelper.getCompanyStatisticsSet();
-
-		if (companyStatisticsSet.isEmpty()) {
-			return 0;
-		}
-
 		long averageTime = 0;
+		long count = 0;
 
-		for (CompanyStatistics companyStatistics : companyStatisticsSet) {
+		for (CompanyStatistics companyStatistics :
+				_serverStatisticsHelper.getCompanyStatisticsSet()) {
+
 			RequestStatistics requestStatistics =
 				companyStatistics.getRequestStatistics();
 
+			if (requestStatistics.getSuccessCount() == 0) {
+				continue;
+			}
+
 			averageTime += requestStatistics.getAverageTime();
+
+			count++;
 		}
 
-		return averageTime / companyStatisticsSet.size();
+		if (count > 0) {
+			return averageTime / count;
+		}
+
+		return 0;
 	}
 
 	@Override
@@ -64,7 +68,7 @@ public class ServerSummaryStatistics implements SummaryStatistics {
 
 	@Override
 	public long getErrorCount() {
-		int errorCount = 0;
+		long errorCount = 0;
 
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
@@ -134,11 +138,15 @@ public class ServerSummaryStatistics implements SummaryStatistics {
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
 
-			if (companyStatistics.getMinTime() >= minTime) {
+			long curMinTime = companyStatistics.getMinTime();
+
+			if ((curMinTime == 0) ||
+				((minTime != 0) && (curMinTime >= minTime))) {
+
 				continue;
 			}
 
-			minTime = companyStatistics.getMinTime();
+			minTime = curMinTime;
 		}
 
 		return minTime;
@@ -160,7 +168,7 @@ public class ServerSummaryStatistics implements SummaryStatistics {
 
 	@Override
 	public long getRequestCount() {
-		int requestCount = 0;
+		long requestCount = 0;
 
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
@@ -194,7 +202,7 @@ public class ServerSummaryStatistics implements SummaryStatistics {
 
 	@Override
 	public long getSuccessCount() {
-		int successCount = 0;
+		long successCount = 0;
 
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {
@@ -228,7 +236,7 @@ public class ServerSummaryStatistics implements SummaryStatistics {
 
 	@Override
 	public long getTimeoutCount() {
-		int timeoutCount = 0;
+		long timeoutCount = 0;
 
 		for (CompanyStatistics companyStatistics :
 				_serverStatisticsHelper.getCompanyStatisticsSet()) {

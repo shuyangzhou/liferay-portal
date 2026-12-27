@@ -5,15 +5,11 @@
 
 package com.liferay.layout.type.controller.link.to.page.internal.model;
 
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutTypeAccessPolicy;
-import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.impl.DefaultLayoutTypeAccessPolicyImpl;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -53,31 +49,6 @@ public class LinkToPageLayoutTypeAccessPolicy
 		PermissionChecker permissionChecker, Layout layout) {
 
 		return false;
-	}
-
-	@Override
-	public boolean isViewLayoutAllowed(
-			PermissionChecker permissionChecker, Layout layout)
-		throws PortalException {
-
-		return super.isViewLayoutAllowed(permissionChecker, layout);
-	}
-
-	@Override
-	protected boolean hasAccessPermission(
-			HttpServletRequest httpServletRequest, Layout layout,
-			Portlet portlet)
-		throws PortalException {
-
-		return super.hasAccessPermission(httpServletRequest, layout, portlet);
-	}
-
-	@Override
-	protected boolean isAccessAllowedToLayoutPortlet(
-		HttpServletRequest httpServletRequest, Layout layout, Portlet portlet) {
-
-		return super.isAccessAllowedToLayoutPortlet(
-			httpServletRequest, layout, portlet);
 	}
 
 }

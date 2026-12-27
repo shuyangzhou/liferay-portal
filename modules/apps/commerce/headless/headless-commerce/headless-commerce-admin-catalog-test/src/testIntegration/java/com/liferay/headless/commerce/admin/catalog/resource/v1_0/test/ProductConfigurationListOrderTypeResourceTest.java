@@ -79,16 +79,16 @@ public class ProductConfigurationListOrderTypeResourceTest
 	public void tearDown() throws Exception {
 		super.tearDown();
 
-		for (Long commerceOrderTypeId : _commerceOrderTypeIds) {
-			_commerceOrderTypeLocalService.deleteCommerceOrderType(
-				commerceOrderTypeId);
-		}
-
 		for (Long productConfigurationListOrderTypeId :
 				_productConfigurationListOrderTypeIds) {
 
 			_cpConfigurationListRelLocalService.deleteCPConfigurationListRel(
 				productConfigurationListOrderTypeId);
+		}
+
+		for (Long commerceOrderTypeId : _commerceOrderTypeIds) {
+			_commerceOrderTypeLocalService.deleteCommerceOrderType(
+				commerceOrderTypeId);
 		}
 	}
 

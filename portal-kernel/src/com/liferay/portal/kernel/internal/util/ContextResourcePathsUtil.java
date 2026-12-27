@@ -9,12 +9,13 @@ import jakarta.portlet.PortletContext;
 
 import jakarta.servlet.ServletContext;
 
-import java.lang.reflect.Method;
-
 import java.net.URL;
 
 import java.util.Enumeration;
 import java.util.function.Function;
+
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
 
 /**
  * @author Shuyang Zhou
@@ -26,8 +27,8 @@ public class ContextResourcePathsUtil {
 		Function<Enumeration<URL>, T> function) {
 
 		return _visitResources(
-			portletContext.getAttribute("osgi-bundlecontext"), path,
-			filePattern, function);
+			(BundleContext)portletContext.getAttribute("osgi-bundlecontext"),
+			path, filePattern, function);
 	}
 
 	public static <T> T visitResources(
@@ -35,37 +36,30 @@ public class ContextResourcePathsUtil {
 		Function<Enumeration<URL>, T> function) {
 
 		return _visitResources(
-			servletContext.getAttribute("osgi-bundlecontext"), path,
-			filePattern, function);
+			(BundleContext)servletContext.getAttribute("osgi-bundlecontext"),
+			path, filePattern, function);
 	}
 
 	private static <T> T _visitResources(
-		Object bundleContext, String path, String filePattern,
+		BundleContext bundleContext, String path, String filePattern,
 		Function<Enumeration<URL>, T> function) {
 
 		if (bundleContext == null) {
 			return null;
 		}
 
-		Class<?> clazz = bundleContext.getClass();
+		Enumeration<URL> enumeration = null;
 
 		try {
-			Method method = clazz.getMethod("getBundle");
+			Bundle bundle = bundleContext.getBundle();
 
-			Object bundle = method.invoke(bundleContext);
-
-			clazz = bundle.getClass();
-
-			method = clazz.getMethod(
-				"findEntries", String.class, String.class, boolean.class);
-
-			return function.apply(
-				(Enumeration<URL>)method.invoke(
-					bundle, path, filePattern, true));
+			enumeration = bundle.findEntries(path, filePattern, true);
 		}
-		catch (ReflectiveOperationException reflectiveOperationException) {
+		catch (IllegalStateException illegalStateException) {
 			return null;
 		}
+
+		return function.apply(enumeration);
 	}
 
 }

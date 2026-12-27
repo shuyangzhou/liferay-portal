@@ -55,14 +55,10 @@ public class KBFolderKBArticleSelector implements KBArticleSelector {
 			resourcePrimKey, WorkflowConstants.STATUS_APPROVED);
 
 		if ((kbArticle == null) || !isDescendant(kbArticle, ancestorKBFolder)) {
-			KBArticleSelection kbArticleSelection = _findFirstKBArticle(
-				groupId, ancestorKBFolder, preferredKBFolderUrlTitle);
-
-			if (resourcePrimKey == 0) {
-				kbArticleSelection.setExactMatch(true);
-			}
-
-			return kbArticleSelection;
+			return new KBArticleSelection(
+				_findFirstKBArticle(
+					groupId, ancestorKBFolder, preferredKBFolderUrlTitle),
+				resourcePrimKey == 0);
 		}
 
 		return new KBArticleSelection(kbArticle, true);
@@ -167,7 +163,7 @@ public class KBFolderKBArticleSelector implements KBArticleSelector {
 		return ancestorKBFolderIds.contains(kbFolder.getKbFolderId());
 	}
 
-	private KBArticleSelection _findFirstKBArticle(
+	private KBArticle _findFirstKBArticle(
 			long groupId, KBFolder ancestorKBFolder,
 			String preferredKBFolderUrlTitle)
 		throws PortalException {
@@ -196,11 +192,9 @@ public class KBFolderKBArticleSelector implements KBArticleSelector {
 			kbFolder = ancestorKBFolder;
 		}
 
-		KBArticle kbArticle = _kbArticleService.fetchFirstChildKBArticle(
+		return _kbArticleService.fetchFirstChildKBArticle(
 			groupId, kbFolder.getKbFolderId(),
 			WorkflowConstants.STATUS_APPROVED);
-
-		return new KBArticleSelection(kbArticle, true);
 	}
 
 	private KBFolder _getCandidateKBFolder(

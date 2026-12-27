@@ -7,7 +7,6 @@ package com.liferay.portal.settings.authentication.openid.connect.web.internal.c
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenContributor;
 import com.liferay.portal.settings.configuration.admin.display.PortalSettingsConfigurationScreenFactory;
 
@@ -30,9 +29,6 @@ public class OpenIdConnectPortalSettingsConfigurationScreenWrapper
 		return _portalSettingsConfigurationScreenFactory.create(
 			new OpenIdConnectPortalSettingsConfigurationScreenContributor());
 	}
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private PortalSettingsConfigurationScreenFactory
@@ -69,7 +65,7 @@ public class OpenIdConnectPortalSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getName(Locale locale) {
-			return _language.get(locale, "open-id-connect-configuration-name");
+			return "open-id-connect-configuration-name";
 		}
 
 		@Override

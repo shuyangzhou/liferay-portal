@@ -27,6 +27,8 @@ String newTitle = ParamUtil.get(request, "newTitle", StringPool.BLANK);
 
 		<liferay-ui:error exception="<%= PageTitleException.class %>" message="please-enter-a-valid-title" />
 
+		<liferay-ui:error exception="<%= PageVersionException.class %>" message="another-user-made-changes-that-are-pending-publication" />
+
 		<%@ include file="/wiki/page_name.jspf" %>
 
 		<portlet:actionURL name="/wiki/move_page" var="movePageURL" />

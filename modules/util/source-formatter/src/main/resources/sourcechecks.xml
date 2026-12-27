@@ -493,6 +493,11 @@
 			<description name="Finds imports of non-FIPS BouncyCastle packages." />
 			<property name="enabled" value="false" />
 		</check>
+		<check name="BrokenPathCheck">
+			<category name="Bug Prevention" />
+			<description name="Finds pages, MVC commands, and files of a portlet that do not exist." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="EmptyCollectionCheck">
 			<category name="Styling" />
 			<description name="Checks that there are no calls to `Collections.EMPTY_LIST`, `Collections.EMPTY_MAP` or `Collections.EMPTY_SET`." />
@@ -1293,6 +1298,11 @@
 		<check name="ArrayCheck">
 			<category name="Performance" />
 			<description name="Checks if performance can be improved by using different methods that can be used by collections." />
+		</check>
+		<check name="BrokenPathCheck">
+			<category name="Bug Prevention" />
+			<description name="Finds pages, MVC commands, and files of a portlet that do not exist." />
+			<property name="enabled" value="false" />
 		</check>
 		<check name="EmptyCollectionCheck">
 			<category name="Styling" />

@@ -288,7 +288,7 @@ public class KBAdminNavigationDisplayContext {
 
 		List<KBArticle> kbArticles = KBArticleServiceUtil.getKBArticles(
 			parentKBArticle.getGroupId(), parentKBArticle.getResourcePrimKey(),
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS, WorkflowConstants.STATUS_ANY,
+			WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			KBArticlePriorityComparator.getInstance(true));
 
 		for (KBArticle kbArticle : kbArticles) {
@@ -423,8 +423,7 @@ public class KBAdminNavigationDisplayContext {
 		List<KBTemplate> kbTemplates =
 			KBTemplateServiceUtil.getGroupKBTemplates(
 				_themeDisplay.getScopeGroupId(), QueryUtil.ALL_POS,
-				WorkflowConstants.STATUS_ANY,
-				KBTemplateTitleComparator.getInstance(true));
+				QueryUtil.ALL_POS, KBTemplateTitleComparator.getInstance(true));
 
 		for (KBTemplate kbTemplate : kbTemplates) {
 			navigationItemsJSONArray.put(

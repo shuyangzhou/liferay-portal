@@ -59,14 +59,6 @@ public class Base64 {
 			unsyncByteArrayOutputStream.size(), false);
 	}
 
-	public static Object stringToObject(String s) {
-		return _stringToObject(s, null, false);
-	}
-
-	public static Object stringToObject(String s, ClassLoader classLoader) {
-		return _stringToObject(s, classLoader, false);
-	}
-
 	public static Object stringToObjectSilent(String s) {
 		return _stringToObject(s, null, true);
 	}

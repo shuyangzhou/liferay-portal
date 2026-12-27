@@ -296,6 +296,8 @@ public class NumericDDMFormFieldTemplateContextContributorTest
 				_numericDDMFormFieldTemplateContextContributor.getParameters(
 					_ddmFormField, ddmFormFieldRenderingContext),
 				"value"));
+
+		_testGetValueWithLargeExponent();
 	}
 
 	private DDMFormField _createDDMFormFieldWithInputMask() {
@@ -353,6 +355,12 @@ public class NumericDDMFormFieldTemplateContextContributorTest
 		);
 
 		Mockito.when(
+			_htmlParser.extractText("1E2000")
+		).thenReturn(
+			"1E2000"
+		);
+
+		Mockito.when(
 			_htmlParser.extractText("5")
 		).thenReturn(
 			"5"
@@ -363,6 +371,26 @@ public class NumericDDMFormFieldTemplateContextContributorTest
 		).thenReturn(
 			"9.47"
 		);
+	}
+
+	private void _testGetValueWithLargeExponent() {
+		DDMFormField ddmFormField = new DDMFormField(
+			"field", DDMFormFieldTypeConstants.NUMERIC);
+
+		ddmFormField.setDDMForm(getDDMForm());
+
+		DDMFormFieldRenderingContext ddmFormFieldRenderingContext =
+			createDDMFormFieldRenderingContext();
+
+		ddmFormFieldRenderingContext.setProperty("valueChanged", true);
+		ddmFormFieldRenderingContext.setValue("1E2000");
+
+		Assert.assertEquals(
+			"1E2000",
+			MapUtil.getString(
+				_numericDDMFormFieldTemplateContextContributor.getParameters(
+					ddmFormField, ddmFormFieldRenderingContext),
+				"value"));
 	}
 
 	private final DDMFormField _ddmFormField = new DDMFormField(

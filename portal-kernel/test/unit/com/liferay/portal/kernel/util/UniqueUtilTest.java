@@ -53,6 +53,16 @@ public class UniqueUtilTest {
 			UniqueUtil.getUniqueValue(
 				languageKey, uniqueValue -> uniqueValue.endsWith(" 3)"),
 				value));
+
+		value = RandomTestUtil.randomString(75);
+
+		String suffix = " (" + languageValue + " 10)";
+
+		Assert.assertEquals(
+			value.substring(0, 75 - suffix.length()) + suffix,
+			UniqueUtil.getUniqueValue(
+				languageKey, 75, uniqueValue -> uniqueValue.endsWith(" 10)"),
+				value));
 	}
 
 }

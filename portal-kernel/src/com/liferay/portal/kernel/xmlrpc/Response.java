@@ -11,8 +11,6 @@ package com.liferay.portal.kernel.xmlrpc;
  */
 public interface Response {
 
-	public String getDescription();
-
 	public String toXml() throws XmlRpcException;
 
 }

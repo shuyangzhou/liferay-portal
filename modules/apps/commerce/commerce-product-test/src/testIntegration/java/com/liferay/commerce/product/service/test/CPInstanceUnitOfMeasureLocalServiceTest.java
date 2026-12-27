@@ -8,6 +8,7 @@ package com.liferay.commerce.product.service.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureIncrementalOrderQuantityException;
 import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureKeyException;
+import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureNameException;
 import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureRateException;
 import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureSkuException;
 import com.liferay.commerce.product.exception.DuplicateCPInstanceUnitOfMeasureKeyException;
@@ -102,6 +103,7 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 	public void testAddCPInstanceUnitOfMeasure() throws Exception {
 		_testAddCPInstanceUnitOfMeasure();
 		_testAddCPInstanceUnitOfMeasureWithDuplicateKey();
+		_testAddCPInstanceUnitOfMeasureWithNameInCatalogLanguage();
 		_testAddCPInstanceUnitOfMeasureWithPrimary();
 		_testAddCPInstanceUnitOfMeasureWithSpecialCharactersName();
 		_testAddCPInstanceUnitOfMeasureWithoutIncrementalOrderQuantity();
@@ -208,6 +210,55 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 		Assert.assertEquals(
 			cpInstanceUnitOfMeasures.toString(), 1,
 			cpInstanceUnitOfMeasures.size());
+	}
+
+	private void _testAddCPInstanceUnitOfMeasureWithNameInCatalogLanguage()
+		throws Exception {
+
+		frutillaRule.scenario(
+			"Create a Unit of Measure in a catalog with another language"
+		).given(
+			"A catalog whose default language is not the portal's"
+		).when(
+			"Unit Of Measure is added with a name in only one language"
+		).then(
+			"Only a name in the default language of the catalog is accepted"
+		);
+
+		CommerceCatalog commerceCatalog =
+			CommerceCatalogLocalServiceUtil.addCommerceCatalog(
+				null, RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
+				ServiceContextTestUtil.getServiceContext(
+					_company.getGroupId()));
+
+		CPDefinition cpDefinition = CPTestUtil.addCPDefinitionFromCatalog(
+			commerceCatalog.getGroupId(), SimpleCPTypeConstants.NAME, true,
+			true);
+
+		List<CPInstance> cpInstances = cpDefinition.getCPInstances();
+
+		CPInstance cpInstance = cpInstances.get(0);
+
+		Assert.assertThrows(
+			CPInstanceUnitOfMeasureNameException.class,
+			() -> _getCpInstanceUnitOfMeasure(cpInstance));
+
+		CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+			_cpInstanceUnitOfMeasureLocalService.addCPInstanceUnitOfMeasure(
+				_user.getUserId(), cpInstance.getCPInstanceId(), true,
+				BigDecimal.TEN, RandomTestUtil.randomString(),
+				HashMapBuilder.put(
+					LocaleUtil.SPAIN, "NOMBRE"
+				).build(),
+				2, BigDecimal.ZERO, true, 0.0, BigDecimal.ONE,
+				cpInstance.getSku());
+
+		Assert.assertEquals(
+			"NOMBRE", cpInstanceUnitOfMeasure.getName(LocaleUtil.SPAIN));
+
+		_cpDefinitionLocalService.deleteCPDefinition(cpDefinition);
 	}
 
 	private void _testAddCPInstanceUnitOfMeasureWithPrimary() throws Exception {

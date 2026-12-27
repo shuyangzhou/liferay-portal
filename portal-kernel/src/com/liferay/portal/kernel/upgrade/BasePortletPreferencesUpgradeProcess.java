@@ -50,44 +50,6 @@ public abstract class BasePortletPreferencesUpgradeProcess
 		updatePortletPreferences();
 	}
 
-	protected long getCompanyId(String sql, long primaryKey) throws Exception {
-		long companyId = 0;
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				sql)) {
-
-			preparedStatement.setLong(1, primaryKey);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				while (resultSet.next()) {
-					companyId = resultSet.getLong("companyId");
-				}
-			}
-		}
-
-		return companyId;
-	}
-
-	protected Object[] getGroup(long groupId) throws Exception {
-		Object[] group = null;
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select companyId from Group_ where groupId = ?")) {
-
-			preparedStatement.setLong(1, groupId);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				while (resultSet.next()) {
-					long companyId = resultSet.getLong("companyId");
-
-					group = new Object[] {groupId, companyId};
-				}
-			}
-		}
-
-		return group;
-	}
-
 	protected Object[] getLayout(long plid) throws Exception {
 		Object[] layout = null;
 
@@ -146,36 +108,6 @@ public abstract class BasePortletPreferencesUpgradeProcess
 		}
 
 		return layoutRevision;
-	}
-
-	protected String getLayoutUuid(long plid, long layoutId) throws Exception {
-		Object[] layout = getLayout(plid);
-
-		if (layout == null) {
-			return null;
-		}
-
-		String uuid = null;
-
-		try (PreparedStatement preparedStatement = connection.prepareStatement(
-				"select uuid_ from Layout where groupId = ? and " +
-					"privateLayout = ? and layoutId = ?")) {
-
-			long groupId = (Long)layout[0];
-			boolean privateLayout = (Boolean)layout[2];
-
-			preparedStatement.setLong(1, groupId);
-			preparedStatement.setBoolean(2, privateLayout);
-			preparedStatement.setLong(3, layoutId);
-
-			try (ResultSet resultSet = preparedStatement.executeQuery()) {
-				if (resultSet.next()) {
-					uuid = resultSet.getString("uuid_");
-				}
-			}
-		}
-
-		return uuid;
 	}
 
 	protected String[] getPortletIds() {

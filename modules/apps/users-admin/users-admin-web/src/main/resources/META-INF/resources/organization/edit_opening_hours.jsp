@@ -25,7 +25,7 @@ PortalUtil.addPortletBreadcrumbEntry(request, editContactInformationDisplayConte
 <portlet:actionURL name="/users_admin/update_contact_information" var="actionURL" />
 
 <aui:form action="<%= actionURL %>" method="post" name="fm">
-	<aui:input name="errorMVCPath" type="hidden" value="/common/edit_opening_hours.jsp" />
+	<aui:input name="errorMVCPath" type="hidden" value="/organization/edit_opening_hours.jsp" />
 	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.EDIT %>" />
 	<aui:input name="redirect" type="hidden" value="<%= editContactInformationDisplayContext.getRedirect() %>" />
 	<aui:input name="className" type="hidden" value="<%= editContactInformationDisplayContext.getClassName() %>" />

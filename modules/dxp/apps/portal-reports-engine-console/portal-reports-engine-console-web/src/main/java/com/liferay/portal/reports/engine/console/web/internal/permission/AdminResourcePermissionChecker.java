@@ -5,7 +5,6 @@
 
 package com.liferay.portal.reports.engine.console.web.internal.permission;
 
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -15,19 +14,6 @@ import com.liferay.portal.reports.engine.console.constants.ReportsEngineConsoleC
  * @author Leon Chi
  */
 public class AdminResourcePermissionChecker {
-
-	public static final String RESOURCE_NAME =
-		ReportsEngineConsoleConstants.RESOURCE_NAME;
-
-	public static void check(
-			PermissionChecker permissionChecker, long groupId, String actionId)
-		throws PortalException {
-
-		PortletResourcePermission portletResourcePermission =
-			_portletResourcePermissionSnapshot.get();
-
-		portletResourcePermission.check(permissionChecker, groupId, actionId);
-	}
 
 	public static boolean contains(
 		PermissionChecker permissionChecker, long groupId, String actionId) {

@@ -87,11 +87,6 @@ public class DDMFormAssetRendererFactory
 	}
 
 	@Override
-	public String getClassName() {
-		return DDMFormInstanceRecord.class.getName();
-	}
-
-	@Override
 	public String getIconCssClass() {
 		return "dynamic-data-mapping";
 	}

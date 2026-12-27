@@ -11,6 +11,7 @@ import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
+import com.liferay.layout.util.LayoutServiceContextHelper;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
@@ -27,10 +28,14 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.PortalPreferencesLocalService;
+import com.liferay.portal.kernel.settings.Settings;
+import com.liferay.portal.kernel.settings.SettingsLocatorHelperUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -126,6 +131,47 @@ public class PropagateContributedFragmentEntriesChangesMVCActionCommand
 		}
 	}
 
+	private void _propagateContributedFragmentEntriesChanges(
+			ActionRequest actionRequest)
+		throws Exception {
+
+		String scope = ParamUtil.getString(actionRequest, "scope");
+
+		if (scope.equals(
+				ExtendedObjectClassDefinition.Scope.COMPANY.getValue())) {
+
+			_propagateContributedFragmentEntriesChanges(
+				_portal.getCompanyId(actionRequest));
+
+			return;
+		}
+
+		_companyLocalService.forEachCompany(
+			company -> {
+				Settings settings =
+					SettingsLocatorHelperUtil.
+						getCompanyConfigurationBeanSettings(
+							company.getCompanyId(),
+							FragmentServiceConfiguration.class.getName(), null);
+
+				if ((settings != null) &&
+					!GetterUtil.getBoolean(
+						settings.getValue(
+							"propagateContributedFragmentChanges", null))) {
+
+					return;
+				}
+
+				try (AutoCloseable autoCloseable =
+						_layoutServiceContextHelper.
+							getServiceContextAutoCloseable(company)) {
+
+					_propagateContributedFragmentEntriesChanges(
+						company.getCompanyId());
+				}
+			});
+	}
+
 	private void _propagateContributedFragmentEntriesChanges(long companyId)
 		throws Exception {
 
@@ -159,6 +205,8 @@ public class PropagateContributedFragmentEntriesChangesMVCActionCommand
 
 			actionableDynamicQuery.performActions();
 		}
+
+		_updatePropagateContributedFragmentChangesPortletPreference(companyId);
 	}
 
 	private void _updateFragmentServiceConfiguration(
@@ -191,13 +239,12 @@ public class PropagateContributedFragmentEntriesChangesMVCActionCommand
 	}
 
 	private void _updatePropagateContributedFragmentChangesPortletPreference(
-			ActionRequest actionRequest)
+			long companyId)
 		throws Exception {
 
 		PortletPreferences portletPreferences =
 			_portalPreferencesLocalService.getPreferences(
-				_portal.getCompanyId(actionRequest),
-				PortletKeys.PREFS_OWNER_TYPE_COMPANY);
+				companyId, PortletKeys.PREFS_OWNER_TYPE_COMPANY);
 
 		portletPreferences.setValue(
 			"alreadyPropagateContributedFragmentChanges",
@@ -214,6 +261,9 @@ public class PropagateContributedFragmentEntriesChangesMVCActionCommand
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 	@Reference
+	private CompanyLocalService _companyLocalService;
+
+	@Reference
 	private ConfigurationProvider _configurationProvider;
 
 	@Reference
@@ -227,6 +277,9 @@ public class PropagateContributedFragmentEntriesChangesMVCActionCommand
 	private JSONFactory _jsonFactory;
 
 	@Reference
+	private LayoutServiceContextHelper _layoutServiceContextHelper;
+
+	@Reference
 	private Portal _portal;
 
 	@Reference
@@ -238,11 +291,8 @@ public class PropagateContributedFragmentEntriesChangesMVCActionCommand
 		@Override
 		public Object call() throws Exception {
 			_checkPermission(_actionRequest);
-			_propagateContributedFragmentEntriesChanges(
-				_portal.getCompanyId(_actionRequest));
+			_propagateContributedFragmentEntriesChanges(_actionRequest);
 			_updateFragmentServiceConfiguration(_actionRequest);
-			_updatePropagateContributedFragmentChangesPortletPreference(
-				_actionRequest);
 
 			return null;
 		}

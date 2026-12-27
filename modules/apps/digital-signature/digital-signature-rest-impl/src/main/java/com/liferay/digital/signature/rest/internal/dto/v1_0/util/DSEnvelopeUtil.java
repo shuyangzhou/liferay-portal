@@ -12,6 +12,10 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -20,10 +24,15 @@ import java.util.Map;
 public class DSEnvelopeUtil {
 
 	public static DSEnvelope toDSEnvelope(
-		com.liferay.digital.signature.model.DSEnvelope dsEnvelope) {
+		com.liferay.digital.signature.model.DSEnvelope dsEnvelope,
+		long siteId) {
 
 		return new DSEnvelope() {
 			{
+				setDateCreated(
+					() -> _toDate(dsEnvelope.getCreatedLocalDateTime()));
+				setDateModified(
+					() -> _toDate(dsEnvelope.getStatusLocalDateTime()));
 				setDsDocument(
 					() -> TransformUtil.transformToArray(
 						dsEnvelope.getDSDocuments(),
@@ -39,6 +48,7 @@ public class DSEnvelopeUtil {
 				setId(dsEnvelope::getDSEnvelopeId);
 				setName(dsEnvelope::getName);
 				setSenderEmailAddress(dsEnvelope::getSenderEmailAddress);
+				setSiteId(() -> siteId);
 				setStatus(dsEnvelope::getStatus);
 			}
 		};
@@ -131,6 +141,14 @@ public class DSEnvelopeUtil {
 				}
 			}
 		};
+	}
+
+	private static Date _toDate(LocalDateTime localDateTime) {
+		if (localDateTime == null) {
+			return null;
+		}
+
+		return Date.from(localDateTime.toInstant(ZoneOffset.UTC));
 	}
 
 }

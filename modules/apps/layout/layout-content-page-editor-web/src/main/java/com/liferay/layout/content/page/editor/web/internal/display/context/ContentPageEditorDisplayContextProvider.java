@@ -5,7 +5,6 @@
 
 package com.liferay.layout.content.page.editor.web.internal.display.context;
 
-import com.liferay.exportimport.kernel.staging.Staging;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.frontend.token.definition.FrontendTokenDefinitionRegistry;
@@ -44,7 +43,6 @@ import com.liferay.portal.kernel.portlet.PortletURLFactory;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -96,8 +94,7 @@ public class ContentPageEditorDisplayContextProvider {
 				httpServletRequest, _infoItemServiceRegistry,
 				_infoSearchClassMapperRegistry, _itemSelector, _jsonFactory,
 				_language, _launchEntryPermission, _layoutLocalService,
-				_layoutLockManager, _layoutSetLocalService,
-				_layoutPageTemplateEntryLocalService,
+				_layoutLockManager, _layoutPageTemplateEntryLocalService,
 				_layoutPageTemplateEntryService,
 				_layoutPageTemplateStructureLocalService,
 				_layoutPageTemplateStructureRelElementVariationLocalService,
@@ -108,8 +105,7 @@ public class ContentPageEditorDisplayContextProvider {
 				new SegmentsExperienceManager(_segmentsExperienceLocalService),
 				_segmentsExperienceLocalService,
 				_segmentsExperimentRelLocalService, _segmentsEntryService,
-				_staging, _stagingGroupHelper,
-				_workflowDefinitionLinkLocalService);
+				_stagingGroupHelper, _workflowDefinitionLinkLocalService);
 		}
 
 		if (Objects.equals(className, LayoutUtilityPageEntry.class.getName())) {
@@ -120,7 +116,7 @@ public class ContentPageEditorDisplayContextProvider {
 				_frontendTokenDefinitionRegistry, httpServletRequest,
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				_itemSelector, _jsonFactory, _language, _launchEntryPermission,
-				_layoutLocalService, _layoutLockManager, _layoutSetLocalService,
+				_layoutLocalService, _layoutLockManager,
 				_layoutPageTemplateEntryLocalService,
 				_layoutPageTemplateEntryService, _layoutPermission,
 				_pageEditorConfiguration, _portal, portletRequest,
@@ -129,8 +125,7 @@ public class ContentPageEditorDisplayContextProvider {
 				new SegmentsExperienceManager(_segmentsExperienceLocalService),
 				_segmentsExperienceLocalService,
 				_segmentsExperimentRelLocalService, _segmentsEntryService,
-				_staging, _stagingGroupHelper,
-				_workflowDefinitionLinkLocalService);
+				_stagingGroupHelper, _workflowDefinitionLinkLocalService);
 		}
 
 		long classPK = GetterUtil.getLong(
@@ -156,15 +151,14 @@ public class ContentPageEditorDisplayContextProvider {
 			httpServletRequest, _infoItemServiceRegistry,
 			_infoSearchClassMapperRegistry, _itemSelector, _jsonFactory,
 			_language, _launchEntryPermission, _layoutLocalService,
-			_layoutLockManager, _layoutSetLocalService,
-			_layoutPageTemplateEntryLocalService,
+			_layoutLockManager, _layoutPageTemplateEntryLocalService,
 			_layoutPageTemplateEntryService, _layoutPermission,
 			_pageEditorConfiguration, pageIsDisplayPage, _portal,
 			portletRequest, _portletResourcePermission, _portletURLFactory,
 			renderResponse, _segmentsConfigurationProvider,
 			new SegmentsExperienceManager(_segmentsExperienceLocalService),
 			_segmentsExperienceLocalService, _segmentsExperimentRelLocalService,
-			_segmentsEntryService, _staging, _stagingGroupHelper,
+			_segmentsEntryService, _stagingGroupHelper,
 			_workflowDefinitionLinkLocalService);
 	}
 
@@ -267,9 +261,6 @@ public class ContentPageEditorDisplayContextProvider {
 	@Reference
 	private LayoutPermission _layoutPermission;
 
-	@Reference
-	private LayoutSetLocalService _layoutSetLocalService;
-
 	private volatile PageEditorConfiguration _pageEditorConfiguration;
 
 	@Reference
@@ -295,9 +286,6 @@ public class ContentPageEditorDisplayContextProvider {
 	@Reference
 	private SegmentsExperimentRelLocalService
 		_segmentsExperimentRelLocalService;
-
-	@Reference
-	private Staging _staging;
 
 	@Reference
 	private StagingGroupHelper _stagingGroupHelper;

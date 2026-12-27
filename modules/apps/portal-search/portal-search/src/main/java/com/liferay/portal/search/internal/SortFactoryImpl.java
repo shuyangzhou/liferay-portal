@@ -8,12 +8,9 @@ package com.liferay.portal.search.internal;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.SortFactory;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.sort.SortFieldBuilder;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -76,21 +73,6 @@ public class SortFactoryImpl implements SortFactory {
 	@Override
 	public Sort getSort(Class<?> clazz, String orderByCol, String orderByType) {
 		return getSort(clazz, Sort.STRING_TYPE, orderByCol, orderByType);
-	}
-
-	@Override
-	public Sort[] toArray(List<Sort> sorts) {
-		if (ListUtil.isEmpty(sorts)) {
-			return new Sort[0];
-		}
-
-		Sort[] sortsArray = new Sort[sorts.size()];
-
-		for (int i = 0; i < sorts.size(); i++) {
-			sortsArray[i] = sorts.get(i);
-		}
-
-		return sortsArray;
 	}
 
 	@Reference

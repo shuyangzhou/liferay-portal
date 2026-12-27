@@ -8,7 +8,7 @@ package com.liferay.document.library.service.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
-import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.RepositoryEntry;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
 import com.liferay.portal.kernel.service.RepositoryEntryLocalService;
@@ -30,7 +30,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -59,11 +58,9 @@ public class RepositoryEntryLocalServiceTest {
 		Bundle bundle = FrameworkUtil.getBundle(
 			RepositoryEntryLocalServiceTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		ServiceRegistration<?> serviceRegistration =
-			bundleContext.registerService(
-				ModelListener.class, concurrentAddModelListener, null);
+			ModelListenerRegistrationUtil.register(
+				bundle.getBundleContext(), concurrentAddModelListener, null);
 
 		try {
 			RepositoryEntry repositoryEntry =

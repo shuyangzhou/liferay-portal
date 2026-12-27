@@ -43,8 +43,7 @@ import com.liferay.portal.workflow.web.internal.search.WorkflowDefinitionLinkSea
 import com.liferay.portal.workflow.web.internal.search.WorkflowDefinitionLinkSearchEntry;
 import com.liferay.portal.workflow.web.internal.search.WorkflowDefinitionLinkSearchTerms;
 import com.liferay.portal.workflow.web.internal.util.WorkflowDefinitionLinkPortletUtil;
-import com.liferay.portal.workflow.web.internal.util.filter.WorkflowDefinitionLinkSearchEntryLabelPredicate;
-import com.liferay.portal.workflow.web.internal.util.filter.WorkflowDefinitionLinkSearchEntryResourcePredicate;
+import com.liferay.portal.workflow.web.internal.util.filter.KeywordsPredicate;
 import com.liferay.portal.workflow.web.internal.util.filter.WorkflowDefinitionScopePredicate;
 
 import jakarta.portlet.PortletURL;
@@ -411,16 +410,21 @@ public class WorkflowDefinitionLinkDisplayContext {
 		String resource, String workflowDefinitionLabel, boolean andOperator) {
 
 		Predicate<WorkflowDefinitionLinkSearchEntry> predicate =
-			new WorkflowDefinitionLinkSearchEntryResourcePredicate(resource);
+			new KeywordsPredicate<>(
+				WorkflowDefinitionLinkSearchEntry::getResource, resource);
 
 		if (andOperator) {
 			predicate = predicate.and(
-				new WorkflowDefinitionLinkSearchEntryLabelPredicate(
+				new KeywordsPredicate<>(
+					WorkflowDefinitionLinkSearchEntry::
+						getWorkflowDefinitionLabel,
 					workflowDefinitionLabel));
 		}
 		else {
 			predicate = predicate.or(
-				new WorkflowDefinitionLinkSearchEntryLabelPredicate(
+				new KeywordsPredicate<>(
+					WorkflowDefinitionLinkSearchEntry::
+						getWorkflowDefinitionLabel,
 					workflowDefinitionLabel));
 		}
 

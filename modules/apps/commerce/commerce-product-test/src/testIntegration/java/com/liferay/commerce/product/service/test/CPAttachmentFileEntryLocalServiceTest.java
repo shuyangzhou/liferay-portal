@@ -42,6 +42,8 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.frutilla.FrutillaRule;
 
@@ -96,6 +98,31 @@ public class CPAttachmentFileEntryLocalServiceTest {
 		}
 
 		_cpOptionLocalService.deleteCPOptions(_company.getCompanyId());
+	}
+
+	@Test
+	public void testAddCPAttachmentFileEntryWithoutTitle() throws Exception {
+		frutillaRule.scenario(
+			"Add a product attachment without a title"
+		).given(
+			"A product"
+		).when(
+			"An attachment without a title is added"
+		).then(
+			"The name of the file is the title"
+		);
+
+		CPAttachmentFileEntry cpAttachmentFileEntry = _addCPAttachmentFileEntry(
+			CPTestUtil.addCPDefinition(
+				_company.getGroupId(), "simple", true, false),
+			null);
+
+		FileEntry fileEntry = _dlAppLocalService.getFileEntry(
+			cpAttachmentFileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			fileEntry.getFileName(),
+			cpAttachmentFileEntry.getTitle(LocaleUtil.getSiteDefault()));
 	}
 
 	@Test
@@ -215,7 +242,7 @@ public class CPAttachmentFileEntryLocalServiceTest {
 			_company.getGroupId(), "simple", true, false);
 
 		CPAttachmentFileEntry cpAttachmentFileEntry = _addCPAttachmentFileEntry(
-			cpDefinition1);
+			cpDefinition1, RandomTestUtil.randomLocaleStringMap());
 
 		Calendar displayDateCalendar = Calendar.getInstance();
 
@@ -250,7 +277,7 @@ public class CPAttachmentFileEntryLocalServiceTest {
 	public final FrutillaRule frutillaRule = new FrutillaRule();
 
 	private CPAttachmentFileEntry _addCPAttachmentFileEntry(
-			CPDefinition cpDefinition)
+			CPDefinition cpDefinition, Map<Locale, String> titleMap)
 		throws Exception {
 
 		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
@@ -281,9 +308,8 @@ public class CPAttachmentFileEntryLocalServiceTest {
 			expirationDateCalendar.get(Calendar.DAY_OF_MONTH),
 			expirationDateCalendar.get(Calendar.YEAR),
 			expirationDateCalendar.get(Calendar.HOUR),
-			expirationDateCalendar.get(Calendar.MINUTE), true, true,
-			RandomTestUtil.randomLocaleStringMap(), null,
-			RandomTestUtil.nextDouble(),
+			expirationDateCalendar.get(Calendar.MINUTE), true, true, titleMap,
+			null, RandomTestUtil.nextDouble(),
 			CPAttachmentFileEntryConstants.TYPE_OTHER, _serviceContext);
 	}
 

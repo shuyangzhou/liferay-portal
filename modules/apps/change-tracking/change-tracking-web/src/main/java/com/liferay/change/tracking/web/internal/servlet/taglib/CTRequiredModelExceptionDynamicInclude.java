@@ -6,19 +6,11 @@
 package com.liferay.change.tracking.web.internal.servlet.taglib;
 
 import com.liferay.portal.kernel.change.tracking.CTRequiredModelException;
-import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pei-Jung Lan
@@ -31,34 +23,16 @@ public class CTRequiredModelExceptionDynamicInclude
 	extends BaseCTExceptionDynamicInclude {
 
 	@Override
-	public void include(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, String key)
-		throws IOException {
-
-		if (!SessionErrors.contains(
-				httpServletRequest, CTRequiredModelException.class)) {
-
-			return;
-		}
-
-		super.include(httpServletRequest, httpServletResponse, key);
+	protected Class<?> getExceptionClass() {
+		return CTRequiredModelException.class;
 	}
 
 	@Override
 	protected String getMessage(Locale locale) {
-		return _language.get(
+		return language.get(
 			locale,
 			"item-cannot-be-deleted-because-it-is-being-modified-in-one-or-" +
 				"more-publications");
 	}
-
-	@Override
-	protected String getTitle(Locale locale) {
-		return _language.get(locale, "error");
-	}
-
-	@Reference
-	private Language _language;
 
 }

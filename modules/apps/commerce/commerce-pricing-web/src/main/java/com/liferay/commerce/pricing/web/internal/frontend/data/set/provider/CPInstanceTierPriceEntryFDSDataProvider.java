@@ -7,10 +7,9 @@ package com.liferay.commerce.pricing.web.internal.frontend.data.set.provider;
 
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.model.CommerceMoney;
-import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
 import com.liferay.commerce.price.list.model.CommercePriceList;
-import com.liferay.commerce.price.list.model.CommerceTierPriceEntry;
+import com.liferay.commerce.price.list.service.CommercePriceEntryService;
 import com.liferay.commerce.price.list.service.CommerceTierPriceEntryService;
 import com.liferay.commerce.pricing.web.internal.constants.CommercePricingFDSNames;
 import com.liferay.commerce.pricing.web.internal.model.InstanceTierPriceEntry;
@@ -21,8 +20,6 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Sort;
@@ -38,9 +35,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.text.DateFormat;
 import java.text.Format;
 
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -53,7 +48,7 @@ import org.osgi.service.component.annotations.Reference;
 	service = FDSDataProvider.class
 )
 public class CPInstanceTierPriceEntryFDSDataProvider
-	implements FDSDataProvider<InstanceTierPriceEntry> {
+	extends BaseTierPriceEntryFDSDataProvider<InstanceTierPriceEntry> {
 
 	@Override
 	public List<InstanceTierPriceEntry> getItems(
@@ -72,45 +67,38 @@ public class CPInstanceTierPriceEntryFDSDataProvider
 		long commercePriceEntryId = ParamUtil.getLong(
 			httpServletRequest, "commercePriceEntryId");
 
+		CommercePriceEntry commercePriceEntry =
+			_commercePriceEntryService.getCommercePriceEntry(
+				commercePriceEntryId);
+
+		CommercePriceList commercePriceList =
+			commercePriceEntry.getCommercePriceList();
+
+		CommerceCurrency commerceCurrency =
+			commercePriceList.getCommerceCurrency();
+
+		CPInstance cpInstance = _cpInstanceLocalService.fetchCProductInstance(
+			commercePriceEntry.getCProductId(),
+			commercePriceEntry.getCPInstanceUuid());
+
 		return TransformUtil.transform(
 			_commerceTierPriceEntryService.getCommerceTierPriceEntries(
 				commercePriceEntryId, fdsPagination.getStartPosition(),
 				fdsPagination.getEndPosition()),
 			commerceTierPriceEntry -> {
-				CommercePriceEntry commercePriceEntry =
-					commerceTierPriceEntry.getCommercePriceEntry();
-
-				CommercePriceList commercePriceList =
-					commercePriceEntry.getCommercePriceList();
-
-				CommerceCurrency commerceCurrency =
-					commercePriceList.getCommerceCurrency();
-
 				CommerceMoney priceCommerceMoney =
 					commerceTierPriceEntry.getPriceCommerceMoney(
 						commerceCurrency.getCommerceCurrencyId());
 
-				Date createDate = commerceTierPriceEntry.getCreateDate();
-
-				String createDateDescription = _language.getTimeDescription(
-					httpServletRequest,
-					System.currentTimeMillis() - createDate.getTime(), true);
-
-				CPInstance cpInstance =
-					_cpInstanceLocalService.fetchCProductInstance(
-						commercePriceEntry.getCProductId(),
-						commercePriceEntry.getCPInstanceUuid());
-
 				return new InstanceTierPriceEntry(
 					commerceTierPriceEntry.getCommerceTierPriceEntryId(),
-					_language.format(
-						httpServletRequest, "x-ago", createDateDescription,
-						false),
-					_getDiscountLevels(
+					getStartDate(commerceTierPriceEntry, dateTimeFormat),
+					getDiscountLevels(
 						commerceCurrency, commerceTierPriceEntry,
 						_portal.getLocale(httpServletRequest)),
-					_getEndDate(commerceTierPriceEntry, dateTimeFormat),
-					_getOverride(commerceTierPriceEntry, httpServletRequest),
+					getEndDate(commerceTierPriceEntry, dateTimeFormat),
+					getOverride(
+						commerceTierPriceEntry, httpServletRequest, _language),
 					_commerceQuantityFormatter.format(
 						cpInstance, commerceTierPriceEntry.getMinQuantity(),
 						commercePriceEntry.getUnitOfMeasureKey()),
@@ -132,57 +120,8 @@ public class CPInstanceTierPriceEntryFDSDataProvider
 			commercePriceEntryId);
 	}
 
-	private String _getDiscountLevels(
-			CommerceCurrency commerceCurrency,
-			CommerceTierPriceEntry commerceTierPriceEntry, Locale locale)
-		throws PortalException {
-
-		if (commerceTierPriceEntry.isDiscountDiscovery()) {
-			return StringPool.BLANK;
-		}
-
-		return StringBundler.concat(
-			_commercePriceFormatter.format(
-				commerceCurrency, true, locale,
-				commerceTierPriceEntry.getDiscountLevel1()),
-			" - ",
-			_commercePriceFormatter.format(
-				commerceCurrency, true, locale,
-				commerceTierPriceEntry.getDiscountLevel2()),
-			" - ",
-			_commercePriceFormatter.format(
-				commerceCurrency, true, locale,
-				commerceTierPriceEntry.getDiscountLevel3()),
-			" - ",
-			_commercePriceFormatter.format(
-				commerceCurrency, true, locale,
-				commerceTierPriceEntry.getDiscountLevel4()));
-	}
-
-	private String _getEndDate(
-		CommerceTierPriceEntry commerceTierPriceEntry, Format dateTimeFormat) {
-
-		if (commerceTierPriceEntry.getExpirationDate() == null) {
-			return StringPool.BLANK;
-		}
-
-		return dateTimeFormat.format(
-			commerceTierPriceEntry.getExpirationDate());
-	}
-
-	private String _getOverride(
-		CommerceTierPriceEntry commerceTierPriceEntry,
-		HttpServletRequest httpServletRequest) {
-
-		if (commerceTierPriceEntry.isDiscountDiscovery()) {
-			return _language.get(httpServletRequest, "no");
-		}
-
-		return _language.get(httpServletRequest, "yes");
-	}
-
 	@Reference
-	private CommercePriceFormatter _commercePriceFormatter;
+	private CommercePriceEntryService _commercePriceEntryService;
 
 	@Reference
 	private CommerceQuantityFormatter _commerceQuantityFormatter;

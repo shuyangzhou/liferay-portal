@@ -23,7 +23,7 @@ boolean hasPermission = corEntryQualifiersDisplayContext.hasPermission(ActionKey
 <portlet:actionURL name="/cor_entry/edit_cor_entry_qualifiers" var="editCOREntryQualifiersActionURL" />
 
 <aui:form action="<%= editCOREntryQualifiersActionURL %>" cssClass="pt-4" method="post" name="fm">
-	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= (corEntry == null) ? Constants.ADD : Constants.UPDATE %>" />
+	<aui:input name="<%= Constants.CMD %>" type="hidden" value="<%= Constants.UPDATE %>" />
 	<aui:input name="redirect" type="hidden" value="<%= currentURL %>" />
 	<aui:input name="externalReferenceCode" type="hidden" value="<%= corEntry.getExternalReferenceCode() %>" />
 	<aui:input name="corEntryId" type="hidden" value="<%= corEntryId %>" />

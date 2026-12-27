@@ -406,6 +406,13 @@ public class ConfigurationModelRetrieverImpl
 			String name1 = configurationModel1.getName();
 			String name2 = configurationModel2.getName();
 
+			if (name1.equals(name2)) {
+				String id1 = configurationModel1.getID();
+				String id2 = configurationModel2.getID();
+
+				return id1.compareTo(id2);
+			}
+
 			return name1.compareTo(name2);
 		}
 

@@ -54,10 +54,10 @@ public class ObjectEntryInfoItemFriendlyURLProvider
 			FriendlyURLEntry mainFriendlyURLEntry =
 				_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
 					_portal.getClassNameId(objectEntry.getModelClassName()),
-					objectEntry.getObjectEntryId());
+					objectEntry.getHeadObjectEntryId());
 
 			if (mainFriendlyURLEntry == null) {
-				return String.valueOf(objectEntry.getObjectEntryId());
+				return String.valueOf(objectEntry.getHeadObjectEntryId());
 			}
 
 			long groupId = _getGroupId();
@@ -66,7 +66,7 @@ public class ObjectEntryInfoItemFriendlyURLProvider
 				(groupId != mainFriendlyURLEntry.getGroupId())) {
 
 				return _getGroupFriendlyURL(
-					objectEntry.getObjectEntryId(), languageId,
+					objectEntry.getHeadObjectEntryId(), languageId,
 					mainFriendlyURLEntry);
 			}
 		}
@@ -82,7 +82,7 @@ public class ObjectEntryInfoItemFriendlyURLProvider
 			return objectEntry.getExternalReferenceCode();
 		}
 
-		return String.valueOf(objectEntry.getObjectEntryId());
+		return String.valueOf(objectEntry.getHeadObjectEntryId());
 	}
 
 	@Override
@@ -94,7 +94,7 @@ public class ObjectEntryInfoItemFriendlyURLProvider
 				getFriendlyURLEntryLocalizations(
 					objectEntry.getNonzeroGroupId(),
 					_portal.getClassNameId(_objectDefinition.getClassName()),
-					objectEntry.getObjectEntryId(), languageId,
+					objectEntry.getHeadObjectEntryId(), languageId,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					FriendlyURLEntryLocalizationComparator.getInstance(false));
 		}

@@ -58,13 +58,7 @@ public class MonitoringConfigurationManager
 
 	@Override
 	public String getLevel(String namespace) {
-		Level level = _monitoringControl.getLevel(namespace);
-
-		if (level == null) {
-			level = Level.OFF;
-		}
-
-		return level.toString();
+		return String.valueOf(_monitoringControl.getLevel(namespace));
 	}
 
 	@Override

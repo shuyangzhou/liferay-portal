@@ -20,7 +20,6 @@ import com.liferay.oauth2.provider.shortcut.internal.spi.scope.finder.OAuth2Prov
 import com.liferay.oauth2.provider.util.OAuth2SecureRandomGenerator;
 import com.liferay.oauth2.provider.util.builder.OAuth2ScopeBuilder;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.instance.lifecycle.InitialRequestPortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -47,7 +46,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.language.LanguageResources;
 import com.liferay.portal.security.service.access.policy.model.SAPEntry;
 import com.liferay.portal.security.service.access.policy.service.SAPEntryLocalService;
@@ -73,8 +71,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	property = {
-		"osgi.jaxrs.name=liferay-json-web-services-analytics",
-		"sap.scope.finder=true", "sap.system.entry=OAUTH2_analytics.read",
+		"sap.system.entry=OAUTH2_analytics.read",
 		"sap.system.entry=OAUTH2_analytics.write"
 	},
 	service = PortalInstanceLifecycleListener.class
@@ -86,14 +83,6 @@ public class AnalyticsCloudInitialRequestPortalInstanceLifecycleListener
 	@Override
 	protected void activate(BundleContext bundleContext) {
 		super.activate(bundleContext);
-
-		_scopeAliasesList = new ArrayList<>(_SAP_ENTRY_OBJECT_ARRAYS.length);
-
-		for (String[] sapEntryObjectArray : _SAP_ENTRY_OBJECT_ARRAYS) {
-			_scopeAliasesList.add(
-				StringUtil.replaceFirst(
-					sapEntryObjectArray[0], "OAUTH2_", StringPool.BLANK));
-		}
 
 		Dictionary<String, String> properties = MapUtil.singletonDictionary(
 			"osgi.jaxrs.name",
@@ -264,8 +253,9 @@ public class AnalyticsCloudInitialRequestPortalInstanceLifecycleListener
 		builder.forApplication(
 			OAuth2ProviderShortcutConstants.APPLICATION_NAME,
 			"com.liferay.oauth2.provider.shortcut",
-			applicationScopeAssigner -> _scopeAliasesList.forEach(
-				applicationScopeAssigner::assignScope));
+			applicationScopeAssigner ->
+				OAuth2ProviderShortcutConstants.scopeAliases.forEach(
+					applicationScopeAssigner::assignScope));
 	}
 
 	private void _buildScopes(OAuth2ScopeBuilder builder) {
@@ -356,7 +346,6 @@ public class AnalyticsCloudInitialRequestPortalInstanceLifecycleListener
 	@Reference
 	private SAPEntryLocalService _sapEntryLocalService;
 
-	private List<String> _scopeAliasesList;
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
 

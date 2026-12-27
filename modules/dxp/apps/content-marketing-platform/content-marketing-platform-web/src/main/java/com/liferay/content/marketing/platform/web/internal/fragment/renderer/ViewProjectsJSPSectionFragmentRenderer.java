@@ -54,11 +54,6 @@ public class ViewProjectsJSPSectionFragmentRenderer
 			_objectEntryService);
 	}
 
-	@Override
-	protected String getJSPPath() {
-		return "/view_projects.jsp";
-	}
-
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;
 

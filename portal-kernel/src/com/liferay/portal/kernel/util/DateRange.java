@@ -25,15 +25,7 @@ public class DateRange {
 		return _startDate;
 	}
 
-	public void setEndDate(Date endDate) {
-		_endDate = endDate;
-	}
-
-	public void setStartDate(Date startDate) {
-		_startDate = startDate;
-	}
-
-	private Date _endDate;
-	private Date _startDate;
+	private final Date _endDate;
+	private final Date _startDate;
 
 }

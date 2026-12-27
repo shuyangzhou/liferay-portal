@@ -40,10 +40,6 @@ public class PrincipalException extends PortalException {
 			this(String.valueOf(userId), null);
 		}
 
-		public MustBeAuthenticated(long userId, Throwable throwable) {
-			this(String.valueOf(userId), throwable);
-		}
-
 		public MustBeAuthenticated(String login) {
 			this(login, null);
 		}
@@ -117,18 +113,6 @@ public class PrincipalException extends PortalException {
 
 	}
 
-	public static class MustBeInvokedUsingPost extends PrincipalException {
-
-		public MustBeInvokedUsingPost(String url) {
-			super(String.format("URL %s must be invoked using POST", url));
-
-			this.url = url;
-		}
-
-		public final String url;
-
-	}
-
 	public static class MustBeOmniadmin extends PrincipalException {
 
 		public MustBeOmniadmin(long userId) {
@@ -198,12 +182,6 @@ public class PrincipalException extends PortalException {
 		}
 
 		public MustHavePermission(
-			long userId, Throwable throwable, String... actionIds) {
-
-			this(userId, null, 0, throwable, actionIds);
-		}
-
-		public MustHavePermission(
 			PermissionChecker permissionChecker, String... actionIds) {
 
 			this(permissionChecker.getUserId(), null, 0, null, actionIds);
@@ -225,13 +203,6 @@ public class PrincipalException extends PortalException {
 			this(
 				permissionChecker.getUserId(), resourceName, resourceId,
 				throwable, actionIds);
-		}
-
-		public MustHavePermission(
-			PermissionChecker permissionChecker, Throwable throwable,
-			String... actionIds) {
-
-			this(permissionChecker.getUserId(), null, 0, throwable, actionIds);
 		}
 
 		public final String[] actionId;
@@ -293,7 +264,6 @@ public class PrincipalException extends PortalException {
 		PrincipalException.class, PrincipalException.MustBeAuthenticated.class,
 		PrincipalException.MustBeCompanyAdmin.class,
 		PrincipalException.MustBeEnabled.class,
-		PrincipalException.MustBeInvokedUsingPost.class,
 		PrincipalException.MustBeOmniadmin.class,
 		PrincipalException.MustBePortletStrutsPath.class,
 		PrincipalException.MustHavePermission.class,

@@ -3629,10 +3629,10 @@ public class Mutation {
 	}
 
 	@GraphQLField(
-		description = "Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`MessageBoardAttachment`) with the metadata."
+		description = "Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`messageBoardAttachment`) with the metadata."
 	)
 	@GraphQLName(
-		description = "Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`MessageBoardAttachment`) with the metadata.",
+		description = "Creates an attachment for the message board message. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`messageBoardAttachment`) with the metadata.",
 		value = "postMessageBoardMessageMessageBoardAttachmentMessageBoardMessageIdMultipartBody"
 	)
 	public MessageBoardAttachment
@@ -6287,10 +6287,10 @@ public class Mutation {
 	}
 
 	@GraphQLField(
-		description = "Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`WikiPageAttachment`) with the metadata."
+		description = "Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`wikiPageAttachment`) with the metadata."
 	)
 	@GraphQLName(
-		description = "Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`WikiPageAttachment`) with the metadata.",
+		description = "Creates an attachment for the wiki page. The request body must be `multipart/form-data` with two parts, the file's bytes (`file`), and an optional JSON string (`wikiPageAttachment`) with the metadata.",
 		value = "postWikiPageWikiPageAttachmentWikiPageIdMultipartBody"
 	)
 	public WikiPageAttachment createWikiPageWikiPageAttachment(
@@ -7078,4 +7078,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:185978896
+// LIFERAY-REST-BUILDER-HASH:-1105897584

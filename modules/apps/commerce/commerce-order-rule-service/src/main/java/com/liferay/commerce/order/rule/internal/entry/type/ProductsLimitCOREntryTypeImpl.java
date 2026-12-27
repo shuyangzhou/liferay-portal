@@ -6,7 +6,6 @@
 package com.liferay.commerce.order.rule.internal.entry.type;
 
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.rule.constants.COREntryConstants;
 import com.liferay.commerce.order.rule.entry.type.COREntryType;
 import com.liferay.commerce.order.rule.entry.type.COREntryTypeItem;
@@ -15,6 +14,7 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CProductLocalService;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -44,47 +44,14 @@ public class ProductsLimitCOREntryTypeImpl implements COREntryType {
 
 	@Override
 	public boolean evaluate(COREntry corEntry, CommerceOrder commerceOrder) {
-		BigDecimal totalQuantity = BigDecimal.ZERO;
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.fastLoad(
-				corEntry.getTypeSettings()
-			).build();
-
-		List<String> cProductExternalReferenceCodes = StringUtil.split(
-			typeSettingsUnicodeProperties.getProperty(
-				COREntryConstants.
-					TYPE_PRODUCTS_LIMIT_FIELD_PRODUCT_EXTERNAL_REFERENCE_CODES));
-
-		for (CommerceOrderItem commerceOrderItem :
-				commerceOrder.getCommerceOrderItems()) {
-
-			String cProductExternalReferenceCode =
-				_getCProductExternalReferenceCode(
-					commerceOrderItem.getCPDefinitionId());
-
-			if ((cProductExternalReferenceCode == null) ||
-				!cProductExternalReferenceCodes.contains(
-					cProductExternalReferenceCode)) {
-
-				continue;
-			}
-
-			totalQuantity = totalQuantity.add(commerceOrderItem.getQuantity());
-		}
-
-		int compare = totalQuantity.compareTo(
-			BigDecimal.valueOf(
-				Double.valueOf(
-					typeSettingsUnicodeProperties.getProperty(
-						COREntryConstants.
-							TYPE_PRODUCTS_LIMIT_FIELD_PRODUCT_QUANTITY))));
-
-		if (compare > 0) {
-			return false;
-		}
-
-		return true;
+		return evaluate(
+			corEntry,
+			TransformUtil.transform(
+				commerceOrder.getCommerceOrderItems(),
+				commerceOrderItem -> new COREntryTypeItem(
+					commerceOrderItem.getCPDefinitionId(),
+					commerceOrderItem.getCPInstanceId(),
+					commerceOrderItem.getQuantity())));
 	}
 
 	@Override

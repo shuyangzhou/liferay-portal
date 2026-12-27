@@ -10,6 +10,7 @@ import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.provider.InfoItemPermissionProvider;
 import com.liferay.layout.admin.web.internal.util.LayoutInfoItemPermissionProviderUtil;
+import com.liferay.layout.admin.web.internal.util.SegmentsExperienceLayoutUtil;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
@@ -52,41 +53,22 @@ public class LayoutSegmentsExperienceInfoItemPermissionProvider
 		throws InfoItemPermissionException {
 
 		return LayoutInfoItemPermissionProviderUtil.hasPermission(
-			actionId, _getLayout(segmentsExperience),
+			actionId,
+			SegmentsExperienceLayoutUtil.getLayout(
+				_layoutLocalService, segmentsExperience),
 			_layoutModelResourcePermission, permissionChecker);
 	}
 
 	private InfoItemReference _getInfoItemReference(long segmentsExperienceId) {
 		try {
-			Layout layout = _getLayout(
+			Layout layout = SegmentsExperienceLayoutUtil.getLayout(
+				_layoutLocalService,
 				_segmentsExperienceLocalService.getSegmentsExperience(
 					segmentsExperienceId));
 
 			return new InfoItemReference(
 				Layout.class.getName(),
 				new ClassPKInfoItemIdentifier(layout.getPlid()));
-		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
-		}
-	}
-
-	private Layout _getLayout(SegmentsExperience segmentsExperience) {
-		try {
-			Layout layout = _layoutLocalService.getLayout(
-				segmentsExperience.getPlid());
-
-			if (layout.isDraftLayout()) {
-				return layout;
-			}
-
-			Layout draftLayout = layout.fetchDraftLayout();
-
-			if (draftLayout != null) {
-				return draftLayout;
-			}
-
-			return layout;
 		}
 		catch (PortalException portalException) {
 			return ReflectionUtil.throwException(portalException);

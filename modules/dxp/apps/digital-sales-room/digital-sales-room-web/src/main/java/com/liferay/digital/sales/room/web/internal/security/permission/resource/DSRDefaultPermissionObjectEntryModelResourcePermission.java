@@ -15,10 +15,9 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -170,11 +169,10 @@ public class DSRDefaultPermissionObjectEntryModelResourcePermission
 	}
 
 	private static final Set<String> _archivedRoomOwnerAllowedActionIds =
-		new HashSet<>(
-			Arrays.asList(
-				ActionKeys.ADD_DISCUSSION, ActionKeys.DELETE,
-				ActionKeys.DELETE_DISCUSSION, ActionKeys.UPDATE,
-				ActionKeys.UPDATE_DISCUSSION));
+		SetUtil.fromArray(
+			ActionKeys.ADD_DISCUSSION, ActionKeys.DELETE,
+			ActionKeys.DELETE_DISCUSSION, ActionKeys.UPDATE,
+			ActionKeys.UPDATE_DISCUSSION);
 
 	private final ModelResourcePermission<ObjectEntry> _modelResourcePermission;
 	private final ObjectEntryLocalService _objectEntryLocalService;

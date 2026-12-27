@@ -69,13 +69,6 @@ public class AssetVocabularySettingsHelper {
 		return getClassNameIds(classNameIdsAndClassTypePKs);
 	}
 
-	public long[] getRequiredClassTypePKs() {
-		String[] classNameIdsAndClassTypePKs =
-			getRequiredClassNameIdsAndClassTypePKs();
-
-		return getClassTypePKs(classNameIdsAndClassTypePKs);
-	}
-
 	public boolean hasClassNameIdAndClassTypePK(
 		long classNameId, long classTypePK) {
 

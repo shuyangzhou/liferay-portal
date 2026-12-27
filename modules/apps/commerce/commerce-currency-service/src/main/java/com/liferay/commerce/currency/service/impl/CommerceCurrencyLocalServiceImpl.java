@@ -420,7 +420,8 @@ public class CommerceCurrencyLocalServiceImpl
 
 		commerceCurrency.setPrimary(primary);
 
-		return commerceCurrencyPersistence.update(commerceCurrency);
+		return commerceCurrencyLocalService.updateCommerceCurrency(
+			commerceCurrency);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -694,7 +695,8 @@ public class CommerceCurrencyLocalServiceImpl
 
 				commerceCurrency.setPrimary(false);
 
-				commerceCurrencyPersistence.update(commerceCurrency);
+				commerceCurrencyLocalService.updateCommerceCurrency(
+					commerceCurrency);
 			}
 		}
 	}

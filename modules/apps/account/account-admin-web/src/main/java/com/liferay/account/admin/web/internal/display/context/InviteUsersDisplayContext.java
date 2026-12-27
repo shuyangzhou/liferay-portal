@@ -14,11 +14,13 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.MultiselectItemBuild
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.comparator.RoleNameComparator;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * @author Pei-Jung Lan
@@ -26,7 +28,7 @@ import java.util.List;
 public class InviteUsersDisplayContext {
 
 	public List<MultiselectItem> getAvailableAccountRolesMultiselectItems(
-			long accountEntryId, long companyId)
+			long accountEntryId, long companyId, Locale locale)
 		throws PortalException {
 
 		BaseModelSearchResult<AccountRole> baseModelSearchResult =
@@ -47,11 +49,15 @@ public class InviteUsersDisplayContext {
 
 		return TransformUtil.transform(
 			baseModelSearchResult.getBaseModels(),
-			accountRole -> MultiselectItemBuilder.setLabel(
-				accountRole::getRoleName
-			).setValue(
-				String.valueOf(accountRole.getAccountRoleId())
-			).build());
+			accountRole -> {
+				Role role = accountRole.getRole();
+
+				return MultiselectItemBuilder.setLabel(
+					role.getTitle(locale)
+				).setValue(
+					String.valueOf(accountRole.getAccountRoleId())
+				).build();
+			});
 	}
 
 }

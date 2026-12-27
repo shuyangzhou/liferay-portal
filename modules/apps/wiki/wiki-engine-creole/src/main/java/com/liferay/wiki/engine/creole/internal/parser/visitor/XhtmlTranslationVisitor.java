@@ -32,27 +32,7 @@ import com.liferay.wiki.engine.creole.internal.parser.ast.UnorderedListNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.WikiPageNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.extension.TableOfContentsNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.link.LinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.C2InterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.DokuWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.FlickrInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.GoogleInterwikiLinkNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.InterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.JSPWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.MeatballInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.MediaWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.MoinMoinInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.OddmuseInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.OhanaInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.PmWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.PukiWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.PurpleWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.RadeoxInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.SnipSnapInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.TWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.TiddlyWikiInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.UsemodInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.WikipediaInterwikiLinkNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.link.interwiki.XWikiInterwikiLinkNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.table.TableDataNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.table.TableHeaderNode;
 import com.liferay.wiki.engine.creole.internal.parser.ast.table.TableNode;
@@ -84,25 +64,10 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	}
 
 	@Override
-	public void visit(C2InterwikiLinkNode c2InterwikiLinkNode) {
-		_appendInterwikiLinkNode(c2InterwikiLinkNode);
-	}
-
-	@Override
 	public void visit(CollectionNode collectionNode) {
 		for (ASTNode astNode : collectionNode.getASTNodes()) {
 			astNode.accept(this);
 		}
-	}
-
-	@Override
-	public void visit(DokuWikiInterwikiLinkNode dokuWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(dokuWikiInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(FlickrInterwikiLinkNode flickrInterwikiLinkNode) {
-		_appendInterwikiLinkNode(flickrInterwikiLinkNode);
 	}
 
 	@Override
@@ -118,11 +83,6 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 		else {
 			traverse(formattedTextNode.getChildASTNodes());
 		}
-	}
-
-	@Override
-	public void visit(GoogleInterwikiLinkNode googleInterwikiLinkNode) {
-		_appendInterwikiLinkNode(googleInterwikiLinkNode);
 	}
 
 	@Override
@@ -165,6 +125,15 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	}
 
 	@Override
+	public void visit(InterwikiLinkNode interwikiLinkNode) {
+		append("<a href=\"");
+		append(HtmlUtil.escape(interwikiLinkNode.getURL()));
+		append("\">");
+		append(HtmlUtil.escape(interwikiLinkNode.getTitle()));
+		append("</a>");
+	}
+
+	@Override
 	public void visit(ItalicTextNode italicTextNode) {
 		append("<em>");
 
@@ -173,11 +142,6 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 		}
 
 		append("</em>");
-	}
-
-	@Override
-	public void visit(JSPWikiInterwikiLinkNode jspWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(jspWikiInterwikiLinkNode);
 	}
 
 	@Override
@@ -209,21 +173,6 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	}
 
 	@Override
-	public void visit(MeatballInterwikiLinkNode meatballInterwikiLinkNode) {
-		_appendInterwikiLinkNode(meatballInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(MediaWikiInterwikiLinkNode mediaWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(mediaWikiInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(MoinMoinInterwikiLinkNode moinMoinInterwikiLinkNode) {
-		_appendInterwikiLinkNode(moinMoinInterwikiLinkNode);
-	}
-
-	@Override
 	public void visit(NoWikiInlineNode noWikiInlineNode) {
 		append("<tt>");
 		append(HtmlUtil.escape(noWikiInlineNode.getContent()));
@@ -235,16 +184,6 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 		append("<pre>");
 		append(HtmlUtil.escape(noWikiSectionNode.getContent()));
 		append("</pre>");
-	}
-
-	@Override
-	public void visit(OddmuseInterwikiLinkNode oddmuseInterwikiLinkNode) {
-		_appendInterwikiLinkNode(oddmuseInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(OhanaInterwikiLinkNode ohanaInterwikiLinkNode) {
-		_appendInterwikiLinkNode(ohanaInterwikiLinkNode);
 	}
 
 	@Override
@@ -267,33 +206,8 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	}
 
 	@Override
-	public void visit(PmWikiInterwikiLinkNode pmWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(pmWikiInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(PukiWikiInterwikiLinkNode pukiWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(pukiWikiInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(PurpleWikiInterwikiLinkNode purpleWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(purpleWikiInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(RadeoxInterwikiLinkNode radeoxInterwikiLinkNode) {
-		_appendInterwikiLinkNode(radeoxInterwikiLinkNode);
-	}
-
-	@Override
 	public void visit(ScapedNode scapedNode) {
 		append(HtmlUtil.escape(scapedNode.getContent()));
-	}
-
-	@Override
-	public void visit(SnipSnapInterwikiLinkNode snipSnapInterwikiLinkNode) {
-		_appendInterwikiLinkNode(snipSnapInterwikiLinkNode);
 	}
 
 	@Override
@@ -317,16 +231,6 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 
 	@Override
 	public void visit(TableOfContentsNode tableOfContentsNode) {
-	}
-
-	@Override
-	public void visit(TiddlyWikiInterwikiLinkNode tiddlyWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(tiddlyWikiInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(TWikiInterwikiLinkNode tWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(tWikiInterwikiLinkNode);
 	}
 
 	@Override
@@ -354,23 +258,8 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 	}
 
 	@Override
-	public void visit(UsemodInterwikiLinkNode usemodInterwikiLinkNode) {
-		_appendInterwikiLinkNode(usemodInterwikiLinkNode);
-	}
-
-	@Override
 	public void visit(WikiPageNode wikiPageNode) {
 		traverse(wikiPageNode.getChildASTNodes());
-	}
-
-	@Override
-	public void visit(WikipediaInterwikiLinkNode wikipediaInterwikiLinkNode) {
-		_appendInterwikiLinkNode(wikipediaInterwikiLinkNode);
-	}
-
-	@Override
-	public void visit(XWikiInterwikiLinkNode xWikiInterwikiLinkNode) {
-		_appendInterwikiLinkNode(xWikiInterwikiLinkNode);
 	}
 
 	protected void append(Object object) {
@@ -401,14 +290,6 @@ public class XhtmlTranslationVisitor implements ASTVisitor {
 		traverse(astNodes);
 
 		append(close);
-	}
-
-	private void _appendInterwikiLinkNode(InterwikiLinkNode interwikiLinkNode) {
-		append("<a href=\"");
-		append(HtmlUtil.escape(interwikiLinkNode.getURL()));
-		append("\">");
-		append(HtmlUtil.escape(interwikiLinkNode.getTitle()));
-		append("</a>");
 	}
 
 	private void _traverseAndWriteForEach(

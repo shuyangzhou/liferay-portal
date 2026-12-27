@@ -6,6 +6,7 @@
 package com.liferay.bean.portlet.spring.extension.internal.mvc;
 
 import jakarta.mvc.Models;
+import jakarta.mvc.MvcContext;
 
 import jakarta.portlet.MimeResponse;
 import jakarta.portlet.PortletRequest;
@@ -19,11 +20,12 @@ public class ViewEngineContextImpl extends BaseViewEngineContext {
 
 	public ViewEngineContextImpl(
 		Configuration configuration, MimeResponse mimeResponse, Models models,
-		PortletRequest portletRequest) {
+		MvcContext mvcContext, PortletRequest portletRequest) {
 
 		_configuration = configuration;
 		_mimeResponse = mimeResponse;
 		_models = models;
+		_mvcContext = mvcContext;
 		_portletRequest = portletRequest;
 	}
 
@@ -43,6 +45,11 @@ public class ViewEngineContextImpl extends BaseViewEngineContext {
 	}
 
 	@Override
+	protected MvcContext getMvcContext() {
+		return _mvcContext;
+	}
+
+	@Override
 	protected PortletRequest getPortletRequest() {
 		return _portletRequest;
 	}
@@ -50,6 +57,7 @@ public class ViewEngineContextImpl extends BaseViewEngineContext {
 	private final Configuration _configuration;
 	private final MimeResponse _mimeResponse;
 	private final Models _models;
+	private final MvcContext _mvcContext;
 	private final PortletRequest _portletRequest;
 
 }

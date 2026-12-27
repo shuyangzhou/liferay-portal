@@ -94,6 +94,7 @@ public class CommerceInventoryWarehouseFDSDataProvider
 				}
 
 				return new Warehouse(
+					commerceInventoryWarehouse.isActive(),
 					commerceInventoryWarehouseItem.
 						getCommerceInventoryWarehouseId(),
 					commerceInventoryWarehouseItem.

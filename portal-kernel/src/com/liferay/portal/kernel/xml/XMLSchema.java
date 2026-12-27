@@ -15,12 +15,8 @@ import org.xml.sax.InputSource;
 @ProviderType
 public interface XMLSchema {
 
-	public String getPublicId();
-
 	public String getSchemaLanguage();
 
 	public InputSource getSchemaSource();
-
-	public String getSystemId();
 
 }

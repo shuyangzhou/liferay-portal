@@ -35,13 +35,6 @@ public class CommercePaymentMethodGroupRelNameOrderByComparator
 		_ascending = true;
 	}
 
-	public CommercePaymentMethodGroupRelNameOrderByComparator(
-		Locale locale, boolean ascending) {
-
-		_locale = locale;
-		_ascending = ascending;
-	}
-
 	@Override
 	public int compare(
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel1,

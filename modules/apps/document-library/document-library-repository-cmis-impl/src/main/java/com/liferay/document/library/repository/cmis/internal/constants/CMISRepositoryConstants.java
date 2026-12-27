@@ -10,8 +10,6 @@ package com.liferay.document.library.repository.cmis.internal.constants;
  */
 public class CMISRepositoryConstants {
 
-	public static final String CMIS_ATOMPUB_CONFIGURATION = "ATOMPUB";
-
 	public static final String CMIS_ATOMPUB_REPOSITORY_CLASS_NAME =
 		"com.liferay.document.library.repository.cmis.internal." +
 			"CMISAtomPubRepository";
@@ -27,8 +25,6 @@ public class CMISRepositoryConstants {
 
 	public static final String CMIS_WEBSERVICES_ACL_SERVICE_PARAMETER =
 		"WEBSERVICES_ACL_SERVICE";
-
-	public static final String CMIS_WEBSERVICES_CONFIGURATION = "WEBSERVICES";
 
 	public static final String CMIS_WEBSERVICES_DISCOVERY_SERVICE_PARAMETER =
 		"WEBSERVICES_DISCOVERY_SERVICE";

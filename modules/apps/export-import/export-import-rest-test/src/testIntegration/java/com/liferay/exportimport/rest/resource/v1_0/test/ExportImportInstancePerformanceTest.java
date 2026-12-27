@@ -94,8 +94,7 @@ public class ExportImportInstancePerformanceTest {
 		ExportProcess exportProcess = _postExportProcess(
 			_EXPORT_BACKGROUND_TASK_MAX_WAIT_TIME);
 
-		File file = FileUtil.createTempFile(
-			RandomTestUtil.randomString(), "lar");
+		File file = FileUtil.createTempFile("lar");
 
 		file.deleteOnExit();
 

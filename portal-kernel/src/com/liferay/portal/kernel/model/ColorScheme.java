@@ -44,8 +44,6 @@ public interface ColorScheme extends Comparable<ColorScheme>, Serializable {
 
 	public String getCssClass();
 
-	public boolean getDefaultCs();
-
 	public String getName();
 
 	public String getSetting(String key);

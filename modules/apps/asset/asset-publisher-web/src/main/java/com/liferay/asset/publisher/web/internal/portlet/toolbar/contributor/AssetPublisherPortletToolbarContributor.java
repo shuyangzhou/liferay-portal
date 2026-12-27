@@ -241,18 +241,6 @@ public class AssetPublisherPortletToolbarContributor
 			return false;
 		}
 
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		String portletName = portletDisplay.getPortletName();
-
-		if (portletName.equals(
-				AssetPublisherPortletKeys.HIGHEST_RATED_ASSETS) ||
-			portletName.equals(AssetPublisherPortletKeys.MOST_VIEWED_ASSETS) ||
-			portletName.equals(AssetPublisherPortletKeys.RELATED_ASSETS)) {
-
-			return false;
-		}
-
 		return true;
 	}
 

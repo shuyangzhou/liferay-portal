@@ -5,27 +5,22 @@
 
 package com.liferay.account.admin.web.internal.display.context;
 
+import com.liferay.account.admin.web.internal.dao.search.AssignableAccountUserDisplaySearchContainerFactory;
 import com.liferay.account.admin.web.internal.display.AccountUserDisplay;
-import com.liferay.account.configuration.AccountEntryEmailDomainsConfiguration;
 import com.liferay.frontend.taglib.clay.servlet.taglib.display.context.SearchContainerManagementToolbarDisplayContext;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenuBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.LabelItemListBuilder;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -134,8 +129,8 @@ public class SelectAccountUsersManagementToolbarDisplayContext
 	public String getNavigation() {
 		return ParamUtil.getString(
 			liferayPortletRequest, getNavigationParam(),
-			ArrayUtil.isEmpty(getNavigationKeys()) ? "all-users" :
-				getNavigationKeys()[0]);
+			AssignableAccountUserDisplaySearchContainerFactory.
+				getDefaultNavigation(liferayPortletRequest));
 	}
 
 	@Override
@@ -157,23 +152,12 @@ public class SelectAccountUsersManagementToolbarDisplayContext
 		List<String> navigationKeys = new ArrayList<>(
 			Arrays.asList("all-users", "account-users", "no-assigned-account"));
 
-		try {
-			AccountEntryEmailDomainsConfiguration
-				accountEntryEmailDomainsConfiguration =
-					ConfigurationProviderUtil.getCompanyConfiguration(
-						AccountEntryEmailDomainsConfiguration.class,
-						PortalUtil.getCompanyId(liferayPortletRequest));
+		String defaultNavigation =
+			AssignableAccountUserDisplaySearchContainerFactory.
+				getDefaultNavigation(liferayPortletRequest);
 
-			if (accountEntryEmailDomainsConfiguration.
-					enableEmailDomainValidation()) {
-
-				navigationKeys.add(0, "valid-domain-users");
-			}
-		}
-		catch (ConfigurationException configurationException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(configurationException);
-			}
+		if (defaultNavigation.equals("valid-domain-users")) {
+			navigationKeys.add(0, defaultNavigation);
 		}
 
 		return ArrayUtil.toStringArray(navigationKeys);
@@ -189,9 +173,6 @@ public class SelectAccountUsersManagementToolbarDisplayContext
 	protected String[] getOrderByKeys() {
 		return new String[] {"first-name", "last-name", "email-address"};
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		SelectAccountUsersManagementToolbarDisplayContext.class);
 
 	private final SelectAccountUsersDisplayContext
 		_selectAccountUsersDisplayContext;

@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -110,6 +111,12 @@ public class DispatchConfigurator {
 		for (DispatchTrigger dispatchTrigger :
 				_dispatchTriggerLocalService.getActiveDispatchTriggers(
 					dispatchTaskClusterModes)) {
+
+			Date endDate = dispatchTrigger.getEndDate();
+
+			if ((endDate != null) && endDate.before(new Date())) {
+				continue;
+			}
 
 			try {
 				DispatchTaskClusterMode dispatchTaskClusterMode =

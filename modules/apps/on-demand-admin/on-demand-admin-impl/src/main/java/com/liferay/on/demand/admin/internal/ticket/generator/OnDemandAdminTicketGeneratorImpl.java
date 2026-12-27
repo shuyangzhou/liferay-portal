@@ -181,9 +181,7 @@ public class OnDemandAdminTicketGeneratorImpl
 		}
 	}
 
-	private String _getScreenName(long requestorUserId, long userId)
-		throws PortalException {
-
+	private String _getScreenName(long requestorUserId, long userId) {
 		return StringBundler.concat(
 			OnDemandAdminConstants.SCREEN_NAME_PREFIX_ON_DEMAND_ADMIN,
 			StringPool.UNDERLINE, requestorUserId, StringPool.UNDERLINE,

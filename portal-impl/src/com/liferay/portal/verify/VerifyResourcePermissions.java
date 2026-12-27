@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ReleaseLocalServiceUtil;
 import com.liferay.portal.kernel.service.ResourceLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.verify.model.VerifiableResourcedModel;
@@ -40,43 +39,28 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class VerifyResourcePermissions extends VerifyProcess {
 
-	public static void verify(
-			VerifiableResourcedModel... verifiableResourcedModels)
-		throws Exception {
-
-		VerifyResourcePermissions verifyResourcePermissions =
-			new VerifyResourcePermissions();
-
-		_verifiableResourcedModels = verifiableResourcedModels;
-
-		verifyResourcePermissions.verify();
-	}
-
-	@Override
-	protected void doVerify() throws Exception {
-		if (ArrayUtil.isNotEmpty(_verifiableResourcedModels)) {
-			doVerify(_verifiableResourcedModels);
-
-			return;
-		}
-
-		doVerify(
+	public VerifyResourcePermissions() {
+		this(
 			new GroupVerifiableResourcedModel(),
 			new LayoutBranchVerifiableResourcedModel(),
 			new LayoutVerifiableResourcedModel());
 	}
 
-	protected void doVerify(
-			VerifiableResourcedModel... verifiableResourcedModels)
-		throws Exception {
+	public VerifyResourcePermissions(
+		VerifiableResourcedModel... verifiableResourcedModels) {
 
+		_verifiableResourcedModels = verifiableResourcedModels;
+	}
+
+	@Override
+	protected void doVerify() throws Exception {
 		CompanyLocalServiceUtil.forEachCompanyId(
 			companyId -> {
 				Role role = RoleLocalServiceUtil.getRole(
 					companyId, RoleConstants.OWNER);
 
 				for (VerifiableResourcedModel verifiableResourcedModel :
-						verifiableResourcedModels) {
+						_verifiableResourcedModels) {
 
 					if (_isSkipVerifyResourcePermissions(
 							verifiableResourcedModel)) {
@@ -296,6 +280,6 @@ public class VerifyResourcePermissions extends VerifyProcess {
 	private static final Log _log = LogFactoryUtil.getLog(
 		VerifyResourcePermissions.class);
 
-	private static VerifiableResourcedModel[] _verifiableResourcedModels;
+	private final VerifiableResourcedModel[] _verifiableResourcedModels;
 
 }

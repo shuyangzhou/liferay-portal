@@ -13,19 +13,6 @@ import java.util.Objects;
 public final class ESImport {
 
 	/**
-	 * Construct an ESM import for a given symbol and module.
-	 *
-	 * JavaScript equivalent would be:
-	 *
-	 * import {symbol} from module;
-	 *
-	 * @review
-	 */
-	public ESImport(String module, String symbol) {
-		this(symbol, module, symbol);
-	}
-
-	/**
 	 * Construct an ESM import for a given symbol and module, where the symbol
 	 * is aliased.
 	 *

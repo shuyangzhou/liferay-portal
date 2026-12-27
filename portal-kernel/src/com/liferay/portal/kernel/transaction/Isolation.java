@@ -5,10 +5,6 @@
 
 package com.liferay.portal.kernel.transaction;
 
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * Defines the level of visibility this transaction has for data changes made by
  * other concurrent transactions.
@@ -53,10 +49,6 @@ public enum Isolation {
 	 */
 	SERIALIZABLE(TransactionDefinition.ISOLATION_SERIALIZABLE);
 
-	public static Isolation getIsolation(int value) {
-		return _isolations.get(value);
-	}
-
 	public int value() {
 		return _value;
 	}
@@ -64,15 +56,6 @@ public enum Isolation {
 	private Isolation(int value) {
 		_value = value;
 	}
-
-	private static final Map<Integer, Isolation> _isolations =
-		new HashMap<Integer, Isolation>() {
-			{
-				for (Isolation isolation : EnumSet.allOf(Isolation.class)) {
-					put(isolation._value, isolation);
-				}
-			}
-		};
 
 	private final int _value;
 

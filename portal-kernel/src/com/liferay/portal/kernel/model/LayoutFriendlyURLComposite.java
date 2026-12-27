@@ -30,16 +30,8 @@ public class LayoutFriendlyURLComposite {
 		return _redirect;
 	}
 
-	public void setFriendlyURL(String friendlyURL) {
-		_friendlyURL = friendlyURL;
-	}
-
-	public void setLayout(Layout layout) {
-		_layout = layout;
-	}
-
-	private String _friendlyURL;
-	private Layout _layout;
+	private final String _friendlyURL;
+	private final Layout _layout;
 	private final boolean _redirect;
 
 }

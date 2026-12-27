@@ -82,7 +82,7 @@ export default function PublicationTemplateEditView({
 			method: 'POST',
 		})
 			.then((response) => {
-				if (response.status === 200) {
+				if (response.redirected && response.status === 200) {
 					const successMessage =
 						ctCollectionTemplateId > 0
 							? Liferay.Language.get(
@@ -98,17 +98,14 @@ export default function PublicationTemplateEditView({
 						afterSubmitNotification
 					);
 
-					if (response.redirected) {
-						navigate(response.url);
-					}
+					navigate(response.url);
 
 					return;
 				}
 
 				showNotification(
-					response.statusText,
-					true,
-					afterSubmitNotification
+					Liferay.Language.get('an-unexpected-error-occurred'),
+					true
 				);
 
 				if (response.redirected) {
@@ -116,7 +113,7 @@ export default function PublicationTemplateEditView({
 				}
 			})
 			.catch((error) => {
-				showNotification(error.message, true, afterSubmitNotification);
+				showNotification(error.message, true);
 			});
 	};
 

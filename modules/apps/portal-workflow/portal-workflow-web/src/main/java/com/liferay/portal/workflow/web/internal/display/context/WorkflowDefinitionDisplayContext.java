@@ -44,10 +44,9 @@ import com.liferay.portal.workflow.web.internal.display.context.helper.WorkflowD
 import com.liferay.portal.workflow.web.internal.search.WorkflowDefinitionSearch;
 import com.liferay.portal.workflow.web.internal.search.WorkflowDefinitionSearchTerms;
 import com.liferay.portal.workflow.web.internal.util.WorkflowDefinitionPortletUtil;
+import com.liferay.portal.workflow.web.internal.util.filter.KeywordsPredicate;
 import com.liferay.portal.workflow.web.internal.util.filter.WorkflowDefinitionActivePredicate;
-import com.liferay.portal.workflow.web.internal.util.filter.WorkflowDefinitionDescriptionPredicate;
 import com.liferay.portal.workflow.web.internal.util.filter.WorkflowDefinitionScopePredicate;
-import com.liferay.portal.workflow.web.internal.util.filter.WorkflowDefinitionTitlePredicate;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletRequest;
@@ -416,15 +415,18 @@ public class WorkflowDefinitionDisplayContext {
 			return predicate;
 		}
 
-		predicate = predicate.and(new WorkflowDefinitionTitlePredicate(title));
+		predicate = predicate.and(
+			new KeywordsPredicate<>(WorkflowDefinition::getTitle, title));
 
 		if (andOperator) {
 			predicate = predicate.and(
-				new WorkflowDefinitionDescriptionPredicate(description));
+				new KeywordsPredicate<>(
+					WorkflowDefinition::getDescription, description));
 		}
 		else {
 			predicate = predicate.or(
-				new WorkflowDefinitionDescriptionPredicate(description));
+				new KeywordsPredicate<>(
+					WorkflowDefinition::getDescription, description));
 		}
 
 		return predicate.and(new WorkflowDefinitionActivePredicate(status));

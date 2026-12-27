@@ -13,7 +13,6 @@ import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -27,7 +26,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.Node;
-import com.liferay.portal.kernel.xml.SAXReaderUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -150,31 +148,6 @@ public class ContentTransformerListener extends BaseTransformerListener {
 
 			replace(element, articleGroupId, languageId);
 		}
-	}
-
-	/**
-	 * Fill one article with content from another approved article. See the
-	 * article DOCUMENTATION-INSTALLATION-BORLAND for a sample use case.
-	 *
-	 * @return the processed string
-	 */
-	protected String replace(
-		String xml, String languageId, Map<String, String> tokens) {
-
-		try {
-			Document document = SAXReaderUtil.read(xml);
-
-			replace(document, languageId, tokens);
-
-			document.formattedString(StringPool.DOUBLE_SPACE);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-		}
-
-		return xml;
 	}
 
 	private String _getContent(

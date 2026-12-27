@@ -50,9 +50,4 @@ public class CreatorSelectionFDSFilter extends BaseSelectionFDSFilter {
 		return true;
 	}
 
-	@Override
-	public boolean isMultiple() {
-		return true;
-	}
-
 }

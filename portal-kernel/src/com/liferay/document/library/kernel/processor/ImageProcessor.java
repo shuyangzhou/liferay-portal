@@ -5,10 +5,8 @@
 
 package com.liferay.document.library.kernel.processor;
 
-import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
-import com.liferay.portal.kernel.xml.Element;
 
 import java.io.InputStream;
 
@@ -22,11 +20,6 @@ public interface ImageProcessor {
 	public void cleanUp(FileEntry fileEntry);
 
 	public void cleanUp(FileVersion fileVersion);
-
-	public void exportGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			Element fileEntryElement)
-		throws Exception;
 
 	public void generateImages(
 			FileVersion sourceFileVersion, FileVersion destinationFileVersion)
@@ -51,11 +44,6 @@ public interface ImageProcessor {
 
 	public boolean hasImages(FileVersion fileVersion);
 
-	public void importGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			FileEntry importedFileEntry, Element fileEntryElement)
-		throws Exception;
-
 	public boolean isImageSupported(FileVersion fileVersion);
 
 	public boolean isImageSupported(String mimeType);
@@ -67,8 +55,5 @@ public interface ImageProcessor {
 			long custom1ImageId, long custom2ImageId, InputStream inputStream,
 			String type)
 		throws Exception;
-
-	public void trigger(
-		FileVersion sourceFileVersion, FileVersion destinationFileVersion);
 
 }

@@ -40,23 +40,18 @@ import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutPrototypeLocalService;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.service.permission.PortalPermissionUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -480,9 +475,6 @@ public class LayoutSetPrototypeStagedModelDataHandler
 			PortletDataHandlerKeys.PERFORM_DIRECT_BINARY_IMPORT,
 			new String[] {Boolean.FALSE.toString()});
 
-		_setLayoutSetPrototypeLinkEnabledParameter(
-			parameterMap, layoutSet, serviceContext);
-
 		User user = _userLocalService.fetchUser(serviceContext.getUserId());
 
 		if (user == null) {
@@ -540,52 +532,6 @@ public class LayoutSetPrototypeStagedModelDataHandler
 			if (_log.isWarnEnabled()) {
 				_log.warn(ioException);
 			}
-		}
-	}
-
-	private void _setLayoutSetPrototypeLinkEnabledParameter(
-		Map<String, String[]> parameterMap, LayoutSet targetLayoutSet,
-		ServiceContext serviceContext) {
-
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		if ((permissionChecker == null) ||
-			!PortalPermissionUtil.contains(
-				permissionChecker, ActionKeys.UNLINK_LAYOUT_SET_PROTOTYPE)) {
-
-			return;
-		}
-
-		if (targetLayoutSet.isPrivateLayout()) {
-			boolean privateLayoutSetPrototypeLinkEnabled = ParamUtil.getBoolean(
-				serviceContext, "privateLayoutSetPrototypeLinkEnabled", true);
-
-			if (!privateLayoutSetPrototypeLinkEnabled) {
-				privateLayoutSetPrototypeLinkEnabled = ParamUtil.getBoolean(
-					serviceContext, "layoutSetPrototypeLinkEnabled");
-			}
-
-			parameterMap.put(
-				PortletDataHandlerKeys.LAYOUT_SET_PROTOTYPE_LINK_ENABLED,
-				new String[] {
-					String.valueOf(privateLayoutSetPrototypeLinkEnabled)
-				});
-		}
-		else {
-			boolean publicLayoutSetPrototypeLinkEnabled = ParamUtil.getBoolean(
-				serviceContext, "publicLayoutSetPrototypeLinkEnabled");
-
-			if (!publicLayoutSetPrototypeLinkEnabled) {
-				publicLayoutSetPrototypeLinkEnabled = ParamUtil.getBoolean(
-					serviceContext, "layoutSetPrototypeLinkEnabled", true);
-			}
-
-			parameterMap.put(
-				PortletDataHandlerKeys.LAYOUT_SET_PROTOTYPE_LINK_ENABLED,
-				new String[] {
-					String.valueOf(publicLayoutSetPrototypeLinkEnabled)
-				});
 		}
 	}
 

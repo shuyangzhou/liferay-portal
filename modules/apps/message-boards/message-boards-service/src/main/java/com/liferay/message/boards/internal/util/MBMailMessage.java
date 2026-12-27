@@ -69,10 +69,6 @@ public class MBMailMessage {
 		return body;
 	}
 
-	public String getHtmlBody() {
-		return _htmlBody;
-	}
-
 	public List<ObjectValuePair<String, InputStream>> getInputStreamOVPs() {
 		List<ObjectValuePair<String, InputStream>> inputStreamOVPs =
 			new ArrayList<>(_bytesOVPs.size());
@@ -92,10 +88,6 @@ public class MBMailMessage {
 		}
 
 		return inputStreamOVPs;
-	}
-
-	public String getPlainBody() {
-		return _plainBody;
 	}
 
 	public void setHtmlBody(String htmlBody) {

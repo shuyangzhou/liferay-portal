@@ -7,6 +7,7 @@ package com.liferay.knowledge.base.uad.anonymizer;
 
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.knowledge.base.model.KBArticle;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
 
 import org.osgi.service.component.annotations.Component;
@@ -18,7 +19,23 @@ import org.osgi.service.component.annotations.Component;
 public class KBArticleUADAnonymizer extends BaseKBArticleUADAnonymizer {
 
 	@Override
+	public void delete(KBArticle kbArticle) throws PortalException {
+		kbArticle = kbArticleLocalService.fetchKBArticle(
+			kbArticle.getKbArticleId());
+
+		if (kbArticle != null) {
+			super.delete(kbArticle);
+		}
+	}
+
+	@Override
 	protected AssetEntry fetchAssetEntry(KBArticle kbArticle) {
+		AssetEntry assetEntry = super.fetchAssetEntry(kbArticle);
+
+		if (assetEntry != null) {
+			return assetEntry;
+		}
+
 		return assetEntryLocalService.fetchEntry(
 			KBArticle.class.getName(), kbArticle.getResourcePrimKey());
 	}

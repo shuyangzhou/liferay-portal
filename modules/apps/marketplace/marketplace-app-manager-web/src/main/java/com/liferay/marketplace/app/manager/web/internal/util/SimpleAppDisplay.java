@@ -7,9 +7,7 @@ package com.liferay.marketplace.app.manager.web.internal.util;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.MimeResponse;
 
@@ -21,12 +19,6 @@ import org.osgi.framework.Version;
  * @author Ryan Park
  */
 public class SimpleAppDisplay extends BaseAppDisplay {
-
-	public SimpleAppDisplay() {
-		_title = APP_TITLE_UNCATEGORIZED;
-		_description = StringPool.BLANK;
-		_version = null;
-	}
 
 	public SimpleAppDisplay(String title, String description, Version version) {
 		if (Validator.isNull(title)) {
@@ -54,15 +46,6 @@ public class SimpleAppDisplay extends BaseAppDisplay {
 		).setParameter(
 			"app", _title
 		).buildString();
-	}
-
-	@Override
-	public String getIconURL(HttpServletRequest httpServletRequest) {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		return themeDisplay.getPathThemeSpritemap() + "#apps";
 	}
 
 	@Override

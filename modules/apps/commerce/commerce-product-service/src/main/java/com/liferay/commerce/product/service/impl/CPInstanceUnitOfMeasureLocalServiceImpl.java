@@ -12,8 +12,12 @@ import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureRateExcepti
 import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureSkuException;
 import com.liferay.commerce.product.exception.DuplicateCPInstanceUnitOfMeasureKeyException;
 import com.liferay.commerce.product.exception.NoSuchCPInstanceUnitOfMeasureException;
+import com.liferay.commerce.product.model.CPDefinition;
+import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.service.base.CPInstanceUnitOfMeasureLocalServiceBaseImpl;
+import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
+import com.liferay.commerce.product.service.persistence.CPInstancePersistence;
 import com.liferay.commerce.product.util.comparator.CPInstanceUnitOfMeasurePriorityComparator;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
@@ -24,6 +28,7 @@ import com.liferay.portal.kernel.sanitizer.Sanitizer;
 import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -60,7 +65,7 @@ public class CPInstanceUnitOfMeasureLocalServiceImpl
 		_validateCPInstanceUnitOfMeasureIncrementalOrderQuantity(
 			incrementalOrderQuantity, precision);
 		_validateCPInstanceUnitOfMeasureKey(cpInstanceId, 0, key);
-		_validateCPInstanceUnitOfMeasureName(nameMap);
+		_validateCPInstanceUnitOfMeasureName(cpInstanceId, nameMap);
 		_validateCPInstanceUnitOfMeasureRate(rate);
 		_validateCPInstanceUnitOfMeasureSKU(sku);
 
@@ -220,7 +225,7 @@ public class CPInstanceUnitOfMeasureLocalServiceImpl
 			incrementalOrderQuantity, precision);
 		_validateCPInstanceUnitOfMeasureKey(
 			cpInstanceId, cpInstanceUnitOfMeasureId, key);
-		_validateCPInstanceUnitOfMeasureName(nameMap);
+		_validateCPInstanceUnitOfMeasureName(cpInstanceId, nameMap);
 		_validateCPInstanceUnitOfMeasureRate(rate);
 		_validateCPInstanceUnitOfMeasureSKU(sku);
 
@@ -248,6 +253,24 @@ public class CPInstanceUnitOfMeasureLocalServiceImpl
 
 		return cpInstanceUnitOfMeasurePersistence.update(
 			cpInstanceUnitOfMeasure);
+	}
+
+	private Locale _getDefaultLocale(long cpInstanceId) {
+		CPInstance cpInstance = _cpInstancePersistence.fetchByPrimaryKey(
+			cpInstanceId);
+
+		if (cpInstance == null) {
+			return LocaleUtil.getSiteDefault();
+		}
+
+		CPDefinition cpDefinition = _cpDefinitionPersistence.fetchByPrimaryKey(
+			cpInstance.getCPDefinitionId());
+
+		if (cpDefinition == null) {
+			return LocaleUtil.getSiteDefault();
+		}
+
+		return LocaleUtil.fromLanguageId(cpDefinition.getDefaultLanguageId());
 	}
 
 	private BigDecimal _normalizeCPInstanceUnitOfMeasureBaseDecimalQuantity(
@@ -357,10 +380,12 @@ public class CPInstanceUnitOfMeasureLocalServiceImpl
 	}
 
 	private void _validateCPInstanceUnitOfMeasureName(
-			Map<Locale, String> nameMap)
+			long cpInstanceId, Map<Locale, String> nameMap)
 		throws PortalException {
 
-		if ((nameMap == null) || nameMap.isEmpty()) {
+		if ((nameMap == null) ||
+			Validator.isNull(nameMap.get(_getDefaultLocale(cpInstanceId)))) {
+
 			throw new CPInstanceUnitOfMeasureNameException("Name is mandatory");
 		}
 	}
@@ -385,6 +410,12 @@ public class CPInstanceUnitOfMeasureLocalServiceImpl
 			throw new CPInstanceUnitOfMeasureSkuException("SKU is mandatory");
 		}
 	}
+
+	@Reference
+	private CPDefinitionPersistence _cpDefinitionPersistence;
+
+	@Reference
+	private CPInstancePersistence _cpInstancePersistence;
 
 	@Reference
 	private UserLocalService _userLocalService;

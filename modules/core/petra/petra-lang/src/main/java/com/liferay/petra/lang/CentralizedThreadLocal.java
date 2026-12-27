@@ -5,9 +5,11 @@
 
 package com.liferay.petra.lang;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -203,6 +205,26 @@ public class CentralizedThreadLocal<T> extends ThreadLocal<T> {
 	@Override
 	public String toString() {
 		return _name;
+	}
+
+	protected static List<CentralizedThreadLocal<?>>
+		getShortLivedCentralizedThreadLocalKeys() {
+
+		List<CentralizedThreadLocal<?>> centralizedThreadLocals =
+			new ArrayList<>();
+
+		ThreadLocalMap threadLocalMap =
+			_shortLivedCentralizedThreadLocals.get();
+
+		for (Entry entry : threadLocalMap._table) {
+			while (entry != null) {
+				centralizedThreadLocals.add(entry._key);
+
+				entry = entry._next;
+			}
+		}
+
+		return centralizedThreadLocals;
 	}
 
 	@Override

@@ -30,16 +30,9 @@ public class WebsiteServiceImpl extends WebsiteServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		String actionId = ActionKeys.UPDATE;
-
-		if (Objects.equals(
-				className, "com.liferay.account.model.AccountEntry")) {
-
-			actionId = "MANAGE_ADDRESSES";
-		}
-
 		CommonPermissionUtil.check(
-			getPermissionChecker(), className, classPK, actionId);
+			getPermissionChecker(), className, classPK,
+			_getActionId(className));
 
 		return websiteLocalService.addWebsite(
 			externalReferenceCode, getUserId(), className, classPK, url, typeId,
@@ -50,18 +43,9 @@ public class WebsiteServiceImpl extends WebsiteServiceBaseImpl {
 	public void deleteWebsite(long websiteId) throws PortalException {
 		Website website = websitePersistence.findByPrimaryKey(websiteId);
 
-		String actionId = ActionKeys.UPDATE;
-
-		if (Objects.equals(
-				website.getClassName(),
-				"com.liferay.account.model.AccountEntry")) {
-
-			actionId = "MANAGE_ADDRESSES";
-		}
-
 		CommonPermissionUtil.check(
 			getPermissionChecker(), website.getClassNameId(),
-			website.getClassPK(), actionId);
+			website.getClassPK(), _getActionId(website.getClassName()));
 
 		websiteLocalService.deleteWebsite(website);
 	}
@@ -116,21 +100,22 @@ public class WebsiteServiceImpl extends WebsiteServiceBaseImpl {
 
 		Website website = websitePersistence.findByPrimaryKey(websiteId);
 
-		String actionId = ActionKeys.UPDATE;
-
-		if (Objects.equals(
-				website.getClassName(),
-				"com.liferay.account.model.AccountEntry")) {
-
-			actionId = "MANAGE_ADDRESSES";
-		}
-
 		CommonPermissionUtil.check(
 			getPermissionChecker(), website.getClassNameId(),
-			website.getClassPK(), actionId);
+			website.getClassPK(), _getActionId(website.getClassName()));
 
 		return websiteLocalService.updateWebsite(
 			externalReferenceCode, websiteId, url, typeId, primary);
+	}
+
+	private String _getActionId(String className) {
+		if (Objects.equals(
+				className, "com.liferay.account.model.AccountEntry")) {
+
+			return "MANAGE_ADDRESSES";
+		}
+
+		return ActionKeys.UPDATE;
 	}
 
 	@BeanReference(type = ClassNameLocalService.class)

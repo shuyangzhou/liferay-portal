@@ -2766,8 +2766,9 @@ public class CommerceOrderItemLocalServiceImpl
 			return _updateCommerceOrderItem(
 				externalReferenceCode, userId,
 				commerceOrderItem.getCommerceOrderItemId(), quantity, json,
-				commerceProductPrice, unitOfMeasureIncrementalOrderQuantity,
-				unitOfMeasureKey, commerceContext, serviceContext);
+				commerceProductPrice, true,
+				unitOfMeasureIncrementalOrderQuantity, unitOfMeasureKey,
+				commerceContext, serviceContext);
 		}
 
 		List<CommerceOptionValue> commerceOptionValues =
@@ -2799,6 +2800,7 @@ public class CommerceOrderItemLocalServiceImpl
 					childCommerceOrderItem.getExternalReferenceCode(), userId,
 					childCommerceOrderItem.getCommerceOrderItemId(),
 					currentQuantity, childCommerceOrderItem.getJson(), null,
+					false,
 					childCommerceOrderItem.
 						getUnitOfMeasureIncrementalOrderQuantity(),
 					childCommerceOrderItem.getUnitOfMeasureKey(),
@@ -2819,7 +2821,7 @@ public class CommerceOrderItemLocalServiceImpl
 				childCommerceOrderItem.getExternalReferenceCode(), userId,
 				childCommerceOrderItem.getCommerceOrderItemId(),
 				currentQuantity, childCommerceOrderItem.getJson(),
-				staticCommerceProductPrice,
+				staticCommerceProductPrice, false,
 				childCommerceOrderItem.
 					getUnitOfMeasureIncrementalOrderQuantity(),
 				childCommerceOrderItem.getUnitOfMeasureKey(), commerceContext,
@@ -2829,14 +2831,14 @@ public class CommerceOrderItemLocalServiceImpl
 		return _updateCommerceOrderItem(
 			externalReferenceCode, userId,
 			commerceOrderItem.getCommerceOrderItemId(), quantity, json,
-			commerceProductPrice, unitOfMeasureIncrementalOrderQuantity,
+			commerceProductPrice, true, unitOfMeasureIncrementalOrderQuantity,
 			unitOfMeasureKey, commerceContext, serviceContext);
 	}
 
 	private CommerceOrderItem _updateCommerceOrderItem(
 			String externalReferenceCode, long userId, long commerceOrderItemId,
 			BigDecimal quantity, String json,
-			CommerceProductPrice commerceProductPrice,
+			CommerceProductPrice commerceProductPrice, boolean recalculatePrice,
 			BigDecimal unitOfMeasureIncrementalOrderQuantity,
 			String unitOfMeasureKey, CommerceContext commerceContext,
 			ServiceContext serviceContext)
@@ -2899,7 +2901,9 @@ public class CommerceOrderItemLocalServiceImpl
 		commerceOrderItem = commerceOrderItemPersistence.update(
 			commerceOrderItem);
 
-		if (commerceOrder.isOpen() && !LazyReferencingThreadLocal.isEnabled()) {
+		if (recalculatePrice && commerceOrder.isOpen() &&
+			!LazyReferencingThreadLocal.isEnabled()) {
+
 			CommerceOrderLocalService commerceOrderLocalService =
 				_commerceOrderLocalServiceSnapshot.get();
 

@@ -121,12 +121,20 @@ public class XhtmlTranslator extends XhtmlTranslationVisitor {
 
 	@Override
 	public void visit(LinkNode linkNode) {
+		if (linkNode.getLink() == null) {
+			UnformattedLinksTextVisitor unformattedLinksTextVisitor =
+				new UnformattedLinksTextVisitor();
+
+			linkNode.setLink(
+				unformattedLinksTextVisitor.getUnformattedText(linkNode));
+		}
+
 		String title = StringUtil.replace(
 			linkNode.getLink(), CharPool.NO_BREAK_SPACE, StringPool.SPACE);
 
 		WikiPage wikiPage = null;
 
-		if ((title != null) && !_isAbsoluteLink(linkNode)) {
+		if (!_isAbsoluteLink(linkNode)) {
 			wikiPage = WikiPageLocalServiceUtil.fetchPage(
 				_page.getNodeId(), title);
 		}
@@ -202,14 +210,6 @@ public class XhtmlTranslator extends XhtmlTranslationVisitor {
 	private void _appendHref(
 		LinkNode linkNode, String title, WikiPage wikiPage) {
 
-		if (linkNode.getLink() == null) {
-			UnformattedLinksTextVisitor unformattedLinksTextVisitor =
-				new UnformattedLinksTextVisitor();
-
-			linkNode.setLink(
-				unformattedLinksTextVisitor.getUnformattedText(linkNode));
-		}
-
 		if (_isAbsoluteLink(linkNode)) {
 			_appendAbsoluteHref(linkNode);
 		}
@@ -257,7 +257,7 @@ public class XhtmlTranslator extends XhtmlTranslationVisitor {
 				_getHeadingMarkup(
 					_page.getTitle(), content, _tableOfContentsHeadingCounts));
 			append("\">");
-			append(HtmlUtil.escape(content));
+			append(HtmlUtil.escape(_getTableOfContentsText(headingNode)));
 			append("</a>");
 
 			int count = _tableOfContentsHeadingCounts.getOrDefault(content, 0);
@@ -337,6 +337,28 @@ public class XhtmlTranslator extends XhtmlTranslationVisitor {
 
 		return LanguageUtil.get(
 			_getResourceBundle(locale), "table-of-contents");
+	}
+
+	private String _getTableOfContentsText(HeadingNode headingNode) {
+		UnformattedHeadingTextVisitor unformattedHeadingTextVisitor =
+			new UnformattedHeadingTextVisitor() {
+
+				@Override
+				public void visit(LinkNode linkNode) {
+					CollectionNode altCollectionNode =
+						linkNode.getAltCollectionNode();
+
+					if (altCollectionNode == null) {
+						super.visit(linkNode);
+					}
+					else {
+						traverse(altCollectionNode.getASTNodes());
+					}
+				}
+
+			};
+
+		return unformattedHeadingTextVisitor.getUnformattedText(headingNode);
 	}
 
 	private String _getUnformattedHeadingText(HeadingNode headingNode) {

@@ -129,8 +129,7 @@ public class ExportFragmentCollectionsMVCResourceCommandTest {
 
 		Assert.assertTrue(bytes.length > 0);
 
-		File tempFile = FileUtil.createTempFile(
-			RandomTestUtil.randomString(), ".zip");
+		File tempFile = FileUtil.createTempFile("zip");
 
 		try {
 			Files.write(tempFile.toPath(), bytes);

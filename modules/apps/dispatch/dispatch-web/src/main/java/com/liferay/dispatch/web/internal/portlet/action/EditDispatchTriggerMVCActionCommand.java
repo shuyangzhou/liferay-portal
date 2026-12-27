@@ -7,6 +7,12 @@ package com.liferay.dispatch.web.internal.portlet.action;
 
 import com.liferay.dispatch.constants.DispatchConstants;
 import com.liferay.dispatch.constants.DispatchPortletKeys;
+import com.liferay.dispatch.exception.DispatchTriggerDispatchTaskExecutorTypeException;
+import com.liferay.dispatch.exception.DispatchTriggerEndDateException;
+import com.liferay.dispatch.exception.DispatchTriggerNameException;
+import com.liferay.dispatch.exception.DispatchTriggerSchedulerException;
+import com.liferay.dispatch.exception.DispatchTriggerStartDateException;
+import com.liferay.dispatch.exception.DuplicateDispatchTriggerException;
 import com.liferay.dispatch.executor.DispatchTaskClusterMode;
 import com.liferay.dispatch.executor.DispatchTaskExecutorRegistry;
 import com.liferay.dispatch.model.DispatchTrigger;
@@ -91,6 +97,17 @@ public class EditDispatchTriggerMVCActionCommand extends BaseMVCActionCommand {
 			else if (Objects.equals(cmd, "schedule")) {
 				_scheduleDispatchTrigger(actionRequest);
 			}
+		}
+		catch (DispatchTriggerDispatchTaskExecutorTypeException |
+			   DispatchTriggerEndDateException | DispatchTriggerNameException |
+			   DispatchTriggerSchedulerException |
+			   DispatchTriggerStartDateException |
+			   DuplicateDispatchTriggerException exception) {
+
+			SessionErrors.add(actionRequest, exception.getClass());
+
+			actionResponse.setRenderParameter(
+				"mvcRenderCommandName", "/dispatch/edit_dispatch_trigger");
 		}
 		catch (Exception exception) {
 			_log.error(exception);

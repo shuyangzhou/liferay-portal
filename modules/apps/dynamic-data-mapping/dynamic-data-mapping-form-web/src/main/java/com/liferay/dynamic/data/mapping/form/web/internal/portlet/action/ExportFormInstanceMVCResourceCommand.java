@@ -62,6 +62,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -115,7 +116,8 @@ public class ExportFormInstanceMVCResourceCommand
 		try {
 			content = _export(
 				formInstanceId, themeDisplay.getLocale(),
-				_getOrderByComparator(resourceRequest), fileExtension);
+				_getOrderByComparator(resourceRequest),
+				themeDisplay.getTimeZone(), fileExtension);
 		}
 		catch (Exception exception) {
 			content = new byte[0];
@@ -138,7 +140,7 @@ public class ExportFormInstanceMVCResourceCommand
 	private byte[] _export(
 			long ddmFormInstanceId, Locale locale,
 			OrderByComparator<DDMFormInstanceRecord> orderByComparator,
-			String type)
+			TimeZone timeZone, String type)
 		throws Exception {
 
 		List<DDMFormInstanceRecord> ddmFormInstanceRecords =
@@ -152,7 +154,7 @@ public class ExportFormInstanceMVCResourceCommand
 		return _write(
 			ddmFormFields, _getDDMFormFieldsLabel(ddmFormFields, locale),
 			_getDDMFormFieldValues(
-				ddmFormFields, ddmFormInstanceRecords, locale),
+				ddmFormFields, ddmFormInstanceRecords, locale, timeZone),
 			type);
 	}
 
@@ -191,10 +193,12 @@ public class ExportFormInstanceMVCResourceCommand
 
 	private List<Map<String, String>> _getDDMFormFieldValues(
 			Map<String, DDMFormField> ddmFormFields,
-			List<DDMFormInstanceRecord> ddmFormInstanceRecords, Locale locale)
+			List<DDMFormInstanceRecord> ddmFormInstanceRecords, Locale locale,
+			TimeZone timeZone)
 		throws Exception {
 
-		Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(locale);
+		Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(
+			locale, timeZone);
 
 		return TransformUtil.transform(
 			ddmFormInstanceRecords,

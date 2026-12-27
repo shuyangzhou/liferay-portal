@@ -44,7 +44,13 @@ public class SingleValueServiceTrackerBucketFactory<SR, TS>
 
 		@Override
 		public TS getContent() {
-			return _service;
+			TS service = _service;
+
+			if (service == null) {
+				return _fetchService();
+			}
+
+			return service;
 		}
 
 		@Override
@@ -74,6 +80,8 @@ public class SingleValueServiceTrackerBucketFactory<SR, TS>
 		public synchronized void store(
 			ServiceReferenceServiceTuple<SR, TS> serviceReferenceServiceTuple) {
 
+			_serviceReferences.remove(serviceReferenceServiceTuple);
+
 			int index = Collections.binarySearch(
 				_serviceReferences, serviceReferenceServiceTuple,
 				_serviceReferenceServiceTupleComparator);
@@ -90,7 +98,42 @@ public class SingleValueServiceTrackerBucketFactory<SR, TS>
 			_service = headServiceReferenceServiceTuple.getService();
 		}
 
-		private TS _service;
+		private TS _fetchService() {
+			List<ServiceReferenceServiceTuple<SR, TS>>
+				serviceReferenceServiceTuples = null;
+
+			synchronized (this) {
+				serviceReferenceServiceTuples = new ArrayList<>(
+					_serviceReferences);
+			}
+
+			for (ServiceReferenceServiceTuple<SR, TS>
+					serviceReferenceServiceTuple :
+						serviceReferenceServiceTuples) {
+
+				TS service = LazyKeyedServiceReferenceServiceTuple.fetchService(
+					serviceReferenceServiceTuple);
+
+				if (service == null) {
+					continue;
+				}
+
+				synchronized (this) {
+					if (!_serviceReferences.isEmpty() &&
+						(_serviceReferences.get(0) ==
+							serviceReferenceServiceTuple)) {
+
+						_service = service;
+					}
+				}
+
+				return service;
+			}
+
+			return null;
+		}
+
+		private volatile TS _service;
 		private final ServiceReferenceServiceTupleComparator<SR>
 			_serviceReferenceServiceTupleComparator =
 				new ServiceReferenceServiceTupleComparator<>(_comparator);

@@ -1390,10 +1390,11 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			return updateKBArticle(
 				userId, resourcePrimKey, kbArticle.getTitle(),
 				kbArticle.getContent(), kbArticle.getDescription(),
-				StringUtil.split(kbArticle.getSections()),
+				KBSectionEscapeUtil.unescapeSections(kbArticle.getSections()),
 				kbArticle.getSourceURL(), kbArticle.getDisplayDate(),
-				kbArticle.getExpirationDate(), kbArticle.getReviewDate(), null,
-				null, serviceContext);
+				_getFutureDate(kbArticle.getExpirationDate()),
+				_getFutureDate(kbArticle.getReviewDate()), null, null,
+				serviceContext);
 		}
 		finally {
 			unlockKBArticle(userId, resourcePrimKey);
@@ -1554,13 +1555,6 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 					_classNameLocalService.getClassNameId(KBArticle.class),
 					kbArticle.getPrimaryKey(),
 					(int)oldKBArticle.getViewCount());
-
-				// Indexer
-
-				Indexer<KBArticle> indexer = _indexerRegistry.getIndexer(
-					KBArticle.class);
-
-				indexer.delete(oldKBArticle);
 			}
 			else {
 				kbArticle = oldKBArticle;
@@ -1607,10 +1601,6 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			_addKBArticleAttachments(userId, kbArticle, selectedFileNames);
 
 			_removeKBArticleAttachments(removeFileEntryIds);
-
-			// Indexer
-
-			_indexKBArticle(kbArticle);
 
 			// Workflow
 
@@ -1847,10 +1837,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			userId, resourcePrimKey, selectedFileName, inputStream,
 			tempFileEntry.getMimeType());
 
-		if (tempFileEntry != null) {
-			TempFileEntryUtil.deleteTempFileEntry(
-				tempFileEntry.getFileEntryId());
-		}
+		TempFileEntryUtil.deleteTempFileEntry(tempFileEntry.getFileEntryId());
 	}
 
 	private void _addKBArticleAttachments(
@@ -2226,6 +2213,14 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 		).build();
 	}
 
+	private Date _getFutureDate(Date date) {
+		if ((date != null) && date.after(new Date())) {
+			return date;
+		}
+
+		return null;
+	}
+
 	private long _getKBArticleCheckInterval() {
 		return _kbServiceConfiguration.checkInterval();
 	}
@@ -2282,12 +2277,6 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				).and(
 					KBArticleTable.INSTANCE.status.eq(
 						WorkflowConstants.STATUS_SCHEDULED)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_DRAFT)
-				).and(
-					KBArticleTable.INSTANCE.status.neq(
-						WorkflowConstants.STATUS_PENDING)
 				)
 			).orderBy(
 				KBArticleTable.INSTANCE.createDate.ascending()
@@ -2419,7 +2408,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 			_getKBGroupServiceConfiguration(groupId);
 
 		if (!kbGroupServiceConfiguration.articleIncrementPriorityEnabled()) {
-			return KBArticleConstants.DEFAULT_VERSION;
+			return KBArticleConstants.DEFAULT_PRIORITY;
 		}
 
 		List<KBArticle> kbArticles = getKBArticles(

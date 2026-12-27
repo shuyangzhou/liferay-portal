@@ -99,6 +99,11 @@ public class FolderWrapper implements Folder, ModelWrapper<Folder> {
 	}
 
 	@Override
+	public String getExternalReferenceCode() {
+		return _folder.getExternalReferenceCode();
+	}
+
+	@Override
 	public long getFolderId() {
 		return _folder.getFolderId();
 	}

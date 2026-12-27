@@ -10,7 +10,6 @@ import com.liferay.petra.lang.SafeClosable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -26,12 +25,8 @@ public class CompanyCentralizedThreadLocal<T>
 		List<CompanyCentralizedThreadLocal<?>> companyCentralizedThreadLocals =
 			new ArrayList<>();
 
-		Map<CentralizedThreadLocal<?>, Object>
-			shortLivedCentralizedThreadLocals =
-				getShortLivedCentralizedThreadLocals();
-
 		for (CentralizedThreadLocal<?> shortLivedCentralizedThreadLocal :
-				shortLivedCentralizedThreadLocals.keySet()) {
+				getShortLivedCentralizedThreadLocalKeys()) {
 
 			if (!(shortLivedCentralizedThreadLocal instanceof
 					CompanyCentralizedThreadLocal)) {

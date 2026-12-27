@@ -84,6 +84,14 @@ public class AssetDisplayPageStagedModelDataHandler
 
 		long layoutPageTemplateEntryId = 0;
 
+		Map<Long, Long> plids =
+			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
+				Layout.class);
+
+		long plid = MapUtil.getLong(
+			plids, assetDisplayPageEntry.getPlid(),
+			assetDisplayPageEntry.getPlid());
+
 		Element element = portletDataContext.getImportDataStagedModelElement(
 			assetDisplayPageEntry);
 
@@ -99,14 +107,11 @@ public class AssetDisplayPageStagedModelDataHandler
 
 			layoutPageTemplateEntryId =
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId();
+			plid = layoutPageTemplateEntry.getPlid();
 		}
 
 		AssetDisplayPageEntry importedAssetDisplayPageEntry =
 			(AssetDisplayPageEntry)assetDisplayPageEntry.clone();
-
-		Map<Long, Long> plids =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				Layout.class);
 
 		importedAssetDisplayPageEntry.setGroupId(
 			portletDataContext.getScopeGroupId());
@@ -114,10 +119,7 @@ public class AssetDisplayPageStagedModelDataHandler
 			portletDataContext.getCompanyId());
 		importedAssetDisplayPageEntry.setLayoutPageTemplateEntryId(
 			layoutPageTemplateEntryId);
-		importedAssetDisplayPageEntry.setPlid(
-			MapUtil.getLong(
-				plids, assetDisplayPageEntry.getPlid(),
-				assetDisplayPageEntry.getPlid()));
+		importedAssetDisplayPageEntry.setPlid(plid);
 
 		Map<Long, Long> newClassPKsMap =
 			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(

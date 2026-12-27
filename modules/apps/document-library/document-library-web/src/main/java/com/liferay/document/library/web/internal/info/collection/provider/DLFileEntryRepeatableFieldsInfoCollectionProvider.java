@@ -6,6 +6,14 @@
 package com.liferay.document.library.web.internal.info.collection.provider;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
+import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalService;
+import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
+import com.liferay.document.library.util.DLFileEntryTypeUtil;
+import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
+import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.info.collection.provider.CollectionQuery;
 import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionProvider;
 import com.liferay.info.exception.NoSuchFormVariationException;
@@ -22,13 +30,14 @@ import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
 import com.liferay.info.item.provider.RepeatableFieldsInfoItemFormProvider;
 import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -70,14 +79,6 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 						RepeatableFieldsInfoItemFormProvider.class,
 						FileEntry.class.getName());
 
-			InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
-				_infoItemServiceRegistry.getFirstInfoItemService(
-					InfoItemFieldValuesProvider.class,
-					FileEntry.class.getName());
-
-			InfoItemFieldValues infoItemFieldValues =
-				infoItemFieldValuesProvider.getInfoItemFieldValues(fileEntry);
-
 			DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
 
 			InfoForm infoForm =
@@ -103,28 +104,52 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 			else {
 				mainInfoFieldSetEntry = infoForm.getInfoField(fieldNames[0]);
 
+				if (mainInfoFieldSetEntry == null) {
+					return InfoPage.of(Collections.emptyList());
+				}
+
 				infoFieldSetEntries.add(mainInfoFieldSetEntry);
 			}
 
 			Map<String, List<InfoFieldValue<Object>>>
 				infoFieldValuesByInfoFieldId = new HashMap<>();
 
+			InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
+				_infoItemServiceRegistry.getFirstInfoItemService(
+					InfoItemFieldValuesProvider.class,
+					FileEntry.class.getName());
+
+			InfoItemFieldValues infoItemFieldValues =
+				infoItemFieldValuesProvider.getInfoItemFieldValues(fileEntry);
+
 			int numberOfRepeatableFields = 0;
 
+			List<DDMFormFieldValue> groupDDMFormFieldValues = null;
+
+			if (mainInfoFieldSetEntry instanceof InfoFieldSet) {
+				groupDDMFormFieldValues = _getGroupDDMFormFieldValues(
+					fileEntry, mainInfoFieldSetEntry.getName());
+			}
+
 			for (InfoFieldSetEntry infoFieldSetEntry : infoFieldSetEntries) {
-				Collection<InfoFieldValue<Object>> infoFieldValues =
+				List<InfoFieldValue<Object>> infoFieldValues = new ArrayList<>(
 					infoItemFieldValues.getInfoFieldValues(
-						infoFieldSetEntry.getUniqueId());
+						infoFieldSetEntry.getUniqueId()));
+
+				if (groupDDMFormFieldValues != null) {
+					infoFieldValues = _getFirstInfoFieldValues(
+						groupDDMFormFieldValues, infoFieldValues,
+						infoFieldSetEntry.getName());
+				}
 
 				infoFieldValuesByInfoFieldId.put(
-					infoFieldSetEntry.getUniqueId(),
-					new ArrayList<>(infoFieldValues));
+					infoFieldSetEntry.getUniqueId(), infoFieldValues);
 
-				numberOfRepeatableFields = infoFieldValues.size();
+				numberOfRepeatableFields = Math.max(
+					numberOfRepeatableFields, infoFieldValues.size());
 			}
 
 			for (int i = 0; i < numberOfRepeatableFields; i++) {
-				List<String> infoFieldNames = new ArrayList<>();
 				List<InfoFieldValue<Object>> infoFieldValues =
 					new ArrayList<>();
 
@@ -135,8 +160,14 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 						infoFieldValuesByInfoFieldId.get(
 							infoFieldSetEntry.getUniqueId());
 
-					infoFieldNames.add(infoFieldSetEntry.getUniqueId());
-					infoFieldValues.add(currentInfoFieldValues.get(i));
+					InfoFieldValue<Object> infoFieldValue =
+						currentInfoFieldValues.get(i);
+
+					if (infoFieldValue == null) {
+						continue;
+					}
+
+					infoFieldValues.add(infoFieldValue);
 				}
 
 				repeatableInfoFieldValues.add(
@@ -144,7 +175,7 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 						new InfoItemReference(
 							RepeatableInfoFieldValue.class.getName(),
 							new RepeatableInfoFieldValueInfoItemIdentifier(
-								infoFieldNames, i,
+								Collections.singletonList(fieldNames[0]), i,
 								new InfoItemReference(
 									FileEntry.class.getName(),
 									fileEntry.getFileEntryId()))),
@@ -164,6 +195,9 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 
 			return InfoPage.of(Collections.emptyList());
 		}
+		catch (PortalException portalException) {
+			throw new RuntimeException(portalException);
+		}
 	}
 
 	@Override
@@ -171,8 +205,87 @@ public class DLFileEntryRepeatableFieldsInfoCollectionProvider
 		return null;
 	}
 
+	private List<InfoFieldValue<Object>> _getFirstInfoFieldValues(
+		List<DDMFormFieldValue> groupDDMFormFieldValues,
+		List<InfoFieldValue<Object>> infoFieldValues, String name) {
+
+		List<InfoFieldValue<Object>> firstInfoFieldValues = new ArrayList<>();
+
+		int index = 0;
+
+		for (DDMFormFieldValue groupDDMFormFieldValue :
+				groupDDMFormFieldValues) {
+
+			Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
+				groupDDMFormFieldValue.getNestedDDMFormFieldValuesMap();
+
+			int count = ListUtil.count(
+				ddmFormFieldValuesMap.get(name),
+				ddmFormFieldValue -> ddmFormFieldValue.getValue() != null);
+
+			if (count == 0) {
+				firstInfoFieldValues.add(null);
+			}
+			else {
+				firstInfoFieldValues.add(infoFieldValues.get(index));
+			}
+
+			index += count;
+		}
+
+		return firstInfoFieldValues;
+	}
+
+	private List<DDMFormFieldValue> _getGroupDDMFormFieldValues(
+			FileEntry fileEntry, String groupName)
+		throws PortalException {
+
+		DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
+		FileVersion fileVersion = fileEntry.getFileVersion();
+
+		for (DDMStructure ddmStructure :
+				DLFileEntryTypeUtil.getDDMStructures(
+					_dlFileEntryTypeLocalService.getFileEntryType(
+						dlFileEntry.getFileEntryTypeId()))) {
+
+			DLFileEntryMetadata dlFileEntryMetadata =
+				_dlFileEntryMetadataLocalService.fetchFileEntryMetadata(
+					ddmStructure.getStructureId(),
+					fileVersion.getFileVersionId());
+
+			if (dlFileEntryMetadata == null) {
+				continue;
+			}
+
+			DDMFormValues ddmFormValues =
+				_ddmStorageEngineManager.getDDMFormValues(
+					dlFileEntryMetadata.getDDMStorageId());
+
+			Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
+				ddmFormValues.getDDMFormFieldValuesMap(true);
+
+			List<DDMFormFieldValue> ddmFormFieldValues =
+				ddmFormFieldValuesMap.get(groupName);
+
+			if (ddmFormFieldValues != null) {
+				return ddmFormFieldValues;
+			}
+		}
+
+		return Collections.emptyList();
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		DLFileEntryRepeatableFieldsInfoCollectionProvider.class);
+
+	@Reference
+	private DDMStorageEngineManager _ddmStorageEngineManager;
+
+	@Reference
+	private DLFileEntryMetadataLocalService _dlFileEntryMetadataLocalService;
+
+	@Reference
+	private DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;

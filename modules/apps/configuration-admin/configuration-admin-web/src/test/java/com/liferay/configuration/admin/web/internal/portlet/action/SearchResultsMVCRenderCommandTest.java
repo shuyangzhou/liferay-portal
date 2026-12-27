@@ -145,6 +145,13 @@ public class SearchResultsMVCRenderCommandTest {
 					configurationScreen3)
 			);
 
+			Mockito.when(
+				_configurationEntryRetriever.isShowConfigurationCategory(
+					Mockito.anyString())
+			).thenReturn(
+				true
+			);
+
 			_assertConfigurationEntry(configurationScreen1.getKey(), keyword1);
 			_assertConfigurationEntry(configurationScreen2.getKey(), keyword2);
 			_assertConfigurationEntry(configurationScreen3.getKey(), keyword3);
@@ -168,7 +175,7 @@ public class SearchResultsMVCRenderCommandTest {
 		Assert.assertEquals(1, configurationEntryIterator.getTotal());
 
 		List<ConfigurationEntry> results =
-			configurationEntryIterator.getResults();
+			configurationEntryIterator.getResults(0, 1);
 
 		ConfigurationEntry configurationEntry = results.get(0);
 

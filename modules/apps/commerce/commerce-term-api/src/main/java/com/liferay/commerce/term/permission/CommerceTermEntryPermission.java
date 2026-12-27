@@ -34,9 +34,4 @@ public interface CommerceTermEntryPermission {
 			String actionId)
 		throws PortalException;
 
-	public boolean contains(
-			PermissionChecker permissionChecker, long[] commerceTermEntryIds,
-			String actionId)
-		throws PortalException;
-
 }

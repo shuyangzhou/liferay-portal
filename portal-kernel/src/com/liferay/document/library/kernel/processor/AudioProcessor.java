@@ -5,10 +5,7 @@
 
 package com.liferay.document.library.kernel.processor;
 
-import com.liferay.exportimport.kernel.lar.PortletDataContext;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
-import com.liferay.portal.kernel.xml.Element;
 
 import java.io.InputStream;
 
@@ -23,11 +20,6 @@ import org.osgi.annotation.versioning.ProviderType;
 public interface AudioProcessor {
 
 	public static final String PREVIEW_TYPE = "mp3";
-
-	public void exportGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			Element fileEntryElement)
-		throws Exception;
 
 	public void generateAudio(
 			FileVersion sourceFileVersion, FileVersion destinationFileVersion)
@@ -45,11 +37,6 @@ public interface AudioProcessor {
 
 	public boolean hasAudio(FileVersion fileVersion);
 
-	public void importGeneratedFiles(
-			PortletDataContext portletDataContext, FileEntry fileEntry,
-			FileEntry importedFileEntry, Element fileEntryElement)
-		throws Exception;
-
 	public boolean isAudioSupported(FileVersion fileVersion);
 
 	public boolean isAudioSupported(String mimeType);
@@ -59,8 +46,5 @@ public interface AudioProcessor {
 	}
 
 	public boolean isSupported(String mimeType);
-
-	public void trigger(
-		FileVersion sourceFileVersion, FileVersion destinationFileVersion);
 
 }

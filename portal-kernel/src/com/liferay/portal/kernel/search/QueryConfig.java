@@ -60,10 +60,6 @@ public class QueryConfig implements Serializable {
 		return _attributes.get(name);
 	}
 
-	public Map<String, Serializable> getAttributes() {
-		return _attributes;
-	}
-
 	public int getCollatedSpellCheckResultScoresThreshold() {
 		return GetterUtil.getInteger(
 			_attributes.get(
@@ -213,10 +209,6 @@ public class QueryConfig implements Serializable {
 
 	public boolean isSearchSubfolders() {
 		return GetterUtil.getBoolean(_attributes.get(SEARCH_SUBFOLDERS));
-	}
-
-	public Serializable removeAttribute(String name) {
-		return _attributes.remove(name);
 	}
 
 	public void setAlternateUidFieldName(String name) {

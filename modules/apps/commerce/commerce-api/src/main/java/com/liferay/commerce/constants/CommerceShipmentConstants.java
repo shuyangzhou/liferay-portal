@@ -48,23 +48,6 @@ public class CommerceShipmentConstants {
 		return StringPool.BLANK;
 	}
 
-	public static Integer getShipmentStatus(String label) {
-		if (label.equals("delivered")) {
-			return SHIPMENT_STATUS_DELIVERED;
-		}
-		else if (label.equals("processing")) {
-			return SHIPMENT_STATUS_PROCESSING;
-		}
-		else if (label.equals("ready-to-ship")) {
-			return SHIPMENT_STATUS_READY_TO_BE_SHIPPED;
-		}
-		else if (label.equals("shipped")) {
-			return SHIPMENT_STATUS_SHIPPED;
-		}
-
-		return null;
-	}
-
 	public static String getShipmentStatusLabel(int shipmentStatus) {
 		if (shipmentStatus == SHIPMENT_STATUS_DELIVERED) {
 			return "delivered";

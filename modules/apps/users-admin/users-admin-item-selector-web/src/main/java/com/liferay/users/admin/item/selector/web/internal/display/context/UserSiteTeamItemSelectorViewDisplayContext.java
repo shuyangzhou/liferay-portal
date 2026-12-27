@@ -12,14 +12,11 @@ import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.TeamLocalServiceUtil;
-import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.users.admin.item.selector.UserSiteTeamItemSelectorCriterion;
 import com.liferay.users.admin.item.selector.web.internal.search.UserSiteTeamChecker;
-import com.liferay.users.admin.search.UserSearch;
-import com.liferay.users.admin.search.UserSearchTerms;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
@@ -55,12 +52,6 @@ public class UserSiteTeamItemSelectorViewDisplayContext {
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		SearchContainer<User> userSearchContainer = new UserSearch(
-			_renderRequest, _portletURL);
-
-		UserSearchTerms searchTerms =
-			(UserSearchTerms)userSearchContainer.getSearchTerms();
-
 		Team team = TeamLocalServiceUtil.fetchTeam(
 			_userSiteTeamItemSelectorCriterion.getTeamId());
 
@@ -79,20 +70,9 @@ public class UserSiteTeamItemSelectorViewDisplayContext {
 				}
 			).build();
 
-		userSearchContainer.setResultsAndTotal(
-			() -> UserLocalServiceUtil.search(
-				themeDisplay.getCompanyId(), searchTerms.getKeywords(),
-				searchTerms.getStatus(), userParams,
-				userSearchContainer.getStart(), userSearchContainer.getEnd(),
-				userSearchContainer.getOrderByComparator()),
-			UserLocalServiceUtil.searchCount(
-				themeDisplay.getCompanyId(), searchTerms.getKeywords(),
-				searchTerms.getStatus(), userParams));
-
-		userSearchContainer.setRowChecker(
-			new UserSiteTeamChecker(_renderResponse, team));
-
-		_userSearchContainer = userSearchContainer;
+		_userSearchContainer = UserSearchUtil.getUserSearch(
+			themeDisplay.getCompanyId(), _renderRequest, _portletURL,
+			new UserSiteTeamChecker(_renderResponse, team), userParams);
 
 		return _userSearchContainer;
 	}

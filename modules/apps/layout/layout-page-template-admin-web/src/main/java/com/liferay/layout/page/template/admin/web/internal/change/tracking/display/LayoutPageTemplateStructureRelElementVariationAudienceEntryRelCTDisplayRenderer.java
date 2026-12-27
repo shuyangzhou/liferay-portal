@@ -14,13 +14,8 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRelElem
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelElementVariationLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -58,26 +53,9 @@ public class
 			return null;
 		}
 
-		Layout layout = _layoutLocalService.fetchLayout(
-			layoutPageTemplateStructureRelElementVariation.getPlid());
-
-		if (layout == null) {
-			return null;
-		}
-
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		if (draftLayout == null) {
-			draftLayout = layout;
-		}
-
-		return HttpComponentsUtil.addParameters(
-			_portal.getLayoutFullURL(
-				draftLayout,
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY)),
-			"p_l_back_url", _portal.getCurrentURL(httpServletRequest),
-			"p_l_mode", Constants.EDIT);
+		return EditURLUtil.getEditURL(
+			httpServletRequest, _layoutLocalService,
+			layoutPageTemplateStructureRelElementVariation.getPlid(), _portal);
 	}
 
 	@Override

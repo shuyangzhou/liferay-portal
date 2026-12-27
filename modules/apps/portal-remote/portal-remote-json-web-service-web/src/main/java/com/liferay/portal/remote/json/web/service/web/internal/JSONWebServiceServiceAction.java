@@ -8,7 +8,6 @@ package com.liferay.portal.remote.json.web.service.web.internal;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.action.JSONServiceAction;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -26,6 +25,7 @@ import com.liferay.portal.remote.json.web.service.JSONWebServiceActionsManager;
 import com.liferay.portal.remote.json.web.service.exception.NoSuchJSONWebServiceException;
 import com.liferay.portal.remote.json.web.service.web.internal.action.JSONWebServiceDiscoverAction;
 import com.liferay.portal.remote.json.web.service.web.internal.action.JSONWebServiceInvokerAction;
+import com.liferay.portal.struts.JSONAction;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,7 +36,7 @@ import java.lang.reflect.InvocationTargetException;
  * @author Igor Spasic
  * @author Raymond Augé
  */
-public class JSONWebServiceServiceAction extends JSONServiceAction {
+public class JSONWebServiceServiceAction extends JSONAction {
 
 	public JSONWebServiceServiceAction(
 		JSONWebServiceActionsManager jsonWebServiceActionsManager) {

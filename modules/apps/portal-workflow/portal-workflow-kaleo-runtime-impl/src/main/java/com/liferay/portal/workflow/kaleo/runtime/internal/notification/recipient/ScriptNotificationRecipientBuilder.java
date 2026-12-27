@@ -35,6 +35,7 @@ import org.osgi.service.component.annotations.Deactivate;
  * @author Michael C. Han
  */
 @Component(
+	configurationPid = "com.liferay.portal.workflow.configuration.WorkflowDefinitionConfiguration",
 	property = "recipient.type=SCRIPT",
 	service = NotificationRecipientBuilder.class
 )

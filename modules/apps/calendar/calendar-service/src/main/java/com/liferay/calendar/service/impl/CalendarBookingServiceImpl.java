@@ -315,13 +315,19 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 				WorkflowConstants.STATUS_APPROVED,
 				CalendarBookingWorkflowConstants.STATUS_MAYBE
 			},
-			0, max, null);
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+
+		calendarBookings = ListUtil.sort(
+			calendarBookings,
+			(calendarBooking1, calendarBooking2) -> Long.compare(
+				calendarBooking1.getStartTime(),
+				calendarBooking2.getStartTime()));
 
 		return _exportToRSS(
 			calendar.getName(themeDisplay.getLocale()),
 			calendar.getDescription(themeDisplay.getLocale()), type, version,
 			displayStyle, _portal.getLayoutFullURL(themeDisplay),
-			calendarBookings, themeDisplay);
+			ListUtil.subList(calendarBookings, 0, max), themeDisplay);
 	}
 
 	@Override
@@ -872,6 +878,13 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			calendarBookings,
 			calendarBooking -> {
 				try {
+					if (!_calendarModelResourcePermission.contains(
+							getPermissionChecker(),
+							calendarBooking.getCalendarId(), ActionKeys.VIEW)) {
+
+						return null;
+					}
+
 					return _filterCalendarBooking(calendarBooking);
 				}
 				catch (PortalException portalException) {

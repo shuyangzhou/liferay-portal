@@ -16,6 +16,7 @@ import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.context.DisplayContext;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -130,7 +131,10 @@ public class CalendarBookingCTDisplayRenderer
 				calendarBooking, displayBuilder.getLocale()),
 			false
 		).display(
-			"status", calendarBooking.getStatus()
+			"status",
+			() -> _language.get(
+				displayBuilder.getLocale(),
+				CalendarUtil.getStatusLabel(calendarBooking.getStatus()))
 		).display(
 			"starts", dateTimeFormat.format(calendarBooking.getStartTime())
 		).display(
@@ -193,6 +197,9 @@ public class CalendarBookingCTDisplayRenderer
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private Language _language;
 
 	@Reference
 	private Portal _portal;

@@ -150,10 +150,6 @@ public class CustomFDSSerializer implements FDSSerializer {
 			"dataSetToDataSetCardsSections", "dataSetToDataSetListSections",
 			"dataSetToDataSetTableSections");
 
-		if (objectEntries == null) {
-			return fdsAPIURLBuilder.build(interpolate);
-		}
-
 		String nestedFields = StringPool.BLANK;
 		int nestedFieldsDepth = 1;
 
@@ -675,9 +671,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 					customFDSSortItem.get("direction"),
 					FDSEntryItemImportPolicy.GROUP_PROXY.toString())) {
 
-				fdsSortItems.addAll(
-					_systemFDSSerializer.serializeSorts(
-						fdsName, httpServletRequest));
+				fdsSortItems.addAll(systemFDSSortItems);
 			}
 			else if (Objects.equals(
 						customFDSSortItem.get("direction"),
@@ -1725,8 +1719,18 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 		ListTypeDefinition listTypeDefinition =
 			_listTypeDefinitionLocalService.
-				getListTypeDefinitionByExternalReferenceCode(
+				fetchListTypeDefinitionByExternalReferenceCode(
 					source, PortalUtil.getCompanyId(httpServletRequest));
+
+		if (listTypeDefinition == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"No list type definition exists with the external " +
+						"reference code " + source);
+			}
+
+			return null;
+		}
 
 		List<ListTypeEntry> listTypeEntries =
 			_listTypeEntryLocalService.getListTypeEntries(

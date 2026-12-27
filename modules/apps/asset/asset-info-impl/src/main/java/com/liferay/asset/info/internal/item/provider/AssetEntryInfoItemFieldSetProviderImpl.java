@@ -9,6 +9,7 @@ import com.liferay.asset.info.item.provider.AssetEntryInfoItemFieldSetProvider;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.exception.NoSuchEntryException;
 import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.AssetTag;
@@ -357,7 +358,8 @@ public class AssetEntryInfoItemFieldSetProviderImpl
 
 		List<AssetVocabulary> groupsAssetVocabularies =
 			_assetVocabularyLocalService.getGroupsVocabularies(
-				groupsIds, itemClassName);
+				groupsIds, itemClassName,
+				AssetCategoryConstants.ALL_CLASS_TYPE_PK);
 
 		return ListUtil.filter(
 			groupsAssetVocabularies,

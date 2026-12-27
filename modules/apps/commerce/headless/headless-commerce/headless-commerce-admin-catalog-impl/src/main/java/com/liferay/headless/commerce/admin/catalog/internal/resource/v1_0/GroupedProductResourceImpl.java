@@ -18,6 +18,8 @@ import com.liferay.headless.commerce.admin.catalog.internal.util.v1_0.ProductUti
 import com.liferay.headless.commerce.admin.catalog.resource.v1_0.GroupedProductResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.portal.kernel.change.tracking.CTAware;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -44,8 +46,16 @@ public class GroupedProductResourceImpl extends BaseGroupedProductResourceImpl {
 
 	@Override
 	public void deleteGroupedProduct(Long groupedProductId) throws Exception {
-		_cpDefinitionGroupedEntryService.deleteCPDefinitionGroupedEntry(
-			groupedProductId);
+		ServiceContextThreadLocal.pushServiceContext(
+			_serviceContextHelper.getServiceContext(contextUser));
+
+		try {
+			_cpDefinitionGroupedEntryService.deleteCPDefinitionGroupedEntry(
+				groupedProductId);
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	@Override
@@ -105,15 +115,23 @@ public class GroupedProductResourceImpl extends BaseGroupedProductResourceImpl {
 			_cpDefinitionGroupedEntryService.getCPDefinitionGroupedEntry(
 				groupedProductId);
 
-		cpDefinitionGroupedEntry =
-			_cpDefinitionGroupedEntryService.updateCPDefinitionGroupedEntry(
-				cpDefinitionGroupedEntry.getCPDefinitionGroupedEntryId(),
-				GetterUtil.getDouble(
-					groupedProduct.getPriority(),
-					cpDefinitionGroupedEntry.getPriority()),
-				GetterUtil.getInteger(
-					groupedProduct.getQuantity(),
-					cpDefinitionGroupedEntry.getQuantity()));
+		ServiceContextThreadLocal.pushServiceContext(
+			_serviceContextHelper.getServiceContext(contextUser));
+
+		try {
+			cpDefinitionGroupedEntry =
+				_cpDefinitionGroupedEntryService.updateCPDefinitionGroupedEntry(
+					cpDefinitionGroupedEntry.getCPDefinitionGroupedEntryId(),
+					GetterUtil.getDouble(
+						groupedProduct.getPriority(),
+						cpDefinitionGroupedEntry.getPriority()),
+					GetterUtil.getInteger(
+						groupedProduct.getQuantity(),
+						cpDefinitionGroupedEntry.getQuantity()));
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 
 		return _toGroupedProduct(
 			cpDefinitionGroupedEntry.getCPDefinitionGroupedEntryId());
@@ -135,14 +153,7 @@ public class GroupedProductResourceImpl extends BaseGroupedProductResourceImpl {
 					externalReferenceCode);
 		}
 
-		CPDefinitionGroupedEntry cpDefinitionGroupedEntry =
-			GroupedProductUtil.addCPDefinitionGroupedEntry(
-				cpDefinition, _cpDefinitionGroupedEntryService,
-				_cpDefinitionService, groupedProduct,
-				_serviceContextHelper.getServiceContext(contextUser));
-
-		return _toGroupedProduct(
-			cpDefinitionGroupedEntry.getCPDefinitionGroupedEntryId());
+		return _addGroupedProduct(cpDefinition, groupedProduct);
 	}
 
 	@Override
@@ -158,14 +169,30 @@ public class GroupedProductResourceImpl extends BaseGroupedProductResourceImpl {
 				"Unable to find product with ID " + productId);
 		}
 
-		CPDefinitionGroupedEntry cpDefinitionGroupedEntry =
-			GroupedProductUtil.addCPDefinitionGroupedEntry(
-				cpDefinition, _cpDefinitionGroupedEntryService,
-				_cpDefinitionService, groupedProduct,
-				_serviceContextHelper.getServiceContext(contextUser));
+		return _addGroupedProduct(cpDefinition, groupedProduct);
+	}
 
-		return _toGroupedProduct(
-			cpDefinitionGroupedEntry.getCPDefinitionGroupedEntryId());
+	private GroupedProduct _addGroupedProduct(
+			CPDefinition cpDefinition, GroupedProduct groupedProduct)
+		throws Exception {
+
+		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
+			contextUser);
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try {
+			CPDefinitionGroupedEntry cpDefinitionGroupedEntry =
+				GroupedProductUtil.addCPDefinitionGroupedEntry(
+					cpDefinition, _cpDefinitionGroupedEntryService,
+					_cpDefinitionService, groupedProduct, serviceContext);
+
+			return _toGroupedProduct(
+				cpDefinitionGroupedEntry.getCPDefinitionGroupedEntryId());
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	private Page<GroupedProduct> _getGroupedProductsPage(

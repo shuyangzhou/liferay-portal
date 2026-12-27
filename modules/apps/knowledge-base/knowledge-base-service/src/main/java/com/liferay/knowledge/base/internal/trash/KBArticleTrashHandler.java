@@ -58,13 +58,7 @@ public class KBArticleTrashHandler extends BaseKBTrashHandler {
 
 		KBArticle kbArticle = kbArticleLocalService.getLatestKBArticle(classPK);
 
-		long parentKBFolderId = kbArticle.getKbFolderId();
-
-		if (parentKBFolderId <= 0) {
-			return null;
-		}
-
-		return getContainerModel(parentKBFolderId);
+		return getContainerModel(kbArticle.getKbFolderId());
 	}
 
 	@Override

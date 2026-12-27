@@ -86,6 +86,16 @@ public class CPInstanceUnitOfMeasureModelListener
 	public void onAfterRemove(CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure)
 		throws ModelListenerException {
 
+		CPInstanceUnitOfMeasure sameCPInstanceUnitOfMeasure =
+			_cpInstanceUnitOfMeasureLocalService.fetchCPInstanceUnitOfMeasure(
+				cpInstanceUnitOfMeasure.getCompanyId(),
+				cpInstanceUnitOfMeasure.getKey(),
+				cpInstanceUnitOfMeasure.getSku());
+
+		if (sameCPInstanceUnitOfMeasure != null) {
+			return;
+		}
+
 		List<CPInstanceUnitOfMeasure> cpInstanceUnitOfMeasures =
 			_cpInstanceUnitOfMeasureLocalService.getCPInstanceUnitOfMeasures(
 				cpInstanceUnitOfMeasure.getCPInstanceId(), 0, 1, null);

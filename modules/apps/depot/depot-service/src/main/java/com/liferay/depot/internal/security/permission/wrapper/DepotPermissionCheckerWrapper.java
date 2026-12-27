@@ -50,7 +50,6 @@ public class DepotPermissionCheckerWrapper extends PermissionCheckerWrapper {
 		DepotEntryLocalService depotEntryLocalService,
 		GroupLocalService groupLocalService,
 		ModelResourcePermission<DepotEntry> depotEntryModelResourcePermission,
-		ModelResourcePermission<Role> roleModelResourcePermission,
 		PermissionChecker permissionChecker, RoleLocalService roleLocalService,
 		UserGroupRoleLocalService userGroupRoleLocalService) {
 
@@ -60,7 +59,6 @@ public class DepotPermissionCheckerWrapper extends PermissionCheckerWrapper {
 		_depotEntryLocalService = depotEntryLocalService;
 		_groupLocalService = groupLocalService;
 		_depotEntryModelResourcePermission = depotEntryModelResourcePermission;
-		_roleModelResourcePermission = roleModelResourcePermission;
 		_roleLocalService = roleLocalService;
 		_userGroupRoleLocalService = userGroupRoleLocalService;
 	}
@@ -684,7 +682,6 @@ public class DepotPermissionCheckerWrapper extends PermissionCheckerWrapper {
 		_depotEntryModelResourcePermission;
 	private final GroupLocalService _groupLocalService;
 	private final RoleLocalService _roleLocalService;
-	private final ModelResourcePermission<Role> _roleModelResourcePermission;
 	private final UserGroupRoleLocalService _userGroupRoleLocalService;
 
 }

@@ -10,14 +10,13 @@ import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
 
 import com.liferay.portal.vulcan.fields.FieldsQueryParam;
 import com.liferay.portal.vulcan.fields.RestrictFieldsQueryParam;
+import com.liferay.portal.vulcan.internal.jaxrs.context.resolver.ContextResolverUtil;
 import com.liferay.portal.vulcan.jackson.databind.ser.VulcanPropertyFilter;
 
-import jakarta.ws.rs.InternalServerErrorException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
-import jakarta.ws.rs.ext.ContextResolver;
 import jakarta.ws.rs.ext.MessageBodyWriter;
 import jakarta.ws.rs.ext.Providers;
 
@@ -46,7 +45,8 @@ public abstract class BaseMessageBodyWriter
 		Class<?> clazz, Type genericType, Annotation[] annotations,
 		MediaType mediaType) {
 
-		ObjectMapper objectMapper = _getObjectMapper(clazz);
+		ObjectMapper objectMapper = ContextResolverUtil.getObjectMapper(
+			clazz, _contextType, _mediaType, _providers);
 
 		return objectMapper.canSerialize(clazz);
 	}
@@ -59,7 +59,8 @@ public abstract class BaseMessageBodyWriter
 			OutputStream outputStream)
 		throws IOException, WebApplicationException {
 
-		ObjectMapper objectMapper = _getObjectMapper(clazz);
+		ObjectMapper objectMapper = ContextResolverUtil.getObjectMapper(
+			clazz, _contextType, _mediaType, _providers);
 
 		objectMapper.writer(
 			_getSimpleFilterProvider()
@@ -68,22 +69,6 @@ public abstract class BaseMessageBodyWriter
 		);
 
 		outputStream.flush();
-	}
-
-	private ObjectMapper _getObjectMapper(Class<?> clazz) {
-		ContextResolver<? extends ObjectMapper> contextResolver =
-			_providers.getContextResolver(_contextType, _mediaType);
-
-		if (contextResolver != null) {
-			ObjectMapper objectMapper = contextResolver.getContext(clazz);
-
-			if (objectMapper != null) {
-				return objectMapper;
-			}
-		}
-
-		throw new InternalServerErrorException(
-			"Unable to generate object mapper for class " + clazz);
 	}
 
 	private SimpleFilterProvider _getSimpleFilterProvider() {

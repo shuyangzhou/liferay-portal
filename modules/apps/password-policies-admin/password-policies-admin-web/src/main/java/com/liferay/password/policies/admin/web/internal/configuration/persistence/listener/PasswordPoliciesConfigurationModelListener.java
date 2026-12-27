@@ -8,6 +8,7 @@ package com.liferay.password.policies.admin.web.internal.configuration.persisten
 import com.liferay.password.policies.admin.web.internal.configuration.PasswordPoliciesConfiguration;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
@@ -54,6 +55,10 @@ public class PasswordPoliciesConfigurationModelListener
 	}
 
 	private void _validateDurations(Long[] durations) throws Exception {
+		if (ArrayUtil.isEmpty(durations)) {
+			return;
+		}
+
 		for (long duration : durations) {
 			if (duration < 0) {
 				String message = ResourceBundleUtil.getString(

@@ -507,7 +507,7 @@ public class CPDefinitionSpecificationOptionValueLocalServiceImpl
 						).or(
 							CPSpecificationOptionTable.INSTANCE.visible.eq(
 								false)
-						);
+						).withParentheses();
 				}
 			);
 	}

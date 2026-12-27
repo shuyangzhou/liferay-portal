@@ -823,13 +823,6 @@ public class DispatchTriggerLocalServiceTest {
 		}
 
 		@Override
-		public Serializable getLocalCacheResult(
-			Class<?> clazz, Serializable primaryKey) {
-
-			return _entityCache.getLocalCacheResult(clazz, primaryKey);
-		}
-
-		@Override
 		public PortalCache<Serializable, Serializable> getPortalCache(
 			Class<?> clazz) {
 
@@ -843,11 +836,6 @@ public class DispatchTriggerLocalServiceTest {
 		@Override
 		public Serializable getResult(Class<?> clazz, Serializable primaryKey) {
 			return _entityCache.getResult(clazz, primaryKey);
-		}
-
-		@Override
-		public void invalidate() {
-			_entityCache.invalidate();
 		}
 
 		@Override

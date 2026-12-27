@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
@@ -61,7 +62,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -123,11 +123,8 @@ public class DeleteFormInstanceRecordMVCActionCommandTest {
 		Bundle bundle = FrameworkUtil.getBundle(
 			DeleteFormInstanceRecordMVCActionCommandTest.class);
 
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		_serviceRegistration = bundleContext.registerService(
-			(Class<ModelListener<DDMFormInstanceRecord>>)
-				(Class<?>)ModelListener.class,
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			bundle.getBundleContext(),
 			new BaseModelListener<DDMFormInstanceRecord>() {
 
 				@Override

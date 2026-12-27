@@ -13,7 +13,8 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
-import com.liferay.portal.workflow.MyWorkflowTasksControlPanelEntry;
+import com.liferay.portal.kernel.workflow.WorkflowTaskManagerUtil;
+import com.liferay.portal.workflow.WorkflowControlPanelEntry;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -24,8 +25,7 @@ import org.osgi.service.component.annotations.Component;
 	property = "jakarta.portlet.name=" + PortletKeys.MY_WORKFLOW_TASK,
 	service = ControlPanelEntry.class
 )
-public class MyWorkflowTaskControlPanelEntry
-	extends MyWorkflowTasksControlPanelEntry {
+public class MyWorkflowTaskControlPanelEntry extends WorkflowControlPanelEntry {
 
 	@Override
 	protected boolean hasAccessPermissionExplicitlyGranted(
@@ -41,6 +41,31 @@ public class MyWorkflowTaskControlPanelEntry
 		}
 
 		return super.hasAccessPermissionExplicitlyGranted(
+			permissionChecker, group, portlet);
+	}
+
+	@Override
+	protected boolean hasPermissionImplicitlyGranted(
+			PermissionChecker permissionChecker, Group group, Portlet portlet)
+		throws Exception {
+
+		int count = WorkflowTaskManagerUtil.getWorkflowTaskCountByUser(
+			permissionChecker.getCompanyId(), permissionChecker.getUserId(),
+			null);
+
+		if (count > 0) {
+			return true;
+		}
+
+		count = WorkflowTaskManagerUtil.getWorkflowTaskCountByUserRoles(
+			permissionChecker.getCompanyId(), permissionChecker.getUserId(),
+			null);
+
+		if (count > 0) {
+			return true;
+		}
+
+		return super.hasPermissionImplicitlyGranted(
 			permissionChecker, group, portlet);
 	}
 

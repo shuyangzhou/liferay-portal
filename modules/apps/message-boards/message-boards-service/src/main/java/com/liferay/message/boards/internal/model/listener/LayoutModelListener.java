@@ -21,13 +21,9 @@ import org.osgi.service.component.annotations.Reference;
 public class LayoutModelListener extends BaseModelListener<Layout> {
 
 	@Override
-	public void onAfterCreate(Layout layout) throws ModelListenerException {
-	}
-
-	@Override
 	public void onBeforeRemove(Layout layout) throws ModelListenerException {
 		try {
-			commentManager.deleteDiscussion(
+			_commentManager.deleteDiscussion(
 				Layout.class.getName(), layout.getPlid());
 		}
 		catch (Exception exception) {
@@ -36,6 +32,6 @@ public class LayoutModelListener extends BaseModelListener<Layout> {
 	}
 
 	@Reference
-	protected CommentManager commentManager;
+	private CommentManager _commentManager;
 
 }

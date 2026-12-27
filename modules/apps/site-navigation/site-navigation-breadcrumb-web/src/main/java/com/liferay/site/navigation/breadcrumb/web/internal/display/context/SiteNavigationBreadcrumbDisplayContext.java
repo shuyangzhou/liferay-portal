@@ -75,57 +75,23 @@ public class SiteNavigationBreadcrumbDisplayContext {
 	}
 
 	public long getDisplayStyleGroupId() {
-		if (_displayStyleGroupId != null) {
-			return _displayStyleGroupId;
+		Group group = _getDisplayStyleGroup();
+
+		if (group == null) {
+			return _themeDisplay.getScopeGroupId();
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_siteNavigationBreadcrumbPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				_themeDisplay.getCompanyId());
-		}
-
-		if (group != null) {
-			_displayStyleGroupId = group.getGroupId();
-		}
-		else {
-			_displayStyleGroupId = _themeDisplay.getScopeGroupId();
-		}
-
-		return _displayStyleGroupId;
+		return group.getGroupId();
 	}
 
 	public String getDisplayStyleGroupKey() {
-		if (Validator.isNotNull(_displayStyleGroupKey)) {
-			return _displayStyleGroupKey;
+		Group group = _getDisplayStyleGroup();
+
+		if (group == null) {
+			return StringPool.BLANK;
 		}
 
-		String displayStyleGroupExternalReferenceCode =
-			_siteNavigationBreadcrumbPortletInstanceConfiguration.
-				displayStyleGroupExternalReferenceCode();
-
-		Group group = _themeDisplay.getScopeGroup();
-
-		if (Validator.isNotNull(displayStyleGroupExternalReferenceCode)) {
-			group = GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
-				displayStyleGroupExternalReferenceCode,
-				_themeDisplay.getCompanyId());
-		}
-
-		if (group != null) {
-			_displayStyleGroupKey = group.getGroupKey();
-		}
-		else {
-			_displayStyleGroupKey = StringPool.BLANK;
-		}
-
-		return _displayStyleGroupKey;
+		return group.getGroupKey();
 	}
 
 	public String getPortletResource() {
@@ -220,10 +186,31 @@ public class SiteNavigationBreadcrumbDisplayContext {
 		return StringPool.BLANK;
 	}
 
+	private Group _getDisplayStyleGroup() {
+		if (_displayStyleGroup != null) {
+			return _displayStyleGroup;
+		}
+
+		String displayStyleGroupExternalReferenceCode =
+			_siteNavigationBreadcrumbPortletInstanceConfiguration.
+				displayStyleGroupExternalReferenceCode();
+
+		if (Validator.isNull(displayStyleGroupExternalReferenceCode)) {
+			_displayStyleGroup = _themeDisplay.getScopeGroup();
+		}
+		else {
+			_displayStyleGroup =
+				GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
+					displayStyleGroupExternalReferenceCode,
+					_themeDisplay.getCompanyId());
+		}
+
+		return _displayStyleGroup;
+	}
+
 	private List<BreadcrumbEntry> _breadcrumbEntries;
 	private String _displayStyle;
-	private Long _displayStyleGroupId;
-	private String _displayStyleGroupKey;
+	private Group _displayStyleGroup;
 	private final HttpServletRequest _httpServletRequest;
 	private final HttpServletResponse _httpServletResponse;
 	private String _portletResource;

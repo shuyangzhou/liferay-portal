@@ -84,7 +84,9 @@ public class CTSchemaVersionLocalServiceImpl
 			CTSettingsConfiguration ctSettingsConfiguration =
 				_configurationProvider.getCompanyConfiguration(
 					CTSettingsConfiguration.class,
-					CompanyThreadLocal.getCompanyId());
+					(ctSchemaVersion == null) ?
+						CompanyThreadLocal.getCompanyId() :
+							ctSchemaVersion.getCompanyId());
 
 			if (!ctSettingsConfiguration.schemaVersionCheckEnabled()) {
 				return true;
@@ -105,9 +107,6 @@ public class CTSchemaVersionLocalServiceImpl
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
 		if (releases.size() != schemaContext.size()) {
-			ctSchemaVersionLocalService.addLatestCTSchemaVersion(
-				ctSchemaVersion.getCompanyId());
-
 			return false;
 		}
 

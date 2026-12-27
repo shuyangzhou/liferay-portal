@@ -87,6 +87,10 @@ public class PatcherScanUtil {
 			patcherProjectVersionIdPatcherFixIdsMap.putAll(
 				otherPatcherProjectVersionIdPatcherFixIdsMap);
 
+			if (patcherBuildTickets.isEmpty()) {
+				return patcherProjectVersionIdPatcherFixIdsMap;
+			}
+
 			Object[] arguments = {
 				patcherBuild.getPatcherProductVersionId(),
 				patcherProjectVersionId,
@@ -213,8 +217,11 @@ public class PatcherScanUtil {
 				PatcherFix curPatcherFix2 =
 					PatcherFixLocalServiceUtil.getPatcherFix(curPatcherFixId2);
 
-				if (!curPatcherFix1Tickets.containsAll(
-						PatcherUtil.getTickets(curPatcherFix2.getName()))) {
+				List<String> curPatcherFix2Tickets = PatcherUtil.getTickets(
+					curPatcherFix2.getName());
+
+				if (!curPatcherFix1Tickets.containsAll(curPatcherFix2Tickets) ||
+					curPatcherFix2Tickets.containsAll(curPatcherFix1Tickets)) {
 
 					continue;
 				}

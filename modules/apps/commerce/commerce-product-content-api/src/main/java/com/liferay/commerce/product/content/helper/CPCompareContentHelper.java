@@ -15,9 +15,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
-
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
@@ -65,10 +62,6 @@ public interface CPCompareContentHelper {
 	public String getDefaultImageFileURL(
 			long commerceAccountId, long cpDefinitionId)
 		throws PortalException;
-
-	public String getDeleteCompareProductURL(
-		long cpDefinitionId, RenderRequest renderRequest,
-		RenderResponse renderResponse);
 
 	public String getDimensionCPMeasurementUnitName(
 		long groupId, Locale locale);

@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
-import com.liferay.portal.kernel.security.permission.PermissionConversionFilter;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.model.impl.PermissionImpl;
@@ -32,13 +31,6 @@ public class PermissionConverterImpl implements PermissionConverter {
 
 	@Override
 	public List<Permission> convertPermissions(Role role) {
-		return convertPermissions(role, null);
-	}
-
-	@Override
-	public List<Permission> convertPermissions(
-		Role role, PermissionConversionFilter permissionConversionFilter) {
-
 		int[] scopes = new int[0];
 
 		if (role.getType() == RoleConstants.TYPE_REGULAR) {
@@ -73,12 +65,6 @@ public class PermissionConverterImpl implements PermissionConverter {
 				role.getRoleId(), scopes, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
 		for (ResourcePermission resourcePermission : resourcePermissions) {
-			if ((permissionConversionFilter != null) &&
-				!permissionConversionFilter.accept(role, resourcePermission)) {
-
-				continue;
-			}
-
 			List<ResourceAction> resourceActions =
 				_resourceActionLocalService.getResourceActions(
 					resourcePermission.getName());

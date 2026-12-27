@@ -282,14 +282,6 @@ public interface TrashHandler {
 	 */
 	public String getRootContainerModelName();
 
-	/**
-	 * Returns the name of the subcontainer model (e.g. for a folder the
-	 * subcontainer model name may be "subfolder").
-	 *
-	 * @return the name of the subcontainer model
-	 */
-	public String getSubcontainerModelName();
-
 	public String getSystemEventClassName();
 
 	/**

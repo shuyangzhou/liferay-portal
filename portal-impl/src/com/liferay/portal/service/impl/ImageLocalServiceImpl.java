@@ -124,7 +124,7 @@ public class ImageLocalServiceImpl extends ImageLocalServiceBaseImpl {
 		}
 
 		image = updateImage(
-			_getImageCompanyId(imageId), counterLocalService.increment(),
+			_getImageCompanyId(image, imageId), counterLocalService.increment(),
 			bytes);
 
 		deleteImage(imageId);
@@ -279,9 +279,7 @@ public class ImageLocalServiceImpl extends ImageLocalServiceBaseImpl {
 		return imageId + StringPool.PERIOD + type;
 	}
 
-	private long _getImageCompanyId(long imageId) {
-		Image image = fetchImage(imageId);
-
+	private long _getImageCompanyId(Image image, long imageId) {
 		if (image == null) {
 			if (_log.isWarnEnabled()) {
 				_log.warn(

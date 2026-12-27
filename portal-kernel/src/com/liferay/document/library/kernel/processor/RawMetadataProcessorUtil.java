@@ -7,7 +7,6 @@ package com.liferay.document.library.kernel.processor;
 
 import com.liferay.document.library.kernel.model.DLProcessorConstants;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 
 /**
@@ -24,22 +23,6 @@ import com.liferay.portal.kernel.repository.model.FileVersion;
  * @author Miguel Pastor
  */
 public class RawMetadataProcessorUtil {
-
-	public static void cleanUp(FileEntry fileEntry) {
-		RawMetadataProcessor rawMetadataProcessor = getRawMetadataProcessor();
-
-		if (rawMetadataProcessor != null) {
-			rawMetadataProcessor.cleanUp(fileEntry);
-		}
-	}
-
-	public static void cleanUp(FileVersion fileVersion) {
-		RawMetadataProcessor rawMetadataProcessor = getRawMetadataProcessor();
-
-		if (rawMetadataProcessor != null) {
-			rawMetadataProcessor.cleanUp(fileVersion);
-		}
-	}
 
 	/**
 	 * Generates the raw metadata associated with the file entry.
@@ -72,16 +55,6 @@ public class RawMetadataProcessorUtil {
 		return rawMetadataProcessor.isSupported(fileVersion);
 	}
 
-	public static boolean isSupported(String mimeType) {
-		RawMetadataProcessor rawMetadataProcessor = getRawMetadataProcessor();
-
-		if (rawMetadataProcessor == null) {
-			return false;
-		}
-
-		return rawMetadataProcessor.isSupported(mimeType);
-	}
-
 	/**
 	 * Saves the raw metadata present in the file version.
 	 *
@@ -95,24 +68,6 @@ public class RawMetadataProcessorUtil {
 
 		if (rawMetadataProcessor != null) {
 			rawMetadataProcessor.saveMetadata(fileVersion);
-		}
-	}
-
-	/**
-	 * Launches extraction of raw metadata from the file version.
-	 *
-	 * <p>
-	 * The raw metadata extraction is done asynchronously.
-	 * </p>
-	 *
-	 * @param fileVersion the latest file version from which the raw metadata is
-	 *        to be generated
-	 */
-	public static void trigger(FileVersion fileVersion) {
-		RawMetadataProcessor rawMetadataProcessor = getRawMetadataProcessor();
-
-		if (rawMetadataProcessor != null) {
-			rawMetadataProcessor.trigger(fileVersion);
 		}
 	}
 

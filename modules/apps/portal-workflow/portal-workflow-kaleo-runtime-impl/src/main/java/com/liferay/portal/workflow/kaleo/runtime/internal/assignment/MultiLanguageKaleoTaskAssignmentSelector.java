@@ -7,17 +7,20 @@ package com.liferay.portal.workflow.kaleo.runtime.internal.assignment;
 
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.workflow.WorkflowException;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskAssignment;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskInstanceToken;
 import com.liferay.portal.workflow.kaleo.runtime.ExecutionContext;
 import com.liferay.portal.workflow.kaleo.runtime.assignment.BaseKaleoTaskAssignmentSelector;
 import com.liferay.portal.workflow.kaleo.runtime.assignment.KaleoTaskAssignmentSelector;
 import com.liferay.portal.workflow.kaleo.runtime.assignment.ScriptingAssigneeSelector;
+import com.liferay.portal.workflow.kaleo.runtime.constants.AssigneeConstants;
 import com.liferay.portal.workflow.kaleo.runtime.internal.configuration.WorkflowTaskScriptConfiguration;
 import com.liferay.portal.workflow.kaleo.runtime.internal.util.ServiceSelectorUtil;
 import com.liferay.portal.workflow.kaleo.service.KaleoInstanceLocalService;
@@ -25,6 +28,7 @@ import com.liferay.portal.workflow.kaleo.service.KaleoInstanceLocalService;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -79,9 +83,23 @@ public class MultiLanguageKaleoTaskAssignmentSelector
 		}
 
 		if (kaleoTaskAssignments == null) {
-			kaleoTaskAssignments = getKaleoTaskAssignments(
-				scriptingAssigneeSelector.getAssignees(
-					executionContext, kaleoTaskAssignment));
+			Map<String, ?> results = scriptingAssigneeSelector.getAssignees(
+				executionContext, kaleoTaskAssignment);
+
+			if ((results.get(AssigneeConstants.ROLES) == null) &&
+				(results.get(AssigneeConstants.USER) == null) &&
+				(results.get(AssigneeConstants.USERS) == null)) {
+
+				throw new WorkflowException(
+					StringBundler.concat(
+						"The scripted assignment of task \"",
+						kaleoTaskInstanceToken.getKaleoTaskName(),
+						"\" must set \"", AssigneeConstants.ROLES, "\", \"",
+						AssigneeConstants.USER, "\", or \"",
+						AssigneeConstants.USERS, "\""));
+			}
+
+			kaleoTaskAssignments = getKaleoTaskAssignments(results);
 
 			if (scriptedAssignmentCacheExpirationTime > 0) {
 				_portalCache.put(

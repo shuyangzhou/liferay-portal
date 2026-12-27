@@ -161,8 +161,6 @@ public abstract class BaseSearchFacet implements SearchFacet {
 
 		FacetConfiguration facetConfiguration = new FacetConfiguration();
 
-		facetConfiguration.setClassName(facetJSONObject.getString("className"));
-
 		if (facetJSONObject.has("data")) {
 			facetConfiguration.setDataJSONObject(
 				facetJSONObject.getJSONObject("data"));

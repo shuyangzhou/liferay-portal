@@ -208,11 +208,11 @@ public class ActionUtil {
 			String value = ParamUtil.getString(
 				actionRequest, property, themeSetting.getValue());
 
-			if ((!isLayout ||
-				 Objects.equals(
-					 value,
-					 layout.getDefaultThemeSetting(key, "regular", false))) &&
-				(isLayout || value.equals(themeSetting.getValue()))) {
+			if (Objects.equals(
+					value,
+					isLayout ?
+						layout.getDefaultThemeSetting(key, "regular", false) :
+							themeSetting.getValue())) {
 
 				continue;
 			}

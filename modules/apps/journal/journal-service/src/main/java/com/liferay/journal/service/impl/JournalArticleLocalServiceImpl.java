@@ -3606,7 +3606,7 @@ public class JournalArticleLocalServiceImpl
 		List<ObjectValuePair<Long, Integer>> articleVersionStatusOVPs =
 			new ArrayList<>();
 
-		if ((versionArticles != null) && !versionArticles.isEmpty()) {
+		if (!versionArticles.isEmpty()) {
 			articleVersionStatusOVPs = getArticleVersionStatuses(
 				versionArticles);
 		}
@@ -3648,10 +3648,6 @@ public class JournalArticleLocalServiceImpl
 		articleResource.setArticleId(trashArticleId);
 
 		_journalArticleResourcePersistence.update(articleResource);
-
-		article.setArticleId(trashArticleId);
-
-		article = journalArticlePersistence.update(article);
 
 		// Asset
 
@@ -3852,10 +3848,6 @@ public class JournalArticleLocalServiceImpl
 
 			article = articleVersion;
 		}
-
-		article.setArticleId(trashArticleId);
-
-		article = journalArticlePersistence.update(article);
 
 		JournalArticleResource articleResource =
 			_journalArticleResourcePersistence.fetchByPrimaryKey(
@@ -4550,12 +4542,8 @@ public class JournalArticleLocalServiceImpl
 			displayDateMonth = displayCal.get(Calendar.MONTH);
 			displayDateDay = displayCal.get(Calendar.DATE);
 			displayDateYear = displayCal.get(Calendar.YEAR);
-			displayDateHour = displayCal.get(Calendar.HOUR);
+			displayDateHour = displayCal.get(Calendar.HOUR_OF_DAY);
 			displayDateMinute = displayCal.get(Calendar.MINUTE);
-
-			if (displayCal.get(Calendar.AM_PM) == Calendar.PM) {
-				displayDateHour += 12;
-			}
 		}
 
 		Date expirationDate = article.getExpirationDate();
@@ -4576,14 +4564,10 @@ public class JournalArticleLocalServiceImpl
 			expirationDateMonth = expirationCal.get(Calendar.MONTH);
 			expirationDateDay = expirationCal.get(Calendar.DATE);
 			expirationDateYear = expirationCal.get(Calendar.YEAR);
-			expirationDateHour = expirationCal.get(Calendar.HOUR);
+			expirationDateHour = expirationCal.get(Calendar.HOUR_OF_DAY);
 			expirationDateMinute = expirationCal.get(Calendar.MINUTE);
 
 			neverExpire = false;
-
-			if (expirationCal.get(Calendar.AM_PM) == Calendar.PM) {
-				expirationDateHour += 12;
-			}
 		}
 
 		Date reviewDate = article.getReviewDate();
@@ -4604,14 +4588,10 @@ public class JournalArticleLocalServiceImpl
 			reviewDateMonth = reviewCal.get(Calendar.MONTH);
 			reviewDateDay = reviewCal.get(Calendar.DATE);
 			reviewDateYear = reviewCal.get(Calendar.YEAR);
-			reviewDateHour = reviewCal.get(Calendar.HOUR);
+			reviewDateHour = reviewCal.get(Calendar.HOUR_OF_DAY);
 			reviewDateMinute = reviewCal.get(Calendar.MINUTE);
 
 			neverReview = false;
-
-			if (reviewCal.get(Calendar.AM_PM) == Calendar.PM) {
-				reviewDateHour += 12;
-			}
 		}
 
 		return journalArticleLocalService.updateArticle(
@@ -5137,10 +5117,12 @@ public class JournalArticleLocalServiceImpl
 			article = setArticlesExpirationDate(article);
 		}
 
-		if (hasModifiedLatestApprovedVersion(
+		boolean modifiedLatestApprovedVersion =
+			hasModifiedLatestApprovedVersion(
 				article.getGroupId(), article.getArticleId(),
-				article.getVersion())) {
+				article.getVersion());
 
+		if (modifiedLatestApprovedVersion) {
 			if (status == WorkflowConstants.STATUS_APPROVED) {
 				updateUrlTitles(
 					article.getGroupId(), article.getArticleId(),
@@ -5290,7 +5272,10 @@ public class JournalArticleLocalServiceImpl
 
 		if ((!group.isStaged() || group.isStagingGroup()) &&
 			!((oldStatus == WorkflowConstants.STATUS_PENDING) &&
-			  action.equals("move_to_trash"))) {
+			  action.equals("move_to_trash")) &&
+			!(action.equals("expired") &&
+			  ((oldStatus == WorkflowConstants.STATUS_DRAFT) ||
+			   !modifiedLatestApprovedVersion))) {
 
 			notifySubscribers(
 				user.getUserId(), article, action, serviceContext);
@@ -5533,8 +5518,9 @@ public class JournalArticleLocalServiceImpl
 								ArticleVersionComparator.getInstance(true));
 
 						for (JournalArticle currentArticle : currentArticles) {
-							if (currentArticle.getVersion() >=
-									article.getVersion()) {
+							if (currentArticle.isExpired() ||
+								(currentArticle.getVersion() >=
+									article.getVersion())) {
 
 								continue;
 							}
@@ -5547,13 +5533,11 @@ public class JournalArticleLocalServiceImpl
 							currentArticle = journalArticlePersistence.update(
 								currentArticle);
 
-							if (indexer != null) {
-								indexer.reindex(currentArticle, false);
+							if (indexer == null) {
+								continue;
 							}
 
-							notifySubscribers(
-								0, currentArticle, "expired",
-								new ServiceContext());
+							indexer.reindex(currentArticle, false);
 						}
 					}
 
@@ -5562,12 +5546,17 @@ public class JournalArticleLocalServiceImpl
 					article = journalArticleLocalService.updateJournalArticle(
 						article);
 
-					sendEmail(
-						article, _getArticleURL(article), "expired",
-						new ServiceContext());
+					if (hasModifiedLatestApprovedVersion(
+							article.getGroupId(), article.getArticleId(),
+							article.getVersion())) {
 
-					notifySubscribers(
-						0, article, "expired", new ServiceContext());
+						sendEmail(
+							article, _getArticleURL(article), "expired",
+							new ServiceContext());
+
+						notifySubscribers(
+							0, article, "expired", new ServiceContext());
+					}
 
 					updatePreviousApprovedArticle(article);
 
@@ -6159,22 +6148,6 @@ public class JournalArticleLocalServiceImpl
 				JournalServiceConfiguration.class, companyId);
 
 		return journalServiceConfiguration.expireAllArticleVersionsEnabled();
-	}
-
-	protected boolean isReindexAllArticleVersions() {
-		try {
-			JournalServiceConfiguration journalServiceConfiguration =
-				configurationProvider.getCompanyConfiguration(
-					JournalServiceConfiguration.class,
-					CompanyThreadLocal.getCompanyId());
-
-			return journalServiceConfiguration.indexAllArticleVersionsEnabled();
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-		}
-
-		return false;
 	}
 
 	protected void notifySubscribers(

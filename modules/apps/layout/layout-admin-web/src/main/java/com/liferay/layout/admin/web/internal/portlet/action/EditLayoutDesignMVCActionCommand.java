@@ -339,9 +339,6 @@ public class EditLayoutDesignMVCActionCommand extends BaseMVCActionCommand {
 			layoutTypeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			layoutTypeSettingsUnicodeProperties.putAll(
-				layout.getTypeSettingsProperties());
-
 			if (layout.isDraftLayout()) {
 				layoutTypeSettingsUnicodeProperties.put(
 					LayoutTypeSettingsConstants.

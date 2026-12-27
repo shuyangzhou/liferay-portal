@@ -138,10 +138,6 @@ public class DDMFormLayout implements Serializable {
 	}
 
 	public void setDDMFormFields(List<DDMFormField> ddmFormFields) {
-		for (DDMFormField ddmFormField : ddmFormFields) {
-			ddmFormField.setDDMFormLayout(this);
-		}
-
 		_ddmFormFields = ddmFormFields;
 	}
 

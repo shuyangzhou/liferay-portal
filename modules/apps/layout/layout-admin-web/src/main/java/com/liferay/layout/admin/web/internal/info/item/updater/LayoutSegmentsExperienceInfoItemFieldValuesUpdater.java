@@ -9,9 +9,7 @@ import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.updater.InfoItemFieldValuesUpdater;
 import com.liferay.layout.admin.web.internal.util.LayoutInfoItemFieldValuesUpdaterUtil;
-import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Layout;
+import com.liferay.layout.admin.web.internal.util.SegmentsExperienceLayoutUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.segments.model.SegmentsExperience;
 
@@ -35,32 +33,11 @@ public class LayoutSegmentsExperienceInfoItemFieldValuesUpdater
 
 		LayoutInfoItemFieldValuesUpdaterUtil.updateFromInfoItemFieldValues(
 			_fragmentEntryLinkLocalService, infoItemFieldValues,
-			_getLayout(segmentsExperience), _layoutLocalService,
-			segmentsExperience.getSegmentsExperienceId());
+			SegmentsExperienceLayoutUtil.getLayout(
+				_layoutLocalService, segmentsExperience),
+			_layoutLocalService, segmentsExperience.getSegmentsExperienceId());
 
 		return segmentsExperience;
-	}
-
-	private Layout _getLayout(SegmentsExperience segmentsExperience) {
-		try {
-			Layout layout = _layoutLocalService.getLayout(
-				segmentsExperience.getPlid());
-
-			if (layout.isDraftLayout()) {
-				return layout;
-			}
-
-			Layout draftLayout = layout.fetchDraftLayout();
-
-			if (draftLayout != null) {
-				return draftLayout;
-			}
-
-			return layout;
-		}
-		catch (PortalException portalException) {
-			return ReflectionUtil.throwException(portalException);
-		}
 	}
 
 	@Reference

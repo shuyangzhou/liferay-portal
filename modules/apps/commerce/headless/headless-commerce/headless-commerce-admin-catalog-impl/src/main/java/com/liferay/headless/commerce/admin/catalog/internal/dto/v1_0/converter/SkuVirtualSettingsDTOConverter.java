@@ -15,9 +15,11 @@ import com.liferay.commerce.product.type.virtual.constants.VirtualCPTypeConstant
 import com.liferay.commerce.product.type.virtual.model.CPDVirtualSettingFileEntry;
 import com.liferay.commerce.product.type.virtual.model.CPDefinitionVirtualSetting;
 import com.liferay.commerce.product.type.virtual.service.CPDefinitionVirtualSettingService;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.SkuVirtualSettings;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.SkuVirtualSettingsFileEntry;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Status;
+import com.liferay.headless.commerce.admin.catalog.internal.util.FileEntryUtil;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -235,6 +237,18 @@ public class SkuVirtualSettingsDTOConverter
 			cpdVirtualSettingFileEntries,
 			cpdVirtualSettingFileEntry -> new SkuVirtualSettingsFileEntry() {
 				{
+					setAttachment(
+						() -> {
+							long fileEntryId =
+								cpdVirtualSettingFileEntry.getFileEntryId();
+
+							if (fileEntryId == 0) {
+								return null;
+							}
+
+							return FileEntryUtil.getBase64EncodedContent(
+								_dlAppLocalService.fetchFileEntry(fileEntryId));
+						});
 					setSrc(
 						() -> {
 							long fileEntryId =
@@ -285,6 +299,9 @@ public class SkuVirtualSettingsDTOConverter
 
 	@Reference
 	private CPInstanceService _cpInstanceService;
+
+	@Reference
+	private DLAppLocalService _dlAppLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

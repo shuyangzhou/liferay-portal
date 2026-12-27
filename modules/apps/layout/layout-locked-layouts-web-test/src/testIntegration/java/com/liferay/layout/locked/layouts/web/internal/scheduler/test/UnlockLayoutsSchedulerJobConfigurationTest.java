@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.test.portlet.MockActionRequest;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -83,6 +84,15 @@ public class UnlockLayoutsSchedulerJobConfigurationTest {
 			lock.getLockId(), true, true, 100, _LOCK_MINUTE_ADDITION + 1, lock);
 		_testUnlockLayouts(
 			lock.getLockId(), true, true, 100, _LOCK_MINUTE_ADDITION - 1, null);
+
+		lock = _getLock();
+
+		_testUnlockLayouts(
+			lock.getLockId(), false, true, 1, _LOCK_MINUTE_ADDITION + 1, lock);
+		_testUnlockLayouts(
+			lock.getLockId(), false, true, 1, _LOCK_MINUTE_ADDITION - 1, null);
+
+		_testUnlockLayoutsWithMissingLayout();
 	}
 
 	private Layout _getDraftLayout() throws Exception {
@@ -184,6 +194,15 @@ public class UnlockLayoutsSchedulerJobConfigurationTest {
 
 			Assert.assertEquals(expectedLock, lock);
 		}
+	}
+
+	private void _testUnlockLayoutsWithMissingLayout() throws Exception {
+		Lock lock = _lockLocalService.lock(
+			TestPropsValues.getUserId(), Layout.class.getName(),
+			RandomTestUtil.randomLong(), RandomTestUtil.randomString(), false,
+			Time.DAY);
+
+		_testUnlockLayouts(lock.getLockId(), true, true, 1, 1, null);
 	}
 
 	private static final int _LOCK_MINUTE_ADDITION = 10;

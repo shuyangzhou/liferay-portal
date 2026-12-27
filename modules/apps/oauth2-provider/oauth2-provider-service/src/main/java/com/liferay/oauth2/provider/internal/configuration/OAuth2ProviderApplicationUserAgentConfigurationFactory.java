@@ -39,8 +39,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	configurationPid = "com.liferay.oauth2.provider.configuration.OAuth2ProviderApplicationUserAgentConfiguration",
-	configurationPolicy = ConfigurationPolicy.REQUIRE,
-	property = "_portalK8sConfigMapModifier.cardinality.minimum=1", service = {}
+	configurationPolicy = ConfigurationPolicy.REQUIRE, service = {}
 )
 public class OAuth2ProviderApplicationUserAgentConfigurationFactory
 	extends BaseConfigurationFactory {

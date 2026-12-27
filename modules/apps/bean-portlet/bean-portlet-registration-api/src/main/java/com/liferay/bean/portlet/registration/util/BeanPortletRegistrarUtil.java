@@ -120,7 +120,7 @@ public class BeanPortletRegistrarUtil {
 		URL displayDescriptorURL = bundle.getEntry(
 			"WEB-INF/liferay-display.xml");
 
-		Map<String, String> descriptorDisplayCategories =
+		Map<String, Set<String>> descriptorDisplayCategories =
 			Collections.emptyMap();
 
 		if (displayDescriptorURL != null) {
@@ -202,11 +202,12 @@ public class BeanPortletRegistrarUtil {
 
 		_addBeanFiltersFromDiscoveredClasses(beanFilters, discoveredClasses);
 
+		_applyPortletApplication(beanApp, discoveredClasses);
+
 		_addBeanPortletsFromDiscoveredClasses(
-			beanApp, beanPortletMethodFactory, beanPortlets,
-			descriptorDisplayCategories, descriptorLiferayConfigurations,
-			discoveredClasses, portletBeanMethodsFunction,
-			preferencesValidatorFunction);
+			beanPortletMethodFactory, beanPortlets, descriptorDisplayCategories,
+			descriptorLiferayConfigurations, discoveredClasses,
+			portletBeanMethodsFunction, preferencesValidatorFunction);
 
 		_addBeanPortletsFromScannedMethods(
 			beanPortlets, discoveredBeanMethods, descriptorDisplayCategories,
@@ -425,10 +426,9 @@ public class BeanPortletRegistrarUtil {
 	}
 
 	private static void _addBeanPortlet(
-		BeanApp beanApp,
 		Map<BeanPortletMethodType, List<BeanPortletMethod>> beanMethodMap,
 		Map<String, BeanPortlet> beanPortlets,
-		Map<String, String> descriptorDisplayCategories,
+		Map<String, Set<String>> descriptorDisplayCategories,
 		Map<String, Map<String, Set<String>>> descriptorLiferayConfigurations,
 		Class<?> discoveredClass, Set<Class<?>> discoveredClasses,
 		PortletConfiguration portletConfiguration,
@@ -443,134 +443,6 @@ public class BeanPortletRegistrarUtil {
 
 			return;
 		}
-
-		PortletApplication portletApplication = null;
-
-		for (Class<?> clazz : discoveredClasses) {
-			PortletApplication discoveredPortletApplication =
-				clazz.getAnnotation(PortletApplication.class);
-
-			if (discoveredPortletApplication == null) {
-				continue;
-			}
-
-			if (portletApplication == null) {
-				portletApplication = discoveredPortletApplication;
-			}
-			else {
-				_log.error(
-					"Found more than one @PortletApplication annotation");
-			}
-		}
-
-		if (portletApplication == null) {
-			portletApplication = _portletApplication;
-		}
-
-		String specVersion = GetterUtil.getString(
-			portletApplication.version(), "3.0");
-
-		if (Validator.isNotNull(beanApp.getSpecVersion())) {
-			specVersion = beanApp.getSpecVersion();
-		}
-
-		String defaultNamespace = portletApplication.defaultNamespaceURI();
-
-		if (Validator.isNotNull(beanApp.getDefaultNamespace())) {
-			defaultNamespace = beanApp.getDefaultNamespace();
-		}
-
-		List<Event> events = new ArrayList<>(beanApp.getEvents());
-
-		events.addAll(
-			TransformUtil.transformToList(
-				portletApplication.events(),
-				eventDefinition -> {
-					String valueType = null;
-
-					Class<?> payloadClass = eventDefinition.payloadType();
-
-					if (payloadClass != null) {
-						valueType = payloadClass.getName();
-					}
-
-					return new Event(
-						TransformUtil.transformToList(
-							eventDefinition.alias(),
-							portletQName -> PortletQNameUtil.toQName(
-								portletQName)),
-						PortletQNameUtil.toQName(eventDefinition.qname()),
-						valueType);
-				}));
-
-		Map<String, PublicRenderParameter> publicRenderParameters =
-			new HashMap<>();
-
-		for (PublicRenderParameterDefinition publicRenderParameterDefinition :
-				portletApplication.publicParams()) {
-
-			PortletQName portletQName = publicRenderParameterDefinition.qname();
-
-			PublicRenderParameter publicRenderParameter =
-				new PublicRenderParameter(
-					publicRenderParameterDefinition.identifier(),
-					new QName(
-						portletQName.namespaceURI(), portletQName.localPart()));
-
-			publicRenderParameters.put(
-				publicRenderParameter.getIdentifier(), publicRenderParameter);
-		}
-
-		publicRenderParameters.putAll(beanApp.getPublicRenderParameters());
-
-		Map<String, List<String>> containerRuntimeOptions = new HashMap<>();
-
-		for (RuntimeOption runtimeOption :
-				portletApplication.runtimeOptions()) {
-
-			containerRuntimeOptions.put(
-				runtimeOption.name(), Arrays.asList(runtimeOption.values()));
-		}
-
-		containerRuntimeOptions.putAll(beanApp.getContainerRuntimeOptions());
-
-		Set<String> customPortletModes = new LinkedHashSet<>(
-			beanApp.getCustomPortletModes());
-
-		for (CustomPortletMode customPortletMode :
-				portletApplication.customPortletModes()) {
-
-			if (customPortletMode.portalManaged()) {
-				continue;
-			}
-
-			customPortletModes.add(customPortletMode.name());
-		}
-
-		List<Map.Entry<Integer, String>> portletListeners = new ArrayList<>();
-
-		for (Class<?> clazz : discoveredClasses) {
-			PortletListener portletListener = clazz.getAnnotation(
-				PortletListener.class);
-
-			if (portletListener == null) {
-				continue;
-			}
-
-			portletListeners.add(
-				new AbstractMap.SimpleImmutableEntry<>(
-					portletListener.ordinal(), clazz.getName()));
-		}
-
-		portletListeners.addAll(beanApp.getPortletListeners());
-
-		beanApp.setContainerRuntimeOptions(containerRuntimeOptions);
-		beanApp.setCustomPortletModes(customPortletModes);
-		beanApp.setDefaultNamespace(defaultNamespace);
-		beanApp.setEvents(events);
-		beanApp.setPortletListeners(portletListeners);
-		beanApp.setPublicRenderParameters(publicRenderParameters);
-		beanApp.setSpecVersion(specVersion);
 
 		String preferencesValidator = preferencesValidatorFunction.apply(
 			configuredPortletName);
@@ -669,9 +541,6 @@ public class BeanPortletRegistrarUtil {
 				multipart.maxFileSize(), multipart.maxRequestSize());
 		}
 
-		String displayCategory = descriptorDisplayCategories.get(
-			configuredPortletName);
-
 		LiferayPortletConfiguration liferayPortletConfiguration =
 			_getLiferayPortletConfiguration(
 				discoveredClasses, configuredPortletName);
@@ -695,15 +564,6 @@ public class BeanPortletRegistrarUtil {
 					propertyValue = propertyString.substring(equalsPos + 1);
 
 					propertyName = propertyString.substring(0, equalsPos);
-
-					if (Validator.isNull(displayCategory) &&
-						propertyName.equals(
-							"com.liferay.portlet.display-category")) {
-
-						displayCategory = propertyValue;
-
-						continue;
-					}
 				}
 
 				Set<String> values = liferayConfiguration.get(propertyName);
@@ -741,7 +601,7 @@ public class BeanPortletRegistrarUtil {
 		Set<String> supportedPublicRenderParameters = new LinkedHashSet<>(
 			Arrays.asList(portletConfiguration.publicParams()));
 
-		containerRuntimeOptions = new HashMap<>();
+		Map<String, List<String>> containerRuntimeOptions = new HashMap<>();
 
 		for (RuntimeOption runtimeOption :
 				portletConfiguration.runtimeOptions()) {
@@ -750,10 +610,13 @@ public class BeanPortletRegistrarUtil {
 				runtimeOption.name(), Arrays.asList(runtimeOption.values()));
 		}
 
+		Set<String> displayCategories = descriptorDisplayCategories.get(
+			configuredPortletName);
+
 		if (descriptorBeanPortlet == null) {
 			BeanPortlet annotatedBeanPortlet = new BeanPortlet(
 				portletConfiguration.asyncSupported(), beanMethodMap,
-				containerRuntimeOptions, descriptions, displayCategory,
+				containerRuntimeOptions, descriptions, displayCategories,
 				displayNames, portletConfiguration.cacheExpirationTime(),
 				initParams, keywords, liferayConfiguration, multipartConfig,
 				discoveredClass.getName(), portletDependencies,
@@ -893,10 +756,6 @@ public class BeanPortletRegistrarUtil {
 		multipartConfig = multipartConfig.merge(
 			descriptorBeanPortlet.getMultipartConfig());
 
-		if (descriptorBeanPortlet.getDisplayCategory() != null) {
-			displayCategory = descriptorBeanPortlet.getDisplayCategory();
-		}
-
 		descriptorLiferayConfiguration =
 			descriptorBeanPortlet.getLiferayConfiguration();
 
@@ -906,7 +765,7 @@ public class BeanPortletRegistrarUtil {
 
 		BeanPortlet mergedBeanPortlet = new BeanPortlet(
 			asyncSupport, beanMethodMap, containerRuntimeOptions, descriptions,
-			displayCategory, displayNames, expirationCache, initParams,
+			displayCategories, displayNames, expirationCache, initParams,
 			keywords, liferayConfiguration, multipartConfig, portletClassName,
 			portletDependencies, portletName, preferences, preferencesValidator,
 			resourceBundle, securityRoleRefs, shortTitles, supportedLocales,
@@ -918,9 +777,9 @@ public class BeanPortletRegistrarUtil {
 	}
 
 	private static void _addBeanPortletsFromDiscoveredClasses(
-		BeanApp beanApp, BeanPortletMethodFactory beanPortletMethodFactory,
+		BeanPortletMethodFactory beanPortletMethodFactory,
 		Map<String, BeanPortlet> beanPortlets,
-		Map<String, String> descriptorDisplayCategories,
+		Map<String, Set<String>> descriptorDisplayCategories,
 		Map<String, Map<String, Set<String>>> descriptorLiferayConfigurations,
 		Set<Class<?>> discoveredClasses,
 		Function<String, Set<BeanPortletMethod>> portletBeanMethodsFunction,
@@ -950,8 +809,7 @@ public class BeanPortletRegistrarUtil {
 						beanPortletMethods);
 
 				_addBeanPortlet(
-					beanApp, beanMethodMap, beanPortlets,
-					descriptorDisplayCategories,
+					beanMethodMap, beanPortlets, descriptorDisplayCategories,
 					descriptorLiferayConfigurations, discoveredClass,
 					discoveredClasses, portletConfiguration,
 					preferencesValidatorFunction);
@@ -977,16 +835,16 @@ public class BeanPortletRegistrarUtil {
 				BeanMethodIndexUtil.indexBeanMethods(beanPortletMethods);
 
 			_addBeanPortlet(
-				beanApp, beanMethodMap, beanPortlets,
-				descriptorDisplayCategories, descriptorLiferayConfigurations,
-				discoveredClass, discoveredClasses, portletConfiguration,
+				beanMethodMap, beanPortlets, descriptorDisplayCategories,
+				descriptorLiferayConfigurations, discoveredClass,
+				discoveredClasses, portletConfiguration,
 				preferencesValidatorFunction);
 		}
 	}
 
 	private static void _addBeanPortletsFromLiferayDescriptor(
 		Map<String, BeanPortlet> beanPortlets,
-		Map<String, String> descriptorDisplayCategories,
+		Map<String, Set<String>> descriptorDisplayCategories,
 		Map<String, Map<String, Set<String>>> descriptorLiferayConfigurations,
 		Function<String, Set<BeanPortletMethod>> portletBeanMethodsFunction) {
 
@@ -1024,7 +882,7 @@ public class BeanPortletRegistrarUtil {
 	private static void _addBeanPortletsFromScannedMethods(
 		Map<String, BeanPortlet> beanPortlets,
 		List<DiscoveredBeanMethod> discoveredBeanMethods,
-		Map<String, String> descriptorDisplayCategories,
+		Map<String, Set<String>> descriptorDisplayCategories,
 		Map<String, Map<String, Set<String>>> descriptorLiferayConfigurations,
 		Function<String, Set<BeanPortletMethod>> portletBeanMethodsFunction) {
 
@@ -1066,6 +924,138 @@ public class BeanPortletRegistrarUtil {
 
 			beanPortlets.put(portletName, beanPortlet);
 		}
+	}
+
+	private static void _applyPortletApplication(
+		BeanApp beanApp, Set<Class<?>> discoveredClasses) {
+
+		PortletApplication portletApplication = null;
+
+		for (Class<?> clazz : discoveredClasses) {
+			PortletApplication discoveredPortletApplication =
+				clazz.getAnnotation(PortletApplication.class);
+
+			if (discoveredPortletApplication == null) {
+				continue;
+			}
+
+			if (portletApplication == null) {
+				portletApplication = discoveredPortletApplication;
+			}
+			else {
+				_log.error(
+					"Found more than one @PortletApplication annotation");
+			}
+		}
+
+		if (portletApplication == null) {
+			portletApplication = _portletApplication;
+		}
+
+		String specVersion = GetterUtil.getString(
+			portletApplication.version(), "3.0");
+
+		if (Validator.isNotNull(beanApp.getSpecVersion())) {
+			specVersion = beanApp.getSpecVersion();
+		}
+
+		String defaultNamespace = portletApplication.defaultNamespaceURI();
+
+		if (Validator.isNotNull(beanApp.getDefaultNamespace())) {
+			defaultNamespace = beanApp.getDefaultNamespace();
+		}
+
+		List<Event> events = new ArrayList<>(beanApp.getEvents());
+
+		events.addAll(
+			TransformUtil.transformToList(
+				portletApplication.events(),
+				eventDefinition -> {
+					String valueType = null;
+
+					Class<?> payloadClass = eventDefinition.payloadType();
+
+					if (payloadClass != null) {
+						valueType = payloadClass.getName();
+					}
+
+					return new Event(
+						TransformUtil.transformToList(
+							eventDefinition.alias(),
+							portletQName -> PortletQNameUtil.toQName(
+								portletQName)),
+						PortletQNameUtil.toQName(eventDefinition.qname()),
+						valueType);
+				}));
+
+		Map<String, PublicRenderParameter> publicRenderParameters =
+			new HashMap<>();
+
+		for (PublicRenderParameterDefinition publicRenderParameterDefinition :
+				portletApplication.publicParams()) {
+
+			PortletQName portletQName = publicRenderParameterDefinition.qname();
+
+			PublicRenderParameter publicRenderParameter =
+				new PublicRenderParameter(
+					publicRenderParameterDefinition.identifier(),
+					new QName(
+						portletQName.namespaceURI(), portletQName.localPart()));
+
+			publicRenderParameters.put(
+				publicRenderParameter.getIdentifier(), publicRenderParameter);
+		}
+
+		publicRenderParameters.putAll(beanApp.getPublicRenderParameters());
+
+		Map<String, List<String>> containerRuntimeOptions = new HashMap<>();
+
+		for (RuntimeOption runtimeOption :
+				portletApplication.runtimeOptions()) {
+
+			containerRuntimeOptions.put(
+				runtimeOption.name(), Arrays.asList(runtimeOption.values()));
+		}
+
+		containerRuntimeOptions.putAll(beanApp.getContainerRuntimeOptions());
+
+		Set<String> customPortletModes = new LinkedHashSet<>(
+			beanApp.getCustomPortletModes());
+
+		for (CustomPortletMode customPortletMode :
+				portletApplication.customPortletModes()) {
+
+			if (customPortletMode.portalManaged()) {
+				continue;
+			}
+
+			customPortletModes.add(customPortletMode.name());
+		}
+
+		List<Map.Entry<Integer, String>> portletListeners = new ArrayList<>();
+
+		for (Class<?> clazz : discoveredClasses) {
+			PortletListener portletListener = clazz.getAnnotation(
+				PortletListener.class);
+
+			if (portletListener == null) {
+				continue;
+			}
+
+			portletListeners.add(
+				new AbstractMap.SimpleImmutableEntry<>(
+					portletListener.ordinal(), clazz.getName()));
+		}
+
+		portletListeners.addAll(beanApp.getPortletListeners());
+
+		beanApp.setContainerRuntimeOptions(containerRuntimeOptions);
+		beanApp.setCustomPortletModes(customPortletModes);
+		beanApp.setDefaultNamespace(defaultNamespace);
+		beanApp.setEvents(events);
+		beanApp.setPortletListeners(portletListeners);
+		beanApp.setPublicRenderParameters(publicRenderParameters);
+		beanApp.setSpecVersion(specVersion);
 	}
 
 	private static Function<String, Set<BeanPortletMethod>>

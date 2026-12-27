@@ -12,7 +12,7 @@ SearchContainer<Organization> organizationSearchContainer = SelectOrganizationsD
 %>
 
 <clay:management-toolbar
-	managementToolbarDisplayContext="<%= new SelectOrganizationsManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, organizationSearchContainer) %>"
+	managementToolbarDisplayContext="<%= new SelectEntriesManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, organizationSearchContainer) %>"
 />
 
 <clay:container-fluid>

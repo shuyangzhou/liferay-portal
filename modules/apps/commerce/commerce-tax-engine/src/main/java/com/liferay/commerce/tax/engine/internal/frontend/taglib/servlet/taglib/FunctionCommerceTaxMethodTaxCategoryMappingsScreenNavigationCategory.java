@@ -5,13 +5,12 @@
 
 package com.liferay.commerce.tax.engine.internal.frontend.taglib.servlet.taglib;
 
+import com.liferay.commerce.constants.CommerceTaxScreenNavigationConstants;
 import com.liferay.commerce.tax.engine.internal.constants.FunctionCommerceTaxEngineScreenNavigationConstants;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationCategory;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -35,15 +34,12 @@ public class
 
 	@Override
 	public String getLabel(Locale locale) {
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			"content.Language", locale, getClass());
-
-		return language.get(resourceBundle, "tax-category-mappings");
+		return language.get(locale, "tax-category-mappings");
 	}
 
 	@Override
 	public String getScreenNavigationKey() {
-		return FunctionCommerceTaxEngineScreenNavigationConstants.
+		return CommerceTaxScreenNavigationConstants.
 			SCREEN_NAVIGATION_KEY_COMMERCE_TAX_METHOD;
 	}
 

@@ -590,11 +590,6 @@ public class ObjectEntryFolderResourceImpl
 	}
 
 	@Override
-	protected String getPermissionCheckerPortletName(Object id) {
-		return ObjectPortletKeys.OBJECT_ENTRY_FOLDER;
-	}
-
-	@Override
 	protected String getPermissionCheckerResourceName(Object id) {
 		return com.liferay.object.model.ObjectEntryFolder.class.getName();
 	}

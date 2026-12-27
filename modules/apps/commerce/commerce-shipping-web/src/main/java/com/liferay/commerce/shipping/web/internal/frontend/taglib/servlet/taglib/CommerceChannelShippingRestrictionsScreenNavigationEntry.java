@@ -6,15 +6,8 @@
 package com.liferay.commerce.shipping.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
-import com.liferay.commerce.service.CommerceShippingMethodService;
-import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionService;
-import com.liferay.commerce.shipping.web.internal.display.context.CommerceShippingMethodsDisplayContext;
-import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.portal.kernel.service.CountryService;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,39 +35,10 @@ public class CommerceChannelShippingRestrictionsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		CommerceShippingMethodsDisplayContext
-			commerceShippingMethodsDisplayContext =
-				new CommerceShippingMethodsDisplayContext(
-					_commerceChannelLocalService,
-					_commerceShippingEngineRegistry,
-					_commerceShippingFixedOptionService,
-					_commerceShippingMethodService, _countryService,
-					httpServletRequest);
-
-		httpServletRequest.setAttribute(
-			WebKeys.PORTLET_DISPLAY_CONTEXT,
-			commerceShippingMethodsDisplayContext);
-
 		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_shipping_method/restrictions.jsp", _servletContext);
 	}
-
-	@Reference
-	private CommerceChannelLocalService _commerceChannelLocalService;
-
-	@Reference
-	private CommerceShippingEngineRegistry _commerceShippingEngineRegistry;
-
-	@Reference
-	private CommerceShippingFixedOptionService
-		_commerceShippingFixedOptionService;
-
-	@Reference
-	private CommerceShippingMethodService _commerceShippingMethodService;
-
-	@Reference
-	private CountryService _countryService;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.shipping.web)"

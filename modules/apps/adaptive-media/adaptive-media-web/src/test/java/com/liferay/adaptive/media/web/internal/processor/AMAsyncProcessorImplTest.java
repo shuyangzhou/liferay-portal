@@ -97,18 +97,8 @@ public class AMAsyncProcessorImplTest {
 		new TransactionStatus() {
 
 			@Override
-			public boolean isCompleted() {
-				return false;
-			}
-
-			@Override
 			public boolean isNewTransaction() {
 				return true;
-			}
-
-			@Override
-			public boolean isRollbackOnly() {
-				return false;
 			}
 
 			@Override

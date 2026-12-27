@@ -44,8 +44,6 @@ String curSection = formNavigatorStepsDisplayContext.getCurSection();
 			<%
 			for (String categoryKey : filterCategoryKeys) {
 				List<FormNavigatorEntry<Object>> formNavigatorEntries = formNavigatorStepsDisplayContext.getFormNavigatorEntries(categoryKey);
-
-				request.setAttribute("currentTab", categoryKey);
 			%>
 
 				<liferay-ui:section>
@@ -53,12 +51,6 @@ String curSection = formNavigatorStepsDisplayContext.getCurSection();
 				</liferay-ui:section>
 
 			<%
-			}
-
-			String errorTab = (String)request.getAttribute("errorTab");
-
-			if (Validator.isNotNull(errorTab)) {
-				request.setAttribute(WebKeys.ERROR_SECTION, errorTab);
 			}
 			%>
 

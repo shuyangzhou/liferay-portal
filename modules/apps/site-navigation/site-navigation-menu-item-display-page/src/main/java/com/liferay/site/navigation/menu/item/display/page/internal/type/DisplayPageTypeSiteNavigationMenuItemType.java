@@ -43,7 +43,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
@@ -80,8 +79,7 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 		DisplayPageTypeContext displayPageTypeContext,
 		GroupLocalService groupLocalService,
 		InfoItemServiceRegistry infoItemServiceRegistry,
-		ItemSelector itemSelector, Portal portal,
-		ServletContext servletContext) {
+		ItemSelector itemSelector, ServletContext servletContext) {
 
 		_assetDisplayPageFriendlyURLProvider =
 			assetDisplayPageFriendlyURLProvider;
@@ -89,7 +87,6 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 		_groupLocalService = groupLocalService;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_itemSelector = itemSelector;
-		_portal = portal;
 		_servletContext = servletContext;
 	}
 
@@ -454,10 +451,6 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 		String externalReferenceCode = GetterUtil.getString(
 			element.attributeValue("display-page-external-reference-code"));
 
-		if (externalReferenceCode == null) {
-			return false;
-		}
-
 		String scopeExternalReferenceCode = GetterUtil.getString(
 			element.attributeValue(
 				"display-page-scope-external-reference-code"));
@@ -601,7 +594,6 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 	private final GroupLocalService _groupLocalService;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final ItemSelector _itemSelector;
-	private final Portal _portal;
 	private final ServletContext _servletContext;
 
 }

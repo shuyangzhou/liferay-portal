@@ -57,7 +57,7 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 		if (mfaUserId == 0) {
 			SessionErrors.add(renderRequest, "sessionExpired");
 
-			return "/error.jsp";
+			return "/mfa_verify/error.jsp";
 		}
 
 		List<BrowserMFAChecker> browserMFACheckers =

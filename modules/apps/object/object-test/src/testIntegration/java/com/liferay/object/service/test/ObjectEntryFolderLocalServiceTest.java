@@ -43,6 +43,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.ModelListenerRegistrationUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.search.Field;
@@ -98,7 +99,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceRegistration;
 
@@ -309,27 +309,22 @@ public class ObjectEntryFolderLocalServiceTest {
 
 		Bundle bundle = FrameworkUtil.getBundle(getClass());
 
-		BundleContext bundleContext = bundle.getBundleContext();
+		_serviceRegistration = ModelListenerRegistrationUtil.register(
+			bundle.getBundleContext(),
+			new BaseModelListener<ObjectEntryFolder>() {
 
-		_serviceRegistration =
-			(ServiceRegistration)bundleContext.registerService(
-				ModelListener.class,
-				new BaseModelListener<ObjectEntryFolder>() {
+				@Override
+				public Class<?> getModelClass() {
+					return ObjectEntryFolder.class;
+				}
 
-					@Override
-					public Class<?> getModelClass() {
-						return ObjectEntryFolder.class;
-					}
+				@Override
+				public void onAfterRemove(ObjectEntryFolder objectEntryFolder) {
+					atomicInteger.incrementAndGet();
+				}
 
-					@Override
-					public void onAfterRemove(
-						ObjectEntryFolder objectEntryFolder) {
-
-						atomicInteger.incrementAndGet();
-					}
-
-				},
-				null);
+			},
+			null);
 
 		_objectEntryFolderLocalService.deleteObjectEntryFolder(
 			_addObjectEntryFolder(
