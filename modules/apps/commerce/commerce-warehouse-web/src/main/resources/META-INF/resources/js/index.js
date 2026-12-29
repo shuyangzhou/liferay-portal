@@ -10,4 +10,3 @@ export {default as channels} from './channels';
 export {default as qualifiers} from './qualifiers';
 export {default as viewWarehouseItems} from './viewWarehouseItems';
 export {default as warehouseAddress} from './warehouseAddress';
-export {default as warehouseChannels} from './warehouseChannels';

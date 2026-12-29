@@ -367,13 +367,13 @@ public class AssetLinkLocalServiceImpl extends AssetLinkLocalServiceBaseImpl {
 					}
 
 					if (startDate == null) {
-						return AssetLinkTable.INSTANCE.createDate.lt(startDate);
+						return AssetLinkTable.INSTANCE.createDate.lt(endDate);
 					}
 
 					return AssetLinkTable.INSTANCE.createDate.gt(
 						startDate
 					).and(
-						AssetLinkTable.INSTANCE.createDate.lt(startDate)
+						AssetLinkTable.INSTANCE.createDate.lt(endDate)
 					);
 				}
 			)

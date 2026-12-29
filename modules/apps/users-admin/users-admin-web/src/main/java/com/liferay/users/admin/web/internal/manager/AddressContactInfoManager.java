@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.AddressService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.ActionRequest;
 
@@ -33,38 +32,35 @@ public class AddressContactInfoManager extends BaseContactInfoManager<Address> {
 
 	@Override
 	protected Address construct(ActionRequest actionRequest) throws Exception {
-		String street1 = ParamUtil.getString(actionRequest, "addressStreet1");
-		String street2 = ParamUtil.getString(actionRequest, "addressStreet2");
-		String street3 = ParamUtil.getString(actionRequest, "addressStreet3");
-		String city = ParamUtil.getString(actionRequest, "addressCity");
-		String zip = ParamUtil.getString(actionRequest, "addressZip");
-		long countryId = ParamUtil.getLong(actionRequest, "addressCountryId");
-
-		if (Validator.isNull(street1) && Validator.isNull(street2) &&
-			Validator.isNull(street3) && Validator.isNull(city) &&
-			Validator.isNull(zip) && (countryId == 0)) {
-
-			return null;
-		}
+		Address address = null;
 
 		long addressId = ParamUtil.getLong(actionRequest, "primaryKey");
 
-		Address address = _addressLocalService.createAddress(addressId);
+		if (addressId > 0) {
+			address = get(addressId);
+		}
+		else {
+			address = _addressLocalService.createAddress(addressId);
+		}
 
-		address.setCountryId(countryId);
+		address.setCountryId(
+			ParamUtil.getLong(actionRequest, "addressCountryId"));
 		address.setListTypeId(
 			ParamUtil.getLong(actionRequest, "addressListTypeId"));
 		address.setRegionId(
 			ParamUtil.getLong(actionRequest, "addressRegionId"));
-		address.setCity(city);
+		address.setCity(ParamUtil.getString(actionRequest, "addressCity"));
 		address.setMailing(
 			ParamUtil.getBoolean(actionRequest, "addressMailing"));
 		address.setPrimary(
 			ParamUtil.getBoolean(actionRequest, "addressPrimary"));
-		address.setStreet1(street1);
-		address.setStreet2(street2);
-		address.setStreet3(street3);
-		address.setZip(zip);
+		address.setStreet1(
+			ParamUtil.getString(actionRequest, "addressStreet1"));
+		address.setStreet2(
+			ParamUtil.getString(actionRequest, "addressStreet2"));
+		address.setStreet3(
+			ParamUtil.getString(actionRequest, "addressStreet3"));
+		address.setZip(ParamUtil.getString(actionRequest, "addressZip"));
 
 		return address;
 	}

@@ -242,7 +242,7 @@ public class ServletContextDelegate {
 	}
 
 	private String _decodeName(String name) {
-		if (name.startsWith(_LIFERAY_NAMESPACE)) {
+		if (name.startsWith(_LIFERAY_NAMESPACE + _APACHE_NAMESPACE)) {
 			return name.substring(_LIFERAY_NAMESPACE.length());
 		}
 

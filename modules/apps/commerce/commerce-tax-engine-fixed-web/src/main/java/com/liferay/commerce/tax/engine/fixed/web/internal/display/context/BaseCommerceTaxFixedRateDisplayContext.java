@@ -6,9 +6,6 @@
 package com.liferay.commerce.tax.engine.fixed.web.internal.display.context;
 
 import com.liferay.commerce.constants.CommerceTaxScreenNavigationConstants;
-import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.product.model.CPTaxCategory;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
@@ -17,20 +14,16 @@ import com.liferay.commerce.product.util.comparator.CPTaxCategoryCreateDateCompa
 import com.liferay.commerce.tax.engine.fixed.web.internal.display.context.helper.CommerceTaxFixedRateRequestHelper;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
-
-import java.math.BigDecimal;
 
 import java.text.NumberFormat;
 
@@ -45,18 +38,15 @@ public class BaseCommerceTaxFixedRateDisplayContext {
 
 	public BaseCommerceTaxFixedRateDisplayContext(
 		CommerceChannelLocalService commerceChannelLocalService,
-		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		CommerceTaxMethodService commerceTaxMethodService,
 		CPTaxCategoryService cpTaxCategoryService,
 		ModelResourcePermission<CommerceChannel> modelResourcePermission,
-		PercentageFormatter percentageFormatter, RenderRequest renderRequest) {
+		RenderRequest renderRequest) {
 
 		this.commerceChannelLocalService = commerceChannelLocalService;
-		this.commerceCurrencyLocalService = commerceCurrencyLocalService;
 		this.commerceTaxMethodService = commerceTaxMethodService;
 		this.cpTaxCategoryService = cpTaxCategoryService;
 		this.modelResourcePermission = modelResourcePermission;
-		this.percentageFormatter = percentageFormatter;
 
 		commerceTaxFixedRateRequestHelper =
 			new CommerceTaxFixedRateRequestHelper(renderRequest);
@@ -118,41 +108,10 @@ public class BaseCommerceTaxFixedRateDisplayContext {
 			"commerceTaxMethodId");
 	}
 
-	public String getLocalizedPercentage(double percentage, Locale locale)
-		throws PortalException {
-
-		CommerceChannel commerceChannel =
-			commerceChannelLocalService.getCommerceChannel(
-				getCommerceChannelId());
-
-		CommerceCurrency commerceCurrency =
-			commerceCurrencyLocalService.getCommerceCurrency(
-				commerceChannel.getCompanyId(),
-				commerceChannel.getCommerceCurrencyCode());
-
-		return StringUtil.removeSubstring(
-			percentageFormatter.getLocalizedPercentage(
-				locale, commerceCurrency.getMaxFractionDigits(),
-				commerceCurrency.getMinFractionDigits(),
-				new BigDecimal(percentage)),
-			StringPool.PERCENT);
-	}
-
-	public String getLocalizedRate(
-			boolean percentage, double rate, Locale locale)
-		throws PortalException {
-
-		if (percentage) {
-			return getLocalizedPercentage(rate, locale);
-		}
-
-		return getLocalizedRate(rate, locale);
-	}
-
-	public String getLocalizedRate(double rate, Locale locale)
-		throws PortalException {
-
+	public String getLocalizedRate(double rate, Locale locale) {
 		NumberFormat numberFormat = NumberFormat.getNumberInstance(locale);
+
+		numberFormat.setMaximumFractionDigits(Integer.MAX_VALUE);
 
 		return numberFormat.format(rate);
 	}
@@ -229,14 +188,12 @@ public class BaseCommerceTaxFixedRateDisplayContext {
 	}
 
 	protected final CommerceChannelLocalService commerceChannelLocalService;
-	protected final CommerceCurrencyLocalService commerceCurrencyLocalService;
 	protected final CommerceTaxFixedRateRequestHelper
 		commerceTaxFixedRateRequestHelper;
 	protected final CommerceTaxMethodService commerceTaxMethodService;
 	protected final CPTaxCategoryService cpTaxCategoryService;
 	protected final ModelResourcePermission<CommerceChannel>
 		modelResourcePermission;
-	protected final PercentageFormatter percentageFormatter;
 
 	private String _getSelectedScreenNavigationCategoryKey() {
 		return ParamUtil.getString(

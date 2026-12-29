@@ -105,15 +105,14 @@ public class PortletDescriptorParser {
 
 			String filterName = filterMappingElement.elementText("filter-name");
 
-			Set<String> portletNames = new HashSet<>();
+			Set<String> portletNames = filterMappings.computeIfAbsent(
+				filterName, key -> new HashSet<>());
 
 			for (Element portletNameElement :
 					filterMappingElement.elements("portlet-name")) {
 
 				portletNames.add(portletNameElement.getTextTrim());
 			}
-
-			filterMappings.put(filterName, portletNames);
 		}
 
 		for (Element filterElement : rootElement.elements("filter")) {
@@ -144,7 +143,8 @@ public class PortletDescriptorParser {
 
 			String filterName = filterElement.elementText("filter-name");
 
-			Set<String> portletNames = filterMappings.get(filterName);
+			Set<String> portletNames = filterMappings.getOrDefault(
+				filterName, Collections.emptySet());
 
 			beanFilters.put(
 				filterName,

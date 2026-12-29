@@ -42,7 +42,7 @@ public class DescendingPriorityComparator<T> implements Comparator<Object> {
 			return Integer.compare(_defaultPriority, priority1.value());
 		}
 
-		return Integer.compare(priority1.value(), priority2.value());
+		return Integer.compare(priority2.value(), priority1.value());
 	}
 
 	private final int _defaultPriority;

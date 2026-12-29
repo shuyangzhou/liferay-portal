@@ -7,8 +7,6 @@ package com.liferay.commerce.tax.engine.fixed.web.internal.display.context;
 
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.constants.CommerceTaxScreenNavigationConstants;
-import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
-import com.liferay.commerce.percentage.PercentageFormatter;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
@@ -38,16 +36,14 @@ public class CommerceTaxFixedRatesDisplayContext
 		CommerceChannelLocalService commerceChannelLocalService,
 		ModelResourcePermission<CommerceChannel>
 			commerceChannelModelResourcePermission,
-		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		CommerceTaxFixedRateService commerceTaxFixedRateService,
 		CommerceTaxMethodService commerceTaxMethodService,
 		CPTaxCategoryService cpTaxCategoryService,
-		PercentageFormatter percentageFormatter, RenderRequest renderRequest) {
+		RenderRequest renderRequest) {
 
 		super(
-			commerceChannelLocalService, commerceCurrencyLocalService,
-			commerceTaxMethodService, cpTaxCategoryService,
-			commerceChannelModelResourcePermission, percentageFormatter,
+			commerceChannelLocalService, commerceTaxMethodService,
+			cpTaxCategoryService, commerceChannelModelResourcePermission,
 			renderRequest);
 
 		_commerceTaxFixedRateService = commerceTaxFixedRateService;

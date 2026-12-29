@@ -8,16 +8,17 @@ package com.liferay.content.dashboard.document.library.internal.item.action.prov
 import com.liferay.content.dashboard.document.library.internal.item.action.DownloadFileVersionContentDashboardItemVersionAction;
 import com.liferay.content.dashboard.item.action.ContentDashboardItemVersionAction;
 import com.liferay.content.dashboard.item.action.provider.ContentDashboardItemVersionActionProvider;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
+import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -51,7 +52,8 @@ public class DownloadFileVersionContentDashboardItemVersionActionProvider
 			return null;
 		}
 
-		return _getContentDashboardItemVersionAction(fileEntry);
+		return _getContentDashboardItemVersionAction(
+			fileEntry, fileVersion, httpServletRequest);
 	}
 
 	@Override
@@ -70,20 +72,21 @@ public class DownloadFileVersionContentDashboardItemVersionActionProvider
 		}
 
 		ContentDashboardItemVersionAction contentDashboardItemVersionAction =
-			_getContentDashboardItemVersionAction(fileEntry);
+			_getContentDashboardItemVersionAction(
+				fileEntry, fileVersion, httpServletRequest);
 
 		return Validator.isNotNull(contentDashboardItemVersionAction.getURL());
 	}
 
 	private ContentDashboardItemVersionAction
-		_getContentDashboardItemVersionAction(FileEntry fileEntry) {
-
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, FileEntry.class.getName());
+		_getContentDashboardItemVersionAction(
+			FileEntry fileEntry, FileVersion fileVersion,
+			HttpServletRequest httpServletRequest) {
 
 		return new DownloadFileVersionContentDashboardItemVersionAction(
-			fileEntry, infoItemFieldValuesProvider, _language);
+			_dlURLHelper, fileEntry, fileVersion, _language,
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY));
 	}
 
 	private FileEntry _getFileEntry(FileVersion fileVersion) {
@@ -101,7 +104,7 @@ public class DownloadFileVersionContentDashboardItemVersionActionProvider
 		DownloadFileVersionContentDashboardItemVersionActionProvider.class);
 
 	@Reference
-	private InfoItemServiceRegistry _infoItemServiceRegistry;
+	private DLURLHelper _dlURLHelper;
 
 	@Reference
 	private Language _language;

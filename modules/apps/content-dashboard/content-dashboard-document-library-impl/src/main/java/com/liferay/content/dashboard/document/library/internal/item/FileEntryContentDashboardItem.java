@@ -68,7 +68,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -326,15 +325,8 @@ public class FileEntryContentDashboardItem
 				fileVersions.add(latestFileVersion);
 			}
 
-			List<ContentDashboardItemVersion> contentDashboardItemVersions =
-				TransformUtil.transform(
-					fileVersions,
-					fileVersion -> _toVersion(fileVersion, locale));
-
-			contentDashboardItemVersions.sort(
-				Comparator.comparing(ContentDashboardItemVersion::getVersion));
-
-			return contentDashboardItemVersions;
+			return TransformUtil.transform(
+				fileVersions, fileVersion -> _toVersion(fileVersion, locale));
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);

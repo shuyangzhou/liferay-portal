@@ -131,14 +131,13 @@ public class SelectAssetCategoryInfoItemDisplayContext {
 			return _vocabularyIds;
 		}
 
-		ListUtil.sort(
-			assetVocabularies,
-			new AssetVocabularyGroupLocalizedTitleComparator(
-				_themeDisplay.getScopeGroupId(), _themeDisplay.getLocale(),
-				true));
-
 		_vocabularyIds = ListUtil.toList(
-			assetVocabularies, AssetVocabulary.VOCABULARY_ID_ACCESSOR);
+			ListUtil.sort(
+				assetVocabularies,
+				new AssetVocabularyGroupLocalizedTitleComparator(
+					_themeDisplay.getScopeGroupId(), _themeDisplay.getLocale(),
+					true)),
+			AssetVocabulary.VOCABULARY_ID_ACCESSOR);
 
 		return _vocabularyIds;
 	}

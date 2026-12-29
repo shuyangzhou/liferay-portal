@@ -23,11 +23,7 @@ public class HasGooglePlacesAPIKeyFunctionFactory
 
 	@Override
 	public DDMExpressionFunction create() {
-		return _HAS_GOOGLE_PLACES_API_KEY_FUNCTION;
+		return new HasGooglePlacesAPIKeyFunction();
 	}
-
-	private static final HasGooglePlacesAPIKeyFunction
-		_HAS_GOOGLE_PLACES_API_KEY_FUNCTION =
-			new HasGooglePlacesAPIKeyFunction();
 
 }

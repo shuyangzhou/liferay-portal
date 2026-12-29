@@ -5,7 +5,6 @@
 
 package com.liferay.portal.vulcan.internal.jaxrs.exception.mapper;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 
 import com.liferay.petra.string.StringBundler;
@@ -13,8 +12,6 @@ import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
 
 import jakarta.ws.rs.core.Response;
-
-import java.util.List;
 
 /**
  * Converts any {@code UnrecognizedPropertyException} to a {@code 400} error.
@@ -29,31 +26,14 @@ public class UnrecognizedPropertyExceptionMapper
 	protected Problem getProblem(
 		UnrecognizedPropertyException unrecognizedPropertyException) {
 
-		StringBundler sb = new StringBundler();
+		Class<?> clazz = unrecognizedPropertyException.getReferringClass();
 
-		List<JsonMappingException.Reference> references =
-			unrecognizedPropertyException.getPath();
-
-		for (int i = 0; i < references.size(); i++) {
-			JsonMappingException.Reference reference = references.get(i);
-
-			Object object = reference.getFrom();
-
-			Class<?> clazz = object.getClass();
-
-			sb.append(
-				StringBundler.concat(
-					"The property \"", reference.getFieldName(),
-					"\" is not defined in ", clazz.getSimpleName(), "."));
-
-			if ((i + 1) >= references.size()) {
-				continue;
-			}
-
-			sb.append(" ");
-		}
-
-		return new Problem(Response.Status.BAD_REQUEST, sb.toString());
+		return new Problem(
+			Response.Status.BAD_REQUEST,
+			StringBundler.concat(
+				"The property \"",
+				unrecognizedPropertyException.getPropertyName(),
+				"\" is not defined in ", clazz.getSimpleName(), "."));
 	}
 
 }

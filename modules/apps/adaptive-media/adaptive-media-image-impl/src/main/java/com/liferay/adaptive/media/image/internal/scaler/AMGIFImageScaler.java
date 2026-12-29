@@ -59,8 +59,10 @@ public class AMGIFImageScaler implements AMImageScaler {
 		FileVersion fileVersion,
 		AMImageConfigurationEntry amImageConfigurationEntry) {
 
+		File file = null;
+
 		try {
-			File file = _getFile(fileVersion);
+			file = _getFile(fileVersion);
 
 			Future<Map.Entry<byte[], byte[]>> collectorFuture =
 				ProcessUtil.execute(
@@ -70,8 +72,6 @@ public class AMGIFImageScaler implements AMImageScaler {
 					"-", file.getAbsolutePath());
 
 			Map.Entry<byte[], byte[]> objectValuePair = collectorFuture.get();
-
-			file.delete();
 
 			byte[] bytes = objectValuePair.getKey();
 
@@ -85,6 +85,11 @@ public class AMGIFImageScaler implements AMImageScaler {
 			   PortalException | ProcessException exception) {
 
 			throw new AMRuntimeException.IOException(exception);
+		}
+		finally {
+			if (file != null) {
+				file.delete();
+			}
 		}
 	}
 

@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.test.rule.CodeCoverageAssertor;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Queue;
@@ -762,7 +763,8 @@ public class NoticeableThreadPoolExecutorTest {
 		List<Runnable> shutdownTasks =
 			noticeableThreadPoolExecutor.shutdownNow();
 
-		Assert.assertEquals(shutdownTasks.toString(), 1, shutdownTasks.size());
+		Assert.assertEquals(
+			Collections.singletonList(slowRunnable), shutdownTasks);
 
 		shutdownTasks = noticeableThreadPoolExecutor.shutdownNow();
 

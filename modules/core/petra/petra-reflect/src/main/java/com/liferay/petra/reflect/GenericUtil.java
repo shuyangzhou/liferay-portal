@@ -39,7 +39,7 @@ public class GenericUtil {
 		Class<?> superClass = clazz.getSuperclass();
 
 		if (superClass != null) {
-			return getGenericClass(superClass);
+			return getGenericClass(superClass, index);
 		}
 
 		return Object.class;

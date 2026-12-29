@@ -31,7 +31,7 @@ public class PortalSynchronousLogListener implements SynchronousLogListener {
 
 		String message = logEntry.getMessage();
 
-		if (StringUtil.equals(message, "ServiceEvent REGISTERING") ||
+		if (StringUtil.equals(message, "ServiceEvent REGISTERED") ||
 			StringUtil.equals(message, "ServiceEvent UNREGISTERING")) {
 
 			message =

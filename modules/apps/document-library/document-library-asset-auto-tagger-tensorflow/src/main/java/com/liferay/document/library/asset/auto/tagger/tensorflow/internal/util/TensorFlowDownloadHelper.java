@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLUtil;
 import com.liferay.portal.kernel.zip.ZipFileUtil;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -69,15 +70,15 @@ public class TensorFlowDownloadHelper {
 	}
 
 	public byte[] getGraphBytes() throws IOException, PortalException {
-		return StreamUtil.toByteArray(
-			_getModelFileInputStream("tensorflow_inception_graph.pb"));
+		return _getModelFileBytes("tensorflow_inception_graph.pb");
 	}
 
 	public String[] getLabels() throws IOException, PortalException {
 		return StringUtil.splitLines(
 			StringUtil.read(
-				_getModelFileInputStream(
-					"imagenet_comp_graph_label_strings.txt")));
+				new ByteArrayInputStream(
+					_getModelFileBytes(
+						"imagenet_comp_graph_label_strings.txt"))));
 	}
 
 	public InputStream getNativeLibraryInputStream() throws PortalException {
@@ -109,12 +110,17 @@ public class TensorFlowDownloadHelper {
 
 		File tempFile = FileUtil.createTempFile();
 
-		URLUtil.download(new URL(url), tempFile.toPath(), sha1);
+		try {
+			URLUtil.download(new URL(url), tempFile.toPath(), sha1);
 
-		try (InputStream inputStream = new FileInputStream(tempFile)) {
-			_store.addFile(
-				_COMPANY_ID, CompanyConstants.SYSTEM, fileName,
-				Store.VERSION_DEFAULT, inputStream);
+			try (InputStream inputStream = new FileInputStream(tempFile)) {
+				_store.addFile(
+					_COMPANY_ID, CompanyConstants.SYSTEM, fileName,
+					Store.VERSION_DEFAULT, inputStream);
+			}
+		}
+		finally {
+			FileUtil.delete(tempFile);
 		}
 	}
 
@@ -123,15 +129,22 @@ public class TensorFlowDownloadHelper {
 			fileName;
 	}
 
-	private InputStream _getModelFileInputStream(String fileName)
+	private byte[] _getModelFileBytes(String fileName)
 		throws IOException, PortalException {
 
-		return ZipFileUtil.openInputStream(
-			FileUtil.createTempFile(
-				_store.getFileAsStream(
-					_COMPANY_ID, CompanyConstants.SYSTEM, _getModelFileName(),
-					StringPool.BLANK)),
-			fileName);
+		File tempFile = FileUtil.createTempFile(
+			_store.getFileAsStream(
+				_COMPANY_ID, CompanyConstants.SYSTEM, _getModelFileName(),
+				StringPool.BLANK));
+
+		try (InputStream inputStream = ZipFileUtil.openInputStream(
+				tempFile, fileName)) {
+
+			return StreamUtil.toByteArray(inputStream);
+		}
+		finally {
+			FileUtil.delete(tempFile);
+		}
 	}
 
 	private String _getModelFileName() {

@@ -34,6 +34,9 @@ FileEntry fileEntry = cpDefinitionVirtualSettingDisplayContext.getFileEntry(file
 
 		<aui:model-context bean="<%= commerceVirtualOrderItemFileEntry %>" model="<%= CommerceVirtualOrderItemFileEntry.class %>" />
 
+		<liferay-ui:error exception="<%= CommerceVirtualOrderItemFileEntryIdException.class %>" message="please-select-an-existing-file" />
+		<liferay-ui:error exception="<%= CommerceVirtualOrderItemUrlException.class %>" message="please-enter-a-valid-url" />
+
 		<commerce-ui:panel
 			title='<%= LanguageUtil.get(request, "details") %>'
 		>
