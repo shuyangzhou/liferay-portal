@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.document.library.opener.service.DLOpenerFileEntryReferenceLocalService;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -49,11 +50,9 @@ import java.util.Dictionary;
 
 import org.junit.After;
 import org.junit.Assert;
-import org.junit.Assume;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
-import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -73,9 +72,9 @@ public class DLOpenerGoogleDriveManagerTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	public static void assume() {
-		Assume.assumeTrue(Validator.isNotNull(_getGoogleDriveClientId()));
-		Assume.assumeTrue(Validator.isNotNull(_getGoogleDriveClientSecret()));
-		Assume.assumeTrue(Validator.isNotNull(_getGoogleDriveRefreshToken()));
+		Assert.assertTrue(Validator.isNotNull(_getGoogleDriveClientId()));
+		Assert.assertTrue(Validator.isNotNull(_getGoogleDriveClientSecret()));
+		Assert.assertTrue(Validator.isNotNull(_getGoogleDriveRefreshToken()));
 	}
 
 	@BeforeClass
@@ -97,7 +96,6 @@ public class DLOpenerGoogleDriveManagerTest {
 		PrincipalThreadLocal.setName(_originalName);
 	}
 
-	@Ignore
 	@Test
 	public void testCheckInUploadsAnEmptyFileToGoogle() throws Exception {
 		_test(
@@ -128,7 +126,6 @@ public class DLOpenerGoogleDriveManagerTest {
 			});
 	}
 
-	@Ignore
 	@Test
 	public void testCheckOutUploadsTheFileToGoogle() throws Exception {
 		_test(
@@ -160,7 +157,6 @@ public class DLOpenerGoogleDriveManagerTest {
 			});
 	}
 
-	@Ignore
 	@Test
 	public void testCreateUploadsAnEmptyFileToGoogle() throws Exception {
 		_test(
@@ -189,6 +185,68 @@ public class DLOpenerGoogleDriveManagerTest {
 					_user.getUserId(), fileEntry);
 
 				Assert.assertFalse(_isGoogleDriveFile(fileEntry));
+			});
+	}
+
+	@Test
+	public void testDebugCheckInAndEditWithInvalidToken() throws Exception {
+		_test(
+			_company.getCompanyId(), _user.getUserId(),
+			() -> {
+				FileEntry fileEntry = _addCheckedOutFileEntry();
+
+				String authorizationToken = _getAuthorizationToken();
+
+				_setAuthorizationToken("invalid");
+
+				try {
+					_hasGoogleDriveFile(fileEntry);
+
+					Assert.fail();
+				}
+				catch (Exception exception) {
+					System.out.println("DEBUG-GDRIVE edit " + exception);
+				}
+
+				try {
+					_checkIn(fileEntry);
+
+					Assert.fail();
+				}
+				catch (Exception exception) {
+					System.out.println("DEBUG-GDRIVE check in " + exception);
+				}
+
+				Assert.assertTrue(_isGoogleDriveFile(fileEntry));
+
+				_setAuthorizationToken(authorizationToken);
+
+				Assert.assertTrue(_hasGoogleDriveFile(fileEntry));
+
+				_checkIn(fileEntry);
+
+				Assert.assertFalse(_isGoogleDriveFile(fileEntry));
+
+				System.out.println("DEBUG-GDRIVE invalid token case done");
+			});
+	}
+
+	@Test
+	public void testDebugCheckInAndEditWithMissingFile() throws Exception {
+		_test(
+			_company.getCompanyId(), _user.getUserId(),
+			() -> {
+				FileEntry fileEntry = _addCheckedOutFileEntry();
+
+				_dlOpenerFileEntryReferenceLocalService.
+					updateDLOpenerFileEntryReference(
+						"missing" + RandomTestUtil.randomString(),
+						"GoogleDrive", fileEntry);
+
+				Assert.assertTrue(_isGoogleDriveFile(fileEntry));
+				Assert.assertFalse(_hasGoogleDriveFile(fileEntry));
+
+				System.out.println("DEBUG-GDRIVE missing file case done");
 			});
 	}
 
@@ -270,6 +328,45 @@ public class DLOpenerGoogleDriveManagerTest {
 
 	private static String _getGoogleDriveRefreshToken() {
 		return PropsUtil.get("google.drive.integration.client.refresh.token.1");
+	}
+
+	private FileEntry _addCheckedOutFileEntry() throws Exception {
+		FileEntry fileEntry = _addFileEntry();
+
+		_dlAppService.checkOutFileEntry(
+			fileEntry.getFileEntryId(),
+			ServiceContextTestUtil.getServiceContext(
+				_company.getCompanyId(), _company.getGroupId(),
+				_user.getUserId()));
+
+		ReflectionTestUtil.invoke(
+			_dlOpenerGoogleDriveManager, "checkOut",
+			new Class<?>[] {long.class, FileEntry.class}, _user.getUserId(),
+			fileEntry);
+
+		return fileEntry;
+	}
+
+	private void _checkIn(FileEntry fileEntry) throws Exception {
+		_dlAppService.checkInFileEntry(
+			fileEntry.getFileEntryId(), RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				_company.getCompanyId(), _company.getGroupId(),
+				_user.getUserId()));
+	}
+
+	private boolean _hasGoogleDriveFile(FileEntry fileEntry) {
+		return ReflectionTestUtil.invoke(
+			_dlOpenerGoogleDriveManager, "hasGoogleDriveFile",
+			new Class<?>[] {long.class, FileEntry.class}, _user.getUserId(),
+			fileEntry);
+	}
+
+	private void _setAuthorizationToken(String authorizationToken) {
+		ReflectionTestUtil.invoke(
+			_dlOpenerGoogleDriveManager, "setAuthorizationToken",
+			new Class<?>[] {long.class, long.class, String.class},
+			_company.getCompanyId(), _user.getUserId(), authorizationToken);
 	}
 
 	private FileEntry _addFileEntry() throws Exception {
@@ -373,6 +470,10 @@ public class DLOpenerGoogleDriveManagerTest {
 
 	@Inject
 	private DLAppService _dlAppService;
+
+	@Inject
+	private DLOpenerFileEntryReferenceLocalService
+		_dlOpenerFileEntryReferenceLocalService;
 
 	@Inject(
 		filter = "component.name=com.liferay.document.library.opener.google.drive.web.internal.DLOpenerGoogleDriveManager",
