@@ -66,10 +66,10 @@ if (Validator.isNotNull(backURL)) {
 						int curIndex = 0;
 
 						for (CommerceInventoryWarehouse commerceInventoryWarehouse : commerceInventoryWarehouses) {
-							long commerceInventoryWarehouseItemId = 0;
-							long mvccVersion = 0;
-
 							for (String cpInstanceUnitOfMeasureKey : cpInstanceUnitOfMeasureKeys) {
+								long commerceInventoryWarehouseItemId = 0;
+								long mvccVersion = 0;
+
 								CommerceInventoryWarehouseItem commerceInventoryWarehouseItem = commerceInventoryWarehouseItemsDisplayContext.getCommerceInventoryWarehouseItem(commerceInventoryWarehouse, cpInstanceUnitOfMeasureKey);
 
 								if (commerceInventoryWarehouseItem != null) {
