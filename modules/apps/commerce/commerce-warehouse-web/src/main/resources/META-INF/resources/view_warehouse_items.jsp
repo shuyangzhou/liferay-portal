@@ -67,23 +67,13 @@ if (Validator.isNotNull(backURL)) {
 
 						for (CommerceInventoryWarehouse commerceInventoryWarehouse : commerceInventoryWarehouses) {
 							long commerceInventoryWarehouseItemId = 0;
-							BigDecimal quantity = BigDecimal.ZERO;
 							long mvccVersion = 0;
 
-							CommerceInventoryWarehouseItem commerceInventoryWarehouseItem = null;
-
 							for (String cpInstanceUnitOfMeasureKey : cpInstanceUnitOfMeasureKeys) {
-								commerceInventoryWarehouseItem = commerceInventoryWarehouseItemsDisplayContext.getCommerceInventoryWarehouseItem(commerceInventoryWarehouse, cpInstanceUnitOfMeasureKey);
+								CommerceInventoryWarehouseItem commerceInventoryWarehouseItem = commerceInventoryWarehouseItemsDisplayContext.getCommerceInventoryWarehouseItem(commerceInventoryWarehouse, cpInstanceUnitOfMeasureKey);
 
 								if (commerceInventoryWarehouseItem != null) {
 									commerceInventoryWarehouseItemId = commerceInventoryWarehouseItem.getCommerceInventoryWarehouseItemId();
-
-									BigDecimal commerceInventoryWarehouseItemQuantity = commerceInventoryWarehouseItem.getQuantity();
-
-									if (commerceInventoryWarehouseItemQuantity != null) {
-										quantity = commerceInventoryWarehouseItemQuantity;
-									}
-
 									mvccVersion = commerceInventoryWarehouseItem.getMvccVersion();
 								}
 						%>
